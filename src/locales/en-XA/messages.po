@@ -4965,6 +4965,10 @@ msgstr ""
 msgid "{offset} on {base} = {result}"
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "{one} elmos"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 msgid "{op} failed"
 msgstr ""
@@ -12449,12 +12453,20 @@ msgstr ""
 msgid "Blend in (s)"
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend joins"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Blend out (s)"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Blend time (s)"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend width"
 msgstr ""
 
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -24246,6 +24258,10 @@ msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "How far it reaches. The engine clamps anything under 38, which is the least that keeps a one by one builder clear of a one by one building."
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "How far the ground changes on each side of a join."
 msgstr ""
 
 #: src/runlite/pages/components/RunHud.tsx

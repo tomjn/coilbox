@@ -52,6 +52,38 @@ export function squareOwners(
   return { across, down, squares };
 }
 
+/** The square and the eight round it, row by row from the north west. Null where the map
+ *  has ended. */
+export function nearSquares(
+  { across, down }: SquareOwners,
+  square: number,
+): (number | null)[] {
+  const west = (square % across) - 1;
+  const north = Math.floor(square / across) - 1;
+  return Array.from({ length: 9 }, (_, n) => {
+    const column = west + (n % 3);
+    const row = north + Math.floor(n / 3);
+    const on = column >= 0 && column < across && row >= 0 && row < down;
+    return on ? row * across + column : null;
+  });
+}
+
+/** A square with a sample on it that shows the tile `owner`, which has to have one. */
+export function squareOfSample(
+  { across, down, squares }: SquareOwners,
+  x: number,
+  z: number,
+  owner: number,
+): number {
+  const [west, east] = touching(x, across);
+  const [north, south] = touching(z, down);
+  for (const row of [north, south])
+    for (const column of [west, east])
+      if (squares[row * across + column] === owner)
+        return row * across + column;
+  throw new Error("the sample is not of that tile");
+}
+
 /** The first and the last of the one or two squares that a sample is on, along a side
  *  of `squares`. */
 function touching(sample: number, squares: number): [number, number] {

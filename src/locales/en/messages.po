@@ -4966,6 +4966,10 @@ msgstr "{offMapCount, plural, one {Kept as they are, # coordinate would be off {
 msgid "{offset} on {base} = {result}"
 msgstr "{offset} on {base} = {result}"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "{one} elmos"
+msgstr "{one} elmos"
+
 #: src/i18n/frameStrings.ts
 msgid "{op} failed"
 msgstr "{op} failed"
@@ -12450,6 +12454,10 @@ msgstr "Blank mission"
 msgid "Blend in (s)"
 msgstr "Blend in (s)"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend joins"
+msgstr "Blend joins"
+
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Blend out (s)"
 msgstr "Blend out (s)"
@@ -12457,6 +12465,10 @@ msgstr "Blend out (s)"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Blend time (s)"
 msgstr "Blend time (s)"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend width"
+msgstr "Blend width"
 
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 msgid "Blend width (elmos)"
@@ -24248,6 +24260,10 @@ msgstr "How far in front of the unit's centre the track is laid."
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "How far it reaches. The engine clamps anything under 38, which is the least that keeps a one by one builder clear of a one by one building."
 msgstr "How far it reaches. The engine clamps anything under 38, which is the least that keeps a one by one builder clear of a one by one building."
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "How far the ground changes on each side of a join."
+msgstr "How far the ground changes on each side of a join."
 
 #: src/runlite/pages/components/RunHud.tsx
 msgid "How far you've crossed the map. Reach and beat the warlord at the far end to win the warpath."

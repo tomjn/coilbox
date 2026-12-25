@@ -9,6 +9,7 @@ import { mcWriteTileHeights } from "./bindings";
 import { HEIGHTS_DELAY_MS } from "./heightsDelay";
 import type { PlacedTile } from "./mapDoc";
 import type { Heights } from "./playability";
+import type { BlendWidth } from "./tileBlend";
 import {
   type SquareOwners,
   squareOwners,
@@ -33,6 +34,8 @@ import {
 /** What the view paints on its ground. */
 export interface GroundArt {
   owners: SquareOwners;
+  /** How far joins are blended, in elmos. */
+  blend: BlendWidth;
   /** The tiles the owners number, each with its picture, how far above the water its base
    *  stands and how far it did in its set. */
   tiles: (TileArea & {
@@ -56,6 +59,7 @@ export function useTileGround({
   folder,
   tiles = NONE,
   library,
+  blend,
   author,
   worldWidth,
   worldHeight,
@@ -63,6 +67,7 @@ export function useTileGround({
   folder: string;
   tiles?: PlacedTile[];
   library: ProjectTiles;
+  blend: BlendWidth;
   /** The author's own ground, on the range the form has now. */
   author: Heights | null;
   worldWidth: number;
@@ -141,6 +146,7 @@ export function useTileGround({
       out.push({
         ...{ x, z, sizeX, sizeZ, height, baseHeight },
         hasSea: sea !== undefined,
+        sea: sea === undefined ? undefined : height - baseHeight,
         relief: view.relief,
         image: view.image,
       });
@@ -148,16 +154,24 @@ export function useTileGround({
     return out;
   }, [tiles, find, loaded]);
 
-  const engine = useRef<{ author: Heights; heights: TileHeights } | null>(null);
+  const engine = useRef<{
+    author: Heights;
+    blend: BlendWidth;
+    heights: TileHeights;
+  } | null>(null);
   const heights = useMemo(() => {
     if (!author || tiles.length === 0) {
       engine.current = null;
       return null;
     }
-    if (engine.current?.author !== author)
-      engine.current = { author, heights: new TileHeights(author) };
+    if (engine.current?.author !== author || engine.current.blend !== blend)
+      engine.current = {
+        author,
+        blend,
+        heights: new TileHeights(author, blend),
+      };
     return engine.current.heights.update(laid);
-  }, [author, laid, tiles.length]);
+  }, [author, blend, laid, tiles.length]);
 
   const [settled, setSettled] = useState<Heights | null>(null);
   useEffect(() => {
@@ -168,8 +182,10 @@ export function useTileGround({
   const any = tiles.length > 0 && across > 0;
   const art = useMemo(
     () =>
-      any ? { owners: squareOwners(across, down, laid), tiles: laid } : null,
-    [any, across, down, laid],
+      any
+        ? { owners: squareOwners(across, down, laid), tiles: laid, blend }
+        : null,
+    [any, across, down, laid, blend],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `faultOf` answers has changed
@@ -206,6 +222,7 @@ export function useTileGround({
 export function useTileHeightFile({
   folder,
   tiles = NONE,
+  blend,
   heightmap,
   revision,
   worldWidth,
@@ -217,6 +234,7 @@ export function useTileHeightFile({
 }: {
   folder: string;
   tiles?: PlacedTile[];
+  blend: BlendWidth;
   /** The author's own, or the one converted from it. */
   heightmap: string | undefined;
   revision: string;
@@ -240,16 +258,16 @@ export function useTileHeightFile({
     minHeight: number;
     maxHeight: number;
   } | null>(null);
-  const latest = useRef({ tiles, minHeight, maxHeight, noclamp });
-  latest.current = { tiles, minHeight, maxHeight, noclamp };
+  const latest = useRef({ tiles, blend, minHeight, maxHeight, noclamp });
+  latest.current = { tiles, blend, minHeight, maxHeight, noclamp };
   const written = useRef(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the settled heights say that what they are made from has changed
   useEffect(() => {
     if (!settled || !heightmap || !folder) return;
-    const { tiles, ...own } = latest.current;
+    const { tiles, blend, ...own } = latest.current;
     let live = true;
     mcWriteTileHeights({
-      tiles: { folder, tiles },
+      tiles: { folder, tiles, blend },
       heightmap,
       width: worldWidth,
       height: worldHeight,

@@ -10,6 +10,7 @@ import { errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { mcCopyTile, type TileInfo } from "../../bindings";
 import type { MapDoc, MapPoint, PlacedTile } from "../../mapDoc";
+import { DEFAULT_BLEND } from "../../tileBlend";
 import {
   clampTileMove,
   deleteTiles,
@@ -356,6 +357,10 @@ export function useTileToolState({
     },
     busy,
     looks,
+    blend: doc.tileBlend ?? DEFAULT_BLEND,
+    setBlend: (tileBlend) => {
+      if (!locked) change({ ...doc, tileBlend });
+    },
     unread,
     canMatch: (set) => looks.settingsOf(set) !== null,
     match: (set) => {

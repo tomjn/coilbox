@@ -18,6 +18,7 @@
  */
 
 import { MAP_OPTION_TYPES, type MapOption } from "./bindings";
+import { BLEND_WIDTHS, type BlendWidth } from "./tileBlend";
 
 /** The file's name inside the project folder. */
 export const MAP_DOC_FILE = "coilbox-map.json";
@@ -130,6 +131,9 @@ export interface MapDoc {
   tiles?: PlacedTile[];
   /** Absent until the author matches the map to a tile set. */
   tileLook?: TileLook;
+  /** How far from a join of two tiles the ground is blended, in elmos, or 0 for not at
+   *  all. Absent means {@link DEFAULT_BLEND}. */
+  tileBlend?: BlendWidth;
   /** The map's options, written as `mapoptions.lua`. Absent until edited, and
    *  nothing is written. */
   mapOptions?: MapOption[];
@@ -378,6 +382,13 @@ function placedTile(v: unknown, path: string): PlacedTile {
   };
 }
 
+function tileBlend(v: unknown, path: string): BlendWidth {
+  return (
+    BLEND_WIDTHS.find((width) => width === v) ??
+    fail(path, `one of ${BLEND_WIDTHS.join(", ")}`)
+  );
+}
+
 function tileLook(v: unknown, path: string): TileLook {
   const raw = record(v, path);
   const type = raw.uncrossable;
@@ -518,6 +529,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.tileLook === undefined
           ? {}
           : { tileLook: tileLook(top.tileLook, "tileLook") }),
+        ...(top.tileBlend === undefined
+          ? {}
+          : { tileBlend: tileBlend(top.tileBlend, "tileBlend") }),
       },
     };
   } catch (e) {

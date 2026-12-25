@@ -174,6 +174,7 @@ import { asSymmetry, effective } from "../symmetry";
 import { symmetryNote } from "../symmetryText";
 import { aircraftOnly } from "../taProject";
 import type { TestStepId } from "../testPlay";
+import { DEFAULT_BLEND } from "../tileBlend";
 import { raiseTiles, withAuthorsFeatures, withTiles } from "../tileEdits";
 import {
   beforeLook,
@@ -811,7 +812,7 @@ export default function CompilePage() {
   function placedTiles() {
     const tiles = mapDoc.doc.tiles ?? [];
     if (!docFolder || tiles.length === 0) return undefined;
-    return { folder: docFolder, tiles };
+    return { folder: docFolder, tiles, blend: tileBlend };
   }
 
   /** The look the author gave the map for its tiles. */
@@ -1572,6 +1573,7 @@ export default function CompilePage() {
     mapDoc.ready && docFolder !== "" && metalImageOutput(mapDoc.doc);
   const { tiles } = mapDoc.doc;
   const hasTiles = (tiles?.length ?? 0) > 0;
+  const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
   const sizeWanted = metalFromSpots || hasTiles;
   // Read here as well as by the texture field, which is not there while its
@@ -2117,6 +2119,7 @@ export default function CompilePage() {
     folder: docFolder,
     tiles,
     library,
+    blend: tileBlend,
     author: underTiles,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
@@ -2133,6 +2136,7 @@ export default function CompilePage() {
   const tileFile = useTileHeightFile({
     folder: docFolder,
     tiles,
+    blend: tileBlend,
     heightmap: heightSource.path,
     revision: String(heightSource.revision ?? ""),
     worldWidth: textureInfo?.width ?? 0,

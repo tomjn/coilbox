@@ -8,11 +8,23 @@
 
 import { type Heights, heightsOf } from "./playability";
 import {
+  type Amounts,
+  allOf,
+  amountAt,
+  type BlendWidth,
+  blendAmounts,
+  heightEdge,
+  lifted,
+  type TileEdge,
+} from "./tileBlend";
+import {
   fillTrenches,
   NO_TILE,
+  nearSquares,
   type SquareOwners,
   STEP,
   sampleOwner,
+  squareOfSample,
   squareOwners,
   TILE_GRID,
   type TileArea,
@@ -32,7 +44,23 @@ export interface LaidTile extends TileArea {
   /** How far above the water its base stands. */
   height: number;
   relief: TileRelief;
+  /** Where its own sea level is on the map, for a tile that has a sea. */
+  sea?: number;
 }
+
+/** The height of a tile's ground at a sample on it. */
+function heightAt(
+  { relief: { words, columns, lowest, highest }, height }: LaidTile,
+  x: number,
+  z: number,
+): number {
+  return (
+    height + lowest + (words[z * columns + x] / 65535) * (highest - lowest)
+  );
+}
+
+/** The places of the samples along a side of a square. */
+const SAMPLES = Array.from({ length: STEP + 1 }, (_, n) => n * 8);
 
 const sameTile = (a: LaidTile | undefined, b: LaidTile | undefined) =>
   a === b ||
@@ -41,7 +69,8 @@ const sameTile = (a: LaidTile | undefined, b: LaidTile | undefined) =>
     a.relief === b.relief &&
     a.x === b.x &&
     a.z === b.z &&
-    a.height === b.height);
+    a.height === b.height &&
+    a.sea === b.sea);
 
 export class TileHeights {
   private readonly across: number;
@@ -54,9 +83,17 @@ export class TileHeights {
   private readonly low: Float32Array;
   private readonly high: Float32Array;
   private result: Heights;
+  /** What a square's tile has at its edge, and what blending adds in it, kept for one
+   *  update. */
+  private edges = new Map<number, TileEdge>();
+  private amounts = new Map<number, Amounts | null>();
 
-  /** `author` is the ground under the tiles, as the compile writes it. */
-  constructor(private readonly author: Heights) {
+  /** `author` is the ground under the tiles, as the compile writes it, and `blend` how far
+   *  their joins are blended. */
+  constructor(
+    private readonly author: Heights,
+    private readonly blend: BlendWidth,
+  ) {
     this.across = (author.width - 1) / STEP;
     this.down = (author.height - 1) / STEP;
     this.elmos = new Float32Array(author.words.length);
@@ -77,11 +114,15 @@ export class TileHeights {
    *  the last one again when nothing has changed. */
   update(tiles: readonly LaidTile[]): Heights {
     const owners = squareOwners(this.across, this.down, tiles);
-    const changed = this.changedSquares(owners, tiles);
+    const own = this.changedSquares(owners, tiles);
     this.tiles = tiles;
     this.owners = owners;
-    if (changed.length === 0) return this.result;
+    if (own.length === 0) return this.result;
+    // A square is blended with the eight round it.
+    const changed = this.blend > 0 ? this.withNear(own) : own;
     for (const square of changed) this.lay(square);
+    this.edges.clear();
+    this.amounts.clear();
     fillTrenches(owners, this.elmos, changed);
     this.measure(changed);
     this.result = this.words(changed);
@@ -129,6 +170,44 @@ export class TileHeights {
     return list;
   }
 
+  /** These squares and those round them. */
+  private withNear(squares: readonly number[]): number[] {
+    const near = new Set<number>();
+    for (const square of squares)
+      for (const at of nearSquares(this.owners, square))
+        if (at !== null) near.add(at);
+    return [...near];
+  }
+
+  /** What a tile has at the edge of a square that shows it. */
+  private edge(square: number): TileEdge {
+    let edge = this.edges.get(square);
+    if (!edge) {
+      const tile = this.tiles[this.owners.squares[square]];
+      const west = (square % this.across) * STEP - tile.x / 8;
+      const north = Math.floor(square / this.across) * STEP - tile.z / 8;
+      edge = heightEdge((x, z) => heightAt(tile, west + x, north + z), STEP);
+      this.edges.set(square, edge);
+    }
+    return edge;
+  }
+
+  /** What blending adds in a square. */
+  private added(square: number): Amounts | null {
+    let amounts = this.amounts.get(square);
+    if (amounts === undefined) {
+      const { squares } = this.owners;
+      const around = nearSquares(this.owners, square).map((at) => {
+        if (at === null) return "off";
+        const tile = squares[at];
+        return tile === NO_TILE ? "ground" : { tile, edge: this.edge(at) };
+      });
+      amounts = blendAmounts(around, this.blend, allOf, SAMPLES);
+      this.amounts.set(square, amounts);
+    }
+    return amounts;
+  }
+
   /** Calls `each` with every sample of a square, its edges included. */
   private samples(
     square: number,
@@ -144,15 +223,24 @@ export class TileHeights {
   /** Puts what a square shows in the heights, before any trench is filled. */
   private lay(square: number) {
     this.samples(square, (at, x, z) => {
-      const tile = this.tiles[sampleOwner(this.owners, x, z)];
+      const owner = sampleOwner(this.owners, x, z);
+      const tile = this.tiles[owner];
       if (!tile) {
         this.elmos[at] = this.authorHeight(at);
         return;
       }
-      const { words, columns, lowest, highest } = tile.relief;
-      const word = words[(z - tile.z / 8) * columns + (x - tile.x / 8)];
-      this.elmos[at] =
-        tile.height + lowest + (word / 65535) * (highest - lowest);
+      const own = heightAt(tile, x - tile.x / 8, z - tile.z / 8);
+      this.elmos[at] = own;
+      if (this.blend === 0) return;
+      // One on a line can be of the tile across it.
+      const of = squareOfSample(this.owners, x, z, owner);
+      const amounts = this.added(of);
+      if (!amounts) return;
+      const west = (of % this.across) * STEP;
+      const north = Math.floor(of / this.across) * STEP;
+      const amount = amountAt(amounts, x - west, z - north, 0);
+      const seas = tile.sea === undefined ? [0] : [0, tile.sea];
+      this.elmos[at] = lifted(own, amount, seas);
     });
   }
 

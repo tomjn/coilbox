@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import layouts from "../../shared/tile-layouts.json";
 import { type Heights, heightsOf } from "./playability";
+import type { BlendWidth } from "./tileBlend";
 import { type LaidTile, TileHeights, type TileRelief } from "./tileHeights";
 
 /** The samples of a side of an 8 by 8 square map. */
@@ -36,8 +37,8 @@ const lay = (
 };
 
 /** The heights worked out from nothing, to check an update against. */
-const fresh = (ground: Heights, tiles: LaidTile[]) =>
-  new TileHeights(ground).update(tiles);
+const fresh = (ground: Heights, tiles: LaidTile[], blend: BlendWidth = 0) =>
+  new TileHeights(ground, blend).update(tiles);
 
 const same = (a: Heights, b: Heights) => {
   expect([a.minHeight, a.maxHeight]).toEqual([b.minHeight, b.maxHeight]);
@@ -110,32 +111,98 @@ describe("the heights of a map with tiles", () => {
   });
 });
 
+/** A tile of one height. */
+const level = (
+  x: number,
+  z: number,
+  sizeX: number,
+  sizeZ: number,
+  height: number,
+) => ({
+  ...{ x, z, sizeX, sizeZ, height },
+  relief: {
+    words: new Uint16Array((sizeX / 8 + 1) * (sizeZ / 8 + 1)),
+    columns: sizeX / 8 + 1,
+    lowest: 0,
+    highest: 0,
+  },
+});
+
+describe("the heights of blended tiles", () => {
+  it.each(layouts.blends)("match Compile: $name", (one) => {
+    const tiles = one.tiles.map(({ x, z, sizeX, sizeZ, height }) =>
+      level(x, z, sizeX, sizeZ, height),
+    );
+    const out = fresh(author(), tiles, one.width as BlendWidth);
+    const step = (out.maxHeight - out.minHeight) / 65535;
+    for (const [x, z, height] of one.samples)
+      expect(
+        Math.abs(elmos(out, x / 8, z / 8) - height),
+        `${x}, ${z}`,
+      ).toBeLessThanOrEqual(step);
+  });
+
+  it("leave the author's ground and what is past the width as it was", () => {
+    const ground = author();
+    const tiles = [
+      lay(relief(256, 0, 20), 128, 128, 30),
+      lay(relief(256, 0, 40), 384, 256, 30),
+    ];
+    const without = fresh(ground, tiles);
+    const out = fresh(ground, tiles, 48);
+    let blended = 0;
+    out.words.forEach((word, at) => {
+      const x = (at % SIDE) * 8;
+      const z = Math.floor(at / SIDE) * 8;
+      const near = Math.abs(x - 384) < 48 && z >= 128 && z <= 512;
+      if (near && word !== without.words[at]) blended++;
+      if (!near) expect(word, `${x}, ${z}`).toBe(without.words[at]);
+    });
+    expect(blended).toBeGreaterThan(50);
+  });
+
+  it("do not carry a tile over its own sea, which is not the map's", () => {
+    // Lowered by 20, so its shore is at -20.
+    const low = { ...level(0, 0, 128, 1024, -22), sea: -20 };
+    const out = fresh(
+      author(-100, 100),
+      [low, level(128, 0, 128, 1024, -4)],
+      32,
+    );
+    expect(elmos(out, 15, 60)).toBeCloseTo(-20.5, 1);
+  });
+});
+
 describe("an update", () => {
   const hill = relief(384, -40, 60);
   const flat = relief(256, 5, 5);
 
-  it("gives what starting again would, whatever was done before", () => {
-    // Under water in places, so that there are trenches to fill.
-    const ground = author(-60, 40);
-    const engine = new TileHeights(ground);
-    const steps: LaidTile[][] = [
-      [lay(hill, 0, 0, -10)],
-      [lay(hill, 0, 0, -10), lay(flat, 256, 128, -30)],
-      // The other one on top, with every square but the shared ones as it was.
-      [lay(flat, 256, 128, -30), lay(hill, 0, 0, -10)],
-      [lay(flat, 384, 0, -30), lay(hill, 0, 0, -10)],
-      // Side by side, and then the other way round in the list.
-      [lay(hill, 0, 0, -10), lay(flat, 384, 0, -30)],
-      // Over an edge, and higher than the range.
-      [lay(hill, -256, 768, 90), lay(flat, 384, 0, -30)],
-      [lay(flat, 384, 0, -30)],
-      [],
-    ];
-    for (const tiles of steps) same(engine.update(tiles), fresh(ground, tiles));
-  });
+  it.each<BlendWidth>([0, 32, 64])(
+    "gives what starting again would, whatever was done before, blended over %i",
+    (blend) => {
+      // Under water in places, so that there are trenches to fill.
+      const ground = author(-60, 40);
+      const engine = new TileHeights(ground, blend);
+      const steps: LaidTile[][] = [
+        [lay(hill, 0, 0, -10)],
+        [lay(hill, 0, 0, -10), lay(flat, 256, 128, -30)],
+        // The other one on top, with every square but the shared ones as it was.
+        [lay(flat, 256, 128, -30), lay(hill, 0, 0, -10)],
+        [lay(flat, 384, 0, -30), lay(hill, 0, 0, -10)],
+        // Side by side, and then the other way round in the list.
+        [lay(hill, 0, 0, -10), lay(flat, 384, 0, -30)],
+        // Over an edge, and higher than the range.
+        [lay(hill, -256, 768, 90), lay(flat, 384, 0, -30)],
+        [lay(flat, 384, 0, -30)],
+        [],
+      ];
+      for (const tiles of steps)
+        same(engine.update(tiles), fresh(ground, tiles, blend));
+    },
+  );
 
   it("answers the same object when nothing has moved", () => {
-    const engine = new TileHeights(author());
+    const engine = new TileHeights(author(), 32);
     const first = engine.update([lay(hill, 0, 0, 40)]);
     expect(engine.update([lay(hill, 0, 0, 40)])).toBe(first);
   });

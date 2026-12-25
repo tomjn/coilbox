@@ -10,15 +10,17 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ConfirmQuestion } from "@/components/ConfirmPopover";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
 import { errorText } from "@/lib/helpers";
 import { visibleRowWindow } from "@/lib/rowVirtualize";
 import {
@@ -26,6 +28,7 @@ import {
   mcRemoveTileSet,
   type TileInfo,
 } from "../../bindings";
+import { BLEND_WIDTHS, DEFAULT_BLEND } from "../../tileBlend";
 import { tilePicture } from "../../tilePictures";
 import { useMirror } from "../../useMirror";
 import { tileKey } from "../../useProjectTiles";
@@ -77,8 +80,52 @@ export function TileToolPanel() {
           <Trans>Tiles are not mirrored.</Trans>
         </p>
       )}
+      {!none && sets !== null && <Blend />}
       <Selection />
       {makerOpen && <TileMakerDrawer onClose={() => setMakerOpen(false)} />}
+    </div>
+  );
+}
+
+/** How the joins of tiles on the map are blended. */
+function Blend() {
+  const { t } = useLingui();
+  const { blend, setBlend, locked } = useTileTool();
+  const id = useId();
+  // The width to have again when blending is turned back on.
+  const last = useRef(DEFAULT_BLEND);
+  if (blend !== 0) last.current = blend;
+  return (
+    <div className="flex min-h-9 items-center justify-between gap-3">
+      <Label htmlFor={id} className="whitespace-nowrap font-normal">
+        <Trans>Blend joins</Trans>
+      </Label>
+      <div className="flex items-center gap-3">
+        {blend !== 0 && (
+          <BarTip tip={t`How far the ground changes on each side of a join.`}>
+            <OptionSelect
+              className="w-28"
+              ariaLabel={t`Blend width`}
+              value={String(blend)}
+              onValueChange={(value) => {
+                const width = BLEND_WIDTHS.find((one) => String(one) === value);
+                if (width) setBlend(width);
+              }}
+              disabled={locked}
+              options={BLEND_WIDTHS.filter((one) => one !== 0).map((one) => ({
+                value: String(one),
+                label: t`${one} elmos`,
+              }))}
+            />
+          </BarTip>
+        )}
+        <Switch
+          id={id}
+          checked={blend !== 0}
+          disabled={locked}
+          onCheckedChange={(on) => setBlend(on ? last.current : 0)}
+        />
+      </div>
     </div>
   );
 }

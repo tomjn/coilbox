@@ -729,6 +729,12 @@ fn the_files_are_written_again_only_when_something_changed() {
         )
         .unwrap();
     });
+    let blended = || run_blended(&folder, &tiles, 32);
+    changed("another width", &|| drop(blended()));
+    let was = stamps();
+    wait();
+    blended();
+    assert_eq!(stamps(), was);
     let painted = |light: f32| {
         let mut tiles = placed(&folder, &tiles);
         tiles.paint = Some(paint([light, 1.0, 1.0]));
@@ -996,4 +1002,270 @@ fn water_that_cannot_be_painted_for_is_refused() {
             placed.paint = Some(serde_json::from_value(paint).unwrap());
         });
     }
+}
+
+fn run_blended(folder: &Path, tiles: &[(&str, i32, i32, f64)], blend: u32) -> Written {
+    let mut tiles = placed(folder, tiles);
+    tiles.blend = blend;
+    Written::of(&apply(opts(), Some(&tiles), folder, &Cancel::default()).unwrap())
+}
+
+/// The layouts that `tileBlend.test.ts` and `tileHeights.test.ts` test the view with.
+#[test]
+fn the_shared_layouts_blend_to_the_heights_and_colours_they_should() {
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Area {
+        x: i64,
+        z: i64,
+        size_x: u32,
+        size_z: u32,
+        height: f64,
+        colour: [u8; 3],
+    }
+    #[derive(Deserialize)]
+    struct Blend {
+        name: String,
+        width: u32,
+        tiles: Vec<Area>,
+        samples: Vec<(usize, usize, f64)>,
+        pixels: Vec<(usize, usize, [u8; 3])>,
+    }
+    #[derive(Deserialize)]
+    struct Layouts {
+        blends: Vec<Blend>,
+    }
+    let text = include_str!("../../../../shared/tile-layouts.json");
+    let Layouts { blends } = serde_json::from_str(text).unwrap();
+    assert!(!blends.is_empty());
+    for blend in blends {
+        let covers: Vec<Cover> = blend
+            .tiles
+            .iter()
+            .map(|area| Cover {
+                corner: (area.x / 128, area.z / 128),
+                size: (area.size_x / 128, area.size_z / 128),
+            })
+            .collect();
+        let owners = Owners::new((8, 8), &covers.iter().collect::<Vec<_>>());
+        let columns = owners.columns();
+        let mut heights: Vec<f64> = (0..columns * columns)
+            .map(|at| {
+                let tile = owners.of_sample(at % columns, at / columns);
+                tile.map_or(10.0, |tile| blend.tiles[tile].height)
+            })
+            .collect();
+        let edges: Vec<Option<Heights>> = owners
+            .squares
+            .iter()
+            .map(|tile| tile.map(|tile| Heights::read(|_, _| blend.tiles[tile].height)))
+            .collect();
+        owners.blend(&mut heights, blend.width, &edges, |_| None);
+        for (x, z, wanted) in blend.samples {
+            let found = heights[z / 8 * columns + x / 8];
+            let name = &blend.name;
+            assert!((found - wanted).abs() < 1e-5, "{name}: {found} at {x}, {z}");
+        }
+
+        let picture = |tile: usize| blend.tiles[tile].colour.repeat(SQUARE * SQUARE);
+        let mut joins = Joins::new(blend.width, &owners);
+        for (edge, tile) in joins.edges.iter_mut().zip(&owners.squares) {
+            *edge = tile.map(|tile| Colours::read(&picture(tile)));
+        }
+        for (x, z, wanted) in blend.pixels {
+            let on_map = (x / SQUARE, z / SQUARE);
+            let tile = owners.at(on_map.0, on_map.1).unwrap();
+            let mut art = picture(tile);
+            let shown = Shown {
+                placed: tile,
+                on_map,
+                on_tile: (0, 0),
+            };
+            joins.blend(&owners, &shown, &mut art);
+            let found = art.as_chunks::<3>().0[z % SQUARE * SQUARE + x % SQUARE];
+            assert_eq!(found, wanted, "{} at {x}, {z}", blend.name);
+        }
+    }
+}
+
+/// Speckle in a few shades, `base` or up to 45 brighter.
+fn speckle(base: u8) -> impl Fn(u32, u32) -> [u8; 3] {
+    move |x, y| {
+        let n = ((x * 7 + y * 13) % 16) as u8;
+        [base + n * 3, base + n * 2, base + n]
+    }
+}
+
+#[test]
+fn a_blend_changes_only_what_is_near_a_join_of_two_tiles() {
+    let folder = project();
+    add(&folder, "dark", (128, 128), (20.0, 20.0), speckle(60));
+    add(&folder, "pale", (256, 128), (44.0, 44.0), speckle(140));
+    // A photo is not fitted, and has to be as it was past the width too.
+    let photo = |x: u32, y: u32| [x as u8, y as u8, (x ^ y) as u8];
+    add(&folder, "photo", (128, 128), (5.0, 5.0), photo);
+    let tiles = [
+        ("dark", 256, 256, 0.0),
+        ("pale", 384, 256, 0.0),
+        ("photo", 256, 384, 0.0),
+    ];
+    let before = run_blended(&folder, &tiles, 0);
+    for width in [16, 32, 48, 64] {
+        let after = run_blended(&folder, &tiles, width);
+        // Whether a place is by one of the two joins, one down and one across.
+        let near = |x: u32, y: u32| {
+            let by = 384 - width..384 + width;
+            let down = (256..=384).contains(&y) && by.contains(&x);
+            down || ((256..=384).contains(&x) && by.contains(&y))
+        };
+        let mut changed = 0;
+        for (x, y, pixel) in after.ground.enumerate_pixels() {
+            let same = pixel == before.ground.get_pixel(x, y);
+            assert!(same || near(x, y), "{x}, {y} with a width of {width}");
+            changed += u32::from(!same);
+        }
+        assert!(changed > width * 100, "{changed}");
+        let mut changed = 0;
+        for (x, z, word) in after.words.enumerate_pixels() {
+            let same = word == before.words.get_pixel(x, z);
+            assert!(same || near(x * 8, z * 8), "{x}, {z}");
+            changed += u32::from(!same);
+        }
+        assert!(changed > width, "{changed}");
+        after.near(48, 40, 32.0);
+    }
+}
+
+#[test]
+fn a_join_that_fits_is_left_alone() {
+    let folder = project();
+    add(&folder, "west", (128, 128), (20.0, 20.0), speckle(60));
+    add(&folder, "east", (128, 128), (20.0, 20.0), speckle(70));
+    let tiles = [("west", 256, 256, 0.0), ("east", 384, 256, 0.0)];
+    let files = |blend| {
+        run_blended(&folder, &tiles, blend);
+        [GROUND_FILE, HEIGHT_FILE].map(|name| fs::read(folder.join(name)).unwrap())
+    };
+    assert!(files(0) == files(64));
+}
+
+#[test]
+fn blended_tiles_meet_and_keep_their_speckle() {
+    let (west, east) = (speckle(60), speckle(120));
+    let picture = |art: &dyn Fn(u32, u32) -> [u8; 3]| -> Vec<u8> {
+        let pixels = (0..128 * 128).flat_map(|at| art(at % 128, at / 128));
+        pixels.collect()
+    };
+    let art = [picture(&west), picture(&east)];
+    let cover = |x| Cover {
+        corner: (x, 0),
+        size: (1, 1),
+    };
+    let owners = Owners::new((2, 1), &[&cover(0), &cover(1)]);
+    let mut joins = Joins::new(32, &owners);
+    joins.edges = art.iter().map(|art| Some(Colours::read(art))).collect();
+    let after = [0, 1].map(|tile| {
+        let shown = Shown {
+            placed: tile,
+            on_map: (tile, 0),
+            on_tile: (0, 0),
+        };
+        let mut out = art[tile].clone();
+        joins.blend(&owners, &shown, &mut out);
+        out
+    });
+    let pixel = |of: &[u8], x: usize, y: usize| of.as_chunks::<3>().0[y * 128 + x][0];
+    for y in 0..128 {
+        let (a, b) = (pixel(&after[0], 127, y), pixel(&after[1], 0, y));
+        // The two arts have the same speckle, one pixel on.
+        let (c, d) = (pixel(&art[0], 127, y), pixel(&art[1], 0, y) - 60);
+        assert!((i16::from(a) - i16::from(b) - i16::from(c) + i16::from(d)).abs() <= 1);
+        for x in 1..128 {
+            let step = |of: &[u8]| i16::from(pixel(of, x, y)) - i16::from(pixel(of, x - 1, y));
+            // What is added changes by up to 1.4 from one pixel to the next.
+            assert!((step(&after[0]) - step(&art[0])).abs() <= 3, "{x}, {y}");
+        }
+    }
+}
+
+#[test]
+fn a_blend_does_not_take_ground_across_the_water_or_dig_at_a_trench() {
+    let folder = project();
+    for (id, height) in [("deep", -40.0), ("high", 60.0)] {
+        add(&folder, id, (128, 128), (height, height), |_, _| [9, 9, 9]);
+    }
+    // Its edge is deep, and the ground just inside is not.
+    let path = folder.join(".tiles/demo");
+    let mut set = tile_set::read(&path).unwrap();
+    let deck = Tile {
+        id: "deck".to_string(),
+        lowest: -50.0,
+        highest: 5.0,
+        ..set.tile("flat").unwrap().clone()
+    };
+    let edge = |n: u32| n == 0 || n == 16;
+    let heights: Vec<u16> = (0..17 * 17)
+        .map(|at| {
+            if edge(at % 17) || edge(at / 17) {
+                0
+            } else {
+                u16::MAX
+            }
+        })
+        .collect();
+    tile_set::add_tile(&path, &mut set, deck, &heights, |_, _| Ok(())).unwrap();
+    let written = run_blended(
+        &folder,
+        &[
+            ("deep", 0, 0, 0.0),
+            ("high", 128, 0, 0.0),
+            ("deck", 512, 512, 0.0),
+            ("high", 640, 512, -35.0),
+            ("deck", 512, 768, 0.0),
+            ("deck", 640, 768, 0.0),
+        ],
+        32,
+    );
+    let height = |x, z| height_of(written.words.get_pixel(x, z)[0], written.range);
+    for x in 12..16 {
+        assert!(height(x, 8) < 0.0, "{x}: {}", height(x, 8));
+    }
+    for x in 16..20 {
+        assert!(height(x, 8) > 0.0, "{x}: {}", height(x, 8));
+    }
+    // The deck is 5 high and what is beside it 25, so they meet at 15.
+    written.near(80, 72, 15.0);
+    written.near(79, 72, 5.0 + 10.0 * 0.84375);
+    // Two edges as deep as each other are filled, as without a blend.
+    written.near(80, 104, 5.0);
+}
+
+#[test]
+fn a_sea_is_blended_before_it_is_painted() {
+    let folder = project();
+    add(&folder, "west", (128, 128), (0.0, 0.0), |_, _| [40, 70, 80]);
+    add(&folder, "east", (128, 128), (0.0, 0.0), |_, _| {
+        [80, 110, 120]
+    });
+    for id in ["west", "east"] {
+        give_sea(&folder, id, Some("water"), -30.0);
+    }
+    let mut tiles = placed(&folder, &[("west", 0, 0, -30.0), ("east", 128, 0, -30.0)]);
+    tiles.paint = Some(paint(LIGHT));
+    tiles.blend = 32;
+    let mut given = opts();
+    (given.minh, given.maxh) = (Some(-50.0), Some(50.0));
+    let written = Written::of(&apply(given, Some(&tiles), &folder, &Cancel::default()).unwrap());
+    for x in [127, 128] {
+        let floor = written.ground.get_pixel(x, 64).0;
+        let shown = paint(LIGHT).shown(Shows::Sea, 30.0, floor);
+        for (shown, wanted) in shown.into_iter().zip([60u8, 90, 100]) {
+            assert!(shown.abs_diff(wanted) <= 1, "{x}: {shown} for {wanted}");
+        }
+    }
+}
+
+#[test]
+fn a_width_that_is_not_one_of_them_is_refused() {
+    refused(&["blended over 24 elmos"], |_, _, placed| placed.blend = 24);
 }

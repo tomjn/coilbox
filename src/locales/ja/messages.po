@@ -5981,6 +5981,10 @@ msgstr "{offMapCount, plural, other {このままだと # 個の座標が {mapNa
 msgid "{offset} on {base} = {result}"
 msgstr "{base} に {offset} = {result}"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "{one} elmos"
+msgstr ""
+
 #: src/i18n/frameStrings.ts
 #, fuzzy
 msgid "{op} failed"
@@ -14999,6 +15003,10 @@ msgstr ""
 msgid "Blend in (s)"
 msgstr "ブレンドイン（秒）"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend joins"
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Blend out (s)"
@@ -15008,6 +15016,10 @@ msgstr "ブレンドアウト（秒）"
 #, fuzzy
 msgid "Blend time (s)"
 msgstr "ブレンド時間（秒）"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Blend width"
+msgstr ""
 
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 msgid "Blend width (elmos)"
@@ -29134,6 +29146,10 @@ msgstr "履帯の跡をユニットの中心からどれだけ前に付けるか
 #, fuzzy
 msgid "How far it reaches. The engine clamps anything under 38, which is the least that keeps a one by one builder clear of a one by one building."
 msgstr "届く距離。エンジンは 38 未満の値を切り上げます。これは 1 x 1 の建設ユニットが 1 x 1 の建物に重ならない最小値です。"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "How far the ground changes on each side of a join."
+msgstr ""
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
