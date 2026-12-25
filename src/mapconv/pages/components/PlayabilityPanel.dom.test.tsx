@@ -4,7 +4,7 @@
  * and buildings and shows the numbers (issue #2169). The arithmetic is
  * `playability.test.ts`. This file is the wiring.
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Heights } from "../../playability";
 import { CompiledPlayability, PlayabilityPanel } from "./PlayabilityPanel";
@@ -85,9 +85,9 @@ describe("the playability panel", () => {
   it("measures the map with the chosen game's classes and buildings", async () => {
     render(<PlayabilityPanel heights={flat()} starts={[]} />);
     expect(archiveAsked).toBe("somegame.sdz");
-    expect(await screen.findByText("KBOT2")).toBeTruthy();
-    expect(screen.getByText("mex")).toBeTruthy();
-    expect(screen.getByText("100.0% of 49 spots")).toBeTruthy();
+    expect(await screen.findAllByText("KBOT2")).toHaveLength(2);
+    expect(screen.getAllByText("mex")).toHaveLength(2);
+    expect(screen.getAllByText("100.0% of 49 spots")).toHaveLength(2);
     // Flat open ground: one area, the whole map passable.
     expect(screen.getAllByText("100.0%").length).toBeGreaterThanOrEqual(2);
   });
@@ -95,7 +95,7 @@ describe("the playability panel", () => {
   it("shows only the movement classes as its movement half", async () => {
     render(<PlayabilityPanel heights={flat()} starts={[]} part="movement" />);
     expect(screen.getByRole("heading", { name: "Passability" })).toBeTruthy();
-    expect(await screen.findByText("KBOT2")).toBeTruthy();
+    expect(await screen.findAllByText("KBOT2")).toHaveLength(2);
     expect(screen.queryByText("mex")).toBeNull();
   });
 
@@ -104,7 +104,7 @@ describe("the playability panel", () => {
     expect(
       screen.getByRole("heading", { name: "Buildings and metal" }),
     ).toBeTruthy();
-    expect(await screen.findByText("mex")).toBeTruthy();
+    expect(await screen.findAllByText("mex")).toHaveLength(2);
     expect(screen.queryByText("KBOT2")).toBeNull();
     expect(screen.queryByText("Movement class")).toBeNull();
   });
@@ -134,6 +134,57 @@ describe("the playability panel", () => {
     ).toBeTruthy();
     // The nearest spots to the start, which stands on the first.
     expect(screen.getByText("0, 64, 113")).toBeTruthy();
+    expect(
+      screen.getByText("Nearest spots, in elmos: 0, 64, 113"),
+    ).toBeTruthy();
+  });
+
+  it("has every number of its tables in the blocks for a narrow panel", async () => {
+    const bytes = new Uint8Array(64);
+    bytes[1 * 8 + 1] = 100;
+    bytes[6 * 8 + 6] = 100;
+    render(
+      <PlayabilityPanel
+        heights={flat()}
+        starts={[
+          { x: 24, z: 24 },
+          { x: 104, z: 104 },
+        ]}
+        metal={{ grid: { bytes, width: 8, height: 8 }, extractorRadius: 90 }}
+      />,
+    );
+    await screen.findAllByText("KBOT2");
+    const tables = screen.getAllByRole("table");
+    const lists = ["Movement class", "Building", "Start", "Mirror"].map(
+      (name) => screen.getByRole("list", { name }),
+    );
+    expect(tables).toHaveLength(lists.length);
+    tables.forEach((table, i) => {
+      const rows = within(table).getAllByRole("row").slice(1);
+      const blocks = within(lists[i]).getAllByRole("listitem");
+      expect(blocks).toHaveLength(rows.length);
+      rows.forEach((row, at) => {
+        for (const cell of within(row).getAllByRole("cell"))
+          expect(blocks[at].textContent).toContain(cell.textContent);
+      });
+    });
+    expect(lists[0].textContent).toContain(
+      "kbot · 30° · largest area 100.0% · 1 area",
+    );
+  });
+
+  it("has no heading right under one that says the same", async () => {
+    render(
+      <PlayabilityPanel
+        heights={flat()}
+        starts={[]}
+        part="movement"
+        underHeading
+      />,
+    );
+    expect(await screen.findAllByText("KBOT2")).toHaveLength(2);
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.getByRole("region", { name: "Passability" })).toBeTruthy();
   });
 
   it("waits for the metal map before it measures", async () => {
@@ -153,7 +204,7 @@ describe("the playability panel", () => {
         metal={{ grid: { bytes, width: 8, height: 8 } }}
       />,
     );
-    expect(await screen.findByText("KBOT2")).toBeTruthy();
+    expect(await screen.findAllByText("KBOT2")).toHaveLength(2);
   });
 
   it("says why when the metal map could not be read", async () => {
@@ -167,7 +218,7 @@ describe("the playability panel", () => {
     expect(
       await screen.findByText("Could not read the map's metal: no file"),
     ).toBeTruthy();
-    expect(screen.getByText("KBOT2")).toBeTruthy();
+    expect(screen.getAllByText("KBOT2")).toHaveLength(2);
   });
 
   it("reads a compiled map's metal map and the radius from its mapinfo.lua", async () => {
@@ -240,7 +291,7 @@ describe("the playability panel", () => {
         "Could not read the map's metal: the compiled map has no metal map to read",
       ),
     ).toBeTruthy();
-    expect(screen.getByText("KBOT2")).toBeTruthy();
+    expect(screen.getAllByText("KBOT2")).toHaveLength(2);
   });
 
   it("says why when the heights could not be read", () => {

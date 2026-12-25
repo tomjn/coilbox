@@ -134,14 +134,14 @@ describe("Decompile page settings", () => {
     decompile();
     await screen.findByRole("heading", { name: "Map info" });
     expect(headings()).toEqual([
-      "Terrain",
       "Map info",
+      "Terrain",
+      "Metal",
+      "Start positions (elmos)",
       "Sky and light",
       "Water",
       "Gameplay",
-      "Metal",
       "Terrain types",
-      "Start positions (elmos)",
     ]);
     expect(m.readForm).toHaveBeenCalledWith({ dir: "/maps/coast.sdd/maps" });
   });

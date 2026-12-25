@@ -1,3 +1,4 @@
+import { cn } from "@picoframe/frame";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { SectionPanel } from "@/components/SectionPanel";
@@ -10,6 +11,7 @@ import { AssetThumb } from "./AssetPreview";
  */
 export function Section({
   id,
+  className,
   title,
   icon,
   images = [],
@@ -20,6 +22,7 @@ export function Section({
 }: {
   /** An element id, for a problem's Show button to scroll to. */
   id?: string;
+  className?: string;
   title: string;
   icon: LucideIcon;
   /** Paths of the images the section's fields hold, empty ones included. */
@@ -35,6 +38,7 @@ export function Section({
 
   const panel = (
     <SectionPanel
+      dense
       open={open}
       onOpenChange={onOpenChange}
       title={title}
@@ -59,5 +63,11 @@ export function Section({
       {children}
     </SectionPanel>
   );
-  return id ? <div id={id}>{panel}</div> : panel;
+  return id ? (
+    <div id={id} className={cn("scroll-mt-2", className)}>
+      {panel}
+    </div>
+  ) : (
+    panel
+  );
 }

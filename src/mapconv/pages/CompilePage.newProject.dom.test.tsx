@@ -255,6 +255,23 @@ describe("starting a new project after another map", () => {
     expect(m.draft.ground).toBeUndefined();
   });
 
+  it("has Map info open alone, whatever the old one had open", async () => {
+    m.draft = { ...OLD, openSections: ["terrain", "output"] };
+    render(
+      <MemoryRouter initialEntries={["/mapconv/compile"]}>
+        <Link to="/">projects</Link>
+        <Routes>
+          <Route path="/" element={<ProjectsPage />} />
+          <Route path="/mapconv/compile" element={<CompilePage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("link", { name: "projects" }));
+    fireEvent.click(screen.getByRole("button", { name: "make blank" }));
+    await settle();
+    expect(m.draft.openSections).toEqual(["mapinfo"]);
+  });
+
   it("starts with the new project's name and description", async () => {
     m.draft = OLD;
     m.project = { mapinfo: { name: "Flat", description: "Old sand." } };

@@ -36,6 +36,11 @@ import { WATER_NAME } from "../../minimapRender";
 import { heightsOf } from "../../playability";
 import { MapPreview3D } from "./MapPreview3D";
 
+vi.mock("../../imageCache", () => ({
+  getImageInfo: async () => {
+    throw new Error("broken");
+  },
+}));
 vi.mock("@/lib/useCanvas3D", () => ({
   useCanvas3D: (
     hostRef: { current: HTMLElement | null },
@@ -121,6 +126,27 @@ it("has its clouds over a view of a larger map, and lowers them again", async ()
   cover?.(null);
   expect(top()).toBeCloseTo(own);
   vi.restoreAllMocks();
+});
+
+it("does not go on loading a texture that failed before the heights came", async () => {
+  const view = (heights?: typeof HEIGHTS) => (
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={heights}
+        texturePath="/m/texture.png"
+        minHeight={0}
+        maxHeight={100}
+        worldWidth={0}
+        worldHeight={0}
+      />
+    </PersistentStoreProvider>
+  );
+  const { rerender } = render(view());
+  expect(await screen.findByText("3D preview unavailable.")).toBeTruthy();
+  rerender(view(HEIGHTS));
+  await act(async () => {});
+  expect(screen.queryByText("Loading map preview…")).toBeNull();
+  expect(screen.getByText("3D preview unavailable.")).toBeTruthy();
 });
 
 describe("the map tools' controls on the 3D preview", () => {

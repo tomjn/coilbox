@@ -615,6 +615,11 @@ msgstr "{0, plural, one {{unitName} la porte pour {userList}, qui la nomme.} oth
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, one {{who} n’a pas la carte ou le jeu de cette partie. Si vous lancez maintenant, la partie se joue sans ce joueur.} other {{who} n’ont pas la carte ou le jeu de cette partie. Si vous lancez maintenant, la partie se joue sans eux.}}"
 
+#. placeholder {0}: c.areas
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# area} other {# areas}}"
+msgstr ""
+
 #. placeholder {0}: record.attempts
 #: src/play/presetRecord.ts
 #, fuzzy
@@ -710,6 +715,11 @@ msgstr "{0, plural, one {# mort a eu lieu hors de la carte et n’est pas dessin
 #, fuzzy
 msgid "{0, plural, one {# def override} other {# def overrides}}"
 msgstr "{0, plural, one {# surcharge de def} other {# surcharges de def}}"
+
+#. placeholder {0}: b.defs
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "{0, plural, one {# def this shape} other {# defs this shape}}"
+msgstr ""
 
 #. placeholder {0}: analysed.unpriced
 #: src/content/pages/components/ReplayAwards.tsx
@@ -31932,6 +31942,10 @@ msgstr "Angle maximal"
 msgid "Largest area"
 msgstr "Plus grande zone"
 
+#: src/mapconv/pages/components/PlayabilityPanel.tsx
+msgid "largest area {largest}"
+msgstr ""
+
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Largest lean"
@@ -41779,6 +41793,7 @@ msgid "output folder"
 msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
+#: src/mapconv/outputFolder.ts
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -56300,6 +56315,10 @@ msgstr "L’image d’aperçu basse résolution que les joueurs voient dans le l
 msgid "The lowest foot or wheel is {height} elmos above the ground."
 msgstr "Le pied ou la roue le plus bas est à {height} elmos au-dessus du sol."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The main texture {maintexture} cannot be read."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -58895,7 +58914,7 @@ msgstr "Ce fichier charge {includedFiles} avec keyload, que coilbox ne suit pas,
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "Le savedBlueprints de ce fichier n’est pas une liste de plans."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
 msgstr ""
 
@@ -59089,7 +59108,7 @@ msgstr "Ceci est l’archive principale d’un jeu"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "C’est un remix. Le résultat qu’il a enregistré appartient à la partie d’origine, il n’y a donc rien contre quoi vérifier sa lecture. Analysez l’original."
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
 msgstr ""
 
@@ -59101,7 +59120,7 @@ msgstr ""
 msgid "This is not an http or https address."
 msgstr ""
 
-#: src/mapconv/pages/components/OutputFolderNotice.tsx
+#: src/mapconv/outputFolder.ts
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 msgstr ""
 

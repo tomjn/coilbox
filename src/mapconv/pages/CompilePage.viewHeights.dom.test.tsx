@@ -40,7 +40,10 @@ vi.mock("../bindings", () => ({
 }));
 // A flat mid grey 129 by 129 heightmap.
 vi.mock("../imageCache", () => ({
-  getImageInfo: async () => ({ width: 129, height: 129, thumb: "" }),
+  getImageInfo: async (path: string) =>
+    path.endsWith("texture.png")
+      ? { width: 1024, height: 1024, thumb: "" }
+      : { width: 129, height: 129, thumb: "" },
   getHeightWords: async () => ({
     words: new Uint16Array(129 * 129).fill(32768),
     width: 129,
@@ -80,6 +83,8 @@ vi.mock("../drafts", () => {
     useCompileDraft: () => {
       draft ??= {
         maintexture: "/m/texture.png",
+        // The field says how large the texture is.
+        openSections: ["mapinfo", "texture", "output", "playability"],
         outDir: "/m",
         outSuffix: "m",
         advanced: {

@@ -12,6 +12,7 @@ import { plural, t } from "@lingui/core/macro";
 import { buildMapReport } from "@/content/mapCompatReport";
 import { formatList } from "@/lib/format";
 import type { Inspection, SeaPaint } from "./bindings";
+import type { SectionKey } from "./compileSections";
 import { otherPaint } from "./engineSea";
 import { tooLargeText, tooLargeToCompile } from "./groundSize";
 import {
@@ -28,16 +29,19 @@ import type { LookMismatch } from "./tileLook";
 import type { PatchFault } from "./usePatchArt";
 import type { TileFault } from "./useTileGround";
 
-export type ProblemSection =
-  | "texture"
-  | "output"
-  | "sources"
-  | "terrain"
-  | "terrainTypes"
-  | "metal"
-  | "mapinfo"
-  | "starts"
-  | "files";
+export const PROBLEM_SECTIONS = [
+  "texture",
+  "output",
+  "sources",
+  "terrain",
+  "terrainTypes",
+  "metal",
+  "mapinfo",
+  "starts",
+  "files",
+] as const satisfies readonly SectionKey[];
+
+export type ProblemSection = (typeof PROBLEM_SECTIONS)[number];
 
 /** Where a problem's Show button goes. */
 export interface ProblemPlace {
