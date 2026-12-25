@@ -59873,8 +59873,8 @@ msgstr "Βαθμίδες"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "tile match tolerance; default 0.8"
-msgstr "ανοχή αντιστοίχισης πλακιδίων, προεπιλογή 0.8"
+msgid "tile match tolerance; default {threshold}"
+msgstr "ανοχή αντιστοίχισης πλακιδίων, προεπιλογή {threshold}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"

@@ -59842,8 +59842,8 @@ msgstr "层级"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "tile match tolerance; default 0.8"
-msgstr "图块匹配容差，默认 0.8"
+msgid "tile match tolerance; default {threshold}"
+msgstr "图块匹配容差，默认 {threshold}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"

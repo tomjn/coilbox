@@ -59842,8 +59842,8 @@ msgstr "ティア"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "tile match tolerance; default 0.8"
-msgstr "タイル一致の許容値。デフォルトは 0.8"
+msgid "tile match tolerance; default {threshold}"
+msgstr "タイル一致の許容値。デフォルトは {threshold}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"

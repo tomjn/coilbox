@@ -59842,8 +59842,8 @@ msgstr "Niveles"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "tile match tolerance; default 0.8"
-msgstr "tolerancia de coincidencia de teselas; por defecto 0.8"
+msgid "tile match tolerance; default {threshold}"
+msgstr "tolerancia de coincidencia de teselas; por defecto {threshold}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"
