@@ -7,7 +7,7 @@ import type {
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
-import type { MapFeature, PlacedTile } from "./mapDoc";
+import type { MapFeature, MapPatch, PlacedTile } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
 import type { BlendWidth } from "./tileBlend";
 
@@ -346,6 +346,11 @@ export const mcCompile = defineCommand<
       /** How far their joins are blended, in elmos. */
       blend: BlendWidth;
     };
+    /**
+     * The patches, from the bottom to the top. With any, `coilbox-patches-ground.png`, the
+     * ground with its tiles and these over them, is written into `folder` and compiled.
+     */
+    patches?: PlacedPatches;
     /**
      * The look the map has for its tiles. With it, the files the look needs are
      * written beside the map. Without it, those of an earlier compile are removed.
@@ -1584,7 +1589,39 @@ export interface GroundMap {
     paint?: SeaPaint;
     blend: BlendWidth;
   };
+  patches?: PlacedPatches;
 }
+
+/** The patches on a map, as `mcCompile` takes them. */
+export interface PlacedPatches {
+  /** The project's folder. */
+  folder: string;
+  patches: MapPatch[];
+  /** What the sea floor is painted for, where it is. */
+  paint?: SeaPaint;
+}
+
+/** Copy the picture at `source` into `.patches/` in the project, for a map whose ground
+ *  picture is `width` by `height`. Refused with more pixels than that has. Answers the path
+ *  in the project and the picture's size. */
+export const mcAddPatch = defineCommand<
+  { folder: string; source: string; width: number; height: number },
+  { picture: string; width: number; height: number }
+>("coilbox-mapconv", "mc_add_patch");
+
+/** The picture at `picture` in the project's folder, at a size for the 3D view. `file` is
+ *  under `coilbox://mapconvthumb/`, and `width` and `height` are the picture's own. */
+export const mcReadPatch = defineCommand<
+  { folder: string; picture: string },
+  { width: number; height: number; file: string }
+>("coilbox-mapconv", "mc_read_patch");
+
+/** Delete the pictures of `mcAddPatch` that `coilbox-map.json` does not name. Deletes
+ *  nothing where that cannot be read. */
+export const mcCleanPatches = defineCommand<
+  { folder: string },
+  { removed: string[] }
+>("coilbox-mapconv", "mc_clean_patches");
 
 /** The files over the whole map beside its ground picture and heightmap, by the fields of
  *  the page. */

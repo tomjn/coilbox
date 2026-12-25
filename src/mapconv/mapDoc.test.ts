@@ -101,6 +101,34 @@ describe("parseMapDoc", () => {
     });
   });
 
+  it("reads patches in order and names a bad one", () => {
+    const patch = {
+      ...{ id: "p1", name: "Road", picture: ".patches/a.png", x: -3.5, z: 256 },
+      ...{ sizeX: 300, sizeZ: 200.5, angle: 30, blend: 0 },
+    };
+    const patches = [
+      { ...patch, mirror: true, heights: ".patches/h.png", low: -4 },
+      { ...patch, id: "p2" },
+    ];
+    const parsed = parseMapDoc(JSON.stringify({ ...FULL, patches }));
+    if (!("doc" in parsed)) throw new Error(parsed.error);
+    expect(parsed.doc.patches).toEqual(patches);
+    expect(JSON.parse(serializeMapDoc(parsed.doc)).patches).toEqual(patches);
+
+    for (const [over, error] of [
+      [{ picture: 4 }, "picture must be text"],
+      [{ x: "0" }, "x must be a number"],
+      [{ sizeX: 0 }, "sizeX must be above 0"],
+      [{ blend: -1 }, "blend must be 0 or more"],
+      [{ mirror: 1 }, "mirror must be true or false"],
+    ] as const)
+      expect(
+        parseMapDoc(
+          JSON.stringify({ patches: [patch, { ...patch, ...over }] }),
+        ),
+      ).toEqual({ error: `patches[1].${error}` });
+  });
+
   it("reads the look of the tiles, whatever is in its settings", () => {
     const look = { set: "ta-lava", settings: [3], uncrossable: 2, since: 1 };
     const read = (tileLook: object) =>

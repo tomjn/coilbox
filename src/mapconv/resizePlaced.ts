@@ -45,6 +45,7 @@ export function resizeDoc(
       boxes: box.boxes.map((polygon) => polygon.map(move)),
     })),
     ...(before.groundMarks && { groundMarks: before.groundMarks.map(move) }),
+    ...(before.patches && { patches: before.patches.map(move) }),
   };
   return before.tiles?.length
     ? withTiles(next, before.tiles.map(move), { ...world, ...to })

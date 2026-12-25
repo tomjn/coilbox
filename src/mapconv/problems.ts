@@ -24,6 +24,7 @@ import type { UnfitReason, UnfitSpot } from "./metalImage";
 import type { CutOff, Heights } from "./playability";
 import type { Join } from "./tileFit";
 import type { LookMismatch } from "./tileLook";
+import type { PatchFault } from "./usePatchArt";
 import type { TileFault } from "./useTileGround";
 
 export type ProblemSection =
@@ -41,9 +42,11 @@ export interface ProblemPlace {
   /** The panel section to open. */
   section?: ProblemSection;
   /** The map tool to pick up. */
-  tool?: "metal" | "features" | "startBoxes" | "tiles";
+  tool?: "metal" | "features" | "startBoxes" | "tiles" | "patches";
   /** The placed terrain tile to select. */
   tile?: string;
+  /** The patch to select. */
+  patch?: string;
   /** A place on the map to turn the camera to. */
   at?: MapPoint;
 }
@@ -90,6 +93,8 @@ export interface ProblemInputs {
   featuresInSmf: boolean;
   /** The placed terrain tiles that cannot be read. */
   tileFaults?: TileFault[];
+  /** The patches whose pictures cannot be read. */
+  patchFaults?: PatchFault[];
   /** The joins of terrain tiles that do not fit, or only nearly do. */
   joins?: Join[];
   /** The worlds of terrain tiles that the map's settings do not suit. */
@@ -550,6 +555,27 @@ function tileProblems(inputs: ProblemInputs): Problem[] {
   return out;
 }
 
+/** One error for each patch whose picture cannot be read, which Compile stops for. */
+function patchProblems({ doc, patchFaults, sources }: ProblemInputs) {
+  const out = (patchFaults ?? []).map(({ patch, why }): Problem => {
+    const { id, name, x, z } = patch;
+    return {
+      level: "error",
+      text: t`The picture of the patch ${name} cannot be read: ${why}`,
+      where: { tool: "patches", at: { x, z }, patch: id },
+    };
+  });
+  // The one drawn from the 3D view has the patches in it.
+  const minimap = sources.minimap.trim();
+  if (doc.patches?.length && minimap && !minimap.endsWith(RENDERED_MINIMAP))
+    out.push({
+      level: "warning",
+      text: t`The minimap file shows the map without its patches.`,
+      where: { section: "texture" },
+    });
+  return out;
+}
+
 /** Where the map's settings are not those that its ground was painted for. */
 function lookProblems({
   doc,
@@ -594,6 +620,7 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
     ...featureNameProblems(inputs),
     ...unfitSpotProblems(inputs),
     ...tileProblems(inputs),
+    ...patchProblems(inputs),
     ...lookProblems(inputs),
     ...sizeProblems(inputs),
     ...settingProblems(inputs),

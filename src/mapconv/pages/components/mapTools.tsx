@@ -5,6 +5,7 @@
 
 import { t } from "@lingui/core/macro";
 import {
+  ImagePlus,
   LayoutGrid,
   type LucideIcon,
   MousePointer2,
@@ -20,6 +21,7 @@ import { BoxToolPanel } from "./BoxToolPanel";
 import { FeatureToolPanel } from "./FeatureToolPanel";
 import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
+import { PatchToolPanel } from "./PatchToolPanel";
 import { SunToolPanel } from "./SunToolPanel";
 import { TileToolPanel } from "./TileToolPanel";
 
@@ -62,6 +64,18 @@ const tilesTool: MapTool = {
   },
   icon: LayoutGrid,
   panel: TileToolPanel,
+};
+
+const patchesTool: MapTool = {
+  id: "patches",
+  get label() {
+    return t`Patches`;
+  },
+  get what() {
+    return t`Put a picture of your own on part of the ground. Drag it to move it, and press [ or ] to turn it.`;
+  },
+  icon: ImagePlus,
+  panel: PatchToolPanel,
 };
 
 const metalTool: MapTool = {
@@ -130,6 +144,7 @@ export const SELECT_TOOL_ID = selectTool.id;
 export const MAP_TOOLS: MapTool[] = [
   selectTool,
   tilesTool,
+  patchesTool,
   metalTool,
   featuresTool,
   startBoxesTool,

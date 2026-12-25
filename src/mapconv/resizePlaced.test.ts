@@ -91,6 +91,21 @@ describe("what is placed on a map that gets larger", () => {
     });
   });
 
+  it("moves a patch and changes nothing else in it", () => {
+    const patch = {
+      ...{ id: "p", name: "Road", picture: ".patches/a.png", x: 100.5, z: -20 },
+      ...{ sizeX: 301, sizeZ: 200, angle: 30, blend: 16, mirror: true },
+      // What a later coilbox can add.
+      ...{ low: -10, high: 40 },
+    };
+    const doc: MapDoc = { ...emptyMapDoc(), patches: [patch] };
+    expect(resizeDoc(doc, WEST_AND_NORTH, library).patches).toEqual([
+      { ...patch, x: 1124.5, z: 492 },
+    ]);
+    const east = { ...WEST_AND_NORTH, by: { x: 0, z: 0 } };
+    expect(resizeDoc(doc, east, library)).toEqual(doc);
+  });
+
   it("moves tiles with their features and what the author took from them", () => {
     const tiles = [
       tile("t1", 0, 128),
