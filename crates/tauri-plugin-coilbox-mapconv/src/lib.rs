@@ -2250,8 +2250,8 @@ fn answer(done: Result<serde_json::Value, String>) -> CliResult {
 }
 
 /// `mc_list_tile_sets` answers `{ sets }`, the tile sets installed for every project and
-/// then those that come with coilbox, each `{ id, bundled, set }`, or
-/// `{ id, bundled, error }` for one that cannot be read (#6445).
+/// then those that come with coilbox, each `{ id, set }`, or
+/// `{ id, error }` for one that cannot be read (#6445). Those have `bundled: true` too.
 #[tauri::command]
 async fn mc_list_tile_sets<R: Runtime>(app: AppHandle<R>) -> CliResult {
     answer(
@@ -2262,11 +2262,14 @@ async fn mc_list_tile_sets<R: Runtime>(app: AppHandle<R>) -> CliResult {
                 .map(|listed| {
                     let id = listed.folder.file_name().unwrap_or_default();
                     let id = id.to_string_lossy();
-                    let bundled = listed.bundled;
-                    match listed.set {
-                        Ok(set) => json!({ "id": id, "bundled": bundled, "set": set }),
-                        Err(error) => json!({ "id": id, "bundled": bundled, "error": error }),
+                    let mut out = match listed.set {
+                        Ok(set) => json!({ "id": id, "set": set }),
+                        Err(error) => json!({ "id": id, "error": error }),
+                    };
+                    if listed.bundled {
+                        out["bundled"] = json!(true);
                     }
+                    out
                 })
                 .collect();
             Ok(json!({ "sets": sets }))

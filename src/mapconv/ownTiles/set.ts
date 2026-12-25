@@ -151,6 +151,8 @@ export function tileSet(pieces: readonly Piece[]) {
         highest: CEILING - base,
         source: "Made by coilbox",
         licence: LICENCE,
+        // They have level edges and nothing that stands out, so Fill can mix them.
+        ...(piece.kind === "level" && { group: "level" }),
       };
     }),
   };
