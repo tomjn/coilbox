@@ -2067,6 +2067,17 @@ fn placer_result(done: Result<Result<placer::Placement, String>, tauri::Error>) 
     }
 }
 
+/// `mc_can_make_project` answers `{ can }`, whether `parent` is a folder that a new
+/// project can go in, so New project does not suggest one that it would refuse.
+#[tauri::command]
+async fn mc_can_make_project(parent: PathBuf) -> CliResult {
+    CliResult::ok(json!({ "can": can_make_project(&parent) }))
+}
+
+fn can_make_project(parent: &Path) -> bool {
+    parent.is_dir() && coilbox_portable::refuse_read_only(parent).is_ok()
+}
+
 /// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
 /// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
 #[tauri::command]
@@ -3153,6 +3164,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_package_remove,
             mc_write_gadget_handler,
             mc_install_map,
+            mc_can_make_project,
             mc_create_project,
             mc_create_blank_project,
             mc_create_generated_project,
@@ -3246,6 +3258,16 @@ mod tests {
         };
         assert!(ask(dir.path().to_path_buf()));
         assert!(!ask(dir.path().join("missing")));
+    }
+
+    #[test]
+    fn a_new_project_needs_a_folder_that_is_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("file");
+        std::fs::write(&file, "").unwrap();
+        assert!(can_make_project(dir.path()));
+        assert!(!can_make_project(&file));
+        assert!(!can_make_project(&dir.path().join("missing")));
     }
 
     /// Cancel can come after the files are prepared and before `mapcompile` starts, when
