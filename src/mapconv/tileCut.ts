@@ -13,6 +13,9 @@ import { canCross } from "./tileLook";
 export const SEA_KINDS = ["water", "acid", "lava", "cloud"] as const;
 export type SeaKind = (typeof SEA_KINDS)[number];
 
+/** The choice of a tile whose picture shows the ground itself under the water. */
+export const NO_SEA = "none";
+
 /** The map as it was when a piece was chosen. */
 export interface CutMap {
   source: Omit<TileCut, "area">;
