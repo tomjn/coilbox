@@ -42,7 +42,7 @@ pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
 pub(crate) const RECORD_FILE: &str = "coilbox-tiles.json";
 
 /// Raise this when the same project would give other files than before.
-const VERSION: u32 = 3;
+const VERSION: u32 = 4;
 
 /// The pixels of a side of a square.
 pub(crate) const SQUARE: usize = GRID as usize;
@@ -257,6 +257,10 @@ impl Owners {
 
     /// Blends the joins of tiles over `width` in `heights` above the water. `edges` is what
     /// the tiles have round each square, and `sea` answers where a tile's own sea is.
+    ///
+    /// A sample on a line of the grid is the mean of what the squares of tiles that it is on
+    /// answer, or the order of the list would show where two of them cannot be brought to one
+    /// height, as at the water (#6644). A tile has as many shares as it has squares there.
     fn blend(
         &self,
         heights: &mut [f64],
@@ -265,29 +269,76 @@ impl Owners {
         sea: impl Fn(usize) -> Option<f64>,
     ) {
         let places = tile_blend::sample_places();
-        // A sample between two squares of one tile is come to twice.
-        let own = heights.to_vec();
+        let columns = self.columns();
+        let mut sums = vec![0.0; heights.len()];
+        let mut counts = vec![0u8; heights.len()];
         for row in 0..self.down {
             for column in 0..self.across {
-                let around = self.around((column, row), edges);
-                let (Some(tile), Some(amounts)) = (
-                    self.at(column, row),
-                    Amounts::new(&around, width, Keep::Nothing, &places),
-                ) else {
+                let number = self.number((column, row));
+                let (Some(tile), Some(edge)) = (self.squares[number], &edges[number]) else {
                     continue;
                 };
+                let around = self.around((column, row), edges);
+                let amounts = Amounts::new(&around, width, Keep::Nothing, &places);
+                let sea = sea(tile);
+                let answer = |own: f64, x: usize, z: usize| match &amounts {
+                    Some(amounts) => tile_blend::lifted(own, amounts.at(x, z)[0], sea),
+                    None => own,
+                };
+                let first = (row * columns + column) * STEP;
+                for z in 1..STEP {
+                    for x in 1..STEP {
+                        let height = &mut heights[first + z * columns + x];
+                        *height = answer(*height, x, z);
+                    }
+                }
                 for z in 0..=STEP {
-                    for x in 0..=STEP {
-                        let on_map = (column * STEP + x, row * STEP + z);
-                        if self.of_sample(on_map.0, on_map.1) == Some(tile) {
-                            let at = on_map.1 * self.columns() + on_map.0;
-                            let amount = amounts.at(x, z)[0];
-                            heights[at] = tile_blend::lifted(own[at], amount, sea(tile));
-                        }
+                    let on_edge = z.is_multiple_of(STEP);
+                    for x in (0..=STEP).step_by(if on_edge { 1 } else { STEP }) {
+                        let floor = self.floor(column * STEP + x, row * STEP + z, edges);
+                        let [own] = tile_blend::filled(edge.at(x, z), floor);
+                        let at = first + z * columns + x;
+                        sums[at] += answer(own, x, z);
+                        counts[at] += 1;
                     }
                 }
             }
         }
+        for ((height, sum), count) in heights.iter_mut().zip(sums).zip(counts) {
+            if count > 0 {
+                *height = sum / f64::from(count);
+            }
+        }
+    }
+
+    /// How high a trench is filled at a sample on the edge of a square, for it to count as
+    /// filled as it does for the amounts. Where no two tiles meet, none is.
+    ///
+    /// It has to have a tile on both sides. At the side of the map, or beside the author's
+    /// ground, a slope up from there is no trench.
+    fn floor(&self, x: usize, z: usize, edges: &[Option<Heights>]) -> f64 {
+        let columns = Self::touching(x, self.across);
+        let tiles = Self::touching(z, self.down)
+            .flat_map(|row| columns.clone().map(move |column| (column, row)))
+            .filter_map(|(column, row)| Some((column, row, self.at(column, row)?)));
+        let Some((column, row, tile)) = tiles.clone().next() else {
+            return f64::NEG_INFINITY;
+        };
+        if tiles.clone().all(|(.., other)| other == tile) {
+            return f64::NEG_INFINITY;
+        }
+        let across = tiles.clone().any(|(other, ..)| other != column);
+        let down = tiles.clone().any(|(_, other, _)| other != row);
+        // Three squares, or two that touch at a corner alone, are not across from each other.
+        if across && down && tiles.clone().count() < 4 {
+            return f64::NEG_INFINITY;
+        }
+        tiles
+            .filter_map(|(column, row, _)| {
+                let edge = edges[self.number((column, row))].as_ref()?;
+                Some(edge.inwards((x - column * STEP, z - row * STEP), across, down))
+            })
+            .fold(f64::INFINITY, f64::min)
     }
 
     /// The one or two squares that a sample is on, along a side of `squares`.

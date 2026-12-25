@@ -318,6 +318,17 @@ export function withTiles(
   }
 
   const next = withTaken(wanted, taken.all);
+  // Where two tiles have the same feature in one place, the author took it from both.
+  const theirs = standing();
+  next.forEach((placed, to) => {
+    const own = world.find(placed.set, placed.tile)?.tile;
+    for (const number of placed.taken ?? []) {
+      const its = own?.features[number];
+      if (!own || !its) continue;
+      const at = featurePlace(placed, own, its);
+      if (shown(at, to)) theirs.add({ ...its, ...at, tile: placed.id });
+    }
+  });
   let named = doc;
   next.forEach((placed, to) => {
     const own = world.find(placed.set, placed.tile);
@@ -331,7 +342,7 @@ export function withTiles(
         tile: placed.id,
         tileFeature: number,
       };
-      if (!shown(at, to) || there.has(added)) return;
+      if (!shown(at, to) || there.has(added) || theirs.has(added)) return;
       touched = true;
       there.add(added);
       if (marks)

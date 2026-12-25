@@ -24,10 +24,10 @@ import {
   type SquareOwners,
   STEP,
   sampleOwner,
-  squareOfSample,
   squareOwners,
   TILE_GRID,
   type TileArea,
+  touching,
 } from "./tileGround";
 
 /** A tile's heights: `columns` samples from west to east, row by row from the north. */
@@ -59,6 +59,59 @@ function heightAt(
   );
 }
 
+/** What is known of a relief, wherever its tiles are. A tile has one for each way it lies. */
+interface Known {
+  /** Tells it from the others. */
+  id: number;
+  /** For each of its squares, by number, the edge heights lower than the ground just
+   *  inside, from the lowest. They are above the relief's own lowest. */
+  trenches: Map<number, number[]>;
+}
+
+const known = new WeakMap<TileRelief, Known>();
+let lastId = 0;
+
+function knownOf(relief: TileRelief): Known {
+  let found = known.get(relief);
+  if (!found) {
+    found = { id: ++lastId, trenches: new Map() };
+    known.set(relief, found);
+  }
+  return found;
+}
+
+/** How many of the trenches at the edge of a tile's square are under the map's water, and
+ *  so filled for blending. */
+function wetTrenches(tile: LaidTile, column: number, row: number): number {
+  const { relief, height } = tile;
+  const { columns, lowest } = relief;
+  const { trenches } = knownOf(relief);
+  const square = row * columns + column;
+  let own = trenches.get(square);
+  if (!own) {
+    const above = { ...tile, height: 0, relief: { ...relief, lowest: 0 } };
+    above.relief.highest = relief.highest - lowest;
+    const { corners, sides } = heightEdge(
+      (x, z) => heightAt(above, column * STEP + x, row * STEP + z),
+      STEP,
+    );
+    own = [...corners, ...sides.flat()]
+      .filter((point) => point.own[0] < point.inside)
+      .map((point) => point.own[0])
+      .sort((a, b) => a - b);
+    trenches.set(square, own);
+  }
+  let low = 0;
+  let high = own.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    // Added up as `heightAt` does, or one level with the water could be on its other side.
+    if (height + lowest + own[middle] < 0) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 /** The places of the samples along a side of a square. */
 const SAMPLES = Array.from({ length: STEP + 1 }, (_, n) => n * 8);
 
@@ -87,13 +140,20 @@ export class TileHeights {
    *  update. */
   private edges = new Map<number, TileEdge>();
   private amounts = new Map<number, Amounts | null>();
+  /** The amounts that the last update used, by what they are made from. Most of a filled
+   *  map is alike, and nearly all of it stays alike when every tile is raised. */
+  private remembered = new Map<string, Amounts | null>();
+  private used = new Map<string, Amounts | null>();
 
   /** `author` is the ground under the tiles, as the compile writes it, and `blend` how far
-   *  their joins are blended. */
+   *  their joins are blended. `before` is what had the heights until now, because the sea
+   *  level moves the author's ground at each step too. */
   constructor(
     private readonly author: Heights,
     private readonly blend: BlendWidth,
+    before?: TileHeights,
   ) {
+    if (before?.blend === blend) this.remembered = before.remembered;
     this.across = (author.width - 1) / STEP;
     this.down = (author.height - 1) / STEP;
     this.elmos = new Float32Array(author.words.length);
@@ -120,9 +180,12 @@ export class TileHeights {
     if (own.length === 0) return this.result;
     // A square is blended with the eight round it.
     const changed = this.blend > 0 ? this.withNear(own) : own;
-    for (const square of changed) this.lay(square);
+    for (const square of changed) this.layInside(square);
+    this.layLines(changed);
     this.edges.clear();
     this.amounts.clear();
+    this.remembered = this.used;
+    this.used = new Map();
     fillTrenches(owners, this.elmos, changed);
     this.measure(changed);
     this.result = this.words(changed);
@@ -196,16 +259,52 @@ export class TileHeights {
   private added(square: number): Amounts | null {
     let amounts = this.amounts.get(square);
     if (amounts === undefined) {
-      const { squares } = this.owners;
-      const around = nearSquares(this.owners, square).map((at) => {
-        if (at === null) return "off";
-        const tile = squares[at];
-        return tile === NO_TILE ? "ground" : { tile, edge: this.edge(at) };
-      });
-      amounts = blendAmounts(around, this.blend, allOf, SAMPLES);
+      const near = nearSquares(this.owners, square);
+      const key = this.keyOf(near);
+      // Null is an answer too, that there is nothing to add.
+      amounts = this.used.get(key);
+      if (amounts === undefined) amounts = this.remembered.get(key);
+      if (amounts === undefined) amounts = this.workOut(near);
+      this.used.set(key, amounts);
       this.amounts.set(square, amounts);
     }
     return amounts;
+  }
+
+  private workOut(near: readonly (number | null)[]): Amounts | null {
+    const around = near.map((at) => {
+      if (at === null) return "off";
+      const tile = this.owners.squares[at];
+      return tile === NO_TILE ? "ground" : { tile, edge: this.edge(at) };
+    });
+    return blendAmounts(around, this.blend, allOf, SAMPLES);
+  }
+
+  /** All that the amounts in the middle one of these nine squares are made from: which
+   *  square of which relief each shows, which of them are one tile, how high they are from
+   *  each other, and which of their trenches are filled. */
+  private keyOf(near: readonly (number | null)[]): string {
+    const { across, squares } = this.owners;
+    const base = this.tiles[squares[near[4] ?? 0]].height;
+    const tiles: number[] = [];
+    let key = "";
+    for (const at of near) {
+      const number = at === null ? NO_TILE : squares[at];
+      if (at === null || number === NO_TILE) {
+        key += at === null ? "off|" : "ground|";
+        continue;
+      }
+      let same = tiles.indexOf(number);
+      if (same < 0) same = tiles.push(number) - 1;
+      const tile = this.tiles[number];
+      const column = (at % across) - tile.x / TILE_GRID;
+      const row = Math.floor(at / across) - tile.z / TILE_GRID;
+      // Without the digits that raising both leaves behind.
+      const higher = Math.round((tile.height - base) * 1e6);
+      const wet = wetTrenches(tile, column, row);
+      key += `${same} ${knownOf(tile.relief).id} ${column} ${row} ${higher} ${wet}|`;
+    }
+    return key;
   }
 
   /** Calls `each` with every sample of a square, its edges included. */
@@ -220,27 +319,139 @@ export class TileHeights {
         each(z * this.author.width + x, x, z);
   }
 
-  /** Puts what a square shows in the heights, before any trench is filled. */
-  private lay(square: number) {
-    this.samples(square, (at, x, z) => {
-      const owner = sampleOwner(this.owners, x, z);
-      const tile = this.tiles[owner];
-      if (!tile) {
-        this.elmos[at] = this.authorHeight(at);
-        return;
+  /** What a square answers at a sample on it, where its tile's own height is `own`. */
+  private answer(square: number, own: number, x: number, z: number): number {
+    const amounts = this.blend === 0 ? null : this.added(square);
+    if (!amounts) return own;
+    const west = (square % this.across) * STEP;
+    const north = Math.floor(square / this.across) * STEP;
+    const { sea } = this.tiles[this.owners.squares[square]];
+    return lifted(own, amountAt(amounts, x - west, z - north, 0), sea);
+  }
+
+  /** Puts what a square shows in the heights, but for its edges. */
+  private layInside(square: number) {
+    const west = (square % this.across) * STEP;
+    const north = Math.floor(square / this.across) * STEP;
+    const tile = this.tiles[this.owners.squares[square]];
+    for (let z = north + 1; z < north + STEP; z++)
+      for (let x = west + 1; x < west + STEP; x++) {
+        const at = z * this.author.width + x;
+        this.elmos[at] = tile
+          ? this.answer(
+              square,
+              heightAt(tile, x - tile.x / 8, z - tile.z / 8),
+              x,
+              z,
+            )
+          : this.authorHeight(at);
       }
-      const own = heightAt(tile, x - tile.x / 8, z - tile.z / 8);
-      this.elmos[at] = own;
-      if (this.blend === 0) return;
-      // One on a line can be of the tile across it.
-      const of = squareOfSample(this.owners, x, z, owner);
-      const amounts = this.added(of);
-      if (!amounts) return;
-      const west = (of % this.across) * STEP;
-      const north = Math.floor(of / this.across) * STEP;
-      const amount = amountAt(amounts, x - west, z - north, 0);
-      this.elmos[at] = lifted(own, amount, tile.sea);
-    });
+  }
+
+  /** Puts what is on the edges of these squares in the heights, before any trench is
+   *  filled. */
+  private layLines(squares: readonly number[]) {
+    const { across, down } = this;
+    const all = new Set(squares);
+    for (const square of squares) {
+      const column = square % across;
+      const west = column * STEP;
+      const north = Math.floor(square / across) * STEP;
+      for (let n = 0; n < STEP; n++) {
+        this.layLine(west + n, north);
+        this.layLine(west, north + n);
+      }
+      // The square across the line does it, where it is one of them.
+      if (column === across - 1 || !all.has(square + 1))
+        for (let n = 0; n <= STEP; n++) this.layLine(west + STEP, north + n);
+      if (square >= across * (down - 1) || !all.has(square + across))
+        for (let n = 0; n <= STEP; n++) this.layLine(west + n, north + STEP);
+    }
+  }
+
+  /**
+   * A sample on a line of the grid. Blended, it is the mean of what the squares of tiles
+   * that it is on answer, or the order of the list would show where two of them cannot be
+   * brought to one height, as at the water (#6644). A tile has as many shares as it has
+   * squares there.
+   */
+  private layLine(x: number, z: number) {
+    const { squares } = this.owners;
+    const at = z * this.author.width + x;
+    const on = this.tileSquares(x, z);
+    if (on.length === 0) {
+      this.elmos[at] = this.authorHeight(at);
+      return;
+    }
+    const tileOf = (square: number) => this.tiles[squares[square]];
+    const height = (square: number, x: number, z: number) => {
+      const tile = tileOf(square);
+      return heightAt(tile, x - tile.x / 8, z - tile.z / 8);
+    };
+    if (this.blend === 0) {
+      const last = on.reduce((a, b) => (squares[b] > squares[a] ? b : a));
+      this.elmos[at] = height(last, x, z);
+      return;
+    }
+    const floor = this.trenchFloor(on, x, z, height);
+    let sum = 0;
+    for (const square of on) {
+      const own = height(square, x, z);
+      const from = own < 0 ? Math.max(own, floor) : own;
+      sum += this.answer(square, from, x, z);
+    }
+    this.elmos[at] = sum / on.length;
+  }
+
+  /**
+   * How high a trench between tiles is filled at a sample, for it to count as filled as it
+   * does for the amounts. `on` is the squares there that show a tile, and `height` answers
+   * what one of them has at a sample.
+   *
+   * It has to have a tile on both sides. At the side of the map, or beside the author's
+   * ground, a slope up from there is no trench.
+   */
+  private trenchFloor(
+    on: readonly number[],
+    x: number,
+    z: number,
+    height: (square: number, x: number, z: number) => number,
+  ): number {
+    const { across, squares } = this.owners;
+    const [first] = on;
+    const columnOf = (square: number) => square % across;
+    const rowOf = (square: number) => Math.floor(square / across);
+    const differ = (of: (square: number) => number) =>
+      on.some((square) => of(square) !== of(first));
+    const [wide, high] = [differ(columnOf), differ(rowOf)];
+    // Three squares, or two that touch at a corner alone, are not across from each other.
+    if (!differ((square) => squares[square]) || (wide && high && on.length < 4))
+      return Number.NEGATIVE_INFINITY;
+    const inwards = (at: number, from: number) =>
+      Math.min(from + STEP - 1, Math.max(from + 1, at));
+    return Math.min(
+      ...on.map((square) =>
+        height(
+          square,
+          wide ? inwards(x, columnOf(square) * STEP) : x,
+          high ? inwards(z, rowOf(square) * STEP) : z,
+        ),
+      ),
+    );
+  }
+
+  /** The squares that a sample is on and that show a tile. */
+  private tileSquares(x: number, z: number): number[] {
+    const { across, down, squares } = this.owners;
+    const [west, east] = touching(x, across);
+    const [north, south] = touching(z, down);
+    const on: number[] = [];
+    for (let row = north; row <= south; row++)
+      for (let column = west; column <= east; column++) {
+        const square = row * across + column;
+        if (squares[square] !== NO_TILE) on.push(square);
+      }
+    return on;
   }
 
   /** Finds the lowest and highest sample of the squares in `changed` and round them,

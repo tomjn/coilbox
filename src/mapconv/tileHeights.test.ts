@@ -161,6 +161,58 @@ describe("the heights of blended tiles", () => {
     expect(blended).toBeGreaterThan(50);
   });
 
+  it.each([-50, -6, 0])("have no notch at a trench at %i", (depth) => {
+    const deck = level(0, 0, 128, 128, 0);
+    const words = deck.relief.words.map((_, at) =>
+      [0, 16].includes(at % 17) || at < 17 || at >= 272 ? 0 : 65535,
+    );
+    deck.relief = { words, columns: 17, lowest: depth, highest: 5 };
+    const high = level(128, 0, 128, 1024, 25);
+    for (const tiles of [
+      [deck, high],
+      [high, deck],
+    ]) {
+      const out = fresh(author(-100, 100), tiles, 32);
+      // It counts as ground of 5, so the two meet in the middle.
+      expect(elmos(out, 16, 8)).toBeCloseTo(depth < 0 ? 15 : 12.5, 1);
+    }
+  });
+
+  it("are as without a blend where a slope under water goes up from the end of a join", () => {
+    const slope = (x: number, z: number, down: boolean) => {
+      const tile = level(x, z, 128, 128, 0);
+      const words = tile.relief.words.map(
+        (_, at) => (down ? Math.floor(at / 17) : at % 17) * 4095,
+      );
+      tile.relief = { words, columns: 17, lowest: -60, highest: -10 };
+      return tile;
+    };
+    // Its edges are lower than the ground inside them, on all four sides.
+    const pit = (x: number, z: number) => {
+      const tile = slope(x, z, false);
+      tile.relief.words.forEach((_, at) => {
+        const edge = at % 17 === 0 || at % 17 === 16 || at < 17 || at >= 272;
+        tile.relief.words[at] = edge ? 0 : 65520;
+      });
+      return tile;
+    };
+    // At the map's side, and beside the author's ground.
+    const tiles = [
+      slope(0, 0, false),
+      slope(0, 128, false),
+      slope(512, 512, false),
+      slope(512, 640, false),
+      slope(256, 0, true),
+      slope(384, 0, true),
+      // Three at a corner, and two that touch there alone.
+      ...[pit(768, 0), pit(768, 128), pit(896, 128)],
+      slope(896, 512, false),
+      slope(768, 640, true),
+    ];
+    const ground = author(-100, 100);
+    same(fresh(ground, tiles, 32), fresh(ground, tiles));
+  });
+
   it("do not carry a tile over its own sea, which is not the map's", () => {
     // Lowered by 20, so its shore is at -20.
     const low = { ...level(0, 0, 128, 1024, -22), sea: -20 };
@@ -215,6 +267,35 @@ describe("an update", () => {
       ];
       for (const tiles of steps)
         same(engine.update(tiles), fresh(ground, tiles, blend));
+    },
+  );
+
+  it.each<BlendWidth>([32, 64])(
+    "is right as the sea goes over trenches, blended over %i",
+    (blend) => {
+      // Their edges are lower than the ground inside, some by more than others.
+      const pit = relief(256, -30, 30);
+      const { columns } = pit;
+      pit.words.forEach((word, at) => {
+        const [x, z] = [at % columns, Math.floor(at / columns)];
+        const edge = x === 0 || z === 0 || x === columns - 1 || z === x;
+        if (edge) pit.words[at] = word / 3;
+      });
+      const at = (height: number) => [
+        lay(pit, 0, 0, height),
+        lay(hill, 256, 0, height + 0.1),
+        lay(pit, 128, 256, height + 7),
+        lay(pit, 640, 0, height),
+        lay(flat, 384, 384, height),
+        lay(flat, 640, 256, height),
+      ];
+      let last: TileHeights | undefined;
+      for (const height of [35, 24.7, 11, 3.3, -4, -17.9, -40, 11]) {
+        // The author's ground moves too, so there is a new one each time.
+        const ground = author(height - 60, height + 40);
+        last = new TileHeights(ground, blend, last);
+        same(last.update(at(height)), fresh(ground, at(height), blend));
+      }
     },
   );
 

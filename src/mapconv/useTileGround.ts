@@ -172,7 +172,7 @@ export function useTileGround({
       engine.current = {
         author,
         blend,
-        heights: new TileHeights(author, blend),
+        heights: new TileHeights(author, blend, engine.current?.heights),
       };
     return engine.current.heights.update(laid);
   }, [author, blend, laid, tiles.length]);

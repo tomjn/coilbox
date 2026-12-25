@@ -68,22 +68,6 @@ export function nearSquares(
   });
 }
 
-/** A square with a sample on it that shows the tile `owner`, which has to have one. */
-export function squareOfSample(
-  { across, down, squares }: SquareOwners,
-  x: number,
-  z: number,
-  owner: number,
-): number {
-  const [west, east] = touching(x, across);
-  const [north, south] = touching(z, down);
-  for (const row of [north, south])
-    for (const column of [west, east])
-      if (squares[row * across + column] === owner)
-        return row * across + column;
-  throw new Error("the sample is not of that tile");
-}
-
 /** The first and the last of the one or two squares that a sample is on, along a side
  *  of `squares`. */
 export function touching(sample: number, squares: number): [number, number] {

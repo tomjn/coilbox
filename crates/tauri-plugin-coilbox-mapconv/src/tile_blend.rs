@@ -87,6 +87,27 @@ impl Heights {
             ],
         }
     }
+
+    /// What there is at the sample at this column and row, which has to be on the edge.
+    pub fn at(&self, x: usize, z: usize) -> &Point<1> {
+        match (x, z) {
+            (0 | STEP, 0 | STEP) => &self.corners[z / STEP * 2 + x / STEP],
+            (0 | STEP, _) => &self.sides[x / STEP][z - 1],
+            _ => &self.sides[2 + z / STEP][x - 1],
+        }
+    }
+
+    /// The height one sample inwards from the one at this column and row. At a corner that
+    /// is `across`, `down` or both.
+    pub fn inwards(&self, (x, z): (usize, usize), across: bool, down: bool) -> f64 {
+        let corner = x.is_multiple_of(STEP) && z.is_multiple_of(STEP);
+        let from = |at: usize| if at == 0 { 1 } else { STEP - 1 };
+        match (across, down) {
+            (true, false) if corner => self.at(from(x), z).own[0],
+            (false, true) if corner => self.at(x, from(z)).own[0],
+            _ => self.at(x, z).inside,
+        }
+    }
 }
 
 impl Colours {
@@ -189,7 +210,7 @@ fn mean<const N: usize>(values: impl Iterator<Item = [f64; N]> + Clone) -> [f64;
 }
 
 /// What a point has once a trench there is filled up to `inside`.
-fn filled<const N: usize>(point: &Point<N>, inside: f64) -> [f64; N] {
+pub fn filled<const N: usize>(point: &Point<N>, inside: f64) -> [f64; N] {
     let fill = |own: f64| if own < 0.0 { own.max(inside) } else { own };
     point.own.map(fill)
 }
