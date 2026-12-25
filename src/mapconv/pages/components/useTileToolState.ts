@@ -222,6 +222,16 @@ export function useTileToolState({
   now.current = doc;
   const latest = useRef({ change, world, folder, library });
   latest.current = { change, world, folder, library };
+  // A change after the page is gone would be saved over what the author does next.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  /** Whether the author has left the page or opened another project since this render. */
+  const hasLeft = () => !mounted.current || latest.current.folder !== folder;
   // With no size, or the project's copies not read yet, every tile would seem to be off
   // the map, and its features and what Fill put down would be taken away.
   const locked = worldWidth <= 0 || worldHeight <= 0 || !library.ready;
@@ -449,15 +459,14 @@ export function useTileToolState({
     const run = async () => {
       try {
         if (using) return await using;
-        if (latest.current.folder !== folder) return;
+        if (hasLeft()) return;
         const all: { set: string; tile: TileInfo }[] = [];
         for (const one of wanted) {
           let copy = known(one);
           if (!copy) {
             const { set, tile } = one;
             const made = await mcCopyTile({ set, tile: tile.id, folder });
-            // The author has opened another project.
-            if (latest.current.folder !== folder) return;
+            if (hasLeft()) return;
             latest.current.library.add(made);
             copies.current.set(tileKey(set, tile.id), {
               set: made.set,
@@ -498,8 +507,7 @@ export function useTileToolState({
     unreadable: ReadonlySet<string> = NONE,
   ): undefined | Promise<void> {
     const { library } = latest.current;
-    // The author has opened another project.
-    if (latest.current.folder !== folder) return;
+    if (hasLeft()) return;
     const { set, tile, at, way } = placing;
     const placed = namesOf(now.current.tiles ?? NO_TILES);
     const sources = [

@@ -28,6 +28,8 @@ const seen = vi.hoisted(() => ({
 const edges = vi.hoisted(() => new Map<string, unknown>());
 /** The edges that have been asked for and have come. */
 const read = vi.hoisted(() => new Map<string, unknown>());
+/** Called with each change to the document, also once the hook is gone. */
+const changed = vi.hoisted(() => vi.fn());
 /** What the copying of an installed tile waits for. */
 const copying = vi.hoisted(() => ({ until: Promise.resolve() }));
 
@@ -129,6 +131,7 @@ async function mount(start: PlacedTile[], symmetry: Symmetry = "none") {
       ...{ ground, whyNot: null, match: () => {}, unread: null },
       cutMap: () => ({}) as CutMap,
       change: (next) => {
+        changed();
         setDoc(next);
         setSteps((steps) => steps + 1);
         return next;
@@ -154,6 +157,7 @@ function later<T>() {
 const run = (change: () => void) => act(async () => change());
 
 beforeEach(() => {
+  changed.mockClear();
   read.clear();
   edges.set(
     "flat",
@@ -409,6 +413,30 @@ it("places a tile whose edges cannot be read at its stored height", async () => 
   await run(() => broken.fail(new Error("damaged")));
   expect(heights(result.current.doc)).toEqual([64, 0]);
   expect(result.current.tool.busy).toBe(false);
+});
+
+it("changes nothing once the page is gone, whatever a tile waited for", async () => {
+  const slow = later<TileEdges>();
+  edges.set("slope", slow.promise);
+  const first = await mount([placed("t1", 0)]);
+  await run(() => first.result.current.tool.choose(slope));
+  await run(() => editing().onPlace({ x: 200, z: 10 }));
+  expect(first.result.current.tool.busy).toBe(true);
+  first.unmount();
+  await run(() => slow.settle(edgesOf((x) => x / 2)));
+  expect(changed).not.toHaveBeenCalled();
+
+  const copy = later<void>();
+  copying.until = copy.promise;
+  const second = await mount([placed("t1", 0)]);
+  await run(() => second.result.current.tool.choose({ ...level, own: false }));
+  await run(() => editing().onPlace({ x: 200, z: 10 }));
+  // This one waits for the other, and not for the disk.
+  await run(() => second.result.current.tool.choose(level));
+  await run(() => editing().onPlace({ x: 300, z: 10 }));
+  second.unmount();
+  await run(() => copy.settle());
+  expect(changed).not.toHaveBeenCalled();
 });
 
 it("leaves the height of a tile that is moved, dragged or turned, and Fill at the stored one", async () => {
