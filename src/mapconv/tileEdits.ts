@@ -602,6 +602,14 @@ export function copiesWith(
   return found ? idsOf(found) : [];
 }
 
+/** The ids of the copies that change with any of these tiles, without these. */
+export const copiesOfAll = (
+  doc: MapDoc,
+  ids: ReadonlySet<string>,
+  world: Omit<TileWorld, "find">,
+): Set<string> =>
+  new Set([...foundCopies(tilesOf(doc), ids, world).values()].flatMap(idsOf));
+
 /**
  * `changed`, which is the document's tiles with those in `ids` changed, with their copies
  * changed to match. A tile that comes to reach over an axis loses the copies that it cannot

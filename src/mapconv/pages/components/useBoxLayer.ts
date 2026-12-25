@@ -7,21 +7,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import type { BoxSelection } from "../../boxEdits";
+import { type BoxSelection, boxCopies } from "../../boxEdits";
 import type { MapPoint, StartBox } from "../../mapDoc";
+import type { MirrorRule } from "../../metalEdits";
 import { type BoxLayer, createBoxLayer } from "./boxLayer";
 
 export function useBoxLayer(opts: {
   handle: MapScene3D | null;
-  worldWidth: number;
-  worldHeight: number;
+  /** With it, the copies of the selected box are marked as such. */
+  rule: MirrorRule;
   groundAt: ((pos: MapPoint) => number) | null;
   boxes: StartBox[];
   selected: BoxSelection;
   draft: MapPoint[];
 }): { preview: (boxes: StartBox[] | null, draft?: MapPoint[]) => void } {
-  const { handle, worldWidth, worldHeight, groundAt } = opts;
-  const { boxes, selected, draft } = opts;
+  const { handle, groundAt, boxes, selected, draft } = opts;
+  const { worldWidth, worldHeight, symmetry, on } = opts.rule;
   const latest = useRef(opts);
   latest.current = opts;
 
@@ -42,17 +43,25 @@ export function useBoxLayer(opts: {
     };
   }, [handle, worldWidth, worldHeight]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `groundAt` is not read here, it is the signal that the ground the boxes lie on has arrived
+  const draw = useCallback(
+    (boxes: StartBox[], draft: MapPoint[]) => {
+      const { selected, rule } = latest.current;
+      const copies = selected ? boxCopies(boxes, selected.box, rule) : [];
+      layer?.draw(boxes, selected, copies, draft);
+    },
+    [layer],
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the selection, the symmetry and the ground that the boxes lie on are triggers
   useEffect(() => {
-    layer?.draw(boxes, selected, draft);
-  }, [layer, boxes, selected, draft, groundAt]);
+    draw(boxes, draft);
+  }, [draw, boxes, selected, draft, groundAt, symmetry, on]);
 
   const preview = useCallback(
     (shown: StartBox[] | null, open?: MapPoint[]) => {
       const now = latest.current;
-      layer?.draw(shown ?? now.boxes, now.selected, open ?? now.draft);
+      draw(shown ?? now.boxes, open ?? now.draft);
     },
-    [layer],
+    [draw],
   );
   return { preview };
 }

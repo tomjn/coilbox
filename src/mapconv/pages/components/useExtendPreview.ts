@@ -21,9 +21,9 @@ import {
 import type { MapPoint } from "../../mapDoc";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { heightFit } from "../../tileFit";
+import { markLine } from "./markLine";
 import { groundGrid, type MapSides } from "./useSizeOutline";
-import { alongGround, lineOver } from "./useTileLayer";
-import { NEARLY, POOR } from "./useTileToolState";
+import { alongGround } from "./useTileLayer";
 
 const GAP_GROUND = 0x8c8c8c;
 const NO_STEPS: EdgeStep[] = [];
@@ -123,16 +123,16 @@ export function useExtendPreview({
       }
     }
 
-    for (const [fit, color] of [
-      ["nearly", NEARLY],
-      ["not", POOR],
+    for (const [fit, mark] of [
+      ["nearly", "nearly"],
+      ["not", "poor"],
     ] as const) {
       const lines = steps.filter(({ height }) => heightFit(height) === fit);
       if (lines.length === 0) continue;
       const positions = lines.flatMap((line) => alongGround(line, onGround));
-      const { line, free } = lineOver(handle, positions, color);
+      const { object, free } = markLine(handle, mark, positions);
       frees.push(free);
-      put(root, line);
+      put(root, object);
     }
 
     const middle = worldToScene(

@@ -4,22 +4,20 @@
  * Each box is a see-through fill in the colour the lobby gives that box
  * (`allyPaletteColor`, as `StartArea` carries it), drawn on the terrain by the
  * heatmap layer so it follows the relief, with an outline sampled along the
- * ground. Corners are discs and start points are diamonds. A shape being drawn
- * is an open white line. Everything but the fill ignores depth, so a corner
+ * ground. Corners are discs and start points are diamonds. The corners of the
+ * selected box are white. A shape being drawn is an open line. Everything but the fill ignores depth, so a corner
  * behind a ridge can still be found.
  */
 
 import * as THREE from "three";
-import { Line2 } from "three/addons/lines/Line2.js";
-import { LineGeometry } from "three/addons/lines/LineGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 import { allyPaletteColor } from "@/lib/allyPalette";
 import { createHeatmapLayer } from "@/lib/heatmapLayer";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
-import type { BoxSelection } from "../../boxEdits";
+import type { BoxSelection, ShapeRef } from "../../boxEdits";
 import type { MapPoint, StartBox } from "../../mapDoc";
+import { type MarkName, markDisc, markLine, piecesOf } from "./markLine";
 
 /** What the boxes are drawn under, so they can be found as one thing. */
 const ROOT_NAME = "map-start-boxes";
@@ -39,7 +37,7 @@ const CORNER_ELMOS = 40;
 const POINT_ELMOS = 56;
 const SELECTED_COLOR = 0xffffff;
 const SELECTED_SCALE = 1.5;
-const LINE_WIDTH = 2;
+const DRAFT_COLOR = 0x86efac;
 
 export interface BoxLayerDeps {
   handle: MapScene3D;
@@ -51,9 +49,15 @@ export interface BoxLayerDeps {
 }
 
 export interface BoxLayer {
-  /** Draw these boxes, replacing what was drawn before. `draft` is the corners
-   *  of a shape not yet closed. No boxes and no draft draws nothing. */
-  draw: (boxes: StartBox[], selected: BoxSelection, draft: MapPoint[]) => void;
+  /** Draw these boxes, replacing what was drawn before. `copies` is the shapes
+   *  that change with the selected box, and `draft` the corners of a shape not yet
+   *  closed. No boxes and no draft draws nothing. */
+  draw: (
+    boxes: StartBox[],
+    selected: BoxSelection,
+    copies: ShapeRef[],
+    draft: MapPoint[],
+  ) => void;
   dispose: () => void;
 }
 
@@ -120,10 +124,10 @@ export function createBoxLayer(deps: BoxLayerDeps): BoxLayer {
   root.scale.setScalar(handle.scale);
   handle.scene.add(root);
 
-  let owned: { dispose: () => void }[] = [];
+  let owned: (() => void)[] = [];
   const clear = () => {
     root.clear();
-    for (const spent of owned) spent.dispose();
+    for (const free of owned) free();
     owned = [];
   };
 
@@ -134,29 +138,11 @@ export function createBoxLayer(deps: BoxLayerDeps): BoxLayer {
     return new THREE.Vector3(at.x, deps.groundAt(p) + LIFT_ELMOS, at.z);
   };
 
-  const line = (
-    points: MapPoint[],
-    color: THREE.ColorRepresentation,
-    width: number,
-    viewport: THREE.Vector2,
-  ) => {
-    const geometry = new LineGeometry();
-    geometry.setPositions(
-      points.flatMap((p) => {
-        const at = place(p);
-        return [at.x, at.y, at.z];
-      }),
-    );
-    const material = new LineMaterial({
-      color,
-      linewidth: width,
-      depthTest: false,
-    });
-    material.resolution.copy(viewport);
-    const mesh = new Line2(geometry, material);
-    mesh.renderOrder = 3;
-    root.add(mesh);
-    owned.push(geometry, material);
+  const line = (points: MapPoint[], mark: MarkName, colour?: string) => {
+    const places = points.map((p) => place(p).toArray());
+    const made = markLine(handle, mark, piecesOf(places), { elmo: 1, colour });
+    root.add(made.object);
+    owned.push(made.free);
   };
 
   const mark = (
@@ -165,25 +151,16 @@ export function createBoxLayer(deps: BoxLayerDeps): BoxLayer {
     radius: number,
     segments: number,
   ) => {
-    const geometry = new THREE.CircleGeometry(radius, segments);
-    geometry.rotateX(-Math.PI / 2);
-    const material = new THREE.MeshBasicMaterial({
-      color,
-      side: THREE.DoubleSide,
-      depthTest: false,
-    });
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.copy(place(p));
-    mesh.renderOrder = 4;
-    root.add(mesh);
-    owned.push(geometry, material);
+    const { make, dispose } = markDisc(radius, color, segments);
+    const disc = make();
+    disc.position.copy(place(p));
+    root.add(disc);
+    owned.push(dispose);
   };
 
   return {
-    draw: (boxes, selected, draft) => {
+    draw: (boxes, selected, copies, draft) => {
       clear();
-      const viewport = new THREE.Vector2();
-      handle.renderer.getSize(viewport);
       const width = Math.ceil(worldWidth / FILL_CELL);
       const height = Math.ceil(worldHeight / FILL_CELL);
       const cell = { x: worldWidth / width, z: worldHeight / height };
@@ -201,11 +178,11 @@ export function createBoxLayer(deps: BoxLayerDeps): BoxLayer {
           const outline = shape.flatMap((from, c) =>
             alongEdge(from, shape[(c + 1) % shape.length]),
           );
+          const isCopy = copies.some((c) => c.box === i && c.shape === s);
           line(
             [...outline, outline[0]],
+            chosen ? "boxSelected" : isCopy ? "boxCopy" : "box",
             color,
-            chosen ? LINE_WIDTH * 2 : LINE_WIDTH,
-            viewport,
           );
           shape.forEach((corner, c) => {
             const on =
@@ -215,7 +192,7 @@ export function createBoxLayer(deps: BoxLayerDeps): BoxLayer {
               selected.corner === c;
             mark(
               corner,
-              on ? SELECTED_COLOR : color,
+              chosen ? SELECTED_COLOR : color,
               on ? CORNER_ELMOS * SELECTED_SCALE : CORNER_ELMOS,
               16,
             );
@@ -235,15 +212,10 @@ export function createBoxLayer(deps: BoxLayerDeps): BoxLayer {
 
       if (draft.length > 1) {
         const open = draft.slice(1).flatMap((to, i) => alongEdge(draft[i], to));
-        line(
-          [...open, draft[draft.length - 1]],
-          SELECTED_COLOR,
-          LINE_WIDTH,
-          viewport,
-        );
+        line([...open, draft[draft.length - 1]], "preview");
       }
       for (const corner of draft) {
-        mark(corner, SELECTED_COLOR, CORNER_ELMOS, 16);
+        mark(corner, DRAFT_COLOR, CORNER_ELMOS, 16);
       }
 
       heat.drawPixels(rgba, width, height);

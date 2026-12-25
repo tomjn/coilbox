@@ -172,6 +172,7 @@ export function useTileCut({
         z,
         size: { sizeX, sizeZ },
         height: 0,
+        mark: "selected",
         ground: (east, south) => ground({ x: x + east, z: z + south }),
       },
     ];

@@ -38,6 +38,7 @@ import {
 } from "../../featureEdits";
 import type { MapFeature, MapPoint } from "../../mapDoc";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import { RUBBER_BAND } from "./markLine";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 /** How near, in pixels, a press has to be to a feature to pick it. */
@@ -142,13 +143,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       if (!boxEl) {
         boxEl = document.createElement("div");
         boxEl.dataset.featureBox = "";
-        Object.assign(boxEl.style, {
-          position: "fixed",
-          pointerEvents: "none",
-          zIndex: "50",
-          border: "1px dashed #fef08a",
-          background: "rgba(254, 240, 138, 0.12)",
-        });
+        Object.assign(boxEl.style, RUBBER_BAND);
         document.body.appendChild(boxEl);
       }
       Object.assign(boxEl.style, {

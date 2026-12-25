@@ -188,6 +188,18 @@ function twins(boxes: StartBox[], of: ShapeRef, rule: MirrorRule) {
   return found;
 }
 
+/** The shapes of other boxes that change with a box. */
+export const boxCopies = (
+  boxes: StartBox[],
+  box: number,
+  rule: MirrorRule,
+): ShapeRef[] =>
+  (boxes[box]?.boxes ?? []).flatMap((_, shape) =>
+    twins(boxes, { box, shape }, rule)
+      .filter((twin) => twin.box !== box)
+      .map((twin) => ({ box: twin.box, shape: twin.shape })),
+  );
+
 /** `boxes` with one shape replaced, or removed with null. */
 function withShape(
   boxes: StartBox[],

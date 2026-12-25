@@ -225,6 +225,18 @@ function foundCopies(
   });
 }
 
+/** The copies of a patch, which change with it. */
+export function patchCopies(
+  doc: MapDoc,
+  id: string,
+  map: MapSides,
+): MapPatch[] {
+  const patches = patchesOf(doc);
+  const patch = patches.find((one) => one.id === id);
+  const ids = patch ? foundCopies(patches, patch, map) : [];
+  return patches.filter((one) => ids.includes(one.id));
+}
+
 /** New copies of a patch, but for those that are there already. */
 function newCopies(
   patches: readonly MapPatch[],

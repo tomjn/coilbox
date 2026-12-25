@@ -116,6 +116,42 @@ function valid(features: MapFeature[], indices: number[]): number[] {
   return [...new Set(indices)].filter((i) => !!features[i]);
 }
 
+/** A feature that changes with a selected one, because it is its copy. */
+export interface CopyOf {
+  feature: MapFeature;
+  of: MapFeature;
+  /** Which of the places that `mirroredFeature` lists it stands at. */
+  place: number;
+}
+
+/** The copies of the selected features, without those that are selected. */
+export function copiesOfFeatures(
+  features: MapFeature[],
+  indices: number[],
+  rule: MirrorRule,
+): CopyOf[] {
+  const chosen = valid(features, indices);
+  const taken = new Set(chosen);
+  return chosen.flatMap((index) =>
+    copiesAt(features, index, taken, rule).flatMap((at, place) =>
+      at === null
+        ? []
+        : [{ feature: features[at], of: features[index], place }],
+    ),
+  );
+}
+
+/** Where these copies go when the selected features move by `by`. */
+export const movedCopies = (
+  copies: readonly CopyOf[],
+  by: MapPoint,
+  rule: MirrorRule,
+): MapPoint[] =>
+  copies.flatMap(({ of, place }) => {
+    const moved = { ...of, x: of.x + by.x, z: of.z + by.z };
+    return copiesOf(moved, rule)[place] ?? [];
+  });
+
 /**
  * Add a feature of type `name` at `at`, held on the map and facing `rot`, with a
  * copy of it wherever the symmetry puts one. A copy lands only where a feature

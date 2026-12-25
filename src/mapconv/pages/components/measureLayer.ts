@@ -5,20 +5,17 @@
  */
 
 import * as THREE from "three";
-import { Line2 } from "three/addons/lines/Line2.js";
-import { LineGeometry } from "three/addons/lines/LineGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 import { alongEdge, LIFT_ELMOS } from "./boxLayer";
+import { markDisc, markLine, piecesOf } from "./markLine";
 
 /** What the line is drawn under, so it can be found as one thing. */
 export const MEASURE_ROOT_NAME = "map-measure";
 
 const COLOR = 0xffffff;
-const LINE_WIDTH = 2;
 const END_ELMOS = 40;
 
 export function createMeasureLayer({
@@ -38,10 +35,10 @@ export function createMeasureLayer({
   // Built in elmos, so everything takes the scene's elmo scale.
   root.scale.setScalar(handle.scale);
 
-  let owned: { dispose: () => void }[] = [];
+  let owned: (() => void)[] = [];
   const clear = () => {
     root.clear();
-    for (const spent of owned) spent.dispose();
+    for (const free of owned) free();
     owned = [];
   };
   const place = (p: MapPoint) => {
@@ -56,36 +53,21 @@ export function createMeasureLayer({
       if (points.length === 0 && !root.parent) return;
       clear();
       handle.scene.add(root);
+      const ends = markDisc(END_ELMOS, COLOR, 16);
+      owned.push(ends.dispose);
       for (const point of points) {
-        const geometry = new THREE.CircleGeometry(END_ELMOS, 16);
-        geometry.rotateX(-Math.PI / 2);
-        const material = new THREE.MeshBasicMaterial({
-          color: COLOR,
-          side: THREE.DoubleSide,
-          depthTest: false,
-        });
-        const disc = new THREE.Mesh(geometry, material);
+        const disc = ends.make();
         disc.position.copy(place(point));
-        disc.renderOrder = 4;
         root.add(disc);
-        owned.push(geometry, material);
       }
       const [from, to] = points;
       if (from && to) {
-        const geometry = new LineGeometry();
-        geometry.setPositions(
-          [...alongEdge(from, to), to].flatMap((p) => place(p).toArray()),
+        const places = [...alongEdge(from, to), to].map((p) =>
+          place(p).toArray(),
         );
-        const material = new LineMaterial({
-          color: COLOR,
-          linewidth: LINE_WIDTH,
-          depthTest: false,
-        });
-        handle.renderer.getSize(material.resolution);
-        const line = new Line2(geometry, material);
-        line.renderOrder = 3;
-        root.add(line);
-        owned.push(geometry, material);
+        const line = markLine(handle, "measure", piecesOf(places), { elmo: 1 });
+        root.add(line.object);
+        owned.push(line.free);
       }
       handle.render();
     },

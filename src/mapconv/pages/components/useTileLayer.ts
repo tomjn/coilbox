@@ -8,9 +8,6 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
@@ -22,13 +19,7 @@ import {
   tileGeometry,
   tileTexture,
 } from "../../tilePictures";
-
-const OUTLINE_WIDTH = 2;
-const SELECTED = 0xffffff;
-const FAULT = 0xf87171;
-const MARK_WIDTH = 4;
-/** Drawn under a mark and a little wider, so that it shows on ground of any colour. */
-const MARK_EDGE = 0x111111;
+import { type MarkName, markLine } from "./markLine";
 
 /** A tile drawn over the ground. */
 export interface LooseTile extends MapPoint {
@@ -37,6 +28,8 @@ export interface LooseTile extends MapPoint {
   size: TileSize;
   height: number;
   view: TileView;
+  /** It is a mirrored copy. */
+  copy?: boolean;
 }
 
 /** A tile with a line round it. One with no view has a level line at its height, but for a
@@ -47,12 +40,13 @@ export interface OutlinedTile extends MapPoint {
   view?: TileView;
   /** How far the ground is above `height`, at a place from the north west corner. */
   ground?: (x: number, z: number) => number;
-  fault?: boolean;
+  /** One that is `wrong` has a cross too. */
+  mark: "selected" | "copy" | "wrong";
 }
 
 /** Lines along the ground, each from one place to another. */
 export interface GroundLines {
-  color: number;
+  mark: MarkName;
   lines: readonly { from: MapPoint; to: MapPoint }[];
 }
 
@@ -63,7 +57,7 @@ export interface TileLayer {
 
 /** The corners of the line round a tile, on its own ground, two for each piece. */
 function outline(
-  tile: OutlinedTile,
+  tile: Omit<OutlinedTile, "mark"> & { mark?: MarkName },
   scale: number,
   at: { x: number; z: number },
 ) {
@@ -80,10 +74,22 @@ function outline(
     (tile.height + above(x, z)) * scale,
     at.z + z * scale,
   ];
-  return points.flatMap((point, i) => [
-    ...place(point),
-    ...place(points[(i + 1) % points.length]),
-  ]);
+  const cross: [number, number][] =
+    tile.mark === "wrong"
+      ? [
+          [0, 0],
+          [sizeX, sizeZ],
+          [sizeX, 0],
+          [0, sizeZ],
+        ]
+      : [];
+  return [
+    ...points.flatMap((point, i) => [
+      ...place(point),
+      ...place(points[(i + 1) % points.length]),
+    ]),
+    ...cross.flatMap(place),
+  ];
 }
 
 /** The elmos between two height samples. */
@@ -126,36 +132,6 @@ export function alongGround(
   return points.slice(1).flatMap((point, n) => [...points[n], ...point]);
 }
 
-/** Lines over the ground, two corners for each. */
-export function lineOver(
-  handle: MapScene3D,
-  positions: number[],
-  color: number,
-  width = OUTLINE_WIDTH,
-) {
-  const geometry = new LineSegmentsGeometry();
-  geometry.setPositions(positions);
-  const material = new LineMaterial({
-    color,
-    linewidth: width,
-    depthTest: false,
-    transparent: true,
-  });
-  const viewport = new THREE.Vector2();
-  handle.renderer.getSize(viewport);
-  material.resolution.copy(viewport);
-  const line = new LineSegments2(geometry, material);
-  // Over the loose tiles.
-  line.renderOrder = 7;
-  line.frustumCulled = false;
-  const free = () => {
-    line.removeFromParent();
-    geometry.dispose();
-    material.dispose();
-  };
-  return { line, free };
-}
-
 export function useTileLayer({
   handle,
   worldWidth,
@@ -181,7 +157,7 @@ export function useTileLayer({
       string,
       { mesh: THREE.Mesh; view: TileView; free: () => void }
     >();
-    const make = ({ size, view }: LooseTile) => {
+    const make = ({ size, view, copy }: LooseTile) => {
       const geometry = tileGeometry(size, view.relief, handle.scale);
       const texture = tileTexture(view);
       const material = new THREE.MeshStandardMaterial({
@@ -197,8 +173,8 @@ export function useTileLayer({
         handle.scale,
         { x: 0, z: 0 },
       );
-      const round = lineOver(handle, lines, SELECTED);
-      mesh.add(round.line);
+      const round = markLine(handle, copy ? "previewCopy" : "preview", lines);
+      mesh.add(round.object);
       const free = () => {
         mesh.removeFromParent();
         round.free();
@@ -251,8 +227,8 @@ export function useTileLayer({
   useEffect(() => {
     if (!handle || worldWidth <= 0 || outlined.length === 0) return;
     const { scale } = handle;
-    const drawn = [false, true].flatMap((fault) => {
-      const tiles = outlined.filter((tile) => !!tile.fault === fault);
+    const drawn = (["wrong", "copy", "selected"] as const).flatMap((mark) => {
+      const tiles = outlined.filter((tile) => tile.mark === mark);
       if (tiles.length === 0) return [];
       const positions = tiles.flatMap((tile) =>
         outline(
@@ -261,9 +237,9 @@ export function useTileLayer({
           worldToScene(tile, worldWidth, worldHeight, scale),
         ),
       );
-      return lineOver(handle, positions, fault ? FAULT : SELECTED);
+      return markLine(handle, mark, positions);
     });
-    for (const { line } of drawn) handle.scene.add(line);
+    for (const { object } of drawn) handle.scene.add(object);
     handle.render();
     return () => {
       for (const { free } of drawn) free();
@@ -279,18 +255,13 @@ export function useTileLayer({
       const { x, z } = worldToScene(at, worldWidth, worldHeight, scale);
       return [x, groundAt(at) * scale, z];
     };
-    const drawn = marks.flatMap(({ color, lines }) => {
+    const drawn = marks.flatMap(({ mark, lines }) => {
       if (lines.length === 0) return [];
       const positions = lines.flatMap((line) => alongGround(line, place, map));
-      const under = lineOver(handle, positions, MARK_EDGE, MARK_WIDTH + 3);
-      const over = lineOver(handle, positions, color, MARK_WIDTH);
-      // Under the outline of a selected tile, whose edge can be the same line.
-      under.line.renderOrder = 6.4;
-      over.line.renderOrder = 6.5;
-      return [under, over];
+      return markLine(handle, mark, positions);
     });
     if (drawn.length === 0) return;
-    for (const { line } of drawn) handle.scene.add(line);
+    for (const { object } of drawn) handle.scene.add(object);
     handle.render();
     return () => {
       for (const { free } of drawn) free();

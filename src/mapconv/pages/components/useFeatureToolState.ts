@@ -10,8 +10,10 @@ import { useCallback, useMemo, useRef, useState } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import {
+  copiesOfFeatures,
   deleteFeatures,
   isVent,
+  movedCopies,
   moveFeatures,
   normalRot,
   placeFeature,
@@ -39,7 +41,10 @@ import {
 } from "./featureToolContext";
 import { useFeatureEditing } from "./useFeatureEditing";
 import { type FeatureImportTarget, useFeatureImport } from "./useFeatureImport";
-import { useFeatureSelectionLayer } from "./useFeatureSelectionLayer";
+import {
+  type FeatureRings,
+  useFeatureSelectionLayer,
+} from "./useFeatureSelectionLayer";
 import { useImageScatter } from "./useImageScatter";
 import { useScatterBrush } from "./useScatterBrush";
 import { useVentMark } from "./useVentMark";
@@ -100,16 +105,26 @@ export function useFeatureToolState({
     () => picked.filter((i) => i < features.length),
     [picked, features.length],
   );
-  const rings = useMemo(
-    () => selected.map((i) => features[i]),
-    [selected, features],
+  const copies = useMemo(
+    () => (active ? copiesOfFeatures(features, selected, rule) : []),
+    [active, features, selected, rule],
+  );
+  const rings = useMemo<FeatureRings>(
+    () =>
+      active
+        ? {
+            features: selected.map((i) => features[i]),
+            copies: copies.map(({ feature }) => feature),
+          }
+        : NO_RINGS,
+    [active, selected, features, copies],
   );
   const layer = useFeatureSelectionLayer({
     handle,
     worldWidth,
     worldHeight,
     groundAt,
-    selected: active ? rings : NO_RINGS,
+    selected: rings,
   });
 
   // A feature is in hand, or features are selected, and never both, as in the Tiles tool.
@@ -188,7 +203,16 @@ export function useFeatureToolState({
       select([]);
       return true;
     },
-    onPreview: layer.preview,
+    onPreview: (by) =>
+      layer.preview(
+        by && {
+          features: rings.features.map(({ x, z }) => ({
+            x: x + by.x,
+            z: z + by.z,
+          })),
+          copies: movedCopies(copies, by, rule),
+        },
+      ),
   });
 
   const dropStroke = useScatterBrush({
@@ -278,4 +302,4 @@ export function useFeatureToolState({
   };
 }
 
-const NO_RINGS: MapPoint[] = [];
+const NO_RINGS: FeatureRings = { features: [], copies: [] };

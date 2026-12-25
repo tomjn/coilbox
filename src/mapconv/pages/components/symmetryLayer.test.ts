@@ -1,13 +1,12 @@
 /**
  * The symmetry layer draws a mirror's axis as a dashed line over the ground, a
- * turn's centre as a ring, and frees what it made.
+ * turn's centre as a dashed ring, and frees what it made.
  *
  * Nothing renders: there is no WebGL here, so the scene is a bag to hang objects
  * off and what is asserted is what hangs there.
  */
 import * as THREE from "three";
-import type { Line2 } from "three/addons/lines/Line2.js";
-import type { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import type { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { describe, expect, it, vi } from "vitest";
 
 import type { MapScene3D } from "@/lib/mapScene";
@@ -33,8 +32,12 @@ const WIDE = { worldWidth: 2048, worldHeight: 1024 };
 const root = (handle: MapScene3D) =>
   handle.scene.getObjectByName("map-symmetry-axis") as THREE.Group;
 
+/** The top line of the axis. */
+const axis = (handle: MapScene3D) =>
+  root(handle).children[0].children.at(-1) as LineSegments2;
+
 /** The points a line passes through, in elmos from the map's centre. */
-function points(line: Line2) {
+function points(line: LineSegments2) {
   // A line is stored as segments: each one's start, and its end.
   const starts = line.geometry.getAttribute("instanceStart");
   const ends = line.geometry.getAttribute("instanceEnd");
@@ -63,9 +66,9 @@ function draw(
 describe("the symmetry layer", () => {
   it("draws a left to right mirror as one dashed line down the middle", () => {
     const { handle } = draw("eastWest", WIDE);
-    const [line] = root(handle).children as Line2[];
+    const line = axis(handle);
     expect(root(handle).children).toHaveLength(1);
-    expect((line.material as LineMaterial).dashed).toBe(true);
+    expect(line.material.dashed).toBe(true);
     const ends = points(line);
     expect(ends[0].x).toBeCloseTo(0);
     expect(ends[0].z).toBeCloseTo(-512);
@@ -75,26 +78,24 @@ describe("the symmetry layer", () => {
 
   it("draws a top to bottom mirror across the middle", () => {
     const { handle } = draw("northSouth", WIDE);
-    const ends = points(root(handle).children[0] as Line2);
+    const ends = points(axis(handle));
     expect(ends[0].x).toBeCloseTo(-1024);
     expect(ends[0].z).toBeCloseTo(0);
     expect(ends[ends.length - 1].x).toBeCloseTo(1024);
   });
 
   it("draws each diagonal from corner to corner", () => {
-    const first = points(root(draw("diagonal").handle).children[0] as Line2);
+    const first = points(axis(draw("diagonal").handle));
     expect(first[0]).toMatchObject({ x: -512, z: -512 });
     expect(first[first.length - 1]).toMatchObject({ x: 512, z: 512 });
-    const other = points(
-      root(draw("otherDiagonal").handle).children[0] as Line2,
-    );
+    const other = points(axis(draw("otherDiagonal").handle));
     expect(other[0]).toMatchObject({ x: 512, z: -512 });
     expect(other[other.length - 1]).toMatchObject({ x: -512, z: 512 });
   });
 
   it("lays the line on the ground, a little above it", () => {
     const { handle } = draw("eastWest", SQUARE, () => 40);
-    for (const p of points(root(handle).children[0] as Line2)) {
+    for (const p of points(axis(handle))) {
       expect(p.y).toBeGreaterThan(40);
       expect(p.y).toBeLessThan(60);
     }
@@ -102,7 +103,7 @@ describe("the symmetry layer", () => {
 
   it("follows relief along the line", () => {
     const { handle } = draw("eastWest", SQUARE, (pos) => pos.z / 10);
-    const heights = points(root(handle).children[0] as Line2).map((p) => p.y);
+    const heights = points(axis(handle)).map((p) => p.y);
     expect(heights[heights.length - 1]).toBeGreaterThan(heights[0] + 50);
   });
 
@@ -110,8 +111,8 @@ describe("the symmetry layer", () => {
     for (const kind of ["centre", "quarterTurn"] as const) {
       const { handle } = draw(kind);
       expect(root(handle).children).toHaveLength(1);
-      const ring = root(handle).children[0] as Line2;
-      expect((ring.material as LineMaterial).dashed).toBe(false);
+      const ring = axis(handle);
+      expect(ring.material.dashed).toBe(true);
       const ringPoints = points(ring);
       expect(ringPoints.length).toBeGreaterThan(8);
       for (const p of ringPoints) {
@@ -136,9 +137,7 @@ describe("the symmetry layer", () => {
     render.mockClear();
     layer.draw("centre");
     expect(root(handle).children).toHaveLength(1);
-    expect(
-      (root(handle).children[0] as Line2).material as LineMaterial,
-    ).toMatchObject({ dashed: false });
+    expect(points(axis(handle))[0].x).toBeCloseTo(1024 / 40);
     expect(render).toHaveBeenCalled();
     layer.draw("none");
     expect(root(handle).children).toHaveLength(0);
