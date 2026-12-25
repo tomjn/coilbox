@@ -27385,8 +27385,8 @@ msgstr "Το παιχνίδι εκτελείται — οι ρυθμίσεις �
 msgid "Game running…"
 msgstr "Το παιχνίδι εκτελείται…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -28625,6 +28625,10 @@ msgstr "Απόκρυψη των εξαρτημάτων"
 #, fuzzy
 msgid "Hide the script"
 msgstr "Απόκρυψη του script"
+
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Hide the settings"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -44361,7 +44365,7 @@ msgstr "Ανάγνωση του {label} ως Lua"
 msgid "Read a file…"
 msgstr "Ανάγνωση αρχείου…"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "Read again"
 msgstr ""
 
@@ -50472,6 +50476,10 @@ msgstr "Εμφάνιση του ονόματος του παίκτη"
 msgid "Show the script"
 msgstr "Εμφάνιση του script"
 
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Show the settings"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Show the side panel"
@@ -56121,7 +56129,7 @@ msgstr ""
 msgid "The map's mapinfo.lua has not been read."
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
 

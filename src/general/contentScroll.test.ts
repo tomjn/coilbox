@@ -142,6 +142,10 @@ describe("sideways scroll is declared, not stumbled into", () => {
     "content/pages/components/BrandingScreenshots.tsx":
       "A strip of screenshots, read by scrolling along it. Wrapping it into " +
       "rows would make it a gallery, which is a different thing.",
+    "mapconv/pages/components/LayerSwitches.tsx":
+      "The map editor's layer buttons (#6652). They drop their names to fit " +
+      "and scroll only if the icons alone do not. Wrapped, each row would " +
+      "take its height from the map.",
     "multiplayer/chat/FormattedText.tsx":
       "A code block in a chat message. Wrapping code changes what it says.",
     "profile/HealthChecklist.tsx":

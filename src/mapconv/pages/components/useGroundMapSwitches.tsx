@@ -4,6 +4,7 @@
  */
 
 import { useLingui } from "@lingui/react/macro";
+import { Shapes, Sprout } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { createHeatmapLayer, type HeatmapLayer } from "@/lib/heatmapLayer";
@@ -95,6 +96,7 @@ export function useGroundMapSwitches({
     {
       id: "typemap",
       label: t`Type map`,
+      icon: Shapes,
       unavailable: !typemap
         ? t`Choose a type map to see the terrain types.`
         : types.error
@@ -123,6 +125,7 @@ export function useGroundMapSwitches({
     {
       id: "grass",
       label: t`Grass`,
+      icon: Sprout,
       unavailable: !vegmap
         ? t`Choose a grass map to see where grass grows.`
         : grass.error

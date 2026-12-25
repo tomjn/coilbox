@@ -4,7 +4,14 @@
  * the project places, says why it is off, lists the types the game has no model
  * for, and hands the features to the preview only while it is on.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapFeatureSet } from "@/lib/mapFeatures/featuresLayer";
@@ -91,6 +98,25 @@ vi.mock("./components/MapPreview3D", () => ({
     return null;
   },
 }));
+vi.mock("@/components/GameIcon", () => ({
+  GameIcon: ({ name }: { name: string }) => <i data-testid="icon">{name[0]}</i>,
+}));
+vi.mock("@/play/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/play/config")>()),
+  usePreferredTarget: () => ({ target: null }),
+}));
+/** The drawer's grid, as the games it is given to offer. */
+vi.mock("@/play/pages/components/GamePickerGrid", () => ({
+  GamePickerGrid: (props: {
+    games: { name: string }[];
+    onSelect: (name: string) => void;
+  }) =>
+    props.games.map((g) => (
+      <button key={g.name} type="button" onClick={() => props.onSelect(g.name)}>
+        {`Pick ${g.name}`}
+      </button>
+    )),
+}));
 vi.mock("./components/useMetalLayer", () => ({ useMetalLayer: () => ({}) }));
 vi.mock("./components/mapDetailTexture", () => ({
   useFolderDetailTexture: () => undefined,
@@ -146,6 +172,7 @@ function features(over: Record<string, unknown> = {}) {
     errors: [],
     loading: false,
     games: ["Alpha", "Beta"],
+    gameItems: [{ name: "Alpha" }, { name: "Beta" }],
     gameName: "Alpha",
     chooseGame: vi.fn(),
     set: SET,
@@ -255,15 +282,31 @@ describe("the Features chip", () => {
     });
   });
 
-  it("offers the games to draw from only while it is on", () => {
-    m.features = features();
+  it("ends the row with the game to draw from, only while it is on", async () => {
+    const chooseGame = vi.fn();
+    m.features = features({ chooseGame });
     setup();
-    expect(
-      screen.queryByLabelText("Game the feature models come from"),
-    ).toBeNull();
+    const name = "Game the feature models come from: Alpha";
+    expect(screen.queryByRole("button", { name })).toBeNull();
     fireEvent.click(chip());
+    const game = screen.getByRole("button", { name });
+    expect(game.textContent).toContain("Alpha");
+    expect(within(game).getByTestId("icon")).toBeTruthy();
+    const grass = screen.getByRole("button", { name: "Grass" });
     expect(
-      screen.getByLabelText("Game the feature models come from").textContent,
-    ).toContain("Alpha");
+      grass.compareDocumentPosition(game) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.click(game);
+    expect(
+      screen
+        .getAllByRole("button", { name: /^Pick / })
+        .map((b) => b.textContent),
+    ).toEqual(["Pick Alpha", "Pick Beta"]);
+    fireEvent.click(screen.getByRole("button", { name: "Pick Beta" }));
+    expect(chooseGame).toHaveBeenCalledWith("Beta");
+    expect(screen.queryByRole("button", { name: "Pick Beta" })).toBeNull();
+    // Or a keyboard would start again from the top of the page.
+    await waitFor(() => expect(document.activeElement).toBe(game));
   });
 });
