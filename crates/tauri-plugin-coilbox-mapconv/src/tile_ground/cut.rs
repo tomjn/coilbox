@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 use image::RgbImage;
 
 use super::*;
+use crate::patch_ground::Water;
 use crate::vent_mark;
 
 /// A piece of the map, in elmos. All four are multiples of [`GRID`].
@@ -119,6 +120,7 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         source.noclamp,
         cancel,
     )?;
+    let (words, range) = placed.raise(words, &land, range, cancel)?;
     let floor = paint.map(|paint| Floor::new(paint, owners.columns(), &words, range));
 
     let ground = Ground::new(crate::open_image(picture).map_err(unread)?);
@@ -131,15 +133,37 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         floor.as_ref(),
         cancel,
     )?;
-    let mut pixels = ground.pixels.as_chunks::<4>().0.iter();
-    let holes = ground.channels == 4 && pixels.any(|pixel| pixel[3] < SOLID);
-    let mut picture = ground.into_rgb();
-
     let is_painted = |column: usize, row: usize| match source.painted {
         Painted::Nothing => false,
         Painted::All(_) => true,
         Painted::Tiles(_) => owners.at(column, row).is_some(),
     };
+    // Which pixels show a patch, on a map whose own floor is not painted.
+    let mut art = None;
+    if let Some(patches) = &placed.patches {
+        // There, the picture of a patch goes on the author's as it is. What Compile paints it
+        // with is for the water.
+        let water = paint.map(|paint| {
+            let squares = 0..owners.squares.len();
+            let painted = squares.map(|at| is_painted(at % owners.across, at / owners.across));
+            Water::new(paint, words.clone(), range, size).only(painted.collect())
+        });
+        patches.draw(&mut ground, water.as_ref(), cancel)?;
+        if matches!(source.painted, Painted::Tiles(_)) {
+            let mut blank = Ground {
+                size: ground.size,
+                corner: ground.corner,
+                channels: 4,
+                pixels: vec![0; ground.size.0 as usize * ground.size.1 as usize * 4],
+            };
+            patches.draw(&mut blank, None, cancel)?;
+            art = Some(blank);
+        }
+    }
+    let mut pixels = ground.pixels.as_chunks::<4>().0.iter();
+    let holes = ground.channels == 4 && pixels.any(|pixel| pixel[3] < SOLID);
+    let mut picture = ground.into_rgb();
+
     let sea = paint.map(|paint| {
         let samples = land.samples();
         let heights = Words::from_raw(samples.0 as u32, samples.1 as u32, words.clone())
@@ -178,6 +202,20 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
                     count += 1;
                 });
             });
+        }
+    }
+
+    // A patch under water there is a picture of the sea too.
+    if let (Some(sea), Some(art)) = (&sea, &art) {
+        let shown = art.pixels.as_chunks::<4>().0.iter();
+        for ((x, y, pixel), shown) in picture.enumerate_pixels().zip(shown) {
+            let (x, y) = (x + area.x, y + area.z);
+            if shown[3] >= SOLID && !painted_at(x, y) && sea.depth(x, y).is_some() {
+                for (sum, &part) in sums.iter_mut().zip(&pixel.0) {
+                    *sum += u64::from(part);
+                }
+                count += 1;
+            }
         }
     }
 

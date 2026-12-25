@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Mountain } from "lucide-react";
 import { patchesOf } from "../../patchEdits";
-import { useMirror } from "../../useMirror";
 import { CommitField, parseNumber } from "./CommitField";
 import type { MapToolPanelProps } from "./mapTools";
 import { usePatchTool } from "./patchToolContext";
@@ -16,7 +15,6 @@ const round = (n: number) => String(Math.round(n * 100) / 100);
 export function PatchToolPanel({ doc }: MapToolPanelProps) {
   const { t } = useLingui();
   const tool = usePatchTool();
-  const { symmetry, mirror } = useMirror();
   const patches = patchesOf(doc);
   const one = patches.find((patch) => patch.id === tool.selected);
   const off = tool.whyNot !== null || tool.adding;
@@ -73,22 +71,14 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
           </p>
         )}
       </div>
-      {symmetry !== "none" && mirror && (
-        <p className="text-xs text-muted-foreground">
-          <Trans>
-            Patches are not mirrored. Add one for each side of the map.
-          </Trans>
-        </p>
-      )}
       {patches.length > 0 && (
         <ul
           aria-label={t`Patches, the top one first`}
           className="max-h-48 overflow-auto"
         >
-          {patches.toReversed().map((patch, n) => {
+          {patches.toReversed().map((patch) => {
             const { id, name } = patch;
             const fault = tool.faults.find((one) => one.patch.id === id);
-            const [first, last] = [n === 0, n === patches.length - 1];
             return (
               <li key={id}>
                 <div className="flex items-center gap-1">
@@ -104,7 +94,7 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
                   <Button
                     size="icon"
                     variant="ghost"
-                    disabled={first}
+                    disabled={!tool.canReorder(id, 1)}
                     aria-label={t`Move ${name} up`}
                     onClick={() => tool.reorder(id, 1)}
                   >
@@ -113,7 +103,7 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
                   <Button
                     size="icon"
                     variant="ghost"
-                    disabled={last}
+                    disabled={!tool.canReorder(id, -1)}
                     aria-label={t`Move ${name} down`}
                     onClick={() => tool.reorder(id, -1)}
                   >
