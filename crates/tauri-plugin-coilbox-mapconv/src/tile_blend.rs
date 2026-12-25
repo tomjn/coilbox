@@ -93,7 +93,7 @@ impl Colours {
         let pixels = picture.as_chunks::<3>().0;
         let mean = |(left, top): (usize, usize), (wide, high): (usize, usize)| {
             let mut sum = [0u32; 3];
-            for row in pixels.chunks_exact(PIXELS).skip(top).take(high) {
+            for row in &pixels.as_chunks::<PIXELS>().0[top..top + high] {
                 for pixel in &row[left..left + wide] {
                     for (sum, &part) in sum.iter_mut().zip(pixel) {
                         *sum += u32::from(part);
