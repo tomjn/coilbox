@@ -92,6 +92,37 @@ function preview(mapTools?: boolean, onScene?: (h: MapScene3D | null) => void) {
 
 afterEach(cleanup);
 
+it("has its clouds over a view of a larger map, and lowers them again", async () => {
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  let scene: MapScene3D | null = null;
+  render(
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <MapPreview3D
+        heightWords={HEIGHTS}
+        minHeight={-20}
+        maxHeight={300}
+        worldWidth={512}
+        worldHeight={512}
+        showSky={false}
+        stillWater
+        appearance={{ cloudColor: [1, 1, 1] } as never}
+        onScene={(h) => {
+          scene = h;
+        }}
+      />
+    </PersistentStoreProvider>,
+  );
+  await waitFor(() => expect(scene).not.toBeNull());
+  const { scene: all, cover } = scene as unknown as MapScene3D;
+  const top = () => Math.max(...all.children.map(({ position }) => position.y));
+  const own = top();
+  cover?.({ x: 100, z: 0, width: 300, depth: 100 });
+  expect(top()).toBeCloseTo(own + 700);
+  cover?.(null);
+  expect(top()).toBeCloseTo(own);
+  vi.restoreAllMocks();
+});
+
 describe("the map tools' controls on the 3D preview", () => {
   it("are gone in the replay's 3D mode, which turns them off", async () => {
     preview(false);

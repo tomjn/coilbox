@@ -873,10 +873,6 @@ describe("Map size", () => {
       await pick(across, "West");
       await pick(down, "South");
       expect(screen.getByText(/New size: 4 by 4 units/)).toBeDefined();
-      // 2,048 by 2,048 pixels of four bytes.
-      expect(
-        screen.getByText(/takes at least 0.017 GB of memory/),
-      ).toBeDefined();
       expect(
         screen.getByText(
           "Apply sets Symmetry to Left to right and top to bottom.",
@@ -906,13 +902,18 @@ describe("Map size", () => {
       ).toBeDefined();
       expect(screen.queryByText(/takes at least/)).toBeNull();
       typeGap("60");
-      expect(screen.getByText(/takes at least 0.13 GB/)).toBeDefined();
+      // Long and still a small map.
+      expect(screen.queryByText(/takes at least/)).toBeNull();
       expect(screen.queryByText(tooLarge)).toBeNull();
       expect(apply().disabled).toBe(false);
       const [, down] = screen.getAllByRole("combobox", { name: "Side" });
       fireEvent.click(down);
       fireEvent.click(await screen.findByRole("option", { name: "North" }));
       const gaps = screen.getAllByRole("spinbutton", { name: /^Gap/ });
+      fireEvent.change(gaps[1], { target: { value: "50" } });
+      expect(screen.queryByText(/takes at least/)).toBeNull();
+      fireEvent.change(gaps[1], { target: { value: "54" } });
+      expect(screen.getByText(/takes at least 3.9 GB of memory/)).toBeDefined();
       fireEvent.change(gaps[1], { target: { value: "60" } });
       expect(screen.getByText(/New size: 64 by 64 units/)).toBeDefined();
       expect(screen.getByText(tooLarge)).toBeDefined();

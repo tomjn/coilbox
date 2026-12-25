@@ -282,7 +282,7 @@ The question mark beside a field explains it. Learn more opens the matching page
 Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: terrain tiles, patches, metal spots, start positions, start boxes, features and marks.
 
 1. Open Map size.
-2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. The width and the height must each be an even number of units.
+2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. If part of the new map is out of view, the view moves back to show all of it. Clear the numbers to get your own view back. The width and the height must each be an even number of units.
 3. If you add ground, set its Ground height and Ground colour, or leave them as they are. They start as the height and colour along the side you add to. If you add to more than one side, Other ground at each side gives each its own.
 4. If you add ground, set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
 5. Select Apply.
@@ -311,9 +311,9 @@ Map size can fill the new ground with the map that is already there. You can bui
 
 1. Open Map size and set New ground to Copy of the map.
 2. Under West or east, choose the Side that a copy goes on, or No copy. Do the same under North or south. With a copy both ways the new map has four parts. The one in the corner lies the one copy's way after the other's.
-3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff.
+3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff. With no gap, the stage draws a line along the places where the heights differ. It is yellow where they are more than 4 elmos apart and pink where they are more than 16 apart. The panel counts those places, each 128 elmos long.
 4. For each copy, set the Gap between it and your map, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
-5. Look at the line on the stage. It goes round the new map, and another line shows where each copy begins.
+5. Look at the copies on the stage. They show the ground, the heights, the water, the terrain tiles and the patches. Metal spots, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
 6. Select Apply.
 
 One undo takes all of it back. As with other changes of size, your own files are not changed, and you have to compile the map again.
@@ -326,7 +326,7 @@ Apply sets Symmetry to match the new map, and the panel says to what. Mirror wha
 - With one turned and one repeated copy it is Half turn.
 - With two turned or two repeated copies it is None.
 
-A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways. The panel gives the least memory that compiling the new map takes, such as 3.8 GB for 60 by 60 units. That is for its ground picture alone.
+A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways. For a map of 3,600 square units or more, such as 60 by 60, the panel gives the least memory that compiling it takes. That is 3.8 GB for 60 by 60 units, for its ground picture alone.
 
 The start positions of the copies come after yours, one copy of the map after another. On a map with 4 teams, team 5 is a copy of team 1, and with four parts so are teams 9 and 13. A start position that you added and left empty is taken out, because the engine reads no team after it. The engine reads no more than 255.
 

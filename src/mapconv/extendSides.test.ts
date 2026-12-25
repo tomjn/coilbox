@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { Extension, ExtensionWay } from "./bindings";
 import {
   addedUnits,
-  copyStarts,
   EXTENSION_WAYS,
+  edgeSteps,
   extended,
   extendedHeight,
   extendedSymmetries,
+  gapAreas,
 } from "./extendSides";
 import { SIDES, type Side } from "./resizeSides";
 
@@ -60,29 +61,53 @@ describe("a map that is extended with a copy", () => {
     const to = at({ x: own.x, z: own.z });
     expect([part.x, part.x + part.width]).toContain(to.x);
     expect([part.z, part.z + part.height]).toContain(to.z);
-    // The line of the copy is its side that faces the map.
-    const [[from]] = copyStarts(extension, SIZE);
-    expect({ x: from.x + own.x, z: from.z + own.z }).toEqual({
-      x: side === "west" ? part.width : part.x,
-      z: side === "north" ? part.height : part.z,
-    });
+    // The gap is all that lies between the map and its copy.
+    const areas = gapAreas(extension, SIZE);
+    expect(areas).toHaveLength(gap > 0 ? 1 : 0);
+    for (const area of areas) {
+      expect(area.width * area.height).toBe(
+        gap * 512 * (upright ? SIZE.width : SIZE.height),
+      );
+      expect(area.x + own.x).toBe(upright ? 0 : 1024);
+      expect(area.z + own.z).toBe(upright ? 2048 : 0);
+    }
   });
 
-  it("has the lines of both copies over the whole of the new map", () => {
+  it("has gaps both ways that do not lie over each other", () => {
     const extension: Extension = {
       across: { side: "west", way: "mirrored", gap: 2 },
-      down: { side: "south", way: "repeated", gap: 0 },
+      down: { side: "south", way: "repeated", gap: 4 },
     };
-    expect(copyStarts(extension, SIZE)).toEqual([
-      [
-        { x: -1024, z: -0 },
-        { x: -1024, z: 4096 },
-      ],
-      [
-        { x: -2048, z: 2048 },
-        { x: 1024, z: 2048 },
-      ],
+    const areas = gapAreas(extension, SIZE);
+    expect(areas).toEqual([
+      { x: -1024, z: -0, width: 1024, height: 6144 },
+      { x: 0, z: 2048, width: 1024, height: 2048 },
+      { x: -2048, z: 2048, width: 1024, height: 2048 },
     ]);
+  });
+
+  it("steps along an edge with no gap unless the copy is mirrored", () => {
+    const ground = ({ x, z }: { x: number; z: number }) => x / 64 + z / 1024;
+    const heights = (side: Side, way: ExtensionWay, gap = 0) =>
+      edgeSteps(beside(side, way, gap), SIZE, ground).map(({ height }) =>
+        Math.round(height * 100),
+      );
+    // The map rises by 16 to the east and by 2 to the south.
+    expect(heights("east", "mirrored")).toEqual(Array(16).fill(0));
+    expect(heights("east", "repeated")).toEqual(Array(16).fill(1600));
+    expect(heights("west", "repeated")).toEqual(Array(16).fill(1600));
+    expect(heights("north", "repeated")).toEqual(Array(8).fill(200));
+    expect(heights("east", "repeated", 2)).toEqual([]);
+    const turned = heights("south", "turned");
+    expect(turned).toHaveLength(8);
+    expect(turned[0]).toBe(1600);
+    expect(turned[7]).toBe(1600);
+    expect(turned[3]).toBe(400);
+    const [first] = edgeSteps(beside("west", "repeated", 0), SIZE, ground);
+    expect(first).toMatchObject({
+      from: { x: 0, z: 0 },
+      to: { x: 0, z: 128 },
+    });
   });
 
   it("adds the whole map and the gap at one side", () => {

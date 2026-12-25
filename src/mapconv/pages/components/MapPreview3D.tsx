@@ -46,7 +46,7 @@ import {
 import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
 import { type LiveHeights, useLiveHeights } from "../../liveHeights";
-import { WATER_NAME } from "../../minimapRender";
+import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { clearOfFog } from "../../noFog";
 import {
   type SkyboxProblem,
@@ -1154,7 +1154,7 @@ float dntsMix = 0.0;
               )
               .replace(
                 "#include <project_vertex>",
-                "#include <project_vertex>\nvWaterPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;",
+                "#include <project_vertex>\nvWaterPos = transformed;",
               );
             shader.fragmentShader = shader.fragmentShader
               .replace(
@@ -1201,6 +1201,7 @@ uniform vec2 wPlane;`,
         // on a painted floor and linear on the sheet. Without a sky the canvas is
         // see-through past the map, so it has none.
         let outerSeaMat: THREE.MeshStandardMaterial | undefined;
+        let outerSeaMesh: THREE.Mesh | undefined;
         const outer = showSky ? outerSea(appearance, !!skyboxSrc) : null;
         if (outer) {
           const outerGeo = outerSeaGeometry(planeW, planeH, OUTER_SEA);
@@ -1212,9 +1213,12 @@ uniform vec2 wPlane;`,
             roughness: 1,
             metalness: 0,
           });
-          waterMesh.add(new THREE.Mesh(outerGeo, outerMat));
+          const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+          waterMesh.add(outerMesh);
           outerSeaMat = outerMat;
-          disposables.push(outerGeo, outerMat);
+          outerSeaMesh = outerMesh;
+          disposables.push(outerMat);
+          disposables.push({ dispose: () => outerMesh.geometry.dispose() });
         }
 
         // Ambient fill tinted by the map's ground ambient colour (its non-sun-lit
@@ -1268,10 +1272,22 @@ uniform vec2 wPlane;`,
           // Above the camera's max orbit distance (`maxDistance` is BASE * 3) so a
           // top-down or zoomed-out view stays under the clouds. They read as a high
           // ceiling, never a sheet drawn over the map. Raised with the relief.
-          cloudMesh.position.y = BASE * 3.5;
           scene.add(cloudMesh);
           disposables.push(cloudGeo, cloudMat, cloudTex);
         }
+        let covered = { x: 0, z: 0, width: planeW, depth: planeH };
+        /** How many times as large the covered area is as the map. */
+        const larger = () => Math.max(covered.width, covered.depth) / BASE;
+        const placeClouds = () => {
+          const peak = Math.max(reliefHigh * s, 0);
+          cloudMesh?.position.set(
+            covered.x,
+            peak + BASE * 3.5 * larger(),
+            covered.z,
+          );
+          cloudMesh?.scale.set(larger(), 1, larger());
+        };
+        placeClouds();
 
         renderer.localClippingEnabled = voidWater; // honour the terrain clip plane
         renderer.setClearColor(0x000000, 0); // transparent; the card shows through
@@ -1289,6 +1305,23 @@ uniform vec2 wPlane;`,
               )
             : null;
         scene.fog = fog;
+        const cover: MapScene3D["cover"] = (area) => {
+          if (cancelled) return;
+          covered = area ?? { x: 0, z: 0, width: planeW, depth: planeH };
+          const { x, z, width, depth } = covered;
+          if (outerSeaMesh) {
+            outerSeaMesh.geometry.dispose();
+            outerSeaMesh.geometry = outerSeaGeometry(width, depth, OUTER_SEA);
+            outerSeaMesh.position.set(x, 0, z);
+          }
+          if (fog) {
+            // As far off as it will be on a map of that size.
+            fog.near = BASE * 0.6 * larger();
+            fog.far = BASE * 2.8 * larger();
+          }
+          // The camera stands further off too.
+          placeClouds();
+        };
         // Capture the terrain and sky into a prefiltered environment map, so the
         // water reflects the actual islands and sky (image-based reflection). The
         // water is hidden during the capture and, if the map has no sky colour, a
@@ -1310,10 +1343,12 @@ uniform vec2 wPlane;`,
           scene.fog = null;
           const shown = waterMesh.visible;
           waterMesh.visible = false;
-          const mark = scene.getObjectByName(SUN_MARK_NAME);
-          if (mark) mark.visible = false;
+          const marks = [SUN_MARK_NAME, COPIES_NAME].flatMap(
+            (name) => scene.getObjectByName(name) ?? [],
+          );
+          for (const mark of marks) mark.visible = false;
           const next = pmrem.fromScene(scene, 0, 0.1, 1000);
-          if (mark) mark.visible = true;
+          for (const mark of marks) mark.visible = true;
           scene.background = prevBg;
           scene.fog = fog;
           waterMesh.visible = shown;
@@ -1436,8 +1471,6 @@ uniform vec2 wPlane;`,
         if (interactive && enableZoom) {
           const raycaster = new THREE.Raycaster();
           const pointer = new THREE.Vector2();
-          const halfWidth = planeW / 2;
-          const halfDepth = planeH / 2;
           const coalescer = new WheelCoalescer();
           const synthetic = new WeakSet<WheelEvent>();
           let wheelFrame: number | undefined;
@@ -1467,8 +1500,10 @@ uniform vec2 wPlane;`,
               raycaster.ray.origin,
               raycaster.ray.direction,
               ((reliefLow + reliefHigh) / 2) * s,
-              halfWidth,
-              halfDepth,
+              covered.width / 2,
+              covered.depth / 2,
+              covered.x,
+              covered.z,
             );
             if (releaseWheel(hit)) {
               event.stopPropagation();
@@ -1541,7 +1576,7 @@ uniform vec2 wPlane;`,
           wHeightBias.value = low;
           const peak = Math.max(high * s, 0);
           camFloor = peak + BASE * 0.02;
-          if (cloudMesh) cloudMesh.position.y = peak + BASE * 3.5;
+          placeClouds();
           // Whether the map has water, whatever the Water toggle says, for the
           // minimap.
           waterMesh.userData.onMap =
@@ -1714,6 +1749,7 @@ uniform vec2 wPlane;`,
             planeWidth: planeW,
             planeDepth: planeH,
             terrain,
+            cover,
             sun,
           },
           renderer,
