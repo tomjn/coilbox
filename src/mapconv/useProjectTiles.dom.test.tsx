@@ -102,4 +102,16 @@ it("says what is wrong with a tile by the names in the tray, and what to do", as
     sizeX: 512,
     sizeZ: 384,
   });
+  // One that no tile can have would make an outline without end.
+  for (const [sizeX, sizeZ] of [
+    [1e12, 128],
+    [32_768, 32_768],
+    [500, 128],
+    [-128, 128],
+    [0, 128],
+  ])
+    expect(result.current.sizeOf({ ...lost, sizeX, sizeZ })).toEqual({
+      sizeX: 128,
+      sizeZ: 128,
+    });
 });

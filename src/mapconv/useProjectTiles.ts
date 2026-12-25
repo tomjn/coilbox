@@ -40,6 +40,23 @@ const inProject = (set: string, pictures: Record<string, string> = {}) =>
     ]),
   );
 
+/** The most pixels a tile's picture has, and so elmos, as in `check_size` in
+ *  `tile_set.rs`. */
+const TOO_MANY_PIXELS = 1_073_741_824;
+
+/** The size written on a placed tile, or undefined where no tile can have it. The file
+ *  can have been edited by hand, and the view draws an outline as long as this says. */
+function storedSize({
+  sizeX,
+  sizeZ,
+}: PlacedTile): [number, number] | undefined {
+  if (!sizeX || !sizeZ) return undefined;
+  const whole = [sizeX, sizeZ].every(
+    (side) => side > 0 && side % TILE_GRID === 0,
+  );
+  return whole && sizeX * sizeZ < TOO_MANY_PIXELS ? [sizeX, sizeZ] : undefined;
+}
+
 async function read(folder: string): Promise<Library> {
   const out: Library = {
     folder,
@@ -155,10 +172,8 @@ export function useProjectTiles(
   );
   const sizeOf = useCallback((placed: PlacedTile): TileSize => {
     const key = tileKey(placed.set, placed.tile);
-    const [sizeX, sizeZ] = library.current?.damaged.get(key)?.size ?? [
-      placed.sizeX ?? TILE_GRID,
-      placed.sizeZ ?? TILE_GRID,
-    ];
+    const [sizeX, sizeZ] = library.current?.damaged.get(key)?.size ??
+      storedSize(placed) ?? [TILE_GRID, TILE_GRID];
     return library.current?.tiles.get(key)?.tile ?? { sizeX, sizeZ };
   }, []);
   const nameOf = useCallback((set: string, tile: string): TileNames => {

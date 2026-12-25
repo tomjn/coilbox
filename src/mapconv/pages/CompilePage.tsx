@@ -1994,12 +1994,18 @@ export default function CompilePage() {
       ),
     [mirroredWords, advanced.noclamp],
   );
+  /** Why Make symmetric is off, for a map with tiles. */
+  const tilesNotMirrored = (doc: MapDoc) =>
+    doc.tiles?.length
+      ? t`Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric.`
+      : undefined;
+  const notMirrored = tilesNotMirrored(mapDoc.doc);
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced });
   current.current = { doc: mapDoc.doc, mapinfo, advanced };
   async function keepMirrored() {
     setOutputOpen(true);
-    const done = await make.write();
+    const done = await make.write(() => tilesNotMirrored(current.current.doc));
     if (!done) return;
     const { doc, mapinfo: info, advanced: fields } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
@@ -3092,11 +3098,7 @@ export default function CompilePage() {
                       <MakeSymmetricFields
                         make={make}
                         disabled={!mapDoc.ready || running || writing}
-                        whyNot={
-                          hasTiles
-                            ? t`Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric.`
-                            : undefined
-                        }
+                        whyNot={notMirrored}
                       />
                     </SymmetrySection>
                   </Section>
@@ -3531,9 +3533,15 @@ export default function CompilePage() {
                 <span className="min-w-0 truncate text-xs text-muted-foreground">
                   <Trans>Symmetry preview</Trans>
                 </span>
-                <Button size="sm" onClick={() => void keepMirrored()}>
-                  <Trans>Keep</Trans>
-                </Button>
+                <BarTip tip={notMirrored ?? t`Keep`}>
+                  <Button
+                    size="sm"
+                    disabled={!!notMirrored}
+                    onClick={() => void keepMirrored()}
+                  >
+                    <Trans>Keep</Trans>
+                  </Button>
+                </BarTip>
                 <Button
                   size="sm"
                   variant="outline"
