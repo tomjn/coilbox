@@ -17,6 +17,8 @@ import {
 import { useEffect } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { sectionId } from "../compileSections";
+import { PROBLEM_SECTIONS, type Problem } from "../problems";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -25,6 +27,25 @@ const m = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
   docText: null as string | null,
   missing: [] as string[],
+  /** What is wrong, in place of what the page finds. */
+  problems: null as Problem[] | null,
+  size: { width: 1024, height: 1024 },
+}));
+
+vi.mock("../problems", async (original) => {
+  const real = await original<typeof import("../problems")>();
+  return {
+    ...real,
+    findProblems: (inputs: Parameters<typeof real.findProblems>[0]) =>
+      m.problems ?? real.findProblems(inputs),
+  };
+});
+vi.mock("../imageCache", () => ({
+  getImageInfo: async (path: string) =>
+    path.endsWith("texture.png")
+      ? { ...m.size, thumb: "" }
+      : { width: 129, height: 129, thumb: "" },
+  invalidateImage: () => {},
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -136,7 +157,7 @@ vi.mock("./components/PathField", () => ({
     onInfo?: (info: { width: number; height: number }) => void;
   }) => {
     useEffect(() => {
-      if (value) onInfo?.({ width: 1024, height: 1024 });
+      if (value) onInfo?.(m.size);
     }, [value, onInfo]);
     return <input aria-label={label} value={value} readOnly />;
   },
@@ -148,6 +169,8 @@ vi.mock("./components/useStartPositionDrag", () => ({
 const LONG = "a".repeat(32);
 const GOOD = {
   maintexture: "/m/texture.png",
+  // The field says how large the texture is.
+  openSections: ["mapinfo", "texture", "output", "playability"],
   outDir: "/m",
   outSuffix: "m",
   advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
@@ -203,6 +226,9 @@ afterEach(() => {
   m.settings = {};
   m.docText = null;
   m.missing = [];
+  m.problems = null;
+  m.size = { width: 1024, height: 1024 };
+  vi.restoreAllMocks();
 });
 
 describe("the problems list", () => {
@@ -246,6 +272,32 @@ describe("the problems list", () => {
     expect(
       screen.getByRole("button", { name: "Add start position" }),
     ).toBeTruthy();
+  });
+
+  it.each(PROBLEM_SECTIONS)(
+    "goes to the shut section %s, and puts the focus there",
+    async (section) => {
+      m.problems = [{ level: "warning", text: "Wrong.", where: { section } }];
+      const scrolled: string[] = [];
+      Element.prototype.scrollIntoView = function (this: Element) {
+        scrolled.push(this.id);
+      };
+      show({ ...GOOD, openSections: [] });
+      const heading = () =>
+        document.getElementById(sectionId(section))?.querySelector("button");
+      expect(heading()?.getAttribute("aria-expanded")).toBe("false");
+      await showLine("Problems 1", /Wrong/);
+      expect(heading()?.getAttribute("aria-expanded")).toBe("true");
+      expect(scrolled).toEqual([sectionId(section)]);
+      await waitFor(() => expect(document.activeElement).toBe(heading()));
+    },
+  );
+
+  it("reads the size of the texture while its section is shut", async () => {
+    m.size = { width: 1000, height: 1024 };
+    show({ ...GOOD, openSections: [] });
+    fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
+    expect(screen.getByText(/Texture is 1000 × 1024px/)).toBeTruthy();
   });
 
   it("turns Package off for an error, and Show picks up its tool", async () => {

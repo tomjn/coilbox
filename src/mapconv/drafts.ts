@@ -46,6 +46,8 @@ export interface CompileDraft {
   givenLook?: GivenLook;
   /** The heights that were read from the map beside a texture, not typed. */
   fileHeights?: FileHeights;
+  /** The open sections of the settings panel. Absent in drafts saved before they were kept. */
+  openSections?: string[];
 }
 
 /** The Min and Max height a texture's own map gave the form. */

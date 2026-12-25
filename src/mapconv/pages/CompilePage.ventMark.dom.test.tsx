@@ -193,7 +193,7 @@ vi.mock("./components/PlayabilityPanel", () => ({
   PlayabilityPanel: () => null,
 }));
 vi.mock("../imageCache", () => ({
-  getImageInfo: async () => ({ width: 1, height: 1, thumb: "" }),
+  getImageInfo: async () => ({ width: 1024, height: 1024, thumb: "" }),
   invalidateImage: () => {},
 }));
 vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
@@ -237,6 +237,8 @@ vi.mock("./components/useStartPositionDrag", () => ({
 
 const READY = {
   maintexture: "/m/texture.png",
+  // The field says how large the texture is.
+  openSections: ["mapinfo", "texture", "output", "playability"],
   outDir: "/m",
   outSuffix: "m",
   advanced: {
@@ -257,6 +259,8 @@ const features = [
 async function setup(doc: object) {
   m.draft = {
     maintexture: "/m/texture.png",
+    // The field says how large the texture is.
+    openSections: ["mapinfo", "texture", "output", "playability"],
     outDir: "/m",
     outSuffix: "m",
     advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },

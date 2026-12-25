@@ -70,6 +70,11 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
           </AlertDescription>
         </Alert>
       )}
+      {form && (
+        <Section title={t`Map info`} icon={Info} {...section("mapinfo")}>
+          <IdentityOptions {...fields} outSuffix="" />
+        </Section>
+      )}
       {(mapInfo || form) && (
         <Section title={t`Terrain`} icon={Mountain} {...section("terrain")}>
           <div className="space-y-4">
@@ -88,8 +93,15 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
       )}
       {form && (
         <>
-          <Section title={t`Map info`} icon={Info} {...section("mapinfo")}>
-            <IdentityOptions {...fields} outSuffix="" />
+          <Section title={t`Metal`} icon={Pickaxe} {...section("metal")}>
+            <MetalOptions {...fields} />
+          </Section>
+          <Section
+            title={t`Start positions (elmos)`}
+            icon={MapPin}
+            {...section("starts")}
+          >
+            <StartPositionOptions {...fields} />
           </Section>
           <Section
             title={t`Sky and light`}
@@ -110,22 +122,12 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
           <Section title={t`Gameplay`} icon={Gamepad2} {...section("gameplay")}>
             <GameplayOptions {...fields} />
           </Section>
-          <Section title={t`Metal`} icon={Pickaxe} {...section("metal")}>
-            <MetalOptions {...fields} />
-          </Section>
           <Section
             title={t`Terrain types`}
             icon={Shapes}
             {...section("terrainTypes")}
           >
             <TerrainTypeOptions {...fields} />
-          </Section>
-          <Section
-            title={t`Start positions (elmos)`}
-            icon={MapPin}
-            {...section("starts")}
-          >
-            <StartPositionOptions {...fields} />
           </Section>
         </>
       )}

@@ -33,7 +33,7 @@ The Compile page and its parts are described in [Compile and decompile maps](map
 | `-w`, `--splatdistribution` | Detail distribution in Ground detail. Write ground detail converts it to DDS. Without one, coilbox draws a distribution from the heightmap. |
 | `--splatdistributionscale` | Make smaller, beside Detail distribution: Full size, Half or Quarter. |
 | `-q`, `--numthreads` | No match. The compiler chooses for itself. |
-| `-u`, `--linux` and `-v`, `--nvdxt_options` | No match. Coilbox needs no outside DDS compressor. How the ground texture is packed is set by Compression type in Ground texture and by Compression tuning. |
+| `-u`, `--linux` and `-v`, `--nvdxt_options` | No match. Coilbox needs no outside DDS compressor. How the ground texture is packed is set by Compression type and the other fields in Compression tuning. |
 | `-c`, `--dirty`, keep the temporary folder | No match. Coilbox keeps the files it makes in the project or output folder, with names that start with `coilbox-`. |
 | `-d`, `--decompile` | The Decompile page, under Mapping tools. |
 | `-s`, `--skiptexture` | Take on the Decompile page, set to Everything but the ground picture. |

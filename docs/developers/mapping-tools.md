@@ -250,17 +250,14 @@ A layer with nothing to show stays off, and its tooltip says why.
 
 ### The panel
 
-The panel holds the map's settings, in this order. Select a heading to open or close its section. A section that holds images shows a small picture of the first one beside its heading.
+The panel holds the map's settings, in this order. Select a heading to open or close its section. A new project has only Map info open. Each project keeps its own sections open or shut, also after you close coilbox. A section that holds images shows a small picture of the first one beside its heading.
 
 - Map info is the map's Name, Short name, Description, Author and Version, as lobbies show them.
-- Ground texture is the main texture, the compression type, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
-- Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads.
-- Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Source maps is the type map, vegetation map and features file.
-- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
+- Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
 - Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller). It can also put a copy of the map beside it. See [Extend the map with a copy of itself](#extend-the-map-with-a-copy-of-itself).
+- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
-- Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles or patches. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Start positions is where each team starts, in elmos.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
 - World in Sky and light gives the map the sky, fog, clouds, sun colour and water of a world of Total Annihilation, or of a kingdom of TA: Kingdoms. Barathrum is the lava world and Core Prime the metal one. A map you import from one of these games gets the same sky and fog. Picking a world is one step of undo, and you can change any of its settings afterwards. None takes the world out again and brings your own settings back. It takes out what Match map to these tiles did too.
   - Your ground stays as it is. The light on it, its detail textures and its picture do not change.
@@ -268,12 +265,15 @@ The panel holds the map's settings, in this order. Select a heading to open or c
   - Units cannot cross the lava of Barathrum or the cloud of Temblor, and both damage a unit that lands in them. Acid only damages.
   - A world with no sea, such as Aegus, leaves your own water alone. If you pick it after a world with a sea, your own water comes back.
 - No fog in Sky and light puts the fog further off than the engine draws. Turn it off to get your own fog back. Once you have left the page, you get the fog in `mapinfo.lua`, or the engine's own if that has none. Fog colour still counts with no fog, because the engine mixes it into the sky and into the sea past the map's edge.
-- Start positions is where each team starts, in elmos.
-- Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
 - Map options are the settings a host can change before a match, written to `mapoptions.lua`.
-- Files lists every file the map's package will hold, and lets you add and remove files. Files that `mapinfo.lua` names but cannot find are listed at the top.
 - Playability measures the map with a game's units: how much of it each kind of unit can reach, the narrowest points between starts, and where buildings fit.
+- Files lists every file the map's package will hold, and lets you add and remove files. Files that `mapinfo.lua` names but cannot find are listed at the top.
 - Other settings lists every other `mapinfo.lua` setting, so you can change one without editing the file.
+- Ground texture is the main texture, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
+- Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads.
+- Source maps is the type map, vegetation map and features file.
+- Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
+- Compression tuning is the compression type, Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles or patches. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 The question mark beside a field explains it. Learn more opens the matching page of the Spring mapping wiki.
 

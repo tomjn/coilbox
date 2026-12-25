@@ -135,6 +135,8 @@ vi.mock("./components/mapTools", async (importOriginal) => {
 
 const READY = {
   maintexture: "/m/texture.png",
+  // The field says how large the texture is.
+  openSections: ["mapinfo", "texture", "output", "playability"],
   outDir: "/m",
   outSuffix: "m",
   advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
@@ -172,31 +174,31 @@ afterEach(() => {
 });
 
 describe("the settings panel", () => {
-  it("holds every section in order, with Other settings last", () => {
+  it("holds every section in order, with what a compile reads last", () => {
     setup();
     const titles = panel()
       .getAllByRole("heading")
       .map((h) => h.textContent);
     expect(titles).toEqual([
       "Map info",
-      "Ground texture",
-      "Ground detail",
-      "Output",
-      "Source maps",
-      "Terrain",
+      "Symmetry",
       "Map size",
+      "Terrain",
       "Metal",
-      "Compression tuning",
+      "Start positions (elmos)",
       "Sky and light",
       "Water",
       "Gameplay",
       "Terrain types",
-      "Start positions (elmos)",
-      "Symmetry",
       "Map options",
-      "Files",
       "Playability",
+      "Files",
       "Other settings",
+      "Ground texture",
+      "Ground detail",
+      "Source maps",
+      "Output",
+      "Compression tuning",
     ]);
   });
 });

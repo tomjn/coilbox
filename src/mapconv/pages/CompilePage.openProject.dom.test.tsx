@@ -10,6 +10,7 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import {
   Link,
@@ -300,7 +301,9 @@ vi.mock("./components/PublishButton", () => ({
 vi.mock("./components/NewProjectDrawer", () => ({
   NewProjectDrawer: () => null,
 }));
-vi.mock("../imageCache", () => ({ getImageInfo: async () => ({ thumb: "" }) }));
+vi.mock("../imageCache", () => ({
+  getImageInfo: async () => ({ width: 512, height: 512, thumb: "" }),
+}));
 
 /** The draft before any map was worked on. */
 const NO_MAP = {
@@ -337,6 +340,8 @@ async function open(name: string, outDir = `/maps/${name}`) {
 }
 
 const choose = async (folder: string) => {
+  if (!screen.queryByLabelText("Output folder"))
+    fireEvent.click(screen.getByRole("heading", { name: "Output" }));
   fireEvent.change(screen.getByLabelText("Output folder"), {
     target: { value: folder },
   });
@@ -449,6 +454,75 @@ describe("opening a project after another", () => {
   });
 });
 
+describe("the open sections of a project (#6699)", () => {
+  const opened = () =>
+    within(screen.getByRole("complementary"))
+      .getAllByRole("heading", { level: 2 })
+      .filter((h) => h.closest("button")?.matches("[aria-expanded=true]"))
+      .map((h) => h.textContent);
+  const press = (name: string) =>
+    fireEvent.click(screen.getByRole("heading", { name }));
+
+  it("are its own, and come back after another project and a restart", async () => {
+    m.draft = NO_MAP;
+    app("/");
+    await open("One");
+    expect(opened()).toEqual(["Map info"]);
+    press("Map info");
+    press("Symmetry");
+    press("Output");
+    await open("Two");
+    expect(opened()).toEqual(["Map info"]);
+    press("Water");
+    await settle();
+
+    cleanup();
+    app("/mapconv/compile");
+    expect(opened()).toEqual(["Map info", "Water"]);
+    await open("One");
+    expect(opened()).toEqual(["Symmetry", "Output"]);
+    await open("Two");
+    expect(opened()).toEqual(["Map info", "Water"]);
+  });
+
+  it("are Map info alone for one kept before this", async () => {
+    m.draft = { ...ONE, openSections: ["terrain"] };
+    const { mapinfo, ground, outDir: _, ...form } = ONE;
+    m.settings = {
+      "mapconv.projectMapinfo": {
+        "/maps/One": { mapinfo, ground, form },
+        // A kept form with no map info reads the folder's mapinfo.lua.
+        "/maps/Two": { form: { ...form, openSections: ["water", "gone"] } },
+      },
+    };
+    app("/");
+    await open("One");
+    expect(opened()).toEqual(["Map info"]);
+    await open("Two");
+    expect(m.formReads).toContain("/maps/Two");
+    expect(opened()).toEqual(["Water"]);
+  });
+
+  it("do not grow with what Recompile finds beside the texture", async () => {
+    m.draft = { ...ONE, openSections: ["output"] };
+    m.look = { minHeight: -50, maxHeight: 300 };
+    m.suggested = {
+      heightmap: "/maps/Taken/heightmap.png",
+      metalmap: "/maps/Taken/metalmap.png",
+      typemap: "/maps/Taken/typemap.png",
+      minimap: "/maps/Taken/minimap.png",
+    };
+    app({
+      pathname: "/mapconv/compile",
+      state: { recompileDir: "/maps/Taken" },
+    });
+    await settle();
+    await settle();
+    expect(advanced()).toMatchObject({ minh: "-50", ...m.suggested });
+    expect(opened()).toEqual(["Map info"]);
+  });
+});
+
 describe("opening a project that was changed and not compiled (#6637)", () => {
   it("shows the heights the author set, left within the pause", async () => {
     m.draft = NO_MAP;
@@ -479,6 +553,7 @@ describe("opening a project that was changed and not compiled (#6637)", () => {
       groundAfterCompile: "/maps/One",
       mapinfoSeed: "/maps/Source",
       noclampFor: "/maps/One/h.png",
+      openSections: ["terrain", "output"],
       advanced: {
         heightmap: "/maps/One/h.png",
         heightFilter: "bilinear",

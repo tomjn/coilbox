@@ -30,6 +30,7 @@ import {
   type WayEnd,
 } from "../../playability";
 import { measureOffThread } from "../../playabilityJobs";
+import { FiguresByWidth } from "./FigureBlocks";
 import { MetalFigures } from "./MetalFigures";
 import { usePlayabilityGame } from "./usePlayabilityGame";
 
@@ -56,6 +57,7 @@ export function PlayabilityPanel({
   metal,
   part,
   game: choice,
+  underHeading = false,
 }: {
   /** The game measured with. Left out, the panel holds its own. */
   game?: GameChoice;
@@ -82,6 +84,8 @@ export function PlayabilityPanel({
    * alone, which need no game.
    */
   part?: "movement" | "economy" | "metal";
+  /** It stands right under a heading that says what it is, so it has none. */
+  underHeading?: boolean;
 }) {
   const { t } = useLingui();
   const own = useState("");
@@ -165,6 +169,16 @@ export function PlayabilityPanel({
   const degrees = (value: number) => `${Number(value.toFixed(1))}°`;
   const percent = (share: number) =>
     `${(share * 100).toFixed(share > 0 && share < 0.01 ? 2 : 1)}%`;
+  const spots = ({
+    buildable,
+    positions,
+  }: Playability["buildings"][number]) => {
+    const share = percent(buildable);
+    return plural(positions, {
+      one: `${share} of # spot`,
+      other: `${share} of # spots`,
+    });
+  };
   const endName = (end: WayEnd) => {
     if (end.kind === "start") {
       const number = end.index + 1;
@@ -246,7 +260,7 @@ export function PlayabilityPanel({
   ) : null;
   const waiting = <Skeleton className="h-24 rounded bg-muted" />;
 
-  // `MetalFigures` brings its own heading, and there is no game to choose.
+  // There is no game to choose.
   if (part === "metal") {
     return (
       unread ??
@@ -254,16 +268,20 @@ export function PlayabilityPanel({
       (!result || measuring ? (
         waiting
       ) : (
-        <MetalFigures metal={result.metal} error={metal?.error} />
+        <MetalFigures
+          metal={result.metal}
+          error={metal?.error}
+          underHeading={underHeading}
+        />
       ))
     );
   }
 
   return (
-    <section className="flex flex-col gap-2" aria-label={title}>
+    <section className="@container flex flex-col gap-2" aria-label={title}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-medium">{title}</h2>
-        <div className="w-72">
+        {!underHeading && <h2 className="text-sm font-medium">{title}</h2>}
+        <div className="w-full @min-[560px]:w-72">
           <GamePickerField
             value={gameName}
             onValueChange={setGameName}
@@ -296,7 +314,26 @@ export function PlayabilityPanel({
               {t`The game declares no movement classes.`}
             </p>
           ) : (
-            <div className="rounded-lg border border-border/50 bg-card">
+            <FiguresByWidth
+              label={t`Movement class`}
+              blocks={rows.map(({ names, c }) => {
+                const largest = percent(c.largest);
+                const parts = [
+                  kindName[c.kind],
+                  ...(c.maxSlope === null ? [] : [degrees(c.maxSlope)]),
+                  t`largest area ${largest}`,
+                  plural(c.areas, { one: "# area", other: "# areas" }),
+                ];
+                const way = narrowest(c.ways);
+                return {
+                  key: names.join(" "),
+                  name: names.join(", "),
+                  code: true,
+                  figure: percent(c.passable),
+                  lines: [parts.join(" · "), ...(way ? [way] : [])],
+                };
+              })}
+            >
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -335,10 +372,28 @@ export function PlayabilityPanel({
                   ))}
                 </TableBody>
               </Table>
-            </div>
+            </FiguresByWidth>
           )}
           {result.buildings.length > 0 && (
-            <div className="rounded-lg border border-border/50 bg-card">
+            <FiguresByWidth
+              label={t`Building`}
+              blocks={result.buildings.map((b) => ({
+                key: b.name,
+                name: b.name,
+                code: true,
+                figure: spots(b),
+                lines: [
+                  [
+                    degrees(b.maxSlope),
+                    `${b.footprintX} × ${b.footprintZ}`,
+                    plural(b.defs, {
+                      one: "# def this shape",
+                      other: "# defs this shape",
+                    }),
+                  ].join(" · "),
+                ],
+              }))}
+            >
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -351,7 +406,6 @@ export function PlayabilityPanel({
                 </TableHeader>
                 <TableBody>
                   {result.buildings.map((b) => {
-                    const share = percent(b.buildable);
                     return (
                       <TableRow key={b.name}>
                         <TableCell className="font-mono text-xs">
@@ -367,17 +421,14 @@ export function PlayabilityPanel({
                           {degrees(b.maxSlope)}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
-                          {plural(b.positions, {
-                            one: `${share} of # spot`,
-                            other: `${share} of # spots`,
-                          })}
+                          {spots(b)}
                         </TableCell>
                       </TableRow>
                     );
                   })}
                 </TableBody>
               </Table>
-            </div>
+            </FiguresByWidth>
           )}
           {metal && <MetalFigures metal={result.metal} error={metal.error} />}
         </div>
@@ -395,8 +446,10 @@ export function CompiledPlayability({
   outDir,
   starts,
   game,
+  underHeading,
 }: {
   game?: GameChoice;
+  underHeading?: boolean;
   smfPath: string;
   /** The folder the compile wrote to, whose `mapinfo.lua` holds the map's
    *  `extractorRadius` when it sets one. */
@@ -462,6 +515,7 @@ export function CompiledPlayability({
       heightsError={error}
       starts={starts}
       game={game}
+      underHeading={underHeading}
       metal={{ grid: metalGrid, error: metalError, extractorRadius }}
     />
   );

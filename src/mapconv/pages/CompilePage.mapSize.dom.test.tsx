@@ -253,6 +253,8 @@ beforeEach(() => {
   m.doc = { metalSpots: [{ x: 100, z: 200, metal: 2 }] };
   m.draft = {
     maintexture: "/m/texture.png",
+    // The field says how large the texture is.
+    openSections: ["mapinfo", "texture", "output", "playability"],
     outDir: "/m",
     outSuffix: "m",
     advanced: ADVANCED,

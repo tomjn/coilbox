@@ -216,6 +216,8 @@ function open(saved: MapProject[], docs: Record<string, string>) {
   m.docs = docs;
   m.draft = {
     maintexture: "/p/texture.png",
+    // The field says how large the texture is.
+    openSections: ["mapinfo", "texture", "output", "playability"],
     outDir: "/p/maps",
     outSuffix: "m",
     advanced: { ...defaultAdvanced, heightmap: "/p/heightmap.png" },

@@ -163,6 +163,8 @@ vi.mock("./components/useStartPositionDrag", () => ({
 
 const DRAFT = {
   maintexture: "/m/texture.png",
+  // The field says how large the texture is.
+  openSections: ["mapinfo", "texture", "output", "playability"],
   outDir: "/m",
   outSuffix: "m",
   advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
