@@ -22808,8 +22808,8 @@ msgstr ""
 msgid "Game running…"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -23855,6 +23855,10 @@ msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Hide the script"
+msgstr ""
+
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Hide the settings"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -36965,7 +36969,7 @@ msgstr ""
 msgid "Read a file…"
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "Read again"
 msgstr ""
 
@@ -42064,6 +42068,10 @@ msgstr ""
 msgid "Show the script"
 msgstr ""
 
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Show the settings"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Show the side panel"
 msgstr ""
@@ -46827,7 +46835,7 @@ msgstr ""
 msgid "The map's mapinfo.lua has not been read."
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
 

@@ -27405,8 +27405,8 @@ msgstr "Jogo rodando — as configurações ficam congeladas até a engine fecha
 msgid "Game running…"
 msgstr "Jogo rodando…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -28647,6 +28647,10 @@ msgstr "Ocultar as peças"
 #, fuzzy
 msgid "Hide the script"
 msgstr "Ocultar o script"
+
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Hide the settings"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -44420,7 +44424,7 @@ msgstr "Ler {label} como Lua"
 msgid "Read a file…"
 msgstr "Ler um arquivo…"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "Read again"
 msgstr ""
 
@@ -50539,6 +50543,10 @@ msgstr "Mostrar o nome do jogador"
 msgid "Show the script"
 msgstr "Mostrar o script"
 
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Show the settings"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Show the side panel"
@@ -56202,7 +56210,7 @@ msgstr ""
 msgid "The map's mapinfo.lua has not been read."
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
 

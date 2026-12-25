@@ -104,7 +104,13 @@ it("reads its height out, so a screen reader follows the drag", () => {
 const ROW = 1600;
 
 /** The side panel's handle, measuring a row 1600px wide. */
-function SideHarness({ start = ASIDE_WIDTH }: { start?: number }) {
+function SideHarness({
+  start = ASIDE_WIDTH,
+  onFit,
+}: {
+  start?: number;
+  onFit?: (width: number) => void;
+}) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(start);
   return (
@@ -120,6 +126,7 @@ function SideHarness({ start = ASIDE_WIDTH }: { start?: number }) {
         label="Resize the side panel"
         height={width}
         onHeight={setWidth}
+        onFit={onFit}
         columnRef={rowRef}
         controls="aside"
         min={MIN_ASIDE_WIDTH}
@@ -189,6 +196,15 @@ it("brings a side panel width stored in a wider window inside this one", () => {
   expect(side().getAttribute("aria-valuemax")).toBe(
     String(ROW - KEEP_VIEW_WIDTH),
   );
+});
+
+it("tells a panel that keeps its size what would fit, and still drags it", () => {
+  const fits: number[] = [];
+  render(<SideHarness start={5_000} onFit={(width) => fits.push(width)} />);
+  expect(shown()).toBe("5000");
+  expect(fits).toEqual([ROW - KEEP_VIEW_WIDTH]);
+  fireEvent.keyDown(side(), { key: "Home" });
+  expect(shown()).toBe(String(MIN_ASIDE_WIDTH));
 });
 
 it("grows the details on the up arrow and shrinks them on the down", () => {

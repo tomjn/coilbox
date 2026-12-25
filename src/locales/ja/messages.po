@@ -27398,8 +27398,8 @@ msgstr "ゲーム実行中のため、エンジンが終了するまで設定は
 msgid "Game running…"
 msgstr "ゲーム実行中…"
 
-#: src/mapconv/pages/CompilePage.tsx
-msgid "Game the feature models come from"
+#: src/mapconv/pages/components/FeatureGameButton.tsx
+msgid "Game the feature models come from: {value}"
 msgstr ""
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -28639,6 +28639,10 @@ msgstr "パーツを非表示"
 #, fuzzy
 msgid "Hide the script"
 msgstr "スクリプトを非表示"
+
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Hide the settings"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -44402,7 +44406,7 @@ msgstr "{label} を Lua として読む"
 msgid "Read a file…"
 msgstr "ファイルを読み込み…"
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "Read again"
 msgstr ""
 
@@ -50516,6 +50520,10 @@ msgstr "プレイヤー名を表示"
 msgid "Show the script"
 msgstr "スクリプトを表示"
 
+#: src/mapconv/pages/components/SettingsPanelButton.tsx
+msgid "Show the settings"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Show the side panel"
@@ -56172,7 +56180,7 @@ msgstr ""
 msgid "The map's mapinfo.lua has not been read."
 msgstr ""
 
-#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
 

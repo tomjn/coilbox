@@ -12,7 +12,7 @@
 import { useSetting } from "@picoframe/frame";
 import { useEffect, useMemo, useState } from "react";
 
-import type { UnitModelResult } from "@/content/bindings";
+import type { GameItem, UnitModelResult } from "@/content/bindings";
 import { useUnitsyncScan } from "@/content/config";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
 import { errorText } from "@/lib/helpers";
@@ -126,6 +126,8 @@ export interface CompileFeatures {
   loading: boolean;
   /** The games that can be chosen, by name. */
   games: string[];
+  /** The same games, for the picker that shows their pictures. */
+  gameItems: GameItem[];
   /** The game the features are drawn from, empty when none is installed. */
   gameName: string;
   chooseGame: (name: string) => void;
@@ -379,6 +381,7 @@ export function useCompileFeatures({
     errors: current?.errors ?? [],
     loading: !!folder && !current,
     games: games.map((g) => g.name),
+    gameItems: games,
     gameName,
     chooseGame,
     set,

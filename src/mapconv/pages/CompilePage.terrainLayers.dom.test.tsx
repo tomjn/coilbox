@@ -47,29 +47,6 @@ vi.mock("@picoframe/frame", async () => {
     },
   };
 });
-vi.mock("@/components/OptionSelect", () => ({
-  OptionSelect: ({
-    ariaLabel,
-    value,
-    onValueChange,
-    options,
-  }: {
-    ariaLabel: string;
-    value: string;
-    onValueChange: (v: string) => void;
-    options: { value: string; label: string }[];
-  }) => (
-    <select
-      aria-label={ariaLabel}
-      value={value}
-      onChange={(e) => onValueChange(e.target.value)}
-    >
-      {options.map((o) => (
-        <option key={o.value}>{o.label}</option>
-      ))}
-    </select>
-  ),
-}));
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
@@ -258,12 +235,14 @@ describe("the Passable layer", () => {
       kind: "passable",
       spec: { name: "TANK2" },
     });
-    fireEvent.change(
-      screen.getByRole("combobox", {
-        name: "Kind of unit the Passable layer shows",
-      }),
-      { target: { value: "KBOT2" } },
-    );
+    const kinds = screen.getByRole("combobox", {
+      name: "Kind of unit the Passable layer shows",
+    });
+    expect(kinds.textContent).toBe("TANK2");
+    fireEvent.keyDown(kinds, { key: "Enter" });
+    fireEvent.keyDown(screen.getByRole("option", { name: "KBOT2" }), {
+      key: "Enter",
+    });
     await tick(0);
     expect(jobs().at(-1)).toMatchObject({
       kind: "passable",
