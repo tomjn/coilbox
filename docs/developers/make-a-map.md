@@ -25,7 +25,7 @@ The map opens on the Compile page. The 3D view in the middle is the stage, the t
 2. Min height is how deep the lowest ground goes, and Max height how high the highest ground stands, in elmos. Below 0 is under water.
 3. Drag the Sea level slider to flood more or less of the map. It changes both heights at once, and says how much of the map is under water.
 
-![The Terrain section with the sea level raised so that 64.7% of the map is under water, and the island smaller on the stage.](/screenshots/make-a-map/02-sea-level.jpg)
+![The Terrain section with the sea level raised so that 50.5% of the map is under water, and shallow water around the shore of the island on the stage.](/screenshots/make-a-map/02-sea-level.jpg)
 
 The stage draws the ground at the heights the compile will write. The line at the bottom left gives the position, height and slope under the pointer.
 
@@ -47,7 +47,7 @@ Write > Write ground detail in the action bar writes these textures into the map
 2. Drag on the stage. Left and right turn the sun around the map, and up and down raise and lower it. The Direction and Height at the top of the panel follow.
 3. Open Sky and light and Water for the colours, fog and clouds, and the water's colour and depth.
 
-![The Sun tool on, with the sun low in the sky and the hills shaded from one side.](/screenshots/make-a-map/04-sun.jpg)
+![The Sun tool on, with the sun shown low in the sky behind the island and the near side of the hills in shade.](/screenshots/make-a-map/04-sun.jpg)
 
 ## 5. Place metal, with symmetry
 
@@ -79,12 +79,15 @@ Write the Zero-K start box file writes the boxes for games that read them, and C
 
 ## 7. Place and scatter features
 
-1. Turn on the Features layer above the stage, and pick the game whose features you want beside it.
-2. Select the Features tool on the rail, then Scatter.
-3. Open Pick a feature and choose a tree. Search narrows the list.
-4. Drag over the ground. Trees fill the ground under the brush, and stay out of the water while Keep out of water is on.
+1. Select the Features tool on the rail, then Scatter.
+2. Open Pick a feature and choose a tree. Search narrows the list.
+3. Drag over the ground. Trees fill the ground under the brush, and stay out of the water while Keep out of water is on.
 
-![The island covered in fir trees on both sides, with the Scatter panel showing treetype10 and 149 placed.](/screenshots/make-a-map/07-features.jpg)
+The list starts with the features of the game you last set up a skirmish in. Once the map has a feature, the Features layer above the stage can be turned on, and the picker beside it changes the game.
+
+To leave room for bases, set Keep off metal and Keep off starts before you drag. Start a drag away from the start markers, because dragging a marker moves it.
+
+![The island covered in fir trees on both sides, with the Scatter panel showing treetype10 and 282 placed.](/screenshots/make-a-map/07-features.jpg)
 
 Place puts one feature where you click. From image scatters features from a picture you painted. Write the features chooses whether they go in the map file or in Lua that places them when the match starts.
 
@@ -92,9 +95,9 @@ Place puts one feature where you click. From image scatters features from a pict
 
 The layer switches above the stage show what the map holds. Slope colours steep ground red, and Passable shows where a kind of unit cannot go.
 
-![The Slope layer on, with the steep middle of the island red and the flat shores clear.](/screenshots/make-a-map/08b-slope.jpg)
+![The Slope layer on, with the steep mountain at the back of the island red and the flat ground around the start markers clear.](/screenshots/make-a-map/08b-slope.jpg)
 
-The problems count in the action bar lists what is wrong with the map. Select it to see the list, and Show to go to each problem. A new project has no name or version yet, so it starts with those two.
+The number beside the warning sign in the action bar is how many problems the map has. Select it to see the list, and Show to go to each problem. A new project has no name or version yet, so those two are still on the list.
 
 ![The problems list open, saying the map has no name and no version, each with a Show button.](/screenshots/make-a-map/08-problems.jpg)
 
