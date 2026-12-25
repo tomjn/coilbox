@@ -10,7 +10,8 @@ import {
   type PlacedTile,
 } from "./mapDoc";
 import { patchCorners } from "./patchEdits";
-import { SIDES } from "./resizeSides";
+import { SIDES, type Side } from "./resizeSides";
+import { copyFolds, type Symmetry } from "./symmetry";
 import { withTiles } from "./tileEdits";
 import { sides, wayOf } from "./tileTurn";
 
@@ -50,11 +51,12 @@ const patch = (id: string, over: Partial<MapPatch> = {}): MapPatch => ({
 });
 const withFeatures = (doc: MapDoc, tiles: PlacedTile[]) =>
   withTiles(doc, tiles, { ...library, ...SIZE });
-const east = (way: ExtensionWay, gap: number): Extension => ({
-  side: "east",
-  way,
-  gap,
+/** The map with one copy. */
+const beside = (side: Side, way: ExtensionWay, gap: number): Extension => ({
+  across: side === "west" || side === "east" ? { side, way, gap } : null,
+  down: side === "north" || side === "south" ? { side, way, gap } : null,
 });
+const east = (way: ExtensionWay, gap: number) => beside("east", way, gap);
 const extend = (doc: MapDoc, extension: Extension) =>
   extendDoc(doc, extension, SIZE, library);
 const places = (all: readonly MapPoint[]) => all.map(({ x, z }) => [x, z]);
@@ -128,13 +130,13 @@ describe("what is placed on a map that is extended with a copy", () => {
   });
 
   it.each(
-    SIDES.flatMap((side) =>
-      EXTENSION_WAYS.map((way): Extension => ({ side, way, gap: 2 })),
-    ),
+    SIDES.flatMap((side) => EXTENSION_WAYS.map((way) => ({ side, way }))),
   )(
     "has tiles and patches to the $side, $way, where the ground is",
-    (extension) => {
-      const { own, copy, resized } = extended(extension, SIZE);
+    ({ side, way }) => {
+      const extension = beside(side, way, 2);
+      const { own, copies, resized } = extended(extension, SIZE);
+      const [copy] = copies;
       const tiles = [
         tile("t1", 128, 256, { taken: [1], fill: true }),
         tile("t2", 512, 1024, { turn: 1, mirror: true, height: 9 }),
@@ -338,7 +340,7 @@ describe("what is placed on a map that is extended with a copy", () => {
     expect(wrong(east("mirrored", 0))).toBe(true);
     expect(wrong(east("turned", 0))).toBe(true);
     expect(wrong(east("repeated", 0))).toBe(false);
-    expect(wrong({ side: "south", way: "mirrored", gap: 0 })).toBe(false);
+    expect(wrong(beside("south", "mirrored", 0))).toBe(false);
   });
 });
 
@@ -350,7 +352,7 @@ describe("the start positions of a map that is extended", () => {
   ];
 
   it("have those of the copy after them, in the same order", () => {
-    const west: Extension = { side: "west", way: "mirrored", gap: 0 };
+    const west = beside("west", "mirrored", 0);
     expect(extendStartRows(rows, [], west, SIZE)).toEqual([
       { x: "1124", z: "200" },
       { x: "1324", z: "40" },
@@ -401,5 +403,156 @@ describe("the start positions of a map that is extended", () => {
     expect(extendStartRows(edge, [], east("mirrored", 2), SIZE)).toHaveLength(
       4,
     );
+  });
+});
+
+describe("a map that is extended both ways", () => {
+  const both = (
+    [x, across, gapX]: ["west" | "east", ExtensionWay, number],
+    [z, down, gapZ]: ["north" | "south", ExtensionWay, number],
+  ): Extension => ({
+    across: { side: x, way: across, gap: gapX },
+    down: { side: z, way: down, gap: gapZ },
+  });
+  const key = ({ x, z }: MapPoint) => `${Math.round(x)} ${Math.round(z)}`;
+
+  const ways = [undefined, ...EXTENSION_WAYS];
+  const table = ways.flatMap((across) =>
+    ways.flatMap((down) =>
+      across || down ? [[across, down, across ? 2 : 0, 4] as const] : [],
+    ),
+  );
+  it.each([...table, ["mirrored", "turned", 0, 0] as const])(
+    "has the symmetry that it says and no other, %s and %s",
+    (across, down, gapX, gapZ) => {
+      // On no axis and nobody's image.
+      const metalSpots = [
+        { x: 100, z: 210, metal: 1 },
+        { x: 700, z: 1500, metal: 1 },
+        { x: 333, z: 900, metal: 1 },
+      ];
+      for (const x of ["west", "east"] as const)
+        for (const z of ["north", "south"] as const) {
+          const extension: Extension = {
+            across: across ? { side: x, way: across, gap: gapX } : null,
+            down: down ? { side: z, way: down, gap: gapZ } : null,
+          };
+          const { doc } = extend({ ...emptyMapDoc(), metalSpots }, extension);
+          const { to } = extended(extension, SIZE).resized;
+          const parts = across && down ? 4 : 2;
+          expect(doc.metalSpots).toHaveLength(3 * parts);
+          const places = new Set(doc.metalSpots.map(key));
+          const has = (symmetry: Symmetry) =>
+            copyFolds(symmetry, to.width, to.height).every((fold) =>
+              doc.metalSpots.every((spot) => places.has(key(fold(spot)))),
+            );
+          const found = (["eastWest", "northSouth", "centre"] as const).filter(
+            has,
+          );
+          const expected =
+            doc.symmetry === "bothMirrors"
+              ? ["eastWest", "northSouth", "centre"]
+              : doc.symmetry === "none"
+                ? []
+                : [doc.symmetry];
+          expect(found).toEqual(expected);
+        }
+    },
+  );
+
+  it("puts each thing in all four parts, one copy of the map after another", () => {
+    const start = { x: "100", z: "200" };
+    const doc: MapDoc = {
+      ...emptyMapDoc(),
+      metalSpots: [{ x: 100, z: 200, metal: 2 }],
+      features: [{ name: "tree", x: 300, z: 400, rot: 30 }],
+      tiles: [tile("t1", 128, 256, { turn: 1 })],
+      patches: [patch("a")],
+      startBoxes: [
+        {
+          nameLong: "West",
+          nameShort: "W",
+          startPoints: [{ x: 100, z: 200 }],
+          boxes: [],
+        },
+      ],
+    };
+    const extension = both(["west", "mirrored", 2], ["south", "turned", 0]);
+    const { doc: next, notes } = extend(doc, extension);
+    expect(notes.over).toEqual({ tiles: 0, patches: 0 });
+    // The map is in the north east of 3072 by 4096.
+    const four = [
+      [2148, 200],
+      [924, 200],
+      [2972, 3896],
+      [100, 3896],
+    ];
+    expect(places(next.metalSpots)).toEqual(four);
+    expect(next.startBoxes.map((box) => places(box.startPoints)[0])).toEqual(
+      four,
+    );
+    const rows = extendStartRows([start, start], [], extension, SIZE);
+    expect(rows?.map(({ x, z }) => [Number(x), Number(z)])).toEqual(
+      four.flatMap((at) => [at, at]),
+    );
+    const trees = next.features.filter((one) => one.tile === undefined);
+    expect(trees.map(({ rot }) => rot)).toEqual([30, 330, 210, 150]);
+    expect(next.tiles).toHaveLength(4);
+    expect(next.tiles?.at(-1)?.id).toBe("t1");
+    expect(new Set(next.tiles?.map(({ id }) => id)).size).toBe(4);
+    expect(next.patches).toHaveLength(4);
+    expect(next.patches?.at(-1)?.id).toBe("a");
+    expect(new Set(next.patches?.map(({ id }) => id)).size).toBe(4);
+  });
+
+  it("has one of each where all four parts meet, and two where only two do", () => {
+    const corner = { x: 1024, z: 2048 };
+    const doc: MapDoc = {
+      ...emptyMapDoc(),
+      metalSpots: [
+        { ...corner, metal: 2 },
+        { x: 1024, z: 100, metal: 2 },
+        { x: 40, z: 2048, metal: 2 },
+      ],
+    };
+    const joined = extend(
+      doc,
+      both(["east", "mirrored", 0], ["south", "mirrored", 0]),
+    ).doc;
+    expect(places(joined.metalSpots)).toEqual([
+      [1024, 2048],
+      [1024, 100],
+      [40, 2048],
+      [2008, 2048],
+      [1024, 3996],
+    ]);
+    // The copies meet each other at the join, also where the map is not.
+    const oneGap = extend(
+      doc,
+      both(["east", "mirrored", 0], ["south", "mirrored", 2]),
+    ).doc;
+    expect(places(oneGap.metalSpots)).toEqual([
+      [1024, 2048],
+      [1024, 100],
+      [40, 2048],
+      [2008, 2048],
+      [1024, 3072],
+      [1024, 5020],
+      [40, 3072],
+      [2008, 3072],
+    ]);
+  });
+
+  it("counts a tile once that lies on more than one other part", () => {
+    const doc: MapDoc = {
+      ...emptyMapDoc(),
+      tiles: [tile("t1", 768, 1920)],
+      patches: [patch("p", { x: 1000, z: 2040 })],
+    };
+    const { notes } = extend(
+      doc,
+      both(["east", "repeated", 0], ["south", "repeated", 0]),
+    );
+    expect(notes.over).toEqual({ tiles: 1, patches: 1 });
   });
 });

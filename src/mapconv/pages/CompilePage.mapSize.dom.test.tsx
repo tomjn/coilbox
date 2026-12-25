@@ -806,10 +806,9 @@ describe("Map size", () => {
       await waitFor(() => expect(apply().disabled).toBe(false));
       fireEvent.click(apply());
       await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
-      expect(m.resize.mock.lastCall?.[0].change.copy).toEqual({
-        side: "east",
-        way: "mirrored",
-        gap: 2,
+      expect(m.resize.mock.lastCall?.[0].change.copies).toEqual({
+        across: { side: "east", way: "mirrored", gap: 2 },
+        down: null,
       });
       expect(m.sides).not.toHaveBeenCalled();
       await waitFor(() => expect(saved().symmetry).toBe("eastWest"));
@@ -861,6 +860,36 @@ describe("Map size", () => {
       expect(m.clean.mock.lastCall?.[0].folder).toBe("/m");
     });
 
+    it("adds four parts at once, and none where no side is chosen", async () => {
+      await open();
+      await choose("New ground", "Copy of the map");
+      const [across, down] = screen.getAllByRole("combobox", { name: "Side" });
+      const pick = async (box: HTMLElement, option: string) => {
+        fireEvent.click(box);
+        fireEvent.click(await screen.findByRole("option", { name: option }));
+      };
+      await pick(across, "No copy");
+      expect(apply().disabled).toBe(true);
+      await pick(across, "West");
+      await pick(down, "South");
+      expect(screen.getByText(/New size: 4 by 4 units/)).toBeDefined();
+      expect(
+        screen.getByText(
+          "Apply sets Symmetry to Left to right and top to bottom.",
+        ),
+      ).toBeDefined();
+      fireEvent.click(apply());
+      await waitFor(() => expect(saved().symmetry).toBe("bothMirrors"));
+      expect(m.resize.mock.lastCall?.[0].change.copies).toEqual({
+        across: { side: "west", way: "mirrored", gap: 0 },
+        down: { side: "south", way: "mirrored", gap: 0 },
+      });
+      expect(saved().metalSpots).toHaveLength(4);
+      await waitFor(() => expect(draft().mapinfo.startRows).toHaveLength(4));
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+      await waitFor(() => expect(saved().metalSpots).toHaveLength(1));
+    });
+
     it("stops at an odd gap, and says when the map stops being symmetric", async () => {
       m.doc = { ...m.doc, symmetry: "eastWest" };
       await open();
@@ -890,7 +919,7 @@ describe("Map size", () => {
         screen.getByText(/The map would have 256 start positions/),
       ).toBeDefined();
       expect(apply().disabled).toBe(true);
-      const light = /fall the wrong way on the copy/;
+      const light = /fall the wrong way on a mirrored or turned copy/;
       await screen.findByText(light);
       await choose("How the copy lies", "Repeated as it is");
       expect(screen.queryByText(light)).toBeNull();

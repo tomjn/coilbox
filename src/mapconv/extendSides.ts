@@ -1,16 +1,16 @@
 /**
- * How a map is extended with a copy of itself (issue #6675). The map stays whole, and the
- * copy lies beside it with a gap between them or none. `copies.rs` has the same rules for the
- * pictures and the heights.
+ * How a map is extended with copies of itself (issue #6675). The map stays whole in one corner
+ * of the new one. A copy lies west or east of it, and another north or south, each with a gap
+ * or none. `layout.rs` has the same rules for the pictures and the heights.
  */
 
-import type { Extension, ExtensionWay } from "./bindings";
+import type { Extension, ExtensionCopy, ExtensionWay } from "./bindings";
 import type { MapPoint } from "./mapDoc";
-import { type PlacedCopy, symmetryCopies } from "./placedCopies";
+import type { PlacedCopy } from "./placedCopies";
 import { type Resized, resizedBy } from "./resizePlaced";
 import { eachSide, type Side, UNIT } from "./resizeSides";
 import type { Symmetry } from "./symmetry";
-import { UNTURNED } from "./tileTurn";
+import { HALF_TURN, NORTH_TO_SOUTH, UNTURNED, WEST_TO_EAST } from "./tileTurn";
 
 export const EXTENSION_WAYS: readonly ExtensionWay[] = [
   "mirrored",
@@ -20,17 +20,12 @@ export const EXTENSION_WAYS: readonly ExtensionWay[] = [
 
 type MapSides = Resized["from"];
 
-const isUpright = (side: Side) => side === "north" || side === "south";
-/** Whether the copy is west or north of the map. */
-const isBefore = (side: Side) => side === "west" || side === "north";
-
 /** The map size units that are added at each side of a map of `size` elmos. */
-export const addedUnits = ({ side, gap }: Extension, size: MapSides) =>
-  eachSide((one) =>
-    one === side
-      ? (isUpright(side) ? size.height : size.width) / UNIT + gap
-      : 0,
-  );
+export const addedUnits = ({ across, down }: Extension, size: MapSides) =>
+  eachSide((side) => {
+    if (across?.side === side) return size.width / UNIT + across.gap;
+    return down?.side === side ? size.height / UNIT + down.gap : 0;
+  });
 
 /**
  * The symmetries of a map that is extended with a copy to the west or east, to the north or
@@ -58,105 +53,166 @@ export function extendedSymmetries({
 }
 
 /** The symmetry of a map once it is extended. */
-export const extendedSymmetry = ({ side, way }: Extension): Symmetry =>
-  extendedSymmetries(isUpright(side) ? { down: way } : { across: way })[0] ??
-  "none";
+export function extendedSymmetry({ across, down }: Extension): Symmetry {
+  const all = extendedSymmetries({ across: across?.way, down: down?.way });
+  return all.length > 1 ? "bothMirrors" : (all[0] ?? "none");
+}
+
+/** Which directions a part of the new map has the other way round, by the ways of the copies
+ *  that it is in. */
+function turned(across?: ExtensionWay, down?: ExtensionWay) {
+  const flips = (along?: ExtensionWay, other?: ExtensionWay) =>
+    (along === "mirrored" || along === "turned") !== (other === "turned");
+  return { x: flips(across, down), z: flips(down, across) };
+}
+
+type MapPart = MapPoint & MapSides;
+
+/** A copy of the map on the new map. */
+export interface ExtendedCopy extends PlacedCopy {
+  /** Where it is. */
+  part: MapPart;
+}
 
 export interface Extended {
   resized: Resized;
-  /** From a place on the new map that the old one covers to that on the copy. */
-  copy: PlacedCopy;
-  /** The other way round. */
-  back: PlacedCopy["at"];
-  /** Where the map and its copy are on the new map. */
-  own: MapPoint & MapSides;
-  other: MapPoint & MapSides;
+  /** Where the map itself is on the new map. */
+  own: MapPart;
+  /** The copy west or east of the map, the one north or south of it, and the one in the
+   *  corner between those. `at` is from a place that the old map covers. */
+  copies: ExtendedCopy[];
 }
 
-/** Where a map of `from` and its copy go. */
+/** Where a map of `from` and its copies go. */
 export function extended(extension: Extension, from: MapSides): Extended {
-  const { side } = extension;
+  const { across, down } = extension;
   const units = addedUnits(extension, from);
   const resized = resizedBy(from, units);
   const { by, to } = resized;
-  const far = units[side] * UNIT * (isBefore(side) ? -1 : 1);
-  const shift = isUpright(side) ? { x: 0, z: far } : { x: far, z: 0 };
-  const other = { x: by.x + shift.x, z: by.z + shift.z, ...from };
-  const parts = { resized, own: { ...by, ...from }, other };
-  const [fold] = symmetryCopies(
-    extendedSymmetry(extension),
-    to.width,
-    to.height,
-  );
-  // Done twice, a mirror or a half turn is undone.
-  if (fold) return { ...parts, copy: fold, back: fold.at };
-  const moved = (sign: 1 | -1) => (at: MapPoint) => ({
-    x: at.x + sign * shift.x,
-    z: at.z + sign * shift.z,
-  });
+  const other = {
+    x: across?.side === "west" ? 0 : to.width - from.width,
+    z: down?.side === "north" ? 0 : to.height - from.height,
+  };
+  const copyIn = (inAcross: boolean, inDown: boolean): ExtendedCopy => {
+    const part = {
+      x: inAcross ? other.x : by.x,
+      z: inDown ? other.z : by.z,
+      ...from,
+    };
+    const { x, z } = turned(
+      inAcross ? across?.way : undefined,
+      inDown ? down?.way : undefined,
+    );
+    const mirrored = z ? NORTH_TO_SOUTH : WEST_TO_EAST;
+    return {
+      part,
+      at: (at) => ({
+        x: x ? part.x + from.width + by.x - at.x : at.x + part.x - by.x,
+        z: z ? part.z + from.height + by.z - at.z : at.z + part.z - by.z,
+      }),
+      way: x && z ? HALF_TURN : x || z ? mirrored : UNTURNED,
+    };
+  };
   return {
-    ...parts,
-    copy: { at: moved(1), way: UNTURNED },
-    back: moved(-1),
+    resized,
+    own: { ...by, ...from },
+    copies: [
+      ...(across ? [copyIn(true, false)] : []),
+      ...(down ? [copyIn(false, true)] : []),
+      ...(across && down ? [copyIn(true, true)] : []),
+    ],
   };
 }
 
-/** The line where the copy begins, in elmos from the north west corner of the map as it
- *  is. */
-export function copyStart(
+type AnyCopy = ExtensionCopy<Side> | null;
+
+/** Whether a copy is west or north of the map. */
+const isBefore = (copy: AnyCopy) =>
+  copy?.side === "west" || copy?.side === "north";
+
+/** The lines where the copies begin, over the whole of the new map, in elmos from the north
+ *  west corner of the map as it is. */
+export function copyStarts(
   extension: Extension,
   size: MapSides,
-): [MapPoint, MapPoint] {
-  const { width, height } = size;
-  const gap = extension.gap * UNIT;
-  switch (extension.side) {
-    case "west":
-      return [
-        { x: -gap, z: 0 },
-        { x: -gap, z: height },
-      ];
-    case "east":
-      return [
-        { x: width + gap, z: 0 },
-        { x: width + gap, z: height },
-      ];
-    case "north":
-      return [
-        { x: 0, z: -gap },
-        { x: width, z: -gap },
-      ];
-    case "south":
-      return [
-        { x: 0, z: height + gap },
-        { x: width, z: height + gap },
-      ];
+): [MapPoint, MapPoint][] {
+  const { across, down } = extension;
+  const { by, to } = extended(extension, size).resized;
+  const starts = (copy: ExtensionCopy<Side>, length: number) =>
+    isBefore(copy) ? -copy.gap * UNIT : length + copy.gap * UNIT;
+  const lines: [MapPoint, MapPoint][] = [];
+  if (across) {
+    const x = starts(across, size.width);
+    lines.push([
+      { x, z: -by.z },
+      { x, z: to.height - by.z },
+    ]);
   }
+  if (down) {
+    const z = starts(down, size.height);
+    lines.push([
+      { x: -by.x, z },
+      { x: to.width - by.x, z },
+    ]);
+  }
+  return lines;
+}
+
+/** A place along one direction of the old map, before it is turned round. */
+interface Spot {
+  at: number;
+  copied: boolean;
+}
+
+/** The places that the ground at `along` goes between, and how far it is on the way. Away
+ *  from a gap that is one place. */
+function placesAlong(
+  along: number,
+  length: number,
+  copy: AnyCopy,
+): { ends: [Spot, Spot]; share: number } {
+  const on = (at: number, copied: boolean) => {
+    const spot = { at, copied };
+    return { ends: [spot, spot] as [Spot, Spot], share: 0 };
+  };
+  if (!copy || (along >= 0 && along <= length)) return on(along, false);
+  const gap = copy.gap * UNIT;
+  const before = isBefore(copy);
+  const away = before ? -along : along - length;
+  if (away >= gap) return on(before ? length - (away - gap) : away - gap, true);
+  const t = away / gap;
+  return {
+    ends: [
+      { at: before ? 0 : length, copied: false },
+      { at: before ? length : 0, copied: true },
+    ],
+    share: t * t * (3 - 2 * t),
+  };
 }
 
 /** How high the ground will be at a place, in elmos from the north west corner of the map as
  *  it is. */
 export function extendedHeight(
   at: MapPoint,
-  extension: Extension,
-  size: MapSides,
+  { across, down }: Extension,
+  { width, height }: MapSides,
   groundAt: (at: MapPoint) => number,
 ): number {
-  const { resized, back } = extended(extension, size);
-  const { by } = resized;
-  const axis = isUpright(extension.side) ? "z" : "x";
-  const length = axis === "z" ? size.height : size.width;
-  const gap = extension.gap * UNIT;
-  const along = at[axis];
-  if (along >= 0 && along <= length) return groundAt(at);
-  const onCopy = (place: MapPoint) => {
-    const { x, z } = back({ x: place.x + by.x, z: place.z + by.z });
-    return groundAt({ x: x - by.x, z: z - by.z });
+  const x = placesAlong(at.x, width, across);
+  const z = placesAlong(at.z, height, down);
+  const ground = (a: Spot, b: Spot) => {
+    const flips = turned(
+      a.copied ? across?.way : undefined,
+      b.copied ? down?.way : undefined,
+    );
+    return groundAt({
+      x: flips.x ? width - a.at : a.at,
+      z: flips.z ? height - b.at : b.at,
+    });
   };
-  const away = isBefore(extension.side) ? -along : along - length;
-  if (away >= gap) return onCopy(at);
-  const mine = isBefore(extension.side) ? 0 : length;
-  const theirs = isBefore(extension.side) ? -gap : length + gap;
-  const low = groundAt({ ...at, [axis]: mine });
-  const t = away / gap;
-  return low + (onCopy({ ...at, [axis]: theirs }) - low) * t * t * (3 - 2 * t);
+  const mix = (low: number, high: number, share: number) =>
+    low + (high - low) * share;
+  const row = (b: Spot) =>
+    mix(ground(x.ends[0], b), ground(x.ends[1], b), x.share);
+  return mix(row(z.ends[0]), row(z.ends[1]), z.share);
 }

@@ -1,12 +1,12 @@
 /**
- * Puts a copy of what is placed on a map on the copy of its ground that the map is extended
- * with (issue #6675). Everything of the author's own stays, and comes before its copy, but
+ * Puts a copy of what is placed on a map on each copy of its ground that the map is extended
+ * with (issue #6675). Everything of the author's own stays, and comes before its copies, but
  * tiles and patches, which come after theirs because the last in the list is on top.
  */
 
 import type { Extension } from "./bindings";
 import { sideNames } from "./boxEdits";
-import { extended, extendedSymmetry } from "./extendSides";
+import { type ExtendedCopy, extended, extendedSymmetry } from "./extendSides";
 import type { MapDoc, MapPoint, StartBox } from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
 import { middle, near, sameShape } from "./mirrorPlaced";
@@ -21,19 +21,19 @@ import {
   startOf,
 } from "./resizePlaced";
 import { laid, newIds, overlap, type TileWorld, withTiles } from "./tileEdits";
-import { combined, wayOf, wrongLight } from "./tileTurn";
+import { combined, UNTURNED, wayOf, wrongLight } from "./tileTurn";
 
 /** The most teams that the engine reads starts for, as `MAX_TEAMS` in
  *  `mapinfo_write.rs`. */
 export const MOST_TEAMS = 255;
 
 export interface ExtendNotes {
-  /** How many tiles and patches of the map lie on its copy too, or have a copy that lies on
-   *  the map, because they reach over the edge. */
+  /** How many tiles and patches of the map reach over the edge onto another part of the new
+   *  map, or have a copy that does. */
   over: { tiles: number; patches: number };
-  /** How many tiles have no copy, because nothing says how large they are. */
+  /** How many tiles are without a copy, because nothing says how large they are. */
   unread: number;
-  /** Whether light that is painted in a tile falls the wrong way on the copy. */
+  /** Whether light that is painted in a tile falls the wrong way on a copy. */
   wrongLight: boolean;
 }
 
@@ -47,14 +47,14 @@ const isBeside = (
     { width: width + 2, height: height + 2 },
   );
 
-/** The document of the map with its copy beside it. */
+/** The document of the map with its copies beside it. */
 export function extendDoc(
   doc: MapDoc,
   extension: Extension,
   from: Resized["from"],
   world: Pick<TileWorld, "find" | "sizeOf">,
 ): { doc: MapDoc; notes: ExtendNotes } {
-  const { resized, copy, own, other } = extended(extension, from);
+  const { resized, own, copies } = extended(extension, from);
   const { to } = resized;
   const { doc: moved } = resizeDoc(doc, resized, world);
   const notes: ExtendNotes = {
@@ -66,19 +66,36 @@ export function extendDoc(
     isOn({ x: x - own.x, z: z - own.z }, own);
   // Without a gap, a thing on the edge and its copy are one. What was off the map has no
   // copy, which could land on the author's own ground.
-  const joins = extension.gap === 0;
+  const joins = extension.across?.gap === 0 || extension.down?.gap === 0;
+  /** `all`, and after them those that `copied` gives for each copy of the map. */
   const withCopies = <T extends MapPoint>(
     all: readonly T[],
-    copied: (thing: T) => T | null,
+    copied: (thing: T, copy: ExtendedCopy) => T | null,
     alike: (a: T, b: T) => boolean = () => true,
   ): T[] => {
-    const copies = all.filter(onOwn).flatMap((thing) => copied(thing) ?? []);
-    // Few of the author's own are where the copy is, and only those can meet one.
-    const there = joins ? all.filter((one) => isBeside(one, other)) : [];
-    const isThere = (thing: T) =>
-      there.some((one) => near(one, thing) && alike(one, thing));
-    return [...all, ...copies.filter((thing) => !isThere(thing))];
+    const result = [...all];
+    const sources = all.filter(onOwn);
+    for (const copy of copies) {
+      // Few of the others are where this copy is, and only those can meet one of its own.
+      const there = joins
+        ? result.filter((one) => isBeside(one, copy.part))
+        : [];
+      const isThere = (thing: T) =>
+        there.some((one) => near(one, thing) && alike(one, thing));
+      result.push(
+        ...sources
+          .flatMap((thing) => copied(thing, copy) ?? [])
+          .filter((thing) => !isThere(thing)),
+      );
+    }
+    return result;
   };
+  const parts = [own, ...copies.map(({ part }) => part)];
+  /** Whether what lies in each part, by `shows`, reaches onto another one. */
+  const reaches = (shows: (nth: number, part: typeof own) => boolean) =>
+    parts.some((_, nth) =>
+      parts.some((part, other) => other !== nth && shows(nth, part)),
+    );
 
   const tiles = moved.tiles ?? [];
   const id = newIds(moved);
@@ -88,57 +105,65 @@ export function extendDoc(
     sizeX: width,
     sizeZ: height,
   });
-  // The ids of the copies, by those of their tiles.
-  const ids = new Map<string, string>();
-  const copiedTiles = tiles.flatMap((tile) => {
+  // The ids of the copies in each part, by those of their tiles.
+  const ids = copies.map(() => new Map<string, string>());
+  const layers = copies.map((copy, nth) =>
+    tiles.flatMap((tile) => {
+      const { sizeX, sizeZ, guessed } = world.sizeOf(tile);
+      const covers = { x: tile.x, z: tile.z, sizeX, sizeZ };
+      if (guessed ? copy.way !== UNTURNED : !overlap(covers, area(own)))
+        return [];
+      const { x, z } = copiedArea(covers, copy);
+      const way = combined(wayOf(tile), copy.way);
+      const copied = { ...laid(tile, { x, z, way }), id: id() };
+      ids[nth].set(tile.id, copied.id);
+      return [copied];
+    }),
+  );
+  for (const tile of tiles) {
     const { sizeX, sizeZ, guessed } = world.sizeOf(tile);
-    if (guessed && extension.way !== "repeated") {
-      notes.unread++;
-      return [];
+    const own = world.find(tile.set, tile.tile)?.tile;
+    if (copies.some(({ way }) => wrongLight(own, way))) notes.wrongLight = true;
+    if (guessed) {
+      if (ids.some((all) => !all.has(tile.id))) notes.unread++;
+      continue;
     }
+    if (!ids.some((all) => all.has(tile.id))) continue;
     const covers = { x: tile.x, z: tile.z, sizeX, sizeZ };
-    if (!guessed && !overlap(covers, area(own))) return [];
-    const lies = copiedArea(covers, copy);
-    if (!guessed && (overlap(covers, area(other)) || overlap(lies, area(own))))
+    const lies = [covers, ...copies.map((copy) => copiedArea(covers, copy))];
+    if (reaches((nth, part) => overlap(lies[nth], area(part))))
       notes.over.tiles++;
-    notes.wrongLight ||= wrongLight(
-      world.find(tile.set, tile.tile)?.tile,
-      copy.way,
-    );
-    const copied = {
-      ...laid(tile, {
-        x: lies.x,
-        z: lies.z,
-        way: combined(wayOf(tile), copy.way),
-      }),
-      id: id(),
-    };
-    ids.set(tile.id, copied.id);
-    return [copied];
-  });
+  }
 
   const { patches = [] } = moved;
-  const copiedPatches = patches
-    .filter((patch) => showsOn(patch, own))
-    .map((patch) => {
-      const copied = foldedPatch(patch, copy.at, copy.way);
-      if (showsOn(patch, other) || showsOn(copied, own)) notes.over.patches++;
-      return { ...copied, id: crypto.randomUUID() };
-    });
+  const shown = patches.filter((patch) => showsOn(patch, own));
+  const copiedPatches = copies.flatMap((copy) =>
+    shown.map((patch) => ({
+      ...foldedPatch(patch, copy.at, copy.way),
+      id: crypto.randomUUID(),
+    })),
+  );
+  notes.over.patches = shown.filter((patch, at) => {
+    const lies = [
+      patch,
+      ...copies.map((_, nth) => copiedPatches[nth * shown.length + at]),
+    ];
+    return reaches((nth, part) => showsOn(lies[nth], part));
+  }).length;
 
   const tileOf = new Map(tiles.map((tile) => [tile.id, tile]));
   const next: MapDoc = {
     ...moved,
     symmetry: extendedSymmetry(extension),
-    metalSpots: withCopies(moved.metalSpots, (spot) => copiedThing(spot, copy)),
+    metalSpots: withCopies(moved.metalSpots, copiedThing),
     features: withCopies(
       moved.features,
-      (feature) => {
+      (feature, copy) => {
         const copied = copiedThing(feature, copy);
         const tile = tileOf.get(feature.tile ?? "");
         if (!tile) return copied;
         // A copied tile brings its features, but for those of a tile that cannot be read.
-        const copiedId = ids.get(tile.id);
+        const copiedId = ids[copies.indexOf(copy)].get(tile.id);
         return copiedId && !world.find(tile.set, tile.tile)
           ? { ...copied, tile: copiedId }
           : null;
@@ -148,7 +173,7 @@ export function extendDoc(
     ...(moved.groundMarks && {
       groundMarks: withCopies(
         moved.groundMarks,
-        (mark) => copiedThing(mark, copy),
+        copiedThing,
         (a, b) => a.picture === b.picture,
       ),
     }),
@@ -158,48 +183,51 @@ export function extendDoc(
 
   function withCopiedBoxes(boxes: readonly StartBox[]): StartBox[] {
     const all = [...boxes];
-    for (const box of boxes) {
-      const shapes = box.boxes
-        .filter((shape) => shape.length > 0)
-        .filter((shape) => [...shape, middle(shape)].some(onOwn))
-        .map((shape) => shape.map(copy.at))
-        .filter(
-          (shape) =>
-            !joins ||
-            !boxes.some((one) =>
-              one.boxes.some((its) => sameShape(its, shape)),
-            ),
-        );
-      const points = box.startPoints
-        .filter(onOwn)
-        .map(copy.at)
-        .filter(
-          (at) =>
-            !joins ||
-            !boxes.some((one) => one.startPoints.some((its) => near(its, at))),
-        );
-      if (shapes.length + points.length === 0) continue;
-      const names = sideNames(shapes[0] ?? points, all, {
-        symmetry: "none",
-        on: false,
-        worldWidth: to.width,
-        worldHeight: to.height,
-      });
-      all.push({ ...box, ...names, startPoints: points, boxes: shapes });
+    for (const copy of copies) {
+      const there = joins ? [...all] : [];
+      for (const box of boxes) {
+        const shapes = box.boxes
+          .filter((shape) => shape.length > 0)
+          .filter((shape) => [...shape, middle(shape)].some(onOwn))
+          .map((shape) => shape.map(copy.at))
+          .filter(
+            (shape) =>
+              !there.some((one) =>
+                one.boxes.some((its) => sameShape(its, shape)),
+              ),
+          );
+        const points = box.startPoints
+          .filter(onOwn)
+          .map(copy.at)
+          .filter(
+            (at) =>
+              !there.some((one) =>
+                one.startPoints.some((its) => near(its, at)),
+              ),
+          );
+        if (shapes.length + points.length === 0) continue;
+        const names = sideNames(shapes[0] ?? points, all, {
+          symmetry: "none",
+          on: false,
+          worldWidth: to.width,
+          worldHeight: to.height,
+        });
+        all.push({ ...box, ...names, startPoints: points, boxes: shapes });
+      }
     }
     return all;
   }
 
   if (tiles.length === 0) return { doc: next, notes };
   // The copies are in the document already, for the features that have their ids.
-  const wanted = [...copiedTiles, ...tiles];
+  const wanted = [...layers.flat(), ...tiles];
   return {
     doc: withTiles({ ...next, tiles: wanted }, wanted, { ...world, ...to }),
     notes,
   };
 }
 
-/** The start positions, moved, and those of the copy after them. A row that says no place is
+/** The start positions, moved, and after them those of one copy after another. A row that says no place is
  *  left out, because the engine reads no team after the first without a position. `inFile` is
  *  as {@link resizeStartRows} takes it. */
 export function extendStartRows(
@@ -208,18 +236,22 @@ export function extendStartRows(
   extension: Extension,
   from: Resized["from"],
 ): MapinfoDraft["startRows"] {
-  const { resized, copy, own } = extended(extension, from);
+  const { resized, own, copies } = extended(extension, from);
   const moved = resizeStartRows(rows, inFile, resized).rows;
   if (moved === null) return null;
   const starts = moved.flatMap((row) => startOf(row) ?? []);
-  const copies = starts
-    .filter((at) => isOn({ x: at.x - own.x, z: at.z - own.z }, own))
-    .map(copy.at)
-    .filter(
-      (at) => extension.gap > 0 || !starts.some((start) => near(start, at)),
+  const sources = starts.filter((at) =>
+    isOn({ x: at.x - own.x, z: at.z - own.z }, own),
+  );
+  const joins = extension.across?.gap === 0 || extension.down?.gap === 0;
+  const all = [...starts];
+  for (const copy of copies) {
+    const there = joins ? [...all] : [];
+    all.push(
+      ...sources
+        .map(copy.at)
+        .filter((at) => !there.some((start) => near(start, at))),
     );
-  return [...starts, ...copies].map(({ x, z }) => ({
-    x: String(x),
-    z: String(z),
-  }));
+  }
+  return all.map(({ x, z }) => ({ x: String(x), z: String(z) }));
 }
