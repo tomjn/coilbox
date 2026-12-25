@@ -1,6 +1,8 @@
 //! The ground of the whole map as it is seen, tiles and all, for ground to be added beside
 //! it (issue #6656).
 
+use image::DynamicImage;
+
 use super::*;
 
 /// How many pixels in from a side its colour is taken.

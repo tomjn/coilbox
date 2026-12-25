@@ -14,6 +14,7 @@ mod edit_copy;
 mod feature_import;
 mod features;
 mod files;
+mod ground_picture;
 mod heightmap;
 mod inspect;
 #[expect(
