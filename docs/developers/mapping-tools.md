@@ -70,7 +70,7 @@ The Compile page has five parts:
 - The panel on the right, with the map's settings in sections. The button at the right end of the layer switches hides it and shows it again. In a narrow window it hides by itself, and opens below the stage.
 - The action bar along the bottom.
 
-Drag the line between the stage and the panel to change the panel's width. In a narrow window the panel moves under the map.
+Drag the line between the stage and the panel to change the panel's width. In a narrow window the panel moves under the map. If the window is too short for all the tools, scroll the tool rail.
 
 ### The stage
 
