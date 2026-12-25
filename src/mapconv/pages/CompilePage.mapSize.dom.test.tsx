@@ -35,6 +35,8 @@ const m = vi.hoisted(() => ({
   left: {} as Record<string, unknown>,
   drafts: [] as Record<string, unknown>[],
   inFile: null as unknown,
+  form: null as unknown,
+  featuresFile: [] as { name: string; x: number; z: number; rot: number }[],
   storage: null as { get: (key: string) => string | null } | null,
 }));
 
@@ -66,7 +68,7 @@ vi.mock("@picoframe/frame", async () => {
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
-  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoForm: async () => ({ form: m.form }),
   mcReadMapinfoSettings: async () => ({ settings: [] }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
@@ -117,7 +119,9 @@ vi.mock("../useCompileFeatures", () => {
     typesLoading: false,
     source: null,
   };
-  return { useCompileFeatures: () => none };
+  return {
+    useCompileFeatures: () => ({ ...none, inFeaturesFile: m.featuresFile }),
+  };
 });
 vi.mock("../drafts", () => ({
   useCompileDraft: () => [
@@ -260,6 +264,8 @@ afterEach(() => {
   m.drafts = [];
   m.view = {};
   m.inFile = null;
+  m.form = null;
+  m.featuresFile = [];
   vi.resetAllMocks();
 });
 
@@ -498,9 +504,90 @@ describe("Map size", () => {
     type("West", "80000");
     expect(screen.getByText(/too large to compile/)).toBeTruthy();
     expect(apply().disabled).toBe(true);
-    type("West", "-2");
-    expect(screen.getByText(/whole numbers of 0 or more/)).toBeTruthy();
+    type("West", "1.5");
+    expect(screen.getByText("Type whole numbers.")).toBeTruthy();
     expect(apply().disabled).toBe(true);
+    type("West", "-2");
+    expect(screen.getByText(/Nothing of the map would be left/)).toBeTruthy();
+    expect(apply().disabled).toBe(true);
+  });
+
+  it("says what is cut off, drops it, and brings it back", async () => {
+    m.doc = {
+      metalSpots: [
+        { x: 100, z: 200, metal: 2 },
+        { x: 700, z: 200, metal: 2 },
+        { x: 100, z: 900, metal: 2 },
+      ],
+      symmetry: "eastWest",
+    };
+    const rows = [
+      { x: "10", z: "20" },
+      { x: "900", z: "20" },
+    ];
+    m.draft = { ...m.draft, mapinfo: { startRows: rows } };
+    m.featuresFile = [
+      { name: "tree", x: 5, z: 5, rot: 0 },
+      { name: "tree", x: 905, z: 5, rot: 0 },
+    ];
+    m.resize.mockResolvedValue({ ...GROWN, width: 1024 });
+    await open();
+    fireEvent.click(screen.getByRole("switch", { name: "Keep the symmetry" }));
+    type("West", "-1");
+    // No new ground, so nothing to say of it.
+    expect(screen.queryByRole("spinbutton", { name: /Ground height/ })).toBe(
+      null,
+    );
+    expect(screen.getByText("2 metal spots")).toBeTruthy();
+    expect(screen.getByText("1 feature")).toBeTruthy();
+    expect(screen.getByText("1 start position")).toBeTruthy();
+    expect(screen.getByText(/teams after it move up/)).toBeTruthy();
+    expect(screen.getByText(/minimap field is emptied/)).toBeTruthy();
+    expect(apply().disabled).toBe(true);
+    type("East", "1");
+    await waitFor(() => expect(apply().disabled).toBe(false));
+    fireEvent.click(apply());
+    await waitFor(() =>
+      expect(saved().metalSpots).toEqual([{ x: 188, z: 200, metal: 2 }]),
+    );
+    expect(m.resize.mock.lastCall?.[0].change.add).toMatchObject({
+      west: -1,
+      east: 1,
+    });
+    await waitFor(() =>
+      expect(draft().mapinfo.startRows).toEqual([{ x: "388", z: "20" }]),
+    );
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(saved().metalSpots).toHaveLength(3));
+    await waitFor(() => expect(draft().mapinfo.startRows).toEqual(rows));
+  });
+
+  it("cuts ground off with no ground to choose", async () => {
+    m.view = {};
+    m.doc = {};
+    await open();
+    type("West", "2");
+    fireEvent.click(await screen.findByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const read = m.sides.mock.calls.length;
+    m.resize.mockResolvedValue({ ...GROWN, width: 1024 });
+    await waitFor(() => expect(field("West").disabled).toBe(false));
+    type("West", "-2");
+    expect(apply().disabled).toBe(false);
+    fireEvent.click(apply());
+    await waitFor(() => expect(m.view.worldWidth).toBe(1024));
+    expect(m.sides.mock.calls.length).toBe(read);
+    await waitFor(() =>
+      expect(draft().mapinfo.startRows).toEqual([{ x: "10", z: "20" }]),
+    );
+  });
+
+  it("counts the start positions that only mapinfo.lua has", async () => {
+    m.draft = { ...m.draft, mapinfo: { startRows: null } };
+    m.form = { startPositions: [{ x: 5, z: 6 }, null, { x: 800, z: 6 }] };
+    await open();
+    type("West", "-1");
+    expect(await screen.findByText("1 start position")).toBeTruthy();
   });
 
   it("takes the ground that the author types for each side", async () => {

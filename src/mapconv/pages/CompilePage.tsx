@@ -186,8 +186,13 @@ import {
   wholeMapFiles,
   withDetail,
 } from "../resizeForm";
-import { resizeDoc, resizeStartRows } from "../resizePlaced";
-import { UNIT } from "../resizeSides";
+import {
+  isCutOff,
+  NOTHING_LOST,
+  resizeDoc,
+  resizedBy,
+  resizeStartRows,
+} from "../resizePlaced";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
@@ -2458,7 +2463,7 @@ export default function CompilePage() {
     });
     filesChanged();
   }
-  // Map size: ground added at the sides, in new files and in one step (#6656).
+  // Map size: ground added or cut off at the sides, in new files and in one step (#6656).
   const cleaned = useCleanGround({
     folder: docFolder,
     outDir,
@@ -2495,7 +2500,39 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     outline: resize.outline,
+    groundAt,
   });
+  // What is cut off with the size that is typed.
+  const typedUnits = resize.outline?.added;
+  const cutLost = useMemo(() => {
+    if (!textureInfo || !typedUnits) return NOTHING_LOST;
+    const resized = resizedBy(textureInfo, typedUnits);
+    const { lost } = resizeDoc(mapDoc.doc, resized, library);
+    const rows =
+      mapinfo.startRows ??
+      folderInfo?.startPositions?.map((at) => ({
+        x: String(at?.x ?? ""),
+        z: String(at?.z ?? ""),
+      })) ??
+      [];
+    // The project's own features take the place of those in the features file.
+    const inFile =
+      mapDoc.doc.features.length === 0 ? features.inFeaturesFile : [];
+    return {
+      ...lost,
+      features:
+        lost.features + inFile.filter((at) => isCutOff(at, resized)).length,
+      startPositions: resizeStartRows(rows, resized).lost,
+    };
+  }, [
+    typedUnits,
+    textureInfo,
+    mapDoc.doc,
+    library,
+    mapinfo.startRows,
+    folderInfo,
+    features.inFeaturesFile,
+  ]);
   const resizeWhyNot = !docFolder
     ? t`Choose an output folder first.`
     : !textureInfo
@@ -2552,7 +2589,7 @@ export default function CompilePage() {
       if (!done) return;
       const { grown, added, endsSymmetry } = done;
       for (const path of Object.values(grown.files)) invalidateImage(path);
-      const by = { x: added.west * UNIT, z: added.north * UNIT };
+      const resized = resizedBy(size, added);
       const { doc, mapinfo: info, advanced: fields } = current.current;
       const rows = info.startRows ?? inFile;
       const { before, after } = grownForm(
@@ -2564,13 +2601,12 @@ export default function CompilePage() {
           noclampFor: autoNoclampFor.current,
         },
         grown,
-        { before: info.startRows, after: rows && resizeStartRows(rows, by) },
+        {
+          before: info.startRows,
+          after: rows && resizeStartRows(rows, resized).rows,
+        },
       );
-      const moved = resizeDoc(
-        doc,
-        { by, from: size, to: { width: grown.width, height: grown.height } },
-        library,
-      );
+      const { doc: moved } = resizeDoc(doc, resized, library);
       placeSized(after);
       const docStep = mapDoc.change(
         endsSymmetry ? { ...moved, symmetry: "none" } : moved,
@@ -3633,6 +3669,7 @@ export default function CompilePage() {
                       resize={resize}
                       symmetry={symmetry}
                       minimap={advanced.minimap.trim() !== ""}
+                      lost={cutLost}
                       whyNot={resizeWhyNot}
                       disabled={
                         !mapDoc.ready ||

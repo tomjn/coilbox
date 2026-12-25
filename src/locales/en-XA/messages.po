@@ -643,7 +643,9 @@ msgstr ""
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr ""
 
+#. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "{0, plural, one {# feature} other {# features}}"
 msgstr ""
@@ -754,6 +756,11 @@ msgstr ""
 msgid "{0, plural, one {# map} other {# maps}}"
 msgstr ""
 
+#. placeholder {0}: lost.groundMarks
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# mark} other {# marks}}"
+msgstr ""
+
 #. placeholder {0}: spots.length
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
@@ -762,6 +769,11 @@ msgstr ""
 #. placeholder {0}: metal.spotCount
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "{0, plural, one {# metal spot, extractor radius is {radius} elmos} other {# metal spots, extractor radius is {radius} elmos}}"
+msgstr ""
+
+#. placeholder {0}: lost.metalSpots
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# metal spot} other {# metal spots}}"
 msgstr ""
 
 #. placeholder {0}: outcome.alreadyInstalled.length
@@ -950,9 +962,29 @@ msgstr ""
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 msgstr ""
 
+#. placeholder {0}: lost.boxesCut
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# start box is cut to the new edge.} other {# start boxes are cut to the new edge.}}"
+msgstr ""
+
+#. placeholder {0}: lost.startBoxes
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# start box} other {# start boxes}}"
+msgstr ""
+
 #. placeholder {0}: dots.length
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{0, plural, one {# start from {matchesWithStart}.} other {# starts from {matchesWithStart}.}}"
+msgstr ""
+
+#. placeholder {0}: lost.startPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# start point of a start box} other {# start points of start boxes}}"
+msgstr ""
+
+#. placeholder {0}: lost.startPositions
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# start position} other {# start positions}}"
 msgstr ""
 
 #. placeholder {0}: made.dropped
@@ -973,6 +1005,11 @@ msgstr ""
 #. placeholder {0}: startEnds.length
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 msgid "{0, plural, one {# starting unit was lost.} other {# starting units were lost.}}"
+msgstr ""
+
+#. placeholder {0}: lost.tiles
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# terrain tile} other {# terrain tiles}}"
 msgstr ""
 
 #. placeholder {0}: tracks.size
@@ -8688,6 +8725,10 @@ msgstr ""
 msgid "A strength is a number of 0 or more."
 msgstr ""
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "A team with no start left is taken out, and the teams after it move up."
+msgstr ""
+
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "A texture called <0>{atlasFile}</0> was already there and has been left alone. Turn on \"Replace textures already there\" and export again to replace it."
 msgstr ""
@@ -9755,7 +9796,7 @@ msgid "Add from GitHub"
 msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "Add ground at the sides of the map. What you have placed stays where it is on the ground."
+msgid "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
 msgstr ""
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
@@ -32999,6 +33040,10 @@ msgstr ""
 msgid "Nothing moves."
 msgstr ""
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Nothing of the map would be left."
+msgstr ""
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "Nothing of this game has been recorded on this computer yet."
 msgstr ""
@@ -33670,7 +33715,7 @@ msgid "one team"
 msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "One unit is {UNIT} elmos."
+msgid "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
 msgstr ""
 
 #: src/lego/pages/components/ViewportBar.tsx
@@ -48420,6 +48465,10 @@ msgstr ""
 msgid "These files will be public. Anyone can download them from the hub's mirrors."
 msgstr ""
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "These go with the ground that is cut off:"
+msgstr ""
+
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 msgid "These loadouts are the same."
 msgstr ""
@@ -51026,7 +51075,7 @@ msgid "Type map (-z)"
 msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "Type whole numbers of 0 or more."
+msgid "Type whole numbers."
 msgstr ""
 
 #: src/multiplayer/chat/ChatPane.tsx

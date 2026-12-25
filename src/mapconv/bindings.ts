@@ -1281,7 +1281,13 @@ export const mcRemoveMetalLayout = defineCommand<
  */
 export const mcReadFeatures = defineCommand<
   { folder: string; featuresFile: string },
-  MapFeaturesResult
+  {
+    features: (MapFeaturesResult["features"][number] & {
+      /** The features file, or the feature placer's list. */
+      source: "smf" | "featurePlacer";
+    })[];
+    errors: string[];
+  }
 >("coilbox-mapconv", "mc_read_features");
 
 /** One feature the map's own `features/` folder defines (issue #6088). */
@@ -1614,7 +1620,7 @@ export interface GrownMap {
 
 /**
  * Write the map's files with ground added at its sides into `.ground/` in the project,
- * leaving the originals. `add` is in map size units, and `ease` is how far the new ground
+ * leaving the originals. `add` is in map size units, below 0 to cut ground off, and `ease` is how far the new ground
  * takes to reach its own height, in elmos. `mcCancel` with the same `runId` stops it,
  * leaving no file.
  */

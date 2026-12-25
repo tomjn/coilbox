@@ -27,6 +27,7 @@ import {
   readSides,
   SIDES,
   type Side,
+  takesAll,
   typeSide,
   UNIT,
 } from "./resizeSides";
@@ -84,7 +85,7 @@ function groundOf(
 
 export interface ResizeRun {
   grown: GrownMap;
-  /** Map size units added at each side. */
+  /** Map size units added at each side, below 0 for those cut off. */
   added: Sides<number>;
   /** The link to the symmetry was off, so the map has none now. */
   endsSymmetry: boolean;
@@ -132,13 +133,17 @@ export function useMapResize({
   const fields = linked ? linkFields(typed, symmetry) : typed;
   const added = readSides(fields);
   const growing = SIDES.filter((side) => (added?.[side] ?? 0) > 0);
+  const cutting = SIDES.some((side) => (added?.[side] ?? 0) < 0);
+  const changes = growing.length > 0 || cutting;
   const apart = wantsApart && growing.length > 1;
   const units = size && {
     width: size.width / UNIT,
     height: size.height / UNIT,
   };
+  const nothingLeft = !!added && !!units && takesAll(units, added);
   const next = added &&
-    units && {
+    units &&
+    !nothingLeft && {
       width: units.width + added.west + added.east,
       height: units.height + added.north + added.south,
     };
@@ -189,9 +194,10 @@ export function useMapResize({
   const easeReads = Number.isFinite(width) && width >= 0;
   const ready =
     map !== null &&
-    growing.length > 0 &&
+    changes &&
+    !nothingLeft &&
     growing.every((side) => ground[side] !== null) &&
-    easeReads;
+    (growing.length === 0 || easeReads);
 
   // Moves with anything the files are made of.
   const key = JSON.stringify([map, size, others]);
@@ -224,7 +230,7 @@ export function useMapResize({
         change: {
           add: added,
           ground: eachSide((side) => ground[side] ?? nothing),
-          ease: width,
+          ease: easeReads ? width : 0,
           others,
         },
         runId: id,
@@ -245,7 +251,9 @@ export function useMapResize({
   }
 
   // The outline on the map, at the height of the new ground.
-  const addedKey = JSON.stringify(growing.length > 0 && open ? added : null);
+  const addedKey = JSON.stringify(
+    changes && !nothingLeft && open ? added : null,
+  );
   const heightsKey = JSON.stringify(
     eachSide((side) => ground[side]?.height ?? null),
   );
@@ -264,6 +272,11 @@ export function useMapResize({
     setLinked: setLinkedBy,
     added,
     growing,
+    cutting,
+    /** Whether any side is another. */
+    changes,
+    /** Whether more is cut off than the map has. */
+    nothingLeft,
     units,
     next,
     apart,
