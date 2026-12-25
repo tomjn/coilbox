@@ -42216,10 +42216,6 @@ msgstr "Cole no chat ou no Discord."
 msgid "Patches"
 msgstr ""
 
-#: src/mapconv/pages/components/PatchToolPanel.tsx
-msgid "Patches are not mirrored. Add one for each side of the map."
-msgstr ""
-
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."
 msgstr ""
