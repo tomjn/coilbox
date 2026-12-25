@@ -22,6 +22,7 @@ import { boxSelect, type ScreenPoint } from "../../featureEdits";
 import type { MapPoint, PlacedTile } from "../../mapDoc";
 import { type TileSize, tileAt } from "../../tileEdits";
 import { TILE_GRID } from "../../tileGround";
+import { ANTICLOCKWISE, CLOCKWISE, type TileWay } from "../../tileTurn";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 
 export interface TileEditing {
@@ -45,6 +46,8 @@ export interface TileEditing {
   /** Move these tiles by this many elmos, which is not yet on the grid. */
   onMove: (by: MapPoint, ids: ReadonlySet<string>) => void;
   onDelete: () => void;
+  /** Turn the chosen tile, or the selected ones with none chosen. */
+  onTurn: (way: TileWay) => void;
   /** Stop placing the chosen tile. */
   onClear: () => void;
 }
@@ -54,6 +57,12 @@ const STEPS: Record<string, MapPoint> = {
   ArrowRight: { x: TILE_GRID, z: 0 },
   ArrowUp: { x: 0, z: -TILE_GRID },
   ArrowDown: { x: 0, z: TILE_GRID },
+};
+
+/** The way that each turns a feature too. */
+const TURNS: Record<string, TileWay> = {
+  "[": CLOCKWISE,
+  "]": ANTICLOCKWISE,
 };
 
 /** What has a use of its own for the keys: an open drawer or list, a slider, a choice. */
@@ -277,6 +286,13 @@ export function useTileEditing(opts: TileEditing): void {
         event.stopPropagation();
         if (drag) stop();
         else onClear();
+        return;
+      }
+      const turn = TURNS[event.key];
+      if (turn) {
+        if (press || (!placing && selected.size === 0)) return;
+        event.preventDefault();
+        latest.current.onTurn(turn);
         return;
       }
       if (selected.size === 0) return;

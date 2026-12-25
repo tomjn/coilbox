@@ -12,6 +12,9 @@ use crate::{minimap, prepare, vent_mark, Made};
 const SIDE: u32 = 1024;
 const SAMPLES: u32 = SIDE / 8 + 1;
 
+/// What the view is tested with too.
+const LAYOUTS: &str = include_str!("../../../../shared/tile-layouts.json");
+
 /// The author's ground has more colours than a palette, and no two rows are alike.
 fn ground(x: u32, y: u32) -> [u8; 3] {
     [(x / 4) as u8, (y / 4) as u8, (x ^ y) as u8]
@@ -252,8 +255,7 @@ fn the_shared_layouts_have_the_owners_and_heights_they_should() {
     struct Layouts {
         layouts: Vec<Layout>,
     }
-    let text = include_str!("../../../../shared/tile-layouts.json");
-    let Layouts { layouts } = serde_json::from_str(text).unwrap();
+    let Layouts { layouts } = serde_json::from_str(LAYOUTS).unwrap();
     assert!(!layouts.is_empty());
     for layout in layouts {
         let covers: Vec<Cover> = layout
@@ -1035,8 +1037,7 @@ fn the_shared_layouts_blend_to_the_heights_and_colours_they_should() {
     struct Layouts {
         blends: Vec<Blend>,
     }
-    let text = include_str!("../../../../shared/tile-layouts.json");
-    let Layouts { blends } = serde_json::from_str(text).unwrap();
+    let Layouts { blends } = serde_json::from_str(LAYOUTS).unwrap();
     assert!(!blends.is_empty());
     for blend in blends {
         let covers: Vec<Cover> = blend
@@ -1080,6 +1081,7 @@ fn the_shared_layouts_blend_to_the_heights_and_colours_they_should() {
                 placed: tile,
                 on_map,
                 on_tile: (0, 0),
+                way: Way::default(),
             };
             joins.blend(&owners, &shown, &mut art);
             let found = art.as_chunks::<3>().0[z % SQUARE * SQUARE + x % SQUARE];
@@ -1169,6 +1171,7 @@ fn blended_tiles_meet_and_keep_their_speckle() {
             placed: tile,
             on_map: (tile, 0),
             on_tile: (0, 0),
+            way: Way::default(),
         };
         let mut out = art[tile].clone();
         joins.blend(&owners, &shown, &mut out);
@@ -1241,6 +1244,32 @@ fn a_blend_does_not_take_ground_across_the_water_or_dig_at_a_trench() {
 }
 
 #[test]
+fn ground_level_with_its_own_sea_stays_in_it() {
+    let folder = project();
+    // Level with a sea that is 4.7 under the base.
+    add(&folder, "shallows", (128, 128), (-4.7, -4.7), wet);
+    give_sea(&folder, "shallows", Some("water"), 4.7);
+    // As level, with no sea of its own.
+    add(&folder, "field", (128, 128), (0.0, 0.0), wet);
+    add(&folder, "high", (128, 128), (40.0, 40.0), wet);
+    let tiles = [
+        ("shallows", 0, 0, 15.3),
+        ("high", 128, 0, 0.0),
+        ("field", 0, 512, 0.0),
+        ("high", 128, 512, 0.0),
+    ];
+    let written = run_blended(&folder, &tiles, 32);
+    for x in 12..16 {
+        written.near(x, 8, 10.6);
+    }
+    assert!(height_of(written.words.get_pixel(15, 72)[0], written.range) > 10.0);
+    for off in [-1e-9, 0.0, 1e-9] {
+        let height = tile_blend::lifted(-20.3 + off, 9.0, Some(-20.3));
+        assert!((height + 20.3).abs() < 1e-6, "{height}");
+    }
+}
+
+#[test]
 fn a_sea_is_blended_before_it_is_painted() {
     let folder = project();
     add(&folder, "west", (128, 128), (0.0, 0.0), |_, _| [40, 70, 80]);
@@ -1268,4 +1297,219 @@ fn a_sea_is_blended_before_it_is_painted() {
 #[test]
 fn a_width_that_is_not_one_of_them_is_refused() {
     refused(&["blended over 24 elmos"], |_, _, placed| placed.blend = 24);
+}
+
+/// Heights that go up by 0.1 for each sample to the east and by 1 for each to the south, and
+/// a picture with a colour of its own for each pixel.
+fn add_oblong(folder: &Path) {
+    let level = (0.0, 65.535);
+    add(folder, "oblong", (384, 256), level, |x, y| {
+        [x as u8, y as u8, (x >> 8) as u8]
+    });
+    let path = folder.join(".tiles/demo/oblong.height.png");
+    let heights = Words::from_fn(49, 33, |x, z| Luma([(x * 100 + z * 1000) as u16]));
+    heights.save(path).unwrap();
+}
+
+/// A tile that lies as the two fields in `way` say.
+fn turned(folder: &Path, tile: (&str, i32, i32, f64), way: &Value) -> Placed {
+    let mut one = json!({
+        "id": "t0", "set": "demo", "tile": tile.0, "x": tile.1, "z": tile.2, "height": tile.3,
+    });
+    for (key, value) in way.as_object().unwrap() {
+        one[key] = value.clone();
+    }
+    serde_json::from_value(json!({ "folder": folder, "tiles": [one] })).unwrap()
+}
+
+/// The turns that `tileTurn.test.ts` tests the view with.
+#[test]
+fn a_tile_lies_in_each_of_the_eight_ways_as_the_shared_layouts_say() {
+    #[derive(Deserialize)]
+    struct Turn {
+        name: String,
+        way: Value,
+        owners: Vec<String>,
+        samples: Vec<(u32, u32, f64)>,
+        pixels: Vec<(u32, u32, (u32, u32))>,
+    }
+    #[derive(Deserialize)]
+    struct Layouts {
+        turns: Vec<Turn>,
+    }
+    let Layouts { turns } = serde_json::from_str(LAYOUTS).unwrap();
+    assert_eq!(turns.len(), 8);
+    let folder = project();
+    add_oblong(&folder);
+    for turn in turns {
+        let placed = turned(&folder, ("oblong", 256, 384, 0.0), &turn.way);
+        let shows = squares(&placed, (SIDE, SIDE), |_| true).unwrap();
+        let rows: Vec<String> = shows
+            .chunks(8)
+            .map(|row| row.iter().map(|&is| if is { '0' } else { '.' }).collect())
+            .collect();
+        assert_eq!(rows, turn.owners, "{}", turn.name);
+        let out = apply(opts(), Some(&placed), &folder, &Cancel::default()).unwrap();
+        let written = Written::of(&out);
+        for (x, z, height) in turn.samples {
+            written.near(x / 8, z / 8, height);
+        }
+        for (x, z, (column, row)) in turn.pixels {
+            let wanted = [column as u8, row as u8, (column >> 8) as u8];
+            let found = written.ground.get_pixel(x, z).0;
+            assert_eq!(found, wanted, "{} at {x}, {z}", turn.name);
+        }
+        // Past it is the author's.
+        assert_eq!(written.ground.get_pixel(255, 400).0, ground(255, 400));
+    }
+}
+
+/// Its heights go up to the south once it is turned, and the sun is where it was.
+#[test]
+fn a_turned_tile_with_a_sea_is_painted_for_its_slope_as_it_lies() {
+    let folder = project();
+    add(&folder, "shore", (128, 128), (-40.0, 11.2), wet);
+    give_sea(&folder, "shore", Some("water"), 0.0);
+    let mut tiles = turned(&folder, ("shore", 256, 384, 0.0), &json!({ "turn": 1 }));
+    tiles.paint = Some(paint(LIGHT));
+    let mut given = opts();
+    (given.minh, given.maxh) = (Some(-50.0), Some(50.0));
+    let written = Written::of(&apply(given, Some(&tiles), &folder, &Cancel::default()).unwrap());
+    let rise = 51.2 / 128.0;
+    // The light on a slope up to the east, and on one up to the south.
+    let light = |along: fn(usize) -> usize| {
+        let plane: Vec<f32> = (0..9).map(|at| along(at) as f32 * 8.0 * rise).collect();
+        slope_light(3, &plane)[4]
+    };
+    let slope = light(|at| at / 3);
+    assert!((slope - light(|at| at % 3)).abs() > 0.02);
+    let paint = paint(LIGHT);
+    let mut seen = 0;
+    for y in 8..120u32 {
+        let depth = 40.0 - y as f32 * rise;
+        // The stored tile's column is the row now, and its row counts from the east.
+        let art = wet(y, 127 - 56);
+        let pixel = written.ground.get_pixel(256 + 56, 384 + y).0;
+        if depth < 0.0 {
+            assert_eq!(pixel, art, "{y}");
+        } else if (0.1..10.0).contains(&depth) {
+            seen += 1;
+            let wanted = paint.put_on_slope(Shows::Sea, depth, || slope, art);
+            for (found, wanted) in pixel.into_iter().zip(wanted) {
+                assert!(found.abs_diff(wanted) <= 1, "{y}: {found} for {wanted}");
+            }
+        }
+    }
+    assert!(seen > 15, "{seen}");
+}
+
+#[test]
+fn a_turned_tile_is_blended_along_the_side_it_has_there() {
+    let folder = project();
+    // Its west half is 0 high and dark, and its east half is 30 high and pale.
+    let halves = |x: u32, _| if x < 128 { [60; 3] } else { [160; 3] };
+    add(&folder, "halves", (256, 128), (0.0, 30.0), halves);
+    add(&folder, "level", (128, 256), (30.0, 30.0), |_, _| [160; 3]);
+    Words::from_fn(33, 17, |x, _| Luma([if x < 16 { 0 } else { u16::MAX }]))
+        .save(folder.join(".tiles/demo/halves.height.png"))
+        .unwrap();
+    let mut tiles = turned(&folder, ("halves", 128, 0, 0.0), &json!({ "turn": 1 }));
+    let level = placed(&folder, &[("level", 256, 0, 0.0)]).tiles;
+    tiles.tiles.extend(level);
+    tiles.blend = 32;
+    let written = Written::of(&apply(opts(), Some(&tiles), &folder, &Cancel::default()).unwrap());
+    // The dark half is in the north, and meets the level tile half way. The other is like it.
+    written.near(32, 8, 15.0);
+    written.near(32, 24, 30.0);
+    let red = |x, y| written.ground.get_pixel(x, y)[0];
+    assert!((108..=112).contains(&red(255, 64)), "{}", red(255, 64));
+    assert_eq!([red(140, 64), red(255, 192), red(300, 192)], [60, 160, 160]);
+}
+
+#[test]
+fn a_way_that_no_tile_can_lie_is_refused_by_name() {
+    for way in [
+        json!({ "turn": 4 }),
+        json!({ "turn": 1.5 }),
+        json!({ "turn": null }),
+        json!({ "mirror": 1 }),
+        json!({ "mirror": null }),
+    ] {
+        let mut tile = json!({
+            "id": "t0", "set": "demo", "tile": "hill", "x": 0, "z": 0, "height": 0,
+        });
+        let fields = tile.as_object_mut().unwrap();
+        fields.extend(way.as_object().unwrap().clone());
+        let error = serde_json::from_value::<PlacedTile>(tile).unwrap_err();
+        assert!(error.to_string().contains(HILL), "{error}");
+    }
+}
+
+/// Or every map that has tiles would draw its ground again.
+#[test]
+fn a_tile_that_lies_as_it_is_stored_is_recorded_as_before() {
+    let folder = project();
+    let fields = |way: Value| {
+        let placed = turned(&folder, ("flat", 128, 0, 5.0), &way);
+        let text = serde_json::to_string(&placed.tiles[0]).unwrap();
+        let end = text.split(r#""height":5.0"#).nth(1).unwrap();
+        end.to_string()
+    };
+    assert_eq!(fields(json!({})), "}");
+    assert_eq!(fields(json!({ "turn": 0, "mirror": false })), "}");
+    let both = fields(json!({ "turn": 3, "mirror": true }));
+    assert_eq!(both, r#","turn":3,"mirror":true}"#);
+}
+
+/// Two of the tiles show one square of one picture in different ways, so this finds a
+/// memory of its colours that leaves the way out.
+#[test]
+fn turned_tiles_are_blended_along_the_sides_they_have_there_as_the_shared_join_says() {
+    #[derive(Deserialize)]
+    struct Area {
+        x: i32,
+        z: i32,
+        slope: bool,
+        way: Value,
+    }
+    #[derive(Deserialize)]
+    struct Join {
+        width: u32,
+        tiles: Vec<Area>,
+        samples: Vec<(u32, u32, f64)>,
+        pixels: Vec<(u32, u32, [u8; 3])>,
+    }
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Layouts {
+        turned_join: Join,
+    }
+    let Layouts { turned_join: join } = serde_json::from_str(LAYOUTS).unwrap();
+    let folder = project();
+    add(&folder, "slope", (128, 128), (20.0, 32.0), |x, y| {
+        [x as u8, y as u8, 40]
+    });
+    let up = |x: u32, z: u32| f64::from(x) / 2.0 + f64::from(z) / 4.0;
+    Words::from_fn(17, 17, |x, z| {
+        Luma([(up(x, z) / 12.0 * 65535.0).round() as u16])
+    })
+    .save(folder.join(".tiles/demo/slope.height.png"))
+    .unwrap();
+    add(&folder, "level", (128, 128), (30.0, 30.0), |_, _| {
+        [200, 200, 40]
+    });
+    let mut tiles = placed(&folder, &[]);
+    tiles.blend = join.width;
+    for one in join.tiles {
+        let name = if one.slope { "slope" } else { "level" };
+        let lies = turned(&folder, (name, one.x, one.z, 0.0), &one.way);
+        tiles.tiles.extend(lies.tiles);
+    }
+    let written = Written::of(&apply(opts(), Some(&tiles), &folder, &Cancel::default()).unwrap());
+    let found = |&(x, z, _): &(u32, u32, [u8; 3])| (x, z, written.ground.get_pixel(x, z).0);
+    let pixels: Vec<_> = join.pixels.iter().map(found).collect();
+    assert_eq!(pixels, join.pixels);
+    for (x, z, height) in join.samples {
+        written.near(x / 8, z / 8, height);
+    }
 }

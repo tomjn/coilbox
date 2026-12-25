@@ -35,6 +35,10 @@ const ALIKE: f64 = 15.0;
 /// is how high the land of a tile is raised out of the water.
 const SURFACE: f64 = crate::ta_shore::RAISED as f64;
 
+/// Ground this little above a tile's own sea is level with it. Adding up its height leaves
+/// less than this behind.
+const AT_SEA: f64 = 0.001;
+
 /// What a tile has at a place on the edge of a square.
 #[derive(Debug, Clone, Copy)]
 pub struct Point<const N: usize> {
@@ -379,17 +383,20 @@ pub fn pixel_places() -> Vec<f64> {
     (0..PIXELS).map(|n| n as f64 + 0.5).collect()
 }
 
-/// The height `own` with `amount` added, on the same side of each of the `seas` as before.
-/// The sea is in the picture of a tile, so floor that came out of it would be blue ground.
-pub fn lifted(own: f64, amount: f64, seas: impl IntoIterator<Item = f64>) -> f64 {
-    let hold = |height: f64, sea: f64| {
-        if own < sea {
+/// The height `own` with `amount` added, on the same side as before of the map's water and
+/// of `own_sea`, the tile's own. That sea is in the tile's picture, so floor that came out of
+/// it would be blue ground.
+pub fn lifted(own: f64, amount: f64, own_sea: Option<f64>) -> f64 {
+    let hold = |height: f64, sea: f64, under: bool| {
+        if under {
             height.min(own.max(sea - SURFACE))
         } else {
             height.max(own.min(sea + SURFACE))
         }
     };
-    seas.into_iter().fold(own + amount, hold)
+    let height = hold(own + amount, 0.0, own < 0.0);
+    // Ground level with its own sea is painted as sea. Level ground at 0 is not, and can rise.
+    own_sea.map_or(height, |sea| hold(height, sea, own <= sea + AT_SEA))
 }
 
 /// Adds to the colours of `picture`, a square of three bytes a pixel, what `amounts` made

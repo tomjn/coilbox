@@ -34646,10 +34646,18 @@ msgstr "Віддзеркалити"
 msgid "Mirror new pieces as you place them"
 msgstr "Віддзеркалювати нові елементи під час розміщення"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Mirror north to south"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Mirror UVs"
 msgstr "Віддзеркалити UV"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Mirror west to east"
+msgstr ""
 
 #: src/mapconv/pages/components/SymmetrySection.tsx
 msgid "Mirror what I place"
@@ -43992,6 +44000,10 @@ msgstr "Веселка"
 #, fuzzy
 msgid "Raise"
 msgstr "Підняти"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Raise by"
+msgstr ""
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -55719,6 +55731,14 @@ msgstr "Бібліотека вже має зброю з назвою {takenName
 msgid "The library holds no other weapon."
 msgstr "У бібліотеці немає іншої зброї."
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The light painted in some of these tiles now comes from the wrong side."
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The light painted in this tile now comes from the wrong side."
+msgstr ""
+
 #: src/multiplayer/invite/InviteLinkHost.tsx
 #, fuzzy
 msgid "The link carries a password for the battle, which is sent to this server when you join."
@@ -55857,6 +55877,10 @@ msgstr "На мапі немає локації \"{id}\"."
 
 #: src/mapconv/problems.ts
 msgid "The map has no name."
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The map has no room for the selected tiles turned this way."
 msgstr ""
 
 #: src/runlite/mapRun.ts
@@ -56450,6 +56474,10 @@ msgstr "Проєкт уже має ефект з назвою {0}."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the project folder is made inside this one"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The project has no copy of a selected tile, so its size is not known."
 msgstr ""
 
 #: src/mapconv/useProjectTiles.ts
@@ -60611,6 +60639,14 @@ msgstr "Повернути всі ({count})"
 msgid "Turn all off"
 msgstr "Вимкнути всі"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn anticlockwise"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn clockwise"
+msgstr ""
+
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
 msgid "Turn down"
@@ -60686,6 +60722,14 @@ msgstr "Швидкість повороту"
 #, fuzzy
 msgid "turn speed per elmo a frame of flying speed"
 msgstr "швидкість повороту на ельмо за кадр швидкості польоту"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn the next tile"
+msgstr ""
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Turn the selected tiles"
+msgstr ""
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy

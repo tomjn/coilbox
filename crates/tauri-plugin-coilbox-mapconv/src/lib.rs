@@ -80,6 +80,7 @@ mod tile_look;
     reason = "coilbox's own folder. In a project it writes through own_folder and write_replacing"
 )]
 pub mod tile_set;
+mod tile_turn;
 mod tile_view;
 mod vent_mark;
 

@@ -9,7 +9,9 @@ import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MapScene3D } from "@/lib/mapScene";
+import { turnFor } from "../../featureEdits";
 import type { PlacedTile } from "../../mapDoc";
+import { ANTICLOCKWISE, CLOCKWISE, headingOf } from "../../tileTurn";
 import { type TileEditing, useTileEditing } from "./useTileEditing";
 
 const WORLD = 1024;
@@ -79,6 +81,7 @@ const spies = () => ({
   onDrag: vi.fn<TileEditing["onDrag"]>(),
   onMove: vi.fn<TileEditing["onMove"]>(),
   onDelete: vi.fn<TileEditing["onDelete"]>(),
+  onTurn: vi.fn<TileEditing["onTurn"]>(),
   onClear: vi.fn<TileEditing["onClear"]>(),
 });
 let calls: ReturnType<typeof spies>;
@@ -252,6 +255,33 @@ describe("the keys on a selection", () => {
     expect(calls.onMove).toHaveBeenLastCalledWith({ x: 0, z: 128 }, selected);
     key("Backspace");
     expect(calls.onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it("turn it as they turn a feature, and turn a chosen tile first", () => {
+    mount({ selected });
+    expect(key("[").defaultPrevented).toBe(true);
+    expect(calls.onTurn).toHaveBeenLastCalledWith(CLOCKWISE);
+    key("]");
+    expect(calls.onTurn).toHaveBeenLastCalledWith(ANTICLOCKWISE);
+    // What a feature's heading of 0, to the south, becomes with the same key.
+    expect(headingOf(0, ANTICLOCKWISE)).toBe(90);
+    expect(turnFor("]")).toBeGreaterThan(0);
+    cleanup();
+    calls = spies();
+    mount({ placing: true });
+    key("]");
+    expect(calls.onTurn).toHaveBeenCalledTimes(1);
+    cleanup();
+    calls = spies();
+    const { dom } = mount();
+    key("]");
+    expect(calls.onTurn).not.toHaveBeenCalled();
+    cleanup();
+    const dragged = mount({ selected });
+    dragged.dom.dispatchEvent(pointer("pointerdown", 200, 200));
+    key("]");
+    expect(calls.onTurn).not.toHaveBeenCalled();
+    expect(dom).not.toBe(dragged.dom);
   });
 
   it("are left to a field and to an open drawer", () => {

@@ -5,10 +5,15 @@ import {
   AlertCircle,
   ArrowDownToLine,
   ArrowUpToLine,
+  FlipHorizontal2,
+  FlipVertical2,
   Loader2,
   MoreHorizontal,
+  RotateCcw,
+  RotateCw,
   Search,
   Trash2,
+  TriangleAlert,
 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ConfirmQuestion } from "@/components/ConfirmPopover";
@@ -30,6 +35,14 @@ import {
 } from "../../bindings";
 import { BLEND_WIDTHS, DEFAULT_BLEND } from "../../tileBlend";
 import { tilePicture } from "../../tilePictures";
+import {
+  ANTICLOCKWISE,
+  CLOCKWISE,
+  NORTH_TO_SOUTH,
+  type TileWay,
+  WEST_TO_EAST,
+  wrongLight,
+} from "../../tileTurn";
 import { useMirror } from "../../useMirror";
 import { tileKey } from "../../useProjectTiles";
 import { BarTip } from "./BarTip";
@@ -74,6 +87,7 @@ export function TileToolPanel() {
       ) : (
         <Tray onMake={() => setMakerOpen(true)} />
       )}
+      <Chosen />
       {tool.error && <Problem>{tool.error}</Problem>}
       {mirror && symmetry !== "none" && !none && (
         <p className="text-xs text-muted-foreground">
@@ -679,6 +693,98 @@ function TilePicture({
   );
 }
 
+/** The name of a tile or tiles, with a sign when the light painted in them is wrong. */
+function TileHeading({ name, light }: { name: string; light: string | null }) {
+  return (
+    <div className="flex items-center gap-2">
+      <p className="min-w-0 truncate text-sm font-medium">{name}</p>
+      {light && (
+        <BarTip tip={light}>
+          <TriangleAlert
+            size={15}
+            role="img"
+            aria-label={light}
+            className="shrink-0 text-amber-600 dark:text-amber-400"
+          />
+        </BarTip>
+      )}
+    </div>
+  );
+}
+
+/** Buttons that turn and mirror tiles. `why` says why one of them is off. */
+function TurnButtons({
+  name,
+  disabled,
+  why = () => null,
+  onTurn,
+}: {
+  /** What they turn, for a screen reader. */
+  name: string;
+  disabled?: boolean;
+  why?: (way: TileWay) => string | null;
+  onTurn: (way: TileWay) => void;
+}) {
+  const { t } = useLingui();
+  const ways = [
+    {
+      way: ANTICLOCKWISE,
+      icon: RotateCcw,
+      label: t`Turn anticlockwise`,
+      key: "]",
+    },
+    { way: CLOCKWISE, icon: RotateCw, label: t`Turn clockwise`, key: "[" },
+    {
+      way: WEST_TO_EAST,
+      // Named after its line, which goes from north to south.
+      icon: FlipVertical2,
+      label: t`Mirror west to east`,
+    },
+    {
+      way: NORTH_TO_SOUTH,
+      icon: FlipHorizontal2,
+      label: t`Mirror north to south`,
+    },
+  ];
+  return (
+    <fieldset className="flex gap-2" aria-label={name}>
+      {ways.map(({ way, icon: Icon, label, key }) => {
+        const off = why(way);
+        return (
+          <BarTip key={label} tip={off ?? (key ? `${label} (${key})` : label)}>
+            <Button
+              size="icon"
+              variant="outline"
+              aria-label={label}
+              disabled={disabled || off !== null}
+              onClick={() => onTurn(way)}
+            >
+              <Icon />
+            </Button>
+          </BarTip>
+        );
+      })}
+    </fieldset>
+  );
+}
+
+/** How the tile that the pointer carries will lie. */
+function Chosen() {
+  const { t } = useLingui();
+  const { chosen, way, turnChosen } = useTileTool();
+  if (!chosen) return null;
+  const { tile } = chosen;
+  const light = wrongLight(tile, way)
+    ? t`The light painted in this tile now comes from the wrong side.`
+    : null;
+  return (
+    <div className="space-y-2">
+      <TileHeading name={tile.name} light={light} />
+      <TurnButtons name={t`Turn the next tile`} onTurn={turnChosen} />
+    </div>
+  );
+}
+
 /** The fields and buttons for the tiles selected on the map. */
 function Selection() {
   const { t } = useLingui();
@@ -692,11 +798,25 @@ function Selection() {
     const n = parseNumber(text);
     if (n !== null) set(n);
   };
+  const light = !selected.some(tool.wrongLight)
+    ? null
+    : one
+      ? t`The light painted in this tile now comes from the wrong side.`
+      : t`The light painted in some of these tiles now comes from the wrong side.`;
+  const whyNoTurn = (way: TileWay) => {
+    const why = tool.noTurn(way);
+    if (why === "size")
+      return t`The project has no copy of a selected tile, so its size is not known.`;
+    return (
+      why && t`The map has no room for the selected tiles turned this way.`
+    );
+  };
   return (
     <div className="space-y-3 border-t border-border pt-4">
-      <p className="truncate text-sm font-medium">
-        {one ? tool.nameOf(one) : t`${count} tiles selected`}
-      </p>
+      <TileHeading
+        name={one ? tool.nameOf(one) : t`${count} tiles selected`}
+        light={light}
+      />
       {fault && <Problem>{fault}</Problem>}
       {one && (
         <div className="grid grid-cols-3 gap-3">
@@ -720,6 +840,22 @@ function Selection() {
           />
         </div>
       )}
+      {!one && (
+        <div className="grid grid-cols-3 gap-3">
+          <CommitField
+            label={t`Raise by`}
+            value=""
+            disabled={tool.locked}
+            onCommit={commit(tool.raise)}
+          />
+        </div>
+      )}
+      <TurnButtons
+        name={t`Turn the selected tiles`}
+        disabled={tool.locked}
+        why={whyNoTurn}
+        onTurn={tool.turn}
+      />
       <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
