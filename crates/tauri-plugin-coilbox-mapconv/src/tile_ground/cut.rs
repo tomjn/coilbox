@@ -131,7 +131,8 @@ pub(crate) fn cut(source: Source, area: &Area, cancel: &Cancel) -> Result<Piece,
         floor.as_ref(),
         cancel,
     )?;
-    let holes = ground.channels == 4 && ground.pixels.chunks_exact(4).any(|p| p[3] < SOLID);
+    let mut pixels = ground.pixels.as_chunks::<4>().0.iter();
+    let holes = ground.channels == 4 && pixels.any(|pixel| pixel[3] < SOLID);
     let mut picture = ground.into_rgb();
 
     let is_painted = |column: usize, row: usize| match source.painted {
@@ -318,7 +319,8 @@ fn change_square(
         .collect();
     change(&mut square);
     let pixels: &mut [u8] = picture;
-    for (y, line) in square.chunks_exact(SQUARE * 3).enumerate() {
+    let read = square.as_chunks::<{ SQUARE * 3 }>().0;
+    for (y, line) in read.iter().enumerate() {
         pixels[lines(y)].copy_from_slice(line);
     }
 }

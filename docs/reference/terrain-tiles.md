@@ -2,7 +2,7 @@
 
 A terrain tile is a square or oblong piece of ground, with heights and a picture, that a map can be built from. Tiles are kept in tile sets. The format is not tied to one game, so anyone can make a set.
 
-In coilbox, sets are added, made and placed with the Tiles tool on a map project's page. This page is the format of the files.
+In coilbox, sets are added, made and placed with the Tiles tool on a map project's page. Cut a tile makes a tile from a square of the map you have open, and Save set as a zip gives you a file to share. This page is the format of the files.
 
 ## Layout
 
@@ -75,7 +75,7 @@ The numbers here are made up.
 
 ### Settings
 
-Tiles with a painted sea or painted light look right only under the map settings they were made for. `settings` says what those are. Coilbox writes it on the sets it makes from Total Annihilation. The Tiles panel offers Match map to these tiles for a set that has it, which gives the map those settings.
+Tiles with a painted sea or painted light look right only under the map settings they were made for. `settings` says what those are. Coilbox writes it on the sets it makes from Total Annihilation, and on a set that you cut from a map with a painted sea. The Tiles panel offers Match map to these tiles for a set that has it, which gives the map those settings.
 
 | Field | What it is |
 |---|---|

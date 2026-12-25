@@ -633,6 +633,11 @@ msgstr "{0, plural, one {# factory queue order has no position and is not drawn.
 msgid "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
 msgstr "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
 
+#. placeholder {0}: seen.leftOut
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "{0, plural, one {# feature is only in this map, and is left out} other {# features are only in this map, and are left out}}"
+msgstr "{0, plural, one {# feature is only in this map, and is left out} other {# features are only in this map, and are left out}}"
+
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
@@ -3178,6 +3183,10 @@ msgstr "{headingUser} on {headingServer}"
 #: src/lego/skeletonSize.ts
 msgid "{height} elmos tall"
 msgstr "{height} elmos tall"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "{held} elmos"
+msgstr "{held} elmos"
 
 #: src/multiplayer/chat/ChatPane.tsx
 msgid "{hidden, plural, one {and # other} other {and # others}}"
@@ -9367,6 +9376,7 @@ msgid "Achievements"
 msgstr "Achievements"
 
 #: src/conquest/planets.ts
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Acid"
 msgstr "Acid"
 
@@ -12070,6 +12080,7 @@ msgid "Base colour"
 msgstr "Base colour"
 
 #: src/lego/buildingPlans.ts
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Base height"
 msgstr "Base height"
 
@@ -15004,6 +15015,7 @@ msgstr "Cloak radius"
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -15096,6 +15108,10 @@ msgstr "Close up texture"
 #: src/content/unitFieldNotes.ts
 msgid "Closeness targeting weight"
 msgstr "Closeness targeting weight"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cloud"
+msgstr "Cloud"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Cloud colour"
@@ -17720,6 +17736,19 @@ msgstr "Custom map"
 msgid "Custom parameters"
 msgstr "Custom parameters"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Cut a tile"
+msgstr "Cut a tile"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cut from {mapName}"
+msgstr "Cut from {mapName}"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Cut from {mapName} by {author}"
+msgstr "Cut from {mapName} by {author}"
+
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 msgid "Cut off from the largest area"
 msgstr "Cut off from the largest area"
@@ -17735,6 +17764,10 @@ msgstr "cutscene"
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 msgid "Cutscene script"
 msgstr "Cutscene script"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Cutting a tile needs a ground picture, a heightmap and its height range."
+msgstr "Cutting a tile needs a ground picture, a heightmap and its height range."
 
 #: src/i18n/frameStrings.ts
 msgid "Cyan"
@@ -19330,6 +19363,10 @@ msgstr "Drag a box round things to select them all, Shift-click to add one, and 
 msgid "Drag a handle in the view or set a number."
 msgstr "Drag a handle in the view or set a number."
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Drag a square on the map to make a tile of it. Press Escape to stop."
+msgstr "Drag a square on the map to make a tile of it. Press Escape to stop."
+
 #: src/scenario/pages/components/modes.tsx
 msgid "Drag anywhere to draw a zone, inside another one if you like, or click once for one at the default size. Click a zone to select it, then drag its orange middle handle to move it. Middle-drag pans while this mode is on."
 msgstr "Drag anywhere to draw a zone, inside another one if you like, or click once for one at the default size. Click a zone to select it, then drag its orange middle handle to move it. Middle-drag pans while this mode is on."
@@ -19812,6 +19849,14 @@ msgstr "Edge"
 #: src/content/engineSettingText.ts
 msgid "Edge scroll width"
 msgstr "Edge scroll width"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Edges differ by up to {apart} elmos"
+msgstr "Edges differ by up to {apart} elmos"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Edges level"
+msgstr "Edges level"
 
 #: src/campaign/index.ts
 #: src/campaign/pages/CampaignEditPage.tsx
@@ -25049,6 +25094,10 @@ msgstr "In-game colours"
 msgid "In-game time"
 msgstr "In-game time"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Include features"
+msgstr "Include features"
+
 #: src/challenge/ChallengeShare.tsx
 msgid "Include my best result as text"
 msgstr "Include my best result as text"
@@ -26534,6 +26583,10 @@ msgstr "Launches along a fixed heading"
 msgid "Launching…"
 msgstr "Launching…"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Lava"
+msgstr "Lava"
+
 #: src/content/pages/components/MapExportButtons.tsx
 msgid "Layer exported."
 msgstr "Layer exported."
@@ -26865,6 +26918,10 @@ msgstr "Level {n}"
 msgid "Level area"
 msgstr "Level area"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Level the edges"
+msgstr "Level the edges"
+
 #: src/placement/TerrainControls.tsx
 msgid "Level wall"
 msgstr "Level wall"
@@ -26989,6 +27046,10 @@ msgstr "Light"
 #: src/lego/animPresets.ts
 msgid "Light hit up to"
 msgstr "Light hit up to"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Light painted into the picture"
+msgstr "Light painted into the picture"
 
 #: src/lego/variant.ts
 msgid "Lighter"
@@ -29587,6 +29648,7 @@ msgstr "mysql program"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -29662,6 +29724,10 @@ msgstr "Name of {poseName}"
 #: src/content/unitFieldNotes.ts
 msgid "Name of a model to use for the projectile. Without one, the weapon falls back to 2D sprites."
 msgstr "Name of a model to use for the projectile. Without one, the weapon falls back to 2D sprites."
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Name of the new set"
+msgstr "Name of the new set"
 
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 msgid "Name or key"
@@ -30206,6 +30272,7 @@ msgid "New server"
 msgstr "New server"
 
 #: src/content/pages/components/ReplaySetsManager.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "New set"
 msgstr "New set"
 
@@ -37118,6 +37185,10 @@ msgstr "Reading the hub's listing."
 msgid "Reading the image"
 msgstr "Reading the image"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Reading the map"
+msgstr "Reading the map"
+
 #: src/content/pages/components/PlayerNamedStarts.tsx
 msgid "Reading the map."
 msgstr "Reading the map."
@@ -39553,6 +39624,10 @@ msgstr "Save roster"
 msgid "Save search"
 msgstr "Save search"
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Save set as a zip"
+msgstr "Save set as a zip"
+
 #: src/lego/pages/components/WorthSection.tsx
 msgid "Save table"
 msgstr "Save table"
@@ -39596,6 +39671,10 @@ msgstr "Save these boxes for {mapName}"
 #: src/multiplayer/pages/BattleRoomPage.tsx
 msgid "Save this battle"
 msgstr "Save this battle"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Save tile"
+msgstr "Save tile"
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 msgid "Save to a chosen file"
@@ -40126,6 +40205,10 @@ msgstr "Scrub the action"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Scrub the script preview"
 msgstr "Scrub the script preview"
+
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Sea"
+msgstr "Sea"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
@@ -46990,6 +47073,10 @@ msgstr "The picture of the tile {tile} from {set} is damaged. Delete it or place
 msgid "The picture under unitpics/. With none, the engine looks for one named after the unit."
 msgstr "The picture under unitpics/. With none, the engine looks for one named after the unit."
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "The piece in 3D"
+msgstr "The piece in 3D"
+
 #: src/lego/balance.ts
 msgid "The pieces have no volume to weigh."
 msgstr "The pieces have no volume to weigh."
@@ -49128,6 +49215,10 @@ msgstr "This piece"
 msgid "This piece does not say which game it is from."
 msgstr "This piece does not say which game it is from."
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "This piece has holes in its ground. The tile will be solid there."
+msgstr "This piece has holes in its ground. The tile will be solid there."
+
 #: src/lego/unitGame.ts
 msgid "This piece is from {pieceGame}. This unit is for {unitGameName}."
 msgstr "This piece is from {pieceGame}. This unit is for {unitGameName}."
@@ -49885,6 +49976,7 @@ msgstr "Tiers"
 msgid "tile match tolerance; default {threshold}"
 msgstr "tile match tolerance; default {threshold}"
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"
 msgstr "Tile set"
@@ -52659,6 +52751,7 @@ msgstr "Watching…"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Water"
 msgstr "Water"
@@ -53563,6 +53656,10 @@ msgstr "Width for hitscan interceptors. Meant to be a collision radius for other
 msgid "Width must be above 0."
 msgstr "Width must be above 0."
 
+#: src/mapconv/pages/components/TileCutDrawer.tsx
+msgid "Width to level"
+msgstr "Width to level"
+
 #: src/content/unitFieldNotes.ts
 msgid "Will not chase"
 msgstr "Will not chase"
@@ -53872,6 +53969,7 @@ msgstr "workshop"
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "World"
 msgstr "World"
 
