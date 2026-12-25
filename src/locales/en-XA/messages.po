@@ -23849,6 +23849,10 @@ msgstr ""
 msgid "Height scale"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "heightmap"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Heightmap (-h)"
 msgstr ""
@@ -32334,6 +32338,7 @@ msgstr ""
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#: src/mapconv/pages/components/WorldSelect.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/profile/SettingsSection.tsx
@@ -41616,10 +41621,6 @@ msgstr ""
 msgid "Sets for this replay"
 msgstr ""
 
-#: src/mapconv/pages/components/WorldSelect.tsx
-msgid "Sets the sky, fog, clouds, sun colour and water. A world with no sea leaves your water as it is."
-msgstr ""
-
 #: src/scenario/triggerTypes.ts
 msgid "Sets what a team is paid per second from now on. A negative number bleeds it instead."
 msgstr ""
@@ -46953,6 +46954,10 @@ msgstr ""
 
 #: src/scenario/pages/components/ShortcutsList.tsx
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
 msgstr ""
 
 #: src/runlite/mapRun.ts

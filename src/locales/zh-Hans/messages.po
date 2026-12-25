@@ -28605,6 +28605,10 @@ msgstr "高度必须大于 0。"
 msgid "Height scale"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "heightmap"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Heightmap (-h)"
@@ -38786,6 +38790,7 @@ msgstr "无"
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#: src/mapconv/pages/components/WorldSelect.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/profile/SettingsSection.tsx
@@ -49935,10 +49940,6 @@ msgstr "将变量设为一个数字，或设为另一个变量的值。"
 msgid "Sets for this replay"
 msgstr "此回放所属的回放集"
 
-#: src/mapconv/pages/components/WorldSelect.tsx
-msgid "Sets the sky, fog, clouds, sun colour and water. A world with no sea leaves your water as it is."
-msgstr ""
-
 #: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Sets what a team is paid per second from now on. A negative number bleeds it instead."
@@ -56290,6 +56291,10 @@ msgstr ""
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
 msgstr "地图有自己的按键，用于依次切换、移动、旋转和删除已放置的对象。聚焦地图并按 <0>?</0> 即可听取说明。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
+msgstr ""
 
 #: src/runlite/mapRun.ts
 #, fuzzy

@@ -28613,6 +28613,10 @@ msgstr "L’altezza deve essere maggiore di 0."
 msgid "Height scale"
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "heightmap"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "Heightmap (-h)"
@@ -38798,6 +38802,7 @@ msgstr "nessuno"
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#: src/mapconv/pages/components/WorldSelect.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/profile/SettingsSection.tsx
@@ -49958,10 +49963,6 @@ msgstr "Imposta una variabile su un numero, o sul valore di un’altra variabile
 msgid "Sets for this replay"
 msgstr "Set per questo replay"
 
-#: src/mapconv/pages/components/WorldSelect.tsx
-msgid "Sets the sky, fog, clouds, sun colour and water. A world with no sea leaves your water as it is."
-msgstr ""
-
 #: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Sets what a team is paid per second from now on. A negative number bleeds it instead."
@@ -56320,6 +56321,10 @@ msgstr ""
 #, fuzzy
 msgid "The map has its own keys for stepping through what is placed, moving it, turning it and deleting it. Focus the map and press <0>?</0> to hear them."
 msgstr "La mappa ha i suoi tasti per scorrere ciò che è piazzato, spostarlo, ruotarlo ed eliminarlo. Metti a fuoco la mappa e premi <0>?</0> per sentirli."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
+msgstr ""
 
 #: src/runlite/mapRun.ts
 #, fuzzy
