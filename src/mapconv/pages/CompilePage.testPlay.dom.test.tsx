@@ -367,7 +367,11 @@ describe("Test play", () => {
     await press();
     await ended();
     expect(m.compiled).toHaveLength(2);
-    expect(m.compiled[1].tiles).toEqual({ folder: "/m", tiles: m.tiles });
+    expect(m.compiled[1].tiles).toEqual({
+      folder: "/m",
+      tiles: m.tiles,
+      blend: 32,
+    });
   });
 
   it("sends no tiles when there are none", async () => {
