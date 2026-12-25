@@ -16,6 +16,7 @@ import {
   toMapinfoForm,
 } from "./mapinfoForm";
 import { settingId, toSettingEdits } from "./mapinfoSettings";
+import { hasSea, seaFloorOf, withSeaFloor } from "./seaFloor";
 import { aircraftOnly, deadlySea, taMapinfo } from "./taProject";
 import {
   beforeLook,
@@ -24,6 +25,7 @@ import {
   type LookSettings,
   lookSettings,
   type MapinfoFile,
+  mapLook,
   withLook,
   withoutLook,
 } from "./tileLook";
@@ -128,13 +130,28 @@ class Page {
       this.given = since(last.given);
     };
   }
-  /** The four things that the page does, as `pickWorld` and `matchTiles` have them. */
+  /** The things that the page does, as `pickWorld` and `matchTiles` have them. */
   world(planet: string) {
     const own = !this.look || this.look.ownGround;
-    return this.pick({ ...world(planet), ownGround: own || undefined });
+    const next = { ...world(planet), ownGround: own || undefined };
+    return this.pick(withSeaFloor(next, this.look, false, this.painted));
   }
   match(planet: string) {
-    return this.pick(match(planet), true);
+    const next = withSeaFloor(match(planet), this.look, true, this.painted);
+    return this.pick(next, true);
+  }
+  /** The switch for the sea floor, which is there for a look with a sea. */
+  paint(on: boolean) {
+    const { look } = this;
+    if (look && hasSea(look)) this.look = { ...look, seaFloor: on };
+    return () => {
+      this.look = look;
+    };
+  }
+  /** What Compile paints the sea floor as. */
+  get floor() {
+    const app = mapLook(null, this.draft, this.file.form);
+    return seaFloorOf(this.look, app);
   }
   none() {
     return this.pick(undefined, !this.look?.ownGround);
@@ -456,6 +473,7 @@ describe("None", () => {
         ["world", () => undo.push(page.world(planet()))],
         ["match", () => undo.push(page.match(planet()))],
         ["none", () => page.look && undo.push(page.none())],
+        ["paint", () => undo.push(page.paint(upTo(2) === 1))],
         ["write", () => page.write()],
         ["undo", () => undo.pop()?.()],
         [
@@ -470,6 +488,12 @@ describe("None", () => {
         const [name, act] = acts[upTo(acts.length)];
         steps.push(name);
         act();
+        const { look, floor } = page;
+        const sea = lookSettings(look?.settings)?.water;
+        const why = `run ${run}: ${steps.join(", ")}`;
+        expect(floor?.colour, why).toEqual(
+          look?.seaFloor && sea ? sea.colour : undefined,
+        );
       }
       // Undo has to deal with what a write has put in the file.
       if (upTo(2)) {
@@ -481,7 +505,91 @@ describe("None", () => {
       const why = `run ${run}: ${steps.join(", ")}`;
       expect(page.says, why).toEqual(says);
       expect(page.detail, why).toEqual(detail);
+      expect(page.floor, why).toBeUndefined();
     }
+  });
+});
+
+describe("the switch for the sea floor", () => {
+  const start = (painted = false) =>
+    new Page(defaultMapinfoDraft, EMPTY, painted);
+
+  it("goes on with the first world that has a sea, and stays as the author has it", () => {
+    const page = start();
+    page.world("lunar");
+    expect(page.look?.seaFloor).toBeUndefined();
+    page.world("lava");
+    expect(page.floor).toMatchObject({ kind: "lava", colour: [178, 28, 0] });
+    page.world("slate");
+    expect(page.floor).toMatchObject({ kind: "cloud" });
+    page.paint(false);
+    page.world("ice");
+    expect(page.floor).toBeUndefined();
+    page.paint(true);
+    expect(page.floor).toMatchObject({ kind: "water", colour: [40, 76, 225] });
+    // A world with no sea hides it, and it is there again for the next one.
+    page.world("lunar");
+    expect(page.floor).toBeUndefined();
+    page.world("lava");
+    expect(page.floor?.kind).toBe("lava");
+    page.none();
+    expect(page.look).toBeUndefined();
+    page.world("lava");
+    expect(page.floor?.kind).toBe("lava");
+  });
+
+  it("stays off on an import and on a map that had a world before there was one", () => {
+    const imported = start(true);
+    imported.world("lava");
+    expect(imported.floor).toBeUndefined();
+    imported.world("ice");
+    expect(imported.floor).toBeUndefined();
+    imported.paint(true);
+    expect(imported.floor?.kind).toBe("water");
+
+    const old = start();
+    old.look = world("lava");
+    expect(old.floor).toBeUndefined();
+    old.world("ice");
+    expect(old.floor).toBeUndefined();
+    old.world("lunar");
+    old.world("lava");
+    expect(old.floor).toBeUndefined();
+  });
+
+  it("is left alone by a match to a tile set", () => {
+    const page = start();
+    page.match("lava");
+    expect(page.floor).toBeUndefined();
+    page.match("ice");
+    page.world("lava");
+    expect(page.floor).toBeUndefined();
+    page.paint(true);
+    page.match("ice");
+    expect(page.floor?.kind).toBe("water");
+  });
+
+  it("is one step with the world, and one of its own", () => {
+    const page = start();
+    const steps = [page.world("lava"), page.paint(false), page.world("ice")];
+    page.write();
+    steps.pop()?.();
+    expect([page.look?.seaFloor, page.floor]).toEqual([false, undefined]);
+    steps.pop()?.();
+    expect(page.floor?.kind).toBe("lava");
+    page.reopen();
+    page.look = JSON.parse(JSON.stringify(page.look));
+    page.world("ice");
+    expect(page.floor?.kind).toBe("water");
+  });
+
+  it("paints nothing for water that the author made, or for none", () => {
+    const page = start();
+    page.world("lava");
+    page.draft = { ...page.draft, voidWater: "true" };
+    expect(page.floor).toBeUndefined();
+    page.draft = { ...page.draft, voidWater: "", waterSurfaceAlpha: "0.6" };
+    expect(page.floor).toBeUndefined();
   });
 });
 

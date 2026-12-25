@@ -237,6 +237,15 @@ describe("findProblems", () => {
     expect(texts({ doc: look, paint: other })).toEqual([]);
     // Only the button brings it.
     expect(texts({ facts: imported, paint: other })).toEqual([]);
+    // Painted anew, that floor is not seen.
+    const over = (seaFloor: boolean) =>
+      doc({ tileLook: { set: "", settings: {}, seaFloor } });
+    const given = { facts: imported, paint: other };
+    expect(texts({ ...given, doc: over(true) })).not.toContain(text);
+    expect(texts({ ...given, doc: over(false) })).toContain(text);
+    // Nothing is painted for water that has no paint.
+    const none = { ...given, paint: undefined };
+    expect(texts({ ...none, doc: over(true) })).toContain(text);
   });
 
   it("warns about a minimap file that was made without the tiles", () => {
@@ -251,6 +260,17 @@ describe("findProblems", () => {
     const without = "The minimap file shows the map without its terrain tiles.";
     expect(texts({ doc: doc({ tiles: [placed] }) })).toContain(without);
     expect(texts({})).not.toContain(without);
+  });
+
+  it("warns about a minimap file that was made without the painted sea floor", () => {
+    const paint: SeaPaint = { cover: 0.3, tint: [0, 0, 9], light: [1, 1, 1] };
+    const without =
+      "The minimap file shows the map without its painted sea floor.";
+    const look = (seaFloor: boolean) =>
+      doc({ tileLook: { set: "", settings: {}, seaFloor } });
+    expect(texts({ doc: look(true), paint })).toContain(without);
+    expect(texts({ doc: look(false), paint })).not.toContain(without);
+    expect(texts({ doc: look(true) })).not.toContain(without);
   });
 
   it("checks each side of the ground picture", () => {

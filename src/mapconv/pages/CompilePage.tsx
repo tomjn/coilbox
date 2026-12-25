@@ -108,6 +108,7 @@ import {
   mcWriteSkybox,
   mcWriteSplats,
   mcWriteStartBoxes,
+  type SeaFloor,
 } from "../bindings";
 import {
   changeLook,
@@ -211,6 +212,7 @@ import {
   resizedBy,
   resizeStartRows,
 } from "../resizePlaced";
+import { hasSea, seaFloorOf, withSeaFloor } from "../seaFloor";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
@@ -317,6 +319,7 @@ import {
   OUTPUT_HEIGHT,
   PANEL_WIDTH,
 } from "./components/previewLayout";
+import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
 import { SettingsNotices } from "./components/SettingsNotices";
@@ -995,6 +998,7 @@ export default function CompilePage() {
         patches: patchesOf(doc),
         blend: tileBlend,
         paint: seaPaint(look),
+        ...(seaFloor && { seaFloor }),
         matched: !!doc.tileLook,
         marks: groundMarks(doc),
         features: doc.features,
@@ -1029,7 +1033,10 @@ export default function CompilePage() {
     if (!docFolder || !settings) return undefined;
     const uncrossable = tileLook?.uncrossable ?? null;
     const ownGround = tileLook?.ownGround;
-    return { folder: docFolder, ...settings, uncrossable, ownGround };
+    return {
+      ...{ folder: docFolder, ...settings, uncrossable, ownGround },
+      ...(seaFloor && { seaFloor }),
+    };
   }
 
   /** Compiles the map. Resolves to null when it failed. */
@@ -2030,13 +2037,16 @@ export default function CompilePage() {
       },
     });
   }
+  const heightsMissing = [
+    advanced.heightmap,
+    advanced.minh,
+    advanced.maxh,
+  ].some((value) => value.trim() === "");
   // Compile reads the heights to tell what ground is under the lava.
   if (
     mapDoc.doc.tileLook?.uncrossable !== undefined &&
     lookSettings(mapDoc.doc.tileLook.settings)?.water?.lava &&
-    [advanced.heightmap, advanced.minh, advanced.maxh].some(
-      (value) => value.trim() === "",
-    )
+    heightsMissing
   ) {
     missing.push({
       name: t`heightmap`,
@@ -2341,6 +2351,12 @@ export default function CompilePage() {
     () => mapLook(appearance, mapinfo, folderInfo),
     [appearance, mapinfo, folderInfo],
   );
+  // Kept as text, so that it is another one only when something in it is.
+  const seaFloorKey = JSON.stringify(seaFloorOf(mapDoc.doc.tileLook, look));
+  const seaFloor = useMemo<SeaFloor | null>(
+    () => (seaFloorKey === undefined ? null : JSON.parse(seaFloorKey)),
+    [seaFloorKey],
+  );
   const pageInfo = useMemo<PageInfo>(
     () => ({
       draft: mapinfo,
@@ -2568,6 +2584,7 @@ export default function CompilePage() {
     author: underTiles,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
+    seaColour: seaFloor?.colour,
   });
   // The author's own pictures on part of the ground, under the Patches tool.
   const patchTool = usePatchToolState({
@@ -2680,6 +2697,7 @@ export default function CompilePage() {
     author: mirroredHeights,
     worldWidth: drawnWidth,
     worldHeight: drawnHeight,
+    seaColour: seaFloor?.colour,
     drawn: () => sceneHandle?.render(),
   });
   // The run takes a while, so what it replaces is read when it ends.
@@ -3091,11 +3109,23 @@ export default function CompilePage() {
     (!isGiven(givenLook, tileLook) ||
       // A world over a match that nothing was kept of.
       (!givenLook.ground && !tileLook.ownGround));
-  const importFloor = useImportFloor(docFolder, outDir, unknownLook);
+  // Whether the next look with a sea has the floor painted hangs on it too.
+  const noSeaYet = tileLook?.seaFloor === undefined && !hasSea(tileLook);
+  const wantsImport = unknownLook || noSeaYet;
+  const importFloor = useImportFloor(docFolder, outDir, wantsImport);
+  /** `next` with the sea floor painted or not, as the look before it leaves that. */
+  const withFloor = (next: TileLook, matched: boolean) =>
+    withSeaFloor(
+      next,
+      tileLook,
+      matched,
+      // A decompiled import is known by its water.
+      importFloor !== false || (!tileLook && !!seaPaint(look)),
+    );
   /** Gives the map what the tiles of a set were made for: its light, sky and water, and
    *  the note of it in the document. One step for undo. */
   const matchTiles = (set: string, settings: LookSettings) =>
-    giveLook({ set, settings }, true);
+    giveLook(withFloor({ set, settings }, true), true);
   /** Gives the map the sky, fog and water of a world, and leaves its ground alone. With no
    *  world it takes out the look that the map has, and what Match did to its ground. */
   function pickWorld(world: World | null) {
@@ -3106,7 +3136,13 @@ export default function CompilePage() {
     }
     const ownGround = !last || last.ownGround;
     const given = { set: "", settings: world.look };
-    giveLook(ownGround ? { ...given, ownGround } : given, false);
+    const next = ownGround ? { ...given, ownGround } : given;
+    giveLook(withFloor(next, false), false);
+  }
+  function paintSeaFloor(on: boolean) {
+    const { doc } = mapDoc;
+    if (doc.tileLook)
+      changeTiles({ ...doc, tileLook: { ...doc.tileLook, seaFloor: on } });
   }
   function giveLook(tileLook: TileLook | undefined, onGround: boolean) {
     const writes = infoWrites.current;
@@ -3712,6 +3748,7 @@ export default function CompilePage() {
                             ? mirroredGround.patches
                             : patchTool.texture
                         }
+                        seaFloor={seaFloor}
                         liveHeights={patchTool.live}
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
@@ -4117,8 +4154,13 @@ export default function CompilePage() {
                       value={advanced}
                       onChange={changeAdvanced}
                       disabled={running}
-                      // Compile has the same default for a map with patches.
-                      hasTiles={hasTiles || patchesOf(mapDoc.doc).length > 0}
+                      // Compile has the same default for a map with patches or a
+                      // painted sea floor.
+                      hasTiles={
+                        hasTiles ||
+                        patchesOf(mapDoc.doc).length > 0 ||
+                        (seaFloor !== null && !heightsMissing)
+                      }
                     />
                   </Section>
                   <Section
@@ -4141,13 +4183,19 @@ export default function CompilePage() {
                           !docFolder ||
                           !mapDoc.ready ||
                           unread !== null ||
-                          (unknownLook && importFloor === undefined)
+                          (wantsImport && importFloor === undefined)
                         }
                         problem={
                           !docFolder
                             ? t`Choose an output folder first.`
                             : fileError && unread
                         }
+                      />
+                      <SeaFloorSwitch
+                        tileLook={tileLook}
+                        look={look}
+                        onChange={paintSeaFloor}
+                        disabled={running || resizing || !mapDoc.ready}
                       />
                       <SkyOptions
                         value={mapinfo}
