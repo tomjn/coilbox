@@ -184,7 +184,7 @@ The question mark beside a field explains it. Learn more opens the matching page
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.
 
-With Mirror what I place on, the Metal, Features and Start boxes tools put a copy on the other side of everything you place, move or delete.
+With Mirror what I place on, the Metal, Features, Start boxes and Tiles tools put a copy on the other side of everything you place, move or delete. A tile that reaches over the axis gets no copy.
 
 Make symmetric copies one side of the map onto the other. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 

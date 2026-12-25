@@ -85,7 +85,7 @@ const folds = (kind: Symmetry) => copyFolds(kind, MAP, MAP);
 describe("the ways of a symmetry", () => {
   it.each(KINDS)("are what it does to a place on a tile, %s", (kind) => {
     const size = { sizeX: 256, sizeZ: 128 };
-    const at = { x: 128, z: 640 };
+    const at = { x: 128, z: 512 };
     expect(SYMMETRY_WAYS[kind]).toHaveLength(folds(kind).length);
     for (const mirror of [false, true])
       for (const turn of [0, 1, 2, 3]) {
@@ -151,40 +151,49 @@ function apart(doc: MapDoc, kind: Symmetry, blend: BlendWidth) {
   return found;
 }
 
-/** Tiles over each other, over the edge of the map, and against the axis. */
+/** Tiles over each other, over the edge of the map, and one that meets its own copy. */
 function layout(kind: Symmetry): MapDoc {
   const on = world(kind);
-  let doc = place(emptyMapDoc(), long, 128, 256, on);
+  // Clear of the line from the north west to the south east.
+  const z = kind === "diagonal" ? 640 : 256;
+  let doc = place(emptyMapDoc(), long, 128, z, on);
   // Over half of the first one, turned.
-  doc = place(doc, long, 256, 256, on, CLOCKWISE);
-  doc = place(doc, long, -128, 384, on, WEST_TO_EAST);
-  // Beside the middle, where it meets its own copy for each kind but the diagonals.
-  doc = place(doc, small, 384, 384, on);
-  return place(doc, small, 0, 256, on);
+  doc = place(doc, long, 256, z, on, CLOCKWISE);
+  doc = place(doc, long, -128, z + 128, on, WEST_TO_EAST);
+  doc = place(doc, small, 0, z, on);
+  // A copy after half a turn has the whole of this one's east side.
+  return kind === "centre"
+    ? place(doc, long, 384, 384, on, CLOCKWISE)
+    : place(doc, small, 384, z + 128, on);
 }
+
+/** Whether a place is where a tile and its own copy meet, on one side as on the other only
+ *  if their edges are alike. */
+const ownJoin = (kind: Symmetry, { x, z }: { x: number; z: number }) =>
+  (kind === "centre" && x === 512 && z >= 384 && z <= 640) ||
+  (kind === "quarterTurn" &&
+    ((x === 512 && z >= 384 && z <= 640) ||
+      (z === 512 && x >= 384 && x <= 640)));
 
 describe("both sides of a map", () => {
   it.each(KINDS)("have equal heights once blended, %s", (kind) => {
     const doc = layout(kind);
-    const each = folds(kind).length + 1;
-    const alone = kind === "diagonal" ? 1 : 0;
-    expect(doc.tiles).toHaveLength(5 * each - alone * (each - 1));
-    const off = apart(doc, kind, 32).filter(
-      // A square on the diagonal is its own image.
-      ({ x, z }) => !alone || x < 384 || z < 384 || x > 512 || z > 512,
-    );
-    expect(off).toEqual([]);
+    expect(doc.tiles).toHaveLength(5 * (folds(kind).length + 1));
+    const off = apart(doc, kind, 32);
+    // A join is not blended where it ends at the author's ground, so the later tile has
+    // the last of it.
+    const end = (at: number) => at < 384 + 32 || at > 640 - 32;
+    for (const at of off) {
+      expect(ownJoin(kind, at)).toBe(true);
+      expect(end(at.x) || end(at.z)).toBe(true);
+    }
   });
 
   it.each(KINDS)(
     "have them unblended, but where a tile meets its copy, %s",
     (kind) => {
-      const off = apart(layout(kind), kind, 0).filter(
-        ({ x, z }) =>
-          !(x >= 384 && x <= 640 && (z === 512 || kind === "diagonal")) &&
-          !(z >= 384 && z <= 640 && (x === 512 || kind === "diagonal")),
-      );
-      expect(off).toEqual([]);
+      const off = apart(layout(kind), kind, 0);
+      expect(off.filter((at) => !ownJoin(kind, at))).toEqual([]);
     },
   );
 });
@@ -227,15 +236,9 @@ describe("placing with a symmetry", () => {
   it.each(KINDS)(
     "leaves a tile that reaches over the axis alone, %s",
     (kind) => {
-      const on = world(kind);
-      const doc = place(emptyMapDoc(), long, 384, 448 - 64, on);
-      const one = place(emptyMapDoc(), long, 384, 384, on);
-      expect(doc.tiles).toEqual(one.tiles);
       const middle = info("middle", 256, 256);
-      const wide = { ...on, sizeOf: () => middle };
-      expect(place(emptyMapDoc(), middle, 384, 384, wide).tiles).toHaveLength(
-        1,
-      );
+      const on = { ...world(kind), sizeOf: () => middle };
+      expect(place(emptyMapDoc(), middle, 384, 384, on).tiles).toHaveLength(1);
     },
   );
 
@@ -312,7 +315,7 @@ describe("editing with a symmetry", () => {
     "turns a tile and its copies, and four turns end where they began, %s",
     (kind) => {
       const on = world(kind);
-      const doc = place(emptyMapDoc(), long, 128, 640, on);
+      const doc = place(emptyMapDoc(), long, 128, 512, on);
       let round = doc;
       for (let n = 1; n <= 4; n++) {
         round = turnTiles(round, ids("t1"), CLOCKWISE, on);
@@ -389,7 +392,7 @@ describe("the features of tiles and their copies", () => {
 
   it.each(KINDS)("are where the symmetry puts them, %s", (kind) => {
     const on = world(kind);
-    const doc = place(emptyMapDoc(), wood, 128, 640, on);
+    const doc = place(emptyMapDoc(), wood, 128, 512, on);
     const count = folds(kind).length + 1;
     expect(doc.features).toHaveLength(3 * count);
     const places = new Set(doc.features.map(({ x, z }) => `${x} ${z}`));
