@@ -88,24 +88,65 @@ function featureCopies(feature: MapFeature, rule: MirrorRule): MapFeature[] {
   }));
 }
 
+/** The side of the squares that `finder` sorts features into, in elmos. */
+const FIND_CELL = 2;
+
+/** Finds the first feature of a type at a place, but for those in `taken`. */
+type Find = (
+  name: string,
+  at: MapPoint,
+  taken: ReadonlySet<number>,
+) => number | undefined;
+
+/** The features are sorted by type and place when the first is looked for, because a
+ *  selection of thousands would else look through all of them for each one. */
+function finder(features: MapFeature[]): Find {
+  let cells: Map<string, number[]> | null = null;
+  const cell = (at: number) => Math.floor(at / FIND_CELL);
+  const key = (name: string, x: number, z: number) =>
+    `${x} ${z} ${name.toLowerCase()}`;
+  const sorted = () => {
+    const all = new Map<string, number[]>();
+    features.forEach(({ name, x, z }, i) => {
+      const own = key(name, cell(x), cell(z));
+      const there = all.get(own);
+      if (there) there.push(i);
+      else all.set(own, [i]);
+    });
+    return all;
+  };
+  return (name, at, taken) => {
+    cells ??= sorted();
+    let first: number | undefined;
+    // More than `near` allows, so that rounding leaves no square out.
+    const reach = SAME_PLACE * 2;
+    for (let x = cell(at.x - reach); x <= cell(at.x + reach); x++)
+      for (let z = cell(at.z - reach); z <= cell(at.z + reach); z++) {
+        const found = cells
+          .get(key(name, x, z))
+          ?.find((i) => !taken.has(i) && near(features[i], at));
+        if (found !== undefined && (first === undefined || found < first))
+          first = found;
+      }
+    return first;
+  };
+}
+
 /**
- * The feature standing at each of the copy places of the one at `index`, in the
- * order `mirroredFeature` lists them, or null where none stands. A feature
- * answers for one place only, and none in `taken` answers at all. Each one found
- * is added to `taken`.
+ * The feature standing at each of the copy places of `old`, in the order
+ * `mirroredFeature` lists them, or null where none stands. A feature answers for
+ * one place only, and none in `taken` answers at all. Each one found is added to
+ * `taken`.
  */
 function copiesAt(
-  features: MapFeature[],
-  index: number,
+  old: MapFeature,
+  find: Find,
   taken: Set<number>,
   rule: MirrorRule,
 ): (number | null)[] {
-  const old = features[index];
   return copiesOf(old, rule).map((place) => {
-    const found = features.findIndex(
-      (f, i) => !taken.has(i) && sameType(f.name, old.name) && near(f, place),
-    );
-    if (found < 0) return null;
+    const found = find(old.name, place, taken);
+    if (found === undefined) return null;
     taken.add(found);
     return found;
   });
@@ -116,40 +157,43 @@ function valid(features: MapFeature[], indices: number[]): number[] {
   return [...new Set(indices)].filter((i) => !!features[i]);
 }
 
-/** A feature that changes with a selected one, because it is its copy. */
-export interface CopyOf {
+/** A selected feature, and the feature at each of its copy places, or null where none
+ *  stands or that one is selected too. */
+export interface WithCopies {
   feature: MapFeature;
-  of: MapFeature;
-  /** Which of the places that `mirroredFeature` lists it stands at. */
-  place: number;
+  copies: (MapFeature | null)[];
 }
 
-/** The copies of the selected features, without those that are selected. */
-export function copiesOfFeatures(
+/** The selected features, each with its copies. */
+export function withCopies(
   features: MapFeature[],
   indices: number[],
   rule: MirrorRule,
-): CopyOf[] {
+): WithCopies[] {
   const chosen = valid(features, indices);
   const taken = new Set(chosen);
-  return chosen.flatMap((index) =>
-    copiesAt(features, index, taken, rule).flatMap((at, place) =>
-      at === null
-        ? []
-        : [{ feature: features[at], of: features[index], place }],
+  const find = finder(features);
+  return chosen.map((index) => ({
+    feature: features[index],
+    copies: copiesAt(features[index], find, taken, rule).map((at) =>
+      at === null ? null : features[at],
     ),
-  );
+  }));
 }
 
-/** Where these copies go when the selected features move by `by`. */
+/** Where the copies are once the selected features have moved by `by`, as `moveFeatures`
+ *  puts them. One that comes off an axis gets copies it did not have. */
 export const movedCopies = (
-  copies: readonly CopyOf[],
+  selected: readonly WithCopies[],
   by: MapPoint,
   rule: MirrorRule,
 ): MapPoint[] =>
-  copies.flatMap(({ of, place }) => {
-    const moved = { ...of, x: of.x + by.x, z: of.z + by.z };
-    return copiesOf(moved, rule)[place] ?? [];
+  selected.flatMap(({ feature, copies }) => {
+    const moved = { ...feature, x: feature.x + by.x, z: feature.z + by.z };
+    const places = copiesOf(moved, rule);
+    return places.length === copies.length
+      ? places.filter((_, n) => copies[n] !== null)
+      : places;
   });
 
 /**
@@ -197,11 +241,12 @@ function editFeatures(
   const taken = new Set(chosen);
   const next: (MapFeature | null)[] = [...features];
   const extra: MapFeature[] = [];
+  const find = finder(features);
   for (const index of chosen) {
     const old = features[index];
     const moved = change(old);
     next[index] = moved;
-    const found = copiesAt(features, index, taken, rule);
+    const found = copiesAt(old, find, taken, rule);
     const copies = copiesOf(moved, rule);
     if (found.length === copies.length) {
       const { symmetry, worldWidth: w, worldHeight: h } = rule;
@@ -318,8 +363,9 @@ export function deleteFeatures(
   const chosen = valid(features, indices);
   const taken = new Set(chosen);
   const gone = new Set(chosen);
+  const find = finder(features);
   for (const index of chosen) {
-    for (const at of copiesAt(features, index, taken, rule)) {
+    for (const at of copiesAt(features[index], find, taken, rule)) {
       if (at !== null) gone.add(at);
     }
   }

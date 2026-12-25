@@ -8,6 +8,7 @@ import {
   deleteType,
   featuresOfType,
   GEO_VENT,
+  movedCopies,
   moveFeatures,
   nearestWithin,
   normalRot,
@@ -19,11 +20,12 @@ import {
   turnFeatures,
   turnFor,
   typeCounts,
+  withCopies,
   withGeoVent,
 } from "./featureEdits";
 import type { MapFeature } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import type { Symmetry } from "./symmetry";
+import { mirroredFeature, SYMMETRIES, type Symmetry } from "./symmetry";
 
 const W = 1024;
 
@@ -555,4 +557,114 @@ it("turns the marks of a vent's copy when it goes from one axis to the other", (
   const moved = moveFeatures(features, [0], { x: -400, z: 300 }, both).features;
   expect(moved[1]).toMatchObject({ x: 900, z: 500, rot: 330 });
   expect(moved[1].marks).toEqual([{ picture: "p", x: -5, z: 7 }]);
+});
+
+describe("withCopies", () => {
+  /** What it has to answer, by a look through all the features for each place. */
+  function lookedUp(all: MapFeature[], indices: number[], by: MirrorRule) {
+    const taken = new Set(indices);
+    return indices.map((index) => ({
+      feature: all[index],
+      copies: mirroredFeature(all[index], by.symmetry, W, W).map((place) => {
+        const at = all.findIndex(
+          ({ name, x, z }, i) =>
+            !taken.has(i) &&
+            name.toLowerCase() === all[index].name.toLowerCase() &&
+            Math.abs(x - place.x) <= 0.5 &&
+            Math.abs(z - place.z) <= 0.5,
+        );
+        if (at < 0) return null;
+        taken.add(at);
+        return all[at];
+      }),
+    }));
+  }
+
+  it("finds the first copy at each place, on maps made at random", () => {
+    let seed = 7;
+    const random = (below: number) => {
+      seed = (seed * 16807) % 2147483647;
+      return seed % below;
+    };
+    let found = 0;
+    for (const symmetry of SYMMETRIES)
+      for (let map = 0; map < 40; map++) {
+        const all: MapFeature[] = [];
+        while (all.length < 60) {
+          const one = {
+            ...{ name: ["pine", "Pine", "rock"][random(3)], rot: random(360) },
+            // Few enough places that some have several features, and the axes some.
+            ...{
+              x: 512 + (random(9) - 4) * 2.5,
+              z: 512 + (random(9) - 4) * 2.5,
+            },
+          };
+          all.push(one);
+          // Copies, up to and just past the half elmo that is still the same place.
+          for (const copy of mirroredFeature(one, symmetry, W, W)) {
+            const off = [0, 0.5, -0.5, 0.51][random(4)];
+            all.push({ ...one, ...copy, x: copy.x + off });
+          }
+        }
+        const some = all.flatMap((_, i) => (random(3) === 0 ? [i] : []));
+        const answer = withCopies(all, some, rule(symmetry));
+        const right = lookedUp(all, some, rule(symmetry));
+        answer.forEach(({ feature, copies }, n) => {
+          expect(feature).toBe(right[n].feature);
+          expect(copies.length).toBe(right[n].copies.length);
+          copies.forEach((copy, k) => {
+            expect(copy).toBe(right[n].copies[k]);
+            if (copy) found++;
+          });
+        });
+      }
+    expect(found).toBeGreaterThan(1000);
+  });
+
+  it("finds none with Mirror off, nor one that is selected too", () => {
+    const pair = [tree(100, 200), tree(924, 200)];
+    const copies = (indices: number[], on: boolean) =>
+      withCopies(pair, indices, rule("eastWest", on)).map((one) => one.copies);
+    expect(copies([0], true)).toEqual([[pair[1]]]);
+    expect(copies([0], false)).toEqual([[]]);
+    expect(copies([0, 1], true)).toEqual([[null], [null]]);
+  });
+});
+
+describe("movedCopies", () => {
+  /** Where the copies go, and where `moveFeatures` puts all but the first feature. */
+  const both = (all: MapFeature[], x: number, symmetry: Symmetry) => {
+    const by = { x, z: 0 };
+    const shown = movedCopies(
+      withCopies(all, [0], rule(symmetry)),
+      by,
+      rule(symmetry),
+    );
+    const { features, selected } = moveFeatures(all, [0], by, rule(symmetry));
+    const moved = features.filter((_, i) => i !== selected[0]);
+    const places = (list: { x: number; z: number }[]) =>
+      list.map(({ x, z }) => ({ x, z }));
+    return [places(shown), places(moved)];
+  };
+
+  it("shows the copy that a feature gets when it comes off the axis", () => {
+    const [shown, moved] = both([tree(512, 200)], -100, "eastWest");
+    expect(shown).toEqual([{ x: 612, z: 200 }]);
+    expect(shown).toEqual(moved);
+  });
+
+  it("shows more copies off one of two axes, and none for one that comes onto it", () => {
+    const pair = [tree(512, 200), tree(512, 824)];
+    const [shown, moved] = both(pair, -100, "bothMirrors");
+    expect(shown).toHaveLength(3);
+    expect(shown).toEqual(moved);
+    expect(both([tree(412, 200), tree(612, 200)], 100, "eastWest")).toEqual([
+      [],
+      [],
+    ]);
+  });
+
+  it("does not bring back a copy that was deleted", () => {
+    expect(both([tree(100, 200)], 50, "eastWest")).toEqual([[], []]);
+  });
 });

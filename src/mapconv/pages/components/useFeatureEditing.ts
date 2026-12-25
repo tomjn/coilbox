@@ -329,7 +329,8 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       dom.removeEventListener("pointerup", onUp);
       dom.removeEventListener("pointercancel", onCancel);
       window.removeEventListener("keydown", onKey, { capture: true });
-      removeBox();
+      // The rings of a drag would stay on the stage.
+      if (press) stop(press.pointer);
       dom.style.cursor = "";
       handle.controls.enabled = true;
     };

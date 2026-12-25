@@ -10,7 +10,6 @@ import { useCallback, useMemo, useRef, useState } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import {
-  copiesOfFeatures,
   deleteFeatures,
   isVent,
   movedCopies,
@@ -19,6 +18,7 @@ import {
   placeFeature,
   randomRot,
   turnFeatures,
+  withCopies,
 } from "../../featureEdits";
 import {
   type MapDoc,
@@ -106,7 +106,7 @@ export function useFeatureToolState({
     [picked, features.length],
   );
   const copies = useMemo(
-    () => (active ? copiesOfFeatures(features, selected, rule) : []),
+    () => (active ? withCopies(features, selected, rule) : []),
     [active, features, selected, rule],
   );
   const rings = useMemo<FeatureRings>(
@@ -114,7 +114,9 @@ export function useFeatureToolState({
       active
         ? {
             features: selected.map((i) => features[i]),
-            copies: copies.map(({ feature }) => feature),
+            copies: copies.flatMap(({ copies }) =>
+              copies.filter((f) => f !== null),
+            ),
           }
         : NO_RINGS,
     [active, selected, features, copies],
