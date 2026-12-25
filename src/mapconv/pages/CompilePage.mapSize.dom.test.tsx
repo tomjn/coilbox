@@ -746,17 +746,16 @@ describe("Map size", () => {
     ]);
   });
 
-  it("leaves what undo needs when a compile takes over another output folder", async () => {
+  it("stays in the project, with what undo needs, when the map goes to another's folder", async () => {
     await open();
     fireEvent.click(
       screen.getByRole("button", { name: "Compile into another project" }),
     );
-    await waitFor(() => expect(m.clean.mock.lastCall?.[0].folder).toBe("/x"));
+    await waitFor(() => expect(m.clean.mock.lastCall?.[0].folder).toBe("/m"));
     await waitFor(() => expect(field("West").disabled).toBe(false));
-    const opened = m.clean.mock.calls.length;
     await grow();
     await waitFor(() => expect(m.view.worldWidth).toBe(2048));
-    const texture = "/x/.ground/coilbox-ground-3072x1024.png";
+    const texture = "/m/.ground/coilbox-ground-3072x1024.png";
     m.resize.mockResolvedValue({ ...GROWN, files: { texture }, width: 3072 });
     await waitFor(() => expect(field("West").disabled).toBe(false));
     await grow();
@@ -767,7 +766,7 @@ describe("Map size", () => {
     );
     fireEvent.click(compile);
     await screen.findByText(/^Compiled at/);
-    expect(m.clean).toHaveBeenCalledTimes(opened);
+    expect(m.clean).toHaveBeenCalledTimes(1);
 
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));

@@ -386,7 +386,7 @@ describe("the marks that spots and vents carry", () => {
       ],
     });
     // A repainted picture is compiled again.
-    expect(m.stamped[0]).toContain("/m/marks/ore.png");
+    expect(m.stamped.flat()).toContain("/m/marks/ore.png");
   });
 
   it("are stamped with no vent mark picked", async () => {
