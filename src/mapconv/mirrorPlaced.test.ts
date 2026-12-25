@@ -26,6 +26,11 @@ const QUARTER: KeepRule = {
   keep: "northWest",
 };
 
+const NO_TILES = {
+  find: () => undefined,
+  sizeOf: () => ({ sizeX: 128, sizeZ: 128 }),
+};
+
 const square = (x: number, z: number) => [
   { x, z },
   { x: x + 100, z },
@@ -60,7 +65,7 @@ const doc = (): MapDoc => ({
 });
 
 describe("mirrorDoc under a left to right mirror", () => {
-  const made = mirrorDoc(doc(), WEST);
+  const made = mirrorDoc(doc(), WEST, NO_TILES);
 
   it("keeps the west, drops the east and puts copies in its place", () => {
     expect(made.metalSpots).toEqual([
@@ -80,12 +85,12 @@ describe("mirrorDoc under a left to right mirror", () => {
   });
 
   it("answers the same document once it is symmetric", () => {
-    expect(mirrorDoc(made, WEST)).toBe(made);
+    expect(mirrorDoc(made, WEST, NO_TILES)).toBe(made);
   });
 });
 
 describe("mirrorDoc under a quarter turn", () => {
-  const made = mirrorDoc(doc(), QUARTER);
+  const made = mirrorDoc(doc(), QUARTER, NO_TILES);
 
   it("keeps one quarter and turns it into the other three", () => {
     expect(made.metalSpots).toEqual([
@@ -142,6 +147,7 @@ describe("mirroring marks", () => {
         ],
       },
       WEST,
+      NO_TILES,
     );
     const turned = [{ picture: "a", x: 30, z: 4 }];
     expect(made.metalSpots.map((s) => s.marks)).toEqual([marks, turned]);
@@ -174,6 +180,7 @@ describe("mirrorDoc under every kind", () => {
         const made = mirrorDoc(
           { ...emptyMapDoc(), metalSpots: spots, features, groundMarks },
           rule,
+          NO_TILES,
         );
         expect(made.metalSpots).toEqual([
           ...kept(spots),

@@ -626,12 +626,12 @@ it("gives Compile the patches, and what the sea floor is painted for", async () 
   expect(given.paint.cover).toBeCloseTo(0.4);
 });
 
-it("cannot be made symmetric with a patch", async () => {
+it("can be made symmetric with a patch", async () => {
   m.doc = { symmetry: "eastWest", patches: [patch("a")] };
   await setup();
   fireEvent.click(button(/^Symmetry/));
   const make = await screen.findByRole<HTMLButtonElement>("button", {
     name: "Make symmetric",
   });
-  expect(make.disabled).toBe(true);
+  await waitFor(() => expect(make.disabled).toBe(false));
 });

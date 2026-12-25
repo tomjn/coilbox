@@ -3,14 +3,42 @@
  * side stays, the rest goes, and mirrored copies of the kept ones take its
  * place. `keptSide` ranks a point the way `mirror.rs` ranks a pixel, so a thing
  * and the ground under it are on the same side.
+ *
+ * A terrain tile or a patch goes by its middle (issue #6643). One that reaches over the axis
+ * stays as it is, without the copies that would cover part of it.
  */
 
 import type { MirrorKeep } from "./bindings";
 import { sideNames } from "./boxEdits";
-import type { MapDoc, MapPoint, Mark, StartBox } from "./mapDoc";
+import type {
+  MapDoc,
+  MapFeature,
+  MapPatch,
+  MapPoint,
+  Mark,
+  PlacedTile,
+  StartBox,
+} from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import { copiedThing, symmetryCopies } from "./placedCopies";
+import { foldedPatch, overlap as patchesOverlap } from "./patchEdits";
+import {
+  clearCopies,
+  copiedArea,
+  copiedThing,
+  type PlacedCopy,
+  symmetryCopies,
+} from "./placedCopies";
 import { copyFolds, mirrored, placesOf, type Symmetry } from "./symmetry";
+import {
+  laid,
+  newIds,
+  overlap,
+  sameKey,
+  type TileWorld,
+  withTiles,
+} from "./tileEdits";
+import { TILE_GRID, type TileArea } from "./tileGround";
+import { combined, wayOf } from "./tileTurn";
 
 /** The sides, halves or quarters each kind can keep, the default first. */
 export function sidesOf(symmetry: Symmetry): readonly MirrorKeep[] {
@@ -51,22 +79,172 @@ const SIDE: Record<MirrorKeep, (a: number, b: number) => number> = {
   southEast: (a, b) => a + b,
 };
 
-/** Whether `p` is the member of its own orbit that is kept. */
-export function keptSide(p: MapPoint, rule: KeepRule): boolean {
+/** Whether `p` is kept and not one of `others`, which are the places of its copies. */
+function outranks(
+  p: MapPoint,
+  others: readonly MapPoint[],
+  rule: KeepRule,
+): boolean {
   const rank = (q: MapPoint) => {
     const a = q.x - rule.worldWidth / 2;
     const b = q.z - rule.worldHeight / 2;
     return [SIDE[rule.keep](a, b), -b, -a];
   };
   const mine = rank(p);
-  return copyFolds(rule.symmetry, rule.worldWidth, rule.worldHeight).every(
-    (fold) => {
-      const other = rank(fold(p));
-      const at = other.findIndex((v, i) => v !== mine[i]);
-      return at < 0 || other[at] < mine[at];
-    },
+  return others.every((one) => {
+    const other = rank(one);
+    const at = other.findIndex((v, i) => v !== mine[i]);
+    return at < 0 || other[at] < mine[at];
+  });
+}
+
+/** Whether `p` is the member of its own orbit that is kept. */
+export const keptSide = (p: MapPoint, rule: KeepRule): boolean =>
+  outranks(
+    p,
+    copyFolds(rule.symmetry, rule.worldWidth, rule.worldHeight).map((fold) =>
+      fold(p),
+    ),
+    rule,
+  );
+
+interface Copied<T> {
+  thing: T;
+  copy: PlacedCopy;
+}
+
+/**
+ * Whether a tile or a patch stays, which goes by its middle, and its copies. `over` are those
+ * that would lie over it or over another copy.
+ */
+function copiesOfKept<T extends MapPoint>(
+  own: T,
+  rule: KeepRule,
+  copied: (own: T, copy: PlacedCopy) => T,
+  middleOf: (one: T) => MapPoint,
+  overlap: (a: T, b: T) => boolean,
+): { stays: boolean; clear: Copied<T>[]; over: Copied<T>[] } {
+  const { symmetry, worldWidth, worldHeight } = rule;
+  const all = symmetryCopies(symmetry, worldWidth, worldHeight).map((copy) => ({
+    thing: copied(own, copy),
+    copy,
+  }));
+  const free = clearCopies(
+    own,
+    all.map(({ thing }) => thing),
+    symmetry,
+    overlap,
+  );
+  return {
+    stays: outranks(middleOf(own), free.map(middleOf), rule),
+    clear: all.filter(({ thing }) => free.includes(thing)),
+    over: all.filter(({ thing }) => !free.includes(thing)),
+  };
+}
+
+/** Whether an area has some of the kept side of the map under it. */
+function hasKept({ x, z, sizeX, sizeZ }: TileArea, rule: KeepRule): boolean {
+  const middles = (from: number, size: number, side: number) =>
+    Array.from(
+      { length: size / TILE_GRID },
+      (_, n) => from + (n + 0.5) * TILE_GRID,
+    ).filter((at) => at > 0 && at < side);
+  const rows = middles(z, sizeZ, rule.worldHeight);
+  return middles(x, sizeX, rule.worldWidth).some((x) =>
+    rows.some((z) => keptSide({ x, z }, rule)),
   );
 }
+
+const areaKey = ({ x, z, sizeX, sizeZ }: TileArea) =>
+  `${x} ${z} ${sizeX} ${sizeZ}`;
+
+/** The id of a copy of a tile, and what made it. */
+interface TileCopy {
+  id: string;
+  copy: PlacedCopy;
+}
+
+/**
+ * The tiles of the kept side, each with its copies right after it, and what those are by the
+ * id of their tile. The ground of a Fill has no holes, so what its tiles have on the kept
+ * side is copied where they reach over the axis too, under everything else. A copy that is
+ * there already is not made again, so doing this twice is the same as once.
+ */
+export function mirroredTiles(
+  tiles: readonly PlacedTile[],
+  rule: KeepRule,
+  sizeOf: TileWorld["sizeOf"],
+  id: () => string,
+): { tiles: PlacedTile[]; copies: Map<string, TileCopy[]> } {
+  const copies = new Map<string, TileCopy[]>();
+  const under: PlacedTile[] = [];
+  const next = tiles.flatMap((tile) => {
+    const { sizeX, sizeZ, guessed } = sizeOf(tile);
+    // Nothing says where it ends.
+    if (guessed) return [tile];
+    const area: TileArea = { x: tile.x, z: tile.z, sizeX, sizeZ };
+    const found = copiesOfKept(
+      area,
+      rule,
+      copiedArea,
+      (one) => ({ x: one.x + one.sizeX / 2, z: one.z + one.sizeZ / 2 }),
+      overlap,
+    );
+    const fills = !!tile.fill && !found.stays && hasKept(area, rule);
+    if (!found.stays && !fills) return [];
+    const made: TileCopy[] = [];
+    const put = ({ thing: { x, z }, copy }: Copied<TileArea>) => {
+      const way = combined(wayOf(tile), copy.way);
+      const other = { ...laid(tile, { x, z, way }), id: id() };
+      made.push({ id: other.id, copy });
+      return other;
+    };
+    const beside = found.clear.map(put);
+    if (tile.fill)
+      under.push(
+        ...found.over
+          .filter(({ thing }) => areaKey(thing) !== areaKey(area))
+          .map(put),
+      );
+    copies.set(tile.id, made);
+    if (fills) under.push(tile, ...beside);
+    return fills ? [] : [tile, ...beside];
+  });
+  const all = [...under, ...next];
+  const last = new Map(all.map((tile, at) => [sameKey(tile), at]));
+  // Nobody would see one that has the same tile over it.
+  const seen = all.filter(
+    (tile, at) => at >= under.length || last.get(sameKey(tile)) === at,
+  );
+  const left = new Set(seen.map(({ id }) => id));
+  for (const [of, made] of copies)
+    copies.set(
+      of,
+      made.filter(({ id }) => left.has(id)),
+    );
+  return { tiles: seen, copies };
+}
+
+/** The patches of the kept side, each with its copies right after it. */
+const mirroredPatches = (
+  patches: readonly MapPatch[],
+  rule: KeepRule,
+): MapPatch[] =>
+  patches.flatMap((patch) => {
+    const found = copiesOfKept(
+      patch,
+      rule,
+      (own, { at, way }) => foldedPatch(own, at, way),
+      ({ x, z }) => ({ x, z }),
+      patchesOverlap,
+    );
+    if (!found.stays) return [];
+    const copies = found.clear.map(({ thing }) => ({
+      ...thing,
+      id: crypto.randomUUID(),
+    }));
+    return [patch, ...copies];
+  });
 
 /** The kept entries of `list` and the copies of each, as `copies` makes them. */
 function mirroredList<T extends MapPoint>(
@@ -153,7 +331,11 @@ function mirroredBoxes(boxes: StartBox[], rule: KeepRule): StartBox[] {
 
 /** The document with everything placed made symmetric, or `doc` itself when
  *  that changes nothing. */
-export function mirrorDoc(doc: MapDoc, rule: KeepRule): MapDoc {
+export function mirrorDoc(
+  doc: MapDoc,
+  rule: KeepRule,
+  world: Pick<TileWorld, "find" | "sizeOf">,
+): MapDoc {
   const copies = symmetryCopies(
     rule.symmetry,
     rule.worldWidth,
@@ -165,15 +347,51 @@ export function mirrorDoc(doc: MapDoc, rule: KeepRule): MapDoc {
     placesOf(thing, copies, (one) => one.at(thing)).map(({ fold }) =>
       copiedThing(thing, fold),
     );
+  const placed = doc.tiles ?? [];
+  const { tiles, copies: tileCopies } = mirroredTiles(
+    placed,
+    rule,
+    world.sizeOf,
+    newIds(doc),
+  );
+  const tileOf = new Map(placed.map((tile) => [tile.id, tile]));
+  const kept = new Set(tiles.map(({ id }) => id));
+  const isTiles = ({ tile }: MapFeature) =>
+    tile !== undefined && tileOf.has(tile);
+  // A copied tile brings its features, but for those of a tile that cannot be read.
+  const ofTiles = doc.features.filter(isTiles).flatMap((feature) => {
+    const tile = tileOf.get(feature.tile ?? "");
+    if (!tile || !kept.has(tile.id)) return [];
+    if (world.find(tile.set, tile.tile)) return [feature];
+    const copied = (tileCopies.get(tile.id) ?? []).map(({ id, copy }) => ({
+      ...copiedThing(feature, copy),
+      tile: id,
+    }));
+    return [feature, ...copied];
+  });
   const next: MapDoc = {
     ...doc,
     metalSpots: mirroredList(doc.metalSpots, rule, copy),
-    features: mirroredList(doc.features, rule, copy),
+    features: [
+      ...mirroredList(
+        doc.features.filter((one) => !isTiles(one)),
+        rule,
+        copy,
+      ),
+      ...ofTiles,
+    ],
     ...(doc.groundMarks && {
       groundMarks: mirroredList(doc.groundMarks, rule, copy),
     }),
     startBoxes: mirroredBoxes(doc.startBoxes, rule),
+    ...(doc.patches && { patches: mirroredPatches(doc.patches, rule) }),
   };
+  if (placed.length > 0)
+    return withTiles({ ...next, tiles }, tiles, {
+      ...world,
+      width: rule.worldWidth,
+      height: rule.worldHeight,
+    });
   return JSON.stringify(next) === JSON.stringify(doc) ? doc : next;
 }
 

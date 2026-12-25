@@ -120,7 +120,7 @@ On a map imported from Total Annihilation the picture on the sea floor is painte
 
 A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png` and leaves your own files as they are. It does not use your mip levels on a map with patches, because they do not show them.
 
-Cut a tile takes the ground with its patches, as you see it. Make symmetric does not work with patches yet, so it is off on a map that has one.
+Cut a tile takes the ground with its patches, as you see it.
 
 ### Metal
 
@@ -193,7 +193,7 @@ A project keeps its own copy of each tile it uses. Removing a set does not chang
 - Where two tiles overlap, Bring to front and Send to back choose which one shows.
 - With a symmetry set and Mirror what I place turned on, the copies follow every change.
 
-Make symmetric does not work on a map with terrain tiles. Set the symmetry before you place them.
+If you placed tiles before you set a symmetry, use Make symmetric to copy those of one side to the others.
 
 #### Height
 
@@ -213,7 +213,7 @@ A pink line on the map marks a join that does not fit, and the list of problems 
 
 #### Fill the map
 
-Fill the map covers the whole map with the tile you chose and the others of its kind, under the tiles you placed. All the edges of the tile must be at one height. Filled ground counts as empty when you look for tiles that fit.
+Fill the map covers the whole map with the tile you chose and the others of its kind, under the tiles you placed. All the edges of the tile must be at one height. With a symmetry set and Mirror what I place turned on, the ground of one side is the mirror image or the turned copy of the other. Turn it off to fill the map without that. Filled ground counts as empty when you look for tiles that fit.
 
 #### Match map to these tiles
 
@@ -349,6 +349,8 @@ Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at
 With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
+
+Terrain tiles and patches go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. One that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles and the patches as they will be. The features, metal spots and start positions move when you select Keep. One undo takes all of it back.
 
 ### The action bar
 

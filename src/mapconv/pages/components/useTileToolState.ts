@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { mcCopyTile, type TileEdges, type TileInfo } from "../../bindings";
+import { fillMap } from "../../fillMap";
 import type { MapDoc, MapPoint, PlacedTile } from "../../mapDoc";
 import type { Symmetry } from "../../symmetry";
 import { DEFAULT_BLEND } from "../../tileBlend";
@@ -18,7 +19,6 @@ import {
   copiesWith,
   deleteTiles,
   draggedTiles,
-  fillMap,
   hasLevelEdges,
   moveTiles,
   placeTile,
