@@ -21,6 +21,15 @@ vi.mock("./bindings", async (original) => ({
   },
 }));
 
+/** What runs when the app is asked to close. */
+const closing = new Set<() => unknown>();
+vi.mock("@/lib/beforeExit", () => ({
+  onBeforeExit: (flush: () => unknown) => {
+    closing.add(flush);
+    return () => closing.delete(flush);
+  },
+}));
+
 const { emptyMapDoc, parseMapDoc } = await import("./mapDoc");
 const { useMapDoc } = await import("./useMapDoc");
 
@@ -64,6 +73,16 @@ describe("useMapDoc", () => {
     expect(writes).toHaveBeenCalledTimes(1);
     expect(saved().metalSpots[0].x).toBe(2);
     expect(result.current.error).toBeNull();
+  });
+
+  it("saves a change made just before the app closes (#6637)", async () => {
+    const { result } = renderHook(() => useMapDoc("/p"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => {
+      result.current.change(withSpot(1));
+    });
+    for (const flush of closing) await act(async () => flush());
+    expect(saved().metalSpots[0].x).toBe(1);
   });
 
   it("undoes to the earlier document and redoes it, saving each", async () => {

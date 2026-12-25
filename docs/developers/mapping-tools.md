@@ -17,7 +17,7 @@ Mapping tools now appears in the sidebar, with Projects and Decompile under it. 
 
 ## Projects
 
-Mapping tools > Projects opens Mapping projects, the list of your maps. Every map you make, open or decompile is added here, so you can come back to it.
+Mapping tools > Projects opens Mapping projects, the list of your maps. Every map you make, open or decompile is added here, so you can come back to it. Open brings a map back with the settings you left it with, compiled or not.
 
 At the top:
 

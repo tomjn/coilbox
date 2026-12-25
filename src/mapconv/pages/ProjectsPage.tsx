@@ -24,6 +24,7 @@ import { usePreferredTarget } from "@/play/config";
 import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
 import { mcOpenPath } from "../bindings";
 import { getImageInfo } from "../imageCache";
+import { useHasKeptForm } from "../projectMapinfo";
 import { type MapProject, useMapProjects } from "../projects";
 import {
   type NewProject,
@@ -41,6 +42,7 @@ import {
 export default function ProjectsPage() {
   const { t } = useLingui();
   const { projects, upsertProject, removeProject } = useMapProjects();
+  const hasKeptForm = useHasKeptForm();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -62,6 +64,30 @@ export default function ProjectsPage() {
       multiple: false,
     });
     if (typeof picked !== "string") return;
+    // One that is listed stays the project it is, and moves to the front.
+    const listed =
+      projects.find((p) => p.folderPath === picked) ??
+      projects.find((p) => p.outDir === picked);
+    if (listed) {
+      upsertProject({
+        folderPath: listed.folderPath,
+        name: listed.name,
+        kind: listed.kind,
+      });
+      return;
+    }
+    // One made with New project that was removed from the list.
+    const outDir = joinPath(picked, "maps");
+    if (hasKeptForm(outDir)) {
+      upsertProject({
+        folderPath: picked,
+        name: basename(picked),
+        kind: "compile",
+        previewPath: joinPath(picked, "texture.png"),
+        outDir,
+      });
+      return;
+    }
     upsertProject({
       folderPath: picked,
       name: basename(picked),
@@ -270,7 +296,8 @@ export default function ProjectsPage() {
 /**
  * The navigation state the Compile page seeds itself from. A project with
  * remembered options restores the whole form. A decompiled folder reuses the
- * Decompile to Recompile path, which seeds the texture from the folder.
+ * Decompile to Recompile path, which seeds the texture from the folder. Both
+ * are only for a folder the page has kept no settings for.
  */
 function projectState(p: MapProject) {
   return p.kind === "compile" && p.compileOpts
@@ -279,7 +306,7 @@ function projectState(p: MapProject) {
         seedOpts: p.compileOpts,
         seedOutDir: p.outDir ?? p.folderPath,
       }
-    : { openProject: true, recompileDir: p.folderPath };
+    : { openProject: true, recompileDir: p.outDir ?? p.folderPath };
 }
 
 /** A card that starts a project, in its own row above the projects. */
