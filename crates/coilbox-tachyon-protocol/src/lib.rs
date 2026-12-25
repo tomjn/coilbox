@@ -116,6 +116,3 @@ pub fn parse_frame(raw: &str) -> TachyonMessage {
         },
     }
 }
-
-#[cfg(test)]
-mod tests;

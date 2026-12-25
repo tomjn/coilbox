@@ -1,4 +1,5 @@
-use super::*;
+use coilbox_tachyon_protocol::*;
+use serde::Serialize;
 
 /// Reads back what a variant serialises to, so a test can compare against the
 /// frame it came from without caring about key order.

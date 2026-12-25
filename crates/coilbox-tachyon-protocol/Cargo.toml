@@ -5,6 +5,11 @@ description = "Pure, IO-free Tachyon lobby protocol types: the vendored JSON Sch
 edition = "2021"
 license = "MIT"
 
+# The tests are in tests/tachyon. A unit test in src/ would not run.
+[lib]
+test = false
+doctest = false
+
 [dependencies]
 regress = "0.12"
 serde = { workspace = true }
