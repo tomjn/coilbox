@@ -14,18 +14,17 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use coilbox_portable::valid_id;
-use image::DynamicImage;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
-use crate::project::write_png;
 use crate::sidecar::CompileOpts;
 use crate::ta_water::{slope_light, Paint, Shows};
 use crate::tile_blend::{self, Amounts, Colours, Edge, Heights, Keep, Near};
 use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
 use crate::tile_turn::Way;
-use crate::Cancel;
+use crate::{patch_ground, Cancel};
 
 /// The heightmap that Compile reads when there are tiles, in the project's folder.
 pub const HEIGHT_FILE: &str = "coilbox-tiles-height.png";
@@ -42,7 +41,7 @@ pub const GROUND_FILE: &str = "coilbox-tiles-ground.png";
 pub(crate) const RECORD_FILE: &str = "coilbox-tiles.json";
 
 /// Raise this when the same project would give other files than before.
-const VERSION: u32 = 4;
+const VERSION: u32 = 5;
 
 /// The pixels of a side of a square.
 pub(crate) const SQUARE: usize = GRID as usize;
@@ -59,9 +58,6 @@ const PALETTE: usize = 256;
 
 /// Squares painted at once, which is 12 MB of them.
 const AT_ONCE: usize = 256;
-
-/// Under this alpha `mapcompile` makes a pixel clear.
-const SOLID: u8 = 128;
 
 mod cut;
 pub(crate) use cut::{cut, Area, Painted, Piece, Source};
@@ -146,6 +142,10 @@ pub struct Placed {
     /// [`tile_blend::WIDTHS`], and 0 for not at all.
     #[serde(default)]
     pub blend: u32,
+    /// The patches over the tiles. What is under water is painted for the heights that these
+    /// leave, and [`write_heights`] writes those.
+    #[serde(default)]
+    pub patches: Option<patch_ground::Placed>,
 }
 
 impl Placed {
@@ -158,6 +158,27 @@ impl Placed {
                 self.blend,
                 tile_blend::WIDTHS
             ))
+        }
+    }
+
+    /// The patches, where their heights change what the ground of the tiles is painted for.
+    fn painted_over(&self) -> Option<&patch_ground::Placed> {
+        let patches = self.patches.as_ref()?;
+        (self.paint.is_some() && patches.have_heights()).then_some(patches)
+    }
+
+    /// The heights of the ground with its tiles, `words` on `range`, with those of the
+    /// patches.
+    fn raise(
+        &self,
+        words: Vec<u16>,
+        land: &Land,
+        range: (f64, f64),
+        cancel: &Cancel,
+    ) -> Result<(Vec<u16>, (f64, f64)), String> {
+        match &self.patches {
+            Some(patches) => patches.raise(words, land.samples(), range, cancel),
+            None => Ok((words, range)),
         }
     }
 }
@@ -470,67 +491,6 @@ pub(crate) fn height_of(word: u16, (low, high): (f64, f64)) -> f64 {
     low + f64::from(word) / 65535.0 * (high - low)
 }
 
-/// The ground picture, for tiles to be drawn on.
-struct Ground {
-    size: (u32, u32),
-    /// The column and row of the map's square that is in its north west corner.
-    corner: (usize, usize),
-    /// 4 where the author's picture can have holes, and otherwise 3.
-    channels: usize,
-    pixels: Vec<u8>,
-}
-
-impl Ground {
-    fn new(picture: DynamicImage) -> Self {
-        let size = (picture.width(), picture.height());
-        let (channels, pixels) = if picture.color().has_alpha() {
-            let picture = picture.into_rgba8();
-            if picture.pixels().any(|pixel| pixel[3] >= SOLID) {
-                (4, picture.into_raw())
-            } else {
-                // `mapcompile` reads a picture that is clear everywhere as solid, but
-                // beside a tile this one would be holes.
-                (3, DynamicImage::from(picture).into_rgb8().into_raw())
-            }
-        } else {
-            (3, picture.into_rgb8().into_raw())
-        };
-        Self {
-            size,
-            corner: (0, 0),
-            channels,
-            pixels,
-        }
-    }
-
-    /// Puts the picture of a square, three bytes a pixel, at this column and row.
-    fn put(&mut self, (column, row): (usize, usize), square: &[u8]) {
-        let (column, row) = (column - self.corner.0, row - self.corner.1);
-        let stride = self.size.0 as usize * self.channels;
-        let left = column * SQUARE * self.channels;
-        for (line, pixels) in square.as_chunks::<{ SQUARE * 3 }>().0.iter().enumerate() {
-            let out = &mut self.pixels[(row * SQUARE + line) * stride + left..];
-            let out = out[..SQUARE * self.channels].chunks_exact_mut(self.channels);
-            for (out, pixel) in out.zip(pixels.as_chunks::<3>().0) {
-                out[..3].copy_from_slice(pixel);
-                out[3..].fill(255);
-            }
-        }
-    }
-
-    fn write(&self, path: &Path, cancel: &Cancel) -> Result<(), String> {
-        let colour = if self.channels == 4 {
-            png::ColorType::Rgba
-        } else {
-            png::ColorType::Rgb
-        };
-        write_png(path, self.size, colour, png::BitDepth::Eight, |y, row| {
-            row.copy_from_slice(&self.pixels[y as usize * row.len()..][..row.len()]);
-            cancel.check()
-        })
-    }
-}
-
 /// The ground under the map's water, and what it is painted for.
 struct Floor<'a> {
     paint: &'a Paint,
@@ -539,6 +499,8 @@ struct Floor<'a> {
     heights: Vec<f32>,
     /// The light on the slope at each sample.
     slopes: Vec<f32>,
+    /// How far apart two heights are that differ by one in their words.
+    step: f32,
 }
 
 impl<'a> Floor<'a> {
@@ -552,17 +514,24 @@ impl<'a> Floor<'a> {
             columns,
             slopes: slope_light(columns, &heights),
             heights,
+            step: ((range.1 - range.0).abs() / 65535.0) as f32,
         }
     }
 
     /// Paints what is under water of a square's picture, which is of the tile `found`.
     ///
-    /// What is under the tile's own sea too shows that sea. Its land shows as it is, for
-    /// the water to tint, or a green field put in the sea would look dry.
+    /// What is under the tile's own sea too shows that sea. With no kind of sea it is the
+    /// ground itself, and stays as the author's own does. The tile's land shows as it is,
+    /// for the water to tint, or a green field put in the sea would look dry.
     fn paint(&self, shown: &Shown, found: &Found, picture: &mut [u8]) {
-        let own_sea = found.own_sea().map(|sea| sea as f32);
+        let own_level = found.own_level() as f32;
+        let has_sea = found.tile.sea.is_some();
         self.under_water(shown.on_map, picture, |height, slope, pixel| {
-            let shows = if own_sea.is_some_and(|sea| height <= sea) {
+            // The word for ground at the water's level can stand for a step above or below it.
+            if !has_sea && (height < own_level - self.step || height > -self.step) {
+                return;
+            }
+            let shows = if has_sea && height <= own_level {
                 Shows::Sea
             } else {
                 Shows::Land
@@ -846,10 +815,14 @@ impl<'a> Found<'a> {
         })
     }
 
-    /// Where the tile's own sea level is on the map, in elmos above the map's.
+    /// Where the water that the tile was made for is on the map, in elmos above the map's.
+    fn own_level(&self) -> f64 {
+        self.placed.height - self.tile.base_height
+    }
+
+    /// The same for a tile whose picture shows a sea.
     fn own_sea(&self) -> Option<f64> {
-        let sea = self.placed.height - self.tile.base_height;
-        self.tile.sea.as_ref().map(|_| sea)
+        self.tile.sea.as_ref().map(|_| self.own_level())
     }
 }
 
@@ -876,6 +849,9 @@ struct MadeFrom<'a> {
     blend: u32,
     range: (f64, f64),
     noclamp: bool,
+    /// Those with heights change the depth that the ground is painted for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    patches: Option<&'a [patch_ground::Patch]>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -940,6 +916,10 @@ pub fn apply(
         let stamp = stamp(&path)?;
         files.insert(path, stamp);
     }
+    let over = placed.painted_over();
+    if let Some(patches) = over {
+        patches.stamp_files(&mut files)?;
+    }
     let made_from = serde_json::to_string(&MadeFrom {
         version: VERSION,
         sources: &sources,
@@ -949,6 +929,7 @@ pub fn apply(
         blend: placed.blend,
         range,
         noclamp: opts.noclamp,
+        patches: over.map(|patches| patches.patches.as_slice()),
     })
     .map_err(|e| e.to_string())?;
 
@@ -1027,6 +1008,7 @@ pub fn write_heights(
     let land = Land::new(&found, size)?;
     let (words, range) =
         land.heights(placed, &found, source, range, noclamp, &Cancel::default())?;
+    let (words, range) = placed.raise(words, &land, range, &Cancel::default())?;
     let partial = path.with_extension("partial");
     land.save_heights(&partial, &words)
         .and_then(|()| put(&partial, &path))
@@ -1162,8 +1144,16 @@ fn write(
     let land = Land::new(found, size)?;
     let (words, range) = land.heights(placed, found, heightmap, range, noclamp, cancel)?;
 
-    let floor = placed.paint.as_ref();
-    let floor = floor.map(|paint| Floor::new(paint, land.owners.columns(), &words, range));
+    let raised = placed
+        .painted_over()
+        .map(|patches| patches.raise(words.clone(), land.samples(), range, cancel))
+        .transpose()?;
+    let floor = placed.paint.as_ref().map(|paint| {
+        let (words, range) = raised
+            .as_ref()
+            .map_or((&words, range), |(words, range)| (words, *range));
+        Floor::new(paint, land.owners.columns(), words, range)
+    });
 
     let mut ground = Ground::new(
         crate::open_image(picture)

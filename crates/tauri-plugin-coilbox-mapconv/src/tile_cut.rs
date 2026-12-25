@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::heightmap::{self, Convert};
+use crate::patch_ground::{self, Patch};
 use crate::sidecar::CompileOpts;
 use crate::ta_water::Paint;
 use crate::tile_blend::{fall, lifted};
@@ -39,6 +40,9 @@ pub struct Cut {
     area: Area,
     #[serde(default)]
     tiles: Vec<PlacedTile>,
+    /// Those over the tiles.
+    #[serde(default)]
+    patches: Vec<Patch>,
     #[serde(default)]
     blend: u32,
     /// What the map's water has the sea floor painted for, by the page's settings.
@@ -48,6 +52,9 @@ pub struct Cut {
     /// floor as it was.
     #[serde(default)]
     matched: bool,
+    /// Whether the author says that the tile has no sea.
+    #[serde(default)]
+    no_sea: bool,
     /// The pictures on the ground that belong to no feature and no metal spot.
     #[serde(default)]
     marks: Vec<vent_mark::Mark>,
@@ -82,7 +89,7 @@ pub struct Seen {
     highest: f64,
     /// How far the highest place on the edges is above the lowest, in elmos.
     edges: f64,
-    /// Whether the picture of what is under water is a sea.
+    /// Whether what is under water can be a sea in the picture, which the author may deny.
     sea: bool,
     /// The sea of a tile that shows in the piece.
     tile_sea: Option<String>,
@@ -127,6 +134,8 @@ pub struct Saved {
 
 struct Piece {
     ground: tile_ground::Piece,
+    /// Whether the tile can have a kind of sea.
+    sea: bool,
     /// What the map's sea floor was painted for.
     paint: Option<Paint>,
     painted_light: bool,
@@ -265,7 +274,12 @@ impl Cut {
             sets.join(set).join(tile_set::SET_FILE)
         });
         let sea = self.folder.join(ta_marks::FOLDER).join(ta_marks::SEA_FILE);
+        let patches = self.patches.iter();
+        let patches = patches
+            .flat_map(|patch| std::iter::once(&patch.picture).chain(&patch.heights))
+            .map(|path| self.folder.join(path));
         own.chain(sets)
+            .chain(patches)
             .chain([sea])
             .map(crate::file_stamp)
             .collect()
@@ -289,11 +303,18 @@ impl Cut {
             Some(sea) => (Painted::All(sea.paint), sea.of_sea),
             None => (self.painted(), Default::default()),
         };
+        let folder = self.folder.to_string_lossy().into_owned();
         let placed = Placed {
-            folder: self.folder.to_string_lossy().into_owned(),
+            folder: folder.clone(),
             tiles: self.tiles.clone(),
             paint: None,
             blend: self.blend,
+            // The paint is that of `painted`.
+            patches: Some(patch_ground::Placed {
+                folder,
+                patches: self.patches.clone(),
+                paint: None,
+            }),
         };
         let source = Source {
             picture: &picture,
@@ -302,6 +323,7 @@ impl Cut {
             noclamp: opts.noclamp,
             placed: &placed,
             painted: &painted,
+            kept: self.no_sea.then_some(self.paint.as_ref()),
             marks: &self.marks,
             of_sea,
         };
@@ -315,6 +337,7 @@ impl Cut {
         Ok(Piece {
             painted_light: self.folder.join(ta_marks::FOLDER).is_dir()
                 || ground.tiles.iter().any(|tile| tile.painted_light),
+            sea: ground.sea && !self.no_sea,
             ground,
             paint: painted.paint().cloned(),
             features,
@@ -372,7 +395,7 @@ impl Piece {
             &self.ground.words,
             self.ground.picture.width() as usize / 8 + 1,
             self.ground.range,
-            self.ground.sea,
+            self.sea,
             shape,
         )
     }
@@ -387,7 +410,7 @@ impl Piece {
         name: &str,
         wanted: &Wanted,
     ) -> Result<Saved, String> {
-        let sea = wanted.sea.clone().filter(|_| self.ground.sea);
+        let sea = wanted.sea.clone().filter(|_| self.sea);
         // Read before anything is written, so that a picture that is not there leaves the
         // set as it was.
         let (mut features, marks) = if wanted.features {

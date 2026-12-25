@@ -91,6 +91,7 @@ The numbered markers are the start positions. With the Select tool, drag a marke
 The tool rail picks what a click or drag on the stage does. Each tool except Select opens its own panel at the top of the panel on the right.
 
 - Select turns the view, and lets you drag start positions.
+- Patches puts your own pictures on parts of the ground. See [Patches](#patches).
 - Metal places, moves and deletes metal spots. See [Metal](#metal).
 - Features places, scatters and imports trees, rocks and other features. See [Features](#features).
 - Start boxes draws the areas each team starts in. See [Start boxes](#start-boxes).
@@ -98,6 +99,28 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 - Sun sets the light direction. Drag left or right to turn the sun around the map, and up or down to raise or lower it. You can also type a Direction and Height in degrees.
 
 Undo and redo at the top of the rail take back what you did with the tools. Ctrl+Z and Ctrl+Shift+Z do the same. On a Mac, use Cmd. Min height, Max height and the Sea level slider are not part of undo.
+
+### Patches
+
+A patch is a picture of your own on part of the ground, such as a road or a repainted crater. It works on any map project. On its own it changes only how the ground looks, and with a heightmap it changes the height of the ground too.
+
+1. Select the Patches tool and then Add picture. The picture can be a PNG, BMP, TGA, JPEG or TIFF. It goes where you are looking, at one pixel for each elmo, or smaller if it is larger than the map.
+2. Drag the patch to move it. Press [ to turn it clockwise and ] to turn it the other way. The arrow keys nudge it, and Delete removes it.
+3. For exact values, type X, Z, Width, Depth, Angle in degrees and Blend width in the panel. X and Z are the middle of the patch. A turn keeps the middle where it is. Any other change of place or size puts the patch on whole elmos again.
+
+Where the picture is transparent, the ground under it shows. Blend width is how far in from its edges the patch fades into the ground. At 0 it has a hard edge.
+
+To change the height of the ground too, select the patch and then Add heightmap. Low and High are how far above the sea the darkest and the brightest points of the heightmap are, in elmos. They start as the map's Min height and Max height. The heightmap covers the whole patch, whatever its size in pixels. A 16 bit PNG gives the smoothest ground. Where the picture is transparent the ground keeps its height, and the heights fade over the Blend width as the picture does. A patch with heights moves in steps of 8 elmos, because heights are 8 elmos apart in the engine. The Sea level slider moves Low and High with the rest of the map. Remove heightmap gives the ground its own height back.
+
+If a patch goes above Max height or below Min height, Compile makes the map's range wider and leaves your fields as they are. The rest of the ground stays as high as it was. Compile writes the heights to `coilbox-patches-height.png`.
+
+The panel lists the patches with the top one first. The arrows beside a patch move it up or down. Every patch lies over every terrain tile, and marks at metal spots and vents are drawn over the patches.
+
+On a map imported from Total Annihilation the picture on the sea floor is painted for the map's water. Coilbox paints a patch for it too, so it looks like your picture on both sides of the shore. A very bright picture in deep water comes out darker, because the floor cannot be brighter than white. Where a patch with a heightmap raises or lowers a painted sea floor, your own ground keeps the paint of its old depth. You can see that where the patch fades out.
+
+A picture with more pixels than the map's ground picture is refused, because no more than that can show. Coilbox keeps a copy of each picture in `.patches/` in the project folder, which is not part of the map's package. If you delete a patch, its copy stays until you next open the project, so that undo works. Compile writes the ground with the patches to `coilbox-patches-ground.png` and leaves your own files as they are. It does not use your mip levels on a map with patches, because they do not show them.
+
+Cut a tile takes the ground with its patches, as you see it. Make symmetric does not work with patches yet, so it is off on a map that has one.
 
 ### Metal
 
@@ -202,11 +225,13 @@ Cut a tile makes a tile from the map you have open. Select it, then drag a squar
 
 - Tile set is the set it goes in, or New set.
 - World is the kind of land, such as Temperate.
-- Sea shows for a piece with a sea painted in its picture, and says what kind it is.
+- Sea shows when the square has ground under water on a map with a painted sea, and says what kind it is, or None.
 - Base height is the height the tile is placed by.
 - Level the edges brings the edges to one height, over the width you choose.
 - Include features keeps the trees, rocks and vents of the piece. A feature that only this map has is left out.
 - Light painted into the picture says that the picture has shadows in it.
+
+For Sea, choose the kind that the ground shows, and Compile paints the tile for the water of each map you place it on. Choose None for your own bare ground, which was not painted for the water. The tile then keeps the colours that Compile writes there, and looks as that ground would in the water of the other map. If a tile or a patch with a painted sea is in the same square, it stays painted for the map you cut it from.
 
 A tile has no metal spots.
 
@@ -230,12 +255,12 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Map info is the map's Name, Short name, Description, Author and Version, as lobbies show them.
 - Ground texture is the main texture, the compression type, the minimap and the mip levels. Make from the 3D view makes a 1024 pixel minimap from the stage, With features or without.
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads.
-- Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`.
+- Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
 - Source maps is the type map, vegetation map and features file.
 - Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
-- Map size adds ground at the sides of the map. See [Make the map larger](#make-the-map-larger).
+- Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller). It can also put a copy of the map beside it. See [Extend the map with a copy of itself](#extend-the-map-with-a-copy-of-itself).
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
-- Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles or patches. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
 - Start positions is where each team starts, in elmos.
 - Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
@@ -246,15 +271,17 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 
 The question mark beside a field explains it. Learn more opens the matching page of the Spring mapping wiki.
 
-### Make the map larger
+### Make the map larger or smaller
 
-Map size in the panel adds ground at any side of a map that you have already worked on. Everything on the map stays where it is on the ground: terrain tiles, metal spots, start positions, start boxes, features and marks.
+Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: terrain tiles, patches, metal spots, start positions, start boxes, features and marks.
 
 1. Open Map size.
-2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. The panel gives the new size, and the stage draws a line round it. The width and the height must each be an even number of units.
-3. Set the Ground height and Ground colour of the new ground, or leave them as they are. They start as the height and colour along the side you add to. If you add to more than one side, Other ground at each side gives each its own.
-4. Set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
+2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. The width and the height must each be an even number of units.
+3. If you add ground, set its Ground height and Ground colour, or leave them as they are. They start as the height and colour along the side you add to. If you add to more than one side, Other ground at each side gives each its own.
+4. If you add ground, set the Width of the slope. The new ground starts at the height of the old edge and reaches its own height over this distance. The old ground does not change.
 5. Select Apply.
+
+What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile or a patch stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
 
 If the map has a symmetry, sides that belong together change together. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
 
@@ -272,13 +299,40 @@ Some things cannot be moved. The panel lists them before you select Apply:
 
 Terrain tiles do not grow. If you covered the map with Fill, use Fill again to cover the new ground. That lays all the filled ground again, on the old part of the map too, so it can look different there. Tiles that you placed yourself stay.
 
-Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended.
+### Extend the map with a copy of itself
+
+Map size can fill the new ground with the map that is already there. You can build one half of a map and get the other half from it. The copy takes the ground, the heights, the metal, type and grass maps, terrain tiles, patches, metal spots, start positions, start boxes, features and marks. Your map stays as it is beside the copy.
+
+1. Open Map size and set New ground to Copy of the map.
+2. Choose the Side that the copy goes on.
+3. Choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff.
+4. Set the Gap between your map and the copy, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
+5. Look at the line on the stage. It goes round the new map, and another line shows where the copy begins.
+6. Select Apply.
+
+One undo takes all of it back. As with other changes of size, your own files are not changed, and you have to compile the map again.
+
+Apply sets Symmetry to match the new map: Left to right or Top to bottom for a mirrored copy, Half turn for a turned one, and None for a repeated one. Mirror what I place then works on both parts.
+
+The start positions of the copy come after yours. On a map with 4 teams, team 5 is the copy of team 1. A start position that you added and left empty is taken out, because the engine reads no team after it. The engine reads no more than 255.
+
+The gap has no terrain tiles. Place some there yourself, add a patch, or use Fill.
+
+The panel tells you about these before you select Apply:
+
+- A tile or patch that reaches over the edge lies on the copy too, and its copy lies on your map, under your own tiles and patches. A gap of 2 leaves room for the part that reaches over.
+- A tile that coilbox cannot read, and whose size it does not know, has no copy unless you choose Repeated as it is.
+- Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy. That is so for maps and tiles from Total Annihilation.
+
+With a gap of 0, a metal spot, feature, mark or start position on the edge itself is not doubled. What is off the map is not copied.
+
+Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended. The same happens at the new edge when you cut the map along such a join, because one of the two tiles is gone.
 
 ### Symmetry
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.
 
-With Mirror what I place on, the Metal, Features, Start boxes and Tiles tools put a copy on the other side of everything you place, move or delete. A tile that reaches over the axis gets no copy. Cut a tile takes only the square you drag.
+With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. Cut a tile takes only the square you drag.
 
 Make symmetric copies one side of the map onto the other. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 

@@ -167,6 +167,7 @@ vi.mock("../useCompileFeatures", () => {
     set: null,
     unmodelled: [],
     fromFiles: [],
+    inFeaturesFile: [],
     types: [],
     typesLoading: false,
     source: null,
@@ -557,6 +558,10 @@ describe("the tray", () => {
 });
 
 describe("cutting a tile", () => {
+  const ROAD = {
+    ...{ id: "p", name: "Road", picture: ".patches/road.png", x: 300, z: 300 },
+    ...{ sizeX: 128, sizeZ: 64, angle: 0, blend: 0 },
+  };
   const AREA = { x: 128, z: 256, sizeX: 512, sizeZ: 256 };
   const SEEN: CutSeen = {
     picture: "a.png",
@@ -600,6 +605,7 @@ describe("cutting a tile", () => {
         { picture: "lost", x: 1, z: 1 },
       ],
       markPictures: { scar: ".marks/scar.png" },
+      patches: [ROAD],
     };
     const drawer = await start({ features: 1, leftOut: 12 });
     expect(m.cut.mock.lastCall?.[0]).toMatchObject({
@@ -611,6 +617,7 @@ describe("cutting a tile", () => {
         matched: false,
         marks: [{ picture: ".marks/scar.png", x: 9, z: 8 }],
         features: [{ name: "tree", x: 200, z: 300 }],
+        patches: [ROAD],
       },
       shape: { base: null, level: 0 },
     });
@@ -675,6 +682,38 @@ describe("cutting a tile", () => {
     });
     expect(name.value).toBe("Pool");
     expect(button("Save tile").disabled).toBe(false);
+  });
+
+  it("cuts the ground as it is for a tile with no sea", async () => {
+    const drawer = await start({ sea: true, world: "Lush" });
+    const sea = () => drawer.getByRole("combobox", { name: "Sea" });
+    const sent = () => m.cut.mock.lastCall?.[0].cut.noSea;
+    const pick = async (name: string) => {
+      fireEvent.keyDown(sea(), { key: "Enter" });
+      fireEvent.click(await screen.findByRole("option", { name }));
+    };
+    expect(sea().textContent).toBe("Water");
+    expect(sent()).toBe(false);
+    await pick("None");
+    await waitFor(() => expect(sent()).toBe(true));
+    expect(sea().textContent).toBe("None");
+
+    type("Name", "Bay");
+    type("Name of the new set", "Bays");
+    m.saveCut.mockRejectedValue(new Error("The disk is full."));
+    await waitFor(() => expect(button("Save tile").disabled).toBe(false));
+    fireEvent.click(button("Save tile"));
+    await drawer.findByText("The disk is full.");
+    const none = m.saveCut.mock.lastCall?.[0];
+    expect(none?.cut.noSea).toBe(true);
+    expect(none?.wanted.sea).toBeUndefined();
+
+    await pick("Lava");
+    await waitFor(() => expect(sent()).toBe(false));
+    await waitFor(() => expect(button("Save tile").disabled).toBe(false));
+    fireEvent.click(button("Save tile"));
+    await waitFor(() => expect(m.saveCut).toHaveBeenCalledTimes(2));
+    expect(m.saveCut.mock.lastCall?.[0].wanted.sea).toBe("lava");
   });
 
   it("cuts again for another base and for level edges", async () => {

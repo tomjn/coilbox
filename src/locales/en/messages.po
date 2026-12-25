@@ -643,7 +643,9 @@ msgstr "{0, plural, one {# feature is only in this map, and is left out} other {
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 msgstr "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
 
+#. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
+#: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "{0, plural, one {# feature} other {# features}}"
 msgstr "{0, plural, one {# feature} other {# features}}"
@@ -754,6 +756,11 @@ msgstr "{0, plural, one {# loss} other {# losses}}"
 msgid "{0, plural, one {# map} other {# maps}}"
 msgstr "{0, plural, one {# map} other {# maps}}"
 
+#. placeholder {0}: lost.groundMarks
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# mark} other {# marks}}"
+msgstr "{0, plural, one {# mark} other {# marks}}"
+
 #. placeholder {0}: spots.length
 #: src/mapconv/problems.ts
 msgid "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
@@ -763,6 +770,11 @@ msgstr "{0, plural, one {# metal spot is outside the map.} other {# metal spots 
 #: src/mapconv/pages/components/MetalFigures.tsx
 msgid "{0, plural, one {# metal spot, extractor radius is {radius} elmos} other {# metal spots, extractor radius is {radius} elmos}}"
 msgstr "{0, plural, one {# metal spot, extractor radius is {radius} elmos} other {# metal spots, extractor radius is {radius} elmos}}"
+
+#. placeholder {0}: lost.metalSpots
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# metal spot} other {# metal spots}}"
+msgstr "{0, plural, one {# metal spot} other {# metal spots}}"
 
 #. placeholder {0}: outcome.alreadyInstalled.length
 #: src/content/pages/components/Convert3doDrawer.tsx
@@ -850,6 +862,16 @@ msgstr "{0, plural, one {# pair of spots is closer together than the extractor r
 #: src/content/rapidPool.ts
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, one {# partial file} other {# partial files}}"
+
+#. placeholder {0}: over.patches
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
+msgstr "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
+
+#. placeholder {0}: lost.patches
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# patch} other {# patches}}"
+msgstr "{0, plural, one {# patch} other {# patches}}"
 
 #. placeholder {0}: made.unreadMarks
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -950,10 +972,30 @@ msgstr "{0, plural, one {# source} other {# sources}}"
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 msgstr "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
 
+#. placeholder {0}: lost.boxesCut
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# start box is cut to the new edge.} other {# start boxes are cut to the new edge.}}"
+msgstr "{0, plural, one {# start box is cut to the new edge.} other {# start boxes are cut to the new edge.}}"
+
+#. placeholder {0}: lost.startBoxes
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# start box} other {# start boxes}}"
+msgstr "{0, plural, one {# start box} other {# start boxes}}"
+
 #. placeholder {0}: dots.length
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{0, plural, one {# start from {matchesWithStart}.} other {# starts from {matchesWithStart}.}}"
 msgstr "{0, plural, one {# start from {matchesWithStart}.} other {# starts from {matchesWithStart}.}}"
+
+#. placeholder {0}: lost.startPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# start point of a start box} other {# start points of start boxes}}"
+msgstr "{0, plural, one {# start point of a start box} other {# start points of start boxes}}"
+
+#. placeholder {0}: lost.startPositions
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# start position} other {# start positions}}"
+msgstr "{0, plural, one {# start position} other {# start positions}}"
 
 #. placeholder {0}: made.dropped
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -974,6 +1016,16 @@ msgstr "{0, plural, one {# starting unit was lost in this window.} other {# star
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 msgid "{0, plural, one {# starting unit was lost.} other {# starting units were lost.}}"
 msgstr "{0, plural, one {# starting unit was lost.} other {# starting units were lost.}}"
+
+#. placeholder {0}: over.tiles
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
+msgstr "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
+
+#. placeholder {0}: lost.tiles
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# terrain tile} other {# terrain tiles}}"
+msgstr "{0, plural, one {# terrain tile} other {# terrain tiles}}"
 
 #. placeholder {0}: tracks.size
 #: src/content/pages/components/ReplayTracksStorage.tsx
@@ -1213,6 +1265,11 @@ msgstr "{0, plural, one {Install # archive} other {Install # archives}}"
 #: src/content/pages/components/ReplaySetsManager.tsx
 msgid "{0, plural, one {Its # replay stays in your library.} other {Its # replays stay in your library.}}"
 msgstr "{0, plural, one {Its # replay stays in your library.} other {Its # replays stay in your library.}}"
+
+#. placeholder {0}: set.tiles
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "{0, plural, one {Its tile will go from the tray. Maps that use it keep their own copy.} other {Its # tiles will go from the tray. Maps that use them keep their own copies.}}"
+msgstr "{0, plural, one {Its tile will go from the tray. Maps that use it keep their own copy.} other {Its # tiles will go from the tray. Maps that use them keep their own copies.}}"
 
 #. placeholder {0}: accepted.kept.length
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -6821,6 +6878,10 @@ msgstr "{unread, plural, one {# match not read yet.} other {# matches not read y
 msgid "{unread, plural, one {# match whose replay could not be read.} other {# matches whose replay could not be read.}}"
 msgstr "{unread, plural, one {# match whose replay could not be read.} other {# matches whose replay could not be read.}}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
+msgstr "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 msgid "{unreadable, plural, one {# other entry is in this file that coilbox cannot read. Nothing here writes to the file, so it stays exactly as it is.} other {# other entries are in this file that coilbox cannot read. Nothing here writes to the file, so they stay exactly as they are.}}"
 msgstr "{unreadable, plural, one {# other entry is in this file that coilbox cannot read. Nothing here writes to the file, so it stays exactly as it is.} other {# other entries are in this file that coilbox cannot read. Nothing here writes to the file, so they stay exactly as they are.}}"
@@ -8434,6 +8495,10 @@ msgstr "A password change is already in progress."
 msgid "a path that is gone"
 msgstr "a path that is gone"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "A picture goes on the ground at one pixel for each elmo. The ground keeps its height, and shows where the picture is transparent."
+msgstr "A picture goes on the ground at one pixel for each elmo. The ground keeps its height, and shows where the picture is transparent."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "A picture of this map is not available, so the match is drawn on plain ground."
 msgstr "A picture of this map is not available, so the match is drawn on plain ground."
@@ -8688,6 +8753,10 @@ msgstr "A stranded engineering crew hails you. They offer expertise in exchange 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "A strength is a number of 0 or more."
 msgstr "A strength is a number of 0 or more."
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "A team with no start left is taken out, and the teams after it move up."
+msgstr "A team with no start left is taken out, and the teams after it move up."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "A texture called <0>{atlasFile}</0> was already there and has been left alone. Turn on \"Replace textures already there\" and export again to replace it."
@@ -9756,8 +9825,12 @@ msgid "Add from GitHub"
 msgstr "Add from GitHub"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "Add ground at the sides of the map. What you have placed stays where it is on the ground."
-msgstr "Add ground at the sides of the map. What you have placed stays where it is on the ground."
+msgid "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
+msgstr "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Add heightmap"
+msgstr "Add heightmap"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 msgid "Add it anyway"
@@ -9815,6 +9888,10 @@ msgstr "Add objective"
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Add option"
 msgstr "Add option"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Add picture"
+msgstr "Add picture"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 msgid "Add private note"
@@ -10865,6 +10942,10 @@ msgstr "Angle"
 msgid "Angle (°)"
 msgstr "Angle (°)"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Angle in degrees"
+msgstr "Angle in degrees"
+
 #: src/content/pages/components/useUnitRenders.ts
 msgid "Angled"
 msgstr "Angled"
@@ -11171,6 +11252,10 @@ msgstr "Apply one below."
 #: src/startbox/StartBoxPresetsPopover.tsx
 msgid "Apply saved layout {number}: {allies}"
 msgstr "Apply saved layout {number}: {allies}"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Apply sets Symmetry to {is}."
+msgstr "Apply sets Symmetry to {is}."
 
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 msgid "Applying again sends only the options that did not land."
@@ -12492,6 +12577,7 @@ msgstr "Blend out (s)"
 msgid "Blend time (s)"
 msgstr "Blend time (s)"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Blend width"
 msgstr "Blend width"
@@ -16809,6 +16895,10 @@ msgstr "Copy Lua"
 msgid "Copy of {title}"
 msgstr "Copy of {title}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Copy of the map"
+msgstr "Copy of the map"
+
 #: src/play/pages/EngineLogSection.tsx
 msgid "Copy system info"
 msgstr "Copy system info"
@@ -18387,6 +18477,10 @@ msgstr "Delete matching"
 msgid "Delete model?"
 msgstr "Delete model?"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Delete patch"
+msgstr "Delete patch"
+
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Delete playthrough"
 msgstr "Delete playthrough"
@@ -18619,6 +18713,7 @@ msgid "Depot"
 msgstr "Depot"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/runlite/pages/components/RunHud.tsx
 msgid "Depth"
 msgstr "Depth"
@@ -22962,6 +23057,10 @@ msgstr "games or maps"
 msgid "Games: {games}"
 msgstr "Games: {games}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Gap"
+msgstr "Gap"
+
 #: src/lego/bodyPlans.ts
 msgid "Gap between leg pairs"
 msgstr "Gap between leg pairs"
@@ -23491,6 +23590,7 @@ msgstr "Half"
 msgid "half the texture's size"
 msgstr "half the texture's size"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 msgid "Half turn"
 msgstr "Half turn"
@@ -23889,6 +23989,10 @@ msgstr "Hide unit types no longer held"
 #: src/profile/health.ts
 msgid "hideSettings id ''{id}'' matches nothing"
 msgstr "hideSettings id ''{id}'' matches nothing"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "High"
+msgstr "High"
 
 #: src/content/engineSettingText.ts
 msgid "High (4096)"
@@ -24337,6 +24441,10 @@ msgstr "How each match is scaled"
 msgid "How edits are recorded"
 msgstr "How edits are recorded"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "How far above the sea the darkest and the brightest of the heightmap are, in elmos."
+msgstr "How far above the sea the darkest and the brightest of the heightmap are, in elmos."
+
 #: src/content/unitFieldNotes.ts
 msgid "How far above the unit its line of sight is measured from, so it can see over a rise."
 msgstr "How far above the unit its line of sight is measured from, so it can see over a rise."
@@ -24488,6 +24596,10 @@ msgstr "How the {view} view draws the unit: {modeName}"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "How the copy lies"
+msgstr "How the copy lies"
 
 #: src/content/index.ts
 msgid "How the game itself looks, sounds and handles."
@@ -24752,6 +24864,7 @@ msgstr "Image or video"
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/usePatchToolState.ts
 msgid "Images"
 msgstr "Images"
 
@@ -25820,11 +25933,6 @@ msgstr "Item {n} name"
 #: src/content/pages/components/HubGamePreview.tsx
 msgid "Items"
 msgstr "Items"
-
-#. placeholder {0}: set.tiles
-#: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Its {0} tiles will go from the tray. Maps that use them keep their own copies."
-msgstr "Its {0} tiles will go from the tray. Maps that use them keep their own copies."
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 msgid "its {list}, deleted from disk"
@@ -26965,6 +27073,10 @@ msgstr "Level {n}"
 msgid "Level area"
 msgstr "Level area"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Level ground"
+msgstr "Level ground"
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Level the edges"
 msgstr "Level the edges"
@@ -27089,6 +27201,10 @@ msgstr "Lifts the fog over a zone for a team, for a set time or the rest of the 
 #: src/i18n/frameStrings.ts
 msgid "Light"
 msgstr "Light"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Light and shadow painted into the ground fall the wrong way on the copy."
+msgstr "Light and shadow painted into the ground fall the wrong way on the copy."
 
 #: src/lego/animPresets.ts
 msgid "Light hit up to"
@@ -27740,6 +27856,10 @@ msgstr "Lost, {change} {category}"
 msgid "Lost, and it counted toward no rating"
 msgstr "Lost, and it counted toward no rating"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Low"
+msgstr "Low"
+
 #: src/content/engineSettingText.ts
 msgid "Low (1024)"
 msgstr "Low (1024)"
@@ -28182,6 +28302,10 @@ msgstr "Map size"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "Map size units to add"
 msgstr "Map size units to add"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "map size units, 0 for none"
+msgstr "map size units, 0 for none"
 
 #: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Map sizes"
@@ -29010,6 +29134,10 @@ msgstr "Mirror: top right to bottom left"
 msgid "Mirror: top to bottom"
 msgstr "Mirror: top to bottom"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Mirrored"
+msgstr "Mirrored"
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 msgid "Mirrored twin"
 msgstr "Mirrored twin"
@@ -29334,6 +29462,14 @@ msgstr "Move {missionTitle} down"
 #: src/campaign/pages/CampaignEditPage.tsx
 msgid "Move {missionTitle} up"
 msgstr "Move {missionTitle} up"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Move {name} down"
+msgstr "Move {name} down"
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Move {name} up"
+msgstr "Move {name} up"
 
 #: src/campaign/pages/components/MissionPositionField.tsx
 msgid "Move {title} to position"
@@ -30275,6 +30411,10 @@ msgstr "New games"
 #: src/content/pages/FoldersSection.tsx
 msgid "new games go here"
 msgstr "new games go here"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "New ground"
+msgstr "New ground"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "New line"
@@ -32189,6 +32329,7 @@ msgstr "none"
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/symmetryText.ts
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/profile/SettingsSection.tsx
@@ -33000,6 +33141,10 @@ msgstr "Nothing moved."
 msgid "Nothing moves."
 msgstr "Nothing moves."
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "Nothing of the map would be left."
+msgstr "Nothing of the map would be left."
+
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "Nothing of this game has been recorded on this computer yet."
 msgstr "Nothing of this game has been recorded on this computer yet."
@@ -33670,9 +33815,13 @@ msgstr "One self-contained file with pics inlined — larger, but drop-in."
 msgid "one team"
 msgstr "one team"
 
-#: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "One unit is {UNIT} elmos."
 msgstr "One unit is {UNIT} elmos."
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
+msgstr "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
 
 #: src/lego/pages/components/ViewportBar.tsx
 msgid "One view ({key})"
@@ -35054,6 +35203,22 @@ msgstr "Paste a share code or link somebody sent you."
 msgid "Paste it into chat or Discord."
 msgstr "Paste it into chat or Discord."
 
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Patches"
+msgstr "Patches"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."
+msgstr "Patches cannot be mirrored yet, so a map with patches cannot be made symmetric."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Patches need the size of the ground picture, which has not been read."
+msgstr "Patches need the size of the ground picture, which has not been read."
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Patches, the top one first"
+msgstr "Patches, the top one first"
+
 #: src/uberstress/pages/RunPage.tsx
 msgid "path to a prior report.json"
 msgstr "path to a prior report.json"
@@ -36376,6 +36541,10 @@ msgstr "progress.json is not valid JSON"
 msgid "Project"
 msgstr "Project"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "project folder"
+msgstr "project folder"
+
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 msgid "Project name"
 msgstr "Project name"
@@ -36523,6 +36692,10 @@ msgstr "Put {unitName} back on this menu. It is switched off as well, so it woul
 #: src/animation/pages/Bos2LuaPage.tsx
 msgid "Put <0>VFS.Include(\"lualibs/cob_vars.lua\")</0> on the first line of <1>LuaRules/main.lua</1>, <2>LuaRules/draw.lua</2> and <3>luaui.lua</3> (or <4>LuaUI/main.lua</4>)."
 msgstr "Put <0>VFS.Include(\"lualibs/cob_vars.lua\")</0> on the first line of <1>LuaRules/main.lua</1>, <2>LuaRules/draw.lua</2> and <3>luaui.lua</3> (or <4>LuaUI/main.lua</4>)."
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Put a picture of your own on part of the ground. Drag it to move it, and press [ or ] to turn it."
+msgstr "Put a picture of your own on part of the ground. Drag it to move it, and press [ or ] to turn it."
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "Put back {explosionName}"
@@ -38193,6 +38366,10 @@ msgstr "Remove from favourites"
 msgid "Remove from queue"
 msgstr "Remove from queue"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Remove heightmap"
+msgstr "Remove heightmap"
+
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Remove item {n}"
 msgstr "Remove item {n}"
@@ -38490,6 +38667,10 @@ msgstr "Reparents {name} from {from} to {to}."
 #: src/lego/pages/components/ProportionsPanel.tsx
 msgid "Reparents {name} from the unit to {to}."
 msgstr "Reparents {name} from the unit to {to}."
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Repeated as it is"
+msgstr "Repeated as it is"
 
 #: src/scenario/pages/components/TriggerPanel.tsx
 msgid "repeats"
@@ -40747,11 +40928,19 @@ msgstr "Select a folder of maps"
 msgid "Select a game"
 msgstr "Select a game"
 
+#: src/mapconv/pages/components/usePatchToolState.ts
+msgid "Select a heightmap"
+msgstr "Select a heightmap"
+
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 msgid "Select a map"
 msgstr "Select a map"
+
+#: src/mapconv/pages/components/usePatchToolState.ts
+msgid "Select a picture"
+msgstr "Select a picture"
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 msgid "Select a piece for the highlighted bone"
@@ -42216,6 +42405,7 @@ msgstr "Shuts the doors when the build stops, and an action that plays once neve
 #: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "Side"
 msgstr "Side"
 
@@ -43096,16 +43286,20 @@ msgid "Split new players"
 msgstr "Split new players"
 
 #: src/mapconv/problems.ts
-msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Max metal is too low for it."
-msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal, and Max metal is too low for it."
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
+msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
+
+#: src/mapconv/problems.ts
+msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Maximum metal is too low for it. Set it to {needs} or more."
+msgstr "Spot {number} at X {x}, Z {z} gives {metal} metal, and Maximum metal is too low for it. Set it to {needs} or more."
 
 #: src/mapconv/problems.ts
 msgid "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
 msgstr "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
 
 #: src/mapconv/problems.ts
-msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal."
-msgstr "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal."
+msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Maximum metal."
+msgstr "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Maximum metal."
 
 #: src/mapconv/problems.ts
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
@@ -45978,6 +46172,10 @@ msgstr "The games scan failed, so it is not known what is installed. unitsync sa
 msgid "The games scan failed, so there is nothing to match the filter against. unitsync said: {scanError}"
 msgstr "The games scan failed, so there is nothing to match the filter against. unitsync said: {scanError}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The gap must be 0 or an even number of units."
+msgstr "The gap must be 0 or an even number of units."
+
 #: src/profile/health.ts
 msgid "The generated map styles stay on: {mapsIssue}."
 msgstr "The generated map styles stay on: {mapsIssue}."
@@ -46066,6 +46264,10 @@ msgstr "The height a gunship holds above the ground."
 #: src/mapconv/problems.ts
 msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
 msgstr "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
+
+#: src/mapconv/problems.ts
+msgid "The heightmap of the patch {name} cannot be read: {why}"
+msgstr "The heightmap of the patch {name} cannot be read: {why}"
 
 #: src/mapconv/tilePictures.ts
 msgid "The heights of the tile {name} are damaged."
@@ -46840,6 +47042,10 @@ msgstr "The map was saved, but the conquest was not started. {reason}"
 msgid "The map will need {gameName} to show these features."
 msgstr "The map will need {gameName} to show these features."
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
+msgstr "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr "the map's colour image · each side a multiple of 1024px"
@@ -46954,6 +47160,10 @@ msgstr "The minimap could not be read: {failure}"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
 msgstr "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
+
+#: src/mapconv/problems.ts
+msgid "The minimap file shows the map without its patches."
+msgstr "The minimap file shows the map without its patches."
 
 #: src/mapconv/problems.ts
 msgid "The minimap file shows the map without its terrain tiles."
@@ -47108,6 +47318,10 @@ msgstr "The new copy of {title} is saved with your progress. The old copy was ke
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
 msgstr "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
+msgstr "The new map is not symmetric. Apply changes Symmetry from {was} to None."
+
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "The new version gives orders to units, which the installed one does not."
 msgstr "The new version gives orders to units, which the installed one does not."
@@ -47194,6 +47408,10 @@ msgstr "The other maps are counted under the same filters. Nothing here tests wh
 msgid "The outcome could not be read from the replay. How did the battle end?"
 msgstr "The outcome could not be read from the replay. How did the battle end?"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
+msgstr "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
+
 #: src/skins/readSkin.ts
 msgid "The page background"
 msgstr "The page background"
@@ -47218,6 +47436,10 @@ msgstr "The picture is limited to the matches where {position} was taken, and to
 #: src/content/pages/components/UnitModelPanel.tsx
 msgid "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
 msgstr "the picture is not the shape this unit's footprint frames to, which is a bug in coilbox rather than in the game."
+
+#: src/mapconv/problems.ts
+msgid "The picture of the patch {name} cannot be read: {why}"
+msgstr "The picture of the patch {name} cannot be read: {why}"
 
 #: src/mapconv/tilePictures.ts
 msgid "The picture of the tile {name} is damaged."
@@ -47311,6 +47533,14 @@ msgstr "The project has no copy of a selected tile, so its size is not known."
 #: src/mapconv/useProjectTiles.ts
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 msgstr "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The project's folder {docFolder} is not there, so what you placed on the map cannot be read. It may have been moved, or be on a drive that is not connected."
+msgstr "The project's folder {docFolder} is not there, so what you placed on the map cannot be read. It may have been moved, or be on a drive that is not connected."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The project's map file has not been read."
+msgstr "The project's map file has not been read."
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 msgid "The project's weapon library is empty. Add weapons from the Weapons button at the top of the page."
@@ -48421,6 +48651,10 @@ msgstr "These files have been edited. Updating replaces the changes. A backup ke
 msgid "These files will be public. Anyone can download them from the hub's mirrors."
 msgstr "These files will be public. Anyone can download them from the hub's mirrors."
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "These go with the ground that is cut off:"
+msgstr "These go with the ground that is cut off:"
+
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 msgid "These loadouts are the same."
 msgstr "These loadouts are the same."
@@ -48835,6 +49069,10 @@ msgstr "This file loads {includedFiles} with keyload, which coilbox does not fol
 msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "This file's savedBlueprints is not a list of blueprints."
 
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
+msgstr "This folder is not there. It may have been deleted, or be on a drive that is not connected."
+
 #: src/runlite/pages/components/ImportChallengeForm.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 msgid "this game"
@@ -48988,6 +49226,10 @@ msgstr "This is a game's primary archive"
 msgid "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 msgstr "This is a remix. The result it recorded belongs to the original match, so there is nothing to check a playback of it against. Analyse the original."
 
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
+msgstr "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
 msgstr "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
@@ -48995,6 +49237,10 @@ msgstr "This is an 8-bit image, so the ground will show steps. Export it as 16-b
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "This is not an http or https address."
 msgstr "This is not an http or https address."
+
+#: src/mapconv/pages/components/OutputFolderNotice.tsx
+msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
+msgstr "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "This is the rating the lobby recorded for its declared game mode, which may not be the one this match was played in. The start script says: {skill}"
@@ -51027,8 +51273,8 @@ msgid "Type map (-z)"
 msgstr "Type map (-z)"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "Type whole numbers of 0 or more."
-msgstr "Type whole numbers of 0 or more."
+msgid "Type whole numbers."
+msgstr "Type whole numbers."
 
 #: src/multiplayer/chat/ChatPane.tsx
 msgid "Type your message..."
@@ -53814,6 +54060,7 @@ msgstr "width"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/placement/TerrainControls.tsx
 msgid "Width"
 msgstr "Width"
@@ -54448,6 +54695,7 @@ msgstr "x"
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "X"
 msgstr "X"
@@ -55091,6 +55339,7 @@ msgstr "z"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Z"
 msgstr "Z"

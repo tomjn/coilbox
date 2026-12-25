@@ -18,7 +18,13 @@ import {
   mcSaveCutTile,
   type TileCut,
 } from "../../bindings";
-import { canCutInto, SEA_KINDS, type SeaKind, seaKind } from "../../tileCut";
+import {
+  canCutInto,
+  NO_SEA,
+  SEA_KINDS,
+  type SeaKind,
+  seaKind,
+} from "../../tileCut";
 import { cutPicture, stepFor } from "../../tilePictures";
 import { CommitField, parseNumber } from "./CommitField";
 import { type CutPiece, useTileTool } from "./tileToolContext";
@@ -39,7 +45,13 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
   const { cut, installed } = useTileTool();
   const { area, map } = piece;
   const { sizeX, sizeZ } = area;
-  const source = useMemo<TileCut>(() => ({ ...map.source, area }), [map, area]);
+  // This follows the piece until the author changes it.
+  const [ownSea, setSea] = useState<SeaKind | typeof NO_SEA | null>(null);
+  const noSea = ownSea === NO_SEA;
+  const source = useMemo<TileCut>(
+    () => ({ ...map.source, area, noSea }),
+    [map, area, noSea],
+  );
 
   const [base, setBase] = useState<number | null>(null);
   const [levels, setLevels] = useState(false);
@@ -98,7 +110,6 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
   const [name, setName] = useState("");
   // These follow the set and the piece until the author changes them.
   const [ownWorld, setWorld] = useState<string | null>(null);
-  const [ownSea, setSea] = useState<SeaKind | null>(null);
   const [ownLight, setLight] = useState<boolean | null>(null);
   const [features, setFeatures] = useState(true);
   const world = ownWorld ?? set?.tiles[0]?.world ?? seen?.world ?? "";
@@ -127,7 +138,7 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
           ...(set ? { set: set.id } : { newSet }),
           name,
           world,
-          ...(seen?.sea && { sea }),
+          ...(seen?.sea && sea !== NO_SEA && { sea }),
           paintedLight,
           features,
           source: author
@@ -144,11 +155,13 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
   }
 
   const problem = error ?? saveError;
-  const seaNames: Record<SeaKind, string> = {
+  const seas = [...SEA_KINDS, NO_SEA] as const;
+  const seaNames: Record<(typeof seas)[number], string> = {
     water: t`Water`,
     acid: t`Acid`,
     lava: t`Lava`,
     cloud: t`Cloud`,
+    none: t`None`,
   };
   const uneven = seen ? Math.max(0.1, Math.round(seen.edges * 10) / 10) : 0;
   const apart = uneven < 1 ? uneven : Math.round(uneven);
@@ -281,10 +294,10 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
                   ariaLabel={t`Sea`}
                   value={sea}
                   onValueChange={(value) =>
-                    setSea(SEA_KINDS.find((one) => one === value) ?? null)
+                    setSea(seas.find((one) => one === value) ?? null)
                   }
                   disabled={saving}
-                  options={SEA_KINDS.map((value) => ({
+                  options={seas.map((value) => ({
                     value,
                     label: seaNames[value],
                   }))}

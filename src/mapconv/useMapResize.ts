@@ -8,6 +8,7 @@ import { Channel } from "@tauri-apps/api/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText } from "@/lib/helpers";
 import {
+  type Extension,
   type GroundMap,
   type GrownMap,
   type MirrorProgress,
@@ -20,6 +21,7 @@ import {
   type Sides,
   type WholeMapFile,
 } from "./bindings";
+import { addedUnits } from "./extendSides";
 import { noteWritten } from "./groundPictures";
 import {
   eachSide,
@@ -27,10 +29,12 @@ import {
   readSides,
   SIDES,
   type Side,
+  takesAll,
   typeSide,
   UNIT,
 } from "./resizeSides";
 import type { Symmetry } from "./symmetry";
+import { useMapExtend } from "./useMapExtend";
 
 /**
  * How far the new ground takes to reach its own height, in elmos, until the author types
@@ -84,10 +88,12 @@ function groundOf(
 
 export interface ResizeRun {
   grown: GrownMap;
-  /** Map size units added at each side. */
+  /** Map size units added at each side, below 0 for those cut off. */
   added: Sides<number>;
   /** The link to the symmetry was off, so the map has none now. */
   endsSymmetry: boolean;
+  /** The copy of the map that was added in place of level ground. */
+  extension: Extension | null;
 }
 
 export function useMapResize({
@@ -96,6 +102,7 @@ export function useMapResize({
   others,
   symmetry,
   outDir,
+  folder,
   revision,
   open,
 }: {
@@ -107,6 +114,8 @@ export function useMapResize({
   /** The symmetry that the map has, `none` where its shape rules the chosen one out. */
   symmetry: Symmetry;
   outDir: string;
+  /** The project's folder, which can be another one. */
+  folder: string;
   /** Moves when the map's folder has other files in it. */
   revision: number;
   /** Whether the panel is open. Nothing is read before. */
@@ -128,17 +137,25 @@ export function useMapResize({
   const [progress, setProgress] = useState<MirrorProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const linked = symmetry !== "none" && linkedBy;
+  const extend = useMapExtend();
+  const extension = extend.on && size ? extend.extension : null;
+  const linked = symmetry !== "none" && linkedBy && !extend.on;
   const fields = linked ? linkFields(typed, symmetry) : typed;
-  const added = readSides(fields);
-  const growing = SIDES.filter((side) => (added?.[side] ?? 0) > 0);
+  const level = extend.on ? null : readSides(fields);
+  const added = extension && size ? addedUnits(extension, size) : level;
+  // The sides that get level ground.
+  const growing = SIDES.filter((side) => (level?.[side] ?? 0) > 0);
+  const cutting = SIDES.some((side) => (added?.[side] ?? 0) < 0);
+  const changes = growing.length > 0 || cutting || extension !== null;
   const apart = wantsApart && growing.length > 1;
   const units = size && {
     width: size.width / UNIT,
     height: size.height / UNIT,
   };
+  const nothingLeft = !!added && !!units && takesAll(units, added);
   const next = added &&
-    units && {
+    units &&
+    !nothingLeft && {
       width: units.width + added.west + added.east,
       height: units.height + added.north + added.south,
     };
@@ -168,7 +185,7 @@ export function useMapResize({
     setLeft(null);
     if (!open || !outDir) return;
     let live = true;
-    mcResizeLeft({ outDir })
+    mcResizeLeft({ outDir, folder })
       .then((r) => {
         if (live) setLeft(r);
       })
@@ -176,7 +193,7 @@ export function useMapResize({
     return () => {
       live = false;
     };
-  }, [open, outDir, revision]);
+  }, [open, outDir, folder, revision]);
 
   const suggestedSame =
     found && growing.length > 0
@@ -189,9 +206,10 @@ export function useMapResize({
   const easeReads = Number.isFinite(width) && width >= 0;
   const ready =
     map !== null &&
-    growing.length > 0 &&
+    changes &&
+    !nothingLeft &&
     growing.every((side) => ground[side] !== null) &&
-    easeReads;
+    (growing.length === 0 || easeReads);
 
   // Moves with anything the files are made of.
   const key = JSON.stringify([map, size, others]);
@@ -224,15 +242,21 @@ export function useMapResize({
         change: {
           add: added,
           ground: eachSide((side) => ground[side] ?? nothing),
-          ease: width,
+          ease: easeReads ? width : 0,
           others,
+          ...(extension && { copy: extension }),
         },
         runId: id,
         onProgress,
       });
       noteWritten(Object.values(grown.files));
       if (latest.current !== key) throw new Error(changed);
-      return { grown, added, endsSymmetry: symmetry !== "none" && !linked };
+      return {
+        grown,
+        added,
+        endsSymmetry: symmetry !== "none" && !linked && !extension,
+        extension,
+      };
     } catch (e) {
       const text = errorText(e);
       if (text !== "cancelled") setError(text);
@@ -245,17 +269,21 @@ export function useMapResize({
   }
 
   // The outline on the map, at the height of the new ground.
-  const addedKey = JSON.stringify(growing.length > 0 && open ? added : null);
+  const addedKey = JSON.stringify(
+    changes && !nothingLeft && open ? added : null,
+  );
+  const shownExtension = open ? extension : null;
   const heightsKey = JSON.stringify(
     eachSide((side) => ground[side]?.height ?? null),
   );
   const outline = useMemo(() => {
     const by = JSON.parse(addedKey) as Sides<number> | null;
     const heights = JSON.parse(heightsKey) as Sides<number | null>;
-    return by && { added: by, heights };
-  }, [addedKey, heightsKey]);
+    return by && { added: by, heights, extension: shownExtension };
+  }, [addedKey, heightsKey, shownExtension]);
 
   return {
+    extend,
     fields,
     type: (side: Side, text: string) =>
       setTyped(typeSide(fields, side, text, linked ? symmetry : "none")),
@@ -264,6 +292,11 @@ export function useMapResize({
     setLinked: setLinkedBy,
     added,
     growing,
+    cutting,
+    /** Whether any side is another. */
+    changes,
+    /** Whether more is cut off than the map has. */
+    nothingLeft,
     units,
     next,
     apart,
@@ -298,6 +331,7 @@ export function useMapResize({
       setOwn(eachSide(() => SUGGESTED));
       setLinkedBy(true);
       setApart(false);
+      extend.reset();
     },
   };
 }

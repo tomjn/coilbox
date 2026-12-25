@@ -14,6 +14,7 @@ mod edit_copy;
 mod feature_import;
 mod features;
 mod files;
+mod ground_picture;
 mod heightmap;
 mod inspect;
 #[expect(
@@ -33,6 +34,9 @@ mod metal_layout;
 mod minimap;
 mod mip_holes;
 mod mirror;
+mod patch_files;
+mod patch_ground;
+mod patch_heights;
 mod placer;
 mod project;
 mod project_files;
@@ -1218,6 +1222,7 @@ struct Made {
     vent_mark: Option<vent_mark::Stamp>,
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
+    patches: Option<patch_ground::Placed>,
     look: Option<tile_look::Look>,
 }
 
@@ -1244,11 +1249,13 @@ fn prepare(
         vent_mark,
         mut height_convert,
         tiles,
+        patches,
         look,
     } = made;
     make_output(cwd)?;
     let folders = [
         tiles.as_ref().map(|tiles| &tiles.folder),
+        patches.as_ref().map(|patches| &patches.folder),
         look.as_ref().map(|look| &look.folder),
     ];
     for folder in folders.into_iter().flatten() {
@@ -1256,20 +1263,32 @@ fn prepare(
     }
     project::check_picture(&cwd.join(&opts.maintexture))?;
     // Before the options name other files than the author's own.
+    if let Some(patches) = &patches {
+        let heightmap = opts.heightmap.iter();
+        let sources = std::iter::once(&opts.maintexture).chain(heightmap);
+        let sources: Vec<PathBuf> = sources.map(|path| cwd.join(path)).collect();
+        patches.check(&sources)?;
+    }
     minimap::check_lobby_pictures(&opts, cwd)?;
     let mut opts = metal_image::apply(opts, metal_image, cwd)?;
     let tiles = tiles.filter(|placed| !placed.tiles.is_empty());
-    if tiles.is_some() || look.is_some() {
+    let patches = patches.filter(|placed| !placed.patches.is_empty());
+    if tiles.is_some() || patches.is_some() || look.is_some() {
         // The tiles go on the converted heights, which also say what is under water.
         opts = heightmap::apply(opts, height_convert.take(), cwd)?;
         cancel.check()?;
+        let tiles = tiles.as_ref().map(|tiles| tile_ground::Placed {
+            patches: patches.clone(),
+            ..tiles.clone()
+        });
         opts = tile_ground::apply(opts, tiles.as_ref(), cwd, cancel)?;
+        opts = patch_ground::apply(opts, patches.as_ref(), cwd, cancel)?;
         opts = tile_look::apply_types(opts, look.as_ref(), tiles.as_ref(), cwd)?;
         cancel.check()?;
     }
     ta_glow::write(archive::archive_root(cwd), vent_mark.as_ref())?;
     tile_look::write(archive::archive_root(cwd), look.as_ref())?;
-    // After the tiles, so that the marks are on them.
+    // After the tiles and the patches, so that the marks are on them.
     let opts = vent_mark::apply(opts, vent_mark, cwd)?;
     cancel.check()?;
     // After the vent marks, which write a new main texture.
@@ -1297,6 +1316,7 @@ async fn mc_compile<R: Runtime>(
     vent_mark: Option<vent_mark::Stamp>,
     height_convert: Option<heightmap::Convert>,
     tiles: Option<tile_ground::Placed>,
+    patches: Option<patch_ground::Placed>,
     tile_look: Option<tile_look::Look>,
     out_dir: String,
     run_id: String,
@@ -1322,6 +1342,7 @@ async fn mc_compile<R: Runtime>(
             vent_mark,
             height_convert,
             tiles,
+            patches,
             look: tile_look,
         };
         let opts = prepare(opts, made, &cwd, &cancel)?;
@@ -2067,6 +2088,17 @@ fn placer_result(done: Result<Result<placer::Placement, String>, tauri::Error>) 
     }
 }
 
+/// `mc_can_make_project` answers `{ can }`, whether `parent` is a folder that a new
+/// project can go in, so New project does not suggest one that it would refuse.
+#[tauri::command]
+async fn mc_can_make_project(parent: PathBuf) -> CliResult {
+    CliResult::ok(json!({ "can": can_make_project(&parent) }))
+}
+
+fn can_make_project(parent: &Path) -> bool {
+    parent.is_dir() && coilbox_portable::refuse_read_only(parent).is_ok()
+}
+
 /// `mc_create_project` starts a new map: it makes `<parent>/<name>` and copies
 /// `texture` into it. Returns `{ folder, texture }`, the texture being the copy.
 #[tauri::command]
@@ -2536,7 +2568,7 @@ fn damage_or(
     }
 }
 
-/// `mc_write_tile_heights` writes the heights of the map with its tiles to
+/// `mc_write_tile_heights` writes the heights of the map with its tiles and patches to
 /// `coilbox-tiles-view.png` in the project's folder, and answers
 /// `{ path, minHeight, maxHeight }`. The heightmap and the range are the author's own,
 /// and `width` and `height` are the map's in elmos.
@@ -3009,8 +3041,8 @@ async fn mc_ground_sides(map: resize::Map) -> CliResult {
 /// `mc_resize_left` names what a new size of the map leaves where it is, as
 /// `resize::Left`.
 #[tauri::command]
-async fn mc_resize_left(out_dir: PathBuf) -> CliResult {
-    blocking_json(move || resize::left(&out_dir)).await
+async fn mc_resize_left(out_dir: PathBuf, folder: PathBuf) -> CliResult {
+    blocking_json(move || resize::left(&out_dir, &folder)).await
 }
 
 /// `mc_clean_ground` deletes the pictures in the project's `.ground/` that neither
@@ -3022,6 +3054,53 @@ async fn mc_clean_ground(folder: PathBuf, named: Vec<String>, written: Vec<Strin
         resize::clean(&folder, &named, &written).map(|removed| json!({ "removed": removed }))
     })
     .await
+}
+
+/// `mc_add_patch` copies the picture at `source` into the project's `.patches/`, for a
+/// map whose ground picture is `width` by `height`. Returns `patch_files::Added`.
+#[tauri::command]
+async fn mc_add_patch(folder: PathBuf, source: PathBuf, width: u32, height: u32) -> CliResult {
+    blocking_json(move || patch_files::add(&folder, &source, (width, height))).await
+}
+
+/// `mc_read_patch` draws the picture at `picture` in the project's folder at a size for the
+/// 3D view. Returns `patch_files::Preview`, its file named under the thumbnail cache.
+#[tauri::command]
+async fn mc_read_patch<R: Runtime>(
+    app: AppHandle<R>,
+    folder: PathBuf,
+    picture: String,
+) -> CliResult {
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the picture to")?;
+        patch_files::preview(&folder, &picture, &cache)
+    })
+    .await
+}
+
+/// `mc_read_patch_heights` reads the heightmap at `heights` in the project's folder for the
+/// 3D view. Returns `patch_files::Heights`, its file named under the thumbnail cache.
+#[tauri::command]
+async fn mc_read_patch_heights<R: Runtime>(
+    app: AppHandle<R>,
+    folder: PathBuf,
+    heights: String,
+) -> CliResult {
+    let cache = thumb_cache_dir(&app);
+    blocking_json(move || {
+        let cache = cache.ok_or("no cache directory to write the heights to")?;
+        patch_files::heights(&folder, &heights, &cache)
+    })
+    .await
+}
+
+/// `mc_clean_patches` deletes the pictures in the project's `.patches/` that
+/// `coilbox-map.json` does not name. Returns `{ removed }`.
+#[tauri::command]
+async fn mc_clean_patches(folder: PathBuf) -> CliResult {
+    blocking_json(move || patch_files::clean(&folder).map(|removed| json!({ "removed": removed })))
+        .await
 }
 
 /// `mc_mirror_preview` draws what `mc_mirror_images` would write, at preview
@@ -3153,6 +3232,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_package_remove,
             mc_write_gadget_handler,
             mc_install_map,
+            mc_can_make_project,
             mc_create_project,
             mc_create_blank_project,
             mc_create_generated_project,
@@ -3202,6 +3282,10 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_ground_sides,
             mc_resize_left,
             mc_clean_ground,
+            mc_add_patch,
+            mc_read_patch,
+            mc_read_patch_heights,
+            mc_clean_patches,
             mc_mirror_preview,
             mc_open_path,
             mc_open_url
@@ -3246,6 +3330,16 @@ mod tests {
         };
         assert!(ask(dir.path().to_path_buf()));
         assert!(!ask(dir.path().join("missing")));
+    }
+
+    #[test]
+    fn a_new_project_needs_a_folder_that_is_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("file");
+        std::fs::write(&file, "").unwrap();
+        assert!(can_make_project(dir.path()));
+        assert!(!can_make_project(&file));
+        assert!(!can_make_project(&dir.path().join("missing")));
     }
 
     /// Cancel can come after the files are prepared and before `mapcompile` starts, when
@@ -4821,6 +4915,7 @@ mod tests {
             vent_mark: None,
             height_convert: None,
             tiles: None,
+            patches: None,
             look: None,
         };
         let outside = Outside::new();

@@ -33,8 +33,11 @@ const m = vi.hoisted(() => ({
   clean: vi.fn(),
   cancel: vi.fn(),
   left: {} as Record<string, unknown>,
+  leftOf: null as { folder: string } | null,
   drafts: [] as Record<string, unknown>[],
   inFile: null as unknown,
+  form: null as unknown,
+  featuresFile: [] as { name: string; x: number; z: number; rot: number }[],
   storage: null as { get: (key: string) => string | null } | null,
 }));
 
@@ -66,7 +69,7 @@ vi.mock("@picoframe/frame", async () => {
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
-  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoForm: async () => ({ form: m.form }),
   mcReadMapinfoSettings: async () => ({ settings: [] }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
@@ -86,7 +89,10 @@ vi.mock("../bindings", () => ({
   mcCompile: async () => ({ smfPath: "/x/m.smf", outSuffix: "m" }),
   mcResizeImages: m.resize,
   mcGroundSides: m.sides,
-  mcResizeLeft: async () => m.left,
+  mcResizeLeft: async (of: { folder: string }) => {
+    m.leftOf = of;
+    return m.left;
+  },
   mcCleanGround: m.clean,
   mcCancel: m.cancel,
 }));
@@ -117,7 +123,9 @@ vi.mock("../useCompileFeatures", () => {
     typesLoading: false,
     source: null,
   };
-  return { useCompileFeatures: () => none };
+  return {
+    useCompileFeatures: () => ({ ...none, inFeaturesFile: m.featuresFile }),
+  };
 });
 vi.mock("../drafts", () => ({
   useCompileDraft: () => [
@@ -192,7 +200,11 @@ vi.mock("./components/PathField", () => ({
       <button type="button" onClick={() => onChange?.("/x")}>
         Compile into another project
       </button>
-    ) : null;
+    ) : (
+      <button type="button" onClick={() => onChange?.(`/m/picked-${label}`)}>
+        Pick {label}
+      </button>
+    );
   },
 }));
 vi.mock("./components/useStartPositionDrag", () => ({
@@ -260,6 +272,8 @@ afterEach(() => {
   m.drafts = [];
   m.view = {};
   m.inFile = null;
+  m.form = null;
+  m.featuresFile = [];
   vi.resetAllMocks();
 });
 
@@ -358,6 +372,102 @@ describe("Map size", () => {
     await isLarger();
   });
 
+  it("takes back a start position typed since before it takes back the size", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Start positions (elmos)" }),
+    );
+    for (const value of ["1", "15", "1500"])
+      fireEvent.change(field("Team 1 X"), { target: { value } });
+    fireEvent.click(screen.getByRole("button", { name: "Add start position" }));
+    const undo = () => fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    const redo = () =>
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true, shiftKey: true });
+    const rows = (list: { x: string; z: string }[]) =>
+      waitFor(() => expect(draft().mapinfo.startRows).toEqual(list));
+    await rows([
+      { x: "1500", z: "20" },
+      { x: "1024", z: "512" },
+    ]);
+    undo();
+    await rows([{ x: "1500", z: "20" }]);
+    undo();
+    await rows([{ x: "1034", z: "20" }]);
+    expect(m.view.worldWidth).toBe(2048);
+    undo();
+    await rows([{ x: "10", z: "20" }]);
+    expect(m.view.worldWidth).toBe(1024);
+    redo();
+    redo();
+    await rows([{ x: "1500", z: "20" }]);
+    expect(m.view.worldWidth).toBe(2048);
+  });
+
+  it("takes back files and heights chosen since before it takes back the size", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const grown = () => ({
+      ...draft().advanced,
+      specular: draft().ground.specular.file,
+      closeUp: draft().ground.closeUp,
+    });
+    for (const name of ["Terrain", "Ground detail"])
+      fireEvent.click(screen.getByRole("button", { name }));
+    const pick = (name: RegExp) =>
+      fireEvent.click(screen.getByRole("button", { name }));
+    pick(/^Pick Heightmap/);
+    pick(/^Pick Specular/);
+    pick(/^Pick Close up texture/);
+    fireEvent.change(screen.getByRole("spinbutton", { name: /Max height/ }), {
+      target: { value: "250" },
+    });
+    const heights = {
+      heightmap: expect.stringContaining("picked-Heightmap"),
+      // As for any other heightmap that is picked.
+      noclamp: false,
+    };
+    const shine = expect.stringContaining("picked-Specular");
+    // No size changes this one, so no undo here takes it back.
+    const closeUp = expect.stringContaining("picked-Close up");
+    const old = {
+      heightmap: GROWN.files.heightmap,
+      specular: GROWN.files.specular,
+      maxh: "100",
+      noclamp: true,
+      closeUp,
+    };
+    const all = [
+      old,
+      { ...old, ...heights },
+      { ...old, ...heights, specular: shine },
+      { ...old, ...heights, specular: shine, maxh: "250" },
+    ];
+    const press = (shiftKey: boolean) =>
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true, shiftKey });
+    const is = (step: object) =>
+      waitFor(() => expect(grown()).toMatchObject(step));
+    await is(all[3]);
+    for (const step of all.slice(0, 3).reverse()) {
+      press(false);
+      await is(step);
+    }
+    expect(m.view.worldWidth).toBe(2048);
+    press(false);
+    await is({
+      heightmap: "/m/heightmap.png",
+      specular: "/m/shine.png",
+      closeUp,
+    });
+    expect(m.view.worldWidth).toBe(1024);
+    for (const step of all) {
+      press(true);
+      await is(step);
+    }
+  });
+
   it("adds no second step for the features of tiles", async () => {
     m.doc = {
       tiles: [{ id: "t1", set: "demo", tile: "wood", x: 0, z: 0, height: 5 }],
@@ -394,6 +504,31 @@ describe("Map size", () => {
     );
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     await waitFor(() => expect(draft().mapinfo.startRows).toBeNull());
+  });
+
+  it("moves the start position that mapinfo.lua has for an empty row", async () => {
+    const rows = [
+      { x: "10", z: "20" },
+      { x: "", z: "" },
+    ];
+    m.draft = { ...m.draft, mapinfo: { startRows: rows } };
+    m.inFile = {
+      entries: [],
+      teams: [
+        { x: 1, z: 1 },
+        { x: 5, z: 6 },
+      ],
+    };
+    await open();
+    await grow();
+    await waitFor(() =>
+      expect(draft().mapinfo.startRows).toEqual([
+        { x: "1034", z: "20" },
+        { x: "1029", z: "6" },
+      ]),
+    );
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(draft().mapinfo.startRows).toEqual(rows));
   });
 
   it("writes nothing where mapinfo.lua cannot be read", async () => {
@@ -465,9 +600,90 @@ describe("Map size", () => {
     type("West", "80000");
     expect(screen.getByText(/too large to compile/)).toBeTruthy();
     expect(apply().disabled).toBe(true);
-    type("West", "-2");
-    expect(screen.getByText(/whole numbers of 0 or more/)).toBeTruthy();
+    type("West", "1.5");
+    expect(screen.getByText("Type whole numbers.")).toBeTruthy();
     expect(apply().disabled).toBe(true);
+    type("West", "-2");
+    expect(screen.getByText(/Nothing of the map would be left/)).toBeTruthy();
+    expect(apply().disabled).toBe(true);
+  });
+
+  it("says what is cut off, drops it, and brings it back", async () => {
+    m.doc = {
+      metalSpots: [
+        { x: 100, z: 200, metal: 2 },
+        { x: 700, z: 200, metal: 2 },
+        { x: 100, z: 900, metal: 2 },
+      ],
+      symmetry: "eastWest",
+    };
+    const rows = [
+      { x: "10", z: "20" },
+      { x: "900", z: "20" },
+    ];
+    m.draft = { ...m.draft, mapinfo: { startRows: rows } };
+    m.featuresFile = [
+      { name: "tree", x: 5, z: 5, rot: 0 },
+      { name: "tree", x: 905, z: 5, rot: 0 },
+    ];
+    m.resize.mockResolvedValue({ ...GROWN, width: 1024 });
+    await open();
+    fireEvent.click(screen.getByRole("switch", { name: "Keep the symmetry" }));
+    type("West", "-1");
+    // No new ground, so nothing to say of it.
+    expect(screen.queryByRole("spinbutton", { name: /Ground height/ })).toBe(
+      null,
+    );
+    expect(screen.getByText("2 metal spots")).toBeTruthy();
+    expect(screen.getByText("1 feature")).toBeTruthy();
+    expect(screen.getByText("1 start position")).toBeTruthy();
+    expect(screen.getByText(/teams after it move up/)).toBeTruthy();
+    expect(screen.getByText(/minimap field is emptied/)).toBeTruthy();
+    expect(apply().disabled).toBe(true);
+    type("East", "1");
+    await waitFor(() => expect(apply().disabled).toBe(false));
+    fireEvent.click(apply());
+    await waitFor(() =>
+      expect(saved().metalSpots).toEqual([{ x: 188, z: 200, metal: 2 }]),
+    );
+    expect(m.resize.mock.lastCall?.[0].change.add).toMatchObject({
+      west: -1,
+      east: 1,
+    });
+    await waitFor(() =>
+      expect(draft().mapinfo.startRows).toEqual([{ x: "388", z: "20" }]),
+    );
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    await waitFor(() => expect(saved().metalSpots).toHaveLength(3));
+    await waitFor(() => expect(draft().mapinfo.startRows).toEqual(rows));
+  });
+
+  it("cuts ground off with no ground to choose", async () => {
+    m.view = {};
+    m.doc = {};
+    await open();
+    type("West", "2");
+    fireEvent.click(await screen.findByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    const read = m.sides.mock.calls.length;
+    m.resize.mockResolvedValue({ ...GROWN, width: 1024 });
+    await waitFor(() => expect(field("West").disabled).toBe(false));
+    type("West", "-2");
+    expect(apply().disabled).toBe(false);
+    fireEvent.click(apply());
+    await waitFor(() => expect(m.view.worldWidth).toBe(1024));
+    expect(m.sides.mock.calls.length).toBe(read);
+    await waitFor(() =>
+      expect(draft().mapinfo.startRows).toEqual([{ x: "10", z: "20" }]),
+    );
+  });
+
+  it("counts the start positions that only mapinfo.lua has", async () => {
+    m.draft = { ...m.draft, mapinfo: { startRows: null } };
+    m.form = { startPositions: [{ x: 5, z: 6 }, null, { x: 800, z: 6 }] };
+    await open();
+    type("West", "-1");
+    expect(await screen.findByText("1 start position")).toBeTruthy();
   });
 
   it("takes the ground that the author types for each side", async () => {
@@ -534,17 +750,16 @@ describe("Map size", () => {
     ]);
   });
 
-  it("leaves what undo needs when a compile takes over another output folder", async () => {
+  it("stays in the project, with what undo needs, when the map goes to another's folder", async () => {
     await open();
     fireEvent.click(
       screen.getByRole("button", { name: "Compile into another project" }),
     );
-    await waitFor(() => expect(m.clean.mock.lastCall?.[0].folder).toBe("/x"));
+    await waitFor(() => expect(m.clean.mock.lastCall?.[0].folder).toBe("/m"));
     await waitFor(() => expect(field("West").disabled).toBe(false));
-    const opened = m.clean.mock.calls.length;
     await grow();
     await waitFor(() => expect(m.view.worldWidth).toBe(2048));
-    const texture = "/x/.ground/coilbox-ground-3072x1024.png";
+    const texture = "/m/.ground/coilbox-ground-3072x1024.png";
     m.resize.mockResolvedValue({ ...GROWN, files: { texture }, width: 3072 });
     await waitFor(() => expect(field("West").disabled).toBe(false));
     await grow();
@@ -555,7 +770,7 @@ describe("Map size", () => {
     );
     fireEvent.click(compile);
     await screen.findByText(/^Compiled at/);
-    expect(m.clean).toHaveBeenCalledTimes(opened);
+    expect(m.clean).toHaveBeenCalledTimes(1);
 
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
@@ -567,5 +782,118 @@ describe("Map size", () => {
     installSettingsStorage(memorySettingsStorage());
     await open();
     expect(m.clean).not.toHaveBeenCalled();
+  });
+
+  describe("with a copy of the map as the new ground", () => {
+    async function choose(name: string, option: string) {
+      fireEvent.click(screen.getByRole("combobox", { name }));
+      fireEvent.click(await screen.findByRole("option", { name: option }));
+    }
+
+    const typeGap = (value: string) =>
+      fireEvent.change(screen.getByRole("spinbutton", { name: /^Gap/ }), {
+        target: { value },
+      });
+
+    it("adds the copy in one step, with its places and symmetry, and back", async () => {
+      await open();
+      await choose("New ground", "Copy of the map");
+      typeGap("2");
+      expect(screen.getByText(/New size: 6 by 2 units/)).toBeDefined();
+      expect(
+        screen.getByText("Apply sets Symmetry to Left to right."),
+      ).toBeDefined();
+      await waitFor(() => expect(apply().disabled).toBe(false));
+      fireEvent.click(apply());
+      await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+      expect(m.resize.mock.lastCall?.[0].change.copy).toEqual({
+        side: "east",
+        way: "mirrored",
+        gap: 2,
+      });
+      expect(m.sides).not.toHaveBeenCalled();
+      await waitFor(() => expect(saved().symmetry).toBe("eastWest"));
+      expect(saved().metalSpots).toEqual([
+        { x: 100, z: 200, metal: 2 },
+        { x: 2972, z: 200, metal: 2 },
+      ]);
+      await waitFor(() =>
+        expect(draft().mapinfo.startRows).toEqual([
+          { x: "10", z: "20" },
+          { x: "3062", z: "20" },
+        ]),
+      );
+      // The panel is ready for level ground again.
+      expect(field("West").value).toBe("");
+
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+      await waitFor(() => expect(saved().symmetry).toBe("none"));
+      expect(saved().metalSpots).toEqual([{ x: 100, z: 200, metal: 2 }]);
+      await waitFor(() =>
+        expect(draft().mapinfo.startRows).toEqual([{ x: "10", z: "20" }]),
+      );
+      expect(draft().maintexture).toBe("/m/texture.png");
+    });
+
+    it("gives a map that has a symmetry that of the copy", async () => {
+      m.doc = { ...m.doc, symmetry: "northSouth" };
+      await open();
+      await choose("New ground", "Copy of the map");
+      await choose("How the copy lies", "Half turn");
+      fireEvent.click(apply());
+      await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+      await waitFor(() => expect(saved().symmetry).toBe("centre"));
+    });
+
+    it("stays in the project when the map goes to another's folder", async () => {
+      await open();
+      fireEvent.click(
+        screen.getByRole("button", { name: "Compile into another project" }),
+      );
+      await waitFor(() =>
+        expect(m.leftOf).toEqual({ outDir: "/x", folder: "/m" }),
+      );
+      await choose("New ground", "Copy of the map");
+      await waitFor(() => expect(apply().disabled).toBe(false));
+      fireEvent.click(apply());
+      await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+      expect(m.resize.mock.lastCall?.[0].map.folder).toBe("/m");
+      expect(m.clean.mock.lastCall?.[0].folder).toBe("/m");
+    });
+
+    it("stops at an odd gap, and says when the map stops being symmetric", async () => {
+      m.doc = { ...m.doc, symmetry: "eastWest" };
+      await open();
+      await choose("New ground", "Copy of the map");
+      await choose("How the copy lies", "Repeated as it is");
+      expect(
+        screen.getByText(/Apply changes Symmetry from Left to right to None/),
+      ).toBeDefined();
+      expect(apply().disabled).toBe(false);
+      typeGap("3");
+      expect(
+        screen.getByText("The gap must be 0 or an even number of units."),
+      ).toBeDefined();
+      expect(apply().disabled).toBe(true);
+    });
+
+    it("stops past the teams that the engine reads, and warns about painted light", async () => {
+      const startRows = Array.from({ length: 128 }, (_, n) => ({
+        x: String(n * 4),
+        z: "20",
+      }));
+      m.draft = { ...m.draft, mapinfo: { startRows } };
+      m.left = { ...m.left, paintedLight: true };
+      await open();
+      await choose("New ground", "Copy of the map");
+      expect(
+        screen.getByText(/The map would have 256 start positions/),
+      ).toBeDefined();
+      expect(apply().disabled).toBe(true);
+      const light = /fall the wrong way on the copy/;
+      await screen.findByText(light);
+      await choose("How the copy lies", "Repeated as it is");
+      expect(screen.queryByText(light)).toBeNull();
+    });
   });
 });

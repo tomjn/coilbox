@@ -142,6 +142,80 @@ impl Rule {
     }
 }
 
+/// A place by how far it is from the map's middle, and the heading of what stands there, in
+/// degrees with 0 for south and 90 for east.
+type Standing = (f64, f64, f64);
+
+impl Rule {
+    /// The copies of what stands at a place, as `FOLDS` in `symmetry.ts` makes them.
+    fn copies(self, (x, z, rot): Standing) -> Vec<Standing> {
+        match self.symmetry {
+            Kind::EastWest => vec![(-x, z, -rot)],
+            Kind::NorthSouth => vec![(x, -z, 180.0 - rot)],
+            Kind::Diagonal => vec![(z, x, 90.0 - rot)],
+            Kind::OtherDiagonal => vec![(-z, -x, -90.0 - rot)],
+            Kind::Centre => vec![(-x, -z, rot + 180.0)],
+            Kind::QuarterTurn => vec![
+                (-z, x, rot - 90.0),
+                (-x, -z, rot - 180.0),
+                (z, -x, rot - 270.0),
+            ],
+        }
+    }
+
+    /// Whether this place is the one of its orbit that is kept, as [`Rule::rank`] has it for
+    /// a pixel and `keptSide` in `mirrorPlaced.ts` for what is placed.
+    fn keeps(self, at: Standing) -> bool {
+        // A thousandth of an elmo is finer than a features file needs.
+        let rank = |(x, z, _): Standing| {
+            self.rank((x * 1000.0).round() as i64, (z * 1000.0).round() as i64)
+        };
+        self.copies(at)
+            .into_iter()
+            .all(|copy| rank(copy) <= rank(at))
+    }
+}
+
+/// The text of a features file made symmetric: the features on the kept side, then their
+/// copies. A line that is not a name and four numbers stays as it is.
+fn mirrored_features(text: &str, rule: Rule, (width, height): (f64, f64)) -> String {
+    let (mut kept, mut copies) = (String::new(), String::new());
+    for line in text.lines() {
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        let read = |at: usize| fields[at].parse::<f64>().ok().filter(|n| n.is_finite());
+        let place = match fields.as_slice() {
+            [_, _, _, _, _] => read(1).zip(read(3)).zip(read(4)),
+            _ => None,
+        };
+        // The angle in the file is turned round from the heading (`compiled_rotation`).
+        let at =
+            place.map(|((x, z), degrees)| (x - width / 2.0, z - height / 2.0, 180.0 - degrees));
+        if at.is_some_and(|at| !rule.keeps(at)) {
+            continue;
+        }
+        kept.push_str(line);
+        kept.push('\n');
+        let Some(at) = at else {
+            continue;
+        };
+        for (x, z, rot) in rule.copies(at) {
+            // One on the axis is its own copy.
+            if (x, z) == (at.0, at.1) {
+                continue;
+            }
+            copies.push_str(&format!(
+                "{} {} {} {} {}\n",
+                fields[0],
+                x + width / 2.0,
+                fields[2],
+                z + height / 2.0,
+                (180.0 - rot).rem_euclid(360.0)
+            ));
+        }
+    }
+    kept + &copies
+}
+
 trait Sample: Copy {
     fn to(self) -> f64;
     fn from(v: f64) -> Self;
@@ -270,13 +344,15 @@ pub fn mirror(
 /// The name a mirrored copy of `source` is written under, beside it. A lossy or
 /// unwritable format becomes a PNG, so the two sides stay equal. A file that is
 /// already there is left alone.
-fn copy_name(source: &Path, taken: &[PathBuf]) -> PathBuf {
+fn copy_name(source: &Path, is_picture: bool, taken: &[PathBuf]) -> PathBuf {
     let ext = source
         .extension()
         .map(|e| e.to_string_lossy().to_string())
         .unwrap_or_default();
     let ext = match ext.to_ascii_lowercase().as_str() {
         "png" | "bmp" | "tga" | "tif" | "tiff" => ext,
+        text if !is_picture && !text.is_empty() => ext,
+        _ if !is_picture => "txt".to_string(),
         _ => "png".to_string(),
     };
     let stem = source
@@ -341,12 +417,15 @@ fn save(
     out.flush().map_err(|e| could_not(&e))
 }
 
-/// One source image and whether it holds the heights, which alone are blended.
+/// One source file. The heights alone are blended.
 #[derive(Clone, Deserialize)]
 pub struct Source {
     pub path: String,
     #[serde(default)]
     pub heights: bool,
+    /// A features file, which is a list of places and no picture.
+    #[serde(default)]
+    pub features: bool,
 }
 
 /// Write a mirrored copy of each source, and answer the copies in the same
@@ -378,6 +457,15 @@ pub fn write_copies(
             // The author chose the file, so also the folder it is in.
             let dir = path.parent().unwrap_or(Path::new(""));
             coilbox_portable::refuse_read_only(dir)?;
+            let name = copy_name(path, !source.features, &names);
+            if source.features {
+                let text = std::fs::read_to_string(path)
+                    .map_err(|e| format!("could not read {}: {e}", path.display()))?;
+                let size = (blend.world_width, blend.world_height);
+                aside.write(dir, &name, mirrored_features(&text, rule, size).as_bytes())?;
+                names.push(name);
+                continue;
+            }
             let mut picture = crate::open_source(path)?;
             mirror(&mut picture, rule, source.heights.then_some(blend), cancel).map_err(
                 |e| match e.as_str() {
@@ -385,7 +473,6 @@ pub fn write_copies(
                     _ => format!("{}: {e}", path.display()),
                 },
             )?;
-            let name = copy_name(path, &names);
             aside.add(dir, &name, |file| save(&picture, file, &name, cancel))?;
             names.push(name);
         }
@@ -598,6 +685,7 @@ mod tests {
                 Source {
                     path: path.to_string_lossy().to_string(),
                     heights: *name == "height.png",
+                    features: false,
                 }
             })
             .collect()
@@ -641,6 +729,62 @@ mod tests {
         // A second run leaves the first copies alone.
         let again = write_copies(&sources, WEST, FLAT, &cancel, &|_| {}).unwrap();
         assert_eq!(again[0], dir.path().join("texture-sym-2.png"));
+    }
+
+    #[test]
+    fn a_features_file_is_mirrored_by_its_places() {
+        let text = "tree 100 5 200 180\nrock 900 0 900 0\nnot a feature\npine 512 0 300 90\n";
+        let size = (1024.0, 1024.0);
+        assert_eq!(
+            mirrored_features(text, WEST, size),
+            "tree 100 5 200 180\nnot a feature\npine 512 0 300 90\ntree 924 5 200 180\n"
+        );
+        // One that faces east faces west in the mirror.
+        assert_eq!(
+            mirrored_features("a 100 0 200 90\n", WEST, size),
+            "a 100 0 200 90\na 924 0 200 270\n"
+        );
+        let turned = Rule {
+            symmetry: Kind::QuarterTurn,
+            keep: Keep::NorthWest,
+        };
+        assert_eq!(
+            mirrored_features("a 100 0 200 90\n", turned, size),
+            "a 100 0 200 90\na 824 0 100 180\na 924 0 824 270\na 200 0 924 0\n"
+        );
+        // Mirroring what is symmetric changes nothing but the order.
+        for (symmetry, sides) in RULES {
+            for &keep in sides {
+                let rule = Rule { symmetry, keep };
+                let once = mirrored_features("a 100 0 200 90\nb 700 0 90 30\n", rule, size);
+                let sorted = |text: &str| {
+                    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+                    lines.sort();
+                    lines
+                };
+                let twice = mirrored_features(&once, rule, size);
+                assert_eq!(sorted(&once), sorted(&twice), "{rule:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_features_file_is_written_beside_the_pictures() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut sources = sources(dir.path());
+        let path = dir.path().join("features.txt");
+        std::fs::write(&path, "tree 10 0 20 0\n").unwrap();
+        sources.push(Source {
+            path: path.to_string_lossy().to_string(),
+            heights: false,
+            features: true,
+        });
+        let written = write_copies(&sources, WEST, FLAT, &AtomicBool::new(false), &|_| {}).unwrap();
+        assert_eq!(written[2], dir.path().join("features-sym.txt"));
+        assert_eq!(
+            std::fs::read_to_string(&written[2]).unwrap(),
+            "tree 10 0 20 0\ntree 54 0 20 0\n"
+        );
     }
 
     #[test]

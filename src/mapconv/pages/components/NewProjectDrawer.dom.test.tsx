@@ -28,6 +28,8 @@ const create = vi.fn(
 const m = vi.hoisted(() => ({
   config: {} as Record<string, unknown>,
   setConfig: vi.fn(),
+  /** The folders that projects write their maps to elsewhere. */
+  written: [] as string[],
   picker: "",
   gameFolder: "",
   pickGameFolder: (_folder: string) => {},
@@ -180,12 +182,16 @@ vi.mock("../../bindings", () => ({
   mcWriteGrassCells: (args: unknown) => grassed(args),
   mcCreateProject: vi.fn(),
   mcReadMapDoc: async () => ({ text: null }),
+  mcCanMakeProject: async () => ({ can: true }),
   mcWriteMapDoc: (args: Parameters<typeof written>[0]) => written(args),
   mcCreateGeneratedProject: (args: unknown) => generated(args),
   mcCreateBlankProject: (args: Parameters<typeof create>[0]) => create(args),
 }));
 vi.mock("../../config", () => ({
   useMapconvConfig: () => [m.config, m.setConfig],
+}));
+vi.mock("../../projectMapinfo", () => ({
+  useWrittenFolders: () => m.written,
 }));
 vi.mock("./PathField", () => ({
   PathField: ({
@@ -219,6 +225,7 @@ window.HTMLElement.prototype.hasPointerCapture = () => false;
 
 beforeEach(() => {
   m.config = { lastOutDir: "/maps", rememberDirs: true };
+  m.written = [];
   m.setConfig.mockClear();
 });
 afterEach(cleanup);
@@ -404,6 +411,13 @@ describe("NewProjectDrawer blank map", () => {
       { folderPath: "/maps/Flat", kind: "compile", outDir: "/maps/Flat/maps" },
     ] as MapProject[]);
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
+  });
+
+  it("suggests nothing inside a folder that a project writes its map to", async () => {
+    m.config = { lastOutDir: "/built/here" };
+    m.written = ["/built/here"];
+    openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/built"));
   });
 
   it("needs a ground height above the sea", () => {

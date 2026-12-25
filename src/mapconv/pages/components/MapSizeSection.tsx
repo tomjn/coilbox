@@ -1,18 +1,26 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
-import { AlertTriangle, Loader2, Square } from "lucide-react";
-import type { ReactNode } from "react";
+import { Loader2, Square } from "lucide-react";
 import { Field } from "@/components/Field";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { NewGround } from "../../bindings";
+import { MOST_TEAMS } from "../../extendPlaced";
+import type { Lost } from "../../resizePlaced";
 import { SIDES, type Side, UNIT, unitsOf } from "../../resizeSides";
 import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
 import type { GroundFields, MapResize } from "../../useMapResize";
+import {
+  type CopyNotes,
+  CopyNotices,
+  MapCopyFields,
+  NewGroundField,
+} from "./MapCopyFields";
 import { ColourField } from "./MapinfoOptions";
 import { SizeWarning, tooManyUnits, validSide } from "./MapSize";
+import { Notice } from "./MapSizeNotice";
 
 /** How many files a notice names before it counts the rest. */
 const MOST_NAMES = 5;
@@ -57,15 +65,6 @@ function GroundFieldsRow({
   );
 }
 
-function Notice({ children }: { children: ReactNode }) {
-  return (
-    <Alert variant="warning" className="p-2.5">
-      <AlertTriangle size={14} />
-      <AlertDescription className="text-xs">{children}</AlertDescription>
-    </Alert>
-  );
-}
-
 function Names({ names }: { names: string[] }) {
   const more = names.length - MOST_NAMES;
   return (
@@ -81,6 +80,85 @@ function Names({ names }: { names: string[] }) {
         </li>
       )}
     </ul>
+  );
+}
+
+/** What goes with the ground that is cut off. It stops nothing, because undo brings it
+ *  back. */
+function LostNotice({ lost }: { lost: Lost }) {
+  const counts: [number, string][] = [
+    [
+      lost.tiles,
+      plural(lost.tiles, { one: "# terrain tile", other: "# terrain tiles" }),
+    ],
+    [
+      lost.patches,
+      plural(lost.patches, { one: "# patch", other: "# patches" }),
+    ],
+    [
+      lost.metalSpots,
+      plural(lost.metalSpots, { one: "# metal spot", other: "# metal spots" }),
+    ],
+    [
+      lost.features,
+      plural(lost.features, { one: "# feature", other: "# features" }),
+    ],
+    [
+      lost.groundMarks,
+      plural(lost.groundMarks, { one: "# mark", other: "# marks" }),
+    ],
+    [
+      lost.startPositions,
+      plural(lost.startPositions, {
+        one: "# start position",
+        other: "# start positions",
+      }),
+    ],
+    [
+      lost.startBoxes,
+      plural(lost.startBoxes, { one: "# start box", other: "# start boxes" }),
+    ],
+    [
+      lost.startPoints,
+      plural(lost.startPoints, {
+        one: "# start point of a start box",
+        other: "# start points of start boxes",
+      }),
+    ],
+  ];
+  const gone = counts.filter(([count]) => count > 0);
+  if (gone.length === 0 && lost.boxesCut === 0) return null;
+  return (
+    <Notice>
+      {gone.length > 0 && (
+        <>
+          <p>
+            <Trans>These go with the ground that is cut off:</Trans>
+          </p>
+          <ul className="mt-1 list-disc pl-4">
+            {gone.map(([, text]) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      {lost.startPositions + lost.teams > 0 && (
+        <p className="mt-1">
+          <Trans>
+            A team with no start left is taken out, and the teams after it move
+            up.
+          </Trans>
+        </p>
+      )}
+      {lost.boxesCut > 0 && (
+        <p className="mt-1">
+          {plural(lost.boxesCut, {
+            one: "# start box is cut to the new edge.",
+            other: "# start boxes are cut to the new edge.",
+          })}
+        </p>
+      )}
+    </Notice>
   );
 }
 
@@ -151,11 +229,14 @@ function LeftNotices({
   );
 }
 
-/** The Map size section (issue #6656): how much ground to add at each side, and what. */
+/** The Map size section (issue #6656): how much ground to add or cut off at each
+ *  side, and what ground is added. */
 export function MapSizeSection({
   resize,
   symmetry,
   minimap,
+  lost,
+  copyNotes,
   disabled,
   whyNot,
   onApply,
@@ -164,15 +245,19 @@ export function MapSizeSection({
   symmetry: Symmetry;
   /** Whether the form names a minimap. */
   minimap: boolean;
+  /** What is cut off with the size that is typed. */
+  lost: Lost;
+  /** What to know about the copy that is chosen, or null for none. */
+  copyNotes: CopyNotes | null;
   disabled: boolean;
   /** What is missing for the size to be changed. */
   whyNot?: string;
   onApply: () => void;
 }) {
   const { t } = useLingui();
-  const { units, next, growing, busy, progress } = resize;
+  const { units, next, growing, changes, busy, progress, extend } = resize;
+  const tooManyTeams = !!copyNotes && copyNotes.teams > MOST_TEAMS;
   const off = disabled || busy || !!whyNot;
-  const changes = growing.length > 0;
   const uneven =
     changes && !!next && !(validSide(next.width) && validSide(next.height));
   const tooLarge = !!next && tooManyUnits(next.width, next.height);
@@ -185,12 +270,16 @@ export function MapSizeSection({
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
         <Trans>
-          Add ground at the sides of the map. What you have placed stays where
-          it is on the ground.
+          Add ground at the sides of the map, or cut ground off. What you have
+          placed stays where it is on the ground.
         </Trans>
       </p>
       {whyNot && <p className="text-sm">{whyNot}</p>}
-      {symmetry !== "none" && (
+      <NewGroundField extend={extend} disabled={off} />
+      {extend.on && (
+        <MapCopyFields extend={extend} symmetry={symmetry} disabled={off} />
+      )}
+      {!extend.on && symmetry !== "none" && (
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <Switch
@@ -216,33 +305,42 @@ export function MapSizeSection({
           )}
         </div>
       )}
-      <fieldset className="space-y-1.5">
-        <legend className="mb-1.5 text-sm font-medium">
-          <Trans>Map size units to add</Trans>
-        </legend>
-        <div className="grid grid-cols-2 gap-3">
-          {SIDES.map((side) => (
-            <Field key={side} label={keepLabel(side)}>
-              <Input
-                type="number"
-                min={0}
-                step={1}
-                placeholder="0"
-                value={resize.fields[side]}
-                onChange={(e) => resize.type(side, e.target.value)}
-                disabled={off}
-                aria-invalid={unitsOf(resize.fields[side]) === null}
-              />
-            </Field>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          <Trans>One unit is {UNIT} elmos.</Trans>
-        </p>
-      </fieldset>
-      {!resize.added && (
+      {!extend.on && (
+        <fieldset className="space-y-1.5">
+          <legend className="mb-1.5 text-sm font-medium">
+            <Trans>Map size units to add</Trans>
+          </legend>
+          <div className="grid grid-cols-2 gap-3">
+            {SIDES.map((side) => (
+              <Field key={side} label={keepLabel(side)}>
+                <Input
+                  type="number"
+                  step={1}
+                  placeholder="0"
+                  value={resize.fields[side]}
+                  onChange={(e) => resize.type(side, e.target.value)}
+                  disabled={off}
+                  aria-invalid={unitsOf(resize.fields[side]) === null}
+                />
+              </Field>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            <Trans>
+              One unit is {UNIT} elmos. Type a minus to cut ground off, such as
+              -2.
+            </Trans>
+          </p>
+        </fieldset>
+      )}
+      {!extend.on && !resize.added && (
         <p role="alert" className="text-sm text-destructive">
-          <Trans>Type whole numbers of 0 or more.</Trans>
+          <Trans>Type whole numbers.</Trans>
+        </p>
+      )}
+      {resize.nothingLeft && (
+        <p role="alert" className="text-sm text-destructive">
+          <Trans>Nothing of the map would be left.</Trans>
         </p>
       )}
       {units && next && (
@@ -262,7 +360,9 @@ export function MapSizeSection({
       {changes && next && !uneven && (
         <SizeWarning width={next.width} height={next.height} />
       )}
-      {changes && (
+      {changes && next && <LostNotice lost={lost} />}
+      {copyNotes && <CopyNotices notes={copyNotes} />}
+      {growing.length > 0 && (
         <>
           {!resize.apart && (
             <GroundFieldsRow
@@ -332,9 +432,9 @@ export function MapSizeSection({
               aria-invalid={!resize.easeReads}
             />
           </Field>
-          <LeftNotices left={resize.left} minimap={minimap} />
         </>
       )}
+      {changes && <LeftNotices left={resize.left} minimap={minimap} />}
       {resize.error && (
         <p role="alert" className="break-words text-sm text-destructive">
           {resize.error}
@@ -359,7 +459,7 @@ export function MapSizeSection({
       ) : (
         <Button
           size="sm"
-          disabled={off || !resize.ready || uneven || tooLarge}
+          disabled={off || !resize.ready || uneven || tooLarge || tooManyTeams}
           onClick={onApply}
         >
           <Trans>Apply</Trans>

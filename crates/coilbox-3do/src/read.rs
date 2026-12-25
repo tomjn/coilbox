@@ -235,8 +235,15 @@ fn read_object(
     ))
 }
 
+/// An empty list with room for `count` things that each take `size` bytes of the file, or
+/// for as many as the file can hold where the count is a wrong one. The loop that fills the
+/// list finds that out, and memory for the count itself could be more than there is.
+fn room_for<T>(count: usize, size: usize, buf: &[u8]) -> Vec<T> {
+    Vec::with_capacity(count.min(buf.len() / size))
+}
+
 fn read_vertices(buf: &[u8], at: usize, count: usize) -> Result<Vec<[f32; 3]>, Error> {
-    let mut out = Vec::with_capacity(count);
+    let mut out = room_for(count, 12, buf);
     for i in 0..count {
         let v = at + i * 12;
         out.push([
@@ -259,7 +266,7 @@ fn read_primitives(
     piece: &str,
     faces: &mut Faces,
 ) -> Result<Vec<Primitive>, Error> {
-    let mut out: Vec<Primitive> = Vec::with_capacity(count);
+    let mut out: Vec<Primitive> = room_for(count, PRIMITIVE_SIZE, buf);
     // Duplicate faces with different textures are how 3do models animate. The
     // engine draws only the last of a set, so the earlier one is replaced in
     // place rather than appended.
@@ -287,7 +294,7 @@ fn read_primitives(
             continue;
         }
 
-        let mut indices = Vec::with_capacity(num_indices);
+        let mut indices = room_for(num_indices, 2, buf);
         for c in 0..num_indices {
             let index = u16_at(buf, index_array + c * 2)? as u32;
             if index as usize >= vertices.len() {

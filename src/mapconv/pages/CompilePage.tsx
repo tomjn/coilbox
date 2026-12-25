@@ -119,7 +119,9 @@ import {
   useCompileDraft,
 } from "../drafts";
 import { seaPaint } from "../engineSea";
+import { extendDoc, extendStartRows } from "../extendPlaced";
 import { plainVents } from "../featureEdits";
+import { isFolderGone, useFolderGone } from "../folderGone";
 import {
   defaultGroundDetail,
   type GroundDetail,
@@ -168,8 +170,10 @@ import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
+import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
+import { homeOf } from "../projectHome";
 import { useProjectMapinfo } from "../projectMapinfo";
 import { useMapProjects } from "../projects";
 import type { PackageFormat } from "../publishName";
@@ -181,13 +185,22 @@ import {
   settleNoclamp,
 } from "../recompile";
 import {
+  DETAIL_PICTURES,
+  FORM_FILES,
   grownForm,
   type SizedForm,
+  STEP_FIELDS,
   wholeMapFiles,
   withDetail,
 } from "../resizeForm";
-import { resizeDoc, resizeStartRows } from "../resizePlaced";
-import { UNIT } from "../resizeSides";
+import {
+  isCutOff,
+  NOTHING_LOST,
+  needsFileStarts,
+  resizeDoc,
+  resizedBy,
+  resizeStartRows,
+} from "../resizePlaced";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
@@ -218,6 +231,7 @@ import {
   type CompileFeatures,
   useCompileFeatures,
 } from "../useCompileFeatures";
+import { useExtendNotes } from "../useExtendNotes";
 import { useMakeSymmetric } from "../useMakeSymmetric";
 import { useMapDoc } from "../useMapDoc";
 import { useMapResize } from "../useMapResize";
@@ -267,6 +281,7 @@ import {
 import { MAP_TOOLS, SELECT_TOOL_ID } from "./components/mapTools";
 import { MetalToolProvider } from "./components/metalToolContext";
 import { OtherSettings } from "./components/OtherSettings";
+import { OutputFolderNotice } from "./components/OutputFolderNotice";
 import { PathField } from "./components/PathField";
 import {
   CompiledPlayability,
@@ -279,6 +294,7 @@ import {
   type PublishState,
   PublishStatus,
 } from "./components/PublishButton";
+import { PatchToolProvider } from "./components/patchToolContext";
 import {
   clampPanel,
   clampRow,
@@ -308,6 +324,7 @@ import { useGroundPreview } from "./components/useGroundPreview";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
+import { usePatchToolState } from "./components/usePatchToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
@@ -356,6 +373,17 @@ function FeatureNote({ features }: { features: CompileFeatures }) {
       )}
     </div>
   );
+}
+
+/** What the mapinfo.lua that a write into `dir` starts from sets: the one in `dir` itself, or
+ *  that of `start` while it has none. */
+async function readFolderInfo(dir: string, start?: string) {
+  // Reading looks in the folder above as well, where a write does not.
+  const elsewhere =
+    start !== undefined &&
+    start !== dir &&
+    (await isFolderGone(`${dir}/mapinfo.lua`));
+  return mcReadMapinfoForm({ dir: elsewhere ? start : dir });
 }
 
 /** What the project's `map_metal_layout.lua` offers before it has been read. */
@@ -661,10 +689,50 @@ export default function CompilePage() {
   const [filling, setFilling] = useState(false);
   const pickCount = useRef(0);
   const [pickId, setPickId] = useState(0);
+  /** Takes what the author changed on the form. A field that Map size or Make symmetric
+   *  changes too is a step, for undo to take back before it takes back theirs. */
   function changeAdvanced(next: AdvancedCompileOpts) {
-    const r = settleNoclamp(advanced, next, autoNoclampFor.current);
+    const from = advancedRef.current;
+    const noclampFor = autoNoclampFor.current;
+    const r = settleNoclamp(from, next, noclampFor);
     autoNoclampFor.current = r.autoFor;
     setAdvanced(r.opts);
+    const changed = STEP_FIELDS.filter((key) => r.opts[key] !== from[key]);
+    if (changed.length === 0) return;
+    const place = (opts: AdvancedCompileOpts, autoFor: string | null) => {
+      autoNoclampFor.current = autoFor;
+      const fields = Object.fromEntries(changed.map((key) => [key, opts[key]]));
+      setAdvanced((a) => ({ ...a, ...fields }));
+    };
+    const [only] = changed;
+    history.push(
+      {
+        undo: () => place(from, noclampFor),
+        redo: () => place(r.opts, r.autoFor),
+      },
+      changed.length === 1 && (only === "minh" || only === "maxh")
+        ? only
+        : undefined,
+    );
+  }
+  /** The same for Ground detail, where that is so of the pictures over the whole map. */
+  function changeGroundDetail(next: GroundDetail) {
+    const from = groundDetail;
+    setGroundDetail(next);
+    const changed = DETAIL_PICTURES.filter(
+      (key) => next[key].file !== (from?.[key].file ?? ""),
+    );
+    if (changed.length === 0) return;
+    const place = (ground: GroundDetail | undefined) =>
+      setGroundDetail((now) =>
+        withDetail(
+          now ?? defaultGroundDetail,
+          Object.fromEntries(
+            changed.map((key) => [key, ground?.[key].file ?? ""]),
+          ),
+        ),
+      );
+    history.push({ undo: () => place(from), redo: () => place(next) });
   }
 
   const runIdRef = useRef<string | null>(null);
@@ -695,12 +763,20 @@ export default function CompilePage() {
     }),
     [maintexture, outSuffix, ct, advanced, groundAfterCompile, mapinfoSeed],
   );
+  const keptForm = useMemo(
+    () => (outDir === home ? form : { ...form, outDir }),
+    [form, outDir, home],
+  );
   const kept = useProjectMapinfo(
     home,
     mapinfo,
     groundDetail,
-    filling ? undefined : form,
+    filling ? undefined : keptForm,
   );
+  // Where the settings that the form leaves empty come from while the output folder has no
+  // mapinfo.lua: the one written last, or the project's own.
+  const seedFrom =
+    mapinfoSeed ?? (home !== "" && home !== outDir ? home : undefined);
 
   // Persist the working draft (debounced — one write after typing settles, not
   // per keystroke). Transient run state (logs, result, probe) is intentionally
@@ -779,7 +855,7 @@ export default function CompilePage() {
     ground = placedGround(),
   ): Promise<string | null> {
     const opts = buildOpts();
-    const { ventMark, tiles, tileLook } = ground;
+    const { ventMark, tiles, patches, tileLook } = ground;
     const paths = [
       ...SOURCE_KEYS.map((k) => opts[k]),
       ...MIP_KEYS.map((k) => opts[k]),
@@ -791,6 +867,13 @@ export default function CompilePage() {
         tiles?.tiles.flatMap(({ set, tile }) =>
           ["tileset.json", `${tile}.png`, `${tile}.height.png`].map(
             (file) => `${docFolder}/.tiles/${set}/${file}`,
+          ),
+        ),
+      ),
+      ...new Set(
+        patches?.patches.flatMap(({ picture, heights }) =>
+          [picture, heights].flatMap((path) =>
+            path === undefined ? [] : `${docFolder}/${path}`,
           ),
         ),
       ),
@@ -807,6 +890,7 @@ export default function CompilePage() {
         metalPlaced,
         ventMark,
         tiles,
+        patches,
         tileLook,
         stamps,
       ]);
@@ -833,9 +917,7 @@ export default function CompilePage() {
       );
     const [bad] = drawnMetal.unfit;
     if (bad)
-      throw new Error(
-        unfitSpotText(mapDoc.doc.metalSpots[bad.index], bad.index, bad.why),
-      );
+      throw new Error(unfitSpotText(mapDoc.doc.metalSpots[bad.index], bad));
     const { grid } = drawnMetal;
     return {
       folder: docFolder,
@@ -858,7 +940,7 @@ export default function CompilePage() {
     return { folder: docFolder, picture, vents, marks };
   }
 
-  /** What Compile puts on the ground: the tiles, the marks and the look. */
+  /** What Compile puts on the ground: the tiles, the patches, the marks and the look. */
   function placedGround() {
     const tiles = placedTiles();
     const tileLook = placedLook();
@@ -867,6 +949,7 @@ export default function CompilePage() {
     const paint = tiles || tileLook ? seaPaint(look) : undefined;
     return {
       tiles: tiles && { ...tiles, paint },
+      patches: placedPatches(),
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
     };
@@ -883,6 +966,7 @@ export default function CompilePage() {
         outDir,
         folder: docFolder,
         tiles: doc.tiles ?? [],
+        patches: patchesOf(doc),
         blend: tileBlend,
         paint: seaPaint(look),
         matched: !!doc.tileLook,
@@ -902,6 +986,14 @@ export default function CompilePage() {
     const tiles = mapDoc.doc.tiles ?? [];
     if (!docFolder || tiles.length === 0) return undefined;
     return { folder: docFolder, tiles, blend: tileBlend };
+  }
+
+  /** The patches Compile puts on a copy of the texture. A sea floor that an import painted
+   *  has to be painted for under them too. */
+  function placedPatches() {
+    const patches = patchesOf(mapDoc.doc);
+    if (!docFolder || patches.length === 0) return undefined;
+    return { folder: docFolder, patches, paint: seaPaint(look) };
   }
 
   /** The look the author gave the map for its tiles. */
@@ -937,6 +1029,22 @@ export default function CompilePage() {
     setLayoutFileError(null);
     clearPackage();
     setLogLines([]);
+    // A compile makes a folder that is not there, which would be a new one in place of the
+    // author's drive.
+    // What was placed is in the project's own folder.
+    const gone = !writesElsewhere
+      ? null
+      : (await isFolderGone(docFolder))
+        ? projectGoneText
+        : (await isFolderGone(outDir))
+          ? goneText
+          : null;
+    if (gone !== null) {
+      setRunError(gone);
+      setRunning(false);
+      filesChanged();
+      return null;
+    }
     const runId = crypto.randomUUID();
     runIdRef.current = runId;
     const onLog = new Channel<LogLine>();
@@ -972,6 +1080,7 @@ export default function CompilePage() {
           ? { folder: docFolder, filter: advanced.heightFilter }
           : undefined,
         tiles: ground.tiles,
+        patches: ground.patches,
         tileLook: ground.tileLook,
         outDir,
         runId,
@@ -999,7 +1108,7 @@ export default function CompilePage() {
         at: new Date(),
       };
       setResult(compiled);
-      setHome(outDir);
+      if (home === "") setHome(outDir);
       compiledFrom.current = inputs;
       // Record (or refresh) this map as a project, remembering its compile
       // options. The source texture is a reliable preview for compile projects.
@@ -1018,7 +1127,7 @@ export default function CompilePage() {
           lastTextureDir: dirname(maintexture),
           lastOutDir: outDir,
         });
-      if (groundAfterCompile === outDir) {
+      if (groundAfterCompile === named) {
         setGroundAfterCompile(undefined);
         await writeSplats(compiled);
       }
@@ -1204,12 +1313,12 @@ export default function CompilePage() {
    * Recompile: the map info fields become what the decompiled map's
    * mapinfo.lua sets, whatever an earlier map left in them.
    */
-  async function loadMapinfo(dir: string) {
+  async function loadMapinfo(dir: string, start = dir) {
     const pick = pickCount.current;
     setMapinfo(defaultMapinfoDraft);
     setGroundDetail(undefined);
     try {
-      const { form } = await mcReadMapinfoForm({ dir });
+      const { form } = await readFolderInfo(dir, start);
       if (pick === pickCount.current) setMapinfo(fromMapinfoForm(form));
     } catch (e) {
       if (pick === pickCount.current) setMapinfoReadError(errorText(e));
@@ -1220,25 +1329,49 @@ export default function CompilePage() {
    * A project opened from its card: the form gets that project's own map info
    * and ground detail. The draft already holds them for the map last worked on.
    */
-  function openMapinfo(dir: string) {
+  function openMapinfo(dir: string, writtenTo = dir) {
     if (dir === (draft.home ?? draft.outDir)) return;
     const own = kept(dir);
     if (!own?.mapinfo) {
-      void loadMapinfo(dir);
+      void loadMapinfo(writtenTo, dir);
       return;
     }
     setMapinfo(own.mapinfo);
     setGroundDetail(own.ground);
   }
 
-  /** Another output folder chosen by the author. The settings stay with the project they
-   *  are of until it is compiled into the folder. */
+  /** Another output folder chosen by the author, which changes where the map is written and
+   *  nothing else. A page that is no project yet becomes one, unless the folder is another
+   *  project's. That one keeps its settings until a compile replaces them. */
   function chooseOutDir(dir: string) {
     setOutDir(dir);
-    const taken =
-      kept(dir) !== undefined ||
-      projects.some((p) => p.folderPath === dir || p.outDir === dir);
-    if (home === "" && !taken) setHome(dir);
+    if (home === "" && ownerOf(dir) === null) setHome(dir);
+    // The mapinfo.lua written last can be gone with its folder. The next is then started
+    // from the project's own.
+    const seed = mapinfoSeed;
+    if (!seed || seed === home) return;
+    Promise.resolve()
+      .then(() =>
+        mcFileStamps({
+          paths: [`${seed}/mapinfo.lua`, `${dirname(seed)}/mapinfo.lua`],
+        }),
+      )
+      .then(({ stamps }) => {
+        if (stamps.every((stamp) => stamp === null))
+          setMapinfoSeed((now) => (now === seed ? null : now));
+      })
+      .catch(() => {});
+  }
+
+  /** The name of the project whose own folder `dir` is, or null for none. One that is off
+   *  the list can still have settings kept here. */
+  function ownerOf(dir: string): string | null {
+    if (dir === "") return null;
+    const listed = projects.find(
+      (p) => p.folderPath === dir || p.outDir === dir,
+    );
+    const own = kept(dir);
+    return listed?.name ?? (own ? own.form?.outSuffix || basename(dir) : null);
   }
 
   /**
@@ -1256,7 +1389,9 @@ export default function CompilePage() {
         : undefined;
     const own = kept(dir)?.form ?? last;
     if (!own) return false;
-    setOutDir(dir);
+    // As it was chosen, also when it is not there now.
+    const writtenTo = own.outDir ?? dir;
+    setOutDir(writtenTo);
     setHome(dir);
     setMaintexture(own.maintexture);
     setOutSuffix(own.outSuffix);
@@ -1270,7 +1405,7 @@ export default function CompilePage() {
         ? dir
         : (own.mapinfoSeed ?? null),
     );
-    openMapinfo(dir);
+    openMapinfo(dir, writtenTo);
     return true;
   }
 
@@ -1293,11 +1428,14 @@ export default function CompilePage() {
             outDir: compiled.outDir,
             outSuffix: compiled.outSuffix,
             info: toMapinfoForm(mapinfo),
-            seedFrom: mapinfoSeed ?? undefined,
+            seedFrom,
             other: toSettingEdits(mapinfo.other),
           },
         }),
       );
+      // The next folder starts from this one.
+      if (compiled.outDir !== home || mapinfoSeed)
+        setMapinfoSeed(compiled.outDir);
       // The file names the map's picture of the sky, which a new project has
       // had no file to name until now.
       mcReadSkybox({ path: compiled.outDir })
@@ -1708,11 +1846,35 @@ export default function CompilePage() {
   const showPreview = maintexture !== "" && advanced.heightmap !== "";
 
   // What the author places is kept in the project's folder. A project started
-  // from New project compiles into a maps folder inside it.
+  // from New project compiles into a maps folder inside it, and any project can
+  // write its map somewhere else.
+  const named = home || outDir;
   const docFolder =
-    projects.find((p) => (p.outDir ?? p.folderPath) === outDir)?.folderPath ??
-    outDir;
+    projects.find((p) => homeOf(p) === named)?.folderPath ?? named;
   const mapDoc = useMapDoc(docFolder || undefined);
+  /** The author has chosen another folder for the map than the project's own. */
+  const writesElsewhere = home !== "" && outDir !== "" && outDir !== home;
+  const outDirGone = useFolderGone(outDir, filesVersion);
+  const projectGone = useFolderGone(docFolder, filesVersion);
+  const projectGoneText = t`The project's folder ${docFolder} is not there, so what you placed on the map cannot be read. It may have been moved, or be on a drive that is not connected.`;
+  // It is back, for example on a drive that was connected.
+  const { missing: docMissing, readAgain: readDocAgain } = mapDoc;
+  useEffect(() => {
+    if (docMissing && !projectGone) readDocAgain();
+  }, [docMissing, projectGone, readDocAgain]);
+  const goneText = t`The output folder ${outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder.`;
+  // The others that have this output folder, as their own or by choice.
+  const sharedWith =
+    home === "" || outDir === ""
+      ? []
+      : projects
+          .filter((p) => homeOf(p) !== home)
+          .filter((p) =>
+            [p.folderPath, homeOf(p), kept(homeOf(p))?.form?.outDir].includes(
+              outDir,
+            ),
+          )
+          .map((p) => p.name);
 
   // While the spots are written as the metal map, it is drawn at the texture's
   // size.
@@ -1720,9 +1882,12 @@ export default function CompilePage() {
     mapDoc.ready && docFolder !== "" && metalImageOutput(mapDoc.doc);
   const { tiles } = mapDoc.doc;
   const hasTiles = (tiles?.length ?? 0) > 0;
+  const patchesRaise = hasPatchHeights(mapDoc.doc);
+  // Whether the ground has other heights than the author's own.
+  const raised = hasTiles || patchesRaise;
   const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
-  const sizeWanted = metalFromSpots || hasTiles;
+  const sizeWanted = metalFromSpots || raised;
   // Read here as well as by the texture field, which is not there while its
   // section is shut.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
@@ -1775,7 +1940,8 @@ export default function CompilePage() {
   // A compile started while the map document is still being read would leave
   // out the placed features, metal spots and terrain tiles. One that could not be
   // read may hold tiles too, and without them the map would have no land.
-  const docUnread = docFolder !== "" && !mapDoc.loading && !mapDoc.ready;
+  const docUnread =
+    docFolder !== "" && !mapDoc.loading && !mapDoc.ready && !mapDoc.missing;
   // What a compile needs that only the author can give, and where it is typed.
   const missing: { name: string; problem: Problem }[] = [];
   if (maintexture === "") {
@@ -1794,6 +1960,26 @@ export default function CompilePage() {
       problem: {
         level: "error",
         text: t`The map has no output folder, so it cannot be compiled.`,
+        where: { section: "output" },
+      },
+    });
+  }
+  if (projectGone && writesElsewhere) {
+    missing.push({
+      name: t`project folder`,
+      problem: {
+        level: "error",
+        text: projectGoneText,
+        where: { section: "output" },
+      },
+    });
+  }
+  if (outDirGone && writesElsewhere) {
+    missing.push({
+      name: t`output folder`,
+      problem: {
+        level: "error",
+        text: goneText,
         where: { section: "output" },
       },
     });
@@ -1845,6 +2031,10 @@ export default function CompilePage() {
   // for the Source maps section's features file.
   const featuresFromDoc =
     featureWay === "smf" || featureWay === "lua" ? featureWay : false;
+  // Whether coilbox's files in the output folder are this project's. In a folder chosen since
+  // the last compile they can be another project's, so only a compile takes those away.
+  const wroteHere =
+    outDir !== "" && (outDir === home || result?.outDir === outDir);
   // Choosing another way takes coilbox's Lua away at once, so a package made
   // before the next compile does not place the features twice.
   const lastWay = useRef({ folder: docFolder, way: featureWay });
@@ -1857,7 +2047,7 @@ export default function CompilePage() {
       last.way === "lua" &&
       featureWay !== undefined &&
       featureWay !== "lua";
-    if (left && outDir) void removeFeatureLua(outDir);
+    if (left && wroteHere) void removeFeatureLua(outDir);
   }, [docFolder, featureWay]);
   const writesBoxes =
     mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
@@ -1870,7 +2060,7 @@ export default function CompilePage() {
   useEffect(() => {
     const last = lastBoxes.current;
     lastBoxes.current = { folder: docFolder, on: writesBoxes };
-    if (last.folder === docFolder && last.on && !writesBoxes && outDir) {
+    if (last.folder === docFolder && last.on && !writesBoxes && wroteHere) {
       void removeStartBoxes(outDir);
     }
   }, [docFolder, writesBoxes]);
@@ -1881,7 +2071,7 @@ export default function CompilePage() {
   useEffect(() => {
     const last = lastLayout.current;
     lastLayout.current = { folder: docFolder, on: writesLayout };
-    if (last.folder === docFolder && last.on && !writesLayout && outDir) {
+    if (last.folder === docFolder && last.on && !writesLayout && wroteHere) {
       void removeMetalLayout(outDir);
     }
   }, [docFolder, writesLayout]);
@@ -1998,6 +2188,22 @@ export default function CompilePage() {
     },
   });
 
+  /** Takes the start positions typed in the panel, as steps that undo takes back before it
+   *  takes back what was done before them. */
+  function typeStarts({ startRows: to }: MapinfoDraft) {
+    const from = startRows;
+    const set = (rows: typeof from) =>
+      setMapinfo((m) => ({ ...m, startRows: rows }));
+    const at = to?.findIndex((row, i) => row !== from?.[i]) ?? -1;
+    const before = from?.[at];
+    const field =
+      before && to?.length === from?.length
+        ? `start ${at} ${to?.[at].x === before.x ? "z" : "x"}`
+        : undefined;
+    set(to);
+    history.push({ undo: () => set(from), redo: () => set(to) }, field);
+  }
+
   // The metal map the form names, read from the source image as it will be
   // compiled: its red channel at one cell for every METAL_CELL elmos.
   const metalPath = advanced.metalmap.trim();
@@ -2029,7 +2235,7 @@ export default function CompilePage() {
     if (!outDir) return;
     let live = true;
     Promise.resolve()
-      .then(() => mcReadMapinfoForm({ dir: outDir }))
+      .then(() => readFolderInfo(outDir, seedFrom))
       .then((r) => {
         if (!live) return;
         setFolderInfo(r.form);
@@ -2043,7 +2249,7 @@ export default function CompilePage() {
     return () => {
       live = false;
     };
-  }, [outDir, filesVersion]);
+  }, [outDir, seedFrom, filesVersion]);
   // What the file Write mapinfo.lua starts from sets, for Other settings.
   const [otherFile, setOtherFile] = useState<{
     settings: MapinfoSetting[];
@@ -2059,7 +2265,7 @@ export default function CompilePage() {
       .then(() =>
         mcReadMapinfoSettings({
           dir: outDir,
-          seedFrom: mapinfoSeed ?? undefined,
+          seedFrom,
           paths: LOOKUP_PATHS,
         }),
       )
@@ -2074,7 +2280,7 @@ export default function CompilePage() {
     return () => {
       live = false;
     };
-  }, [outDir, mapinfoSeed, filesVersion]);
+  }, [outDir, seedFrom, filesVersion]);
   const fileRead = formFile.read && otherFile.read;
   const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.
@@ -2304,13 +2510,13 @@ export default function CompilePage() {
   const underTiles = useMemo(() => {
     const width = Math.floor((textureInfo?.width ?? 0) / 8) + 1;
     const height = Math.floor((textureInfo?.height ?? 0) / 8) + 1;
-    return hasTiles &&
+    return raised &&
       authorWords?.length === width * height &&
       Number.isFinite(authorMin) &&
       Number.isFinite(authorMax)
       ? heightsOf({ words: authorWords, width, height }, authorMin, authorMax)
       : null;
-  }, [hasTiles, authorWords, authorMin, authorMax, textureInfo]);
+  }, [raised, authorWords, authorMin, authorMax, textureInfo]);
   const tileGround = useTileGround({
     folder: docFolder,
     tiles,
@@ -2320,14 +2526,44 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
   });
-  // What is measured, layered and checked is the ground with its tiles.
+  // The author's own pictures on part of the ground, under the Patches tool.
+  const patchTool = usePatchToolState({
+    active: tool.id === "patches" && mapDoc.ready,
+    ready: mapDoc.ready,
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    groundAt,
+    folder: docFolder,
+    revision: `${pickId}|${filesVersion}`,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    whyNot: !docFolder
+      ? t`Choose an output folder first.`
+      : !textureInfo
+        ? t`Patches need the size of the ground picture, which has not been read.`
+        : !mapDoc.ready
+          ? t`The project's map file has not been read.`
+          : null,
+    noHeights:
+      advanced.heightmap.trim() &&
+      Number.isFinite(authorMin) &&
+      Number.isFinite(authorMax)
+        ? null
+        : t`Needs a heightmap, a Min height and a Max height.`,
+    ground: hasTiles ? tileGround.heights : underTiles,
+    range: { minHeight: authorMin, maxHeight: authorMax },
+    focusOn,
+  });
+  // The ground with its tiles and its patches, as it is now and once it has sat still.
+  const { heights: raisedNow, settled: raisedStill } = patchesRaise
+    ? patchTool
+    : tileGround;
+  // What is measured, layered and checked is that ground.
   const sourceHeights =
-    hasTiles && !authorHeights.error
-      ? {
-          heights: tileGround.settled,
-          error: null,
-          words: tileGround.settled?.words,
-        }
+    raised && !authorHeights.error
+      ? { heights: raisedStill, error: null, words: raisedStill?.words }
       : authorHeights;
   const tileFile = useTileHeightFile({
     folder: docFolder,
@@ -2340,7 +2576,8 @@ export default function CompilePage() {
     minHeight: authorMin,
     maxHeight: authorMax,
     noclamp: advanced.noclamp,
-    settled: tileGround.settled,
+    patches: patchesRaise ? mapDoc.doc.patches : undefined,
+    settled: raisedStill,
   });
   // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
   const make = useMakeSymmetric({
@@ -2354,11 +2591,11 @@ export default function CompilePage() {
         advanced.typemap,
         advanced.vegmap,
         advanced.minimap,
-        advanced.features,
         advanced.mip1,
         advanced.mip2,
         advanced.mip3,
       ].map((path) => path.trim()),
+      features: advanced.features.trim(),
     },
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
@@ -2376,11 +2613,13 @@ export default function CompilePage() {
       ),
     [mirroredWords, advanced.noclamp],
   );
-  /** Why Make symmetric is off, for a map with tiles. */
+  /** Why Make symmetric is off, for a map with tiles or patches. */
   const tilesNotMirrored = (doc: MapDoc) =>
     doc.tiles?.length
       ? t`Terrain tiles cannot be mirrored yet, so a map with tiles cannot be made symmetric.`
-      : undefined;
+      : doc.patches?.length
+        ? t`Patches cannot be mirrored yet, so a map with patches cannot be made symmetric.`
+        : undefined;
   const notMirrored = tilesNotMirrored(mapDoc.doc);
   // The run takes a while, so what it replaces is read when it ends.
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced });
@@ -2391,20 +2630,22 @@ export default function CompilePage() {
     if (!done) return;
     const { doc, mapinfo: info, advanced: fields } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
-    const beforeFields = { texture: maintexture, advanced: fields };
+    const heightmap =
+      done.copies.get(heightSource.path ?? "") ?? fields.heightmap;
+    // Only these, so that undo leaves what is typed in the other fields.
+    const copied = ["heightmap", "minimap", ...FORM_FILES] as const;
+    const beforeFields = {
+      texture: maintexture,
+      noclampFor: autoNoclampFor.current,
+      advanced: Object.fromEntries(copied.map((key) => [key, fields[key]])),
+    };
     const afterFields = {
       texture: copy(maintexture),
+      // The copy has the same heights, so No clamp stays on for it.
+      noclampFor: autoNoclampFor.current && heightmap,
       advanced: {
-        ...fields,
-        heightmap: done.copies.get(heightSource.path ?? "") ?? fields.heightmap,
-        metalmap: copy(fields.metalmap),
-        typemap: copy(fields.typemap),
-        vegmap: copy(fields.vegmap),
-        minimap: copy(fields.minimap),
-        features: copy(fields.features),
-        mip1: copy(fields.mip1),
-        mip2: copy(fields.mip2),
-        mip3: copy(fields.mip3),
+        ...Object.fromEntries(copied.map((key) => [key, copy(fields[key])])),
+        heightmap,
       },
     };
     const beforeRows = info.startRows;
@@ -2414,8 +2655,10 @@ export default function CompilePage() {
       to: typeof beforeFields,
       startRows: MapinfoDraft["startRows"],
     ) => {
+      // Before the form, which keeps it.
+      autoNoclampFor.current = to.noclampFor;
       setMaintexture(to.texture);
-      setAdvanced(to.advanced);
+      setAdvanced((a) => ({ ...a, ...to.advanced }));
       setMapinfo((m) => ({ ...m, startRows }));
     };
     place(afterFields, afterRows);
@@ -2432,10 +2675,10 @@ export default function CompilePage() {
     });
     filesChanged();
   }
-  // Map size: ground added at the sides, in new files and in one step (#6656).
+  // Map size: ground added or cut off at the sides, in new files and in one step (#6656).
   const cleaned = useCleanGround({
     folder: docFolder,
-    outDir,
+    home: named,
     ready: mapDoc.ready && !filling,
     form: [form, groundDetail],
   });
@@ -2455,12 +2698,14 @@ export default function CompilePage() {
             maxHeight: authorMax,
             noclamp: advanced.noclamp,
             tiles: placedGround().tiles,
+            patches: placedPatches(),
           }
         : null,
     size: textureInfo,
     others: wholeMapFiles(advanced, groundDetail),
     symmetry,
     outDir,
+    folder: docFolder,
     revision: filesVersion,
     open: openSections.size === true,
   });
@@ -2469,6 +2714,45 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     outline: resize.outline,
+    groundAt,
+  });
+  // What is cut off with the size that is typed.
+  const typedUnits = resize.outline?.added;
+  const cutLost = useMemo(() => {
+    if (!textureInfo || !typedUnits) return NOTHING_LOST;
+    const resized = resizedBy(textureInfo, typedUnits);
+    const { lost } = resizeDoc(mapDoc.doc, resized, library);
+    const starts = resizeStartRows(
+      mapinfo.startRows,
+      folderInfo?.startPositions ?? [],
+      resized,
+    );
+    // The project's own features take the place of those in the features file.
+    const inFile =
+      mapDoc.doc.features.length === 0 ? features.inFeaturesFile : [];
+    return {
+      ...lost,
+      features:
+        lost.features + inFile.filter((at) => isCutOff(at, resized)).length,
+      startPositions: starts.lost,
+    };
+  }, [
+    typedUnits,
+    textureInfo,
+    mapDoc.doc,
+    library,
+    mapinfo.startRows,
+    folderInfo,
+    features.inFeaturesFile,
+  ]);
+  const copyNotes = useExtendNotes({
+    extension: resize.outline?.extension ?? null,
+    size: textureInfo,
+    doc: mapDoc.doc,
+    library,
+    startRows: mapinfo.startRows,
+    inFile: folderInfo?.startPositions ?? undefined,
+    paintedLight: resize.left?.paintedLight ?? false,
   });
   const resizeWhyNot = !docFolder
     ? t`Choose an output folder first.`
@@ -2479,12 +2763,12 @@ export default function CompilePage() {
           !Number.isFinite(authorMax)
         ? t`Needs a heightmap, a Min height and a Max height.`
         : undefined;
-  /** The start positions that Write mapinfo.lua would keep, for a form that has none. */
-  async function startRowsInFile(): Promise<MapinfoDraft["startRows"]> {
+  /** The start positions of mapinfo.lua, which has those that the form leaves empty. */
+  async function startsInFile() {
     const { mapinfo: file } = await mcInspectProject({
       opts: {
         outDir,
-        seedFrom: mapinfoSeed ?? undefined,
+        seedFrom,
         images: [],
         metalmap: "",
         featuresFile: "",
@@ -2495,11 +2779,7 @@ export default function CompilePage() {
       throw new Error(
         t`The map's mapinfo.lua cannot be read, so its start positions would stay behind. Correct the file first.`,
       );
-    if (file.teams.length === 0) return null;
-    return file.teams.map((at) => ({
-      x: at ? String(at.x) : "",
-      z: at ? String(at.z) : "",
-    }));
+    return file.teams;
   }
   function placeSized(to: SizedForm) {
     // Before the form, which keeps it.
@@ -2519,16 +2799,23 @@ export default function CompilePage() {
     if (!size) return;
     setResizing(true);
     try {
-      const inFile = mapinfo.startRows ?? (await startRowsInFile());
+      let inFile = needsFileStarts(mapinfo.startRows)
+        ? await startsInFile()
+        : null;
       const done = await resize.write(
         t`The map was changed while the files were written, so it has its old size. Select Apply again.`,
       );
       if (!done) return;
-      const { grown, added, endsSymmetry } = done;
+      const { grown, added, endsSymmetry, extension } = done;
       for (const path of Object.values(grown.files)) invalidateImage(path);
-      const by = { x: added.west * UNIT, z: added.north * UNIT };
+      const resized = resizedBy(size, added);
+      // A row can have been emptied during the run.
+      if (!inFile && needsFileStarts(current.current.mapinfo.startRows))
+        inFile = await startsInFile();
       const { doc, mapinfo: info, advanced: fields } = current.current;
-      const rows = info.startRows ?? inFile;
+      const rows = extension
+        ? extendStartRows(info.startRows, inFile ?? [], extension, size)
+        : resizeStartRows(info.startRows, inFile ?? [], resized).rows;
       const { before, after } = grownForm(
         {
           texture: maintexture,
@@ -2538,13 +2825,14 @@ export default function CompilePage() {
           noclampFor: autoNoclampFor.current,
         },
         grown,
-        { before: info.startRows, after: rows && resizeStartRows(rows, by) },
+        {
+          before: info.startRows,
+          after: rows,
+        },
       );
-      const moved = resizeDoc(
-        doc,
-        { by, from: size, to: { width: grown.width, height: grown.height } },
-        library,
-      );
+      const { doc: moved } = extension
+        ? extendDoc(doc, extension, size, library)
+        : resizeDoc(doc, resized, library);
       placeSized(after);
       const docStep = mapDoc.change(
         endsSymmetry ? { ...moved, symmetry: "none" } : moved,
@@ -2574,8 +2862,8 @@ export default function CompilePage() {
     minHeight: numOr(advanced.minh, 0),
     maxHeight: numOr(advanced.maxh, 1),
   };
-  // The view's range, which the tiles can make wider than the form's.
-  const viewRange: HeightPair = tileGround.heights ?? formHeights;
+  // The view's range, which the tiles and the patches can make wider than the form's.
+  const viewRange: HeightPair = raisedNow ?? formHeights;
   const { minHeight: viewLow, maxHeight: viewHigh } = viewRange;
   // A key press on the slider gives its preview after its commit, and that one would
   // stay over whatever the heights became next.
@@ -2584,7 +2872,7 @@ export default function CompilePage() {
   /** The view's range with the sea where `next` has it, moved by whole elmos so that
    *  the form's heights stay whole. */
   const atSea = (next: HeightPair) => {
-    if (!tileGround.heights) return { ...next, by: 0 };
+    if (!raisedNow) return { ...next, by: 0 };
     const by = Math.round(next.minHeight - viewRange.minHeight);
     return {
       minHeight: viewRange.minHeight + by,
@@ -2592,10 +2880,10 @@ export default function CompilePage() {
       by,
     };
   };
-  /** Writes what the Sea level control was let go at. With tiles on the map they move
-   *  as far as the author's ground, or the land would come apart. */
+  /** Writes what the Sea level control was let go at. With tiles on the map, or patches
+   *  with heights, they move as far as the author's ground, or the land would come apart. */
   function commitSeaLevel(next: HeightPair) {
-    if (!hasTiles) {
+    if (!raised) {
       changeAdvanced({
         ...advanced,
         minh: String(next.minHeight),
@@ -2604,7 +2892,8 @@ export default function CompilePage() {
       return;
     }
     const { by } = atSea(next);
-    if (by === 0 || !mapDoc.change(raiseTiles(mapDoc.doc, by))) return;
+    const lifted = raisePatches(raiseTiles(mapDoc.doc, by), by);
+    if (by === 0 || !mapDoc.change(lifted)) return;
     const before = { minh: advanced.minh, maxh: advanced.maxh };
     const moved = (height: number) =>
       String(Math.round((height + by) * 1000) / 1000);
@@ -2624,7 +2913,7 @@ export default function CompilePage() {
     });
   }
   const groundPreview = useGroundPreview(groundDetail, {
-    heightmap: hasTiles ? tileFile?.path : heightSource.path,
+    heightmap: raised ? tileFile?.path : heightSource.path,
     revision: tileFile?.revision ?? heightSource.revision,
     minHeight: tileFile?.minHeight ?? formHeights.minHeight,
     maxHeight: tileFile?.maxHeight ?? formHeights.maxHeight,
@@ -2681,7 +2970,8 @@ export default function CompilePage() {
     },
     project: {
       folder: docFolder,
-      setGrassMap: (vegmap) => setAdvanced((a) => ({ ...a, vegmap })),
+      setGrassMap: (vegmap) =>
+        changeAdvanced({ ...advancedRef.current, vegmap }),
       filesChanged,
     },
   });
@@ -2888,7 +3178,7 @@ export default function CompilePage() {
       const { path } = await mcWriteMinimap({ folder, png: Array.from(png) });
       invalidateImage(path);
       setMinimapMade((n) => n + 1);
-      setAdvanced((a) => ({ ...a, minimap: path }));
+      changeAdvanced({ ...advancedRef.current, minimap: path });
     } catch (e) {
       if (current()) setMinimapError(errorText(e));
     } finally {
@@ -2974,6 +3264,7 @@ export default function CompilePage() {
     heights: sourceHeights.heights,
     heightmapError: heightSource.error,
     tileFaults: tileGround.faults,
+    patchFaults: patchTool.faults,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -2981,7 +3272,7 @@ export default function CompilePage() {
     outDir,
     outSuffix: outSuffix.trim(),
     folder: docFolder,
-    seedFrom: mapinfoSeed,
+    seedFrom: seedFrom ?? null,
     version: filesVersion,
     game: gameChoice,
   });
@@ -3002,7 +3293,8 @@ export default function CompilePage() {
       const { sizeX, sizeZ } = library.sizeOf(tile);
       const middle = { x: tile.x + sizeX / 2, z: tile.z + sizeZ / 2 };
       focusOn(middle, Math.max(sizeX, sizeZ) / 2);
-    } else if (where.at) focusOn(where.at);
+    } else if (where.patch) patchTool.tool.pick(where.patch);
+    else if (where.at) focusOn(where.at);
     setShown({ ...where });
   }
   useEffect(() => {
@@ -3130,8 +3422,8 @@ export default function CompilePage() {
 
   const notices = (
     <SettingsNotices
-      docError={mapDoc.error}
-      onReadAgain={docUnread ? mapDoc.readAgain : undefined}
+      docError={mapDoc.missing ? projectGoneText : mapDoc.error}
+      onReadAgain={docUnread || mapDoc.missing ? mapDoc.readAgain : undefined}
       mapinfoError={mapinfoReadError}
     />
   );
@@ -3272,11 +3564,11 @@ export default function CompilePage() {
                             : heightSource.path
                         }
                         heightWords={
-                          mirroredView ??
-                          tileGround.heights ??
-                          viewHeights.current
+                          mirroredView ?? raisedNow ?? viewHeights.current
                         }
                         groundArt={tileGround.art}
+                        groundPatches={patchTool.texture}
+                        liveHeights={patchTool.live}
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
                         minHeight={(seaPreview ?? viewRange).minHeight}
@@ -3382,10 +3674,12 @@ export default function CompilePage() {
                           <MeasureToolProvider value={measureTool}>
                             <SunToolProvider value={sunTool}>
                               <TileToolProvider value={tileTool}>
-                                <tool.panel
-                                  doc={mapDoc.doc}
-                                  change={changeDoc}
-                                />
+                                <PatchToolProvider value={patchTool.tool}>
+                                  <tool.panel
+                                    doc={mapDoc.doc}
+                                    change={changeDoc}
+                                  />
+                                </PatchToolProvider>
                               </TileToolProvider>
                             </SunToolProvider>
                           </MeasureToolProvider>
@@ -3508,7 +3802,7 @@ export default function CompilePage() {
                   >
                     <GroundDetailSection
                       value={groundDetail ?? defaultGroundDetail}
-                      onChange={setGroundDetail}
+                      onChange={changeGroundDetail}
                       errors={groundPreview.errors}
                       closeUpError={groundPreview.closeUpError}
                       foreign={groundPreview.foreign}
@@ -3531,6 +3825,11 @@ export default function CompilePage() {
                         disabled={running}
                         directory
                         defaultPath={cfg.lastOutDir}
+                      />
+                      <OutputFolderNotice
+                        gone={outDirGone}
+                        replaces={home === "" ? ownerOf(outDir) : null}
+                        shared={sharedWith}
                       />
                       <Field
                         label={t`Output name (-o)`}
@@ -3608,6 +3907,8 @@ export default function CompilePage() {
                       resize={resize}
                       symmetry={symmetry}
                       minimap={advanced.minimap.trim() !== ""}
+                      lost={cutLost}
+                      copyNotes={copyNotes}
                       whyNot={resizeWhyNot}
                       disabled={
                         !mapDoc.ready ||
@@ -3671,7 +3972,8 @@ export default function CompilePage() {
                       value={advanced}
                       onChange={changeAdvanced}
                       disabled={running}
-                      hasTiles={hasTiles}
+                      // Compile has the same default for a map with patches.
+                      hasTiles={hasTiles || patchesOf(mapDoc.doc).length > 0}
                     />
                   </Section>
                   <Section
@@ -3728,7 +4030,7 @@ export default function CompilePage() {
                   >
                     <StartPositionOptions
                       value={mapinfo}
-                      onChange={setMapinfo}
+                      onChange={typeStarts}
                       disabled={running}
                       newAt={
                         textureInfo
@@ -3795,7 +4097,9 @@ export default function CompilePage() {
                         ...MIP_KEYS.map((k) => advanced[k]),
                         ...groundFiles(groundDetail ?? defaultGroundDetail),
                       ]}
-                      busy={running || writing || packaging || testing}
+                      busy={
+                        running || writing || packaging || testing || outDirGone
+                      }
                       onChanged={() => {
                         // The archive on disk holds the old files.
                         clearPackage();
@@ -4525,7 +4829,7 @@ export default function CompilePage() {
                   outDir: result?.outDir ?? outDir,
                   outSuffix: result?.outSuffix ?? outSuffix.trim(),
                   folder: docFolder,
-                  seedFrom: mapinfoSeed,
+                  seedFrom: seedFrom ?? null,
                   packagePath: packResult?.path,
                   format: packageFormat,
                 }}

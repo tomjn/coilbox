@@ -24,6 +24,7 @@ import { usePreferredTarget } from "@/play/config";
 import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
 import { mcOpenPath } from "../bindings";
 import { getImageInfo } from "../imageCache";
+import { homeOf } from "../projectHome";
 import { useHasKeptForm } from "../projectMapinfo";
 import { type MapProject, useMapProjects } from "../projects";
 import {
@@ -304,9 +305,9 @@ function projectState(p: MapProject) {
     ? {
         openProject: true,
         seedOpts: p.compileOpts,
-        seedOutDir: p.outDir ?? p.folderPath,
+        seedOutDir: homeOf(p),
       }
-    : { openProject: true, recompileDir: p.outDir ?? p.folderPath };
+    : { openProject: true, recompileDir: homeOf(p) };
 }
 
 /** A card that starts a project, in its own row above the projects. */

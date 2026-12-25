@@ -584,7 +584,7 @@ describe("writing the spots as the metal map", () => {
     });
   });
 
-  it("does not compile a spot Max metal is too low for", async () => {
+  it("does not compile a spot Maximum metal is too low for", async () => {
     await setup({ doc: { metalSpots: [{ x: 512, z: 512, metal: 100000 }] } });
     chooseMetal();
     await waitFor(() =>
@@ -592,7 +592,11 @@ describe("writing the spots as the metal map", () => {
     );
     compile();
     expect(
-      (await screen.findAllByText(/Max metal is too low for it/)).length,
+      (
+        await screen.findAllByText(
+          /Maximum metal is too low for it. Set it to [\d.,]+ or more/,
+        )
+      ).length,
     ).toBeGreaterThan(0);
     expect(m.compile).not.toHaveBeenCalled();
   });

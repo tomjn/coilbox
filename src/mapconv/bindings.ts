@@ -7,7 +7,7 @@ import type {
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
-import type { MapFeature, PlacedTile } from "./mapDoc";
+import type { MapFeature, MapPatch, PlacedTile } from "./mapDoc";
 import type { PackageFormat } from "./publishName";
 import type { BlendWidth } from "./tileBlend";
 
@@ -346,6 +346,12 @@ export const mcCompile = defineCommand<
       /** How far their joins are blended, in elmos. */
       blend: BlendWidth;
     };
+    /**
+     * The patches, from the bottom to the top. With any, `coilbox-patches-ground.png`, the
+     * ground with its tiles and these over them, is written into `folder` and compiled. If
+     * any has heights, so is `coilbox-patches-height.png`.
+     */
+    patches?: PlacedPatches;
     /**
      * The look the map has for its tiles. With it, the files the look needs are
      * written beside the map. Without it, those of an earlier compile are removed.
@@ -702,6 +708,12 @@ export const mcFileStamps = defineCommand<
   { paths: string[] },
   { stamps: (string | null)[] }
 >("coilbox-mapconv", "mc_file_stamps");
+
+/** Whether `parent` is there and coilbox may write into it. */
+export const mcCanMakeProject = defineCommand<
+  { parent: string },
+  { can: boolean }
+>("coilbox-mapconv", "mc_can_make_project");
 
 /**
  * Start a new map: make `<parent>/<name>/maps` and copy `texture` into
@@ -1068,11 +1080,15 @@ export interface TileCut {
   area: { x: number; z: number; sizeX: number; sizeZ: number };
   /** The terrain tiles on the map, from the bottom to the top. */
   tiles: PlacedTile[];
+  /** The patches over them, from the bottom to the top. */
+  patches: MapPatch[];
   blend: BlendWidth;
   /** What the map's water has the sea floor painted for. */
   paint?: SeaPaint;
   /** The author gave the map the look of a tile set, so their own floor is not painted. */
   matched: boolean;
+  /** The author says that the tile has no sea, so it keeps what Compile writes there. */
+  noSea?: boolean;
   /** The pictures on the ground that belong to no feature and no metal spot, by their
    *  paths in the project. */
   marks: { picture: string; x: number; z: number }[];
@@ -1103,7 +1119,7 @@ export interface CutSeen {
   highest: number;
   /** How far the highest place on the edges is above the lowest, in elmos. */
   edges: number;
-  /** The picture of what is under water is a sea. */
+  /** What is under water can be a sea in the picture, whatever the author says. */
   sea: boolean;
   /** The sea and the world of a tile that shows in it. */
   tileSea: string | null;
@@ -1187,7 +1203,13 @@ export const mcTileEdges = defineCommand<
  *  reads them from a file. The heightmap and the range are the author's own. */
 export const mcWriteTileHeights = defineCommand<
   {
-    tiles: { folder: string; tiles: PlacedTile[]; blend: BlendWidth };
+    tiles: {
+      folder: string;
+      tiles: PlacedTile[];
+      blend: BlendWidth;
+      /** The patches, whose heights are written too. */
+      patches?: PlacedPatches;
+    };
     heightmap: string;
     /** The map's sides in elmos. */
     width: number;
@@ -1281,7 +1303,13 @@ export const mcRemoveMetalLayout = defineCommand<
  */
 export const mcReadFeatures = defineCommand<
   { folder: string; featuresFile: string },
-  MapFeaturesResult
+  {
+    features: (MapFeaturesResult["features"][number] & {
+      /** The features file, or the feature placer's list. */
+      source: "smf" | "featurePlacer";
+    })[];
+    errors: string[];
+  }
 >("coilbox-mapconv", "mc_read_features");
 
 /** One feature the map's own `features/` folder defines (issue #6088). */
@@ -1520,13 +1548,14 @@ export interface MirrorProgress {
 }
 
 /**
- * Write a mirrored `-sym` copy beside each source image, leaving the originals.
- * `blend` is in elmos and applies to the sources marked `heights`. `mcCancel`
+ * Write a mirrored `-sym` copy beside each source file, leaving the originals.
+ * `blend` is in elmos and applies to the sources marked `heights`. One marked `features` is
+ * a features file, whose places are mirrored. `mcCancel`
  * with the same `runId` stops it, leaving no copy.
  */
 export const mcMirrorImages = defineCommand<
   {
-    sources: { path: string; heights: boolean }[];
+    sources: { path: string; heights: boolean; features?: boolean }[];
     rule: MirrorImageRule;
     blend: number;
     worldWidth: number;
@@ -1584,7 +1613,46 @@ export interface GroundMap {
     paint?: SeaPaint;
     blend: BlendWidth;
   };
+  patches?: PlacedPatches;
 }
+
+/** The patches on a map, as `mcCompile` takes them. */
+export interface PlacedPatches {
+  /** The project's folder. */
+  folder: string;
+  patches: MapPatch[];
+  /** What the sea floor is painted for, where it is. */
+  paint?: SeaPaint;
+}
+
+/** Copy the picture at `source` into `.patches/` in the project, for a map whose ground
+ *  picture is `width` by `height`. Refused with more pixels than that has. Answers the path
+ *  in the project and the picture's size. */
+export const mcAddPatch = defineCommand<
+  { folder: string; source: string; width: number; height: number },
+  { picture: string; width: number; height: number }
+>("coilbox-mapconv", "mc_add_patch");
+
+/** The picture at `picture` in the project's folder, at a size for the 3D view. `file` is
+ *  under `coilbox://mapconvthumb/`, and `width` and `height` are the picture's own. */
+export const mcReadPatch = defineCommand<
+  { folder: string; picture: string },
+  { width: number; height: number; file: string }
+>("coilbox-mapconv", "mc_read_patch");
+
+/** The heightmap at `heights` in the project's folder, as Compile reads it. `file` is under
+ *  `coilbox://mapconvthumb/` and holds `columns * rows` 16 bit words. */
+export const mcReadPatchHeights = defineCommand<
+  { folder: string; heights: string },
+  { columns: number; rows: number; file: string }
+>("coilbox-mapconv", "mc_read_patch_heights");
+
+/** Delete the pictures of `mcAddPatch` that `coilbox-map.json` does not name. Deletes
+ *  nothing where that cannot be read. */
+export const mcCleanPatches = defineCommand<
+  { folder: string },
+  { removed: string[] }
+>("coilbox-mapconv", "mc_clean_patches");
 
 /** The files over the whole map beside its ground picture and heightmap, by the fields of
  *  the page. */
@@ -1600,6 +1668,18 @@ export type WholeMapFile =
   | "detailNormals"
   | "specular";
 
+/** How the copy lies that a map is extended with. `turned` is by half a turn. */
+export type ExtensionWay = "mirrored" | "turned" | "repeated";
+
+/** The copy of itself that a map is extended with. */
+export interface Extension {
+  /** Where the copy goes. */
+  side: keyof Sides<unknown>;
+  way: ExtensionWay;
+  /** The map size units between the map and its copy, an even number. */
+  gap: number;
+}
+
 /** What `mcResizeImages` wrote. */
 export interface GrownMap {
   files: Partial<Record<WholeMapFile | "texture" | "heightmap", string>>;
@@ -1613,8 +1693,9 @@ export interface GrownMap {
 
 /**
  * Write the map's files with ground added at its sides into `.ground/` in the project,
- * leaving the originals. `add` is in map size units, and `ease` is how far the new ground
- * takes to reach its own height, in elmos. `mcCancel` with the same `runId` stops it,
+ * leaving the originals. `add` is in map size units, below 0 to cut ground off, and `ease` is how far the new ground
+ * takes to reach its own height, in elmos. With `copy`, the map gets a copy of itself in place
+ * of those three. `mcCancel` with the same `runId` stops it,
  * leaving no file.
  */
 export const mcResizeImages = defineCommand<
@@ -1625,6 +1706,7 @@ export const mcResizeImages = defineCommand<
       ground: Sides<NewGround>;
       ease: number;
       others: Partial<Record<WholeMapFile, string>>;
+      copy?: Extension;
     };
     runId: string;
     onProgress: Channel<MirrorProgress>;
@@ -1648,12 +1730,15 @@ export interface ResizeLeft {
   pictures: string[];
   /** Whether Write ground detail has written pictures over the whole map. */
   detail: boolean;
+  /** Whether the map was imported from Total Annihilation, whose ground has light painted in
+   *  it. */
+  paintedLight: boolean;
 }
 
-export const mcResizeLeft = defineCommand<{ outDir: string }, ResizeLeft>(
-  "coilbox-mapconv",
-  "mc_resize_left",
-);
+export const mcResizeLeft = defineCommand<
+  { outDir: string; folder: string },
+  ResizeLeft
+>("coilbox-mapconv", "mc_resize_left");
 
 /**
  * Delete the pictures of `mcResizeImages` in the project's `.ground/` that neither

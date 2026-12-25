@@ -747,3 +747,233 @@ fn the_view_has_what_the_drawer_shows() {
     assert_eq!(other["edges"], 0.0);
     assert!(json["edges"].as_f64().unwrap() > 1.0);
 }
+
+/// A patch of 128 by 128 whose picture `art` answers, with its middle at `x`, `z`.
+fn patch(folder: &Path, art: impl Fn(u32, u32) -> [u8; 3], (x, z): (u32, u32)) -> Value {
+    RgbImage::from_fn(128, 128, |x, y| Rgb(art(x, y)))
+        .save(folder.join("patch.png"))
+        .unwrap();
+    json!({ "name": "Road", "picture": "patch.png", "x": x, "z": z, "sizeX": 128, "sizeZ": 128,
+            "angle": 0, "blend": 0 })
+}
+
+/// The patches lie over a tile and over the author's ground, and one raises them.
+#[test]
+fn a_piece_with_patches_is_what_compile_makes_there() {
+    let folder = project();
+    add(&folder, "field", (256, 256), (5.0, 40.0), wet);
+    let tiles =
+        json!([{ "id": "a", "set": "demo", "tile": "field", "x": 256, "z": 256, "height": 3 }]);
+    RgbaImage::from_fn(90, 70, |x, y| Rgba([200, x as u8, y as u8, (y * 3) as u8]))
+        .save(folder.join("faint.png"))
+        .unwrap();
+    Words::from_fn(20, 20, |x, z| Luma([(x * z * 100) as u16]))
+        .save(folder.join("heights.png"))
+        .unwrap();
+    let mut patches = json!([
+        { "name": "Hill", "picture": "faint.png", "x": 300, "z": 330, "sizeX": 240, "sizeZ": 200,
+          "angle": 35, "blend": 32, "heights": "heights.png", "low": -20, "high": 130 },
+    ]);
+    patches
+        .as_array_mut()
+        .unwrap()
+        .push(patch(&folder, wet, (456, 200)));
+
+    let placed = |more: Value| -> Placed {
+        let mut placed = json!({ "folder": folder, "tiles": tiles });
+        let fields = more.as_object().unwrap().clone();
+        placed.as_object_mut().unwrap().extend(fields);
+        serde_json::from_value(placed).unwrap()
+    };
+    let stage: patch_ground::Placed =
+        serde_json::from_value(json!({ "folder": folder, "patches": patches })).unwrap();
+    let cancel = Cancel::default();
+    let out = serde_json::from_value(opts((0.0, 100.0))).unwrap();
+    let out = tile_ground::apply(out, Some(&placed(json!({}))), &folder, &cancel).unwrap();
+    let out = patch_ground::apply(out, Some(&stage), &folder, &cancel).unwrap();
+    let ground = image::open(&out.maintexture).unwrap().into_rgb8();
+    let words = image::open(out.heightmap.unwrap()).unwrap().into_luma16();
+
+    let [x, z, wide, long] = [128, 128, 384, 384];
+    let more = json!({ "tiles": tiles, "patches": patches });
+    let piece = cut(&folder, [x, z, wide, long], more).read().unwrap();
+    let there = image::imageops::crop_imm(&ground, x, z, wide, long).to_image();
+    assert!(piece.ground.picture == there);
+    assert_eq!(piece.ground.range, (out.minh.unwrap(), out.maxh.unwrap()));
+    assert_eq!(piece.ground.range, (-20.0, 130.0));
+    let columns = wide / 8 + 1;
+    for (at, &word) in piece.ground.words.iter().enumerate() {
+        let (across, down) = (at as u32 % columns, at as u32 / columns);
+        let there = words.get_pixel(x / 8 + across, z / 8 + down)[0];
+        assert_eq!(word, there, "{across}, {down}");
+    }
+}
+
+#[test]
+fn a_patch_in_a_painted_sea_is_its_picture_in_the_piece() {
+    let folder = imported(false);
+    let other = |x: u32, y: u32| wet(y + 7, x + 3);
+    let area = [512, 256, 128, 128];
+    let patches = json!([patch(&folder, other, (576, 320))]);
+    let piece = cut_with(&folder, area, (-50.0, 50.0), json!({ "patches": patches }));
+    let ground = piece.read().unwrap().ground;
+    assert!(ground.sea);
+    let art = RgbImage::from_fn(128, 128, |x, y| Rgb(other(x, y)));
+    near(&ground.picture, &art, 1);
+}
+
+/// The author's own floor is not painted there, so what fades into it is not either.
+#[test]
+fn a_patch_on_a_map_that_was_matched_to_its_tiles_is_its_picture_in_the_piece() {
+    let folder = project();
+    let range = (-80.0, -10.0);
+    let own = texture(&folder);
+    let mut road = patch(&folder, wet, (64, 64));
+    let read = |patch: &Value| {
+        let more = json!({ "patches": [patch], "paint": paint(), "matched": true });
+        cut_with(&folder, [0, 0, 256, 128], range, more)
+            .read()
+            .unwrap()
+            .ground
+    };
+    let ground = read(&road);
+    // Placed on another map, it is painted for the water there.
+    assert!(ground.sea);
+    let want = RgbImage::from_fn(256, 128, |x, y| {
+        if x < 128 {
+            Rgb(wet(x, y))
+        } else {
+            *own.get_pixel(x, y)
+        }
+    });
+    assert!(ground.picture == want);
+
+    road["blend"] = json!(64);
+    let ground = read(&road);
+    let between = |a: u8, b: u8, n: u8| (a.min(b)..=a.max(b)).contains(&n);
+    for (x, y, pixel) in ground.picture.enumerate_pixels() {
+        let under = own.get_pixel(x, y);
+        for channel in 0..3 {
+            let over = want.get_pixel(x, y)[channel];
+            assert!(between(under[channel], over, pixel[channel]), "{x}, {y}");
+        }
+    }
+    assert_eq!(ground.picture.get_pixel(0, 0), own.get_pixel(0, 0));
+}
+
+#[test]
+fn a_patch_can_close_a_hole_and_a_changed_one_is_read_again() {
+    let folder = project();
+    let mut holes = image::open(folder.join("texture.png"))
+        .unwrap()
+        .into_rgba8();
+    for y in 40..60 {
+        for x in 40..60 {
+            holes.get_pixel_mut(x, y)[3] = 0;
+        }
+    }
+    holes.save(folder.join("texture.png")).unwrap();
+    let area = [0, 0, 128, 128];
+    assert!(cut(&folder, area, json!({})).read().unwrap().ground.holes);
+    let patches = json!([patch(&folder, wet, (64, 64))]);
+    let piece = cut(&folder, area, json!({ "patches": patches }));
+    assert!(!piece.read().unwrap().ground.holes);
+
+    let before = piece.stamps();
+    assert_eq!(before, piece.stamps());
+    RgbImage::new(9, 9).save(folder.join("patch.png")).unwrap();
+    assert_ne!(before, piece.stamps());
+}
+
+/// The author matched the map to its tiles, and one patch and one tile lie on their own bare
+/// floor under water.
+#[test]
+fn a_cut_with_no_sea_is_the_ground_that_compile_makes_and_no_water_changes_it() {
+    let folder = project();
+    let range = (-80.0, -10.0);
+    add(&folder, "sea", (128, 128), (-30.0, -30.0), wet);
+    give_sea(&folder, "sea", Some("water"), 0.0);
+    let tiles = json!([{ "id": "a", "set": "demo", "tile": "sea", "x": 256, "z": 0, "height": 0 }]);
+    let patches = json!([patch(&folder, wet, (64, 64))]);
+    let more = json!({ "tiles": tiles, "patches": patches, "paint": paint(), "matched": true,
+                       "noSea": true });
+    let piece = cut_with(&folder, [0, 0, 384, 128], range, more);
+
+    let cancel = Cancel::default();
+    let placed = json!({ "folder": folder, "tiles": tiles, "paint": paint() });
+    let placed: Placed = serde_json::from_value(placed).unwrap();
+    let stage = json!({ "folder": folder, "patches": patches, "paint": paint() });
+    let stage: patch_ground::Placed = serde_json::from_value(stage).unwrap();
+    let out = serde_json::from_value(opts(range)).unwrap();
+    let out = tile_ground::apply(out, Some(&placed), &folder, &cancel).unwrap();
+    let out = patch_ground::apply(out, Some(&stage), &folder, &cancel).unwrap();
+    let made = image::open(&out.maintexture).unwrap().into_rgb8();
+    let part = |of: &RgbImage, x: u32, wide: u32| {
+        image::imageops::crop_imm(of, x, 0, wide, 128).to_image()
+    };
+    let ground = piece.read().unwrap().ground;
+    // The drawer still asks.
+    assert!(ground.sea);
+    assert!(ground.picture == part(&made, 0, 384));
+    assert!(part(&made, 128, 128) == part(&texture(&folder), 128, 128));
+
+    let other = project();
+    let tiles = placed_in(&other, &piece, wanted(json!({})), 0, 0);
+    let waters = [
+        json!({}),
+        json!({ "paint": paint() }),
+        json!({ "paint": paint_of([5.0, 35.0, 60.0], [0.9, 2.0, 0.6]) }),
+    ];
+    for water in waters {
+        let back = compile(&other, (-50.0, 50.0), tiles.clone(), water);
+        assert!(part(&back.ground, 0, 384) == ground.picture);
+    }
+}
+
+#[test]
+fn a_cut_of_an_import_with_no_sea_keeps_the_paint_of_its_floor() {
+    let folder = imported(false);
+    let area = [384, 384, 256, 256];
+    let piece = cut_with(&folder, area, (-50.0, 50.0), json!({ "noSea": true }));
+    let own = image::imageops::crop_imm(&texture(&folder), 384, 384, 256, 256).to_image();
+    assert!(piece.read().unwrap().ground.picture == own);
+
+    let sets = temp_dir("tile-cut-sets");
+    // A kind that is sent with it is not put on the tile.
+    let saved = save(
+        &piece,
+        &Shape::default(),
+        wanted(json!({ "sea": "water" })),
+        &sets,
+    )
+    .unwrap();
+    assert_eq!(saved.tile.sea, None);
+    let set = tile_set::read(&sets.join(&saved.set)).unwrap();
+    let light = json!({ "planet": "lush", "water": null, "paint": null });
+    assert_eq!(set.rest[SETTINGS], light);
+}
+
+/// The author matched an import to tiles of another world, which Compile paints for the new
+/// water. The floor of the import has the paint that it came with.
+#[test]
+fn a_cut_with_no_sea_has_its_tiles_painted_as_compile_paints_them() {
+    let folder = imported(false);
+    add(&folder, "sea", (128, 128), (-30.0, -30.0), wet);
+    give_sea(&folder, "sea", Some("water"), 0.0);
+    let tiles =
+        json!([{ "id": "a", "set": "demo", "tile": "sea", "x": 512, "z": 256, "height": 0 }]);
+    let area = [512, 256, 256, 128];
+    let there = |of: &RgbImage| image::imageops::crop_imm(of, 512, 256, 256, 128).to_image();
+    for water in [
+        json!({ "paint": paint_of([5.0, 35.0, 60.0], [0.9, 0.9, 1.0]) }),
+        json!({}),
+    ] {
+        let made = compile(&folder, (-50.0, 50.0), tiles.clone(), water.clone());
+        let mut more = water;
+        more["tiles"] = tiles.clone();
+        more["matched"] = json!(true);
+        more["noSea"] = json!(true);
+        let piece = cut_with(&folder, area, (-50.0, 50.0), more);
+        assert!(piece.read().unwrap().ground.picture == there(&made.ground));
+    }
+}

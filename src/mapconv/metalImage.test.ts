@@ -146,13 +146,38 @@ describe("drawMetalImage", () => {
   it("says Max metal is too low when the radius cannot hold the amount", () => {
     const rules = { ...RULES, extractorRadius: 40 };
     const { unfit } = drawMetalImage([{ x: 4096, z: 4096, metal: 500 }], rules);
-    expect(unfit).toEqual([{ index: 0, why: "low" }]);
+    expect(unfit).toMatchObject([{ index: 0, why: "low" }]);
     expect(
       drawMetalImage([{ x: 4096, z: 4096, metal: 2 }], {
         ...RULES,
         maxMetal: 0,
       }).unfit,
-    ).toEqual([{ index: 0, why: "low" }]);
+    ).toMatchObject([{ index: 0, why: "low" }]);
+  });
+
+  it.each([
+    [4096, 4096, 2, 100],
+    [4096, 4096, 500, 40],
+    [4100, 4090, 3.3, 16],
+    [8, 8, 7, 100],
+  ])(
+    "says what Max metal a spot at %f, %f with %f metal needs in a radius of %f",
+    (x, z, metal, extractorRadius) => {
+      const spots = [{ x, z, metal }];
+      const at = (maxMetal: number) =>
+        drawMetalImage(spots, { ...RULES, extractorRadius, maxMetal }).unfit;
+      const needs = at(1e-9)[0].needs ?? 0;
+      expect(at(needs)).toEqual([]);
+      // Rounded up to two digits, so no more than a tenth over the least.
+      expect(at(needs * 0.89)).toEqual([{ index: 0, why: "low", needs }]);
+      expect(String(needs)).toMatch(/^[0.]*\d\.?\d?0*$/);
+    },
+  );
+
+  it("says no Max metal for a radius that covers no sample", () => {
+    const rules = { ...RULES, extractorRadius: 1 };
+    const { unfit } = drawMetalImage([{ x: 4096, z: 4096, metal: 2 }], rules);
+    expect(unfit).toEqual([{ index: 0, why: "low" }]);
   });
 
   it("says a neighbour leaves too little room", () => {
@@ -224,6 +249,6 @@ describe("a spot's metal is what an extractor takes a second", () => {
       drawMetalImage([{ x: 512, z: 512, metal: 2 }], { ...near, maxMetal })
         .unfit;
     expect(at(enough * 1.001)).toEqual([]);
-    expect(at(enough * 0.999)).toEqual([{ index: 0, why: "low" }]);
+    expect(at(enough * 0.999)).toMatchObject([{ index: 0, why: "low" }]);
   });
 });

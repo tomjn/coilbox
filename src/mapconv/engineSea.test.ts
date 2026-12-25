@@ -6,6 +6,7 @@ import {
   outerSea,
   paintedSea,
   seaPaint,
+  tileSeaTexel,
 } from "./engineSea";
 import {
   defaultMapinfoDraft,
@@ -45,6 +46,12 @@ const near = (got: readonly number[] | null | undefined, want: number[]) => {
     expect(Math.abs(part * 255 - want[i])).toBeLessThan(1);
   });
 };
+
+it("tells the shader of a tile's own water, with a sea in its picture or without", () => {
+  expect(tileSeaTexel(null)).toEqual([0, 0]);
+  expect(tileSeaTexel({ level: -15, hasSea: false })).toEqual([1, -15]);
+  expect(tileSeaTexel({ level: 12, hasSea: true })).toEqual([2, 12]);
+});
 
 describe("outerSea", () => {
   it("is the colour of an imported map's water", () => {

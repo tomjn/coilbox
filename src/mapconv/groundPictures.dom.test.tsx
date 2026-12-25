@@ -26,7 +26,7 @@ const keepForm = (outDir: string, maintexture: string) =>
 /** Opens a project and answers once the cleanup is over. */
 async function open(folder: string, form: unknown = {}) {
   const page = renderHook(() =>
-    useCleanGround({ folder, outDir: folder, ready: true, form }),
+    useCleanGround({ folder, home: folder, ready: true, form }),
   );
   await waitFor(() => expect(page.result.current).toBe(true));
   page.unmount();
@@ -89,13 +89,11 @@ describe("the pictures of a larger map", () => {
   it("are deleted before the first change and not again while the project is open", async () => {
     noteWritten([OLD]);
     keepForm("/m", NEW);
-    const page = renderHook(
-      ({ outDir }) =>
-        useCleanGround({ folder: "/m", outDir, ready: true, form: {} }),
-      { initialProps: { outDir: "/m" } },
+    const page = renderHook(() =>
+      useCleanGround({ folder: "/m", home: "/m", ready: true, form: {} }),
     );
     await waitFor(() => expect(page.result.current).toBe(true));
-    page.rerender({ outDir: "/m/maps" });
+    page.rerender();
     expect(page.result.current).toBe(true);
     expect(clean).toHaveBeenCalledTimes(1);
   });

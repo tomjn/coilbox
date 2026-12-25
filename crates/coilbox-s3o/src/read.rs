@@ -132,7 +132,7 @@ fn read_piece(
     // The engine only dereferences these pointers when the matching count is
     // non-zero, because s3o tools are known to leave stale offsets behind on
     // empty pieces. Match that, or valid files fail to load.
-    let mut vertices = Vec::with_capacity(num_vertices);
+    let mut vertices = room_for(num_vertices, VERTEX_SIZE, buf);
     for i in 0..num_vertices {
         let at = vertices_offset + i * VERTEX_SIZE;
         if at.saturating_add(VERTEX_SIZE) > buf.len() {
@@ -152,12 +152,12 @@ fn read_piece(
         });
     }
 
-    let mut indices = Vec::with_capacity(num_indices);
+    let mut indices = room_for(num_indices, 4, buf);
     for i in 0..num_indices {
         indices.push(u32_at(buf, indices_offset + i * 4)?);
     }
 
-    let mut children = Vec::with_capacity(num_children);
+    let mut children = room_for(num_children, PIECE_SIZE, buf);
     for i in 0..num_children {
         let child_offset = u32_at(buf, children_offset + i * 4)? as usize;
         children.push(read_piece(buf, child_offset, depth + 1, seen)?);
@@ -171,6 +171,13 @@ fn read_piece(
         indices,
         children,
     })
+}
+
+/// An empty list with room for `count` things that each take `size` bytes of the file, or
+/// for as many as the file can hold where the count is a wrong one. The loop that fills the
+/// list finds that out, and memory for the count itself could be more than there is.
+fn room_for<T>(count: usize, size: usize, buf: &[u8]) -> Vec<T> {
+    Vec::with_capacity(count.min(buf.len() / size))
 }
 
 /// A texture offset of 0 means "no texture", which is distinct from an empty
