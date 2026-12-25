@@ -127,7 +127,8 @@ pub fn features(smf: &[u8]) -> Result<Vec<MapFeature>, SmfError> {
 
     // The names, each ending at its own NUL. A name that never ends is a
     // truncated file rather than a name that runs to the end of the map.
-    let mut names: Vec<String> = Vec::with_capacity(type_count as usize);
+    // Neither count is known to fit in the file yet, so no memory is asked for by them.
+    let mut names: Vec<String> = Vec::new();
     let mut at = start + 8;
     for _ in 0..type_count {
         let end = smf
@@ -138,7 +139,7 @@ pub fn features(smf: &[u8]) -> Result<Vec<MapFeature>, SmfError> {
         at += end + 1;
     }
 
-    let mut placed = Vec::with_capacity(feature_count as usize);
+    let mut placed = Vec::new();
     for index in 0..feature_count as usize {
         let record = at + index * FEATURE_RECORD;
         // The whole record has to be there, not just the four fields read out of
@@ -462,6 +463,17 @@ mod tests {
         let mut past = smf_with(&["GeoVent"], &[]);
         past[OFF_FEATURE_PTR..OFF_FEATURE_PTR + 4].copy_from_slice(&i32::MAX.to_le_bytes());
         assert_eq!(features(&past), Err(SmfError::Truncated));
+    }
+
+    /// Neither count is backed by the file, and each is the largest it can name (#6679).
+    #[test]
+    fn counts_that_the_file_cannot_hold_are_refused() {
+        for at in [0, 4] {
+            let mut smf = smf_with(&["GeoVent"], &[(0, 1.0, 2.0, 3.0)]);
+            let block = OFF_FEATURE_PTR + 8 + at;
+            smf[block..block + 4].copy_from_slice(&i32::MAX.to_le_bytes());
+            assert_eq!(features(&smf), Err(SmfError::Truncated));
+        }
     }
 
     #[test]
