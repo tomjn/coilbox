@@ -537,7 +537,7 @@ function withCopies(
   world: TileWorld,
 ): PlacedTile[] {
   const found = foundCopies(tilesOf(doc), ids, world);
-  const moved = new Map<string, PlacedTile>();
+  const moved = new Map<string, TilePlace & { height: number }>();
   const gone = new Set<string>();
   const without = new Set<string>();
   for (const tile of changed) {
@@ -546,7 +546,7 @@ function withCopies(
     const places = copiesOf(tile, world);
     if (old.length === places.length)
       old.forEach((id, n) => {
-        if (id) moved.set(id, laid(tile, places[n]));
+        if (id) moved.set(id, { ...places[n], height: tile.height });
       });
     else {
       for (const id of old) if (id) gone.add(id);
@@ -559,9 +559,7 @@ function withCopies(
     .filter((tile) => !gone.has(tile.id))
     .map((tile) => {
       const to = moved.get(tile.id);
-      return to
-        ? asOwn({ ...laid(tile, { ...to, way: wayOf(to) }), height: to.height })
-        : tile;
+      return to ? { ...laid(asOwn(tile), to), height: to.height } : tile;
     });
   return kept.flatMap((tile) =>
     without.has(tile.id) ? [tile, ...newCopies(tile, kept, id, world)] : [tile],

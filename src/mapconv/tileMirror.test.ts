@@ -1,0 +1,432 @@
+import { describe, expect, it } from "vitest";
+import type { TileInfo } from "./bindings";
+import { emptyMapDoc, type MapDoc, type MapFeature } from "./mapDoc";
+import { heightsOf } from "./playability";
+import { copyFolds, SYMMETRIES, type Symmetry } from "./symmetry";
+import type { BlendWidth } from "./tileBlend";
+import {
+  deleteTiles,
+  draggedTiles,
+  fillMap,
+  moveTiles,
+  placeTile,
+  raiseSome,
+  restackTiles,
+  setTileHeight,
+  type TileWorld,
+  tileCopies,
+  turnTiles,
+} from "./tileEdits";
+import { TileHeights, type TileRelief } from "./tileHeights";
+import { turnedRelief } from "./tilePictures";
+import {
+  CLOCKWISE,
+  combined,
+  placeOf,
+  SYMMETRY_WAYS,
+  sides,
+  type TileWay,
+  UNTURNED,
+  WEST_TO_EAST,
+  wayOf,
+} from "./tileTurn";
+
+const KINDS = SYMMETRIES.filter((kind) => kind !== "none");
+const MAP = 1024;
+
+const info = (
+  id: string,
+  sizeX: number,
+  sizeZ: number,
+  features: MapFeature[] = [],
+): TileInfo => ({
+  ...{ id, name: id, world: "Demo", sizeX, sizeZ, features },
+  ...{ baseHeight: 5, lowest: 0, highest: 40, source: "", licence: "" },
+});
+const tree = (x: number, z: number, rot = 0): MapFeature => ({
+  ...{ name: "tree", x, z, rot },
+});
+const long = info("long", 256, 128);
+const small = info("small", 128, 128);
+/** Its features are inside it, on a line of the grid in it, and on its west edge. */
+const wood = info("wood", 256, 128, [
+  tree(40, 24, 30),
+  { ...tree(128, 64), name: "pine" },
+  { ...tree(0, 64), name: "bush" },
+]);
+const all = [long, small, wood];
+
+const world = (symmetry: Symmetry): TileWorld => ({
+  ...{ width: MAP, height: MAP, symmetry },
+  find: (_, id) => {
+    const tile = all.find((one) => one.id === id);
+    return tile && { tile, markPictures: {} };
+  },
+  sizeOf: (placed) =>
+    sides(all.find((one) => one.id === placed.tile) ?? small, wayOf(placed)),
+});
+
+const place = (
+  doc: MapDoc,
+  tile: TileInfo,
+  x: number,
+  z: number,
+  on: TileWorld,
+  way: TileWay = UNTURNED,
+) => placeTile(doc, { set: "demo", tile, at: { x, z }, way }, on).doc;
+const ids = (...list: string[]) => new Set(list);
+const lies = (doc: MapDoc) =>
+  doc.tiles?.map(({ id, x, z, height, turn = 0, mirror = false }) => ({
+    ...{ id, x, z, height, turn, mirror },
+  }));
+
+const folds = (kind: Symmetry) => copyFolds(kind, MAP, MAP);
+
+describe("the ways of a symmetry", () => {
+  it.each(KINDS)("are what it does to a place on a tile, %s", (kind) => {
+    const size = { sizeX: 256, sizeZ: 128 };
+    const at = { x: 128, z: 640 };
+    expect(SYMMETRY_WAYS[kind]).toHaveLength(folds(kind).length);
+    for (const mirror of [false, true])
+      for (const turn of [0, 1, 2, 3]) {
+        const way = { turn, mirror };
+        const copies = tileCopies(
+          { ...at, way },
+          sides(size, way),
+          world(kind),
+        );
+        expect(copies).toHaveLength(folds(kind).length);
+        folds(kind).forEach((fold, n) => {
+          const on = (tile: { x: number; z: number; way: TileWay }) => {
+            const last = { x: size.sizeX, z: size.sizeZ };
+            const { x, z } = placeOf({ x: 40, z: 8 }, last, tile.way);
+            return { x: tile.x + x, z: tile.z + z };
+          };
+          expect(on(copies[n])).toEqual(fold(on({ ...at, way })));
+        });
+      }
+  });
+});
+
+/** Ground that is alike no two ways round. */
+const relief = ({ sizeX, sizeZ }: TileInfo): TileRelief => {
+  const columns = sizeX / 8 + 1;
+  const words = new Uint16Array(columns * (sizeZ / 8 + 1));
+  words.forEach((_, at) => {
+    words[at] = (at * 7919 + 13) % 65536;
+  });
+  return { words, columns, lowest: 0, highest: 40 };
+};
+const reliefs = new Map(all.map((tile) => [tile.id, relief(tile)]));
+
+/** The samples of the map, with the tiles where the document has them. */
+function samples(doc: MapDoc, on: TileWorld, blend: BlendWidth) {
+  const side = MAP / 8 + 1;
+  const words = new Uint16Array(side * side);
+  const ground = heightsOf({ words, width: side, height: side }, 0, 100);
+  const laid = (doc.tiles ?? []).map((tile) => ({
+    ...{ x: tile.x, z: tile.z, height: tile.height },
+    ...on.sizeOf(tile),
+    relief: turnedRelief(reliefs.get(tile.tile) as TileRelief, wayOf(tile)),
+  }));
+  const out = new TileHeights(ground, blend).update(laid);
+  return (x: number, z: number) => out.words[(z / 8) * side + x / 8];
+}
+
+/** The places where a sample and one of its images are apart. */
+function apart(doc: MapDoc, kind: Symmetry, blend: BlendWidth) {
+  const at = samples(doc, world(kind), blend);
+  const found: { x: number; z: number }[] = [];
+  let ground = 0;
+  for (let z = 0; z <= MAP; z += 8)
+    for (let x = 0; x <= MAP; x += 8) {
+      if (at(x, z) > 0) ground++;
+      const same = folds(kind).every((fold) => {
+        const to = fold({ x, z });
+        return Math.abs(at(x, z) - at(to.x, to.z)) <= 1;
+      });
+      if (!same) found.push({ x, z });
+    }
+  expect(ground).toBeGreaterThan(1000);
+  return found;
+}
+
+/** Tiles over each other, over the edge of the map, and against the axis. */
+function layout(kind: Symmetry): MapDoc {
+  const on = world(kind);
+  let doc = place(emptyMapDoc(), long, 128, 256, on);
+  // Over half of the first one, turned.
+  doc = place(doc, long, 256, 256, on, CLOCKWISE);
+  doc = place(doc, long, -128, 384, on, WEST_TO_EAST);
+  // Beside the middle, where it meets its own copy for each kind but the diagonals.
+  doc = place(doc, small, 384, 384, on);
+  return place(doc, small, 0, 256, on);
+}
+
+describe("both sides of a map", () => {
+  it.each(KINDS)("have equal heights once blended, %s", (kind) => {
+    const doc = layout(kind);
+    const each = folds(kind).length + 1;
+    const alone = kind === "diagonal" ? 1 : 0;
+    expect(doc.tiles).toHaveLength(5 * each - alone * (each - 1));
+    const off = apart(doc, kind, 32).filter(
+      // A square on the diagonal is its own image.
+      ({ x, z }) => !alone || x < 384 || z < 384 || x > 512 || z > 512,
+    );
+    expect(off).toEqual([]);
+  });
+
+  it.each(KINDS)(
+    "have them unblended, but where a tile meets its copy, %s",
+    (kind) => {
+      const off = apart(layout(kind), kind, 0).filter(
+        ({ x, z }) =>
+          !(x >= 384 && x <= 640 && (z === 512 || kind === "diagonal")) &&
+          !(z >= 384 && z <= 640 && (x === 512 || kind === "diagonal")),
+      );
+      expect(off).toEqual([]);
+    },
+  );
+});
+
+describe("placing with a symmetry", () => {
+  it("puts the copies after the tile, each with an id of its own", () => {
+    const on = world("quarterTurn");
+    const first = place(emptyMapDoc(), long, 128, 0, on);
+    const { doc, id } = placeTile(
+      first,
+      { set: "demo", tile: small, at: { x: 0, z: 256 } },
+      on,
+    );
+    expect(id).toBe("t5");
+    const flat = { height: 5, mirror: false };
+    expect(lies(doc)).toEqual([
+      { ...flat, id: "t1", x: 128, z: 0, turn: 0 },
+      { ...flat, id: "t2", x: 896, z: 128, turn: 1 },
+      { ...flat, id: "t3", x: 640, z: 896, turn: 2 },
+      { ...flat, id: "t4", x: 0, z: 640, turn: 3 },
+      { ...flat, id: "t5", x: 0, z: 256, turn: 0 },
+      { ...flat, id: "t6", x: 640, z: 0, turn: 1 },
+      { ...flat, id: "t7", x: 896, z: 640, turn: 2 },
+      { ...flat, id: "t8", x: 256, z: 896, turn: 3 },
+    ]);
+    // The size in the file stays that of the stored tile.
+    expect(doc.tiles?.[1]).toMatchObject({ sizeX: 256, sizeZ: 128 });
+  });
+
+  it("adds no copy where the same one shows already", () => {
+    const off = world("none");
+    const on = world("eastWest");
+    const there = place(emptyMapDoc(), small, 896, 0, off, WEST_TO_EAST);
+    expect(place(there, small, 0, 0, on).tiles).toHaveLength(2);
+    // It is under another, so it does not show.
+    const hidden = place(there, long, 768, 0, off);
+    expect(place(hidden, small, 0, 0, on).tiles).toHaveLength(4);
+  });
+
+  it.each(KINDS)(
+    "leaves a tile that reaches over the axis alone, %s",
+    (kind) => {
+      const on = world(kind);
+      const doc = place(emptyMapDoc(), long, 384, 448 - 64, on);
+      const one = place(emptyMapDoc(), long, 384, 384, on);
+      expect(doc.tiles).toEqual(one.tiles);
+      const middle = info("middle", 256, 256);
+      const wide = { ...on, sizeOf: () => middle };
+      expect(place(emptyMapDoc(), middle, 384, 384, wide).tiles).toHaveLength(
+        1,
+      );
+    },
+  );
+
+  it("fills the map with no copies", () => {
+    const doc = fillMap(
+      emptyMapDoc(),
+      { set: "demo", tile: small },
+      world("centre"),
+    );
+    expect(doc.tiles).toHaveLength(64);
+  });
+});
+
+describe("editing with a symmetry", () => {
+  const on = world("eastWest");
+  const pair = place(emptyMapDoc(), long, 0, 0, on);
+
+  it("moves, raises and deletes the copy too, and nothing with Mirror off", () => {
+    const off = world("none");
+    const moved = moveTiles(pair, ids("t1"), { x: 128, z: 256 }, on);
+    expect(lies(moved)?.[1]).toMatchObject({ id: "t2", x: 640, z: 256 });
+    const high = setTileHeight(moved, "t2", 30.25, on);
+    expect(lies(high)?.map(({ height }) => height)).toEqual([30.25, 30.25]);
+    const raised = raiseSome(high, ids("t1"), -0.1, on);
+    expect(lies(raised)?.map(({ height }) => height)).toEqual([30.15, 30.15]);
+    expect(deleteTiles(raised, ids("t2"), on).tiles).toEqual([]);
+    // One moved with Mirror off is no copy any more.
+    const own = moveTiles(raised, ids("t2"), { x: 0, z: 128 }, off);
+    const { tiles } = moveTiles(own, ids("t1"), { x: 0, z: 128 }, on);
+    expect(tiles?.[1]).toBe(own.tiles?.[1]);
+    expect(deleteTiles(own, ids("t1"), on).tiles).toHaveLength(1);
+  });
+
+  it("moves two that are both selected as they are dragged", () => {
+    const by = { x: 128, z: 128 };
+    const both = moveTiles(pair, ids("t1", "t2"), by, on);
+    expect(lies(both)?.map(({ x }) => x)).toEqual([128, 896]);
+  });
+
+  it("changes one of two tiles in a place, the one on top", () => {
+    const off = world("none");
+    const two = place(pair, long, 768, 0, off, WEST_TO_EAST);
+    const moved = moveTiles(two, ids("t1"), { x: 0, z: 128 }, on);
+    expect(lies(moved)?.map(({ z }) => z)).toEqual([128, 0, 128]);
+  });
+
+  it("takes the copy away over the axis and gives it back off it", () => {
+    const over = moveTiles(pair, ids("t1"), { x: 384, z: 0 }, on);
+    expect(lies(over)?.map(({ id }) => id)).toEqual(["t1"]);
+    const back = moveTiles(over, ids("t1"), { x: -128, z: 0 }, on);
+    expect(lies(back)?.map(({ x, mirror }) => [x, mirror])).toEqual([
+      [256, false],
+      [512, true],
+    ]);
+    // Past the axis, it and its copy have changed sides.
+    const past = moveTiles(back, ids("t1"), { x: 384, z: 0 }, on);
+    expect(lies(past)?.map(({ x }) => x)).toEqual([640, 128]);
+  });
+
+  it("does not give a copy the features that were taken from the tile", () => {
+    const doc = place(emptyMapDoc(), wood, 384, 0, on);
+    expect(doc.tiles).toHaveLength(1);
+    const taken = {
+      ...doc,
+      tiles: doc.tiles?.map((tile) => ({ ...tile, taken: [0] })),
+      features: doc.features.filter(({ name }) => name !== "tree"),
+    };
+    const moved = moveTiles(taken, ids("t1"), { x: -256, z: 0 }, on);
+    expect(moved.tiles).toHaveLength(2);
+    expect(moved.features.some(({ name }) => name === "tree")).toBe(false);
+  });
+
+  it.each(KINDS)(
+    "turns a tile and its copies, and four turns end where they began, %s",
+    (kind) => {
+      const on = world(kind);
+      const doc = place(emptyMapDoc(), long, 128, 640, on);
+      let round = doc;
+      for (let n = 1; n <= 4; n++) {
+        round = turnTiles(round, ids("t1"), CLOCKWISE, on);
+        const [tile, ...copies] = round.tiles ?? [];
+        const { x, z } = tile;
+        const places = tileCopies(
+          { x, z, way: wayOf(tile) },
+          on.sizeOf(tile),
+          on,
+        );
+        expect(
+          copies.map((one) => ({ x: one.x, z: one.z, way: wayOf(one) })),
+        ).toEqual(places);
+        expect(copies.map(wayOf)).toEqual(
+          SYMMETRY_WAYS[kind].map((way) => combined(wayOf(tile), way)),
+        );
+      }
+      expect(round.tiles).toEqual(doc.tiles);
+    },
+  );
+
+  it("stacks each tile with its copy beside it", () => {
+    const off = world("none");
+    // t1 and t2, then t3 and its copy t4, then one over all.
+    const doc = place(place(pair, small, 128, 0, on), small, 512, 512, off);
+    const order = (doc: MapDoc) => doc.tiles?.map(({ id }) => id);
+    expect(order(restackTiles(doc, ids("t1"), "front", on))).toEqual([
+      "t3",
+      "t4",
+      "t5",
+      "t1",
+      "t2",
+    ]);
+    expect(order(restackTiles(doc, ids("t4", "t5"), "back", on))).toEqual([
+      "t3",
+      "t4",
+      "t5",
+      "t1",
+      "t2",
+    ]);
+    // Not beside each other before.
+    const mixed = {
+      ...doc,
+      tiles: [0, 2, 1, 3, 4].map((n) => (doc.tiles ?? [])[n]),
+    };
+    expect(order(restackTiles(mixed, ids("t1", "t3"), "front", on))).toEqual([
+      "t5",
+      "t1",
+      "t2",
+      "t3",
+      "t4",
+    ]);
+  });
+
+  it("answers the dragged tiles before their copies", () => {
+    const by = { x: 128, z: 0 };
+    const dragged = draggedTiles(pair, ids("t2"), { x: -128, z: 0 }, on);
+    expect(dragged.map(({ id, x }) => [id, x])).toEqual([
+      ["t2", 640],
+      ["t1", 128],
+    ]);
+    expect(draggedTiles(pair, ids("t1"), by, world("none"))).toHaveLength(1);
+    expect(moveTiles(pair, ids("t1"), by, on).tiles).toEqual([
+      ...draggedTiles(pair, ids("t1"), by, on),
+    ]);
+  });
+});
+
+describe("the features of tiles and their copies", () => {
+  const spots = (doc: MapDoc) =>
+    doc.features
+      .map(({ name, x, z, rot }) => `${name} ${x} ${z} ${rot % 360}`)
+      .sort();
+
+  it.each(KINDS)("are where the symmetry puts them, %s", (kind) => {
+    const on = world(kind);
+    const doc = place(emptyMapDoc(), wood, 128, 640, on);
+    const count = folds(kind).length + 1;
+    expect(doc.features).toHaveLength(3 * count);
+    const places = new Set(doc.features.map(({ x, z }) => `${x} ${z}`));
+    for (const { x, z } of doc.features)
+      for (const fold of folds(kind)) {
+        const to = fold({ x, z });
+        expect(places.has(`${to.x} ${to.z}`)).toBe(true);
+      }
+  });
+
+  it("are on both sides where a tile covers one side of the line they are on", () => {
+    const on = world("eastWest");
+    const doc = place(emptyMapDoc(), wood, 128, 128, on);
+    const pines = (doc: MapDoc) =>
+      doc.features.filter(({ name }) => name === "pine").map(({ x }) => x);
+    for (const x of [128, 256]) {
+      const half = place(doc, small, x, 128, on);
+      expect(half.tiles).toHaveLength(4);
+      expect(pines(half).sort()).toEqual([256, 768]);
+    }
+    const covered = place(doc, long, 128, 128, on);
+    expect(pines(covered)).toEqual([]);
+  });
+
+  it("stand once on the axis, and come back when one tile goes", () => {
+    const on = world("eastWest");
+    const off = world("none");
+    const bushes = (doc: MapDoc) =>
+      spots(doc).filter((one) => one.startsWith("bush"));
+    const doc = place(emptyMapDoc(), wood, 512, 0, on);
+    expect(bushes(doc)).toHaveLength(1);
+    expect(bushes(deleteTiles(doc, ids("t1"), off))).toHaveLength(1);
+    expect(bushes(deleteTiles(doc, ids("t2"), off))).toHaveLength(1);
+    // Moved off the axis there are two, and moved back there is one.
+    const away = moveTiles(doc, ids("t1"), { x: 128, z: 0 }, on);
+    expect(bushes(away)).toHaveLength(2);
+    const back = moveTiles(away, ids("t1"), { x: -128, z: 0 }, on);
+    expect(spots(back)).toEqual(spots(doc));
+  });
+});

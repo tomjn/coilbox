@@ -2431,6 +2431,7 @@ export default function CompilePage() {
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
     groundAt,
     folder: docFolder,
     doc: mapDoc.doc,

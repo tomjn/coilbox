@@ -10,10 +10,12 @@ import { errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { mcCopyTile, type TileInfo } from "../../bindings";
 import type { MapDoc, MapPoint, PlacedTile } from "../../mapDoc";
+import type { Symmetry } from "../../symmetry";
 import { DEFAULT_BLEND } from "../../tileBlend";
 import {
   clampTileMove,
   deleteTiles,
+  draggedTiles,
   fillMap,
   hasLevelEdges,
   moveTiles,
@@ -22,8 +24,8 @@ import {
   restackTiles,
   setTileHeight,
   snapTile,
-  type TileSize,
   type TileWorld,
+  tileCopies,
   turnedTiles,
   turnTiles,
 } from "../../tileEdits";
@@ -62,19 +64,12 @@ const onGrid = ({ x, z }: MapPoint): MapPoint => ({
   z: Math.round(z / TILE_GRID) * TILE_GRID,
 });
 
-const loose = (
-  key: string,
-  at: MapPoint,
-  size: TileSize,
-  height: number,
-  view: TileView,
-): LooseTile => ({ key, ...at, size, height, view });
-
 export function useTileToolState({
   active,
   handle,
   worldWidth,
   worldHeight,
+  symmetry,
   groundAt,
   folder,
   doc,
@@ -90,6 +85,8 @@ export function useTileToolState({
   handle: MapScene3D | null;
   worldWidth: number;
   worldHeight: number;
+  /** What tiles are mirrored by: none with Mirror off. */
+  symmetry: Symmetry;
   groundAt: ((pos: MapPoint) => number) | null;
   /** The project's folder. */
   folder: string;
@@ -142,6 +139,7 @@ export function useTileToolState({
     height: worldHeight,
     find: library.find,
     sizeOf: library.sizeOf,
+    symmetry,
   };
 
   // The document as the last change here left it, which a render may not show yet.
@@ -203,7 +201,7 @@ export function useTileToolState({
   const layer = useTileLayer({ handle, worldWidth, worldHeight, outlined });
 
   // The tiles drawn over the ground: those still being copied into the project, and the
-  // one that follows the pointer or those being dragged.
+  // one that follows the pointer or those being dragged, each with its copies.
   const waiting = useRef<LooseTile[]>([]);
   const moving = useRef<LooseTile[]>([]);
   const drawnBy = useRef(layer);
@@ -224,7 +222,7 @@ export function useTileToolState({
   function withCopy(
     { own, set, tile }: ChosenTile,
     then: (own: { set: string; tile: TileInfo }) => void,
-    wait?: LooseTile,
+    wait: LooseTile[] = [],
   ) {
     setError(null);
     if (own) return then({ set, tile });
@@ -236,7 +234,7 @@ export function useTileToolState({
     };
     const there = busy ? undefined : known();
     if (there) return then(there);
-    if (wait) waiting.current = [...waiting.current, wait];
+    waiting.current = [...waiting.current, ...wait];
     setBusy(true);
     const run = async () => {
       try {
@@ -254,8 +252,10 @@ export function useTileToolState({
       } catch (e) {
         setError(errorText(e));
       } finally {
-        if (wait) {
-          waiting.current = waiting.current.filter((one) => one !== wait);
+        if (wait.length > 0) {
+          waiting.current = waiting.current.filter(
+            (one) => !wait.includes(one),
+          );
           draw();
         }
       }
@@ -276,6 +276,21 @@ export function useTileToolState({
     draw();
   }
 
+  /** The chosen tile with its north west corner at `at`, and then its copies. */
+  const chosenAt = (at: MapPoint, key: string): LooseTile[] => {
+    if (!chosen || !carried || !size || !view) return [];
+    const { tile } = chosen;
+    const copies = tileCopies({ ...at, way }, size, world);
+    return [{ ...at, way }, ...copies].map(({ x, z, way }, n) => ({
+      key: `${key} ${n}`,
+      x,
+      z,
+      size: sides(tile, way),
+      height: tile.baseHeight,
+      view: turnedView(carried.view, way),
+    }));
+  };
+
   // Where the pointer is on the map, for a tile that is turned under it.
   const pointer = useRef<MapPoint | null>(null);
   const carry = (point: MapPoint | null) => {
@@ -284,16 +299,15 @@ export function useTileToolState({
     const at = point && size && snapTile(point, size, world);
     const [last] = moving.current;
     if (at && last?.view === view && last.x === at.x && last.z === at.z) return;
-    moving.current =
-      at && chosen && view
-        ? [loose("pointer", at, size, chosen.tile.baseHeight, view)]
-        : [];
+    moving.current = at ? chosenAt(at, "pointer") : [];
     draw();
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a turn is the trigger to draw it again
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a turn or another symmetry is the trigger to draw it again
   useEffect(() => {
-    if (chosen && pointer.current) carry(pointer.current);
-  }, [way]);
+    if (!chosen || !pointer.current) return;
+    moving.current = [];
+    carry(pointer.current);
+  }, [way, symmetry]);
   const turnChosen = (by: TileWay) => setWay((way) => combined(way, by));
   const turn = (by: TileWay) =>
     edit((doc, world) => turnTiles(doc, selectedIds, by, world));
@@ -310,7 +324,7 @@ export function useTileToolState({
           return placed.doc;
         });
       },
-      loose(crypto.randomUUID(), at, size, chosen.tile.baseHeight, view),
+      chosenAt(at, crypto.randomUUID()),
     );
   };
 
@@ -335,18 +349,12 @@ export function useTileToolState({
     onPlace: place,
     onDrag: (by, ids) => {
       const to = by && held(by, ids);
-      const lifted = to ? tiles.filter((tile) => ids.has(tile.id)) : [];
+      const lifted = to ? draggedTiles(doc, ids, to, world) : [];
       moving.current = lifted.flatMap((tile) => {
+        const { id, x, z, height } = tile;
         const view = viewOf(tile);
-        if (!view || !to) return [];
-        return {
-          key: tile.id,
-          x: tile.x + to.x,
-          z: tile.z + to.z,
-          height: tile.height,
-          size: library.sizeOf(tile),
-          view,
-        };
+        const size = library.sizeOf(tile);
+        return view ? { key: id, x, z, height, size, view } : [];
       });
       draw();
     },
