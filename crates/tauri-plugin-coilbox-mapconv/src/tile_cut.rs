@@ -543,6 +543,8 @@ fn shaped(
             ));
         }
         let width = f64::from(shape.level);
+        // The word for ground that is level with the sea can stand for a little more.
+        let step = (high - low) / 65535.0;
         let near = |at: usize, count: usize| fall((at.min(count - 1 - at) * 8) as f64, width);
         // Only the samples that change, so that the others keep their words.
         let mut levelled: Vec<(usize, f64)> = Vec::new();
@@ -555,7 +557,7 @@ fn shaped(
             let to = base + (own - base) * (1.0 - x) * (1.0 - z);
             // The sea is in the picture, so floor that came out of the water would be blue
             // ground.
-            levelled.push((at, lifted(own, to - own, sea.then_some(0.0))));
+            levelled.push((at, lifted(own, to - own, sea.then_some(step))));
         }
         let ends = levelled.iter().map(|&(_, height)| height);
         range = (ends.clone().fold(low, f64::min), ends.fold(high, f64::max));

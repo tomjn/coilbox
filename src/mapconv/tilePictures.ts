@@ -8,7 +8,12 @@ import { t } from "@lingui/core/macro";
 import * as THREE from "three";
 import { mapconvThumbUrl } from "@/lib/assetUrl";
 import { borrowRenderer, returnRenderer } from "@/lib/keptRenderer";
-import { mcTileView, type TileInfo, type TilePart } from "./bindings";
+import {
+  type CutSeen,
+  mcTileView,
+  type TileInfo,
+  type TilePart,
+} from "./bindings";
 import { TILE_GRID } from "./tileGround";
 import type { TileRelief } from "./tileHeights";
 import { placeOf, sameWay, sides, type TileWay, UNTURNED } from "./tileTurn";
@@ -82,6 +87,15 @@ async function load(source: TileSource, step: number): Promise<TileView> {
   const { folder, set, tile } = source;
   const files = await mcTileView({ folder, set, tile: tile.id, step });
   if (files.damaged) throw new TileDamaged(tile.name, files.damaged);
+  return loadFiles(files, tile);
+}
+
+/** The view that is in these files of the cache, with the heights that 0 and 65535 stand
+ *  for. */
+async function loadFiles(
+  files: Pick<CutSeen, "picture" | "heights" | "columns" | "rows">,
+  { lowest, highest }: Pick<TileInfo, "lowest" | "highest">,
+): Promise<TileView> {
   const [image, bytes] = await Promise.all([
     loadImage(mapconvThumbUrl(files.picture)),
     fetch(mapconvThumbUrl(files.heights)).then((r) => r.arrayBuffer()),
@@ -89,7 +103,6 @@ async function load(source: TileSource, step: number): Promise<TileView> {
   const { columns, rows } = files;
   if (bytes.byteLength !== columns * rows * 2)
     throw new Error("the heights in the cache are not those of the tile");
-  const { lowest, highest } = tile;
   const words = new Uint16Array(bytes);
   return { image, relief: { words, columns, lowest, highest } };
 }
@@ -243,8 +256,13 @@ const PICTURE_SHAPE = 0.72;
 
 const pictures = new Map<string, Promise<string>>();
 
-/** Draws a tile as seen from the south, which is how the 3D view opens. */
-function draw({ tile }: TileSource, view: TileView): string {
+/** Draws a tile as seen from the south, which is how the 3D view opens, `width` pixels
+ *  wide. */
+function draw(
+  tile: Pick<TileInfo, "sizeX" | "sizeZ">,
+  view: TileView,
+  width: number,
+): string {
   const renderer = borrowRenderer(
     "tile-pictures",
     () => new THREE.WebGLRenderer({ antialias: true, alpha: true }),
@@ -284,11 +302,7 @@ function draw({ tile }: TileSource, view: TileView): string {
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(1);
-    renderer.setSize(
-      PICTURE_PIXELS,
-      Math.round(PICTURE_PIXELS * PICTURE_SHAPE),
-      false,
-    );
+    renderer.setSize(width, Math.round(width * PICTURE_SHAPE), false);
     renderer.setClearColor(0x000000, 0);
     renderer.render(scene, camera);
     // Read in the same task as the draw, before the buffer is discarded.
@@ -325,10 +339,19 @@ export function tilePicture(source: TileSource): Promise<string> {
   let picture = pictures.get(key);
   if (!picture) {
     picture = inTurn(() =>
-      tileView(source, step).then((view) => draw(source, view)),
+      tileView(source, step).then((view) => draw(tile, view, PICTURE_PIXELS)),
     );
     picture.catch(() => pictures.delete(key));
     pictures.set(key, picture);
   }
   return picture;
+}
+
+/** The same picture of a piece of the map that is no tile yet. */
+export async function cutPicture(
+  seen: CutSeen,
+  size: Pick<TileInfo, "sizeX" | "sizeZ">,
+  width: number,
+): Promise<string> {
+  return draw(size, await loadFiles(seen, seen), width);
 }

@@ -1052,6 +1052,113 @@ export const mcTileView = defineCommand<
   | { damaged: TilePart }
 >("coilbox-mapconv", "mc_tile_view");
 
+/** A piece of a map to make a tile of, and all that Compile would make its ground of. */
+export interface TileCut {
+  opts: CompileOpts;
+  /** As {@link mcCompile} has it. */
+  heightConvert?: { folder: string; filter: HeightFilter };
+  outDir: string;
+  /** The project's folder. */
+  folder: string;
+  area: { x: number; z: number; sizeX: number; sizeZ: number };
+  /** The terrain tiles on the map, from the bottom to the top. */
+  tiles: PlacedTile[];
+  blend: BlendWidth;
+  /** What the map's water has the sea floor painted for. */
+  paint?: SeaPaint;
+  /** The author gave the map the look of a tile set, so their own floor is not painted. */
+  matched: boolean;
+  /** The pictures on the ground that belong to no feature and no metal spot, by their
+   *  paths in the project. */
+  marks: { picture: string; x: number; z: number }[];
+  /** Those of the whole map. */
+  features: MapFeature[];
+  /** The pictures of features' marks by name, as paths in the project. */
+  markPictures: Record<string, string>;
+}
+
+/** What the author makes of the heights of a piece. */
+export interface CutShape {
+  /** How far the base is above the water, or null for the one that is worked out. */
+  base: number | null;
+  /** How far in from the edges the ground is levelled, in elmos. 0 is not at all. */
+  level: number;
+}
+
+/** What can be told of a piece. */
+export interface CutSeen {
+  /** Files in the thumbnail cache, as {@link mcTileView} has them. */
+  picture: string;
+  heights: string;
+  columns: number;
+  rows: number;
+  baseHeight: number;
+  /** What 0 and 65535 in the heights stand for, from the base. */
+  lowest: number;
+  highest: number;
+  /** How far the highest place on the edges is above the lowest, in elmos. */
+  edges: number;
+  /** The picture of what is under water is a sea. */
+  sea: boolean;
+  /** The sea and the world of a tile that shows in it. */
+  tileSea: string | null;
+  world: string | null;
+  paintedLight: boolean;
+  /** Some of the ground is a hole, which a tile cannot have. */
+  holes: boolean;
+  /** How many features can come with it, and how many only this map defines. */
+  features: number;
+  leftOut: number;
+}
+
+/** Cut a piece out of a map for the author to look at. It is kept in memory until
+ *  {@link mcForgetCut}. */
+export const mcCutTile = defineCommand<
+  {
+    cut: TileCut;
+    shape: CutShape;
+    /** How many elmos a pixel of the picture stands for, a power of 2. */
+    step: number;
+  },
+  CutSeen
+>("coilbox-mapconv", "mc_cut_tile");
+
+/** Put a piece in an installed set, or in a new one. */
+export const mcSaveCutTile = defineCommand<
+  {
+    cut: TileCut;
+    shape: CutShape;
+    wanted: {
+      /** The installed set's id. */
+      set?: string;
+      /** Without one, the name of the set to make. */
+      newSet?: string;
+      name: string;
+      world: string;
+      sea?: string;
+      paintedLight: boolean;
+      /** Whether the features on it come too. */
+      features: boolean;
+      source: string;
+      /** What the map's water does to a unit in it. */
+      damage?: number;
+    };
+  },
+  { set: string; tile: TileInfo }
+>("coilbox-mapconv", "mc_save_cut_tile");
+
+/** Let go of the piece that {@link mcCutTile} keeps. */
+export const mcForgetCut = defineCommand<undefined, object>(
+  "coilbox-mapconv",
+  "mc_forget_cut",
+);
+
+/** Write a zip of an installed set, which {@link mcInstallTileSet} takes. */
+export const mcExportTileSet = defineCommand<
+  { id: string; path: string },
+  object
+>("coilbox-mapconv", "mc_export_tile_set");
+
 /** Write the heights of a map with its tiles to `coilbox-tiles-view.png`, for what
  *  reads them from a file. The heightmap and the range are the author's own. */
 export const mcWriteTileHeights = defineCommand<

@@ -10,6 +10,8 @@ import { createContext, useContext } from "react";
 import type { InstalledSet, TaTileSetsMade, TileInfo } from "../../bindings";
 import type { PlacedTile } from "../../mapDoc";
 import { type BlendWidth, DEFAULT_BLEND } from "../../tileBlend";
+import type { CutMap } from "../../tileCut";
+import type { TileArea } from "../../tileGround";
 import { type TileWay, UNTURNED } from "../../tileTurn";
 
 /** The tray's choice of set that stands for the tiles the project has. No set can have
@@ -43,10 +45,33 @@ export interface TileMaker {
   reset: () => void;
 }
 
+/** A piece of the map that the author chose, with the map as it was then. */
+export interface CutPiece {
+  area: TileArea;
+  map: CutMap;
+}
+
+/** Cutting a tile out of the map. */
+export interface CutTool {
+  /** Whether there is a map to cut from. */
+  can: boolean;
+  /** A drag on the map chooses a piece. */
+  on: boolean;
+  setOn: (on: boolean) => void;
+  /** What the drawer is open for. */
+  piece: CutPiece | null;
+  close: () => void;
+  /** The piece is in this set now. */
+  saved: (set: string) => Promise<void>;
+  /** The set of the last one, a new object for each. */
+  last: { set: string } | null;
+}
+
 export interface TileToolState {
   folder: string;
   installed: TileSets;
   maker: TileMaker;
+  cut: CutTool;
   /** The tiles the project has copies of. */
   inProject: { set: string; tile: TileInfo }[];
   chosen: ChosenTile | null;
@@ -106,6 +131,15 @@ const NONE: TileToolState = {
     error: null,
     run: nothing,
     reset: nothing,
+  },
+  cut: {
+    can: false,
+    on: false,
+    setOn: nothing,
+    piece: null,
+    close: nothing,
+    saved: async () => {},
+    last: null,
   },
   inProject: [],
   chosen: null,

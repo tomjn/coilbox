@@ -599,7 +599,7 @@ fn a_set_has_the_settings_of_the_map_that_its_sea_is_from() {
     let folder = imported(false);
     let sets = temp_dir("tile-cut-sets");
     let sea = cut_with(&folder, [512, 256, 256, 256], (-50.0, 50.0), json!({}));
-    let dry = cut_with(&folder, [0, 0, 128, 128], (-50.0, 50.0), json!({}));
+    let dry = cut_with(&folder, [896, 896, 128, 128], (-50.0, 50.0), json!({}));
     let save =
         |piece: &Cut, more: Value| save(piece, &Shape::default(), wanted(more), &sets).unwrap();
     let settings = |id: &str| {
