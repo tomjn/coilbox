@@ -38,6 +38,12 @@ export interface MapScene3D {
   /** The heights the terrain is displaced by, for what is stood on it. Absent
    *  until the preview has them. */
   ground?: FeatureGround;
+  /** Have the sea past the map begin round another area, for a map drawn larger than it is.
+   *  The fog and the wheel go by that area too. In scene units, by its middle. Null is the
+   *  map itself. */
+  cover?: (
+    area: { x: number; z: number; width: number; depth: number } | null,
+  ) => void;
   /** The light standing for the map's sun. Absent on the map-free grid. */
   sun?: THREE.DirectionalLight;
 }

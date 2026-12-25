@@ -2548,6 +2548,10 @@ msgstr "{earned} of {total} earned"
 msgid "{earnedCount} of {resultCount} earned"
 msgstr "{earnedCount} of {resultCount} earned"
 
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{edgesApart, plural, one {The edges differ in # place.} other {The edges differ in # places.}}"
+msgstr "{edgesApart, plural, one {The edges differ in # place.} other {The edges differ in # places.}}"
+
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
 msgstr "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
@@ -9827,10 +9831,6 @@ msgstr "Add from game"
 #: src/skins/SkinsSettings.tsx
 msgid "Add from GitHub"
 msgstr "Add from GitHub"
-
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
-msgstr "Add ground at the sides of the map, or cut ground off. What you have placed stays where it is on the ground."
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Add heightmap"
@@ -20151,6 +20151,7 @@ msgstr "Ellipsoid"
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "elmos"
 msgstr "elmos"
 
@@ -20163,10 +20164,6 @@ msgstr "elmos above the sea"
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "elmos below the sea"
 msgstr "elmos below the sea"
-
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "elmos from the old ground to the height of the new ground"
-msgstr "elmos from the old ground to the height of the new ground"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -28359,13 +28356,13 @@ msgstr "map side graphic"
 msgid "Map size"
 msgstr "Map size"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "map size units"
+msgstr "map size units"
+
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "Map size units to add"
 msgstr "Map size units to add"
-
-#: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "map size units, 0 for none"
-msgstr "map size units, 0 for none"
 
 #: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Map sizes"
@@ -33896,14 +33893,6 @@ msgstr "One self-contained file with pics inlined — larger, but drop-in."
 #: src/content/pages/components/MatchStatsSection.tsx
 msgid "one team"
 msgstr "one team"
-
-#: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "One unit is {UNIT} elmos."
-msgstr "One unit is {UNIT} elmos."
-
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
-msgstr "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
 
 #: src/lego/pages/components/ViewportBar.tsx
 msgid "One view ({key})"

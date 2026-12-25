@@ -1,8 +1,7 @@
 /**
  * What a new map size does, on the Compile page's 3D view while it is typed (issue #6656):
  * a line round the map as it will be, and red over the ground that is cut off. Where there
- * is no ground yet, the line is at the height that the new ground will have. Where the map gets
- * copies of itself, other lines are where those begin (issue #6675).
+ * is no ground yet, the line is at the height that the new ground will have.
  */
 
 import { useEffect } from "react";
@@ -10,7 +9,7 @@ import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { Extension, Sides } from "../../bindings";
-import { copyStarts, extendedHeight } from "../../extendSides";
+import { extendedHeight } from "../../extendSides";
 import type { MapPoint } from "../../mapDoc";
 import { eachSide, UNIT } from "../../resizeSides";
 import { lineOver } from "./useTileLayer";
@@ -25,7 +24,7 @@ const MOST_STEPS = 256;
 /** How far over the ground the red is, in elmos, so that the ground does not show through. */
 const LIFT = 6;
 
-interface MapSides {
+export interface MapSides {
   width: number;
   height: number;
 }
@@ -78,6 +77,25 @@ export function newHeight(
   return groundAt?.({ x, z }) ?? 0;
 }
 
+/** What the new size is, as `useMapResize` gives it. */
+export interface SizeOutline {
+  added: Sides<number>;
+  heights: Sides<number | null>;
+  extension: Extension | null;
+}
+
+/** Reads how high the ground is on the new map, with copies of the map or level ground. */
+export const heightOnNew =
+  (
+    { heights, extension }: SizeOutline,
+    size: MapSides,
+    groundAt: ((at: MapPoint) => number) | null,
+  ) =>
+  (at: MapPoint): number =>
+    extension
+      ? extendedHeight(at, extension, size, groundAt ?? (() => 0))
+      : newHeight(at, size, heights, groundAt);
+
 /** The places from one to another, at most a step apart, with both of them. */
 function along(from: MapPoint, to: MapPoint, step: number): MapPoint[] {
   const length = Math.hypot(to.x - from.x, to.z - from.z);
@@ -86,6 +104,35 @@ function along(from: MapPoint, to: MapPoint, step: number): MapPoint[] {
     x: from.x + ((to.x - from.x) * n) / count,
     z: from.z + ((to.z - from.z) * n) / count,
   }));
+}
+
+/** A surface over part of the new map, facing up. */
+export function groundGrid(
+  area: MapPoint & MapSides,
+  place: (at: MapPoint) => number[],
+): THREE.BufferGeometry {
+  const { x, z } = area;
+  const longest = Math.max(area.width, area.height);
+  const step = Math.max(STEP, longest / MOST_STEPS);
+  const columns = along({ x, z }, { x: x + area.width, z }, step);
+  const rows = along({ x, z }, { x, z: z + area.height }, step);
+  const positions = rows.flatMap((row) =>
+    columns.flatMap((column) => place({ x: column.x, z: row.z })),
+  );
+  const index: number[] = [];
+  for (let row = 0; row + 1 < rows.length; row++)
+    for (let column = 0; column + 1 < columns.length; column++) {
+      const at = row * columns.length + column;
+      const under = at + columns.length;
+      index.push(at, under, at + 1, at + 1, under, under + 1);
+    }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3),
+  );
+  geometry.setIndex(index);
+  return geometry;
 }
 
 export function useSizeOutline({
@@ -98,29 +145,22 @@ export function useSizeOutline({
   handle: MapScene3D | null;
   worldWidth: number;
   worldHeight: number;
-  outline: {
-    added: Sides<number>;
-    heights: Sides<number | null>;
-    extension: Extension | null;
-  } | null;
+  outline: SizeOutline | null;
   groundAt: ((at: MapPoint) => number) | null;
 }): void {
   useEffect(() => {
     if (!handle || !outline || worldWidth <= 0 || worldHeight <= 0) return;
-    const { added, heights, extension } = outline;
+    const { added } = outline;
     const { scale } = handle;
     const size = { width: worldWidth, height: worldHeight };
+    const heightAt = heightOnNew(outline, size, groundAt);
     const place = (at: MapPoint, lift = 0) => {
       const { x, z } = worldToScene(at, worldWidth, worldHeight, scale);
-      const height = extension
-        ? extendedHeight(at, extension, size, groundAt ?? (() => 0))
-        : newHeight(at, size, heights, groundAt);
-      return [x, (height + lift) * scale, z];
+      return [x, (heightAt(at) + lift) * scale, z];
     };
 
     const corners = newCorners(size, added);
     const lines = corners.map((corner, n) => [corner, corners[(n + 1) % 4]]);
-    if (extension) lines.push(...copyStarts(extension, size));
     const { line, free } = lineOver(
       handle,
       lines.flatMap(([from, to]) => {
@@ -141,27 +181,7 @@ export function useSizeOutline({
       depthWrite: false,
     });
     const red = goneAreas(size, added).map((area) => {
-      const { x, z } = area;
-      const longest = Math.max(area.width, area.height);
-      const step = Math.max(STEP, longest / MOST_STEPS);
-      const columns = along({ x, z }, { x: x + area.width, z }, step);
-      const rows = along({ x, z }, { x, z: z + area.height }, step);
-      const positions = rows.flatMap((row) =>
-        columns.flatMap((column) => place({ x: column.x, z: row.z }, LIFT)),
-      );
-      const index: number[] = [];
-      for (let row = 0; row + 1 < rows.length; row++)
-        for (let column = 0; column + 1 < columns.length; column++) {
-          const at = row * columns.length + column;
-          const under = at + columns.length;
-          index.push(at, under, at + 1, at + 1, under, under + 1);
-        }
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute(
-        "position",
-        new THREE.Float32BufferAttribute(positions, 3),
-      );
-      geometry.setIndex(index);
+      const geometry = groundGrid(area, (at) => place(at, LIFT));
       const mesh = new THREE.Mesh(geometry, material);
       // Under the line.
       mesh.renderOrder = 6;
