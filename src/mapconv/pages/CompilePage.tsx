@@ -280,6 +280,7 @@ import {
 } from "./components/MapinfoOptions";
 import { MapOptionsSection } from "./components/MapOptionsSection";
 import { MapPreview3D } from "./components/MapPreview3D";
+import { tooManyUnits } from "./components/MapSize";
 import { MapSizeSection } from "./components/MapSizeSection";
 import { MapToolRail } from "./components/MapToolRail";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
@@ -327,12 +328,14 @@ import {
 } from "./components/TestPlayButton";
 import { TileToolProvider } from "./components/tileToolContext";
 import { useBoxToolState } from "./components/useBoxToolState";
+import { useExtendPreview } from "./components/useExtendPreview";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
 import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
+import { useNewMapView } from "./components/useNewMapView";
 import { usePatchToolState } from "./components/usePatchToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
@@ -2746,13 +2749,33 @@ export default function CompilePage() {
     outDir,
     folder: docFolder,
     revision: filesVersion,
-    open: openSections.size === true,
+    open: settings.open && openSections.size === true,
   });
+  // One of a hundred thousand units would hold up the page for seconds.
+  const stageOutline =
+    resize.next && tooManyUnits(resize.next.width, resize.next.height)
+      ? null
+      : resize.outline;
   useSizeOutline({
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
-    outline: resize.outline,
+    outline: stageOutline,
+    groundAt,
+  });
+  useNewMapView({
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    outline: stageOutline,
+    cleared: resize.cleared,
+    groundAt,
+  });
+  const edgesApart = useExtendPreview({
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    extension: stageOutline?.extension ?? null,
     groundAt,
   });
   // What is cut off with the size that is typed.
@@ -4000,6 +4023,7 @@ export default function CompilePage() {
                       minimap={advanced.minimap.trim() !== ""}
                       lost={cutLost}
                       copyNotes={copyNotes}
+                      edgesApart={edgesApart}
                       whyNot={resizeWhyNot}
                       disabled={
                         !mapDoc.ready ||

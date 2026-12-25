@@ -89,22 +89,23 @@ function outline(
 /** The elmos between two height samples. */
 const SAMPLE = 8;
 
-/** The corners of a line along the ground, two for each piece. There is a piece for each
- *  height sample on the map, and one on each side of it, because the line round a patch can
+/** The corners of a line along the ground, two for each piece. With a `map`, there is a piece
+ *  for each height sample on it and one on each side of it, because the line round a patch can
  *  be many times as long as the map. */
 export function alongGround(
   { from, to }: GroundLines["lines"][number],
   place: (at: MapPoint) => number[],
-  map: { width: number; height: number },
+  map?: { width: number; height: number },
 ): number[] {
   const [across, down] = [to.x - from.x, to.z - from.z];
   const count = Math.max(1, Math.round(Math.hypot(across, down) / SAMPLE));
   // The first and the last piece that are on the map.
   let [first, last] = [0, count];
-  for (const [start, by, side] of [
+  const sides = map && [
     [from.x, across, map.width],
     [from.z, down, map.height],
-  ]) {
+  ];
+  for (const [start, by, side] of sides ?? []) {
     if (by === 0) {
       if (start < 0 || start > side) last = -1;
       continue;
@@ -125,7 +126,6 @@ export function alongGround(
   return points.slice(1).flatMap((point, n) => [...points[n], ...point]);
 }
 
-/** Lines over everything else in the scene. */
 /** Lines over the ground, two corners for each. */
 export function lineOver(
   handle: MapScene3D,

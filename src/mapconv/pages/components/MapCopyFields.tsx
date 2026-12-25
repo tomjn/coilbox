@@ -102,7 +102,7 @@ function CopyFields<S extends Side>({
         )}
       </div>
       {value.side && (
-        <Field label={t`Gap`} hint={t`map size units, 0 for none`}>
+        <Field label={t`Gap`} hint={t`map size units`}>
           <Input
             type="number"
             min={0}
@@ -156,9 +156,6 @@ export function MapCopyFields({
         onChange={extend.setDown}
         disabled={disabled}
       />
-      <p className="text-xs text-muted-foreground">
-        <Trans>One unit is {UNIT} elmos.</Trans>
-      </p>
       {is && next !== symmetry && (
         <p className="text-sm">
           {next === "none" ? (
@@ -175,6 +172,12 @@ export function MapCopyFields({
   );
 }
 
+/**
+ * The square map size units from which the memory is given. At 60 by 60 units Compile and
+ * coilbox held 7.1 GiB between them, which is nearly all that a computer with 8 GiB has.
+ */
+const NEAR_LIMIT = 3600;
+
 /** What Compile takes for the ground picture of a map this many map size units a side. Four
  *  parts take four times what the map does now. Compile holds more beside the picture: 4.7 GB
  *  in all at 60 by 60 units, where the picture is 3.8. */
@@ -186,6 +189,7 @@ export function CopyMemory({
   height: number;
 }) {
   const { i18n } = useLingui();
+  if (width * height < NEAR_LIMIT) return null;
   const gigabytes = i18n.number(compileGigabytes(width * UNIT, height * UNIT), {
     maximumSignificantDigits: 2,
   });

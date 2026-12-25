@@ -38,4 +38,10 @@ describe("a line along the ground", () => {
     expect(across.at(-1)).toEqual([far, 256]);
     expect(places([-far, -far], [far, far]).length).toBeLessThan(100);
   });
+
+  it("has a place at each sample off the map too, where no map is given", () => {
+    const line = { from: { x: -32, z: 64 }, to: { x: -8, z: 64 } };
+    const all = alongGround(line, ({ x, z }) => [x, 0, z]);
+    expect(all.filter((_, n) => n % 6 === 0)).toEqual([-32, -24, -16]);
+  });
 });
