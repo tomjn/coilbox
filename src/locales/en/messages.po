@@ -36421,6 +36421,10 @@ msgstr "progress.json is not valid JSON"
 msgid "Project"
 msgstr "Project"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "project folder"
+msgstr "project folder"
+
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 msgid "Project name"
 msgstr "Project name"
@@ -47365,6 +47369,10 @@ msgstr "The project has no copy of a selected tile, so its size is not known."
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 msgstr "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The project's folder {docFolder} is not there, so what you placed on the map cannot be read and the map is not compiled. Connect its drive first."
+msgstr "The project's folder {docFolder} is not there, so what you placed on the map cannot be read and the map is not compiled. Connect its drive first."
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 msgid "The project's weapon library is empty. Add weapons from the Weapons button at the top of the page."
 msgstr "The project's weapon library is empty. Add weapons from the Weapons button at the top of the page."
@@ -49062,8 +49070,8 @@ msgid "This is not an http or https address."
 msgstr "This is not an http or https address."
 
 #: src/mapconv/pages/components/OutputFolderNotice.tsx
-msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it."
-msgstr "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it."
+msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
+msgstr "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "This is the rating the lobby recorded for its declared game mode, which may not be the one this match was played in. The start script says: {skill}"

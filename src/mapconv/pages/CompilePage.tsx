@@ -120,6 +120,7 @@ import {
 } from "../drafts";
 import { seaPaint } from "../engineSea";
 import { plainVents } from "../featureEdits";
+import { isFolderGone, useFolderGone } from "../folderGone";
 import {
   defaultGroundDetail,
   type GroundDetail,
@@ -277,11 +278,7 @@ import {
 import { MAP_TOOLS, SELECT_TOOL_ID } from "./components/mapTools";
 import { MetalToolProvider } from "./components/metalToolContext";
 import { OtherSettings } from "./components/OtherSettings";
-import {
-  isFolderGone,
-  OutputFolderNotice,
-  useFolderGone,
-} from "./components/OutputFolderNotice";
+import { OutputFolderNotice } from "./components/OutputFolderNotice";
 import { PathField } from "./components/PathField";
 import {
   CompiledPlayability,
@@ -373,12 +370,15 @@ function FeatureNote({ features }: { features: CompileFeatures }) {
   );
 }
 
-/** What the mapinfo.lua of `dir` sets, or that of `start` while `dir` has none. */
+/** What the mapinfo.lua that a write into `dir` starts from sets: the one in `dir` itself, or
+ *  that of `start` while it has none. */
 async function readFolderInfo(dir: string, start?: string) {
-  const own = await mcReadMapinfoForm({ dir });
-  return own.form || !start || start === dir
-    ? own
-    : mcReadMapinfoForm({ dir: start });
+  // Reading looks in the folder above as well, where a write does not.
+  const elsewhere =
+    start !== undefined &&
+    start !== dir &&
+    (await isFolderGone(`${dir}/mapinfo.lua`));
+  return mcReadMapinfoForm({ dir: elsewhere ? start : dir });
 }
 
 /** What the project's `map_metal_layout.lua` offers before it has been read. */
@@ -1008,8 +1008,16 @@ export default function CompilePage() {
     setLogLines([]);
     // A compile makes a folder that is not there, which would be a new one in place of the
     // author's drive.
-    if (writesElsewhere && (await isFolderGone(outDir))) {
-      setRunError(goneText);
+    // What was placed is in the project's own folder.
+    const gone = !writesElsewhere
+      ? null
+      : (await isFolderGone(docFolder))
+        ? projectGoneText
+        : (await isFolderGone(outDir))
+          ? goneText
+          : null;
+    if (gone !== null) {
+      setRunError(gone);
       setRunning(false);
       filesChanged();
       return null;
@@ -1823,6 +1831,13 @@ export default function CompilePage() {
   /** The author has chosen another folder for the map than the project's own. */
   const writesElsewhere = home !== "" && outDir !== "" && outDir !== home;
   const outDirGone = useFolderGone(outDir, filesVersion);
+  const projectGone = useFolderGone(docFolder, filesVersion);
+  const projectGoneText = t`The project's folder ${docFolder} is not there, so what you placed on the map cannot be read and the map is not compiled. Connect its drive first.`;
+  // It is back, for example on a drive that was connected.
+  const { missing: docMissing, readAgain: readDocAgain } = mapDoc;
+  useEffect(() => {
+    if (docMissing && !projectGone) readDocAgain();
+  }, [docMissing, projectGone, readDocAgain]);
   const goneText = t`The output folder ${outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder.`;
   // The others that have this output folder, as their own or by choice.
   const sharedWith =
@@ -1898,7 +1913,8 @@ export default function CompilePage() {
   // A compile started while the map document is still being read would leave
   // out the placed features, metal spots and terrain tiles. One that could not be
   // read may hold tiles too, and without them the map would have no land.
-  const docUnread = docFolder !== "" && !mapDoc.loading && !mapDoc.ready;
+  const docUnread =
+    docFolder !== "" && !mapDoc.loading && !mapDoc.ready && !mapDoc.missing;
   // What a compile needs that only the author can give, and where it is typed.
   const missing: { name: string; problem: Problem }[] = [];
   if (maintexture === "") {
@@ -1917,6 +1933,16 @@ export default function CompilePage() {
       problem: {
         level: "error",
         text: t`The map has no output folder, so it cannot be compiled.`,
+        where: { section: "output" },
+      },
+    });
+  }
+  if (projectGone && writesElsewhere) {
+    missing.push({
+      name: t`project folder`,
+      problem: {
+        level: "error",
+        text: projectGoneText,
         where: { section: "output" },
       },
     });
@@ -1978,6 +2004,10 @@ export default function CompilePage() {
   // for the Source maps section's features file.
   const featuresFromDoc =
     featureWay === "smf" || featureWay === "lua" ? featureWay : false;
+  // Whether coilbox's files in the output folder are this project's. In a folder chosen since
+  // the last compile they can be another project's, so only a compile takes those away.
+  const wroteHere =
+    outDir !== "" && (outDir === home || result?.outDir === outDir);
   // Choosing another way takes coilbox's Lua away at once, so a package made
   // before the next compile does not place the features twice.
   const lastWay = useRef({ folder: docFolder, way: featureWay });
@@ -1990,7 +2020,7 @@ export default function CompilePage() {
       last.way === "lua" &&
       featureWay !== undefined &&
       featureWay !== "lua";
-    if (left && outDir) void removeFeatureLua(outDir);
+    if (left && wroteHere) void removeFeatureLua(outDir);
   }, [docFolder, featureWay]);
   const writesBoxes =
     mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
@@ -2003,7 +2033,7 @@ export default function CompilePage() {
   useEffect(() => {
     const last = lastBoxes.current;
     lastBoxes.current = { folder: docFolder, on: writesBoxes };
-    if (last.folder === docFolder && last.on && !writesBoxes && outDir) {
+    if (last.folder === docFolder && last.on && !writesBoxes && wroteHere) {
       void removeStartBoxes(outDir);
     }
   }, [docFolder, writesBoxes]);
@@ -2014,7 +2044,7 @@ export default function CompilePage() {
   useEffect(() => {
     const last = lastLayout.current;
     lastLayout.current = { folder: docFolder, on: writesLayout };
-    if (last.folder === docFolder && last.on && !writesLayout && outDir) {
+    if (last.folder === docFolder && last.on && !writesLayout && wroteHere) {
       void removeMetalLayout(outDir);
     }
   }, [docFolder, writesLayout]);

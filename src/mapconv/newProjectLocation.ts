@@ -4,11 +4,13 @@ import type { MapProject } from "./projects";
 /**
  * The folder New project suggests when none was remembered: `last`, the last
  * compile output folder, unless that is inside a map project. Then it is the
- * folder the outermost such project sits in (issue #6191).
+ * folder the outermost such project sits in (issue #6191). `written` are the folders
+ * that projects write their maps to elsewhere, which count as projects too.
  */
 export async function outsideProjects(
   last: string,
   projects: MapProject[],
+  written: readonly string[] = [],
 ): Promise<string> {
   const listed = new Set(
     // A compile entry for a `maps/` folder stands for the project around it.
@@ -18,6 +20,7 @@ export async function outsideProjects(
         : p.folderPath,
     ),
   );
+  for (const folder of written) listed.add(folder);
   // Each `end` closes one ancestor of `last`, outermost first.
   const ends = [...last.matchAll(/[\\/]|$/g)].map((m) => m.index);
   let parent = "";
@@ -43,10 +46,11 @@ export async function outsideProjects(
 export async function suggestedLocation(
   cfg: Pick<Config, "lastProjectParent" | "lastOutDir">,
   projects: MapProject[],
+  written: readonly string[] = [],
 ): Promise<string> {
   const parent =
     cfg.lastProjectParent ??
-    (await outsideProjects(cfg.lastOutDir ?? "", projects));
+    (await outsideProjects(cfg.lastOutDir ?? "", projects, written));
   if (parent === "") return "";
   const can = await mcCanMakeProject({ parent }).then(
     (answer) => answer.can,

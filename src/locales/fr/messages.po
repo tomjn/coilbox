@@ -43735,6 +43735,10 @@ msgstr ""
 msgid "Project"
 msgstr "Projet"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "project folder"
+msgstr ""
+
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "Project name"
@@ -56782,6 +56786,10 @@ msgstr ""
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 msgstr ""
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The project's folder {docFolder} is not there, so what you placed on the map cannot be read and the map is not compiled. Connect its drive first."
+msgstr ""
+
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #, fuzzy
 msgid "The project's weapon library is empty. Add weapons from the Weapons button at the top of the page."
@@ -58834,7 +58842,7 @@ msgid "This is not an http or https address."
 msgstr ""
 
 #: src/mapconv/pages/components/OutputFolderNotice.tsx
-msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it."
+msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx

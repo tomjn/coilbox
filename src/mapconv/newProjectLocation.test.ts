@@ -43,6 +43,18 @@ describe("outsideProjects", () => {
     ).toBe("/work");
   });
 
+  it("steps out of a folder that a project writes its map to (#6641)", async () => {
+    const projects = [listed("/work/A")];
+    expect(
+      await outsideProjects("/games/map/maps", projects, ["/games/map"]),
+    ).toBe("/games");
+    expect(
+      await suggestedLocation({ lastOutDir: "/games/map" }, projects, [
+        "/games/map",
+      ]),
+    ).toBe("/games");
+  });
+
   it("steps out of a folder holding a project marker", async () => {
     marked.add("C:\\work\\A");
     expect(await outsideProjects("C:\\work\\A\\maps", [])).toBe("C:\\work");

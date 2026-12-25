@@ -33,6 +33,12 @@ export function useHasKeptForm() {
   return (dir: string) => saved[dir]?.form !== undefined;
 }
 
+/** The folders that projects write their maps to when those are not their own. */
+export function useWrittenFolders(): string[] {
+  const [saved] = useSetting<Record<string, Saved>>(KEY, {});
+  return Object.values(saved).flatMap(({ form }) => form?.outDir || []);
+}
+
 /**
  * The Compile page's settings, kept for each project, so opening one brings back
  * its own (issues #6193 and #6637). The draft holds only the map last worked on. No `form` keeps none, for one that is still being

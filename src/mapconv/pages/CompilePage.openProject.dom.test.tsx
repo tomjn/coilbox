@@ -44,6 +44,8 @@ const m = vi.hoisted(() => ({
   written: [] as { outDir: string }[],
   /** The folders a map was compiled into. */
   compiled: [] as string[],
+  /** The folders that coilbox's start boxes were taken out of. */
+  boxesRemoved: [] as string[],
   /** Folders that are not there. */
   gone: [] as string[],
   /** What runs when the app is asked to close. */
@@ -138,6 +140,12 @@ vi.mock("../bindings", () => ({
     return { text: m.docs[folder] ?? null };
   },
   mcReadMetalLayout: async () => ({ spots: [] }),
+  mcReadStartBoxes: async () => ({ boxes: null }),
+  mcWriteStartBoxes: async () => ({ written: [], removed: [] }),
+  mcRemoveStartBoxes: async ({ outDir }: { outDir: string }) => {
+    m.boxesRemoved.push(outDir);
+    return { written: [], removed: [] };
+  },
   mcWriteMapDoc: async () => {},
   mcGroundTextures: async () => ({
     layers: [0, 1, 2, 3].map((i) => ({ url: `data:layer${i}` })),
@@ -358,6 +366,7 @@ afterEach(() => {
   m.written = [];
   m.compiled = [];
   m.gone = [];
+  m.boxesRemoved = [];
 });
 
 /** The browser's Back button, and where the page is. */
@@ -692,7 +701,7 @@ describe("another output folder (#6641)", () => {
     m.info = { "/maps/One": { extractorRadius: 77 } };
     await start();
     await choose("/games/maps");
-    expect(m.formReads.slice(-2)).toEqual(["/games/maps", "/maps/One"]);
+    expect(m.formReads.at(-1)).toBe("/maps/One");
     await compile();
     fireEvent.click(screen.getByRole("button", { name: "Write" }));
     await settle();
@@ -704,7 +713,7 @@ describe("another output folder (#6641)", () => {
     });
     // The one written last is the start for the next folder, while it is there.
     await choose("/games/next");
-    expect(m.formReads.slice(-2)).toEqual(["/games/next", "/games/maps"]);
+    expect(m.formReads.at(-1)).toBe("/games/maps");
     m.gone = ["/games/maps"];
     await choose("/games/third");
     expect(m.formReads.at(-1)).toBe("/maps/One");
@@ -736,6 +745,71 @@ describe("another output folder (#6641)", () => {
     expect(screen.getByText(/This folder is not there/)).toBeTruthy();
   });
 
+  it("does not get a map without what was placed while the project's folder is gone", async () => {
+    m.docs = { "/maps/One": PLACED };
+    await start();
+    await choose("/games/maps");
+    m.gone = ["/maps/One"];
+    const placed = m.docs;
+    m.docs = {};
+    await open("Two");
+    await open("One", "/games/maps");
+    const button = screen.getByRole("button", { name: "Compile" });
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(button);
+    await settle();
+    expect(m.compiled).toEqual([]);
+    // Back with its drive, it is read before anything is compiled.
+    m.gone = [];
+    m.docs = placed;
+    const reads = m.read.length;
+    fireEvent.focus(window);
+    await settle();
+    expect(m.read.slice(reads)).toContain("/maps/One");
+    await compile();
+    expect(m.compiled).toEqual(["/games/maps"]);
+    // It goes with the page open.
+    m.gone = ["/maps/One"];
+    await compile();
+    expect(m.compiled).toEqual(["/games/maps"]);
+    expect(screen.getAllByText(/project's folder .* is not there/).length).toBe(
+      1,
+    );
+  });
+
+  it("keeps the files of another project until a compile", async () => {
+    const boxes = JSON.stringify({ outputs: { startBoxes: true } });
+    m.docs = { "/maps/One": boxes };
+    await start();
+    await choose("/maps/Two");
+    fireEvent.click(screen.getByRole("button", { name: "Start boxes" }));
+    await settle();
+    const toggle = () =>
+      fireEvent.click(
+        screen.getByRole("switch", { name: "Write the Zero-K start box file" }),
+      );
+    toggle();
+    await settle();
+    expect(m.boxesRemoved).toEqual([]);
+    await compile();
+    expect(m.boxesRemoved).toEqual(["/maps/Two"]);
+    // From here on they are this project's.
+    toggle();
+    await settle();
+    toggle();
+    await settle();
+    expect(m.boxesRemoved).toEqual(["/maps/Two", "/maps/Two"]);
+  });
+
+  it("shows what a write starts from, and not the folder above", async () => {
+    await start();
+    await choose("/games/maps");
+    expect(m.formReads).not.toContain("/games/maps");
+    m.info = { "/games/own": { extractorRadius: 5 } };
+    await choose("/games/own");
+    expect(m.formReads.at(-1)).toBe("/games/own");
+  });
+
   it("of a listed project is taken over by a compile only, with a word before", async () => {
     const kept = {
       form: {
@@ -750,12 +824,27 @@ describe("another output folder (#6641)", () => {
     await settle();
     await choose("/maps/Two");
     expect(
-      screen.getByText(/Compile puts the settings on this page in place of/),
+      screen.getByText(
+        /in place of the ones kept for it. What you place on the map is saved in/,
+      ),
     ).toBeTruthy();
     expect(settings()["/maps/Two"]).toEqual(kept);
     await open("One");
     await open("Two");
     expect(m.draft.maintexture).toBe("/own.png");
+  });
+
+  it("of a listed project keeps that project's card and places after a takeover", async () => {
+    m.docs = { "/maps/Two": PLACED };
+    m.draft = { ...NO_MAP, maintexture: "/new.png", outSuffix: "new" };
+    app("/mapconv/compile");
+    await settle();
+    await choose("/maps/Two");
+    expect(m.read.at(-1)).toBe("/maps/Two");
+    expect(m.settings["mapconv.projectMapinfo"]).toBeUndefined();
+    await compile();
+    expect(m.upsert.mock.lastCall?.[0].folderPath).toBe("/maps/Two");
+    expect(settings()["/maps/Two"].form.maintexture).toBe("/new.png");
   });
 });
 
