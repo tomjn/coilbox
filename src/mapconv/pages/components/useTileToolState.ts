@@ -97,6 +97,7 @@ export function useTileToolState({
     width: worldWidth,
     height: worldHeight,
     find: library.find,
+    sizeOf: library.sizeOf,
   };
 
   // The document as the last change here left it, which a render may not show yet.

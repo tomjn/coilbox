@@ -21,6 +21,7 @@ import {
   snapTile,
   type TileWorld,
   tileAt,
+  withAuthorsFeatures,
 } from "./tileEdits";
 
 const tree = (x: number, z: number): MapFeature => ({
@@ -64,7 +65,10 @@ const vent = info(
   ],
 );
 const all = [wood, flat, vent];
+const sizeOf = ({ tile }: { tile: string }) =>
+  all.find((one) => one.id === tile) ?? flat;
 const world: TileWorld = {
+  sizeOf,
   width: 1024,
   height: 1024,
   find: (set, id) => {
@@ -74,8 +78,6 @@ const world: TileWorld = {
     );
   },
 };
-const sizeOf = ({ tile }: { tile: string }) =>
-  all.find((one) => one.id === tile) ?? flat;
 
 const place = (
   doc: MapDoc,
@@ -86,6 +88,15 @@ const place = (
 ) => placeTile(doc, { set, tile, at: { x, z } }, world).doc;
 const ids = (...list: string[]) => new Set(list);
 const spots = (doc: MapDoc) => doc.features.map(({ x, z }) => [x, z]);
+/** What the page makes of an edit that is not the Tiles tool's. */
+const authorEdit = (doc: MapDoc, features: MapFeature[]) =>
+  withAuthorsFeatures(doc, { ...doc, features });
+/** A tile's feature as it is on the map. */
+const from = (tile: string, tileFeature: number, feature: MapFeature) => ({
+  ...feature,
+  tile,
+  tileFeature,
+});
 const order = (doc: MapDoc) => doc.tiles?.map((tile) => tile.id);
 
 describe("where a tile goes", () => {
@@ -114,9 +125,10 @@ describe("where a tile goes", () => {
 
   it("is on top, at the height of its base", () => {
     const doc = place(place(emptyMapDoc(), flat, 0, 0), vent, 128, 0);
+    const both = { set: "demo", z: 0, height: 5 };
     expect(doc.tiles).toEqual([
-      { id: "t1", set: "demo", tile: "flat", x: 0, z: 0, height: 5 },
-      { id: "t2", set: "demo", tile: "vent", x: 128, z: 0, height: 5 },
+      { ...both, id: "t1", tile: "flat", x: 0, sizeX: 256, sizeZ: 256 },
+      { ...both, id: "t2", tile: "vent", x: 128, sizeX: 128, sizeZ: 128 },
     ]);
     expect(tileAt(doc.tiles ?? [], sizeOf, { x: 130, z: 5 })?.id).toBe("t2");
     expect(tileAt(doc.tiles ?? [], sizeOf, { x: 127, z: 5 })?.id).toBe("t1");
@@ -187,8 +199,8 @@ describe("the features that come with a tile", () => {
 
   it("are placed, moved and deleted with it", () => {
     expect(placed.features).toEqual([
-      { ...tree(192, 192), tile: "t1" },
-      { ...tree(576, 328), tile: "t1" },
+      from("t1", 0, tree(192, 192)),
+      from("t1", 1, tree(576, 328)),
     ]);
     const moved = moveTiles(placed, ids("t1"), { x: 128, z: -128 }, world);
     expect(spots(moved)).toEqual([
@@ -223,8 +235,8 @@ describe("the features that come with a tile", () => {
       on: false,
     };
     const edit = moveFeatures(placed.features, [0], { x: 8, z: 0 }, rule);
-    expect(edit.features[0]).toEqual(tree(200, 192));
-    const mine = { ...placed, features: edit.features };
+    const mine = authorEdit(placed, edit.features);
+    expect(mine.features[0]).toEqual(tree(200, 192));
     const moved = moveTiles(mine, ids("t1"), { x: 128, z: 0 }, world);
     expect(spots(moved)).toEqual([
       [200, 192],
@@ -234,7 +246,7 @@ describe("the features that come with a tile", () => {
     // One the author deleted does not come back with a move.
     const { features } = deleteFeatures(placed.features, [1], rule);
     const fewer = moveTiles(
-      { ...placed, features },
+      authorEdit(placed, features),
       ids("t1"),
       { x: 128, z: 0 },
       world,
@@ -256,7 +268,7 @@ describe("the features that come with a tile", () => {
       { x: 8, z: 0 },
       rule,
     );
-    const covered = place({ ...placed, features }, wood, 128, 128);
+    const covered = place(authorEdit(placed, features), wood, 128, 128);
     const shown = deleteTiles(covered, ids("t2"), world);
     expect(shown.features).toEqual([tree(200, 192)]);
     // The file keeps it.
@@ -267,6 +279,61 @@ describe("the features that come with a tile", () => {
     expect(back.features).toEqual([tree(200, 192)]);
     // Another of the same tile has its own.
     expect(place(shown, wood, 128, 512).features).toHaveLength(3);
+  });
+
+  it("come back from under a tile whose files were lost", () => {
+    const covered = place(placed, flat, 128, 128);
+    expect(spots(covered)).toEqual([[576, 328]]);
+    const damaged: TileWorld = {
+      ...world,
+      find: (set, id) => (id === "flat" ? undefined : world.find(set, id)),
+    };
+    // It still covers what it covered.
+    const moved = moveTiles(covered, ids("t1"), { x: 0, z: 0 }, damaged);
+    const raised = setTileHeight(moved, "t1", 9, damaged);
+    expect(spots(raised)).toEqual([[576, 328]]);
+    const shown = deleteTiles(raised, ids("t2"), damaged);
+    expect(spots(shown).sort()).toEqual(spots(placed).sort());
+  });
+
+  it("come onto a map that was made larger", () => {
+    const small = { ...world, width: 512 };
+    const over = placeTile(
+      emptyMapDoc(),
+      { set: "demo", tile: wood, at: { x: 128, z: 128 } },
+      small,
+    ).doc;
+    expect(spots(over)).toEqual([[192, 192]]);
+    const raised = setTileHeight(over, "t1", 9, world);
+    expect(spots(raised)).toEqual(spots(placed));
+  });
+
+  it("are the author's once they are renamed", () => {
+    const features = placed.features.map((feature, at) =>
+      at === 0 ? { ...feature, name: "pine" } : feature,
+    );
+    const renamed = authorEdit(placed, features);
+    const covered = place(renamed, wood, 128, 128);
+    expect(covered.features.find((f) => f.name === "pine")).toEqual({
+      ...tree(192, 192),
+      name: "pine",
+    });
+    const shown = deleteTiles(covered, ids("t2"), world);
+    expect(shown.features.map((f) => f.name).sort()).toEqual(["pine", "tree"]);
+  });
+
+  it("are the author's when an older coilbox moved them", () => {
+    // It keeps the fields it does not know.
+    const features = placed.features.map((feature, at) =>
+      at === 0 ? { ...feature, x: 200 } : feature,
+    );
+    const covered = place({ ...placed, features }, wood, 128, 128);
+    expect(covered.features).toContainEqual(tree(200, 192));
+    const shown = deleteTiles(covered, ids("t2"), world);
+    expect(spots(shown).sort()).toEqual([
+      [200, 192],
+      [576, 328],
+    ]);
   });
 
   it("bring the pictures of their marks, whatever the sets call them", () => {
@@ -281,6 +348,32 @@ describe("the features that come with a tile", () => {
       "two-vent",
       "vent",
     ]);
+  });
+
+  it("are told apart where two stand on one spot", () => {
+    const pair = info("pair", [256, 256], [tree(64, 64), tree(64, 64)]);
+    const both: TileWorld = {
+      ...world,
+      find: () => ({ tile: pair, markPictures: {} }),
+      sizeOf: () => pair,
+    };
+    const at = { x: 0, z: 0 };
+    const two = placeTile(
+      emptyMapDoc(),
+      { set: "demo", tile: pair, at },
+      both,
+    ).doc;
+    const one = authorEdit(two, [two.features[1]]);
+    expect(one.tiles?.[0].taken).toEqual([0]);
+    // A copy of one is the author's, and does not take the first.
+    const copied = authorEdit(two, [
+      ...two.features,
+      { ...two.features[0], x: 200 },
+    ]);
+    expect(copied.features.at(-1)).toEqual(tree(200, 64));
+    expect(copied.tiles?.[0].taken).toBeUndefined();
+    const moved = moveTiles(one, ids("t1"), { x: 128, z: 0 }, both);
+    expect(moved.features).toEqual([from("t1", 1, tree(192, 64))]);
   });
 
   it("are not touched when none of them changes", () => {

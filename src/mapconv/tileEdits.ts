@@ -6,7 +6,8 @@
  * with the tiles in step: a feature of a tile is on the map while the ground under it
  * shows that tile. So one goes when its tile is deleted, covered or hung over the edge,
  * and comes back when it is not. One that the author has edited or deleted is theirs. It
- * is left alone, and its number is kept on the tile so that it does not come back.
+ * is left alone, and `withAuthorsFeatures` keeps its number on the tile so that it does
+ * not come back.
  */
 
 import type { TileInfo } from "./bindings";
@@ -33,6 +34,8 @@ export interface TileWorld {
   height: number;
   /** The project's copy of a tile, or undefined for one that cannot be read. */
   find: (set: string, tile: string) => OwnTile | undefined;
+  /** What a placed tile covers, whether it can be read or not. */
+  sizeOf: (tile: PlacedTile) => TileSize;
 }
 
 /** Closer than this in elmos, two features are in one place. Moving a tile adds up
@@ -46,21 +49,14 @@ export interface TileSize {
 
 const tilesOf = (doc: MapDoc): PlacedTile[] => doc.tiles ?? [];
 
-/** Where a tile lies. One of no known size covers nothing. */
-function areaOf(placed: PlacedTile, size: TileSize | undefined): TileArea {
-  return {
-    x: placed.x,
-    z: placed.z,
-    sizeX: size?.sizeX ?? 0,
-    sizeZ: size?.sizeZ ?? 0,
-  };
-}
-
 /** Which of `tiles` shows at a place on the map, by its number in the list. */
 function shows(tiles: readonly PlacedTile[], world: TileWorld) {
   const across = world.width / TILE_GRID;
   const down = world.height / TILE_GRID;
-  const areas = tiles.map((t) => areaOf(t, world.find(t.set, t.tile)?.tile));
+  const areas = tiles.map((tile): TileArea => {
+    const { sizeX, sizeZ } = world.sizeOf(tile);
+    return { x: tile.x, z: tile.z, sizeX, sizeZ };
+  });
   const { squares } = squareOwners(across, down, areas);
   return ({ x, z }: MapPoint) => {
     if (x < 0 || z < 0 || x > world.width || z > world.height) return NO_TILE;
@@ -70,115 +66,187 @@ function shows(tiles: readonly PlacedTile[], world: TileWorld) {
   };
 }
 
-/** Which features of the tiles in `doc` the author has taken, by the tile's id: those
- *  that were before, and those whose ground shows but that are not on the map. */
-function takenFeatures(
-  doc: MapDoc,
-  world: TileWorld,
-  shown: (at: MapPoint) => number,
-): Map<string, number[]> {
-  const there = new Map<string, MapFeature[]>();
-  for (const feature of doc.features) {
-    if (feature.tile === undefined) continue;
-    const same = there.get(feature.tile);
-    if (same) same.push(feature);
-    else there.set(feature.tile, [feature]);
-  }
-  const out = new Map<string, number[]>();
-  tilesOf(doc).forEach((placed, at) => {
-    const taken = [...(placed.taken ?? [])];
-    const left = [...(there.get(placed.id) ?? [])];
-    const own = world.find(placed.set, placed.tile);
-    own?.tile.features.forEach((feature, number) => {
-      if (taken.includes(number)) return;
-      const x = placed.x + feature.x;
-      const z = placed.z + feature.z;
-      if (shown({ x, z }) !== at) return;
-      const found = left.findIndex(
-        (one) =>
-          one.name === feature.name &&
-          Math.abs(one.x - x) < SAME_PLACE &&
-          Math.abs(one.z - z) < SAME_PLACE,
-      );
-      // Two of a kind on one spot are two.
-      if (found >= 0) left.splice(found, 1);
-      else taken.push(number);
-    });
-    if (taken.length > 0) out.set(placed.id, taken);
-  });
-  return out;
+/** Where a feature of a tile goes on the map. */
+function featurePlace(placed: PlacedTile, { x, z }: MapPoint): MapPoint {
+  return { x: placed.x + x, z: placed.z + z };
 }
 
-/** The document with `wanted` as its tiles, and their features to match. */
+const samePlace = (a: MapPoint, b: MapPoint) =>
+  Math.abs(a.x - b.x) < SAME_PLACE && Math.abs(a.z - b.z) < SAME_PLACE;
+
+/** A feature without its tile, which makes it the author's. */
+function asAuthors(feature: MapFeature): MapFeature {
+  const { tile: _, tileFeature: __, ...own } = feature;
+  return own;
+}
+
+/** The tiles with the features in `taken`, by tile id, no longer theirs to bring. */
+function withTaken(
+  tiles: PlacedTile[],
+  taken: ReadonlyMap<string, readonly number[]>,
+): PlacedTile[] {
+  if (taken.size === 0) return tiles;
+  return tiles.map((tile) => {
+    const more = taken.get(tile.id);
+    return more
+      ? { ...tile, taken: [...new Set([...(tile.taken ?? []), ...more])] }
+      : tile;
+  });
+}
+
+/** Notes numbers by tile id. */
+function noted() {
+  const all = new Map<string, number[]>();
+  const add = ({ tile, tileFeature }: MapFeature) => {
+    if (tile === undefined || tileFeature === undefined) return;
+    all.set(tile, [...(all.get(tile) ?? []), tileFeature]);
+  };
+  return { all, add };
+}
+
+/**
+ * `next`, which the author made from `doc` with anything but the Tiles tool. A feature
+ * of a tile that they changed or deleted is theirs from now on, and its tile has it as
+ * taken.
+ */
+export function withAuthorsFeatures(doc: MapDoc, next: MapDoc): MapDoc {
+  if (next.features === doc.features || !doc.tiles?.length) return next;
+  const key = ({ tile, tileFeature }: MapFeature) => `${tile} ${tileFeature}`;
+  const before = new Map<string, MapFeature>();
+  for (const feature of doc.features)
+    if (feature.tile !== undefined) before.set(key(feature), feature);
+  const features = next.features.map((feature) => {
+    if (feature.tile === undefined) return feature;
+    const was = before.get(key(feature));
+    const same =
+      was === feature || JSON.stringify(was) === JSON.stringify(feature);
+    if (!same) return asAuthors(feature);
+    // Another with its number is a copy of it.
+    before.delete(key(feature));
+    return feature;
+  });
+  // What is left was changed or deleted.
+  const taken = noted();
+  for (const feature of before.values()) taken.add(feature);
+  return {
+    ...next,
+    features,
+    tiles: withTaken(next.tiles ?? [], taken.all),
+  };
+}
+
+/** The number in its tile of a feature that has none written, or that has moved. */
+function numberOf(
+  feature: MapFeature,
+  placed: PlacedTile,
+  own: TileInfo,
+  used: ReadonlySet<number>,
+): number | undefined {
+  const is = (number: number) => {
+    const its = own.features[number];
+    return (
+      its?.name === feature.name &&
+      its.rot === feature.rot &&
+      samePlace(feature, featurePlace(placed, its))
+    );
+  };
+  if (feature.tileFeature !== undefined)
+    return is(feature.tileFeature) ? feature.tileFeature : undefined;
+  const found = own.features.findIndex((_, at) => !used.has(at) && is(at));
+  return found < 0 ? undefined : found;
+}
+
+/**
+ * The document with `wanted` as its tiles, and their features to match: each that the
+ * author has not taken is on the map where the ground shows its tile, and nowhere else.
+ */
 export function withTiles(
   doc: MapDoc,
   wanted: PlacedTile[],
   world: TileWorld,
 ): MapDoc {
-  const last = tilesOf(doc);
-  const was = new Map(last.map((tile, at) => [tile.id, at]));
-  const shownBefore = shows(last, world);
-  const taken = takenFeatures(doc, world, shownBefore);
-  const next = wanted.map((tile) => {
-    const now = taken.get(tile.id);
-    return now && now.length !== tile.taken?.length
-      ? { ...tile, taken: now }
-      : tile;
-  });
-  const is = new Map(next.map((tile, at) => [tile.id, at]));
-  const shownAfter = shows(next, world);
+  const was = new Map(tilesOf(doc).map((tile) => [tile.id, tile]));
+  const is = new Map(wanted.map((tile, at) => [tile.id, at]));
+  const shown = shows(wanted, world);
+  // The numbers of the features that are dealt with, by tile.
+  const done = new Map<string, Set<number>>();
+  const taken = noted();
 
   let touched = false;
   const features: MapFeature[] = [];
   for (const feature of doc.features) {
-    const from = was.get(feature.tile ?? "");
-    if (from === undefined) {
+    if (feature.tile === undefined) {
       features.push(feature);
       continue;
     }
-    const to = is.get(feature.tile ?? "");
-    const placed = to === undefined ? undefined : next[to];
-    const x = feature.x + (placed ? placed.x - last[from].x : 0);
-    const z = feature.z + (placed ? placed.z - last[from].z : 0);
-    // Where the tile cannot be read, what it covers is not known.
-    const known = placed && world.find(placed.set, placed.tile);
-    const stays =
-      placed &&
-      (known
-        ? shownAfter({ x, z }) === to
-        : x >= 0 && z >= 0 && x <= world.width && z <= world.height);
-    if (stays && x === feature.x && z === feature.z) {
+    const from = was.get(feature.tile);
+    const own = from && world.find(from.set, from.tile)?.tile;
+    const used = done.get(feature.tile) ?? new Set();
+    done.set(feature.tile, used);
+    const number =
+      from && own ? numberOf(feature, from, own, used) : feature.tileFeature;
+    // Changed where nothing took note of it, as in a coilbox that has no tiles.
+    if (!from || (own && number === undefined)) {
+      touched = true;
+      features.push(asAuthors(feature));
+      taken.add(feature);
+      continue;
+    }
+    const to = is.get(feature.tile);
+    if (to === undefined) {
+      touched = true;
+      continue;
+    }
+    if (number !== undefined) used.add(number);
+    const placed = wanted[to];
+    // Where the tile cannot be read, all that is known is how far it moved.
+    const its = number === undefined ? undefined : own?.features[number];
+    const at = its
+      ? featurePlace(placed, its)
+      : {
+          x: feature.x + placed.x - from.x,
+          z: feature.z + placed.z - from.z,
+        };
+    if (shown(at) !== to) {
+      touched = true;
+      continue;
+    }
+    if (samePlace(at, feature) && number === feature.tileFeature) {
       features.push(feature);
       continue;
     }
     touched = true;
-    if (stays) features.push({ ...feature, x, z });
+    features.push({
+      ...feature,
+      ...at,
+      ...(number !== undefined && { tileFeature: number }),
+    });
   }
 
+  const next = withTaken(wanted, taken.all);
   let named = doc;
   next.forEach((placed, to) => {
     const own = world.find(placed.set, placed.tile);
-    const from = was.get(placed.id);
-    for (const [number, whole] of (own?.tile.features ?? []).entries()) {
-      if (placed.taken?.includes(number)) continue;
-      const { marks, ...feature } = whole;
-      const at = { x: placed.x + feature.x, z: placed.z + feature.z };
-      if (shownAfter(at) !== to) continue;
-      if (from !== undefined) {
-        const old = last[from];
-        const then = { x: old.x + feature.x, z: old.z + feature.z };
-        if (shownBefore(then) === from) continue;
-      }
+    own?.tile.features.forEach(({ marks, ...feature }, number) => {
+      if (placed.taken?.includes(number) || done.get(placed.id)?.has(number))
+        return;
+      const at = featurePlace(placed, feature);
+      if (shown(at) !== to) return;
       touched = true;
-      const added: MapFeature = { ...feature, ...at, tile: placed.id };
-      if (marks && own)
+      const added: MapFeature = {
+        ...feature,
+        ...at,
+        tile: placed.id,
+        tileFeature: number,
+      };
+      if (marks)
         added.marks = marks.map((mark) => {
           const [doc, picture] = nameMark(named, placed.set, mark.picture, own);
           named = doc;
           return { ...mark, picture };
         });
       features.push(added);
-    }
+    });
   });
   return { ...named, tiles: next, ...(touched && { features }) };
 }
@@ -271,6 +339,8 @@ export function placeTile(
     x: at.x,
     z: at.z,
     height: tile.baseHeight,
+    sizeX: tile.sizeX,
+    sizeZ: tile.sizeZ,
   };
   return { doc: withTiles(doc, [...tilesOf(doc), placed], world), id };
 }
@@ -393,6 +463,8 @@ export function fillMap(
         x,
         z,
         height: tile.baseHeight,
+        sizeX: tile.sizeX,
+        sizeZ: tile.sizeZ,
         fill: true,
       });
   const placed = tilesOf(doc).filter((one) => !one.fill);

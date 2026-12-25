@@ -225,7 +225,6 @@ const placed = (id: string, tile: string, x: number) => ({
 // The problems list waits for the ground and then for itself, 400 ms each, and a busy
 // machine takes seconds over that.
 configure({ asyncUtilTimeout: 15_000 });
-vi.setConfig({ testTimeout: 60_000 });
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
@@ -530,6 +529,25 @@ describe("a map with tiles", () => {
     expect(button("Undo").disabled).toBe(true);
     type("12");
     expect(button("Undo").disabled).toBe(false);
+  });
+
+  it("remembers a tile's feature that the Features tool deleted, until that is undone", async () => {
+    m.doc = {
+      tiles: [placed("t1", "flat", 0)],
+      features: [{ ...TREE, tile: "t1", tileFeature: 0 }],
+    };
+    m.project = [own(info("flat", 256, { features: [TREE] }))];
+    await setup();
+    fireEvent.click(screen.getAllByRole("button", { name: "Features" })[0]);
+    fireEvent.click(await panel().findByRole("button", { name: /^tree/ }));
+    fireEvent.click(await panel().findByRole("button", { name: /^Delete/ }));
+    await waitFor(() => expect(saved()?.tiles?.[0].taken).toEqual([0]));
+    expect(saved()?.features).toEqual([]);
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(saved()?.features).toHaveLength(1));
+    expect(saved()?.tiles?.[0].taken).toBeUndefined();
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(saved()?.tiles?.[0].taken).toEqual([0]));
   });
 
   it("can be read again once the author has mended the file", async () => {
