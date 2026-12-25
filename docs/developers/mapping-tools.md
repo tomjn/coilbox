@@ -203,7 +203,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`.
 - Source maps is the type map, vegetation map and features file.
 - Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
-- Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller).
+- Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller). It can also put a copy of the map beside it. See [Extend the map with a copy of itself](#extend-the-map-with-a-copy-of-itself).
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Compression tuning is Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles or patches. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
@@ -243,6 +243,33 @@ Some things cannot be moved. The panel lists them before you select Apply:
 - Ground detail that coilbox wrote. Select Write ground detail after you compile.
 
 Terrain tiles do not grow. If you covered the map with Fill, use Fill again to cover the new ground. That lays all the filled ground again, on the old part of the map too, so it can look different there. Tiles that you placed yourself stay.
+
+### Extend the map with a copy of itself
+
+Map size can fill the new ground with the map that is already there. You can build one half of a map and get the other half from it. The copy takes the ground, the heights, the metal, type and grass maps, terrain tiles, patches, metal spots, start positions, start boxes, features and marks. Your map stays as it is beside the copy.
+
+1. Open Map size and set New ground to Copy of the map.
+2. Choose the Side that the copy goes on.
+3. Choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff.
+4. Set the Gap between your map and the copy, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
+5. Look at the line on the stage. It goes round the new map, and another line shows where the copy begins.
+6. Select Apply.
+
+One undo takes all of it back. As with other changes of size, your own files are not changed, and you have to compile the map again.
+
+Apply sets Symmetry to match the new map: Left to right or Top to bottom for a mirrored copy, Half turn for a turned one, and None for a repeated one. Mirror what I place then works on both parts.
+
+The start positions of the copy come after yours. On a map with 4 teams, team 5 is the copy of team 1. The engine reads no more than 255.
+
+The gap has no terrain tiles. Place some there yourself, add a patch, or use Fill.
+
+The panel tells you about these before you select Apply:
+
+- A tile or patch that reaches over the edge lies on the copy too, and its copy lies on your map, under your own tiles and patches. A gap of 2 leaves room for the part that reaches over.
+- A tile that coilbox cannot read, and whose size it does not know, has no copy unless you choose Repeated as it is.
+- Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy. That is so for maps and tiles from Total Annihilation.
+
+With a gap of 0, a metal spot, feature, mark or start position on the edge itself is not doubled. What is off the map is not copied.
 
 Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended. The same happens at the new edge when you cut the map along such a join, because one of the two tiles is gone.
 

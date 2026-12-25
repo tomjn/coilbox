@@ -1,14 +1,16 @@
 /**
  * What a new map size does, on the Compile page's 3D view while it is typed (issue #6656):
  * a line round the map as it will be, and red over the ground that is cut off. Where there
- * is no ground yet, the line is at the height that the new ground will have.
+ * is no ground yet, the line is at the height that the new ground will have. Where the map gets
+ * a copy of itself, another line is where that begins (issue #6675).
  */
 
 import { useEffect } from "react";
 import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
-import type { Sides } from "../../bindings";
+import type { Extension, Sides } from "../../bindings";
+import { copyStart, extendedHeight } from "../../extendSides";
 import type { MapPoint } from "../../mapDoc";
 import { eachSide, UNIT } from "../../resizeSides";
 import { lineOver } from "./useTileLayer";
@@ -96,24 +98,33 @@ export function useSizeOutline({
   handle: MapScene3D | null;
   worldWidth: number;
   worldHeight: number;
-  outline: { added: Sides<number>; heights: Sides<number | null> } | null;
+  outline: {
+    added: Sides<number>;
+    heights: Sides<number | null>;
+    extension: Extension | null;
+  } | null;
   groundAt: ((at: MapPoint) => number) | null;
 }): void {
   useEffect(() => {
     if (!handle || !outline || worldWidth <= 0 || worldHeight <= 0) return;
-    const { added, heights } = outline;
+    const { added, heights, extension } = outline;
     const { scale } = handle;
     const size = { width: worldWidth, height: worldHeight };
     const place = (at: MapPoint, lift = 0) => {
       const { x, z } = worldToScene(at, worldWidth, worldHeight, scale);
-      return [x, (newHeight(at, size, heights, groundAt) + lift) * scale, z];
+      const height = extension
+        ? extendedHeight(at, extension, size, groundAt ?? (() => 0))
+        : newHeight(at, size, heights, groundAt);
+      return [x, (height + lift) * scale, z];
     };
 
     const corners = newCorners(size, added);
+    const lines = corners.map((corner, n) => [corner, corners[(n + 1) % 4]]);
+    if (extension) lines.push(copyStart(extension, size));
     const { line, free } = lineOver(
       handle,
-      corners.flatMap((corner, n) => {
-        const places = along(corner, corners[(n + 1) % 4], STEP);
+      lines.flatMap(([from, to]) => {
+        const places = along(from, to, STEP);
         return places
           .slice(1)
           .flatMap((at, last) => [...place(places[last]), ...place(at)]);

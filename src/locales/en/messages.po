@@ -863,6 +863,11 @@ msgstr "{0, plural, one {# pair of spots is closer together than the extractor r
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, one {# partial file} other {# partial files}}"
 
+#. placeholder {0}: over.patches
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
+msgstr "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
+
 #. placeholder {0}: lost.patches
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "{0, plural, one {# patch} other {# patches}}"
@@ -1011,6 +1016,11 @@ msgstr "{0, plural, one {# starting unit was lost in this window.} other {# star
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 msgid "{0, plural, one {# starting unit was lost.} other {# starting units were lost.}}"
 msgstr "{0, plural, one {# starting unit was lost.} other {# starting units were lost.}}"
+
+#. placeholder {0}: over.tiles
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
+msgstr "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
 
 #. placeholder {0}: lost.tiles
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -6868,6 +6878,10 @@ msgstr "{unread, plural, one {# match not read yet.} other {# matches not read y
 msgid "{unread, plural, one {# match whose replay could not be read.} other {# matches whose replay could not be read.}}"
 msgstr "{unread, plural, one {# match whose replay could not be read.} other {# matches whose replay could not be read.}}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
+msgstr "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 msgid "{unreadable, plural, one {# other entry is in this file that coilbox cannot read. Nothing here writes to the file, so it stays exactly as it is.} other {# other entries are in this file that coilbox cannot read. Nothing here writes to the file, so they stay exactly as they are.}}"
 msgstr "{unreadable, plural, one {# other entry is in this file that coilbox cannot read. Nothing here writes to the file, so it stays exactly as it is.} other {# other entries are in this file that coilbox cannot read. Nothing here writes to the file, so they stay exactly as they are.}}"
@@ -11238,6 +11252,10 @@ msgstr "Apply one below."
 #: src/startbox/StartBoxPresetsPopover.tsx
 msgid "Apply saved layout {number}: {allies}"
 msgstr "Apply saved layout {number}: {allies}"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Apply sets Symmetry to {is}."
+msgstr "Apply sets Symmetry to {is}."
 
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 msgid "Applying again sends only the options that did not land."
@@ -16876,6 +16894,10 @@ msgstr "Copy Lua"
 #: src/campaign/duplicate.ts
 msgid "Copy of {title}"
 msgstr "Copy of {title}"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Copy of the map"
+msgstr "Copy of the map"
 
 #: src/play/pages/EngineLogSection.tsx
 msgid "Copy system info"
@@ -23035,6 +23057,10 @@ msgstr "games or maps"
 msgid "Games: {games}"
 msgstr "Games: {games}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Gap"
+msgstr "Gap"
+
 #: src/lego/bodyPlans.ts
 msgid "Gap between leg pairs"
 msgstr "Gap between leg pairs"
@@ -23564,6 +23590,7 @@ msgstr "Half"
 msgid "half the texture's size"
 msgstr "half the texture's size"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 msgid "Half turn"
 msgstr "Half turn"
@@ -24569,6 +24596,10 @@ msgstr "How the {view} view draws the unit: {modeName}"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "How the copy lies"
+msgstr "How the copy lies"
 
 #: src/content/index.ts
 msgid "How the game itself looks, sounds and handles."
@@ -27042,6 +27073,10 @@ msgstr "Level {n}"
 msgid "Level area"
 msgstr "Level area"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Level ground"
+msgstr "Level ground"
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Level the edges"
 msgstr "Level the edges"
@@ -27166,6 +27201,10 @@ msgstr "Lifts the fog over a zone for a team, for a set time or the rest of the 
 #: src/i18n/frameStrings.ts
 msgid "Light"
 msgstr "Light"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Light and shadow painted into the ground fall the wrong way on the copy."
+msgstr "Light and shadow painted into the ground fall the wrong way on the copy."
 
 #: src/lego/animPresets.ts
 msgid "Light hit up to"
@@ -28264,6 +28303,10 @@ msgstr "Map size"
 msgid "Map size units to add"
 msgstr "Map size units to add"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "map size units, 0 for none"
+msgstr "map size units, 0 for none"
+
 #: src/mapconv/pages/components/ProblemsButton.tsx
 msgid "Map sizes"
 msgstr "Map sizes"
@@ -29090,6 +29133,10 @@ msgstr "Mirror: top right to bottom left"
 #: src/mapconv/symmetryText.ts
 msgid "Mirror: top to bottom"
 msgstr "Mirror: top to bottom"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Mirrored"
+msgstr "Mirrored"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 msgid "Mirrored twin"
@@ -30364,6 +30411,10 @@ msgstr "New games"
 #: src/content/pages/FoldersSection.tsx
 msgid "new games go here"
 msgstr "new games go here"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "New ground"
+msgstr "New ground"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "New line"
@@ -33762,6 +33813,10 @@ msgstr "One self-contained file with pics inlined — larger, but drop-in."
 #: src/content/pages/components/MatchStatsSection.tsx
 msgid "one team"
 msgstr "one team"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is {UNIT} elmos. The ground in a gap slopes from one edge to the other, and has no tiles. If the edges do not meet well, choose a gap of 2 or more."
+msgstr "One unit is {UNIT} elmos. The ground in a gap slopes from one edge to the other, and has no tiles. If the edges do not meet well, choose a gap of 2 or more."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
@@ -38608,6 +38663,10 @@ msgstr "Reparents {name} from {from} to {to}."
 msgid "Reparents {name} from the unit to {to}."
 msgstr "Reparents {name} from the unit to {to}."
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Repeated as it is"
+msgstr "Repeated as it is"
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 msgid "repeats"
 msgstr "repeats"
@@ -42341,6 +42400,7 @@ msgstr "Shuts the doors when the build stops, and an action that plays once neve
 #: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "Side"
 msgstr "Side"
 
@@ -46107,6 +46167,10 @@ msgstr "The games scan failed, so it is not known what is installed. unitsync sa
 msgid "The games scan failed, so there is nothing to match the filter against. unitsync said: {scanError}"
 msgstr "The games scan failed, so there is nothing to match the filter against. unitsync said: {scanError}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The gap must be 0 or an even number of units."
+msgstr "The gap must be 0 or an even number of units."
+
 #: src/profile/health.ts
 msgid "The generated map styles stay on: {mapsIssue}."
 msgstr "The generated map styles stay on: {mapsIssue}."
@@ -46973,6 +47037,10 @@ msgstr "The map was saved, but the conquest was not started. {reason}"
 msgid "The map will need {gameName} to show these features."
 msgstr "The map will need {gameName} to show these features."
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
+msgstr "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr "the map's colour image · each side a multiple of 1024px"
@@ -47244,6 +47312,10 @@ msgstr "The new copy of {title} is saved with your progress. The old copy was ke
 #: src/campaign/importCampaign.ts
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
 msgstr "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
+msgstr "The new map is not symmetric. Apply changes Symmetry from {was} to None."
 
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "The new version gives orders to units, which the installed one does not."

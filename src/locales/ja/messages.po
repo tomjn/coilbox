@@ -1021,6 +1021,11 @@ msgstr "{0, plural, other {# 組のスポットがエクストラクターの半
 msgid "{0, plural, one {# partial file} other {# partial files}}"
 msgstr "{0, plural, other {部分ファイル # 個}}"
 
+#. placeholder {0}: over.patches
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{0, plural, one {# patch reaches over the edge and also lies on the other part of the new map.} other {# patches reach over the edge and also lie on the other part of the new map.}}"
+msgstr ""
+
 #. placeholder {0}: lost.patches
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "{0, plural, one {# patch} other {# patches}}"
@@ -1189,6 +1194,11 @@ msgstr "{0, plural, other {この時間帯に開始時のユニット # 体が�
 #, fuzzy
 msgid "{0, plural, one {# starting unit was lost.} other {# starting units were lost.}}"
 msgstr "{0, plural, other {開始時のユニット # 体が失われました。}}"
+
+#. placeholder {0}: over.tiles
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on the other part of the new map.} other {# terrain tiles reach over the edge and also lie on the other part of the new map.}}"
+msgstr ""
 
 #. placeholder {0}: lost.tiles
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -8305,6 +8315,10 @@ msgstr "{unread, plural, other {まだ読み込んでいない # 試合。}}"
 msgid "{unread, plural, one {# match whose replay could not be read.} other {# matches whose replay could not be read.}}"
 msgstr "{unread, plural, other {リプレイを読み込めなかった # 試合。}}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "{unread, plural, one {# terrain tile cannot be read, so it is not copied.} other {# terrain tiles cannot be read, so they are not copied.}}"
+msgstr ""
+
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
 msgid "{unreadable, plural, one {# other entry is in this file that coilbox cannot read. Nothing here writes to the file, so it stays exactly as it is.} other {# other entries are in this file that coilbox cannot read. Nothing here writes to the file, so they stay exactly as they are.}}"
@@ -13522,6 +13536,10 @@ msgstr "下から 1 つ適用してください。"
 #, fuzzy
 msgid "Apply saved layout {number}: {allies}"
 msgstr "保存したレイアウト {number} を適用：{allies}"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Apply sets Symmetry to {is}."
+msgstr ""
 
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #, fuzzy
@@ -20281,6 +20299,10 @@ msgstr "Lua をコピー"
 #, fuzzy
 msgid "Copy of {title}"
 msgstr "{title} のコピー"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Copy of the map"
+msgstr ""
 
 #: src/play/pages/EngineLogSection.tsx
 #, fuzzy
@@ -27651,6 +27673,10 @@ msgstr "ゲームまたはマップ"
 msgid "Games: {games}"
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Gap"
+msgstr ""
+
 #: src/lego/bodyPlans.ts
 #, fuzzy
 msgid "Gap between leg pairs"
@@ -28276,6 +28302,7 @@ msgstr ""
 msgid "half the texture's size"
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
 msgid "Half turn"
 msgstr ""
@@ -29485,6 +29512,10 @@ msgstr "{view}ビューでのユニットの表示: {modeName}"
 #, fuzzy
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "<0>.smt</0> タイルテクスチャの圧縮方法。ファイルサイズ、速度、品質のトレードオフです：<1/>1 — なし（ファイル最大、ビルド最速）<2/>2 — 高速（直近 N 個のタイルを比較）<3/>3 — 最高圧縮（マップ全体を比較。最小、非常に遅い）<4/>4 — 高品質・高速（推奨）"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "How the copy lies"
+msgstr ""
 
 #: src/content/index.ts
 #, fuzzy
@@ -32470,6 +32501,10 @@ msgstr "レベル {n}"
 msgid "Level area"
 msgstr "平らなエリア"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Level ground"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Level the edges"
 msgstr ""
@@ -32621,6 +32656,10 @@ msgstr "チームに対して、ゾーンの霧を一定時間またはミッシ
 #, fuzzy
 msgid "Light"
 msgstr "ライト"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Light and shadow painted into the ground fall the wrong way on the copy."
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -33915,6 +33954,10 @@ msgstr "マップサイズ"
 msgid "Map size units to add"
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "map size units, 0 for none"
+msgstr ""
+
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
 msgid "Map sizes"
@@ -34883,6 +34926,10 @@ msgstr ""
 
 #: src/mapconv/symmetryText.ts
 msgid "Mirror: top to bottom"
+msgstr ""
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Mirrored"
 msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
@@ -36406,6 +36453,10 @@ msgstr "新しいゲーム"
 #, fuzzy
 msgid "new games go here"
 msgstr "新しいゲームの保存先"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "New ground"
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -40532,6 +40583,10 @@ msgstr "画像を埋め込んだ単体ファイル — サイズは大きいで�
 #, fuzzy
 msgid "one team"
 msgstr "1 チーム"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is {UNIT} elmos. The ground in a gap slopes from one edge to the other, and has no tiles. If the edges do not meet well, choose a gap of 2 or more."
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "One unit is {UNIT} elmos. Type a minus to cut ground off, such as -2."
@@ -46344,6 +46399,10 @@ msgstr "{name} の親を {from} から {to} に変更します。"
 msgid "Reparents {name} from the unit to {to}."
 msgstr "{name} の親をユニットから {to} に変更します。"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Repeated as it is"
+msgstr ""
+
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
 msgid "repeats"
@@ -50819,6 +50878,7 @@ msgstr "建設が止まるとドアを閉じます。1 回だけ再生するア�
 #: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
+#: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Side"
 msgstr "勢力"
@@ -55321,6 +55381,10 @@ msgstr "ゲームのスキャンに失敗したため、何がインストール
 msgid "The games scan failed, so there is nothing to match the filter against. unitsync said: {scanError}"
 msgstr "ゲームのスキャンに失敗したため、フィルターと照合するものがありません。unitsync の応答：{scanError}"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The gap must be 0 or an even number of units."
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "The generated map styles stay on: {mapsIssue}."
@@ -56317,6 +56381,10 @@ msgstr ""
 msgid "The map will need {gameName} to show these features."
 msgstr ""
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
+msgstr ""
+
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "the map's colour image · each side a multiple of 1024px"
 msgstr ""
@@ -56622,6 +56690,10 @@ msgstr ""
 
 #: src/campaign/importCampaign.ts
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
+msgstr ""
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
 msgstr ""
 
 #: src/widgets/pages/WidgetUpdate.tsx

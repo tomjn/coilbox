@@ -780,4 +780,91 @@ describe("Map size", () => {
     await open();
     expect(m.clean).not.toHaveBeenCalled();
   });
+
+  describe("with a copy of the map as the new ground", () => {
+    async function choose(name: string, option: string) {
+      fireEvent.click(screen.getByRole("combobox", { name }));
+      fireEvent.click(await screen.findByRole("option", { name: option }));
+    }
+
+    const typeGap = (value: string) =>
+      fireEvent.change(screen.getByRole("spinbutton", { name: /^Gap/ }), {
+        target: { value },
+      });
+
+    it("adds the copy in one step, with its places and symmetry, and back", async () => {
+      await open();
+      await choose("New ground", "Copy of the map");
+      typeGap("2");
+      expect(screen.getByText(/New size: 6 by 2 units/)).toBeDefined();
+      expect(
+        screen.getByText("Apply sets Symmetry to Left to right."),
+      ).toBeDefined();
+      await waitFor(() => expect(apply().disabled).toBe(false));
+      fireEvent.click(apply());
+      await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+      expect(m.resize.mock.lastCall?.[0].change.copy).toEqual({
+        side: "east",
+        way: "mirrored",
+        gap: 2,
+      });
+      expect(m.sides).not.toHaveBeenCalled();
+      await waitFor(() => expect(saved().symmetry).toBe("eastWest"));
+      expect(saved().metalSpots).toEqual([
+        { x: 100, z: 200, metal: 2 },
+        { x: 2972, z: 200, metal: 2 },
+      ]);
+      await waitFor(() =>
+        expect(draft().mapinfo.startRows).toEqual([
+          { x: "10", z: "20" },
+          { x: "3062", z: "20" },
+        ]),
+      );
+      // The panel is ready for level ground again.
+      expect(field("West").value).toBe("");
+
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+      await waitFor(() => expect(saved().symmetry).toBe("none"));
+      expect(saved().metalSpots).toEqual([{ x: 100, z: 200, metal: 2 }]);
+      await waitFor(() =>
+        expect(draft().mapinfo.startRows).toEqual([{ x: "10", z: "20" }]),
+      );
+      expect(draft().maintexture).toBe("/m/texture.png");
+    });
+
+    it("stops at an odd gap, and says when the map stops being symmetric", async () => {
+      m.doc = { ...m.doc, symmetry: "eastWest" };
+      await open();
+      await choose("New ground", "Copy of the map");
+      await choose("How the copy lies", "Repeated as it is");
+      expect(
+        screen.getByText(/Apply changes Symmetry from Left to right to None/),
+      ).toBeDefined();
+      expect(apply().disabled).toBe(false);
+      typeGap("3");
+      expect(
+        screen.getByText("The gap must be 0 or an even number of units."),
+      ).toBeDefined();
+      expect(apply().disabled).toBe(true);
+    });
+
+    it("stops past the teams that the engine reads, and warns about painted light", async () => {
+      const startRows = Array.from({ length: 128 }, (_, n) => ({
+        x: String(n * 4),
+        z: "20",
+      }));
+      m.draft = { ...m.draft, mapinfo: { startRows } };
+      m.left = { ...m.left, paintedLight: true };
+      await open();
+      await choose("New ground", "Copy of the map");
+      expect(
+        screen.getByText(/The map would have 256 start positions/),
+      ).toBeDefined();
+      expect(apply().disabled).toBe(true);
+      const light = /fall the wrong way on the copy/;
+      await screen.findByText(light);
+      await choose("How the copy lies", "Repeated as it is");
+      expect(screen.queryByText(light)).toBeNull();
+    });
+  });
 });
