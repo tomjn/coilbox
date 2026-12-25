@@ -358,6 +358,39 @@ describe("Map size", () => {
     await isLarger();
   });
 
+  it("takes back a start position typed since before it takes back the size", async () => {
+    await open();
+    await grow();
+    await waitFor(() => expect(m.view.worldWidth).toBe(2048));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Start positions (elmos)" }),
+    );
+    for (const value of ["1", "15", "1500"])
+      fireEvent.change(field("Team 1 X"), { target: { value } });
+    fireEvent.click(screen.getByRole("button", { name: "Add start position" }));
+    const undo = () => fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    const redo = () =>
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true, shiftKey: true });
+    const rows = (list: { x: string; z: string }[]) =>
+      waitFor(() => expect(draft().mapinfo.startRows).toEqual(list));
+    await rows([
+      { x: "1500", z: "20" },
+      { x: "1024", z: "512" },
+    ]);
+    undo();
+    await rows([{ x: "1500", z: "20" }]);
+    undo();
+    await rows([{ x: "1034", z: "20" }]);
+    expect(m.view.worldWidth).toBe(2048);
+    undo();
+    await rows([{ x: "10", z: "20" }]);
+    expect(m.view.worldWidth).toBe(1024);
+    redo();
+    redo();
+    await rows([{ x: "1500", z: "20" }]);
+    expect(m.view.worldWidth).toBe(2048);
+  });
+
   it("adds no second step for the features of tiles", async () => {
     m.doc = {
       tiles: [{ id: "t1", set: "demo", tile: "wood", x: 0, z: 0, height: 5 }],

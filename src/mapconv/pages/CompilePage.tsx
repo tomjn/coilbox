@@ -1998,6 +1998,22 @@ export default function CompilePage() {
     },
   });
 
+  /** Takes the start positions typed in the panel, as steps that undo takes back before it
+   *  takes back what was done before them. */
+  function typeStarts({ startRows: to }: MapinfoDraft) {
+    const from = startRows;
+    const set = (rows: typeof from) =>
+      setMapinfo((m) => ({ ...m, startRows: rows }));
+    const at = to?.findIndex((row, i) => row !== from?.[i]) ?? -1;
+    const before = from?.[at];
+    const field =
+      before && to?.length === from?.length
+        ? `start ${at} ${to?.[at].x === before.x ? "z" : "x"}`
+        : undefined;
+    set(to);
+    history.push({ undo: () => set(from), redo: () => set(to) }, field);
+  }
+
   // The metal map the form names, read from the source image as it will be
   // compiled: its red channel at one cell for every METAL_CELL elmos.
   const metalPath = advanced.metalmap.trim();
@@ -3735,7 +3751,7 @@ export default function CompilePage() {
                   >
                     <StartPositionOptions
                       value={mapinfo}
-                      onChange={setMapinfo}
+                      onChange={typeStarts}
                       disabled={running}
                       newAt={
                         textureInfo
