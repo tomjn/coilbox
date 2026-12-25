@@ -182,8 +182,11 @@ import {
   settleNoclamp,
 } from "../recompile";
 import {
+  DETAIL_PICTURES,
+  FORM_FILES,
   grownForm,
   type SizedForm,
+  STEP_FIELDS,
   wholeMapFiles,
   withDetail,
 } from "../resizeForm";
@@ -670,10 +673,50 @@ export default function CompilePage() {
   const [filling, setFilling] = useState(false);
   const pickCount = useRef(0);
   const [pickId, setPickId] = useState(0);
+  /** Takes what the author changed on the form. A field that Map size or Make symmetric
+   *  changes too is a step, for undo to take back before it takes back theirs. */
   function changeAdvanced(next: AdvancedCompileOpts) {
-    const r = settleNoclamp(advanced, next, autoNoclampFor.current);
+    const from = advancedRef.current;
+    const noclampFor = autoNoclampFor.current;
+    const r = settleNoclamp(from, next, noclampFor);
     autoNoclampFor.current = r.autoFor;
     setAdvanced(r.opts);
+    const changed = STEP_FIELDS.filter((key) => r.opts[key] !== from[key]);
+    if (changed.length === 0) return;
+    const place = (opts: AdvancedCompileOpts, autoFor: string | null) => {
+      autoNoclampFor.current = autoFor;
+      const fields = Object.fromEntries(changed.map((key) => [key, opts[key]]));
+      setAdvanced((a) => ({ ...a, ...fields }));
+    };
+    const [only] = changed;
+    history.push(
+      {
+        undo: () => place(from, noclampFor),
+        redo: () => place(r.opts, r.autoFor),
+      },
+      changed.length === 1 && (only === "minh" || only === "maxh")
+        ? only
+        : undefined,
+    );
+  }
+  /** The same for Ground detail, where that is so of the pictures over the whole map. */
+  function changeGroundDetail(next: GroundDetail) {
+    const from = groundDetail;
+    setGroundDetail(next);
+    const changed = DETAIL_PICTURES.filter(
+      (key) => next[key].file !== (from?.[key].file ?? ""),
+    );
+    if (changed.length === 0) return;
+    const place = (ground: GroundDetail | undefined) =>
+      setGroundDetail((now) =>
+        withDetail(
+          now ?? defaultGroundDetail,
+          Object.fromEntries(
+            changed.map((key) => [key, ground?.[key].file ?? ""]),
+          ),
+        ),
+      );
+    history.push({ undo: () => place(from), redo: () => place(next) });
   }
 
   const runIdRef = useRef<string | null>(null);
@@ -2430,26 +2473,20 @@ export default function CompilePage() {
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
     const heightmap =
       done.copies.get(heightSource.path ?? "") ?? fields.heightmap;
+    // Only these, so that undo leaves what is typed in the other fields.
+    const copied = ["heightmap", "minimap", ...FORM_FILES] as const;
     const beforeFields = {
       texture: maintexture,
       noclampFor: autoNoclampFor.current,
-      advanced: fields,
+      advanced: Object.fromEntries(copied.map((key) => [key, fields[key]])),
     };
     const afterFields = {
       texture: copy(maintexture),
       // The copy has the same heights, so No clamp stays on for it.
       noclampFor: autoNoclampFor.current && heightmap,
       advanced: {
-        ...fields,
+        ...Object.fromEntries(copied.map((key) => [key, copy(fields[key])])),
         heightmap,
-        metalmap: copy(fields.metalmap),
-        typemap: copy(fields.typemap),
-        vegmap: copy(fields.vegmap),
-        minimap: copy(fields.minimap),
-        features: copy(fields.features),
-        mip1: copy(fields.mip1),
-        mip2: copy(fields.mip2),
-        mip3: copy(fields.mip3),
       },
     };
     const beforeRows = info.startRows;
@@ -2462,7 +2499,7 @@ export default function CompilePage() {
       // Before the form, which keeps it.
       autoNoclampFor.current = to.noclampFor;
       setMaintexture(to.texture);
-      setAdvanced(to.advanced);
+      setAdvanced((a) => ({ ...a, ...to.advanced }));
       setMapinfo((m) => ({ ...m, startRows }));
     };
     place(afterFields, afterRows);
@@ -2759,7 +2796,8 @@ export default function CompilePage() {
     },
     project: {
       folder: docFolder,
-      setGrassMap: (vegmap) => setAdvanced((a) => ({ ...a, vegmap })),
+      setGrassMap: (vegmap) =>
+        changeAdvanced({ ...advancedRef.current, vegmap }),
       filesChanged,
     },
   });
@@ -2987,7 +3025,7 @@ export default function CompilePage() {
       const { path } = await mcWriteMinimap({ folder, png: Array.from(png) });
       invalidateImage(path);
       setMinimapMade((n) => n + 1);
-      setAdvanced((a) => ({ ...a, minimap: path }));
+      changeAdvanced({ ...advancedRef.current, minimap: path });
     } catch (e) {
       if (current()) setMinimapError(errorText(e));
     } finally {
@@ -3612,7 +3650,7 @@ export default function CompilePage() {
                   >
                     <GroundDetailSection
                       value={groundDetail ?? defaultGroundDetail}
-                      onChange={setGroundDetail}
+                      onChange={changeGroundDetail}
                       errors={groundPreview.errors}
                       closeUpError={groundPreview.closeUpError}
                       foreign={groundPreview.foreign}

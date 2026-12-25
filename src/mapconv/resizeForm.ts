@@ -8,8 +8,14 @@ import type { GroundDetail } from "./groundDetail";
 import type { MapinfoDraft } from "./mapinfoForm";
 import type { AdvancedCompileOpts } from "./pages/components/AdvancedOptions";
 
-const DETAIL_PICTURES = ["distribution", "detailNormals", "specular"] as const;
-const FORM_FILES = [
+/** The pictures of the Ground detail section that cover the whole map. */
+export const DETAIL_PICTURES = [
+  "distribution",
+  "detailNormals",
+  "specular",
+] as const;
+/** The files over the whole map that have a field of their own. */
+export const FORM_FILES = [
   "metalmap",
   "typemap",
   "vegmap",
@@ -17,6 +23,17 @@ const FORM_FILES = [
   "mip1",
   "mip2",
   "mip3",
+] as const;
+
+/** The fields that Map size or Make symmetric changes. Undo takes back what the author
+ *  changes in them, or it would be lost with the step before it. */
+export const STEP_FIELDS = [
+  "heightmap",
+  ...FORM_FILES,
+  "minimap",
+  "minh",
+  "maxh",
+  "noclamp",
 ] as const;
 
 /** The part of the form that goes with the size of the map. */
