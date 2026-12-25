@@ -354,3 +354,49 @@ describe("spots from a layout file", () => {
     ).toEqual([{ ...spot(10, 20, 5), marks }, spot(30, 40), spot(9, 9)]);
   });
 });
+
+describe("spots under both mirrors", () => {
+  const rule: MirrorRule = { ...QUARTER, symmetry: "bothMirrors" };
+  const at = (spots: { x: number; z: number }[]) =>
+    spots.map(({ x, z }) => [x, z]);
+  const middle = SIZE.worldWidth / 2;
+
+  it("go with one that moves onto an axis, over it and off it again", () => {
+    const { spots } = placeSpot([], { x: 100, z: 200 }, 2, rule);
+    expect(spots).toHaveLength(4);
+    const onAxis = moveSpot(spots, 0, { x: middle, z: 200 }, rule).spots;
+    expect(at(onAxis)).toEqual([
+      [middle, 200],
+      [middle, SIZE.worldHeight - 200],
+    ]);
+    const off = moveSpot(onAxis, 0, { x: 300, z: 200 }, rule).spots;
+    expect(off).toHaveLength(4);
+    expect(deleteSpot(off, 0, rule).spots).toEqual([]);
+  });
+
+  it("turn the marks of the copy when one goes from one axis to the other", () => {
+    const down = SIZE.worldHeight / 2;
+    const marks = [{ picture: "p", x: 5, z: 7 }];
+    const { spots } = placeSpot([], { x: middle, z: 200 }, 2, rule, marks);
+    expect(spots[1].marks).toEqual([{ picture: "p", x: 5, z: -7 }]);
+    // The author gave the copy a second mark of its own.
+    const own = [...(spots[1].marks ?? []), { picture: "q", x: 1, z: 2 }];
+    const both = [spots[0], { ...spots[1], metal: 9, marks: own }];
+    const moved = moveSpot(both, 0, { x: 100, z: down }, rule).spots;
+    expect(at(moved)).toEqual([
+      [100, down],
+      [SIZE.worldWidth - 100, down],
+    ]);
+    expect(moved[0].marks).toEqual(marks);
+    expect(moved[1]).toMatchObject({
+      metal: 9,
+      marks: [
+        { picture: "p", x: -5, z: 7 },
+        { picture: "q", x: -1, z: -2 },
+      ],
+    });
+    // And back, from the copy.
+    const back = moveSpot(moved, 1, { x: middle, z: 300 }, rule).spots;
+    expect(back[0].marks).toEqual([{ picture: "p", x: -5, z: -7 }]);
+  });
+});

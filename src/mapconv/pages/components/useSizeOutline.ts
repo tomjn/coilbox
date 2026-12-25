@@ -2,7 +2,7 @@
  * What a new map size does, on the Compile page's 3D view while it is typed (issue #6656):
  * a line round the map as it will be, and red over the ground that is cut off. Where there
  * is no ground yet, the line is at the height that the new ground will have. Where the map gets
- * a copy of itself, another line is where that begins (issue #6675).
+ * copies of itself, other lines are where those begin (issue #6675).
  */
 
 import { useEffect } from "react";
@@ -10,7 +10,7 @@ import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { Extension, Sides } from "../../bindings";
-import { copyStart, extendedHeight } from "../../extendSides";
+import { copyStarts, extendedHeight } from "../../extendSides";
 import type { MapPoint } from "../../mapDoc";
 import { eachSide, UNIT } from "../../resizeSides";
 import { lineOver } from "./useTileLayer";
@@ -120,7 +120,7 @@ export function useSizeOutline({
 
     const corners = newCorners(size, added);
     const lines = corners.map((corner, n) => [corner, corners[(n + 1) % 4]]);
-    if (extension) lines.push(copyStart(extension, size));
+    if (extension) lines.push(...copyStarts(extension, size));
     const { line, free } = lineOver(
       handle,
       lines.flatMap(([from, to]) => {

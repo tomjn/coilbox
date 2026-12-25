@@ -17,6 +17,7 @@ export interface TileWay {
 /** As the tile is stored. */
 export const UNTURNED: TileWay = { turn: 0, mirror: false };
 export const CLOCKWISE: TileWay = { turn: 1, mirror: false };
+export const HALF_TURN: TileWay = { turn: 2, mirror: false };
 export const ANTICLOCKWISE: TileWay = { turn: 3, mirror: false };
 export const WEST_TO_EAST: TileWay = { turn: 0, mirror: true };
 export const NORTH_TO_SOUTH: TileWay = { turn: 2, mirror: true };
@@ -27,10 +28,11 @@ export const SYMMETRY_WAYS: Record<Symmetry, readonly TileWay[]> = {
   none: [],
   eastWest: [WEST_TO_EAST],
   northSouth: [NORTH_TO_SOUTH],
+  bothMirrors: [WEST_TO_EAST, NORTH_TO_SOUTH, HALF_TURN],
   diagonal: [{ turn: 3, mirror: true }],
   otherDiagonal: [{ turn: 1, mirror: true }],
-  centre: [{ turn: 2, mirror: false }],
-  quarterTurn: [CLOCKWISE, { turn: 2, mirror: false }, ANTICLOCKWISE],
+  centre: [HALF_TURN],
+  quarterTurn: [CLOCKWISE, HALF_TURN, ANTICLOCKWISE],
 };
 
 export const wayOf = ({ turn, mirror }: PlacedTile): TileWay => ({

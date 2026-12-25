@@ -1,4 +1,4 @@
-/** What to say before Apply about the copy that a map is to be extended with
+/** What to say before Apply about the copies that a map is to be extended with
  *  (issue #6675). */
 
 import { useMemo } from "react";
@@ -33,10 +33,12 @@ export function useExtendNotes({
     if (!extension || !size) return null;
     const { notes } = extendDoc(doc, extension, size, library);
     const rows = extendStartRows(startRows, inFile ?? [], extension, size);
-    const { way } = extended(extension, size).copy;
+    const { copies } = extended(extension, size);
     return {
       ...notes,
-      wrongLight: notes.wrongLight || wrongLight({ paintedLight }, way),
+      wrongLight:
+        notes.wrongLight ||
+        copies.some(({ way }) => wrongLight({ paintedLight }, way)),
       teams: rows?.length ?? 0,
     };
   }, [extension, size, doc, library, startRows, inFile, paintedLight]);

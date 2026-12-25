@@ -540,3 +540,19 @@ describe("a vent's marks", () => {
     expect(plainVents([vent, { ...vent, marks }, rock])).toEqual([vent]);
   });
 });
+
+it("turns the marks of a vent's copy when it goes from one axis to the other", () => {
+  const both: MirrorRule = {
+    symmetry: "bothMirrors",
+    worldWidth: 1000,
+    worldHeight: 1000,
+    on: true,
+  };
+  const marks = [{ picture: "p", x: 5, z: 7 }];
+  const vent = { name: "GeoVent", at: { x: 500, z: 200 }, rot: 30, marks };
+  const { features } = placeFeature([], vent, both);
+  expect(features).toHaveLength(2);
+  const moved = moveFeatures(features, [0], { x: -400, z: 300 }, both).features;
+  expect(moved[1]).toMatchObject({ x: 900, z: 500, rot: 330 });
+  expect(moved[1].marks).toEqual([{ picture: "p", x: -5, z: 7 }]);
+});

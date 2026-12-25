@@ -7,6 +7,10 @@ import { formatNumber } from "@/lib/format";
  */
 export const TOO_MANY_PIXELS = 2 ** 30;
 
+/** The memory in GB that `mapcompile` holds a ground picture in, at four bytes a pixel. */
+export const compileGigabytes = (width: number, height: number): number =>
+  (width * height * 4) / 1e9;
+
 /** Whether a ground picture this many pixels a side is too large to compile. */
 export function tooLargeToCompile(width: number, height: number): boolean {
   return width * height >= TOO_MANY_PIXELS;
