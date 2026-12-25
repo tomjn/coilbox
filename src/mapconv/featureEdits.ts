@@ -21,6 +21,7 @@
 import type { FeatureType } from "@/content/bindings";
 import type { MapFeature, MapPoint, Mark } from "./mapDoc";
 import { clampToWorld, type MirrorRule } from "./metalEdits";
+import { copyWays, turnedCopy } from "./placedCopies";
 import { mirroredFeature, mirroredMarks } from "./symmetry";
 
 /** How far an arrow key moves the selection, in elmos: the heightmap's spacing. */
@@ -167,8 +168,13 @@ function editFeatures(
     const found = copiesAt(features, index, taken, rule);
     const copies = copiesOf(moved, rule);
     if (found.length === copies.length) {
+      const { symmetry, worldWidth: w, worldHeight: h } = rule;
+      const from = copyWays(old, symmetry, w, h);
+      const to = copyWays(moved, symmetry, w, h);
       found.forEach((at, i) => {
-        if (at !== null) next[at] = { ...features[at], ...copies[i] };
+        if (at === null) return;
+        const copy = turnedCopy(features[at], from[i], to[i]);
+        next[at] = { ...copy, ...copies[i] };
       });
     } else {
       for (const at of found) if (at !== null) next[at] = null;

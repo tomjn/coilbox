@@ -874,7 +874,9 @@ describe("Map size", () => {
       await pick(down, "South");
       expect(screen.getByText(/New size: 4 by 4 units/)).toBeDefined();
       // 2,048 by 2,048 pixels of four bytes.
-      expect(screen.getByText(/takes 0.017 GB of memory/)).toBeDefined();
+      expect(
+        screen.getByText(/takes at least 0.017 GB of memory/),
+      ).toBeDefined();
       expect(
         screen.getByText(
           "Apply sets Symmetry to Left to right and top to bottom.",
@@ -896,8 +898,15 @@ describe("Map size", () => {
       await open();
       await choose("New ground", "Copy of the map");
       const tooLarge = /This map is too large to compile/;
-      // 64 by 2 units is long and still small enough.
+      // 66 by 2 units is long and still small enough. The warning for a long side gives the
+      // memory, so there is no other line with it.
+      typeGap("62");
+      expect(
+        screen.getByText(/33,792 by 1,024 pixels, which takes 0.1 GB/),
+      ).toBeDefined();
+      expect(screen.queryByText(/takes at least/)).toBeNull();
       typeGap("60");
+      expect(screen.getByText(/takes at least 0.13 GB/)).toBeDefined();
       expect(screen.queryByText(tooLarge)).toBeNull();
       expect(apply().disabled).toBe(false);
       const [, down] = screen.getAllByRole("combobox", { name: "Side" });
@@ -907,7 +916,7 @@ describe("Map size", () => {
       fireEvent.change(gaps[1], { target: { value: "60" } });
       expect(screen.getByText(/New size: 64 by 64 units/)).toBeDefined();
       expect(screen.getByText(tooLarge)).toBeDefined();
-      expect(screen.queryByText(/GB of memory while the new map/)).toBeNull();
+      expect(screen.queryByText(/takes at least/)).toBeNull();
       expect(apply().disabled).toBe(true);
     });
 

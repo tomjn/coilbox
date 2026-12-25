@@ -303,6 +303,73 @@ describe("on a map with a symmetry", () => {
   });
 });
 
+describe("on a map with both mirrors", () => {
+  const four: MapSides = {
+    width: 2048,
+    height: 2048,
+    symmetry: "bothMirrors",
+  };
+  const add = (x: number, z: number) =>
+    addPatch(
+      emptyMapDoc(),
+      { name: "A", picture: "a.png", width: 400, height: 200 },
+      { x, z },
+      four,
+    );
+  const lie = (doc: MapDoc) =>
+    doc.patches?.map(({ x, z, angle, mirror = false }) => [
+      ...[x, z, angle, mirror],
+    ]) ?? [];
+
+  it("has a copy across each axis that a patch does not reach over", () => {
+    expect(lie(add(400, 300).doc)).toEqual([
+      [400, 300, 0, false],
+      [1648, 300, 0, true],
+      [400, 1748, 180, true],
+      [1648, 1748, 180, false],
+    ]);
+    expect(lie(add(1024, 300).doc)).toEqual([
+      [1024, 300, 0, false],
+      [1024, 1748, 180, true],
+    ]);
+    // Only a little over the axis, its copy still goes straight down.
+    expect(lie(add(900, 300).doc)).toEqual([
+      [900, 300, 0, false],
+      [900, 1748, 180, true],
+    ]);
+    expect(lie(add(400, 1000).doc)).toEqual([
+      [400, 1000, 0, false],
+      [1648, 1000, 0, true],
+    ]);
+    expect(lie(add(1000, 1000).doc)).toHaveLength(1);
+  });
+
+  it("goes with one that moves over an axis, to the other and off again", () => {
+    const { doc, id } = add(1024, 300);
+    const copy = doc.patches?.[1].id;
+    const turned = changePatch(doc, id, { angle: 30 }, four);
+    expect(lie(turned)).toEqual([
+      [1024, 300, 30, false],
+      [1024, 1748, 150, true],
+    ]);
+    const other = changePatch(turned, id, { x: 400, z: 1024 }, four);
+    expect(lie(other)).toEqual([
+      [400, 1024, 30, false],
+      [1648, 1024, 330, true],
+    ]);
+    expect(other.patches?.[1].id).toBe(copy);
+    const off = changePatch(other, id, { z: 400 }, four);
+    expect(lie(off)).toHaveLength(4);
+    const on = changePatch(off, id, { x: 1024 }, four);
+    expect(lie(on)).toHaveLength(2);
+    expect(lie(changePatch(on, id, { z: 1024 }, four))).toHaveLength(1);
+    // From the copy too.
+    const [, last] = on.patches ?? [];
+    expect(deletePatch(on, last.id, four)).toEqual(emptyMapDoc());
+    expect(deletePatch(off, id, four)).toEqual(emptyMapDoc());
+  });
+});
+
 describe("the heights of patches", () => {
   const raised = patch("a", { heights: "h.png", low: -5, high: 40.5 });
   const doc = { ...emptyMapDoc(), patches: [raised, patch("b")] };

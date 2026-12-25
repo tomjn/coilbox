@@ -9,6 +9,7 @@
 
 import { normalRot } from "./featureEdits";
 import type { MapDoc, MapPatch, MapPoint } from "./mapDoc";
+import { clearCopies } from "./placedCopies";
 import { copyFolds, type Symmetry } from "./symmetry";
 import { SYMMETRY_WAYS, type TileWay } from "./tileTurn";
 
@@ -170,8 +171,7 @@ export function foldedPatch(
 
 /**
  * A patch as each of its copies is to be, in the order of `copyFolds` and all with its own
- * id. There are none for one that reaches over the axis onto a copy, because each would
- * cover part of the other.
+ * id, without those that `clearCopies` leaves out for one that reaches over an axis.
  */
 function copiesOf(
   patch: MapPatch,
@@ -180,7 +180,7 @@ function copiesOf(
   const copies = copyFolds(symmetry, width, height).map((fold, n) =>
     foldedPatch(patch, fold, SYMMETRY_WAYS[symmetry][n]),
   );
-  return copies.some((copy) => overlap(copy, patch)) ? [] : copies;
+  return clearCopies(patch, copies, symmetry, overlap);
 }
 
 /** Whether two patches put the same on the same ground. */
@@ -236,7 +236,8 @@ function newCopies(
 
 /**
  * The document with one of its patches changed, and its copies to match. A patch that comes
- * to reach over the axis loses its copies, and one that no longer does gets them.
+ * to reach over an axis loses the copies that it cannot have there, and one that no longer
+ * does gets them.
  */
 function editPatch(
   doc: MapDoc,

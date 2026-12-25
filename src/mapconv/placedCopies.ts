@@ -4,8 +4,15 @@
  */
 
 import type { MapPoint, Mark } from "./mapDoc";
-import { copyFolds, type Symmetry } from "./symmetry";
-import { headingOf, offsetOf, SYMMETRY_WAYS, type TileWay } from "./tileTurn";
+import { copyFolds, placesOf, type Symmetry } from "./symmetry";
+import {
+  between,
+  headingOf,
+  offsetOf,
+  SYMMETRY_WAYS,
+  sameWay,
+  type TileWay,
+} from "./tileTurn";
 
 /** A copy of a map, or of a part of it. */
 export interface PlacedCopy {
@@ -25,6 +32,49 @@ export const symmetryCopies = (
     at,
     way: SYMMETRY_WAYS[symmetry][n],
   }));
+
+/**
+ * The copies of a tile or a patch that lie clear of it, because one that does not would cover
+ * part of it. A copy over the one axis of a mirror or a turn leaves none. With two mirrors, one
+ * over a single axis still has a copy across the other, where the last two land on each other.
+ */
+export function clearCopies<T>(
+  own: T,
+  copies: T[],
+  symmetry: Symmetry,
+  overlap: (a: T, b: T) => boolean,
+): T[] {
+  if (symmetry !== "bothMirrors")
+    return copies.some((copy) => overlap(copy, own)) ? [] : copies;
+  const clear: T[] = [];
+  for (const copy of copies)
+    if (![own, ...clear].some((one) => overlap(copy, one))) clear.push(copy);
+  return clear;
+}
+
+/** How the copies of what stands at a place lie, in the order that `mirrored` gives them. */
+export const copyWays = (
+  at: MapPoint,
+  symmetry: Symmetry,
+  worldWidth: number,
+  worldHeight: number,
+): TileWay[] =>
+  placesOf(at, symmetryCopies(symmetry, worldWidth, worldHeight), (copy) =>
+    copy.at(at),
+  ).map(({ fold }) => fold.way);
+
+/** A copy that lay one way and now lies another, as when its original moves from one axis to
+ *  the other. Its marks are its own, so they are turned and not taken from the original. */
+export function turnedCopy<T extends { marks?: Mark[] }>(
+  copy: T,
+  from: TileWay,
+  to: TileWay,
+): T {
+  if (!copy.marks || sameWay(from, to)) return copy;
+  const way = between(from, to);
+  const marks = copy.marks.map((mark) => ({ ...mark, ...offsetOf(mark, way) }));
+  return { ...copy, marks };
+}
 
 /** A metal spot, a feature or a mark as a copy has it. Its own marks keep their place beside
  *  it, and their pictures are not turned over. */

@@ -267,7 +267,7 @@ Apply sets Symmetry to match the new map, and the panel says to what. Mirror wha
 - With one turned and one repeated copy it is Half turn.
 - With two turned or two repeated copies it is None.
 
-A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways. The panel gives the memory that the ground picture takes while you compile the new map, such as 3.8 GB for 60 by 60 units.
+A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways. The panel gives the least memory that compiling the new map takes, such as 3.8 GB for 60 by 60 units. That is for its ground picture alone.
 
 The start positions of the copies come after yours, one copy of the map after another. On a map with 4 teams, team 5 is a copy of team 1, and with four parts so are teams 9 and 13. A start position that you added and left empty is taken out, because the engine reads no team after it. The engine reads no more than 255.
 
@@ -287,7 +287,7 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.
 
-With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over an axis gets no copy. Cut a tile takes only the square you drag.
+With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 

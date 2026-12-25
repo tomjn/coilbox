@@ -3,7 +3,11 @@ import { Input } from "@picoframe/frame";
 import { AlertCircle, AlertTriangle } from "lucide-react";
 import { Field } from "@/components/Field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { TOO_MANY_PIXELS, tooLargeToCompile } from "../../groundSize";
+import {
+  compileGigabytes,
+  TOO_MANY_PIXELS,
+  tooLargeToCompile,
+} from "../../groundSize";
 
 /** A side longer than this, in map size units, is warned about. */
 const WARN_UNITS = 64;
@@ -56,6 +60,11 @@ export function SideField({
   );
 }
 
+/** Whether {@link SizeWarning} gives the memory that the ground picture of a map this many
+ *  map size units a side takes. */
+export const warnsOfMemory = (width: number, height: number): boolean =>
+  width > WARN_UNITS || height > WARN_UNITS;
+
 /** Says what a large map costs, or that it cannot be compiled at all. */
 export function SizeWarning({
   width,
@@ -81,13 +90,12 @@ export function SizeWarning({
       </Alert>
     );
   }
-  const large = width > WARN_UNITS || height > WARN_UNITS;
+  const large = warnsOfMemory(width, height);
   const metalFactions = width * height > METAL_FACTIONS_AREA;
   if (!large && !metalFactions) return null;
   const across = width * UNIT_PIXELS;
   const down = height * UNIT_PIXELS;
-  // Uncompressed, three bytes a pixel.
-  const gigabytes = i18n.number((across * down * 3) / 1e9, {
+  const gigabytes = i18n.number(compileGigabytes(across, down), {
     maximumFractionDigits: 1,
   });
   const acrossText = i18n.number(across);

@@ -60,7 +60,8 @@ const wood = info("wood", 256, 128, [
 /** Land in the west and sea in the east. */
 const shore = info("shore", 128, 128);
 const coast = info("coast", 128, 256);
-const all = [long, small, wood, shore, coast];
+const large = info("large", 256, 256);
+const all = [long, small, wood, shore, coast, large];
 
 const world = (symmetry: Symmetry): TileWorld => ({
   ...{ width: MAP, height: MAP, symmetry },
@@ -521,5 +522,96 @@ describe("the features of tiles and their copies", () => {
       next = place(next, wood, 512, 0, world("none"));
       expect(bushes(next).filter((x) => x === 512)).toHaveLength(1);
     }
+  });
+});
+
+describe("a tile on a map with both mirrors", () => {
+  const four = world("bothMirrors");
+  const lie = (doc: MapDoc) =>
+    doc.tiles?.map((tile) => [tile.x, tile.z, wayOf(tile)]) ?? [];
+  const add = (x: number, z: number, tile = long) =>
+    placeTile(emptyMapDoc(), { set: "demo", tile, at: { x, z } }, four);
+  const [ACROSS, DOWN, BOTH] = SYMMETRY_WAYS.bothMirrors;
+
+  it("has a copy across each axis that it does not reach over", () => {
+    expect(lie(add(128, 128).doc)).toEqual([
+      [128, 128, UNTURNED],
+      [640, 128, ACROSS],
+      [128, 768, DOWN],
+      [640, 768, BOTH],
+    ]);
+    // In the middle of the top, and a little to the west of that.
+    for (const x of [384, 512 - 128])
+      expect(lie(add(x, 0).doc)).toEqual([
+        [x, 0, UNTURNED],
+        [x, 896, DOWN],
+      ]);
+    const tall = placeTile(
+      emptyMapDoc(),
+      { set: "demo", tile: long, at: { x: 128, z: 384 }, way: CLOCKWISE },
+      four,
+    );
+    expect(lie(tall.doc)).toEqual([
+      [128, 384, CLOCKWISE],
+      [768, 384, combined(CLOCKWISE, ACROSS)],
+    ]);
+    const middle = placeTile(
+      emptyMapDoc(),
+      { set: "demo", tile: large, at: { x: 384, z: 384 } },
+      four,
+    );
+    expect(lie(middle.doc)).toHaveLength(1);
+  });
+
+  it("takes its copies along over an axis, to the other and off again", () => {
+    const { doc, id } = placeTile(
+      emptyMapDoc(),
+      { set: "demo", tile: wood, at: { x: 384, z: 0 }, way: CLOCKWISE },
+      four,
+    );
+    // It is 128 wide as it lies, and ends at the axis.
+    expect(lie(doc)).toHaveLength(4);
+    const ids = new Set([id]);
+    const over = turnTiles(doc, ids, CLOCKWISE, four);
+    expect(lie(over)).toHaveLength(2);
+    const [own, copy] = over.tiles ?? [];
+    expect([copy.x, copy.z]).toEqual([own.x, MAP - own.z - 128]);
+    // The copy brings the features of its tile.
+    expect(over.features.filter((one) => one.tile === copy.id)).toHaveLength(3);
+    // Off this axis to the other one, on its short side.
+    const side = turnTiles(
+      moveTiles(over, ids, { x: -256, z: 384 - own.z }, four),
+      ids,
+      CLOCKWISE,
+      four,
+    );
+    expect(lie(side)).toHaveLength(2);
+    const [, across] = side.tiles ?? [];
+    const [stands] = side.tiles ?? [];
+    expect([across.x, across.z]).toEqual([MAP - stands.x - 128, stands.z]);
+    expect(wayOf(across)).toEqual(combined(wayOf(stands), ACROSS));
+    const off = moveTiles(side, ids, { x: 0, z: -stands.z }, four);
+    expect(lie(off)).toHaveLength(4);
+    for (const { id } of side.tiles ?? [])
+      expect(deleteTiles(side, new Set([id]), four).tiles).toEqual([]);
+    expect(deleteTiles(off, ids, four)).toMatchObject({
+      tiles: [],
+      features: [],
+    });
+  });
+
+  it("goes straight from over one axis to over the other", () => {
+    const { doc, id } = add(384, 0, large);
+    expect(lie(doc)).toEqual([
+      [384, 0, UNTURNED],
+      [384, 768, DOWN],
+    ]);
+    const copy = doc.tiles?.[1].id;
+    const moved = moveTiles(doc, new Set([id]), { x: -384, z: 384 }, four);
+    expect(lie(moved)).toEqual([
+      [0, 384, UNTURNED],
+      [768, 384, ACROSS],
+    ]);
+    expect(moved.tiles?.[1].id).toBe(copy);
   });
 });

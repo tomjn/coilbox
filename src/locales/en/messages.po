@@ -16273,6 +16273,10 @@ msgstr "Compiling shaders…"
 msgid "Compiling the mission"
 msgstr "Compiling the mission"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "Compiling the new map takes at least {gigabytes} GB of memory."
+msgstr "Compiling the new map takes at least {gigabytes} GB of memory."
+
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
@@ -46236,10 +46240,6 @@ msgstr "the ground"
 #: src/mapconv/groundSize.ts
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
 msgstr "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
-
-#: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "The ground picture takes {gigabytes} GB of memory while the new map is compiled."
-msgstr "The ground picture takes {gigabytes} GB of memory while the new map is compiled."
 
 #: src/content/unitFieldNotes.ts
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."

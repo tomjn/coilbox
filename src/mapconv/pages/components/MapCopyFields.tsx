@@ -175,8 +175,9 @@ export function MapCopyFields({
   );
 }
 
-/** What the ground picture of a map this many map size units a side takes in Compile. Four
- *  parts take four times what the map does now. */
+/** What Compile takes for the ground picture of a map this many map size units a side. Four
+ *  parts take four times what the map does now. Compile holds more beside the picture: 4.7 GB
+ *  in all at 60 by 60 units, where the picture is 3.8. */
 export function CopyMemory({
   width,
   height,
@@ -191,8 +192,7 @@ export function CopyMemory({
   return (
     <p className="text-xs text-muted-foreground">
       <Trans>
-        The ground picture takes {gigabytes} GB of memory while the new map is
-        compiled.
+        Compiling the new map takes at least {gigabytes} GB of memory.
       </Trans>
     </p>
   );
