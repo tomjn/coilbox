@@ -22,6 +22,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type {
   CutSeen,
+  Inspection,
   InstalledSet,
   MapAppearance,
   ProjectSet,
@@ -30,6 +31,7 @@ import type {
 } from "../bindings";
 import { seaPaint } from "../engineSea";
 import type { MapDoc } from "../mapDoc";
+import { aircraftOnly } from "../taProject";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import type { CutPiece, CutTool } from "./components/tileToolContext";
@@ -61,6 +63,8 @@ const m = vi.hoisted(() => ({
   /** What the output folder's mapinfo.lua says. */
   file: null as null | object,
   settings: async () => ({ settings: [] as object[] }),
+  /** What the project's folder has. `seaPaint` is the sea floor that an import painted. */
+  inspect: (): Promise<object> => Promise.reject(new Error("not here")),
   mapinfo: {} as object,
   viewFails: new Set<string>(),
   editing: null as null | TileEditing,
@@ -84,6 +88,15 @@ const m = vi.hoisted(() => ({
   /** What the map's features were last read with. */
   read: { filesVersion: 0 },
 }));
+
+/** What is read of a project whose sea floor an import painted. */
+const IMPORTED: Inspection = {
+  images: {},
+  mapinfo: { entries: [], teams: [] },
+  mirroredMetal: null,
+  longFeatureNames: [],
+  seaPaint: { light: [1, 1, 1], tint: [30, 5, 0], cover: 0.2 },
+};
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
@@ -136,6 +149,7 @@ vi.mock("../bindings", () => ({
     heights: "mirror.bin",
   }),
   mcMirrorImages: m.mirror,
+  mcInspectProject: () => m.inspect(),
   mcWriteTileHeights: m.heightFile,
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -415,6 +429,7 @@ afterEach(() => {
     ranges: [],
     file: null,
     settings: async () => ({ settings: [] }),
+    inspect: () => Promise.reject(new Error("not here")),
     mapinfo: {},
   });
   m.viewFails.clear();
@@ -1840,6 +1855,28 @@ describe("matching the map to its tiles", () => {
     expect(sent.tileLook.uncrossable).toBeNull();
   });
 
+  it("waits until it is known whether the lava is an import's", async () => {
+    m.mapinfo = { terrainRows: [aircraftOnly("2", "Lava")] };
+    let read = (_: object) => {};
+    m.inspect = () =>
+      new Promise((resolve) => {
+        read = resolve;
+      });
+    m.installed = [world("arch", "Archipelago", ARCHIPELAGO, wet)] as never;
+    m.project = m.installed as never;
+    m.doc = { tiles: [] };
+    await setup();
+    const matches = await panel().findByRole<HTMLButtonElement>("button", {
+      name: "Match map",
+    });
+    await act(async () => {});
+    expect(matches.disabled).toBe(true);
+    await act(async () => read(IMPORTED));
+    await matchable();
+    match();
+    await waitFor(() => expect(saved()?.tileLook?.importType).toBe("Lava"));
+  });
+
   it("puts back what mapinfo.lua said once the look is in it", async () => {
     m.file = { sunDir: [1, 2, 3], waterDamage: 7 };
     await setupWith([world("lava", "Lava", LAVA, pool)]);
@@ -1933,6 +1970,27 @@ describe("picking a world in Sky and light", () => {
     fireEvent.click(button("Undo"));
     await waitFor(() => screen.getByDisplayValue("Lava"));
     expect(types()).toEqual(["Remove terrain type 2"]);
+  });
+
+  it("opens an import's lava for ships under another sea, and None shuts it again", async () => {
+    m.mapinfo = { terrainRows: [aircraftOnly("2", "Lava")] };
+    m.inspect = async () => IMPORTED;
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    fireEvent.click(button(/^Terrain types/));
+    await screen.findByDisplayValue("Lava");
+    await pickWorld("Gelidus, ice");
+    await screen.findByDisplayValue("Old lava");
+    expect(types()).toEqual(["Remove terrain type 2"]);
+    await waitFor(() => expect(saved()?.tileLook?.importType).toBe("Lava"));
+    expect(saved()?.tileLook?.uncrossable).toBeUndefined();
+    fireEvent.click(button("Undo"));
+    await screen.findByDisplayValue("Lava");
+    fireEvent.click(button("Redo"));
+    await screen.findByDisplayValue("Old lava");
+    await pickWorld("None");
+    await screen.findByDisplayValue("Lava");
+    await waitFor(() => expect(saved()?.tileLook).toBeUndefined());
   });
 
   it("goes over the author's own fog and water, and None brings them back", async () => {
