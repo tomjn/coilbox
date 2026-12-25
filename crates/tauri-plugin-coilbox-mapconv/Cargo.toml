@@ -47,6 +47,8 @@ sevenz-rust2 = { workspace = true }
 image = { workspace = true, features = ["png", "bmp", "tga", "jpeg", "tiff"] }
 # Writes a blank map's pictures a row at a time.
 png = "0.18"
+# Tells a file that coilbox wrote from one that the author changed.
+sha2 = { workspace = true }
 # BC3 (DXT5) encoder for detail_normals.dds. Already in the tree for coilbox-texture's decode.
 texpresso = "2"
 

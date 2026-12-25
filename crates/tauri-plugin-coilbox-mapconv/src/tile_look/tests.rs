@@ -1,7 +1,8 @@
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::PathBuf;
 
-use image::{GrayImage, Luma};
+use image::{GrayImage, Luma, Rgb, RgbImage};
 use serde_json::json;
 
 use super::*;
@@ -191,6 +192,20 @@ fn a_type_map_of_another_size_or_none_goes_under_the_lava() {
     assert_eq!((none.get_pixel(3, 9)[0], none.get_pixel(41, 9)[0]), (2, 0));
 }
 
+/// `mapcompile` makes a colour grey with rounding of its own, so it has to get the colour.
+#[test]
+fn a_type_map_in_colour_keeps_its_colours() {
+    let folder = shore();
+    let colour = |x: u32, y: u32| [x as u8 * 3, y as u8 * 2, 91];
+    RgbImage::from_fn(CELLS, CELLS, |x, y| Rgb(colour(x, y)))
+        .save(folder.join("types.png"))
+        .unwrap();
+    let out = apply_types(shore_opts(), Some(&lava(&folder)), None, &folder).unwrap();
+    let types = image::open(out.typemap.unwrap()).unwrap().into_rgb8();
+    assert_eq!(types.get_pixel(3, 9).0, [2, 2, 2]);
+    assert_eq!(types.get_pixel(41, 9).0, colour(41, 9));
+}
+
 #[test]
 fn ground_level_with_the_water_is_not_lava() {
     let folder = project();
@@ -304,6 +319,40 @@ fn only_what_the_look_wrote_is_taken_away() {
     assert_eq!(files(&root), left);
 }
 
+/// What an earlier coilbox wrote can differ from what this one does.
+#[test]
+fn a_file_of_an_earlier_coilbox_is_brought_up_to_date_or_taken_away() {
+    let root = temp_dir("tile-look");
+    let at = |name: &str| root.join(name);
+    let read = |name: &str| fs::read(at(name)).unwrap();
+    write(&root, Some(&archipelago(&root, None))).unwrap();
+    let record = |name: &str, held: &str| {
+        let mut record: Record = serde_json::from_slice(&read(RECORD_FILE)).unwrap();
+        *record.files.get_mut(name).unwrap() = hash(held.as_bytes());
+        fs::write(at(RECORD_FILE), serde_json::to_vec(&record).unwrap()).unwrap();
+    };
+    let old = || {
+        record(ta_import::STILL_WATER, "// old");
+        fs::write(at(ta_import::STILL_WATER), "// old").unwrap();
+    };
+    old();
+    write(&root, Some(&archipelago(&root, None))).unwrap();
+    let now = ta_import::STILL_WATER_GLSL.as_bytes();
+    assert_eq!(read(ta_import::STILL_WATER), now);
+    // It is still known as coilbox's own after that.
+    write(&root, Some(&look(&root, "lunar", None, None))).unwrap();
+    assert!(!at(ta_import::STILL_WATER).exists());
+
+    write(&root, Some(&archipelago(&root, None))).unwrap();
+    old();
+    // The author's change to an old one stays.
+    fs::write(at(ta_import::FLAT_WATER), "mine").unwrap();
+    record(ta_import::FLAT_WATER, "old");
+    write(&root, None).unwrap();
+    assert!(!at(ta_import::STILL_WATER).exists());
+    assert_eq!(read(ta_import::FLAT_WATER), b"mine");
+}
+
 #[test]
 fn a_record_names_no_file_but_those_of_a_look() {
     let root = temp_dir("tile-look");
@@ -311,7 +360,9 @@ fn a_record_names_no_file_but_those_of_a_look() {
     let project = root.join("project");
     fs::create_dir(&project).unwrap();
     fs::write(&outside, "x").unwrap();
-    let record = json!({ "files": ["../theirs", outside, "mine.txt"] });
+    let record = json!({ "files": {
+        "../theirs": hash(b"x"), outside.to_str().unwrap(): hash(b"x"), "mine.txt": hash(b"x"),
+    } });
     fs::write(project.join("mine.txt"), "x").unwrap();
     fs::write(project.join(RECORD_FILE), record.to_string()).unwrap();
     write(&project, None).unwrap();
