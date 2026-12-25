@@ -313,28 +313,32 @@ impl Owners {
 
     /// How high a trench is filled at a sample on the edge of a square, for it to count as
     /// filled as it does for the amounts. Where no two tiles meet, none is.
+    ///
+    /// It has to have a tile on both sides. At the side of the map, or beside the author's
+    /// ground, a slope up from there is no trench.
     fn floor(&self, x: usize, z: usize, edges: &[Option<Heights>]) -> f64 {
         let columns = Self::touching(x, self.across);
-        let squares = Self::touching(z, self.down)
-            .flat_map(|row| columns.clone().map(move |column| (column, row)));
-        let mut tiles = squares.filter_map(|(column, row)| {
-            let number = self.number((column, row));
-            let point = edges[number]
-                .as_ref()?
-                .at(x - column * STEP, z - row * STEP);
-            Some((self.squares[number]?, point.inside))
-        });
-        let Some((first, inside)) = tiles.next() else {
+        let tiles = Self::touching(z, self.down)
+            .flat_map(|row| columns.clone().map(move |column| (column, row)))
+            .filter_map(|(column, row)| Some((column, row, self.at(column, row)?)));
+        let Some((column, row, tile)) = tiles.clone().next() else {
             return f64::NEG_INFINITY;
         };
-        let (joined, floor) = tiles.fold((false, inside), |(joined, floor), (tile, inside)| {
-            (joined || tile != first, floor.min(inside))
-        });
-        if joined {
-            floor
-        } else {
-            f64::NEG_INFINITY
+        if tiles.clone().all(|(.., other)| other == tile) {
+            return f64::NEG_INFINITY;
         }
+        let across = tiles.clone().any(|(other, ..)| other != column);
+        let down = tiles.clone().any(|(_, other, _)| other != row);
+        // Three squares, or two that touch at a corner alone, are not across from each other.
+        if across && down && tiles.clone().count() < 4 {
+            return f64::NEG_INFINITY;
+        }
+        tiles
+            .filter_map(|(column, row, _)| {
+                let edge = edges[self.number((column, row))].as_ref()?;
+                Some(edge.inwards((x - column * STEP, z - row * STEP), across, down))
+            })
+            .fold(f64::INFINITY, f64::min)
     }
 
     /// The one or two squares that a sample is on, along a side of `squares`.
