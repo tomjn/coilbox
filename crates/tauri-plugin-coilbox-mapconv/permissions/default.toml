@@ -31,6 +31,7 @@ permissions = [
   "allow-mc-package-remove",
   "allow-mc-write-gadget-handler",
   "allow-mc-install-map",
+  "allow-mc-can-make-project",
   "allow-mc-create-project",
   "allow-mc-create-blank-project",
 "allow-mc-create-generated-project",

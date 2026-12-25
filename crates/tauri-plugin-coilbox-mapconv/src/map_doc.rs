@@ -87,7 +87,11 @@ mod tests {
         let dir = temp_dir("read-only");
         coilbox_portable::set_read_only_roots(vec![dir.clone()]);
         let result = write(&dir, "{}");
+        // New project does not suggest it either. Checked here because the list of
+        // read only folders is shared by the tests of a process.
+        let can = crate::can_make_project(&dir);
         coilbox_portable::set_read_only_roots(Vec::new());
+        assert!(!can);
         let err = result.unwrap_err();
         assert!(err.contains("read only"), "{err}");
         assert_eq!(

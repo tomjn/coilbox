@@ -120,6 +120,8 @@ export interface CompileFeatures {
   /** What the project's own files place, as the document would keep it, for the
    *  author to take as their own. */
   fromFiles: MapFeature[];
+  /** Those of `fromFiles` that are in the features file. */
+  inFeaturesFile: MapFeature[];
   /** Lines and rows the files hold that could not be read. */
   errors: string[];
   /** The files are still being read. */
@@ -212,6 +214,7 @@ export function useCompileFeatures({
   const [read, setRead] = useState<{
     key: string;
     spots: FeatureSpot[];
+    inFile: FeatureSpot[];
     errors: string[];
   } | null>(null);
 
@@ -220,10 +223,14 @@ export function useCompileFeatures({
     let live = true;
     mcReadFeatures({ folder, featuresFile })
       .then((r) => {
-        if (live) setRead({ key, spots: r.features, errors: r.errors });
+        if (!live) return;
+        const inFile = r.features.filter((one) => one.source === "smf");
+        setRead({ key, spots: r.features, inFile, errors: r.errors });
       })
       .catch((e: unknown) => {
-        if (live) setRead({ key, spots: NO_FEATURES, errors: [errorText(e)] });
+        if (!live) return;
+        const none = { spots: NO_FEATURES, inFile: NO_FEATURES };
+        setRead({ key, ...none, errors: [errorText(e)] });
       });
     return () => {
       live = false;
@@ -262,6 +269,10 @@ export function useCompileFeatures({
   const fromDoc = useMemo(() => docFeatureSpots(docFeatures), [docFeatures]);
   const fromFiles = useMemo(
     () => featuresFromSpots(current?.spots ?? NO_FEATURES),
+    [current],
+  );
+  const inFeaturesFile = useMemo(
+    () => featuresFromSpots(current?.inFile ?? NO_FEATURES),
     [current],
   );
   // The document's features replace the files' once it has any: they are the
@@ -378,6 +389,7 @@ export function useCompileFeatures({
   return {
     placed,
     fromFiles,
+    inFeaturesFile,
     errors: current?.errors ?? [],
     loading: !!folder && !current,
     games: games.map((g) => g.name),

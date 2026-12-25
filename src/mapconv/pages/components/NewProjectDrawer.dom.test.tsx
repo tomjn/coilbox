@@ -180,6 +180,7 @@ vi.mock("../../bindings", () => ({
   mcWriteGrassCells: (args: unknown) => grassed(args),
   mcCreateProject: vi.fn(),
   mcReadMapDoc: async () => ({ text: null }),
+  mcCanMakeProject: async () => ({ can: true }),
   mcWriteMapDoc: (args: Parameters<typeof written>[0]) => written(args),
   mcCreateGeneratedProject: (args: unknown) => generated(args),
   mcCreateBlankProject: (args: Parameters<typeof create>[0]) => create(args),

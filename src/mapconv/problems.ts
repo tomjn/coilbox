@@ -20,7 +20,7 @@ import {
   type MetalSpot,
   missingMarkPictures,
 } from "./mapDoc";
-import type { UnfitReason, UnfitSpot } from "./metalImage";
+import type { UnfitSpot } from "./metalImage";
 import type { CutOff, Heights } from "./playability";
 import type { Join } from "./tileFit";
 import type { LookMismatch } from "./tileLook";
@@ -451,8 +451,7 @@ function fileProblems({ facts, missing }: ProblemInputs): Problem[] {
 /** What is wrong with one spot the metal map cannot hold. */
 export function unfitSpotText(
   spot: MetalSpot,
-  index: number,
-  why: UnfitReason,
+  { index, why, needs }: UnfitSpot,
 ): string {
   const number = index + 1;
   const x = Math.round(spot.x);
@@ -460,9 +459,11 @@ export function unfitSpotText(
   const metal = Math.round(spot.metal * 100) / 100;
   switch (why) {
     case "low":
-      return t`Spot ${number} at X ${x}, Z ${z} gives ${metal} metal, and Max metal is too low for it.`;
+      return needs === undefined
+        ? t`Spot ${number} at X ${x}, Z ${z} gives ${metal} metal, and Extractor radius is too small for it.`
+        : t`Spot ${number} at X ${x}, Z ${z} gives ${metal} metal, and Maximum metal is too low for it. Set it to ${needs} or more.`;
     case "crowded":
-      return t`Spot ${number} at X ${x}, Z ${z} has too little room for ${metal} metal. Move it away from its neighbour or the map's edge, or raise Max metal.`;
+      return t`Spot ${number} at X ${x}, Z ${z} has too little room for ${metal} metal. Move it away from its neighbour or the map's edge, or raise Maximum metal.`;
     case "empty":
       return t`Spot ${number} at X ${x}, Z ${z} gives no metal, so it cannot be written to the metal map.`;
     case "outside":
@@ -477,7 +478,7 @@ function unfitSpotProblems({ doc, unfitSpots }: ProblemInputs): Problem[] {
     const [first, ...rest] = unfitSpots.filter((u) => u.why === why);
     const spot = doc.metalSpots[first.index];
     if (!spot) return [];
-    const named = unfitSpotText(spot, first.index, why);
+    const named = unfitSpotText(spot, first);
     const more = rest.length;
     return {
       level: "error" as const,

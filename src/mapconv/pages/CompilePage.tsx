@@ -187,8 +187,14 @@ import {
   wholeMapFiles,
   withDetail,
 } from "../resizeForm";
-import { resizeDoc, resizeStartRows } from "../resizePlaced";
-import { UNIT } from "../resizeSides";
+import {
+  isCutOff,
+  NOTHING_LOST,
+  needsFileStarts,
+  resizeDoc,
+  resizedBy,
+  resizeStartRows,
+} from "../resizePlaced";
 import { panoramaJpeg } from "../skyPanorama";
 import { compiledHeightGrid, useSourceHeights } from "../sourceHeights";
 import { PREVIEW_SUN_DIR } from "../sunAngles";
@@ -838,9 +844,7 @@ export default function CompilePage() {
       );
     const [bad] = drawnMetal.unfit;
     if (bad)
-      throw new Error(
-        unfitSpotText(mapDoc.doc.metalSpots[bad.index], bad.index, bad.why),
-      );
+      throw new Error(unfitSpotText(mapDoc.doc.metalSpots[bad.index], bad));
     const { grid } = drawnMetal;
     return {
       folder: docFolder,
@@ -2013,6 +2017,22 @@ export default function CompilePage() {
     },
   });
 
+  /** Takes the start positions typed in the panel, as steps that undo takes back before it
+   *  takes back what was done before them. */
+  function typeStarts({ startRows: to }: MapinfoDraft) {
+    const from = startRows;
+    const set = (rows: typeof from) =>
+      setMapinfo((m) => ({ ...m, startRows: rows }));
+    const at = to?.findIndex((row, i) => row !== from?.[i]) ?? -1;
+    const before = from?.[at];
+    const field =
+      before && to?.length === from?.length
+        ? `start ${at} ${to?.[at].x === before.x ? "z" : "x"}`
+        : undefined;
+    set(to);
+    history.push({ undo: () => set(from), redo: () => set(to) }, field);
+  }
+
   // The metal map the form names, read from the source image as it will be
   // compiled: its red channel at one cell for every METAL_CELL elmos.
   const metalPath = advanced.metalmap.trim();
@@ -2369,11 +2389,11 @@ export default function CompilePage() {
         advanced.typemap,
         advanced.vegmap,
         advanced.minimap,
-        advanced.features,
         advanced.mip1,
         advanced.mip2,
         advanced.mip3,
       ].map((path) => path.trim()),
+      features: advanced.features.trim(),
     },
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
@@ -2408,12 +2428,20 @@ export default function CompilePage() {
     if (!done) return;
     const { doc, mapinfo: info, advanced: fields } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
-    const beforeFields = { texture: maintexture, advanced: fields };
+    const heightmap =
+      done.copies.get(heightSource.path ?? "") ?? fields.heightmap;
+    const beforeFields = {
+      texture: maintexture,
+      noclampFor: autoNoclampFor.current,
+      advanced: fields,
+    };
     const afterFields = {
       texture: copy(maintexture),
+      // The copy has the same heights, so No clamp stays on for it.
+      noclampFor: autoNoclampFor.current && heightmap,
       advanced: {
         ...fields,
-        heightmap: done.copies.get(heightSource.path ?? "") ?? fields.heightmap,
+        heightmap,
         metalmap: copy(fields.metalmap),
         typemap: copy(fields.typemap),
         vegmap: copy(fields.vegmap),
@@ -2431,6 +2459,8 @@ export default function CompilePage() {
       to: typeof beforeFields,
       startRows: MapinfoDraft["startRows"],
     ) => {
+      // Before the form, which keeps it.
+      autoNoclampFor.current = to.noclampFor;
       setMaintexture(to.texture);
       setAdvanced(to.advanced);
       setMapinfo((m) => ({ ...m, startRows }));
@@ -2449,7 +2479,7 @@ export default function CompilePage() {
     });
     filesChanged();
   }
-  // Map size: ground added at the sides, in new files and in one step (#6656).
+  // Map size: ground added or cut off at the sides, in new files and in one step (#6656).
   const cleaned = useCleanGround({
     folder: docFolder,
     outDir,
@@ -2487,7 +2517,37 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     outline: resize.outline,
+    groundAt,
   });
+  // What is cut off with the size that is typed.
+  const typedUnits = resize.outline?.added;
+  const cutLost = useMemo(() => {
+    if (!textureInfo || !typedUnits) return NOTHING_LOST;
+    const resized = resizedBy(textureInfo, typedUnits);
+    const { lost } = resizeDoc(mapDoc.doc, resized, library);
+    const starts = resizeStartRows(
+      mapinfo.startRows,
+      folderInfo?.startPositions ?? [],
+      resized,
+    );
+    // The project's own features take the place of those in the features file.
+    const inFile =
+      mapDoc.doc.features.length === 0 ? features.inFeaturesFile : [];
+    return {
+      ...lost,
+      features:
+        lost.features + inFile.filter((at) => isCutOff(at, resized)).length,
+      startPositions: starts.lost,
+    };
+  }, [
+    typedUnits,
+    textureInfo,
+    mapDoc.doc,
+    library,
+    mapinfo.startRows,
+    folderInfo,
+    features.inFeaturesFile,
+  ]);
   const resizeWhyNot = !docFolder
     ? t`Choose an output folder first.`
     : !textureInfo
@@ -2497,8 +2557,8 @@ export default function CompilePage() {
           !Number.isFinite(authorMax)
         ? t`Needs a heightmap, a Min height and a Max height.`
         : undefined;
-  /** The start positions that Write mapinfo.lua would keep, for a form that has none. */
-  async function startRowsInFile(): Promise<MapinfoDraft["startRows"]> {
+  /** The start positions of mapinfo.lua, which has those that the form leaves empty. */
+  async function startsInFile() {
     const { mapinfo: file } = await mcInspectProject({
       opts: {
         outDir,
@@ -2513,11 +2573,7 @@ export default function CompilePage() {
       throw new Error(
         t`The map's mapinfo.lua cannot be read, so its start positions would stay behind. Correct the file first.`,
       );
-    if (file.teams.length === 0) return null;
-    return file.teams.map((at) => ({
-      x: at ? String(at.x) : "",
-      z: at ? String(at.z) : "",
-    }));
+    return file.teams;
   }
   function placeSized(to: SizedForm) {
     // Before the form, which keeps it.
@@ -2537,16 +2593,21 @@ export default function CompilePage() {
     if (!size) return;
     setResizing(true);
     try {
-      const inFile = mapinfo.startRows ?? (await startRowsInFile());
+      let inFile = needsFileStarts(mapinfo.startRows)
+        ? await startsInFile()
+        : null;
       const done = await resize.write(
         t`The map was changed while the files were written, so it has its old size. Select Apply again.`,
       );
       if (!done) return;
       const { grown, added, endsSymmetry } = done;
       for (const path of Object.values(grown.files)) invalidateImage(path);
-      const by = { x: added.west * UNIT, z: added.north * UNIT };
+      const resized = resizedBy(size, added);
+      // A row can have been emptied during the run.
+      if (!inFile && needsFileStarts(current.current.mapinfo.startRows))
+        inFile = await startsInFile();
       const { doc, mapinfo: info, advanced: fields } = current.current;
-      const rows = info.startRows ?? inFile;
+      const { rows } = resizeStartRows(info.startRows, inFile ?? [], resized);
       const { before, after } = grownForm(
         {
           texture: maintexture,
@@ -2556,13 +2617,12 @@ export default function CompilePage() {
           noclampFor: autoNoclampFor.current,
         },
         grown,
-        { before: info.startRows, after: rows && resizeStartRows(rows, by) },
+        {
+          before: info.startRows,
+          after: rows,
+        },
       );
-      const moved = resizeDoc(
-        doc,
-        { by, from: size, to: { width: grown.width, height: grown.height } },
-        library,
-      );
+      const { doc: moved } = resizeDoc(doc, resized, library);
       placeSized(after);
       const docStep = mapDoc.change(
         endsSymmetry ? { ...moved, symmetry: "none" } : moved,
@@ -3652,6 +3712,7 @@ export default function CompilePage() {
                       resize={resize}
                       symmetry={symmetry}
                       minimap={advanced.minimap.trim() !== ""}
+                      lost={cutLost}
                       whyNot={resizeWhyNot}
                       disabled={
                         !mapDoc.ready ||
@@ -3773,7 +3834,7 @@ export default function CompilePage() {
                   >
                     <StartPositionOptions
                       value={mapinfo}
-                      onChange={setMapinfo}
+                      onChange={typeStarts}
                       disabled={running}
                       newAt={
                         textureInfo
