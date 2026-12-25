@@ -10661,10 +10661,6 @@ msgstr ""
 msgid "Also stamp the engine version"
 msgstr ""
 
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "also the project folder's name"
-msgstr ""
-
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Also write a .glb"
 msgstr ""
@@ -10796,10 +10792,6 @@ msgstr ""
 
 #: src/scenario/extensions.ts
 msgid "an entry with no type name"
-msgstr ""
-
-#: src/mapconv/pages/components/MapSize.tsx
-msgid "an even number of map size units"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -18175,6 +18167,10 @@ msgstr ""
 msgid "Deepest sea"
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Deepest sea must be more than 0."
+msgstr ""
+
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 msgid "default"
 msgstr ""
@@ -20160,18 +20156,14 @@ msgstr ""
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "elmos"
-msgstr ""
-
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "elmos above the sea"
+msgid "elmos"
 msgstr ""
 
-#: src/mapconv/pages/components/GeneratedLand.tsx
-msgid "elmos below the sea"
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "elmos above the sea"
 msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -22130,6 +22122,10 @@ msgstr ""
 msgid "Folder name"
 msgstr ""
 
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Folder of the installed game"
+msgstr ""
+
 #: src/profile/health.ts
 msgid "Folder writability not checked"
 msgstr ""
@@ -22860,7 +22856,6 @@ msgid "Game filter regex is invalid"
 msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "Game folder"
 msgstr ""
@@ -23530,6 +23525,10 @@ msgstr ""
 msgid "Ground height"
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Ground height must be more than 0."
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 msgid "Ground mark depth"
 msgstr ""
@@ -23883,12 +23882,20 @@ msgstr ""
 msgid "Height must be above 0."
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Height must be an even number, 2 or more."
+msgstr ""
+
 #: src/conquest/mapEditor/MapSettings.tsx
 msgid "Height scale"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "heightmap"
+msgstr ""
+
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
+msgid "Heightmap"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -24082,6 +24089,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "Highest ground"
+msgstr ""
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Highest ground must be more than 0."
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -35489,8 +35500,16 @@ msgstr ""
 msgid "Pick a key to see what it does."
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Pick a location."
+msgstr ""
+
 #: src/placement/BlueprintOnMap.tsx
 msgid "Pick a map to see which of this layout's buildings the ground would take. The layout is not changed by anything you do here."
+msgstr ""
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Pick a map."
 msgstr ""
 
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -35507,6 +35526,10 @@ msgstr ""
 
 #: src/scenario/pages/components/GroupControls.tsx
 msgid "Pick a target"
+msgstr ""
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Pick a texture."
 msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -35584,6 +35607,10 @@ msgstr ""
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 msgid "Pick the layouts to put in one file. Coilbox writes them into a game's own blueprints file, where the game's own widget reads them, or out to a file you can post for somebody else to open. A layout the file already holds under the same name replaces that entry where it stands, and the file is copied before anything is written to it."
+msgstr ""
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Pick the Total Annihilation or TA: Kingdoms folder."
 msgstr ""
 
 #: src/home/zones/Greeting.tsx
@@ -40934,6 +40961,10 @@ msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 msgid "Seed accounts before the timed phase (register)"
+msgstr ""
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Seed must be a whole number, 0 or more."
 msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
@@ -47147,10 +47178,6 @@ msgstr ""
 msgid "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
 msgstr ""
 
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "the map's colour image · each side a multiple of 1024px"
-msgstr ""
-
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's colour is still loading. Try again."
 msgstr ""
@@ -47629,10 +47656,6 @@ msgstr ""
 #. placeholder {0}: check.key
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "The project already has an effect called {0}."
-msgstr ""
-
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "the project folder is made inside this one"
 msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -49724,6 +49747,10 @@ msgstr ""
 msgid "This picture is {0} by {1} pixels. Check it is the vent mark you meant to pick."
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "This picture is {width} × {height}px. Each side must be a multiple of {SIDE}px, such as {nearWidth} × {nearHeight}px."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "This picture is in a format coilbox cannot draw. The game can still read it."
 msgstr ""
@@ -51361,6 +51388,10 @@ msgstr ""
 msgid "Type /save and a name in a game's chat to save it."
 msgstr ""
 
+#: src/mapconv/newProjectChecks.ts
+msgid "Type a map name."
+msgstr ""
+
 #: src/campaign/pages/components/MissionPositionField.tsx
 msgid "Type a position and press Enter"
 msgstr ""
@@ -51849,6 +51880,10 @@ msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 msgid "Unit volume"
+msgstr ""
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "units"
 msgstr ""
 
 #: src/content/index.ts
@@ -53894,10 +53929,6 @@ msgstr ""
 msgid "where to build it"
 msgstr ""
 
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "where Total Annihilation or TA: Kingdoms is installed"
-msgstr ""
-
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/replayEventLayers.ts
 msgid "Where units died"
@@ -54200,6 +54231,10 @@ msgstr ""
 
 #: src/lego/wedgeShape.ts
 msgid "Width must be above 0."
+msgstr ""
+
+#: src/mapconv/newProjectChecks.ts
+msgid "Width must be an even number, 2 or more."
 msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
