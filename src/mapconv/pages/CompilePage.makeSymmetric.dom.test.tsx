@@ -268,9 +268,51 @@ describe("Make symmetric", () => {
       }),
     );
     expect(draft()?.noclampFor).toBe("/m/height-sym.png");
+    // The height is a step of its own.
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     fireEvent.keyDown(window, { key: "z", ctrlKey: true });
     await waitFor(() => expect(draft()?.noclampFor).toBe("/m/heightmap.png"));
     expect(draft()?.advanced.noclamp).toBe(true);
+  });
+
+  it("takes back what is typed since before it takes back the copies", async () => {
+    m.images.mockResolvedValue({
+      files: ["/m/texture-sym.png", "/m/metalmap-sym.png", "/m/height-sym.png"],
+    });
+    await preview({ minh: "0", maxh: "150" });
+    fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+    await waitFor(() => expect(m.view.texturePath).toBe("/m/texture-sym.png"));
+    fireEvent.click(screen.getByRole("button", { name: "Terrain" }));
+    fireEvent.click(screen.getByRole("button", { name: "Compression tuning" }));
+    const type = (name: RegExp, value: string) =>
+      fireEvent.change(screen.getByRole("spinbutton", { name }), {
+        target: { value },
+      });
+    type(/Max height/, "16");
+    type(/Max height/, "160");
+    type(/Min height/, "-5");
+    // Make symmetric changes no such field, so its undo leaves this one alone.
+    type(/Threshold/, "0.5");
+    const has = (heightmap: string, minh: string, maxh: string) =>
+      waitFor(() =>
+        expect(draft()?.advanced).toMatchObject({
+          heightmap,
+          minh,
+          maxh,
+          th: "0.5",
+        }),
+      );
+    const press = (shiftKey: boolean) =>
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true, shiftKey });
+    await has("/m/height-sym.png", "-5", "160");
+    press(false);
+    await has("/m/height-sym.png", "0", "160");
+    press(false);
+    await has("/m/height-sym.png", "0", "150");
+    press(false);
+    await has("/m/heightmap.png", "0", "150");
+    for (let n = 0; n < 3; n++) press(true);
+    await has("/m/height-sym.png", "-5", "160");
   });
 
   it("mirrors a features file as a list of places", async () => {
