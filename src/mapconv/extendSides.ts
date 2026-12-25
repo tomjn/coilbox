@@ -10,6 +10,7 @@ import type { PlacedCopy } from "./placedCopies";
 import { type Resized, resizedBy } from "./resizePlaced";
 import { eachSide, type Side, UNIT } from "./resizeSides";
 import type { Symmetry } from "./symmetry";
+import { STEP, TILE_GRID } from "./tileGround";
 import { HALF_TURN, NORTH_TO_SOUTH, UNTURNED, WEST_TO_EAST } from "./tileTurn";
 
 export const EXTENSION_WAYS: readonly ExtensionWay[] = [
@@ -133,32 +134,31 @@ type AnyCopy = ExtensionCopy<Side> | null;
 const isBefore = (copy: AnyCopy) =>
   copy?.side === "west" || copy?.side === "north";
 
-/** The lines where the copies begin, over the whole of the new map, in elmos from the north
- *  west corner of the map as it is. */
-export function copyStarts(
-  extension: Extension,
-  size: MapSides,
-): [MapPoint, MapPoint][] {
+/** The new ground between the map and its copies, no part of it twice, in elmos from the
+ *  north west corner of the map as it is. */
+export function gapAreas(extension: Extension, size: MapSides): MapPart[] {
   const { across, down } = extension;
-  const { by, to } = extended(extension, size).resized;
-  const starts = (copy: ExtensionCopy<Side>, length: number) =>
-    isBefore(copy) ? -copy.gap * UNIT : length + copy.gap * UNIT;
-  const lines: [MapPoint, MapPoint][] = [];
-  if (across) {
-    const x = starts(across, size.width);
-    lines.push([
-      { x, z: -by.z },
-      { x, z: to.height - by.z },
-    ]);
-  }
+  const { resized, own, copies } = extended(extension, size);
+  const { by, to } = resized;
+  const start = (copy: ExtensionCopy<Side>, length: number) =>
+    isBefore(copy) ? -copy.gap * UNIT : length;
+  const areas: MapPart[] = [];
+  if (across)
+    areas.push({
+      ...{ x: start(across, size.width), z: -by.z },
+      ...{ width: across.gap * UNIT, height: to.height },
+    });
   if (down) {
-    const z = starts(down, size.height);
-    lines.push([
-      { x: -by.x, z },
-      { x: to.width - by.x, z },
-    ]);
+    const columns = new Set(
+      [own, ...copies.map(({ part }) => part)].map((part) => part.x),
+    );
+    for (const x of columns)
+      areas.push({
+        ...{ x: x - by.x, z: start(down, size.height) },
+        ...{ width: size.width, height: down.gap * UNIT },
+      });
   }
-  return lines;
+  return areas.filter(({ width, height }) => width > 0 && height > 0);
 }
 
 /** A place along one direction of the old map, before it is turned round. */
@@ -218,4 +218,64 @@ export function extendedHeight(
   const row = (b: Spot) =>
     mix(ground(x.ends[0], b), ground(x.ends[1], b), x.share);
   return mix(row(z.ends[0]), row(z.ends[1]), z.share);
+}
+
+/** A piece of a line where a copy lies against the map with no gap. */
+export interface EdgeStep {
+  from: MapPoint;
+  to: MapPoint;
+  /** The largest difference in height across it, in elmos. */
+  height: number;
+}
+
+/** Far enough over the edge to be on the copy, in elmos. */
+const OVER = 1e-6;
+
+/** How far the ground steps along each edge that has no gap, for every square that a terrain
+ *  tile can lie on. Places are in elmos from the north west corner of the map as it is. */
+export function edgeSteps(
+  extension: Extension,
+  size: MapSides,
+  groundAt: (at: MapPoint) => number,
+): EdgeStep[] {
+  const { by, to } = extended(extension, size).resized;
+  const heightAt = (at: MapPoint) =>
+    extendedHeight(at, extension, size, groundAt);
+  const along = (
+    copy: ExtensionCopy<Side> | null,
+    edge: number,
+    start: number,
+    length: number,
+    place: (across: number, along: number) => MapPoint,
+  ): EdgeStep[] => {
+    if (!copy || copy.gap > 0) return [];
+    const line = isBefore(copy) ? 0 : edge;
+    const over = isBefore(copy) ? -OVER : OVER;
+    return Array.from({ length: length / TILE_GRID }, (_, n) => {
+      const from = start + n * TILE_GRID;
+      let height = 0;
+      for (let at = from; at <= from + TILE_GRID; at += STEP)
+        height = Math.max(
+          height,
+          Math.abs(
+            heightAt(place(line, at)) - heightAt(place(line + over, at)),
+          ),
+        );
+      return {
+        from: place(line, from),
+        to: place(line, from + TILE_GRID),
+        height,
+      };
+    });
+  };
+  return [
+    ...along(extension.across, size.width, -by.z, to.height, (x, z) => ({
+      x,
+      z,
+    })),
+    ...along(extension.down, size.height, -by.x, to.width, (z, x) => ({
+      x,
+      z,
+    })),
+  ];
 }

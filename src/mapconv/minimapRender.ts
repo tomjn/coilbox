@@ -19,6 +19,8 @@ export const MINIMAP_SIDE = 1024;
 
 /** The name the preview gives its water, which the minimap keeps. */
 export const WATER_NAME = "map-water";
+/** The copies of the map that Map size draws before they are made. */
+export const COPIES_NAME = "map-copies";
 
 /** How long a feature model's textures are waited for, as a unit render waits
  *  for its own (`renderTop.ts`). */

@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import type { NewGround } from "../../bindings";
 import { MOST_TEAMS } from "../../extendPlaced";
 import type { Lost } from "../../resizePlaced";
-import { SIDES, type Side, UNIT, unitsOf } from "../../resizeSides";
+import { SIDES, type Side, unitsOf } from "../../resizeSides";
 import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
 import type { GroundFields, MapResize } from "../../useMapResize";
@@ -238,6 +238,7 @@ export function MapSizeSection({
   minimap,
   lost,
   copyNotes,
+  edgesApart,
   disabled,
   whyNot,
   onApply,
@@ -250,6 +251,8 @@ export function MapSizeSection({
   lost: Lost;
   /** What to know about the copy that is chosen, or null for none. */
   copyNotes: CopyNotes | null;
+  /** How many places along the edges of the copy step from one height to another. */
+  edgesApart: number;
   disabled: boolean;
   /** What is missing for the size to be changed. */
   whyNot?: string;
@@ -269,12 +272,6 @@ export function MapSizeSection({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        <Trans>
-          Add ground at the sides of the map, or cut ground off. What you have
-          placed stays where it is on the ground.
-        </Trans>
-      </p>
       {whyNot && <p className="text-sm">{whyNot}</p>}
       <NewGroundField extend={extend} disabled={off} />
       {extend.on && (
@@ -326,12 +323,6 @@ export function MapSizeSection({
               </Field>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">
-            <Trans>
-              One unit is {UNIT} elmos. Type a minus to cut ground off, such as
-              -2.
-            </Trans>
-          </p>
         </fieldset>
       )}
       {!extend.on && !resize.added && (
@@ -369,6 +360,16 @@ export function MapSizeSection({
         <SizeWarning width={next.width} height={next.height} />
       )}
       {changes && next && <LostNotice lost={lost} />}
+      {edgesApart > 0 && (
+        <Notice>
+          <p>
+            {plural(edgesApart, {
+              one: "The edges differ in # place.",
+              other: "The edges differ in # places.",
+            })}
+          </p>
+        </Notice>
+      )}
       {copyNotes && <CopyNotices notes={copyNotes} />}
       {growing.length > 0 && (
         <>
@@ -426,10 +427,7 @@ export function MapSizeSection({
               {resize.suggestError}
             </p>
           )}
-          <Field
-            label={t`Width of the slope`}
-            hint={t`elmos from the old ground to the height of the new ground`}
-          >
+          <Field label={t`Width of the slope`} hint={t`elmos`}>
             <Input
               type="number"
               min={0}

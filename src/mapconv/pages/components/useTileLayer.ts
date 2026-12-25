@@ -90,7 +90,7 @@ function outline(
 const SAMPLE = 8;
 
 /** The corners of a line along the ground, two for each piece. */
-function alongGround(
+export function alongGround(
   { from, to }: GroundLines["lines"][number],
   place: (at: MapPoint) => number[],
 ): number[] {
@@ -105,7 +105,6 @@ function alongGround(
   return points.slice(1).flatMap((point, n) => [...points[n], ...point]);
 }
 
-/** Lines over everything else in the scene. */
 /** Lines over the ground, two corners for each. */
 export function lineOver(
   handle: MapScene3D,

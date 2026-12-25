@@ -272,6 +272,12 @@ export function useMapResize({
   const addedKey = JSON.stringify(
     changes && !nothingLeft && open ? added : null,
   );
+  // Text that does not read is on its way to a size, so it is not empty.
+  const cleared =
+    !open ||
+    (extend.on
+      ? !extend.across.side && !extend.down.side
+      : level !== null && !changes);
   const shownExtension = open ? extension : null;
   const heightsKey = JSON.stringify(
     eachSide((side) => ground[side]?.height ?? null),
@@ -324,6 +330,8 @@ export function useMapResize({
     write,
     cancel: stop,
     outline,
+    /** Whether no other size is asked for, or the panel is closed. */
+    cleared,
     /** Empties what was typed, once it is done. */
     reset: () => {
       setTyped(EMPTY);

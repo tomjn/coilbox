@@ -84,8 +84,8 @@ const NO_JOINS: Join[] = [];
 
 /** The lines on the ground: a join that does not fit, one that nearly does, and the place
  *  the author has marked. */
-const POOR = 0xff2d95;
-const NEARLY = 0xfacc15;
+export const POOR = 0xff2d95;
+export const NEARLY = 0xfacc15;
 const MARK = 0x67e8f9;
 
 /** Where a tile stands, by its north west corner. */
