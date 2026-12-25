@@ -40,6 +40,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use mlua::chunk::ChunkMode;
 use mlua::{Lua, LuaSerdeExt, Value};
 use serde::de::DeserializeOwned;
 
@@ -114,6 +115,26 @@ impl SpringLua {
     /// The VFS root this VM resolves against.
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    /// Cap how much memory this VM may hold. Lua that asks for more fails with
+    /// an error.
+    pub fn set_memory_limit(&self, bytes: usize) -> Result<()> {
+        self.lua.set_memory_limit(bytes).map(|_| ())
+    }
+
+    /// Whether `src` is valid Lua, without running any of it. The error is
+    /// Lua's own, with the line in `src` it is about.
+    ///
+    /// Only takes source text. Lua also loads compiled chunks, and Lua 5.1
+    /// does not check that one is sound.
+    pub fn check_syntax(&self, src: &str, name: &str) -> Result<()> {
+        self.lua
+            .load(src)
+            .set_name(name)
+            .set_mode(ChunkMode::Text)
+            .into_function()
+            .map(|_| ())
     }
 
     /// Install the engine's `Game` table with the map constants a map or game

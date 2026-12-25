@@ -333,3 +333,43 @@ fn set_game_puts_the_map_constants_on_game() {
         serde_json::json!({ "name": "Dockside v2", "half": 3584, "z": 6144 })
     );
 }
+
+#[test]
+fn a_syntax_check_runs_nothing() {
+    let lua = SpringLua::new(fixture("selfcontained")).unwrap();
+    lua.check_syntax("ran = true", "assignment").unwrap();
+    let out = lua
+        .eval_value_raw("return { ran = ran ~= nil }", "after")
+        .unwrap();
+    assert_eq!(out["ran"], serde_json::json!(false));
+}
+
+#[test]
+fn a_syntax_error_names_the_file_and_its_line() {
+    let lua = SpringLua::new(fixture("selfcontained")).unwrap();
+    let error = lua
+        .check_syntax("local x = 1\nlocal = 2", "units/a.lua")
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("units/a.lua"), "{error}");
+    assert!(error.contains(":2:"), "{error}");
+}
+
+#[test]
+fn a_syntax_check_takes_only_source_text() {
+    let lua = SpringLua::new(fixture("selfcontained")).unwrap();
+    let error = lua
+        .check_syntax("\u{1b}Lua", "compiled")
+        .unwrap_err()
+        .to_string();
+    assert!(error.contains("binary"), "{error}");
+}
+
+#[test]
+fn a_vm_over_its_memory_limit_fails_with_an_error() {
+    let lua = SpringLua::new(fixture("selfcontained")).unwrap();
+    let src = "return { text = string.rep('a', 4000000) }";
+    lua.eval_value_raw(src, "no limit").unwrap();
+    lua.set_memory_limit(2_000_000).unwrap();
+    assert!(lua.eval_value_raw(src, "limited").is_err());
+}
