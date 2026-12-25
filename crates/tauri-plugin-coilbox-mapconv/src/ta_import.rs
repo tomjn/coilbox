@@ -581,14 +581,14 @@ pub fn import<'a>(
     };
     let mut read_map = Map::read(&read(&files, map)?).map_err(|e| format!("{map}: {e}"))?;
     let defs = ta_place::feature_defs(&files)?;
-    ta_overlap::keep_shown(&mut read_map, &defs);
+    let ota = ota(&files, map);
+    ta_overlap::settle(&mut read_map, &defs, ota.as_ref());
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
     let reader = |path: &str| files.read(path);
     let mut ground = CorrectedGround::new(&read_map, &reader, GroundOptions::default())
         .map_err(|e| format!("{map}: {e}"))?;
     let fitted = fitted(width, height, ground.north_strip(), choice)?;
     check_picture_size((fitted.across.size as u32, fitted.down.size as u32))?;
-    let ota = ota(&files, map);
     let world = world(&files, ota.as_ref(), &read_map, &defs);
     let mut arts = ta_marks::read(&files, &read_map, &world, &defs);
     let mut places = ta_place::places(&read_map, &defs, &arts, ota.as_ref(), &fitted);
@@ -757,8 +757,9 @@ pub fn scenery<'a>(
     let (width, height) = (read_map.width / 2 * TILE, read_map.height / 2 * TILE);
     let fitted = fitted(width, height, read_map.north_strip(), choice)?;
     let defs = ta_place::feature_defs(&files)?;
-    ta_overlap::keep_shown(&mut read_map, &defs);
-    let world = world(&files, ota(&files, map).as_ref(), &read_map, &defs);
+    let ota = ota(&files, map);
+    ta_overlap::settle(&mut read_map, &defs, ota.as_ref());
+    let world = world(&files, ota.as_ref(), &read_map, &defs);
     let mut found = ta_place::scenery(&read_map, &defs, &fitted);
     let mut placed: Vec<BTreeMap<&str, usize>> = vec![BTreeMap::new(); found.kinds.len()];
     for at in &found.places {
@@ -2850,7 +2851,8 @@ pub(crate) mod tests {
         let stamped = image::open(stamped).unwrap().into_rgb8();
 
         let mut map = Map::read(&read(&files, path).unwrap()).unwrap();
-        ta_overlap::keep_shown(&mut map, &ta_place::feature_defs(&files).unwrap());
+        let defs = ta_place::feature_defs(&files).unwrap();
+        ta_overlap::settle(&mut map, &defs, ota(&files, path).as_ref());
         let (width, height) = (map.width / 2 * TILE, map.height / 2 * TILE);
         let fitted = fitted(width, height, map.north_strip(), Fit::Pad).unwrap();
         // The same picture from TA's frames, on the import's own ground.
