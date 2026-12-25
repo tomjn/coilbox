@@ -1465,6 +1465,7 @@ describe("matching the map to its tiles", () => {
         set: "lava",
         settings: LAVA,
         uncrossable: 2,
+        madeType: true,
       }),
     );
     expect(m.view.appearance.waterAlpha).toBe(1.1);
