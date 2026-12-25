@@ -9,13 +9,13 @@ use crate::test_dir::temp_dir;
 use crate::tile_ground::tests as tiles;
 
 /// The side of the test map in elmos, and in height samples.
-const SIDE: u32 = 1024;
-const SAMPLES: u32 = SIDE / 8 + 1;
+pub(super) const SIDE: u32 = 1024;
+pub(super) const SAMPLES: u32 = SIDE / 8 + 1;
 
 const GREEN: [u8; 3] = [10, 200, 30];
 
 /// A map with ground from 0 to 100 elmos, which `texture.png` and `heightmap.png` are of.
-fn map(folder: &Path, noclamp: bool) -> Map {
+pub(super) fn map(folder: &Path, noclamp: bool) -> Map {
     serde_json::from_value(json!({
         "folder": folder,
         "texture": folder.join("texture.png"),
@@ -45,14 +45,15 @@ fn change(add: [i32; 4], height: f64, ease: f64) -> Change {
         },
         ease,
         others: BTreeMap::new(),
+        copy: None,
     }
 }
 
-fn run(map: &Map, change: &Change) -> Grown {
+pub(super) fn run(map: &Map, change: &Change) -> Grown {
     write(map, change, &Cancel::default(), &|_| {}).unwrap()
 }
 
-fn words_of(grown: &Grown) -> Words {
+pub(super) fn words_of(grown: &Grown) -> Words {
     image::open(&grown.files[&Kind::Heightmap])
         .unwrap()
         .into_luma16()
@@ -67,7 +68,7 @@ fn old_part(grown: &Grown, add: [i32; 4]) -> Vec<u16> {
         .into_raw()
 }
 
-fn names(folder: &Path) -> Vec<String> {
+pub(super) fn names(folder: &Path) -> Vec<String> {
     let mut names: Vec<_> = fs::read_dir(folder)
         .unwrap()
         .map(|e| e.unwrap().file_name().into_string().unwrap())
@@ -456,7 +457,7 @@ fn each_kind_of_picture_stays_that_kind() {
             },
             ..Default::default()
         };
-        let read = Picture::read(&path, Kind::Texture, size, &ground).unwrap();
+        let read = Picture::read(&path, Kind::Texture, size, true).unwrap();
         let mut to = change([2, 0, 0, 0], 0.0, 0.0);
         to.ground = ground;
         let out = folder.join("out.png");
