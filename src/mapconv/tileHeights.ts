@@ -59,6 +59,59 @@ function heightAt(
   );
 }
 
+/** What is known of a relief, wherever its tiles are. A tile has one for each way it lies. */
+interface Known {
+  /** Tells it from the others. */
+  id: number;
+  /** For each of its squares, by number, the edge heights lower than the ground just
+   *  inside, from the lowest. They are above the relief's own lowest. */
+  trenches: Map<number, number[]>;
+}
+
+const known = new WeakMap<TileRelief, Known>();
+let lastId = 0;
+
+function knownOf(relief: TileRelief): Known {
+  let found = known.get(relief);
+  if (!found) {
+    found = { id: ++lastId, trenches: new Map() };
+    known.set(relief, found);
+  }
+  return found;
+}
+
+/** How many of the trenches at the edge of a tile's square are under the map's water, and
+ *  so filled for blending. */
+function wetTrenches(tile: LaidTile, column: number, row: number): number {
+  const { relief, height } = tile;
+  const { columns, lowest } = relief;
+  const { trenches } = knownOf(relief);
+  const square = row * columns + column;
+  let own = trenches.get(square);
+  if (!own) {
+    const above = { ...tile, height: 0, relief: { ...relief, lowest: 0 } };
+    above.relief.highest = relief.highest - lowest;
+    const { corners, sides } = heightEdge(
+      (x, z) => heightAt(above, column * STEP + x, row * STEP + z),
+      STEP,
+    );
+    own = [...corners, ...sides.flat()]
+      .filter((point) => point.own[0] < point.inside)
+      .map((point) => point.own[0])
+      .sort((a, b) => a - b);
+    trenches.set(square, own);
+  }
+  let low = 0;
+  let high = own.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    // Added up as `heightAt` does, or one level with the water could be on its other side.
+    if (height + lowest + own[middle] < 0) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 /** The places of the samples along a side of a square. */
 const SAMPLES = Array.from({ length: STEP + 1 }, (_, n) => n * 8);
 
@@ -87,13 +140,20 @@ export class TileHeights {
    *  update. */
   private edges = new Map<number, TileEdge>();
   private amounts = new Map<number, Amounts | null>();
+  /** The amounts that the last update used, by what they are made from. Most of a filled
+   *  map is alike, and nearly all of it stays alike when every tile is raised. */
+  private remembered = new Map<string, Amounts | null>();
+  private used = new Map<string, Amounts | null>();
 
   /** `author` is the ground under the tiles, as the compile writes it, and `blend` how far
-   *  their joins are blended. */
+   *  their joins are blended. `before` is what had the heights until now, because the sea
+   *  level moves the author's ground at each step too. */
   constructor(
     private readonly author: Heights,
     private readonly blend: BlendWidth,
+    before?: TileHeights,
   ) {
+    if (before?.blend === blend) this.remembered = before.remembered;
     this.across = (author.width - 1) / STEP;
     this.down = (author.height - 1) / STEP;
     this.elmos = new Float32Array(author.words.length);
@@ -124,6 +184,8 @@ export class TileHeights {
     this.layLines(changed);
     this.edges.clear();
     this.amounts.clear();
+    this.remembered = this.used;
+    this.used = new Map();
     fillTrenches(owners, this.elmos, changed);
     this.measure(changed);
     this.result = this.words(changed);
@@ -197,16 +259,52 @@ export class TileHeights {
   private added(square: number): Amounts | null {
     let amounts = this.amounts.get(square);
     if (amounts === undefined) {
-      const { squares } = this.owners;
-      const around = nearSquares(this.owners, square).map((at) => {
-        if (at === null) return "off";
-        const tile = squares[at];
-        return tile === NO_TILE ? "ground" : { tile, edge: this.edge(at) };
-      });
-      amounts = blendAmounts(around, this.blend, allOf, SAMPLES);
+      const near = nearSquares(this.owners, square);
+      const key = this.keyOf(near);
+      // Null is an answer too, that there is nothing to add.
+      amounts = this.used.get(key);
+      if (amounts === undefined) amounts = this.remembered.get(key);
+      if (amounts === undefined) amounts = this.workOut(near);
+      this.used.set(key, amounts);
       this.amounts.set(square, amounts);
     }
     return amounts;
+  }
+
+  private workOut(near: readonly (number | null)[]): Amounts | null {
+    const around = near.map((at) => {
+      if (at === null) return "off";
+      const tile = this.owners.squares[at];
+      return tile === NO_TILE ? "ground" : { tile, edge: this.edge(at) };
+    });
+    return blendAmounts(around, this.blend, allOf, SAMPLES);
+  }
+
+  /** All that the amounts in the middle one of these nine squares are made from: which
+   *  square of which relief each shows, which of them are one tile, how high they are from
+   *  each other, and which of their trenches are filled. */
+  private keyOf(near: readonly (number | null)[]): string {
+    const { across, squares } = this.owners;
+    const base = this.tiles[squares[near[4] ?? 0]].height;
+    const tiles: number[] = [];
+    let key = "";
+    for (const at of near) {
+      const number = at === null ? NO_TILE : squares[at];
+      if (at === null || number === NO_TILE) {
+        key += at === null ? "off|" : "ground|";
+        continue;
+      }
+      let same = tiles.indexOf(number);
+      if (same < 0) same = tiles.push(number) - 1;
+      const tile = this.tiles[number];
+      const column = (at % across) - tile.x / TILE_GRID;
+      const row = Math.floor(at / across) - tile.z / TILE_GRID;
+      // Without the digits that raising both leaves behind.
+      const higher = Math.round((tile.height - base) * 1e6);
+      const wet = wetTrenches(tile, column, row);
+      key += `${same} ${knownOf(tile.relief).id} ${column} ${row} ${higher} ${wet}|`;
+    }
+    return key;
   }
 
   /** Calls `each` with every sample of a square, its edges included. */

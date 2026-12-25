@@ -235,6 +235,35 @@ describe("an update", () => {
     },
   );
 
+  it.each<BlendWidth>([32, 64])(
+    "is right as the sea goes over trenches, blended over %i",
+    (blend) => {
+      // Their edges are lower than the ground inside, some by more than others.
+      const pit = relief(256, -30, 30);
+      const { columns } = pit;
+      pit.words.forEach((word, at) => {
+        const [x, z] = [at % columns, Math.floor(at / columns)];
+        const edge = x === 0 || z === 0 || x === columns - 1 || z === x;
+        if (edge) pit.words[at] = word / 3;
+      });
+      const at = (height: number) => [
+        lay(pit, 0, 0, height),
+        lay(hill, 256, 0, height + 0.1),
+        lay(pit, 128, 256, height + 7),
+        lay(pit, 640, 0, height),
+        lay(flat, 384, 384, height),
+        lay(flat, 640, 256, height),
+      ];
+      let last: TileHeights | undefined;
+      for (const height of [35, 24.7, 11, 3.3, -4, -17.9, -40, 11]) {
+        // The author's ground moves too, so there is a new one each time.
+        const ground = author(height - 60, height + 40);
+        last = new TileHeights(ground, blend, last);
+        same(last.update(at(height)), fresh(ground, at(height), blend));
+      }
+    },
+  );
+
   it("answers the same object when nothing has moved", () => {
     const engine = new TileHeights(author(), 32);
     const first = engine.update([lay(hill, 0, 0, 40)]);
