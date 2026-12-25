@@ -16,6 +16,7 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use mlua::chunk::ChunkMode;
 use mlua::{Lua, Value, Variadic};
 
 /// VFS mode constants, as the engine pushes them (string values from
@@ -58,7 +59,10 @@ pub fn install(lua: &Lua, root: &Path, files: Arc<BTreeMap<PathBuf, String>>) ->
             let src = read(&f, &p)
                 .map_err(|e| mlua::Error::RuntimeError(format!("VFS.Include: {name}: {e}")))?;
             // env (args[1]) is ignored; chunks run in the shared sandbox.
-            lua.load(&src).set_name(&name).eval::<Value>()
+            lua.load(&src)
+                .set_name(&name)
+                .set_mode(ChunkMode::Text)
+                .eval::<Value>()
         })?,
     )?;
 
@@ -159,7 +163,8 @@ fn escape_err(who: &str, name: &str) -> mlua::Error {
     mlua::Error::RuntimeError(format!("{who}: path escapes VFS root: {name}"))
 }
 
-/// Resolve a VFS-relative path under `root`, rejecting any `..` traversal. A
+/// Resolve a VFS-relative path under `root`, rejecting any `..` traversal and
+/// any part with a colon, which names a drive or a file's stream on Windows. A
 /// leading `/` is treated as root-relative (Spring paths are VFS-relative, not
 /// absolute filesystem paths). Each segment is spelled the way the directory
 /// above it spells it, per [`resolve_case`].
@@ -169,6 +174,7 @@ fn resolve(root: &Path, rel: &str) -> Option<PathBuf> {
         match seg {
             "" | "." => continue,
             ".." => return None,
+            _ if seg.contains(':') => return None,
             _ => {
                 let found = same_name_ignoring_case(&p, OsStr::new(seg));
                 p.push(found.unwrap_or_else(|| OsString::from(seg)));
@@ -392,6 +398,18 @@ mod tests {
     #[test]
     fn traversal_is_still_refused() {
         assert_eq!(resolve(&fixtures(), "withinclude/../mapinfo.lua"), None);
+    }
+
+    #[test]
+    fn a_part_with_a_colon_is_refused() {
+        for path in ["D:/x", "D:x", "sub/D:/x", r"sub\D:\x", "mapinfo.lua:x"] {
+            assert_eq!(resolve(&fixtures(), path), None, "{path}");
+        }
+        let root = fixtures();
+        assert_eq!(
+            resolve(&root, r"withinclude\sub/extra.lua"),
+            Some(root.join("withinclude/sub/extra.lua"))
+        );
     }
 
     /// A listing is spelled by the caller down to the directory asked for, and

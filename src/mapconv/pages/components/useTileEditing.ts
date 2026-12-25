@@ -3,7 +3,8 @@
  * preview, while the Tiles tool is on (issue #6445). It follows `useFeatureEditing`.
  *
  * With a tile chosen in the tray, the pointer carries it and a click places it, also
- * over another. With none chosen, a click selects the tile there. A drag moves the tile
+ * over another. It stays in hand until Escape, or until tiles on the map are selected. With
+ * none chosen, a click selects the tile there. A drag moves the tile
  * it starts on, with the selection if that is in it, and a drag that starts on the
  * author's ground draws a box and selects the tiles whose middles are inside. With Shift
  * a drag always draws a box, because after a Fill no ground is left without a tile.

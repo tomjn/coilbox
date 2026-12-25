@@ -21,7 +21,7 @@
  *    Starting a project from it is a separate button the same way the paste
  *    drawer's own "Start a project from this" is, never the default.
  *
- * Cost is the other half of it: decoding runs Lua, and a battle room can
+ * Cost is the other half of it: decoding parses Lua, and a battle room can
  * re-render on every chat line and member change. `entriesKey` is a
  * serialisation of the tweak values themselves, so the effect that calls the
  * decode command only fires when those values actually change, not on every

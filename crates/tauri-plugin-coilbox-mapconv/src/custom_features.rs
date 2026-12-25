@@ -207,8 +207,11 @@ pub(crate) fn in_textures(value: &str) -> Option<&str> {
 }
 
 /// Whether `name` is a relative path that stays under the folder it is put in.
+/// None with a colon does, because a part such as `D:` is a drive on Windows once
+/// it is joined to a folder by itself.
 pub(crate) fn stays_inside(name: &str) -> bool {
     !name.is_empty()
+        && !name.contains(':')
         && Path::new(name)
             .components()
             .all(|c| matches!(c, Component::Normal(_)))
@@ -1095,6 +1098,23 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_name_stays_inside_its_folder() {
+        for name in ["rock.s3o", "rocks/small rock.s3o"] {
+            assert!(stays_inside(name), "{name}");
+        }
+        for name in [
+            "",
+            "../rock.s3o",
+            "a/../rock.s3o",
+            "/rock.s3o",
+            "D:rock.s3o",
+            "a/D:/rock.s3o",
+        ] {
+            assert!(!stays_inside(name), "{name}");
+        }
+    }
 
     fn dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(

@@ -40,6 +40,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use mlua::chunk::ChunkMode;
 use mlua::{Lua, LuaSerdeExt, Value};
 use serde::de::DeserializeOwned;
 
@@ -116,6 +117,26 @@ impl SpringLua {
         &self.root
     }
 
+    /// Cap how much memory this VM may hold. Lua that asks for more fails with
+    /// an error.
+    pub fn set_memory_limit(&self, bytes: usize) -> Result<()> {
+        self.lua.set_memory_limit(bytes).map(|_| ())
+    }
+
+    /// Whether `src` is valid Lua, without running any of it. The error is
+    /// Lua's own, with the line in `src` it is about.
+    ///
+    /// Only takes source text. Lua also loads compiled chunks, and Lua 5.1
+    /// does not check that one is sound.
+    pub fn check_syntax(&self, src: &str, name: &str) -> Result<()> {
+        self.lua
+            .load(src)
+            .set_name(name)
+            .set_mode(ChunkMode::Text)
+            .into_function()
+            .map(|_| ())
+    }
+
     /// Install the engine's `Game` table with the map constants a map or game
     /// file may read while it is evaluated. Only these three: anything else on
     /// `Game` reads as nil, as it does without this call.
@@ -174,7 +195,12 @@ impl SpringLua {
     /// the source did not come from an engine-config file whose casing the
     /// engine itself normalises.
     pub fn eval_value_raw(&self, src: &str, name: &str) -> Result<serde_json::Value> {
-        let chunk: Value = self.lua.load(src).set_name(name).eval()?;
+        let chunk: Value = self
+            .lua
+            .load(src)
+            .set_name(name)
+            .set_mode(ChunkMode::Text)
+            .eval()?;
         if chunk.is_nil() {
             return Err(Error::RuntimeError(format!(
                 "{name}: chunk did not return a value"
@@ -202,7 +228,12 @@ impl SpringLua {
     /// be applied to the result: pass `{ ... }`, not `return { ... }`.
     pub fn eval_expr_value(&self, expr: &str, name: &str) -> Result<serde_json::Value> {
         let src = format!("{STRING_KEYS}\nreturn __keys({expr})\n");
-        let chunk: Value = self.lua.load(&src).set_name(name).eval()?;
+        let chunk: Value = self
+            .lua
+            .load(&src)
+            .set_name(name)
+            .set_mode(ChunkMode::Text)
+            .eval()?;
         if chunk.is_nil() {
             return Err(Error::RuntimeError(format!(
                 "{name}: expression did not evaluate to a value"
@@ -214,7 +245,12 @@ impl SpringLua {
     /// Load + evaluate the chunk, require it to return a value, and apply
     /// `lowerkeys`. Shared by both eval entry points.
     fn eval_lowered(&self, src: &str, name: &str) -> Result<Value> {
-        let chunk: Value = self.lua.load(src).set_name(name).eval()?;
+        let chunk: Value = self
+            .lua
+            .load(src)
+            .set_name(name)
+            .set_mode(ChunkMode::Text)
+            .eval()?;
         if chunk.is_nil() {
             return Err(Error::RuntimeError(format!(
                 "{name}: chunk did not return a value"
