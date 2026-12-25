@@ -47,6 +47,10 @@ const isBeside = (
     { width: width + 2, height: height + 2 },
   );
 
+/** The copies from the bottom to the top. The one in the corner is under the other two, as
+ *  each of those is under the author's own, so that both sides of a join are stacked alike. */
+const stacked = <T>(layers: T[][]): T[] => layers.toReversed().flat();
+
 /** The document of the map with its copies beside it. */
 export function extendDoc(
   doc: MapDoc,
@@ -137,17 +141,14 @@ export function extendDoc(
 
   const { patches = [] } = moved;
   const shown = patches.filter((patch) => showsOn(patch, own));
-  const copiedPatches = copies.flatMap((copy) =>
+  const patchLayers = copies.map((copy) =>
     shown.map((patch) => ({
       ...foldedPatch(patch, copy.at, copy.way),
       id: crypto.randomUUID(),
     })),
   );
   notes.over.patches = shown.filter((patch, at) => {
-    const lies = [
-      patch,
-      ...copies.map((_, nth) => copiedPatches[nth * shown.length + at]),
-    ];
+    const lies = [patch, ...patchLayers.map((layer) => layer[at])];
     return reaches((nth, part) => showsOn(lies[nth], part));
   }).length;
 
@@ -178,7 +179,9 @@ export function extendDoc(
       ),
     }),
     startBoxes: withCopiedBoxes(moved.startBoxes),
-    ...(patches.length > 0 && { patches: [...copiedPatches, ...patches] }),
+    ...(patches.length > 0 && {
+      patches: [...stacked(patchLayers), ...patches],
+    }),
   };
 
   function withCopiedBoxes(boxes: readonly StartBox[]): StartBox[] {
@@ -220,7 +223,7 @@ export function extendDoc(
 
   if (tiles.length === 0) return { doc: next, notes };
   // The copies are in the document already, for the features that have their ids.
-  const wanted = [...layers.flat(), ...tiles];
+  const wanted = [...stacked(layers), ...tiles];
   return {
     doc: withTiles({ ...next, tiles: wanted }, wanted, { ...world, ...to }),
     notes,

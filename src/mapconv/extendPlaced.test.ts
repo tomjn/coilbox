@@ -543,6 +543,30 @@ describe("a map that is extended both ways", () => {
     ]);
   });
 
+  it("stacks what reaches over a join alike in the north and the south", () => {
+    const doc: MapDoc = {
+      ...emptyMapDoc(),
+      tiles: [tile("t1", 768, 256)],
+      patches: [patch("p", { x: 1000 })],
+    };
+    const extension = both(["east", "mirrored", 0], ["south", "mirrored", 2]);
+    const { doc: next } = extend(doc, extension);
+    const { copies } = extended(extension, SIZE);
+    const [, down] = copies;
+    // The top one in the north is the west's, and so is its copy in the south.
+    const inSouth = <T extends MapPoint>(all: T[] = []) =>
+      all.filter(({ z }) => z >= down.part.z);
+    const inNorth = <T extends MapPoint>(all: T[] = []) =>
+      all.filter(({ z }) => z < down.part.z);
+    for (const list of [next.tiles, next.patches] as MapPoint[][]) {
+      expect(inNorth(list)).toHaveLength(2);
+      expect(inSouth(list).map(({ x }) => x)).toEqual(
+        inNorth(list).map(({ x }) => x),
+      );
+    }
+    expect(next.patches?.at(-1)?.id).toBe("p");
+  });
+
   it("counts a tile once that lies on more than one other part", () => {
     const doc: MapDoc = {
       ...emptyMapDoc(),
