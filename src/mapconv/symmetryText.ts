@@ -13,6 +13,8 @@ export function symmetryLabel(symmetry: Symmetry): string {
       return t`Left to right`;
     case "northSouth":
       return t`Top to bottom`;
+    case "bothMirrors":
+      return t`Left to right and top to bottom`;
     case "diagonal":
       return t`Diagonal, top left to bottom right`;
     case "otherDiagonal":
@@ -33,6 +35,8 @@ export function symmetryNote(symmetry: Symmetry): string {
       return t`Mirror: left to right`;
     case "northSouth":
       return t`Mirror: top to bottom`;
+    case "bothMirrors":
+      return t`Mirror: left to right and top to bottom`;
     case "diagonal":
       return t`Mirror: top left to bottom right`;
     case "otherDiagonal":

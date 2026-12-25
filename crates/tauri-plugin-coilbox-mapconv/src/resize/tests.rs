@@ -45,7 +45,7 @@ fn change(add: [i32; 4], height: f64, ease: f64) -> Change {
         },
         ease,
         others: BTreeMap::new(),
-        copy: None,
+        copies: None,
     }
 }
 

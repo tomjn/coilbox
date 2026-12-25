@@ -92,7 +92,7 @@ export interface ResizeRun {
   added: Sides<number>;
   /** The link to the symmetry was off, so the map has none now. */
   endsSymmetry: boolean;
-  /** The copy of the map that was added in place of level ground. */
+  /** The copies of the map that were added in place of level ground. */
   extension: Extension | null;
 }
 
@@ -244,7 +244,7 @@ export function useMapResize({
           ground: eachSide((side) => ground[side] ?? nothing),
           ease: easeReads ? width : 0,
           others,
-          ...(extension && { copy: extension }),
+          ...(extension && { copies: extension }),
         },
         runId: id,
         onProgress,

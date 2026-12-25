@@ -22,6 +22,7 @@ use crate::tile_ground::{compiled, height_of, seen, Placed};
 use crate::{map_doc, metal_layout, patch_ground, placer, splat, ta_marks, Cancel};
 
 mod copies;
+mod layout;
 
 /// The folder in the project that the pictures are written to. A package leaves out names
 /// that start with a dot.
@@ -272,9 +273,9 @@ pub struct Change {
     ease: f64,
     /// The project's other files over the whole map.
     others: BTreeMap<Kind, PathBuf>,
-    /// The map again beside itself. `add`, `ground` and `ease` are not used with one.
+    /// The map again beside itself. `add`, `ground` and `ease` are not used with them.
     #[serde(default)]
-    copy: Option<copies::Extension>,
+    copies: Option<copies::Extension>,
 }
 
 impl Change {
@@ -367,13 +368,13 @@ fn write_files(
     let folder = map.folder.join(FOLDER);
     coilbox_portable::refuse_read_only(&map.folder)?;
     refuse_link(&folder)?;
-    if change.copy.is_none() {
+    if change.copies.is_none() {
         change.check()?;
     }
     let old = map.size()?;
-    let change = &match &change.copy {
-        Some(copy) => Change {
-            add: copy.add(old)?,
+    let change = &match &change.copies {
+        Some(copies) => Change {
+            add: copies.add(old)?,
             ..change.clone()
         },
         None => change.clone(),
@@ -408,7 +409,7 @@ fn write_files(
         ..map.placed()
     };
     // The gap beside a copy takes its colours from the ground as it is seen, too.
-    let edges = if change.copy.is_some_and(|copy| copy.gap > 0) && !tiles.tiles.is_empty() {
+    let edges = if change.copies.is_some_and(|copies| copies.has_gap()) && !tiles.tiles.is_empty() {
         let picture = crate::open_source(&map.texture)?;
         let edges = seen::edges(&tiles, picture, words.clone(), map.range(), cancel)?;
         Some(edges)
@@ -423,8 +424,8 @@ fn write_files(
         kept_samples(&seen, old, &cut, kept)
     };
     let words = kept_samples(&words, old, &cut, kept);
-    let grown = match &change.copy {
-        Some(copy) => copy.heights(&words, &seen, old, map.range()),
+    let grown = match &change.copies {
+        Some(copies) => copies.heights(&words, &seen, old, map.range()),
         None => grown_heights(&words, &seen, kept, map.range(), change),
     };
     let path = Kind::Heightmap.free_path(&folder, size);
@@ -457,13 +458,13 @@ fn write_files(
             let text = std::fs::read_to_string(source)
                 .map_err(|e| format!("could not read {}: {e}", source.display()))?;
             let mut moved = moved_features(&text, &change.add, old, size);
-            if let Some(copy) = &change.copy {
-                moved += &copy.features(&text, old, size);
+            if let Some(copies) = &change.copies {
+                moved += &copies.features(&text, old, size);
             }
             aside.write(root, &path, moved.as_bytes())?;
         } else {
             let edges = edges.as_ref().filter(|_| kind == Kind::Texture);
-            let coloured = match (&change.copy, edges) {
+            let coloured = match (&change.copies, edges) {
                 (Some(_), edges) => edges.is_some(),
                 (None, _) => !change.is_grey(),
             };
@@ -471,8 +472,8 @@ fn write_files(
             if kind == Kind::Texture {
                 check_space(&map.folder, size, picture.bytes)?;
             }
-            aside.add(root, &path, |file| match &change.copy {
-                Some(copy) => picture.write_copied(file, &path, kind, old, copy, edges, cancel),
+            aside.add(root, &path, |file| match &change.copies {
+                Some(copies) => picture.write_copied(file, &path, kind, old, copies, edges, cancel),
                 None => picture.write_grown(file, &path, kind, kept, change, cancel),
             })?;
         }

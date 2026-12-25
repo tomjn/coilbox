@@ -1671,10 +1671,16 @@ export type WholeMapFile =
 /** How the copy lies that a map is extended with. `turned` is by half a turn. */
 export type ExtensionWay = "mirrored" | "turned" | "repeated";
 
-/** The copy of itself that a map is extended with. */
+/** The copies of itself that a map is extended with, one or both. With both, the fourth part
+ *  of the new map is the one copy's way after the other's. */
 export interface Extension {
-  /** Where the copy goes. */
-  side: keyof Sides<unknown>;
+  across: ExtensionCopy<"west" | "east"> | null;
+  down: ExtensionCopy<"north" | "south"> | null;
+}
+
+/** A copy at one side of the map. */
+export interface ExtensionCopy<S extends keyof Sides<unknown>> {
+  side: S;
   way: ExtensionWay;
   /** The map size units between the map and its copy, an even number. */
   gap: number;
@@ -1694,8 +1700,8 @@ export interface GrownMap {
 /**
  * Write the map's files with ground added at its sides into `.ground/` in the project,
  * leaving the originals. `add` is in map size units, below 0 to cut ground off, and `ease` is how far the new ground
- * takes to reach its own height, in elmos. With `copy`, the map gets a copy of itself in place
- * of those three. `mcCancel` with the same `runId` stops it,
+ * takes to reach its own height, in elmos. With `copies`, the map gets copies of itself in
+ * place of those three. `mcCancel` with the same `runId` stops it,
  * leaving no file.
  */
 export const mcResizeImages = defineCommand<
@@ -1706,7 +1712,7 @@ export const mcResizeImages = defineCommand<
       ground: Sides<NewGround>;
       ease: number;
       others: Partial<Record<WholeMapFile, string>>;
-      copy?: Extension;
+      copies?: Extension;
     };
     runId: string;
     onProgress: Channel<MirrorProgress>;

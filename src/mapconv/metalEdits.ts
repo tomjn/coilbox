@@ -16,6 +16,7 @@
 
 import type { MapPoint, Mark, MetalSpot } from "./mapDoc";
 import { EXTRACTS_METAL, METAL_CELL } from "./metalSpots";
+import { copyWays, turnedCopy } from "./placedCopies";
 import { mirrored, mirroredMarks, type Symmetry } from "./symmetry";
 
 /** How far apart, in elmos, two positions can be and still be the same place. */
@@ -149,8 +150,8 @@ export function placeSpot(
 
 /**
  * Move the spot at `index` to `to`, held on the map, and its copies to where the
- * symmetry now puts them, each keeping its own amount. When the spot has
- * copies in one place and not the other, because it moved onto or off an axis,
+ * symmetry now puts them, each keeping its own amount and marks. When the spot has
+ * more copies in one place than in the other, because it moved onto or off an axis,
  * its old copies go and it gets the new ones, with its own amount and marks.
  */
 export function moveSpot(
@@ -170,8 +171,12 @@ export function moveSpot(
   );
   const extra: MetalSpot[] = [];
   if (found.length === copies.length) {
+    const { symmetry, worldWidth: w, worldHeight: h } = rule;
+    const from = copyWays(old, symmetry, w, h);
+    const to = copyWays(target, symmetry, w, h);
     found.forEach((at, i) => {
-      if (at !== null) next[at] = { ...spots[at], ...copies[i] };
+      if (at !== null)
+        next[at] = { ...turnedCopy(spots[at], from[i], to[i]), ...copies[i] };
     });
   } else {
     for (const at of found) if (at !== null) next[at] = null;

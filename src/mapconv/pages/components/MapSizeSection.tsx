@@ -13,13 +13,14 @@ import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
 import type { GroundFields, MapResize } from "../../useMapResize";
 import {
+  CopyMemory,
   type CopyNotes,
   CopyNotices,
   MapCopyFields,
   NewGroundField,
 } from "./MapCopyFields";
 import { ColourField } from "./MapinfoOptions";
-import { SizeWarning, tooManyUnits, validSide } from "./MapSize";
+import { SizeWarning, tooManyUnits, validSide, warnsOfMemory } from "./MapSize";
 import { Notice } from "./MapSizeNotice";
 
 /** How many files a notice names before it counts the rest. */
@@ -350,6 +351,13 @@ export function MapSizeSection({
             : t`The map is ${units.width} by ${units.height} units.`}
         </p>
       )}
+      {extend.on &&
+        changes &&
+        next &&
+        !tooLarge &&
+        !warnsOfMemory(next.width, next.height) && (
+          <CopyMemory width={next.width} height={next.height} />
+        )}
       {uneven && (
         <p role="alert" className="text-sm text-destructive">
           <Trans>

@@ -289,8 +289,8 @@ describe("NewProjectDrawer blank map", () => {
 
   it.each([
     ["64", "62", null],
-    ["66", "62", "33,792 by 31,744 pixels, which takes 3.2 GB"],
-    ["62", "66", "31,744 by 33,792 pixels, which takes 3.2 GB"],
+    ["66", "62", "33,792 by 31,744 pixels, which takes 4.3 GB"],
+    ["62", "66", "31,744 by 33,792 pixels, which takes 4.3 GB"],
   ])("warns above 64 only: %s by %s", async (width, height, says) => {
     openBlank();
     fireEvent.change(mapName(), { target: { value: "Big" } });

@@ -6,6 +6,7 @@ import {
   effective,
   mirrored,
   mirroredFeature,
+  mirroredMarks,
   SYMMETRIES,
   type Symmetry,
   usable,
@@ -272,5 +273,44 @@ describe("axisOf", () => {
         expect(mirrored(p, s, 1000, 1000)).toEqual([]);
       }
     }
+  });
+});
+
+describe("both mirrors at once", () => {
+  const W = 1000;
+  const H = 600;
+  it("gives three copies, and one of each where two land in one place", () => {
+    const at = (x: number, z: number) =>
+      mirrored({ x, z }, "bothMirrors", W, H).map((p) => [p.x, p.z]);
+    expect(at(100, 200)).toEqual([
+      [900, 200],
+      [100, 400],
+      [900, 400],
+    ]);
+    expect(at(500, 200)).toEqual([[500, 400]]);
+    expect(at(100, 300)).toEqual([[900, 300]]);
+    expect(at(500, 300)).toEqual([]);
+  });
+
+  it("keeps the headings and the marks in the order of the copies", () => {
+    const marks = [{ picture: "p", x: 5, z: 7 }];
+    const both = (x: number) => ({
+      rot: mirroredFeature({ x, z: 200, rot: 30 }, "bothMirrors", W, H).map(
+        (copy) => copy.rot,
+      ),
+      marks: mirroredMarks({ x, z: 200, marks }, "bothMirrors", W, H).map(
+        (all) => all?.map((mark) => [mark.x, mark.z]),
+      ),
+    });
+    expect(both(100)).toEqual({
+      rot: [330, 150, 210],
+      marks: [[[-5, 7]], [[5, -7]], [[-5, -7]]],
+    });
+    expect(both(500)).toEqual({ rot: [150], marks: [[[5, -7]]] });
+  });
+
+  it("works on any shape of map, and draws both axes", () => {
+    expect(usable("bothMirrors", W, H)).toBe(true);
+    expect(axisOf("bothMirrors", W, H).lines).toHaveLength(2);
   });
 });

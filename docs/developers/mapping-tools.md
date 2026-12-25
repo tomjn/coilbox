@@ -301,27 +301,35 @@ Terrain tiles do not grow. If you covered the map with Fill, use Fill again to c
 
 ### Extend the map with a copy of itself
 
-Map size can fill the new ground with the map that is already there. You can build one half of a map and get the other half from it. The copy takes the ground, the heights, the metal, type and grass maps, terrain tiles, patches, metal spots, start positions, start boxes, features and marks. Your map stays as it is beside the copy.
+Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, the metal, type and grass maps, terrain tiles, patches, metal spots, start positions, start boxes, features and marks. Your map stays as it is in one part of the new map.
 
 1. Open Map size and set New ground to Copy of the map.
-2. Choose the Side that the copy goes on.
-3. Choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff.
-4. Set the Gap between your map and the copy, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
-5. Look at the line on the stage. It goes round the new map, and another line shows where the copy begins.
+2. Under West or east, choose the Side that a copy goes on, or No copy. Do the same under North or south. With a copy both ways the new map has four parts. The one in the corner lies the one copy's way after the other's.
+3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff.
+4. For each copy, set the Gap between it and your map, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
+5. Look at the line on the stage. It goes round the new map, and another line shows where each copy begins.
 6. Select Apply.
 
 One undo takes all of it back. As with other changes of size, your own files are not changed, and you have to compile the map again.
 
-Apply sets Symmetry to match the new map: Left to right or Top to bottom for a mirrored copy, Half turn for a turned one, and None for a repeated one. Mirror what I place then works on both parts.
+Apply sets Symmetry to match the new map, and the panel says to what. Mirror what I place then works on all the parts.
 
-The start positions of the copy come after yours. On a map with 4 teams, team 5 is the copy of team 1. A start position that you added and left empty is taken out, because the engine reads no team after it. The engine reads no more than 255.
+- With one copy it is Left to right or Top to bottom for a mirrored copy, Half turn for a turned one, and None for a repeated one.
+- With two mirrored copies it is Left to right and top to bottom.
+- With one mirrored copy and another kind, it is that of the mirrored copy.
+- With one turned and one repeated copy it is Half turn.
+- With two turned or two repeated copies it is None.
+
+A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways. The panel gives the least memory that compiling the new map takes, such as 3.8 GB for 60 by 60 units. That is for its ground picture alone.
+
+The start positions of the copies come after yours, one copy of the map after another. On a map with 4 teams, team 5 is a copy of team 1, and with four parts so are teams 9 and 13. A start position that you added and left empty is taken out, because the engine reads no team after it. The engine reads no more than 255.
 
 The gap has no terrain tiles. Place some there yourself, add a patch, or use Fill.
 
 The panel tells you about these before you select Apply:
 
-- A tile or patch that reaches over the edge lies on the copy too, and its copy lies on your map, under your own tiles and patches. A gap of 2 leaves room for the part that reaches over.
-- A tile that coilbox cannot read, and whose size it does not know, has no copy unless you choose Repeated as it is.
+- A tile or patch that reaches over the edge lies on the part beside it too, and its copy lies on your map, under your own tiles and patches. A gap of 2 leaves room for the part that reaches over.
+- A tile that coilbox cannot read, and whose size it does not know, has no copy in a part that is mirrored or turned.
 - Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy. That is so for maps and tiles from Total Annihilation.
 
 With a gap of 0, a metal spot, feature, mark or start position on the edge itself is not doubled. What is off the map is not copied.
@@ -330,11 +338,11 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 ### Symmetry
 
-Pick the symmetry under Symmetry: Left to right, Top to bottom, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.
+Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.
 
-With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. Cut a tile takes only the square you drag.
+With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag.
 
-Make symmetric copies one side of the map onto the other. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
+Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
 ### The action bar
 

@@ -10,7 +10,7 @@ import { sideNames } from "./boxEdits";
 import type { MapDoc, MapPoint, Mark, StartBox } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { copiedThing, symmetryCopies } from "./placedCopies";
-import { copyFolds, mirrored, type Symmetry } from "./symmetry";
+import { copyFolds, mirrored, placesOf, type Symmetry } from "./symmetry";
 
 /** The sides, halves or quarters each kind can keep, the default first. */
 export function sidesOf(symmetry: Symmetry): readonly MirrorKeep[] {
@@ -27,6 +27,7 @@ export function sidesOf(symmetry: Symmetry): readonly MirrorKeep[] {
       return ["northWest", "southEast"];
     case "centre":
       return ["west", "east", "north", "south"];
+    case "bothMirrors":
     case "quarterTurn":
       return ["northWest", "northEast", "southEast", "southWest"];
   }
@@ -158,13 +159,12 @@ export function mirrorDoc(doc: MapDoc, rule: KeepRule): MapDoc {
     rule.worldWidth,
     rule.worldHeight,
   );
-  // One on the axis is its own copy.
   const copy = <T extends MapPoint & { rot?: number; marks?: Mark[] }>(
     thing: T,
   ): T[] =>
-    copies
-      .map((one) => copiedThing(thing, one))
-      .filter(({ x, z }) => x !== thing.x || z !== thing.z);
+    placesOf(thing, copies, (one) => one.at(thing)).map(({ fold }) =>
+      copiedThing(thing, fold),
+    );
   const next: MapDoc = {
     ...doc,
     metalSpots: mirroredList(doc.metalSpots, rule, copy),
