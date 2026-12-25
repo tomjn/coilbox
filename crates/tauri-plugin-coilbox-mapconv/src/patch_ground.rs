@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::thread;
 
-use image::{imageops, Rgba, RgbaImage};
+use image::{imageops, GrayImage, Rgba, RgbaImage};
 use serde::{Deserialize, Serialize};
 
 use crate::ground_picture::{Ground, SOLID};
@@ -21,13 +21,17 @@ use crate::sidecar::CompileOpts;
 use crate::ta_water::{Paint, Shows};
 use crate::tile_blend::fall;
 use crate::tile_ground::{compiled, SQUARE};
+use crate::tile_set;
 use crate::vent_mark::{inside, Sea};
-use crate::Cancel;
+use crate::{patch_heights, Cancel};
 
 /// The ground picture that Compile reads when there are patches, in the project's folder.
 pub const GROUND_FILE: &str = "coilbox-patches-ground.png";
 
-/// What that was made from, so an unchanged project does not write it again.
+/// The heightmap that Compile reads when a patch has heights.
+pub const HEIGHT_FILE: &str = "coilbox-patches-height.png";
+
+/// What the two were made from, so an unchanged project does not write them again.
 pub(crate) const RECORD_FILE: &str = "coilbox-patches.json";
 
 /// Raise this when the same project would give another file than before.
@@ -63,6 +67,15 @@ pub struct Patch {
     /// Whether it is mirrored from west to east, which is done before it is turned.
     #[serde(default)]
     pub mirror: bool,
+    /// The path of its heightmap in the project's folder. Without one the ground keeps its
+    /// height.
+    #[serde(default)]
+    pub heights: Option<String>,
+    /// How far above the water the darkest and the brightest of the heightmap are.
+    #[serde(default)]
+    pub low: Option<f64>,
+    #[serde(default)]
+    pub high: Option<f64>,
 }
 
 impl Patch {
@@ -71,7 +84,11 @@ impl Patch {
         format!("Patch \"{}\": {why}", self.name)
     }
 
-    fn check(&self) -> Result<(), String> {
+    pub(crate) fn check(&self) -> Result<(), String> {
+        let ends = [self.low, self.high];
+        if self.heights.is_some() && !ends.iter().all(|end| end.is_some_and(f64::is_finite)) {
+            return Err(self.fail("its heightmap needs a Low and a High height."));
+        }
         let numbers = [self.x, self.z, self.angle];
         let right = numbers.iter().all(|n| n.is_finite())
             && [self.size_x, self.size_z]
@@ -86,14 +103,49 @@ impl Patch {
         }
     }
 
-    /// The file of its picture, whose size is checked before anything decodes it.
-    fn file(&self, folder: &Path) -> Result<PathBuf, String> {
-        let file = inside(folder, &self.picture).map_err(|e| self.fail(e))?;
+    /// The files of its picture and of its heightmap, if it has one.
+    fn files(&self, folder: &Path) -> Result<Vec<PathBuf>, String> {
+        std::iter::once(&self.picture)
+            .chain(&self.heights)
+            .map(|path| self.file(folder, path))
+            .collect()
+    }
+
+    /// The heightmap, and the heights that its darkest and brightest stand for.
+    pub(crate) fn relief(&self, folder: &Path) -> Result<Option<(Words, (f64, f64))>, String> {
+        let Some(path) = &self.heights else {
+            return Ok(None);
+        };
+        let file = self.file(folder, path)?;
+        let words = patch_heights::read(&file).map_err(|e| self.fail(e))?;
+        Ok(Some((
+            words,
+            (self.low.unwrap_or(0.0), self.high.unwrap_or(0.0)),
+        )))
+    }
+
+    /// The alpha of its picture, or `None` for one that is solid.
+    pub(crate) fn alpha(&self, folder: &Path) -> Result<Option<GrayImage>, String> {
+        let file = self.file(folder, &self.picture)?;
+        let picture = crate::open_source(&file).map_err(|e| self.fail(e))?;
+        if !picture.color().has_alpha() {
+            return Ok(None);
+        }
+        let picture = picture.into_rgba8();
+        let alpha = GrayImage::from_fn(picture.width(), picture.height(), |x, y| {
+            image::Luma([picture.get_pixel(x, y)[3]])
+        });
+        Ok(Some(alpha))
+    }
+
+    /// The file at `path` in the project, whose size is checked before anything decodes it.
+    fn file(&self, folder: &Path, path: &str) -> Result<PathBuf, String> {
+        let file = inside(folder, path).map_err(|e| self.fail(e))?;
         let (width, height) = heightmap::dimensions(&file)
             .map_err(|e| self.fail(format_args!("could not read {}: {e}", file.display())))?;
         if u64::from(width) * u64::from(height) >= TOO_MANY_PIXELS {
             return Err(self.fail(format_args!(
-                "its picture is {width} × {height}px, which is too large."
+                "{path} is {width} × {height}px, which is too large."
             )));
         }
         Ok(file)
@@ -114,9 +166,9 @@ pub struct Placed {
 }
 
 /// Where a patch lies.
-struct Lie {
-    middle: (f64, f64),
-    size: (f64, f64),
+pub(crate) struct Lie {
+    pub middle: (f64, f64),
+    pub size: (f64, f64),
     cos: f64,
     sin: f64,
     mirror: bool,
@@ -125,7 +177,7 @@ struct Lie {
 }
 
 impl Lie {
-    fn new(patch: &Patch) -> Self {
+    pub fn new(patch: &Patch) -> Self {
         let angle = patch.angle.rem_euclid(360.0);
         // The cosine of a right angle is not quite 0.
         let (sin, cos) = if angle % 90.0 == 0.0 {
@@ -144,7 +196,7 @@ impl Lie {
     }
 
     /// Half the sides of the box round the patch as it lies.
-    fn half_box(&self) -> (f64, f64) {
+    pub fn half_box(&self) -> (f64, f64) {
         let (width, height) = self.size;
         let (cos, sin) = (self.cos.abs(), self.sin.abs());
         (
@@ -168,19 +220,29 @@ impl Lie {
     }
 
     /// How far the place `x`, `z` of the map is from the west and the north side of the
-    /// patch before it is mirrored and turned. `None` for a place that is not on it.
-    fn on_patch(&self, x: f64, z: f64) -> Option<(f64, f64)> {
+    /// patch before it is mirrored and turned.
+    pub fn place(&self, x: f64, z: f64) -> (f64, f64) {
         let (dx, dz) = (x - self.middle.0, z - self.middle.1);
         let across = dx * self.cos + dz * self.sin;
         let down = dz * self.cos - dx * self.sin;
         let across = if self.mirror { -across } else { across };
-        let (u, v) = (across + self.size.0 / 2.0, down + self.size.1 / 2.0);
+        (across + self.size.0 / 2.0, down + self.size.1 / 2.0)
+    }
+
+    /// Whether a [`Lie::place`] is on the patch or on its edge.
+    pub fn holds(&self, (u, v): (f64, f64)) -> bool {
+        (0.0..=self.size.0).contains(&u) && (0.0..=self.size.1).contains(&v)
+    }
+
+    /// The [`Lie::place`] of the middle of a pixel, or `None` where that is not on the patch.
+    fn on_patch(&self, x: u32, y: u32) -> Option<(f64, f64)> {
+        let (u, v) = self.place(f64::from(x) + 0.5, f64::from(y) + 0.5);
         let on = (0.0..self.size.0).contains(&u) && (0.0..self.size.1).contains(&v);
         on.then_some((u, v))
     }
 
     /// How much of the patch is left at a place on it, for the nearest of its edges.
-    fn share(&self, (u, v): (f64, f64)) -> f64 {
+    pub fn share(&self, (u, v): (f64, f64)) -> f64 {
         if self.fade <= 0.0 {
             return 1.0;
         }
@@ -412,8 +474,7 @@ fn draw(
             }
             for x in columns.clone() {
                 let map = (x as u32 + origin.0, y as u32 + origin.1);
-                let Some(place) = lie.on_patch(f64::from(map.0) + 0.5, f64::from(map.1) + 0.5)
-                else {
+                let Some(place) = lie.on_patch(map.0, map.1) else {
                     continue;
                 };
                 let (colour, alpha) = picture.at(lie, place);
@@ -470,19 +531,36 @@ fn origin(ground: &Ground) -> (u32, u32) {
 }
 
 impl Placed {
-    /// Refuses what cannot be drawn before anything is written, and `source`, the author's
-    /// ground picture, where it is the file that is written here.
-    pub fn check(&self, source: &Path) -> Result<(), String> {
+    /// Refuses what cannot be drawn before anything is written, and any of `sources`, the
+    /// author's ground picture and heightmap, that is a file that is written here.
+    pub fn check(&self, sources: &[PathBuf]) -> Result<(), String> {
         let folder = Path::new(&self.folder);
-        if heightmap::same_file(source, &folder.join(GROUND_FILE)) {
-            return Err(format!(
-                "{GROUND_FILE} is where the ground with its patches is written. Choose your own file."
-            ));
+        for name in [GROUND_FILE, HEIGHT_FILE] {
+            let ours = folder.join(name);
+            if sources
+                .iter()
+                .any(|source| heightmap::same_file(source, &ours))
+            {
+                return Err(format!(
+                    "{name} is where the ground with its patches is written. Choose your own file."
+                ));
+            }
         }
         if let Some(paint) = &self.paint {
             paint.check()?;
         }
         self.patches.iter().try_for_each(Patch::check)
+    }
+
+    /// Puts the stamps of the files of the patches in `files`.
+    pub(crate) fn stamp_files(&self, files: &mut BTreeMap<PathBuf, String>) -> Result<(), String> {
+        for patch in &self.patches {
+            for file in patch.files(Path::new(&self.folder))? {
+                let stamp = stamp(&file).map_err(|e| patch.fail(e))?;
+                files.insert(file, stamp);
+            }
+        }
+        Ok(())
     }
 
     /// Draws the patches on `ground`, which can be a part of the map. Their pictures are
@@ -497,7 +575,7 @@ impl Placed {
         for patch in &self.patches {
             patch.check()?;
             let lie = Lie::new(patch);
-            let file = patch.file(Path::new(&self.folder))?;
+            let file = patch.file(Path::new(&self.folder), &patch.picture)?;
             let (columns, rows) = lie.covers(origin(ground), ground.size);
             if columns.is_empty() || rows.is_empty() {
                 continue;
@@ -511,7 +589,7 @@ impl Placed {
     }
 }
 
-/// What the file is made from. Any change to it makes it again.
+/// What the files are made from. Any change to it makes them again.
 #[derive(Serialize)]
 struct MadeFrom<'a> {
     version: u32,
@@ -528,20 +606,24 @@ struct MadeFrom<'a> {
 struct Record {
     /// [`MadeFrom`] as text, because a number can change when JSON is read back.
     made_from: String,
-    /// The stamp of the file, so one changed since is written again.
-    written: String,
+    /// The stamps of the ground picture and of the heightmap, if there is one, so that a
+    /// file changed since is written again.
+    written: Vec<String>,
+    /// The heights that the words 0 and 65535 of the heightmap stand for.
+    range: Option<(f64, f64)>,
 }
 
-fn stamp(path: &Path) -> Result<String, String> {
+pub(crate) fn stamp(path: &Path) -> Result<String, String> {
     crate::file_stamp(path).ok_or_else(|| format!("could not read {}", path.display()))
 }
 
-/// The options with the patches on the ground picture. With none, nothing changes.
+/// The options with the patches on the ground picture, and on the heightmap where any has
+/// heights. With none, nothing changes.
 ///
 /// # Errors
 ///
 /// Stops at a patch that is missing or damaged, and names it. Stops too when the run is
-/// cancelled. The file is then as it was.
+/// cancelled.
 pub fn apply(
     mut opts: CompileOpts,
     placed: Option<&Placed>,
@@ -553,40 +635,43 @@ pub fn apply(
     };
     // `mapcompile` runs in `out_dir`, so a relative path starts there.
     let source = out_dir.join(&opts.maintexture);
-    placed.check(&source)?;
+    let heightmap = opts.heightmap.as_ref().map(|path| out_dir.join(path));
+    let sources: Vec<PathBuf> = std::iter::once(source.clone())
+        .chain(heightmap.clone())
+        .collect();
+    placed.check(&sources)?;
     let folder = Path::new(&placed.folder);
     coilbox_portable::refuse_read_only(folder)?;
-    let path = folder.join(GROUND_FILE);
-    let heights = opts.heightmap.as_ref().map(|heights| out_dir.join(heights));
+    let raises = placed.have_heights();
+    let known = heightmap.zip(opts.minh.zip(opts.maxh));
+    if raises && known.is_none() {
+        return Err(
+            "A patch with heights needs a Heightmap, a Min height and a Max height.".into(),
+        );
+    }
     // Without all of these it is not known what is under water, and `mapcompile` says what
     // is missing.
-    let sea = placed
-        .paint
-        .as_ref()
-        .zip(heights)
-        .zip(opts.minh.zip(opts.maxh));
+    let known = known.filter(|_| raises || placed.paint.is_some());
+    let paths: Vec<PathBuf> = std::iter::once(GROUND_FILE)
+        .chain(raises.then_some(HEIGHT_FILE))
+        .map(|name| folder.join(name))
+        .collect();
 
     static WRITING: Mutex<()> = Mutex::new(());
     let _guard = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
     let mut files = BTreeMap::new();
-    let heights = sea.as_ref().map(|((_, heights), _)| heights.clone());
-    let read = std::iter::once(source.clone()).chain(heights);
+    let read = std::iter::once(&source).chain(known.as_ref().map(|(path, _)| path));
     for file in read {
-        let stamp = stamp(&file)?;
-        files.insert(file, stamp);
+        files.insert(file.clone(), stamp(file)?);
     }
-    for patch in &placed.patches {
-        let file = patch.file(folder)?;
-        let stamp = stamp(&file).map_err(|e| patch.fail(e))?;
-        files.insert(file, stamp);
-    }
+    placed.stamp_files(&mut files)?;
     let made_from = serde_json::to_string(&MadeFrom {
         version: VERSION,
         source: &source,
         files,
         patches: &placed.patches,
         paint: placed.paint.as_ref(),
-        range: sea.as_ref().map(|&(_, range)| range),
+        range: known.as_ref().map(|&(_, range)| range),
         noclamp: opts.noclamp,
     })
     .map_err(|e| e.to_string())?;
@@ -595,41 +680,84 @@ pub fn apply(
     let last: Option<Record> = std::fs::read(&record_path)
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok());
-    let same = last.is_some_and(|last| {
-        last.made_from == made_from && crate::file_stamp(&path).as_ref() == Some(&last.written)
-    });
-    if !same {
-        let picture = crate::open_image(&source)
-            .map_err(|e| format!("could not read {}: {e}", source.display()))?;
-        let mut ground = Ground::new(picture);
-        let water = sea.and_then(|((paint, heights), range)| {
-            // One that will not read is left for `mapcompile` to say why.
-            let heights = heightmap::read(&heights, ground.size).ok()?;
-            let samples = (
-                ground.size.0 as usize / 8 + 1,
-                ground.size.1 as usize / 8 + 1,
-            );
-            let words = compiled(&heights, samples, opts.noclamp);
-            Some(Water::new(paint, words, range, ground.size))
-        });
-        placed.draw(&mut ground, water.as_ref(), cancel)?;
-        ground.write(&path, cancel)?;
+    let same = |last: &Record| {
+        let written: Option<Vec<String>> = paths.iter().map(crate::file_stamp).collect();
+        last.made_from == made_from && written.as_ref() == Some(&last.written)
+    };
+    let range = if let Some(last) = last.filter(same) {
+        last.range
+    } else {
+        let range = write(placed, &source, known, opts.noclamp, &paths, cancel)?;
         let record = Record {
             made_from,
-            written: stamp(&path)?,
+            written: paths
+                .iter()
+                .map(|path| stamp(path))
+                .collect::<Result<_, _>>()?,
+            range,
         };
         let json = serde_json::to_vec(&record).map_err(|e| e.to_string())?;
         coilbox_portable::write_replacing(&record_path, &json)
             .map_err(|e| format!("could not write {}: {e}", record_path.display()))?;
-    }
+        range
+    };
 
-    opts.maintexture = path.to_string_lossy().into_owned();
+    opts.maintexture = paths[0].to_string_lossy().into_owned();
+    if let (Some(path), Some((low, high))) = (paths.get(1), range) {
+        opts.heightmap = Some(path.to_string_lossy().into_owned());
+        (opts.minh, opts.maxh) = (Some(low), Some(high));
+        // They are stretched already.
+        opts.noclamp = true;
+    }
     // As with tiles: smaller pictures of the author's ground would show it from far away in
     // place of the patches, and at its own threshold `mapcompile` draws one dark square in
     // place of another.
     (opts.mip1, opts.mip2, opts.mip3) = (None, None, None);
     opts.th = opts.th.or(Some(0.0));
     Ok(opts)
+}
+
+/// Writes the ground picture to the first of `paths` and the heightmap to the second, for
+/// patches with heights. Answers the heights that 0 and 65535 of that stand for.
+fn write(
+    placed: &Placed,
+    source: &Path,
+    known: Option<(PathBuf, (f64, f64))>,
+    noclamp: bool,
+    paths: &[PathBuf],
+    cancel: &Cancel,
+) -> Result<Option<(f64, f64)>, String> {
+    let picture = crate::open_image(source)
+        .map_err(|e| format!("could not read {}: {e}", source.display()))?;
+    let mut ground = Ground::new(picture);
+    let size = ground.size;
+    let samples = (size.0 as usize / 8 + 1, size.1 as usize / 8 + 1);
+    let raises = placed.have_heights();
+    let heights = match known {
+        None => None,
+        Some((path, range)) => match heightmap::read(&path, size) {
+            Ok(words) => {
+                let words = compiled(&words, samples, noclamp);
+                Some(placed.raise(words, samples, range, cancel)?)
+            }
+            Err(e) if raises => return Err(e),
+            // `mapcompile` says why it will not read.
+            Err(_) => None,
+        },
+    };
+    let water = placed
+        .paint
+        .as_ref()
+        .zip(heights.as_ref())
+        .map(|(paint, (words, range))| Water::new(paint, words.clone(), *range, size));
+    placed.draw(&mut ground, water.as_ref(), cancel)?;
+    ground.write(&paths[0], cancel)?;
+    let Some((words, range)) = heights.filter(|_| raises) else {
+        return Ok(None);
+    };
+    let size = (samples.0 as u32, samples.1 as u32);
+    tile_set::write_heights(&paths[1], size, &words)?;
+    Ok(Some(range))
 }
 
 #[cfg(test)]

@@ -234,7 +234,7 @@ impl Map {
         ))
     }
 
-    /// The heights that Compile makes of the heightmap, under the tiles.
+    /// The heights that Compile makes of the heightmap, under the tiles and the patches.
     fn words(&self, size: (u32, u32)) -> Result<Vec<u16>, String> {
         let words = heightmap::read_as_compiled(&self.heightmap, size, self.height_filter)?;
         let (columns, rows) = samples(size);
@@ -242,12 +242,17 @@ impl Map {
     }
 
     fn placed(&self) -> Placed {
-        self.tiles.clone().unwrap_or_else(|| Placed {
+        let tiles = self.tiles.clone().unwrap_or_else(|| Placed {
             folder: self.folder.to_string_lossy().into_owned(),
             tiles: Vec::new(),
             paint: None,
             blend: 0,
-        })
+            patches: None,
+        });
+        Placed {
+            patches: self.patches.clone(),
+            ..tiles
+        }
     }
 }
 
@@ -287,14 +292,7 @@ pub fn suggest(map: &Map) -> Result<Sides<NewGround>, String> {
     let placed = map.placed();
     let seen = seen::heights(&placed, words.clone(), size, map.range(), &cancel)?;
     let picture = crate::open_source(&map.texture)?;
-    let colours = seen::side_colours(
-        &placed,
-        map.patches.as_ref(),
-        picture,
-        words,
-        map.range(),
-        &cancel,
-    )?;
+    let colours = seen::side_colours(&placed, picture, words, map.range(), &cancel)?;
     let (columns, rows) = samples(size);
     let mean = |first: usize, step: usize, count: usize| {
         let sum: f64 = (0..count).map(|n| seen[first + n * step]).sum();

@@ -82,6 +82,7 @@ permissions = [
   "allow-mc-clean-ground",
   "allow-mc-add-patch",
   "allow-mc-read-patch",
+  "allow-mc-read-patch-heights",
   "allow-mc-clean-patches",
   "allow-mc-mirror-preview",
   "allow-mc-open-path",

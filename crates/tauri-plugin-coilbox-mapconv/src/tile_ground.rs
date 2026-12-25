@@ -24,7 +24,7 @@ use crate::ta_water::{slope_light, Paint, Shows};
 use crate::tile_blend::{self, Amounts, Colours, Edge, Heights, Keep, Near};
 use crate::tile_set::{self, OwnSet, Part, Tile, GRID};
 use crate::tile_turn::Way;
-use crate::Cancel;
+use crate::{patch_ground, Cancel};
 
 /// The heightmap that Compile reads when there are tiles, in the project's folder.
 pub const HEIGHT_FILE: &str = "coilbox-tiles-height.png";
@@ -142,6 +142,10 @@ pub struct Placed {
     /// [`tile_blend::WIDTHS`], and 0 for not at all.
     #[serde(default)]
     pub blend: u32,
+    /// The patches over the tiles. What is under water is painted for the heights that these
+    /// leave, and [`write_heights`] writes those.
+    #[serde(default)]
+    pub patches: Option<patch_ground::Placed>,
 }
 
 impl Placed {
@@ -154,6 +158,29 @@ impl Placed {
                 self.blend,
                 tile_blend::WIDTHS
             ))
+        }
+    }
+}
+
+impl Placed {
+    /// The patches, where their heights change what the ground of the tiles is painted for.
+    fn painted_over(&self) -> Option<&patch_ground::Placed> {
+        let patches = self.patches.as_ref()?;
+        (self.paint.is_some() && patches.have_heights()).then_some(patches)
+    }
+
+    /// The heights of the ground with its tiles, `words` on `range`, with those of the
+    /// patches.
+    fn raise(
+        &self,
+        words: Vec<u16>,
+        land: &Land,
+        range: (f64, f64),
+        cancel: &Cancel,
+    ) -> Result<(Vec<u16>, (f64, f64)), String> {
+        match &self.patches {
+            Some(patches) => patches.raise(words, land.samples(), range, cancel),
+            None => Ok((words, range)),
         }
     }
 }
@@ -811,6 +838,9 @@ struct MadeFrom<'a> {
     blend: u32,
     range: (f64, f64),
     noclamp: bool,
+    /// Those with heights change the depth that the ground is painted for.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    patches: Option<&'a [patch_ground::Patch]>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -875,6 +905,10 @@ pub fn apply(
         let stamp = stamp(&path)?;
         files.insert(path, stamp);
     }
+    let over = placed.painted_over();
+    if let Some(patches) = over {
+        patches.stamp_files(&mut files)?;
+    }
     let made_from = serde_json::to_string(&MadeFrom {
         version: VERSION,
         sources: &sources,
@@ -884,6 +918,7 @@ pub fn apply(
         blend: placed.blend,
         range,
         noclamp: opts.noclamp,
+        patches: over.map(|patches| patches.patches.as_slice()),
     })
     .map_err(|e| e.to_string())?;
 
@@ -962,6 +997,7 @@ pub fn write_heights(
     let land = Land::new(&found, size)?;
     let (words, range) =
         land.heights(placed, &found, source, range, noclamp, &Cancel::default())?;
+    let (words, range) = placed.raise(words, &land, range, &Cancel::default())?;
     let partial = path.with_extension("partial");
     land.save_heights(&partial, &words)
         .and_then(|()| put(&partial, &path))
@@ -1097,8 +1133,16 @@ fn write(
     let land = Land::new(found, size)?;
     let (words, range) = land.heights(placed, found, heightmap, range, noclamp, cancel)?;
 
-    let floor = placed.paint.as_ref();
-    let floor = floor.map(|paint| Floor::new(paint, land.owners.columns(), &words, range));
+    let raised = placed
+        .painted_over()
+        .map(|patches| patches.raise(words.clone(), land.samples(), range, cancel))
+        .transpose()?;
+    let floor = placed.paint.as_ref().map(|paint| {
+        let (words, range) = raised
+            .as_ref()
+            .map_or((&words, range), |(words, range)| (words, *range));
+        Floor::new(paint, land.owners.columns(), words, range)
+    });
 
     let mut ground = Ground::new(
         crate::open_image(picture)

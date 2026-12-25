@@ -81,6 +81,7 @@ const COMMANDS: &[&str] = &[
     "mc_clean_ground",
     "mc_add_patch",
     "mc_read_patch",
+    "mc_read_patch_heights",
     "mc_clean_patches",
     "mc_mirror_preview",
     "mc_file_stamps",
