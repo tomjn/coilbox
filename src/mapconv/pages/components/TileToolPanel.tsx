@@ -736,12 +736,13 @@ function TurnButtons({
     { way: CLOCKWISE, icon: RotateCw, label: t`Turn clockwise`, key: "[" },
     {
       way: WEST_TO_EAST,
-      icon: FlipHorizontal2,
+      // Named after its line, which goes from north to south.
+      icon: FlipVertical2,
       label: t`Mirror west to east`,
     },
     {
       way: NORTH_TO_SOUTH,
-      icon: FlipVertical2,
+      icon: FlipHorizontal2,
       label: t`Mirror north to south`,
     },
   ];
