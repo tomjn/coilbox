@@ -59918,10 +59918,6 @@ msgstr ""
 msgid "Tiles"
 msgstr ""
 
-#: src/mapconv/pages/components/TileToolPanel.tsx
-msgid "Tiles are not mirrored."
-msgstr ""
-
 #. placeholder {0}: authorHeights.error
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Tiles need the map's heights: {0}"

@@ -5,6 +5,7 @@
  */
 
 import type { MapPoint, PlacedTile } from "./mapDoc";
+import type { Symmetry } from "./symmetry";
 
 /** How a tile lies: mirrored from west to east, if it is, and then turned. */
 export interface TileWay {
@@ -19,6 +20,18 @@ export const CLOCKWISE: TileWay = { turn: 1, mirror: false };
 export const ANTICLOCKWISE: TileWay = { turn: 3, mirror: false };
 export const WEST_TO_EAST: TileWay = { turn: 0, mirror: true };
 export const NORTH_TO_SOUTH: TileWay = { turn: 2, mirror: true };
+
+/** What each kind of symmetry does to a tile, for each copy that `copyFolds` makes and in
+ *  the same order. */
+export const SYMMETRY_WAYS: Record<Symmetry, readonly TileWay[]> = {
+  none: [],
+  eastWest: [WEST_TO_EAST],
+  northSouth: [NORTH_TO_SOUTH],
+  diagonal: [{ turn: 3, mirror: true }],
+  otherDiagonal: [{ turn: 1, mirror: true }],
+  centre: [{ turn: 2, mirror: false }],
+  quarterTurn: [CLOCKWISE, { turn: 2, mirror: false }, ANTICLOCKWISE],
+};
 
 export const wayOf = ({ turn, mirror }: PlacedTile): TileWay => ({
   turn: turn ?? 0,

@@ -86,7 +86,7 @@ export function squareOfSample(
 
 /** The first and the last of the one or two squares that a sample is on, along a side
  *  of `squares`. */
-function touching(sample: number, squares: number): [number, number] {
+export function touching(sample: number, squares: number): [number, number] {
   return [
     Math.max(0, Math.ceil(sample / STEP) - 1),
     Math.min(squares - 1, Math.floor(sample / STEP)),
