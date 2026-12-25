@@ -28,7 +28,7 @@ mod upright;
 use cast::fitted;
 pub use cast::SUN;
 use crossed::{cards, leaning};
-use cut::CLEAR;
+use cut::CLOSE;
 pub use dish::Dish;
 use figure::{Figure, Rubble};
 pub use kingdoms::tree;
@@ -1588,7 +1588,7 @@ fn laid(form: Form, frame: &Frame, shadow: Option<&Frame>, height: f32, plain: b
             let [left, top, right, bottom] = mask.edges();
             let middle = [(left + right) / 2.0, (top + bottom) / 2.0];
             let reach = ((right - left).hypot(bottom - top) / 2.0).max(1.0);
-            picture.cut(&mut mesh, &mask, CLEAR, false, &|on| {
+            picture.cut(&mut mesh, &mask, CLOSE, false, &|on| {
                 let out = (on[0] - middle[0]).hypot(on[1] - middle[1]) / reach;
                 let height = HUG + HUG_RISE * (out.min(1.0) * FRAC_PI_2).cos();
                 picture.place(on, height)
@@ -1915,10 +1915,10 @@ fn stalk(
                 let part = (on[1] - edges[1]) / shown;
                 post(on, [wide * (on[0] - trunk) + part * (to - trunk), 0.0])
             };
-            picture.cut(mesh, &top, CLEAR, true, &front);
-            picture.cut(mesh, &top, CLEAR, false, &front);
+            picture.cut(mesh, &top, CLOSE, true, &front);
+            picture.cut(mesh, &top, CLOSE, false, &front);
             for east in [1.0, -1.0] {
-                picture.cut(mesh, &top, CLEAR, true, &|on| {
+                picture.cut(mesh, &top, CLOSE, true, &|on| {
                     let along = east * wide * (trunk - on[0]);
                     post(on, crossed::turned(east, along))
                 });

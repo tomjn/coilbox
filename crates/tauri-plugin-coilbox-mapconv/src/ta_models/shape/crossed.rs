@@ -14,7 +14,7 @@
 //! for the north is bent to do the same. More and steeper strips hide more of the edge,
 //! but from the side they look like the teeth of a comb.
 
-use super::cut::{CLEAR, COARSE};
+use super::cut::{CLOSE, COARSE};
 use super::{Corner, Mask, Mesh, Picture};
 
 /// How far the cards for the east and the west are turned, in degrees. A camera up to
@@ -92,7 +92,7 @@ pub(super) fn cards(
         picture.cut(
             mesh,
             &part(&|x| (x < centre) == west),
-            CLEAR,
+            CLOSE,
             false,
             &|on| {
                 let nearer = NEARER * (on[0] - centre as f32).abs();

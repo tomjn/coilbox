@@ -7,7 +7,7 @@ use coilbox_ta::Frame;
 use super::super::form::Form;
 use super::{
     cards, leaning, levels, stalk, through_levels, Back, Ball, Mask, Mesh, Picture, Upright, CELLS,
-    CLEAR, FRONT_STEEP, HUG, STEEP,
+    CLOSE, FRONT_STEEP, HUG, STEEP,
 };
 use crate::ta_catalogue::upright;
 
@@ -163,7 +163,7 @@ pub(super) fn rooted(picture: &Picture, mesh: &mut Mesh) {
     cards(picture, mesh, &above, trunk, &leaning(picture, foot, 1.0));
     // Above uneven ground.
     let up = |row: f32| if row > foot { HUG } else { 0.0 };
-    picture.cut(mesh, &below, CLEAR, false, &|on| {
+    picture.cut(mesh, &below, CLOSE, false, &|on| {
         picture.place(on, up(on[1]))
     });
 }
