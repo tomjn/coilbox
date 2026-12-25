@@ -31,6 +31,7 @@ import { tooLargeText, tooLargeToCompile } from "../../groundSize";
 import { serializeMapDoc } from "../../mapDoc";
 import type { MapinfoDraft } from "../../mapinfoForm";
 import { suggestedLocation } from "../../newProjectLocation";
+import { useWrittenFolders } from "../../projectMapinfo";
 import type { MapProject } from "../../projects";
 import { taMapDoc, taMapinfo } from "../../taProject";
 import {
@@ -155,12 +156,13 @@ export function NewProjectDrawer({
     setError(null);
   }, [open]);
 
+  const written = useWrittenFolders();
   // biome-ignore lint/correctness/useExhaustiveDependencies: suggested once per opening, from the projects as they are then
   useEffect(() => {
     if (!open) return;
     let live = true;
     // A folder picked while this was looked up stays.
-    void suggestedLocation(cfg, projects).then((dir) => {
+    void suggestedLocation(cfg, projects, written).then((dir) => {
       if (live) setParent((picked) => picked || dir);
     });
     return () => {
