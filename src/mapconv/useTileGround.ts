@@ -9,6 +9,7 @@ import { mcWriteTileHeights } from "./bindings";
 import { HEIGHTS_DELAY_MS } from "./heightsDelay";
 import type { MapPatch, PlacedTile } from "./mapDoc";
 import type { Heights } from "./playability";
+import type { JoinFloor } from "./seaFloor";
 import type { BlendWidth } from "./tileBlend";
 import {
   type SquareOwners,
@@ -48,6 +49,8 @@ export interface GroundArt {
     /** Whether a sea is painted on its ground. */
     hasSea: boolean;
   })[];
+  /** The bare floor that Compile paints, or null where it paints none. */
+  floor: JoinFloor | null;
 }
 
 /** A placed tile that is not on the ground, and what to say about it. */
@@ -66,11 +69,14 @@ export function useTileGround({
   author,
   worldWidth,
   worldHeight,
+  seaColour = null,
 }: {
   folder: string;
   tiles?: PlacedTile[];
   library: ProjectTiles;
   blend: BlendWidth;
+  /** The colour that the sea floor is painted in, or null where it is not. */
+  seaColour?: JoinFloor["colour"] | null;
   /** The author's own ground, on the range the form has now. */
   author: Heights | null;
   worldWidth: number;
@@ -183,13 +189,22 @@ export function useTileGround({
     return () => clearTimeout(timer);
   }, [heights]);
 
+  const joinFloor = useMemo(
+    () => (seaColour && heights ? { colour: seaColour, heights } : null),
+    [seaColour, heights],
+  );
   const any = tiles.length > 0 && across > 0;
   const art = useMemo(
     () =>
       any
-        ? { owners: squareOwners(across, down, laid), tiles: laid, blend }
+        ? {
+            owners: squareOwners(across, down, laid),
+            tiles: laid,
+            blend,
+            floor: joinFloor,
+          }
         : null,
-    [any, across, down, laid, blend],
+    [any, across, down, laid, blend, joinFloor],
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `faultOf` answers has changed

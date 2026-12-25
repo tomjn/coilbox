@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
+import { floorAsSeen, floorChanged, isWet } from "../../seaFloor";
 import {
   type BlendWidth,
   blendAmounts,
@@ -42,6 +43,7 @@ interface Drawn {
   /** For each square, or null for the author's ground. */
   shown: (Shown | null)[];
   blend: BlendWidth;
+  floor: GroundArt["floor"];
 }
 
 export function shownAt(art: GroundArt, square: number): Shown | null {
@@ -63,17 +65,23 @@ export function shownAt(art: GroundArt, square: number): Shown | null {
 const same = (a: Shown | null, b: Shown | null) =>
   a === b || (!!a && !!b && a.image === b.image && a.x === b.x && a.z === b.z);
 
-/** The squares to draw again. One that is blended also depends on the squares round it, and
- *  on which of them show one and the same tile. */
+/** The squares to draw again. One that is blended also depends on the squares round it, on
+ *  which of them show one and the same tile, and on their bare floor where that is painted. */
 export function squaresToDraw(
-  { owners, blend }: GroundArt,
+  { owners, blend, floor }: GroundArt,
   shown: readonly (Shown | null)[],
   last: Drawn,
 ): Set<number> {
   const own = new Set<number>();
   const after = owners.squares;
   shown.forEach((next, square) => {
-    if (!same(next, last.shown[square]) || blend !== last.blend)
+    const column = square % owners.across;
+    const row = Math.floor(square / owners.across);
+    if (
+      !same(next, last.shown[square]) ||
+      blend !== last.blend ||
+      (blend > 0 && next && floorChanged(last.floor, floor, column, row))
+    )
       own.add(square);
   });
   if (blend === 0) return own;
@@ -110,6 +118,9 @@ const edges = new WeakMap<TileImage, Map<string, TileEdge>>();
 /** Draws the pictures of tiles that are to be blended, apart from the ground. */
 class Mixer {
   private readonly context: CanvasRenderingContext2D | null;
+  /** The edges of squares with a painted floor, which are different at each place on the map,
+   *  kept while one change is drawn. */
+  private readonly wet = new Map<number, TileEdge>();
 
   constructor(private readonly side: number) {
     const element = document.createElement("canvas");
@@ -124,6 +135,32 @@ class Mixer {
     context.clearRect(0, 0, side, side);
     context.drawImage(image, x, z, from, from, 0, 0, side, side);
     return context.getImageData(0, 0, side, side);
+  }
+
+  /** To be called before a change is drawn. */
+  begin() {
+    this.wet.clear();
+  }
+
+  private edgeAt(
+    { owners, tiles, floor }: GroundArt,
+    shown: Shown,
+    square: number,
+  ): TileEdge | null {
+    const column = square % owners.across;
+    const row = Math.floor(square / owners.across);
+    if (!floor || !isWet(floor, column, row)) return this.edge(shown);
+    let edge = this.wet.get(square);
+    if (!edge) {
+      const picture = this.picture(shown);
+      if (!picture) return null;
+      const { height, baseHeight, hasSea } = tiles[owners.squares[square]];
+      const ownSea = hasSea ? height - baseHeight : undefined;
+      floorAsSeen(picture.data, this.side, floor, column, row, ownSea);
+      edge = colourEdge(picture.data, this.side);
+      this.wet.set(square, edge);
+    }
+    return edge;
   }
 
   private edge(shown: Shown): TileEdge | null {
@@ -146,10 +183,11 @@ class Mixer {
   /** The picture of a square blended with those round it, or null where that changes
    *  nothing. */
   blended(
-    { owners, blend }: GroundArt,
+    art: GroundArt,
     shown: readonly (Shown | null)[],
     square: number,
   ): ImageData | null {
+    const { owners, blend } = art;
     const middle = shown[square];
     if (blend === 0 || !middle) return null;
     const near = nearSquares(owners, square);
@@ -163,7 +201,7 @@ class Mixer {
     const around = near.map((at): Near => {
       if (at === null) return "off";
       const one = shown[at];
-      const edge = one && this.edge(one);
+      const edge = one && this.edgeAt(art, one, at);
       return edge ? { tile: owners.squares[at], edge } : "ground";
     });
     const places = pixelPlaces(this.side);
@@ -222,6 +260,7 @@ export function useGroundArt(
       owners: new Int32Array(across * down).fill(NO_TILE),
       shown: new Array(across * down).fill(null),
       blend: 0,
+      floor: null,
     };
     const mixer = new Mixer(side);
     const made = { base, texture, context, across, mixer, drawn };
@@ -267,7 +306,9 @@ function draw(
     shownAt(art, square),
   );
   const squares = squaresToDraw(art, shown, drawn);
-  Object.assign(drawn, { owners: art.owners.squares, shown, blend: art.blend });
+  const { blend, floor } = art;
+  Object.assign(drawn, { owners: art.owners.squares, shown, blend, floor });
+  mixer.begin();
   for (const square of squares) {
     const next = shown[square];
     const x = (square % across) * side;

@@ -301,6 +301,14 @@ export interface SeaPaint {
   light: [number, number, number];
 }
 
+/** What the floor of the sea is painted as, in the mean colour that it is to be seen in,
+ *  whose parts are whole numbers from 0 to 255. */
+export interface SeaFloor {
+  paint: SeaPaint;
+  colour: [number, number, number];
+  kind: "water" | "lava" | "cloud";
+}
+
 export const mcCompile = defineCommand<
   {
     opts: CompileOpts;
@@ -365,6 +373,9 @@ export const mcCompile = defineCommand<
       uncrossable: number | null;
       /** Whether the ground keeps the author's own detail texture. */
       ownGround?: boolean;
+      /** With it, `coilbox-sea-ground.png`, the ground with this sea floor, is written into
+       *  `folder` and compiled. */
+      seaFloor?: SeaFloor;
     };
     outDir: string;
     runId: string;
@@ -1087,6 +1098,8 @@ export interface TileCut {
   blend: BlendWidth;
   /** What the map's water has the sea floor painted for. */
   paint?: SeaPaint;
+  /** What the sea floor is painted as, where the author wants it painted. */
+  seaFloor?: SeaFloor;
   /** The author gave the map the look of a tile set, so their own floor is not painted. */
   matched: boolean;
   /** The author says that the tile has no sea, so it keeps what Compile writes there. */
