@@ -1,8 +1,8 @@
 -- Written by coilbox from the map project. Edits here are overwritten.
 --
--- Does for Total Annihilation's scenery what the engine does not. A burnt tree
--- becomes its own burnt picture and a reclaimed one leaves its mark, and a plant
--- drawn as several pictures plays them.
+-- Does for Total Annihilation's scenery what the engine does not. A tree that is
+-- hit by what starts fires burns, and becomes its own burnt picture. A reclaimed
+-- one leaves its mark, and a plant drawn as several pictures plays them.
 
 function gadget:GetInfo()
 	return {
@@ -23,9 +23,10 @@ end
 -- finds every fire.
 local LOOKS = 150
 
-local burnt, reclaimed, plays = {}, {}, {}
+local burns, burnt, reclaimed, plays = {}, {}, {}, {}
 for id, def in pairs(FeatureDefs) do
 	local custom = def.customParams or {}
+	burns[id] = tonumber(custom.ta_burn)
 	burnt[id] = custom.ta_burnt
 	reclaimed[id] = custom.ta_reclaimed
 	if custom.ta_frames then
@@ -73,6 +74,27 @@ end
 
 function gadget:FeatureCreated(featureID)
 	started(featureID)
+end
+
+-- TA's trees have no health, so any hit destroys one. But what starts a fire
+-- does no damage to it, however strong it is, and nothing else does while it burns.
+-- What crushes a tree has no weapon.
+function gadget:FeaturePreDamaged(featureID, defID, _, damage, weaponDefID)
+	local ticks = burns[defID]
+	if not ticks or not weaponDefID or weaponDefID < 0 then
+		return damage
+	end
+	if (Spring.GetFeatureFireTime(featureID) or 0) > 0 then
+		return 0, 0
+	end
+	-- This is the same for every player, as gadgets share the match's own numbers.
+	if math.random() >= WeaponDefs[weaponDefID].fireStarter then
+		return damage
+	end
+	Spring.SetFeatureFireTime(featureID, ticks / Game.gameSpeed)
+	onFire[featureID] = true
+	SendToUnsynced("coilbox_ta_fire", featureID)
+	return 0, 0
 end
 
 function gadget:FeatureDestroyed(featureID)

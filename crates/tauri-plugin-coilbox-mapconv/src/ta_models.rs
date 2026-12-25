@@ -19,10 +19,11 @@ use crate::features::MAX_NAME_BYTES;
 use crate::placer;
 use crate::ta_catalogue::{colours, describe};
 use crate::ta_import::pcx_palette;
-use crate::ta_marks::{Arts, Mark};
+use crate::ta_marks::{Arts, Mark, HALF};
 use crate::ta_place::FeatureDef;
 
 mod camera;
+mod fire;
 mod form;
 mod pictures;
 mod shaded;
@@ -71,6 +72,10 @@ const FLOATING_LUA: &str =
 const SCENERY: &str = "LuaGaia/Gadgets/coilbox_ta_scenery.lua";
 const SCENERY_LUA: &str =
     include_str!("../../../lua/ta-scenery/luagaia/gadgets/coilbox_ta_scenery.lua");
+
+/// What draws the flames of those that burn.
+const FIRE: &str = "LuaGaia/Gadgets/coilbox_ta_fire.lua";
+const FIRE_LUA: &str = include_str!("../../../lua/ta-fire/luagaia/gadgets/coilbox_ta_fire.lua");
 
 /// Which of a picture's models the game gets, and the folders in `objects3d/` of those
 /// that are not for every game.
@@ -412,6 +417,34 @@ fn lift(model: &mut coilbox_3do::Model) {
     model.mid[1] += up;
 }
 
+/// How high a heap is raised for each pixel of its radius, and the most.
+const PILE: f32 = 0.5;
+const PILE_MOST: f32 = 12.0;
+/// How far apart the copies under it are.
+const PILE_STEP: f32 = 4.0;
+
+/// Raises a heap of wreckage so that ground which is not level does not hide it, with
+/// copies of it down to the ground, so that it is a pile and not in the air. All of
+/// them are on one line of sight of TA's camera, which sees the top one as it was.
+fn pile(model: &mut coilbox_3do::Model) {
+    let steps = ((PILE * model.radius).min(PILE_MOST) / PILE_STEP).ceil();
+    let along = |up: f32| [0.0, up, up / 2.0];
+    let top = model.root.clone();
+    let [_, up, south] = along(steps * PILE_STEP);
+    model.root.offset[1] += up;
+    model.root.offset[2] += south;
+    model.height += up;
+    model.mid[1] += up / 2.0;
+    for n in 1..=steps as u32 {
+        let [_, up, south] = along(-PILE_STEP * n as f32);
+        model.root.children.push(coilbox_3do::Piece {
+            name: format!("under{n}"),
+            offset: [0.0, up, south],
+            ..top.clone()
+        });
+    }
+}
+
 /// A model that is wanted, by its name in TA in lower case and whether it is
 /// turned to stone.
 type Wanted = (String, bool);
@@ -453,6 +486,22 @@ pub fn write(
         folder, files, world, defs, &all, &mut taken,
     )?);
 
+    let burning: Vec<fire::Burning> = all
+        .iter()
+        .filter(|(_, def)| def.flammable && !def.indestructible)
+        .filter_map(|(name, def)| {
+            Some(fire::Burning {
+                flat: made.get(*name)?.leans,
+                name: &owns[*name],
+                def,
+            })
+        })
+        .collect();
+    let burns = match colours(files, world) {
+        Some((palette, _)) => fire::write(folder, files, &palette, &burning)?,
+        None => BTreeMap::new(),
+    };
+
     let mut unread = Vec::new();
     let mut brings = Brings::default();
     for (name, def) in all {
@@ -469,7 +518,8 @@ pub fn write(
             let into = into.to_ascii_lowercase();
             made.get(&into).map(|_| owns[&into].clone())
         };
-        let lua = definition(own, def, look, turns, &mut brings);
+        let burns = burns.get(own).copied();
+        let lua = definition(own, def, look, burns, turns, &mut brings);
         put(folder, &format!("features/{own}.lua"), lua.as_bytes())?;
     }
     if brings.floating {
@@ -607,6 +657,8 @@ fn convert_at<'a>(
         turn(&mut model);
         if kingdoms {
             lift(&mut model);
+        } else if def.category.eq_ignore_ascii_case("heaps") {
+            pile(&mut model);
         }
         if shades.is_some() {
             shaded::shade(&mut model, detail);
@@ -810,7 +862,7 @@ fn write_pictures(
         };
         let def = &one.def;
         if is_decal(def) {
-            let (image, across, along) = pictures::decal(first, &palette);
+            let (image, across, along) = pictures::decal(first, &palette, HALF);
             let file = format!("{}.png", safe_name(&format!("{}_mark", one.name), taken));
             taken.insert(file.trim_end_matches(".png").to_string());
             put_texture(folder, &file, &image)?;
@@ -879,13 +931,35 @@ fn write_pictures(
         }
         *wrote = true;
     }
+    // The ground hides parts of a plant where it is not level, so a plant is on the
+    // ground as well. The engine lays that over any slope.
+    let mut grounds = Vec::new();
+    for (drawing, &wrote) in drawings.iter().zip(&wrote) {
+        let on_ground = wrote && drawing.form == Form::Hug && drawing.frames.len() == 1;
+        grounds.push(if on_ground {
+            let (image, across, along) = pictures::decal(&drawing.frames[0], &palette, 255);
+            let file = format!("{}_ground.png", drawing.name);
+            put_texture(folder, &file, &image)?;
+            Some((file, across, along))
+        } else {
+            None
+        });
+    }
     for (number, sheet) in sheets.iter().enumerate() {
         put_sheet(folder, &pictures::sheet_name(number), sheet)?;
     }
     for (name, at, look) in of {
         if wrote[at] {
             let file = format!("{}.s3o", drawings[at].name);
-            looks.insert(name, Look { file, ..look });
+            let decal = grounds[at].clone();
+            looks.insert(
+                name,
+                Look {
+                    file,
+                    decal,
+                    ..look
+                },
+            );
         }
     }
     Ok(looks)
@@ -940,11 +1014,13 @@ struct Brings {
 }
 
 /// The definition of the feature `name`, drawn as `look`, with what TA's own
-/// says. `turns` gives the name of a feature it turns into.
+/// says. It burns for `burns` ticks, if it can. `turns` gives the name of a feature it
+/// turns into.
 fn definition(
     name: &str,
     def: &FeatureDef,
     look: &Look,
+    burns: Option<u32>,
     turns: impl Fn(&String) -> Option<String>,
     brings: &mut Brings,
 ) -> String {
@@ -965,7 +1041,7 @@ fn definition(
         ..Request::default()
     };
     // The engine knows only what a destroyed feature becomes. The gadget does
-    // the other two and plays the pictures.
+    // the other two, plays the pictures, and starts the fires.
     let mut custom = BTreeMap::new();
     for (key, into) in [("ta_burnt", &def.burnt), ("ta_reclaimed", &def.reclaimed)] {
         if let Some(into) = turns(into).filter(|into| into != name) {
@@ -976,7 +1052,14 @@ fn definition(
         custom.insert("ta_frames".to_string(), look.frames.to_string());
         custom.insert("ta_ticks".to_string(), look.ticks.max(1).to_string());
     }
+    if let Some(ticks) = burns {
+        custom.insert("ta_burn".to_string(), ticks.to_string());
+    }
     brings.scenery |= !custom.is_empty();
+    // Beyond All Reason takes what gives energy and no metal for a tree, unless this
+    // says that it is something else. It fells every tree near a start, where TA's
+    // spires fell over too, and any tree that is shot, which could then not burn.
+    custom.insert("category".to_string(), "rocks".to_string());
     // Beyond All Reason and games with its shaders cut nothing out without this,
     // and the clear parts then hide what is behind them. It also tints the feature,
     // so what is made from a picture is cut to its outline instead (#6584).
@@ -994,7 +1077,8 @@ fn definition(
         upright: !look.leans,
         floating: def.floats,
         not_autoreclaimed: !def.autoreclaimable,
-        flammable: def.flammable,
+        // The gadget does that. The engine would light some of what is hit as well.
+        flammable: false,
         indestructible: def.indestructible || stays(&def.dead),
         dead: turns(&def.dead)
             .filter(|into| into != name)

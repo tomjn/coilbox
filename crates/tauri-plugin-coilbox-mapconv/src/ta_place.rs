@@ -86,6 +86,8 @@ pub struct FeatureDef {
     pub burnt: String,
     pub reclaimed: String,
     pub flammable: bool,
+    /// The sequence that plays while it burns. May be empty.
+    pub burning: String,
     /// The `.3do` in `objects3d` that it is drawn as, without the ending, or
     /// nothing for one that is a picture.
     pub object: String,
@@ -354,6 +356,7 @@ pub(crate) fn define(found: &mut HashMap<String, FeatureDef>, path: &str, bytes:
             burnt: words("featureburnt"),
             reclaimed: words("featurereclamate"),
             flammable: value("flamable") != 0,
+            burning: words("seqnameburn"),
             object: words("object"),
             stone: value("isstone") != 0,
         });
