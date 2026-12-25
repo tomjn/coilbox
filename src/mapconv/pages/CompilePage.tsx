@@ -1174,13 +1174,14 @@ export default function CompilePage() {
     setGroundDetail(own.ground);
   }
 
-  /** Another output folder chosen by the author. */
+  /** Another output folder chosen by the author. The settings stay with the project they
+   *  are of until it is compiled into the folder. */
   function chooseOutDir(dir: string) {
     setOutDir(dir);
     const taken =
       kept(dir) !== undefined ||
       projects.some((p) => p.folderPath === dir || p.outDir === dir);
-    if (dir !== "" && !taken) setHome(dir);
+    if (home === "" && !taken) setHome(dir);
   }
 
   /**

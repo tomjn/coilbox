@@ -520,6 +520,33 @@ describe("choosing the output folder of another project (#6637)", () => {
     expect(m.draft.maintexture).toBe("/maps/Two/t.png");
     expect(m.draft.mapinfo).toEqual(defaultMapinfoDraft);
   });
+
+  it("keeps what is changed after a look at an unused folder", async () => {
+    await start(keptTwo);
+    await choose("/maps/Unused");
+    await choose("/maps/One");
+    type(minHeight(), "-131");
+    await settle();
+    await open("Two");
+    await open("One");
+    expect(advanced().minh).toBe("-131");
+  });
+
+  it("keeps the settings for the new folder once a map is compiled into it", async () => {
+    await start(keptTwo);
+    await choose("/maps/Unused");
+    expect(m.draft.home).toBe("/maps/One");
+    fireEvent.click(screen.getByRole("button", { name: "Compile" }));
+    await settle();
+    await settle();
+    expect(m.draft.home).toBeUndefined();
+    type(minHeight(), "-131");
+    await settle();
+    expect(m.settings["mapconv.projectMapinfo"]).toMatchObject({
+      "/maps/One": { form: { advanced: { minh: "" } } },
+      "/maps/Unused": { form: { advanced: { minh: "-131" } } },
+    });
+  });
 });
 
 describe("opening a decompiled map again (#6637)", () => {
