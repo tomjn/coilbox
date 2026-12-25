@@ -4766,6 +4766,10 @@ msgstr "{name} ships inside a game, which is packaged, so it cannot be saved the
 msgid "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 msgstr "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 
+#: src/mapconv/problems.ts
+msgid "{name} tiles are on a map with {other}'s settings."
+msgstr "{name} tiles are on a map with {other}'s settings."
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
 msgstr "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
@@ -23082,6 +23086,10 @@ msgstr "Give the effect a name."
 msgid "Give the lobby a name."
 msgstr "Give the lobby a name."
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Give the map the light, sky and water that these tiles were made for."
+msgstr "Give the map the light, sky and water that these tiles were made for."
+
 #: src/content/replaySets.ts
 msgid "Give the set a name."
 msgstr "Give the set a name."
@@ -28256,6 +28264,10 @@ msgstr "Match found: {queue}"
 #: src/home/continue.ts
 msgid "Match in progress · hosted by {host}"
 msgstr "Match in progress · hosted by {host}"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Match map to these tiles"
+msgstr "Match map to these tiles"
 
 #: src/lego/pages/components/ScriptTab.tsx
 msgid "Match pieces"
@@ -46564,12 +46576,24 @@ msgid "The map's heights are not known. Set the heightmap and its height range, 
 msgstr "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua cannot be read: {fileError}"
+msgstr "The map's mapinfo.lua cannot be read: {fileError}"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua has not been read."
+msgstr "The map's mapinfo.lua has not been read."
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr "The map's settings could not be read, so the map info fields start empty."
 
 #: src/mapconv/pages/components/DecompiledSections.tsx
 msgid "The map's settings could not be read."
 msgstr "The map's settings could not be read."
+
+#: src/mapconv/problems.ts
+msgid "The map's settings do not match its {name} tiles."
+msgstr "The map's settings do not match its {name} tiles."
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
 msgid "The match has started"
@@ -47311,6 +47335,10 @@ msgstr "The script has lines without a start time, or out of order, so no captio
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "The script stopped"
 msgstr "The script stopped"
+
+#: src/mapconv/problems.ts
+msgid "The sea floor of the imported map was made for other water, so its colours are off."
+msgstr "The sea floor of the imported map was made for other water, so its colours are off."
 
 #: src/content/pages/components/MapAggregate.tsx
 msgid "The second minute must be after the first. The whole match is shown until it is."
@@ -49806,8 +49834,8 @@ msgid "Tiers"
 msgstr "Tiers"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "tile match tolerance; default 0.8"
-msgstr "tile match tolerance; default 0.8"
+msgid "tile match tolerance; default {threshold}"
+msgstr "tile match tolerance; default {threshold}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"
@@ -51185,6 +51213,14 @@ msgstr "Units built"
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "Units by type"
 msgstr "Units by type"
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's cloud, because no terrain type stops them."
+msgstr "Units can cross the map's cloud, because no terrain type stops them."
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's lava, because no terrain type stops them."
+msgstr "Units can cross the map's lava, because no terrain type stops them."
 
 #: src/content/metricLabels.ts
 msgid "Units captured"

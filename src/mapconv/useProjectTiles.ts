@@ -11,19 +11,23 @@ import {
   mcProjectTiles,
   type TileInfo,
   type TilePart,
+  type TileSet,
 } from "./bindings";
 import type { PlacedTile } from "./mapDoc";
 import type { OwnTile, TileSize } from "./tileEdits";
 import { TILE_GRID } from "./tileGround";
 import { forgetViews } from "./tilePictures";
 
+/** What is known of a set beside its tiles. */
+export type KnownSet = Pick<TileSet, "name" | "settings">;
+
 interface Library {
   folder: string;
   /** By set and tile, as `tileKey` writes them. */
   tiles: Map<string, OwnTile & { set: string }>;
   damaged: Map<string, DamagedTile>;
-  /** The names of the sets that could be read, by id. */
-  names: Map<string, string>;
+  /** The sets that could be read, by id. */
+  known: Map<string, KnownSet>;
   /** Why nothing of a set can be used, by its id. */
   sets: Map<string, string>;
   /** Why none could be read. */
@@ -62,7 +66,7 @@ async function read(folder: string): Promise<Library> {
     folder,
     tiles: new Map(),
     damaged: new Map(),
-    names: new Map(),
+    known: new Map(),
     sets: new Map(),
     error: null,
   };
@@ -72,7 +76,8 @@ async function read(folder: string): Promise<Library> {
         out.sets.set(own.id, own.error);
         continue;
       }
-      out.names.set(own.id, own.set.name);
+      const { name, settings } = own.set;
+      out.known.set(own.id, { name, settings });
       const markPictures = inProject(own.id, own.set.markPictures);
       for (const tile of own.set.tiles)
         out.tiles.set(tileKey(own.id, tile.id), {
@@ -123,6 +128,8 @@ export interface ProjectTiles {
   /** What a placed tile covers. One whose size cannot be told is a square of the grid. */
   sizeOf: (placed: PlacedTile) => TileSize;
   nameOf: (set: string, tile: string) => TileNames;
+  /** The project's copy of a set, or undefined where it has none that can be read. */
+  setOf: (set: string) => KnownSet | undefined;
   /** What is wrong with a placed tile that cannot be used, or null. */
   faultOf: (placed: PlacedTile) => string | null;
   /** Every tile that can be used. */
@@ -182,9 +189,13 @@ export function useProjectTiles(
     return {
       tile:
         now?.tiles.get(key)?.tile.name ?? now?.damaged.get(key)?.name ?? tile,
-      set: now?.names.get(set) ?? set,
+      set: now?.known.get(set)?.name ?? set,
     };
   }, []);
+  const setOf = useCallback(
+    (set: string) => library.current?.known.get(set),
+    [],
+  );
   const faultOf = useCallback(
     (placed: PlacedTile) => {
       const now = library.current;
@@ -225,9 +236,10 @@ export function useProjectTiles(
       find,
       sizeOf,
       nameOf,
+      setOf,
       faultOf,
       add,
       all: own.map(({ set, tile }) => ({ set, tile })),
     };
-  }, [version, find, sizeOf, nameOf, faultOf, add]);
+  }, [version, find, sizeOf, nameOf, setOf, faultOf, add]);
 }

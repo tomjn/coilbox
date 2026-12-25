@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Inspection } from "./bindings";
+import type { Inspection, SeaPaint } from "./bindings";
 import { emptyMapDoc, type MapDoc } from "./mapDoc";
 import { cutOffStarts, heightsOf, type MoveClassSpec } from "./playability";
 import { effectiveStarts, findProblems, type ProblemInputs } from "./problems";
@@ -15,6 +15,7 @@ const facts = (over: Partial<Inspection> = {}): Inspection => ({
   mapinfo: { entries: [], teams: [] },
   mirroredMetal: null,
   longFeatureNames: [],
+  seaPaint: null,
   ...over,
 });
 
@@ -106,6 +107,55 @@ describe("findProblems", () => {
         where: { tool: "tiles", at: { x: 0, z: 256 }, tile: "a" },
       },
     ]);
+  });
+
+  it("names the world of tiles that the map does not suit", () => {
+    const tile = {
+      ...{ id: "a", set: "ta-lava", tile: "x" },
+      ...{ x: -128, z: 256, height: 0 },
+    };
+    const looks = [
+      { name: "Lava", tile },
+      { name: "Mars", tile, other: "Lava" },
+    ];
+    const found = findProblems(good({ looks }));
+    expect(found.map((p) => p.text)).toEqual([
+      "The map's settings do not match its Lava tiles.",
+      "Mars tiles are on a map with Lava's settings.",
+    ]);
+    expect(found[0]).toMatchObject({
+      level: "warning",
+      where: { tool: "tiles", at: { x: 0, z: 256 }, tile: "a" },
+    });
+  });
+
+  it("says when units can cross lava or cloud", () => {
+    for (const crossed of ["Lava", "Cloud"] as const)
+      expect(findProblems(good({ crossed }))).toEqual([
+        {
+          level: "warning",
+          text: `Units can cross the map's ${crossed.toLowerCase()}, because no terrain type stops them.`,
+          where: { section: "terrainTypes" },
+        },
+      ]);
+  });
+
+  it("says when an imported map has been given other water", () => {
+    const paint: SeaPaint = {
+      cover: 0.3,
+      tint: [0, 47, 153],
+      light: [1, 1, 1],
+    };
+    const look = doc({ tileLook: { set: "ta-mars", settings: {} } });
+    const text =
+      "The sea floor of the imported map was made for other water, so its colours are off.";
+    const imported = facts({ seaPaint: paint });
+    const other: SeaPaint = { ...paint, tint: [90, 30, 0] };
+    expect(texts({ doc: look, facts: imported, paint: other })).toEqual([text]);
+    expect(texts({ doc: look, facts: imported, paint })).toEqual([]);
+    expect(texts({ doc: look, paint: other })).toEqual([]);
+    // Only the button brings it.
+    expect(texts({ facts: imported, paint: other })).toEqual([]);
   });
 
   it("warns about a minimap file that was made without the tiles", () => {

@@ -39,6 +39,8 @@ export interface GroundArt {
     image: HTMLImageElement;
     height: number;
     baseHeight: number;
+    /** Whether a sea is painted on its ground. */
+    hasSea: boolean;
   })[];
 }
 
@@ -135,9 +137,13 @@ export function useTileGround({
       const own = find(set, tile);
       const view = loaded?.get(tileKey(set, tile));
       if (!own || !view || typeof view === "string") continue;
-      const { sizeX, sizeZ, baseHeight } = own.tile;
-      const { relief, image } = view;
-      out.push({ x, z, sizeX, sizeZ, height, baseHeight, relief, image });
+      const { sizeX, sizeZ, baseHeight, sea } = own.tile;
+      out.push({
+        ...{ x, z, sizeX, sizeZ, height, baseHeight },
+        hasSea: sea !== undefined,
+        relief: view.relief,
+        image: view.image,
+      });
     }
     return out;
   }, [tiles, find, loaded]);

@@ -292,6 +292,14 @@ export const mcConvertHeightmap = defineCommand<
   { path: string; stamp: string | null }
 >("coilbox-mapconv", "mc_convert_heightmap");
 
+/** The water and light that a sea floor is painted for. The parts of `tint` are from 0
+ *  to 255, and a `light` of 1 is that of dry ground. */
+export interface SeaPaint {
+  cover: number;
+  tint: [number, number, number];
+  light: [number, number, number];
+}
+
 export const mcCompile = defineCommand<
   {
     opts: CompileOpts;
@@ -317,6 +325,8 @@ export const mcCompile = defineCommand<
       picture?: string;
       vents: { x: number; z: number }[];
       marks: { picture: string; x: number; z: number }[];
+      /** What the sea floor is painted for, in place of what an import wrote. */
+      paint?: SeaPaint;
     };
     /**
      * With it, a `.raw` or larger heightmap is written as `coilbox-height.png`
@@ -328,7 +338,19 @@ export const mcCompile = defineCommand<
      * `coilbox-tiles-height.png` and `coilbox-tiles-ground.png` are written into
      * `folder` and compiled in place of the author's heightmap and texture.
      */
-    tiles?: { folder: string; tiles: PlacedTile[] };
+    tiles?: { folder: string; tiles: PlacedTile[]; paint?: SeaPaint };
+    /**
+     * The look the map has for its tiles. With it, the files the look needs are
+     * written beside the map. Without it, those of an earlier compile are removed.
+     */
+    tileLook?: {
+      /** The project's folder. */
+      folder: string;
+      planet: string;
+      water: TaImported["water"];
+      /** The terrain type of lava and cloud, from 1 to 255. Null for none. */
+      uncrossable: number | null;
+    };
     outDir: string;
     runId: string;
     onLog: Channel<LogLine>;
@@ -613,6 +635,8 @@ export interface Inspection {
   mirroredMetal: string | null;
   /** Names in the features file that a map file cannot hold. */
   longFeatureNames: string[];
+  /** What the sea floor of an imported map is painted for. Null for any other map. */
+  seaPaint: SeaPaint | null;
 }
 
 /** What the problems list needs from disk. Writes nothing. */
@@ -920,6 +944,8 @@ export interface TileInfo {
   /** What 0 and 65535 in the heights stand for, from the base. */
   lowest: number;
   highest: number;
+  /** The sea that is painted on the ground under water, such as `water` or `lava`. */
+  sea?: string;
   /** With places from the tile's north west corner. */
   features: MapFeature[];
   /** Where the tile came from. */
@@ -933,6 +959,8 @@ export interface TileSet {
   /** The pictures of features' marks by name, each a path in the set. */
   markPictures?: Record<string, string>;
   tiles: TileInfo[];
+  /** What the tiles were made for. It can be anything, so `lookSettings` reads it. */
+  settings?: unknown;
 }
 
 /** A tile set installed for every project, or why it cannot be read. */

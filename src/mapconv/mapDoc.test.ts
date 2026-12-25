@@ -101,6 +101,20 @@ describe("parseMapDoc", () => {
     });
   });
 
+  it("reads the look of the tiles, whatever is in its settings", () => {
+    const look = { set: "ta-lava", settings: [3], uncrossable: 2, since: 1 };
+    const read = (tileLook: object) =>
+      parseMapDoc(JSON.stringify({ ...FULL, tileLook }));
+    const parsed = read(look);
+    if (!("doc" in parsed)) throw new Error(parsed.error);
+    expect(parsed.doc.tileLook).toEqual(look);
+    expect(JSON.parse(serializeMapDoc(parsed.doc)).tileLook).toEqual(look);
+    for (const uncrossable of [0, 1.5, 256, "2"])
+      expect(read({ ...look, uncrossable })).toEqual({
+        error: "tileLook.uncrossable must be a whole number from 1 to 255",
+      });
+  });
+
   it("refuses a field of the wrong type", () => {
     expect(parseMapDoc('{"version":0}')).toEqual({
       error: "version must be a whole number, 1 or more",

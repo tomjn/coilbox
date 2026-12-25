@@ -494,15 +494,22 @@ export function HeightRangeOptions({ value, onChange, disabled }: Props) {
 }
 
 /** How hard mapcompile works to match tiles in the `.smt`. */
-export function CompressionOptions({ value, onChange, disabled }: Props) {
+export function CompressionOptions({
+  value,
+  onChange,
+  disabled,
+  hasTiles,
+}: Props & { hasTiles: boolean }) {
   const { t } = useLingui();
+  // What Compile uses for an empty field, set for tiles in tile_ground.rs.
+  const threshold = hasTiles ? "0" : "0.8";
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <Field
           label={t`Threshold (-th)`}
-          hint={t`tile match tolerance; default 0.8`}
+          hint={t`tile match tolerance; default ${threshold}`}
         >
           <Input
             type="number"
@@ -510,7 +517,7 @@ export function CompressionOptions({ value, onChange, disabled }: Props) {
             value={value.th}
             onChange={(e) => set({ th: e.target.value })}
             disabled={disabled}
-            placeholder="0.8"
+            placeholder={threshold}
           />
         </Field>
         <Field

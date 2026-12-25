@@ -4,10 +4,11 @@
 //!
 //! An import of a Total Annihilation map writes the same files (`ta_import.rs`).
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 use crate::placer::{self, on_disk, Placement};
 use crate::project::write_png;
@@ -20,7 +21,7 @@ use crate::{heightmap, ta_import, ta_sky, ta_water};
 /// in the project's folder.
 pub const TYPES_FILE: &str = "coilbox-tiles-types.png";
 
-/// The names of the files that [`write`] made, beside the map's folders.
+/// The files that [`write`] made, beside the map's folders.
 pub(crate) const RECORD_FILE: &str = "coilbox-tile-look.json";
 
 /// The pixels of a side of a cell of the type map, and the height samples.
@@ -72,6 +73,15 @@ struct File {
     wanted: fn(&Look) -> bool,
 }
 
+impl File {
+    fn bytes(&self) -> Result<Vec<u8>, String> {
+        match self.holds {
+            Holds::Bytes(bytes) => bytes(),
+            Holds::Gadget(text) => Ok(text.into()),
+        }
+    }
+}
+
 static FILES: [File; 7] = [
     File {
         path: "maps/flat_detail.png",
@@ -114,13 +124,21 @@ static FILES: [File; 7] = [
 /// taken away.
 #[derive(Debug, Default, Deserialize, Serialize)]
 struct Record {
-    /// Paths in the map's folder. They can come from someone else, so they are only ever
-    /// compared with those of [`FILES`].
-    files: BTreeSet<String>,
+    /// The hash of what was written, by path in the map's folder. A later coilbox can
+    /// write something else, and still has to tell this file from one that the author
+    /// changed. The paths can come from someone else, so they are only ever compared
+    /// with those of [`FILES`].
+    files: BTreeMap<String, String>,
+}
+
+fn hash(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    digest.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 /// Writes the files of `look` under the map's `root`, and removes those of an earlier
-/// look. A file of the author's is left as it is.
+/// look. A file of the author's is left as it is, and one that an earlier coilbox wrote
+/// is brought up to date.
 pub fn write(root: &Path, look: Option<&Look>) -> Result<(), String> {
     let record_path = root.join(RECORD_FILE);
     let last: Record = std::fs::read(&record_path)
@@ -134,22 +152,30 @@ pub fn write(root: &Path, look: Option<&Look>) -> Result<(), String> {
     let (wanted, others): (Vec<&File>, Vec<&File>) = FILES
         .iter()
         .partition(|file| look.is_some_and(|look| (file.wanted)(look)));
-    let made = |file: &&File| last.files.contains(file.path);
-    remove(root, others.into_iter().filter(made))?;
-
-    let missing = |file: &&File| {
-        let path = on_disk(root, file.path);
-        // A link is replaced, because it can lead anywhere.
-        path.symlink_metadata().is_err() || project_files::is_link(&path)
-    };
-    let new: Vec<&File> = wanted.iter().copied().filter(missing).collect();
-    let files: BTreeSet<String> = wanted
-        .iter()
-        .copied()
-        .filter(made)
-        .chain(new.iter().copied())
-        .map(|file| file.path.to_string())
+    let made: Vec<(&File, &String)> = others
+        .into_iter()
+        .filter_map(|file| Some((file, last.files.get(file.path)?)))
         .collect();
+    remove(root, &made)?;
+
+    let mut files = BTreeMap::new();
+    let mut new: Vec<(&File, Vec<u8>)> = Vec::new();
+    for file in &wanted {
+        let path = on_disk(root, file.path);
+        let was = last.files.get(file.path);
+        // A link is replaced, because it can lead anywhere.
+        let missing = path.symlink_metadata().is_err() || project_files::is_link(&path);
+        if missing || was.is_some_and(|was| is_as_written(&path, was)) {
+            let bytes = file.bytes()?;
+            let now = hash(&bytes);
+            if missing || was != Some(&now) {
+                new.push((file, bytes));
+            }
+            files.insert(file.path.to_string(), now);
+        } else if let Some(was) = was {
+            files.insert(file.path.to_string(), was.clone());
+        }
+    }
     // Before the files, so that a compile that fails here leaves none that is not in it.
     if !files.is_empty() {
         let json = serde_json::to_vec(&Record { files }).map_err(|e| e.to_string())?;
@@ -158,9 +184,9 @@ pub fn write(root: &Path, look: Option<&Look>) -> Result<(), String> {
         project_files::remove(root, &record_path)?;
     }
 
-    for file in new {
-        if let Holds::Bytes(bytes) = file.holds {
-            project_files::write(root, &on_disk(root, file.path), bytes()?)?;
+    for (file, bytes) in new {
+        if matches!(file.holds, Holds::Bytes(_)) {
+            project_files::write(root, &on_disk(root, file.path), bytes)?;
         }
     }
     let mut gadgets = Placement::default();
@@ -175,17 +201,21 @@ pub fn write(root: &Path, look: Option<&Look>) -> Result<(), String> {
     Ok(())
 }
 
-/// Removes `files` from the map's `root`, but for those that the author has changed.
-fn remove<'a>(root: &Path, files: impl Iterator<Item = &'a File>) -> Result<(), String> {
+/// Whether the file at `path` still has the hash `was`, which it was written with.
+fn is_as_written(path: &Path, was: &str) -> bool {
+    path.is_file() && std::fs::read(path).is_ok_and(|bytes| hash(&bytes) == was)
+}
+
+/// Removes `files`, each with the hash it was written with, from the map's `root`, but for
+/// those that the author has changed.
+fn remove(root: &Path, files: &[(&File, &String)]) -> Result<(), String> {
     let mut gadgets = Placement::default();
-    let mut any = false;
-    for file in files {
-        any = true;
+    for (file, was) in files {
         let path = on_disk(root, file.path);
         match file.holds {
             Holds::Gadget(_) => placer::remove_ours(root, file.path, &mut gadgets)?,
-            Holds::Bytes(bytes) => {
-                if path.is_file() && std::fs::read(&path).ok() == Some(bytes()?) {
+            Holds::Bytes(_) => {
+                if is_as_written(&path, was) {
                     project_files::remove(root, &path)?;
                 }
             }
@@ -194,7 +224,7 @@ fn remove<'a>(root: &Path, files: impl Iterator<Item = &'a File>) -> Result<(), 
     if !gadgets.removed.is_empty() {
         placer::clear_handlers(root, &mut gadgets)?;
     }
-    if any {
+    if !files.is_empty() {
         for rel in [
             "mapconfig",
             "shaders/GLSL",
@@ -256,7 +286,9 @@ pub fn apply_types(
             }
             let read = crate::open_image(&own)
                 .map_err(|e| format!("could not read {}: {e}", own.display()))?;
-            Some(read.into_luma8())
+            // `mapcompile` makes a colour grey in a way of its own, so it is given the
+            // colours. It takes the high byte of a deeper picture.
+            Some(read.into_rgb16())
         }
     };
     let lava_tiles = tiles
@@ -288,22 +320,22 @@ pub fn apply_types(
             squares[square(y) * square(cells.0) + square(x)]
         });
         if wet && here {
-            return kind;
+            return [kind; 3];
         }
         // The pixel that `mapcompile` takes from one of another size.
-        own.as_ref().map_or(0, |own| {
+        own.as_ref().map_or([0; 3], |own| {
             let at = |cell: usize, of: usize, side: u32| (cell * side as usize / of) as u32;
             let (x, y) = (at(x, cells.0, own.width()), at(y, cells.1, own.height()));
-            own.get_pixel(x, y)[0]
+            own.get_pixel(x, y).0.map(|part| (part >> 8) as u8)
         })
     };
     write_png(
         &path,
         (cells.0 as u32, cells.1 as u32),
-        png::ColorType::Grayscale,
+        png::ColorType::Rgb,
         png::BitDepth::Eight,
         |y, row| {
-            for (x, out) in row.iter_mut().enumerate() {
+            for (x, out) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                 *out = type_at(x, y as usize);
             }
             Ok(())

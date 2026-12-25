@@ -5738,6 +5738,10 @@ msgstr "{name} è incluso in un gioco compresso, quindi non può essere salvato 
 msgid "{name} slides rather than turns when the unit moves, so it is not proposed as a leg."
 msgstr "{name} scorre invece di ruotare quando l’unità si muove, quindi non è proposto come gamba."
 
+#: src/mapconv/problems.ts
+msgid "{name} tiles are on a map with {other}'s settings."
+msgstr ""
+
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
 msgstr ""
@@ -27745,6 +27749,10 @@ msgstr "Dai un nome all’effetto."
 msgid "Give the lobby a name."
 msgstr "Dai un nome alla lobby."
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Give the map the light, sky and water that these tiles were made for."
+msgstr ""
+
 #: src/content/replaySets.ts
 #, fuzzy
 msgid "Give the set a name."
@@ -33957,6 +33965,10 @@ msgstr "Partita trovata: {queue}"
 #, fuzzy
 msgid "Match in progress · hosted by {host}"
 msgstr "Partita in corso · ospitata da {host}"
+
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "Match map to these tiles"
+msgstr ""
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -55938,11 +55950,23 @@ msgid "The map's heights are not known. Set the heightmap and its height range, 
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua cannot be read: {fileError}"
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "The map's mapinfo.lua has not been read."
+msgstr ""
+
+#: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
 
 #: src/mapconv/pages/components/DecompiledSections.tsx
 msgid "The map's settings could not be read."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The map's settings do not match its {name} tiles."
 msgstr ""
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
@@ -56825,6 +56849,10 @@ msgstr ""
 #, fuzzy
 msgid "The script stopped"
 msgstr "Lo script si è fermato"
+
+#: src/mapconv/problems.ts
+msgid "The sea floor of the imported map was made for other water, so its colours are off."
+msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -59849,8 +59877,8 @@ msgstr "Livelli"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "tile match tolerance; default 0.8"
-msgstr "tolleranza di corrispondenza delle tessere, predefinita 0,8"
+msgid "tile match tolerance; default {threshold}"
+msgstr "tolleranza di corrispondenza delle tessere, predefinita {threshold}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"
@@ -61498,6 +61526,14 @@ msgstr "Unità costruite"
 
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "Units by type"
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's cloud, because no terrain type stops them."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr ""
 
 #: src/content/metricLabels.ts

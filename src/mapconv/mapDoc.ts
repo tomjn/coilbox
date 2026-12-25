@@ -91,6 +91,17 @@ export interface PlacedTile extends MapPoint {
   sizeZ?: number;
 }
 
+/** The look that the Tiles tool gave the map (`tileLook.ts`). */
+export interface TileLook {
+  /** The tile set it is from. */
+  set: string;
+  /** That set's own settings, kept so that the set can be removed. They can be a
+   *  stranger's, so `lookSettings` reads them. */
+  settings: unknown;
+  /** The number of the terrain type that lava and cloud have, where the map has any. */
+  uncrossable?: number;
+}
+
 export interface MapDoc {
   /** The file's format version. A file from a newer coilbox keeps its own. */
   version: number;
@@ -117,6 +128,8 @@ export interface MapDoc {
   groundMarks?: Mark[];
   /** The terrain tiles on the map, from the bottom to the top. */
   tiles?: PlacedTile[];
+  /** Absent until the author matches the map to a tile set. */
+  tileLook?: TileLook;
   /** The map's options, written as `mapoptions.lua`. Absent until edited, and
    *  nothing is written. */
   mapOptions?: MapOption[];
@@ -365,6 +378,28 @@ function placedTile(v: unknown, path: string): PlacedTile {
   };
 }
 
+function tileLook(v: unknown, path: string): TileLook {
+  const raw = record(v, path);
+  const type = raw.uncrossable;
+  const isType =
+    typeof type === "number" &&
+    Number.isInteger(type) &&
+    type >= 1 &&
+    type <= 255;
+  return {
+    ...raw,
+    set: text(raw.set, `${path}.set`),
+    settings: raw.settings,
+    ...(type === undefined
+      ? {}
+      : {
+          uncrossable: isType
+            ? type
+            : fail(`${path}.uncrossable`, "a whole number from 1 to 255"),
+        }),
+  };
+}
+
 function mapOption(v: unknown, path: string): MapOption {
   const raw = record(v, path);
   const field = (from: Record<string, unknown>, key: string, at: string) =>
@@ -480,6 +515,9 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.tiles === undefined
           ? {}
           : { tiles: each(top.tiles, "tiles", placedTile) }),
+        ...(top.tileLook === undefined
+          ? {}
+          : { tileLook: tileLook(top.tileLook, "tileLook") }),
       },
     };
   } catch (e) {

@@ -23,6 +23,7 @@ import {
   type TileWorld,
 } from "../../tileEdits";
 import { TILE_GRID } from "../../tileGround";
+import { type LookSettings, lookSettings, type SetLooks } from "../../tileLook";
 import { shareView, type TileView, tileView } from "../../tilePictures";
 import { type ProjectTiles, tileKey } from "../../useProjectTiles";
 import type { TileFault, useTileGround } from "../../useTileGround";
@@ -62,6 +63,8 @@ export function useTileToolState({
   library,
   ground,
   whyNot,
+  match,
+  unread,
 }: {
   /** The Tiles tool is on and the document has been read. */
   active: boolean;
@@ -72,14 +75,35 @@ export function useTileToolState({
   /** The project's folder. */
   folder: string;
   doc: MapDoc;
-  change: (next: MapDoc) => void;
+  /** Answers the document as it was kept. */
+  change: (next: MapDoc) => MapDoc;
   library: ProjectTiles;
   ground: Pick<ReturnType<typeof useTileGround>, "viewOf" | "step" | "faults">;
   /** Why no tile can be placed, or null. */
   whyNot: string | null;
-}): TileToolState & { select: (ids: string[]) => void } {
-  const { installed, maker } = useTileSets(active);
+  /** Give the map the settings that the tiles of a set need. */
+  match: (set: string, settings: LookSettings) => void;
+  /** Why the file under the map's settings has not been read, or null once it has. */
+  unread: string | null;
+}): TileToolState & { looks: SetLooks; select: (ids: string[]) => void } {
   const tiles = doc.tiles ?? NO_TILES;
+  // A project's copy can be from before its set said what it needs.
+  const { find, setOf, version } = library;
+  const lacking =
+    library.ready &&
+    tiles.some(({ set }) => setOf(set)?.settings === undefined);
+  const { installed, maker } = useTileSets(active || lacking);
+  const { sets } = installed;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `setOf` answers has changed
+  const looks = useMemo<SetLooks>(() => {
+    const found = (id: string) => sets?.find((one) => one.id === id)?.set;
+    return {
+      settingsOf: (id) =>
+        lookSettings(setOf(id)?.settings ?? found(id)?.settings),
+      nameOf: (id) => setOf(id)?.name ?? found(id)?.name,
+      seaOf: ({ set, tile }) => find(set, tile)?.tile.sea,
+    };
+  }, [sets, find, setOf, version]);
   const [picked, select] = useState<string[]>([]);
   const [chosen, setChosen] = useState<ChosenTile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -111,9 +135,7 @@ export function useTileToolState({
   const edit = (change: (doc: MapDoc, world: TileWorld) => MapDoc) => {
     const { world, library } = latest.current;
     if (world.width <= 0 || world.height <= 0 || !library.ready) return;
-    const next = change(now.current, world);
-    now.current = next;
-    latest.current.change(next);
+    now.current = latest.current.change(change(now.current, world));
   };
 
   // The view of the chosen tile, at the size it has on this map.
@@ -333,6 +355,13 @@ export function useTileToolState({
         );
     },
     busy,
+    looks,
+    unread,
+    canMatch: (set) => looks.settingsOf(set) !== null,
+    match: (set) => {
+      const settings = looks.settingsOf(set);
+      if (settings && !locked && !unread) match(set, settings);
+    },
   };
 }
 
