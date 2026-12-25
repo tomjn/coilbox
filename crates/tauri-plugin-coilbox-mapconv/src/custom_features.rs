@@ -181,7 +181,7 @@ pub struct ModelInfo {
 }
 
 /// `name` in `dir`, ignoring case, as the engine's VFS does.
-fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
+pub(crate) fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
     let exact = dir.join(name);
     let wanted = name.to_lowercase();
     std::fs::read_dir(dir)
@@ -193,12 +193,19 @@ fn find_in(dir: &Path, name: &str) -> Option<PathBuf> {
 }
 
 /// The folder `name` under the map's root, however it is capitalised.
-fn folder_in(root: &Path, name: &str) -> PathBuf {
+pub(crate) fn folder_in(root: &Path, name: &str) -> PathBuf {
     find_in(root, name).unwrap_or_else(|| root.join(name))
 }
 
+/// The name of the picture in `unittextures/` that `value`, one of a definition's custom
+/// parameters, is the path of. Games read a picture of a surface's bumps by one.
+pub(crate) fn in_textures(value: &str) -> Option<&str> {
+    let (folder, name) = value.split_once(['/', '\\'])?;
+    folder.eq_ignore_ascii_case("unittextures").then_some(name)
+}
+
 /// Whether `name` is a relative path that stays under the folder it is put in.
-fn stays_inside(name: &str) -> bool {
+pub(crate) fn stays_inside(name: &str) -> bool {
     !name.is_empty()
         && Path::new(name)
             .components()
@@ -209,7 +216,7 @@ fn stays_inside(name: &str) -> bool {
 /// (`CModelLoader::FindModelPath`, `rts/Rendering/Models/IModelParser.cpp`):
 /// at the map's root and then under `objects3d/`, and a name with no extension
 /// is a `.3do` before it is an `.s3o`.
-fn model_file(root: &Path, object: &str) -> Option<PathBuf> {
+pub(crate) fn model_file(root: &Path, object: &str) -> Option<PathBuf> {
     let object = object.replace('\\', "/");
     if !stays_inside(&object) {
         return None;
@@ -231,17 +238,46 @@ fn model_file(root: &Path, object: &str) -> Option<PathBuf> {
         })
 }
 
-fn read_model(path: &Path) -> Result<coilbox_s3o::Model, String> {
+pub(crate) fn read_model(path: &Path) -> Result<coilbox_s3o::Model, String> {
     let bytes =
         std::fs::read(path).map_err(|e| format!("could not read {}: {e}", path.display()))?;
-    coilbox_s3o::read(&bytes).map_err(|e| format!("could not read {}: {e}", path.display()))
+    parse_model(&bytes).map_err(|e| format!("could not read {}: {e}", path.display()))
 }
 
-fn extension(name: &str) -> String {
+/// The model in `bytes`, which can come from a stranger, so it may hold no more than a zip
+/// of a tile set may.
+pub(crate) fn parse_model(bytes: &[u8]) -> Result<coilbox_s3o::Model, String> {
+    let most = usize::try_from(coilbox_unzip::MAX_UNPACKED_BYTES).unwrap_or(usize::MAX);
+    coilbox_s3o::read_within(bytes, most).map_err(|e| e.to_string())
+}
+
+pub(crate) fn extension(name: &str) -> String {
     Path::new(name)
         .extension()
         .map(|e| e.to_string_lossy().to_lowercase())
         .unwrap_or_default()
+}
+
+/// The size and time of each file that the definitions under the map's root can be made of.
+pub(crate) fn stamps(root: &Path) -> Vec<(PathBuf, Option<String>)> {
+    fn walk(folder: &Path, out: &mut Vec<(PathBuf, Option<String>)>) {
+        let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
+        for entry in entries {
+            let path = entry.path();
+            if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                walk(&path, out);
+            } else {
+                let stamp = crate::file_stamp(&path);
+                out.push((path, stamp));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for folder in ["features", "objects3d", "unittextures"] {
+        walk(&folder_in(root, folder), &mut out);
+    }
+    out.sort();
+    out
 }
 
 /// The files ending `ext` anywhere under `dir`, in path order.
@@ -265,23 +301,18 @@ fn files_under(dir: &Path, ext: &str) -> Vec<PathBuf> {
 
 /// The feature tables a `.tdf` file holds. Its values are all text.
 fn tdf_table(path: &Path) -> Result<Map<String, Value>, String> {
+    fn table(nodes: BTreeMap<String, coilbox_tdf::Node>) -> Map<String, Value> {
+        let value = |node| match node {
+            coilbox_tdf::Node::Value(text) => Value::String(text),
+            coilbox_tdf::Node::Table(keys) => Value::Object(table(keys)),
+        };
+        let nodes = nodes.into_iter();
+        nodes.map(|(key, node)| (key, value(node))).collect()
+    }
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
     let (text, _) = coilbox_tdf::decode(&bytes);
     let document = coilbox_tdf::parse(&text).map_err(|e| e.to_string())?;
-    Ok(document
-        .tree()
-        .into_iter()
-        .filter_map(|(name, node)| match node {
-            coilbox_tdf::Node::Table(keys) => {
-                let keys = keys.into_iter().filter_map(|(key, node)| match node {
-                    coilbox_tdf::Node::Value(value) => Some((key, Value::String(value))),
-                    coilbox_tdf::Node::Table(_) => None,
-                });
-                Some((name, Value::Object(keys.collect())))
-            }
-            coilbox_tdf::Node::Value(_) => None,
-        })
-        .collect())
+    Ok(table(document.tree()))
 }
 
 /// The table a `.lua` definition file returns, and whether the form wrote it.
@@ -299,10 +330,30 @@ fn lua_table(root: &Path, path: &Path, file: &str) -> Result<(bool, Map<String, 
     }
 }
 
+/// One definition as its file has it, with its own keys in lower case.
+pub(crate) struct Raw {
+    pub keys: Map<String, Value>,
+    /// Coilbox wrote the file for the form.
+    pub owned: bool,
+    /// The file's path under the map's root.
+    pub file: String,
+}
+
 /// Every definition under the map's root, in name order, and the files that
-/// would not read. The `.tdf` files are read first and the `.lua` files after,
-/// so a later definition of a name replaces an earlier one, as in the engine.
+/// would not read.
 pub fn definitions(root: &Path) -> (Vec<Definition>, Vec<String>) {
+    let (found, errors) = raw_definitions(root);
+    let found = found.into_iter().map(|(name, raw)| {
+        let Raw { keys, owned, file } = raw;
+        definition(&name, &Value::Object(keys), owned, &file)
+    });
+    (found.collect(), errors)
+}
+
+/// The same with all their keys, by their names in lower case. The `.tdf` files are read
+/// first and the `.lua` files after, so a later definition of a name replaces an earlier
+/// one, as in the engine.
+pub(crate) fn raw_definitions(root: &Path) -> (BTreeMap<String, Raw>, Vec<String>) {
     let root = archive_root(root);
     let folder = folder_in(root, "features");
     let mut out = BTreeMap::new();
@@ -319,25 +370,31 @@ pub fn definitions(root: &Path) -> (Vec<Definition>, Vec<String>) {
         };
         match table {
             Ok((owned, table)) => {
-                for (name, def) in &table {
+                for (name, def) in table {
                     if let Value::Object(keys) = def {
-                        // The engine reads a definition's keys in any case.
-                        let keys = keys
-                            .iter()
-                            .map(|(k, v)| (k.to_lowercase(), v.clone()))
-                            .collect();
-                        let def = definition(name, &Value::Object(keys), owned, &file);
-                        out.insert(def.name.clone(), def);
+                        let raw = Raw {
+                            keys: lowered(keys),
+                            owned,
+                            file: file.clone(),
+                        };
+                        out.insert(name.to_lowercase(), raw);
                     }
                 }
             }
             Err(e) => errors.push(format!("{file}: {e}")),
         }
     }
-    (out.into_values().collect(), errors)
+    (out, errors)
 }
 
-fn definition(name: &str, def: &Value, owned: bool, file: &str) -> Definition {
+/// The engine reads a definition's keys in any case.
+pub(crate) fn lowered(keys: Map<String, Value>) -> Map<String, Value> {
+    let keys = keys.into_iter();
+    keys.map(|(key, value)| (key.to_lowercase(), value))
+        .collect()
+}
+
+pub(crate) fn definition(name: &str, def: &Value, owned: bool, file: &str) -> Definition {
     let number = |key: &str, or: f64| match def.get(key) {
         Some(Value::Number(n)) => n.as_f64().unwrap_or(or),
         Some(Value::String(s)) => s.trim().parse().unwrap_or(or),
@@ -572,13 +629,17 @@ fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>) -> Piece {
     }
 }
 
-/// The definitions under the map's root and their models, with the textures
-/// copied into `cache`.
-pub fn read(root: &Path, cache: &Path) -> Project {
-    let root = archive_root(root);
+/// The definitions under the root of the map in the folder `project`, those that came with
+/// its terrain tiles, and their models, with the textures copied into `cache`.
+pub fn read(project: &Path, cache: &Path) -> Project {
+    let root = archive_root(project);
     let (features, mut errors) = definitions(root);
+    let roots = vec![root.to_path_buf(); features.len()];
     let mut models = BTreeMap::new();
-    for object in features.iter().filter_map(|f| f.object.as_ref()) {
+    for (feature, root) in features.iter().zip(&roots) {
+        let Some(object) = &feature.object else {
+            continue;
+        };
         if models.contains_key(object) {
             continue;
         }
@@ -831,10 +892,14 @@ fn texture_bytes(source: &Path, name: &str, clear_alpha: bool) -> Result<Vec<u8>
     Ok(out.into_inner())
 }
 
-/// The texture names of every model the definitions other than `edited` draw,
-/// and their model files, lowercased.
-fn used_by_others(root: &Path, others: &[&Definition]) -> HashSet<String> {
+/// The names of the pictures and the models that `others` use, lowercased.
+pub(crate) fn used_by_others(root: &Path, others: &[&Definition]) -> HashSet<String> {
     let mut used = HashSet::new();
+    for keys in others.iter().map(|d| &d.keys) {
+        used.extend(keys.decal.iter().map(|(name, ..)| name.to_lowercase()));
+        let named = keys.custom.values().filter_map(|value| in_textures(value));
+        used.extend(named.map(|name| name.to_lowercase()));
+    }
     for object in others.iter().filter_map(|d| d.object.as_ref()) {
         let Some(path) = model_file(root, object) else {
             continue;

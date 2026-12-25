@@ -79,6 +79,8 @@ mod ta_water;
 mod test_dir;
 mod tile_blend;
 mod tile_cut;
+#[expect(dead_code, reason = "tile sets use it next")]
+mod tile_defs;
 mod tile_edges;
 mod tile_ground;
 mod tile_look;

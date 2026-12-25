@@ -1326,7 +1326,7 @@ fn check_tile(set: &TileSet, tile: &Tile) -> Result<(), String> {
 }
 
 /// Whether `coilbox_unzip` takes a file or a folder with this name.
-fn is_plain(name: &str) -> bool {
+pub(crate) fn is_plain(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('.')
         && name != "__MACOSX"
