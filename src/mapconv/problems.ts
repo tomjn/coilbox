@@ -29,6 +29,7 @@ export type ProblemSection =
   | "texture"
   | "sources"
   | "terrain"
+  | "terrainTypes"
   | "metal"
   | "mapinfo"
   | "starts"
@@ -90,6 +91,8 @@ export interface ProblemInputs {
   tileFaults?: TileFault[];
   /** The worlds of terrain tiles that the map's settings do not suit. */
   looks?: LookMismatch[];
+  /** What the map has that units cannot be let cross, where they can. */
+  crossed?: "Lava" | "Cloud" | null;
   /** What the map's water needs its floor painted for, if it needs that. */
   paint?: SeaPaint;
   /** What was read from disk, or null while it has not been. */
@@ -528,7 +531,13 @@ function tileProblems(inputs: ProblemInputs): Problem[] {
 }
 
 /** Where the map's settings are not those that its ground was painted for. */
-function lookProblems({ doc, looks, paint, facts }: ProblemInputs): Problem[] {
+function lookProblems({
+  doc,
+  looks,
+  crossed,
+  paint,
+  facts,
+}: ProblemInputs): Problem[] {
   const out = (looks ?? []).map(({ name, tile, other }): Problem => {
     const at = { x: Math.max(0, tile.x), z: Math.max(0, tile.z) };
     return {
@@ -539,6 +548,15 @@ function lookProblems({ doc, looks, paint, facts }: ProblemInputs): Problem[] {
       where: { tool: "tiles", at, tile: tile.id },
     };
   });
+  if (crossed)
+    out.push({
+      level: "warning",
+      text:
+        crossed === "Lava"
+          ? t`Units can cross the map's lava, because no terrain type stops them.`
+          : t`Units can cross the map's cloud, because no terrain type stops them.`,
+      where: { section: "terrainTypes" },
+    });
   // An import paints its sea floor once, for the water it gives the map.
   const own = facts?.seaPaint;
   if (doc.tileLook && own && otherPaint(own, paint))

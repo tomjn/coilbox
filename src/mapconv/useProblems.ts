@@ -34,6 +34,7 @@ export function useProblems({
   heightmapError,
   tileFaults,
   looks,
+  crossed,
   paint,
   outDir,
   outSuffix,
@@ -53,6 +54,7 @@ export function useProblems({
   | "heightmapError"
   | "tileFaults"
   | "looks"
+  | "crossed"
   | "paint"
 > & {
   /** The features file the compile will take, empty for none. */
@@ -201,6 +203,7 @@ export function useProblems({
           heightmapError,
           tileFaults,
           looks,
+          crossed,
           paint: paintKey === undefined ? undefined : JSON.parse(paintKey),
           cutOff,
         }),
@@ -221,6 +224,7 @@ export function useProblems({
     heightmapError,
     tileFaults,
     looks,
+    crossed,
     paintKey,
     cutOff,
   ]);

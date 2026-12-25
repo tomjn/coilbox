@@ -64,6 +64,7 @@ export function useTileToolState({
   ground,
   whyNot,
   match,
+  canRead,
 }: {
   /** The Tiles tool is on and the document has been read. */
   active: boolean;
@@ -82,6 +83,8 @@ export function useTileToolState({
   whyNot: string | null;
   /** Give the map the settings that the tiles of a set need. */
   match: (set: string, settings: LookSettings) => void;
+  /** Whether the file under the map's settings has been read. */
+  canRead: boolean;
 }): TileToolState & { looks: SetLooks; select: (ids: string[]) => void } {
   const tiles = doc.tiles ?? NO_TILES;
   // A project's copy can be from before its set said what it needs.
@@ -352,10 +355,11 @@ export function useTileToolState({
     },
     busy,
     looks,
+    canRead,
     canMatch: (set) => looks.settingsOf(set) !== null,
     match: (set) => {
       const settings = looks.settingsOf(set);
-      if (settings && !locked) match(set, settings);
+      if (settings && !locked && canRead) match(set, settings);
     },
   };
 }

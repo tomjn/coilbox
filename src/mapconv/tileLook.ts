@@ -55,8 +55,15 @@ const OVER_THE_GROUND = [
   "splatDetailNormalTex4",
 ].map((key) => ["resources", key]);
 
-const isNumber = (v: unknown, from: number, to = Number.MAX_VALUE) =>
-  typeof v === "number" && v >= from && v <= to;
+const isNumber = (
+  v: unknown,
+  from: number,
+  to = Number.MAX_VALUE,
+): v is number => typeof v === "number" && v >= from && v <= to;
+
+/** Whether Compile can divide by a value, which it does with less room for one. */
+const isLight = (v: unknown) =>
+  typeof v === "number" && v > 0 && Number.isFinite(Math.fround(1 / v));
 
 const isColour = (v: unknown, to?: number) =>
   Array.isArray(v) &&
@@ -77,8 +84,11 @@ export function lookSettings(raw: unknown): LookSettings | null {
     isColour(colour, 255) &&
     isColour(tint, 255) &&
     isColour(base) &&
+    (base as unknown[]).every(isLight) &&
+    // From 9 the water hides all that is under it.
     isNumber(alpha, 1) &&
-    alpha !== 1 &&
+    alpha > 1 &&
+    alpha < 9 &&
     typeof lava === "boolean" &&
     (damage === null || isNumber(damage, 0));
   if (!reads) return null;
@@ -207,20 +217,53 @@ const BRIGHT = [
   { key: "waterBaseColor", path: ["water", "baseColor"] },
 ] as const;
 
+const sameJson = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+/** What `draft` still has of `patch`, without what the author has changed since. */
+export function lookLeft(draft: MapinfoDraft, patch: LookPatch): LookPatch {
+  const other = patch.other.filter((edit) =>
+    draft.other.some(
+      (one) =>
+        settingId(one.path) === settingId(edit.path) &&
+        one.kind === edit.kind &&
+        sameJson(one.raw, edit.raw),
+    ),
+  );
+  const has = (edits: OtherEdit[], path: readonly string[]) =>
+    edits.some((edit) => settingId(edit.path) === settingId([...path]));
+  // An author's colour in the Other settings loses to one in its field.
+  const typed = BRIGHT.filter(
+    ({ path }) => has(patch.other, path) && !has(other, path),
+  );
+  const fields = Object.entries(patch.fields).filter(
+    ([key, value]) =>
+      sameJson(draft[key as keyof MapinfoDraft], value) &&
+      !typed.some((one) => one.key === key),
+  );
+  return { fields: Object.fromEntries(fields), other };
+}
+
 /**
- * The map info with `patch` taken out again. Only what it set goes back, because what
- * the author typed since is not a step of its own.
+ * The map info with the look that `put` set taken out again. What the author has changed
+ * since stays, because typing is not a step of its own.
  *
  * Where the look has been `written` to the file, an empty field would leave it there. So
  * what the file said before goes in the form.
  */
 export function withoutLook(
   draft: MapinfoDraft,
-  patch: LookPatch,
-  { fields, other, file }: BeforeLook,
+  put: LookPatch,
+  before: BeforeLook,
   written: boolean,
 ): MapinfoDraft {
+  const { file } = before;
+  const patch = lookLeft(draft, put);
   const ids = new Set(patch.other.map((edit) => settingId(edit.path)));
+  const other = before.other.filter((edit) => ids.has(settingId(edit.path)));
+  const fields = Object.fromEntries(
+    Object.entries(before.fields).filter(([key]) => key in patch.fields),
+  ) as Partial<MapinfoDraft>;
   const back: MapinfoDraft = {
     ...draft,
     ...fields,
@@ -232,11 +275,13 @@ export function withoutLook(
   if (!written) return back;
 
   // The settings that are dealt with.
-  const done = new Set(other.map((edit) => settingId(edit.path)));
+  const done = new Set(back.other.map((edit) => settingId(edit.path)));
   for (const { key, path } of BRIGHT) {
     const id = settingId([...path]);
-    if (!(key in fields) || done.has(id)) continue;
+    if (done.has(id)) continue;
     done.add(id);
+    if (!(key in put.fields) || !(key in fields || isBlank(back[key])))
+      continue;
     const own = file.form?.[key];
     if (own && (isBlank(back[key]) || back[key] === rgbToHex(own))) {
       back[key] = "";
@@ -248,10 +293,10 @@ export function withoutLook(
     } else if (isBlank(back[key])) back[key] = ENGINE[key] ?? "";
   }
   const inFile = fromMapinfoForm(file.form);
-  const filled = (Object.keys(fields) as (keyof MapinfoDraft)[])
+  const filled = (Object.keys(put.fields) as (keyof MapinfoDraft)[])
     .filter((key) => isBlank(back[key]) && !BRIGHT.some((b) => b.key === key))
     .map((key) => [key, isBlank(inFile[key]) ? ENGINE[key] : inFile[key]]);
-  const own = patch.other
+  const own = put.other
     .filter(({ path }) => !done.has(settingId(path)))
     .map(({ path, kind }) => ({ path, kind, raw: rawIn(file, path) }));
   return {
@@ -304,6 +349,8 @@ export interface PageInfo {
 export function hasLook(
   settings: LookSettings,
   { draft, ground, file }: PageInfo,
+  /** For an import, which gets its detail texture when `mapinfo.lua` is written. */
+  detailLater = false,
 ): boolean {
   if (ground !== undefined) return false;
   const wanted = withLook(defaultMapinfoDraft, lookPatch(settings));
@@ -335,8 +382,9 @@ export function hasLook(
     );
     return edit ? edit.raw : rawIn(file, path);
   };
+  const detail = other(DETAIL);
   return (
-    String(other(DETAIL)).toLowerCase() === FLAT_DETAIL &&
+    (detail ? String(detail).toLowerCase() === FLAT_DETAIL : detailLater) &&
     OVER_THE_GROUND.every((path) => !other(path))
   );
 }
@@ -385,6 +433,41 @@ export function deadlyType(
 /** The number an import gives lava. */
 const LAVA_TYPE = 2;
 
+type FileTypes = MapinfoRead["terrainTypes"];
+
+/** What the form and the file say of a terrain type. */
+const typeAt = (
+  index: number,
+  rows: readonly TerrainRow[] | null,
+  file: FileTypes,
+) => ({
+  row: rows?.find((one) => one.index.trim() === String(index)),
+  own: file?.find((one) => one.index === index),
+});
+
+/** Whether the map has this terrain type. */
+export function hasType(
+  index: number,
+  rows: readonly TerrainRow[] | null,
+  file: FileTypes,
+): boolean {
+  const { row, own } = typeAt(index, rows, file);
+  return !!row || !!own;
+}
+
+/** Whether units on the ground or the water can cross a terrain type, as they can one
+ *  that nothing is said of. `rows` are the form's, over those in the file. */
+export function canCross(
+  index: number,
+  rows: readonly TerrainRow[] | null,
+  file: FileTypes,
+): boolean {
+  const { row, own } = typeAt(index, rows, file);
+  return (["tank", "kbot", "hover", "ship"] as const).some(
+    (key) => Number(row?.[key].trim() || (own?.[key] ?? 1)) !== 0,
+  );
+}
+
 /**
  * The number for a terrain type that only aircraft can cross: `current` or the one an
  * import takes, where that is free or is such a type already, or else the lowest that is
@@ -392,24 +475,17 @@ const LAVA_TYPE = 2;
  */
 export function deadlyNumber(
   rows: readonly TerrainRow[] | null,
-  file: MapinfoRead["terrainTypes"],
+  file: FileTypes,
   current?: number,
 ): number {
-  const at = (index: number) => ({
-    row: rows?.find((one) => one.index.trim() === String(index)),
-    own: file?.find((one) => one.index === index),
-  });
-  const usable = (index: number) => {
-    const { row, own } = at(index);
-    if (!row && !own) return true;
-    return (["tank", "kbot", "hover", "ship"] as const).every(
-      (key) => Number(row?.[key].trim() || (own?.[key] ?? 1)) === 0,
-    );
-  };
   for (const index of [current, LAVA_TYPE])
-    if (index !== undefined && usable(index)) return index;
+    if (
+      index !== undefined &&
+      (!hasType(index, rows, file) || !canCross(index, rows, file))
+    )
+      return index;
   let index = 1;
-  while (index < 255 && (at(index).row || at(index).own)) index++;
+  while (index < 255 && hasType(index, rows, file)) index++;
   return index;
 }
 
@@ -429,14 +505,14 @@ export interface SetLooks {
   nameOf: (set: string) => string | undefined;
 }
 
-/** An entry for each world whose tiles the map does not suit. */
+/** An entry for each world whose tiles the map does not suit. One that the button was not
+ *  used on can still suit them, as an import of the same world does. */
 export function lookMismatches(
   { tiles = [], tileLook }: MapDoc,
   page: PageInfo,
   { settingsOf, nameOf }: SetLooks,
 ): LookMismatch[] {
   const look = tileLook && lookSettings(tileLook.settings);
-  const suits = !!look && hasLook(look, page);
   const seen = new Set<string>();
   const out: LookMismatch[] = [];
   for (const tile of tiles) {
@@ -446,7 +522,7 @@ export function lookMismatches(
     const name = nameOf(tile.set) ?? settings.planet;
     if (look && worldOf(look) !== worldOf(settings))
       out.push({ name, tile, other: nameOf(tileLook.set) ?? look.planet });
-    else if (!suits) out.push({ name, tile });
+    else if (!hasLook(look ?? settings, page, !look)) out.push({ name, tile });
   }
   return out;
 }

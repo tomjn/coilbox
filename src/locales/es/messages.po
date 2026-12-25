@@ -55919,6 +55919,10 @@ msgstr ""
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
 msgstr ""
 
+#: src/mapconv/pages/components/TileToolPanel.tsx
+msgid "The map's mapinfo.lua has not been read."
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
 msgstr ""
@@ -61483,6 +61487,14 @@ msgstr "Unidades construidas"
 
 #: src/content/pages/components/ReplayBattles.tsx
 msgid "Units by type"
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's cloud, because no terrain type stops them."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "Units can cross the map's lava, because no terrain type stops them."
 msgstr ""
 
 #: src/content/metricLabels.ts

@@ -129,6 +129,17 @@ describe("findProblems", () => {
     });
   });
 
+  it("says when units can cross lava or cloud", () => {
+    for (const crossed of ["Lava", "Cloud"] as const)
+      expect(findProblems(good({ crossed }))).toEqual([
+        {
+          level: "warning",
+          text: `Units can cross the map's ${crossed.toLowerCase()}, because no terrain type stops them.`,
+          where: { section: "terrainTypes" },
+        },
+      ]);
+  });
+
   it("says when an imported map has been given other water", () => {
     const paint: SeaPaint = {
       cover: 0.3,

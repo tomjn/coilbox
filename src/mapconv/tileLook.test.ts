@@ -14,10 +14,12 @@ import { settingId, toSettingEdits } from "./mapinfoSettings";
 import { taMapinfo } from "./taProject";
 import {
   beforeLook,
+  canCross,
   deadlyNumber,
   deadlyType,
   hasLook,
   type LookSettings,
+  lookLeft,
   lookMismatches,
   lookPatch,
   lookSettings,
@@ -94,6 +96,9 @@ describe("lookSettings", () => {
     ["two parts", { planet: "a", water: { ...water(), base: [1, 1] } }],
     ["no number", { planet: "a", water: { ...water(), base: [1, 1, "1"] } }],
     ["an alpha of 1", { planet: "a", water: water({ alpha: 1 }) }],
+    ["an alpha of 9", { planet: "a", water: water({ alpha: 9 }) }],
+    ["no light", { planet: "a", water: water({ base: [1, 0, 1] }) }],
+    ["light too weak", { planet: "a", water: water({ base: [1, 1e-60, 1] }) }],
     ["damage below 0", { planet: "a", water: water({ damage: -1 }) }],
     ["no lava", { planet: "a", water: { ...water(), lava: undefined } }],
   ])("has no use for %s", (_, raw) => {
@@ -234,6 +239,46 @@ describe("withoutLook", () => {
     expect(withLook(after, patch)).toEqual(later);
   });
 
+  it.each([false, true])(
+    "keeps what the look set and the author changed, written %s",
+    (written) => {
+      const patch = lookPatch(lava);
+      const before = beforeLook(defaultMapinfoDraft, patch, file);
+      const look = withLook(defaultMapinfoDraft, patch);
+      const later: MapinfoDraft = {
+        ...look,
+        sunDir: ["9", "2", "3"],
+        waterSurfaceColor: "#ff0000",
+        other: [
+          ...look.other.filter(
+            ({ path }) =>
+              !["resources.detailtex", "water.basecolor"].includes(
+                settingId(path),
+              ),
+          ),
+          { path: ["resources", "detailTex"], kind: "text", raw: "new.png" },
+          {
+            path: ["water", "baseColor"],
+            kind: "float3",
+            raw: ["2", "2", "2"],
+          },
+        ],
+      };
+      const { info, other } = sent(withoutLook(later, patch, before, written));
+      expect(info.sunDir).toEqual([9, 2, 3]);
+      expect(info.waterSurfaceColor).toEqual([1, 0, 0]);
+      expect(info.waterBaseColor).toBeUndefined();
+      expect(other["resources.detailtex"]).toBe("new.png");
+      expect(other["water.basecolor"]).toEqual([2, 2, 2]);
+      expect(other).not.toHaveProperty(["water.surfacecolor"]);
+      // The rest of the look is gone.
+      expect(info.waterDamage).toBe(written ? 7 : undefined);
+      const left = lookLeft(later, patch);
+      expect(left.fields).not.toHaveProperty("sunDir");
+      expect(left.fields).toHaveProperty("waterDamage");
+    },
+  );
+
   it("puts back what the file said, once the look has been written", () => {
     const patch = lookPatch(lava);
     const before = beforeLook(defaultMapinfoDraft, patch, file);
@@ -361,6 +406,19 @@ describe("lookMismatches", () => {
     ]);
   });
 
+  it("says nothing of an import of the same world, before its first write", () => {
+    const { other, ...look } = press(archipelago);
+    const imported = {
+      ...look,
+      other: other.filter(({ path }) => path[0] !== "resources"),
+    };
+    expect(named(doc(null, "archipelago"), imported)).toEqual([]);
+    expect(named(doc(null, "archipelago", "lava"), imported)).toEqual([
+      ["Lava", "t1", undefined],
+    ]);
+    expect(named(doc("archipelago", "archipelago"), imported)).toHaveLength(1);
+  });
+
   it("says nothing of a set that says nothing", () => {
     expect(named(doc(null, "theirs"), defaultMapinfoDraft)).toEqual([]);
   });
@@ -406,5 +464,9 @@ describe("the terrain type of lava", () => {
     // The one it has, while nothing can cross that.
     expect(deadlyNumber([row("7", "0")], [road], 7)).toBe(7);
     expect(deadlyNumber([row("7", "1")], [road], 7)).toBe(1);
+    // Units cross a type that nothing is said of, and one with any speed.
+    expect(canCross(2, null, null)).toBe(true);
+    expect(canCross(2, [row("2", "0")], [road])).toBe(false);
+    expect(canCross(2, [{ ...row("2", "0"), hover: "1" }], [])).toBe(true);
   });
 });

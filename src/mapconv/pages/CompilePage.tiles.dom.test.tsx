@@ -50,6 +50,7 @@ const m = vi.hoisted(() => ({
   write: vi.fn(),
   /** What the output folder's mapinfo.lua says. */
   file: null as null | object,
+  settings: async () => ({ settings: [] as object[] }),
   mapinfo: {} as object,
   viewFails: new Set<string>(),
   editing: null as null | TileEditing,
@@ -66,7 +67,7 @@ vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadMapinfoForm: async () => ({ form: m.file }),
-  mcReadMapinfoSettings: async () => ({ settings: [] }),
+  mcReadMapinfoSettings: () => m.settings(),
   mcFileStamps: async () => ({ stamps: [] }),
   mcCompile: m.compile,
   mcWriteFeatures: async () => ({ path: "/m/features.txt" }),
@@ -86,6 +87,8 @@ vi.mock("../bindings", () => ({
   mcProjectTiles: async () => ({ sets: m.project }),
   mcCopyTile: m.copy,
   mcMakeTaTileSets: m.make,
+  mcGroundTextures: async () => ({ layers: [], closeUp: null, foreign: [] }),
+  mcGroundWeights: async () => ({ dataUrl: null }),
   mcRemoveTileSet: m.remove,
   mcMirrorPreview: async () => ({
     picture: "mirror.png",
@@ -320,6 +323,7 @@ afterEach(() => {
     editing: null,
     ranges: [],
     file: null,
+    settings: async () => ({ settings: [] }),
     mapinfo: {},
   });
   m.viewFails.clear();
@@ -736,8 +740,17 @@ describe("matching the map to its tiles", () => {
     m.project = sets;
     m.doc = { tiles };
     await setup();
-    await panel().findByRole("button", { name: "Match map to these tiles" });
+    await matchable();
   };
+  /** Waits until the map's own file has been read. */
+  const matchable = () =>
+    waitFor(() =>
+      expect(
+        panel().getByRole<HTMLButtonElement>("button", {
+          name: "Match map to these tiles",
+        }).disabled,
+      ).toBe(false),
+    );
   const problems = async () => {
     fireEvent.click(await screen.findByRole("button", { name: /^Problems/ }));
   };
@@ -778,6 +791,69 @@ describe("matching the map to its tiles", () => {
     match();
     fireEvent.click(button("Undo"));
     expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("keeps a light typed over the look through an undo and a redo", async () => {
+    await setupWith([world("lava", "Lava", LAVA, pool)]);
+    match();
+    fireEvent.click(button("Sky and light"));
+    const alpha = () => m.view.appearance.waterAlpha;
+    const x = screen.getByLabelText<HTMLInputElement>("Sun direction X");
+    fireEvent.change(x, { target: { value: "9" } });
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(alpha()).toBe(0.55));
+    expect(x.value).toBe("9");
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(alpha()).toBe(1.1));
+    expect(x.value).toBe("9");
+  });
+
+  it("keeps ground detail set up over the look through an undo and a redo", async () => {
+    await setupWith([world("lava", "Lava", LAVA, pool)]);
+    match();
+    fireEvent.click(button(/^Ground detail/));
+    const size = screen.getAllByLabelText<HTMLInputElement>(/^Tile size/)[0];
+    fireEvent.change(size, { target: { value: "77" } });
+    for (const step of ["Undo", "Redo"]) {
+      fireEvent.click(button(step));
+      await waitFor(() =>
+        expect(m.view.appearance.waterAlpha).toBe(step === "Undo" ? 0.55 : 1.1),
+      );
+      expect(size.value).toBe("77");
+    }
+  });
+
+  it("puts a lava type back that was removed, after a problem said so", async () => {
+    await setupWith([world("lava", "Lava", LAVA, pool)]);
+    match();
+    await waitFor(() => expect(saved()?.tileLook?.uncrossable).toBe(2));
+    fireEvent.click(button(/^Terrain types/));
+    fireEvent.click(button("Remove terrain type 2"));
+    await problems();
+    const text =
+      "Units can cross the map's lava, because no terrain type stops them.";
+    await screen.findByText(text);
+    match();
+    await waitFor(() => expect(screen.queryByText(text)).toBeNull());
+    button("Remove terrain type 2");
+    fireEvent.click(button("Undo"));
+    await screen.findByText(text);
+  });
+
+  it("waits until the map's own file has been read", async () => {
+    let read = (_: { settings: object[] }) => {};
+    m.settings = () =>
+      new Promise((resolve) => {
+        read = resolve;
+      });
+    m.installed = [world("lava", "Lava", LAVA, pool) as InstalledSet];
+    await setup();
+    const found = await panel().findByRole<HTMLButtonElement>("button", {
+      name: "Match map to these tiles",
+    });
+    expect(found.disabled).toBe(true);
+    await act(async () => read({ settings: [] }));
+    await matchable();
   });
 
   it("is not offered for a set that does not say what it needs", async () => {
