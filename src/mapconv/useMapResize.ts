@@ -254,7 +254,7 @@ export function useMapResize({
       return {
         grown,
         added,
-        endsSymmetry: symmetry !== "none" && !linked,
+        endsSymmetry: symmetry !== "none" && !linked && !extension,
         extension,
       };
     } catch (e) {

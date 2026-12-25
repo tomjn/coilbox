@@ -835,6 +835,16 @@ describe("Map size", () => {
       expect(draft().maintexture).toBe("/m/texture.png");
     });
 
+    it("gives a map that has a symmetry that of the copy", async () => {
+      m.doc = { ...m.doc, symmetry: "northSouth" };
+      await open();
+      await choose("New ground", "Copy of the map");
+      await choose("How the copy lies", "Half turn");
+      fireEvent.click(apply());
+      await waitFor(() => expect(m.view.texturePath).toBe(GROWN.files.texture));
+      await waitFor(() => expect(saved().symmetry).toBe("centre"));
+    });
+
     it("stays in the project when the map goes to another's folder", async () => {
       await open();
       fireEvent.click(
