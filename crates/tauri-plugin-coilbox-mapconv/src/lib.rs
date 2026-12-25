@@ -3054,6 +3054,21 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 mod tests {
     use super::*;
 
+    /// A set's id comes from the webview and is made into a path.
+    #[test]
+    fn the_edges_of_a_set_whose_id_is_a_path_are_refused() {
+        let app = tauri::test::mock_app();
+        for project in [None, Some(temp_dir("edges-of-a-path"))] {
+            for id in ["../demo", "/demo", ".."] {
+                let app = app.handle().clone();
+                let call = mc_tile_edges(app, project.clone(), id.into(), "hill".into());
+                let answer = tauri::async_runtime::block_on(call);
+                let why = json!(answer)["error"].to_string();
+                assert!(why.contains("is not the id of a tile set"), "{why}");
+            }
+        }
+    }
+
     /// What [`base64_encode`] wrote, back as bytes.
     fn base64_decode(text: &str) -> Vec<u8> {
         let (mut bits, mut held, mut out) = (0u32, 0, Vec::new());
