@@ -6,6 +6,7 @@ import { OptionSelect } from "@/components/OptionSelect";
 import type { ExtensionWay } from "../../bindings";
 import { type ExtendNotes, MOST_TEAMS } from "../../extendPlaced";
 import { EXTENSION_WAYS, extendedSymmetry } from "../../extendSides";
+import { compileGigabytes } from "../../groundSize";
 import { type Side, UNIT } from "../../resizeSides";
 import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
@@ -171,6 +172,29 @@ export function MapCopyFields({
         </p>
       )}
     </>
+  );
+}
+
+/** What the ground picture of a map this many map size units a side takes in Compile. Four
+ *  parts take four times what the map does now. */
+export function CopyMemory({
+  width,
+  height,
+}: {
+  width: number;
+  height: number;
+}) {
+  const { i18n } = useLingui();
+  const gigabytes = i18n.number(compileGigabytes(width * UNIT, height * UNIT), {
+    maximumSignificantDigits: 2,
+  });
+  return (
+    <p className="text-xs text-muted-foreground">
+      <Trans>
+        The ground picture takes {gigabytes} GB of memory while the new map is
+        compiled.
+      </Trans>
+    </p>
   );
 }
 

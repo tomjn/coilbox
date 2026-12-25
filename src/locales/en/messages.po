@@ -46236,6 +46236,10 @@ msgstr "the ground"
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
 msgstr "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "The ground picture takes {gigabytes} GB of memory while the new map is compiled."
+msgstr "The ground picture takes {gigabytes} GB of memory while the new map is compiled."
+
 #: src/content/unitFieldNotes.ts
 msgid "The ground under the building is levelled when it goes up. Only matters for a building."
 msgstr "The ground under the building is levelled when it goes up. Only matters for a building."

@@ -873,6 +873,8 @@ describe("Map size", () => {
       await pick(across, "West");
       await pick(down, "South");
       expect(screen.getByText(/New size: 4 by 4 units/)).toBeDefined();
+      // 2,048 by 2,048 pixels of four bytes.
+      expect(screen.getByText(/takes 0.017 GB of memory/)).toBeDefined();
       expect(
         screen.getByText(
           "Apply sets Symmetry to Left to right and top to bottom.",
@@ -888,6 +890,25 @@ describe("Map size", () => {
       await waitFor(() => expect(draft().mapinfo.startRows).toHaveLength(4));
       fireEvent.keyDown(window, { key: "z", ctrlKey: true });
       await waitFor(() => expect(saved().metalSpots).toHaveLength(1));
+    });
+
+    it("says that four parts are too large, and does not write them", async () => {
+      await open();
+      await choose("New ground", "Copy of the map");
+      const tooLarge = /This map is too large to compile/;
+      // 64 by 2 units is long and still small enough.
+      typeGap("60");
+      expect(screen.queryByText(tooLarge)).toBeNull();
+      expect(apply().disabled).toBe(false);
+      const [, down] = screen.getAllByRole("combobox", { name: "Side" });
+      fireEvent.click(down);
+      fireEvent.click(await screen.findByRole("option", { name: "North" }));
+      const gaps = screen.getAllByRole("spinbutton", { name: /^Gap/ });
+      fireEvent.change(gaps[1], { target: { value: "60" } });
+      expect(screen.getByText(/New size: 64 by 64 units/)).toBeDefined();
+      expect(screen.getByText(tooLarge)).toBeDefined();
+      expect(screen.queryByText(/GB of memory while the new map/)).toBeNull();
+      expect(apply().disabled).toBe(true);
     });
 
     it("stops at an odd gap, and says when the map stops being symmetric", async () => {

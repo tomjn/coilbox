@@ -265,7 +265,7 @@ Apply sets Symmetry to match the new map, and the panel says to what. Mirror wha
 - With one turned and one repeated copy it is Half turn.
 - With two turned or two repeated copies it is None.
 
-A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways, to 60 by 60.
+A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways. The panel gives the memory that the ground picture takes while you compile the new map, such as 3.8 GB for 60 by 60 units.
 
 The start positions of the copies come after yours, one copy of the map after another. On a map with 4 teams, team 5 is a copy of team 1, and with four parts so are teams 9 and 13. A start position that you added and left empty is taken out, because the engine reads no team after it. The engine reads no more than 255.
 

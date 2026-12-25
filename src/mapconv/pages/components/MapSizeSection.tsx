@@ -13,6 +13,7 @@ import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
 import type { GroundFields, MapResize } from "../../useMapResize";
 import {
+  CopyMemory,
   type CopyNotes,
   CopyNotices,
   MapCopyFields,
@@ -349,6 +350,9 @@ export function MapSizeSection({
             ? t`New size: ${next.width} by ${next.height} units. It is ${units.width} by ${units.height} now.`
             : t`The map is ${units.width} by ${units.height} units.`}
         </p>
+      )}
+      {extend.on && changes && next && !tooLarge && (
+        <CopyMemory width={next.width} height={next.height} />
       )}
       {uneven && (
         <p role="alert" className="text-sm text-destructive">
