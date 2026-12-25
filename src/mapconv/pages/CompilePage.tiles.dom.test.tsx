@@ -352,7 +352,7 @@ async function setup(open = true) {
   m.draft = {
     maintexture: "/m/texture.png",
     // The field says how large the texture is.
-    openSections: ["mapinfo", "texture", "output", "playability"],
+    openSections: ["texture", "output", "playability"],
     outDir: "/m",
     outSuffix: "m",
     advanced: {
