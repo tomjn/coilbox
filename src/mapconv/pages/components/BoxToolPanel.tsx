@@ -162,24 +162,26 @@ export function BoxToolPanel({ doc, change }: MapToolPanelProps) {
             />
           }
         >
-          <CommitField
-            key={`long-${selected.box}`}
-            label={t`Long name`}
-            inputMode="text"
-            value={box.nameLong}
-            onCommit={(name) =>
-              setBoxes(renameBox(boxes, selected.box, "nameLong", name))
-            }
-          />
-          <CommitField
-            key={`short-${selected.box}`}
-            label={t`Short name`}
-            inputMode="text"
-            value={box.nameShort}
-            onCommit={(name) =>
-              setBoxes(renameBox(boxes, selected.box, "nameShort", name))
-            }
-          />
+          <div className="grid grid-cols-2 gap-2">
+            <CommitField
+              key={`long-${selected.box}`}
+              label={t`Long name`}
+              inputMode="text"
+              value={box.nameLong}
+              onCommit={(name) =>
+                setBoxes(renameBox(boxes, selected.box, "nameLong", name))
+              }
+            />
+            <CommitField
+              key={`short-${selected.box}`}
+              label={t`Short name`}
+              inputMode="text"
+              value={box.nameShort}
+              onCommit={(name) =>
+                setBoxes(renameBox(boxes, selected.box, "nameShort", name))
+              }
+            />
+          </div>
           <p className="text-xs text-muted-foreground">
             <Plural value={corners} one="# corner" other="# corners" />
           </p>

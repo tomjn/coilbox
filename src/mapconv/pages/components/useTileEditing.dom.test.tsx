@@ -308,9 +308,11 @@ describe("the keys on a selection", () => {
     const drawer = document.body.appendChild(document.createElement("div"));
     drawer.setAttribute("role", "dialog");
     key("Escape", drawer.appendChild(document.createElement("button")));
-    const slider = document.body.appendChild(document.createElement("span"));
-    slider.setAttribute("role", "slider");
-    key("ArrowLeft", slider);
+    for (const role of ["slider", "separator"]) {
+      const at = document.body.appendChild(document.createElement("span"));
+      at.setAttribute("role", role);
+      key("ArrowLeft", at);
+    }
     // A closed list opens on an arrow key.
     const list = document.body.appendChild(document.createElement("button"));
     list.setAttribute("role", "combobox");

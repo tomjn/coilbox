@@ -12,7 +12,8 @@ const CLOSES = within(["dialog", "alertdialog", "listbox", "menu"]);
 /** What has a use of its own for the keys, open or not. */
 const KEY_USERS = within([
   ...["dialog", "alertdialog", "listbox", "menu"],
-  ...["combobox", "slider", "radiogroup"],
+  // The arrow keys move the line between the stage and the panel.
+  ...["combobox", "slider", "radiogroup", "separator"],
 ]);
 
 const isField = (at: HTMLElement) =>

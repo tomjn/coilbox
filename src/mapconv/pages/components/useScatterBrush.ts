@@ -23,6 +23,7 @@ import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 import type { Stroke } from "../../scatter";
 import { pointerOnGround } from "./groundCast";
+import { onEscape } from "./toolKeys";
 
 const RING_SEGMENTS = 64;
 /** How far the circle and dots sit above the ground, in elmos. */
@@ -220,12 +221,21 @@ export function useScatterBrush(opts: ScatterBrush): void {
       draw();
     };
 
+    /** Drops a stroke under way. Nothing else is in hand here. */
+    const onKey = (event: KeyboardEvent) =>
+      onEscape(event, () => {
+        if (pointer === null) return false;
+        onCancel();
+        return true;
+      });
+
     dom.addEventListener("pointerdown", onDown, { capture: true });
     dom.addEventListener("pointerdown", onDownTaken);
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerup", onUp);
     dom.addEventListener("pointercancel", onCancel);
     dom.addEventListener("pointerleave", onLeave);
+    window.addEventListener("keydown", onKey, { capture: true });
     return () => {
       dom.removeEventListener("pointerdown", onDown, { capture: true });
       dom.removeEventListener("pointerdown", onDownTaken);
@@ -233,6 +243,7 @@ export function useScatterBrush(opts: ScatterBrush): void {
       dom.removeEventListener("pointerup", onUp);
       dom.removeEventListener("pointercancel", onCancel);
       dom.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("keydown", onKey, { capture: true });
       redraw.current = () => {};
       release();
       root.removeFromParent();

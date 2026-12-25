@@ -128,8 +128,12 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
           <div className="flex flex-wrap gap-1">
             {field(t`X`, "x")}
             {field(t`Z`, "z")}
+          </div>
+          <div className="flex flex-wrap gap-1">
             {field(t`Width`, "sizeX", t`elmos`, isSide)}
             {field(t`Depth`, "sizeZ", t`elmos`, isSide)}
+          </div>
+          <div className="flex">
             {field(t`Blend width`, "blend", t`elmos`, (n) => n >= 0)}
           </div>
           <div className="flex flex-wrap gap-1.5">
