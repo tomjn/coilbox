@@ -1,5 +1,5 @@
 //! Blends the joins of terrain tiles (issue #6446). `src/mapconv/tileBlend.ts` does the
-//! same for the 3D view, and `shared/tile-blends.json` tests both.
+//! same for the 3D view, and `shared/tile-layouts.json` tests both.
 //!
 //! The pixels of two tiles are never mixed. The ground of Total Annihilation is a speckle
 //! of a few colours, and an average of two speckles is a smooth smear. So heights and
