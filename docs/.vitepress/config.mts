@@ -209,6 +209,10 @@ export default defineConfig({
               link: "/developers/make-a-map",
             },
             {
+              text: "Build a map from terrain tiles",
+              link: "/developers/map-from-tiles",
+            },
+            {
               text: "Turn a Total Annihilation map into a Recoil map",
               link: "/developers/import-ta-map",
             },
