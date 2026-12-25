@@ -744,27 +744,28 @@ impl Picture {
         }
     }
 
-    /// The picture of a map of `map` with `cut` off its sides.
-    fn without(self, cut: &Sides<u32>, map: (u32, u32)) -> Self {
+    /// The picture of a map of `map` with `cut` off its sides. What is left moves up in the
+    /// same buffer, because two whole ground pictures may not fit in memory.
+    fn without(mut self, cut: &Sides<u32>, map: (u32, u32)) -> Self {
         if *cut == Sides::default() {
             return self;
         }
         let unit = (self.width / (map.0 / UNIT), self.height / (map.1 / UNIT));
         let width = self.width - (cut.west + cut.east) * unit.0;
         let height = self.height - (cut.north + cut.south) * unit.1;
-        let first = (cut.west * unit.0) as usize * self.bytes;
-        let pixels = self
-            .pixels
-            .chunks_exact(self.width as usize * self.bytes)
-            .skip((cut.north * unit.1) as usize)
-            .take(height as usize)
-            .flat_map(|row| &row[first..first + width as usize * self.bytes])
-            .copied()
-            .collect();
+        let (was, is) = (
+            self.width as usize * self.bytes,
+            width as usize * self.bytes,
+        );
+        let first = (cut.north * unit.1) as usize * was + (cut.west * unit.0) as usize * self.bytes;
+        for row in 0..height as usize {
+            let from = first + row * was;
+            self.pixels.copy_within(from..from + is, row * is);
+        }
+        self.pixels.truncate(height as usize * is);
         Self {
             width,
             height,
-            pixels,
             ..self
         }
     }
