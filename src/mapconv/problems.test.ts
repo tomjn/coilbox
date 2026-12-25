@@ -119,7 +119,10 @@ describe("findProblems", () => {
         good({
           doc: doc({ patches: [patch] }),
           sources: sources({ minimap }),
-          patchFaults: [{ patch, why: "it is not there" }],
+          patchFaults: [
+            { patch, part: "picture", why: "it is not there" },
+            { patch, part: "heights", why: "it is cut short" },
+          ],
         }),
       );
     const unread = {
@@ -127,7 +130,13 @@ describe("findProblems", () => {
       text: "The picture of the patch Road cannot be read: it is not there",
       where: { tool: "patches", at: { x: 300, z: 256 }, patch: "p" },
     };
-    expect(of("coilbox-minimap-3d.png")).toEqual([unread]);
+    expect(of("coilbox-minimap-3d.png")).toEqual([
+      unread,
+      {
+        ...unread,
+        text: "The heightmap of the patch Road cannot be read: it is cut short",
+      },
+    ]);
     expect(of("/m/mini.png").map(({ text }) => text)).toContain(
       "The minimap file shows the map without its patches.",
     );

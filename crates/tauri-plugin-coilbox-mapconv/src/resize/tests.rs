@@ -335,6 +335,58 @@ fn the_colour_of_new_ground_is_suggested_from_a_patch_at_that_side() {
     let own = image::open(folder.join("texture.png")).unwrap().into_rgb8();
     let part = image::imageops::crop_imm(&ground, 1024, 0, SIDE, SIDE).to_image();
     assert!(part == own);
+
+    // With a level heightmap at 90, the new ground is suggested to be as high.
+    RgbImage::new(4, 4).save(folder.join("level.png")).unwrap();
+    let patch = &mut map.patches.as_mut().unwrap().patches[0];
+    patch.heights = Some("level.png".to_string());
+    (patch.low, patch.high) = (Some(90.0), Some(200.0));
+    let found = suggest(&map).unwrap();
+    assert!((found.east.height - 90.0).abs() < 0.01, "{found:?}");
+    assert_eq!(found.west, bare.west);
+    // The new heightmap is the author's own too.
+    let grown = run(&map, &change([2, 0, 0, 0], 40.0, 0.0));
+    let old = map.words((SIDE, SIDE)).unwrap();
+    assert_eq!(old_part(&grown, [2, 0, 0, 0]), old);
+}
+
+#[test]
+fn new_ground_starts_from_the_ground_under_a_patch() {
+    let folder = tiles::project();
+    let bare = map(&folder, true);
+
+    // It ends 64 elmos over the east edge, halfway through its fade.
+    RgbImage::new(4, 4).save(folder.join("level.png")).unwrap();
+    let patches = json!({ "folder": folder, "patches": [{
+        "id": "p", "name": "p", "picture": "level.png", "heights": "level.png",
+        "low": 300, "high": 400,
+        "x": 832, "z": 512, "sizeX": 512, "sizeZ": 512, "angle": 0, "blend": 128,
+    }]});
+    let mut patched = bare.clone();
+    patched.patches = Some(serde_json::from_value(patches).unwrap());
+    let range = |grown: &Grown| (grown.min_height, grown.max_height);
+    // With the patch taken off, it is all the author's own, beside a cut too.
+    for add in [[-1, 1, 0, 0], [0, 2, 0, 0]] {
+        let change = change(add, 40.0, 256.0);
+        let (grown, own) = (run(&patched, &change), run(&bare, &change));
+        assert_eq!(words_of(&grown), words_of(&own));
+        assert_eq!(range(&grown), range(&own));
+    }
+
+    let grown = run(&patched, &change([0, 2, 0, 0], 40.0, 256.0));
+    patched.heightmap = grown.files[&Kind::Heightmap].clone();
+    (patched.min_height, patched.max_height) = range(&grown);
+    let size = (grown.width, grown.height);
+    let words = patched.words(size).unwrap();
+    let cancel = Cancel::default();
+    let seen = seen::heights(&patched.placed(), words, size, patched.range(), &cancel).unwrap();
+    let row = &seen[64 * samples(size).0..][..samples(size).0];
+    let step = |x: usize| (row[x + 1] - row[x]).abs();
+    // From the start of the fade to the old edge, and then to the end of the fade.
+    let before = (120..128).map(step).fold(0.0, f64::max);
+    let after = (128..136).map(step).fold(0.0, f64::max);
+    assert!(before > 10.0, "{before}");
+    assert!(after < before * 1.2, "{before} {after}");
 }
 
 #[test]

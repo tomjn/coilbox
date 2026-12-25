@@ -11,7 +11,7 @@ use crate::archive::archive_root;
 use crate::patch_ground::{premultiply, shrunk};
 use crate::resize::texts_in;
 use crate::vent_mark::inside;
-use crate::{heightmap, map_doc, project_files};
+use crate::{heightmap, map_doc, patch_heights, project_files};
 
 /// The folder in the project. A package leaves out names that start with a dot.
 pub const FOLDER: &str = ".patches";
@@ -163,6 +163,45 @@ pub fn preview(folder: &Path, picture: &str, cache: &Path) -> Result<Preview, St
     Ok(Preview {
         width,
         height,
+        file,
+    })
+}
+
+/// A heightmap for the 3D view.
+#[derive(Debug, Serialize)]
+pub struct Heights {
+    pub columns: u32,
+    pub rows: u32,
+    /// The name in the thumbnail cache of its words, the low byte of each first.
+    pub file: String,
+}
+
+/// Writes the heightmap at `path` in the project's `folder` to the thumbnail cache, as
+/// Compile reads it.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the cache is coilbox's own folder"
+)]
+pub fn heights(folder: &Path, path: &str, cache: &Path) -> Result<Heights, String> {
+    let path = inside(folder, path)?;
+    let words = patch_heights::read(&path)?;
+    let key = crate::cache_key(&path, &path.to_string_lossy(), 0)
+        .ok_or_else(|| format!("could not read {}", path.display()))?;
+    let file = format!("{key}-patch.bin");
+    let written = cache.join(&file);
+    if written.is_file() {
+        coilbox_thumb_cache::touch(&written);
+    } else {
+        let bytes: Vec<u8> = words.iter().flat_map(|word| word.to_le_bytes()).collect();
+        std::fs::create_dir_all(cache)
+            .map_err(|e| format!("could not create {}: {e}", cache.display()))?;
+        coilbox_portable::write_replacing(&written, &bytes)
+            .map_err(|e| format!("could not write {}: {e}", written.display()))?;
+        crate::sweep_cache(cache, &[&file]);
+    }
+    Ok(Heights {
+        columns: words.width(),
+        rows: words.height(),
         file,
     })
 }

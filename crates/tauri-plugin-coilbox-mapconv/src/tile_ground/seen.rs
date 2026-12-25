@@ -4,13 +4,14 @@
 use image::DynamicImage;
 
 use super::*;
-use crate::patch_ground::{self, Water};
+use crate::patch_ground::Water;
 
 /// How many pixels in from a side its colour is taken.
 const DEEP: usize = 8;
 
-/// How high the ground is at each sample, in elmos above the water. `words` are the
-/// author's, as Compile reads them.
+/// How high the ground is at each sample with its tiles and patches, in elmos above the
+/// water.
+/// `words` are the author's, as Compile reads them.
 ///
 /// # Errors
 ///
@@ -27,6 +28,7 @@ pub(crate) fn heights(
     let found = find(&placed.tiles, &sets)?;
     let land = Land::new(&found, size)?;
     let (words, range) = combine(&land, placed.blend, &found, words, range, cancel)?;
+    let (words, range) = placed.raise(words, &land, range, cancel)?;
     Ok(words.iter().map(|&word| height_of(word, range)).collect())
 }
 
@@ -38,7 +40,6 @@ pub(crate) fn heights(
 /// As [`apply`].
 pub(crate) fn side_colours(
     placed: &Placed,
-    patches: Option<&patch_ground::Placed>,
     picture: DynamicImage,
     words: Vec<u16>,
     range: (f64, f64),
@@ -52,6 +53,8 @@ pub(crate) fn side_colours(
     let found = find(&placed.tiles, &sets)?;
     let land = Land::new(&found, (picture.width(), picture.height()))?;
     let (words, range) = combine(&land, placed.blend, &found, words, range, cancel)?;
+    let (words, range) = placed.raise(words, &land, range, cancel)?;
+    let patches = placed.patches.as_ref();
     let floor = placed.paint.as_ref();
     let floor = floor.map(|paint| Floor::new(paint, land.owners.columns(), &words, range));
     let water = patches

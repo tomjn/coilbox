@@ -12,6 +12,9 @@ export const PATCH_BLEND = 32;
 /** The smallest side of a patch, in elmos, which is one pixel of the ground picture. */
 const LEAST_SIDE = 1;
 
+/** The elmos between two height samples. */
+const HEIGHT_STEP = 8;
+
 /** The map's sides in elmos. */
 export interface MapSides {
   width: number;
@@ -43,7 +46,11 @@ export function turnOf(angle: number): { cos: number; sin: number } {
 }
 
 /** Half the sides of the box round a patch as it lies. */
-function halfBox({ sizeX, sizeZ, angle }: MapPatch): MapPoint {
+export function halfBox({
+  sizeX,
+  sizeZ,
+  angle,
+}: Pick<MapPatch, "sizeX" | "sizeZ" | "angle">): MapPoint {
   const { cos, sin } = turnOf(angle);
   return {
     x: (sizeX * Math.abs(cos) + sizeZ * Math.abs(sin)) / 2,
@@ -53,26 +60,37 @@ function halfBox({ sizeX, sizeZ, angle }: MapPatch): MapPoint {
 
 /**
  * The patch on whole elmos, so that Compile can copy the pixels of one at its own size.
- * That is its corner while it lies along the map, and its middle at any other angle.
+ * That is its corner while it lies along the map, and its middle at any other angle. One
+ * with heights is on a sample of the map's, which are 8 elmos apart.
  */
 function snapped(patch: MapPatch): MapPatch {
   const half =
     normalRot(patch.angle) % 90 === 0 ? halfBox(patch) : { x: 0, z: 0 };
-  return {
-    ...patch,
-    x: Math.round(patch.x - half.x) + half.x,
-    z: Math.round(patch.z - half.z) + half.z,
-  };
+  const step = patch.heights === undefined ? 1 : HEIGHT_STEP;
+  const snap = (at: number, half: number) =>
+    Math.round((at - half) / step) * step + half;
+  return { ...patch, x: snap(patch.x, half.x), z: snap(patch.z, half.z) };
 }
 
 /** The changes that put a patch on whole elmos again. */
-const SNAPS = ["x", "z", "sizeX", "sizeZ"] as const;
+const SNAPS = ["x", "z", "sizeX", "sizeZ", "heights"] as const;
 
 const held = (at: number, side: number) => Math.min(side, Math.max(0, at));
 
 /** What can be changed about a patch. */
 export type PatchChange = Partial<
-  Pick<MapPatch, "x" | "z" | "sizeX" | "sizeZ" | "angle" | "blend">
+  Pick<
+    MapPatch,
+    | "x"
+    | "z"
+    | "sizeX"
+    | "sizeZ"
+    | "angle"
+    | "blend"
+    | "heights"
+    | "low"
+    | "high"
+  >
 >;
 
 /**
@@ -146,6 +164,38 @@ export function addPatch(
   const patches = [...patchesOf(doc), changedPatch(patch, at, map)];
   return { doc: withPatches(doc, patches), id };
 }
+
+export const hasPatchHeights = (doc: MapDoc): boolean =>
+  patchesOf(doc).some(({ heights }) => heights !== undefined);
+
+/** The document with a patch that has no heightmap any more, so that the ground under it
+ *  keeps its height. */
+export const flattenPatch = (doc: MapDoc, id: string): MapDoc =>
+  withPatches(
+    doc,
+    patchesOf(doc).map((patch) => {
+      if (patch.id !== id) return patch;
+      const { heights: _, low: _low, high: _high, ...rest } = patch;
+      return rest;
+    }),
+  );
+
+/** The document with the patches that have heights raised, for a change of sea level. */
+export const raisePatches = (doc: MapDoc, by: number): MapDoc =>
+  hasPatchHeights(doc)
+    ? withPatches(
+        doc,
+        patchesOf(doc).map((patch) =>
+          patch.heights === undefined
+            ? patch
+            : {
+                ...patch,
+                low: (patch.low ?? 0) + by,
+                high: (patch.high ?? 0) + by,
+              },
+        ),
+      )
+    : doc;
 
 export const deletePatch = (doc: MapDoc, id: string): MapDoc =>
   withPatches(

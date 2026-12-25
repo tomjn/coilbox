@@ -168,7 +168,7 @@ import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
-import { patchesOf } from "../patchEdits";
+import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
 import { useProjectMapinfo } from "../projectMapinfo";
@@ -846,7 +846,13 @@ export default function CompilePage() {
           ),
         ),
       ),
-      ...new Set(patches?.patches.map((p) => `${docFolder}/${p.picture}`)),
+      ...new Set(
+        patches?.patches.flatMap(({ picture, heights }) =>
+          [picture, heights].flatMap((path) =>
+            path === undefined ? [] : `${docFolder}/${path}`,
+          ),
+        ),
+      ),
     ].filter((p): p is string => !!p);
     try {
       const { stamps } = await mcFileStamps({ paths });
@@ -1782,9 +1788,12 @@ export default function CompilePage() {
     mapDoc.ready && docFolder !== "" && metalImageOutput(mapDoc.doc);
   const { tiles } = mapDoc.doc;
   const hasTiles = (tiles?.length ?? 0) > 0;
+  const patchesRaise = hasPatchHeights(mapDoc.doc);
+  // Whether the ground has other heights than the author's own.
+  const raised = hasTiles || patchesRaise;
   const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
-  const sizeWanted = metalFromSpots || hasTiles;
+  const sizeWanted = metalFromSpots || raised;
   // Read here as well as by the texture field, which is not there while its
   // section is shut.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
@@ -2382,13 +2391,13 @@ export default function CompilePage() {
   const underTiles = useMemo(() => {
     const width = Math.floor((textureInfo?.width ?? 0) / 8) + 1;
     const height = Math.floor((textureInfo?.height ?? 0) / 8) + 1;
-    return hasTiles &&
+    return raised &&
       authorWords?.length === width * height &&
       Number.isFinite(authorMin) &&
       Number.isFinite(authorMax)
       ? heightsOf({ words: authorWords, width, height }, authorMin, authorMax)
       : null;
-  }, [hasTiles, authorWords, authorMin, authorMax, textureInfo]);
+  }, [raised, authorWords, authorMin, authorMax, textureInfo]);
   const tileGround = useTileGround({
     folder: docFolder,
     tiles,
@@ -2398,14 +2407,43 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
   });
-  // What is measured, layered and checked is the ground with its tiles.
+  // The author's own pictures on part of the ground, under the Patches tool.
+  const patchTool = usePatchToolState({
+    active: tool.id === "patches" && mapDoc.ready,
+    ready: mapDoc.ready,
+    handle: sceneHandle,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    groundAt,
+    folder: docFolder,
+    revision: `${pickId}|${filesVersion}`,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    whyNot: !docFolder
+      ? t`Choose an output folder first.`
+      : !textureInfo
+        ? t`Patches need the size of the ground picture, which has not been read.`
+        : !mapDoc.ready
+          ? t`The project's map file has not been read.`
+          : null,
+    noHeights:
+      advanced.heightmap.trim() &&
+      Number.isFinite(authorMin) &&
+      Number.isFinite(authorMax)
+        ? null
+        : t`Needs a heightmap, a Min height and a Max height.`,
+    ground: hasTiles ? tileGround.heights : underTiles,
+    range: { minHeight: authorMin, maxHeight: authorMax },
+    focusOn,
+  });
+  // The ground with its tiles and its patches, as it is now and once it has sat still.
+  const { heights: raisedNow, settled: raisedStill } = patchesRaise
+    ? patchTool
+    : tileGround;
+  // What is measured, layered and checked is that ground.
   const sourceHeights =
-    hasTiles && !authorHeights.error
-      ? {
-          heights: tileGround.settled,
-          error: null,
-          words: tileGround.settled?.words,
-        }
+    raised && !authorHeights.error
+      ? { heights: raisedStill, error: null, words: raisedStill?.words }
       : authorHeights;
   const tileFile = useTileHeightFile({
     folder: docFolder,
@@ -2418,7 +2456,8 @@ export default function CompilePage() {
     minHeight: authorMin,
     maxHeight: authorMax,
     noclamp: advanced.noclamp,
-    settled: tileGround.settled,
+    patches: patchesRaise ? mapDoc.doc.patches : undefined,
+    settled: raisedStill,
   });
   // Make symmetric: its preview on the view, then the `-sym` copies (#6103).
   const make = useMakeSymmetric({
@@ -2689,8 +2728,8 @@ export default function CompilePage() {
     minHeight: numOr(advanced.minh, 0),
     maxHeight: numOr(advanced.maxh, 1),
   };
-  // The view's range, which the tiles can make wider than the form's.
-  const viewRange: HeightPair = tileGround.heights ?? formHeights;
+  // The view's range, which the tiles and the patches can make wider than the form's.
+  const viewRange: HeightPair = raisedNow ?? formHeights;
   const { minHeight: viewLow, maxHeight: viewHigh } = viewRange;
   // A key press on the slider gives its preview after its commit, and that one would
   // stay over whatever the heights became next.
@@ -2699,7 +2738,7 @@ export default function CompilePage() {
   /** The view's range with the sea where `next` has it, moved by whole elmos so that
    *  the form's heights stay whole. */
   const atSea = (next: HeightPair) => {
-    if (!tileGround.heights) return { ...next, by: 0 };
+    if (!raisedNow) return { ...next, by: 0 };
     const by = Math.round(next.minHeight - viewRange.minHeight);
     return {
       minHeight: viewRange.minHeight + by,
@@ -2707,10 +2746,10 @@ export default function CompilePage() {
       by,
     };
   };
-  /** Writes what the Sea level control was let go at. With tiles on the map they move
-   *  as far as the author's ground, or the land would come apart. */
+  /** Writes what the Sea level control was let go at. With tiles on the map, or patches
+   *  with heights, they move as far as the author's ground, or the land would come apart. */
   function commitSeaLevel(next: HeightPair) {
-    if (!hasTiles) {
+    if (!raised) {
       changeAdvanced({
         ...advanced,
         minh: String(next.minHeight),
@@ -2719,7 +2758,8 @@ export default function CompilePage() {
       return;
     }
     const { by } = atSea(next);
-    if (by === 0 || !mapDoc.change(raiseTiles(mapDoc.doc, by))) return;
+    const lifted = raisePatches(raiseTiles(mapDoc.doc, by), by);
+    if (by === 0 || !mapDoc.change(lifted)) return;
     const before = { minh: advanced.minh, maxh: advanced.maxh };
     const moved = (height: number) =>
       String(Math.round((height + by) * 1000) / 1000);
@@ -2739,7 +2779,7 @@ export default function CompilePage() {
     });
   }
   const groundPreview = useGroundPreview(groundDetail, {
-    heightmap: hasTiles ? tileFile?.path : heightSource.path,
+    heightmap: raised ? tileFile?.path : heightSource.path,
     revision: tileFile?.revision ?? heightSource.revision,
     minHeight: tileFile?.minHeight ?? formHeights.minHeight,
     maxHeight: tileFile?.maxHeight ?? formHeights.maxHeight,
@@ -2911,27 +2951,6 @@ export default function CompilePage() {
   useEffect(() => {
     if (tileTool.error && tool.id === "tiles") settings.openForTool();
   }, [tileTool.error]);
-  // The author's own pictures on part of the ground, under the Patches tool.
-  const patchTool = usePatchToolState({
-    active: tool.id === "patches" && mapDoc.ready,
-    ready: mapDoc.ready,
-    handle: sceneHandle,
-    worldWidth: textureInfo?.width ?? 0,
-    worldHeight: textureInfo?.height ?? 0,
-    groundAt,
-    folder: docFolder,
-    revision: `${pickId}|${filesVersion}`,
-    doc: mapDoc.doc,
-    change: changeDoc,
-    whyNot: !docFolder
-      ? t`Choose an output folder first.`
-      : !textureInfo
-        ? t`Patches need the size of the ground picture, which has not been read.`
-        : !mapDoc.ready
-          ? t`The project's map file has not been read.`
-          : null,
-    focusOn,
-  });
   const lookMismatch = useMemo(
     () =>
       fileKnown ? lookMismatches(mapDoc.doc, pageInfo, tileTool.looks) : [],
@@ -3411,12 +3430,11 @@ export default function CompilePage() {
                             : heightSource.path
                         }
                         heightWords={
-                          mirroredView ??
-                          tileGround.heights ??
-                          viewHeights.current
+                          mirroredView ?? raisedNow ?? viewHeights.current
                         }
                         groundArt={tileGround.art}
                         groundPatches={patchTool.texture}
+                        liveHeights={patchTool.live}
                         texturePath={maintexture}
                         textureSrc={make.preview?.textureSrc}
                         minHeight={(seaPreview ?? viewRange).minHeight}

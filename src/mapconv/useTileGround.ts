@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { errorText } from "@/lib/helpers";
 import { mcWriteTileHeights } from "./bindings";
 import { HEIGHTS_DELAY_MS } from "./heightsDelay";
-import type { PlacedTile } from "./mapDoc";
+import type { MapPatch, PlacedTile } from "./mapDoc";
 import type { Heights } from "./playability";
 import type { BlendWidth } from "./tileBlend";
 import {
@@ -222,12 +222,13 @@ export function useTileGround({
 }
 
 /**
- * Keeps `coilbox-tiles-view.png` as the heights with the tiles, for what reads them
- * from a file. Written once the ground has sat still.
+ * Keeps `coilbox-tiles-view.png` as the heights with the tiles and patches, for what reads
+ * them from a file. Written once the ground has sat still.
  */
 export function useTileHeightFile({
   folder,
   tiles = NONE,
+  patches,
   blend,
   heightmap,
   revision,
@@ -240,6 +241,8 @@ export function useTileHeightFile({
 }: {
   folder: string;
   tiles?: PlacedTile[];
+  /** The patches, where any has heights. */
+  patches?: MapPatch[];
   blend: BlendWidth;
   /** The author's own, or the one converted from it. */
   heightmap: string | undefined;
@@ -264,16 +267,22 @@ export function useTileHeightFile({
     minHeight: number;
     maxHeight: number;
   } | null>(null);
-  const latest = useRef({ tiles, blend, minHeight, maxHeight, noclamp });
-  latest.current = { tiles, blend, minHeight, maxHeight, noclamp };
+  const now = { tiles, patches, blend, minHeight, maxHeight, noclamp };
+  const latest = useRef(now);
+  latest.current = now;
   const written = useRef(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the settled heights say that what they are made from has changed
   useEffect(() => {
     if (!settled || !heightmap || !folder) return;
-    const { tiles, blend, ...own } = latest.current;
+    const { tiles, patches, blend, ...own } = latest.current;
     let live = true;
     mcWriteTileHeights({
-      tiles: { folder, tiles, blend },
+      tiles: {
+        folder,
+        tiles,
+        blend,
+        ...(patches && { patches: { folder, patches } }),
+      },
       heightmap,
       width: worldWidth,
       height: worldHeight,
@@ -290,5 +299,6 @@ export function useTileHeightFile({
       live = false;
     };
   }, [settled, folder, heightmap, revision, worldWidth, worldHeight]);
-  return tiles.length > 0 && file?.folder === folder ? file : null;
+  const any = tiles.length > 0 || patches !== undefined;
+  return any && file?.folder === folder ? file : null;
 }
