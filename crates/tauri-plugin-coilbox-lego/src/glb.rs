@@ -939,14 +939,15 @@ fn image_bytes(doc: &Gltf, bin: &[u8], path: &Path, image: &GImage) -> Option<Ve
 ///
 /// Only ever a file in the same folder or below it. A relative URI that climbs
 /// out with `..`, or an absolute path, is a file the user did not choose by
-/// choosing the model, so it is not read.
+/// choosing the model, so it is not read. A backslash separates folders on
+/// Windows, so it counts as one everywhere.
 fn beside(path: &Path, uri: &str) -> Option<PathBuf> {
     let decoded = percent_decode(uri);
-    if decoded.contains("://") || decoded.starts_with('/') || decoded.contains(':') {
+    if decoded.starts_with(['/', '\\']) || decoded.contains(':') {
         return None;
     }
     let mut out = path.parent()?.to_path_buf();
-    for part in decoded.split('/') {
+    for part in decoded.split(['/', '\\']) {
         if part.is_empty() || part == "." {
             continue;
         }
@@ -1497,10 +1498,34 @@ pub(crate) mod tests {
     fn will_not_follow_a_picture_out_of_the_models_folder() {
         assert_eq!(beside(Path::new("/a/b/unit.glb"), "../secret.png"), None);
         assert_eq!(beside(Path::new("/a/b/unit.glb"), "/etc/passwd"), None);
-        assert_eq!(
-            beside(Path::new("/a/b/unit.glb"), "tex%20tures/skin.png"),
-            Some(PathBuf::from("/a/b/tex tures/skin.png")),
-        );
+        for uri in [
+            r"..\..\secret.png",
+            r"skins\..\..\secret.png",
+            r"skins/..\secret.png",
+            "%5C%5Chost%5Cshare%5Cx.png",
+            r"\\host\share\x.png",
+            r"\x.png",
+            "D:/x.png",
+            "D%3Ax.png",
+        ] {
+            assert_eq!(beside(Path::new("/a/b/unit.glb"), uri), None, "{uri}");
+        }
+    }
+
+    #[test]
+    fn follows_a_picture_in_the_models_folder_or_below_it() {
+        for (uri, path) in [
+            ("skin.png", "/a/b/skin.png"),
+            ("./textures/skin.png", "/a/b/textures/skin.png"),
+            ("tex%20tures/skin.png", "/a/b/tex tures/skin.png"),
+            (r"textures\skin.png", "/a/b/textures/skin.png"),
+        ] {
+            assert_eq!(
+                beside(Path::new("/a/b/unit.glb"), uri),
+                Some(PathBuf::from(path)),
+                "{uri}"
+            );
+        }
     }
 
     /// The whole point of the feature, and the one thing neither half's own
