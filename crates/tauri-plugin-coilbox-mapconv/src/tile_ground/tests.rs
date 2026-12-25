@@ -1112,6 +1112,74 @@ fn the_shared_layouts_blend_to_the_heights_and_colours_they_should() {
     }
 }
 
+/// The join that `seaFloor.test.ts` tests the view with.
+#[test]
+fn a_join_takes_a_floor_that_is_painted_for_its_colour_as_the_shared_join_says() {
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Area {
+        x: i64,
+        z: i64,
+        colour: [u8; 3],
+        own_sea: Option<f64>,
+    }
+    #[derive(Deserialize)]
+    struct Join {
+        width: u32,
+        colour: [u8; 3],
+        heights: (f64, f64),
+        tiles: Vec<Area>,
+        pixels: Vec<(usize, usize, [u8; 3])>,
+    }
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Layouts {
+        painted_join: Join,
+    }
+    let Layouts { painted_join: join } = serde_json::from_str(LAYOUTS).unwrap();
+    let covers: Vec<Cover> = join
+        .tiles
+        .iter()
+        .map(|area| Cover {
+            corner: (area.x / 128, area.z / 128),
+            size: (1, 1),
+        })
+        .collect();
+    let owners = Owners::new((8, 8), &covers.iter().collect::<Vec<_>>());
+    let columns = owners.columns();
+    let (west, rise) = join.heights;
+    let words: Vec<u16> = (0..columns * columns)
+        .map(|at| ((at % columns) as f64 / (columns - 1) as f64 * 65535.0).round() as u16)
+        .collect();
+    let sea = SeaFloor {
+        colour: join.colour,
+        ..crate::sea_floor::tests::lava()
+    };
+    let range = (west, west + rise * f64::from(SIDE));
+    let floor = Floor::new(&sea.paint, columns, &words, range).with_sea(Some(&sea));
+    let picture = |tile: usize| join.tiles[tile].colour.repeat(SQUARE * SQUARE);
+    let mut joins = Joins::new(join.width, &owners);
+    for (tile, area) in join.tiles.iter().enumerate() {
+        let mut seen = picture(tile);
+        floor.as_seen(&sea, (tile, 0), area.own_sea, &mut seen);
+        joins.edges[tile] = Some(Colours::read(&seen));
+    }
+    let found = |&(x, z, _): &(usize, usize, [u8; 3])| {
+        let tile = x / SQUARE;
+        let mut art = picture(tile);
+        let shown = Shown {
+            placed: tile,
+            on_map: (tile, 0),
+            on_tile: (0, 0),
+            way: Way::default(),
+        };
+        joins.blend(&owners, &shown, &mut art);
+        (x, z, art.as_chunks::<3>().0[z * SQUARE + x % SQUARE])
+    };
+    let pixels: Vec<_> = join.pixels.iter().map(found).collect();
+    assert_eq!(pixels, join.pixels);
+}
+
 /// Speckle in a few shades, `base` or up to 45 brighter.
 fn speckle(base: u8) -> impl Fn(u32, u32) -> [u8; 3] {
     move |x, y| {

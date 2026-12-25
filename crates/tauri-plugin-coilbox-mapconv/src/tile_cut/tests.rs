@@ -7,6 +7,7 @@ use crate::heightmap::Words;
 use crate::ta_water::Shows;
 use crate::test_dir::temp_dir;
 use crate::tile_ground::tests::{add, give_sea, project};
+use crate::{prepare, Made};
 
 /// The side of the test map in pixels, and in height samples.
 const SIDE: u32 = 1024;
@@ -983,5 +984,140 @@ fn a_cut_with_no_sea_has_its_tiles_painted_as_compile_paints_them() {
         more["noSea"] = json!(true);
         let piece = cut_with(&folder, area, (-50.0, 50.0), more);
         assert!(piece.read().unwrap().ground.picture == there(&made.ground));
+    }
+}
+
+/// What Compile writes with a painted sea floor, or without `sea`, and how deep a pixel is.
+fn compile_sea(folder: &Path, tiles: &Value, patches: &Value, sea: &Value) -> Compiled {
+    let look = json!({ "folder": folder, "planet": "lava", "water": { "lava": false },
+                       "seaFloor": sea });
+    let paint = &sea_floor()["paint"];
+    let made = Made {
+        metal_image: None,
+        vent_mark: None,
+        height_convert: None,
+        tiles: serde_json::from_value(
+            json!({ "folder": folder, "tiles": tiles, "paint": paint, "blend": 32 }),
+        )
+        .unwrap(),
+        patches: serde_json::from_value(
+            json!({ "folder": folder, "patches": patches, "paint": paint }),
+        )
+        .unwrap(),
+        look: serde_json::from_value(look).unwrap(),
+    };
+    let given = serde_json::from_value(opts((-50.0, 50.0))).unwrap();
+    let out = prepare(given, made, folder, &Cancel::default()).unwrap();
+    let open = |path: &str| image::open(folder.join(path)).unwrap();
+    Compiled {
+        ground: open(&out.maintexture).into_rgb8(),
+        words: open(&out.heightmap.unwrap()).into_luma16(),
+        range: (out.minh.unwrap(), out.maxh.unwrap()),
+    }
+}
+
+fn sea_floor() -> Value {
+    serde_json::to_value(crate::sea_floor::tests::lava()).unwrap()
+}
+
+/// A tile with a sea beside one without, which are blended, and a patch that raises some of
+/// the second. The author's own ground is under water beside them.
+fn sea_map(folder: &Path) -> (Value, Value) {
+    add(folder, "bay", (128, 256), (-30.0, -10.0), |x, y| {
+        [150 + (x % 60) as u8, 20 + (y % 40) as u8, 0]
+    });
+    give_sea(folder, "bay", Some("lava"), 0.0);
+    add(folder, "bed", (128, 256), (-30.0, 10.0), wet);
+    Words::from_pixel(9, 9, Luma([0]))
+        .save(folder.join("level.png"))
+        .unwrap();
+    let mut patch = patch(folder, |x, y| [x as u8, 200, y as u8], (460, 200));
+    (patch["heights"], patch["low"], patch["high"]) =
+        (json!("level.png"), json!(-8.0), json!(-8.0));
+    let tile = |tile: &str, x: u32| json!({ "id": tile, "set": "demo", "tile": tile, "x": x, "z": 128, "height": 0 });
+    (json!([tile("bay", 256), tile("bed", 384)]), json!([patch]))
+}
+
+const SEA_AREA: [u32; 4] = [128, 0, 512, 512];
+
+#[test]
+fn a_piece_of_a_painted_sea_is_what_compile_makes_as_it_is_seen() {
+    let folder = project();
+    let (tiles, patches) = sea_map(&folder);
+    let made = compile_sea(&folder, &tiles, &patches, &sea_floor());
+    let more = json!({ "tiles": tiles, "patches": patches, "blend": 32, "matched": true,
+                       "seaFloor": sea_floor(), "paint": sea_floor()["paint"] });
+    let piece = cut_with(&folder, SEA_AREA, (-50.0, 50.0), more);
+    let ground = piece.read().unwrap().ground;
+    assert!(ground.sea);
+    let paint: Paint = serde_json::from_value(sea_floor()["paint"].clone()).unwrap();
+    let depth = |x: u32, y: u32| {
+        let sample = |x, z| height_of(made.words.get_pixel(x, z)[0], made.range);
+        let (across, down) = (f64::from(x % 8) / 8.0, f64::from(y % 8) / 8.0);
+        let row = |z| sample(x / 8, z) * (1.0 - across) + sample(x / 8 + 1, z) * across;
+        -(row(y / 8) * (1.0 - down) + row(y / 8 + 1) * down) as f32
+    };
+    let (mut deep, mut dry) = (0, 0);
+    for (x, y, pixel) in ground.picture.enumerate_pixels() {
+        let (x, y) = (x + SEA_AREA[0], y + SEA_AREA[1]);
+        let mut wanted = made.ground.get_pixel(x, y).0;
+        let depth = depth(x, y);
+        // Between the two, the slope counts too.
+        if depth >= 10.0 {
+            deep += 1;
+            wanted = paint.shown(Shows::Sea, depth, wanted);
+        } else if depth < 0.0 {
+            dry += 1;
+        } else {
+            continue;
+        }
+        for (found, wanted) in pixel.0.into_iter().zip(wanted) {
+            assert!(
+                found.abs_diff(wanted) <= 1,
+                "{x}, {y}: {found} for {wanted}"
+            );
+        }
+    }
+    assert!(deep > 50_000 && dry > 1_000, "{deep} {dry}");
+
+    // As a tile on the same map, it is that ground again.
+    let choice = wanted(json!({ "sea": "lava" }));
+    let back = placed_in(&folder, &piece, choice, SEA_AREA[0], SEA_AREA[1]);
+    let again = compile_sea(&folder, &back, &json!([]), &sea_floor());
+    near(&again.ground, &made.ground, 2);
+}
+
+#[test]
+fn a_cut_with_no_sea_has_no_painted_sea_floor() {
+    let folder = project();
+    let (tiles, patches) = sea_map(&folder);
+    let read = |patches: &Value, sea: Value| {
+        let more = json!({ "tiles": tiles, "patches": patches, "blend": 32, "matched": true,
+                           "seaFloor": sea, "paint": sea_floor()["paint"], "noSea": true });
+        cut_with(&folder, SEA_AREA, (-50.0, 50.0), more)
+    };
+    let picture = |cut: &Cut| cut.read().unwrap().ground.picture;
+    let on = picture(&read(&patches, sea_floor()));
+    assert!(on == picture(&read(&patches, Value::Null)));
+    let off = compile_sea(&folder, &tiles, &patches, &Value::Null);
+    let [x, z, wide, long] = SEA_AREA;
+    let there = |of: &RgbImage| image::imageops::crop_imm(of, x, z, wide, long).to_image();
+    assert!(on == there(&off.ground));
+
+    // On the same map its floor is painted there, but for the lava that was the bay's own.
+    let none = json!([]);
+    let made = compile_sea(&folder, &tiles, &none, &sea_floor());
+    let piece = read(&none, sea_floor());
+    let back = placed_in(&folder, &piece, wanted(json!({})), x, z);
+    let again = compile_sea(&folder, &back, &none, &sea_floor());
+    for (x, y, pixel) in again.ground.enumerate_pixels() {
+        if (256..384).contains(&x) && (128..384).contains(&y) {
+            continue;
+        }
+        let wanted = made.ground.get_pixel(x, y);
+        for channel in 0..3 {
+            let off = pixel[channel].abs_diff(wanted[channel]);
+            assert!(off <= 1, "{x}, {y}: {pixel:?} for {wanted:?}");
+        }
     }
 }

@@ -249,6 +249,7 @@ impl Map {
             folder: self.folder.to_string_lossy().into_owned(),
             tiles: Vec::new(),
             paint: None,
+            sea_floor: None,
             blend: 0,
             patches: None,
         });

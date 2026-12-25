@@ -22,7 +22,7 @@ import { useCanvas3D } from "@/lib/useCanvas3D";
 import { cancelViewFrame, requestViewFrame, viewNow } from "@/lib/viewHold";
 import { groundHeight, type HeightField } from "@/placement/terrain";
 import { useReduceMotion } from "../../../general/display";
-import type { MapAppearance } from "../../bindings";
+import type { MapAppearance, SeaFloor } from "../../bindings";
 import {
   meanSea,
   outerSea,
@@ -48,6 +48,7 @@ import { getHeightWords, getImageInfo } from "../../imageCache";
 import { type LiveHeights, useLiveHeights } from "../../liveHeights";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { clearOfFog } from "../../noFog";
+import { patternNumber } from "../../seaFloorShader";
 import {
   type SkyboxProblem,
   skyboxFromDds,
@@ -71,6 +72,7 @@ import { GROUND_NORMAL_CHUNK } from "./reliefNormalShader";
 import { placeSunLight, SUN_MARK_NAME } from "./sunMark";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { useGroundArt } from "./useGroundArt";
+import { type SeaFloorStage, useSeaFloorLayer } from "./useSeaFloorLayer";
 import { waterRipples } from "./waterRipples";
 import { WheelCoalescer } from "./wheelCoalescer";
 import { groundHit, releaseWheel } from "./wheelGate";
@@ -78,6 +80,9 @@ import { groundHit, releaseWheel } from "./wheelGate";
 export type { HeightWords };
 
 type Rgb = [number, number, number];
+
+/** A colour of 0 to 255 in parts from 0 to 1. */
+const fraction = ([r, g, b]: Rgb): Rgb => [r / 255, g / 255, b / 255];
 
 /** A three.js colour from a mapinfo `{r,g,b}` (0–1) triple, or a hex fallback. */
 function colorFrom(rgb: Rgb | null | undefined, fallback: number): THREE.Color {
@@ -335,8 +340,10 @@ type Stage = {
   matchOuterSea: (
     heightAt: (u: number, v: number) => number,
     isTile: (u: number, v: number) => boolean,
+    /** The colour that the floor is painted in, or null for the author's own. */
+    painted: SeaFloor["colour"] | null,
   ) => void;
-};
+} & SeaFloorStage;
 
 /** A map's colour splats as the shader takes them: the four patterns, the
  *  distribution weighing them, and each channel's tiling and strength. */
@@ -488,6 +495,7 @@ export function MapPreview3D({
   textureSrc,
   groundArt = null,
   groundPatches = null,
+  seaFloor = null,
   detailSrc,
   splats,
   minHeight: ownMin,
@@ -532,6 +540,8 @@ export function MapPreview3D({
   /** The author's patches, on a clear picture of the whole map, to lay over the colour and
    *  any tiles. */
   groundPatches?: THREE.Texture | null;
+  /** What the bare sea floor is painted as, which is not in the picture either. */
+  seaFloor?: SeaFloor | null;
   /**
    * The detail texture the engine would draw over this map, as a `data:` URL:
    * the map's own `resources.detailTex`, else the engine's default (issue
@@ -961,6 +971,10 @@ export function MapPreview3D({
         const noTiles = tileSeaTexture(null);
         disposables.push(noTiles);
         const tileSeas: { value: THREE.Texture } = { value: noTiles };
+        const floorOn = { value: 0 };
+        const floorColour = { value: new THREE.Vector3() };
+        const floorPattern = { value: 0 };
+        const floorMap: { value: THREE.Texture | null } = { value: null };
         const patchOn = { value: 0 };
         const patchMap: { value: THREE.Texture | null } = { value: null };
         const detailMap: { value: THREE.Texture | null } = { value: null };
@@ -1003,6 +1017,10 @@ export function MapPreview3D({
           shader.uniforms.seaOn = seaOn;
           shader.uniforms.seaFloor = seaFloor;
           shader.uniforms.tileSeas = tileSeas;
+          shader.uniforms.floorOn = floorOn;
+          shader.uniforms.floorColour = floorColour;
+          shader.uniforms.floorPattern = floorPattern;
+          shader.uniforms.floorMap = floorMap;
           shader.uniforms.patchOn = patchOn;
           shader.uniforms.patchMap = patchMap;
           shader.uniforms.seaLight = { value: painted?.light ?? [1, 1, 1] };
@@ -1714,6 +1732,15 @@ uniform vec2 wPlane;`,
           if (cancelled) return;
           tileSeas.value = seas ?? noTiles;
         };
+        const setSeaFloor: Stage["setSeaFloor"] = (floor, pattern) => {
+          if (cancelled) return;
+          floorOn.value = floor ? 1 : 0;
+          if (floor) floorColour.value.set(...fraction(floor.colour));
+          floorMap.value = pattern;
+          floorPattern.value = patternNumber(pattern && floor?.kind);
+          captureReflection();
+          render();
+        };
         const setPatches: Stage["setPatches"] = (patches) => {
           if (cancelled) return;
           patchMap.value = patches;
@@ -1721,19 +1748,26 @@ uniform vec2 wPlane;`,
           captureReflection();
           render();
         };
-        const matchOuterSea: Stage["matchOuterSea"] = (heightAt, isTile) => {
+        const matchOuterSea: Stage["matchOuterSea"] = (
+          heightAt,
+          isTile,
+          colour,
+        ) => {
           if (cancelled || !painted || !outer || !outerSeaMat) return;
-          const pixels = smallPicture(material.map?.image);
-          if (!pixels) return;
-          const { data, width, height } = pixels;
-          const mean = meanSea(
-            painted,
-            data,
-            width,
-            (x, y) => heightAt((x + 0.5) / width, (y + 0.5) / height),
-            (x, y) => isTile((x + 0.5) / width, (y + 0.5) / height),
-          );
-          outerSeaMat.color.setRGB(...(mean ?? outer), THREE.SRGBColorSpace);
+          let sea = colour && fraction(colour);
+          if (!sea) {
+            const pixels = smallPicture(material.map?.image);
+            if (!pixels) return;
+            const { data, width, height } = pixels;
+            sea = meanSea(
+              painted,
+              data,
+              width,
+              (x, y) => heightAt((x + 0.5) / width, (y + 0.5) / height),
+              (x, y) => isTile((x + 0.5) / width, (y + 0.5) / height),
+            );
+          }
+          outerSeaMat.color.setRGB(...(sea ?? outer), THREE.SRGBColorSpace);
           render();
         };
         // The canvas fits the camera and draws the first frame once this
@@ -1765,6 +1799,7 @@ uniform vec2 wPlane;`,
           setSky,
           setSun,
           setTileSeas,
+          setSeaFloor,
           setPatches,
           matchOuterSea,
         });
@@ -1829,6 +1864,7 @@ uniform vec2 wPlane;`,
     stage.setTileSeas(seas);
     return () => seas?.dispose();
   }, [stage, groundArt]);
+  useSeaFloorLayer(stage, seaFloor);
   useEffect(() => {
     if (!stage || !groundPatches) return;
     stage.setPatches(groundPatches);
@@ -2156,14 +2192,16 @@ uniform vec2 wPlane;`,
   // The map's features, standing on the ground that is drawn. Built again
   // when the ground or the features change, and not for a wireframe render.
   const groundOn = ground && ground.stage === stage ? ground : null;
+  const seaColour = seaFloor?.colour ?? null;
   useEffect(() => {
     if (!groundOn || !colourOn) return;
     const { field, min, max } = groundOn;
     groundOn.stage.matchOuterSea(
       (u, v) => groundHeight(field, u, v, 1, 1, min, max),
       (u, v) => groundArt !== null && showsTile(groundArt, u, v),
+      seaColour,
     );
-  }, [groundOn, colourOn, groundArt]);
+  }, [groundOn, colourOn, groundArt, seaColour]);
   const onGroundRef = useRef(onGround);
   onGroundRef.current = onGround;
   const groundReader = useMemo(() => {

@@ -114,6 +114,7 @@ fn along_sides<T>(
             (&columns, &rows),
             placed.blend,
             floor.as_ref(),
+            None,
             cancel,
         )?;
         if let Some(patches) = patches {

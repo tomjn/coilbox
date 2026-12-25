@@ -35003,6 +35003,10 @@ msgstr ""
 msgid "Page {current} of {lastPage}"
 msgstr ""
 
+#: src/mapconv/pages/components/SeaFloorSwitch.tsx
+msgid "Paint the sea floor"
+msgstr ""
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "Painting the ground…"
 msgstr ""
@@ -47237,6 +47241,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The minimap file shows the map without its painted sea floor."
 msgstr ""
 
 #: src/mapconv/problems.ts

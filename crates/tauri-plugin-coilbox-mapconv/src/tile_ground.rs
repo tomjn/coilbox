@@ -19,6 +19,7 @@ use serde_json::Value;
 
 use crate::ground_picture::{Ground, SOLID};
 use crate::heightmap::{self, Words};
+use crate::sea_floor::SeaFloor;
 use crate::sidecar::CompileOpts;
 use crate::ta_water::{slope_light, Paint, Shows};
 use crate::tile_blend::{self, Amounts, Colours, Edge, Heights, Keep, Near};
@@ -138,6 +139,10 @@ pub struct Placed {
     /// water does not change the colours of a sea that is in the picture (#6592).
     #[serde(default)]
     pub paint: Option<Paint>,
+    /// What the bare floor of the tiles is painted as, for the same water. It is the one of
+    /// the map's look.
+    #[serde(skip)]
+    pub sea_floor: Option<SeaFloor>,
     /// How far from a join of two tiles the ground is blended, in elmos. One of
     /// [`tile_blend::WIDTHS`], and 0 for not at all.
     #[serde(default)]
@@ -165,6 +170,13 @@ impl Placed {
     fn painted_over(&self) -> Option<&patch_ground::Placed> {
         let patches = self.patches.as_ref()?;
         (self.paint.is_some() && patches.have_heights()).then_some(patches)
+    }
+
+    /// The floor to paint, with its heights in `words` on `range`.
+    fn floor(&self, land: &Land, words: &[u16], range: (f64, f64)) -> Option<Floor<'_>> {
+        let paint = self.paint.as_ref()?;
+        let floor = Floor::new(paint, land.owners.columns(), words, range);
+        Some(floor.with_sea(self.sea_floor.as_ref()))
     }
 
     /// The heights of the ground with its tiles, `words` on `range`, with those of the
@@ -492,8 +504,10 @@ pub(crate) fn height_of(word: u16, (low, high): (f64, f64)) -> f64 {
 }
 
 /// The ground under the map's water, and what it is painted for.
-struct Floor<'a> {
+pub(crate) struct Floor<'a> {
     paint: &'a Paint,
+    /// What bare ground is painted as.
+    sea: Option<&'a SeaFloor>,
     columns: usize,
     /// How far each sample is above the water, in elmos.
     heights: Vec<f32>,
@@ -504,13 +518,14 @@ struct Floor<'a> {
 }
 
 impl<'a> Floor<'a> {
-    fn new(paint: &'a Paint, columns: usize, words: &[u16], range: (f64, f64)) -> Self {
+    pub fn new(paint: &'a Paint, columns: usize, words: &[u16], range: (f64, f64)) -> Self {
         let heights: Vec<f32> = words
             .iter()
             .map(|&word| height_of(word, range) as f32)
             .collect();
         Self {
             paint,
+            sea: None,
             columns,
             slopes: slope_light(columns, &heights),
             heights,
@@ -518,35 +533,77 @@ impl<'a> Floor<'a> {
         }
     }
 
+    /// The same with bare ground painted as `sea`.
+    pub fn with_sea(self, sea: Option<&'a SeaFloor>) -> Self {
+        Self { sea, ..self }
+    }
+
+    /// Whether some of the map's square at `on_map` can be under water.
+    pub fn is_wet(&self, on_map: (usize, usize)) -> bool {
+        let first = (on_map.1 * self.columns + on_map.0) * STEP;
+        (0..=STEP).any(|row| {
+            let row = &self.heights[first + row * self.columns..][..=STEP];
+            row.iter().any(|&height| height <= 0.0)
+        })
+    }
+
     /// Paints what is under water of a square's picture, which is of the tile `found`.
     ///
     /// What is under the tile's own sea too shows that sea. With no kind of sea it is the
     /// ground itself, and stays as the author's own does. The tile's land shows as it is,
     /// for the water to tint, or a green field put in the sea would look dry.
+    ///
+    /// With a sea to paint bare ground as, that goes over all but the tile's own sea.
     fn paint(&self, shown: &Shown, found: &Found, picture: &mut [u8]) {
         let own_level = found.own_level() as f32;
         let has_sea = found.tile.sea.is_some();
-        self.under_water(shown.on_map, picture, |height, slope, pixel| {
+        self.under_water(shown.on_map, picture, |at, height, slope, pixel| {
+            let own_sea = has_sea && height <= own_level;
             // The word for ground at the water's level can stand for a step above or below it.
-            if !has_sea && (height < own_level - self.step || height > -self.step) {
-                return;
+            let as_it_is = !has_sea && (height < own_level - self.step || height > -self.step);
+            if !as_it_is {
+                let shows = if own_sea { Shows::Sea } else { Shows::Land };
+                *pixel = self.paint.put_on_slope(shows, -height, slope, *pixel);
             }
-            let shows = if has_sea && height <= own_level {
-                Shows::Sea
-            } else {
-                Shows::Land
-            };
-            *pixel = self.paint.put_on_slope(shows, -height, slope, *pixel);
+            if let Some(sea) = self.sea.filter(|_| !own_sea) {
+                *pixel = sea.put(*pixel, -height, slope, at);
+            }
+        });
+    }
+
+    /// Paints what is under water of the author's ground in the map's square at `on_map`.
+    pub fn paint_bare(&self, on_map: (usize, usize), picture: &mut [u8]) {
+        let Some(sea) = self.sea else { return };
+        self.under_water(on_map, picture, |at, height, slope, pixel| {
+            *pixel = sea.put(*pixel, -height, slope, at);
+        });
+    }
+
+    /// Gives the bare floor in the picture of the map's square at `on_map` the colour that it
+    /// is going to be seen in, but for a tile's `own_sea`. A join of that floor and a tile's
+    /// lava then finds two floors that are alike, and does not make either muddy.
+    fn as_seen(
+        &self,
+        sea: &SeaFloor,
+        on_map: (usize, usize),
+        own_sea: Option<f64>,
+        picture: &mut [u8],
+    ) {
+        let own_level = own_sea.map_or(f32::NEG_INFINITY, |level| level as f32);
+        self.under_water(on_map, picture, |_, height, _, pixel| {
+            if height > own_level {
+                *pixel = sea.as_seen(*pixel, -height);
+            }
         });
     }
 
     /// Calls `change` for each pixel under water in the picture of the map's square at
-    /// `on_map`, with its height and what answers the light on its slope.
+    /// `on_map`, with its place on the map, its height and what answers the light on its slope.
     fn under_water(
         &self,
         on_map: (usize, usize),
         picture: &mut [u8],
-        mut change: impl FnMut(f32, &dyn Fn() -> f32, &mut [u8; 3]),
+        mut change: impl FnMut((usize, usize), f32, &dyn Fn() -> f32, &mut [u8; 3]),
     ) {
         const CELL: usize = SQUARE / STEP;
         let first = (on_map.1 * self.columns + on_map.0) * STEP;
@@ -569,9 +626,10 @@ impl<'a> Floor<'a> {
                 if height > 0.0 {
                     continue;
                 }
-                let pixel = (row * CELL + y) * SQUARE + column * CELL + x;
-                let pixel = &mut picture.as_chunks_mut::<3>().0[pixel];
-                change(height, &|| between(&self.slopes), pixel);
+                let (x, y) = (column * CELL + x, row * CELL + y);
+                let pixel = &mut picture.as_chunks_mut::<3>().0[y * SQUARE + x];
+                let at = (on_map.0 * SQUARE + x, on_map.1 * SQUARE + y);
+                change(at, height, &|| between(&self.slopes), pixel);
             }
         }
     }
@@ -671,11 +729,14 @@ impl Joins {
 /// Reads all of a picture, so that any damage is found, and puts the colours at the edges of
 /// the squares `shown` in `joins`. Answers whether it can be from a game with a palette,
 /// whose speckle `fit_blocks` was made to keep.
+///
+/// `floor` has the heights without the patches, as the 3D view's joins have.
 fn look_at(
     found: &[Found],
     shown: &[Shown],
     owners: &Owners,
     joins: &mut Joins,
+    floor: Option<&Floor>,
     cancel: &Cancel,
 ) -> Result<bool, String> {
     // A bit for each colour there is.
@@ -699,6 +760,14 @@ fn look_at(
         |shown, band| {
             let mut read: BTreeMap<(usize, Way), Colours> = BTreeMap::new();
             for shown in shown {
+                let sea = floor.and_then(|floor| Some((floor, floor.sea?)));
+                if let Some((floor, sea)) = sea.filter(|(floor, _)| floor.is_wet(shown.on_map)) {
+                    let mut picture = band.square(shown);
+                    let own_sea = found[shown.placed].own_sea();
+                    floor.as_seen(sea, shown.on_map, own_sea, &mut picture);
+                    joins.edges[owners.number(shown.on_map)] = Some(Colours::read(&picture));
+                    continue;
+                }
                 let colours = read
                     .entry((shown.on_tile.0, shown.way))
                     .or_insert_with(|| Colours::read(&band.square(shown)));
@@ -846,6 +915,8 @@ struct MadeFrom<'a> {
     files: BTreeMap<PathBuf, String>,
     tiles: &'a [PlacedTile],
     paint: Option<&'a Paint>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    sea_floor: Option<&'a SeaFloor>,
     blend: u32,
     range: (f64, f64),
     noclamp: bool,
@@ -926,6 +997,7 @@ pub fn apply(
         files,
         tiles: &placed.tiles,
         paint: placed.paint.as_ref(),
+        sea_floor: placed.sea_floor.as_ref(),
         blend: placed.blend,
         range,
         noclamp: opts.noclamp,
@@ -1148,12 +1220,11 @@ fn write(
         .painted_over()
         .map(|patches| patches.raise(words.clone(), land.samples(), range, cancel))
         .transpose()?;
-    let floor = placed.paint.as_ref().map(|paint| {
-        let (words, range) = raised
-            .as_ref()
-            .map_or((&words, range), |(words, range)| (words, *range));
-        Floor::new(paint, land.owners.columns(), words, range)
-    });
+    let under = placed.floor(&land, &words, range);
+    let over = raised
+        .as_ref()
+        .and_then(|(words, range)| placed.floor(&land, words, *range));
+    let floor = over.as_ref().or(under.as_ref());
 
     let mut ground = Ground::new(
         crate::open_image(picture)
@@ -1164,12 +1235,19 @@ fn write(
     let named = |shown: &[Shown], e: String| found[shown[0].placed].placed.fail(e);
     let mut palettes = Vec::new();
     for shown in land.shown.values() {
-        let palette = look_at(found, shown, &land.owners, &mut joins, cancel);
+        let palette = look_at(
+            found,
+            shown,
+            &land.owners,
+            &mut joins,
+            under.as_ref(),
+            cancel,
+        );
         palettes.push(palette.map_err(|e| named(shown, e))?);
     }
     let change = |square: &Shown, picture: &mut [u8]| {
         joins.blend(&land.owners, square, picture);
-        if let Some(floor) = &floor {
+        if let Some(floor) = floor {
             floor.paint(square, &found[square.placed], picture);
         }
     };

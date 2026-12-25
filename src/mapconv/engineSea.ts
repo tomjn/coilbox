@@ -1,5 +1,6 @@
 import type { MapAppearance, SeaPaint } from "./bindings";
 import { COLOUR_DEFAULTS, WATER_ALPHA_DEFAULT } from "./mapinfoForm";
+import { SEA_FLOOR_CHUNK, SEA_FLOOR_UNIFORMS } from "./seaFloorShader";
 import type { Rgb } from "./skyPanorama";
 
 /** The engine draws `surfaceColor` at 0.4 of its brightness (`BumpWater.cpp`). */
@@ -128,14 +129,15 @@ uniform vec2 seaFloor;
 uniform vec3 seaLight;
 uniform vec3 seaTint;
 uniform float seaCover;
-uniform sampler2D tileSeas;`;
+uniform sampler2D tileSeas;${SEA_FLOOR_UNIFORMS}`;
 
 /**
  * Makes `raw`, the colour of the ground's picture, what Compile puts on the floor where a
  * terrain tile is under water (`Floor::paint` in `tile_ground.rs`). The tile's own sea is
  * to come out as it is in the picture. With no kind of sea it is the ground itself, and
  * stays as the author's own does. The tile's land is for the water to tint, or a field put
- * in the sea would look dry. `tileSeas` has a texel for each square of the map, from
+ * in the sea would look dry. All but the tile's own sea is painted over where the author
+ * wants the sea floor painted. `tileSeas` has a texel for each square of the map, from
  * {@link tileSeaTexel}, with the north in its first row.
  */
 export const TILE_FLOOR_CHUNK = `
@@ -152,6 +154,8 @@ export const TILE_FLOOR_CHUNK = `
       && -seaDepth >= tileSea.y - heightStep ) ) {
       raw /= floorLight;
       raw = min( raw * sqrt( 1.0 / max( 1.0, max( raw.r, max( raw.g, raw.b ) ) ) ), 1.0 );
+    }
+    if ( floorOn > 0.5 && !( tileSea.x > 1.5 && -seaDepth <= tileSea.y ) ) {${SEA_FLOOR_CHUNK}
     }
   }`;
 

@@ -555,7 +555,7 @@ fn cover(deep: f32, depth: f32) -> f32 {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// The shadow density of `taProject.ts`.
@@ -566,11 +566,20 @@ mod tests {
         drawn_on(sea, depth, painted, [0.0, 0.0], 0.0)
     }
 
+    fn drawn_on(sea: &Sea, depth: f32, painted: [u8; 3], fall: [f32; 2], shadow: f32) -> [f32; 3] {
+        drawn_in(&sea.water().unwrap(), depth, painted, fall, shadow)
+    }
+
     /// What the engine draws of a painted pixel, by `SMFFragProg.glsl` and then
     /// `BumpWaterFS.glsl`. `fall` is how far the floor drops for each elmo east and
     /// south, and `shadow` is 1 in full shadow.
-    fn drawn_on(sea: &Sea, depth: f32, painted: [u8; 3], fall: [f32; 2], shadow: f32) -> [f32; 3] {
-        let water = sea.water().unwrap();
+    pub(crate) fn drawn_in(
+        water: &Water,
+        depth: f32,
+        painted: [u8; 3],
+        fall: [f32; 2],
+        shadow: f32,
+    ) -> [f32; 3] {
         let cover = 0.1 + 0.1 * water.alpha * (depth / 5.3).min(1.0);
         let length = |v: [f32; 3]| v.map(|part| part * part).iter().sum::<f32>().sqrt();
         let normal = [fall[0], 1.0, fall[1]];
