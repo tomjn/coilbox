@@ -1835,6 +1835,43 @@ describe("picking a world in Sky and light", () => {
     expect(types()).toEqual(["Remove terrain type 2"]);
   });
 
+  it("brings all of a world back with undo of None and of what was written after it", async () => {
+    await setup(false);
+    fireEvent.click(button("Sky and light"));
+    fireEvent.click(button(/^Water/));
+    const opacity = screen.getByLabelText<HTMLInputElement>("Water opacity");
+    await pickWorld("Barathrum, lava");
+    await waitFor(() => expect(opacity.value).toBe("1.10"));
+    await pickWorld("None");
+    await waitFor(() => expect(opacity.value).toBe(""));
+    await pickWorld("Aqueous Minor, wet desert");
+    await waitFor(() => expect(opacity.value).toBe("4.00"));
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    m.write.mockImplementation(async ({ opts }) => {
+      m.file = opts.info;
+      return { path: "/m/mapinfo.lua" };
+    });
+    await waitFor(() =>
+      expect(button("Compile").getAttribute("aria-disabled")).toBeNull(),
+    );
+    fireEvent.click(button("Compile"));
+    fireEvent.click(await screen.findByRole("button", { name: "Write" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Write mapinfo.lua" }),
+    );
+    await waitFor(() => expect(m.write).toHaveBeenCalled());
+    fireEvent.click(button("Undo"));
+    // The file has the desert's now, so the field cannot be empty.
+    await waitFor(() => expect(opacity.value).toBe("0.55"));
+    fireEvent.click(button("Undo"));
+    await waitFor(() => expect(opacity.value).toBe("1.10"));
+    expect(isPainted()).toBe("true");
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(opacity.value).toBe("0.55"));
+    fireEvent.click(button("Redo"));
+    await waitFor(() => expect(opacity.value).toBe("4.00"));
+  });
+
   it("says that lava needs a heightmap before it is compiled", async () => {
     await setup(false);
     fireEvent.click(button("Sky and light"));

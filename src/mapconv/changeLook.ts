@@ -27,10 +27,12 @@ import {
   inEffect,
   type LookPatch,
   type LookSettings,
+  lookLeft,
   lookPatch,
   lookSettings,
   type MapinfoFile,
   NO_PLANE,
+  overWritten,
   type PageInfo,
   rawIn,
   sameJson,
@@ -253,6 +255,193 @@ export function changeLook(
               : (known?.ground ?? null),
           }
         : null,
+  };
+}
+
+/** A setting as the form has it. The sea's colours can be in a field or in the Other
+ *  settings, so both are here. */
+interface FormSetting {
+  field?: unknown;
+  edit?: OtherEdit;
+}
+
+/**
+ * What undo and redo put in settings that would be empty, because `mapinfo.lua` has been
+ * written since and would speak there. By setting, with what it is without that. The steps
+ * before it know the empty one.
+ */
+export type LookFills = ReadonlyMap<
+  string,
+  { plain: FormSetting; full: FormSetting }
+>;
+
+/** The form, and what undo and redo filled in there. */
+export interface FilledForm {
+  draft: MapinfoDraft;
+  fills: LookFills;
+}
+
+/** What a step took the place of, and what was filled in there. */
+export interface BeforeStep {
+  look: BeforeLook;
+  fills: LookFills;
+}
+
+const IN_BOTH: { key: keyof MapinfoDraft; id: string }[] = [
+  ...BRIGHT.map(({ key, path }) => ({ key, id: settingId([...path]) })),
+  { key: "waterPlaneColor", id: settingId(NO_PLANE.path) },
+];
+
+function settingAt(draft: MapinfoDraft, id: string): FormSetting {
+  const key = IN_BOTH.find((one) => one.id === id)?.key ?? id;
+  return {
+    field: draft[key as keyof MapinfoDraft],
+    edit: draft.other.find((edit) => settingId(edit.path) === id),
+  };
+}
+
+function withSetting(
+  draft: MapinfoDraft,
+  id: string,
+  { field, edit }: FormSetting,
+): MapinfoDraft {
+  const key = IN_BOTH.find((one) => one.id === id)?.key ?? id;
+  const other = draft.other.filter((one) => settingId(one.path) !== id);
+  return {
+    ...draft,
+    ...(key in draft && { [key]: field }),
+    other: edit ? [...other, edit] : other,
+  };
+}
+
+/** The form without what was filled in, and what of that the author has left as it was. */
+function unfilled({ draft, fills }: FilledForm): FilledForm {
+  const left = [...fills].filter(([id, { full }]) =>
+    sameJson(settingAt(draft, id), full),
+  );
+  return {
+    draft: left.reduce(
+      (next, [id, { plain }]) => withSetting(next, id, plain),
+      draft,
+    ),
+    fills: new Map(left),
+  };
+}
+
+/** The form after a step that makes it `plain`, or `full` over the file there is now. What
+ *  was filled in before is used again where the setting is empty as it was then. */
+function filled(
+  plain: MapinfoDraft,
+  full: MapinfoDraft,
+  last: LookFills,
+): FilledForm {
+  let draft = full;
+  for (const [id, fill] of last)
+    if (sameJson(settingAt(plain, id), fill.plain))
+      draft = withSetting(draft, id, fill.full);
+  const fills = new Map<string, { plain: FormSetting; full: FormSetting }>();
+  const keys = Object.keys(plain).filter((key) => key !== "other");
+  const ids = new Set([
+    ...keys.map((key) => IN_BOTH.find((one) => one.key === key)?.id ?? key),
+    ...[...plain.other, ...draft.other].map((edit) => settingId(edit.path)),
+  ]);
+  for (const id of ids) {
+    const [was, now] = [settingAt(plain, id), settingAt(draft, id)];
+    if (!sameJson(was, now)) fills.set(id, { plain: was, full: now });
+  }
+  return { draft, fills };
+}
+
+/** Puts `change` on the page. `put` is what undo has to take off again. */
+export function putLook(
+  form: FilledForm,
+  change: LookPatch,
+  file: MapinfoFile,
+): { form: FilledForm; put: LookPatch; before: BeforeStep } {
+  const { draft: own, fills } = unfilled(form);
+  const draft = withLook(form.draft, change);
+  const isSame = (id: string) =>
+    sameJson(settingAt(form.draft, id), settingAt(draft, id));
+  // A colour of the sea comes and goes with both its field and its entry.
+  const changed = IN_BOTH.filter(({ id }) => !isSame(id));
+  const entries = changed.map(({ id }) => ({
+    id,
+    edit: settingAt(draft, id).edit,
+  }));
+  const has = (id: string) =>
+    change.other.some((edit) => settingId(edit.path) === id);
+  const put = {
+    fields: {
+      ...change.fields,
+      ...Object.fromEntries(changed.map(({ key }) => [key, draft[key]])),
+    },
+    other: [
+      ...change.other,
+      ...entries.flatMap(({ id, edit }) => (edit && !has(id) ? edit : [])),
+    ],
+    gone: [
+      ...new Set([
+        ...(change.gone ?? []),
+        ...entries.flatMap(({ id, edit }) => (edit ? [] : id)),
+      ]),
+    ],
+  };
+  return {
+    form: { draft, fills: new Map([...fills].filter(([id]) => isSame(id))) },
+    put,
+    before: { look: beforeLook(own, put, file), fills },
+  };
+}
+
+/** Puts `put` on the page again. `file` is the one that the step was first made over, and
+ *  `written` whether another has been written since. */
+export function redoLook(
+  form: FilledForm,
+  put: LookPatch,
+  file: MapinfoFile,
+  written: boolean,
+): { form: FilledForm; before: BeforeStep } {
+  const { draft, fills } = unfilled(form);
+  const look = beforeLook(draft, put, file);
+  const plain = withLook(draft, put);
+  // The entries that go have to be said too, and the sea's colours in their fields.
+  const inFields = IN_BOTH.filter(({ id }) => put.gone?.includes(id));
+  const all = {
+    fields: {
+      ...put.fields,
+      ...Object.fromEntries(inFields.map(({ key }) => [key, ""])),
+    },
+    other: [
+      ...put.other,
+      ...look.other.filter(
+        (edit) => !inFields.some(({ id }) => id === settingId(edit.path)),
+      ),
+    ],
+  };
+  const full = written
+    ? overWritten(plain, all, file, new Set(Object.keys(put.fields)))
+    : plain;
+  return { form: filled(plain, full, fills), before: { look, fills } };
+}
+
+/** Takes `put` off the page again, but for what the author has changed since. `put` is
+ *  then what there was of it, for redo. */
+export function undoLook(
+  form: FilledForm,
+  put: LookPatch,
+  before: BeforeStep,
+  written: boolean,
+): { form: FilledForm; put: LookPatch } {
+  const { draft, fills } = unfilled(form);
+  const without = (since: boolean) =>
+    withoutLook(draft, put, before.look, since);
+  return {
+    form: filled(
+      without(false),
+      without(written),
+      new Map([...before.fills, ...fills]),
+    ),
+    put: lookLeft(draft, put),
   };
 }
 
