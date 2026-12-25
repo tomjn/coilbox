@@ -407,8 +407,9 @@ impl Game<'_> {
         for part in written.split(['/', '\\']) {
             match part {
                 "" | "." => {}
-                ".." => return None,
-                part if part.contains(':') => return None,
+                part if part.trim_matches(['.', ' ']).is_empty() || part.contains(':') => {
+                    return None
+                }
                 part => rel.push(part),
             }
         }
@@ -1096,6 +1097,7 @@ mod tests {
         for written in [
             "../x.lua",
             "a/../x.lua",
+            "a/.. /x.lua",
             "D:/x.lua",
             "D:x.lua",
             r"a\D:\x.lua",

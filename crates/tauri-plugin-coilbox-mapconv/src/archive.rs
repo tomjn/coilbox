@@ -249,18 +249,24 @@ const ENGINE_FILES: [&str; 8] = [
 ];
 
 /// The name to report when nothing is found for `literal`, or `None` when it is
-/// not a file the map has to bring.
+/// not a file the map has to bring. A path with a drive, such as `D:/sky.dds`,
+/// is on the author's own disk and never in the map, so it is reported as it is
+/// written.
 fn missing_name(literal: &str, own: &[String]) -> Option<String> {
-    let rel = crate::sanitize_rel(literal)?;
-    let kind = rel.extension()?.to_str()?;
+    let has_drive = matches!(literal.as_bytes(), [drive, b':', ..] if drive.is_ascii_alphabetic());
+    let text = if has_drive {
+        literal.to_string()
+    } else {
+        crate::sanitize_rel(literal)?
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .collect::<Vec<_>>()
+            .join("/")
+    };
+    let kind = Path::new(&text).extension()?.to_str()?;
     if !FILE_KINDS.iter().any(|k| k.eq_ignore_ascii_case(kind)) || literal.contains(['*', '?']) {
         return None;
     }
-    let text = rel
-        .components()
-        .map(|c| c.as_os_str().to_string_lossy().into_owned())
-        .collect::<Vec<_>>()
-        .join("/");
     let lower = text.to_ascii_lowercase();
     let provided = ENGINE_FILES.contains(&lower.as_str())
         || lower.starts_with("bitmaps/caustics/")
@@ -677,6 +683,26 @@ fn walk_smf(dir: &Path, out: &mut Vec<PathBuf>) {
 mod tests {
     use super::*;
     use std::io::Write;
+
+    #[test]
+    fn a_file_on_the_authors_own_disk_is_reported_as_missing() {
+        for literal in ["D:/sky.dds", r"c:\maps\sky.DDS", "D:sky.dds"] {
+            assert_eq!(missing_name(literal, &[]).as_deref(), Some(literal));
+        }
+        assert_eq!(
+            missing_name(r"maps\sky.dds", &[]).as_deref(),
+            Some("maps/sky.dds")
+        );
+        for literal in [
+            "https://example.com/sky.png",
+            "D:",
+            "a: b",
+            "x:y.txt",
+            "../sky.dds",
+        ] {
+            assert_eq!(missing_name(literal, &[]), None, "{literal}");
+        }
+    }
 
     /// Round-trip a real .sdz (zip): write one, extract it, and confirm find_smf
     /// locates the entry under maps/ — exercising the zip crate path for real.
