@@ -342,7 +342,7 @@ describe("the panel", () => {
       ["X", "250", { x: 250 }],
       ["Width", "300", { sizeX: 300 }],
       ["Depth", "150", { sizeZ: 150 }],
-      ["Angle in degrees", "-30", { angle: 330 }],
+      ["Angle", "-30", { angle: 330 }],
       ["Blend width", "0", { blend: 0 }],
     ] as const) {
       const before = patches()?.[0] ?? patch("a");
@@ -360,6 +360,27 @@ describe("the panel", () => {
     type("Z", "north");
     await act(async () => new Promise((done) => setTimeout(done, 450)));
     expect(m.saved).toHaveLength(last);
+  });
+
+  it("turns by quarters and mirrors, with no key in the tips", async () => {
+    m.doc = { patches: [patch("a", { angle: 15 })] };
+    await setup();
+    fireEvent.click(await panel().findByRole("button", { name: "Photo a" }));
+    fireEvent.click(button("Turn clockwise"));
+    await waitFor(() => expect(patches()?.[0].angle).toBe(105));
+    fireEvent.click(button("Mirror west to east"));
+    await waitFor(() =>
+      expect(patches()?.[0]).toMatchObject({ angle: 255, mirror: true }),
+    );
+    fireEvent.click(button("Undo"));
+    fireEvent.click(button("Undo"));
+    await waitFor(() =>
+      expect(patches()?.[0]).toEqual(patch("a", { angle: 15 })),
+    );
+    // The keys turn a patch by less.
+    fireEvent.focus(button("Turn clockwise"));
+    const tip = await screen.findByRole("tooltip");
+    expect(tip.textContent).toBe("Turn clockwise");
   });
 
   it("refuses a size that is of no use on the map", async () => {
@@ -405,7 +426,7 @@ describe("the panel", () => {
     m.doc = { patches: [patch("a")] };
     await setup();
     fireEvent.click(await panel().findByRole("button", { name: "Photo a" }));
-    fireEvent.click(button("Delete patch"));
+    fireEvent.click(button("Delete"));
     await waitFor(() => expect(m.saved.length).toBeGreaterThan(0));
     expect(patches()).toBeUndefined();
     fireEvent.click(button("Undo"));
@@ -465,7 +486,7 @@ describe("the map", () => {
       name: /^Move Photo a (up|down)$/,
     }))
       expect(up.disabled).toBe(true);
-    fireEvent.click(panel().getByRole("button", { name: "Delete patch" }));
+    fireEvent.click(panel().getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(patches()).toBeUndefined());
     fireEvent.click(button("Undo"));
     await waitFor(() => expect(patches()).toEqual(moved));

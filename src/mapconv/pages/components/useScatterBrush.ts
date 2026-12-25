@@ -12,7 +12,7 @@
  * marker does.
  */
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
@@ -46,11 +46,13 @@ export interface ScatterBrush {
   commit: (stroke: Stroke) => void;
 }
 
-export function useScatterBrush(opts: ScatterBrush): void {
+/** Answers a function that drops the stroke under way, and says whether there was one. */
+export function useScatterBrush(opts: ScatterBrush): () => boolean {
   const { handle, active, radius } = opts;
   const latest = useRef(opts);
   latest.current = opts;
   const redraw = useRef<() => void>(() => {});
+  const drop = useRef<() => boolean>(() => false);
 
   useEffect(() => {
     if (!handle || !active) return;
@@ -220,6 +222,12 @@ export function useScatterBrush(opts: ScatterBrush): void {
       draw();
     };
 
+    drop.current = () => {
+      if (pointer === null) return false;
+      onCancel();
+      return true;
+    };
+
     dom.addEventListener("pointerdown", onDown, { capture: true });
     dom.addEventListener("pointerdown", onDownTaken);
     dom.addEventListener("pointermove", onMove);
@@ -234,6 +242,7 @@ export function useScatterBrush(opts: ScatterBrush): void {
       dom.removeEventListener("pointercancel", onCancel);
       dom.removeEventListener("pointerleave", onLeave);
       redraw.current = () => {};
+      drop.current = () => false;
       release();
       root.removeFromParent();
       ringGeometry.dispose();
@@ -246,4 +255,6 @@ export function useScatterBrush(opts: ScatterBrush): void {
   // A radius typed into the panel is drawn without waiting for the pointer.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the radius is the trigger
   useEffect(() => redraw.current(), [radius]);
+
+  return useCallback(() => drop.current(), []);
 }

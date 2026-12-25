@@ -1,10 +1,18 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
+import { Button, cn } from "@picoframe/frame";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Mountain } from "lucide-react";
 import { patchesOf } from "../../patchEdits";
-import { CommitField, parseNumber } from "./CommitField";
 import type { MapToolPanelProps } from "./mapTools";
 import { usePatchTool } from "./patchToolContext";
+import {
+  DeleteButton,
+  ListRow,
+  PutDownButton,
+  ToolButton,
+} from "./ToolButtons";
+import { ToolField } from "./ToolField";
+import { ToolPart } from "./ToolPart";
+import { TurnButtons } from "./TurnButtons";
 
 const round = (n: number) => String(Math.round(n * 100) / 100);
 
@@ -22,16 +30,17 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
   const field = (
     label: string,
     key: "x" | "z" | "sizeX" | "sizeZ" | "angle" | "blend" | "low" | "high",
+    unit?: string,
     /** Whether a number can be this. */
     fits: (n: number) => boolean = () => true,
   ) =>
     one && (
-      <CommitField
+      <ToolField
         label={label}
+        unit={unit}
         value={round(one[key] ?? 0)}
-        onCommit={(text) => {
-          const n = parseNumber(text);
-          if (n !== null && fits(n)) tool.edit({ [key]: n });
+        onCommit={(n) => {
+          if (fits(n)) tool.edit({ [key]: n });
         }}
       />
     );
@@ -39,38 +48,35 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
   const noHeights = off || tool.noHeights !== null;
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <Button
-          size="sm"
-          variant="outline"
-          aria-disabled={off || undefined}
-          className={off ? "opacity-60" : undefined}
-          onClick={() => {
-            if (!off) tool.add();
-          }}
-        >
-          {tool.adding ? <Loader2 className="animate-spin" /> : <ImagePlus />}
-          <Trans>Add picture</Trans>
-        </Button>
-        {tool.whyNot && (
-          <p className="text-xs text-muted-foreground">{tool.whyNot}</p>
-        )}
-        {tool.error && (
-          <p role="alert" className="break-words text-xs text-destructive">
-            {tool.error}
-          </p>
-        )}
-        {patches.length === 0 && !tool.whyNot && (
-          <p className="text-xs text-muted-foreground">
-            <Trans>
-              A picture goes on the ground at one pixel for each elmo. The
-              ground keeps its height, and shows where the picture is
-              transparent.
-            </Trans>
-          </p>
-        )}
-      </div>
+    <div className="space-y-2">
+      <Button
+        size="sm"
+        variant="outline"
+        aria-disabled={off || undefined}
+        className={cn("h-7 px-2", off && "opacity-60")}
+        onClick={() => {
+          if (!off) tool.add();
+        }}
+      >
+        {tool.adding ? <Loader2 className="animate-spin" /> : <ImagePlus />}
+        <Trans>Add picture</Trans>
+      </Button>
+      {tool.whyNot && (
+        <p className="text-xs text-muted-foreground">{tool.whyNot}</p>
+      )}
+      {tool.error && (
+        <p role="alert" className="break-words text-xs text-destructive">
+          {tool.error}
+        </p>
+      )}
+      {patches.length === 0 && !tool.whyNot && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>
+            A picture goes on the ground at one pixel for each elmo. The ground
+            keeps its height, and shows where the picture is transparent.
+          </Trans>
+        </p>
+      )}
       {patches.length > 0 && (
         <ul
           aria-label={t`Patches, the top one first`}
@@ -82,33 +88,27 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
             return (
               <li key={id}>
                 <div className="flex items-center gap-1">
-                  <Button
-                    size="sm"
-                    variant={id === one?.id ? "default" : "ghost"}
-                    className="min-w-0 flex-1 justify-start font-normal"
-                    aria-pressed={id === one?.id}
+                  <ListRow
+                    on={id === one?.id}
+                    className="w-auto min-w-0 flex-1"
                     onClick={() => tool.pick(id)}
                   >
                     <span className="truncate">{name}</span>
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
+                  </ListRow>
+                  <ToolButton
+                    icon={ArrowUp}
+                    label={t`Move ${name} up`}
+                    plain
                     disabled={!tool.canReorder(id, 1)}
-                    aria-label={t`Move ${name} up`}
                     onClick={() => tool.reorder(id, 1)}
-                  >
-                    <ArrowUp className="size-4" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
+                  />
+                  <ToolButton
+                    icon={ArrowDown}
+                    label={t`Move ${name} down`}
+                    plain
                     disabled={!tool.canReorder(id, -1)}
-                    aria-label={t`Move ${name} down`}
                     onClick={() => tool.reorder(id, -1)}
-                  >
-                    <ArrowDown className="size-4" />
-                  </Button>
+                  />
                 </div>
                 {fault && (
                   <p className="break-words px-2 pb-1 text-xs text-destructive">
@@ -121,40 +121,34 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
         </ul>
       )}
       {one && (
-        <>
-          <div className="grid grid-cols-2 gap-3">
+        <ToolPart
+          name={one.name}
+          end={<PutDownButton label={t`Clear selection`} onClick={tool.drop} />}
+        >
+          <div className="flex flex-wrap gap-1">
             {field(t`X`, "x")}
             {field(t`Z`, "z")}
-            {field(t`Width`, "sizeX", isSide)}
-            {field(t`Depth`, "sizeZ", isSide)}
-            {field(t`Angle in degrees`, "angle")}
-            {field(t`Blend width`, "blend", (n) => n >= 0)}
           </div>
-          {one.heights === undefined ? (
-            <div className="space-y-2">
-              <Button
-                size="sm"
-                variant="outline"
-                aria-disabled={noHeights || undefined}
-                className={noHeights ? "opacity-60" : undefined}
-                onClick={() => {
-                  if (!noHeights) tool.addHeights();
-                }}
-              >
-                <Mountain />
-                <Trans>Add heightmap</Trans>
-              </Button>
-              {tool.noHeights && (
-                <p className="text-xs text-muted-foreground">
-                  {tool.noHeights}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-3">
-                {field(t`Low`, "low")}
-                {field(t`High`, "high")}
+          <div className="flex flex-wrap gap-1">
+            {field(t`Width`, "sizeX", t`elmos`, isSide)}
+            {field(t`Depth`, "sizeZ", t`elmos`, isSide)}
+          </div>
+          <div className="flex">
+            {field(t`Blend width`, "blend", t`elmos`, (n) => n >= 0)}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {field(t`Angle`, "angle", "°")}
+            <TurnButtons
+              name={t`Turn the selected patch`}
+              noKeys
+              onTurn={tool.turn}
+            />
+          </div>
+          {one.heights !== undefined && (
+            <>
+              <div className="flex flex-wrap gap-1">
+                {field(t`Low`, "low", t`elmos`)}
+                {field(t`High`, "high", t`elmos`)}
               </div>
               <p className="text-xs text-muted-foreground">
                 <Trans>
@@ -162,15 +156,40 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
                   heightmap are, in elmos.
                 </Trans>
               </p>
-              <Button size="sm" variant="outline" onClick={tool.removeHeights}>
+            </>
+          )}
+          {one.heights === undefined && tool.noHeights && (
+            <p className="text-xs text-muted-foreground">{tool.noHeights}</p>
+          )}
+          <div className="flex flex-wrap gap-1.5">
+            {one.heights === undefined ? (
+              <Button
+                size="sm"
+                variant="outline"
+                aria-disabled={noHeights || undefined}
+                className={cn("h-7 px-2", noHeights && "opacity-60")}
+                onClick={() => {
+                  if (!noHeights) tool.addHeights();
+                }}
+              >
+                <Mountain />
+                <Trans>Add heightmap</Trans>
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 px-2"
+                onClick={tool.removeHeights}
+              >
                 <Trans>Remove heightmap</Trans>
               </Button>
-            </div>
-          )}
-          <Button size="sm" variant="outline" onClick={tool.remove}>
-            <Trans>Delete patch</Trans>
-          </Button>
-        </>
+            )}
+            <span className="ml-auto">
+              <DeleteButton onClick={tool.remove} />
+            </span>
+          </div>
+        </ToolPart>
       )}
     </div>
   );

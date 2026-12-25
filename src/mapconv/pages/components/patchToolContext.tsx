@@ -6,11 +6,14 @@
 import { createContext, useContext } from "react";
 
 import type { PatchChange } from "../../patchEdits";
+import type { TileWay } from "../../tileTurn";
 import type { PatchFault } from "../../usePatchArt";
 
 export interface PatchToolState {
   /** The id of the selected patch, which the document may no longer have. */
   selected: string | null;
+  /** Drop the selection. */
+  drop: () => void;
   /** Select a patch and turn the camera to it. */
   pick: (id: string) => void;
   /** Ask for a picture and put it on the map. */
@@ -31,6 +34,8 @@ export interface PatchToolState {
   largest: number;
   /** Change the selected patch. */
   edit: (change: PatchChange) => void;
+  /** Turn the selected patch by quarters, or mirror it. */
+  turn: (way: TileWay) => void;
   /** Whether there is a patch over this one to move it past, or under it for -1. */
   canReorder: (id: string, by: 1 | -1) => boolean;
   /** Move a patch one place up, or down for -1. */
@@ -40,6 +45,7 @@ export interface PatchToolState {
 
 const NONE: PatchToolState = {
   selected: null,
+  drop: () => {},
   pick: () => {},
   add: () => {},
   adding: false,
@@ -51,6 +57,7 @@ const NONE: PatchToolState = {
   faults: [],
   largest: 0,
   edit: () => {},
+  turn: () => {},
   canReorder: () => false,
   reorder: () => {},
   remove: () => {},

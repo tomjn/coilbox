@@ -78,6 +78,7 @@ let calls: {
   onDelete: ReturnType<typeof vi.fn>;
   onTurn: ReturnType<typeof vi.fn>;
   onPreview: ReturnType<typeof vi.fn>;
+  onEscape: ReturnType<typeof vi.fn>;
 };
 
 function mount(opts: Partial<FeatureEditing> = {}) {
@@ -94,7 +95,13 @@ function mount(opts: Partial<FeatureEditing> = {}) {
       placing: true,
       ...(calls as unknown as Pick<
         FeatureEditing,
-        "onSelect" | "onPlace" | "onMove" | "onDelete" | "onTurn" | "onPreview"
+        | "onSelect"
+        | "onPlace"
+        | "onMove"
+        | "onDelete"
+        | "onTurn"
+        | "onPreview"
+        | "onEscape"
       >),
       ...opts,
     },
@@ -111,6 +118,7 @@ beforeEach(() => {
     onDelete: vi.fn(),
     onTurn: vi.fn(),
     onPreview: vi.fn(),
+    onEscape: vi.fn(() => false),
   };
 });
 
@@ -341,6 +349,28 @@ describe("the keyboard", () => {
     expect(calls.onDelete).not.toHaveBeenCalled();
     expect(calls.onMove).not.toHaveBeenCalled();
     expect(calls.onTurn).not.toHaveBeenCalled();
+  });
+
+  it("stops a drag or a box with Escape, and then has nothing to stop", () => {
+    const { dom, controls } = mount({ selected: [0] });
+    const at = pixel(256);
+    dom.dispatchEvent(pointer("pointerdown", at, at));
+    dom.dispatchEvent(pointer("pointermove", at + 20, at));
+    key("Escape");
+    expect(calls.onPreview).toHaveBeenLastCalledWith(null);
+    dom.dispatchEvent(pointer("pointerup", at + 20, at));
+    expect(calls.onMove).not.toHaveBeenCalled();
+    dom.dispatchEvent(pointer("pointerdown", 5, 5));
+    dom.dispatchEvent(pointer("pointermove", 50, 50));
+    key("Escape");
+    expect(document.querySelector("[data-feature-box]")).toBeNull();
+    dom.dispatchEvent(pointer("pointerup", 50, 50));
+    expect(calls.onSelect).not.toHaveBeenCalled();
+    expect(calls.onPlace).not.toHaveBeenCalled();
+    expect(controls.enabled).toBe(true);
+    expect(calls.onEscape).not.toHaveBeenCalled();
+    key("Escape");
+    expect(calls.onEscape).toHaveBeenCalledTimes(1);
   });
 
   it("leaves a field its keys", () => {

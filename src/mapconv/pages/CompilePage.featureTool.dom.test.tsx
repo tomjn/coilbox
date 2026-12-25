@@ -38,6 +38,7 @@ type Editing = {
   onMove: (by: { x: number; z: number }, indices: number[]) => void;
   onDelete: () => void;
   onTurn: (degrees: number) => void;
+  onEscape: () => boolean;
 };
 
 type Brush = {
@@ -177,6 +178,7 @@ vi.mock("./components/useFeatureEditing", () => ({
 vi.mock("./components/useScatterBrush", () => ({
   useScatterBrush: (opts: Brush) => {
     m.brush = opts;
+    return () => false;
   },
 }));
 vi.mock("./components/useFeatureSelectionLayer", () => ({
@@ -305,9 +307,11 @@ describe("choosing the Features tool", () => {
     expect(m.hook.mock.lastCall?.[0]).toMatchObject({ picking: true });
   });
 
-  it("shows the picker, the Random angle switch and the Angle field", async () => {
+  it("shows the picker, and Random angle and Angle once a feature is in hand", async () => {
     await setup();
     chooseFeatures();
+    expect(panel().queryByRole("textbox", { name: "Angle" })).toBeNull();
+    await pick("rock");
     expect(
       panel().getByRole("button", { name: /Pick a feature/ }),
     ).toBeTruthy();
@@ -371,7 +375,7 @@ describe("the offer to take the folder's features", () => {
 });
 
 describe("placing", () => {
-  it("places the chosen feature at the angle set, and selects it", async () => {
+  it("places the chosen feature at the angle set, and keeps it in hand", async () => {
     await setup();
     chooseFeatures();
     expect(m.editing?.placing).toBe(false);
@@ -380,11 +384,38 @@ describe("placing", () => {
     commit("Angle", "45");
     act(() => m.editing?.onPlace({ x: 256, z: 512 }));
     expect(m.editing?.features).toEqual([rock(256, 512, 45)]);
-    expect(m.editing?.selected).toEqual([0]);
-    // The tool stays on the same feature, ready for the next click.
+    expect(m.editing?.selected).toEqual([]);
     expect(m.editing?.placing).toBe(true);
     act(() => m.editing?.onPlace({ x: 300, z: 512 }));
     expect(m.editing?.features).toHaveLength(2);
+    // Put down, the one placed last is selected.
+    fireEvent.click(panel().getByRole("button", { name: "Put down" }));
+    expect(m.editing?.placing).toBe(false);
+    expect(m.editing?.selected).toEqual([1]);
+  });
+
+  it("puts the feature down for what is selected, and not for an empty box", async () => {
+    await setup({ doc: { features: [rock(100, 100, 30)] } });
+    chooseFeatures();
+    await pick("treetype0");
+    act(() => m.editing?.onSelect([]));
+    expect(m.editing?.placing).toBe(true);
+    act(() => m.editing?.onSelect([0]));
+    expect(m.editing?.placing).toBe(false);
+    expect(m.editing?.selected).toEqual([0]);
+    await pick("treetype0");
+    expect(m.editing?.selected).toEqual([]);
+  });
+
+  it("selects nothing that an undo took away", async () => {
+    await setup({ doc: { features: [rock(100, 100, 30)] } });
+    chooseFeatures();
+    await pick("rock");
+    act(() => m.editing?.onPlace({ x: 300, z: 512 }));
+    fireEvent.click(undo());
+    act(() => void m.editing?.onEscape());
+    expect(m.editing?.placing).toBe(false);
+    expect(m.editing?.selected).toEqual([]);
   });
 
   it("places the vent under the name GeoVent", async () => {
@@ -417,20 +448,19 @@ describe("placing", () => {
     expect(m.editing?.features).toEqual([rock(256, 512, 0)]);
   });
 
-  it("turns the next feature and the selected one with a bracket", async () => {
+  it("turns the selected feature, or the one in hand, with a bracket", async () => {
     await setup({ doc: { features: [rock(100, 100, 30)] } });
     chooseFeatures();
     await waitFor(() => expect(m.editing?.features).toHaveLength(1));
     act(() => m.editing?.onSelect([0]));
     act(() => m.editing?.onTurn(15));
     expect(m.editing?.features[0].rot).toBe(45);
-    // Nothing selected: only the angle the next one is placed at turns.
-    act(() => m.editing?.onSelect([]));
+    await pick("rock");
     act(() => m.editing?.onTurn(15));
     expect(m.editing?.features[0].rot).toBe(45);
     expect(panel().getByRole("textbox", { name: "Angle" })).toHaveProperty(
       "value",
-      "30",
+      "15",
     );
   });
 });
@@ -561,6 +591,7 @@ describe("with a symmetry and the mirror on", () => {
       rock(256, 512, 30),
       rock(768, 512, 330),
     ]);
+    act(() => void m.editing?.onEscape());
     act(() => m.editing?.onTurn(15));
     expect(m.editing?.features.map((f) => f.rot)).toEqual([45, 315]);
     act(() => m.editing?.onMove({ x: 16, z: 0 }, [0]));
@@ -607,9 +638,7 @@ describe("scattering", () => {
     scatterMode();
     expect(m.brush?.active).toBe(true);
     expect(m.editing?.placing).toBe(false);
-    expect(
-      panel().getByRole("textbox", { name: "Brush radius (elmos)" }),
-    ).toBeTruthy();
+    expect(panel().getByRole("textbox", { name: "Brush radius" })).toBeTruthy();
     expect(panel().queryByRole("switch", { name: "Random angle" })).toBeNull();
   });
 

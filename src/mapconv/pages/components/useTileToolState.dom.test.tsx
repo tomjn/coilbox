@@ -184,14 +184,14 @@ it("marks an empty square until it is chosen again, and no square with a tile", 
   expect(result.current.tool.opening).toMatchObject({ column: 1, row: 0 });
   expect(result.current.tool.opening?.isEmpty(0)).toBe(false);
   expect(result.current.tool.opening?.isEmpty(1)).toBe(true);
-  expect(editing().marked).toBe(true);
+  expect(lines()).not.toEqual([]);
   expect(lines()).toHaveLength(4);
   await run(() => editing().onMark({ x: 10, z: 10 }));
   expect(result.current.tool.opening).toMatchObject({ column: 1, row: 0 });
   await run(() => editing().onMark({ x: 130, z: 100 }));
   expect(result.current.tool.opening).toBeNull();
   await run(() => editing().onMark({ x: 200, z: 10 }));
-  await run(() => editing().onClear());
+  await run(() => editing().onEscape());
   expect(result.current.tool.opening).toBeNull();
 });
 
@@ -465,14 +465,14 @@ it("selects the tile it placed last once it is put down, also one still on its w
   await run(() => result.current.tool.choose(level));
   expect(selected(result.current.tool)).toEqual([]);
   // Nothing has been placed with it.
-  await run(() => editing().onClear());
+  await run(() => editing().onEscape());
   expect(selected(result.current.tool)).toEqual([]);
 
   const copy = later<void>();
   copying.until = copy.promise;
   await run(() => result.current.tool.choose({ ...level, own: false }));
   await run(() => editing().onPlace({ x: 200, z: 10 }));
-  await run(() => editing().onClear());
+  await run(() => editing().onEscape());
   expect(result.current.tool.chosen).toBeNull();
   expect(selected(result.current.tool)).toEqual([]);
   await run(() => copy.settle());
@@ -512,7 +512,7 @@ it("selects nothing with the id of a tile that an undo took away", async () => {
   await run(() => result.current.setDoc({ ...result.current.doc, tiles: [] }));
   await run(() => result.current.tool.fill());
   expect(result.current.doc.tiles?.map((tile) => tile.id)).toContain(id);
-  await run(() => editing().onClear());
+  await run(() => editing().onEscape());
   expect(selected(result.current.tool)).toEqual([]);
 
   // Nor one that was selected.

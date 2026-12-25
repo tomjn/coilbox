@@ -6,8 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { FeaturePickerButton } from "@/scenario/pages/components/FeaturePicker";
 import { MIN_SPACING } from "../../scatter";
-import { CommitField, parseNumber } from "./CommitField";
 import { useFeatureTool } from "./featureToolContext";
+import { ToolField } from "./ToolField";
 
 /** A set of feature types to take from: the picker, and a chip for each. */
 export function TypeList({
@@ -80,23 +80,20 @@ export function GroundRuleFields() {
   const { t } = useLingui();
   const { scatter, setScatter, scatterNeedsHeights } = useFeatureTool();
 
-  const distance =
-    (key: "metalDistance" | "startDistance") => (text: string) => {
-      const n = parseNumber(text);
-      if (n !== null) setScatter({ [key]: Math.max(0, n) });
-    };
+  const distance = (key: "metalDistance" | "startDistance") => (n: number) =>
+    setScatter({ [key]: Math.max(0, n) });
 
   return (
     <>
-      <CommitField
-        label={t`Max slope (degrees)`}
-        value={scatter.maxSlope === null ? "" : String(scatter.maxSlope)}
-        onCommit={(text) => {
-          const n = parseNumber(text);
-          if (n !== null) setScatter({ maxSlope: Math.max(0, n) });
-          else if (text.trim() === "") setScatter({ maxSlope: null });
-        }}
-      />
+      <div className="flex">
+        <ToolField
+          label={t`Max slope`}
+          unit="°"
+          value={scatter.maxSlope === null ? "" : String(scatter.maxSlope)}
+          onCommit={(n) => setScatter({ maxSlope: Math.max(0, n) })}
+          onEmpty={() => setScatter({ maxSlope: null })}
+        />
+      </div>
       <div className="flex items-center gap-2">
         <Switch
           id="mapconv-scatter-dry"
@@ -107,14 +104,16 @@ export function GroundRuleFields() {
           <Trans>Keep out of water</Trans>
         </Label>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <CommitField
-          label={t`Keep off metal (elmos)`}
+      <div className="flex flex-wrap gap-1">
+        <ToolField
+          label={t`Keep off metal`}
+          unit={t`elmos`}
           value={String(scatter.metalDistance)}
           onCommit={distance("metalDistance")}
         />
-        <CommitField
-          label={t`Keep off starts (elmos)`}
+        <ToolField
+          label={t`Keep off starts`}
+          unit={t`elmos`}
           value={String(scatter.startDistance)}
           onCommit={distance("startDistance")}
         />
@@ -144,10 +143,8 @@ export function ScatterFields({
   const { scatter, setScatter, types, typesLoading, source } = useFeatureTool();
 
   /** Commit a distance in elmos, ignoring anything below the least spacing. */
-  const distance = (key: "radius" | "spacing") => (text: string) => {
-    const n = parseNumber(text);
-    if (n !== null) setScatter({ [key]: Math.max(MIN_SPACING, n) });
-  };
+  const distance = (key: "radius" | "spacing") => (n: number) =>
+    setScatter({ [key]: Math.max(MIN_SPACING, n) });
 
   return (
     <>
@@ -159,14 +156,16 @@ export function ScatterFields({
         types={scatter.types}
         onChange={(types) => setScatter({ types })}
       />
-      <div className="grid grid-cols-2 gap-3">
-        <CommitField
-          label={t`Brush radius (elmos)`}
+      <div className="flex flex-wrap gap-1">
+        <ToolField
+          label={t`Brush radius`}
+          unit={t`elmos`}
           value={String(scatter.radius)}
           onCommit={distance("radius")}
         />
-        <CommitField
-          label={t`Spacing (elmos)`}
+        <ToolField
+          label={t`Spacing`}
+          unit={t`elmos`}
           value={String(scatter.spacing)}
           onCommit={distance("spacing")}
         />

@@ -40,6 +40,7 @@ const m = vi.hoisted(() => ({
     onMove: (index: number, to: { x: number; z: number }) => void;
     onDelete: (index: number) => void;
     onNeedAmount: () => void;
+    onEscape: () => boolean;
   },
   marks: vi.fn(),
   compile: vi.fn(async (_args: unknown) => ({})),
@@ -466,6 +467,36 @@ describe("the selected spot", () => {
     fireEvent.click(panel().getByRole("button", { name: /^1\. X 160/ }));
     // The start is at 100, 100: 60 east and 220 south of the spot.
     expect(panel().getByText(/228 elmos from the nearest start/)).toBeTruthy();
+  });
+
+  it("says nothing of starts on a map with none", async () => {
+    await setup({ doc });
+    m.draft = { ...READY, mapinfo: { startRows: [] } };
+    cleanup();
+    render(
+      <MemoryRouter>
+        <CompilePage />
+      </MemoryRouter>,
+    );
+    chooseMetal();
+    await waitFor(() => expect(spotList()).toHaveLength(2));
+    act(() => m.editing?.onSelect(0));
+    expect(panel().getByRole("textbox", { name: "X" })).toBeTruthy();
+    expect(panel().queryByText(/start/)).toBeNull();
+  });
+
+  it("keeps its amount when the field is emptied", async () => {
+    await setup({ doc });
+    chooseMetal();
+    await waitFor(() => expect(spotList()).toHaveLength(2));
+    act(() => m.editing?.onSelect(0));
+    const metal = panel().getByRole<HTMLInputElement>("textbox", {
+      name: "Metal",
+    });
+    fireEvent.change(metal, { target: { value: "" } });
+    fireEvent.blur(metal);
+    expect(metal.value).toBe("3");
+    expect(m.editing?.amount).toBe(2);
   });
 
   it("changes its amount through the Metal field, as one undoable change", async () => {

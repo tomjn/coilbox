@@ -18,12 +18,15 @@ import { ToolButton } from "./ToolButtons";
  *  is off. */
 export function TurnButtons({
   name,
+  noKeys,
   disabled,
   why = () => null,
   onTurn,
 }: {
   /** What they turn, for a screen reader. */
   name: string;
+  /** For what `[` and `]` turn by less than a quarter. */
+  noKeys?: boolean;
   disabled?: boolean;
   why?: (way: TileWay) => string | null;
   onTurn: (way: TileWay) => void;
@@ -56,12 +59,13 @@ export function TurnButtons({
   ];
   return (
     <fieldset className="flex gap-0.5" aria-label={name}>
-      {ways.map(({ way, ...button }) => {
+      {ways.map(({ way, keyName, ...button }) => {
         const off = why(way);
         return (
           <ToolButton
             key={button.label}
             {...button}
+            keyName={noKeys ? undefined : keyName}
             what={off}
             disabled={disabled || off !== null}
             onClick={() => onTurn(way)}

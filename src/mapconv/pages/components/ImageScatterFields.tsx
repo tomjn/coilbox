@@ -5,10 +5,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { GEO_VENT } from "../../featureEdits";
 import { CHANNELS, type Channel } from "../../scatterImage";
-import { CommitField, parseNumber } from "./CommitField";
 import { useFeatureTool } from "./featureToolContext";
 import { PathField } from "./PathField";
 import { GroundRuleFields, TypeList } from "./ScatterFields";
+import { ToolField } from "./ToolField";
 
 /**
  * "Scatter from an image" in the Features panel (issue #6085): the image, what
@@ -60,17 +60,18 @@ export function ImageScatterFields({
             types={image.channels[channel].types}
             onChange={(types) => image.setChannel(channel, { types })}
           />
-          <CommitField
-            label={t`Chance (%)`}
-            value={String(image.channels[channel].chance)}
-            onCommit={(text) => {
-              const n = parseNumber(text);
-              if (n !== null)
+          <div className="flex">
+            <ToolField
+              label={t`Chance`}
+              unit="%"
+              value={String(image.channels[channel].chance)}
+              onCommit={(n) =>
                 image.setChannel(channel, {
                   chance: Math.min(100, Math.max(0, n)),
-                });
-            }}
-          />
+                })
+              }
+            />
+          </div>
         </fieldset>
       ))}
       {image.canMarkVents && (

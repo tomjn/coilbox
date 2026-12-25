@@ -14,6 +14,8 @@ export function ToolField({
   unit,
   value,
   onCommit,
+  onEmpty,
+  onType,
   invalid,
   disabled,
   focusSignal,
@@ -23,6 +25,10 @@ export function ToolField({
   /** Empty for a number that is not set. */
   value: string;
   onCommit: (value: number) => void;
+  /** For a number that can be left out: the field was emptied. */
+  onEmpty?: () => void;
+  /** Each change to the text, before it counts. */
+  onType?: (text: string) => void;
   invalid?: boolean;
   disabled?: boolean;
   /** Focus the field whenever this changes from its first value. */
@@ -34,6 +40,7 @@ export function ToolField({
     onCommit: (text) => {
       const n = parseNumber(text);
       if (n !== null) onCommit(n);
+      else if (text.trim() === "") onEmpty?.();
     },
     focusSignal,
   });
@@ -52,6 +59,10 @@ export function ToolField({
       </span>
       <Input
         {...input}
+        onChange={(e) => {
+          input.onChange(e);
+          onType?.(e.target.value);
+        }}
         id={id}
         inputMode="decimal"
         disabled={disabled}

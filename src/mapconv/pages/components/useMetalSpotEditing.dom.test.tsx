@@ -89,6 +89,7 @@ let calls: {
   onMove: ReturnType<typeof vi.fn>;
   onDelete: ReturnType<typeof vi.fn>;
   onNeedAmount: ReturnType<typeof vi.fn>;
+  onEscape: ReturnType<typeof vi.fn>;
 };
 
 function mount(opts: Partial<MetalSpotEditing> = {}) {
@@ -108,7 +109,12 @@ function mount(opts: Partial<MetalSpotEditing> = {}) {
         amount: 3,
         ...(calls as unknown as Pick<
           MetalSpotEditing,
-          "onSelect" | "onPlace" | "onMove" | "onDelete" | "onNeedAmount"
+          | "onSelect"
+          | "onPlace"
+          | "onMove"
+          | "onDelete"
+          | "onNeedAmount"
+          | "onEscape"
         >),
         ...opts,
       },
@@ -125,6 +131,7 @@ beforeEach(() => {
     onMove: vi.fn(),
     onDelete: vi.fn(),
     onNeedAmount: vi.fn(),
+    onEscape: vi.fn(() => false),
   };
 });
 
@@ -274,6 +281,30 @@ describe("the keyboard", () => {
     key("ArrowLeft");
     expect(calls.onDelete).not.toHaveBeenCalled();
     expect(calls.onMove).not.toHaveBeenCalled();
+  });
+
+  it("stops a drag with Escape, and then drops the selection", () => {
+    const { dom, groups, controls } = mount({ selected: 0 });
+    const page = vi.fn();
+    window.addEventListener("keydown", page);
+    const at = groups[0].position.clone();
+    dom.dispatchEvent(pointer("pointerdown", pixel(256), pixel(256)));
+    dom.dispatchEvent(pointer("pointermove", pixel(256) + 30, pixel(256)));
+    key("ArrowLeft");
+    key("Escape", document.body);
+    expect(groups[0].position.distanceTo(at)).toBeCloseTo(0);
+    expect(controls.enabled).toBe(true);
+    dom.dispatchEvent(pointer("pointerup", pixel(256) + 30, pixel(256)));
+    expect(calls.onMove).not.toHaveBeenCalled();
+    expect(calls.onPlace).not.toHaveBeenCalled();
+    expect(calls.onEscape).not.toHaveBeenCalled();
+    page.mockClear();
+    calls.onEscape.mockReturnValueOnce(true);
+    key("Escape", document.body);
+    expect(page).not.toHaveBeenCalled();
+    key("Escape", document.body);
+    expect(page).toHaveBeenCalledTimes(1);
+    window.removeEventListener("keydown", page);
   });
 
   it("leaves a field its keys", () => {

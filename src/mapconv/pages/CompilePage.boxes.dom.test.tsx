@@ -389,9 +389,11 @@ describe("editing on the map", () => {
     expect(panel().getByText("That point is outside the box.")).toBeTruthy();
     expect(panel().queryByRole("list", { name: "Start points" })).toBeNull();
     click(128, 128);
-    expect(button("Start point 1: X 128, Z 128")).toBeTruthy();
+    expect(panel().getByText("Start point 1: X 128, Z 128")).toBeTruthy();
+    // A drag of what is there stops the adding.
     drag([128, 128], [256, 256]);
     expect(button("Start point 1: X 256, Z 256")).toBeTruthy();
+    expect(button("Add start point")).toBeTruthy();
     key("Delete");
     expect(panel().queryByRole("list", { name: "Start points" })).toBeNull();
   });
