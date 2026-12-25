@@ -144,6 +144,13 @@ describe("parseMapDoc", () => {
     expect(read({ ...look, ownGround: 1 })).toEqual({
       error: "tileLook.ownGround must be true or left out",
     });
+    for (const importType of ["Lava", "Cloud"])
+      expect(read({ ...look, importType })).toMatchObject({
+        doc: { tileLook: { importType } },
+      });
+    expect(read({ ...look, importType: "Acid" })).toEqual({
+      error: "tileLook.importType must be Lava, Cloud or left out",
+    });
     for (const uncrossable of [0, 1.5, 256, "2"])
       expect(read({ ...look, uncrossable })).toEqual({
         error: "tileLook.uncrossable must be a whole number from 1 to 255",

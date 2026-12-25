@@ -105,7 +105,7 @@ From here the steps are the same as for any other map. [Make a map from start to
 - The walls, wrecks and stone units of TA: Kingdoms, as 3D models in the same way.
 - Gravity, tidal strength and wind. Wind is divided by 200 to suit Recoil.
 - Areas units cannot move through: the empty space on some Total Annihilation maps, and the cliffs marked impassable in TA: Kingdoms. In the new map, empty space is still ground that you can see. It is not a hole.
-- Lava, and the white cloud on maps such as Temblorian Mist, which only aircraft can cross. Tanks, bots, hovercraft and ships cannot go in, nothing can be built there, and a unit that is dropped in still dies.
+- Lava, and the white cloud on maps such as Temblorian Mist, which only aircraft can cross. Tanks, bots, hovercraft and ships cannot go in, nothing can be built there, and a unit that is dropped in still dies. To turn it into a sea for ships, pick another [world in Sky and light](mapping-tools.md#the-panel).
 - Damage from acid. Units can wade, hover and sail in it, and it hurts them, as it did in Total Annihilation.
 
 With Pad, the mirrored ground gets copies of trees and rocks. It does not get copies of starts, metal spots or vents.

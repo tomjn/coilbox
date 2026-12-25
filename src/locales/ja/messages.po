@@ -18944,6 +18944,10 @@ msgstr "Coilbox は {subject} をハブに送信しています。"
 msgid "Coilbox is sending {subject}'s pictures to the hub."
 msgstr "Coilbox は {subject} の画像をハブに送信しています。"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Coilbox is still reading the project."
+msgstr ""
+
 #: src/widgets/widgetSync.ts
 #, fuzzy
 msgid "Coilbox is still scanning your content, so the game starts with the widgets it last had."

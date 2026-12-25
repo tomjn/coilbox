@@ -577,7 +577,7 @@ export function deadlyType(
 }
 
 /** The number an import gives lava. */
-const LAVA_TYPE = 2;
+export const LAVA_TYPE = 2;
 
 export type FileTypes = MapinfoRead["terrainTypes"];
 
