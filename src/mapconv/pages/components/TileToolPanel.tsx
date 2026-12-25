@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import {
@@ -555,7 +555,7 @@ function useSpots(tiles: ChosenTile[]): {
 const sizeText = ({ sizeX, sizeZ }: TileInfo) => `${sizeX} × ${sizeZ}`;
 
 /** What can be done with tile sets, behind the button beside the choice of one. */
-function SetMenu({
+export function SetMenu({
   set,
   adding,
   onMake,
@@ -607,10 +607,11 @@ function SetMenu({
             <ConfirmQuestion
               heading={t`Remove ${name}?`}
               description={
-                <Trans>
-                  Its {set.tiles} tiles will go from the tray. Maps that use
-                  them keep their own copies.
-                </Trans>
+                <Plural
+                  value={set.tiles}
+                  one="Its tile will go from the tray. Maps that use it keep their own copy."
+                  other="Its # tiles will go from the tray. Maps that use them keep their own copies."
+                />
               }
               confirmLabel={t`Remove set`}
               busyLabel={t`Removing…`}

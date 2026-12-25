@@ -703,6 +703,12 @@ export const mcFileStamps = defineCommand<
   { stamps: (string | null)[] }
 >("coilbox-mapconv", "mc_file_stamps");
 
+/** Whether `parent` is there and coilbox may write into it. */
+export const mcCanMakeProject = defineCommand<
+  { parent: string },
+  { can: boolean }
+>("coilbox-mapconv", "mc_can_make_project");
+
 /**
  * Start a new map: make `<parent>/<name>/maps` and copy `texture` into
  * `<parent>/<name>` as `texture.<ext>`. Fails when that folder already exists.
