@@ -150,7 +150,16 @@ fn read_piece(
     };
     take(left, size_of::<Piece>())?;
     take(left, held(num_vertices, VERTEX_SIZE, vertices_offset))?;
-    take(left, held(num_indices, 4, indices_offset))?;
+    // As the triangles that they are drawn as. Each index of a strip can start one.
+    let indices = held(num_indices, 4, indices_offset);
+    take(
+        left,
+        match primitive_type {
+            PrimitiveType::Triangles => indices,
+            PrimitiveType::Quads => indices.saturating_mul(3) / 2,
+            PrimitiveType::TriangleStrip => indices.saturating_mul(3),
+        },
+    )?;
 
     // The engine only dereferences these pointers when the matching count is
     // non-zero, because s3o tools are known to leave stale offsets behind on

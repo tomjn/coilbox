@@ -282,6 +282,22 @@ mod tests {
         assert_eq!(left, 1000 - 2 * (size_of::<Piece>() + 8));
     }
 
+    #[test]
+    fn indices_are_counted_as_the_triangles_they_become() {
+        for (kind, most) in [
+            (PrimitiveType::Triangles, 12),
+            (PrimitiveType::Quads, 18),
+            (PrimitiveType::TriangleStrip, 36),
+        ] {
+            let root = piece(kind, 3, &[0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2]);
+            assert!(root.triangles().len() <= most);
+            let mut left = 10_000;
+            read_within(&file_of(root), &mut left).unwrap();
+            let others = size_of::<Piece>() + 1 + 3 * VERTEX_SIZE;
+            assert_eq!(10_000 - left, others + most * 4, "{kind:?}");
+        }
+    }
+
     /// Else one damaged model would leave nothing for the others.
     #[test]
     fn a_wrong_count_takes_no_more_than_the_file_has() {

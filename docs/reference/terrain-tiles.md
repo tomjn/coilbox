@@ -217,7 +217,7 @@ Coilbox refuses the whole set when any part of it is wrong, and names the tile. 
 - A mark that uses a picture the set does not have.
 - A definition in `featureDefs` whose name is not made of letters, digits and underscores, or that no feature on a tile leads to. A set can have 1,024 definitions.
 - A model that is damaged, or that names a picture outside the set or of another kind.
-- Models that take more than 67,108,864 bytes together once they are read. A vertex takes 32, an index 4, and a piece 112 and the length of its name. A model that several definitions name counts once.
+- Models that take more than 67,108,864 bytes together once they are read. A vertex takes 32, an index 4 for each corner of the triangles it is drawn as, and a piece 112 and the length of its name. A model that several definitions name counts once.
 - Pictures in `unittextures/` with more than 67,108,864 pixels together.
 
 A zip can hold 1,024 files and 256 MB unpacked. Coilbox takes only `.json`, `.png`, `.txt`, `.s3o`, `.dds` and `.tga` files from it, and refuses a zip with a path that leads outside its folder. Save set as a zip writes the set's JSON, the pictures it names, the files of its own features and the text files beside `tileset.json`.
