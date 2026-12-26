@@ -2698,6 +2698,10 @@ export default function CompilePage() {
     raised && !authorHeights.error
       ? { heights: raisedStill, error: null, words: raisedStill?.words }
       : authorHeights;
+  // The Sea level control is given words and a range of the same ground. With words from
+  // before it sat still, its limits are wrong, and a key press jumps to one.
+  const seaWords =
+    raised && !authorHeights.error ? raisedNow?.words : authorHeights.words;
   const tileFile = useTileHeightFile({
     folder: docFolder,
     tiles,
@@ -4110,9 +4114,9 @@ export default function CompilePage() {
                       />
                       {/* It writes both heights, which a heightmap picked later
                           would then keep. */}
-                      {advanced.heightmap.trim() && sourceHeights.words && (
+                      {advanced.heightmap.trim() && seaWords && (
                         <SeaLevelControl
-                          words={sourceHeights.words}
+                          words={seaWords}
                           heights={viewRange}
                           preview={seaPreview}
                           onPreview={(next) =>
