@@ -4428,6 +4428,10 @@ msgstr ""
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr ""
 
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
+
 #: src/content/pages/components/ReplaySetsManager.tsx
 msgid "{missing} not in your library. They stay in the set."
 msgstr ""
@@ -10661,6 +10665,10 @@ msgstr ""
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Also play the engine's own explosion"
+msgstr ""
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
 msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
@@ -44166,6 +44174,10 @@ msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Stop and return to the built pose"
+msgstr ""
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
 msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx

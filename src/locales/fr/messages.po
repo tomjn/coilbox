@@ -5306,6 +5306,10 @@ msgstr "{missing, plural, one {# pièce nomme un élément qu’aucun pack insta
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, one {# pièce nomme une géométrie que cette unité n’a pas, elle n’affiche donc rien. La géométrie appartient à l’unité dans laquelle elle a été importée.} other {# pièces nomment une géométrie que cette unité n’a pas, elles n’affichent donc rien. La géométrie appartient à l’unité dans laquelle elle a été importée.}}"
 
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
+
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
 msgid "{missing} not in your library. They stay in the set."
@@ -12817,6 +12821,10 @@ msgstr "Placer aussi les textures"
 #, fuzzy
 msgid "Also play the engine's own explosion"
 msgstr "Jouer aussi l’explosion propre au moteur"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -52937,6 +52945,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Arrêter et revenir à la pose construite"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"

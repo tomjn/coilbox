@@ -5307,6 +5307,10 @@ msgstr "{missing, plural, one {# τμήμα αναφέρει εξάρτημα π
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, one {# τμήμα αναφέρει γεωμετρία που δεν έχει αυτή η μονάδα, οπότε δεν δείχνει τίποτα. Η γεωμετρία ανήκει στη μονάδα στην οποία εισήχθη.} other {# τμήματα αναφέρουν γεωμετρία που δεν έχει αυτή η μονάδα, οπότε δεν δείχνουν τίποτα. Η γεωμετρία ανήκει στη μονάδα στην οποία εισήχθη.}}"
 
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
+
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
 msgid "{missing} not in your library. They stay in the set."
@@ -12818,6 +12822,10 @@ msgstr "Τοποθέτηση και των υφών"
 #, fuzzy
 msgid "Also play the engine's own explosion"
 msgstr "Αναπαραγωγή και της έκρηξης της ίδιας της μηχανής"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -52967,6 +52975,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Διακοπή και επιστροφή στη στάση κατασκευής"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"
