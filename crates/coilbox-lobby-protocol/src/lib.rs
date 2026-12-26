@@ -38,7 +38,7 @@ pub use admin_reply::{
 pub use hash::password_hash;
 pub use login::{LoginConfig, LoginMachine, LoginMode, LoginPhase};
 pub use message::{parse_line, ServerMessage};
-pub use redact::redact_line;
+pub use redact::{redact_line, Direction};
 pub use reduce::{
     begin_channel_list, push_chat, push_dm, record_outgoing_private, reduce, reduce_at, Delta,
 };
