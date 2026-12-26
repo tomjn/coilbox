@@ -126,6 +126,14 @@ if not gadgetHandler:IsSyncedCode() then
 		end
 	end
 
+	--- The same order put at the front of the unit's queue with CMD.INSERT, which
+	-- is how a player's own widget slips one in before the others.
+	local function playerInsert(unitID, cmdID, ...)
+		if not Spring.GiveOrderToUnit(unitID, CMD.INSERT, { 0, cmdID, 0, ... }, CMD.OPT_ALT) then
+			Spring.Echo("HARNESS fail the unsynced half was refused an insert for unit " .. tostring(unitID))
+		end
+	end
+
 	--- The widget half, on the first frame the run reaches.
 	function gadget:GameFrame()
 		if proving ~= nil then
@@ -258,6 +266,8 @@ if not gadgetHandler:IsSyncedCode() then
 			Spring.Quit()
 		elseif message == "coilbox_harness_player_order" then
 			playerOrder(...)
+		elseif message == "coilbox_harness_player_insert" then
+			playerInsert(...)
 		elseif message == "coilbox_harness_reload" then
 			-- Cheats were switched on in Initialize. A full reload, the way a game
 			-- maker types it, and it takes this gadget with everything else.
@@ -434,6 +444,22 @@ local function queueText(queue)
 		names[i] = (id < 0 and UnitDefs[-id] and UnitDefs[-id].name) or tostring(id)
 	end
 	return "[" .. table.concat(names, ", ") .. "]"
+end
+
+--- The id a right click on the ground gives a unit. Zero-K and
+-- newer Balanced Annihilation builds have a move order of their own beside the
+-- engine's, and turn the engine's into it, so either may be in a queue.
+local function gameMove(unitID)
+	for _, desc in ipairs(Spring.GetUnitCmdDescs(unitID) or {}) do
+		if desc.action == "rawmove" then
+			return desc.id
+		end
+	end
+	return CMD.MOVE
+end
+
+local function isMove(unitID, order)
+	return order ~= nil and (order.id == CMD.MOVE or order.id == gameMove(unitID))
 end
 
 --------------------------------------------------------------------------------
@@ -1119,7 +1145,7 @@ plans.siege = {
 		{ frame = 660, run = function()
 			local orders = Spring.GetUnitCommands(siegeOrdered, -1)
 			check("a command the mission withholds never reaches a unit the player orders",
-				#orders == 1 and orders[1].id == CMD.MOVE, queueText(orders))
+				#orders == 1 and isMove(siegeOrdered, orders[1]), queueText(orders))
 			Spring.GiveOrderToUnit(siegeOrdered, CMD.ATTACK, { state().units.warlord }, 0)
 		end },
 		{ frame = 665, run = function()
@@ -1314,8 +1340,9 @@ plans.drill = {
 			check("and the order that answered one trigger does not answer the one it armed",
 				armed("order-again") == true and objectiveIs("again") == ACTIVE, objectiveIs("again"))
 			local x, _, z = Spring.GetUnitPosition(state().units.engineer)
-			SendToUnsynced("coilbox_harness_player_order", state().units.engineer, CMD.MOVE,
-				x + 60, Spring.GetGroundHeight(x + 60, z), z)
+			-- The game's own move this time, which is what a right click gives.
+			SendToUnsynced("coilbox_harness_player_order", state().units.engineer,
+				gameMove(state().units.engineer), x + 60, Spring.GetGroundHeight(x + 60, z), z)
 		end },
 		{ frame = 190, run = function()
 			check("a second move order does", objectiveIs("again") == COMPLETE, objectiveIs("again"))
@@ -1882,6 +1909,62 @@ plans.upgrade = {
 		end },
 	},
 }
+
+-- A mission that takes `attack` and `move` from the player (issue #7178), and
+-- every way a player has of giving them. The fight order is not withheld, so it
+-- is what says the player could order the unit at all.
+local function soldierOrders()
+	return Spring.GetUnitCommands(state().units.soldier, -1)
+end
+
+--- One order of the player's at a point beside the soldier, and what its queue
+-- should hold thirty frames later.
+local function withheldStep(frame, message, order, name, id)
+	return { frame = frame, run = function()
+		local soldier = state().units.soldier
+		local x, _, z = Spring.GetUnitPosition(soldier)
+		SendToUnsynced(message, soldier, id and id(soldier) or order,
+			x + 300, Spring.GetGroundHeight(x + 300, z), z)
+	end }, { frame = frame + 30, run = function()
+		check(name, #soldierOrders() == 0, queueText(soldierOrders()))
+		-- Or an order that got through would fail every check after this one too.
+		Spring.GiveOrderToUnit(state().units.soldier, CMD.STOP, {}, 0)
+	end }
+end
+
+plans.withheld = { deadline = 330, steps = {
+	{ frame = 5, run = function()
+		local raider = state().groups.units("raiders")[1]
+		local orders = raider and Spring.GetUnitCommands(raider, -1) or {}
+		check("the mission's own group keeps an order the player may not give",
+			#orders == 1 and isMove(raider, orders[1]), queueText(orders))
+	end },
+} }
+
+local function withhold(...)
+	for _, step in ipairs({ withheldStep(...) }) do
+		table.insert(plans.withheld.steps, step)
+	end
+end
+
+withhold(10, "coilbox_harness_player_order", CMD.MOVE, "a withheld move never reaches the unit")
+withhold(50, "coilbox_harness_player_order", nil,
+	"nor does the move a right click gives in this game", gameMove)
+withhold(90, "coilbox_harness_player_order", CMD.ATTACK, "nor a withheld attack")
+withhold(130, "coilbox_harness_player_insert", CMD.ATTACK, "nor one put in with CMD.INSERT")
+withhold(170, "coilbox_harness_player_insert", nil, "nor a move put in that way", gameMove)
+
+table.insert(plans.withheld.steps, { frame = 220, run = function()
+	local soldier = state().units.soldier
+	local x, _, z = Spring.GetUnitPosition(soldier)
+	SendToUnsynced("coilbox_harness_player_insert", soldier, CMD.FIGHT,
+		x + 1500, Spring.GetGroundHeight(x + 1500, z), z)
+end })
+table.insert(plans.withheld.steps, { frame = 250, run = function()
+	local orders = soldierOrders()
+	check("while an order the mission leaves alone does, put in the same way",
+		orders[1] ~= nil and orders[1].id == CMD.FIGHT, queueText(orders))
+end })
 
 -- No mission at all: the modoption gate. The runtime is a file in the game
 -- whatever happens, so what has to be proved is that a normal game never gets a
