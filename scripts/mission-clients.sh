@@ -224,6 +224,16 @@ for name in aimed other watcher; do
     grep '\[coilbox-mission\] Error' "$log" | sed 's/^.*\[coilbox-mission\] /  fail runtime /'
     failed=$((failed + errors))
   fi
+  if grep -q 'Removed gadget: *Coilbox' "$log"; then
+    echo "  fail the gadget handler removed a coilbox gadget"
+    failed=$((failed + 1))
+  fi
+  # A game whose handler removes nothing leaves the error to the engine, which
+  # names the file it came from.
+  if grep -qi 'RunCallInTraceback.*gadgets/[a-z_]*coilbox_' "$log"; then
+    echo "  fail a coilbox gadget raised an error"
+    failed=$((failed + 1))
+  fi
 
   echo "  $passed passed, $failed failed"
   failures=$((failures + failed))

@@ -214,6 +214,16 @@ if [ "$errors" -gt 0 ]; then
   grep '\[coilbox-mission\] Error' "$LOG" | sed 's/^.*\[coilbox-mission\] /  fail runtime /'
   failed=$((failed + errors))
 fi
+if grep -q 'Removed gadget: *Coilbox' "$LOG"; then
+  echo "  fail the gadget handler removed a coilbox gadget"
+  failed=$((failed + 1))
+fi
+# Splinter Faction's handler removes nothing. An error in a call-in goes to the
+# engine, which names the file it came from.
+if grep -qi 'RunCallInTraceback.*gadgets/[a-z_]*coilbox_' "$LOG"; then
+  echo "  fail a coilbox gadget raised an error"
+  failed=$((failed + 1))
+fi
 if [ "$(grep -c 'HARNESS done' "$LOG" || true)" -eq 0 ]; then
   echo "  fail the probe never reached the end of its plan"
   failed=$((failed + 1))
