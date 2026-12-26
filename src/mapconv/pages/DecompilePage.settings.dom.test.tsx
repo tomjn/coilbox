@@ -137,7 +137,7 @@ describe("Decompile page settings", () => {
       "Map info",
       "Terrain",
       "Metal",
-      "Start positions (elmos)",
+      "Start positions",
       "Sky and light",
       "Water",
       "Gameplay",
@@ -207,7 +207,7 @@ describe("Decompile page settings", () => {
 
   it("gives the preview's markers the start positions the section shows", async () => {
     decompile();
-    await screen.findByRole("heading", { name: "Start positions (elmos)" });
+    await screen.findByRole("heading", { name: "Start positions" });
     expect(m.markers).toHaveBeenLastCalledWith(
       expect.objectContaining({
         starts: FORM.startPositions,

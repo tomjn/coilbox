@@ -34,7 +34,7 @@ export function MakeSymmetricFields({
           }))}
         />
       </Field>
-      <Field label={t`Blend width (elmos)`}>
+      <Field label={t`Blend width`} unit={t`elmos`}>
         <Input
           type="number"
           min={0}

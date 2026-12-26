@@ -69,14 +69,6 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
           {tool.error}
         </p>
       )}
-      {patches.length === 0 && !tool.whyNot && (
-        <p className="text-xs text-muted-foreground">
-          <Trans>
-            A picture goes on the ground at one pixel for each elmo. The ground
-            keeps its height, and shows where the picture is transparent.
-          </Trans>
-        </p>
-      )}
       {patches.length > 0 && (
         <ul
           aria-label={t`Patches, the top one first`}
@@ -145,18 +137,10 @@ export function PatchToolPanel({ doc }: MapToolPanelProps) {
             />
           </div>
           {one.heights !== undefined && (
-            <>
-              <div className="flex flex-wrap gap-1">
-                {field(t`Low`, "low", t`elmos`)}
-                {field(t`High`, "high", t`elmos`)}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                <Trans>
-                  How far above the sea the darkest and the brightest of the
-                  heightmap are, in elmos.
-                </Trans>
-              </p>
-            </>
+            <div className="flex flex-wrap gap-1">
+              {field(t`Darkest`, "low", t`elmos`)}
+              {field(t`Brightest`, "high", t`elmos`)}
+            </div>
           )}
           {one.heights === undefined && tool.noHeights && (
             <p className="text-xs text-muted-foreground">{tool.noHeights}</p>
