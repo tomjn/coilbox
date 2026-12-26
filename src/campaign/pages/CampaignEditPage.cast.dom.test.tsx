@@ -43,7 +43,11 @@ vi.mock("../bindings", async () => ({
   campaignSave,
   campaignMediaDelete,
 }));
-vi.mock("../campaigns", () => ({ useCampaigns, refreshCampaigns }));
+vi.mock("../campaigns", () => ({
+  useCampaigns,
+  refreshCampaigns,
+  getCachedCampaign: () => undefined,
+}));
 vi.mock("@/scenario/scenarios", () => ({ useScenarios }));
 vi.mock("@/play/presets", () => ({
   useSkirmishPresets: () => ({ presets: [] }),

@@ -494,7 +494,9 @@ function Group({
  * yet (issues #2210 and #2231). Saving on change closes that gap. The stored
  * document names an import the moment it is made, so replacing one, emptying
  * the slot, or reverting the lot all go through the page's own `persistMedia`,
- * which deletes what the document stops naming once the write has landed.
+ * which deletes what the document stops naming once the write has landed. The
+ * files the mission named when the drawer opened are the exception. Revert can
+ * put them back, so `onHold` keeps them until the drawer closes (issue #6716).
  * Deleting only after the write is the part the drawer could never do, and it
  * is what keeps a refused save from leaving the stored mission pointing at a
  * file that has already gone (issue #2232).
@@ -507,6 +509,8 @@ export function MissionEditorDrawer({
   campaign,
   onSave,
   onSaveCast,
+  onHold,
+  onImport,
 }: {
   campaignId: string;
   mission: CampaignMission;
@@ -536,6 +540,25 @@ export function MissionEditorDrawer({
    * carries the new members too. Without it the members are not stored.
    */
   onSaveCast?: (mission: CampaignMission, added: CastMember[]) => Promise<void>;
+  /**
+   * Keep the media files `mission` names, because Revert can put them back.
+   * Returns what lets them go, called when the drawer closes or is given
+   * another mission. `take` puts an import into the mission on screen, for one
+   * that was started in a drawer that has closed since (issue #7018).
+   */
+  onHold?: (
+    mission: CampaignMission,
+    take: (change: Partial<CampaignMission>, added: CastMember[]) => void,
+  ) => () => void;
+  /**
+   * Store what an import brought for a mission this drawer no longer has on
+   * screen. Only the change, because the mission may have been edited since.
+   */
+  onImport?: (
+    missionId: string,
+    change: Partial<CampaignMission>,
+    added: CastMember[],
+  ) => void;
 }) {
   const { t } = useLingui();
   const drawer = useDrawer();
@@ -553,6 +576,10 @@ export function MissionEditorDrawer({
   const handed = useRef<CampaignMission>(initial);
   const write = useRef(onSave);
   write.current = onSave;
+  const importLate = useRef(onImport);
+  importLate.current = onImport;
+  // Whether the drawer has gone, for an import that ends after it.
+  const closed = useRef(false);
   const writeCast = useRef(onSaveCast);
   writeCast.current = onSaveCast;
   // Speakers a caption import added, whose write has not landed. The cast the
@@ -617,20 +644,42 @@ export function MissionEditorDrawer({
     }
   };
 
+  /** Put a mission on screen, and make it the one the next change builds on. */
+  const show = (next: CampaignMission) => {
+    latest.current = next;
+    setMission(next);
+  };
+
+  /** Show a whole mission and write it. */
+  const replace = (next: CampaignMission) => {
+    show(next);
+    void persist(next);
+  };
+
   /** Change the mission and write it. Every control that is not a text box
    *  comes through here: a switch, a slider or a picked file is finished the
-   *  moment it changes, so there is nothing to wait for. */
-  const patch = (p: Partial<CampaignMission>) => {
-    const next = { ...mission, ...p };
-    setMission(next);
-    void persist(next);
+   *  moment it changes, so there is nothing to wait for.
+   *
+   *  Built from the mission as it is now. An import calls this from the render
+   *  it was started in, and the author may have typed since (issue #6779).
+   *  When its mission has left the screen by then, the page stores it. */
+  const patch = (p: Partial<CampaignMission>, added: CastMember[] = []) => {
+    if (closed.current || opened.current.id !== initial.id) {
+      importLate.current?.(initial.id, p, added);
+      return;
+    }
+    if (added.length > 0) {
+      setAddedCast((a) => [...a, ...added]);
+      owedCast.current = [...owedCast.current, ...added];
+    }
+    replace({ ...latest.current, ...p });
   };
 
   /** Change the mission without writing it, for a text box mid-sentence. What
    *  is on screen is then ahead of what is on disk, and the indicator says so
    *  until the box loses focus. */
   const edit = (p: Partial<CampaignMission>) => {
-    setMission((m) => ({ ...m, ...p }));
+    show({ ...latest.current, ...p });
     setSave({ kind: "unsaved" });
   };
 
@@ -674,6 +723,24 @@ export function MissionEditorDrawer({
     },
     [],
   );
+
+  // After the closing write's effect, because cleanups run in order and that
+  // write has to be asked for before the files are let go.
+  const hold = useRef(onHold);
+  hold.current = onHold;
+  const take = useRef(patch);
+  take.current = patch;
+  useEffect(
+    () =>
+      hold.current?.(initial, (change, added) => take.current(change, added)),
+    [initial],
+  );
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
 
   // Each slot's two 3D configs, as `slots.ts` reasons about them. Writing the
   // pair back together is what keeps a slot from holding two sources at once.
@@ -734,11 +801,8 @@ export function MissionEditorDrawer({
     }
   };
 
-  const place = (location: string | undefined) => {
-    const next = withLocation(mission, location);
-    setMission(next);
-    void persist(next);
-  };
+  const place = (location: string | undefined) =>
+    replace(withLocation(latest.current, location));
 
   // With no image of its own, the briefing shows the campaign's map at the
   // mission's location.
@@ -776,17 +840,10 @@ export function MissionEditorDrawer({
     lines: BriefingLine[],
     added: CastMember[],
   ) => {
-    if (added.length > 0) {
-      setAddedCast((a) => [...a, ...added]);
-      owedCast.current = [...owedCast.current, ...added];
-    }
-    patch(scriptChange(key, lines));
+    patch(scriptChange(key, lines), added);
   };
 
-  const revert = () => {
-    setMission(initial);
-    void persist(initial);
-  };
+  const revert = () => replace(initial);
 
   return (
     <div
@@ -973,13 +1030,7 @@ export function MissionEditorDrawer({
         open={groups.scenario}
         onOpenChange={(o) => setGroup("scenario", o)}
       >
-        <MissionScenarioField
-          mission={mission}
-          onChange={(next) => {
-            setMission(next);
-            void persist(next);
-          }}
-        />
+        <MissionScenarioField mission={mission} onChange={replace} />
       </Group>
 
       <Group
