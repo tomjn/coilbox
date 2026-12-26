@@ -4210,13 +4210,13 @@ export interface UnitModelGroup {
    *  palette entry could not be resolved to a real colour either. */
   texture?: string;
   /** x, y, z per vertex. */
-  positions: number[];
+  positions: number[] | Float32Array;
   /** x, y, z per vertex. */
-  normals: number[];
+  normals: number[] | Float32Array;
   /** u, v per vertex. */
-  uvs: number[];
+  uvs: number[] | Float32Array;
   /** Three indices per triangle, into this batch's own vertices. */
-  indices: number[];
+  indices: number[] | Uint32Array;
 }
 
 /** One piece of the model tree. A piece with no groups is hierarchy only. */

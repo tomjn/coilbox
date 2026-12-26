@@ -32,6 +32,7 @@ vi.mock("./bindings", () => ({
   mcReadCustomFeatures: async () => ({
     features: m.custom,
     models: {},
+    points: null,
     errors: [],
   }),
   mcInspectFeatureModel: async () => ({
