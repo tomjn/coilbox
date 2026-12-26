@@ -31196,10 +31196,6 @@ msgstr "het spel ervan heeft geen korte naam die coilbox kent, dus het bestand v
 msgid "Its game, map, opponents, start positions and mod options are replaced."
 msgstr ""
 
-#: src/mapconv/pages/components/MapSize.tsx
-msgid "Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
-msgstr ""
-
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -40658,6 +40654,10 @@ msgstr "Eén opzichzelfstaand bestand met ingesloten afbeeldingen: groter, maar 
 #, fuzzy
 msgid "one team"
 msgstr "één team"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is 512 elmos."
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "One unit is 512 elmos. Type a minus to cut ground off, such as -2."
@@ -54696,8 +54696,8 @@ msgstr "de vernietigingsexplosie is de kopie"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they auto-fill below."
-msgstr "De diffuse kleurafbeelding die over de hele kaart geschilderd wordt. De breedte en hoogte bepalen de grootte van de kaart en <0>moeten elk een veelvoud van 1024 zijn</0> (bijv. 1024, 2048, 8192). Noem bijbehorende afbeeldingen <1>heightmap.png</1>, <2>metalmap.png</2> enz. in dezelfde map, dan worden ze hieronder automatisch ingevuld."
+msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they are filled in too."
+msgstr "De diffuse kleurafbeelding die over de hele kaart geschilderd wordt. De breedte en hoogte bepalen de grootte van de kaart en <0>moeten elk een veelvoud van 1024 zijn</0> (bijv. 1024, 2048, 8192). Noem bijbehorende afbeeldingen <1>heightmap.png</1>, <2>metalmap.png</2> enz. in dezelfde map, dan worden ze automatisch ingevuld."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56509,6 +56509,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's colour is still loading. Try again."
+msgstr ""
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
 msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx

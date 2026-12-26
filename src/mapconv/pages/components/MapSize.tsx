@@ -116,8 +116,8 @@ export function SizeWarning({
         )}
         <p>
           <Trans>
-            Its ground picture is {acrossText} by {downText} pixels, which takes{" "}
-            {gigabytes} GB of memory uncompressed.
+            The map's ground picture is {acrossText} by {downText} pixels, which
+            takes {gigabytes} GB of memory uncompressed.
           </Trans>
         </p>
       </AlertDescription>

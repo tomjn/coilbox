@@ -31196,10 +31196,6 @@ msgstr "dess spel har inget kortnamn som Coilbox känner till, så widgetens fil
 msgid "Its game, map, opponents, start positions and mod options are replaced."
 msgstr ""
 
-#: src/mapconv/pages/components/MapSize.tsx
-msgid "Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
-msgstr ""
-
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -40658,6 +40654,10 @@ msgstr "En fristående fil med bilderna inbäddade – större, men klar att anv
 #, fuzzy
 msgid "one team"
 msgstr "ett lag"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is 512 elmos."
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "One unit is 512 elmos. Type a minus to cut ground off, such as -2."
@@ -54696,8 +54696,8 @@ msgstr "dödsexplosionen är kopian"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they auto-fill below."
-msgstr "Den diffusa färgbilden som målas över hela kartan. Dess bredd och höjd anger kartans storlek och <0>måste var och en vara en multipel av 1024</0> (t.ex. 1024, 2048, 8192). Namnge tillhörande bilder <1>heightmap.png</1>, <2>metalmap.png</2> osv. i samma mapp så fylls de i automatiskt nedan."
+msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they are filled in too."
+msgstr "Den diffusa färgbilden som målas över hela kartan. Dess bredd och höjd anger kartans storlek och <0>måste var och en vara en multipel av 1024</0> (t.ex. 1024, 2048, 8192). Namnge tillhörande bilder <1>heightmap.png</1>, <2>metalmap.png</2> osv. i samma mapp så fylls de i automatiskt."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56509,6 +56509,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's colour is still loading. Try again."
+msgstr ""
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
 msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx

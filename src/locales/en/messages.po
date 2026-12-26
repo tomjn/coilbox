@@ -26003,10 +26003,6 @@ msgstr "its game has no short name coilbox knows, so the widget's file has no pl
 msgid "Its game, map, opponents, start positions and mod options are replaced."
 msgstr "Its game, map, opponents, start positions and mod options are replaced."
 
-#: src/mapconv/pages/components/MapSize.tsx
-msgid "Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
-msgstr "Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
-
 #: src/lego/connectors.ts
 msgid "its id is not a name"
 msgstr "its id is not a name"
@@ -33881,6 +33877,10 @@ msgstr "One self-contained file with pics inlined — larger, but drop-in."
 #: src/content/pages/components/MatchStatsSection.tsx
 msgid "one team"
 msgstr "one team"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is 512 elmos."
+msgstr "One unit is 512 elmos."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "One unit is 512 elmos. Type a minus to cut ground off, such as -2."
@@ -45602,8 +45602,8 @@ msgid "the death explosion is the copy"
 msgstr "the death explosion is the copy"
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they auto-fill below."
-msgstr "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they auto-fill below."
+msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they are filled in too."
+msgstr "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they are filled in too."
 
 #: src/content/unitFieldNotes.ts
 msgid "The direction the arc is measured from, in the unit's own coordinates. The default points forward."
@@ -47149,6 +47149,10 @@ msgstr "The map would have {teams} start positions. The engine reads no more tha
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's colour is still loading. Try again."
 msgstr "The map's colour is still loading. Try again."
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
+msgstr "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
 
 #: src/mapconv/pages/components/ScatterFields.tsx
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."

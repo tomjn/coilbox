@@ -10,6 +10,7 @@ import type { Side } from "../../resizeSides";
 import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
 import { type CopyChoice, gapOf, type MapExtend } from "../../useMapExtend";
+import { FieldHelp } from "./Help";
 import { Notice } from "./MapSizeNotice";
 
 /** What the page has worked out about the copy that is chosen. */
@@ -101,7 +102,17 @@ function CopyFields<S extends Side>({
         )}
       </div>
       {value.side && (
-        <Field label={t`Gap`} unit={t`units`}>
+        <Field
+          label={t`Gap`}
+          unit={t`units`}
+          help={
+            <FieldHelp label={t`Gap`}>
+              <p>
+                <Trans>One unit is 512 elmos.</Trans>
+              </p>
+            </FieldHelp>
+          }
+        >
           <Input
             type="number"
             min={0}

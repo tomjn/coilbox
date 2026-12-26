@@ -19,7 +19,7 @@ The Compile page and its parts are described in [Compile and decompile maps](map
 | `-a`, `--heightmap`, at the full size of the texture | Heightmap in Terrain takes an image larger than the map needs and shrinks it. Coilbox writes the shrunk copy as `coilbox-height.png` and leaves your file alone. |
 | `--highresheightmapfilter` | Shrink with, under Heightmap, shows when the heightmap needs shrinking. It offers Nearest, Bilinear, Lanczos, Median and Flat steps. Flat steps is PyMapConv's histogram filter. |
 | `-m`, `--metalmap` | Metal map in the panel's Metal section. Red is the metal, as in PyMapConv. You can also place spots with the Metal tool, which draws its own metal map. |
-| `--normalizemetal` | Even out in the Metal tool, with Within percent of the median. It evens out the spots you have placed, not the pixels of a metal map, so take the spots from your metal map first. |
+| `--normalizemetal` | Even out in the Metal tool, with Within set to how far from the median counts, in %. It evens out the spots you have placed, not the pixels of a metal map, so take the spots from your metal map first. |
 | `-x`, `--maxheight` | Max height in Terrain. |
 | `-n`, `--minheight` | Min height in Terrain. The Sea level slider under them moves both at once. |
 | `-g`, `--geoventfile`, the vent picture | Vent mark in the Features tool's panel. Pure white is left out, as in PyMapConv, so the same pictures work. PyMapConv uses its own `geovent.bmp` when you give none. Coilbox draws no mark until you pick a picture. |

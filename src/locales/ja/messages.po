@@ -31187,10 +31187,6 @@ msgstr "そのゲームには coilbox が認識する短い名前がないため
 msgid "Its game, map, opponents, start positions and mod options are replaced."
 msgstr ""
 
-#: src/mapconv/pages/components/MapSize.tsx
-msgid "Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
-msgstr ""
-
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "its id is not a name"
@@ -40644,6 +40640,10 @@ msgstr "画像を埋め込んだ単体ファイル — サイズは大きいで�
 #, fuzzy
 msgid "one team"
 msgstr "1 チーム"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is 512 elmos."
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "One unit is 512 elmos. Type a minus to cut ground off, such as -2."
@@ -54666,8 +54666,8 @@ msgstr "撃破時の爆発がコピーです"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they auto-fill below."
-msgstr "マップ全体に描かれるディフューズカラー画像。幅と高さでマップのサイズが決まり、<0>それぞれ 1024 の倍数である必要があります</0>（例：1024、2048、8192）。同じフォルダーに <1>heightmap.png</1>、<2>metalmap.png</2> などの名前で関連画像を置くと、下に自動入力されます。"
+msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they are filled in too."
+msgstr "マップ全体に描かれるディフューズカラー画像。幅と高さでマップのサイズが決まり、<0>それぞれ 1024 の倍数である必要があります</0>（例：1024、2048、8192）。同じフォルダーに <1>heightmap.png</1>、<2>metalmap.png</2> などの名前で関連画像を置くと、自動入力されます。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56479,6 +56479,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's colour is still loading. Try again."
+msgstr ""
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
 msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx

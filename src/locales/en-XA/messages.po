@@ -26002,10 +26002,6 @@ msgstr ""
 msgid "Its game, map, opponents, start positions and mod options are replaced."
 msgstr ""
 
-#: src/mapconv/pages/components/MapSize.tsx
-msgid "Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
-msgstr ""
-
 #: src/lego/connectors.ts
 msgid "its id is not a name"
 msgstr ""
@@ -33879,6 +33875,10 @@ msgstr ""
 
 #: src/content/pages/components/MatchStatsSection.tsx
 msgid "one team"
+msgstr ""
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is 512 elmos."
 msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -45601,7 +45601,7 @@ msgid "the death explosion is the copy"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they auto-fill below."
+msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they are filled in too."
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -47147,6 +47147,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's colour is still loading. Try again."
+msgstr ""
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
 msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx

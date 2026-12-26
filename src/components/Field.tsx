@@ -26,17 +26,8 @@ export function Field({
   className?: string;
   children: ReactNode;
 }) {
-  return (
-    <Label
-      className={cn(
-        "flex flex-col items-stretch gap-1.5 text-sm font-normal",
-        className,
-      )}
-    >
-      <span className="flex items-center gap-1.5 font-medium leading-none">
-        {label}
-        {help}
-      </span>
+  const field = (
+    <>
       {unit ? (
         <span className="flex items-center gap-2">
           {children}
@@ -50,6 +41,41 @@ export function Field({
           {hint}
         </span>
       )}
+    </>
+  );
+  if (help) {
+    // A <label> belongs to the first control in it, which would be the one that `help`
+    // is. So `help` is beside the <label>, whose parts are placed as if it were not there.
+    return (
+      <div
+        className={cn(
+          "grid grid-cols-[auto_minmax(1.5rem,1fr)] gap-1.5 text-sm",
+          className,
+        )}
+      >
+        <span className="col-start-2 row-start-1 flex items-center">
+          {help}
+        </span>
+        <Label className="contents font-normal">
+          <span className="col-start-1 row-start-1 self-center font-medium">
+            {label}
+          </span>
+          <span className="col-span-2 flex min-w-0 flex-col items-stretch gap-1.5">
+            {field}
+          </span>
+        </Label>
+      </div>
+    );
+  }
+  return (
+    <Label
+      className={cn(
+        "flex flex-col items-stretch gap-1.5 text-sm font-normal",
+        className,
+      )}
+    >
+      <span className="font-medium leading-none">{label}</span>
+      {field}
     </Label>
   );
 }

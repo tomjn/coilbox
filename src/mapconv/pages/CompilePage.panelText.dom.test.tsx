@@ -197,6 +197,20 @@ describe("the words of the settings panel", () => {
 });
 
 describe("Help", () => {
+  it("stays shut when the words and the units beside it are clicked", () => {
+    setup();
+    for (const label of screen
+      .getByRole("complementary")
+      .querySelectorAll("label")) {
+      expect(label.control?.getAttribute("aria-label") ?? "").not.toMatch(
+        /^Help/,
+      );
+    }
+    fireEvent.click(panel().getByText("Heightmap"));
+    fireEvent.click(panel().getByText("Min height"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("opens with the compiler's option and the wiki page, and puts the focus on its link", async () => {
     setup();
     fireEvent.click(help("Heightmap"));

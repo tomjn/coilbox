@@ -65,6 +65,8 @@ export function PathField({
     <Field label={label} hint={hint} help={help} className={className}>
       <div className="flex gap-2">
         <Input
+          // Or the names of the buttons beside it would be in its own.
+          aria-label={label}
           value={value}
           readOnly
           placeholder={placeholder ?? t`(none)`}

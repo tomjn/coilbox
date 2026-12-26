@@ -3616,8 +3616,8 @@ export default function CompilePage() {
               and height set the map's size and{" "}
               <strong>must each be a multiple of 1024</strong> (e.g. 1024, 2048,
               8192). Name companion images <code>heightmap.png</code>,{" "}
-              <code>metalmap.png</code>, etc. in the same folder and they
-              auto-fill below.
+              <code>metalmap.png</code>, etc. in the same folder and they are
+              filled in too.
             </Trans>
           </p>
         </FieldHelp>
