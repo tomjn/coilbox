@@ -4752,6 +4752,10 @@ msgstr ""
 msgid "{name} cannot go on a build menu."
 msgstr ""
 
+#: src/general/pages/LicencesPage.tsx
+msgid "{name} comes with no licence text."
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "{name} details"
 msgstr ""
@@ -13537,6 +13541,10 @@ msgstr ""
 msgid "By {authors}"
 msgstr ""
 
+#: src/general/pages/LicencesPage.tsx
+msgid "By {by}"
+msgstr ""
+
 #: src/content/pages/MatchupPage.tsx
 msgid "By faction pairing (yours vs theirs)"
 msgstr ""
@@ -15306,6 +15314,10 @@ msgstr ""
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/multiplayer/chat/ChatPane.tsx
 msgid "Code"
+msgstr ""
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Code libraries"
 msgstr ""
 
 #: src/deeplink/pages/ImportSection.tsx
@@ -23183,6 +23195,7 @@ msgid "Gathering the scenario and its dialogue clips…"
 msgstr ""
 
 #: src/general/index.ts
+#: src/general/pages/LicencesPage.tsx
 msgid "General"
 msgstr ""
 
@@ -26496,6 +26509,10 @@ msgstr ""
 msgid "Key moments"
 msgstr ""
 
+#: src/general/pages/LicencesPage.tsx
+msgid "Key names, command and game numbers, default values, field descriptions and changelog lines, read from the engine's source."
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Key the pieces you changed on this frame"
 msgstr ""
@@ -27613,6 +27630,7 @@ msgid "Loading your campaign…"
 msgstr ""
 
 #: src/downloads/pages/components/RapidBrowser.tsx
+#: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
 msgid "Loading…"
 msgstr ""
@@ -31458,6 +31476,10 @@ msgstr ""
 msgid "No leftover dialogue clips - nothing to reclaim."
 msgstr ""
 
+#: src/general/pages/LicencesPage.tsx
+msgid "No licence given"
+msgstr ""
+
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "No line is on the chart above."
 msgstr ""
@@ -33217,6 +33239,11 @@ msgstr ""
 msgid "Nothing here is within budget yet — press on and win more salvage."
 msgstr ""
 
+#. placeholder {0}: query.trim()
+#: src/general/pages/LicencesPage.tsx
+msgid "Nothing here matches “{0}”."
+msgstr ""
+
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "Nothing here needs attention."
 msgstr ""
@@ -34425,6 +34452,12 @@ msgstr ""
 
 #: src/hub/preview.ts
 msgid "Open slot"
+msgstr ""
+
+#: src/general/index.ts
+#: src/general/pages/AboutCoilbox.tsx
+#: src/general/pages/LicencesPage.tsx
+msgid "Open source licences"
 msgstr ""
 
 #: src/content/pages/StorageSection.tsx
@@ -35741,6 +35774,10 @@ msgstr ""
 msgid "Pictures show orders given from {from} to {to}."
 msgstr ""
 
+#: src/general/pages/LicencesPage.tsx
+msgid "Pictures, models, sounds and data"
+msgstr ""
+
 #: src/lego/pages/components/PieceCollisionFields.tsx
 msgid "Piece"
 msgstr ""
@@ -36716,6 +36753,10 @@ msgstr ""
 
 #: src/workshop/pages/components/DecodedSlotCard.tsx
 msgid "Program, read only"
+msgstr ""
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Programs"
 msgstr ""
 
 #: src/downloads/pages/ActivityPage.tsx
@@ -40788,6 +40829,14 @@ msgstr ""
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 msgid "Search image files…"
+msgstr ""
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Search licences"
+msgstr ""
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Search licences…"
 msgstr ""
 
 #: src/content/pages/MapsPage.tsx
@@ -47081,6 +47130,10 @@ msgstr ""
 msgid "The link carries a password for the battle, which is sent to this server when you join."
 msgstr ""
 
+#: src/general/pages/LicencesPage.tsx
+msgid "The list of licences could not be read from the app. Installing coilbox again puts it back."
+msgstr ""
+
 #: src/account/index.ts
 msgid "The lobby account you are signed in to."
 msgstr ""
@@ -47587,6 +47640,10 @@ msgstr ""
 
 #: src/content/gameSourceRows.ts
 msgid "the newest release archive"
+msgstr ""
+
+#: src/general/pages/LicencesPage.tsx
+msgid "The notices of its system libraries are in the AppImage, in <0>{noticesAt}</0>."
 msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
@@ -52825,6 +52882,10 @@ msgstr ""
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Used by {campaignNames}"
+msgstr ""
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Used by {usedBy}"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts

@@ -1,8 +1,9 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@picoframe/frame";
+import { Button, buttonVariants } from "@picoframe/frame";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Bug, ExternalLink, Star } from "lucide-react";
+import { Bug, ExternalLink, Scale, Star } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { formatCompact, formatNumber } from "@/lib/format";
 import { API_URL, ISSUE_URL, REPO_URL } from "../errorReport";
 
@@ -16,9 +17,9 @@ function formatStars(n: number): string {
 /**
  * The "About Coilbox" block on the General settings page: links out to the
  * GitHub repo, the new-issue chooser, and a Star button that shows the live
- * star count. The count is a best-effort anonymous fetch of the public GitHub
+ * star count, and to the licences page. The count is a best-effort anonymous fetch of the public GitHub
  * API on mount; if it fails or is rate-limited (60 req/hr/IP unauthenticated)
- * the button silently falls back to a plain "Star on GitHub". Every link opens
+ * the button silently falls back to a plain "Star on GitHub". Every other link opens
  * in the system browser via the Tauri opener.
  */
 export function AboutCoilbox() {
@@ -76,6 +77,12 @@ export function AboutCoilbox() {
             </span>
           )}
         </Button>
+        <Link
+          to="/licences"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <Scale className="size-4" /> <Trans>Open source licences</Trans>
+        </Link>
       </div>
     </section>
   );

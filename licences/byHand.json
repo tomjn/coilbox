@@ -785,11 +785,13 @@
         "src/content/engineKeybinds.generated.ts",
         "src/content/engineUnitFields.generated.ts",
         "src/data/engineLuaCompat.json",
-        "src/data/engineMapInfoKeys.json"
+        "src/data/engineMapInfoKeys.json",
+        "crates/coilbox-springlua/src/unitscript_game.rs"
       ],
       "texts": ["recoil", "recoil-gpl-2.0"],
       "id": "engine-data",
-      "version": "2026.07.04, 2026.09.01"
+      "version": "2026.07.04, 2026.09.01",
+      "handWritten": ["crates/coilbox-springlua/src/unitscript_game.rs"]
     },
     {
       "name": "Tachyon protocol schema",
@@ -799,6 +801,14 @@
       "files": ["crates/coilbox-tachyon-protocol/schema/compiled.json"],
       "texts": ["tachyon"],
       "version": "1.23.0"
+    },
+    {
+      "name": "SkyLobby's list of lobby servers",
+      "by": "skynet",
+      "licence": "MIT",
+      "url": "https://github.com/skynet-gh/skylobby",
+      "files": ["src/lobby-servers/config.ts"],
+      "texts": ["skylobby"]
     }
   ],
   "own": [
@@ -1107,6 +1117,9 @@
     },
     "tachyon": {
       "from": "https://raw.githubusercontent.com/beyond-all-reason/tachyon/v1.23.0/license.md"
+    },
+    "skylobby": {
+      "from": "https://raw.githubusercontent.com/skynet-gh/skylobby/58365f6e010ee2c365d4f5f1b4179013a9a943c7/LICENSE"
     }
   }
 }
