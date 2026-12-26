@@ -392,3 +392,43 @@ it("removing one filter token leaves the others in place", async () => {
 
   expect(filters?.author).toEqual(["Bob"]);
 });
+
+it("says whether a tag or author chip narrows, widens or clears the filter", async () => {
+  mockResult = {
+    items: [
+      item("1", "First", { author_name: "Alice", tags: ["x"] }),
+      item("2", "Second", { author_name: "Bob", tags: ["y"] }),
+    ],
+    total: 2,
+    page: 1,
+    lastPage: 1,
+    truncated: null,
+  };
+  renderPage();
+  await screen.findByText("First");
+
+  /** What a chip's tooltip says, read by giving the chip the focus. */
+  const tooltip = async (chip: string) => {
+    const button = screen.getByRole("button", { name: chip });
+    fireEvent.focus(button);
+    const text = (await screen.findByRole("tooltip")).textContent;
+    fireEvent.blur(button);
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    return text;
+  };
+
+  expect(await tooltip("#x")).toBe("Show only #x");
+  expect(await tooltip("by Alice")).toBe("Show only Alice");
+
+  let callsBefore = loadBrowsePage.mock.calls.length;
+  fireEvent.click(screen.getByRole("button", { name: "#x" }));
+  await nextFilters(callsBefore);
+  callsBefore = loadBrowsePage.mock.calls.length;
+  fireEvent.click(screen.getByRole("button", { name: "by Alice" }));
+  await nextFilters(callsBefore);
+
+  expect(await tooltip("#y")).toBe("Also show #y");
+  expect(await tooltip("#x")).toBe("Stop filtering by #x");
+  expect(await tooltip("by Bob")).toBe("Also show Bob");
+  expect(await tooltip("by Alice")).toBe("Stop filtering by Alice");
+});

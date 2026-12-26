@@ -5307,6 +5307,10 @@ msgstr "{missing, plural, one {# parte cita uma peça que nenhum pacote instalad
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, one {# parte cita uma geometria que esta unidade não tem, então não mostra nada. A geometria pertence à unidade em que foi importada.} other {# partes citam geometrias que esta unidade não tem, então não mostram nada. A geometria pertence à unidade em que foi importada.}}"
 
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
+
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
 msgid "{missing} not in your library. They stay in the set."
@@ -12818,6 +12822,10 @@ msgstr "Também colocar as texturas"
 #, fuzzy
 msgid "Also play the engine's own explosion"
 msgstr "Também tocar a explosão própria da engine"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -52967,6 +52975,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Parar e voltar à pose construída"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"

@@ -31,6 +31,8 @@ const mocks = vi.hoisted(() => ({
   officialFails: false,
   start: vi.fn(),
   begin: vi.fn(async () => "grant-1"),
+  end: vi.fn(async () => {}),
+  listed: [] as unknown[],
 }));
 
 vi.mock("@tauri-apps/plugin-dialog", () => ({
@@ -47,11 +49,11 @@ vi.mock("../../engineLists", () => ({
 }));
 vi.mock("../../../hub/manualSend/grant", () => ({
   beginEngineSend: mocks.begin,
-  endManualSend: async () => {},
+  endManualSend: mocks.end,
 }));
 vi.mock("../../../hub/archiveUploads", () => ({
   startArchiveUpload: mocks.start,
-  listArchiveUploads: async () => [],
+  listArchiveUploads: async () => mocks.listed,
   onArchiveUploadChanged: async () => () => {},
   cancelArchiveUpload: async () => {},
 }));
@@ -59,6 +61,8 @@ vi.mock("../../../hub/archiveUploads", () => ({
 beforeEach(() => {
   mocks.official = [];
   mocks.officialFails = false;
+  mocks.listed = [];
+  mocks.end.mockClear();
   mocks.start.mockReset();
   mocks.start.mockImplementation(async () => ({
     opId: "op",
@@ -117,5 +121,32 @@ describe("EngineUpload", () => {
       },
       "grant-1",
     );
+  });
+
+  it("follows its own upload when the same build went to another hub before", async () => {
+    pick();
+    fireEvent.change(await screen.findByLabelText("Note"), {
+      target: { value: "Apple silicon build." },
+    });
+    const running = await mocks.start();
+    mocks.start.mockClear();
+    mocks.listed = [
+      {
+        ...running,
+        opId: "other-hub",
+        hubUrl: "https://other.example",
+        phase: "done",
+        outcome: { kind: "listed" },
+      },
+      { ...running, phase: "sending", sent: 1024 },
+    ];
+    fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole("progressbar").getAttribute("aria-valuenow"),
+      ).toBe("50"),
+    );
+    expect(mocks.end).not.toHaveBeenCalled();
   });
 });

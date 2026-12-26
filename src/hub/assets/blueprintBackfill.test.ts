@@ -46,7 +46,11 @@ import {
   stopUploadRun,
   uploadRunStopping,
 } from "./runningUploads";
-import type { AssetUpload, AssetUploadProgress } from "./upload";
+import type {
+  AssetUpload,
+  AssetUploadProgress,
+  AssetUploadRun,
+} from "./upload";
 import { PLAN_ANGLE, renderVariant } from "./vocabulary";
 
 /**
@@ -1615,6 +1619,45 @@ describe("the pictures the hub holds after a run", () => {
     );
 
     expect(report.held).toEqual([]);
+  });
+});
+
+/** Issue #7071: a send of one game reads why its renders did not go here. */
+describe("why a run left pictures behind", () => {
+  const why = async (
+    answer: (assets: AssetUpload[]) => AssetUploadRun,
+    affordable = 100,
+  ) => {
+    const watch = spy();
+    watch.tools.upload = async (_hubUrl, assets) => answer(assets);
+    const report = await backfillBlueprintUnits(
+      { ...TARGET, buildpics: false },
+      unitsOf(2),
+      affordable,
+      watch.tools,
+    );
+    return report.stopped;
+  };
+  const refusing = (assets: AssetUpload[]): AssetUploadRun => ({
+    outcomes: assets.map(() => ({
+      result: "refused",
+      status: 422,
+      said: "Not square.",
+      verdict: "terminal",
+    })),
+    written: 0,
+    error: null,
+  });
+
+  it("says why the upload never started", async () => {
+    expect(await why(() => ({ outcomes: [], written: 0, error: "no" }))).toBe(
+      "no",
+    );
+  });
+
+  it("says what the hub said, also when the hour ran out", async () => {
+    expect(await why(refusing)).toBe("Not square.");
+    expect(await why(refusing, 1)).toBe("Not square.");
   });
 });
 
