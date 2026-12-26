@@ -1409,8 +1409,9 @@ msgstr "{0, plural, one {# restos} other {# restos}}"
 
 #. placeholder {0}: home.entries.length
 #: src/home/config.ts
+#, fuzzy
 msgid "{0, plural, one {# zone} other {# zones}}"
-msgstr ""
+msgstr "{0, plural, one {# zona} other {# zonas}}"
 
 #. placeholder {0}: group.paletteModels.length
 #: src/content/pages/components/Convert3doDrawer.tsx
@@ -1941,8 +1942,9 @@ msgid "{addedCount, plural, one {added # blueprint} other {added # blueprints}}"
 msgstr "{addedCount, plural, one {se añadió # plano} other {se añadieron # planos}}"
 
 #: src/skins/linked.ts
+#, fuzzy
 msgid "{address}, release {tag}"
-msgstr ""
+msgstr "{address}, versión {tag}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -2158,8 +2160,9 @@ msgid "{base} (alpha)"
 msgstr "{base} (alfa)"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "{base} (beta)"
-msgstr ""
+msgstr "{base} (beta)"
 
 #: src/multiplayer/UserBadges.tsx
 #, fuzzy
@@ -2352,8 +2355,9 @@ msgid "{campaignCount, plural, one {In campaign} other {In # campaigns}}"
 msgstr "{campaignCount, plural, one {En una campaña} other {En # campañas}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{campaignFailureCount, plural, one {# campaign failed to load} other {# campaigns failed to load}}"
-msgstr ""
+msgstr "{campaignFailureCount, plural, one {# campaña no se pudo cargar} other {# campañas no se pudieron cargar}}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -2609,8 +2613,9 @@ msgid "{count, plural, one {# building} other {# buildings}}"
 msgstr "{count, plural, one {# edificio} other {# edificios}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{count, plural, one {# bundled skin passes its checks} other {# bundled skins pass their checks}}"
-msgstr ""
+msgstr "{count, plural, one {# aspecto incluido supera sus comprobaciones} other {# aspectos incluidos superan sus comprobaciones}}"
 
 #: src/content/pages/components/states.tsx
 #, fuzzy
@@ -3139,20 +3144,24 @@ msgid "{energy} energy"
 msgstr "{energy} de energía"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{engines, plural, one {# engine found, games not scanned yet} other {# engines found, games not scanned yet}}"
-msgstr ""
+msgstr "{engines, plural, one {# motor encontrado, juegos aún sin analizar} other {# motores encontrados, juegos aún sin analizar}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{engines, plural, one {# engine found, games scan failed} other {# engines found, games scan failed}}"
-msgstr ""
+msgstr "{engines, plural, one {# motor encontrado, falló el análisis de juegos} other {# motores encontrados, falló el análisis de juegos}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{engines, plural, one {# engine} other {# engines}}"
-msgstr ""
+msgstr "{engines, plural, one {# motor} other {# motores}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{engineText}, {gameText} found"
-msgstr ""
+msgstr "Se encontraron {engineText}, {gameText}"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -3261,12 +3270,14 @@ msgid "{failureCount, plural, one {# analysis failed} other {# analyses failed}}
 msgstr "{failureCount, plural, one {# análisis falló} other {# análisis fallaron}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{failureCount, plural, one {# bundled skin fails its checks} other {# bundled skins fail their checks}}"
-msgstr ""
+msgstr "{failureCount, plural, one {# aspecto incluido no supera sus comprobaciones} other {# aspectos incluidos no superan sus comprobaciones}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
-msgstr ""
+msgstr "{failureCount, plural, one {# paquete de idioma no se usó} other {# paquetes de idioma no se usaron}}"
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -3881,8 +3892,9 @@ msgid "{gamesText} and {mapsText} ready."
 msgstr "Listo: {gamesText} y {mapsText}."
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{gameText}, {mapText}, {engineText}"
-msgstr ""
+msgstr "{gameText}, {mapText}, {engineText}"
 
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
@@ -4067,8 +4079,9 @@ msgid "{inProgress} in progress"
 msgstr "En curso: {inProgress}"
 
 #: src/skins/HubSkinDrawer.tsx
+#, fuzzy
 msgid "{installed} is already installed."
-msgstr ""
+msgstr "{installed} ya está instalado."
 
 #: src/profile/health.ts
 #, fuzzy
@@ -4453,8 +4466,9 @@ msgid "{layerNames} draw events from an analysis."
 msgstr "{layerNames} dibujan eventos de un análisis."
 
 #: src/home/config.ts
+#, fuzzy
 msgid "{layout}, {zones}, {tracking}"
-msgstr ""
+msgstr "{layout}, {zones}, {tracking}"
 
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PackagePanel.tsx
@@ -5255,8 +5269,9 @@ msgid "{metricLabel} per minute, by team, over match time"
 msgstr "{metricLabel} por minuto, por equipo, a lo largo de la partida"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "{MIN_AUTO_AWAY_MINUTES} to {MAX_AUTO_AWAY_MINUTES}"
-msgstr ""
+msgstr "De {MIN_AUTO_AWAY_MINUTES} a {MAX_AUTO_AWAY_MINUTES}"
 
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy
@@ -5743,8 +5758,9 @@ msgid "{name} cannot go on a build menu."
 msgstr "{name} no puede ir en un menú de construcción."
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "{name} comes with no licence text."
-msgstr ""
+msgstr "{name} no incluye ningún texto de licencia."
 
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
@@ -5890,8 +5906,9 @@ msgid "{name} tiles are on a map with {other}'s settings."
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
-msgstr ""
+msgstr "{name} usa un certificado autofirmado. Coilbox se conectará sin comprobarlo, así que no puede distinguir este servidor de uno que se haga pasar por él."
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -6751,8 +6768,9 @@ msgid "{primary} primary · {secondary} secondary"
 msgstr "{primary} principales · {secondary} secundarios"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{problemCount, plural, one {# problem in the bundled content} other {# problems in the bundled content}}"
-msgstr ""
+msgstr "{problemCount, plural, one {# problema en el contenido incluido} other {# problemas en el contenido incluido}}"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -6921,8 +6939,9 @@ msgid "{repo} has no release matching \"{gameName}\" in its latest {releaseCount
 msgstr "{repo} no tiene ninguna versión publicada que coincida con \"{gameName}\" en sus últimas {releaseCount} versión(es) (la más reciente: {newest})"
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "{repo} has no release on GitHub, or there is no public repo of that name."
-msgstr ""
+msgstr "{repo} no tiene ninguna versión publicada en GitHub, o no hay ningún repositorio público con ese nombre."
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{repo} is not a skin"
@@ -6969,8 +6988,9 @@ msgid "{rootCount, plural, one {{sideName} has no usable start unit in {gameName
 msgstr "{rootCount, plural, one {{sideName} no tiene ninguna unidad inicial utilizable en {gameName}, así que el límite de unidades se basa en la # unidad móvil que puede construir y que ninguna otra unidad construye ni en la que se transforma.} other {{sideName} no tiene ninguna unidad inicial utilizable en {gameName}, así que el límite de unidades se basa en las # unidades móviles que pueden construir y que ninguna otra unidad construye ni en las que se transforma.}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{rootCount, plural, one {# content folder, {portableRoots} portable} other {# content folders, {portableRoots} portable}}"
-msgstr ""
+msgstr "{rootCount, plural, one {# carpeta de contenido, portables: {portableRoots}} other {# carpetas de contenido, portables: {portableRoots}}}"
 
 #: src/lego/model.ts
 #, fuzzy
@@ -7012,8 +7032,9 @@ msgid "{sameCount, plural, one {Show # identical row} other {Show # identical ro
 msgstr "{sameCount, plural, one {Mostrar # fila idéntica} other {Mostrar # filas idénticas}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{scanRootCount, plural, one {Scanned # content folder: {scanRootPaths}.} other {Scanned # content folders: {scanRootPaths}.}}"
-msgstr ""
+msgstr "{scanRootCount, plural, one {Se analizó # carpeta de contenido: {scanRootPaths}.} other {Se analizaron # carpetas de contenido: {scanRootPaths}.}}"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -7026,8 +7047,9 @@ msgid "{scenarioCount, plural, one {No scenarios match. The only scenario is sti
 msgstr "{scenarioCount, plural, one {Ningún escenario coincide. El único escenario sigue aquí.} other {Ningún escenario coincide. Los # siguen aquí.}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{scenarioFailureCount, plural, one {# scenario failed to load} other {# scenarios failed to load}}"
-msgstr ""
+msgstr "{scenarioFailureCount, plural, one {# escenario no se pudo cargar} other {# escenarios no se pudieron cargar}}"
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -8690,36 +8712,44 @@ msgid "{when} · {doing}"
 msgstr "{when} · {doing}"
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} {shown} is not a file in the skin."
-msgstr ""
+msgstr "{where} {shown} no es un archivo del aspecto."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} builds an address from var(), env() or attr(), so Coilbox cannot check it."
-msgstr ""
+msgstr "{where} construye una dirección con var(), env() o attr(), así que Coilbox no puede comprobarla."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} has an @import. A skin's stylesheet must be one file."
-msgstr ""
+msgstr "{where} tiene un @import. La hoja de estilos de un aspecto debe ser un solo archivo."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} has url({shown}), which is not a file in the skin."
-msgstr ""
+msgstr "{where} tiene url({shown}), que no es un archivo del aspecto."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} is {shown}, an absolute path. A skin's paths are relative to its folder."
-msgstr ""
+msgstr "{where} es {shown}, una ruta absoluta. Las rutas de un aspecto son relativas a su carpeta."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} is {shown}, an address on the internet. A skin may only use its own files."
-msgstr ""
+msgstr "{where} es {shown}, una dirección de internet. Un aspecto solo puede usar sus propios archivos."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} is {shown}, which is not a file in the skin."
-msgstr ""
+msgstr "{where} es {shown}, que no es un archivo del aspecto."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} is {shown}, which is outside the skin's folder."
-msgstr ""
+msgstr "{where} es {shown}, que está fuera de la carpeta del aspecto."
 
 #: src/conquest/handmade/archive.ts
 #, fuzzy
@@ -9026,8 +9056,9 @@ msgid "% of the median"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "•••••••• (saved)"
-msgstr ""
+msgstr "•••••••• (guardada)"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -9055,8 +9086,9 @@ msgid "`onlyOwnMaps` is not true or false"
 msgstr "`onlyOwnMaps` no es true ni false"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "`skin` names no bundled skin"
-msgstr ""
+msgstr "`skin` no nombra ningún aspecto incluido"
 
 #: src/profile/start.ts
 #, fuzzy
@@ -9535,8 +9567,9 @@ msgid "A {shape} lobby, with a start box for each side."
 msgstr "Un lobby {shape}, con una zona de inicio para cada facción."
 
 #: src/home/config.ts
+#, fuzzy
 msgid "a `panel` entry"
-msgstr ""
+msgstr "una entrada `panel`"
 
 #: src/content/mapImageExport.ts
 #: src/content/matchStatsImageExport.ts
@@ -9917,8 +9950,9 @@ msgid "A game against several different AIs shows on each one's row. Games from 
 msgstr "Una partida contra varias IA distintas aparece en la fila de cada una. No se cuentan las partidas de campaña, Conquista ni Senda de guerra."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "A game can ship its own build of Coilbox with a profile.json beside the app. The profile renames Coilbox, hides features and settings, and limits which games show. This page lists what the loaded profile changed."
-msgstr ""
+msgstr "Un juego puede incluir su propia versión de Coilbox con un profile.json junto a la aplicación. El perfil cambia el nombre de Coilbox, oculta funciones y ajustes, y limita qué juegos se muestran. Esta página enumera lo que cambió el perfil cargado."
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
@@ -10326,8 +10360,9 @@ msgid "A pale line is a projectile, drawn along the way it is moving. A grey squ
 msgstr "Una línea clara es un proyectil, dibujado en la dirección en la que se mueve. Un cuadrado gris son restos, o cualquier otra cosa que quedara en el mapa durante la partida."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "A panel can tell a server that Coilbox is open, and from which address."
-msgstr ""
+msgstr "Un panel puede decirle a un servidor que Coilbox está abierto y desde qué dirección."
 
 #: src/scenario/extensions.ts
 #, fuzzy
@@ -10393,8 +10428,9 @@ msgid "A preset pack's address must be https."
 msgstr "La dirección de un paquete de plantillas debe ser https."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "A profile is already there: {path}. Edit that file, then restart Coilbox to pick it up."
-msgstr ""
+msgstr "Ya hay un perfil ahí: {path}. Edita ese archivo y reinicia Coilbox para que lo lea."
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -10615,8 +10651,9 @@ msgid "A sound set to zero volume is dropped rather than played quietly."
 msgstr "Un sonido con volumen cero se descarta en lugar de reproducirse bajo."
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "A sound's final volume is the master, times its group, times its own. Play lets you hear one whether or not it is muted."
-msgstr ""
+msgstr "El volumen final de un sonido es el general, por el de su grupo, por el suyo propio. Reproducir te deja oír uno aunque esté silenciado."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -10958,8 +10995,9 @@ msgid "About actions"
 msgstr "Acerca de las acciones"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About ambient effects"
-msgstr ""
+msgstr "Acerca de los efectos ambientales"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "About backing up before restoring"
@@ -10971,8 +11009,9 @@ msgid "About banking"
 msgstr "Acerca del alabeo"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About bench mode"
-msgstr ""
+msgstr "Acerca del modo bench"
 
 #: src/content/pages/StorageSection.tsx
 msgid "About caches"
@@ -10984,8 +11023,9 @@ msgid "About calling a function"
 msgstr "Acerca de llamar a una función"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "About checking the profile"
-msgstr ""
+msgstr "Acerca de comprobar el perfil"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -11002,16 +11042,18 @@ msgid "About compression"
 msgstr ""
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "About creating a profile"
-msgstr ""
+msgstr "Acerca de crear un perfil"
 
 #: src/content/pages/StorageSection.tsx
 msgid "About deleting replays"
 msgstr ""
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "About distribution profiles"
-msgstr ""
+msgstr "Acerca de los perfiles de distribución"
 
 #: src/downloads/pages/SettingsSection.tsx
 msgid "About downloading when joining"
@@ -11040,12 +11082,14 @@ msgid "About fixing UVs and normals"
 msgstr "Acerca de corregir UV y normales"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About fullscreen"
-msgstr ""
+msgstr "Acerca de la pantalla completa"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About going away when idle"
-msgstr ""
+msgstr "Acerca de marcarte como ausente por inactividad"
 
 #: src/multiplayer/pages/HighlightsSettings.tsx
 msgid "About highlight words"
@@ -11056,8 +11100,9 @@ msgid "About highlights"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About hosting your own server"
-msgstr ""
+msgstr "Acerca de alojar tu propio servidor"
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "About ignoring"
@@ -11068,20 +11113,23 @@ msgid "About importing"
 msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About interface size"
-msgstr ""
+msgstr "Acerca del tamaño de la interfaz"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 msgid "About keys with more than one action"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About lobby servers"
-msgstr ""
+msgstr "Acerca de los servidores de lobby"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About logging back in on startup"
-msgstr ""
+msgstr "Acerca de volver a iniciar sesión al arrancar"
 
 #: src/content/pages/FoldersSection.tsx
 msgid "About looking for Zero-K"
@@ -11103,8 +11151,9 @@ msgid "About one piece's box"
 msgstr "Acerca de la caja de una parte"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About performance mode"
-msgstr ""
+msgstr "Acerca del modo de rendimiento"
 
 #: src/content/pages/FoldersSection.tsx
 msgid "About portable folders"
@@ -11120,16 +11169,19 @@ msgid "About rapid repositories"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About reconnecting"
-msgstr ""
+msgstr "Acerca de la reconexión"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About reduce motion"
-msgstr ""
+msgstr "Acerca de reducir movimiento"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "About reloading the profile"
-msgstr ""
+msgstr "Acerca de recargar el perfil"
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "About remembering folders"
@@ -11145,8 +11197,9 @@ msgid "About replay unit lists"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About resetting the database"
-msgstr ""
+msgstr "Acerca de restablecer la base de datos"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -11159,8 +11212,9 @@ msgid "About round shapes"
 msgstr "Acerca de las formas redondas"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About run defaults"
-msgstr ""
+msgstr "Acerca de los valores predeterminados de la ejecución"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "About saved copies"
@@ -11208,8 +11262,9 @@ msgid "About signing out"
 msgstr ""
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "About sounds"
-msgstr ""
+msgstr "Acerca de los sonidos"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -11227,16 +11282,18 @@ msgid "About the colour texture"
 msgstr "Acerca de la textura de color"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the duration"
-msgstr ""
+msgstr "Acerca de la duración"
 
 #: src/play/pages/EngineLogSection.tsx
 msgid "About the engine log"
 msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the frame rate"
-msgstr ""
+msgstr "Acerca de los frames por segundo"
 
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "About the hub address"
@@ -11247,16 +11304,19 @@ msgid "About the map tools"
 msgstr ""
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "About the master volume"
-msgstr ""
+msgstr "Acerca del volumen general"
 
 #: src/sound/MusicSource.tsx
+#, fuzzy
 msgid "About the music source"
-msgstr ""
+msgstr "Acerca del origen de la música"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "About the notification sound"
-msgstr ""
+msgstr "Acerca del sonido de notificación"
 
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 msgid "About the Open Annihilation program"
@@ -11268,12 +11328,14 @@ msgid "About the pivot point"
 msgstr "Acerca del punto de pivote"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the Python path"
-msgstr ""
+msgstr "Acerca de la ruta de Python"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the ramp"
-msgstr ""
+msgstr "Acerca de la rampa"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -11281,8 +11343,9 @@ msgid "About the shading map"
 msgstr "Acerca del mapa de sombreado"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the startup splash"
-msgstr ""
+msgstr "Acerca de la pantalla de inicio"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -11631,8 +11694,9 @@ msgstr "Añadir"
 
 #. placeholder {0}: hub.name
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Add {0}"
-msgstr ""
+msgstr "Añadir {0}"
 
 #: src/multiplayer/pages/ChatPage.tsx
 #, fuzzy
@@ -11640,8 +11704,9 @@ msgid "Add {dmPeer} to friends"
 msgstr "Añadir a {dmPeer} a amigos"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Add {name}"
-msgstr ""
+msgstr "Añadir {name}"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -11722,8 +11787,9 @@ msgid "Add a replay"
 msgstr ""
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add a skin"
-msgstr ""
+msgstr "Añadir un aspecto"
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -11873,8 +11939,9 @@ msgid "Add friend"
 msgstr "Añadir amigo"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add from a folder"
-msgstr ""
+msgstr "Añadir desde una carpeta"
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
 msgid "Add from address"
@@ -11890,8 +11957,9 @@ msgid "Add from game"
 msgstr ""
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add from GitHub"
-msgstr ""
+msgstr "Añadir desde GitHub"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Add heightmap"
@@ -11903,16 +11971,18 @@ msgid "Add it anyway"
 msgstr "Añadirlo de todos modos"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add it from its GitHub repo again to get it back."
-msgstr ""
+msgstr "Vuelve a añadirlo desde su repositorio de GitHub para recuperarlo."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Add item"
 msgstr ""
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add its zip file again to get it back."
-msgstr ""
+msgstr "Vuelve a añadir su archivo zip para recuperarlo."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 msgid "Add line"
@@ -12176,8 +12246,9 @@ msgstr "Se suma a leadLimit, multiplicado por la experiencia bruta de la unidad 
 
 #: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
+#, fuzzy
 msgid "Added to the Coilbox hub."
-msgstr ""
+msgstr "Añadido al hub de Coilbox."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -12194,8 +12265,9 @@ msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Adding"
-msgstr ""
+msgstr "Añadiendo"
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -12659,8 +12731,9 @@ msgid "Allies on one side each have their own figures. Only players who share co
 msgstr "Los aliados de un mismo bando tienen cada uno sus propios datos. Solo los jugadores que comparten el control de un ejército tienen los mismos datos."
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Allow"
-msgstr ""
+msgstr "Permitir"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -12668,8 +12741,9 @@ msgid "Allow {name} again"
 msgstr "Volver a permitir {name}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Allow and add"
-msgstr ""
+msgstr "Permitir y añadir"
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
@@ -12697,8 +12771,9 @@ msgid "allowed"
 msgstr "permitida"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Allowed"
-msgstr ""
+msgstr "Permitido"
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/MemberRow.tsx
@@ -14174,13 +14249,15 @@ msgstr "Canales de entrada automática"
 
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Auto-update"
-msgstr ""
+msgstr "Actualización automática"
 
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Auto-update {name}"
-msgstr ""
+msgstr "Actualizar {name} automáticamente"
 
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
@@ -15089,8 +15166,9 @@ msgid "bench"
 msgstr "bench"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Bench"
-msgstr ""
+msgstr "Bench"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -15120,8 +15198,9 @@ msgstr "Aproximado por nombre: puede que una descarga no coincida exactamente. C
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
+#, fuzzy
 msgid "Beta"
-msgstr ""
+msgstr "Beta"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -16281,8 +16360,9 @@ msgstr "de {author}"
 #: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/HubWidgetListing.tsx
+#, fuzzy
 msgid "By {author}"
-msgstr ""
+msgstr "De {author}"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -16295,8 +16375,9 @@ msgid "By {authors}"
 msgstr "Por {authors}"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "By {by}"
-msgstr ""
+msgstr "De {by}"
 
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
@@ -17066,8 +17147,9 @@ msgid "Change what a game's units cost, carry and can do."
 msgstr "Cambia lo que cuestan, llevan y pueden hacer las unidades de un juego."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Change which servers Coilbox uses"
-msgstr ""
+msgstr "Cambiar qué servidores usa Coilbox"
 
 #: src/content/compatReport.ts
 #: src/play/pages/components/GameOptionsPanel.tsx
@@ -17132,8 +17214,9 @@ msgid "Changes"
 msgstr "Cambios"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Changes colours and layout"
-msgstr ""
+msgstr "Cambia los colores y la disposición"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -17294,8 +17377,9 @@ msgid "Cheapest"
 msgstr "Lo más barato"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Check"
-msgstr ""
+msgstr "Comprobar"
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -17303,8 +17387,9 @@ msgid "Check {address} for the verification code."
 msgstr "Busca el código de verificación en {address}."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Check again"
-msgstr ""
+msgstr "Volver a comprobar"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
@@ -17319,12 +17404,14 @@ msgstr "Comprobar que carga"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Check now"
-msgstr ""
+msgstr "Comprobar ahora"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Check profile"
-msgstr ""
+msgstr "Comprobar perfil"
 
 #: src/multiplayer/battle/useBattleLaunch.ts
 #, fuzzy
@@ -17490,8 +17577,9 @@ msgid "Checks its muzzle every frame"
 msgstr "Comprueba la boca del arma en cada frame"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Checks the profile, content folders and bundled content, and lists anything a player would trip over. Mistakes that fail quietly, such as a hidden id that matches nothing, only show up here."
-msgstr ""
+msgstr "Comprueba el perfil, las carpetas de contenido y el contenido incluido, y enumera todo lo que daría problemas a un jugador. Los errores que no avisan, como un id oculto que no coincide con nada, solo aparecen aquí."
 
 #: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -17864,12 +17952,14 @@ msgid "Cities (roads across generated land)"
 msgstr "Ciudades (carreteras sobre terreno generado)"
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
+#, fuzzy
 msgid "Claim my hub player page"
-msgstr ""
+msgstr "Reclamar mi página de jugador del hub"
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
+#, fuzzy
 msgid "Claimed. This is your hub page."
-msgstr ""
+msgstr "Reclamada. Esta es tu página del hub."
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Clans, then skill"
@@ -18154,8 +18244,9 @@ msgid "Click the second point"
 msgstr "Haz clic en el segundo punto"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Click the splash or press Escape to close it early."
-msgstr ""
+msgstr "Haz clic en la pantalla de inicio o pulsa Escape para cerrarla antes."
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
@@ -18317,8 +18408,9 @@ msgid "Close the match result"
 msgstr "Cerrar el resultado de la partida"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Close the open panel, then open this link again."
-msgstr ""
+msgstr "Cierra el panel abierto y vuelve a abrir este enlace."
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -18391,8 +18483,9 @@ msgid "Code"
 msgstr "Código"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Code libraries"
-msgstr ""
+msgstr "Bibliotecas de código"
 
 #: src/deeplink/pages/ImportSection.tsx
 msgid "Code, link or file"
@@ -18529,8 +18622,9 @@ msgid "Coilbox compound part"
 msgstr "Pieza compuesta de Coilbox"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Coilbox connects to any TASServer-compatible lobby, including one you run yourself. lobby.recoilengine.org runs uberserver, which has a full deployment guide using Docker and MariaDB. Add yours as a custom server once it is running."
-msgstr ""
+msgstr "Coilbox se conecta a cualquier lobby compatible con TASServer, incluido uno que alojes tú. lobby.recoilengine.org usa uberserver, que tiene una guía completa de despliegue con Docker y MariaDB. Añade el tuyo como servidor personalizado cuando esté en marcha."
 
 #: src/multiplayer/battle/compatBattle.ts
 #, fuzzy
@@ -18965,8 +19059,9 @@ msgstr "Hub de Coilbox"
 
 #: src/skins/SkinInstallDrawer.tsx
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Coilbox ignores these settings in skin.json:"
-msgstr ""
+msgstr "Coilbox ignora estos ajustes de skin.json:"
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
@@ -19092,8 +19187,9 @@ msgid "Coilbox scenario"
 msgstr "Escenario de Coilbox"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Coilbox stops reading its folder and leaves the files there. Add the folder again to get it back."
-msgstr ""
+msgstr "Coilbox deja de leer su carpeta y no toca los archivos. Vuelve a añadir la carpeta para recuperarlo."
 
 #: src/lego/generatorStyles.ts
 #, fuzzy
@@ -19128,16 +19224,19 @@ msgid "Coilbox widgets"
 msgstr "Widgets de Coilbox"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "Coilbox will not apply it. Fix the folder under .coilbox/skins/."
-msgstr ""
+msgstr "Coilbox no lo aplicará. Corrige la carpeta en .coilbox/skins/."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Coilbox will not install this skin"
-msgstr ""
+msgstr "Coilbox no instalará este aspecto"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Coilbox will reload without it."
-msgstr ""
+msgstr "Coilbox se recargará sin él."
 
 #: src/multiplayer/battles/SaveSearchPopover.tsx
 #, fuzzy
@@ -20730,8 +20829,9 @@ msgid "Could not reach the hub at {host}. Check your connection."
 msgstr "No se pudo llegar al hub en {host}. Comprueba tu conexión."
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "Could not reach the hub. Try again in a moment."
-msgstr ""
+msgstr "No se pudo contactar con el hub. Vuelve a intentarlo dentro de un momento."
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -21489,8 +21589,9 @@ msgid "crystal"
 msgstr ""
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "css is {shown}, which is not a .css file."
-msgstr ""
+msgstr "css es {shown}, que no es un archivo .css."
 
 #: src/content/pages/components/CommandRateExportButton.tsx
 #: src/content/pages/components/MatchStatsExportButton.tsx
@@ -21762,12 +21863,14 @@ msgid "Data table"
 msgstr "Tabla de datos"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Database"
-msgstr ""
+msgstr "Base de datos"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Database name"
-msgstr ""
+msgstr "Nombre de la base de datos"
 
 #: src/multiplayer/battles/OaPorts.tsx
 #, fuzzy
@@ -21984,8 +22087,9 @@ msgid "default options"
 msgstr "opciones predeterminadas"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "Default skin: {name}"
-msgstr ""
+msgstr "Aspecto predeterminado: {name}"
 
 #: src/play/pages/components/GameOptionsPanel.tsx
 #, fuzzy
@@ -22655,8 +22759,9 @@ msgid "Desert"
 msgstr "Desierto"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Desktop"
-msgstr ""
+msgstr "Escritorio"
 
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 #, fuzzy
@@ -22934,8 +23039,9 @@ msgid "Disconnected: {error}"
 msgstr "Desconectado: {error}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Discover servers"
-msgstr ""
+msgstr "Descubrir servidores"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -23237,8 +23343,9 @@ msgid "Download an import"
 msgstr "Descargar una importación"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "Download and data folders are writable"
-msgstr ""
+msgstr "Se puede escribir en las carpetas de descargas y de datos"
 
 #: src/home/continue.ts
 #, fuzzy
@@ -23287,8 +23394,9 @@ msgid "Download failed: {reason}"
 msgstr "Falló la descarga: {reason}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "Download folder not checked, as this is not a portable install"
-msgstr ""
+msgstr "No se comprobó la carpeta de descargas, porque esta instalación no es portable"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/scenario/useScenarioPlay.tsx
@@ -23684,8 +23792,9 @@ msgid "Drawn while cloaked and standing still."
 msgstr "Se consume mientras está oculta y quieta."
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Draws 3D views at a lower resolution with fewer particles, for laptops and older graphics cards."
-msgstr ""
+msgstr "Dibuja las vistas 3D a menor resolución y con menos partículas, para portátiles y tarjetas gráficas antiguas."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -23717,8 +23826,9 @@ msgid "Drive a scenario against a lobby server (load) or launch one locally and 
 msgstr "Ejecuta un escenario contra un servidor de lobby (load) o inicia uno en local y mide su rendimiento (bench)."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Driver"
-msgstr ""
+msgstr "Controlador"
 
 #: src/lego/scriptPlayback.ts
 #, fuzzy
@@ -23780,8 +23890,9 @@ msgid "Drops a point on a team's map, labelled if you give it text."
 msgstr "Coloca un punto en el mapa de un equipo, con etiqueta si le das texto."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Drops and recreates the database. The register-storm scenario needs this, and it keeps A/B runs comparable."
-msgstr ""
+msgstr "Borra la base de datos y la vuelve a crear. El escenario register-storm lo necesita, y así las ejecuciones A/B se pueden comparar."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -24774,8 +24885,9 @@ msgid "Enter a command id."
 msgstr "Introduce un id de comando."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Enter a port from 1 to 65535."
-msgstr ""
+msgstr "Introduce un puerto del 1 al 65535."
 
 #: src/direct/room.ts
 #, fuzzy
@@ -25149,8 +25261,9 @@ msgid "Everyone"
 msgstr "Todos"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Everyone else sees you as away once you stop using Coilbox for the time below. Using Coilbox again clears it. Away you set by hand stays until you clear it."
-msgstr ""
+msgstr "Los demás te ven como ausente cuando dejas de usar Coilbox durante el tiempo indicado abajo. Al volver a usar Coilbox se quita. Si te marcas como ausente a mano, sigue así hasta que lo quites."
 
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -25584,8 +25697,9 @@ msgid "Extractor radius"
 msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "F11 and the button in the top bar also switch it."
-msgstr ""
+msgstr "F11 y el botón de la barra superior también la activan y desactivan."
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -27107,8 +27221,9 @@ msgid "from"
 msgstr "de"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "From"
-msgstr ""
+msgstr "Origen"
 
 #: src/blueprint/library.ts
 #, fuzzy
@@ -27311,8 +27426,9 @@ msgid "From the setup pack {title}"
 msgstr "Del paquete de configuración {title}"
 
 #: src/sound/MusicSource.tsx
+#, fuzzy
 msgid "From the skin"
-msgstr ""
+msgstr "Del aspecto"
 
 #: src/lego/connectors.ts
 #, fuzzy
@@ -27802,8 +27918,9 @@ msgid "games or maps"
 msgstr "juegos o mapas"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Games: {games}"
-msgstr ""
+msgstr "Juegos: {games}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "Gap"
@@ -27942,8 +28059,9 @@ msgid "Get a skin from GitHub"
 msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
+#, fuzzy
 msgid "Get from GitHub"
-msgstr ""
+msgstr "Obtener de GitHub"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -27996,16 +28114,19 @@ msgid "Getting started"
 msgstr "Primeros pasos"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "GitHub gave no checksum for this file, so the download was not checked."
-msgstr ""
+msgstr "GitHub no dio ninguna suma de comprobación para este archivo, así que la descarga no se comprobó."
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "GitHub repo"
-msgstr ""
+msgstr "Repositorio de GitHub"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "GitHub repo, as owner/name"
-msgstr ""
+msgstr "Repositorio de GitHub, como propietario/nombre"
 
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
@@ -28019,8 +28140,9 @@ msgid "Give {unitName} its own copy"
 msgstr "Dar a {unitName} su propia copia"
 
 #: src/skins/github.ts
+#, fuzzy
 msgid "Give a GitHub repo as owner/name, or as its address on github.com."
-msgstr ""
+msgstr "Indica un repositorio de GitHub como propietario/nombre, o con su dirección en github.com."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -28126,8 +28248,9 @@ msgid "glTF Binary"
 msgstr "glTF binario"
 
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "Go back"
-msgstr ""
+msgstr "Volver atrás"
 
 #: src/multiplayer/pages/ChatPage.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -29222,8 +29345,9 @@ msgid "home: ignoring `art`, expected an object, got {got}"
 msgstr "home: se ignora `art`, se esperaba un objeto y se recibió {got}"
 
 #: src/home/background.ts
+#, fuzzy
 msgid "home: ignoring `background`, expected a file in the skin or false, got {got}"
-msgstr ""
+msgstr "home: se ignora `background`, se esperaba un archivo del aspecto o false, se recibió {got}"
 
 #: src/home/background.ts
 #, fuzzy
@@ -29231,8 +29355,9 @@ msgid "home: ignoring `background`, expected an @.coilbox file reference or fals
 msgstr "home: se ignora `background`, se esperaba una referencia a un archivo @.coilbox o false y se recibió {got}"
 
 #: src/home/config.ts
+#, fuzzy
 msgid "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
-msgstr ""
+msgstr "home: se ignora `height` en una entrada `panel`, se esperaba un número positivo, se recibió {got}"
 
 #: src/home/config.ts
 #, fuzzy
@@ -29265,8 +29390,9 @@ msgid "home: ignoring a zone entry with no `zone` name or `html`: {got}"
 msgstr "home: se ignora una entrada de zona sin nombre `zone` ni `html`: {got}"
 
 #: src/home/profileArt.ts
+#, fuzzy
 msgid "home: ignoring art for {tool}, expected a file in the skin or false, got {got}"
-msgstr ""
+msgstr "home: se ignora la imagen de {tool}, se esperaba un archivo del aspecto o false, se recibió {got}"
 
 #: src/home/profileArt.ts
 #, fuzzy
@@ -29539,12 +29665,14 @@ msgid "How long a match runs"
 msgstr "Cuánto dura una partida"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "How long it takes to open every connection, such as 10s."
-msgstr ""
+msgstr "Cuánto se tarda en abrir todas las conexiones, por ejemplo 10s."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "How long the run lasts. A number and a unit, such as 30s, 2m or 1m30s."
-msgstr ""
+msgstr "Cuánto dura la ejecución. Un número y una unidad, como 30s, 2m o 1m30s."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29752,8 +29880,9 @@ msgstr "Buje en los extremos"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
+#, fuzzy
 msgid "Hub page"
-msgstr ""
+msgstr "Página del hub"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -29900,8 +30029,9 @@ msgid "If the hub cannot be reached, Coilbox keeps trying for a week. Turning th
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "If the server drops the connection, Coilbox logs back in and rejoins your channels and last battle."
-msgstr ""
+msgstr "Si el servidor corta la conexión, Coilbox vuelve a iniciar sesión y a entrar en tus canales y en tu última partida."
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
@@ -30410,8 +30540,9 @@ msgid "In this scenario"
 msgstr "En este escenario"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "In use"
-msgstr ""
+msgstr "En uso"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -30616,8 +30747,9 @@ msgid "Install or bundle an engine — the game can't launch without one. {scann
 msgstr "Instala o incluye un motor: el juego no puede iniciarse sin uno. {scanned}"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Install skin"
-msgstr ""
+msgstr "Instalar aspecto"
 
 #: src/downloads/installArchive.ts
 #, fuzzy
@@ -30713,16 +30845,19 @@ msgid "Installed, and its licence notice is missing or out of date"
 msgstr "Instalado, y su aviso de licencia falta o está desactualizado"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Installed."
-msgstr ""
+msgstr "Instalado."
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Installed. Restart to apply the new profile."
-msgstr ""
+msgstr "Instalado. Reinicia para aplicar el perfil nuevo."
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Installed. Restart to apply."
-msgstr ""
+msgstr "Instalada. Reinicia para aplicarla."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -31814,8 +31949,9 @@ msgid "Key moments"
 msgstr ""
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Key names, command and game numbers, default values, field descriptions and changelog lines, read from the engine's source."
-msgstr ""
+msgstr "Nombres de teclas, números de comandos y de juego, valores predeterminados, descripciones de campos y líneas del registro de cambios, leídos del código fuente del motor."
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -32231,8 +32367,9 @@ msgid "Latest release"
 msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Latest release {releaseName}"
-msgstr ""
+msgstr "Última versión: {releaseName}"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -32449,8 +32586,9 @@ msgid "Leave the measure tool ({measureKey})"
 msgstr "Salir de la herramienta de medir ({measureKey})"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Leave this empty to use venv/bin/python3 in the uberserver folder."
-msgstr ""
+msgstr "Déjalo vacío para usar venv/bin/python3 en la carpeta de uberserver."
 
 #: src/hub/pages/components/AssetUploadControl.tsx
 #, fuzzy
@@ -32730,8 +32868,9 @@ msgstr "libwebp rechazó la imagen."
 
 #: src/skins/SkinInstallDrawer.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
+#, fuzzy
 msgid "Licence"
-msgstr ""
+msgstr "Licencia"
 
 #. placeholder {0}: licences.join(", ")
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -33023,8 +33162,9 @@ msgid "Loaded {loadedName}, with parts missing"
 msgstr "Se cargó {loadedName}, con piezas que faltan"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Loaded from"
-msgstr ""
+msgstr "Cargado desde"
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -33335,8 +33475,9 @@ msgid "Log"
 msgstr "Registro"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Log back in on startup"
-msgstr ""
+msgstr "Volver a iniciar sesión al arrancar"
 
 #: src/play/pages/EngineLogSection.tsx
 msgid "Log file"
@@ -34127,8 +34268,9 @@ msgid "Map seed"
 msgstr "Semilla del mapa"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Map service URL"
-msgstr ""
+msgstr "URL del servicio de mapas"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/mapconv/pages/CompilePage.tsx
@@ -34366,8 +34508,9 @@ msgid "Mass"
 msgstr "Masa"
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "Master"
-msgstr ""
+msgstr "General"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -35405,8 +35548,9 @@ msgid "More about this"
 msgstr "Más información"
 
 #: src/components/MoreOptions.tsx
+#, fuzzy
 msgid "More options"
-msgstr ""
+msgstr "Más opciones"
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -35464,8 +35608,9 @@ msgid "Most resources produced"
 msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Motion and effects"
-msgstr ""
+msgstr "Movimiento y efectos"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -35971,8 +36116,9 @@ msgid "My server"
 msgstr "Mi servidor"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "mysql program"
-msgstr ""
+msgstr "Programa mysql"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
@@ -36567,8 +36713,9 @@ msgid "Never removed by exploding"
 msgstr "Nunca se elimina al explotar"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "New"
-msgstr ""
+msgstr "Nuevo"
 
 #: src/multiplayer/admin/StaffSection.tsx
 #, fuzzy
@@ -37728,8 +37875,9 @@ msgid "No leftover dialogue clips - nothing to reclaim."
 msgstr "No quedan clips de diálogo sobrantes. No hay nada que liberar."
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "No licence given"
-msgstr ""
+msgstr "No se indica ninguna licencia"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -38548,8 +38696,9 @@ msgid "No server would say what your public address is."
 msgstr "Ningún servidor ha querido decir cuál es tu dirección pública."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "No servers."
-msgstr ""
+msgstr "Sin servidores."
 
 #: src/content/pages/components/ReplaySetPicker.tsx
 #, fuzzy
@@ -39241,12 +39390,14 @@ msgid "not a Spring root"
 msgstr "no es una raíz de Spring"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Not allowed"
-msgstr ""
+msgstr "No permitido"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Not allowed. Turn on notifications for this app in your system settings."
-msgstr ""
+msgstr "No permitido. Activa las notificaciones de esta aplicación en los ajustes del sistema."
 
 #: src/lego/scriptMarks.ts
 #, fuzzy
@@ -39869,8 +40020,9 @@ msgstr "Todavía no hay nada dentro del presupuesto. Sigue adelante y gana más 
 
 #. placeholder {0}: query.trim()
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Nothing here matches “{0}”."
-msgstr ""
+msgstr "Nada de aquí coincide con “{0}”."
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -40286,8 +40438,9 @@ msgid "nothing, the weapon stays in the library"
 msgstr "nada, el arma se queda en la biblioteca"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Nothing, this is standard Coilbox"
-msgstr ""
+msgstr "Nada, este es el Coilbox estándar"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Nothing."
@@ -40686,8 +40839,9 @@ msgid "On this network"
 msgstr "En esta red"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "On trial"
-msgstr ""
+msgstr "A prueba"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -40868,8 +41022,9 @@ msgid "Only another admin, or a direct change to the database, can give it back.
 msgstr "Solo otro admin, o un cambio directo en la base de datos, puede devolverlo."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Only bench mode uses these. It starts an uberserver checkout on this machine and can reset its database before each run. It needs the checkout, a Python virtual environment and a MySQL server you can reach."
-msgstr ""
+msgstr "Solo los usa el modo bench. Inicia una copia de uberserver en este equipo y puede restablecer su base de datos antes de cada ejecución. Necesita esa copia, un entorno virtual de Python y un servidor MySQL al que puedas acceder."
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
@@ -41044,8 +41199,9 @@ msgstr "Abrir .cob…"
 
 #. placeholder {0}: hub.name
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Open {0} on the hub"
-msgstr ""
+msgstr "Abrir {0} en el hub"
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy
@@ -41345,8 +41501,9 @@ msgstr "Hueco libre"
 #: src/general/index.ts
 #: src/general/pages/AboutCoilbox.tsx
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Open source licences"
-msgstr ""
+msgstr "Licencias de código abierto"
 
 #: src/content/pages/StorageSection.tsx
 msgid "Open the {name} folder"
@@ -41434,8 +41591,9 @@ msgid "Open the original replay"
 msgstr "Abrir la repetición original"
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
+#, fuzzy
 msgid "Open the page and its privacy settings"
-msgstr ""
+msgstr "Abrir la página y sus ajustes de privacidad"
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy
@@ -42917,8 +43075,9 @@ msgid "Pictures show orders given from {from} to {to}."
 msgstr "Las imágenes muestran las órdenes dadas de {from} a {to}."
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Pictures, models, sounds and data"
-msgstr ""
+msgstr "Imágenes, modelos, sonidos y datos"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
@@ -43601,8 +43760,9 @@ msgid "Plays original game"
 msgstr "Reproduce el juego original"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Plays sound"
-msgstr ""
+msgstr "Reproduce sonido"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Playthroughs"
@@ -44070,8 +44230,9 @@ msgid "Produced whether or not the unit is switched on."
 msgstr "Se produce esté o no activada la unidad."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Profile"
-msgstr ""
+msgstr "Perfil"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -44099,8 +44260,9 @@ msgid "Program, read only"
 msgstr "Programa, solo lectura"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Programs"
-msgstr ""
+msgstr "Programas"
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -44828,8 +44990,9 @@ msgid "Raw text"
 msgstr "Texto sin procesar"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Re-reads .coilbox/profile.json and applies it to this window, so editing a profile does not need a restart. You stay on this page, but anything in progress elsewhere resets."
-msgstr ""
+msgstr "Vuelve a leer .coilbox/profile.json y lo aplica a esta ventana, así que editar un perfil no requiere reiniciar. Te quedas en esta página, pero todo lo que esté en curso en otras se restablece."
 
 #: src/animation/pages/CobPage.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -44848,8 +45011,9 @@ msgid "Re-verify"
 msgstr "Volver a verificar"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Reach the internet"
-msgstr ""
+msgstr "Acceder a internet"
 
 #. placeholder {0}: progress.done
 #. placeholder {1}: progress.total
@@ -44984,12 +45148,14 @@ msgid "Read with a capital M as an alternate spelling of heightmod. Its default 
 msgstr "Se lee con M mayúscula como otra forma de escribir heightmod. Su valor por defecto depende de si el arma es balística (0.8) o guiada (1.0)."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Read your files"
-msgstr ""
+msgstr "Leer tus archivos"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Read your logins"
-msgstr ""
+msgstr "Leer tus inicios de sesión"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -45252,8 +45418,9 @@ msgid "Reading the heightmap…"
 msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
+#, fuzzy
 msgid "Reading the hub's listing."
-msgstr ""
+msgstr "Leyendo la ficha del hub."
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "Reading the image"
@@ -46025,8 +46192,9 @@ msgid "Reload"
 msgstr "Recarga"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Reload {name}"
-msgstr ""
+msgstr "Recargar {name}"
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -46379,8 +46547,9 @@ msgid "Remove skeleton"
 msgstr "Quitar esqueleto"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Remove skin"
-msgstr ""
+msgstr "Quitar aspecto"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -47148,8 +47317,9 @@ msgid "Reset the armour class to {inherited}, the game's own"
 msgstr "Restablecer la clase de blindaje a {inherited}, la del juego"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Reset the database before each run"
-msgstr ""
+msgstr "Restablecer la base de datos antes de cada ejecución"
 
 #: src/components/ViewControls.tsx
 #: src/lego/pages/components/AxisCompass.tsx
@@ -47290,8 +47460,9 @@ msgid "Rest & repair"
 msgstr "Descanso y reparación"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Restart"
-msgstr ""
+msgstr "Reiniciar"
 
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Restart {label}"
@@ -47378,8 +47549,9 @@ msgid "restrictions"
 msgstr ""
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Restyles Coilbox with its own CSS"
-msgstr ""
+msgstr "Cambia el estilo de Coilbox con su propio CSS"
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/components/MatchStatsSection.tsx
@@ -47397,8 +47569,9 @@ msgid "Result detected from the replay."
 msgstr "Resultado detectado a partir de la repetición."
 
 #: src/profile/HealthChecklist.tsx
+#, fuzzy
 msgid "Results"
-msgstr ""
+msgstr "Resultados"
 
 #: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
@@ -47963,8 +48136,9 @@ msgid "Runs from before records were kept per game, or with no game recorded. Wh
 msgstr "Expediciones de antes de que se guardaran registros por juego, o sin juego registrado. Lo que desbloquearon se ofrece en todos los juegos."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Runs scripts in panels"
-msgstr ""
+msgstr "Ejecuta scripts en paneles"
 
 #: src/lego/index.ts
 #, fuzzy
@@ -48366,8 +48540,9 @@ msgid "Saved from the ground in game with the coilbox widget."
 msgstr "Guardado desde el suelo en el juego con el widget de coilbox."
 
 #: src/home/continue.ts
+#, fuzzy
 msgid "Saved game"
-msgstr ""
+msgstr "Partida guardada"
 
 #: src/play/pages/components/saves/SaveShelf.tsx
 msgid "Saved games"
@@ -48394,8 +48569,9 @@ msgid "Saved in game with the coilbox widget."
 msgstr "Guardado en el juego con el widget de coilbox."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Saved in keychain"
-msgstr ""
+msgstr "Guardada en el llavero"
 
 #: src/lobby-servers/AddAccountForm.tsx
 msgid "Saved in your keychain when you add the login."
@@ -48544,12 +48720,14 @@ msgid "Scale the selection"
 msgstr "Escalar la selección"
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "Scales every sound Coilbox makes. Audio played by a campaign briefing or a profile page has its own controls and is not affected. Muting keeps your volume setting."
-msgstr ""
+msgstr "Escala todos los sonidos de Coilbox. El audio que reproduce un informe de misión de una campaña o una página del perfil tiene sus propios controles y no se ve afectado. Silenciar conserva tu ajuste de volumen."
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Scales text, spacing and the 3D views. Cmd or Ctrl with plus or minus changes it, and with zero sets it back to 100%."
-msgstr ""
+msgstr "Escala el texto, los espacios y las vistas 3D. Cmd o Ctrl con más o menos lo cambia, y con cero lo devuelve al 100%."
 
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -48981,12 +49159,14 @@ msgid "Search image files…"
 msgstr "Buscar archivos de imagen…"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Search licences"
-msgstr ""
+msgstr "Buscar licencias"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Search licences…"
-msgstr ""
+msgstr "Buscar licencias…"
 
 #: src/content/pages/MapsPage.tsx
 #: src/mapconv/pages/components/TaImport.tsx
@@ -50027,8 +50207,9 @@ msgid "Set a download folder in <0>Content folders</0> to install maps."
 msgstr "Configura una carpeta de descargas en <0>Carpetas de contenido</0> para instalar mapas."
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install updates."
-msgstr ""
+msgstr "Configura una carpeta de descargas en <0>Carpetas de contenido</0> para instalar actualizaciones."
 
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #, fuzzy
@@ -50320,8 +50501,9 @@ msgid "Setup packs"
 msgstr "Paquetes de configuración"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Setup wizard"
-msgstr ""
+msgstr "Asistente de configuración"
 
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
@@ -50806,8 +50988,9 @@ msgid "Show all of {sideName} on the chart"
 msgstr "Mostrar todo {sideName} en el gráfico"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Show all of Coilbox"
-msgstr ""
+msgstr "Mostrar todo Coilbox"
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -50918,8 +51101,9 @@ msgid "Show nano spray"
 msgstr "Mostrar rayo nano"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Show notifications"
-msgstr ""
+msgstr "Mostrar notificaciones"
 
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
@@ -50940,12 +51124,14 @@ msgid "Show on the chart"
 msgstr "Mostrar en el gráfico"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Show on the hub"
-msgstr ""
+msgstr "Mostrar en el hub"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Show on the hub: {name}"
-msgstr ""
+msgstr "Mostrar en el hub: {name}"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -51538,44 +51724,54 @@ msgid "Skill"
 msgstr "Habilidad"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Skin"
-msgstr ""
+msgstr "Aspecto"
 
 #: src/skins/HubSkinDrawer.tsx
+#, fuzzy
 msgid "Skin on the hub"
-msgstr ""
+msgstr "Aspecto en el hub"
 
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "Skin on trial"
-msgstr ""
+msgstr "Aspecto a prueba"
 
 #: src/skins/SkinPanel.tsx
+#, fuzzy
 msgid "Skin panel"
-msgstr ""
+msgstr "Panel del aspecto"
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "skin.json has no name."
-msgstr ""
+msgstr "skin.json no tiene nombre."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "skin.json has version {shown}. This Coilbox reads version 1."
-msgstr ""
+msgstr "skin.json tiene la versión {shown}. Este Coilbox lee la versión 1."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "skin.json is not valid JSON. {detail}"
-msgstr ""
+msgstr "skin.json no es JSON válido. {detail}"
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "skin.json must hold a JSON object."
-msgstr ""
+msgstr "skin.json debe contener un objeto JSON."
 
 #: src/skins/github.ts
+#, fuzzy
 msgid "skin.zip is {size}, which is larger than a skin may be ({limit})."
-msgstr ""
+msgstr "skin.zip ocupa {size}, más de lo que puede ocupar un aspecto ({limit})."
 
 #: src/skins/index.ts
+#, fuzzy
 msgid "Skins"
-msgstr ""
+msgstr "Aspectos"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
@@ -52444,8 +52640,9 @@ msgstr "Estándar"
 
 #: src/skins/SkinsSettings.tsx
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "Standard Coilbox"
-msgstr ""
+msgstr "Coilbox estándar"
 
 #: src/runlite/meta.ts
 #, fuzzy
@@ -52482,8 +52679,9 @@ msgid "Star on GitHub"
 msgstr "Dar una estrella en GitHub"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
-msgstr ""
+msgstr "Centelleo de las estrellas, nebulosas y otros toques decorativos. El sonido tiene su propia página de ajustes."
 
 #: src/conquest/mapEditor/NewMapForm.tsx
 msgid "Starmap"
@@ -52591,8 +52789,9 @@ msgid "start campaign ''{campaignId}'' is not bundled. Put its export in .coilbo
 msgstr "la campaña inicial ''{campaignId}'' no está incluida. Pon su exportación en .coilbox/campaigns/ y usa el `id` de ese archivo"
 
 #: src/profile/start.ts
+#, fuzzy
 msgid "start campaign ''{campaignId}'' ships inside a game, not with this distribution. Players will not have it until its export is in .coilbox/campaigns/"
-msgstr ""
+msgstr "la campaña inicial \"{campaignId}\" viene dentro de un juego, no con esta distribución. Los jugadores no la tendrán hasta que su exportación esté en .coilbox/campaigns/"
 
 #: src/profile/start.ts
 #, fuzzy
@@ -52600,8 +52799,9 @@ msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "la campaña inicial ''{campaignTitle}'' no tiene misiones"
 
 #: src/profile/start.ts
+#, fuzzy
 msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
-msgstr ""
+msgstr "la campaña inicial \"{campaignTitle}\" no tiene ninguna misión lista"
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -52654,8 +52854,9 @@ msgid "Start mission"
 msgstr "Empezar misión"
 
 #: src/profile/start.ts
+#, fuzzy
 msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
-msgstr ""
+msgstr "la misión inicial \"{missionId}\" de la campaña \"{campaignTitle}\" no está lista, así que los jugadores no pueden abrirla"
 
 #: src/profile/start.ts
 #, fuzzy
@@ -52766,8 +52967,9 @@ msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenar
 msgstr "el escenario inicial ''{id}'' no está incluido. Pon su exportación en .coilbox/scenarios/ y usa el `id` de ese archivo"
 
 #: src/profile/start.ts
+#, fuzzy
 msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
-msgstr ""
+msgstr "el escenario inicial \"{scenarioName}\" no está listo, así que los jugadores no pueden jugarlo"
 
 #: src/profile/start.ts
 #, fuzzy
@@ -52910,8 +53112,9 @@ msgid "Starts {nextProjectName}."
 msgstr "Empieza {nextProjectName}."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Starts a distribution profile from how Coilbox is set up now. It is written to .coilbox/profile.json beside the app, and never overwrites a profile that is already there."
-msgstr ""
+msgstr "Crea un perfil de distribución a partir de cómo está configurado Coilbox ahora. Se escribe en .coilbox/profile.json junto a la aplicación y nunca sobrescribe un perfil que ya esté ahí."
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -53009,8 +53212,9 @@ msgid "Stats"
 msgstr "Estadísticas"
 
 #: src/components/ReleaseField.tsx
+#, fuzzy
 msgid "Status"
-msgstr ""
+msgstr "Estado"
 
 #: src/play/pages/components/GameChoiceOffer.tsx
 #, fuzzy
@@ -53263,8 +53467,9 @@ msgid "Stopping…"
 msgstr "Deteniendo…"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Stops ambient animation, such as the galaxy twinkle, scrolling panoramas, spinning map previews and result flourishes. Follow system uses your operating system's accessibility setting."
-msgstr ""
+msgstr "Detiene las animaciones ambientales, como el centelleo de la galaxia, las panorámicas en movimiento, los mapas giratorios de vista previa y los adornos de los resultados. Seguir al sistema usa el ajuste de accesibilidad de tu sistema operativo."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -53602,8 +53807,9 @@ msgid "System"
 msgstr "Sistema"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "System permission"
-msgstr ""
+msgstr "Permiso del sistema"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "TA's own"
@@ -54931,8 +55137,9 @@ msgstr "La dirección desde la que la unidad recibe menos daño, que es lo que h
 
 #: src/skins/SkinsSettings.tsx
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "The distribution's own look"
-msgstr ""
+msgstr "La apariencia propia de la distribución"
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 #, fuzzy
@@ -54945,8 +55152,9 @@ msgid "The download failed part way through."
 msgstr "La descarga falló a mitad."
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "The downloaded file was not the track the hub described, so it was thrown away."
-msgstr ""
+msgstr "El archivo descargado no era la pista que describía el hub, así que se descartó."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56038,8 +56246,9 @@ msgid "The hub did not accept your sign-in. Sign in again, then upload it again.
 msgstr "El hub no aceptó tu inicio de sesión. Inicia sesión de nuevo y vuelve a subirlo."
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
-msgstr ""
+msgstr "El hub no respondió con su lista de pistas. Vuelve a intentarlo dentro de un momento."
 
 #: src/hub/upload/messages.ts
 msgid "The hub did not keep it. Its check may have found the replay did not match what Coilbox read from it, and the hub does not say why."
@@ -56333,12 +56542,14 @@ msgid "The hub's check found the match stats do not match the analysis."
 msgstr ""
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "The hub's track is not a playable track of this match, so it was not kept."
-msgstr ""
+msgstr "La pista del hub no es una pista reproducible de esta partida, así que no se conservó."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "The image"
-msgstr ""
+msgstr "La imagen"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -56429,8 +56640,9 @@ msgid "The last was unit {id}, at {time}."
 msgstr ""
 
 #: src/skins/github.ts
+#, fuzzy
 msgid "The latest release of {repo} has no file named skin.zip, so there is no skin to add."
-msgstr ""
+msgstr "La última versión publicada de {repo} no tiene ningún archivo llamado skin.zip, así que no hay ningún aspecto que añadir."
 
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -56487,8 +56699,9 @@ msgid "The link carries a password for the battle, which is sent to this server 
 msgstr "El enlace lleva una contraseña de la partida, que se envía a este servidor cuando te unes."
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "The list of licences could not be read from the app. Installing coilbox again puts it back."
-msgstr ""
+msgstr "No se pudo leer la lista de licencias de la aplicación. Volver a instalar coilbox la recupera."
 
 #: src/account/index.ts
 #, fuzzy
@@ -57064,8 +57277,9 @@ msgid "the newest release archive"
 msgstr "el archivo comprimido de la versión publicada más reciente"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "The notices of its system libraries are in the AppImage, in <0>{noticesAt}</0>."
-msgstr ""
+msgstr "Los avisos de sus bibliotecas del sistema están en el AppImage, en <0>{noticesAt}</0>."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -57172,20 +57386,23 @@ msgid "The output folder {outDir} is not there, so the map is not compiled. Conn
 msgstr ""
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "The page background"
-msgstr ""
+msgstr "El fondo de la página"
 
 #: src/compat/staleReason.ts
 msgid "the palette its models take their colours from has changed"
 msgstr ""
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "The panel line"
-msgstr ""
+msgstr "La línea de panel"
 
 #: src/profile/CustomPage.tsx
+#, fuzzy
 msgid "The panel line <0>{line}</0> needs a height, such as <1>{line} 320</1>, because this page has other content."
-msgstr ""
+msgstr "La línea de panel <0>{line}</0> necesita una altura, como <1>{line} 320</1>, porque esta página tiene otro contenido."
 
 #: src/mapconv/problems.ts
 msgid "The patch {name} is far larger than the map."
@@ -57572,12 +57789,14 @@ msgid "The rules are grouped under Coilbox, so you can find and remove them in W
 msgstr "Las reglas se agrupan bajo Coilbox, así que puedes encontrarlas y quitarlas en el Firewall de Windows Defender cuando quieras."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "The Run page offers these as targets. A server needs an address, such as 127.0.0.1:8200."
-msgstr ""
+msgstr "La página Ejecutar ofrece estos como destinos. Un servidor necesita una dirección, como 127.0.0.1:8200."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "The Run page starts with these. You can still change them there for each run."
-msgstr ""
+msgstr "La página Ejecutar empieza con estos. Puedes cambiarlos ahí en cada ejecución."
 
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
@@ -57895,8 +58114,9 @@ msgid "The skeleton overlay could not be set up, so the match starts without it:
 msgstr "No se pudo configurar la superposición del esqueleto, así que la partida empieza sin ella: {skeletonProblem}"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "The skin you picked could not be used, so Coilbox started with its standard look."
-msgstr ""
+msgstr "No se pudo usar el aspecto que elegiste, así que Coilbox arrancó con su apariencia estándar."
 
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
@@ -58094,8 +58314,9 @@ msgid "the track cannot be read: {message}"
 msgstr "no se puede leer la pista: {message}"
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "The track could not be downloaded. Try again in a moment."
-msgstr ""
+msgstr "No se pudo descargar la pista. Vuelve a intentarlo dentro de un momento."
 
 #: src/content/replayTrack/fault.ts
 #, fuzzy
@@ -58564,8 +58785,9 @@ msgid "There is no file there."
 msgstr "No hay ningún archivo ahí."
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "There is no folder called {name} under .coilbox/skins/, so players start with the profile's own look."
-msgstr ""
+msgstr "No hay ninguna carpeta llamada {name} en .coilbox/skins/, así que los jugadores empiezan con la apariencia propia del perfil."
 
 #: src/downloads/downloadGame.ts
 msgid "There is no game name to download."
@@ -59399,8 +59621,9 @@ msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bi
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "This is not an http or https address."
-msgstr ""
+msgstr "Esta dirección no es http ni https."
 
 #: src/mapconv/outputFolder.ts
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
@@ -60385,8 +60608,9 @@ msgid "This setup pack was made by a newer version of coilbox."
 msgstr "Este paquete de configuración se creó con una versión más nueva de coilbox."
 
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "This skin could not be used"
-msgstr ""
+msgstr "No se pudo usar este aspecto"
 
 #: src/hub/api.ts
 msgid "This skin is no longer on the hub."
@@ -61404,8 +61628,9 @@ msgid "true or false"
 msgstr "verdadero o falso"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Try"
-msgstr ""
+msgstr "Probar"
 
 #: src/downloads/activityRows.ts
 #, fuzzy
@@ -61413,8 +61638,9 @@ msgid "Try {label}"
 msgstr "Probar {label}"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Try {name}"
-msgstr ""
+msgstr "Probar {name}"
 
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/content/pages/components/ModelReadFailed.tsx
@@ -61457,8 +61683,9 @@ msgid "Try with {chosenLabel}"
 msgstr "Probar con {chosenLabel}"
 
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "Trying {name}"
-msgstr ""
+msgstr "Probando {name}"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -61875,8 +62102,9 @@ msgid "Types to scatter"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "uberserver folder"
-msgstr ""
+msgstr "Carpeta de uberserver"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -61894,8 +62122,9 @@ msgid "uberserver gives the new account the same password as the account named b
 msgstr "uberserver da a la cuenta nueva la misma contraseña que la cuenta indicada abajo. Coilbox nunca ve esa contraseña, y aquí no hay nada que escribir para ella."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Uberserver guide"
-msgstr ""
+msgstr "Guía de uberserver"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -62884,12 +63113,14 @@ msgid "Up to 30 minutes"
 msgstr "Hasta 30 minutos"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Up to date with {releaseName}"
-msgstr ""
+msgstr "Actualizado a {releaseName}"
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Up to date. Last checked {lastCheckedText}"
-msgstr ""
+msgstr "Actualizado. Última comprobación: {lastCheckedText}"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
@@ -62917,8 +63148,9 @@ msgstr "Actualizar {first} +{others}"
 
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Update {name}"
-msgstr ""
+msgstr "Actualizar {name}"
 
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Update {name}?"
@@ -62985,8 +63217,9 @@ msgid "Update repo"
 msgstr "Actualizar repositorio"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Update skin"
-msgstr ""
+msgstr "Actualizar aspecto"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #, fuzzy
@@ -63057,12 +63290,14 @@ msgid "Updates"
 msgstr "Actualizaciones"
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Updates are off in development builds."
-msgstr ""
+msgstr "Las actualizaciones están desactivadas en las versiones de desarrollo."
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Updates for this build come from its distributor."
-msgstr ""
+msgstr "Las actualizaciones de esta versión las publica su distribuidor."
 
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Updating {name}…"
@@ -63345,8 +63580,9 @@ msgid "Used by {campaignNames}"
 msgstr "Usado por {campaignNames}"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Used by {usedBy}"
-msgstr ""
+msgstr "Lo usa {usedBy}"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -63424,8 +63660,9 @@ msgid "Username, IP or email to unban"
 msgstr "Nombre de usuario, IP o correo cuya expulsión levantar"
 
 #: src/uberstress/pages/RunPage.tsx
+#, fuzzy
 msgid "Uses the Bench and Database settings for uberstress. Uncheck to benchmark an external address."
-msgstr ""
+msgstr "Usa los ajustes Bench y Base de datos para uberstress. Desmárcalo para medir el rendimiento de una dirección externa."
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Uses whichever method the server is set to use."
@@ -63577,8 +63814,9 @@ msgid "Version {newVersion} available"
 msgstr "Versión {newVersion} disponible"
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Version {newVersion} available. Last checked {lastCheckedText}"
-msgstr ""
+msgstr "Versión {newVersion} disponible. Última comprobación: {lastCheckedText}"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -63586,8 +63824,9 @@ msgid "Version {nextVersion}"
 msgstr "Versión {nextVersion}"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Version {tag} is out."
-msgstr ""
+msgstr "Ya está disponible la versión {tag}."
 
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "Version {versions}"
@@ -63825,8 +64064,9 @@ msgid "Waiting"
 msgstr "En espera"
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
+#, fuzzy
 msgid "Waiting for a moderator to approve this claim."
-msgstr ""
+msgstr "A la espera de que un moderador apruebe esta reclamación."
 
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
@@ -64458,8 +64698,9 @@ msgid "What it builds with"
 msgstr "Con qué construye"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "What it cannot do"
-msgstr ""
+msgstr "Lo que no puede hacer"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -64467,8 +64708,9 @@ msgid "What it changes"
 msgstr "Qué cambia"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "What it contains"
-msgstr ""
+msgstr "Lo que contiene"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "What killed {name}"
@@ -64490,8 +64732,9 @@ msgid "What people will see first"
 msgstr "Lo que la gente verá primero"
 
 #: src/components/ReleaseField.tsx
+#, fuzzy
 msgid "What players see"
-msgstr ""
+msgstr "Lo que ven los jugadores"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "What replaces {name}"
@@ -64715,8 +64958,9 @@ msgid "When ChangeHeading is sent"
 msgstr "Cuando se envía ChangeHeading"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "When Coilbox starts, it logs back in to every account that was connected when it last closed. To connect one account every time, open that login and turn on Connect on startup there."
-msgstr ""
+msgstr "Al arrancar, Coilbox vuelve a iniciar sesión en todas las cuentas que estaban conectadas cuando se cerró. Para conectar siempre una cuenta, abre ese inicio de sesión y activa ahí Conectar al arrancar."
 
 #: src/content/pages/FoldersSection.tsx
 msgid "When coilbox starts, it looks for content folders if it has none yet, then reads the games and maps so the library opens quickly."
@@ -64728,8 +64972,9 @@ msgid "When collapsed, hide the sidebar and slide it out on hovering the left ed
 msgstr "Al contraerla, oculta la barra lateral y muéstrala al pasar el ratón por el borde izquierdo."
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "When the app is in the background"
-msgstr ""
+msgstr "Cuando la aplicación está en segundo plano"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -65896,8 +66141,9 @@ msgid "Wrote {modelsWritten} of {modelsFound} models into {0, plural, one {# she
 msgstr "Se escribieron {modelsWritten} de {modelsFound} modelos en {0, plural, one {# hoja} other {# hojas}}."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Wrote {path}. Restart Coilbox to load it."
-msgstr ""
+msgstr "Se escribió {path}. Reinicia Coilbox para cargarlo."
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote {splatCount} ground detail files to <0>{splatFolder}</0>"
@@ -66678,8 +66924,9 @@ msgid "Your start unit and unlocked units are all in {gameName}."
 msgstr "Tu unidad inicial y tus unidades desbloqueadas están todas en {gameName}."
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Your system plays this sound at its own volume, so Coilbox's volume does not change it. Muting all sound does turn it off."
-msgstr ""
+msgstr "Tu sistema reproduce este sonido a su propio volumen, así que el volumen de Coilbox no lo cambia. Silenciar todo el sonido sí lo desactiva."
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
