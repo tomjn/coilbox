@@ -29,7 +29,10 @@ export function ReleaseField({
             )
           }
           options={[
-            { value: "ready", label: t`Ready` },
+            {
+              value: "ready",
+              label: t({ message: "Ready", context: "release state" }),
+            },
             { value: "draft", label: t`Draft` },
             { value: "soon", label: t`Coming soon` },
           ]}

@@ -1192,7 +1192,8 @@ export default function SkirmishPage() {
                 running || !selectedGame || !selectedMap || !!dependencyBlock
               }
             >
-              <Swords className="size-4" /> <Trans>Host</Trans>
+              <Swords className="size-4" />{" "}
+              <Trans context="host a battle">Host</Trans>
             </Button>
             <Button onClick={() => onStart()} disabled={!canStart}>
               <Play className="size-4 fill-current" />{" "}

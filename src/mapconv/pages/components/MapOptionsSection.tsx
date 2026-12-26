@@ -175,7 +175,7 @@ function OptionFields({
   return (
     <div className="space-y-2">
       <CommitField
-        label={t`Key`}
+        label={t({ message: "Key", context: "map option" })}
         inputMode="text"
         value={option.key}
         onCommit={(value) => set({ key: cleanKey(value) })}

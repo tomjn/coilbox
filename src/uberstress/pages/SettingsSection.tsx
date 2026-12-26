@@ -307,7 +307,10 @@ export default function UberstressSettings() {
               className="w-56 font-mono text-xs"
             />
           </SettingRow>
-          <SettingRow id="uberstress-db-host" label={t`Host`}>
+          <SettingRow
+            id="uberstress-db-host"
+            label={t({ message: "Host", context: "server address" })}
+          >
             <Input
               id="uberstress-db-host"
               value={cfg.bench.db.host}

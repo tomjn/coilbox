@@ -504,7 +504,9 @@ function ActionTimeline({
             onClick={togglePlay}
           >
             {showsPlaying ? <Pause size={14} /> : <Play size={14} />}
-            {showsPlaying ? t`Pause` : t`Play`}
+            {showsPlaying
+              ? t`Pause`
+              : t({ message: "Play", context: "play back" })}
           </Button>
           <div className="flex items-center gap-2">
             <Label htmlFor="timeline-loop" className="text-xs font-medium">

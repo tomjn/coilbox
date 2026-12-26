@@ -137,7 +137,7 @@ function SphereFields({ shape, onChange }: Props) {
     { name: "radiusY", label: whole ? t`Radius Y` : t`Height` },
     { name: "radiusZ", label: t`Radius Z` },
     { name: "rings", label: t`Rings` },
-    { name: "sides", label: t`Sides` },
+    { name: "sides", label: t({ message: "Sides", context: "of a shape" }) },
   ];
 
   return (
@@ -262,11 +262,14 @@ function RoundFields({ shape, onChange }: Props) {
     ...(numbers.top === undefined
       ? []
       : [{ name: "top" as const, label: t`Top radius` }]),
-    { name: "length", label: cone ? t`Height` : t`Length` },
+    {
+      name: "length",
+      label: cone ? t`Height` : t({ message: "Length", context: "of a shape" }),
+    },
     ...(numbers.wall === undefined
       ? []
       : [{ name: "wall" as const, label: t`Wall` }]),
-    { name: "sides", label: t`Sides` },
+    { name: "sides", label: t({ message: "Sides", context: "of a shape" }) },
   ];
 
   return (

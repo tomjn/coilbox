@@ -1741,7 +1741,10 @@ function ServerFields({
         />
       </Field>
       <div className="grid grid-cols-3 gap-2">
-        <Field label={t`Host`} className="col-span-2">
+        <Field
+          label={t({ message: "Host", context: "server address" })}
+          className="col-span-2"
+        >
           <Input
             value={s.host}
             onChange={(e) => onChange({ host: e.target.value })}

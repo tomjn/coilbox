@@ -172,7 +172,9 @@ export function ReplayBattles({ info }: { info: DemoInfo }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-medium">{t`Battles`}</h2>
+      <h2 className="text-sm font-medium">
+        {t({ message: "Battles", context: "fights in a match" })}
+      </h2>
       {body()}
     </section>
   );

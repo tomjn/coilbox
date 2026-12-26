@@ -92,7 +92,7 @@ export function UnitStatsTable({
                 <Trans>Damage</Trans>
               </TableHead>
               <TableHead>
-                <Trans>Reload</Trans>
+                <Trans context="weapon">Reload</Trans>
               </TableHead>
               <TableHead>
                 <Trans>Range</Trans>

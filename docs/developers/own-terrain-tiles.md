@@ -45,6 +45,7 @@ The code is in `src/mapconv/ownTiles/`.
 | File | What it decides |
 |---|---|
 | `pieces.ts` | Which pieces there are, their names and their bare patches |
+| `names.ts` | The names in the app's language. The set and the map projects store the English ones, so a new piece needs an entry here |
 | `shape.ts` | The heights of each kind of piece, and where its rock, ramps, worn earth and beaches are |
 | `paint.ts` | Which material each pixel is, and the colours of the materials |
 | `marks.ts` | How a blade of grass, a stone and a slab are drawn |

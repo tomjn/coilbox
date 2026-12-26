@@ -399,7 +399,11 @@ const RUN_NODE_KINDS: {
   label: MessageDescriptor;
   color: string;
 }[] = [
-  { type: "start", label: msg`Start`, color: "#e5e5e5" },
+  {
+    type: "start",
+    label: msg({ message: "Start", context: "starting place" }),
+    color: "#e5e5e5",
+  },
   { type: "battle", label: msg`Battle`, color: "#2f7dff" },
   { type: "elite", label: msg`Elite`, color: "#ffb300" },
   { type: "event", label: msg`Event`, color: "#a855f7" },

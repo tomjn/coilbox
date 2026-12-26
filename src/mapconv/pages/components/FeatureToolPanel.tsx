@@ -157,7 +157,7 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
         }}
       >
         <ToggleGroupItem value="place" className={WAY}>
-          <Trans>Place</Trans>
+          <Trans context="put in place">Place</Trans>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="scatter"

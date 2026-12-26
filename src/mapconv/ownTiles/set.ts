@@ -7,10 +7,10 @@
 import { strToU8, zipSync, zlibSync } from "fflate";
 import type { SideKind } from "./field";
 import { type Painted, paint } from "./paint";
-import type { Piece } from "./pieces";
+import { type Piece, SET_ID, SET_NAME } from "./pieces";
 import { BED, LOW, type Shape, shapeOf } from "./shape";
 
-export const SET_ID = "coilbox-temperate";
+export { SET_ID };
 /** The file that makes a folder a tile set. */
 export const SET_FILE = "tileset.json";
 /** What the tray shows as the licence. `LICENCE.txt` beside this file has its text. */
@@ -132,7 +132,7 @@ export function tileSet(pieces: readonly Piece[]) {
   return {
     version: 1,
     id: SET_ID,
-    name: "Temperate",
+    name: SET_NAME,
     tiles: pieces.map((piece) => {
       const { sides } = shapeOfPiece(piece);
       // Low ground, also for a piece with more high ground along its sides, so that tiles

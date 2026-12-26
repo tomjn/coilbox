@@ -84,9 +84,13 @@ export function useMatchStatsFile(gameId: string | null) {
   }, [gameId, asked]);
 
   const current = gameId !== null && settled?.gameId === gameId;
+  const unavailable = current ? settled.answer?.unavailable : null;
   return {
     stats: current ? (settled.answer?.stats ?? null) : null,
-    unavailable: current ? (settled.answer?.unavailable ?? null) : null,
+    // Translated when it is shown, so it follows a change of language.
+    unavailable: unavailable
+      ? { ...unavailable, message: describeError(unavailable.message) }
+      : null,
     loading: gameId !== null && !current,
     error: current ? settled.error : null,
   };

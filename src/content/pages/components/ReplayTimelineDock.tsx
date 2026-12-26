@@ -526,12 +526,22 @@ function Transport() {
           )}
         </Button>
       </Tip>
-      <Tip label={playingForward ? tr`Pause` : tr`Play`}>
+      <Tip
+        label={
+          playingForward
+            ? tr`Pause`
+            : tr({ message: "Play", context: "play back" })
+        }
+      >
         <Button
           type="button"
           size="icon"
           className="size-8 rounded-full"
-          aria-label={playingForward ? tr`Pause` : tr`Play`}
+          aria-label={
+            playingForward
+              ? tr`Pause`
+              : tr({ message: "Play", context: "play back" })
+          }
           onClick={() => (playingForward ? playback.pause() : playback.play(1))}
         >
           {playingForward ? (
@@ -883,7 +893,7 @@ export function ReplayTimelineDock({
             ))}
             {battlesShown && (
               <span id={`${labelId}-battles`} className="flex h-5 items-center">
-                {tr`Battles`}
+                {tr({ message: "Battles", context: "fights in a match" })}
               </span>
             )}
             {stallsShown && stalls && (

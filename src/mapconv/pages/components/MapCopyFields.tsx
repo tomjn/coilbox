@@ -69,7 +69,7 @@ function CopyFields<S extends Side>({
     <fieldset className="space-y-3">
       <legend className="mb-1.5 text-sm font-medium">{legend}</legend>
       <div className="grid grid-cols-2 items-start gap-3">
-        <Field label={t`Side`}>
+        <Field label={t({ message: "Side", context: "side of a map" })}>
           <OptionSelect
             value={value.side ?? "none"}
             onValueChange={(next) =>

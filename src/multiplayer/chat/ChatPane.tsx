@@ -128,7 +128,11 @@ const FORMAT_BUTTONS: {
   { format: "bold", label: msg`Bold`, Icon: Bold },
   { format: "italic", label: msg`Italic`, Icon: Italic },
   { format: "strike", label: msg`Strikethrough`, Icon: Strikethrough },
-  { format: "code", label: msg`Code`, Icon: Code },
+  {
+    format: "code",
+    label: msg({ message: "Code", context: "text style" }),
+    Icon: Code,
+  },
   { format: "quote", label: msg`Quote`, Icon: TextQuote },
   { format: "bullet", label: msg`Bullet list`, Icon: List },
 ];
@@ -644,7 +648,11 @@ export function ChatPane({
                             "rejoined",
                             t`rejoined`,
                           )}
-                          {noticePart(summary.left, "left", t`left`)}
+                          {noticePart(
+                            summary.left,
+                            "left",
+                            t({ message: "left", context: "left the channel" }),
+                          )}
                           {noticePart(
                             summary.passedThrough,
                             "passedThrough",
@@ -684,7 +692,10 @@ export function ChatPane({
                                 ? t`joined`
                                 : m.text
                                   ? t`left: ${leaveReason}`
-                                  : t`left`}
+                                  : t({
+                                      message: "left",
+                                      context: "left the channel",
+                                    })}
                             </>
                           )}
                         </NoticeLine>

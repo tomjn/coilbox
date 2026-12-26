@@ -2724,7 +2724,7 @@ msgstr "{count, plural, other {# 分钟}}"
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #, fuzzy
 msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
-msgstr "{count, plural, other {有 # 个任务的状态不是“准备”。它们在导出的文件中，较旧版本的 coilbox 会将其显示为普通任务。}}"
+msgstr "{count, plural, other {有 # 个任务的状态不是“已就绪”。它们在导出的文件中，较旧版本的 coilbox 会将其显示为普通任务。}}"
 
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
@@ -15192,14 +15192,19 @@ msgstr "战斗"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
-#: src/multiplayer/battle/BattleOptionsDrawer.tsx
-#: src/multiplayer/chat/ConversationSidebar.tsx
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "Battle"
 msgstr "战斗"
+
+#: src/multiplayer/battle/BattleOptionsDrawer.tsx
+#: src/multiplayer/chat/ConversationSidebar.tsx
+#, fuzzy
+msgctxt "lobby"
+msgid "Battle"
+msgstr "对局"
 
 #. placeholder {0}: currentBattle.id
 #: src/multiplayer/chat/ConversationSidebar.tsx
@@ -15313,14 +15318,19 @@ msgstr "战斗音量"
 msgid "Battlefield"
 msgstr "战场"
 
-#: src/content/pages/components/ReplayBattles.tsx
-#: src/content/pages/components/ReplayPanel.tsx
-#: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/multiplayer/index.tsx
 #: src/multiplayer/pages/BattlesPage.tsx
 #, fuzzy
 msgid "Battles"
 msgstr "对局"
+
+#: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
+msgctxt "fights in a match"
+msgid "Battles"
+msgstr "战斗"
 
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
@@ -16008,10 +16018,15 @@ msgid "box"
 msgstr "矩形区域"
 
 #: src/lego/collisionVolume.ts
-#: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Box"
 msgstr "长方体"
+
+#: src/scenario/pages/components/modes.tsx
+#, fuzzy
+msgctxt "zone on a map"
+msgid "Box"
+msgstr "矩形"
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
@@ -16478,17 +16493,27 @@ msgid "Builders, factories, sensors and transports"
 msgstr "建造单位、工厂、传感器和运输单位"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
-#: src/content/pages/components/CompatMode.tsx
 #: src/lego/buildingPlans.ts
-#: src/lego/pages/components/TextureBuilderPanel.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
-#: src/multiplayer/battle/compatBattle.ts
-#: src/multiplayer/battles/HostCompatChoice.tsx
-#: src/scenario/pages/components/RestrictionPanel.tsx
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Building"
 msgstr "建筑"
+
+#: src/content/pages/components/CompatMode.tsx
+#: src/lego/pages/components/TextureBuilderPanel.tsx
+#: src/multiplayer/battle/compatBattle.ts
+#: src/multiplayer/battles/HostCompatChoice.tsx
+#, fuzzy
+msgctxt "in progress"
+msgid "Building"
+msgstr "构建中"
+
+#: src/scenario/pages/components/RestrictionPanel.tsx
+#, fuzzy
+msgctxt "what teams may build"
+msgid "Building"
+msgstr "建造"
 
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
@@ -18724,6 +18749,26 @@ msgstr "点击两个点进行测量，或拖动端点移动。按 {stopKey} 退�
 msgid "Client agent"
 msgstr "客户端代理"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff with a ramp"
+msgstr "带坡道的悬崖"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, inner corner"
+msgstr "悬崖（内角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, outer corner"
+msgstr "悬崖（外角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, straight"
+msgstr "悬崖（直）"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Climb and descent speed"
@@ -18923,6 +18968,26 @@ msgstr "共同玩家"
 msgid "Coast"
 msgstr "海岸"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, bay"
+msgstr "海岸（海湾）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, headland"
+msgstr "海岸（岬角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, straight"
+msgstr "海岸（直）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, two opposite corners"
+msgstr "海岸（两个对角）"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "COB identifier"
@@ -18935,10 +19000,15 @@ msgid "COB tools"
 msgstr "COB 工具"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
-#: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgid "Code"
 msgstr "验证码"
+
+#: src/multiplayer/chat/ChatPane.tsx
+#, fuzzy
+msgctxt "text style"
+msgid "Code"
+msgstr "代码"
 
 #: src/general/pages/LicencesPage.tsx
 #, fuzzy
@@ -19990,10 +20060,15 @@ msgstr "即将推出"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
-#: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "Command"
 msgstr "指挥"
+
+#: src/uberstress/pages/HistoryPage.tsx
+#, fuzzy
+msgctxt "sent to a server"
+msgid "Command"
+msgstr "命令"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -21861,6 +21936,11 @@ msgstr "坠毁阻力"
 msgid "Crash effects"
 msgstr "坠毁效果"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Crater"
+msgstr "环形坑"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -23255,8 +23335,13 @@ msgstr "仓库"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
+msgid "Depth"
+msgstr "深度"
+
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
+msgctxt "progress in a Warpath run"
 msgid "Depth"
 msgstr "深度"
 
@@ -28146,12 +28231,17 @@ msgstr "前轮转向"
 msgid "Fuchsia"
 msgstr "紫红"
 
-#: src/content/engineSettingText.ts
-#: src/lego/pages/components/ScanSkeletons.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Full"
 msgstr "已满"
+
+#: src/content/engineSettingText.ts
+#: src/lego/pages/components/ScanSkeletons.tsx
+#, fuzzy
+msgctxt "complete"
+msgid "Full"
+msgstr "完整"
 
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
@@ -29875,6 +29965,11 @@ msgstr "高亮词"
 msgid "Highlights"
 msgstr "精彩时刻"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Hill"
+msgstr "山丘"
+
 #: src/multiplayer/admin/ChannelsSection.tsx
 #: src/uberstress/index.ts
 #, fuzzy
@@ -30158,12 +30253,22 @@ msgstr "追踪目标"
 msgid "Horizontal"
 msgstr "水平"
 
-#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/multiplayer/battle/MemberRow.tsx
+#, fuzzy
+msgid "Host"
+msgstr "主机"
+
 #: src/play/pages/SkirmishPage.tsx
+#, fuzzy
+msgctxt "host a battle"
+msgid "Host"
+msgstr "创建房间"
+
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
+msgctxt "server address"
 msgid "Host"
 msgstr "主机"
 
@@ -32720,10 +32825,15 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "已保留，因为它们在上次导出后有改动："
 
 #: src/lego/pages/components/TimelineTab.tsx
-#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Key"
 msgstr "关键帧"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
+msgctxt "map option"
+msgid "Key"
+msgstr "键"
 
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
@@ -33452,10 +33562,15 @@ msgid "Leaves tracks"
 msgstr "留下履带痕迹"
 
 #: src/lego/connectors.ts
-#: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgid "left"
 msgstr "左"
+
+#: src/multiplayer/chat/ChatPane.tsx
+#, fuzzy
+msgctxt "left the channel"
+msgid "left"
+msgstr "离开了"
 
 #: src/lego/pivot.ts
 #, fuzzy
@@ -33566,9 +33681,14 @@ msgid "length"
 msgstr "长度"
 
 #: src/hub/preview.ts
-#: src/lego/pages/components/ShapeFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
+msgid "Length"
+msgstr "长度"
+
+#: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgctxt "of a shape"
 msgid "Length"
 msgstr "长度"
 
@@ -33634,10 +33754,16 @@ msgstr "等级 {n}"
 msgid "Level area"
 msgstr "平整区域"
 
+#: src/mapconv/ownTiles/names.ts
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Level ground"
 msgstr "平坦地面"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Level ground, small"
+msgstr "平坦地面（小）"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -36137,10 +36263,15 @@ msgid "Mip levels"
 msgstr "Mip 层级"
 
 #: src/lego/pages/BuilderPage.tsx
-#: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "Mirror"
 msgstr "翻转"
+
+#: src/mapconv/pages/components/MetalFigures.tsx
+#, fuzzy
+msgctxt "kind of mirroring"
+msgid "Mirror"
+msgstr "镜像"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -42230,12 +42361,17 @@ msgstr "操作码"
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/ProjectsPage.tsx
-#: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
 msgid "Open"
 msgstr "打开"
+
+#: src/multiplayer/battles/BattleList.tsx
+#, fuzzy
+msgctxt "battles to join"
+msgid "Open"
+msgstr "开放"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -42540,6 +42676,11 @@ msgstr "在我的路由器上开放端口"
 msgid "Open protocol console"
 msgstr "打开协议控制台"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Open sea"
+msgstr "开阔海面"
+
 #: src/home/continue.ts
 #, fuzzy
 msgid "Open setup"
@@ -42725,10 +42866,15 @@ msgid "Opened with {opening}"
 msgstr "开局：{opening}"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
-#: src/lego/animPresets.ts
 #, fuzzy
 msgid "Opening"
 msgstr "开局"
+
+#: src/lego/animPresets.ts
+#, fuzzy
+msgctxt "door"
+msgid "Opening"
+msgstr "开启"
 
 #: src/deeplink/parse.ts
 #, fuzzy
@@ -43334,12 +43480,17 @@ msgid "Pack for tweak slots"
 msgstr "打包到调整槽位"
 
 #: src/content/pages/components/GameVersionsTab.tsx
-#: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/routes.ts
 #, fuzzy
 msgid "Package"
 msgstr "包"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
+msgctxt "package a map"
+msgid "Package"
+msgstr "打包"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #, fuzzy
@@ -44293,11 +44444,16 @@ msgid "Pivot point"
 msgstr "枢轴点"
 
 #: src/content/pages/components/MapRecords.tsx
-#: src/lego/pages/components/DetailPanel.tsx
-#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Place"
 msgstr "地点"
+
+#: src/lego/pages/components/DetailPanel.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
+msgctxt "put in place"
+msgid "Place"
+msgstr "放置"
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
@@ -44428,6 +44584,16 @@ msgstr "正在种植森林…"
 msgid "Plants"
 msgstr "植物"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Plateau with one ramp"
+msgstr "带一个坡道的高地"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Plateau with two ramps"
+msgstr "带两个坡道的高地"
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
 msgid "Plates"
@@ -44439,18 +44605,23 @@ msgstr "板片"
 #: src/content/pages/components/GameHeader.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
-#: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/components/AnimationPanel.tsx
-#: src/lego/pages/components/TimelineTab.tsx
 #: src/onboarding/pages/AppearancePage.tsx
 #: src/operations/index.ts
-#: src/placement/SurfaceBars.tsx
 #: src/play/index.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
 msgid "Play"
 msgstr "游玩"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/lego/pages/components/AnimationPanel.tsx
+#: src/lego/pages/components/TimelineTab.tsx
+#: src/placement/SurfaceBars.tsx
+#, fuzzy
+msgctxt "play back"
+msgid "Play"
+msgstr "播放"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
@@ -44928,6 +45099,11 @@ msgstr "点伤害"
 #, fuzzy
 msgid "Points the build arm at whatever the unit is building and holds it there until the job stops. A builder only."
 msgstr "将建造臂指向单位正在建造的东西，并保持到工作停止。仅限建造单位。"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Pond"
+msgstr "池塘"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -45973,13 +46149,18 @@ msgstr "抬高墙"
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr "提高版本会更改引擎识别此地图的名称。仍在使用旧版本的房间在重新选择地图之前找不到新版本。"
 
-#: src/placement/TerrainControls.tsx
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Ramp"
 msgstr "逐步加压"
+
+#: src/placement/TerrainControls.tsx
+#, fuzzy
+msgctxt "shape of the ground"
+msgid "Ramp"
+msgstr "斜坡"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -46801,7 +46982,6 @@ msgstr "读取中。"
 msgid "Reading…"
 msgstr "读取中…"
 
-#: src/components/ReleaseField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battle/MemberRow.tsx
@@ -46809,6 +46989,12 @@ msgstr "读取中…"
 #, fuzzy
 msgid "Ready"
 msgstr "准备"
+
+#: src/components/ReleaseField.tsx
+#, fuzzy
+msgctxt "release state"
+msgid "Ready"
+msgstr "已就绪"
 
 #: src/home/continue.ts
 #, fuzzy
@@ -47356,7 +47542,6 @@ msgstr "相关"
 msgid "Relief"
 msgstr "地形起伏"
 
-#: src/content/pages/components/UnitStatsTable.tsx
 #: src/general/ErrorBoundary.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/lego/pages/components/TexturePicker.tsx
@@ -47366,6 +47551,12 @@ msgstr "地形起伏"
 #, fuzzy
 msgid "Reload"
 msgstr "重新加载"
+
+#: src/content/pages/components/UnitStatsTable.tsx
+#, fuzzy
+msgctxt "weapon"
+msgid "Reload"
+msgstr "装填"
 
 #: src/skins/SkinsSettings.tsx
 #, fuzzy
@@ -48988,6 +49179,11 @@ msgstr "重写中…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "RGB 颜色，队伍颜色遮罩存放在其 alpha 通道中。这是 <0>{colourName}</0>，即单位涂装所用的颜色。"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Ridge"
+msgstr "山脊"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -49005,26 +49201,66 @@ msgstr "右键拖动"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
-#: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
 msgid "Ring"
 msgstr "环形"
+
+#: src/multiplayer/battle/MemberRow.tsx
+#, fuzzy
+msgctxt "alert a player"
+msgid "Ring"
+msgstr "提醒"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
 msgid "Ring unready"
 msgstr "提醒未准备的玩家"
 
-#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Rings"
 msgstr "环数"
 
+#: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
+msgctxt "ranges on a map"
+msgid "Rings"
+msgstr "范围圈"
+
 #: src/lego/sphereShape.ts
 #, fuzzy
 msgid "Rings must be a whole number, 2 or more."
 msgstr "环数必须是 2 或以上的整数。"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, bend"
+msgstr "河流（弯道）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, ford"
+msgstr "河流（浅滩）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, fork"
+msgstr "河流（分叉）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, mouth"
+msgstr "河流（入海口）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, spring"
+msgstr "河流（源头）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, straight"
+msgstr "河流（直）"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
 #, fuzzy
@@ -49042,10 +49278,15 @@ msgid "Roam"
 msgstr "自由行动"
 
 #: src/lego/animPresets.ts
-#: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
 msgid "Rock"
 msgstr "摇晃"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
+msgctxt "ground texture"
+msgid "Rock"
+msgstr "岩石"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
@@ -52686,7 +52927,6 @@ msgstr "建造停止时关闭舱门，只播放一次的动作不会再回到静
 #: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
-#: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Side"
 msgstr "阵营"
@@ -52697,6 +52937,12 @@ msgstr "阵营"
 msgctxt "camera angle"
 msgid "Side"
 msgstr "侧面"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
+msgctxt "side of a map"
+msgid "Side"
+msgstr "边"
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -52751,11 +52997,16 @@ msgstr "以弹出菜单显示侧边栏"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/GameDetailPage.tsx
-#: src/lego/pages/components/ShapeFields.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
 msgid "Sides"
 msgstr "阵营"
+
+#: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgctxt "of a shape"
+msgid "Sides"
+msgstr "边数"
 
 #: src/content/pages/components/ReplaySideBars.tsx
 #, fuzzy
@@ -53173,21 +53424,51 @@ msgstr "滑动容差"
 msgid "Sliding on the face, offset {slidBy}, in steps of {steppedBy}. Hold Alt to place freely and detach"
 msgstr "在面上滑动，偏移 {slidBy}，步长 {steppedBy}。按住 Alt 可自由放置并断开"
 
-#: src/lego/environment.ts
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Slope"
 msgstr "坡度"
+
+#: src/lego/environment.ts
+#, fuzzy
+msgctxt "hill"
+msgid "Slope"
+msgstr "山坡"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Slope direction"
 msgstr "坡向"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope into cliff"
+msgstr "斜坡过渡到悬崖"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "坡度平滑"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, inner corner"
+msgstr "斜坡（内角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, outer corner"
+msgstr "斜坡（外角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, straight"
+msgstr "斜坡（直）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, two opposite corners"
+msgstr "斜坡（两个对角）"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -54039,15 +54320,20 @@ msgstr "星图"
 #: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
-#: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
-#: src/mapconv/pages/components/MetalFigures.tsx
 #: src/multiplayer/battle/startButtonLabel.ts
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
 msgid "Start"
 msgstr "开始"
+
+#: src/hub/pages/components/ItemPreview.tsx
+#: src/mapconv/pages/components/MetalFigures.tsx
+#, fuzzy
+msgctxt "starting place"
+msgid "Start"
+msgstr "起点"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -55304,10 +55590,15 @@ msgstr "接管此脚本即可编辑。之后单位会保留你的版本，导出
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/components/PlayerNamedStarts.tsx
-#: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Taken"
 msgstr "已占用"
+
+#: src/runlite/galaxyAdapter.ts
+#, fuzzy
+msgctxt "captured"
+msgid "Taken"
+msgstr "已占领"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -55598,6 +55889,7 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "命令任务中的某个单位建造东西，可以在某个位置建造，或加入工厂队列。"
 
 #: src/conquest/planets.ts
+#: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Temperate"
 msgstr "温带"
@@ -56115,13 +56407,13 @@ msgstr "每隔 {periodSec} 秒，每条线的已完成且存活的单位的{reso
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "The <0>mapcompile</0> sidecar was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
-msgstr "未找到 <0>mapcompile</0> sidecar。请捆绑 SpringMapConvNG 或设置 <1>MAPCONV_MAPCOMPILE_SIDECAR</1>。"
+msgid "The <0>mapcompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
+msgstr "未找到 <0>mapcompile</0>。请捆绑 SpringMapConvNG 或设置 <1>MAPCONV_MAPCOMPILE_SIDECAR</1>。"
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
-msgid "The <0>mapdecompile</0> sidecar was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
-msgstr "未找到 <0>mapdecompile</0> sidecar。请捆绑 SpringMapConvNG 或设置 <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>。"
+msgid "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
+msgstr "未找到 <0>mapdecompile</0>。请捆绑 SpringMapConvNG 或设置 <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>。"
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy
@@ -56167,6 +56459,11 @@ msgstr "分析和录制"
 #, fuzzy
 msgid "The analysis and recording could not be run."
 msgstr "无法运行分析和录制。"
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "The analysis did not reproduce the match."
+msgstr "分析未能重现此对局。"
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -56829,6 +57126,11 @@ msgstr "引擎没有为这次运行写入日志，所以它在那之前就停止
 #, fuzzy
 msgid "The engine wrote none for it. Either the recording was abandoned, or the match ended without its statistics ever being written."
 msgstr "引擎没有为它写入任何统计。要么录制被放弃了，要么对局结束时从未写入统计。"
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "The engine's list of unit definitions for this analysis is not kept."
+msgstr "未保留此分析所用的引擎单位定义列表。"
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -61921,6 +62223,11 @@ msgstr "此回放没有说明录制它的引擎。"
 msgid "This replay has a recorded track."
 msgstr "此回放有录制轨道。"
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no current track."
+msgstr "此回放没有最新的录制轨道。"
+
 #: src/content/pages/components/SendReplayToHub.tsx
 #, fuzzy
 msgid "This replay has no game ID, so the hub cannot take it."
@@ -61946,6 +62253,16 @@ msgstr "此回放没有可重新挑战的在座玩家。"
 #, fuzzy
 msgid "This replay has no statistics."
 msgstr "此回放没有统计数据。"
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no stored analysis."
+msgstr "此回放没有已保存的分析。"
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no stored events."
+msgstr "此回放没有已保存的事件。"
 
 #: src/content/replayEventLayers.ts
 #, fuzzy
@@ -62181,7 +62498,7 @@ msgstr "此场景大小为 {size}，超过了分享码能承载的 {limit}。{be
 #: src/hub/publish.ts
 #, fuzzy
 msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
-msgstr "此场景未标记为“准备”。请先将其设为“准备”再分享。"
+msgstr "此场景未标记为“已就绪”。请先将其设为“已就绪”再分享。"
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy
@@ -65683,8 +66000,13 @@ msgstr "来自游戏文件的视频"
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/matchStatsImage.ts
 #: src/lego/pages/components/ShortcutSheet.tsx
+#, fuzzy
+msgid "View"
+msgstr "视图"
+
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
+msgctxt "look at a run"
 msgid "View"
 msgstr "查看"
 
@@ -65974,10 +66296,15 @@ msgid "walker"
 msgstr "步行"
 
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/placement/TerrainControls.tsx
 #, fuzzy
 msgid "Wall"
 msgstr "壁厚"
+
+#: src/placement/TerrainControls.tsx
+#, fuzzy
+msgctxt "shape of the ground"
+msgid "Wall"
+msgstr "墙"
 
 #: src/lego/roundShape.ts
 #, fuzzy

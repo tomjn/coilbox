@@ -7,6 +7,8 @@
  * callbacks the page gives it, so a gesture is sent to the page as the real hook sends
  * it. The hook has a test of its own.
  */
+import { i18n } from "@lingui/core";
+import { generateMessageId } from "@lingui/message-utils/generateMessageId";
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
@@ -20,6 +22,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { messages as german } from "../../locales/de/messages.po";
 import type {
   CutSeen,
   Inspection,
@@ -542,6 +545,63 @@ describe("the tray", () => {
       panel().getByRole<HTMLInputElement>("textbox", { name: "Search tiles" })
         .value,
     ).toBe("lake");
+  });
+
+  it("shows and finds coilbox's own tiles by German names, and stores the same", async () => {
+    // Only these, so the rest of the page can be found by its English words.
+    const words = ["Level ground", "Cliff, straight", "Temperate"];
+    const ids = words.map((word) => generateMessageId(word));
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: Object.fromEntries(ids.map((id) => [id, german[id]])),
+    });
+    try {
+      const level = info("level-1", 256, { name: "Level ground 1" });
+      const cliff = info("cliff-1", 512, { name: "Cliff, straight 1" });
+      const set = {
+        id: "coilbox-temperate",
+        name: "Temperate",
+        tiles: [level, cliff],
+      };
+      // A project from before the names were translated.
+      const old = { ...placed("t1", "level-1", 0), set: set.id };
+      m.doc = { version: 1, metalSpots: [], tiles: [old] };
+      m.installed = [{ id: set.id, bundled: true, set }];
+      m.project = [{ id: set.id, set, damaged: {} }];
+      m.copy.mockResolvedValue({ tile: cliff, markPictures: {} });
+      await setup();
+      const names = () =>
+        panel()
+          .queryAllByRole("listitem")
+          .map((li) => li.textContent);
+      await waitFor(() =>
+        expect(names()).toEqual(["Ebener Boden 1", "Klippe, gerade 1"]),
+      );
+      expect(
+        panel().getByRole("combobox", { name: "Tile set" }).textContent,
+      ).toBe("Gemäßigt");
+      fireEvent.change(panel().getByRole("textbox", { name: "Search tiles" }), {
+        target: { value: "klippe" },
+      });
+      expect(names()).toEqual(["Klippe, gerade 1"]);
+
+      await pick("Klippe, gerade 1");
+      await placeAt(768, 128);
+      await waitFor(() =>
+        expect(savedTiles()).toEqual([
+          ["level-1", 0, 0],
+          ["cliff-1", 512, 0],
+        ]),
+      );
+      expect(saved()?.tiles?.[0]).toEqual(old);
+      expect(m.saved.join()).not.toMatch(/Klippe|Ebener/);
+      expect(JSON.stringify(m.copy.mock.calls)).not.toMatch(/Klippe/);
+      await putDown();
+      await gesture((e) => e.onSelect(["t1"]));
+      expect(await panel().findByText("Ebener Boden 1")).toBeTruthy();
+    } finally {
+      i18n.loadAndActivate({ locale: "en", messages: {} });
+    }
   });
 
   it("asks before a set is removed", async () => {

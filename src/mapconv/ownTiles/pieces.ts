@@ -2,9 +2,12 @@
 
 import type { Kind } from "./shape";
 
+export const SET_ID = "coilbox-temperate";
+export const SET_NAME = "Temperate";
+
 export interface Piece {
   id: string;
-  /** What the tray shows and searches. */
+  /** In English, as the set stores it. `names.ts` has it in the app's language. */
   name: string;
   kind: Kind;
   size: number;

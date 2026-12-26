@@ -142,7 +142,7 @@ export const GROUND_SURFACES: GroundSurface[] = [
   {
     id: "slope",
     get label() {
-      return t`Slope`;
+      return t({ message: "Slope", context: "hill" });
     },
     get hint() {
       return t`A hill rising ahead of the unit.`;
