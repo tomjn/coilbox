@@ -82,6 +82,7 @@ vi.mock("@/scenario/scenarios", () => ({
 vi.mock("@/play/presets", () => ({
   useSkirmishPresets: () => ({ presets: [] }),
 }));
+vi.mock("../../general/display", () => ({ useReduceMotion: () => true }));
 vi.mock("@/play/config", () => ({ usePreferredTarget: () => ({}) }));
 vi.mock("@/content/config", () => ({
   useUnitsyncThumbnails: () => ({ thumbs: new Map() }),
