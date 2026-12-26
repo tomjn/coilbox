@@ -25,7 +25,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use coilbox_lobby_protocol::{Delta, LobbyState, LoginMode, LoginPhase};
+use coilbox_lobby_protocol::{redact_json, Delta, Direction, LobbyState, LoginMode, LoginPhase};
 use coilbox_lobby_tls::ConnectError;
 use coilbox_zerok_protocol::types::{LoginResponseCode, RegisterResponseCode};
 use coilbox_zerok_protocol::{line, types, ZerokMessage};
@@ -224,6 +224,18 @@ struct ZerokConnContext {
     silence_limit: Duration,
 }
 
+/// Put one wire line in the frontend's protocol console, without its secrets.
+/// Every line that crosses the socket goes through here.
+fn console(sink: &EventSink, direction: Direction, line: &str) {
+    emit(
+        sink,
+        LobbyEvent::Console {
+            direction: direction.as_str().to_string(),
+            line: redact_json(line).into_owned(),
+        },
+    );
+}
+
 /// The connection event loop. Interleaves inbound lines with the ones commands
 /// queue, over one socket. On exit it reports the reason and evicts itself from
 /// the registry.
@@ -280,10 +292,7 @@ async fn run_loop(stream: TcpStream, login: ZerokLogin, ctx: ZerokConnContext) {
                 Some(Ok(raw)) => {
                     heard_anything = true;
                     quiet_since = tokio::time::Instant::now();
-                    emit(&sink, LobbyEvent::Console {
-                        direction: "in".into(),
-                        line: raw.clone(),
-                    });
+                    console(&sink, Direction::In, &raw);
                     // A line with no space in it is not a line. Upstream throws
                     // on one. It is already in the console above, which is as
                     // much as can usefully be done with it.
@@ -512,13 +521,7 @@ async fn run_loop(stream: TcpStream, login: ZerokLogin, ctx: ZerokConnContext) {
         }
 
         for line in outbound {
-            emit(
-                &sink,
-                LobbyEvent::Console {
-                    direction: "out".into(),
-                    line: line.clone(),
-                },
-            );
+            console(&sink, Direction::Out, &line);
             if let Err(e) = framed.send(line).await {
                 break 'conn Some(e.to_string());
             }
