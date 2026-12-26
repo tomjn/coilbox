@@ -2945,6 +2945,92 @@ describe("UnitPage", () => {
       ).toEqual({ Range: 800 });
     });
 
+    /** A saved project open on the gunner, which the palette needs. */
+    const openProject = () => {
+      const saved: ModProject = {
+        id: "p1",
+        name: "Gunners",
+        gameName: GAME.name,
+        edits: EMPTY_EDITS,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      };
+      storage.set(PROJECTS_KEY, JSON.stringify([saved]));
+      mockWeaponDefs = { sharedgun: { name: "Shared Gun", range: 450 } };
+      show(
+        { gunner: { ...GUNNER, health: 900, metalCost: 100 } },
+        "/workshop/p1?unit=gunner",
+        [{ name: "gunner", fullName: "Gunner" }],
+      );
+    };
+    /** Choose a field in the palette, by what is typed and the row it finds. */
+    const jumpTo = (query: string, row: RegExp) => {
+      fireEvent.keyDown(window, { key: "k", metaKey: true });
+      const dialog = screen.getByRole("dialog");
+      fireEvent.change(within(dialog).getByPlaceholderText(/Jump to a unit/), {
+        target: { value: query },
+      });
+      fireEvent.click(within(dialog).getAllByText(row)[0]);
+    };
+    const openTab = () =>
+      screen.getByRole("tab", { selected: true }).textContent;
+
+    /** Issue #7146. */
+    it("puts the cursor in a field the palette found on another tab", async () => {
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+        () => {},
+      );
+      openProject();
+      jumpTo("gunner weapondefs.rocket.range", /range/i);
+      expect(openTab()).toMatch(/^Weapons/);
+      const range = screen.getByLabelText("Range");
+      expect(range).toHaveProperty("value", "600");
+      expect(document.activeElement).toBe(range);
+      // The closing palette gives the focus back a moment later.
+      await new Promise((done) => setTimeout(done, 0));
+      expect(document.activeElement).toBe(range);
+
+      jumpTo("gunner health", /health/i);
+      expect(openTab()).toBe("Fields");
+      expect(document.activeElement).toBe(healthBox());
+
+      // An edit elsewhere on the page leaves the cursor where it is.
+      const cost = screen.getByLabelText("Metal cost") as HTMLInputElement;
+      cost.focus();
+      type(cost, "200");
+      expect(document.activeElement).toBe(cost);
+      jumpTo("gunner health", /health/i);
+      expect(document.activeElement).toBe(healthBox());
+    });
+
+    it("leaves the cursor alone when the tab is opened by hand after a link", () => {
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+        () => {},
+      );
+      openGunner("&field=weapondefs.rocket.range");
+      fireEvent.mouseDown(screen.getByRole("tab", { name: "Fields" }));
+      (document.activeElement as HTMLElement | null)?.blur();
+      openWeapons();
+      expect(document.activeElement).not.toBe(
+        document.querySelector("#field-weapondefs\\.rocket\\.range input"),
+      );
+    });
+
+    /** Issue #7145. */
+    it("opens the slot of a shared weapon the palette found", () => {
+      const scrolled: string[] = [];
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+        function (this: Element) {
+          scrolled.push(this.id);
+        },
+      );
+      openProject();
+      jumpTo("gunner sharedgun.range", /range/i);
+      expect(openTab()).toMatch(/^Weapons/);
+      expect(screen.getByText("Weapon 3 mount")).toBeTruthy();
+      expect(scrolled).toContain("field-WeaponDefs.sharedgun.range");
+    });
+
     /** The same link followed from the Checks section, which is a page of
      *  its own now (issue #3111), back into the unit editor. */
     it("lands on the unit and the slot a change ledger link on Checks names", async () => {
