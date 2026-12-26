@@ -5,7 +5,7 @@
  * The transfer belongs to the app, not to the page. `startArchiveUpload`
  * answers as soon as it is running, and leaving the page changes nothing. A
  * page finds an upload again by asking `listArchiveUploads` for the one whose
- * `sha256` is the archive it shows, and hears about changes through
+ * `sha256` and `hubUrl` are the archive and hub it shows, and hears about changes through
  * `onArchiveUploadChanged`, which carries the same `ArchiveUploadState` the
  * list answers with.
  *

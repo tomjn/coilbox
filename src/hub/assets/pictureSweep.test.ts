@@ -739,6 +739,53 @@ describe("a sweep over the installed games", () => {
 
       expect(report.games[0]).toMatchObject({ wanted: 3, covered: 2 });
     });
+
+    /** Issue #7071: a send of one game reads why from here. */
+    it("says why a build pic upload never started", async () => {
+      const watch = watcher({ dataset: () => roster(3), hubHas: () => true });
+      watch.tools.upload = async () => ({
+        outcomes: [],
+        written: 0,
+        error: "no",
+      });
+      const report = await run(watch);
+
+      expect(report.games[0].stopped).toBe("no");
+    });
+
+    it("says why the hub refused a build pic rather than that the hour ran out", async () => {
+      const watch = watcher({ dataset: () => roster(2), affordable: 0 });
+      watch.tools.upload = async (_hubUrl, assets) => ({
+        outcomes: assets.map((_, at) => ({
+          result: at === 0 ? ("uploaded" as const) : ("refused" as const),
+          status: at === 0 ? 200 : 422,
+          said: at === 0 ? null : "Not square.",
+          verdict: at === 0 ? null : ("terminal" as const),
+        })),
+        written: 1,
+        error: null,
+      });
+      const report = await run(watch);
+
+      expect(report.games[0].stopped).toBe("Not square.");
+    });
+
+    it("says the hour ran out when it cut the build pics short", async () => {
+      const watch = watcher({
+        dataset: () => roster(3),
+        hubHas: () => true,
+        writesLeft: 1,
+      });
+      const report = await run(watch);
+
+      expect(report.games[0]).toMatchObject({ wanted: 3, covered: 1 });
+      expect(report.games[0].stopped).toContain("this hour's pictures for ba");
+    });
+
+    it("gives no reason when everything went", async () => {
+      const report = await run(watcher({ dataset: () => roster(3) }));
+      expect(report.games[0].stopped).toBeUndefined();
+    });
   });
 
   /** Asked about before anything is drawn, which is what makes the count real

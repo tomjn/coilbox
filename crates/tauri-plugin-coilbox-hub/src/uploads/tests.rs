@@ -54,6 +54,27 @@ fn a_finished_upload_is_replaced_by_the_next_send_of_the_same_archive() {
 }
 
 #[test]
+fn the_same_archive_sent_to_a_second_hub_leaves_the_first_upload_in_the_list() {
+    let sha = "c".repeat(64);
+    let flag = Arc::new(AtomicBool::new(false));
+    let second = Arc::new(AtomicBool::new(false));
+    assert!(claim(&claimable(&sha, "https://a.example", "to-a"), &flag).is_none());
+    assert!(claim(&claimable(&sha, "https://b.example", "to-b"), &second).is_none());
+
+    let mut mine: Vec<String> = list()
+        .into_iter()
+        .filter(|s| s.sha256 == sha)
+        .map(|s| s.op_id)
+        .collect();
+    mine.sort();
+    assert_eq!(mine, vec!["to-a", "to-b"]);
+
+    cancel("to-a");
+    assert!(flag.load(Ordering::Relaxed));
+    assert!(!second.load(Ordering::Relaxed));
+}
+
+#[test]
 fn cancel_raises_the_flag_of_the_upload_it_is_given_and_no_other() {
     let sha = "f".repeat(64);
     let other = "9".repeat(64);

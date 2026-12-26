@@ -82,14 +82,14 @@ export function EngineUpload({
     };
   }, []);
 
-  const sendingSha = step.kind === "sending" ? step.upload.sha256 : null;
+  const sendingOp = step.kind === "sending" ? step.upload.opId : null;
   const grant = step.kind === "sending" ? step.grant : null;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: follows one upload, named by its hash
+  // biome-ignore lint/correctness/useExhaustiveDependencies: follows one upload, named by its op id
   useEffect(() => {
-    if (!sendingSha) return;
+    if (!sendingOp) return;
     let finished = false;
     const follow = (upload: ArchiveUploadState) => {
-      if (upload.sha256 !== sendingSha || finished) return;
+      if (upload.opId !== sendingOp || finished) return;
       if (upload.phase !== "done") {
         setStep((s) => (s.kind === "sending" ? { ...s, upload } : s));
         return;
@@ -103,14 +103,14 @@ export function EngineUpload({
     // A change announced before the listener was in place is read back here.
     listArchiveUploads()
       .then((uploads) => {
-        const now = uploads.find((u) => u.sha256 === sendingSha);
+        const now = uploads.find((u) => u.opId === sendingOp);
         if (now) follow(now);
       })
       .catch(() => {});
     return () => {
       void unlisten.then((stop) => stop());
     };
-  }, [sendingSha]);
+  }, [sendingOp]);
 
   const pick = async () => {
     setError(null);

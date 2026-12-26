@@ -20,7 +20,8 @@ export function readMapVersions(body: unknown, name: string): string[] | null {
       return [];
     }
     const full = map_name.toLowerCase();
-    const same = full === wanted || full === `${wanted} ${map_version}`;
+    const same =
+      full === wanted || full === `${wanted} ${map_version.toLowerCase()}`;
     return same && map_version ? [map_version] : [];
   });
   return [...new Set(found)].sort((a, b) =>

@@ -4429,6 +4429,10 @@ msgstr "{missing, plural, one {# piece names a part no installed pack has, so it
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+
 #: src/content/pages/components/ReplaySetsManager.tsx
 msgid "{missing} not in your library. They stay in the set."
 msgstr "{missing} not in your library. They stay in the set."
@@ -10663,6 +10667,10 @@ msgstr "Also place the textures"
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Also play the engine's own explosion"
 msgstr "Also play the engine's own explosion"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr "Also show {filterValue}"
 
 #: src/content/pages/components/RemixPanel.tsx
 msgid "Also stamp the engine version"
@@ -44168,6 +44176,10 @@ msgstr "Stop adding"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Stop and return to the built pose"
 msgstr "Stop and return to the built pose"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr "Stop filtering by {filterValue}"
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"

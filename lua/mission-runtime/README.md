@@ -504,7 +504,7 @@ The objectives panel, the dialogue panel and the debrief are one LuaUI widget, `
 
 - The objectives panel lists what the mission is asking for: primaries first, then secondaries, each in the order the scenario lists them. A hidden objective is left out while it is active, and settling one is what reveals it.
 - The dialogue panel shows one line at a time, with its speaker, its portrait and its clip. Lines queue rather than interrupt, because a trigger with two lines in it is an author writing an exchange. A line holds the panel for as long as its text takes to read, three seconds at least and twelve at most, and the backlog behind it is capped at six.
-- The debrief appears once the mission is over and says whether the player won, with how each objective ended. Clicking it dismisses it.
+- The debrief appears once the mission is over and says whether the player won, with how each objective ended. Clicking it closes it for good.
 - An actor the author gave a `name` has that name drawn over its unit. This is the one piece of actor state with no engine call behind it, because nothing renames a unit.
 
 What the widget draws is decided in `coilbox_panel_model.lua`, which is pure: it takes a function that reads a game rules param and a function that measures a string, and answers with what to draw. That is the only part of a widget a test outside the engine can reach, so all of it lives there.
@@ -580,10 +580,14 @@ What it keeps, and where it comes from:
 | Whether the mission has ended | `coilbox_mission_over` |
 | What a team is paid after a `set_income` | `coilbox_mission_income_<team>_<kind>` |
 | What `unlock_unit` freed | `coilbox_mission_unlocked_<team>_<def id>` |
+| Which build icons the runtime greyed | a `coilbox_mission_greyed_<def id>` param on the builder, so an icon the game greyed is told apart |
+| Which areas are revealed, and until when | `coilbox_mission_reveal` and `coilbox_mission_reveal_until` params on the spotter |
+
+The params on a unit are private, so only the unit's own side can read them while the mission runs. The engine drops them with the unit.
 
 Params rather than a table in `GG`, because `GG` is cleared by the same reload. They are the cheapest store the engine holds across it, and most of them were already being written for the mission panel.
 
-What it cannot keep is named in the log, as a warning, every time. That is which units are in a group and what a group was ordered to do, which reveals are lit, how long a zone has been held, how many units a team has built or captured, which units have been attacked, what a player has selected or ordered, and which held lines of dialogue are on screen. The units themselves stay on the map. An actor whose unit is gone, or whose id now belongs to a different kind of unit, is reported by name and left dead. An upgraded actor is checked against the def it was upgraded to, which `coilbox_mission_upgraded_<actor>` holds.
+What it cannot keep is named in the log, as a warning, every time. That is which units are in a group and what a group was ordered to do, how long a zone has been held, how many units a team has built or captured, which units have been attacked, what a player has selected or ordered, and which held lines of dialogue are on screen. The units themselves stay on the map. An actor whose unit is gone, or whose id now belongs to a different kind of unit, is reported by name and left dead. An upgraded actor is checked against the def it was upgraded to, which `coilbox_mission_upgraded_<actor>` holds.
 
 Splinter Faction's `game_team_com_ends.lua` kills an ally team with no commander when it starts again past frame 1, so a mission team with `noCommander` set loses its units to the game on a full reload whatever the runtime does. The headless run uses Balanced Annihilation for that reason.
 
@@ -607,6 +611,8 @@ Every `tests/*_test.lua` file, each in its own `luajit`. Adding a suite is addin
 `tests/support.lua` holds the shared scaffolding: a stub of the slice of the engine the runtime touches, which records what the runtime asked for and plays back the callins it reacts to.
 
 `persistent_test.lua` proves a persistent var starts from the saved value, a var not marked never does, and the unsynced half writes the file only in a campaign launch and never during a replay.
+
+`debrief_test.lua` loads the widget itself under a stub of LuaUI and proves the debrief stays closed once it is clicked away.
 
 `latched_test.lua` plays "visit both ridges, in either order" with a reload between the two visits.
 
@@ -655,7 +661,7 @@ What it has settled:
 
 - A unit being attacked. The `attacked` mission, written by hand in `tests/headless/missions/`, puts an enemy turret in range of one of the player's units and of a group, and its triggers fire from the engine's own `UnitDamaged`, narrowed by the attacker's team and type. Damage dealt with no attacker fires nothing. The `sentries` run, whose mission asks no such condition, checks that the runtime gadget has no `UnitDamaged` in the engine's gadget handler.
 - An actor and a group's units upgraded. The `upgrade` mission, written by hand in `tests/headless/missions/`, has the probe replace three actors with the engine's own `Spring.CreateUnit` and `Spring.DestroyUnit`: one in one frame, one over two frames and a building half a build square off. Each is its new unit afterwards, `unit_dead` stays false, `unit_health_below` reads the new unit, and the new unit's death still counts. It does the same to both units of a sleeping group: the new units are the group's, hold position, take its next order and keep `group_dead` false until they die. This run caught that Balanced Annihilation's gadget handler passes `UnitDestroyed` no weapon id.
-- A full `/luarules reload` in the middle of a mission. The `reload` mission is written by hand in `tests/headless/missions/` rather than compiled, because no scenario is it: an invulnerable actor, an ordinary one, a var, two objectives and a trigger that fires once. The probe records what the engine holds, sends `luarules reload`, and the probe the reload loads checks the same things with real damage and real units: the actors are still the units they were, the invulnerable actor and the anchor still survive a hit, the var, the objective and the spent trigger are where they were. Before the fix 8 of those 17 checks failed.
+- A full `/luarules reload` in the middle of a mission. The `reload` mission is written by hand in `tests/headless/missions/` rather than compiled, because no scenario is it: an invulnerable actor, an ordinary one, a var, two objectives and a trigger that fires once. The probe records what the engine holds, sends `luarules reload`, and the probe the reload loads checks the same things with real damage and real units: the actors are still the units they were, the invulnerable actor and the anchor still survive a hit, the var, the objective and the spent trigger are where they were. Before the fix 8 of those 17 checks failed. It also holds a player's factory with a greyed icon and two reveals. After the reload the areas are still in sight on the engine's own sight map, an unlock frees the icon, the timed reveal goes dark and the endless one stays. An enemy with the factory in sight reads nothing of either. On runtime 24 six of those checks fail.
 
 What it has caught:
 

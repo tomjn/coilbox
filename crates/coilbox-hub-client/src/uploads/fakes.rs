@@ -159,6 +159,8 @@ struct HubState {
     /// Answers to `POST /api/v1/uploads`. Empty means the hub's own: 201 the
     /// first time and 200, with a new token, after that.
     refusal: Option<(u16, Value)>,
+    /// Reservations still to be answered with a bare 502.
+    bare_502s: usize,
     mirror: String,
     reservations: Vec<(Option<String>, String)>,
     /// What `GET /api/v1/uploads/{id}` says in turn. The last repeats.
@@ -220,6 +222,12 @@ impl FakeHub {
     /// Answer every reservation with this.
     pub fn refusing(self, status: u16, body: Value) -> Self {
         self.state.lock().unwrap().refusal = Some((status, body));
+        self
+    }
+
+    /// Answer this many reservations with a bare 502 before answering any.
+    pub fn stumbling(self, times: usize) -> Self {
+        self.state.lock().unwrap().bare_502s = times;
         self
     }
 
@@ -328,6 +336,10 @@ fn hub_answer(state: &Mutex<HubState>, request: &Request) -> Reply {
             request.headers.get("authorization").cloned(),
             String::from_utf8_lossy(&request.body).into_owned(),
         ));
+        if state.bare_502s > 0 {
+            state.bare_502s -= 1;
+            return Reply::Json(502, Value::Null);
+        }
         if let Some((status, body)) = state.refusal.clone() {
             return Reply::Json(status, body);
         }
@@ -527,6 +539,8 @@ pub struct MirrorState {
     /// Answer every `POST` with this, before reading it.
     pub canned_post: Option<(u16, Value)>,
     pub limits: Option<(u16, Value)>,
+    /// `GET` requests for each path still to be answered with a bare 502.
+    pub bare_502s: HashMap<&'static str, usize>,
     pub post_hangs_for: Option<Duration>,
     pub posts: Vec<SeenChunk>,
 }
@@ -548,6 +562,7 @@ impl FakeMirror {
             drop_next_response: false,
             canned_post: None,
             limits: None,
+            bare_502s: HashMap::new(),
             post_hangs_for: None,
             posts: Vec::new(),
         }));
@@ -578,6 +593,14 @@ fn error(status: u16, code: &str) -> Reply {
 
 fn mirror_answer(state: &Mutex<MirrorState>, request: &Request) -> Reply {
     let mut state = state.lock().unwrap();
+    if request.method == "GET" {
+        if let Some(left) = state.bare_502s.get_mut(request.path.as_str()) {
+            if *left > 0 {
+                *left -= 1;
+                return Reply::Json(502, Value::Null);
+            }
+        }
+    }
     match (request.method.as_str(), request.path.as_str()) {
         ("GET", "/limits.php") => match state.limits.clone() {
             Some((status, body)) => Reply::Json(status, body),
