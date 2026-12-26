@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 
 /**
- * Which ports a hosting form gives back to the router (issue #6765). The app
- * holds one set of open ports at a time, so these run against a stand-in that
- * keeps one set the same way.
+ * Which ports a hosting form asks for and gives back (issue #6765). Who else
+ * wants a port is the Rust side's to know and is tested in `leases.rs`, so the
+ * stand-in here only keeps the form's ports and what hosting made of them.
  */
 
 import { act, cleanup, renderHook } from "@testing-library/react";
@@ -12,17 +12,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type Port = { port: number; transport: "tcp" | "udp" };
 
 const router = vi.hoisted(() => ({
-  /** What is open, as "udp:8452". */
+  /** What the form has open, as "udp:8452". */
   open: [] as string[],
+  /** What the room has open. */
+  room: [] as string[],
   directOpenPorts: vi.fn(),
   directClosePorts: vi.fn(),
-  directPortStatus: vi.fn(),
+  directHandOverPorts: vi.fn(),
 }));
 vi.mock("./reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./reachability")>()),
   directOpenPorts: router.directOpenPorts,
   directClosePorts: router.directClosePorts,
-  directPortStatus: router.directPortStatus,
+  directHandOverPorts: router.directHandOverPorts,
 }));
 
 import { givePortsBack } from "./portLoan";
@@ -49,6 +51,7 @@ const settle = () => act(() => vi.advanceTimersByTimeAsync(1000));
 beforeEach(() => {
   vi.useFakeTimers();
   router.open = [];
+  router.room = [];
   router.directOpenPorts.mockReset();
   router.directOpenPorts.mockImplementation(
     async ({ ports }: { ports: Port[] }) => {
@@ -61,10 +64,12 @@ beforeEach(() => {
     router.open = [];
     return { closed: true };
   });
-  router.directPortStatus.mockReset();
-  router.directPortStatus.mockImplementation(async () => ({
-    reachability: router.open.length > 0 ? report() : null,
-  }));
+  router.directHandOverPorts.mockReset();
+  router.directHandOverPorts.mockImplementation(async () => {
+    router.room = router.open;
+    router.open = [];
+    return {};
+  });
 });
 afterEach(async () => {
   cleanup();
@@ -78,12 +83,10 @@ const mount = (ports: PortSpec[] | null) =>
   });
 
 describe("useReachablePorts", () => {
-  it("closes nothing when it starts switched off", async () => {
-    router.open = ["udp:8452"];
+  it("only ever closes the form's own ports", async () => {
     mount(null);
     await settle();
-    expect(router.directClosePorts).not.toHaveBeenCalled();
-    expect(router.open).toEqual(["udp:8452"]);
+    expect(router.directClosePorts.mock.calls).toEqual([[{ owner: "form" }]]);
   });
 
   it("closes the ports it opened once when it is switched off", async () => {
@@ -128,18 +131,24 @@ describe("useReachablePorts", () => {
     expect(router.open).toEqual(["udp:8500"]);
   });
 
-  it("keeps a running room's ports open beside its own", async () => {
-    router.open = ROOM;
-    const hook = mount(game(8500));
+  it("passes on a refusal, and asks again once the port changes", async () => {
+    router.directOpenPorts.mockImplementationOnce(async () => ({
+      reachability: { method: null, ports: [], wanted: [], problem: "no" },
+    }));
+    const hook = mount(game(8452));
     await settle();
-    expect(router.open).toEqual([...ROOM, "udp:8500"]);
-    // The form asked about one port, so it is told about one.
-    expect(hook.result.current.report?.ports.map((p) => p.port)).toEqual([
-      8500,
-    ]);
-    hook.rerender(null);
+    expect(hook.result.current.report?.problem).toBe("no");
+    hook.rerender(game(8500));
     await settle();
-    expect(router.open).toEqual(ROOM);
+    expect(router.open).toEqual(["udp:8500"]);
+  });
+
+  it("says so when the command itself fails", async () => {
+    router.directOpenPorts.mockRejectedValueOnce(new Error("no answer"));
+    const hook = mount(game(8452));
+    await settle();
+    expect(hook.result.current.error).toContain("no answer");
+    expect(hook.result.current.busy).toBe(false);
   });
 });
 
@@ -147,7 +156,7 @@ describe("a form that holds ports until it has hosted", () => {
   const form = (ports: PortSpec[]) =>
     renderHook(() => {
       useReachablePorts(ports);
-      return usePortsUntilHosted();
+      return usePortsUntilHosted("room");
     });
 
   it("gives them back when it is closed", async () => {
@@ -159,22 +168,15 @@ describe("a form that holds ports until it has hosted", () => {
     expect(router.open).toEqual([]);
   });
 
-  it("leaves another battle's port open when it is closed", async () => {
-    router.open = ["udp:8452"];
-    const hook = form(roomPorts(8200, 8452));
-    await settle();
-    hook.unmount();
-    await settle();
-    expect(router.open).toEqual(["udp:8452"]);
-  });
-
-  it("keeps them once it has hosted", async () => {
+  it("hands them to the room once it has hosted", async () => {
     const hook = form(roomPorts(8200, 8452));
     await settle();
     await act(() => hook.result.current(async () => "key"));
     hook.unmount();
     await settle();
-    expect(router.open).toEqual(ROOM);
+    expect(router.directHandOverPorts).toHaveBeenCalledWith({ to: "room" });
+    expect(router.directClosePorts).not.toHaveBeenCalled();
+    expect(router.room).toEqual(ROOM);
   });
 
   it("gives them back when it is closed after hosting failed", async () => {
@@ -193,7 +195,7 @@ describe("a form that holds ports until it has hosted", () => {
 
   // Landing in the battle room closes the form before the start has answered.
   it.each([
-    ["keeps", "works", ROOM],
+    ["hands over", "works", ROOM],
     ["gives back", "fails", []],
   ])(
     "%s them when it closes first and hosting then %s",
@@ -216,7 +218,8 @@ describe("a form that holds ports until it has hosted", () => {
       finish();
       await hosting;
       await settle();
-      expect(router.open).toEqual(open);
+      expect(router.open).toEqual([]);
+      expect(router.room).toEqual(open);
     },
   );
 });

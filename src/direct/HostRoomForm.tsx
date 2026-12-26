@@ -190,7 +190,7 @@ export function HostRoomForm({
     null,
   );
 
-  const holdingPorts = usePortsUntilHosted();
+  const holdingPorts = usePortsUntilHosted("room");
 
   // A room is its own lobby server, so there is no server to have a relay and
   // the ladder from issue #2020 ends at the port mapping. That is not a
@@ -227,9 +227,10 @@ export function HostRoomForm({
     setStarting(true);
     setError(null);
     try {
-      const version = await hostEngineVersion(content.target);
-      const serverKey = await holdingPorts(() =>
-        onStart({
+      const { target } = content;
+      const serverKey = await holdingPorts(async () => {
+        const version = await hostEngineVersion(target);
+        return onStart({
           host: trimmedName,
           port: Number(port),
           advertise,
@@ -251,8 +252,8 @@ export function HostRoomForm({
             maphash: content.maphash,
           }),
           draft,
-        }),
-      );
+        });
+      });
       // Against the room's own connection, whose key only exists once the room
       // is up. A room that fails to start is taken down, so it leaves no battle
       // for a stale route to describe (issue #2844).

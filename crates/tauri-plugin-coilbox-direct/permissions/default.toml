@@ -12,6 +12,7 @@ permissions = [
   "allow-direct-local-addresses",
   "allow-direct-vpn-route",
   "allow-direct-open-ports",
+    "allow-direct-hand-over-ports",
   "allow-direct-close-ports",
   "allow-direct-port-status",
 ]

@@ -80,10 +80,7 @@ vi.mock("../../direct/ReachablePorts", () => ({
 
 const reachability = vi.hoisted(() => ({
   directClosePorts: vi.fn(),
-  directOpenPorts: vi.fn(async () => ({
-    reachability: { ports: [], wanted: [] },
-  })),
-  directPortStatus: vi.fn(async () => ({ reachability: null })),
+  directHandOverPorts: vi.fn(async () => ({})),
 }));
 vi.mock("../../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/reachability")>()),
@@ -124,8 +121,6 @@ vi.mock("./useHostContent", () => ({
   hashFailureMessage: () => "",
 }));
 
-import { borrowPorts } from "../../direct/portLoan";
-import { battlePorts } from "../../direct/reachability";
 import { HostBattleForm, type OpenBattleArgs } from "./HostBattleForm";
 
 function form() {
@@ -270,10 +265,11 @@ describe("the ports an Open Annihilation host forwards (issue #4950)", () => {
 
   it("hands back a Recoil port opened before the switch", async () => {
     form();
-    await borrowPorts(battlePorts(8452));
     chooseOa();
     await waitFor(() =>
-      expect(reachability.directClosePorts).toHaveBeenCalledTimes(1),
+      expect(reachability.directClosePorts).toHaveBeenCalledWith({
+        owner: "form",
+      }),
     );
   });
 

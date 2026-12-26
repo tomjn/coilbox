@@ -20,11 +20,7 @@
 import { DrawerProvider, PersistentStoreProvider } from "@picoframe/frame";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { borrowPorts, keepPorts } from "../../direct/portLoan";
-import {
-  battlePorts,
-  type DirectReachability,
-} from "../../direct/reachability";
+import type { DirectReachability } from "../../direct/reachability";
 import { HostBattleForm, type OpenBattleArgs } from "./HostBattleForm";
 
 vi.mock("@/components/OptionSelect", () => ({
@@ -109,14 +105,12 @@ vi.mock("../../direct/ReachablePorts", () => ({
 // Handing the port back is a call to the router, so it is counted here rather
 // than made.
 const closePorts = vi.hoisted(() => vi.fn(async () => ({ closed: true })));
+const handOver = vi.hoisted(() => vi.fn(async () => ({})));
 
 vi.mock("../../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/reachability")>()),
   directClosePorts: closePorts,
-  directOpenPorts: vi.fn(async () => ({
-    reachability: { ports: [], wanted: [] },
-  })),
-  directPortStatus: vi.fn(async () => ({ reachability: null })),
+  directHandOverPorts: handOver,
 }));
 
 vi.mock("./useHostContent", () => ({
@@ -186,6 +180,7 @@ beforeEach(() => {
   // one's starting point.
   localStorage.clear();
   closePorts.mockClear();
+  handOver.mockClear();
 });
 
 describe("the relay choice in the hosting form", () => {
@@ -305,28 +300,23 @@ describe("the router check in the hosting form", () => {
 
   it("hands the port back when the form closes without a battle", async () => {
     form();
-    await borrowPorts(battlePorts(8452));
     cleanup();
     await vi.waitFor(() => expect(closePorts).toHaveBeenCalledTimes(1));
-  });
-
-  it("closes nothing when the form had not opened a port", async () => {
-    form();
-    cleanup();
-    await keepPorts();
-    expect(closePorts).not.toHaveBeenCalled();
+    expect(closePorts).toHaveBeenCalledWith({ owner: "form" });
+    expect(handOver).not.toHaveBeenCalled();
   });
 
   // Waits for the attempt to finish, not only for the battle to be sent, because
   // the form marks the battle as its own after `onHost` resolves.
   it("keeps the port for the battle it opened", async () => {
     const opened = form();
-    await borrowPorts(battlePorts(8452));
     host();
     await vi.waitFor(() => expect(opened).toHaveLength(1));
     await vi.waitFor(() => expect(screen.queryByText("Hosting…")).toBeNull());
     cleanup();
-    await keepPorts();
+    await vi.waitFor(() =>
+      expect(handOver).toHaveBeenCalledWith({ to: "battle" }),
+    );
     expect(closePorts).not.toHaveBeenCalled();
   });
 });

@@ -24,8 +24,8 @@ const SETTLE_MS = 600;
  * them.
  *
  * `ports` of `null` means off, and closes what this opened. A changed list
- * replaces the old one. Ports a room or a battle already had open are asked for
- * beside these, see {@link borrowPorts}.
+ * replaces the old one. Ports a room or a battle has open are never touched, see
+ * `leases.rs`.
  *
  * Deliberately does not close on unmount. Ports outlive the form that asked for
  * them: the whole point is that they are still open once the host is in their

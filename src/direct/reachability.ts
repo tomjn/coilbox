@@ -62,11 +62,19 @@ export interface DirectReachability {
 }
 
 /**
- * Ask the router to open every port given, then look from outside to see whether
- * it made any difference.
+ * Who wants a port open (mirrors the Rust `Owner`): a hosting form that has not
+ * hosted yet, the room this client runs, or the battle it hosts on a lobby
+ * server. A port two of them want is opened once, and closed when the last one
+ * lets go.
+ */
+export type PortOwner = "form" | "room" | "battle";
+
+/**
+ * Ask the router to open every port a hosting form needs, then look from outside
+ * to see whether it made any difference.
  *
- * Replaces whatever was open before, so a host who changes their port does not
- * leave the old one behind. Takes a few seconds: an SSDP search that times out,
+ * Replaces what the form had open before, so a host who changes their port does
+ * not leave the old one behind. Takes a few seconds: an SSDP search that times out,
  * two NAT-PMP addresses, and a STUN round trip.
  */
 export const directOpenPorts = defineCommand<
@@ -76,17 +84,24 @@ export const directOpenPorts = defineCommand<
   { reachability: DirectReachability }
 >("coilbox-direct", "direct_open_ports");
 
-/** Hand the ports back to the router. */
+/** The form has hosted: its ports are the room's or the battle's from here on.
+ *  They stay open throughout. */
+export const directHandOverPorts = defineCommand<
+  { to: PortOwner },
+  Record<string, never>
+>("coilbox-direct", "direct_hand_over_ports");
+
+/** `owner` needs its ports no longer. */
 export const directClosePorts = defineCommand<
-  Record<string, never>,
+  { owner: PortOwner },
   { closed: boolean }
 >("coilbox-direct", "direct_close_ports");
 
-/** What is open right now, or `{ reachability: null }`. So a host who walked
+/** What `owner` has open right now, or `{ reachability: null }`. So a host who walked
  *  away from the page that opened the ports still has their address to read
  *  out when they come back. */
 export const directPortStatus = defineCommand<
-  Record<string, never>,
+  { owner: PortOwner },
   { reachability: DirectReachability | null }
 >("coilbox-direct", "direct_port_status");
 

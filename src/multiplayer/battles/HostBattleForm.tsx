@@ -286,7 +286,7 @@ export function HostBattleForm({
   // The port the check asked for belongs to the battle this form opens. A form
   // closed without one hands the port back, rather than leaving it on the
   // router until coilbox quits.
-  const holdingPorts = usePortsUntilHosted();
+  const holdingPorts = usePortsUntilHosted("battle");
 
   function hostButtonLabel(): string {
     if (hosting) return t`Hosting…`;
@@ -354,22 +354,26 @@ export function HostBattleForm({
     setHosting(true);
     if (serverKey) recordHostingRoute(serverKey, null);
     try {
-      const { version } = await playOaCheck({ path: oaProgram.path });
-      await onHost({
-        battleType: 0,
-        natType: NAT_TYPE_DIRECT,
-        key: password.trim() || "*",
-        port: DEFAULT_HOST_PORT,
-        relay: false,
-        maxPlayers: Math.min(maxPlayers, OA_MAX_PLAYERS),
-        modhash: OA_HASH,
-        rank: 0,
-        maphash: OA_HASH,
-        engine: OA_ENGINE_NAME,
-        version,
-        map: oaMap || OA_UNPICKED_MAP,
-        title: oaBattleTitle(title, t`Open Annihilation battle`),
-        modname: OA_MODNAME,
+      // OA opens no port through coilbox, so this hands over none and closes
+      // the last battle's.
+      await holdingPorts(async () => {
+        const { version } = await playOaCheck({ path: oaProgram.path });
+        await onHost({
+          battleType: 0,
+          natType: NAT_TYPE_DIRECT,
+          key: password.trim() || "*",
+          port: DEFAULT_HOST_PORT,
+          relay: false,
+          maxPlayers: Math.min(maxPlayers, OA_MAX_PLAYERS),
+          modhash: OA_HASH,
+          rank: 0,
+          maphash: OA_HASH,
+          engine: OA_ENGINE_NAME,
+          version,
+          map: oaMap || OA_UNPICKED_MAP,
+          title: oaBattleTitle(title, t`Open Annihilation battle`),
+          modname: OA_MODNAME,
+        });
       });
       setLastEngine(OA_ENGINE_CHOICE);
       setLastTitle(title);
@@ -396,9 +400,9 @@ export function HostBattleForm({
     // leaves no route behind for the next reader to believe.
     if (serverKey) recordHostingRoute(serverKey, null);
     try {
-      const version = await hostEngineVersion(target);
-      await holdingPorts(() =>
-        onHost({
+      await holdingPorts(async () => {
+        const version = await hostEngineVersion(target);
+        await onHost({
           battleType: 0,
           natType: NAT_TYPE_DIRECT,
           key: password.trim() || "*",
@@ -417,8 +421,8 @@ export function HostBattleForm({
           map: mapName,
           title: title.trim() || hostedTitle(gameName),
           modname: compat.battleGame?.name ?? gameName,
-        }),
-      );
+        });
+      });
       // Only once the battle is actually open, so nothing downstream describes a
       // route for a battle that never happened. Read back by the battle room
       // (issue #2022).
