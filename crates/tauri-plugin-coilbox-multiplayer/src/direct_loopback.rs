@@ -172,6 +172,26 @@ impl Client {
         .await;
     }
 
+    /// Host the battle, and wait until this client is in it. A joiner that asks
+    /// before then can reach the room first and find no battle there.
+    async fn open_battle(&self) {
+        self.send(open_battle_line());
+        wait_until(
+            || self.state().current_battle == Some(1),
+            "the host to be in its own battle",
+        )
+        .await;
+    }
+
+    /// Whether this client has been told that both of these are in the battle.
+    fn sees_in_battle(&self, names: [&str; 2]) -> bool {
+        let state = self.state();
+        state
+            .battles
+            .get(&1)
+            .is_some_and(|b| names.iter().all(|name| b.members.contains_key(*name)))
+    }
+
     /// The reason the connection ended, once a `disconnected` event has
     /// arrived: `None` while there is none yet, `Some(None)` for a reason-less
     /// drop, `Some(Some(text))` for one that named itself.
@@ -198,8 +218,20 @@ async fn wait_until(done: impl Fn() -> bool, what: &str) {
     panic!("timed out waiting for {what}");
 }
 
-/// The same, for what the room says about itself. Separate because reading a
-/// room's status is a round trip to the task that owns it.
+/// Wait until alice and bob each know that the other is in the battle. The room
+/// tells each of them on a socket of its own, so one can know before the other.
+async fn wait_for_both_in_battle(host: &Client, joiner: &Client) {
+    for client in [host, joiner] {
+        wait_until(
+            || client.sees_in_battle(["alice", "bob"]),
+            &format!("{} to see both members in the battle", client.key),
+        )
+        .await;
+    }
+}
+
+/// The same as [`wait_until`], for what the room says about itself. Separate
+/// because reading a room's status is a round trip to the task that owns it.
 async fn wait_for_room(room: &Room, done: impl Fn(&RoomStatus) -> bool, what: &str) {
     let deadline = Instant::now() + PATIENCE;
     while Instant::now() < deadline {
@@ -324,12 +356,7 @@ async fn a_joiner_reaches_the_hosts_battle_over_a_socket() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
-    wait_until(
-        || host.state().current_battle == Some(1),
-        "the host to be in its own battle",
-    )
-    .await;
+    host.open_battle().await;
 
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
@@ -384,7 +411,7 @@ async fn the_hosts_ingame_bit_reaches_the_joiner() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -418,7 +445,7 @@ async fn a_seat_the_joiner_picks_reaches_the_host() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -460,12 +487,7 @@ async fn a_fresh_joiner_gets_the_next_free_team_and_ally() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
-    wait_until(
-        || host.state().current_battle == Some(1),
-        "the host to be in its own battle",
-    )
-    .await;
+    host.open_battle().await;
 
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
@@ -505,12 +527,7 @@ async fn a_joiner_of_a_running_battle_is_not_auto_seated() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
-    wait_until(
-        || host.state().current_battle == Some(1),
-        "the host to be in its own battle",
-    )
-    .await;
+    host.open_battle().await;
     host.send(command::my_status(ClientStatus {
         ingame: true,
         ..Default::default()
@@ -554,12 +571,7 @@ async fn hosted_battle_with_a_joiner(registry: &Registry) -> (Room, Client, Clie
     let room = room("alice", false).await;
     let host = Client::connect(registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
-    wait_until(
-        || host.state().current_battle == Some(1),
-        "the host to be in its own battle",
-    )
-    .await;
+    host.open_battle().await;
     let joiner = Client::connect(registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -568,6 +580,7 @@ async fn hosted_battle_with_a_joiner(registry: &Registry) -> (Room, Client, Clie
         "the joiner to be in the battle",
     )
     .await;
+    wait_for_both_in_battle(&host, &joiner).await;
     (room, host, joiner)
 }
 
@@ -666,12 +679,7 @@ async fn a_host_whose_address_moves_takes_the_battle_with_them() {
     let registry = Registry::default();
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
-    wait_until(
-        || host.state().current_battle == Some(1),
-        "the host to be in its own battle",
-    )
-    .await;
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -680,6 +688,7 @@ async fn a_host_whose_address_moves_takes_the_battle_with_them() {
         "the joiner to be in the battle",
     )
     .await;
+    wait_for_both_in_battle(&host, &joiner).await;
 
     let dialled = |client: &Client| client.state().battles[&1].ip.clone();
     let in_the_room = |client: &Client| {
@@ -704,7 +713,11 @@ async fn a_host_whose_address_moves_takes_the_battle_with_them() {
         "and moved without being thrown out of the battle to do it"
     );
     assert_eq!(joiner.state().current_battle, Some(1));
-    assert_eq!(dialled(&host), "10.8.0.2", "the host's own copy moves too");
+    wait_until(
+        || dialled(&host) == "10.8.0.2",
+        "the host's own copy to move too",
+    )
+    .await;
 
     // Somebody who arrives afterwards is told the new address at login, which
     // needs no message at all.
@@ -981,7 +994,7 @@ async fn a_joiner_without_the_content_reports_itself_out_of_sync() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -1041,7 +1054,7 @@ async fn a_join_the_host_has_to_approve_waits_for_them() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -1086,7 +1099,7 @@ async fn a_refused_join_is_told_why_and_cannot_be_asked_again() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -1163,7 +1176,7 @@ async fn a_kicked_joiner_is_told_why_and_cannot_come_back() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -1222,7 +1235,7 @@ async fn a_client_that_leaves_is_forgotten() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));
@@ -1264,7 +1277,7 @@ async fn a_dropped_joiner_reconnects_into_the_seat_they_had() {
 
     let host = Client::connect(&registry, loopback(room.port()), "alice").await;
     host.wait_for_ready().await;
-    host.send(open_battle_line());
+    host.open_battle().await;
     let joiner = Client::connect(&registry, loopback(room.port()), "bob").await;
     joiner.wait_for_ready().await;
     joiner.send(command::join_battle(1, None, Some("s3cret")));

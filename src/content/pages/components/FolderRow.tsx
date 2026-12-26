@@ -58,7 +58,7 @@ export function FolderRow({
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 grow basis-40">
         <p className="flex min-w-0 items-center gap-2 text-sm">
           {root.label && (
             <span className="shrink-0 font-medium">{root.label}</span>

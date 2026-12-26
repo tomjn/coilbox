@@ -48,8 +48,8 @@ export function EngineRow({
   const verifyLabel = sync ? t`Re-verify` : t`Verify`;
 
   return (
-    <li className="flex items-center gap-4 px-4 py-3">
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+      <div className="min-w-0 grow basis-40">
         <p className="flex items-center gap-1.5 text-sm font-medium">
           {engine.version}
           {sync && !reportsOther && (
