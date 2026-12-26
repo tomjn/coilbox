@@ -87,7 +87,10 @@ export function applyBatchRounding(
   if (rounding.kind === "none") return value;
   if (rounding.kind === "integer") return Math.round(value);
   if (!(rounding.step > 0)) return value;
-  return Math.round(value / rounding.step) * rounding.step;
+  // The same trim as above, because multiplying by a decimal step brings the
+  // noise back: 12 * 0.1 is 1.2000000000000002.
+  const rounded = Math.round(value / rounding.step) * rounding.step;
+  return Number(rounded.toPrecision(15));
 }
 
 /** The field a unit holds one of `keys` under, checking its override before

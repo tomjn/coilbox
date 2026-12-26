@@ -3047,8 +3047,8 @@ msgstr "{edits, plural, other {已更改 # 个字段}}"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, other {它会连同此后对它的 # 处更改一起从调整中完全移除。无法恢复。}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, other {它会连同此后对它的 # 处更改一起从调整中完全移除。撤销可以放回。}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30903,8 +30903,8 @@ msgstr "它会从库中移除。撤销可以放回。"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "它会从调整中彻底移除，无法放回。"
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "它会从调整中彻底移除。撤销可以放回。"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy

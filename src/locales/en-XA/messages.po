@@ -2571,7 +2571,7 @@ msgid "{edits, plural, one {# field changed} other {# fields changed}}"
 msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
 msgstr ""
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
@@ -25777,7 +25777,7 @@ msgid "It goes out of the library. Undo puts it back."
 msgstr ""
 
 #: src/workshop/pages/components/CloneActions.tsx
-msgid "It goes out of the tweak altogether. Nothing puts it back."
+msgid "It goes out of the tweak altogether. Undo puts it back."
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx

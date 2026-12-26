@@ -21,6 +21,14 @@ import type { UnitBuildpicsResult, UnitDisplay } from "@/content/bindings";
 import type { UnitClones } from "./clones";
 import type { UnitOverrides } from "./overrides";
 
+/** The `buildpic` field, in whatever case the game writes it. An edit is saved
+ *  under the game's own spelling, so both tables need the same reading. */
+function buildpicIn(fields: Record<string, unknown> | undefined): unknown {
+  return Object.entries(fields ?? {}).find(
+    ([field]) => field.toLowerCase() === "buildpic",
+  )?.[1];
+}
+
 /**
  * Ask for a unit's picture by internal name.
  *
@@ -41,10 +49,7 @@ export function unitPicLookup({
   overrides: UnitOverrides;
 }): (key: string) => UnitDisplay | undefined {
   const picOf = (key: string): string | undefined => {
-    const own = Object.entries(units[key] ?? {}).find(
-      ([field]) => field.toLowerCase() === "buildpic",
-    )?.[1];
-    const value = overrides[key]?.buildpic ?? own;
+    const value = buildpicIn(overrides[key]) ?? buildpicIn(units[key]);
     if (typeof value !== "string") return undefined;
     // Lowercased because a game writes the same file both ways: Balanced
     // Annihilation's defs say `ARMAAP.DDS` where the archive holds `armaap.dds`.

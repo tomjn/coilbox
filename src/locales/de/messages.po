@@ -3047,8 +3047,8 @@ msgstr "{edits, plural, one {# Feld geändert} other {# Felder geändert}}"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Sie fällt ganz aus der Anpassung heraus, zusammen mit der # seitdem daran vorgenommenen Änderung. Nichts bringt sie zurück.} other {Sie fällt ganz aus der Anpassung heraus, zusammen mit den # seitdem daran vorgenommenen Änderungen. Nichts bringt sie zurück.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Sie fällt ganz aus der Anpassung heraus, zusammen mit der # seitdem daran vorgenommenen Änderung. Rückgängig stellt sie wieder her.} other {Sie fällt ganz aus der Anpassung heraus, zusammen mit den # seitdem daran vorgenommenen Änderungen. Rückgängig stellt sie wieder her.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30903,8 +30903,8 @@ msgstr "Sie wird aus der Bibliothek entfernt. Rückgängig stellt sie wieder her
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Sie fällt ganz aus der Anpassung heraus. Nichts bringt sie zurück."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Sie fällt ganz aus der Anpassung heraus. Rückgängig stellt sie wieder her."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
