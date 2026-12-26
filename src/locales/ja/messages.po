@@ -9421,11 +9421,6 @@ msgstr "3D プレビューは使えません。"
 msgid "4 — High quality fast"
 msgstr "4 — 高品質・高速"
 
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "4 (high quality fast) is a good default"
-msgstr "4（高品質・高速）が標準的な設定です"
-
 #: src/startbox/presets.ts
 #, fuzzy
 msgid "4 corners"
@@ -10308,10 +10303,6 @@ msgstr "パスワードの変更がすでに進行中です。"
 msgid "a path that is gone"
 msgstr "なくなった経路"
 
-#: src/mapconv/pages/components/PatchToolPanel.tsx
-msgid "A picture goes on the ground at one pixel for each elmo. The ground keeps its height, and shows where the picture is transparent."
-msgstr ""
-
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A picture of this map is not available, so the match is drawn on plain ground."
@@ -10366,10 +10357,6 @@ msgstr "プロジェクトは 1 つのゲームの編集に名前を付けたも
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 msgid "a projectile"
-msgstr ""
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "a quarter of the texture's size"
 msgstr ""
 
 #: src/placement/SurfaceBars.tsx
@@ -12953,10 +12940,6 @@ msgstr "以前の日付"
 msgid "an earlier edit"
 msgstr "以前の編集"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "an eighth of the texture's size"
-msgstr ""
-
 #: src/multiplayer/chat/compose.ts
 #, fuzzy
 msgid "an emote can''t span multiple lines"
@@ -14688,11 +14671,6 @@ msgstr "{name} の基地"
 msgid "Base swing"
 msgstr "ベースの振り"
 
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "basename for the .smf/.smt (no extension)"
-msgstr ".smf/.smt のベース名（拡張子なし）"
-
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Bases"
@@ -15149,13 +15127,10 @@ msgstr "ブレンドアウト（秒）"
 msgid "Blend time (s)"
 msgstr "ブレンド時間（秒）"
 
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Blend width"
-msgstr ""
-
-#: src/mapconv/pages/components/MakeSymmetricFields.tsx
-msgid "Blend width (elmos)"
 msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -15286,9 +15261,8 @@ msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map
 msgstr "どこにでも置ける建物の設計図です。設計図にはマップもチームもないため、同じものをミッション、スカーミッシュ、他の人のゲームで使えます。"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Blur the main texture before compiling."
-msgstr "コンパイル前にメインテクスチャをぼかします。"
+msgid "Blur the texture"
+msgstr ""
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 msgid "Blurb"
@@ -15630,6 +15604,10 @@ msgstr "ブリーフィング作成済み"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 msgid "Briefings"
+msgstr ""
+
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Brightest"
 msgstr ""
 
 #: src/content/mapImage.ts
@@ -19421,8 +19399,12 @@ msgstr "比較"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Compare count (-ccount)"
-msgstr "比較数（-ccount）"
+msgid "Compare count"
+msgstr "比較数"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Compare count is how many tiles 2 and 4 compare."
+msgstr ""
 
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
@@ -19528,6 +19510,10 @@ msgstr ""
 msgid "Compile output streams here."
 msgstr "コンパイルの出力がここに表示されます。"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Compile stretches the heightmap, so that its darkest point is at Min height and its brightest at Max height. Disable height clamping turns that off. Then a heightmap that does not go from black to white loses precision."
+msgstr ""
+
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Compile the map to check it."
 msgstr ""
@@ -19557,6 +19543,10 @@ msgstr "コンパイル済みの mission.lua"
 msgid "Compiled unit script"
 msgstr "コンパイル済みのユニットスクリプト"
 
+#: src/mapconv/pages/components/Help.tsx
+msgid "Compiler option: <0>{option}</0>"
+msgstr ""
+
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "Compiles the mission, checks it loads, then starts the engine."
@@ -19575,10 +19565,6 @@ msgstr "シェーダーをコンパイル中…"
 #, fuzzy
 msgid "Compiling the mission"
 msgstr "ミッションをコンパイル中"
-
-#: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "Compiling the new map takes at least {gigabytes} GB of memory."
-msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -19656,8 +19642,8 @@ msgstr "圧縮の調整"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Compression type (-ct)"
-msgstr "圧縮の種類（-ct）"
+msgid "Compression type"
+msgstr "圧縮の種類"
 
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
@@ -21640,6 +21626,10 @@ msgstr ""
 msgid "Dark"
 msgstr "ダーク"
 
+#: src/mapconv/pages/components/PatchToolPanel.tsx
+msgid "Darkest"
+msgstr ""
+
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
 msgid "Data"
@@ -22762,8 +22752,8 @@ msgstr "{unitName} を無効化"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Disable height clamping (-noclamp)"
-msgstr "高さのクランプを無効化（-noclamp）"
+msgid "Disable height clamping"
+msgstr "高さのクランプを無効化"
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -24166,7 +24156,11 @@ msgstr "楕円体"
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -24175,10 +24169,6 @@ msgstr "楕円体"
 #, fuzzy
 msgid "elmos"
 msgstr "elmo"
-
-#: src/mapconv/pages/components/MapSizeSection.tsx
-msgid "elmos above the sea"
-msgstr ""
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -25758,8 +25748,8 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Features file (-features)"
-msgstr "マップオブジェクトのファイル（-features）"
+msgid "Features file"
+msgstr "マップオブジェクトのファイル"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Features for {name}"
@@ -25878,10 +25868,6 @@ msgstr "ウィンドウ全体に表示"
 #, fuzzy
 msgid "Fill the window with this panel"
 msgstr "このパネルをウィンドウ全体に表示"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Filter"
-msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -28113,16 +28099,6 @@ msgstr "重力の上書き"
 msgid "Gray"
 msgstr "グレー"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "grayscale; brightness = grass density"
-msgstr "グレースケール、明るさ = 草の密度"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "grayscale; white = high, black = low"
-msgstr "グレースケール、白 = 高い、黒 = 低い"
-
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
@@ -28334,10 +28310,6 @@ msgstr "砲 , 重"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Half"
-msgstr ""
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "half the texture's size"
 msgstr ""
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
@@ -28639,14 +28611,11 @@ msgstr ""
 msgid "heightmap"
 msgstr ""
 
-#: src/mapconv/pages/components/NewProjectDrawer.tsx
-msgid "Heightmap"
-msgstr ""
-
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/NewProjectDrawer.tsx
 #, fuzzy
-msgid "Heightmap (-h)"
-msgstr "ハイトマップ (-h)"
+msgid "Heightmap"
+msgstr "ハイトマップ"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -28658,6 +28627,11 @@ msgstr "{min} から {max} の範囲に制限されます。"
 #, fuzzy
 msgid "Help"
 msgstr "ヘルプ"
+
+#: src/mapconv/pages/components/Help.tsx
+#, fuzzy
+msgid "Help: {label}"
+msgstr "ヘルプ：{label}"
 
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -28824,10 +28798,6 @@ msgstr ""
 #, fuzzy
 msgid "hideSettings id ''{id}'' matches nothing"
 msgstr "hideSettings の ID \"{id}\" に一致するものがありません"
-
-#: src/mapconv/pages/components/PatchToolPanel.tsx
-msgid "High"
-msgstr ""
 
 #: src/content/engineSettingText.ts
 msgid "High (4096)"
@@ -29360,6 +29330,10 @@ msgstr "浮いているときにモデルが沈む深さ。"
 msgid "How did it go?"
 msgstr "結果はどうでしたか？"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "How different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike."
+msgstr ""
+
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
 msgid "How does it move?"
@@ -29374,10 +29348,6 @@ msgstr "各試合のスケーリング方法"
 #, fuzzy
 msgid "How edits are recorded"
 msgstr "編集の記録方法"
-
-#: src/mapconv/pages/components/PatchToolPanel.tsx
-msgid "How far above the sea the darkest and the brightest of the heightmap are, in elmos."
-msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29572,10 +29542,6 @@ msgstr ""
 #, fuzzy
 msgid "How the game itself looks, sounds and handles."
 msgstr "ゲーム自体の見た目、サウンド、操作感。"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "how the larger heightmap is shrunk"
-msgstr ""
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "How the lobby shows it"
@@ -33507,10 +33473,6 @@ msgstr "敗北、{category} {change}"
 msgid "Lost, and it counted toward no rating"
 msgstr "敗北。どのレーティングにも反映されません"
 
-#: src/mapconv/pages/components/PatchToolPanel.tsx
-msgid "Low"
-msgstr ""
-
 #: src/content/engineSettingText.ts
 msgid "Low (1024)"
 msgstr ""
@@ -33633,8 +33595,8 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Main texture (-t)"
-msgstr "メインテクスチャ (-t)"
+msgid "Main texture"
+msgstr "メインテクスチャ"
 
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #: src/multiplayer/admin/tools.tsx
@@ -34020,10 +33982,6 @@ msgstr "マップのサイド画像"
 #, fuzzy
 msgid "Map size"
 msgstr "マップサイズ"
-
-#: src/mapconv/pages/components/MapCopyFields.tsx
-msgid "map size units"
-msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "Map size units to add"
@@ -34427,8 +34385,8 @@ msgstr "最大エレベーター"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Max height (-maxh)"
-msgstr "最大高さ (-maxh)"
+msgid "Max height"
+msgstr "最大高さ"
 
 #: src/content/engineSettingText.ts
 msgid "Max nano particles"
@@ -34721,8 +34679,8 @@ msgstr "オン時のメタル生産量"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Metal map (-m)"
-msgstr "メタルマップ (-m)"
+msgid "Metal map"
+msgstr "メタルマップ"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Metal map image"
@@ -34821,13 +34779,17 @@ msgstr "軍事"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Min height (-minh)"
-msgstr "最小高さ (-minh)"
+msgid "Min height"
+msgstr "最小高さ"
 
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the terrain will be flat or inverted. Set min below max."
 msgstr "最小高さ（{minHeight}）が最大高さ（{maxHeight}）以上です — 地形が平らになるか反転します。最小値を最大値より小さくしてください。"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Min height and Max height"
+msgstr ""
 
 #: src/scenario/pages/components/scenarioList.ts
 #, fuzzy
@@ -34836,8 +34798,8 @@ msgstr "自分のもの"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Minimap (-minimap)"
-msgstr "ミニマップ (-minimap)"
+msgid "Minimap"
+msgstr "ミニマップ"
 
 #. placeholder {0}: r.mapName
 #: src/content/pages/ReplaysPage.tsx
@@ -34942,15 +34904,19 @@ msgid "Minutes before away"
 msgstr "離席までの分数"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Mip 1 (-mip1)"
+msgid "Mip 1, half size"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Mip 2 (-mip2)"
+msgid "Mip 2, a quarter"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
-msgid "Mip 3 (-mip3)"
+msgid "Mip 3, an eighth"
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Mip levels"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -36199,11 +36165,11 @@ msgstr "グループが必要"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
-msgid "Needs a heightmap, a Min height and a Max height."
+msgid "Needs a heightmap, a Min height and a Max height, under Terrain."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "Needs a heightmap."
+msgid "Needs a heightmap, under Terrain."
 msgstr ""
 
 #: src/scenario/pages/components/registries.ts
@@ -39375,11 +39341,6 @@ msgstr "到達不可"
 msgid "Not ready"
 msgstr "未準備"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Not recommended; you lose precision. Prefer min/max height instead."
-msgstr "推奨しません。精度が落ちます。代わりに最小と最大の高さを使ってください。"
-
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "Not recorded for rewind."
@@ -40680,6 +40641,14 @@ msgstr "画像を埋め込んだ単体ファイル — サイズは大きいで�
 msgid "one team"
 msgstr "1 チーム"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
+msgid "One unit is 512 elmos."
+msgstr ""
+
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "One unit is 512 elmos. Type a minus to cut ground off, such as -2."
+msgstr ""
+
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "One view ({key})"
@@ -41808,8 +41777,8 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "Output name (-o)"
-msgstr "出力名 (-o)"
+msgid "Output name"
+msgstr "出力名"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -45535,11 +45504,6 @@ msgstr ""
 msgid "Red channel"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "red channel marks metal deposits"
-msgstr "赤チャンネルがメタル鉱床を示す"
-
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "red dwarf"
@@ -46796,11 +46760,6 @@ msgstr "リクエストが拒否されました。"
 #, fuzzy
 msgid "Requests"
 msgstr "リクエスト"
-
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "required · the map's diffuse colour image · sets the map size · siblings auto-fill below"
-msgstr "必須 · マップのディフューズカラー画像 · マップサイズを決定 · 関連ファイルは下に自動入力"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
 msgid "Requires"
@@ -50989,6 +50948,10 @@ msgstr "建物やその他の高い地形の後ろにいるユニットを、チ
 msgid "Shrank {step}, now {size}."
 msgstr "{step} 縮小しました。現在 {size}。"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Shrink with"
+msgstr ""
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Shrubs"
 msgstr ""
@@ -51594,11 +51557,6 @@ msgstr "煙の軌跡の更新頻度"
 #, fuzzy
 msgid "Smooth"
 msgstr "なめらか"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "Smooth texture (-smooth)"
-msgstr "テクスチャを平滑化 (-smooth)"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -52536,6 +52494,8 @@ msgstr "{says} の開始位置"
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #: src/play/presetParts.ts
 #: src/startbox/StartPosCard.tsx
@@ -52547,12 +52507,6 @@ msgstr "開始位置"
 #, fuzzy
 msgid "Start positions · {startCount}"
 msgstr "開始位置 · {startCount}"
-
-#: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/components/DecompiledSections.tsx
-#, fuzzy
-msgid "Start positions (elmos)"
-msgstr "スタート位置（elmo）"
 
 #: src/content/pages/components/MapExportButtons.tsx
 #, fuzzy
@@ -53852,11 +53806,6 @@ msgstr "地形ツール"
 msgid "Terrain types"
 msgstr ""
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "terrain-type index per pixel"
-msgstr "ピクセルごとの地形タイプのインデックス"
-
 #: src/conquest/pages/components/PictureFields.tsx
 msgid "Territories"
 msgstr ""
@@ -53943,11 +53892,6 @@ msgstr "テキスト"
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Text"
 msgstr ""
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "text file; one feature per line: [tdfname] [x] [y] [z] [rotation]"
-msgstr "テキストファイル。1 行に 1 つのオブジェクト：[tdfname] [x] [y] [z] [rotation]"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 msgid "Text files"
@@ -54722,8 +54666,8 @@ msgstr "撃破時の爆発がコピーです"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they auto-fill below."
-msgstr "マップ全体に描かれるディフューズカラー画像。幅と高さでマップのサイズが決まり、<0>それぞれ 1024 の倍数である必要があります</0>（例：1024、2048、8192）。同じフォルダーに <1>heightmap.png</1>、<2>metalmap.png</2> などの名前で関連画像を置くと、下に自動入力されます。"
+msgid "The diffuse colour image painted across the whole map. Its width and height set the map's size and <0>must each be a multiple of 1024</0> (e.g. 1024, 2048, 8192). Name companion images <1>heightmap.png</1>, <2>metalmap.png</2>, etc. in the same folder and they are filled in too."
+msgstr "マップ全体に描かれるディフューズカラー画像。幅と高さでマップのサイズが決まり、<0>それぞれ 1024 の倍数である必要があります</0>（例：1024、2048、8192）。同じフォルダーに <1>heightmap.png</1>、<2>metalmap.png</2> などの名前で関連画像を置くと、自動入力されます。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56148,13 +56092,13 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The in-world height (in map units) that pure black in the heightmap maps to — the map's lowest point. Below 0 is underwater."
-msgstr "ハイトマップの純黒が対応するワールド内の高さ（マップ単位）で、マップの最低点です。0 未満は水中です。"
+msgid "The in-world height (in elmos) that pure black in the heightmap maps to — the map's lowest point. Below 0 is underwater."
+msgstr "ハイトマップの純黒が対応するワールド内の高さ（elmo）で、マップの最低点です。0 未満は水中です。"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "The in-world height (in map units) that pure white maps to — the map's highest point. The gap between min and max sets how steep the terrain is."
-msgstr "純白が対応するワールド内の高さ（マップ単位）で、マップの最高点です。最小と最大の差で地形の急さが決まります。"
+msgid "The in-world height (in elmos) that pure white maps to — the map's highest point. The gap between min and max sets how steep the terrain is."
+msgstr "純白が対応するワールド内の高さ（elmo）で、マップの最高点です。最小と最大の差で地形の急さが決まります。"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy
@@ -56535,6 +56479,10 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The map's colour is still loading. Try again."
+msgstr ""
+
+#: src/mapconv/pages/components/MapSize.tsx
+msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
 msgstr ""
 
 #: src/mapconv/pages/components/ScatterFields.tsx
@@ -57676,11 +57624,6 @@ msgstr ""
 #, fuzzy
 msgid "The skirmish AIs for this game could not be listed."
 msgstr "このゲームのスカーミッシュ AI を一覧表示できませんでした。"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "the small overview image shown in-lobby and in-game"
-msgstr "ロビーとゲーム内で表示される小さな概要画像"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -59354,7 +59297,7 @@ msgid "This map leaves {blankCount} of its battles for coilbox to choose, and th
 msgstr "このマップは {blankCount} 件の戦闘を coilbox に任せていますが、選べるマップがインストールされていません。コンテンツ > マップでマップを 1 個以上インストールしてから、もう一度開いてください。"
 
 #: src/mapconv/pages/components/MapSize.tsx
-msgid "This map may run out of memory while it is compiled or played. Its ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
+msgid "This map may run out of memory while it is compiled or played."
 msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
@@ -60468,8 +60411,8 @@ msgstr "斜め 45 度、右"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Threshold (-th)"
-msgstr "しきい値 (-th)"
+msgid "Threshold"
+msgstr "しきい値"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
@@ -60546,11 +60489,6 @@ msgstr "ティアの重み：{tierText}。"
 msgid "Tiers"
 msgstr "ティア"
 
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "tile match tolerance; default {threshold}"
-msgstr "タイル一致の許容値。デフォルトは {threshold}"
-
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Tile set"
@@ -60565,7 +60503,7 @@ msgid "Tile sets"
 msgstr ""
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
-msgid "Tile size (elmos)"
+msgid "Tile size"
 msgstr ""
 
 #: src/mapconv/pages/components/mapTools.tsx
@@ -60575,17 +60513,12 @@ msgstr ""
 
 #. placeholder {0}: authorHeights.error
 #: src/mapconv/pages/CompilePage.tsx
-msgid "Tiles need the map's heights: {0}"
+msgid "Tiles need the map's heights, under Terrain: {0}"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Tiles need the size of the ground picture, which has not been read."
 msgstr ""
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "tiles to compare in modes 2 & 4; default 64"
-msgstr "モード 2 と 4 で比較するタイル数。デフォルトは 64"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -61611,14 +61544,11 @@ msgstr "入力して Enter を押してください"
 msgid "Type index"
 msgstr ""
 
-#: src/mapconv/pages/components/useGroundMapSwitches.tsx
-msgid "Type map"
-msgstr ""
-
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/useGroundMapSwitches.tsx
 #, fuzzy
-msgid "Type map (-z)"
-msgstr "タイプマップ (-z)"
+msgid "Type map"
+msgstr "タイプマップ"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "Type whole numbers."
@@ -62179,7 +62109,9 @@ msgstr "ユニットの値"
 msgid "Unit volume"
 msgstr "ユニットの範囲"
 
+#: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/pages/components/MapSize.tsx
+#: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "units"
 msgstr ""
 
@@ -63270,8 +63202,8 @@ msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
-msgid "Vegetation map (-v)"
-msgstr "植生マップ (-v)"
+msgid "Vegetation map"
+msgstr "植生マップ"
 
 #: src/lego/movement.ts
 #, fuzzy
@@ -64566,11 +64498,6 @@ msgstr "メタルが失われた場所"
 msgid "Where orders were aimed"
 msgstr "命令が向けられた場所"
 
-#: src/mapconv/pages/CompilePage.tsx
-#, fuzzy
-msgid "where the .smf/.smt are written"
-msgstr ".smf/.smt の書き込み先"
-
 #: src/play/index.ts
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
@@ -65365,16 +65292,6 @@ msgstr "ワークショップ"
 #, fuzzy
 msgid "World"
 msgstr "ワールド"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "world height at black; default 0"
-msgstr "黒のときのワールド高さ。デフォルトは 0"
-
-#: src/mapconv/pages/components/AdvancedOptions.tsx
-#, fuzzy
-msgid "world height at white; default 1"
-msgstr "白のときのワールド高さ。デフォルトは 1"
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy

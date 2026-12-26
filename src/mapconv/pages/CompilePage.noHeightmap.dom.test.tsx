@@ -194,7 +194,7 @@ describe("a map with a ground picture and no heightmap", () => {
   it("asks for the picture first when there is none", async () => {
     await open("");
     expect(view()).toBeNull();
-    expect(screen.getAllByLabelText("Main texture (-t)")).toHaveLength(2);
+    expect(screen.getAllByLabelText("Main texture")).toHaveLength(2);
   });
 });
 
@@ -208,7 +208,7 @@ describe("what needs a heightmap", () => {
     });
     expect(start.disabled).toBe(true);
     panel().getByText("Needs a heightmap, under Terrain.");
-    type("Heightmap (-h)", "/m/hills.png");
+    type("Heightmap", "/m/hills.png");
     await waitFor(() => expect(start.disabled).toBe(false));
     expect(panel().queryByText("Needs a heightmap, under Terrain.")).toBeNull();
   });
@@ -218,7 +218,7 @@ describe("what needs a heightmap", () => {
     await waitFor(() => expect(view().worldWidth).toBe(1024));
     const slider = () => screen.queryByRole("slider", { name: "Sea level" });
     expect(slider()).toBeNull();
-    type("Heightmap (-h)", "/m/hills.png");
+    type("Heightmap", "/m/hills.png");
     await waitFor(() => expect(slider()).not.toBeNull());
   });
 });
@@ -226,20 +226,20 @@ describe("what needs a heightmap", () => {
 describe("the heights that a heightmap starts with", () => {
   it("are filled in, so that the ground has hills, and go with Undo", async () => {
     await open();
-    type("Heightmap (-h)", "/m/hills.png");
+    type("Heightmap", "/m/hills.png");
     expect(heights()).toEqual(["0", "400"]);
     await waitFor(() => expect(view().maxHeight).toBe(400));
     await waitFor(() =>
       expect(view().heightWords?.words.some((word) => word > 0)).toBe(true),
     );
     fireEvent.click(screen.getByRole("button", { name: /^Undo/ }));
-    expect(typed("Heightmap (-h)")).toBe("");
+    expect(typed("Heightmap")).toBe("");
     expect(heights()).toEqual(["", ""]);
   });
 
   it("do not take the place of the author's", async () => {
     await open("/m/texture.png", { minh: "-20", maxh: "90" });
-    type("Heightmap (-h)", "/m/hills.png");
+    type("Heightmap", "/m/hills.png");
     expect(heights()).toEqual(["-20", "90"]);
   });
 
@@ -258,8 +258,8 @@ describe("the heights that a heightmap starts with", () => {
     m.mapinfo.mockImplementation(
       () => new Promise((read) => setTimeout(() => read(info), 50)),
     );
-    type("Main texture (-t)", "/n/texture.png");
-    await waitFor(() => expect(typed("Heightmap (-h)")).not.toBe(""));
+    type("Main texture", "/n/texture.png");
+    await waitFor(() => expect(typed("Heightmap")).not.toBe(""));
     await waitFor(() => expect(heights()).toEqual(are));
     await act(() => new Promise((done) => setTimeout(done, 80)));
     expect(heights()).toEqual(are);

@@ -312,19 +312,25 @@ describe("NewProjectDrawer blank map", () => {
   });
 
   it.each([
-    ["64", "62", null],
-    ["66", "62", "33,792 by 31,744 pixels, which takes 4.3 GB"],
-    ["62", "66", "31,744 by 33,792 pixels, which takes 4.3 GB"],
-  ])("warns above 64 only: %s by %s", async (width, height, says) => {
-    openBlank();
-    fireEvent.change(mapName(), { target: { value: "Big" } });
-    size("Width", width);
-    size("Height", height);
-    const warning = screen.queryByText(/may run out of memory/);
-    if (says) expect(warning?.textContent).toContain(says);
-    else expect(warning).toBeNull();
-    await vi.waitFor(() => expect(createButton().disabled).toBe(false));
-  });
+    ["36", "38", false, null],
+    ["40", "40", false, "20,480 by 20,480 pixels, which takes 1.7 GB"],
+    ["64", "62", false, "32,768 by 31,744 pixels, which takes 4.2 GB"],
+    ["66", "62", true, "33,792 by 31,744 pixels, which takes 4.3 GB"],
+    ["62", "66", true, "31,744 by 33,792 pixels, which takes 4.3 GB"],
+  ])(
+    "warns of a large map with its memory: %s by %s",
+    async (width, height, over, says) => {
+      openBlank();
+      fireEvent.change(mapName(), { target: { value: "Big" } });
+      size("Width", width);
+      size("Height", height);
+      expect(screen.queryByText(/may run out of memory/) !== null).toBe(over);
+      const memory = screen.queryByText(/GB of memory/);
+      if (says) expect(memory?.textContent).toContain(says);
+      else expect(memory).toBeNull();
+      await vi.waitFor(() => expect(createButton().disabled).toBe(false));
+    },
+  );
 
   it.each([
     ["64", "64", true],

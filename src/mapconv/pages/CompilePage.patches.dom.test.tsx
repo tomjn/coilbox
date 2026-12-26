@@ -548,9 +548,9 @@ describe("heights", () => {
     const added = patch("a", { x: 500, z: 298, ...want });
     await waitFor(() => expect(patches()).toEqual([added]));
 
-    type("High", "250");
+    type("Brightest", "250");
     await waitFor(() => expect(patches()?.[0].high).toBe(250));
-    type("Low", "-20");
+    type("Darkest", "-20");
     await waitFor(() => expect(patches()?.[0].low).toBe(-20));
     fireEvent.click(button("Remove heightmap"));
     await waitFor(() =>

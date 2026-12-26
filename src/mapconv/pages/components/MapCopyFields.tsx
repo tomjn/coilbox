@@ -6,11 +6,11 @@ import { OptionSelect } from "@/components/OptionSelect";
 import type { ExtensionWay } from "../../bindings";
 import { type ExtendNotes, MOST_TEAMS } from "../../extendPlaced";
 import { EXTENSION_WAYS, extendedSymmetry } from "../../extendSides";
-import { compileGigabytes } from "../../groundSize";
-import { type Side, UNIT } from "../../resizeSides";
+import type { Side } from "../../resizeSides";
 import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
 import { type CopyChoice, gapOf, type MapExtend } from "../../useMapExtend";
+import { FieldHelp } from "./Help";
 import { Notice } from "./MapSizeNotice";
 
 /** What the page has worked out about the copy that is chosen. */
@@ -102,7 +102,17 @@ function CopyFields<S extends Side>({
         )}
       </div>
       {value.side && (
-        <Field label={t`Gap`} hint={t`map size units`}>
+        <Field
+          label={t`Gap`}
+          unit={t`units`}
+          help={
+            <FieldHelp label={t`Gap`}>
+              <p>
+                <Trans>One unit is 512 elmos.</Trans>
+              </p>
+            </FieldHelp>
+          }
+        >
           <Input
             type="number"
             min={0}
@@ -169,36 +179,6 @@ export function MapCopyFields({
         </p>
       )}
     </>
-  );
-}
-
-/**
- * The square map size units from which the memory is given. At 60 by 60 units Compile and
- * coilbox held 7.1 GiB between them, which is nearly all that a computer with 8 GiB has.
- */
-const NEAR_LIMIT = 3600;
-
-/** What Compile takes for the ground picture of a map this many map size units a side. Four
- *  parts take four times what the map does now. Compile holds more beside the picture: 4.7 GB
- *  in all at 60 by 60 units, where the picture is 3.8. */
-export function CopyMemory({
-  width,
-  height,
-}: {
-  width: number;
-  height: number;
-}) {
-  const { i18n } = useLingui();
-  if (width * height < NEAR_LIMIT) return null;
-  const gigabytes = i18n.number(compileGigabytes(width * UNIT, height * UNIT), {
-    maximumSignificantDigits: 2,
-  });
-  return (
-    <p className="text-xs text-muted-foreground">
-      <Trans>
-        Compiling the new map takes at least {gigabytes} GB of memory.
-      </Trans>
-    </p>
   );
 }
 
