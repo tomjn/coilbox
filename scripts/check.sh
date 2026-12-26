@@ -49,6 +49,9 @@ cargo_lane() {
   # compiles nothing while no doc comment holds one.
   run_check cargo-nextest cargo nextest run --workspace
   run_check cargo-doctest bun scripts/doctests.mjs
+  # Every crate on all three platforms needs a licence text for the page that
+  # lists them (#7152).
+  run_check crate-licences bun scripts/licences/check.mjs
 }
 
 # Fail when a translatable string was added, changed or removed without

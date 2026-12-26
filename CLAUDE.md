@@ -31,6 +31,8 @@ Both Lua suites need `luajit` on PATH (`brew install luajit`), as do two vitest 
 
 `scripts/check.sh` also runs the generator's golden units under Node with `scripts/vitest-v8.sh`, because `bun run test` is JavaScriptCore and Windows' webview is V8. CI runs the same script as the "Generator under V8" step of the vitest job, so it is an eighth command beyond the seven above. It needs `node` on PATH and fails with a message saying so if there is none.
 
+It also runs `scripts/licences/check.mjs` after the cargo commands, as CI's Rust lint job does. That fails when a crate has no licence text for the "Open source licences" page. `scripts/licences/licences.test.mjs` does the same for npm packages, bundled programs, pictures and sounds. `docs/developers/licences.md` says how to add an entry.
+
 Let rustfmt own formatting. Run `cargo fmt --all` rather than hand-formatting. CI's clippy compiles the Tauri app crate, so the externalBin sidecars must exist. CI builds the unitsync worker and the relay agent before clippy, and `bun run sidecar:all` does the same locally.
 
 Both `apt-get install` steps in CI fail from time to time on the runner rather than on your diff. A red job whose failing step is `Install LuaJIT` or `Linux build dependencies` is an infrastructure flake, so re-run the job rather than changing code.
