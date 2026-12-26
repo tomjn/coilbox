@@ -225,8 +225,9 @@ msgid "\"{id}\" already names an actor or another building, and a trigger naming
 msgstr "Το «{id}» ονομάζει ήδη έναν δρώντα ή άλλο κτίριο, και ένα έναυσμα που το ονομάζει θα έφτανε μόνο σε ένα από αυτά."
 
 #: src/scenario/validate.ts
+#, fuzzy
 msgid "\"{id}\" already names an actor, a group or a building, and a trigger naming it would reach only one of them."
-msgstr ""
+msgstr "Το «{id}» είναι ήδη όνομα ενός δρώντος, μιας ομάδας ή ενός κτιρίου, και ένα έναυσμα που το αναφέρει θα έφτανε μόνο σε ένα από αυτά."
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -239,8 +240,9 @@ msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on t
 msgstr "Το «{importedName}» βρίσκεται σε αυτό το σενάριο και δεν έχει τοποθετηθεί ακόμη. Τοποθετήστε το στον χάρτη με τα Σχέδια στη στήλη λειτουργιών ή με την καρφίτσα δίπλα του στα Περιεχόμενα."
 
 #: src/conquest/pages/components/ImportMapForm.tsx
+#, fuzzy
 msgid "\"{importedTitle}\" is imported and listed on Operations."
-msgstr ""
+msgstr "Έγινε εισαγωγή του «{importedTitle}» και εμφανίζεται στις Επιχειρήσεις."
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -414,8 +416,9 @@ msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever write
 msgstr "Το «{stripName}» σχεδιάζεται ως λωρίδα τριγώνων, ενώ το coilbox γράφει πάντα μόνο μεμονωμένα τρίγωνα. Αυτό το μοντέλο φτιάχτηκε αλλού."
 
 #: src/conquest/pages/components/MapExport.tsx
+#, fuzzy
 msgid "\"{title}\" cannot be exported until these problems are fixed."
-msgstr ""
+msgstr "Το «{title}» δεν μπορεί να εξαχθεί μέχρι να διορθωθούν αυτά τα προβλήματα."
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -423,8 +426,9 @@ msgid "\"{title}\" was not deleted. {reason}"
 msgstr "Το «{title}» δεν διαγράφηκε. {reason}"
 
 #: src/conquest/pages/components/MapExport.tsx
+#, fuzzy
 msgid "\"{title}\" was not exported."
-msgstr ""
+msgstr "Το «{title}» δεν εξήχθη."
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -491,8 +495,9 @@ msgstr "(κανένα)"
 #: src/campaign/pages/components/CampaignLockNotice.tsx
 #: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "(not installed)"
-msgstr ""
+msgstr "(δεν είναι εγκατεστημένη)"
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -1326,8 +1331,9 @@ msgstr "{0, plural, one {# μονάδα επιλεγμένη} other {# μονά�
 
 #. placeholder {0}: mission.disabledUnits.length
 #: src/campaign/pages/components/BriefingFacts.tsx
+#, fuzzy
 msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
-msgstr ""
+msgstr "{0, plural, one {# μονάδα δεν διατίθεται} other {# μονάδες δεν διατίθενται}}"
 
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
@@ -1457,8 +1463,9 @@ msgstr "{0, plural, one {Προστέθηκε μια επανάληψη στη �
 
 #. placeholder {0}: opponents(mission).length
 #: src/campaign/pages/components/BriefingFacts.tsx
+#, fuzzy
 msgid "{0, plural, one {Against # opponent} other {Against # opponents}}"
-msgstr ""
+msgstr "{0, plural, one {Εναντίον # αντιπάλου} other {Εναντίον # αντιπάλων}}"
 
 #. placeholder {0}: missions.length
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -1503,8 +1510,9 @@ msgstr "{0, plural, one {Εκτίμηση από # προηγούμενη εγγ
 
 #. placeholder {0}: leftOut.length
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "{0, plural, one {Exported {campaignTitle}, but # media file is not in the export: {files}. An export cannot carry audio, video or a file that cannot be read.} other {Exported {campaignTitle}, but # media files are not in the export: {files}. An export cannot carry audio, video or a file that cannot be read.}}"
-msgstr ""
+msgstr "{0, plural, one {Εξήχθη: {campaignTitle}, αλλά # αρχείο πολυμέσων δεν περιλαμβάνεται: {files}. Μια εξαγωγή δεν μπορεί να περιέχει ήχο, βίντεο ή αρχείο που δεν διαβάζεται.} other {Εξήχθη: {campaignTitle}, αλλά # αρχεία πολυμέσων δεν περιλαμβάνονται: {files}. Μια εξαγωγή δεν μπορεί να περιέχει ήχο, βίντεο ή αρχείο που δεν διαβάζεται.}}"
 
 #. placeholder {0}: info.gameVersions.length
 #: src/content/mapImage.ts
@@ -1720,8 +1728,9 @@ msgstr "{0, plural, one {Γράφτηκε # αλλαγή σε: {files}.} other {
 
 #. placeholder {0}: skin ?? "galaxy"
 #: src/conquest/mapStyle.ts
+#, fuzzy
 msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
-msgstr ""
+msgstr "{0, select, galaxy {{count} συστήματα} theatre {{count} τοποθεσίες} cities {{count} πόλεις} territories {{count} επαρχίες} other {{count} τοποθεσίες}}"
 
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
@@ -1809,8 +1818,9 @@ msgstr "Το {0} δεν φορτώνει κανένα από τα widgets σας
 #. placeholder {0}: index + 1
 #. placeholder {1}: lines.length
 #: src/campaign/pages/components/TransmissionPanel.tsx
+#, fuzzy
 msgid "{0} of {1}"
-msgstr ""
+msgstr "{0} από {1}"
 
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
@@ -2491,8 +2501,9 @@ msgid "{commands, plural, one {# command withheld} other {# commands withheld}}"
 msgstr "{commands, plural, one {# εντολή αποκλεισμένη} other {# εντολές αποκλεισμένες}}"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "{completed, plural, one {It has won # mission. This can't be undone.} other {It has won # missions. This can't be undone.}}"
-msgstr ""
+msgstr "{completed, plural, one {Έχει κερδίσει # αποστολή. Δεν μπορεί να αναιρεθεί.} other {Έχει κερδίσει # αποστολές. Δεν μπορεί να αναιρεθεί.}}"
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -2669,8 +2680,9 @@ msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# λεπτό} other {# λεπτά}}"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
-msgstr ""
+msgstr "{count, plural, one {# αποστολή δεν είναι Έτοιμη. Βρίσκεται στο αρχείο εξαγωγής, και παλιότερες εκδόσεις του coilbox θα την εμφανίζουν ως κανονική αποστολή.} other {# αποστολές δεν είναι Έτοιμες. Βρίσκονται στο αρχείο εξαγωγής, και παλιότερες εκδόσεις του coilbox θα τις εμφανίζουν ως κανονικές αποστολές.}}"
 
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
@@ -2888,8 +2900,9 @@ msgid "{count, plural, one {The mission runtime reported # problem while it play
 msgstr "{count, plural, one {Το περιβάλλον εκτέλεσης αποστολών ανέφερε # πρόβλημα κατά το παιχνίδι:} other {Το περιβάλλον εκτέλεσης αποστολών ανέφερε # προβλήματα κατά το παιχνίδι:}}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "{count, plural, one {This adds # line.} other {This adds # lines.}}"
-msgstr ""
+msgstr "{count, plural, one {Προσθέτει # ατάκα.} other {Προσθέτει # ατάκες.}}"
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -3138,8 +3151,9 @@ msgstr "Πέρασαν {elapsed}"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "{elapsed} of {total}"
-msgstr ""
+msgstr "{elapsed} από {total}"
 
 #: src/lego/measure.ts
 #, fuzzy
@@ -3316,12 +3330,14 @@ msgid "{far, plural, one {# square {way}} other {# squares {way}}}"
 msgstr "{far, plural, one {# τετράγωνο {way}} other {# τετράγωνα {way}}}"
 
 #: src/scenario/pages/components/selection.ts
+#, fuzzy
 msgid "{featureCount, plural, one {# feature} other {# features}}"
-msgstr ""
+msgstr "{featureCount, plural, one {# αντικείμενο χάρτη} other {# αντικείμενα χάρτη}}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "{features, plural, one {# feature} other {# features}}"
-msgstr ""
+msgstr "{features, plural, one {# αντικείμενο χάρτη} other {# αντικείμενα χάρτη}}"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -3456,8 +3472,9 @@ msgid "{first} or {last}"
 msgstr "{first} ή {last}"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "{first} to {second}"
-msgstr ""
+msgstr "{first} έως {second}"
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -4419,8 +4436,9 @@ msgid "{label}, {summary}"
 msgstr "{label}, {summary}"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
+#, fuzzy
 msgid "{label}, number or variable"
-msgstr ""
+msgstr "{label}, αριθμός ή μεταβλητή"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -4595,8 +4613,9 @@ msgid "{lineName} written"
 msgstr "Το {lineName} γράφτηκε"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#, fuzzy
 msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
-msgstr ""
+msgstr "{lines, plural, one {# ατάκα σε script αποστολής αναφέρει αυτόν τον χαρακτήρα. Κρατά το κείμενό της και χάνει τον ομιλητή της.} other {# ατάκες σε scripts αποστολών αναφέρουν αυτόν τον χαρακτήρα. Κρατούν το κείμενό τους και χάνουν τον ομιλητή τους.}}"
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -4650,8 +4669,9 @@ msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} έτη φωτός ({count, plural, one {# σύστημα} other {# συστήματα}})"
 
 #: src/conquest/pages/components/PictureFields.tsx
+#, fuzzy
 msgid "{ly} ly"
-msgstr ""
+msgstr "{ly} έ.φ."
 
 #: src/content/pages/components/ReplayArmies.tsx
 #, fuzzy
@@ -4659,8 +4679,9 @@ msgid "{m} metal, {e} energy"
 msgstr "{m} μέταλλο, {e} ενέργεια"
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
-msgstr ""
+msgstr "Το {MANIFEST_FILE} ζητά αυτόματες περιοχές, αλλά δεν έχουν βαφτεί. Το Coilbox τις βάφει όταν αποθηκεύει τον χάρτη."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -4783,16 +4804,19 @@ msgid "{MANIFEST_FILE}: {where} is empty, and the map needs at least one locatio
 msgstr "{MANIFEST_FILE}: το {where} είναι κενό, και ο χάρτης χρειάζεται τουλάχιστον μία τοποθεσία."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} is for a land map. This map is a starmap, so remove it."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} είναι για χάρτη ξηράς. Αυτός ο χάρτης είναι αστρικός χάρτης, οπότε αφαιρέστε το."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so remove it, or set \"kind\" to \"space\"."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} είναι για αστρικό χάρτη. Αυτός ο χάρτης είναι χάρτης ξηράς, οπότε αφαιρέστε το ή ορίστε το \"kind\" σε \"space\"."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} is needed, because \"regions\" is set and each region is painted around its anchor."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} είναι απαραίτητο, επειδή έχει οριστεί το \"regions\" και κάθε περιοχή βάφεται γύρω από την άγκυρά της."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4825,16 +4849,19 @@ msgid "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
 msgstr "{MANIFEST_FILE}: το {where} μπορεί να περιέχει μόνο γράμματα, ψηφία, - και _."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be \"auto\"."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι \"auto\"."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι \"flat\" ή \"globe\"."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be \"land\" or \"space\"."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι \"land\" ή \"space\"."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4852,8 +4879,9 @@ msgid "{MANIFEST_FILE}: {where} must be a colour such as #ffffff."
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι χρώμα όπως #ffffff."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be a list of at least one spectral type such as {exampleSpectral}."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι λίστα με τουλάχιστον έναν φασματικό τύπο, όπως {exampleSpectral}."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4951,8 +4979,9 @@ msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleModel}."
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι αντικείμενο όπως {exampleModel}."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleRegions}."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι αντικείμενο, όπως {exampleRegions}."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4960,8 +4989,9 @@ msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleSize}."
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι αντικείμενο όπως {exampleSize}."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleStar}."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι αντικείμενο, όπως {exampleStar}."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4974,8 +5004,9 @@ msgid "{MANIFEST_FILE}: {where} must be an object."
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι αντικείμενο."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no provinces, so list its stars in locations."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι κενό ή να λείπει. Ένας αστρικός χάρτης δεν έχει επαρχίες, οπότε βάλτε τα αστέρια του στο locations."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4983,8 +5014,9 @@ msgid "{MANIFEST_FILE}: {where} must be text and cannot be empty."
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι κείμενο και δεν μπορεί να είναι κενό."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be text that starts with one of the letters {letters}."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι κείμενο που αρχίζει με ένα από τα γράμματα {letters}."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -5027,8 +5059,9 @@ msgid "{MANIFEST_FILE}: {where} must list at least one faction."
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να περιέχει τουλάχιστον μία φατρία."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must list at least one star. A starmap has no provinces."
-msgstr ""
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να περιέχει τουλάχιστον ένα αστέρι. Ένας αστρικός χάρτης δεν έχει επαρχίες."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -5041,8 +5074,9 @@ msgid "{MANIFEST_FILE}: {where} must name one model: {exampleFile} for a file in
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να ορίζει ένα μοντέλο: {exampleFile} για αρχείο στον φάκελο του χάρτη ή {exampleGameModel} για μοντέλο που έχει το παιχνίδι."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: a globe map does not use a surround, so files.surround is ignored."
-msgstr ""
+msgstr "{MANIFEST_FILE}: ένας χάρτης υδρογείου δεν χρησιμοποιεί περίγυρο, οπότε το files.surround αγνοείται."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -5881,12 +5915,14 @@ msgid "{name} is online"
 msgstr "Ο παίκτης {name} είναι συνδεδεμένος"
 
 #: src/conquest/mapEditor/locations.ts
+#, fuzzy
 msgid "{name} is painted into the regions image, so it cannot be deleted here."
-msgstr ""
+msgstr "Η τοποθεσία {name} είναι βαμμένη στην εικόνα περιοχών, οπότε δεν μπορεί να διαγραφεί εδώ."
 
 #: src/campaign/selection.ts
+#, fuzzy
 msgid "{name} is part of {campaign}, so it is played there."
-msgstr ""
+msgstr "Το {name} είναι μέρος της εκστρατείας {campaign}, οπότε παίζεται εκεί."
 
 #: src/campaign/pages/CampaignsPage.tsx
 #, fuzzy
@@ -5894,12 +5930,14 @@ msgid "{name} is ready to play."
 msgstr "Το {name} είναι έτοιμο για παιχνίδι."
 
 #: src/conquest/mapEditor/locations.ts
+#, fuzzy
 msgid "{name} is the capital of {faction}. Move the capital to another location first."
-msgstr ""
+msgstr "Η τοποθεσία {name} είναι πρωτεύουσα της φατρίας {faction}. Μετακινήστε πρώτα την πρωτεύουσα σε άλλη τοποθεσία."
 
 #: src/conquest/mapEditor/locations.ts
+#, fuzzy
 msgid "{name} is the last location on the map, and a map needs at least one."
-msgstr ""
+msgstr "Η τοποθεσία {name} είναι η τελευταία στον χάρτη, και ένας χάρτης χρειάζεται τουλάχιστον μία."
 
 #: src/campaign/units.ts
 #, fuzzy
@@ -5975,8 +6013,9 @@ msgid "{name} wants to be friends"
 msgstr "Ο παίκτης {name} θέλει να γίνετε φίλοι"
 
 #: src/campaign/pages/CampaignsPage.tsx
+#, fuzzy
 msgid "{name} was imported, but it is not released yet."
-msgstr ""
+msgstr "Έγινε εισαγωγή: {name}, αλλά δεν έχει κυκλοφορήσει ακόμη."
 
 #: src/campaign/pages/CampaignsPage.tsx
 #, fuzzy
@@ -6677,8 +6716,9 @@ msgid "{placed} stand somewhere on the current map, and the same position is a d
 msgstr "{placed} βρίσκονται κάπου στον τρέχοντα χάρτη, και η ίδια θέση είναι διαφορετικό σημείο στον χάρτη {mapName}."
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "{placements, plural, one {This can't be undone. # mission placement will be lost.} other {This can't be undone. # mission placements will be lost.}}"
-msgstr ""
+msgstr "{placements, plural, one {Δεν μπορεί να αναιρεθεί. Θα χαθεί η θέση # αποστολής.} other {Δεν μπορεί να αναιρεθεί. Θα χαθούν οι θέσεις # αποστολών.}}"
 
 #: src/lego/describedPlan.ts
 #, fuzzy
@@ -6901,8 +6941,9 @@ msgid "{reached} reached a unit"
 msgstr "Έφτασαν σε μονάδα: {reached}"
 
 #: src/campaign/campaigns.ts
+#, fuzzy
 msgid "{reason}. If you move {path} somewhere else, campaigns start again with no progress, and you still have the old file to repair."
-msgstr ""
+msgstr "{reason}. Αν μετακινήσετε το {path} κάπου αλλού, οι εκστρατείες ξεκινούν ξανά χωρίς πρόοδο, και έχετε ακόμη το παλιό αρχείο για να το επισκευάσετε."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
@@ -6990,8 +7031,9 @@ msgid "{repeating, plural, one {the repeating queue on # building} other {the re
 msgstr "{repeating, plural, one {η επαναλαμβανόμενη ουρά σε # κτίριο} other {η επαναλαμβανόμενη ουρά σε # κτίρια}}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "{replaced, plural, one {It replaces the # line in the script now.} other {It replaces the # lines in the script now.}}"
-msgstr ""
+msgstr "{replaced, plural, one {Αντικαθιστά την # ατάκα που έχει τώρα το script.} other {Αντικαθιστά τις # ατάκες που έχει τώρα το script.}}"
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -7807,8 +7849,9 @@ msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, one {# αλλαγή εδάφους} other {# αλλαγές εδάφους}}"
 
 #: src/campaign/pages/components/ScenarioStage.tsx
+#, fuzzy
 msgid "{text} (optional)"
-msgstr ""
+msgstr "{text} (προαιρετικό)"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -7851,8 +7894,9 @@ msgid "{thing}, at {spot}."
 msgstr "{thing}, στο {spot}."
 
 #: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
 msgid "{thing}, facing {degrees} degrees, at {spot}."
-msgstr ""
+msgstr "{thing}, κατεύθυνση {degrees} μοίρες, στο {spot}."
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -7975,8 +8019,9 @@ msgid "{topGames, plural, one {most played: {topName}, # game} other {most playe
 msgstr "{topGames, plural, one {πιο συχνό: {topName}, # παιχνίδι} other {πιο συχνό: {topName}, # παιχνίδια}}"
 
 #: src/campaign/status.ts
+#, fuzzy
 msgid "{total, plural, one {{completed} of # mission} other {{completed} of # missions}}"
-msgstr ""
+msgstr "{total, plural, one {{completed} από # αποστολή} other {{completed} από # αποστολές}}"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
 #, fuzzy
@@ -7994,8 +8039,9 @@ msgid "{total, plural, one {# building, and it has room here.} other {# building
 msgstr "{total, plural, one {# κτίριο, και έχει χώρο εδώ.} other {# κτίρια, και όλα έχουν χώρο εδώ.}}"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "{total, plural, one {# feature} other {# features}}"
-msgstr ""
+msgstr "{total, plural, one {# αντικείμενο} other {# αντικείμενα}}"
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -8040,8 +8086,9 @@ msgstr "{total, plural, one {Μόνο {affordableUnits} από τη # μονάδ
 
 #. placeholder {0}: features.length
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "{total} of {0} features"
-msgstr ""
+msgstr "{total} από {0} αντικείμενα"
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -9054,8 +9101,9 @@ msgid "{won} of {decided}"
 msgstr "{won} από {decided}"
 
 #: src/campaign/pages/components/StandaloneCard.tsx
+#, fuzzy
 msgid "{won} of {total} won"
-msgstr ""
+msgstr "Νίκες {won} από {total}"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -9914,8 +9962,9 @@ msgid "A dependency of this game is missing"
 msgstr "Λείπει μια εξάρτηση αυτού του παιχνιδιού"
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "a dialogue clip"
-msgstr ""
+msgstr "ένα απόσπασμα διαλόγου"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -10116,12 +10165,14 @@ msgid "A game is running. The engine reads the widget when a match starts, so a 
 msgstr "Εκτελείται ένα παιχνίδι. Η μηχανή διαβάζει το widget όταν ξεκινά ένας αγώνας, οπότε μια αλλαγή τώρα ισχύει στον επόμενο."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "A game is starting or running on {title}. Wait for it to finish, then update."
-msgstr ""
+msgstr "Ένα παιχνίδι ξεκινά ή εκτελείται στο {title}. Περιμένετε να τελειώσει και μετά κάντε την ενημέρωση."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "A game is starting or running. Update when it has finished."
-msgstr ""
+msgstr "Ένα παιχνίδι ξεκινά ή εκτελείται. Κάντε την ενημέρωση όταν τελειώσει."
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -10299,8 +10350,9 @@ msgid "A login to {where} as {who} is already opening. Wait for that one to fini
 msgstr "Μια σύνδεση στο {where} ως {who} ανοίγει ήδη. Περιμένετε να ολοκληρωθεί."
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
+#, fuzzy
 msgid "A map called \"{existingTitle}\" is already installed, and the campaign carries a different version of it. Replace it with the one in the campaign?"
-msgstr ""
+msgstr "Ένας χάρτης με όνομα «{existingTitle}» είναι ήδη εγκατεστημένος, και η εκστρατεία περιέχει διαφορετική έκδοσή του. Αντικατάσταση με αυτόν της εκστρατείας;"
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
@@ -10497,8 +10549,9 @@ msgid "A picture of this map is not available, so the match is drawn on plain gr
 msgstr "Δεν υπάρχει διαθέσιμη εικόνα αυτού του χάρτη, οπότε ο αγώνας σχεδιάζεται σε απλό έδαφος."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "a picture or file"
-msgstr ""
+msgstr "μια εικόνα ή ένα αρχείο"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -10971,8 +11024,9 @@ msgid "a Warpath run"
 msgstr "μια πορεία Μονοπατιού Μάχης"
 
 #: src/conquest/mapEditor/problemWording.ts
+#, fuzzy
 msgid "A Warpath run cannot get from the start \"{start}\" to the goal \"{goal}\". Join them with the Link tool."
-msgstr ""
+msgstr "Μια πορεία Μονοπατιού Μάχης δεν μπορεί να φτάσει από την αφετηρία «{start}» στον προορισμό «{goal}». Ενώστε τα με το εργαλείο Σύνδεσμος."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -10980,8 +11034,9 @@ msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join 
 msgstr "Μια πορεία Μονοπατιού Μάχης δεν μπορεί να φτάσει από την αφετηρία {start} στον στόχο {goal}. Ενώστε τα με πέρασμα ή δρόμο στο {MANIFEST_FILE}, ή βάψτε την ξηρά ανάμεσά τους ώστε να εφάπτεται."
 
 #: src/conquest/handmade/read.ts
+#, fuzzy
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
-msgstr ""
+msgstr "Μια πορεία Μονοπατιού Μάχης δεν μπορεί να φτάσει από την αφετηρία {start} στον προορισμό {goal}. Ενώστε τα με διαδρόμους στο {MANIFEST_FILE}."
 
 #: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
@@ -11549,8 +11604,9 @@ msgid "Accent color"
 msgstr "Χρώμα έμφασης"
 
 #: src/campaign/pages/components/CampaignAccentField.tsx
+#, fuzzy
 msgid "Accent colour"
-msgstr ""
+msgstr "Χρώμα έμφασης"
 
 #: src/multiplayer/MatchFoundPanel.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -11770,8 +11826,9 @@ msgid "Activated, for a unit that opens or spins up when it is on."
 msgstr "Ενεργοποιείται, για μονάδα που ανοίγει ή αρχίζει να περιστρέφεται όταν είναι ενεργή."
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Active"
-msgstr ""
+msgstr "Ενεργή"
 
 #: src/multiplayer/chat/emoji.ts
 #, fuzzy
@@ -12021,12 +12078,14 @@ msgid "Add box"
 msgstr ""
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "Add campaign"
-msgstr ""
+msgstr "Προσθήκη εκστρατείας"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#, fuzzy
 msgid "Add cast member"
-msgstr ""
+msgstr "Προσθήκη χαρακτήρα"
 
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
@@ -12054,16 +12113,18 @@ msgid "Add every replay in the list as filtered now"
 msgstr "Προσθήκη κάθε επανάληψης της λίστας με το τρέχον φίλτρο"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Add faction"
-msgstr ""
+msgstr "Προσθήκη φατρίας"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 msgid "Add feature"
 msgstr ""
 
 #: src/conquest/mapEditor/ModelTool.tsx
+#, fuzzy
 msgid "Add file"
-msgstr ""
+msgstr "Προσθήκη αρχείου"
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Add files"
@@ -12095,8 +12156,9 @@ msgid "Add from another project"
 msgstr "Προσθήκη από άλλο έργο"
 
 #: src/conquest/mapEditor/ModelTool.tsx
+#, fuzzy
 msgid "Add from game"
-msgstr ""
+msgstr "Προσθήκη από παιχνίδι"
 
 #: src/skins/SkinsSettings.tsx
 #, fuzzy
@@ -12127,12 +12189,14 @@ msgid "Add its zip file again to get it back."
 msgstr "Για να το πάρετε πίσω, προσθέστε ξανά το αρχείο zip του."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Add line"
-msgstr ""
+msgstr "Προσθήκη ατάκας"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "Add location"
-msgstr ""
+msgstr "Προσθήκη τοποθεσίας"
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -12156,8 +12220,9 @@ msgid "Add mission from scenario"
 msgstr "Προσθήκη αποστολής από σενάριο"
 
 #: src/conquest/mapEditor/ModelTool.tsx
+#, fuzzy
 msgid "Add model"
-msgstr ""
+msgstr "Προσθήκη μοντέλου"
 
 #: src/multiplayer/NoteButton.tsx
 #, fuzzy
@@ -12188,8 +12253,9 @@ msgid "Add repository"
 msgstr "Προσθήκη αποθετηρίου"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "Add required campaign"
-msgstr ""
+msgstr "Προσθήκη απαιτούμενης εκστρατείας"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -12197,8 +12263,9 @@ msgid "Add save keybind Ctrl + Shift + F8"
 msgstr "Προσθήκη συντόμευσης αποθήκευσης Ctrl + Shift + F8"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Add separately"
-msgstr ""
+msgstr "Προσθήκη ξεχωριστά"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -12532,8 +12599,9 @@ msgid "Against"
 msgstr "Εναντίον"
 
 #: src/campaign/pages/components/BriefingFacts.tsx
+#, fuzzy
 msgid "Against {named}"
-msgstr ""
+msgstr "Εναντίον: {named}"
 
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/components/AiRecordSection.tsx
@@ -12542,8 +12610,9 @@ msgid "Against AI"
 msgstr "Εναντίον AI"
 
 #: src/conquest/mapEditor/FactionForm.tsx
+#, fuzzy
 msgid "Aggression"
-msgstr ""
+msgstr "Επιθετικότητα"
 
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/content/commandRates.ts
@@ -12783,8 +12852,9 @@ msgid "all Map options"
 msgstr "όλες οι επιλογές χάρτη"
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "All missions"
-msgstr ""
+msgstr "Όλες οι αποστολές"
 
 #: src/widgets/pages/RemoveWidget.tsx
 #, fuzzy
@@ -14357,12 +14427,14 @@ msgid "attacker"
 msgstr "επιτιθέμενος"
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "attacking team"
-msgstr ""
+msgstr "ομάδα που επιτίθεται"
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "attacking unit types"
-msgstr ""
+msgstr "τύποι μονάδων που επιτίθενται"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -14583,8 +14655,9 @@ msgid "Back to campaigns"
 msgstr "Πίσω στις εκστρατείες"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#, fuzzy
 msgid "Back to Campaigns"
-msgstr ""
+msgstr "Πίσω στις Εκστρατείες"
 
 #: src/content/replayProvenanceLink.ts
 #, fuzzy
@@ -14608,8 +14681,9 @@ msgstr "Πίσω στην αποστολή"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#, fuzzy
 msgid "Back to Operations"
-msgstr ""
+msgstr "Πίσω στις Επιχειρήσεις"
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/replayProvenanceLink.ts
@@ -15444,8 +15518,9 @@ msgid "Blank map"
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "Blank mission"
-msgstr ""
+msgstr "Κενή αποστολή"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -15493,8 +15568,9 @@ msgid "Block domain"
 msgstr "Αποκλεισμός τομέα"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Blocked"
-msgstr ""
+msgstr "Φραγμένο"
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -15545,8 +15621,9 @@ msgid "blue giant"
 msgstr "μπλε γίγαντας"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Blue giant"
-msgstr ""
+msgstr "Μπλε γίγαντας"
 
 #: src/container/names.ts
 #, fuzzy
@@ -15605,8 +15682,9 @@ msgid "Blur the texture"
 msgstr ""
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Blurb"
-msgstr ""
+msgstr "Σύντομο κείμενο"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -15670,8 +15748,9 @@ msgid "Bonus for every AI"
 msgstr "Μπόνους για κάθε AI"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Border"
-msgstr ""
+msgstr "Σύνορο"
 
 #: src/content/engineSettingText.ts
 #, fuzzy
@@ -15922,12 +16001,14 @@ msgid "Briefing backdrop"
 msgstr "Σκηνικό ενημέρωσης αποστολής"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Briefing facts"
-msgstr ""
+msgstr "Στοιχεία ενημέρωσης"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Briefing layout"
-msgstr ""
+msgstr "Διάταξη ενημέρωσης"
 
 #: src/campaign/media.ts
 #, fuzzy
@@ -15952,8 +16033,9 @@ msgid "Briefing written"
 msgstr "Η ενημέρωση αποστολής γράφτηκε"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#, fuzzy
 msgid "Briefings"
-msgstr ""
+msgstr "Ενημερώσεις αποστολών"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Brightest"
@@ -16004,8 +16086,9 @@ msgid "brown dwarf"
 msgstr "καφέ νάνος"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Brown dwarf"
-msgstr ""
+msgstr "Καφέ νάνος"
 
 #: src/mapconv/pages/components/PathField.tsx
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -16704,8 +16787,9 @@ msgid "Campaign builder"
 msgstr "Δημιουργός εκστρατειών"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#, fuzzy
 msgid "Campaign map"
-msgstr ""
+msgstr "Χάρτης εκστρατείας"
 
 #: src/play/PlayProvider.tsx
 #, fuzzy
@@ -17103,8 +17187,9 @@ msgstr "Μόνο πρωτεύουσα (προεπιλογή)"
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "Captions"
-msgstr ""
+msgstr "Υπότιτλοι"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -17133,8 +17218,9 @@ msgid "Carried as written ({readOnlyCount})"
 msgstr "Μεταφέρθηκαν όπως γράφτηκαν ({readOnlyCount})"
 
 #: src/scenario/pages/components/VarPanel.tsx
+#, fuzzy
 msgid "Carry {name} to the next mission"
-msgstr ""
+msgstr "Μεταφορά του {name} στην επόμενη αποστολή"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Cars"
@@ -17146,8 +17232,9 @@ msgid "Cartographer"
 msgstr "Χαρτογράφος"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#, fuzzy
 msgid "Cast"
-msgstr ""
+msgstr "Χαρακτήρες"
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -17351,8 +17438,9 @@ msgid "Change the game"
 msgstr "Αλλαγή του παιχνιδιού"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "Change the map?"
-msgstr ""
+msgstr "Αλλαγή του χάρτη;"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -17387,8 +17475,9 @@ msgid "changed"
 msgstr "άλλαξε"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Changed"
-msgstr ""
+msgstr "Με αλλαγές"
 
 #. placeholder {0}: when(project.updatedAt)
 #: src/workshop/pages/ProjectsPage.tsx
@@ -17839,8 +17928,9 @@ msgid "Choose"
 msgstr "Επιλογή"
 
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "Choose {label}"
-msgstr ""
+msgstr "Επιλογή: {label}"
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -17859,8 +17949,9 @@ msgid "Choose a {noun} from {archiveLabel}"
 msgstr "Επιλογή {noun} από {archiveLabel}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Choose a caption file"
-msgstr ""
+msgstr "Επιλογή αρχείου υποτίτλων"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
@@ -17945,8 +18036,9 @@ msgid "Choose a grass map to see where grass grows."
 msgstr ""
 
 #: src/conquest/mapEditor/FactionForm.tsx
+#, fuzzy
 msgid "Choose a location"
-msgstr ""
+msgstr "Επιλέξτε τοποθεσία"
 
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -18072,8 +18164,9 @@ msgid "Choose folder"
 msgstr "Επιλογή φακέλου"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Choose for this mission"
-msgstr ""
+msgstr "Επιλογή για αυτή την αποστολή"
 
 #: src/play/pages/components/GameSelectCard.tsx
 #, fuzzy
@@ -18146,12 +18239,14 @@ msgid "Choose your language"
 msgstr "Επιλέξτε γλώσσα"
 
 #: src/conquest/mapEditor/FactionForm.tsx
+#, fuzzy
 msgid "Chosen by difficulty"
-msgstr ""
+msgstr "Ανάλογα με τη δυσκολία"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Chosen by the run"
-msgstr ""
+msgstr "Επιλέγεται από την πορεία"
 
 #: src/scenario/pages/components/contents.ts
 #: src/scenario/pages/components/triggers.ts
@@ -18175,8 +18270,9 @@ msgid "Circling the unit"
 msgstr "Κύκλοι γύρω από τη μονάδα"
 
 #: src/conquest/pages/components/PictureFields.tsx
+#, fuzzy
 msgid "Cities"
-msgstr ""
+msgstr "Πόλεις"
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -19722,8 +19818,9 @@ msgid "colormap, held as one constant colour."
 msgstr "colormap, ως ένα σταθερό χρώμα."
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Colossal"
-msgstr ""
+msgstr "Κολοσσιαίος"
 
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -19804,8 +19901,9 @@ msgstr "Πλησιάζει"
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
+#, fuzzy
 msgid "Coming soon"
-msgstr ""
+msgstr "Έρχεται σύντομα"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
@@ -21045,8 +21143,9 @@ msgid "Could not host the battle."
 msgstr "Δεν ήταν δυνατή η φιλοξενία της μάχης."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Could not import {title}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η εισαγωγή: {title}"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21075,8 +21174,9 @@ msgid "Could not list this archive's contents."
 msgstr "Δεν ήταν δυνατή η εμφάνιση του περιεχομένου αυτής της αρχειοθήκης."
 
 #: src/campaign/pages/components/Briefing.tsx
+#, fuzzy
 msgid "Could not load {file} from the game"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η φόρτωση του {file} από το παιχνίδι"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -21111,8 +21211,9 @@ msgid "Could not open that file"
 msgstr "Δεν ήταν δυνατό το άνοιγμα αυτού του αρχείου"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Could not open the file picker."
-msgstr ""
+msgstr "Δεν ήταν δυνατό το άνοιγμα του επιλογέα αρχείων."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21325,8 +21426,9 @@ msgid "could not read the parts pack: {status}"
 msgstr "δεν ήταν δυνατή η ανάγνωση του πακέτου εξαρτημάτων: {status}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Could not read this caption file."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου υποτίτλων."
 
 #: src/content/pages/components/ArchiveModelPreview.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -21474,8 +21576,9 @@ msgid "Could not start a room on port {port}."
 msgstr "Δεν ήταν δυνατή η έναρξη αίθουσας στη θύρα {port}."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "Could not store everything in the file ({what}), so the copy you have was not replaced. Nothing has changed."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αποθήκευση όλων όσων περιέχει το αρχείο ({what}), οπότε το αντίγραφο που έχετε δεν αντικαταστάθηκε. Δεν άλλαξε τίποτα."
 
 #: src/lego/mutator.ts
 #, fuzzy
@@ -21583,8 +21686,9 @@ msgid "Count"
 msgstr "Πλήθος"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
+#, fuzzy
 msgid "Count this condition as holding for the rest of the mission once it has held."
-msgstr ""
+msgstr "Αφού ισχύσει μία φορά, αυτή η συνθήκη θεωρείται ότι ισχύει για το υπόλοιπο της αποστολής."
 
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy
@@ -21622,16 +21726,19 @@ msgid "Counts a team's units anywhere on the map, not just inside a zone."
 msgstr "Μετρά τις μονάδες μιας ομάδας οπουδήποτε στον χάρτη, όχι μόνο μέσα σε μια ζώνη."
 
 #: src/campaign/media.ts
+#, fuzzy
 msgid "cover"
-msgstr ""
+msgstr "εξώφυλλο"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "Cover"
-msgstr ""
+msgstr "Εξώφυλλο"
 
 #: src/campaign/pages/components/presentationOpen.ts
+#, fuzzy
 msgid "Cover set"
-msgstr ""
+msgstr "Ορίστηκε εξώφυλλο"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Cover the map with this tile and the others like it, under the tiles you placed."
@@ -21878,8 +21985,9 @@ msgid "Cross it once. No way back."
 msgstr "Διασχίστε τον μία φορά. Χωρίς επιστροφή."
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Crossing"
-msgstr ""
+msgstr "Πέρασμα"
 
 #: src/lego/targetMotion.ts
 #, fuzzy
@@ -21994,8 +22102,9 @@ msgstr "Προσαρμοσμένα εφέ έκρηξης: το coilbox δεν μ
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/operations/pages/NewOperationPage.tsx
+#, fuzzy
 msgid "Custom map"
-msgstr ""
+msgstr "Προσαρμοσμένος χάρτης"
 
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
@@ -22032,8 +22141,9 @@ msgid "cutscene"
 msgstr "cutscene"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#, fuzzy
 msgid "Cutscene script"
-msgstr ""
+msgstr "Script της cutscene"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Cutting a tile needs a ground picture, a heightmap and its height range."
@@ -22261,8 +22371,9 @@ msgid "Deaths, Damage dealt, Buildings finished and the two starting unit layers
 msgstr "Απώλειες, Ζημιά που προκλήθηκε, Ολοκληρωμένα κτίρια και τα δύο επίπεδα αρχικών μονάδων"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Debrief"
-msgstr ""
+msgstr "Απολογισμός"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -22396,8 +22507,9 @@ msgid "Default damage"
 msgstr "Προεπιλεγμένη ζημιά"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Default faction"
-msgstr ""
+msgstr "Προεπιλεγμένη φατρία"
 
 #: src/home/config.ts
 #, fuzzy
@@ -22750,8 +22862,9 @@ msgid "Delete model?"
 msgstr "Διαγραφή μοντέλου;"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Delete playthrough"
-msgstr ""
+msgstr "Διαγραφή παρτίδας"
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
@@ -22880,8 +22993,9 @@ msgid "Delete this engine"
 msgstr "Διαγραφή αυτής της μηχανής"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Delete this playthrough?"
-msgstr ""
+msgstr "Διαγραφή αυτής της παρτίδας;"
 
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
@@ -23567,8 +23681,9 @@ msgstr "Πόρτες"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Dossier"
-msgstr ""
+msgstr "Ντοσιέ"
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -24597,8 +24712,9 @@ msgid "Edit {label} for {unitName}, now {nowShown}"
 msgstr "Επεξεργασία {label} για το {unitName}, τώρα {nowShown}"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Edit {name}"
-msgstr ""
+msgstr "Επεξεργασία: {name}"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -24606,8 +24722,9 @@ msgid "Edit {ownedKey}"
 msgstr "Επεξεργασία {ownedKey}"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Edit faction"
-msgstr ""
+msgstr "Επεξεργασία φατρίας"
 
 #: src/workshop/deliveryRoutes.ts
 #, fuzzy
@@ -24631,8 +24748,9 @@ msgstr "Επεξεργασία κλειδιών για {actionName}"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#, fuzzy
 msgid "Edit map"
-msgstr ""
+msgstr "Επεξεργασία χάρτη"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -24884,8 +25002,9 @@ msgid "End it for everybody"
 msgstr "Τερματισμός για όλους"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#, fuzzy
 msgid "End turn"
-msgstr ""
+msgstr "Τέλος γύρου"
 
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
@@ -25514,8 +25633,9 @@ msgid "Every loadout"
 msgstr "Κάθε εξοπλισμός"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Every location {name} owns becomes neutral and stops being a capital."
-msgstr ""
+msgstr "Κάθε τοποθεσία που κατέχει η φατρία {name} γίνεται ουδέτερη και παύει να είναι πρωτεύουσα."
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
@@ -25896,8 +26016,9 @@ msgid "Export layer CSV"
 msgstr "Εξαγωγή επιπέδου CSV"
 
 #: src/conquest/pages/components/MapExport.tsx
+#, fuzzy
 msgid "Export map"
-msgstr ""
+msgstr "Εξαγωγή χάρτη"
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy
@@ -25977,16 +26098,19 @@ msgid "Exported {0, plural, one {# file} other {# files}} to <0>{1}</0>"
 msgstr "Εξήχθησαν {0, plural, one {# αρχείο} other {# αρχεία}} στο <0>{1}</0>"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because a file of the map could not be read."
-msgstr ""
+msgstr "Εξήχθη: {campaignTitle}, χωρίς τον χάρτη «{mapTitle}», επειδή δεν ήταν δυνατή η ανάγνωση ενός αρχείου του χάρτη."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map has more files or is larger than Import map takes."
-msgstr ""
+msgstr "Εξήχθη: {campaignTitle}, χωρίς τον χάρτη «{mapTitle}», επειδή ο χάρτης έχει περισσότερα αρχεία ή είναι μεγαλύτερος από όσο δέχεται η Εισαγωγή χάρτη."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map reader refuses it. Open the map in the map editor to see why."
-msgstr ""
+msgstr "Εξήχθη: {campaignTitle}, χωρίς τον χάρτη «{mapTitle}», επειδή ο αναγνώστης χαρτών τον απορρίπτει. Ανοίξτε τον χάρτη στον επεξεργαστή χαρτών για να δείτε γιατί."
 
 #: src/lego/footprint.ts
 #, fuzzy
@@ -26110,8 +26234,9 @@ msgid "Facing"
 msgstr "Κατεύθυνση"
 
 #: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
 msgid "Facing {degrees} degrees."
-msgstr ""
+msgstr "Κατεύθυνση {degrees} μοίρες."
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -26119,8 +26244,9 @@ msgid "Facing {way}."
 msgstr "Κατεύθυνση {way}."
 
 #: src/scenario/pages/components/ScenarioMapSceneBars.tsx
+#, fuzzy
 msgid "Facing of the selected actors"
-msgstr ""
+msgstr "Κατεύθυνση των επιλεγμένων δρώντων"
 
 #: src/lego/pages/components/WeaponsSection.tsx
 #, fuzzy
@@ -26198,12 +26324,14 @@ msgid "Factory, because {reason}."
 msgstr "Εργοστάσιο, επειδή {reason}."
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#, fuzzy
 msgid "Facts"
-msgstr ""
+msgstr "Στοιχεία"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Facts this briefing states"
-msgstr ""
+msgstr "Στοιχεία που αναφέρει αυτή η ενημέρωση"
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -26316,12 +26444,14 @@ msgstr "Αγαπημένα"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #: src/scenario/pages/components/ScenarioMapBars.tsx
+#, fuzzy
 msgid "feature"
-msgstr ""
+msgstr "αντικείμενο χάρτη"
 
 #: src/scenario/validate.ts
+#, fuzzy
 msgid "Feature"
-msgstr ""
+msgstr "Αντικείμενο χάρτη"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 msgid "Feature list"
@@ -26332,8 +26462,9 @@ msgid "Feature map"
 msgstr ""
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
+#, fuzzy
 msgid "Feature name"
-msgstr ""
+msgstr "Όνομα αντικειμένου χάρτη"
 
 #: src/content/libraryGames.ts
 #, fuzzy
@@ -26671,8 +26802,9 @@ msgstr "Ολοκληρώστε τη σύνδεση στο παράθυρο το�
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "Finish these campaigns to unlock this one:"
-msgstr ""
+msgstr "Ολοκληρώστε αυτές τις εκστρατείες για να ξεκλειδώσετε αυτή:"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -26800,8 +26932,9 @@ msgid "First game"
 msgstr "Πρώτο παιχνίδι"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "First in the list"
-msgstr ""
+msgstr "Η πρώτη στη λίστα"
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -27015,8 +27148,9 @@ msgid "Flat impulse bonus"
 msgstr "Σταθερό μπόνους ώθησης"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
 msgid "Flat map"
-msgstr ""
+msgstr "Επίπεδος χάρτης"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Flat steps"
@@ -27395,8 +27529,9 @@ msgid "forced"
 msgstr "επιβεβλημένο"
 
 #: src/campaign/pages/components/TacticalBriefing.tsx
+#, fuzzy
 msgid "Forces"
-msgstr ""
+msgstr "Δυνάμεις"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27635,8 +27770,9 @@ msgid "From {fromGame}"
 msgstr "Από {fromGame}"
 
 #: src/campaign/listing.ts
+#, fuzzy
 msgid "From {game}"
-msgstr ""
+msgstr "Από το {game}"
 
 #: src/lego/liftPiece.ts
 #, fuzzy
@@ -28418,8 +28554,9 @@ msgid "Generated Lua"
 msgstr "Lua που δημιουργήθηκε"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "Generated map"
-msgstr ""
+msgstr "Παραγόμενος χάρτης"
 
 #: src/mapconv/skyboxNote.ts
 #, fuzzy
@@ -28632,8 +28769,9 @@ msgid "Globals persist across runs via replay — each Run re-executes the whole
 msgstr "Οι καθολικές μεταβλητές διατηρούνται ανάμεσα στις εκτελέσεις μέσω επανάληψης — κάθε Εκτέλεση εκτελεί ξανά ολόκληρη τη συνεδρία στο <0>{archive}</0>. Τελειώστε με <1>return …</1> για να δείτε μια τιμή. Το Enter εκτελεί. Shift+Enter για νέα γραμμή."
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
 msgid "Globe"
-msgstr ""
+msgstr "Υδρόγειος"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -28917,8 +29055,9 @@ msgid "Group {position}"
 msgstr "Ομάδα μονάδων {position}"
 
 #: src/scenario/pages/components/GroupControls.tsx
+#, fuzzy
 msgid "Group name"
-msgstr ""
+msgstr "Όνομα ομάδας μονάδων"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -29057,8 +29196,9 @@ msgid "Has geometry"
 msgstr "Έχει γεωμετρία"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
+#, fuzzy
 msgid "has happened"
-msgstr ""
+msgstr "έχει συμβεί"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29118,8 +29258,9 @@ msgstr "Κατεύθυνση"
 
 #: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/HeadingField.tsx
+#, fuzzy
 msgid "Heading in degrees"
-msgstr ""
+msgstr "Κατεύθυνση σε μοίρες"
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
@@ -29253,8 +29394,9 @@ msgstr "Πολλαπλασιαστής διαφοράς ύψους (παραλλ
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "Height image"
-msgstr ""
+msgstr "Εικόνα υψών"
 
 #: src/lego/wedgeShape.ts
 #, fuzzy
@@ -29266,8 +29408,9 @@ msgid "Height must be an even number, 2 or more."
 msgstr ""
 
 #: src/conquest/mapEditor/MapSettings.tsx
+#, fuzzy
 msgid "Height scale"
-msgstr ""
+msgstr "Κλίμακα ύψους"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "heightmap"
@@ -29410,8 +29553,9 @@ msgid "Hide the ground grid"
 msgstr "Απόκρυψη του πλέγματος εδάφους"
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
+#, fuzzy
 msgid "Hide the map's trees and rocks"
-msgstr ""
+msgstr "Απόκρυψη των δέντρων και των βράχων του χάρτη"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -29659,20 +29803,24 @@ msgid "Hold while dragging to place freely, with no step or snap. A joined part 
 msgstr "Κρατήστε το πατημένο κατά το σύρσιμο για ελεύθερη τοποθέτηση, χωρίς βήμα ή κούμπωμα. Ένα συνδεδεμένο εξάρτημα αποσυνδέεται"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
+#, fuzzy
 msgid "Holds for the rest of the mission once it has held. Press to ask about now again."
-msgstr ""
+msgstr "Ισχύει για το υπόλοιπο της αποστολής αφού ισχύσει μία φορά. Πατήστε για να ελέγχεται ξανά το τώρα."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "Holds once a placed feature has been destroyed by anything other than a reclaim."
-msgstr ""
+msgstr "Ισχύει μόλις ένα τοποθετημένο αντικείμενο χάρτη καταστραφεί από οτιδήποτε άλλο εκτός από ανάκτηση."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "Holds once a placed feature has been reclaimed."
-msgstr ""
+msgstr "Ισχύει μόλις ανακτηθεί ένα τοποθετημένο αντικείμενο χάρτη."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "Holds once a placed feature has gone from the map, whether reclaimed, destroyed or raised as a unit."
-msgstr ""
+msgstr "Ισχύει μόλις ένα τοποθετημένο αντικείμενο φύγει από τον χάρτη, είτε ανακτήθηκε, είτε καταστράφηκε, είτε αναστήθηκε ως μονάδα."
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -29695,8 +29843,9 @@ msgid "Holds once a team has kept a zone for the time you set, optionally only w
 msgstr "Ισχύει μόλις μια ομάδα κρατήσει μια ζώνη για τον χρόνο που ορίζετε, προαιρετικά μόνο χωρίς αντίπαλο."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "Holds once an actor, or a unit of a group, has taken damage from another unit since this trigger was armed."
-msgstr ""
+msgstr "Ισχύει μόλις ένας δρων, ή μια μονάδα μιας ομάδας, δεχτεί ζημιά από άλλη μονάδα από τότε που οπλίστηκε αυτό το έναυσμα."
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -30550,8 +30699,9 @@ msgid "Images"
 msgstr "Εικόνες"
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Immense"
-msgstr ""
+msgstr "Τεράστιος"
 
 #: src/content/unitFieldNotes.ts
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -30705,8 +30855,9 @@ msgid "Import campaign"
 msgstr "Εισαγωγή εκστρατείας"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Import captions"
-msgstr ""
+msgstr "Εισαγωγή υποτίτλων"
 
 #: src/challenge/ChallengeCodeInput.tsx
 #: src/challenge/pickChallengeFile.ts
@@ -30767,8 +30918,9 @@ msgid "Import setup pack"
 msgstr "Εισαγωγή πακέτου ρύθμισης"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#, fuzzy
 msgid "Import the map again on Operations to carry on."
-msgstr ""
+msgstr "Κάντε ξανά εισαγωγή του χάρτη στις Επιχειρήσεις για να συνεχίσετε."
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -30791,8 +30943,9 @@ msgid "Imported"
 msgstr "Εισηγμένα"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Imported {title}"
-msgstr ""
+msgstr "Έγινε εισαγωγή: {title}"
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -30946,8 +31099,9 @@ msgid "In progress"
 msgstr "Σε εξέλιξη"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "In the file"
-msgstr ""
+msgstr "Στο αρχείο"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "In the map file"
@@ -31484,8 +31638,9 @@ msgid "It adds one Windows Defender Firewall rule per program, allowing incoming
 msgstr "Προσθέτει έναν κανόνα του Windows Defender Firewall ανά πρόγραμμα, που επιτρέπει εισερχόμενες συνδέσεις σε εκείνο το πρόγραμμα και σε τίποτα άλλο. Τα Windows σας ζητούν επιβεβαίωση ως διαχειριστής μία φορά, και το coilbox δεν αλλάζει τίποτα αν αρνηθείτε."
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "It also replaces the {others}."
-msgstr ""
+msgstr "Αντικαθιστά επίσης: {others}."
 
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
@@ -31905,8 +32060,9 @@ msgid "its game has no short name coilbox knows, so the widget's file has no pla
 msgstr "το παιχνίδι του δεν έχει σύντομο όνομα που να γνωρίζει το coilbox, οπότε το αρχείο του widget δεν έχει πού να μπει"
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "Its game, map, opponents, start positions and mod options are replaced."
-msgstr ""
+msgstr "Αντικαθίστανται το παιχνίδι, ο χάρτης, οι αντίπαλοι, οι θέσεις εκκίνησης και οι επιλογές mod."
 
 #: src/lego/connectors.ts
 #, fuzzy
@@ -32594,8 +32750,9 @@ msgid "Land layout"
 msgstr ""
 
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "Land map"
-msgstr ""
+msgstr "Χάρτης ξηράς"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -32766,8 +32923,9 @@ msgstr "Τελευταίο παιχνίδι"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Last played {when}"
-msgstr ""
+msgstr "Τελευταίο παιχνίδι {when}"
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #, fuzzy
@@ -33519,12 +33677,14 @@ msgstr "Οπτικό πεδίο"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "Link"
-msgstr ""
+msgstr "Σύνδεσμος"
 
 #: src/conquest/mapEditor/MapStage.tsx
+#, fuzzy
 msgid "Link between {first} and {second}"
-msgstr ""
+msgstr "Σύνδεσμος ανάμεσα σε {first} και {second}"
 
 #: src/deeplink/copyLink.ts
 #: src/hub/pages/ItemPage.tsx
@@ -33651,8 +33811,9 @@ msgid "Loaded the preset \"{loadedName}\"."
 msgstr "Φορτώθηκε η προρρύθμιση «{loadedName}»."
 
 #: src/campaign/pages/components/Briefing.tsx
+#, fuzzy
 msgid "Loading {file}…"
-msgstr ""
+msgstr "Φόρτωση του {file}…"
 
 #: src/lego/scriptPlayback.ts
 #, fuzzy
@@ -33871,8 +34032,9 @@ msgid "Location line shown under the title"
 msgstr "Γραμμή τοποθεσίας κάτω από τον τίτλο"
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#, fuzzy
 msgid "Location name"
-msgstr ""
+msgstr "Όνομα τοποθεσίας"
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
 #, fuzzy
@@ -34624,8 +34786,9 @@ msgid "Map default"
 msgstr ""
 
 #: src/conquest/index.ts
+#, fuzzy
 msgid "Map editor"
-msgstr ""
+msgstr "Επεξεργαστής χαρτών"
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy
@@ -34716,8 +34879,9 @@ msgid "Map of {mapName}"
 msgstr "Χάρτης: {mapName}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "map options"
-msgstr ""
+msgstr "επιλογές χάρτη"
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
@@ -34777,8 +34941,9 @@ msgstr "URL υπηρεσίας χαρτών"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Map settings"
-msgstr ""
+msgstr "Ρυθμίσεις χάρτη"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #, fuzzy
@@ -35299,8 +35464,9 @@ msgid "Maximum wind"
 msgstr ""
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "May have been changed"
-msgstr ""
+msgstr "Ίσως έχει αλλάξει"
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
@@ -35907,8 +36073,9 @@ msgstr "Η αποστολή {position} δεν έχει χάρτη"
 
 #. placeholder {0}: shown.length
 #: src/campaign/pages/components/BriefingFrame.tsx
+#, fuzzy
 msgid "Mission {position} of {0}"
-msgstr ""
+msgstr "Αποστολή {position} από {0}"
 
 #: src/general/FeatureToggles.tsx
 #, fuzzy
@@ -35921,8 +36088,9 @@ msgid "Mission complete. The next mission is ready."
 msgstr "Η αποστολή ολοκληρώθηκε. Η επόμενη αποστολή είναι έτοιμη."
 
 #: src/campaign/pages/MissionBriefingPage.tsx
+#, fuzzy
 msgid "Mission complete. The win was not saved, because this mission is not released."
-msgstr ""
+msgstr "Η αποστολή ολοκληρώθηκε. Η νίκη δεν αποθηκεύτηκε, επειδή αυτή η αποστολή δεν έχει κυκλοφορήσει."
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
@@ -35956,12 +36124,14 @@ msgid "Missions ({missionCount})"
 msgstr "Αποστολές ({missionCount})"
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#, fuzzy
 msgid "Missions to place"
-msgstr ""
+msgstr "Αποστολές προς τοποθέτηση"
 
 #: src/scenario/pages/components/FacingSelect.tsx
+#, fuzzy
 msgid "Mixed facings"
-msgstr ""
+msgstr "Διάφορες κατευθύνσεις"
 
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy
@@ -36237,12 +36407,14 @@ msgid "Move here to collect it: a schematic that unlocks units, or a field upgra
 msgstr "Μετακινηθείτε εδώ για να το συλλέξετε: ένα σχέδιο που ξεκλειδώνει μονάδες ή μια αναβάθμιση πεδίου για εσάς."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Move line {n} down"
-msgstr ""
+msgstr "Μετακίνηση της ατάκας {n} προς τα κάτω"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Move line {n} up"
-msgstr ""
+msgstr "Μετακίνηση της ατάκας {n} προς τα πάνω"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -36998,8 +37170,9 @@ msgid "Needs a dialogue line"
 msgstr "Απαιτεί μια ατάκα"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#, fuzzy
 msgid "Needs a download"
-msgstr ""
+msgstr "Χρειάζεται λήψη"
 
 #: src/play/navBadges.tsx
 #, fuzzy
@@ -37031,8 +37204,9 @@ msgid "Needs a piece set as {missingRoles}."
 msgstr "Απαιτεί ένα τμήμα ορισμένο ως {missingRoles}."
 
 #: src/scenario/pages/components/triggers.ts
+#, fuzzy
 msgid "Needs a placed feature"
-msgstr ""
+msgstr "Χρειάζεται τοποθετημένο αντικείμενο χάρτη"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
@@ -37387,8 +37561,9 @@ msgid "new maps go here"
 msgstr "οι νέοι χάρτες πηγαίνουν εδώ"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "New mission"
-msgstr ""
+msgstr "Νέα αποστολή"
 
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
@@ -37413,8 +37588,9 @@ msgid "New password"
 msgstr "Νέος κωδικός πρόσβασης"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "New playthrough"
-msgstr ""
+msgstr "Νέα παρτίδα"
 
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
@@ -37471,8 +37647,9 @@ msgid "New size: {0} by {1} units. It is {2} by {3} now."
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "New speakers: {names}."
-msgstr ""
+msgstr "Νέοι ομιλητές: {names}."
 
 #: src/lego/generatorStyles.ts
 #: src/lego/pages/components/GeneratorStyleSection.tsx
@@ -37545,8 +37722,9 @@ msgid "Next:"
 msgstr "Επόμενο:"
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "Next: {missionTitle}"
-msgstr ""
+msgstr "Επόμενη: {missionTitle}"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -37769,12 +37947,14 @@ msgid "No campaigns yet. Start one with New campaign, or import a shared one."
 msgstr "Καμία εκστρατεία ακόμη. Ξεκινήστε μία με το Νέα εκστρατεία ή εισαγάγετε μία κοινοποιημένη."
 
 #: src/campaign/pages/components/ScriptWarningBadges.tsx
+#, fuzzy
 msgid "No captions"
-msgstr ""
+msgstr "Χωρίς υπότιτλους"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "No captions found in this file."
-msgstr ""
+msgstr "Δεν βρέθηκαν υπότιτλοι σε αυτό το αρχείο."
 
 #: src/lego/gameFit.ts
 #, fuzzy
@@ -37881,8 +38061,9 @@ msgid "No counted game has a figure for {label}."
 msgstr "Κανένα μετρημένο παιχνίδι δεν έχει αριθμό για {label}."
 
 #: src/campaign/pages/components/presentationOpen.ts
+#, fuzzy
 msgid "No cover"
-msgstr ""
+msgstr "Χωρίς εξώφυλλο"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
@@ -38133,12 +38314,14 @@ msgid "No favourites yet."
 msgstr "Κανένα αγαπημένο ακόμη."
 
 #: src/scenario/validate.ts
+#, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
-msgstr ""
+msgstr "κανένας τύπος αντικειμένου «{def}» στο {game} ή στον χάρτη του"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "No features match."
-msgstr ""
+msgstr "Κανένα αντικείμενο δεν ταιριάζει."
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -38350,8 +38533,9 @@ msgid "No hand-made map with the id \"{id}\" is installed, and no installed game
 msgstr "Δεν είναι εγκατεστημένος χειροποίητος χάρτης με id «{id}» και κανένα εγκατεστημένο παιχνίδι δεν τον περιέχει. Ίσως τον αφαίρεσε μια ενημέρωση του παιχνιδιού."
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#, fuzzy
 msgid "No hand-made maps yet."
-msgstr ""
+msgstr "Κανένας χειροποίητος χάρτης ακόμη."
 
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
@@ -38375,12 +38559,14 @@ msgstr "Κανένα αρχείο εικόνας δεν ταίριαξε στη�
 
 #: src/conquest/handmade/library.ts
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
-msgstr ""
+msgstr "Κανένας εισηγμένος χάρτης δεν έχει το id «{id}». Μόνο ένας χάρτης που φτιάξατε ή εισαγάγατε μπορεί να υποστεί επεξεργασία."
 
 #: src/conquest/handmade/library.ts
+#, fuzzy
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
-msgstr ""
+msgstr "Κανένας εισηγμένος χάρτης δεν έχει το id «{id}». Μόνο ένας χάρτης που φτιάξατε ή εισαγάγατε μπορεί να εξαχθεί."
 
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -38640,8 +38826,9 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "Κανένας καθρέφτης δεν μπορεί να δεχτεί μεταφόρτωση αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα."
 
 #: src/campaign/listing.ts
+#, fuzzy
 msgid "No missions are ready yet"
-msgstr ""
+msgstr "Καμία αποστολή δεν είναι ακόμη έτοιμη"
 
 #: src/campaign/listing.ts
 #, fuzzy
@@ -38654,8 +38841,9 @@ msgid "No missions yet. Add one from a saved skirmish preset, or from a scenario
 msgstr "Καμία αποστολή ακόμη. Προσθέστε μία από μια αποθηκευμένη προρρύθμιση αψιμαχίας ή από ένα σενάριο."
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "no model"
-msgstr ""
+msgstr "χωρίς μοντέλο"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -38756,8 +38944,9 @@ msgid "No orders were given."
 msgstr "Δεν δόθηκαν εντολές."
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "No other campaign can be added."
-msgstr ""
+msgstr "Δεν μπορεί να προστεθεί άλλη εκστρατεία."
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -38866,8 +39055,9 @@ msgid "No players match \"{query}\"."
 msgstr "Κανένας παίκτης δεν ταιριάζει με «{query}»."
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "No playthroughs."
-msgstr ""
+msgstr "Καμία παρτίδα."
 
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
@@ -39315,8 +39505,9 @@ msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0
 msgstr "Καμία προρρύθμιση αψιμαχίας ακόμη. Ρυθμίστε ένα παιχνίδι στην οθόνη <0>Παιχνίδι → Ένας παίκτης</0>, αποθηκεύστε το ως προρρύθμιση και μετά συνδέστε το εδώ ως αποστολή."
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
-msgstr ""
+msgstr "Καμία προρρύθμιση αψιμαχίας ακόμη. Ρυθμίστε ένα παιχνίδι στην οθόνη <0>Παιχνίδι → Ένας παίκτης</0>, αποθηκεύστε το ως προρρύθμιση και μετά χρησιμοποιήστε το εδώ."
 
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
@@ -39354,8 +39545,9 @@ msgid "No spaces in your name. A room announces names in single wire fields, so 
 msgstr "Χωρίς κενά στο όνομά σας. Η αίθουσα ανακοινώνει τα ονόματα σε μεμονωμένα πεδία, οπότε ένα όνομα με κενό δεν φτάνει σωστά."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "No speaker"
-msgstr ""
+msgstr "Κανένας ομιλητής"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -39932,12 +40124,14 @@ msgid "not"
 msgstr "όχι"
 
 #: src/campaign/pages/components/CampaignAccentField.tsx
+#, fuzzy
 msgid "Not a colour: {accent}"
-msgstr ""
+msgstr "Δεν είναι χρώμα: {accent}"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Not a link"
-msgstr ""
+msgstr "Δεν είναι σύνδεσμος"
 
 #: src/play/presetRecord.ts
 #, fuzzy
@@ -40017,8 +40211,9 @@ msgid "Not built"
 msgstr "Δεν δημιουργήθηκε"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Not changed"
-msgstr ""
+msgstr "Χωρίς αλλαγές"
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Not checked"
@@ -40210,8 +40405,9 @@ msgid "Not placed"
 msgstr "Δεν τοποθετήθηκε"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Not played"
-msgstr ""
+msgstr "Δεν έχει παιχτεί"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -41409,8 +41605,9 @@ msgid "On the model"
 msgstr "Στο μοντέλο"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "On this computer"
-msgstr ""
+msgstr "Σε αυτόν τον υπολογιστή"
 
 #: src/direct/share.ts
 #, fuzzy
@@ -41938,8 +42135,9 @@ msgid "Open another file"
 msgstr "Άνοιγμα άλλου αρχείου"
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "Open anyway"
-msgstr ""
+msgstr "Άνοιγμα ούτως ή άλλως"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -42345,8 +42543,9 @@ msgstr "Πράξη"
 #: src/operations/pages/components/OperationShelf.tsx
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
+#, fuzzy
 msgid "Operations"
-msgstr ""
+msgstr "Επιχειρήσεις"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -42473,8 +42672,9 @@ msgid "Or one of the common ones"
 msgstr "Ή μία από τις συνηθισμένες"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "Or start with a blank one."
-msgstr ""
+msgstr "Ή ξεκινήστε με μια κενή."
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -42487,8 +42687,9 @@ msgid "orange dwarf"
 msgstr "πορτοκαλί νάνος"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Orange dwarf"
-msgstr ""
+msgstr "Πορτοκαλί νάνος"
 
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
@@ -42849,8 +43050,9 @@ msgid "Own file"
 msgstr ""
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Owner"
-msgstr ""
+msgstr "Κάτοχος"
 
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
@@ -43330,8 +43532,9 @@ msgid "Pause at each look"
 msgstr "Παύση σε κάθε ματιά"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
+#, fuzzy
 msgid "Pause backdrop video"
-msgstr ""
+msgstr "Παύση του βίντεο φόντου"
 
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -43425,8 +43628,9 @@ msgid "Perks earned"
 msgstr "Πλεονεκτήματα που κερδήθηκαν"
 
 #: src/scenario/pages/components/VarPanel.tsx
+#, fuzzy
 msgid "Persistent"
-msgstr ""
+msgstr "Διατηρείται"
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -43474,12 +43678,14 @@ msgid "Pick a collection"
 msgstr "Επιλέξτε συλλογή"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Pick a feature"
-msgstr ""
+msgstr "Επιλέξτε αντικείμενο χάρτη"
 
 #: src/scenario/pages/components/modes.tsx
+#, fuzzy
 msgid "Pick a feature, then click the map to place one. Escape stops placing."
-msgstr ""
+msgstr "Επιλέξτε ένα αντικείμενο και μετά κάντε κλικ στον χάρτη για να το τοποθετήσετε. Το Escape σταματά την τοποθέτηση."
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Pick a folder of maps…"
@@ -43850,8 +44056,9 @@ msgstr "Τοποθετήθηκε στο {spot}."
 
 #: src/scenario/triggerTypes.ts
 #: src/scenario/validate.ts
+#, fuzzy
 msgid "placed feature"
-msgstr ""
+msgstr "τοποθετημένο αντικείμενο χάρτη"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -44035,8 +44242,9 @@ msgid "Play a map"
 msgstr "Παιχνίδι σε χάρτη"
 
 #: src/campaign/pages/components/ScenarioStage.tsx
+#, fuzzy
 msgid "Play again"
-msgstr ""
+msgstr "Παίξτε ξανά"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -44050,8 +44258,9 @@ msgid "Play as"
 msgstr "Παιχνίδι ως"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
+#, fuzzy
 msgid "Play backdrop video"
-msgstr ""
+msgstr "Αναπαραγωγή του βίντεο φόντου"
 
 #: src/home/zones/Launchers.tsx
 #, fuzzy
@@ -44059,8 +44268,9 @@ msgid "Play Beyond All Reason"
 msgstr "Παίξτε Beyond All Reason"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
+#, fuzzy
 msgid "Play cutscene"
-msgstr ""
+msgstr "Αναπαραγωγή cutscene"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -44098,8 +44308,9 @@ msgid "Play or pause"
 msgstr "Αναπαραγωγή ή παύση"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Play setup"
-msgstr ""
+msgstr "Ρύθμιση παιχνιδιού"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -44132,8 +44343,9 @@ msgid "Play this project on your own machine"
 msgstr "Παίξτε αυτό το έργο στον δικό σας υπολογιστή"
 
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "Play voiceover"
-msgstr ""
+msgstr "Αναπαραγωγή αφήγησης"
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -44417,12 +44629,14 @@ msgid "Plays sound"
 msgstr "Παίζει ήχο"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Playthroughs"
-msgstr ""
+msgstr "Παρτίδες"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Playthroughs cannot change while a game is starting or running."
-msgstr ""
+msgstr "Οι παρτίδες δεν μπορούν να αλλάξουν όσο ένα παιχνίδι ξεκινά ή εκτελείται."
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -44624,8 +44838,9 @@ msgid "Preflight could not run: {preflightError}"
 msgstr "Ο προέλεγχος δεν ήταν δυνατό να εκτελεστεί: {preflightError}"
 
 #: src/campaign/pages/components/LaunchingPanel.tsx
+#, fuzzy
 msgid "Preparing the mission"
-msgstr ""
+msgstr "Προετοιμασία της αποστολής"
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
@@ -44882,8 +45097,9 @@ msgid "Problems with this unit's weapons"
 msgstr "Προβλήματα με τα όπλα αυτής της μονάδας"
 
 #: src/conquest/mapEditor/ProblemsButton.tsx
+#, fuzzy
 msgid "Problems: {count}"
-msgstr ""
+msgstr "Προβλήματα: {count}"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -44931,16 +45147,19 @@ msgid "Progress"
 msgstr "Πρόοδος"
 
 #: src/campaign/progress.ts
+#, fuzzy
 msgid "progress.json holds an entry that cannot be read"
-msgstr ""
+msgstr "Το progress.json περιέχει μια καταχώριση που δεν μπορεί να διαβαστεί"
 
 #: src/campaign/progress.ts
+#, fuzzy
 msgid "progress.json is not a JSON object"
-msgstr ""
+msgstr "Το progress.json δεν είναι αντικείμενο JSON"
 
 #: src/campaign/progress.ts
+#, fuzzy
 msgid "progress.json is not valid JSON"
-msgstr ""
+msgstr "Το progress.json δεν είναι έγκυρο JSON"
 
 #: src/workshop/index.ts
 #: src/workshop/pages/components/CollectionsPanel.tsx
@@ -45952,8 +46171,9 @@ msgid "Reading every unit definition in {gameLabel}. This mounts the game's arch
 msgstr "Ανάγνωση κάθε ορισμού μονάδας στο {gameLabel}. Αυτό φορτώνει τις αρχειοθήκες του παιχνιδιού και μπορεί να διαρκέσει λίγο την πρώτη φορά."
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Reading features"
-msgstr ""
+msgstr "Ανάγνωση αντικειμένων χάρτη"
 
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lego/pages/components/TestDrawer.tsx
@@ -46566,8 +46786,9 @@ msgid "red dwarf"
 msgstr "κόκκινος νάνος"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Red dwarf"
-msgstr ""
+msgstr "Κόκκινος νάνος"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -46575,8 +46796,9 @@ msgid "red giant"
 msgstr "κόκκινος γίγαντας"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Red giant"
-msgstr ""
+msgstr "Κόκκινος γίγαντας"
 
 #: src/mapconv/worlds.ts
 msgid "red planet"
@@ -46604,8 +46826,9 @@ msgid "Redo ({mod} Shift Z)"
 msgstr "Ακύρωση αναίρεσης ({mod} Shift Z)"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "Redo ({mod}+Shift+Z)"
-msgstr ""
+msgstr "Ακύρωση αναίρεσης ({mod}+Shift+Z)"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -46731,8 +46954,9 @@ msgid "regex /{filterRegex}/i"
 msgstr "regex /{filterRegex}/i"
 
 #: src/conquest/mapEditor/MapSettings.tsx
+#, fuzzy
 msgid "Region reach"
-msgstr ""
+msgstr "Έκταση περιοχών"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -47119,8 +47343,9 @@ msgstr "Αφαίρεση του {name} από τη σύγκριση"
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Remove {name}?"
-msgstr ""
+msgstr "Αφαίρεση: {name};"
 
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -47163,8 +47388,9 @@ msgid "Remove {w}"
 msgstr "Αφαίρεση: {w}"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Remove faction"
-msgstr ""
+msgstr "Αφαίρεση φατρίας"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -47192,8 +47418,9 @@ msgid "Remove item {n}"
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Remove line {n}"
-msgstr ""
+msgstr "Αφαίρεση της ατάκας {n}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -47222,8 +47449,9 @@ msgid "Remove pool files no package uses"
 msgstr "Αφαίρεση αρχείων του pool που δεν χρησιμοποιεί κανένα πακέτο"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "Remove required campaign {title}"
-msgstr ""
+msgstr "Αφαίρεση απαιτούμενης εκστρατείας: {title}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -47270,8 +47498,9 @@ msgid "Remove the audio"
 msgstr "Αφαίρεση του ήχου"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "Remove the map?"
-msgstr ""
+msgstr "Αφαίρεση του χάρτη;"
 
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -47614,8 +47843,9 @@ msgid "Replace media"
 msgstr "Αντικατάσταση πολυμέσων"
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "Replace setup"
-msgstr ""
+msgstr "Αντικατάσταση ρύθμισης"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -47628,12 +47858,14 @@ msgid "Replace the map"
 msgstr "Αντικατάσταση του χάρτη"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Replace the map?"
-msgstr ""
+msgstr "Αντικατάσταση του χάρτη;"
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "Replace this mission's setup with {presetName}?"
-msgstr ""
+msgstr "Αντικατάσταση της ρύθμισης αυτής της αποστολής με το {presetName};"
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -47702,8 +47934,9 @@ msgid "Replaces the actual range in the range-dependent damage formula, when set
 msgstr "Αντικαθιστά την πραγματική εμβέλεια στον τύπο ζημιάς που εξαρτάται από την εμβέλεια, όταν οριστεί σε μη μηδενική τιμή."
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "Replacing…"
-msgstr ""
+msgstr "Αντικατάσταση…"
 
 #: src/content/pages/ReplayDetailPage.tsx
 #, fuzzy
@@ -47846,8 +48079,9 @@ msgid "Requests"
 msgstr "Αιτήματα"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "Requires"
-msgstr ""
+msgstr "Απαιτεί"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -48170,8 +48404,9 @@ msgid "Restart"
 msgstr "Επανεκκίνηση"
 
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "Restart {label}"
-msgstr ""
+msgstr "Από την αρχή: {label}"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
@@ -48251,8 +48486,9 @@ msgid "Restricted battle — {summary}"
 msgstr "Μάχη με περιορισμούς — {summary}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "restrictions"
-msgstr ""
+msgstr "περιορισμοί"
 
 #: src/skins/SkinInstallDrawer.tsx
 #, fuzzy
@@ -48563,8 +48799,9 @@ msgid "River, straight"
 msgstr "Ποταμός, ευθύς"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Road"
-msgstr ""
+msgstr "Δρόμος"
 
 #: src/lego/vehiclePlans.ts
 #, fuzzy
@@ -48592,8 +48829,9 @@ msgid "Rocks"
 msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
+#, fuzzy
 msgid "Rocks, trees and wrecks standing on the map from the start."
-msgstr ""
+msgstr "Βράχοι, δέντρα και συντρίμμια που στέκονται στον χάρτη από την αρχή."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -48803,8 +49041,9 @@ msgid "Run output streams here."
 msgstr "Η έξοδος της εκτέλεσης εμφανίζεται εδώ."
 
 #: src/runlite/setup/WarpathSetupFields.tsx
+#, fuzzy
 msgid "Run seed"
-msgstr ""
+msgstr "Seed πορείας"
 
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -48966,8 +49205,9 @@ msgid "Same as default"
 msgstr "Όπως η προεπιλογή"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Same as the campaign"
-msgstr ""
+msgstr "Όπως η εκστρατεία"
 
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -49445,8 +49685,9 @@ msgid "Saving a file somewhere else is fine, because no game reads it. Close the
 msgstr "Η αποθήκευση αρχείου κάπου αλλού είναι εντάξει, επειδή κανένα παιχνίδι δεν το διαβάζει. Κλείστε το παιχνίδι για να γράψετε στο αρχείο του ίδιου του παιχνιδιού."
 
 #: src/campaign/pages/components/LaunchingPanel.tsx
+#, fuzzy
 msgid "Saving the result"
-msgstr ""
+msgstr "Αποθήκευση του αποτελέσματος"
 
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
@@ -49906,12 +50147,14 @@ msgid "Search emoji"
 msgstr "Αναζήτηση emoji"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Search features"
-msgstr ""
+msgstr "Αναζήτηση αντικειμένων χάρτη"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Search features…"
-msgstr ""
+msgstr "Αναζήτηση αντικειμένων χάρτη…"
 
 #: src/components/ui/command.tsx
 #, fuzzy
@@ -50278,8 +50521,9 @@ msgstr "SQL προετοιμασίας"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "Seek {label}"
-msgstr ""
+msgstr "Μετάβαση μέσα στο: {label}"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -50493,8 +50737,9 @@ msgid "selected"
 msgstr "επιλεγμένο"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#, fuzzy
 msgid "Selected"
-msgstr ""
+msgstr "Επιλεγμένο"
 
 #: src/mapconv/pages/components/AssetPreview.tsx
 #, fuzzy
@@ -51690,8 +51935,9 @@ msgid "Shoot at each piece"
 msgstr "Βολή σε κάθε τμήμα"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Shop"
-msgstr ""
+msgstr "Κατάστημα"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Shore"
@@ -51996,8 +52242,9 @@ msgid "Show the list"
 msgstr "Εμφάνιση της λίστας"
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
+#, fuzzy
 msgid "Show the map's trees and rocks"
-msgstr ""
+msgstr "Εμφάνιση των δέντρων και των βράχων του χάρτη"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -52125,8 +52372,9 @@ msgid "Shown as"
 msgstr "Εμφάνιση ως"
 
 #: src/campaign/pages/components/ScriptWarningBadges.tsx
+#, fuzzy
 msgid "Shown as Dossier"
-msgstr ""
+msgstr "Εμφανίζεται ως Ντοσιέ"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
@@ -52600,8 +52848,9 @@ msgid "Skip"
 msgstr "Παράλειψη"
 
 #: src/campaign/pages/components/BriefingFrame.tsx
+#, fuzzy
 msgid "Skip briefing"
-msgstr ""
+msgstr "Παράλειψη ενημέρωσης"
 
 #: src/onboarding/Wizard.tsx
 #, fuzzy
@@ -53166,8 +53415,9 @@ msgid "Speaker"
 msgstr "Ομιλητής"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Speaker of line {n}"
-msgstr ""
+msgstr "Ομιλητής της ατάκας {n}"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
@@ -53338,8 +53588,9 @@ msgid "Spots, largest gap"
 msgstr "Σημεία, μεγαλύτερο κενό"
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Sprawling"
-msgstr ""
+msgstr "Εκτεταμένος"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -53493,8 +53744,9 @@ msgstr "Μονάδα αντικατάστασης"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/campaign/pages/components/StandaloneCard.tsx
+#, fuzzy
 msgid "Standalone scenarios"
-msgstr ""
+msgstr "Αυτόνομα σενάρια"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -53538,8 +53790,9 @@ msgid "Stands in for {original}, which you now have."
 msgstr "Αντικαθιστά το {original}, που έχετε πλέον."
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Star class"
-msgstr ""
+msgstr "Κατηγορία αστέρα"
 
 #: src/general/pages/AboutCoilbox.tsx
 #, fuzzy
@@ -53552,8 +53805,9 @@ msgid "Star twinkle, nebulae and other decorative touches. Sound has its own set
 msgstr "Τρεμόπαιγμα αστεριών, νεφελώματα και άλλες διακοσμητικές πινελιές. Ο ήχος έχει δική του σελίδα ρυθμίσεων."
 
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "Starmap"
-msgstr ""
+msgstr "Αστρικός χάρτης"
 
 #: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
@@ -53625,8 +53879,9 @@ msgid "Start anyway"
 msgstr "Έναρξη παρ’ όλα αυτά"
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "start boxes"
-msgstr ""
+msgstr "περιοχές εκκίνησης"
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
@@ -53857,8 +54112,9 @@ msgid "Start the match"
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Start time of line {n}"
-msgstr ""
+msgstr "Χρόνος έναρξης της ατάκας {n}"
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -53951,8 +54207,9 @@ msgid "Starting the engine"
 msgstr "Εκκίνηση της μηχανής"
 
 #: src/campaign/pages/components/LaunchingPanel.tsx
+#, fuzzy
 msgid "Starting the game"
-msgstr ""
+msgstr "Έναρξη του παιχνιδιού"
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -54009,8 +54266,9 @@ msgid "Starts cloaked"
 msgstr "Ξεκινά αόρατο"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Starts locked"
-msgstr ""
+msgstr "Ξεκινά κλειδωμένη"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -54241,8 +54499,9 @@ msgid "Stop ignoring {name}"
 msgstr "Τέλος αγνόησης του {name}"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Stop placing {value}"
-msgstr ""
+msgstr "Διακοπή τοποθέτησης: {value}"
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -54712,8 +54971,9 @@ msgstr "πίνακας {0}"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Tactical"
-msgstr ""
+msgstr "Τακτική"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -55149,8 +55409,9 @@ msgid "Terrain types"
 msgstr ""
 
 #: src/conquest/pages/components/PictureFields.tsx
+#, fuzzy
 msgid "Territories"
-msgstr ""
+msgstr "Επικράτειες"
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -55240,8 +55501,9 @@ msgid "Text files"
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Text of line {n}"
-msgstr ""
+msgstr "Κείμενο της ατάκας {n}"
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -55495,8 +55757,9 @@ msgid "That one is a change to the unit's own definition rather than to this men
 msgstr "Αυτό είναι αλλαγή στον ορισμό της ίδιας της μονάδας και όχι σε αυτό το μενού, οπότε μπαίνει στη λίστα πεδίων και μετρά ως αλλαγή πεδίου. Αφήστε το ανενεργό αν αυτό εννοούσατε, για μια μονάδα της οποίας το μενού υπάρχει για να το ενεργοποιήσει κάτι άλλο."
 
 #: src/conquest/mapEditor/MapSettings.tsx
+#, fuzzy
 msgid "That picture is {width} by {height} pixels. A picture {width} pixels wide must be {wanted} pixels high to have this map's shape."
-msgstr ""
+msgstr "Αυτή η εικόνα είναι {width} επί {height} pixel. Μια εικόνα πλάτους {width} pixel πρέπει να έχει ύψος {wanted} pixel για να έχει το σχήμα αυτού του χάρτη."
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 msgid "That point is outside the box."
@@ -55530,8 +55793,9 @@ msgstr "Αυτό το αρχείο σεναρίου είναι κατεστρα�
 
 #: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
+#, fuzzy
 msgid "That scenario is not released yet."
-msgstr ""
+msgstr "Αυτό το σενάριο δεν έχει κυκλοφορήσει ακόμη."
 
 #: src/scenario/addressProblem.ts
 #: src/scenario/pages/ScenarioEditPage.tsx
@@ -55784,16 +56048,19 @@ msgid "The caches are already empty."
 msgstr "Οι κρυφές μνήμες είναι ήδη άδειες."
 
 #: src/campaign/units.ts
+#, fuzzy
 msgid "The campaign's copy of {name} could not be stored: {reason}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αποθήκευση του αντιγράφου του {name} που έχει η εκστρατεία: {reason}"
 
 #: src/campaign/carriedMap.ts
+#, fuzzy
 msgid "The campaign's map \"{title}\" was not installed, because the map reader refuses it: {reasons}"
-msgstr ""
+msgstr "Ο χάρτης της εκστρατείας «{title}» δεν εγκαταστάθηκε, επειδή ο αναγνώστης χαρτών τον απορρίπτει: {reasons}"
 
 #: src/campaign/carriedMap.ts
+#, fuzzy
 msgid "The campaign's map \"{title}\" was not installed. {reason}"
-msgstr ""
+msgstr "Ο χάρτης της εκστρατείας «{title}» δεν εγκαταστάθηκε. {reason}"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -56451,8 +56718,9 @@ msgid "The file is larger than the mirror takes."
 msgstr "Το αρχείο είναι μεγαλύτερο από όσο δέχεται ο καθρέφτης."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The file is missing the unit {names}, so the copy you have was not replaced. Nothing has changed."
-msgstr ""
+msgstr "Από το αρχείο λείπει η μονάδα {names}, οπότε το αντίγραφο που έχετε δεν αντικαταστάθηκε. Δεν άλλαξε τίποτα."
 
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
@@ -56919,8 +57187,9 @@ msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can
 msgstr "Ο χειροποίητος χάρτης «{mapTitle}» δεν έχει αφετηρία και προορισμό για το Μονοπάτι Μάχης, οπότε μπορεί να παιχτεί μόνο στην Κατάκτηση."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
+#, fuzzy
 msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
-msgstr ""
+msgstr "Ο χειροποίητος χάρτης «{mapTitle}» έχει το id «{mapId}», που χρησιμοποιεί ήδη άλλος χάρτης της λίστας σας, οπότε δεν μπορεί να ανοίξει. Διαγράψτε εκείνον τον χάρτη στις Επιχειρήσεις και μετά εισαγάγετε ξανά αυτόν τον κωδικό."
 
 #: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
@@ -56928,8 +57197,9 @@ msgid "The hand-made maps could not be listed, so none is offered here. {handmad
 msgstr "Δεν ήταν δυνατή η εμφάνιση των χειροποίητων χαρτών, οπότε δεν προσφέρεται κανένας εδώ. {handmadeError}"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#, fuzzy
 msgid "The hand-made maps could not be listed. {error}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η εμφάνιση των χειροποίητων χαρτών. {error}"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -57696,8 +57966,9 @@ msgid "The lobby would not issue another one. The game carries on, but if the re
 msgstr "Το λόμπι δεν έδωσε άλλη. Το παιχνίδι συνεχίζεται, αλλά αν η αναμετάδοση χρειαστεί επανασύνδεση, όλοι θα αποσυνδεθούν. Φιλοξενήστε ξανά όταν μπορείτε."
 
 #: src/conquest/mapEditor/problemWording.ts
+#, fuzzy
 msgid "The location \"{name}\" cannot be reached from the rest of the map. Join it to another location with the Link tool."
-msgstr ""
+msgstr "Η τοποθεσία «{name}» δεν είναι προσβάσιμη από τον υπόλοιπο χάρτη. Ενώστε τη με άλλη τοποθεσία με το εργαλείο Σύνδεσμος."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -57741,8 +58012,9 @@ msgstr "ο χάρτης"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "The map"
-msgstr ""
+msgstr "Ο χάρτης"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -57750,8 +58022,9 @@ msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "Ο χάρτης «{savedTitle}» δεν είναι πλέον εγκατεστημένος."
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#, fuzzy
 msgid "The map \"{title}\" could not be loaded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η φόρτωση του χάρτη «{title}»."
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -57759,8 +58032,9 @@ msgid "The map could not be drawn."
 msgstr "Δεν ήταν δυνατή η σχεδίαση του χάρτη."
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#, fuzzy
 msgid "The map could not be loaded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η φόρτωση του χάρτη."
 
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
@@ -57768,12 +58042,14 @@ msgid "The map could not be read, so its starts cannot be placed."
 msgstr "Δεν ήταν δυνατή η ανάγνωση του χάρτη, οπότε οι θέσεις εκκίνησής του δεν μπορούν να τοποθετηθούν."
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#, fuzzy
 msgid "The map could not be read."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση του χάρτη."
 
 #: src/conquest/pages/GalaxyPage.tsx
+#, fuzzy
 msgid "The map could not be regenerated. {reason}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αναδημιουργία του χάρτη. {reason}"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -57881,8 +58157,9 @@ msgid "The map was changed while the files were written, so it has its old size.
 msgstr ""
 
 #: src/conquest/handmade/library.ts
+#, fuzzy
 msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
-msgstr ""
+msgstr "Ο χάρτης εγκαταστάθηκε ως «{id}» αλλά δεν ήταν δυνατή η ανάγνωσή του, και η αφαίρεσή του απέτυχε. Αφαιρέστε τον στις Επιχειρήσεις. {detail}"
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
@@ -57895,8 +58172,9 @@ msgid "The map was not imported. Fix the following in the map folder, zip it aga
 msgstr "Ο χάρτης δεν εισήχθη. Διορθώστε τα παρακάτω στον φάκελο του χάρτη, συμπιέστε τον ξανά σε zip και εισαγάγετε το νέο zip."
 
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "The map was not made. {reason}"
-msgstr ""
+msgstr "Ο χάρτης δεν δημιουργήθηκε. {reason}"
 
 #: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
@@ -58217,24 +58495,29 @@ msgid "The new account's password is copied, not set"
 msgstr "Ο κωδικός πρόσβασης του νέου λογαριασμού αντιγράφεται, δεν ορίζεται"
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
-msgstr ""
+msgstr "Το νέο αντίγραφο του {title} αποθηκεύτηκε με την πρόοδό σας. Δεν ήταν δυνατή η αφαίρεση του παλιού αντιγράφου ({reason}). Μπορείτε να το διαγράψετε από τη λίστα."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
-msgstr ""
+msgstr "Το νέο αντίγραφο του {title} αποθηκεύτηκε με την πρόοδό σας. Το παλιό αντίγραφο κρατήθηκε επειδή ξεκίνησε ένα παιχνίδι όσο γινόταν η εισαγωγή του αρχείου."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because it changed while the file was being imported."
-msgstr ""
+msgstr "Το νέο αντίγραφο του {title} αποθηκεύτηκε με την πρόοδό σας. Το παλιό αντίγραφο κρατήθηκε επειδή άλλαξε όσο γινόταν η εισαγωγή του αρχείου."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
-msgstr ""
+msgstr "Το νέο αντίγραφο του {title} αποθηκεύτηκε με την πρόοδό σας. Το παλιό αντίγραφο κρατήθηκε επειδή δεν ήταν δυνατή η ανάγνωση της λίστας εκστρατειών: {reason}"
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
-msgstr ""
+msgstr "Το νέο αντίγραφο του {title} αποθηκεύτηκε με την πρόοδό σας. Το παλιό αντίγραφο κρατήθηκε επειδή το νέο δεν υπήρχε στη λίστα εκστρατειών όταν διαβάστηκε."
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
@@ -58326,8 +58609,9 @@ msgstr "το μοναδικό αντίγραφο του σεναρίου «{scen
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "The opponents"
-msgstr ""
+msgstr "Οι αντίπαλοι"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -58461,8 +58745,9 @@ msgid "The playback took too long and was stopped."
 msgstr "Η αναπαραγωγή διήρκεσε πολύ και διακόπηκε."
 
 #: src/conquest/mapEditor/FactionForm.tsx
+#, fuzzy
 msgid "The player can pick this faction"
-msgstr ""
+msgstr "Ο παίκτης μπορεί να επιλέξει αυτή τη φατρία"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -58542,8 +58827,9 @@ msgid "The province {who} cannot be reached from the rest of the map. Nothing to
 msgstr "Η επαρχία {who} δεν είναι προσβάσιμη από τον υπόλοιπο χάρτη. Δεν την αγγίζει τίποτα. Προσθέστε πέρασμα ή δρόμο στο {MANIFEST_FILE} ή ζωγραφίστε την ώστε να αγγίζει μια γειτονική."
 
 #: src/conquest/handmade/read.ts
+#, fuzzy
 msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
-msgstr ""
+msgstr "Η εικόνα επαρχιών «{file}» έχει πάρα πολλά μικρά κομμάτια ή ακανόνιστα όρια για να τη διαβάσει το coilbox. Βάψτε κάθε επαρχία ως μία μεγαλύτερη έκταση με πιο απλό όριο."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -58802,8 +59088,9 @@ msgid "The same seed always builds the same map."
 msgstr "Το ίδιο seed δημιουργεί πάντα τον ίδιο χάρτη."
 
 #: src/runlite/setup/WarpathSetupFields.tsx
+#, fuzzy
 msgid "The same seed and options always build the same warpath."
-msgstr ""
+msgstr "Το ίδιο seed με τις ίδιες επιλογές δημιουργεί πάντα το ίδιο Μονοπάτι Μάχης."
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -58906,8 +59193,9 @@ msgid "The script could not be run: {failure}"
 msgstr "Δεν ήταν δυνατή η εκτέλεση του script: {failure}"
 
 #: src/campaign/pages/components/ScriptWarningBadges.tsx
+#, fuzzy
 msgid "The script has lines without a start time, or out of order, so no captions will show over the voiceover."
-msgstr ""
+msgstr "Το script έχει ατάκες χωρίς χρόνο έναρξης ή σε λάθος σειρά, οπότε δεν θα εμφανίζονται υπότιτλοι πάνω από την αφήγηση."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -59148,16 +59436,19 @@ msgid "the spool is version {found}, and this coilbox reads version {VERSION}"
 msgstr "το spool είναι έκδοση {found}, και αυτό το coilbox διαβάζει την έκδοση {VERSION}"
 
 #: src/conquest/mapEditor/problemWording.ts
+#, fuzzy
 msgid "The star \"{name}\" cannot be reached from the rest of the map. Join it to another star with the Link tool."
-msgstr ""
+msgstr "Το αστέρι «{name}» δεν είναι προσβάσιμο από τον υπόλοιπο χάρτη. Ενώστε το με άλλο αστέρι με το εργαλείο Σύνδεσμος."
 
 #: src/conquest/handmade/read.ts
+#, fuzzy
 msgid "The star {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a lane in {MANIFEST_FILE}."
-msgstr ""
+msgstr "Το αστέρι {who} δεν είναι προσβάσιμο από τον υπόλοιπο χάρτη. Συνδέεται μόνο με: {joined}. Προσθέστε έναν διάδρομο στο {MANIFEST_FILE}."
 
 #: src/conquest/handmade/read.ts
+#, fuzzy
 msgid "The star {who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in {MANIFEST_FILE}."
-msgstr ""
+msgstr "Το αστέρι {who} δεν είναι προσβάσιμο από τον υπόλοιπο χάρτη. Κανένας διάδρομος δεν το συνδέει. Προσθέστε έναν διάδρομο προς αυτό στο {MANIFEST_FILE}."
 
 #: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
@@ -59379,8 +59670,9 @@ msgid "the unit"
 msgstr "η μονάδα"
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "the unit {name}"
-msgstr ""
+msgstr "η μονάδα {name}"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -59694,8 +59986,9 @@ msgid "The wreck's feature file there has been changed since coilbox wrote it, o
 msgstr "Το αρχείο αντικειμένου του συντριμμιού εκεί έχει αλλάξει από τότε που το έγραψε το coilbox ή δεν το έγραψε το coilbox, οπότε έμεινε ανέγγιχτο."
 
 #: src/conquest/pages/components/PictureFields.tsx
+#, fuzzy
 msgid "Theatre"
-msgstr ""
+msgstr "Θέατρο επιχειρήσεων"
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -60131,8 +60424,9 @@ msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "Αυτός ο κατασκευαστής δεν έχει τίποτα στο μενού του. Προσθέστε μια μονάδα για να αποκτήσει."
 
 #: src/campaign/units.ts
+#, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
-msgstr ""
+msgstr "Αυτή η εκστρατεία δεν έχει αντίγραφο για: {unitNames}. Συνδέστε το ξανά από τον συναρμολογητή μονάδων. Μια εκστρατεία που ήρθε με παιχνίδι πρέπει να εξαχθεί ξανά από τον δημιουργό της."
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -60145,12 +60439,14 @@ msgid "This campaign isn't installed."
 msgstr "Αυτή η εκστρατεία δεν είναι εγκατεστημένη."
 
 #: src/campaign/pages/CampaignDetailPage.tsx
+#, fuzzy
 msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
-msgstr ""
+msgstr "Αυτή η εκστρατεία χρειάζεται τον χάρτη <0>{name}</0>, που δεν είναι εγκατεστημένος. Κάντε εισαγωγή του στις <1>Επιχειρήσεις</1> για να τον δείτε εδώ."
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
-msgstr ""
+msgstr "Αυτή η εκστρατεία περιέχεται στο {game} και είναι μόνο για ανάγνωση. Δημιουργήστε αντίγραφό της για να το επεξεργαστείτε."
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -60291,8 +60587,9 @@ msgid "This compound part was made by a newer version of coilbox."
 msgstr "Αυτό το σύνθετο εξάρτημα δημιουργήθηκε από νεότερη έκδοση του coilbox."
 
 #: src/conquest/run.ts
+#, fuzzy
 msgid "This conquest is over, so the battle was not counted."
-msgstr ""
+msgstr "Αυτή η Κατάκτηση έχει τελειώσει, οπότε η μάχη δεν μέτρησε."
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -60410,8 +60707,9 @@ msgid "This file is not a coilbox style."
 msgstr "Αυτό το αρχείο δεν είναι στιλ του coilbox."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "This file is older than the copy you have."
-msgstr ""
+msgstr "Αυτό το αρχείο είναι παλιότερο από το αντίγραφο που έχετε."
 
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
@@ -60778,8 +61076,9 @@ msgid "This map belongs to another account on the hub, so its name must change."
 msgstr ""
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "This map cannot be edited"
-msgstr ""
+msgstr "Αυτός ο χάρτης δεν επιδέχεται επεξεργασία"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -60914,12 +61213,14 @@ msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "Αυτή η αποστολή δεν ορίζει μηχανή, οπότε προσφέρεται η νεότερη."
 
 #: src/campaign/run.ts
+#, fuzzy
 msgid "This mission has no game"
-msgstr ""
+msgstr "Αυτή η αποστολή δεν έχει παιχνίδι"
 
 #: src/campaign/run.ts
+#, fuzzy
 msgid "This mission has no game or map"
-msgstr ""
+msgstr "Αυτή η αποστολή δεν έχει παιχνίδι ούτε χάρτη"
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
@@ -60927,8 +61228,9 @@ msgid "This mission has no game set yet, so there is no archive to browse. Use t
 msgstr "Αυτή η αποστολή δεν έχει ακόμη παιχνίδι, οπότε δεν υπάρχει αρχειοθήκη για περιήγηση. Χρησιμοποιήστε τον επιλογέα αρχείων."
 
 #: src/campaign/run.ts
+#, fuzzy
 msgid "This mission has no map"
-msgstr ""
+msgstr "Αυτή η αποστολή δεν έχει χάρτη"
 
 #: src/scenario/moveIntoGame.ts
 #, fuzzy
@@ -60936,8 +61238,9 @@ msgid "This mission is not in a game coilbox can write to."
 msgstr "Αυτή η αποστολή δεν βρίσκεται σε παιχνίδι στο οποίο μπορεί να γράψει το coilbox."
 
 #: src/campaign/pages/MissionBriefingPage.tsx
+#, fuzzy
 msgid "This mission is not released yet."
-msgstr ""
+msgstr "Αυτή η αποστολή δεν έχει κυκλοφορήσει ακόμη."
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
@@ -60975,8 +61278,9 @@ msgid "This mission ships inside {gameName}, which is packaged, so it cannot be 
 msgstr "Αυτή η αποστολή περιέχεται στο {gameName}, που είναι συμπιεσμένο, οπότε δεν μπορεί να επεξεργαστεί εδώ. Κοινοποιήστε την για να δημιουργήσετε δικό σας αντίγραφο."
 
 #: src/campaign/pages/components/ScriptWarningBadges.tsx
+#, fuzzy
 msgid "This mission uses the Transmission layout but its script has no line with text, so its briefing is drawn as a Dossier."
-msgstr ""
+msgstr "Αυτή η αποστολή χρησιμοποιεί τη διάταξη Μετάδοση, αλλά το script της δεν έχει καμία ατάκα με κείμενο, οπότε η ενημέρωσή της σχεδιάζεται ως Ντοσιέ."
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
@@ -61521,8 +61825,9 @@ msgid "This scenario has no game and map yet. Set it up from a preset first."
 msgstr "Αυτό το σενάριο δεν έχει ακόμη παιχνίδι και χάρτη. Ρυθμίστε το πρώτα από μια προρρύθμιση."
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
+#, fuzzy
 msgid "This scenario has no game yet, so its units are drawn as boxes."
-msgstr ""
+msgstr "Αυτό το σενάριο δεν έχει ακόμη παιχνίδι, οπότε οι μονάδες του σχεδιάζονται ως κουτιά."
 
 #: src/scenario/pages/components/LayoutPlacer.tsx
 #, fuzzy
@@ -61911,8 +62216,9 @@ msgid "This version cannot generate the job {name} at size {sized}, so a variant
 msgstr "Αυτή η έκδοση δεν μπορεί να δημιουργήσει τον ρόλο {name} σε μέγεθος {sized}, οπότε δεν μπορεί να γίνει παραλλαγή."
 
 #: src/campaign/pages/CampaignDetailPage.tsx
+#, fuzzy
 msgid "This version of Coilbox cannot draw this campaign's map."
-msgstr ""
+msgstr "Αυτή η έκδοση του Coilbox δεν μπορεί να σχεδιάσει τον χάρτη αυτής της εκστρατείας."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -61925,8 +62231,9 @@ msgid "this warpath"
 msgstr "αυτό το Μονοπάτι Μάχης"
 
 #: src/runlite/runlite-run.ts
+#, fuzzy
 msgid "This warpath has moved on, so the battle was not counted."
-msgstr ""
+msgstr "Αυτό το Μονοπάτι Μάχης έχει προχωρήσει, οπότε η μάχη δεν μέτρησε."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -62158,8 +62465,9 @@ msgid "Tips the body a little away from the shot each time a weapon fires, and e
 msgstr "Γέρνει λίγο το σκάφος αντίθετα από τη βολή κάθε φορά που βάλλει ένα όπλο, και το επαναφέρει ομαλά σε οριζόντια θέση."
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Titanic"
-msgstr ""
+msgstr "Τιτάνιος"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -62414,8 +62722,9 @@ msgid "Tourney"
 msgstr "Τουρνουά"
 
 #: src/conquest/mapEditor/MapSettings.tsx
+#, fuzzy
 msgid "Towns"
-msgstr ""
+msgstr "Πόλεις"
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #: src/workshop/pages/components/ProjectChecks.tsx
@@ -62527,8 +62836,9 @@ msgid "Trajectory choice"
 msgstr "Επιλογή τροχιάς"
 
 #: src/campaign/pages/components/TranscriptDrawer.tsx
+#, fuzzy
 msgid "Transcript"
-msgstr ""
+msgstr "Απομαγνητοφώνηση"
 
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
@@ -62537,8 +62847,9 @@ msgstr "Μετασχηματισμός"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Transmission"
-msgstr ""
+msgstr "Μετάδοση"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -63372,8 +63683,9 @@ msgid "Undo ({mod} Z)"
 msgstr "Αναίρεση ({mod} Z)"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "Undo ({mod}+Z)"
-msgstr ""
+msgstr "Αναίρεση ({mod}+Z)"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -63511,8 +63823,9 @@ msgid "Unit builder guide"
 msgstr "Οδηγός συναρμολογητή μονάδων"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Unit corpses and heaps"
-msgstr ""
+msgstr "Συντρίμμια και σωροί μονάδων"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
@@ -64295,8 +64608,9 @@ msgid "Update the mission runtime"
 msgstr "Ενημέρωση του περιβάλλοντος εκτέλεσης αποστολών"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Update this campaign?"
-msgstr ""
+msgstr "Ενημέρωση αυτής της εκστρατείας;"
 
 #: src/play/pages/components/GameUpdateButton.tsx
 #, fuzzy
@@ -64513,8 +64827,9 @@ msgid "Use {suggestedName}"
 msgstr "Χρήση του {suggestedName}"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "Use a hand-made map"
-msgstr ""
+msgstr "Χρήση χειροποίητου χάρτη"
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -64522,12 +64837,14 @@ msgid "Use a library weapon"
 msgstr "Χρήση όπλου βιβλιοθήκης"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Use current time"
-msgstr ""
+msgstr "Χρήση τρέχοντος χρόνου"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Use current time for line {n}"
-msgstr ""
+msgstr "Χρήση τρέχοντος χρόνου για την ατάκα {n}"
 
 #: src/hub/pages/components/HubAddressField.tsx
 #, fuzzy
@@ -64556,8 +64873,9 @@ msgid "Use its script"
 msgstr "Χρήση του script του"
 
 #: src/campaign/pages/components/MissionPresetButton.tsx
+#, fuzzy
 msgid "Use preset"
-msgstr ""
+msgstr "Χρήση προρρύθμισης"
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
@@ -64633,8 +64951,9 @@ msgid "Use this {noun}"
 msgstr "Χρήση της επιλογής ({noun})"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#, fuzzy
 msgid "Use this map"
-msgstr ""
+msgstr "Χρήση αυτού του χάρτη"
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
@@ -64825,8 +65144,9 @@ msgid "Variety"
 msgstr "Ποικιλία"
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Vast"
-msgstr ""
+msgstr "Απέραντος"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -65073,8 +65393,9 @@ msgid "voiceover"
 msgstr "αφήγηση"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#, fuzzy
 msgid "Voiceover script"
-msgstr ""
+msgstr "Script αφήγησης"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Void water"
@@ -65353,8 +65674,9 @@ msgid "Warpath ended"
 msgstr "Το Μονοπάτι Μάχης τελείωσε"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Warpath goal"
-msgstr ""
+msgstr "Προορισμός Μονοπατιού Μάχης"
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -65362,8 +65684,9 @@ msgid "Warpath in progress"
 msgstr "Μονοπάτι Μάχης σε εξέλιξη"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Warpath kind"
-msgstr ""
+msgstr "Είδος στο Μονοπάτι Μάχης"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -65386,8 +65709,9 @@ msgid "Warpath run"
 msgstr "Πορεία στο Μονοπάτι Μάχης"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Warpath start"
-msgstr ""
+msgstr "Αφετηρία Μονοπατιού Μάχης"
 
 #: src/lego/loadoutFamily.ts
 #, fuzzy
@@ -65413,8 +65737,9 @@ msgid "Watch anyway"
 msgstr "Παρακολούθηση παρ’ όλα αυτά"
 
 #: src/campaign/pages/components/BriefingFrame.tsx
+#, fuzzy
 msgid "Watch cutscene"
-msgstr ""
+msgstr "Παρακολούθηση cutscene"
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy
@@ -66412,8 +66737,9 @@ msgid "white dwarf"
 msgstr "λευκός νάνος"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "White dwarf"
-msgstr ""
+msgstr "Λευκός νάνος"
 
 #: src/lego/scriptMarks.ts
 #, fuzzy
@@ -66426,8 +66752,9 @@ msgid "white star"
 msgstr "λευκός αστέρας"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "White star"
-msgstr ""
+msgstr "Λευκός αστέρας"
 
 #: src/multiplayer/battles/OaPorts.tsx
 #, fuzzy
@@ -66835,8 +67162,9 @@ msgstr "Ανάκληση της πρόσκλησης προς {name}"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Withheld units"
-msgstr ""
+msgstr "Μονάδες που δεν διατίθενται"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -67325,8 +67653,9 @@ msgstr "x"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #. placeholder {0}: reading.x
 #. placeholder {1}: reading.z
@@ -67368,8 +67697,9 @@ msgstr "x{income} εισόδημα"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/ModelPanel.tsx
+#, fuzzy
 msgid "Y"
-msgstr ""
+msgstr "Y"
 
 #: src/workshop/pages/components/UnitScatterPlot.tsx
 #, fuzzy
@@ -67402,8 +67732,9 @@ msgid "yellow star"
 msgstr "κίτρινος αστέρας"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Yellow star"
-msgstr ""
+msgstr "Κίτρινος αστέρας"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
@@ -67450,8 +67781,9 @@ msgid "You already follow that pack."
 msgstr "Ακολουθείτε ήδη αυτό το πακέτο."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
+#, fuzzy
 msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
-msgstr ""
+msgstr "Έχετε ήδη μια Κατάκτηση στον χειροποίητο χάρτη «{mapTitle}», και ένας χάρτης χωράει μία Κατάκτηση τη φορά. Εγκαταλείψτε εκείνη την Κατάκτηση στις Επιχειρήσεις και μετά εισαγάγετε ξανά αυτόν τον κωδικό."
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -67460,8 +67792,9 @@ msgid "You already have this login."
 msgstr "Έχετε ήδη αυτά τα στοιχεία σύνδεσης."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "You already have this version."
-msgstr ""
+msgstr "Έχετε ήδη αυτή την έκδοση."
 
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
@@ -67632,8 +67965,9 @@ msgid "You have already added a unit called {cloneKey}. Rename that one, or edit
 msgstr "Έχετε ήδη προσθέσει μονάδα με όνομα {cloneKey}. Μετονομάστε εκείνη ή επεξεργαστείτε την αντί να αντιγράψετε ξανά."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "You have changed this campaign since you imported it. Updating replaces your changes."
-msgstr ""
+msgstr "Έχετε αλλάξει αυτή την εκστρατεία από τότε που την εισαγάγατε. Η ενημέρωση αντικαθιστά τις αλλαγές σας."
 
 #. placeholder {0}: requested.name
 #: src/multiplayer/chat/conversation.ts
@@ -67662,8 +67996,9 @@ msgid "You imported this before. Nothing of it is here now."
 msgstr "Το εισαγάγατε στο παρελθόν. Τίποτα από αυτό δεν υπάρχει πλέον εδώ."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "You keep your progress."
-msgstr ""
+msgstr "Κρατάτε την πρόοδό σας."
 
 #: src/sound/events.ts
 #, fuzzy
@@ -67686,8 +68021,9 @@ msgid "You logged in to another server, so coilbox did not join battle {linkBatt
 msgstr "Συνδεθήκατε σε άλλον διακομιστή, οπότε το coilbox δεν μπήκε στη μάχη {linkBattle} στο {linkAddress}. Ανοίξτε ξανά τον σύνδεσμο για να μπείτε."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "You may have changed this campaign since you imported it. Updating replaces any changes."
-msgstr ""
+msgstr "Ίσως έχετε αλλάξει αυτή την εκστρατεία από τότε που την εισαγάγατε. Η ενημέρωση αντικαθιστά κάθε αλλαγή."
 
 #: src/hub/pages/components/AccountControl.tsx
 #, fuzzy
@@ -67705,8 +68041,9 @@ msgid "you only · unlocks units"
 msgstr "μόνο εσείς · ξεκλειδώνει μονάδες"
 
 #: src/campaign/pages/components/BriefingFacts.tsx
+#, fuzzy
 msgid "You play {side}"
-msgstr ""
+msgstr "Παίζετε με: {side}"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68040,8 +68377,9 @@ msgstr "Το σκάφος σας κατέρρευσε. Το Μονοπάτι Μ�
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Your side"
-msgstr ""
+msgstr "Η φατρία σας"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68200,10 +68538,12 @@ msgstr "Ζουμ"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "Zoom in"
-msgstr ""
+msgstr "Μεγέθυνση"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "Zoom out"
-msgstr ""
+msgstr "Σμίκρυνση"
