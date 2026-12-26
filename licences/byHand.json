@@ -308,20 +308,47 @@
       "texts": ["fdlibm"]
     },
     {
-      "name": "TextMate grammars (tm-grammars)",
-      "version": "1.32.22",
-      "licence": "MIT, Apache-2.0, GPL-3.0, MPL-2.0, BSD-3-Clause, ISC",
-      "url": "https://github.com/shikijs/textmate-grammars-themes",
-      "texts": ["tm-grammars"],
-      "npm": "@shikijs/langs@4.6.0"
+      "name": "Visual Studio Code's grammars for C, CSS, HTML, INI, Java, JavaScript, JSON, Lua, Markdown and XML",
+      "licence": "MIT",
+      "url": "https://github.com/microsoft/vscode",
+      "npm": "@shikijs/langs@4.6.0",
+      "grammars": [
+        "c",
+        "css",
+        "html",
+        "ini",
+        "java",
+        "javascript",
+        "json",
+        "lua",
+        "markdown",
+        "xml"
+      ],
+      "texts": ["vscode"]
     },
     {
-      "name": "TextMate themes (tm-themes)",
-      "version": "1.12.12",
-      "licence": "MIT, Apache-2.0, GPL-3.0",
-      "url": "https://github.com/shikijs/textmate-grammars-themes",
-      "texts": ["tm-themes"],
-      "npm": "@shikijs/themes@4.6.0"
+      "name": "YAML.tmbundle",
+      "licence": "MIT",
+      "url": "https://github.com/textmate/yaml.tmbundle",
+      "npm": "@shikijs/langs@4.6.0",
+      "grammars": ["yaml"],
+      "texts": ["yaml-tmbundle"]
+    },
+    {
+      "name": "GLSL.tmbundle",
+      "licence": null,
+      "url": "https://github.com/polym0rph/GLSL.tmbundle",
+      "npm": "@shikijs/langs@4.6.0",
+      "grammars": ["glsl"],
+      "texts": []
+    },
+    {
+      "name": "GitHub's Visual Studio Code themes",
+      "licence": "MIT",
+      "url": "https://github.com/primer/github-vscode-theme",
+      "npm": "@shikijs/themes@4.6.0",
+      "themes": ["github-dark", "github-light"],
+      "texts": ["github-vscode-theme"]
     },
     {
       "name": "Microsoft Edge WebView2 loader",
@@ -916,12 +943,6 @@
       "start": "* Copyright (C) 1993 by Sun Microsystems",
       "end": "* is preserved."
     },
-    "tm-grammars": {
-      "from": "https://cdn.jsdelivr.net/npm/tm-grammars@1.32.22/NOTICE"
-    },
-    "tm-themes": {
-      "from": "https://cdn.jsdelivr.net/npm/tm-themes@1.12.12/NOTICE"
-    },
     "webview2-loader": {
       "from": "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.3800.47",
       "member": "LICENSE.txt"
@@ -1120,6 +1141,15 @@
     },
     "skylobby": {
       "from": "https://raw.githubusercontent.com/skynet-gh/skylobby/58365f6e010ee2c365d4f5f1b4179013a9a943c7/LICENSE"
+    },
+    "vscode": {
+      "from": "https://raw.githubusercontent.com/microsoft/vscode/c8fdd1650c06321d687ddfd1eff06aae4b616256/LICENSE.txt"
+    },
+    "yaml-tmbundle": {
+      "from": "https://raw.githubusercontent.com/textmate/yaml.tmbundle/e54ceae3b719506dba7e481a77cea4a8b576ae46/Syntaxes/YAML-license.txt"
+    },
+    "github-vscode-theme": {
+      "from": "https://raw.githubusercontent.com/primer/github-vscode-theme/1e960fb071d57598692ffa72dad62edceb18b229/LICENSE"
     }
   }
 }

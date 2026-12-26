@@ -17,6 +17,7 @@
  */
 import { cn } from "@picoframe/frame";
 import { useEffect, useState } from "react";
+import type { CodeLanguage } from "@/lib/highlight";
 
 const HIGHLIGHTED = "overflow-auto text-xs [&_pre]:!m-0 [&_pre]:!p-3";
 const PLAIN = "overflow-auto bg-card p-3 font-mono text-xs";
@@ -28,8 +29,7 @@ export function CodeBlock({
   label,
 }: {
   code: string;
-  /** A shiki language id, or `text` for no colouring. */
-  lang: string;
+  lang: CodeLanguage;
   className?: string;
   /** What a screen reader calls the block. */
   label?: string;
@@ -39,7 +39,7 @@ export function CodeBlock({
   useEffect(() => {
     let cancelled = false;
     setHtml(null);
-    import("shiki")
+    import("@/lib/highlight")
       .then(({ codeToHtml }) =>
         codeToHtml(code, {
           lang,

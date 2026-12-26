@@ -173,6 +173,18 @@ export function npmDependencies(root = REPO) {
   return [...found];
 }
 
+/** The fields of an entry by hand that the page reads. The others are for the
+ * checks. */
+const shown = ({ id, name, version, licence, url, by, noticesAt }) => ({
+  id,
+  name,
+  version,
+  licence,
+  url,
+  by,
+  noticesAt,
+});
+
 /** Collects entries, stores each text once and keeps a list of what is missing. */
 export class Collector {
   texts = [];
@@ -301,15 +313,13 @@ export class Collector {
   /** Entries that are wholly by hand, with the libraries inside a program after
    * the program itself. */
   listed(entries, usedBy) {
-    return entries.flatMap(
-      ({ files, handWritten, crate, npm, parts, texts, ...fields }) => [
-        this.#entry(
-          { ...fields, usedBy },
-          texts.map((id) => this.stored(id)),
-        ),
-        ...this.listed(parts ?? [], fields.name),
-      ],
-    );
+    return entries.flatMap((entry) => [
+      this.#entry(
+        { ...shown(entry), usedBy },
+        entry.texts.map((id) => this.stored(id)),
+      ),
+      ...this.listed(entry.parts ?? [], entry.name),
+    ]);
   }
 
   /** Rules for a package version that is gone, which would hide a new version
