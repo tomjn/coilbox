@@ -25,6 +25,7 @@
 
 mod env;
 mod limits;
+mod pattern;
 pub mod unitscript;
 mod vfs;
 mod widget;
