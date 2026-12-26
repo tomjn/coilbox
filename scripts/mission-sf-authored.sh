@@ -4,7 +4,7 @@
 #
 # scripts/mission-sf-proof.sh already proves the block itself: it plays
 # src/scenario/fixtures/missions/splinter/mission.lua on a real Splinter Faction
-# with the adoption guards in, and the probe reads the game's own phase param to
+# and the probe reads the game's own phase param to
 # show the faction and start spot pickers were skipped and no commander arrived.
 #
 # What it could not show is where that block came from. It was typed into the
@@ -16,7 +16,7 @@
 # Every argument is passed on to scripts/mission-sf-proof.sh, and so is every
 # environment variable it reads.
 #
-# Usage: scripts/mission-sf-authored.sh [--keep-mission] [--apply-guards]
+# Usage: scripts/mission-sf-authored.sh [--keep-mission]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
