@@ -191,6 +191,17 @@ Create() {
     );
 }
 
+/// A COB plays a sound by its place in a table of names, which this compiler
+/// does not write, so the script is refused rather than written broken.
+#[test]
+fn play_sound_is_refused() {
+    for keyword in ["play-sound", "Play-Sound"] {
+        let src = format!("piece p;\nF()\n{{\n\t{keyword}(\"boom\", 100);\n}}\n");
+        let err = tauri_plugin_coilbox_anim::compile_bos(&src, &fixtures()).unwrap_err();
+        assert!(err.contains("play-sound"), "unexpected error: {err}");
+    }
+}
+
 /// Keywords are read in any letter case, so the case must not change what is
 /// written.
 #[test]
