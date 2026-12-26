@@ -53,6 +53,8 @@ To change a key:
 - To move everything on this key to another key, select Press a key, then press the new key or combination. Cancel stops without moving anything.
 - Reset puts the key back to what the game or engine had.
 
+To start again with every key, select Put back the game's keys at the bottom of the page. If the game has no keys of its own, the button says Put back the engine's keys. It replaces everything on the page, including any other key files your uikeys.txt loads. Select Save to uikeys.txt to keep the change, or Revert to undo it.
+
 Beside each binding it says where it came from: engine default, from the game, or you changed this. One key can have more than one action. The game runs the first one that applies.
 
 The list under the keyboard has every binding. Type in Search by key or action to find one. Bindings you changed are marked yours. Bindings that share a key with another are marked shared key. Select a key in the list to open it on the keyboard.

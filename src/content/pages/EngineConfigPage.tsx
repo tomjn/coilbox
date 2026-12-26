@@ -86,7 +86,9 @@ export function EngineConfigPage({ category }: { category: string }) {
           <SettingList>
             {settings.map((s) => (
               <EngineSettingField
-                key={s.key}
+                // The engine is part of it, so a row's draft, spinner and
+                // error stay with the engine they are about.
+                key={`${selectedKey} ${s.key}`}
                 setting={translateEngineSetting(s)}
                 writable={writable}
                 onWrite={write}
