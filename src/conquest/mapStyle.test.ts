@@ -8,6 +8,7 @@ import {
 } from "./challenge";
 import { GENERATED_CITIES_IMAGE, generateCities } from "./cities";
 import { terrainMarginPixels } from "./galaxy3d/terrain";
+import type { TerrainPixels } from "./galaxy3d/terrainLoad";
 import { type GenerateOptions, generateGalaxy } from "./generate";
 import {
   drawsAsGalaxy,
@@ -265,17 +266,32 @@ describe("drawsAsGalaxy", () => {
   });
 });
 
-// Each case builds a full map's land and erodes it, which takes seconds.
-describe("generatedTerrainPixels", { timeout: 30_000 }, () => {
+describe("generatedTerrainPixels", () => {
+  /** The pixels of one land for the tests that only read them. Building and eroding it
+   *  takes seconds. */
+  let drawn: { doc: GalaxyDoc; pixels: TerrainPixels } | undefined;
+  const eroded = () => {
+    if (drawn) return drawn;
+    const doc = generateMap(
+      { ...base, skin: "territories", planet: "temperate" },
+      NOW,
+    );
+    const pixels = generatedTerrainPixels(doc);
+    if (!pixels) throw new Error("no land");
+    drawn = { doc, pixels };
+    return drawn;
+  };
+
   it("is undefined for a map with no generated land", () => {
     expect(generatedTerrainPixels(generateMap(base, NOW))).toBeUndefined();
   });
 
   it("hands the view the weights and the planet", () => {
     const px = generatedTerrainPixels(
-      generateTerritories({ ...base, planet: "ice" }),
+      // Not the usual planet, and the quickest, because nothing erodes its land.
+      generateTerritories({ ...base, planet: "moon" }),
     );
-    expect(px?.biomes?.planet).toBe("ice");
+    expect(px?.biomes?.planet).toBe("moon");
     expect(px?.biomes?.a.length).toBe(512 * 512 * 4);
     const image = px?.extension?.image;
     expect(px?.extension?.biomes?.a.length).toBe(
@@ -284,7 +300,7 @@ describe("generatedTerrainPixels", { timeout: 30_000 }, () => {
   });
 
   it("hands the view the water line and the sea's depth, at the wide picture's size", () => {
-    const px = generatedTerrainPixels(generateTerritories(base));
+    const px = eroded().pixels;
     const image = px?.extension?.image;
     const shore = px?.extension?.shore;
     const count = (image?.width ?? 0) * (image?.height ?? 0);
@@ -314,7 +330,6 @@ describe("generatedTerrainPixels", { timeout: 30_000 }, () => {
   });
 
   describe("display erosion", () => {
-    const land = () => generateTerritories({ ...base, planet: "temperate" });
     /** The land as the generator makes it, before any erosion. */
     const generated = (doc: GalaxyDoc) => {
       const built = generatedTerrainWithMargin(
@@ -326,17 +341,16 @@ describe("generatedTerrainPixels", { timeout: 30_000 }, () => {
     };
 
     it("carves the shading heights and leaves the pinned heights alone", () => {
-      const doc = land();
+      const { doc, pixels } = eroded();
       const { built, wide } = generated(doc);
-      const pixels = generatedTerrainPixels(doc);
       expect(pixels?.extension?.heights.data).toEqual(wide.heights);
       expect(pixels?.height?.data).toEqual(built.terrain.heightmap);
       expect(pixels?.extension?.relief?.data).not.toEqual(wide.relief);
     });
 
     it("erodes a map the same way every time", () => {
-      const doc = land();
-      const a = generatedTerrainPixels(doc)?.extension?.relief?.data;
+      const { doc, pixels } = eroded();
+      const a = pixels.extension?.relief?.data;
       const b = generatedTerrainPixels(doc)?.extension?.relief?.data;
       expect(a).toBeDefined();
       expect(
@@ -357,9 +371,10 @@ describe("generatedTerrainPixels", { timeout: 30_000 }, () => {
 
   for (const skin of LAND) {
     it(`gives the view a picture and heights for a ${skin} map`, () => {
-      const pixels = generatedTerrainPixels(
-        generateMap({ ...base, skin }, NOW),
-      );
+      const pixels =
+        skin === "territories"
+          ? eroded().pixels
+          : generatedTerrainPixels(generateMap({ ...base, skin }, NOW));
       const count = TERRAIN_PIXELS * TERRAIN_PIXELS;
       expect(pixels?.color).toMatchObject({
         width: TERRAIN_PIXELS,

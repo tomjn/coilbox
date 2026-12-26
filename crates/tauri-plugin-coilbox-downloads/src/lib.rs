@@ -3128,13 +3128,14 @@ mod download_to_tests {
                 if !ours {
                     continue;
                 }
+                // Before the answer, so a finished download has been counted.
+                counted.fetch_add(1, Ordering::SeqCst);
                 let header = format!(
                     "HTTP/1.1 200 OK\r\nContent-Length: {total}\r\nConnection: close\r\n\r\n"
                 );
                 let _ = sock.write_all(header.as_bytes());
                 let _ = sock.write_all(&vec![b'a'; sent]);
                 let _ = sock.flush();
-                counted.fetch_add(1, Ordering::SeqCst);
                 // Dropping `sock` here closes the connection with `total - sent`
                 // bytes still outstanding against the declared length.
                 return;
@@ -3266,6 +3267,8 @@ mod hash_check_tests {
                 if !ours {
                     continue;
                 }
+                // Before the answer, so a finished download has been counted.
+                counted.fetch_add(1, Ordering::SeqCst);
                 let header = format!(
                     "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
                     BODY.len()
@@ -3273,7 +3276,6 @@ mod hash_check_tests {
                 let _ = sock.write_all(header.as_bytes());
                 let _ = sock.write_all(BODY);
                 let _ = sock.flush();
-                counted.fetch_add(1, Ordering::SeqCst);
             }
         });
         (format!("http://127.0.0.1:{port}/game.sdz"), served)
