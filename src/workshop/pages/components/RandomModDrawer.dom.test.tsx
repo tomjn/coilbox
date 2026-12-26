@@ -19,6 +19,13 @@ const GAME: GameItem = {
   info: {},
 };
 
+const OTHER_GAME: GameItem = {
+  name: "Test Game 2",
+  primaryArchive: { name: "testgame2.sdd", path: "/data/games/testgame2.sdd" },
+  dependencyArchives: [],
+  info: {},
+};
+
 const UNITS: Record<string, Record<string, unknown>> = {
   armcom: { metalCost: 2000, health: 3400, speed: 45, buildTime: 12000 },
   armpw: { metalCost: 55, health: 220, speed: 90, buildTime: 900 },
@@ -78,7 +85,7 @@ function openDrawer(
   const onStarted = vi.fn();
   render(
     <RandomModDrawer
-      games={[GAME]}
+      games={[GAME, OTHER_GAME]}
       headers={new Map()}
       scanning={false}
       projects={projects}
@@ -91,9 +98,33 @@ function openDrawer(
   return onStarted;
 }
 
-function pickGame() {
+function pickGame(name = GAME.name) {
   fireEvent.click(screen.getByLabelText("Game to randomise"));
-  fireEvent.click(screen.getByRole("button", { name: GAME.name }));
+  fireEvent.click(screen.getByRole("button", { name }));
+}
+
+/** One project against `GAME`, with a collection of one unit. */
+function projectsWithCollection() {
+  return [
+    {
+      id: "p1",
+      name: "Slower tanks",
+      gameName: GAME.name,
+      edits: {
+        overrides: {},
+        clones: {},
+        menus: {},
+        text: {},
+        disabled: [],
+        collections: {
+          cheap: { id: "cheap", name: "Cheap stuff", units: ["armpw"] },
+        },
+      },
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    },
+    // biome-ignore lint/suspicious/noExplicitAny: test-only ModProject stub
+  ] as any;
 }
 
 describe("RandomModDrawer", () => {
@@ -155,26 +186,7 @@ describe("RandomModDrawer", () => {
   });
 
   it("offers a collection defined on an existing project against the same game", () => {
-    const projects = [
-      {
-        id: "p1",
-        name: "Slower tanks",
-        gameName: GAME.name,
-        edits: {
-          overrides: {},
-          clones: {},
-          menus: {},
-          text: {},
-          disabled: [],
-          collections: {
-            cheap: { id: "cheap", name: "Cheap stuff", units: ["armpw"] },
-          },
-        },
-        createdAt: "2026-01-01T00:00:00.000Z",
-        updatedAt: "2026-01-01T00:00:00.000Z",
-      },
-      // biome-ignore lint/suspicious/noExplicitAny: test-only ModProject stub
-    ] as any;
+    const projects = projectsWithCollection();
     openDrawer(projects);
     pickGame();
     fireEvent.change(screen.getByLabelText("Scope"), {
@@ -184,6 +196,28 @@ describe("RandomModDrawer", () => {
       target: { value: "p1:cheap" },
     });
     expect(screen.getByText(/1 unit in scope/)).toBeTruthy();
+  });
+
+  it("asks for a collection again after the game changes", () => {
+    openDrawer(projectsWithCollection());
+    pickGame();
+    fireEvent.change(screen.getByLabelText("Scope"), {
+      target: { value: "collection" },
+    });
+    fireEvent.change(screen.getByLabelText("Collection"), {
+      target: { value: "p1:cheap" },
+    });
+    const create = () =>
+      screen.getByRole("button", {
+        name: "Create project",
+      }) as HTMLButtonElement;
+
+    // Picking the same game again changes nothing.
+    pickGame();
+    expect(create().disabled).toBe(false);
+
+    pickGame(OTHER_GAME.name);
+    expect(create().disabled).toBe(true);
   });
 
   it("starts a project named for the game and seed, with the rolled overrides", () => {

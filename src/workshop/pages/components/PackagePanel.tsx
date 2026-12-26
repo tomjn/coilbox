@@ -104,6 +104,13 @@ type TweakSlotPhase =
   | { state: "done"; pack: TweakSlotPack; typedNote: string | null }
   | { state: "failed"; message: string };
 
+/** The tweak-slot mode's phase, and which project and collection it is for. The
+ *  lines are only right for that one. */
+interface TweakSlotRun {
+  key: string;
+  phase: TweakSlotPhase;
+}
+
 /** What to say when preflight found blockers. `forLobby` is the tweak-slot
  *  route, where the line goes out in a lobby's chat. */
 function blockersMessage(blockers: string[], forLobby: boolean): string {
@@ -202,11 +209,20 @@ function TweakFitWarning({
  */
 function TweakSlotExportSection({
   project,
+  runKey,
+  latest,
+  setLatest,
   routeOptions,
   game,
   scanFailure,
 }: {
   project: ModProject;
+  /** Which project and collection `project` is, as `TweakSlotRun` keeps it. */
+  runKey: string;
+  /** Held by the panel, so the lines are still there after a look at the other
+   *  export (issue #6853). */
+  latest: TweakSlotRun;
+  setLatest: (run: TweakSlotRun) => void;
   routeOptions: ConfigOption[] | undefined;
   /** Why the scan could not list the game, or `null` when it could. */
   scanFailure: string | null;
@@ -215,11 +231,16 @@ function TweakSlotExportSection({
   game: { enginePath: string; dataDir: string; archive: string } | null;
 }) {
   const { t } = useLingui();
-  const [phase, setPhase] = useState<TweakSlotPhase>({ state: "idle" });
-  const busy =
-    phase.state === "checking" ||
-    phase.state === "settling" ||
-    phase.state === "packing";
+  const running =
+    latest.phase.state === "checking" ||
+    latest.phase.state === "settling" ||
+    latest.phase.state === "packing";
+  // One pack at a time, whichever collection it is for, since each one loads
+  // the game. What it ends with shows only beside what it was made from.
+  const phase: TweakSlotPhase =
+    running || latest.key === runKey ? latest.phase : { state: "idle" };
+  const setPhase = (next: TweakSlotPhase) =>
+    setLatest({ key: runKey, phase: next });
 
   async function run() {
     setPhase({ state: "checking" });
@@ -279,7 +300,7 @@ function TweakSlotExportSection({
           {unchecked}
         </p>
       ) : null}
-      <Button onClick={() => void run()} disabled={busy}>
+      <Button onClick={() => void run()} disabled={running}>
         <Package className="size-4" />
         {phase.state === "checking"
           ? t`Checking`
@@ -364,6 +385,10 @@ export function PackagePanel({
     phase.state === "settling" ||
     phase.state === "packaging";
   const [mode, setMode] = useState<ExportMode>("mutator");
+  const [tweakRun, setTweakRun] = useState<TweakSlotRun>({
+    key: "",
+    phase: { state: "idle" },
+  });
   const [shape, setShape] = useState<ExportShape>("sdz");
   // The game, so typed values can be checked against it before packaging or
   // packing (issues #3059 and #3092).
@@ -542,8 +567,8 @@ export function PackagePanel({
         </p>
         {/* Which export to prepare. Kept ahead of everything else so
             switching modes never disturbs a run already under way in the
-            other one: `phase` and the tweak-slot section's own state are
-            separate, so flipping this back and forth does not lose either
+            other one: `phase` and `tweakRun` are separate and both held
+            here, so flipping this back and forth does not lose either
             result. */}
         <ToggleGroup
           type="single"
@@ -620,6 +645,9 @@ export function PackagePanel({
           ) : (
             <TweakSlotExportSection
               project={scopedProject}
+              runKey={`${project.id}:${project.updatedAt}:${scopeKey}`}
+              latest={tweakRun}
+              setLatest={setTweakRun}
               routeOptions={routeOptions}
               scanFailure={scan.error}
               game={

@@ -711,5 +711,86 @@ describe("PackagePanel", () => {
         expect(screen.getByText(/a huge patch would exceed/i)).toBeTruthy(),
       );
     });
+
+    it("keeps the packed lines while the other export is looked at", async () => {
+      mockCompiled = compiled([{ path: "modinfo.lua", contents: "return {}" }]);
+      draw();
+      openTweakMode();
+      fireEvent.click(
+        screen.getByRole("button", { name: /pack for tweak slots/i }),
+      );
+      await screen.findByText("!bset tweakdefs abc123");
+
+      fireEvent.click(screen.getByRole("radio", { name: /mutator archive/i }));
+      expect(screen.queryByText("!bset tweakdefs abc123")).toBeNull();
+      openTweakMode();
+      expect(screen.getByText("!bset tweakdefs abc123")).toBeTruthy();
+      expect(workshopPackTweakSlots).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows packed lines only for the project and collection they were made from", async () => {
+      mockCompiled = compiled([{ path: "modinfo.lua", contents: "return {}" }]);
+      const panel = (updatedAt: string) => (
+        <PackagePanel
+          project={
+            {
+              ...project,
+              updatedAt,
+              edits: {
+                ...project.edits,
+                overrides: { armcom: { maxDamage: 5000 } },
+                collections: {
+                  bots: { id: "bots", name: "Bots", units: ["armcom"] },
+                },
+              },
+              // biome-ignore lint/suspicious/noExplicitAny: a trimmed test fixture
+            } as any
+          }
+          units={{}}
+          onPackaged={vi.fn()}
+          weaponDefs={{}}
+          library={{}}
+          equipped={{}}
+          clones={{}}
+        />
+      );
+      const { rerender } = render(panel("2026-09-01T00:00:00.000Z"));
+      const restrict = (name: string) => {
+        fireEvent.click(
+          screen.getByRole("combobox", {
+            name: /restrict this export to a collection/i,
+          }),
+        );
+        fireEvent.click(screen.getByRole("option", { name }));
+      };
+      openTweakMode();
+      // The collection is picked while the pack for the whole project runs.
+      let finish: (pack: unknown) => void = () => {};
+      workshopPackTweakSlots.mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve as typeof finish;
+        }),
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: /pack for tweak slots/i }),
+      );
+      await vi.waitFor(() =>
+        expect(workshopPackTweakSlots).toHaveBeenCalledTimes(1),
+      );
+      restrict("Bots");
+      finish({
+        tweakdefs: ["!bset tweakdefs abc123"],
+        oversized: [],
+        unplaced: [],
+      });
+      await screen.findByRole("button", { name: /pack for tweak slots/i });
+      expect(screen.queryByText("!bset tweakdefs abc123")).toBeNull();
+
+      restrict("Whole project");
+      expect(screen.getByText("!bset tweakdefs abc123")).toBeTruthy();
+
+      rerender(panel("2026-09-02T00:00:00.000Z"));
+      expect(screen.queryByText("!bset tweakdefs abc123")).toBeNull();
+    });
   });
 });
