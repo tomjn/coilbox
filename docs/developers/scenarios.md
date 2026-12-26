@@ -414,7 +414,7 @@ In the saved scenario and the compiled mission this is `persistentVars`, a list 
 
 ## Test and play
 
-**Test in game** is in the Setup card at the top of the editor. It compiles the scenario, writes it where the game will look for it, **reads it back out and checks every reference resolves**, and only then starts the engine. A zone name a trigger points at that no longer exists stops there rather than playing as a trigger that never fires.
+**Test in game** is in the Setup card at the top of the editor. It compiles the scenario, writes it where the game will look for it, **reads it back out and checks every reference resolves**, and only then starts the engine. A zone name a trigger points at that no longer exists stops there rather than playing as a trigger that never fires. So does a feature that neither the game nor the map has. A player who starts the same scenario from **Play > Campaigns** is not stopped by a missing feature, and plays without it.
 
 If anything fails to resolve, nothing launches and every problem is listed at once, each located in editor terms, for example `Trigger "The gates open" (trigger-3), action 1, group`.
 
