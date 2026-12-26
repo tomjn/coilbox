@@ -3420,6 +3420,10 @@ msgstr "{from} と {to} がつながっていません"
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} そこでは「{wasCalled}」という名前でした。"
 
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{from} mentioned you in #{where}"
@@ -3927,6 +3931,10 @@ msgstr "{holder} の {field} は {value} を指定していますが、これは
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{holder} の {field} は {value} を指定していますが、プロジェクトの武器ライブラリにも {unitName} にもありません。ゲームは {unitName} 自身の武器定義の中からこれを探すため、それを必要とする効果は発生しません。"
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -8456,6 +8464,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"

@@ -3421,6 +3421,10 @@ msgstr "Τα {from} και {to} δεν συνδέονται"
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} Εκεί ονομαζόταν «{wasCalled}»."
 
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{from} mentioned you in #{where}"
@@ -3928,6 +3932,10 @@ msgstr "Το {field} του {holder} αναφέρει το {value}, που δε�
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "Το {field} του {holder} αναφέρει το {value}, που δεν το φέρει ούτε η βιβλιοθήκη όπλων του έργου ούτε η μονάδα {unitName}. Το παιχνίδι το αναζητά στους ορισμούς όπλων της ίδιας της μονάδας {unitName}, οπότε το εφέ που το χρειάζεται δεν συμβαίνει."
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -8457,6 +8465,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"
