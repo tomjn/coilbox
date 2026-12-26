@@ -684,7 +684,7 @@ pub fn game_running() -> bool {
 }
 
 mod engine_config;
-pub use engine_config::{exclusive_config, set_documents_dir};
+pub use engine_config::{exclusive_config, set_documents_dir, settings_dirs};
 
 /// What the engine splits a `SPRING_DATADIR` list on (`cPD` in its
 /// `DataDirLocater.cpp`).

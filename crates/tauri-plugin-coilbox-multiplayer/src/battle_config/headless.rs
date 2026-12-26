@@ -1,12 +1,13 @@
-//! A guest of a direct room getting into the host's game in a real
-//! `spring-headless`.
+//! A guest of a direct room, or of a battle on a lobby server, getting into the
+//! host's game in a real `spring-headless`.
 //!
 //! The unit tests show that the host's script and the guest's agree. This shows
 //! that the engine reads them the way coilbox means them. The scripts come from
-//! a real room and coilbox's own generator, and the host's engine says in its
-//! log who it let in.
+//! a real room, or from the lines uberserver sends, and coilbox's own generator.
+//! The host's engine says in its log who it let in.
 //!
-//! `scripts/direct-room-headless.sh` runs it. Each case is a match of its own,
+//! `scripts/direct-room-headless.sh` runs the first and
+//! `scripts/lobby-game-headless.sh` the second. Each case is a match of its own,
 //! one after another, in scratch folders, on loopback only. It finds the engine
 //! as `scripts/mission-engine.sh` does:
 //!
@@ -21,13 +22,15 @@ use std::cell::Cell;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use coilbox_lobby_protocol::{command, ClientStatus};
 use serde_json::Value;
-use tauri_plugin_coilbox_play::script::generate_script;
+use tauri_plugin_coilbox_play::autohost::Autohost;
+use tauri_plugin_coilbox_play::script::{generate_script, BattleConfig};
 
-use super::tests::{Direct, HOST};
+use super::tests::{Direct, Lobby, HOST};
 
 /// How long to wait for a line in the host's log. The engine starts a game
 /// without a missing player after 30 seconds (`CheckForGameStart` in its
@@ -154,7 +157,7 @@ impl Engine {
         };
         // A script names a game and a map by the names their archives declare,
         // and only the engine knows those. It writes them to its cache.
-        let mut scan = engine.start("scan", &["--only-local", "--calc-checksum", "scan"]);
+        let mut scan = engine.start("scan", "", &["--only-local", "--calc-checksum", "scan"]);
         scan.child.wait().unwrap();
         let cache = engine.write_dir("scan").join("cache/ArchiveCache22.lua");
         engine.game = declared(&cache, &game);
@@ -166,12 +169,14 @@ impl Engine {
         self.scratch.path().join(run)
     }
 
-    /// Start the engine with a write folder and a settings file of its own.
-    fn start(&self, run: &str, args: &[&str]) -> Run {
+    /// Start the engine with a write folder and a settings file of its own, which
+    /// holds `settings` as well.
+    fn start(&self, run: &str, settings: &str, args: &[&str]) -> Run {
         let write = self.write_dir(run);
         std::fs::create_dir_all(&write).unwrap();
+        let text = format!("Fullscreen = 0\n{settings}");
         let settings = write.join("springsettings.cfg");
-        std::fs::write(&settings, "Fullscreen = 0\n").unwrap();
+        std::fs::write(&settings, text).unwrap();
         let log = write.join("run.log");
         let out = std::fs::File::create(&log).unwrap();
         let child = Command::new(&self.binary)
@@ -195,24 +200,30 @@ impl Engine {
 
     /// Start a game from a config coilbox built.
     fn play(&self, config: Value) -> Run {
+        self.play_with(config, "", None)
+    }
+
+    /// [`Engine::play`] with more settings, and with `lua` as the player's whole
+    /// interface, which Metal Factions loads from the write folder.
+    fn play_with(&self, config: Value, settings: &str, lua: Option<&str>) -> Run {
         self.runs.set(self.runs.get() + 1);
         let run = format!("run{}", self.runs.get());
+        if let Some(lua) = lua {
+            let dir = self.write_dir(&run).join("LuaUI");
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("mfmain.lua"), lua).unwrap();
+        }
         let script = generate_script(&serde_json::from_value(config).unwrap()).unwrap();
         std::fs::create_dir_all(self.write_dir(&run)).unwrap();
         let path = self.write_dir(&run).join("script.txt");
         std::fs::write(&path, script).unwrap();
-        self.start(&run, &[path.to_str().unwrap()])
+        self.start(&run, settings, &[path.to_str().unwrap()])
     }
 
     /// A room with `bob` in it, who sent `join`, and the host's game running and
     /// waiting for him.
     fn hosting(&self, join: &str) -> (Direct, Run) {
-        // A port the system says is free. The engine binds it a moment later.
-        let port = std::net::UdpSocket::bind(("127.0.0.1", 0))
-            .and_then(|socket| socket.local_addr())
-            .unwrap()
-            .port();
-        let mut direct = Direct::hosted(&self.game, &self.map, port);
+        let mut direct = Direct::hosted(&self.game, &self.map, free_port());
         direct.log_in(2, "bob");
         direct.send(2, join);
         let mut config = direct.host_config();
@@ -221,15 +232,119 @@ impl Engine {
         // No countdown once everybody has loaded.
         config["gameStartDelay"] = 0.into();
         let host = self.play(config);
-        host.wait_for("the host opens its port", |log| {
-            log.contains("successfully bound socket")
-        });
+        host.wait_for("the host opens its port", |log| log.contains(PORT_OPEN));
         let ingame = ClientStatus {
             ingame: true,
             ..ClientStatus::default()
         };
         direct.send(HOST, &command::my_status(ingame));
         (direct, host)
+    }
+
+    /// A battle on a lobby server with `bob` in it, who sent `password`, and the
+    /// host's game started. It may not have opened its port yet.
+    fn hosting_on_a_lobby(&self, password: Option<&str>, lua: Option<&str>) -> LobbyGame {
+        let mut lobby = Lobby::hosted(&self.game, &self.map, free_port());
+        lobby.joins("bob", password);
+        let mut config = lobby.host_config();
+        config["hostIp"] = "127.0.0.1".into();
+        config["gameStartDelay"] = 0.into();
+        let typed: BattleConfig = serde_json::from_value(config.clone()).unwrap();
+        // Open for the player who has no password too, where a launch would not
+        // bother.
+        let game = Autohost::bind(typed.player_passwords()).unwrap();
+        let settings = format!("AutohostIP = 127.0.0.1\nAutohostPort = {}\n", game.port());
+        let host = self.play_with(config, &settings, lua);
+        let key = format!("alice@run{}", self.runs.get());
+        crate::rejoin::follow(&Default::default(), &key, game.clone());
+        LobbyGame {
+            lobby,
+            host,
+            game: Some(game),
+            key,
+        }
+    }
+}
+
+/// A port the system says is free. The engine binds it a moment later.
+fn free_port() -> u16 {
+    std::net::UdpSocket::bind(("127.0.0.1", 0))
+        .and_then(|socket| socket.local_addr())
+        .unwrap()
+        .port()
+}
+
+const PORT_OPEN: &str = "successfully bound socket";
+
+/// A battle on a lobby server and the game the host has started for it.
+struct LobbyGame {
+    lobby: Lobby,
+    host: Run,
+    /// Coilbox's end of the connection, until it closes.
+    game: Option<Arc<Autohost>>,
+    key: String,
+}
+
+impl Drop for LobbyGame {
+    fn drop(&mut self) {
+        self.coilbox_closes();
+    }
+}
+
+impl LobbyGame {
+    fn opens_its_port(&self) {
+        self.host
+            .wait_for("the host opens its port", |log| log.contains(PORT_OPEN));
+    }
+
+    /// The socket goes with the last handle to it. The reader has one until it
+    /// next wakes, and the hosted games have one until another is followed.
+    fn coilbox_closes(&mut self) {
+        let Some(game) = self.game.take() else {
+            return;
+        };
+        game.close();
+        let next = Autohost::bind(Default::default()).unwrap();
+        next.close();
+        crate::rejoin::follow(&Default::default(), &self.key, next);
+        let port = game.port();
+        drop(game);
+        let started = Instant::now();
+        while std::net::UdpSocket::bind(("127.0.0.1", port)).is_err() {
+            assert!(started.elapsed() < PATIENCE, "the socket never closed");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+
+    /// The match runs until the guest resigns, and the host's engine then leaves
+    /// by itself with a whole replay.
+    fn ends_as_normal(&mut self, case: &str) {
+        self.host.wait_for("the match ends", |log| {
+            log.contains("HARNESS the match is over")
+        });
+        let status = self.host.child.wait().unwrap();
+        self.host.report(case);
+        let write = self.host.log.parent().unwrap();
+        let replays: Vec<PathBuf> = std::fs::read_dir(write.join("demos"))
+            .expect("the host has a demos folder")
+            .map(|entry| entry.unwrap().path())
+            .collect();
+        eprintln!("   the host's engine: {status}, replays: {replays:?}");
+        assert!(status.success());
+        assert_eq!(replays.len(), 1);
+        // Cut short, it does not unpack.
+        let replay = std::fs::File::open(&replays[0]).unwrap();
+        let unpacks = Command::new("gzip").arg("-t").stdin(replay).status();
+        assert!(unpacks.unwrap().success());
+    }
+
+    /// `bob` restarts his lobby client and joins the battle again.
+    fn bob_joins_again(&mut self, password: &str) {
+        self.lobby.leaves("bob");
+        self.lobby.joins("bob", Some(password));
+        // What the host's connection does with the line.
+        let state = Mutex::new(self.lobby.host().clone());
+        crate::rejoin::joined(&self.key, &state, 9, "bob", password);
     }
 }
 
@@ -332,4 +447,127 @@ fn a_guest_gets_into_the_game_and_back_in_after_a_restart() {
     let left = said.lines().find(|l| l.contains("bob left the game"));
     let left = left.expect("the host says the old connection is over");
     assert!(frame_of(left) > 0, "left before the match started: {left}");
+}
+
+const FIRST: &str = "0f8fad5b-d9cb-469f-a165-70867728950e";
+const SECOND: &str = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
+
+/// The guest gives up soon after the match starts, which ends it.
+const RESIGNS: &str = r#"
+function GameFrame(n)
+    if n == 90 then Spring.SendCommands("spectator") end
+end
+"#;
+
+/// The host leaves once the game says the match is over.
+const LEAVES_AT_THE_END: &str = r#"
+local over = false
+function GameOver() over = true Spring.Echo("HARNESS the match is over") end
+function Update() if over then Spring.SendCommands("quitforce") end end
+"#;
+
+#[test]
+#[ignore = "needs an engine, Metal Factions v2.58, the map Tumult and luajit"]
+fn a_player_of_a_lobby_game_gets_in_and_back_in_after_joining_again() {
+    let engine = Engine::find();
+    eprintln!(
+        "engine: {}\ngame:   {}\nmap:    {}",
+        engine.binary.display(),
+        engine.game,
+        engine.map
+    );
+
+    let game = engine.hosting_on_a_lobby(Some(FIRST), None);
+    game.opens_its_port();
+    let guest = engine.play(game.lobby.guest_config("bob"));
+    let answer = game.host.answer(1);
+    game.host.report("a guest with their own password");
+    assert!(answer.starts_with(LET_IN), "{answer}");
+    drop((guest, game));
+
+    let game = engine.hosting_on_a_lobby(None, None);
+    game.opens_its_port();
+    let guest = engine.play(game.lobby.guest_config("bob"));
+    let answer = game.host.answer(1);
+    game.host.report("a guest whose lobby client sent none");
+    assert!(answer.starts_with(LET_IN), "{answer}");
+    drop((guest, game));
+
+    let game = engine.hosting_on_a_lobby(Some(FIRST), None);
+    game.opens_its_port();
+    let mut other = game.lobby.guest_config("bob");
+    other["myPasswd"] = "another".into();
+    let guest = engine.play(other);
+    let answer = game.host.answer(1);
+    game.host.report("another password");
+    assert_eq!(answer, "Incorrect password");
+    drop((guest, game));
+
+    let mut game = engine.hosting_on_a_lobby(Some(FIRST), None);
+    game.opens_its_port();
+    let before = game.lobby.guest_config("bob");
+    let guest = engine.play(before.clone());
+    assert!(game.host.answer(1).starts_with(LET_IN));
+    game.host.wait_for("the guest loads", |log| {
+        log.contains("bob finished loading")
+    });
+    std::thread::sleep(Duration::from_secs(3));
+    drop(guest);
+    std::thread::sleep(RECONNECT_TIMEOUT + Duration::from_secs(5));
+    game.bob_joins_again(SECOND);
+    game.host.wait_for("the engine hears of it", |log| {
+        log.contains("changed password for client \"bob\"")
+    });
+    let guest = engine.play(before);
+    let old = game.host.answer(2);
+    drop(guest);
+    let guest = engine.play(game.lobby.guest_config("bob"));
+    let new = game.host.answer(3);
+    game.host.wait_for("the guest is back in the match", |log| {
+        !new.starts_with(LET_IN) || log.matches("bob finished loading").count() == 2
+    });
+    game.host
+        .report("a guest who joins the battle again mid match: the old password, then the new");
+    assert_eq!(old, "Incorrect password");
+    assert!(new.starts_with(LET_IN), "{new}");
+    let said = game.host.said();
+    let left = said.lines().find(|l| l.contains("bob left the game"));
+    let left = left.expect("the host says the old connection is over");
+    assert!(frame_of(left) > 0, "left before the match started: {left}");
+    drop((guest, game));
+
+    let mut game = engine.hosting_on_a_lobby(Some(FIRST), None);
+    game.bob_joins_again(SECOND);
+    let early = !game.host.said().contains(PORT_OPEN);
+    game.opens_its_port();
+    let guest = engine.play(game.lobby.guest_config("bob"));
+    let answer = game.host.answer(1);
+    game.host
+        .report("a guest who joins the battle again while the host loads");
+    assert!(
+        early,
+        "the host's port was open before the guest joined again"
+    );
+    assert!(answer.starts_with(LET_IN), "{answer}");
+    drop((guest, game));
+
+    let mut game = engine.hosting_on_a_lobby(Some(FIRST), Some(LEAVES_AT_THE_END));
+    game.opens_its_port();
+    let guest = engine.play_with(game.lobby.guest_config("bob"), "", Some(RESIGNS));
+    game.ends_as_normal("a match from start to end");
+    drop((guest, game));
+
+    let mut game = engine.hosting_on_a_lobby(Some(FIRST), Some(LEAVES_AT_THE_END));
+    game.opens_its_port();
+    let guest = engine.play_with(game.lobby.guest_config("bob"), "", Some(RESIGNS));
+    game.host.wait_for("the guest loads", |log| {
+        log.contains("bob finished loading")
+    });
+    game.coilbox_closes();
+    game.ends_as_normal("a match whose host closes coilbox");
+    assert!(game
+        .host
+        .said()
+        .contains("the autohost may not be reachable"));
+    drop((guest, game));
 }

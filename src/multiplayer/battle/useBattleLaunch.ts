@@ -18,6 +18,7 @@ import {
 } from "../bindings";
 import { battleRoomHref } from "./battleRoomKey";
 import { checkHostAddress } from "./hostAddress";
+import { letPlayersBackIn } from "./letPlayersBackIn";
 
 /**
  * Tell the relay sidecar which process this game is, if there is a sidecar to
@@ -236,6 +237,7 @@ export function useBattleLaunch(
           onEngineStarted: (runId) => {
             opts?.onEngineStarted?.();
             tellTheRelay?.(runId);
+            if (host && !directRoom) letPlayersBackIn(serverKey, runId);
           },
         });
         if (!current()) return;

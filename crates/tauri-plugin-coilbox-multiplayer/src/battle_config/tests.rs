@@ -603,15 +603,124 @@ fn a_guest_without_a_password_has_none_in_the_hosts_script() {
     assert!(!script.contains("Password"), "{script}");
 }
 
-#[test]
-fn a_battle_on_a_lobby_server_leaves_the_passwords_out() {
-    let mut state = hosted_state();
-    let battle = state.battles.values_mut().next().unwrap();
-    for member in battle.members.values_mut() {
-        member.script_password = Some("sent".into());
+/// A battle on a lobby server, with the lobby state each client folds out of
+/// the lines uberserver sends it (`protocol/Battle.py`, `joinBattle`). It passes
+/// on the script password a player sent to them and to the host, and to nobody
+/// else.
+pub(super) struct Lobby {
+    clients: BTreeMap<String, LobbyState>,
+}
+
+impl Lobby {
+    /// A battle `alice` hosts, with her as a player.
+    pub(super) fn hosted(game: &str, map: &str, port: u16) -> Lobby {
+        let mut lobby = Lobby {
+            clients: BTreeMap::new(),
+        };
+        let opened = format!(
+            "BATTLEOPENED 9 0 0 alice 127.0.0.1 {port} 8 0 0 -1 spring\t1\t{map}\tRoom\t{game}"
+        );
+        for name in ["alice", "bob", "carol"] {
+            lobby.clients.insert(name.into(), LobbyState::new());
+            lobby.tell(name, &format!("ACCEPTED {name}"));
+            lobby.tell(name, &opened);
+        }
+        lobby.tell("alice", "OPENBATTLE 9");
+        lobby.seats("alice");
+        lobby
     }
-    let lobby = battle_to_host_config(&state, None, false).unwrap();
-    assert!(!lobby.to_string().contains("sent"), "{lobby}");
-    let direct = battle_to_host_config(&state, None, true).unwrap();
-    assert!(direct.to_string().contains("sent"), "{direct}");
+
+    fn tell(&mut self, name: &str, line: &str) {
+        reduce(self.clients.get_mut(name).unwrap(), parse_line(line));
+    }
+
+    fn tell_all(&mut self, line: &str) {
+        for state in self.clients.values_mut() {
+            reduce(state, parse_line(line));
+        }
+    }
+
+    /// Everybody plays for themselves.
+    fn seats(&mut self, name: &str) {
+        let team = self.clients.keys().position(|n| n == name).unwrap() as u8;
+        let seat = BattleStatus {
+            mode: true,
+            team_id: team,
+            ally: team,
+            ..Default::default()
+        };
+        self.tell_all(&format!("CLIENTBATTLESTATUS {name} {} 255", seat.to_int()));
+    }
+
+    pub(super) fn joins(&mut self, name: &str, password: Option<&str>) {
+        self.tell(name, "JOINBATTLE 9 0");
+        for client in ["alice", "bob", "carol"] {
+            let told = password.filter(|_| client == "alice" || client == name);
+            let told = told.map(|p| format!(" {p}")).unwrap_or_default();
+            self.tell(client, &format!("JOINEDBATTLE 9 {name}{told}"));
+        }
+        self.seats(name);
+    }
+
+    pub(super) fn leaves(&mut self, name: &str) {
+        self.tell_all(&format!("LEFTBATTLE 9 {name}"));
+    }
+
+    /// The lobby state of the host's coilbox.
+    pub(super) fn host(&self) -> &LobbyState {
+        &self.clients["alice"]
+    }
+
+    /// What the host's coilbox launches with.
+    pub(super) fn host_config(&self) -> Value {
+        battle_to_host_config(self.host(), None, false).unwrap()
+    }
+
+    /// What a guest's coilbox launches with.
+    pub(super) fn guest_config(&self, name: &str) -> Value {
+        battle_to_config(&self.clients[name]).unwrap()
+    }
+}
+
+#[test]
+fn a_battle_on_a_lobby_server_gives_both_sides_the_same_password() {
+    let mut lobby = Lobby::hosted("A game", "A map", 8452);
+    lobby.joins("bob", Some("0f8fad5b-d9cb-469f-a165-70867728950e"));
+    lobby.joins("carol", Some("hers"));
+    let host = lobby.host_config();
+    for name in ["bob", "carol"] {
+        let guest = lobby.guest_config(name);
+        assert!(guest["myPasswd"].is_string(), "{name} has one: {guest}");
+        assert_eq!(guest["myPasswd"], player(&host, name)["password"], "{name}");
+        assert!(guest["passwordsNeedConsole"].is_null());
+    }
+    assert!(player(&host, "alice")["password"].is_null());
+    assert_eq!(host["passwordsNeedConsole"], true);
+}
+
+/// The host's own never goes in, nor one a start script cannot hold.
+#[test]
+fn a_battle_on_a_lobby_server_leaves_out_what_the_script_cannot_use() {
+    let mut lobby = Lobby::hosted("A game", "A map", 8452);
+    lobby.tell("alice", "JOINEDBATTLE 9 alice own");
+    lobby.joins("bob", Some("a;b"));
+    lobby.joins("carol", None);
+    let host = lobby.host_config();
+    for name in ["alice", "bob", "carol"] {
+        assert!(player(&host, name)["password"].is_null(), "{name}");
+    }
+    // Nothing in the script can change, so the launch needs nothing extra.
+    assert!(host["passwordsNeedConsole"].is_null());
+}
+
+/// The room keeps a returning player's password the same, so the running game
+/// never has to be told.
+#[test]
+fn a_direct_rooms_game_does_not_have_to_be_told_anything() {
+    let mut direct = Direct::hosted("A game", "A map", 8452);
+    direct.log_in(2, "bob");
+    direct.send(2, "JOINBATTLE 1 * sent");
+    let config = direct.host_config();
+    assert_eq!(player(&config, "bob")["password"], "sent");
+    assert!(config["passwordsNeedConsole"].is_null());
 }

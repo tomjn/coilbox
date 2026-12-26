@@ -28,6 +28,7 @@ mod redact;
 mod redact_json;
 mod reduce;
 mod ring;
+mod script_password;
 pub mod server;
 mod state;
 mod status;
@@ -46,6 +47,7 @@ pub use reduce::{
     begin_channel_list, push_chat, push_dm, record_outgoing_private, reduce, reduce_at, Delta,
 };
 pub use ring::{RingAnswer, RingHost};
+pub use script_password::fits_start_script;
 pub use state::{
     Battle, Bot, ChannelState, ChatKind, ChatMsg, Debriefing, DebriefingAward, DebriefingPlayer,
     DirChannel, LobbyState, MatchFound, MatchQueue, Matchmaking, MemberStatus, Party, Rating,

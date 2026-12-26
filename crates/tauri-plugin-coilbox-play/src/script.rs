@@ -74,6 +74,11 @@ pub struct BattleConfig {
     /// Script password the client presents to the host (client scripts only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub my_passwd: Option<String>,
+    /// Whether the [`Player::password`]s here can change while the game runs.
+    /// A lobby server gives a returning player a new one, so the script may only
+    /// carry them when coilbox can tell the running engine. Not in the script.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub passwords_need_console: bool,
     /// The locale coilbox is showing, such as `fr` or `zh-Hans`. Written as the
     /// [`LANGUAGE_OPTION`] mod option so coilbox's in-game widgets draw in it
     /// (issue #4597). See [`language_option`] for when it is left out. The
@@ -129,7 +134,25 @@ impl Default for BattleConfig {
             host_loopback_reason: None,
             host_port: None,
             my_passwd: None,
+            passwords_need_console: false,
             language: None,
+        }
+    }
+}
+
+impl BattleConfig {
+    /// Each player's script password, by name.
+    pub fn player_passwords(&self) -> BTreeMap<String, String> {
+        self.players
+            .iter()
+            .filter_map(|p| Some((p.name.clone(), p.password.clone()?)))
+            .collect()
+    }
+
+    /// Leave the players' script passwords out.
+    pub fn drop_player_passwords(&mut self) {
+        for player in &mut self.players {
+            player.password = None;
         }
     }
 }
