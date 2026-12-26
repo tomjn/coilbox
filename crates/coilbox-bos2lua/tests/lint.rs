@@ -165,6 +165,16 @@ fn empty_function_flags_an_empty_body_except_a_callin() {
     assert!(fires("Empty() { }", "empty-function"));
     // Create is a real call-in, and an empty one is a deliberate stub.
     assert!(!fires("Create() { }", "empty-function"));
+    for rate in 0..4 {
+        assert!(!fires(&format!("MoveRate{rate}() {{ }}"), "empty-function"));
+    }
+    assert!(fires("MoveRate4() { }", "empty-function"));
+}
+
+#[test]
+fn callin_name_flags_a_misspelt_move_rate() {
+    assert!(fires("Moverate1() { sleep 1; }", "callin-name"));
+    assert!(!fires("MoveRate1() { sleep 1; }", "callin-name"));
 }
 
 #[test]

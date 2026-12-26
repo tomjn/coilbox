@@ -204,3 +204,29 @@ fn the_pruned_script_loads_and_runs() {
     );
     assert_eq!(timeline.error, None, "{lua}");
 }
+
+/// The engine starts `Go` for an extractor whose script has `SetSpeed`, so the
+/// converted script calls it although nothing in the BOS does.
+#[test]
+fn a_header_go_stays_when_the_script_has_set_speed() {
+    let lua = |script: &str| {
+        let header = "Go() { show base; }\n".to_string();
+        convert(
+            &format!("#include \"go.h\"\npiece base;\nCreate() {{ hide base; }}\n{script}"),
+            &Options {
+                name: "scripts/mex.bos",
+                includes: &HashMap::from([("scripts/go.h".to_string(), header)]),
+                pieces: None,
+                linear_scale: MODERN_LINEAR,
+                precedence: Precedence::Modern,
+                prune: true,
+            },
+        )
+        .unwrap()
+        .lua
+    };
+    let extractor = lua("SetSpeed(speed) { spin base around y-axis speed speed; }\n");
+    assert!(extractor.contains("function Go()"), "{extractor}");
+    assert!(extractor.contains("function script.ExtractionRateChanged"));
+    assert!(!lua("").contains("Go()"));
+}
