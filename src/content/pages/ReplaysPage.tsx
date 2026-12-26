@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useHubUrl } from "@/hub/config";
 import { replayOnHub, useReplaysOnHub } from "@/hub/replaysOnHub";
+import { lowerFirstMidSentence } from "@/i18n/midSentence";
 import {
   formatBytes,
   formatDateTime,
@@ -97,9 +98,6 @@ const SORT_OPTIONS: { value: string; label: MessageDescriptor }[] = [
   { value: "duration-desc", label: msg`Longest` },
   { value: "duration-asc", label: msg`Shortest` },
 ];
-
-/** `Damage dealt` becomes `damage dealt`, to follow "Most" or "Least". */
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** The origin filter's value, including the "no filter" choice. Radix's
  * `Select.Item` rejects an empty-string value, so "no filter" needs its own
@@ -305,7 +303,8 @@ export default function ReplaysPage() {
     () => [
       ...SORT_OPTIONS.map((o) => ({ value: o.value, label: i18n._(o.label) })),
       ...metrics.flatMap((m) => {
-        const metricName = lowerFirst(labelOfMetric(m));
+        // `Damage dealt` becomes `damage dealt`, to follow "Most" or "Least".
+        const metricName = lowerFirstMidSentence(labelOfMetric(m));
         return [
           {
             value: metricSortValue(m.key, "desc"),

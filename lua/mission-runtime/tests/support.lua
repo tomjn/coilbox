@@ -107,6 +107,7 @@ function M.missionFiles(mission)
 		["luarules/mission_runtime/coilbox_reveal.lua"] = module("luarules/mission_runtime/coilbox_reveal.lua"),
 		["luarules/mission_runtime/coilbox_restrictions.lua"] = module(
 			"luarules/mission_runtime/coilbox_restrictions.lua"),
+		["luarules/mission_runtime/coilbox_orders.lua"] = module("luarules/mission_runtime/coilbox_orders.lua"),
 		["luarules/mission_runtime/coilbox_extensions.lua"] = module(
 			"luarules/mission_runtime/coilbox_extensions.lua"),
 		["missions/demo/mission.lua"] = function()
@@ -280,7 +281,7 @@ function M.newEngine(modOptions, files, options)
 		for unitID, descs in pairs(previous.cmdDescs) do
 			engine.cmdDescs[unitID] = {}
 			for index, desc in ipairs(descs) do
-				engine.cmdDescs[unitID][index] = { id = desc.id, name = desc.name, disabled = desc.disabled }
+				engine.cmdDescs[unitID][index] = { id = desc.id, name = desc.name, action = desc.action, disabled = desc.disabled }
 			end
 		end
 		for unitID, params in pairs(previous.unitRulesParams) do
@@ -689,7 +690,7 @@ function M.newEngine(modOptions, files, options)
 				engine.cmdDescReads = engine.cmdDescReads + 1
 				local copy = {}
 				for index, desc in ipairs(engine.cmdDescs[unitID] or {}) do
-					copy[index] = { id = desc.id, name = desc.name, disabled = desc.disabled }
+					copy[index] = { id = desc.id, name = desc.name, action = desc.action, disabled = desc.disabled }
 				end
 				return copy
 			end,
@@ -998,6 +999,7 @@ function M.newEngine(modOptions, files, options)
 			FIRE_STATE = 45,
 			MOVE_STATE = 50,
 			SELFD = 65,
+			INSERT = 1,
 			RECLAIM = 90,
 			REPEAT = 115,
 			MOVESTATE_HOLDPOS = 0,

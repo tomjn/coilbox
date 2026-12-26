@@ -261,7 +261,11 @@
 -- 25 leaves the icon of a unit unlocked after the reload greyed, and never puts
 -- the fog back. The end of mission summary also stays closed once the player has
 -- clicked it away (issue #6780), where a runtime behind 25 opens it again on the
--- next game frame. The version is how a game that vendored 24 is offered the fix.
+-- next game frame. A command the mission withholds is also refused when a player
+-- gives it as the game's own move order or puts it in with CMD.INSERT, and a game
+-- whose gadget handler leaves out who gave an order no longer has the mission's
+-- own orders refused or a player's unheard (issue #7178). The version is how a
+-- game that vendored 24 is offered these fixes.
 
 return {
 	version = 25,
