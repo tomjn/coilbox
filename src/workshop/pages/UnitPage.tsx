@@ -2941,6 +2941,8 @@ export default function UnitPage() {
               weaponDefs={weaponDefs}
               library={library}
               equipped={equipped}
+              armorMoves={armorMoves}
+              relative={edits.relative}
               restrictTo={
                 activeCollectionId && collections[activeCollectionId]
                   ? collectionUnits(collections, activeCollectionId, {
