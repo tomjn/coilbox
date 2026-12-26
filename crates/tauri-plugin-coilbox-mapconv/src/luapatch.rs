@@ -819,43 +819,60 @@ fn trailing_comment_end(src: &str, pos: usize) -> Option<usize> {
     })
 }
 
-/// Delete `table.fields[i]`. A field with its line to itself goes with the line.
-/// Otherwise the field goes with its own trailing comment, and a comment on a
-/// line of its own between it and the next field stays.
+/// Delete `table.fields[i]` and its own comment, which is a `--` line comment
+/// after it on its line. A field with its line to itself goes with the line.
+/// Every other comment stays, because it may be about something else.
 fn delete_field(src: &str, table: &Table, i: usize) -> String {
     let f = &table.fields[i];
     let ls = line_start(src, f.start);
     let before = src[ls..f.start].trim_matches([' ', '\t']).is_empty();
     let comment_end = trailing_comment_end(src, f.end);
+    // A comment between the value and its separator, which stays.
+    let kept = src[f.v_end..f.end].trim_end_matches([',', ';']);
+    if !kept.trim().is_empty() {
+        return splice(src, f.start, f.end - f.start, kept.trim_start());
+    }
     if before && comment_end.is_some() {
         let eol = src[f.end..].find('\n').map_or(src.len(), |p| f.end + p + 1);
         return splice(src, ls, eol - ls, "");
     }
+    let end = comment_end.unwrap_or(f.end);
+    let blanks_before = src[..f.start].len() - src[..f.start].trim_end_matches([' ', '\t']).len();
+    let blanks_after = src[end..].len() - src[end..].trim_start_matches([' ', '\t']).len();
     let prev = i.checked_sub(1).map(|p| &table.fields[p]);
     match (prev, table.fields.get(i + 1)) {
-        (_, Some(_)) => match comment_end {
-            // Last on its line: take the spaces before it and its comment.
-            Some(end) => {
-                let from = f.start
-                    - (src[..f.start].len() - src[..f.start].trim_end_matches([' ', '\t']).len());
-                splice(src, from, end - from, "")
-            }
-            // Something follows on the line: take the field and the spaces after it.
-            None => {
-                let after = src[f.end..].len() - src[f.end..].trim_start_matches([' ', '\t']).len();
-                splice(src, f.start, f.end + after - f.start, "")
-            }
-        },
-        // The last field: take the separator that joined it to the one before.
-        (Some(prev), None) => {
+        // Something follows on the line: take the field and the spaces after it.
+        (_, Some(_)) if comment_end.is_none() => {
+            splice(src, f.start, end + blanks_after - f.start, "")
+        }
+        // The last field: take the separator that joined it to the one before,
+        // unless a comment lies between them.
+        (Some(prev), None)
+            if src[prev.v_end..f.start]
+                .trim_matches(|c: char| c.is_whitespace() || c == ',' || c == ';')
+                .is_empty() =>
+        {
             let from = if f.end > f.v_end {
                 prev.end
             } else {
                 prev.v_end
             };
-            splice(src, from, comment_end.unwrap_or(f.end) - from, "")
+            splice(src, from, end - from, "")
         }
-        (None, None) => splice(src, table.open + 1, table.close - table.open - 1, ""),
+        (None, None)
+            if src[table.open + 1..f.start].trim().is_empty()
+                && src[end..table.close].trim().is_empty() =>
+        {
+            splice(src, table.open + 1, table.close - table.open - 1, "")
+        }
+        // First on its line, so what follows takes its place.
+        _ if before => splice(src, f.start, end + blanks_after - f.start, ""),
+        _ => splice(
+            src,
+            f.start - blanks_before,
+            end - f.start + blanks_before,
+            "",
+        ),
     }
 }
 
@@ -1317,6 +1334,52 @@ mod tests {
         );
         let last = "return {\n    x = 0, a = 1 -- about a\n}\n";
         assert_eq!(remove(last, &[n("a")]).unwrap(), "return {\n    x = 0\n}\n");
+    }
+
+    #[test]
+    fn removal_keeps_every_comment_but_the_fields_own() {
+        for (src, key, left) in [
+            (
+                "return {\n    -- heading\n    a = 1, --[[ n ]]\n}\n",
+                "a",
+                "return {\n    -- heading\n    --[[ n ]]\n}\n",
+            ),
+            (
+                "return {\n    a = 1, -- about a\n    -- more\n    b = 2 }\n",
+                "b",
+                "return {\n    a = 1, -- about a\n    -- more\n    }\n",
+            ),
+            (
+                "return { a = 1 --[[ x ]], b = 2 }",
+                "b",
+                "return { a = 1 --[[ x ]], }",
+            ),
+            (
+                "return { a = 1 --[[ x ]], b = 2 }",
+                "a",
+                "return { --[[ x ]] b = 2 }",
+            ),
+            (
+                "return { a = 1 -- x\r\n, b = 2 }",
+                "a",
+                "return { -- x\r\n b = 2 }",
+            ),
+            (
+                "return { --[==[ ] ]] ]==] a = 1 }",
+                "a",
+                "return { --[==[ ] ]] ]==] }",
+            ),
+            (
+                "return { a = 1, -- a's own\r\n    -- after\r\n}",
+                "a",
+                "return {\r\n    -- after\r\n}",
+            ),
+            ("return { a = 1, -- a's own\n}", "a", "return {}"),
+        ] {
+            assert_eq!(remove(src, &[n(key)]).unwrap(), left, "{src}");
+            // What is left is still a table to edit.
+            assert!(apply(left, &[n("z")], &Val::Num(1.0), Mode::Set).is_ok());
+        }
     }
 
     #[test]
