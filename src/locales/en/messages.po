@@ -20595,6 +20595,10 @@ msgstr "Engines are listed newest first. Coilbox has no measure of which version
 msgid "Enter a command id."
 msgstr "Enter a command id."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr "Enter a port from 1 to 65535."
+
 #: src/direct/room.ts
 msgid "Enter a port."
 msgstr "Enter a port."

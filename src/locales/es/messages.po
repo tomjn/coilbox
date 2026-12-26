@@ -24693,6 +24693,10 @@ msgstr "Los motores aparecen del más reciente al más antiguo. Coilbox no tiene
 msgid "Enter a command id."
 msgstr "Introduce un id de comando."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Enter a port."
