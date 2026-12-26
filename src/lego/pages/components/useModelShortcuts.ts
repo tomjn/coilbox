@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { formatNumber } from "../../measure";
 import { isShortcut } from "../../shortcuts";
 import { isTyping } from "../../useEditShortcuts";
 import { focusSelection, showView } from "./cameraFraming";
@@ -18,7 +19,7 @@ export interface ModelShortcutsDeps {
   selectedIdsRef: RefObject<string[]>;
   setSnapped: Dispatch<SetStateAction<boolean>>;
   setSnappedTo: Dispatch<SetStateAction<string | null>>;
-  setSteppedBy: Dispatch<SetStateAction<number | null>>;
+  setSteppedBy: Dispatch<SetStateAction<string | null>>;
   setSlidBy: Dispatch<SetStateAction<string | null>>;
   setMode: Dispatch<SetStateAction<GizmoMode>>;
   setShortcutsOpen: Dispatch<SetStateAction<boolean>>;
@@ -88,11 +89,10 @@ export function useModelShortcuts(
     state.onSnapChange = (on, anchorName, step, slide) => {
       setSnapped(on);
       setSnappedTo(anchorName ?? null);
-      setSteppedBy(step ?? null);
+      setSteppedBy(step == null ? null : formatNumber(step));
       // A string, so a drag that has not changed the offset is not a re-render.
-      setSlidBy(
-        slide ? slide.map((n) => Number(n.toFixed(3))).join(", ") : null,
-      );
+      // A dot, because many languages write a comma inside a number.
+      setSlidBy(slide ? slide.map(formatNumber).join(" · ") : null);
     };
   }, [sceneRef, setSnapped, setSnappedTo, setSteppedBy, setSlidBy]);
 
