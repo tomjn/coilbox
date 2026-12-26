@@ -14,23 +14,23 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import * as THREE from "three";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 import type { Stroke } from "../../scatter";
 import { pointerOnGround } from "./groundCast";
+import { markLine, piecesOf } from "./markLine";
 
 const RING_SEGMENTS = 64;
 /** How far the circle and dots sit above the ground, in elmos. */
 const LIFT_ELMOS = 8;
-const ADD_COLOR = 0xffffff;
+const ADD_COLOR = 0x86efac;
 const REMOVE_COLOR = 0xf87171;
-/** A dot's width in pixels. */
+const RIM_COLOR = 0x111111;
+/** The width of a dot, and of the dark one under it, in pixels. */
 const DOT_PX = 5;
+const RIM_PX = 8;
 
 export interface ScatterBrush {
   handle: MapScene3D | null;
@@ -62,24 +62,24 @@ export function useScatterBrush(opts: ScatterBrush): () => boolean {
     root.name = "map-scatter-brush";
     handle.scene.add(root);
 
-    const ringMaterial = new LineMaterial({
-      color: ADD_COLOR,
-      linewidth: 2,
-      depthTest: false,
-    });
-    const ringGeometry = new LineSegmentsGeometry();
-    const ring = new LineSegments2(ringGeometry, ringMaterial);
-    ring.visible = false;
-    ring.renderOrder = 5;
-    ring.frustumCulled = false;
-    root.add(ring);
+    const adds = markLine(handle, "preview", []);
+    const removes = markLine(handle, "wrong", []);
+    adds.object.visible = false;
+    removes.object.visible = false;
+    root.add(adds.object, removes.object);
 
-    const dotMaterial = new THREE.PointsMaterial({
-      size: DOT_PX,
-      sizeAttenuation: false,
-      depthTest: false,
-    });
-    let dots: THREE.Points | null = null;
+    const [rimMaterial, dotMaterial] = [RIM_PX, DOT_PX].map(
+      (size) =>
+        new THREE.PointsMaterial({
+          color: RIM_COLOR,
+          size,
+          sizeAttenuation: false,
+          depthTest: false,
+          transparent: true,
+        }),
+    );
+    let dots: THREE.Group | null = null;
+    let dotGeometry: THREE.BufferGeometry | null = null;
     let positions: number[] = [];
     let drawn = 0;
 
@@ -95,29 +95,31 @@ export function useScatterBrush(opts: ScatterBrush): () => boolean {
     };
 
     const drawRing = () => {
-      ring.visible = hover !== null;
+      adds.object.visible = hover !== null && !erasing;
+      removes.object.visible = hover !== null && erasing;
       if (!hover) return;
-      const r = latest.current.radius;
-      const at: number[] = [];
-      for (let i = 0; i < RING_SEGMENTS; i++) {
-        for (const k of [i, i + 1]) {
-          const angle = (k / RING_SEGMENTS) * Math.PI * 2;
-          at.push(
-            ...scenePoint({
-              x: hover.x + Math.cos(angle) * r,
-              z: hover.z + Math.sin(angle) * r,
-            }),
-          );
-        }
-      }
-      ringGeometry.setPositions(at);
-      ringMaterial.color.set(erasing ? REMOVE_COLOR : ADD_COLOR);
-      handle.renderer.getSize(ringMaterial.resolution);
+      const { x, z } = hover;
+      const { radius } = latest.current;
+      const steps = Array.from(
+        { length: RING_SEGMENTS + 1 },
+        (_, n) => n / RING_SEGMENTS,
+      );
+      const place = (angle: number, away: number) =>
+        scenePoint({
+          x: x + Math.cos(angle) * away,
+          z: z + Math.sin(angle) * away,
+        });
+      const ring = steps.map((k) => place(k * Math.PI * 2, radius));
+      if (!erasing) return adds.set(piecesOf(ring));
+      const cross = [Math.PI / 4, (3 * Math.PI) / 4].map((angle) =>
+        steps.map((k) => place(angle, (2 * k - 1) * radius)),
+      );
+      removes.set([ring, ...cross].flatMap(piecesOf));
     };
 
     const clearDots = () => {
       dots?.removeFromParent();
-      dots?.geometry.dispose();
+      dotGeometry?.dispose();
       dots = null;
       positions = [];
       drawn = 0;
@@ -136,16 +138,21 @@ export function useScatterBrush(opts: ScatterBrush): () => boolean {
       }
       drawn = total;
       dots?.removeFromParent();
-      dots?.geometry.dispose();
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute(
+      dotGeometry?.dispose();
+      dotGeometry = new THREE.BufferGeometry();
+      dotGeometry.setAttribute(
         "position",
         new THREE.Float32BufferAttribute(positions, 3),
       );
       dotMaterial.color.set(stroke.erase ? REMOVE_COLOR : ADD_COLOR);
-      dots = new THREE.Points(geometry, dotMaterial);
-      dots.renderOrder = 5;
-      dots.frustumCulled = false;
+      dots = new THREE.Group();
+      for (const [n, material] of [rimMaterial, dotMaterial].entries()) {
+        const points = new THREE.Points(dotGeometry, material);
+        // Under the circle.
+        points.renderOrder = 7 + n / 10;
+        points.frustumCulled = false;
+        dots.add(points);
+      }
       root.add(dots);
     };
 
@@ -245,8 +252,9 @@ export function useScatterBrush(opts: ScatterBrush): () => boolean {
       drop.current = () => false;
       release();
       root.removeFromParent();
-      ringGeometry.dispose();
-      ringMaterial.dispose();
+      adds.free();
+      removes.free();
+      rimMaterial.dispose();
       dotMaterial.dispose();
       handle.render();
     };

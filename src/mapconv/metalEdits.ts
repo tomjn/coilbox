@@ -123,6 +123,16 @@ function copiesAt(
   });
 }
 
+/** The indices of the copies of the spot at `index`, which change with it. */
+export const copiesOfSpot = (
+  spots: MetalSpot[],
+  index: number,
+  rule: MirrorRule,
+): number[] =>
+  spots[index]
+    ? copiesAt(spots, index, spots[index], rule).filter((at) => at !== null)
+    : [];
+
 /**
  * Add a spot at `at`, with a copy of it wherever the symmetry puts one. A copy
  * lands only where no spot already stands. The new spot is the one selected. It

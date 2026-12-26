@@ -53,6 +53,21 @@ function grid(): MetalGrid {
 const markers = (handle: MapScene3D) =>
   handle.scene.getObjectByName("map-metal-spots") as THREE.Group;
 
+/** The points of every ring with this look, in elmos from the map's centre. */
+function rings(handle: MapScene3D, mark: "spot" | "copy") {
+  const line = markers(handle).getObjectByName(`mark-${mark}`)?.children[0];
+  const at = (line as THREE.Mesh | undefined)?.geometry.attributes
+    .instanceStart;
+  return Array.from({ length: at?.count ?? 0 }, (_, i) => ({
+    x: (at?.getX(i) ?? 0) / SCALE,
+    z: (at?.getZ(i) ?? 0) / SCALE,
+  }));
+}
+const width = (disc: THREE.Object3D) => {
+  const box = new THREE.Box3().setFromObject(disc);
+  return box.max.x - box.min.x;
+};
+
 describe("the metal layer", () => {
   it("marks each spot at its centre with a disc and a ring", () => {
     const { handle } = scene();
@@ -65,15 +80,15 @@ describe("the metal layer", () => {
     const spots = findSpots(g);
     layer.draw(g, spots, 500);
 
-    const groups = markers(handle).children;
+    const groups = layer.discs().map(({ parent }) => parent as THREE.Group);
     expect(groups).toHaveLength(2);
+    expect(rings(handle, "spot")).toHaveLength(2 * 64);
     spots.forEach((spot, i) => {
       const at = worldToScene(spot, WORLD.worldWidth, WORLD.worldHeight, SCALE);
       expect(groups[i].position.x).toBeCloseTo(at.x);
       expect(groups[i].position.z).toBeCloseTo(at.z);
       expect(groups[i].position.y).toBeCloseTo(40 * SCALE);
       expect(groups[i].scale.x).toBeCloseTo(SCALE);
-      expect(groups[i].children).toHaveLength(2);
     });
   });
 
@@ -81,15 +96,19 @@ describe("the metal layer", () => {
     const { handle } = scene();
     const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
     const g = grid();
-    layer.draw(g, findSpots(g), 120);
+    const spots = findSpots(g);
+    layer.draw(g, spots, 120);
 
-    const ring = markers(handle).children[0].children.find(
-      (o) => o.type === "Line2",
-    ) as THREE.Mesh;
-    const points = ring.geometry.getAttribute("instanceStart");
-    expect(points.count).toBeGreaterThan(8);
-    for (let i = 0; i < points.count; i++) {
-      expect(Math.hypot(points.getX(i), points.getZ(i))).toBeCloseTo(120);
+    const points = rings(handle, "spot");
+    expect(points).toHaveLength(2 * 64);
+    for (const { x, z } of points) {
+      const away = spots.map((spot) =>
+        Math.hypot(
+          x - (spot.x - WORLD.worldWidth / 2),
+          z - (spot.z - WORLD.worldHeight / 2),
+        ),
+      );
+      expect(Math.min(...away.map((d) => Math.abs(d - 120)))).toBeLessThan(0.1);
     }
   });
 
@@ -100,7 +119,8 @@ describe("the metal layer", () => {
     const spots = findSpots(g);
     layer.draw(g, spots, 500);
     layer.draw(g, spots, 250);
-    expect(markers(handle).children).toHaveLength(2);
+    expect(layer.discs()).toHaveLength(2);
+    expect(rings(handle, "spot")).toHaveLength(2 * 64);
 
     render.mockClear();
     layer.draw(null, [], 250);
@@ -113,25 +133,24 @@ describe("the metal layer", () => {
     const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
     const placed = [{ x: 100, z: 200, metal: 3 }];
     layer.draw(null, placed, 250);
-    expect(markers(handle).children).toHaveLength(1);
     expect(layer.discs()).toHaveLength(1);
   });
 
-  it("draws the selected spot's disc larger and in another colour", () => {
+  it("marks the selected spot and its copies unlike the others", () => {
     const { handle } = scene();
     const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
     const g = grid();
-    layer.draw(g, findSpots(g), 500, 1);
-    const [plain, picked] = layer.discs() as THREE.Mesh<
-      THREE.CircleGeometry,
-      THREE.MeshBasicMaterial
-    >[];
-    expect(picked.geometry.parameters.radius).toBeGreaterThan(
-      plain.geometry.parameters.radius,
-    );
-    expect(picked.material.color.getHex()).not.toBe(
-      plain.material.color.getHex(),
-    );
+    const spots = [...findSpots(g), { x: 500, z: 100, metal: 1 }];
+    layer.draw(g, spots, 100, 1, [2]);
+    const [plain, picked] = layer.discs();
+    expect(width(picked)).toBeGreaterThan(width(plain));
+    // In its own group, so that it goes along in a drag.
+    expect(picked.parent?.getObjectByName("mark-selected")).toBeDefined();
+    expect(rings(handle, "spot")).toHaveLength(64);
+    expect(rings(handle, "copy")).toHaveLength(64);
+    layer.draw(g, spots, 100, 1);
+    expect(rings(handle, "spot")).toHaveLength(2 * 64);
+    expect(rings(handle, "copy")).toEqual([]);
   });
 
   it("gives one disc for each spot, in the order the spots were given", () => {

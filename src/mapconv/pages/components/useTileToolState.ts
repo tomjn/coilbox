@@ -11,11 +11,12 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { mcCopyTile, type TileEdges, type TileInfo } from "../../bindings";
 import { fillMap } from "../../fillMap";
 import type { MapDoc, MapPoint, PlacedTile } from "../../mapDoc";
-import type { Symmetry } from "../../symmetry";
+import { copyFolds, type Symmetry } from "../../symmetry";
 import { DEFAULT_BLEND } from "../../tileBlend";
 import type { CutMap } from "../../tileCut";
 import {
   clampTileMove,
+  copiesOfAll,
   copiesWith,
   deleteTiles,
   draggedTiles,
@@ -64,7 +65,7 @@ import {
   wrongLight,
 } from "../../tileTurn";
 import { type ProjectTiles, tileKey } from "../../useProjectTiles";
-import type { TileFault, useTileGround } from "../../useTileGround";
+import type { useTileGround } from "../../useTileGround";
 import type { ChosenTile, TileToolState } from "./tileToolContext";
 import { useTileCut } from "./useTileCut";
 import { useTileEdges } from "./useTileEdges";
@@ -81,12 +82,6 @@ const NO_TILES: PlacedTile[] = [];
 const NONE: ReadonlySet<string> = new Set();
 const NO_SOURCES: TileSource[] = [];
 const NO_JOINS: Join[] = [];
-
-/** The lines on the ground: a join that does not fit, one that nearly does, and the place
- *  the author has marked. */
-export const POOR = 0xff2d95;
-export const NEARLY = 0xfacc15;
-const MARK = 0x67e8f9;
 
 /** One spell of a tile in hand. */
 interface Hold {
@@ -401,30 +396,60 @@ export function useTileToolState({
     if (!active) return [];
     const of = (fit: Join["fit"]) =>
       joins.flatMap((join) => join.sides.filter((side) => side.fit === fit));
+    const marked = opening ? round(opening) : [];
+    // Where a tile that is placed on the marked square gets its copies.
+    const copies = copyFolds(symmetry, worldWidth, worldHeight)
+      .map((fold) =>
+        marked.map(({ from, to }) => ({ from: fold(from), to: fold(to) })),
+      )
+      .filter((lines) => !sameSquare(lines, marked));
     return [
       // Blending smooths these over.
-      { color: NEARLY, lines: blend === 0 ? of("nearly") : [] },
-      { color: POOR, lines: of("not") },
-      { color: MARK, lines: opening ? round(opening) : [] },
+      { mark: "nearly", lines: blend === 0 ? of("nearly") : [] },
+      { mark: "poor", lines: of("not") },
+      { mark: "copy", lines: copies.flat() },
+      { mark: "selected", lines: marked },
     ];
-  }, [active, joins, blend, opening]);
+  }, [active, joins, blend, opening, symmetry, worldWidth, worldHeight]);
+
+  // The copies of what is selected, which change with it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version says what `sizeOf` answers has changed
+  const copied = useMemo(() => {
+    const sides = { width: worldWidth, height: worldHeight, sizeOf, symmetry };
+    const ids = copiesOfAll(doc, selectedIds, sides);
+    return tiles.filter((tile) => ids.has(tile.id));
+  }, [
+    doc,
+    tiles,
+    selectedIds,
+    sizeOf,
+    version,
+    symmetry,
+    worldWidth,
+    worldHeight,
+  ]);
 
   const outlined = useMemo<OutlinedTile[]>(() => {
     // The tiles that cannot be read are outlined under every tool.
-    if (!active) return faultLines(faults, library, NONE);
+    const wrong = faults.map(({ placed }) => ({
+      ...{ x: placed.x, z: placed.z, height: placed.height },
+      size: library.sizeOf(placed),
+      mark: "wrong" as const,
+    }));
+    if (!active) return wrong;
     const bad = new Set(faults.map((fault) => fault.placed.id));
+    const lined = (tile: PlacedTile, mark: "selected" | "copy") => ({
+      ...{ x: tile.x, z: tile.z, height: tile.height, mark },
+      size: library.sizeOf(tile),
+      view: bad.has(tile.id) ? undefined : viewOf(tile),
+    });
     return [
-      ...selected.map((tile) => ({
-        x: tile.x,
-        z: tile.z,
-        height: tile.height,
-        size: library.sizeOf(tile),
-        view: bad.has(tile.id) ? undefined : viewOf(tile),
-      })),
-      ...faultLines(faults, library, selectedIds),
+      ...wrong,
+      ...copied.map((tile) => lined(tile, "copy")),
+      ...selected.map((tile) => lined(tile, "selected")),
       ...cutLine,
     ];
-  }, [active, faults, selected, selectedIds, library, viewOf, cutLine]);
+  }, [active, faults, selected, copied, library, viewOf, cutLine]);
   const layer = useTileLayer({
     handle,
     worldWidth,
@@ -619,6 +644,7 @@ export function useTileToolState({
       size: sides(tile, way),
       height,
       view: turnedView(carried.view, way),
+      copy: n > 0,
     }));
   };
 
@@ -713,7 +739,8 @@ export function useTileToolState({
         const { id, x, z, height } = tile;
         const view = viewOf(tile);
         const size = library.sizeOf(tile);
-        return view ? { key: id, x, z, height, size, view } : [];
+        const copy = !ids.has(id);
+        return view ? { key: id, x, z, height, size, view, copy } : [];
       });
       draw();
     },
@@ -864,20 +891,8 @@ function round({ column, row }: Opening): GroundLines["lines"] {
   return corners.map((from, n) => ({ from, to: corners[(n + 1) % 4] }));
 }
 
-/** The outlines of the tiles that cannot be read, but for the selected ones, which have
- *  the selection's. */
-function faultLines(
-  faults: TileFault[],
-  library: ProjectTiles,
-  selected: ReadonlySet<string>,
-): OutlinedTile[] {
-  return faults
-    .filter(({ placed }) => !selected.has(placed.id))
-    .map(({ placed }) => ({
-      x: placed.x,
-      z: placed.z,
-      height: placed.height,
-      size: library.sizeOf(placed),
-      fault: true,
-    }));
-}
+/** Whether two such squares are one, as those of a square on an axis are. */
+const sameSquare = (a: GroundLines["lines"], b: GroundLines["lines"]) =>
+  a.every(({ from }) =>
+    b.some((other) => other.from.x === from.x && other.from.z === from.z),
+  );

@@ -130,8 +130,7 @@ export function useBoxToolState({
 
   const layer = useBoxLayer({
     handle,
-    worldWidth,
-    worldHeight,
+    rule,
     groundAt,
     boxes: active ? boxes : NO_BOXES,
     selected,

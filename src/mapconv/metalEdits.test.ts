@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { MetalSpot } from "./mapDoc";
 import {
   clampToWorld,
+  copiesOfSpot,
   deleteSpot,
   docSpots,
   evenOut,
@@ -398,5 +399,14 @@ describe("spots under both mirrors", () => {
     // And back, from the copy.
     const back = moveSpot(moved, 1, { x: middle, z: 300 }, rule).spots;
     expect(back[0].marks).toEqual([{ picture: "p", x: -5, z: -7 }]);
+  });
+});
+
+describe("copiesOfSpot", () => {
+  it("finds the copies that change with a spot, and none with Mirror off", () => {
+    const spots = [spot(100, 100), spot(500, 100), spot(924, 100)];
+    expect(copiesOfSpot(spots, 0, EAST_WEST)).toEqual([2]);
+    expect(copiesOfSpot(spots, 0, { ...EAST_WEST, on: false })).toEqual([]);
+    expect(copiesOfSpot(spots, 9, EAST_WEST)).toEqual([]);
   });
 });
