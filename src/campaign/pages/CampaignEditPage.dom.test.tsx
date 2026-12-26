@@ -1173,6 +1173,122 @@ describe("importing and replacing a mission file before either write lands", () 
 });
 
 /**
+ * Revert puts back the files a mission had when its drawer opened, so they stay
+ * on disk until it closes (issue #6716). The drawer says when that is, through
+ * `onHold`.
+ */
+describe("a mission file that Revert can still put back", () => {
+  /** What the last Edit click handed the drawer. */
+  function openMission(): {
+    mission: CampaignMission;
+    onSave: (m: CampaignMission) => Promise<void>;
+    onHold: (m: CampaignMission) => () => Promise<void>;
+  } {
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    return drawerOpen.mock.calls.at(-1)?.[0].content.props;
+  }
+
+  const deleted = () => campaignMediaDelete.mock.calls.map(([a]) => a.file);
+  const cutscene = (file: string) => ({ kind: "file" as const, file });
+
+  it("stays while the drawer is open, and after a revert", async () => {
+    show([mission()]);
+    const { mission: opened, onSave, onHold } = openMission();
+    const letGo = onHold(opened);
+
+    await act(() => onSave({ ...opened, panorama: undefined }));
+    expect(deleted()).toEqual([]);
+
+    await act(() => onSave(opened));
+    await act(letGo);
+    expect(savedMissions()[0].panorama).toEqual(opened.panorama);
+    expect(deleted()).toEqual([]);
+  });
+
+  it("goes when the drawer closes without a revert", async () => {
+    show([mission()]);
+    const { mission: opened, onSave, onHold } = openMission();
+    const letGo = onHold(opened);
+
+    await act(() => onSave({ ...opened, panorama: undefined }));
+    expect(deleted()).toEqual([]);
+
+    await act(letGo);
+    expect(deleted()).toEqual(["shore.jpg"]);
+  });
+
+  it("goes when the drawer closes with its last write still to land", async () => {
+    const { onDisk, release } = twoWrites(1);
+    show([mission()]);
+    const { mission: opened, onSave, onHold } = openMission();
+    const letGo = onHold(opened);
+
+    let gone: Promise<void> | undefined;
+    await act(async () => {
+      void onSave({ ...opened, panorama: undefined });
+      gone = letGo();
+    });
+    expect(onDisk).toEqual([]);
+    expect(deleted()).toEqual([]);
+
+    release();
+    await act(async () => gone);
+    expect(deleted()).toEqual(["shore.jpg"]);
+  });
+
+  it("goes when leaving the page closes the drawer", async () => {
+    show([mission()]);
+    const { mission: opened, onSave, onHold } = openMission();
+    const letGo = onHold(opened);
+    await act(() => onSave({ ...opened, panorama: undefined }));
+
+    cleanup();
+    await letGo();
+
+    expect(deleted()).toEqual(["shore.jpg"]);
+  });
+
+  it("stays when the last write was refused, and goes once a retry lands", async () => {
+    show([mission()]);
+    const { mission: opened, onSave, onHold } = openMission();
+    const letGo = onHold(opened);
+
+    campaignSave.mockRejectedValueOnce(new Error(REFUSED));
+    await act(() => onSave({ ...opened, panorama: undefined }));
+    await act(letGo);
+    expect(deleted()).toEqual([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(deleted()).toEqual(["shore.jpg"]));
+  });
+
+  it("is kept through StrictMode's extra mount", async () => {
+    show([mission()]);
+    const { mission: opened, onSave, onHold } = openMission();
+    const first = onHold(opened);
+    const gone = first();
+    onHold(opened);
+
+    await act(() => onSave({ ...opened, panorama: undefined }));
+    await act(() => gone);
+    expect(deleted()).toEqual([]);
+  });
+
+  it("does not keep a file imported and replaced in the same drawer", async () => {
+    show([mission()]);
+    // One `onSave` for both, because the drawer keeps the one it opened with.
+    const { mission: opened, onSave, onHold } = openMission();
+    onHold(opened);
+
+    await act(() => onSave({ ...opened, cutscene: cutscene("act1.mp4") }));
+    expect(deleted()).toEqual([]);
+    await act(() => onSave({ ...opened, cutscene: cutscene("act2.mp4") }));
+
+    expect(deleted()).toEqual(["act1.mp4"]);
+  });
+});
+
+/**
  * Switching to another campaign while a write for the first is still in
  * flight (issue #2385). Every in-app link to the editor goes through the
  * campaign list, which unmounts the page, so this needs a route change that
@@ -1252,6 +1368,20 @@ describe("switching to another campaign while a write is still in flight", () =>
     fireEvent.click(screen.getByRole("button", { name: `Remove ${title}` }));
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
   }
+
+  it("deletes nothing from either campaign when the first one's drawer closes after the switch", async () => {
+    const router = showTwoCampaigns();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const { mission, onSave, onHold } =
+      drawerOpen.mock.calls[0][0].content.props;
+    const letGo = onHold(mission);
+    await act(() => onSave({ ...mission, panorama: undefined }));
+
+    await act(() => router.navigate("/campaign-builder/c2"));
+    await act(letGo);
+
+    expect(campaignMediaDelete).not.toHaveBeenCalled();
+  });
 
   it("still deletes the newly opened campaign's own dropped file, rather than leaving it untracked", async () => {
     const { release } = holdFirstSave();

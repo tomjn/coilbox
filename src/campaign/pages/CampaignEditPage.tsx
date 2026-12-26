@@ -51,7 +51,7 @@ import { copyTitle } from "../duplicate";
 import { campaignUnplayableReason } from "../listing";
 import { campaignLocations } from "../map/locations";
 import { useCampaignMap } from "../map/useCampaignMap";
-import { campaignMediaFiles, deleteUnnamedMedia } from "../media";
+import { campaignMediaFiles, deleteUnnamedMedia, missionMedia } from "../media";
 import {
   missionFromScenario,
   scenarioAttachment,
@@ -320,10 +320,33 @@ export default function CampaignEditPage() {
   // pending clean-up, and a write for one campaign landing could then be
   // handed filenames that only ever lived in another campaign's folder.
   const undeleted = useRef<{ id: string; files: Set<string> } | null>(null);
+  // The files the open mission named when its drawer opened. Revert can name
+  // them again for as long as that drawer is open, so they stay in `undeleted`
+  // until it closes (issue #6716).
+  const onOffer = useRef<{ id: string; files: Set<string> } | null>(null);
+  // The document last written, which is the one on disk.
+  const onDisk = useRef<Campaign | null>(null);
+  /** Delete the files that `written` no longer names, except those the open
+   *  drawer can still put back. */
+  const deleteOwed = async (written: Campaign) => {
+    const owed = undeleted.current;
+    if (owed?.id !== written.id) return;
+    const offered =
+      onOffer.current?.id === written.id ? onOffer.current.files : null;
+    const held = [...owed.files].filter((file) => offered?.has(file));
+    undeleted.current =
+      held.length > 0 ? { id: owed.id, files: new Set(held) } : null;
+    await deleteUnnamedMedia(
+      written.id,
+      [...owed.files].filter((file) => !offered?.has(file)),
+      written,
+    );
+  };
   if (!saver.current) {
     saver.current = createDocumentSaver<Campaign>({
       write: async (document) => {
         await campaignSave({ id: document.id, json: JSON.stringify(document) });
+        onDisk.current = document;
         // The plugin stores what it is handed, so the document written is the
         // document now on disk.
         return document;
@@ -347,11 +370,7 @@ export default function CampaignEditPage() {
         // the saver is built on the first render and that render has no
         // campaign yet, and because a delete owed by one campaign must not
         // reach into another's folder.
-        const dropped = undeleted.current;
-        undeleted.current = null;
-        if (dropped?.id === written.id) {
-          await deleteUnnamedMedia(written.id, dropped.files, written);
-        }
+        await deleteOwed(written);
         // Re-reading the campaign list is what keeps the sidebar and the
         // campaigns page in step, and it is a separate read. One that fails
         // leaves those stale but says nothing about whether the edit reached
@@ -544,23 +563,49 @@ export default function CampaignEditPage() {
    *  while the first is unwritten is owed too, and a file that arrives and
    *  leaves again inside that window is named by neither the document that
    *  window started from nor the one it ends on, so comparing only those two
-   *  missed it (issue #2374). Folding both this edit's `campaign` and its
+   *  missed it (issue #2374). Folding both the document as it is now and
    *  `next` into the running set catches it either way, and a file some later
    *  edit names again stays in the set but is then kept, because the delete
-   *  only ever drops what the written document does not name. The delete
-   *  itself is `onWritten`'s, because that is the one place that knows a
-   *  write landed and which document landed. An author who gives up on a
-   *  refused write leaves the files on disk, which is the failure worth
+   *  only ever drops what the written document does not name. The document as
+   *  it is now is `latest`, not the `campaign` this render closed over, because
+   *  the mission drawer keeps the handler it was opened with and would never
+   *  collect a file it imported itself (issue #6716).
+   *
+   *  The delete itself is `onWritten`'s, because that is the one place that
+   *  knows a write landed and which document landed. A file the open drawer can
+   *  still revert to waits for `holdMedia` to let it go. An author who gives up
+   *  on a refused write leaves the files on disk, which is the failure worth
    *  having. */
   const persistMedia = async (next: Campaign) => {
-    undeleted.current ??= { id: campaign.id, files: new Set() };
-    for (const file of campaignMediaFiles(campaign)) {
+    const now = latest.current ?? campaign;
+    undeleted.current ??= { id: now.id, files: new Set() };
+    for (const file of campaignMediaFiles(now)) {
       undeleted.current.files.add(file);
     }
     for (const file of campaignMediaFiles(next)) {
       undeleted.current.files.add(file);
     }
     await persist(next);
+  };
+
+  /** Keep the files `m` names on disk while its drawer is open, because Revert
+   *  can put them back. Returns what the drawer calls when it closes, which
+   *  deletes those the campaign on disk no longer names. */
+  const holdMedia = (m: CampaignMission) => {
+    const hold = {
+      id: campaign.id,
+      files: new Set(missionMedia(m).map((media) => media.file)),
+    };
+    onOffer.current = hold;
+    return async () => {
+      if (onOffer.current === hold) onOffer.current = null;
+      const writes = saver.current?.settled();
+      await writes;
+      // A newer write deletes what is owed when it lands. After a refused one,
+      // the next that lands does.
+      if (saver.current?.settled() !== writes || writeFailed.current) return;
+      if (onDisk.current) await deleteOwed(onDisk.current);
+    };
   };
 
   /** Copy the mission at `index` in directly after it.
@@ -680,6 +725,7 @@ export default function CampaignEditPage() {
           campaign={campaign}
           onSave={(mission) => applyMission(mission)}
           onSaveCast={applyMission}
+          onHold={holdMedia}
         />
       ),
     });

@@ -494,7 +494,9 @@ function Group({
  * yet (issues #2210 and #2231). Saving on change closes that gap. The stored
  * document names an import the moment it is made, so replacing one, emptying
  * the slot, or reverting the lot all go through the page's own `persistMedia`,
- * which deletes what the document stops naming once the write has landed.
+ * which deletes what the document stops naming once the write has landed. The
+ * files the mission named when the drawer opened are the exception. Revert can
+ * put them back, so `onHold` keeps them until the drawer closes (issue #6716).
  * Deleting only after the write is the part the drawer could never do, and it
  * is what keeps a refused save from leaving the stored mission pointing at a
  * file that has already gone (issue #2232).
@@ -507,6 +509,7 @@ export function MissionEditorDrawer({
   campaign,
   onSave,
   onSaveCast,
+  onHold,
 }: {
   campaignId: string;
   mission: CampaignMission;
@@ -536,6 +539,12 @@ export function MissionEditorDrawer({
    * carries the new members too. Without it the members are not stored.
    */
   onSaveCast?: (mission: CampaignMission, added: CastMember[]) => Promise<void>;
+  /**
+   * Keep the media files `mission` names, because Revert can put them back.
+   * Returns what lets them go, called when the drawer closes or is given
+   * another mission.
+   */
+  onHold?: (mission: CampaignMission) => () => void;
 }) {
   const { t } = useLingui();
   const drawer = useDrawer();
@@ -701,6 +710,12 @@ export function MissionEditorDrawer({
     },
     [],
   );
+
+  // After the closing write's effect, because cleanups run in order and that
+  // write has to be asked for before the files are let go.
+  const hold = useRef(onHold);
+  hold.current = onHold;
+  useEffect(() => hold.current?.(initial), [initial]);
 
   // Each slot's two 3D configs, as `slots.ts` reasons about them. Writing the
   // pair back together is what keeps a slot from holding two sources at once.
@@ -994,10 +1009,7 @@ export function MissionEditorDrawer({
         open={groups.scenario}
         onOpenChange={(o) => setGroup("scenario", o)}
       >
-        <MissionScenarioField
-          mission={mission}
-          onChange={replace}
-        />
+        <MissionScenarioField mission={mission} onChange={replace} />
       </Group>
 
       <Group

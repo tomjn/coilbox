@@ -650,6 +650,78 @@ describe("an import", () => {
   });
 });
 
+describe("the files Revert can put back (issue #6716)", () => {
+  /** What the page is asked to keep, and what it is told it can let go. */
+  function holds() {
+    const log: string[] = [];
+    const onHold = (m: CampaignMission) => {
+      log.push(`hold ${m.id}`);
+      return () => {
+        log.push(`let go ${m.id}`);
+      };
+    };
+    return { log, onHold };
+  }
+
+  it("are held until the drawer closes, and let go after its last write", async () => {
+    const { log, onHold } = holds();
+    const { unmount } = render(
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={mission()}
+          onSave={async () => {
+            log.push("save");
+          }}
+          onHold={onHold}
+        />
+      </DrawerProvider>,
+    );
+
+    type("Subtitle", "Sector 9");
+    expect(log).toEqual(["hold m1"]);
+    unmount();
+
+    expect(log).toEqual(["hold m1", "save", "let go m1"]);
+  });
+
+  it("are let go when another mission takes the panel", () => {
+    const { log, onHold } = holds();
+    const panel = (m: CampaignMission) => (
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={m}
+          onSave={async () => {}}
+          onHold={onHold}
+        />
+      </DrawerProvider>
+    );
+    const { rerender } = render(panel(mission({ id: "m1" })));
+    rerender(panel(mission({ id: "m2" })));
+
+    expect(log).toEqual(["hold m1", "let go m1", "hold m2"]);
+  });
+
+  it("are still held after StrictMode's extra mount", () => {
+    const { log, onHold } = holds();
+    render(
+      <StrictMode>
+        <DrawerProvider>
+          <MissionEditorDrawer
+            campaignId="c1"
+            mission={mission()}
+            onSave={async () => {}}
+            onHold={onHold}
+          />
+        </DrawerProvider>
+      </StrictMode>,
+    );
+
+    expect(log.at(-1)).toBe("hold m1");
+  });
+});
+
 describe("an import that is still running (issue #6779)", () => {
   /** Hold every import open, to be finished by the path that was picked. */
   function heldImports() {
