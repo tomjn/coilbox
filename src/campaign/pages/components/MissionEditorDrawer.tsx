@@ -510,6 +510,7 @@ export function MissionEditorDrawer({
   onSave,
   onSaveCast,
   onHold,
+  onImport,
 }: {
   campaignId: string;
   mission: CampaignMission;
@@ -542,9 +543,22 @@ export function MissionEditorDrawer({
   /**
    * Keep the media files `mission` names, because Revert can put them back.
    * Returns what lets them go, called when the drawer closes or is given
-   * another mission.
+   * another mission. `take` puts an import into the mission on screen, for one
+   * that was started in a drawer that has closed since (issue #7018).
    */
-  onHold?: (mission: CampaignMission) => () => void;
+  onHold?: (
+    mission: CampaignMission,
+    take: (change: Partial<CampaignMission>, added: CastMember[]) => void,
+  ) => () => void;
+  /**
+   * Store what an import brought for a mission this drawer no longer has on
+   * screen. Only the change, because the mission may have been edited since.
+   */
+  onImport?: (
+    missionId: string,
+    change: Partial<CampaignMission>,
+    added: CastMember[],
+  ) => void;
 }) {
   const { t } = useLingui();
   const drawer = useDrawer();
@@ -562,6 +576,10 @@ export function MissionEditorDrawer({
   const handed = useRef<CampaignMission>(initial);
   const write = useRef(onSave);
   write.current = onSave;
+  const importLate = useRef(onImport);
+  importLate.current = onImport;
+  // Whether the drawer has gone, for an import that ends after it.
+  const closed = useRef(false);
   const writeCast = useRef(onSaveCast);
   writeCast.current = onSaveCast;
   // Speakers a caption import added, whose write has not landed. The cast the
@@ -586,11 +604,7 @@ export function MissionEditorDrawer({
   // would write that one's fields over the one on screen. So state is seeded
   // again whenever the mission handed in is a different object.
   const reseeded = opened.current !== initial;
-  // The last state of each mission that was in this panel before, by its id,
-  // for an import that ends after another mission has taken its place.
-  const left = useRef(new Map<string, CampaignMission>());
   if (reseeded) {
-    left.current.set(opened.current.id, latest.current);
     opened.current = initial;
     handed.current = initial;
     setMission(initial);
@@ -647,17 +661,16 @@ export function MissionEditorDrawer({
    *  moment it changes, so there is nothing to wait for.
    *
    *  Built from the mission as it is now. An import calls this from the render
-   *  it was started in, and the author may have typed since (issue #6779). */
-  const patch = (p: Partial<CampaignMission>) => {
-    const own = left.current.get(initial.id);
-    if (own && opened.current.id !== initial.id) {
-      // This import was started for a mission that has left the panel, so it is
-      // written to that mission and the one on screen stays as it is. The page
-      // reports a write that fails.
-      const next = { ...own, ...p };
-      left.current.set(initial.id, next);
-      send(next).catch(() => {});
+   *  it was started in, and the author may have typed since (issue #6779).
+   *  When its mission has left the screen by then, the page stores it. */
+  const patch = (p: Partial<CampaignMission>, added: CastMember[] = []) => {
+    if (closed.current || opened.current.id !== initial.id) {
+      importLate.current?.(initial.id, p, added);
       return;
+    }
+    if (added.length > 0) {
+      setAddedCast((a) => [...a, ...added]);
+      owedCast.current = [...owedCast.current, ...added];
     }
     replace({ ...latest.current, ...p });
   };
@@ -715,7 +728,19 @@ export function MissionEditorDrawer({
   // write has to be asked for before the files are let go.
   const hold = useRef(onHold);
   hold.current = onHold;
-  useEffect(() => hold.current?.(initial), [initial]);
+  const take = useRef(patch);
+  take.current = patch;
+  useEffect(
+    () =>
+      hold.current?.(initial, (change, added) => take.current(change, added)),
+    [initial],
+  );
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+    };
+  }, []);
 
   // Each slot's two 3D configs, as `slots.ts` reasons about them. Writing the
   // pair back together is what keeps a slot from holding two sources at once.
@@ -815,11 +840,7 @@ export function MissionEditorDrawer({
     lines: BriefingLine[],
     added: CastMember[],
   ) => {
-    if (added.length > 0) {
-      setAddedCast((a) => [...a, ...added]);
-      owedCast.current = [...owedCast.current, ...added];
-    }
-    patch(scriptChange(key, lines));
+    patch(scriptChange(key, lines), added);
   };
 
   const revert = () => replace(initial);

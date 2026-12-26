@@ -787,23 +787,29 @@ describe("an import that is still running (issue #6779)", () => {
     const save = async (x: CampaignMission) => {
       saved.push(x);
     };
-    const first = mission({ id: "m1" });
-    const second = mission({ id: "m2", title: "Aqua Regis" });
-    const { rerender } = renderPanel(first, save);
+    const onImport = vi.fn();
+    const panel = (m: CampaignMission) => (
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={m}
+          onSave={save}
+          onImport={onImport}
+        />
+      </DrawerProvider>
+    );
+    const { rerender } = render(panel(mission({ id: "m1" })));
 
-    fireEvent.blur(type("Subtitle", "Sector 9"));
     open.mockResolvedValueOnce("/clips/brief.ogg");
     await pickVoiceover();
-    rerender(
-      <DrawerProvider>
-        <MissionEditorDrawer campaignId="c1" mission={second} onSave={save} />
-      </DrawerProvider>,
-    );
+    rerender(panel(mission({ id: "m2", title: "Aqua Regis" })));
     await finish("/clips/brief.ogg", "brief.ogg");
 
-    expect(saved.at(-1)?.id).toBe("m1");
-    expect(saved.at(-1)?.voiceover).toEqual(file("brief.ogg"));
-    expect(saved.at(-1)?.subtitle).toBe("Sector 9");
+    // Its slot alone, because the page knows the rest of that mission better.
+    expect(onImport.mock.calls).toEqual([
+      ["m1", { voiceover: file("brief.ogg") }, []],
+    ]);
+    expect(saved).toEqual([]);
     expect(screen.getByLabelText("Title")).toHaveProperty(
       "value",
       "Aqua Regis",
@@ -812,6 +818,46 @@ describe("an import that is still running (issue #6779)", () => {
     fireEvent.blur(type("Subtitle", "Sector 7"));
     await waitFor(() => expect(saved.at(-1)?.id).toBe("m2"));
     expect(saved.at(-1)?.voiceover).toBeUndefined();
+  });
+
+  it("joins what was typed after its mission was closed and opened again (issue #7018)", async () => {
+    const finish = heldImports();
+    const saved: CampaignMission[] = [];
+    let take: ((p: Partial<CampaignMission>, added: []) => void) | undefined;
+    const m1 = mission({ id: "m1" });
+    const panel = () => (
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={m1}
+          onSave={async (x) => {
+            saved.push(x);
+          }}
+          onHold={(_, t) => {
+            take = t;
+            return () => {
+              take = undefined;
+            };
+          }}
+          onImport={(_id, change) => take?.(change, [])}
+        />
+      </DrawerProvider>
+    );
+    const { unmount } = render(panel());
+    open.mockResolvedValueOnce("/clips/intro.mp4");
+    await pickMedia("Intro cutscene", "Choose video");
+    unmount();
+    render(panel());
+    fireEvent.blur(type("Subtitle", "Sector 9"));
+
+    await finish("/clips/intro.mp4", "intro.mp4");
+
+    expect(saved.at(-1)?.cutscene).toEqual(file("intro.mp4"));
+    expect(saved.at(-1)?.subtitle).toBe("Sector 9");
+    expect(screen.getByLabelText("Subtitle")).toHaveProperty(
+      "value",
+      "Sector 9",
+    );
   });
 });
 

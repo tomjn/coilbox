@@ -103,15 +103,25 @@ vi.mock("@/content/config", () => ({
 // which a test has no business standing up. It still renders its label, because
 // whether the icon and background pickers are on the page at all is the whole
 // of issue #2194.
+// What each picker calls when its import ends, as the render that is on screen
+// handed it over.
+const { pickers } = vi.hoisted(() => ({
+  pickers: new Map<string, (ref: { kind: "file"; file: string }) => void>(),
+}));
 vi.mock("./components/CampaignImage", () => ({
   CampaignImage: () => null,
   CampaignImageField: ({
     label,
     gameName,
+    onChange,
   }: {
     label: string;
     gameName?: string;
-  }) => <div data-game={gameName}>{label} picker</div>,
+    onChange: (ref: { kind: "file"; file: string }) => void;
+  }) => {
+    pickers.set(label, onChange);
+    return <div data-game={gameName}>{label} picker</div>;
+  },
 }));
 vi.mock("./components/PanoramaScroller", () => ({
   PanoramaScroller: () => null,
@@ -1285,6 +1295,184 @@ describe("a mission file that Revert can still put back", () => {
     await act(() => onSave({ ...opened, cutscene: cutscene("act2.mp4") }));
 
     expect(deleted()).toEqual(["act1.mp4"]);
+  });
+});
+
+/**
+ * An import takes as long as copying the file does, and the campaign may be
+ * edited meanwhile. What it brings goes into its own slot of the campaign as it
+ * is by then, and takes nothing else with it (issues #6716 and #7018).
+ */
+describe("an import that ends after the campaign was edited", () => {
+  interface DrawerProps {
+    mission: CampaignMission;
+    onSave: (m: CampaignMission) => Promise<void>;
+    onHold: (
+      m: CampaignMission,
+      take?: (change: Partial<CampaignMission>) => void,
+    ) => () => Promise<void>;
+    onImport: (
+      id: string,
+      change: Partial<CampaignMission>,
+      added: { id: string; name: string }[],
+    ) => void;
+  }
+  function openMission(): DrawerProps {
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    return drawerOpen.mock.calls.at(-1)?.[0].content.props;
+  }
+  const deleted = () => campaignMediaDelete.mock.calls.map(([a]) => a.file);
+  const file = (name: string) => ({ kind: "file" as const, file: name });
+  const saved = () =>
+    JSON.parse(campaignSave.mock.calls.at(-1)?.[0].json ?? "{}") as Campaign;
+  /** Long enough for a write and its deletes to have finished. */
+  const settle = () =>
+    act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
+
+  /** Open the mission, give it another panorama, and close it. */
+  async function replacePanorama(name: string) {
+    const drawer = openMission();
+    const letGo = drawer.onHold(drawer.mission);
+    await act(() => drawer.onSave({ ...drawer.mission, panorama: file(name) }));
+    await act(letGo);
+  }
+
+  /** Have a read of the disk give back what was last written there. */
+  function readBack(first: Campaign) {
+    refreshCampaigns.mockImplementation((async () => [
+      {
+        campaign: campaignSave.mock.calls.length > 0 ? saved() : first,
+        source: "local",
+      },
+    ]) as unknown as () => Promise<never[]>);
+  }
+
+  afterEach(() => {
+    refreshCampaigns.mockReset().mockResolvedValue([]);
+  });
+
+  it("keeps the panorama chosen since in the same mission", async () => {
+    show([mission()]);
+    const first = openMission();
+    await act(first.onHold(first.mission));
+    await replacePanorama("new.jpg");
+    expect(deleted()).toEqual(["shore.jpg"]);
+
+    first.onImport("m1", { cutscene: file("intro.mp4") }, []);
+    await settle();
+
+    expect(savedMissions()[0].panorama).toEqual(file("new.jpg"));
+    expect(savedMissions()[0].cutscene).toEqual(file("intro.mp4"));
+    expect(deleted()).toEqual(["shore.jpg"]);
+  });
+
+  it("goes to the drawer that has the mission open now", async () => {
+    show([mission()]);
+    const first = openMission();
+    await act(first.onHold(first.mission));
+    const second = openMission();
+    const take = vi.fn();
+    second.onHold(second.mission, take);
+
+    first.onImport("m1", { cutscene: file("intro.mp4") }, []);
+    await settle();
+
+    expect(take).toHaveBeenCalledWith({ cutscene: file("intro.mp4") }, []);
+    expect(campaignSave).not.toHaveBeenCalled();
+  });
+
+  it("adds the speakers it brings to the cast", async () => {
+    show([mission()]);
+    const first = openMission();
+    await act(first.onHold(first.mission));
+
+    first.onImport("m1", { script: [] }, [{ id: "s1", name: "Kerr" }]);
+    await settle();
+
+    expect(saved().cast).toEqual([{ id: "s1", name: "Kerr" }]);
+  });
+
+  for (const [label, slot] of [
+    ["Icon", "icon"],
+    ["Background", "background"],
+    ["Cover", "cover"],
+  ] as const) {
+    it(`keeps a mission's new panorama when it is the campaign's ${slot}`, async () => {
+      show([mission()], [], { icon: file("old-icon.png") });
+      if (!screen.queryByText(`${label} picker`)) {
+        fireEvent.click(screen.getByRole("button", { name: /^Presentation/ }));
+      }
+      const finish = pickers.get(label);
+
+      await replacePanorama("new.jpg");
+      finish?.(file("art.jpg"));
+      await settle();
+
+      expect(saved()[slot]).toEqual(file("art.jpg"));
+      expect(savedMissions()[0].panorama).toEqual(file("new.jpg"));
+      expect(deleted()).not.toContain("new.jpg");
+    });
+  }
+
+  it("keeps a mission's new panorama when it is a cast portrait", async () => {
+    show([mission()], [], { cast: [{ id: "s1", name: "Kerr" }] });
+    const finish = pickers.get("Portrait");
+
+    await replacePanorama("new.jpg");
+    finish?.(file("face.png"));
+    await settle();
+
+    expect(saved().cast).toEqual([
+      { id: "s1", name: "Kerr", portrait: file("face.png") },
+    ]);
+    expect(savedMissions()[0].panorama).toEqual(file("new.jpg"));
+    expect(deleted()).not.toContain("new.jpg");
+  });
+
+  it("is stored in the campaign on disk when the page has closed", async () => {
+    show([mission()], [], { cast: [{ id: "s1", name: "Kerr" }] });
+    const finish = pickers.get("Portrait");
+    readBack(campaign([mission()]));
+    await replacePanorama("new.jpg");
+    cleanup();
+
+    finish?.(file("face.png"));
+    await settle();
+
+    expect(saved().cast?.[0].portrait).toEqual(file("face.png"));
+    expect(savedMissions()[0].panorama).toEqual(file("new.jpg"));
+    expect(deleted()).toEqual(["shore.jpg"]);
+  });
+
+  it("goes through the page when it was closed and opened again", async () => {
+    const cast = [{ id: "s1", name: "Kerr" }];
+    show([mission()], [], { cast });
+    const finish = pickers.get("Portrait");
+    cleanup();
+    show([mission()], [], { cast });
+    await replacePanorama("new.jpg");
+
+    finish?.(file("face.png"));
+    await settle();
+    expect(savedMissions()[0].panorama).toEqual(file("new.jpg"));
+
+    // The page now on screen holds the portrait too, so its next write keeps it.
+    fireEvent.change(titleBox(), { target: { value: "Landfall II" } });
+    fireEvent.blur(titleBox());
+    await settle();
+    expect(saved().title).toBe("Landfall II");
+    expect(saved().cast?.[0].portrait).toEqual(file("face.png"));
+  });
+
+  it("does not bring back a campaign deleted since", async () => {
+    show([mission()], [], { cast: [{ id: "s1", name: "Kerr" }] });
+    const finish = pickers.get("Portrait");
+    cleanup();
+
+    finish?.(file("face.png"));
+    await settle();
+
+    expect(campaignSave).not.toHaveBeenCalled();
   });
 });
 

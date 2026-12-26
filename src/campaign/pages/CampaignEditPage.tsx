@@ -58,6 +58,12 @@ import {
   snapshotPreset,
 } from "../missionScenario";
 import type { Campaign, CampaignMission, CastMember } from "../model";
+import {
+  type CampaignChange,
+  changeCampaign,
+  type MissionImport,
+  openEditor,
+} from "../openEditors";
 import { CampaignAccentField } from "./components/CampaignAccentField";
 import { CampaignBriefings } from "./components/CampaignBriefings";
 import { CampaignCast } from "./components/CampaignCast";
@@ -323,7 +329,21 @@ export default function CampaignEditPage() {
   // The files the open mission named when its drawer opened. Revert can name
   // them again for as long as that drawer is open, so they stay in `undeleted`
   // until it closes (issue #6716).
-  const onOffer = useRef<{ id: string; files: Set<string> } | null>(null);
+  const onOffer = useRef<{
+    id: string;
+    files: Set<string>;
+    missionId: string;
+    /** Puts an import into the open drawer's mission, which saves it. */
+    take?: (change: Partial<CampaignMission>, added: CastMember[]) => void;
+  } | null>(null);
+  // Takes the changes that arrive for this campaign, such as an import that a
+  // drawer or a page closed since has started. See `openEditors.ts`.
+  const receive = useRef<(change: CampaignChange) => Promise<void>>(undefined);
+  const editedId = campaign?.id;
+  useEffect(() => {
+    if (!editedId) return;
+    return openEditor(editedId, async (change) => receive.current?.(change));
+  }, [editedId]);
   // The document last written, which is the one on disk.
   const onDisk = useRef<Campaign | null>(null);
   /** Delete the files that `written` no longer names, except those the open
@@ -404,6 +424,9 @@ export default function CampaignEditPage() {
       clearTimeout(pause.current);
       unwritten.current = null;
       typed.current = false;
+      // Set here as well as on render, for a second change before the next
+      // render and for one made after the page has gone.
+      latest.current = stamped;
       setCampaign(stamped);
       setSave({ kind: "saving" });
       saver.current?.save(stamped);
@@ -417,6 +440,7 @@ export default function CampaignEditPage() {
    *  every step of a drag, which the native colour picker does. */
   const persistAfterPause = (next: Campaign) => {
     const stamped: Campaign = { ...next, updatedAt: new Date().toISOString() };
+    latest.current = stamped;
     setCampaign(stamped);
     setSave({ kind: "unsaved" });
     unwritten.current = stamped;
@@ -576,8 +600,9 @@ export default function CampaignEditPage() {
    *  still revert to waits for `holdMedia` to let it go. An author who gives up
    *  on a refused write leaves the files on disk, which is the failure worth
    *  having. */
-  const persistMedia = async (next: Campaign) => {
+  const persistMedia = async (change: (c: Campaign) => Campaign) => {
     const now = latest.current ?? campaign;
+    const next = change(now);
     undeleted.current ??= { id: now.id, files: new Set() };
     for (const file of campaignMediaFiles(now)) {
       undeleted.current.files.add(file);
@@ -589,12 +614,18 @@ export default function CampaignEditPage() {
   };
 
   /** Keep the files `m` names on disk while its drawer is open, because Revert
-   *  can put them back. Returns what the drawer calls when it closes, which
-   *  deletes those the campaign on disk no longer names. */
-  const holdMedia = (m: CampaignMission) => {
+   *  can put them back. `take` puts an import into that drawer. Returns what
+   *  the drawer calls when it closes, which deletes those the campaign on disk
+   *  no longer names. */
+  const holdMedia = (
+    m: CampaignMission,
+    take?: (change: Partial<CampaignMission>, added: CastMember[]) => void,
+  ) => {
     const hold = {
       id: campaign.id,
       files: new Set(missionMedia(m).map((media) => media.file)),
+      missionId: m.id,
+      take,
     };
     onOffer.current = hold;
     return async () => {
@@ -672,16 +703,49 @@ export default function CampaignEditPage() {
     );
   };
 
-  /** Apply a change to the document as it is now, then persist it. */
-  const changeLatest = async (change: (c: Campaign) => Campaign) => {
-    if (latest.current) await persist(change(latest.current));
+  receive.current = async ({ apply, mission }) => {
+    const open = onOffer.current;
+    if (mission && open?.take && open.missionId === mission.id) {
+      open.take(mission.change, mission.added);
+      return;
+    }
+    await persistMedia(apply);
   };
 
+  /** Apply a change to this campaign as it is now, then persist it. For
+   *  anything that can wait first, such as an import: the page may have closed
+   *  or moved to another campaign by the time it is called. */
+  const changeLatest = (
+    apply: (c: Campaign) => Campaign,
+    mission?: MissionImport,
+  ) =>
+    changeCampaign(campaign.id, { apply, mission }, () =>
+      saver.current?.settled(),
+    );
+
   const removeMission = (m: CampaignMission) =>
-    persistMedia({
-      ...campaign,
-      missions: campaign.missions.filter((x) => x.id !== m.id),
-    });
+    persistMedia((c) => ({
+      ...c,
+      missions: c.missions.filter((x) => x.id !== m.id),
+    }));
+
+  /** `c` with one mission changed, and `added` in the cast if new there. */
+  const withMission = (
+    c: Campaign,
+    id: string,
+    change: (m: CampaignMission) => CampaignMission,
+    added: CastMember[],
+  ): Campaign => {
+    const cast = [
+      ...(c.cast ?? []),
+      ...added.filter((a) => !c.cast?.some((x) => x.id === a.id)),
+    ];
+    return {
+      ...c,
+      ...(cast.length > 0 ? { cast } : {}),
+      missions: c.missions.map((x) => (x.id === id ? change(x) : x)),
+    };
+  };
 
   /** Store one mission, and add `added` to the cast if it is new there.
    *
@@ -692,18 +756,20 @@ export default function CampaignEditPage() {
    *  naming speakers the cast no longer has (issue #6273). Anything typed on
    *  the page and not yet written goes out with it, which is also what keeps
    *  the unsaved marker honest, as `persist` clears it. */
-  const applyMission = (updated: CampaignMission, added: CastMember[] = []) => {
-    const base = latest.current ?? campaign;
-    const cast = [
-      ...(base.cast ?? []),
-      ...added.filter((a) => !base.cast?.some((c) => c.id === a.id)),
-    ];
-    return persistMedia({
-      ...base,
-      ...(cast.length > 0 ? { cast } : {}),
-      missions: base.missions.map((x) => (x.id === updated.id ? updated : x)),
-    });
-  };
+  const applyMission = (updated: CampaignMission, added: CastMember[] = []) =>
+    persistMedia((c) => withMission(c, updated.id, () => updated, added));
+
+  /** Store what an import brought for a mission whose drawer has closed. Only
+   *  its own slot, because the mission may have been edited since. */
+  const importIntoMission = (
+    id: string,
+    change: Partial<CampaignMission>,
+    added: CastMember[],
+  ) =>
+    void changeLatest(
+      (c) => withMission(c, id, (m) => ({ ...m, ...change }), added),
+      { id, change, added },
+    );
 
   // The scenario list goes with the mission (issue #2392). The drawer's
   // Scenario group starts shut, and its summary cannot ask whether the attached
@@ -726,6 +792,7 @@ export default function CampaignEditPage() {
           onSave={(mission) => applyMission(mission)}
           onSaveCast={applyMission}
           onHold={holdMedia}
+          onImport={importIntoMission}
         />
       ),
     });
@@ -894,7 +961,7 @@ export default function CampaignEditPage() {
             campaignId={campaign.id}
             kind="icon"
             value={campaign.icon}
-            onChange={(icon) => void persistMedia({ ...campaign, icon })}
+            onChange={(icon) => void changeLatest((c) => ({ ...c, icon }))}
             label={t`Icon`}
             help={t`Small emblem shown on this campaign in lists. Transparency is kept.`}
             gameName={artGame}
@@ -914,7 +981,7 @@ export default function CampaignEditPage() {
             kind="background"
             value={campaign.background}
             onChange={(background) =>
-              void persistMedia({ ...campaign, background })
+              void changeLatest((c) => ({ ...c, background }))
             }
             label={t`Background`}
             help={t`Backdrop behind the campaign's mission list — an image or a looping video. A video imported here only plays back on this machine (it isn't bundled into a single-file export).`}
@@ -949,7 +1016,7 @@ export default function CampaignEditPage() {
             // The cover is encoded with the background's bounds.
             kind="background"
             value={campaign.cover}
-            onChange={(cover) => void persistMedia({ ...campaign, cover })}
+            onChange={(cover) => void changeLatest((c) => ({ ...c, cover }))}
             label={t`Cover`}
             gameName={artGame}
             preview={
@@ -1001,7 +1068,7 @@ export default function CampaignEditPage() {
         onType={edit}
         onBlur={persistOnBlur}
         onPause={persistAfterPause}
-        onPersist={persistMedia}
+        onPersist={changeLatest}
       />
 
       <CampaignBriefings
