@@ -140,6 +140,7 @@ export default function HistoryPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [compareFile, setCompareFile] = useState<string>("");
   const [compareReport, setCompareReport] = useState<Report | null>(null);
   const [typeFilter, setTypeFilter] = useState(ALL);
@@ -166,6 +167,7 @@ export default function HistoryPage() {
     setSelected(file);
     setReport(null);
     setReportError(null);
+    setExportError(null);
     setReportLoading(true);
     setCompareFile("");
     setCompareReport(null);
@@ -227,6 +229,7 @@ export default function HistoryPage() {
   // Export the selected run to a path the user picks.
   async function exportReport() {
     if (!selected) return;
+    setExportError(null);
     try {
       const dest = await save({
         title: t`Export run report`,
@@ -236,7 +239,7 @@ export default function HistoryPage() {
       if (!dest) return;
       await usExportReport({ file: selected, dest });
     } catch (e) {
-      setReportError(errMessage(e));
+      setExportError(errMessage(e));
     }
   }
 
@@ -421,6 +424,14 @@ export default function HistoryPage() {
             </Alert>
           ) : report ? (
             <div className="space-y-6 p-6">
+              {exportError && (
+                <Alert variant="destructive">
+                  <AlertCircle size={15} />
+                  <AlertDescription className="text-destructive">
+                    {exportError}
+                  </AlertDescription>
+                </Alert>
+              )}
               <div className="flex items-start justify-between gap-4">
                 <ReportHeader report={report} />
                 <div className="flex shrink-0 gap-2">
