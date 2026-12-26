@@ -779,11 +779,16 @@ fn hex_lower(bytes: &[u8]) -> String {
 
 /// Stream a URL into `dest_dir/filename` (creating the directory), emitting
 /// progress over `on_progress` as bytes arrive. Used for non-rapid content (e.g.
-/// springfiles game mirrors) the sidecar can't fetch. Removes the partial file
-/// if the transfer fails partway. `cancel` (polled each chunk) and the client's
-/// idle read-timeout turn a stalled or cancelled transfer into an error.
+/// springfiles game mirrors) the sidecar can't fetch. `cancel` (polled each
+/// chunk) and the client's idle read-timeout turn a stalled or cancelled
+/// transfer into an error.
 ///
-/// `expected_sha256`, when given, is hashed as the bytes arrive. A file whose
+/// The bytes go to a new hidden file beside `filename`, which takes that name once
+/// it is whole and checked. So a download that fails removes only that, and a file
+/// of the same name that was already there stays as it was. Each download has a
+/// hidden file of its own, so two of the same name do not write over each other.
+///
+/// `expected_sha256`, when given, is hashed as the bytes arrive. A download whose
 /// hash differs is deleted and the call fails with `hash_mismatch`, so nothing
 /// that was not what the hub listed stays in the content folder. A value that is
 /// not 64 hex characters is refused before the request is made.
@@ -795,8 +800,8 @@ fn hex_lower(bytes: &[u8]) -> String {
 /// HTTP/1.1, and hyper's own h1 decoder already refuses to report a clean end
 /// while a declared `Content-Length` (or a chunked body's terminating chunk)
 /// is still outstanding. Instead it surfaces as `UnexpectedEof` on
-/// `resp.chunk()`, caught below by the general `Err(e)` arm, which deletes the
-/// partial file before returning. `download_to_tests` proves this against a
+/// `resp.chunk()`, caught below by the general `Err(e)` arm, and the partial
+/// file is deleted before returning. `download_to_tests` proves this against a
 /// server that closes mid body rather than asserting it from the arithmetic.
 async fn download_to(
     url: &str,
@@ -831,7 +836,7 @@ async fn download_to(
     let dir = std::path::Path::new(dest_dir);
     std::fs::create_dir_all(dir).map_err(|e| format!("could not create {dest_dir}: {e}"))?;
     let path = dir.join(filename);
-    let mut file = std::fs::File::create(&path)
+    let (part, mut file) = coilbox_portable::new_beside(&path)
         .map_err(|e| format!("could not create {}: {e}", path.display()))?;
 
     let start = Instant::now();
@@ -845,7 +850,7 @@ async fn download_to(
         match resp.chunk().await {
             Ok(Some(chunk)) => {
                 if let Err(e) = file.write_all(&chunk) {
-                    break Err(format!("could not write {}: {e}", path.display()));
+                    break Err(format!("could not write {}: {e}", part.display()));
                 }
                 if let Some(h) = hasher.as_mut() {
                     h.update(&chunk);
@@ -872,18 +877,26 @@ async fn download_to(
         }
     };
 
-    if let Err(e) = stream_result {
-        let _ = std::fs::remove_file(&path);
-        return Err(e);
-    }
-
-    if let (Some(expected), Some(h)) = (expected_sha256, hasher) {
-        let actual = hex_lower(&h.finalize());
-        if !actual.eq_ignore_ascii_case(expected) {
-            drop(file);
-            let _ = std::fs::remove_file(&path);
-            return Err(hash_mismatch(filename, expected, &actual));
+    let checked = stream_result.and_then(|()| {
+        if let (Some(expected), Some(h)) = (expected_sha256, hasher) {
+            let actual = hex_lower(&h.finalize());
+            if !actual.eq_ignore_ascii_case(expected) {
+                return Err(hash_mismatch(filename, expected, &actual));
+            }
         }
+        // Some network drives cannot do this, and the bytes are written either way.
+        let _ = file.sync_all();
+        Ok(())
+    });
+    // Windows does not rename an open file.
+    drop(file);
+    let placed = checked.and_then(|()| {
+        std::fs::rename(&part, &path)
+            .map_err(|e| format!("could not move the download to {}: {e}", path.display()))
+    });
+    if let Err(e) = placed {
+        let _ = std::fs::remove_file(&part);
+        return Err(e);
     }
 
     let _ = on_progress.send(DownloadProgress::done(downloaded, total));
@@ -1005,6 +1018,9 @@ async fn dl_download_map(
 /// `op_id` (optional) makes it user-cancellable. `sha256` (optional, 64 hex
 /// characters) is checked against the bytes received: a file that does not match
 /// is deleted and the call fails with a "Checksum mismatch" error.
+///
+/// A `filename` that is not a plain file name is refused before anything is
+/// fetched or written.
 #[tauri::command]
 async fn dl_download_file(
     url: String,
@@ -1016,6 +1032,9 @@ async fn dl_download_file(
 ) -> CliResult {
     if url.trim().is_empty() || filename.trim().is_empty() {
         return CliResult::err("url and filename are required");
+    }
+    if !coilbox_http::plain_file_name(&filename) {
+        return CliResult::err(format!("{filename:?} is not a file name to save as."));
     }
     if let Err(e) = coilbox_portable::refuse_read_only(std::path::Path::new(&dest_dir)) {
         return CliResult::err(e);
@@ -1472,6 +1491,10 @@ fn carry_engine_config(engine_root: &std::path::Path, dest: &std::path::Path) {
 /// emitting download progress then an indeterminate `extracting` phase. `cancel`
 /// (polled each chunk) and the idle read-timeout stop a stalled/cancelled fetch;
 /// extraction, once started, runs to completion.
+///
+/// `version` is a release's tag and becomes a folder's name, so it has to be a
+/// plain one. Every tag of the engine so far is, the ones like
+/// `spring_bar_{BAR105}105.0-430-g2727993` included.
 async fn install_recoil_engine(
     version: &str,
     asset_url: &str,
@@ -1482,6 +1505,11 @@ async fn install_recoil_engine(
     use std::io::Write;
     use std::time::Instant;
 
+    if !coilbox_http::plain_file_name(version) {
+        return Err(format!(
+            "{version:?} is not a version name coilbox can install."
+        ));
+    }
     let engine_root = std::path::Path::new(write_path).join("engine");
     let dest = engine_root.join(version);
     std::fs::create_dir_all(&dest)
@@ -1541,6 +1569,23 @@ async fn install_recoil_engine(
     Ok(dest.display().to_string())
 }
 
+/// Extract the engine at `archive` into `dest`.
+fn extract_engine(archive: &std::path::Path, dest: &std::path::Path) -> Result<(), String> {
+    refuse_colons(archive)
+        .and_then(|()| sevenz_rust2::decompress_file(archive, dest).map_err(|e| e.to_string()))
+        .map_err(|e| format!("failed to extract engine archive: {e}"))
+}
+
+/// Refuse an archive that holds a name with a colon, which names a drive or a
+/// file's stream on Windows.
+fn refuse_colons(archive: &std::path::Path) -> Result<(), String> {
+    let listing = sevenz_rust2::Archive::open(archive).map_err(|e| e.to_string())?;
+    match listing.files.iter().find(|e| e.name.contains(':')) {
+        Some(entry) => Err(format!("it holds a file named {:?}", entry.name)),
+        None => Ok(()),
+    }
+}
+
 /// Extract a downloaded engine archive into `dest`, delete the archive, and
 /// carry the player's config files onto the new install. Emits the
 /// indeterminate `extracting` phase. Once started it runs to completion.
@@ -1559,8 +1604,7 @@ async fn unpack_engine(
         // Windows will not overwrite a library a unitsync worker has loaded
         // (issue #3722).
         coilbox_proc::release_engine(&dest_for_extract);
-        sevenz_rust2::decompress_file(&tmp_for_extract, &dest_for_extract)
-            .map_err(|e| format!("failed to extract engine archive: {e}"))
+        extract_engine(&tmp_for_extract, &dest_for_extract)
     })
     .await
     .map_err(|e| format!("extract task failed: {e}"))?;
@@ -1751,8 +1795,7 @@ async fn install_hub_engine(
         // Left by an install the app was closed during.
         let _ = std::fs::remove_dir_all(&staged);
         let _ = std::fs::remove_dir_all(&aside);
-        let extracted = sevenz_rust2::decompress_file(&tmp, &staged)
-            .map_err(|e| format!("failed to extract engine archive: {e}"));
+        let extracted = extract_engine(&tmp, &staged);
         if extracted.is_ok() {
             restore_exec_bits(&tmp, &staged);
         }
@@ -3147,6 +3190,8 @@ mod download_to_tests {
         let (url, answered) = truncating_server(1000, 500);
         let tmp = tempfile::tempdir().expect("tempdir");
         let dest_dir = tmp.path().join("dest");
+        std::fs::create_dir(&dest_dir).expect("the folder");
+        std::fs::write(dest_dir.join("short.bin"), "kept").expect("an older file");
         let on_progress: Channel<DownloadProgress> = Channel::new(|_| Ok(()));
         let cancel = Arc::new(AtomicBool::new(false));
 
@@ -3168,8 +3213,14 @@ mod download_to_tests {
             result.is_err(),
             "a short length-delimited body should surface as an error, not a success"
         );
-        assert!(
-            !dest_dir.join("short.bin").exists(),
+        assert_eq!(
+            std::fs::read_to_string(dest_dir.join("short.bin")).expect("read"),
+            "kept",
+            "the older file stays as it was"
+        );
+        assert_eq!(
+            std::fs::read_dir(&dest_dir).expect("list").count(),
+            1,
             "download_to should not leave a truncated file behind"
         );
     }
@@ -3283,6 +3334,144 @@ mod hash_check_tests {
         );
     }
 
+    /// The names in `dir`, hidden ones too.
+    fn names_in(dir: &std::path::Path) -> Vec<String> {
+        std::fs::read_dir(dir)
+            .expect("list")
+            .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+            .collect()
+    }
+
+    #[test]
+    fn a_failed_download_leaves_the_file_that_was_there() {
+        let (url, served) = serving_server();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let file = tmp.path().join("game.sdz");
+        std::fs::write(&file, "kept").expect("an older file");
+
+        fetch(&url, tmp.path(), Some(&"0".repeat(64))).expect_err("a mismatch must fail");
+        assert_eq!(served.load(Ordering::SeqCst), 1);
+        assert_eq!(std::fs::read_to_string(&file).expect("read"), "kept");
+
+        let cancelled = tauri::async_runtime::block_on(download_to(
+            &url,
+            tmp.path().to_str().expect("utf8 path"),
+            "game.sdz",
+            &Channel::new(|_| Ok(())),
+            &Arc::new(AtomicBool::new(true)),
+            None,
+        ));
+        assert_eq!(cancelled.expect_err("must stop"), CANCELLED_MSG);
+        assert_eq!(std::fs::read_to_string(&file).expect("read"), "kept");
+        assert_eq!(names_in(tmp.path()), ["game.sdz"]);
+    }
+
+    #[test]
+    fn a_whole_download_takes_the_place_of_an_older_file() {
+        let (url, _) = serving_server();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        std::fs::write(tmp.path().join("game.sdz"), "older").expect("an older file");
+
+        let path = fetch(&url, tmp.path(), Some(&body_hash())).expect("download");
+
+        assert_eq!(std::fs::read(path).expect("read"), BODY);
+        assert_eq!(names_in(tmp.path()), ["game.sdz"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_download_writes_through_no_link() {
+        let (url, _) = serving_server();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let elsewhere = tmp.path().join("elsewhere");
+        std::fs::write(&elsewhere, "kept").expect("a file elsewhere");
+        let games = tmp.path().join("games");
+        std::fs::create_dir(&games).expect("the folder");
+        for name in [".game.sdz.part", "game.sdz"] {
+            std::os::unix::fs::symlink(&elsewhere, games.join(name)).expect("a link");
+        }
+
+        let path = fetch(&url, &games, None).expect("download");
+
+        assert_eq!(std::fs::read(path).expect("read"), BODY);
+        assert_eq!(std::fs::read_to_string(&elsewhere).expect("read"), "kept");
+        assert!(games.join(".game.sdz.part").is_symlink());
+    }
+
+    /// Answers every `GET /game.sdz` with the first half of `BODY`, and with the
+    /// rest once the sender it returns is dropped.
+    fn waiting_server() -> (String, std::sync::mpsc::Sender<()>) {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind a local port");
+        let port = listener.local_addr().expect("local addr").port();
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let wait = Arc::new(Mutex::new(wait));
+        std::thread::spawn(move || {
+            while let Ok((mut sock, _)) = listener.accept() {
+                let wait = wait.clone();
+                std::thread::spawn(move || {
+                    let mut buf = Vec::new();
+                    let mut chunk = [0u8; 512];
+                    while !buf.windows(4).any(|w| w == b"\r\n\r\n") {
+                        match sock.read(&mut chunk) {
+                            Ok(0) | Err(_) => return,
+                            Ok(n) => buf.extend_from_slice(&chunk[..n]),
+                        }
+                    }
+                    if !buf.starts_with(b"GET /game.sdz ") {
+                        return;
+                    }
+                    let (first, rest) = BODY.split_at(BODY.len() / 2);
+                    let header = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        BODY.len()
+                    );
+                    let _ = sock.write_all(header.as_bytes());
+                    let _ = sock.write_all(first);
+                    let _ = sock.flush();
+                    let _ = wait.lock().expect("the wait").recv();
+                    let _ = sock.write_all(rest);
+                });
+            }
+        });
+        (format!("http://127.0.0.1:{port}/game.sdz"), go)
+    }
+
+    #[test]
+    fn a_cancelled_download_leaves_another_of_the_same_name_alone() {
+        let (url, go) = waiting_server();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let first = {
+            let (url, dir) = (url.clone(), tmp.path().to_path_buf());
+            std::thread::spawn(move || fetch(&url, &dir, Some(&body_hash())))
+        };
+        // Until the first has its half on disk.
+        let started = std::time::Instant::now();
+        let half = (BODY.len() / 2) as u64;
+        while !std::fs::read_dir(tmp.path())
+            .expect("list")
+            .flatten()
+            .any(|e| e.metadata().is_ok_and(|m| m.len() == half))
+        {
+            assert!(started.elapsed().as_secs() < 10, "the first never started");
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+
+        let second = tauri::async_runtime::block_on(download_to(
+            &url,
+            tmp.path().to_str().expect("utf8 path"),
+            "game.sdz",
+            &Channel::new(|_| Ok(())),
+            &Arc::new(AtomicBool::new(true)),
+            None,
+        ));
+        assert_eq!(second.expect_err("must stop"), CANCELLED_MSG);
+        drop(go);
+
+        let path = first.join().expect("the first").expect("download");
+        assert_eq!(std::fs::read(path).expect("read"), BODY);
+        assert_eq!(names_in(tmp.path()), ["game.sdz"]);
+    }
+
     #[test]
     fn no_hash_downloads_as_before() {
         let (url, _) = serving_server();
@@ -3291,6 +3480,85 @@ mod hash_check_tests {
         let path = fetch(&url, tmp.path(), None).expect("download");
 
         assert_eq!(std::fs::read(path).expect("read"), BODY);
+    }
+
+    fn save_as(url: &str, dir: &std::path::Path, filename: &str) -> serde_json::Value {
+        let answer = tauri::async_runtime::block_on(dl_download_file(
+            url.to_string(),
+            dir.to_str().expect("utf8 path").to_string(),
+            filename.to_string(),
+            None,
+            None,
+            Channel::new(|_| Ok(())),
+        ));
+        serde_json::to_value(answer).expect("an answer")
+    }
+
+    #[test]
+    fn a_file_is_saved_only_in_the_folder_it_is_for() {
+        let (url, served) = serving_server();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let maps = tmp.path().join("maps");
+        std::fs::create_dir(&maps).expect("the folder");
+        let beside = tmp.path().join("kept.sdz");
+        std::fs::write(&beside, "kept").expect("a file beside it");
+
+        for name in [
+            "../kept.sdz",
+            "sub/../../kept.sdz",
+            "..",
+            ".kept.sdz",
+            r"..\kept.sdz",
+            "NUL.sdz",
+            "kept.sdz.",
+        ] {
+            let answer = save_as(&url, &maps, name);
+            assert_eq!(answer["success"], serde_json::json!(false), "{name}");
+        }
+
+        assert_eq!(served.load(Ordering::SeqCst), 0);
+        assert_eq!(std::fs::read_to_string(&beside).expect("read"), "kept");
+        assert_eq!(std::fs::read_dir(&maps).expect("list").count(), 0);
+
+        let answer = save_as(&url, &maps, "Some Map v1.2.sd7");
+        assert_eq!(answer["success"], serde_json::json!(true), "{answer}");
+        assert!(maps.join("Some Map v1.2.sd7").is_file());
+    }
+
+    #[test]
+    fn an_engine_is_installed_only_in_a_folder_of_its_own() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        // Nothing listens there, so a version that is taken fails later on.
+        let install = |version: &str| {
+            tauri::async_runtime::block_on(install_recoil_engine(
+                version,
+                "http://127.0.0.1:1/engine.7z",
+                tmp.path().to_str().expect("utf8 path"),
+                &Channel::new(|_| Ok(())),
+                &Arc::new(AtomicBool::new(false)),
+            ))
+            .expect_err("nothing is served")
+        };
+        for version in ["../beside", "a/b", "..", ""] {
+            install(version);
+            assert_eq!(
+                std::fs::read_dir(tmp.path()).expect("list").count(),
+                0,
+                "{version}"
+            );
+        }
+        for version in [
+            "2026.11.13",
+            "spring_bar_{BAR105}105.0-430-g2727993",
+            "recoil{rel2503-dh}2025.04.04-5-ga7231bc",
+            "rmlui-integration-preview-v5",
+        ] {
+            install(version);
+            assert!(
+                tmp.path().join("engine").join(version).is_dir(),
+                "{version}"
+            );
+        }
     }
 
     #[test]
@@ -3504,6 +3772,26 @@ mod hub_engine_install_tests {
         install(&[serving(b"something else".to_vec())], &sha, root.path()).unwrap_err();
 
         assert_eq!(snapshot(&dest), before);
+    }
+
+    #[test]
+    fn an_engine_with_a_colon_in_a_name_is_not_extracted() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let archive = tmp.path().join("engine.7z");
+        let dest = tmp.path().join("engine");
+
+        std::fs::write(
+            &archive,
+            archive_of(&[("spring", b"x"), ("base/D:/x", b"x")]),
+        )
+        .unwrap();
+        let refused = extract_engine(&archive, &dest).expect_err("must refuse");
+        assert!(refused.contains("base/D:/x"), "{refused}");
+        assert!(!dest.exists(), "nothing is written");
+
+        std::fs::write(&archive, archive_of(&[("spring", b"x")])).unwrap();
+        extract_engine(&archive, &dest).expect("extract");
+        assert!(dest.join("spring").is_file());
     }
 
     #[test]

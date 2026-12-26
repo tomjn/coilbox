@@ -212,6 +212,9 @@ pub(crate) fn in_textures(value: &str) -> Option<&str> {
 pub(crate) fn stays_inside(name: &str) -> bool {
     !name.is_empty()
         && !name.contains(':')
+        && !name
+            .split(['/', '\\'])
+            .any(|part| !matches!(part, "" | ".") && part.trim_matches(['.', ' ']).is_empty())
         && Path::new(name)
             .components()
             .all(|c| matches!(c, Component::Normal(_)))
@@ -1101,13 +1104,14 @@ mod tests {
 
     #[test]
     fn a_name_stays_inside_its_folder() {
-        for name in ["rock.s3o", "rocks/small rock.s3o"] {
+        for name in ["rock.s3o", "rocks/small rock.s3o", "a/./rock.s3o"] {
             assert!(stays_inside(name), "{name}");
         }
         for name in [
             "",
             "../rock.s3o",
             "a/../rock.s3o",
+            "a/.. /rock.s3o",
             "/rock.s3o",
             "D:rock.s3o",
             "a/D:/rock.s3o",
