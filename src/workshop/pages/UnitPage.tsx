@@ -1801,7 +1801,10 @@ export default function UnitPage() {
     counts.added > 0 ||
     counts.menuOps > 0 ||
     counts.off > 0 ||
-    counts.weapons > 0;
+    counts.weapons > 0 ||
+    counts.armorMoves > 0 ||
+    counts.effects > 0 ||
+    counts.collections > 0;
   const anythingToShow = anythingChanged || origins.length > 0;
 
   /**

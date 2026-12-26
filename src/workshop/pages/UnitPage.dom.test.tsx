@@ -1775,6 +1775,42 @@ describe("UnitPage", () => {
     );
   });
 
+  /** Issue #6854. */
+  it.each([
+    [
+      "an armour class",
+      { armorClasses: { base: {}, moves: { armcom: "walls" } } },
+      "1 unit moved to a different armour class",
+    ],
+    [
+      "an explosion effect",
+      {
+        explosionGenerators: {
+          boom: { key: "boom", spawns: [], useDefaultExplosions: true },
+        },
+      },
+      "1 explosion effect",
+    ],
+    [
+      "a collection",
+      { collections: { c1: { id: "c1", name: "Bots", units: ["armcom"] } } },
+      "1 collection",
+    ],
+  ])("lists %s in the header when it is the only change", (_, only, words) => {
+    const project = {
+      id: "2f0f5a2e-0000-4000-8000-000000006854",
+      name: "TEST one change",
+      gameName: GAME.name,
+      authoredChecksum: "abc",
+      edits: { ...EMPTY_EDITS, ...only },
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    storage.set(PROJECTS_KEY, JSON.stringify([project]));
+    show(undefined, `/workshop/${project.id}?unit=armcom`);
+    expect(screen.getByText(words)).toBeTruthy();
+  });
+
   /**
    * Issue #1274: a unit nothing can build is not in the game, so the roster of
    * what a factory offers is where a mod is actually made. This drives the panel
