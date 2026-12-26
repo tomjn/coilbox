@@ -11,10 +11,11 @@
 //! "Matches" is byte equality with the bundled files. There is no version
 //! number to get out of step with the files it is meant to describe.
 
+use coilbox_springlua::resolve_case;
 use picoframe_core::CliResult;
 use serde_json::json;
 use std::ffi::OsStr;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Runtime};
 
 /// The tree under the widget's source directory that is installed. `tests/`
@@ -213,31 +214,20 @@ pub fn shipped_files(src: &Path) -> Vec<String> {
     files_under(&src.join(VENDORED))
 }
 
-/// `rel` under `root`, each component spelled the way `root` already spells
-/// it when a directory of that name is there in another case. A content root
-/// that already has a `luaui/` takes the widget rather than growing a second
-/// `LuaUI/` beside it on a case-sensitive filesystem.
-fn resolve_case(root: &Path, rel: &Path) -> PathBuf {
-    let mut at = root.to_path_buf();
-    for component in rel.components() {
-        let Component::Normal(name) = component else {
-            continue;
-        };
-        let wanted = name.to_string_lossy().to_lowercase();
-        let existing = std::fs::read_dir(&at).ok().and_then(|entries| {
-            entries
-                .flatten()
-                .map(|e| e.file_name())
-                .find(|have| have.to_string_lossy().to_lowercase() == wanted)
-        });
-        at = at.join(existing.unwrap_or_else(|| name.to_os_string()));
-    }
-    at
-}
-
-/// Where the widget's `LuaUI/` sits under `root`, in whatever case is there.
+/// Where the widget's `LuaUI/` sits under `root`, in whatever case is there. A
+/// root that already has a `luaui/` takes the widget rather than growing a
+/// second `LuaUI/` beside it, and one with both uses the one the engine reads.
 fn dest_tree(root: &Path) -> PathBuf {
     resolve_case(root, Path::new(DEST))
+}
+
+/// Where the shipped file `rel` goes under `dest`. The engine's widget handler
+/// lists `LuaUI/Widgets/` on disk, and coilbox ships the folder as `widgets/`.
+fn dest_file(dest: &Path, rel: &str) -> PathBuf {
+    match rel.strip_prefix("widgets/") {
+        Some(name) => resolve_case(dest, &Path::new("Widgets").join(name)),
+        None => resolve_case(dest, Path::new(rel)),
+    }
 }
 
 /// Compare what is installed under `root` with what `src` ships.
@@ -247,7 +237,7 @@ pub fn status(widget: Widget, src: &Path, root: &Path) -> WidgetStatus {
     let mut stale = Vec::new();
     let mut installed = false;
     for rel in &files {
-        let to = resolve_case(&dest, Path::new(rel));
+        let to = dest_file(&dest, rel);
         match (
             std::fs::read(src.join(VENDORED).join(rel)),
             std::fs::read(&to),
@@ -291,7 +281,7 @@ pub fn install(widget: Widget, src: &Path, root: &Path) -> Result<Vec<String>, S
     let dest = dest_tree(root);
     let mut written = Vec::new();
     for rel in &files {
-        let to = resolve_case(&dest, Path::new(rel));
+        let to = dest_file(&dest, rel);
         if let Some(parent) = to.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
@@ -511,7 +501,7 @@ mod tests {
         let written = install(Widget::Blueprints, &src, &root).unwrap();
         assert_eq!(written.len(), 3);
         assert_eq!(
-            std::fs::read_to_string(root.join("LuaUI/widgets/coilbox_blueprints.lua")).unwrap(),
+            std::fs::read_to_string(root.join("LuaUI/Widgets/coilbox_blueprints.lua")).unwrap(),
             "widget"
         );
         assert_eq!(
@@ -556,6 +546,40 @@ mod tests {
         assert!(root.join("luaui/Widgets/coilbox_blueprints.lua").is_file());
         assert!(!root.join("LuaUI").exists() || cfg!(not(target_os = "linux")));
         assert!(status(Widget::Blueprints, &src, &root).current);
+    }
+
+    /// The engine lists `LuaUI/Widgets/` on disk by that exact spelling. On a
+    /// disk that does not tell case apart there is one folder and nothing to
+    /// choose.
+    #[test]
+    fn install_prefers_the_folders_the_engine_reads() {
+        let src = source("both");
+        // Both orders, because a folder can be listed in either.
+        for (tag, names) in [
+            ("first", ["luaui", "LuaUI"]),
+            ("second", ["LuaUI", "luaui"]),
+        ] {
+            let root = tmp(&format!("root-both-{tag}"));
+            for name in names {
+                std::fs::create_dir_all(root.join(name).join("widgets")).unwrap();
+                std::fs::create_dir_all(root.join(name).join("Widgets")).unwrap();
+            }
+            install(Widget::Blueprints, &src, &root).unwrap();
+            assert!(root.join("LuaUI/Widgets/coilbox_blueprints.lua").is_file());
+            assert!(status(Widget::Blueprints, &src, &root).current);
+        }
+    }
+
+    #[test]
+    fn a_first_install_makes_the_folder_the_engine_reads() {
+        let src = source("fresh");
+        let root = tmp("root-fresh");
+        install(Widget::Blueprints, &src, &root).unwrap();
+        let folders: Vec<_> = std::fs::read_dir(root.join("LuaUI"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert!(folders.iter().any(|name| name == "Widgets"), "{folders:?}");
     }
 
     #[test]
@@ -737,7 +761,7 @@ mod tests {
                 "widgets/coilbox_skeleton.lua"
             ]
         );
-        assert!(root.join("LuaUI/widgets/coilbox_skeleton.lua").is_file());
+        assert!(root.join("LuaUI/Widgets/coilbox_skeleton.lua").is_file());
         assert!(status(Widget::Blueprints, &blueprints, &root).current);
         assert!(status(Widget::Skeleton, &skeleton, &root).current);
         assert!(!root.join("LuaUI/tests").exists());
@@ -763,8 +787,8 @@ mod tests {
         let removed = remove(Widget::Skeleton, &root).unwrap();
         assert_eq!(removed.len(), 2);
         assert!(!root.join("LuaUI/coilbox_skeleton").exists());
-        assert!(!root.join("LuaUI/widgets/coilbox_skeleton.lua").exists());
-        assert!(root.join("LuaUI/widgets/coilbox_blueprints.lua").is_file());
+        assert!(!root.join("LuaUI/Widgets/coilbox_skeleton.lua").exists());
+        assert!(root.join("LuaUI/Widgets/coilbox_blueprints.lua").is_file());
         assert_notice_current(&root);
         assert!(status(Widget::Blueprints, &blueprints, &root).current);
         // The last one out takes the notice with it.
@@ -834,7 +858,7 @@ mod tests {
             vec!["coilbox_save/save.lua", "widgets/coilbox_save.lua"]
         );
         assert_eq!(
-            std::fs::read_to_string(root.join("LuaUI/widgets/coilbox_save.lua")).unwrap(),
+            std::fs::read_to_string(root.join("LuaUI/Widgets/coilbox_save.lua")).unwrap(),
             "save"
         );
         assert!(!root.join("LuaUI/tests").exists());
