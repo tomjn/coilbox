@@ -1878,15 +1878,19 @@ export function useKeybinds(configDir?: string) {
       if (!configDir) return t`No engine config directory to write to.`;
       const mine = latest.current;
       try {
-        const res = await contentKeybindsWrite({ configDir, text });
+        const res = await contentKeybindsWrite({
+          configDir,
+          text,
+          previous: data?.exists ? data.text : null,
+        });
         if (mine === latest.current)
-          setData({ path: res.path, exists: true, text, ours: true });
+          setData({ path: res.path, exists: true, text: res.text, ours: true });
         return null;
       } catch (e) {
         return describeError(e);
       }
     },
-    [configDir],
+    [configDir, data],
   );
 
   useEffect(() => {
