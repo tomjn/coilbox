@@ -17,6 +17,8 @@ const LINKED: SavedKeymap = {
 
 const h = vi.hoisted(() => ({
   file: null as unknown,
+  code: "a-code" as string | null,
+  gameText: null as string | null,
   shown: null as Keymap | null,
 }));
 
@@ -32,11 +34,13 @@ vi.mock("../config", () => ({
   useUnitsyncEngineConfig: () => ({ data: null }),
   useUnitsyncScan: () => ({ data: null, error: null, loading: false }),
   useUnitsyncGameHeaders: () => ({ headers: {} }),
-  useUnitsyncArchiveFile: () => ({ data: null }),
+  useUnitsyncArchiveFile: () => ({
+    data: h.gameText === null ? null : { kind: "text", text: h.gameText },
+  }),
   useKeybinds: () => ({ data: h.file, error: null, write: vi.fn() }),
 }));
 vi.mock("../../deeplink/useImportParam", () => ({
-  useImportParam: () => ({ code: "a-code" }),
+  useImportParam: () => ({ code: h.code }),
 }));
 vi.mock("../../play/drafts", () => ({
   useSkirmishDraft: () => [{ gameName: "" }],
@@ -97,5 +101,27 @@ describe("KeybindsSection opened from a keymap link", () => {
     rerender(page());
     expect(actions()).toContain("linkedaction");
     expect(actions()).not.toContain("fileaction");
+  });
+});
+
+describe("KeybindsSection with a game that has its own keys", () => {
+  const file = (exists: boolean) => ({
+    path: "/data/uikeys.txt",
+    exists,
+    ours: false,
+    text: "",
+  });
+
+  it("shows the game's keys only when the player has no file", () => {
+    h.code = null;
+    h.gameText = "unbindall\nbind g gameonly\n";
+    h.file = file(false);
+    const { rerender } = render(page());
+    expect(actions()).toContain("gameonly");
+
+    h.file = file(true);
+    rerender(page());
+    expect(actions()).not.toContain("gameonly");
+    expect(actions()).toContain("toggleoverview");
   });
 });

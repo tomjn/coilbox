@@ -9277,10 +9277,6 @@ msgstr "About the engine log"
 msgid "About the frame rate"
 msgstr "About the frame rate"
 
-#: src/content/pages/KeybindsSection.tsx
-msgid "About the game's bindings"
-msgstr "About the game's bindings"
-
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "About the hub address"
 msgstr "About the hub address"
@@ -46239,10 +46235,6 @@ msgstr "The game's files already hold every change, so nothing was written."
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "The game's own"
 msgstr "The game's own"
-
-#: src/content/pages/KeybindsSection.tsx
-msgid "The game's own bindings are the starting point. The engine reads uikeys.txt instead of them, so saving writes the game's bindings into the file along with your changes."
-msgstr "The game's own bindings are the starting point. The engine reads uikeys.txt instead of them, so saving writes the game's bindings into the file along with your changes."
 
 #: src/scenario/pages/components/teams.ts
 msgid "The game's own start"

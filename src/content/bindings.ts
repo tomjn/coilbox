@@ -3236,8 +3236,10 @@ export const contentWidgetRestore = defineCommand<
  * copies it to `uikeys.txt.bak`, reported as `backedUp`.
  */
 export const contentKeybindsWrite = defineCommand<
-  { configDir: string; text: string },
-  { path: string; backedUp: boolean }
+  // `previous` is the text that was read, or null when there was no file. The
+  // write is refused when the file no longer matches it.
+  { configDir: string; text: string; previous: string | null },
+  { path: string; text: string; backedUp: boolean }
 >("coilbox-content", "content_keybinds_write");
 
 /** One saved keymap for a content root. `json` is a serialised `SavedKeymap`. */
