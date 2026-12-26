@@ -7,12 +7,15 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { SavedKeymap } from "../keymap";
 
 const REASON = "no space left on device";
 
 const h = vi.hoisted(() => ({
   scan: { data: null as unknown, error: null as string | null, loading: false },
   offered: [] as { name: string }[],
+  file: { data: null as unknown, error: null as string | null },
+  code: null as string | null,
 }));
 
 vi.mock("../config", () => ({
@@ -28,10 +31,10 @@ vi.mock("../config", () => ({
   useUnitsyncScan: () => ({ ...h.scan, run: vi.fn() }),
   useUnitsyncGameHeaders: () => ({ headers: {} }),
   useUnitsyncArchiveFile: () => ({ data: null }),
-  useKeybinds: () => ({ data: null, error: null, write: vi.fn() }),
+  useKeybinds: () => ({ ...h.file, write: vi.fn() }),
 }));
 vi.mock("../../deeplink/useImportParam", () => ({
-  useImportParam: () => ({ code: null }),
+  useImportParam: () => ({ code: h.code }),
 }));
 vi.mock("../../play/drafts", () => ({
   useSkirmishDraft: () => [{ gameName: "" }],
@@ -52,7 +55,14 @@ vi.mock("./components/KeyBindingEditor", () => ({
 }));
 vi.mock("./components/KeymapsPanel", () => ({
   KeymapsPanel: () => null,
-  applyContainerText: () => null,
+  applyContainerText: (_: string, onApply: (k: SavedKeymap) => void) => {
+    onApply({
+      bindings: [{ keys: "q", action: "linked" }],
+      fakeMeta: null,
+      keysyms: [],
+    });
+    return null;
+  },
 }));
 
 import KeybindsSection from "./KeybindsSection";
@@ -105,5 +115,39 @@ describe("KeybindsSection with a failed scan", () => {
     };
     renderSection();
     expect(h.offered.map((g) => g.name)).toEqual(["Real Game"]);
+  });
+});
+
+describe("KeybindsSection saving", () => {
+  const save = () =>
+    screen.getByRole<HTMLButtonElement>("button", {
+      name: "Save to uikeys.txt",
+    });
+
+  // The linked keymap is a change, so only the state of the file can hold the
+  // button back.
+  it("waits until the file has been read", () => {
+    h.code = "a-code";
+    h.file = { data: null, error: null };
+    renderSection();
+    expect(save().disabled).toBe(true);
+  });
+
+  it("stays off when the file could not be read", () => {
+    h.code = "a-code";
+    h.file = { data: null, error: "could not read uikeys.txt" };
+    renderSection();
+    expect(screen.getByText(/could not read uikeys.txt/)).toBeTruthy();
+    expect(save().disabled).toBe(true);
+  });
+
+  it("is on once there is a file to change", () => {
+    h.code = "a-code";
+    h.file = {
+      data: { path: "/data/uikeys.txt", exists: false, text: "", ours: false },
+      error: null,
+    };
+    renderSection();
+    expect(save().disabled).toBe(false);
   });
 });

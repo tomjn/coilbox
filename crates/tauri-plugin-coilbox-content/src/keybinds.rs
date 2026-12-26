@@ -5,6 +5,7 @@
 //! archive never loads. So a write here replaces the player's whole keymap, and
 //! the first write over a file coilbox did not author keeps a `.bak` beside it.
 
+use coilbox_tdf::Encoding;
 use picoframe_core::CliResult;
 use serde::Serialize;
 use serde_json::json;
@@ -37,15 +38,37 @@ pub struct WriteResult {
     pub backed_up: bool,
 }
 
-pub fn read(config_dir: &str) -> ReadResult {
+/// The file's text and its encoding, or `None` when there is no file.
+///
+/// Every other failure is an error. Showing it as an empty file would have the
+/// next save replace the player's bindings with the defaults.
+fn read_existing(path: &Path) -> Result<Option<(String, Encoding)>, String> {
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("could not read {}: {e}", path.display())),
+    };
+    // UTF-16, which Notepad calls Unicode. The engine cannot read it either.
+    if bytes.contains(&0) {
+        return Err(format!(
+            "could not read {}: it is not saved as plain text. Save it again as UTF-8",
+            path.display()
+        ));
+    }
+    Ok(Some(coilbox_tdf::decode(&bytes)))
+}
+
+pub fn read(config_dir: &str) -> Result<ReadResult, String> {
     let path = Path::new(config_dir).join(FILENAME);
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
-    ReadResult {
+    let existing = read_existing(&path)?;
+    let exists = existing.is_some();
+    let text = existing.map(|(text, _)| text).unwrap_or_default();
+    Ok(ReadResult {
         path: path.to_string_lossy().to_string(),
-        exists: path.is_file(),
+        exists,
         ours: text.starts_with(COILBOX_HEADER),
         text,
-    }
+    })
 }
 
 pub fn write(config_dir: &str, text: &str) -> Result<WriteResult, String> {
@@ -54,15 +77,27 @@ pub fn write(config_dir: &str, text: &str) -> Result<WriteResult, String> {
     let path = dir.join(FILENAME);
     let backup = dir.join(BACKUP);
 
+    let existing = read_existing(&path)?;
+    // Written in the encoding it was read in, so an accented letter in a
+    // binding keeps its byte.
+    let encoding = existing.as_ref().map_or(Encoding::Utf8, |(_, e)| *e);
+    let bytes = encoding.encode(text).ok_or_else(|| {
+        format!(
+            "{} is not saved as UTF-8, and these keybinds have a character it cannot hold. \
+             Save the file again as UTF-8 first",
+            path.display()
+        )
+    })?;
+
     // Only the player's own file is worth keeping, and only the first time: a
     // later backup would be a copy of something coilbox wrote.
-    let existing = std::fs::read_to_string(&path).unwrap_or_default();
-    let backed_up = path.is_file() && !existing.starts_with(COILBOX_HEADER) && !backup.exists();
+    let backed_up =
+        existing.is_some_and(|(old, _)| !old.starts_with(COILBOX_HEADER)) && !backup.exists();
     if backed_up {
         std::fs::copy(&path, &backup).map_err(|e| format!("back up {}: {e}", path.display()))?;
     }
 
-    std::fs::write(&path, text).map_err(|e| format!("write {}: {e}", path.display()))?;
+    std::fs::write(&path, bytes).map_err(|e| format!("write {}: {e}", path.display()))?;
     Ok(WriteResult {
         path: path.to_string_lossy().to_string(),
         backed_up,
@@ -171,7 +206,8 @@ fn keymaps_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
 pub(crate) async fn content_keybinds_read(config_dir: String) -> CliResult {
     let res = tauri::async_runtime::spawn_blocking(move || read(&config_dir)).await;
     match res {
-        Ok(r) => CliResult::ok(json!(r)),
+        Ok(Ok(r)) => CliResult::ok(json!(r)),
+        Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("read keybinds task failed: {e}")),
     }
 }
@@ -263,7 +299,7 @@ mod tests {
     #[test]
     fn read_reports_a_missing_file() {
         let dir = tmp("missing");
-        let res = read(dir.to_string_lossy().as_ref());
+        let res = read(dir.to_string_lossy().as_ref()).unwrap();
         assert!(!res.exists);
         assert_eq!(res.text, "");
         assert!(res.path.ends_with("uikeys.txt"));
@@ -273,9 +309,71 @@ mod tests {
     fn read_returns_the_text() {
         let dir = tmp("text");
         std::fs::write(dir.join("uikeys.txt"), b"bind a chat\n").unwrap();
-        let res = read(dir.to_string_lossy().as_ref());
+        let res = read(dir.to_string_lossy().as_ref()).unwrap();
         assert!(res.exists);
         assert_eq!(res.text, "bind a chat\n");
+    }
+
+    #[test]
+    fn read_shows_the_bindings_of_a_latin1_file() {
+        let dir = tmp("latin1-read");
+        std::fs::write(dir.join("uikeys.txt"), b"// caf\xe9\nbind a chat\n").unwrap();
+        let res = read(dir.to_string_lossy().as_ref()).unwrap();
+        assert!(res.text.contains("bind a chat"), "{:?}", res.text);
+    }
+
+    #[test]
+    fn a_latin1_file_keeps_its_bytes_through_a_save() {
+        let dir = tmp("latin1-write");
+        let d = dir.to_string_lossy().to_string();
+        let old = b"bind a say caf\xe9\n";
+        std::fs::write(dir.join("uikeys.txt"), old).unwrap();
+
+        let text = format!("{COILBOX_HEADER}\n{}", read(&d).unwrap().text);
+        assert!(write(&d, &text).unwrap().backed_up);
+        assert_eq!(
+            std::fs::read(dir.join("uikeys.txt")).unwrap(),
+            b"// Written by coilbox\nbind a say caf\xe9\n"
+        );
+        assert_eq!(std::fs::read(dir.join("uikeys.txt.bak")).unwrap(), old);
+
+        // A character the file has no byte for is refused, not swapped.
+        assert!(write(&d, "bind a say \u{4f60}\n").is_err());
+        assert!(std::fs::read(dir.join("uikeys.txt"))
+            .unwrap()
+            .ends_with(b"caf\xe9\n"));
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_read_is_an_error_and_is_left_alone() {
+        let dir = tmp("utf16");
+        let d = dir.to_string_lossy().to_string();
+        let old = b"\xff\xfeb\0i\0n\0d\0";
+        std::fs::write(dir.join("uikeys.txt"), old).unwrap();
+        assert!(read(&d).is_err());
+        assert!(write(&d, "// Written by coilbox\n").is_err());
+        assert_eq!(std::fs::read(dir.join("uikeys.txt")).unwrap(), old);
+        assert!(!dir.join("uikeys.txt.bak").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_without_read_permission_is_an_error_and_is_left_alone() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tmp("unreadable");
+        let d = dir.to_string_lossy().to_string();
+        let path = dir.join("uikeys.txt");
+        std::fs::write(&path, b"bind a chat\n").unwrap();
+        // Write only, so nothing but the check stands in the way of the write.
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o200)).unwrap();
+        // Root can read any file, and then there is nothing to test.
+        if std::fs::read(&path).is_ok() {
+            return;
+        }
+        assert!(read(&d).is_err());
+        assert!(write(&d, "// Written by coilbox\n").is_err());
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"bind a chat\n");
     }
 
     #[test]

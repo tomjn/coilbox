@@ -58,6 +58,10 @@ describe("keysets", () => {
     expect(normaliseKeys("")).toBeNull();
   });
 
+  it("leaves characters outside ASCII as the file has them", () => {
+    expect(normaliseKeys("SHIFT+\u00c3\u00b6")).toBe("Shift+\u00c3\u00b6");
+  });
+
   it("formats what it parsed", () => {
     const ks = parseKeySet("s+f5");
     expect(ks).not.toBeNull();
@@ -99,6 +103,11 @@ describe("bind", () => {
     expect(s.bindings[0]?.action).toBe(
       "select AllMap+_Builder_Idle+_ClearSelection_SelectOne+",
     );
+  });
+
+  it("keeps a no-break space, which the engine does not count as space", () => {
+    const s = run("bind a say voil\u00c3\u00a0\t\n");
+    expect(s.bindings[0]?.action).toBe("say voil\u00c3\u00a0");
   });
 
   it("skips a bind whose key does not parse", () => {

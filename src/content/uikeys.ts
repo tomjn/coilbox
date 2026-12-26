@@ -87,8 +87,21 @@ const STATEFUL = new Set([
   "moverotate",
 ]);
 
+/**
+ * Trim and lowercase the way the engine does, which knows only ASCII. The full
+ * Unicode versions also change characters that came from a file that is not
+ * UTF-8, and saving would then write other bytes than the player had.
+ */
+function trimAscii(s: string): string {
+  return s.replace(/^[ \t]+|[ \t]+$/g, "");
+}
+
+function lowerAscii(s: string): string {
+  return s.replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
+
 export function parseKeySet(token: string): KeySet | null {
-  let s = token.trim().toLowerCase();
+  let s = lowerAscii(trimAscii(token));
   const ks: KeySet = {
     any: false,
     alt: false,
@@ -195,11 +208,11 @@ export function emptyState(): UikeysState {
 
 export function parseUikeys(text: string): UikeysLine[] {
   return text.split(/\r?\n/).map((raw) => {
-    const clean = (raw.split("//")[0] ?? "").trim();
+    const clean = trimAscii(raw.split("//")[0] ?? "");
     if (!clean) return { raw, command: "", args: [] };
     // The engine tokenises to at most three parts, the last being the remainder
     // of the line with its spacing, so `bind a say hello world` keeps its words.
-    const m = /^(\S+)(?:\s+(\S+)(?:\s+(.*))?)?$/.exec(clean);
+    const m = /^([^ \t]+)(?:[ \t]+([^ \t]+)(?:[ \t]+(.*))?)?$/.exec(clean);
     if (!m) return { raw, command: "", args: [] };
     const args = [m[2], m[3]].filter((a): a is string => a !== undefined);
     return { raw: clean, command: (m[1] ?? "").toLowerCase(), args };

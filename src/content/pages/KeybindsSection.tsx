@@ -333,7 +333,13 @@ export default function KeybindsSection() {
           >
             <Trans>Revert</Trans>
           </Button>
-          <Button size="sm" disabled={!dirty || saving} onClick={onSave}>
+          {/* Until the file has been read, saving would replace bindings the
+              page does not show. */}
+          <Button
+            size="sm"
+            disabled={!dirty || saving || !file.data}
+            onClick={onSave}
+          >
             {saving ? t`Saving...` : t`Save to uikeys.txt`}
           </Button>
         </div>

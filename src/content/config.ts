@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -1846,19 +1847,28 @@ export function useKeybinds(configDir?: string) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Which read is the latest, so a slow one for another engine's folder cannot
+  // put that folder's keybinds under this one.
+  const latest = useRef(0);
+
   const reload = useCallback(async () => {
+    latest.current += 1;
+    const mine = latest.current;
+    // Nothing from another folder, or from before a failed read, is kept.
+    setData(null);
+    setError(null);
     if (!configDir) {
-      setData(null);
+      setLoading(false);
       return;
     }
     setLoading(true);
-    setError(null);
     try {
-      setData(await contentKeybindsRead({ configDir }));
+      const file = await contentKeybindsRead({ configDir });
+      if (mine === latest.current) setData(file);
     } catch (e) {
-      setError(describeError(e));
+      if (mine === latest.current) setError(describeError(e));
     } finally {
-      setLoading(false);
+      if (mine === latest.current) setLoading(false);
     }
   }, [configDir]);
 
@@ -1866,9 +1876,11 @@ export function useKeybinds(configDir?: string) {
   const write = useCallback(
     async (text: string): Promise<string | null> => {
       if (!configDir) return t`No engine config directory to write to.`;
+      const mine = latest.current;
       try {
         const res = await contentKeybindsWrite({ configDir, text });
-        setData({ path: res.path, exists: true, text, ours: true });
+        if (mine === latest.current)
+          setData({ path: res.path, exists: true, text, ours: true });
         return null;
       } catch (e) {
         return describeError(e);
