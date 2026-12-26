@@ -858,7 +858,7 @@ export default function ScenarioEditPage() {
         />
         <DialoguePanel
           scenario={scenario}
-          onChange={(next) => apply(next)}
+          onChange={(edit) => apply(edit)}
           onUndo={undo}
           issues={missionIssues}
         />
