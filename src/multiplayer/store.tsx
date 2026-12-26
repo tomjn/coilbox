@@ -208,6 +208,35 @@ export function serverHostFromKey(serverKey: string): string {
   return hostOfKey(serverKey);
 }
 
+/**
+ * How to open the connection `serverKey` again, for one this window did not
+ * open itself (issue #6834), or null when its server is no longer in `servers`.
+ * Pure.
+ *
+ * The host is taken from the key as it is written there. `serverForKey` also
+ * finds a server saved under another spelling of the host, and a connect to
+ * that spelling would have a key of its own, beside the one that dropped.
+ */
+function reconnectContextFor(
+  serverKey: string,
+  /** The key of the connection that is a room, or "". */
+  roomKey: string,
+  servers: LobbyServer[],
+): ConnectionRuntime["reconnectCtx"] {
+  const username = usernameFromKey(serverKey);
+  const address = serverKey.slice(username.length + 1);
+  const colon = address.lastIndexOf(":");
+  const host = address.slice(0, colon);
+  if (serverKey === roomKey) {
+    const port = Number(address.slice(colon + 1));
+    return { server: directServer(port, host), username, direct: true };
+  }
+  const server = serverForKey(serverKey, servers);
+  return server
+    ? { server: { ...server, host }, username, direct: false }
+    : null;
+}
+
 /** A connection that stands in the way of another, for `connectBlockedReason`. */
 export interface OpenConnection {
   serverKey: string;
@@ -2054,6 +2083,14 @@ export function MultiplayerProvider({
         forgetJoinKey(serverKey);
         return;
       }
+      // A connection picked up after a reload has had no connect in this window.
+      // Filled in here rather than at the reattach, because settings can load
+      // after that, and they say which connection is the room.
+      rt.reconnectCtx ??= reconnectContextFor(
+        serverKey,
+        roomKeyRef.current,
+        allServers(bootRef.current.custom),
+      );
       // A room is one running process, not an address worth retrying: once it
       // has told us why it ended (a stop, and later a kick), reconnecting would
       // dial whatever else has since taken that address and port, and land us
@@ -2067,6 +2104,9 @@ export function MultiplayerProvider({
       }
       if (!autoRejoinRef.current || !rt.loggedIn || !rt.reconnectCtx) {
         forgetJoinKey(serverKey);
+        // Its server was removed from the list, so there is nothing to dial.
+        if (autoRejoinRef.current && rt.loggedIn)
+          void notify({ title: t`Connection lost` });
         return;
       }
       const st = rt.state;
