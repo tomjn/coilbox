@@ -938,10 +938,7 @@ echo "{{\"event\":\"screen\",\"seq\":1,\"frame\":0,\"tick\":0,\"name\":\"$*\"}}"
 
         let other = dir.program("other", &format!("{HELLO}\nexit 0"));
         let refused = run_blocking(&other, &[], "second", &reg, |_| {});
-        assert_eq!(
-            refused.unwrap_err(),
-            "A game is already running."
-        );
+        assert_eq!(refused.unwrap_err(), "A game is already running.");
 
         assert!(cancel(&reg, "first"));
         assert!(first.join().unwrap().unwrap().is_none());
