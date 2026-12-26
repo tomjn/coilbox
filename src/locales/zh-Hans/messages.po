@@ -3240,6 +3240,10 @@ msgstr "{far, plural, other {{way} # 格}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -30777,6 +30781,10 @@ msgstr "编译任务时发现的问题，如有修复方法也会一并给出。
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "它会为每个程序添加一条 Windows Defender 防火墙规则，只允许该程序的入站连接。Windows 会要求你以管理员身份确认一次，如果你拒绝，coilbox 不会做任何更改。"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
+
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
 msgid "It asks the hub what it already knows first, so most of a library costs nothing to check. Reading the rest takes a while on a large collection."
@@ -33917,6 +33925,10 @@ msgstr "地图未安装。点击下载。"
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 msgid "Map of {mapName}"
+msgstr ""
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
@@ -47165,6 +47177,10 @@ msgstr "受限对局"
 msgid "Restricted battle — {summary}"
 msgstr "受限对局 — {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -52330,6 +52346,10 @@ msgstr ""
 #, fuzzy
 msgid "Start anyway"
 msgstr "仍然开始"
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx

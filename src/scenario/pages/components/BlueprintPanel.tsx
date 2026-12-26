@@ -516,9 +516,9 @@ export function BlueprintPanel({
                           // game, so the tools are offered here whatever the
                           // game's builders can do (issue #4799).
                           terrainTools="mission"
-                          onChange={(next) => {
+                          onChange={(next, from) => {
                             onChange((current) =>
-                              replaceBlueprint(current, next),
+                              replaceBlueprint(current, next, from),
                             );
                             if (
                               next.buildings.length === 0 &&

@@ -347,6 +347,170 @@ describe("a layout two bases share", () => {
   });
 });
 
+/**
+ * Issue #6771. A base's ids and queues are read by position, so an edit that
+ * moves the buildings of a layout several bases use has to move every one of
+ * those bases' lists.
+ */
+describe("what each base says about its buildings", () => {
+  const roles = (id: string) => [
+    {},
+    { id: `${id}-lab`, queue: [`${id}-unit`], repeat: true },
+    { id: `${id}-wind` },
+  ];
+
+  /** Two bases on one layout of a solar, a factory and a wind generator, each
+   *  with its own ids and queue on the last two. */
+  function two(): Scenario {
+    return {
+      ...newScenario("test"),
+      blueprints: [
+        {
+          id: "bp1",
+          name: "The keep",
+          buildings: [
+            { def: "armsolar", offset: { x: 0, z: 0 }, facing: 0 },
+            { def: "armlab", offset: { x: 128, z: 0 }, facing: 0 },
+            { def: "armwin", offset: { x: 256, z: 0 }, facing: 0 },
+          ],
+        },
+      ],
+      bases: [
+        { ...structuredClone(base), buildings: roles("b1") },
+        { ...structuredClone(base), id: "b2", buildings: roles("b2") },
+      ],
+    };
+  }
+
+  /** Each building's def with the id and queue that go with it. */
+  const named = (doc: Scenario, id: string) =>
+    buildingsOf(doc, id).map((b) => [b.def, b.id, b.queue?.[0]]);
+  const SOLAR = ["armsolar", undefined, undefined];
+  const lab = (id: string) => ["armlab", `${id}-lab`, `${id}-unit`];
+  const wind = (id: string) => ["armwin", `${id}-wind`, undefined];
+
+  it("stays on its building in every base when a shared one is deleted", () => {
+    const next = removeBuilding(two(), "b1", 0, "shared");
+    expect(named(next, "b1")).toEqual([lab("b1"), wind("b1")]);
+    expect(named(next, "b2")).toEqual([lab("b2"), wind("b2")]);
+  });
+
+  it("goes with the building that was deleted, in every base", () => {
+    const next = removeBuilding(two(), "b1", 1, "shared");
+    expect(named(next, "b1")).toEqual([SOLAR, wind("b1")]);
+    expect(named(next, "b2")).toEqual([SOLAR, wind("b2")]);
+  });
+
+  it("stays on its building in every base when the shared order changes", () => {
+    const next = moveBuilding(two(), "b1", 0, 1, "shared");
+    expect(named(next, "b1")).toEqual([lab("b1"), SOLAR, wind("b1")]);
+    expect(named(next, "b2")).toEqual([lab("b2"), SOLAR, wind("b2")]);
+  });
+
+  it("leaves the other base alone when only one base is edited", () => {
+    const doc = two();
+    const removed = removeBuilding(doc, "b1", 0);
+    expect(named(removed, "b1")).toEqual([lab("b1"), wind("b1")]);
+    expect(removed.bases[1]).toBe(doc.bases[1]);
+    const moved = moveBuilding(doc, "b1", 0, 1);
+    expect(named(moved, "b1")).toEqual([lab("b1"), SOLAR, wind("b1")]);
+    expect(moved.bases[1]).toBe(doc.bases[1]);
+  });
+
+  it("leaves a base placed from another layout alone", () => {
+    const doc = two();
+    doc.blueprints.push({ ...structuredClone(doc.blueprints[0]), id: "bp2" });
+    doc.bases.push({
+      ...structuredClone(base),
+      id: "b3",
+      blueprint: "bp2",
+      buildings: roles("b3"),
+    });
+    const next = removeBuilding(doc, "b1", 0, "shared");
+    expect(next.bases[2]).toBe(doc.bases[2]);
+  });
+
+  it("moves past the end of a list that stops short", () => {
+    const doc = two();
+    doc.bases[1].buildings = roles("b2").slice(0, 2);
+    const next = moveBuilding(doc, "b1", 1, 1, "shared");
+    expect(named(next, "b2")).toEqual([
+      SOLAR,
+      ["armwin", undefined, undefined],
+      lab("b2"),
+    ]);
+  });
+
+  it("keeps a base that says nothing the same object", () => {
+    const doc = two();
+    doc.bases[1].buildings = [];
+    expect(moveBuilding(doc, "b1", 0, 1, "shared").bases[1]).toBe(doc.bases[1]);
+  });
+
+  describe("when the layout is edited on its own", () => {
+    const replaced = (from: (number | undefined)[] | undefined) => {
+      const doc = two();
+      const old = doc.blueprints[0].buildings;
+      const buildings = (from ?? [0, 1, 2]).map((at) =>
+        at === undefined
+          ? { def: "armllt", offset: { x: 512, z: 0 }, facing: 0 as const }
+          : old[at],
+      );
+      const next = replaceBlueprint(
+        doc,
+        { ...doc.blueprints[0], buildings },
+        from,
+      );
+      return { doc, next };
+    };
+
+    it("follows a deleted, a moved and an added building in every base", () => {
+      for (const id of ["b1", "b2"]) {
+        expect(named(replaced([1, 2]).next, id)).toEqual([lab(id), wind(id)]);
+        expect(named(replaced([1, 0, 2]).next, id)).toEqual([
+          lab(id),
+          SOLAR,
+          wind(id),
+        ]);
+        expect(named(replaced([0, 1, 2, undefined]).next, id)).toEqual([
+          SOLAR,
+          lab(id),
+          wind(id),
+          ["armllt", undefined, undefined],
+        ]);
+      }
+    });
+
+    it("keeps every base the same object when no building moved", () => {
+      for (const from of [undefined, [0, 1, 2], [0, 1, 2, undefined]]) {
+        const { doc, next } = replaced(from);
+        expect(next.bases[0]).toBe(doc.bases[0]);
+        expect(next.bases[1]).toBe(doc.bases[1]);
+      }
+    });
+
+    it("forgets every building when only terrain steps are left", () => {
+      const doc = two();
+      const wall = {
+        kind: "raise" as const,
+        shape: "wall" as const,
+        points: [
+          { x: 0, z: 0 },
+          { x: 32, z: 0 },
+        ],
+        height: 16,
+        before: 0,
+      };
+      const next = replaceBlueprint(
+        doc,
+        { ...doc.blueprints[0], buildings: [], terrain: [wall] },
+        [],
+      );
+      expect(next.bases.map((b) => b.buildings)).toEqual([[], []]);
+    });
+  });
+});
+
 describe("a layout nothing places", () => {
   /** The document as it is left after the last base placed from a layout goes,
    *  which is what an author has while they think about where to put it back. */

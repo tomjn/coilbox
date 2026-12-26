@@ -3240,6 +3240,10 @@ msgstr "{far, plural, other {# マス（{way}）}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -30777,6 +30781,10 @@ msgstr "ミッションのコンパイル中に見つかった問題と、可能
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "プログラムごとに Windows Defender ファイアウォールの規則を 1 つ追加し、そのプログラムへの受信接続だけを許可します。Windows から管理者として一度だけ確認を求められ、拒否した場合 coilbox は何も変更しません。"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
+
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
 msgid "It asks the hub what it already knows first, so most of a library costs nothing to check. Reading the rest takes a while on a large collection."
@@ -33917,6 +33925,10 @@ msgstr "マップが未インストールです。クリックしてダウンロ
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 msgid "Map of {mapName}"
+msgstr ""
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
@@ -47165,6 +47177,10 @@ msgstr "制限付きの試合"
 msgid "Restricted battle — {summary}"
 msgstr "制限付きの試合 — {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -52330,6 +52346,10 @@ msgstr ""
 #, fuzzy
 msgid "Start anyway"
 msgstr "それでも開始"
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx

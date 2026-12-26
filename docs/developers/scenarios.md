@@ -55,7 +55,7 @@ Campaign missions have the same setting. A mission made from a scenario starts w
 
 ### Set the game and map
 
-A new scenario has no game and no map, and the editor cannot draw anything until it does. Press **Set up from preset** and pick a saved singleplayer preset. That copies the whole setup in: game, map, participants, start position type and mod options.
+A new scenario has no game and no map, and the editor cannot draw anything until it does. Press **Set up from preset** and pick a saved singleplayer preset. That copies the whole setup in: game, map, participants, start position type, start boxes, map options, mod options and restrictions.
 
 So the fastest start is to go to **Play > Singleplayer** first, configure the game, map, teams and AI you want, and save it as a preset. Picking a preset again later, with **Change setup**, replaces the setup and clears the per-team settings, because those are keyed to the participants the old preset had.
 

@@ -2734,6 +2734,10 @@ msgstr "{far, plural, one {# square {way}} other {# squares {way}}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr "{featureCount, plural, one {# feature} other {# features}}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr "{features, plural, one {# feature} other {# features}}"
+
 #: src/workshop/compatibility.ts
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
 msgstr "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -25668,6 +25672,10 @@ msgstr "Issues found while compiling the mission, with a fix where one exists."
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr "It also replaces the {others}."
+
 #: src/hub/pages/components/MapCatalogControl.tsx
 msgid "It asks the hub what it already knows first, so most of a library costs nothing to check. Reading the rest takes a while on a large collection."
 msgstr "It asks the hub what it already knows first, so most of a library costs nothing to check. Reading the rest takes a while on a large collection."
@@ -28283,6 +28291,10 @@ msgstr "Map not installed. Click to download."
 #: src/content/pages/components/ReplayMapHeat.tsx
 msgid "Map of {mapName}"
 msgstr "Map of {mapName}"
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
+msgstr "map options"
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
@@ -39331,6 +39343,10 @@ msgstr "Restricted battle"
 msgid "Restricted battle — {summary}"
 msgstr "Restricted battle — {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr "restrictions"
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr "Restyles Coilbox with its own CSS"
@@ -43657,6 +43673,10 @@ msgstr "Start an operation"
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 msgid "Start anyway"
 msgstr "Start anyway"
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr "start boxes"
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
