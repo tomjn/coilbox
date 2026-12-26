@@ -1102,7 +1102,9 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
     }
     // A rename leaves the old file behind, defining the old name.
     if let Some(old) = edited.filter(|d| d.name != name) {
-        project_files::remove(root, &root.join(&old.file))?;
+        // `Raw::file` always spells the folder `features`, whatever is on disk.
+        let below = old.file.strip_prefix("features/").unwrap_or(&old.file);
+        project_files::remove(root, &features.join(below))?;
     }
     Ok(name)
 }
@@ -1304,6 +1306,34 @@ mod tests {
                 ..Keys::default()
             }
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_feature_is_renamed_in_a_folder_spelled_with_a_capital() {
+        let dir = dir("capital");
+        let map = dir.join("map");
+        std::fs::create_dir_all(map.join("Features")).unwrap();
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        // A file keeps its own spelling too.
+        std::fs::rename(
+            map.join("Features/my_rock.lua"),
+            map.join("Features/My_Rock.lua"),
+        )
+        .unwrap();
+        request.replaces = Some("my_rock".into());
+        request.name = "old_stone".into();
+        save(&map, &request, &[]).unwrap();
+        let files: Vec<_> = std::fs::read_dir(map.join("Features"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert_eq!(files, ["old_stone.lua"]);
+        let (all, errors) = definitions(&map);
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].name, "old_stone");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
