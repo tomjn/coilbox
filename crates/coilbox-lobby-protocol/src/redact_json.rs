@@ -101,6 +101,95 @@ fn skip_spaces(line: &str, from: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
+    /// Fields whose names sound secret and are not, each with the reason.
+    const NOT_SECRET: [(&str, &str); 3] = [
+        (
+            "ChallengeToken",
+            "the server's question, which is no use without the key that answers it",
+        ),
+        ("gameArchiveHash", "the checksum of a public download"),
+        ("mapArchiveHash", "the checksum of a public download"),
+    ];
+
+    /// The members a vendored Zero-K file declares that can be on the wire. A
+    /// const or a static never is.
+    fn csharp_members(source: &str) -> impl Iterator<Item = String> + '_ {
+        source.lines().filter_map(|line| {
+            let declared = line.trim().strip_prefix("public ")?;
+            if declared.starts_with("const ") || declared.starts_with("static ") {
+                return None;
+            }
+            let declared = declared.split(['{', ';', '=']).next()?.trim();
+            if declared.contains('(') {
+                return None;
+            }
+            declared.split_whitespace().last().map(str::to_owned)
+        })
+    }
+
+    fn json_keys(value: &serde_json::Value, keys: &mut BTreeSet<String>) {
+        match value {
+            serde_json::Value::Object(fields) => {
+                for (key, value) in fields {
+                    keys.insert(key.clone());
+                    json_keys(value, keys);
+                }
+            }
+            serde_json::Value::Array(items) => {
+                items.iter().for_each(|item| json_keys(item, keys));
+            }
+            _ => {}
+        }
+    }
+
+    /// A refresh of either protocol can bring a new field, and this is what says
+    /// that somebody has to decide whether the console may show it.
+    #[test]
+    fn every_field_that_sounds_secret_is_hidden_or_known_not_to_be() {
+        let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let read = |path: &Path| {
+            std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+        };
+        let mut names = BTreeSet::new();
+
+        let upstream = crates.join("coilbox-zerok-protocol/upstream");
+        for source in read(&upstream.join("sources.txt")).lines().map(str::trim) {
+            if source.ends_with(".cs") && !source.starts_with('#') {
+                names.extend(csharp_members(&read(&upstream.join(source))));
+            }
+        }
+        let schema = read(&crates.join("coilbox-tachyon-protocol/schema/compiled.json"));
+        json_keys(
+            &serde_json::from_str(&schema).expect("the schema is JSON"),
+            &mut names,
+        );
+
+        let decided: Vec<&str> = SECRET_FIELDS
+            .into_iter()
+            .chain(NOT_SECRET.map(|(name, _)| name))
+            .collect();
+        // This also proves that the files above were read.
+        for name in &decided {
+            assert!(names.contains(*name), "neither protocol has {name}");
+        }
+        let undecided: Vec<&String> = names
+            .iter()
+            .filter(|name| {
+                let lower = name.to_ascii_lowercase();
+                ["password", "token", "hash"]
+                    .iter()
+                    .any(|word| lower.contains(word))
+            })
+            .filter(|name| !decided.iter().any(|known| known.eq_ignore_ascii_case(name)))
+            .collect();
+        assert!(
+            undecided.is_empty(),
+            "add each of these to SECRET_FIELDS or to NOT_SECRET: {undecided:?}"
+        );
+    }
 
     #[test]
     fn every_secret_field_is_hidden_and_the_rest_keeps_its_order() {
