@@ -251,6 +251,7 @@ import { usePoseMode } from "./usePoseMode";
 import { useProportionHandles } from "./useProportionHandles";
 import { useScriptFrameStepping } from "./useScriptFrameStepping";
 import { useSkeleton } from "./useSkeleton";
+import { useStandInHold } from "./useStandInHold";
 import { useWeaponReach } from "./useWeaponReach";
 import { ViewKey } from "./ViewKey";
 import { ViewportBar } from "./ViewportBar";
@@ -1992,12 +1993,7 @@ export function ModelViewport({
     drawDrivePath(state, drivePathPoints, ground.shape, ownPath);
     state.render();
   }, [drivePathPoints, ground.shape, ownPath]);
-  // A stand-in let go after a drag waits where it was put for the track that
-  // puts it there, which is the next placement the panel sends.
-  useEffect(() => {
-    const state = sceneRef.current;
-    if (state && standIn) state.standInHeld = false;
-  }, [standIn]);
+  useStandInHold(sceneRef, standIn);
   useEffectsAtlas(sceneRef, effectsAtlas, reduceMotion);
 
   // The toggle only ever hides the stand-in mesh itself: the track and nano
