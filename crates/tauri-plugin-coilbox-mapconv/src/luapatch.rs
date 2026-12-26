@@ -727,9 +727,7 @@ fn insert_field(src: &str, table: &Table, key: &Key, val: &Val) -> String {
         let Some(last) = table.fields.last() else {
             return splice(src, close_ls, 0, &format!("{text}{nl}"));
         };
-        let mut eol = src[last.end..]
-            .find('\n')
-            .map_or(table.close, |p| last.end + p);
+        let mut eol = code_line_end(src, last.end).unwrap_or(table.close);
         if eol > last.end && src.as_bytes()[eol - 1] == b'\r' {
             eol -= 1;
         }
@@ -751,13 +749,45 @@ fn insert_field(src: &str, table: &Table, key: &Key, val: &Val) -> String {
     match table.fields.last() {
         Some(last) if last.end > last.v_end => splice(src, last.end, 0, &format!(" {text},")),
         Some(last) => splice(src, last.v_end, 0, &format!(", {text}")),
-        None => splice(
-            src,
-            table.open + 1,
-            table.close - table.open - 1,
-            &format!(" {text} "),
-        ),
+        None => {
+            let inside = &src[table.open + 1..table.close];
+            if inside.trim().is_empty() {
+                splice(src, table.open + 1, inside.len(), &format!(" {text} "))
+            } else {
+                // Comments, which stay after the new field.
+                let gap = if inside.starts_with(char::is_whitespace) {
+                    ""
+                } else {
+                    " "
+                };
+                splice(src, table.open + 1, 0, &format!(" {text},{gap}"))
+            }
+        }
     }
+}
+
+/// The first line break after `pos` that is not inside a long comment. Only
+/// blanks and comments may lie between `pos` and that break.
+fn code_line_end(src: &str, pos: usize) -> Option<usize> {
+    let b = src.as_bytes();
+    let mut i = pos;
+    while i < b.len() {
+        if b[i] == b'\n' {
+            return Some(i);
+        }
+        if b[i..].starts_with(b"--") {
+            let level = (b.get(i + 2) == Some(&b'['))
+                .then(|| long_bracket_level(b, i + 2))
+                .flatten();
+            let Some(level) = level else {
+                return src[i..].find('\n').map(|p| i + p);
+            };
+            i = skip_long(b, i + 2, level).ok()?;
+        } else {
+            i += 1;
+        }
+    }
+    None
 }
 
 /// The rest of the line after `pos` holds no code: it is blank or a `--` line
@@ -1057,6 +1087,58 @@ mod tests {
     fn inserts_into_an_empty_multiline_table() {
         let out = set("return {\n}\n", &[n("b")], Val::Num(2.0));
         assert_eq!(out, "return {\n    b = 2,\n}\n");
+    }
+
+    #[test]
+    fn inserts_after_a_long_comment_that_runs_past_the_line() {
+        let b = |src: &str| set(src, &[n("b")], Val::Num(2.0));
+        assert_eq!(
+            b("return {\n    a = 1, --[[ note\n    ]]\n}\n"),
+            "return {\n    a = 1, --[[ note\n    ]]\n    b = 2,\n}\n"
+        );
+        assert_eq!(
+            b("return {\n    a = 1 --[[ note\n    ]]\n}\n"),
+            "return {\n    a = 1, --[[ note\n    ]]\n    b = 2,\n}\n"
+        );
+        assert_eq!(
+            b("return {\r\n    a = 1, --[==[ x ]]\r\n  b = 9, ]==] --[[ y\r\n ]] -- z --[[\r\n    -- end\r\n}\r\n"),
+            "return {\r\n    a = 1, --[==[ x ]]\r\n  b = 9, ]==] --[[ y\r\n ]] -- z --[[\r\n    b = 2,\r\n    -- end\r\n}\r\n"
+        );
+    }
+
+    #[test]
+    fn inserts_into_a_table_that_holds_only_comments_and_keeps_them() {
+        let b = |src: &str| set(src, &[n("b")], Val::Num(2.0));
+        assert_eq!(
+            b("return { --[[ note ]] }"),
+            "return { b = 2, --[[ note ]] }"
+        );
+        assert_eq!(b("return {--[[ note ]]}"), "return { b = 2, --[[ note ]]}");
+        assert_eq!(
+            b("return { -- one\n  --[=[ two\n ]=] }"),
+            "return { b = 2, -- one\n  --[=[ two\n ]=] }"
+        );
+        assert_eq!(
+            b("return {\n    --[[ note\n    ]]\n}\n"),
+            "return {\n    --[[ note\n    ]]\n    b = 2,\n}\n"
+        );
+    }
+
+    #[test]
+    fn an_edit_changes_nothing_around_it() {
+        let src = "--[[ b = 0 ]]\r\nlocal s = \"b = 1, }\" -- b = 1\r\nreturn {\r\n\t-- b = 5,\r\n\ta = [[ b = 6, ]], --[==[ b = 7, ]] ]==]\r\n\tb = 8, -- was 7\r\n\tsmf = { --[[ x = 1 ]] y = 2, --[[ z\r\n\t]]\r\n\t}, -- smf\r\n}\r\n-- b = 9\r\n";
+        assert_eq!(
+            set(src, &[n("b")], Val::Num(2.0)),
+            src.replace("b = 8", "b = 2")
+        );
+        assert_eq!(
+            set(src, &[n("smf"), n("x")], Val::Num(3.0)),
+            src.replace("\t]]\r\n", "\t]]\r\n\tx = 3,\r\n")
+        );
+        assert_eq!(
+            set(src, &[n("c")], Val::Num(4.0)),
+            src.replace("-- smf\r\n", "-- smf\r\n\tc = 4,\r\n")
+        );
     }
 
     #[test]
