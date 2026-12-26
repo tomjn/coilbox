@@ -58739,6 +58739,14 @@ msgstr ""
 msgid "This clip is too large to import from the archive. Use the file picker instead."
 msgstr "Ten klip jest zbyt duży, aby zaimportować go z archiwum. Użyj zamiast tego wyboru pliku."
 
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to pack."
+msgstr ""
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to package."
+msgstr ""
+
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
 msgid "This collection has no units in it yet."
