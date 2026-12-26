@@ -3,8 +3,10 @@
  * piece's anchors snap to, saved with the unit and never exported.
  */
 
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { parseClipboardPiece, serializeClipboardPiece } from "./clipboard";
 import { selectionAsCompound, subtreeAsCompound } from "./compounds";
 import { buildGlbScene } from "./exportGlb";
@@ -549,6 +551,18 @@ describe("guides belong to the unit, not to a piece", () => {
 });
 
 describe("the symmetry plane guide (#4334)", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
+  it("is named in the chosen language, for the snap message (#6823)", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`Symmetry`.id]: "Symmetrie" },
+    });
+    expect(guidePlanes(project(), { symmetry: true })[0].name).toBe(
+      "Symmetrie",
+    );
+  });
+
   const round = (v: Vec3) => v.map((n) => Math.round(n * 1e6) / 1e6);
 
   it("is there only while symmetry asks for it", () => {

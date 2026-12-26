@@ -1,5 +1,6 @@
+import { i18n } from "@lingui/core";
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { GuideLine, GuidePlane } from "./guides";
 import {
@@ -116,8 +117,8 @@ describe("figure", () => {
 describe("axesText", () => {
   it("names each axis, in elmos and then in steps", () => {
     expect(axesText([1, -0.5, 0], 0.25)).toEqual({
-      elmos: "X 1, Y -0.5, Z 0",
-      steps: "X 4, Y -2, Z 0",
+      elmos: "X 1 · Y -0.5 · Z 0",
+      steps: "X 4 · Y -2 · Z 0",
     });
   });
 
@@ -320,5 +321,23 @@ describe("fitToSteps", () => {
     expect(fitToSteps(project([3, 1, 2]), pack(), null, "a", 0)).toEqual(
       project([3, 1, 2]),
     );
+  });
+});
+
+describe("figures in a language that writes a comma (#6823)", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
+  it("writes the comma, and still counts one elmo as one", () => {
+    i18n.loadAndActivate({ locale: "de", messages: {} });
+    expect(figure(1.5, null)).toBe("1,5 elmos");
+    expect(figure(1, 0.4)).toBe("1 elmo, 2,5 steps");
+    expect(figure(0.4, 0.4)).toBe("0,4 elmos, 1 step");
+    expect(formatNumber(-0.0001)).toBe("0");
+    expect(formatNumber(1234.5)).toBe("1234,5");
+  });
+
+  it("keeps the axes apart with something other than a comma", () => {
+    i18n.loadAndActivate({ locale: "de", messages: {} });
+    expect(axesText([1.5, 2, -0.25], null).elmos).toBe("X 1,5 · Y 2 · Z -0,25");
   });
 });
