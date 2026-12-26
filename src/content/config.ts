@@ -1059,6 +1059,20 @@ export type UnitsyncInfoStatus =
   | "unsyncable"
   | "error";
 
+/**
+ * Whether a game read is an answer and so is kept for the session. unitsync
+ * gives a checksum even for a game it could not load, so one that found no units
+ * and says why is a failure, to be read again. The worker keeps reads on disk by
+ * the same rule (`worth_caching`).
+ */
+function worthKeeping(res: {
+  checksum?: string;
+  units: unknown[];
+  errors: string[];
+}): boolean {
+  return !!res.checksum && !(res.units.length === 0 && res.errors.length > 0);
+}
+
 /** Session cache of game info, keyed by `dataDir::enginePath::gameArchive`. */
 const gameInfoCache = new Map<string, GameInfoResult>();
 /** Open reads, so two askers for one game wait on one worker. */
@@ -1068,8 +1082,8 @@ const gameInfoPending = new Map<string, Promise<GameInfoResult>>();
  * Fetch (or read from cache) a game's info, sharing `useUnitsyncGameInfo`'s
  * session cache. For a caller that needs the answer at a moment rather than as
  * render state: a launch has to know the game's options before it writes the
- * start script, and cannot wait a render for a hook to settle. Only a syncable
- * result is cached, matching the hook.
+ * start script, and cannot wait a render for a hook to settle. Only a result
+ * {@link worthKeeping} is cached, matching the hook.
  */
 export async function primeGameInfo(
   enginePath: string,
@@ -1082,7 +1096,7 @@ export async function primeGameInfo(
   const res = await shareInFlight(gameInfoPending, key, () =>
     unitsyncGameInfo({ enginePath, dataDir, gameArchive }),
   );
-  if (res.checksum) gameInfoCache.set(key, res);
+  if (worthKeeping(res)) gameInfoCache.set(key, res);
   return res;
 }
 
@@ -1129,14 +1143,10 @@ export function useUnitsyncGameInfo(
       .then((res) => {
         if (cancelled) return;
         setInfo(res);
-        // Only a syncable result is cached (mirrors the worker's disk cache), so
-        // a zero-checksum result stays retryable rather than sticking forever.
-        if (res.checksum) {
-          gameInfoCache.set(key, res);
-          setStatus("ready");
-        } else {
-          setStatus("unsyncable");
-        }
+        // A failed read is not kept, so the next mount or `reload` reads again.
+        // Its checksum and options still hold, so it is `ready` all the same.
+        if (worthKeeping(res)) gameInfoCache.set(key, res);
+        setStatus(res.checksum ? "ready" : "unsyncable");
       })
       .catch(() => {
         if (!cancelled) {
@@ -1325,9 +1335,7 @@ export async function loadUnitsyncUnitDataset(
     }),
   );
   // Cached on the hook's terms: a read that loaded units and is syncable.
-  if (res.checksum && !(res.units.length === 0 && res.errors.length > 0)) {
-    unitDatasetCache.set(key, res);
-  }
+  if (worthKeeping(res)) unitDatasetCache.set(key, res);
   return res;
 }
 

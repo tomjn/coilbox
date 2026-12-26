@@ -142,7 +142,11 @@ pub const HEADER_CACHE_VERSION: u32 = 3;
 
 /// The namespaces of the info cache, so one archive's several blobs never share
 /// a name.
-pub const KIND_GAME: &str = "game";
+/// `game-2`: a read that found no units and said why used to be kept under
+/// `game`, so it was shown again after its cause was fixed (#6768). Naming the
+/// blob afresh drops only these entries, where bumping [`INFO_CACHE_VERSION`]
+/// would drop every cached map too.
+pub const KIND_GAME: &str = "game-2";
 pub const KIND_DATASET: &str = "unitdataset";
 const KIND_MATCH_LIST: &str = "matchunitlist";
 const KIND_MATCH_FACTS: &str = "matchfacts";
@@ -451,7 +455,8 @@ mod tests {
 
     #[test]
     fn a_game_s_keys_are_the_ones_the_worker_wrote_before() {
-        assert_eq!(game_key(&game()), "44609d60387d9261");
+        // The game's info moved on purpose, to `game-2`.
+        assert_eq!(game_key(&game()), "638bbcfc845325d3");
         assert_eq!(dataset_key(&game()), "92d4db6aae1717d6");
         assert_eq!(archive_hash_key(&game()), "6ce244a4d2c6ad71");
         assert_eq!(model_key(&game()), "d74c5de2934710cb");

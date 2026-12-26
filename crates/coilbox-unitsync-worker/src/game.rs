@@ -172,13 +172,18 @@ pub fn render(lib: &str, game_archive: &str, cache_dir: Option<&Path>) -> GameIn
         checksum,
         errors,
     };
-    // Only cache a syncable result; leave a failed hash uncached so a retry re-runs.
     if let Some((dir, key)) = cache {
-        if out.checksum.is_some() {
+        if worth_caching(&out) {
             infocache::write(dir, key, &out);
         }
     }
     out
+}
+
+/// Whether a read is an answer, and so worth remembering. The same rule as
+/// `dataset::worth_caching`, which says why a checksum alone is not enough.
+fn worth_caching(out: &GameInfoOutput) -> bool {
+    out.checksum.is_some() && !(out.units.is_empty() && !out.errors.is_empty())
 }
 
 /// Print a game-info error envelope to stdout (used on panic).
@@ -326,6 +331,44 @@ fn full_names(units: &[UnitEntry]) -> HashMap<String, String> {
 mod tests {
     use super::*;
     use std::collections::BTreeMap;
+
+    fn read(units: &[&str], checksum: Option<&str>, errors: &[&str]) -> GameInfoOutput {
+        GameInfoOutput {
+            unit_count: units.len() as u32,
+            units: units
+                .iter()
+                .map(|name| UnitEntry {
+                    name: name.to_string(),
+                    full_name: None,
+                })
+                .collect(),
+            checksum: checksum.map(str::to_string),
+            errors: errors.iter().map(|e| e.to_string()).collect(),
+            ..Default::default()
+        }
+    }
+
+    /// Issue #6768: unitsync gives a checksum for a game it could not load, so
+    /// the failure was kept and shown again after its cause was fixed.
+    #[test]
+    fn a_read_that_found_no_units_and_says_why_is_not_kept() {
+        let failed = read(&[], Some("deadbeef"), &["could not read this game's units"]);
+        assert!(!worth_caching(&failed));
+    }
+
+    #[test]
+    fn a_read_that_answered_is_kept() {
+        assert!(worth_caching(&read(&["armcom"], Some("deadbeef"), &[])));
+        assert!(
+            worth_caching(&read(&["armcom"], Some("deadbeef"), &["a warning"])),
+            "games report harmless diagnostics beside their units"
+        );
+        assert!(
+            worth_caching(&read(&[], Some("deadbeef"), &[])),
+            "a game that ships no units is an answer"
+        );
+        assert!(!worth_caching(&read(&["armcom"], None, &[])));
+    }
 
     /// Beyond All Reason names nothing in its unitdefs, so every row the shim
     /// returns collapses to `None` and a side's start unit had nothing to
