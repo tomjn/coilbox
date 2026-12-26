@@ -41,6 +41,8 @@ const wire = vi.hoisted(() => ({
   notified: [] as string[],
   /** Connects meant to stay mid-handshake, by key, until released. */
   gates: new Map<string, Promise<void>>(),
+  /** Keys whose held connect `mp_cancel_connect` ends, as the Rust side does. */
+  cancels: new Map<string, () => void>(),
   /** Keys `mp_disconnect` was called with. */
   closed: [] as string[],
   /** Keys the boot reattach finds, and a gate holding that lookup back. */
@@ -167,7 +169,10 @@ vi.mock("./bindings", () => {
       wire.channels.set(args.serverKey, args.onEvent);
       return { reattached: true };
     },
-    mpCancelConnect: async () => ({ cancelled: true }),
+    mpCancelConnect: async ({ serverKey }: { serverKey: string }) => {
+      wire.cancels.get(serverKey)?.();
+      return { cancelled: true };
+    },
     mpConfirmAgreement: async () => ({}),
     mpFriendList: async () => ({}),
     mpFriendRequestList: async () => ({}),
@@ -308,6 +313,7 @@ beforeEach(() => {
   wire.passwords.length = 0;
   wire.notified.length = 0;
   wire.gates.clear();
+  wire.cancels.clear();
   wire.closed.length = 0;
   wire.activeKeys = [];
   wire.activeKeysGate = null;
@@ -319,7 +325,13 @@ beforeEach(() => {
   wire.settings.clear();
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // Unmounting leaves a retry's timer running, and it would dial during a later
+  // test. Logging out ends it.
+  await act(async () => {
+    for (const key of Object.keys(store.connections))
+      await store.disconnect(key);
+  });
   cleanup();
   vi.useRealTimers();
 });
@@ -549,6 +561,162 @@ describe("reconnect loops beside a manual login", () => {
     expect(wire.opened.filter((k) => k === BAR_KEY)).toHaveLength(1);
     expect(live("Bob@server4.beyondallreason.info:443")).toBe(true);
     expect(live(TECHA_KEY)).toBe(true);
+  });
+});
+
+describe("Reconnect all after a drop (issue #6762)", () => {
+  const target = (server: LobbyServer) => ({
+    account: { id: server.id, serverId: server.id, username: "AF_" },
+    server,
+  });
+  const reconnectAll = () =>
+    act(async () => {
+      await store.reconnectAll([target(BAR), target(TECHA)]);
+    });
+  const opened = (key: string) => wire.opened.filter((k) => k === key).length;
+
+  it("opens dropped logins again when auto-rejoin is off", async () => {
+    wire.settings.set("multiplayer.autoRejoin", false);
+    await twoLogins();
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+    await fire(TECHA_KEY, { kind: "disconnected", reason: "connection reset" });
+    expect(wire.notified).not.toContain(RECONNECTING);
+
+    await reconnectAll();
+
+    expect(wire.opened).toEqual([BAR_KEY, TECHA_KEY, BAR_KEY, TECHA_KEY]);
+    expect(live(BAR_KEY)).toBe(true);
+    expect(live(TECHA_KEY)).toBe(true);
+  });
+
+  it("takes over a login that waits for its next try, which then opens nothing", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await twoLogins();
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+
+    await reconnectAll();
+    expect(opened(BAR_KEY)).toBe(2);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120_000);
+    });
+
+    expect(opened(BAR_KEY)).toBe(2);
+    expect(opened(TECHA_KEY)).toBe(1);
+    expect(live(BAR_KEY)).toBe(true);
+    expect(wire.notified).toEqual([RECONNECTING]);
+  });
+
+  it("leaves a retry that is already dialling to finish", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await twoLogins();
+    const release = hold(BAR_KEY);
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(opened(BAR_KEY)).toBe(2);
+
+    await reconnectAll();
+    await act(async () => {
+      release();
+    });
+
+    expect(opened(BAR_KEY)).toBe(2);
+    expect(live(BAR_KEY)).toBe(true);
+    expect(wire.notified).toEqual([RECONNECTING, "Reconnected to multiplayer"]);
+  });
+
+  it("opens one connection for each login when pressed twice", async () => {
+    wire.settings.set("multiplayer.autoRejoin", false);
+    await twoLogins();
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+    await fire(TECHA_KEY, { kind: "disconnected", reason: "connection reset" });
+
+    await act(async () => {
+      const targets = [target(BAR), target(TECHA)];
+      await Promise.all([
+        store.reconnectAll(targets),
+        store.reconnectAll(targets),
+      ]);
+    });
+
+    expect(opened(BAR_KEY)).toBe(2);
+    expect(opened(TECHA_KEY)).toBe(2);
+    expect(wire.notified).toEqual([]);
+  });
+
+  it("stays logged out when a retry finishes after the player logged out", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await twoLogins();
+    const release = hold(BAR_KEY);
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(opened(BAR_KEY)).toBe(2);
+
+    await act(async () => {
+      await store.disconnect(BAR_KEY);
+    });
+    wire.closed.length = 0;
+    await act(async () => {
+      release();
+    });
+
+    // The socket that opened late is closed, not adopted.
+    expect(wire.closed).toEqual([BAR_KEY]);
+    expect(store.connections[BAR_KEY]).toBeUndefined();
+    expect(store.activeKey).toBe(TECHA_KEY);
+    expect(wire.notified).toEqual([RECONNECTING]);
+
+    // Nothing of the old attempt is in the way of a new login.
+    wire.gates.clear();
+    await act(async () => {
+      await store.connect(BAR, "AF_");
+    });
+    expect(live(BAR_KEY)).toBe(true);
+  });
+
+  it("lets the player log in again at once after a log out during a dial", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await twoLogins();
+    wire.gates.set(
+      BAR_KEY,
+      new Promise<void>((_, reject) => {
+        wire.cancels.set(BAR_KEY, () => reject(new Error("cancelled")));
+      }),
+    );
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(opened(BAR_KEY)).toBe(2);
+
+    await act(async () => {
+      await store.disconnect(BAR_KEY);
+    });
+    wire.gates.clear();
+    await act(async () => {
+      await store.connect(BAR, "AF_");
+    });
+
+    expect(opened(BAR_KEY)).toBe(3);
+    expect(live(BAR_KEY)).toBe(true);
+    expect(wire.notified).toEqual([RECONNECTING]);
+  });
+
+  it("dials nothing more once the player logs out while a retry waits", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await twoLogins();
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+    await act(async () => {
+      await store.disconnect(BAR_KEY);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120_000);
+    });
+    expect(opened(BAR_KEY)).toBe(1);
+    expect(store.connections[BAR_KEY]).toBeUndefined();
   });
 });
 
@@ -848,6 +1016,37 @@ describe("a room beside lobby logins (issue #2850)", () => {
       "AF@192.168.1.45:8200 *",
       "bob@127.0.0.1:8200 *",
     ]);
+  });
+
+  it("gets a host back into their own room, with its key, when the connection drops", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await roomBesideLobby();
+    wire.passwords.length = 0;
+
+    await fire(ROOM_KEY, { kind: "disconnected", reason: null });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+
+    expect(wire.passwords).toEqual([`${ROOM_KEY} room key`]);
+    expect(live(ROOM_KEY)).toBe(true);
+    expect(store.connections[ROOM_KEY].direct).toBe(true);
+    expect(store.activeKey).toBe(BAR_KEY);
+  });
+
+  it("stops dialling an old room once the player joins another", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await roomBesideLobby();
+    await fire(ROOM_KEY, { kind: "disconnected", reason: null });
+    await act(async () => {
+      await store.connectDirect(8200, "AF", "192.168.1.45");
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120_000);
+    });
+
+    expect(wire.opened.filter((k) => k === ROOM_KEY)).toHaveLength(1);
+    expect(live("AF@192.168.1.45:8200")).toBe(true);
   });
 
   it("still reconnects a room drop that named no reason", async () => {

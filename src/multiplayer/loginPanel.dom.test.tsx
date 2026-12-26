@@ -533,6 +533,28 @@ describe("remembered logins in the account list (issue #2927)", () => {
     ]);
   });
 
+  it("offers Reconnect all for logins that dropped (issue #6762)", async () => {
+    settings["lobbyServers.accounts"] = {
+      accounts: [
+        { ...BASE_ACCOUNTS[0], openAtQuit: true },
+        { ...BASE_ACCOUNTS[2], openAtQuit: true },
+      ],
+    };
+    connectAs(connection(ALICE_KEY, { live: false }));
+    draw();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Reconnect all" }));
+    });
+
+    const targets = mp.reconnectAll.mock.calls[0][0] as {
+      account: { username: string };
+    }[];
+    expect(targets.map((t) => t.account.username).sort()).toEqual([
+      "alice",
+      "carol",
+    ]);
+  });
+
   it("scrolls the account list inside a bounded container", () => {
     const { container } = draw();
     expect(container.querySelector(".overflow-y-auto")).toBeTruthy();
