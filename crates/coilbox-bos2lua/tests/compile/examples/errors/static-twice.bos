@@ -1,0 +1,5 @@
+static-var a;
+static-var b, a;
+Create()
+{
+}

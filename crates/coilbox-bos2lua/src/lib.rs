@@ -9,8 +9,13 @@
 //!
 //! Three pieces, each in its own module: [`pp`] preprocesses, [`parse`] builds
 //! a tree with the comments on it, and [`emit`] writes the Lua.
+//!
+//! [`mod@compile`] turns the same tree into a `.cob` instead.
 
+mod compile;
 mod emit;
+mod expand;
+mod fault;
 mod lex;
 mod lint;
 mod parse;
@@ -18,6 +23,7 @@ mod pp;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
+pub use compile::{compile, CompileError, Compiled};
 pub use lint::{lint, Diagnostic, LintOptions, Severity};
 
 pub struct Conversion {
@@ -449,11 +455,7 @@ pub fn find_includes_with(
         if found.len() >= MAX_INCLUDES {
             break;
         }
-        let Some((path, text)) = prefer_content(
-            candidates(&wanted, &from, compiler_dirs)
-                .iter()
-                .filter_map(|c| read(c)),
-        ) else {
+        let Some((path, text)) = find_include(&wanted, &from, compiler_dirs, &mut read) else {
             continue;
         };
         if !seen.insert(normalise(&path)) {
@@ -473,6 +475,21 @@ pub fn find_includes_with(
         });
     }
     found
+}
+
+/// The one file `wanted` names when the file at `from` includes it, looked for
+/// as [`find_includes_with`] does.
+pub fn find_include(
+    wanted: &str,
+    from: &str,
+    compiler_dirs: &[String],
+    mut read: impl FnMut(&str) -> Option<(String, String)>,
+) -> Option<(String, String)> {
+    prefer_content(
+        candidates(wanted, from, compiler_dirs)
+            .iter()
+            .filter_map(|candidate| read(candidate)),
+    )
 }
 
 /// The names a file asks for with `#include`, in order. Only a directive at

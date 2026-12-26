@@ -1,0 +1,18 @@
+#define NOTE(...) call-script lua_Note(__LINE__, ## __VA_ARGS__);
+#define QUIET(...)
+#define NAMED(...) Shown(__VA_ARGS__) { NOTE(__VA_ARGS__) } \
+	Real(__VA_ARGS__)
+static-var a, b;
+lua_Note(line, first, second) { return (0); }
+Create()
+{
+	NOTE(a, b + 1)
+	NOTE()
+	QUIET(a, b);
+	QUIET();
+	a = __LINE__;
+}
+NAMED(p, q)
+{
+	a = p;
+}

@@ -1,0 +1,14 @@
+piece base, arm;
+static-var a, b;
+Create()
+{
+	set 5 to 1;
+	set a to b;
+	a = get 5;
+	a = get 7(arm);
+	a = get 7(1, 2, 3, 4);
+	a = get (b + 1)(arm);
+	set UNKNOWN_UNIT_VALUE(82) to get UNKNOWN_UNIT_VALUE(82) + 1;
+	get 5;
+	get 7(a);
+}

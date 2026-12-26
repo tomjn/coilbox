@@ -3762,7 +3762,11 @@ impl<'p, 'a> Writer<'p, 'a> {
                     t,
                 );
             }
-            StmtKind::Var(_) | StmtKind::Ignored | StmtKind::Define(_) | StmtKind::Empty => {
+            StmtKind::Var(_)
+            | StmtKind::Ignored
+            | StmtKind::Hint(..)
+            | StmtKind::Define(_)
+            | StmtKind::Empty => {
                 if let Some(c) = t {
                     self.comments(std::slice::from_ref(c));
                 }

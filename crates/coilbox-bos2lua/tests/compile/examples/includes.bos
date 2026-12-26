@@ -1,0 +1,6 @@
+#include "shared/first.h"
+Create()
+{
+	a = FROM_SECOND;
+	call-script Shared();
+}
