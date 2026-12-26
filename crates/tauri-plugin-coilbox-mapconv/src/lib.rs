@@ -294,6 +294,7 @@ async fn mc_suggest_sources(texture_path: String) -> CliResult {
         "typemap": abs(s.typemap),
         "minimap": abs(s.minimap),
         "vegmap": abs(s.vegmap),
+        "shinemap": abs(s.shinemap),
         "features": abs(s.features),
         "mip1": abs(s.mip1),
         "mip2": abs(s.mip2),

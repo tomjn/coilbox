@@ -23,12 +23,16 @@ fn project() -> PathBuf {
 }
 
 fn compile(dir: &Path, shinemap: bool) {
+    try_compile(dir, shinemap).unwrap();
+}
+
+fn try_compile(dir: &Path, shinemap: bool) -> Result<(), String> {
     let mut opts = json!({ "maintexture": dir.join("texture.png"), "outSuffix": "m" });
     if shinemap {
         opts["shinemap"] = json!(dir.join("shinemap.png"));
     }
     let opts = serde_json::from_value(opts).unwrap();
-    apply(&opts, None, &dir.join("maps"), &Cancel::default()).unwrap();
+    apply(&opts, None, &dir.join("maps"), &Cancel::default())
 }
 
 fn named(dir: &Path) -> Option<String> {
@@ -142,9 +146,56 @@ fn tiles_shine_only_where_they_are_of_the_metal_world() {
     }
     std::fs::write(&set, json.to_string()).unwrap();
     let half = GrayImage::from_fn(2, 1, |x, _| Luma([if x == 0 { 255 } else { 0 }]));
-    let made = with_tiles(half, (1024, 1024), &tiles).unwrap();
+    let dry = |_: u32, _: u32| false;
+    let made = with_tiles(half.clone(), (1024, 1024), &tiles, dry).unwrap();
     assert_eq!(made.dimensions(), (64, 64));
     let at = |x: u32, z: u32| made.get_pixel(x / 16, z / 16).0[0];
     assert_eq!((at(100, 100), at(100, 400)), (0, 255), "under the hill");
     assert_eq!((at(600, 60), at(600, 200)), (255, 0), "under the flat");
+
+    // The heights rise to the east, and the flat is where they are a third of the range.
+    let mut opts = crate::tile_ground::tests::opts();
+    for (minh, shines) in [(0.0, 255), (-100.0, 0)] {
+        opts.minh = Some(minh);
+        let is_wet = water(&opts, (1024, 1024), &folder).unwrap();
+        let made = with_tiles(half.clone(), (1024, 1024), &tiles, is_wet).unwrap();
+        assert_eq!(made.get_pixel(600 / 16, 60 / 16).0, [shines], "{minh}");
+        // Ground with no tile is as the shine map has it.
+        assert_eq!(made.get_pixel(20, 40).0, [255]);
+    }
+}
+
+#[test]
+fn a_mapinfo_with_an_error_keeps_the_shine_until_it_is_mended() {
+    let dir = project();
+    compile(&dir, true);
+    let info = dir.join("maps/mapinfo.lua");
+    let good = std::fs::read_to_string(&info).unwrap();
+    let broken = good.replace("return {", "return {{");
+    std::fs::write(&info, &broken).unwrap();
+    for _ in 0..2 {
+        let refused = try_compile(&dir, false).unwrap_err();
+        assert!(refused.contains("mapinfo.lua"), "{refused}");
+        assert!(maps_dir(&dir.join("maps")).join(SHINE_FILE).exists());
+        assert_eq!(std::fs::read_to_string(&info).unwrap(), broken);
+    }
+    std::fs::write(&info, good).unwrap();
+    compile(&dir, false);
+    assert_eq!(named(&dir), None);
+    assert!(!maps_dir(&dir.join("maps")).join(SHINE_FILE).exists());
+    assert!(!dir.join(RECORD_FILE).exists());
+}
+
+/// An error elsewhere in the file does not keep the name in it.
+#[test]
+fn the_name_goes_from_a_mapinfo_with_an_error_after_it() {
+    let dir = project();
+    compile(&dir, true);
+    let info = dir.join("maps/mapinfo.lua");
+    let good = std::fs::read_to_string(&info).unwrap();
+    std::fs::write(&info, format!("{good} }}")).unwrap();
+    compile(&dir, false);
+    let left = std::fs::read_to_string(&info).unwrap();
+    assert!(!left.contains(SHINE_FILE), "{left}");
+    assert!(!dir.join(RECORD_FILE).exists());
 }

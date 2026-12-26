@@ -848,11 +848,13 @@ fn what_cannot_be_moved_is_named() {
     assert_eq!(found.scripts, ["LuaGaia/Gadgets/lava.lua"]);
     assert_eq!(found.pictures, ["shine.dds (resources.specularTex)"]);
     assert!(found.detail && !found.painted_light);
-    // Compile makes that one of the shine map, which gets the new size.
+    // Compile makes that one again only where it made it before.
     let own = "return { resources = { specularTex = 'coilbox_shine.dds' } }";
     fs::write(root.join("maps/mapinfo.lua"), own).unwrap();
-    let found = left(&out, &root).unwrap();
-    assert!(found.pictures.is_empty() && !found.detail);
+    let pictures = || left(&out, &root).unwrap().pictures;
+    assert_eq!(pictures(), ["coilbox_shine.dds (resources.specularTex)"]);
+    fs::write(root.join(crate::shine::RECORD_FILE), "").unwrap();
+    assert!(pictures().is_empty());
     let none = temp_dir("resize-none");
     assert_eq!(left(&none, &none).unwrap(), Left::default());
     // An import is known by its own folder, wherever its map is written.

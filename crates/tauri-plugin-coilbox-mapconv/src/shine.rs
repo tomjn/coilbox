@@ -11,7 +11,7 @@ use crate::archive::{archive_root, maps_dir};
 use crate::sidecar::CompileOpts;
 use crate::tile_ground::{self, Placed};
 use crate::tile_look::{hash, is_as_written};
-use crate::{mapinfo_write, project_files, splat, ta_tiles, Cancel};
+use crate::{heightmap, mapinfo_write, project_files, splat, ta_tiles, Cancel};
 
 /// The texture, in the map's `maps/`.
 pub const SHINE_FILE: &str = "coilbox_shine.dds";
@@ -72,8 +72,39 @@ fn draw(ground: &RgbImage, shine: &GrayImage) -> Option<RgbaImage> {
     shines.then_some(made)
 }
 
-/// `shine` with the terrain tiles over it. Only those of the metal world shine.
-fn with_tiles(shine: GrayImage, size: (u32, u32), tiles: &Placed) -> Result<GrayImage, String> {
+/// Whether a place in pixels of the ground is under water, by the heights in `opts`, which
+/// have the tiles and the patches. Nowhere is where the map has no heights.
+fn water(
+    opts: &CompileOpts,
+    size: (u32, u32),
+    out_dir: &Path,
+) -> Result<impl Fn(u32, u32) -> bool, String> {
+    let columns = size.0 as usize / 8 + 1;
+    let samples = (columns, size.1 as usize / 8 + 1);
+    let range = opts.minh.zip(opts.maxh);
+    let found = match opts.heightmap.as_ref().zip(range) {
+        Some((heights, range)) => {
+            let source = heightmap::read(&out_dir.join(heights), size)?;
+            Some((tile_ground::compiled(&source, samples, opts.noclamp), range))
+        }
+        None => None,
+    };
+    Ok(move |x: u32, z: u32| {
+        found.as_ref().is_some_and(|(words, range)| {
+            let word = words[z as usize / 8 * columns + x as usize / 8];
+            tile_ground::height_of(word, *range) <= 0.0
+        })
+    })
+}
+
+/// `shine` with the terrain tiles over it. Only those of the metal world shine, and only
+/// above the water, as on an import. `is_wet` is for a place in pixels of the ground.
+fn with_tiles(
+    shine: GrayImage,
+    size: (u32, u32),
+    tiles: &Placed,
+    is_wet: impl Fn(u32, u32) -> bool,
+) -> Result<GrayImage, String> {
     let covered = tile_ground::squares(tiles, size, |_| true)?;
     let metal = tile_ground::squares(tiles, size, |tile| {
         ta_tiles::planet_of(&tile.world) == ta_tiles::METAL
@@ -84,12 +115,16 @@ fn with_tiles(shine: GrayImage, size: (u32, u32), tiles: &Placed) -> Result<Gray
     let mut shine = image::imageops::resize(&shine, wide, high, FilterType::Nearest);
     let across = size.0 as usize / tile_ground::SQUARE;
     for (x, y, pixel) in shine.enumerate_pixels_mut() {
-        let square = |at: u32, of: u32, side: u32| {
-            (u64::from(at) * u64::from(side) / u64::from(of)) as usize / tile_ground::SQUARE
+        // The middle of the pixel.
+        let place = |at: u32, of: u32, side: u32| {
+            ((2 * u64::from(at) + 1) * u64::from(side) / (2 * u64::from(of))) as u32
         };
-        let at = square(y, high, size.1) * across + square(x, wide, size.0);
+        let (x, z) = (place(x, wide, size.0), place(y, high, size.1));
+        let square = |at: u32| at as usize / tile_ground::SQUARE;
+        let at = square(z) * across + square(x);
         if covered[at] {
-            *pixel = Luma([if metal[at] { 255 } else { 0 }]);
+            let shines = metal[at] && !is_wet(x, z);
+            *pixel = Luma([if shines { 255 } else { 0 }]);
         }
     }
     Ok(shine)
@@ -120,7 +155,10 @@ pub fn apply(
                 .into_rgb8();
             cancel.check()?;
             let shine = match tiles {
-                Some(tiles) => with_tiles(shine, ground.dimensions(), tiles)?,
+                Some(tiles) => {
+                    let size = ground.dimensions();
+                    with_tiles(shine, size, tiles, water(opts, size, out_dir)?)?
+                }
                 None => shine,
             };
             draw(&ground, &shine)
@@ -131,15 +169,18 @@ pub fn apply(
         let bytes = splat::dds_picture(&made);
         project_files::write(root, &path, &bytes)?;
         project_files::write(root, &record, hash(&bytes))?;
+        mapinfo_write::name_shine(out_dir, true)?;
     } else if let Ok(was) = std::fs::read_to_string(&record) {
-        if is_as_written(&path, was.trim()) {
+        // The name goes first. If it cannot, the next compile finds the record and tries
+        // again, where a name with no texture would make all of the ground shine.
+        let ours = is_as_written(&path, was.trim());
+        mapinfo_write::name_shine(out_dir, path.is_file() && !ours)?;
+        if ours {
             project_files::remove(root, &path)?;
         }
         project_files::remove(root, &record)?;
-    } else {
-        return Ok(());
     }
-    mapinfo_write::name_shine(out_dir)
+    Ok(())
 }
 
 #[cfg(test)]

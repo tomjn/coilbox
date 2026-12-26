@@ -604,12 +604,11 @@ pub(crate) fn seed_mapinfo(from: &str) -> Result<Option<(PathBuf, String)>, Stri
 /// has it names it as `resources.detailTex` unless the map names another.
 pub const FLAT_DETAIL: &str = "flat_detail.png";
 
-/// `src`, a `mapinfo.lua` whose includes are found from `root`, for a map in `dir` with or
-/// without the texture of its shine. The engine makes all of the ground shine for a texture
+/// `src`, a `mapinfo.lua` whose includes are found from `root`, for a map that `has` the
+/// texture of its shine or has none. The engine makes all of the ground shine for a texture
 /// that is named and is not there. Another one that the map names stays.
-fn with_shine(dir: &Path, root: &Path, src: String) -> Result<String, String> {
+fn with_shine(root: &Path, src: String, has: bool) -> Result<String, String> {
     const PATH: [&str; 2] = ["resources", "specularTex"];
-    let has = crate::archive::maps_dir(dir).join(SHINE_FILE).is_file();
     let named = mapinfo::resource_name(root, &src, PATH[1]);
     let ours = |name: &str| name.eq_ignore_ascii_case(SHINE_FILE);
     match named {
@@ -623,7 +622,11 @@ fn with_shine(dir: &Path, root: &Path, src: String) -> Result<String, String> {
 }
 
 /// The same for the `mapinfo.lua` that is in `dir`, if one is.
-pub fn name_shine(dir: &Path) -> Result<(), String> {
+///
+/// # Errors
+///
+/// Fails if the name has to go and the file has an error that hides whether it did.
+pub fn name_shine(dir: &Path, has: bool) -> Result<(), String> {
     let path = dir.join("mapinfo.lua");
     let project = archive_root(dir);
     project_files::refuse_way_out(project, &path)?;
@@ -632,7 +635,14 @@ pub fn name_shine(dir: &Path) -> Result<(), String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(e) => return Err(format!("could not read {}: {e}", path.display())),
     };
-    let after = with_shine(dir, dir, src.clone())?;
+    let after = with_shine(dir, src.clone(), has)?;
+    let still = || after.to_ascii_lowercase().contains(SHINE_FILE);
+    if !has && still() && !evaluates(dir, &after) {
+        return Err(format!(
+            "{} has an error in it, so {SHINE_FILE} could not be taken out of it. Correct the file and compile again.",
+            path.display()
+        ));
+    }
     if after != src {
         project_files::write(project, &path, &after)?;
     }
@@ -697,7 +707,8 @@ pub fn write(opts: &WriteOpts) -> Result<Written, String> {
     if crate::archive::maps_dir(&dir).join(FLAT_DETAIL).is_file() {
         wanted.push(default(&["resources", "detailTex"], text(FLAT_DETAIL)));
     }
-    let after = with_shine(&dir, &root, patch(before, &wanted)?)?;
+    let has_shine = crate::archive::maps_dir(&dir).join(SHINE_FILE).is_file();
+    let after = with_shine(&root, patch(before, &wanted)?, has_shine)?;
 
     if existing.as_deref().is_some_and(|e| evaluates(&root, e)) && !evaluates(&root, &after) {
         return Err(format!(

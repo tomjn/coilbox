@@ -163,6 +163,7 @@ export const mcSuggestSources = defineCommand<
     typemap?: string;
     minimap?: string;
     vegmap?: string;
+    shinemap?: string;
     features?: string;
     mip1?: string;
     mip2?: string;
