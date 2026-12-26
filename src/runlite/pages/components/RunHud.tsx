@@ -142,13 +142,16 @@ export function RunHud({
       <StatCard
         grow={false}
         icon={<Layers className="size-3.5 text-amber-400" aria-hidden />}
-        label={t`Depth`}
+        label={t({ message: "Depth", context: "progress in a Warpath run" })}
         meta={`${depth} / ${maxCol}`}
         value={t`Sector ${sectorNumeral}`}
         accent="amber"
         action={
           <HelpDot
-            label={t`Depth`}
+            label={t({
+              message: "Depth",
+              context: "progress in a Warpath run",
+            })}
             help={t`How far you've crossed the map. Reach and beat the warlord at the far end to win the warpath.`}
           />
         }

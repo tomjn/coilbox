@@ -422,7 +422,9 @@ export function PlaybackBar({
         size="sm"
         variant="ghost"
         className="size-7 p-0"
-        aria-label={playing ? t`Pause` : t`Play`}
+        aria-label={
+          playing ? t`Pause` : t({ message: "Play", context: "play back" })
+        }
         onClick={() => onPlaying(!playing)}
       >
         {playing ? (

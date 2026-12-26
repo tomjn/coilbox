@@ -54,7 +54,7 @@ export function HostCompatChoice({ compat }: { compat: HostCompat }) {
                     <Plural value={total} one="# model" other="# models" />
                   </Trans>
                 ) : (
-                  <Trans>Building</Trans>
+                  <Trans context="in progress">Building</Trans>
                 )}
               </span>
             )}

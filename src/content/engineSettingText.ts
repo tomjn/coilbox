@@ -71,7 +71,7 @@ export const ENGINE_SETTING_OPTION: Record<
   Shadows: {
     "-1": msg`Off, and not loaded`,
     "0": msg`Off`,
-    "1": msg`Full`,
+    "1": msg({ message: "Full", context: "complete" }),
     "2": msg`Fast, skipping terrain`,
   },
   ShadowMapSize: {

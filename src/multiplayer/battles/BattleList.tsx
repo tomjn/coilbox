@@ -177,7 +177,7 @@ export function BattleList({
         </ul>
       )}
       <BattleGroup
-        label={t`Open`}
+        label={t({ message: "Open", context: "battles to join" })}
         battles={open}
         collapsed={collapsed.open}
         onToggle={() => setCollapsed((c) => ({ ...c, open: !c.open }))}

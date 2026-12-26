@@ -15192,12 +15192,17 @@ msgstr "Partie"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
-#: src/multiplayer/battle/BattleOptionsDrawer.tsx
-#: src/multiplayer/chat/ConversationSidebar.tsx
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
+msgid "Battle"
+msgstr "Partie"
+
+#: src/multiplayer/battle/BattleOptionsDrawer.tsx
+#: src/multiplayer/chat/ConversationSidebar.tsx
+#, fuzzy
+msgctxt "lobby"
 msgid "Battle"
 msgstr "Partie"
 
@@ -15313,14 +15318,19 @@ msgstr "Lautstärke der Kämpfe"
 msgid "Battlefield"
 msgstr "Schlachtfeld"
 
-#: src/content/pages/components/ReplayBattles.tsx
-#: src/content/pages/components/ReplayPanel.tsx
-#: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/multiplayer/index.tsx
 #: src/multiplayer/pages/BattlesPage.tsx
 #, fuzzy
 msgid "Battles"
 msgstr "Partien"
+
+#: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
+msgctxt "fights in a match"
+msgid "Battles"
+msgstr "Kämpfe"
 
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
@@ -16008,10 +16018,15 @@ msgid "box"
 msgstr "Kasten"
 
 #: src/lego/collisionVolume.ts
-#: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Box"
 msgstr "Box"
+
+#: src/scenario/pages/components/modes.tsx
+#, fuzzy
+msgctxt "zone on a map"
+msgid "Box"
+msgstr "Rechteck"
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
@@ -16478,17 +16493,27 @@ msgid "Builders, factories, sensors and transports"
 msgstr "Baueinheiten, Fabriken, Sensoren und Transporter"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
-#: src/content/pages/components/CompatMode.tsx
 #: src/lego/buildingPlans.ts
-#: src/lego/pages/components/TextureBuilderPanel.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
-#: src/multiplayer/battle/compatBattle.ts
-#: src/multiplayer/battles/HostCompatChoice.tsx
-#: src/scenario/pages/components/RestrictionPanel.tsx
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Building"
 msgstr "Gebäude"
+
+#: src/content/pages/components/CompatMode.tsx
+#: src/lego/pages/components/TextureBuilderPanel.tsx
+#: src/multiplayer/battle/compatBattle.ts
+#: src/multiplayer/battles/HostCompatChoice.tsx
+#, fuzzy
+msgctxt "in progress"
+msgid "Building"
+msgstr "Wird erstellt"
+
+#: src/scenario/pages/components/RestrictionPanel.tsx
+#, fuzzy
+msgctxt "what teams may build"
+msgid "Building"
+msgstr "Bauen"
 
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
@@ -18724,6 +18749,26 @@ msgstr "Klicken Sie zwei Punkte zum Messen an oder ziehen Sie ein Ende, um es zu
 msgid "Client agent"
 msgstr "Client-Agent"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff with a ramp"
+msgstr "Klippe mit Rampe"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, inner corner"
+msgstr "Klippe, Innenecke"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, outer corner"
+msgstr "Klippe, Außenecke"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, straight"
+msgstr "Klippe, gerade"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Climb and descent speed"
@@ -18923,6 +18968,26 @@ msgstr "Mitspieler"
 msgid "Coast"
 msgstr "Küste"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, bay"
+msgstr "Küste, Bucht"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, headland"
+msgstr "Küste, Landspitze"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, straight"
+msgstr "Küste, gerade"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, two opposite corners"
+msgstr "Küste, zwei gegenüberliegende Ecken"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "COB identifier"
@@ -18935,8 +19000,13 @@ msgid "COB tools"
 msgstr "COB-Werkzeuge"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#, fuzzy
+msgid "Code"
+msgstr "Code"
+
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
+msgctxt "text style"
 msgid "Code"
 msgstr "Code"
 
@@ -19990,10 +20060,15 @@ msgstr "Demnächst"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
-#: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "Command"
 msgstr "Kommando"
+
+#: src/uberstress/pages/HistoryPage.tsx
+#, fuzzy
+msgctxt "sent to a server"
+msgid "Command"
+msgstr "Befehl"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -21861,6 +21936,11 @@ msgstr "Absturz-Luftwiderstand"
 msgid "Crash effects"
 msgstr "Absturzeffekte"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Crater"
+msgstr "Krater"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -23255,8 +23335,13 @@ msgstr "Depot"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
+msgid "Depth"
+msgstr "Tiefe"
+
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
+msgctxt "progress in a Warpath run"
 msgid "Depth"
 msgstr "Tiefe"
 
@@ -28146,12 +28231,17 @@ msgstr "Vorderräder lenken"
 msgid "Fuchsia"
 msgstr "Fuchsia"
 
-#: src/content/engineSettingText.ts
-#: src/lego/pages/components/ScanSkeletons.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Full"
 msgstr "Voll"
+
+#: src/content/engineSettingText.ts
+#: src/lego/pages/components/ScanSkeletons.tsx
+#, fuzzy
+msgctxt "complete"
+msgid "Full"
+msgstr "Vollständig"
 
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
@@ -29875,6 +29965,11 @@ msgstr "Hervorhebungswörter"
 msgid "Highlights"
 msgstr "Höhepunkte"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Hill"
+msgstr "Hügel"
+
 #: src/multiplayer/admin/ChannelsSection.tsx
 #: src/uberstress/index.ts
 #, fuzzy
@@ -30158,12 +30253,22 @@ msgstr "Lenkt auf sein Ziel zu"
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/multiplayer/battle/MemberRow.tsx
+#, fuzzy
+msgid "Host"
+msgstr "Host"
+
 #: src/play/pages/SkirmishPage.tsx
+#, fuzzy
+msgctxt "host a battle"
+msgid "Host"
+msgstr "Hosten"
+
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
+msgctxt "server address"
 msgid "Host"
 msgstr "Host"
 
@@ -32720,10 +32825,15 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "Behalten, weil sie nach dem letzten Export geändert wurden:"
 
 #: src/lego/pages/components/TimelineTab.tsx
-#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Key"
 msgstr "Keyframe"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
+msgctxt "map option"
+msgid "Key"
+msgstr "Schlüssel"
 
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
@@ -33452,10 +33562,15 @@ msgid "Leaves tracks"
 msgstr "Hinterlässt Spuren"
 
 #: src/lego/connectors.ts
-#: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgid "left"
 msgstr "links"
+
+#: src/multiplayer/chat/ChatPane.tsx
+#, fuzzy
+msgctxt "left the channel"
+msgid "left"
+msgstr "gegangen"
 
 #: src/lego/pivot.ts
 #, fuzzy
@@ -33566,9 +33681,14 @@ msgid "length"
 msgstr "Länge"
 
 #: src/hub/preview.ts
-#: src/lego/pages/components/ShapeFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
+msgid "Length"
+msgstr "Länge"
+
+#: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgctxt "of a shape"
 msgid "Length"
 msgstr "Länge"
 
@@ -33634,10 +33754,16 @@ msgstr "Stufe {n}"
 msgid "Level area"
 msgstr "Fläche einebnen"
 
+#: src/mapconv/ownTiles/names.ts
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Level ground"
 msgstr "Ebener Boden"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Level ground, small"
+msgstr "Ebener Boden, klein"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -36137,10 +36263,15 @@ msgid "Mip levels"
 msgstr "Mip-Stufen"
 
 #: src/lego/pages/BuilderPage.tsx
-#: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "Mirror"
 msgstr "Spiegeln"
+
+#: src/mapconv/pages/components/MetalFigures.tsx
+#, fuzzy
+msgctxt "kind of mirroring"
+msgid "Mirror"
+msgstr "Spiegelung"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -42230,12 +42361,17 @@ msgstr "Opcodes"
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/ProjectsPage.tsx
-#: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
 msgid "Open"
 msgstr "Öffnen"
+
+#: src/multiplayer/battles/BattleList.tsx
+#, fuzzy
+msgctxt "battles to join"
+msgid "Open"
+msgstr "Offen"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -42540,6 +42676,11 @@ msgstr "Ports auf meinem Router öffnen"
 msgid "Open protocol console"
 msgstr "Protokollkonsole öffnen"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Open sea"
+msgstr "Offenes Meer"
+
 #: src/home/continue.ts
 #, fuzzy
 msgid "Open setup"
@@ -42725,10 +42866,15 @@ msgid "Opened with {opening}"
 msgstr "Eröffnet mit {opening}"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
-#: src/lego/animPresets.ts
 #, fuzzy
 msgid "Opening"
 msgstr "Eröffnung"
+
+#: src/lego/animPresets.ts
+#, fuzzy
+msgctxt "door"
+msgid "Opening"
+msgstr "Öffnung"
 
 #: src/deeplink/parse.ts
 #, fuzzy
@@ -43334,12 +43480,17 @@ msgid "Pack for tweak slots"
 msgstr "Für Anpassungsplätze packen"
 
 #: src/content/pages/components/GameVersionsTab.tsx
-#: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/routes.ts
 #, fuzzy
 msgid "Package"
 msgstr "Paket"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
+msgctxt "package a map"
+msgid "Package"
+msgstr "Verpacken"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #, fuzzy
@@ -44293,11 +44444,16 @@ msgid "Pivot point"
 msgstr "Drehpunkt"
 
 #: src/content/pages/components/MapRecords.tsx
-#: src/lego/pages/components/DetailPanel.tsx
-#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Place"
 msgstr "Platz"
+
+#: src/lego/pages/components/DetailPanel.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
+msgctxt "put in place"
+msgid "Place"
+msgstr "Platzieren"
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
@@ -44428,6 +44584,16 @@ msgstr "Der Wald wird gepflanzt …"
 msgid "Plants"
 msgstr "Pflanzen"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Plateau with one ramp"
+msgstr "Hochebene mit einer Rampe"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Plateau with two ramps"
+msgstr "Hochebene mit zwei Rampen"
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
 msgid "Plates"
@@ -44439,18 +44605,23 @@ msgstr "Platten"
 #: src/content/pages/components/GameHeader.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
-#: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/components/AnimationPanel.tsx
-#: src/lego/pages/components/TimelineTab.tsx
 #: src/onboarding/pages/AppearancePage.tsx
 #: src/operations/index.ts
-#: src/placement/SurfaceBars.tsx
 #: src/play/index.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
 msgid "Play"
 msgstr "Spielen"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/lego/pages/components/AnimationPanel.tsx
+#: src/lego/pages/components/TimelineTab.tsx
+#: src/placement/SurfaceBars.tsx
+#, fuzzy
+msgctxt "play back"
+msgid "Play"
+msgstr "Abspielen"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
@@ -44928,6 +45099,11 @@ msgstr "Schadenspunkte"
 #, fuzzy
 msgid "Points the build arm at whatever the unit is building and holds it there until the job stops. A builder only."
 msgstr "Richtet den Bauarm auf das, was die Einheit baut, und hält ihn dort, bis der Auftrag endet. Nur für Baueinheiten."
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Pond"
+msgstr "Teich"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -45973,11 +46149,16 @@ msgstr "Angehobene Wand"
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr "Eine höhere Version ändert den Namen, unter dem die Engine die Karte kennt. Eine Lobby, in der noch die alte Version gewählt ist, findet die neue erst, wenn sie neu gewählt wird."
 
-#: src/placement/TerrainControls.tsx
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
+msgid "Ramp"
+msgstr "Rampe"
+
+#: src/placement/TerrainControls.tsx
+#, fuzzy
+msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Rampe"
 
@@ -46801,12 +46982,17 @@ msgstr "Wird gelesen."
 msgid "Reading…"
 msgstr "Wird gelesen…"
 
-#: src/components/ReleaseField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/onboarding/pages/AppearancePage.tsx
 #, fuzzy
+msgid "Ready"
+msgstr "Bereit"
+
+#: src/components/ReleaseField.tsx
+#, fuzzy
+msgctxt "release state"
 msgid "Ready"
 msgstr "Bereit"
 
@@ -47356,7 +47542,6 @@ msgstr "Relevant"
 msgid "Relief"
 msgstr "Relief"
 
-#: src/content/pages/components/UnitStatsTable.tsx
 #: src/general/ErrorBoundary.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/lego/pages/components/TexturePicker.tsx
@@ -47364,6 +47549,12 @@ msgstr "Relief"
 #: src/profile/SettingsSection.tsx
 #: src/skins/SkinsSettings.tsx
 #, fuzzy
+msgid "Reload"
+msgstr "Neu laden"
+
+#: src/content/pages/components/UnitStatsTable.tsx
+#, fuzzy
+msgctxt "weapon"
 msgid "Reload"
 msgstr "Nachladen"
 
@@ -48988,6 +49179,11 @@ msgstr "Wird umgeschrieben…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "RGB-Farbe, mit der Teamfarbmaske im Alphakanal. Das ist <0>{colourName}</0>, womit die Einheit bemalt wird."
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Ridge"
+msgstr "Bergrücken"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -49005,19 +49201,29 @@ msgstr "Ziehen mit rechts"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
-#: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
 msgid "Ring"
 msgstr "Ring"
+
+#: src/multiplayer/battle/MemberRow.tsx
+#, fuzzy
+msgctxt "alert a player"
+msgid "Ring"
+msgstr "Anklingeln"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
 msgid "Ring unready"
 msgstr "Nicht Bereite anklingeln"
 
-#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
+msgid "Rings"
+msgstr "Ringe"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
+msgctxt "ranges on a map"
 msgid "Rings"
 msgstr "Ringe"
 
@@ -49025,6 +49231,36 @@ msgstr "Ringe"
 #, fuzzy
 msgid "Rings must be a whole number, 2 or more."
 msgstr "Ringe müssen eine ganze Zahl ab 2 sein."
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, bend"
+msgstr "Fluss, Biegung"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, ford"
+msgstr "Fluss, Furt"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, fork"
+msgstr "Fluss, Gabelung"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, mouth"
+msgstr "Fluss, Mündung"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, spring"
+msgstr "Fluss, Quelle"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, straight"
+msgstr "Fluss, gerade"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
 #, fuzzy
@@ -49042,10 +49278,15 @@ msgid "Roam"
 msgstr "Umherziehen"
 
 #: src/lego/animPresets.ts
-#: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
 msgid "Rock"
 msgstr "Schaukeln"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
+msgctxt "ground texture"
+msgid "Rock"
+msgstr "Fels"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
@@ -52686,7 +52927,6 @@ msgstr "Schließt die Tore, wenn das Bauen stoppt, und eine Aktion, die einmal s
 #: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
-#: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Side"
 msgstr "Seite"
@@ -52695,6 +52935,12 @@ msgstr "Seite"
 #: src/lego/buildPicture.ts
 #, fuzzy
 msgctxt "camera angle"
+msgid "Side"
+msgstr "Seite"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
+msgctxt "side of a map"
 msgid "Side"
 msgstr "Seite"
 
@@ -52751,9 +52997,14 @@ msgstr "Seitenleiste als Popover-Menü"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/GameDetailPage.tsx
-#: src/lego/pages/components/ShapeFields.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
+msgid "Sides"
+msgstr "Seiten"
+
+#: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgctxt "of a shape"
 msgid "Sides"
 msgstr "Seiten"
 
@@ -53173,9 +53424,14 @@ msgstr "Rutschtoleranz"
 msgid "Sliding on the face, offset {slidBy}, in steps of {steppedBy}. Hold Alt to place freely and detach"
 msgstr "Gleitet auf der Fläche, Versatz {slidBy}, in Schritten von {steppedBy}. Alt halten für freie Platzierung und Lösen"
 
-#: src/lego/environment.ts
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
+msgid "Slope"
+msgstr "Hang"
+
+#: src/lego/environment.ts
+#, fuzzy
+msgctxt "hill"
 msgid "Slope"
 msgstr "Hang"
 
@@ -53184,10 +53440,35 @@ msgstr "Hang"
 msgid "Slope direction"
 msgstr "Hangrichtung"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope into cliff"
+msgstr "Hang, der zur Klippe wird"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "Hangglättung"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, inner corner"
+msgstr "Hang, Innenecke"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, outer corner"
+msgstr "Hang, Außenecke"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, straight"
+msgstr "Hang, gerade"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, two opposite corners"
+msgstr "Hang, zwei gegenüberliegende Ecken"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -54039,13 +54320,18 @@ msgstr "Sternkarte"
 #: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
-#: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
-#: src/mapconv/pages/components/MetalFigures.tsx
 #: src/multiplayer/battle/startButtonLabel.ts
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
+msgid "Start"
+msgstr "Start"
+
+#: src/hub/pages/components/ItemPreview.tsx
+#: src/mapconv/pages/components/MetalFigures.tsx
+#, fuzzy
+msgctxt "starting place"
 msgid "Start"
 msgstr "Start"
 
@@ -55304,8 +55590,13 @@ msgstr "Übernehmen Sie dieses Skript, um es zu bearbeiten. Die Einheit behält 
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/components/PlayerNamedStarts.tsx
+#, fuzzy
+msgid "Taken"
+msgstr "Eingenommen"
+
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
+msgctxt "captured"
 msgid "Taken"
 msgstr "Eingenommen"
 
@@ -55598,6 +55889,7 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "Befiehlt einer Einheit der Mission, etwas zu bauen, an einem Punkt oder in eine Fabrikwarteschlange."
 
 #: src/conquest/planets.ts
+#: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Temperate"
 msgstr "Gemäßigt"
@@ -56115,13 +56407,13 @@ msgstr "Die Kosten in {resourceName} der fertigen, lebenden Einheiten jeder Lini
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "The <0>mapcompile</0> sidecar was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
-msgstr "Das Sidecar <0>mapcompile</0> wurde nicht gefunden. Liefern Sie SpringMapConvNG mit oder setzen Sie <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
+msgid "The <0>mapcompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
+msgstr "<0>mapcompile</0> wurde nicht gefunden. Liefern Sie SpringMapConvNG mit oder setzen Sie <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
-msgid "The <0>mapdecompile</0> sidecar was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
-msgstr "Das Sidecar <0>mapdecompile</0> wurde nicht gefunden. Liefern Sie SpringMapConvNG mit oder setzen Sie <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
+msgid "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
+msgstr "<0>mapdecompile</0> wurde nicht gefunden. Liefern Sie SpringMapConvNG mit oder setzen Sie <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy
@@ -56167,6 +56459,11 @@ msgstr "Analyse und Aufzeichnung"
 #, fuzzy
 msgid "The analysis and recording could not be run."
 msgstr "Analyse und Aufzeichnung konnten nicht ausgeführt werden."
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "The analysis did not reproduce the match."
+msgstr "Die Analyse hat die Partie nicht reproduziert."
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -56829,6 +57126,11 @@ msgstr "Die Engine hat für diesen Lauf kein Protokoll geschrieben, sie hat also
 #, fuzzy
 msgid "The engine wrote none for it. Either the recording was abandoned, or the match ended without its statistics ever being written."
 msgstr "Die Engine hat keine dafür geschrieben. Entweder wurde die Aufzeichnung abgebrochen, oder die Partie endete, ohne dass ihre Statistiken je geschrieben wurden."
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "The engine's list of unit definitions for this analysis is not kept."
+msgstr "Die Liste der Einheitendefinitionen der Engine für diese Analyse ist nicht mehr vorhanden."
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -61921,6 +62223,11 @@ msgstr "Diese Wiederholung sagt nicht, welche Engine sie aufgezeichnet hat."
 msgid "This replay has a recorded track."
 msgstr "Diese Wiederholung hat eine aufgezeichnete Spur."
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no current track."
+msgstr "Diese Wiederholung hat keine aktuelle Spur."
+
 #: src/content/pages/components/SendReplayToHub.tsx
 #, fuzzy
 msgid "This replay has no game ID, so the hub cannot take it."
@@ -61946,6 +62253,16 @@ msgstr "Diese Wiederholung hat keine Spieler mit Platz zum Nachspielen."
 #, fuzzy
 msgid "This replay has no statistics."
 msgstr "Diese Wiederholung hat keine Statistiken."
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no stored analysis."
+msgstr "Zu dieser Wiederholung ist keine Analyse gespeichert."
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no stored events."
+msgstr "Zu dieser Wiederholung sind keine Ereignisse gespeichert."
 
 #: src/content/replayEventLayers.ts
 #, fuzzy
@@ -65683,10 +66000,15 @@ msgstr "Video aus Spieldateien"
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/matchStatsImage.ts
 #: src/lego/pages/components/ShortcutSheet.tsx
-#: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
 msgid "View"
 msgstr "Ansicht"
+
+#: src/operations/pages/components/OperationActions.tsx
+#, fuzzy
+msgctxt "look at a run"
+msgid "View"
+msgstr "Ansehen"
 
 #: src/content/pages/components/ReplayViewAs.tsx
 #, fuzzy
@@ -65974,8 +66296,13 @@ msgid "walker"
 msgstr "Läufer"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgid "Wall"
+msgstr "Wand"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "Wand"
 

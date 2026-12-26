@@ -1258,7 +1258,7 @@ function UnitsView({
               <Trans>Bars</Trans>
             </RailSwitch>
             <RailSwitch value="rings">
-              <Trans>Rings</Trans>
+              <Trans context="ranges on a map">Rings</Trans>
             </RailSwitch>
             <RailSwitch value="shields">
               <Trans>Shields</Trans>

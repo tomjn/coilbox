@@ -473,7 +473,7 @@ export default function DecompilePage() {
           <AlertDescription>
             <p>
               <Trans>
-                The <code>mapdecompile</code> sidecar was not found. Bundle
+                The <code>mapdecompile</code> was not found. Bundle
                 SpringMapConvNG or set <code>MAPCONV_MAPDECOMPILE_SIDECAR</code>
                 .
               </Trans>

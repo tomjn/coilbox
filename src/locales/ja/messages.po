@@ -14743,14 +14743,19 @@ msgstr "戦闘"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
-#: src/multiplayer/battle/BattleOptionsDrawer.tsx
-#: src/multiplayer/chat/ConversationSidebar.tsx
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "Battle"
 msgstr "戦闘"
+
+#: src/multiplayer/battle/BattleOptionsDrawer.tsx
+#: src/multiplayer/chat/ConversationSidebar.tsx
+#, fuzzy
+msgctxt "lobby"
+msgid "Battle"
+msgstr "試合"
 
 #. placeholder {0}: currentBattle.id
 #: src/multiplayer/chat/ConversationSidebar.tsx
@@ -14860,14 +14865,19 @@ msgstr ""
 msgid "Battlefield"
 msgstr "戦場"
 
-#: src/content/pages/components/ReplayBattles.tsx
-#: src/content/pages/components/ReplayPanel.tsx
-#: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/multiplayer/index.tsx
 #: src/multiplayer/pages/BattlesPage.tsx
 #, fuzzy
 msgid "Battles"
 msgstr "試合"
+
+#: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
+msgctxt "fights in a match"
+msgid "Battles"
+msgstr "戦闘"
 
 #: src/runlite/pages/components/RunEndScreen.tsx
 #, fuzzy
@@ -15535,10 +15545,15 @@ msgid "box"
 msgstr "矩形"
 
 #: src/lego/collisionVolume.ts
-#: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Box"
 msgstr "ボックス"
+
+#: src/scenario/pages/components/modes.tsx
+#, fuzzy
+msgctxt "zone on a map"
+msgid "Box"
+msgstr "長方形"
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
@@ -15993,17 +16008,27 @@ msgid "Builders, factories, sensors and transports"
 msgstr "建設ユニット、工場、センサー、輸送ユニット"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
-#: src/content/pages/components/CompatMode.tsx
 #: src/lego/buildingPlans.ts
-#: src/lego/pages/components/TextureBuilderPanel.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
-#: src/multiplayer/battle/compatBattle.ts
-#: src/multiplayer/battles/HostCompatChoice.tsx
-#: src/scenario/pages/components/RestrictionPanel.tsx
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Building"
 msgstr "建物"
+
+#: src/content/pages/components/CompatMode.tsx
+#: src/lego/pages/components/TextureBuilderPanel.tsx
+#: src/multiplayer/battle/compatBattle.ts
+#: src/multiplayer/battles/HostCompatChoice.tsx
+#, fuzzy
+msgctxt "in progress"
+msgid "Building"
+msgstr "作成中"
+
+#: src/scenario/pages/components/RestrictionPanel.tsx
+#, fuzzy
+msgctxt "what teams may build"
+msgid "Building"
+msgstr "建造"
 
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
@@ -18181,6 +18206,26 @@ msgstr "2 点をクリックして計測するか、端をドラッグして移�
 msgid "Client agent"
 msgstr "クライアントエージェント"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff with a ramp"
+msgstr "スロープ付きの崖"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, inner corner"
+msgstr "崖（内角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, outer corner"
+msgstr "崖（外角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, straight"
+msgstr "崖（直線）"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Climb and descent speed"
@@ -18373,6 +18418,26 @@ msgstr "共同プレイヤー"
 msgid "Coast"
 msgstr "海岸"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, bay"
+msgstr "海岸（入り江）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, headland"
+msgstr "海岸（岬）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, straight"
+msgstr "海岸（直線）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, two opposite corners"
+msgstr "海岸（向かい合う 2 つの角）"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "COB identifier"
@@ -18385,8 +18450,13 @@ msgid "COB tools"
 msgstr "COB ツール"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
+#, fuzzy
+msgid "Code"
+msgstr "コード"
+
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
+msgctxt "text style"
 msgid "Code"
 msgstr "コード"
 
@@ -19412,10 +19482,15 @@ msgstr ""
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
-#: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "Command"
 msgstr "指揮"
+
+#: src/uberstress/pages/HistoryPage.tsx
+#, fuzzy
+msgctxt "sent to a server"
+msgid "Command"
+msgstr "コマンド"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -21235,6 +21310,11 @@ msgstr "墜落時の抵抗"
 msgid "Crash effects"
 msgstr "墜落時のエフェクト"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Crater"
+msgstr "クレーター"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -22593,10 +22673,15 @@ msgstr "倉庫"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
-#: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Depth"
 msgstr "奥行き"
+
+#: src/runlite/pages/components/RunHud.tsx
+#, fuzzy
+msgctxt "progress in a Warpath run"
+msgid "Depth"
+msgstr "深度"
 
 #: src/lego/wedgeShape.ts
 #, fuzzy
@@ -27352,12 +27437,17 @@ msgstr "前輪で操舵"
 msgid "Fuchsia"
 msgstr "フクシア"
 
-#: src/content/engineSettingText.ts
-#: src/lego/pages/components/ScanSkeletons.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
 msgid "Full"
 msgstr "満員"
+
+#: src/content/engineSettingText.ts
+#: src/lego/pages/components/ScanSkeletons.tsx
+#, fuzzy
+msgctxt "complete"
+msgid "Full"
+msgstr "完全"
 
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
@@ -29020,6 +29110,11 @@ msgstr "強調ワード一覧"
 msgid "Highlights"
 msgstr "ハイライト"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Hill"
+msgstr "丘"
+
 #: src/multiplayer/admin/ChannelsSection.tsx
 #: src/uberstress/index.ts
 #, fuzzy
@@ -29293,12 +29388,22 @@ msgstr "目標を追尾する"
 msgid "Horizontal"
 msgstr "横"
 
-#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/multiplayer/battle/MemberRow.tsx
+#, fuzzy
+msgid "Host"
+msgstr "ホスト"
+
 #: src/play/pages/SkirmishPage.tsx
+#, fuzzy
+msgctxt "host a battle"
+msgid "Host"
+msgstr "ルームを作成"
+
+#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
+msgctxt "server address"
 msgid "Host"
 msgstr "ホスト"
 
@@ -31794,10 +31899,15 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "前回のエクスポート後に変更されたため、残しました："
 
 #: src/lego/pages/components/TimelineTab.tsx
-#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Key"
 msgstr "キーフレーム"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
+msgctxt "map option"
+msgid "Key"
+msgstr "キー"
 
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
@@ -32508,10 +32618,15 @@ msgid "Leaves tracks"
 msgstr "履帯の跡を残す"
 
 #: src/lego/connectors.ts
-#: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgid "left"
 msgstr "左"
+
+#: src/multiplayer/chat/ChatPane.tsx
+#, fuzzy
+msgctxt "left the channel"
+msgid "left"
+msgstr "が退出しました"
 
 #: src/lego/pivot.ts
 #, fuzzy
@@ -32620,9 +32735,14 @@ msgid "length"
 msgstr "長さ"
 
 #: src/hub/preview.ts
-#: src/lego/pages/components/ShapeFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
+msgid "Length"
+msgstr "長さ"
+
+#: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgctxt "of a shape"
 msgid "Length"
 msgstr "長さ"
 
@@ -32687,9 +32807,16 @@ msgstr "レベル {n}"
 msgid "Level area"
 msgstr "平らなエリア"
 
+#: src/mapconv/ownTiles/names.ts
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "Level ground"
-msgstr ""
+msgstr "平地"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Level ground, small"
+msgstr "平地（小）"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Level the edges"
@@ -35088,10 +35215,15 @@ msgid "Mip levels"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
-#: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "Mirror"
 msgstr "反転"
+
+#: src/mapconv/pages/components/MetalFigures.tsx
+#, fuzzy
+msgctxt "kind of mirroring"
+msgid "Mirror"
+msgstr "反転の種類"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -41030,12 +41162,17 @@ msgstr "オペコード"
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/ProjectsPage.tsx
-#: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
 msgid "Open"
 msgstr "開く"
+
+#: src/multiplayer/battles/BattleList.tsx
+#, fuzzy
+msgctxt "battles to join"
+msgid "Open"
+msgstr "参加可能"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -41332,6 +41469,11 @@ msgstr "ルーターのポートを開く"
 msgid "Open protocol console"
 msgstr "プロトコルコンソールを開く"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Open sea"
+msgstr "外海"
+
 #: src/home/continue.ts
 #, fuzzy
 msgid "Open setup"
@@ -41505,10 +41647,15 @@ msgid "Opened with {opening}"
 msgstr "序盤：{opening}"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
-#: src/lego/animPresets.ts
 #, fuzzy
 msgid "Opening"
 msgstr "序盤"
+
+#: src/lego/animPresets.ts
+#, fuzzy
+msgctxt "door"
+msgid "Opening"
+msgstr "開き"
 
 #: src/deeplink/parse.ts
 #, fuzzy
@@ -42100,12 +42247,17 @@ msgid "Pack for tweak slots"
 msgstr "調整スロット用にまとめる"
 
 #: src/content/pages/components/GameVersionsTab.tsx
-#: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/routes.ts
 #, fuzzy
 msgid "Package"
 msgstr "パッケージ"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
+msgctxt "package a map"
+msgid "Package"
+msgstr "パッケージ化"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #, fuzzy
@@ -43030,11 +43182,16 @@ msgid "Pivot point"
 msgstr "ピボット"
 
 #: src/content/pages/components/MapRecords.tsx
-#: src/lego/pages/components/DetailPanel.tsx
-#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Place"
 msgstr "場所"
+
+#: src/lego/pages/components/DetailPanel.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
+msgctxt "put in place"
+msgid "Place"
+msgstr "配置"
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
@@ -43161,6 +43318,16 @@ msgstr "森を植えています…"
 msgid "Plants"
 msgstr ""
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Plateau with one ramp"
+msgstr "スロープが 1 つの台地"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Plateau with two ramps"
+msgstr "スロープが 2 つの台地"
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
 msgid "Plates"
@@ -43172,18 +43339,23 @@ msgstr "プレート"
 #: src/content/pages/components/GameHeader.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
-#: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/components/AnimationPanel.tsx
-#: src/lego/pages/components/TimelineTab.tsx
 #: src/onboarding/pages/AppearancePage.tsx
 #: src/operations/index.ts
-#: src/placement/SurfaceBars.tsx
 #: src/play/index.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
 msgid "Play"
 msgstr "プレイ"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/lego/pages/components/AnimationPanel.tsx
+#: src/lego/pages/components/TimelineTab.tsx
+#: src/placement/SurfaceBars.tsx
+#, fuzzy
+msgctxt "play back"
+msgid "Play"
+msgstr "再生"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
@@ -43646,6 +43818,11 @@ msgstr "ダメージ"
 #, fuzzy
 msgid "Points the build arm at whatever the unit is building and holds it there until the job stops. A builder only."
 msgstr "ユニットが建設しているものに建設アームを向け、作業が止まるまで保持します。建設ユニットのみ。"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Pond"
+msgstr "池"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -44664,13 +44841,18 @@ msgstr "盛り上げた壁"
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr ""
 
-#: src/placement/TerrainControls.tsx
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Ramp"
 msgstr "段階的増加"
+
+#: src/placement/TerrainControls.tsx
+#, fuzzy
+msgctxt "shape of the ground"
+msgid "Ramp"
+msgstr "スロープ"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -45470,12 +45652,17 @@ msgstr "読み込み中。"
 msgid "Reading…"
 msgstr "読み込み中…"
 
-#: src/components/ReleaseField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/onboarding/pages/AppearancePage.tsx
 #, fuzzy
+msgid "Ready"
+msgstr "準備完了"
+
+#: src/components/ReleaseField.tsx
+#, fuzzy
+msgctxt "release state"
 msgid "Ready"
 msgstr "準備完了"
 
@@ -46013,7 +46200,6 @@ msgstr "関連"
 msgid "Relief"
 msgstr "起伏"
 
-#: src/content/pages/components/UnitStatsTable.tsx
 #: src/general/ErrorBoundary.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/lego/pages/components/TexturePicker.tsx
@@ -46021,6 +46207,12 @@ msgstr "起伏"
 #: src/profile/SettingsSection.tsx
 #: src/skins/SkinsSettings.tsx
 #, fuzzy
+msgid "Reload"
+msgstr "再読み込み"
+
+#: src/content/pages/components/UnitStatsTable.tsx
+#, fuzzy
+msgctxt "weapon"
 msgid "Reload"
 msgstr "リロード"
 
@@ -47598,6 +47790,11 @@ msgstr "書き直し中…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "チームカラーのマスクをアルファに格納した RGB カラー。これがユニットの塗装に使われる <0>{colourName}</0> です。"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Ridge"
+msgstr "尾根"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -47615,19 +47812,29 @@ msgstr "右ドラッグ"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
-#: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
 msgid "Ring"
 msgstr "リング"
+
+#: src/multiplayer/battle/MemberRow.tsx
+#, fuzzy
+msgctxt "alert a player"
+msgid "Ring"
+msgstr "通知"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
 msgid "Ring unready"
 msgstr "未準備の人に通知"
 
-#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
+msgid "Rings"
+msgstr "リング"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
+msgctxt "ranges on a map"
 msgid "Rings"
 msgstr "リング"
 
@@ -47635,6 +47842,36 @@ msgstr "リング"
 #, fuzzy
 msgid "Rings must be a whole number, 2 or more."
 msgstr "リングは 2 以上の整数にしてください。"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, bend"
+msgstr "川（曲がり）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, ford"
+msgstr "川（浅瀬）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, fork"
+msgstr "川（分岐）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, mouth"
+msgstr "川（河口）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, spring"
+msgstr "川（水源）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, straight"
+msgstr "川（直線）"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
 msgid "Road"
@@ -47651,10 +47888,15 @@ msgid "Roam"
 msgstr "自由行動"
 
 #: src/lego/animPresets.ts
-#: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
 msgid "Rock"
 msgstr "揺れ"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
+msgctxt "ground texture"
+msgid "Rock"
+msgstr "岩"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Rocks"
@@ -51196,7 +51438,6 @@ msgstr "建設が止まるとドアを閉じます。1 回だけ再生するア�
 #: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
-#: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Side"
 msgstr "勢力"
@@ -51207,6 +51448,12 @@ msgstr "勢力"
 msgctxt "camera angle"
 msgid "Side"
 msgstr "側面"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
+msgctxt "side of a map"
+msgid "Side"
+msgstr "側"
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -51260,11 +51507,16 @@ msgstr "サイドバーをポップオーバーメニューにする"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/GameDetailPage.tsx
-#: src/lego/pages/components/ShapeFields.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
 msgid "Sides"
 msgstr "勢力"
+
+#: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgctxt "of a shape"
+msgid "Sides"
+msgstr "側面の数"
 
 #: src/content/pages/components/ReplaySideBars.tsx
 msgid "Sides at {time}"
@@ -51665,21 +51917,51 @@ msgstr "滑りの許容値"
 msgid "Sliding on the face, offset {slidBy}, in steps of {steppedBy}. Hold Alt to place freely and detach"
 msgstr "面上をスライド中、オフセット {slidBy}、{steppedBy} 単位。Alt を押しながらで自由に配置して切り離し"
 
-#: src/lego/environment.ts
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Slope"
 msgstr "傾斜"
+
+#: src/lego/environment.ts
+#, fuzzy
+msgctxt "hill"
+msgid "Slope"
+msgstr "斜面"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Slope direction"
 msgstr "傾斜の向き"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope into cliff"
+msgstr "崖に変わる斜面"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "傾斜の平滑化"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, inner corner"
+msgstr "斜面（内角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, outer corner"
+msgstr "斜面（外角）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, straight"
+msgstr "斜面（直線）"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, two opposite corners"
+msgstr "斜面（向かい合う 2 つの角）"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -52492,15 +52774,20 @@ msgstr ""
 #: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
-#: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
-#: src/mapconv/pages/components/MetalFigures.tsx
 #: src/multiplayer/battle/startButtonLabel.ts
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
 msgid "Start"
 msgstr "開始"
+
+#: src/hub/pages/components/ItemPreview.tsx
+#: src/mapconv/pages/components/MetalFigures.tsx
+#, fuzzy
+msgctxt "starting place"
+msgid "Start"
+msgstr "開始地点"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -53719,10 +54006,15 @@ msgstr "このスクリプトを編集するには引き継いでください。
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/components/PlayerNamedStarts.tsx
-#: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Taken"
 msgstr "使用"
+
+#: src/runlite/galaxyAdapter.ts
+#, fuzzy
+msgctxt "captured"
+msgid "Taken"
+msgstr "制圧済み"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -54003,6 +54295,7 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "ミッションのユニットに、地点または工場のキューへの建設を命令します。"
 
 #: src/conquest/planets.ts
+#: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Temperate"
 msgstr "温帯"
@@ -54505,13 +54798,13 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "The <0>mapcompile</0> sidecar was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
-msgstr "<0>mapcompile</0> の sidecar が見つかりませんでした。SpringMapConvNG を同梱するか、<1>MAPCONV_MAPCOMPILE_SIDECAR</1> を設定してください。"
+msgid "The <0>mapcompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
+msgstr "<0>mapcompile</0> が見つかりませんでした。SpringMapConvNG を同梱するか、<1>MAPCONV_MAPCOMPILE_SIDECAR</1> を設定してください。"
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
-msgid "The <0>mapdecompile</0> sidecar was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
-msgstr "<0>mapdecompile</0> の sidecar が見つかりませんでした。SpringMapConvNG を同梱するか、<1>MAPCONV_MAPDECOMPILE_SIDECAR</1> を設定してください。"
+msgid "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
+msgstr "<0>mapdecompile</0> が見つかりませんでした。SpringMapConvNG を同梱するか、<1>MAPCONV_MAPDECOMPILE_SIDECAR</1> を設定してください。"
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy
@@ -54554,6 +54847,11 @@ msgstr "分析と記録"
 #, fuzzy
 msgid "The analysis and recording could not be run."
 msgstr "分析と記録を実行できませんでした。"
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "The analysis did not reproduce the match."
+msgstr "分析で試合を再現できませんでした。"
 
 #: src/hub/replaySend/runner.ts
 msgid "The analysis of {match}"
@@ -55197,6 +55495,11 @@ msgstr "この実行ではエンジンがログを書き込まなかったため
 #, fuzzy
 msgid "The engine wrote none for it. Either the recording was abandoned, or the match ended without its statistics ever being written."
 msgstr "エンジンはこれについて何も書き込みませんでした。記録が中断されたか、統計が書き込まれないまま試合が終わったかのどちらかです。"
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "The engine's list of unit definitions for this analysis is not kept."
+msgstr "この分析に使うエンジンのユニット定義の一覧が残っていません。"
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -60029,6 +60332,11 @@ msgstr "このリプレイには記録したエンジンが記載されていま
 msgid "This replay has a recorded track."
 msgstr "このリプレイには記録されたトラックがあります。"
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no current track."
+msgstr "このリプレイには最新のトラックがありません。"
+
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "This replay has no game ID, so the hub cannot take it."
 msgstr ""
@@ -60053,6 +60361,16 @@ msgstr "このリプレイには再挑戦できる着席プレイヤーがいま
 #, fuzzy
 msgid "This replay has no statistics."
 msgstr "このリプレイには統計がありません。"
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no stored analysis."
+msgstr "このリプレイには保存済みの分析がありません。"
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no stored events."
+msgstr "このリプレイには保存済みのイベントがありません。"
 
 #: src/content/replayEventLayers.ts
 #, fuzzy
@@ -63670,8 +63988,13 @@ msgstr "ゲームファイルの動画"
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/matchStatsImage.ts
 #: src/lego/pages/components/ShortcutSheet.tsx
+#, fuzzy
+msgid "View"
+msgstr "表示"
+
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
+msgctxt "look at a run"
 msgid "View"
 msgstr "表示"
 
@@ -63952,8 +64275,13 @@ msgid "walker"
 msgstr "歩行"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgid "Wall"
+msgstr "壁"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "壁"
 

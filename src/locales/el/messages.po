@@ -14744,12 +14744,17 @@ msgstr "μάχη"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/hub/pages/components/ItemPreview.tsx
-#: src/multiplayer/battle/BattleOptionsDrawer.tsx
-#: src/multiplayer/chat/ConversationSidebar.tsx
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
+msgid "Battle"
+msgstr "Μάχη"
+
+#: src/multiplayer/battle/BattleOptionsDrawer.tsx
+#: src/multiplayer/chat/ConversationSidebar.tsx
+#, fuzzy
+msgctxt "lobby"
 msgid "Battle"
 msgstr "Μάχη"
 
@@ -14861,12 +14866,17 @@ msgstr ""
 msgid "Battlefield"
 msgstr "Πεδίο μάχης"
 
-#: src/content/pages/components/ReplayBattles.tsx
-#: src/content/pages/components/ReplayPanel.tsx
-#: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/multiplayer/index.tsx
 #: src/multiplayer/pages/BattlesPage.tsx
 #, fuzzy
+msgid "Battles"
+msgstr "Μάχες"
+
+#: src/content/pages/components/ReplayBattles.tsx
+#: src/content/pages/components/ReplayPanel.tsx
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
+msgctxt "fights in a match"
 msgid "Battles"
 msgstr "Μάχες"
 
@@ -15536,10 +15546,15 @@ msgid "box"
 msgstr "κουτί"
 
 #: src/lego/collisionVolume.ts
-#: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Box"
 msgstr "Κουτί"
+
+#: src/scenario/pages/components/modes.tsx
+#, fuzzy
+msgctxt "zone on a map"
+msgid "Box"
+msgstr "Ορθογώνιο"
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
@@ -15994,17 +16009,27 @@ msgid "Builders, factories, sensors and transports"
 msgstr "Κατασκευαστές, εργοστάσια, αισθητήρες και μεταφορικά"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
-#: src/content/pages/components/CompatMode.tsx
 #: src/lego/buildingPlans.ts
-#: src/lego/pages/components/TextureBuilderPanel.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
-#: src/multiplayer/battle/compatBattle.ts
-#: src/multiplayer/battles/HostCompatChoice.tsx
-#: src/scenario/pages/components/RestrictionPanel.tsx
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Building"
 msgstr "Κτίριο"
+
+#: src/content/pages/components/CompatMode.tsx
+#: src/lego/pages/components/TextureBuilderPanel.tsx
+#: src/multiplayer/battle/compatBattle.ts
+#: src/multiplayer/battles/HostCompatChoice.tsx
+#, fuzzy
+msgctxt "in progress"
+msgid "Building"
+msgstr "Δημιουργία"
+
+#: src/scenario/pages/components/RestrictionPanel.tsx
+#, fuzzy
+msgctxt "what teams may build"
+msgid "Building"
+msgstr "Κατασκευή"
 
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
@@ -18184,6 +18209,26 @@ msgstr "Κάντε κλικ σε δύο σημεία για μέτρηση ή σ
 msgid "Client agent"
 msgstr "Πρόγραμμα πελάτη"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff with a ramp"
+msgstr "Γκρεμός με ράμπα"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, inner corner"
+msgstr "Γκρεμός, εσωτερική γωνία"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, outer corner"
+msgstr "Γκρεμός, εξωτερική γωνία"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Cliff, straight"
+msgstr "Γκρεμός, ευθύς"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Climb and descent speed"
@@ -18376,6 +18421,26 @@ msgstr "Συμπαίκτης"
 msgid "Coast"
 msgstr "Ακτή"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, bay"
+msgstr "Ακτή, κόλπος"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, headland"
+msgstr "Ακτή, ακρωτήριο"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, straight"
+msgstr "Ακτή, ευθεία"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Coast, two opposite corners"
+msgstr "Ακτή, δύο απέναντι γωνίες"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "COB identifier"
@@ -18388,10 +18453,15 @@ msgid "COB tools"
 msgstr "Εργαλεία COB"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
-#: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgid "Code"
 msgstr "Κωδικός"
+
+#: src/multiplayer/chat/ChatPane.tsx
+#, fuzzy
+msgctxt "text style"
+msgid "Code"
+msgstr "Κώδικας"
 
 #: src/general/pages/LicencesPage.tsx
 msgid "Code libraries"
@@ -19416,10 +19486,15 @@ msgstr ""
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
-#: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "Command"
 msgstr "Διοίκηση"
+
+#: src/uberstress/pages/HistoryPage.tsx
+#, fuzzy
+msgctxt "sent to a server"
+msgid "Command"
+msgstr "Εντολή"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -21239,6 +21314,11 @@ msgstr "Αντίσταση πτώσης"
 msgid "Crash effects"
 msgstr "Εφέ πτώσης"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Crater"
+msgstr "Κρατήρας"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -22597,8 +22677,13 @@ msgstr "Αποθήκη"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
+msgid "Depth"
+msgstr "Βάθος"
+
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
+msgctxt "progress in a Warpath run"
 msgid "Depth"
 msgstr "Βάθος"
 
@@ -27359,10 +27444,15 @@ msgstr "Οι μπροστινοί τροχοί στρίβουν"
 msgid "Fuchsia"
 msgstr "Φούξια"
 
-#: src/content/engineSettingText.ts
-#: src/lego/pages/components/ScanSkeletons.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
 #, fuzzy
+msgid "Full"
+msgstr "Πλήρες"
+
+#: src/content/engineSettingText.ts
+#: src/lego/pages/components/ScanSkeletons.tsx
+#, fuzzy
+msgctxt "complete"
 msgid "Full"
 msgstr "Πλήρες"
 
@@ -29028,6 +29118,11 @@ msgstr "Λέξεις επισήμανσης"
 msgid "Highlights"
 msgstr "Κορυφαίες στιγμές"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Hill"
+msgstr "Λόφος"
+
 #: src/multiplayer/admin/ChannelsSection.tsx
 #: src/uberstress/index.ts
 #, fuzzy
@@ -29301,14 +29396,24 @@ msgstr "Καθοδηγείται προς τον στόχο του"
 msgid "Horizontal"
 msgstr "Οριζόντια"
 
-#: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #: src/multiplayer/battle/MemberRow.tsx
-#: src/play/pages/SkirmishPage.tsx
-#: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Host"
 msgstr "Οικοδεσπότης"
+
+#: src/play/pages/SkirmishPage.tsx
+#, fuzzy
+msgctxt "host a battle"
+msgid "Host"
+msgstr "Φιλοξενία"
+
+#: src/lobby-servers/pages/SettingsSection.tsx
+#: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
+msgctxt "server address"
+msgid "Host"
+msgstr "Διεύθυνση"
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy
@@ -31804,10 +31909,15 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "Διατηρήθηκαν, επειδή άλλαξαν μετά την τελευταία εξαγωγή:"
 
 #: src/lego/pages/components/TimelineTab.tsx
-#: src/mapconv/pages/components/MapOptionsSection.tsx
 #, fuzzy
 msgid "Key"
 msgstr "Καρέ-κλειδί"
+
+#: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
+msgctxt "map option"
+msgid "Key"
+msgstr "Κλειδί"
 
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
@@ -32518,10 +32628,15 @@ msgid "Leaves tracks"
 msgstr "Αφήνει ίχνη"
 
 #: src/lego/connectors.ts
-#: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
 msgid "left"
 msgstr "αριστερά"
+
+#: src/multiplayer/chat/ChatPane.tsx
+#, fuzzy
+msgctxt "left the channel"
+msgid "left"
+msgstr "αποχώρησε"
 
 #: src/lego/pivot.ts
 #, fuzzy
@@ -32630,9 +32745,14 @@ msgid "length"
 msgstr "μήκος"
 
 #: src/hub/preview.ts
-#: src/lego/pages/components/ShapeFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
+msgid "Length"
+msgstr "Μήκος"
+
+#: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgctxt "of a shape"
 msgid "Length"
 msgstr "Μήκος"
 
@@ -32697,9 +32817,16 @@ msgstr "Επίπεδο {n}"
 msgid "Level area"
 msgstr "Ισοπέδωση περιοχής"
 
+#: src/mapconv/ownTiles/names.ts
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "Level ground"
-msgstr ""
+msgstr "Επίπεδο έδαφος"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Level ground, small"
+msgstr "Επίπεδο έδαφος, μικρό"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Level the edges"
@@ -35100,8 +35227,13 @@ msgid "Mip levels"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
+#, fuzzy
+msgid "Mirror"
+msgstr "Κατοπτρισμός"
+
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
+msgctxt "kind of mirroring"
 msgid "Mirror"
 msgstr "Κατοπτρισμός"
 
@@ -41044,12 +41176,17 @@ msgstr "Opcodes"
 #: src/hub/pages/ItemPage.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/ProjectsPage.tsx
-#: src/multiplayer/battles/BattleList.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
 msgid "Open"
 msgstr "Άνοιγμα"
+
+#: src/multiplayer/battles/BattleList.tsx
+#, fuzzy
+msgctxt "battles to join"
+msgid "Open"
+msgstr "Ανοιχτές"
 
 #: src/animation/pages/CobPage.tsx
 #, fuzzy
@@ -41346,6 +41483,11 @@ msgstr "Άνοιγμα θυρών στον δρομολογητή μου"
 msgid "Open protocol console"
 msgstr "Άνοιγμα κονσόλας πρωτοκόλλου"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Open sea"
+msgstr "Ανοιχτή θάλασσα"
+
 #: src/home/continue.ts
 #, fuzzy
 msgid "Open setup"
@@ -41520,8 +41662,13 @@ msgid "Opened with {opening}"
 msgstr "Άνοιγμα με {opening}"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
+#, fuzzy
+msgid "Opening"
+msgstr "Άνοιγμα"
+
 #: src/lego/animPresets.ts
 #, fuzzy
+msgctxt "door"
 msgid "Opening"
 msgstr "Άνοιγμα"
 
@@ -42116,12 +42263,17 @@ msgid "Pack for tweak slots"
 msgstr "Πακετάρισμα για θέσεις τροποποίησης"
 
 #: src/content/pages/components/GameVersionsTab.tsx
-#: src/mapconv/pages/CompilePage.tsx
-#: src/mapconv/pages/components/PublishButton.tsx
 #: src/workshop/routes.ts
 #, fuzzy
 msgid "Package"
 msgstr "Πακέτο"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
+msgctxt "package a map"
+msgid "Package"
+msgstr "Πακετάρισμα"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #, fuzzy
@@ -43046,11 +43198,16 @@ msgid "Pivot point"
 msgstr "Σημείο περιστροφής"
 
 #: src/content/pages/components/MapRecords.tsx
-#: src/lego/pages/components/DetailPanel.tsx
-#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Place"
 msgstr "Θέση"
+
+#: src/lego/pages/components/DetailPanel.tsx
+#: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
+msgctxt "put in place"
+msgid "Place"
+msgstr "Τοποθέτηση"
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
@@ -43177,6 +43334,16 @@ msgstr "Φύτεμα του δάσους…"
 msgid "Plants"
 msgstr ""
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Plateau with one ramp"
+msgstr "Οροπέδιο με μία ράμπα"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Plateau with two ramps"
+msgstr "Οροπέδιο με δύο ράμπες"
+
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
 msgid "Plates"
@@ -43188,18 +43355,23 @@ msgstr "Πλάκες"
 #: src/content/pages/components/GameHeader.tsx
 #: src/content/pages/components/GameMutatorsTab.tsx
 #: src/content/pages/components/LibraryMapCard.tsx
-#: src/content/pages/components/ReplayTimelineDock.tsx
-#: src/lego/pages/components/AnimationPanel.tsx
-#: src/lego/pages/components/TimelineTab.tsx
 #: src/onboarding/pages/AppearancePage.tsx
 #: src/operations/index.ts
-#: src/placement/SurfaceBars.tsx
 #: src/play/index.ts
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
 msgid "Play"
 msgstr "Παιχνίδι"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#: src/lego/pages/components/AnimationPanel.tsx
+#: src/lego/pages/components/TimelineTab.tsx
+#: src/placement/SurfaceBars.tsx
+#, fuzzy
+msgctxt "play back"
+msgid "Play"
+msgstr "Αναπαραγωγή"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/MediaPlayer.tsx
@@ -43662,6 +43834,11 @@ msgstr "πόντοι ζημιάς"
 #, fuzzy
 msgid "Points the build arm at whatever the unit is building and holds it there until the job stops. A builder only."
 msgstr "Στρέφει τον βραχίονα κατασκευής σε ό,τι κατασκευάζει η μονάδα και τον κρατά εκεί μέχρι να σταματήσει η εργασία. Μόνο για κατασκευαστή."
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Pond"
+msgstr "Λιμνούλα"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -44682,11 +44859,16 @@ msgstr "Υπερυψωμένο τείχος"
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
 msgstr ""
 
-#: src/placement/TerrainControls.tsx
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
+msgid "Ramp"
+msgstr "Ράμπα"
+
+#: src/placement/TerrainControls.tsx
+#, fuzzy
+msgctxt "shape of the ground"
 msgid "Ramp"
 msgstr "Ράμπα"
 
@@ -45488,12 +45670,17 @@ msgstr "Ανάγνωση."
 msgid "Reading…"
 msgstr "Ανάγνωση…"
 
-#: src/components/ReleaseField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battle/MemberRow.tsx
 #: src/onboarding/pages/AppearancePage.tsx
 #, fuzzy
+msgid "Ready"
+msgstr "Έτοιμο"
+
+#: src/components/ReleaseField.tsx
+#, fuzzy
+msgctxt "release state"
 msgid "Ready"
 msgstr "Έτοιμο"
 
@@ -46032,7 +46219,6 @@ msgstr "Σχετικά"
 msgid "Relief"
 msgstr "Ανάγλυφο"
 
-#: src/content/pages/components/UnitStatsTable.tsx
 #: src/general/ErrorBoundary.tsx
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/lego/pages/components/TexturePicker.tsx
@@ -46042,6 +46228,12 @@ msgstr "Ανάγλυφο"
 #, fuzzy
 msgid "Reload"
 msgstr "Επαναφόρτωση"
+
+#: src/content/pages/components/UnitStatsTable.tsx
+#, fuzzy
+msgctxt "weapon"
+msgid "Reload"
+msgstr "Επαναγέμιση"
 
 #: src/skins/SkinsSettings.tsx
 msgid "Reload {name}"
@@ -47618,6 +47810,11 @@ msgstr "Επανεγγραφή…"
 msgid "RGB colour, with the team-colour mask packed into its alpha. This is <0>{colourName}</0>, what the unit is painted with."
 msgstr "Χρώμα RGB, με τη μάσκα χρώματος ομάδας στο κανάλι alpha. Αυτό είναι το <0>{colourName}</0>, με το οποίο βάφεται η μονάδα."
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Ridge"
+msgstr "Ράχη"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -47635,19 +47832,29 @@ msgstr "Σύρσιμο με δεξί"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
-#: src/multiplayer/battle/MemberRow.tsx
 #, fuzzy
 msgid "Ring"
 msgstr "Δακτύλιος"
+
+#: src/multiplayer/battle/MemberRow.tsx
+#, fuzzy
+msgctxt "alert a player"
+msgid "Ring"
+msgstr "Κουδούνισμα"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
 msgid "Ring unready"
 msgstr "Κουδούνισμα στους μη έτοιμους"
 
-#: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
+msgid "Rings"
+msgstr "Δακτύλιοι"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
+msgctxt "ranges on a map"
 msgid "Rings"
 msgstr "Δακτύλιοι"
 
@@ -47655,6 +47862,36 @@ msgstr "Δακτύλιοι"
 #, fuzzy
 msgid "Rings must be a whole number, 2 or more."
 msgstr "Οι δακτύλιοι πρέπει να είναι ακέραιος αριθμός, 2 ή περισσότεροι."
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, bend"
+msgstr "Ποταμός, στροφή"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, ford"
+msgstr "Ποταμός, πέρασμα"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, fork"
+msgstr "Ποταμός, διακλάδωση"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, mouth"
+msgstr "Ποταμός, εκβολή"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, spring"
+msgstr "Ποταμός, πηγή"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "River, straight"
+msgstr "Ποταμός, ευθύς"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
 msgid "Road"
@@ -47671,10 +47908,15 @@ msgid "Roam"
 msgstr "Περιπλάνηση"
 
 #: src/lego/animPresets.ts
-#: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
 msgid "Rock"
 msgstr "Λίκνισμα"
+
+#: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
+msgctxt "ground texture"
+msgid "Rock"
+msgstr "Βράχος"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Rocks"
@@ -51219,7 +51461,6 @@ msgstr "Κλείνει τις πόρτες όταν σταματά η κατασ
 #: src/conquest/setup/ConquestSetupFields.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayRoster.tsx
-#: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
 msgid "Side"
 msgstr "Φατρία"
@@ -51230,6 +51471,12 @@ msgstr "Φατρία"
 msgctxt "camera angle"
 msgid "Side"
 msgstr "Πλάγια"
+
+#: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
+msgctxt "side of a map"
+msgid "Side"
+msgstr "Πλευρά"
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -51283,9 +51530,14 @@ msgstr "Πλαϊνή στήλη ως αναδυόμενο μενού"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/GameDetailPage.tsx
-#: src/lego/pages/components/ShapeFields.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
+msgid "Sides"
+msgstr "Πλευρές"
+
+#: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgctxt "of a shape"
 msgid "Sides"
 msgstr "Πλευρές"
 
@@ -51693,21 +51945,51 @@ msgstr "Ανοχή ολίσθησης"
 msgid "Sliding on the face, offset {slidBy}, in steps of {steppedBy}. Hold Alt to place freely and detach"
 msgstr "Ολίσθηση πάνω στην όψη, μετατόπιση {slidBy}, σε βήματα των {steppedBy}. Κρατήστε πατημένο το Alt για ελεύθερη τοποθέτηση και αποσύνδεση"
 
-#: src/lego/environment.ts
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
 #, fuzzy
 msgid "Slope"
 msgstr "Κλίση"
+
+#: src/lego/environment.ts
+#, fuzzy
+msgctxt "hill"
+msgid "Slope"
+msgstr "Πλαγιά"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
 msgid "Slope direction"
 msgstr "Κατεύθυνση κλίσης"
 
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope into cliff"
+msgstr "Πλαγιά που γίνεται γκρεμός"
+
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
 msgid "Slope smoothing"
 msgstr "Εξομάλυνση κλίσης"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, inner corner"
+msgstr "Πλαγιά, εσωτερική γωνία"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, outer corner"
+msgstr "Πλαγιά, εξωτερική γωνία"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, straight"
+msgstr "Πλαγιά, ευθεία"
+
+#: src/mapconv/ownTiles/names.ts
+#, fuzzy
+msgid "Slope, two opposite corners"
+msgstr "Πλαγιά, δύο απέναντι γωνίες"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -52521,15 +52803,20 @@ msgstr ""
 #: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #: src/content/pages/components/ReplayAnalysisSection.tsx
-#: src/hub/pages/components/ItemPreview.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #: src/lego/pages/components/NewUnitPopover.tsx
-#: src/mapconv/pages/components/MetalFigures.tsx
 #: src/multiplayer/battle/startButtonLabel.ts
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
 msgid "Start"
 msgstr "Έναρξη"
+
+#: src/hub/pages/components/ItemPreview.tsx
+#: src/mapconv/pages/components/MetalFigures.tsx
+#, fuzzy
+msgctxt "starting place"
+msgid "Start"
+msgstr "Εκκίνηση"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -53749,10 +54036,15 @@ msgstr "Αναλάβετε αυτό το script για να το επεξεργ�
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/components/PlayerNamedStarts.tsx
-#: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Taken"
 msgstr "Καταλήφθηκε"
+
+#: src/runlite/galaxyAdapter.ts
+#, fuzzy
+msgctxt "captured"
+msgid "Taken"
+msgstr "Κατειλημμένο"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -54033,6 +54325,7 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "Δίνει εντολή σε μία από τις μονάδες της αποστολής να κατασκευάσει κάτι, σε ένα σημείο ή σε ουρά εργοστασίου."
 
 #: src/conquest/planets.ts
+#: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Temperate"
 msgstr "Εύκρατος"
@@ -54535,13 +54828,13 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
-msgid "The <0>mapcompile</0> sidecar was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
-msgstr "Δεν βρέθηκε το sidecar <0>mapcompile</0>. Συμπεριλάβετε το SpringMapConvNG ή ορίστε το <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
+msgid "The <0>mapcompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
+msgstr "Δεν βρέθηκε το <0>mapcompile</0>. Συμπεριλάβετε το SpringMapConvNG ή ορίστε το <1>MAPCONV_MAPCOMPILE_SIDECAR</1>."
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
-msgid "The <0>mapdecompile</0> sidecar was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
-msgstr "Δεν βρέθηκε το sidecar <0>mapdecompile</0>. Συμπεριλάβετε το SpringMapConvNG ή ορίστε το <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
+msgid "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
+msgstr "Δεν βρέθηκε το <0>mapdecompile</0>. Συμπεριλάβετε το SpringMapConvNG ή ορίστε το <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy
@@ -54584,6 +54877,11 @@ msgstr "η ανάλυση και η εγγραφή"
 #, fuzzy
 msgid "The analysis and recording could not be run."
 msgstr "Δεν ήταν δυνατή η εκτέλεση της ανάλυσης και της εγγραφής."
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "The analysis did not reproduce the match."
+msgstr "Η ανάλυση δεν αναπαρήγαγε τον αγώνα."
 
 #: src/hub/replaySend/runner.ts
 msgid "The analysis of {match}"
@@ -55227,6 +55525,11 @@ msgstr "Η μηχανή δεν έγραψε αρχείο καταγραφής γ
 #, fuzzy
 msgid "The engine wrote none for it. Either the recording was abandoned, or the match ended without its statistics ever being written."
 msgstr "Η μηχανή δεν έγραψε τίποτα για αυτό. Είτε η εγγραφή εγκαταλείφθηκε είτε ο αγώνας τελείωσε χωρίς να γραφτούν ποτέ τα στατιστικά του."
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "The engine's list of unit definitions for this analysis is not kept."
+msgstr "Η λίστα ορισμών μονάδων της μηχανής για αυτή την ανάλυση δεν έχει διατηρηθεί."
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -60059,6 +60362,11 @@ msgstr "Αυτή η επανάληψη δεν λέει ποια μηχανή τ�
 msgid "This replay has a recorded track."
 msgstr "Αυτή η επανάληψη έχει καταγεγραμμένο ίχνος."
 
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no current track."
+msgstr "Αυτή η επανάληψη δεν έχει τρέχον ίχνος."
+
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "This replay has no game ID, so the hub cannot take it."
 msgstr ""
@@ -60083,6 +60391,16 @@ msgstr "Αυτή η επανάληψη δεν έχει παίκτες σε θέ�
 #, fuzzy
 msgid "This replay has no statistics."
 msgstr "Αυτή η επανάληψη δεν έχει στατιστικά."
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no stored analysis."
+msgstr "Αυτή η επανάληψη δεν έχει αποθηκευμένη ανάλυση."
+
+#: src/i18n/uiError.ts
+#, fuzzy
+msgid "This replay has no stored events."
+msgstr "Αυτή η επανάληψη δεν έχει αποθηκευμένα συμβάντα."
 
 #: src/content/replayEventLayers.ts
 #, fuzzy
@@ -63701,8 +64019,13 @@ msgstr "Βίντεο από αρχεία του παιχνιδιού"
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/content/matchStatsImage.ts
 #: src/lego/pages/components/ShortcutSheet.tsx
+#, fuzzy
+msgid "View"
+msgstr "Προβολή"
+
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
+msgctxt "look at a run"
 msgid "View"
 msgstr "Προβολή"
 
@@ -63983,8 +64306,13 @@ msgid "walker"
 msgstr "βαδιστικό"
 
 #: src/lego/pages/components/ShapeFields.tsx
+#, fuzzy
+msgid "Wall"
+msgstr "Τοίχωμα"
+
 #: src/placement/TerrainControls.tsx
 #, fuzzy
+msgctxt "shape of the ground"
 msgid "Wall"
 msgstr "Τείχος"
 

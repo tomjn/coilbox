@@ -217,7 +217,7 @@ export function BattleOptionsDrawer({
             >
               <TabsList className="mx-5 mt-3 self-start">
                 <TabsTrigger value="battle">
-                  <Trans>Battle</Trans>
+                  <Trans context="lobby">Battle</Trans>
                 </TabsTrigger>
                 <TabsTrigger value="game">
                   <Trans>Game</Trans>
