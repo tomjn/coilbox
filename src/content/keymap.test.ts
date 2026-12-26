@@ -50,6 +50,26 @@ describe("resolveKeymap", () => {
     expect(km.bindings.map((b) => b.action)).not.toContain("areaattack");
   });
 
+  // The engine binds its defaults and then reads one uikeys.txt, the player's
+  // when there is one, so a game's file has no part in these.
+  it("runs the player's file on the engine's defaults, not on the game's keys", () => {
+    const gameText = "unbindall\nbind g gameonly\n";
+    const km = resolveKeymap({ gameText, userText: "bind a mine\n" });
+    expect(sourceOf("a", "mine", km)).toBe("user");
+    expect(sourceOf("Any+tab", "toggleoverview", km)).toBe("engine");
+    expect(sourceOf("g", "gameonly", km)).toBeUndefined();
+    expect(keymapText(km)).toContain("toggleoverview");
+    // Reset still offers what the game has.
+    expect(km.baseline.map((b) => b.action)).toContain("gameonly");
+  });
+
+  it("counts an empty file as the player's", () => {
+    const gameText = "unbindall\nbind g gameonly\n";
+    const km = resolveKeymap({ gameText, userText: "" });
+    expect(km.bindings).toEqual(resolveKeymap({}).bindings);
+    expect(sourceOf("g", "gameonly", resolveKeymap({ gameText }))).toBe("game");
+  });
+
   it("reports a file that includes another it cannot follow", () => {
     const km = resolveKeymap({ userText: "keyload extra.txt\n" });
     expect(km.includes).toEqual(["extra.txt"]);

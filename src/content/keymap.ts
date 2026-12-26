@@ -4,8 +4,8 @@
  * The engine binds its hardcoded defaults, then runs the first `uikeys.txt` it
  * finds. That is the player's file when there is one, and the game's archive
  * copy otherwise, never both, because the VFS reads raw before archives. So the
- * file coilbox writes has to carry the game's bindings as well as the player's,
- * and this module is where the two are told apart.
+ * first file coilbox writes has to carry the game's bindings as well as the
+ * player's, and this module is where the two are told apart.
  *
  * Provenance is a comparison, not an order. A user file almost always starts
  * with `unbindall`, so crediting whichever layer ran the `bind` would mark the
@@ -57,6 +57,19 @@ function engineState(): UikeysState {
   );
 }
 
+/**
+ * Whose binding it is. An engine default the game takes off is not in the
+ * baseline, and a player whose file does not clear the defaults still has it.
+ */
+function sourceIn(baseline: ResolvedBinding[]): (b: Binding) => BindingSource {
+  const known = new Map(
+    engineState().bindings.map((b) => [key(b), "engine" as BindingSource]),
+  );
+  for (const b of baseline) known.set(key(b), b.source);
+  return (b) => known.get(key(b)) ?? "user";
+}
+
+/** `userText` is absent when the player has no file. An empty file is one. */
 export function resolveKeymap(input: {
   gameText?: string;
   userText?: string;
@@ -71,20 +84,17 @@ export function resolveKeymap(input: {
     ...b,
     source: engineKeys.has(key(b)) ? "engine" : "game",
   }));
-  const baselineSource = new Map(baseline.map((b) => [key(b), b.source]));
 
-  // The engine does not read the game's file when the player has one, and a
-  // file coilbox wrote already has the game's lines in it. Only the bindings
-  // are carried over, to show what the player's file leaves out.
-  const state = input.userText
-    ? applyUikeys(
-        { ...base, preserved: [], includes: [], loads: [], places: {} },
-        parseUikeys(input.userText),
-      )
-    : base;
+  // The engine does not read the game's file when the player has one, so the
+  // player's runs on the defaults alone.
+  const state =
+    input.userText === undefined
+      ? base
+      : applyUikeys(engine, parseUikeys(input.userText));
+  const source = sourceIn(baseline);
   const bindings: ResolvedBinding[] = state.bindings.map((b) => ({
     ...b,
-    source: baselineSource.get(key(b)) ?? "user",
+    source: source(b),
   }));
 
   return { bindings, baseline, state, includes: state.includes };
@@ -144,12 +154,10 @@ export function addBinding(
   if (keymap.bindings.some((b) => b.keys === norm && b.action === action)) {
     return keymap;
   }
-  const baseline = keymap.baseline.find(
-    (b) => b.keys === norm && b.action === action,
-  );
+  const source = sourceIn(keymap.baseline)({ keys: norm, action });
   return withBindings(keymap, [
     ...keymap.bindings,
-    { keys: norm, action, source: baseline?.source ?? "user" },
+    { keys: norm, action, source },
   ]);
 }
 
@@ -198,12 +206,10 @@ export function toSaved(keymap: Keymap, gameName?: string): SavedKeymap {
 
 /** Apply a saved keymap over the current target's baseline. */
 export function fromSaved(saved: SavedKeymap, keymap: Keymap): Keymap {
-  const baselineSource = new Map(
-    keymap.baseline.map((b) => [key(b), b.source]),
-  );
+  const source = sourceIn(keymap.baseline);
   const bindings: ResolvedBinding[] = saved.bindings.map((b) => ({
     ...b,
-    source: baselineSource.get(key(b)) ?? "user",
+    source: source(b),
   }));
   return {
     ...keymap,

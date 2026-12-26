@@ -89,7 +89,7 @@ export default function KeybindsSection() {
   const gameText = gameFile.data?.kind === "text" ? gameFile.data.text : "";
 
   const file = useKeybinds(configDir);
-  const userText = file.data?.text;
+  const userText = file.data?.exists ? file.data.text : undefined;
 
   const resolved = useMemo(
     () => resolveKeymap({ gameText, userText }),
