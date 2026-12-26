@@ -5,7 +5,8 @@
 -- what is made in a match, but not for what is on the map from the start.
 --
 -- TA shows a place half its height further up the screen. So each picture is
--- slanted to the slope it is on, and looks as it does in TA from TA's angle.
+-- slanted to the slope it is on, and looks as it does in TA from TA's angle. One
+-- whose feature is turned is turned with it.
 
 function gadget:GetInfo()
 	return {
@@ -46,13 +47,28 @@ end
 -- The decal of each feature that has one from here.
 local decals = {}
 local shown
+-- Whether the engine has decals that are not turned yet.
+local waiting = false
+
+-- How far a feature is turned, in radians from south to east.
+local function angle(featureID)
+	return Spring.GetFeatureHeading(featureID) * math.pi / 32768
+end
 
 local function lay(featureID, picture)
 	local x, _, z = Spring.GetFeaturePosition(featureID)
 	local across, along = picture.across, picture.along
-	local ground = Spring.GetGroundHeight
-	local east = (ground(x + across / 2, z) - ground(x - across / 2, z)) / across
-	local south = (ground(x, z + along / 2) - ground(x, z - along / 2)) / along
+	local turned = angle(featureID)
+	local sin, cos = math.sin(turned), math.cos(turned)
+	-- The place that is this far to the feature's own east and south.
+	local function place(u, v)
+		return x + u * cos + v * sin, z - u * sin + v * cos
+	end
+	local function ground(u, v)
+		return Spring.GetGroundHeight(place(u, v))
+	end
+	local east = (ground(across / 2, 0) - ground(-across / 2, 0)) / across
+	local south = (ground(0, along / 2) - ground(0, -along / 2)) / along
 	-- One that rises to the south by more than this is out of TA's sight.
 	local far = 1 / (1 - math.min(south, 1.5) / 2)
 	local low, high = math.huge, -math.huge
@@ -60,11 +76,10 @@ local function lay(featureID, picture)
 	-- Clockwise from the north west.
 	for _, at in ipairs({ { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } }) do
 		local u, v = at[1] * across, at[2] * along
-		local to = z + (v + east * u / 2) * far
-		local height = ground(x + u, to)
+		local to = (v + east * u / 2) * far
+		local height = ground(u, to)
 		low, high = math.min(low, height), math.max(high, height)
-		corners[#corners + 1] = x + u
-		corners[#corners + 1] = to
+		corners[#corners + 1], corners[#corners + 2] = place(u, to)
 	end
 	corners[#corners + 1] = high - low + HEADROOM
 	local decal = Spring.CreateGroundDecal()
@@ -73,6 +88,18 @@ local function lay(featureID, picture)
 		Spring.SetGroundDecalQuadPosAndHeight(decal, unpack(corners))
 		decals[featureID] = decal
 	end
+end
+
+-- The feature that the engine made a decal for, if it did.
+local function ownerOf(decal)
+	local owner = Spring.GetGroundDecalOwner(decal)
+	return owner and owner - Game.maxUnits
+end
+
+-- The engine turns its own by whole quarters, and not at all for what a feature that
+-- was on the map from the start leaves.
+local function turn(decal, featureID)
+	Spring.SetGroundDecalRotation(decal, -angle(featureID))
 end
 
 -- A flat plant is all in its picture, so its model shows only without that.
@@ -93,9 +120,9 @@ function gadget:Initialize()
 	shown = wanted()
 	local has = {}
 	for _, decal in ipairs(shown and Spring.GetAllGroundDecals() or {}) do
-		local owner = Spring.GetGroundDecalOwner(decal)
+		local owner = ownerOf(decal)
 		if owner then
-			has[owner - Game.maxUnits] = true
+			has[owner] = decal
 		elseif ours[Spring.GetGroundDecalTexture(decal, true)] then
 			-- A saved game keeps those from here, but not whose they are.
 			Spring.DestroyGroundDecal(decal)
@@ -105,7 +132,9 @@ function gadget:Initialize()
 		local picture = pictures[Spring.GetFeatureDefID(featureID)]
 		if picture and shown then
 			hide(featureID, picture, true)
-			if not has[featureID] then
+			if has[featureID] then
+				turn(has[featureID], featureID)
+			else
 				lay(featureID, picture)
 			end
 		end
@@ -116,6 +145,8 @@ function gadget:FeatureCreated(featureID)
 	local picture = pictures[Spring.GetFeatureDefID(featureID)]
 	if picture and shown then
 		hide(featureID, picture, true)
+		-- The engine makes its decal after this.
+		waiting = waiting or Spring.GetFeatureHeading(featureID) ~= 0
 	end
 end
 
@@ -130,15 +161,24 @@ end
 -- gives every feature one itself when they are on again.
 function gadget:Update()
 	local now = wanted()
-	if now == shown then
+	if now ~= shown then
+		shown, waiting = now, now
+		decals = {}
+		for _, featureID in ipairs(Spring.GetAllFeatures()) do
+			local picture = pictures[Spring.GetFeatureDefID(featureID)]
+			if picture then
+				hide(featureID, picture, now)
+			end
+		end
+	end
+	if not waiting then
 		return
 	end
-	shown = now
-	decals = {}
-	for _, featureID in ipairs(Spring.GetAllFeatures()) do
-		local picture = pictures[Spring.GetFeatureDefID(featureID)]
-		if picture then
-			hide(featureID, picture, now)
+	waiting = false
+	for _, decal in ipairs(Spring.GetAllGroundDecals()) do
+		local owner = ownerOf(decal)
+		if owner and owner >= 0 and pictures[Spring.GetFeatureDefID(owner)] then
+			turn(decal, owner)
 		end
 	end
 end
