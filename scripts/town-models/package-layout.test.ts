@@ -2,6 +2,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -9,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { placeEntry, withTexture2 } from "./package-layout";
+import { placeEntry, recoilFiles, withTexture2 } from "./package-layout";
 
 /** A minimal .s3o: a 52 byte header whose last field points at tex2, then tex1 and tex2. */
 function fakeS3o(tex1: string, tex2: string): Buffer {
@@ -75,6 +76,17 @@ describe("withTexture2", () => {
 });
 
 describe("placeEntry", () => {
+  it("puts nothing in recoil/ that recoilFiles does not name", () => {
+    const pkg = join(root, "pkg/");
+    placeEntry(entry(), pkg, "f", "m", ["a", "b", "c"]);
+    const named = ["a", "b", "c"].flatMap((id) => recoilFiles(`f-m-${id}`));
+    const placed = ["objects3d", "unittextures"].flatMap((dir) =>
+      readdirSync(`${pkg}recoil/${dir}`).map((f) => `recoil/${dir}/${f}`),
+    );
+    expect(placed).toContain("recoil/unittextures/f-m-a_normals.png");
+    expect(placed.filter((f) => !named.includes(f))).toEqual([]);
+  });
+
   it("writes each image once and points every colourway at the shared copies", () => {
     const pkg = join(root, "pkg/");
     const shared = placeEntry(entry(), pkg, "f", "m", ["a", "b", "c"]);

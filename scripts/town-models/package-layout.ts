@@ -44,6 +44,19 @@ function put(to: string, from: string | Buffer) {
 }
 
 /**
+ * The files in the package's recoil/ folder that can be a colourway's own.
+ * `name` is the folder, model and colourway, joined with hyphens.
+ */
+export function recoilFiles(name: string): string[] {
+  return [
+    `recoil/objects3d/${name}.s3o`,
+    `recoil/unittextures/${name}.png`,
+    `recoil/unittextures/${name}_2.png`,
+    `recoil/unittextures/${name}_normals.png`,
+  ];
+}
+
+/**
  * Lay the cache entry `entry` of model `model` in `folder` into the package
  * at `pkg`, and return the shared textures each of its colourways `ids` uses.
  * A bake without textures has no Recoil files, and returns no colourways.
