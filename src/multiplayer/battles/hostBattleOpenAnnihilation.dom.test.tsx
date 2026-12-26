@@ -78,7 +78,13 @@ vi.mock("../../direct/ReachablePorts", () => ({
   ReachablePorts: () => <div data-testid="recoil-ports" />,
 }));
 
-const reachability = vi.hoisted(() => ({ directClosePorts: vi.fn() }));
+const reachability = vi.hoisted(() => ({
+  directClosePorts: vi.fn(),
+  directOpenPorts: vi.fn(async () => ({
+    reachability: { ports: [], wanted: [] },
+  })),
+  directPortStatus: vi.fn(async () => ({ reachability: null })),
+}));
 vi.mock("../../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/reachability")>()),
   ...reachability,
@@ -118,6 +124,8 @@ vi.mock("./useHostContent", () => ({
   hashFailureMessage: () => "",
 }));
 
+import { borrowPorts } from "../../direct/portLoan";
+import { battlePorts } from "../../direct/reachability";
 import { HostBattleForm, type OpenBattleArgs } from "./HostBattleForm";
 
 function form() {
@@ -260,11 +268,13 @@ describe("the ports an Open Annihilation host forwards (issue #4950)", () => {
     expect(screen.queryByText(/relay/i)).toBeNull();
   });
 
-  it("hands back a Recoil port opened before the switch", () => {
+  it("hands back a Recoil port opened before the switch", async () => {
     form();
-    reachability.directClosePorts.mockClear();
+    await borrowPorts(battlePorts(8452));
     chooseOa();
-    expect(reachability.directClosePorts).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(reachability.directClosePorts).toHaveBeenCalledTimes(1),
+    );
   });
 
   it("brings the Recoil panel back when the host switches engine again", () => {
