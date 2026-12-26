@@ -23,6 +23,23 @@ export interface RapidUpdate {
   masterUrl: string;
 }
 
+/** A version without the `v` in front, so `v1.2` and `1.2` compare as equal. */
+export const bareVersion = (v: string) => v.trim().replace(/^v(?=\d)/i, "");
+
+/**
+ * The archives that are a release of the game. A mirror also lists patches and
+ * modes under a game's name, with words after the version they were made for,
+ * such as `Zero-K v1.2.12.2 - Hacksaw2 1`. They are left out whenever the
+ * mirror has a plainly named release, and a game that names every release that
+ * way keeps them all (issue #7017).
+ */
+export function releaseSources(
+  sources: readonly LibrarySource[],
+): readonly LibrarySource[] {
+  const plain = sources.filter((s) => s.version && !/\s/.test(s.version));
+  return plain.length > 0 ? plain : sources;
+}
+
 /**
  * A release is new when none of its game archives is installed. An empty
  * release has nothing to install, so it is never new.

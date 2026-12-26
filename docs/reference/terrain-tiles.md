@@ -210,7 +210,7 @@ The features of a map imported from Total Annihilation or TA: Kingdoms have keys
 | `ta_burnt`, `ta_reclaimed` | The features it turns into when it has burnt and when it is reclaimed. |
 | `ta_burn`, `ta_spark`, `ta_catches` | How many ticks it burns, how many seconds at most until it lights others, and the chance in 100 that another fire lights it. There are 30 ticks in a second. |
 | `ta_frames`, `ta_ticks` | How many pictures its model plays, 256 at most, and the ticks each one shows. Each picture is a piece of the model, called `frame0`, `frame1` and so on, and the model can have one piece more. |
-| `ta_ground` | A picture in `unittextures/` that lies on the ground under it, then its width and its length in steps of 16 elmos, such as `scar.png 3 4`. |
+| `ta_ground` | A picture in `unittextures/` that lies on the ground under it, then its width and its length in steps of 16 elmos, such as `scar.png 3 4`. It turns with the feature. |
 | `ta_flat` | Set when it is all in that picture, so the model shows only without it. |
 
 Compile writes the gadgets that these need in `LuaGaia/Gadgets/`, and the choice of models in `mapconfig/`. They are coilbox's own and never come from the set. Compile takes them away again when no feature needs them, but not those that an import put there. A burning tree has no flames, which only an import has. A feature with another key that starts with `ta_` stays out of the map, because it can need something that coilbox does not know.
