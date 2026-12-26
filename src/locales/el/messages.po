@@ -6077,8 +6077,9 @@ msgid "{names} are legs on the same side at the same distance front to back, so 
 msgstr "Τα {names} είναι πόδια στην ίδια πλευρά στην ίδια απόσταση από μπροστά προς τα πίσω, οπότε δεν είναι γνωστό σε ποιο ζεύγος ανήκει το καθένα και κανένα δεν προτείνεται."
 
 #: src/lego/legChains.ts
+#, fuzzy
 msgid "{names} are legs splayed out sideways, each a thigh and a shin with no foot piece, so their feet are left for you to pick."
-msgstr ""
+msgstr "Τα {names} είναι πόδια ανοιγμένα στο πλάι, το καθένα με μηρό και κνήμη χωρίς τμήμα πέλματος, οπότε τα πέλματά τους τα επιλέγετε εσείς."
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -6317,8 +6318,9 @@ msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart} και {eventsPart}."
 
 #: src/lego/actions.ts
+#, fuzzy
 msgid "{other} already defines the function {name}."
-msgstr ""
+msgstr "Το {other} ορίζει ήδη τη συνάρτηση {name}."
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -7111,8 +7113,9 @@ msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.
 msgstr "{rootCount, plural, one {# τμήμα δεν έχει γονικό, αλλά ένα μοντέλο έχει μία ρίζα.} other {# τμήματα δεν έχουν γονικό, αλλά ένα μοντέλο έχει μία ρίζα.}}"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#, fuzzy
 msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
-msgstr ""
+msgstr "Το {rootName} είναι το ριζικό τμήμα, οπότε οι λαβές της προβολής βρίσκονται στον όγκο της μονάδας. Επιλέξτε άλλο τμήμα για να μεταφερθούν στο πλαίσιό του."
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -14179,8 +14182,9 @@ msgid "As the job rolls them"
 msgstr "Όπως τα επιλέγει ο ρόλος"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "As they are in the file"
-msgstr ""
+msgstr "Όπως είναι στο αρχείο"
 
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -15491,8 +15495,9 @@ msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr "Το Beyond All Reason δεν περιέχει το «{gameName}»."
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "Biggest first"
-msgstr ""
+msgstr "Τα μεγαλύτερα πρώτα"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
@@ -16702,8 +16707,9 @@ msgid "By map"
 msgstr "Ανά χάρτη"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "By name"
-msgstr ""
+msgstr "Κατά όνομα"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -19121,8 +19127,9 @@ msgid "Coilbox could not read {game}: {said}"
 msgstr "Το Coilbox δεν μπόρεσε να διαβάσει το {game}: {said}"
 
 #: src/lego/effectBitmaps.ts
+#, fuzzy
 msgid "Coilbox could not read {list}, so those are drawn as a plain round sprite."
-msgstr ""
+msgstr "Το Coilbox δεν μπόρεσε να διαβάσει το {list}, οπότε αυτά σχεδιάζονται ως απλό στρογγυλό sprite."
 
 #: src/hub/replaySend/messages.ts
 #, fuzzy
@@ -21089,8 +21096,9 @@ msgid "Could not count the backups: {0}"
 msgstr "Δεν ήταν δυνατή η καταμέτρηση των αντιγράφων ασφαλείας: {0}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not delete \"{name}\": {reason}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η διαγραφή του «{name}»: {reason}"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21343,8 +21351,9 @@ msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του script του {unit} από το {gameName}: {reason}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not read {unreadFiles}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση: {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -21516,8 +21525,9 @@ msgid "Could not remove its entries: {line}"
 msgstr "Δεν ήταν δυνατή η αφαίρεση των καταχωρίσεών του: {line}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not rename \"{name}\": {reason}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η μετονομασία του «{name}»: {reason}"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -31174,8 +31184,9 @@ msgid "Include my best result as text"
 msgstr "Συμπερίληψη του καλύτερου αποτελέσματός μου ως κείμενο"
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "Includes all imported Lua, which can change any unit."
-msgstr ""
+msgstr "Περιλαμβάνει όλη την εισηγμένη Lua, που μπορεί να αλλάξει οποιαδήποτε μονάδα."
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -53361,8 +53372,9 @@ msgid "South west"
 msgstr ""
 
 #: src/lego/shortcuts.ts
+#, fuzzy
 msgid "Space"
-msgstr ""
+msgstr "Διάστημα"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -58599,8 +58611,9 @@ msgid "The one started last takes it."
 msgstr "Επικρατεί αυτό που ξεκίνησε τελευταίο."
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "The ones that fit first"
-msgstr ""
+msgstr "Όσα χωρούν πρώτα"
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -59715,8 +59728,9 @@ msgid "The unit definition, the model and the texture changed."
 msgstr "Ο ορισμός μονάδας, το μοντέλο και η υφή άλλαξαν."
 
 #: src/lego/proposePlan.ts
+#, fuzzy
 msgid "The unit flies, but its script turns no gun and names no fire point or nano piece, so only its body could be picked and no plan is proposed."
-msgstr ""
+msgstr "Η μονάδα πετά, αλλά το script της δεν στρέφει κανένα όπλο και δεν ονομάζει σημείο πυρός ή τμήμα νανοψεκασμού, οπότε μόνο το σώμα της μπόρεσε να εντοπιστεί και δεν προτείνεται σχέδιο."
 
 #: src/lego/proposePlan.ts
 #, fuzzy
@@ -59809,8 +59823,9 @@ msgid "The unit moves, but no legs or wheels were found that turn as it does, so
 msgstr "Η μονάδα κινείται, αλλά δεν βρέθηκαν πόδια ή τροχοί που να περιστρέφονται όπως εκείνη, οπότε δεν προτείνεται σχέδιο."
 
 #: src/lego/proposePlan.ts
+#, fuzzy
 msgid "The unit sails, but its script turns no gun and names no fire point or nano piece, so only its hull could be picked and no plan is proposed."
-msgstr ""
+msgstr "Η μονάδα πλέει, αλλά το script της δεν στρέφει κανένα όπλο και δεν ονομάζει σημείο πυρός ή τμήμα νανοψεκασμού, οπότε μόνο το κύτος της μπόρεσε να εντοπιστεί και δεν προτείνεται σχέδιο."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -59888,8 +59903,9 @@ msgid "the value you set for {path}"
 msgstr "η τιμή που ορίσατε για {path}"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#, fuzzy
 msgid "The viewport's handles are on the unit's volume."
-msgstr ""
+msgstr "Οι λαβές της προβολής βρίσκονται στον όγκο της μονάδας."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -60390,8 +60406,9 @@ msgid "This blueprint is for {wanted}. Your games could not be read, so it has n
 msgstr "Αυτό το σχέδιο είναι για {wanted}. Δεν ήταν δυνατή η ανάγνωση των παιχνιδιών σας, οπότε δεν έχει ελεγχθεί σε σχέση με αυτά."
 
 #: src/placement/BlueprintEditor.tsx
+#, fuzzy
 msgid "This blueprint names no game, so its buildings are drawn as boxes."
-msgstr ""
+msgstr "Αυτό το σχέδιο δεν ορίζει παιχνίδι, οπότε τα κτίριά του σχεδιάζονται ως κουτιά."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -60549,12 +60566,14 @@ msgid "This clip is too large to import from the archive. Use the file picker in
 msgstr "Αυτό το απόσπασμα είναι πολύ μεγάλο για εισαγωγή από την αρχειοθήκη. Χρησιμοποιήστε τον επιλογέα αρχείων."
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "This collection has no edits, so there is nothing to pack."
-msgstr ""
+msgstr "Αυτή η συλλογή δεν έχει αλλαγές, οπότε δεν υπάρχει τίποτα για πακετάρισμα."
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "This collection has no edits, so there is nothing to package."
-msgstr ""
+msgstr "Αυτή η συλλογή δεν έχει αλλαγές, οπότε δεν υπάρχει τίποτα για δημιουργία πακέτου."
 
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
