@@ -40,7 +40,7 @@ fn named(dir: &Path) -> Option<String> {
 fn texture(dir: &Path) -> RgbaImage {
     let bytes = std::fs::read(maps_dir(&dir.join("maps")).join(SHINE_FILE)).unwrap();
     let held = coilbox_texture::decode("dds", &bytes).unwrap();
-    coilbox_texture::as_the_engine_holds_it("dds", held).into()
+    coilbox_texture::as_the_engine_holds_it("dds", held)
 }
 
 #[test]

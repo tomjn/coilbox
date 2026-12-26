@@ -484,6 +484,7 @@ fn a_copy_leaves_the_authors_own_files_alone() {
             "heightmap.png",
             "metal.png",
             "type.png",
+            "shine.png",
             "grass.png",
         ]
         .map(|name| fs::read(folder.join(name)).unwrap())
@@ -491,7 +492,7 @@ fn a_copy_leaves_the_authors_own_files_alone() {
     let before = read();
     let grown: Grown = run(&map, &change);
     assert_eq!(read(), before);
-    assert_eq!(grown.files.len(), 5);
+    assert_eq!(grown.files.len(), 6);
 }
 
 /// A place in a picture or on the grid of height samples.

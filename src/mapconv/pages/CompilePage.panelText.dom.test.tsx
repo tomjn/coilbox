@@ -179,6 +179,7 @@ describe("the words of the settings panel", () => {
       "Specular map",
       "Type map",
       "Vegetation map",
+      "Shine map",
       "Features file",
       "Compression type",
       "Threshold",
