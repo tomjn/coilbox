@@ -14,12 +14,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const textures = new Set<string>();
 const units = new Map<string, string>();
 let holdWrites: Promise<void> | null = null;
+/** Files Rust could not read, and whether it could read the folders at all. */
+let unread: string[] = [];
+let folderFails = false;
 
 vi.mock("./bindings", () => ({
-  legoList: async () => ({
-    projects: [...units].map(([id, json]) => ({ id, json })),
-    compounds: [],
-  }),
+  legoList: async () => {
+    if (folderFails) throw new Error("could not read the projects folder");
+    return {
+      projects: [...units].map(([id, json]) => ({ id, json })),
+      compounds: [],
+      unread,
+    };
+  },
   legoSave: async ({ id, json }: { id: string; json: string }) => {
     await holdWrites;
     units.set(id, json);
@@ -105,6 +112,8 @@ beforeEach(async () => {
     vi.fn(async () => new Response(null, { status: 200 })),
   );
   holdWrites = null;
+  unread = [];
+  folderFails = false;
   textures.clear();
   units.clear();
   for (const [id, key] of [
@@ -172,5 +181,45 @@ describe("a unit closed before its save has finished", () => {
       finish();
       await vi.advanceTimersByTimeAsync(0);
     });
+  });
+});
+
+describe("clearing when the saved units cannot all be read (#7029)", () => {
+  const everything = ["a.dds", "dead.dds", "t.dds"];
+
+  it("deletes nothing while a unit's file is damaged", async () => {
+    units.set("tank", units.get("tank")?.slice(0, -20) ?? "");
+    await refreshProjects();
+    await pruneTextures([]);
+    expect([...textures].sort()).toEqual(everything);
+  });
+
+  it("deletes nothing while a unit's file cannot be read", async () => {
+    units.delete("tank");
+    unread = ["projects/tank.json"];
+    await refreshProjects();
+    await pruneTextures([]);
+    expect([...textures].sort()).toEqual(everything);
+  });
+
+  it("deletes nothing while the folder cannot be read", async () => {
+    folderFails = true;
+    await pruneTextures([]);
+    expect([...textures].sort()).toEqual(everything);
+  });
+
+  it("clears again once every unit can be read", async () => {
+    unread = ["projects/tank.json"];
+    await refreshProjects();
+    unread = [];
+    await pruneTextures([]);
+    expect([...textures].sort()).toEqual(["a.dds", "t.dds"]);
+  });
+
+  it("keeps the texture of a unit another coilbox saved since the last read", async () => {
+    textures.add("other.dds");
+    units.set("other", JSON.stringify(imported("other", "other.dds")));
+    await pruneTextures([]);
+    expect([...textures].sort()).toEqual(["a.dds", "other.dds", "t.dds"]);
   });
 });

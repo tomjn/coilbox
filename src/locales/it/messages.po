@@ -20734,6 +20734,10 @@ msgstr "Impossibile leggere {stateGameName}: {stateMessage}"
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Impossibile leggere lo script di {unit} da {gameName}: {reason}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not read {unreadFiles}"
+msgstr ""
+
 #: src/content/modelFile.ts
 #, fuzzy
 msgid "could not read model {file}: {status}"

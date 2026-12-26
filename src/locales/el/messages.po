@@ -20734,6 +20734,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του {stateGameName}:
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του script του {unit} από το {gameName}: {reason}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not read {unreadFiles}"
+msgstr ""
+
 #: src/content/modelFile.ts
 #, fuzzy
 msgid "could not read model {file}: {status}"

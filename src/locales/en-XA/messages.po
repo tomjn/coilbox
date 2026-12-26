@@ -17257,6 +17257,10 @@ msgstr ""
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr ""
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not read {unreadFiles}"
+msgstr ""
+
 #: src/content/modelFile.ts
 msgid "could not read model {file}: {status}"
 msgstr ""

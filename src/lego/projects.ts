@@ -30,12 +30,19 @@ import {
 interface LegoStore {
   projects: LegoProject[];
   compounds: LegoProject[];
+  /** The files that hold a document coilbox could not read, as
+   *  `projects/<id>.json`, or `projects` when it could not read the folder. */
+  unread: string[];
 }
 
-/** Read and parse every stored document, skipping any that will not load. */
+const newestFirst = (a: LegoProject, b: LegoProject) =>
+  b.updatedAt.localeCompare(a.updatedAt);
+
+/** Read and parse every stored document, naming any that will not load. */
 async function readStore(): Promise<LegoStore> {
-  const { projects, compounds } = await legoList({});
-  const parse = (items: { id: string; json: string }[]) => {
+  const { projects, compounds, unread } = await legoList({});
+  const unparsed: string[] = [];
+  const parse = (folder: string, items: { id: string; json: string }[]) => {
     const loaded: LegoProject[] = [];
     for (const item of items) {
       const document = parseLegoProjectJson(item.json);
@@ -44,11 +51,36 @@ async function readStore(): Promise<LegoStore> {
       } else {
         // One unreadable document must not hide every other unit.
         console.warn("skipping a document that could not be read", item.id);
+        unparsed.push(`${folder}/${item.id}.json`);
       }
     }
-    return loaded.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return loaded.sort(newestFirst);
   };
-  return { projects: parse(projects), compounds: parse(compounds) };
+  return {
+    projects: parse("projects", projects),
+    compounds: parse("compounds", compounds),
+    unread: [...unread, ...unparsed],
+  };
+}
+
+/**
+ * What was read, with the documents listed before still in a folder that could
+ * not be read this time. An open unit must not close because of it.
+ */
+function withLastListed(found: LegoStore): LegoStore {
+  const listed = store.getCached();
+  if (!listed) return found;
+  const kept = (folder: "projects" | "compounds") => {
+    if (!found.unread.includes(folder)) return found[folder];
+    const ids = new Set(found[folder].map((document) => document.id));
+    const missing = listed[folder].filter((document) => !ids.has(document.id));
+    return [...found[folder], ...missing].sort(newestFirst);
+  };
+  return {
+    projects: kept("projects"),
+    compounds: kept("compounds"),
+    unread: found.unread,
+  };
 }
 
 let readsStarted = 0;
@@ -61,7 +93,7 @@ let newestRead: { started: number; found: LegoStore } | null = null;
 async function fetchStore(): Promise<LegoStore> {
   readsStarted += 1;
   const started = readsStarted;
-  const found = await readStore();
+  const found = withLastListed(await readStore());
   if (newestRead && newestRead.started > started) return newestRead.found;
   newestRead = { started, found };
   return found;
@@ -70,6 +102,7 @@ async function fetchStore(): Promise<LegoStore> {
 const store = createDocumentStore<LegoStore>(fetchStore, {
   projects: [],
   compounds: [],
+  unread: [],
 });
 
 /** Re-read from disk and push the result to every mounted hook. */
@@ -101,6 +134,41 @@ export function documentBeingSaved(id: string): LegoProject | undefined {
   return [...beingSaved].filter((document) => document.id === id).at(-1);
 }
 
+const LIST_OF = { project: "projects", compound: "compounds" } as const;
+
+/**
+ * Bring the shared list up to date with a write that has reached the disk. When
+ * its folder cannot be read, the write still happened, so it is made in the
+ * list as last read. Otherwise the unit would open as the older version, and
+ * the next edit would write that one back.
+ */
+async function refreshAfterWrite(
+  kind: "project" | "compound",
+  id: string,
+  written: LegoProject | null,
+): Promise<void> {
+  const list = LIST_OF[kind];
+  try {
+    const { unread } = await refreshProjects();
+    if (!unread.includes(list)) return;
+  } catch (e) {
+    console.warn("could not read the saved units after a write", e);
+  }
+  const cached = store.getCached();
+  if (!cached) return;
+  const listed = cached[list].find((document) => document.id === id);
+  // A later save of it may have got here first.
+  if (written && listed && listed.updatedAt > written.updatedAt) return;
+  const others = cached[list].filter((document) => document.id !== id);
+  const found = {
+    ...cached,
+    [list]: written ? [written, ...others].sort(newestFirst) : others,
+  };
+  // An earlier read that ends later answers with this one.
+  if (newestRead) newestRead = { ...newestRead, found };
+  store.publish(found);
+}
+
 async function writeDocument(
   kind: "project" | "compound",
   document: LegoProject,
@@ -110,7 +178,7 @@ async function writeDocument(
     await inTurn(document.id, () =>
       legoSave({ kind, id: document.id, json: JSON.stringify(document) }),
     );
-    await refreshProjects();
+    await refreshAfterWrite(kind, document.id, document);
   } finally {
     beingSaved.delete(document);
   }
@@ -134,7 +202,7 @@ export async function saveProject(project: LegoProject): Promise<LegoProject> {
 
 export async function deleteProject(id: string): Promise<void> {
   await inTurn(id, () => legoDelete({ kind: "project", id }));
-  await refreshProjects();
+  await refreshAfterWrite("project", id, null);
 }
 
 /**
@@ -167,7 +235,7 @@ export async function deleteCompound(id: string): Promise<void> {
     throw new Error(t`A built in compound part cannot be deleted.`);
   }
   await inTurn(id, () => legoDelete({ kind: "compound", id }));
-  await refreshProjects();
+  await refreshAfterWrite("compound", id, null);
 }
 
 /**
@@ -278,21 +346,45 @@ export function getCachedProject(id: string): LegoProject | undefined {
 export const subscribeProjects = store.subscribe;
 
 /**
- * Every saved unit and saved module, and those being saved, or null before the
- * list has loaded. For a caller outside React deciding which stored textures
- * are still named: a null means it cannot tell, so it must not delete.
+ * Every saved unit and saved module, and those being saved, or null when any of
+ * them could not be read. For deciding which stored textures are still named: a
+ * null means it cannot tell, so the caller must not delete.
+ *
+ * Reads the disk, because a second copy of coilbox may have saved units this
+ * one has not listed. The shared list is counted too, for a save that finished
+ * while the disk was being read.
  */
-export function savedUnitsAndModules(): LegoProject[] | null {
-  const cached = store.getCached();
-  return cached
-    ? [...cached.projects, ...cached.compounds, ...beingSaved]
-    : null;
+export async function savedUnitsAndModules(): Promise<LegoProject[] | null> {
+  let found: LegoStore;
+  try {
+    found = await readStore();
+  } catch {
+    return null;
+  }
+  if (found.unread.length > 0) return null;
+  const listed = store.getCached();
+  return [
+    ...found.projects,
+    ...found.compounds,
+    ...(listed ? [...listed.projects, ...listed.compounds] : []),
+    ...beingSaved,
+  ];
 }
 
-/** Every saved unit, newest first. */
+/**
+ * Every saved unit, newest first, and what else could not be read. It is an
+ * error when the units' own folder could not be, so that nothing takes the
+ * list for all of them.
+ */
 export function useLegoProjects() {
   const { data, loading, error } = store.useStore();
-  return { projects: data.projects, loading, error };
+  const folderUnread = data.unread.includes("projects");
+  return {
+    projects: data.projects,
+    unread: data.unread.filter((file) => file !== "projects"),
+    loading,
+    error: error ?? (folderUnread ? "lego/projects" : null),
+  };
 }
 
 /** Every saved sub-assembly, newest first. */
