@@ -6,7 +6,13 @@
  * teiserver has no in-lobby recovery at all and hands back its own web page.
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { LobbyServer } from "./config";
 
@@ -229,6 +235,23 @@ it("closes an abandoned connection left open when the form unmounts", async () =
 
   unmount();
   expect(mp.cancelRecovery).toHaveBeenCalledWith("k");
+});
+
+it("closes the connection when the code is sent after the form has closed", async () => {
+  let sent!: (start: RecoveryStart) => void;
+  mp.recoverPassword.mockReturnValue(
+    new Promise<RecoveryStart>((resolve) => {
+      sent = resolve;
+    }),
+  );
+  const { unmount } = renderForm();
+  typeInto(screen.getByLabelText("Email"), "a@b.c");
+  fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+  unmount();
+  expect(mp.cancelRecovery).not.toHaveBeenCalled();
+
+  await act(async () => sent({ kind: "codeSent", serverKey: "k" }));
+  expect(mp.cancelRecovery).toHaveBeenCalledExactlyOnceWith("k");
 });
 
 it("does not cancel a connection that was never parked awaiting a code", () => {

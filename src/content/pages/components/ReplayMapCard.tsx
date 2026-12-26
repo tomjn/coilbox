@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { ImageOff, Loader2, ScanSearch } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   useMapPictureLadder,
@@ -14,6 +14,7 @@ import { analysisRunHidden, openAnalysisRun } from "../../replayAnalysis";
 import type { WorldBox } from "../../replayBoxCount";
 import { useReplayTrack } from "../../replayTrack";
 import { useStoredTracks, useStoredTracksRead } from "../../replayTracks";
+import { setViewAs } from "../../unitMapViewAs";
 import { EnsureMatchClock } from "../../useMatchClock";
 import { ReplayMap3D } from "./ReplayMap3D";
 import { ReplayMapHeat } from "./ReplayMapHeat";
@@ -133,6 +134,10 @@ function MapCard({
   const [chosen, setChosen] = useState<ChosenUnit | null>(null);
   // And the box drawn with Shift on either, which both outline and count.
   const [box, setBox] = useState<WorldBox | null>(null);
+
+  // The side chosen in "View as" is one of this match's, so it goes with it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the effect reads nothing, and this says the match has changed
+  useEffect(() => () => setViewAs(null), [gameId]);
 
   // Where the heading has room for the help entry of the mode that is open.
   const [helpHost, setHelpHost] = useState<HTMLElement | null>(null);

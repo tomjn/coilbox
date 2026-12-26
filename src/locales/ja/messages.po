@@ -24701,6 +24701,10 @@ msgstr "エンジンは新しい順に並んでいます。Coilbox には、ど�
 msgid "Enter a command id."
 msgstr "コマンド ID を入力してください。"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Enter a port."
@@ -38243,6 +38247,10 @@ msgstr ""
 #, fuzzy
 msgid "No replays match “{filterText}”."
 msgstr "「{filterText}」に一致するリプレイはありません。"
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "No replays match the filters."
+msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
