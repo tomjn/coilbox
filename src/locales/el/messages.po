@@ -119,8 +119,9 @@ msgid "\"{baseId}\" states a unit of {baseUnit}, which is not a positive number.
 msgstr "Το «{baseId}» δηλώνει μονάδα μέτρησης {baseUnit}, που δεν είναι θετικός αριθμός. Χρησιμοποιείται το {fallback}."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "\"{copyName}\" had nothing this folder can use, so nothing changed."
-msgstr ""
+msgstr "Το «{copyName}» δεν είχε τίποτα που να μπορεί να χρησιμοποιήσει αυτός ο φάκελος, οπότε δεν άλλαξε τίποτα."
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
@@ -437,8 +438,9 @@ msgstr "«{trimmed}»: παίξτε το ξανά από Ένας παίκτης
 
 #. placeholder {0}: percent(f.idleFactory.share)
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "({0} of factory time)"
-msgstr ""
+msgstr "({0} του χρόνου εργοστασίων)"
 
 #: src/downloads/downloadNotify.ts
 #, fuzzy
@@ -461,8 +463,9 @@ msgid "({totalCount})"
 msgstr "({totalCount})"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "({unpriced} of unknown cost)"
-msgstr ""
+msgstr "({unpriced} με άγνωστο κόστος)"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -744,8 +747,9 @@ msgstr ""
 
 #. placeholder {0}: analysed.unpriced
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
-msgstr ""
+msgstr "{0, plural, one {# μονάδα που καταστράφηκε δεν έχει κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρά.} other {# μονάδες που καταστράφηκαν δεν έχουν κόστος μετάλλου σε αυτή τη λίστα μονάδων και δεν μετρούν.}}"
 
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
@@ -755,8 +759,9 @@ msgstr "{0, plural, one {# διπλότυπο} other {# διπλότυπα}}"
 
 #. placeholder {0}: counts.engines
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "{0, plural, one {# engine} other {# engines}}"
-msgstr ""
+msgstr "{0, plural, one {# μηχανή} other {# μηχανές}}"
 
 #. placeholder {0}: rows.length
 #: src/content/pages/components/ReplayEventList.tsx
@@ -826,8 +831,9 @@ msgstr "{0, plural, one {# αρχείο βρίσκεται πάνω από έν�
 
 #. placeholder {0}: c.files
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# file} other {# files}}"
-msgstr ""
+msgstr "{0, plural, one {# αρχείο} other {# αρχεία}}"
 
 #. placeholder {0}: finished.unknown
 #: src/content/pages/components/ReplayEventLayers.tsx
@@ -899,8 +905,9 @@ msgstr ""
 
 #. placeholder {0}: tally.count
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "{0, plural, one {# kill} other {# kills}}"
-msgstr ""
+msgstr "{0, plural, one {# εξόντωση} other {# εξοντώσεις}}"
 
 #. placeholder {0}: errors.length
 #: src/mapconv/pages/CompilePage.tsx
@@ -915,8 +922,9 @@ msgstr "{0, plural, one {# εικονίδιο συνδέσμου άγνωστο}
 
 #. placeholder {0}: usage.sets
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# list} other {# lists}}"
-msgstr ""
+msgstr "{0, plural, one {# λίστα} other {# λίστες}}"
 
 #. placeholder {0}: -streak
 #: src/content/pages/StatsPage.tsx
@@ -926,8 +934,9 @@ msgstr "{0, plural, one {# ήττα} other {# ήττες}}"
 
 #. placeholder {0}: counts.maps
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "{0, plural, one {# map} other {# maps}}"
-msgstr ""
+msgstr "{0, plural, one {# χάρτης} other {# χάρτες}}"
 
 #. placeholder {0}: lost.groundMarks
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -1055,8 +1064,9 @@ msgstr "{0, plural, one {# ορφανό blob} other {# ορφανά blobs}}"
 
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "{0, plural, one {# package} other {# packages}}"
-msgstr ""
+msgstr "{0, plural, one {# πακέτο} other {# πακέτα}}"
 
 #. placeholder {0}: metal.closeCount
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -1733,8 +1743,9 @@ msgstr "{0} {resourceName}"
 
 #. placeholder {0}: hub.title
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "{0} art"
-msgstr ""
+msgstr "Εικόνα για: {0}"
 
 #. placeholder {0}: found.unnamed
 #: src/content/pages/components/PlayerNamedStarts.tsx
@@ -1803,8 +1814,9 @@ msgstr ""
 
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
+#, fuzzy
 msgid "{0} on the hub"
-msgstr ""
+msgstr "{0} στο hub"
 
 #. placeholder {0}: formatRate(value)
 #: src/content/pages/components/PlayerMatchFigures.tsx
@@ -1863,8 +1875,9 @@ msgstr "Τα widgets του {0}"
 
 #. placeholder {0}: parts[i]
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "{0}%"
-msgstr ""
+msgstr "{0}%"
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -1984,8 +1997,9 @@ msgid "{aiWins} won"
 msgstr "Νίκες: {aiWins}"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "{alive} alive, {building} being built, {lost} lost"
-msgstr ""
+msgstr "{alive} ζωντανές, {building} υπό κατασκευή, {lost} χαμένες"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
@@ -2671,12 +2685,14 @@ msgid "{count, plural, one {# objective} other {# objectives}}"
 msgstr "{count, plural, one {# στόχος} other {# στόχοι}}"
 
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "{count, plural, one {# order in one spot in this window} other {# orders in one spot in this window}}"
-msgstr ""
+msgstr "{count, plural, one {# εντολή σε ένα σημείο σε αυτό το χρονικό διάστημα} other {# εντολές σε ένα σημείο σε αυτό το χρονικό διάστημα}}"
 
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "{count, plural, one {# order in one spot} other {# orders in one spot}}"
-msgstr ""
+msgstr "{count, plural, one {# εντολή σε ένα σημείο} other {# εντολές σε ένα σημείο}}"
 
 #: src/lego/unitCheck.ts
 #, fuzzy
@@ -2935,8 +2951,9 @@ msgid "{currentName} (not installed)"
 msgstr "{currentName} (δεν είναι εγκατεστημένο)"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "{damage} damage"
-msgstr ""
+msgstr "{damage} ζημιά"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -3343,8 +3360,9 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "Το {file} από {who} δεν ταίριαξε με το άθροισμα ελέγχου του"
 
 #: src/content/caches.ts
+#, fuzzy
 msgid "{fileCount, plural, one {Can clear # file ({size}).} other {Can clear # files ({size}).}}"
-msgstr ""
+msgstr "{fileCount, plural, one {Μπορεί να διαγραφεί # αρχείο ({size}).} other {Μπορούν να διαγραφούν # αρχεία ({size}).}}"
 
 #: src/content/caches.ts
 #, fuzzy
@@ -3567,12 +3585,14 @@ msgid "{game} is not installed, so the units cannot be named. Each order shows t
 msgstr "Το {game} δεν είναι εγκατεστημένο, οπότε οι μονάδες δεν μπορούν να ονομαστούν. Κάθε εντολή δείχνει το id ορισμού μονάδας που κατέγραψε η επανάληψη."
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
+#, fuzzy
 msgid "{game} is not installed. Unit names come from the list this replay carries, which holds no costs."
-msgstr ""
+msgstr "Το {game} δεν είναι εγκατεστημένο. Τα ονόματα μονάδων προέρχονται από τη λίστα που περιέχει αυτή η επανάληψη, η οποία δεν έχει κόστη."
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
+#, fuzzy
 msgid "{game} is not installed. Unit names come from the list this replay carries. Costs come from {otherName}, a different build, and may be wrong."
-msgstr ""
+msgstr "Το {game} δεν είναι εγκατεστημένο. Τα ονόματα μονάδων προέρχονται από τη λίστα που περιέχει αυτή η επανάληψη. Τα κόστη προέρχονται από το {otherName}, που είναι διαφορετική έκδοση, και μπορεί να είναι λανθασμένα."
 
 #: src/campaign/missionNeeds.ts
 #, fuzzy
@@ -4247,8 +4267,9 @@ msgid "{keys}: nothing bound"
 msgstr "{keys}: χωρίς αντιστοίχιση"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "{killCount}, {killedMetal} metal destroyed"
-msgstr ""
+msgstr "{killCount}, {killedMetal} μέταλλο που καταστράφηκε"
 
 #: src/container/names.ts
 #, fuzzy
@@ -4362,8 +4383,9 @@ msgstr "Ένταση {label}"
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "{label} was not sent"
-msgstr ""
+msgstr "Δεν στάλθηκε: {label}"
 
 #: src/hub/manualSend/run.ts
 #, fuzzy
@@ -4587,8 +4609,9 @@ msgid "{list}, because the substitutes cover different ground."
 msgstr "{list}, επειδή οι αντικαταστάτες καλύπτουν διαφορετικό έδαφος."
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "{lists} for {replays}"
-msgstr ""
+msgstr "{lists} για {replays}"
 
 #: src/multiplayer/battle/BattleGameCard.tsx
 #, fuzzy
@@ -4631,8 +4654,9 @@ msgid "{ly} ly"
 msgstr ""
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "{m} metal, {e} energy"
-msgstr ""
+msgstr "{m} μέταλλο, {e} ενέργεια"
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
@@ -5256,12 +5280,14 @@ msgid "{metal} metal"
 msgstr "{metal} μέταλλο"
 
 #: src/content/replayEventLayers.ts
+#, fuzzy
 msgid "{metal} metal of units lost in one spot"
-msgstr ""
+msgstr "Μονάδες αξίας {metal} μετάλλου χάθηκαν σε ένα σημείο"
 
 #: src/content/replayEventLayers.ts
+#, fuzzy
 msgid "{metal} metal of units lost in one spot in this window"
-msgstr ""
+msgstr "Μονάδες αξίας {metal} μετάλλου χάθηκαν σε ένα σημείο σε αυτό το χρονικό διάστημα"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy
@@ -5628,8 +5654,9 @@ msgid "{n, plural, one {# game} other {# games}}"
 msgstr "{n, plural, one {# παιχνίδι} other {# παιχνίδια}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "{n, plural, one {# key moment from {when}} other {# key moments from {when}}}"
-msgstr ""
+msgstr "{n, plural, one {# σημαντική στιγμή από {when}} other {# σημαντικές στιγμές από {when}}}"
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -5734,8 +5761,9 @@ msgid "{name} (from {fromName}) (locked)"
 msgstr "{name} (από {fromName}) (κλειδωμένο)"
 
 #: src/content/engineDownloadRequest.ts
+#, fuzzy
 msgid "{name} (hub test build)"
-msgstr ""
+msgstr "{name} (δοκιμαστικό build του hub)"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
@@ -5971,8 +5999,9 @@ msgid "{name}, {shapeSize}"
 msgstr "{name}, {shapeSize}"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "{name}, {whose}"
-msgstr ""
+msgstr "{name}, {whose}"
 
 #. placeholder {0}: selected.corner + 1
 #: src/mapconv/pages/components/BoxToolPanel.tsx
@@ -6470,8 +6499,9 @@ msgid "{path} is not part of a Spring data directory, so nothing reads it. The f
 msgstr "Το {path} δεν ανήκει σε φάκελο δεδομένων Spring, οπότε τίποτα δεν το διαβάζει. Ο φάκελος περιέχει engine/, games/, maps/, packages/ και pool/."
 
 #: src/content/useFoundFolderNotices.ts
+#, fuzzy
 msgid "{path} is read only, so Coilbox will not change it."
-msgstr ""
+msgstr "Το {path} είναι μόνο για ανάγνωση, οπότε το Coilbox δεν θα το αλλάξει."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -6494,28 +6524,34 @@ msgid "{pathName} · point {pointNumber}"
 msgstr "{pathName} · σημείο {pointNumber}"
 
 #: src/content/replayEventLayers.ts
+#, fuzzy
 msgid "{peak, plural, one {# death in one spot in this window} other {# deaths in one spot in this window}}"
-msgstr ""
+msgstr "{peak, plural, one {# απώλεια σε ένα σημείο σε αυτό το χρονικό διάστημα} other {# απώλειες σε ένα σημείο σε αυτό το χρονικό διάστημα}}"
 
 #: src/content/replayEventLayers.ts
+#, fuzzy
 msgid "{peak, plural, one {# death in one spot} other {# deaths in one spot}}"
-msgstr ""
+msgstr "{peak, plural, one {# απώλεια σε ένα σημείο} other {# απώλειες σε ένα σημείο}}"
 
 #: src/content/replayDamage.ts
+#, fuzzy
 msgid "{peak} damage landed in one spot"
-msgstr ""
+msgstr "{peak} ζημιά έπεσε σε ένα σημείο"
 
 #: src/content/replayDamage.ts
+#, fuzzy
 msgid "{peak} damage landed in one spot in this window"
-msgstr ""
+msgstr "{peak} ζημιά έπεσε σε ένα σημείο σε αυτό το χρονικό διάστημα"
 
 #: src/content/replayDamage.ts
+#, fuzzy
 msgid "{peak} damage was dealt from one spot"
-msgstr ""
+msgstr "{peak} ζημιά προκλήθηκε από ένα σημείο"
 
 #: src/content/replayDamage.ts
+#, fuzzy
 msgid "{peak} damage was dealt from one spot in this window"
-msgstr ""
+msgstr "{peak} ζημιά προκλήθηκε από ένα σημείο σε αυτό το χρονικό διάστημα"
 
 #: src/workshop/pages/components/InPlaceWrite.tsx
 #, fuzzy
@@ -6855,8 +6891,9 @@ msgid "{rate} a minute"
 msgstr "{rate} το λεπτό"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "{ratio} metal destroyed for each metal spent"
-msgstr ""
+msgstr "{ratio} μέταλλο που καταστράφηκε για κάθε μέταλλο που ξοδεύτηκε"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -6962,8 +6999,9 @@ msgid "{replacedCount, plural, one {replaced # blueprint} other {replaced # blue
 msgstr "{replacedCount, plural, one {αντικαταστάθηκε # σχέδιο} other {αντικαταστάθηκαν # σχέδια}}"
 
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
+#, fuzzy
 msgid "{replayCount, plural, one {Pick a filter. This folder has # replay.} other {Pick a filter. This folder has # replays.}}"
-msgstr ""
+msgstr "{replayCount, plural, one {Επιλέξτε ένα φίλτρο. Αυτός ο φάκελος έχει # επανάληψη.} other {Επιλέξτε ένα φίλτρο. Αυτός ο φάκελος έχει # επαναλήψεις.}}"
 
 #: src/downloads/downloadGame.ts
 #, fuzzy
@@ -7322,8 +7360,9 @@ msgid "{side} by {side}"
 msgstr "{side} επί {side}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "{side} gained {points} points of army value share"
-msgstr ""
+msgstr "Μερίδιο αξίας στρατού: {side} +{points} μονάδες"
 
 #: src/blueprint/pages/components/ArrivingBlueprint.tsx
 #, fuzzy
@@ -7568,8 +7607,9 @@ msgid "{still, plural, one {# did not move in this window and shows as a dot alo
 msgstr "{still, plural, one {# δεν κινήθηκε σε αυτό το χρονικό διάστημα και εμφανίζεται μόνο ως κουκκίδα.} other {# δεν κινήθηκαν σε αυτό το χρονικό διάστημα και εμφανίζονται μόνο ως κουκκίδες.}}"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "{stockpile} in its stockpile"
-msgstr ""
+msgstr "{stockpile} στο απόθεμά της"
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -8376,8 +8416,9 @@ msgid "{units} · {orders}"
 msgstr "{units} · {orders}"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "{units}, {value} metal"
-msgstr ""
+msgstr "{units}, {value} μέταλλο"
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -8558,8 +8599,9 @@ msgid "{used} is already used to: {name}"
 msgstr "Το {used} χρησιμοποιείται ήδη για: {name}"
 
 #: src/content/pages/components/ReplayTracksStorage.tsx
+#, fuzzy
 msgid "{usedSize} used of {limitSize}, {trackCount}"
-msgstr ""
+msgstr "Σε χρήση {usedSize} από {limitSize}, {trackCount}"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #: src/multiplayer/chatLogNames.ts
@@ -9031,8 +9073,9 @@ msgid "{worldWidth} × {worldHeight} elmos"
 msgstr "{worldWidth} × {worldHeight} elmos"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "{wrecks}, {wreckMetal} metal"
-msgstr ""
+msgstr "{wrecks}, {wreckMetal} μέταλλο"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -9457,8 +9500,9 @@ msgid "0 to 1. At 0, the unit misjudges target speed by up to double or half. At
 msgstr "0 έως 1. Στο 0, η μονάδα εκτιμά λάθος την ταχύτητα του στόχου έως το διπλάσιο ή το μισό. Στο 1, προβλέπει την ταχύτητα τέλεια. Το leadLimit μπορεί ακόμη να περιορίσει πόσο μπροστά στοχεύει."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "0 uses your desktop resolution."
-msgstr ""
+msgstr "Το 0 χρησιμοποιεί την ανάλυση της επιφάνειας εργασίας σας."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -9490,8 +9534,9 @@ msgid "1 to 2 hours"
 msgstr "1 έως 2 ώρες"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "16 samples"
-msgstr ""
+msgstr "16 δείγματα"
 
 #: src/content/libraryMaps.ts
 #: src/content/mapAggregate.ts
@@ -9510,8 +9555,9 @@ msgid "2 — Fast (compare last N tiles)"
 msgstr "2 — Γρήγορο (σύγκριση τελευταίων N πλακιδίων)"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "2 samples"
-msgstr ""
+msgstr "2 δείγματα"
 
 #: src/mapconv/compression.ts
 #, fuzzy
@@ -9557,8 +9603,9 @@ msgid "4 numbers"
 msgstr ""
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "4 samples"
-msgstr ""
+msgstr "4 δείγματα"
 
 #: src/startbox/presets.ts
 #, fuzzy
@@ -9586,8 +9633,9 @@ msgid "65536 COB angle units is a full turn. Only used when turret is off."
 msgstr "65536 μονάδες γωνίας COB είναι μια πλήρης περιστροφή. Χρησιμοποιείται μόνο όταν το turret είναι ανενεργό."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "8 samples"
-msgstr ""
+msgstr "8 δείγματα"
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -9646,8 +9694,9 @@ msgid "A BeamLaser plays it once per sim frame."
 msgstr "Ένα BeamLaser το αναπαράγει μία φορά ανά καρέ προσομοίωσης."
 
 #: src/content/pages/components/UnitListNotes.tsx
+#, fuzzy
 msgid "A Beyond All Reason replay also carries the names of its units. Its build orders are named from those when its version is not installed and no list was kept. They hold no costs."
-msgstr ""
+msgstr "Μια επανάληψη του Beyond All Reason περιέχει και τα ονόματα των μονάδων της. Από αυτά ονομάζονται οι σειρές κατασκευής της όταν η έκδοσή της δεν είναι εγκατεστημένη και δεν κρατήθηκε λίστα. Δεν περιέχουν κόστη."
 
 #: src/hub/pages/components/MapPicturesControl.tsx
 #, fuzzy
@@ -9770,8 +9819,9 @@ msgid "A clip is copied into this scenario, so the author's own file can move af
 msgstr "Ένα απόσπασμα αντιγράφεται σε αυτό το σενάριο, οπότε το αρχείο του δημιουργού μπορεί να μετακινηθεί μετά. Και τα δύο ταξιδεύουν με μια εξαγωγή, και τα δύο γράφονται δίπλα στη μεταγλωττισμένη αποστολή κατά την εκκίνηση, όπου η μηχανή τα φορτώνει με το όνομά τους."
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "A cloaked unit is part see-through with a dashed ring. A unit inside a transport is not drawn, and the transport has the number it carries above its left side. Where a unit is large enough on screen, a violet diamond beside it means it is stunned, a yellow number is a silo's stockpile, and coloured dots under it are states the game records, named in the key. The States switch turns these off."
-msgstr ""
+msgstr "Μια αόρατη μονάδα εμφανίζεται ημιδιαφανής με διακεκομμένο δακτύλιο. Μια μονάδα μέσα σε μεταφορικό δεν σχεδιάζεται, και το μεταφορικό έχει πάνω από την αριστερή του πλευρά τον αριθμό των μονάδων που μεταφέρει. Όταν μια μονάδα είναι αρκετά μεγάλη στην οθόνη, ένας μοβ ρόμβος δίπλα της σημαίνει ότι είναι ακινητοποιημένη, ένας κίτρινος αριθμός είναι το απόθεμα ενός σιλό, και οι χρωματιστές τελείες από κάτω της είναι καταστάσεις που καταγράφει το παιχνίδι, με τα ονόματά τους στο υπόμνημα. Ο διακόπτης Καταστάσεις τα απενεργοποιεί."
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -9814,8 +9864,9 @@ msgid "A construction unit reaching one way, stopping, then reaching the other, 
 msgstr "Μια μονάδα κατασκευής που απλώνεται προς τη μία πλευρά, σταματά και μετά απλώνεται προς την άλλη, με κάτι εκεί για να κατασκευάσει. Ο νανοτόρνος της σκοπεύει, οπότε αυτή είναι η περίπτωση με γωνίες."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "A copy called \"{trimmed}\" already exists. Replace it?"
-msgstr ""
+msgstr "Υπάρχει ήδη αντίγραφο με όνομα «{trimmed}». Αντικατάσταση;"
 
 #: src/deeplink/replayFiles.ts
 #, fuzzy
@@ -9823,8 +9874,9 @@ msgid "A copy goes in {destDir}."
 msgstr "Ένα αντίγραφο μπαίνει στο {destDir}."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "A copy holds this content folder's <0>springsettings.cfg</0>, <1>LuaUI/Config</1> and <2>uikeys.txt</2>, including the ones inside each engine folder. Restoring one puts all of them back."
-msgstr ""
+msgstr "Ένα αντίγραφο περιέχει τα <0>springsettings.cfg</0>, <1>LuaUI/Config</1> και <2>uikeys.txt</2> αυτού του φακέλου περιεχομένου, μαζί με αυτά μέσα σε κάθε φάκελο μηχανής. Η επαναφορά ενός αντιγράφου τα επαναφέρει όλα."
 
 #: src/workshop/pages/components/CloneInPlaceNotice.tsx
 #, fuzzy
@@ -9961,8 +10013,9 @@ msgid "A factory opening its yard and waiting for its own script to be ready bef
 msgstr "Ένα εργοστάσιο που ανοίγει την αυλή του και περιμένει να είναι έτοιμο το δικό του script πριν κατασκευάσει, που είναι διαφορετικό ζεύγος call-in από αυτό μιας μονάδας κατασκευής."
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "a feature"
-msgstr ""
+msgstr "ένα αντικείμενο χάρτη"
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -10463,8 +10516,9 @@ msgid "A player's first unit has to be made for them at the start, not given to 
 msgstr "Η πρώτη μονάδα ενός παίκτη πρέπει να δημιουργηθεί για αυτόν στην αρχή, όχι να του δοθεί, για να μετρά ως αρχική μονάδα."
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "A portable folder is saved relative to the app, so it moves with a portable install. It must be inside the app folder."
-msgstr ""
+msgstr "Ένας φορητός φάκελος αποθηκεύεται σε σχέση με την εφαρμογή, οπότε μετακινείται μαζί με μια φορητή εγκατάσταση. Πρέπει να βρίσκεται μέσα στον φάκελο της εφαρμογής."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -10492,8 +10546,9 @@ msgid "A project is one game's edits under a name, saved as you work and exporta
 msgstr "Ένα έργο είναι οι αλλαγές ενός παιχνιδιού με ένα όνομα, που αποθηκεύονται όσο δουλεύετε και εξάγονται ως αρχείο που μπορεί να ανοίξει κάποιος άλλος. Ανοίξτε ένα για να αλλάξετε τι κοστίζουν, τι φέρουν και τι μπορούν να κάνουν οι μονάδες του παιχνιδιού του."
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "a projectile"
-msgstr ""
+msgstr "ένα βλήμα"
 
 #: src/placement/SurfaceBars.tsx
 #, fuzzy
@@ -10546,8 +10601,9 @@ msgid "A remix has no analysis of its own. Analyse the original match."
 msgstr "Ένα remix δεν έχει δική του ανάλυση. Αναλύστε τον αρχικό αγώνα."
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "A remixed replay cannot be sent to the hub."
-msgstr ""
+msgstr "Μια επανάληψη από remix δεν μπορεί να σταλεί στο hub."
 
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -10575,8 +10631,9 @@ msgid "A reroll replaces it"
 msgstr "Η νέα δημιουργία το αντικαθιστά"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "A rescan also checks Steam's install folders for Zero-K."
-msgstr ""
+msgstr "Μια νέα σάρωση ελέγχει για το Zero-K και τους φακέλους εγκατάστασης του Steam."
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -10824,8 +10881,9 @@ msgid "A unit is already called {name} or {unitName}. Choose another roster name
 msgstr "Μια μονάδα λέγεται ήδη {name} ή {unitName}. Επιλέξτε άλλο όνομα σύνθεσης."
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "A unit list lets a replay name its units after its game is updated or removed. One is kept the first time a replay's build orders are read, or when a replay is analysed."
-msgstr ""
+msgstr "Με μια λίστα μονάδων, μια επανάληψη ονομάζει τις μονάδες της και αφού ενημερωθεί ή αφαιρεθεί το παιχνίδι της. Κρατιέται μία την πρώτη φορά που διαβάζονται οι σειρές κατασκευής μιας επανάληψης, ή όταν αναλύεται μια επανάληψη."
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
@@ -11019,8 +11077,9 @@ msgstr "Εγκατάλειψη…"
 
 #. placeholder {0}: s.label
 #: src/content/pages/components/EngineSettingField.tsx
+#, fuzzy
 msgid "About {0}"
-msgstr ""
+msgstr "Σχετικά με: {0}"
 
 #: src/multiplayer/relayPing.ts
 #, fuzzy
@@ -11048,8 +11107,9 @@ msgid "About ambient effects"
 msgstr "Σχετικά με τα εφέ περιβάλλοντος"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "About backing up before restoring"
-msgstr ""
+msgstr "Σχετικά με το αντίγραφο ασφαλείας πριν από την επαναφορά"
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -11062,8 +11122,9 @@ msgid "About bench mode"
 msgstr "Σχετικά με τη λειτουργία bench"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "About caches"
-msgstr ""
+msgstr "Σχετικά με τις κρυφές μνήμες"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -11095,8 +11156,9 @@ msgid "About creating a profile"
 msgstr "Σχετικά με τη δημιουργία προφίλ"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "About deleting replays"
-msgstr ""
+msgstr "Σχετικά με τη διαγραφή επαναλήψεων"
 
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -11119,8 +11181,9 @@ msgid "About empty pieces"
 msgstr "Σχετικά με τα κενά τμήματα"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "About fetching download lists"
-msgstr ""
+msgstr "Σχετικά με τη λήψη των λιστών λήψεων"
 
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "About fitting the map"
@@ -11172,8 +11235,9 @@ msgid "About interface size"
 msgstr "Σχετικά με το μέγεθος διεπαφής"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
+#, fuzzy
 msgid "About keys with more than one action"
-msgstr ""
+msgstr "Σχετικά με τα πλήκτρα με περισσότερες από μία ενέργειες"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -11186,8 +11250,9 @@ msgid "About logging back in on startup"
 msgstr "Σχετικά με την επανασύνδεση κατά την εκκίνηση"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "About looking for Zero-K"
-msgstr ""
+msgstr "Σχετικά με την αναζήτηση του Zero-K"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -11210,8 +11275,9 @@ msgid "About performance mode"
 msgstr "Σχετικά με τη λειτουργία επιδόσεων"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "About portable folders"
-msgstr ""
+msgstr "Σχετικά με τους φορητούς φακέλους"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -11248,8 +11314,9 @@ msgid "About replay tracks"
 msgstr "Σχετικά με τα ίχνη επαναλήψεων"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "About replay unit lists"
-msgstr ""
+msgstr "Σχετικά με τις λίστες μονάδων επαναλήψεων"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -11272,16 +11339,19 @@ msgid "About run defaults"
 msgstr "Σχετικά με τις προεπιλογές εκτέλεσης"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "About saved copies"
-msgstr ""
+msgstr "Σχετικά με τα αποθηκευμένα αντίγραφα"
 
 #: src/content/pages/components/KeymapsPanel.tsx
+#, fuzzy
 msgid "About saved keymaps"
-msgstr ""
+msgstr "Σχετικά με τις αποθηκευμένες διατάξεις πλήκτρων"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "About scanning on startup"
-msgstr ""
+msgstr "Σχετικά με τη σάρωση κατά την εκκίνηση"
 
 #: src/hub/pages/components/AssetUploadControl.tsx
 #, fuzzy
@@ -11631,8 +11701,9 @@ msgid "Action settings"
 msgstr "Ρυθμίσεις δράσης"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
+#, fuzzy
 msgid "Action to add"
-msgstr ""
+msgstr "Ενέργεια για προσθήκη"
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -11740,8 +11811,9 @@ msgid "Actors"
 msgstr "Δρώντες"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Adaptive"
-msgstr ""
+msgstr "Προσαρμοστικός"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
@@ -11830,8 +11902,9 @@ msgid "Add a login"
 msgstr "Προσθήκη στοιχείων σύνδεσης"
 
 #: src/content/pages/components/ReplayUserStateSection.tsx
+#, fuzzy
 msgid "Add a note…"
-msgstr ""
+msgstr "Προσθήκη σημείωσης…"
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -11939,8 +12012,9 @@ msgid "Add anyway"
 msgstr "Προσθήκη ούτως ή άλλως"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "Add as portable"
-msgstr ""
+msgstr "Προσθήκη ως φορητού"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 msgid "Add box"
@@ -12011,8 +12085,9 @@ msgid "Add from a folder"
 msgstr "Προσθήκη από φάκελο"
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
+#, fuzzy
 msgid "Add from address"
-msgstr ""
+msgstr "Προσθήκη από διεύθυνση"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
@@ -12180,8 +12255,9 @@ msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/pages/ReplaysPage.tsx
+#, fuzzy
 msgid "Add to favourites"
-msgstr ""
+msgstr "Προσθήκη στα αγαπημένα"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -12325,12 +12401,14 @@ msgid "Added to the team's storage cap while the unit is alive."
 msgstr "Προστίθεται στο όριο αποθήκης της ομάδας όσο η μονάδα είναι ζωντανή."
 
 #: src/content/useFoundFolderNotices.ts
+#, fuzzy
 msgid "Added your Beyond All Reason folder"
-msgstr ""
+msgstr "Προστέθηκε ο φάκελός σας Beyond All Reason"
 
 #: src/content/useFoundFolderNotices.ts
+#, fuzzy
 msgid "Added your Zero-K folder"
-msgstr ""
+msgstr "Προστέθηκε ο φάκελός σας Zero-K"
 
 #: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
@@ -12417,8 +12495,9 @@ msgid "Advanced"
 msgstr "Για προχωρημένους"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Advanced map shading"
-msgstr ""
+msgstr "Προηγμένη σκίαση χάρτη"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -12427,8 +12506,9 @@ msgstr "Επιλογές για προχωρημένους"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/replayEntries.ts
+#, fuzzy
 msgid "Advantage"
-msgstr ""
+msgstr "Πλεονέκτημα"
 
 #: src/direct/HostRoomForm.tsx
 #, fuzzy
@@ -12513,8 +12593,9 @@ msgid "Aiming and firing while driving"
 msgstr "Σκόπευση και βολή εν κινήσει"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Aiming at"
-msgstr ""
+msgstr "Στοχεύει"
 
 #: src/lego/scriptPlayback.ts
 #, fuzzy
@@ -12602,12 +12683,14 @@ msgid "Align {axisName} middle. A piece with no shape lines up by its origin."
 msgstr "Στοίχιση {axisName} στη μέση. Ένα τμήμα χωρίς σχήμα στοιχίζεται με βάση την αρχή αξόνων του."
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "alive"
-msgstr ""
+msgstr "ζωντανές"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Alive for {lived}"
-msgstr ""
+msgstr "Ζωντανή για {lived}"
 
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
@@ -12626,8 +12709,9 @@ msgid "All"
 msgstr "Όλα"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "All bindings"
-msgstr ""
+msgstr "Όλες οι αντιστοιχίσεις"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -13307,12 +13391,14 @@ msgid "Analysis and recording"
 msgstr "Ανάλυση και εγγραφή"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Analysis not sent"
-msgstr ""
+msgstr "Η ανάλυση δεν στάλθηκε"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Analysis on the hub"
-msgstr ""
+msgstr "Η ανάλυση είναι στο hub"
 
 #: src/content/AnalysisQueueBadge.tsx
 #, fuzzy
@@ -13320,8 +13406,9 @@ msgid "Analysis paused"
 msgstr "Η ανάλυση σε παύση"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Analysis refused"
-msgstr ""
+msgstr "Η ανάλυση απορρίφθηκε"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -13496,8 +13583,9 @@ msgid "Anti-air"
 msgstr "Αντιαεροπορικό"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Anti-aliasing"
-msgstr ""
+msgstr "Εξομάλυνση"
 
 #: src/multiplayer/admin/ChannelsSection.tsx
 #, fuzzy
@@ -13678,8 +13766,9 @@ msgid "Appearance"
 msgstr "Εμφάνιση"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Appears at {appears}."
-msgstr ""
+msgstr "Εμφανίζεται στο {appears}."
 
 #: src/play/PresetTweaksView.tsx
 #, fuzzy
@@ -13846,8 +13935,9 @@ msgid "Area"
 msgstr "Περιοχή"
 
 #: src/content/pages/components/ReplayBattleArea.tsx
+#, fuzzy
 msgid "Area of battle {number}"
-msgstr ""
+msgstr "Περιοχή της μάχης {number}"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -13885,12 +13975,14 @@ msgstr "Οπλισμένο από την αρχή"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayPanel.tsx
+#, fuzzy
 msgid "Armies"
-msgstr ""
+msgstr "Στρατοί"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "Armies at {time}"
-msgstr ""
+msgstr "Στρατοί στο {time}"
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -13935,13 +14027,15 @@ msgstr "Οπλίζει ένα έναυσμα ώστε να ελέγχονται 
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#, fuzzy
 msgid "Army"
-msgstr ""
+msgstr "Στρατός"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Army value"
-msgstr ""
+msgstr "Αξία στρατού"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -14093,8 +14187,9 @@ msgstr ""
 
 #: src/content/pages/components/HubTrackOffer.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Asking the hub…"
-msgstr ""
+msgstr "Ερώτηση στο hub…"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy
@@ -14348,8 +14443,9 @@ msgid "Automatic"
 msgstr "Αυτόματο"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Automatic backup"
-msgstr ""
+msgstr "Αυτόματο αντίγραφο ασφαλείας"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
@@ -14406,8 +14502,9 @@ msgid "Avoids firing through neutral units"
 msgstr "Αποφεύγει βολή μέσα από ουδέτερες μονάδες"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "awards"
-msgstr ""
+msgstr "οι διακρίσεις"
 
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -14633,8 +14730,9 @@ msgid "Back to where it started"
 msgstr "Πίσω εκεί που ξεκίνησε"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Back up before restoring"
-msgstr ""
+msgstr "Αντίγραφο ασφαλείας πριν από την επαναφορά"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -14843,8 +14941,9 @@ msgid "Barrel lift"
 msgstr "Ανύψωση κάννης"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Bars"
-msgstr ""
+msgstr "Μπάρες"
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -14893,8 +14992,9 @@ msgid "Bases"
 msgstr "Βάσεις"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Basic"
-msgstr ""
+msgstr "Βασικό"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -14945,16 +15045,19 @@ msgstr "Η μάχη {linkBattle} δεν είναι πια ανοιχτή στο 
 
 #: src/content/pages/components/ReplayBattleArea.tsx
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "Battle {number}"
-msgstr ""
+msgstr "Μάχη {number}"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Battle {number} at {at}"
-msgstr ""
+msgstr "Μάχη {number} στο {at}"
 
 #: src/content/pages/components/ReplayBattlesLane.tsx
+#, fuzzy
 msgid "Battle {number}, {from} to {to}"
-msgstr ""
+msgstr "Μάχη {number}, από {from} έως {to}"
 
 #: src/multiplayer/battles/SavedSearchSettings.tsx
 #, fuzzy
@@ -15015,8 +15118,9 @@ msgid "Battle room"
 msgstr "Αίθουσα μάχης"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Battle volume"
-msgstr ""
+msgstr "Ένταση μάχης"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/conquest/pages/GalaxyPage.tsx
@@ -15226,12 +15330,14 @@ msgid "Behind the unit"
 msgstr "Πίσω από τη μονάδα"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "being built"
-msgstr ""
+msgstr "υπό κατασκευή"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Being built, {built}% done"
-msgstr ""
+msgstr "Κατασκευάζεται, {built}% έτοιμη"
 
 #: src/play/PresetPartsView.tsx
 #, fuzzy
@@ -15568,8 +15674,9 @@ msgid "Border"
 msgstr ""
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Borderless window"
-msgstr ""
+msgstr "Παράθυρο χωρίς πλαίσιο"
 
 #: src/animation/index.ts
 #: src/animation/pages/Bos2LuaPage.tsx
@@ -15740,8 +15847,9 @@ msgid "Box size"
 msgstr "Μέγεθος κουτιού"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "Box to count units in"
-msgstr ""
+msgstr "Πλαίσιο για μέτρηση μονάδων"
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -15769,12 +15877,14 @@ msgid "Branded"
 msgstr "Με επωνυμία"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Branding catalog"
-msgstr ""
+msgstr "Κατάλογος επωνυμίας"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Branding images"
-msgstr ""
+msgstr "Εικόνες επωνυμίας"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -16157,8 +16267,9 @@ msgid "Builder"
 msgstr "Κατασκευαστής"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Builder work"
-msgstr ""
+msgstr "Εργασίες κατασκευαστών"
 
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
@@ -16329,8 +16440,9 @@ msgid "built"
 msgstr "κατασκευάστηκε"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Built"
-msgstr ""
+msgstr "Κατασκευάστηκαν"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -16358,8 +16470,9 @@ msgid "Built for {builtFor}. Applying it here keeps its bindings, including any 
 msgstr "Φτιάχτηκε για το {builtFor}. Αν εφαρμοστεί εδώ, κρατά τις αντιστοιχίσεις του, μαζί και όσες δεν έχει αυτό το παιχνίδι."
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "built from compatibility version {built}, now {now}"
-msgstr ""
+msgstr "δημιουργήθηκε από την έκδοση συμβατότητας {built}, τώρα είναι {now}"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -16397,8 +16510,9 @@ msgid "Bumped from {bumpedFrom} automatically. Two players on different builds o
 msgstr "Αυξήθηκε αυτόματα από το {bumpedFrom}. Δύο παίκτες σε διαφορετικές εκδόσεις με το ίδιο όνομα προκαλούν σφάλμα συγχρονισμού, οπότε ο αριθμός προχωρά πάντα αντί να πληκτρολογείται."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Bumpmapped"
-msgstr ""
+msgstr "Με ανάγλυφο"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -16549,8 +16663,9 @@ msgid "Camera angle"
 msgstr "Γωνία κάμερας"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Camera mode"
-msgstr ""
+msgstr "Λειτουργία κάμερας"
 
 #: src/content/index.ts
 #, fuzzy
@@ -16639,8 +16754,9 @@ msgid "Campaigns guide"
 msgstr "Οδηγός εκστρατειών"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Can also be changed during a game."
-msgstr ""
+msgstr "Αλλάζει και κατά τη διάρκεια του παιχνιδιού."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -18170,12 +18286,14 @@ msgid "Clear ally {letter}'s start box"
 msgstr "Καθαρισμός της περιοχής εκκίνησης του συμμάχου {letter}"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "Clear box"
-msgstr ""
+msgstr "Καθαρισμός πλαισίου"
 
 #: src/content/pages/components/ReclaimCachesButton.tsx
+#, fuzzy
 msgid "Clear caches"
-msgstr ""
+msgstr "Καθαρισμός κρυφών μνημών"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/hub/pages/BrowsePage.tsx
@@ -18195,8 +18313,9 @@ msgstr "Διαγραφή ιστορικού"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Clear selection"
-msgstr ""
+msgstr "Καθαρισμός επιλογής"
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -18327,8 +18446,9 @@ msgid "Click the map to put this base's origin there, buildings and all"
 msgstr "Κάντε κλικ στον χάρτη για να βάλετε εκεί την αρχή αξόνων αυτής της βάσης, μαζί με τα κτίρια"
 
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "Click the map, then scroll to zoom in where the pointer is. A pinch zooms too. Drag to move about, and double click to see the whole map again."
-msgstr ""
+msgstr "Κάντε κλικ στον χάρτη και μετά κύλιση για μεγέθυνση εκεί που βρίσκεται ο δείκτης. Λειτουργεί και το τσίμπημα. Σύρετε για μετακίνηση, και κάντε διπλό κλικ για να δείτε ξανά ολόκληρο τον χάρτη."
 
 #: src/lego/pages/components/AnchorList.tsx
 #, fuzzy
@@ -18430,8 +18550,9 @@ msgid "Cloak cost moving"
 msgstr "Κόστος αορατότητας εν κινήσει"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Cloak radius"
-msgstr ""
+msgstr "Ακτίνα αορατότητας"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -18536,8 +18657,9 @@ msgid "Close protocol console"
 msgstr "Κλείσιμο κονσόλας πρωτοκόλλου"
 
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Close the Add a widget panel, then open this link again."
-msgstr ""
+msgstr "Κλείστε το πλαίσιο Προσθήκη widget και μετά ανοίξτε ξανά αυτόν τον σύνδεσμο."
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -18878,8 +19000,9 @@ msgid "Coilbox could not move the saved password to the new name. Enter the pass
 msgstr "Το Coilbox δεν μπόρεσε να μεταφέρει τον αποθηκευμένο κωδικό πρόσβασης στο νέο όνομα. Εισαγάγετε ξανά τον κωδικό."
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "Coilbox could not reach the address: {detail}"
-msgstr ""
+msgstr "Το Coilbox δεν μπόρεσε να φτάσει στη διεύθυνση: {detail}"
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
@@ -18911,12 +19034,14 @@ msgid "Coilbox could not read every build order in this replay, and the hub chec
 msgstr "Το Coilbox δεν μπόρεσε να διαβάσει κάθε σειρά κατασκευής σε αυτή την επανάληψη, και το hub τις ελέγχει όλες."
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "Coilbox could not read GetInfo() in the file at the address: {detail}"
-msgstr ""
+msgstr "Το Coilbox δεν μπόρεσε να διαβάσει το GetInfo() στο αρχείο της διεύθυνσης: {detail}"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Coilbox could not read the build orders in this replay."
-msgstr ""
+msgstr "Το Coilbox δεν μπόρεσε να διαβάσει τις σειρές κατασκευής σε αυτή την επανάληψη."
 
 #: src/hub/assets/pictureSweep.ts
 #, fuzzy
@@ -19010,8 +19135,9 @@ msgid "Coilbox could not write your widget settings for {game}"
 msgstr "Το Coilbox δεν μπόρεσε να γράψει τις ρυθμίσεις widgets σας για το {game}"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Coilbox data"
-msgstr ""
+msgstr "Δεδομένα Coilbox"
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -19734,8 +19860,9 @@ msgid "Commander"
 msgstr "Διοικητής"
 
 #: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
 msgid "commands per minute"
-msgstr ""
+msgstr "εντολές ανά λεπτό"
 
 #: src/content/pages/components/CommandRateChart.tsx
 #: src/content/replayEntries.ts
@@ -21220,8 +21347,9 @@ msgid "Could not read this game's archive. Use the file picker instead."
 msgstr "Δεν ήταν δυνατή η ανάγνωση της αρχειοθήκης αυτού του παιχνιδιού. Χρησιμοποιήστε την επιλογή αρχείου."
 
 #: src/content/pages/components/BuildTreeEmbed.tsx
+#, fuzzy
 msgid "Could not read this game's details"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση των στοιχείων αυτού του παιχνιδιού"
 
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
@@ -21459,8 +21587,9 @@ msgid "Count this condition as holding for the rest of the mission once it has h
 msgstr ""
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Count what is in this folder again"
-msgstr ""
+msgstr "Νέα καταμέτρηση του περιεχομένου αυτού του φακέλου"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -22023,8 +22152,9 @@ msgid "Damage received"
 msgstr "Ζημιά που δέχτηκε"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Damage taken"
-msgstr ""
+msgstr "Ζημιά που δέχτηκε"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -22462,8 +22592,9 @@ msgid "Delete {collectionName}"
 msgstr "Διαγραφή {collectionName}"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Delete {copyName}"
-msgstr ""
+msgstr "Διαγραφή: {copyName}"
 
 #: src/placement/SurfaceBars.tsx
 #, fuzzy
@@ -22633,8 +22764,9 @@ msgid "Delete preset"
 msgstr "Διαγραφή προρρύθμισης"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Delete replays"
-msgstr ""
+msgstr "Διαγραφή επαναλήψεων"
 
 #: src/startbox/StartBoxPresetsPopover.tsx
 #, fuzzy
@@ -22738,12 +22870,14 @@ msgid "Delete this collection. Its children move up to its own parent."
 msgstr "Διαγραφή αυτής της συλλογής. Οι υποσυλλογές της μετακινούνται ένα επίπεδο πάνω."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Delete this copy? It cannot be undone."
-msgstr ""
+msgstr "Διαγραφή αυτού του αντιγράφου; Δεν μπορεί να αναιρεθεί."
 
 #: src/content/pages/components/DeleteEngineButton.tsx
+#, fuzzy
 msgid "Delete this engine"
-msgstr ""
+msgstr "Διαγραφή αυτής της μηχανής"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Delete this playthrough?"
@@ -22973,12 +23107,14 @@ msgid "destroyed"
 msgstr "καταστράφηκε"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Destroyed at {when} by {killer}, {whose}."
-msgstr ""
+msgstr "Καταστράφηκε στο {when} από: {killer}, {whose}."
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Destroyed at {when}."
-msgstr ""
+msgstr "Καταστράφηκε στο {when}."
 
 #: src/content/replayAnalysis.ts
 #, fuzzy
@@ -23036,8 +23172,9 @@ msgid "Details"
 msgstr "Λεπτομέρειες"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Detected via {origins}"
-msgstr ""
+msgstr "Εντοπίστηκε μέσω: {origins}"
 
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
@@ -23368,8 +23505,9 @@ msgid "Does not move"
 msgstr "Δεν κινείται"
 
 #: src/widgets/pages/ShowWidgetOnHub.tsx
+#, fuzzy
 msgid "Does this widget need a specific game?"
-msgstr ""
+msgstr "Χρειάζεται αυτό το widget συγκεκριμένο παιχνίδι;"
 
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 #, fuzzy
@@ -23438,8 +23576,9 @@ msgid "Double click to fill the view"
 msgstr "Διπλό κλικ για να γεμίσει την προβολή"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Double-click time"
-msgstr ""
+msgstr "Χρόνος διπλού κλικ"
 
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -23468,8 +23607,9 @@ msgid "Download {list} first"
 msgstr "Λήψη πρώτα: {list}"
 
 #: src/content/pages/components/MapDownloadThumb.tsx
+#, fuzzy
 msgid "Download {mapName}"
-msgstr ""
+msgstr "Λήψη του {mapName}"
 
 #: src/challenge/SubstitutedMapNote.tsx
 #, fuzzy
@@ -23660,8 +23800,9 @@ msgid "Download the event log"
 msgstr "Λήψη του αρχείου καταγραφής γεγονότων"
 
 #: src/content/pages/components/HubTrackOffer.tsx
+#, fuzzy
 msgid "Download the hub's track ({size})"
-msgstr ""
+msgstr "Λήψη του ίχνους από το hub ({size})"
 
 #: src/scenario/useScenarioPlay.tsx
 #, fuzzy
@@ -23724,8 +23865,9 @@ msgid "Downloading {fileName}"
 msgstr "Λήψη {fileName}"
 
 #: src/content/pages/components/MapDownloadThumb.tsx
+#, fuzzy
 msgid "Downloading {mapName}"
-msgstr ""
+msgstr "Γίνεται λήψη του {mapName}"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -23738,8 +23880,9 @@ msgid "Downloading the replay"
 msgstr "Λήψη της επανάληψης"
 
 #: src/content/pages/components/HubTrackOffer.tsx
+#, fuzzy
 msgid "Downloading the track…"
-msgstr ""
+msgstr "Λήψη του ίχνους…"
 
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/challenge/SubstitutedMapNote.tsx
@@ -23973,8 +24116,9 @@ msgid "Drawing…"
 msgstr "Σχεδίαση…"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Drawings"
-msgstr ""
+msgstr "Σχέδια"
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy
@@ -24023,8 +24167,9 @@ msgid "Draws the bones of the selected units in game."
 msgstr "Σχεδιάζει τα οστά των επιλεγμένων μονάδων μέσα στο παιχνίδι."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Draws the cursor outside the game, so it stays responsive at a low frame rate. Some drivers do not support it in fullscreen."
-msgstr ""
+msgstr "Σχεδιάζει τον κέρσορα έξω από το παιχνίδι, ώστε να αποκρίνεται ακόμη και με χαμηλό ρυθμό καρέ. Μερικά προγράμματα οδήγησης δεν το υποστηρίζουν σε πλήρη οθόνη."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -24184,12 +24329,14 @@ msgid "Duration: {duration}"
 msgstr "Διάρκεια: {duration}"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Dynamic"
-msgstr ""
+msgstr "Δυναμικό"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Dynamic edge scroll"
-msgstr ""
+msgstr "Δυναμική κύλιση στην άκρη"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -24322,8 +24469,9 @@ msgid "Each side takes between {min} and {max} players."
 msgstr "Κάθε πλευρά δέχεται από {min} έως {max} παίκτες."
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Each side's part of what all sides had, every {stepSec} seconds. Army value is the metal cost of finished, living fighting units, moving and fixed, and economy value the same for economy buildings. Income is each side's metal or energy income at the time. When no side has anything, the sides share equally."
-msgstr ""
+msgstr "Το μερίδιο κάθε πλευράς από όσα είχαν όλες οι πλευρές, κάθε {stepSec} δευτερόλεπτα. Η αξία στρατού είναι το κόστος μετάλλου των ολοκληρωμένων, ζωντανών μονάδων μάχης, κινητών και σταθερών, και η αξία οικονομίας το ίδιο για τα οικονομικά κτίρια. Τα έσοδα είναι τα έσοδα μετάλλου ή ενέργειας κάθε πλευράς εκείνη τη στιγμή. Όταν καμία πλευρά δεν έχει τίποτα, οι πλευρές μοιράζονται εξίσου."
 
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
@@ -24398,12 +24546,14 @@ msgid "Economy and durability"
 msgstr "Οικονομία και ανθεκτικότητα"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Economy destroyed counts the metal cost of enemy economy buildings. Fighting units destroyed counts the metal cost of enemy units and turrets with a weapon, apart from those that build. Efficiency is the metal cost of every enemy unit destroyed, divided by the metal spent. A unit still being built counts nothing."
-msgstr ""
+msgstr "Η οικονομία που καταστράφηκε μετρά το κόστος μετάλλου των εχθρικών οικονομικών κτιρίων. Οι μονάδες μάχης που καταστράφηκαν μετρούν το κόστος μετάλλου των εχθρικών μονάδων και πυργίσκων με όπλο, εκτός από όσες κατασκευάζουν. Η αποδοτικότητα είναι το κόστος μετάλλου κάθε εχθρικής μονάδας που καταστράφηκε, διά το μέταλλο που ξοδεύτηκε. Μια μονάδα που κατασκευάζεται ακόμη δεν μετρά καθόλου."
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Economy value"
-msgstr ""
+msgstr "Αξία οικονομίας"
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
@@ -24411,8 +24561,9 @@ msgid "Edge"
 msgstr "Άκρη"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Edge scroll width"
-msgstr ""
+msgstr "Πλάτος άκρης κύλισης"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Edges differ by up to {apart} elmos"
@@ -24531,8 +24682,9 @@ msgid "edited"
 msgstr "επεξεργάστηκε"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Edited"
-msgstr ""
+msgstr "Τροποποιημένο"
 
 #: src/campaign/listing.ts
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -24834,12 +24986,14 @@ msgid "Energy excess"
 msgstr "Πλεόνασμα ενέργειας"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Energy income"
-msgstr ""
+msgstr "Έσοδα ενέργειας"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Energy lost to full storage"
-msgstr ""
+msgstr "Ενέργεια που χάθηκε λόγω γεμάτης αποθήκης"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -24857,8 +25011,9 @@ msgid "Energy produced"
 msgstr "Ενέργεια που παράχθηκε"
 
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Energy produced a minute"
-msgstr ""
+msgstr "Παραγωγή ενέργειας ανά λεπτό"
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -24982,8 +25137,9 @@ msgid "Engine {reqLabel}"
 msgstr "Μηχανή {reqLabel}"
 
 #: src/content/useResolveContent.ts
+#, fuzzy
 msgid "Engine {reqLabel} (hub test build)"
-msgstr ""
+msgstr "Μηχανή {reqLabel} (δοκιμαστικό build του hub)"
 
 #: src/content/pages/components/SetupCard.tsx
 #: src/downloads/bindings.ts
@@ -25072,8 +25228,9 @@ msgstr "Ρυθμίσεις μηχανής"
 
 #. placeholder {0}: f.team
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Engine team {0}"
-msgstr ""
+msgstr "Ομάδα μηχανής {0}"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -25342,8 +25499,9 @@ msgid "Every installed game is up to date."
 msgstr "Όλα τα εγκατεστημένα παιχνίδια είναι ενημερωμένα."
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Every launch uses this engine. Set another as preferred on the Engines page to delete it."
-msgstr ""
+msgstr "Κάθε εκκίνηση χρησιμοποιεί αυτή τη μηχανή. Ορίστε άλλη ως προτιμώμενη στη σελίδα Μηχανές για να τη διαγράψετε."
 
 #: src/content/pages/components/MatchStatsChart.tsx
 #, fuzzy
@@ -25993,8 +26151,9 @@ msgid "Faction for the new AI"
 msgstr "Φατρία για το νέο AI"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Faction logos"
-msgstr ""
+msgstr "Λογότυπα φατριών"
 
 #. placeholder {0}: describeError(e)
 #: src/hub/assets/pictureSweep.ts
@@ -26114,8 +26273,9 @@ msgid "Falls under gravity"
 msgstr "Πέφτει με τη βαρύτητα"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Fast, skipping terrain"
-msgstr ""
+msgstr "Γρήγορες, χωρίς το έδαφος"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -26494,8 +26654,9 @@ msgid "Finds the map files on this computer that the hub does not have yet, so y
 msgstr "Βρίσκει τα αρχεία χαρτών σε αυτόν τον υπολογιστή που δεν έχει ακόμη το hub, ώστε να επιλέξετε ποια θα μεταφορτώσετε. Σε μεγάλη βιβλιοθήκη η ανάγνωση του καθενός παίρνει ώρα."
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Finish or cancel downloads first"
-msgstr ""
+msgstr "Ολοκληρώστε ή ακυρώστε πρώτα τις λήψεις"
 
 #: src/hub/pages/components/HeaderAccount.tsx
 #: src/onboarding/pages/HubPage.tsx
@@ -26961,8 +27122,9 @@ msgid "Fold the extra lanes"
 msgstr "Σύμπτυξη των επιπλέον λωρίδων"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "Fold the timeline"
-msgstr ""
+msgstr "Σύμπτυξη της χρονογραμμής"
 
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
@@ -26989,8 +27151,9 @@ msgid "Folder writability not checked"
 msgstr "Η εγγραψιμότητα των φακέλων δεν ελέγχθηκε"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "Folders"
-msgstr ""
+msgstr "Φάκελοι"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Foliage"
@@ -27003,9 +27166,10 @@ msgid "Follow"
 msgstr "Ακολούθηση"
 
 #: src/content/pages/components/ReplayEventList.tsx
+#, fuzzy
 msgctxt "Follow the match clock"
 msgid "Follow"
-msgstr ""
+msgstr "Ακολούθηση"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -27181,8 +27345,9 @@ msgid "For Blender"
 msgstr "Για Blender"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "For borderless fullscreen, turn this off and Borderless window on."
-msgstr ""
+msgstr "Για πλήρη οθόνη χωρίς πλαίσιο, απενεργοποιήστε αυτό και ενεργοποιήστε το Παράθυρο χωρίς πλαίσιο."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27332,12 +27497,14 @@ msgid "Four views ({key})"
 msgstr "Τέσσερις προβολές ({key})"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "FPS"
-msgstr ""
+msgstr "FPS"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "FPS camera FOV"
-msgstr ""
+msgstr "Οπτικό πεδίο κάμερας FPS"
 
 #: src/placement/PlacementSurface.tsx
 #, fuzzy
@@ -27616,8 +27783,9 @@ msgid "From the hub"
 msgstr "Από το hub"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "From the keyboard, press Tab until the picture has a ring round it. An arrow key then names the nearest unit that way, starting from the middle of what is showing. Enter keeps it, as a click does, and Escape lets it go. Here Left and Right move between units, and with Shift they still move the time."
-msgstr ""
+msgstr "Από το πληκτρολόγιο, πατήστε Tab μέχρι η εικόνα να αποκτήσει δακτύλιο γύρω της. Ένα βέλος ονομάζει τότε την πλησιέστερη μονάδα προς εκείνη την κατεύθυνση, ξεκινώντας από τη μέση αυτού που φαίνεται. Το Enter την κρατά, όπως ένα κλικ, και το Escape την αφήνει. Εδώ το Αριστερό και το Δεξί βέλος αλλάζουν μονάδα, και με το Shift αλλάζουν ακόμη τον χρόνο."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27837,8 +28005,9 @@ msgid "Game and engine not installed"
 msgstr "Το παιχνίδι και η μηχανή δεν είναι εγκατεστημένα"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Game and map info"
-msgstr ""
+msgstr "Πληροφορίες παιχνιδιών και χαρτών"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #, fuzzy
@@ -27887,8 +28056,9 @@ msgid "Game for the new project"
 msgstr "Παιχνίδι για το νέο έργο"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Game headers"
-msgstr ""
+msgstr "Κεφαλίδες παιχνιδιών"
 
 #: src/content/matchStatsImage.ts
 #, fuzzy
@@ -28196,8 +28366,9 @@ msgid "General"
 msgstr "Γενικά"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "General volume"
-msgstr ""
+msgstr "Γενική ένταση"
 
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
@@ -28496,8 +28667,9 @@ msgid "Go to recording"
 msgstr "Μετάβαση στην εγγραφή"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "Go to start"
-msgstr ""
+msgstr "Μετάβαση στην αρχή"
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
@@ -28546,8 +28718,9 @@ msgid "Going away"
 msgstr "Απομακρύνεται"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Golden cow"
-msgstr ""
+msgstr "Χρυσή αγελάδα"
 
 #: src/mapconv/worlds.ts
 msgid "golden sand"
@@ -28647,8 +28820,9 @@ msgstr ""
 
 #: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Ground detail"
-msgstr ""
+msgstr "Λεπτομέρεια εδάφους"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -28838,8 +29012,9 @@ msgid "Hardness"
 msgstr ""
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Hardware cursor"
-msgstr ""
+msgstr "Κέρσορας υλικού"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -28862,8 +29037,9 @@ msgid "Has a free slot"
 msgstr "Έχει ελεύθερη θέση"
 
 #: src/content/pages/ReplaysPage.tsx
+#, fuzzy
 msgid "Has a note"
-msgstr ""
+msgstr "Έχει σημείωση"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29277,8 +29453,9 @@ msgid "Hide unit details"
 msgstr "Απόκρυψη λεπτομερειών μονάδας"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "Hide unit types no longer held"
-msgstr ""
+msgstr "Απόκρυψη τύπων μονάδων που δεν υπάρχουν πια"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -29286,8 +29463,9 @@ msgid "hideSettings id ''{id}'' matches nothing"
 msgstr "το id του hideSettings ''{id}'' δεν αντιστοιχεί σε τίποτα"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "High (4096)"
-msgstr ""
+msgstr "Υψηλή (4096)"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -29310,8 +29488,9 @@ msgid "Higher is less accurate. 0 is perfect. Improves with the firing unit's ex
 msgstr "Μεγαλύτερο σημαίνει λιγότερο ακριβές. Το 0 είναι τέλειο. Βελτιώνεται με την εμπειρία της μονάδας που βάλλει."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Higher is sharper and slower."
-msgstr ""
+msgstr "Μεγαλύτερη τιμή σημαίνει πιο καθαρή και πιο αργή εικόνα."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29453,8 +29632,9 @@ msgid "Hold position"
 msgstr "Κράτηση θέσης"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
-msgstr ""
+msgstr "Κρατήστε το Shift και σύρετε για να σχεδιάσετε ένα πλαίσιο. Δίπλα στον χάρτη μετριούνται οι μονάδες κάθε πλευράς μέσα στο πλαίσιο και η αξία τους σε μέταλλο, όσο παίζει ο αγώνας. Μια μονάδα που κατασκευάζεται ακόμη μετρά κατά το μέρος που έχει κατασκευαστεί, και μια μονάδα μέσα σε μεταφορικό μετρά εκεί που βρίσκεται το μεταφορικό. Το Escape καθαρίζει το πλαίσιο."
 
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
@@ -30009,8 +30189,9 @@ msgid "How much of the protected direction's ability to move builds up each fram
 msgstr "Πόση από την ικανότητα κίνησης της προστατευμένης κατεύθυνσης συσσωρεύεται κάθε καρέ, στις λειτουργίες που της επιτρέπουν να κινείται."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "How much of the screen edge scrolls the camera, as a share of the screen."
-msgstr ""
+msgstr "Πόσο από την άκρη της οθόνης κυλά την κάμερα, ως ποσοστό της οθόνης."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30238,16 +30419,19 @@ msgid "Idle before self repair"
 msgstr "Αδράνεια πριν από αυτοεπισκευή"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Idle build power, on average"
-msgstr ""
+msgstr "Αδρανής ισχύς κατασκευής, μέσος όρος"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Idle factory time"
-msgstr ""
+msgstr "Αδρανής χρόνος εργοστασίων"
 
 #: src/content/pages/components/ReplayStallsLane.tsx
+#, fuzzy
 msgid "Idle factory, {from} to {to}"
-msgstr ""
+msgstr "Αδρανές εργοστάσιο, από {from} έως {to}"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30739,8 +30923,9 @@ msgid "In game widget"
 msgstr "Widget μέσα στο παιχνίδι"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "In milliseconds."
-msgstr ""
+msgstr "Σε χιλιοστά του δευτερολέπτου."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -30748,8 +30933,9 @@ msgid "In place"
 msgstr "Επιτόπου"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "In production"
-msgstr ""
+msgstr "Σε παραγωγή"
 
 #: src/components/GameSwitcher.tsx
 #: src/multiplayer/battle/runningMatch.ts
@@ -31615,8 +31801,9 @@ msgid "It was not made here: this is one of the formats the engine reads through
 msgstr "Δεν φτιάχτηκε εδώ: αυτή είναι μία από τις μορφές που διαβάζει η μηχανή μέσω Assimp, και το coilbox δεν έχει γράψει ποτέ τέτοια, οπότε δεν μπορεί να είναι μονάδα που επιστρέφει ως εξαρτήματα. Οι κόμβοι της διαβάστηκαν ως τμήματα όπως είναι."
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
-msgstr ""
+msgstr "Θα είναι δημόσια. Οποιοσδήποτε μπορεί να την κατεβάσει και να δει τους παίκτες, τις σειρές κατασκευής και τα σύνολα."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -31666,8 +31853,9 @@ msgid "Item {n} name"
 msgstr ""
 
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "Items"
-msgstr ""
+msgstr "Στοιχεία"
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -31741,8 +31929,9 @@ msgid "its position is not three numbers"
 msgstr "η θέση του δεν είναι τρεις αριθμοί"
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "its record of what it was built from is missing"
-msgstr ""
+msgstr "λείπει η καταγραφή του από τι δημιουργήθηκε"
 
 #. placeholder {0}: formatBytes(track.bytes) ?? "0 B"
 #: src/content/pages/components/DeleteReplayButton.tsx
@@ -32085,8 +32274,9 @@ msgid "Keep them as they are"
 msgstr "Διατήρηση όπως είναι"
 
 #: src/content/pages/components/KeymapsPanel.tsx
+#, fuzzy
 msgid "Keep this keymap under a name, switch between them, and share one. Apply loads a keymap into the editor. Nothing changes in uikeys.txt until you save."
-msgstr ""
+msgstr "Κρατήστε αυτή τη διάταξη πλήκτρων με ένα όνομα, αλλάξτε από τη μία στην άλλη και κοινοποιήστε μία. Η Εφαρμογή φορτώνει μια διάταξη στον επεξεργαστή. Τίποτα δεν αλλάζει στο uikeys.txt μέχρι να αποθηκεύσετε."
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -32210,8 +32400,9 @@ msgid "Key {key}"
 msgstr "Πλήκτρο {key}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "Key moments"
-msgstr ""
+msgstr "Σημαντικές στιγμές"
 
 #: src/general/pages/LicencesPage.tsx
 #, fuzzy
@@ -32244,8 +32435,9 @@ msgid "Keybinds"
 msgstr "Συντομεύσεις"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "Keyboard"
-msgstr ""
+msgstr "Πληκτρολόγιο"
 
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
@@ -32340,8 +32532,9 @@ msgid "Kill"
 msgstr "Εξουδετέρωση"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Killed for each metal"
-msgstr ""
+msgstr "Εξοντώσεις ανά μέταλλο"
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -32613,8 +32806,9 @@ msgid "Last updated {updatedAt}"
 msgstr "Τελευταία ενημέρωση {updatedAt}"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Lasted"
-msgstr ""
+msgstr "Διάρκεια:"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -32628,8 +32822,9 @@ msgid "Latest"
 msgstr "Νεότερο"
 
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "Latest release"
-msgstr ""
+msgstr "Τελευταία έκδοση"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #, fuzzy
@@ -33619,12 +33814,14 @@ msgid "Loadouts"
 msgstr "Εξοπλισμοί"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "Loads the map, game and engine lists after launch. Turn this off on a metered connection."
-msgstr ""
+msgstr "Φορτώνει τις λίστες χαρτών, παιχνιδιών και μηχανών μετά την εκκίνηση. Απενεργοποιήστε το αν η σύνδεσή σας έχει όριο δεδομένων."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Lobbies replace this with your lobby name, so it shows up in replays and when the engine is started on its own."
-msgstr ""
+msgstr "Τα λόμπι το αντικαθιστούν με το όνομά σας στο λόμπι, οπότε εμφανίζεται στις επαναλήψεις και όταν η μηχανή ξεκινά μόνη της."
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -33878,16 +34075,18 @@ msgid "Longest length"
 msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Longest time without a kill"
-msgstr ""
+msgstr "Περισσότερος χρόνος χωρίς εξόντωση"
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "Look around alone"
 msgstr ""
 
 #: src/content/pages/components/HubTrackOffer.tsx
+#, fuzzy
 msgid "Look for a track on the hub"
-msgstr ""
+msgstr "Αναζήτηση ίχνους στο hub"
 
 #: src/play/pages/EngineLogSection.tsx
 #, fuzzy
@@ -33895,8 +34094,9 @@ msgid "Look for the log again"
 msgstr "Νέα αναζήτηση του αρχείου καταγραφής"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "Look for Zero-K on Steam"
-msgstr ""
+msgstr "Αναζήτηση του Zero-K στο Steam"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -34040,8 +34240,9 @@ msgstr "Ήττες"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "lost"
-msgstr ""
+msgstr "χαμένες"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
@@ -34055,8 +34256,9 @@ msgid "lost at depth {depth}"
 msgstr "ήττα στο βάθος {depth}"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Lost less:"
-msgstr ""
+msgstr "Έχασε λιγότερα:"
 
 #: src/multiplayer/debriefing.ts
 #, fuzzy
@@ -34069,8 +34271,9 @@ msgid "Lost, and it counted toward no rating"
 msgstr "Ήττα που δεν μέτρησε σε καμία βαθμολογία"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Low (1024)"
-msgstr ""
+msgstr "Χαμηλή (1024)"
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "Low alpha marks vents"
@@ -34088,8 +34291,9 @@ msgid "Low end must be between 0 and the height."
 msgstr "Το κάτω άκρο πρέπει να είναι μεταξύ 0 και του ύψους."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Low values make cliffs look jagged."
-msgstr ""
+msgstr "Με χαμηλές τιμές οι γκρεμοί φαίνονται οδοντωτοί."
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -34270,8 +34474,9 @@ msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terr
 msgstr "Κάνει ένα BeamLaser να συνεχίζει να βάλλει ενώ αλλάζει στόχο, σαρώνοντας το έδαφος αντί να διακόπτεται."
 
 #: src/widgets/pages/CoilboxWidgets.tsx
+#, fuzzy
 msgid "Makes Ctrl Shift F8 save the game, the key the engine already has for it."
-msgstr ""
+msgstr "Το Ctrl Shift F8 αποθηκεύει το παιχνίδι, με το πλήκτρο που έχει ήδη η μηχανή για αυτό."
 
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
@@ -34423,8 +34628,9 @@ msgid "Map editor"
 msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "Map features"
-msgstr ""
+msgstr "Αντικείμενα χάρτη"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -34505,8 +34711,9 @@ msgid "Map not installed. Click to download."
 msgstr "Ο χάρτης δεν είναι εγκατεστημένος. Κάντε κλικ για λήψη."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
+#, fuzzy
 msgid "Map of {mapName}"
-msgstr ""
+msgstr "Χάρτης: {mapName}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "map options"
@@ -34544,8 +34751,9 @@ msgstr "Εικόνα χάρτη"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/content/replayEventList.ts
+#, fuzzy
 msgid "Map point"
-msgstr ""
+msgstr "Σημείο στον χάρτη"
 
 #: src/general/FeatureToggles.tsx
 #, fuzzy
@@ -34603,12 +34811,14 @@ msgid "Map style"
 msgstr "Στυλ χάρτη"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map thumbnails"
-msgstr ""
+msgstr "Μικρογραφίες χαρτών"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes them again when it needs them, so clearing them only frees disk space."
-msgstr ""
+msgstr "Μικρογραφίες χαρτών, κεφαλίδες παιχνιδιών, εικονίδια μονάδων και γραφικά επωνυμίας. Το Coilbox τα δημιουργεί ξανά όταν τα χρειάζεται, οπότε η διαγραφή τους απλώς ελευθερώνει χώρο στον δίσκο."
 
 #: src/content/storageLabels.ts
 msgid "Map tool previews"
@@ -34779,8 +34989,9 @@ msgid "Marks an objective as failed."
 msgstr "Σημειώνει έναν στόχο ως αποτυχημένο."
 
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "Marks on the 3D map"
-msgstr ""
+msgstr "Σημάδια στον χάρτη 3D"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -34825,8 +35036,9 @@ msgid "Match debrief"
 msgstr "Απολογισμός αγώνα"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
+#, fuzzy
 msgid "match figures"
-msgstr ""
+msgstr "τα στοιχεία αγώνα"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -34872,8 +35084,9 @@ msgid "Match result"
 msgstr "Αποτέλεσμα αγώνα"
 
 #: src/content/pages/components/MatchStatsSection.tsx
+#, fuzzy
 msgid "match statistics"
-msgstr ""
+msgstr "τα στατιστικά αγώνα"
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
@@ -34891,16 +35104,19 @@ msgid "Match statistics image exported."
 msgstr "Η εικόνα των στατιστικών του αγώνα εξήχθη."
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Match stats not sent"
-msgstr ""
+msgstr "Τα στατιστικά δεν στάλθηκαν"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Match stats on the hub"
-msgstr ""
+msgstr "Τα στατιστικά είναι στο hub"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Match stats refused"
-msgstr ""
+msgstr "Τα στατιστικά απορρίφθηκαν"
 
 #: src/content/replayMatchFigures.ts
 #, fuzzy
@@ -35002,12 +35218,14 @@ msgid "Max height"
 msgstr "Μέγ. ύψος"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Max nano particles"
-msgstr ""
+msgstr "Μέγ. νανοσωματίδια"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Max particles"
-msgstr ""
+msgstr "Μέγ. σωματίδια"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -35027,8 +35245,9 @@ msgid "Max rudder"
 msgstr "Μέγ. πηδάλιο διεύθυνσης"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Max simultaneous sounds"
-msgstr ""
+msgstr "Μέγ. ταυτόχρονοι ήχοι"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
@@ -35101,8 +35320,9 @@ msgid "Measure between two points ({measureKey})"
 msgstr "Μέτρηση ανάμεσα σε δύο σημεία ({measureKey})"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Measure the folders again"
-msgstr ""
+msgstr "Νέα μέτρηση των φακέλων"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -35132,8 +35352,9 @@ msgid "Medium"
 msgstr "Μεσαίο"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Medium (2048)"
-msgstr ""
+msgstr "Μεσαία (2048)"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -35264,8 +35485,9 @@ msgid "Metal excess"
 msgstr "Πλεόνασμα μετάλλου"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Metal income"
-msgstr ""
+msgstr "Έσοδα μετάλλου"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -35273,8 +35495,9 @@ msgid "Metal is the units ordered times the unit's metal cost, from the unit lis
 msgstr "Μέταλλο είναι οι μονάδες που παραγγέλθηκαν επί το κόστος μετάλλου της μονάδας, από τη λίστα μονάδων της έκδοσης στην οποία παίχτηκε κάθε παιχνίδι. Άλλα είναι κατασκευαστές, εργοστάσια, αισθητήρες και μεταφορικά. Αταξινόμητη είναι μια μονάδα της οποίας ο ορισμός δεν λέει τι κάνει."
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Metal lost to full storage"
-msgstr ""
+msgstr "Μέταλλο που χάθηκε λόγω γεμάτης αποθήκης"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -35311,12 +35534,14 @@ msgid "Metal produced"
 msgstr "Μέταλλο που παράχθηκε"
 
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Metal produced a minute"
-msgstr ""
+msgstr "Παραγωγή μετάλλου ανά λεπτό"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Metal produced and damage taken are the engine's totals at the end of the game. The time without a kill runs from the start of the game, and stops when a team has no units left."
-msgstr ""
+msgstr "Το μέταλλο που παράχθηκε και η ζημιά που δέχτηκε κάθε ομάδα είναι τα σύνολα της μηχανής στο τέλος του παιχνιδιού. Ο χρόνος χωρίς εξόντωση μετρά από την αρχή του παιχνιδιού και σταματά όταν δεν έχει απομείνει καμία μονάδα στην ομάδα."
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -35373,8 +35598,9 @@ msgid "Middle drag"
 msgstr "Σύρσιμο με μεσαίο"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Middle-click scroll speed"
-msgstr ""
+msgstr "Ταχύτητα κύλισης με μεσαίο κλικ"
 
 #: src/content/pages/components/AchievementsSection.tsx
 #, fuzzy
@@ -35877,20 +36103,24 @@ msgid "Most {metricName}"
 msgstr "Περισσότερο: {metricName}"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most damage taken"
-msgstr ""
+msgstr "Μεγαλύτερη ζημιά που δέχτηκε"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most efficient"
-msgstr ""
+msgstr "Μεγαλύτερη αποδοτικότητα"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most enemy economy destroyed"
-msgstr ""
+msgstr "Περισσότερη εχθρική οικονομία που καταστράφηκε"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most enemy fighting units destroyed"
-msgstr ""
+msgstr "Περισσότερες εχθρικές μονάδες μάχης που καταστράφηκαν"
 
 #: src/components/HeatLegend.tsx
 #, fuzzy
@@ -35898,8 +36128,9 @@ msgid "Most is {peak}."
 msgstr "Το μέγιστο είναι {peak}."
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most metal produced"
-msgstr ""
+msgstr "Περισσότερο μέταλλο που παράχθηκε"
 
 #: src/lego/buildPicture.ts
 #, fuzzy
@@ -35907,8 +36138,9 @@ msgid "Most of this game's PNG build pictures are {commonWidth} by {commonHeight
 msgstr "Οι περισσότερες εικόνες κατασκευής PNG αυτού του παιχνιδιού είναι {commonWidth} επί {commonHeight} pixel. Αυτή είναι {size} επί {size}."
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most resources produced"
-msgstr ""
+msgstr "Περισσότεροι πόροι που παράχθηκαν"
 
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -36335,8 +36567,9 @@ msgstr "Πηγή μουσικής"
 
 #: src/content/engineSettingText.ts
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "Music volume"
-msgstr ""
+msgstr "Ένταση μουσικής"
 
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -36550,8 +36783,9 @@ msgid "Name the map, pick where its folder goes, its size and its ground."
 msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Name this copy"
-msgstr ""
+msgstr "Δώστε όνομα σε αυτό το αντίγραφο"
 
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
@@ -36928,8 +37162,9 @@ msgid "Negative values mean no limit."
 msgstr "Οι αρνητικές τιμές σημαίνουν χωρίς όριο."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Negative values scroll the other way."
-msgstr ""
+msgstr "Οι αρνητικές τιμές κυλούν προς την αντίθετη κατεύθυνση."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -37434,8 +37669,9 @@ msgid "No battles match your filters."
 msgstr "Καμία μάχη δεν ταιριάζει με τα φίλτρα σας."
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "No battles were found."
-msgstr ""
+msgstr "Δεν βρέθηκαν μάχες."
 
 #: src/content/pages/components/BindingList.tsx
 #, fuzzy
@@ -37508,8 +37744,9 @@ msgid "No builder matches that."
 msgstr "Κανένας κατασκευαστής δεν ταιριάζει."
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "No builders"
-msgstr ""
+msgstr "Κανένας κατασκευαστής"
 
 #: src/blueprint/countLine.ts
 #, fuzzy
@@ -37630,8 +37867,9 @@ msgid "No content folders found yet. Rescan to detect standard locations, or add
 msgstr "Δεν βρέθηκαν ακόμη φάκελοι περιεχομένου. Κάντε νέα σάρωση για να εντοπιστούν οι τυπικές θέσεις ή προσθέστε έναν χειροκίνητα."
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "No content folders to measure yet. Add one in <0>Content folders</0>."
-msgstr ""
+msgstr "Δεν υπάρχουν ακόμη φάκελοι περιεχομένου για μέτρηση. Προσθέστε έναν στους <0>Φακέλους περιεχομένου</0>."
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "No copy"
@@ -37880,8 +38118,9 @@ msgid "No factions recorded."
 msgstr "Δεν καταγράφηκαν φατρίες."
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "No factory"
-msgstr ""
+msgstr "Κανένα εργοστάσιο"
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -38091,8 +38330,9 @@ msgid "No games yet — try one of these"
 msgstr "Κανένα παιχνίδι ακόμη — δοκιμάστε ένα από αυτά"
 
 #: src/content/pages/GamesPage.tsx
+#, fuzzy
 msgid "No games."
-msgstr ""
+msgstr "Κανένα παιχνίδι."
 
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -38333,8 +38573,9 @@ msgid "No maps yet — try one of these"
 msgstr "Κανένας χάρτης ακόμη — δοκιμάστε έναν από αυτούς"
 
 #: src/content/pages/MapsPage.tsx
+#, fuzzy
 msgid "No maps."
-msgstr ""
+msgstr "Κανένας χάρτης."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -38809,8 +39050,9 @@ msgid "No replays in “{activeSetName}” match the filters."
 msgstr "Καμία επανάληψη στο «{activeSetName}» δεν ταιριάζει με τα φίλτρα."
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "No replays in your content folders."
-msgstr ""
+msgstr "Καμία επανάληψη στους φακέλους περιεχομένου σας."
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -38818,8 +39060,9 @@ msgid "No replays match “{filterText}”."
 msgstr "Καμία επανάληψη δεν ταιριάζει με «{filterText}»."
 
 #: src/content/pages/ReplaysPage.tsx
+#, fuzzy
 msgid "No replays match the filters."
-msgstr ""
+msgstr "Καμία επανάληψη δεν ταιριάζει με τα φίλτρα."
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -38904,8 +39147,9 @@ msgid "No saved blueprints to include."
 msgstr "Δεν υπάρχουν αποθηκευμένα σχέδια για συμπερίληψη."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "No saved copies for this content folder yet."
-msgstr ""
+msgstr "Κανένα αποθηκευμένο αντίγραφο για αυτόν τον φάκελο περιεχομένου ακόμη."
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -39311,8 +39555,9 @@ msgid "No units found for this game."
 msgstr "Δεν βρέθηκαν μονάδες για αυτό το παιχνίδι."
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "No units in the area."
-msgstr ""
+msgstr "Καμία μονάδα στην περιοχή."
 
 #: src/content/pages/GameUnitsPage.tsx
 #, fuzzy
@@ -39328,8 +39573,9 @@ msgid "No units match."
 msgstr "Καμία μονάδα δεν ταιριάζει."
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "No units were counted."
-msgstr ""
+msgstr "Δεν καταμετρήθηκαν μονάδες."
 
 #: src/workshop/pages/components/UnitReferenceView.tsx
 #, fuzzy
@@ -39508,8 +39754,9 @@ msgid "none installed"
 msgstr "καμία εγκατεστημένη"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "None kept yet"
-msgstr ""
+msgstr "Καμία ακόμη"
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -40013,8 +40260,9 @@ msgid "Not saved. Leaving this page loses the change."
 msgstr "Δεν αποθηκεύτηκε. Αν φύγετε από αυτή τη σελίδα, η αλλαγή θα χαθεί."
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Not scanned yet"
-msgstr ""
+msgstr "Δεν σαρώθηκε ακόμη"
 
 #: src/multiplayer/battle/DeliveryProgressPanel.tsx
 #, fuzzy
@@ -40022,8 +40270,9 @@ msgid "not sent"
 msgstr "δεν στάλθηκε"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Not sent"
-msgstr ""
+msgstr "Δεν στάλθηκε"
 
 #: src/multiplayer/admin/AdminRequestStatus.tsx
 #, fuzzy
@@ -40375,8 +40624,9 @@ msgid "Nothing in that box."
 msgstr "Τίποτα σε αυτό το πλαίσιο."
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "Nothing in the box."
-msgstr ""
+msgstr "Τίποτα μέσα στο πλαίσιο."
 
 #: src/content/pages/components/MapExportButtons.tsx
 #, fuzzy
@@ -40768,8 +41018,9 @@ msgid "Nothing, this is standard Coilbox"
 msgstr "Κανένα προφίλ, αυτό είναι το τυπικό Coilbox"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Nothing."
-msgstr ""
+msgstr "Τίποτα."
 
 #: src/notify/NotificationsSettings.tsx
 #, fuzzy
@@ -40910,8 +41161,9 @@ msgid "Off, a unit can fire out of the transport carrying it (its firebase) with
 msgstr "Ανενεργό: μια μονάδα μπορεί να βάλλει μέσα από το μεταφορικό που τη μεταφέρει (τη βάση πυρός της) χωρίς να εκραγεί πρόωρα. Χρήσιμο για πεζοναύτες που πυροβολούν μέσα από ένα οχυρό."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Off, and not loaded"
-msgstr ""
+msgstr "Ανενεργό, χωρίς φόρτωση"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -41125,8 +41377,9 @@ msgid "on ground too steep for it, in amber"
 msgstr "σε έδαφος υπερβολικά απότομο για αυτό, σε πορτοκαλί"
 
 #: src/content/pages/ReplaysPage.tsx
+#, fuzzy
 msgid "On hub"
-msgstr ""
+msgstr "Στο hub"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -41134,8 +41387,9 @@ msgid "on or off"
 msgstr "ενεργό ή ανενεργό"
 
 #: src/content/pages/components/ReplayViewAs.tsx
+#, fuzzy
 msgid "On radar, out of sight"
-msgstr ""
+msgstr "Στο ραντάρ, εκτός οπτικού πεδίου"
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
@@ -41426,8 +41680,9 @@ msgid "Only shoots at"
 msgstr "Βάλλει μόνο κατά"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Only someone who played in or watched this match can send it."
-msgstr ""
+msgstr "Μόνο κάποιος που έπαιξε ή παρακολούθησε αυτόν τον αγώνα μπορεί να τον στείλει."
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 #, fuzzy
@@ -41846,12 +42101,14 @@ msgid "Open source licences"
 msgstr "Άδειες ανοιχτού κώδικα"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Open the {name} folder"
-msgstr ""
+msgstr "Άνοιγμα του φακέλου {name}"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Open the {version} folder"
-msgstr ""
+msgstr "Άνοιγμα του φακέλου {version}"
 
 #: src/deeplink/actions.ts
 #, fuzzy
@@ -41875,13 +42132,15 @@ msgstr "Άνοιγμα του build που έχει το hub"
 
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Open the engine's folder"
-msgstr ""
+msgstr "Άνοιγμα του φακέλου της μηχανής"
 
 #: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Open the folder"
-msgstr ""
+msgstr "Άνοιγμα του φακέλου"
 
 #: src/deeplink/actions.ts
 #, fuzzy
@@ -41970,8 +42229,9 @@ msgid "Open the Script tab"
 msgstr "Άνοιγμα της καρτέλας Script"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "Open the timeline"
-msgstr ""
+msgstr "Άνοιγμα της χρονογραμμής"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -42521,8 +42781,9 @@ msgid "Overclocked Reactor"
 msgstr "Υπερχρονισμένος αντιδραστήρας"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Overhead"
-msgstr ""
+msgstr "Από ψηλά"
 
 #: src/lego/generateChecked.ts
 #: src/lego/problems.ts
@@ -42574,8 +42835,9 @@ msgid "Overwrite with the pose being held"
 msgstr "Αντικατάσταση με τη στάση που κρατιέται"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Overwrite your current config with this copy?"
-msgstr ""
+msgstr "Αντικατάσταση των τρεχουσών ρυθμίσεών σας με αυτό το αντίγραφο;"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42776,8 +43038,9 @@ msgid "Particles"
 msgstr "Σωματίδια"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
+#, fuzzy
 msgid "Partly checked. This replay holds no team totals to compare."
-msgstr ""
+msgstr "Ελέγχθηκε εν μέρει. Αυτή η επανάληψη δεν περιέχει σύνολα ομάδων για σύγκριση."
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/SwapPartDrawer.tsx
@@ -43248,8 +43511,9 @@ msgid "Pick a game, a seed and a scope. Two people who type the same seed and ru
 msgstr "Επιλέξτε παιχνίδι, seed και εύρος. Δύο άτομα που πληκτρολογούν το ίδιο seed και τους ίδιους κανόνες για το ίδιο παιχνίδι παίρνουν το ίδιο mod."
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "Pick a key to see what it does."
-msgstr ""
+msgstr "Επιλέξτε ένα πλήκτρο για να δείτε τι κάνει."
 
 #: src/mapconv/newProjectChecks.ts
 msgid "Pick a location."
@@ -43314,8 +43578,9 @@ msgid "Pick a unit to see its fields."
 msgstr "Επιλέξτε μια μονάδα για να δείτε τα πεδία της."
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Pick a unit with the arrow keys"
-msgstr ""
+msgstr "Επιλέξτε μονάδα με τα βέλη"
 
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
@@ -43333,8 +43598,9 @@ msgid "Pick a weapon"
 msgstr "Επιλέξτε όπλο"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Pick an age or tick a box to choose replays, then delete them in one go. Each filter narrows the choice further. Coilbox shows the total before anything is deleted."
-msgstr ""
+msgstr "Επιλέξτε ηλικία ή τσεκάρετε ένα πλαίσιο για να διαλέξετε επαναλήψεις, και μετά διαγράψτε τις όλες μαζί. Κάθε φίλτρο περιορίζει κι άλλο την επιλογή. Το Coilbox δείχνει το σύνολο πριν διαγραφεί οτιδήποτε."
 
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -43948,8 +44214,9 @@ msgid "played until {playedUntil}"
 msgstr "παίχτηκε μέχρι {playedUntil}"
 
 #: src/content/pages/components/ReplayViewAs.tsx
+#, fuzzy
 msgid "player"
-msgstr ""
+msgstr "παίκτης"
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
@@ -43993,8 +44260,9 @@ msgid "Player {slot}"
 msgstr "Παίκτης {slot}"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Player {team}"
-msgstr ""
+msgstr "Παίκτης {team}"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -44008,8 +44276,9 @@ msgid "Player name"
 msgstr "Όνομα παίκτη"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Player or side"
-msgstr ""
+msgstr "Παίκτης ή πλευρά"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/multiplayer/index.tsx
@@ -44167,8 +44436,9 @@ msgid "PNG image"
 msgstr "Εικόνα PNG"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
-msgstr ""
+msgstr "Δείξτε μια μονάδα για να δείτε το όνομά της. Κάντε κλικ σε μία για να μείνει το όνομά της και να δείτε την κάρτα της δίπλα στον χάρτη, με τους πόντους ζωής της, πόση ώρα είναι ζωντανή και πού στοχεύουν τα όπλα της. Αν η επανάληψη έχει αναλυθεί, η κάρτα έχει επίσης τις εξοντώσεις της και το μέταλλο που κόστιζαν. Αφού χαθεί η μονάδα, η κάρτα λέει πότε και τι την κατέστρεψε, και ένας σταυρός δείχνει πού. Κάντε κλικ στο έδαφος ή πατήστε Escape για να την αφήσετε. Αν υπάρχει πλαίσιο, το Escape καθαρίζει πρώτα το πλαίσιο."
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -44834,8 +45104,9 @@ msgstr "Μωβ"
 
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Put {0}'s own widgets back to their defaults and clear their saved settings?"
-msgstr ""
+msgstr "Επαναφορά των widgets του ίδιου του παιχνιδιού ({0}) στις προεπιλογές τους και διαγραφή των αποθηκευμένων ρυθμίσεών τους;"
 
 #: src/multiplayer/chat/PartySection.tsx
 #, fuzzy
@@ -44877,8 +45148,9 @@ msgid "Put back {slotName}"
 msgstr "Επαναφορά του {slotName}"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "Put back the engine's keys"
-msgstr ""
+msgstr "Επαναφορά των πλήκτρων της μηχανής"
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -44891,8 +45163,9 @@ msgid "Put back the game's class"
 msgstr "Επαναφορά της κατηγορίας του παιχνιδιού"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "Put back the game's keys"
-msgstr ""
+msgstr "Επαναφορά των πλήκτρων του παιχνιδιού"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -45093,8 +45366,9 @@ msgid "Quote"
 msgstr "Παράθεση"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Radar"
-msgstr ""
+msgstr "Ραντάρ"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -45316,8 +45590,9 @@ msgid "Range used for damage scaling"
 msgstr "Εμβέλεια για την κλιμάκωση ζημιάς"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Ranges as the match began."
-msgstr ""
+msgstr "Οι εμβέλειες όπως ήταν στην αρχή του αγώνα."
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -45356,8 +45631,9 @@ msgid "Rapid package"
 msgstr "Πακέτο rapid"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Rapid pool"
-msgstr ""
+msgstr "Rapid pool"
 
 #: src/downloads/index.ts
 #: src/downloads/pages/ExplorerPage.tsx
@@ -45881,8 +46157,9 @@ msgid "Reading the replay to see how the mission went."
 msgstr "Ανάγνωση της επανάληψης για να φανεί πώς πήγε η αποστολή."
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Reading the replay…"
-msgstr ""
+msgstr "Ανάγνωση της επανάληψης…"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -46202,8 +46479,9 @@ msgid "Recorded match"
 msgstr "Καταγεγραμμένος αγώνας"
 
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "Recorded match in 3D"
-msgstr ""
+msgstr "Καταγεγραμμένος αγώνας σε 3D"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #, fuzzy
@@ -46381,12 +46659,14 @@ msgid "Refight: {mapName}"
 msgstr "Νέα μάχη: {mapName}"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Reflective"
-msgstr ""
+msgstr "Με ανακλάσεις"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Reflective and refractive"
-msgstr ""
+msgstr "Με ανακλάσεις και διαθλάσεις"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -46738,8 +47018,9 @@ msgid "Remove {accountName}"
 msgstr "Αφαίρεση: {accountName}"
 
 #: src/content/pages/components/BindingList.tsx
+#, fuzzy
 msgid "Remove {action} from {keys}"
-msgstr ""
+msgstr "Αφαίρεση του {action} από {keys}"
 
 #: src/lego/pages/components/AnchorList.tsx
 #, fuzzy
@@ -46747,8 +47028,9 @@ msgid "Remove {anchorName}"
 msgstr "Αφαίρεση: {anchorName}"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
+#, fuzzy
 msgid "Remove {bound}"
-msgstr ""
+msgstr "Αφαίρεση: {bound}"
 
 #: src/lego/pages/components/BuiltBySection.tsx
 #, fuzzy
@@ -46935,8 +47217,9 @@ msgid "Remove operator"
 msgstr "Αφαίρεση χειριστή"
 
 #: src/content/pages/components/ReclaimSpaceButton.tsx
+#, fuzzy
 msgid "Remove pool files no package uses"
-msgstr ""
+msgstr "Αφαίρεση αρχείων του pool που δεν χρησιμοποιεί κανένα πακέτο"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
 msgid "Remove required campaign {title}"
@@ -47423,8 +47706,9 @@ msgid "Replacing…"
 msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgid "replay"
-msgstr ""
+msgstr "επανάληψη"
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -47459,8 +47743,9 @@ msgid "Replay map"
 msgstr "Χάρτης επανάληψης"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Replay map pictures"
-msgstr ""
+msgstr "Εικόνες χαρτών επαναλήψεων"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -47493,8 +47778,9 @@ msgid "Replay unit lists"
 msgstr "Λίστες μονάδων επαναλήψεων"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Replay unit totals"
-msgstr ""
+msgstr "Σύνολα μονάδων επαναλήψεων"
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -47535,8 +47821,9 @@ msgid "Report the outcome to record your progress."
 msgstr "Δηλώστε το αποτέλεσμα για να καταγραφεί η πρόοδός σας."
 
 #: src/content/pages/components/EngineRow.tsx
+#, fuzzy
 msgid "reports {sync}"
-msgstr ""
+msgstr "αναφέρει {sync}"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -47700,8 +47987,9 @@ msgid "Reset filters"
 msgstr "Επαναφορά φίλτρων"
 
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Reset game widgets"
-msgstr ""
+msgstr "Επαναφορά widgets παιχνιδιού"
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -47760,8 +48048,9 @@ msgid "Reset to the built shape"
 msgstr "Επαναφορά στο σχήμα κατασκευής"
 
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Reset user widgets"
-msgstr ""
+msgstr "Επαναφορά widgets χρήστη"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #, fuzzy
@@ -47797,8 +48086,9 @@ msgid "Resize the details panel"
 msgstr "Αλλαγή μεγέθους πάνελ λεπτομερειών"
 
 #: src/content/pages/components/ReplaySplitHandle.tsx
+#, fuzzy
 msgid "Resize the map and the panels"
-msgstr ""
+msgstr "Αλλαγή μεγέθους του χάρτη και των πλαισίων"
 
 #: src/multiplayer/chat/MemberListResizer.tsx
 #, fuzzy
@@ -47834,12 +48124,14 @@ msgid "Resize this panel"
 msgstr "Αλλαγή μεγέθους αυτού του πλαισίου"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Resolution height"
-msgstr ""
+msgstr "Ύψος ανάλυσης"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Resolution width"
-msgstr ""
+msgstr "Πλάτος ανάλυσης"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47914,8 +48206,9 @@ msgid "Restore originals"
 msgstr "Επαναφορά των αρχικών"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Restored \"{copyName}\"."
-msgstr ""
+msgstr "Επαναφέρθηκε το «{copyName}»."
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -48047,8 +48340,9 @@ msgid "Retry {0}"
 msgstr "Νέα προσπάθεια: {0}"
 
 #: src/content/pages/components/MapDownloadThumb.tsx
+#, fuzzy
 msgid "Retry downloading {mapName}"
-msgstr ""
+msgstr "Νέα προσπάθεια λήψης του {mapName}"
 
 #: src/home/zones/SuggestedMap.tsx
 #, fuzzy
@@ -48382,8 +48676,9 @@ msgid "Rosters"
 msgstr "Συνθέσεις"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Rotatable overhead"
-msgstr ""
+msgstr "Από ψηλά, με περιστροφή"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -48527,12 +48822,14 @@ msgid "Run the compiled script"
 msgstr "Εκτέλεση του μεταγλωττισμένου script"
 
 #: src/content/pages/components/EngineRow.tsx
+#, fuzzy
 msgid "Run the engine again to read its version"
-msgstr ""
+msgstr "Νέα εκτέλεση της μηχανής για ανάγνωση της έκδοσής της"
 
 #: src/content/pages/components/EngineRow.tsx
+#, fuzzy
 msgid "Run the engine to read its version"
-msgstr ""
+msgstr "Εκτέλεση της μηχανής για ανάγνωση της έκδοσής της"
 
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #, fuzzy
@@ -48799,8 +49096,9 @@ msgid "Save it in Coilbox, then replace it with one of your own in Settings, Acc
 msgstr "Αποθηκεύστε τον στο Coilbox και μετά αντικαταστήστε τον με δικό σας στις Ρυθμίσεις, Λογαριασμός."
 
 #: src/widgets/pages/CoilboxWidgets.tsx
+#, fuzzy
 msgid "Save key"
-msgstr ""
+msgstr "Πλήκτρο αποθήκευσης"
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy
@@ -48988,8 +49286,9 @@ msgid "Saved configs"
 msgstr "Αποθηκευμένα"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Saved copies"
-msgstr ""
+msgstr "Αποθηκευμένα αντίγραφα"
 
 #: src/blueprint/library.ts
 #, fuzzy
@@ -49113,8 +49412,9 @@ msgid "Savegame"
 msgstr "Αποθηκευμένο παιχνίδι"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Saves"
-msgstr ""
+msgstr "Αποθηκεύσεις"
 
 #: src/content/pages/components/MatchStatsImageButton.tsx
 #, fuzzy
@@ -49127,8 +49427,9 @@ msgid "Saves the map with this layer on it, the legend, and the map, replays, ve
 msgstr "Αποθηκεύει τον χάρτη με αυτό το επίπεδο, το υπόμνημα, και από κάτω τον χάρτη, τις επαναλήψεις, τις εκδόσεις, το χρονικό διάστημα και τα φίλτρα."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Saves your current config as \"Automatic backup\" just before a restore overwrites it, replacing the last one."
-msgstr ""
+msgstr "Αποθηκεύει τις τρέχουσες ρυθμίσεις σας ως «Αυτόματο αντίγραφο ασφαλείας» λίγο πριν τις αντικαταστήσει μια επαναφορά, στη θέση του προηγούμενου."
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -49259,8 +49560,9 @@ msgid "Scanned {done} of {total} units."
 msgstr "Σαρώθηκαν {done} από {total} μονάδες."
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Scanned {scannedAt}"
-msgstr ""
+msgstr "Σαρώθηκε {scannedAt}"
 
 #: src/lego/pages/components/ScanSkeletons.tsx
 #, fuzzy
@@ -49468,8 +49770,9 @@ msgid "Scout"
 msgstr "Ανιχνευτής"
 
 #: src/content/pages/components/ReplayScouting.tsx
+#, fuzzy
 msgid "Scouting"
-msgstr ""
+msgstr "Ανίχνευση"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -49509,8 +49812,9 @@ msgid "Scroll"
 msgstr "Κύλιση"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Scroll faster the closer the pointer is to the edge."
-msgstr ""
+msgstr "Η κύλιση γίνεται ταχύτερη όσο πλησιάζει ο δείκτης στην άκρη."
 
 #: src/components/ui/message-scroller.tsx
 #, fuzzy
@@ -49523,8 +49827,9 @@ msgid "Scroll to start"
 msgstr "Κύλιση στην αρχή"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Scroll wheel speed"
-msgstr ""
+msgstr "Ταχύτητα ροδέλας κύλισης"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -50202,8 +50507,9 @@ msgid "Selected sound"
 msgstr "Ήχος επιλογής"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Selected unit"
-msgstr ""
+msgstr "Επιλεγμένη μονάδα"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50293,8 +50599,9 @@ msgstr "Αποστολή ακατέργαστης εντολής…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Send again"
-msgstr ""
+msgstr "Νέα αποστολή"
 
 #: src/hub/pages/components/UsageReportControl.tsx
 #, fuzzy
@@ -50302,8 +50609,9 @@ msgid "Send an anonymous usage report once a day"
 msgstr "Αποστολή ανώνυμης αναφοράς χρήσης μία φορά την ημέρα"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Send analysis"
-msgstr ""
+msgstr "Αποστολή ανάλυσης"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -50312,8 +50620,9 @@ msgid "Send code"
 msgstr "Αποστολή κωδικού"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Send match stats"
-msgstr ""
+msgstr "Αποστολή στατιστικών αγώνα"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -50355,8 +50664,9 @@ msgid "Send this copy to the mutator"
 msgstr "Αποστολή αυτού του αντιγράφου στο mutator"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Send this replay to the hub?"
-msgstr ""
+msgstr "Αποστολή αυτής της επανάληψης στο hub;"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -50382,8 +50692,9 @@ msgid "Send to hub"
 msgstr "Αποστολή στο hub"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Send track"
-msgstr ""
+msgstr "Αποστολή ίχνους"
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy
@@ -50429,12 +50740,14 @@ msgid "Sending {done} of {total}"
 msgstr "Αποστολή {done} από {total}"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Sending analysis…"
-msgstr ""
+msgstr "Αποστολή ανάλυσης…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Sending match stats…"
-msgstr ""
+msgstr "Αποστολή στατιστικών αγώνα…"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -50461,8 +50774,9 @@ msgid "Sending to hub"
 msgstr "Αποστολή στο hub"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Sending to hub…"
-msgstr ""
+msgstr "Αποστολή στο hub…"
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -50470,8 +50784,9 @@ msgid "Sending to the hub. Open to stop."
 msgstr "Αποστολή στο hub. Ανοίξτε για διακοπή."
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Sending track…"
-msgstr ""
+msgstr "Αποστολή ίχνους…"
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy
@@ -51006,12 +51321,14 @@ msgid "Shading map"
 msgstr "Χάρτης σκίασης"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Shadow detail"
-msgstr ""
+msgstr "Λεπτομέρεια σκιών"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Shadows"
-msgstr ""
+msgstr "Σκιές"
 
 #: src/content/index.ts
 #, fuzzy
@@ -51089,8 +51406,9 @@ msgid "Share challenge"
 msgstr "Κοινοποίηση πρόκλησης"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Share of"
-msgstr ""
+msgstr "Μερίδιο σε"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -51143,8 +51461,9 @@ msgid "Shield"
 msgstr "Ασπίδα"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Shield {shield}% charged"
-msgstr ""
+msgstr "Ασπίδα φορτισμένη κατά {shield}%"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -51332,8 +51651,9 @@ msgid "Shield visible-on-hit duration (old name)"
 msgstr "Διάρκεια ορατότητας ασπίδας κατά το χτύπημα (παλιό όνομα)"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Shields"
-msgstr ""
+msgstr "Ασπίδες"
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
@@ -51596,8 +51916,9 @@ msgstr "Εμφάνιση στο hub"
 
 #. placeholder {0}: row.info?.name || fileName(row.path)
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Show on hub: {0}"
-msgstr ""
+msgstr "Εμφάνιση στο hub: {0}"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -51719,8 +52040,9 @@ msgstr "Εμφάνιση των προβολών από πάνω, μπροστά
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "Show the whole map"
-msgstr ""
+msgstr "Εμφάνιση ολόκληρου του χάρτη"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -51945,8 +52267,9 @@ msgid "Sides"
 msgstr "Πλευρές"
 
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Sides at {time}"
-msgstr ""
+msgstr "Πλευρές στο {time}"
 
 #: src/lego/roundShape.ts
 #: src/lego/sphereShape.ts
@@ -52020,8 +52343,9 @@ msgid "Sign in to the hub to publish this map."
 msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Sign in to the hub to send this replay."
-msgstr ""
+msgstr "Συνδεθείτε στο hub για να στείλετε αυτή την επανάληψη."
 
 #: src/hub/pages/components/AccountControl.tsx
 #, fuzzy
@@ -52517,8 +52841,9 @@ msgid "Smoothing angle"
 msgstr "Γωνία εξομάλυνσης"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Smooths jagged edges. Costly at high sample counts."
-msgstr ""
+msgstr "Λειαίνει τις οδοντωτές ακμές. Κοστίζει σε επιδόσεις με πολλά δείγματα."
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -52625,8 +52950,9 @@ msgid "Someone else is sending a track of this match right now. Try again later.
 msgstr "Κάποιος άλλος στέλνει τώρα ένα ίχνος αυτού του αγώνα. Δοκιμάστε ξανά αργότερα."
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
+#, fuzzy
 msgid "Someone else may have sent a track of this match to the hub. Looking for one sends the hub the replay's game id, and coilbox asks nothing until you press the button. A downloaded track is played like one recorded here, and does not come with an analysis."
-msgstr ""
+msgstr "Ίσως κάποιος άλλος έχει στείλει στο hub ίχνος αυτού του αγώνα. Η αναζήτηση στέλνει στο hub το id παιχνιδιού της επανάληψης, και το coilbox δεν ρωτά τίποτα μέχρι να πατήσετε το κουμπί. Ένα ίχνος που κατεβάσατε παίζει όπως ένα που καταγράφηκε εδώ, και δεν συνοδεύεται από ανάλυση."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -52639,8 +52965,9 @@ msgid "Someone says your name, or one of your highlight words, in chat or a priv
 msgstr "Κάποιος λέει το όνομά σας ή μία από τις λέξεις επισήμανσης σας στη συνομιλία ή σε προσωπικό μήνυμα."
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "something"
-msgstr ""
+msgstr "κάτι"
 
 #: src/sound/events.ts
 #, fuzzy
@@ -53025,8 +53352,9 @@ msgid "Spreads new players evenly and balances the rest by skill."
 msgstr "Μοιράζει ομοιόμορφα τους νέους παίκτες και ισορροπεί τους υπόλοιπους κατά ικανότητα."
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Spring"
-msgstr ""
+msgstr "Spring"
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -53114,28 +53442,34 @@ msgid "stalled"
 msgstr "σε στασιμότητα"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Stalled on energy"
-msgstr ""
+msgstr "Έλλειψη ενέργειας"
 
 #: src/content/pages/components/ReplayStallsLane.tsx
+#, fuzzy
 msgid "Stalled on energy, {from} to {to}"
-msgstr ""
+msgstr "Έλλειψη ενέργειας, από {from} έως {to}"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Stalled on metal"
-msgstr ""
+msgstr "Έλλειψη μετάλλου"
 
 #: src/content/pages/components/ReplayStallsLane.tsx
+#, fuzzy
 msgid "Stalled on metal, {from} to {to}"
-msgstr ""
+msgstr "Έλλειψη μετάλλου, από {from} έως {to}"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Stalls, waste and idle factories"
-msgstr ""
+msgstr "Ελλείψεις, σπατάλη και αδρανή εργοστάσια"
 
 #: src/content/pages/components/ReplayStallsLane.tsx
+#, fuzzy
 msgid "Stalls: {name}"
-msgstr ""
+msgstr "Ελλείψεις: {name}"
 
 #: src/lego/bodyPlans.ts
 #, fuzzy
@@ -53281,8 +53615,9 @@ msgid "Start again"
 msgstr "Νέα αρχή"
 
 #: src/content/pages/components/StartModeActions.tsx
+#, fuzzy
 msgid "Start an operation"
-msgstr ""
+msgstr "Έναρξη επιχείρησης"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #, fuzzy
@@ -53729,8 +54064,9 @@ msgid "state.json was made by a newer version of coilbox (file version {fileVers
 msgstr "Το state.json δημιουργήθηκε από νεότερη έκδοση του coilbox (έκδοση αρχείου {fileVersion}, αυτή η έκδοση διαβάζει {supportedVersion})"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "States"
-msgstr ""
+msgstr "Καταστάσεις"
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -53919,8 +54255,9 @@ msgid "Stop placing a part, a compound part or a connector"
 msgstr "Διακοπή τοποθέτησης εξαρτήματος, σύνθετου εξαρτήματος ή συνδέσμου"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Stop reading this folder. Nothing in it is deleted."
-msgstr ""
+msgstr "Διακοπή ανάγνωσης αυτού του φακέλου. Τίποτα μέσα του δεν διαγράφεται."
 
 #: src/direct/HostRoomControl.tsx
 #, fuzzy
@@ -54257,8 +54594,9 @@ msgstr "Εναλλαγή λειτουργίας: Μετατόπιση προβο
 
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Switch off your widgets in {0} and clear their saved settings?"
-msgstr ""
+msgstr "Απενεργοποίηση των widgets σας στο {0} και διαγραφή των αποθηκευμένων ρυθμίσεών τους;"
 
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #, fuzzy
@@ -54338,8 +54676,9 @@ msgid "Synced"
 msgstr "Συγχρονισμένο"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Syncs frames to your monitor. Adaptive drops the sync when the frame rate falls below it."
-msgstr ""
+msgstr "Συγχρονίζει τα καρέ με την οθόνη σας. Ο Προσαρμοστικός διακόπτει τον συγχρονισμό όταν ο ρυθμός καρέ πέφτει κάτω από της οθόνης."
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/general/pages/SettingsSection.tsx
@@ -54485,8 +54824,9 @@ msgid "Taken {takenWhen}, {takenSize} by {takenSize} pixels."
 msgstr "Τραβήχτηκε {takenWhen}, {takenSize} επί {takenSize} pixel."
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Taken down from the hub"
-msgstr ""
+msgstr "Αφαιρέθηκε από το hub"
 
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
@@ -54604,8 +54944,9 @@ msgid "Targeting facility"
 msgstr "Εγκατάσταση στόχευσης"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Targets"
-msgstr ""
+msgstr "Στόχοι"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -54691,8 +55032,9 @@ msgid "Team count"
 msgstr "Αριθμός ομάδων"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Team highlight"
-msgstr ""
+msgstr "Επισήμανση ομάδας"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -54729,12 +55071,14 @@ msgid "Teams and bots"
 msgstr "Ομάδες και bots"
 
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#, fuzzy
 msgid "Teams at {time}"
-msgstr ""
+msgstr "Ομάδες στο {time}"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Teams with the same score share a place, and a score of nothing wins nothing. A team wins every award by being alone in first place in all of the others. Energy is not counted, because metal and energy are never added together."
-msgstr ""
+msgstr "Ομάδες με την ίδια βαθμολογία μοιράζονται τη θέση, και μια μηδενική βαθμολογία δεν κερδίζει τίποτα. Μια ομάδα κερδίζει όλες τις διακρίσεις όταν είναι μόνη στην πρώτη θέση σε όλες τις υπόλοιπες. Η ενέργεια δεν μετρά, επειδή το μέταλλο και η ενέργεια δεν αθροίζονται ποτέ μεταξύ τους."
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -55256,8 +55600,9 @@ msgid "the \"{kind}\" zone"
 msgstr "η ζώνη «{kind}»"
 
 #: src/content/pages/components/LivingValueChart.tsx
+#, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
-msgstr ""
+msgstr "Το κόστος σε {resourceName} των ολοκληρωμένων, ζωντανών μονάδων κάθε γραμμής ανά {periodSec} δευτερόλεπτα, σε στρώσεις ανάλογα με το τι κάνει κάθε μονάδα. Μια μονάδα μετρά από τη στιγμή που ολοκληρώνεται μέχρι να καταστραφεί, και η αξία της τη συνοδεύει όταν δίνεται ή καταλαμβάνεται. Μια μονάδα που κατασκευάζεται ακόμη δεν μετρά καθόλου. Τα κόστη και τα είδη προέρχονται από τους ορισμούς μονάδων της εκτέλεσης που ανέλυσε την επανάληψη, και κάθε πλαίσιο έχει την ίδια κλίμακα. Το μέταλλο και η ενέργεια δεν αθροίζονται ποτέ μεταξύ τους."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -55275,8 +55620,9 @@ msgid "the 3D map"
 msgstr "ο χάρτης 3D"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "The address answered with HTTP status {status}."
-msgstr ""
+msgstr "Η διεύθυνση απάντησε με κατάσταση HTTP {status}."
 
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
@@ -55284,8 +55630,9 @@ msgid "The addresses the server gives players for the battles they host."
 msgstr "Οι διευθύνσεις που δίνει ο διακομιστής στους παίκτες για τις μάχες που φιλοξενούν."
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "the advantage"
-msgstr ""
+msgstr "το πλεονέκτημα"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -55432,8 +55779,9 @@ msgid "The bytes that were written, sixteen to a line."
 msgstr "Τα byte που γράφτηκαν, δεκαέξι ανά γραμμή."
 
 #: src/content/caches.ts
+#, fuzzy
 msgid "The caches are already empty."
-msgstr ""
+msgstr "Οι κρυφές μνήμες είναι ήδη άδειες."
 
 #: src/campaign/units.ts
 msgid "The campaign's copy of {name} could not be stored: {reason}"
@@ -56034,16 +56382,19 @@ msgid "the file"
 msgstr "το αρχείο"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "The file at the address has no @updateURL line."
-msgstr ""
+msgstr "Το αρχείο στη διεύθυνση δεν έχει γραμμή @updateURL."
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "The file at the address is larger than 512 KiB."
-msgstr ""
+msgstr "Το αρχείο στη διεύθυνση είναι μεγαλύτερο από 512 KiB."
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "The file at the address is not text."
-msgstr ""
+msgstr "Το αρχείο στη διεύθυνση δεν είναι κείμενο."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -56144,8 +56495,9 @@ msgid "The file was made by a newer version of coilbox."
 msgstr "Το αρχείο δημιουργήθηκε από νεότερη έκδοση του coilbox."
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
+#, fuzzy
 msgid "The file's @updateURL line names another address. Paste that one instead: <0>{other}</0>"
-msgstr ""
+msgstr "Η γραμμή @updateURL του αρχείου αναφέρει άλλη διεύθυνση. Επικολλήστε εκείνη: <0>{other}</0>"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56244,8 +56596,9 @@ msgid "The game changes this field as it loads. Its files say {fileValue} and it
 msgstr "Το παιχνίδι αλλάζει αυτό το πεδίο κατά τη φόρτωση. Τα αρχεία του λένε {fileValue} και φορτώνεται ως {loadedValue}."
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "The game chose these awards and worked out their figures, and wrote them into the replay when the match ended. The golden cow goes to a player who won every other award."
-msgstr ""
+msgstr "Το παιχνίδι διάλεξε αυτές τις διακρίσεις, υπολόγισε τα στοιχεία τους και τα έγραψε στην επανάληψη όταν τελείωσε ο αγώνας. Η χρυσή αγελάδα πηγαίνει σε παίκτη που κέρδισε όλες τις άλλες διακρίσεις."
 
 #: src/multiplayer/battle/CompatHostExport.tsx
 #: src/multiplayer/battles/useHostCompat.ts
@@ -56275,8 +56628,9 @@ msgid "The game has {writtenX}x{writtenZ}, now {nowX}x{nowZ}. The exported defin
 msgstr "Το παιχνίδι έχει {writtenX}x{writtenZ}, τώρα {nowX}x{nowZ}. Ο εξαγόμενος ορισμός δεν ενημερώνεται με νέα εξαγωγή."
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "the game has changed since it was built"
-msgstr ""
+msgstr "το παιχνίδι έχει αλλάξει από τότε που δημιουργήθηκε"
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -56536,8 +56890,9 @@ msgid "The grass map is {width} × {height}px, which is not the shape of the gro
 msgstr ""
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "the ground"
-msgstr ""
+msgstr "το έδαφος"
 
 #: src/mapconv/groundSize.ts
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -56897,8 +57252,9 @@ msgid "The hub has no test builds for this computer."
 msgstr "Το hub δεν έχει δοκιμαστικά builds για αυτόν τον υπολογιστή."
 
 #: src/content/pages/components/HubTrackOffer.tsx
+#, fuzzy
 msgid "The hub has no track of this match that this version of coilbox can play."
-msgstr ""
+msgstr "Το hub δεν έχει ίχνος αυτού του αγώνα που να μπορεί να αναπαραγάγει αυτή η έκδοση του coilbox."
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
@@ -56926,20 +57282,24 @@ msgid "The hub has nothing on it yet. Anything you share will show up here."
 msgstr "Το hub δεν έχει ακόμη τίποτα. Ό,τι κοινοποιήσετε θα εμφανιστεί εδώ."
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "The hub is checking it…"
-msgstr ""
+msgstr "Το hub την ελέγχει…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "The hub is checking the analysis…"
-msgstr ""
+msgstr "Το hub ελέγχει την ανάλυση…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "The hub is checking the match stats…"
-msgstr ""
+msgstr "Το hub ελέγχει τα στατιστικά αγώνα…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "The hub is checking the track…"
-msgstr ""
+msgstr "Το hub ελέγχει το ίχνος…"
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
@@ -56952,8 +57312,9 @@ msgid "The hub keeps the name of your account, privately."
 msgstr "Το hub κρατά το όνομα του λογαριασμού σας ιδιωτικό."
 
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "The hub lists no download source for this game."
-msgstr ""
+msgstr "Το hub δεν αναφέρει πηγή λήψης για αυτό το παιχνίδι."
 
 #: src/deeplink/hubReplay.ts
 #, fuzzy
@@ -56982,8 +57343,9 @@ msgid "The hub no longer has your upload. It may have run out of time, and someb
 msgstr "Το hub δεν έχει πλέον τη μεταφόρτωσή σας. Ίσως έληξε ο χρόνος της, και ίσως κάποιος άλλος στέλνει αυτόν τον αγώνα. Δοκιμάστε ξανά αργότερα."
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "The hub notes that you sent it, as {name}."
-msgstr ""
+msgstr "Το hub σημειώνει ότι τη στείλατε εσείς, ως {name}."
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -57230,12 +57592,14 @@ msgid "The last recording failed. Try again, then watch it with rewind?"
 msgstr "Η τελευταία εγγραφή απέτυχε. Δοκιμή ξανά και μετά παρακολούθηση με γύρισμα πίσω;"
 
 #: src/content/replayAnalysis.ts
+#, fuzzy
 msgid "The last was {name} (unit {id}), at {time}."
-msgstr ""
+msgstr "Τελευταία ήταν: {name} (μονάδα {id}), στο {time}."
 
 #: src/content/replayAnalysis.ts
+#, fuzzy
 msgid "The last was unit {id}, at {time}."
-msgstr ""
+msgstr "Τελευταία ήταν η μονάδα {id}, στο {time}."
 
 #: src/skins/github.ts
 #, fuzzy
@@ -57609,8 +57973,9 @@ msgstr "Ο αγώνας εκτελείται ήδη"
 
 #. placeholder {0}: info.mapName
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "the match on {0}"
-msgstr ""
+msgstr "ο αγώνας στον χάρτη {0}"
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -57876,8 +58241,9 @@ msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
 msgstr ""
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "The new version gives orders to units, which the installed one does not."
-msgstr ""
+msgstr "Η νέα έκδοση δίνει εντολές σε μονάδες, κάτι που δεν κάνει η εγκατεστημένη."
 
 #: src/content/gameSourceRows.ts
 #, fuzzy
@@ -57999,8 +58365,9 @@ msgid "The page background"
 msgstr "Το φόντο της σελίδας"
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "the palette its models take their colours from has changed"
-msgstr ""
+msgstr "η παλέτα από την οποία παίρνουν χρώματα τα μοντέλα του έχει αλλάξει"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -58305,8 +58672,9 @@ msgstr "Η επανάληψη δεν όρισε διάστημα, οπότε χ�
 
 #. placeholder {0}: info.mapName
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "The replay on {0}"
-msgstr ""
+msgstr "Η επανάληψη στον χάρτη {0}"
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -58850,8 +59218,9 @@ msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It
 msgstr "Η εικόνα περιβάλλοντος «{file}» είναι {wideWidth} επί {wideHeight} pixel. Πρέπει να είναι {wantWidth} επί {wantHeight} για να φτάνει όσο το heightmap περιβάλλοντος."
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
-msgstr ""
+msgstr "Ο διακόπτης Στόχοι σχεδιάζει μια λεπτή γραμμή από κάθε μονάδα προς αυτό που πυροβολεί, και οι Εργασίες κατασκευαστών μια διακεκομμένη γραμμή προς αυτό που κατασκευάζει, επισκευάζει ή ανακτά. Μια επιλεγμένη μονάδα δείχνει μόνο τις δικές της γραμμές και όσες στοχεύουν αυτήν."
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy
@@ -58961,8 +59330,9 @@ msgstr "Το ίχνος είναι στο hub: {label}"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The track of {label} was not sent"
-msgstr ""
+msgstr "Δεν στάλθηκε το ίχνος για: {label}"
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -59216,8 +59586,9 @@ msgid "The usual reason a playback does not match is that the installed game or 
 msgstr "Ο συνήθης λόγος που μια αναπαραγωγή δεν ταιριάζει είναι ότι το εγκατεστημένο παιχνίδι ή η μηχανή δεν είναι ακριβώς αυτά με τα οποία παίχτηκε ο αγώνας."
 
 #: src/content/pages/components/LivingValueChart.tsx
+#, fuzzy
 msgid "the value of living units by kind"
-msgstr ""
+msgstr "η αξία ζωντανών μονάδων ανά είδος"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -59358,8 +59729,9 @@ msgid "Then"
 msgstr "Τότε"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "there"
-msgstr ""
+msgstr "εκεί"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -59510,8 +59882,9 @@ msgid "These costs come from a different build and may be wrong."
 msgstr "Αυτά τα κόστη προέρχονται από άλλη έκδοση και μπορεί να είναι λάθος."
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
-msgstr ""
+msgstr "Αυτά τα αρχεία έχουν τροποποιηθεί. Η ενημέρωση αντικαθιστά τις αλλαγές. Ένα αντίγραφο ασφαλείας τις κρατά."
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -59552,8 +59925,9 @@ msgid "They are no longer one of your friends."
 msgstr "Δεν είναι πλέον στους φίλους σας."
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "They are not a cache. Each goes when the last replay that uses it is deleted."
-msgstr ""
+msgstr "Δεν είναι κρυφή μνήμη. Καθεμία φεύγει όταν διαγραφεί η τελευταία επανάληψη που τη χρησιμοποιεί."
 
 #: src/direct/share.ts
 #, fuzzy
@@ -60477,39 +60851,47 @@ msgid "This map's skybox is a DDS, but not a cube map, so the preview draws a sk
 msgstr "Το skybox αυτού του χάρτη είναι DDS, αλλά όχι cube map, οπότε η προεπισκόπηση σχεδιάζει έναν ουρανό από τα χρώματα του χάρτη."
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "This match has no match stats to send."
-msgstr ""
+msgstr "Αυτός ο αγώνας δεν έχει στατιστικά για αποστολή."
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "This match has no track to send."
-msgstr ""
+msgstr "Αυτός ο αγώνας δεν έχει ίχνος για αποστολή."
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "This match needs analysing again to count its units."
-msgstr ""
+msgstr "Αυτός ο αγώνας χρειάζεται νέα ανάλυση για να μετρηθούν οι μονάδες του."
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "This match needs analysing again to find its battles."
-msgstr ""
+msgstr "Αυτός ο αγώνας χρειάζεται νέα ανάλυση για να βρεθούν οι μάχες του."
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "This match needs analysing again to find its stalls."
-msgstr ""
+msgstr "Αυτός ο αγώνας χρειάζεται νέα ανάλυση για να βρεθούν οι ελλείψεις του."
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "This match needs analysing again to find who was ahead."
-msgstr ""
+msgstr "Αυτός ο αγώνας χρειάζεται νέα ανάλυση για να βρεθεί ποιος προηγούνταν."
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "This match needs analysing again to see what each unit killed."
-msgstr ""
+msgstr "Αυτός ο αγώνας χρειάζεται νέα ανάλυση για να φανεί τι κατέστρεψε κάθε μονάδα."
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "This match needs analysing again."
-msgstr ""
+msgstr "Αυτός ο αγώνας χρειάζεται νέα ανάλυση."
 
 #: src/content/replayAnalysis.ts
 #, fuzzy
@@ -60892,8 +61274,9 @@ msgid "This replay has no current track."
 msgstr "Αυτή η επανάληψη δεν έχει τρέχον ίχνος."
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "This replay has no game ID, so the hub cannot take it."
-msgstr ""
+msgstr "Αυτή η επανάληψη δεν έχει id παιχνιδιού, οπότε το hub δεν μπορεί να τη δεχτεί."
 
 #: src/content/replayAnalysis.ts
 #, fuzzy
@@ -60963,8 +61346,9 @@ msgid "This replay is shorter than one {periodSec} second period, so there is no
 msgstr "Αυτή η επανάληψη είναι μικρότερη από ένα διάστημα {periodSec} δευτερολέπτων, οπότε δεν υπάρχει τίποτα για σχεδίαση."
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "This replay is too short to show who was ahead."
-msgstr ""
+msgstr "Αυτή η επανάληψη είναι πολύ σύντομη για να φανεί ποιος προηγούνταν."
 
 #: src/deeplink/parse.ts
 #, fuzzy
@@ -61651,8 +62035,9 @@ msgid "Tidal strength"
 msgstr "Ισχύς παλίρροιας"
 
 #: src/content/pages/components/ReclaimSpaceButton.tsx
+#, fuzzy
 msgid "Tidy rapid pool"
-msgstr ""
+msgstr "Τακτοποίηση του rapid pool"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -62019,8 +62404,9 @@ msgid "Total metal"
 msgstr "Συνολικό μέταλλο"
 
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Total value"
-msgstr ""
+msgstr "Συνολική αξία"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -62058,8 +62444,9 @@ msgid "Track lifetime"
 msgstr "Διάρκεια ζωής ίχνους"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Track not sent"
-msgstr ""
+msgstr "Το ίχνος δεν στάλθηκε"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -62067,8 +62454,9 @@ msgid "Track offset"
 msgstr "Μετατόπιση ίχνους"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Track on the hub"
-msgstr ""
+msgstr "Το ίχνος είναι στο hub"
 
 #: src/content/pages/components/ReplayTrackBadge.tsx
 #, fuzzy
@@ -62815,8 +63203,9 @@ msgid "Uberstress"
 msgstr "Uberstress"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "UI volume"
-msgstr ""
+msgstr "Ένταση διεπαφής"
 
 #: src/content/pages/components/playerOrSide.ts
 #: src/content/pages/components/ReplayArmies.tsx
@@ -63087,8 +63476,9 @@ msgid "Unit ambient"
 msgstr ""
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Unit build icons"
-msgstr ""
+msgstr "Εικονίδια κατασκευής μονάδων"
 
 #: src/lego/index.ts
 #, fuzzy
@@ -63210,12 +63600,14 @@ msgid "Unit reference"
 msgstr "Αναφορά μονάδων"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Unit renders"
-msgstr ""
+msgstr "Αποδόσεις μονάδων"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Unit reply volume"
-msgstr ""
+msgstr "Ένταση απαντήσεων μονάδων"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -63350,8 +63742,9 @@ msgid "Units built"
 msgstr "Μονάδες που κατασκευάστηκαν"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Units by type"
-msgstr ""
+msgstr "Μονάδες ανά τύπο"
 
 #: src/mapconv/problems.ts
 msgid "Units can cross the map's cloud, because no terrain type stops them."
@@ -63399,8 +63792,9 @@ msgid "Units in {activeName}"
 msgstr "Μονάδες στο {activeName}"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "Units in the box"
-msgstr ""
+msgstr "Μονάδες μέσα στο πλαίσιο"
 
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -63438,12 +63832,14 @@ msgid "units matching \"{query}\""
 msgstr "μονάδες που ταιριάζουν με «{query}»"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "Units of {name}"
-msgstr ""
+msgstr "Μονάδες: {name}"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Units of {name} in battle {number}"
-msgstr ""
+msgstr "Μονάδες στη μάχη {number}: {name}"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -63451,8 +63847,9 @@ msgid "Units on {mapName} at the chosen time"
 msgstr "Μονάδες στο {mapName} τη στιγμή που επιλέχθηκε"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgid "units ordered"
-msgstr ""
+msgstr "οι μονάδες που παραγγέλθηκαν"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -63475,8 +63872,9 @@ msgid "Units the team gave away, as the log counted them"
 msgstr "Μονάδες που έδωσε η ομάδα, όπως τις μέτρησε το αρχείο καταγραφής"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Units there"
-msgstr ""
+msgstr "Μονάδες εκεί"
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -63544,8 +63942,9 @@ msgid "Unknown action \"{shownAction}\"."
 msgstr "Άγνωστη λειτουργία «{shownAction}»."
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "unknown feature"
-msgstr ""
+msgstr "άγνωστο αντικείμενο"
 
 #: src/workshop/searchQuery.ts
 #, fuzzy
@@ -63813,8 +64212,9 @@ msgid "Update {name}"
 msgstr "Ενημέρωση: {name}"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Update {name}?"
-msgstr ""
+msgstr "Ενημέρωση του {name};"
 
 #: src/content/pages/components/GameCard.tsx
 #, fuzzy
@@ -63822,8 +64222,9 @@ msgid "Update {updateVersion}"
 msgstr "Ενημέρωση {updateVersion}"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Update anyway"
-msgstr ""
+msgstr "Ενημέρωση ούτως ή άλλως"
 
 #: src/updater/UpdateBadge.tsx
 #: src/updater/UpdaterProvider.tsx
@@ -63833,8 +64234,9 @@ msgid "Update available"
 msgstr "Διαθέσιμη ενημέρωση"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "Update check failed"
-msgstr ""
+msgstr "Ο έλεγχος για ενημέρωση απέτυχε"
 
 #: src/multiplayer/battle/compatBattle.ts
 #: src/multiplayer/battle/CompatBattleCard.tsx
@@ -63928,8 +64330,9 @@ msgid "Updated"
 msgstr "Ενημερώθηκε"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Updated {name}."
-msgstr ""
+msgstr "Ενημερώθηκε το {name}."
 
 #. placeholder {0}: mapinfoResult.path
 #: src/mapconv/pages/CompilePage.tsx
@@ -63938,8 +64341,9 @@ msgid "Updated <0>{0}</0>"
 msgstr "Ενημερώθηκε το <0>{0}</0>"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Updated automatically on {when}"
-msgstr ""
+msgstr "Ενημερώθηκε αυτόματα στις {when}"
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy
@@ -63962,8 +64366,9 @@ msgid "Updates for this build come from its distributor."
 msgstr "Οι ενημερώσεις για αυτή την έκδοση έρχονται από τον διανομέα της."
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Updating {name}…"
-msgstr ""
+msgstr "Ενημέρωση του {name}…"
 
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
@@ -64366,14 +64771,16 @@ msgstr "Τιμή στο παιχνίδι"
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Value killed"
-msgstr ""
+msgstr "Αξία εξοντώσεων"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Value lost"
-msgstr ""
+msgstr "Αξία που χάθηκε"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -64452,8 +64859,9 @@ msgid "Verification email sent."
 msgstr "Το email επαλήθευσης στάλθηκε."
 
 #: src/content/pages/components/EngineRow.tsx
+#, fuzzy
 msgid "Verified"
-msgstr ""
+msgstr "Επαληθεύτηκε"
 
 #: src/content/pages/components/EngineRow.tsx
 #, fuzzy
@@ -64526,8 +64934,9 @@ msgid "Vertices"
 msgstr "Κορυφές"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Very high (8192)"
-msgstr ""
+msgstr "Πολύ υψηλή (8192)"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -64589,8 +64998,9 @@ msgid "View"
 msgstr "Προβολή"
 
 #: src/content/pages/components/ReplayViewAs.tsx
+#, fuzzy
 msgid "View as"
-msgstr ""
+msgstr "Προβολή ως"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy
@@ -64615,8 +65025,9 @@ msgid "View map"
 msgstr "Προβολή χάρτη"
 
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "View on hub"
-msgstr ""
+msgstr "Προβολή στο hub"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
@@ -64706,8 +65117,9 @@ msgid "Vote to start"
 msgstr "Ψηφοφορία για έναρξη"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "VSync"
-msgstr ""
+msgstr "VSync"
 
 #: src/lego/scriptMarks.ts
 #, fuzzy
@@ -65073,8 +65485,9 @@ msgid "Water opacity"
 msgstr "Αδιαφάνεια νερού"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Water rendering"
-msgstr ""
+msgstr "Απόδοση νερού"
 
 #: src/mapconv/worlds.ts
 msgid "water world"
@@ -65167,8 +65580,9 @@ msgid "Weapon name"
 msgstr "Όνομα όπλου"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Weapon range"
-msgstr ""
+msgstr "Εμβέλεια όπλων"
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
@@ -65266,8 +65680,9 @@ msgid "What {builderName} offers, in the order the buttons appear. Drag a row by
 msgstr "Τι προσφέρει το {builderName}, με τη σειρά που εμφανίζονται τα κουμπιά. Σύρετε μια γραμμή από τη λαβή της για να τη μετακινήσετε ή εστιάστε στη λαβή και χρησιμοποιήστε τα βελάκια. Ο επιλογέας καλύπτει ολόκληρο το παιχνίδι, οπότε οι μονάδες άλλης φατρίας μπαίνουν εδώ με τον ίδιο τρόπο. Η αφαίρεση μιας μονάδας από αυτό το μενού δεν την αφαιρεί από το παιχνίδι. Μια μονάδα απενεργοποιημένη στη δική της σελίδα κρατά τη θέση της εδώ και σημειώνεται ως ανενεργή αντί να εξαφανιστεί."
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "What {name} killed"
-msgstr ""
+msgstr "Τι κατέστρεψε: {name}"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
@@ -65395,8 +65810,9 @@ msgid "What it contains"
 msgstr "Τι περιέχει"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "What killed {name}"
-msgstr ""
+msgstr "Τι την κατέστρεψε: {name}"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -65650,8 +66066,9 @@ msgid "When Coilbox starts, it logs back in to every account that was connected 
 msgstr "Όταν ξεκινά το Coilbox, συνδέεται ξανά σε κάθε λογαριασμό που ήταν συνδεδεμένος όταν έκλεισε την τελευταία φορά. Για να συνδέεται πάντα ένας λογαριασμός, ανοίξτε τα στοιχεία σύνδεσής του και ενεργοποιήστε εκεί το Σύνδεση κατά την εκκίνηση."
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "When coilbox starts, it looks for content folders if it has none yet, then reads the games and maps so the library opens quickly."
-msgstr ""
+msgstr "Όταν ξεκινά το coilbox, αναζητά φακέλους περιεχομένου αν δεν έχει ακόμη κανέναν, και μετά διαβάζει τα παιχνίδια και τους χάρτες ώστε η βιβλιοθήκη να ανοίγει γρήγορα."
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -65679,8 +66096,9 @@ msgid "When you join a battle whose game or map you don't have, the download sta
 msgstr "Όταν μπαίνετε σε μάχη της οποίας το παιχνίδι ή τον χάρτη δεν έχετε, η λήψη ξεκινά αμέσως αντί να περιμένει ένα κλικ. Το κουμπί Λήψη μένει διαθέσιμο για παύση ή νέα προσπάθεια."
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Where a unit is large enough on screen, a bar under it shows its health while it is damaged, green falling to red, and a blue bar shows how far it is built. The Bars switch turns them off."
-msgstr ""
+msgstr "Όταν μια μονάδα είναι αρκετά μεγάλη στην οθόνη, μια μπάρα από κάτω δείχνει τους πόντους ζωής της όσο έχει ζημιά, από πράσινο ως κόκκινο, και μια μπλε μπάρα δείχνει πόσο έχει κατασκευαστεί. Ο διακόπτης Μπάρες τις απενεργοποιεί."
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
@@ -65778,8 +66196,9 @@ msgid "Where the Open Annihilation program is, and which version it is."
 msgstr "Πού βρίσκεται το πρόγραμμα Open Annihilation και ποια έκδοση είναι."
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Where the selected unit died"
-msgstr ""
+msgstr "Πού χάθηκε η επιλεγμένη μονάδα"
 
 #: src/content/pages/components/SectionHelp.tsx
 #, fuzzy
@@ -65948,8 +66367,9 @@ msgid "Which weapon fields to show"
 msgstr "Ποια πεδία όπλων να εμφανίζονται"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "While focus is in the map, + and - zoom rather than change the speed."
-msgstr ""
+msgstr "Όσο η εστίαση είναι στον χάρτη, τα + και - κάνουν ζουμ αντί να αλλάζουν την ταχύτητα."
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -66053,8 +66473,9 @@ msgid "Whole project"
 msgstr "Ολόκληρο το έργο"
 
 #: src/content/pages/components/playerOrSide.ts
+#, fuzzy
 msgid "Whole side"
-msgstr ""
+msgstr "Ολόκληρη η πλευρά"
 
 #: src/hub/maps/catalogSweep.ts
 #, fuzzy
@@ -66279,12 +66700,14 @@ msgid "Window of match time"
 msgstr "Χρονικό διάστημα του αγώνα"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Windowed height"
-msgstr ""
+msgstr "Ύψος παραθύρου"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Windowed width"
-msgstr ""
+msgstr "Πλάτος παραθύρου"
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 #, fuzzy
@@ -66443,8 +66866,9 @@ msgid "won {won} of {known}"
 msgstr "νίκες {won} από {known}"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Won every award"
-msgstr ""
+msgstr "Κέρδισε όλες τις διακρίσεις"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -66514,8 +66938,9 @@ msgstr "Υπολογίστηκε από ό,τι κινήθηκε"
 #: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Working out the figures…"
-msgstr ""
+msgstr "Υπολογισμός των στοιχείων…"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -66586,8 +67011,9 @@ msgstr "Συντρίμμι"
 
 #. placeholder {0}: ownerWords(header, wreck.team)
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Wreck {name}, {0}"
-msgstr ""
+msgstr "Συντρίμμι: {name}, {0}"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -66595,8 +67021,9 @@ msgid "Wreck pose"
 msgstr "Στάση συντριμμιού"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Wrecks left in the area:"
-msgstr ""
+msgstr "Συντρίμμια που έμειναν στην περιοχή:"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -66806,8 +67233,9 @@ msgid "Written as effects/{ownedKey}.lua. Coilbox cannot render what this looks 
 msgstr "Γράφεται ως effects/{ownedKey}.lua. Το Coilbox δεν μπορεί να αποδώσει πώς φαίνεται μέσα στο παιχνίδι. Χρησιμοποιήστε τη Δοκιμή για να ξεκινήσει μια πραγματική αψιμαχία και να το δείτε."
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "written by an older coilbox (writer {built}, now {now})"
-msgstr ""
+msgstr "γράφτηκε από παλιότερο coilbox (έκδοση εγγραφής {built}, τώρα {now})"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
