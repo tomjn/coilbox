@@ -646,8 +646,9 @@ msgstr "{0, plural, one {# αρχειοθήκη} other {# αρχειοθήκες
 
 #. placeholder {0}: c.areas
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#, fuzzy
 msgid "{0, plural, one {# area} other {# areas}}"
-msgstr ""
+msgstr "{0, plural, one {# έκταση} other {# εκτάσεις}}"
 
 #. placeholder {0}: record.attempts
 #: src/play/presetRecord.ts
@@ -724,8 +725,9 @@ msgstr "{0, plural, one {# αντίγραφο δεν μπορεί να γραφ�
 
 #. placeholder {0}: tool.draftCorners
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "{0, plural, one {# corner} other {# corners}}"
-msgstr ""
+msgstr "{0, plural, one {# γωνία} other {# γωνίες}}"
 
 #. placeholder {0}: ev.deaths.length - ev.costed
 #: src/content/pages/components/ReplayEventLayers.tsx
@@ -747,8 +749,9 @@ msgstr "{0, plural, one {# παράκαμψη ορισμού} other {# παρα�
 
 #. placeholder {0}: b.defs
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#, fuzzy
 msgid "{0, plural, one {# def this shape} other {# defs this shape}}"
-msgstr ""
+msgstr "{0, plural, one {# def με αυτό το σχήμα} other {# defs με αυτό το σχήμα}}"
 
 #. placeholder {0}: analysed.unpriced
 #: src/content/pages/components/ReplayAwards.tsx
@@ -800,13 +803,15 @@ msgstr "{0, plural, one {# εντολή ουράς εργοστασίου δεν
 
 #. placeholder {0}: scenery.dropped
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "{0, plural, one {# feature at the map's edges is left out.} other {# features at the map's edges are left out.}}"
-msgstr ""
+msgstr "{0, plural, one {# αντικείμενο στις άκρες του χάρτη παραλείπεται.} other {# αντικείμενα στις άκρες του χάρτη παραλείπονται.}}"
 
 #. placeholder {0}: seen.leftOut
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "{0, plural, one {# feature cannot be copied, and is left out} other {# features cannot be copied, and are left out}}"
-msgstr ""
+msgstr "{0, plural, one {# αντικείμενο δεν μπορεί να αντιγραφεί και παραλείπεται} other {# αντικείμενα δεν μπορούν να αντιγραφούν και παραλείπονται}}"
 
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
@@ -818,8 +823,9 @@ msgstr "{0, plural, one {# αντικείμενο βρίσκεται εκτός 
 #. placeholder {0}: scenery.features.length
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "{0, plural, one {# feature} other {# features}}"
-msgstr ""
+msgstr "{0, plural, one {# αντικείμενο} other {# αντικείμενα}}"
 
 #. placeholder {0}: fields.length
 #. placeholder {0}: section.rows.length
@@ -877,8 +883,9 @@ msgstr "{0, plural, one {# παιχνίδι} other {# παιχνίδια}}"
 
 #. placeholder {0}: scenery.grass.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "{0, plural, one {# grass cell} other {# grass cells}}"
-msgstr ""
+msgstr "{0, plural, one {# κελί γρασιδιού} other {# κελιά γρασιδιού}}"
 
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
@@ -948,8 +955,9 @@ msgstr "{0, plural, one {# χάρτης} other {# χάρτες}}"
 
 #. placeholder {0}: lost.groundMarks
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# mark} other {# marks}}"
-msgstr ""
+msgstr "{0, plural, one {# σημάδι} other {# σημάδια}}"
 
 #. placeholder {0}: spots.length
 #: src/mapconv/problems.ts
@@ -965,8 +973,9 @@ msgstr "{0, plural, one {# σημείο μετάλλου, ακτίνα εξαγ�
 
 #. placeholder {0}: lost.metalSpots
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# metal spot} other {# metal spots}}"
-msgstr ""
+msgstr "{0, plural, one {# σημείο μετάλλου} other {# σημεία μετάλλου}}"
 
 #. placeholder {0}: outcome.alreadyInstalled.length
 #: src/content/pages/components/Convert3doDrawer.tsx
@@ -994,8 +1003,9 @@ msgstr "{0, plural, one {# από αυτές έχει αποθηκευμένη �
 
 #. placeholder {0}: made.unreadModels.length
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "{0, plural, one {# of Total Annihilation's models couldn't be read and was left out.} other {# of Total Annihilation's models couldn't be read and were left out.}}"
-msgstr ""
+msgstr "{0, plural, one {# από τα μοντέλα του Total Annihilation δεν μπόρεσε να διαβαστεί και παραλείφθηκε.} other {# από τα μοντέλα του Total Annihilation δεν μπόρεσαν να διαβαστούν και παραλείφθηκαν.}}"
 
 #. placeholder {0}: counts.plain
 #. placeholder {0}: sum.options
@@ -1091,18 +1101,21 @@ msgstr "{0, plural, one {# ημιτελές αρχείο} other {# ημιτελ�
 
 #. placeholder {0}: over.patches
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "{0, plural, one {# patch reaches over the edge and also lies on another part of the new map.} other {# patches reach over the edge and also lie on other parts of the new map.}}"
-msgstr ""
+msgstr "{0, plural, one {# επίθεμα ξεπερνά την άκρη και πέφτει και σε άλλο μέρος του νέου χάρτη.} other {# επιθέματα ξεπερνούν την άκρη και πέφτουν και σε άλλα μέρη του νέου χάρτη.}}"
 
 #. placeholder {0}: lost.patches
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# patch} other {# patches}}"
-msgstr ""
+msgstr "{0, plural, one {# επίθεμα} other {# επιθέματα}}"
 
 #. placeholder {0}: made.unreadMarks
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "{0, plural, one {# picture of a metal spot or vent couldn't be read and was left out.} other {# pictures of metal spots and vents couldn't be read and were left out.}}"
-msgstr ""
+msgstr "{0, plural, one {# εικόνα σημείου μετάλλου ή ατμίδας δεν μπόρεσε να διαβαστεί και παραλείφθηκε.} other {# εικόνες σημείων μετάλλου και ατμίδων δεν μπόρεσαν να διαβαστούν και παραλείφθηκαν.}}"
 
 #. placeholder {0}: countPieces(model.root)
 #: src/content/pages/components/UnitModelPanel.tsx
@@ -1112,8 +1125,9 @@ msgstr "{0, plural, one {# τμήμα} other {# τμήματα}}"
 
 #. placeholder {0}: report.skippedPixels
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "{0, plural, one {# pixel names no line in the feature list.} other {# pixels name no line in the feature list.}}"
-msgstr ""
+msgstr "{0, plural, one {# pixel δεν αντιστοιχεί σε γραμμή της λίστας αντικειμένων.} other {# pixel δεν αντιστοιχούν σε γραμμή της λίστας αντικειμένων.}}"
 
 #. placeholder {0}: fit.placedMobile
 #: src/content/pages/components/UnitListNotes.tsx
@@ -1199,8 +1213,9 @@ msgstr "{0, plural, one {# δεύτερο αρχείο αγώνα που έχε�
 
 #. placeholder {0}: leftOut.length
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "{0, plural, one {# section was left out} other {# sections were left out}}"
-msgstr ""
+msgstr "{0, plural, one {# τμήμα παραλείφθηκε} other {# τμήματα παραλείφθηκαν}}"
 
 #. placeholder {0}: kinds.length
 #: src/content/libraryMaps.ts
@@ -1216,13 +1231,15 @@ msgstr "{0, plural, one {# σημείο έχει μέταλλο πιο μακρ�
 
 #. placeholder {0}: lost.boxesCut
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# start box is cut to the new edge.} other {# start boxes are cut to the new edge.}}"
-msgstr ""
+msgstr "{0, plural, one {# περιοχή εκκίνησης κόβεται στη νέα άκρη.} other {# περιοχές εκκίνησης κόβονται στη νέα άκρη.}}"
 
 #. placeholder {0}: lost.startBoxes
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# start box} other {# start boxes}}"
-msgstr ""
+msgstr "{0, plural, one {# περιοχή εκκίνησης} other {# περιοχές εκκίνησης}}"
 
 #. placeholder {0}: dots.length
 #: src/content/pages/components/MapAggregate.tsx
@@ -1232,18 +1249,21 @@ msgstr "{0, plural, one {# εκκίνηση από {matchesWithStart}.} other {#
 
 #. placeholder {0}: lost.startPoints
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# start point of a start box} other {# start points of start boxes}}"
-msgstr ""
+msgstr "{0, plural, one {# σημείο εκκίνησης μιας περιοχής} other {# σημεία εκκίνησης περιοχών}}"
 
 #. placeholder {0}: lost.startPositions
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# start position} other {# start positions}}"
-msgstr ""
+msgstr "{0, plural, one {# θέση εκκίνησης} other {# θέσεις εκκίνησης}}"
 
 #. placeholder {0}: made.dropped
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "{0, plural, one {# start, metal spot or vent was outside the map and was left out.} other {# starts, metal spots and vents were outside the map and were left out.}}"
-msgstr ""
+msgstr "{0, plural, one {# αφετηρία, σημείο μετάλλου ή ατμίδα ήταν εκτός χάρτη και παραλείφθηκε.} other {# αφετηρίες, σημεία μετάλλου και ατμίδες ήταν εκτός χάρτη και παραλείφθηκαν.}}"
 
 #. placeholder {0}: tracks.length
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
@@ -1265,13 +1285,15 @@ msgstr "{0, plural, one {# αρχική μονάδα χάθηκε.} other {# α�
 
 #. placeholder {0}: over.tiles
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "{0, plural, one {# terrain tile reaches over the edge and also lies on another part of the new map.} other {# terrain tiles reach over the edge and also lie on other parts of the new map.}}"
-msgstr ""
+msgstr "{0, plural, one {# πλακίδιο εδάφους ξεπερνά την άκρη και πέφτει και σε άλλο μέρος του νέου χάρτη.} other {# πλακίδια εδάφους ξεπερνούν την άκρη και πέφτουν και σε άλλα μέρη του νέου χάρτη.}}"
 
 #. placeholder {0}: lost.tiles
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# terrain tile} other {# terrain tiles}}"
-msgstr ""
+msgstr "{0, plural, one {# πλακίδιο εδάφους} other {# πλακίδια εδάφους}}"
 
 #. placeholder {0}: tracks.size
 #: src/content/pages/components/ReplayTracksStorage.tsx
@@ -1389,8 +1411,9 @@ msgstr "{0, plural, one {# προειδοποίηση} other {# προειδοπ
 
 #. placeholder {0}: copied.reshaped
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "{0, plural, one {# was not a rectangle.} other {# were not rectangles.}}"
-msgstr ""
+msgstr "{0, plural, one {# δεν ήταν ορθογώνιο.} other {# δεν ήταν ορθογώνια.}}"
 
 #. placeholder {0}: warning.failing.length
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
@@ -1456,8 +1479,9 @@ msgstr "{0, plural, one {Προστέθηκε το «{addedName}». Αυτό τ�
 
 #. placeholder {0}: report.added
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "{0, plural, one {Added # feature.} other {Added # features.}}"
-msgstr ""
+msgstr "{0, plural, one {Προστέθηκε # αντικείμενο.} other {Προστέθηκαν # αντικείμενα.}}"
 
 #. placeholder {0}: added.length
 #: src/deeplink/DeepLinkHandler.tsx
@@ -1479,8 +1503,9 @@ msgstr "{0, plural, one {Το Coilbox έχει γράψει # αποστολή �
 
 #. placeholder {0}: boxes.length
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "{0, plural, one {Copied # box.} other {Copied # boxes.}}"
-msgstr ""
+msgstr "{0, plural, one {Αντιγράφηκε # περιοχή.} other {Αντιγράφηκαν # περιοχές.}}"
 
 #. placeholder {0}: preview.deleted
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
@@ -1562,8 +1587,9 @@ msgstr "{0, plural, one {Η # επανάληψή του μένει στη βιβ
 
 #. placeholder {0}: set.tiles
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "{0, plural, one {Its tile will go from the tray. Maps that use it keep their own copy.} other {Its # tiles will go from the tray. Maps that use them keep their own copies.}}"
-msgstr ""
+msgstr "{0, plural, one {Το πλακίδιό του θα φύγει από την παλέτα. Οι χάρτες που το χρησιμοποιούν κρατούν δικό τους αντίγραφο.} other {Τα # πλακίδιά του θα φύγουν από την παλέτα. Οι χάρτες που τα χρησιμοποιούν κρατούν δικά τους αντίγραφα.}}"
 
 #. placeholder {0}: accepted.kept.length
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -1574,8 +1600,9 @@ msgstr "{0, plural, one {Διατηρήθηκαν οι αλλαγές σε # α�
 
 #. placeholder {0}: report.offMap
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "{0, plural, one {Left out # feature that is off the map.} other {Left out # features that are off the map.}}"
-msgstr ""
+msgstr "{0, plural, one {Παραλείφθηκε # αντικείμενο που βρίσκεται εκτός χάρτη.} other {Παραλείφθηκαν # αντικείμενα που βρίσκονται εκτός χάρτη.}}"
 
 #. placeholder {0}: icons.length
 #: src/profile/health.ts
@@ -1591,8 +1618,9 @@ msgstr "{0, plural, one {Έκδοση χάρτη: {mapVersions}.} other {Εκδ�
 
 #. placeholder {0}: missing.length
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "{0, plural, one {mapinfo.lua names a file that is not there:} other {mapinfo.lua names # files that are not there:}}"
-msgstr ""
+msgstr "{0, plural, one {Το mapinfo.lua αναφέρει ένα αρχείο που δεν υπάρχει:} other {Το mapinfo.lua αναφέρει # αρχεία που δεν υπάρχουν:}}"
 
 #. placeholder {0}: data.games
 #: src/content/pages/components/PlayerMatchFigures.tsx
@@ -1626,8 +1654,9 @@ msgstr "{0, plural, one {Αφαιρεί # αρχείο περιβάλλοντο�
 
 #. placeholder {0}: made.exists.length
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "{0, plural, one {Replace this tile set? Maps that use it keep their own copies.} other {Replace these tile sets? Maps that use them keep their own copies.}}"
-msgstr ""
+msgstr "{0, plural, one {Αντικατάσταση αυτού του συνόλου πλακιδίων; Οι χάρτες που το χρησιμοποιούν κρατούν δικά τους αντίγραφα.} other {Αντικατάσταση αυτών των συνόλων πλακιδίων; Οι χάρτες που τα χρησιμοποιούν κρατούν δικά τους αντίγραφα.}}"
 
 #. placeholder {0}: w.contributing
 #: src/content/mapImage.ts
@@ -1650,8 +1679,9 @@ msgstr "{0, plural, one {Εμφανίζονται οι πρώτες {SHOWN_ROWS}
 
 #. placeholder {0}: report.skippedLines
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "{0, plural, one {Skipped # line.} other {Skipped # lines.}}"
-msgstr ""
+msgstr "{0, plural, one {Παραλείφθηκε # γραμμή.} other {Παραλείφθηκαν # γραμμές.}}"
 
 #. placeholder {0}: teams.decided
 #: src/content/pages/components/MapRecords.tsx
@@ -1721,8 +1751,9 @@ msgstr "{0, plural, one {Το unitsync ανέφερε # διαγνωστικό �
 
 #. placeholder {0}: offer.length
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "{0, plural, one {Use the box in map_startboxes.lua} other {Use the # boxes in map_startboxes.lua}}"
-msgstr ""
+msgstr "{0, plural, one {Χρήση της περιοχής από το map_startboxes.lua} other {Χρήση των # περιοχών από το map_startboxes.lua}}"
 
 #. placeholder {0}: outcome.changed
 #: src/workshop/pages/components/InPlaceWrite.tsx
@@ -1782,18 +1813,21 @@ msgstr "Το {0} δεν περιέχει το «{gameName}»."
 #. placeholder {0}: Math.round(distance)
 #. placeholder {0}: Math.round(rise) || 0
 #: src/mapconv/pages/components/MeasureToolPanel.tsx
+#, fuzzy
 msgid "{0} elmos"
-msgstr ""
+msgstr "{0} elmos"
 
 #. placeholder {0}: Math.round(distance)
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "{0} elmos from the nearest start"
-msgstr ""
+msgstr "{0} elmos από την πλησιέστερη αφετηρία"
 
 #. placeholder {0}: selected.length
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "{0} features selected"
-msgstr ""
+msgstr "{0} επιλεγμένα αντικείμενα"
 
 #. placeholder {0}: d.asset
 #: src/content/gameSourceRows.ts
@@ -1840,8 +1874,9 @@ msgstr "{0} ανά λεπτό"
 
 #. placeholder {0}: marks.length
 #: src/mapconv/pages/components/MarkField.tsx
+#, fuzzy
 msgid "{0} pictures"
-msgstr ""
+msgstr "{0} εικόνες"
 
 #. placeholder {0}: gamesText || mapsText
 #: src/packs/pages/components/ImportPackForm.tsx
@@ -1878,8 +1913,9 @@ msgstr "Δεν στάλθηκε: {0}"
 #. placeholder {2}: round(s.z)
 #. placeholder {3}: round(s.metal)
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "{0}. X {1}, Z {2}, metal {3}"
-msgstr ""
+msgstr "{0}. X {1}, Z {2}, μέταλλο {3}"
 
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
@@ -2372,8 +2408,9 @@ msgid "{bytes, plural, one {Compiled to {output} (# byte).} other {Compiled to {
 msgstr "{bytes, plural, one {Μεταγλωττίστηκε σε {output} (# byte).} other {Μεταγλωττίστηκε σε {output} (# bytes).}}"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "{bytes} before compression"
-msgstr ""
+msgstr "{bytes} πριν από τη συμπίεση"
 
 #: src/lego/aimResolver.ts
 #, fuzzy
@@ -2595,8 +2632,9 @@ msgid "{copies, plural, one {# turret} other {# turrets}}"
 msgstr "{copies, plural, one {# πυργίσκος} other {# πυργίσκοι}}"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "{corners, plural, one {# corner} other {# corners}}"
-msgstr ""
+msgstr "{corners, plural, one {# γωνία} other {# γωνίες}}"
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 #, fuzzy
@@ -2665,8 +2703,9 @@ msgid "{count, plural, one {# dialogue clip could not be read, so it is not in t
 msgstr "{count, plural, one {# απόσπασμα διαλόγου δεν ήταν δυνατό να διαβαστεί, οπότε δεν περιλαμβάνεται σε αυτή την κοινοποίηση:} other {# αποσπάσματα διαλόγου δεν ήταν δυνατό να διαβαστούν, οπότε δεν περιλαμβάνονται σε αυτή την κοινοποίηση:}}"
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
-msgstr ""
+msgstr "{count, plural, one {Θα προστεθεί # αντικείμενο.} other {Θα προστεθούν # αντικείμενα.}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -2885,8 +2924,9 @@ msgid "{count, plural, one {Saved · # piece} other {Saved · # pieces}}"
 msgstr "{count, plural, one {Αποθηκευμένο · # τμήμα} other {Αποθηκευμένο · # τμήματα}}"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "{count, plural, one {Search # map…} other {Search # maps…}}"
-msgstr ""
+msgstr "{count, plural, one {Αναζήτηση σε # χάρτη…} other {Αναζήτηση σε # χάρτες…}}"
 
 #: src/direct/room.ts
 #, fuzzy
@@ -2939,8 +2979,9 @@ msgid "{count} of {total} ticked"
 msgstr "Επιλεγμένα {count} από {total}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "{count} tiles selected"
-msgstr ""
+msgstr "{count} επιλεγμένα πλακίδια"
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -3066,8 +3107,9 @@ msgid "{done} of {total} made"
 msgstr "Έγιναν {done} από {total}"
 
 #: src/mapconv/pages/components/FolderResults.tsx
+#, fuzzy
 msgid "{done} of {total} maps decompiled, {failed} failed"
-msgstr ""
+msgstr "Απομεταγλωττίστηκαν {done} από {total} χάρτες, απέτυχαν {failed}"
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -3125,8 +3167,9 @@ msgid "{earnedCount} of {resultCount} earned"
 msgstr "Κερδήθηκαν {earnedCount} από {resultCount}"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{edgesApart, plural, one {The edges differ in # place.} other {The edges differ in # places.}}"
-msgstr ""
+msgstr "{edgesApart, plural, one {Οι άκρες διαφέρουν σε # σημείο.} other {Οι άκρες διαφέρουν σε # σημεία.}}"
 
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 #, fuzzy
@@ -3582,8 +3625,9 @@ msgid "{full} full, {partial} partial, {none} none"
 msgstr "{full} πλήρη, {partial} μερικά, {none} κανένα"
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+#, fuzzy
 msgid "{full}° or steeper"
-msgstr ""
+msgstr "{full}° ή πιο απότομο"
 
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 #, fuzzy
@@ -3748,8 +3792,9 @@ msgid "{gameName} has no .bos to convert for this unit."
 msgstr "Το {gameName} δεν έχει .bos για μετατροπή για αυτή τη μονάδα."
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#, fuzzy
 msgid "{gameName} has no AI. Turn on Look around alone."
-msgstr ""
+msgstr "Το {gameName} δεν έχει AI. Ενεργοποιήστε το Μόνο περιήγηση."
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
@@ -4003,8 +4048,9 @@ msgid "{height} elmos tall"
 msgstr "Ύψος {height} elmos"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "{held} elmos"
-msgstr ""
+msgstr "{held} elmos"
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -5971,8 +6017,9 @@ msgid "{name} owns {holds}."
 msgstr "Το {name} κατέχει {holds}."
 
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "{name} part {n}"
-msgstr ""
+msgstr "{name}, μέρος {n}"
 
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
@@ -6051,17 +6098,20 @@ msgstr "{name}, {whose}"
 
 #. placeholder {0}: selected.corner + 1
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "{name}, corner {0}"
-msgstr ""
+msgstr "{name}, γωνία {0}"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "{name}, from {place}"
-msgstr ""
+msgstr "{name}, από {place}"
 
 #. placeholder {0}: selected.point + 1
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "{name}, start point {0}"
-msgstr ""
+msgstr "{name}, σημείο εκκίνησης {0}"
 
 #: src/blueprint/bar.ts
 #, fuzzy
@@ -6264,8 +6314,9 @@ msgid "{offset} on {base} = {result}"
 msgstr "{offset} στο {base} = {result}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "{one} elmos"
-msgstr ""
+msgstr "{one} elmos"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -7316,8 +7367,9 @@ msgid "{shape} on any map"
 msgstr "{shape} σε οποιονδήποτε χάρτη"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
+#, fuzzy
 msgid "{share}% of the map is under water"
-msgstr ""
+msgstr "Το {share}% του χάρτη είναι κάτω από το νερό"
 
 #: src/multiplayer/statsRelationSummary.ts
 #, fuzzy
@@ -7489,8 +7541,9 @@ msgid "{skipped, plural, one {# part of the file draws points or lines, which a 
 msgstr "{skipped, plural, one {# μέρος του αρχείου σχεδιάζει σημεία ή γραμμές, που ένα μοντέλο Spring δεν μπορεί να κρατήσει, οπότε παραλείφθηκε.} other {# μέρη του αρχείου σχεδιάζουν σημεία ή γραμμές, που ένα μοντέλο Spring δεν μπορεί να κρατήσει, οπότε παραλείφθηκαν.}}"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "{skipped, plural, one {Taking it over drops # entry.} other {Taking it over drops # entries.}}"
-msgstr ""
+msgstr "{skipped, plural, one {Με την ανάληψή του χάνεται # καταχώριση.} other {Με την ανάληψή του χάνονται # καταχωρίσεις.}}"
 
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #, fuzzy
@@ -8533,8 +8586,9 @@ msgid "{unplacedCount, plural, one {# unit left out: its game has no short name 
 msgstr "{unplacedCount, plural, one {# μονάδα παραλείφθηκε: το παιχνίδι της δεν έχει σύντομο όνομα που να γνωρίζει το coilbox.} other {# μονάδες παραλείφθηκαν: τα παιχνίδια τους δεν έχουν σύντομο όνομα που να γνωρίζει το coilbox.}}"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "{unread, plural, one {# map could not be read.} other {# maps could not be read.}}"
-msgstr ""
+msgstr "{unread, plural, one {Δεν ήταν δυνατή η ανάγνωση # χάρτη.} other {Δεν ήταν δυνατή η ανάγνωση # χαρτών.}}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -8547,8 +8601,9 @@ msgid "{unread, plural, one {# match whose replay could not be read.} other {# m
 msgstr "{unread, plural, one {# αγώνας του οποίου η επανάληψη δεν ήταν δυνατό να διαβαστεί.} other {# αγώνες των οποίων η επανάληψη δεν ήταν δυνατό να διαβαστεί.}}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "{unread, plural, one {# terrain tile cannot be read, so it is not mirrored or turned.} other {# terrain tiles cannot be read, so they are not mirrored or turned.}}"
-msgstr ""
+msgstr "{unread, plural, one {# πλακίδιο εδάφους δεν μπορεί να διαβαστεί, οπότε δεν κατοπτρίζεται ούτε περιστρέφεται.} other {# πλακίδια εδάφους δεν μπορούν να διαβαστούν, οπότε δεν κατοπτρίζονται ούτε περιστρέφονται.}}"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
@@ -8725,8 +8780,9 @@ msgid "{variableCount, plural, one {# variable} other {# variables}}"
 msgstr "{variableCount, plural, one {# μεταβλητή} other {# μεταβλητές}}"
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#, fuzzy
 msgid "{vents, plural, one {# of them is a geothermal vent.} other {# of them are geothermal vents.}}"
-msgstr ""
+msgstr "{vents, plural, one {# από αυτά είναι γεωθερμική ατμίδα.} other {# από αυτά είναι γεωθερμικές ατμίδες.}}"
 
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
@@ -9029,8 +9085,9 @@ msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table,
 msgstr "{wholeTableFiles, plural, one {# αρχείο διαβάζει ολόκληρο τον πίνακα customParams, οπότε ένα gadget μπορεί να το χρησιμοποιεί χωρίς να το ονομάζει.} other {# αρχεία διαβάζουν ολόκληρο τον πίνακα customParams, οπότε ένα gadget μπορεί να το χρησιμοποιεί χωρίς να το ονομάζει.}}"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "{width} by {height}"
-msgstr ""
+msgstr "{width} επί {height}"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -9191,8 +9248,9 @@ msgid "#{channel} is registered to {founder}."
 msgstr "Το #{channel} είναι καταχωρισμένο στον χρήστη {founder}."
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "% of the median"
-msgstr ""
+msgstr "% της διαμέσου"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -9568,8 +9626,9 @@ msgid "0.5 in each channel means no change; 1.0 is twice as bright."
 msgstr "Το 0.5 σε κάθε κανάλι σημαίνει καμία αλλαγή. Το 1.0 είναι διπλάσια φωτεινότητα."
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+#, fuzzy
 msgid "0° flat"
-msgstr ""
+msgstr "0° επίπεδο"
 
 #: src/mapconv/compression.ts
 #, fuzzy
@@ -9623,8 +9682,9 @@ msgid "3 — Insane (whole map; very slow)"
 msgstr "3 — Ακραίο (όλος ο χάρτης, πολύ αργό)"
 
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "3 numbers"
-msgstr ""
+msgstr "3 αριθμοί"
 
 #: src/content/stats.ts
 #, fuzzy
@@ -9657,8 +9717,9 @@ msgid "4 corners"
 msgstr "4 γωνίες"
 
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "4 numbers"
-msgstr ""
+msgstr "4 αριθμοί"
 
 #: src/content/engineSettingText.ts
 #, fuzzy
@@ -10275,8 +10336,9 @@ msgid "A join lost its connector. See the problems list."
 msgstr "Μια σύνδεση έχασε τον σύνδεσμό της. Δείτε τη λίστα προβλημάτων."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "A larger image is shrunk to that size. A <0>.raw</0> or <1>.r16</1> file of 16 bit values, low byte first, must be exactly that size."
-msgstr ""
+msgstr "Μια μεγαλύτερη εικόνα σμικρύνεται σε αυτό το μέγεθος. Ένα αρχείο <0>.raw</0> ή <1>.r16</1> με τιμές 16 bit, με πρώτο το χαμηλό byte, πρέπει να έχει ακριβώς αυτό το μέγεθος."
 
 #: src/campaign/pages/components/MissionScenarioField.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
@@ -10456,12 +10518,14 @@ msgid "A name for the room"
 msgstr "Ένα όνομα για την αίθουσα"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "A name is at most 31 characters."
-msgstr ""
+msgstr "Ένα όνομα έχει το πολύ 31 χαρακτήρες."
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "A name is letters, numbers and underscores."
-msgstr ""
+msgstr "Ένα όνομα αποτελείται από λατινικά γράμματα, αριθμούς και κάτω παύλες."
 
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
@@ -10494,8 +10558,9 @@ msgid "A newer version of this game is out."
 msgstr "Κυκλοφόρησε νεότερη έκδοση αυτού του παιχνιδιού."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "A normal map over the whole map, which makes flat ground look bumpy under the sun. Alpha says how strongly it shows. It takes the place of the one coilbox draws from the heightmap."
-msgstr ""
+msgstr "Ένας χάρτης κανονικών για ολόκληρο τον χάρτη, που κάνει το επίπεδο έδαφος να φαίνεται ανάγλυφο στον ήλιο. Το άλφα λέει πόσο έντονα φαίνεται. Παίρνει τη θέση αυτού που σχεδιάζει το coilbox από τον χάρτη ύψους."
 
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
@@ -10508,12 +10573,14 @@ msgid "A number in the Ground detail section does not read, so nothing was writt
 msgstr "Ένας αριθμός στην ενότητα Λεπτομέρεια εδάφους δεν διαβάζεται, οπότε δεν γράφτηκε τίποτα."
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "A pack in a folder"
-msgstr ""
+msgstr "Ένα πακέτο σε φάκελο"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "A pack in one file"
-msgstr ""
+msgstr "Ένα πακέτο σε ένα αρχείο"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -10864,12 +10931,14 @@ msgid "A stranded engineering crew hails you. They offer expertise in exchange f
 msgstr "Ένα αποκλεισμένο πλήρωμα μηχανικών σας καλεί. Προσφέρουν τις γνώσεις τους με αντάλλαγμα τη μεταφορά τους."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "A strength is a number of 0 or more."
-msgstr ""
+msgstr "Μια ένταση είναι αριθμός από 0 και πάνω."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "A team with no start left is taken out, and the teams after it move up."
-msgstr ""
+msgstr "Μια ομάδα που δεν της μένει θέση εκκίνησης αφαιρείται, και οι επόμενες ομάδες ανεβαίνουν μία θέση."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -10892,8 +10961,9 @@ msgid "A texture larger than 2048 was written smaller for Blender, at {scaledSiz
 msgstr "Μια υφή μεγαλύτερη από 2048 γράφτηκε μικρότερη για το Blender, σε {scaledSizes}. Το αντίγραφο του ίδιου του παιχνιδιού στο <0>unittextures</0> δεν αλλάζει."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "A tile size is a number above 0."
-msgstr ""
+msgstr "Ένα μέγεθος πλακιδίου είναι αριθμός πάνω από 0."
 
 #: src/lego/roundShape.ts
 #, fuzzy
@@ -11254,8 +11324,9 @@ msgid "About fetching download lists"
 msgstr "Σχετικά με τη λήψη των λιστών λήψεων"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "About fitting the map"
-msgstr ""
+msgstr "Σχετικά με την προσαρμογή του χάρτη"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -12010,8 +12081,9 @@ msgid "Add a start unit for {participantName}"
 msgstr "Προσθήκη αρχικής μονάδας για τον συμμετέχοντα {participantName}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Add a tile set from a zip"
-msgstr ""
+msgstr "Προσθήκη συνόλου πλακιδίων από zip"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -12060,8 +12132,9 @@ msgid "Add an action"
 msgstr "Προσθήκη δράσης"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Add an alpha channel of 0 to it in an image editor."
-msgstr ""
+msgstr "Προσθέστε του ένα κανάλι άλφα με τιμή 0 σε ένα πρόγραμμα επεξεργασίας εικόνας."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -12090,8 +12163,9 @@ msgid "Add as portable"
 msgstr "Προσθήκη ως φορητού"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Add box"
-msgstr ""
+msgstr "Προσθήκη περιοχής"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
 #, fuzzy
@@ -12134,8 +12208,9 @@ msgid "Add faction"
 msgstr "Προσθήκη φατρίας"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Add feature"
-msgstr ""
+msgstr "Προσθήκη αντικειμένου"
 
 #: src/conquest/mapEditor/ModelTool.tsx
 #, fuzzy
@@ -12143,8 +12218,9 @@ msgid "Add file"
 msgstr "Προσθήκη αρχείου"
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "Add files"
-msgstr ""
+msgstr "Προσθήκη αρχείων"
 
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
@@ -12182,8 +12258,9 @@ msgid "Add from GitHub"
 msgstr "Προσθήκη από το GitHub"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Add heightmap"
-msgstr ""
+msgstr "Προσθήκη χάρτη ύψους"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -12196,8 +12273,9 @@ msgid "Add it from its GitHub repo again to get it back."
 msgstr "Για να το πάρετε πίσω, προσθέστε το ξανά από το αποθετήριό του στο GitHub."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Add item"
-msgstr ""
+msgstr "Προσθήκη στοιχείου"
 
 #: src/skins/SkinsSettings.tsx
 #, fuzzy
@@ -12251,12 +12329,14 @@ msgid "Add objective"
 msgstr "Προσθήκη στόχου"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Add option"
-msgstr ""
+msgstr "Προσθήκη επιλογής"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Add picture"
-msgstr ""
+msgstr "Προσθήκη εικόνας"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -12290,8 +12370,9 @@ msgid "Add server"
 msgstr "Προσθήκη διακομιστή"
 
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "Add setting"
-msgstr ""
+msgstr "Προσθήκη ρύθμισης"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -12299,8 +12380,9 @@ msgid "Add spawn"
 msgstr "Προσθήκη εμφάνισης"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Add start point"
-msgstr ""
+msgstr "Προσθήκη σημείου εκκίνησης"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -12313,8 +12395,9 @@ msgid "Add tag…"
 msgstr "Νέα ετικέτα…"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Add terrain type"
-msgstr ""
+msgstr "Προσθήκη τύπου εδάφους"
 
 #. placeholder {0}: shown.length
 #: src/content/pages/components/ReplaySetsManager.tsx
@@ -12333,8 +12416,9 @@ msgid "Add this server"
 msgstr "Προσθήκη αυτού του διακομιστή"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Add tile set"
-msgstr ""
+msgstr "Προσθήκη συνόλου"
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/pages/ReplaysPage.tsx
@@ -12393,12 +12477,14 @@ msgid "Add word"
 msgstr "Προσθήκη λέξης"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Add your own"
-msgstr ""
+msgstr "Προσθήκη δικού σας"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Add your own feature"
-msgstr ""
+msgstr "Προσθήκη δικού σας αντικειμένου"
 
 #: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
@@ -13045,8 +13131,9 @@ msgid "Alpha"
 msgstr "Άλφα"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Alpha channel"
-msgstr ""
+msgstr "Κανάλι άλφα"
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -13361,8 +13448,9 @@ msgid "An icon is a unit, drawn as the game draws it on its own map, in the colo
 msgstr "Ένα εικονίδιο είναι μια μονάδα, σχεδιασμένη όπως τη σχεδιάζει το παιχνίδι στον δικό του χάρτη, στο χρώμα της γραμμής του παίκτη της στο γράφημα. Μια μονάδα που χτίζεται ακόμη είναι θαμπή. Ένα εικονίδιο δεν είναι ποτέ μικρότερο από {leastIcon} pixel, οπότε οι μικρές μονάδες φαίνονται μεγαλύτερες απ’ ό,τι είναι. Μια μονάδα με άγνωστο εικονίδιο είναι ορθογώνιο, όπως και κάθε μονάδα όσο φορτώνουν τα εικονίδια."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "An image over the whole map whose red, green, blue and alpha say where each of the four detail textures shows. It takes the place of the one coilbox draws from the heightmap."
-msgstr ""
+msgstr "Μια εικόνα για ολόκληρο τον χάρτη, που το κόκκινο, το πράσινο, το μπλε και το άλφα της λένε πού εμφανίζεται καθεμία από τις τέσσερις υφές λεπτομέρειας. Παίρνει τη θέση αυτής που σχεδιάζει το coilbox από τον χάρτη ύψους."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -13515,8 +13603,9 @@ msgstr "και {hidden} ακόμη"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
+#, fuzzy
 msgid "and {more} more"
-msgstr ""
+msgstr "και {more} ακόμη"
 
 #: src/lego/overlap.ts
 #, fuzzy
@@ -13530,8 +13619,9 @@ msgstr "και κάντε του ξανά remix για να πάρετε ένα 
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Angle"
-msgstr ""
+msgstr "Γωνία"
 
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #, fuzzy
@@ -13635,8 +13725,9 @@ msgid "Another link is still open. Answer or close it, then open this link again
 msgstr "Ένας άλλος σύνδεσμος είναι ακόμη ανοιχτός. Απαντήστε ή κλείστε τον και ανοίξτε ξανά αυτόν τον σύνδεσμο."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Another option has this key."
-msgstr ""
+msgstr "Άλλη επιλογή έχει αυτό το κλειδί."
 
 #: src/play/botName.ts
 #, fuzzy
@@ -13760,8 +13851,9 @@ msgid "Any sides"
 msgstr "Οποιεσδήποτε πλευρές"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Any size"
-msgstr ""
+msgstr "Κάθε μέγεθος"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -13902,8 +13994,9 @@ msgid "Apply a project over the options"
 msgstr "Εφαρμογή έργου πάνω από τις επιλογές"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Apply changes Symmetry from {kind} to None. What you have placed stays."
-msgstr ""
+msgstr "Η Εφαρμογή αλλάζει τη Συμμετρία από «{kind}» σε «Κανένα». Όσα έχετε τοποθετήσει μένουν."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -13916,8 +14009,9 @@ msgid "Apply saved layout {number}: {allies}"
 msgstr "Εφαρμογή αποθηκευμένης διάταξης {number}: {allies}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "Apply sets Symmetry to {is}."
-msgstr ""
+msgstr "Η Εφαρμογή ορίζει τη Συμμετρία σε: {is}."
 
 #: src/multiplayer/battle/ApplySkirmishPresetDrawer.tsx
 #, fuzzy
@@ -14052,8 +14146,9 @@ msgid "Arm lift"
 msgstr "Ανύψωση βραχίονα"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Arm wrecks"
-msgstr ""
+msgstr "Συντρίμμια Arm"
 
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
@@ -14270,8 +14365,9 @@ msgid "Asking the hub about your maps"
 msgstr "Ερώτηση στο hub για τους χάρτες σας"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Asking the hub to take the file…"
-msgstr ""
+msgstr "Αίτημα στο hub να δεχτεί το αρχείο…"
 
 #: src/content/pages/components/HubTrackOffer.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -14563,8 +14659,9 @@ msgid "Average non-spectator player skill, with the min-max range below"
 msgstr "Μέση ικανότητα παικτών χωρίς τους θεατές, με το εύρος ελάχιστου και μέγιστου από κάτω"
 
 #: src/mapconv/pages/components/MeasureToolPanel.tsx
+#, fuzzy
 msgid "Average slope"
-msgstr ""
+msgstr "Μέση κλίση"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -15059,8 +15156,9 @@ msgid "Base color"
 msgstr "Βασικό χρώμα"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Base colour"
-msgstr ""
+msgstr "Βασικό χρώμα"
 
 #: src/lego/buildingPlans.ts
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -15514,8 +15612,9 @@ msgid "Biggest first"
 msgstr "Τα μεγαλύτερα πρώτα"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Bilinear"
-msgstr ""
+msgstr "Διγραμμική"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -15533,8 +15632,9 @@ msgid "Blank"
 msgstr "Κενό"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Blank map"
-msgstr ""
+msgstr "Κενός χάρτης"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -15547,8 +15647,9 @@ msgid "Blend in (s)"
 msgstr "Ομαλή είσοδος (δευτ.)"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Blend joins"
-msgstr ""
+msgstr "Ομαλές ενώσεις"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -15563,8 +15664,9 @@ msgstr "Χρόνος μετάβασης (δευτ.)"
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Blend width"
-msgstr ""
+msgstr "Πλάτος ανάμειξης"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -15617,8 +15719,9 @@ msgid "Blocks the ground"
 msgstr "Εμποδίζει το έδαφος"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Blocks units"
-msgstr ""
+msgstr "Εμποδίζει μονάδες"
 
 #: src/i18n/frameStrings.ts
 #: src/mapconv/pages/components/ImageScatterFields.tsx
@@ -15627,12 +15730,14 @@ msgid "Blue"
 msgstr "Μπλε"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Blue absorption"
-msgstr ""
+msgstr "Απορρόφηση μπλε"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Blue channel"
-msgstr ""
+msgstr "Μπλε κανάλι"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -15697,8 +15802,9 @@ msgid "Blueprints of buildings you can put down anywhere. A blueprint has no map
 msgstr "Σχέδια κτιρίων που μπορείτε να τοποθετήσετε οπουδήποτε. Ένα σχέδιο δεν έχει χάρτη ούτε ομάδα, οπότε το ίδιο λειτουργεί σε αποστολή, σε αψιμαχία και στο παιχνίδι κάποιου άλλου."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Blur the texture"
-msgstr ""
+msgstr "Θόλωμα της υφής"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
@@ -15930,8 +16036,9 @@ msgstr "κουτί · {width} × {depth}"
 
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Box {0}"
-msgstr ""
+msgstr "Περιοχή {0}"
 
 #: src/startbox/StartBoxPresetsPopover.tsx
 #, fuzzy
@@ -16057,8 +16164,9 @@ msgid "Briefings"
 msgstr "Ενημερώσεις αποστολών"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Brightest"
-msgstr ""
+msgstr "Πιο φωτεινό"
 
 #: src/content/mapImage.ts
 #, fuzzy
@@ -16071,8 +16179,9 @@ msgid "Bring the model back"
 msgstr "Επαναφορά του μοντέλου"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Bring to front"
-msgstr ""
+msgstr "Μεταφορά μπροστά"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -16162,8 +16271,9 @@ msgid "Browse units"
 msgstr "Περιήγηση στις μονάδες"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
+#, fuzzy
 msgid "Brush radius"
-msgstr ""
+msgstr "Ακτίνα πινέλου"
 
 #: src/lego/scriptMarks.ts
 #, fuzzy
@@ -16523,8 +16633,9 @@ msgid "Builds anything"
 msgstr "Κατασκευάζει οτιδήποτε"
 
 #: src/mapconv/index.ts
+#, fuzzy
 msgid "Builds maps and takes them apart."
-msgstr ""
+msgstr "Δημιουργεί χάρτες και τους αποσυνθέτει."
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -17179,8 +17290,9 @@ msgid "Cannot follow {name}"
 msgstr "Δεν είναι δυνατό να ακολουθήσετε τον {name}"
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+#, fuzzy
 msgid "Cannot go"
-msgstr ""
+msgstr "Αδιάβατο"
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -17243,8 +17355,9 @@ msgid "Carry {name} to the next mission"
 msgstr "Μεταφορά του {name} στην επόμενη αποστολή"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Cars"
-msgstr ""
+msgstr "Αυτοκίνητα"
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -17334,8 +17447,9 @@ msgid "Challenges"
 msgstr "Προκλήσεις"
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#, fuzzy
 msgid "Chance"
-msgstr ""
+msgstr "Πιθανότητα"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -18052,8 +18166,9 @@ msgid "Choose a glow map"
 msgstr "Επιλέξτε χάρτη λάμψης"
 
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
+#, fuzzy
 msgid "Choose a grass map to see where grass grows."
-msgstr ""
+msgstr "Επιλέξτε έναν χάρτη γρασιδιού για να δείτε πού φυτρώνει γρασίδι."
 
 #: src/conquest/mapEditor/FactionForm.tsx
 #, fuzzy
@@ -18110,8 +18225,9 @@ msgid "Choose a team-colour mask"
 msgstr "Επιλέξτε μάσκα χρώματος ομάδας"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Choose a terrain tile and click the map to place it. Press Escape to stop placing. Drag a tile to move it. Drag on bare ground, or with Shift anywhere, to select several."
-msgstr ""
+msgstr "Επιλέξτε ένα πλακίδιο εδάφους και κάντε κλικ στον χάρτη για να το τοποθετήσετε. Πατήστε Escape για να σταματήσει η τοποθέτηση. Σύρετε ένα πλακίδιο για να το μετακινήσετε. Σύρετε σε γυμνό έδαφος, ή οπουδήποτε με Shift, για να επιλέξετε πολλά."
 
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
@@ -18119,8 +18235,9 @@ msgid "Choose a texture"
 msgstr "Επιλέξτε υφή"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Choose a tile to fill the map with."
-msgstr ""
+msgstr "Επιλέξτε ένα πλακίδιο για να γεμίσετε τον χάρτη."
 
 #: src/home/zones/Greeting.tsx
 #: src/i18n/frameStrings.ts
@@ -18129,8 +18246,9 @@ msgid "Choose a tool to get started."
 msgstr "Επιλέξτε ένα εργαλείο για να ξεκινήσετε."
 
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
+#, fuzzy
 msgid "Choose a type map to see the terrain types."
-msgstr ""
+msgstr "Επιλέξτε έναν χάρτη τύπων για να δείτε τους τύπους εδάφους."
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
@@ -18143,8 +18261,9 @@ msgid "Choose a widget folder"
 msgstr "Επιλέξτε φάκελο widget"
 
 #: src/mapconv/pages/components/WorldSelect.tsx
+#, fuzzy
 msgid "Choose a world"
-msgstr ""
+msgstr "Επιλέξτε κόσμο"
 
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
@@ -18157,8 +18276,9 @@ msgid "Choose an output folder first."
 msgstr "Επιλέξτε πρώτα έναν φάκελο εξόδου."
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "Choose an output folder to see its files."
-msgstr ""
+msgstr "Επιλέξτε έναν φάκελο εξόδου για να δείτε τα αρχεία του."
 
 #: src/lego/roster.ts
 #, fuzzy
@@ -18511,12 +18631,14 @@ msgid "Click the ground to add points."
 msgstr "Κάντε κλικ στο έδαφος για να προσθέσετε σημεία."
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
-msgstr ""
+msgstr "Κάντε κλικ στο έδαφος για να τοποθετήσετε ένα σημείο μετάλλου. Σύρετε ένα σημείο για να το μετακινήσετε."
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
-msgstr ""
+msgstr "Κάντε κλικ στο έδαφος για να τοποθετήσετε το αντικείμενο που επιλέξατε. Σύρετε ένα αντικείμενο για να το μετακινήσετε, ή σύρετε σε γυμνό έδαφος για να επιλέξετε πολλά."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -18524,12 +18646,14 @@ msgid "Click the ground to put one down. Escape stops placing."
 msgstr "Κάντε κλικ στο έδαφος για να τοποθετήσετε ένα. Το Escape σταματά την τοποθέτηση."
 
 #: src/mapconv/pages/components/MeasureToolPanel.tsx
+#, fuzzy
 msgid "Click the ground to set the first point."
-msgstr ""
+msgstr "Κάντε κλικ στο έδαφος για να ορίσετε το πρώτο σημείο."
 
 #: src/mapconv/pages/components/MeasureToolPanel.tsx
+#, fuzzy
 msgid "Click the ground to set the second point."
-msgstr ""
+msgstr "Κάντε κλικ στο έδαφος για να ορίσετε το δεύτερο σημείο."
 
 #: src/placement/BlueprintOnMap.tsx
 #, fuzzy
@@ -18614,8 +18738,9 @@ msgid "Click to rename or describe this checkpoint"
 msgstr "Κάντε κλικ για να μετονομάσετε ή να περιγράψετε αυτό το σημείο ελέγχου"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Click two points on the ground to see the distance and slope between them."
-msgstr ""
+msgstr "Κάντε κλικ σε δύο σημεία στο έδαφος για να δείτε την απόσταση και την κλίση μεταξύ τους."
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -18806,8 +18931,9 @@ msgid "Close tool"
 msgstr "Κλείσιμο εργαλείου"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Close up texture"
-msgstr ""
+msgstr "Υφή από κοντά"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -18815,16 +18941,19 @@ msgid "Closeness targeting weight"
 msgstr "Βάρος στόχευσης εγγύτητας"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Cloud"
-msgstr ""
+msgstr "Σύννεφο"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Cloud colour"
-msgstr ""
+msgstr "Χρώμα σύννεφων"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Cloud density"
-msgstr ""
+msgstr "Πυκνότητα σύννεφων"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
@@ -19058,8 +19187,9 @@ msgid "Coilbox could not check which fields can be written into the game's own f
 msgstr "Το Coilbox δεν μπόρεσε να ελέγξει ποια πεδία μπορούν να γραφτούν στα αρχεία του ίδιου του παιχνιδιού: {inPlaceError}"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Coilbox could not check your hub sign-in. Open the hub settings."
-msgstr ""
+msgstr "Το Coilbox δεν μπόρεσε να ελέγξει τη σύνδεσή σας στο hub. Ανοίξτε τις ρυθμίσεις του hub."
 
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -19270,8 +19400,9 @@ msgid "Coilbox did not send the room's options: {name}. {reason}."
 msgstr "Το Coilbox δεν έστειλε τις επιλογές της αίθουσας: {name}. {reason}."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Coilbox did not write these files, so what they place stays where it is. Take their metal spots, start boxes and features into the project with the tools first, and delete the files."
-msgstr ""
+msgstr "Το Coilbox δεν έγραψε αυτά τα αρχεία, οπότε ό,τι τοποθετούν μένει εκεί που είναι. Περάστε πρώτα τα σημεία μετάλλου, τις περιοχές εκκίνησης και τα αντικείμενά τους στο έργο με τα εργαλεία, και διαγράψτε τα αρχεία."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -20130,8 +20261,9 @@ msgid "Compile output streams here."
 msgstr "Η έξοδος της μεταγλώττισης εμφανίζεται εδώ."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Compile stretches the heightmap, so that its darkest point is at Min height and its brightest at Max height. Disable height clamping turns that off. Then a heightmap that does not go from black to white loses precision."
-msgstr ""
+msgstr "Η μεταγλώττιση απλώνει τον χάρτη ύψους, ώστε το πιο σκοτεινό σημείο του να βρίσκεται στο Ελάχ. ύψος και το πιο φωτεινό στο Μέγ. ύψος. Η Απενεργοποίηση περιορισμού ύψους το σταματά αυτό. Τότε ένας χάρτης ύψους που δεν πηγαίνει από το μαύρο ως το λευκό χάνει σε ακρίβεια."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -20165,8 +20297,9 @@ msgid "Compiled unit script"
 msgstr "Μεταγλωττισμένο script μονάδας"
 
 #: src/mapconv/pages/components/Help.tsx
+#, fuzzy
 msgid "Compiler option: <0>{option}</0>"
-msgstr ""
+msgstr "Επιλογή μεταγλωττιστή: <0>{option}</0>"
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -20895,8 +21028,9 @@ msgid "Copy as a build order"
 msgstr "Αντιγραφή ως σειρά κατασκευής"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Copy as SPADS commands"
-msgstr ""
+msgstr "Αντιγραφή ως εντολές SPADS"
 
 #: src/challenge/ChallengeCodeView.tsx
 #, fuzzy
@@ -20955,8 +21089,9 @@ msgid "Copy of {title}"
 msgstr "Αντίγραφο του {title}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "Copy of the map"
-msgstr ""
+msgstr "Αντίγραφο του χάρτη"
 
 #: src/play/pages/EngineLogSection.tsx
 #, fuzzy
@@ -21004,8 +21139,9 @@ msgid "Copying the output over the game is not enough on its own: the engine tri
 msgstr "Η αντιγραφή της εξόδου πάνω στο παιχνίδι δεν αρκεί από μόνη της: η μηχανή δοκιμάζει το <0>.3do</0> πριν από το <1>.s3o</1> για μονάδα της οποίας το <2>objectname</2> δεν έχει επέκταση, οπότε συνεχίζει να φορτώνει τα παλιά μοντέλα όσο υπάρχουν και τα δύο. Τα αρχικά αρχεία <3>.3do</3> πρέπει να αφαιρεθούν, και κάθε ορισμός μονάδας που γράφει <4>.3do</4> στο <5>objectname</5> του πρέπει επίσης να το αφαιρέσει."
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Core wrecks"
-msgstr ""
+msgstr "Συντρίμμια Core"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -21439,8 +21575,9 @@ msgid "Could not read the game's units: {0}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των μονάδων του παιχνιδιού: {0}"
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+#, fuzzy
 msgid "Could not read the game's units: {unitsError}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση των μονάδων του παιχνιδιού: {unitsError}"
 
 #: src/deeplink/hubReplay.ts
 #, fuzzy
@@ -21666,8 +21803,9 @@ msgid "Couldn't locate this map's archive on disk."
 msgstr "Δεν ήταν δυνατός ο εντοπισμός της αρχειοθήκης αυτού του χάρτη στον δίσκο."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η δημιουργία ξηράς αυτού του μεγέθους. Ίσως δεν υπάρχει αρκετή μνήμη. {reason}"
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -21706,16 +21844,19 @@ msgid "Couldn't save preset"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της προρρύθμισης"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Couldn't save the map's grass."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αποθήκευση του γρασιδιού του χάρτη."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Couldn't save the map's metal spots and vents."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αποθήκευση των σημείων μετάλλου και των ατμίδων του χάρτη."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Couldn't save the map's metal spots, vents and features."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αποθήκευση των σημείων μετάλλου, των ατμίδων και των αντικειμένων του χάρτη."
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -21780,12 +21921,14 @@ msgid "Cover set"
 msgstr "Ορίστηκε εξώφυλλο"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Cover the map with this tile and the others like it, under the tiles you placed."
-msgstr ""
+msgstr "Καλύπτει τον χάρτη με αυτό το πλακίδιο και τα παρόμοιά του, κάτω από τα πλακίδια που τοποθετήσατε."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Cover the map with this tile, under the tiles you placed."
-msgstr ""
+msgstr "Καλύπτει τον χάρτη με αυτό το πλακίδιο, κάτω από τα πλακίδια που τοποθετήσατε."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -21905,8 +22048,9 @@ msgid "Create folder at {standardPath}"
 msgstr "Δημιουργία φακέλου στο {standardPath}"
 
 #: src/mapconv/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Create from existing map"
-msgstr ""
+msgstr "Δημιουργία από υπάρχοντα χάρτη"
 
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
@@ -22008,14 +22152,16 @@ msgid "Critical"
 msgstr "Κρίσιμο"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Crop makes the map smaller. Anything on the ground it cuts off is lost, such as a start position, metal or trees."
-msgstr ""
+msgstr "Η Περικοπή μικραίνει τον χάρτη. Ό,τι βρίσκεται στο έδαφος που κόβει χάνεται, όπως μια θέση εκκίνησης, μέταλλο ή δέντρα."
 
 #. placeholder {0}: map.crop[0]
 #. placeholder {1}: map.crop[1]
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Crop, {0} by {1}"
-msgstr ""
+msgstr "Περικοπή, {0} επί {1}"
 
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/NewOperationPage.tsx
@@ -22155,20 +22301,24 @@ msgstr "Προσαρμοσμένες παράμετροι"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Cut a tile"
-msgstr ""
+msgstr "Αποκοπή πλακιδίου"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Cut from {mapName}"
-msgstr ""
+msgstr "Κομμένο από τον χάρτη {mapName}"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Cut from {mapName} by {author}"
-msgstr ""
+msgstr "Κομμένο από τον χάρτη {mapName}, από {author}"
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+#, fuzzy
 msgid "Cut off from the largest area"
-msgstr ""
+msgstr "Αποκομμένο από τη μεγαλύτερη έκταση"
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -22186,8 +22336,9 @@ msgid "Cutscene script"
 msgstr "Script της cutscene"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Cutting a tile needs a ground picture, a heightmap and its height range."
-msgstr ""
+msgstr "Η αποκοπή πλακιδίου χρειάζεται εικόνα εδάφους, χάρτη ύψους και το εύρος υψών του."
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -22312,8 +22463,9 @@ msgid "Dark"
 msgstr "Σκούρο"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Darkest"
-msgstr ""
+msgstr "Πιο σκοτεινό"
 
 #: src/multiplayer/ConsoleDrawer.tsx
 #, fuzzy
@@ -22509,8 +22661,9 @@ msgid "deepest column {deepest}"
 msgstr "βαθύτερη στήλη {deepest}"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#, fuzzy
 msgid "Deepest sea"
-msgstr ""
+msgstr "Πιο βαθιά θάλασσα"
 
 #: src/mapconv/newProjectChecks.ts
 #, fuzzy
@@ -22864,8 +23017,9 @@ msgid "Delete all {count} of them"
 msgstr "Διαγραφή και των {count}"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Delete all {ofOnlyType} of {onlyType}"
-msgstr ""
+msgstr "Διαγραφή και των {ofOnlyType} {onlyType}"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -23312,12 +23466,14 @@ msgid "Detail"
 msgstr "Λεπτομέρεια"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Detail distribution"
-msgstr ""
+msgstr "Κατανομή λεπτομέρειας"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Detail textures"
-msgstr ""
+msgstr "Υφές λεπτομέρειας"
 
 #: src/components/ResultCard.tsx
 #: src/content/pages/MapDetailPage.tsx
@@ -23458,8 +23614,9 @@ msgid "Direct messages"
 msgstr "Προσωπικά μηνύματα"
 
 #: src/mapconv/pages/components/SunToolPanel.tsx
+#, fuzzy
 msgid "Direction"
-msgstr ""
+msgstr "Κατεύθυνση"
 
 #: src/workshop/pages/components/DisableUnitSwitch.tsx
 #, fuzzy
@@ -23598,8 +23755,9 @@ msgid "Display name"
 msgstr "Εμφανιζόμενο όνομα"
 
 #: src/mapconv/pages/components/MeasureToolPanel.tsx
+#, fuzzy
 msgid "Distance"
-msgstr ""
+msgstr "Απόσταση"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -23637,8 +23795,9 @@ msgid "Do not ask again"
 msgstr "Να μην ερωτηθώ ξανά"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Do not write them"
-msgstr ""
+msgstr "Να μην γραφτούν"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -24127,8 +24286,9 @@ msgid "Drag a handle in the view or set a number."
 msgstr "Σύρετε μια λαβή στην προβολή ή ορίστε έναν αριθμό."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Drag a square on the map to make a tile of it. Press Escape to stop."
-msgstr ""
+msgstr "Σύρετε ένα τετράγωνο στον χάρτη για να το κάνετε πλακίδιο. Πατήστε Escape για διακοπή."
 
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
@@ -24146,8 +24306,9 @@ msgid "drag it to move it"
 msgstr "σύρετέ το για να το μετακινήσετε"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Drag left or right to turn the sun around the map, and up or down to raise or lower it."
-msgstr ""
+msgstr "Σύρετε αριστερά ή δεξιά για να στρέψετε τον ήλιο γύρω από τον χάρτη, και πάνω ή κάτω για να τον ανεβάσετε ή να τον κατεβάσετε."
 
 #: src/startbox/StartBoxControls.tsx
 #, fuzzy
@@ -24170,16 +24331,19 @@ msgid "Drag the map to move the view. Click something to select it, and drag it 
 msgstr "Σύρετε τον χάρτη για να μετακινήσετε την προβολή. Κάντε κλικ σε κάτι για να το επιλέξετε και σύρετέ το για να το μετακινήσετε. Με δεξί σύρσιμο περιστρέφεται η κάμερα."
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Drag to add features. Shift drag removes them."
-msgstr ""
+msgstr "Σύρετε για να προσθέσετε αντικείμενα. Σύρετε με Shift για να τα αφαιρέσετε."
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Drag to draw a rectangle, or press Add box and click each corner. Drag a corner to move it."
-msgstr ""
+msgstr "Σύρετε για να σχεδιάσετε ένα ορθογώνιο, ή πατήστε Προσθήκη περιοχής και κάντε κλικ σε κάθε γωνία. Σύρετε μια γωνία για να τη μετακινήσετε."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Drag to move {label}, or use the arrow keys. Home sends it to the top and End to the bottom."
-msgstr ""
+msgstr "Σύρετε για να μετακινήσετε το {label}, ή χρησιμοποιήστε τα βέλη. Το Home το στέλνει στην κορυφή και το End στο τέλος."
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -24202,8 +24366,9 @@ msgid "Drag to turn the view"
 msgstr "Σύρετε για να περιστρέψετε την προβολή"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Drag to turn the view. Drag a start position to move it."
-msgstr ""
+msgstr "Σύρετε για να στρέψετε την προβολή. Σύρετε μια θέση εκκίνησης για να τη μετακινήσετε."
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -24211,8 +24376,9 @@ msgid "Dragging a round side sets the radius."
 msgstr "Το σύρσιμο μιας στρογγυλής πλευράς ορίζει την ακτίνα."
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Dragon's teeth"
-msgstr ""
+msgstr "Δόντια του δράκου"
 
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
@@ -24620,8 +24786,9 @@ msgid "Each set bit lets this weapon intercept a weapon whose targetable has the
 msgstr "Κάθε ενεργό bit επιτρέπει σε αυτό το όπλο να αναχαιτίσει ένα όπλο του οποίου το targetable έχει ενεργό το αντίστοιχο bit."
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Each side of a Recoil map must be a multiple of 1024 pixels, or 2 map size units, so this map has to change size."
-msgstr ""
+msgstr "Κάθε πλευρά ενός χάρτη Recoil πρέπει να είναι πολλαπλάσιο των 1024 pixel, δηλαδή 2 μονάδων χάρτη, οπότε αυτός ο χάρτης πρέπει να αλλάξει μέγεθος."
 
 #: src/multiplayer/battles/createLobby.ts
 #, fuzzy
@@ -24727,12 +24894,14 @@ msgid "Edge scroll width"
 msgstr "Πλάτος άκρης κύλισης"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Edges differ by up to {apart} elmos"
-msgstr ""
+msgstr "Οι άκρες διαφέρουν έως {apart} elmos"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Edges level"
-msgstr ""
+msgstr "Άκρες στο ίδιο ύψος"
 
 #: src/campaign/index.ts
 #: src/campaign/pages/CampaignEditPage.tsx
@@ -24749,8 +24918,9 @@ msgstr "Επεξεργασία"
 #. placeholder {0}: picked.name
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Edit {0}"
-msgstr ""
+msgstr "Επεξεργασία: {0}"
 
 #: src/workshop/pages/components/ReferenceEditableCell.tsx
 #, fuzzy
@@ -25510,8 +25680,9 @@ msgid "Err"
 msgstr "Σφάλ."
 
 #: src/mapconv/pages/components/ProblemsButton.tsx
+#, fuzzy
 msgid "Error"
-msgstr ""
+msgstr "Σφάλμα"
 
 #: src/general/ErrorBoundary.tsx
 #, fuzzy
@@ -25533,8 +25704,9 @@ msgid "Estimated from ramp + duration; live metrics appear once the run is under
 msgstr "Εκτίμηση από την κλιμάκωση και τη διάρκεια. Οι ζωντανές μετρήσεις εμφανίζονται μόλις ξεκινήσει η εκτέλεση."
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Even out"
-msgstr ""
+msgstr "Εξομάλυνση"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -25820,12 +25992,14 @@ msgid "Everyone with moderator or admin access on this server."
 msgstr "Όλοι με πρόσβαση συντονιστή ή διαχειριστή σε αυτόν τον διακομιστή."
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "Everything"
-msgstr ""
+msgstr "Όλα"
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "Everything but the ground picture"
-msgstr ""
+msgstr "Όλα εκτός από την εικόνα εδάφους"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -26217,8 +26391,9 @@ msgid "Extra velocity given to the flare, along the unit's own right, up and for
 msgstr "Επιπλέον ταχύτητα που δίνεται στη φωτοβολίδα, κατά μήκος των αξόνων δεξιά, πάνω και εμπρός της ίδιας της μονάδας."
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "Extract mip levels"
-msgstr ""
+msgstr "Εξαγωγή επιπέδων mip"
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -26241,8 +26416,9 @@ msgid "Extraction depth"
 msgstr "Βάθος εξόρυξης"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Extractor radius"
-msgstr ""
+msgstr "Ακτίνα εξαγωγέα"
 
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -26500,12 +26676,14 @@ msgid "Feature"
 msgstr "Αντικείμενο χάρτη"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "Feature list"
-msgstr ""
+msgstr "Λίστα αντικειμένων"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "Feature map"
-msgstr ""
+msgstr "Χάρτης αντικειμένων"
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
@@ -26543,12 +26721,14 @@ msgid "Features file"
 msgstr "Αρχείο αντικειμένων"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Features for {name}"
-msgstr ""
+msgstr "Αντικείμενα για: {name}"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Features from"
-msgstr ""
+msgstr "Αντικείμενα από"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -26647,8 +26827,9 @@ msgid "Files"
 msgstr "Αρχεία"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Fill the map"
-msgstr ""
+msgstr "Γέμισμα του χάρτη"
 
 #: src/placement/PlacementSurface.tsx
 #, fuzzy
@@ -26823,8 +27004,9 @@ msgid "Find other accounts on this IP"
 msgstr "Εύρεση άλλων λογαριασμών σε αυτή την IP"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Finding tiles that fit…"
-msgstr ""
+msgstr "Αναζήτηση πλακιδίων που ταιριάζουν…"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -27028,8 +27210,9 @@ msgid "Fit to the game"
 msgstr "Προσαρμογή στο παιχνίδι"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Fits here"
-msgstr ""
+msgstr "Ταιριάζουν εδώ"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -27047,12 +27230,14 @@ msgid "Fix the errors in the problems list to package the map."
 msgstr "Διορθώστε τα σφάλματα στη λίστα προβλημάτων για να πακετάρετε τον χάρτη."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Fix the errors in the problems list to publish the map."
-msgstr ""
+msgstr "Διορθώστε τα σφάλματα στη λίστα προβλημάτων για να δημοσιεύσετε τον χάρτη."
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#, fuzzy
 msgid "Fix the errors in the problems list to test the map."
-msgstr ""
+msgstr "Διορθώστε τα σφάλματα στη λίστα προβλημάτων για να δοκιμάσετε τον χάρτη."
 
 #: src/profile/health.ts
 #, fuzzy
@@ -27201,8 +27386,9 @@ msgid "Flat map"
 msgstr "Επίπεδος χάρτης"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Flat steps"
-msgstr ""
+msgstr "Επίπεδα σκαλοπάτια"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27285,8 +27471,9 @@ msgid "Fog colour"
 msgstr "Χρώμα ομίχλης"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Fog end"
-msgstr ""
+msgstr "Τέλος ομίχλης"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/conquest/setup/ConquestSetupFields.tsx
@@ -27295,8 +27482,9 @@ msgid "Fog of war"
 msgstr "Ομίχλη πολέμου"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Fog start"
-msgstr ""
+msgstr "Αρχή ομίχλης"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -27324,8 +27512,9 @@ msgid "Folder name"
 msgstr "Όνομα φακέλου"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Folder of the installed game"
-msgstr ""
+msgstr "Φάκελος του εγκατεστημένου παιχνιδιού"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -27338,8 +27527,9 @@ msgid "Folders"
 msgstr "Φάκελοι"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Foliage"
-msgstr ""
+msgstr "Φυλλωσιές"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/play/FollowedPacksView.tsx
@@ -27484,12 +27674,14 @@ msgid "Footprint width"
 msgstr "Πλάτος αποτυπώματος"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Footprint X"
-msgstr ""
+msgstr "Αποτύπωμα X"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Footprint Z"
-msgstr ""
+msgstr "Αποτύπωμα Z"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -27907,8 +28099,9 @@ msgid "From games"
 msgstr "Από παιχνίδια"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "From image"
-msgstr ""
+msgstr "Από εικόνα"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -27983,12 +28176,14 @@ msgid "From the orders and messages recorded during the match."
 msgstr "Από τις εντολές και τα μηνύματα που καταγράφηκαν κατά τον αγώνα."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "from the placed features"
-msgstr ""
+msgstr "από τα τοποθετημένα αντικείμενα"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "from the placed spots"
-msgstr ""
+msgstr "από τα τοποθετημένα σημεία"
 
 #: src/content/replayEntries.ts
 #, fuzzy
@@ -28066,8 +28261,9 @@ msgid "Full motion"
 msgstr "Πλήρης κίνηση"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Full size"
-msgstr ""
+msgstr "Πλήρες μέγεθος"
 
 #: src/content/engineSettingText.ts
 #: src/general/pages/SettingsSection.tsx
@@ -28321,8 +28517,9 @@ msgid "Game running…"
 msgstr "Το παιχνίδι εκτελείται…"
 
 #: src/mapconv/pages/components/FeatureGameButton.tsx
+#, fuzzy
 msgid "Game the feature models come from: {value}"
-msgstr ""
+msgstr "Παιχνίδι από το οποίο προέρχονται τα μοντέλα αντικειμένων: {value}"
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -28507,8 +28704,9 @@ msgid "Games: {games}"
 msgstr "Παιχνίδια: {games}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "Gap"
-msgstr ""
+msgstr "Κενό"
 
 #: src/lego/bodyPlans.ts
 #, fuzzy
@@ -28531,8 +28729,9 @@ msgid "gas giant"
 msgstr "αέριος γίγαντας"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Gas plants"
-msgstr ""
+msgstr "Φυτά αερίου"
 
 #: src/content/pages/components/GatherReplaysButton.tsx
 #, fuzzy
@@ -28594,8 +28793,9 @@ msgid "Generated from seed {seed}, body plan {plan}, job {job}, size {size}."
 msgstr "Δημιουργήθηκε από seed {seed}, σχέδιο σώματος {plan}, ρόλο {job}, μέγεθος {size}."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Generated land"
-msgstr ""
+msgstr "Παραγόμενη ξηρά"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
@@ -28623,8 +28823,9 @@ msgid "generating preview…"
 msgstr "δημιουργία προεπισκόπησης…"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#, fuzzy
 msgid "Generating the land"
-msgstr ""
+msgstr "Δημιουργία της ξηράς"
 
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #, fuzzy
@@ -28739,8 +28940,9 @@ msgid "Give it a name players will see."
 msgstr "Δώστε του ένα όνομα που θα βλέπουν οι παίκτες."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Give it a new version and publish again."
-msgstr ""
+msgstr "Δώστε του νέα έκδοση και δημοσιεύστε ξανά."
 
 #: src/hub/publish.ts
 #, fuzzy
@@ -28784,8 +28986,9 @@ msgid "Give the lobby a name."
 msgstr "Δώστε όνομα στο λόμπι."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Give the map the light, sky and water that these tiles were made for."
-msgstr ""
+msgstr "Δίνει στον χάρτη το φως, τον ουρανό και το νερό για τα οποία φτιάχτηκαν αυτά τα πλακίδια."
 
 #: src/content/replaySets.ts
 #, fuzzy
@@ -28921,8 +29124,9 @@ msgstr "Γραφικά"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
+#, fuzzy
 msgid "Grass"
-msgstr ""
+msgstr "Γρασίδι"
 
 #: src/content/unitFieldNotes.ts
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -28952,12 +29156,14 @@ msgid "Green"
 msgstr "Πράσινο"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Green absorption"
-msgstr ""
+msgstr "Απορρόφηση πράσινου"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Green channel"
-msgstr ""
+msgstr "Πράσινο κανάλι"
 
 #: src/mapconv/worlds.ts
 #, fuzzy
@@ -29005,8 +29211,9 @@ msgstr "Περιβάλλον φωτισμός εδάφους"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Ground colour"
-msgstr ""
+msgstr "Χρώμα εδάφους"
 
 #: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
@@ -29032,8 +29239,9 @@ msgstr "Τριβή εδάφους"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Ground height"
-msgstr ""
+msgstr "Ύψος εδάφους"
 
 #: src/mapconv/newProjectChecks.ts
 #, fuzzy
@@ -29081,12 +29289,14 @@ msgid "Ground mark width (old name)"
 msgstr "Πλάτος ίχνους εδάφους (παλιό όνομα)"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Ground shadow density"
-msgstr ""
+msgstr "Πυκνότητα σκιάς εδάφους"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Ground specular"
-msgstr ""
+msgstr "Κατοπτρικός φωτισμός εδάφους"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -29161,13 +29371,15 @@ msgid "gun, heavy"
 msgstr "όπλο, βαρύ"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Half"
-msgstr ""
+msgstr "Μισό"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Half turn"
-msgstr ""
+msgstr "Μισή στροφή"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -29201,8 +29413,9 @@ msgid "Hard"
 msgstr "Δύσκολο"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Hardness"
-msgstr ""
+msgstr "Σκληρότητα"
 
 #: src/content/engineSettingText.ts
 #, fuzzy
@@ -29361,8 +29574,9 @@ msgid "health fraction"
 msgstr "κλάσμα πόντων ζωής"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Heaps of wreckage"
-msgstr ""
+msgstr "Σωροί συντριμμιών"
 
 #: src/multiplayer/RelayIndicator.tsx
 #, fuzzy
@@ -29433,8 +29647,9 @@ msgid "height {minHeight} → {maxHeight}"
 msgstr "ύψος {minHeight} → {maxHeight}"
 
 #: src/mapconv/pages/components/MeasureToolPanel.tsx
+#, fuzzy
 msgid "Height difference"
-msgstr ""
+msgstr "Διαφορά ύψους"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29624,8 +29839,9 @@ msgid "Hide the script"
 msgstr "Απόκρυψη του script"
 
 #: src/mapconv/pages/components/SettingsPanelButton.tsx
+#, fuzzy
 msgid "Hide the settings"
-msgstr ""
+msgstr "Απόκρυψη των ρυθμίσεων"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -29708,8 +29924,9 @@ msgid "highest"
 msgstr "υψηλότερο"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#, fuzzy
 msgid "Highest ground"
-msgstr ""
+msgstr "Ψηλότερο έδαφος"
 
 #: src/mapconv/newProjectChecks.ts
 #, fuzzy
@@ -30163,8 +30380,9 @@ msgid "Hover drift"
 msgstr "Μετατόπιση αιώρησης"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Hover speed"
-msgstr ""
+msgstr "Ταχύτητα χόβερκραφτ"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -30222,8 +30440,9 @@ msgid "How did it go?"
 msgstr "Πώς πήγε;"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "How different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike."
-msgstr ""
+msgstr "Πόσο μπορούν να διαφέρουν δύο τετράγωνα εδάφους πριν ο μεταγλωττιστής πάψει να χρησιμοποιεί ένα και για τα δύο. Στο 0 το κάνει μόνο για τετράγωνα που είναι ολόιδια."
 
 #: src/lego/pages/components/DescribeUnitForm.tsx
 #, fuzzy
@@ -30256,8 +30475,9 @@ msgid "How far it reaches. The engine clamps anything under 38, which is the lea
 msgstr "Πόσο μακριά φτάνει. Η μηχανή περιορίζει οτιδήποτε κάτω από 38, που είναι το ελάχιστο που κρατά έναν κατασκευαστή ένα επί ένα μακριά από κτίριο ένα επί ένα."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "How far the ground changes on each side of a join."
-msgstr ""
+msgstr "Πόσο μακριά αλλάζει το έδαφος σε κάθε πλευρά μιας ένωσης."
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -30415,8 +30635,9 @@ msgid "How often the trail adds a new vertex. Lower is smoother but costs more p
 msgstr "Πόσο συχνά το ίχνος προσθέτει νέα κορυφή. Χαμηλότερο είναι πιο ομαλό αλλά κοστίζει περισσότερο σε απόδοση. Χρήσιμο για πύραυλους καθοδήγησης που στρίβουν γρήγορα ώστε να αποφεύγονται τα οδοντωτά ίχνη."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "How shiny each part of the ground is, with alpha saying how tight the shine is. The 3D view does not draw it."
-msgstr ""
+msgstr "Πόσο γυαλιστερό είναι κάθε μέρος του εδάφους, με το άλφα να λέει πόσο συγκεντρωμένη είναι η λάμψη. Η προβολή 3D δεν τη σχεδιάζει."
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -30429,8 +30650,9 @@ msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file si
 msgstr "Πώς συμπιέζεται η υφή πλακιδίων <0>.smt</0> — ένας συμβιβασμός ανάμεσα σε μέγεθος αρχείου, ταχύτητα και ποιότητα:<1/>1 — καμία (μεγαλύτερο αρχείο, γρηγορότερη δημιουργία)<2/>2 — γρήγορη (συγκρίνει τα τελευταία N πλακίδια)<3/>3 — ακραία (συγκρίνει όλο τον χάρτη, μικρότερο, πολύ αργό)<4/>4 — υψηλή ποιότητα, γρήγορη (προτείνεται)"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "How the copy lies"
-msgstr ""
+msgstr "Πώς τοποθετείται το αντίγραφο"
 
 #: src/content/index.ts
 #, fuzzy
@@ -30438,8 +30660,9 @@ msgid "How the game itself looks, sounds and handles."
 msgstr "Πώς φαίνεται, ακούγεται και χειρίζεται το ίδιο το παιχνίδι."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "How the lobby shows it"
-msgstr ""
+msgstr "Πώς το δείχνει το λόμπι"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -30472,8 +30695,9 @@ msgid "How this map is played"
 msgstr "Πώς παίζεται αυτός ο χάρτης"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "How to add features"
-msgstr ""
+msgstr "Τρόπος προσθήκης αντικειμένων"
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -30730,8 +30954,9 @@ msgid "Image {0} of {1}."
 msgstr "Εικόνα {0} από {1}."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Image files"
-msgstr ""
+msgstr "Αρχεία εικόνας"
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #, fuzzy
@@ -30930,8 +31155,9 @@ msgid "Import details"
 msgstr "Λεπτομέρειες εισαγωγής"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "Import features"
-msgstr ""
+msgstr "Εισαγωγή αντικειμένων"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -31120,8 +31346,9 @@ msgid "In battle"
 msgstr "Σε μάχη"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "in elmos"
-msgstr ""
+msgstr "σε elmos"
 
 #: src/content/index.ts
 #: src/multiplayer/battle/BattleRoomHeader.tsx
@@ -31163,8 +31390,9 @@ msgid "In the file"
 msgstr "Στο αρχείο"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "In the map file"
-msgstr ""
+msgstr "Στο αρχείο χάρτη"
 
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
@@ -31224,8 +31452,9 @@ msgid "In-game time"
 msgstr "Χρόνος παιχνιδιού"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Include features"
-msgstr ""
+msgstr "Με αντικείμενα χάρτη"
 
 #: src/challenge/ChallengeShare.tsx
 #, fuzzy
@@ -31849,8 +32078,9 @@ msgid "It is deleted from every game that loads it: {0}"
 msgstr "Διαγράφεται από κάθε παιχνίδι που το φορτώνει: {0}"
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "It is deleted from the map's folder on disk."
-msgstr ""
+msgstr "Διαγράφεται από τον φάκελο του χάρτη στον δίσκο."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -32052,20 +32282,24 @@ msgid "Item"
 msgstr "Στοιχείο"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Item {n}"
-msgstr ""
+msgstr "Στοιχείο {n}"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Item {n} description"
-msgstr ""
+msgstr "Περιγραφή στοιχείου {n}"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Item {n} key"
-msgstr ""
+msgstr "Κλειδί στοιχείου {n}"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Item {n} name"
-msgstr ""
+msgstr "Όνομα στοιχείου {n}"
 
 #: src/content/pages/components/HubGamePreview.tsx
 #, fuzzy
@@ -32397,8 +32631,9 @@ msgid "kbot"
 msgstr "kbot"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Kbot speed"
-msgstr ""
+msgstr "Ταχύτητα kbot"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #: src/mapconv/pages/CompilePage.tsx
@@ -32444,12 +32679,14 @@ msgid "Keep it as {from}"
 msgstr "Διατήρηση ως {from}"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
+#, fuzzy
 msgid "Keep off metal"
-msgstr ""
+msgstr "Μακριά από μέταλλο"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
+#, fuzzy
 msgid "Keep off starts"
-msgstr ""
+msgstr "Μακριά από αφετηρίες"
 
 #: src/play/PresetPartsPicker.tsx
 #, fuzzy
@@ -32457,8 +32694,9 @@ msgid "Keep options this preset does not set"
 msgstr "Διατήρηση επιλογών που δεν ορίζει αυτή η προρρύθμιση"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
+#, fuzzy
 msgid "Keep out of water"
-msgstr ""
+msgstr "Έξω από το νερό"
 
 #: src/play/EndGameButton.tsx
 #, fuzzy
@@ -32482,8 +32720,9 @@ msgid "Keep the positions"
 msgstr "Διατήρηση των θέσεων"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Keep the symmetry"
-msgstr ""
+msgstr "Διατήρηση της συμμετρίας"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
@@ -32779,8 +33018,9 @@ msgid "Kind of event"
 msgstr "Είδος γεγονότος"
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+#, fuzzy
 msgid "Kind of unit the Passable layer shows"
-msgstr ""
+msgstr "Είδος μονάδας που δείχνει το επίπεδο Διαβατό"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -32798,8 +33038,9 @@ msgid "Knee bend"
 msgstr "Κάμψη γονάτου"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Lanczos"
-msgstr ""
+msgstr "Lanczos"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -32807,8 +33048,9 @@ msgid "Land built"
 msgstr "Η γη χτίστηκε"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#, fuzzy
 msgid "Land layout"
-msgstr ""
+msgstr "Διάταξη ξηράς"
 
 #: src/conquest/mapEditor/NewMapForm.tsx
 #, fuzzy
@@ -32869,8 +33111,9 @@ msgid "Largest area"
 msgstr "Μεγαλύτερη περιοχή"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#, fuzzy
 msgid "largest area {largest}"
-msgstr ""
+msgstr "μεγαλύτερη έκταση {largest}"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -33091,8 +33334,9 @@ msgid "lava"
 msgstr "λάβα"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Lava"
-msgstr ""
+msgstr "Λάβα"
 
 #: src/content/pages/components/MapExportButtons.tsx
 #, fuzzy
@@ -33484,8 +33728,9 @@ msgid "Lets go of a group: its units stay put and keep their owner, and the miss
 msgstr "Αφήνει ελεύθερη μια ομάδα μονάδων: οι μονάδες της μένουν στη θέση τους και κρατούν τον κάτοχό τους, και η αποστολή σταματά να τους δίνει εντολές."
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "letters, numbers and underscores"
-msgstr ""
+msgstr "λατινικά γράμματα, αριθμοί και κάτω παύλες"
 
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
@@ -33531,8 +33776,9 @@ msgid "Level ground, small"
 msgstr "Επίπεδο έδαφος, μικρό"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Level the edges"
-msgstr ""
+msgstr "Ισοπέδωση των άκρων"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -33575,8 +33821,9 @@ msgstr "Άδεια χρήσης"
 
 #. placeholder {0}: licences.join(", ")
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Licence: {0}"
-msgstr ""
+msgstr "Άδεια χρήσης: {0}"
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -33684,8 +33931,9 @@ msgid "Light"
 msgstr "Ανοιχτό"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy."
-msgstr ""
+msgstr "Το φως και οι σκιές που είναι βαμμένα στο έδαφος πέφτουν προς τη λάθος πλευρά σε ένα αντίγραφο με κατοπτρισμό ή περιστροφή."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -33693,8 +33941,9 @@ msgid "Light hit up to"
 msgstr "Ελαφρύ χτύπημα έως"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Light painted into the picture"
-msgstr ""
+msgstr "Φως βαμμένο στην εικόνα"
 
 #: src/lego/variant.ts
 #, fuzzy
@@ -33895,8 +34144,9 @@ msgid "Loading channels…"
 msgstr "Φόρτωση καναλιών…"
 
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
 msgid "Loading colour…"
-msgstr ""
+msgstr "Φόρτωση χρώματος…"
 
 #: src/campaign/pages/components/BriefingFrame.tsx
 #, fuzzy
@@ -33956,8 +34206,9 @@ msgid "Loading sides…"
 msgstr "Φόρτωση φατριών…"
 
 #: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
 msgid "Loading terrain…"
-msgstr ""
+msgstr "Φόρτωση εδάφους…"
 
 #: src/downloads/pages/components/HubEngineList.tsx
 #, fuzzy
@@ -34287,8 +34538,9 @@ msgid "long"
 msgstr "μακρύ"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Long name"
-msgstr ""
+msgstr "Πλήρες όνομα"
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/ReplaysPage.tsx
@@ -34297,8 +34549,9 @@ msgid "Longest"
 msgstr "Μεγαλύτεροι"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Longest length"
-msgstr ""
+msgstr "Μέγιστο μήκος"
 
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
@@ -34306,8 +34559,9 @@ msgid "Longest time without a kill"
 msgstr "Περισσότερος χρόνος χωρίς εξόντωση"
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#, fuzzy
 msgid "Look around alone"
-msgstr ""
+msgstr "Μόνο περιήγηση"
 
 #: src/content/pages/components/HubTrackOffer.tsx
 #, fuzzy
@@ -34502,8 +34756,9 @@ msgid "Low (1024)"
 msgstr "Χαμηλή (1024)"
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#, fuzzy
 msgid "Low alpha marks vents"
-msgstr ""
+msgstr "Το χαμηλό άλφα δείχνει ατμίδες"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #: src/placement/TerrainControls.tsx
@@ -34564,8 +34819,9 @@ msgid "Lua console"
 msgstr "Κονσόλα Lua"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "Lua files"
-msgstr ""
+msgstr "Αρχεία Lua"
 
 #: src/content/pages/components/LuaRepl.tsx
 #, fuzzy
@@ -34600,8 +34856,9 @@ msgid "Machine breaker"
 msgstr "Θραύστης μηχανών"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "Made {setNames}"
-msgstr ""
+msgstr "Δημιουργήθηκαν: {setNames}"
 
 #: src/content/mapImage.ts
 #, fuzzy
@@ -34641,8 +34898,9 @@ msgid "Make {rowLabel} follow the game"
 msgstr "{rowLabel}: τιμή του παιχνιδιού"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Make a map feature from a model file."
-msgstr ""
+msgstr "Φτιάξτε ένα αντικείμενο χάρτη από ένα αρχείο μοντέλου."
 
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
@@ -34660,8 +34918,9 @@ msgid "Make boss"
 msgstr "Ορισμός ως boss"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Make from the 3D view"
-msgstr ""
+msgstr "Δημιουργία από την προβολή 3D"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -34679,21 +34938,25 @@ msgid "Make operator"
 msgstr "Ορισμός ως χειριστή"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Make smaller"
-msgstr ""
+msgstr "Μικρότερη εικόνα"
 
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
 msgid "Make symmetric"
-msgstr ""
+msgstr "Να γίνει συμμετρικός"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "Make tiles"
-msgstr ""
+msgstr "Δημιουργία πλακιδίων"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Make tiles from Total Annihilation"
-msgstr ""
+msgstr "Δημιουργία πλακιδίων από το Total Annihilation"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -34741,13 +35004,15 @@ msgid "Making the track from the recording."
 msgstr "Δημιουργία του ίχνους από την εγγραφή."
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "Making tiles"
-msgstr ""
+msgstr "Δημιουργία πλακιδίων"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Making tiles, {percent}%"
-msgstr ""
+msgstr "Δημιουργία πλακιδίων, {percent}%"
 
 #: src/placement/BlueprintOnMap.tsx
 #: src/scenario/pages/components/ScenarioMapScene.tsx
@@ -34843,12 +35108,14 @@ msgid "Map and game missing"
 msgstr "Λείπουν ο χάρτης και το παιχνίδι"
 
 #: src/mapconv/index.ts
+#, fuzzy
 msgid "Map compiler"
-msgstr ""
+msgstr "Μεταγλωττιστής χαρτών"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Map default"
-msgstr ""
+msgstr "Προεπιλογή χάρτη"
 
 #: src/conquest/index.ts
 #, fuzzy
@@ -34914,8 +35181,9 @@ msgid "Map missing"
 msgstr "Λείπει ο χάρτης"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Map name"
-msgstr ""
+msgstr "Όνομα χάρτη"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -35024,8 +35292,9 @@ msgid "Map size"
 msgstr "Μέγεθος χάρτη"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Map size units to add"
-msgstr ""
+msgstr "Μονάδες χάρτη που θα προστεθούν"
 
 #: src/mapconv/pages/components/ProblemsButton.tsx
 #, fuzzy
@@ -35111,8 +35380,9 @@ msgstr "Το mapinfo.lua ορίζει κάτι για το οποίο προει
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Mapping projects"
-msgstr ""
+msgstr "Έργα χαρτών"
 
 #: src/general/FeatureToggles.tsx
 #: src/mapconv/index.ts
@@ -35186,8 +35456,9 @@ msgid "Mark as current"
 msgstr "Ορισμός ως τρέχουσα έκδοση"
 
 #: src/mapconv/pages/components/MarkField.tsx
+#, fuzzy
 msgid "Mark on the ground"
-msgstr ""
+msgstr "Σημάδι στο έδαφος"
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -35293,8 +35564,9 @@ msgid "Match found: {queue}"
 msgstr "Βρέθηκε αγώνας: {queue}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Match height"
-msgstr ""
+msgstr "Ίδιο ύψος"
 
 #: src/home/continue.ts
 #, fuzzy
@@ -35302,8 +35574,9 @@ msgid "Match in progress · hosted by {host}"
 msgstr "Αγώνας σε εξέλιξη · οικοδεσπότης: {host}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Match map"
-msgstr ""
+msgstr "Προσαρμογή χάρτη"
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -35488,8 +35761,9 @@ msgid "Max slope"
 msgstr "Μέγ. κλίση"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Maximum"
-msgstr ""
+msgstr "Μέγιστο"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -35502,8 +35776,9 @@ msgid "Maximum in play (old name)"
 msgstr "Μέγιστος αριθμός στο παιχνίδι (παλιό όνομα)"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Maximum metal"
-msgstr ""
+msgstr "Μέγιστο μέταλλο"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -35527,8 +35802,9 @@ msgid "Maximum water depth"
 msgstr "Μέγιστο βάθος νερού"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Maximum wind"
-msgstr ""
+msgstr "Μέγιστος άνεμος"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #, fuzzy
@@ -35748,8 +36024,9 @@ msgid "Metal map"
 msgstr "Χάρτης μετάλλου"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Metal map image"
-msgstr ""
+msgstr "Εικόνα χάρτη μετάλλου"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -35787,8 +36064,9 @@ msgid "Metal sent"
 msgstr "Μέταλλο που στάλθηκε"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Metal spots"
-msgstr ""
+msgstr "Σημεία μετάλλου"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -35856,8 +36134,9 @@ msgid "Min height ({minHeight}) is at or above max height ({maxHeight}) — the 
 msgstr "Το ελάχιστο ύψος ({minHeight}) είναι ίσο ή μεγαλύτερο από το μέγιστο ύψος ({maxHeight}) — το έδαφος θα είναι επίπεδο ή ανεστραμμένο. Ορίστε το ελάχιστο κάτω από το μέγιστο."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Min height and Max height"
-msgstr ""
+msgstr "Ελάχ. ύψος και Μέγ. ύψος"
 
 #: src/scenario/pages/components/scenarioList.ts
 #, fuzzy
@@ -35901,16 +36180,19 @@ msgid "Minimap of {mapTitle}"
 msgstr "Μικροχάρτης του {mapTitle}"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Minimap of {name}"
-msgstr ""
+msgstr "Μικροχάρτης: {name}"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Minimum"
-msgstr ""
+msgstr "Ελάχιστο"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Minimum colour"
-msgstr ""
+msgstr "Ελάχιστο χρώμα"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -35933,8 +36215,9 @@ msgid "Minimum water depth"
 msgstr "Ελάχιστο βάθος νερού"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Minimum wind"
-msgstr ""
+msgstr "Ελάχιστος άνεμος"
 
 #: src/lego/pages/components/AxisCompass.tsx
 #, fuzzy
@@ -35972,20 +36255,24 @@ msgid "Minutes before away"
 msgstr "Λεπτά πριν από την κατάσταση απουσίας"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Mip 1, half size"
-msgstr ""
+msgstr "Mip 1, μισό μέγεθος"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Mip 2, a quarter"
-msgstr ""
+msgstr "Mip 2, ένα τέταρτο"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Mip 3, an eighth"
-msgstr ""
+msgstr "Mip 3, ένα όγδοο"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Mip levels"
-msgstr ""
+msgstr "Επίπεδα mip"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -36004,8 +36291,9 @@ msgid "Mirror new pieces as you place them"
 msgstr "Κατοπτρισμός νέων τμημάτων κατά την τοποθέτηση"
 
 #: src/mapconv/pages/components/TurnButtons.tsx
+#, fuzzy
 msgid "Mirror north to south"
-msgstr ""
+msgstr "Κατοπτρισμός από βορρά προς νότο"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -36013,12 +36301,14 @@ msgid "Mirror UVs"
 msgstr "Κατοπτρισμός UV"
 
 #: src/mapconv/pages/components/TurnButtons.tsx
+#, fuzzy
 msgid "Mirror west to east"
-msgstr ""
+msgstr "Κατοπτρισμός από δύση προς ανατολή"
 
 #: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
 msgid "Mirror what I place"
-msgstr ""
+msgstr "Κατοπτρισμός όσων τοποθετώ"
 
 #: src/mapconv/symmetryText.ts
 #, fuzzy
@@ -36046,8 +36336,9 @@ msgid "Mirror: top to bottom"
 msgstr "Κατοπτρισμός: πάνω προς κάτω"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "Mirrored"
-msgstr ""
+msgstr "Κατοπτρισμένο"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -36450,12 +36741,14 @@ msgid "Move {missionTitle} up"
 msgstr "Μετακίνηση πάνω: {missionTitle}"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Move {name} down"
-msgstr ""
+msgstr "Μετακίνηση προς τα κάτω: {name}"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Move {name} up"
-msgstr ""
+msgstr "Μετακίνηση προς τα πάνω: {name}"
 
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
@@ -37014,8 +37307,9 @@ msgid "Name of a model to use for the projectile. Without one, the weapon falls 
 msgstr "Όνομα μοντέλου για το βλήμα. Χωρίς αυτό, το όπλο χρησιμοποιεί δισδιάστατα sprites."
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Name of the new set"
-msgstr ""
+msgstr "Όνομα του νέου συνόλου"
 
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 #, fuzzy
@@ -37023,12 +37317,14 @@ msgid "Name or key"
 msgstr "Όνομα ή κλειδί"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Name the map, pick where its folder goes and its texture."
-msgstr ""
+msgstr "Δώστε όνομα στον χάρτη, επιλέξτε πού θα μπει ο φάκελός του και την υφή του."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Name the map, pick where its folder goes, its size and its ground."
-msgstr ""
+msgstr "Δώστε όνομα στον χάρτη, επιλέξτε πού θα μπει ο φάκελός του, το μέγεθος και το έδαφός του."
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
@@ -37203,8 +37499,9 @@ msgid "NE-SW"
 msgstr "ΒΑ-ΝΔ"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Nearest"
-msgstr ""
+msgstr "Πλησιέστερο"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -37222,8 +37519,9 @@ msgid "Nearest whole number"
 msgstr "Πλησιέστερος ακέραιος"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Nearly fits"
-msgstr ""
+msgstr "Σχεδόν ταιριάζουν"
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #, fuzzy
@@ -37555,8 +37853,9 @@ msgid "New bot account name"
 msgstr "Νέο όνομα λογαριασμού bot"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "New box"
-msgstr ""
+msgstr "Νέα περιοχή"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
@@ -37586,12 +37885,14 @@ msgid "New content goes to"
 msgstr "Το νέο περιεχόμενο πηγαίνει σε"
 
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "New custom name"
-msgstr ""
+msgstr "Νέο προσαρμοσμένο όνομα"
 
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "New custom type"
-msgstr ""
+msgstr "Νέος προσαρμοσμένος τύπος"
 
 #: src/multiplayer/chat/UserPicker.tsx
 #, fuzzy
@@ -37619,8 +37920,9 @@ msgid "new games go here"
 msgstr "τα νέα παιχνίδια πηγαίνουν εδώ"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "New ground"
-msgstr ""
+msgstr "Νέο έδαφος"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -37686,8 +37988,9 @@ msgid "New project"
 msgstr "Νέο έργο"
 
 #: src/mapconv/pages/components/GeneratedLand.tsx
+#, fuzzy
 msgid "New random seed"
-msgstr ""
+msgstr "Νέο τυχαίο seed"
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -37725,8 +38028,9 @@ msgstr "Όνομα νέου συνόλου"
 #. placeholder {2}: units.width
 #. placeholder {3}: units.height
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "New size: {0} by {1} units. It is {2} by {3} now."
-msgstr ""
+msgstr "Νέο μέγεθος: {0} επί {1} μονάδες χάρτη. Τώρα είναι {2} επί {3}."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 #, fuzzy
@@ -38134,8 +38438,9 @@ msgid "No content folders to measure yet. Add one in <0>Content folders</0>."
 msgstr "Δεν υπάρχουν ακόμη φάκελοι περιεχομένου για μέτρηση. Προσθέστε έναν στους <0>Φακέλους περιεχομένου</0>."
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "No copy"
-msgstr ""
+msgstr "Χωρίς αντίγραφο"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -38311,12 +38616,14 @@ msgid "No engine is installed. Add one from Content before testing a unit."
 msgstr "Δεν είναι εγκατεστημένη καμία μηχανή. Προσθέστε μία από το Περιεχόμενο πριν δοκιμάσετε μια μονάδα."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "No engine is installed. Add one from Content to publish."
-msgstr ""
+msgstr "Δεν υπάρχει εγκατεστημένη μηχανή. Προσθέστε μία από το Περιεχόμενο για να δημοσιεύσετε."
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#, fuzzy
 msgid "No engine is installed. Add one from Content to test play."
-msgstr ""
+msgstr "Δεν υπάρχει εγκατεστημένη μηχανή. Προσθέστε μία από το Περιεχόμενο για να δοκιμάσετε τον χάρτη."
 
 #: src/play/pages/components/NoEngineNotice.tsx
 #, fuzzy
@@ -38451,8 +38758,9 @@ msgid "no flags"
 msgstr "χωρίς σημαίες"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "No fog"
-msgstr ""
+msgstr "Χωρίς ομίχλη"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -38493,8 +38801,9 @@ msgid "No game installed."
 msgstr "Δεν υπάρχει εγκατεστημένο παιχνίδι."
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "No game is installed, so the project is made without the map's trees and rocks."
-msgstr ""
+msgstr "Δεν υπάρχει εγκατεστημένο παιχνίδι, οπότε το έργο δημιουργείται χωρίς τα δέντρα και τους βράχους του χάρτη."
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -38502,8 +38811,9 @@ msgid "No game is installed. A unit needs one to be built on top of."
 msgstr "Δεν είναι εγκατεστημένο κανένα παιχνίδι. Μια μονάδα χρειάζεται ένα για να χτιστεί πάνω του."
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#, fuzzy
 msgid "No game is installed. Download one from Content to test play."
-msgstr ""
+msgstr "Δεν υπάρχει εγκατεστημένο παιχνίδι. Κατεβάστε ένα από το Περιεχόμενο για να δοκιμάσετε τον χάρτη."
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -39496,8 +39806,9 @@ msgid "No scripts here."
 msgstr "Κανένα script εδώ."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "No section"
-msgstr ""
+msgstr "Χωρίς ενότητα"
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -39540,8 +39851,9 @@ msgid "No sets yet."
 msgstr "Κανένα σύνολο ακόμη."
 
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "No setting matches."
-msgstr ""
+msgstr "Καμία ρύθμιση δεν ταιριάζει."
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -39735,8 +40047,9 @@ msgid "no text, so the radio panel opens on an empty message"
 msgstr "χωρίς κείμενο, οπότε ο πίνακας ασυρμάτου ανοίγει με κενό μήνυμα"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "No tiles match."
-msgstr ""
+msgstr "Κανένα πλακίδιο δεν ταιριάζει."
 
 #: src/home/zones/Greeting.tsx
 #: src/i18n/frameStrings.ts
@@ -39859,8 +40172,9 @@ msgid "No units."
 msgstr "Καμία μονάδα."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "No version of this map yet"
-msgstr ""
+msgstr "Καμία έκδοση αυτού του χάρτη ακόμη"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -40126,8 +40440,9 @@ msgid "None yet. Use Alert me on the Battles page to be told when a battle you w
 msgstr "Τίποτα ακόμη. Χρησιμοποιήστε το Ειδοποίηση στη σελίδα Μάχες για να ειδοποιείστε όταν εμφανίζεται μια μάχη που θέλετε."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "none, Lua places the features"
-msgstr ""
+msgstr "κανένα, η Lua τοποθετεί τα αντικείμενα"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -40152,8 +40467,9 @@ msgid "Normal"
 msgstr "Κανονική"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Normal map for the whole map"
-msgstr ""
+msgstr "Χάρτης κανονικών για ολόκληρο τον χάρτη"
 
 #: src/placement/preview.ts
 #: src/scenario/pages/components/mapKeyboard.ts
@@ -40177,8 +40493,9 @@ msgid "north edge"
 msgstr "βόρεια άκρη"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "North or south"
-msgstr ""
+msgstr "Βόρεια ή νότια"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
@@ -40629,8 +40946,9 @@ msgid "Not signed in. Connect to a lobby account to manage it here."
 msgstr "Δεν έχετε συνδεθεί. Συνδεθείτε σε έναν λογαριασμό λόμπι για να τον διαχειριστείτε εδώ."
 
 #: src/mapconv/pages/components/FolderResults.tsx
+#, fuzzy
 msgid "not started"
-msgstr ""
+msgstr "δεν ξεκίνησε"
 
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/conquest/pages/components/conquestFacts.ts
@@ -41010,8 +41328,9 @@ msgid "Nothing moves."
 msgstr "Δεν μετακινείται τίποτα."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Nothing of the map would be left."
-msgstr ""
+msgstr "Δεν θα έμενε τίποτα από τον χάρτη."
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -41346,8 +41665,9 @@ msgstr "αριθμός"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "Number"
-msgstr ""
+msgstr "Αριθμός"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -41809,8 +42129,9 @@ msgid "One game so far: {onlyValue} on {onlyDate}. A line needs at least two gam
 msgstr "Ένα παιχνίδι μέχρι στιγμής: {onlyValue} στις {onlyDate}. Μια γραμμή χρειάζεται τουλάχιστον δύο παιχνίδια."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "One grey texture blended over the whole ground. The engine draws it only when it is not drawing the four detail textures above."
-msgstr ""
+msgstr "Μία γκρίζα υφή που αναμειγνύεται σε όλο το έδαφος. Η μηχανή τη σχεδιάζει μόνο όταν δεν σχεδιάζει τις τέσσερις υφές λεπτομέρειας παραπάνω."
 
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
@@ -41843,12 +42164,14 @@ msgid "one team"
 msgstr "μία ομάδα"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "One unit is 512 elmos."
-msgstr ""
+msgstr "Μία μονάδα χάρτη είναι 512 elmos."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "One unit is 512 elmos. Type a minus to cut ground off, such as -2."
-msgstr ""
+msgstr "Μία μονάδα χάρτη είναι 512 elmos. Βάλτε μείον για να κόψετε έδαφος, όπως -2."
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
@@ -41922,8 +42245,9 @@ msgid "Only lower"
 msgstr "Μόνο χαμήλωμα"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Only mapinfo.lua names these pictures, so they are stretched over the new size."
-msgstr ""
+msgstr "Μόνο το mapinfo.lua αναφέρει αυτές τις εικόνες, οπότε απλώνονται στο νέο μέγεθος."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42279,8 +42603,9 @@ msgid "Open from a game"
 msgstr "Άνοιγμα από παιχνίδι"
 
 #: src/mapconv/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Open from folder"
-msgstr ""
+msgstr "Άνοιγμα από φάκελο"
 
 #: src/content/pages/components/LuaRepl.tsx
 #, fuzzy
@@ -42922,8 +43247,9 @@ msgid "Other engine fields"
 msgstr "Άλλα πεδία μηχανής"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Other ground at each side"
-msgstr ""
+msgstr "Διαφορετικό έδαφος σε κάθε πλευρά"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -42946,8 +43272,9 @@ msgid "Other starts are grouped when they are within {scale} of one another, dir
 msgstr "Οι άλλες θέσεις εκκίνησης ομαδοποιούνται όταν απέχουν έως {scale} μεταξύ τους, άμεσα ή μέσω άλλων, δηλαδή 1/32 της μικρότερης πλευράς του χάρτη και η ανάλυση των επιπέδων πυκνότητας. Καμία μέτρηση δεν δείχνει ότι αυτό ταιριάζει σε κάθε χάρτη, και μια ομάδα με μεγάλη ακτίνα μπορεί να είναι περισσότερες από μία θέσεις."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Other tiles"
-msgstr ""
+msgstr "Άλλα πλακίδια"
 
 #: src/content/techForest.ts
 #, fuzzy
@@ -43138,8 +43465,9 @@ msgid "Own fall speed"
 msgstr "Δική του ταχύτητα πτώσης"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Own file"
-msgstr ""
+msgstr "Δικό σας αρχείο"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 #, fuzzy
@@ -43228,14 +43556,16 @@ msgid "Packs this project into `!bset` lines for the game's numbered tweak slots
 msgstr "Πακετάρει αυτό το έργο σε γραμμές `!bset` για τις αριθμημένες θέσεις τροποποίησης του παιχνιδιού. Επικολλήστε κάθε γραμμή στη συνομιλία του λόμπι-στόχου, με τη σειρά, για διακομιστή που αποκρίνεται στο `!bset` (autohost βασισμένο στο SPADS)."
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Pad makes the map larger by mirroring the ground at its edges. Nothing is lost, but the map gains ground the original never had."
-msgstr ""
+msgstr "Η Επέκταση μεγαλώνει τον χάρτη, κατοπτρίζοντας το έδαφος στις άκρες του. Δεν χάνεται τίποτα, αλλά ο χάρτης αποκτά έδαφος που δεν είχε ποτέ ο αρχικός."
 
 #. placeholder {0}: map.pad[0]
 #. placeholder {1}: map.pad[1]
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Pad, {0} by {1}"
-msgstr ""
+msgstr "Επέκταση, {0} επί {1}"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -43243,8 +43573,9 @@ msgid "Page {current} of {lastPage}"
 msgstr "Σελίδα {current} από {lastPage}"
 
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
+#, fuzzy
 msgid "Paint the sea floor"
-msgstr ""
+msgstr "Βάψιμο του βυθού"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -43580,8 +43911,9 @@ msgid "Paste it into chat or Discord."
 msgstr "Επικολλήστε το στη συνομιλία ή στο Discord."
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Patches"
-msgstr ""
+msgstr "Επιθέματα"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -43589,8 +43921,9 @@ msgid "Patches need the size of the ground picture, which has not been read."
 msgstr "Τα επιθέματα χρειάζονται το μέγεθος της εικόνας εδάφους, που δεν έχει διαβαστεί."
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Patches, the top one first"
-msgstr ""
+msgstr "Επιθέματα, με το επάνω πρώτο"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -43653,8 +43986,9 @@ msgid "Payload"
 msgstr "Φορτίο"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Pebbles"
-msgstr ""
+msgstr "Βότσαλα"
 
 #: src/multiplayer/chat/emoji.ts
 #, fuzzy
@@ -43784,8 +44118,9 @@ msgid "Pick a feature, then click the map to place one. Escape stops placing."
 msgstr "Επιλέξτε ένα αντικείμενο και μετά κάντε κλικ στον χάρτη για να το τοποθετήσετε. Το Escape σταματά την τοποθέτηση."
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "Pick a folder of maps…"
-msgstr ""
+msgstr "Επιλέξτε έναν φάκελο με χάρτες…"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/blueprint/pages/components/ArrivingPack.tsx
@@ -43858,8 +44193,9 @@ msgid "Pick a texture."
 msgstr "Επιλέξτε υφή."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
-msgstr ""
+msgstr "Επιλέξτε έναν χάρτη του Total Annihilation ή του TA: Kingdoms, δώστε του όνομα και επιλέξτε πού θα μπει ο φάκελός του."
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/content/pages/components/UnitPicker.tsx
@@ -43943,8 +44279,9 @@ msgid "Pick on the map"
 msgstr "Επιλογή στον χάρτη"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Pick the folder Total Annihilation or TA: Kingdoms is installed in."
-msgstr ""
+msgstr "Επιλέξτε τον φάκελο όπου είναι εγκατεστημένο το Total Annihilation ή το TA: Kingdoms."
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 #, fuzzy
@@ -44171,8 +44508,9 @@ msgid "Placeholder amounts. Set your game's."
 msgstr "Ενδεικτικές ποσότητες. Ορίστε αυτές του παιχνιδιού σας."
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "Placement file"
-msgstr ""
+msgstr "Αρχείο τοποθέτησης"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -44236,8 +44574,9 @@ msgid "plane"
 msgstr "επίπεδο"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Plane colour"
-msgstr ""
+msgstr "Χρώμα επιφάνειας νερού"
 
 #: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
@@ -44257,8 +44596,9 @@ msgid "Planting the forest…"
 msgstr "Φύτεμα του δάσους…"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Plants"
-msgstr ""
+msgstr "Φυτά"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -44666,8 +45006,9 @@ msgid "Players without coilbox need the .sdz"
 msgstr "Οι παίκτες χωρίς coilbox χρειάζονται το .sdz"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Players: {players}"
-msgstr ""
+msgstr "Παίκτες: {players}"
 
 #: src/play/pages/components/CrashDrawer.tsx
 #, fuzzy
@@ -45382,8 +45723,9 @@ msgid "Publish"
 msgstr "Δημοσίευση"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Publish {label}"
-msgstr ""
+msgstr "Δημοσίευση: {label}"
 
 #: src/onboarding/pages/HubPage.tsx
 #, fuzzy
@@ -45401,12 +45743,14 @@ msgid "Published to the Coilbox hub."
 msgstr "Δημοσιεύτηκε στο hub του Coilbox."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Publishing stopped at {stepName}."
-msgstr ""
+msgstr "Η δημοσίευση σταμάτησε στο βήμα: {stepName}."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Publishing stopped."
-msgstr ""
+msgstr "Η δημοσίευση σταμάτησε."
 
 #: src/hub/PublishSection.tsx
 #, fuzzy
@@ -45455,8 +45799,9 @@ msgid "Put <0>VFS.Include(\"lualibs/cob_vars.lua\")</0> on the first line of <1>
 msgstr "Βάλτε το <0>VFS.Include(\"lualibs/cob_vars.lua\")</0> στην πρώτη γραμμή των <1>LuaRules/main.lua</1>, <2>LuaRules/draw.lua</2> και <3>luaui.lua</3> (ή <4>LuaUI/main.lua</4>)."
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Put a picture of your own on part of the ground. Drag it to move it, and press [ or ] to turn it."
-msgstr ""
+msgstr "Βάλτε μια δική σας εικόνα σε μέρος του εδάφους. Σύρετέ την για να τη μετακινήσετε, και πατήστε [ ή ] για να τη στρέψετε."
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -45495,8 +45840,9 @@ msgstr "Επαναφορά του όπλου του παιχνιδιού"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Put down"
-msgstr ""
+msgstr "Άφημα"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -45544,12 +45890,14 @@ msgid "Putting the buildings back leaves the queues as they are. A building reme
 msgstr "Η επαναφορά των κτιρίων αφήνει τις ουρές ως έχουν. Ένα κτίριο θυμάται ως τι σχεδιάστηκε, ενώ μια ουρά όχι, οπότε μετατρέψτε στη φατρία από την οποία προήλθαν για να τις επαναφέρετε."
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "PyMapConv feature map"
-msgstr ""
+msgstr "Χάρτης αντικειμένων PyMapConv"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "PyMapConv placement file"
-msgstr ""
+msgstr "Αρχείο τοποθέτησης PyMapConv"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -45562,8 +45910,9 @@ msgid "quadruple system, {names}"
 msgstr "τετραπλό σύστημα, {names}"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Quarter"
-msgstr ""
+msgstr "Τέταρτο"
 
 #: src/mapconv/symmetryText.ts
 #, fuzzy
@@ -45784,8 +46133,9 @@ msgid "Raise"
 msgstr "Ανύψωση"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Raise by"
-msgstr ""
+msgstr "Ανύψωση κατά"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -45793,8 +46143,9 @@ msgid "Raise or level"
 msgstr "Ανύψωση ή ισοπέδωση"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Raise or lower this tile to meet the tiles beside it."
-msgstr ""
+msgstr "Ανεβάζει ή κατεβάζει αυτό το πλακίδιο ώστε να συναντά τα διπλανά του."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -45812,8 +46163,9 @@ msgid "Raised wall"
 msgstr "Υπερυψωμένο τείχος"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Raising the version changes the name the engine knows the map by. A lobby still open on the old version will not find the new one until it is chosen again."
-msgstr ""
+msgstr "Η νεότερη έκδοση αλλάζει το όνομα με το οποίο γνωρίζει τον χάρτη η μηχανή. Ένα λόμπι που είναι ακόμη ανοιχτό με την παλιά έκδοση δεν θα βρει τη νέα μέχρι να επιλεγεί ξανά ο χάρτης."
 
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
@@ -45844,8 +46196,9 @@ msgid "Random"
 msgstr "Τυχαίο"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Random angle"
-msgstr ""
+msgstr "Τυχαία γωνία"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -46035,8 +46388,9 @@ msgid "Read a file…"
 msgstr "Ανάγνωση αρχείου…"
 
 #: src/mapconv/pages/components/SettingsNotices.tsx
+#, fuzzy
 msgid "Read again"
-msgstr ""
+msgstr "Νέα ανάγνωση"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -46405,16 +46759,19 @@ msgid "Reading the game's units…"
 msgstr "Ανάγνωση των μονάδων του παιχνιδιού…"
 
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
+#, fuzzy
 msgid "Reading the grass map…"
-msgstr ""
+msgstr "Ανάγνωση του χάρτη γρασιδιού…"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Reading the ground along the sides"
-msgstr ""
+msgstr "Ανάγνωση του εδάφους κατά μήκος των πλευρών"
 
 #: src/mapconv/pages/components/useTerrainLayerSwitches.tsx
+#, fuzzy
 msgid "Reading the heightmap…"
-msgstr ""
+msgstr "Ανάγνωση του χάρτη ύψους…"
 
 #: src/skins/HubSkinDrawer.tsx
 #, fuzzy
@@ -46422,12 +46779,14 @@ msgid "Reading the hub's listing."
 msgstr "Ανάγνωση της καταχώρισης στο hub."
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
+#, fuzzy
 msgid "Reading the image"
-msgstr ""
+msgstr "Ανάγνωση της εικόνας"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Reading the map"
-msgstr ""
+msgstr "Ανάγνωση του χάρτη"
 
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
@@ -46443,8 +46802,9 @@ msgid "Reading the map…"
 msgstr "Ανάγνωση του χάρτη…"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Reading the map's trees and rocks…"
-msgstr ""
+msgstr "Ανάγνωση των δέντρων και των βράχων του χάρτη…"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -46492,12 +46852,14 @@ msgid "Reading the slots…"
 msgstr "Ανάγνωση των θέσεων…"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Reading the tile sets…"
-msgstr ""
+msgstr "Ανάγνωση των συνόλων πλακιδίων…"
 
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
+#, fuzzy
 msgid "Reading the type map…"
-msgstr ""
+msgstr "Ανάγνωση του χάρτη τύπων…"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -46704,8 +47066,9 @@ msgid "received"
 msgstr "ελήφθη"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Receives tracks"
-msgstr ""
+msgstr "Κρατά ίχνη"
 
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
@@ -46734,8 +47097,9 @@ msgid "Reclaim speed"
 msgstr "Ταχύτητα ανάκτησης"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Reclaimable"
-msgstr ""
+msgstr "Μπορεί να ανακτηθεί"
 
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
@@ -46878,12 +47242,14 @@ msgid "Red"
 msgstr "Κόκκινο"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Red absorption"
-msgstr ""
+msgstr "Απορρόφηση κόκκινου"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Red channel"
-msgstr ""
+msgstr "Κόκκινο κανάλι"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -47399,8 +47765,9 @@ msgid "Remove {itemLabel} from queue"
 msgstr "Αφαίρεση από την ουρά: {itemLabel}"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Remove {label}"
-msgstr ""
+msgstr "Αφαίρεση: {label}"
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -47517,12 +47884,14 @@ msgid "Remove from queue"
 msgstr "Αφαίρεση από την ουρά"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Remove heightmap"
-msgstr ""
+msgstr "Αφαίρεση χάρτη ύψους"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Remove item {n}"
-msgstr ""
+msgstr "Αφαίρεση στοιχείου {n}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 #, fuzzy
@@ -47566,8 +47935,9 @@ msgid "Remove server"
 msgstr "Αφαίρεση διακομιστή"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Remove set"
-msgstr ""
+msgstr "Αφαίρεση συνόλου"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -47596,8 +47966,9 @@ msgstr "Αφαίρεση της ομάδας {team}"
 
 #. placeholder {0}: row.index
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Remove terrain type {0}"
-msgstr ""
+msgstr "Αφαίρεση τύπου εδάφους {0}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -47888,8 +48259,9 @@ msgid "Reparents {name} from the unit to {to}."
 msgstr "Αλλάζει τον γονέα του {name} από τη μονάδα σε {to}."
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "Repeated as it is"
-msgstr ""
+msgstr "Επανάληψη όπως είναι"
 
 #: src/scenario/pages/components/TriggerPanel.tsx
 #, fuzzy
@@ -47926,8 +48298,9 @@ msgid "Replace {0}?"
 msgstr "Αντικατάσταση του {0};"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Replace {name}? Maps that use it keep their own copies."
-msgstr ""
+msgstr "Αντικατάσταση του {name}; Οι χάρτες που το χρησιμοποιούν κρατούν δικά τους αντίγραφα."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -48419,8 +48792,9 @@ msgid "Resize the compile output"
 msgstr "Αλλαγή μεγέθους της εξόδου μεταγλώττισης"
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "Resize the decompile output"
-msgstr ""
+msgstr "Αλλαγή μεγέθους της εξόδου απομεταγλώττισης"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -48443,8 +48817,9 @@ msgid "Resize the player table and chat"
 msgstr "Αλλαγή μεγέθους του πίνακα παικτών και της συνομιλίας"
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "Resize the preview column"
-msgstr ""
+msgstr "Αλλαγή μεγέθους της στήλης προεπισκόπησης"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -48934,8 +49309,9 @@ msgid "Rock"
 msgstr "Βράχος"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Rocks"
-msgstr ""
+msgstr "Βράχοι"
 
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
@@ -49351,8 +49727,9 @@ msgid "Save a copy"
 msgstr "Αποθήκευση αντιγράφου"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Save a copy with alpha 0"
-msgstr ""
+msgstr "Αποθήκευση αντιγράφου με άλφα 0"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #, fuzzy
@@ -49420,8 +49797,9 @@ msgid "Save current setup"
 msgstr "Αποθήκευση τρέχουσας ρύθμισης"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Save feature"
-msgstr ""
+msgstr "Αποθήκευση αντικειμένου"
 
 #: src/content/pages/ArchiveDetailPage.tsx
 #, fuzzy
@@ -49480,8 +49858,9 @@ msgid "Save search"
 msgstr "Αποθήκευση αναζήτησης"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Save set as a zip"
-msgstr ""
+msgstr "Αποθήκευση συνόλου ως zip"
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
@@ -49539,8 +49918,9 @@ msgid "Save this battle"
 msgstr "Αποθήκευση αυτής της μάχης"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Save tile"
-msgstr ""
+msgstr "Αποθήκευση πλακιδίου"
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy
@@ -50013,12 +50393,14 @@ msgid "Scar surface-angle cutoff"
 msgstr "Όριο γωνίας επιφάνειας ουλής"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Scatter"
-msgstr ""
+msgstr "Διασπορά"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Scatter from an image"
-msgstr ""
+msgstr "Διασπορά από εικόνα"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
@@ -50193,8 +50575,9 @@ msgid "Scrub the script preview"
 msgstr "Μετακίνηση στην προεπισκόπηση του script"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Sea"
-msgstr ""
+msgstr "Θάλασσα"
 
 #: src/mapconv/worlds.ts
 #, fuzzy
@@ -50202,8 +50585,9 @@ msgid "sea and sand"
 msgstr "θάλασσα και άμμος"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
+#, fuzzy
 msgid "Sea level"
-msgstr ""
+msgstr "Στάθμη θάλασσας"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -50378,8 +50762,9 @@ msgid "Search scripts"
 msgstr "Αναζήτηση scripts"
 
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "Search settings…"
-msgstr ""
+msgstr "Αναζήτηση ρυθμίσεων…"
 
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
@@ -50407,8 +50792,9 @@ msgid "Search this log"
 msgstr "Αναζήτηση σε αυτό το αρχείο καταγραφής"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Search tiles"
-msgstr ""
+msgstr "Αναζήτηση πλακιδίων"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -50540,8 +50926,9 @@ msgid "section"
 msgstr "ενότητα"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Section"
-msgstr ""
+msgstr "Ενότητα"
 
 #: src/workshop/pages/components/CommandPalette.tsx
 #, fuzzy
@@ -50720,8 +51107,9 @@ msgid "Select a file to preview it."
 msgstr "Επιλέξτε ένα αρχείο για προεπισκόπηση."
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "Select a folder of maps"
-msgstr ""
+msgstr "Επιλογή φακέλου με χάρτες"
 
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -50731,8 +51119,9 @@ msgid "Select a game"
 msgstr "Επιλέξτε παιχνίδι"
 
 #: src/mapconv/pages/components/usePatchToolState.ts
+#, fuzzy
 msgid "Select a heightmap"
-msgstr ""
+msgstr "Επιλογή χάρτη ύψους"
 
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
@@ -50742,8 +51131,9 @@ msgid "Select a map"
 msgstr "Επιλέξτε χάρτη"
 
 #: src/mapconv/pages/components/usePatchToolState.ts
+#, fuzzy
 msgid "Select a picture"
-msgstr ""
+msgstr "Επιλογή εικόνας"
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
@@ -50839,8 +51229,9 @@ msgid "Select the Open Annihilation program"
 msgstr "Επιλέξτε το πρόγραμμα Open Annihilation"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr ""
+msgstr "Επιλέξτε Εγγραφή splats μετά την επόμενη μεταγλώττιση, αλλιώς η λεπτομέρεια εδάφους απλώνεται στο νέο μέγεθος."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -51007,8 +51398,9 @@ msgid "Send reset email"
 msgstr "Αποστολή email επαναφοράς"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Send the map's details"
-msgstr ""
+msgstr "Αποστολή των στοιχείων του χάρτη"
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -51031,8 +51423,9 @@ msgid "Send to a game"
 msgstr "Αποστολή σε παιχνίδι"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Send to back"
-msgstr ""
+msgstr "Μεταφορά πίσω"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -51122,8 +51515,9 @@ msgid "Sending pictures for the hub. Open to stop."
 msgstr "Αποστολή εικόνων για το hub. Ανοίξτε για διακοπή."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Sending the map's details to the hub…"
-msgstr ""
+msgstr "Αποστολή των στοιχείων του χάρτη στο hub…"
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -51726,8 +52120,9 @@ msgid "Share"
 msgstr "Κοινοποίηση"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Share (%)"
-msgstr ""
+msgstr "Μερίδιο (%)"
 
 #. placeholder {0}: project.name
 #: src/workshop/pages/ProjectsPage.tsx
@@ -52018,8 +52413,9 @@ msgid "Shift-click a row to select it as well, rather than instead."
 msgstr "Shift-κλικ σε μια γραμμή για να επιλεγεί επιπλέον, αντί για αντικατάσταση."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Shine map"
-msgstr ""
+msgstr "Χάρτης λάμψης"
 
 #: src/lego/movement.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -52033,8 +52429,9 @@ msgid "Ship"
 msgstr "Πλοίο"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Ship speed"
-msgstr ""
+msgstr "Ταχύτητα πλοίων"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -52052,8 +52449,9 @@ msgid "Shop"
 msgstr "Κατάστημα"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Shore"
-msgstr ""
+msgstr "Ακτή"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
@@ -52128,8 +52526,9 @@ msgid "Show {moreCount} more of {orderCount}"
 msgstr "Εμφάνιση {moreCount} ακόμη από {orderCount}"
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "Show {name} in folder"
-msgstr ""
+msgstr "Εμφάνιση στον φάκελο: {name}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -52236,8 +52635,9 @@ msgid "Show me the scratch game"
 msgstr "Εμφάνιση του πρόχειρου παιχνιδιού"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Show metal automatically"
-msgstr ""
+msgstr "Αυτόματη εμφάνιση μετάλλου"
 
 #: src/workshop/pages/components/AssetPreview.tsx
 #, fuzzy
@@ -52379,8 +52779,9 @@ msgid "Show the script"
 msgstr "Εμφάνιση του script"
 
 #: src/mapconv/pages/components/SettingsPanelButton.tsx
+#, fuzzy
 msgid "Show the settings"
-msgstr ""
+msgstr "Εμφάνιση των ρυθμίσεων"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -52499,8 +52900,9 @@ msgid "Shown over the unit"
 msgstr "Εμφανίζεται πάνω από τη μονάδα"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Shown under"
-msgstr ""
+msgstr "Εμφανίζεται στο"
 
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -52528,12 +52930,14 @@ msgid "Shrank {step}, now {size}."
 msgstr "Μίκρυνε κατά {step}, τώρα {size}."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Shrink with"
-msgstr ""
+msgstr "Μέθοδος σμίκρυνσης"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Shrubs"
-msgstr ""
+msgstr "Θάμνοι"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -52595,8 +52999,9 @@ msgid "Side panel"
 msgstr "Πλαϊνό πάνελ"
 
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
+#, fuzzy
 msgid "Side to keep"
-msgstr ""
+msgstr "Πλευρά που θα μείνει"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -52699,8 +53104,9 @@ msgid "Sign in to the hub"
 msgstr "Σύνδεση στο hub"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Sign in to the hub to publish this map."
-msgstr ""
+msgstr "Συνδεθείτε στο hub για να δημοσιεύσετε αυτόν τον χάρτη."
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #, fuzzy
@@ -52841,8 +53247,9 @@ msgid "Size {sizeText}"
 msgstr "Μέγεθος {sizeText}"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Size in elmos"
-msgstr ""
+msgstr "Μέγεθος σε elmos"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -53138,8 +53545,9 @@ msgid "Small sounds as Coilbox gets on with things."
 msgstr "Μικροί ήχοι καθώς το Coilbox κάνει τη δουλειά του."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Small textures repeated over the ground to sharpen it up close. The distribution image's red, green, blue and alpha say where each one shows. coilbox draws it from the heightmap: rock on cliffs, pebbles on slopes, ground on the flats and shore by the water. Ground is grass, sand or snow, picked from the colour of your texture. A file of your own needs a normal map in red, green and blue and brightness in alpha."
-msgstr ""
+msgstr "Μικρές υφές που επαναλαμβάνονται στο έδαφος για να το κάνουν πιο καθαρό από κοντά. Το κόκκινο, το πράσινο, το μπλε και το άλφα της εικόνας κατανομής λένε πού εμφανίζεται η καθεμία. Το coilbox τη σχεδιάζει από τον χάρτη ύψους: βράχος στους γκρεμούς, βότσαλα στις πλαγιές, έδαφος στα επίπεδα μέρη και ακτή δίπλα στο νερό. Το έδαφος είναι γρασίδι, άμμος ή χιόνι, ανάλογα με το χρώμα της υφής σας. Ένα δικό σας αρχείο χρειάζεται χάρτη κανονικών στο κόκκινο, το πράσινο και το μπλε, και φωτεινότητα στο άλφα."
 
 #: src/content/libraryMaps.ts
 #: src/content/pages/ReplaysPage.tsx
@@ -53278,8 +53686,9 @@ msgid "Some files were not installed"
 msgstr "Ορισμένα αρχεία δεν εγκαταστάθηκαν"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Some games shade a feature whose name contains {wreck} as a wreck."
-msgstr ""
+msgstr "Μερικά παιχνίδια σκιάζουν ως συντρίμμι ένα αντικείμενο που το όνομά του περιέχει {wreck}."
 
 #: src/operations/pages/components/MapsNotListed.tsx
 #, fuzzy
@@ -53502,8 +53911,9 @@ msgid "Space separated category names. Empty means anything."
 msgstr "Ονόματα κατηγοριών χωρισμένα με κενό. Κενό σημαίνει οτιδήποτε."
 
 #: src/mapconv/pages/components/ScatterFields.tsx
+#, fuzzy
 msgid "Spacing"
-msgstr ""
+msgstr "Απόσταση"
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 #, fuzzy
@@ -53566,8 +53976,9 @@ msgid "Spectators: {spectatorNames}"
 msgstr "Θεατές: {spectatorNames}"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Specular map"
-msgstr ""
+msgstr "Χάρτης κατοπτρικής ανάκλασης"
 
 #: src/content/pages/components/UnitStatsTable.tsx
 #: src/content/unitFieldNotes.ts
@@ -53651,8 +54062,9 @@ msgid "Spiral arms"
 msgstr "Σπειροειδείς βραχίονες"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Spires"
-msgstr ""
+msgstr "Βραχώδεις στήλες"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -53671,8 +54083,9 @@ msgstr "Μοίρασμα νέων παικτών"
 
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Spot {0}"
-msgstr ""
+msgstr "Σημείο {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -53740,12 +54153,14 @@ msgid "Spring model"
 msgstr "Μοντέλο Spring"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "SpringBoard model"
-msgstr ""
+msgstr "Μοντέλο SpringBoard"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "SpringBoard model.lua"
-msgstr ""
+msgstr "SpringBoard model.lua"
 
 #: src/downloads/index.ts
 #, fuzzy
@@ -53957,8 +54372,9 @@ msgstr "εκκίνηση {number}"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Start a new project"
-msgstr ""
+msgstr "Έναρξη νέου έργου"
 
 #: src/multiplayer/chat/PartySection.tsx
 #, fuzzy
@@ -54076,8 +54492,9 @@ msgid "Start editing"
 msgstr "Έναρξη επεξεργασίας"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Start from"
-msgstr ""
+msgstr "Αφετηρία"
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -54139,17 +54556,20 @@ msgstr "Ξεκινήστε να παίζετε"
 #. placeholder {1}: Math.round(p.x)
 #. placeholder {2}: Math.round(p.z)
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Start point {0}: X {1}, Z {2}"
-msgstr ""
+msgstr "Σημείο εκκίνησης {0}: X {1}, Z {2}"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Start points"
-msgstr ""
+msgstr "Σημεία εκκίνησης"
 
 #. placeholder {0}: nameOf(selected.box)
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Start points of {0}"
-msgstr ""
+msgstr "Σημεία εκκίνησης: {0}"
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #: src/content/pages/components/MapAggregate.tsx
@@ -54599,8 +55019,9 @@ msgid "Stop {eventLabel}"
 msgstr "Διακοπή: {eventLabel}"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Stop adding"
-msgstr ""
+msgstr "Τέλος προσθήκης"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -54648,8 +55069,9 @@ msgid "Stop room"
 msgstr "Διακοπή αίθουσας"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
+#, fuzzy
 msgid "Stop scattering {name}"
-msgstr ""
+msgstr "Διακοπή διασποράς: {name}"
 
 #: src/multiplayer/pages/MatchmakingPage.tsx
 #, fuzzy
@@ -54682,8 +55104,9 @@ msgid "Stop uploading"
 msgstr "Διακοπή μεταφόρτωσης"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Stop using {type}"
-msgstr ""
+msgstr "Τέλος χρήσης: {type}"
 
 #: src/direct/lan.ts
 #, fuzzy
@@ -54878,8 +55301,9 @@ msgid "Summary"
 msgstr "Περίληψη"
 
 #: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
 msgid "Sun"
-msgstr ""
+msgstr "Ήλιος"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -55079,8 +55503,9 @@ msgid "System permission"
 msgstr "Άδεια συστήματος"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "TA's own"
-msgstr ""
+msgstr "Τα δικά του TA"
 
 #: src/content/pages/components/MatchStatsChart.tsx
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
@@ -55114,8 +55539,9 @@ msgid "Tags"
 msgstr "Ετικέτες"
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "Take"
-msgstr ""
+msgstr "Εξαγωγή"
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -55163,8 +55589,9 @@ msgid "Take only the parts you want. Everything you leave unticked stays as you 
 msgstr "Πάρτε μόνο τα μέρη που θέλετε. Ό,τι αφήσετε χωρίς σημάδι μένει όπως το έχετε."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Take over mapoptions.lua"
-msgstr ""
+msgstr "Ανάληψη του mapoptions.lua"
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -55290,8 +55717,9 @@ msgid "tank"
 msgstr "άρμα"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Tank speed"
-msgstr ""
+msgstr "Ταχύτητα αρμάτων"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -55520,12 +55948,14 @@ msgid "Terrain hardness"
 msgstr "Σκληρότητα εδάφους"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Terrain is not deformable"
-msgstr ""
+msgstr "Το έδαφος δεν παραμορφώνεται"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "Terrain sections"
-msgstr ""
+msgstr "Τμήματα εδάφους"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -55599,12 +56029,14 @@ msgid "Test notification"
 msgstr "Δοκιμαστική ειδοποίηση"
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#, fuzzy
 msgid "Test play"
-msgstr ""
+msgstr "Δοκιμή χάρτη"
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#, fuzzy
 msgid "Test play options"
-msgstr ""
+msgstr "Επιλογές δοκιμής χάρτη"
 
 #. placeholder {0}: i18n._(TEST_STEP_NAME[test.step])
 #: src/mapconv/pages/CompilePage.tsx
@@ -55624,12 +56056,14 @@ msgstr "κείμενο"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "Text"
-msgstr ""
+msgstr "Κείμενο"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "Text files"
-msgstr ""
+msgstr "Αρχεία κειμένου"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 #, fuzzy
@@ -55650,8 +56084,9 @@ msgstr "Υφή"
 #. placeholder {0}: info.texture1
 #. placeholder {0}: info.texture2
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "Texture {0}"
-msgstr ""
+msgstr "Υφή {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -55893,8 +56328,9 @@ msgid "That picture is {width} by {height} pixels. A picture {width} pixels wide
 msgstr "Αυτή η εικόνα είναι {width} επί {height} pixel. Μια εικόνα πλάτους {width} pixel πρέπει να έχει ύψος {wanted} pixel για να έχει το σχήμα αυτού του χάρτη."
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "That point is outside the box."
-msgstr ""
+msgstr "Αυτό το σημείο είναι έξω από την περιοχή."
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -56035,8 +56471,9 @@ msgid "The aim point is not where shots come from. Shots leave from a weapon's b
 msgstr "Το σημείο στόχευσης δεν είναι το σημείο από το οποίο εκτοξεύονται τα βλήματα. Οι βολές ξεκινούν από τα κομμάτια κάννης και λάμψης στομίου ενός όπλου, τα οποία ορίζετε στην ενότητα «Όπλα» της καρτέλας «Παιχνίδι»."
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
+#, fuzzy
 msgid "The AIs of {gameName} could not be read."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση των AI του {gameName}."
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -56139,8 +56576,9 @@ msgid "The biggest footprint this transport will pick up."
 msgstr "Το μεγαλύτερο αποτύπωμα που θα παραλάβει αυτό το μεταφορικό."
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "The blue channel is now the grass map."
-msgstr ""
+msgstr "Το μπλε κανάλι είναι τώρα ο χάρτης γρασιδιού."
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -56274,8 +56712,9 @@ msgid "The colour the shield fades to as its charge regenerates to full."
 msgstr "Το χρώμα στο οποίο ξεθωριάζει η ασπίδα καθώς η φόρτισή της αναγεννάται πλήρως."
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "The commands could not be copied."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αντιγραφή των εντολών."
 
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
@@ -56283,8 +56722,9 @@ msgid "The Compile page starts with this choice. You can still change it there f
 msgstr "Η σελίδα Μεταγλώττιση ξεκινά με αυτή την επιλογή. Μπορείτε και πάλι να την αλλάξετε εκεί για κάθε χάρτη."
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "The compiled map is not there yet."
-msgstr ""
+msgstr "Ο μεταγλωττισμένος χάρτης δεν υπάρχει ακόμη."
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -56471,8 +56911,9 @@ msgid "The earlier track was kept."
 msgstr "Διατηρήθηκε το προηγούμενο ίχνος."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "The edges of this tile are not all at one height, so copies of it would not join."
-msgstr ""
+msgstr "Οι άκρες αυτού του πλακιδίου δεν είναι όλες στο ίδιο ύψος, οπότε τα αντίγραφά του δεν θα ενώνονταν."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56525,8 +56966,9 @@ msgid "The engine calls this a fudge factor for lining up a plane's speed and th
 msgstr "Η μηχανή το ονομάζει διορθωτικό συντελεστή για την ευθυγράμμιση της ταχύτητας ενός αεροσκάφους με την κατεύθυνση της μύτης του."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "The engine cannot load a map with two dots in a row in its name."
-msgstr ""
+msgstr "Η μηχανή δεν μπορεί να φορτώσει χάρτη με δύο συνεχόμενες τελείες στο όνομά του."
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -56554,8 +56996,9 @@ msgid "The engine did not find {folder}"
 msgstr "Η μηχανή δεν βρήκε το {folder}"
 
 #: src/mapconv/pages/components/installSteps.ts
+#, fuzzy
 msgid "The engine did not find a map in {installed}."
-msgstr ""
+msgstr "Η μηχανή δεν βρήκε χάρτη στο {installed}."
 
 #: src/multiplayer/battle/useCompatBattle.ts
 #, fuzzy
@@ -56583,8 +57026,9 @@ msgid "The engine does not declare this key. Only this game's own Lua reads it."
 msgstr "Η μηχανή δεν δηλώνει αυτό το κλειδί. Το διαβάζει μόνο η Lua του ίδιου του παιχνιδιού."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "The engine draws distant ground from smaller copies of the texture. An image here replaces one of those copies, so the ground can look different from far away. Any size works, it is scaled to fit. A level left empty is shrunk from the level above it."
-msgstr ""
+msgstr "Η μηχανή σχεδιάζει το μακρινό έδαφος από μικρότερα αντίγραφα της υφής. Μια εικόνα εδώ αντικαθιστά ένα από αυτά, ώστε το έδαφος να μπορεί να φαίνεται διαφορετικό από μακριά. Ταιριάζει κάθε μέγεθος, γιατί προσαρμόζεται. Ένα επίπεδο που μένει κενό σμικρύνεται από το επίπεδο πάνω από αυτό."
 
 #: src/workshop/pages/components/AssetPreview.tsx
 #, fuzzy
@@ -56639,12 +57083,14 @@ msgid "The engine ran out of time and was stopped."
 msgstr "Ο χρόνος της μηχανής εξαντλήθηκε και διακόπηκε."
 
 #: src/mapconv/pages/components/installSteps.ts
+#, fuzzy
 msgid "The engine reads {elsewhere} in place of {installed}. Remove one of them."
-msgstr ""
+msgstr "Η μηχανή διαβάζει το {elsewhere} στη θέση του {installed}. Αφαιρέστε ένα από τα δύο."
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "The engine runs a map's gadgets only when the map loads its gadget handler."
-msgstr ""
+msgstr "Η μηχανή εκτελεί τα gadgets ενός χάρτη μόνο όταν ο χάρτης φορτώνει τον gadget handler του."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -56833,8 +57279,9 @@ msgid "The file had several objects at its top level and a Spring model has exac
 msgstr "Το αρχείο είχε πολλά αντικείμενα στο ανώτερο επίπεδο και ένα μοντέλο Spring έχει ακριβώς ένα ριζικό τμήμα, οπότε προστέθηκε μια ρίζα για να τα κρατά. Μετονομάστε την όπως θα την καλεί το script της μονάδας."
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "The file in the map's folder is overwritten."
-msgstr ""
+msgstr "Το αρχείο στον φάκελο του χάρτη αντικαθίσταται."
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -56990,8 +57437,9 @@ msgid "The game {game} no longer carries the map this conquest is played on. A g
 msgstr "Το παιχνίδι {game} δεν περιέχει πλέον τον χάρτη στον οποίο παίζεται αυτή η Κατάκτηση. Ίσως τον αφαίρεσε μια ενημέρωση του παιχνιδιού. Η πρόοδός σας έχει αποθηκευτεί (γύρος {turn}) και συνεχίζεται αν κάποιο παιχνίδι περιέχει ξανά τον χάρτη."
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "The game already has a feature of that name."
-msgstr ""
+msgstr "Το παιχνίδι έχει ήδη αντικείμενο με αυτό το όνομα."
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -57158,8 +57606,9 @@ msgid "The game stopped unexpectedly"
 msgstr "Το παιχνίδι σταμάτησε απροσδόκητα"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "The game this map is for is not in {pickedGame}."
-msgstr ""
+msgstr "Το παιχνίδι για το οποίο είναι αυτός ο χάρτης δεν υπάρχει στο {pickedGame}."
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -57212,8 +57661,9 @@ msgid "The game's files already hold every change, so nothing was written."
 msgstr "Τα αρχεία του παιχνιδιού περιέχουν ήδη κάθε αλλαγή, οπότε δεν γράφτηκε τίποτα."
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "The game's own"
-msgstr ""
+msgstr "Τα ίδια του παιχνιδιού"
 
 #: src/scenario/pages/components/teams.ts
 #, fuzzy
@@ -57221,8 +57671,9 @@ msgid "The game's own start"
 msgstr "Η εκκίνηση του ίδιου του παιχνιδιού"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "The game's pictures of burning trees were too large, so trees will burn without flames."
-msgstr ""
+msgstr "Οι εικόνες του παιχνιδιού με δέντρα που καίγονται ήταν πολύ μεγάλες, οπότε τα δέντρα θα καίγονται χωρίς φλόγες."
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -57245,8 +57696,9 @@ msgid "The games scan failed, so there is nothing to match the filter against. u
 msgstr "Η σάρωση παιχνιδιών απέτυχε, οπότε δεν υπάρχει τίποτα για σύγκριση με το φίλτρο. Το unitsync είπε: {scanError}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "The gap must be 0 or an even number of units."
-msgstr ""
+msgstr "Το κενό πρέπει να είναι 0 ή ζυγός αριθμός μονάδων χάρτη."
 
 #: src/profile/health.ts
 #, fuzzy
@@ -57285,8 +57737,9 @@ msgstr "Ο προορισμός «{goal}» δεν είναι προσβάσιμ�
 
 #. placeholder {0}: grass.error
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
+#, fuzzy
 msgid "The grass map could not be read: {0}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση του χάρτη γρασιδιού: {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -57299,8 +57752,9 @@ msgid "the ground"
 msgstr "το έδαφος"
 
 #: src/mapconv/groundSize.ts
+#, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
-msgstr ""
+msgstr "Η εικόνα εδάφους είναι {width} × {height}px, πολύ μεγάλη για μεταγλώττιση. Πρέπει να έχει λιγότερα από {most} pixel."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -57363,12 +57817,14 @@ msgid "The heightmap of the patch {name} cannot be read: {why}"
 msgstr "Ο χάρτης ύψους του επιθέματος {name} δεν μπορεί να διαβαστεί: {why}"
 
 #: src/mapconv/tilePictures.ts
+#, fuzzy
 msgid "The heights of the tile {name} are damaged."
-msgstr ""
+msgstr "Τα ύψη του πλακιδίου {name} είναι κατεστραμμένα."
 
 #: src/mapconv/useProjectTiles.ts
+#, fuzzy
 msgid "The heights of the tile {tile} from {set} are damaged. Delete it or place it again."
-msgstr ""
+msgstr "Τα ύψη του πλακιδίου {tile} από το {set} είναι κατεστραμμένα. Διαγράψτε το ή τοποθετήστε το ξανά."
 
 #: src/profile/health.ts
 #, fuzzy
@@ -57461,8 +57917,9 @@ msgid "The hub already has {label}"
 msgstr "Το hub έχει ήδη το {label}"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "The hub already has {mapName}"
-msgstr ""
+msgstr "Το hub έχει ήδη τον χάρτη {mapName}"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -57945,8 +58402,9 @@ msgid "the installed games"
 msgstr "τα εγκατεστημένα παιχνίδια"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "The installed games could not be read, so the project is made without the map's trees and rocks."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση των εγκατεστημένων παιχνιδιών, οπότε το έργο δημιουργείται χωρίς τα δέντρα και τους βράχους του χάρτη."
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -57991,8 +58449,9 @@ msgid "The land of this map could not be built. {terrainError}"
 msgstr "Δεν ήταν δυνατή η δημιουργία του εδάφους αυτού του χάρτη. {terrainError}"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "The last 32 pixels on the right and 128 at the bottom, which the original game never showed, are not kept either way."
-msgstr ""
+msgstr "Τα τελευταία 32 pixel δεξιά και 128 κάτω, που το αρχικό παιχνίδι δεν έδειχνε ποτέ, δεν διατηρούνται σε καμία περίπτωση."
 
 #: src/content/pages/components/WatchWithRewindButton.tsx
 #, fuzzy
@@ -58056,12 +58515,14 @@ msgid "The library holds no other weapon."
 msgstr "Η βιβλιοθήκη δεν έχει άλλο όπλο."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "The light painted in some of these tiles now comes from the wrong side."
-msgstr ""
+msgstr "Το φως που είναι βαμμένο σε μερικά από αυτά τα πλακίδια έρχεται τώρα από τη λάθος πλευρά."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "The light painted in this tile now comes from the wrong side."
-msgstr ""
+msgstr "Το φως που είναι βαμμένο σε αυτό το πλακίδιο έρχεται τώρα από τη λάθος πλευρά."
 
 #: src/multiplayer/invite/InviteLinkHost.tsx
 #, fuzzy
@@ -58246,8 +58707,9 @@ msgid "The map has no output name, so it cannot be compiled."
 msgstr "Ο χάρτης δεν έχει όνομα εξόδου, οπότε δεν μπορεί να μεταγλωττιστεί."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "The map has no room for the selected tiles turned this way."
-msgstr ""
+msgstr "Ο χάρτης δεν έχει χώρο για τα επιλεγμένα πλακίδια στραμμένα έτσι."
 
 #: src/runlite/mapRun.ts
 #, fuzzy
@@ -58262,8 +58724,9 @@ msgstr "Ο χάρτης δεν έχει έκδοση."
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "The map is {0} by {1} units."
-msgstr ""
+msgstr "Ο χάρτης είναι {0} επί {1} μονάδες χάρτη."
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
@@ -58276,12 +58739,14 @@ msgid "The map is not installed."
 msgstr "Ο χάρτης δεν είναι εγκατεστημένος."
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "The map keeps its own trees and rocks."
-msgstr ""
+msgstr "Ο χάρτης κρατά τα δικά του δέντρα και βράχους."
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "The map keeps the other kinds as they are."
-msgstr ""
+msgstr "Ο χάρτης κρατά τα άλλα είδη όπως είναι."
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -58329,12 +58794,14 @@ msgid "The map was saved, but the conquest was not started. {reason}"
 msgstr "Ο χάρτης αποθηκεύτηκε, αλλά η Κατάκτηση δεν ξεκίνησε. {reason}"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "The map will need {gameName} to show these features."
-msgstr ""
+msgstr "Ο χάρτης θα χρειάζεται το {gameName} για να δείχνει αυτά τα αντικείμενα."
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "The map would have {teams} start positions. The engine reads no more than {MOST_TEAMS}."
-msgstr ""
+msgstr "Ο χάρτης θα είχε {teams} θέσεις εκκίνησης. Η μηχανή δεν διαβάζει πάνω από {MOST_TEAMS}."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58342,12 +58809,14 @@ msgid "The map's colour is still loading. Try again."
 msgstr "Το χρώμα του χάρτη φορτώνεται ακόμη. Δοκιμάστε ξανά."
 
 #: src/mapconv/pages/components/MapSize.tsx
+#, fuzzy
 msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
-msgstr ""
+msgstr "Η εικόνα εδάφους του χάρτη είναι {acrossText} επί {downText} pixel, που χωρίς συμπίεση πιάνει {gigabytes} GB μνήμης."
 
 #: src/mapconv/pages/components/ScatterFields.tsx
+#, fuzzy
 msgid "The map's heights are not known. Set the heightmap and its height range, or clear Max slope and turn Keep out of water off."
-msgstr ""
+msgstr "Τα ύψη του χάρτη δεν είναι γνωστά. Ορίστε τον χάρτη ύψους και το εύρος υψών του, ή καθαρίστε τη Μέγ. κλίση και απενεργοποιήστε το Έξω από το νερό."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58365,12 +58834,14 @@ msgid "The map's mapinfo.lua has not been read."
 msgstr "Το mapinfo.lua του χάρτη δεν έχει διαβαστεί."
 
 #: src/mapconv/pages/components/SettingsNotices.tsx
+#, fuzzy
 msgid "The map's settings could not be read, so the map info fields start empty."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων του χάρτη, οπότε τα πεδία πληροφοριών χάρτη ξεκινούν κενά."
 
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#, fuzzy
 msgid "The map's settings could not be read."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεων του χάρτη."
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -58476,8 +58947,9 @@ msgid "The minimap could not be read: {failure}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του μικροχάρτη: {failure}"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "The minimap field is emptied. Compile then draws a minimap from the ground, or you can make one from the 3D view."
-msgstr ""
+msgstr "Το πεδίο μικροχάρτη αδειάζει. Η μεταγλώττιση σχεδιάζει τότε έναν μικροχάρτη από το έδαφος, ή μπορείτε να φτιάξετε έναν από την προβολή 3D."
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -58500,8 +58972,9 @@ msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
 msgstr "Ο μικροχάρτης είναι {width} × {height}px. Πρέπει να είναι 1024 × 1024."
 
 #: src/mapconv/pages/DecompilePage.tsx
+#, fuzzy
 msgid "The minimap only"
-msgstr ""
+msgstr "Μόνο ο μικροχάρτης"
 
 #: src/downloads/failureReason.ts
 #, fuzzy
@@ -58680,8 +59153,9 @@ msgid "The new copy of {title} is saved with your progress. The old copy was kep
 msgstr "Το νέο αντίγραφο του {title} αποθηκεύτηκε με την πρόοδό σας. Το παλιό αντίγραφο κρατήθηκε επειδή το νέο δεν υπήρχε στη λίστα εκστρατειών όταν διαβάστηκε."
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
-msgstr ""
+msgstr "Ο νέος χάρτης δεν είναι συμμετρικός. Η Εφαρμογή αλλάζει τη Συμμετρία από «{was}» σε «Κανένα»."
 
 #: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
@@ -58852,12 +59326,14 @@ msgid "The picture of the patch {name} cannot be read: {why}"
 msgstr "Η εικόνα του επιθέματος {name} δεν μπορεί να διαβαστεί: {why}"
 
 #: src/mapconv/tilePictures.ts
+#, fuzzy
 msgid "The picture of the tile {name} is damaged."
-msgstr ""
+msgstr "Η εικόνα του πλακιδίου {name} είναι κατεστραμμένη."
 
 #: src/mapconv/useProjectTiles.ts
+#, fuzzy
 msgid "The picture of the tile {tile} from {set} is damaged. Delete it or place it again."
-msgstr ""
+msgstr "Η εικόνα του πλακιδίου {tile} από το {set} είναι κατεστραμμένη. Διαγράψτε το ή τοποθετήστε το ξανά."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -58865,8 +59341,9 @@ msgid "The picture under unitpics/. With none, the engine looks for one named af
 msgstr "Η εικόνα στο unitpics/. Αν δεν υπάρχει, η μηχανή αναζητά μία με το όνομα της μονάδας."
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "The piece in 3D"
-msgstr ""
+msgstr "Το κομμάτι σε 3D"
 
 #: src/lego/balance.ts
 #, fuzzy
@@ -58950,12 +59427,14 @@ msgid "The project already has an effect called {0}."
 msgstr "Το έργο έχει ήδη εφέ με όνομα {0}."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "The project has no copy of a selected tile, so its size is not known."
-msgstr ""
+msgstr "Το έργο δεν έχει αντίγραφο ενός επιλεγμένου πλακιδίου, οπότε το μέγεθός του δεν είναι γνωστό."
 
 #: src/mapconv/useProjectTiles.ts
+#, fuzzy
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
-msgstr ""
+msgstr "Το έργο δεν έχει αντίγραφο του πλακιδίου {tile} από το {set}. Διαγράψτε το ή τοποθετήστε το ξανά."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -59709,16 +60188,19 @@ msgid "The texture is in a file the game did not start with, so relaunch to see 
 msgstr "Η υφή βρίσκεται σε αρχείο που δεν είχε το παιχνίδι στην εκκίνηση, οπότε κάντε επανεκκίνηση για να τη δείτε."
 
 #: src/mapconv/useProjectTiles.ts
+#, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
-msgstr ""
+msgstr "Το πλακίδιο {tile} από το {set} δεν μπορεί να χρησιμοποιηθεί: {why}"
 
 #: src/mapconv/useProjectTiles.ts
+#, fuzzy
 msgid "The tile {tile} from {set} is missing its heights. Delete it or place it again."
-msgstr ""
+msgstr "Από το πλακίδιο {tile} του {set} λείπουν τα ύψη. Διαγράψτε το ή τοποθετήστε το ξανά."
 
 #: src/mapconv/useProjectTiles.ts
+#, fuzzy
 msgid "The tile {tile} from {set} is missing its picture. Delete it or place it again."
-msgstr ""
+msgstr "Από το πλακίδιο {tile} του {set} λείπει η εικόνα. Διαγράψτε το ή τοποθετήστε το ξανά."
 
 #: src/multiplayer/battles/hostBattle.ts
 #, fuzzy
@@ -59828,8 +60310,9 @@ msgstr "Το έναυσμα στο οποίο βρισκόσασταν δεν υ
 
 #. placeholder {0}: types.error
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
+#, fuzzy
 msgid "The type map could not be read: {0}"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση του χάρτη τύπων: {0}"
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -60132,8 +60615,9 @@ msgid "The widgets you have added to your games."
 msgstr "Τα widgets που έχετε προσθέσει στα παιχνίδια σας."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "The width and the height must each be an even number of units."
-msgstr ""
+msgstr "Το πλάτος και το ύψος πρέπει να είναι το καθένα ζυγός αριθμός μονάδων χάρτη."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -60212,8 +60696,9 @@ msgid "There are no blueprints in this file that coilbox can read."
 msgstr "Δεν υπάρχουν σχέδια σε αυτό το αρχείο που να μπορεί να διαβάσει το coilbox."
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "There are no Total Annihilation or TA: Kingdoms maps in {folder}."
-msgstr ""
+msgstr "Δεν υπάρχουν χάρτες του Total Annihilation ή του TA: Kingdoms στο {folder}."
 
 #: src/multiplayer/admin/BansSection.tsx
 #, fuzzy
@@ -60360,8 +60845,9 @@ msgid "These files will be public. Anyone can download them from the hub's mirro
 msgstr "Αυτά τα αρχεία θα γίνουν δημόσια. Οποιοσδήποτε μπορεί να τα κατεβάσει από τους καθρέφτες του hub."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "These go with the ground that is cut off:"
-msgstr ""
+msgstr "Αυτά φεύγουν μαζί με το έδαφος που κόβεται:"
 
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #, fuzzy
@@ -60374,8 +60860,9 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr "Αυτοί οι αγώνες δεν έχουν όλοι την ίδια διάταξη, οπότε οι θέσεις δεν χωρίζονται εδώ ανά ομάδα και το ιστορικό μιας θέσης δεν λαμβάνει υπόψη την ομάδα στην οποία ήταν. Επιλέξτε μια διάταξη παραπάνω για να τις χωρίσετε."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "These scripts are not changed. Look for places on the map in them."
-msgstr ""
+msgstr "Αυτά τα scripts δεν αλλάζουν. Αναζητήστε μέσα τους σημεία του χάρτη."
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -60900,8 +61387,9 @@ msgid "This file's savedBlueprints is not a list of blueprints."
 msgstr "Το savedBlueprints αυτού του αρχείου δεν είναι λίστα σχεδίων."
 
 #: src/mapconv/outputFolder.ts
+#, fuzzy
 msgid "This folder is not there. It may have been deleted, or be on a drive that is not connected."
-msgstr ""
+msgstr "Αυτός ο φάκελος δεν υπάρχει. Ίσως διαγράφηκε ή βρίσκεται σε δίσκο που δεν είναι συνδεδεμένος."
 
 #: src/runlite/pages/components/ImportChallengeForm.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
@@ -61095,12 +61583,14 @@ msgid "This is a remix. The result it recorded belongs to the original match, so
 msgstr "Αυτό είναι remix. Το αποτέλεσμα που κατέγραψε ανήκει στον αρχικό αγώνα, οπότε δεν υπάρχει κάτι με το οποίο να ελεγχθεί μια αναπαραγωγή του. Αναλύστε το αρχικό."
 
 #: src/mapconv/outputFolder.ts
+#, fuzzy
 msgid "This is also the folder of {names}. There is one mapinfo.lua and one set of start boxes, metal layout and features Lua in it, so the map written last replaces them. A map with the same output name is replaced too."
-msgstr ""
+msgstr "Αυτός είναι και ο φάκελος για: {names}. Περιέχει ένα mapinfo.lua και ένα σύνολο περιοχών εκκίνησης, διάταξης μετάλλου και Lua αντικειμένων, οπότε τα αντικαθιστά ο χάρτης που γράφεται τελευταίος. Αντικαθίσταται και ένας χάρτης με το ίδιο όνομα εξόδου."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bit."
-msgstr ""
+msgstr "Αυτή είναι εικόνα 8 bit, οπότε το έδαφος θα δείχνει σκαλοπάτια. Εξαγάγετέ την ως 16 bit."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -61108,8 +61598,9 @@ msgid "This is not an http or https address."
 msgstr "Αυτή δεν είναι διεύθυνση http ή https."
 
 #: src/mapconv/outputFolder.ts
+#, fuzzy
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
-msgstr ""
+msgstr "Αυτός είναι ο φάκελος του έργου χάρτη {replaces}. Η Μεταγλώττιση βάζει τις ρυθμίσεις αυτής της σελίδας στη θέση όσων είχαν κρατηθεί για αυτό. Ό,τι τοποθετείτε στον χάρτη αποθηκεύεται αμέσως σε εκείνο το έργο."
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -61246,12 +61737,14 @@ msgid "This map ({0})"
 msgstr "Αυτός ο χάρτης ({0})"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "This map already has a feature of that name."
-msgstr ""
+msgstr "Αυτός ο χάρτης έχει ήδη αντικείμενο με αυτό το όνομα."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "This map belongs to another account on the hub, so its name must change."
-msgstr ""
+msgstr "Αυτός ο χάρτης ανήκει σε άλλον λογαριασμό στο hub, οπότε πρέπει να αλλάξει το όνομά του."
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
@@ -61269,12 +61762,14 @@ msgid "This map could not be read."
 msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του χάρτη."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "This map has its own mapoptions.lua, shown read only. Taking it over rewrites it, and the comments and code in it are lost."
-msgstr ""
+msgstr "Αυτός ο χάρτης έχει δικό του mapoptions.lua, που εμφανίζεται μόνο για ανάγνωση. Η ανάληψή του το ξαναγράφει, και τα σχόλια και ο κώδικάς του χάνονται."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "This map has no options."
-msgstr ""
+msgstr "Αυτός ο χάρτης δεν έχει επιλογές."
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy
@@ -61292,12 +61787,14 @@ msgid "This map is not installed."
 msgstr "Αυτός ο χάρτης δεν είναι εγκατεστημένος."
 
 #: src/mapconv/pages/components/MapSize.tsx
+#, fuzzy
 msgid "This map is too large for Metal Factions, which runs out of memory while loading it."
-msgstr ""
+msgstr "Αυτός ο χάρτης είναι πολύ μεγάλος για το Metal Factions, που ξεμένει από μνήμη όσο τον φορτώνει."
 
 #: src/mapconv/pages/components/MapSize.tsx
+#, fuzzy
 msgid "This map is too large to compile. Its width times its height must be less than {most}."
-msgstr ""
+msgstr "Αυτός ο χάρτης είναι πολύ μεγάλος για μεταγλώττιση. Το πλάτος του επί το ύψος του πρέπει να είναι κάτω από {most}."
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -61305,12 +61802,14 @@ msgid "This map leaves {blankCount} of its battles for coilbox to choose, and th
 msgstr "Αυτός ο χάρτης αφήνει {blankCount} από τις μάχες του να τις επιλέξει το coilbox, και δεν υπάρχουν εγκατεστημένοι χάρτες για επιλογή. Εγκαταστήστε τουλάχιστον έναν χάρτη στο Περιεχόμενο > Χάρτες και ανοίξτε τον ξανά."
 
 #: src/mapconv/pages/components/MapSize.tsx
+#, fuzzy
 msgid "This map may run out of memory while it is compiled or played."
-msgstr ""
+msgstr "Αυτός ο χάρτης μπορεί να ξεμείνει από μνήμη όσο μεταγλωττίζεται ή παίζεται."
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "This map names its own detail textures ({own}), so they are kept."
-msgstr ""
+msgstr "Αυτός ο χάρτης ορίζει δικές του υφές λεπτομέρειας ({own}), οπότε διατηρούνται."
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy
@@ -61563,8 +62062,9 @@ msgstr "Αυτή η βιβλιοθήκη εξαρτημάτων δεν έχει 
 #. placeholder {0}: picture.width
 #. placeholder {1}: picture.height
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "This picture is {0} by {1} pixels. Check it is the vent mark you meant to pick."
-msgstr ""
+msgstr "Αυτή η εικόνα είναι {0} επί {1} pixel. Ελέγξτε ότι είναι το σημάδι ατμίδας που θέλατε να επιλέξετε."
 
 #: src/mapconv/newProjectChecks.ts
 #, fuzzy
@@ -61587,8 +62087,9 @@ msgid "This piece does not say which game it is from."
 msgstr "Αυτό το τμήμα δεν λέει από ποιο παιχνίδι είναι."
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "This piece has holes in its ground. The tile will be solid there."
-msgstr ""
+msgstr "Αυτό το κομμάτι έχει τρύπες στο έδαφός του. Εκεί το πλακίδιο θα είναι συμπαγές."
 
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -62160,8 +62661,9 @@ msgid "This texture has no alpha channel, and that is where the model keeps its 
 msgstr "Αυτή η υφή δεν έχει κανάλι alpha, όπου το μοντέλο κρατά τη μάσκα χρώματος ομάδας, οπότε η μονάδα σχεδιάζεται χωρίς σημάνσεις. Το Coilbox την αποθήκευσε πριν αρχίσει να διατηρεί το alpha. Δεν υπάρχει αρχείο για επανάγνωση, επειδή προήλθε από συμπιεσμένη αρχειοθήκη, οπότε η μάσκα επανέρχεται με νέα εισαγωγή της μονάδας."
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+#, fuzzy
 msgid "This texture has no alpha channel, so the game paints all of it in the team colour and the feature looks near black."
-msgstr ""
+msgstr "Αυτή η υφή δεν έχει κανάλι άλφα, οπότε το παιχνίδι τη βάφει ολόκληρη στο χρώμα της ομάδας και το αντικείμενο φαίνεται σχεδόν μαύρο."
 
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
@@ -62553,25 +63055,30 @@ msgstr "Βαθμίδες"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Tile set"
-msgstr ""
+msgstr "Σύνολο πλακιδίων"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Tile set options"
-msgstr ""
+msgstr "Επιλογές συνόλου πλακιδίων"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Tile sets"
-msgstr ""
+msgstr "Σύνολα πλακιδίων"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#, fuzzy
 msgid "Tile size"
-msgstr ""
+msgstr "Μέγεθος πλακιδίου"
 
 #: src/mapconv/pages/components/mapTools.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Tiles"
-msgstr ""
+msgstr "Πλακίδια"
 
 #. placeholder {0}: authorHeights.error
 #: src/mapconv/pages/CompilePage.tsx
@@ -62849,20 +63356,24 @@ msgid "Total"
 msgstr "Σύνολο"
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "Total {total}"
-msgstr ""
+msgstr "Σύνολο {total}"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
+#, fuzzy
 msgid "Total Annihilation archives"
-msgstr ""
+msgstr "Αρχειοθήκες Total Annihilation"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Total Annihilation or TA: Kingdoms folder"
-msgstr ""
+msgstr "Φάκελος Total Annihilation ή TA: Kingdoms"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
+#, fuzzy
 msgid "Total Annihilation or TA: Kingdoms map"
-msgstr ""
+msgstr "Χάρτης Total Annihilation ή TA: Kingdoms"
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
@@ -63061,12 +63572,14 @@ msgid "Treat this file as coilbox's"
 msgstr "Χειρισμός αυτού του αρχείου ως αρχείου του coilbox"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Trees"
-msgstr ""
+msgstr "Δέντρα"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "Trees and rocks"
-msgstr ""
+msgstr "Δέντρα και βράχοι"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -63297,12 +63810,14 @@ msgid "Turn all off"
 msgstr "Απενεργοποίηση όλων"
 
 #: src/mapconv/pages/components/TurnButtons.tsx
+#, fuzzy
 msgid "Turn anticlockwise"
-msgstr ""
+msgstr "Περιστροφή αριστερόστροφα"
 
 #: src/mapconv/pages/components/TurnButtons.tsx
+#, fuzzy
 msgid "Turn clockwise"
-msgstr ""
+msgstr "Περιστροφή δεξιόστροφα"
 
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
@@ -63381,16 +63896,19 @@ msgid "turn speed per elmo a frame of flying speed"
 msgstr "ταχύτητα στροφής ανά elmo ανά καρέ ταχύτητας πτήσης"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Turn the next tile"
-msgstr ""
+msgstr "Περιστροφή του επόμενου πλακιδίου"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#, fuzzy
 msgid "Turn the selected patch"
-msgstr ""
+msgstr "Περιστροφή του επιλεγμένου επιθέματος"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Turn the selected tiles"
-msgstr ""
+msgstr "Περιστροφή των επιλεγμένων πλακιδίων"
 
 #: src/lego/pages/components/JointLimitFields.tsx
 #, fuzzy
@@ -63587,8 +64105,9 @@ msgid "Two wheels on one side are the same distance front to back, so which axle
 msgstr "Δύο τροχοί στην ίδια πλευρά βρίσκονται στην ίδια απόσταση από μπροστά προς τα πίσω, οπότε δεν είναι γνωστό σε ποιον άξονα ανήκει ο καθένας και δεν προτείνεται σχέδιο."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#, fuzzy
 msgid "Type"
-msgstr ""
+msgstr "Τύπος"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -63616,8 +64135,9 @@ msgid "Type and press Enter"
 msgstr "Πληκτρολογήστε και πατήστε Enter"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Type index"
-msgstr ""
+msgstr "Δείκτης τύπου"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
@@ -63626,8 +64146,9 @@ msgid "Type map"
 msgstr "Χάρτης τύπων"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Type whole numbers."
-msgstr ""
+msgstr "Πληκτρολογήστε ακέραιους αριθμούς."
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -63635,12 +64156,14 @@ msgid "Type your message..."
 msgstr "Γράψτε το μήνυμά σας..."
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Types placed"
-msgstr ""
+msgstr "Τύποι που τοποθετήθηκαν"
 
 #: src/mapconv/pages/components/ScatterFields.tsx
+#, fuzzy
 msgid "Types to scatter"
-msgstr ""
+msgstr "Τύποι για διασπορά"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -63968,8 +64491,9 @@ msgid "unit {place}"
 msgstr "μονάδα {place}"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Unit ambient"
-msgstr ""
+msgstr "Περιβάλλον φωτισμός μονάδων"
 
 #: src/content/storageLabels.ts
 #, fuzzy
@@ -64042,8 +64566,9 @@ msgid "Unit details"
 msgstr "Λεπτομέρειες μονάδας"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Unit diffuse"
-msgstr ""
+msgstr "Διάχυτος φωτισμός μονάδων"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -64126,12 +64651,14 @@ msgid "Unit script source"
 msgstr "Πηγαίος κώδικας script μονάδας"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Unit shadow density"
-msgstr ""
+msgstr "Πυκνότητα σκιάς μονάδων"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Unit specular"
-msgstr ""
+msgstr "Κατοπτρικός φωτισμός μονάδων"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -64198,8 +64725,9 @@ msgstr "Όγκος μονάδας"
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #: src/mapconv/pages/components/MapSize.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "units"
-msgstr ""
+msgstr "μονάδες χάρτη"
 
 #: src/content/index.ts
 #: src/content/matchStats.ts
@@ -64645,8 +65173,9 @@ msgid "Untitled campaign"
 msgstr "Εκστρατεία χωρίς τίτλο"
 
 #: src/mapconv/index.ts
+#, fuzzy
 msgid "Untitled map"
-msgstr ""
+msgstr "Χάρτης χωρίς τίτλο"
 
 #. placeholder {0}: languageLabel(row.inheritedFrom)
 #: src/workshop/pages/components/UnitTextPanel.tsx
@@ -64949,8 +65478,9 @@ msgid "Uploading"
 msgstr "Μεταφόρτωση"
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Uploading {sent} of {size}…"
-msgstr ""
+msgstr "Μεταφόρτωση {sent} από {size}…"
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
@@ -65081,22 +65611,26 @@ msgstr "Χρήση προτάσεων"
 
 #. placeholder {0}: tool.offer.length
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Use the {0} features this folder places"
-msgstr ""
+msgstr "Χρήση των {0} αντικειμένων που τοποθετεί αυτός ο φάκελος"
 
 #. placeholder {0}: found.length
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Use the {0} spots in map_metal_layout.lua"
-msgstr ""
+msgstr "Χρήση των {0} σημείων από το map_metal_layout.lua"
 
 #. placeholder {0}: measured.length
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Use the {0} spots in the metal map"
-msgstr ""
+msgstr "Χρήση των {0} σημείων από τον χάρτη μετάλλου"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "Use the blue channel as the grass map"
-msgstr ""
+msgstr "Χρήση του μπλε καναλιού ως χάρτη γρασιδιού"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -65119,8 +65653,9 @@ msgid "Use the measured box"
 msgstr "Χρήση του μετρημένου πλαισίου"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Use the start points as start positions"
-msgstr ""
+msgstr "Χρήση των σημείων εκκίνησης ως θέσεων εκκίνησης"
 
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -65346,8 +65881,9 @@ msgid "vehicle"
 msgstr "όχημα"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Vent mark"
-msgstr ""
+msgstr "Σημάδι ατμίδας"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -65412,8 +65948,9 @@ msgid "Version {tag} is out."
 msgstr "Κυκλοφόρησε η έκδοση {tag}."
 
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Version {versions}"
-msgstr ""
+msgstr "Έκδοση {versions}"
 
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
@@ -65585,8 +66122,9 @@ msgid "Voiceover script"
 msgstr "Script αφήγησης"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Void water"
-msgstr ""
+msgstr "Κενό αντί για νερό"
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -65650,8 +66188,9 @@ msgid "Wait until the map has been read and nothing else is running."
 msgstr "Περιμένετε μέχρι να διαβαστεί ο χάρτης και να μην εκτελείται τίποτα άλλο."
 
 #: src/mapconv/pages/components/FolderResults.tsx
+#, fuzzy
 msgid "waiting"
-msgstr ""
+msgstr "σε αναμονή"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -65810,8 +66349,9 @@ msgid "Warlord"
 msgstr "Πολέμαρχος"
 
 #: src/mapconv/pages/components/ProblemsButton.tsx
+#, fuzzy
 msgid "Warning"
-msgstr ""
+msgstr "Προειδοποίηση"
 
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/UnitCheckResult.tsx
@@ -65984,8 +66524,9 @@ msgid "Water colour"
 msgstr "Χρώμα νερού"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
+#, fuzzy
 msgid "Water damage"
-msgstr ""
+msgstr "Ζημιά από το νερό"
 
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy
@@ -66182,8 +66723,9 @@ msgid "west edge"
 msgstr "δυτική άκρη"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
+#, fuzzy
 msgid "West or east"
-msgstr ""
+msgstr "Δυτικά ή ανατολικά"
 
 #: src/mapconv/worlds.ts
 #, fuzzy
@@ -66351,8 +66893,9 @@ msgid "What players see"
 msgstr "Τι βλέπουν οι παίκτες"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
+#, fuzzy
 msgid "What replaces {name}"
-msgstr ""
+msgstr "Τι αντικαθιστά: {name}"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -66491,8 +67034,9 @@ msgid "What this unit is painted with. Its UV map points onto this image, so a d
 msgstr "Με τι βάφεται αυτή η μονάδα. Ο χάρτης UV της δείχνει πάνω σε αυτή την εικόνα, οπότε μια διαφορετική εικόνα δίνει διαφορετική εμφάνιση και όχι νέα αντιστοίχιση."
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
+#, fuzzy
 msgid "What to import"
-msgstr ""
+msgstr "Τι θα εισαχθεί"
 
 #: src/multiplayer/admin/ServerAdminHelp.tsx
 #, fuzzy
@@ -66693,8 +67237,9 @@ msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "Πού έγραψε τελευταία η μηχανή το αρχείο καταγραφής της και σε ποιο σύστημα εκτελέστηκε."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "Where the ground shines like metal. White shines most, and black does not shine."
-msgstr ""
+msgstr "Πού γυαλίζει το έδαφος σαν μέταλλο. Το λευκό γυαλίζει περισσότερο, και το μαύρο δεν γυαλίζει."
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -66824,8 +67369,9 @@ msgid "Which fields to show"
 msgstr "Ποια πεδία να εμφανίζονται"
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "Which folder of the map?"
-msgstr ""
+msgstr "Σε ποιον φάκελο του χάρτη;"
 
 #: src/hub/pages/components/GamePicturesControl.tsx
 #, fuzzy
@@ -67107,12 +67653,14 @@ msgid "Width must be an even number, 2 or more."
 msgstr "Το πλάτος πρέπει να είναι ζυγός αριθμός, 2 ή μεγαλύτερος."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Width of the slope"
-msgstr ""
+msgstr "Πλάτος της πλαγιάς"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
+#, fuzzy
 msgid "Width to level"
-msgstr ""
+msgstr "Πλάτος ισοπέδωσης"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -67290,12 +67838,14 @@ msgid "with a minimap that is one flat colour"
 msgstr "με μικροχάρτη ενός μόνο χρώματος"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#, fuzzy
 msgid "With features"
-msgstr ""
+msgstr "Με αντικείμενα χάρτη"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "With Lua, when the match starts"
-msgstr ""
+msgstr "Με Lua, όταν ξεκινά ο αγώνας"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67364,8 +67914,9 @@ msgid "Withhold"
 msgstr "Απόκρυψη"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Within"
-msgstr ""
+msgstr "Εντός"
 
 #: src/lego/footprint.ts
 #, fuzzy
@@ -67588,8 +68139,9 @@ msgid "Write into {gameLabel}'s {gameFileName}"
 msgstr "Εγγραφή στο {gameFileName} του {gameLabel}"
 
 #: src/mapconv/pages/components/FilesSection.tsx
+#, fuzzy
 msgid "Write loader"
-msgstr ""
+msgstr "Εγγραφή φορτωτή"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -67627,12 +68179,14 @@ msgid "Write stats to the server log"
 msgstr "Εγγραφή στατιστικών στο αρχείο καταγραφής του διακομιστή"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
+#, fuzzy
 msgid "Write the features"
-msgstr ""
+msgstr "Εγγραφή των αντικειμένων"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Write the spots as"
-msgstr ""
+msgstr "Εγγραφή των σημείων ως"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -67640,8 +68194,9 @@ msgid "Write the unit script"
 msgstr "Εγγραφή του script μονάδας"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
+#, fuzzy
 msgid "Write the Zero-K start box file"
-msgstr ""
+msgstr "Εγγραφή του αρχείου περιοχών εκκίνησης Zero-K"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -67699,8 +68254,9 @@ msgid "Writes workerTime, which is also the repair, reclaim and capture speed un
 msgstr "Γράφει το workerTime, που είναι επίσης η ταχύτητα επισκευής, ανάκτησης και κατάληψης, εκτός αν ένας ορισμός τις ορίζει χωριστά."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Writing file {done} of {total}, {file}"
-msgstr ""
+msgstr "Εγγραφή αρχείου {done} από {total}, {file}"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -67708,8 +68264,9 @@ msgid "Writing the archive"
 msgstr "Εγγραφή της αρχειοθήκης"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "Writing the files"
-msgstr ""
+msgstr "Εγγραφή των αρχείων"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -67717,8 +68274,9 @@ msgid "Writing the folder"
 msgstr "Εγγραφή του φακέλου"
 
 #: src/mapconv/pages/components/TaImport.tsx
+#, fuzzy
 msgid "Writing the ground…"
-msgstr ""
+msgstr "Εγγραφή του εδάφους…"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -67864,8 +68422,9 @@ msgstr "X"
 #. placeholder {2}: reading.height
 #. placeholder {3}: reading.slope
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "x {0} · z {1} · height {2} · slope {3}°"
-msgstr ""
+msgstr "x {0} · z {1} · ύψος {2} · κλίση {3}°"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -67948,8 +68507,9 @@ msgstr "Ναι"
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
+#, fuzzy
 msgid "Yes or no"
-msgstr ""
+msgstr "Ναι ή όχι"
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -68649,8 +69209,9 @@ msgstr "z"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Z"
-msgstr ""
+msgstr "Z"
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
@@ -68663,8 +69224,9 @@ msgid "Z: look at the front with no perspective ({front})"
 msgstr "Z: κοίτα το μπροστινό μέρος χωρίς προοπτική ({front})"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Zero-K layout file"
-msgstr ""
+msgstr "Αρχείο διάταξης Zero-K"
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy
