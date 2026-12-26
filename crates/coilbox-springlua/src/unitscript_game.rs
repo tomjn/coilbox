@@ -24,6 +24,7 @@ use mlua::chunk::ChunkMode;
 use mlua::{Function, Lua, MultiValue, Table};
 
 use super::{describe, fold_include, Sim};
+use crate::vfs::{glob, short};
 
 /// Where a game following Zero-K's layout keeps the library its gadget handler
 /// loads into the LuaRules state (`LuaRules/gadgets.lua:41` in Zero-K).
@@ -193,6 +194,8 @@ fn install_vfs(
     vfs.set(
         "Include",
         lua.create_function(move |lua, (name, env): (String, Option<Table>)| {
+            let limits = Rc::clone(&state.borrow().limits);
+            let _deeper = limits.enter()?;
             let Some(text) = find(&held, &name) else {
                 state.borrow_mut().model.note(format!(
                     "VFS.Include(\"{name}\") read nothing: the preview does not have that file."
@@ -206,6 +209,8 @@ fn install_vfs(
             match chunk.call::<MultiValue>(()) {
                 Ok(values) => Ok(values),
                 Err(error) => {
+                    // A limit stops the run, so it is not this file's to note.
+                    limits.caught(&error)?;
                     state.borrow_mut().model.note(format!(
                         "VFS.Include(\"{name}\") stopped, so whatever it defines is missing: {}",
                         describe(&error)
@@ -217,15 +222,21 @@ fn install_vfs(
     )?;
 
     let held = Rc::clone(&files);
+    let limits = Rc::clone(&sim.borrow().limits);
     vfs.set(
         "LoadFile",
-        lua.create_function(move |_, (name, _): (String, MultiValue)| Ok(find(&held, &name)))?,
+        lua.create_function(move |_, (name, _): (String, MultiValue)| {
+            limits.check()?;
+            Ok(find(&held, &name))
+        })?,
     )?;
 
     let held = Rc::clone(&files);
+    let limits = Rc::clone(&sim.borrow().limits);
     vfs.set(
         "FileExists",
         lua.create_function(move |_, (name, _): (String, MultiValue)| {
+            limits.check()?;
             Ok(find(&held, &name).is_some())
         })?,
     )?;
@@ -233,15 +244,17 @@ fn install_vfs(
     // The files directly inside `dir`, by their archive spelling, matching an
     // optional `*` and `?` pattern as the engine's does, without regard to case.
     let held = Rc::clone(&files);
+    let limits = Rc::clone(&sim.borrow().limits);
     vfs.set(
         "DirList",
         lua.create_function(
             move |lua, (dir, pattern, _): (String, Option<String>, MultiValue)| {
+                limits.check()?;
                 let mut prefix = fold_include(&dir);
                 if !prefix.is_empty() && !prefix.ends_with('/') {
                     prefix.push('/');
                 }
-                let pattern = pattern.unwrap_or_else(|| "*".into()).to_lowercase();
+                let pattern = short(pattern.unwrap_or_else(|| "*".into()))?.to_lowercase();
                 let mut found: Vec<String> = held
                     .iter()
                     .filter(|(folded, _, _)| {
@@ -266,34 +279,6 @@ fn install_vfs(
         lua.create_function(|_, _: MultiValue| Ok("LuaRules"))?,
     )?;
     lua.globals().set("Script", script)
-}
-
-/// Whether `name` matches a VFS pattern, where `*` is any run of characters and
-/// `?` is one.
-///
-/// Greedy, going back only to the latest `*`, so it takes time in proportion
-/// to the two lengths multiplied, whatever pattern the game's Lua passes.
-fn glob(pattern: &str, name: &str) -> bool {
-    let p: Vec<char> = pattern.chars().collect();
-    let n: Vec<char> = name.chars().collect();
-    let (mut pi, mut ni) = (0, 0);
-    let mut star: Option<(usize, usize)> = None;
-    while ni < n.len() {
-        if pi < p.len() && p[pi] == '*' {
-            star = Some((pi, ni));
-            pi += 1;
-        } else if pi < p.len() && (p[pi] == '?' || p[pi] == n[ni]) {
-            pi += 1;
-            ni += 1;
-        } else if let Some((at, from)) = star {
-            pi = at + 1;
-            ni = from + 1;
-            star = Some((at, from + 1));
-        } else {
-            return false;
-        }
-    }
-    p[pi..].iter().all(|c| *c == '*')
 }
 
 /// What Zero-K's gadgets put in `GG` for a unit script to use, answered as for
@@ -357,23 +342,4 @@ fn install_zero_k_gadgets(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()>
         lua.create_function(|_, _: MultiValue| Ok(false))?,
     )?;
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::glob;
-
-    #[test]
-    fn a_vfs_pattern_matches_as_the_engine_does() {
-        assert!(glob("*.lua", "vector.lua"));
-        assert!(!glob("*.lua", "vector.lua.bak"));
-        assert!(glob("*", "anything"));
-        assert!(glob("v?ctor.lua", "vector.lua"));
-        assert!(glob("*a*b", "xxaxxb"));
-        assert!(!glob("*a*b", "xxaxx"));
-        // A `*` in the name is still matched by the pattern's `*` as a wildcard.
-        assert!(glob("*", "*x"));
-        // Answers at once rather than trying every split of the name.
-        assert!(!glob(&"*a".repeat(30), &"a".repeat(29)));
-    }
 }

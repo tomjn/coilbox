@@ -1,60 +1,30 @@
-//! Sandbox construction: which stdlib is present, what is removed, the
-//! instruction cap, and the Lua-side bootstrap (`__lowerkeys`, missing-global
-//! recording).
+//! Sandbox construction: a VM from [`limits`], the `VFS` and `Spring` globals,
+//! and the Lua-side bootstrap (`__lowerkeys`, missing-global recording).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::Arc;
 
-use mlua::{HookTriggers, Lua, LuaOptions, StdLib, Value};
+use mlua::{Lua, VmState};
 
+use crate::limits::{self, Limits};
 use crate::vfs;
 
-/// Hard cap on instructions executed per VM (covers the whole `VFS.Include`
-/// tree, since the hook counts cumulatively). A normal config finishes in a few
-/// thousand instructions; this only catches runaway/infinite loops. Generous so
-/// legitimate-but-heavy files still pass.
-const INSTRUCTION_BUDGET: u32 = 50_000_000;
-
-/// Base-library functions that exist even without `io`/`os`/`package` and can
-/// execute arbitrary strings/files or escape the environment. Removed so the
-/// only way to pull another file is through our root-confined `VFS`.
-const EXEC_HATCHES: &[&str] = &[
-    "dofile",
-    "loadfile",
-    "loadstring",
-    "load",
-    "getfenv",
-    "setfenv",
-];
-
 /// Build a fresh sandboxed VM rooted at `root`, reading `files` in place of
-/// the disk where it has them.
-pub fn sandbox(root: &Path, files: Arc<BTreeMap<PathBuf, String>>) -> mlua::Result<Lua> {
-    // Only the pure-data stdlib. `os`/`io`/`package`/`debug` are never loaded,
-    // so those globals simply don't exist.
-    let lua = Lua::new_with(
-        StdLib::TABLE | StdLib::STRING | StdLib::MATH,
-        LuaOptions::default(),
-    )?;
+/// the disk where it has them, and held to `limits`.
+pub fn sandbox(
+    root: &Path,
+    files: Arc<BTreeMap<PathBuf, String>>,
+    limits: &Rc<Limits>,
+) -> mlua::Result<Lua> {
+    let lua = limits::vm(limits)?;
+    let counted = Rc::clone(limits);
+    lua.set_global_hook(limits::triggers(), move |_lua, _debug| {
+        counted.ran().map(|()| VmState::Continue)
+    })?;
 
-    // Instruction cap: the hook first fires after BUDGET instructions; we abort
-    // there. Files that finish sooner never trigger it.
-    lua.set_hook(
-        HookTriggers::new().every_nth_instruction(INSTRUCTION_BUDGET),
-        |_lua, _debug| {
-            Err(mlua::Error::RuntimeError(
-                "springlua: instruction budget exceeded (possible infinite loop)".into(),
-            ))
-        },
-    )?;
-
-    let globals = lua.globals();
-    for name in EXEC_HATCHES {
-        globals.set(*name, Value::Nil)?;
-    }
-
-    vfs::install(&lua, root, files)?;
+    vfs::install(&lua, root, files, limits)?;
     install_spring_stub(&lua)?;
     bootstrap(&lua)?;
     Ok(lua)
@@ -117,7 +87,7 @@ mod tests {
 
     #[test]
     fn getfenv_only_ever_hands_back_the_globals_and_setfenv_is_gone() {
-        let lua = sandbox(Path::new("."), Arc::default()).unwrap();
+        let lua = sandbox(Path::new("."), Arc::default(), &Rc::default()).unwrap();
         lua.load(
             r#"
             local function inner()

@@ -4499,3 +4499,54 @@ mod zero_k_calls {
             .any(|w| w.contains("Spring.MoveCtrl.Enable does nothing")));
     }
 }
+
+/// Play `script` with 1 MB to use, and give back why it stopped.
+fn stopped_in_1_mb(script: &str) -> String {
+    let pieces = pieces();
+    let unit = Unit::new(&pieces);
+    let mut run = Run::start(script, "unit.lua", &unit, &HashMap::new()).unwrap();
+    run.limits.set_memory(&run.lua, 1 << 20).unwrap();
+    run.play(&create(), 30).error.expect("the run should stop")
+}
+
+#[test]
+fn a_script_that_reaches_the_memory_limit_stops_the_run() {
+    for body in [
+        // In the VM, whether or not the script catches it.
+        "kept[#kept + 1] = string.rep('x', 65536) .. #kept",
+        "pcall(function() kept[#kept + 1] = string.rep('x', 65536) .. #kept end)",
+        // Outside it, where the preview keeps it for the script.
+        "Spring.SetUnitRulesParam(unitID, 'p' .. i, text)",
+        "Spring.PlaySoundFile(text)",
+    ] {
+        let error = stopped_in_1_mb(&format!(
+            "local kept, text = {{}}, string.rep('x', 65536)
+             function script.Create()
+               for i = 1, 40 do {body} Sleep(33) end
+             end"
+        ));
+        assert!(
+            error.contains("needs more than 1 MB of memory"),
+            "{body}: {error}"
+        );
+    }
+}
+
+#[test]
+fn a_rules_parameter_set_every_frame_counts_once() {
+    let pieces = pieces();
+    let unit = Unit::new(&pieces);
+    let mut run = Run::start(
+        "function script.Create()
+           local text = string.rep('x', 65536)
+           while true do Spring.SetUnitRulesParam(unitID, 'p', text) Sleep(33) end
+         end",
+        "unit.lua",
+        &unit,
+        &HashMap::new(),
+    )
+    .unwrap();
+    run.limits.set_memory(&run.lua, 1 << 20).unwrap();
+    let timeline = run.play(&create(), 100);
+    assert_eq!(timeline.error, None);
+}
