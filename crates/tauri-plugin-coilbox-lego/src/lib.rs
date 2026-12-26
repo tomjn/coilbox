@@ -279,7 +279,7 @@ async fn lego_open_path(path: String) -> CliResult {
 /// drawer's "Show me" did nothing at all.
 #[cfg(target_os = "macos")]
 fn reveal_command(target: &Path) -> Command {
-    let mut open = Command::new("open");
+    let mut open = coilbox_proc::system_opener();
     if target.is_file() {
         open.arg("-R");
     }
@@ -290,7 +290,7 @@ fn reveal_command(target: &Path) -> Command {
 #[cfg(target_os = "windows")]
 fn reveal_command(target: &Path) -> Command {
     use std::os::windows::process::CommandExt;
-    let mut explorer = Command::new("explorer");
+    let mut explorer = coilbox_proc::system_opener();
     if target.is_file() {
         // Explorer reads `/select,` and the quoted path as one argument, which
         // the standard quoting would split at the comma.
@@ -309,7 +309,7 @@ fn reveal_command(target: &Path) -> Command {
         Some(parent) if target.is_file() => parent,
         _ => target,
     };
-    let mut open = Command::new("xdg-open");
+    let mut open = coilbox_proc::system_opener();
     open.arg(folder);
     open
 }
@@ -4284,6 +4284,34 @@ mod glb_picture {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The variables belong to a whole process, so the check runs in one of its
+    /// own, started with an AppImage's environment.
+    #[cfg(unix)]
+    #[test]
+    fn the_file_manager_does_not_get_the_appimages_libraries() {
+        const APPDIR: &str = "/tmp/.mount_CoilbxAb12";
+        if std::env::var_os("APPIMAGE").is_none() {
+            let out = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "tests::the_file_manager_does_not_get_the_appimages_libraries",
+                    "--exact",
+                ])
+                .env("APPIMAGE", "/opt/coilbox.AppImage")
+                .env("APPDIR", APPDIR)
+                .env("LD_LIBRARY_PATH", format!("{APPDIR}/usr/lib"))
+                .env("XDG_DATA_DIRS", format!("{APPDIR}/usr/share:/usr/share"))
+                .output()
+                .unwrap();
+            let said = String::from_utf8_lossy(&out.stdout);
+            assert!(out.status.success() && said.contains("1 passed"), "{said}");
+            return;
+        }
+        let command = reveal_command(Path::new("/home/al/lego"));
+        let given = |key: &str| command.get_envs().find(|(k, _)| *k == key).map(|(_, v)| v);
+        assert_eq!(given("LD_LIBRARY_PATH"), Some(None));
+        assert_eq!(given("XDG_DATA_DIRS"), Some(Some("/usr/share".as_ref())));
+    }
 
     /// A game folder holding an Assimp model and the one texture it names, two
     /// pixels wide with a different alpha in each.
