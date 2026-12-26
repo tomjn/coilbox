@@ -1,3 +1,11 @@
+const WEB_ADDRESS = /^https?:\/\/[^\s\p{Cc}\p{Cf}]+$/iu;
+
+/** Whether all of `text`, as a server sent it, is one web address with nothing
+ * hidden in it. Only then is there a button to open it. */
+export function isWebAddress(text: string): boolean {
+  return WEB_ADDRESS.test(text);
+}
+
 const OPENER_OF: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
 
 /**
