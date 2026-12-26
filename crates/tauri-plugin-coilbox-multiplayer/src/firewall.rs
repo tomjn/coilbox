@@ -305,7 +305,7 @@ fn add_rules<R: Runtime>(app: &AppHandle<R>, programs: &[Program]) -> Result<(),
     run_script(
         app,
         "elevate.ps1",
-        &elevate_script(&script),
+        &elevate_script(&script)?,
         "add the firewall rules",
     )
     .map(|_| ())
@@ -328,7 +328,7 @@ fn add_rules<R: Runtime>(app: &AppHandle<R>, programs: &[Program]) -> Result<(),
 fn check_script(programs: &[Program]) -> String {
     let paths = programs
         .iter()
-        .map(|p| quoted(&p.path))
+        .map(|p| as_data(&p.path))
         .collect::<Vec<_>>()
         .join(",");
     format!(
@@ -360,12 +360,11 @@ fn check_script(programs: &[Program]) -> String {
 fn allow_script(programs: &[Program]) -> String {
     let mut script = String::from("$ErrorActionPreference = 'Stop'\n");
     for program in programs {
-        let name = quoted(&program.name);
-        let path = quoted(&program.path);
-        let group = quoted(GROUP);
+        let name = as_data(&program.name);
+        let path = as_data(&program.path);
         script.push_str(&format!(
             "Remove-NetFirewallRule -DisplayName {name} -ErrorAction SilentlyContinue\n\
-             New-NetFirewallRule -DisplayName {name} -Group {group} -Direction Inbound \
+             New-NetFirewallRule -DisplayName {name} -Group '{GROUP}' -Direction Inbound \
              -Action Allow -Profile Any -Program {path} | Out-Null\n"
         ));
     }
@@ -379,9 +378,19 @@ fn allow_script(programs: &[Program]) -> String {
 /// UAC prompt, and the host saying no to it throws, which is caught and turned
 /// into [`CANCELLED`] so that a refusal reads as a refusal rather than as
 /// coilbox being broken.
-fn elevate_script(script: &Path) -> String {
-    let script = quoted(&script.to_string_lossy());
-    format!(
+///
+/// `Start-Process` joins its arguments with spaces and quotes none of them, so
+/// the path carries its own double quotes (issue #6734). No Windows file name
+/// holds a double quote, and a path that does is refused.
+fn elevate_script(script: &Path) -> Result<String, Problem> {
+    let script = script.to_string_lossy();
+    if script.contains('"') {
+        return Err(Problem::plain(
+            "Coilbox cannot run the script from a folder with a double quote in its name",
+        ));
+    }
+    let script = as_data(&format!("\"{script}\""));
+    Ok(format!(
         "try {{\n\
          \x20   $p = Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden \
          -Wait -PassThru -ErrorAction Stop \
@@ -391,17 +400,18 @@ fn elevate_script(script: &Path) -> String {
          }} catch {{\n\
          \x20   exit {CANCELLED}\n\
          }}\n"
-    )
+    ))
 }
 
-/// A string PowerShell will read as exactly `text`.
+/// A PowerShell expression whose value is exactly `text`.
 ///
-/// Single quotes, because PowerShell expands nothing inside them and a program
-/// path is full of backslashes that a double-quoted string would take as
-/// escapes. A single quote in the text is doubled, which is the only escape a
-/// single-quoted PowerShell string has.
-fn quoted(text: &str) -> String {
-    format!("'{}'", text.replace('\'', "''"))
+/// The text goes in as character numbers and PowerShell puts it back together,
+/// so the script itself is plain ASCII. Windows PowerShell reads a script in
+/// the machine's own code page, which would garble an accented letter written
+/// out as itself (issue #6735).
+fn as_data(text: &str) -> String {
+    let codes: Vec<String> = text.encode_utf16().map(|unit| unit.to_string()).collect();
+    format!("(-join [char[]]@({}))", codes.join(","))
 }
 
 /// Turn the check script's output into one answer per program.
@@ -506,11 +516,15 @@ fn run_script<R: Runtime>(
     script: &str,
     what: &str,
 ) -> Result<String, Problem> {
-    let path = script_path(app, name)?;
-    write_script(&path, script)?;
+    run_script_at(&script_path(app, name)?, script, what)
+}
+
+/// [`run_script`] with the place to write the script already worked out.
+fn run_script_at(path: &Path, script: &str, what: &str) -> Result<String, Problem> {
+    write_script(path, script)?;
     let out = coilbox_proc::command("powershell")
         .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
-        .arg(&path)
+        .arg(path)
         .output()
         .map_err(|e| Problem::plain(format!("Coilbox could not run PowerShell: {e}")))?;
     if !out.status.success() {
@@ -634,27 +648,82 @@ mod tests {
         }
     }
 
-    /// The escape that matters. A Windows account name may carry an apostrophe,
-    /// which lands in the path of everything under that profile, and an
-    /// unescaped one would end the PowerShell string early and turn the rest of
-    /// a path into code.
-    #[test]
-    fn a_quote_in_a_path_is_escaped_rather_than_ending_the_string() {
-        assert_eq!(
-            quoted(r"C:\Users\Tom O'Neill\c.exe"),
-            "'C:\\Users\\Tom O''Neill\\c.exe'"
-        );
+    /// Names a folder may have. Windows allows all of these.
+    const FOLDERS: &[&str] = &[
+        "Tom Smith",
+        "Tom O'Neill",
+        "salt & pepper",
+        "100% %TEMP% %OS%",
+        "$HOME $(exit 9) ${x}",
+        "back`tick",
+        "José Ñandú Łódź Đà 日本 😀",
+        "\u{2018}one\u{2019} \u{201a}two\u{201b}",
+        "\u{201c}three\u{201d} \u{201e}four",
+        "a; b, (c) [d] {e} #f =g @h !i ^j ~k +l",
+        "-File",
+        "'",
+    ];
+
+    /// Every string [`as_data`] put in a script, read back out of it.
+    fn data_in(script: &str) -> Vec<String> {
+        script
+            .split("(-join [char[]]@(")
+            .skip(1)
+            .map(|rest| {
+                let codes = rest.split(')').next().unwrap();
+                let units: Vec<u16> = codes.split(',').map(|c| c.parse().unwrap()).collect();
+                String::from_utf16(&units).unwrap()
+            })
+            .collect()
     }
 
-    /// Backslashes are left exactly as they are, which is the reason the quoting
-    /// is single and not double: a double-quoted PowerShell string would read
-    /// `\c` as an escape and hand Windows a path that does not exist.
+    /// Whatever the folder is called, the scripts around the path stay the same
+    /// and the path comes out as it went in.
     #[test]
-    fn backslashes_are_left_alone() {
-        assert_eq!(
-            quoted(r"C:\Program Files\coilbox\coilbox.exe"),
-            "'C:\\Program Files\\coilbox\\coilbox.exe'"
-        );
+    fn a_path_is_data_whatever_the_folder_is_called() {
+        let blank = |script: &str| {
+            let mut parts = script.split("(-join [char[]]@(");
+            let mut text = parts.next().unwrap().to_owned();
+            for part in parts {
+                text.push_str(part.split_once("))").unwrap().1);
+            }
+            text
+        };
+        let plain = a_program("Coilbox", r"C:\c\coilbox.exe");
+        for folder in FOLDERS.iter().copied().chain(["say \"hi\""]) {
+            let path = format!(r"C:\Users\{folder}\spring.exe");
+            let name = format!("Coilbox engine ({folder})");
+            let program = a_program(&name, &path);
+
+            let allow = allow_script(std::slice::from_ref(&program));
+            assert!(allow.is_ascii(), "{allow}");
+            assert_eq!(data_in(&allow), [&*name, &*name, &*path]);
+            assert_eq!(
+                blank(&allow),
+                blank(&allow_script(std::slice::from_ref(&plain)))
+            );
+
+            let check = check_script(std::slice::from_ref(&program));
+            assert!(check.is_ascii(), "{check}");
+            assert_eq!(data_in(&check), [&*path]);
+            assert_eq!(
+                blank(&check),
+                blank(&check_script(std::slice::from_ref(&plain)))
+            );
+        }
+    }
+
+    /// The administrator's PowerShell gets the path as one argument: inside one
+    /// pair of double quotes, with none in between.
+    #[test]
+    fn the_elevated_path_is_one_argument_whatever_the_folder_is_called() {
+        for folder in FOLDERS {
+            let path = format!(r"C:\Users\{folder}\allow.ps1");
+            let script = elevate_script(Path::new(&path)).unwrap();
+            assert!(script.is_ascii(), "{script}");
+            assert_eq!(data_in(&script), [format!("\"{path}\"")]);
+        }
+        assert!(elevate_script(Path::new(r#"C:\say "hi"\allow.ps1"#)).is_err());
     }
 
     /// One rule per program, and each removed by its own name first so that
@@ -671,8 +740,14 @@ mod tests {
             2,
             "one rule per program, got: {script}"
         );
-        assert!(script.contains("Remove-NetFirewallRule -DisplayName 'Coilbox' "));
-        assert!(script.contains("Remove-NetFirewallRule -DisplayName 'Coilbox relay' "));
+        assert!(script.contains(&format!(
+            "Remove-NetFirewallRule -DisplayName {} ",
+            as_data("Coilbox")
+        )));
+        assert!(script.contains(&format!(
+            "Remove-NetFirewallRule -DisplayName {} ",
+            as_data("Coilbox relay")
+        )));
         assert!(
             !script.contains("Remove-NetFirewallRule -Group"),
             "clearing the group would take away the rules for every other engine the host has \
@@ -690,7 +765,7 @@ mod tests {
         assert!(script.contains("-Direction Inbound"));
         assert!(script.contains("-Action Allow"));
         assert!(script.contains("-Profile Any"));
-        assert!(script.contains(r"-Program 'C:\c\coilbox.exe'"));
+        assert!(script.contains(&format!("-Program {}", as_data(r"C:\c\coilbox.exe"))));
         assert!(
             !script.contains("-Protocol"),
             "a protocol would allow the engine's UDP and not coilbox's TCP, got: {script}"
@@ -706,15 +781,10 @@ mod tests {
             a_program("Coilbox relay", r"C:\c\relay.exe"),
         ]);
 
-        let first = script
-            .find(r"'C:\c\coilbox.exe'")
-            .expect("the first program");
-        let second = script
-            .find(r"'C:\c\relay.exe'")
-            .expect("the second program");
-        assert!(
-            first < second,
-            "the order is the answer's order, got: {script}"
+        assert_eq!(
+            data_in(&script),
+            [r"C:\c\coilbox.exe", r"C:\c\relay.exe"],
+            "the order is the answer's order"
         );
         assert!(script.contains("-Direction Inbound -Action Allow -Enabled True"));
     }
@@ -724,11 +794,14 @@ mod tests {
     /// coilbox is broken.
     #[test]
     fn the_elevate_script_runs_the_other_one_as_an_administrator() {
-        let script = elevate_script(Path::new(r"C:\c\allow.ps1"));
+        let script = elevate_script(Path::new(r"C:\Users\Tom Smith\allow.ps1")).unwrap();
 
         assert!(script.contains("-Verb RunAs"));
         assert!(script.contains("-Wait"));
-        assert!(script.contains(r"'-File','C:\c\allow.ps1'"));
+        assert!(script.contains(&format!(
+            "'-File',{}",
+            as_data(r#""C:\Users\Tom Smith\allow.ps1""#)
+        )));
         assert!(
             script.contains(&format!("exit {CANCELLED}")),
             "a refused prompt has to be told apart from a failure, got: {script}"
@@ -924,5 +997,108 @@ mod tests {
     #[test]
     fn nothing_is_supported_off_windows() {
         assert_eq!(supported(), cfg!(target_os = "windows"));
+    }
+
+    /// The scripts run by Windows PowerShell itself, from and about folders with
+    /// every name in [`FOLDERS`]. Stand-ins take the place of the firewall
+    /// commands and nothing here asks for administrator rights, so no rule on
+    /// the machine is read or changed.
+    #[cfg(windows)]
+    mod windows_only {
+        use super::*;
+
+        /// Writes a line to `said.txt` beside the script.
+        const SAY: &str = "function Say($text) { [IO.File]::AppendAllText(\
+            [IO.Path]::Combine($PSScriptRoot, 'said.txt'), \"$text`n\") }\n";
+
+        /// A folder of each name, with the name.
+        fn folders() -> (tempfile::TempDir, Vec<(&'static str, PathBuf)>) {
+            let root = tempfile::tempdir().unwrap();
+            let dirs = FOLDERS
+                .iter()
+                .map(|name| {
+                    let dir = root.path().join(name);
+                    std::fs::create_dir(&dir).unwrap();
+                    (*name, dir)
+                })
+                .collect();
+            (root, dirs)
+        }
+
+        #[test]
+        fn powershell_gives_the_firewall_the_path_it_was_given() {
+            let (_root, dirs) = folders();
+            for (name, dir) in dirs {
+                let program = a_program(name, dir.join("spring.exe").to_str().unwrap());
+                let script = format!(
+                    "{SAY}\
+                     function Remove-NetFirewallRule {{ [CmdletBinding()] param($DisplayName)\n\
+                     \x20   Say $DisplayName }}\n\
+                     function New-NetFirewallRule {{ [CmdletBinding()] param($DisplayName, $Group, \
+                     $Direction, $Action, $Profile, $Program)\n\
+                     \x20   Say $DisplayName\n    Say $Group\n    Say $Program }}\n\
+                     {}",
+                    allow_script(std::slice::from_ref(&program))
+                );
+                run_script_at(&dir.join("allow.ps1"), &script, "test").unwrap();
+
+                let said = std::fs::read_to_string(dir.join("said.txt")).unwrap();
+                assert_eq!(
+                    said.lines().collect::<Vec<_>>(),
+                    [name, name, GROUP, &program.path],
+                    "in a folder called {name}"
+                );
+            }
+        }
+
+        #[test]
+        fn powershell_finds_the_rule_for_the_path_it_was_given() {
+            let (_root, dirs) = folders();
+            for (name, dir) in dirs {
+                let allowed = a_program(name, dir.join("spring.exe").to_str().unwrap());
+                let not_allowed = a_program(name, dir.join("other.exe").to_str().unwrap());
+                std::fs::write(dir.join("allowed.txt"), &allowed.path).unwrap();
+                let script = format!(
+                    "function Get-NetFirewallRule {{ [CmdletBinding()] \
+                     param($Direction, $Action, $Enabled)\n    'a rule' }}\n\
+                     function Get-NetFirewallApplicationFilter {{ process {{ [pscustomobject]@{{ \
+                     Program = [IO.File]::ReadAllText([IO.Path]::Combine($PSScriptRoot, \
+                     'allowed.txt')) }} }} }}\n\
+                     {}",
+                    check_script(&[allowed, not_allowed])
+                );
+                let out = run_script_at(&dir.join("check.ps1"), &script, "test").unwrap();
+                assert_eq!(
+                    read_answers(&out, 2),
+                    Ok(vec![true, false]),
+                    "in a folder called {name}"
+                );
+            }
+        }
+
+        /// The script that asks for administrator rights, without the asking.
+        /// The second PowerShell says how many arguments came after the path,
+        /// and its exit code has to come back.
+        #[test]
+        fn the_second_powershell_runs_the_script_at_the_path_it_was_given() {
+            let (_root, dirs) = folders();
+            for (name, dir) in dirs {
+                let allow = dir.join("allow.ps1");
+                write_script(&allow, &format!("{SAY}Say $args.Count\nexit 7\n")).unwrap();
+                let elevate = elevate_script(&allow).unwrap();
+                let unelevated = elevate.replace("-Verb RunAs ", "");
+                assert_ne!(elevate, unelevated);
+
+                let problem =
+                    run_script_at(&dir.join("elevate.ps1"), &unelevated, "test").unwrap_err();
+                assert_eq!(
+                    problem.details,
+                    ["PowerShell exited with code 7 and said nothing."],
+                    "in a folder called {name}"
+                );
+                let said = std::fs::read_to_string(dir.join("said.txt")).unwrap();
+                assert_eq!(said, "0\n", "in a folder called {name}");
+            }
+        }
     }
 }
