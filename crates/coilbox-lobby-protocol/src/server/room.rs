@@ -785,6 +785,15 @@ impl RoomState {
         let Some(waiting) = self.take_pending(peer, username) else {
             return vec![];
         };
+        // Seats may have filled while this one waited. The name is not added to
+        // `refused`, because the host said yes and a seat may come free.
+        let seats = self.members().len() as u32;
+        if self.battle.as_ref().is_some_and(|b| seats >= b.max_players) {
+            return vec![Outbound::To {
+                peer: waiting.peer,
+                line: line::join_battle_failed("this room is full"),
+            }];
+        }
         self.admit(waiting.peer, waiting.script_password)
     }
 
@@ -1398,12 +1407,16 @@ mod tests {
     }
 
     fn open_battle_line() -> String {
+        open_battle_line_for(16)
+    }
+
+    fn open_battle_line_for(max_players: u32) -> String {
         command::open_battle(
             0,
             0,
             "*",
             8452,
-            16,
+            max_players,
             -1,
             0,
             -1,
@@ -1963,6 +1976,32 @@ mod tests {
         assert!(room.pending_joins().is_empty());
         let members = room.battle_view().unwrap().members;
         assert_eq!(members["bob"].script_password.as_deref(), Some("fresh-sp"));
+    }
+
+    /// Approving fills a seat like any other join, so it stops at the limit. The
+    /// player who did not fit was not turned away by the host, so they may ask
+    /// again once there is a seat.
+    #[test]
+    fn approving_more_players_than_fit_stops_at_the_limit() {
+        const CAROL: PeerId = 3;
+        let mut room = room(true);
+        log_in(&mut room, ALICE, "alice");
+        send(&mut room, ALICE, &open_battle_line_for(2));
+        log_in(&mut room, BOB, "bob");
+        log_in(&mut room, CAROL, "carol");
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        send(&mut room, CAROL, "JOINBATTLE 1 * s3cret");
+
+        send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        let out = send(&mut room, ALICE, &command::join_battle_accept("carol"));
+        assert_eq!(due(&out, CAROL), ["JOINBATTLEFAILED this room is full"]);
+        assert_eq!(room.battle_view().unwrap().members.len(), 2);
+        assert!(room.pending_joins().is_empty());
+
+        send(&mut room, BOB, "LEAVEBATTLE");
+        send(&mut room, CAROL, "JOINBATTLE 1 * s3cret");
+        let out = send(&mut room, ALICE, &command::join_battle_accept("carol"));
+        assert_eq!(due(&out, CAROL)[0], "JOINBATTLE 1 -1 __battle__1");
     }
 
     /// Locking stops new players. Unlocking lets them in again.
