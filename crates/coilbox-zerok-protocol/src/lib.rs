@@ -1,70 +1,66 @@
-//! Zero-K's lobby protocol, as Rust types.
+//! The Zero-K lobby protocol, as far as coilbox uses it.
 //!
-//! Zero-K's protocol has no published schema. It is defined by C# classes in
-//! [ZeroK-RTS/Zero-K-Infrastructure][repo], which the server serialises to JSON
-//! and sends down the wire, so this crate vendors that C# at a pinned commit and
-//! generates the Rust from it at build time. `upstream/README.md` covers how a
-//! refresh works. Nothing here does any IO.
+//! This talks to Zero-K's official server at `zero-k.info`, which the
+//! [Zero-K-Infrastructure][repo] project develops. The list of messages in
+//! [`types`] is coilbox's own: it holds what coilbox sends and what it reads,
+//! and nothing else. No file or script follows the server's project, so a change
+//! on that side is made here by hand. Nothing in this crate does any IO.
 //!
 //! [repo]: https://github.com/ZeroK-RTS/Zero-K-Infrastructure
 //!
-//! # Reading a message
+//! # Changing the list
 //!
-//! [`ZerokMessage::decode`] takes a command name and its JSON body and answers a
-//! typed message. It is total: a name this build has never heard of, or a body
-//! that does not fit, comes back as [`ZerokMessage::Unknown`] or
-//! [`ZerokMessage::Invalid`] rather than an error, because Zero-K's live server
-//! is free to be ahead of the pinned commit and a line we cannot parse is still
-//! a line worth showing.
+//! 1. Edit the message in `src/types.rs`, with the field's name exactly as it is
+//!    on the wire.
+//! 2. Add the field to that message in `src/samples.json`. A test fails until
+//!    the two agree.
+//! 3. If the field holds a password, a token or a hash, a test in
+//!    `coilbox-lobby-protocol` fails until `redact_json.rs` says whether the
+//!    lobby console may show it.
 //!
-//! # Writing one
+//! # Reading and writing
 //!
-//! Every command implements [`Command`], which carries the name it goes out
-//! under and the side allowed to send it.
+//! [`ZerokMessage::decode`] takes a message name and its JSON body. It never
+//! fails. A message that is not in the list is [`ZerokMessage::Unknown`], and one
+//! whose body does not fit is [`ZerokMessage::Invalid`]. The protocol console
+//! shows the line in both cases. A field that is not in the list is skipped.
 //!
-//! # What the types look like, and why
+//! Every message implements [`Command`], and [`line::to_line`] writes one.
 //!
-//! Upstream's serialiser sets `NullValueHandling.Ignore`, so a null member is
-//! left out of the JSON entirely. Every reference member is therefore
-//! `Option<T>`, whether or not C# marks it nullable, and a value member is
-//! `Option<T>` only when it does. A member the server leaves out reads as the
-//! same default C# would have given it.
+//! # How values travel
 //!
-//! An enum goes over the wire as a number, because upstream registers no string
-//! converter. Each generated enum has an `Other(i32)` variant, so a value added
-//! upstream since the pinned commit costs one field rather than the whole
-//! message.
-//!
-//! A `DateTime` is a `String`. Json.NET round-trips the kind, so a UTC one ends
-//! in `Z`, a local one carries an offset and an unspecified one carries neither.
-//! A type that insisted on RFC 3339 would refuse the third.
+//! - The server leaves out a field that has no value, and coilbox does the same.
+//!   Text, lists and objects can always be missing, so they are `Option`.
+//! - A plain number or flag is always written, 0 and false included. If one is
+//!   missing it reads as 0 or false, and a `null` there makes the message invalid.
+//! - A choice from a fixed set travels as a number. One coilbox does not know is
+//!   kept in the type's `Other`.
+//! - A date is ISO 8601 text and stays text, because the server may write it with
+//!   `Z`, with an offset or with no time zone.
 //!
 //! # What coilbox will not carry
 //!
-//! Every command in this crate is generated, so a message coilbox does nothing
-//! with is still parsed and still shows in the protocol console. Most of those
-//! are a gap waiting to be filled, which is what the `lobby-protocol-gap` label
-//! tracks. Two families are not, and are worth naming here so they are not
-//! mistaken for one.
+//! A message coilbox does not use yet can be added when something needs it, which
+//! the `lobby-protocol-gap` label tracks. Three things are left out on purpose.
 //!
-//! **Steam authentication.** `Login` and `Register` both carry a
-//! `SteamAuthToken`, and coilbox never sets it. A ticket is only valid for the
-//! Steam App ID it was minted under and the server checks Zero-K's, so a
-//! third-party client can only do this by introducing itself to Steam as Zero-K.
+//! **Steam authentication.** The server also takes a Steam ticket to sign in or
+//! register, and coilbox never sends one. A ticket is only valid for the Steam
+//! App ID it was minted under and the server checks Zero-K's, so a third-party
+//! client can only do this by introducing itself to Steam as Zero-K.
 //! Steam sign-in is bound up with account identity, ban evasion checks and the
 //! VPN exemption on Zero-K's server, and it belongs to that project rather than
 //! to us. Coilbox signs in with a name and password and says so on the login
 //! form. See coilbox issue #1988.
 //!
-//! **Planet Wars.** The `Pw*` commands, `JoinFactionRequest`, `Welcome`'s
-//! faction list and `User::faction` are Zero-K's persistent metagame: a
-//! campaign map, faction membership, attack charges and the votes that pick a
-//! planet to fight over. It is theirs to run, its state lives on their server
-//! and their website, and a lobby client that half implemented it would be a
-//! worse way to play it than the one they already ship. Coilbox reads these off
-//! the wire and does nothing with them, deliberately and not for now.
+//! **Planet Wars.** The server's `Pw*` messages, its faction list and the
+//! faction on a player are Zero-K's persistent metagame: a campaign map, faction
+//! membership, attack charges and the votes that pick a planet to fight over. It
+//! is theirs to run, its state lives on their server and their website, and a
+//! lobby client that half implemented it would be a worse way to play it than the
+//! one they already ship. So they are not in the list, deliberately and not for
+//! now.
 //!
-//! `AutohostMode::Planetwars` is the exception that proves it. That is a battle
+//! `BattleMode::PlanetWars` is the exception that proves it. That is a battle
 //! mode a room can be in, which the battle list shows like any other, and
 //! showing it is not taking part.
 //!
@@ -76,10 +72,7 @@
 //! else, and a battle naming something rapid does not carry stays unjoinable.
 //! See coilbox issues #1976, #1977 and #1980.
 //!
-//! # Which server this is for
-//!
-//! The official one, `zero-k.info`, speaking the protocol these types are
-//! generated from.
+//! # A server this is not for
 //!
 //! `FIGHTORDER/ZkInfraNeo` is a separate from-scratch rewrite of the Zero-K
 //! backend. Its own planning document says it is "not obligated to preserve
@@ -89,39 +82,35 @@
 //! are on, that is a decision to take then, against whatever protocol it has
 //! settled on by that point.
 
+#[macro_use]
+mod define;
+
 /// The wire line, which is a command name, a space and a JSON object.
 pub mod line;
 
-/// The generated types, one per C# class or enum a command can reach.
-pub mod types {
-    #![allow(clippy::doc_markdown, clippy::struct_excessive_bools)]
-    include!(concat!(env!("OUT_DIR"), "/types.rs"));
-}
+/// The messages coilbox uses, and the types inside them.
+pub mod types;
 
-include!(concat!(env!("OUT_DIR"), "/dispatch.rs"));
+pub use types::{ZerokMessage, COMMANDS};
 
-/// Which side of the connection may send a command.
+/// Which side sends a message, among those coilbox uses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Direction {
-    /// Only the server sends it.
+    /// The server sends it to coilbox.
     Server,
-    /// Only a client sends it.
+    /// Coilbox sends it to the server.
     Client,
-    /// Either side does.
+    /// Both do.
     Both,
 }
 
-/// A message the protocol names, so it can go out as a wire line.
+/// A message that can go out as a wire line.
 pub trait Command: serde::Serialize {
-    /// The name the command travels under, which is upstream's class name.
+    /// The name it travels under.
     const NAME: &'static str;
-    /// The side allowed to send it.
+    /// The side that sends it.
     const DIRECTION: Direction;
 }
-
-/// The commit of `ZeroK-RTS/Zero-K-Infrastructure` the types were generated
-/// from, so a bug report can say which one it saw.
-pub const UPSTREAM_COMMIT: &str = include_str!("../upstream/upstream-version.txt");
 
 #[cfg(test)]
 mod tests;

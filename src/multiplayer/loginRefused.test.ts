@@ -10,15 +10,15 @@ import { isLoginRefusedCode, isPasswordRefusal } from "./loginRefused";
  *   (`check_login_user`, `check_banned`).
  * - Teiserver `lib/teiserver/data/cache_user.ex` (`try_md5_login`) and
  *   `spring_in.ex` (the `LOGIN` handler).
- * - Zero-K's `LoginResponse.Code` descriptions, as `refusal` in `zerok_conn.rs`
- *   writes them.
+ * - Coilbox's own words for Zero-K's login result, from `LoginResult::reason` in
+ *   `crates/coilbox-zerok-protocol/src/types.rs`.
  */
 const NAMES_A_PASSWORD: [string, string][] = [
   ["uberserver wrong password or unknown name", "Invalid username or password"],
   ["uberserver empty password", "Empty password."],
   ["uberserver empty legacy password", "Empty passwords are not allowed."],
   ["Teiserver wrong password", "Invalid password"],
-  ["Zero-K wrong password", "invalid password"],
+  ["Zero-K wrong password", "wrong password"],
 ];
 
 const DOES_NOT: [string, string][] = [
@@ -76,11 +76,11 @@ const DOES_NOT: [string, string][] = [
     "The server is currently full, please try again in a minute or two.",
   ],
   ["Teiserver bad format", "Invalid details format"],
-  ["Zero-K invalid name", "invalid name"],
+  ["Zero-K name not accepted", "the server does not accept that name"],
   ["Zero-K banned", "banned"],
   ["Zero-K banned with its reason", "banned: password sharing"],
-  ["Zero-K too many attempts", "banned, too many connection attempts"],
-  ["Zero-K full", "sorry, the server is full, please retry later"],
+  ["Zero-K too many attempts", "banned for connecting too many times"],
+  ["Zero-K full", "the server is full, try again later"],
   ["Zero-K unknown code", "the server refused the login (code 42)"],
   ["no reason at all", ""],
 ];

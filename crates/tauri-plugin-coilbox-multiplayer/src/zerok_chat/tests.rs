@@ -416,7 +416,7 @@ fn a_channel_line_names_the_channel_and_a_battle_line_names_nothing() {
             }]
         ),
         vec![
-            r#"Say {"IsEmote":false,"Place":0,"Ring":false,"Target":"zk","Text":"good game all"}"#
+            r#"Say {"Place":0,"Target":"zk","Text":"good game all","IsEmote":false,"Ring":false}"#
         ]
     );
     assert_eq!(
@@ -428,7 +428,7 @@ fn a_channel_line_names_the_channel_and_a_battle_line_names_nothing() {
                 text: "hello room".into(),
             }]
         ),
-        vec![r#"Say {"IsEmote":false,"Place":1,"Ring":false,"Text":"hello room"}"#]
+        vec![r#"Say {"Place":1,"Text":"hello room","IsEmote":false,"Ring":false}"#]
     );
 }
 
@@ -444,7 +444,7 @@ fn a_private_line_names_the_person_and_an_action_is_flagged_as_one() {
                 text: "waves".into(),
             }]
         ),
-        vec![r#"Say {"IsEmote":true,"Place":2,"Ring":false,"Target":"another","Text":"waves"}"#]
+        vec![r#"Say {"Place":2,"Target":"another","Text":"waves","IsEmote":true,"Ring":false}"#]
     );
 }
 
@@ -532,14 +532,14 @@ fn a_relation_is_one_command_whichever_of_the_three_it_sets() {
     };
     assert_eq!(
         sent(Relation::Friend),
-        vec![r#"SetAccountRelation {"Relation":1,"TargetName":"another"}"#]
+        vec![r#"SetAccountRelation {"TargetName":"another","Relation":1}"#]
     );
     assert_eq!(
         sent(Relation::Ignore),
-        vec![r#"SetAccountRelation {"Relation":2,"TargetName":"another"}"#]
+        vec![r#"SetAccountRelation {"TargetName":"another","Relation":2}"#]
     );
     assert_eq!(
         sent(Relation::None),
-        vec![r#"SetAccountRelation {"Relation":0,"TargetName":"another"}"#]
+        vec![r#"SetAccountRelation {"TargetName":"another","Relation":0}"#]
     );
 }

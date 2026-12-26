@@ -105,30 +105,19 @@ mod tests {
     use std::path::Path;
 
     /// Fields whose names sound secret and are not, each with the reason.
-    const NOT_SECRET: [(&str, &str); 3] = [
-        (
-            "ChallengeToken",
-            "the server's question, which is no use without the key that answers it",
-        ),
+    const NOT_SECRET: [(&str, &str); 2] = [
         ("gameArchiveHash", "the checksum of a public download"),
         ("mapArchiveHash", "the checksum of a public download"),
     ];
 
-    /// The members a vendored Zero-K file declares that can be on the wire. A
-    /// const or a static never is.
-    fn csharp_members(source: &str) -> impl Iterator<Item = String> + '_ {
-        source.lines().filter_map(|line| {
-            let declared = line.trim().strip_prefix("public ")?;
-            if declared.starts_with("const ") || declared.starts_with("static ") {
-                return None;
-            }
-            let declared = declared.split(['{', ';', '=']).next()?.trim();
-            if declared.contains('(') {
-                return None;
-            }
-            declared.split_whitespace().last().map(str::to_owned)
-        })
-    }
+    /// Fields the Zero-K server knows and coilbox neither reads nor sends. They
+    /// stay hidden, because the console shows a line as it arrived.
+    const ZEROK_NOT_LISTED: [&str; 4] = [
+        "EncryptedPasswordHash",
+        "SessionToken",
+        "SteamAuthToken",
+        "SignedChallengeToken",
+    ];
 
     fn json_keys(value: &serde_json::Value, keys: &mut BTreeSet<String>) {
         match value {
@@ -145,8 +134,8 @@ mod tests {
         }
     }
 
-    /// A refresh of either protocol can bring a new field, and this is what says
-    /// that somebody has to decide whether the console may show it.
+    /// Either protocol can gain a field, and this is what says that somebody has
+    /// to decide whether the console may show it.
     #[test]
     fn every_field_that_sounds_secret_is_hidden_or_known_not_to_be() {
         let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
@@ -155,12 +144,12 @@ mod tests {
         };
         let mut names = BTreeSet::new();
 
-        let upstream = crates.join("coilbox-zerok-protocol/upstream");
-        for source in read(&upstream.join("sources.txt")).lines().map(str::trim) {
-            if source.ends_with(".cs") && !source.starts_with('#') {
-                names.extend(csharp_members(&read(&upstream.join(source))));
-            }
-        }
+        names.extend(
+            coilbox_zerok_protocol::types::field_names()
+                .into_iter()
+                .chain(ZEROK_NOT_LISTED)
+                .map(str::to_owned),
+        );
         let schema = read(&crates.join("coilbox-tachyon-protocol/schema/compiled.json"));
         json_keys(
             &serde_json::from_str(&schema).expect("the schema is JSON"),
@@ -171,7 +160,7 @@ mod tests {
             .into_iter()
             .chain(NOT_SECRET.map(|(name, _)| name))
             .collect();
-        // This also proves that the files above were read.
+        // This also proves that both lists above were read.
         for name in &decided {
             assert!(names.contains(*name), "neither protocol has {name}");
         }

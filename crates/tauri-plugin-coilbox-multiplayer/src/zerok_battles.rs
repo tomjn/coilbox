@@ -22,12 +22,6 @@
 //! Unlike a Tachyon lobby, a Zero-K battle is identified by an integer, so it
 //! goes straight into [`LobbyState::battles`] with no handle to derive and
 //! [`Battle::tachyon_id`] stays empty.
-//!
-//! # What is parsed and not kept
-//!
-//! `IsMatchMaker`, `TimeQueueEnabled` and `MaxEvenPlayers` are
-//! read off the wire by the generated types and go no further, which is what the
-//! `lobby-protocol-gap` label tracks.
 
 use coilbox_lobby_protocol::{Battle, Delta, LobbyState};
 use coilbox_zerok_protocol::types::BattleHeader;

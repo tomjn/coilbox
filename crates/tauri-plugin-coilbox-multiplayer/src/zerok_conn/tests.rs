@@ -69,11 +69,10 @@ async fn the_server_speaks_first_and_the_line_parses() {
         .expect("it reads");
 
     assert_eq!(raw, welcome, "the line arrives with its newline stripped");
-    let Some(ZerokMessage::Welcome(parsed)) = line::parse_line(&raw) else {
-        panic!("the greeting did not parse as a Welcome: {raw}");
-    };
-    assert_eq!(parsed.user_count, 7);
-    assert_eq!(parsed.game.as_deref(), Some("Zero-K v1.12.6.0"));
+    assert!(
+        matches!(line::parse_line(&raw), Some(ZerokMessage::Welcome(_))),
+        "the greeting did not parse as a Welcome: {raw}"
+    );
 }
 
 #[tokio::test]
@@ -104,7 +103,7 @@ async fn a_line_the_server_could_not_have_sent_does_not_end_the_connection() {
     // do with one, but dropping the connection over it would be worse.
     let (port, _heard) = serve(vec![
         "nonsense".to_string(),
-        r#"DefaultEngineChanged {"Engine":"105.1.1"}"#.to_string(),
+        r#"RejoinOption {"BattleID":42}"#.to_string(),
     ])
     .await;
 
@@ -121,7 +120,7 @@ async fn a_line_the_server_could_not_have_sent_does_not_end_the_connection() {
     }
     assert!(seen[0].is_none(), "a line with no space is not a line");
     assert!(
-        matches!(seen[1], Some(ZerokMessage::DefaultEngineChanged(_))),
+        matches!(seen[1], Some(ZerokMessage::RejoinOption(_))),
         "the line after it still reads"
     );
 }
@@ -409,13 +408,10 @@ async fn the_greeting_is_answered_with_a_login() {
     // Names coilbox and its version, so a player who sees it knows what they
     // are talking to.
     assert_eq!(login.lobby_version.as_deref(), Some("Coilbox 9.9.9"));
-    // 1 is ZeroKLobby. There is no value for a third-party client, and a type
-    // the server does not know is worse than one that is not strictly true.
-    assert_eq!(login.client_type, types::ClientTypes::ZeroKLobby);
+    assert_eq!(login.client_type, 1);
     assert_eq!(login.user_id, 0);
 
-    // The Steam and RSA members the server does not ask for go out unset rather
-    // than as null, which is what upstream's serialiser does.
+    // The Steam ticket and the signature are left out rather than sent as null.
     let (_, body) = line::split_line(&line).expect("it is a line");
     let sent: serde_json::Value = serde_json::from_str(body).expect("the body is JSON");
     let object = sent.as_object().expect("it is an object");
@@ -450,18 +446,16 @@ async fn a_login_the_server_accepts_reaches_ready() {
 }
 
 #[tokio::test]
-async fn a_refused_login_says_why_in_the_server_s_own_words() {
+async fn a_refused_login_says_why() {
     let (port, _heard) = greet_and_answer(Some(r#"LoginResponse {"ResultCode":3}"#.into())).await;
     let client = Client::connect(port, "someone").await;
 
     let delta = client.wait_for("loginDenied").await;
-    // Upstream's own [Description] for code 3, generated rather than
-    // transcribed, so a reworded reason arrives with the next refresh.
-    assert_eq!(delta["delta"]["reason"], "invalid password");
+    assert_eq!(delta["delta"]["reason"], "wrong password");
 
     // The denial reaches the login form ahead of the disconnect that follows it.
     let disconnected = client.wait_for("disconnected").await;
-    assert_eq!(disconnected["reason"], "invalid password");
+    assert_eq!(disconnected["reason"], "wrong password");
 }
 
 #[tokio::test]
@@ -478,8 +472,8 @@ async fn a_ban_carries_the_reason_the_server_gave_for_it() {
 
 #[tokio::test]
 async fn a_refusal_code_we_do_not_know_still_says_something() {
-    // A server ahead of the pinned commit. The number is worth more than
-    // nothing, and the message still has to end the connection.
+    // A code coilbox has no words for. The number is worth more than nothing,
+    // and the message still has to end the connection.
     let (port, _heard) =
         greet_and_answer(Some(r#"LoginResponse {"ResultCode":9999}"#.into())).await;
     let client = Client::connect(port, "someone").await;
@@ -776,19 +770,19 @@ async fn an_accepted_registration_reaches_the_registered_phase() {
 }
 
 #[tokio::test]
-async fn a_taken_name_says_so_in_the_server_s_own_words() {
-    // Code 2, which on a RegisterResponse is NameAlreadyTaken. On a
-    // LoginResponse the same number is InvalidName, which is why the two
-    // refusals are read through their own enums rather than one shared one.
+async fn a_taken_name_says_so() {
+    // Code 2, which on a RegisterResponse is `NameTaken`. On a LoginResponse the
+    // same number is `BadName`, which is why the two refusals are read through
+    // their own enums rather than one shared one.
     let (port, _heard) =
         greet_and_answer(Some(r#"RegisterResponse {"ResultCode":2}"#.into())).await;
     let client = Client::register(port, "taken", None).await;
 
     let delta = client.wait_for("registrationDenied").await;
-    assert_eq!(delta["delta"]["reason"], "name already exists");
+    assert_eq!(delta["delta"]["reason"], "that name is taken");
 
     let disconnected = client.wait_for("disconnected").await;
-    assert_eq!(disconnected["reason"], "name already exists");
+    assert_eq!(disconnected["reason"], "that name is taken");
 }
 
 #[tokio::test]
@@ -1016,7 +1010,7 @@ async fn a_join_is_answered_with_a_status_once_the_server_confirms_it() {
             // The sync flag, which the room needs and which nothing prompts for.
             assert_eq!(
                 sent[2],
-                r#"UpdateUserBattleStatus {"AllyNumber":0,"IsSpectator":true,"Name":"someone","Sync":2}"#
+                r#"UpdateUserBattleStatus {"Name":"someone","AllyNumber":0,"IsSpectator":true,"Sync":2}"#
             );
             let battles = client.battles();
             assert_eq!(battles[&42].script_tags["game/modoptions/maxunits"], "2000");
@@ -1188,12 +1182,12 @@ async fn the_two_refusal_codes_are_not_confused_for_one_another() {
     // they mean different things, so reading a registration refusal through the
     // login enum would tell somebody their name was invalid when it was taken.
     assert_eq!(
-        coilbox_zerok_protocol::types::LoginResponseCode::from(2).description(),
-        Some("invalid name")
+        coilbox_zerok_protocol::types::LoginResult::from(2).reason(),
+        Some("the server does not accept that name")
     );
     assert_eq!(
-        coilbox_zerok_protocol::types::RegisterResponseCode::from(2).description(),
-        Some("name already exists")
+        coilbox_zerok_protocol::types::RegisterResult::from(2).reason(),
+        Some("that name is taken")
     );
 }
 
@@ -1353,7 +1347,7 @@ async fn the_console_shows_rooms_and_channels_without_their_passwords() {
             ZerokAction::Room(zerok_room::RoomAction::Open {
                 title: "a room".into(),
                 map: None,
-                mode: types::AutohostMode::None,
+                mode: types::BattleMode::Custom,
                 max_players: 4,
                 password: password.clone(),
             }),

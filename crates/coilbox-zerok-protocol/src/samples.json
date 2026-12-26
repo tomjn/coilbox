@@ -1,0 +1,194 @@
+{
+  "Welcome": {
+    "full": {},
+    "empty": {}
+  },
+  "Login": {
+    "full": {"Name": "alice", "PasswordHash": "made-up==", "ClientType": 1, "LobbyVersion": "coilbox 1.2", "InstallID": "a1b2", "UserID": 7},
+    "empty": {"ClientType": 0, "UserID": 0}
+  },
+  "LoginResponse": {
+    "full": {"ResultCode": 4, "Name": "Alice", "BanReason": "spam"},
+    "empty": {"ResultCode": 0}
+  },
+  "Register": {
+    "full": {"Name": "alice", "PasswordHash": "made-up==", "Email": "alice@example.com", "InstallID": "a1b2", "UserID": 7},
+    "empty": {"UserID": 0}
+  },
+  "RegisterResponse": {
+    "full": {"ResultCode": 4, "BanReason": "spam"},
+    "empty": {"ResultCode": 0}
+  },
+  "NewsList": {
+    "full": {"NewsItems": [{"Header": "New map", "Text": "A map is out.", "Url": "https://example.com/news/1"}]},
+    "empty": {}
+  },
+  "User": {
+    "full": {"Name": "alice", "AccountID": 4271, "Country": "GB", "LobbyVersion": "coilbox 1.2", "BattleID": 12, "AwaySince": "2026-05-11T18:53:17Z", "InGameSince": "2026-05-11T18:53:17+02:00", "Rank": 4, "EffectiveElo": 1650, "EffectiveMmElo": 1720, "IsAdmin": true, "IsBot": true},
+    "empty": {"AccountID": 0, "Rank": 0, "EffectiveElo": 0, "EffectiveMmElo": 0, "IsAdmin": false, "IsBot": false}
+  },
+  "UserDisconnected": {
+    "full": {"Name": "alice"},
+    "empty": {}
+  },
+  "ChangeUserStatus": {
+    "full": {"IsAfk": true, "IsInGame": false},
+    "empty": {}
+  },
+  "SetAccountRelation": {
+    "full": {"TargetName": "bob", "Relation": 2},
+    "empty": {"Relation": 0}
+  },
+  "FriendList": {
+    "full": {"Friends": [{"Name": "bob"}, {}]},
+    "empty": {}
+  },
+  "IgnoreList": {
+    "full": {"Ignores": ["mallory"]},
+    "empty": {}
+  },
+  "Say": {
+    "full": {"Place": 2, "Target": "bob", "User": "alice", "Text": "two\nlines ☃", "IsEmote": true, "Ring": true},
+    "empty": {"Place": 0, "IsEmote": false, "Ring": false}
+  },
+  "JoinChannel": {
+    "full": {"ChannelName": "zk", "Password": "made up"},
+    "empty": {}
+  },
+  "JoinChannelResponse": {
+    "full": {"Success": true, "ChannelName": "zk", "Channel": {"ChannelName": "zk", "Topic": {"Text": "Be \"nice\""}, "Users": ["alice", "Bjørn"]}, "Reason": "full"},
+    "empty": {"Success": false}
+  },
+  "LeaveChannel": {
+    "full": {"ChannelName": "zk"},
+    "empty": {}
+  },
+  "ForceJoinChannel": {
+    "full": {"ChannelName": "zk", "UserName": "alice"},
+    "empty": {}
+  },
+  "KickFromChannel": {
+    "full": {"ChannelName": "zk", "UserName": "alice"},
+    "empty": {}
+  },
+  "ChannelHeader": {
+    "full": {"ChannelName": "zk", "Topic": {"Text": "Be \"nice\""}, "Users": ["alice", "Bjørn"]},
+    "empty": {}
+  },
+  "ChangeTopic": {
+    "full": {"ChannelName": "zk", "Topic": {"Text": "Be \"nice\""}},
+    "empty": {}
+  },
+  "ChannelUserAdded": {
+    "full": {"ChannelName": "zk", "UserName": "alice"},
+    "empty": {}
+  },
+  "ChannelUserRemoved": {
+    "full": {"ChannelName": "zk", "UserName": "alice"},
+    "empty": {}
+  },
+  "BattleAdded": {
+    "full": {"Header": {"BattleID": 12, "Title": "All welcome", "Founder": "alice", "Mode": 6, "Password": "made up", "Engine": "105.1.1-2590", "Game": "Zero-K v1.14.10.3", "Map": "Comet Catcher Redux", "MaxPlayers": 16, "PlayerCount": 4, "SpectatorCount": 1, "IsRunning": true, "RunningSince": "2026-05-11T18:53:17.1234567Z"}},
+    "empty": {}
+  },
+  "BattleUpdate": {
+    "full": {"Header": {"BattleID": 12, "PlayerCount": 0}},
+    "empty": {}
+  },
+  "BattleRemoved": {
+    "full": {"BattleID": 12},
+    "empty": {"BattleID": 0}
+  },
+  "OpenBattle": {
+    "full": {"Header": {"Title": "Mine", "Mode": 0, "MaxPlayers": 8}},
+    "empty": {}
+  },
+  "JoinBattle": {
+    "full": {"BattleID": 12, "Password": "made up"},
+    "empty": {"BattleID": 0}
+  },
+  "JoinBattleSuccess": {
+    "full": {"BattleID": 12, "Players": [{"Name": "alice", "AllyNumber": 1, "IsSpectator": true, "Sync": 2}, {"Name": "bob"}], "Bots": [{"Name": "Helper", "AiLib": "CircuitAINormal", "AllyNumber": 1, "Owner": "alice"}], "Options": {"startmetal": "1000", "an empty one": ""}, "MapOptions": {}},
+    "empty": {"BattleID": 0}
+  },
+  "LeaveBattle": {
+    "full": {"BattleID": 12},
+    "empty": {}
+  },
+  "ForceJoinBattle": {
+    "full": {"BattleID": 12, "Name": "alice"},
+    "empty": {"BattleID": 0}
+  },
+  "KickFromBattle": {
+    "full": {"BattleID": 12, "Name": "bob"},
+    "empty": {}
+  },
+  "UpdateUserBattleStatus": {
+    "full": {"Name": "alice", "AllyNumber": 1, "IsSpectator": true, "Sync": 2},
+    "empty": {}
+  },
+  "UpdateBotStatus": {
+    "full": {"Name": "Helper", "AiLib": "CircuitAINormal", "AllyNumber": 1, "Owner": "alice"},
+    "empty": {}
+  },
+  "RemoveBot": {
+    "full": {"Name": "Helper"},
+    "empty": {}
+  },
+  "SetModOptions": {
+    "full": {"Options": {"startmetal": "1000", "an empty one": ""}},
+    "empty": {}
+  },
+  "SetMapOptions": {
+    "full": {"Options": {"startmetal": "1000", "an empty one": ""}},
+    "empty": {}
+  },
+  "BattlePoll": {
+    "full": {"Topic": "Start?", "YesNoVote": true, "VotesToWin": 3, "Options": [{"Name": "yes", "Votes": 3}, {"Name": "no", "Votes": 0}]},
+    "empty": {"YesNoVote": false, "VotesToWin": 0}
+  },
+  "BattlePollOutcome": {
+    "full": {"Message": "Vote passed"},
+    "empty": {}
+  },
+  "ConnectSpring": {
+    "full": {"Ip": "203.0.113.7", "Port": 8452, "ScriptPassword": "made up", "Engine": "105.1.1-2590", "Game": "Zero-K v1.14.10.3", "Map": "Comet Catcher Redux"},
+    "empty": {"Port": 0}
+  },
+  "RequestConnectSpring": {
+    "full": {"BattleID": 12},
+    "empty": {"BattleID": 0}
+  },
+  "RejoinOption": {
+    "full": {"BattleID": 12},
+    "empty": {"BattleID": 0}
+  },
+  "BattleDebriefing": {
+    "full": {"ServerBattleID": 99, "Url": "https://example.com/b/99", "Message": "Not counted", "ChatChannel": "debriefing_99", "RatingCategory": "Casual", "DebriefingUsers": {"alice": {"AllyNumber": 1, "IsInVictoryTeam": true, "NewElo": 1512.5, "EloChange": -3.25, "NewRank": 4, "IsRankup": true, "IsRankdown": true, "NextRankElo": 1600.0, "PrevRankElo": 1400.5, "NewXp": 9000, "XpChange": 120, "Awards": [{"Key": "pwn", "Description": "Most damage"}]}}},
+    "empty": {"ServerBattleID": 0}
+  },
+  "NewsItem": {
+    "full": {"Header": "New map", "Text": "A map is out.", "Url": "https://example.com/news/1"},
+    "empty": {}
+  },
+  "Friend": {
+    "full": {"Name": "bob"},
+    "empty": {}
+  },
+  "Topic": {
+    "full": {"Text": "Be \"nice\""},
+    "empty": {}
+  },
+  "BattleHeader": {
+    "full": {"BattleID": 12, "Title": "All welcome", "Founder": "alice", "Mode": 6, "Password": "made up", "Engine": "105.1.1-2590", "Game": "Zero-K v1.14.10.3", "Map": "Comet Catcher Redux", "MaxPlayers": 16, "PlayerCount": 4, "SpectatorCount": 1, "IsRunning": true, "RunningSince": "2026-05-11T18:53:17.1234567Z"},
+    "empty": {}
+  },
+  "PollChoice": {
+    "full": {"Name": "yes", "Votes": 3},
+    "empty": {"Votes": 0}
+  },
+  "PlayerResult": {
+    "full": {"AllyNumber": 1, "IsInVictoryTeam": true, "NewElo": 1512.5, "EloChange": -3.25, "NewRank": 4, "IsRankup": true, "IsRankdown": true, "NextRankElo": 1600.0, "PrevRankElo": 1400.5, "NewXp": 9000, "XpChange": 120, "Awards": [{"Key": "pwn", "Description": "Most damage"}]},
+    "empty": {"AllyNumber": 0, "IsInVictoryTeam": false, "NewElo": 0.0, "EloChange": 0.0, "NewRank": 0, "IsRankup": false, "IsRankdown": false, "NextRankElo": 0.0, "PrevRankElo": 0.0, "NewXp": 0, "XpChange": 0}
+  }
+}

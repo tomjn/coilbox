@@ -27,7 +27,7 @@ use std::time::Duration;
 
 use coilbox_lobby_protocol::{redact_json, Delta, Direction, LobbyState, LoginMode, LoginPhase};
 use coilbox_lobby_tls::ConnectError;
-use coilbox_zerok_protocol::types::{LoginResponseCode, RegisterResponseCode};
+use coilbox_zerok_protocol::types::{LoginResult, RegisterResult};
 use coilbox_zerok_protocol::{line, types, ZerokMessage};
 use futures_util::{SinkExt, StreamExt};
 use tauri::ipc::Channel;
@@ -336,7 +336,7 @@ async fn run_loop(stream: TcpStream, login: ZerokLogin, ctx: ZerokConnContext) {
                             }
                         }
                         ZerokMessage::RegisterResponse(response) => {
-                            if response.result_code == RegisterResponseCode::Ok {
+                            if response.result_code == RegisterResult::Accepted {
                                 // Terminal success. Registering does not log
                                 // anybody in, so the caller drops this
                                 // connection and opens a fresh one to do that.
@@ -351,7 +351,7 @@ async fn run_loop(stream: TcpStream, login: ZerokLogin, ctx: ZerokConnContext) {
                             }
                         }
                         ZerokMessage::LoginResponse(response) => {
-                            if response.result_code == LoginResponseCode::Ok {
+                            if response.result_code == LoginResult::Accepted {
                                 // Zero-K answers with the name it knows the
                                 // account by, which is not always the one that
                                 // was typed.
@@ -588,7 +588,7 @@ fn push_built(
 ) {
     match build(state, action) {
         Ok(lines) => outbound.extend(lines),
-        // Nothing generated can fail to serialise, so this says the types have
+        // None of the types can fail to serialise, so this says the types have
         // moved rather than that the action was wrong.
         Err(e) => emit(
             sink,
@@ -648,23 +648,24 @@ impl Phase {
     }
 }
 
+/// What coilbox says it is when it signs in. The server has no number for a
+/// third-party client, and one it does not know is worse than one that is not
+/// strictly true, so this is the number of Zero-K's own lobby.
+const CLIENT_TYPE: i32 = 1;
+
 /// Build the `Login` for a set of credentials.
 ///
-/// `ClientType` is 1, which upstream names `ZeroKLobby`. There is no value for a
-/// third-party client, and a client type the server does not know is worse than
-/// one that is not strictly true, so coilbox sends 1 like every other client
-/// does. `UserID` is always 0. The four Steam and RSA members go out unset,
-/// because the server does not currently ask a password login for any of them
-/// and `NullValueHandling.Ignore` leaves an unset member out of the JSON.
+/// `UserID` is always 0. The server can also take a Steam ticket or a signature,
+/// and does not currently ask a password login for either, so coilbox's `Login`
+/// has no field for them.
 fn login_command(login: &ZerokLogin) -> types::Login {
     types::Login {
         name: Some(login.username.clone()),
         password_hash: Some(login.password_hash.clone()),
-        client_type: types::ClientTypes::ZeroKLobby,
+        client_type: CLIENT_TYPE,
         lobby_version: Some(login.lobby_version.clone()),
         install_id: Some(login.install_id.clone()),
         user_id: 0,
-        ..types::Login::default()
     }
 }
 
@@ -683,18 +684,16 @@ fn register_command(login: &ZerokLogin, email: Option<&str>) -> types::Register 
             .map(str::to_string),
         install_id: Some(login.install_id.clone()),
         user_id: 0,
-        ..types::Register::default()
     }
 }
 
 /// What to show somebody whose login was refused.
 ///
-/// The wording comes from upstream's own `[Description]` on the code, generated
-/// rather than transcribed, so a reworded reason arrives with the next refresh.
-/// A ban carries its own text as well, which is the part that says why.
+/// The server sends a code, and the wording for each is coilbox's own. A ban
+/// carries its own text as well, which is the part that says why.
 fn refusal(response: &types::LoginResponse) -> String {
     let code = response.result_code;
-    let reason = code.description().map_or_else(
+    let reason = code.reason().map_or_else(
         || format!("the server refused the login (code {})", i32::from(code)),
         str::to_string,
     );
@@ -704,11 +703,11 @@ fn refusal(response: &types::LoginResponse) -> String {
 /// The same, for a registration the server would not take.
 ///
 /// A separate function rather than one over both, because the two result codes
-/// are separate C# enums with overlapping numbers that mean different things.
-/// Code 2 is `InvalidName` on a login and `NameAlreadyTaken` on a registration.
+/// are separate sets with overlapping numbers that mean different things. Code 2
+/// is `BadName` on a login and `NameTaken` on a registration.
 fn register_refusal(response: &types::RegisterResponse) -> String {
     let code = response.result_code;
-    let reason = code.description().map_or_else(
+    let reason = code.reason().map_or_else(
         || {
             format!(
                 "the server refused the registration (code {})",

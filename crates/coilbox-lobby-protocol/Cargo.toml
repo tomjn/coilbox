@@ -10,3 +10,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 md-5 = "0.11"
 base64 = { workspace = true }
+
+[dev-dependencies]
+coilbox-zerok-protocol = { path = "../coilbox-zerok-protocol" }
