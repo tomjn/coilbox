@@ -55,10 +55,10 @@ The coast goes along the far side of the map, with the sea towards the outside.
 
 The panel now lists the tiles that match under Fits here. Grass from Fill the map counts as empty for this.
 
-![A coast tile in the far corner, a blue mark on the grass beside it, and coast tiles under Fits here in the panel.](/screenshots/map-from-tiles/03-fits-here.jpg)
+![A coast tile in the far corner, a white mark on the grass beside it, and coast tiles under Fits here in the panel.](/screenshots/map-from-tiles/03-fits-here.jpg)
 
 5. Select one of the other straight coasts. The tile shows on the map where it fits, and it is turned for you.
-6. Click the blue mark to place it.
+6. Click the white mark to place it.
 
 ![The second coast tile shown in its place beside the first, before the click.](/screenshots/map-from-tiles/04-preview.jpg)
 

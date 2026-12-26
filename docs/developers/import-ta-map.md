@@ -24,7 +24,7 @@ You can also pick the folder of a map you downloaded as loose files. That is the
 
 Coilbox takes the map's own files first and everything else from your copy of the game. It looks for the game in the folder you last imported from, then in the one Open Annihilation uses. If the game is in neither, a second field appears for you to pick its folder.
 
-![The Start a new project drawer with Total Annihilation or TA: Kingdoms map chosen and the folder of the installed game filled in. The search box on the right says coast, and Coast to Coast is ticked in the list of maps.](/screenshots/import-ta-map/01-choose-map.jpg)
+![The Start a new project drawer with Total Annihilation or TA: Kingdoms map chosen and the folder of the installed game filled in. The search box on the right says coast, and Coast to Coast is ticked in the list of maps. The pictures of the maps are left blank here.](/screenshots/import-ta-map/01-choose-map.jpg)
 
 The map's name goes into Map name. You can change it. Coilbox makes a folder of that name inside Location.
 
