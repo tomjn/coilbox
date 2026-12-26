@@ -168,6 +168,40 @@ describe("traceProvinces", () => {
       expect(traced.provinces[1]?.pixels).toBe(8 * 16);
     });
 
+    /** Trace, and give back who owns each pixel by province pixel counts. */
+    const pixelsOf = (lines: string[]) =>
+      traceProvinces({
+        image: paint(lines, { A, B, C }),
+        colors: [A, B, C],
+      }).provinces.map((p) => p?.pixels);
+
+    it("gives stray pieces that touch each other to the province around them", () => {
+      const field = rows(3, "AAACCCCCCBBB");
+      expect(
+        pixelsOf([...field, "AAACCABCCBBB", "AAACCBACCBBB", ...field]),
+      ).toEqual([3 * 8, 3 * 8, 6 * 8]);
+    });
+
+    it("gives a strip of touching stray pieces to the provinces beside it", () => {
+      const pixels = pixelsOf(["AAAAAAAAAACABABABCBBBBBBBBBB"]);
+      expect(pixels.reduce((sum: number, p) => sum + (p ?? 0), 0)).toBe(28);
+    });
+
+    it("counts the stray pieces next to one when that settles them all", () => {
+      const D = "#ffff00";
+      const field = rows(4, "AAABBBCCCDDD");
+      const traced = traceProvinces({
+        image: paint(
+          [...field, "AAADBBCCCDDD", "AAACBBCCCDDD", "AAADBBCCCDDD", ...field],
+          { A, B, C, D },
+        ),
+        colors: [A, B, C, D],
+      });
+      // The two of D join B first, and the C between them then follows. By its
+      // other neighbours alone it is a tie, and A would take it.
+      expect(traced.provinces.map((p) => p?.pixels)).toEqual([33, 33, 33, 33]);
+    });
+
     it("keeps a piece of SPECK_PIXELS as a second polygon of the province", () => {
       const traced = withSpeck(SPECK_PIXELS);
       expect(traced.provinces[0]?.pieces).toHaveLength(2);

@@ -206,9 +206,13 @@ export function traceProvinces(input: TraceInput): TracedMap {
 
   // 4. Split each province into connected pieces and absorb the specks. An
   // absorbed speck can leave a new one behind, so repeat until none is left.
-  // Every pass removes at least one piece, so it ends.
+  // Specks that touch each other can trade labels and leave as many pieces as
+  // before. The pass after that counts only neighbours that are not specks, and
+  // so removes at least one piece. Counting that way on every pass would also
+  // end, but would change the borders of maps people already have.
   const piece = new Int32Array(n);
   let pieces: { label: number; pixels: number; first: number }[] = [];
+  let piecesBefore = -1;
   for (;;) {
     pieces = labelPieces(labels, piece, w, h);
     const largest = new Map<number, number>();
@@ -225,7 +229,8 @@ export function traceProvinces(input: TraceInput): TracedMap {
       }
     });
     if (specks.size === 0) break;
-    absorbSpecks(labels, piece, w, h, specks);
+    absorbSpecks(labels, piece, w, h, specks, pieces.length === piecesBefore);
+    piecesBefore = pieces.length;
   }
 
   // 5. Neighbours: two provinces that share a pixel edge.
@@ -310,13 +315,18 @@ function labelPieces(
   return pieces;
 }
 
-/** Give each speck to the label it shares the most edges with. */
+/**
+ * Give each speck to the label it shares the most edges with. With
+ * `ignoreSpecks`, edges shared with another speck do not count, and a speck
+ * with no other edges is left as it is.
+ */
 function absorbSpecks(
   labels: Int32Array,
   piece: Int32Array,
   w: number,
   h: number,
   specks: Set<number>,
+  ignoreSpecks: boolean,
 ): void {
   const n = w * h;
   const votes = new Map<number, Map<number, number>>();
@@ -328,6 +338,7 @@ function absorbSpecks(
     const x = i % w;
     const vote = (j: number) => {
       if (piece[j] === id) return;
+      if (ignoreSpecks && specks.has(piece[j])) return;
       tally.set(labels[j], (tally.get(labels[j]) ?? 0) + 1);
     };
     if (i >= w) vote(i - w);
@@ -337,6 +348,7 @@ function absorbSpecks(
   }
   const winner = new Map<number, number>();
   for (const [id, tally] of votes) {
+    if (tally.size === 0) continue;
     let best = UNPAINTED;
     let bestVotes = 0;
     for (const [label, v] of tally) {
