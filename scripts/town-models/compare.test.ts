@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import { expect, test } from "vitest";
+import { recoilFiles } from "./package-layout";
 import { OUT } from "./townkit";
 
 const PACKAGE = `${OUT}coilbox-town-models/`;
@@ -50,9 +51,7 @@ test("compare package", () => {
         for (const f of readdirSync(`${root}${folder}/${only}/colourways`)) {
           if (!f.endsWith(".obj")) continue;
           const name = `${folder}-${f.slice(0, -4)}`;
-          recoil.add(`recoil/objects3d/${name}.s3o`);
-          recoil.add(`recoil/unittextures/${name}.png`);
-          recoil.add(`recoil/unittextures/${name}_2.png`);
+          for (const file of recoilFiles(name)) recoil.add(file);
         }
   const mine = (f: string) =>
     !only || f.split("/")[1] === only || recoil.has(f);

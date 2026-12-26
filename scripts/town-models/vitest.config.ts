@@ -17,5 +17,7 @@ export default defineConfig({
     include: ["*.test.ts"],
     environment: "node",
     testTimeout: 600000,
+    // As in the repo's own vitest.config.ts: node cannot load picoframe's imports.
+    server: { deps: { inline: [/@picoframe\//] } },
   },
 });
