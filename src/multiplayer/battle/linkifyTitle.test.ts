@@ -65,6 +65,17 @@ describe("linkifyTitle", () => {
     ]);
   });
 
+  it.each(["200e", "202e", "2066", "200b"])(
+    "ends a link before U+%s",
+    (hex) => {
+      const mark = String.fromCodePoint(Number.parseInt(hex, 16));
+      expect(linkifyTitle(`https://a.com/x${mark}yz`)).toEqual([
+        { text: "https://a.com/x", url: "https://a.com/x" },
+        { text: `${mark}yz` },
+      ]);
+    },
+  );
+
   it("links multiple URLs in one title", () => {
     expect(
       linkifyTitle("https://a.example.com and https://b.example.com"),

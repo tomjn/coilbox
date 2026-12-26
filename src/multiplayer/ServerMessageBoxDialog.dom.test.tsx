@@ -33,6 +33,13 @@ it("opens the address without the punctuation around it", () => {
   );
 });
 
+it("keeps the order of an address whatever the text around it", () => {
+  draw("ראה https://example.com/rules עכשיו");
+  const link = screen.getByText("https://example.com/rules");
+  expect(link.tagName).toBe("BDI");
+  expect(link.getAttribute("dir")).toBe("ltr");
+});
+
 it("shows markup and other schemes as plain text", () => {
   const text = "<img src=x onerror=alert(1)> javascript:alert(1) file:///etc";
   draw(text);

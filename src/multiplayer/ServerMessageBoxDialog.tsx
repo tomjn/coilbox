@@ -83,7 +83,7 @@ function linkify(text: string): ReactNode[] {
         className="text-primary underline underline-offset-2 hover:opacity-80"
         onClick={() => openUrl(url).catch(() => {})}
       >
-        {part}
+        <bdi dir="ltr">{part}</bdi>
       </button>
     ) : (
       <span key={key}>{part}</span>

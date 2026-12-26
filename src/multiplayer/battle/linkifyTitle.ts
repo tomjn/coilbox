@@ -16,7 +16,8 @@ export interface TitlePart {
   url?: string;
 }
 
-const URL_RE = /https?:\/\/[^\s<>"']+/gi;
+/** A link stops at a character that is not shown, as in chat. */
+const URL_RE = /https?:\/\/[^\s<>"'\p{Cc}\p{Cf}]+/giu;
 
 /** Split `text` into an alternating run of plain text and linkable URLs. */
 export function linkifyTitle(text: string): TitlePart[] {

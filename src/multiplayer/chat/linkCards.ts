@@ -89,13 +89,15 @@ const youtube: Resolver = (url, href) => {
   };
 };
 
-/** The one path segment after `prefix`, decoded, or null if the path is not that. */
+/** The one path segment after `prefix`, decoded, or null if the path is not that
+ * or the segment holds a character that is not shown. */
 function segmentAfter(pathname: string, prefix: string): string | null {
   if (!pathname.startsWith(prefix)) return null;
   const segment = pathname.slice(prefix.length).replace(/\/$/, "");
   if (!segment || segment.includes("/")) return null;
   try {
-    return decodeURIComponent(segment);
+    const name = decodeURIComponent(segment);
+    return /[\p{Cc}\p{Cf}]/u.test(name) ? null : name;
   } catch {
     return null;
   }

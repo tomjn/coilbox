@@ -180,6 +180,10 @@ function parseInline(text: string): Inline[] {
 const STARTS_WITH_LETTER = /^[\p{L}\p{M}\p{N}]/u;
 const ENDS_WITH_LETTER = /[\p{L}\p{M}\p{N}@]$/u;
 
+/** A link stops at a character that is not shown, such as one that changes the
+ * direction of the text, so the address reads as the one that opens. */
+const LINK = /(?:https?|coilbox):\/\/[^\s\p{Cc}\p{Cf}]+/gu;
+
 /** Where a link sits in the text it was found in. */
 interface LinkSpan {
   start: number;
@@ -205,7 +209,7 @@ function findLinks(text: string): LinkSpan[] {
     return true;
   };
   let last = 0;
-  for (const m of text.matchAll(/(?:https?|coilbox):\/\/\S+/g)) {
+  for (const m of text.matchAll(LINK)) {
     const before = text.slice(last, m.index);
     for (const { 0: run, index } of before.matchAll(/\*+|_+|~+/g)) {
       const bar = run[0] === "_";

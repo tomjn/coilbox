@@ -101,6 +101,21 @@ it("offers the server's own page when it has no in-lobby recovery", async () => 
   expect(openUrl).toHaveBeenCalledWith("https://example.test/reset");
 });
 
+it.each([
+  "file:///etc/reset",
+  "https://example.test/reset or not",
+  "https://example.test/\u202ereset",
+])(
+  "shows a page address it cannot open without an Open button",
+  async (url) => {
+    renderForm({ start: { kind: "redirected", url } });
+    typeInto(screen.getByLabelText("Email"), "a@b.c");
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+    expect(await screen.findByText(url)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Open" })).toBeNull();
+  },
+);
+
 /**
  * The username is the point of this screen. A user who has forgotten their
  * password usually cannot name their account either, and this is the only moment
