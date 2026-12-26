@@ -23,6 +23,7 @@ import {
   type HubSweepTarget,
   skipSummary,
 } from "../sweepFrame";
+import { type AssetOutcome, firstWords, hubHolds } from "../uploadOutcomes";
 
 /**
  * Sending the hub a picture of every map on this computer (issue #2379).
@@ -362,6 +363,8 @@ async function sweep(
       mapPictureId(picture.row.mapName, picture.variant),
     ),
   );
+  const sendingCount = sending.length;
+  const wantedCount = wanted.length;
   const sendingMaps = [
     ...new Set(sending.map((picture) => picture.row.mapName)),
   ];
@@ -392,9 +395,12 @@ async function sweep(
       ...encoded.skipped.filter(isLayerSkip),
     ],
     errors: [...surveyed.errors, ...encoded.errors],
-    ...(wanted.length > sending.length
+    ...(wantedCount > sendingCount
       ? {
-          stopped: `${sending.length} of the ${wanted.length} map pictures the hub is missing fit in this hour's allowance.`,
+          stopped: plural(wantedCount, {
+            one: `${sendingCount} of the # map picture the hub is missing fits in this hour's allowance.`,
+            other: `${sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.`,
+          }),
         }
       : {}),
   };
@@ -413,20 +419,23 @@ async function sweep(
   });
   tools.record(MAP_PICTURES_SUBJECT, run.written);
 
-  // Outcomes come back one per upload, in order. A map is done when every
-  // picture the hub wanted of it was written.
-  const written = new Set(
-    uploads
-      .filter((_, at) => {
-        const result = run.outcomes[at]?.result;
-        return result === "uploaded" || result === "replaced";
-      })
-      .map((upload) =>
-        mapPictureId(
-          upload.keyed_on === "map" ? upload.map_name : "",
-          upload.variant,
+  // Outcomes come back one per upload, in order. A map is done when the hub
+  // holds every picture it wanted of it, whether this run sent it or somebody
+  // else did since the hub was asked.
+  const idsWhere = (kept: (outcome: AssetOutcome | undefined) => boolean) =>
+    new Set(
+      uploads
+        .filter((_, at) => kept(run.outcomes[at]))
+        .map((upload) =>
+          mapPictureId(
+            upload.keyed_on === "map" ? upload.map_name : "",
+            upload.variant,
+          ),
         ),
-      ),
+    );
+  const held = idsWhere(hubHolds);
+  const written = idsWhere(
+    (outcome) => hubHolds(outcome) && outcome?.result !== "already_had",
   );
   const mapsSent = new Set(
     wanted
@@ -439,15 +448,18 @@ async function sweep(
     wanted
       .filter(
         (picture) =>
-          !written.has(mapPictureId(picture.row.mapName, picture.variant)),
+          !held.has(mapPictureId(picture.row.mapName, picture.variant)),
       )
       .map((picture) => picture.row.mapName),
   );
 
+  const why =
+    mapsUnfinished.size > 0 ? run.error || firstWords(run.outcomes) : null;
   return {
     ...report,
     sent: mapsSent.size,
     left: mapsUnfinished.size,
+    ...(why ? { stopped: why } : {}),
   };
 }
 

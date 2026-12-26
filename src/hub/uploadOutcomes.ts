@@ -107,7 +107,7 @@ export function hubHolds(outcome: AssetOutcome | undefined): boolean {
 }
 
 /** The first thing anybody actually said, or null when nobody did. */
-function firstWords(outcomes: AssetOutcome[]): string | null {
+export function firstWords(outcomes: AssetOutcome[]): string | null {
   for (const outcome of outcomes) {
     const said = outcome.said ? describeError(outcome.said).trim() : "";
     if (said) return said;
