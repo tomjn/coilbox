@@ -122,6 +122,26 @@ vi.mock("./MapPreview3D", () => ({
   ),
 }));
 
+/** Every piece of land asked for, in order. */
+const builds: Promise<unknown>[] = [];
+vi.mock("../../generatedLandJobs", async (original) => {
+  const real = await original<typeof import("../../generatedLandJobs")>();
+  return {
+    buildLandOffThread: (
+      job: Parameters<typeof real.buildLandOffThread>[0],
+    ) => {
+      const land = real.buildLandOffThread(job);
+      builds.push(land);
+      return land;
+    },
+  };
+});
+/** Waits until no land is being built, however long the building takes. One
+ *  build can start another, so this reads the list as it grows. */
+async function landBuilt() {
+  for (const land of builds) await act(async () => void (await land));
+}
+
 const imported = vi.fn(async (_args: unknown) => ({
   kingdoms: false,
   folder: "/maps/Coast",
@@ -251,6 +271,7 @@ beforeEach(() => {
   m.config = { lastOutDir: "/maps", rememberDirs: true, startFrom };
   m.written = [];
   m.setConfig.mockClear();
+  builds.length = 0;
 });
 afterEach(cleanup);
 
@@ -497,22 +518,24 @@ describe("NewProjectDrawer generated land", () => {
   it("updates the preview when the seed changes", async () => {
     openGenerated();
     seed("1");
-    const first = await vi.waitFor(() => {
-      expect(screen.queryByRole("status")).toBeNull();
-      return preview();
-    });
+    await landBuilt();
+    expect(screen.queryByRole("status")).toBeNull();
+    const first = preview();
     seed("2");
-    await vi.waitFor(() => expect(preview()).not.toBe(first));
+    await landBuilt();
+    expect(preview()).not.toBe(first);
   });
 
   it("makes the map between the deepest sea and the highest ground", async () => {
     const onCreated = openGenerated();
+    await landBuilt();
     await vi.waitFor(() => expect(m.picker).toBe("/maps"));
     fireEvent.change(screen.getByRole("textbox", { name: /Map name/ }), {
       target: { value: "Land" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Create project" }));
-    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled(), 5000);
+    await landBuilt();
+    await vi.waitFor(() => expect(onCreated).toHaveBeenCalled());
     expect(generated).toHaveBeenCalledWith(
       expect.objectContaining({ width: 8, height: 8, side: 512 }),
     );
@@ -1192,6 +1215,7 @@ describe("what New project starts with", () => {
     const onCreated = vi.fn();
     show(onCreated);
     expect(chosen()).toBe("Generated land");
+    await landBuilt();
     await vi.waitFor(() =>
       expect(m.picker).toBe("/home/Documents/Coilbox maps"),
     );

@@ -94,17 +94,28 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+/** Presses Decompile once the page knows that the input is one map. */
+async function decompile() {
+  await waitFor(() =>
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Decompile" })
+        .disabled,
+    ).toBe(false),
+  );
+  press("Decompile");
+}
+
 describe("Cancelling a decompile", () => {
   it("stops the run, adds no project and lets another start", async () => {
     page();
-    press("Decompile");
+    await decompile();
     press("Cancel");
     expect(m.cancel).toHaveBeenCalledExactlyOnceWith({ runId: runId(0) });
     runs[0].fail(new Error("run was cancelled"));
     await screen.findByText("run was cancelled");
     expect(m.upsert).not.toHaveBeenCalled();
 
-    press("Decompile");
+    await decompile();
     expect(screen.queryByText("run was cancelled")).toBeNull();
     expect(runId(1)).not.toBe(runId(0));
     runs[1].finish(written);
@@ -114,7 +125,7 @@ describe("Cancelling a decompile", () => {
 
   it("shows the map when the run ended before the cancel reached it", async () => {
     page();
-    press("Decompile");
+    await decompile();
     press("Cancel");
     runs[0].finish(written);
     await screen.findByText("/in/a-edit.sdd/maps");
@@ -123,7 +134,7 @@ describe("Cancelling a decompile", () => {
 
   it("goes on when the page is left, and adds the project", async () => {
     const { unmount } = page();
-    press("Decompile");
+    await decompile();
     unmount();
     runs[0].finish(written);
     await waitFor(() => expect(m.upsert).toHaveBeenCalledTimes(1));

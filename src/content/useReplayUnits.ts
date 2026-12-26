@@ -37,7 +37,7 @@ import {
 /**
  * What the unit definition store holds for each replay looked at this session,
  * by game id. A replay's lists change only when this app records one, which
- * goes through `forget` below, so an answer is good until then.
+ * goes through `readAgain` below, so an answer is good until then.
  */
 const kept = new Map<string, ReplayUnitDefSets | null>();
 const pending = new Map<string, Promise<ReplayUnitDefSets | null>>();
@@ -51,10 +51,13 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Drop what is remembered for a replay, so the next reader asks again. */
-function forget(gameId: string) {
-  kept.delete(gameId);
+/**
+ * Ask the store again for a replay whose list was just kept. What was remembered
+ * stays until the answer comes, so the units do not lose their names meanwhile.
+ */
+async function readAgain(gameId: string) {
   pending.delete(gameId);
+  await readKept(gameId);
   version++;
   for (const listener of listeners) listener();
 }
@@ -130,6 +133,10 @@ function useKeptUnitLists(gameId: string | undefined, wanted: boolean) {
 
   // A replay with no game id has nothing to be filed under, so nothing is kept.
   if (!gameId) return { sets: null, ready: true };
+  // An answer already here is used at once. The effect only gets it a render
+  // later, which would draw the units without names first.
+  if (wanted && kept.has(gameId))
+    return { sets: kept.get(gameId) ?? null, ready: true };
   const current = answer && answer.key === key ? answer : null;
   return { sets: current?.sets ?? null, ready: current !== null };
 }
@@ -318,7 +325,7 @@ export function useKeepUnitList(
           matchRead: matchRead || undefined,
         }),
       )
-      .then(() => forget(gameId))
+      .then(() => readAgain(gameId))
       // Nothing was kept. The replay reads as it did, and the next visit in
       // another session tries again.
       .catch(() => {});

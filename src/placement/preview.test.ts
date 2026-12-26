@@ -306,27 +306,63 @@ describe("layoutPreview", () => {
     expect(sameCount(null, null)).toBe(true);
   });
 
+  /**
+   * Counted rather than timed, as the search below is, because a wall clock
+   * budget fails on a busy machine. What the budget protected is that a pointer
+   * move does a bounded amount of work: one pass over the layout, and one look
+   * at each building on the map for each building in the layout.
+   */
   it("is cheap enough to run on every pointer move (issue #1464)", () => {
     // Thirty buildings against a map already holding two hundred, which is a
-    // bigger mission than anybody builds, run the number of times a pointer
-    // crosses build squares in a second of dragging across the map.
-    const { footprintOf, standingOf } = previewChecks(units, flat);
+    // bigger mission than anybody builds. The layout stands clear of them all,
+    // so no comparison ends early and this is the most work there is.
+    let corners = 0;
+    const { footprintOf, standingOf } = previewChecks(units, {
+      ...flat,
+      cornerAt: () => {
+        corners++;
+        return 100;
+      },
+    });
     const layout = Array.from({ length: 30 }, (_, at) =>
-      solarAt(1000 + at * 6 * BUILD_SQUARE, 1000),
+      solarAt(1000 + at * 6 * BUILD_SQUARE, 2000),
     );
-    const standing = Array.from({ length: 200 }, (_, at) => ({
-      rect: footprintRect(
+    let compared = 0;
+    const standing = Array.from({ length: 200 }, (_, at) => {
+      const rect = footprintRect(
         { x: 200 + (at % 20) * 96, z: 200 + Math.floor(at / 20) * 96 },
         { x: 5, z: 5 },
         0,
-      ),
-    }));
-    const started = performance.now();
-    for (let pass = 0; pass < 120; pass++) {
-      layoutPreview(layout, footprintOf, standing, standingOf);
-    }
-    const each = (performance.now() - started) / 120;
-    expect(each).toBeLessThan(2);
+      );
+      return {
+        get rect() {
+          compared++;
+          return rect;
+        },
+      };
+    });
+    let measured = 0;
+    let asked = 0;
+    const marks = layoutPreview(
+      layout,
+      (def) => {
+        measured++;
+        return footprintOf(def);
+      },
+      standing,
+      (mark) => {
+        asked++;
+        return standingOf(mark);
+      },
+    );
+    expect(marks.some((mark) => mark.overlapping)).toBe(false);
+    expect(measured).toBe(30);
+    expect(asked).toBe(30);
+    expect(compared).toBe(30 * 200);
+    // A five square building covers ten heightmap squares each way. The slope
+    // check reads the four corners of each, and the height it is built at reads
+    // the four around its middle.
+    expect(corners).toBe(30 * (4 * 10 * 10 + 4));
   });
 });
 

@@ -7,6 +7,7 @@
  * `%25` (#3422).
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -346,13 +347,15 @@ describe("ReplayDetailPage", () => {
       await waitFor(() => expect(selected()).toEqual(["Summary"]));
     });
 
-    it("opens the Summary when a link in the map card's rail goes to the analysis section from another tab", async () => {
+    it("opens the Summary when a link in the map card's rail goes to the analysis section from another tab", () => {
       FILE = "a.sdfz";
       INFO = LOADED_INFO;
       renderAt("a.sdfz", "?tab=events");
       expect(selected()).toEqual(["Events and chat"]);
-      goToAnalysisSection();
-      await waitFor(() => expect(selected()).toEqual(["Summary"]));
+      // Outside `act` React draws the new tab when it next gets a turn, which on
+      // a busy machine is late.
+      act(() => goToAnalysisSection());
+      expect(selected()).toEqual(["Summary"]);
     });
 
     it("opens on the Summary for a tab that is not one", () => {
