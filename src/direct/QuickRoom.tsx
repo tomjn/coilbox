@@ -104,7 +104,7 @@ export function QuickRoom({
         // Left open on success, as the form does. Landing in the battle room
         // closes every drawer.
       } catch (e) {
-        started.current = false;
+        // `started` stays set, so only "Try again" starts another.
         setError(describeError(e));
       }
     })();
