@@ -239,17 +239,26 @@ fn the_files_of_an_import_and_of_the_author_stay_when_the_tile_goes() {
 
 #[test]
 fn a_definition_that_the_author_changed_keeps_all_of_its_models_and_gadgets() {
-    let (project, names, bare) = grown(&["ta_kelp"]);
+    let (project, names, bare) = grown(&["ta_oak", "ta_kelp"]);
     compile(&project, &names).unwrap();
-    let lua = project.join(format!("features/{}.lua", names[0]));
-    let changed = fs::read_to_string(&lua).unwrap() + "-- mine\n";
-    fs::write(&lua, changed).unwrap();
+    // The oak's burnt self, and the smudge that both of those leave, are not changed.
+    assert_eq!(read_back(&project).len(), 4);
+    let own: Vec<PathBuf> = names
+        .iter()
+        .map(|name| project.join(format!("features/{name}.lua")))
+        .collect();
+    for lua in &own {
+        let changed = fs::read_to_string(lua).unwrap() + "-- mine\n";
+        fs::write(lua, changed).unwrap();
+    }
     let all = files(&project);
     for _ in 0..2 {
         compile(&project, &[]).unwrap();
         assert_eq!(files(&project), all);
     }
-    fs::remove_file(&lua).unwrap();
+    for lua in &own {
+        fs::remove_file(lua).unwrap();
+    }
     compile(&project, &[]).unwrap();
     assert_eq!(files(&project), bare);
 }
@@ -366,8 +375,21 @@ fn a_gadget_never_gets_a_value_that_it_cannot_use() {
         needs,
     );
     // A game would go through all of them as it starts.
-    let many = json!({ "ta_frames": "71582788", "ta_ticks": "1" });
-    refused(&kelp_with(many), "does not have 71582788 pictures");
+    let many = json!({ "ta_frames": "257", "ta_ticks": "1" });
+    refused(&kelp_with(many), "ta_frames can be 256 at most");
+    let more = json!({ "ta_frames": "3", "ta_ticks": "1" });
+    refused(&kelp_with(more), "does not have 3 pictures");
+    // Or through all the pieces of its model, however few it plays.
+    let with = |pieces| {
+        let mut all = kelp_with(json!({ "ta_frames": "2", "ta_ticks": "1" }));
+        for folder in ta_keys::folders(Some("solid")) {
+            let bytes = playing(pieces, "sheet0.png");
+            all.insert(format!("objects3d/{folder}kelp.s3o"), bytes);
+        }
+        all
+    };
+    tile_set::install(&zip_of(&with(256)), &temp_dir("tile-features-sets"), false).unwrap();
+    refused(&with(257), "too many pieces");
     for ground in ["soil.png", "soil.png 0 4", "a b.png 1 1", " 1 1"] {
         let ground = json!({ "ta_ground": ground });
         refused(&kelp_with(ground), "ta_ground must be a picture");

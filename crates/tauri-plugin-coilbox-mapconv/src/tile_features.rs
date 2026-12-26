@@ -215,10 +215,13 @@ pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
     let authors: Vec<&Definition> = all.iter().filter(|def| !written(&def.file)).collect();
     let used = used_by_others(root, &authors);
 
-    let dead = authors.iter().map(|def| &def.keys.dead);
-    let dead = dead.filter(|name| !name.is_empty());
+    let next = authors.iter().flat_map(|def| {
+        let more = ta_keys::TURNS_INTO.map(|key| def.keys.custom.get(key));
+        more.into_iter().flatten().chain([&def.keys.dead])
+    });
+    let next = next.filter(|name| !name.is_empty());
     let names = placed.into_iter().flat_map(|placed| &placed.names);
-    let names: HashSet<String> = names.chain(dead).map(|name| name.to_lowercase()).collect();
+    let names: HashSet<String> = names.chain(next).map(|name| name.to_lowercase()).collect();
     let sets = match placed {
         Some(placed) if !names.is_empty() => in_sets(&placed.folder, |name| names.contains(name))?,
         _ => Vec::new(),

@@ -815,7 +815,10 @@ impl<'a> Held<'a> {
                 }
             };
             if ta.frames > frames {
-                return Err(format!("its model does not have {} pictures.", ta.frames));
+                return Err(format!(
+                    "its model does not have {} pictures, or has too many pieces.",
+                    ta.frames
+                ));
             }
         }
         pictures.extend(ta.ground.map(|ground| ground.picture));

@@ -29,6 +29,11 @@ const FIRE: [&str; 3] = ["ta_burn", "ta_spark", "ta_catches"];
 /// the 30 ticks of each in 32 bits.
 const MOST: u32 = i32::MAX as u32 / 30;
 
+/// The most pictures that a model can play. The import makes a piece of each one that the
+/// game has: 20 at most in Total Annihilation, and 23 in the demo of TA: Kingdoms. A match
+/// goes through all pieces of each such feature as it starts.
+const MOST_FRAMES: u32 = 256;
+
 /// The kinds of feature whose model goes by the game.
 pub(crate) const KINDS: [&str; 2] = [SOLID, CARD];
 
@@ -133,17 +138,26 @@ pub(crate) fn read(def: &Definition) -> Result<Read, String> {
             "{FRAMES} needs a model, and both it and {TICKS} must be 1 or more."
         ));
     }
+    if frames > MOST_FRAMES {
+        return Err(format!("{FRAMES} can be {MOST_FRAMES} at most."));
+    }
     Ok(Read {
         ground: ground.transpose()?,
         frames,
     })
 }
 
-/// How many pictures `model` can play. Each is a piece, called `frame0` and so on.
+/// How many pictures `model` can play. Each is a piece, called `frame0` and so on, below one
+/// that holds them. One with more pieces than that takes can play none.
 pub(crate) fn frames_in(model: &coilbox_s3o::Model) -> u32 {
     let mut names = HashSet::new();
     let mut left = vec![&model.root];
+    let mut pieces = 0;
     while let Some(piece) = left.pop() {
+        pieces += 1;
+        if pieces > MOST_FRAMES + 1 {
+            return 0;
+        }
         names.insert(piece.name.as_str());
         left.extend(&piece.children);
     }

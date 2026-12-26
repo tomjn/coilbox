@@ -209,7 +209,7 @@ The features of a map imported from Total Annihilation or TA: Kingdoms have keys
 | `ta_model` | `solid` or `card` when each game gets the model that suits its light. The models then have one name, in `objects3d/`, `objects3d/ta_bar/` and `objects3d/ta_lit/`, and for `card` in `objects3d/ta_plain/` too. |
 | `ta_burnt`, `ta_reclaimed` | The features it turns into when it has burnt and when it is reclaimed. |
 | `ta_burn`, `ta_spark`, `ta_catches` | How many ticks it burns, how many seconds at most until it lights others, and the chance in 100 that another fire lights it. There are 30 ticks in a second. |
-| `ta_frames`, `ta_ticks` | How many pictures its model plays, and the ticks each one shows. Each picture is a piece of the model, called `frame0`, `frame1` and so on. |
+| `ta_frames`, `ta_ticks` | How many pictures its model plays, 256 at most, and the ticks each one shows. Each picture is a piece of the model, called `frame0`, `frame1` and so on, and the model can have one piece more. |
 | `ta_ground` | A picture in `unittextures/` that lies on the ground under it, then its width and its length in steps of 16 elmos, such as `scar.png 3 4`. |
 | `ta_flat` | Set when it is all in that picture, so the model shows only without it. |
 
