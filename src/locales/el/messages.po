@@ -60146,6 +60146,10 @@ msgstr "Αυτό εκτελεί το παιχνίδι μία φορά, χωρί�
 msgid "This scenario has no game and map yet. Set it up from a preset first."
 msgstr "Αυτό το σενάριο δεν έχει ακόμη παιχνίδι και χάρτη. Ρυθμίστε το πρώτα από μια προρρύθμιση."
 
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "This scenario has no game yet, so its units are drawn as boxes."
+msgstr ""
+
 #: src/scenario/pages/components/LayoutPlacer.tsx
 #, fuzzy
 msgid "This scenario has no participants yet, and a base on the map belongs to one. Add a participant in the setup below the map first."

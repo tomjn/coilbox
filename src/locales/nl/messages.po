@@ -60146,6 +60146,10 @@ msgstr "Dit draait het spel één keer, zonder venster."
 msgid "This scenario has no game and map yet. Set it up from a preset first."
 msgstr "Dit scenario heeft nog geen spel en kaart. Zet het eerst op vanuit een voorinstelling."
 
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "This scenario has no game yet, so its units are drawn as boxes."
+msgstr ""
+
 #: src/scenario/pages/components/LayoutPlacer.tsx
 #, fuzzy
 msgid "This scenario has no participants yet, and a base on the map belongs to one. Add a participant in the setup below the map first."

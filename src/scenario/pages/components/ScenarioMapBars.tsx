@@ -375,12 +375,14 @@ export function UnitsNote({
 
   const problem = units.gameMissing
     ? t`${shownGame} is not installed, so nothing can be drawn with its models.`
-    : missingCount > 0
-      ? plural(missingCount, {
-          one: `# unit type not in ${gameName}, drawn as boxes: ${missingList}`,
-          other: `# unit types not in ${gameName}, drawn as boxes: ${missingList}`,
-        })
-      : null;
+    : missingCount === 0
+      ? null
+      : !gameName
+        ? t`This scenario has no game yet, so its units are drawn as boxes.`
+        : plural(missingCount, {
+            one: `# unit type not in ${gameName}, drawn as boxes: ${missingList}`,
+            other: `# unit types not in ${gameName}, drawn as boxes: ${missingList}`,
+          });
 
   return (
     // The corner is the surface's, which stacks this above the view controls.

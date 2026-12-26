@@ -60116,6 +60116,10 @@ msgstr "これはウィンドウなしでゲームを 1 回実行します。"
 msgid "This scenario has no game and map yet. Set it up from a preset first."
 msgstr "このシナリオにはまだゲームとマップがありません。先にプリセットから設定してください。"
 
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "This scenario has no game yet, so its units are drawn as boxes."
+msgstr ""
+
 #: src/scenario/pages/components/LayoutPlacer.tsx
 #, fuzzy
 msgid "This scenario has no participants yet, and a base on the map belongs to one. Add a participant in the setup below the map first."
