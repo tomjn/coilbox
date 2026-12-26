@@ -1492,6 +1492,7 @@ export function ModelViewport({
         pieceCollisionBoxes: new Map(),
         editPieceId: null,
         onPieceVolumeChangeRef,
+        playing: false,
         posing: false,
         onPoseRef,
         editAim: false,
@@ -2010,7 +2011,6 @@ export function ModelViewport({
   useScriptFrameStepping(sceneRef, {
     playing,
     reduceMotion,
-    selectedIds,
     scriptPaused,
     scriptTimeline,
     scriptFrame,

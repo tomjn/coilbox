@@ -22,7 +22,6 @@ import { placeStandIn, type StandInPlacement } from "./standInPlayback";
 export interface ScriptFrameSteppingDeps {
   playing: boolean;
   reduceMotion: boolean;
-  selectedIds: string[];
   scriptPaused: boolean;
   scriptTimeline: ScriptTimeline | null;
   scriptFrame: number;
@@ -54,7 +53,6 @@ export function useScriptFrameStepping(
   {
     playing,
     reduceMotion,
-    selectedIds,
     scriptPaused,
     scriptTimeline,
     scriptFrame,
@@ -87,12 +85,19 @@ export function useScriptFrameStepping(
   // Pausing a script run does not stop this effect: it keeps ticking so it can
   // notice a resume, it just skips posing and rendering while paused, holding
   // whatever the last unpaused tick drew. Read through refs rather than a
-  // dependency, so pausing, scrubbing and stepping never tear the bake down.
+  // dependency, so pausing, scrubbing, stepping and picking a piece never tear
+  // the bake down or start the run again.
   useEffect(() => {
     const state = sceneRef.current;
     if (!state || !playing || reduceMotion) return;
 
-    state.gizmo.detach();
+    state.playing = true;
+    attachGizmo(
+      state,
+      projectRef.current,
+      state.selectedIdsRef.current,
+      placingAnchorRef.current,
+    );
     showBaked(state, packRef.current, rawRef.current, projectRef.current);
     let raf = 0;
     let elapsed = 0;
@@ -158,6 +163,7 @@ export function useScriptFrameStepping(
       cancelViewFrame(raf);
       const current = sceneRef.current;
       if (!current) return;
+      current.playing = false;
       restoreFromPlayback(current);
       // Stopping puts the scene back to the built pose, and the built pose has
       // nothing standing beside it.
@@ -171,7 +177,7 @@ export function useScriptFrameStepping(
       attachGizmo(
         current,
         projectRef.current,
-        selectedIds,
+        current.selectedIdsRef.current,
         placingAnchorRef.current,
       );
       current.render();
@@ -180,7 +186,6 @@ export function useScriptFrameStepping(
     sceneRef,
     playing,
     reduceMotion,
-    selectedIds,
     packRef,
     rawRef,
     projectRef,

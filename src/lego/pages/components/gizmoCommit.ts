@@ -46,7 +46,8 @@ export function gizmoMode(
  * Nothing gets handles while an anchor is being placed, because they would sit
  * over the middle of the very piece the click has to reach, and nothing gets
  * them for a selection with nothing movable in it: the root is the unit, and a
- * hidden piece is not on screen to drag.
+ * hidden piece is not on screen to drag. Nor does anything while a script run
+ * is on screen. Stopping the run attaches them again.
  */
 export function attachGizmo(
   state: SceneState,
@@ -54,7 +55,8 @@ export function attachGizmo(
   selectedIds: string[],
   placingAnchor: boolean,
 ) {
-  attachToSelection(state, project, selectedIds, placingAnchor);
+  if (state.playing) state.gizmo.detach();
+  else attachToSelection(state, project, selectedIds, placingAnchor);
   showPackHandles(state);
 }
 

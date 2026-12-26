@@ -236,6 +236,11 @@ export interface SceneState {
       | undefined;
   };
   /**
+   * Whether a script run has the pieces, playing or paused. Nothing gets
+   * handles meanwhile, because the next frame overwrites whatever a drag does.
+   */
+  playing: boolean;
+  /**
    * Whether the gizmo is posing pieces (#3355). The groups are then baked and
    * in the engine's rotation order, and a finished drag goes to `onPoseRef`
    * as a change from rest instead of to the document as a new place.

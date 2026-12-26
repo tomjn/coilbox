@@ -81,6 +81,7 @@ export function packSubject(state: SceneState): {
   group: THREE.Group;
   pivot: Vec3;
 } | null {
+  if (state.playing) return null;
   if (state.gizmo.getMode() !== "scale" || state.uniformScale) return null;
   if (handleBox(state) || state.editAim || state.placingAnchorRef.current) {
     return null;
