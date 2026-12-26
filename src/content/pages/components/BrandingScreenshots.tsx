@@ -77,7 +77,7 @@ export function BrandingScreenshots({
           <DialogContent
             showCloseButton={false}
             aria-describedby={undefined}
-            className="inset-0 flex max-w-none translate-x-0 translate-y-0 flex-col items-center justify-center gap-3 rounded-none border-0 bg-black/80 p-8 sm:max-w-none"
+            className="inset-0 flex max-w-none translate-x-0 translate-y-0 flex-col items-center justify-center gap-3 rounded-none border-0 bg-black/60 p-8 sm:max-w-none"
             onClick={() => setOpen(null)}
             onCloseAutoFocus={(e) => {
               e.preventDefault();
