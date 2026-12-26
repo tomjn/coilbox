@@ -190,3 +190,43 @@ Create() {
         ]
     );
 }
+
+/// A COB plays a sound by its place in a table of names, which this compiler
+/// does not write, so the script is refused rather than written broken.
+#[test]
+fn play_sound_is_refused() {
+    for keyword in ["play-sound", "Play-Sound"] {
+        let src = format!("piece p;\nF()\n{{\n\t{keyword}(\"boom\", 100);\n}}\n");
+        let err = tauri_plugin_coilbox_anim::compile_bos(&src, &fixtures()).unwrap_err();
+        assert!(err.contains("play-sound"), "unexpected error: {err}");
+    }
+}
+
+/// Keywords are read in any letter case, so the case must not change what is
+/// written.
+#[test]
+fn a_capitalised_keyword_compiles_the_same_as_lowercase() {
+    let compile = |statement: &str| {
+        let src = format!("piece p, q; static-var v;\nF()\n{{\n\t{statement}\n}}\n");
+        tauri_plugin_coilbox_anim::compile_bos_with_warnings(&src, &fixtures())
+            .unwrap_or_else(|e| panic!("compile {statement}: {e}"))
+    };
+    for (lower, mixed) in [
+        ("set 1 to 1;", "Set 1 To 1;"),
+        ("get 1;", "Get 1;"),
+        ("attach-unit v to q;", "Attach-Unit v To q;"),
+        ("emit-sfx 1024 from q;", "Emit-Sfx 1024 From q;"),
+        (
+            "scale q to y-axis [2] speed [1];",
+            "Scale q To Y-Axis [2] Speed [1];",
+        ),
+        ("turn q to y-axis <90> now;", "turn q to y-axis <90> NOW;"),
+        (
+            "spin q around z-axis speed <90> accelerate <9>;",
+            "SPIN q Around Z-AXIS Speed <90> Accelerate <9>;",
+        ),
+        ("v = 1 xor 2 or v and 1;", "v = 1 Xor 2 Or v And 1;"),
+    ] {
+        assert_eq!(compile(lower), compile(mixed), "{mixed}");
+    }
+}

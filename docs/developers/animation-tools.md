@@ -101,6 +101,8 @@ A green message gives the path of the `.cob` and its size in bytes. If the compi
 
 The compiler gives the same bytes as Beyond All Reason's [BARScriptCompiler](https://github.com/beyond-all-reason/BARScriptCompiler), with one exception. A `scale` statement has no axis in the `.cob`, because the engine scales the whole piece and an axis there stops the script. Coilbox warns that the axis went unused. It has no option for the glTF axis swap that BARScriptCompiler offers.
 
+A script with a `play-sound` statement does not compile, because Coilbox cannot write the table of sound names that a `.cob` needs. Remove the statement to compile the script.
+
 After a compile, a checks button may appear at the top with what the lint pass found, as on BOS → Lua.
 
 ### Open a COB file
