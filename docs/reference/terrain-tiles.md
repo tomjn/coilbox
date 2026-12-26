@@ -177,7 +177,7 @@ A tile can have features that no game defines, such as a tree that the author of
 
 - `featureDefs` in `tileset.json` has the definition of each, by name. A definition has the same keys as in a map's `features/` folder, in lower case. A value is a text, a number, `true`, `false`, or a table of those.
 - `objects3d/` has the models. `object` in a definition is a path in it, and must be an `.s3o` file.
-- `unittextures/` has the pictures, as `.png`, `.dds` or `.tga` files. They are the ones a model names, the ground picture in `buildinggrounddecaltype`, and any in `customparams` whose path starts with `unittextures/`.
+- `unittextures/` has the pictures, as `.png`, `.dds` or `.tga` files. They are the ones a model names, the ground picture in `buildinggrounddecaltype`, the one in `ta_ground`, and any in `customparams` whose path starts with `unittextures/`.
 
 ```json
 "featureDefs": {
@@ -200,6 +200,23 @@ The set holds no Lua. When you place a tile, coilbox copies the definitions and 
 
 Coilbox ends each name with 8 digits made from the content, as in the example. The same oak in two sets is then one feature on the map, and two different oaks are two. A set made by hand can have plain names. Its features get the digits when a tile is placed.
 
+#### Scenery from Total Annihilation
+
+The features of a map imported from Total Annihilation or TA: Kingdoms have keys of their own in `customparams`, which start with `ta_`. The values are text. Numbers are whole numbers from 0 to 71,582,788.
+
+| Key | What it is |
+|---|---|
+| `ta_model` | `solid` or `card` when each game gets the model that suits its light. The models then have one name, in `objects3d/`, `objects3d/ta_bar/` and `objects3d/ta_lit/`, and for `card` in `objects3d/ta_plain/` too. |
+| `ta_burnt`, `ta_reclaimed` | The features it turns into when it has burnt and when it is reclaimed. |
+| `ta_burn`, `ta_spark`, `ta_catches` | How many ticks it burns, how many seconds at most until it lights others, and the chance in 100 that another fire lights it. There are 30 ticks in a second. |
+| `ta_frames`, `ta_ticks` | How many pictures its model plays, and the ticks each one shows. Each picture is a piece of the model, called `frame0`, `frame1` and so on. |
+| `ta_ground` | A picture in `unittextures/` that lies on the ground under it, then its width and its length in steps of 16 elmos, such as `scar.png 3 4`. |
+| `ta_flat` | Set when it is all in that picture, so the model shows only without it. |
+
+Compile writes the gadgets that these need in `LuaGaia/Gadgets/`, and the choice of models in `mapconfig/`. They are coilbox's own and never come from the set. Compile takes them away again when no feature needs them, but not those that an import put there. A burning tree has no flames, which only an import has. A feature with another key that starts with `ta_` stays out of the map, because it can need something that coilbox does not know.
+
+#### Sets from an older coilbox
+
 An older coilbox leaves the models and pictures out when it installs a zip. The tiles of such a set can still be placed, but the map has none of the set's own features until you install the zip again with a newer coilbox and place the tile again.
 
 ## Fields coilbox does not know
@@ -217,6 +234,7 @@ Coilbox refuses the whole set when any part of it is wrong, and names the tile. 
 - A mark that uses a picture the set does not have.
 - A definition in `featureDefs` whose name is not made of letters, digits and underscores, or that no feature on a tile leads to. A set can have 1,024 definitions.
 - A model that is damaged, or that names a picture outside the set or of another kind.
+- A key from [Scenery from Total Annihilation](#scenery-from-total-annihilation) with a value that is not as described there, or a `ta_frames` that is more than the pictures in the model.
 - Models that take more than 67,108,864 bytes together once they are read. A vertex takes 32, an index 4 for each corner of the triangles it is drawn as, and a piece 112 and the length of its name. A model that several definitions name counts once.
 - Pictures in `unittextures/` with more than 67,108,864 pixels together.
 
