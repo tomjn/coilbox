@@ -19502,11 +19502,6 @@ msgstr "Η λειτουργία συμβατότητας είναι ενεργή
 msgid "Compatibility mode is on for {gameName}, but the game could not be read to check its mutator. Open {gameName} under Library > Games and choose Rebuild."
 msgstr "Η λειτουργία συμβατότητας είναι ενεργή για το {gameName}, αλλά δεν ήταν δυνατή η ανάγνωση του παιχνιδιού για τον έλεγχο του mutator του. Ανοίξτε το {gameName} στη Βιβλιοθήκη > Παιχνίδια και επιλέξτε Ανακατασκευή."
 
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "compile"
-msgstr "μεταγλώττιση"
-
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -21827,11 +21822,6 @@ msgstr "Απομεταγλώττιση χάρτη"
 #, fuzzy
 msgid "Decompile output streams here."
 msgstr "Η έξοδος της απομεταγλώττισης εμφανίζεται εδώ."
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "decompiled"
-msgstr "απομεταγλωττίστηκε"
 
 #: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx

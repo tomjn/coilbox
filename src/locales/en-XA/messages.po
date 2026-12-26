@@ -16236,10 +16236,6 @@ msgstr ""
 msgid "Compatibility mode is on for {gameName}, but the game could not be read to check its mutator. Open {gameName} under Library > Games and choose Rebuild."
 msgstr ""
 
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "compile"
-msgstr ""
-
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "Compile"
@@ -18168,10 +18164,6 @@ msgstr ""
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Decompile output streams here."
-msgstr ""
-
-#: src/mapconv/pages/ProjectsPage.tsx
-msgid "decompiled"
 msgstr ""
 
 #: src/mapconv/pages/components/FolderResults.tsx

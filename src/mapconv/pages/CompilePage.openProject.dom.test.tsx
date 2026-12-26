@@ -128,10 +128,11 @@ vi.mock("../bindings", () => ({
   },
   mcCompile: async ({ outDir }: { outDir: string }) => {
     m.compiled.push(outDir);
-    return {};
+    return { smfPath: `${outDir}/m.smf`, outSuffix: "m" };
   },
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
+  mcCardPicture: async () => ({ thumbFile: null, thumb: null }),
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async ({ opts }: { opts: { outDir: string } }) => {
@@ -209,7 +210,7 @@ vi.mock("../drafts", async () => {
     },
   };
 });
-vi.mock("../projects", () => {
+vi.mock("../projects", async (importOriginal) => {
   const project = (name: string) => ({
     id: `/maps/${name}`,
     name,
@@ -224,6 +225,7 @@ vi.mock("../projects", () => {
     kind: "decompiled",
   };
   return {
+    ...(await importOriginal<object>()),
     useMapProjects: () => ({
       projects: [project("One"), project("Two"), taken],
       upsertProject: m.upsert,

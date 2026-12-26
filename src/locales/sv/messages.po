@@ -19502,11 +19502,6 @@ msgstr "Kompatibilitetsläget är på för {gameName}, men motorn hittade inte {
 msgid "Compatibility mode is on for {gameName}, but the game could not be read to check its mutator. Open {gameName} under Library > Games and choose Rebuild."
 msgstr "Kompatibilitetsläget är på för {gameName}, men spelet kunde inte läsas för att kontrollera dess mutator. Öppna {gameName} under Bibliotek > Spel och välj Bygg om."
 
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "compile"
-msgstr "kompilera"
-
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -21827,11 +21822,6 @@ msgstr "Dekompilera karta"
 #, fuzzy
 msgid "Decompile output streams here."
 msgstr "Utdata från dekompileringen visas här."
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "decompiled"
-msgstr "dekompilerad"
 
 #: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx

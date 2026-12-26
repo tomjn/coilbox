@@ -25,7 +25,7 @@ At the top:
 - Create from existing map picks one of your installed maps and opens it on the Decompile page, ready to take apart.
 - Open from folder adds a map folder you already have, such as a `.sdd`.
 
-Each card shows a picture of the map, its name, its folder, and whether you made it here or decompiled it.
+Each card shows a picture of the map, its name and its folder. The picture is the map as you last compiled it. Before the first compile it is the ground picture, without the terrain tiles and patches you placed.
 
 - Open opens the map on the Compile page, with the options you used last time.
 - Folder opens the project's folder on your computer.

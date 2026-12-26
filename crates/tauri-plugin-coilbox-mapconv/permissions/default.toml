@@ -9,6 +9,7 @@ permissions = [
   "allow-mc-read-skybox",
   "allow-mc-read-map-texture",
   "allow-mc-image-info",
+  "allow-mc-card-picture",
   "allow-mc-height-field",
   "allow-mc-image-grid",
   "allow-mc-smf-heights",

@@ -258,6 +258,11 @@ impl Smf {
     }
 }
 
+/// A compiled map's header, with nothing else of the file read.
+pub fn read_smf_info(path: &std::path::Path) -> Result<SmfInfo, String> {
+    parse_smf_header(&Smf::open(path)?.head)
+}
+
 /// A compiled map's type map: `mapx / 2` by `mapy / 2` bytes, north row first.
 pub fn read_smf_types(path: &std::path::Path) -> Result<(u32, u32, Vec<u8>), String> {
     let mut smf = Smf::open(path)?;

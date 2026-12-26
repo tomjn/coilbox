@@ -9,6 +9,7 @@ const COMMANDS: &[&str] = &[
     "mc_read_skybox",
     "mc_read_map_texture",
     "mc_image_info",
+    "mc_card_picture",
     "mc_height_field",
     "mc_image_grid",
     "mc_smf_heights",
