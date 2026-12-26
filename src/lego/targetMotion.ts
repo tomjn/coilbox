@@ -254,10 +254,14 @@ export function anchorFor(
     case "approaching":
     case "retreating": {
       const { span, into } = leg(v, frame);
-      const middle =
+      // No nearer than `targetAt` holds it. Less than nothing would be on the
+      // unit's other side.
+      const middle = Math.max(
         motion.path === "approaching"
           ? out - span / 2 + into
-          : out + span / 2 - into;
+          : out + span / 2 - into,
+        scale.nearest + span / 2,
+      );
       const dir = unit(at);
       return [dir[0] * middle, dir[1] * middle];
     }
