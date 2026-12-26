@@ -38233,6 +38233,10 @@ msgid "No replays match “{filterText}”."
 msgstr "「{filterText}」に一致するリプレイはありません。"
 
 #: src/content/pages/ReplaysPage.tsx
+msgid "No replays match the filters."
+msgstr ""
+
+#: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "No replays on “{mapFilter}”."
 msgstr "「{mapFilter}」のリプレイはありません。"

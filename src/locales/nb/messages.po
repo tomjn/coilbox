@@ -38245,6 +38245,10 @@ msgid "No replays match “{filterText}”."
 msgstr "Ingen repriser passer til «{filterText}»."
 
 #: src/content/pages/ReplaysPage.tsx
+msgid "No replays match the filters."
+msgstr ""
+
+#: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "No replays on “{mapFilter}”."
 msgstr "Ingen repriser på «{mapFilter}»."
