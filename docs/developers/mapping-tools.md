@@ -380,7 +380,7 @@ Terrain tiles and patches go by their middle. One whose middle is on the side yo
 
 The action bar runs the steps that turn the project into a map players can use. In a narrow window its buttons are icons. Hold the pointer over one to see its name.
 
-- The run state at the left says whether the map is compiled, and when. Select it to open the output drawer, which shows the compiler's messages and what each step wrote.
+- The run state at the left says whether the map is compiled, and when. Select it to open the output drawer, which shows the compiler's messages and what each step wrote. Compile opens the drawer too, and shuts it again when it worked, unless you had it open.
 - The number beside the warning triangle counts the problems with the map. Select it to list them. Show takes you to each one. A warning lets you carry on. An error turns off Package, Publish and Test play until you fix it.
 - Compile builds the `.smf` and `.smt` in the output folder. It is off while the main texture, the output folder or the output name is missing. Its tooltip says which, and Show in the list of problems takes you there. It also writes the two lobby pictures beside them, `<name>.jpg` and a small `<name>.png`.
 - Write writes the map's other files into its folder: `mapinfo.lua`, a sky, the ground detail textures, and the features Lua, Zero-K layout file, start boxes and map options when you have chosen them.

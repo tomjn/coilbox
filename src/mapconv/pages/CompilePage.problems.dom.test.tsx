@@ -218,7 +218,7 @@ async function showLine(count: string, text: RegExp) {
   const line = within(screen.getByRole("dialog", { name: "Problems" }))
     .getByText(text)
     .closest("li") as HTMLElement;
-  fireEvent.click(within(line).getByRole("button", { name: "Show" }));
+  fireEvent.click(within(line).getByRole("button", { name: /^Show / }));
   await waitFor(() =>
     expect(screen.queryByRole("dialog", { name: "Problems" })).toBeNull(),
   );
@@ -258,9 +258,11 @@ describe("the problems list", () => {
     const list = screen.getByRole("dialog", { name: "Problems" });
     expect(within(list).getByText(/fewer than two start/)).toBeTruthy();
     expect(within(list).getByText(/maps\/detail\.dds/)).toBeTruthy();
-    expect(within(list).getAllByRole("button", { name: "Show" })).toHaveLength(
-      2,
-    );
+    expect(
+      within(list).getAllByRole("button", { name: /^Show / }),
+    ).toHaveLength(2);
+    // Each says for which problem it is.
+    within(list).getByRole("button", { name: /^Show .*maps\/detail\.dds/ });
     // A warning leaves Package on.
     fireEvent.keyDown(list, { key: "Escape" });
     await compile();

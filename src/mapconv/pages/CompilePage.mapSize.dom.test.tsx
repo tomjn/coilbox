@@ -37,6 +37,7 @@ const m = vi.hoisted(() => ({
   drafts: [] as Record<string, unknown>[],
   inFile: null as unknown,
   form: null as unknown,
+  outlined: false,
   featuresFile: [] as { name: string; x: number; z: number; rot: number }[],
   storage: null as { get: (key: string) => string | null } | null,
 }));
@@ -168,6 +169,12 @@ vi.mock("./components/MapPreview3D", () => ({
   MapPreview3D: (props: { texturePath?: string; worldWidth?: number }) => {
     m.view = props;
     return null;
+  },
+}));
+vi.mock("./components/useSizeOutline", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./components/useSizeOutline")>()),
+  useSizeOutline: ({ outline }: { outline: unknown }) => {
+    m.outlined = outline !== null;
   },
 }));
 vi.mock("./components/useMetalLayer", () => ({ useMetalLayer: () => {} }));
@@ -318,6 +325,19 @@ async function grow() {
 }
 
 describe("Map size", () => {
+  it("draws the new size on the stage only while its fields are in view", async () => {
+    await open();
+    expect(m.outlined).toBe(false);
+    type("West", "2");
+    await waitFor(() => expect(m.outlined).toBe(true));
+    fireEvent.click(screen.getByRole("button", { name: "Hide the settings" }));
+    expect(m.outlined).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Show the settings" }));
+    expect(m.outlined).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Map size" }));
+    expect(m.outlined).toBe(false);
+  });
+
   it("puts every field and place at the new size in one step, and back", async () => {
     await open();
     await grow();

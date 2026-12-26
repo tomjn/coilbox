@@ -36177,11 +36177,11 @@ msgstr "Vereist een groep"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
-msgid "Needs a heightmap, a Min height and a Max height."
+msgid "Needs a heightmap, a Min height and a Max height, under Terrain."
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "Needs a heightmap."
+msgid "Needs a heightmap, under Terrain."
 msgstr ""
 
 #: src/scenario/pages/components/registries.ts
@@ -60544,7 +60544,7 @@ msgstr ""
 
 #. placeholder {0}: authorHeights.error
 #: src/mapconv/pages/CompilePage.tsx
-msgid "Tiles need the map's heights: {0}"
+msgid "Tiles need the map's heights, under Terrain: {0}"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx

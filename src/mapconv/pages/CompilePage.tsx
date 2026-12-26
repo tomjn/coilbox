@@ -540,6 +540,8 @@ export default function CompilePage() {
   const shownPanelWidth =
     pageWidth > 0 ? clampPanel(panelWidth, pageWidth) : panelWidth;
   const [outputOpen, setOutputOpen] = useState(false);
+  /** Whether the output was opened by what runs now, and not by the author. */
+  const openedForRun = useRef(false);
   const [writeMenuOpen, setWriteMenuOpen] = useState(false);
   const [packageMenuOpen, setPackageMenuOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -1042,6 +1044,7 @@ export default function CompilePage() {
     setTest((s) => (s.state === "running" ? s : { state: "idle" }));
     setPublish((s) => (s.state === "running" ? s : { state: "idle" }));
     setRunning(true);
+    openedForRun.current = !outputOpen;
     setOutputOpen(true);
     setResult(null);
     setRunError(null);
@@ -2679,7 +2682,7 @@ export default function CompilePage() {
       Number.isFinite(authorMin) &&
       Number.isFinite(authorMax)
         ? null
-        : t`Needs a heightmap, a Min height and a Max height.`,
+        : t`Needs a heightmap, a Min height and a Max height, under Terrain.`,
     ground: hasTiles ? tileGround.heights : underTiles,
     range: { minHeight: authorMin, maxHeight: authorMax },
     focusOn,
@@ -2772,8 +2775,13 @@ export default function CompilePage() {
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
   async function keepMirrored() {
+    openedForRun.current = !outputOpen;
     setOutputOpen(true);
     const done = await make.write();
+    if (openedForRun.current) {
+      openedForRun.current = false;
+      setOutputOpen(false);
+    }
     if (!done) return;
     const { doc, mapinfo: info, advanced: fields, library } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
@@ -2829,6 +2837,7 @@ export default function CompilePage() {
     ready: mapDoc.ready && !filling,
     form: [form, groundDetail],
   });
+  const sizeShown = settings.open && openSections.includes("size");
   const resize = useMapResize({
     map:
       docFolder &&
@@ -2854,11 +2863,13 @@ export default function CompilePage() {
     outDir,
     folder: docFolder,
     revision: filesVersion,
-    open: settings.open && openSections.includes("size"),
+    open: sizeShown,
   });
+  // What is typed shows on the stage while its fields do.
   // One of a hundred thousand units would hold up the page for seconds.
   const stageOutline =
-    resize.next && tooManyUnits(resize.next.width, resize.next.height)
+    !sizeShown ||
+    (resize.next && tooManyUnits(resize.next.width, resize.next.height))
       ? null
       : resize.outline;
   useSizeOutline({
@@ -2873,7 +2884,7 @@ export default function CompilePage() {
     worldWidth: textureInfo?.width ?? 0,
     worldHeight: textureInfo?.height ?? 0,
     outline: stageOutline,
-    cleared: resize.cleared,
+    cleared: resize.cleared || !sizeShown,
     groundAt,
   });
   const edgesApart = useExtendPreview({
@@ -2928,7 +2939,7 @@ export default function CompilePage() {
       : !advanced.heightmap.trim() ||
           !Number.isFinite(authorMin) ||
           !Number.isFinite(authorMax)
-        ? t`Needs a heightmap, a Min height and a Max height.`
+        ? t`Needs a heightmap, a Min height and a Max height, under Terrain.`
         : undefined;
   /** The start positions of mapinfo.lua, which has those that the form leaves empty. */
   async function startsInFile() {
@@ -3109,7 +3120,9 @@ export default function CompilePage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
   useEffect(() => resetMeasure(), [docFolder, pickId, resetMeasure]);
   // The sun, dragged or typed under the Sun tool. One step for undo.
+  const viewSwitches = useRef<HTMLDivElement>(null);
   const sunTool = useSunTool({
+    over: viewSwitches,
     handle: sceneHandle,
     active: tool.id === "sun",
     sunDir: withFormAppearance(appearance, typedInfo).sunDir ?? PREVIEW_SUN_DIR,
@@ -3305,9 +3318,9 @@ export default function CompilePage() {
       : !textureInfo
         ? t`Tiles need the size of the ground picture, which has not been read.`
         : !advanced.heightmap.trim()
-          ? t`Needs a heightmap, a Min height and a Max height.`
+          ? t`Needs a heightmap, a Min height and a Max height, under Terrain.`
           : authorHeights.error
-            ? t`Tiles need the map's heights: ${authorHeights.error}`
+            ? t`Tiles need the map's heights, under Terrain: ${authorHeights.error}`
             : null,
     match: matchTiles,
     unread:
@@ -3651,6 +3664,13 @@ export default function CompilePage() {
   useEffect(() => {
     if (failure) setOutputOpen(true);
   }, [failure]);
+  // The bar says that a compile worked, so the output it opened gives the map its room
+  // back.
+  useEffect(() => {
+    if (running || !openedForRun.current) return;
+    openedForRun.current = false;
+    if (result && !failure) setOutputOpen(false);
+  }, [running, result, failure]);
   useEffect(() => {
     if (test.state === "failed") setOutputOpen(true);
   }, [test]);
@@ -3906,6 +3926,7 @@ export default function CompilePage() {
                         detailSrc={groundPreview.closeUpSrc ?? detailSrc}
                         splats={groundPreview.splats ?? splats}
                         onScene={setSceneHandle}
+                        switchesRef={viewSwitches}
                         onGround={(reader) => setGroundAt(() => reader)}
                         features={featuresShown ? features.set : null}
                         featurePosts
@@ -3956,7 +3977,9 @@ export default function CompilePage() {
                     clamp={clampPanel}
                   />
                 )}
-                <div className="min-h-0 flex-1 space-y-3 overflow-auto px-2 pt-2 pb-5">
+                {/* `relative` keeps what only a screen reader sees inside, or the page
+                    would be as high as all the settings and could scroll. */}
+                <div className="relative min-h-0 flex-1 space-y-3 overflow-auto px-2 pt-2 pb-5">
                   {settings.open && notices}
                   {tool.panel && (
                     <div
@@ -4018,7 +4041,7 @@ export default function CompilePage() {
                         whyNot={
                           advanced.heightmap.trim()
                             ? undefined
-                            : t`Needs a heightmap.`
+                            : t`Needs a heightmap, under Terrain.`
                         }
                         disabled={!mapDoc.ready || running || writing}
                       />
@@ -4791,7 +4814,10 @@ export default function CompilePage() {
               size="sm"
               className="min-w-18 shrink"
               title={runState}
-              onClick={() => setOutputOpen((o) => !o)}
+              onClick={() => {
+                openedForRun.current = false;
+                setOutputOpen((o) => !o);
+              }}
               aria-expanded={outputOpen}
               aria-controls="compile-output"
             >

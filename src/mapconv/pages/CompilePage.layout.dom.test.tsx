@@ -28,6 +28,8 @@ const m = vi.hoisted(() => ({
   pack: vi.fn(),
   save: vi.fn(),
   list: vi.fn(),
+  options: vi.fn(),
+  docText: null as string | null,
   draft: {} as Record<string, unknown>,
   drag: null as null | {
     onMove: (team: number, pos: { x: number; z: number }) => void;
@@ -52,10 +54,10 @@ vi.mock("../bindings", async (importOriginal) => ({
   mcPackageList: m.list,
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({ path: "/m/mapinfo.lua", created: true }),
-  mcReadMapDoc: async () => ({ text: null }),
+  mcReadMapDoc: async () => ({ text: m.docText }),
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcReadMapOptions: async () => ({ file: null }),
-  mcWriteMapOptions: async () => ({ written: [], removed: [], kept: null }),
+  mcWriteMapOptions: m.options,
   mcWriteMapDoc: async (write: { text: string }) => m.save(write.text),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -172,6 +174,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.resetAllMocks();
   m.drag = null;
+  m.docText = null;
 });
 
 describe("the settings panel", () => {
@@ -415,7 +418,7 @@ describe("the action bar", () => {
     const line = within(screen.getByRole("dialog", { name: "Problems" }))
       .getByText(/no output name/)
       .closest("li") as HTMLElement;
-    fireEvent.click(within(line).getByRole("button", { name: "Show" }));
+    fireEvent.click(within(line).getByRole("button", { name: /^Show / }));
     const name = panel().getByPlaceholderText("mymap");
     expect(
       document.getElementById("compile-section-output")?.contains(name),
@@ -473,6 +476,35 @@ describe("the action bar", () => {
     expect(document.getElementById("compile-output")).toBeNull();
     fireEvent.click(button(/^Compile$/));
     expect(document.getElementById("compile-output")).not.toBeNull();
+  });
+
+  it("shuts the output drawer after a compile that worked, unless the author opened it", async () => {
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    setup();
+    await compileReady();
+    const drawer = () => document.getElementById("compile-output");
+    fireEvent.click(button(/^Compile$/));
+    expect(drawer()).not.toBeNull();
+    await waitFor(() => expect(drawer()).toBeNull());
+    fireEvent.click(button(/^Compiled at/));
+    expect(drawer()).not.toBeNull();
+    fireEvent.click(button(/^Compile$/));
+    await screen.findByRole("button", { name: /^Compiled at/ });
+    expect(drawer()).not.toBeNull();
+  });
+
+  it("leaves the output open where a file after the compile failed", async () => {
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    m.options.mockRejectedValueOnce(new Error("disk full"));
+    m.docText = JSON.stringify({
+      version: 1,
+      mapOptions: [{ key: "tide", name: "Tide", type: "bool", def: "1" }],
+    });
+    setup();
+    await compileReady();
+    fireEvent.click(button(/^Compile$/));
+    await screen.findByRole("button", { name: /^Compiled at/ });
+    expect(screen.getByText("disk full")).toBeTruthy();
   });
 
   it("opens the output drawer on a failed compile, with the error", async () => {

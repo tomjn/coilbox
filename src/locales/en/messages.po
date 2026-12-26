@@ -30178,12 +30178,12 @@ msgstr "Needs a group"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
-msgid "Needs a heightmap, a Min height and a Max height."
-msgstr "Needs a heightmap, a Min height and a Max height."
+msgid "Needs a heightmap, a Min height and a Max height, under Terrain."
+msgstr "Needs a heightmap, a Min height and a Max height, under Terrain."
 
 #: src/mapconv/pages/CompilePage.tsx
-msgid "Needs a heightmap."
-msgstr "Needs a heightmap."
+msgid "Needs a heightmap, under Terrain."
+msgstr "Needs a heightmap, under Terrain."
 
 #: src/scenario/pages/components/registries.ts
 msgid "Needs a name"
@@ -50516,8 +50516,8 @@ msgstr "Tiles"
 
 #. placeholder {0}: authorHeights.error
 #: src/mapconv/pages/CompilePage.tsx
-msgid "Tiles need the map's heights: {0}"
-msgstr "Tiles need the map's heights: {0}"
+msgid "Tiles need the map's heights, under Terrain: {0}"
+msgstr "Tiles need the map's heights, under Terrain: {0}"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Tiles need the size of the ground picture, which has not been read."

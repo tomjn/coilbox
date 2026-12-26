@@ -96,7 +96,10 @@ export function CheckField({
 }) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association)
-    <label className="flex items-start gap-2.5 text-sm">
+    <label
+      // 24 pixels high to press on, in a row that is as high as before.
+      className="relative isolate flex items-start gap-2.5 text-sm before:absolute before:inset-x-0 before:-inset-y-1 before:-z-1"
+    >
       <Checkbox
         checked={checked}
         onCheckedChange={(v) => onChange(v === true)}

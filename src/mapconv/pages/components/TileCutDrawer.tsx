@@ -154,7 +154,6 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
     }
   }
 
-  const problem = error ?? saveError;
   const seas = [...SEA_KINDS, NO_SEA] as const;
   const seaNames: Record<(typeof seas)[number], string> = {
     water: t`Water`,
@@ -190,177 +189,173 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
             </DialogPrimitive.Close>
           </div>
           <form
-            className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-5 py-5"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(e) => {
               e.preventDefault();
               void save();
             }}
           >
-            <div className="space-y-2">
-              <div className="relative aspect-[25/18] w-full shrink-0 rounded-md border border-border bg-muted/30">
-                {picture && (
-                  <img
-                    src={picture}
-                    alt={t`The piece in 3D`}
-                    className={cn(
-                      "size-full object-contain",
-                      loading && "opacity-60",
-                    )}
-                  />
-                )}
-                {loading && (
-                  <span
-                    role="status"
-                    aria-label={t`Reading the map`}
-                    className="absolute inset-0 flex items-center justify-center"
-                  >
-                    <Loader2 className="size-6 motion-safe:animate-spin" />
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-wrap justify-between gap-x-4 text-xs text-muted-foreground">
-                <span className="whitespace-nowrap">
-                  {`${sizeX} × ${sizeZ}`}
-                </span>
-                {seen && (
-                  <span className="whitespace-nowrap">
-                    {seen.edges === 0
-                      ? t`Edges level`
-                      : t`Edges differ by up to ${apart} elmos`}
-                  </span>
-                )}
-              </div>
-            </div>
-            {problem && (
-              <Alert variant="destructive" className="p-2.5">
-                <AlertCircle size={14} />
-                <AlertDescription className="text-xs">
-                  <p className="break-words">{problem}</p>
-                </AlertDescription>
-              </Alert>
-            )}
-            {seen?.holes && (
-              <Alert variant="warning" className="p-2.5">
-                <AlertCircle size={14} />
-                <AlertDescription className="text-xs">
-                  <p>
-                    <Trans>
-                      This piece has holes in its ground. The tile will be solid
-                      there.
-                    </Trans>
-                  </p>
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <Field label={t`Name`}>
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={saving}
-              />
-            </Field>
-            <Field label={t`Tile set`}>
-              <OptionSelect
-                ariaLabel={t`Tile set`}
-                value={set?.id ?? NEW_SET}
-                onValueChange={setPicked}
-                disabled={saving}
-                options={[
-                  ...sets.map(({ id, name }) => ({ value: id, label: name })),
-                  { value: NEW_SET, label: t`New set` },
-                ]}
-              />
-            </Field>
-            {!set && (
-              <Field label={t`Name of the new set`}>
-                <Input
-                  value={newSet}
-                  onChange={(e) => setNewSet(e.target.value)}
-                  disabled={saving}
-                />
-              </Field>
-            )}
-            <Field label={t`World`}>
-              <Input
-                value={world}
-                onChange={(e) => setWorld(e.target.value)}
-                disabled={saving}
-              />
-            </Field>
-            {seen?.sea && (
-              <Field label={t`Sea`}>
-                <OptionSelect
-                  ariaLabel={t`Sea`}
-                  value={sea}
-                  onValueChange={(value) =>
-                    setSea(seas.find((one) => one === value) ?? null)
-                  }
-                  disabled={saving}
-                  options={seas.map((value) => ({
-                    value,
-                    label: seaNames[value],
-                  }))}
-                />
-              </Field>
-            )}
-            <CommitField
-              label={t`Base height`}
-              value={
-                seen ? String(Math.round(seen.baseHeight * 100) / 100) : ""
-              }
-              disabled={saving || !seen}
-              onCommit={(text) => setBase(parseNumber(text))}
-            />
-            <div className="space-y-3">
-              <Choice
-                label={t`Level the edges`}
-                checked={levels}
-                disabled={saving}
-                onChange={setLevels}
-              />
-              {levels && (
-                <div className="flex items-center gap-4">
-                  <Slider
-                    thumbLabel={t`Width to level`}
-                    thumbValueText={t`${held} elmos`}
-                    min={LEVEL_STEP}
-                    max={widest}
-                    step={LEVEL_STEP}
-                    value={[held]}
-                    disabled={saving}
-                    onValueChange={([next]) => setHeld(next)}
-                    onValueCommit={([next]) => setWidth(next)}
-                  />
-                  <span className="w-24 shrink-0 whitespace-nowrap text-right text-sm tabular-nums">
-                    <Trans>{held} elmos</Trans>
-                  </span>
+            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-5 py-5">
+              <div className="space-y-2">
+                <div className="relative aspect-[25/18] w-full shrink-0 rounded-md border border-border bg-muted/30">
+                  {picture && (
+                    <img
+                      src={picture}
+                      alt={t`The piece in 3D`}
+                      className={cn(
+                        "size-full object-contain",
+                        loading && "opacity-60",
+                      )}
+                    />
+                  )}
+                  {loading && (
+                    <span
+                      role="status"
+                      aria-label={t`Reading the map`}
+                      className="absolute inset-0 flex items-center justify-center"
+                    >
+                      <Loader2 className="size-6 motion-safe:animate-spin" />
+                    </span>
+                  )}
                 </div>
+                <div className="flex flex-wrap justify-between gap-x-4 text-xs text-muted-foreground">
+                  <span className="whitespace-nowrap">
+                    {`${sizeX} × ${sizeZ}`}
+                  </span>
+                  {seen && (
+                    <span className="whitespace-nowrap">
+                      {seen.edges === 0
+                        ? t`Edges level`
+                        : t`Edges differ by up to ${apart} elmos`}
+                    </span>
+                  )}
+                </div>
+              </div>
+              {error && <Fault text={error} />}
+              {seen?.holes && (
+                <Alert variant="warning" className="p-2.5">
+                  <AlertCircle size={14} />
+                  <AlertDescription className="text-xs">
+                    <p>
+                      <Trans>
+                        This piece has holes in its ground. The tile will be
+                        solid there.
+                      </Trans>
+                    </p>
+                  </AlertDescription>
+                </Alert>
               )}
-            </div>
-            {!!seen?.features && (
-              <Choice
-                label={t`Include features`}
-                checked={features}
-                disabled={saving}
-                onChange={setFeatures}
+
+              <Field label={t`Name`}>
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  disabled={saving}
+                />
+              </Field>
+              <Field label={t`Tile set`}>
+                <OptionSelect
+                  ariaLabel={t`Tile set`}
+                  value={set?.id ?? NEW_SET}
+                  onValueChange={setPicked}
+                  disabled={saving}
+                  options={[
+                    ...sets.map(({ id, name }) => ({ value: id, label: name })),
+                    { value: NEW_SET, label: t`New set` },
+                  ]}
+                />
+              </Field>
+              {!set && (
+                <Field label={t`Name of the new set`}>
+                  <Input
+                    value={newSet}
+                    onChange={(e) => setNewSet(e.target.value)}
+                    disabled={saving}
+                  />
+                </Field>
+              )}
+              <Field label={t`World`}>
+                <Input
+                  value={world}
+                  onChange={(e) => setWorld(e.target.value)}
+                  disabled={saving}
+                />
+              </Field>
+              {seen?.sea && (
+                <Field label={t`Sea`}>
+                  <OptionSelect
+                    ariaLabel={t`Sea`}
+                    value={sea}
+                    onValueChange={(value) =>
+                      setSea(seas.find((one) => one === value) ?? null)
+                    }
+                    disabled={saving}
+                    options={seas.map((value) => ({
+                      value,
+                      label: seaNames[value],
+                    }))}
+                  />
+                </Field>
+              )}
+              <CommitField
+                label={t`Base height`}
+                value={
+                  seen ? String(Math.round(seen.baseHeight * 100) / 100) : ""
+                }
+                disabled={saving || !seen}
+                onCommit={(text) => setBase(parseNumber(text))}
               />
-            )}
-            {!!seen?.leftOut && (
-              <p className="text-sm text-muted-foreground">
-                {plural(seen.leftOut, {
-                  one: "# feature cannot be copied, and is left out",
-                  other: "# features cannot be copied, and are left out",
-                })}
-              </p>
-            )}
-            <Choice
-              label={t`Light painted into the picture`}
-              checked={paintedLight}
-              disabled={saving}
-              onChange={setLight}
-            />
-            <div className="flex justify-end">
+              <div className="space-y-3">
+                <Choice
+                  label={t`Level the edges`}
+                  checked={levels}
+                  disabled={saving}
+                  onChange={setLevels}
+                />
+                {levels && (
+                  <div className="flex items-center gap-4">
+                    <Slider
+                      thumbLabel={t`Width to level`}
+                      thumbValueText={t`${held} elmos`}
+                      min={LEVEL_STEP}
+                      max={widest}
+                      step={LEVEL_STEP}
+                      value={[held]}
+                      disabled={saving}
+                      onValueChange={([next]) => setHeld(next)}
+                      onValueCommit={([next]) => setWidth(next)}
+                    />
+                    <span className="w-24 shrink-0 whitespace-nowrap text-right text-sm tabular-nums">
+                      <Trans>{held} elmos</Trans>
+                    </span>
+                  </div>
+                )}
+              </div>
+              {!!seen?.features && (
+                <Choice
+                  label={t`Include features`}
+                  checked={features}
+                  disabled={saving}
+                  onChange={setFeatures}
+                />
+              )}
+              {!!seen?.leftOut && (
+                <p className="text-sm text-muted-foreground">
+                  {plural(seen.leftOut, {
+                    one: "# feature cannot be copied, and is left out",
+                    other: "# features cannot be copied, and are left out",
+                  })}
+                </p>
+              )}
+              <Choice
+                label={t`Light painted into the picture`}
+                checked={paintedLight}
+                disabled={saving}
+                onChange={setLight}
+              />
+            </div>
+            <div className="flex flex-col items-end gap-3 border-t border-border/60 px-5 py-4">
+              {saveError && <Fault text={saveError} />}
               <Button type="submit" disabled={!ready || saving}>
                 {saving && <Loader2 className="motion-safe:animate-spin" />}
                 <Trans>Save tile</Trans>
@@ -370,6 +365,17 @@ export function TileCutDrawer({ piece }: { piece: CutPiece }) {
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
+  );
+}
+
+function Fault({ text }: { text: string }) {
+  return (
+    <Alert variant="destructive" className="p-2.5">
+      <AlertCircle size={14} />
+      <AlertDescription className="text-xs">
+        <p className="break-words">{text}</p>
+      </AlertDescription>
+    </Alert>
   );
 }
 

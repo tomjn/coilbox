@@ -4,7 +4,7 @@
  * the direction is written once, on release.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import {
@@ -14,7 +14,7 @@ import {
   type SunDir,
   sunDirFromAngles,
 } from "../../sunAngles";
-import { createSunMark, placeSunLight } from "./sunMark";
+import { createSunMark, markUnder, placeSunLight } from "./sunMark";
 
 export interface SunState {
   angles: SunAngles;
@@ -27,9 +27,12 @@ export function useSunTool({
   active,
   sunDir,
   onWrite,
+  over,
 }: {
   handle: MapScene3D | null;
   active: boolean;
+  /** The box that lies over the view. It has `data-over-sun` while the sun is under it. */
+  over?: RefObject<HTMLElement | null>;
   /** The sun the view is lit by now. */
   sunDir: SunDir;
   onWrite: (dir: SunDir) => void;
@@ -56,14 +59,29 @@ export function useSunTool({
   );
   useEffect(() => {
     if (!handle || !active) return;
-    const made = createSunMark(handle.scene);
+    const view = handle.renderer.domElement;
+    const made = createSunMark(handle.scene, (at, camera) => {
+      const box = over?.current;
+      // The water's reflection is drawn from another camera.
+      if (!box || camera !== handle.camera) return;
+      box.toggleAttribute(
+        "data-over-sun",
+        markUnder(
+          at,
+          camera,
+          view.getBoundingClientRect(),
+          box.getBoundingClientRect(),
+        ),
+      );
+    });
     setMark(made);
     return () => {
+      over?.current?.removeAttribute("data-over-sun");
       setMark(null);
       made.dispose();
       handle.render();
     };
-  }, [handle, active]);
+  }, [handle, active, over]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` says the sun moved
   useEffect(() => {
     if (!handle || !mark) return;

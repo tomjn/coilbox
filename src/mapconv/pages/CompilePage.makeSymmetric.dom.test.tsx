@@ -230,9 +230,13 @@ describe("Make symmetric", () => {
       files: ["/m/texture-sym.png", "/m/metalmap-sym.png", "/m/height-sym.png"],
     });
     await preview();
+    const output = () => document.getElementById("compile-output");
     fireEvent.click(screen.getByRole("button", { name: "Keep" }));
+    // Its progress is in the output, which has nothing more to say after it.
+    expect(output()).not.toBeNull();
 
     await waitFor(() => expect(m.view.texturePath).toBe("/m/texture-sym.png"));
+    expect(output()).toBeNull();
     expect(m.images.mock.lastCall?.[0]).toMatchObject({
       rule: { symmetry: "eastWest", keep: "west" },
       sources: [

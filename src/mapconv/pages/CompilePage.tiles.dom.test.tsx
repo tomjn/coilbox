@@ -1471,7 +1471,7 @@ describe("a map with tiles", () => {
       ),
     ).toBeTruthy();
     const row = line.closest("li") as HTMLElement;
-    fireEvent.click(within(row).getByRole("button", { name: "Show" }));
+    fireEvent.click(within(row).getByRole("button", { name: /^Show / }));
     await waitFor(() => expect(m.editing?.active).toBe(true));
     expect([...(m.editing?.selected ?? [])]).toEqual(["t2"]);
   });
@@ -2134,7 +2134,8 @@ describe("picking a world in Sky and light", () => {
     fireEvent.click(button("Sky and light"));
     await pickWorld("Hydross, water world");
     await waitFor(() => expect(m.view.seaFloor).toBeTruthy());
-    const needs = "Needs a heightmap, a Min height and a Max height.";
+    const needs =
+      "Needs a heightmap, a Min height and a Max height, under Terrain.";
     expect(screen.queryByText(needs)).toBeNull();
     fireEvent.click(button(/^Terrain(?! types)/));
     const max = () =>
