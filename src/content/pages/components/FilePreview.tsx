@@ -5,13 +5,14 @@ import { useState } from "react";
 import { CodeBlock } from "@/components/CodeBlock";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatBytes } from "@/lib/format";
+import type { CodeLanguage } from "@/lib/highlight";
 import { modelFormatFor } from "../../archiveModel";
 import type { ArchiveFileResult } from "../../bindings";
 import { ArchiveModelPreview } from "./ArchiveModelPreview";
 import { Centered } from "./states";
 
-/** Extension -> shiki language id; anything unmapped renders as plain text. */
-const LANG: Record<string, string> = {
+/** Extension -> language. Anything unmapped renders as plain text. */
+const LANG: Record<string, CodeLanguage> = {
   lua: "lua",
   json: "json",
   xml: "xml",
@@ -33,7 +34,7 @@ const LANG: Record<string, string> = {
   gui: "ini",
 };
 
-function langFor(path: string): string {
+function langFor(path: string): CodeLanguage {
   const ext = path.split(".").pop()?.toLowerCase() ?? "";
   return LANG[ext] ?? "text";
 }

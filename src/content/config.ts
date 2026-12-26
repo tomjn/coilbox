@@ -1791,38 +1791,46 @@ const engineConfigCache = new Map<string, EngineConfigResult>();
  * cached for the session for consistency with the other browser hooks.
  */
 export function useUnitsyncEngineConfig(enginePath?: string, dataDir?: string) {
-  const [data, setData] = useState<EngineConfigResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const target =
+    enginePath && dataDir ? `${dataDir}::${enginePath}` : undefined;
+  // `target` says whose settings these are, so an answer that lands after the
+  // engine changed is kept in the cache and never shown under the wrong name.
+  const [state, setState] = useState<{
+    target?: string;
+    data: EngineConfigResult | null;
+    loading: boolean;
+    error: string | null;
+  }>({ data: null, loading: false, error: null });
 
   const run = useCallback(
     async (force = false) => {
-      if (!enginePath || !dataDir) return;
-      const key = `${dataDir}::${enginePath}`;
-      if (!force && engineConfigCache.has(key)) {
-        setData(engineConfigCache.get(key) ?? null);
-        return;
-      }
-      setLoading(true);
-      setError(null);
+      if (!enginePath || !dataDir || !target) return;
+      const cached = engineConfigCache.get(target) ?? null;
+      const reading = force || !cached;
+      setState({ target, data: cached, loading: reading, error: null });
+      if (!reading) return;
+      const show = (data: EngineConfigResult | null, error: string | null) =>
+        setState((prev) =>
+          prev.target === target
+            ? { target, data: data ?? prev.data, loading: false, error }
+            : prev,
+        );
       try {
         const res = await unitsyncEngineConfig({ enginePath, dataDir });
-        engineConfigCache.set(key, res);
-        setData(res);
+        engineConfigCache.set(target, res);
+        show(res, null);
       } catch (e) {
-        setError(describeError(e));
-      } finally {
-        setLoading(false);
+        show(null, describeError(e));
       }
     },
-    [enginePath, dataDir],
+    [enginePath, dataDir, target],
   );
 
-  // Write one setting, then reflect the new value in both local state and the
-  // session cache (the cache short-circuits re-reads, so it must stay in sync).
+  // Write one setting, then reflect the new value in both the session cache and
+  // local state (the cache short-circuits re-reads, so it must stay in sync).
   const write = useCallback(
     async (key: string, value: string) => {
-      if (!enginePath || !dataDir) {
+      if (!enginePath || !dataDir || !target) {
         return { ok: false, errors: ["no engine selected"] };
       }
       const res = await unitsyncEngineConfigSet({
@@ -1831,34 +1839,36 @@ export function useUnitsyncEngineConfig(enginePath?: string, dataDir?: string) {
         key,
         value,
       });
-      if (res.ok) {
-        const cacheKey = `${dataDir}::${enginePath}`;
-        setData((prev) => {
-          if (!prev) return prev;
-          const next: EngineConfigResult = {
-            ...prev,
-            settings: prev.settings.map((s) =>
-              s.key === key ? { ...s, value } : s,
-            ),
-          };
-          engineConfigCache.set(cacheKey, next);
-          return next;
-        });
+      const was = engineConfigCache.get(target);
+      if (res.ok && was) {
+        const data: EngineConfigResult = {
+          ...was,
+          settings: was.settings.map((s) =>
+            s.key === key ? { ...s, value } : s,
+          ),
+        };
+        engineConfigCache.set(target, data);
+        setState((prev) => (prev.target === target ? { ...prev, data } : prev));
       }
       return res;
     },
-    [enginePath, dataDir],
+    [enginePath, dataDir, target],
   );
 
   useEffect(() => {
-    if (!enginePath || !dataDir) {
-      setData(null);
-      return;
-    }
     run(false);
-  }, [enginePath, dataDir, run]);
+  }, [run]);
 
-  return { data, loading, error, run, write };
+  // Until the effect above has run, the state is still the last engine's.
+  const current = state.target === target;
+  const cached = target ? engineConfigCache.get(target) : undefined;
+  return {
+    data: target ? (current ? state.data : (cached ?? null)) : null,
+    loading: target ? (current ? state.loading : !cached) : false,
+    error: target && current ? state.error : null,
+    run,
+    write,
+  };
 }
 
 /** What `content_keybinds_read` hands back: the file, and whether it is ours. */

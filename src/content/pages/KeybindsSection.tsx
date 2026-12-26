@@ -57,8 +57,15 @@ export default function KeybindsSection() {
   const enginePath = selected?.enginePath;
   const rootPath = selected?.rootPath;
 
-  const { data: engineConfig } = useUnitsyncEngineConfig(enginePath, rootPath);
-  const configDir = engineConfigDir(engineConfig?.configPath) ?? rootPath;
+  const { data: engineConfig, loading: findingFile } = useUnitsyncEngineConfig(
+    enginePath,
+    rootPath,
+  );
+  // No folder until the engine has said which one it reads, so that Save cannot
+  // write to another.
+  const configDir =
+    engineConfigDir(engineConfig?.configPath) ??
+    (findingFile ? undefined : rootPath);
 
   const scan = useUnitsyncScan(enginePath, rootPath);
   const games = useMemo(
@@ -132,6 +139,14 @@ export default function KeybindsSection() {
     file.data !== null &&
     (file.data.exists || !(scan.loading || gameFile.loading));
   const dirty = text !== keymapText(resolved);
+
+  // What the engine binds for this game when the player has no file.
+  const original = useMemo(() => resolveKeymap({ gameText }), [gameText]);
+  // A game with no key file answers that it could not be read, so no answer at
+  // all means that its keys are not known.
+  const originalKnown =
+    file.data !== null &&
+    (game ? gameFile.data !== null : !scan.loading && games.length === 0);
 
   async function onSave() {
     setSaving(true);
@@ -327,6 +342,18 @@ export default function KeybindsSection() {
             onClick={onRevert}
           >
             <Trans>Revert</Trans>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={saving || !originalKnown || text === keymapText(original)}
+            onClick={() => setKeymap(original)}
+          >
+            {gameText ? (
+              <Trans>Put back the game's keys</Trans>
+            ) : (
+              <Trans>Put back the engine's keys</Trans>
+            )}
           </Button>
           {/* Until everything has been read, saving would lose bindings the
               page does not show. */}
