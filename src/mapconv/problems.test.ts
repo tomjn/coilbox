@@ -10,6 +10,7 @@ const facts = (over: Partial<Inspection> = {}): Inspection => ({
     "m.png": [64, 64],
     "t.png": [64, 64],
     "v.png": [32, 32],
+    "s.png": [64, 64],
     "mini.png": [1024, 1024],
   },
   mapinfo: { entries: [], teams: [] },
@@ -45,6 +46,7 @@ const good = (over: Partial<ProblemInputs> = {}): ProblemInputs => ({
     metalmap: "m.png",
     typemap: "t.png",
     vegmap: "v.png",
+    shinemap: "s.png",
     minimap: "mini.png",
     minh: "-100",
     maxh: "300",
@@ -306,6 +308,7 @@ describe("findProblems", () => {
     ["m.png", "metal map"],
     ["t.png", "type map"],
     ["v.png", "grass map"],
+    ["s.png", "shine map"],
   ])("checks %s has the ground picture's proportions", (path, what) => {
     expect(texts({ facts: image(path, [64, 32]) })).toEqual([
       `The ${what} is 64 × 32px, which is not the shape of the ground picture.`,

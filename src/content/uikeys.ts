@@ -51,6 +51,27 @@ export interface UikeysState {
   preserved: string[];
   /** Files pulled in with `keyload` or `keyreload`, which are not followed. */
   includes: string[];
+  /**
+   * The lines that bring in bindings coilbox does not see, in order, each with
+   * the unbinds that follow it. The engine runs them where they stand, so what
+   * a file does before and after each one has to stay on its side of it.
+   */
+  loads: { line: string; unbinds: string[] }[];
+  /**
+   * Which side: how many of `loads` had run each time a line set this, by
+   * `bindPlace`, `keysymPlace` or `FAKEMETA`. One that is not here goes last.
+   */
+  places: Record<string, number[]>;
+}
+
+const FAKEMETA = "fakemeta";
+
+export function bindPlace(b: Binding): string {
+  return `bind ${b.keys} ${b.action}`;
+}
+
+function keysymPlace(k: { name: string; code: string }): string {
+  return `keysym ${k.name} ${k.code}`;
 }
 
 /** First line of a file coilbox wrote. Mirrored in `keybinds.rs`. */
@@ -87,8 +108,21 @@ const STATEFUL = new Set([
   "moverotate",
 ]);
 
+/**
+ * Trim and lowercase the way the engine does, which knows only ASCII. The full
+ * Unicode versions also change characters that came from a file that is not
+ * UTF-8, and saving would then write other bytes than the player had.
+ */
+function trimAscii(s: string): string {
+  return s.replace(/^[ \t]+|[ \t]+$/g, "");
+}
+
+function lowerAscii(s: string): string {
+  return s.replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
+
 export function parseKeySet(token: string): KeySet | null {
-  let s = token.trim().toLowerCase();
+  let s = lowerAscii(trimAscii(token));
   const ks: KeySet = {
     any: false,
     alt: false,
@@ -190,16 +224,35 @@ export function emptyState(): UikeysState {
     keysyms: [],
     preserved: [],
     includes: [],
+    loads: [],
+    places: {},
   };
+}
+
+/** Note that a line for `what` ran after the loads so far. */
+function markPlace(state: UikeysState, what: string, again: boolean): void {
+  const before = again ? (state.places[what] ?? []) : [];
+  const here = state.loads.length;
+  state.places[what] = before.includes(here) ? before : [...before, here];
+}
+
+/** What `unbindall` and `keyreload` do to everything before them. */
+function clearAll(state: UikeysState, bindings: Binding[]): void {
+  state.bindings = bindings;
+  state.keysyms = [];
+  state.loads = [];
+  state.includes = [];
+  state.places = { [FAKEMETA]: [0] };
+  for (const b of bindings) state.places[bindPlace(b)] = [0];
 }
 
 export function parseUikeys(text: string): UikeysLine[] {
   return text.split(/\r?\n/).map((raw) => {
-    const clean = (raw.split("//")[0] ?? "").trim();
+    const clean = trimAscii(raw.split("//")[0] ?? "");
     if (!clean) return { raw, command: "", args: [] };
     // The engine tokenises to at most three parts, the last being the remainder
     // of the line with its spacing, so `bind a say hello world` keeps its words.
-    const m = /^(\S+)(?:\s+(\S+)(?:\s+(.*))?)?$/.exec(clean);
+    const m = /^([^ \t]+)(?:[ \t]+([^ \t]+)(?:[ \t]+(.*))?)?$/.exec(clean);
     if (!m) return { raw, command: "", args: [] };
     const args = [m[2], m[3]].filter((a): a is string => a !== undefined);
     return { raw: clean, command: (m[1] ?? "").toLowerCase(), args };
@@ -218,6 +271,9 @@ function bindOne(state: UikeysState, keysRaw: string, action: string): void {
     (b) => b.keys === keys && b.action === action,
   );
   if (!dup) state.bindings.push({ keys, action });
+  // A binding made again after a load keeps its first place too: the loaded
+  // file may have removed it, and may not have.
+  markPlace(state, bindPlace({ keys, action }), dup);
 }
 
 export function applyUikeys(
@@ -230,10 +286,20 @@ export function applyUikeys(
     keysyms: state.keysyms.map((k) => ({ ...k })),
     preserved: [...state.preserved],
     includes: [...state.includes],
+    loads: state.loads.map((l) => ({ line: l.line, unbinds: [...l.unbinds] })),
+    places: { ...state.places },
   };
+  for (const what of [
+    FAKEMETA,
+    ...next.keysyms.map(keysymPlace),
+    ...next.bindings.map(bindPlace),
+  ])
+    next.places[what] ??= [next.loads.length];
 
   for (const line of lines) {
     const [a0, a1] = line.args;
+    if (["unbind", "unbindaction", "unbindkeyset"].includes(line.command))
+      next.loads.at(-1)?.unbinds.push(line.raw);
     switch (line.command) {
       case "":
         break;
@@ -265,20 +331,30 @@ export function applyUikeys(
       case "unbindall":
         // The engine clears both binding maps and the user key symbols, then
         // binds enter to chat so a player is never locked out of the console.
-        next.bindings = [{ keys: "enter", action: "chat" }];
-        next.keysyms = [];
+        clearAll(next, [{ keys: "enter", action: "chat" }]);
         break;
       case "fakemeta":
-        if (a0 !== undefined) next.fakeMeta = a0 === "none" ? null : a0;
+        if (a0 === undefined) break;
+        next.fakeMeta = a0 === "none" ? null : a0;
+        markPlace(next, FAKEMETA, false);
         break;
-      case "keysym":
-        if (a0 !== undefined && a1 !== undefined)
-          next.keysyms.push({ name: a0, code: a1 });
+      case "keysym": {
+        if (a0 === undefined || a1 === undefined) break;
+        const dup = next.keysyms.some((k) => k.name === a0 && k.code === a1);
+        if (!dup) next.keysyms.push({ name: a0, code: a1 });
+        markPlace(next, keysymPlace({ name: a0, code: a1 }), dup);
         break;
+      }
       case "keyload":
       case "keyreload":
+        if (line.command === "keyreload") clearAll(next, []);
         next.includes.push(a0 ?? "uikeys.txt");
-        next.preserved.push(line.raw);
+        next.loads.push({ line: line.raw, unbinds: [] });
+        break;
+      case "keydefaults":
+        next.loads.push({ line: line.raw, unbinds: [] });
+        next.fakeMeta = "space";
+        markPlace(next, FAKEMETA, false);
         break;
       default:
         next.preserved.push(line.raw);
@@ -300,11 +376,21 @@ export function serialiseUikeys(state: UikeysState): string {
     "unbind enter chat  // clear the defaults",
     "",
   ];
-  for (const k of state.keysyms) out.push(`keysym  ${k.name}  ${k.code}`);
-  if (state.fakeMeta) out.push(`fakemeta  ${state.fakeMeta}`);
-  if (state.keysyms.length > 0 || state.fakeMeta) out.push("");
-  for (const b of state.bindings) {
-    out.push(`bind ${b.keys.padStart(18)}  ${b.action}`);
+  const last = state.loads.length;
+  for (let place = 0; place <= last; place++) {
+    const here = (what: string) =>
+      (state.places[what] ?? [last]).includes(place);
+    const load = state.loads[place - 1];
+    if (load) out.push("", load.line, ...load.unbinds);
+    const head = state.keysyms
+      .filter((k) => here(keysymPlace(k)))
+      .map((k) => `keysym  ${k.name}  ${k.code}`);
+    // The engine's default is space, so none has to be said.
+    if (here(FAKEMETA)) head.push(`fakemeta  ${state.fakeMeta ?? "none"}`);
+    if (head.length > 0) out.push(...head, "");
+    for (const b of state.bindings)
+      if (here(bindPlace(b)))
+        out.push(`bind ${b.keys.padStart(18)}  ${b.action}`);
   }
   if (state.preserved.length > 0) {
     out.push("", "// Lines coilbox does not understand, kept as they were.");

@@ -312,7 +312,10 @@ impl Picture {
     fn rim(&self, kind: Kind, gaps: &Gaps) -> Rim {
         let sides = self.sides();
         let sides = sides.each();
-        if matches!(kind, Kind::Metalmap | Kind::Typemap | Kind::Vegmap) {
+        if matches!(
+            kind,
+            Kind::Metalmap | Kind::Typemap | Kind::Vegmap | Kind::Shinemap
+        ) {
             return Rim::Cells(sides.map(|pixels| most(pixels).to_vec()));
         }
         let is_ground = matches!(kind, Kind::Texture | Kind::Mip1 | Kind::Mip2 | Kind::Mip3);

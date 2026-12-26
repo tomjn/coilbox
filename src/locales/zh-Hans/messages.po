@@ -11182,10 +11182,6 @@ msgstr ""
 msgid "About the frame rate"
 msgstr ""
 
-#: src/content/pages/KeybindsSection.tsx
-msgid "About the game's bindings"
-msgstr ""
-
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "About the hub address"
 msgstr ""
@@ -20729,6 +20725,10 @@ msgstr "无法读取 {stateGameName}：{stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "无法从 {gameName} 读取 {unit} 的脚本：{reason}"
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not read {unreadFiles}"
+msgstr ""
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -50452,6 +50452,10 @@ msgstr ""
 msgid "Shift-click a row to select it as well, rather than instead."
 msgstr "按住 Shift 点击一行可将其一并选中，而不是替换选择。"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Shine map"
+msgstr ""
+
 #: src/lego/movement.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -55436,10 +55440,6 @@ msgstr "游戏的文件已包含所有更改，所以没有写入任何内容。
 msgid "The game's own"
 msgstr ""
 
-#: src/content/pages/KeybindsSection.tsx
-msgid "The game's own bindings are the starting point. The engine reads uikeys.txt instead of them, so saving writes the game's bindings into the file along with your changes."
-msgstr ""
-
 #: src/scenario/pages/components/teams.ts
 #, fuzzy
 msgid "The game's own start"
@@ -57608,6 +57608,10 @@ msgstr "未找到着色贴图 {shadingMap}。无论有没有，单位在这里�
 #, fuzzy
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "引擎判定命中、点击和射击的形状。如果没有，它会使用包围整个单位的球体，这个点击范围比细长单位看起来要大得多。"
+
+#: src/mapconv/problems.ts
+msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -64510,6 +64514,10 @@ msgstr "命令指向的位置"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "引擎上次写入日志的位置，以及它运行时所在的系统。"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Where the ground shines like metal. White shines most, and black does not shine."
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy

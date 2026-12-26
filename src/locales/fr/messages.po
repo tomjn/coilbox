@@ -11182,10 +11182,6 @@ msgstr ""
 msgid "About the frame rate"
 msgstr ""
 
-#: src/content/pages/KeybindsSection.tsx
-msgid "About the game's bindings"
-msgstr ""
-
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "About the hub address"
 msgstr ""
@@ -20729,6 +20725,10 @@ msgstr "Impossible de lire {stateGameName} : {stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Impossible de lire le script de {unit} depuis {gameName} : {reason}"
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not read {unreadFiles}"
+msgstr ""
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -50452,6 +50452,10 @@ msgstr ""
 msgid "Shift-click a row to select it as well, rather than instead."
 msgstr "Maj-clic sur une ligne pour l’ajouter à la sélection au lieu de la remplacer."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Shine map"
+msgstr ""
+
 #: src/lego/movement.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -55436,10 +55440,6 @@ msgstr "Les fichiers du jeu contiennent déjà toutes les modifications, rien n�
 msgid "The game's own"
 msgstr ""
 
-#: src/content/pages/KeybindsSection.tsx
-msgid "The game's own bindings are the starting point. The engine reads uikeys.txt instead of them, so saving writes the game's bindings into the file along with your changes."
-msgstr ""
-
 #: src/scenario/pages/components/teams.ts
 #, fuzzy
 msgid "The game's own start"
@@ -57608,6 +57608,10 @@ msgstr "La carte d’ombrage, {shadingMap}, est introuvable. L’unité a le mê
 #, fuzzy
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "La forme que le moteur touche, clique et vise. Sans elle, il utilise une sphère autour de toute l’unité, une cible de clic bien plus grande que ne le laisse paraître une unité allongée."
+
+#: src/mapconv/problems.ts
+msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -64510,6 +64514,10 @@ msgstr "Où les ordres ont été visés"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "Où le moteur a écrit son dernier journal, et le système sur lequel il a tourné."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Where the ground shines like metal. White shines most, and black does not shine."
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy

@@ -52,6 +52,8 @@ export interface CompileOpts {
   typemap?: string; // -z
   minimap?: string; // -minimap
   vegmap?: string; // -v
+  /** Where the ground shines. Compile makes the engine's texture of it. */
+  shinemap?: string;
   compressionType?: CompressionType; // -ct
   ccount?: number; // -ccount
   th?: number; // -th
@@ -161,6 +163,7 @@ export const mcSuggestSources = defineCommand<
     typemap?: string;
     minimap?: string;
     vegmap?: string;
+    shinemap?: string;
     features?: string;
     mip1?: string;
     mip2?: string;
@@ -914,6 +917,8 @@ export interface TaImported {
   /** The terrain type map, with type 1 over the void and type 2 over lava,
    *  where there is either. */
   typemap: string | null;
+  /** The shine map, where some ground is of the metal world. */
+  shinemap: string | null;
   /** Whether the map has void. */
   void: boolean;
   /**
@@ -1709,6 +1714,7 @@ export type WholeMapFile =
   | "metalmap"
   | "typemap"
   | "vegmap"
+  | "shinemap"
   | "features"
   | "mip1"
   | "mip2"

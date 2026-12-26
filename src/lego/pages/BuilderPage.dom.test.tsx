@@ -13,7 +13,13 @@
  * about which tabs the strip offers, not about any of that machinery.
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -72,7 +78,7 @@ vi.mock("../projects", () => ({
   useModules: () => [],
   useLegoCompounds: () => ({ compounds: [], loading: false }),
   useLegoProjects: () => ({ projects: [] }),
-  savedUnitsAndModules: () => savedUnits,
+  savedUnitsAndModules: async () => savedUnits,
   deleteCompound: vi.fn(),
   saveCompound: vi.fn(),
 }));
@@ -768,6 +774,7 @@ describe("changing the texture of a unit imported whole (#6749)", () => {
       show(wearing("b.dds"));
       fireEvent.click(await screen.findByRole("button", { name: "Texture" }));
       fireEvent.click(await screen.findByRole("button", { name: "Pick c" }));
+      await waitFor(() => expect(texturePrune).toHaveBeenCalled());
     } finally {
       letGo();
       savedUnits = [];

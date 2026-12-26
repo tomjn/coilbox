@@ -76,6 +76,9 @@ const fn world(folder: &'static str, name: &'static str, planet: &'static str, l
     }
 }
 
+/// What the maps of the metal world have as their planet.
+pub(crate) const METAL: &str = "metal";
+
 const WORLDS: [World; 6] = [
     world("archipelago", "Archipelago", "archipelago", 84),
     world("greenworld", "Greenworld", "green planet", 75),
@@ -84,7 +87,7 @@ const WORLDS: [World; 6] = [
         ..world("lava", "Lava", "lava", 23)
     },
     world("mars", "Mars", "red planet", 50),
-    world("metal", "Metal", "metal", 75),
+    world("metal", "Metal", METAL, 75),
     world("moon", "Moon", "lunar", 0),
 ];
 
@@ -140,7 +143,7 @@ struct Group {
     sections: Vec<(String, String)>,
 }
 
-fn is_section(path: &str) -> bool {
+pub(crate) fn is_section(path: &str) -> bool {
     path.to_ascii_lowercase().ends_with(".sct")
 }
 
@@ -304,6 +307,11 @@ fn split(path: &str) -> (Option<&str>, &str) {
         Some((world, rest)) => (Some(world), rest),
         None => (None, inside),
     }
+}
+
+/// Whether the section at `path` is one of the metal world's.
+pub(crate) fn is_of_metal(path: &str) -> bool {
+    split(path).0.is_some_and(|world| planet_of(world) == METAL)
 }
 
 /// What the maps of the world called `world` have as their planet, in lower case.

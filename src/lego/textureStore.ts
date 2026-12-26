@@ -31,13 +31,14 @@ export function holdTextures(read: () => LegoProject[]): () => void {
  * history names, and `keys` does not list. The store itself keeps the ones put
  * there since coilbox started.
  *
- * Does nothing before the saved units have loaded, because a texture only they
- * name would go. A prune that fails is ignored: it leaves files that take up
+ * Does nothing when a saved unit cannot be read, because a texture only it names
+ * would go (#7029). A prune that fails is ignored: it leaves files that take up
  * room and nothing else.
  */
 export async function pruneTextures(keys: string[]): Promise<void> {
-  const saved = savedUnitsAndModules();
+  const saved = await savedUnitsAndModules();
   if (!saved) return;
+  // Asked for after the read, so it has the edits made meanwhile.
   const open = [...openDocuments].flatMap((read) => read());
   try {
     await legoTexturePrune({
