@@ -37,7 +37,7 @@ Ground detail is the small textures repeated over the ground, so it stays sharp 
 2. Each of the four channels has a Texture, a Tile size and a Strength. Coilbox puts rock on cliffs, pebbles on slopes, ground on the flats and shore by the water.
 3. Scroll in on the stage to see the result up close.
 
-![The stage zoomed in on a hillside, with the Ground detail section open showing Rock, Pebbles, Ground and Shore.](/screenshots/make-a-map/03-ground-detail.jpg)
+![The stage zoomed in on a hillside, with the Ground detail section open showing Rock, Pebbles and Ground.](/screenshots/make-a-map/03-ground-detail.jpg)
 
 Write > Write ground detail in the action bar writes these textures into the map. A project started from generated land writes them by itself after its first compile.
 
@@ -87,7 +87,7 @@ The list starts with the features of the game you last set up a skirmish in. Onc
 
 To leave room for bases, set Keep off metal and Keep off starts before you drag. Start a drag away from the start markers, because dragging a marker moves it.
 
-![The island covered in fir trees on both sides, with the Scatter panel showing treetype10 and 282 placed.](/screenshots/make-a-map/07-features.jpg)
+![The island covered in fir trees on both sides, with the Scatter panel showing treetype10 and 216 placed.](/screenshots/make-a-map/07-features.jpg)
 
 Place puts one feature where you click. From image scatters features from a picture you painted. Write the features chooses whether they go in the map file or in Lua that places them when the match starts.
 
