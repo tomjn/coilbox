@@ -57118,6 +57118,10 @@ msgid "The province {who} cannot be reached from the rest of the map. Nothing to
 msgstr "Η επαρχία {who} δεν είναι προσβάσιμη από τον υπόλοιπο χάρτη. Δεν την αγγίζει τίποτα. Προσθέστε πέρασμα ή δρόμο στο {MANIFEST_FILE} ή ζωγραφίστε την ώστε να αγγίζει μια γειτονική."
 
 #: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
+msgstr ""
+
+#: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The province image \"{provincesFile}\" is {provincesWidth} by {provincesHeight} pixels and the map picture \"{pictureFile}\" is {pictureWidth} by {pictureHeight}. They must be the same size."
 msgstr "Η εικόνα επαρχιών «{provincesFile}» είναι {provincesWidth} επί {provincesHeight} pixel και η εικόνα χάρτη «{pictureFile}» είναι {pictureWidth} επί {pictureHeight}. Πρέπει να έχουν το ίδιο μέγεθος."
@@ -58807,6 +58811,10 @@ msgstr "Αυτό το σύνθετο εξάρτημα δεν βρίσκεται 
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "Αυτό το σύνθετο εξάρτημα δημιουργήθηκε από νεότερη έκδοση του coilbox."
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
@@ -60397,6 +60405,10 @@ msgstr ""
 #, fuzzy
 msgid "this warpath"
 msgstr "αυτό το Μονοπάτι Μάχης"
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy

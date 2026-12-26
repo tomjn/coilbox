@@ -386,7 +386,7 @@ describe("withNamedBattle", () => {
       battles: { a: "Picked", b: "Kept" },
       substituted: { a: "Named" },
     });
-    const next = withNamedBattle(state, "a");
+    const next = withNamedBattle(state, "a", "Named");
     expect(next.turn).toBe(2);
     expect(next.handmade?.battles).toEqual({ a: "Named", b: "Kept" });
     expect(next.handmade?.substituted).toBeUndefined();
@@ -398,8 +398,16 @@ describe("withNamedBattle", () => {
       title: "M",
       battles: { a: "Picked" },
     });
-    expect(withNamedBattle(state, "a")).toBe(state);
+    expect(withNamedBattle(state, "a", "Named")).toBe(state);
     const generated = conquest(undefined);
-    expect(withNamedBattle(generated, "a")).toBe(generated);
+    expect(withNamedBattle(generated, "a", "Named")).toBe(generated);
+    // Another conquest on the map, whose challenge names another battle map.
+    const other = conquest({
+      mapId: "m",
+      title: "M",
+      battles: { a: "Picked" },
+      substituted: { a: "Other" },
+    });
+    expect(withNamedBattle(other, "a", "Named")).toBe(other);
   });
 });

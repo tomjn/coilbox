@@ -24,6 +24,8 @@ const h = vi.hoisted(() => ({
   conquests: {} as Record<string, unknown>,
   saveFor: vi.fn(),
   conquestSave: vi.fn(),
+  /** What the Download button waits for. */
+  start: vi.fn(),
   maps: [] as { name: string; width: number; height: number }[],
   /** The stored picture the page finds when it looks. */
   stored: null as string | null,
@@ -89,6 +91,8 @@ vi.mock("../conquests", async () => {
   return {
     refreshGalaxies: vi.fn(),
     useGalaxies: () => ({ galaxies: [], loading: false, error: null }),
+    getCachedConquestState: (id: string) => h.conquests[id],
+    getCachedGalaxy: () => undefined,
     useConquestState: () => ({
       file: { conquests: h.conquests },
       loading: false,
@@ -143,7 +147,7 @@ vi.mock("../bindings", async (orig) => ({
 }));
 vi.mock("@/downloads/config", () => ({ useWriteRootPath: () => "/write" }));
 vi.mock("@/downloads/useQueuedDownload", () => ({
-  useQueuedDownload: () => ({ start: vi.fn(), progress: null, busy: false }),
+  useQueuedDownload: () => ({ start: h.start, progress: null, busy: false }),
 }));
 vi.mock("../../operations/pictures", () => ({
   saveOperationPicture: h.savePicture,
@@ -505,6 +509,43 @@ describe("a battle on a stand-in map, once the named map is installed", () => {
     });
     expect(state.turn).toBe(4);
     expect(state.owners).toEqual(standIn().owners);
+  });
+
+  describe("when its download ends after more turns", () => {
+    /** Press Download, let `since` happen, and end the download. */
+    async function downloadWhile(since: unknown, leave = false) {
+      h.maps = [{ name: "Picked", width: 8, height: 8 }];
+      let end = (_: unknown) => {};
+      h.start.mockReturnValue(
+        new Promise((resolve) => {
+          end = resolve;
+        }),
+      );
+      const view = renderPage("?node=midvale");
+      fireEvent.click(screen.getByRole("button", { name: "Download Named" }));
+      h.conquests = since ? { [ID]: since } : {};
+      if (leave) view.unmount();
+      await act(async () => end({ status: "done" }));
+    }
+
+    it("keeps the turns, on the page and after leaving it", async () => {
+      for (const leave of [false, true]) {
+        h.saveFor.mockClear();
+        h.conquests = { [ID]: standIn() };
+        await downloadWhile({ ...standIn(), turn: 9 }, leave);
+        await waitFor(() => expect(h.saveFor).toHaveBeenCalledTimes(1));
+        const [, state] = h.saveFor.mock.calls[0] as [string, ConquestState];
+        expect(state.turn).toBe(9);
+        expect(state.handmade?.battles.midvale).toBe("Named");
+        cleanup();
+      }
+    });
+
+    it("does not bring back a conquest that was given up", async () => {
+      await downloadWhile(undefined, true);
+      expect(h.saveFor).not.toHaveBeenCalled();
+      expect(h.conquestSave).not.toHaveBeenCalled();
+    });
   });
 
   it("gives the reason when that cannot be saved", async () => {

@@ -57118,6 +57118,10 @@ msgid "The province {who} cannot be reached from the rest of the map. Nothing to
 msgstr "A província {who} não pode ser alcançada a partir do resto do mapa. Nada encosta nela. Adicione uma travessia ou uma estrada em {MANIFEST_FILE}, ou pinte-a para que encoste em uma vizinha."
 
 #: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
+msgstr ""
+
+#: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The province image \"{provincesFile}\" is {provincesWidth} by {provincesHeight} pixels and the map picture \"{pictureFile}\" is {pictureWidth} by {pictureHeight}. They must be the same size."
 msgstr "A imagem de províncias \"{provincesFile}\" tem {provincesWidth} por {provincesHeight} pixels e a imagem do mapa \"{pictureFile}\" tem {pictureWidth} por {pictureHeight}. Elas precisam ter o mesmo tamanho."
@@ -58807,6 +58811,10 @@ msgstr "Esta peça composta não está na biblioteca de peças compostas."
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "Esta peça composta foi criada por uma versão mais nova do coilbox."
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
@@ -60397,6 +60405,10 @@ msgstr ""
 #, fuzzy
 msgid "this warpath"
 msgstr "esta Trilha de guerra"
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy

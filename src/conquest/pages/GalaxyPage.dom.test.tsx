@@ -25,6 +25,8 @@ const h = vi.hoisted(() => ({
     loading: false,
   },
   conquestSave: vi.fn(),
+  conquest: undefined as unknown,
+  stored: true,
 }));
 
 vi.mock("@picoframe/frame", async (orig) => ({
@@ -74,6 +76,8 @@ vi.mock("../conquests", () => ({
   refreshGalaxies: vi.fn(),
   useConquestState: () => ({ file: { conquests: {} }, saveFor: vi.fn() }),
   useGalaxies: () => ({ galaxies: [], loading: false, error: null }),
+  getCachedConquestState: () => h.conquest,
+  getCachedGalaxy: () => (h.stored ? { galaxy } : undefined),
 }));
 vi.mock("@/factions/logos", () => ({
   useFactionLogos: () => ({}),
@@ -145,6 +149,30 @@ describe("RunSetupPanel Regenerate button", () => {
     const button = screen.getByRole("button", { name: /Regenerate map/ });
     expect((button as HTMLButtonElement).disabled).toBe(false);
     expect(screen.queryByText(/The scan failed/)).toBeNull();
+  });
+
+  it("leaves a map that was deleted, or that a conquest has begun on since", async () => {
+    h.scan = {
+      data: { maps: [{ name: "MapA" }], games: [], errors: [] },
+      error: null,
+      loading: false,
+    };
+    for (const [conquest, stored] of [
+      [{ turn: 3 }, true],
+      [undefined, false],
+    ]) {
+      Object.assign(h, { conquest, stored });
+      h.conquestSave.mockClear();
+      renderPanel();
+      const button = screen.getByRole("button", { name: /Regenerate map/ });
+      fireEvent.click(button);
+      await waitFor(() =>
+        expect((button as HTMLButtonElement).disabled).toBe(false),
+      );
+      expect(h.conquestSave).not.toHaveBeenCalled();
+      cleanup();
+    }
+    Object.assign(h, { conquest: undefined, stored: true });
   });
 
   it("gives the reason when the new map cannot be saved, until the next try", async () => {

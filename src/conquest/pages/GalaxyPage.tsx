@@ -44,7 +44,13 @@ import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
 import { getProfile } from "../../profile/profile";
 import { conquestSave } from "../bindings";
-import { refreshGalaxies, useConquestState, useGalaxies } from "../conquests";
+import {
+  getCachedConquestState,
+  getCachedGalaxy,
+  refreshGalaxies,
+  useConquestState,
+  useGalaxies,
+} from "../conquests";
 import { factionFocusNode } from "../focusTarget";
 import { isVoidNode, type VoidBody, voidBodiesFor } from "../galaxy3d/bodies";
 import { factionSides } from "../galaxy3d/factionShape";
@@ -568,15 +574,23 @@ function GalaxyScreen({
   // document. A bundled one never carries a substitution, so the identity check
   // keeps this from ever writing a local copy of a read-only one. A hand-made
   // map is read from its folder on every visit, so the choice is saved with the
-  // conquest and never as a copy of the map (issue #6723).
+  // conquest and never as a copy of the map (issue #6723). Both are read when
+  // the save happens, because a download can end many turns after the press, on
+  // a conquest or a galaxy that has changed or gone since.
   const restoreMap = async (nodeId: string) => {
     if (handmade) {
-      const next = state && withNamedBattle(state, nodeId);
-      if (next && next !== state) await writeState(galaxy.id, next);
+      const named = galaxy.nodes.find((n) => n.id === nodeId)?.battle
+        .mapSubstitutedFrom;
+      const saved = getCachedConquestState(galaxy.id);
+      if (!saved || !named) return;
+      const next = withNamedBattle(saved, nodeId, named);
+      if (next !== saved) await writeState(galaxy.id, next);
       return;
     }
-    const doc = restoreChallengeMap(galaxy, nodeId);
-    if (doc === galaxy) return;
+    const stored = getCachedGalaxy(galaxy.id)?.galaxy;
+    if (!stored) return;
+    const doc = restoreChallengeMap(stored, nodeId);
+    if (doc === stored) return;
     await conquestSave({ id: doc.id, json: JSON.stringify(doc) });
     await refreshGalaxies();
   };
@@ -829,6 +843,8 @@ function GalaxyScreen({
               units.length > 0
                 ? await carryUnits({ scope: "conquest", id: galaxy.id }, units)
                 : [];
+            // The copy takes a while, and a conquest begun since is kept.
+            if (getCachedConquestState(galaxy.id)) return;
             await saveFor(
               galaxy.id,
               carried.length > 0 ? { ...fresh, units: carried } : fresh,
@@ -1259,6 +1275,9 @@ export function RunSetupPanel({
         Math.floor(Math.random() * 100000),
       );
       if (!doc) return;
+      // The player can have left, and begun a conquest on the map as it was or
+      // deleted it.
+      if (getCachedConquestState(doc.id) || !getCachedGalaxy(doc.id)) return;
       await conquestSave({ id: doc.id, json: JSON.stringify(doc) });
       // A different map, so the old picture shows nothing. The map page takes a
       // new one once the new map is shown.

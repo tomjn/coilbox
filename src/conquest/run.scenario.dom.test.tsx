@@ -22,7 +22,9 @@ const {
   mediaWrite,
   saveFor,
   scanGames,
+  store,
 } = vi.hoisted(() => ({
+  store: { state: undefined as unknown },
   detectBattleResult: vi.fn(),
   engineLaunch: vi.fn(),
   launchScenario: vi.fn(),
@@ -43,7 +45,10 @@ vi.mock("../content/compatSettings", () => ({
 }));
 vi.mock("../scenario/launch", () => ({ launchScenario }));
 vi.mock("../scenario/bindings", () => ({ scenarioMediaWrite: mediaWrite }));
-vi.mock("./conquests", () => ({ useConquestState: () => ({ saveFor }) }));
+vi.mock("./conquests", () => ({
+  useConquestState: () => ({ saveFor }),
+  getCachedConquestState: () => store.state,
+}));
 
 vi.mock("../content/bindings", () => ({
   contentListReplays: vi.fn(async () => ({ replays: [] })),
@@ -150,6 +155,7 @@ function mount(
   state: ConquestState = freshState(),
   mode: "attack" | "defend" = "attack",
 ) {
+  store.state = state;
   return renderHook(() => useConquestBattleRun(galaxy, state, ironcoast, mode));
 }
 
@@ -223,6 +229,37 @@ describe("attacking a scenario location", () => {
       mode: "attack",
       outcome: "victory",
     });
+  });
+
+  it("counts the win on the conquest as it is when the battle ends", async () => {
+    const { result } = mount();
+    detectBattleResult.mockImplementation(async () => {
+      // The player ended turns while the battle ran.
+      store.state = { ...freshState(), turn: 9 };
+      return { outcome: "victory", replay: null };
+    });
+    await act(() => result.current.start());
+    await waitFor(() => expect(result.current.phase).toBe("victory"));
+    const [, saved] = saveFor.mock.calls[0] as unknown as [
+      string,
+      ConquestState,
+    ];
+    expect(saved.turn).toBe(10);
+    expect(saved.owners.ironcoast).toBe("west");
+  });
+
+  it("does not bring back a conquest that was given up during the battle", async () => {
+    for (const since of [undefined, { ...freshState(), seed: 99 }]) {
+      const { result } = mount();
+      detectBattleResult.mockImplementation(async () => {
+        store.state = since;
+        return { outcome: "victory", replay: null };
+      });
+      await act(() => result.current.start());
+      expect(result.current.error).toMatch(/This conquest is over/);
+      expect(saveFor).not.toHaveBeenCalled();
+      cleanup();
+    }
   });
 
   it("counts a defeat as a lost battle and leaves the scenario to try again", async () => {

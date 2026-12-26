@@ -57088,6 +57088,10 @@ msgid "The province {who} cannot be reached from the rest of the map. Nothing to
 msgstr "省 {who} 无法从地图的其余部分到达。没有任何省份与它接触。请在 {MANIFEST_FILE} 中添加渡口或道路，或重新绘制使其与相邻省份接触。"
 
 #: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
+msgstr ""
+
+#: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The province image \"{provincesFile}\" is {provincesWidth} by {provincesHeight} pixels and the map picture \"{pictureFile}\" is {pictureWidth} by {pictureHeight}. They must be the same size."
 msgstr "省份图像 \"{provincesFile}\" 为 {provincesWidth} × {provincesHeight} 像素，而地图图片 \"{pictureFile}\" 为 {pictureWidth} × {pictureHeight}。它们必须大小相同。"
@@ -58777,6 +58781,10 @@ msgstr "此组合零件不在组合零件库中。"
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "此组合零件由更新版本的 coilbox 创建。"
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
@@ -60366,6 +60374,10 @@ msgstr ""
 #, fuzzy
 msgid "this warpath"
 msgstr "此征途"
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy

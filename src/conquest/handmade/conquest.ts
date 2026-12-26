@@ -287,17 +287,17 @@ export function withScenarioWon(
 }
 
 /**
- * Put the location `nodeId` on the battle map a challenge named for it, in
- * place of its stand-in. The caller knows that the named map is usable here. A
- * state with no stand-in there comes back unchanged.
+ * Put the location `nodeId` on `named`, the battle map a challenge named for
+ * it, in place of its stand-in. The caller knows that the map is usable here. A
+ * state with no stand-in for that map there comes back unchanged.
  */
 export function withNamedBattle(
   state: ConquestState,
   nodeId: string,
+  named: string,
 ): ConquestState {
   const run = readHandmadeRun(state);
-  const named = run?.substituted?.[nodeId];
-  if (!run || !named) return state;
+  if (!run || run.substituted?.[nodeId] !== named) return state;
   const { [nodeId]: _, ...left } = run.substituted ?? {};
   return {
     ...state,
