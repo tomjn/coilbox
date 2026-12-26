@@ -20,7 +20,11 @@ import ProjectsPage from "./ProjectsPage";
 
 const saveProject = vi.fn();
 const saveThumbnailPng = vi.fn();
-const saved = vi.hoisted(() => ({ projects: [] as unknown[] }));
+const saved = vi.hoisted(() => ({
+  projects: [] as unknown[],
+  unread: [] as string[],
+  beingSaved: undefined as unknown,
+}));
 const navigate = vi.fn();
 
 const GAME = {
@@ -36,12 +40,14 @@ vi.mock("react-router", async (importOriginal) => ({
 vi.mock("../projects", () => ({
   useLegoProjects: () => ({
     projects: saved.projects,
+    unread: saved.unread,
     loading: false,
     error: null,
   }),
   saveProject: (project: unknown) => saveProject(project),
   saveThumbnailPng: (id: string, png: string) => saveThumbnailPng(id, png),
   deleteProject: vi.fn(),
+  documentBeingSaved: () => saved.beingSaved,
 }));
 vi.mock("../pack", () => ({
   loadPack: () =>
@@ -116,6 +122,8 @@ const ROSTER = [2, 1].map((tier) => ({
 
 beforeEach(() => {
   saved.projects = [];
+  saved.unread = [];
+  saved.beingSaved = undefined;
   navigate.mockReset();
   saveProject.mockReset();
   saveThumbnailPng.mockReset();
@@ -233,5 +241,39 @@ describe("ProjectsPage skeletons (#5209)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skeletons" }));
     expect(screen.getByText("Write saved models")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Scan" })).toBeTruthy();
+  });
+});
+
+describe("ProjectsPage saved units (#7029)", () => {
+  const walker = { id: "w", name: "Walker", unitName: "walker", pieces: [] };
+
+  it("renames the version still being saved, not the older listed one", () => {
+    saved.projects = [walker];
+    saved.beingSaved = { ...walker, notes: "newer" };
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Rename Walker" }));
+    const field = screen.getByRole("textbox", { name: "Rename Walker" });
+    fireEvent.change(field, { target: { value: "Strider" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+
+    expect(saveProject.mock.calls[0][0]).toEqual({
+      ...walker,
+      name: "Strider",
+      notes: "newer",
+    });
+  });
+
+  it("lists the units when the compound parts could not be read", () => {
+    saved.projects = [walker];
+    saved.unread = ["compounds"];
+    show();
+    expect(screen.getByText("Walker")).toBeTruthy();
+    expect(screen.getByText("Could not read lego/compounds")).toBeTruthy();
+  });
+
+  it("names the files that could not be read", () => {
+    saved.unread = ["projects/tank.json"];
+    show();
+    expect(screen.getByText(/lego\/projects\/tank\.json/)).toBeTruthy();
   });
 });

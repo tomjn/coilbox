@@ -41,6 +41,7 @@ const bare: TaImported = {
   maxWind: null,
   metalmap: null,
   typemap: null,
+  shinemap: null,
   void: false,
   water: null,
   dropped: 0,

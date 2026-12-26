@@ -70,6 +70,7 @@ export interface NewProject {
   metalmap?: string;
   typemap?: string;
   vegmap?: string;
+  shinemap?: string;
   minHeight?: number;
   maxHeight?: number;
   /** Write ground detail once the map is first compiled. */
@@ -380,6 +381,7 @@ export function NewProjectDrawer({
         ...(made.metalmap ? { metalmap: made.metalmap } : {}),
         ...(made.typemap ? { typemap: made.typemap } : {}),
         ...(vegmap ? { vegmap } : {}),
+        ...(made.shinemap ? { shinemap: made.shinemap } : {}),
         minHeight: made.minHeight,
         maxHeight: made.maxHeight,
         exactTiles: true,

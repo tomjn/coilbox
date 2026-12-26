@@ -523,6 +523,7 @@ fn maps_of_cells_take_what_most_of_a_side_has_and_others_its_mean() {
     change.others = [
         (Kind::Metalmap, "metal.png"),
         (Kind::Typemap, "type.png"),
+        (Kind::Shinemap, "type.png"),
         (Kind::Vegmap, "grass.png"),
         (Kind::Specular, "specular.png"),
         (Kind::Mip1, "mip.png"),
@@ -537,7 +538,7 @@ fn maps_of_cells_take_what_most_of_a_side_has_and_others_its_mean() {
     .unwrap();
     assert_eq!(
         seen.into_inner(),
-        (1..=8).map(|n| (n, 8)).collect::<Vec<_>>()
+        (1..=9).map(|n| (n, 9)).collect::<Vec<_>>()
     );
     let read = |kind: Kind| image::open(&grown.files[&kind]).unwrap();
 
@@ -551,6 +552,7 @@ fn maps_of_cells_take_what_most_of_a_side_has_and_others_its_mean() {
     let types = read(Kind::Typemap).into_luma8();
     assert_eq!(types.dimensions(), (32, 32));
     assert_eq!(types.get_pixel(16 + 3, 16 + 5).0, [83]);
+    assert_eq!(read(Kind::Shinemap).into_luma8(), types);
     let grass = read(Kind::Vegmap).into_luma8();
     assert_eq!(grass.dimensions(), (64, 64));
     // As `mapcompile` takes them from 33 pixels for 32 cells.
@@ -846,6 +848,13 @@ fn what_cannot_be_moved_is_named() {
     assert_eq!(found.scripts, ["LuaGaia/Gadgets/lava.lua"]);
     assert_eq!(found.pictures, ["shine.dds (resources.specularTex)"]);
     assert!(found.detail && !found.painted_light);
+    // Compile makes that one again only where it made it before.
+    let own = "return { resources = { specularTex = 'coilbox_shine.dds' } }";
+    fs::write(root.join("maps/mapinfo.lua"), own).unwrap();
+    let pictures = || left(&out, &root).unwrap().pictures;
+    assert_eq!(pictures(), ["coilbox_shine.dds (resources.specularTex)"]);
+    fs::write(root.join(crate::shine::RECORD_FILE), "").unwrap();
+    assert!(pictures().is_empty());
     let none = temp_dir("resize-none");
     assert_eq!(left(&none, &none).unwrap(), Left::default());
     // An import is known by its own folder, wherever its map is written.

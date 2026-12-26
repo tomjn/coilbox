@@ -23,6 +23,7 @@ use crate::project::{check_picture_size, flat_png, in_new_folder, write_png};
 use crate::ta_catalogue::world;
 use crate::ta_fit::{self, Fit, Fitted};
 use crate::ta_marks::{self, Mark, SeaMarks};
+use crate::ta_metal;
 use crate::ta_models;
 use crate::ta_overlap;
 use crate::ta_place::{self, Point, Scenery, Spot, Vent, Weather};
@@ -159,6 +160,8 @@ pub struct Imported {
     /// The terrain type map, with type 1 over the void and type 2 over lava, where
     /// the map has either.
     pub typemap: Option<PathBuf>,
+    /// The shine map, where some ground is of the metal world.
+    pub shinemap: Option<PathBuf>,
     /// Whether the map has void.
     pub void: bool,
     /// `None` for a map with nothing under the sea level.
@@ -620,7 +623,7 @@ pub fn import<'a>(
 
     let mut space = false;
     let mut moved = Vec::new();
-    let (texture, heightmap, metalmap, typemap, mark_pictures, painted, missing, folder) =
+    let (texture, heightmap, metalmap, typemap, shinemap, mark_pictures, painted, missing, folder) =
         in_new_folder(parent, name, |folder| {
             let texture = folder.join("texture.png");
             space = survey(&mut ground, &mut sea, sea_level)?;
@@ -680,6 +683,8 @@ pub fn import<'a>(
                 )?;
                 placer::write_handlers(folder)?;
             }
+            let shine = ta_metal::shine(&files, &read_map, &world, &ground, &fitted)?;
+            let shinemap = cells("shinemap.png", shine.as_ref())?;
             let painted = ta_models::marks(&files, &read_map, &world, &defs, models, &mut arts);
             let mark_pictures = arts.write(folder)?;
             if let Some(paint) = sea.painted_for() {
@@ -707,6 +712,7 @@ pub fn import<'a>(
                 heightmap,
                 metalmap,
                 typemap,
+                shinemap,
                 mark_pictures,
                 painted,
                 missing,
@@ -741,6 +747,7 @@ pub fn import<'a>(
         weather: places.weather,
         metalmap,
         typemap,
+        shinemap,
         void: places.type_map.is_some(),
         water: sea.water(),
         dropped: places.dropped,
@@ -1738,6 +1745,54 @@ pub(crate) mod tests {
         assert!(lava.void);
         let acid = with_ota(&dir, "acid", &map, "waterdoesdamage=1;\nwaterdamage=6;");
         assert_eq!(types(&acid), [0, 1, 0, 0, 1]);
+    }
+
+    /// A section of a row of ground tiles, each of one colour.
+    fn section(dir: &Path, path: &str, colours: &[u8]) {
+        let count = colours.len();
+        let (grid, heights) = (28, 28 + count * 2);
+        let tiles = heights + count * 4 * 4;
+        let words = [3, 0, count, tiles, count, 1, grid].map(|word| word as u32);
+        let mut out: Vec<u8> = words.iter().flat_map(|word| word.to_le_bytes()).collect();
+        out.extend((0..count).flat_map(|tile| (tile as u16).to_le_bytes()));
+        out.resize(tiles, 0);
+        out.extend(colours.iter().flat_map(|&colour| [colour; 1024]));
+        std::fs::create_dir_all(dir.join("game").join(path).parent().unwrap()).unwrap();
+        put(dir, path, out);
+    }
+
+    #[test]
+    fn only_ground_of_the_metal_world_shines() {
+        let dir = temp_dir("shine");
+        section(&dir, "sections/Metal/Flats/a.sct", &[10, 20]);
+        // The last is a picture that both worlds have.
+        section(&dir, "sections/Metal/Flats/both.sct", &[40]);
+        section(&dir, "sections/Mars/Flats/b.sct", &[30, 40]);
+        // The north half is sea. Each column of tiles is ten times its number.
+        let map = tnt(64, |_, z| if z < 64 { 0 } else { 200 });
+        let map = with_features(map, 128, &[], &[(2, 100, 0xfffc)]);
+        // Whether each of the first six columns shines on land, the first of them in the
+        // sea, and the void.
+        let shines = |made: &Imported| {
+            let picture = image::open(made.shinemap.as_ref()?).unwrap().into_luma8();
+            assert_eq!(picture.dimensions(), (128, 128));
+            let at = |x: u32, z: u32| picture.get_pixel(x, z).0[0] == 255;
+            Some((
+                [0, 1, 2, 3, 4, 5].map(|x| at(x * 2, 90)),
+                at(2, 20),
+                at(2, 100),
+            ))
+        };
+        let (y, n) = (true, false);
+        let mixed = with_ota(&dir, "mixed", &map, "planet=Red Planet;");
+        assert_eq!(shines(&mixed), Some(([n, y, y, n, n, n], n, n)));
+        // Ground that is in no section is of the map's own world.
+        let metal = with_ota(&dir, "metal", &map, "planet=Metal;");
+        assert_eq!(shines(&metal), Some(([y, y, y, n, n, y], n, n)));
+        std::fs::remove_dir_all(dir.join("game/sections/Metal")).unwrap();
+        let mars = with_ota(&dir, "mars", &map, "planet=Red Planet;");
+        assert_eq!(mars.shinemap, None);
+        assert!(!mars.folder.join("shinemap.png").exists());
     }
 
     #[test]

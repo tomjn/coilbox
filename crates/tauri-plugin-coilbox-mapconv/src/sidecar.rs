@@ -73,6 +73,9 @@ pub struct CompileOpts {
     pub mip1: Option<String>,          // -mip1
     pub mip2: Option<String>,          // -mip2
     pub mip3: Option<String>,          // -mip3
+    /// Where the ground shines. `mapcompile` has no option for it: `shine.rs` makes the
+    /// engine's texture of it.
+    pub shinemap: Option<String>,
 }
 
 /// A `mapdecompile` request. `mapfile` is a filename, NOT a path: mapdecompile
@@ -184,6 +187,7 @@ pub struct SuggestedSources {
     pub typemap: Option<String>,
     pub minimap: Option<String>,
     pub vegmap: Option<String>,
+    pub shinemap: Option<String>,
     pub features: Option<String>,
     pub mip1: Option<String>,
     pub mip2: Option<String>,
@@ -211,6 +215,7 @@ pub fn match_sources(files: &[String]) -> SuggestedSources {
         typemap: pick_image(files, &["typemap", "type"]),
         minimap: pick_image(files, &["minimap"]),
         vegmap: pick_image(files, &["vegmap", "vegetationmap"]),
+        shinemap: pick_image(files, &["shinemap"]),
         features: files
             .iter()
             .find(|f| f.to_lowercase() == "features.txt")
@@ -248,6 +253,7 @@ mod tests {
             minh: None,
             metalmap: None,
             typemap: None,
+            shinemap: None,
             minimap: None,
             vegmap: None,
             compression_type: None,
@@ -353,6 +359,7 @@ mod tests {
             "heightmap.png".into(),
             "metalmap.png".into(),
             "typemap.png".into(),
+            "shinemap.png".into(),
             "minimap.png".into(),
             "features.txt".into(),
             "readme.md".into(),
@@ -361,6 +368,7 @@ mod tests {
         assert_eq!(s.heightmap.as_deref(), Some("heightmap.png"));
         assert_eq!(s.metalmap.as_deref(), Some("metalmap.png"));
         assert_eq!(s.typemap.as_deref(), Some("typemap.png"));
+        assert_eq!(s.shinemap.as_deref(), Some("shinemap.png"));
         assert_eq!(s.minimap.as_deref(), Some("minimap.png"));
         assert_eq!(s.features.as_deref(), Some("features.txt"));
         // No vegmap present, and the texture itself is never matched as a source.

@@ -69,6 +69,7 @@ pub fn check_lobby_pictures(opts: &CompileOpts, out_dir: &Path) -> Result<(), St
         opts.metalmap.as_ref(),
         opts.typemap.as_ref(),
         opts.vegmap.as_ref(),
+        opts.shinemap.as_ref(),
         opts.features.as_ref(),
         opts.mip1.as_ref(),
         opts.mip2.as_ref(),

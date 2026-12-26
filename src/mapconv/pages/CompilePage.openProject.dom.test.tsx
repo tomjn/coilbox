@@ -563,6 +563,7 @@ describe("opening a project that was changed and not compiled (#6637)", () => {
         typemap: "/maps/One/type.png",
         minimap: "/maps/One/mini.png",
         vegmap: "/maps/One/v.png",
+        shinemap: "/maps/One/s.png",
         features: "/maps/One/f.txt",
         mip1: "/maps/One/1.png",
         mip2: "/maps/One/2.png",

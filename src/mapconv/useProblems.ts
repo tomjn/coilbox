@@ -82,6 +82,7 @@ export function useProblems({
     sources.metalmap,
     sources.typemap,
     sources.vegmap,
+    sources.shinemap,
     sources.minimap,
   ]
     .map((p) => p.trim())
