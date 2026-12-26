@@ -1,7 +1,8 @@
 //! Execute an engine binary to read its sync-version. This is the *fallback* /
 //! explicit-verify path — normal listing derives identity from folder names and
 //! never runs anything. Runs are bounded by a hard timeout that kills the child
-//! and what it started, since a manually-added folder could contain a hostile or hanging binary.
+//! and what it started, since a manually-added folder could contain a hostile or
+//! hanging binary.
 
 use std::io::Read;
 use std::path::Path;
