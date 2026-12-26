@@ -123,15 +123,15 @@ pub fn springfiles_lists_engines_here() -> bool {
     lists_engines_for(springfiles_engine_category())
 }
 
-/// Filter springfiles engine results to `category` and dedupe to one per version
-/// (newest first). `--download-engine` takes only the version, so the per-file
+/// Filter springfiles engine results to `category` and dedupe to one per version,
+/// in the order springfiles lists them. The frontend sorts them, because it has
+/// the version comparison. `--download-engine` takes only the version, so the per-file
 /// variants (minimal/full) collapse to a single row. The match is exact, because
 /// `engine_macosx` and `engine_macosx_arm64` are different builds for different
 /// machines and only one of them is the one pr-downloader will fetch.
 pub fn engines_for_platform(all: Vec<SpringFile>, category: &str) -> Vec<SpringfilesEngine> {
     let mut seen = std::collections::HashSet::new();
-    let mut out: Vec<SpringfilesEngine> = all
-        .into_iter()
+    all.into_iter()
         .filter(|f| f.category == category && !f.version.is_empty())
         .filter(|f| seen.insert(f.version.clone()))
         .map(|f| SpringfilesEngine {
@@ -140,9 +140,7 @@ pub fn engines_for_platform(all: Vec<SpringFile>, category: &str) -> Vec<Springf
             filename: f.filename,
             size: f.size,
         })
-        .collect();
-    out.sort_by(|a, b| b.version.cmp(&a.version));
-    out
+        .collect()
 }
 
 /// Build the springfiles catalog list URL for a category (`map`, `game`).
@@ -536,10 +534,10 @@ mod tests {
         ]"#;
         let all: Vec<SpringFile> = serde_json::from_str(json).unwrap();
         let engines = engines_for_platform(all, "engine_linux64");
-        // One per version, windows excluded, newest first.
-        assert_eq!(engines.len(), 2);
-        assert_eq!(engines[0].version, "2025.01.6");
-        assert_eq!(engines[1].version, "2024.12.1");
+        // One per version, windows excluded.
+        let mut versions: Vec<&str> = engines.iter().map(|e| e.version.as_str()).collect();
+        versions.sort_unstable();
+        assert_eq!(versions, ["2024.12.1", "2025.01.6"]);
     }
 
     /// springfiles' only macOS engines are 2013 Intel builds under
