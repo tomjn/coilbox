@@ -225,8 +225,9 @@ msgid "\"{id}\" already names an actor or another building, and a trigger naming
 msgstr "« {id} » nomme déjà un acteur ou un autre bâtiment, et un déclencheur qui le nomme n’atteindrait que l’un d’eux."
 
 #: src/scenario/validate.ts
+#, fuzzy
 msgid "\"{id}\" already names an actor, a group or a building, and a trigger naming it would reach only one of them."
-msgstr ""
+msgstr "« {id} » nomme déjà un acteur, un groupe ou un bâtiment, et un déclencheur qui le nomme n’en atteindrait qu’un."
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -239,8 +240,9 @@ msgid "\"{importedName}\" is in this scenario and is not placed yet. Put it on t
 msgstr "« {importedName} » est dans ce scénario mais n’est pas encore placé. Placez-le sur la carte avec Plans dans la barre des modes, ou avec l’épingle à côté sous Contenu."
 
 #: src/conquest/pages/components/ImportMapForm.tsx
+#, fuzzy
 msgid "\"{importedTitle}\" is imported and listed on Operations."
-msgstr ""
+msgstr "« {importedTitle} » est importée et listée dans Opérations."
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -414,8 +416,9 @@ msgid "\"{stripName}\" is drawn as a triangle strip, and coilbox only ever write
 msgstr "« {stripName} » est dessinée en bande de triangles, et coilbox n’écrit que des triangles. Ce modèle a été créé ailleurs."
 
 #: src/conquest/pages/components/MapExport.tsx
+#, fuzzy
 msgid "\"{title}\" cannot be exported until these problems are fixed."
-msgstr ""
+msgstr "« {title} » ne peut pas être exportée tant que ces problèmes ne sont pas corrigés."
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -423,8 +426,9 @@ msgid "\"{title}\" was not deleted. {reason}"
 msgstr "« {title} » n’a pas été supprimé. {reason}"
 
 #: src/conquest/pages/components/MapExport.tsx
+#, fuzzy
 msgid "\"{title}\" was not exported."
-msgstr ""
+msgstr "« {title} » n’a pas été exportée."
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -491,8 +495,9 @@ msgstr "(aucun)"
 #: src/campaign/pages/components/CampaignLockNotice.tsx
 #: src/campaign/pages/components/CampaignRequires.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "(not installed)"
-msgstr ""
+msgstr "(non installée)"
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -1326,8 +1331,9 @@ msgstr "{0, plural, one {# unité sélectionnée} other {# unités sélectionné
 
 #. placeholder {0}: mission.disabledUnits.length
 #: src/campaign/pages/components/BriefingFacts.tsx
+#, fuzzy
 msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
-msgstr ""
+msgstr "{0, plural, one {# unité retenue} other {# unités retenues}}"
 
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
@@ -1457,8 +1463,9 @@ msgstr "{0, plural, one {Une rediffusion ajoutée à votre bibliothèque} other 
 
 #. placeholder {0}: opponents(mission).length
 #: src/campaign/pages/components/BriefingFacts.tsx
+#, fuzzy
 msgid "{0, plural, one {Against # opponent} other {Against # opponents}}"
-msgstr ""
+msgstr "{0, plural, one {Contre # adversaire} other {Contre # adversaires}}"
 
 #. placeholder {0}: missions.length
 #: src/content/pages/components/MissionRuntimeSection.tsx
@@ -1503,8 +1510,9 @@ msgstr "{0, plural, one {Estimé à partir de # enregistrement précédent de ce
 
 #. placeholder {0}: leftOut.length
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "{0, plural, one {Exported {campaignTitle}, but # media file is not in the export: {files}. An export cannot carry audio, video or a file that cannot be read.} other {Exported {campaignTitle}, but # media files are not in the export: {files}. An export cannot carry audio, video or a file that cannot be read.}}"
-msgstr ""
+msgstr "{0, plural, one {{campaignTitle} exportée, mais # fichier multimédia n’est pas dans l’export : {files}. Un export ne peut pas contenir d’audio, de vidéo ni de fichier illisible.} other {{campaignTitle} exportée, mais # fichiers multimédias ne sont pas dans l’export : {files}. Un export ne peut pas contenir d’audio, de vidéo ni de fichier illisible.}}"
 
 #. placeholder {0}: info.gameVersions.length
 #: src/content/mapImage.ts
@@ -1720,8 +1728,9 @@ msgstr "{0, plural, one {# modification écrite dans {files}.} other {# modifica
 
 #. placeholder {0}: skin ?? "galaxy"
 #: src/conquest/mapStyle.ts
+#, fuzzy
 msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
-msgstr ""
+msgstr "{0, select, galaxy {{count} systèmes} theatre {{count} lieux} cities {{count} villes} territories {{count} provinces} other {{count} lieux}}"
 
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
@@ -1809,8 +1818,9 @@ msgstr "{0} ne charge aucun de vos widgets."
 #. placeholder {0}: index + 1
 #. placeholder {1}: lines.length
 #: src/campaign/pages/components/TransmissionPanel.tsx
+#, fuzzy
 msgid "{0} of {1}"
-msgstr ""
+msgstr "{0} sur {1}"
 
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
@@ -2490,8 +2500,9 @@ msgid "{commands, plural, one {# command withheld} other {# commands withheld}}"
 msgstr "{commands, plural, one {# commande retenue} other {# commandes retenues}}"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "{completed, plural, one {It has won # mission. This can't be undone.} other {It has won # missions. This can't be undone.}}"
-msgstr ""
+msgstr "{completed, plural, one {Il compte # mission gagnée. Cette action est irréversible.} other {Il compte # missions gagnées. Cette action est irréversible.}}"
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -2668,8 +2679,9 @@ msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minute} other {# minutes}}"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "{count, plural, one {# mission is not Ready. It is in the exported file, and older versions of coilbox will show it as an ordinary mission.} other {# missions are not Ready. They are in the exported file, and older versions of coilbox will show them as ordinary missions.}}"
-msgstr ""
+msgstr "{count, plural, one {# mission n’est pas marquée Prêt. Elle est dans le fichier exporté, et les anciennes versions de coilbox l’afficheront comme une mission ordinaire.} other {# missions ne sont pas marquées Prêt. Elles sont dans le fichier exporté, et les anciennes versions de coilbox les afficheront comme des missions ordinaires.}}"
 
 #: src/campaign/listing.ts
 #: src/campaign/pages/components/CampaignStage.tsx
@@ -2887,8 +2899,9 @@ msgid "{count, plural, one {The mission runtime reported # problem while it play
 msgstr "{count, plural, one {Le runtime de mission a signalé # problème pendant la partie :} other {Le runtime de mission a signalé # problèmes pendant la partie :}}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "{count, plural, one {This adds # line.} other {This adds # lines.}}"
-msgstr ""
+msgstr "{count, plural, one {Ceci ajoute # ligne.} other {Ceci ajoute # lignes.}}"
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -3137,8 +3150,9 @@ msgstr "{elapsed} écoulé"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "{elapsed} of {total}"
-msgstr ""
+msgstr "{elapsed} sur {total}"
 
 #: src/lego/measure.ts
 #, fuzzy
@@ -3315,12 +3329,14 @@ msgid "{far, plural, one {# square {way}} other {# squares {way}}}"
 msgstr "{far, plural, one {# case {way}} other {# cases {way}}}"
 
 #: src/scenario/pages/components/selection.ts
+#, fuzzy
 msgid "{featureCount, plural, one {# feature} other {# features}}"
-msgstr ""
+msgstr "{featureCount, plural, one {# élément de décor} other {# éléments de décor}}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "{features, plural, one {# feature} other {# features}}"
-msgstr ""
+msgstr "{features, plural, one {# élément de décor} other {# éléments de décor}}"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -3455,8 +3471,9 @@ msgid "{first} or {last}"
 msgstr "{first} ou {last}"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "{first} to {second}"
-msgstr ""
+msgstr "De {first} à {second}"
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -4418,8 +4435,9 @@ msgid "{label}, {summary}"
 msgstr "{label}, {summary}"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
+#, fuzzy
 msgid "{label}, number or variable"
-msgstr ""
+msgstr "{label}, nombre ou variable"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -4594,8 +4612,9 @@ msgid "{lineName} written"
 msgstr "{lineName} écrit"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#, fuzzy
 msgid "{lines, plural, one {# line in a mission script names them. It keeps its text and loses its speaker.} other {# lines in mission scripts name them. They keep their text and lose their speaker.}}"
-msgstr ""
+msgstr "{lines, plural, one {# ligne d’un script de mission nomme ce personnage. Elle garde son texte et perd son orateur.} other {# lignes de scripts de mission nomment ce personnage. Elles gardent leur texte et perdent leur orateur.}}"
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -4649,8 +4668,9 @@ msgid "{ly} light years ({count, plural, one {# system} other {# systems}})"
 msgstr "{ly} années-lumière ({count, plural, one {# système} other {# systèmes}})"
 
 #: src/conquest/pages/components/PictureFields.tsx
+#, fuzzy
 msgid "{ly} ly"
-msgstr ""
+msgstr "{ly} al"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #, fuzzy
@@ -4658,8 +4678,9 @@ msgid "{m} metal, {e} energy"
 msgstr "{m} de métal, {e} d’énergie"
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
-msgstr ""
+msgstr "{MANIFEST_FILE} demande des régions automatiques, mais elles n’ont pas été peintes. Coilbox les peint quand il enregistre la carte."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -4782,16 +4803,19 @@ msgid "{MANIFEST_FILE}: {where} is empty, and the map needs at least one locatio
 msgstr "{MANIFEST_FILE} : {where} est vide, et la carte a besoin d’au moins un lieu."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} is for a land map. This map is a starmap, so remove it."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} est réservé à une carte terrestre. Cette carte est une carte stellaire, retirez-le donc."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} is for a starmap. This map is a land map, so remove it, or set \"kind\" to \"space\"."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} est réservé à une carte stellaire. Cette carte est une carte terrestre, retirez-le donc, ou définissez \"kind\" sur \"space\"."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} is needed, because \"regions\" is set and each region is painted around its anchor."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} est nécessaire, car \"regions\" est défini et chaque région est peinte autour de son point d’ancrage."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4824,16 +4848,19 @@ msgid "{MANIFEST_FILE}: {where} may only use letters, digits, - and _."
 msgstr "{MANIFEST_FILE} : {where} ne peut contenir que des lettres, des chiffres, - et _."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be \"auto\"."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit être \"auto\"."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be \"flat\" or \"globe\"."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit être \"flat\" ou \"globe\"."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be \"land\" or \"space\"."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit être \"land\" ou \"space\"."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4851,8 +4878,9 @@ msgid "{MANIFEST_FILE}: {where} must be a colour such as #ffffff."
 msgstr "{MANIFEST_FILE} : {where} doit être une couleur comme #ffffff."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be a list of at least one spectral type such as {exampleSpectral}."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit être une liste d’au moins un type spectral comme {exampleSpectral}."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4950,8 +4978,9 @@ msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleModel}."
 msgstr "{MANIFEST_FILE} : {where} doit être un objet comme {exampleModel}."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleRegions}."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit être un objet comme {exampleRegions}."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4959,8 +4988,9 @@ msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleSize}."
 msgstr "{MANIFEST_FILE} : {where} doit être un objet comme {exampleSize}."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be an object such as {exampleStar}."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit être un objet comme {exampleStar}."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4973,8 +5003,9 @@ msgid "{MANIFEST_FILE}: {where} must be an object."
 msgstr "{MANIFEST_FILE} : {where} doit être un objet."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no provinces, so list its stars in locations."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit être vide ou omis. Une carte stellaire n’a pas de provinces, indiquez donc ses étoiles dans locations."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -4982,8 +5013,9 @@ msgid "{MANIFEST_FILE}: {where} must be text and cannot be empty."
 msgstr "{MANIFEST_FILE} : {where} doit être du texte et ne peut pas être vide."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be text that starts with one of the letters {letters}."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit être un texte qui commence par l’une des lettres {letters}."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -5026,8 +5058,9 @@ msgid "{MANIFEST_FILE}: {where} must list at least one faction."
 msgstr "{MANIFEST_FILE} : {where} doit lister au moins une faction."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must list at least one star. A starmap has no provinces."
-msgstr ""
+msgstr "{MANIFEST_FILE} : {where} doit indiquer au moins une étoile. Une carte stellaire n’a pas de provinces."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -5040,8 +5073,9 @@ msgid "{MANIFEST_FILE}: {where} must name one model: {exampleFile} for a file in
 msgstr "{MANIFEST_FILE} : {where} doit nommer un modèle : {exampleFile} pour un fichier du dossier de la carte, ou {exampleGameModel} pour un modèle du jeu."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: a globe map does not use a surround, so files.surround is ignored."
-msgstr ""
+msgstr "{MANIFEST_FILE} : une carte en globe n’utilise pas de pourtour, files.surround est donc ignoré."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -5880,12 +5914,14 @@ msgid "{name} is online"
 msgstr "{name} est en ligne"
 
 #: src/conquest/mapEditor/locations.ts
+#, fuzzy
 msgid "{name} is painted into the regions image, so it cannot be deleted here."
-msgstr ""
+msgstr "{name} est peint dans l’image des régions, il ne peut donc pas être supprimé ici."
 
 #: src/campaign/selection.ts
+#, fuzzy
 msgid "{name} is part of {campaign}, so it is played there."
-msgstr ""
+msgstr "{name} fait partie de {campaign}, il se joue donc là-bas."
 
 #: src/campaign/pages/CampaignsPage.tsx
 #, fuzzy
@@ -5893,12 +5929,14 @@ msgid "{name} is ready to play."
 msgstr "{name} est prêt à jouer."
 
 #: src/conquest/mapEditor/locations.ts
+#, fuzzy
 msgid "{name} is the capital of {faction}. Move the capital to another location first."
-msgstr ""
+msgstr "{name} est la capitale de {faction}. Déplacez d’abord la capitale vers un autre lieu."
 
 #: src/conquest/mapEditor/locations.ts
+#, fuzzy
 msgid "{name} is the last location on the map, and a map needs at least one."
-msgstr ""
+msgstr "{name} est le dernier lieu de la carte, et une carte en a besoin d’au moins un."
 
 #: src/campaign/units.ts
 #, fuzzy
@@ -5974,8 +6012,9 @@ msgid "{name} wants to be friends"
 msgstr "{name} veut devenir votre ami"
 
 #: src/campaign/pages/CampaignsPage.tsx
+#, fuzzy
 msgid "{name} was imported, but it is not released yet."
-msgstr ""
+msgstr "{name} a été importée, mais elle n’est pas encore publiée."
 
 #: src/campaign/pages/CampaignsPage.tsx
 #, fuzzy
@@ -6676,8 +6715,9 @@ msgid "{placed} stand somewhere on the current map, and the same position is a d
 msgstr "{placed} sont placés sur la carte actuelle, et la même position est un autre endroit sur {mapName}."
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "{placements, plural, one {This can't be undone. # mission placement will be lost.} other {This can't be undone. # mission placements will be lost.}}"
-msgstr ""
+msgstr "{placements, plural, one {Cette action est irréversible. # placement de mission sera perdu.} other {Cette action est irréversible. # placements de mission seront perdus.}}"
 
 #: src/lego/describedPlan.ts
 #, fuzzy
@@ -6900,8 +6940,9 @@ msgid "{reached} reached a unit"
 msgstr "{reached} ont atteint une unité"
 
 #: src/campaign/campaigns.ts
+#, fuzzy
 msgid "{reason}. If you move {path} somewhere else, campaigns start again with no progress, and you still have the old file to repair."
-msgstr ""
+msgstr "{reason}. Si vous déplacez {path} ailleurs, les campagnes recommencent sans progression, et vous gardez l’ancien fichier pour le réparer."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
@@ -6989,8 +7030,9 @@ msgid "{repeating, plural, one {the repeating queue on # building} other {the re
 msgstr "{repeating, plural, one {la file répétée sur # bâtiment} other {la file répétée sur # bâtiments}}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "{replaced, plural, one {It replaces the # line in the script now.} other {It replaces the # lines in the script now.}}"
-msgstr ""
+msgstr "{replaced, plural, one {La # ligne actuelle du script est remplacée.} other {Les # lignes actuelles du script sont remplacées.}}"
 
 #: src/blueprint/pack.ts
 #, fuzzy
@@ -7806,8 +7848,9 @@ msgid "{terrain, plural, one {# terrain change} other {# terrain changes}}"
 msgstr "{terrain, plural, one {# modification du terrain} other {# modifications du terrain}}"
 
 #: src/campaign/pages/components/ScenarioStage.tsx
+#, fuzzy
 msgid "{text} (optional)"
-msgstr ""
+msgstr "{text} (facultatif)"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -7850,8 +7893,9 @@ msgid "{thing}, at {spot}."
 msgstr "{thing}, à {spot}."
 
 #: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
 msgid "{thing}, facing {degrees} degrees, at {spot}."
-msgstr ""
+msgstr "{thing}, orienté à {degrees} degrés, à {spot}."
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -7974,8 +8018,9 @@ msgid "{topGames, plural, one {most played: {topName}, # game} other {most playe
 msgstr "{topGames, plural, one {le plus joué : {topName}, # partie} other {le plus joué : {topName}, # parties}}"
 
 #: src/campaign/status.ts
+#, fuzzy
 msgid "{total, plural, one {{completed} of # mission} other {{completed} of # missions}}"
-msgstr ""
+msgstr "{total, plural, one {{completed} sur # mission} other {{completed} sur # missions}}"
 
 #: src/campaign/pages/CampaignDetailPage.tsx
 #, fuzzy
@@ -7993,8 +8038,9 @@ msgid "{total, plural, one {# building, and it has room here.} other {# building
 msgstr "{total, plural, one {# bâtiment, et il a la place ici.} other {# bâtiments, et ils ont tous la place ici.}}"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "{total, plural, one {# feature} other {# features}}"
-msgstr ""
+msgstr "{total, plural, one {# élément de décor} other {# éléments de décor}}"
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -8039,8 +8085,9 @@ msgstr "{total, plural, one {Seules {affordableUnits} des # unité de cette disp
 
 #. placeholder {0}: features.length
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "{total} of {0} features"
-msgstr ""
+msgstr "{total} éléments de décor sur {0}"
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -9053,8 +9100,9 @@ msgid "{won} of {decided}"
 msgstr "{won} sur {decided}"
 
 #: src/campaign/pages/components/StandaloneCard.tsx
+#, fuzzy
 msgid "{won} of {total} won"
-msgstr ""
+msgstr "{won} sur {total} gagnées"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -9913,8 +9961,9 @@ msgid "A dependency of this game is missing"
 msgstr "Une dépendance de ce jeu manque"
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "a dialogue clip"
-msgstr ""
+msgstr "un extrait de dialogue"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -10115,12 +10164,14 @@ msgid "A game is running. The engine reads the widget when a match starts, so a 
 msgstr "Un jeu est en cours. Le moteur lit le widget au début d’une partie, une modification maintenant s’appliquera donc à la suivante."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "A game is starting or running on {title}. Wait for it to finish, then update."
-msgstr ""
+msgstr "Une partie démarre ou est en cours sur {title}. Attendez qu’elle se termine, puis mettez à jour."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "A game is starting or running. Update when it has finished."
-msgstr ""
+msgstr "Une partie démarre ou est en cours. Mettez à jour quand elle est terminée."
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -10298,8 +10349,9 @@ msgid "A login to {where} as {who} is already opening. Wait for that one to fini
 msgstr "Une connexion à {where} en tant que {who} est déjà en cours. Attendez qu’elle se termine."
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
+#, fuzzy
 msgid "A map called \"{existingTitle}\" is already installed, and the campaign carries a different version of it. Replace it with the one in the campaign?"
-msgstr ""
+msgstr "Une carte nommée « {existingTitle} » est déjà installée, et la campagne en contient une version différente. La remplacer par celle de la campagne ?"
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
@@ -10496,8 +10548,9 @@ msgid "A picture of this map is not available, so the match is drawn on plain gr
 msgstr "Aucune image de cette carte n’est disponible, la partie est donc dessinée sur un sol uni."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "a picture or file"
-msgstr ""
+msgstr "une image ou un fichier"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -10970,8 +11023,9 @@ msgid "a Warpath run"
 msgstr "une partie de Sentier de la guerre"
 
 #: src/conquest/mapEditor/problemWording.ts
+#, fuzzy
 msgid "A Warpath run cannot get from the start \"{start}\" to the goal \"{goal}\". Join them with the Link tool."
-msgstr ""
+msgstr "Une partie de Sentier de la guerre ne peut pas aller du départ « {start} » à l’objectif « {goal} ». Reliez-les avec l’outil Liaison."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -10979,8 +11033,9 @@ msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join 
 msgstr "Une partie de Sentier de la guerre ne peut pas aller du départ {start} à l’objectif {goal}. Reliez-les par un passage ou une route dans {MANIFEST_FILE}, ou peignez le terrain entre eux pour qu’ils se touchent."
 
 #: src/conquest/handmade/read.ts
+#, fuzzy
 msgid "A Warpath run cannot get from the start {start} to the goal {goal}. Join them with lanes in {MANIFEST_FILE}."
-msgstr ""
+msgstr "Une partie de Sentier de la guerre ne peut pas aller du départ {start} à l’objectif {goal}. Reliez-les par des couloirs dans {MANIFEST_FILE}."
 
 #: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #: src/play/pages/components/saves/SaveStage.tsx
@@ -11548,8 +11603,9 @@ msgid "Accent color"
 msgstr "Couleur d’accent"
 
 #: src/campaign/pages/components/CampaignAccentField.tsx
+#, fuzzy
 msgid "Accent colour"
-msgstr ""
+msgstr "Couleur d’accent"
 
 #: src/multiplayer/MatchFoundPanel.tsx
 #: src/multiplayer/VerificationCodeDialog.tsx
@@ -11769,8 +11825,9 @@ msgid "Activated, for a unit that opens or spins up when it is on."
 msgstr "Activé, pour une unité qui s’ouvre ou démarre quand elle est en marche."
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Active"
-msgstr ""
+msgstr "Actif"
 
 #: src/multiplayer/chat/emoji.ts
 #, fuzzy
@@ -12020,12 +12077,14 @@ msgid "Add box"
 msgstr ""
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "Add campaign"
-msgstr ""
+msgstr "Ajouter une campagne"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#, fuzzy
 msgid "Add cast member"
-msgstr ""
+msgstr "Ajouter un personnage"
 
 #: src/lobby-servers/pages/components/AutojoinChannels.tsx
 #, fuzzy
@@ -12053,16 +12112,18 @@ msgid "Add every replay in the list as filtered now"
 msgstr "Ajouter toutes les rediffusions de la liste filtrée actuelle"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Add faction"
-msgstr ""
+msgstr "Ajouter une faction"
 
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 msgid "Add feature"
 msgstr ""
 
 #: src/conquest/mapEditor/ModelTool.tsx
+#, fuzzy
 msgid "Add file"
-msgstr ""
+msgstr "Ajouter un fichier"
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Add files"
@@ -12094,8 +12155,9 @@ msgid "Add from another project"
 msgstr "Ajouter depuis un autre projet"
 
 #: src/conquest/mapEditor/ModelTool.tsx
+#, fuzzy
 msgid "Add from game"
-msgstr ""
+msgstr "Ajouter depuis le jeu"
 
 #: src/skins/SkinsSettings.tsx
 #, fuzzy
@@ -12126,12 +12188,14 @@ msgid "Add its zip file again to get it back."
 msgstr "Ajoutez à nouveau son fichier zip pour le récupérer."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Add line"
-msgstr ""
+msgstr "Ajouter une ligne"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "Add location"
-msgstr ""
+msgstr "Ajouter un lieu"
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -12155,8 +12219,9 @@ msgid "Add mission from scenario"
 msgstr "Ajouter une mission depuis un scénario"
 
 #: src/conquest/mapEditor/ModelTool.tsx
+#, fuzzy
 msgid "Add model"
-msgstr ""
+msgstr "Ajouter un modèle"
 
 #: src/multiplayer/NoteButton.tsx
 #, fuzzy
@@ -12187,8 +12252,9 @@ msgid "Add repository"
 msgstr "Ajouter un dépôt"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "Add required campaign"
-msgstr ""
+msgstr "Ajouter une campagne requise"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -12196,8 +12262,9 @@ msgid "Add save keybind Ctrl + Shift + F8"
 msgstr "Ajouter le raccourci de sauvegarde Ctrl + Shift + F8"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Add separately"
-msgstr ""
+msgstr "Ajouter séparément"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/uberstress/pages/SettingsSection.tsx
@@ -12531,8 +12598,9 @@ msgid "Against"
 msgstr "Contre"
 
 #: src/campaign/pages/components/BriefingFacts.tsx
+#, fuzzy
 msgid "Against {named}"
-msgstr ""
+msgstr "Contre {named}"
 
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/components/AiRecordSection.tsx
@@ -12541,8 +12609,9 @@ msgid "Against AI"
 msgstr "Contre l’IA"
 
 #: src/conquest/mapEditor/FactionForm.tsx
+#, fuzzy
 msgid "Aggression"
-msgstr ""
+msgstr "Agressivité"
 
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/content/commandRates.ts
@@ -12782,8 +12851,9 @@ msgid "all Map options"
 msgstr "toutes les options de carte"
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "All missions"
-msgstr ""
+msgstr "Toutes les missions"
 
 #: src/widgets/pages/RemoveWidget.tsx
 #, fuzzy
@@ -14356,12 +14426,14 @@ msgid "attacker"
 msgstr "attaquant"
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "attacking team"
-msgstr ""
+msgstr "équipe attaquante"
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "attacking unit types"
-msgstr ""
+msgstr "types d’unités attaquantes"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -14582,8 +14654,9 @@ msgid "Back to campaigns"
 msgstr "Retour aux campagnes"
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
+#, fuzzy
 msgid "Back to Campaigns"
-msgstr ""
+msgstr "Retour à Campagnes"
 
 #: src/content/replayProvenanceLink.ts
 #, fuzzy
@@ -14607,8 +14680,9 @@ msgstr "Retour à la mission"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
+#, fuzzy
 msgid "Back to Operations"
-msgstr ""
+msgstr "Retour à Opérations"
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/replayProvenanceLink.ts
@@ -15443,8 +15517,9 @@ msgid "Blank map"
 msgstr ""
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "Blank mission"
-msgstr ""
+msgstr "Mission vide"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -15492,8 +15567,9 @@ msgid "Block domain"
 msgstr "Bloquer le domaine"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Blocked"
-msgstr ""
+msgstr "Bloquée"
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -15544,8 +15620,9 @@ msgid "blue giant"
 msgstr "géante bleue"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Blue giant"
-msgstr ""
+msgstr "Géante bleue"
 
 #: src/container/names.ts
 #, fuzzy
@@ -15604,8 +15681,9 @@ msgid "Blur the texture"
 msgstr ""
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Blurb"
-msgstr ""
+msgstr "Accroche"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -15669,8 +15747,9 @@ msgid "Bonus for every AI"
 msgstr "Bonus pour chaque IA"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Border"
-msgstr ""
+msgstr "Frontière"
 
 #: src/content/engineSettingText.ts
 #, fuzzy
@@ -15921,12 +16000,14 @@ msgid "Briefing backdrop"
 msgstr "Arrière-plan du briefing"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Briefing facts"
-msgstr ""
+msgstr "Faits du briefing"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Briefing layout"
-msgstr ""
+msgstr "Présentation du briefing"
 
 #: src/campaign/media.ts
 #, fuzzy
@@ -15951,8 +16032,9 @@ msgid "Briefing written"
 msgstr "Briefing écrit"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#, fuzzy
 msgid "Briefings"
-msgstr ""
+msgstr "Briefings"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Brightest"
@@ -16003,8 +16085,9 @@ msgid "brown dwarf"
 msgstr "naine brune"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Brown dwarf"
-msgstr ""
+msgstr "Naine brune"
 
 #: src/mapconv/pages/components/PathField.tsx
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -16703,8 +16786,9 @@ msgid "Campaign builder"
 msgstr "Éditeur de campagnes"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#, fuzzy
 msgid "Campaign map"
-msgstr ""
+msgstr "Carte de campagne"
 
 #: src/play/PlayProvider.tsx
 #, fuzzy
@@ -17101,8 +17185,9 @@ msgstr "Capitale uniquement (par défaut)"
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/ScriptEditor.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "Captions"
-msgstr ""
+msgstr "Sous-titres"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -17131,8 +17216,9 @@ msgid "Carried as written ({readOnlyCount})"
 msgstr "Transportés tels qu’écrits ({readOnlyCount})"
 
 #: src/scenario/pages/components/VarPanel.tsx
+#, fuzzy
 msgid "Carry {name} to the next mission"
-msgstr ""
+msgstr "Conserver {name} pour la mission suivante"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Cars"
@@ -17144,8 +17230,9 @@ msgid "Cartographer"
 msgstr "Cartographe"
 
 #: src/campaign/pages/components/CampaignCast.tsx
+#, fuzzy
 msgid "Cast"
-msgstr ""
+msgstr "Personnages"
 
 #: src/multiplayer/rating.ts
 #, fuzzy
@@ -17349,8 +17436,9 @@ msgid "Change the game"
 msgstr "Changer de jeu"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "Change the map?"
-msgstr ""
+msgstr "Changer la carte ?"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -17385,8 +17473,9 @@ msgid "changed"
 msgstr "modifié"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Changed"
-msgstr ""
+msgstr "Modifiée"
 
 #. placeholder {0}: when(project.updatedAt)
 #: src/workshop/pages/ProjectsPage.tsx
@@ -17837,8 +17926,9 @@ msgid "Choose"
 msgstr "Choisir"
 
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "Choose {label}"
-msgstr ""
+msgstr "Choisir {label}"
 
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
@@ -17857,8 +17947,9 @@ msgid "Choose a {noun} from {archiveLabel}"
 msgstr "Choisir un {noun} dans {archiveLabel}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Choose a caption file"
-msgstr ""
+msgstr "Choisir un fichier de sous-titres"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
@@ -17943,8 +18034,9 @@ msgid "Choose a grass map to see where grass grows."
 msgstr ""
 
 #: src/conquest/mapEditor/FactionForm.tsx
+#, fuzzy
 msgid "Choose a location"
-msgstr ""
+msgstr "Choisir un lieu"
 
 #: src/direct/HostRoomForm.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -18070,8 +18162,9 @@ msgid "Choose folder"
 msgstr "Choisir un dossier"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Choose for this mission"
-msgstr ""
+msgstr "Choisir pour cette mission"
 
 #: src/play/pages/components/GameSelectCard.tsx
 #, fuzzy
@@ -18143,12 +18236,14 @@ msgid "Choose your language"
 msgstr "Choisissez votre langue"
 
 #: src/conquest/mapEditor/FactionForm.tsx
+#, fuzzy
 msgid "Chosen by difficulty"
-msgstr ""
+msgstr "Selon la difficulté"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Chosen by the run"
-msgstr ""
+msgstr "Choisi par la partie"
 
 #: src/scenario/pages/components/contents.ts
 #: src/scenario/pages/components/triggers.ts
@@ -18172,8 +18267,9 @@ msgid "Circling the unit"
 msgstr "En cercle autour de l’unité"
 
 #: src/conquest/pages/components/PictureFields.tsx
+#, fuzzy
 msgid "Cities"
-msgstr ""
+msgstr "Villes"
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -19718,8 +19814,9 @@ msgid "colormap, held as one constant colour."
 msgstr "colormap, réduite à une seule couleur constante."
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Colossal"
-msgstr ""
+msgstr "Colossale"
 
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
@@ -19800,8 +19897,9 @@ msgstr "Qui se rapproche"
 #: src/campaign/pages/components/ReleaseBadge.tsx
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/components/ReleaseField.tsx
+#, fuzzy
 msgid "Coming soon"
-msgstr ""
+msgstr "Bientôt disponible"
 
 #: src/runlite/galaxyAdapter.ts
 #: src/runlite/pages/RunPage.tsx
@@ -21041,8 +21139,9 @@ msgid "Could not host the battle."
 msgstr "Impossible d’héberger la partie."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Could not import {title}"
-msgstr ""
+msgstr "Impossible d’importer {title}"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21071,8 +21170,9 @@ msgid "Could not list this archive's contents."
 msgstr "Impossible de lister le contenu de cette archive."
 
 #: src/campaign/pages/components/Briefing.tsx
+#, fuzzy
 msgid "Could not load {file} from the game"
-msgstr ""
+msgstr "Impossible de charger {file} depuis le jeu"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -21107,8 +21207,9 @@ msgid "Could not open that file"
 msgstr "Impossible d’ouvrir ce fichier"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Could not open the file picker."
-msgstr ""
+msgstr "Impossible d’ouvrir le sélecteur de fichiers."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21321,8 +21422,9 @@ msgid "could not read the parts pack: {status}"
 msgstr "impossible de lire le pack d’éléments : {status}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Could not read this caption file."
-msgstr ""
+msgstr "Impossible de lire ce fichier de sous-titres."
 
 #: src/content/pages/components/ArchiveModelPreview.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -21470,8 +21572,9 @@ msgid "Could not start a room on port {port}."
 msgstr "Impossible d’ouvrir un salon sur le port {port}."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "Could not store everything in the file ({what}), so the copy you have was not replaced. Nothing has changed."
-msgstr ""
+msgstr "Impossible d’enregistrer tout le contenu du fichier ({what}), votre copie n’a donc pas été remplacée. Rien n’a changé."
 
 #: src/lego/mutator.ts
 #, fuzzy
@@ -21579,8 +21682,9 @@ msgid "Count"
 msgstr "Nombre"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
+#, fuzzy
 msgid "Count this condition as holding for the rest of the mission once it has held."
-msgstr ""
+msgstr "Considérer cette condition comme remplie pour le reste de la mission une fois qu’elle l’a été."
 
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy
@@ -21618,16 +21722,19 @@ msgid "Counts a team's units anywhere on the map, not just inside a zone."
 msgstr "Compte les unités d’une équipe n’importe où sur la carte, pas seulement dans une zone."
 
 #: src/campaign/media.ts
+#, fuzzy
 msgid "cover"
-msgstr ""
+msgstr "couverture"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "Cover"
-msgstr ""
+msgstr "Couverture"
 
 #: src/campaign/pages/components/presentationOpen.ts
+#, fuzzy
 msgid "Cover set"
-msgstr ""
+msgstr "Couverture définie"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Cover the map with this tile and the others like it, under the tiles you placed."
@@ -21874,8 +21981,9 @@ msgid "Cross it once. No way back."
 msgstr "Traversez-le une fois. Aucun retour."
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Crossing"
-msgstr ""
+msgstr "Passage"
 
 #: src/lego/targetMotion.ts
 #, fuzzy
@@ -21990,8 +22098,9 @@ msgstr "Effets d’explosion personnalisés : coilbox ne peut pas en afficher, 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #: src/operations/pages/NewOperationPage.tsx
+#, fuzzy
 msgid "Custom map"
-msgstr ""
+msgstr "Carte personnalisée"
 
 #: src/content/unitFieldNotes.ts
 #: src/workshop/unitSections.ts
@@ -22028,8 +22137,9 @@ msgid "cutscene"
 msgstr "cinématique"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#, fuzzy
 msgid "Cutscene script"
-msgstr ""
+msgstr "Script de la cinématique"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Cutting a tile needs a ground picture, a heightmap and its height range."
@@ -22257,8 +22367,9 @@ msgid "Deaths, Damage dealt, Buildings finished and the two starting unit layers
 msgstr "Morts, Dégâts infligés, Bâtiments terminés et les deux calques d’unités de départ"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Debrief"
-msgstr ""
+msgstr "Débriefing"
 
 #: src/lego/hoverAirShipPlans.ts
 #, fuzzy
@@ -22392,8 +22503,9 @@ msgid "Default damage"
 msgstr "Dégâts par défaut"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Default faction"
-msgstr ""
+msgstr "Faction par défaut"
 
 #: src/home/config.ts
 #, fuzzy
@@ -22746,8 +22858,9 @@ msgid "Delete model?"
 msgstr "Supprimer le modèle ?"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Delete playthrough"
-msgstr ""
+msgstr "Supprimer le parcours"
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
 #, fuzzy
@@ -22876,8 +22989,9 @@ msgid "Delete this engine"
 msgstr "Supprimer ce moteur"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Delete this playthrough?"
-msgstr ""
+msgstr "Supprimer ce parcours ?"
 
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
@@ -23563,8 +23677,9 @@ msgstr "Portes"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Dossier"
-msgstr ""
+msgstr "Dossier"
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -24592,8 +24707,9 @@ msgid "Edit {label} for {unitName}, now {nowShown}"
 msgstr "Modifier {label} pour {unitName}, actuellement {nowShown}"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Edit {name}"
-msgstr ""
+msgstr "Modifier {name}"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -24601,8 +24717,9 @@ msgid "Edit {ownedKey}"
 msgstr "Modifier {ownedKey}"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Edit faction"
-msgstr ""
+msgstr "Modifier la faction"
 
 #: src/workshop/deliveryRoutes.ts
 #, fuzzy
@@ -24626,8 +24743,9 @@ msgstr "Modifier les clés de {actionName}"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
 #: src/operations/pages/components/OperationActions.tsx
+#, fuzzy
 msgid "Edit map"
-msgstr ""
+msgstr "Modifier la carte"
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -24879,8 +24997,9 @@ msgid "End it for everybody"
 msgstr "La terminer pour tout le monde"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#, fuzzy
 msgid "End turn"
-msgstr ""
+msgstr "Finir le tour"
 
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/summary.ts
@@ -25508,8 +25627,9 @@ msgid "Every loadout"
 msgstr "Tous les équipements"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Every location {name} owns becomes neutral and stops being a capital."
-msgstr ""
+msgstr "Tous les lieux que {name} possède deviennent neutres et cessent d’être des capitales."
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
@@ -25890,8 +26010,9 @@ msgid "Export layer CSV"
 msgstr "Exporter le calque en CSV"
 
 #: src/conquest/pages/components/MapExport.tsx
+#, fuzzy
 msgid "Export map"
-msgstr ""
+msgstr "Exporter la carte"
 
 #: src/content/pages/components/MatchStatsExportButton.tsx
 #, fuzzy
@@ -25971,16 +26092,19 @@ msgid "Exported {0, plural, one {# file} other {# files}} to <0>{1}</0>"
 msgstr "{0, plural, one {# fichier exporté} other {# fichiers exportés}} vers <0>{1}</0>"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because a file of the map could not be read."
-msgstr ""
+msgstr "{campaignTitle} exportée sans sa carte « {mapTitle} », car un fichier de la carte n’a pas pu être lu."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map has more files or is larger than Import map takes."
-msgstr ""
+msgstr "{campaignTitle} exportée sans sa carte « {mapTitle} », car la carte a plus de fichiers ou est plus grosse que ce qu’Importer une carte accepte."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map reader refuses it. Open the map in the map editor to see why."
-msgstr ""
+msgstr "{campaignTitle} exportée sans sa carte « {mapTitle} », car le lecteur de cartes la refuse. Ouvrez la carte dans l’éditeur de cartes pour voir pourquoi."
 
 #: src/lego/footprint.ts
 #, fuzzy
@@ -26104,8 +26228,9 @@ msgid "Facing"
 msgstr "Orientation"
 
 #: src/scenario/pages/components/mapKeyboard.ts
+#, fuzzy
 msgid "Facing {degrees} degrees."
-msgstr ""
+msgstr "Orienté à {degrees} degrés."
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -26113,8 +26238,9 @@ msgid "Facing {way}."
 msgstr "Orienté {way}."
 
 #: src/scenario/pages/components/ScenarioMapSceneBars.tsx
+#, fuzzy
 msgid "Facing of the selected actors"
-msgstr ""
+msgstr "Orientation des acteurs sélectionnés"
 
 #: src/lego/pages/components/WeaponsSection.tsx
 #, fuzzy
@@ -26192,12 +26318,14 @@ msgid "Factory, because {reason}."
 msgstr "Usine, car {reason}."
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
+#, fuzzy
 msgid "Facts"
-msgstr ""
+msgstr "Faits"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Facts this briefing states"
-msgstr ""
+msgstr "Faits indiqués par ce briefing"
 
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -26310,12 +26438,14 @@ msgstr "Favoris"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #: src/scenario/pages/components/ScenarioMapBars.tsx
+#, fuzzy
 msgid "feature"
-msgstr ""
+msgstr "élément de décor"
 
 #: src/scenario/validate.ts
+#, fuzzy
 msgid "Feature"
-msgstr ""
+msgstr "Élément de décor"
 
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 msgid "Feature list"
@@ -26326,8 +26456,9 @@ msgid "Feature map"
 msgstr ""
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
+#, fuzzy
 msgid "Feature name"
-msgstr ""
+msgstr "Nom de l’élément de décor"
 
 #: src/content/libraryGames.ts
 #, fuzzy
@@ -26664,8 +26795,9 @@ msgstr "Terminez la connexion dans la fenêtre de navigateur qui s’est ouverte
 
 #: src/campaign/pages/components/CampaignLockNotice.tsx
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "Finish these campaigns to unlock this one:"
-msgstr ""
+msgstr "Terminez ces campagnes pour débloquer celle-ci :"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -26793,8 +26925,9 @@ msgid "First game"
 msgstr "Première partie"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "First in the list"
-msgstr ""
+msgstr "La première de la liste"
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -27008,8 +27141,9 @@ msgid "Flat impulse bonus"
 msgstr "Bonus d’impulsion fixe"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
 msgid "Flat map"
-msgstr ""
+msgstr "Carte plane"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Flat steps"
@@ -27388,8 +27522,9 @@ msgid "forced"
 msgstr "forcé"
 
 #: src/campaign/pages/components/TacticalBriefing.tsx
+#, fuzzy
 msgid "Forces"
-msgstr ""
+msgstr "Forces"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27628,8 +27763,9 @@ msgid "From {fromGame}"
 msgstr "De {fromGame}"
 
 #: src/campaign/listing.ts
+#, fuzzy
 msgid "From {game}"
-msgstr ""
+msgstr "De {game}"
 
 #: src/lego/liftPiece.ts
 #, fuzzy
@@ -28410,8 +28546,9 @@ msgid "Generated Lua"
 msgstr "Lua généré"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "Generated map"
-msgstr ""
+msgstr "Carte générée"
 
 #: src/mapconv/skyboxNote.ts
 #, fuzzy
@@ -28624,8 +28761,9 @@ msgid "Globals persist across runs via replay — each Run re-executes the whole
 msgstr "Les variables globales persistent entre les exécutions par relecture : chaque exécution rejoue toute la session sur <0>{archive}</0>. Terminez par <1>return …</1> pour voir une valeur. Enter exécute ; Shift+Enter pour un retour à la ligne."
 
 #: src/conquest/pages/components/mapShapeOptions.ts
+#, fuzzy
 msgid "Globe"
-msgstr ""
+msgstr "Globe"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -28909,8 +29047,9 @@ msgid "Group {position}"
 msgstr "Groupe {position}"
 
 #: src/scenario/pages/components/GroupControls.tsx
+#, fuzzy
 msgid "Group name"
-msgstr ""
+msgstr "Nom du groupe"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -29049,8 +29188,9 @@ msgid "Has geometry"
 msgstr "A une géométrie"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
+#, fuzzy
 msgid "has happened"
-msgstr ""
+msgstr "s’est produit"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29110,8 +29250,9 @@ msgstr "Cap"
 
 #: src/scenario/pages/components/ActorControls.tsx
 #: src/scenario/pages/components/HeadingField.tsx
+#, fuzzy
 msgid "Heading in degrees"
-msgstr ""
+msgstr "Cap en degrés"
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
@@ -29245,8 +29386,9 @@ msgstr "Multiplicateur de différence de hauteur (variante de casse)"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "Height image"
-msgstr ""
+msgstr "Image des hauteurs"
 
 #: src/lego/wedgeShape.ts
 #, fuzzy
@@ -29258,8 +29400,9 @@ msgid "Height must be an even number, 2 or more."
 msgstr ""
 
 #: src/conquest/mapEditor/MapSettings.tsx
+#, fuzzy
 msgid "Height scale"
-msgstr ""
+msgstr "Échelle de hauteur"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "heightmap"
@@ -29402,8 +29545,9 @@ msgid "Hide the ground grid"
 msgstr "Masquer la grille au sol"
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
+#, fuzzy
 msgid "Hide the map's trees and rocks"
-msgstr ""
+msgstr "Masquer les arbres et rochers de la carte"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -29651,20 +29795,24 @@ msgid "Hold while dragging to place freely, with no step or snap. A joined part 
 msgstr "Maintenir pendant le glisser pour placer librement, sans pas ni aimantation. Un élément joint est détaché"
 
 #: src/scenario/pages/components/TriggerSteps.tsx
+#, fuzzy
 msgid "Holds for the rest of the mission once it has held. Press to ask about now again."
-msgstr ""
+msgstr "Reste remplie pour le reste de la mission une fois qu’elle l’a été. Appuyez pour ne tenir compte à nouveau que du moment présent."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "Holds once a placed feature has been destroyed by anything other than a reclaim."
-msgstr ""
+msgstr "Rempli dès qu’un élément de décor placé a été détruit autrement que par récupération."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "Holds once a placed feature has been reclaimed."
-msgstr ""
+msgstr "Rempli dès qu’un élément de décor placé a été récupéré."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "Holds once a placed feature has gone from the map, whether reclaimed, destroyed or raised as a unit."
-msgstr ""
+msgstr "Rempli dès qu’un élément de décor placé a disparu de la carte, qu’il ait été récupéré, détruit ou ressuscité en unité."
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -29687,8 +29835,9 @@ msgid "Holds once a team has kept a zone for the time you set, optionally only w
 msgstr "Rempli dès qu’une équipe a tenu une zone pendant la durée choisie, éventuellement seulement sans contestation."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "Holds once an actor, or a unit of a group, has taken damage from another unit since this trigger was armed."
-msgstr ""
+msgstr "Rempli dès qu’un acteur, ou une unité d’un groupe, a subi des dégâts d’une autre unité depuis l’armement de ce déclencheur."
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -30542,8 +30691,9 @@ msgid "Images"
 msgstr "Images"
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Immense"
-msgstr ""
+msgstr "Immense"
 
 #: src/content/unitFieldNotes.ts
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -30696,8 +30846,9 @@ msgid "Import campaign"
 msgstr "Importer une campagne"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Import captions"
-msgstr ""
+msgstr "Importer des sous-titres"
 
 #: src/challenge/ChallengeCodeInput.tsx
 #: src/challenge/pickChallengeFile.ts
@@ -30758,8 +30909,9 @@ msgid "Import setup pack"
 msgstr "Importer le pack de configuration"
 
 #: src/conquest/pages/GalaxyPage.tsx
+#, fuzzy
 msgid "Import the map again on Operations to carry on."
-msgstr ""
+msgstr "Importez à nouveau la carte dans Opérations pour continuer."
 
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
@@ -30782,8 +30934,9 @@ msgid "Imported"
 msgstr "Importé"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Imported {title}"
-msgstr ""
+msgstr "{title} importée"
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -30937,8 +31090,9 @@ msgid "In progress"
 msgstr "En cours"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "In the file"
-msgstr ""
+msgstr "Dans le fichier"
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "In the map file"
@@ -31475,8 +31629,9 @@ msgid "It adds one Windows Defender Firewall rule per program, allowing incoming
 msgstr "Il ajoute une règle de pare-feu Windows Defender par programme, autorisant les connexions entrantes vers ce programme et rien d’autre. Windows vous demande une fois de confirmer en tant qu’administrateur, et coilbox ne change rien si vous refusez."
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "It also replaces the {others}."
-msgstr ""
+msgstr "Il remplace aussi : {others}."
 
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
@@ -31896,8 +32051,9 @@ msgid "its game has no short name coilbox knows, so the widget's file has no pla
 msgstr "son jeu n’a pas de nom court connu de Coilbox, le fichier du widget n’a donc nulle part où aller"
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "Its game, map, opponents, start positions and mod options are replaced."
-msgstr ""
+msgstr "Son jeu, sa carte, ses adversaires, ses positions de départ et ses options de mod sont remplacés."
 
 #: src/lego/connectors.ts
 #, fuzzy
@@ -32584,8 +32740,9 @@ msgid "Land layout"
 msgstr ""
 
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "Land map"
-msgstr ""
+msgstr "Carte terrestre"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -32756,8 +32913,9 @@ msgstr "Dernière partie"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Last played {when}"
-msgstr ""
+msgstr "Dernière partie {when}"
 
 #: src/content/pages/components/GameSourcesTab.tsx
 #, fuzzy
@@ -33509,12 +33667,14 @@ msgstr "Ligne de vue"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "Link"
-msgstr ""
+msgstr "Liaison"
 
 #: src/conquest/mapEditor/MapStage.tsx
+#, fuzzy
 msgid "Link between {first} and {second}"
-msgstr ""
+msgstr "Liaison entre {first} et {second}"
 
 #: src/deeplink/copyLink.ts
 #: src/hub/pages/ItemPage.tsx
@@ -33641,8 +33801,9 @@ msgid "Loaded the preset \"{loadedName}\"."
 msgstr "Préréglage « {loadedName} » chargé."
 
 #: src/campaign/pages/components/Briefing.tsx
+#, fuzzy
 msgid "Loading {file}…"
-msgstr ""
+msgstr "Chargement de {file}…"
 
 #: src/lego/scriptPlayback.ts
 #, fuzzy
@@ -33861,8 +34022,9 @@ msgid "Location line shown under the title"
 msgstr "Ligne de lieu affichée sous le titre"
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#, fuzzy
 msgid "Location name"
-msgstr ""
+msgstr "Nom du lieu"
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
 #, fuzzy
@@ -34613,8 +34775,9 @@ msgid "Map default"
 msgstr ""
 
 #: src/conquest/index.ts
+#, fuzzy
 msgid "Map editor"
-msgstr ""
+msgstr "Éditeur de cartes"
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy
@@ -34705,8 +34868,9 @@ msgid "Map of {mapName}"
 msgstr "Carte de {mapName}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "map options"
-msgstr ""
+msgstr "options de carte"
 
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
@@ -34766,8 +34930,9 @@ msgstr "URL du service de cartes"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Map settings"
-msgstr ""
+msgstr "Paramètres de la carte"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #, fuzzy
@@ -35287,8 +35452,9 @@ msgid "Maximum wind"
 msgstr ""
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "May have been changed"
-msgstr ""
+msgstr "Peut-être modifiée"
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #: src/lego/pages/components/ModelViewport.tsx
@@ -35895,8 +36061,9 @@ msgstr "La mission {position} n’a pas de carte"
 
 #. placeholder {0}: shown.length
 #: src/campaign/pages/components/BriefingFrame.tsx
+#, fuzzy
 msgid "Mission {position} of {0}"
-msgstr ""
+msgstr "Mission {position} sur {0}"
 
 #: src/general/FeatureToggles.tsx
 #, fuzzy
@@ -35909,8 +36076,9 @@ msgid "Mission complete. The next mission is ready."
 msgstr "Mission accomplie. La mission suivante est prête."
 
 #: src/campaign/pages/MissionBriefingPage.tsx
+#, fuzzy
 msgid "Mission complete. The win was not saved, because this mission is not released."
-msgstr ""
+msgstr "Mission accomplie. La victoire n’a pas été enregistrée, car cette mission n’est pas publiée."
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
@@ -35944,12 +36112,14 @@ msgid "Missions ({missionCount})"
 msgstr "Missions ({missionCount})"
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#, fuzzy
 msgid "Missions to place"
-msgstr ""
+msgstr "Missions à placer"
 
 #: src/scenario/pages/components/FacingSelect.tsx
+#, fuzzy
 msgid "Mixed facings"
-msgstr ""
+msgstr "Orientations diverses"
 
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy
@@ -36225,12 +36395,14 @@ msgid "Move here to collect it: a schematic that unlocks units, or a field upgra
 msgstr "Déplacez-vous ici pour le récupérer : un schéma qui débloque des unités, ou une amélioration de terrain pour vous."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Move line {n} down"
-msgstr ""
+msgstr "Descendre la ligne {n}"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Move line {n} up"
-msgstr ""
+msgstr "Monter la ligne {n}"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -36986,8 +37158,9 @@ msgid "Needs a dialogue line"
 msgstr "Nécessite une réplique"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#, fuzzy
 msgid "Needs a download"
-msgstr ""
+msgstr "Nécessite un téléchargement"
 
 #: src/play/navBadges.tsx
 #, fuzzy
@@ -37019,8 +37192,9 @@ msgid "Needs a piece set as {missingRoles}."
 msgstr "Nécessite une pièce définie comme {missingRoles}."
 
 #: src/scenario/pages/components/triggers.ts
+#, fuzzy
 msgid "Needs a placed feature"
-msgstr ""
+msgstr "Nécessite un élément de décor placé"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
@@ -37375,8 +37549,9 @@ msgid "new maps go here"
 msgstr "les nouvelles cartes vont ici"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "New mission"
-msgstr ""
+msgstr "Nouvelle mission"
 
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
@@ -37401,8 +37576,9 @@ msgid "New password"
 msgstr "Nouveau mot de passe"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "New playthrough"
-msgstr ""
+msgstr "Nouveau parcours"
 
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
@@ -37459,8 +37635,9 @@ msgid "New size: {0} by {1} units. It is {2} by {3} now."
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "New speakers: {names}."
-msgstr ""
+msgstr "Nouveaux orateurs : {names}."
 
 #: src/lego/generatorStyles.ts
 #: src/lego/pages/components/GeneratorStyleSection.tsx
@@ -37533,8 +37710,9 @@ msgid "Next:"
 msgstr "Ensuite :"
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "Next: {missionTitle}"
-msgstr ""
+msgstr "Suivante : {missionTitle}"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -37757,12 +37935,14 @@ msgid "No campaigns yet. Start one with New campaign, or import a shared one."
 msgstr "Pas encore de campagnes. Créez-en une avec Nouvelle campagne, ou importez-en une partagée."
 
 #: src/campaign/pages/components/ScriptWarningBadges.tsx
+#, fuzzy
 msgid "No captions"
-msgstr ""
+msgstr "Aucun sous-titre"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "No captions found in this file."
-msgstr ""
+msgstr "Aucun sous-titre trouvé dans ce fichier."
 
 #: src/lego/gameFit.ts
 #, fuzzy
@@ -37869,8 +38049,9 @@ msgid "No counted game has a figure for {label}."
 msgstr "Aucune partie comptée n’a de valeur pour {label}."
 
 #: src/campaign/pages/components/presentationOpen.ts
+#, fuzzy
 msgid "No cover"
-msgstr ""
+msgstr "Pas de couverture"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/content/pages/StatsPage.tsx
@@ -38121,12 +38302,14 @@ msgid "No favourites yet."
 msgstr "Pas encore de favoris."
 
 #: src/scenario/validate.ts
+#, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
-msgstr ""
+msgstr "aucun type d’élément de décor nommé « {def} » dans {game} ni sur sa carte"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "No features match."
-msgstr ""
+msgstr "Aucun élément de décor ne correspond."
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -38338,8 +38521,9 @@ msgid "No hand-made map with the id \"{id}\" is installed, and no installed game
 msgstr "Aucune carte faite main avec l’id « {id} » n’est installée, et aucun jeu installé n’en contient. Une mise à jour du jeu l’a peut-être retirée."
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#, fuzzy
 msgid "No hand-made maps yet."
-msgstr ""
+msgstr "Pas encore de cartes faites main."
 
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
@@ -38363,12 +38547,14 @@ msgstr "Aucun fichier image correspondant dans l’archive de ce jeu."
 
 #: src/conquest/handmade/library.ts
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
-msgstr ""
+msgstr "Aucune carte importée n’a l’id « {id} ». Seule une carte que vous avez créée ou importée peut être modifiée."
 
 #: src/conquest/handmade/library.ts
+#, fuzzy
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
-msgstr ""
+msgstr "Aucune carte importée n’a l’id « {id} ». Seule une carte que vous avez créée ou importée peut être exportée."
 
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -38628,8 +38814,9 @@ msgid "No mirror can take an upload right now. Try again later."
 msgstr "Aucun miroir ne peut accepter un envoi pour le moment. Réessayez plus tard."
 
 #: src/campaign/listing.ts
+#, fuzzy
 msgid "No missions are ready yet"
-msgstr ""
+msgstr "Aucune mission n’est encore prête"
 
 #: src/campaign/listing.ts
 #, fuzzy
@@ -38642,8 +38829,9 @@ msgid "No missions yet. Add one from a saved skirmish preset, or from a scenario
 msgstr "Pas encore de missions. Ajoutez-en une depuis un préréglage d’escarmouche enregistré ou depuis un scénario."
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "no model"
-msgstr ""
+msgstr "aucun modèle"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -38744,8 +38932,9 @@ msgid "No orders were given."
 msgstr "Aucun ordre n’a été donné."
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "No other campaign can be added."
-msgstr ""
+msgstr "Aucune autre campagne ne peut être ajoutée."
 
 #: src/lego/rerollPart.ts
 #, fuzzy
@@ -38854,8 +39043,9 @@ msgid "No players match \"{query}\"."
 msgstr "Aucun joueur ne correspond à « {query} »."
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "No playthroughs."
-msgstr ""
+msgstr "Aucun parcours."
 
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
@@ -39303,8 +39493,9 @@ msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0
 msgstr "Pas encore de préréglages d’escarmouche. Configurez une partie sur l’écran <0>Jouer → Solo</0> et enregistrez-la comme préréglage, puis associez-la ici comme mission."
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "No skirmish presets yet. Set up a game on the <0>Play → Singleplayer</0> screen and save it as a preset, then use it here."
-msgstr ""
+msgstr "Pas encore de préréglages d’escarmouche. Configurez une partie sur l’écran <0>Jouer → Solo</0> et enregistrez-la comme préréglage, puis utilisez-la ici."
 
 #: src/content/pages/components/AiRecordSection.tsx
 #, fuzzy
@@ -39342,8 +39533,9 @@ msgid "No spaces in your name. A room announces names in single wire fields, so 
 msgstr "Pas d’espace dans votre nom. Un salon annonce les noms dans des champs réseau uniques, donc un nom contenant un espace ne passe pas."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "No speaker"
-msgstr ""
+msgstr "Aucun orateur"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -39920,12 +40112,14 @@ msgid "not"
 msgstr "non"
 
 #: src/campaign/pages/components/CampaignAccentField.tsx
+#, fuzzy
 msgid "Not a colour: {accent}"
-msgstr ""
+msgstr "Pas une couleur : {accent}"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Not a link"
-msgstr ""
+msgstr "Pas de liaison"
 
 #: src/play/presetRecord.ts
 #, fuzzy
@@ -40005,8 +40199,9 @@ msgid "Not built"
 msgstr "Non construit"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Not changed"
-msgstr ""
+msgstr "Non modifiée"
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "Not checked"
@@ -40198,8 +40393,9 @@ msgid "Not placed"
 msgstr "Non placé"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Not played"
-msgstr ""
+msgstr "Non jouée"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -41395,8 +41591,9 @@ msgid "On the model"
 msgstr "Sur le modèle"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "On this computer"
-msgstr ""
+msgstr "Sur cet ordinateur"
 
 #: src/direct/share.ts
 #, fuzzy
@@ -41924,8 +42121,9 @@ msgid "Open another file"
 msgstr "Ouvrir un autre fichier"
 
 #: src/campaign/pages/components/CampaignStage.tsx
+#, fuzzy
 msgid "Open anyway"
-msgstr ""
+msgstr "Ouvrir quand même"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -42330,8 +42528,9 @@ msgstr "Opération"
 #: src/operations/pages/components/OperationShelf.tsx
 #: src/operations/pages/components/OperationStage.tsx
 #: src/operations/pages/OperationsPage.tsx
+#, fuzzy
 msgid "Operations"
-msgstr ""
+msgstr "Opérations"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -42457,8 +42656,9 @@ msgid "Or one of the common ones"
 msgstr "Ou l’une des plus courantes"
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "Or start with a blank one."
-msgstr ""
+msgstr "Ou commencez par une mission vide."
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -42471,8 +42671,9 @@ msgid "orange dwarf"
 msgstr "naine orange"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Orange dwarf"
-msgstr ""
+msgstr "Naine orange"
 
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
@@ -42833,8 +43034,9 @@ msgid "Own file"
 msgstr ""
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Owner"
-msgstr ""
+msgstr "Propriétaire"
 
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
@@ -43314,8 +43516,9 @@ msgid "Pause at each look"
 msgstr "Pause à chaque regard"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
+#, fuzzy
 msgid "Pause backdrop video"
-msgstr ""
+msgstr "Mettre en pause la vidéo d’arrière-plan"
 
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -43409,8 +43612,9 @@ msgid "Perks earned"
 msgstr "Atouts obtenus"
 
 #: src/scenario/pages/components/VarPanel.tsx
+#, fuzzy
 msgid "Persistent"
-msgstr ""
+msgstr "Persistante"
 
 #: src/lego/pages/components/FourViews.tsx
 #, fuzzy
@@ -43458,12 +43662,14 @@ msgid "Pick a collection"
 msgstr "Choisir une collection"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Pick a feature"
-msgstr ""
+msgstr "Choisir un élément de décor"
 
 #: src/scenario/pages/components/modes.tsx
+#, fuzzy
 msgid "Pick a feature, then click the map to place one. Escape stops placing."
-msgstr ""
+msgstr "Choisissez un élément de décor, puis cliquez sur la carte pour en placer un. Échap arrête le placement."
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Pick a folder of maps…"
@@ -43834,8 +44040,9 @@ msgstr "Placé à {spot}."
 
 #: src/scenario/triggerTypes.ts
 #: src/scenario/validate.ts
+#, fuzzy
 msgid "placed feature"
-msgstr ""
+msgstr "élément de décor placé"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -44019,8 +44226,9 @@ msgid "Play a map"
 msgstr "Jouer une carte"
 
 #: src/campaign/pages/components/ScenarioStage.tsx
+#, fuzzy
 msgid "Play again"
-msgstr ""
+msgstr "Rejouer"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -44034,8 +44242,9 @@ msgid "Play as"
 msgstr "Jouer en tant que"
 
 #: src/campaign/pages/components/StageBackdrop.tsx
+#, fuzzy
 msgid "Play backdrop video"
-msgstr ""
+msgstr "Lire la vidéo d’arrière-plan"
 
 #: src/home/zones/Launchers.tsx
 #, fuzzy
@@ -44043,8 +44252,9 @@ msgid "Play Beyond All Reason"
 msgstr "Jouer à Beyond All Reason"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
+#, fuzzy
 msgid "Play cutscene"
-msgstr ""
+msgstr "Lire la cinématique"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -44082,8 +44292,9 @@ msgid "Play or pause"
 msgstr "Lecture ou pause"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Play setup"
-msgstr ""
+msgstr "Configuration de jeu"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -44116,8 +44327,9 @@ msgid "Play this project on your own machine"
 msgstr "Jouer ce projet sur votre machine"
 
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "Play voiceover"
-msgstr ""
+msgstr "Lire la voix off"
 
 #: src/content/achievements.ts
 #, fuzzy
@@ -44401,12 +44613,14 @@ msgid "Plays sound"
 msgstr "Joue du son"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Playthroughs"
-msgstr ""
+msgstr "Parcours"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
+#, fuzzy
 msgid "Playthroughs cannot change while a game is starting or running."
-msgstr ""
+msgstr "Les parcours ne peuvent pas changer pendant qu’une partie démarre ou est en cours."
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -44608,8 +44822,9 @@ msgid "Preflight could not run: {preflightError}"
 msgstr "Le prévol n’a pas pu s’exécuter : {preflightError}"
 
 #: src/campaign/pages/components/LaunchingPanel.tsx
+#, fuzzy
 msgid "Preparing the mission"
-msgstr ""
+msgstr "Préparation de la mission"
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
@@ -44865,8 +45080,9 @@ msgid "Problems with this unit's weapons"
 msgstr "Problèmes avec les armes de cette unité"
 
 #: src/conquest/mapEditor/ProblemsButton.tsx
+#, fuzzy
 msgid "Problems: {count}"
-msgstr ""
+msgstr "Problèmes : {count}"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -44914,16 +45130,19 @@ msgid "Progress"
 msgstr "Progression"
 
 #: src/campaign/progress.ts
+#, fuzzy
 msgid "progress.json holds an entry that cannot be read"
-msgstr ""
+msgstr "progress.json contient une entrée illisible"
 
 #: src/campaign/progress.ts
+#, fuzzy
 msgid "progress.json is not a JSON object"
-msgstr ""
+msgstr "progress.json n’est pas un objet JSON"
 
 #: src/campaign/progress.ts
+#, fuzzy
 msgid "progress.json is not valid JSON"
-msgstr ""
+msgstr "progress.json n’est pas du JSON valide"
 
 #: src/workshop/index.ts
 #: src/workshop/pages/components/CollectionsPanel.tsx
@@ -45934,8 +46153,9 @@ msgid "Reading every unit definition in {gameLabel}. This mounts the game's arch
 msgstr "Lecture de chaque définition d’unité de {gameLabel}. Cela monte les archives du jeu et peut prendre du temps la première fois."
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Reading features"
-msgstr ""
+msgstr "Lecture des éléments de décor"
 
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lego/pages/components/TestDrawer.tsx
@@ -46548,8 +46768,9 @@ msgid "red dwarf"
 msgstr "naine rouge"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Red dwarf"
-msgstr ""
+msgstr "Naine rouge"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -46557,8 +46778,9 @@ msgid "red giant"
 msgstr "géante rouge"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Red giant"
-msgstr ""
+msgstr "Géante rouge"
 
 #: src/mapconv/worlds.ts
 msgid "red planet"
@@ -46586,8 +46808,9 @@ msgid "Redo ({mod} Shift Z)"
 msgstr "Rétablir ({mod} Shift Z)"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "Redo ({mod}+Shift+Z)"
-msgstr ""
+msgstr "Rétablir ({mod}+Shift+Z)"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -46713,8 +46936,9 @@ msgid "regex /{filterRegex}/i"
 msgstr "regex /{filterRegex}/i"
 
 #: src/conquest/mapEditor/MapSettings.tsx
+#, fuzzy
 msgid "Region reach"
-msgstr ""
+msgstr "Étendue des régions"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/lobby-servers/RegisterForm.tsx
@@ -47100,8 +47324,9 @@ msgstr "Retirer {name} de la comparaison"
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Remove {name}?"
-msgstr ""
+msgstr "Retirer {name} ?"
 
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -47144,8 +47369,9 @@ msgid "Remove {w}"
 msgstr "Retirer {w}"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Remove faction"
-msgstr ""
+msgstr "Retirer la faction"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -47173,8 +47399,9 @@ msgid "Remove item {n}"
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Remove line {n}"
-msgstr ""
+msgstr "Retirer la ligne {n}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -47203,8 +47430,9 @@ msgid "Remove pool files no package uses"
 msgstr "Retirer les fichiers du pool qu’aucun paquet n’utilise"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "Remove required campaign {title}"
-msgstr ""
+msgstr "Retirer la campagne requise {title}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -47251,8 +47479,9 @@ msgid "Remove the audio"
 msgstr "Retirer l’audio"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "Remove the map?"
-msgstr ""
+msgstr "Retirer la carte ?"
 
 #: src/lego/unitGame.ts
 #, fuzzy
@@ -47595,8 +47824,9 @@ msgid "Replace media"
 msgstr "Remplacer le média"
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "Replace setup"
-msgstr ""
+msgstr "Remplacer la configuration"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -47609,12 +47839,14 @@ msgid "Replace the map"
 msgstr "Remplacer la carte"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Replace the map?"
-msgstr ""
+msgstr "Remplacer la carte ?"
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "Replace this mission's setup with {presetName}?"
-msgstr ""
+msgstr "Remplacer la configuration de cette mission par {presetName} ?"
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -47683,8 +47915,9 @@ msgid "Replaces the actual range in the range-dependent damage formula, when set
 msgstr "Remplace la portée réelle dans la formule de dégâts selon la portée, si la valeur est non nulle."
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#, fuzzy
 msgid "Replacing…"
-msgstr ""
+msgstr "Remplacement…"
 
 #: src/content/pages/ReplayDetailPage.tsx
 #, fuzzy
@@ -47827,8 +48060,9 @@ msgid "Requests"
 msgstr "Requêtes"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
+#, fuzzy
 msgid "Requires"
-msgstr ""
+msgstr "Nécessite"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -48151,8 +48385,9 @@ msgid "Restart"
 msgstr "Redémarrer"
 
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "Restart {label}"
-msgstr ""
+msgstr "Recommencer {label}"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
@@ -48232,8 +48467,9 @@ msgid "Restricted battle — {summary}"
 msgstr "Partie restreinte : {summary}"
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "restrictions"
-msgstr ""
+msgstr "restrictions"
 
 #: src/skins/SkinInstallDrawer.tsx
 #, fuzzy
@@ -48543,8 +48779,9 @@ msgid "River, straight"
 msgstr "Rivière, droite"
 
 #: src/conquest/mapEditor/LinkPanel.tsx
+#, fuzzy
 msgid "Road"
-msgstr ""
+msgstr "Route"
 
 #: src/lego/vehiclePlans.ts
 #, fuzzy
@@ -48572,8 +48809,9 @@ msgid "Rocks"
 msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
+#, fuzzy
 msgid "Rocks, trees and wrecks standing on the map from the start."
-msgstr ""
+msgstr "Rochers, arbres et épaves présents sur la carte dès le début."
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -48783,8 +49021,9 @@ msgid "Run output streams here."
 msgstr "La sortie de l’exécution s’affiche ici."
 
 #: src/runlite/setup/WarpathSetupFields.tsx
+#, fuzzy
 msgid "Run seed"
-msgstr ""
+msgstr "Graine de la partie"
 
 #: src/general/pages/SettingsSection.tsx
 msgid "Run setup again"
@@ -48945,8 +49184,9 @@ msgid "Same as default"
 msgstr "Comme par défaut"
 
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Same as the campaign"
-msgstr ""
+msgstr "Comme la campagne"
 
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -49423,8 +49663,9 @@ msgid "Saving a file somewhere else is fine, because no game reads it. Close the
 msgstr "Enregistrer un fichier ailleurs ne pose pas de problème, car aucun jeu ne le lit. Fermez le jeu pour écrire dans le fichier du jeu."
 
 #: src/campaign/pages/components/LaunchingPanel.tsx
+#, fuzzy
 msgid "Saving the result"
-msgstr ""
+msgstr "Enregistrement du résultat"
 
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
@@ -49884,12 +50125,14 @@ msgid "Search emoji"
 msgstr "Rechercher un emoji"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Search features"
-msgstr ""
+msgstr "Rechercher des éléments de décor"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Search features…"
-msgstr ""
+msgstr "Rechercher des éléments de décor…"
 
 #: src/components/ui/command.tsx
 #, fuzzy
@@ -50256,8 +50499,9 @@ msgstr "SQL de pré-remplissage"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
+#, fuzzy
 msgid "Seek {label}"
-msgstr ""
+msgstr "Position dans {label}"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -50471,8 +50715,9 @@ msgid "selected"
 msgstr "sélectionné"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
+#, fuzzy
 msgid "Selected"
-msgstr ""
+msgstr "Sélectionné"
 
 #: src/mapconv/pages/components/AssetPreview.tsx
 #, fuzzy
@@ -51667,8 +51912,9 @@ msgid "Shoot at each piece"
 msgstr "Tirer sur chaque pièce"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Shop"
-msgstr ""
+msgstr "Boutique"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 msgid "Shore"
@@ -51973,8 +52219,9 @@ msgid "Show the list"
 msgstr "Afficher la liste"
 
 #: src/scenario/pages/components/ScenarioMapScene.tsx
+#, fuzzy
 msgid "Show the map's trees and rocks"
-msgstr ""
+msgstr "Afficher les arbres et rochers de la carte"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -52102,8 +52349,9 @@ msgid "Shown as"
 msgstr "Affiché en"
 
 #: src/campaign/pages/components/ScriptWarningBadges.tsx
+#, fuzzy
 msgid "Shown as Dossier"
-msgstr ""
+msgstr "Affiché comme Dossier"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
@@ -52573,8 +52821,9 @@ msgid "Skip"
 msgstr "Passer"
 
 #: src/campaign/pages/components/BriefingFrame.tsx
+#, fuzzy
 msgid "Skip briefing"
-msgstr ""
+msgstr "Passer le briefing"
 
 #: src/onboarding/Wizard.tsx
 msgid "Skip setup"
@@ -53137,8 +53386,9 @@ msgid "Speaker"
 msgstr "Orateur"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Speaker of line {n}"
-msgstr ""
+msgstr "Orateur de la ligne {n}"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/battleFilters.ts
@@ -53309,8 +53559,9 @@ msgid "Spots, largest gap"
 msgstr "Emplacements, plus grand écart"
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Sprawling"
-msgstr ""
+msgstr "Étendue"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -53464,8 +53715,9 @@ msgstr "Unité de remplacement"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/campaign/pages/components/StandaloneCard.tsx
+#, fuzzy
 msgid "Standalone scenarios"
-msgstr ""
+msgstr "Scénarios indépendants"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -53509,8 +53761,9 @@ msgid "Stands in for {original}, which you now have."
 msgstr "Remplace {original}, que vous avez maintenant."
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Star class"
-msgstr ""
+msgstr "Classe d’étoile"
 
 #: src/general/pages/AboutCoilbox.tsx
 #, fuzzy
@@ -53523,8 +53776,9 @@ msgid "Star twinkle, nebulae and other decorative touches. Sound has its own set
 msgstr "Scintillement des étoiles, nébuleuses et autres touches décoratives. Le son a sa propre page de paramètres."
 
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "Starmap"
-msgstr ""
+msgstr "Carte stellaire"
 
 #: src/campaign/pages/components/CampaignStage.tsx
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
@@ -53596,8 +53850,9 @@ msgid "Start anyway"
 msgstr "Démarrer quand même"
 
 #: src/scenario/pages/components/SetupPanel.tsx
+#, fuzzy
 msgid "start boxes"
-msgstr ""
+msgstr "zones de départ"
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
@@ -53827,8 +54082,9 @@ msgid "Start the match"
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Start time of line {n}"
-msgstr ""
+msgstr "Heure de début de la ligne {n}"
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -53921,8 +54177,9 @@ msgid "Starting the engine"
 msgstr "Démarrage du moteur"
 
 #: src/campaign/pages/components/LaunchingPanel.tsx
+#, fuzzy
 msgid "Starting the game"
-msgstr ""
+msgstr "Démarrage du jeu"
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -53979,8 +54236,9 @@ msgid "Starts cloaked"
 msgstr "Commence camouflé"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
+#, fuzzy
 msgid "Starts locked"
-msgstr ""
+msgstr "Verrouillée au départ"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -54211,8 +54469,9 @@ msgid "Stop ignoring {name}"
 msgstr "Ne plus ignorer {name}"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Stop placing {value}"
-msgstr ""
+msgstr "Arrêter de placer {value}"
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -54682,8 +54941,9 @@ msgstr "table de {0}"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Tactical"
-msgstr ""
+msgstr "Tactique"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -55119,8 +55379,9 @@ msgid "Terrain types"
 msgstr ""
 
 #: src/conquest/pages/components/PictureFields.tsx
+#, fuzzy
 msgid "Territories"
-msgstr ""
+msgstr "Territoires"
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -55210,8 +55471,9 @@ msgid "Text files"
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Text of line {n}"
-msgstr ""
+msgstr "Texte de la ligne {n}"
 
 #: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -55465,8 +55727,9 @@ msgid "That one is a change to the unit's own definition rather than to this men
 msgstr "Celle-ci modifie la définition de l’unité elle-même plutôt que ce menu, elle va donc dans la liste des champs et compte comme une modification de champ. Laissez-la désactivée si c’est ce que vous vouliez, pour une unité dont le menu attend d’être activé par autre chose."
 
 #: src/conquest/mapEditor/MapSettings.tsx
+#, fuzzy
 msgid "That picture is {width} by {height} pixels. A picture {width} pixels wide must be {wanted} pixels high to have this map's shape."
-msgstr ""
+msgstr "Cette image fait {width} sur {height} pixels. Une image de {width} pixels de large doit faire {wanted} pixels de haut pour avoir la forme de cette carte."
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 msgid "That point is outside the box."
@@ -55500,8 +55763,9 @@ msgstr "Ce fichier de scénario est endommagé ou incomplet."
 
 #: src/campaign/selection.ts
 #: src/scenario/addressProblem.ts
+#, fuzzy
 msgid "That scenario is not released yet."
-msgstr ""
+msgstr "Ce scénario n’est pas encore publié."
 
 #: src/scenario/addressProblem.ts
 #: src/scenario/pages/ScenarioEditPage.tsx
@@ -55754,16 +56018,19 @@ msgid "The caches are already empty."
 msgstr "Les caches sont déjà vides."
 
 #: src/campaign/units.ts
+#, fuzzy
 msgid "The campaign's copy of {name} could not be stored: {reason}"
-msgstr ""
+msgstr "La copie de {name} de la campagne n’a pas pu être enregistrée : {reason}"
 
 #: src/campaign/carriedMap.ts
+#, fuzzy
 msgid "The campaign's map \"{title}\" was not installed, because the map reader refuses it: {reasons}"
-msgstr ""
+msgstr "La carte « {title} » de la campagne n’a pas été installée, car le lecteur de cartes la refuse : {reasons}"
 
 #: src/campaign/carriedMap.ts
+#, fuzzy
 msgid "The campaign's map \"{title}\" was not installed. {reason}"
-msgstr ""
+msgstr "La carte « {title} » de la campagne n’a pas été installée. {reason}"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -56421,8 +56688,9 @@ msgid "The file is larger than the mirror takes."
 msgstr "Le fichier est plus gros que ce que le miroir accepte."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The file is missing the unit {names}, so the copy you have was not replaced. Nothing has changed."
-msgstr ""
+msgstr "Il manque au fichier l’unité {names}, votre copie n’a donc pas été remplacée. Rien n’a changé."
 
 #: src/content/pages/components/DeleteReplayButton.tsx
 #, fuzzy
@@ -56889,8 +57157,9 @@ msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can
 msgstr "La carte faite main « {mapTitle} » n’a ni départ ni objectif Sentier de la guerre, elle ne peut donc être jouée qu’en Conquête."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
+#, fuzzy
 msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
-msgstr ""
+msgstr "La carte faite main « {mapTitle} » a l’id « {mapId} », qu’une autre carte de votre liste utilise déjà, elle ne peut donc pas être ouverte. Supprimez cette autre carte dans Opérations, puis importez à nouveau ce code."
 
 #: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
@@ -56898,8 +57167,9 @@ msgid "The hand-made maps could not be listed, so none is offered here. {handmad
 msgstr "Les cartes faites main n’ont pas pu être listées, aucune n’est donc proposée ici. {handmadeError}"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#, fuzzy
 msgid "The hand-made maps could not be listed. {error}"
-msgstr ""
+msgstr "Les cartes faites main n’ont pas pu être listées. {error}"
 
 #: src/operations/pages/OperationsPage.tsx
 #, fuzzy
@@ -57666,8 +57936,9 @@ msgid "The lobby would not issue another one. The game carries on, but if the re
 msgstr "Le lobby a refusé d’en fournir un autre. La partie continue, mais si le relais doit se reconnecter, tout le monde sera déconnecté. Hébergez à nouveau dès que possible."
 
 #: src/conquest/mapEditor/problemWording.ts
+#, fuzzy
 msgid "The location \"{name}\" cannot be reached from the rest of the map. Join it to another location with the Link tool."
-msgstr ""
+msgstr "Le lieu « {name} » ne peut pas être atteint depuis le reste de la carte. Reliez-le à un autre lieu avec l’outil Liaison."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -57711,8 +57982,9 @@ msgstr "la carte"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "The map"
-msgstr ""
+msgstr "La carte"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -57720,8 +57992,9 @@ msgid "The map \"{savedTitle}\" is no longer installed."
 msgstr "La carte « {savedTitle} » n’est plus installée."
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#, fuzzy
 msgid "The map \"{title}\" could not be loaded."
-msgstr ""
+msgstr "La carte « {title} » n’a pas pu être chargée."
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -57729,8 +58002,9 @@ msgid "The map could not be drawn."
 msgstr "La carte n’a pas pu être dessinée."
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
+#, fuzzy
 msgid "The map could not be loaded."
-msgstr ""
+msgstr "La carte n’a pas pu être chargée."
 
 #: src/content/pages/components/PlayerNamedStarts.tsx
 #, fuzzy
@@ -57738,12 +58012,14 @@ msgid "The map could not be read, so its starts cannot be placed."
 msgstr "La carte n’a pas pu être lue, ses départs ne peuvent donc pas être placés."
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#, fuzzy
 msgid "The map could not be read."
-msgstr ""
+msgstr "La carte n’a pas pu être lue."
 
 #: src/conquest/pages/GalaxyPage.tsx
+#, fuzzy
 msgid "The map could not be regenerated. {reason}"
-msgstr ""
+msgstr "La carte n’a pas pu être régénérée. {reason}"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -57851,8 +58127,9 @@ msgid "The map was changed while the files were written, so it has its old size.
 msgstr ""
 
 #: src/conquest/handmade/library.ts
+#, fuzzy
 msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
-msgstr ""
+msgstr "La carte a été installée sous l’id « {id} » mais n’a pas pu être relue, et son retrait a échoué. Retirez-la dans Opérations. {detail}"
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
@@ -57865,8 +58142,9 @@ msgid "The map was not imported. Fix the following in the map folder, zip it aga
 msgstr "La carte n’a pas été importée. Corrigez ce qui suit dans le dossier de la carte, recompressez-le et importez le nouveau zip."
 
 #: src/conquest/mapEditor/NewMapForm.tsx
+#, fuzzy
 msgid "The map was not made. {reason}"
-msgstr ""
+msgstr "La carte n’a pas été créée. {reason}"
 
 #: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
@@ -58187,24 +58465,29 @@ msgid "The new account's password is copied, not set"
 msgstr "Le mot de passe du nouveau compte est copié, pas défini"
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy could not be removed ({reason}). You can delete it from the list."
-msgstr ""
+msgstr "La nouvelle copie de {title} est enregistrée avec votre progression. L’ancienne copie n’a pas pu être retirée ({reason}). Vous pouvez la supprimer dans la liste."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because a game started while the file was being imported."
-msgstr ""
+msgstr "La nouvelle copie de {title} est enregistrée avec votre progression. L’ancienne copie a été conservée, car une partie a démarré pendant l’importation du fichier."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because it changed while the file was being imported."
-msgstr ""
+msgstr "La nouvelle copie de {title} est enregistrée avec votre progression. L’ancienne copie a été conservée, car elle a changé pendant l’importation du fichier."
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the list of campaigns could not be read: {reason}"
-msgstr ""
+msgstr "La nouvelle copie de {title} est enregistrée avec votre progression. L’ancienne copie a été conservée, car la liste des campagnes n’a pas pu être lue : {reason}"
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "The new copy of {title} is saved with your progress. The old copy was kept because the new copy was not in the list of campaigns when it was read."
-msgstr ""
+msgstr "La nouvelle copie de {title} est enregistrée avec votre progression. L’ancienne copie a été conservée, car la nouvelle n’était pas dans la liste des campagnes au moment de la lecture."
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
@@ -58296,8 +58579,9 @@ msgstr "la seule copie du scénario « {scenarioName} », qui n’est plus dan
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "The opponents"
-msgstr ""
+msgstr "Les adversaires"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -58431,8 +58715,9 @@ msgid "The playback took too long and was stopped."
 msgstr "La lecture a pris trop de temps et a été arrêtée."
 
 #: src/conquest/mapEditor/FactionForm.tsx
+#, fuzzy
 msgid "The player can pick this faction"
-msgstr ""
+msgstr "Le joueur peut choisir cette faction"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -58512,8 +58797,9 @@ msgid "The province {who} cannot be reached from the rest of the map. Nothing to
 msgstr "La province {who} ne peut pas être atteinte depuis le reste de la carte. Rien ne la touche. Ajoutez un passage ou une route dans {MANIFEST_FILE}, ou peignez-la pour qu’elle touche une voisine."
 
 #: src/conquest/handmade/read.ts
+#, fuzzy
 msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
-msgstr ""
+msgstr "L’image des provinces « {file} » a trop de petits morceaux ou de bords irréguliers pour que coilbox puisse la lire. Peignez chaque province comme une seule zone plus grande au bord plus simple."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -58772,8 +59058,9 @@ msgid "The same seed always builds the same map."
 msgstr "La même graine construit toujours la même carte."
 
 #: src/runlite/setup/WarpathSetupFields.tsx
+#, fuzzy
 msgid "The same seed and options always build the same warpath."
-msgstr ""
+msgstr "La même graine et les mêmes options construisent toujours le même sentier de la guerre."
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -58876,8 +59163,9 @@ msgid "The script could not be run: {failure}"
 msgstr "Le script n’a pas pu être exécuté : {failure}"
 
 #: src/campaign/pages/components/ScriptWarningBadges.tsx
+#, fuzzy
 msgid "The script has lines without a start time, or out of order, so no captions will show over the voiceover."
-msgstr ""
+msgstr "Le script a des lignes sans heure de début, ou dans le désordre, aucun sous-titre ne s’affichera donc sur la voix off."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -59118,16 +59406,19 @@ msgid "the spool is version {found}, and this coilbox reads version {VERSION}"
 msgstr "le spool est en version {found}, et ce coilbox lit la version {VERSION}"
 
 #: src/conquest/mapEditor/problemWording.ts
+#, fuzzy
 msgid "The star \"{name}\" cannot be reached from the rest of the map. Join it to another star with the Link tool."
-msgstr ""
+msgstr "L’étoile « {name} » ne peut pas être atteinte depuis le reste de la carte. Reliez-la à une autre étoile avec l’outil Liaison."
 
 #: src/conquest/handmade/read.ts
+#, fuzzy
 msgid "The star {who} cannot be reached from the rest of the map. It is joined only to {joined}. Add a lane in {MANIFEST_FILE}."
-msgstr ""
+msgstr "L’étoile {who} ne peut pas être atteinte depuis le reste de la carte. Elle n’est reliée qu’à {joined}. Ajoutez un couloir dans {MANIFEST_FILE}."
 
 #: src/conquest/handmade/read.ts
+#, fuzzy
 msgid "The star {who} cannot be reached from the rest of the map. No lane joins it. Add a lane to it in {MANIFEST_FILE}."
-msgstr ""
+msgstr "L’étoile {who} ne peut pas être atteinte depuis le reste de la carte. Aucun couloir ne la relie. Ajoutez-lui un couloir dans {MANIFEST_FILE}."
 
 #: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
@@ -59349,8 +59640,9 @@ msgid "the unit"
 msgstr "l’unité"
 
 #: src/campaign/importCampaign.ts
+#, fuzzy
 msgid "the unit {name}"
-msgstr ""
+msgstr "l’unité {name}"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -59664,8 +59956,9 @@ msgid "The wreck's feature file there has been changed since coilbox wrote it, o
 msgstr "Le fichier d’élément de décor de l’épave à cet endroit a été modifié depuis que coilbox l’a écrit, ou coilbox ne l’a pas écrit, il n’a donc pas été touché."
 
 #: src/conquest/pages/components/PictureFields.tsx
+#, fuzzy
 msgid "Theatre"
-msgstr ""
+msgstr "Théâtre"
 
 #: src/conquest/mapStyle.ts
 #, fuzzy
@@ -60101,8 +60394,9 @@ msgid "This builder has nothing on its menu. Add a unit to give it one."
 msgstr "Ce constructeur n’a rien dans son menu. Ajoutez une unité pour lui en donner un."
 
 #: src/campaign/units.ts
+#, fuzzy
 msgid "This campaign has no copy of {unitNames}. Attach it again from the unit builder. A campaign that came with a game has to be exported again by its author."
-msgstr ""
+msgstr "Cette campagne n’a pas de copie de {unitNames}. Rattachez-la à nouveau depuis l’atelier d’unités. Une campagne fournie avec un jeu doit être exportée à nouveau par son auteur."
 
 #: src/campaign/pages/CampaignEditPage.tsx
 #, fuzzy
@@ -60115,12 +60409,14 @@ msgid "This campaign isn't installed."
 msgstr "Cette campagne n’est pas installée."
 
 #: src/campaign/pages/CampaignDetailPage.tsx
+#, fuzzy
 msgid "This campaign needs the map <0>{name}</0>, which is not installed. Import it on <1>Operations</1> to see it here."
-msgstr ""
+msgstr "Cette campagne a besoin de la carte <0>{name}</0>, qui n’est pas installée. Importez-la dans <1>Opérations</1> pour la voir ici."
 
 #: src/campaign/pages/CampaignEditPage.tsx
+#, fuzzy
 msgid "This campaign ships inside {game} and is read-only. Duplicate it to edit a copy."
-msgstr ""
+msgstr "Cette campagne est fournie dans {game} et est en lecture seule. Dupliquez-la pour en modifier une copie."
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -60261,8 +60557,9 @@ msgid "This compound part was made by a newer version of coilbox."
 msgstr "Cet élément composé a été créé par une version plus récente de coilbox."
 
 #: src/conquest/run.ts
+#, fuzzy
 msgid "This conquest is over, so the battle was not counted."
-msgstr ""
+msgstr "Cette conquête est terminée, la bataille n’a donc pas été comptée."
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -60380,8 +60677,9 @@ msgid "This file is not a coilbox style."
 msgstr "Ce fichier n’est pas un style Coilbox."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "This file is older than the copy you have."
-msgstr ""
+msgstr "Ce fichier est plus ancien que votre copie."
 
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
@@ -60748,8 +61046,9 @@ msgid "This map belongs to another account on the hub, so its name must change."
 msgstr ""
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "This map cannot be edited"
-msgstr ""
+msgstr "Cette carte ne peut pas être modifiée"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -60884,12 +61183,14 @@ msgid "This mission does not name an engine, so the newest one is offered."
 msgstr "Cette mission n’indique pas de moteur, le plus récent est donc proposé."
 
 #: src/campaign/run.ts
+#, fuzzy
 msgid "This mission has no game"
-msgstr ""
+msgstr "Cette mission n’a pas de jeu"
 
 #: src/campaign/run.ts
+#, fuzzy
 msgid "This mission has no game or map"
-msgstr ""
+msgstr "Cette mission n’a ni jeu ni carte"
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
@@ -60897,8 +61198,9 @@ msgid "This mission has no game set yet, so there is no archive to browse. Use t
 msgstr "Cette mission n’a pas encore de jeu, il n’y a donc pas d’archive à parcourir. Utilisez plutôt le sélecteur de fichiers."
 
 #: src/campaign/run.ts
+#, fuzzy
 msgid "This mission has no map"
-msgstr ""
+msgstr "Cette mission n’a pas de carte"
 
 #: src/scenario/moveIntoGame.ts
 #, fuzzy
@@ -60906,8 +61208,9 @@ msgid "This mission is not in a game coilbox can write to."
 msgstr "Cette mission n’est pas dans un jeu où coilbox peut écrire."
 
 #: src/campaign/pages/MissionBriefingPage.tsx
+#, fuzzy
 msgid "This mission is not released yet."
-msgstr ""
+msgstr "Cette mission n’est pas encore publiée."
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #, fuzzy
@@ -60945,8 +61248,9 @@ msgid "This mission ships inside {gameName}, which is packaged, so it cannot be 
 msgstr "Cette mission est fournie dans {gameName}, qui est empaqueté, elle ne peut donc pas être modifiée ici. Partagez-la pour en faire votre propre copie."
 
 #: src/campaign/pages/components/ScriptWarningBadges.tsx
+#, fuzzy
 msgid "This mission uses the Transmission layout but its script has no line with text, so its briefing is drawn as a Dossier."
-msgstr ""
+msgstr "Cette mission utilise la présentation Transmission mais aucune ligne de son script n’a de texte, son briefing est donc dessiné comme un Dossier."
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
@@ -61491,8 +61795,9 @@ msgid "This scenario has no game and map yet. Set it up from a preset first."
 msgstr "Ce scénario n’a pas encore de jeu ni de carte. Configurez-le d’abord depuis un préréglage."
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
+#, fuzzy
 msgid "This scenario has no game yet, so its units are drawn as boxes."
-msgstr ""
+msgstr "Ce scénario n’a pas encore de jeu, ses unités sont donc dessinées comme des boîtes."
 
 #: src/scenario/pages/components/LayoutPlacer.tsx
 #, fuzzy
@@ -61880,8 +62185,9 @@ msgid "This version cannot generate the job {name} at size {sized}, so a variant
 msgstr "Cette version ne peut pas générer le job {name} à la taille {sized}, une variante ne peut donc pas être créée."
 
 #: src/campaign/pages/CampaignDetailPage.tsx
+#, fuzzy
 msgid "This version of Coilbox cannot draw this campaign's map."
-msgstr ""
+msgstr "Cette version de Coilbox ne peut pas dessiner la carte de cette campagne."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -61894,8 +62200,9 @@ msgid "this warpath"
 msgstr "ce sentier de la guerre"
 
 #: src/runlite/runlite-run.ts
+#, fuzzy
 msgid "This warpath has moved on, so the battle was not counted."
-msgstr ""
+msgstr "Ce sentier de la guerre a continué depuis, la bataille n’a donc pas été comptée."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -62127,8 +62434,9 @@ msgid "Tips the body a little away from the shot each time a weapon fires, and e
 msgstr "Incline légèrement le corps à l’opposé du tir à chaque fois qu’une arme tire, puis le remet à niveau en douceur."
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Titanic"
-msgstr ""
+msgstr "Titanesque"
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -62383,8 +62691,9 @@ msgid "Tourney"
 msgstr "Tournoi"
 
 #: src/conquest/mapEditor/MapSettings.tsx
+#, fuzzy
 msgid "Towns"
-msgstr ""
+msgstr "Villes"
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #: src/workshop/pages/components/ProjectChecks.tsx
@@ -62496,8 +62805,9 @@ msgid "Trajectory choice"
 msgstr "Choix de trajectoire"
 
 #: src/campaign/pages/components/TranscriptDrawer.tsx
+#, fuzzy
 msgid "Transcript"
-msgstr ""
+msgstr "Transcription"
 
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
@@ -62506,8 +62816,9 @@ msgstr "Transformation"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Transmission"
-msgstr ""
+msgstr "Transmission"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -63341,8 +63652,9 @@ msgid "Undo ({mod} Z)"
 msgstr "Annuler ({mod} Z)"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
+#, fuzzy
 msgid "Undo ({mod}+Z)"
-msgstr ""
+msgstr "Annuler ({mod}+Z)"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -63480,8 +63792,9 @@ msgid "Unit builder guide"
 msgstr "Guide de l’atelier d’unités"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
+#, fuzzy
 msgid "Unit corpses and heaps"
-msgstr ""
+msgstr "Épaves et débris d’unités"
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
@@ -64264,8 +64577,9 @@ msgid "Update the mission runtime"
 msgstr "Mettre à jour le runtime de mission"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "Update this campaign?"
-msgstr ""
+msgstr "Mettre à jour cette campagne ?"
 
 #: src/play/pages/components/GameUpdateButton.tsx
 #, fuzzy
@@ -64482,8 +64796,9 @@ msgid "Use {suggestedName}"
 msgstr "Utiliser {suggestedName}"
 
 #: src/campaign/pages/components/CampaignMapSection.tsx
+#, fuzzy
 msgid "Use a hand-made map"
-msgstr ""
+msgstr "Utiliser une carte faite main"
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -64491,12 +64806,14 @@ msgid "Use a library weapon"
 msgstr "Utiliser une arme de la bibliothèque"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Use current time"
-msgstr ""
+msgstr "Utiliser la position actuelle"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
+#, fuzzy
 msgid "Use current time for line {n}"
-msgstr ""
+msgstr "Utiliser la position actuelle pour la ligne {n}"
 
 #: src/hub/pages/components/HubAddressField.tsx
 #, fuzzy
@@ -64525,8 +64842,9 @@ msgid "Use its script"
 msgstr "Utiliser son script"
 
 #: src/campaign/pages/components/MissionPresetButton.tsx
+#, fuzzy
 msgid "Use preset"
-msgstr ""
+msgstr "Utiliser un préréglage"
 
 #: src/lego/pages/components/WorthSection.tsx
 #, fuzzy
@@ -64602,8 +64920,9 @@ msgid "Use this {noun}"
 msgstr "Utiliser ce {noun}"
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
+#, fuzzy
 msgid "Use this map"
-msgstr ""
+msgstr "Utiliser cette carte"
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
@@ -64794,8 +65113,9 @@ msgid "Variety"
 msgstr "Variété"
 
 #: src/conquest/unlocks.ts
+#, fuzzy
 msgid "Vast"
-msgstr ""
+msgstr "Vaste"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -65042,8 +65362,9 @@ msgid "voiceover"
 msgstr "voix off"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
+#, fuzzy
 msgid "Voiceover script"
-msgstr ""
+msgstr "Script de la voix off"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 msgid "Void water"
@@ -65322,8 +65643,9 @@ msgid "Warpath ended"
 msgstr "Sentier de la guerre fini"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Warpath goal"
-msgstr ""
+msgstr "Objectif Sentier de la guerre"
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -65331,8 +65653,9 @@ msgid "Warpath in progress"
 msgstr "Sentier de la guerre en cours"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Warpath kind"
-msgstr ""
+msgstr "Type en Sentier de la guerre"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -65355,8 +65678,9 @@ msgid "Warpath run"
 msgstr "Sentier de la guerre"
 
 #: src/conquest/mapEditor/PlaySetup.tsx
+#, fuzzy
 msgid "Warpath start"
-msgstr ""
+msgstr "Départ Sentier de la guerre"
 
 #: src/lego/loadoutFamily.ts
 #, fuzzy
@@ -65382,8 +65706,9 @@ msgid "Watch anyway"
 msgstr "Regarder quand même"
 
 #: src/campaign/pages/components/BriefingFrame.tsx
+#, fuzzy
 msgid "Watch cutscene"
-msgstr ""
+msgstr "Regarder la cinématique"
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy
@@ -66381,8 +66706,9 @@ msgid "white dwarf"
 msgstr "naine blanche"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "White dwarf"
-msgstr ""
+msgstr "Naine blanche"
 
 #: src/lego/scriptMarks.ts
 #, fuzzy
@@ -66395,8 +66721,9 @@ msgid "white star"
 msgstr "étoile blanche"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "White star"
-msgstr ""
+msgstr "Étoile blanche"
 
 #: src/multiplayer/battles/OaPorts.tsx
 #, fuzzy
@@ -66804,8 +67131,9 @@ msgstr "Retirer l’invitation envoyée à {name}"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Withheld units"
-msgstr ""
+msgstr "Unités retenues"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -67294,8 +67622,9 @@ msgstr "x"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #. placeholder {0}: reading.x
 #. placeholder {1}: reading.z
@@ -67337,8 +67666,9 @@ msgstr "revenu x{income}"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/ModelPanel.tsx
+#, fuzzy
 msgid "Y"
-msgstr ""
+msgstr "Y"
 
 #: src/workshop/pages/components/UnitScatterPlot.tsx
 #, fuzzy
@@ -67371,8 +67701,9 @@ msgid "yellow star"
 msgstr "étoile jaune"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#, fuzzy
 msgid "Yellow star"
-msgstr ""
+msgstr "Étoile jaune"
 
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/pages/components/DescribeUnitForm.tsx
@@ -67419,8 +67750,9 @@ msgid "You already follow that pack."
 msgstr "Vous suivez déjà ce pack."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
+#, fuzzy
 msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
-msgstr ""
+msgstr "Vous avez déjà une conquête sur la carte faite main « {mapTitle} », et une carte ne contient qu’une conquête à la fois. Abandonnez cette conquête dans Opérations, puis importez à nouveau ce code."
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -67429,8 +67761,9 @@ msgid "You already have this login."
 msgstr "Vous avez déjà cet identifiant."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "You already have this version."
-msgstr ""
+msgstr "Vous avez déjà cette version."
 
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
@@ -67601,8 +67934,9 @@ msgid "You have already added a unit called {cloneKey}. Rename that one, or edit
 msgstr "Vous avez déjà ajouté une unité nommée {cloneKey}. Renommez-la, ou modifiez-la au lieu de copier à nouveau."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "You have changed this campaign since you imported it. Updating replaces your changes."
-msgstr ""
+msgstr "Vous avez modifié cette campagne depuis son importation. La mise à jour remplace vos modifications."
 
 #. placeholder {0}: requested.name
 #: src/multiplayer/chat/conversation.ts
@@ -67631,8 +67965,9 @@ msgid "You imported this before. Nothing of it is here now."
 msgstr "Vous l’avez déjà importé. Il n’en reste rien ici."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "You keep your progress."
-msgstr ""
+msgstr "Vous gardez votre progression."
 
 #: src/sound/events.ts
 #, fuzzy
@@ -67655,8 +67990,9 @@ msgid "You logged in to another server, so coilbox did not join battle {linkBatt
 msgstr "Vous vous êtes connecté à un autre serveur, coilbox n’a donc pas rejoint la partie {linkBattle} sur {linkAddress}. Rouvrez le lien pour la rejoindre."
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
+#, fuzzy
 msgid "You may have changed this campaign since you imported it. Updating replaces any changes."
-msgstr ""
+msgstr "Vous avez peut-être modifié cette campagne depuis son importation. La mise à jour remplace toute modification."
 
 #: src/hub/pages/components/AccountControl.tsx
 #, fuzzy
@@ -67674,8 +68010,9 @@ msgid "you only · unlocks units"
 msgstr "vous seul · débloque des unités"
 
 #: src/campaign/pages/components/BriefingFacts.tsx
+#, fuzzy
 msgid "You play {side}"
-msgstr ""
+msgstr "Vous jouez {side}"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68008,8 +68345,9 @@ msgstr "Votre vaisseau a lâché. Le sentier de la guerre est terminé."
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
+#, fuzzy
 msgid "Your side"
-msgstr ""
+msgstr "Votre camp"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -68168,10 +68506,12 @@ msgstr "Zoom"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "Zoom in"
-msgstr ""
+msgstr "Zoom avant"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "Zoom out"
-msgstr ""
+msgstr "Zoom arrière"
