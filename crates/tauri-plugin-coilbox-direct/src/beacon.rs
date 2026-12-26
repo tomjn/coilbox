@@ -154,6 +154,14 @@ pub fn decode(datagram: &[u8]) -> Option<Beacon> {
     serde_json::from_str(json).ok()
 }
 
+/// How many rooms are kept at once.
+///
+/// One for each machine a /24 has addresses for, which is the network a home
+/// router hands out: 256 addresses less the network's own and the broadcast one.
+/// A coilbox hosts one room at a time. A record can last as long as its sender
+/// asks for, so without a limit the list only grows.
+pub const MAX_ROOMS: usize = 254;
+
 /// Which announcement a room was heard through.
 ///
 /// Both describe the same room and are keyed by the same [`Beacon::id`], so this
@@ -280,7 +288,16 @@ impl Directory {
     ///
     /// The last address heard on a given source wins, which is the interface
     /// that most recently proved it can reach us.
-    pub fn record(&mut self, source: Source, beacon: Beacon, address: String, at: Instant) {
+    ///
+    /// Answers whether the room was taken in. Only a new one, with
+    /// [`MAX_ROOMS`] listed already, is not.
+    pub fn record(&mut self, source: Source, beacon: Beacon, address: String, at: Instant) -> bool {
+        if self.seen.len() >= MAX_ROOMS && !self.seen.contains_key(&beacon.id) {
+            self.drop_ended(at);
+            if self.seen.len() >= MAX_ROOMS {
+                return false;
+            }
+        }
         let heard = self.seen.entry(beacon.id.clone()).or_default();
         let told = Some(Told {
             beacon,
@@ -291,6 +308,15 @@ impl Directory {
             Source::Beacon => heard.beacon = told,
             Source::Mdns => heard.mdns = told,
         }
+        true
+    }
+
+    /// Drop the rooms neither announcement carries any more.
+    fn drop_ended(&mut self, now: Instant) {
+        self.seen.retain(|_, heard| {
+            heard.expire(now);
+            heard.best().is_some()
+        });
     }
 
     /// Drop one source's record of a room, because that source says it is gone.
@@ -308,16 +334,21 @@ impl Directory {
         }
     }
 
+    /// Drop every mDNS record, because nothing is listening for their end any
+    /// more. Rooms still carried by the beacon stay listed.
+    pub fn forget_mdns(&mut self) {
+        for heard in self.seen.values_mut() {
+            heard.mdns = None;
+        }
+    }
+
     /// The rooms still alive at `now`, dropping the ones neither announcement
     /// carries any more.
     ///
     /// Sorted by title so a list on screen does not reshuffle itself every time
     /// an announcement lands.
     pub fn list(&mut self, now: Instant, own_id: Option<&str>) -> Vec<LanRoom> {
-        self.seen.retain(|_, heard| {
-            heard.expire(now);
-            heard.best().is_some()
-        });
+        self.drop_ended(now);
         let mut rooms: Vec<LanRoom> = self
             .seen
             .values()
@@ -574,6 +605,34 @@ mod tests {
         let rooms = dir.list(start + Duration::from_secs(3600), None);
         assert_eq!(rooms.len(), 1);
         assert_eq!(rooms[0].sources, vec![Source::Mdns]);
+    }
+
+    /// Rooms already listed still update when the list is full, and a room that
+    /// has gone quiet does not hold a place.
+    #[test]
+    fn a_full_list_still_updates_the_rooms_in_it() {
+        let numbered = |n: usize| Beacon {
+            id: format!("id{n}"),
+            ..beacon()
+        };
+        let mut dir = Directory::default();
+        let start = Instant::now();
+        let address = || "192.168.0.5".to_string();
+        for n in 0..=MAX_ROOMS {
+            dir.record(Source::Beacon, numbered(n), address(), start);
+        }
+        let mut changed = numbered(0);
+        changed.players = 7;
+        dir.record(Source::Beacon, changed, address(), start);
+        let rooms = dir.list(start, None);
+        assert_eq!(rooms.len(), MAX_ROOMS);
+        assert!(rooms
+            .iter()
+            .any(|room| room.id == "id0" && room.players == 7));
+
+        let later = start + BEACON_EXPIRY;
+        dir.record(Source::Beacon, numbered(MAX_ROOMS), address(), later);
+        assert_eq!(dir.list(later, None).len(), 1);
     }
 
     /// A goodbye packet is what makes a room leave the list at once rather than

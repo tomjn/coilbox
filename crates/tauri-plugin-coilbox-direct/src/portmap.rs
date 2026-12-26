@@ -587,18 +587,19 @@ async fn map_one(
 
 /// What two failed attempts at one address say about it: PCP's, then NAT-PMP's.
 ///
-/// An answer to either is an answer. Only a timeout or a socket that failed says
-/// that nothing is there.
+/// An answer to either is an answer. A timeout, a socket that failed and a reply
+/// that is not valid in the protocol all say that no router answered.
 fn not_opened(pcp_said: &MappingFailure, nat_pmp_said: &natpmp::Failure) -> NotOpened {
     let pcp_silent = matches!(
         pcp_said,
-        MappingFailure::Pcp(pcp::Failure::Timeout | pcp::Failure::Socket(_))
-            | MappingFailure::NatPmp(natpmp::Failure::Timeout | natpmp::Failure::Socket(_))
-    );
-    let nat_pmp_silent = matches!(
-        nat_pmp_said,
-        natpmp::Failure::Timeout | natpmp::Failure::Socket(_)
-    );
+        MappingFailure::Pcp(
+            pcp::Failure::Timeout
+                | pcp::Failure::Socket(_)
+                | pcp::Failure::InvalidResponse(_)
+                | pcp::Failure::Nonce
+        )
+    ) || matches!(pcp_said, MappingFailure::NatPmp(said) if nat_pmp_unanswered(said));
+    let nat_pmp_silent = nat_pmp_unanswered(nat_pmp_said);
     // Two protocols both reporting a timeout reads like two separate failures
     // and is one, so one sentence says it.
     let said = if timed_out(pcp_said) && matches!(nat_pmp_said, natpmp::Failure::Timeout) {
@@ -611,6 +612,13 @@ fn not_opened(pcp_said: &MappingFailure, nat_pmp_said: &natpmp::Failure) -> NotO
     } else {
         NotOpened::Refused(said)
     }
+}
+
+fn nat_pmp_unanswered(said: &natpmp::Failure) -> bool {
+    matches!(
+        said,
+        natpmp::Failure::Timeout | natpmp::Failure::Socket(_) | natpmp::Failure::InvalidResponse(_)
+    )
 }
 
 /// Whether a combined attempt got no answer in time.
@@ -870,7 +878,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_timeout_or_a_failed_socket_counts_as_no_answer() {
+    fn only_an_answer_the_protocol_allows_counts_as_one() {
         let socket = || std::io::Error::from(std::io::ErrorKind::ConnectionRefused);
         let unanswered = |pcp, nat_pmp| {
             matches!(
@@ -882,6 +890,15 @@ mod tests {
         assert!(unanswered(
             pcp::Failure::Socket(socket()),
             natpmp::Failure::Socket(socket())
+        ));
+        // A malformed answer is not one from a router that speaks either.
+        assert!(unanswered(
+            pcp::Failure::Nonce,
+            natpmp::Failure::InvalidResponse(natpmp::InvalidResponseKind::IncorrectByteCount(3))
+        ));
+        assert!(unanswered(
+            pcp::Failure::InvalidResponse(pcp::InvalidResponseKind::UnknownVersion(9)),
+            natpmp::Failure::Timeout
         ));
         // Either protocol answering is an answer.
         assert!(!unanswered(
