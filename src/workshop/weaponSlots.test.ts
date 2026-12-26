@@ -347,6 +347,41 @@ describe("a slot firing a library weapon (issue #2640)", () => {
     expect(view.shown).toBe(rowsOf(view.groups[0]).length + 2);
   });
 
+  const linkedTo = (field: string, own = weapon) =>
+    weaponSlotView(
+      laser,
+      {},
+      "armcom",
+      "relevant",
+      "Commander",
+      0,
+      { weapon: own, mounts: 1 },
+      field,
+    );
+
+  it("lands a link to the weapon it replaced on its own field", () => {
+    const view = linkedTo("weapondefs.armcomlaser.RANGE");
+    const paths = rowsOf(view.library).map((r) => r.path);
+    expect(paths.toSorted()).toEqual(["damage.default", "range"]);
+    expect(view.linked).toBe("range");
+    // A field that the library weapon leaves unset is drawn, to be set.
+    const unset = linkedTo("weapondefs.armcomlaser.reloadtime");
+    expect(unset.linked).toBe("reloadtime");
+    expect(rowsOf(unset.library).map((r) => r.path)).toContain("reloadtime");
+  });
+
+  it("adds no row to it for a link to the mount or to another weapon", () => {
+    for (const field of [
+      "weapons.0.onlytargetcategory",
+      "weapondefs.arm_disintegrator.range",
+      "health",
+    ]) {
+      const view = linkedTo(field);
+      expect(rowsOf(view.library)).toHaveLength(2);
+      expect(view.linked).toBeUndefined();
+    }
+  });
+
   it("keeps an edit on screen for a field the copy never declared", () => {
     const { group, relevant } = libraryWeaponGroup(
       { ...weapon, changes: { reloadtime: 2 } },

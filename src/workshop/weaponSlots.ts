@@ -396,6 +396,9 @@ export interface WeaponSlotView {
   /** The library weapon the slot fires instead of the game's, when the
    *  project equipped one (issue #2640). */
   library?: RenderedGroup;
+  /** The library weapon's own path for the field a link named, which the link
+   *  spells as the unit's own definition does (issue #6794). */
+  linked?: string;
   /** How many fields are drawn. */
   shown: number;
   /** How many the "all" view would add. */
@@ -436,12 +439,10 @@ function mergeLeaves(...lists: (readonly string[])[]): string[] {
  * The leaf under `prefix` a field path names, for a link that named it (issue
  * #3118: the command palette's own "zeus range" must land in the field even
  * with Relevant filtering the weapon definition down). A path with no
- * matching prefix names nothing under it here, and an empty `prefix` is a
- * library weapon's own paths, which already are bare leaves.
+ * matching prefix names nothing under it here.
  */
 function leafUnder(path: string | undefined, prefix: string): string[] {
   if (!path) return [];
-  if (!prefix) return [path];
   const marker = `${prefix.toLowerCase()}.`;
   return path.toLowerCase().startsWith(marker)
     ? [path.slice(prefix.length + 1)]
@@ -710,7 +711,8 @@ export function libraryWeaponGroup(
   weapon: LibraryWeapon,
   view: FieldView,
   note: string,
-  linkedField?: string,
+  /** A field to draw whatever `view` says, by its path on the weapon. */
+  linked: readonly string[] = [],
 ): { group: RenderedGroup; relevant: number; all: number } {
   const { sections, relevant, all } = definitionSections(
     weapon.def,
@@ -719,7 +721,7 @@ export function libraryWeaponGroup(
     view,
     true,
     undefined,
-    leafUnder(linkedField, ""),
+    linked,
   );
   const weaponKey = weapon.key;
   return {
@@ -755,8 +757,9 @@ export function weaponSlotView(
   mountedBy = 0,
   equipped?: { weapon: LibraryWeapon; mounts: number },
   /** A field a link named (issue #3118), drawn whether Relevant would
-   *  otherwise hide it or not. Matched against the mount, the definition and
-   *  a library weapon in turn, whichever one the path is actually under. */
+   *  otherwise hide it or not. Matched against the mount and the definition,
+   *  whichever one the path is actually under. A library weapon draws its own
+   *  field of that name in the definition's place. */
   linkedField?: string,
 ): WeaponSlotView {
   const mount = slotGroup(slot, overrides, unitKey, view, linkedField);
@@ -771,17 +774,25 @@ export function weaponSlotView(
       note = t`What the weapon does. ${unitName} carries it as its own, out of the project's weapon library. A change here is a change to the library weapon, ${reach}.`;
     } else
       note = t`What the weapon does. ${unitName} carries it as its own, out of the project's weapon library. A change here is a change to the library weapon.`;
+    const { definition } = slot;
+    const [leaf] =
+      definition.kind === "own" ? leafUnder(linkedField, definition.path) : [];
     const library = libraryWeaponGroup(
       equipped.weapon,
       view,
       note,
-      linkedField,
+      leaf === undefined ? [] : [leaf],
     );
+    // The library weapon can spell the field another way.
+    const linked = library.group.sections
+      .flatMap((section) => section.rows)
+      .find((row) => row.path.toLowerCase() === leaf?.toLowerCase())?.path;
     const relevant = mount.relevant + library.relevant;
     const all = mount.all + library.all;
     return {
       groups: [mount.group],
       library: library.group,
+      linked,
       shown: view === "all" ? all : relevant,
       hidden: all - relevant,
     };
