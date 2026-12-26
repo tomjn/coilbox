@@ -326,6 +326,24 @@ describe("auto-rejoin after a dropped connection", () => {
     expect(joinKeyFor(BAR_KEY, BATTLE_ID)).toBeNull();
   });
 
+  it("goes back to the battle when Reconnect all replaces a waiting retry", async () => {
+    await inBattleJoinedWith(SECRET_KEY);
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+
+    await act(async () => {
+      await store.reconnectAll([
+        {
+          account: { id: "a", serverId: BAR.id, username: "AF_" },
+          server: BAR,
+        },
+      ]);
+    });
+    await ready();
+
+    expect(wire.joinCalls).toHaveLength(1);
+    expect(lastJoin()).toMatchObject({ id: BATTLE_ID, key: SECRET_KEY });
+  });
+
   it("keeps the key while a reconnect is still pending", async () => {
     await inBattleJoinedWith(SECRET_KEY);
 
