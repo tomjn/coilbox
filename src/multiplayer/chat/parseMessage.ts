@@ -44,12 +44,14 @@ function parseCommand(text: string): Inline[] {
   return parseFences(text);
 }
 
+const FENCE = "```";
+
 /**
  * Fenced code blocks. Must run before everything else: the inline-code pass
  * would otherwise match from a fence's third backtick and emit a bogus code span
  * bracketed by stray literal backticks.
  *
- * Non-greedy, so consecutive fences don't swallow the prose between them. An
+ * A fence ends at the next one, so consecutive fences don't swallow the prose between them. An
  * unterminated fence matches nothing and falls through as literal text, the same
  * as an unclosed inline backtick does. A fence inside a `>` quote is not a case
  * we handle: the quote pass runs below this one and never sees the fence.
@@ -57,20 +59,24 @@ function parseCommand(text: string): Inline[] {
 function parseFences(text: string, midLine = false): Inline[] {
   const out: Inline[] = [];
   let last = 0;
-  for (const m of text.matchAll(/```(\w*)\n?([\s\S]*?)```/g)) {
-    if (m.index > last) {
-      out.push(
-        ...parseBlocks(text.slice(last, m.index), midLine && last === 0),
-      );
+  for (;;) {
+    const open = text.indexOf(FENCE, last);
+    if (open === -1) break;
+    const close = text.indexOf(FENCE, open + FENCE.length);
+    if (close === -1) break;
+    if (open > last) {
+      out.push(...parseBlocks(text.slice(last, open), midLine && last === 0));
     }
+    const inside = text.slice(open + FENCE.length, close);
+    const lang = /^\w*/.exec(inside)?.[0] ?? "";
     out.push({
       type: "codeblock",
       // The newline before the closing fence is the fence's, not the code's -
       // keeping it would render a trailing blank line inside the block.
-      value: m[2].replace(/\n$/, ""),
-      ...(m[1] ? { lang: m[1] } : {}),
+      value: inside.slice(lang.length).replace(/^\n/, "").replace(/\n$/, ""),
+      ...(lang ? { lang } : {}),
     });
-    last = m.index + m[0].length;
+    last = close + FENCE.length;
   }
   if (last < text.length) {
     out.push(...parseBlocks(text.slice(last), midLine && last === 0));

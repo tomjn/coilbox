@@ -126,7 +126,7 @@ function wrapSelection(
 ): FormatResult {
   const selected = value.slice(start, end);
   const lead = /^\s*/.exec(selected)?.[0].length ?? 0;
-  const trail = /\s*$/.exec(selected)?.[0].length ?? 0;
+  const trail = selected.length - selected.trimEnd().length;
   const from = start + lead;
   const to = selected.trim() === "" ? from : end - trail;
 

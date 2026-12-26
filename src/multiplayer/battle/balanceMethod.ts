@@ -66,15 +66,16 @@ export function balanceBackend({
 /** The account Teiserver answers `!balancealgorithm` and `$status` from. */
 const TEISERVER_COORDINATOR = "Coordinator";
 
-/** Each pattern's first group is the value. A preset has no group: applying one
+/** Each pattern's first group is the value. None holds two `.*` or a `.*` that
+ * can start in several places, since either is slow on a long line. A preset has no group: applying one
  * can change `balanceMode` without saying to what. */
 const ANSWERS: Record<BalanceBackend, RegExp[]> = {
   spads: [
     // The `balanceMode` row of `!list settings`.
     /^balanceMode\s+(\S+)/,
-    /^(?:\* )?Global setting changed (?:by .+ )?\(balanceMode=(.*)\)$/,
+    /^(?:\* )?Global setting changed (?:by .+ )?\(balanceMode=([^()]*)\)$/,
     /^(?:\* )?(?:Reb|B)alancing according to current balance mode: ([^\s(]+)/,
-    /^(?:\* )?(?:Hosting preset|Preset) ".*" \(.*\) applied by /,
+    /^(?:\* )?(?:Hosting preset|Preset) ".*\) applied by /,
   ],
   teiserver: [
     /^Balance algorithm set to (\S+)$/,

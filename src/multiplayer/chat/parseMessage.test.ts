@@ -79,6 +79,20 @@ describe("parseMessage", () => {
     ]);
   });
 
+  it("reads the shortest and oddest fences", () => {
+    expect(parseMessage("```x```")).toEqual([
+      { type: "codeblock", value: "", lang: "x" },
+    ]);
+    expect(parseMessage("``````")).toEqual([{ type: "codeblock", value: "" }]);
+    expect(parseMessage("````x```")).toEqual([
+      { type: "codeblock", value: "`x" },
+    ]);
+    expect(parseMessage("```a b```c```")).toEqual([
+      { type: "codeblock", value: " b", lang: "a" },
+      { type: "text", value: "c```" },
+    ]);
+  });
+
   it("parses inline code alongside a fence", () => {
     expect(parseMessage("run `x` in\n```\ny\n```")).toEqual([
       { type: "text", value: "run " },
