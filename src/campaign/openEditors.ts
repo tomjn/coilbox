@@ -29,11 +29,24 @@ export interface MissionImport {
 
 type Editor = (change: CampaignChange) => Promise<void>;
 
+/** The page that has each campaign open. */
 const editors = new Map<string, Editor>();
+/** Waits for the writes of the last page that had each campaign open. */
+const written = new Map<string, () => Promise<void> | undefined>();
+/** The changes to each campaign that no page has open, one after another. */
+const queues = new Map<string, Promise<void>>();
 
-/** Take the changes to one campaign, until the returned function is called. */
-export function openEditor(id: string, editor: Editor): () => void {
+/**
+ * Take the changes to one campaign, until the returned function is called.
+ * `settled` resolves once the writes the page has asked for have finished.
+ */
+export function openEditor(
+  id: string,
+  editor: Editor,
+  settled: () => Promise<void> | undefined,
+): () => void {
   editors.set(id, editor);
+  written.set(id, settled);
   return () => {
     if (editors.get(id) === editor) editors.delete(id);
   };
@@ -41,33 +54,51 @@ export function openEditor(id: string, editor: Editor): () => void {
 
 /**
  * Change a campaign through the page that has it open, or on disk when none
- * does. `written` resolves once the caller's own writes have finished, so the
- * document read back holds them. A campaign deleted since stays deleted.
+ * does. `base` is the campaign as the caller last had it, which says what file
+ * the change brings when the campaign has been deleted since.
  */
 export async function changeCampaign(
   id: string,
   change: CampaignChange,
-  written: () => Promise<void> | undefined,
+  base: Campaign,
 ): Promise<void> {
   const editor = editors.get(id);
   if (editor) return editor(change);
-  try {
-    await written();
-    const stored = (await refreshCampaigns()).find(
-      (l) => l.source === "local" && l.campaign.id === id,
-    )?.campaign;
-    const reopened = editors.get(id);
-    if (reopened) return reopened(change);
-    if (!stored) return;
-    const next = {
-      ...change.apply(stored),
-      updatedAt: new Date().toISOString(),
-    };
-    await campaignSave({ id, json: JSON.stringify(next) });
-    await deleteDroppedMedia(id, stored, next);
-    await refreshCampaigns();
-  } catch (e) {
-    // There is no page left to show this on. The file stays on disk.
-    console.error("could not store a finished import", id, e);
+  // Each change reads the document that the one before it wrote.
+  const queue = (queues.get(id) ?? Promise.resolve())
+    .then(() => changeOnDisk(id, change, base))
+    .catch((e) => {
+      // There is no page left to show this on. The files stay on disk.
+      console.error("could not store a change to a closed campaign", id, e);
+    });
+  queues.set(id, queue);
+  await queue;
+  if (queues.get(id) === queue) queues.delete(id);
+}
+
+/** Change a campaign that no page has open, unless one opens meanwhile. */
+async function changeOnDisk(
+  id: string,
+  change: CampaignChange,
+  base: Campaign,
+): Promise<void> {
+  await written.get(id)?.();
+  const stored = (await refreshCampaigns()).find(
+    (l) => l.source === "local" && l.campaign.id === id,
+  )?.campaign;
+  const opened = editors.get(id);
+  if (opened) return opened(change);
+  if (!stored) {
+    // Deleted since, so nothing will name the file this brings.
+    await deleteDroppedMedia(id, change.apply(base), base);
+    return;
   }
+  const next = { ...change.apply(stored), updatedAt: new Date().toISOString() };
+  await campaignSave({ id, json: JSON.stringify(next) });
+  await refreshCampaigns();
+  // A page that opened during the write may hold the document from before it.
+  // It takes the change too, and deletes what that drops itself.
+  const reopened = editors.get(id);
+  if (reopened) return reopened(change);
+  await deleteDroppedMedia(id, stored, next);
 }

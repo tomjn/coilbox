@@ -85,7 +85,14 @@ vi.mock("../bindings", async () => ({
   campaignSave,
   campaignMediaDelete,
 }));
-vi.mock("../campaigns", () => ({ useCampaigns, refreshCampaigns }));
+const { getCachedCampaign } = vi.hoisted(() => ({
+  getCachedCampaign: vi.fn((_id: string): unknown => undefined),
+}));
+vi.mock("../campaigns", () => ({
+  useCampaigns,
+  refreshCampaigns,
+  getCachedCampaign,
+}));
 // What the scenario builder holds, which is the other half of every staleness
 // question this page asks.
 vi.mock("@/scenario/scenarios", () => ({ useScenarios }));
@@ -1464,7 +1471,7 @@ describe("an import that ends after the campaign was edited", () => {
     expect(saved().cast?.[0].portrait).toEqual(file("face.png"));
   });
 
-  it("does not bring back a campaign deleted since", async () => {
+  it("does not bring back a campaign deleted since, and leaves no file behind", async () => {
     show([mission()], [], { cast: [{ id: "s1", name: "Kerr" }] });
     const finish = pickers.get("Portrait");
     cleanup();
@@ -1473,6 +1480,130 @@ describe("an import that ends after the campaign was edited", () => {
     await settle();
 
     expect(campaignSave).not.toHaveBeenCalled();
+    expect(deleted()).toEqual(["face.png"]);
+  });
+
+  /** Two speakers, so that two portraits can be imported at once. */
+  const cast = [
+    { id: "s1", name: "Kerr", portrait: file("old.png") },
+    { id: "s2", name: "Voss" },
+  ];
+  const portraits = () =>
+    (saved().cast ?? []).map((m) =>
+      m.portrait?.kind === "file" ? m.portrait.file : undefined,
+    );
+  /** The portrait picker of each speaker, in the order they are listed. */
+  function portraitPickers() {
+    const seen: ((ref: { kind: "file"; file: string }) => void)[] = [];
+    const set = vi.spyOn(pickers, "set").mockImplementation((label, change) => {
+      if (label === "Portrait") seen.push(change);
+      return pickers;
+    });
+    show([mission()], [], { cast });
+    set.mockRestore();
+    return seen.slice(-2);
+  }
+
+  for (const [from, slot] of [
+    ["preset", "From preset"],
+    ["scenario", "From scenario"],
+  ] as const) {
+    it(`keeps the cover when it ends with the ${from} picker open`, async () => {
+      show([mission()], [], { cover: file("old-cover.jpg") });
+      if (!pickers.has("Cover") || !screen.queryByText("Cover picker")) {
+        fireEvent.click(screen.getByRole("button", { name: /^Presentation/ }));
+      }
+      const finish = pickers.get("Cover");
+      fireEvent.click(screen.getAllByRole("button", { name: slot })[0]);
+      const { onPick } = drawerOpen.mock.calls[0][0].content.props;
+
+      finish?.(file("cover.jpg"));
+      await settle();
+      onPick(
+        from === "scenario" ? source : { name: "Quick game", ...source.setup },
+      );
+      await settle();
+
+      expect(saved().missions).toHaveLength(2);
+      expect(saved().cover).toEqual(file("cover.jpg"));
+      expect(deleted()).toEqual(["old-cover.jpg"]);
+    });
+  }
+
+  it("keeps both of two that end together with the page closed", async () => {
+    const [kerr, voss] = portraitPickers();
+    readBack(campaign([mission()], { cast }));
+    cleanup();
+
+    kerr(file("kerr.png"));
+    voss(file("voss.png"));
+    await settle();
+
+    expect(portraits()).toEqual(["kerr.png", "voss.png"]);
+    expect(deleted()).toEqual(["old.png"]);
+  });
+
+  it("reaches a page that opens while it is being written", async () => {
+    const [kerr] = portraitPickers();
+    readBack(campaign([mission()], { cast }));
+    cleanup();
+    const { release } = twoWrites(1);
+
+    kerr(file("kerr.png"));
+    await settle();
+    show([mission()], [], { cast });
+    expect(deleted()).toEqual([]);
+    release();
+    await settle();
+
+    fireEvent.change(titleBox(), { target: { value: "Landfall II" } });
+    fireEvent.blur(titleBox());
+    await settle();
+    expect(saved().title).toBe("Landfall II");
+    expect(portraits()).toEqual(["kerr.png", undefined]);
+    expect(deleted()).toEqual(["old.png"]);
+  });
+
+  it("is in a page that opens just after it was written, from the newest list", async () => {
+    const renewed = campaign([mission()], {
+      cast: [{ ...cast[0], portrait: file("kerr.png") }],
+    });
+    getCachedCampaign.mockReturnValueOnce({
+      campaign: renewed,
+      source: "local",
+    });
+    show([mission()], [], { cast });
+
+    fireEvent.change(titleBox(), { target: { value: "Landfall II" } });
+    fireEvent.blur(titleBox());
+    await settle();
+
+    expect(portraits()).toEqual(["kerr.png"]);
+  });
+
+  it("waits for the last page that had the campaign open", async () => {
+    const [kerr] = portraitPickers();
+    cleanup();
+    show([mission()], [], { cast });
+    const { onDisk, release } = twoWrites(1);
+    // The disk holds a write only once it has landed.
+    refreshCampaigns.mockImplementation((async () => [
+      {
+        campaign: onDisk.at(-1) ?? campaign([mission()], { cast }),
+        source: "local",
+      },
+    ]) as unknown as () => Promise<never[]>);
+    fireEvent.change(titleBox(), { target: { value: "Landfall II" } });
+    fireEvent.blur(titleBox());
+    cleanup();
+
+    kerr(file("kerr.png"));
+    await settle();
+    release();
+    await settle();
+
+    expect(onDisk.at(-1)?.title).toBe("Landfall II");
+    expect(onDisk.at(-1)?.cast?.[0].portrait).toEqual(file("kerr.png"));
   });
 });
 
