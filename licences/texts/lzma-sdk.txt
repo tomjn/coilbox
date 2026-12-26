@@ -1,0 +1,2 @@
+/* 7zTypes.h -- Basic types
+2022-04-01 : Igor Pavlov : Public domain */

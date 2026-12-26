@@ -257,6 +257,14 @@ jobs:
         run: cargo fmt --all --check
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
+      # Exact semver keeps setup-bun off api.github.com (see release.yml).
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      # A crate without a licence text would otherwise stop the next release
+      # build, which makes the list. Cargo downloads the macOS and Windows crates.
+      - name: Every crate has a licence text
+        run: bun scripts/licences/check.mjs
 
   # Clippy compiles the #[cfg(test)] modules but never runs them, so a wrong
   # Rust test would otherwise pass forever. The setup steps match rust-lint's,
