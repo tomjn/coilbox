@@ -3041,11 +3041,6 @@ msgstr ""
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
 msgstr "{edited, plural, one {Η ενημέρωση επαναφέρει # επεξεργασμένο τμήμα.} other {Η ενημέρωση επαναφέρει # επεξεργασμένα τμήματα.}}"
 
-#: src/workshop/pages/components/UnitList.tsx
-#, fuzzy
-msgid "{edits, plural, one {# field changed} other {# fields changed}}"
-msgstr "{edits, plural, one {# πεδίο άλλαξε} other {# πεδία άλλαξαν}}"
-
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
 msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
@@ -3255,6 +3250,7 @@ msgstr "{fieldCount, plural, one {Το {gameName} δεν έχει πια μον�
 msgid "{fieldCount, plural, one {# field you set on {unit}} other {# fields you set on {unit}}}"
 msgstr "{fieldCount, plural, one {# πεδίο που ορίσατε στο {unit}} other {# πεδία που ορίσατε στο {unit}}}"
 
+#: src/workshop/pages/components/UnitList.tsx
 #: src/workshop/project.ts
 #, fuzzy
 msgid "{fields, plural, one {# change} other {# changes}}"

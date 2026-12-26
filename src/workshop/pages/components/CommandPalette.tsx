@@ -42,6 +42,8 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import type { UnitClones } from "../../clones";
+import type { UnitDerivedStats } from "../../derivedStats";
 import type { UnitOverrides } from "../../overrides";
 import {
   PROJECT_SECTIONS,
@@ -49,8 +51,14 @@ import {
   referencePath,
   sectionPath,
 } from "../../routes";
-import { evaluateUnitQuery, parseUnitQuery } from "../../searchQuery";
+import {
+  evaluateUnitQuery,
+  type ParsedQuery,
+  parseUnitQuery,
+} from "../../searchQuery";
 import { unitFieldView } from "../../unitSections";
+import { derivedStatsLookup } from "../../unitWeapons";
+import type { EquippedWeapons, WeaponLibrary } from "../../weaponLibrary";
 import { weaponSlots, weaponSlotView } from "../../weaponSlots";
 
 /** One field found under a unit, for the "Fields" group. */
@@ -112,6 +120,8 @@ interface PaletteContext {
   weaponDefs: Record<string, Record<string, unknown>>;
   nameOf: (key: string, def: Record<string, unknown> | undefined) => string;
   currentUnitKey: string;
+  /** A unit's worked-out numbers, such as DPS, as the project has it now. */
+  derivedOf: (key: string) => UnitDerivedStats;
 }
 
 /**
@@ -173,6 +183,21 @@ function buildResults(
     return built;
   };
 
+  // Read with the project's own edits on the unit, the way the unit list
+  // searches (issue #6851).
+  const matches = (
+    parsed: ParsedQuery,
+    key: string,
+    def: Record<string, unknown>,
+  ) =>
+    evaluateUnitQuery(parsed, {
+      key,
+      name: ctx.nameOf(key, def),
+      def,
+      overrides: ctx.overrides[key],
+      derived: () => ctx.derivedOf(key),
+    });
+
   if (!trimmed) {
     for (const section of PROJECT_SECTIONS)
       push(
@@ -204,13 +229,7 @@ function buildResults(
   const wholeQuery = parseUnitQuery(trimmed);
   if (wholeQuery.ok) {
     for (const [key, def] of Object.entries(ctx.units)) {
-      if (
-        evaluateUnitQuery(wholeQuery.query, {
-          key,
-          name: ctx.nameOf(key, def),
-          def,
-        })
-      )
+      if (matches(wholeQuery.query, key, def))
         push({ kind: "unit", key, label: ctx.nameOf(key, def) }, `u:${key}`);
     }
   }
@@ -225,13 +244,7 @@ function buildResults(
     const parsedUnit = parseUnitQuery(unitPart);
     if (!parsedUnit.ok) continue;
     const matchedUnits = Object.entries(ctx.units)
-      .filter(([key, def]) =>
-        evaluateUnitQuery(parsedUnit.query, {
-          key,
-          name: ctx.nameOf(key, def),
-          def,
-        }),
-      )
+      .filter(([key, def]) => matches(parsedUnit.query, key, def))
       .slice(0, MAX_UNITS_PER_SPLIT);
     if (matchedUnits.length === 0) continue;
     let foundAny = false;
@@ -269,6 +282,9 @@ export function CommandPalette({
   units,
   overrides,
   weaponDefs,
+  library,
+  equipped,
+  clones,
   nameOf,
   currentUnitKey,
   onRequestTest,
@@ -279,6 +295,9 @@ export function CommandPalette({
   units: Record<string, Record<string, unknown>>;
   overrides: UnitOverrides;
   weaponDefs: Record<string, Record<string, unknown>>;
+  library: WeaponLibrary;
+  equipped: EquippedWeapons;
+  clones: UnitClones;
   nameOf: (key: string, def: Record<string, unknown> | undefined) => string;
   currentUnitKey: string;
   /** Run the Test action (issue #3118): the palette itself has no drawer of
@@ -292,8 +311,31 @@ export function CommandPalette({
   const fieldCache = useRef(new Map<string, FieldHit[]>());
 
   const ctx: PaletteContext = useMemo(
-    () => ({ units, overrides, weaponDefs, nameOf, currentUnitKey }),
-    [units, overrides, weaponDefs, nameOf, currentUnitKey],
+    () => ({
+      units,
+      overrides,
+      weaponDefs,
+      nameOf,
+      currentUnitKey,
+      derivedOf: derivedStatsLookup({
+        units,
+        overrides,
+        weaponDefs,
+        library,
+        equipped,
+        clones,
+      }),
+    }),
+    [
+      units,
+      overrides,
+      weaponDefs,
+      library,
+      equipped,
+      clones,
+      nameOf,
+      currentUnitKey,
+    ],
   );
   const results = useMemo(
     () => buildResults(query, ctx, fieldCache.current),

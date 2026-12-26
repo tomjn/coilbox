@@ -1228,9 +1228,7 @@ describe("UnitPage", () => {
       const row = screen
         .getAllByRole("button")
         .find((b) => b.textContent?.includes("armaak"));
-      expect(
-        within(row as HTMLElement).getByTitle("1 field changed"),
-      ).toBeTruthy();
+      expect(within(row as HTMLElement).getByTitle("1 change")).toBeTruthy();
 
       fireEvent.click(screen.getByText(/Reset 1 change/));
       expect(nameBox().value).toBe("Archangel");
@@ -1332,9 +1330,7 @@ describe("UnitPage", () => {
     const row = screen
       .getAllByRole("button")
       .find((b) => b.textContent?.includes("armcom"));
-    expect(
-      within(row as HTMLElement).getByTitle("1 field changed"),
-    ).toBeTruthy();
+    expect(within(row as HTMLElement).getByTitle("1 change")).toBeTruthy();
   });
 
   /**
