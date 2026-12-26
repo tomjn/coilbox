@@ -37,6 +37,7 @@ import {
 import {
   comboLabel,
   isMac,
+  type KeyCombo,
   SHORTCUTS,
   type ShortcutGroup,
 } from "../../shortcuts";
@@ -82,6 +83,19 @@ function presetLabel(preset: NavigationPreset): string {
   return t`Coilbox`;
 }
 
+/** Why a shortcut cannot take these combos, or null when it can. */
+function clashText(id: string, combos: KeyCombo[], mac: boolean) {
+  const shortcuts = applyOverrides(SHORTCUTS, getShortcutOverrides());
+  for (const combo of combos) {
+    const clash = findConflict(shortcuts, id, combo);
+    if (!clash) continue;
+    const used = comboLabel(combo, mac);
+    const name = clash.description;
+    return t`${used} is already used to: ${name}`;
+  }
+  return null;
+}
+
 const PRESETS: NavigationPreset[] = ["coilbox", "blender", "3dsmax"];
 
 export function ShortcutSheet({
@@ -96,7 +110,10 @@ export function ShortcutSheet({
   const overrides = useShortcutOverrides();
   const shortcuts = applyOverrides(SHORTCUTS, overrides);
   const [capturingId, setCapturingId] = useState<string | null>(null);
-  const [refusal, setRefusal] = useState<string | null>(null);
+  /** Why the last change or reset was refused, and the row it was for. */
+  const [refusal, setRefusal] = useState<{ id: string; text: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!open) {
@@ -119,18 +136,12 @@ export function ShortcutSheet({
       }
       const captured = captureKey(event);
       if (captured.kind === "modifier") {
-        setRefusal(t`Press a key together with the modifier`);
+        setRefusal({ id, text: t`Press a key together with the modifier` });
         return;
       }
-      const clash = findConflict(
-        applyOverrides(SHORTCUTS, getShortcutOverrides()),
-        id,
-        captured.combo,
-      );
-      if (clash) {
-        const used = comboLabel(captured.combo, mac);
-        const name = clash.description;
-        setRefusal(t`${used} is already used to: ${name}`);
+      const text = clashText(id, [captured.combo], mac);
+      if (text) {
+        setRefusal({ id, text });
         return;
       }
       setShortcutOverrides({ ...getShortcutOverrides(), [id]: captured.combo });
@@ -141,7 +152,13 @@ export function ShortcutSheet({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [capturingId, mac]);
 
+  /** Refused while another shortcut uses one of the default keys. */
   function resetOne(id: string) {
+    const defaults = SHORTCUTS.find((s) => s.id === id)?.combos ?? [];
+    const text = clashText(id, defaults, mac);
+    setCapturingId(null);
+    setRefusal(text ? { id, text } : null);
+    if (text) return;
     const { [id]: _removed, ...rest } = getShortcutOverrides();
     setShortcutOverrides(rest);
   }
@@ -265,9 +282,9 @@ export function ShortcutSheet({
                             )}
                           </span>
                         </div>
-                        {capturing && refusal && (
+                        {refusal?.id === shortcut.id && (
                           <p role="alert" className="text-xs text-destructive">
-                            {refusal}
+                            {refusal.text}
                           </p>
                         )}
                       </li>
