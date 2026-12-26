@@ -21,10 +21,10 @@ const SEND_DEBOUNCE_MS = 400;
  * then debounces the wire send (see `SEND_DEBOUNCE_MS`) so a number spinner's
  * auto-repeat or per-keystroke typing coalesces to one command instead of flooding
  * the autohost. The 8s echo-revert timer starts only once the value is actually
- * sent. Pending entries clear when the server echoes the change into `scriptTags`
- * (confirmed value moves off `prev`) or when the echo timer fires (covers rejected
- * / insufficient-privilege edits — the only revert signal on the founder path,
- * which has no per-tag reject reply).
+ * sent. Pending entries clear when the server echoes the last value sent into
+ * `scriptTags` or somebody else changes the option (see `reconcilePending`), or
+ * when the echo timer fires (covers rejected / insufficient-privilege edits — the
+ * only revert signal on the founder path, which has no per-tag reject reply).
  *
  * `send(tagKey, spadsName, value, withdraw)` performs the actual dispatch (founder
  * script tags vs autohost `!bSet`), and this hook is agnostic to which. `withdraw`
@@ -82,12 +82,21 @@ export function useBattleOptions(
       const lower = tagKey.toLowerCase();
       const prev = lookupTag(scriptTags, tagKey) ?? "";
       // Optimistic control immediately; clear any in-flight send/echo for this key.
-      setPending((p) => ({ ...p, [lower]: { target: value, prev } }));
+      setPending((p) => ({
+        ...p,
+        [lower]: { target: value, prev, waiting: true, sent: p[lower]?.sent },
+      }));
       clearTimer(lower);
       // Debounce the wire send so spinner auto-repeat / per-keystroke typing
       // coalesces to one command (the trailing value wins).
       sendTimers.current[lower] = setTimeout(() => {
         delete sendTimers.current[lower];
+        setPending((p) => {
+          const edit = p[lower];
+          if (!edit) return p;
+          const sent = [...(edit.sent ?? []), { value, withdraw }];
+          return { ...p, [lower]: { ...edit, waiting: false, sent } };
+        });
         send(tagKey, spadsName, value, withdraw);
         // Start the echo-revert timer only once the value is actually on the wire.
         timers.current[lower] = setTimeout(() => {
@@ -106,7 +115,15 @@ export function useBattleOptions(
       setPending((p) => {
         const next = { ...p };
         edits.forEach((e, i) => {
-          next[e.tagKey.toLowerCase()] = { target: e.value, prev: prevs[i] };
+          const lower = e.tagKey.toLowerCase();
+          next[lower] = {
+            target: e.value,
+            prev: prevs[i],
+            sent: [
+              ...(p[lower]?.sent ?? []),
+              { value: e.value, withdraw: true },
+            ],
+          };
         });
         return next;
       });
