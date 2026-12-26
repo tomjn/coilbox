@@ -650,6 +650,217 @@ describe("an import", () => {
   });
 });
 
+describe("the files Revert can put back (issue #6716)", () => {
+  /** What the page is asked to keep, and what it is told it can let go. */
+  function holds() {
+    const log: string[] = [];
+    const onHold = (m: CampaignMission) => {
+      log.push(`hold ${m.id}`);
+      return () => {
+        log.push(`let go ${m.id}`);
+      };
+    };
+    return { log, onHold };
+  }
+
+  it("are held until the drawer closes, and let go after its last write", async () => {
+    const { log, onHold } = holds();
+    const { unmount } = render(
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={mission()}
+          onSave={async () => {
+            log.push("save");
+          }}
+          onHold={onHold}
+        />
+      </DrawerProvider>,
+    );
+
+    type("Subtitle", "Sector 9");
+    expect(log).toEqual(["hold m1"]);
+    unmount();
+
+    expect(log).toEqual(["hold m1", "save", "let go m1"]);
+  });
+
+  it("are let go when another mission takes the panel", () => {
+    const { log, onHold } = holds();
+    const panel = (m: CampaignMission) => (
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={m}
+          onSave={async () => {}}
+          onHold={onHold}
+        />
+      </DrawerProvider>
+    );
+    const { rerender } = render(panel(mission({ id: "m1" })));
+    rerender(panel(mission({ id: "m2" })));
+
+    expect(log).toEqual(["hold m1", "let go m1", "hold m2"]);
+  });
+
+  it("are still held after StrictMode's extra mount", () => {
+    const { log, onHold } = holds();
+    render(
+      <StrictMode>
+        <DrawerProvider>
+          <MissionEditorDrawer
+            campaignId="c1"
+            mission={mission()}
+            onSave={async () => {}}
+            onHold={onHold}
+          />
+        </DrawerProvider>
+      </StrictMode>,
+    );
+
+    expect(log.at(-1)).toBe("hold m1");
+  });
+});
+
+describe("an import that is still running (issue #6779)", () => {
+  /** Hold every import open, to be finished by the path that was picked. */
+  function heldImports() {
+    const finish = new Map<string, (file: string) => void>();
+    const held = (async ({ srcPath }: { srcPath: string }) =>
+      new Promise((resolve) => {
+        finish.set(srcPath, (file) => resolve({ file }));
+      })) as unknown as () => Promise<{ file: string }>;
+    campaignMediaImport.mockImplementation(held);
+    return async (srcPath: string, file: string) => {
+      await act(async () => finish.get(srcPath)?.(file));
+      await act(tick);
+    };
+  }
+
+  const file = (name: string) => ({ kind: "file", file: name });
+
+  it("keeps what was typed while it ran", async () => {
+    const finish = heldImports();
+    const saved: CampaignMission[] = [];
+    openDrawer(mission(), async (m) => {
+      saved.push(m);
+    });
+
+    open.mockResolvedValueOnce("/clips/shore.mp4");
+    await pickMedia("Panorama", "Choose image or video");
+    fireEvent.blur(type("Subtitle", "Sector 9"));
+    await finish("/clips/shore.mp4", "shore.mp4");
+
+    expect(saved.at(-1)?.panorama).toEqual(file("shore.mp4"));
+    expect(saved.at(-1)?.subtitle).toBe("Sector 9");
+    expect(screen.getByLabelText("Subtitle")).toHaveProperty(
+      "value",
+      "Sector 9",
+    );
+  });
+
+  for (const order of [
+    ["brief.ogg", "intro.mp4"],
+    ["intro.mp4", "brief.ogg"],
+  ]) {
+    it(`keeps both of two at once when ${order[1]} ends last`, async () => {
+      const finish = heldImports();
+      const saved: CampaignMission[] = [];
+      openDrawer(mission(), async (m) => {
+        saved.push(m);
+      });
+
+      open.mockResolvedValueOnce("/clips/brief.ogg");
+      await pickMedia("Briefing voiceover", "Choose audio");
+      open.mockResolvedValueOnce("/clips/intro.mp4");
+      await pickMedia("Intro cutscene", "Choose video");
+      for (const name of order) await finish(`/clips/${name}`, name);
+
+      expect(saved.at(-1)?.voiceover).toEqual(file("brief.ogg"));
+      expect(saved.at(-1)?.cutscene).toEqual(file("intro.mp4"));
+    });
+  }
+
+  it("goes to the mission it was started for, not the one now on screen", async () => {
+    const finish = heldImports();
+    const saved: CampaignMission[] = [];
+    const save = async (x: CampaignMission) => {
+      saved.push(x);
+    };
+    const onImport = vi.fn();
+    const panel = (m: CampaignMission) => (
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={m}
+          onSave={save}
+          onImport={onImport}
+        />
+      </DrawerProvider>
+    );
+    const { rerender } = render(panel(mission({ id: "m1" })));
+
+    open.mockResolvedValueOnce("/clips/brief.ogg");
+    await pickVoiceover();
+    rerender(panel(mission({ id: "m2", title: "Aqua Regis" })));
+    await finish("/clips/brief.ogg", "brief.ogg");
+
+    // Its slot alone, because the page knows the rest of that mission better.
+    expect(onImport.mock.calls).toEqual([
+      ["m1", { voiceover: file("brief.ogg") }, []],
+    ]);
+    expect(saved).toEqual([]);
+    expect(screen.getByLabelText("Title")).toHaveProperty(
+      "value",
+      "Aqua Regis",
+    );
+
+    fireEvent.blur(type("Subtitle", "Sector 7"));
+    await waitFor(() => expect(saved.at(-1)?.id).toBe("m2"));
+    expect(saved.at(-1)?.voiceover).toBeUndefined();
+  });
+
+  it("joins what was typed after its mission was closed and opened again (issue #7018)", async () => {
+    const finish = heldImports();
+    const saved: CampaignMission[] = [];
+    let take: ((p: Partial<CampaignMission>, added: []) => void) | undefined;
+    const m1 = mission({ id: "m1" });
+    const panel = () => (
+      <DrawerProvider>
+        <MissionEditorDrawer
+          campaignId="c1"
+          mission={m1}
+          onSave={async (x) => {
+            saved.push(x);
+          }}
+          onHold={(_, t) => {
+            take = t;
+            return () => {
+              take = undefined;
+            };
+          }}
+          onImport={(_id, change) => take?.(change, [])}
+        />
+      </DrawerProvider>
+    );
+    const { unmount } = render(panel());
+    open.mockResolvedValueOnce("/clips/intro.mp4");
+    await pickMedia("Intro cutscene", "Choose video");
+    unmount();
+    render(panel());
+    fireEvent.blur(type("Subtitle", "Sector 9"));
+
+    await finish("/clips/intro.mp4", "intro.mp4");
+
+    expect(saved.at(-1)?.cutscene).toEqual(file("intro.mp4"));
+    expect(saved.at(-1)?.subtitle).toBe("Sector 9");
+    expect(screen.getByLabelText("Subtitle")).toHaveProperty(
+      "value",
+      "Sector 9",
+    );
+  });
+});
+
 describe("the four groups (issue #2261)", () => {
   /** The trigger for one group, whose accessible name carries its summary. */
   const header = (group: string) =>
