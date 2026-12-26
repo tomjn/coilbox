@@ -199,7 +199,7 @@ export default function KeybindsSection() {
 
         <SettingList>
           <SettingRow label={t`Game`}>
-            <div className="w-72">
+            <div className="w-72 max-w-full">
               <GamePickerField
                 value={gameName}
                 onValueChange={setGameName}

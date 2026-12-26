@@ -228,7 +228,7 @@ function EventRow({ id }: { id: EventId }) {
       label={eventLabel}
       description={i18n._(event.description)}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {/* Fixed width so the dropdown is the same on every row, however long
             the name of the sound in it. */}
         <div className="w-32">

@@ -1330,9 +1330,9 @@ function DiscoverServers({
           return (
             <li
               key={hub.slug}
-              className="flex items-start gap-3 px-4 py-2.5 text-sm"
+              className="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-2.5 text-sm"
             >
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex min-w-0 grow basis-40 flex-col gap-0.5">
                 <div className="flex items-center gap-2">
                   <LobbyServerIcon
                     url={hubIconUrl(hub.icon, hubUrl, assetCdnBase())}
