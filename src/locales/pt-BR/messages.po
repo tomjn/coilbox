@@ -50475,6 +50475,10 @@ msgstr ""
 msgid "Shift-click a row to select it as well, rather than instead."
 msgstr "Clique com Shift em uma linha para selecioná-la junto, em vez de no lugar."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Shine map"
+msgstr ""
+
 #: src/lego/movement.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -57631,6 +57635,10 @@ msgstr "O mapa de sombreamento, {shadingMap}, não foi encontrado. A unidade fic
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "A forma que a engine atinge, clica e em que atira. Sem uma, ela usa uma esfera em volta da unidade inteira, que é um alvo de clique muito maior do que uma unidade comprida aparenta."
 
+#: src/mapconv/problems.ts
+msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
 #: src/lego/banking.ts
 #, fuzzy
 msgid "the sine of the pitch angle, so 0.45 is 27 degrees"
@@ -64533,6 +64541,10 @@ msgstr "Para onde as ordens foram dadas"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "Onde a engine gravou o log pela última vez, e o sistema em que rodou."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Where the ground shines like metal. White shines most, and black does not shine."
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy

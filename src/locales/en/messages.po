@@ -42065,6 +42065,10 @@ msgstr "Shields"
 msgid "Shift-click a row to select it as well, rather than instead."
 msgstr "Shift-click a row to select it as well, rather than instead."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Shine map"
+msgstr "Shine map"
+
 #: src/lego/movement.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "ship"
@@ -48100,6 +48104,10 @@ msgstr "The shading map, {shadingMap}, was not found. The unit looks the same he
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 
+#: src/mapconv/problems.ts
+msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr "The shine map is {width} × {height}px, which is not the shape of the ground picture."
+
 #: src/lego/banking.ts
 msgid "the sine of the pitch angle, so 0.45 is 27 degrees"
 msgstr "the sine of the pitch angle, so 0.45 is 27 degrees"
@@ -53867,6 +53875,10 @@ msgstr "Where orders were aimed"
 #: src/play/index.ts
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "Where the engine last wrote its log, and the system it ran on."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Where the ground shines like metal. White shines most, and black does not shine."
+msgstr "Where the ground shines like metal. White shines most, and black does not shine."
 
 #: src/content/mapAggregate.ts
 msgid "where the most matches were at their own busiest in {when}, {over}. Each match is scaled to its busiest spot, so this is not a count"

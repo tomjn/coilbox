@@ -50452,6 +50452,10 @@ msgstr ""
 msgid "Shift-click a row to select it as well, rather than instead."
 msgstr "Shift を押しながら行をクリックすると、置き換えではなく追加で選択します。"
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Shine map"
+msgstr ""
+
 #: src/lego/movement.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -57601,6 +57605,10 @@ msgstr "シェーディングマップ {shadingMap} が見つかりませんで�
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "エンジンが被弾、クリック、射撃に使う形状。ない場合はユニット全体を囲む球を使うため、長いユニットでは見た目よりはるかに大きなクリック範囲になります。"
 
+#: src/mapconv/problems.ts
+msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
 #: src/lego/banking.ts
 #, fuzzy
 msgid "the sine of the pitch angle, so 0.45 is 27 degrees"
@@ -64502,6 +64510,10 @@ msgstr "命令が向けられた場所"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "エンジンが最後にログを書き込んだ場所と、実行したシステム。"
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Where the ground shines like metal. White shines most, and black does not shine."
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy

@@ -146,6 +146,7 @@ export default function ProjectsPage() {
       ...(p.metalmap !== undefined ? { metalmap: p.metalmap } : {}),
       ...(p.typemap !== undefined ? { typemap: p.typemap } : {}),
       ...(p.vegmap !== undefined ? { vegmap: p.vegmap } : {}),
+      ...(p.shinemap !== undefined ? { shinemap: p.shinemap } : {}),
       ...(p.exactTiles ? { th: 0 } : {}),
       // The drawer wrote this heightmap for its two heights, and -noclamp stops
       // the compiler stretching it. An author's own is stretched between them.

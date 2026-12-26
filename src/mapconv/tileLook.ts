@@ -44,6 +44,9 @@ const FLAT_DETAIL = "flat_detail.png";
 const SPACE = "space.dds";
 
 const DETAIL = ["resources", "detailTex"];
+/** The texture that Compile makes of the map's shine map. It shines on the metal ground of
+ *  an import, which its tiles go with. */
+const SHINE = "coilbox_shine.dds";
 /** The settings that draw something over the ground's own picture. Splats need the
  *  distribution, so without it a list of their normals draws nothing. */
 const OVER_THE_GROUND = [
@@ -432,7 +435,10 @@ function hasGround(
   const detail = other(DETAIL);
   return (
     (detail ? String(detail).toLowerCase() === FLAT_DETAIL : detailLater) &&
-    OVER_THE_GROUND.every((path) => !other(path))
+    OVER_THE_GROUND.every((path) => {
+      const drawn = other(path);
+      return !drawn || String(drawn).toLowerCase() === SHINE;
+    })
   );
 }
 

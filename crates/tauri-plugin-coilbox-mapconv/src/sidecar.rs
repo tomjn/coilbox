@@ -73,6 +73,9 @@ pub struct CompileOpts {
     pub mip1: Option<String>,          // -mip1
     pub mip2: Option<String>,          // -mip2
     pub mip3: Option<String>,          // -mip3
+    /// Where the ground shines. `mapcompile` has no option for it: `shine.rs` makes the
+    /// engine's texture of it.
+    pub shinemap: Option<String>,
 }
 
 /// A `mapdecompile` request. `mapfile` is a filename, NOT a path: mapdecompile
@@ -248,6 +251,7 @@ mod tests {
             minh: None,
             metalmap: None,
             typemap: None,
+            shinemap: None,
             minimap: None,
             vegmap: None,
             compression_type: None,

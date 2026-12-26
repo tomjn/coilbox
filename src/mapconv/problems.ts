@@ -86,6 +86,7 @@ export interface ProblemInputs {
     metalmap: string;
     typemap: string;
     vegmap: string;
+    shinemap: string;
     minimap: string;
     minh: string;
     maxh: string;
@@ -260,6 +261,15 @@ function sizeProblems({
     out.push({
       level: "warning",
       text: t`The grass map is ${width} × ${height}px, which is not the shape of the ground picture.`,
+      where: { section: "sources" },
+    });
+  }
+  const shine = misshapen(sources.shinemap);
+  if (shine) {
+    const { width, height } = shine;
+    out.push({
+      level: "warning",
+      text: t`The shine map is ${width} × ${height}px, which is not the shape of the ground picture.`,
       where: { section: "sources" },
     });
   }

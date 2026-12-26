@@ -84,6 +84,7 @@ pub enum Kind {
     Metalmap,
     Typemap,
     Vegmap,
+    Shinemap,
     Distribution,
     DetailNormals,
     Specular,
@@ -92,7 +93,7 @@ pub enum Kind {
 }
 
 impl Kind {
-    const ALL: [Self; 12] = [
+    const ALL: [Self; 13] = [
         Self::Texture,
         Self::Heightmap,
         Self::Mip1,
@@ -101,6 +102,7 @@ impl Kind {
         Self::Metalmap,
         Self::Typemap,
         Self::Vegmap,
+        Self::Shinemap,
         Self::Distribution,
         Self::DetailNormals,
         Self::Specular,
@@ -118,6 +120,7 @@ impl Kind {
             Self::Metalmap => "metal",
             Self::Typemap => "type",
             Self::Vegmap => "grass",
+            Self::Shinemap => "shine",
             Self::Distribution => "distribution",
             Self::DetailNormals => "normals",
             Self::Specular => "specular",
@@ -139,7 +142,7 @@ impl Kind {
             Self::Mip1 => Some(2),
             Self::Mip2 => Some(4),
             Self::Mip3 => Some(8),
-            Self::Metalmap | Self::Typemap => Some(16),
+            Self::Metalmap | Self::Typemap | Self::Shinemap => Some(16),
             Self::Vegmap => Some(32),
             _ => None,
         }
@@ -887,7 +890,7 @@ impl Picture {
     /// What the new ground has at each side.
     fn new_ground(&self, kind: Kind, ground: &Sides<NewGround>) -> Sides<Vec<u8>> {
         match kind {
-            Kind::Metalmap | Kind::Typemap | Kind::Vegmap => {
+            Kind::Metalmap | Kind::Typemap | Kind::Vegmap | Kind::Shinemap => {
                 self.sides().map(|pixels| most(pixels).to_vec())
             }
             Kind::Distribution | Kind::DetailNormals | Kind::Specular => {

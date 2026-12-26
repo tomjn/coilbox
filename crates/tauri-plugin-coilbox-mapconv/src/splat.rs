@@ -1093,7 +1093,9 @@ pub fn whole_map_pictures(dir: &Path) -> (Vec<String>, bool) {
     };
     let named = WHOLE_MAP_KEYS.iter().filter_map(|key| {
         let name = resources.name(key)?.trim();
-        (!name.is_empty()).then_some((key, name))
+        // Compile makes that one again for the map as it is then.
+        let is_shine = name.eq_ignore_ascii_case(crate::shine::SHINE_FILE);
+        (!name.is_empty() && !is_shine).then_some((key, name))
     });
     let (ours, foreign): (Vec<_>, Vec<_>) = named.partition(|(_, name)| is_ours(name));
     let foreign = foreign
