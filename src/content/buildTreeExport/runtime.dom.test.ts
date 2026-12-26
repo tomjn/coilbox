@@ -14,6 +14,7 @@ import { layoutFocusTree } from "../pages/components/buildTreeLayout";
 import { buildExportInput } from "./buildInput";
 import { buildExportArtifact } from "./index";
 import { TREE_JS } from "./runtime";
+import { NODE_H, NODE_W } from "./types";
 
 const units: UnitDatasetEntry[] = [
   {
@@ -440,20 +441,85 @@ describe("the pointer and the scene", () => {
   ])("zooms a %i by %i tree around the pointer", (w, h) => {
     loadSized(w, h, 1200, 700);
     const before = sceneAt(900, 200, 1200, 700);
-    // Passed on as a MouseEvent, because happy-dom's WheelEvent drops the point.
-    const wheel = new MouseEvent("wheel", {
-      bubbles: true,
-      cancelable: true,
-      clientX: 900,
-      clientY: 200,
-    });
-    Object.defineProperty(wheel, "deltaY", { value: -1 });
-    scene().dispatchEvent(wheel);
+    wheelAt(900, 200, -1);
     expect(viewBox()[2]).toBeCloseTo(w * 0.9);
     const after = sceneAt(900, 200, 1200, 700);
     expect(after.x).toBeCloseTo(before.x);
     expect(after.y).toBeCloseTo(before.y);
   });
+
+  function wheelAt(x: number, y: number, deltaY: number): void {
+    // Passed on as a MouseEvent, because happy-dom's WheelEvent drops the point.
+    const wheel = new MouseEvent("wheel", {
+      bubbles: true,
+      cancelable: true,
+      clientX: x,
+      clientY: y,
+    });
+    Object.defineProperty(wheel, "deltaY", { value: deltaY });
+    scene().dispatchEvent(wheel);
+  }
+
+  /** How large the page draws the scene, in pixels for each scene unit. */
+  function scaleIn(boxW: number, boxH: number): number {
+    const [, , vw, vh] = viewBox();
+    return Math.min(boxW / vw, boxH / vh);
+  }
+
+  /** The room the units on show take, with the margin round them. */
+  function focusSize(): { w: number; h: number } {
+    const at = visibleIds().map((id) => translateOf(node(id)));
+    const xs = at.map((p) => p.x);
+    const ys = at.map((p) => p.y);
+    return {
+      w: Math.max(...xs) - Math.min(...xs) + NODE_W + 80,
+      h: Math.max(...ys) - Math.min(...ys) + NODE_H + 80,
+    };
+  }
+
+  it.each([
+    [6000, 1000, 1200, 700],
+    [6000, 1000, 1200, 300],
+    [60000, 1000, 1200, 700],
+    [100, 1500, 1200, 300],
+    [1000, 6000, 200, 700],
+  ])(
+    "fills the area with a unit of a %i by %i tree and its neighbours, on %i by %i",
+    (w, h, boxW, boxH) => {
+      loadSized(w, h, boxW, boxH);
+      click(node("armlab"));
+      const size = focusSize();
+      expect(scaleIn(boxW, boxH)).toBeCloseTo(
+        Math.min(1, boxW / size.w, boxH / size.h),
+      );
+    },
+  );
+
+  it.each([
+    [6000, 1000],
+    [60000, 1000],
+    [100, 1500],
+  ])(
+    "zooms on from a focused unit of a %i by %i tree without a jump",
+    (w, h) => {
+      for (const [deltaY, factor] of [
+        [-1, 1 / 0.9],
+        [1, 1 / 1.1],
+      ]) {
+        loadSized(w, h, 1200, 700);
+        click(node("armlab"));
+        const before = sceneAt(900, 200, 1200, 700);
+        const scale = scaleIn(1200, 700);
+        wheelAt(900, 200, deltaY);
+        const zoomed = scaleIn(1200, 700) / scale;
+        // One step, or no change at all at the end of the range.
+        if (Math.abs(zoomed - 1) > 1e-6) expect(zoomed).toBeCloseTo(factor);
+        const after = sceneAt(900, 200, 1200, 700);
+        expect(after.x).toBeCloseTo(before.x);
+        expect(after.y).toBeCloseTo(before.y);
+      }
+    },
+  );
 
   it("centres on the unit clicked in the minimap of a very wide tree", () => {
     loadSized(6000, 1000, 1200, 700);
