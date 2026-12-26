@@ -13,12 +13,12 @@ import {
   type HostProbeOutcome,
   mpBuildBattleConfig,
   mpBuildHostConfig,
-  mpFollowHostedGame,
   mpProbeHost,
   mpWatchEngine,
 } from "../bindings";
 import { battleRoomHref } from "./battleRoomKey";
 import { checkHostAddress } from "./hostAddress";
+import { letPlayersBackIn } from "./letPlayersBackIn";
 
 /**
  * Tell the relay sidecar which process this game is, if there is a sidecar to
@@ -42,16 +42,6 @@ function tellTheRelayAboutTheEngine(
   return (runId) => {
     void mpWatchEngine({ serverKey, runId }).catch(() => {});
   };
-}
-
-/**
- * Have a game hosted on a lobby server hear about players who join its battle
- * again, so they can get back in. Without it the game runs all the same.
- */
-function letPlayersBackIn(serverKey: string, runId: string) {
-  void mpFollowHostedGame({ serverKey, runId }).catch((e) =>
-    console.warn("battle: players who rejoin may not get back in", e),
-  );
 }
 
 /**
