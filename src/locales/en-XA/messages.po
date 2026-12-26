@@ -2566,10 +2566,6 @@ msgstr ""
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
 msgstr ""
 
-#: src/workshop/pages/components/UnitList.tsx
-msgid "{edits, plural, one {# field changed} other {# fields changed}}"
-msgstr ""
-
 #: src/workshop/pages/components/CloneActions.tsx
 msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
 msgstr ""
@@ -2745,6 +2741,7 @@ msgstr ""
 msgid "{fieldCount, plural, one {# field you set on {unit}} other {# fields you set on {unit}}}"
 msgstr ""
 
+#: src/workshop/pages/components/UnitList.tsx
 #: src/workshop/project.ts
 msgid "{fields, plural, one {# change} other {# changes}}"
 msgstr ""
