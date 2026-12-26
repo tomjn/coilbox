@@ -561,7 +561,17 @@ impl RoomState {
         if username.is_empty() || username.chars().any(char::is_whitespace) {
             return self.deny(peer, "that name has whitespace in it");
         }
-        if self.peer_named(&username).is_some() {
+        if let Some(holder) = self.peer_named(&username) {
+            // Any other name would be a new player's, which a locked battle
+            // turns away.
+            if self.peers[&holder].member.is_some()
+                && self.battle.as_ref().is_some_and(|b| b.locked)
+            {
+                return self.deny(
+                    peer,
+                    "that name is still in this room. If it is yours, try again in two minutes",
+                );
+            }
             let free = self.suggest_name(&username);
             return self.deny(
                 peer,
@@ -754,6 +764,18 @@ impl RoomState {
             (Some(want), Some(got)) if want != got => return refuse("wrong room password"),
             _ => {}
         }
+        // Already waiting for the host, so there is one request to answer and not
+        // two. The new script password replaces the old, as it does for a player
+        // who reconnects.
+        if let Some(waiting) = self.pending.iter_mut().find(|p| p.peer == peer) {
+            waiting.script_password = script_password;
+            return vec![];
+        }
+        // The lock is for new players. A name with a saved seat was playing here
+        // when its connection dropped, so it is let back in.
+        if battle.locked && !self.seats.contains_key(&name) {
+            return refuse("this room is locked");
+        }
         if seats >= battle.max_players {
             return refuse("this room is full");
         }
@@ -773,6 +795,15 @@ impl RoomState {
         let Some(waiting) = self.take_pending(peer, username) else {
             return vec![];
         };
+        // Seats may have filled while this one waited. The name is not added to
+        // `refused`, because the host said yes and a seat may come free.
+        let seats = self.members().len() as u32;
+        if self.battle.as_ref().is_some_and(|b| seats >= b.max_players) {
+            return vec![Outbound::To {
+                peer: waiting.peer,
+                line: line::join_battle_failed("this room is full"),
+            }];
+        }
         self.admit(waiting.peer, waiting.script_password)
     }
 
@@ -1386,12 +1417,16 @@ mod tests {
     }
 
     fn open_battle_line() -> String {
+        open_battle_line_for(16)
+    }
+
+    fn open_battle_line_for(max_players: u32) -> String {
         command::open_battle(
             0,
             0,
             "*",
             8452,
-            16,
+            max_players,
             -1,
             0,
             -1,
@@ -1538,6 +1573,35 @@ mod tests {
     /// A space in a name is impossible to send, since the parser splits the login
     /// line on it. A tab is not: it survives parsing and then breaks the tab
     /// block of the BATTLEOPENED this player might go on to host.
+    /// The room can hold a dropped player's name until their old connection
+    /// times out. In a locked room only that name leads back to their seat, so
+    /// they are told to wait for it. A name with no seat to go back to is
+    /// answered with a free one as usual.
+    #[test]
+    fn a_member_returning_early_to_a_locked_room_is_told_to_try_again() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        log_in(&mut room, 3, "carol");
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        let out = log_in(&mut room, 4, "bob");
+        assert_eq!(
+            due(&out, 4),
+            ["DENIED that name is still in this room. If it is yours, try again in two minutes"]
+        );
+        let out = log_in(&mut room, 5, "carol");
+        assert_eq!(
+            due(&out, 5),
+            ["DENIED that name is already in this room, try carol2"]
+        );
+
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 0 -1 Red Comet");
+        let out = log_in(&mut room, 6, "bob");
+        assert_eq!(
+            due(&out, 6),
+            ["DENIED that name is already in this room, try bob2"]
+        );
+    }
+
     #[test]
     fn a_name_with_whitespace_in_it_is_refused() {
         let mut room = room(false);
@@ -1928,6 +1992,111 @@ mod tests {
         let out = send(&mut room, ALICE, &command::join_battle_accept("bob"));
         assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
         assert!(room.pending_joins().is_empty());
+    }
+
+    /// Asking twice is still one person waiting for one answer, and the script
+    /// password is the one they asked with last.
+    #[test]
+    fn a_player_who_asks_twice_waits_once() {
+        let mut room = started(true);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        let again = send(&mut room, BOB, "JOINBATTLE 1 * fresh-sp");
+        assert!(again.is_empty(), "nothing goes out until the host answers");
+        assert_eq!(
+            room.pending_joins(),
+            [PendingJoin {
+                peer: BOB,
+                name: "bob".into(),
+                script_password: Some("fresh-sp".into()),
+            }]
+        );
+
+        send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        assert!(room.pending_joins().is_empty());
+        let members = room.battle_view().unwrap().members;
+        assert_eq!(members["bob"].script_password.as_deref(), Some("fresh-sp"));
+    }
+
+    /// Approving fills a seat like any other join, so it stops at the limit. The
+    /// player who did not fit was not turned away by the host, so they may ask
+    /// again once there is a seat.
+    #[test]
+    fn approving_more_players_than_fit_stops_at_the_limit() {
+        const CAROL: PeerId = 3;
+        let mut room = room(true);
+        log_in(&mut room, ALICE, "alice");
+        send(&mut room, ALICE, &open_battle_line_for(2));
+        log_in(&mut room, BOB, "bob");
+        log_in(&mut room, CAROL, "carol");
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        send(&mut room, CAROL, "JOINBATTLE 1 * s3cret");
+
+        send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        let out = send(&mut room, ALICE, &command::join_battle_accept("carol"));
+        assert_eq!(due(&out, CAROL), ["JOINBATTLEFAILED this room is full"]);
+        assert_eq!(room.battle_view().unwrap().members.len(), 2);
+        assert!(room.pending_joins().is_empty());
+
+        send(&mut room, BOB, "LEAVEBATTLE");
+        send(&mut room, CAROL, "JOINBATTLE 1 * s3cret");
+        let out = send(&mut room, ALICE, &command::join_battle_accept("carol"));
+        assert_eq!(due(&out, CAROL)[0], "JOINBATTLE 1 -1 __battle__1");
+    }
+
+    /// Locking stops new players. Unlocking lets them in again.
+    #[test]
+    fn a_locked_room_takes_no_new_players() {
+        let mut room = started(false);
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        let out = send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        assert_eq!(due(&out, BOB), ["JOINBATTLEFAILED this room is locked"]);
+        assert_eq!(room.battle_view().unwrap().members.len(), 1);
+
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 0 -1 Red Comet");
+        let out = send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
+    }
+
+    /// Somebody whose connection dropped is not a new player, so a lock does not
+    /// keep them from their seat. Somebody who left the battle gave theirs up.
+    #[test]
+    fn a_dropped_player_gets_their_seat_back_in_a_locked_room() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        let seat = BattleStatus {
+            mode: true,
+            ally: 2,
+            team_id: 3,
+            ..default_battle_status()
+        };
+        send(&mut room, BOB, &command::my_battle_status(seat, 16_711_680));
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        room.disconnect(BOB);
+
+        log_in(&mut room, 3, "bob");
+        let out = send(&mut room, 3, "JOINBATTLE 1 * fresh-sp");
+        assert_eq!(due(&out, 3)[0], "JOINBATTLE 1 -1 __battle__1");
+        let members = room.battle_view().unwrap().members;
+        assert_eq!(members["bob"].battle_status, seat);
+        assert_eq!(members["bob"].team_color, 16_711_680);
+
+        send(&mut room, 3, "LEAVEBATTLE");
+        let out = send(&mut room, 3, "JOINBATTLE 1 * fresh-sp");
+        assert_eq!(due(&out, 3), ["JOINBATTLEFAILED this room is locked"]);
+    }
+
+    /// Locking the room leaves the host's answer to those already waiting, and
+    /// asking again while they wait does not change where they stand.
+    #[test]
+    fn a_player_already_waiting_when_the_room_locks_still_gets_an_answer() {
+        let mut room = started(true);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        assert!(send(&mut room, BOB, "JOINBATTLE 1 * s3cret").is_empty());
+        assert_eq!(room.pending_joins().len(), 1);
+
+        let out = send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
     }
 
     #[test]
