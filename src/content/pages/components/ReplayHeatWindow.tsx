@@ -15,6 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { lowerMidSentence } from "@/i18n/midSentence";
 import { formatDuration } from "@/lib/format";
 import type { DemoInfo } from "../../bindings";
 import {
@@ -225,7 +226,7 @@ export function HeatWindowPlot({
     () => (activity ? activityPath(activity.points, totalSec) : null),
     [activity, totalSec],
   );
-  const activityLabel = activity?.label.toLowerCase();
+  const activityLabel = activity && lowerMidSentence(activity.label);
 
   const grab = (part: WindowPart) => ({
     onPointerDown(ev: PointerEvent<HTMLElement>) {

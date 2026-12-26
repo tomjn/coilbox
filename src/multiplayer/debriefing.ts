@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { lowerMidSentence } from "@/i18n/midSentence";
 import type { Debriefing, DebriefingPlayer } from "./bindings";
 
 /**
@@ -81,7 +82,7 @@ export function headline(
       ? t`Won, and it counted toward no rating`
       : t`Lost, and it counted toward no rating`;
   }
-  const category = categoryLabel(report.ratingCategory).toLowerCase();
+  const category = lowerMidSentence(categoryLabel(report.ratingCategory));
   return me.won
     ? t`Won, ${change} ${category}`
     : t`Lost, ${change} ${category}`;
