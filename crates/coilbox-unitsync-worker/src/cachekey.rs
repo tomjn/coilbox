@@ -106,7 +106,11 @@ pub const INFO_CACHE_VERSION: u32 = 31;
 /// 5: a `.3do` face with five or more corners takes its texture's top left at
 /// every corner, as the engine does (#4240), and a model cached before that
 /// holds those faces with the texture stretched over them.
-pub const MODEL_CACHE_VERSION: u32 = 5;
+///
+/// 6: a texture of a model read through Assimp keeps its alpha when it is
+/// written as a PNG (#6837), and one cached before that has lost its team-colour
+/// mask.
+pub const MODEL_CACHE_VERSION: u32 = 6;
 
 /// Salts the buildpic cache key, independent of the header cache so this cache can
 /// be invalidated on its own. Bump when the icon encoding, cache format, or the
@@ -148,8 +152,11 @@ pub const HEADER_CACHE_VERSION: u32 = 3;
 /// blob afresh drops only these entries, where bumping [`INFO_CACHE_VERSION`]
 /// would drop every cached map too.
 pub const KIND_GAME: &str = "game-2";
-pub const KIND_DATASET: &str = "unitdataset";
-const KIND_MATCH_LIST: &str = "matchunitlist";
+/// `unitdataset-2` and `matchunitlist-2`: a unit's speed, footprint, slope and
+/// water depths are read whatever their case (#6837), and an entry from before
+/// that has a moving unit as a building of one square.
+pub const KIND_DATASET: &str = "unitdataset-2";
+const KIND_MATCH_LIST: &str = "matchunitlist-2";
 const KIND_MATCH_FACTS: &str = "matchfacts";
 pub const KIND_MAP: &str = "map";
 pub const KIND_MAP_META: &str = "mapmeta";
@@ -465,11 +472,12 @@ mod tests {
 
     #[test]
     fn a_game_s_keys_are_the_ones_the_worker_wrote_before() {
-        // The game's info moved on purpose, to `game-2`.
+        // The info and dataset moved on purpose, to `game-2` and `unitdataset-2`,
+        // and the models to version 6.
         assert_eq!(game_key(&game()), "638bbcfc845325d3");
-        assert_eq!(dataset_key(&game()), "92d4db6aae1717d6");
+        assert_eq!(dataset_key(&game()), "053e167787a1fb6b");
         assert_eq!(archive_hash_key(&game()), "6ce244a4d2c6ad71");
-        assert_eq!(model_key(&game()), "d74c5de2934710cb");
+        assert_eq!(model_key(&game()), "258d332e77b5f9b0");
         assert_eq!(buildpic_key(&game()), "d79fec1abd8cf793");
         assert_eq!(faction_logo_key(&game()), "3424bfae2fdee0a1");
         assert_eq!(header_key(&game()), "7628cfa0c7249680");

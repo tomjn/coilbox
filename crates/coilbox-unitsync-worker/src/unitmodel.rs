@@ -1338,10 +1338,22 @@ fn resolve_texture(
         return;
     };
     let _ = std::fs::create_dir_all(dir);
-    let payload = to_webview_format(ext, &bytes, format == "s3o");
+    let payload = to_webview_format(ext, &bytes, keeps_alpha(format));
     if std::fs::write(&dest, payload.as_deref().unwrap_or(&bytes)).is_ok() {
         tex.file = file;
     }
+}
+
+/// Whether a texture of a model in this format keeps its alpha channel when it
+/// is written again as a PNG.
+///
+/// An `.s3o` and every format read through Assimp keep the team-colour mask in
+/// the first texture's alpha, and in the second's which pixels are drawn, so
+/// dropping it paints the unit wrong. A `.3do` keeps reflectivity there, which
+/// the engine moves into the second texture's green and coilbox does not draw at
+/// all, so it goes.
+fn keeps_alpha(format: &str) -> bool {
+    format != "3do"
 }
 
 /// Record where `model` was written, so [`read_entry`] finds it. Skipped for a
@@ -1409,11 +1421,8 @@ fn read_cached_model(cache_dir: &Path, base: &str, object: &str) -> Option<UnitM
 /// worker's own addition: no game ships a model texture in one, but the archive
 /// preview reads build pics through here and every legacy game's are `.pcx`.
 ///
-/// `keep_alpha` is whether the model is an `.s3o`, and it decides whether the
-/// alpha channel survives. An `.s3o`'s first texture keeps the team-colour mask
-/// there, so dropping it paints the whole unit in the player's colour. A `.3do`
-/// keeps reflectivity there, which the engine moves into the second texture's
-/// green and coilbox does not draw at all, so it goes.
+/// `keep_alpha` is whether the alpha channel survives, which [`keeps_alpha`]
+/// answers for a model's format.
 ///
 /// Everything else passes through. `.dds` above all, because decoding a shared
 /// 8192 square atlas would cost 256 MiB for one texture and the webview can
@@ -2133,6 +2142,16 @@ mod tests {
         assert_eq!(back["mtime"], 1700000000);
         assert_eq!(back["entries"], 0);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #6837: a model read through Assimp carries its team-colour mask in
+    /// the first texture's alpha, as an `.s3o` does, and lost it.
+    #[test]
+    fn every_format_but_3do_keeps_its_texture_s_alpha() {
+        for format in ["s3o", "dae", "obj"] {
+            assert!(keeps_alpha(format), "{format}");
+        }
+        assert!(!keeps_alpha("3do"));
     }
 
     /// A transcoded texture is named for what it was written as, not what it

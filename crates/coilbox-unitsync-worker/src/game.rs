@@ -214,18 +214,24 @@ local names = {}
 for k in pairs(ud) do names[#names + 1] = k end
 table.sort(names)
 
+-- A def's field by its lowercase name, whatever case the game wrote it in. The
+-- lowercase spelling wins when a def has both, as it does in the engine.
+local function field(t, key)
+  if type(t) ~= 'table' then return nil end
+  if t[key] ~= nil then return t[key] end
+  for k, v in pairs(t) do
+    if type(k) == 'string' and string.lower(k) == key then return v end
+  end
+  return nil
+end
+
 -- The unit a def hands its name lookup to, lowercased, or '' for the ordinary
 -- unit that names itself. Beyond All Reason's `luaui/i18nhelpers.lua` reads
 -- `units.names.<customparams.i18nfromunit>` in place of the unit's own key,
 -- which is how its commander variants borrow the name of the commander they are
 -- made from (issue #2686). `dataset.rs` reads the same field the same way.
 local function name_from(d)
-  local cp = (type(d) == 'table') and (d.customparams or d.customParams) or nil
-  if type(cp) ~= 'table' then return '' end
-  local from
-  for key, value in pairs(cp) do
-    if type(key) == 'string' and string.lower(key) == 'i18nfromunit' then from = value end
-  end
+  local from = field(field(d, 'customparams'), 'i18nfromunit')
   if type(from) ~= 'string' then return '' end
   local key = string.match(string.lower(from), '^%s*(.-)%s*$') or ''
   return (key:gsub('[\t\r\n]', ''))
@@ -234,7 +240,8 @@ end
 local lines = {}
 for _, k in ipairs(names) do
   local d = ud[k]
-  local full = (type(d) == 'table' and type(d.name) == 'string' and d.name ~= '') and d.name or k
+  local name = field(d, 'name')
+  local full = (type(name) == 'string' and name ~= '') and name or k
   full = tostring(full):gsub('[\t\r\n]', ' ')
   lines[#lines + 1] = tostring(k) .. '\t' .. full .. '\t' .. name_from(d)
 end
@@ -417,6 +424,30 @@ mod tests {
         fill(&mut units, &redirects, &named);
 
         assert_eq!(units[0].full_name.as_deref(), Some("Armada Commander"));
+    }
+
+    /// Runs the shim itself over defs in an unusual case, in stock Lua 5.1. The
+    /// dataset reads the same two fields the same way (#6837).
+    #[test]
+    fn a_def_s_name_is_read_whatever_case_its_author_typed() {
+        let lua = mlua::Lua::new();
+        let raw: String = lua
+            .load(format!(
+                "VFS = {{ Include = function() return {{ unitdefs = {{\n\
+                   armcom = {{ Name = 'Commander' }},\n\
+                   armcom2 = {{ CustomParams = {{ I18nFromUnit = 'armcom' }} }},\n\
+                   armpw = {{ NAME = 'Old', name = 'Peewee' }},\n\
+                 }} }} end }}\n\
+                 __cb_chunk = function(s) return s end\n\
+                 __cb_with_logged = function(out) return out end\n\
+                 return (function()\n{UNIT_DEFS_SHIM_SCRIPT}\nend)()"
+            ))
+            .eval()
+            .expect("the shim script did not run");
+        let (units, redirects) = parse_shim_units(&raw);
+        let full: Vec<_> = units.iter().map(|u| u.full_name.as_deref()).collect();
+        assert_eq!(full, [Some("Commander"), None, Some("Peewee")]);
+        assert_eq!(redirects.get("armcom2").map(String::as_str), Some("armcom"));
     }
 
     #[test]
