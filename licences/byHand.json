@@ -1,0 +1,1112 @@
+{
+  "packages": [
+    {
+      "crates": ["alloc-stdlib@0.3.0"],
+      "texts": ["alloc-stdlib"]
+    },
+    {
+      "crates": ["asset-importer@0.8.0", "asset-importer-sys@0.8.0"],
+      "texts": ["asset-importer-mit", "asset-importer-apache"]
+    },
+    {
+      "crates": ["objc2@0.6.5"],
+      "texts": ["objc2"]
+    },
+    {
+      "crates": ["block2@0.6.2"],
+      "texts": ["block2"]
+    },
+    {
+      "crates": ["dispatch2@0.3.1"],
+      "texts": ["dispatch2"]
+    },
+    {
+      "crates": ["objc2-encode@4.1.0", "objc2-exception-helper@0.1.1"],
+      "texts": ["objc2-encode"]
+    },
+    {
+      "crates": [
+        "objc2-app-kit@0.3.2",
+        "objc2-cloud-kit@0.3.2",
+        "objc2-core-data@0.3.2",
+        "objc2-core-foundation@0.3.2",
+        "objc2-core-graphics@0.3.2",
+        "objc2-core-image@0.3.2",
+        "objc2-core-services@0.3.2",
+        "objc2-core-text@0.3.2",
+        "objc2-core-video@0.3.2",
+        "objc2-foundation@0.3.2",
+        "objc2-io-surface@0.3.2",
+        "objc2-metal@0.3.2",
+        "objc2-osa-kit@0.3.2",
+        "objc2-quartz-core@0.3.2",
+        "objc2-system-configuration@0.3.2",
+        "objc2-uniform-type-identifiers@0.3.2",
+        "objc2-web-kit@0.3.2"
+      ],
+      "texts": ["objc2-frameworks"]
+    },
+    {
+      "crates": ["clipboard-win@5.4.3"],
+      "texts": ["clipboard-win"]
+    },
+    {
+      "crates": ["dlopen2@0.8.2", "dlopen2_derive@0.4.3"],
+      "texts": ["dlopen2"]
+    },
+    {
+      "crates": ["full_moon@3.1.0", "full_moon_derive@0.11.0"],
+      "texts": ["full-moon"]
+    },
+    {
+      "crates": ["libappindicator-sys@0.10.0"],
+      "texts": ["libappindicator-mit", "libappindicator-apache"]
+    },
+    {
+      "crates": ["mac-notification-sys@0.6.15"],
+      "texts": ["mac-notification-sys-mit", "mac-notification-sys-apache"]
+    },
+    {
+      "crates": ["mlua-sys@0.14.0"],
+      "texts": ["mlua"]
+    },
+    {
+      "crates": ["precis-core@0.1.11", "precis-profiles@0.1.13"],
+      "texts": ["precis"]
+    },
+    {
+      "crates": ["selectors@0.41.0"],
+      "texts": ["mpl-2.0"]
+    },
+    {
+      "crates": ["webview2-com-macros@0.8.1"],
+      "texts": ["webview2-com-macros"]
+    },
+    {
+      "crates": ["webview2-com@0.39.1", "webview2-com-sys@0.39.1"],
+      "texts": ["webview2-com"]
+    },
+    {
+      "npm": ["react-compiler-runtime@1.0.0"],
+      "texts": ["react"]
+    },
+    {
+      "npm": ["react-remove-scroll-bar@2.3.8"],
+      "texts": ["react-remove-scroll-bar"]
+    },
+    {
+      "crates": ["crab_nat@0.8.1"],
+      "noText": "Neither the crate nor its repository holds a licence text. Its manifest says MIT."
+    },
+    {
+      "crates": ["libwebp-sys@0.9.6"],
+      "noText": "The crate's own code has no licence text here or in its repository. Its manifest says MIT. The libwebp it builds has an entry of its own."
+    },
+    {
+      "crates": ["picoframe-core@0.6.0"],
+      "npm": ["@picoframe/frame@0.14.0", "@picoframe/plugin-sdk@0.14.0"],
+      "noText": "The picoframe repository holds no licence text. Its manifests say MIT."
+    }
+  ],
+  "insideCrates": [
+    {
+      "name": "Lua",
+      "version": "5.1.5",
+      "licence": "MIT",
+      "url": "https://www.lua.org/",
+      "crate": "lua-src",
+      "files": [
+        {
+          "path": "lua-5.1.5/lua.h",
+          "start": "* Copyright (C) 1994-2012 Lua.org",
+          "end": "* SOFTWARE OR THE USE"
+        }
+      ]
+    },
+    {
+      "name": "libwebp",
+      "licence": "BSD-3-Clause",
+      "url": "https://chromium.googlesource.com/webm/libwebp",
+      "crate": "libwebp-sys",
+      "files": ["vendor/COPYING", "vendor/PATENTS"]
+    },
+    {
+      "name": "Open Asset Import Library (Assimp)",
+      "version": "6.0.5",
+      "licence": "BSD-3-Clause",
+      "url": "https://github.com/assimp/assimp",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/LICENSE"]
+    },
+    {
+      "name": "Clipper",
+      "licence": "BSL-1.0",
+      "url": "https://sourceforge.net/projects/polyclipping/",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/contrib/clipper/License.txt"]
+    },
+    {
+      "name": "earcut.hpp",
+      "licence": "ISC",
+      "url": "https://github.com/mapbox/earcut.hpp",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/contrib/earcut-hpp/LICENSE"]
+    },
+    {
+      "name": "miniz",
+      "version": "3.0.0",
+      "licence": "MIT AND Unlicense",
+      "url": "https://github.com/richgel999/miniz",
+      "crate": "asset-importer-sys",
+      "files": [
+        {
+          "path": "assimp/contrib/zip/src/miniz.h",
+          "start": "* Copyright 2013-2014 RAD Game Tools",
+          "end": "* THE SOFTWARE."
+        },
+        {
+          "path": "assimp/contrib/zip/src/miniz.h",
+          "start": "This is free and unencumbered software",
+          "end": "For more information, please refer to"
+        }
+      ]
+    },
+    {
+      "name": "minizip",
+      "licence": "Zlib",
+      "url": "https://www.winimage.com/zLibDll/minizip.html",
+      "crate": "asset-importer-sys",
+      "files": [
+        {
+          "path": "assimp/contrib/unzip/unzip.h",
+          "start": "/* unzip.h",
+          "end": "3. This notice may not be removed"
+        }
+      ]
+    },
+    {
+      "name": "Open3DGC",
+      "licence": "MIT AND BSD-2-Clause",
+      "url": "https://github.com/amd/rest3d",
+      "crate": "asset-importer-sys",
+      "files": [
+        {
+          "path": "assimp/contrib/Open3DGC/o3dgcVector.h",
+          "start": "Copyright (c) 2013 Khaled Mammou",
+          "end": "THE SOFTWARE."
+        },
+        {
+          "path": "assimp/contrib/Open3DGC/o3dgcArithmeticCodec.cpp",
+          "start": "Copyright (c) 2004 Amir Said",
+          "end": "OF SUCH DAMAGE."
+        }
+      ]
+    },
+    {
+      "name": "OpenDDL Parser",
+      "licence": "MIT",
+      "url": "https://github.com/kimkulling/openddl-parser",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/contrib/openddlparser/LICENSE"]
+    },
+    {
+      "name": "Poly2Tri",
+      "licence": "BSD-3-Clause",
+      "url": "https://github.com/jhasse/poly2tri",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/contrib/poly2tri/LICENSE"]
+    },
+    {
+      "name": "pugixml",
+      "version": "1.15",
+      "licence": "MIT",
+      "url": "https://pugixml.org/",
+      "crate": "asset-importer-sys",
+      "files": [
+        {
+          "path": "assimp/contrib/pugixml/readme.txt",
+          "start": "This library is distributed under the MIT License",
+          "end": "OTHER DEALINGS IN THE SOFTWARE."
+        }
+      ]
+    },
+    {
+      "name": "RapidJSON",
+      "licence": "MIT",
+      "url": "https://rapidjson.org/",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/contrib/rapidjson/license.txt"]
+    },
+    {
+      "name": "stb_image",
+      "licence": "MIT OR Unlicense",
+      "url": "https://github.com/nothings/stb",
+      "crate": "asset-importer-sys",
+      "files": [
+        {
+          "path": "assimp/contrib/stb/stb_image.h",
+          "start": "This software is available under 2 licenses",
+          "end": "WITH THE SOFTWARE OR THE USE"
+        }
+      ]
+    },
+    {
+      "name": "UTF8-CPP",
+      "licence": "BSL-1.0",
+      "url": "https://github.com/nemtrif/utfcpp",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/contrib/utf8cpp/doc/LICENSE"]
+    },
+    {
+      "name": "zip",
+      "licence": "Unlicense",
+      "url": "https://github.com/kuba--/zip",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/contrib/zip/UNLICENSE"]
+    },
+    {
+      "name": "zlib",
+      "licence": "Zlib",
+      "url": "https://zlib.net/",
+      "crate": "asset-importer-sys",
+      "files": ["assimp/contrib/zlib/LICENSE"]
+    }
+  ],
+  "ignoreNested": {
+    "asset-importer-sys": [
+      "assimp/contrib/draco/",
+      "assimp/contrib/zlib/contrib/"
+    ],
+    "libdbus-sys": ["vendor/"]
+  },
+  "styles": [
+    "tailwindcss",
+    "@picoframe/frame",
+    "flag-icons",
+    "@fontsource-variable/tektur",
+    "@xyflow/react"
+  ],
+  "code": [
+    {
+      "name": "Rust standard library",
+      "licence": "MIT OR Apache-2.0",
+      "url": "https://github.com/rust-lang/rust",
+      "texts": ["rust-copyright", "rust-license-mit", "rust-license-apache"]
+    },
+    {
+      "name": "shadcn/ui",
+      "licence": "MIT",
+      "url": "https://ui.shadcn.com/",
+      "files": ["src/components/ui/"],
+      "texts": ["shadcn-ui"]
+    },
+    {
+      "name": "fdlibm",
+      "licence": "SunPro",
+      "url": "https://www.netlib.org/fdlibm/",
+      "files": ["src/lego/portableAngles.ts"],
+      "texts": ["fdlibm"]
+    },
+    {
+      "name": "TextMate grammars (tm-grammars)",
+      "version": "1.32.22",
+      "licence": "MIT, Apache-2.0, GPL-3.0, MPL-2.0, BSD-3-Clause, ISC",
+      "url": "https://github.com/shikijs/textmate-grammars-themes",
+      "texts": ["tm-grammars"],
+      "npm": "@shikijs/langs@4.6.0"
+    },
+    {
+      "name": "TextMate themes (tm-themes)",
+      "version": "1.12.12",
+      "licence": "MIT, Apache-2.0, GPL-3.0",
+      "url": "https://github.com/shikijs/textmate-grammars-themes",
+      "texts": ["tm-themes"],
+      "npm": "@shikijs/themes@4.6.0"
+    },
+    {
+      "name": "Microsoft Edge WebView2 loader",
+      "version": "1.0.3800.47",
+      "licence": "BSD-3-Clause",
+      "url": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47",
+      "texts": ["webview2-loader"],
+      "crate": "webview2-com-sys@0.39.1"
+    }
+  ],
+  "programs": [
+    {
+      "name": "pr-downloader",
+      "licence": "GPL-2.0-or-later",
+      "url": "https://github.com/beyond-all-reason/pr-downloader",
+      "files": [
+        "src-tauri/binaries/pr-downloader-aarch64-apple-darwin",
+        "src-tauri/binaries/pr-downloader-x86_64-pc-windows-msvc.exe",
+        "src-tauri/binaries/pr-downloader-x86_64-unknown-linux-gnu",
+        "src-tauri/prdownloader"
+      ],
+      "texts": ["pr-downloader"],
+      "parts": [
+        {
+          "name": "7-Zip LZMA SDK",
+          "version": "22.01",
+          "licence": "Public domain",
+          "url": "https://www.7-zip.org/sdk.html",
+          "texts": ["lzma-sdk"]
+        },
+        {
+          "name": "base64",
+          "licence": "Zlib",
+          "url": "https://github.com/ReneNyffenegger/cpp-base64",
+          "texts": ["base64"]
+        },
+        {
+          "name": "curl",
+          "version": "7.86.0, 8.15.0",
+          "licence": "curl",
+          "url": "https://curl.se/",
+          "files": ["src-tauri/binaries/pr-downloader-win-dll/libcurl.dll"],
+          "texts": ["curl-7.86.0", "curl-8.15.0"]
+        },
+        {
+          "name": "GNU SASL Library",
+          "version": "2.2.0",
+          "licence": "LGPL-2.1-or-later",
+          "url": "https://gitlab.com/gsasl/gsasl",
+          "texts": ["gsasl"]
+        },
+        {
+          "name": "JsonCpp",
+          "version": "1.9.5",
+          "licence": "MIT OR Public domain",
+          "url": "https://github.com/open-source-parsers/jsoncpp",
+          "texts": ["jsoncpp"]
+        },
+        {
+          "name": "libpsl",
+          "version": "0.21.5",
+          "licence": "MIT",
+          "url": "https://github.com/rockdaboot/libpsl",
+          "texts": ["libpsl"]
+        },
+        {
+          "name": "libssh2",
+          "version": "1.10.0",
+          "licence": "BSD-3-Clause",
+          "url": "https://libssh2.org/",
+          "texts": ["libssh2"]
+        },
+        {
+          "name": "MinGW-w64 runtime and winpthreads",
+          "version": "9.0.0",
+          "licence": "MinGW-w64 runtime licence, MIT, BSD-3-Clause",
+          "url": "https://www.mingw-w64.org/",
+          "files": [
+            "src-tauri/binaries/pr-downloader-win-dll/libwinpthread-1.dll"
+          ],
+          "texts": ["winpthreads", "mingw-w64-runtime"]
+        },
+        {
+          "name": "minizip",
+          "version": "1.1",
+          "licence": "Zlib",
+          "url": "https://www.winimage.com/zLibDll/minizip.html",
+          "texts": ["minizip"]
+        },
+        {
+          "name": "nghttp2",
+          "version": "1.51.0, 1.66.0",
+          "licence": "MIT",
+          "url": "https://nghttp2.org/",
+          "texts": ["nghttp2"]
+        },
+        {
+          "name": "OpenSSL",
+          "version": "3.0.7, 3.5.2",
+          "licence": "Apache-2.0",
+          "url": "https://www.openssl.org/",
+          "texts": ["openssl"]
+        },
+        {
+          "name": "ReaderWriterQueue",
+          "licence": "BSD-2-Clause",
+          "url": "https://github.com/cameron314/readerwriterqueue",
+          "texts": ["readerwriterqueue"]
+        },
+        {
+          "name": "RSA Data Security, Inc. MD5 Message Digest Algorithm",
+          "licence": "RSA-MD",
+          "url": "https://github.com/beyond-all-reason/pr-downloader/tree/master/src/lib/md5",
+          "texts": ["rsa-md5"]
+        },
+        {
+          "name": "SHA-1 by Paul E. Jones",
+          "licence": null,
+          "url": "https://www.packetizer.com/security/sha1/",
+          "texts": ["sha1"]
+        },
+        {
+          "name": "XZ Utils (liblzma)",
+          "version": "5.8.1",
+          "licence": "0BSD",
+          "url": "https://tukaani.org/xz/",
+          "texts": ["xz", "xz-0bsd"]
+        },
+        {
+          "name": "zlib",
+          "version": "1.2.11, 1.2.13, 1.3.1",
+          "licence": "Zlib",
+          "url": "https://zlib.net/",
+          "files": ["src-tauri/binaries/pr-downloader-win-dll/zlib1.dll"],
+          "texts": ["zlib-1.2.11", "zlib-1.2.13", "zlib-1.3.1"]
+        }
+      ]
+    },
+    {
+      "name": "mapcompile and mapdecompile (SpringMapConvNG)",
+      "version": "1.4.4",
+      "licence": "GPL-2.0-or-later",
+      "url": "https://github.com/tomjn/SpringMapConvNG",
+      "files": [
+        "src-tauri/mapconv/mapcompile",
+        "src-tauri/mapconv/mapcompile.exe",
+        "src-tauri/mapconv/mapdecompile",
+        "src-tauri/mapconv/mapdecompile.exe"
+      ],
+      "texts": ["springmapconvng"],
+      "parts": [
+        {
+          "name": "DevIL",
+          "version": "1.8.0",
+          "licence": "LGPL-2.1",
+          "url": "https://github.com/DentonW/DevIL",
+          "files": [
+            "src-tauri/mapconv/DevIL.dll",
+            "src-tauri/mapconv/ILU.dll",
+            "src-tauri/mapconv/ILUT.dll",
+            "src-tauri/mapconv/libs/libIL.dylib",
+            "src-tauri/mapconv/libs/libILU.dylib"
+          ],
+          "texts": ["devil"]
+        },
+        {
+          "name": "fpng",
+          "version": "1.0.6",
+          "licence": "Unlicense",
+          "url": "https://github.com/richgel999/fpng",
+          "texts": ["fpng"]
+        },
+        {
+          "name": "Imath",
+          "version": "3.2",
+          "licence": "BSD-3-Clause",
+          "url": "https://github.com/AcademySoftwareFoundation/Imath",
+          "files": ["src-tauri/mapconv/Imath-3_2.dll"],
+          "texts": ["imath"]
+        },
+        {
+          "name": "JasPer",
+          "version": "4.2.9",
+          "licence": "JasPer-2.0",
+          "url": "https://github.com/jasper-software/jasper",
+          "files": [
+            "src-tauri/mapconv/jasper.dll",
+            "src-tauri/mapconv/libs/libjasper.7.0.0.dylib"
+          ],
+          "texts": ["jasper"]
+        },
+        {
+          "name": "libdeflate",
+          "licence": "MIT",
+          "url": "https://github.com/ebiggers/libdeflate",
+          "files": ["src-tauri/mapconv/deflate.dll"],
+          "texts": ["libdeflate"]
+        },
+        {
+          "name": "libjpeg-turbo",
+          "version": "3.2.1",
+          "licence": "IJG AND BSD-3-Clause",
+          "url": "https://libjpeg-turbo.org/",
+          "files": [
+            "src-tauri/mapconv/jpeg62.dll",
+            "src-tauri/mapconv/libs/libjpeg.8.3.2.dylib"
+          ],
+          "texts": ["libjpeg-turbo", "libjpeg-turbo-ijg"]
+        },
+        {
+          "name": "libpng",
+          "version": "1.6.59",
+          "licence": "libpng-2.0",
+          "url": "https://www.libpng.org/pub/png/libpng.html",
+          "files": [
+            "src-tauri/mapconv/libpng16.dll",
+            "src-tauri/mapconv/libs/libpng16.16.dylib"
+          ],
+          "texts": ["libpng"]
+        },
+        {
+          "name": "LibTIFF",
+          "version": "4.7.2",
+          "licence": "libtiff",
+          "url": "https://libtiff.gitlab.io/libtiff/",
+          "files": [
+            "src-tauri/mapconv/tiff.dll",
+            "src-tauri/mapconv/libs/libtiff.6.dylib"
+          ],
+          "texts": ["libtiff"]
+        },
+        {
+          "name": "libwebp",
+          "licence": "BSD-3-Clause",
+          "url": "https://chromium.googlesource.com/webm/libwebp",
+          "files": [
+            "src-tauri/mapconv/libs/libwebp.7.2.0.dylib",
+            "src-tauri/mapconv/libs/libsharpyuv.0.1.2.dylib"
+          ],
+          "texts": ["libwebp", "libwebp-patents"]
+        },
+        {
+          "name": "Little CMS",
+          "version": "2.19",
+          "licence": "MIT",
+          "url": "https://www.littlecms.com/",
+          "files": [
+            "src-tauri/mapconv/lcms2-2.dll",
+            "src-tauri/mapconv/libs/liblcms2.2.dylib"
+          ],
+          "texts": ["lcms2"]
+        },
+        {
+          "name": "LodePNG",
+          "version": "20260119",
+          "licence": "Zlib",
+          "url": "https://github.com/lvandeve/lodepng",
+          "texts": ["lodepng"]
+        },
+        {
+          "name": "OpenEXR",
+          "version": "3.5.5",
+          "licence": "BSD-3-Clause",
+          "url": "https://openexr.com/",
+          "files": [
+            "src-tauri/mapconv/Iex-3_5.dll",
+            "src-tauri/mapconv/IlmThread-3_5.dll",
+            "src-tauri/mapconv/OpenEXR-3_5.dll",
+            "src-tauri/mapconv/OpenEXRCore-3_5.dll",
+            "src-tauri/mapconv/OpenEXRUtil-3_5.dll"
+          ],
+          "texts": ["openexr"]
+        },
+        {
+          "name": "OpenJPH",
+          "version": "0.32.0",
+          "licence": "BSD-2-Clause",
+          "url": "https://github.com/aous72/OpenJPH",
+          "files": ["src-tauri/mapconv/openjph.0.32.dll"],
+          "texts": ["openjph"]
+        },
+        {
+          "name": "stb_dxt",
+          "version": "1.12",
+          "licence": "MIT OR Unlicense",
+          "url": "https://github.com/nothings/stb",
+          "texts": ["stb-dxt"]
+        },
+        {
+          "name": "XZ Utils (liblzma)",
+          "version": "5.8.5",
+          "licence": "0BSD",
+          "url": "https://tukaani.org/xz/",
+          "files": [
+            "src-tauri/mapconv/liblzma.dll",
+            "src-tauri/mapconv/libs/liblzma.5.dylib"
+          ],
+          "texts": ["xz-5.8.5", "xz-0bsd"]
+        },
+        {
+          "name": "zlib",
+          "version": "1.4",
+          "licence": "Zlib",
+          "url": "https://zlib.net/",
+          "files": ["src-tauri/mapconv/libz.dll"],
+          "texts": ["zlib-1.4"]
+        },
+        {
+          "name": "Zstandard",
+          "version": "1.6.0",
+          "licence": "BSD-3-Clause",
+          "url": "https://facebook.github.io/zstd/",
+          "files": [
+            "src-tauri/mapconv/zstd.dll",
+            "src-tauri/mapconv/libs/libzstd.1.6.0.dylib"
+          ],
+          "texts": ["zstd"]
+        }
+      ]
+    },
+    {
+      "name": "uberstress",
+      "licence": null,
+      "url": "https://github.com/tomjn/uberstress",
+      "files": [
+        "src-tauri/binaries/uberstress-aarch64-apple-darwin",
+        "src-tauri/binaries/uberstress-x86_64-pc-windows-msvc.exe",
+        "src-tauri/binaries/uberstress-x86_64-unknown-linux-gnu"
+      ],
+      "texts": [],
+      "parts": [
+        {
+          "name": "Go runtime and standard library",
+          "version": "1.26.4",
+          "licence": "BSD-3-Clause",
+          "url": "https://go.dev/",
+          "texts": ["go", "go-patents"]
+        }
+      ]
+    },
+    {
+      "name": "Linux AppImage",
+      "version": "Ubuntu 22.04",
+      "licence": null,
+      "url": "https://packages.ubuntu.com/jammy/",
+      "texts": [],
+      "noticesAt": "usr/share/doc",
+      "parts": [
+        {
+          "name": "bzip2",
+          "version": "1.0.8",
+          "licence": "bzip2-1.0.6",
+          "url": "https://packages.ubuntu.com/source/jammy/bzip2",
+          "texts": ["ubuntu-bzip2"]
+        },
+        {
+          "name": "D-Bus",
+          "version": "1.12.20",
+          "licence": "AFL-2.1 OR GPL-2.0-or-later",
+          "url": "https://packages.ubuntu.com/source/jammy/dbus",
+          "texts": ["ubuntu-dbus"]
+        },
+        {
+          "name": "dconf",
+          "version": "0.40.0",
+          "licence": "LGPL-2.0-or-later",
+          "url": "https://packages.ubuntu.com/source/jammy/dconf",
+          "texts": ["ubuntu-dconf"]
+        },
+        {
+          "name": "GLib Networking",
+          "version": "2.72.0",
+          "licence": "LGPL-2.1-or-later",
+          "url": "https://packages.ubuntu.com/source/jammy/glib-networking",
+          "texts": ["ubuntu-glib-networking"]
+        },
+        {
+          "name": "keyutils",
+          "version": "1.6.1",
+          "licence": "LGPL-2.0-or-later",
+          "url": "https://packages.ubuntu.com/source/jammy/keyutils",
+          "texts": ["ubuntu-keyutils"]
+        },
+        {
+          "name": "libcap",
+          "version": "2.44",
+          "licence": "BSD-3-Clause OR GPL-2.0-only",
+          "url": "https://packages.ubuntu.com/source/jammy/libcap2",
+          "texts": ["ubuntu-libcap2"]
+        },
+        {
+          "name": "libselinux",
+          "version": "3.3",
+          "licence": "Public domain",
+          "url": "https://packages.ubuntu.com/source/jammy/libselinux",
+          "texts": ["ubuntu-libselinux"]
+        },
+        {
+          "name": "ncurses",
+          "version": "6.3",
+          "licence": "X11",
+          "url": "https://packages.ubuntu.com/source/jammy/ncurses",
+          "texts": ["ubuntu-ncurses"]
+        },
+        {
+          "name": "PCRE",
+          "version": "8.39",
+          "licence": "BSD-3-Clause",
+          "url": "https://packages.ubuntu.com/source/jammy/pcre3",
+          "texts": ["ubuntu-pcre3"]
+        },
+        {
+          "name": "XZ Utils (liblzma)",
+          "version": "5.2.5",
+          "licence": "Public domain",
+          "url": "https://packages.ubuntu.com/source/jammy/xz-utils",
+          "texts": ["ubuntu-xz-utils"]
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "name": "Unit builder parts",
+      "by": "KaiserJ",
+      "licence": "do whatever the heck you'd like with these",
+      "url": "https://springrts.com/phpbb/viewtopic.php?t=22283",
+      "files": ["src-tauri/legoparts"],
+      "texts": ["repo:src-tauri/legoparts/LICENCE.txt"]
+    },
+    {
+      "name": "Armada solar collector",
+      "by": "Cremuss",
+      "licence": "CC-BY-SA-4.0",
+      "url": "https://github.com/beyond-all-reason/Beyond-All-Reason",
+      "files": ["src/lego/reference/armsolar.json"],
+      "texts": ["repo:src/lego/reference/LICENCE.txt", "cc-by-sa-4.0"]
+    },
+    {
+      "name": "Coilbox Temperate terrain tiles",
+      "by": "Coilbox",
+      "licence": "CC0-1.0",
+      "url": "https://github.com/tomjn/coilbox",
+      "files": ["src-tauri/tilesets"],
+      "texts": ["repo:src-tauri/tilesets/coilbox-temperate/LICENCE.txt"]
+    },
+    {
+      "name": "The One Hundred Nearest Star Systems",
+      "by": "RECONS",
+      "licence": null,
+      "url": "http://www.recons.org/TOP100.posted.htm",
+      "files": ["src/conquest/realstars/catalogue.json"],
+      "texts": []
+    },
+    {
+      "name": "Engine reference data, from RecoilEngine",
+      "by": null,
+      "licence": "GPL-2.0-or-later",
+      "url": "https://github.com/beyond-all-reason/RecoilEngine",
+      "files": [
+        "src/content/engineKeybinds.generated.ts",
+        "src/content/engineUnitFields.generated.ts",
+        "src/data/engineLuaCompat.json",
+        "src/data/engineMapInfoKeys.json"
+      ],
+      "texts": ["recoil", "recoil-gpl-2.0"],
+      "id": "engine-data",
+      "version": "2026.07.04, 2026.09.01"
+    },
+    {
+      "name": "Tachyon protocol schema",
+      "by": "Beyond All Reason",
+      "licence": "MIT",
+      "url": "https://github.com/beyond-all-reason/tachyon",
+      "files": ["crates/coilbox-tachyon-protocol/schema/compiled.json"],
+      "texts": ["tachyon"],
+      "version": "1.23.0"
+    }
+  ],
+  "own": [
+    "src-tauri/binaries/coilbox-unitsync-worker",
+    "src-tauri/binaries/coilbox-relay-agent",
+    "catalog.json",
+    "LICENSE",
+    "lua/",
+    "src-tauri/icons/",
+    "src-tauri/coilbox.icon/",
+    "shared/sea-floor/",
+    "src/conquest/pages/components/styleTiles/"
+  ],
+  "toConfirm": [
+    {
+      "file": "src/sound/nostalgia.mp3",
+      "question": "who made it, and under which licence"
+    },
+    {
+      "file": "src/home/images/open-annihilation.webp",
+      "question": "where it came from, and under which licence"
+    }
+  ],
+  "texts": {
+    "alloc-stdlib": {
+      "from": "https://raw.githubusercontent.com/dropbox/rust-alloc-no-stdlib/0a81fd6928ea3b33c8cd484aa4575d50ffb98012/LICENSE"
+    },
+    "asset-importer-mit": {
+      "from": "https://raw.githubusercontent.com/Latias94/asset-importer/55152dcff079f677ea944232ac0fefdd8a105d9b/LICENSE-MIT"
+    },
+    "asset-importer-apache": {
+      "from": "https://raw.githubusercontent.com/Latias94/asset-importer/55152dcff079f677ea944232ac0fefdd8a105d9b/LICENSE-APACHE"
+    },
+    "objc2": {
+      "from": "https://raw.githubusercontent.com/madsmtm/objc2/d7d2fa23ceaa5e6096c923b081040e5d81b3b9df/LICENSE.md"
+    },
+    "block2": {
+      "from": "https://raw.githubusercontent.com/madsmtm/objc2/b4167b582b2f75f9a1be75495c41b765344fd03c/LICENSE.md"
+    },
+    "dispatch2": {
+      "from": "https://raw.githubusercontent.com/madsmtm/objc2/8852b424193ca41602281b3d7540d7c8ed51e49a/LICENSE.md"
+    },
+    "objc2-encode": {
+      "from": "https://raw.githubusercontent.com/madsmtm/objc2/8d214f5477365ffcbcbb7de058c86ed9a518efb7/LICENSE.md"
+    },
+    "objc2-frameworks": {
+      "from": "https://raw.githubusercontent.com/madsmtm/objc2/7b1abfd750a2cacaea71d6a56ecfb83cb7de560b/LICENSE.md"
+    },
+    "clipboard-win": {
+      "from": "https://raw.githubusercontent.com/DoumanAsh/clipboard-win/ed27008ae5d1f10cfbb266de039f0fb35fd05a56/LICENSE"
+    },
+    "dlopen2": {
+      "from": "https://raw.githubusercontent.com/OpenByteDev/dlopen2/cc80e4a0a90d499b677fdf7743699b4b3a43a989/LICENSE"
+    },
+    "full-moon": {
+      "from": "https://raw.githubusercontent.com/Kampfkarren/full-moon/1315b2988b5127f619ca81539d4c29b449fbc3db/LICENSE.md"
+    },
+    "libappindicator-mit": {
+      "from": "https://raw.githubusercontent.com/tauri-apps/libappindicator-rs/d9cfa26a20f9f1f91869d0253acd7d5adeda9999/LICENSE-MIT"
+    },
+    "libappindicator-apache": {
+      "from": "https://raw.githubusercontent.com/tauri-apps/libappindicator-rs/d9cfa26a20f9f1f91869d0253acd7d5adeda9999/LICENSE-APACHE"
+    },
+    "mac-notification-sys-mit": {
+      "from": "https://raw.githubusercontent.com/h4llow3En/mac-notification-sys/deb559683962d314a7693478476bf8d052efa84e/LICENSE-MIT"
+    },
+    "mac-notification-sys-apache": {
+      "from": "https://raw.githubusercontent.com/h4llow3En/mac-notification-sys/deb559683962d314a7693478476bf8d052efa84e/LICENSE-Apache"
+    },
+    "mlua": {
+      "from": "https://raw.githubusercontent.com/mlua-rs/mlua/cbd45a79ffdcf424314eaf43b51dcb6807ef5297/LICENSE"
+    },
+    "precis": {
+      "from": "https://raw.githubusercontent.com/sancane/precis/precis-profiles-v0.1.14/LICENSE"
+    },
+    "mpl-2.0": {
+      "from": "https://www.mozilla.org/media/MPL/2.0/index.txt"
+    },
+    "webview2-com-macros": {
+      "from": "https://raw.githubusercontent.com/wravery/webview2-rs/dffa41a8a46d3f5565eefbff2de57d38d399f158/LICENSE"
+    },
+    "webview2-com": {
+      "from": "https://raw.githubusercontent.com/wravery/webview2-rs/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE"
+    },
+    "react": {
+      "from": "https://raw.githubusercontent.com/facebook/react/5c15c1cd3442f28044217703b5625f98c40042ee/LICENSE"
+    },
+    "react-remove-scroll-bar": {
+      "from": "https://raw.githubusercontent.com/theKashey/react-remove-scroll-bar/v2.3.9/LICENSE"
+    },
+    "rust-copyright": {
+      "from": "https://raw.githubusercontent.com/rust-lang/rust/1.90.0/COPYRIGHT"
+    },
+    "rust-license-mit": {
+      "from": "https://raw.githubusercontent.com/rust-lang/rust/1.90.0/LICENSE-MIT"
+    },
+    "rust-license-apache": {
+      "from": "https://raw.githubusercontent.com/rust-lang/rust/1.90.0/LICENSE-APACHE"
+    },
+    "shadcn-ui": {
+      "from": "https://raw.githubusercontent.com/shadcn-ui/ui/7d685c2bd1f478c9227ccf762c5724d98d15bbcd/LICENSE.md"
+    },
+    "fdlibm": {
+      "from": "https://www.netlib.org/fdlibm/e_atan2.c",
+      "start": "* Copyright (C) 1993 by Sun Microsystems",
+      "end": "* is preserved."
+    },
+    "tm-grammars": {
+      "from": "https://cdn.jsdelivr.net/npm/tm-grammars@1.32.22/NOTICE"
+    },
+    "tm-themes": {
+      "from": "https://cdn.jsdelivr.net/npm/tm-themes@1.12.12/NOTICE"
+    },
+    "webview2-loader": {
+      "from": "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.3800.47",
+      "member": "LICENSE.txt"
+    },
+    "pr-downloader": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/pr-downloader/65ae7f12aee101a705ff7fbd0f3be36bbaf9792c/LICENSE"
+    },
+    "lzma-sdk": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/pr-downloader/65ae7f12aee101a705ff7fbd0f3be36bbaf9792c/src/lib/7z/7zTypes.h",
+      "start": "/* 7zTypes.h",
+      "end": "2022-04-01 : Igor Pavlov"
+    },
+    "base64": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/pr-downloader/65ae7f12aee101a705ff7fbd0f3be36bbaf9792c/src/lib/base64/base64.cpp",
+      "start": "base64.cpp and base64.h",
+      "end": "René Nyffenegger rene.nyffenegger"
+    },
+    "curl-7.86.0": {
+      "from": "https://raw.githubusercontent.com/curl/curl/curl-7_86_0/COPYING"
+    },
+    "curl-8.15.0": {
+      "from": "https://raw.githubusercontent.com/curl/curl/curl-8_15_0/COPYING"
+    },
+    "gsasl": {
+      "from": "https://gitlab.com/gsasl/gsasl/-/raw/v2.2.0/COPYING.LIB"
+    },
+    "jsoncpp": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/pr-downloader/65ae7f12aee101a705ff7fbd0f3be36bbaf9792c/src/lib/jsoncpp/LICENSE"
+    },
+    "libpsl": {
+      "from": "https://raw.githubusercontent.com/rockdaboot/libpsl/0.21.5/COPYING"
+    },
+    "libssh2": {
+      "from": "https://raw.githubusercontent.com/libssh2/libssh2/libssh2-1.10.0/COPYING"
+    },
+    "winpthreads": {
+      "from": "https://raw.githubusercontent.com/mingw-w64/mingw-w64/v9.0.0/mingw-w64-libraries/winpthreads/COPYING"
+    },
+    "mingw-w64-runtime": {
+      "from": "https://raw.githubusercontent.com/mingw-w64/mingw-w64/v9.0.0/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt"
+    },
+    "minizip": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/pr-downloader/65ae7f12aee101a705ff7fbd0f3be36bbaf9792c/src/lib/minizip/unzip.h",
+      "start": "/* unzip.h",
+      "end": "3. This notice may not be removed"
+    },
+    "nghttp2": {
+      "from": "https://raw.githubusercontent.com/nghttp2/nghttp2/v1.66.0/COPYING"
+    },
+    "openssl": {
+      "from": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.5.2/LICENSE.txt"
+    },
+    "readerwriterqueue": {
+      "from": "https://raw.githubusercontent.com/cameron314/readerwriterqueue/8e7627d18c2108aca178888d88514179899a044f/LICENSE.md"
+    },
+    "rsa-md5": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/pr-downloader/65ae7f12aee101a705ff7fbd0f3be36bbaf9792c/src/lib/md5/md5.cpp",
+      "start": "** Copyright (C) 1990, RSA",
+      "end": "** documentation and/or software."
+    },
+    "sha1": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/pr-downloader/65ae7f12aee101a705ff7fbd0f3be36bbaf9792c/src/lib/sha1/sha1.cpp",
+      "start": "*  sha1.c",
+      "end": "*  All Rights Reserved"
+    },
+    "xz": {
+      "from": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.1/COPYING"
+    },
+    "xz-0bsd": {
+      "from": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.1/COPYING.0BSD"
+    },
+    "zlib-1.2.11": {
+      "from": "https://raw.githubusercontent.com/madler/zlib/v1.2.11/zlib.h",
+      "start": "version 1.2.11",
+      "end": "jloup@gzip.org"
+    },
+    "zlib-1.2.13": {
+      "from": "https://raw.githubusercontent.com/madler/zlib/v1.2.13/LICENSE"
+    },
+    "zlib-1.3.1": {
+      "from": "https://raw.githubusercontent.com/madler/zlib/v1.3.1/LICENSE"
+    },
+    "springmapconvng": {
+      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.4/LICENSE"
+    },
+    "devil": {
+      "from": "https://raw.githubusercontent.com/DentonW/DevIL/v1.8.0/LICENSE"
+    },
+    "fpng": {
+      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.4/src/third_party/fpng.cpp",
+      "start": "This is free and unencumbered software",
+      "end": "For more information, please refer to"
+    },
+    "imath": {
+      "from": "https://raw.githubusercontent.com/AcademySoftwareFoundation/Imath/v3.2.3/LICENSE.md"
+    },
+    "jasper": {
+      "from": "https://raw.githubusercontent.com/jasper-software/jasper/version-4.2.9/LICENSE.txt"
+    },
+    "libdeflate": {
+      "from": "https://raw.githubusercontent.com/ebiggers/libdeflate/v1.27/COPYING"
+    },
+    "libjpeg-turbo": {
+      "from": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.1/LICENSE.md"
+    },
+    "libjpeg-turbo-ijg": {
+      "from": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.1/README.ijg"
+    },
+    "libpng": {
+      "from": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.59/LICENSE"
+    },
+    "libtiff": {
+      "from": "https://gitlab.com/libtiff/libtiff/-/raw/v4.7.2/LICENSE.md"
+    },
+    "libwebp": {
+      "from": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/COPYING"
+    },
+    "libwebp-patents": {
+      "from": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/PATENTS"
+    },
+    "lcms2": {
+      "from": "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.19/LICENSE"
+    },
+    "lodepng": {
+      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.4/src/third_party/lodepng.h",
+      "start": "LodePNG version",
+      "end": "distribution."
+    },
+    "openexr": {
+      "from": "https://raw.githubusercontent.com/AcademySoftwareFoundation/openexr/v3.5.5/LICENSE.md"
+    },
+    "openjph": {
+      "from": "https://raw.githubusercontent.com/aous72/OpenJPH/0.32.0/LICENSE"
+    },
+    "stb-dxt": {
+      "from": "https://raw.githubusercontent.com/tomjn/SpringMapConvNG/1.4.4/src/third_party/stb_dxt.h",
+      "start": "This software is available under 2 licenses",
+      "end": "WITH THE SOFTWARE OR THE USE"
+    },
+    "xz-5.8.5": {
+      "from": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.5/COPYING"
+    },
+    "zlib-1.4": {
+      "from": "https://raw.githubusercontent.com/madler/zlib/v1.4/LICENSE"
+    },
+    "zstd": {
+      "from": "https://raw.githubusercontent.com/facebook/zstd/v1.6.0/LICENSE"
+    },
+    "go": {
+      "from": "https://raw.githubusercontent.com/golang/go/go1.26.4/LICENSE"
+    },
+    "go-patents": {
+      "from": "https://raw.githubusercontent.com/golang/go/go1.26.4/PATENTS"
+    },
+    "ubuntu-bzip2": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/b/bzip2/bzip2_1.0.8-5build1/copyright"
+    },
+    "ubuntu-dbus": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/d/dbus/dbus_1.12.20-2ubuntu4.1/copyright"
+    },
+    "ubuntu-dconf": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/d/dconf/dconf_0.40.0-3/copyright"
+    },
+    "ubuntu-glib-networking": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/g/glib-networking/glib-networking_2.72.0-1/copyright"
+    },
+    "ubuntu-keyutils": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/k/keyutils/keyutils_1.6.1-2ubuntu3/copyright"
+    },
+    "ubuntu-libcap2": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/libc/libcap2/libcap2_2.44-1ubuntu0.22.04.2/copyright"
+    },
+    "ubuntu-libselinux": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/libs/libselinux/libselinux_3.3-1build2/copyright"
+    },
+    "ubuntu-ncurses": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/n/ncurses/ncurses_6.3-2ubuntu0.1/copyright"
+    },
+    "ubuntu-pcre3": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/p/pcre3/pcre3_8.39-13ubuntu0.22.04.1/copyright"
+    },
+    "ubuntu-xz-utils": {
+      "from": "https://changelogs.ubuntu.com/changelogs/pool/main/x/xz-utils/xz-utils_5.2.5-2ubuntu1/copyright"
+    },
+    "cc-by-sa-4.0": {
+      "from": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt"
+    },
+    "recoil": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/RecoilEngine/2026.09.01/LICENSE"
+    },
+    "recoil-gpl-2.0": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/RecoilEngine/2026.09.01/gpl-2.0.txt"
+    },
+    "tachyon": {
+      "from": "https://raw.githubusercontent.com/beyond-all-reason/tachyon/v1.23.0/license.md"
+    }
+  }
+}

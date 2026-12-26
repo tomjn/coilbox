@@ -60,6 +60,10 @@ Most of the tools here are hidden until you turn them on under Tools in Settings
 
 - [Browse archives and run Lua](archives.md). Look inside any game or map archive, save a file out of it, and run Lua with the archive loaded.
 
+## Licences
+
+- [Licences of what ships](licences.md). How coilbox lists everything in it that other people made, and how to add an entry when a check says one is missing.
+
 ## Words on screen
 
 - [Translate coilbox](translating-coilbox.md). Where each language's catalog is, how to edit and check it, how to add a language, and which words stay in English.

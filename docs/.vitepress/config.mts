@@ -278,6 +278,15 @@ export default defineConfig({
           ],
         },
         {
+          text: "Licences",
+          items: [
+            {
+              text: "Licences of what ships",
+              link: "/developers/licences",
+            },
+          ],
+        },
+        {
           text: "Words on screen",
           items: [
             {
@@ -337,7 +346,7 @@ export default defineConfig({
     socialLinks: [{ icon: "github", link: "https://github.com/tomjn/coilbox" }],
     footer: {
       message:
-        "MIT-licensed, and the Lua that runs in the engine is MIT or GPL-2.0-or-later. Bundles pr-downloader (GPL-2.0-or-later, © the Spring/Recoil authors).",
+        "MIT-licensed, and the Lua that runs in the engine is MIT or GPL-2.0-or-later. Bundles pr-downloader and SpringMapConvNG, both GPL-2.0-or-later.",
       copyright: "Coilbox",
     },
     search: { provider: "local" },
