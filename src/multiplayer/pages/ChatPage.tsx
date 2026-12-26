@@ -167,21 +167,39 @@ function ChatPage() {
     desc?.kind === "channel" ? state?.channels[desc.name] : undefined;
   const iAmChannelOp = canChannelModerate(activeChannel, me, iAmServerMod);
 
-  // Auto-query ChanServ `:info` once per channel per session when opened, to learn
-  // its founder/operators (used to gate the controls). The reply is parsed and
+  // Auto-query ChanServ `:info` when a channel is opened, to learn its
+  // founder/operators (used to gate the controls). The reply is parsed and
   // suppressed in the protocol reducer, so this adds no visible chat noise. Sent as
   // a raw line via mpSend so our own query isn't recorded as a ChanServ DM.
-  const infoAsked = useRef<Set<string>>(new Set());
+  //
+  // Once per channel on each connection. The answer is held with the joined
+  // channel, so it is lost when the connection drops or the channel is left, and
+  // the channel is then forgotten here and asked about again (issue #6834).
+  const infoAsked = useRef(
+    new Map<string, { serverKey: string; name: string }>(),
+  );
   useEffect(() => {
-    if (!hasChannels) return;
-    if (!activeServerKey || desc?.kind !== "channel") return;
-    const name = desc.name;
-    if (infoAsked.current.has(name)) return;
-    infoAsked.current.add(name);
-    mpSend({ serverKey: activeServerKey, line: chanServInfo(name) }).catch(
+    for (const [id, { serverKey, name }] of infoAsked.current) {
+      const c = connections[serverKey];
+      if (!c?.live || !c.mirror.state?.channels[name])
+        infoAsked.current.delete(id);
+    }
+  }, [connections]);
+  // Null until the channel is joined, because an answer that arrives before that
+  // is thrown away.
+  const askAbout =
+    hasChannels && connection?.live && activeChannel && desc?.kind === "channel"
+      ? desc.name
+      : null;
+  useEffect(() => {
+    if (!activeServerKey || askAbout == null) return;
+    const id = JSON.stringify([activeServerKey, askAbout]);
+    if (infoAsked.current.has(id)) return;
+    infoAsked.current.set(id, { serverKey: activeServerKey, name: askAbout });
+    mpSend({ serverKey: activeServerKey, line: chanServInfo(askAbout) }).catch(
       () => {},
     );
-  }, [activeServerKey, desc, hasChannels]);
+  }, [activeServerKey, askAbout]);
 
   // A per-member `⋮` menu: a private note, ignore and friend for everybody
   // (issue #3695), with the moderation actions under them in a channel where we hold
