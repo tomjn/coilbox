@@ -600,6 +600,8 @@ function ParamControl({
           value={value}
           optional={spec.optional === true}
           vars={Object.keys(scenario.vars).sort()}
+          ariaInvalid={ariaInvalid}
+          describedBy={describedBy}
           onChange={onChange}
         />
       );
@@ -748,6 +750,8 @@ function AmountField({
   value,
   optional,
   vars,
+  ariaInvalid,
+  describedBy,
   onChange,
 }: {
   label: string;
@@ -755,6 +759,8 @@ function AmountField({
   optional: boolean;
   /** The scenario's variable names, in the order the picker lists them. */
   vars: string[];
+  ariaInvalid: boolean;
+  describedBy: string;
   onChange: (value: ScenarioParam | undefined) => void;
 }) {
   const { t, i18n } = useLingui();
@@ -782,6 +788,9 @@ function AmountField({
             onChange(asNumber(value) ?? 0);
           }
         }}
+        ariaLabel={t`${label}, number or variable`}
+        ariaInvalid={ariaInvalid}
+        describedBy={describedBy}
       />
       {named === null ? (
         <NumberField
@@ -798,6 +807,9 @@ function AmountField({
           options={vars.map((name) => ({ value: name, label: name }))}
           onValueChange={(name) => onChange({ var: name })}
           placeholder={t`Pick a variable for ${label}`}
+          ariaLabel={label}
+          ariaInvalid={ariaInvalid}
+          describedBy={describedBy}
         />
       )}
     </>
