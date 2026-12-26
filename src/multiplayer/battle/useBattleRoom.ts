@@ -114,7 +114,11 @@ import { type DeliveryProgress, optionTagSlots } from "./tweakDelivery";
 import { useCompatBattle } from "./useCompatBattle";
 import { useEngineVersionCheck } from "./useEngineVersionCheck";
 import { useStartBoxOverride } from "./useStartBoxOverride";
-import { type TweakDelivery, useTweakDelivery } from "./useTweakDelivery";
+import {
+  type DeliveryOrigin,
+  type TweakDelivery,
+  useTweakDelivery,
+} from "./useTweakDelivery";
 
 /** Format a rejected command for the action-error banner (matches useBattleLaunch). */
 const mpErr = (e: unknown) => describeError(e);
@@ -197,6 +201,7 @@ export interface BattleRoomView {
    */
   applyOptionTags: (
     tags: Record<string, string>,
+    origin: DeliveryOrigin,
   ) => Promise<DeliveryProgress | null>;
   /** Whether a bot runs this room, so the preset's map and team shape go out
    *  as commands and are checked against what the bot says. */
@@ -1289,7 +1294,10 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
   // `setRestrictions`). Autohost battle: `!bSet` each value (removal isn't possible
   // there — an omitted option simply keeps its current value).
   const applyOptionTags = useCallback(
-    async (tags: Record<string, string>): Promise<DeliveryProgress | null> => {
+    async (
+      tags: Record<string, string>,
+      origin: DeliveryOrigin,
+    ): Promise<DeliveryProgress | null> => {
       if (!activeKey || !battle) return null;
       if (isFounder) {
         // Before the removal below as well, which would otherwise strip the room
@@ -1328,7 +1336,7 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
         // one, leaving the room holding part of a preset (issue #2761). Route
         // through the same paced, confirmed run #1279 built for tweak slots
         // instead of a second copy of that mistake.
-        return presetDelivery.start(optionTagSlots(tags), "preset");
+        return presetDelivery.start(optionTagSlots(tags), origin);
       }
     },
     [activeKey, battle, isFounder, clearErr, setErr, presetDelivery.start],

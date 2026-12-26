@@ -24,7 +24,11 @@ import type { Participant } from "@/play/participants";
 import type { PresetSelection } from "@/play/presetParts";
 import type { SkirmishPreset } from "@/play/presets";
 import { ApplySkirmishPresetDrawer } from "./ApplySkirmishPresetDrawer";
-import type { TweakDelivery } from "./useTweakDelivery";
+import {
+  type DeliveryOrigin,
+  presetOrigin,
+  type TweakDelivery,
+} from "./useTweakDelivery";
 
 const mapStatus = vi.hoisted(() => ({ value: "ready" as string }));
 // What unitsync would say about each map, by name. A map not listed has no
@@ -96,10 +100,30 @@ afterEach(() => {
   maps.installed = null;
 });
 
-const _idleDelivery = (): TweakDelivery => ({
-  progress: null,
-  origin: null,
-  running: false,
+const deliveryOf = (
+  names: Partial<Record<DeliveryOrigin, string>>,
+): TweakDelivery => ({
+  progress: Object.fromEntries(
+    Object.entries(names).map(([origin, name]) => [
+      origin,
+      {
+        slots: [
+          {
+            slot: {
+              name,
+              value: "1",
+              tagKey: `game/modoptions/${name}`,
+              bytes: 9,
+            },
+            state: "waiting",
+          },
+        ],
+        done: false,
+        stoppedAt: null,
+      },
+    ]),
+  ) as TweakDelivery["progress"],
+  running: true,
   start: vi.fn(async () => null),
   cancel: vi.fn(),
   clear: vi.fn(),
@@ -279,6 +303,43 @@ describe("the room's preset panel", () => {
     fireEvent.click(checkbox("Unit restrictions"));
     fireEvent.click(screen.getByRole("button", { name: "Apply 2 parts" }));
     expect(selectionOf(onApply)).toEqual(["modOptions", "tweakSlots"]);
+  });
+});
+
+describe("the room's preset panel, showing progress (issue #7101)", () => {
+  const presets = [preset(), preset({ id: "preset-2", name: "Other" })];
+  const back = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Back to presets" }));
+
+  it("shows a preset's own run, and no other preset's, reset's or tweaks'", () => {
+    renderDrawer({
+      presets,
+      selfHost: false,
+      delivery: deliveryOf({
+        reset: "resetslot",
+        tweaks: "tweakslot",
+        [presetOrigin("preset-1")]: "ownslot",
+      }),
+    });
+    openPanel();
+    expect(screen.getByText("ownslot")).toBeTruthy();
+    expect(screen.queryByText("resetslot")).toBeNull();
+    expect(screen.queryByText("tweakslot")).toBeNull();
+    back();
+    openPanel("Other");
+    expect(screen.queryByText("ownslot")).toBeNull();
+    expect(screen.queryByText("resetslot")).toBeNull();
+  });
+
+  it("shows nothing when opened while a reset is running", () => {
+    renderDrawer({
+      presets,
+      selfHost: false,
+      delivery: deliveryOf({ reset: "resetslot" }),
+    });
+    openPanel();
+    expect(screen.queryByText("resetslot")).toBeNull();
+    expect(screen.queryByText(/^Applying again/)).toBeNull();
   });
 });
 

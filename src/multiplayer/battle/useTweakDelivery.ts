@@ -21,15 +21,17 @@ import {
   type TweakSlot,
 } from "./tweakDelivery";
 
-/** What started a run: a reset in Battle options, or Presets (its options or its
- *  unit tweaks). */
-export type DeliveryOrigin = "reset" | "preset";
+/** What started a run: a reset in Battle options, the unit tweaks in Presets, the
+ *  setup a room was hosted from, or one preset. Each shows only its own runs. */
+export type DeliveryOrigin = "reset" | "tweaks" | "host" | `preset:${string}`;
+
+/** The origin of a run that applies the preset with this id. */
+export const presetOrigin = (presetId: string): DeliveryOrigin =>
+  `preset:${presetId}`;
 
 export interface TweakDelivery {
-  /** How the newest run is going. */
-  progress: DeliveryProgress | null;
-  /** What started the run `progress` is about. */
-  origin: DeliveryOrigin | null;
+  /** How the newest run of each origin is going. */
+  progress: Partial<Record<DeliveryOrigin, DeliveryProgress>>;
   running: boolean;
   /** Send a set. Resolves when the run stops, however it stopped, with how it
    *  ended. Null when there was nothing to run. */
@@ -57,16 +59,13 @@ export function useTweakDelivery({
   isFounder: boolean;
 }): TweakDelivery {
   const mirror = useConnection(serverKey)?.mirror ?? initialMirror;
-  const [shown, setShown] = useState<{
-    progress: DeliveryProgress;
-    origin: DeliveryOrigin;
-  } | null>(null);
+  const [progress, setProgress] = useState<TweakDelivery["progress"]>({});
   const [running, setRunning] = useState(false);
 
   const mirrorRef = useRef(mirror);
   mirrorRef.current = mirror;
   const cancelRef = useRef(false);
-  const newestRun = useRef(0);
+  const newestRun = useRef<Partial<Record<DeliveryOrigin, number>>>({});
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -82,7 +81,7 @@ export function useTweakDelivery({
     cancelRef.current = true;
   }, []);
 
-  const clear = useCallback(() => setShown(null), []);
+  const clear = useCallback(() => setProgress({}), []);
 
   const start = useCallback(
     async (
@@ -91,8 +90,8 @@ export function useTweakDelivery({
     ): Promise<DeliveryProgress | null> => {
       if (!serverKey || battleId == null || slots.length === 0) return null;
       cancelRef.current = false;
-      newestRun.current += 1;
-      const run = newestRun.current;
+      const run = (newestRun.current[origin] ?? 0) + 1;
+      newestRun.current[origin] = run;
       setRunning(true);
       try {
         return await runDelivery(
@@ -148,8 +147,8 @@ export function useTweakDelivery({
               new Promise<void>((resolve) => setTimeout(resolve, ms)),
             now: () => Date.now(),
             report: (p) => {
-              if (mountedRef.current && run === newestRun.current)
-                setShown({ progress: p, origin });
+              if (mountedRef.current && run === newestRun.current[origin])
+                setProgress((all) => ({ ...all, [origin]: p }));
             },
             cancelled: () => cancelRef.current,
           },
@@ -162,12 +161,5 @@ export function useTweakDelivery({
     [serverKey, battleId, isFounder],
   );
 
-  return {
-    progress: shown?.progress ?? null,
-    origin: shown?.origin ?? null,
-    running,
-    start,
-    cancel,
-    clear,
-  };
+  return { progress, running, start, cancel, clear };
 }
