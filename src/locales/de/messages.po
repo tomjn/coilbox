@@ -20516,6 +20516,10 @@ msgstr "keine Verbindung zu {who} für {file}"
 msgid "Could not count the backups: {0}"
 msgstr "Die Sicherungen konnten nicht gezählt werden: {0}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not delete \"{name}\": {reason}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Could not delete an original"
@@ -20923,6 +20927,10 @@ msgstr "Konnte nicht gelesen werden: {0}"
 #, fuzzy
 msgid "Could not remove its entries: {line}"
 msgstr "Die Einträge konnten nicht entfernt werden: {line}"
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not rename \"{name}\": {reason}"
+msgstr ""
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy

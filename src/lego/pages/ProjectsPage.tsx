@@ -17,7 +17,7 @@ import {
   Trash2,
   VectorPolygon,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import {
@@ -153,7 +153,14 @@ export default function ProjectsPage() {
   const unreadFiles = unread.map((file) => `lego/${file}`).join(", ");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [renaming, setRenaming] = useState<Renaming | null>(null);
+  const [renaming, setRenamingState] = useState<Renaming | null>(null);
+  /** The same, as it is now. Closing the field can take its focus away, and
+   *  that blur comes before the next render. */
+  const renamingNow = useRef<Renaming | null>(null);
+  function setRenaming(next: Renaming | null) {
+    renamingNow.current = next;
+    setRenamingState(next);
+  }
   const [atlases, setAtlases] = useState<LegoAtlas[]>([]);
   const [atlas, setAtlas] = useState<string | null>(null);
   /** The game a new unit is for, by archive. "No game" unless one is picked. */
@@ -293,7 +300,13 @@ export default function ProjectsPage() {
       kind: "warning",
     });
     if (!yes) return;
-    await deleteProject(id);
+    setProblem(null);
+    try {
+      await deleteProject(id);
+    } catch (e) {
+      const reason = describeError(e);
+      setProblem(t`Could not delete "${name}": ${reason}`);
+    }
   }
 
   function startRename(id: string, name: string) {
@@ -309,21 +322,29 @@ export default function ProjectsPage() {
    * open with a reason rather than reverting, so a mistyped name does not
    * quietly vanish: the fix is to correct it or press Escape to give up.
    */
-  function commitRename() {
-    setRenaming((current) => {
-      if (!current) return current;
-      const error = validateProjectName(projects, current.id, current.draft);
-      if (error) return { ...current, error };
-      const trimmed = current.draft.trim();
-      // The listed one is the older version while a save is still running.
-      const project =
-        documentBeingSaved(current.id) ??
-        projects.find((p) => p.id === current.id);
-      if (project && trimmed !== project.name) {
-        void saveProject({ ...project, name: trimmed });
-      }
-      return null;
-    });
+  async function commitRename() {
+    const current = renamingNow.current;
+    if (!current) return;
+    const error = validateProjectName(projects, current.id, current.draft);
+    if (error) {
+      setRenaming({ ...current, error });
+      return;
+    }
+    setRenaming(null);
+    const trimmed = current.draft.trim();
+    // The listed one is the older version while a save is still running.
+    const project =
+      documentBeingSaved(current.id) ??
+      projects.find((p) => p.id === current.id);
+    if (!project || trimmed === project.name) return;
+    const { name } = project;
+    setProblem(null);
+    try {
+      await saveProject({ ...project, name: trimmed });
+    } catch (e) {
+      const reason = describeError(e);
+      setProblem(t`Could not rename "${name}": ${reason}`);
+    }
   }
 
   /**
@@ -403,11 +424,11 @@ export default function ProjectsPage() {
                 })
               }
               onFocus={(event) => event.target.select()}
-              onBlur={commitRename}
+              onBlur={() => void commitRename()}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
-                  commitRename();
+                  void commitRename();
                 } else if (event.key === "Escape") {
                   event.preventDefault();
                   cancelRename();

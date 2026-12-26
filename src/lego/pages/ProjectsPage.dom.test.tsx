@@ -6,6 +6,7 @@
  */
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -20,6 +21,8 @@ import ProjectsPage from "./ProjectsPage";
 
 const saveProject = vi.fn();
 const saveThumbnailPng = vi.fn();
+const deleteProject = vi.fn();
+const ask = vi.fn();
 const saved = vi.hoisted(() => ({
   projects: [] as unknown[],
   unread: [] as string[],
@@ -32,7 +35,9 @@ const GAME = {
   primaryArchive: { name: "SplinterFaction_0.1.89.sdz" },
 };
 
-vi.mock("@tauri-apps/plugin-dialog", () => ({ ask: vi.fn() }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  ask: (...args: unknown[]) => ask(...args),
+}));
 vi.mock("react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-router")>()),
   useNavigate: () => navigate,
@@ -46,7 +51,7 @@ vi.mock("../projects", () => ({
   }),
   saveProject: (project: unknown) => saveProject(project),
   saveThumbnailPng: (id: string, png: string) => saveThumbnailPng(id, png),
-  deleteProject: vi.fn(),
+  deleteProject: (id: string) => deleteProject(id),
   documentBeingSaved: () => saved.beingSaved,
 }));
 vi.mock("../pack", () => ({
@@ -126,6 +131,8 @@ beforeEach(() => {
   saved.beingSaved = undefined;
   navigate.mockReset();
   saveProject.mockReset();
+  deleteProject.mockReset();
+  ask.mockReset();
   saveThumbnailPng.mockReset();
   saveThumbnailPng.mockResolvedValue(undefined);
   saveProject.mockImplementation((project) => Promise.resolve(project));
@@ -275,5 +282,55 @@ describe("ProjectsPage saved units (#7029)", () => {
     saved.unread = ["projects/tank.json"];
     show();
     expect(screen.getByText(/lego\/projects\/tank\.json/)).toBeTruthy();
+  });
+});
+
+describe("ProjectsPage failures (#6830)", () => {
+  const walker = { id: "w", name: "Walker", unitName: "walker", pieces: [] };
+
+  function rename(name: string) {
+    fireEvent.click(screen.getByRole("button", { name: "Rename Walker" }));
+    const field = screen.getByRole("textbox", { name: "Rename Walker" });
+    fireEvent.change(field, { target: { value: name } });
+    return field;
+  }
+
+  it("says why a model was not deleted", async () => {
+    saved.projects = [walker];
+    ask.mockResolvedValue(true);
+    deleteProject.mockRejectedValue(new Error("read-only folder"));
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Delete Walker" }));
+    expect(await screen.findByText(/read-only folder/)).toBeTruthy();
+  });
+
+  it("says why a model was not renamed", async () => {
+    saved.projects = [walker];
+    saveProject.mockRejectedValue(new Error("disk full"));
+    show();
+    fireEvent.keyDown(rename("Strider"), { key: "Enter" });
+    expect(await screen.findByText(/disk full/)).toBeTruthy();
+  });
+
+  it("saves a name once when the field loses focus as it closes", () => {
+    saved.projects = [walker];
+    show();
+    const field = rename("Strider");
+    act(() => {
+      fireEvent.keyDown(field, { key: "Enter" });
+      fireEvent.blur(field);
+    });
+    expect(saveProject).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves nothing when Escape closes the field and it loses focus", () => {
+    saved.projects = [walker];
+    show();
+    const field = rename("Strider");
+    act(() => {
+      fireEvent.keyDown(field, { key: "Escape" });
+      fireEvent.blur(field);
+    });
+    expect(saveProject).not.toHaveBeenCalled();
   });
 });
