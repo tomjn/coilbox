@@ -3620,6 +3620,10 @@ msgstr "{label}, {referenceName}"
 msgid "{label}, {summary}"
 msgstr "{label}, {summary}"
 
+#: src/scenario/pages/components/TriggerSteps.tsx
+msgid "{label}, number or variable"
+msgstr "{label}, number or variable"
+
 #: src/scenario/pages/components/mapKeyboard.ts
 msgid "{label}, point {point}"
 msgstr "{label}, point {point}"
@@ -44493,8 +44497,8 @@ msgid "Switch builder on"
 msgstr "Switch builder on"
 
 #: src/scenario/pages/components/shortcuts.ts
-msgid "Switch mode: Select, Zones, Actors, Groups, Bases, Blueprints"
-msgstr "Switch mode: Select, Zones, Actors, Groups, Bases, Blueprints"
+msgid "Switch mode: Pan, Select, Zones, Actors, Groups, Bases, Blueprints, Features"
+msgstr "Switch mode: Pan, Select, Zones, Actors, Groups, Bases, Blueprints, Features"
 
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx

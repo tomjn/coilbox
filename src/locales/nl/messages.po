@@ -4321,6 +4321,10 @@ msgstr "{label}, {referenceName}"
 msgid "{label}, {summary}"
 msgstr "{label}, {summary}"
 
+#: src/scenario/pages/components/TriggerSteps.tsx
+msgid "{label}, number or variable"
+msgstr ""
+
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "{label}, point {point}"
@@ -53357,8 +53361,8 @@ msgstr "Bouwer inschakelen"
 
 #: src/scenario/pages/components/shortcuts.ts
 #, fuzzy
-msgid "Switch mode: Select, Zones, Actors, Groups, Bases, Blueprints"
-msgstr "Modus wisselen: Selecteren, Zones, Actors, Groepen, Bases, Blauwdrukken"
+msgid "Switch mode: Pan, Select, Zones, Actors, Groups, Bases, Blueprints, Features"
+msgstr "Modus wisselen: Pannen, Selecteren, Zones, Actors, Groepen, Bases, Blauwdrukken, Kaartobjecten"
 
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
