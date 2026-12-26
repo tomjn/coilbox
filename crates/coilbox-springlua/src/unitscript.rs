@@ -30,11 +30,10 @@ use std::rc::Rc;
 
 use mlua::chunk::ChunkMode;
 use mlua::thread::ThreadStatus;
-use mlua::{
-    FromLuaMulti, Function, Lua, LuaOptions, LuaSerdeExt, MultiValue, StdLib, Table, Thread, Value,
-};
+use mlua::{FromLuaMulti, Function, Lua, LuaSerdeExt, MultiValue, Table, Thread, Value};
 use serde::Serialize;
 
+use crate::limits::{self, Copied, Limits};
 use coilbox_unitpose::{axis_index, unitvalue, Model, Wait, TICK_MS};
 pub use coilbox_unitpose::{EngineAction, Rest, ScriptEvent, Timeline, FPS, MAX_FRAMES};
 
@@ -47,28 +46,12 @@ pub use coilbox_unitpose::{EngineAction, Rest, ScriptEvent, Timeline, FPS, MAX_F
 /// script work comes close.
 const FRAME_INSTRUCTIONS: i64 = 2_000_000;
 
-/// How often the VM stops to check the budget. Lua counts instructions per
-/// thread and a script's work is spread across threads, so the count that
-/// matters is kept on this side and this is only how often it is looked at.
-const HOOK_EVERY: u32 = 100_000;
-
 /// Most threads that may exist at once. A script that starts a thread per frame
 /// is a bug, and without a ceiling it is a hang.
 const MAX_THREADS: usize = 256;
 
 /// The frame the run is on, which the preview counts itself.
 const GAME_FRAME: i32 = 134;
-
-/// Base-library functions that can execute arbitrary strings or escape the
-/// environment. Removed for the same reason [`crate::SpringLua`] removes them.
-const EXEC_HATCHES: &[&str] = &[
-    "dofile",
-    "loadfile",
-    "loadstring",
-    "load",
-    "getfenv",
-    "setfenv",
-];
 
 /// What one call-in that returns a piece answered.
 ///
@@ -193,6 +176,26 @@ impl RuleValue {
     }
 }
 
+/// Set a rules parameter, and count its text as something the script has us
+/// keep.
+fn keep_rule(
+    limits: &Limits,
+    rules: &mut HashMap<String, RuleValue>,
+    name: String,
+    value: RuleValue,
+) -> mlua::Result<()> {
+    let size = |value: &RuleValue| match value {
+        RuleValue::Number(_) => name.len(),
+        RuleValue::Text(text) => name.len() + text.len(),
+    };
+    if let Some(old) = rules.get(&name) {
+        limits.drop_kept(size(old));
+    }
+    limits.keep(size(&value))?;
+    rules.insert(name, value);
+    Ok(())
+}
+
 /// Everything the Lua-facing functions read or write. Shared with them through
 /// an `Rc<RefCell<_>>`, so every borrow is short and none is held across a call
 /// back into Lua.
@@ -203,6 +206,8 @@ impl RuleValue {
 #[derive(Debug, Default)]
 struct Sim {
     model: Model,
+    /// What the script may still use, which counts what is kept here too.
+    limits: Rc<Limits>,
     /// Threads a running thread asked for, with the signal mask each is born
     /// with. Started as soon as the thread that asked yields.
     spawned: Vec<(Thread, Vec<Value>, Mask)>,
@@ -395,13 +400,13 @@ pub fn probe(script: &str, name: &str, unit: &Unit, callins: &[String]) -> Probe
 struct Run {
     lua: Lua,
     sim: Rc<RefCell<Sim>>,
-    /// Instructions left in this frame, counted down by the VM's hook.
-    budget: Rc<Cell<i64>>,
+    /// What the script may still use. The VM's hook counts down the
+    /// instructions left in this frame.
+    limits: Rc<Limits>,
     /// Set when something has gone wrong with the run itself rather than with
     /// one of its threads, which is the difference between stopping and
-    /// carrying on. Shared with the VM's hook, which sets it when a frame's
-    /// instructions run out.
-    fatal: Rc<Cell<bool>>,
+    /// carrying on. Reaching a limit is the other way a run stops.
+    fatal: bool,
     /// Main-script source lines the VM's hook has seen executed, 1-indexed.
     /// Sorted by construction, since it fills from a `BTreeSet`.
     lines_run: Rc<RefCell<BTreeSet<u32>>>,
@@ -434,26 +439,21 @@ impl Run {
         unit: &Unit,
         values: &HashMap<i32, i32>,
     ) -> Result<Self, String> {
+        let limits = Rc::new(Limits::new(
+            FRAME_INSTRUCTIONS,
+            "this frame ran too long: a thread is looping without a Sleep",
+        ));
         let mut model = Model::new(unit.pieces);
         model.place(unit.rest);
         let sim = Rc::new(RefCell::new(Sim {
             model,
+            limits: Rc::clone(&limits),
             values: values.clone(),
             ..Sim::default()
         }));
-        let budget = Rc::new(Cell::new(FRAME_INSTRUCTIONS));
-        let fatal = Rc::new(Cell::new(false));
         let lines_run = Rc::new(RefCell::new(BTreeSet::new()));
-        let lua = sandbox(
-            &sim,
-            &budget,
-            &fatal,
-            &lines_run,
-            name,
-            unit.def,
-            unit.includes,
-        )
-        .map_err(|e| format!("could not build the Lua sandbox: {e}"))?;
+        let lua = sandbox(&sim, &lines_run, name, unit.def, unit.includes)
+            .map_err(|e| format!("could not build the Lua sandbox: {e}"))?;
         let table: Table = lua
             .globals()
             .get("script")
@@ -463,14 +463,15 @@ impl Run {
         // frame's instructions of their own rather than the script's.
         game::load_libraries(&lua, &sim)
             .map_err(|e| format!("could not load the game's libraries: {e}"))?;
-        budget.set(FRAME_INSTRUCTIONS);
-        fatal.set(false);
+        limits.refill();
+        limits.check().map_err(|e| describe(&e))?;
 
-        lua.load(script)
+        let ran = lua
+            .load(script)
             .set_name(name)
             .set_mode(ChunkMode::Text)
-            .exec()
-            .map_err(|e| describe(&e))?;
+            .exec();
+        limits.result(ran).map_err(|e| describe(&e))?;
 
         // The keys the top level defined, which is what a caller offering
         // "call any function" has to run the script once to learn. Sorted
@@ -486,8 +487,8 @@ impl Run {
         Ok(Self {
             lua,
             sim,
-            budget,
-            fatal,
+            limits,
+            fatal: false,
             lines_run,
             script: table,
             functions,
@@ -528,7 +529,7 @@ impl Run {
         let mut pieces = Vec::new();
         let mut note = None;
         for _ in 0..PROBE_CALLS {
-            self.budget.set(FRAME_INSTRUCTIONS);
+            self.limits.refill();
             match self
                 .call_now(function.clone(), args.clone(), &target)
                 .and_then(|values| Option::<i64>::from_lua_multi(values, &self.lua))
@@ -597,8 +598,8 @@ impl Run {
     /// moves on the next one. That is the engine's order, and it is what makes
     /// a `Sleep` cost time rather than nothing.
     fn step(&mut self, events: &[ScriptEvent]) -> Result<(), String> {
-        self.budget.set(FRAME_INSTRUCTIONS);
-        self.fatal.set(false);
+        self.limits.refill();
+        self.fatal = false;
         {
             let mut sim = self.sim.borrow_mut();
             sim.frame = self.frame;
@@ -610,7 +611,9 @@ impl Run {
         // After every coroutine, as the engine moves its passengers once every
         // script has ticked (`rts/Game/Game.cpp:1796-1798`).
         self.sim.borrow_mut().model.after_frame();
-        Ok(())
+        // A call-in asked for an answer only notes its error, so a limit one
+        // reached is still to be told.
+        self.limits.check().map_err(|e| describe(&e))
     }
 
     /// Resume every thread waiting on an animation that is no longer running.
@@ -1048,7 +1051,7 @@ impl Run {
         if self.runners.iter().filter(|r| !r.is_dead()).count() >= MAX_THREADS {
             // The ceiling is what stops a script that starts a thread per frame
             // from hanging, so carrying on past it is the hang it prevents.
-            self.fatal.set(true);
+            self.fatal = true;
             return Err(format!(
                 "this script has more than {MAX_THREADS} threads running at once"
             ));
@@ -1136,7 +1139,7 @@ impl Run {
     fn resume(&mut self, index: usize) -> Result<(), String> {
         match self.step_thread(index) {
             Ok(()) => Ok(()),
-            Err(error) if self.fatal.get() => Err(error),
+            Err(error) if self.fatal || self.limits.is_hit() => Err(error),
             Err(error) => {
                 self.runners[index].state = State::Dead;
                 self.sim.borrow_mut().model.note(format!(
@@ -1175,9 +1178,9 @@ impl Run {
                 sim.current_mask = self.runners[index].mask;
                 sim.driving = Some(thread.clone());
             }
-            let yielded: MultiValue = thread
-                .resume(MultiValue::from_iter(std::mem::take(&mut args)))
-                .map_err(Stop::Lua)?;
+            let yielded =
+                thread.resume::<MultiValue>(MultiValue::from_iter(std::mem::take(&mut args)));
+            let yielded = self.limits.result(yielded).map_err(Stop::Lua)?;
 
             let first_started = self.runners.len();
             self.apply_side_effects(index).map_err(Stop::Run)?;
@@ -1253,6 +1256,8 @@ impl Run {
             )
         };
         for signal in signalled {
+            // Each one looks at every thread the run has had.
+            self.limits.check().map_err(|e| describe(&e))?;
             for (other, runner) in self.runners.iter_mut().enumerate() {
                 // A thread still on the stack is running, and the engine's
                 // `Signal` only stops threads that are waiting
@@ -1378,28 +1383,20 @@ fn describe(error: &mlua::Error) -> String {
         }
         other => other.to_string(),
     };
-    text.split("\nstack traceback:")
-        .next()
-        .unwrap_or(&text)
-        .trim()
-        .to_string()
+    let said = text.split("\nstack traceback:").next().unwrap_or(&text);
+    limits::shortened(said.trim().to_string())
 }
 
 /// Build the VM and install everything a unit script expects to find.
-#[allow(clippy::too_many_arguments)]
 fn sandbox(
     sim: &Rc<RefCell<Sim>>,
-    budget: &Rc<Cell<i64>>,
-    fatal: &Rc<Cell<bool>>,
     lines_run: &Rc<RefCell<BTreeSet<u32>>>,
     main_chunk_name: &str,
     unit_def: Option<&serde_json::Value>,
     includes: &HashMap<String, String>,
 ) -> mlua::Result<Lua> {
-    let lua = Lua::new_with(
-        StdLib::TABLE | StdLib::STRING | StdLib::MATH,
-        LuaOptions::default(),
-    )?;
+    let limits = Rc::clone(&sim.borrow().limits);
+    let lua = limits::vm(&limits)?;
 
     // A global hook rather than a plain one, because Lua counts instructions per
     // thread and every call-in is a thread. Set before any of them exist, since
@@ -1410,40 +1407,21 @@ fn sandbox(
     // on how long a frame may run. An `include`d file's lines are not main
     // script lines, so only a line whose chunk is named exactly what the main
     // script was loaded under counts.
-    let left = Rc::clone(budget);
-    let spent = Rc::clone(fatal);
     let seen = Rc::clone(lines_run);
     let main_chunk_name = main_chunk_name.to_string();
-    lua.set_global_hook(
-        mlua::HookTriggers::new()
-            .every_nth_instruction(HOOK_EVERY)
-            .every_line(),
-        move |_lua, debug| {
-            if debug.event() == mlua::debug::DebugEvent::Line {
-                if debug.source().source.as_deref() == Some(main_chunk_name.as_str()) {
-                    if let Some(line) = debug.current_line() {
-                        seen.borrow_mut().insert(line as u32);
-                    }
+    lua.set_global_hook(limits::triggers().every_line(), move |_lua, debug| {
+        if debug.event() == mlua::debug::DebugEvent::Line {
+            if debug.source().source.as_deref() == Some(main_chunk_name.as_str()) {
+                if let Some(line) = debug.current_line() {
+                    seen.borrow_mut().insert(line as u32);
                 }
-                return Ok(mlua::VmState::Continue);
             }
-            let remaining = left.get() - i64::from(HOOK_EVERY);
-            left.set(remaining);
-            if remaining < 0 {
-                spent.set(true);
-                return Err(mlua::Error::RuntimeError(
-                    "this frame ran too long: a thread is looping without a Sleep".into(),
-                ));
-            }
-            Ok(mlua::VmState::Continue)
-        },
-    )?;
+            return Ok(mlua::VmState::Continue);
+        }
+        limits.ran().map(|()| mlua::VmState::Continue)
+    })?;
 
     let globals = lua.globals();
-    for name in EXEC_HATCHES {
-        globals.set(*name, Value::Nil)?;
-    }
-
     globals.set("x_axis", 1)?;
     globals.set("y_axis", 2)?;
     globals.set("z_axis", 3)?;
@@ -2307,10 +2285,13 @@ fn install_spring(
             // Any other unit does not exist here, and the engine ignores a set
             // on a unit that does not exist.
             if is_the_unit(&unit) {
-                state
-                    .borrow_mut()
-                    .unit_rules
-                    .insert(name, RuleValue::of(&value));
+                let sim = &mut *state.borrow_mut();
+                keep_rule(
+                    &sim.limits,
+                    &mut sim.unit_rules,
+                    name,
+                    RuleValue::of(&value),
+                )?;
             }
             Ok(())
         })?,
@@ -2340,10 +2321,13 @@ fn install_spring(
         lua.create_function(
             move |_, (team, name, value): (Option<i64>, String, Value)| {
                 if team == Some(0) {
-                    state
-                        .borrow_mut()
-                        .team_rules
-                        .insert(name, RuleValue::of(&value));
+                    let sim = &mut *state.borrow_mut();
+                    keep_rule(
+                        &sim.limits,
+                        &mut sim.team_rules,
+                        name,
+                        RuleValue::of(&value),
+                    )?;
                 }
                 Ok(())
             },
@@ -2367,10 +2351,13 @@ fn install_spring(
     spring.set(
         "SetGameRulesParam",
         lua.create_function(move |_, (name, value): (String, Value)| {
-            state
-                .borrow_mut()
-                .game_rules
-                .insert(name, RuleValue::of(&value));
+            let sim = &mut *state.borrow_mut();
+            keep_rule(
+                &sim.limits,
+                &mut sim.game_rules,
+                name,
+                RuleValue::of(&value),
+            )?;
             Ok(())
         })?,
     )?;
@@ -2473,13 +2460,6 @@ fn install_echo(lua: &Lua, sim: &Rc<RefCell<Sim>>, spring: &Table) -> mlua::Resu
 
     let state = Rc::clone(sim);
     let echo = lua.create_function(move |_, args: MultiValue| {
-        let line: Vec<String> = args
-            .iter()
-            .map(|value| match value {
-                Value::String(text) => text.to_string_lossy(),
-                other => format!("{other:?}"),
-            })
-            .collect();
         let mut sim = state.borrow_mut();
         sim.printed += 1;
         match sim.printed.cmp(&MAX_PRINTS) {
@@ -2488,6 +2468,17 @@ fn install_echo(lua: &Lua, sim: &Rc<RefCell<Sim>>, spring: &Table) -> mlua::Resu
                 .model
                 .note("The script printed more than this and the rest was dropped.".to_string()),
             std::cmp::Ordering::Less => {
+                let mut copied = Copied::new(&sim.limits);
+                let mut line = Vec::new();
+                for value in &args {
+                    line.push(match value {
+                        Value::String(text) => {
+                            copied.add(text.as_bytes().len())?;
+                            text.to_string_lossy()
+                        }
+                        other => format!("{other:?}"),
+                    });
+                }
                 let text = line.join(" ");
                 sim.model.note(format!("The script said: {text}"));
             }
@@ -2752,6 +2743,7 @@ fn install_motion(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> {
             let mut sim = state.borrow_mut();
             let index = piece_index(&sim, piece)?;
             let frame = sim.frame;
+            sim.limits.keep(0)?;
             sim.model.show_flare(frame, index);
             Ok(())
         })?,
@@ -2775,6 +2767,11 @@ fn install_threading(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> {
         lua.create_function(move |lua, (thread, args): (Thread, MultiValue)| {
             let mut sim = state.borrow_mut();
             let mask = sim.current_mask;
+            if sim.spawned.len() >= MAX_THREADS {
+                return Err(mlua::Error::RuntimeError(format!(
+                    "this script starts more than {MAX_THREADS} threads at once"
+                )));
+            }
             sim.spawned.push((thread, args.into_iter().collect(), mask));
             Ok(sim.driving.as_ref() == Some(&lua.current_thread()))
         })?,
@@ -2880,6 +2877,7 @@ fn install_announcements(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> 
                 }
                 _ => 0,
             };
+            sim.limits.keep(0)?;
             sim.model.emit_sfx(sim.frame, at, sfx);
             Ok(())
         })?,
@@ -2894,6 +2892,7 @@ fn install_announcements(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> 
             let mut guard = state.borrow_mut();
             let sim = &mut *guard;
             if let Some(at) = announced_piece(sim, "Explode", piece) {
+                sim.limits.keep(0)?;
                 sim.model.explode(sim.frame, at, flags.unwrap_or(0) as i32);
             }
             Ok(())
@@ -2916,6 +2915,7 @@ fn install_announcements(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> 
                 };
                 Some(at)
             };
+            sim.limits.keep(0)?;
             sim.model
                 .attach_unit(sim.frame, unit as i32, at, sim.world.as_ref());
             Ok(())
@@ -2928,6 +2928,7 @@ fn install_announcements(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> 
         lua.create_function(move |_, unit: i64| {
             let mut guard = state.borrow_mut();
             let sim = &mut *guard;
+            sim.limits.keep(0)?;
             sim.model
                 .drop_unit(sim.frame, unit as i32, sim.world.as_ref());
             Ok(())
@@ -2946,6 +2947,7 @@ fn install_announcements(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> 
                 Value::String(name) => Some(name.to_string_lossy()),
                 _ => None,
             };
+            sim.limits.keep(name.as_ref().map_or(0, String::len))?;
             sim.model.play_sound(sim.frame, name);
             Ok(())
         })?,
@@ -3083,7 +3085,10 @@ fn install_unit_value(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> {
                 Value::Number(number) => number as i32,
                 _ => 0,
             };
-            state.borrow_mut().values.insert(id as i32, value);
+            let mut sim = state.borrow_mut();
+            if sim.values.insert(id as i32, value).is_none() {
+                sim.limits.keep(0)?;
+            }
             Ok(())
         })?,
     )?;
@@ -3097,7 +3102,14 @@ fn install_unit_value(lua: &Lua, sim: &Rc<RefCell<Sim>>) -> mlua::Result<()> {
             // Noted before anything else answers, so a caller offering
             // controls for this script's unit values sees every id it read,
             // however the read was answered.
-            unitvalue::note_asked(&mut state.borrow_mut().asked, id);
+            {
+                let mut sim = state.borrow_mut();
+                let before = sim.asked.len();
+                unitvalue::note_asked(&mut sim.asked, id);
+                if sim.asked.len() > before {
+                    sim.limits.keep(0)?;
+                }
+            }
             // First, because none of the maths is about the unit and none of it
             // can be set. A `.cob` asks for its arithmetic this way and a Lua
             // script has `math`, so this is mostly here so that the two
@@ -3227,6 +3239,8 @@ fn install_include(
     lua.globals().set(
         "include",
         lua.create_function(move |lua, name: String| {
+            let limits = Rc::clone(&state.borrow().limits);
+            let _deeper = limits.enter()?;
             let Some(source) = sources.get(&fold_include(&name)) else {
                 state.borrow_mut().model.note(format!(
                     "include(\"{name}\") read nothing: the preview does not have that file, so whatever it defines is missing."
@@ -3241,6 +3255,7 @@ fn install_include(
             match chunk {
                 Ok(chunk) => chunk.call::<MultiValue>(()),
                 Err(error) => {
+                    limits.caught(&error)?;
                     state.borrow_mut().model.note(format!(
                         "include(\"{name}\") could not be loaded: {}",
                         describe(&error)

@@ -19,6 +19,7 @@ use mlua::chunk::ChunkMode;
 use mlua::{Function, StdLib, Table, Value};
 use serde::Serialize;
 
+use crate::limits::Copied;
 use crate::{Error, Result, SpringLua};
 
 /// What a widget's `GetInfo()` returned, the fields every handler reads. A
@@ -302,13 +303,16 @@ fn message(error: &Error) -> String {
     .to_string()
 }
 
-fn text(table: &Table, key: &str) -> Option<String> {
-    match table.raw_get::<Value>(key).ok()? {
-        Value::String(s) => Some(s.to_string_lossy()),
+fn text(table: &Table, key: &str, copied: &mut Copied) -> Result<Option<String>> {
+    Ok(match table.raw_get::<Value>(key)? {
+        Value::String(s) => {
+            copied.add(s.as_bytes().len())?;
+            Some(s.to_string_lossy())
+        }
         Value::Integer(n) => Some(n.to_string()),
         Value::Number(n) => Some(n.to_string()),
         _ => None,
-    }
+    })
 }
 
 impl SpringLua {
@@ -322,7 +326,8 @@ impl SpringLua {
         src: &str,
         name: &str,
     ) -> std::result::Result<Option<WidgetInfo>, String> {
-        self.read_widget(src, name).map_err(|e| message(&e))
+        self.limited(|| self.read_widget(src, name))
+            .map_err(|e| message(&e))
     }
 
     fn read_widget(&self, src: &str, name: &str) -> Result<Option<WidgetInfo>> {
@@ -345,7 +350,10 @@ impl SpringLua {
             .set_mode(ChunkMode::Text)
             .set_environment(env.clone())
             .into_function()?;
-        let ran = chunk.call::<()>(());
+        let ran = self.limits.result(chunk.call::<()>(()));
+        if self.limits.is_hit() {
+            return ran.map(|()| None);
+        }
         let Value::Function(get_info) = env.raw_get::<Value>("GetInfo")? else {
             return ran.map(|()| None);
         };
@@ -358,13 +366,14 @@ impl SpringLua {
                 .err()
                 .unwrap_or_else(|| Error::RuntimeError("GetInfo did not return a table".into())));
         };
+        let mut copied = Copied::new(&self.limits);
         Ok(Some(WidgetInfo {
-            name: text(&info, "name"),
-            desc: text(&info, "desc"),
-            author: text(&info, "author"),
-            date: text(&info, "date"),
-            version: text(&info, "version"),
-            license: text(&info, "license"),
+            name: text(&info, "name", &mut copied)?,
+            desc: text(&info, "desc", &mut copied)?,
+            author: text(&info, "author", &mut copied)?,
+            date: text(&info, "date", &mut copied)?,
+            version: text(&info, "version", &mut copied)?,
+            license: text(&info, "license", &mut copied)?,
             layer: match info.raw_get::<Value>("layer")? {
                 Value::Integer(n) => Some(n as f64),
                 Value::Number(n) => Some(n),
@@ -375,14 +384,16 @@ impl SpringLua {
                 _ => None,
             },
             previous_names: match info.raw_get::<Value>("previousNames")? {
-                Value::Table(list) => list
-                    .sequence_values::<Value>()
-                    .map_while(|v| v.ok())
-                    .filter_map(|v| match v {
-                        Value::String(s) => Some(s.to_string_lossy()),
-                        _ => None,
-                    })
-                    .collect(),
+                Value::Table(list) => {
+                    let mut names = Vec::new();
+                    for name in list.sequence_values::<Value>().map_while(|v| v.ok()) {
+                        if let Value::String(name) = name {
+                            copied.add(name.as_bytes().len())?;
+                            names.push(name.to_string_lossy());
+                        }
+                    }
+                    names
+                }
                 _ => Vec::new(),
             },
             experimental: match info.raw_get::<Value>("experimental")? {
@@ -414,6 +425,36 @@ mod tests {
     fn takes_only_source_text() {
         let error = read_raw("\u{1b}Lua").unwrap_err();
         assert!(error.contains("binary chunk"), "{error}");
+    }
+
+    #[test]
+    fn a_widget_that_reaches_a_limit_says_which() {
+        let lua = SpringLua::new(std::env::temp_dir()).unwrap();
+        lua.set_memory_limit(1 << 20).unwrap();
+        let said = lua
+            .widget_info(
+                r#"
+                function widget:GetInfo() return { name = "A" } end
+                local kept = {}
+                for i = 1, 20 do kept[i] = string.rep("x", 65536) .. i end
+                "#,
+                "a.lua",
+            )
+            .unwrap_err();
+        assert!(said.contains("needs more than 1 MB of memory"), "{said}");
+        let said = lua
+            .widget_info(
+                r#"
+                function widget:GetInfo()
+                  local names, name = {}, string.rep("x", 65536)
+                  for i = 1, 20 do names[i] = name end
+                  return { name = "A", previousNames = names }
+                end
+                "#,
+                "a.lua",
+            )
+            .unwrap_err();
+        assert!(said.contains("returns more than 1 MB"), "{said}");
     }
 
     #[test]

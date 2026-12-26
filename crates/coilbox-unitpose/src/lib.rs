@@ -544,8 +544,19 @@ impl Model {
 
     /// Say something once. A warning repeated per frame is noise, and the same
     /// call is usually made every frame.
-    pub fn note(&mut self, note: String) {
-        if !self.warnings.contains(&note) {
+    ///
+    /// A script can put text of its own in one, so there is a limit on how long
+    /// one is and how many there are. Of 254 unit scripts from three
+    /// games, the most one run gave was 14 notes and the longest was 225 bytes.
+    pub fn note(&mut self, mut note: String) {
+        const LONGEST: usize = 4_096;
+        const MOST: usize = 100;
+        if note.len() > LONGEST {
+            let cut = (0..=LONGEST).rev().find(|&at| note.is_char_boundary(at));
+            note.truncate(cut.unwrap_or(0));
+            note.push_str("...");
+        }
+        if self.warnings.len() < MOST && !self.warnings.contains(&note) {
             self.warnings.push(note);
         }
     }

@@ -3838,11 +3838,13 @@ async fn lego_scratch_remove(data_dir: String, folder: String) -> CliResult {
 /// A script that throws, loops or names a piece the unit does not have is not
 /// an error here. It comes back as a timeline carrying the reason, because what
 /// the script managed before it broke is worth seeing.
+///
+/// Run off the main thread, so a slow script does not hold up the window.
 // Each argument is one field of the IPC payload, so grouping them would only
 // move the width into a struct the frontend then has to nest.
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
-fn lego_run_script(
+async fn lego_run_script(
     script: String,
     unit_name: String,
     pieces: Vec<String>,
@@ -3853,22 +3855,25 @@ fn lego_run_script(
     rest: Option<Vec<unitscript::Rest>>,
     values: Option<HashMap<i32, i32>>,
 ) -> CliResult {
-    let timeline = unitscript::run(
-        &script,
-        &format!("{unit_name}.lua"),
-        &unitscript::Unit {
-            def: unit_def.as_ref(),
-            includes: &includes.unwrap_or_default(),
-            rest: &rest.unwrap_or_default(),
-            ..unitscript::Unit::new(&pieces)
-        },
-        &events,
-        frames,
-        &values.unwrap_or_default(),
-    );
-    match serde_json::to_value(timeline) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not report what the script did: {e}")),
+    let played = tauri::async_runtime::spawn_blocking(move || {
+        serde_json::to_value(unitscript::run(
+            &script,
+            &format!("{unit_name}.lua"),
+            &unitscript::Unit {
+                def: unit_def.as_ref(),
+                includes: &includes.unwrap_or_default(),
+                rest: &rest.unwrap_or_default(),
+                ..unitscript::Unit::new(&pieces)
+            },
+            &events,
+            frames,
+            &values.unwrap_or_default(),
+        ))
+    });
+    match played.await {
+        Ok(Ok(value)) => CliResult::ok(value),
+        Ok(Err(e)) => CliResult::err(format!("could not report what the script did: {e}")),
+        Err(e) => CliResult::err(format!("could not run the script: {e}")),
     }
 }
 
@@ -3882,7 +3887,7 @@ fn lego_run_script(
 /// A script that will not load, or that answers badly, is not an error here
 /// either. It comes back saying so, for the same reason `lego_run_script` does.
 #[tauri::command]
-fn lego_probe_script(
+async fn lego_probe_script(
     script: String,
     unit_name: String,
     pieces: Vec<String>,
@@ -3891,20 +3896,23 @@ fn lego_probe_script(
     includes: Option<HashMap<String, String>>,
     rest: Option<Vec<unitscript::Rest>>,
 ) -> CliResult {
-    let probes = unitscript::probe(
-        &script,
-        &format!("{unit_name}.lua"),
-        &unitscript::Unit {
-            def: unit_def.as_ref(),
-            includes: &includes.unwrap_or_default(),
-            rest: &rest.unwrap_or_default(),
-            ..unitscript::Unit::new(&pieces)
-        },
-        &callins,
-    );
-    match serde_json::to_value(probes) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not report what the script named: {e}")),
+    let asked = tauri::async_runtime::spawn_blocking(move || {
+        serde_json::to_value(unitscript::probe(
+            &script,
+            &format!("{unit_name}.lua"),
+            &unitscript::Unit {
+                def: unit_def.as_ref(),
+                includes: &includes.unwrap_or_default(),
+                rest: &rest.unwrap_or_default(),
+                ..unitscript::Unit::new(&pieces)
+            },
+            &callins,
+        ))
+    });
+    match asked.await {
+        Ok(Ok(value)) => CliResult::ok(value),
+        Ok(Err(e)) => CliResult::err(format!("could not report what the script named: {e}")),
+        Err(e) => CliResult::err(format!("could not run the script: {e}")),
     }
 }
 

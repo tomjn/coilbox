@@ -8,7 +8,7 @@
 //!
 //! This crate embeds [`mlua`] (Lua 5.1, Spring's dialect) and installs a
 //! **sandbox**: only `table`/`string`/`math` stdlib, base-library exec hatches
-//! (`load`/`dofile`/...) removed, an instruction cap against runaway loops, and
+//! (`load`/`dofile`/...) removed, limits on memory, instructions and time, and
 //! a [`VFS`](vfs) shim whose backend is the **loose working directory** the user
 //! is editing (rooted at one dir, `..`-escapes rejected). That same `VFS` Lua
 //! API is what the engine exposes over packaged archives, so config stays
@@ -24,6 +24,7 @@
 //! is unitsync's job. Lua *write-back* (serialization) is also out of scope.
 
 mod env;
+mod limits;
 pub mod unitscript;
 mod vfs;
 mod widget;
@@ -38,6 +39,7 @@ pub use vfs::resolve_case;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use mlua::chunk::ChunkMode;
@@ -85,10 +87,11 @@ pub struct GameConstants {
 /// A sandboxed Lua VM whose `VFS` resolves files under one root directory.
 ///
 /// Construct once per file (or per file-tree, since `VFS.Include` chases
-/// siblings within the same VM and shares the instruction budget). Cheap enough
-/// to build per read.
+/// siblings within the same VM and the same limits). Cheap enough to build per
+/// read.
 pub struct SpringLua {
     lua: Lua,
+    limits: Rc<limits::Limits>,
     root: PathBuf,
 }
 
@@ -96,7 +99,7 @@ impl SpringLua {
     /// Build a sandboxed VM whose `VFS` is rooted at `root` (the loose working
     /// directory). Installs `VFS`, a minimal `Spring` stub and the Spring
     /// `lowerkeys` helper; removes `os`/`io`/`package` and the base-library exec
-    /// hatches; arms the instruction cap.
+    /// hatches; limits memory, instructions and time.
     pub fn new(root: impl Into<PathBuf>) -> Result<Self> {
         Self::with_files(root, BTreeMap::new())
     }
@@ -108,8 +111,9 @@ impl SpringLua {
     /// `VFS.DirList` and `VFS.SubDirs` list the disk only.
     pub fn with_files(root: impl Into<PathBuf>, files: BTreeMap<PathBuf, String>) -> Result<Self> {
         let root = root.into();
-        let lua = env::sandbox(&root, Arc::new(files))?;
-        Ok(Self { lua, root })
+        let limits = Rc::default();
+        let lua = env::sandbox(&root, Arc::new(files), &limits)?;
+        Ok(Self { lua, limits, root })
     }
 
     /// The VFS root this VM resolves against.
@@ -117,10 +121,16 @@ impl SpringLua {
         &self.root
     }
 
-    /// Cap how much memory this VM may hold. Lua that asks for more fails with
-    /// an error.
+    /// Hold this VM to `bytes` of memory, in place of what every VM is held to.
+    /// Lua that asks for more fails with an error.
     pub fn set_memory_limit(&self, bytes: usize) -> Result<()> {
-        self.lua.set_memory_limit(bytes).map(|_| ())
+        self.limits.set_memory(&self.lua, bytes)
+    }
+
+    /// Whether the last call was stopped by one of the limits every VM has, and
+    /// not by an error in the Lua.
+    pub fn reached_limit(&self) -> bool {
+        self.limits.is_hit()
     }
 
     /// Whether `src` is valid Lua, without running any of it. The error is
@@ -129,12 +139,26 @@ impl SpringLua {
     /// Only takes source text. Lua also loads compiled chunks, and Lua 5.1
     /// does not check that one is sound.
     pub fn check_syntax(&self, src: &str, name: &str) -> Result<()> {
-        self.lua
-            .load(src)
-            .set_name(name)
-            .set_mode(ChunkMode::Text)
-            .into_function()
-            .map(|_| ())
+        self.limited(|| {
+            self.lua
+                .load(src)
+                .set_name(name)
+                .set_mode(ChunkMode::Text)
+                .into_function()
+                .map(|_| ())
+        })
+    }
+
+    /// Make one call into the VM, held to its limits.
+    fn limited<T>(&self, call: impl FnOnce() -> Result<T>) -> Result<T> {
+        self.limits.begin(&self.lua)?;
+        self.limits.result(call())
+    }
+
+    /// Copy what Lua answered into `T`.
+    fn answer<T: DeserializeOwned>(&self, value: Value) -> Result<T> {
+        self.limits.answer(&value)?;
+        self.lua.from_value(value)
     }
 
     /// Install the engine's `Game` table with the map constants a map or game
@@ -154,8 +178,7 @@ impl SpringLua {
     /// names (`minheight`, `voidwater`, `surfacecolor`, ...) regardless of the
     /// source file's casing. Unknown keys are ignored.
     pub fn eval_to<T: DeserializeOwned>(&self, src: &str, name: &str) -> Result<T> {
-        let lowered = self.eval_lowered(src, name)?;
-        self.lua.from_value(lowered)
+        self.limited(|| self.answer(self.eval_lowered(src, name)?))
     }
 
     /// Like [`eval_to`](Self::eval_to) but returns an untyped
@@ -163,8 +186,7 @@ impl SpringLua {
     /// [`eval_to`](Self::eval_to) where a schema exists — typed deserialization
     /// drives array-vs-map decisions correctly; the untyped path must guess.
     pub fn eval_value(&self, src: &str, name: &str) -> Result<serde_json::Value> {
-        let lowered = self.eval_lowered(src, name)?;
-        self.lua.from_value(lowered)
+        self.limited(|| self.answer(self.eval_lowered(src, name)?))
     }
 
     /// Pull a file through `VFS.Include`, exactly as a gadget loads a data file,
@@ -176,15 +198,17 @@ impl SpringLua {
     /// once its keys are lowercased. Reading it any other way would check a file
     /// the engine will never see.
     pub fn include_value(&self, name: &str) -> Result<serde_json::Value> {
-        let vfs: mlua::Table = self.lua.globals().get("VFS")?;
-        let include: mlua::Function = vfs.get("Include")?;
-        let value: Value = include.call(name)?;
-        if value.is_nil() {
-            return Err(Error::RuntimeError(format!(
-                "{name}: file did not return a value"
-            )));
-        }
-        self.lua.from_value(value)
+        self.limited(|| {
+            let vfs: mlua::Table = self.lua.globals().get("VFS")?;
+            let include: mlua::Function = vfs.get("Include")?;
+            let value: Value = include.call(name)?;
+            if value.is_nil() {
+                return Err(Error::RuntimeError(format!(
+                    "{name}: file did not return a value"
+                )));
+            }
+            self.answer(value)
+        })
     }
 
     /// Evaluate `src` and return what it returned as [`serde_json::Value`],
@@ -195,18 +219,20 @@ impl SpringLua {
     /// the source did not come from an engine-config file whose casing the
     /// engine itself normalises.
     pub fn eval_value_raw(&self, src: &str, name: &str) -> Result<serde_json::Value> {
-        let chunk: Value = self
-            .lua
-            .load(src)
-            .set_name(name)
-            .set_mode(ChunkMode::Text)
-            .eval()?;
-        if chunk.is_nil() {
-            return Err(Error::RuntimeError(format!(
-                "{name}: chunk did not return a value"
-            )));
-        }
-        self.lua.from_value(chunk)
+        self.limited(|| {
+            let chunk: Value = self
+                .lua
+                .load(src)
+                .set_name(name)
+                .set_mode(ChunkMode::Text)
+                .eval()?;
+            if chunk.is_nil() {
+                return Err(Error::RuntimeError(format!(
+                    "{name}: chunk did not return a value"
+                )));
+            }
+            self.answer(chunk)
+        })
     }
 
     /// Evaluate a Lua *expression* and return it as [`serde_json::Value`],
@@ -228,18 +254,20 @@ impl SpringLua {
     /// be applied to the result: pass `{ ... }`, not `return { ... }`.
     pub fn eval_expr_value(&self, expr: &str, name: &str) -> Result<serde_json::Value> {
         let src = format!("{STRING_KEYS}\nreturn __keys({expr})\n");
-        let chunk: Value = self
-            .lua
-            .load(&src)
-            .set_name(name)
-            .set_mode(ChunkMode::Text)
-            .eval()?;
-        if chunk.is_nil() {
-            return Err(Error::RuntimeError(format!(
-                "{name}: expression did not evaluate to a value"
-            )));
-        }
-        self.lua.from_value(chunk)
+        self.limited(|| {
+            let chunk: Value = self
+                .lua
+                .load(&src)
+                .set_name(name)
+                .set_mode(ChunkMode::Text)
+                .eval()?;
+            if chunk.is_nil() {
+                return Err(Error::RuntimeError(format!(
+                    "{name}: expression did not evaluate to a value"
+                )));
+            }
+            self.answer(chunk)
+        })
     }
 
     /// Load + evaluate the chunk, require it to return a value, and apply
