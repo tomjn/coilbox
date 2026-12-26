@@ -888,8 +888,8 @@ const layoutsMode: EditorMode = {
     const { target } = usePreferredTarget();
     const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
     // Null while the scan is running and when it failed, because neither has
-    // answered what is installed. A mission is checked against its own game,
-    // so a null list changes nothing a person sees here.
+    // answered what is installed. Only a scenario with no game picked is
+    // checked against this list.
     const installed =
       scan.data?.games ?? (scan.loading || scan.error ? null : []);
     const { units } = useGameUnits(scenario.setup.gameName);
@@ -911,6 +911,7 @@ const layoutsMode: EditorMode = {
       records,
       installed,
       known,
+      scan.error !== null,
     );
 
     // The shape the pointer is carrying, wherever it is being carried from, so
