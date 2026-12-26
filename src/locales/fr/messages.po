@@ -810,8 +810,9 @@ msgstr ""
 
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
-msgstr ""
+msgstr "{0, plural, one {# élément de décor est hors de la carte.} other {# éléments de décor sont hors de la carte.}}"
 
 #. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
@@ -905,8 +906,9 @@ msgstr "{0, plural, one {# est écrite telle que saisie, et le jeu peut la charg
 
 #. placeholder {0}: poor.length
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{0, plural, one {# join between terrain tiles does not fit.} other {# joins between terrain tiles do not fit.}}"
-msgstr ""
+msgstr "{0, plural, one {# raccord entre tuiles de terrain ne s’ajuste pas.} other {# raccords entre tuiles de terrain ne s’ajustent pas.}}"
 
 #. placeholder {0}: tally.count
 #: src/content/pages/components/ReplaySelectedUnit.tsx
@@ -916,8 +918,9 @@ msgstr "{0, plural, one {# élimination} other {# éliminations}}"
 
 #. placeholder {0}: errors.length
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "{0, plural, one {# line or row could not be read: {first}} other {# lines or rows could not be read. The first: {first}}}"
-msgstr ""
+msgstr "{0, plural, one {# ligne n’a pas pu être lue : {first}} other {# lignes n’ont pas pu être lues. La première : {first}}}"
 
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
@@ -950,8 +953,9 @@ msgstr ""
 
 #. placeholder {0}: spots.length
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
-msgstr ""
+msgstr "{0, plural, one {# emplacement de métal est hors de la carte.} other {# emplacements de métal sont hors de la carte.}}"
 
 #. placeholder {0}: metal.spotCount
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -5556,12 +5560,14 @@ msgid "{moduleName} names meshes this unit's geometry file does not hold."
 msgstr "{moduleName} nomme des maillages que le fichier de géométrie de cette unité ne contient pas."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{more, plural, one {# more spot has the same problem.} other {# more spots have the same problem.}}"
-msgstr ""
+msgstr "{more, plural, one {# autre emplacement a le même problème.} other {# autres emplacements ont le même problème.}}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{more, plural, one {It is placed # more time.} other {It is placed # more times.}}"
-msgstr ""
+msgstr "{more, plural, one {Il est placé # fois de plus.} other {Il est placé # fois de plus.}}"
 
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 #, fuzzy
@@ -5998,8 +6004,9 @@ msgid "{name} slides rather than turns when the unit moves, so it is not propose
 msgstr "{name} glisse au lieu de tourner quand l’unité se déplace, il n’est donc pas proposé comme jambe."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{name} tiles are on a map with {other}'s settings."
-msgstr ""
+msgstr "Les tuiles « {name} » sont sur une carte aux réglages « {other} »."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -10378,8 +10385,9 @@ msgid "A mark is one order, in its player's colour."
 msgstr "Une marque est un ordre, à la couleur de son joueur."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "A mark on the ground uses the picture {picture}, which the project does not have."
-msgstr ""
+msgstr "Une marque au sol utilise l’image {picture}, que le projet n’a pas."
 
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
@@ -10494,8 +10502,9 @@ msgid "a number"
 msgstr "un nombre"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "A number in the Ground detail section does not read, so nothing was written."
-msgstr ""
+msgstr "Un nombre de la section Détail du sol est illisible, rien n’a donc été écrit."
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "A pack in a folder"
@@ -11204,8 +11213,9 @@ msgid "About Coilbox"
 msgstr "À propos de Coilbox"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About compression"
-msgstr ""
+msgstr "À propos de la compression"
 
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -11362,8 +11372,9 @@ msgid "About reloading the profile"
 msgstr "À propos du rechargement du profil"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About remembering folders"
-msgstr ""
+msgstr "À propos de la mémorisation des dossiers"
 
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy
@@ -11491,8 +11502,9 @@ msgid "About the hub address"
 msgstr "À propos de l’adresse du hub"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the map tools"
-msgstr ""
+msgstr "À propos des outils de cartes"
 
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -11712,8 +11724,9 @@ msgid "Achievements"
 msgstr "Succès"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "acid"
-msgstr ""
+msgstr "acide"
 
 #: src/conquest/planets.ts
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -13941,8 +13954,9 @@ msgid "Arc, degrees"
 msgstr "Arc, en degrés"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "archipelago"
-msgstr ""
+msgstr "archipel"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
@@ -18059,8 +18073,9 @@ msgid "Choose a map."
 msgstr "Choisissez une carte."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Choose a metal map to see where the metal is."
-msgstr ""
+msgstr "Choisissez une carte de métal pour voir où se trouve le métal."
 
 #: src/lego/pages/components/ImportDrawer.tsx
 #, fuzzy
@@ -18135,8 +18150,9 @@ msgid "Choose an engine to host with."
 msgstr "Choisissez un moteur pour héberger."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Choose an output folder first."
-msgstr ""
+msgstr "Choisissez d’abord un dossier de sortie."
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Choose an output folder to see its files."
@@ -18999,8 +19015,9 @@ msgid "Coilbox challenge"
 msgstr "Défi coilbox"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Coilbox comes with the SpringMapConvNG tools. Compile needs mapcompile and Decompile needs mapdecompile."
-msgstr ""
+msgstr "Coilbox est fourni avec les outils SpringMapConvNG. Compiler a besoin de mapcompile et Décompiler a besoin de mapdecompile."
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -19500,8 +19517,9 @@ msgid "Coilbox is sending {subject}'s pictures to the hub."
 msgstr "Coilbox envoie les images de {subject} au hub."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Coilbox is still reading the project."
-msgstr ""
+msgstr "Coilbox lit encore le projet."
 
 #: src/widgets/widgetSync.ts
 #, fuzzy
@@ -19656,8 +19674,9 @@ msgid "coilbox writes this script from the presets and the roles on your pieces,
 msgstr "coilbox écrit ce script à partir des préréglages et des rôles de vos pièces, il devrait donc toujours fonctionner. Vérifiez les préréglages appliqués et les rôles donnés, et s’ils semblent corrects, signalez ceci comme un bug de coilbox."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "coilbox-map.json has to be mended first, or the map would be built without what you placed on it."
-msgstr ""
+msgstr "coilbox-map.json doit d’abord être réparé, sinon la carte serait construite sans ce que vous y avez placé."
 
 #: src/content/pages/components/GeneratedBadge.tsx
 #, fuzzy
@@ -19997,8 +20016,9 @@ msgid "Compare count"
 msgstr "Nombre de comparaisons"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Compare count is how many tiles 2 and 4 compare."
-msgstr ""
+msgstr "Nombre de comparaisons est le nombre de tuiles que 2 et 4 comparent."
 
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
@@ -20096,8 +20116,9 @@ msgid "Compile and decompile maps."
 msgstr "Compilez et décompilez des cartes."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Compile failed"
-msgstr ""
+msgstr "Échec de la compilation"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -20109,8 +20130,9 @@ msgid "Compile stretches the heightmap, so that its darkest point is at Min heig
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Compile the map to check it."
-msgstr ""
+msgstr "Compilez la carte pour la vérifier."
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -20124,8 +20146,9 @@ msgstr "<0>{smfPath}</0> compilé"
 
 #. placeholder {0}: formatTime(result.at, { timeStyle: "short" })
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Compiled at {0}"
-msgstr ""
+msgstr "Compilé à {0}"
 
 #: src/scenario/pages/components/MissionLuaCode.tsx
 #, fuzzy
@@ -20147,8 +20170,9 @@ msgid "Compiles the mission, checks it loads, then starts the engine."
 msgstr "Compile la mission, vérifie qu’elle se charge, puis démarre le moteur."
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Compiling"
-msgstr ""
+msgstr "Compilation"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -20226,8 +20250,9 @@ msgid "Compound parts locked until a campaign grants them"
 msgstr "Éléments composés verrouillés jusqu’à ce qu’une campagne les accorde"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Compression"
-msgstr ""
+msgstr "Compression"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -20656,16 +20681,19 @@ msgid "Converting"
 msgstr "Conversion"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Converting the detail distribution."
-msgstr ""
+msgstr "Conversion de la distribution du détail."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Converting the normal map."
-msgstr ""
+msgstr "Conversion de la carte de normales."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Converting the specular map."
-msgstr ""
+msgstr "Conversion de la carte spéculaire."
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -21062,8 +21090,9 @@ msgid "Could not check everything"
 msgstr "Impossible de tout vérifier"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Could not check for the tools: {probeError}"
-msgstr ""
+msgstr "Impossible de vérifier la présence des outils : {probeError}"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy
@@ -22021,8 +22050,9 @@ msgid "Crush resistance"
 msgstr "Résistance à l’écrasement"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "crystal"
-msgstr ""
+msgstr "cristal"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -22479,8 +22509,9 @@ msgid "Deepest sea"
 msgstr ""
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Deepest sea must be more than 0."
-msgstr ""
+msgstr "Mer la plus profonde doit être supérieur à 0."
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
@@ -23208,8 +23239,9 @@ msgid "Description (optional)"
 msgstr "Description (facultative)"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "desert"
-msgstr ""
+msgstr "désert"
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -23317,12 +23349,14 @@ msgid "Diagnostics ({diagnosticCount})"
 msgstr "Diagnostics ({diagnosticCount})"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Diagonal, top left to bottom right"
-msgstr ""
+msgstr "Diagonale, d’en haut à gauche à en bas à droite"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Diagonal, top right to bottom left"
-msgstr ""
+msgstr "Diagonale, d’en haut à droite à en bas à gauche"
 
 #: src/hub/preview.ts
 #: src/scenario/pages/components/DialoguePanel.tsx
@@ -24377,8 +24411,9 @@ msgid "Drops flares"
 msgstr "Lâche des leurres"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "dry earth"
-msgstr ""
+msgstr "terre sèche"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -24625,8 +24660,9 @@ msgid "east"
 msgstr "est"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "East"
-msgstr ""
+msgstr "Est"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -26490,8 +26526,9 @@ msgstr "Jeux à la une"
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
+#, fuzzy
 msgid "Features"
-msgstr ""
+msgstr "Éléments de décor"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -26998,8 +27035,9 @@ msgid "Fix colours"
 msgstr "Corriger les couleurs"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Fix the errors in the problems list to package the map."
-msgstr ""
+msgstr "Corrigez les erreurs de la liste des problèmes pour empaqueter la carte."
 
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "Fix the errors in the problems list to publish the map."
@@ -27610,8 +27648,9 @@ msgid "Forward one frame"
 msgstr "Avancer d’une image"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Found"
-msgstr ""
+msgstr "Trouvé"
 
 #: src/multiplayer/admin/ChannelsSection.tsx
 #, fuzzy
@@ -28863,8 +28902,9 @@ msgid "Golden cow"
 msgstr "Vache d’or"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "golden sand"
-msgstr ""
+msgstr "sable doré"
 
 #: src/content/index.ts
 #, fuzzy
@@ -28912,12 +28952,14 @@ msgid "Green channel"
 msgstr ""
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "green fields"
-msgstr ""
+msgstr "champs verts"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "green planet"
-msgstr ""
+msgstr "planète verte"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -28986,8 +29028,9 @@ msgid "Ground height"
 msgstr ""
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Ground height must be more than 0."
-msgstr ""
+msgstr "Hauteur du sol doit être supérieur à 0."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29038,8 +29081,9 @@ msgid "Ground specular"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Ground texture"
-msgstr ""
+msgstr "Texture du sol"
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -29406,8 +29450,9 @@ msgid "Height must be above 0."
 msgstr "La hauteur doit être supérieure à 0."
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Height must be an even number, 2 or more."
-msgstr ""
+msgstr "Hauteur doit être un nombre pair, 2 ou plus."
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #, fuzzy
@@ -29415,8 +29460,9 @@ msgid "Height scale"
 msgstr "Échelle de hauteur"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "heightmap"
-msgstr ""
+msgstr "carte de hauteur"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -29658,8 +29704,9 @@ msgid "Highest ground"
 msgstr ""
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Highest ground must be more than 0."
-msgstr ""
+msgstr "Sol le plus haut doit être supérieur à 0."
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -30526,8 +30573,9 @@ msgid "I won"
 msgstr "J’ai gagné"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "ice"
-msgstr ""
+msgstr "glace"
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -30669,8 +30717,9 @@ msgstr "Image"
 #. placeholder {0}: converting.index
 #. placeholder {1}: converting.total
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Image {0} of {1}."
-msgstr ""
+msgstr "Image {0} sur {1}."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Image files"
@@ -32304,8 +32353,9 @@ msgid "Jump to a unit, a field, a section or an action"
 msgstr "Aller à une unité, un champ, une section ou une action"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "jungle"
-msgstr ""
+msgstr "jungle"
 
 #: src/lib/relativeTime.ts
 #, fuzzy
@@ -33026,8 +33076,9 @@ msgid "Launching…"
 msgstr "Lancement…"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "lava"
-msgstr ""
+msgstr "lave"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Lava"
@@ -33350,12 +33401,14 @@ msgid "Left the Open Annihilation battle"
 msgstr "Combat Open Annihilation quitté"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Left to right"
-msgstr ""
+msgstr "De gauche à droite"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Left to right and top to bottom"
-msgstr ""
+msgstr "De gauche à droite et de haut en bas"
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -34551,8 +34604,9 @@ msgid "Made with coilbox {0}"
 msgstr "Créé avec coilbox {0}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "main texture"
-msgstr ""
+msgstr "texture principale"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -35035,12 +35089,14 @@ msgid "mapinfo.lua keys the engine warns on"
 msgstr "Clés de mapinfo.lua signalées par le moteur"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "mapinfo.lua names {path}, which is not in the folder."
-msgstr ""
+msgstr "mapinfo.lua nomme {path}, qui n’est pas dans le dossier."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "mapinfo.lua sets what the engine warns about: {keys}"
-msgstr ""
+msgstr "mapinfo.lua définit des valeurs que le moteur signale : {keys}"
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/ProjectsPage.tsx
@@ -35953,24 +36009,29 @@ msgid "Mirror what I place"
 msgstr ""
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: left to right"
-msgstr ""
+msgstr "Miroir : de gauche à droite"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: left to right and top to bottom"
-msgstr ""
+msgstr "Miroir : de gauche à droite et de haut en bas"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: top left to bottom right"
-msgstr ""
+msgstr "Miroir : d’en haut à gauche à en bas à droite"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: top right to bottom left"
-msgstr ""
+msgstr "Miroir : d’en haut à droite à en bas à gauche"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: top to bottom"
-msgstr ""
+msgstr "Miroir : de haut en bas"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "Mirrored"
@@ -35985,12 +36046,14 @@ msgstr "Jumeau en miroir"
 #. placeholder {1}: make.progress.total
 #. placeholder {2}: make.progress.file
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Mirroring image {0} of {1}, {2}"
-msgstr ""
+msgstr "Symétrie de l’image {0} sur {1}, {2}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Mirroring the images"
-msgstr ""
+msgstr "Symétrie des images"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -36043,8 +36106,9 @@ msgid "missing"
 msgstr "manquant"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Missing"
-msgstr ""
+msgstr "Manquant"
 
 #: src/campaign/index.ts
 #: src/scenario/validate.ts
@@ -36227,8 +36291,9 @@ msgid "Mods"
 msgstr "Mods"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "moon"
-msgstr ""
+msgstr "lune"
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -37185,12 +37250,14 @@ msgstr "Nécessite un groupe"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
+#, fuzzy
 msgid "Needs a heightmap, a Min height and a Max height, under Terrain."
-msgstr ""
+msgstr "Nécessite une carte de hauteur, une Hauteur min. et une Hauteur max., dans Terrain."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Needs a heightmap, under Terrain."
-msgstr ""
+msgstr "Nécessite une carte de hauteur, dans Terrain."
 
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
@@ -37213,12 +37280,14 @@ msgid "Needs a recording of the match."
 msgstr "Nécessite un enregistrement de la partie."
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Needs a square map."
-msgstr ""
+msgstr "Nécessite une carte carrée."
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Needs a square map. This one is {worldWidth} by {worldHeight}."
-msgstr ""
+msgstr "Nécessite une carte carrée. Celle-ci fait {worldWidth} sur {worldHeight}."
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -37317,8 +37386,9 @@ msgid "Needs the map {name}."
 msgstr "Nécessite la carte {name}."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Needs the map in the 3D view."
-msgstr ""
+msgstr "Nécessite la carte dans la vue 3D."
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
@@ -37326,8 +37396,9 @@ msgid "Needs the map's picture and height data."
 msgstr "Nécessite l’image et les données de hauteur de la carte."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Needs the size of the ground picture, which has not been read."
-msgstr ""
+msgstr "Nécessite la taille de l’image du sol, qui n’a pas été lue."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -38850,12 +38921,14 @@ msgid "No model has a second texture. A <0>.3do</0> carries no glow, no shine an
 msgstr "Aucun modèle n’a de seconde texture. Un <0>.3do</0> ne porte ni lueur, ni brillance, ni masque de découpe, il n’y a donc rien à y mettre et coilbox la laisse vide plutôt que d’écrire un substitut qui fixerait les trois à une seule valeur pour chaque unité."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "No model in {gameName}: {shownNames}"
-msgstr ""
+msgstr "Aucun modèle dans {gameName} : {shownNames}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "No model in {gameName}: {shownNames} and {moreNames} more"
-msgstr ""
+msgstr "Aucun modèle dans {gameName} : {shownNames} et {moreNames} de plus"
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -40077,12 +40150,14 @@ msgid "north"
 msgstr "nord"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "North"
-msgstr ""
+msgstr "Nord"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "North east"
-msgstr ""
+msgstr "Nord-est"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -40099,8 +40174,9 @@ msgid "north to south"
 msgstr "du nord au sud"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "North west"
-msgstr ""
+msgstr "Nord-ouest"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -40215,8 +40291,9 @@ msgid "Not changed"
 msgstr "Non modifiée"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Not checked"
-msgstr ""
+msgstr "Non vérifié"
 
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
@@ -40224,8 +40301,9 @@ msgid "Not checked, because every battle you host goes through the server's rela
 msgstr "Non vérifié, car chaque partie que vous hébergez passe par le relais du serveur."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Not compiled yet"
-msgstr ""
+msgstr "Pas encore compilé"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -42842,8 +42920,9 @@ msgid "Other players can now download it from the hub's mirrors."
 msgstr "Les autres joueurs peuvent maintenant le télécharger depuis les miroirs du hub."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Other settings"
-msgstr ""
+msgstr "Autres réglages"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -42916,8 +42995,9 @@ msgid "Output"
 msgstr "Sortie"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "output folder"
-msgstr ""
+msgstr "dossier de sortie"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/outputFolder.ts
@@ -42928,8 +43008,9 @@ msgid "Output folder"
 msgstr "Dossier de sortie"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "output name"
-msgstr ""
+msgstr "nom de sortie"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -43089,12 +43170,14 @@ msgid "package {rapidPackage} via {rapidTag}"
 msgstr "paquet {rapidPackage} via {rapidTag}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Package format"
-msgstr ""
+msgstr "Format du paquet"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Package options"
-msgstr ""
+msgstr "Options du paquet"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -43114,8 +43197,9 @@ msgstr "packages/ contient des paquets rapid mais il n’y a pas de pool/ à cô
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Packaging…"
-msgstr ""
+msgstr "Empaquetage…"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -43484,8 +43568,9 @@ msgid "Patches"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Patches need the size of the ground picture, which has not been read."
-msgstr ""
+msgstr "Les patchs ont besoin de la taille de l’image du sol, qui n’a pas été lue."
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Patches, the top one first"
@@ -43717,8 +43802,9 @@ msgid "Pick a key to see what it does."
 msgstr "Choisissez une touche pour voir ce qu’elle fait."
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Pick a location."
-msgstr ""
+msgstr "Choisissez un emplacement."
 
 #: src/placement/BlueprintOnMap.tsx
 #, fuzzy
@@ -43726,8 +43812,9 @@ msgid "Pick a map to see which of this layout's buildings the ground would take.
 msgstr "Choisissez une carte pour voir quels bâtiments de cette disposition le terrain occuperait. Rien de ce que vous faites ici ne modifie la disposition."
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Pick a map."
-msgstr ""
+msgstr "Choisissez une carte."
 
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
@@ -43750,8 +43837,9 @@ msgid "Pick a target"
 msgstr "Choisir une cible"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Pick a texture."
-msgstr ""
+msgstr "Choisissez une texture."
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
@@ -43848,8 +43936,9 @@ msgid "Pick the layouts to put in one file. Coilbox writes them into a game's ow
 msgstr "Choisissez les dispositions à mettre dans un fichier. Coilbox les écrit dans le fichier de plans du jeu, où le widget du jeu les lit, ou dans un fichier que vous pouvez publier pour qu’un autre l’ouvre. Une disposition que le fichier contient déjà sous le même nom remplace cette entrée sur place, et le fichier est copié avant toute écriture."
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Pick the Total Annihilation or TA: Kingdoms folder."
-msgstr ""
+msgstr "Choisissez le dossier de Total Annihilation ou de TA: Kingdoms."
 
 #: src/home/zones/Greeting.tsx
 #, fuzzy
@@ -44580,8 +44669,9 @@ msgid "Playing the match back. {label}."
 msgstr "Relecture de la partie. {label}."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Playing the match…"
-msgstr ""
+msgstr "Partie en cours…"
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -45162,8 +45252,9 @@ msgid "Project"
 msgstr "Projet"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "project folder"
-msgstr ""
+msgstr "dossier du projet"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -45457,8 +45548,9 @@ msgid "Quarter"
 msgstr ""
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Quarter turn"
-msgstr ""
+msgstr "Quart de tour"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -46263,8 +46355,9 @@ msgid "Reading the compound part's meshes."
 msgstr "Lecture des maillages de l’élément composé."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Reading the features…"
-msgstr ""
+msgstr "Lecture des éléments de décor…"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -46336,8 +46429,9 @@ msgid "Reading the map's trees and rocks…"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Reading the metal map…"
-msgstr ""
+msgstr "Lecture de la carte de métal…"
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
@@ -46794,8 +46888,9 @@ msgid "Red giant"
 msgstr "Géante rouge"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "red planet"
-msgstr ""
+msgstr "planète rouge"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47169,8 +47264,9 @@ msgid "Rematch: {rematchMapName}"
 msgstr "Revanche : {rematchMapName}"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Remember folders"
-msgstr ""
+msgstr "Mémoriser les dossiers"
 
 #: src/content/pages/components/RemixPanel.tsx
 #: src/content/pages/PlayerDossierPage.tsx
@@ -48299,8 +48395,9 @@ msgid "Resize sidebar"
 msgstr "Redimensionner la barre latérale"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Resize the compile output"
-msgstr ""
+msgstr "Redimensionner la sortie de compilation"
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Resize the decompile output"
@@ -48331,8 +48428,9 @@ msgid "Resize the preview column"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Resize the settings panel"
-msgstr ""
+msgstr "Redimensionner le panneau des paramètres"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -49811,8 +49909,9 @@ msgstr "Recherche des jeux installés…"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Scanning for the map…"
-msgstr ""
+msgstr "Recherche de la carte…"
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -50076,8 +50175,9 @@ msgid "Sea"
 msgstr ""
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "sea and sand"
-msgstr ""
+msgstr "mer et sable"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
@@ -50500,8 +50600,9 @@ msgid "Seed accounts before the timed phase (register)"
 msgstr "Créer les comptes avant la phase chronométrée (register)"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Seed must be a whole number, 0 or more."
-msgstr ""
+msgstr "Graine doit être un nombre entier, 0 ou plus."
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -52887,8 +52988,9 @@ msgid "Sky colour"
 msgstr "Couleur du ciel"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "slate"
-msgstr ""
+msgstr "ardoise"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -53326,12 +53428,14 @@ msgid "south"
 msgstr "sud"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "South"
-msgstr ""
+msgstr "Sud"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "South east"
-msgstr ""
+msgstr "Sud-est"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -53339,8 +53443,9 @@ msgid "south edge"
 msgstr "bord sud"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "South west"
-msgstr ""
+msgstr "Sud-ouest"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -53541,24 +53646,29 @@ msgid "Spot {0}"
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
-msgstr ""
+msgstr "L’emplacement {number} à X {x}, Z {z} donne {metal} de métal, et Rayon de l’extracteur est trop petit pour lui."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Maximum metal is too low for it. Set it to {needs} or more."
-msgstr ""
+msgstr "L’emplacement {number} à X {x}, Z {z} donne {metal} de métal, et Métal maximum est trop bas pour lui. Réglez-le sur {needs} ou plus."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
-msgstr ""
+msgstr "L’emplacement {number} à X {x}, Z {z} ne donne aucun métal, il ne peut donc pas être écrit dans la carte de métal."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Maximum metal."
-msgstr ""
+msgstr "L’emplacement {number} à X {x}, Z {z} a trop peu de place pour {metal} de métal. Éloignez-le de son voisin ou du bord de la carte, ou augmentez Métal maximum."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
-msgstr ""
+msgstr "L’emplacement {number} à X {x}, Z {z} est hors de la carte, il ne peut donc pas être écrit dans la carte de métal."
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
@@ -54090,8 +54200,9 @@ msgid "start scenario ''{scenarioName}'' names no game and map, so there is noth
 msgstr "le scénario de départ ''{scenarioName}'' n’indique ni jeu ni carte, il n’y a donc rien à jouer"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Start the match"
-msgstr ""
+msgstr "Lancer la partie"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 #, fuzzy
@@ -54406,8 +54517,9 @@ msgid "Still loading this game's AI list. Try again."
 msgstr "Chargement de la liste des IA de ce jeu en cours. Réessayez."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Still needed to compile: {needed}. The problems list in this bar shows where."
-msgstr ""
+msgstr "Encore nécessaire pour compiler : {needed}. La liste des problèmes de cette barre montre où."
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -54903,8 +55015,9 @@ msgid "Symmetry options"
 msgstr "Options de symétrie"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Symmetry preview"
-msgstr ""
+msgstr "Aperçu de la symétrie"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -55238,20 +55351,24 @@ msgid "Team {team}"
 msgstr "Équipe {team}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Team {team} is cut off from the other starts for {named} and {more} more."
-msgstr ""
+msgstr "L’équipe {team} est coupée des autres départs pour {named} et {more} de plus."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Team {team} is cut off from the other starts for {named}."
-msgstr ""
+msgstr "L’équipe {team} est coupée des autres départs pour {named}."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Team {team} starts outside the map."
-msgstr ""
+msgstr "L’équipe {team} commence hors de la carte."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Team {team} starts under water."
-msgstr ""
+msgstr "L’équipe {team} commence sous l’eau."
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -55387,8 +55504,9 @@ msgstr "Outils de terrain"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#, fuzzy
 msgid "Terrain types"
-msgstr ""
+msgstr "Types de terrain"
 
 #: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
@@ -55460,8 +55578,9 @@ msgstr ""
 
 #. placeholder {0}: i18n._(TEST_STEP_NAME[test.step])
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Test play stopped at {0}."
-msgstr ""
+msgstr "Test en jeu arrêté à l’étape : {0}."
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
@@ -56129,8 +56248,9 @@ msgid "The commands could not be copied."
 msgstr ""
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "The Compile page starts with this choice. You can still change it there for each map."
-msgstr ""
+msgstr "La page Compiler commence avec ce choix. Vous pouvez encore l’y changer pour chaque carte."
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "The compiled map is not there yet."
@@ -56612,13 +56732,15 @@ msgid "The feature left behind on death."
 msgstr "L’élément de décor laissé à la mort."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The feature name {name} is over 31 characters, and the engine crashes loading a map file that holds it."
-msgstr ""
+msgstr "Le nom d’élément de décor {name} dépasse 31 caractères, et le moteur plante en chargeant un fichier de carte qui le contient."
 
 #. placeholder {0}: features.errors[0]
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The features could not be read: {0}"
-msgstr ""
+msgstr "Les éléments de décor n’ont pas pu être lus : {0}"
 
 #: src/lego/balance.ts
 #, fuzzy
@@ -56731,8 +56853,9 @@ msgid "The file paints with {imagesUsed} textures where a Spring unit has one, s
 msgstr "Le fichier utilise {imagesUsed} textures alors qu’une unité Spring n’en a qu’une, la première a donc été prise et tout le modèle s’affiche avec."
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "The file pickers open in the folders you used last time. Turning this off forgets them."
-msgstr ""
+msgstr "Les sélecteurs de fichiers s’ouvrent dans les derniers dossiers utilisés. Désactiver ceci les oublie."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -57136,8 +57259,9 @@ msgid "The grass map could not be read: {0}"
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
-msgstr ""
+msgstr "La carte d’herbe fait {width} × {height} px, ce qui n’est pas la forme de l’image du sol."
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #, fuzzy
@@ -57199,12 +57323,14 @@ msgid "The height a gunship holds above the ground."
 msgstr "La hauteur qu’un hélicoptère de combat maintient au-dessus du sol."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
-msgstr ""
+msgstr "La carte de hauteur fait {width} × {height} px. Cette image du sol demande {wantedWidth} × {wantedHeight} px."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The heightmap of the patch {name} cannot be read: {why}"
-msgstr ""
+msgstr "La carte de hauteur du patch {name} ne peut pas être lue : {why}"
 
 #: src/mapconv/tilePictures.ts
 msgid "The heights of the tile {name} are damaged."
@@ -57983,8 +58109,9 @@ msgid "The lowest foot or wheel is {height} elmos above the ground."
 msgstr "Le pied ou la roue le plus bas est à {height} elmos au-dessus du sol."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The main texture {maintexture} cannot be read."
-msgstr ""
+msgstr "La texture principale {maintexture} ne peut pas être lue."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
@@ -58049,8 +58176,9 @@ msgid "The map for this warpath could not be generated."
 msgstr "La carte de ce sentier de la guerre n’a pas pu être générée."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The map has fewer than two start positions."
-msgstr ""
+msgstr "La carte a moins de deux positions de départ."
 
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
@@ -58058,8 +58186,9 @@ msgid "The map has its own keys for stepping through what is placed, moving it, 
 msgstr "La carte a ses propres touches pour parcourir ce qui est placé, le déplacer, le tourner et le supprimer. Placez le focus sur la carte et appuyez sur <0>?</0> pour les entendre."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
-msgstr ""
+msgstr "La carte a de la lave, elle a donc besoin d’une carte de hauteur, d’une Hauteur min. et d’une Hauteur max. pour être compilée."
 
 #: src/runlite/mapRun.ts
 #, fuzzy
@@ -58067,20 +58196,24 @@ msgid "The map has no location \"{id}\"."
 msgstr "La carte n’a pas de lieu « {id} »."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map has no main texture, so it cannot be compiled."
-msgstr ""
+msgstr "La carte n’a pas de texture principale, elle ne peut donc pas être compilée."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The map has no name."
-msgstr ""
+msgstr "La carte n’a pas de nom."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map has no output folder, so it cannot be compiled."
-msgstr ""
+msgstr "La carte n’a pas de dossier de sortie, elle ne peut donc pas être compilée."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map has no output name, so it cannot be compiled."
-msgstr ""
+msgstr "La carte n’a pas de nom de sortie, elle ne peut donc pas être compilée."
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "The map has no room for the selected tiles turned this way."
@@ -58092,8 +58225,9 @@ msgid "The map has no two locations joined by a link."
 msgstr "La carte n’a aucune paire de lieux reliés."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The map has no version."
-msgstr ""
+msgstr "La carte n’a pas de version."
 
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
@@ -58135,8 +58269,9 @@ msgid "The map uses a short fading edge instead."
 msgstr "La carte utilise à la place un court bord en fondu."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map was changed while the files were written, so it has its old size. Select Apply again."
-msgstr ""
+msgstr "La carte a changé pendant l’écriture des fichiers, elle a donc son ancienne taille. Sélectionnez Appliquer à nouveau."
 
 #: src/conquest/handmade/library.ts
 #, fuzzy
@@ -58172,8 +58307,9 @@ msgid "The map would have {teams} start positions. The engine reads no more than
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map's colour is still loading. Try again."
-msgstr ""
+msgstr "La couleur de la carte est encore en cours de chargement. Réessayez."
 
 #: src/mapconv/pages/components/MapSize.tsx
 msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
@@ -58184,16 +58320,19 @@ msgid "The map's heights are not known. Set the heightmap and its height range, 
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map's mapinfo.lua cannot be read, so its start positions would stay behind. Correct the file first."
-msgstr ""
+msgstr "Le mapinfo.lua de la carte ne peut pas être lu, ses positions de départ resteraient donc en arrière. Corrigez d’abord le fichier."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map's mapinfo.lua cannot be read: {fileError}"
-msgstr ""
+msgstr "Le mapinfo.lua de la carte ne peut pas être lu : {fileError}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map's mapinfo.lua has not been read."
-msgstr ""
+msgstr "Le mapinfo.lua de la carte n’a pas été lu."
 
 #: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
@@ -58204,12 +58343,14 @@ msgid "The map's settings could not be read."
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The map's settings do not match its {name} tiles."
-msgstr ""
+msgstr "Les réglages de la carte ne correspondent pas à ses tuiles « {name} »."
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "The map's trees and rocks have not been read."
-msgstr ""
+msgstr "Les arbres et rochers de la carte n’ont pas été lus."
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
@@ -58274,8 +58415,9 @@ msgstr "Les maillages de {name} n’ont pas pu être lus : {reason}"
 
 #. placeholder {0}: metal.error
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The metal map could not be read: {0}"
-msgstr ""
+msgstr "La carte de métal n’a pas pu être lue : {0}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -58284,12 +58426,14 @@ msgid "The metal map has no metal."
 msgstr "La carte de métal ne contient aucun métal."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The metal map is {width} × {height}px, which is not the shape of the ground picture."
-msgstr ""
+msgstr "La carte de métal fait {width} × {height} px, ce qui n’est pas la forme de l’image du sol."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The metal map is upside down compared with {smf}, which puts its metal on the wrong side of the map. Decompile the map again."
-msgstr ""
+msgstr "La carte de métal est à l’envers par rapport à {smf}, ce qui place son métal du mauvais côté de la carte. Décompilez à nouveau la carte."
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -58306,20 +58450,24 @@ msgid "The minimap field is emptied. Compile then draws a minimap from the groun
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The minimap file shows the map without its painted sea floor."
-msgstr ""
+msgstr "Le fichier de minicarte montre la carte sans son fond marin peint."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The minimap file shows the map without its patches."
-msgstr ""
+msgstr "Le fichier de minicarte montre la carte sans ses patchs."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The minimap file shows the map without its terrain tiles."
-msgstr ""
+msgstr "Le fichier de minicarte montre la carte sans ses tuiles de terrain."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
-msgstr ""
+msgstr "La minicarte fait {width} × {height} px. Elle doit faire 1024 × 1024."
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "The minimap only"
@@ -58623,8 +58771,9 @@ msgid "The outcome could not be read from the replay. How did the battle end?"
 msgstr "L’issue n’a pas pu être lue depuis la rediffusion. Comment la bataille s’est-elle terminée ?"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
-msgstr ""
+msgstr "Le dossier de sortie {outDir} n’existe pas, la carte n’est donc pas compilée. Connectez son disque, ou choisissez un autre dossier."
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -58647,8 +58796,9 @@ msgid "The panel line <0>{line}</0> needs a height, such as <1>{line} 320</1>, b
 msgstr "La ligne de panneau <0>{line}</0> a besoin d’une hauteur, comme <1>{line} 320</1>, car cette page a d’autres contenus."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The patch {name} is far larger than the map."
-msgstr ""
+msgstr "Le patch {name} est bien plus grand que la carte."
 
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
@@ -58667,8 +58817,9 @@ msgid "the picture is not the shape this unit's footprint frames to, which is a 
 msgstr "l’image n’a pas la forme que donne le cadrage de l’emprise de cette unité, ce qui est un bug de coilbox et non du jeu."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The picture of the patch {name} cannot be read: {why}"
-msgstr ""
+msgstr "L’image du patch {name} ne peut pas être lue : {why}"
 
 #: src/mapconv/tilePictures.ts
 msgid "The picture of the tile {name} is damaged."
@@ -58777,12 +58928,14 @@ msgid "The project has no copy of the tile {tile} from {set}. Delete it or place
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The project's folder {docFolder} is not there, so what you placed on the map cannot be read. It may have been moved, or be on a drive that is not connected."
-msgstr ""
+msgstr "Le dossier {docFolder} du projet n’existe pas, ce que vous avez placé sur la carte ne peut donc pas être lu. Il a peut-être été déplacé, ou se trouve sur un disque non connecté."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The project's map file has not been read."
-msgstr ""
+msgstr "Le fichier de carte du projet n’a pas été lu."
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #, fuzzy
@@ -59186,8 +59339,9 @@ msgid "The script stopped"
 msgstr "Le script s’est arrêté"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The sea floor of the imported map was made for other water, so its colours are off."
-msgstr ""
+msgstr "Le fond marin de la carte importée a été créé pour une autre eau, ses couleurs sont donc décalées."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -59350,8 +59504,9 @@ msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sp
 msgstr "La forme que le moteur touche, clique et vise. Sans elle, il utilise une sphère autour de toute l’unité, une cible de clic bien plus grande que ne le laisse paraître une unité allongée."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
-msgstr ""
+msgstr "La carte de brillance fait {width} × {height} px, ce qui n’est pas la forme de l’image du sol."
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -59444,12 +59599,14 @@ msgid "The start and the goal are both \"{place}\". They must be different locat
 msgstr "Le départ et l’objectif sont tous deux « {place} ». Ce doivent être des lieux différents."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The start box {name} has a corner outside the map."
-msgstr ""
+msgstr "La zone de départ {name} a un coin hors de la carte."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The start box {name} has no start point."
-msgstr ""
+msgstr "La zone de départ {name} n’a pas de point de départ."
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -59512,8 +59669,9 @@ msgid "The texture file has changed."
 msgstr "Le fichier de texture a changé."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
-msgstr ""
+msgstr "La texture n’a pas encore été lue, la carte de métal ne peut donc pas être dessinée."
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -59644,8 +59802,9 @@ msgid "The type map could not be read: {0}"
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
-msgstr ""
+msgstr "La carte des types fait {width} × {height} px, ce qui n’est pas la forme de l’image du sol."
 
 #: src/lego/skeletonEdit.ts
 #, fuzzy
@@ -61378,8 +61537,9 @@ msgid "This picture is {0} by {1} pixels. Check it is the vent mark you meant to
 msgstr ""
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "This picture is {width} × {height}px. Each side must be a multiple of {SIDE}px, such as {nearWidth} × {nearHeight}px."
-msgstr ""
+msgstr "Cette image fait {width} × {height} px. Chaque côté doit être un multiple de {SIDE} px, comme {nearWidth} × {nearHeight} px."
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -61496,8 +61656,9 @@ msgid "This project has nothing that packs into a tweak slot."
 msgstr "Ce projet n’a rien qui tienne dans un emplacement d’ajustement."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "This project places no features."
-msgstr ""
+msgstr "Ce projet ne place aucun élément de décor."
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #, fuzzy
@@ -62383,12 +62544,14 @@ msgstr ""
 
 #. placeholder {0}: authorHeights.error
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Tiles need the map's heights, under Terrain: {0}"
-msgstr ""
+msgstr "Les tuiles ont besoin des hauteurs de la carte, dans Terrain : {0}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Tiles need the size of the ground picture, which has not been read."
-msgstr ""
+msgstr "Les tuiles ont besoin de la taille de l’image du sol, qui n’a pas été lue."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -62625,8 +62788,9 @@ msgid "Top radius must be 0 or more and below the bottom radius."
 msgstr "Le rayon supérieur doit être supérieur ou égal à 0 et inférieur au rayon inférieur."
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Top to bottom"
-msgstr ""
+msgstr "De haut en bas"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -63406,8 +63570,9 @@ msgid "Type /save and a name in a game's chat to save it."
 msgstr "Tapez /save et un nom dans le chat du jeu pour sauvegarder la partie."
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Type a map name."
-msgstr ""
+msgstr "Saisissez un nom de carte."
 
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
@@ -64048,12 +64213,14 @@ msgid "Units by type"
 msgstr "Unités par type"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Units can cross the map's cloud, because no terrain type stops them."
-msgstr ""
+msgstr "Les unités peuvent traverser le nuage de la carte, car aucun type de terrain ne les arrête."
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Units can cross the map's lava, because no terrain type stops them."
-msgstr ""
+msgstr "Les unités peuvent traverser la lave de la carte, car aucun type de terrain ne les arrête."
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -64776,8 +64943,9 @@ msgid "Upright"
 msgstr "Droit"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "urban"
-msgstr ""
+msgstr "urbain"
 
 #: src/hub/pages/components/UsageReportControl.tsx
 #, fuzzy
@@ -65446,8 +65614,9 @@ msgid "Wait for them"
 msgstr "Les attendre"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wait until the map has been read and nothing else is running."
-msgstr ""
+msgstr "Attendez que la carte ait été lue et que rien d’autre ne soit en cours."
 
 #: src/mapconv/pages/components/FolderResults.tsx
 msgid "waiting"
@@ -65803,8 +65972,9 @@ msgid "Water rendering"
 msgstr "Rendu de l’eau"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "water world"
-msgstr ""
+msgstr "monde aquatique"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -65971,8 +66141,9 @@ msgid "west"
 msgstr "ouest"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "West"
-msgstr ""
+msgstr "Ouest"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -65984,8 +66155,9 @@ msgid "West or east"
 msgstr ""
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "wet desert"
-msgstr ""
+msgstr "désert humide"
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -66899,8 +67071,9 @@ msgid "Width must be above 0."
 msgstr "La largeur doit être supérieure à 0."
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Width must be an even number, 2 or more."
-msgstr ""
+msgstr "Largeur doit être un nombre pair, 2 ou plus."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "Width of the slope"
@@ -67369,8 +67542,9 @@ msgid "write failed"
 msgstr "échec de l’écriture"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write features Lua"
-msgstr ""
+msgstr "Écrire le Lua du décor"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Write ground detail"
@@ -67387,8 +67561,9 @@ msgid "Write loader"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write map options"
-msgstr ""
+msgstr "Écrire les options de carte"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -67411,8 +67586,9 @@ msgid "Write sky"
 msgstr "Écrire le ciel"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write start boxes"
-msgstr ""
+msgstr "Écrire les zones de départ"
 
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #, fuzzy
@@ -67437,8 +67613,9 @@ msgid "Write the Zero-K start box file"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write Zero-K layout file"
-msgstr ""
+msgstr "Écrire le fichier de disposition Zero-K"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -67514,8 +67691,9 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Writing the map files…"
-msgstr ""
+msgstr "Écriture des fichiers de la carte…"
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -67580,8 +67758,9 @@ msgid "Wrote {path}. Restart Coilbox to load it."
 msgstr "{path} écrit. Redémarrez Coilbox pour le charger."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote {splatCount} ground detail files to <0>{splatFolder}</0>"
-msgstr ""
+msgstr "{splatCount} fichiers de détail du sol écrits dans <0>{splatFolder}</0>"
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
@@ -67610,20 +67789,24 @@ msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "Archive écrite dans {archiveDir} mais la nouvelle analyse ne l’a pas trouvée."
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote the features as Lua"
-msgstr ""
+msgstr "Éléments de décor écrits en Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote the map options"
-msgstr ""
+msgstr "Options de carte écrites"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote the start boxes"
-msgstr ""
+msgstr "Zones de départ écrites"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote the Zero-K layout file"
-msgstr ""
+msgstr "Fichier de disposition Zero-K écrit"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
