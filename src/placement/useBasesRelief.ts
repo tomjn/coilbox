@@ -17,6 +17,7 @@ import type { StepResult } from "@/blueprint/terraform";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { ScenarioBase } from "@/scenario/model";
 import { drawRelief, type HeightRange } from "./reliefSurface";
+import type { HeightGrid } from "./terrain";
 import {
   createTerrainLayer,
   type TerrainLayer,
@@ -24,7 +25,7 @@ import {
   terrainMarks,
 } from "./terrainLayer";
 import {
-  type CornerSource,
+  gridSource,
   Relief,
   type ReliefChange,
   type ReliefLayout,
@@ -57,19 +58,31 @@ export interface BasesRelief {
   version: number;
 }
 
+/** Every corner of a relief, for drawing all of it. */
+const whole = (relief: Relief): ReliefChange => ({
+  rect: { c0: 0, r0: 0, c1: relief.width - 1, r1: relief.height - 1 },
+  before: null,
+});
+
 export function useBasesRelief({
   handle,
-  source,
+  grid,
   range,
   layouts,
 }: {
   handle: MapScene3D | null;
-  /** The map's ground, or null when it is not read yet or no base has steps. */
-  source: CornerSource | null;
+  /** The map's own heights, or null when they are not read yet. */
+  grid: HeightGrid | null;
   range: HeightRange;
+  /** Each base with steps. None, and the map's heights are not copied. */
   layouts: readonly ReliefLayout[];
 }): BasesRelief {
-  const relief = useMemo(() => (source ? new Relief(source) : null), [source]);
+  const hasSteps = layouts.length > 0;
+  const { min, max } = range;
+  const relief = useMemo(
+    () => (hasSteps && grid ? new Relief(gridSource(grid, min, max)) : null),
+    [hasSteps, grid, min, max],
+  );
   const [applied, setApplied] = useState<{
     relief: Relief;
     version: number;
@@ -100,19 +113,29 @@ export function useBasesRelief({
   // The ground itself, written into the scene's displacement texture. A scene
   // that has just been built has the map's own ground on it, so all of the
   // relief is written then.
-  const drawnOn = useRef<MapScene3D | null>(null);
+  const drawn = useRef<{
+    handle: MapScene3D;
+    grid: HeightGrid | null;
+    relief: Relief;
+    range: HeightRange;
+  } | null>(null);
   useEffect(() => {
-    if (!handle || !relief || !current) return;
-    const fresh = drawnOn.current !== handle;
-    drawnOn.current = handle;
-    const change: ReliefChange = fresh
-      ? {
-          rect: { c0: 0, r0: 0, c1: relief.width - 1, r1: relief.height - 1 },
-          before: null,
-        }
-      : current.change;
-    drawRelief(handle, relief, change, range);
-  }, [handle, relief, current, range]);
+    const last = drawn.current;
+    if (!handle || !relief) {
+      drawn.current = null;
+      // The last base with steps has gone, so the map's own ground goes back.
+      // Not on another scene or another map, which has its own ground already.
+      if (last && last.handle === handle && last.grid === grid) {
+        last.relief.updateLayouts([]);
+        drawRelief(handle, last.relief, whole(last.relief), last.range);
+      }
+      return;
+    }
+    if (!current) return;
+    const fresh = last?.handle !== handle || last.relief !== relief;
+    drawn.current = { handle, grid, relief, range };
+    drawRelief(handle, relief, fresh ? whole(relief) : current.change, range);
+  }, [handle, grid, relief, current, range]);
 
   // The volumes and grids over each step.
   const [layer, setLayer] = useState<TerrainLayer | null>(null);

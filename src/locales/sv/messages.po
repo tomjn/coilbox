@@ -3241,6 +3241,10 @@ msgstr "{far, plural, one {# ruta {way}} other {# rutor {way}}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -3416,6 +3420,10 @@ msgstr "{from} och {to} är inte förbundna"
 #, fuzzy
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} Där hette den ”{wasCalled}”."
+
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -3924,6 +3932,10 @@ msgstr "{field} för {holder} nämner {value}, som inte är ett vapen i projekte
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{field} för {holder} nämner {value}, som varken projektets vapenbibliotek eller {unitName} bär. Spelet letar efter det bland vapendefinitionerna som {unitName} själv har, så effekten som behöver det inträffar inte."
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -5302,6 +5314,10 @@ msgstr "{missing, plural, one {# del anger en komponent som inget installerat pa
 #, fuzzy
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, one {# del anger geometri som den här enheten inte har, så den visar ingenting. Geometri hör till enheten den importerades till.} other {# delar anger geometri som den här enheten inte har, så de visar ingenting. Geometri hör till enheten den importerades till.}}"
+
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
 
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -8453,6 +8469,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"
@@ -12814,6 +12831,10 @@ msgstr "Placera även texturerna"
 #, fuzzy
 msgid "Also play the engine's own explosion"
 msgstr "Spela även motorns egen explosion"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -27716,6 +27737,11 @@ msgstr "Avstånd under skrovet"
 msgid "garrison"
 msgstr "garnison"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "gasjätte"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -30785,6 +30811,10 @@ msgstr "Problem som hittades när uppdraget kompilerades, med en lösning där d
 #, fuzzy
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "Den lägger till en regel i Windows Defender-brandväggen per program, som tillåter inkommande anslutningar till det programmet och inget annat. Windows ber dig bekräfta som administratör en gång, och coilbox ändrar inget om du säger nej."
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
 
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
@@ -33930,6 +33960,10 @@ msgstr "Kartan är inte installerad. Klicka för att ladda ned."
 msgid "Map of {mapName}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
+msgstr ""
+
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
@@ -36667,6 +36701,10 @@ msgstr "Ny enhet"
 #, fuzzy
 msgid "New variable"
 msgstr "Ny variabel"
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -46643,6 +46681,10 @@ msgstr "ersatt av {replacement}"
 msgid "replaced by {replacement} in {version}"
 msgstr "ersatt av {replacement} i {version}"
 
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
+
 #: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Replaces a group's orders and puts it in motion on the new ones."
@@ -47184,6 +47226,10 @@ msgstr "Begränsad strid"
 msgid "Restricted battle — {summary}"
 msgstr "Begränsad strid — {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -47431,11 +47477,6 @@ msgstr "Ring"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Ring de som inte är redo"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "gasjätte med ringar"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
@@ -52360,6 +52401,10 @@ msgstr ""
 msgid "Start anyway"
 msgstr "Starta ändå"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/mapTools.tsx
@@ -52947,6 +52992,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Stoppa och återgå till den byggda posen"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"

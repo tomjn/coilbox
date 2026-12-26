@@ -142,6 +142,10 @@ pub struct Player {
     /// Team index this player controls; omitted from the script when spectating.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub team: Option<u32>,
+    /// What this player's own engine has to send as its [`BattleConfig::my_passwd`]
+    /// to get in. Without one the engine asks for none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password: Option<String>,
 }
 
 /// A native skirmish AI — rendered as an `[AI]` block.
@@ -261,6 +265,9 @@ pub fn generate_script(cfg: &BattleConfig) -> Result<String, String> {
                 if let Some(t) = p.team {
                     kv(s, 2, "Team", &t.to_string());
                 }
+            }
+            if let Some(password) = &p.password {
+                kv(s, 2, "Password", password);
             }
         });
     }
@@ -489,6 +496,9 @@ fn host_script_refusal(cfg: &BattleConfig) -> Option<String> {
     }
     for p in &cfg.players {
         texts.push(("player name", &p.name));
+        if let Some(password) = &p.password {
+            texts.push(("script password", password));
+        }
     }
     for a in &cfg.ais {
         texts.push(("bot name", &a.name));
@@ -574,6 +584,7 @@ mod tests {
                 name: "You".into(),
                 spectator: false,
                 team: Some(0),
+                password: None,
             }],
             ais: vec![Ai {
                 name: "AI: BARb".into(),
@@ -611,6 +622,30 @@ mod tests {
             ],
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn a_players_password_is_in_their_own_section() {
+        let guest = |name: &str, password: Option<&str>| Player {
+            name: name.into(),
+            spectator: true,
+            team: None,
+            password: password.map(Into::into),
+        };
+        let mut cfg = sample();
+        cfg.players
+            .extend([guest("bob", Some("s3cret")), guest("carol", None)]);
+        let s = generate_script(&cfg).unwrap();
+        assert!(
+            s.contains("\t\tName=bob;\n\t\tSpectator=1;\n\t\tPassword=s3cret;\n\t}"),
+            "{s}"
+        );
+        assert_eq!(s.matches("Password").count(), 1, "{s}");
+
+        cfg.players[1].password = Some("a;b".into());
+        let refused = generate_script(&cfg).unwrap_err();
+        assert!(refused.contains("script password"), "{refused}");
+        assert!(!refused.contains("a;b"), "{refused}");
     }
 
     #[test]

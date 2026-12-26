@@ -142,6 +142,26 @@ fn is_unseen(c: char) -> bool {
         )
 }
 
+/// How many script passwords a room keeps.
+///
+/// The most players one game can have, which is the engine's `MAX_PLAYERS`
+/// (`rts/Sim/Misc/GlobalConstants.h`).
+const MAX_SCRIPT_PASSWORDS: usize = 251;
+
+/// The longest script password a room takes: a UUID in text, which is what
+/// coilbox sends with every join.
+const MAX_SCRIPT_PASSWORD: usize = 36;
+
+/// Whether a script password can be written into a start script and read back as
+/// it was. Narrower than the engine's parser needs, so that no password can stop
+/// the host's game from starting.
+fn fits_start_script(password: &str) -> bool {
+    (1..=MAX_SCRIPT_PASSWORD).contains(&password.len())
+        && password
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+}
+
 /// Where a line goes.
 ///
 /// `All` includes the peer whose command produced it, because that is how a real
@@ -153,9 +173,9 @@ pub enum Outbound {
     To { peer: PeerId, line: String },
     /// One line to every logged-in peer.
     All { line: String },
-    /// One line to every logged-in peer except this one, which is getting a
-    /// different version of it. Only `JOINEDBATTLE` needs this: the script
-    /// password in it is the host's business alone.
+    /// One line to every logged-in peer except this one, which has already been
+    /// told in another way: somebody logging in reads their own `ADDUSER` in the
+    /// roster.
     AllExcept { peer: PeerId, line: String },
     /// Drop this connection once the lines already queued for it have gone out.
     /// A refusal the peer cannot recover from, so the room stops talking to it.
@@ -256,6 +276,18 @@ struct RoomBattle {
     bots: BTreeMap<String, Bot>,
 }
 
+/// See [`RoomState::script_passwords`].
+#[derive(Clone, Debug)]
+struct ScriptPassword {
+    password: String,
+    /// The connection that last joined under the name.
+    peer: PeerId,
+    /// Whether the player left the battle rather than lost their connection.
+    /// The name is then free for anybody, and once no game is running the next
+    /// to have it on another connection brings a password of their own.
+    left: bool,
+}
+
 /// The authoritative state of a host-run room.
 #[derive(Clone, Debug)]
 pub struct RoomState {
@@ -290,6 +322,16 @@ pub struct RoomState {
     /// leave the battle is choosing their seat again when they come back, which
     /// is what a real server does too.
     seats: BTreeMap<String, MemberStatus>,
+    /// The script password of each player, by the exact name they were admitted
+    /// under.
+    ///
+    /// The host's engine is started with these and lets a player in only with
+    /// the one it has. So a name keeps its first one, whatever its client sends
+    /// when it comes back, and a restarted coilbox still gets into a game that
+    /// is running. Held for the life of the room and not of the battle, because
+    /// the game goes on when the host's connection to the room breaks and the
+    /// battle closes.
+    script_passwords: BTreeMap<String, ScriptPassword>,
     next_battle_id: u32,
 }
 
@@ -304,6 +346,7 @@ impl RoomState {
             kicked: BTreeSet::new(),
             refused: BTreeSet::new(),
             seats: BTreeMap::new(),
+            script_passwords: BTreeMap::new(),
             next_battle_id: 1,
         }
     }
@@ -511,6 +554,11 @@ impl RoomState {
             } => self.join_battle(peer, id, key, script_password),
             ClientCommand::LeaveBattle => {
                 let name = self.name_of(peer).unwrap_or_default();
+                // The host leaving closes the battle for everybody in it.
+                let closes = self.is_host(peer);
+                for (player, stored) in &mut self.script_passwords {
+                    stored.left |= closes || *player == name;
+                }
                 self.leave_battle(peer, &name)
             }
             ClientCommand::JoinBattleAccept { username } => self.approve_join(peer, &username),
@@ -1039,14 +1087,12 @@ impl RoomState {
             ),
         });
 
-        // The script password is the one they arrived with, never the one they
-        // left with: the client generates a fresh one when it cannot remember the
-        // old, and the host's start script has to authenticate the new socket.
         let reclaimed = self.seats.remove(&name);
         let host_ingame = self
             .peer_named(&self.config.host)
             .and_then(|p| self.peers.get(&p))
             .is_some_and(|p| p.status.ingame);
+        let script_password = self.script_password_for(peer, &name, script_password, host_ingame);
         let assigned =
             (reclaimed.is_none() && !host_ingame).then(|| self.next_free_seat(&existing));
         let (battle_status, team_color) = match (&reclaimed, &assigned) {
@@ -1060,23 +1106,17 @@ impl RoomState {
             script_password: script_password.clone(),
         });
 
-        // The room learns of the newcomer. Only the host is told their script
-        // password, which is what the start script needs and nobody else does.
+        // The room learns of the newcomer. The host is told their script password,
+        // because the start script it writes holds it, and so is the newcomer,
+        // because their engine has to send the same one. A client reads its own
+        // off this line alone and not off the join it sent. Nobody else is told.
         let host = self.peer_named(&self.config.host);
-        match (host, script_password) {
-            (Some(host_peer), Some(sp)) => {
-                out.push(Outbound::To {
-                    peer: host_peer,
-                    line: line::joined_battle(id, &name, Some(&sp)),
-                });
-                out.push(Outbound::AllExcept {
-                    peer: host_peer,
-                    line: line::joined_battle(id, &name, None),
-                });
-            }
-            _ => out.push(Outbound::All {
-                line: line::joined_battle(id, &name, None),
-            }),
+        for (to, _) in self.peers.iter().filter(|(_, p)| p.name.is_some()) {
+            let told = *to == peer || Some(*to) == host;
+            out.push(Outbound::To {
+                peer: *to,
+                line: line::joined_battle(id, &name, script_password.as_deref().filter(|_| told)),
+            });
         }
         if reclaimed.is_some() || assigned.is_some() {
             // The seat they dropped with, or the seat just assigned, given back
@@ -1096,6 +1136,53 @@ impl RoomState {
             });
         }
         out
+    }
+
+    /// The script password `name` plays under: the one the room has for them, or
+    /// else the one they sent, which it keeps. See
+    /// [`RoomState::script_passwords`].
+    ///
+    /// The host counts as in game only once the engine is up, which is after the
+    /// script was written. So a player who leaves and joins again on the same
+    /// connection keeps their password even when no game seems to be running.
+    ///
+    /// `None` when they sent none the start script can hold, or when
+    /// [`MAX_SCRIPT_PASSWORDS`] are kept already. The host's engine then lets
+    /// them in without one.
+    fn script_password_for(
+        &mut self,
+        peer: PeerId,
+        name: &str,
+        sent: Option<String>,
+        host_ingame: bool,
+    ) -> Option<String> {
+        if !host_ingame {
+            let kept = &mut self.script_passwords;
+            if kept.get(name).is_some_and(|s| s.left && s.peer != peer) {
+                kept.remove(name);
+            }
+            if kept.len() >= MAX_SCRIPT_PASSWORDS {
+                kept.retain(|_, s| !s.left || self.peers.contains_key(&s.peer));
+            }
+        }
+        if let Some(stored) = self.script_passwords.get_mut(name) {
+            stored.left = false;
+            stored.peer = peer;
+            return Some(stored.password.clone());
+        }
+        let password = sent.filter(|sent| fits_start_script(sent))?;
+        if self.script_passwords.len() >= MAX_SCRIPT_PASSWORDS {
+            return None;
+        }
+        self.script_passwords.insert(
+            name.to_string(),
+            ScriptPassword {
+                password: password.clone(),
+                peer,
+                left: false,
+            },
+        );
+        Some(password)
     }
 
     /// The next free team and the next free ally for a fresh joiner, picked
@@ -1396,6 +1483,7 @@ impl RoomState {
             return vec![];
         }
         self.kicked.insert(username.to_string());
+        self.script_passwords.remove(username);
         let Some(target) = self.peer_named(username) else {
             return vec![];
         };
@@ -2195,21 +2283,221 @@ mod tests {
         );
     }
 
-    /// The script password is what the host's start script authenticates a joiner
-    /// with. Everybody else gets the two-field form.
+    /// The host's start script checks a joiner by their script password, and the
+    /// joiner's own script sends it. Everybody else gets the two-field form.
     #[test]
-    fn only_the_host_is_told_a_script_password() {
+    fn the_host_and_the_joiner_are_told_the_joiners_script_password() {
+        const CAROL: PeerId = 3;
         let mut room = started(false);
+        log_in(&mut room, CAROL, "carol");
         let out = send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
         assert!(due(&out, ALICE).contains(&"JOINEDBATTLE 1 bob s3cret"));
-        assert!(due(&out, BOB).contains(&"JOINEDBATTLE 1 bob"));
-        assert!(!due(&out, BOB).contains(&"JOINEDBATTLE 1 bob s3cret"));
-        assert_eq!(
-            room.battle_view().unwrap().members["bob"]
-                .script_password
-                .as_deref(),
-            Some("s3cret")
-        );
+        assert!(due(&out, BOB).contains(&"JOINEDBATTLE 1 bob s3cret"));
+        assert!(due(&out, CAROL).contains(&"JOINEDBATTLE 1 bob"));
+        assert!(!due(&out, CAROL).iter().any(|line| line.contains("s3cret")));
+
+        // Nor is somebody who comes later told it.
+        let out = send(&mut room, CAROL, "JOINBATTLE 1 * hers");
+        assert!(due(&out, CAROL).contains(&"JOINEDBATTLE 1 bob"));
+        assert!(!due(&out, CAROL).iter().any(|line| line.contains("s3cret")));
+        assert!(!due(&out, BOB).iter().any(|line| line.contains("hers")));
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("s3cret"));
+    }
+
+    fn password_of(room: &RoomState, name: &str) -> Option<String> {
+        room.battle_view().unwrap().members[name]
+            .script_password
+            .clone()
+    }
+
+    fn set_ingame(room: &mut RoomState, peer: PeerId, ingame: bool) {
+        let status = ClientStatus {
+            ingame,
+            ..ClientStatus::default()
+        };
+        send(room, peer, &command::my_status(status));
+    }
+
+    /// A coilbox that restarts makes a new password and a running engine still
+    /// has the first one, so the first one is what the player is given back.
+    #[test]
+    fn a_player_who_comes_back_keeps_their_first_script_password() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * first");
+        room.disconnect(BOB);
+        log_in(&mut room, 3, "bob");
+        let out = send(&mut room, 3, "JOINBATTLE 1 * second");
+        assert!(due(&out, 3).contains(&"JOINEDBATTLE 1 bob first"));
+        assert!(due(&out, ALICE).contains(&"JOINEDBATTLE 1 bob first"));
+
+        // The host's connection breaks during a game, which closes the battle,
+        // and the host opens another.
+        set_ingame(&mut room, ALICE, true);
+        room.disconnect(ALICE);
+        log_in(&mut room, 4, "alice");
+        send(&mut room, 4, &open_battle_line());
+        for (peer, line) in [(3, "JOINBATTLE 2 * third"), (3, "JOINBATTLE 2")] {
+            let out = send(&mut room, peer, line);
+            assert!(due(&out, 3).contains(&"JOINEDBATTLE 2 bob first"));
+            assert!(due(&out, 4).contains(&"JOINEDBATTLE 2 bob first"));
+            room.disconnect(3);
+            log_in(&mut room, 3, "bob");
+        }
+    }
+
+    /// Leaving the battle frees the name for the next person, who gets the
+    /// password they brought. During a game it stays with the player in the
+    /// game, who may be on their way back.
+    #[test]
+    fn a_name_freed_between_games_takes_a_new_script_password() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * first");
+        set_ingame(&mut room, ALICE, true);
+        send(&mut room, BOB, "LEAVEBATTLE");
+        send(&mut room, BOB, "JOINBATTLE 1 * second");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("first"));
+
+        // Left during the game, and somebody else has the name after it.
+        send(&mut room, BOB, "LEAVEBATTLE");
+        room.disconnect(BOB);
+        set_ingame(&mut room, ALICE, false);
+        log_in(&mut room, 3, "bob");
+        send(&mut room, 3, "JOINBATTLE 1 * third");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("third"));
+
+        // Left between games, and somebody else has the name again.
+        send(&mut room, 3, "LEAVEBATTLE");
+        room.disconnect(3);
+        log_in(&mut room, 4, "bob");
+        send(&mut room, 4, "JOINBATTLE 1 * fourth");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("fourth"));
+
+        // Coming back is not leaving again.
+        room.disconnect(4);
+        log_in(&mut room, 5, "bob");
+        send(&mut room, 5, "JOINBATTLE 1 * fifth");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("fourth"));
+    }
+
+    /// The host's script may be written already while the room still has the host
+    /// down as not in game, so a player who leaves and joins again on the same
+    /// connection keeps what that script has for them.
+    #[test]
+    fn a_player_who_leaves_and_joins_again_keeps_their_script_password() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * first");
+        for sent in ["second", "third"] {
+            send(&mut room, BOB, "LEAVEBATTLE");
+            send(&mut room, BOB, &format!("JOINBATTLE 1 * {sent}"));
+            assert_eq!(password_of(&room, "bob").as_deref(), Some("first"));
+        }
+
+        // The same after coming back on another connection.
+        room.disconnect(BOB);
+        log_in(&mut room, 3, "bob");
+        send(&mut room, 3, "JOINBATTLE 1 * fourth");
+        send(&mut room, 3, "LEAVEBATTLE");
+        // A full room drops what it has for names that are free, and this one is
+        // not while its player is still connected.
+        for n in 1..MAX_SCRIPT_PASSWORDS {
+            let (peer, name) = (100 + n as PeerId, format!("guest{n}"));
+            log_in(&mut room, peer, &name);
+            send(&mut room, peer, "JOINBATTLE 1 * pw");
+            room.disconnect(peer);
+        }
+        log_in(&mut room, 4, "carol");
+        send(&mut room, 4, "JOINBATTLE 1 * hers");
+        send(&mut room, 3, "JOINBATTLE 1 * fifth");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("first"));
+    }
+
+    /// A host who closes the battle frees every name in it.
+    #[test]
+    fn a_closed_battle_frees_its_players_names() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * first");
+        send(&mut room, ALICE, "LEAVEBATTLE");
+        room.disconnect(BOB);
+        send(&mut room, ALICE, &open_battle_line());
+        log_in(&mut room, 3, "bob");
+        send(&mut room, 3, "JOINBATTLE 2 * second");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("second"));
+    }
+
+    /// The name cannot come back, so the room keeps nothing for it.
+    #[test]
+    fn a_kicked_players_script_password_goes_with_them() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * first");
+        send(&mut room, ALICE, "KICKFROMBATTLE bob");
+        room.disconnect(BOB);
+        assert!(room.script_passwords.is_empty());
+        let out = log_in(&mut room, 3, "bob");
+        assert_eq!(due(&out, 3), ["DENIED alice removed you from this room"]);
+    }
+
+    /// The name is matched as it was admitted, so two players never share one.
+    #[test]
+    fn a_script_password_belongs_to_one_exact_name() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * first");
+        log_in(&mut room, 3, "Bob");
+        send(&mut room, 3, "JOINBATTLE 1 * hers");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("first"));
+        assert_eq!(password_of(&room, "Bob").as_deref(), Some("hers"));
+    }
+
+    /// The host's start script has to hold it, so one it could not hold is the
+    /// same as none and the player joins without.
+    #[test]
+    fn a_script_password_the_start_script_cannot_hold_counts_as_none() {
+        let long = "a".repeat(MAX_SCRIPT_PASSWORD + 1);
+        for unusable in ["a;b", "a\"b", "a{b", "päss", long.as_str()] {
+            let mut room = started(false);
+            let out = send(&mut room, BOB, &format!("JOINBATTLE 1 * {unusable}"));
+            assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
+            assert!(
+                due(&out, ALICE).contains(&"JOINEDBATTLE 1 bob"),
+                "{unusable}"
+            );
+            assert!(due(&out, BOB).contains(&"JOINEDBATTLE 1 bob"), "{unusable}");
+            assert_eq!(password_of(&room, "bob"), None);
+        }
+        let own = "0f8fad5b-d9cb-469f-a165-70867728950e";
+        let mut room = started(false);
+        send(&mut room, BOB, &format!("JOINBATTLE 1 * {own}"));
+        assert_eq!(password_of(&room, "bob").as_deref(), Some(own));
+    }
+
+    /// Past the limit a player joins without one, and nobody loses theirs.
+    #[test]
+    fn a_room_keeps_a_limited_number_of_script_passwords() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * first");
+        room.disconnect(BOB);
+        let visit = |room: &mut RoomState, n: usize, leaves: bool| {
+            let peer = 100 + n as PeerId;
+            let name = format!("guest{n}");
+            log_in(room, peer, &name);
+            send(room, peer, &format!("JOINBATTLE 1 * pw{n}"));
+            let password = password_of(room, &name);
+            if leaves {
+                send(room, peer, "LEAVEBATTLE");
+            }
+            room.disconnect(peer);
+            password
+        };
+        for n in 1..MAX_SCRIPT_PASSWORDS {
+            assert_eq!(visit(&mut room, n, n == 1), Some(format!("pw{n}")));
+        }
+        // The one who left made space for one more.
+        let more = MAX_SCRIPT_PASSWORDS;
+        assert_eq!(visit(&mut room, more, false), Some(format!("pw{more}")));
+        assert_eq!(visit(&mut room, more + 1, false), None);
+
+        log_in(&mut room, 3, "bob");
+        send(&mut room, 3, "JOINBATTLE 1 * second");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("first"));
     }
 
     /// There is no start message in the protocol. The host going ingame is it.
@@ -2544,9 +2832,9 @@ mod tests {
         let members = room.battle_view().unwrap().members;
         assert_eq!(members["bob"].battle_status, seat);
         assert_eq!(members["bob"].team_color, 16_711_680);
-        // The script password is the new one: the host's start script has to
-        // authenticate the socket that is here now, not the one that died.
-        assert_eq!(members["bob"].script_password.as_deref(), Some("fresh-sp"));
+        // The script password is the first one, which an engine already running
+        // was started with.
+        assert_eq!(members["bob"].script_password.as_deref(), Some("s3cret"));
     }
 
     /// Leaving the battle is a decision. Coming back after one starts fresh, the

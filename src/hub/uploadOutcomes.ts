@@ -115,6 +115,22 @@ export function firstWords(outcomes: AssetOutcome[]): string | null {
   return null;
 }
 
+/**
+ * Why the hub does not hold every picture of a run: why the run never started,
+ * or the first thing said about a picture that did not go. Null when it holds
+ * them all, or when nobody said why.
+ */
+export function whyNotHeld(run: {
+  outcomes: AssetOutcome[];
+  error: string | null;
+}): string | null {
+  return (
+    run.error ||
+    firstWords(run.outcomes.filter((one) => !hubHolds(one))) ||
+    null
+  );
+}
+
 /** What was true of the whole run, as against what was true of one picture in
  *  it. Both fields are things only the run knows. */
 export interface UploadRun {

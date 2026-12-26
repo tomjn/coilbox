@@ -11,6 +11,7 @@ import {
   nextChoices,
   resolveBattle,
   restAtShop,
+  runDepth,
   salvageReward,
   successors,
 } from "./progress";
@@ -347,5 +348,35 @@ describe("deepestColumn", () => {
   it("reports the deepest visited column", () => {
     const r = resolveBattle(run(), "b1", "victory", "now");
     expect(deepestColumn(r)).toBe(1);
+  });
+});
+
+describe("runDepth", () => {
+  /** The test run with a side trip that lies past the warlord. */
+  function withSideTrip(visited: string[]): RogueliteRun {
+    const r = run();
+    return {
+      ...r,
+      nodes: [...r.nodes, { id: "far", type: "battle", col: 5, row: 1 }],
+      progress: { ...r.progress, visited },
+    };
+  }
+
+  it("counts to the warlord, not to a side trip past it", () => {
+    expect(runDepth(withSideTrip(["start", "b1"]))).toEqual({
+      reached: 1,
+      of: 2,
+    });
+    expect(runDepth(withSideTrip(["start", "b1", "boss"]))).toEqual({
+      reached: 2,
+      of: 2,
+    });
+  });
+
+  it("stops at the total when a side trip past the warlord was visited", () => {
+    expect(runDepth(withSideTrip(["start", "b1", "far"]))).toEqual({
+      reached: 2,
+      of: 2,
+    });
   });
 });

@@ -200,6 +200,7 @@ describe("Open Annihilation as an engine choice", () => {
     const limit = screen.getByLabelText("Max players") as HTMLInputElement;
     expect(limit.max).toBe("10");
     fireEvent.change(limit, { target: { value: "20" } });
+    fireEvent.blur(limit);
     expect(limit.value).toBe("10");
   });
 });

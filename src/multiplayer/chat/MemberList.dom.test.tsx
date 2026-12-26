@@ -1,18 +1,17 @@
 // @vitest-environment happy-dom
 
 /**
- * The member list's drag handle, driven by the keyboard.
+ * The member list's drag handle, driven by the keyboard and by the pointer.
  *
  * happy-dom lays nothing out, so every element's `clientWidth` is 0 and the
  * handle would have nothing to clamp against. The container is given a width
  * here, which is the one thing about the real page this needs.
  *
- * The drag itself is not covered: it is pointer capture on a real element,
- * and what it computes is `clampWidth`, which has its own tests.
+ * happy-dom has no pointer capture either, so that is stubbed.
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "../bindings";
 import { MemberList } from "./MemberList";
 import { DEFAULT_WIDTH, KEY_STEP, maxWidth } from "./memberListWidth";
@@ -110,6 +109,50 @@ it("goes back to the default on a double-click", () => {
   fireEvent.doubleClick(handle());
   expect(drawnWidth()).toBe(DEFAULT_WIDTH);
   expect(store.values.get(KEY)).toBe(DEFAULT_WIDTH);
+});
+
+describe("dragging the handle (issue #6832)", () => {
+  const SMALL = PAGE / 2;
+  const down = (x: number) => {
+    handle().setPointerCapture = vi.fn();
+    handle().releasePointerCapture = vi.fn();
+    fireEvent.pointerDown(handle(), { clientX: x, pointerId: 1 });
+  };
+
+  it.each(["pointerUp", "pointerCancel"] as const)(
+    "keeps the saved width when a press ends in %s without a drag",
+    (end) => {
+      store.values.set(KEY, 1200);
+      mount(SMALL);
+      down(500);
+      fireEvent[end](handle(), { clientX: 500, pointerId: 1 });
+      expect(store.values.get(KEY)).toBe(1200);
+    },
+  );
+
+  it("keeps the saved width when the pointer comes back to where it was", () => {
+    store.values.set(KEY, 1200);
+    mount(SMALL);
+    down(500);
+    fireEvent.pointerMove(handle(), { clientX: 560, pointerId: 1 });
+    expect(drawnWidth()).toBe(maxWidth(SMALL) - 60);
+    fireEvent.pointerMove(handle(), { clientX: 500, pointerId: 1 });
+    fireEvent.pointerUp(handle(), { clientX: 500, pointerId: 1 });
+    expect(store.values.get(KEY)).toBe(1200);
+    // The drag is over, so the pointer no longer moves the list.
+    fireEvent.pointerMove(handle(), { clientX: 700, pointerId: 1 });
+    expect(drawnWidth()).toBe(maxWidth(SMALL));
+  });
+
+  it("stores the width a drag ends on", () => {
+    store.values.set(KEY, 1200);
+    mount(SMALL);
+    down(500);
+    fireEvent.pointerMove(handle(), { clientX: 560, pointerId: 1 });
+    expect(store.values.get(KEY)).toBe(1200);
+    fireEvent.pointerUp(handle(), { clientX: 560, pointerId: 1 });
+    expect(store.values.get(KEY)).toBe(maxWidth(SMALL) - 60);
+  });
 });
 
 it("shows a long username in full on hover", () => {

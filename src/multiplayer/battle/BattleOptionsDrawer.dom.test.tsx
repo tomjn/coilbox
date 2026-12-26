@@ -16,6 +16,11 @@ import type { ConfigOption } from "@/content/bindings";
 import type { Battle } from "../bindings";
 import { BattleOptionsDrawer } from "./BattleOptionsDrawer";
 import type { OptionEdit } from "./battleOptions";
+import {
+  type DeliveryOrigin,
+  presetOrigin,
+  type TweakDelivery,
+} from "./useTweakDelivery";
 
 vi.mock("./BattleTweakDecodeSection", () => ({
   BattleTweakDecodeSection: () => null,
@@ -234,5 +239,75 @@ describe("BattleOptionsDrawer reset (issue #3387)", () => {
     expect(resetButtons()).toHaveLength(0);
     select(/^Map/);
     expect(resetButtons()).toHaveLength(0);
+  });
+});
+
+describe("BattleOptionsDrawer reset progress (issue #6832)", () => {
+  const RESET = "game/modoptions/maxunits";
+  const delivery = (origin: DeliveryOrigin, name: string): TweakDelivery => ({
+    progress: {
+      [origin]: {
+        slots: [
+          {
+            slot: {
+              name,
+              value: "1",
+              tagKey: `game/modoptions/${name}`,
+              bytes: 9,
+            },
+            state: "failed",
+            reason: "No.",
+          },
+        ],
+        done: true,
+        stoppedAt: 0,
+      },
+    } as TweakDelivery["progress"],
+    running: false,
+    prepare: () => async () => null,
+    start: async () => null,
+    edited: () => {},
+    commandSent: () => {},
+    inTurn: (job) => job(),
+    cancel: () => {},
+    clear: () => {},
+  });
+  const drawer = (shown?: TweakDelivery) => (
+    <BattleOptionsDrawer
+      battle={battleWith({ [RESET]: "2000" })}
+      modOptionsSchema={MOD}
+      mapOptionsSchema={MAP}
+      canEdit
+      gameMissing={false}
+      mapMissing={false}
+      sendOption={() => {}}
+      sendOptions={() => {}}
+      delivery={shown}
+      canEditRestrictions
+      onRestrictChange={() => {}}
+    />
+  );
+
+  it("shows a reset's progress, and not that of a preset", () => {
+    const { rerender } = render(drawer());
+    fireEvent.click(
+      screen.getByText("Battle options", { selector: "button *" }),
+    );
+    select(/^Game/);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reset all Game options" }),
+    );
+    const confirm = screen
+      .getAllByRole("button", { name: "Reset" })
+      .find((b) => b.closest("[data-slot=popover-content]"));
+    fireEvent.click(confirm as HTMLElement);
+
+    rerender(drawer(delivery("reset", "resetslot")));
+    expect(screen.getByText("resetslot")).toBeTruthy();
+    expect(screen.getByText(/^Reset again to send/)).toBeTruthy();
+
+    rerender(drawer(delivery(presetOrigin("1"), "presetslot")));
+    expect(screen.queryByText("presetslot")).toBeNull();
+    expect(screen.queryByText(/^Reset again to send/)).toBeNull();
   });
 });

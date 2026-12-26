@@ -180,6 +180,22 @@ describe("sending one game", () => {
     });
   });
 
+  it("says part was sent when units are missing and nobody said why", async () => {
+    const tools = kit({
+      sweepGame: vi.fn(async () => ({
+        ...gameSent,
+        games: [{ ...gameSent.games[0], covered: 1 }],
+      })),
+    });
+    await startManualSend(GAME, tools);
+
+    expect(tools.notify).toHaveBeenCalledWith({
+      title: "Sent part of Splinter Faction to the hub",
+      body: "The hub is still missing pictures of 2 units.",
+      level: "warning",
+    });
+  });
+
   it("says which factions got no logo", async () => {
     const tools = kit({
       sweepGame: vi.fn(async () => ({

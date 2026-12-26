@@ -36,7 +36,7 @@ import {
   type HubSweepReport,
   type HubSweepTarget,
 } from "../sweepFrame";
-import { hubHolds } from "../uploadOutcomes";
+import { hubHolds, whyNotHeld } from "../uploadOutcomes";
 import {
   type BackfillTools,
   type BackfillUnit,
@@ -209,7 +209,8 @@ export interface GamePictures {
   /** Map icons the hub took (issue #5636). Left off when there were none, and
    *  kept apart from {@link written} because they are not unit pictures. */
   icons?: number;
-  /** Why the run did less than the whole game, when it did. */
+  /** Why the run did less than the whole game, when it did. What the hub said
+   *  comes before the hour running out. */
   stopped?: string;
 }
 
@@ -571,12 +572,15 @@ async function sweepOneGame(
     const gaps = [...missing, ...pics.wanted].filter((id) => !holds.has(id));
     return wanting.length - unitsWithGaps(units, gaps).length;
   };
-  const surveyed = {
+  const hourSpent = t`Coilbox has already sent this hour's pictures for ${shortname}.`;
+  const picsStopped = pics.refused ?? (pics.cut ? hourSpent : undefined);
+  const surveyed: GamePictures = {
     ...blank,
     units: units.length,
     wanted: wanting.length,
     written: pics.written,
     covered: covered(pics.held),
+    ...(picsStopped ? { stopped: picsStopped } : {}),
   };
   const rendering = unitsWithGaps(units, missing);
   if (rendering.length === 0) return surveyed;
@@ -585,10 +589,7 @@ async function sweepOneGame(
   // roster's first however many. Whatever the build pics left of the hour.
   const affordable = tools.affordable(shortname);
   if (affordable <= 0) {
-    return {
-      ...surveyed,
-      stopped: t`Coilbox has already sent this hour's pictures for ${shortname}.`,
-    };
+    return { ...surveyed, stopped: pics.refused ?? hourSpent };
   }
 
   onProgress({ phase: "filling", done: at, total, game: game.name });
@@ -611,12 +612,13 @@ async function sweepOneGame(
     tools.backfill,
   );
   tools.record(shortname, filled.written);
+  const stopped = pics.refused ?? filled.stopped ?? picsStopped;
 
   return {
     ...surveyed,
     covered: covered([...pics.held, ...filled.held]),
     written: surveyed.written + filled.written,
-    ...(filled.stopped ? { stopped: filled.stopped } : {}),
+    ...(stopped ? { stopped } : {}),
   };
 }
 
@@ -718,6 +720,11 @@ interface BuildpicPass {
   wanted: string[];
   /** Of those, the ones the hub holds after it. */
   held: string[];
+  /** Why the ones that were sent and are not held did not go, when somebody
+   *  said. */
+  refused: string | null;
+  /** The hour's allowance had no room for all of them. */
+  cut: boolean;
 }
 
 /**
@@ -757,7 +764,13 @@ async function sendBuildpics(
   units: readonly BackfillUnit[],
   tools: PictureSweepTools,
 ): Promise<BuildpicPass> {
-  const nothing: BuildpicPass = { written: 0, wanted: [], held: [] };
+  const nothing: BuildpicPass = {
+    written: 0,
+    wanted: [],
+    held: [],
+    refused: null,
+    cut: false,
+  };
 
   const extracted = buildpicUploads(
     shortname,
@@ -779,7 +792,7 @@ async function sendBuildpics(
   // One write a picture here rather than a whole unit's worth, because that is
   // what this pass actually spends.
   const room = tools.writesLeft(shortname);
-  if (room <= 0) return { ...nothing, wanted };
+  if (room <= 0) return { ...nothing, wanted, cut: true };
 
   const missing = new Set(wanted);
   const sending = extracted
@@ -795,6 +808,8 @@ async function sendBuildpics(
     written: run.written,
     wanted,
     held: sending.filter((_, at) => hubHolds(run.outcomes[at])).map(pictureId),
+    refused: whyNotHeld(run),
+    cut: sending.length < missing.size,
   };
 }
 

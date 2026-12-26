@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { useSyncExternalStore } from "react";
 import { describeError } from "@/i18n/uiError";
 import { type NotifyInput, notify } from "@/notify/notify";
@@ -239,10 +239,17 @@ async function sendGame(
     rememberSentHere(request.hubUrl, shortname, request.release);
   }
   const notes = one.logoNotes ?? [];
-  if (one.stopped) {
+  const missing = one.wanted - one.covered;
+  if (one.stopped || missing > 0) {
+    const why =
+      one.stopped ??
+      plural(missing, {
+        one: "The hub is still missing pictures of # unit.",
+        other: "The hub is still missing pictures of # units.",
+      });
     return {
       title: t`Sent part of ${label} to the hub`,
-      body: [one.stopped, ...notes].join(" "),
+      body: [why, ...notes].join(" "),
       level: "warning",
     };
   }

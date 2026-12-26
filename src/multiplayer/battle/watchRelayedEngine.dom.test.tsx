@@ -126,8 +126,16 @@ const ALICE = "alice@bar:8200";
 const BOB = "bob@baz:8200";
 
 /** Starts a battle the moment it renders, the way the host's Start button does. */
-function Launcher({ host, serverKey }: { host: boolean; serverKey: string }) {
-  const { launch } = useBattleLaunch(serverKey, target, host, null, false, 7);
+function Launcher({
+  host,
+  serverKey,
+  direct = false,
+}: {
+  host: boolean;
+  serverKey: string;
+  direct?: boolean;
+}) {
+  const { launch } = useBattleLaunch(serverKey, target, host, null, direct, 7);
   return (
     <button type="button" onClick={() => void launch()}>
       start
@@ -222,6 +230,25 @@ it("keeps which battle the run was launched from", async () => {
     id: 7,
     hosted: true,
   });
+});
+
+// Only a direct room gives players the script passwords the config would carry.
+it("says whether the battle is in a direct room when it asks for the config", async () => {
+  for (const direct of [true, false]) {
+    const before = launched.length;
+    const { getByText, unmount } = render(
+      <PlayProvider>
+        <Launcher host serverKey={ALICE} direct={direct} />
+      </PlayProvider>,
+    );
+    getByText("start").click();
+    await waitFor(() => expect(launched).toHaveLength(before + 1));
+    expect(mpBuildHostConfig).toHaveBeenLastCalledWith({
+      serverKey: ALICE,
+      direct,
+    });
+    unmount();
+  }
 });
 
 it("tells the room when the engine exists, for a host's in-game flag", async () => {

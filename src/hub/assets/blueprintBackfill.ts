@@ -119,6 +119,7 @@ import {
   hubHolds,
   reportAssetUploadStopped,
   type UploadInitiator,
+  whyNotHeld,
 } from "../uploadOutcomes";
 import { type AssetKey, assetsTheHubWants, type HaveResult } from "./have";
 import { localRenders, rememberLocalRender } from "./localRenders";
@@ -278,7 +279,8 @@ export interface BackfillReport {
    * got to first.
    */
   held: string[];
-  /** Why the run did less than the whole blueprint, when it did. */
+  /** Why the run did less than the whole blueprint, when it did. What the hub
+   *  said comes before the hour running out. */
   stopped?: string;
 }
 
@@ -586,6 +588,7 @@ export async function backfillBlueprintUnits(
     // them, because they are waiting on it (issue #1952).
     let written = 0;
     let taken: string[] = [];
+    let refused: string | null = null;
     let stoppedSending = false;
     if (assets.length) {
       updateUploadRun(opId, {
@@ -622,6 +625,7 @@ export async function backfillBlueprintUnits(
       taken = assets
         .filter((_, at) => hubHolds(run.outcomes[at]))
         .map(pictureId);
+      refused = whyNotHeld(run);
       // Read after the run rather than before, because the flag can go up while
       // the upload is in flight and what the report needs is the count that
       // actually reached the hub.
@@ -639,8 +643,8 @@ export async function backfillBlueprintUnits(
       held: [...hubHad, ...taken],
       ...(stoppedSending
         ? { stopped: STOPPED_BY_HAND }
-        : stopped
-          ? { stopped }
+        : refused || stopped
+          ? { stopped: refused ?? stopped }
           : {}),
     };
   } finally {

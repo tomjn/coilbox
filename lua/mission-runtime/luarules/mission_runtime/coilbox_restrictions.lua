@@ -31,6 +31,14 @@ local M = {}
 -- What an unlock is called once kept, followed by the engine team and the def id.
 M.UNLOCK_PREFIX = "coilbox_mission_unlocked_"
 
+-- The rules param on a unit that says this module greyed one of its build icons,
+-- followed by the def id the icon builds.
+M.GREYED_PREFIX = "coilbox_mission_greyed_"
+
+-- Who may read that param: the unit's own side. An enemy reading it would learn
+-- what the mission withholds from the player.
+local OWN_SIDE = { private = true }
+
 -- How often the greyed icons are put back, in frames.
 --
 -- Nothing arbitrates between this module and a game's own build gating, and both
@@ -162,6 +170,19 @@ function M.register(engine, state)
 	-- for its own reasons is left exactly as the game left it.
 	local greyed = {}
 
+	--- The icons a runtime loaded before this one greyed on a unit, read back from
+	-- the unit after a `/luarules reload` (issue #6844). `disabled` alone cannot
+	-- say it, because the game greys icons too.
+	local function greyedBefore(unitID)
+		local mine = {}
+		for _, desc in ipairs(Spring.GetUnitCmdDescs(unitID) or {}) do
+			if desc.id < 0 and Spring.GetUnitRulesParam(unitID, M.GREYED_PREFIX .. -desc.id) == 1 then
+				mine[desc.id] = true
+			end
+		end
+		return mine
+	end
+
 	--- Bring one unit's build menu into line with what its team may build.
 	--
 	-- The icons are edited rather than removed and put back. A removed one has to
@@ -181,6 +202,10 @@ function M.register(engine, state)
 		end
 
 		local mine = greyed[unitID]
+		if state.resumed and not mine then
+			mine = greyedBefore(unitID)
+			greyed[unitID] = mine
+		end
 		-- The index is read fresh every time. It is a position in the unit's own
 		-- list, and anything that removes a command description shifts every index
 		-- behind it, so one held from an earlier frame points at the wrong icon.
@@ -192,10 +217,12 @@ function M.register(engine, state)
 				if handle.allowsBuild(-id, team) then
 					if mine and mine[id] then
 						Spring.EditUnitCmdDesc(unitID, index, { disabled = false })
+						Spring.SetUnitRulesParam(unitID, M.GREYED_PREFIX .. -id, nil)
 						mine[id] = nil
 					end
 				elseif not desc.disabled then
 					Spring.EditUnitCmdDesc(unitID, index, { disabled = true })
+					Spring.SetUnitRulesParam(unitID, M.GREYED_PREFIX .. -id, 1, OWN_SIDE)
 					mine = mine or {}
 					mine[id] = true
 					greyed[unitID] = mine

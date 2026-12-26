@@ -114,9 +114,6 @@ export function BattleOptionsDrawer({
     sendOptions,
     sendOptionsPaced,
   );
-  // Set once this drawer starts a reset, so the progress of a preset load that
-  // shares the same run is not shown here as if it were ours.
-  const [resetStarted, setResetStarted] = useState(false);
   const resetRunning = delivery?.running ?? false;
 
   // startpostype isn't a scoped mod/map option — resolve it directly, preferring
@@ -161,7 +158,6 @@ export function BattleOptionsDrawer({
     if (resetRunning) return;
     const edits = resetEdits(parts, battle.scriptTags, pending);
     if (edits.length === 0) return;
-    setResetStarted(true);
     setOptions(edits);
   };
 
@@ -206,10 +202,10 @@ export function BattleOptionsDrawer({
               </p>
             )}
 
-            {resetStarted && delivery?.progress && (
+            {delivery?.progress.reset && (
               <div className="border-b border-border/60 px-5 py-3">
                 <DeliveryProgressPanel
-                  progress={delivery.progress}
+                  progress={delivery.progress.reset}
                   retryHint={t`Reset again to send the ones that did not land. Options already at their default are skipped.`}
                 />
               </div>

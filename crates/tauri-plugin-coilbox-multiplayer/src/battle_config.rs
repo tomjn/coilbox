@@ -110,6 +110,7 @@ fn battle_to_config(state: &LobbyState) -> Result<Value, String> {
             name: name.clone(),
             spectator: !is_player,
             team: None,
+            password: None,
         };
         if is_player {
             player.team = Some(u32::from(bs.team_id));
@@ -199,12 +200,17 @@ fn team_value(ally: u8, color: u32) -> Team {
 /// positional `[TEAMn]`/`[ALLYTEAMn]` blocks require (see `TODO(host)` above), so
 /// `players[].team` indexes the `teams[]` array directly.
 ///
+/// `direct` says the battle is in a direct room, and only then does the config
+/// carry the players' script passwords. Only a direct room sends each player the
+/// password it holds for them.
+///
 /// `relay` is set when this battle is being hosted through the lobby's relay, and
 /// it changes both halves of where the engine listens. Read the comment at the
 /// bottom of this function before changing either.
 fn battle_to_host_config(
     state: &LobbyState,
     relay: Option<&relay_host::RelayHost>,
+    direct: bool,
 ) -> Result<Value, String> {
     let bid = state.current_battle.ok_or("not currently in a battle")?;
     let battle = state
@@ -263,6 +269,10 @@ fn battle_to_host_config(
             name: (*name).clone(),
             spectator: !bs.mode,
             team: None,
+            // The engine does not ask its own host for one.
+            password: (direct && **name != me)
+                .then(|| ms.script_password.clone())
+                .flatten(),
         };
         if bs.mode {
             let pos = team_index[&bs.team_id];
@@ -411,18 +421,25 @@ fn host_team_value(ally: usize, color: u32, leader: usize) -> Team {
 /// connection whose battle is being launched, read under the same lock as the
 /// config, so the two cannot come from different battles.
 ///
+/// `direct` is whether the battle is in a direct room, which the frontend knows
+/// from how it connected. See [`battle_to_host_config`].
+///
 /// The handle is exactly "the relay the battle currently open on this
 /// connection is hosted through". `open_battle` in `hosting.rs` drops it before
 /// every attempt and [`crate::hosting::forget_relay`] drops it when the host
 /// leaves, so it never outlives the battle it describes.
 #[tauri::command]
-pub(crate) fn mp_build_host_config(registry: State<'_, Registry>, server_key: String) -> CliResult {
+pub(crate) fn mp_build_host_config(
+    registry: State<'_, Registry>,
+    server_key: String,
+    direct: bool,
+) -> CliResult {
     let map = lock_or_recover(&registry);
     match map.get(&server_key) {
         Some(conn) => {
             let relay = lock_or_recover(&conn.relay);
             let state = lock_or_recover(&conn.state);
-            match host_config_answer(&state, relay.as_ref()) {
+            match host_config_answer(&state, relay.as_ref(), direct) {
                 Ok(answer) => CliResult::ok(answer),
                 Err(e) => CliResult::err(e),
             }
@@ -436,9 +453,10 @@ pub(crate) fn mp_build_host_config(registry: State<'_, Registry>, server_key: St
 fn host_config_answer(
     state: &LobbyState,
     relay: Option<&relay_host::RelayHost>,
+    direct: bool,
 ) -> Result<Value, String> {
     Ok(json!({
-        "config": battle_to_host_config(state, relay)?,
+        "config": battle_to_host_config(state, relay, direct)?,
         "relayed": relay.is_some(),
     }))
 }
@@ -488,3 +506,6 @@ pub(crate) fn mp_build_battle_config(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(all(test, unix))]
+mod headless;

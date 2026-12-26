@@ -62,6 +62,7 @@ import { HostCompatChoice } from "./HostCompatChoice";
 import { battleTitleProblem, hostBattleFailure } from "./hostBattle";
 import { hostEngineVersion } from "./hostEngineVersion";
 import { LeftoverRelayAgent } from "./LeftoverRelayAgent";
+import { MaxPlayersInput } from "./MaxPlayersInput";
 import { OaMapChoice } from "./OaMapChoice";
 import { OaPorts } from "./OaPorts";
 import { leaveAndLabel } from "./oneBattle";
@@ -638,24 +639,12 @@ export function HostBattleForm({
               <span className="font-medium">
                 <Trans>Max players</Trans>
               </span>
-              <Input
-                type="number"
-                min={2}
-                max={oaChosen ? OA_MAX_PLAYERS : 32}
+              <MaxPlayersInput
+                max={oaChosen ? OA_MAX_PLAYERS : undefined}
                 value={
                   oaChosen ? Math.min(maxPlayers, OA_MAX_PLAYERS) : maxPlayers
                 }
-                onChange={(e) =>
-                  setMaxPlayers(
-                    Math.max(
-                      2,
-                      Math.min(
-                        oaChosen ? OA_MAX_PLAYERS : 32,
-                        Number(e.target.value) || 2,
-                      ),
-                    ),
-                  )
-                }
+                onChange={setMaxPlayers}
               />
             </label>
             {!oaChosen && (

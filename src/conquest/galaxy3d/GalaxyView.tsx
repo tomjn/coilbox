@@ -599,7 +599,7 @@ export function starSystemLabel(system: StarSystem): string {
 /**
  * Rare exotic stellar phenomena, shared across conquest and warpath so both skies
  * gain a few unusual systems. Kept sparse (a few percent) and physically-grounded
- * — a blue-white pulsar, a pulsing variable, a ringed gas giant, a dying carbon
+ * — a blue-white pulsar, a pulsing variable, a gas giant, a dying carbon
  * star. The warlord's black hole is deliberately *not* here (boss-only). Rolled
  * on an independent `-exotic` hash, so no existing star assignment shifts.
  */
@@ -617,7 +617,7 @@ function exoticLabel(exotic: ExoticClass): string {
     case "variable":
       return t`variable star`;
     case "gasgiant":
-      return t`ringed gas giant`;
+      return t`gas giant`;
     case "carbon":
       return t`carbon star`;
     case "dysonswarm":
@@ -1851,6 +1851,8 @@ export function GalaxyView({
     const applyOwners = () => {
       labelEpoch++;
       owners.apply();
+      // `owners` leaves the selected ring alone, and it may have a new owner.
+      selection.apply();
       // On a terrain map this restyles the cities and the provinces too.
       cues?.apply();
     };

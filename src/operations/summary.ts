@@ -10,8 +10,7 @@ import {
   heldPercent,
   territoryPercent,
 } from "../conquest/pages/components/conquestFacts";
-import type { RogueliteRun } from "../runlite/model";
-import { deepestColumn } from "../runlite/progress";
+import { runDepth } from "../runlite/progress";
 import type { Operation } from "./operations";
 
 /** The tag on a card: what kind of thing it is, or where it came from. */
@@ -30,12 +29,6 @@ export function operationTag(op: Operation): string {
     case "lost":
       return t`Your map`;
   }
-}
-
-/** The sector a run has reached, and how many it has. */
-export function sectorsOf(run: RogueliteRun): { reached: number; of: number } {
-  const of = Math.max(...run.nodes.map((n) => n.col), 1);
-  return { reached: deepestColumn(run), of };
 }
 
 /** A bar and the words that give its value, for an operation in progress. */
@@ -94,11 +87,11 @@ export function operationStanding(op: Operation): string {
     case "warpath": {
       const { status } = op.run.progress;
       if (status === "active") {
-        const { reached, of } = sectorsOf(op.run);
+        const { reached, of } = runDepth(op.run);
         return t`Sector ${reached} of ${of}`;
       }
       if (status === "won") return t`Warpath complete`;
-      const { reached, of } = sectorsOf(op.run);
+      const { reached, of } = runDepth(op.run);
       return t`Ended at sector ${reached} of ${of}`;
     }
     case "lost":

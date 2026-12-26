@@ -37,6 +37,7 @@ import {
 } from "../multiplayer/battles/HostBattleForm";
 import { HostCompatChoice } from "../multiplayer/battles/HostCompatChoice";
 import { hostEngineVersion } from "../multiplayer/battles/hostEngineVersion";
+import { MaxPlayersInput } from "../multiplayer/battles/MaxPlayersInput";
 import { leaveAndLabel } from "../multiplayer/battles/oneBattle";
 import { useHostCompat } from "../multiplayer/battles/useHostCompat";
 import {
@@ -100,11 +101,13 @@ function SeedNote({
   enginePath,
   dataDir,
   archive,
+  maxPlayers,
 }: {
   draft: SkirmishDraft;
   enginePath?: string;
   dataDir?: string;
   archive?: string;
+  maxPlayers: number;
 }) {
   // The game's own AI list, so the note can say which bots the game cannot run,
   // as the battle room will find out for itself. Until it has loaded every bot
@@ -112,7 +115,9 @@ function SeedNote({
   const { ais, loaded } = useSkirmishAis(enginePath, dataDir, archive);
   return (
     <p className="text-xs text-muted-foreground">
-      {roomSeedSummary(draftToRoomSeed({ draft, ais: loaded ? ais : null }))}
+      {roomSeedSummary(
+        draftToRoomSeed({ draft, ais: loaded ? ais : null, maxPlayers }),
+      )}
     </p>
   );
 }
@@ -423,17 +428,7 @@ export function HostRoomForm({
           <span className="font-medium">
             <Trans>Max players</Trans>
           </span>
-          <Input
-            type="number"
-            min={2}
-            max={32}
-            value={maxPlayers}
-            onChange={(e) =>
-              setMaxPlayers(
-                Math.max(2, Math.min(32, Number(e.target.value) || 2)),
-              )
-            }
-          />
+          <MaxPlayersInput value={maxPlayers} onChange={setMaxPlayers} />
         </label>
         {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the control (implicit label association) */}
         <label className="flex flex-1 flex-col gap-1 text-sm">
@@ -573,6 +568,7 @@ export function HostRoomForm({
             content.games.find((g) => g.name === content.gameName)
               ?.primaryArchive.name
           }
+          maxPlayers={maxPlayers}
         />
       )}
 

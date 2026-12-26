@@ -3240,6 +3240,10 @@ msgstr "{far, plural, one {# casilla {way}} other {# casillas {way}}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -3415,6 +3419,10 @@ msgstr "{from} y {to} sin conexión"
 #, fuzzy
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} Ahí se llamaba “{wasCalled}”."
+
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -3923,6 +3931,10 @@ msgstr "{field} de {holder} nombra {value}, que no es un arma de la biblioteca d
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{field} de {holder} nombra {value}, que no lleva ni la biblioteca de armas del proyecto ni {unitName}. El juego lo busca entre las definiciones de armas propias de {unitName}, así que el efecto que lo necesita no ocurre."
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -5301,6 +5313,10 @@ msgstr "{missing, plural, one {# parte nombra una pieza que no tiene ningún paq
 #, fuzzy
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, one {# parte nombra geometría que esta unidad no tiene, así que no muestra nada. La geometría pertenece a la unidad en la que se importó.} other {# partes nombran geometría que esta unidad no tiene, así que no muestran nada. La geometría pertenece a la unidad en la que se importó.}}"
+
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
 
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -8452,6 +8468,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"
@@ -12813,6 +12830,10 @@ msgstr "Colocar también las texturas"
 #, fuzzy
 msgid "Also play the engine's own explosion"
 msgstr "Reproducir también la explosión propia del motor"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -27708,6 +27729,11 @@ msgstr "Hueco bajo el casco"
 msgid "garrison"
 msgstr "guarnición"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "gigante gaseoso"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -30776,6 +30802,10 @@ msgstr "Problemas encontrados al compilar la misión, con una solución cuando l
 #, fuzzy
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "Añade una regla del Firewall de Windows Defender por programa, que permite las conexiones entrantes a ese programa y nada más. Windows te pide confirmar como administrador una vez, y coilbox no cambia nada si dices que no."
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
 
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
@@ -33919,6 +33949,10 @@ msgstr "Mapa no instalado. Haz clic para descargarlo."
 msgid "Map of {mapName}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
+msgstr ""
+
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
@@ -36655,6 +36689,10 @@ msgstr "Nueva unidad"
 #, fuzzy
 msgid "New variable"
 msgstr "Nueva variable"
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -46624,6 +46662,10 @@ msgstr "sustituido por {replacement}"
 msgid "replaced by {replacement} in {version}"
 msgstr "sustituido por {replacement} en {version}"
 
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
+
 #: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Replaces a group's orders and puts it in motion on the new ones."
@@ -47165,6 +47207,10 @@ msgstr "Partida restringida"
 msgid "Restricted battle — {summary}"
 msgstr "Partida restringida: {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -47411,11 +47457,6 @@ msgstr "Anillo"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Avisar a los no listos"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "gigante gaseoso con anillos"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
@@ -52331,6 +52372,10 @@ msgstr ""
 msgid "Start anyway"
 msgstr "Iniciar de todos modos"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/mapTools.tsx
@@ -52917,6 +52962,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Detener y volver a la pose construida"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"

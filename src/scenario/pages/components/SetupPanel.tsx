@@ -70,6 +70,7 @@ import {
   usePreferredTarget,
   useSkirmishAis,
 } from "@/play/config";
+import type { SkirmishDraft } from "@/play/drafts";
 import { mergeGameAi } from "@/play/gameAi";
 import { withOption } from "@/play/modOptions";
 import { GameOptionsPanel } from "@/play/pages/components/GameOptionsPanel";
@@ -131,11 +132,14 @@ function placedList(scenario: Scenario): string {
   const parts: string[] = [];
   const zones = scenario.zones.length;
   const actors = scenario.actors.length;
+  const features = scenario.features?.length ?? 0;
   const groups = scenario.groups.length;
   const bases = scenario.bases.length;
   if (zones > 0) parts.push(plural(zones, { one: "# zone", other: "# zones" }));
   if (actors > 0)
     parts.push(plural(actors, { one: "# actor", other: "# actors" }));
+  if (features > 0)
+    parts.push(plural(features, { one: "# feature", other: "# features" }));
   if (groups > 0)
     parts.push(plural(groups, { one: "# group", other: "# groups" }));
   if (bases > 0) parts.push(plural(bases, { one: "# base", other: "# bases" }));
@@ -296,12 +300,7 @@ export function SetupPanel({
     () => [...new Set(unitDefsIn(scenario).map((found) => found.def))],
     [scenario],
   );
-  const carriesCoordinates =
-    scenario.zones.length +
-      scenario.actors.length +
-      scenario.groups.length +
-      scenario.bases.length >
-    0;
+  const carriesCoordinates = mapCost(scenario, null).placed > 0;
 
   const askMap = (mapName: string) => {
     if (mapName === setup.mapName) return;
@@ -451,7 +450,7 @@ export function SetupPanel({
         {pending?.kind === "preset" && (
           <PresetNotice
             preset={pending.preset}
-            participantCount={setup.participants.length}
+            setup={setup}
             onCancel={() => setPending(null)}
             onConfirm={() => {
               onChange(applyPresetSetup(scenario, pending.preset));
@@ -872,12 +871,12 @@ function ParticipantRemovalNotice({
 /** Setting up from a preset, which replaces the whole setup at once. */
 function PresetNotice({
   preset,
-  participantCount: participantCountNow,
+  setup,
   onConfirm,
   onCancel,
 }: {
   preset: SkirmishPreset;
-  participantCount: number;
+  setup: SkirmishDraft;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -885,8 +884,17 @@ function PresetNotice({
   const presetName = preset.name;
   const game = preset.gameName || t`no game`;
   const map = preset.mapName || t`no map`;
-  const mine = participantCount(participantCountNow);
+  const mine = participantCount(setup.participants.length);
   const theirs = participantCount(preset.participants.length);
+  // Named when either side has some, because a preset with none clears them.
+  const either = (field: "startRects" | "mapOptionValues" | "restrictions") =>
+    [setup, preset].some((one) => Object.keys(one[field] ?? {}).length > 0);
+  const alsoReplaced = [
+    either("startRects") && t`start boxes`,
+    either("mapOptionValues") && t`map options`,
+    either("restrictions") && t`restrictions`,
+  ].filter((part): part is string => !!part);
+  const others = list(alsoReplaced);
   return (
     <Ask
       actions={
@@ -902,6 +910,7 @@ function PresetNotice({
     >
       <span>
         {t`"${presetName}" replaces the game, the map, the participants and the game options with ${game} on ${map}.`}{" "}
+        {alsoReplaced.length > 0 && <>{t`It also replaces the ${others}.`} </>}
         {t`This scenario's ${mine} hand over to the preset's ${theirs} in list order, and every position stays where it is on the new map.`}
       </span>
     </Ask>

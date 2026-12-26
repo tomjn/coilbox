@@ -2734,6 +2734,10 @@ msgstr "{far, plural, one {# square {way}} other {# squares {way}}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr "{featureCount, plural, one {# feature} other {# features}}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr "{features, plural, one {# feature} other {# features}}"
+
 #: src/workshop/compatibility.ts
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
 msgstr "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -2878,6 +2882,10 @@ msgstr "{from} and {to} not connected"
 #: src/blueprint/library.ts
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} It was called \"{wasCalled}\" in there."
+
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr "{from} mentioned you"
 
 #: src/multiplayer/store.tsx
 msgid "{from} mentioned you in #{where}"
@@ -3291,6 +3299,10 @@ msgstr "{holder}'s {field} names {value}, which is not a weapon in the project's
 #: src/workshop/weaponRefs.ts
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr "{host} launched the game"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -4424,6 +4436,10 @@ msgstr "{missing, plural, one {# piece names a part no installed pack has, so it
 #: src/lego/rawGeometry.ts
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
+
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
 
 #: src/content/pages/components/ReplaySetsManager.tsx
 msgid "{missing} not in your library. They stay in the set."
@@ -6995,6 +7011,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr "{usedSize} used of {limitSize}, {trackCount}"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 msgid "{user} on {server}"
 msgstr "{user} on {server}"
@@ -10659,6 +10676,10 @@ msgstr "Also place the textures"
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Also play the engine's own explosion"
 msgstr "Also play the engine's own explosion"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr "Also show {filterValue}"
 
 #: src/content/pages/components/RemixPanel.tsx
 msgid "Also stamp the engine version"
@@ -23094,6 +23115,10 @@ msgstr "Gap under the hull"
 msgid "garrison"
 msgstr "garrison"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+msgid "gas giant"
+msgstr "gas giant"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr "Gas plants"
@@ -25667,6 +25692,10 @@ msgstr "Issues found while compiling the mission, with a fix where one exists."
 #: src/multiplayer/battles/WindowsFirewall.tsx
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr "It also replaces the {others}."
 
 #: src/hub/pages/components/MapCatalogControl.tsx
 msgid "It asks the hub what it already knows first, so most of a library costs nothing to check. Reading the rest takes a while on a large collection."
@@ -28284,6 +28313,10 @@ msgstr "Map not installed. Click to download."
 msgid "Map of {mapName}"
 msgstr "Map of {mapName}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
+msgstr "map options"
+
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
@@ -30598,6 +30631,10 @@ msgstr "New unit"
 #: src/scenario/pages/components/VarPanel.tsx
 msgid "New variable"
 msgstr "New variable"
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr "Newer changes replaced all of these."
 
 #: src/content/pages/EnginesSection.tsx
 msgid "Newer engine available: {newerEngine}"
@@ -38876,6 +38913,10 @@ msgstr "replaced by {replacement}"
 msgid "replaced by {replacement} in {version}"
 msgstr "replaced by {replacement} in {version}"
 
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr "replaced by a newer change"
+
 #: src/scenario/triggerTypes.ts
 msgid "Replaces a group's orders and puts it in motion on the new ones."
 msgstr "Replaces a group's orders and puts it in motion on the new ones."
@@ -39331,6 +39372,10 @@ msgstr "Restricted battle"
 msgid "Restricted battle — {summary}"
 msgstr "Restricted battle — {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr "restrictions"
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr "Restyles Coilbox with its own CSS"
@@ -39536,10 +39581,6 @@ msgstr "Ring"
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Ring unready"
 msgstr "Ring unready"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-msgid "ringed gas giant"
-msgstr "ringed gas giant"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
@@ -43658,6 +43699,10 @@ msgstr "Start an operation"
 msgid "Start anyway"
 msgstr "Start anyway"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr "start boxes"
+
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/mapTools.tsx
@@ -44148,6 +44193,10 @@ msgstr "Stop adding"
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Stop and return to the built pose"
 msgstr "Stop and return to the built pose"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr "Stop filtering by {filterValue}"
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"

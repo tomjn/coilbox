@@ -10,7 +10,7 @@
 //! The base64 helpers are hand-rolled (mirroring the content plugin's `branding`
 //! module) so we don't pull a crate just to build/parse `data:` URLs.
 
-use image::ImageEncoder;
+use image::{ImageDecoder, ImageEncoder};
 
 /// The role an imported image plays, which sets its size bound and encoding.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -138,13 +138,28 @@ pub(crate) fn data_uri_bytes(uri: &str) -> Option<Vec<u8>> {
     base64_decode(&payload[1..])
 }
 
-/// Decode arbitrary raster bytes, downscale to fit the kind's bound
+/// Decode arbitrary raster bytes, turn them upright as their EXIF orientation
+/// says (the stored file carries no EXIF), downscale to fit the kind's bound
 /// (aspect-preserving, never upscaled), and re-encode: opaque JPEG for the
 /// photographic kinds, alpha-preserving PNG for icons/side graphics. Returns
 /// `None` if the bytes aren't a decodable raster.
 pub(crate) fn reencode_image(bytes: &[u8], kind: ImageKind) -> Option<Vec<u8>> {
     let (max_w, max_h) = kind.bounds();
-    let img = image::load_from_memory(bytes).ok()?;
+    let mut decoder = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?
+        .into_decoder()
+        .ok()?;
+    // `load_from_memory` keeps this memory bound but not the orientation.
+    let mut limits = image::Limits::default();
+    limits.reserve(decoder.total_bytes()).ok()?;
+    decoder.set_limits(limits).ok()?;
+    // A damaged note is no reason to refuse the picture.
+    let orientation = decoder
+        .orientation()
+        .unwrap_or(image::metadata::Orientation::NoTransforms);
+    let mut img = image::DynamicImage::from_decoder(decoder).ok()?;
+    img.apply_orientation(orientation);
     let img = if img.width() > max_w || img.height() > max_h {
         img.thumbnail(max_w, max_h)
     } else {
@@ -243,6 +258,53 @@ mod tests {
         let jpeg = reencode_image(&png_bytes(640, 200), ImageKind::Panorama).unwrap();
         let out = image::load_from_memory(&jpeg).unwrap();
         assert_eq!((out.width(), out.height()), (640, 200));
+    }
+
+    /// A `w` by `h` JPEG, red on the left and blue on the right, with an EXIF
+    /// note that says to turn it a quarter clockwise to see it upright.
+    fn sideways_jpeg(w: u32, h: u32) -> Vec<u8> {
+        let img = image::RgbImage::from_fn(w, h, |x, _| {
+            image::Rgb(if x < w / 2 { [255, 0, 0] } else { [0, 0, 255] })
+        });
+        // A TIFF header and one entry: tag 0x0112 (orientation), a short, 6.
+        let exif = [
+            b'I', b'I', 42, 0, 8, 0, 0, 0, // little endian, entries at byte 8
+            1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, // the entry
+            0, 0, 0, 0, // no more
+        ];
+        let mut out = Vec::new();
+        let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 95);
+        encoder.set_exif_metadata(exif.to_vec()).unwrap();
+        encoder
+            .write_image(img.as_raw(), w, h, image::ExtendedColorType::Rgb8)
+            .unwrap();
+        out
+    }
+
+    #[test]
+    fn a_sideways_photo_is_stored_upright() {
+        for kind in [
+            ImageKind::Panorama,
+            ImageKind::Background,
+            ImageKind::Icon,
+            ImageKind::SideGraphic,
+        ] {
+            let stored = reencode_image(&sideways_jpeg(64, 32), kind).unwrap();
+            let out = image::load_from_memory(&stored).unwrap().to_rgb8();
+            assert_eq!((out.width(), out.height()), (32, 64), "{kind:?}");
+            // What was on the left is now at the top.
+            let (top, bottom) = (out.get_pixel(16, 8), out.get_pixel(16, 56));
+            assert!(top[0] > 200 && top[2] < 50, "{kind:?} {top:?}");
+            assert!(bottom[2] > 200 && bottom[0] < 50, "{kind:?} {bottom:?}");
+        }
+    }
+
+    #[test]
+    fn a_sideways_photo_is_bounded_by_its_upright_size() {
+        // 2880 by 1000 as stored, 1000 by 2880 upright.
+        let jpeg = reencode_image(&sideways_jpeg(2880, 1000), ImageKind::Background).unwrap();
+        let out = image::load_from_memory(&jpeg).unwrap();
+        assert_eq!((out.width(), out.height()), (500, 1440));
     }
 
     #[test]

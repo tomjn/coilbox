@@ -12,12 +12,12 @@ import {
   territoryCounts,
   visibleLocations,
 } from "../../../conquest/territoryCounts";
+import { runDepth } from "../../../runlite/progress";
 import { gameOf, type Operation, operationTitle } from "../../operations";
 import {
   operationProgress,
   operationStanding,
   operationTag,
-  sectorsOf,
 } from "../../summary";
 import { type ActionServices, OperationActions } from "./OperationActions";
 
@@ -198,7 +198,7 @@ function ConquestFacts({
 function WarpathFacts({ op }: { op: Extract<Operation, { kind: "warpath" }> }) {
   const { run } = op;
   const { status, hull, maxHull, salvage } = run.progress;
-  const { reached, of } = sectorsOf(run);
+  const { reached, of } = runDepth(run);
   const progress = operationProgress(op);
   // A run across a generated land map is on a planet. One made before planets
   // existed is on Temperate.
