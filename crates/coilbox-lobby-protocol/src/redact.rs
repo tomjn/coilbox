@@ -26,17 +26,37 @@ use crate::message::{fields, split_command, strip_framing};
 
 /// What stands in for a secret. Wide enough to notice, and not something that
 /// could be mistaken for a value the server sent.
-const REDACTED: &str = "<redacted>";
+pub(crate) const REDACTED: &str = "<redacted>";
+
+/// Which way a line crossed the wire. The two ends use some command words for
+/// different things, so the command alone does not say which fields are secret.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Direction {
+    /// The server sent it.
+    In,
+    /// We sent it.
+    Out,
+}
+
+impl Direction {
+    /// The word the protocol console uses.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::In => "in",
+            Self::Out => "out",
+        }
+    }
+}
 
 /// One wire line with anything secret in it replaced.
 ///
-/// Borrows when there was nothing to take out, which is every line but one.
+/// Borrows when there was nothing to take out, which is most lines.
 ///
 /// The framing is preserved, so a line the server tagged with a message id is
 /// still shown with its id. It is also parsed the same way [`crate::parse_line`]
 /// parses it, because a redactor that disagreed with the parser about where the
 /// command ends would be reading a different line from the one being shown.
-pub fn redact_line(line: &str) -> Cow<'_, str> {
+pub fn redact_line(line: &str, direction: Direction) -> Cow<'_, str> {
     // `strip_framing` takes the `\r` off first and then the `#<id> ` prefix, and
     // both of what it returns are slices of `line`, so what it removed is the
     // head and tail of the original either side of the body.
@@ -46,7 +66,7 @@ pub fn redact_line(line: &str) -> Cow<'_, str> {
     let suffix = &line[line.len() - cr..];
 
     let (cmd, rest) = split_command(body);
-    match secrets_removed(&cmd, rest) {
+    match secrets_removed(&cmd, rest, direction) {
         Some(safe) => Cow::Owned(format!("{prefix}{safe}{suffix}")),
         None => Cow::Borrowed(line),
     }
@@ -58,14 +78,19 @@ pub fn redact_line(line: &str) -> Cow<'_, str> {
 /// `cmd` is already upper-cased by [`split_command`], and it is matched whole:
 /// `TURNCREDENTIALSFAILED` is a different command carrying a refusal written for
 /// a person to read, and it keeps every word of it.
-fn secrets_removed(cmd: &str, rest: &str) -> Option<String> {
+fn secrets_removed(cmd: &str, rest: &str, direction: Direction) -> Option<String> {
     match cmd {
         "TURNCREDENTIALS" => turn_credentials(rest),
         "LOGIN" | "REGISTER" => password_field(cmd, rest),
         "CHANGEPASSWORD" => change_password(rest),
         "RESETPASSWORD" => reset_password(rest),
         "CHANGEEMAIL" => change_email(rest),
-        "JOINBATTLE" => join_battle(rest),
+        "CONFIRMAGREEMENT" => confirm_agreement(rest),
+        // The server's reply has the same command word and carries the game hash
+        // and the battle's channel, which are not secret.
+        "JOINBATTLE" if direction == Direction::Out => join_battle(rest),
+        "JOINEDBATTLE" => joined_battle(rest),
+        "SERVERMSG" if direction == Direction::In => refused_command(rest),
         "OPENBATTLE" => open_battle(rest),
         "JOIN" => join_channel(rest),
         _ => None,
@@ -167,6 +192,48 @@ fn change_email(rest: &str) -> Option<String> {
     Some(format!("CHANGEEMAIL {email} {REDACTED}"))
 }
 
+/// `CONFIRMAGREEMENT [code]`, as `command::confirm_agreement` builds it, without
+/// the code, which is a live single-use token like the two above.
+fn confirm_agreement(rest: &str) -> Option<String> {
+    if rest.trim().is_empty() {
+        return None;
+    }
+    Some(format!("CONFIRMAGREEMENT {REDACTED}"))
+}
+
+/// `JOINEDBATTLE <id> <username> [scriptPassword]`, without the script password.
+/// The battle and the player stay, because they say who joined what.
+fn joined_battle(rest: &str) -> Option<String> {
+    let (id, after_id) = rest.split_once(' ')?;
+    let (username, script_password) = after_id.split_once(' ')?;
+    if script_password.is_empty() {
+        return None;
+    }
+    Some(format!("JOINEDBATTLE {id} {username} {REDACTED}"))
+}
+
+/// A `SERVERMSG` that says a command did not run and repeats what came after it,
+/// without the repeated part when that command carries a secret.
+///
+/// Uberserver writes `<COMMAND> failed. <reason> (args='<args>')` and Teiserver
+/// writes `No incomming match for <COMMAND> with data <args>`. The command and
+/// the reason stay.
+fn refused_command(rest: &str) -> Option<String> {
+    let (cmd, args_at) = if let Some(after) = rest.strip_prefix("No incomming match for ") {
+        const DATA: &str = " with data ";
+        let at = after.find(DATA)?;
+        (&after[..at], rest.len() - after.len() + at + DATA.len())
+    } else {
+        const ARGS: &str = "(args='";
+        let (cmd, _) = rest.split_once(" failed. ")?;
+        (cmd, rest.find(ARGS)? + ARGS.len())
+    };
+    let (before, args) = rest.split_at(args_at);
+    secrets_removed(&cmd.to_ascii_uppercase(), args, Direction::Out)?;
+    let end = if args.ends_with("')") { "')" } else { "" };
+    Some(format!("SERVERMSG {before}{REDACTED}{end}"))
+}
+
 /// `JOINBATTLE <id> [key] [scriptPassword]`, as `command::join_battle` builds
 /// it, without the key or the script password (issue #2046). Anyone holding
 /// the key can join a locked room, and the script password is what lets the
@@ -264,6 +331,74 @@ fn join_channel(rest: &str) -> Option<String> {
 mod tests {
     use super::*;
     use crate::{parse_line, ServerMessage};
+
+    /// [`super::redact_line`] for a line whose direction makes no difference, or
+    /// that we sent.
+    fn redact_line(line: &str) -> Cow<'_, str> {
+        super::redact_line(line, Direction::Out)
+    }
+
+    #[test]
+    fn a_joined_battle_line_loses_its_script_password() {
+        for (line, redacted) in [
+            ("JOINEDBATTLE 3 alice", "JOINEDBATTLE 3 alice"),
+            (
+                "JOINEDBATTLE 3 alice made-up",
+                "JOINEDBATTLE 3 alice <redacted>",
+            ),
+            (
+                "JOINEDBATTLE 3 alice made up",
+                "JOINEDBATTLE 3 alice <redacted>",
+            ),
+        ] {
+            assert_eq!(super::redact_line(line, Direction::In), redacted);
+        }
+    }
+
+    /// The server's `JOINBATTLE` is `id hashcode [channel]`, and ours is
+    /// `id key scriptPassword`.
+    #[test]
+    fn a_join_battle_reply_keeps_its_hash_and_channel() {
+        let line = "JOINBATTLE 3 -1 __battle__3";
+        assert_eq!(super::redact_line(line, Direction::In), line);
+        assert_eq!(
+            super::redact_line(line, Direction::Out),
+            "JOINBATTLE 3 <redacted> <redacted>"
+        );
+    }
+
+    #[test]
+    fn a_confirm_agreement_line_loses_its_code() {
+        assert_eq!(redact_line("CONFIRMAGREEMENT"), "CONFIRMAGREEMENT");
+        assert_eq!(
+            redact_line("CONFIRMAGREEMENT made-up"),
+            "CONFIRMAGREEMENT <redacted>"
+        );
+    }
+
+    #[test]
+    fn a_refusal_keeps_its_reason_and_loses_the_secrets_it_repeats() {
+        for (line, redacted) in [
+            (
+                "SERVERMSG CHANGEPASSWORD failed. Unknown command. (args='made-up made-up')",
+                "SERVERMSG CHANGEPASSWORD failed. Unknown command. (args='<redacted>')",
+            ),
+            (
+                "SERVERMSG No incomming match for CONFIRMAGREEMENT with data 'made-up'",
+                "SERVERMSG No incomming match for CONFIRMAGREEMENT with data <redacted>",
+            ),
+        ] {
+            assert_eq!(super::redact_line(line, Direction::In), redacted);
+        }
+        for line in [
+            "SERVERMSG MOVERELAYEDHOST failed. Unknown command. (args='198.51.100.9 30002')",
+            "SERVERMSG LOGIN failed. Incorrect arguments.",
+            "SERVERMSG No incomming match for RING with data 'alice'",
+            "SERVERMSG the match failed. Sorry",
+        ] {
+            assert_eq!(super::redact_line(line, Direction::In), line);
+        }
+    }
 
     /// The line ScarylePoo/uberserver#27 will send. The address and the lifetime
     /// survive, because they are what somebody debugging a battle that will not

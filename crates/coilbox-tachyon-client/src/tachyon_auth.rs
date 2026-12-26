@@ -79,12 +79,28 @@ fn cacheable_for(header: Option<&str>) -> Duration {
     max_age
 }
 
+/// Refuse a URL that would send a sign-in unencrypted to another machine. The
+/// same rule as the WebSocket has in [`crate::tachyon_ws`].
+fn require_encrypted(url: &str) -> Result<(), AuthError> {
+    let parsed =
+        Url::parse(url).map_err(|e| AuthError::Discovery(format!("{url} is not a URL: {e}")))?;
+    let host = parsed.host_str().unwrap_or_default();
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    if parsed.scheme() == "https" || crate::tachyon_ws::is_loopback(host) {
+        return Ok(());
+    }
+    Err(AuthError::Discovery(
+        "http:// is only allowed for localhost, use https://".into(),
+    ))
+}
+
 /// Read the RFC 8414 document at `base_url` and take the two endpoints from it.
 ///
 /// Every failure names what was missing, because the alternative is a sign-in that
 /// dies with no explanation on a server that simply does not speak OAuth.
 pub async fn discover(base_url: &str) -> Result<Endpoints, AuthError> {
     let base = base_url.trim_end_matches('/').to_owned();
+    require_encrypted(&base)?;
     if let Some((until, endpoints)) = discovery_cache().lock().unwrap().get(&base) {
         if *until > Instant::now() {
             return Ok(endpoints.clone());
@@ -94,6 +110,8 @@ pub async fn discover(base_url: &str) -> Result<Endpoints, AuthError> {
     let url = format!("{base}{DISCOVERY_PATH}");
     let client = coilbox_http::builder()
         .timeout(HTTP_TIMEOUT)
+        // Holds for every redirect too.
+        .https_only(url.starts_with("https://"))
         .build()
         .map_err(|e| AuthError::Http(e.to_string()))?;
     let resp = client
@@ -131,6 +149,7 @@ pub async fn discover(base_url: &str) -> Result<Endpoints, AuthError> {
         authorization: endpoint("authorization_endpoint")?,
         token: endpoint("token_endpoint")?,
     };
+    require_encrypted(&endpoints.token)?;
 
     // The server has to accept the only challenge method we send. A server that
     // advertises plain-only would silently get an S256 challenge treated as a
@@ -321,6 +340,8 @@ mod tests {
         /// An absolute authorization endpoint that overrides the server's own, so a
         /// test can point it at another origin.
         authorization_override: Option<String>,
+        /// The same for the token endpoint.
+        token_override: Option<String>,
         /// How many times the discovery document was fetched.
         discovery_hits: usize,
         /// The challenge the browser stand-in saw in the authorization URL, which
@@ -413,7 +434,11 @@ mod tests {
                             if !f.no_token_endpoint {
                                 doc.insert(
                                     "token_endpoint".into(),
-                                    Value::String(format!("{base}/oauth/token")),
+                                    Value::String(
+                                        f.token_override
+                                            .clone()
+                                            .unwrap_or(format!("{base}/oauth/token")),
+                                    ),
                                 );
                             }
                             if !f.no_s256 {
@@ -541,6 +566,41 @@ mod tests {
         let endpoints = discover(&base).await.unwrap();
         assert_eq!(endpoints.authorization, format!("{base}/oauth/authorize"));
         assert_eq!(endpoints.token, format!("{base}/oauth/token"));
+    }
+
+    #[tokio::test]
+    async fn discovery_over_http_is_for_this_machine_only() {
+        for base in ["http://127.example.com", "http://lobby.example"] {
+            let err = discover(base).await.unwrap_err();
+            assert!(
+                matches!(&err, AuthError::Discovery(m) if m.contains("only allowed for localhost")),
+                "{err:?}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn discovery_refuses_a_token_endpoint_that_is_not_encrypted() {
+        let shared = Shared::default();
+        shared.lock().unwrap().token_override = Some("http://lobby.example/oauth/token".into());
+        let base = start(shared).await;
+        let err = discover(&base).await.unwrap_err();
+        assert!(
+            matches!(&err, AuthError::Discovery(m) if m.contains("only allowed for localhost")),
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn an_encrypted_or_local_sign_in_address_is_allowed() {
+        for url in [
+            "https://lobby.example",
+            "http://localhost:4000",
+            "http://127.0.0.1:4000",
+            "http://[::1]:4000",
+        ] {
+            assert!(require_encrypted(url).is_ok(), "{url}");
+        }
     }
 
     #[tokio::test]
