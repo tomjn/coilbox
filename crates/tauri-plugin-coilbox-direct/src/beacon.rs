@@ -154,22 +154,6 @@ pub fn decode(datagram: &[u8]) -> Option<Beacon> {
     serde_json::from_str(json).ok()
 }
 
-/// How long an mDNS record keeps a room in the list without being heard again.
-///
-/// The two announcements do not tick at the same rate and cannot share an
-/// expiry. A beacon is resent every two seconds, so silence for seven means the
-/// room is gone. A DNS-SD record is sent once and cached by everybody who heard
-/// it, and its host only re-announces when something about the room changes, so
-/// silence means nothing at all.
-///
-/// What ends an mDNS record early is the responder saying so: a room that stops
-/// sends a goodbye and leaves every list at once. This is the backstop for when
-/// no goodbye arrives, at the 120 second TTL mdns-sd puts on the SRV and address
-/// records plus slack. A host whose machine is killed rather than quit can sit in
-/// the list that long on the mDNS side, which is DNS-SD's own behaviour and not
-/// something this can shorten: joining them then fails at connect.
-pub const MDNS_EXPIRY: Duration = Duration::from_secs(150);
-
 /// Which announcement a room was heard through.
 ///
 /// Both describe the same room and are keyed by the same [`Beacon::id`], so this
@@ -227,9 +211,8 @@ pub struct Directory {
 
 /// One room, as each announcement last described it.
 ///
-/// Two slots rather than one, because the two announcements expire on different
-/// clocks and a room carried by only one of them is still a room. See
-/// [`MDNS_EXPIRY`].
+/// Two slots rather than one, because the two announcements end in different ways
+/// and a room carried by only one of them is still a room. See [`Heard::expire`].
 #[derive(Default)]
 struct Heard {
     beacon: Option<Told>,
@@ -244,17 +227,17 @@ struct Told {
 }
 
 impl Heard {
-    /// Drop whichever announcements have gone quiet for longer than their own
-    /// expiry allows.
+    /// Drop the beacon once it has been quiet for [`BEACON_EXPIRY`].
+    ///
+    /// The mDNS half has no limit here. A DNS-SD record is announced again only
+    /// when something about the room changes, and mdns-sd says nothing when it
+    /// refreshes one that has not, so silence does not mean the room is gone.
+    /// mdns-sd keeps the record's own time limit, and [`Directory::forget`] is
+    /// called when that runs out or the room says goodbye.
     fn expire(&mut self, now: Instant) {
         if let Some(told) = &self.beacon {
             if now.saturating_duration_since(told.at) >= BEACON_EXPIRY {
                 self.beacon = None;
-            }
-        }
-        if let Some(told) = &self.mdns {
-            if now.saturating_duration_since(told.at) >= MDNS_EXPIRY {
-                self.mdns = None;
             }
         }
     }
@@ -312,9 +295,9 @@ impl Directory {
 
     /// Drop one source's record of a room, because that source says it is gone.
     ///
-    /// This is what a DNS-SD goodbye means, and it is the only thing that takes
-    /// an mDNS record out of the list promptly. A room still carried by the
-    /// beacon stays listed.
+    /// This is what a DNS-SD goodbye or a record running out means, and it is the
+    /// only thing that takes an mDNS record out of the list. A room still carried
+    /// by the beacon stays listed.
     pub fn forget(&mut self, source: Source, id: &str) {
         let Some(heard) = self.seen.get_mut(id) else {
             return;
@@ -325,8 +308,8 @@ impl Directory {
         }
     }
 
-    /// The rooms still alive at `now`, dropping the ones both announcements have
-    /// gone quiet on.
+    /// The rooms still alive at `now`, dropping the ones neither announcement
+    /// carries any more.
     ///
     /// Sorted by title so a list on screen does not reshuffle itself every time
     /// an announcement lands.
@@ -570,10 +553,27 @@ mod tests {
         assert_eq!(rooms[0].players, 5);
         assert_eq!(rooms[0].sources, vec![Source::Mdns]);
 
-        // The two announcements do not share an expiry: seven seconds of
-        // silence means nothing to a record that is only re-sent when it
-        // changes.
-        assert!(dir.list(start + MDNS_EXPIRY, None).is_empty());
+        // Silence means nothing to a record that is only re-sent when it
+        // changes, however long it lasts. Only being told ends it.
+        for quiet in [150, 3600] {
+            let rooms = dir.list(start + Duration::from_secs(quiet), None);
+            assert_eq!(rooms.len(), 1, "gone after {quiet} seconds");
+        }
+        dir.forget(Source::Mdns, "abc123");
+        assert!(dir.list(start + Duration::from_secs(3600), None).is_empty());
+    }
+
+    /// The beacon going quiet costs a room only the beacon.
+    #[test]
+    fn a_room_heard_both_ways_stays_on_mdns_when_its_beacons_stop() {
+        let mut dir = Directory::default();
+        let start = Instant::now();
+        dir.record(Source::Beacon, beacon(), "192.168.0.5".to_string(), start);
+        dir.record(Source::Mdns, beacon(), "192.168.0.5".to_string(), start);
+
+        let rooms = dir.list(start + Duration::from_secs(3600), None);
+        assert_eq!(rooms.len(), 1);
+        assert_eq!(rooms[0].sources, vec![Source::Mdns]);
     }
 
     /// A goodbye packet is what makes a room leave the list at once rather than

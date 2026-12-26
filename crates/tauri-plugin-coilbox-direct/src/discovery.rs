@@ -387,15 +387,42 @@ impl Drop for Browse {
     }
 }
 
+/// Which room each published service is, so a service that goes or changes hands
+/// can take the right room out of the list.
+///
+/// The service's name is not the room's id, and a removal carries only the name.
+/// One room can be under two names for a while: mdns-sd renames a service whose
+/// title somebody else already has, so `x` becomes `x (2)`. A room is therefore
+/// gone only when no name is left for it.
+#[derive(Default)]
+struct Named(HashMap<String, String>);
+
+impl Named {
+    /// A service resolved to a room. Answers the room that used to have this
+    /// name, when no other name is left for it.
+    fn resolved(&mut self, name: &str, id: &str) -> Option<String> {
+        let before = self.0.insert(name.to_string(), id.to_string())?;
+        self.nameless(before)
+    }
+
+    /// A service is gone. Answers the room it was, when no other name is left
+    /// for it.
+    fn removed(&mut self, name: &str) -> Option<String> {
+        let before = self.0.remove(name)?;
+        self.nameless(before)
+    }
+
+    fn nameless(&self, id: String) -> Option<String> {
+        (!self.0.values().any(|named| *named == id)).then_some(id)
+    }
+}
+
 /// Read resolved rooms out of a DNS-SD browse until the task is dropped.
 ///
 /// A record is only taken as a room when it carries an id, which is what ties it
 /// to the same room's beacon. See [`crate::mdns::from_txt`].
 async fn browse(events: mdns_sd::Receiver<ServiceEvent>, rooms: Arc<Mutex<Directory>>) {
-    // Which room each published service is, so a goodbye naming the service can
-    // take the right room out. The instance name is not the room id, and a
-    // removal carries nothing else.
-    let mut named: HashMap<String, String> = HashMap::new();
+    let mut named = Named::default();
     while let Ok(event) = events.recv_async().await {
         match event {
             ServiceEvent::ServiceResolved(service) => {
@@ -409,8 +436,11 @@ async fn browse(events: mdns_sd::Receiver<ServiceEvent>, rooms: Arc<Mutex<Direct
                     // dial. IPv6 is not a transport this hosts on.
                     continue;
                 };
-                named.insert(service.fullname.clone(), beacon.id.clone());
+                let gone = named.resolved(&service.fullname, &beacon.id);
                 if let Ok(mut dir) = rooms.lock() {
+                    if let Some(id) = gone {
+                        dir.forget(Source::Mdns, &id);
+                    }
                     dir.record(Source::Mdns, beacon, address.to_string(), Instant::now());
                 }
             }
@@ -418,7 +448,7 @@ async fn browse(events: mdns_sd::Receiver<ServiceEvent>, rooms: Arc<Mutex<Direct
             // out. Either way that announcement is over, and the room stays
             // listed only if its beacon is still arriving.
             ServiceEvent::ServiceRemoved(_, fullname) => {
-                if let Some(id) = named.remove(&fullname) {
+                if let Some(id) = named.removed(&fullname) {
                     if let Ok(mut dir) = rooms.lock() {
                         dir.forget(Source::Mdns, &id);
                     }
@@ -485,6 +515,41 @@ async fn listen(socket: UdpSocket, rooms: Arc<Mutex<Directory>>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_service_that_goes_takes_its_room_with_it() {
+        let mut named = Named::default();
+        assert_eq!(named.resolved("x", "one"), None);
+        assert_eq!(named.removed("x").as_deref(), Some("one"));
+        assert_eq!(named.removed("x"), None);
+    }
+
+    /// A host that was killed and starts again under the same title. The old
+    /// room never said goodbye, so the new one is what ends it.
+    #[test]
+    fn a_new_room_under_the_same_name_replaces_the_old_one() {
+        let mut named = Named::default();
+        named.resolved("x", "one");
+        assert_eq!(named.resolved("x", "one"), None, "the same room again");
+        assert_eq!(named.resolved("x", "two").as_deref(), Some("one"));
+        assert_eq!(named.removed("x").as_deref(), Some("two"));
+    }
+
+    /// A room renamed because somebody else has its title is still up when the
+    /// old name goes, and when the other room takes that name.
+    #[test]
+    fn a_room_under_two_names_stays_until_the_last_one_goes() {
+        let mut named = Named::default();
+        named.resolved("x", "one");
+        assert_eq!(named.resolved("x (2)", "one"), None);
+        assert_eq!(named.removed("x"), None);
+        assert_eq!(named.removed("x (2)").as_deref(), Some("one"));
+
+        named.resolved("y", "three");
+        named.resolved("y (2)", "three");
+        assert_eq!(named.resolved("y", "four"), None);
+        assert_eq!(named.removed("y (2)").as_deref(), Some("three"));
+    }
 
     /// Loopback is always announced on, whatever the machine is plugged into,
     /// because that is the only address two coilboxes on one machine are certain
