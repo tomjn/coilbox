@@ -504,7 +504,7 @@ The objectives panel, the dialogue panel and the debrief are one LuaUI widget, `
 
 - The objectives panel lists what the mission is asking for: primaries first, then secondaries, each in the order the scenario lists them. A hidden objective is left out while it is active, and settling one is what reveals it.
 - The dialogue panel shows one line at a time, with its speaker, its portrait and its clip. Lines queue rather than interrupt, because a trigger with two lines in it is an author writing an exchange. A line holds the panel for as long as its text takes to read, three seconds at least and twelve at most, and the backlog behind it is capped at six.
-- The debrief appears once the mission is over and says whether the player won, with how each objective ended. Clicking it dismisses it.
+- The debrief appears once the mission is over and says whether the player won, with how each objective ended. Clicking it closes it for good.
 - An actor the author gave a `name` has that name drawn over its unit. This is the one piece of actor state with no engine call behind it, because nothing renames a unit.
 
 What the widget draws is decided in `coilbox_panel_model.lua`, which is pure: it takes a function that reads a game rules param and a function that measures a string, and answers with what to draw. That is the only part of a widget a test outside the engine can reach, so all of it lives there.
@@ -611,6 +611,8 @@ Every `tests/*_test.lua` file, each in its own `luajit`. Adding a suite is addin
 `tests/support.lua` holds the shared scaffolding: a stub of the slice of the engine the runtime touches, which records what the runtime asked for and plays back the callins it reacts to.
 
 `persistent_test.lua` proves a persistent var starts from the saved value, a var not marked never does, and the unsynced half writes the file only in a campaign launch and never during a replay.
+
+`debrief_test.lua` loads the widget itself under a stub of LuaUI and proves the debrief stays closed once it is clicked away.
 
 `latched_test.lua` plays "visit both ridges, in either order" with a reload between the two visits.
 

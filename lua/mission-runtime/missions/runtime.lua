@@ -259,7 +259,9 @@
 -- `/luarules reload` in the middle of a mission now keeps which build icons the
 -- mission greyed and which areas it was revealing (issue #6844). A runtime behind
 -- 25 leaves the icon of a unit unlocked after the reload greyed, and never puts
--- the fog back. The version is how a game that vendored 24 is offered the fix.
+-- the fog back. The end of mission summary also stays closed once the player has
+-- clicked it away (issue #6780), where a runtime behind 25 opens it again on the
+-- next game frame. The version is how a game that vendored 24 is offered the fix.
 
 return {
 	version = 25,
