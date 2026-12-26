@@ -19498,11 +19498,6 @@ msgstr "{gameName} 已开启兼容模式，但引擎找不到 {folderName}。请
 msgid "Compatibility mode is on for {gameName}, but the game could not be read to check its mutator. Open {gameName} under Library > Games and choose Rebuild."
 msgstr "{gameName} 已开启兼容模式，但无法读取游戏以检查其变异器。请在“库 > 游戏”下打开 {gameName} 并选择“重新构建”。"
 
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "compile"
-msgstr "编译"
-
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -21823,11 +21818,6 @@ msgstr "反编译地图"
 #, fuzzy
 msgid "Decompile output streams here."
 msgstr "反编译输出会显示在这里。"
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "decompiled"
-msgstr "已反编译"
 
 #: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx

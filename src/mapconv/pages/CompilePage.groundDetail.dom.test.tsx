@@ -64,7 +64,7 @@ vi.mock("../bindings", () => ({
   mcHeightField: async () => {
     throw new Error("no backend");
   },
-  mcCompile: async () => ({}),
+  mcCompile: async () => ({ smfPath: "/m/m.smf", outSuffix: "m" }),
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
