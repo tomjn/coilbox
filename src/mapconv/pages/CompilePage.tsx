@@ -3649,6 +3649,13 @@ export default function CompilePage() {
     />
   );
 
+  // Why a file of coilbox's own in the map's folder was not written or taken away.
+  const fileErrors = [
+    ["features", placerError ?? placer?.kept],
+    ["layout", layoutFileError ?? layoutFile?.kept],
+    ["boxes", boxError ?? boxFile?.kept],
+  ].filter(([, message]) => message);
+
   // A failed action shows its error in the output drawer.
   const failure =
     runError ??
@@ -4672,29 +4679,14 @@ export default function CompilePage() {
                           <Trans>Wrote the features as Lua</Trans>
                         </p>
                       )}
-                      {(placerError ?? placer?.kept) && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {placerError ?? placer?.kept}
-                        </p>
-                      )}
                       {layoutFile && layoutFile.written.length > 0 && (
                         <p className="mt-2 text-sm">
                           <Trans>Wrote the Zero-K layout file</Trans>
                         </p>
                       )}
-                      {(layoutFileError ?? layoutFile?.kept) && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {layoutFileError ?? layoutFile?.kept}
-                        </p>
-                      )}
                       {boxFile && boxFile.written.length > 0 && (
                         <p className="mt-2 text-sm">
                           <Trans>Wrote the start boxes</Trans>
-                        </p>
-                      )}
-                      {(boxError ?? boxFile?.kept) && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {boxError ?? boxFile?.kept}
                         </p>
                       )}
                       {optionsFile && optionsFile.written.length > 0 && (
@@ -4722,6 +4714,19 @@ export default function CompilePage() {
                           {mapinfoError}
                         </p>
                       )}
+                    </div>
+                  )}
+                  {/* A file can fail to go without any compile. */}
+                  {fileErrors.length > 0 && (
+                    <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
+                      {fileErrors.map(([file, message]) => (
+                        <p
+                          key={file}
+                          className="break-words text-sm text-destructive"
+                        >
+                          {message}
+                        </p>
+                      ))}
                     </div>
                   )}
                   {test.state === "failed" && (

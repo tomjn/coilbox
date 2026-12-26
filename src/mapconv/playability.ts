@@ -55,7 +55,7 @@ export function heightsOf(
 export interface MoveClassSpec {
   name: string;
   kind: MoveKind;
-  /** `footprintx`, in heightmap squares. */
+  /** `footprintx`, which counts slope cells (16 elmos), as a building's does. */
   footprint: number;
   /** `maxSlope` in degrees, the kind's default filled in. Null for a ship. */
   maxSlope: number | null;
@@ -869,8 +869,9 @@ export function measurePlayability(job: PlayabilityJob): Playability {
     for (const p of measured.pass) passable += p;
     let largest = 0;
     for (const s of measured.sizes) if (s > largest) largest = s;
-    // A footprint of `n` squares covers `ceil(n / 2)` cells a side.
-    const side = Math.ceil(spec.footprint / 2);
+    // The engine makes `n` into `2n - 1` heightmap squares, which reach over `n`
+    // cells a side.
+    const side = Math.floor(spec.footprint);
     return {
       ...spec,
       passable: total ? passable / total : 0,
