@@ -577,7 +577,11 @@ export function MissionEditorDrawer({
   // would write that one's fields over the one on screen. So state is seeded
   // again whenever the mission handed in is a different object.
   const reseeded = opened.current !== initial;
+  // The last state of each mission that was in this panel before, by its id,
+  // for an import that ends after another mission has taken its place.
+  const left = useRef(new Map<string, CampaignMission>());
   if (reseeded) {
+    left.current.set(opened.current.id, latest.current);
     opened.current = initial;
     handed.current = initial;
     setMission(initial);
@@ -617,20 +621,43 @@ export function MissionEditorDrawer({
     }
   };
 
+  /** Put a mission on screen, and make it the one the next change builds on. */
+  const show = (next: CampaignMission) => {
+    latest.current = next;
+    setMission(next);
+  };
+
+  /** Show a whole mission and write it. */
+  const replace = (next: CampaignMission) => {
+    show(next);
+    void persist(next);
+  };
+
   /** Change the mission and write it. Every control that is not a text box
    *  comes through here: a switch, a slider or a picked file is finished the
-   *  moment it changes, so there is nothing to wait for. */
+   *  moment it changes, so there is nothing to wait for.
+   *
+   *  Built from the mission as it is now. An import calls this from the render
+   *  it was started in, and the author may have typed since (issue #6779). */
   const patch = (p: Partial<CampaignMission>) => {
-    const next = { ...mission, ...p };
-    setMission(next);
-    void persist(next);
+    const own = left.current.get(initial.id);
+    if (own && opened.current.id !== initial.id) {
+      // This import was started for a mission that has left the panel, so it is
+      // written to that mission and the one on screen stays as it is. The page
+      // reports a write that fails.
+      const next = { ...own, ...p };
+      left.current.set(initial.id, next);
+      send(next).catch(() => {});
+      return;
+    }
+    replace({ ...latest.current, ...p });
   };
 
   /** Change the mission without writing it, for a text box mid-sentence. What
    *  is on screen is then ahead of what is on disk, and the indicator says so
    *  until the box loses focus. */
   const edit = (p: Partial<CampaignMission>) => {
-    setMission((m) => ({ ...m, ...p }));
+    show({ ...latest.current, ...p });
     setSave({ kind: "unsaved" });
   };
 
@@ -734,11 +761,8 @@ export function MissionEditorDrawer({
     }
   };
 
-  const place = (location: string | undefined) => {
-    const next = withLocation(mission, location);
-    setMission(next);
-    void persist(next);
-  };
+  const place = (location: string | undefined) =>
+    replace(withLocation(latest.current, location));
 
   // With no image of its own, the briefing shows the campaign's map at the
   // mission's location.
@@ -783,10 +807,7 @@ export function MissionEditorDrawer({
     patch(scriptChange(key, lines));
   };
 
-  const revert = () => {
-    setMission(initial);
-    void persist(initial);
-  };
+  const revert = () => replace(initial);
 
   return (
     <div
@@ -975,10 +996,7 @@ export function MissionEditorDrawer({
       >
         <MissionScenarioField
           mission={mission}
-          onChange={(next) => {
-            setMission(next);
-            void persist(next);
-          }}
+          onChange={replace}
         />
       </Group>
 

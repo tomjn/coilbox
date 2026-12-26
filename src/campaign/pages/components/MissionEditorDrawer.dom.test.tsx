@@ -650,6 +650,99 @@ describe("an import", () => {
   });
 });
 
+describe("an import that is still running (issue #6779)", () => {
+  /** Hold every import open, to be finished by the path that was picked. */
+  function heldImports() {
+    const finish = new Map<string, (file: string) => void>();
+    const held = (async ({ srcPath }: { srcPath: string }) =>
+      new Promise((resolve) => {
+        finish.set(srcPath, (file) => resolve({ file }));
+      })) as unknown as () => Promise<{ file: string }>;
+    campaignMediaImport.mockImplementation(held);
+    return async (srcPath: string, file: string) => {
+      await act(async () => finish.get(srcPath)?.(file));
+      await act(tick);
+    };
+  }
+
+  const file = (name: string) => ({ kind: "file", file: name });
+
+  it("keeps what was typed while it ran", async () => {
+    const finish = heldImports();
+    const saved: CampaignMission[] = [];
+    openDrawer(mission(), async (m) => {
+      saved.push(m);
+    });
+
+    open.mockResolvedValueOnce("/clips/shore.mp4");
+    await pickMedia("Panorama", "Choose image or video");
+    fireEvent.blur(type("Subtitle", "Sector 9"));
+    await finish("/clips/shore.mp4", "shore.mp4");
+
+    expect(saved.at(-1)?.panorama).toEqual(file("shore.mp4"));
+    expect(saved.at(-1)?.subtitle).toBe("Sector 9");
+    expect(screen.getByLabelText("Subtitle")).toHaveProperty(
+      "value",
+      "Sector 9",
+    );
+  });
+
+  for (const order of [
+    ["brief.ogg", "intro.mp4"],
+    ["intro.mp4", "brief.ogg"],
+  ]) {
+    it(`keeps both of two at once when ${order[1]} ends last`, async () => {
+      const finish = heldImports();
+      const saved: CampaignMission[] = [];
+      openDrawer(mission(), async (m) => {
+        saved.push(m);
+      });
+
+      open.mockResolvedValueOnce("/clips/brief.ogg");
+      await pickMedia("Briefing voiceover", "Choose audio");
+      open.mockResolvedValueOnce("/clips/intro.mp4");
+      await pickMedia("Intro cutscene", "Choose video");
+      for (const name of order) await finish(`/clips/${name}`, name);
+
+      expect(saved.at(-1)?.voiceover).toEqual(file("brief.ogg"));
+      expect(saved.at(-1)?.cutscene).toEqual(file("intro.mp4"));
+    });
+  }
+
+  it("goes to the mission it was started for, not the one now on screen", async () => {
+    const finish = heldImports();
+    const saved: CampaignMission[] = [];
+    const save = async (x: CampaignMission) => {
+      saved.push(x);
+    };
+    const first = mission({ id: "m1" });
+    const second = mission({ id: "m2", title: "Aqua Regis" });
+    const { rerender } = renderPanel(first, save);
+
+    fireEvent.blur(type("Subtitle", "Sector 9"));
+    open.mockResolvedValueOnce("/clips/brief.ogg");
+    await pickVoiceover();
+    rerender(
+      <DrawerProvider>
+        <MissionEditorDrawer campaignId="c1" mission={second} onSave={save} />
+      </DrawerProvider>,
+    );
+    await finish("/clips/brief.ogg", "brief.ogg");
+
+    expect(saved.at(-1)?.id).toBe("m1");
+    expect(saved.at(-1)?.voiceover).toEqual(file("brief.ogg"));
+    expect(saved.at(-1)?.subtitle).toBe("Sector 9");
+    expect(screen.getByLabelText("Title")).toHaveProperty(
+      "value",
+      "Aqua Regis",
+    );
+
+    fireEvent.blur(type("Subtitle", "Sector 7"));
+    await waitFor(() => expect(saved.at(-1)?.id).toBe("m2"));
+    expect(saved.at(-1)?.voiceover).toBeUndefined();
+  });
+});
+
 describe("the four groups (issue #2261)", () => {
   /** The trigger for one group, whose accessible name carries its summary. */
   const header = (group: string) =>
