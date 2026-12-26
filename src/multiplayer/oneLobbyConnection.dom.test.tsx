@@ -41,6 +41,8 @@ const wire = vi.hoisted(() => ({
   notified: [] as string[],
   /** Connects meant to stay mid-handshake, by key, until released. */
   gates: new Map<string, Promise<void>>(),
+  /** Keys whose held connect `mp_cancel_connect` ends, as the Rust side does. */
+  cancels: new Map<string, () => void>(),
   /** Keys `mp_disconnect` was called with. */
   closed: [] as string[],
   /** Keys the boot reattach finds, and a gate holding that lookup back. */
@@ -167,7 +169,10 @@ vi.mock("./bindings", () => {
       wire.channels.set(args.serverKey, args.onEvent);
       return { reattached: true };
     },
-    mpCancelConnect: async () => ({ cancelled: true }),
+    mpCancelConnect: async ({ serverKey }: { serverKey: string }) => {
+      wire.cancels.get(serverKey)?.();
+      return { cancelled: true };
+    },
     mpConfirmAgreement: async () => ({}),
     mpFriendList: async () => ({}),
     mpFriendRequestList: async () => ({}),
@@ -308,6 +313,7 @@ beforeEach(() => {
   wire.passwords.length = 0;
   wire.notified.length = 0;
   wire.gates.clear();
+  wire.cancels.clear();
   wire.closed.length = 0;
   wire.activeKeys = [];
   wire.activeKeysGate = null;
@@ -669,6 +675,34 @@ describe("Reconnect all after a drop (issue #6762)", () => {
       await store.connect(BAR, "AF_");
     });
     expect(live(BAR_KEY)).toBe(true);
+  });
+
+  it("lets the player log in again at once after a log out during a dial", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await twoLogins();
+    wire.gates.set(
+      BAR_KEY,
+      new Promise<void>((_, reject) => {
+        wire.cancels.set(BAR_KEY, () => reject(new Error("cancelled")));
+      }),
+    );
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(opened(BAR_KEY)).toBe(2);
+
+    await act(async () => {
+      await store.disconnect(BAR_KEY);
+    });
+    wire.gates.clear();
+    await act(async () => {
+      await store.connect(BAR, "AF_");
+    });
+
+    expect(opened(BAR_KEY)).toBe(3);
+    expect(live(BAR_KEY)).toBe(true);
+    expect(wire.notified).toEqual([RECONNECTING]);
   });
 
   it("dials nothing more once the player logs out while a retry waits", async () => {

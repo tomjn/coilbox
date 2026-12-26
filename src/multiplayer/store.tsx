@@ -1195,12 +1195,17 @@ export function MultiplayerProvider({
     (serverKey: string, reason: string | null) => void
   >(() => {});
 
+  // Late-bound too, because `connectRemembered` starts a loop again and is
+  // written above it.
+  const runReconnectRef = useRef<(serverKey: string) => void>(() => {});
+
   // Cancel a connection's reconnect loop, or every loop when no key is given (a
   // manual connect/disconnect supersedes it).
   const stopReconnect = useCallback((serverKey?: string) => {
     const stop = (rt: ConnectionRuntime) => {
       rt.reconnectGen += 1;
       rt.reconnectAttempt = 0;
+      rt.reconnecting = false;
       rt.rejoinBattle = null;
       if (rt.reconnectTimer != null) {
         window.clearTimeout(rt.reconnectTimer);
@@ -1929,19 +1934,50 @@ export function MultiplayerProvider({
         // The sign-in check above waits, and the login's own retry or somebody
         // at the panel can have opened it meanwhile.
         if (taken()) continue;
-        // This connect replaces a retry that is waiting for its next try, and
-        // goes back to the battle that retry would have.
+        // This connect takes the place of the login's own retries, and goes back
+        // to the battle they would have. If it fails, they start again.
         const rt = runtimesRef.current.get(serverKey);
-        const rejoin = rt?.reconnectTimer != null ? rt.rejoinBattle : null;
+        const retrying = rt?.reconnecting ? rt : null;
+        const rejoin = retrying?.rejoinBattle ?? null;
         stopReconnect(serverKey);
-        if (rt) rt.rejoinBattle = rejoin;
+        if (retrying) retrying.rejoinBattle = rejoin;
+        const gen = retrying?.reconnectGen;
+        const replaced = () =>
+          retrying?.reconnectGen !== gen ||
+          runtimesRef.current.get(serverKey) !== retrying;
         try {
           await doConnect(server, account.username, false, false);
         } catch (e) {
           // A refused password has already said so, with a way to fix it.
-          if (e instanceof LoginRefusedError) continue;
+          if (e instanceof LoginRefusedError) {
+            if (retrying) forgetJoinKey(serverKey);
+            continue;
+          }
           const username = account.username;
           const serverName = server.name;
+          if (retrying && !replaced()) {
+            // Still retrying while this waits, so that another press keeps the
+            // battle too.
+            retrying.reconnecting = true;
+            const signedOut = await needsSignIn(server, username);
+            if (replaced()) continue;
+            if (signedOut) {
+              retrying.reconnecting = false;
+              forgetJoinKey(serverKey);
+              void notify({
+                title: t`Signed out of multiplayer`,
+                body: t`${username} on ${serverName} needs a new sign-in. Log in again from the topbar to sign in with your browser.`,
+                level: "error",
+              });
+              continue;
+            }
+            void notify({
+              title: t`Couldn't connect to multiplayer`,
+              level: "error",
+            });
+            runReconnectRef.current(serverKey);
+            continue;
+          }
           void notify({
             title: t`Couldn't connect to multiplayer`,
             body: t`Log in as ${username} on ${serverName} from the topbar when you're ready.`,
@@ -2001,12 +2037,11 @@ export function MultiplayerProvider({
       if (!rt) return;
       const gen = ++rt.reconnectGen;
       rt.reconnectAttempt = 0;
+      rt.reconnecting = true;
       const superseded = () =>
         rt.reconnectGen !== gen || runtimesRef.current.get(serverKey) !== rt;
       const step = async () => {
         if (superseded()) return;
-        // Set only while a try is waiting, so a loop that gave up reads as over.
-        rt.reconnectTimer = null;
         const ctx = rt.reconnectCtx;
         if (!ctx) return;
         try {
@@ -2015,6 +2050,7 @@ export function MultiplayerProvider({
           // one somebody moved on to.
           await doConnect(ctx.server, ctx.username, ctx.direct, false);
           if (superseded()) return;
+          rt.reconnecting = false;
           void notify({
             title: t`Reconnected to multiplayer`,
             level: "success",
@@ -2027,6 +2063,7 @@ export function MultiplayerProvider({
           // address rather than the account. Stop and let the person fix it.
           // `doConnect` has already said so.
           if (rt.denied) {
+            rt.reconnecting = false;
             forgetJoinKey(serverKey);
             return;
           }
@@ -2036,6 +2073,7 @@ export function MultiplayerProvider({
           const signedOut = await needsSignIn(ctx.server, ctx.username);
           if (superseded()) return;
           if (signedOut) {
+            rt.reconnecting = false;
             forgetJoinKey(serverKey);
             void notify({
               title: t`Signed out of multiplayer`,
@@ -2046,6 +2084,7 @@ export function MultiplayerProvider({
           }
           const attempt = ++rt.reconnectAttempt;
           if (attempt >= RECONNECT_DELAYS_MS.length) {
+            rt.reconnecting = false;
             forgetJoinKey(serverKey);
             void notify({
               title: t`Couldn't reconnect to multiplayer`,
@@ -2061,6 +2100,10 @@ export function MultiplayerProvider({
     },
     [doConnect],
   );
+
+  useEffect(() => {
+    runReconnectRef.current = runReconnect;
+  }, [runReconnect]);
 
   // React to a `disconnected` event: return the UI to disconnected, and start the
   // reconnect loop only for a genuine, unexpected drop of a logged-in session
@@ -2626,6 +2669,10 @@ export function MultiplayerProvider({
       if (!isRoomKey(key)) clearOpenAtQuitRef.current(key);
       beginBusy(key);
       try {
+        // A connect still opening has nothing to disconnect yet, and holds the
+        // server against a new login until it ends.
+        if (connectingKeysRef.current.has(key))
+          await mpCancelConnect({ serverKey: key }).catch(() => {});
         await mpDisconnect({ serverKey: key });
       } finally {
         closeConnection(key);
