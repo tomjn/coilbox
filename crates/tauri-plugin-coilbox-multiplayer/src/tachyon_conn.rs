@@ -34,7 +34,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use coilbox_lobby_protocol::{redact_json, Delta, LobbyState, LoginPhase};
+use coilbox_lobby_protocol::{redact_json, redact_line, Delta, Direction, LobbyState, LoginPhase};
 use coilbox_tachyon_protocol::{parse_frame, TachyonMessage};
 use serde_json::{json, Value};
 use tauri::ipc::Channel;
@@ -1086,8 +1086,9 @@ fn ask(client: TachyonClient, sink: EventSink, command: &'static str, data: Opti
 
 /// Note a queued TASServer line that this connection cannot carry. It goes to the
 /// console as an outbound entry, because that is where the user would otherwise
-/// look for it and find nothing.
+/// look for it and find nothing. It loses its secrets like a line that was sent.
 fn not_sent(sink: &EventSink, what: &str) {
+    let what = redact_line(what, Direction::Out);
     emit(
         sink,
         LobbyEvent::Console {
@@ -1375,6 +1376,17 @@ mod tests {
         assert!(
             console["line"].as_str().unwrap().contains("user/updated"),
             "unexpected console line: {console}"
+        );
+    }
+
+    #[test]
+    fn a_line_that_was_not_sent_is_shown_without_its_secret() {
+        let (channel, mut rx) = recording();
+        let sink: EventSink = Arc::new(Mutex::new(channel));
+        not_sent(&sink, "JOIN main made-up");
+        assert_eq!(
+            rx.try_recv().unwrap()["line"],
+            "not sent, this server speaks Tachyon: JOIN main <redacted>"
         );
     }
 
