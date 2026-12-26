@@ -140,7 +140,9 @@ describe("reduced motion", () => {
     motion.reduce = true;
     renderDrawer();
     fireEvent.click(nodeButton("armlab"));
-    expect(nodeButton("armlab").dataset.transition).toBe("opacity 0ms");
+    expect(nodeButton("armlab").dataset.transition).toBe(
+      "transform 0ms ease, opacity 0ms",
+    );
     expect(css()).not.toContain("transition");
     await vi.waitFor(() => expect(motion.fitView).toHaveBeenCalled());
     expect(motion.fitView.mock.lastCall?.[0]).toMatchObject({ duration: 0 });
@@ -149,8 +151,11 @@ describe("reduced motion", () => {
   it("slides to the focus otherwise, whatever the system asks for", async () => {
     renderDrawer();
     fireEvent.click(nodeButton("armlab"));
-    expect(nodeButton("armlab").dataset.transition).toBe("opacity 360ms");
-    expect(css()).toContain("transition:transform 360ms");
+    expect(nodeButton("armlab").dataset.transition).toBe(
+      "transform 360ms ease, opacity 360ms",
+    );
+    // An inline transition replaces a rule for the same node, so there is none.
+    expect(css()).not.toContain("react-flow__node");
     // The setting already takes the system's preference into account.
     expect(css()).not.toContain("prefers-reduced-motion");
     await vi.waitFor(() => expect(motion.fitView).toHaveBeenCalled());

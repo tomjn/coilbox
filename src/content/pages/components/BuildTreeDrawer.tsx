@@ -162,13 +162,8 @@ const HOVER_MS = 1500;
 const EDGE_TRANSITION_CSS = `.react-flow__edge-path{transition:stroke ${HOVER_MS}ms ease,stroke-width ${HOVER_MS}ms ease,opacity ${HOVER_MS}ms ease}`;
 /** How long the focus rearrange takes: focus-set nodes slide to their clean
  * layout and irrelevant nodes fade out over this window. React Flow positions a
- * node via a `transform` translate, so a CSS transition on `.react-flow__node`
- * animates the move. */
+ * node with `transform`, so the inline transition of a node names that too. */
 const FOCUS_MS = 360;
-const NODE_TRANSITION_CSS = `.react-flow__node{transition:transform ${FOCUS_MS}ms ease}`;
-/** Edge-path + node-transform transitions, injected once into the drawer unless
- * motion is reduced, so that every change then applies at once. */
-const FLOW_TRANSITION_CSS = EDGE_TRANSITION_CSS + NODE_TRANSITION_CSS;
 
 /**
  * Drawer body for a game's per-faction unit build graph. A clean spanning tree
@@ -419,6 +414,7 @@ export function BuildTreeDrawer({
           !adjacency.get(hoveredId)?.has(n.id);
         // Focus fade is quick; the slow 1.5s ease is only for hover dimming in the
         // full tree. Reduced motion drops both so state changes are instant.
+        const slideMs = reduceMotion ? 0 : FOCUS_MS;
         const fadeMs = reduceMotion ? 0 : focusSet ? FOCUS_MS : HOVER_MS;
         return {
           ...n,
@@ -436,7 +432,7 @@ export function BuildTreeDrawer({
           style: {
             opacity: inFocus ? (dimmed ? 0.18 : 1) : 0,
             pointerEvents: inFocus ? undefined : ("none" as const),
-            transition: `opacity ${fadeMs}ms`,
+            transition: `transform ${slideMs}ms ease, opacity ${fadeMs}ms`,
           },
         };
       }),
@@ -533,8 +529,8 @@ export function BuildTreeDrawer({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {!reduceMotion && (
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: static, non-user CSS animating React Flow edge paths + node transforms (inline transition doesn't take on either)
-        <style dangerouslySetInnerHTML={{ __html: FLOW_TRANSITION_CSS }} />
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static, non-user CSS animating React Flow edge paths (inline transition doesn't take on them)
+        <style dangerouslySetInnerHTML={{ __html: EDGE_TRANSITION_CSS }} />
       )}
       {(sides.length > 1 || gameName) && (
         <div className="flex flex-wrap items-start justify-between gap-2">
