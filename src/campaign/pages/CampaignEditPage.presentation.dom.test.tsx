@@ -523,3 +523,20 @@ describe("the campaigns this one requires", () => {
     expect(entry.textContent).toContain("(not installed)");
   });
 });
+
+describe("the picture fields' file dialog", () => {
+  it("offers only pictures the import can read (issue #6774)", async () => {
+    show();
+    openDialog.mockClear();
+    const pick = screen.getAllByRole("button", { name: "Choose image" });
+    for (const [i, button] of pick.entries()) {
+      fireEvent.click(button);
+      await waitFor(() => expect(openDialog).toHaveBeenCalledTimes(i + 1));
+      const [options] = openDialog.mock.calls[i] as unknown as [
+        { filters: { extensions: string[] }[] },
+      ];
+      expect(options.filters[0].extensions).toContain("png");
+      expect(options.filters[0].extensions).not.toContain("webp");
+    }
+  });
+});
