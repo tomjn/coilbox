@@ -23,7 +23,7 @@
 
 use std::ffi::{OsStr, OsString};
 use std::path::Path;
-use std::process::Command;
+use std::process::{Child, Command};
 
 /// Suppresses the console Windows would otherwise allocate for a console-mode
 /// child of a GUI-subsystem parent.
@@ -80,6 +80,31 @@ pub fn host_command<S: AsRef<OsStr>>(program: S) -> Command {
         };
     }
     cmd
+}
+
+/// Start the child in a process group of its own on unix, so that
+/// [`kill_with_group`] can also end what the child starts.
+pub fn in_own_group(cmd: &mut Command) -> &mut Command {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    cmd
+}
+
+/// Kill `child` and, on unix, everything still in the group [`in_own_group`]
+/// gave it, then reap it. On Windows only the child itself is killed.
+///
+/// Only for a child started with [`in_own_group`]: no other child has a group
+/// named after its pid.
+pub fn kill_with_group(child: &mut Child) {
+    #[cfg(unix)]
+    unsafe {
+        libc::kill(-(child.id() as libc::pid_t), libc::SIGKILL);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 /// The variable `src-tauri/src/main.rs` sets when it re-runs coilbox with the
