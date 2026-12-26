@@ -140,5 +140,5 @@ export function openRequest(
  *  dialog's import names one. */
 export function modelName(member: string): string {
   const file = member.replace(/\\/g, "/").split("/").at(-1) ?? member;
-  return file.replace(/\.(s3o|3do)$/i, "");
+  return withoutModelExtension(file);
 }
