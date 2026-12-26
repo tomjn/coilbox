@@ -110,6 +110,24 @@ export function useConquestBattleRun(
     [saveFor, galaxy.id],
   );
 
+  const storedWith = useCallback(
+    (failed: ConquestState): ConquestState | undefined => {
+      const saved = getCachedConquestState(galaxy.id);
+      const battle = failed.history.at(-1);
+      const held =
+        saved?.seed === failed.seed &&
+        saved.history.some(
+          (h) =>
+            h.turn === battle?.turn &&
+            h.nodeId === battle.nodeId &&
+            h.mode === battle.mode &&
+            h.outcome === battle.outcome,
+        );
+      return held ? saved : undefined;
+    },
+    [galaxy.id],
+  );
+
   // The player's answer about which game the run uses is saved on its state.
   const onGameChoice = useCallback(
     async (choice: GameChoice) => {
@@ -160,6 +178,7 @@ export function useConquestBattleRun(
     snapshot,
     resolveOutcome,
     persist,
+    storedWith,
     provenance,
     scenario,
     scenarioDifficulty,

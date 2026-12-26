@@ -221,10 +221,11 @@ export function applyBattleOutcome(
 ): ConquestState {
   const owners = { ...state.owners };
   let incursions = state.incursions;
-  if (mode === "attack") {
-    if (outcome === "victory") owners[nodeId] = state.playerFactionId;
-    // A lost attack costs nothing but the turn.
-  } else {
+  // A won defence takes the node too. The incursion can have run out and cost
+  // the player the node while the battle was fought.
+  if (outcome === "victory") owners[nodeId] = state.playerFactionId;
+  // A lost attack costs nothing but the turn.
+  if (mode === "defend") {
     const inc = state.incursions.find((i) => i.nodeId === nodeId);
     if (outcome === "defeat" && inc) owners[nodeId] = inc.factionId;
     // Either way the defended incursion is now resolved; others still stand.

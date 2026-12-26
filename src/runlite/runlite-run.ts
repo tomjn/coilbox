@@ -19,7 +19,7 @@ import { PLAYER_NAME, useBattleRun } from "../play/useBattleRun";
 import { battleRestrictions } from "./build";
 import { withGameChoice } from "./gameChoice";
 import type { RogueliteRun, RunNode } from "./model";
-import { resolveBattle } from "./progress";
+import { isResolved, resolveBattle } from "./progress";
 import { getCachedRun } from "./runs";
 import { synthesizeEncounter } from "./synthesize";
 import { limitReadiness } from "./unitLimit";
@@ -163,6 +163,11 @@ export function useRunEncounter(
     [onResolved],
   );
 
+  const storedWith = useCallback((): RogueliteRun | undefined => {
+    const saved = runId ? getCachedRun(runId) : undefined;
+    return saved && node && isResolved(saved, node.id) ? saved : undefined;
+  }, [runId, node]);
+
   // The player's answer about which game the run uses is saved on the run.
   const onGameChoice = useCallback(
     (choice: GameChoice) =>
@@ -201,6 +206,7 @@ export function useRunEncounter(
     snapshot,
     resolveOutcome,
     persist,
+    storedWith,
     provenance,
     scenario,
     scenarioDifficulty,

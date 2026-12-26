@@ -97,6 +97,7 @@ import { newHandmadeConquest } from "./handmade/conquest";
 import { decodePng } from "./handmade/png.testhelper";
 import { readHandmadeMap } from "./handmade/read";
 import type { ConquestState, GalaxyDoc } from "./model";
+import { advanceTurn } from "./rules";
 import { useConquestBattleRun } from "./run";
 
 // Tests run from the repo root. `import.meta.url` is not a file URL here.
@@ -246,6 +247,59 @@ describe("attacking a scenario location", () => {
     ];
     expect(saved.turn).toBe(10);
     expect(saved.owners.ironcoast).toBe("west");
+  });
+
+  describe("when the result could not be written", () => {
+    /** Win, with the store showing the result and the write failing. */
+    async function winUnwritten() {
+      saveFor.mockImplementationOnce((async (_: string, next: unknown) => {
+        store.state = next;
+        throw new Error("disk full");
+      }) as never);
+      const { result } = mount();
+      await act(() => result.current.start());
+      expect(result.current.phase).toBe("result");
+      expect(result.current.error).toContain("disk full");
+      saveFor.mockClear();
+      return result;
+    }
+    const written = () => {
+      expect(saveFor).toHaveBeenCalledTimes(1);
+      return (saveFor.mock.calls[0] as unknown as [string, ConquestState])[1];
+    };
+    const battles = (s: ConquestState) =>
+      s.history.filter((h) => h.nodeId === "ironcoast");
+
+    it("writes the same battle on the next press, once and with one turn", async () => {
+      const result = await winUnwritten();
+      const counted = store.state as ConquestState;
+      await act(() => result.current.recordVictory());
+      expect(result.current.phase).toBe("victory");
+      expect(result.current.error).toBeNull();
+      expect(written()).toEqual(counted);
+      expect(battles(counted)).toHaveLength(1);
+      expect(counted.owners.ironcoast).toBe("west");
+    });
+
+    it("keeps what the player did in between", async () => {
+      const result = await winUnwritten();
+      const later = advanceTurn(galaxy, store.state as ConquestState);
+      store.state = later;
+      expect(battles(later)).toHaveLength(1);
+      await act(() => result.current.recordVictory());
+      expect(written()).toEqual(later);
+    });
+
+    it("counts the battle when the store never took it", async () => {
+      saveFor.mockRejectedValueOnce(new Error("still loading"));
+      const { result } = mount();
+      await act(() => result.current.start());
+      saveFor.mockClear();
+      store.state = { ...freshState(), turn: 9 };
+      await act(() => result.current.recordVictory());
+      expect(written().turn).toBe(10);
+      expect(battles(written())).toHaveLength(1);
+    });
   });
 
   it("does not bring back a conquest that was given up during the battle", async () => {

@@ -235,6 +235,39 @@ describe("a fight at a scenario location on a Warpath run", () => {
     );
   });
 
+  it("writes the same battle on the next press when it could not be written", async () => {
+    for (const more of [0, 70]) {
+      const { result, run, node, onResolved } = mount();
+      onResolved.mockImplementationOnce(async (next) => {
+        unitData.saved = next;
+        throw new Error("disk full");
+      });
+      await act(() => result.current.start());
+      expect(result.current.phase).toBe("result");
+      expect(result.current.error).toContain("disk full");
+      const counted = unitData.saved as RogueliteRun;
+      expect(counted.history).toHaveLength(run.history.length + 1);
+
+      // The player can have gone on with the run before the next press.
+      const now = {
+        ...counted,
+        progress: {
+          ...counted.progress,
+          salvage: counted.progress.salvage + more,
+        },
+      };
+      unitData.saved = now;
+      onResolved.mockClear();
+      await act(() => result.current.recordVictory());
+      expect(result.current.phase).toBe("victory");
+      expect(result.current.error).toBeNull();
+      expect(onResolved).toHaveBeenCalledTimes(1);
+      expect(onResolved.mock.calls[0][0]).toEqual(now);
+      expect(now.progress.visited).toContain(node.id);
+      cleanup();
+    }
+  });
+
   it("changes nothing when the run was abandoned or moved on during the battle", async () => {
     for (const abandoned of [true, false]) {
       const { result, run, node, onResolved } = mount();
