@@ -89,6 +89,33 @@ export const SIMPLIFY_TOLERANCE = 1;
 /** Half coverage: an anti-aliased pixel belongs to the shape that fills most of it. */
 const ALPHA_PAINTED = 128;
 
+/** The steps one speck counts for in a pass, beside the pass over the image. */
+const SPECK_WORK = 20;
+
+/** The steps one distance counts for when an outline is simplified. */
+const DISTANCE_WORK = 2;
+
+/** The steps one point of an outline counts for, because the page draws it. */
+const POINT_WORK = 500;
+
+/**
+ * The most steps a trace may take, where a step is roughly one look at a pixel.
+ * Counting steps gives the same answer on every machine, which a time would
+ * not. A plain map takes none, whatever its size.
+ *
+ * Drawn maps with 160 wavy provinces were measured at 4096 by 4096 pixels: 39
+ * million steps with soft edges, and 127 million with every border roughened by
+ * 3 pixels. The limit at that size is 368 million. A million steps took 7 to 15
+ * milliseconds on an Apple laptop.
+ */
+const workLimit = (pixels: number) => 200_000_000 + 10 * pixels;
+
+/**
+ * The most unlisted areas reported. An image with more of them than this has
+ * the wrong colours all over, and the page lists each one.
+ */
+export const MAX_UNLISTED = 1000;
+
 const UNPAINTED = -1;
 const UNKNOWN = -2;
 
@@ -107,8 +134,32 @@ function colorDistance(a: number, b: number): number {
   return dr * dr + dg * dg + db * db;
 }
 
-/** Trace a province image. See the constants above for what it forgives. */
-export function traceProvinces(input: TraceInput): TracedMap {
+/** An image takes more work to trace than {@link workLimit} allows. */
+export class TraceLimitError extends Error {}
+
+/** Adds up the work of one trace, and stops it at the limit. */
+class Work {
+  private left: number;
+  constructor(limit: number) {
+    this.left = limit;
+  }
+  spend(steps: number): void {
+    this.left -= steps;
+    if (this.left < 0) {
+      throw new TraceLimitError("the province image has too much fine detail");
+    }
+  }
+}
+
+/**
+ * Trace a province image. See the constants above for what it forgives. Throws
+ * a {@link TraceLimitError} when that takes more than `limit` steps.
+ */
+export function traceProvinces(
+  input: TraceInput,
+  limit = workLimit(input.image.width * input.image.height),
+): TracedMap {
+  const work = new Work(limit);
   const { data, width: w, height: h } = input.image;
   const n = w * h;
   const colorKeys = input.colors.map(rgbKey);
@@ -182,11 +233,13 @@ export function traceProvinces(input: TraceInput): TracedMap {
   const stack: number[] = [];
   for (const start of unknown) {
     if (labels[start] !== UNKNOWN) continue;
-    unlisted.push({
-      color: hexOf(rgbAt(start)),
-      x: start % w,
-      y: Math.floor(start / w),
-    });
+    if (unlisted.length < MAX_UNLISTED) {
+      unlisted.push({
+        color: hexOf(rgbAt(start)),
+        x: start % w,
+        y: Math.floor(start / w),
+      });
+    }
     labels[start] = UNPAINTED;
     stack.push(start);
     while (stack.length > 0) {
@@ -206,11 +259,17 @@ export function traceProvinces(input: TraceInput): TracedMap {
 
   // 4. Split each province into connected pieces and absorb the specks. An
   // absorbed speck can leave a new one behind, so repeat until none is left.
-  // Every pass removes at least one piece, so it ends.
+  // Specks that touch each other can trade labels and leave as many pieces as
+  // before. The rest are then settled together from the pieces that stay.
+  // Settling them that way from the start would change the borders of maps
+  // people already have.
   const piece = new Int32Array(n);
-  let pieces: { label: number; pixels: number; first: number }[] = [];
+  const order = new Int32Array(n);
+  const tools = speckTools(labels, piece, order, w, h);
+  let pieces: Piece[] = [];
+  let piecesBefore = -1;
   for (;;) {
-    pieces = labelPieces(labels, piece, w, h);
+    pieces = labelPieces(labels, piece, order, w, h);
     const largest = new Map<number, number>();
     pieces.forEach((p, id) => {
       const best = largest.get(p.label);
@@ -218,14 +277,17 @@ export function traceProvinces(input: TraceInput): TracedMap {
         largest.set(p.label, id);
       }
     });
-    const specks = new Set<number>();
+    const specks: number[] = [];
     pieces.forEach((p, id) => {
       if (p.pixels < SPECK_PIXELS && largest.get(p.label) !== id) {
-        specks.add(id);
+        specks.push(id);
       }
     });
-    if (specks.size === 0) break;
-    absorbSpecks(labels, piece, w, h, specks);
+    if (specks.length === 0) break;
+    work.spend(n + specks.length * SPECK_WORK);
+    if (pieces.length === piecesBefore) tools.flood(pieces, specks);
+    else tools.absorb(pieces, specks);
+    piecesBefore = pieces.length;
   }
 
   // 5. Neighbours: two provinces that share a pixel edge.
@@ -258,7 +320,7 @@ export function traceProvinces(input: TraceInput): TracedMap {
     ids.sort((a, b) => pieces[b].pixels - pieces[a].pixels || a - b);
     return {
       pieces: ids.map((id) =>
-        tracePiece(labels, piece, id, pieces[id].first, w, h),
+        tracePiece(labels, piece, id, pieces[id].first, w, h, work),
       ),
       anchor: anchors[ids[0]],
       pixels: ids.reduce((sum, id) => sum + pieces[id].pixels, 0),
@@ -268,32 +330,54 @@ export function traceProvinces(input: TraceInput): TracedMap {
   return { width: w, height: h, provinces, borders, unlisted };
 }
 
+/** One connected area of a province. */
+interface Piece {
+  label: number;
+  pixels: number;
+  /** Its first pixel in reading order. */
+  first: number;
+  /** Where its pixels start in the list of all of them. */
+  at: number;
+}
+
+/** {@link traceProvinces}, or null for an image that takes too much work. */
+export function traceWithinLimit(input: TraceInput): TracedMap | null {
+  try {
+    return traceProvinces(input);
+  } catch (e) {
+    if (e instanceof TraceLimitError) return null;
+    throw e;
+  }
+}
+
 /**
  * Number the connected pieces of each province into `piece` (-1 where
  * unpainted). Pixels connect through their 4 edges, not their corners, so two
  * areas that only meet corner to corner are separate pieces and do not count
- * as touching.
+ * as touching. `order` gets the pixels of each piece, one piece after another.
  */
 function labelPieces(
   labels: Int32Array,
   piece: Int32Array,
+  order: Int32Array,
   w: number,
   h: number,
-): { label: number; pixels: number; first: number }[] {
+): Piece[] {
   const n = w * h;
   piece.fill(-1);
-  const pieces: { label: number; pixels: number; first: number }[] = [];
+  const pieces: Piece[] = [];
   const stack: number[] = [];
+  let placed = 0;
   for (let start = 0; start < n; start++) {
     const label = labels[start];
     if (label < 0 || piece[start] !== -1) continue;
     const id = pieces.length;
-    let pixels = 0;
+    const at = placed;
     piece[start] = id;
     stack.push(start);
     while (stack.length > 0) {
       const i = stack.pop() as number;
-      pixels++;
+      order[placed++] = i;
       const x = i % w;
       const visit = (j: number) => {
         if (labels[j] !== label || piece[j] !== -1) return;
@@ -305,52 +389,120 @@ function labelPieces(
       if (x < w - 1) visit(i + 1);
       if (i < n - w) visit(i + w);
     }
-    pieces.push({ label, pixels, first: start });
+    pieces.push({ label, pixels: placed - at, first: start, at });
   }
   return pieces;
 }
 
-/** Give each speck to the label it shares the most edges with. */
-function absorbSpecks(
+/**
+ * Settles specks. It is made once a trace and reuses its lists, because an
+ * image can hold a speck for every few pixels.
+ */
+function speckTools(
   labels: Int32Array,
   piece: Int32Array,
+  order: Int32Array,
   w: number,
   h: number,
-  specks: Set<number>,
-): void {
+) {
   const n = w * h;
-  const votes = new Map<number, Map<number, number>>();
-  for (let i = 0; i < n; i++) {
-    const id = piece[i];
-    if (!specks.has(id)) continue;
-    const tally = votes.get(id) ?? new Map<number, number>();
-    votes.set(id, tally);
-    const x = i % w;
-    const vote = (j: number) => {
-      if (piece[j] === id) return;
-      tally.set(labels[j], (tally.get(labels[j]) ?? 0) + 1);
-    };
-    if (i >= w) vote(i - w);
-    if (x > 0) vote(i - 1);
-    if (x < w - 1) vote(i + 1);
-    if (i < n - w) vote(i + w);
-  }
-  const winner = new Map<number, number>();
-  for (const [id, tally] of votes) {
+  // A speck has under SPECK_PIXELS pixels, with up to 4 neighbours each.
+  const seen = new Int32Array(SPECK_PIXELS * 4);
+  const votes = new Int32Array(SPECK_PIXELS * 4);
+
+  /** Call `visit` for every pixel beside a piece that is not part of it. */
+  const around = (p: Piece, visit: (j: number) => void) => {
+    const id = piece[order[p.at]];
+    for (let k = p.at; k < p.at + p.pixels; k++) {
+      const i = order[k];
+      const x = i % w;
+      if (i >= w && piece[i - w] !== id) visit(i - w);
+      if (x > 0 && piece[i - 1] !== id) visit(i - 1);
+      if (x < w - 1 && piece[i + 1] !== id) visit(i + 1);
+      if (i < n - w && piece[i + w] !== id) visit(i + w);
+    }
+  };
+
+  /**
+   * The label a speck shares the most edges with, the lowest one on a tie. A
+   * piece marked in `ignore` has no vote.
+   */
+  const mostEdges = (p: Piece, ignore?: Uint8Array): number => {
+    let count = 0;
+    around(p, (j) => {
+      if (ignore && piece[j] >= 0 && ignore[piece[j]] === 1) return;
+      const label = labels[j];
+      let k = 0;
+      while (k < count && seen[k] !== label) k++;
+      if (k === count) {
+        seen[k] = label;
+        votes[k] = 0;
+        count++;
+      }
+      votes[k]++;
+    });
     let best = UNPAINTED;
     let bestVotes = 0;
-    for (const [label, v] of tally) {
-      if (v > bestVotes || (v === bestVotes && label < best)) {
-        best = label;
-        bestVotes = v;
+    for (let k = 0; k < count; k++) {
+      if (votes[k] > bestVotes || (votes[k] === bestVotes && seen[k] < best)) {
+        best = seen[k];
+        bestVotes = votes[k];
       }
     }
-    winner.set(id, best);
-  }
-  for (let i = 0; i < n; i++) {
-    const to = winner.get(piece[i]);
-    if (to !== undefined) labels[i] = to;
-  }
+    return best;
+  };
+
+  const give = (p: Piece, label: number) => {
+    for (let k = p.at; k < p.at + p.pixels; k++) labels[order[k]] = label;
+  };
+
+  return {
+    /** Give each speck to the label it shares the most edges with, all at once. */
+    absorb(pieces: Piece[], specks: number[]): void {
+      const winners = specks.map((id) => mostEdges(pieces[id]));
+      specks.forEach((id, k) => {
+        give(pieces[id], winners[k]);
+      });
+    },
+
+    /**
+     * Settle every speck in one go. The specks beside something that stays join
+     * it, by the most edges, then the specks beside those, and so on inwards.
+     */
+    flood(pieces: Piece[], specks: number[]): void {
+      /** 1 for a speck that has no owner yet. */
+      const unsettled = new Uint8Array(pieces.length);
+      for (const id of specks) unsettled[id] = 1;
+      const queued = new Uint8Array(pieces.length);
+      let edge = specks.filter((id) => {
+        let meets = false;
+        around(pieces[id], (j) => {
+          if (piece[j] < 0 || unsettled[piece[j]] === 0) meets = true;
+        });
+        return meets;
+      });
+      for (const id of edge) queued[id] = 1;
+      while (edge.length > 0) {
+        const winners = edge.map((id) => mostEdges(pieces[id], unsettled));
+        edge.forEach((id, k) => {
+          give(pieces[id], winners[k]);
+          unsettled[id] = 0;
+        });
+        const next: number[] = [];
+        for (const id of edge) {
+          around(pieces[id], (j) => {
+            const other = piece[j];
+            if (other < 0 || unsettled[other] === 0 || queued[other] === 1) {
+              return;
+            }
+            queued[other] = 1;
+            next.push(other);
+          });
+        }
+        edge = next;
+      }
+    },
+  };
 }
 
 /**
@@ -464,6 +616,7 @@ function tracePiece(
   first: number,
   w: number,
   h: number,
+  work: Work,
 ): [number, number][] {
   const inside = (x: number, y: number) =>
     x >= 0 && y >= 0 && x < w && y < h && piece[y * w + x] === id;
@@ -509,10 +662,11 @@ function tracePiece(
     y += DY[heading];
   } while (x !== startX || y !== startY || heading !== NORTH);
 
-  const simplified = simplifyRing(points, junction);
+  const simplified = simplifyRing(points, junction, work);
   // A sliver can simplify to a line. Keep its painted corners in that case.
   const ring =
     simplified.length >= 3 && ringArea(simplified) !== 0 ? simplified : points;
+  work.spend(ring.length * POINT_WORK);
   // Start every ring at its first point in reading order, so the same shape
   // always gives the same list.
   let top = 0;
@@ -543,6 +697,7 @@ function ringArea(ring: [number, number][]): number {
 function simplifyRing(
   points: [number, number][],
   junction: boolean[],
+  work: Work,
 ): [number, number][] {
   const count = points.length;
   if (count <= 3) return points;
@@ -563,7 +718,7 @@ function simplifyRing(
     const i = (start + step) % count;
     chain.push(points[i]);
     if (junction[i] || step === count) {
-      const simple = simplifyChain(chain);
+      const simple = simplifyChain(chain, work);
       // The last point of a chain is the first of the next.
       for (let k = 0; k < simple.length - 1; k++) out.push(simple[k]);
       chain = [points[i]];
@@ -573,7 +728,10 @@ function simplifyRing(
 }
 
 /** Simplify an open run of points, keeping both ends. */
-function simplifyChain(chain: [number, number][]): [number, number][] {
+function simplifyChain(
+  chain: [number, number][],
+  work: Work,
+): [number, number][] {
   if (chain.length <= 2) return chain;
   const a = chain[0];
   const b = chain[chain.length - 1];
@@ -589,8 +747,8 @@ function simplifyChain(chain: [number, number][]): [number, number][] {
         far = i;
       }
     }
-    const head = simplifyChain(chain.slice(0, far + 1));
-    const tail = simplifyChain(chain.slice(far));
+    const head = simplifyChain(chain.slice(0, far + 1), work);
+    const tail = simplifyChain(chain.slice(far), work);
     return [...head, ...tail.slice(1)];
   }
   // Always work in the same direction, whichever way the walk came.
@@ -602,6 +760,7 @@ function simplifyChain(chain: [number, number][]): [number, number][] {
   const spans: [number, number][] = [[0, run.length - 1]];
   while (spans.length > 0) {
     const [from, to] = spans.pop() as [number, number];
+    work.spend((to - from) * DISTANCE_WORK);
     let far = -1;
     let farDistance = SIMPLIFY_TOLERANCE;
     for (let i = from + 1; i < to; i++) {

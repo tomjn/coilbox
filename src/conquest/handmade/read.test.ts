@@ -2,15 +2,21 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { linkKind, parseGalaxyJson } from "../model";
-import { memoryTraceCache, type TraceCache, traceCacheKey } from "./cache";
+import {
+  memoryTraceCache,
+  type TraceCache,
+  traceCached,
+  traceCacheKey,
+} from "./cache";
 import type { HandmadeMapError, HandmadeMapErrorCode } from "./errors";
-import type { MapManifest } from "./manifest";
+import { type MapManifest, parseManifest } from "./manifest";
 import { decodePng } from "./png.testhelper";
 import {
   type HandmadeMapInput,
   hasBlankBattle,
   readHandmadeMap,
   readHandmadeMapParts,
+  traceInputOf,
 } from "./read";
 import { pointInRing } from "./trace";
 
@@ -804,37 +810,44 @@ describe("caching", () => {
     return cache;
   }
 
-  it("traces a map once and serves the same document after that", () => {
+  const { manifest } = parseManifest(manifestText);
+  if (!manifest) throw new Error("the sample manifest does not parse");
+  const trace = (cache: TraceCache, text = manifestText, image = provinces) =>
+    traceCached(text, traceInputOf(manifest, image), cache);
+
+  it("traces a map once, and reads the same document from the trace", async () => {
     const cache = counting();
-    const first = readHandmadeMap(sample({ cache }));
-    const second = readHandmadeMap(sample({ cache }));
+    const traced = await trace(cache);
+    expect(await trace(cache)).toBe(traced);
     expect(cache.stored).toBe(1);
-    expect(second).toEqual(first);
+    expect(readHandmadeMap(sample({ traced }))).toEqual(
+      readHandmadeMap(sample()),
+    );
   });
 
-  it("traces again when the province image changes", () => {
+  it("traces again when the province image or the manifest changes", async () => {
     const cache = counting();
-    readHandmadeMap(sample({ cache }));
-    // One sea pixel in Eastcliff's colour: a speck, so the map still reads.
-    const result = readHandmadeMap(
-      sample({ cache, provinces: paintedOver(85, 46, 1, [0x4f, 0x9d, 0xa6]) }),
-    );
-    expect(result.ok).toBe(true);
-    expect(cache.stored).toBe(2);
+    await trace(cache);
+    const repainted = paintedOver(85, 46, 1, [0x4f, 0x9d, 0xa6]);
+    await trace(cache, manifestText, repainted);
+    await trace(cache, `${manifestText} `);
+    expect(cache.stored).toBe(3);
   });
 
-  it("traces again when the manifest changes", () => {
-    const cache = counting();
-    readHandmadeMap(sample({ cache }));
-    readHandmadeMap(
-      sample({
-        cache,
-        manifest: manifestWith((m) => {
-          m.title = "Two Shores, second edition";
-        }),
-      }),
-    );
-    expect(cache.stored).toBe(2);
+  it("refuses a map whose image has too much detail, by the image's name", () => {
+    const result = readHandmadeMap(sample({ traced: null }));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors).toEqual([
+      {
+        code: "image-too-detailed",
+        file: "provinces.png",
+        message: expect.stringContaining("too many small pieces"),
+      },
+    ]);
+    const parts = readHandmadeMapParts(sample({ traced: null }));
+    expect(parts.manifest?.id).toBe("sample-two-shores");
+    expect(parts.nodes).toEqual([]);
   });
 
   it("keys on the manifest text and every pixel", () => {

@@ -45362,6 +45362,10 @@ msgstr ""
 msgid "The battle is still open"
 msgstr ""
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
+
 #: src/multiplayer/battle/tweakDelivery.ts
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
 msgstr ""
@@ -47023,6 +47027,10 @@ msgstr ""
 msgid "The map could not be read."
 msgstr ""
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
+msgstr ""
+
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
 msgstr ""
@@ -47667,6 +47675,10 @@ msgstr ""
 
 #: src/conquest/handmade/read.ts
 msgid "The province {who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in {MANIFEST_FILE}, or paint it so it touches a neighbour."
+msgstr ""
+
+#: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
 msgstr ""
 
 #: src/conquest/handmade/read.ts
@@ -49072,6 +49084,10 @@ msgstr ""
 msgid "This compound part was made by a newer version of coilbox."
 msgstr ""
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
 msgstr ""
@@ -50384,6 +50400,10 @@ msgstr ""
 
 #: src/runlite/pages/components/RunContentNotice.tsx
 msgid "this warpath"
+msgstr ""
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
 msgstr ""
 
 #: src/runlite/pages/RunPage.tsx

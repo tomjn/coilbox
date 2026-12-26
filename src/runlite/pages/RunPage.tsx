@@ -46,7 +46,7 @@ import { isBattleNode, type RunNode, type RunNodeType } from "../model";
 import { hullLoss, isResolved, nextChoices, salvageReward } from "../progress";
 import { RunMapView } from "../RunMapView";
 import { runGameNotice } from "../runContent";
-import { useRun } from "../runs";
+import { getCachedRun, useRun } from "../runs";
 import { reachableFromAll, startSetFor } from "../unitLimit";
 import { useAwardFinishedRuns } from "../useAwardFinishedRuns";
 import { ArsenalOverlay } from "./components/ArsenalOverlay";
@@ -272,11 +272,14 @@ export default function RunPage() {
   };
   // Put an encounter standing in for a challenge's map back on that map, once
   // this install has it (issue #1834). Nothing to save when the node is not
-  // standing in for anything, which is what the identity check reads.
+  // standing in for anything, which is what the identity check reads. The run is
+  // read when the save happens, because a download can end after more battles, or
+  // after the run was abandoned.
   const restoreMap = async (nodeId: string) => {
-    if (!run) return;
-    const next = restoreChallengeMap(run, nodeId);
-    if (next !== run) await save(next);
+    const saved = runId && getCachedRun(runId);
+    if (!saved) return;
+    const next = restoreChallengeMap(saved, nodeId);
+    if (next !== saved) await save(next);
   };
   // Fire a one-shot win burst on a node, then clear so it can replay next win.
   const celebrate = (id: string) => {
@@ -656,6 +659,7 @@ function InspectPanel({
               <div className="mt-1 text-sm">
                 <span className="block truncate">{node.battle.mapName}</span>
                 <SubstitutedMapNote
+                  key={node.id}
                   original={node.battle.mapSubstitutedFrom}
                   className="mt-0.5"
                   onRestore={() => onRestoreMap(node.id)}

@@ -1,17 +1,35 @@
-import type { ProvincePixels, TracedMap } from "./trace";
+import { traceOffThread } from "../landJobs";
+import type { ProvincePixels, TracedMap, TraceInput } from "./trace";
+
+/** What tracing an image gave. Null for one with too much detail to trace. */
+export type TraceResult = TracedMap | null;
 
 /**
  * Where traced maps are kept so a map is traced once. The value is plain JSON
  * and holds no URLs, so a later store can write it to disk as it is.
  */
 export interface TraceCache {
-  get(key: string): TracedMap | undefined;
-  set(key: string, value: TracedMap): void;
+  get(key: string): TraceResult | undefined;
+  set(key: string, value: TraceResult): void;
+}
+
+/** Trace an image off the main thread, unless `cache` has it already. */
+export async function traceCached(
+  manifest: string,
+  input: TraceInput,
+  cache: TraceCache,
+): Promise<TraceResult> {
+  const key = traceCacheKey(manifest, input.image);
+  const kept = cache.get(key);
+  if (kept !== undefined) return kept;
+  const traced = await traceOffThread(input);
+  cache.set(key, traced);
+  return traced;
 }
 
 /** A cache that lasts as long as the app is open. */
 export function memoryTraceCache(): TraceCache {
-  const entries = new Map<string, TracedMap>();
+  const entries = new Map<string, TraceResult>();
   return {
     get: (key) => entries.get(key),
     set: (key, value) => {
@@ -25,7 +43,7 @@ export function memoryTraceCache(): TraceCache {
  * again after each change, and only the newest trace is any use to it.
  */
 export function latestTraceCache(): TraceCache {
-  let last: { key: string; value: TracedMap } | undefined;
+  let last: { key: string; value: TraceResult } | undefined;
   return {
     get: (key) => (last?.key === key ? last.value : undefined),
     set: (key, value) => {

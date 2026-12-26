@@ -120,6 +120,16 @@ describe("applyBattleOutcome", () => {
     expect(lost.owners.e).toBe("e");
   });
 
+  it("defence victory takes the node back when the incursion ran out meanwhile", () => {
+    const g = galaxy();
+    const base = fresh(g);
+    base.owners.a = "e";
+    const won = applyBattleOutcome(g, base, "a", "defend", "victory", "t1");
+    expect(won.owners.a).toBe("p");
+    const lost = applyBattleOutcome(g, base, "a", "defend", "defeat", "t1");
+    expect(lost.owners.a).toBe("e");
+  });
+
   it("defending one incursion leaves others standing", () => {
     const g = galaxy();
     const base = fresh(g);

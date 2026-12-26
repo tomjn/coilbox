@@ -21,7 +21,6 @@ import type {
   NodeScenario,
 } from "../model";
 import { MIN_DIFFICULTY, NEUTRAL } from "../model";
-import { type TraceCache, traceCacheKey } from "./cache";
 import type { HandmadeMapError } from "./errors";
 import { handmadeMapFingerprint } from "./fingerprint";
 import {
@@ -33,7 +32,12 @@ import {
   type ResolvedManifest,
   unpaintedRegionsMessage,
 } from "./manifest";
-import { type ProvincePixels, type TracedMap, traceProvinces } from "./trace";
+import {
+  type ProvincePixels,
+  type TracedMap,
+  type TraceInput,
+  traceWithinLimit,
+} from "./trace";
 
 /**
  * What a location's battle holds when the author left it out: an empty map
@@ -91,8 +95,12 @@ export interface HandmadeMapInput {
    * that is in the folder but could not be read is left out.
    */
   scenarios?: Record<string, string>;
-  /** Keeps traced maps between reads. Without one, every read traces. */
-  cache?: TraceCache;
+  /**
+   * The province image as already traced from {@link traceInputOf}, or null when
+   * it has too much detail to trace. Without it the reader traces here, which
+   * holds up the page.
+   */
+  traced?: TracedMap | null;
   /** The `createdAt` and `updatedAt` of the document. Defaults to empty. */
   now?: string;
 }
@@ -159,6 +167,18 @@ const nothingRead = () => ({
   blockedBorders: [],
   pictureUrl: "",
 });
+
+/** What the tracer needs to trace the province image of `manifest`. */
+export function traceInputOf(
+  manifest: ResolvedManifest,
+  image: ProvincePixels,
+): TraceInput {
+  return {
+    image,
+    colors: manifest.provinces.map((p) => p.color),
+    background: manifest.background,
+  };
+}
 
 function readParts(input: HandmadeMapInput): ReadParts {
   const { manifest, errors, warnings = [] } = parseManifest(input.manifest);
@@ -254,16 +274,20 @@ function readParts(input: HandmadeMapInput): ReadParts {
   let traceTrusted = !errors.some((e) => e.code === "unknown-location");
   let traced: TracedMap | undefined;
   if (land) {
-    const key = input.cache ? traceCacheKey(input.manifest, land.image) : "";
-    traced = input.cache?.get(key);
-    if (!traced) {
-      traced = traceProvinces({
-        image: land.image,
-        colors: manifest.provinces.map((p) => p.color),
-        background: manifest.background,
+    const result =
+      input.traced === undefined
+        ? traceWithinLimit(traceInputOf(manifest, land.image))
+        : input.traced;
+    if (!result) {
+      const { provinces: file = "" } = landFiles(manifest);
+      errors.push({
+        code: "image-too-detailed",
+        file,
+        message: t`The province image "${file}" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge.`,
       });
-      input.cache?.set(key, traced);
+      return { manifest, errors, warnings, ...nothingRead() };
     }
+    traced = result;
     for (const region of traced.unlisted) {
       traceTrusted = false;
       const { color, x, y } = region;

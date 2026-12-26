@@ -70,6 +70,8 @@ A separate piece of a province smaller than 9 pixels is treated as a slip. The r
 
 The largest piece of a province is always kept, however small. A province that is one tiny island still reads.
 
+The reader refuses an image that has so many small pieces or ragged edges that it would take too long to read. The limit counts work and not time, so a map that opens on your machine opens on every machine. A drawn map is far below it: one of 4096 by 4096 pixels with 160 provinces and every border roughened by 3 pixels used about a third. The limit is `workLimit` in `src/conquest/handmade/trace.ts`.
+
 ### A province in two pieces
 
 A province can be painted in more than one piece, such as a mainland and an island. Paint every piece in the same colour.
@@ -796,7 +798,8 @@ Each of these follows `map.json:` and the key. A province or point location is n
 | `map.json names the heightmap "FILE", but the folder has no file with that name.` | The file in `files.heightmap` is not in the folder. | Check the file name, or remove `heightmap` from `files`. |
 | `"FILE" could not be opened as an image. Save it again as a PNG.` | The province image, the map picture or the heightmap is not an image coilbox can open. | Save it again as a PNG. |
 | `The province image "FILE" is W by H pixels and the map picture "FILE" is W by H. They must be the same size.` | The two images differ in size. | Resize one to match the other. Turn smoothing off when you resize the province image. |
-| `The province image has the colour COLOUR at pixel X, Y (counted from the top left), but map.json lists no province with that colour. Add a province for it, or repaint the area.` | A patch of a colour that no province lists. The pixel is inside the patch. Each separate patch is reported once. | Go to that pixel in your image editor. Repaint the patch, or add a province with that colour. |
+| `The province image has the colour COLOUR at pixel X, Y (counted from the top left), but map.json lists no province with that colour. Add a province for it, or repaint the area.` | A patch of a colour that no province lists. The pixel is inside the patch. Each separate patch is reported once, up to 1000 patches. | Go to that pixel in your image editor. Repaint the patch, or add a province with that colour. |
+| `The province image "FILE" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge.` | The image takes more work to read than the limit. See [Stray pixels](#stray-pixels). | Paint over the small pieces, or draw the borders with a harder brush. |
 | `The province "NAME" (COLOUR) is listed in map.json, but its colour is not painted anywhere on the province image. Check the colour matches exactly.` | No pixel has that province's colour. | Pick the colour from the image and copy its value into `map.json`. |
 | `map.json blocks the border between "NAME" (COLOUR) and "NAME" (COLOUR), but they do not touch on the province image.` | A blocked border is listed between two provinces that are not neighbours. A point location is shown by its name alone. | Remove the pair, or repaint so the two provinces share an edge. |
 | `The province "NAME" (COLOUR) cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in map.json, or paint it so it touches a neighbour.` | The province has no link to any other location. | Add a crossing or a road, or repaint it. |

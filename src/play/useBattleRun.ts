@@ -124,6 +124,13 @@ export interface UseBattleRunOptions<TResolved> {
   resolveOutcome: (outcome: "victory" | "defeat") => TResolved;
   /** Persist the resolved state. */
   persist: (next: TResolved) => Promise<void>;
+  /**
+   * The game as the store has it now, when that holds the battle `failed`
+   * resolved, and undefined when it does not. `failed` is a result whose write
+   * failed. The store shows a result before it is written, so trying again must
+   * write what the store has and not count the battle twice.
+   */
+  storedWith: (failed: TResolved) => TResolved | undefined;
   /** Provenance to attach to a freshly-detected replay. */
   provenance: ReplayProvenance;
   /**
@@ -176,6 +183,7 @@ export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
     snapshot: buildSnapshot,
     resolveOutcome,
     persist,
+    storedWith,
     provenance,
     scenario,
     scenarioDifficulty,
@@ -196,6 +204,12 @@ export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
   // The state as it was after the battle resolved (for the result screens,
   // since the caller's own domain state refreshes underneath once saved).
   const [resolved, setResolved] = useState<TResolved | null>(null);
+  // The result whose write failed, until a write of it works.
+  const failed = useRef<{
+    next: TResolved;
+    outcome: "victory" | "defeat";
+    auto: boolean;
+  } | null>(null);
   // The exact draft last launched, so saving a preset from the *outcome*
   // screen captures the fight as fought rather than a fresh (already
   // advanced) `snapshot()`.
@@ -306,11 +320,19 @@ export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
       setSaving(true);
       setError(null);
       try {
-        const next = resolveOutcome(outcome);
-        await persist(next);
-        setResolved(next);
-        setAutoDetected(auto);
-        setPhase(outcome);
+        const before = failed.current;
+        const stored = before ? storedWith(before.next) : undefined;
+        // A battle the store holds is only written again, as it was counted.
+        const result =
+          before && stored !== undefined
+            ? { ...before, next: stored }
+            : { next: resolveOutcome(outcome), outcome, auto };
+        failed.current = result;
+        await persist(result.next);
+        failed.current = null;
+        setResolved(result.next);
+        setAutoDetected(result.auto);
+        setPhase(result.outcome);
       } catch (e) {
         setError(describeError(e));
         // Never strand the player on "checking": fall back to the manual
@@ -320,7 +342,7 @@ export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
         setSaving(false);
       }
     },
-    [hasDomainState, resolveOutcome, persist],
+    [hasDomainState, resolveOutcome, persist, storedWith],
   );
 
   const snapshot = useCallback((): SkirmishDraft | null => {
@@ -449,6 +471,7 @@ export function useBattleRun<TResolved>(opts: UseBattleRunOptions<TResolved>) {
     }
     setError(null);
     setLeftOut([]);
+    failed.current = null;
     // Snapshot the replays that exist before the engine runs. A failure here
     // only disables detection, never the launch.
     let beforePaths: Set<string> | null = null;
