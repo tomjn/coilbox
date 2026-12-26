@@ -37,6 +37,7 @@ import {
 } from "../multiplayer/battles/HostBattleForm";
 import { HostCompatChoice } from "../multiplayer/battles/HostCompatChoice";
 import { hostEngineVersion } from "../multiplayer/battles/hostEngineVersion";
+import { MaxPlayersInput } from "../multiplayer/battles/MaxPlayersInput";
 import { leaveAndLabel } from "../multiplayer/battles/oneBattle";
 import { useHostCompat } from "../multiplayer/battles/useHostCompat";
 import {
@@ -417,17 +418,7 @@ export function HostRoomForm({
           <span className="font-medium">
             <Trans>Max players</Trans>
           </span>
-          <Input
-            type="number"
-            min={2}
-            max={32}
-            value={maxPlayers}
-            onChange={(e) =>
-              setMaxPlayers(
-                Math.max(2, Math.min(32, Number(e.target.value) || 2)),
-              )
-            }
-          />
+          <MaxPlayersInput value={maxPlayers} onChange={setMaxPlayers} />
         </label>
         {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the control (implicit label association) */}
         <label className="flex flex-1 flex-col gap-1 text-sm">
