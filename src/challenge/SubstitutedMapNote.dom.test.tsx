@@ -92,7 +92,10 @@ const wrapper = ({ children }: { children: ReactNode }) => (
   <DownloadQueueProvider>{children}</DownloadQueueProvider>
 );
 
-const renderNote = (original: string | undefined, onRestore = () => {}) =>
+const renderNote = (
+  original: string | undefined,
+  onRestore: () => void | Promise<void> = () => {},
+) =>
   render(<SubstitutedMapNote original={original} onRestore={onRestore} />, {
     wrapper,
   });
@@ -187,6 +190,43 @@ describe("going back to the map the challenge named", () => {
     button.click();
 
     await waitFor(() => expect(onRestore).toHaveBeenCalledTimes(1));
+  });
+
+  it("gives the reason when the swap fails, and offers it again", async () => {
+    scan.data = { maps: [{ name: "Nowhere Atoll" }] };
+    const onRestore = vi.fn().mockRejectedValue(new Error("disk full"));
+    renderNote("Nowhere Atoll", onRestore);
+
+    const button = await screen.findByRole("button", {
+      name: /Use Nowhere Atoll/,
+    });
+    button.click();
+    await screen.findByText(/disk full/);
+    await waitFor(() =>
+      expect((button as HTMLButtonElement).disabled).toBe(false),
+    );
+
+    onRestore.mockResolvedValue(undefined);
+    button.click();
+    await waitFor(() => expect(screen.queryByText(/disk full/)).toBeNull());
+    expect(onRestore).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the reason when the stand-in is already gone from the screen", async () => {
+    scan.data = { maps: [{ name: "Nowhere Atoll" }] };
+    // A saved run shows its new map before the write to disk has ended.
+    let fail = (_: Error) => {};
+    const onRestore = () =>
+      new Promise<void>((_, reject) => {
+        fail = reject;
+      });
+    const view = renderNote("Nowhere Atoll", onRestore);
+    (await screen.findByRole("button", { name: /Use Nowhere Atoll/ })).click();
+    view.rerender(
+      <SubstitutedMapNote original={undefined} onRestore={onRestore} />,
+    );
+    fail(new Error("disk full"));
+    await screen.findByText(/disk full/);
   });
 
   it("takes the swap as asked for when the download started here", async () => {

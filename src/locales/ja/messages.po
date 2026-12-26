@@ -54373,6 +54373,10 @@ msgstr "試合はなくなりました"
 msgid "The battle is still open"
 msgstr "試合はまだ開いています"
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
+
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
@@ -56340,6 +56344,10 @@ msgstr "マップを読み取れなかったため、スタートを配置でき
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The map could not be read."
+msgstr ""
+
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
 msgstr ""
 
 #: src/runlite/setup/WarpathSetupFields.tsx

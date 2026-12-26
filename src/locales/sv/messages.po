@@ -54403,6 +54403,10 @@ msgstr "Striden är borta"
 msgid "The battle is still open"
 msgstr "Striden är fortfarande öppen"
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
+
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
@@ -56370,6 +56374,10 @@ msgstr "Kartan kunde inte läsas, så dess starter kan inte placeras."
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The map could not be read."
+msgstr ""
+
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
 msgstr ""
 
 #: src/runlite/setup/WarpathSetupFields.tsx

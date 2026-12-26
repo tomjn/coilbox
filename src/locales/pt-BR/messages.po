@@ -54403,6 +54403,10 @@ msgstr "A sala não existe mais"
 msgid "The battle is still open"
 msgstr "A sala continua aberta"
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
+
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
@@ -56370,6 +56374,10 @@ msgstr "Não foi possível ler o mapa, então os inícios dele não podem ser po
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The map could not be read."
+msgstr ""
+
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
 msgstr ""
 
 #: src/runlite/setup/WarpathSetupFields.tsx

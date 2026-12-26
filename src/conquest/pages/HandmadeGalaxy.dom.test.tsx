@@ -506,6 +506,14 @@ describe("a battle on a stand-in map, once the named map is installed", () => {
     expect(state.turn).toBe(4);
     expect(state.owners).toEqual(standIn().owners);
   });
+
+  it("gives the reason when that cannot be saved", async () => {
+    h.saveFor.mockRejectedValue(new Error("disk full"));
+    renderPage("?node=midvale");
+    fireEvent.click(screen.getByRole("button", { name: "Use Named" }));
+    await screen.findByText(/disk full/);
+    expect(h.conquestSave).not.toHaveBeenCalled();
+  });
 });
 
 describe("setting up a conquest from an imported challenge", () => {

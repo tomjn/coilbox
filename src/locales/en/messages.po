@@ -45359,6 +45359,10 @@ msgstr "The battle has gone"
 msgid "The battle is still open"
 msgstr "The battle is still open"
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr "The battle map could not be saved. {reason}"
+
 #: src/multiplayer/battle/tweakDelivery.ts
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
 msgstr "The battle never came back with {slotName}, after {seconds}s of waiting."
@@ -47023,6 +47027,10 @@ msgstr "The map could not be read, so its starts cannot be placed."
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The map could not be read."
 msgstr "The map could not be read."
+
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
+msgstr "The map could not be regenerated. {reason}"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."

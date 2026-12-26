@@ -2,9 +2,16 @@
 /**
  * The galaxy setup panel's Regenerate button when the scan has no lists (issue
  * #3430). It is disabled then, and on a failed scan the panel has to say why
- * rather than leave a dead button.
+ * rather than leave a dead button. It also has to say why when the new map
+ * cannot be saved (issue #6801).
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GalaxyDoc } from "../model";
@@ -17,6 +24,7 @@ const h = vi.hoisted(() => ({
     error: null as string | null,
     loading: false,
   },
+  conquestSave: vi.fn(),
 }));
 
 vi.mock("@picoframe/frame", async (orig) => ({
@@ -49,6 +57,18 @@ vi.mock("../../play/config", () => ({
       engineVersion: "1",
     },
   }),
+}));
+vi.mock("../bindings", async (orig) => ({
+  ...(await orig<typeof import("../bindings")>()),
+  conquestSave: h.conquestSave,
+}));
+vi.mock("../landJobs", async (orig) => ({
+  ...(await orig<typeof import("../landJobs")>()),
+  regenerateOffThread: async (galaxy: GalaxyDoc) => galaxy,
+}));
+vi.mock("../../operations/pictures", async (orig) => ({
+  ...(await orig<typeof import("../../operations/pictures")>()),
+  discardOperationPictures: async () => {},
 }));
 vi.mock("../conquests", () => ({
   refreshGalaxies: vi.fn(),
@@ -125,5 +145,25 @@ describe("RunSetupPanel Regenerate button", () => {
     const button = screen.getByRole("button", { name: /Regenerate map/ });
     expect((button as HTMLButtonElement).disabled).toBe(false);
     expect(screen.queryByText(/The scan failed/)).toBeNull();
+  });
+
+  it("gives the reason when the new map cannot be saved, until the next try", async () => {
+    h.scan = {
+      data: { maps: [{ name: "MapA" }], games: [], errors: [] },
+      error: null,
+      loading: false,
+    };
+    h.conquestSave.mockRejectedValueOnce(new Error(REASON));
+    renderPanel();
+    const button = screen.getByRole("button", { name: /Regenerate map/ });
+    fireEvent.click(button);
+    await screen.findByText(new RegExp(REASON));
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+
+    h.conquestSave.mockResolvedValue({});
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(screen.queryByText(new RegExp(REASON))).toBeNull(),
+    );
   });
 });

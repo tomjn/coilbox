@@ -54403,6 +54403,10 @@ msgstr "La battaglia non c’è più"
 msgid "The battle is still open"
 msgstr "La battaglia è ancora aperta"
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
+
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
@@ -56370,6 +56374,10 @@ msgstr "Impossibile leggere la mappa, quindi non si possono posizionare le sue p
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The map could not be read."
+msgstr ""
+
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
 msgstr ""
 
 #: src/runlite/setup/WarpathSetupFields.tsx

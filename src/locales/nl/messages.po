@@ -54403,6 +54403,10 @@ msgstr "Het gevecht is weg"
 msgid "The battle is still open"
 msgstr "Het gevecht is nog open"
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
+
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
@@ -56370,6 +56374,10 @@ msgstr "De kaart kon niet gelezen worden, dus de starts ervan kunnen niet geplaa
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "The map could not be read."
+msgstr ""
+
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
 msgstr ""
 
 #: src/runlite/setup/WarpathSetupFields.tsx

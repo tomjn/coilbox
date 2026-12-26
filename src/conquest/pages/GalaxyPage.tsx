@@ -1104,6 +1104,7 @@ function SelectionPanel({
           <dd className="min-w-0 text-right">
             <span className="block truncate">{node.battle.mapName}</span>
             <SubstitutedMapNote
+              key={node.id}
               original={node.battle.mapSubstitutedFrom}
               onRestore={() => onRestoreMap(node.id)}
             />
@@ -1239,10 +1240,12 @@ export function RunSetupPanel({
     galaxy.generated?.nodeCount !== undefined &&
     galaxy.generated?.factionCount !== undefined;
   const [regenBusy, setRegenBusy] = useState(false);
+  const [regenError, setRegenError] = useState<string | null>(null);
   const regenerate = async () => {
     const maps = eligible(scan.data?.maps ?? []);
     if (maps.length === 0) return;
     setRegenBusy(true);
+    setRegenError(null);
     try {
       const doc = await regenerateOffThread(
         galaxy,
@@ -1261,6 +1264,9 @@ export function RunSetupPanel({
       // new one once the new map is shown.
       await discardOperationPictures(`conquest:${doc.id}`);
       await refreshGalaxies();
+    } catch (e) {
+      const reason = describeError(e);
+      setRegenError(t`The map could not be regenerated. ${reason}`);
     } finally {
       setRegenBusy(false);
     }
@@ -1391,6 +1397,7 @@ export function RunSetupPanel({
           {regenBusy ? t`Regenerating…` : t`Regenerate map`}
         </Button>
       )}
+      {regenError && <ErrorBanner message={regenError} />}
       {canRegenerate && scanError && (
         <ScanFailed noun={t`maps`} reason={scanError} />
       )}

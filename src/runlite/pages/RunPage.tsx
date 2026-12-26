@@ -656,6 +656,7 @@ function InspectPanel({
               <div className="mt-1 text-sm">
                 <span className="block truncate">{node.battle.mapName}</span>
                 <SubstitutedMapNote
+                  key={node.id}
                   original={node.battle.mapSubstitutedFrom}
                   className="mt-0.5"
                   onRestore={() => onRestoreMap(node.id)}
