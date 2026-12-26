@@ -94,9 +94,11 @@ pub struct ActivePorts(Arc<Mutex<Option<Ports>>>);
 /// loopback. Nothing else happens here: the battle itself is opened by that
 /// client sending `OPENBATTLE`, exactly as it would to a real server.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn direct_start_room(
     active: State<'_, ActiveRoom>,
     host: String,
+    host_key: String,
     ip: Option<String>,
     public_address: Option<String>,
     port: Option<u16>,
@@ -112,6 +114,7 @@ async fn direct_start_room(
     }
     let options = RoomOptions {
         host,
+        host_key,
         // Passed through as the host gave it. `None` is the ordinary case and
         // means this machine's address on the network it is actually on, worked
         // out by the room and re-read while the room runs, because a VPN or a

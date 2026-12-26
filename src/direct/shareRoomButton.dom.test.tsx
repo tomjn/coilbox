@@ -40,6 +40,7 @@ const room = (over: Partial<DirectRoomStatus> = {}): DirectRoomStatus => ({
   port: 8200,
   host: "alice",
   ip: "192.168.1.45",
+  hostKey: "key",
   approveJoins: false,
   advertise: true,
   peers: 1,

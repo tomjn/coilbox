@@ -13,7 +13,8 @@ import {
   useState,
 } from "react";
 import { describeError } from "@/i18n/uiError";
-import { directServer } from "../direct/room";
+import { directRoomStatus } from "../direct/bindings";
+import { directServer, LOOPBACK_HOST } from "../direct/room";
 import { lsGetCredential } from "../lobby-servers/bindings";
 import {
   allServers,
@@ -1714,10 +1715,19 @@ export function MultiplayerProvider({
             onEvent,
           });
         } else {
-          // A room has no accounts, so it accepts any password and there is none
-          // to look up. Everything after the handshake is identical.
+          // A room has no accounts, so there is no password to look up. The one
+          // name that needs something is the host's, in a room on this machine.
+          // Its key is read off the room on every connect, so a reconnect and a
+          // reloaded window have it too.
           let secret = "*";
-          if (!direct) {
+          if (direct) {
+            if (server.host === LOOPBACK_HOST) {
+              const { room } = await directRoomStatus({});
+              if (room?.host === username && room.port === server.port) {
+                secret = room.hostKey;
+              }
+            }
+          } else {
             const cred = await lsGetCredential({
               serverId: server.id,
               username,
@@ -1782,8 +1792,8 @@ export function MultiplayerProvider({
         // The Rust side rejects with a coded error when a login it was waiting
         // on is refused, and the denial event can arrive after that rejection or
         // not at all, so the code counts as a refusal too. Read from the code,
-        // never from the English message. A room accepts any password, so a
-        // refusal there is not about one.
+        // never from the English message. A room asks no guest for a
+        // password, so a refusal there is not about one.
         if (!direct && isLoginRefusedCode(e)) rt.denied = true;
         if (rt.denied && !direct) {
           throw refuseLogin(rt, server, username, rt.deniedReason);

@@ -35,6 +35,8 @@ const wire = vi.hoisted(() => ({
   channels: new Map<string, FakeChannel>(),
   /** Every key a connect was opened for, in order, repeats included. */
   opened: [] as string[],
+  /** The password each `mp_connect` was given, as `key password`. */
+  passwords: [] as string[],
   /** Titles passed to `notify`, so a spurious reconnect can be seen. */
   notified: [] as string[],
   /** Connects meant to stay mid-handshake, by key, until released. */
@@ -137,7 +139,14 @@ vi.mock("./bindings", () => {
     return { connected: true };
   };
   return {
-    mpConnect: open,
+    mpConnect: async (args: {
+      serverKey: string;
+      password: string;
+      onEvent: FakeChannel;
+    }) => {
+      wire.passwords.push(`${args.serverKey} ${args.password}`);
+      return open(args);
+    },
     mpConnectTachyon: open,
     mpConnectZerok: open,
     mpSnapshot: async () => ({ state: emptyState() }),
@@ -187,6 +196,13 @@ vi.mock("./bindings", () => {
     mpTachyonSignIn: async () => ({}),
   };
 });
+
+// The room this machine hosts, which the provider reads the host's key off.
+vi.mock("../direct/bindings", () => ({
+  directRoomStatus: async () => ({
+    room: { host: "AF", port: 8200, hostKey: "room key" },
+  }),
+}));
 
 vi.mock("../lobby-servers/bindings", () => ({
   lsGetCredential: async () => ({ secret: "hunter2" }),
@@ -289,6 +305,7 @@ beforeEach(() => {
   installSettingsStorage(memorySettingsStorage());
   wire.channels.clear();
   wire.opened.length = 0;
+  wire.passwords.length = 0;
   wire.notified.length = 0;
   wire.gates.clear();
   wire.closed.length = 0;
@@ -801,6 +818,38 @@ describe("a room beside lobby logins (issue #2850)", () => {
   // The same drop with no reason is what a network blip looks like rather
   // than the room ending, and the same room is still there to reclaim a seat
   // in, so this is the one case that still gets the usual reconnect loop.
+  it("logs in to our own room with its key, again after a drop, and to no other", async () => {
+    await mount();
+    for (const _ of ["first", "again"]) {
+      await act(async () => {
+        await store.connectDirect(8200, "AF");
+      });
+      await fire(ROOM_KEY, { kind: "disconnected", reason: null });
+    }
+    await act(async () => {
+      await store.disconnect(ROOM_KEY);
+    });
+    // Somebody else's room, under the same name and port, and a second
+    // coilbox on this machine joining ours under another name.
+    for (const [name, address] of [
+      ["AF", "192.168.1.45"],
+      ["bob", "127.0.0.1"],
+    ]) {
+      await act(async () => {
+        await store.connectDirect(8200, name, address);
+      });
+      await act(async () => {
+        await store.disconnect(`${name}@${address}:8200`);
+      });
+    }
+    expect(wire.passwords).toEqual([
+      `${ROOM_KEY} room key`,
+      `${ROOM_KEY} room key`,
+      "AF@192.168.1.45:8200 *",
+      "bob@127.0.0.1:8200 *",
+    ]);
+  });
+
   it("still reconnects a room drop that named no reason", async () => {
     await roomBesideLobby();
 

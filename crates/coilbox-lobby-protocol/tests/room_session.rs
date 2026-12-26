@@ -36,6 +36,7 @@ impl Session {
         Session {
             room: RoomState::new(RoomConfig {
                 host: "alice".into(),
+                host_key_hash: "aGFzaA==".into(),
                 ip: "192.168.0.5".into(),
                 approve_joins,
             }),
