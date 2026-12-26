@@ -13,14 +13,17 @@ import {
   Position,
   ReactFlow,
   useReactFlow,
+  useViewportStore,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -205,6 +208,12 @@ export function BuildTreeDrawer({
   // a background click always exits to the full tree, never a previous focus.
   const [focusedUnit, setFocusedUnit] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  // Set when the focus panel opens or closes, so the units are framed again in
+  // the tree view's new size. A player who moves the view first keeps it.
+  const refitOnResize = useRef(false);
+  const keepView = () => {
+    refitOnResize.current = false;
+  };
   const reduceMotion = useReduceMotion();
   const active = sides.find((s) => s.name === activeName) ?? sides[0];
 
@@ -613,6 +622,11 @@ export function BuildTreeDrawer({
                 // these on separate targets, so a node click never also clears.
                 onNodeClick={(_, node) => setFocusedUnit(node.id)}
                 onPaneClick={() => setFocusedUnit(null)}
+                // Dragging, scrolling, and the zoom buttons and overview map,
+                // which React Flow does not report as the player's own moves.
+                onPointerDownCapture={keepView}
+                onWheelCapture={keepView}
+                onClickCapture={keepView}
                 // Read-only view: no editing, connecting, or selecting.
                 nodesDraggable={false}
                 nodesConnectable={false}
@@ -632,6 +646,7 @@ export function BuildTreeDrawer({
                   dep={`${activeName}:${focusedUnit ?? ""}`}
                   focusIds={focusedUnit && focusSet ? [...focusSet] : null}
                   instant={reduceMotion}
+                  refitOnResize={refitOnResize}
                 />
                 <Background />
                 <Controls showInteractive={false} />
@@ -686,33 +701,49 @@ export function BuildTreeDrawer({
  * so a focus subset — or the restored full tree — lands centred and framed. When
  * focused, `focusIds` restricts the frame to the focus subset, since the other
  * nodes stay mounted (faded out) to animate. The 400ms pan runs alongside the
- * node slide; reduced motion (`instant`) snaps instead. Rendered inside ReactFlow
- * so it can reach the flow store; renders nothing.
+ * node slide; reduced motion (`instant`) snaps instead. The panel beside the
+ * tree opens and closes with the focus, which resizes the view after that first
+ * fit, so the frame is made again when the new size arrives. Rendered inside
+ * ReactFlow so it can reach the flow store; renders nothing.
  */
 function FocusRefit({
   dep,
   focusIds,
   instant,
+  refitOnResize,
 }: {
   dep: string;
   focusIds: string[] | null;
   instant: boolean;
+  refitOnResize: RefObject<boolean>;
 }) {
   const { fitView } = useReactFlow();
+  const width = useViewportStore((view) => view.width);
+  const height = useViewportStore((view) => view.height);
+  const panelOpen = focusIds != null;
+  const panelWasOpen = useRef(panelOpen);
+  const frameUnits = () =>
+    fitView({
+      padding: 0.15,
+      minZoom: 0.08,
+      maxZoom: 1,
+      duration: instant ? 0 : 400,
+      ...(focusIds ? { nodes: focusIds.map((id) => ({ id })) } : {}),
+    });
   // biome-ignore lint/correctness/useExhaustiveDependencies: refit is keyed on the focus/faction `dep` only, not on the recreated `fitView`/latest args
   useEffect(() => {
+    refitOnResize.current = panelOpen !== panelWasOpen.current;
+    panelWasOpen.current = panelOpen;
     // Defer a frame so the new node positions are committed before we frame them.
-    const raf = requestAnimationFrame(() =>
-      fitView({
-        padding: 0.15,
-        minZoom: 0.08,
-        maxZoom: 1,
-        duration: instant ? 0 : 400,
-        ...(focusIds ? { nodes: focusIds.map((id) => ({ id })) } : {}),
-      }),
-    );
+    const raf = requestAnimationFrame(frameUnits);
     return () => cancelAnimationFrame(raf);
   }, [dep]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the view's size changes and at no other time
+  useEffect(() => {
+    if (!refitOnResize.current) return;
+    refitOnResize.current = false;
+    frameUnits();
+  }, [width, height]);
   return null;
 }
 
