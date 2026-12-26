@@ -1857,11 +1857,13 @@ describe("matching the map to its tiles", () => {
 
   it("waits until it is known whether the lava is an import's", async () => {
     m.mapinfo = { terrainRows: [aircraftOnly("2", "Lava")] };
+    // The problems list asks as well, before or after the look does, so all who ask
+    // are answered at once.
     let read = (_: object) => {};
-    m.inspect = () =>
-      new Promise((resolve) => {
-        read = resolve;
-      });
+    const inspected = new Promise<object>((resolve) => {
+      read = resolve;
+    });
+    m.inspect = () => inspected;
     m.installed = [world("arch", "Archipelago", ARCHIPELAGO, wet)] as never;
     m.project = m.installed as never;
     m.doc = { tiles: [] };

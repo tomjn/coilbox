@@ -9,6 +9,7 @@ import { I18nProvider } from "@lingui/react";
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -113,6 +114,10 @@ vi.mock("./pages/CompilePage", () => ({
 const { LocalisedAppFrame } = await import("../i18n/LocalisedAppFrame");
 const { default: mapconvPlugin } = await import("./index");
 const { setCompileTitle } = await import("./compileTitle");
+// The routes load these when they are opened. Loaded here, so that no test's wait for a
+// page counts the time it takes to load it.
+await import("./pages/DecompilePage");
+await import("./pages/ProjectsPage");
 
 function open(path: string) {
   window.location.hash = `#${path}`;
@@ -133,6 +138,11 @@ const compileState = async () =>
   JSON.parse((await screen.findByTestId("compile")).textContent ?? "null");
 
 i18n.loadAndActivate({ locale: "en", messages: {} });
+
+// The longest wait here took 0.37 seconds on a free machine and 0.82 at macOS's background
+// priority, where the slowest of the Compile page's tests took 5.3. Testing Library gives
+// up after 1. This is what the page's other tests use.
+configure({ asyncUtilTimeout: 15_000 });
 
 afterEach(() => {
   cleanup();
