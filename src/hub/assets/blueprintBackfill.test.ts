@@ -47,7 +47,7 @@ import {
   uploadRunStopping,
 } from "./runningUploads";
 import type { AssetUpload, AssetUploadProgress } from "./upload";
-import { renderVariant } from "./vocabulary";
+import { PLAN_ANGLE, renderVariant } from "./vocabulary";
 
 /**
  * Beyond All Reason's roster after #1663, which is the number this file exists
@@ -64,6 +64,9 @@ const BAR_UNITS = 564;
  * below are arithmetic on it for the same reason.
  */
 const ANGLES = BACKFILL_ANGLES.length;
+
+/** The variant of the picture from straight above. */
+const PLAN = renderVariant(PLAN_ANGLE);
 
 /** What one unit costs in pictures: a build pic and a render at each angle. */
 const PICTURES_PER_UNIT = 1 + ANGLES;
@@ -136,7 +139,7 @@ interface Spy {
  *  varies: what the hub already has, and which units ship a build pic. */
 function spy(
   options: {
-    hubHas?: (unit: string) => boolean;
+    hubHas?: (unit: string, sourceHash: string) => boolean;
     shipsBuildpic?: (unit: string) => boolean;
     modelless?: (unit: string) => boolean;
     /** Run before each draw, given how many have been drawn already. Where a
@@ -219,7 +222,9 @@ function spy(
       state.asked.push(keys);
       return keys.map((key): HaveResult => {
         const status: HaveStatus =
-          key.keyed_on === "unit" && hubHas(key.unit_name) ? "have" : "missing";
+          key.keyed_on === "unit" && hubHas(key.unit_name, key.source_hash)
+            ? "have"
+            : "missing";
         return { ...key, status } as HaveResult;
       });
     },
@@ -818,13 +823,18 @@ describe("a render this machine already drew (issue #1724)", () => {
 
   /**
    * The check that keeps a stale picture out. The key was worked out against the
-   * archive a moment ago, so a game update is a different `sourceHash` and the old
-   * picture must not go up under the new identity.
+   * archive a moment ago, so a changed model is a different `modelDigest` and the
+   * old picture must not go up under the new identity.
    */
   it("is drawn again when the game has moved under it", async () => {
     const watch = spy({
       alreadyDrawn: (unit, variant) =>
-        drawn(unit, variant, { sourceHash: "render-src-old" }),
+        drawn(unit, variant, {
+          sourceHash: "render-src-old",
+          modelDigest: "model-old",
+          footprintX: 2,
+          footprintZ: 3,
+        }),
     });
     await backfillBlueprintUnits(TARGET, unitsOf(4), 100, watch.tools);
 
@@ -843,24 +853,28 @@ describe("a render this machine already drew (issue #1724)", () => {
     const watch = spy();
     await backfillBlueprintUnits(TARGET, unitsOf(3), 100, watch.tools);
 
-    // One lookup per angle, since the index answers for one variant at a time.
-    expect(watch.heldAsks).toHaveLength(ANGLES);
-    expect(watch.heldAsks.map((ask) => ask.variant)).toEqual(
-      BACKFILL_ANGLES.map(renderVariant),
-    );
+    // The plan's own lookup before the hub is asked (issue #6769), then one per
+    // angle, since the index answers for one variant at a time.
+    expect(watch.heldAsks.map((ask) => ask.variant)).toEqual([
+      PLAN,
+      ...BACKFILL_ANGLES.map(renderVariant),
+    ]);
     for (const ask of watch.heldAsks) {
       expect(ask.sourceArchive).toBe("Beyond All Reason test-1");
       expect(ask.units).toEqual(["unit0", "unit1", "unit2"]);
     }
   });
 
-  /** Only the units something is going to be done about. A layout the hub already
-   *  holds every render of asks this nothing either. */
-  it("is not looked for at all when the hub holds every render", async () => {
+  /** The plan is looked up for every unit, because its real name is needed to ask
+   *  the hub. After that, only the units something is going to be done about. */
+  it("is looked for only to name the plans when the hub holds every render", async () => {
     const watch = spy({ hubHas: () => true });
     await backfillBlueprintUnits(TARGET, unitsOf(5), 100, watch.tools);
 
-    for (const ask of watch.heldAsks) expect(ask.units).toEqual([]);
+    const [naming, ...rest] = watch.heldAsks;
+    expect(naming.variant).toBe(PLAN);
+    expect(naming.units).toHaveLength(5);
+    for (const ask of rest) expect(ask.units).toEqual([]);
     expect(watch.draws).toBe(0);
   });
 
@@ -913,6 +927,135 @@ describe("a render this machine already drew (issue #1724)", () => {
     expect(watch.remembered.map((r) => r.unit)).toEqual(
       Array.from({ length: 3 }, (_, at) => `unit${Math.floor(at / ANGLES)}`),
     );
+  });
+});
+
+describe("a unit whose model reaches past its footprint (issue #6769)", () => {
+  /** A 3 by 2 unit. The keys call names its plan at one square of space round it,
+   *  and this machine drew it with two, which is 252 by 216. */
+  const WIDE: BackfillUnit[] = [
+    { name: "wide", objectName: "wide.s3o", footprintX: 3, footprintZ: 2 },
+  ];
+  const GUESSED = "render-src-wide-top";
+  const DRAWN = "render-src-wide-top-252x216";
+
+  const heldPlan = (patch: Partial<LocalRender> = {}): LocalRender => ({
+    game: "bar",
+    unit: "wide",
+    variant: PLAN,
+    file: "wide-top.webp",
+    path: "/cache/hub/wide-top.webp",
+    mime: "image/webp",
+    encodeProfile: "webp-q80-512",
+    sourceHash: DRAWN,
+    modelDigest: "model-wide",
+    sourceArchive: "Beyond All Reason test-1",
+    rendererVersion: 1,
+    footprintX: 3,
+    footprintZ: 2,
+    width: 252,
+    height: 216,
+    ...patch,
+  });
+
+  /** A machine holding only this plan, and a hub holding the other angles. */
+  const holding = (
+    render: LocalRender,
+    hubHasPlan: (sourceHash: string) => boolean = () => false,
+  ) =>
+    spy({
+      alreadyDrawn: (_unit, variant) => (variant === PLAN ? render : undefined),
+      hubHas: (_unit, hash) =>
+        hash.startsWith(GUESSED) ? hubHasPlan(hash) : true,
+    });
+
+  const run = (watch: Spy, archive = TARGET.archive) =>
+    backfillBlueprintUnits(
+      { ...TARGET, archive, buildpics: false },
+      WIDE,
+      100,
+      watch.tools,
+    );
+
+  /** The hash the hub was asked about for the plan. */
+  const askedPlan = (watch: Spy) =>
+    watch.asked[0].find((key) => "variant" in key && key.variant === PLAN)
+      ?.source_hash;
+
+  it("is asked about by the size it was drawn at, and left alone when the hub has it", async () => {
+    const watch = holding(heldPlan(), (hash) => hash === DRAWN);
+    const report = await run(watch);
+
+    expect(askedPlan(watch)).toBe(DRAWN);
+    expect(watch.draws).toBe(0);
+    expect(watch.uploads).toEqual([]);
+    expect(report.held).toHaveLength(ANGLES);
+  });
+
+  it("is sent from this machine's copy when the hub does not have it", async () => {
+    const watch = holding(heldPlan());
+    await run(watch);
+
+    expect(watch.draws).toBe(0);
+    expect(watch.uploads).toHaveLength(1);
+    expect(watch.uploads[0]).toHaveLength(1);
+    expect(watch.uploads[0][0]).toMatchObject({
+      source_hash: DRAWN,
+      path: "/cache/hub/wide-top.webp",
+    });
+  });
+
+  it.each([
+    ["another model", { modelDigest: "model-old" }],
+    // The unit page draws at 1 by 1 when it does not know the footprint.
+    ["another footprint", { footprintX: 1, footprintZ: 1 }],
+    ["an unknown footprint", { footprintX: undefined, footprintZ: undefined }],
+  ])("is drawn when the copy here is of %s", async (_what, patch) => {
+    const watch = holding(heldPlan(patch));
+    await run(watch);
+
+    expect(askedPlan(watch)).toBe(GUESSED);
+    expect(watch.drawnAngles).toEqual([PLAN_ANGLE]);
+  });
+
+  it("is reused without a footprint when the guessed name was right", async () => {
+    const watch = holding(
+      heldPlan({
+        sourceHash: GUESSED,
+        footprintX: undefined,
+        footprintZ: undefined,
+      }),
+    );
+    await run(watch);
+
+    expect(watch.draws).toBe(0);
+    expect(watch.uploads[0][0].source_hash).toBe(GUESSED);
+  });
+
+  it("keeps the worker's names for the other angles", async () => {
+    const watch = spy({
+      alreadyDrawn: (_unit, variant) =>
+        heldPlan({ variant, sourceHash: `other-${variant}` }),
+    });
+    await run(watch);
+
+    expect(watch.asked[0].map((key) => key.source_hash)).toEqual(
+      BACKFILL_ANGLES.map((angle) =>
+        angle === PLAN_ANGLE ? `other-${PLAN}` : `render-src-wide-${angle}`,
+      ),
+    );
+    expect(watch.drawnAngles).toEqual(
+      BACKFILL_ANGLES.filter((angle) => angle !== PLAN_ANGLE),
+    );
+  });
+
+  it("is not drawn again in a loose folder, which asks the hub nothing", async () => {
+    const watch = holding(heldPlan());
+    await run(watch, "SplinterFaction.sdd");
+
+    expect(watch.asked).toEqual([]);
+    expect(watch.uploads).toEqual([]);
+    expect(watch.drawnAngles).not.toContain(PLAN_ANGLE);
   });
 });
 

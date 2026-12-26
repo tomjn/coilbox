@@ -4604,6 +4604,8 @@ export const unitsyncRememberRender = defineCommand<
     modelDigest: string;
     sourceArchive: string;
     rendererVersion: number;
+    footprintX: number;
+    footprintZ: number;
     width: number;
     height: number;
   },
@@ -4627,6 +4629,10 @@ export interface LocalRender {
   modelDigest: string;
   sourceArchive: string;
   rendererVersion: number;
+  /** The footprint it was framed on, in build squares. Absent on a render written
+   *  down before this was kept (issue #6769). */
+  footprintX?: number;
+  footprintZ?: number;
   width: number;
   height: number;
 }

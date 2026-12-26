@@ -114,6 +114,14 @@ pub struct RenderRecord {
     pub source_archive: String,
     /// `RENDER_VERSION`, from the side that drew the pixels.
     pub renderer_version: u32,
+    /// The footprint the render was framed on, in build squares (issue #6769).
+    ///
+    /// `None` in a record written before these were kept. Those stay readable, so
+    /// [`INDEX_VERSION`] did not move: a bump would draw every picture again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub footprint_x: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub footprint_z: Option<u32>,
     pub width: u32,
     pub height: u32,
 }
@@ -270,6 +278,8 @@ mod tests {
             model_digest: format!("digest-of-{unit}"),
             source_archive: archive.into(),
             renderer_version: version,
+            footprint_x: Some(3),
+            footprint_z: Some(2),
             width: 255,
             height: 204,
         }
@@ -300,6 +310,23 @@ mod tests {
         // And where the bytes are now, for a caller that has to hand them on
         // rather than draw them.
         assert_eq!(hit.path, dir.join(&record.file).to_string_lossy());
+    }
+
+    /// A record from before the footprint was kept still answers, and says it does
+    /// not know the footprint rather than guessing one.
+    #[test]
+    fn a_record_without_a_footprint_is_still_found() {
+        let dir = temp_dir("no-footprint");
+        let mut record = drawn(&dir, "armsolar", 1, ARCHIVE);
+        record.footprint_x = None;
+        record.footprint_z = None;
+        assert!(remember(&dir, &record));
+        let path = record_path(&dir, "bar", "armsolar", "render:top");
+        let written = std::fs::read_to_string(path).unwrap();
+        assert!(!written.contains("footprint"), "{written}");
+
+        let found = look_up(&dir, "bar", "render:top", 1, None, &units(&["armsolar"]));
+        assert_eq!(found["armsolar"].record, record);
     }
 
     /// The name is over what the reader has, so the case a layout happens to carry
