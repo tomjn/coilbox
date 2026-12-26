@@ -27720,6 +27720,11 @@ msgstr "Κενό κάτω από το σκάφος"
 msgid "garrison"
 msgstr "φρουρά"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "αέριος γίγαντας"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47447,11 +47452,6 @@ msgstr "Δακτύλιος"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Κουδούνισμα στους μη έτοιμους"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "αέριος γίγαντας με δακτυλίους"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx

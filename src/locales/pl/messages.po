@@ -27712,6 +27712,11 @@ msgstr "Prześwit pod kadłubem"
 msgid "garrison"
 msgstr "załoga"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "gazowy olbrzym"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47427,11 +47432,6 @@ msgstr "Pierścień"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Ponagl niegotowych"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "gazowy olbrzym z pierścieniami"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx

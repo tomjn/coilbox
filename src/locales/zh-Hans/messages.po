@@ -27712,6 +27712,11 @@ msgstr "主体下方间隙"
 msgid "garrison"
 msgstr "驻军"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "气态巨行星"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47427,11 +47432,6 @@ msgstr "环形"
 #, fuzzy
 msgid "Ring unready"
 msgstr "提醒未准备的玩家"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "带环气态巨行星"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx

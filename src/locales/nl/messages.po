@@ -27720,6 +27720,11 @@ msgstr "Ruimte onder de romp"
 msgid "garrison"
 msgstr "garnizoen"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "gasreus"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47447,11 +47452,6 @@ msgstr "Ring"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Wie niet klaar is laten bellen"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "gasreus met ringen"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx

@@ -27712,6 +27712,11 @@ msgstr "Espace sous la coque"
 msgid "garrison"
 msgstr "garnison"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "géante gazeuse"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47427,11 +47432,6 @@ msgstr "Anneau"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Sonner les non-prêts"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "géante gazeuse à anneaux"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx

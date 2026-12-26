@@ -23097,6 +23097,10 @@ msgstr ""
 msgid "garrison"
 msgstr ""
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+msgid "gas giant"
+msgstr ""
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -39550,10 +39554,6 @@ msgstr ""
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Ring unready"
-msgstr ""
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-msgid "ringed gas giant"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx

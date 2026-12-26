@@ -27720,6 +27720,11 @@ msgstr "Spazio sotto lo scafo"
 msgid "garrison"
 msgstr "guarnigione"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "gigante gassoso"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47447,11 +47452,6 @@ msgstr "Anello"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Chiama chi non è pronto"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "gigante gassoso con anelli"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx

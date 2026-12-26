@@ -27712,6 +27712,11 @@ msgstr "Просвіт під корпусом"
 msgid "garrison"
 msgstr "гарнізон"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "газовий гігант"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47427,11 +47432,6 @@ msgstr "Кільце"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Нагадати неготовим"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "газовий гігант із кільцями"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
