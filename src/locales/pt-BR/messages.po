@@ -5701,6 +5701,10 @@ msgstr "{name} não consegue subir isto: sobe até {up}° (maxSlope {slope})."
 msgid "{name} cannot go on a build menu."
 msgstr "{name} não pode entrar em um menu de construção."
 
+#: src/general/pages/LicencesPage.tsx
+msgid "{name} comes with no licence text."
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "{name} details"
@@ -16272,6 +16276,10 @@ msgstr "por {authorName}"
 msgid "By {authors}"
 msgstr "Por {authors}"
 
+#: src/general/pages/LicencesPage.tsx
+msgid "By {by}"
+msgstr ""
+
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
 msgid "By faction pairing (yours vs theirs)"
@@ -18365,6 +18373,10 @@ msgstr "Ferramentas COB"
 #, fuzzy
 msgid "Code"
 msgstr "Código"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Code libraries"
+msgstr ""
 
 #: src/deeplink/pages/ImportSection.tsx
 msgid "Code, link or file"
@@ -27808,6 +27820,7 @@ msgid "Gathering the scenario and its dialogue clips…"
 msgstr "Reunindo o cenário e os clipes de diálogo…"
 
 #: src/general/index.ts
+#: src/general/pages/LicencesPage.tsx
 #, fuzzy
 msgid "General"
 msgstr "Geral"
@@ -31777,6 +31790,10 @@ msgstr "Tecla {key}"
 msgid "Key moments"
 msgstr ""
 
+#: src/general/pages/LicencesPage.tsx
+msgid "Key names, command and game numbers, default values, field descriptions and changelog lines, read from the engine's source."
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Key the pieces you changed on this frame"
@@ -33127,6 +33144,7 @@ msgid "Loading your campaign…"
 msgstr "Carregando sua campanha…"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
+#: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
 #, fuzzy
 msgid "Loading…"
@@ -37688,6 +37706,10 @@ msgstr "Nenhum pacote de idioma"
 msgid "No leftover dialogue clips - nothing to reclaim."
 msgstr "Nenhum clipe de fala sobrando, nada para liberar."
 
+#: src/general/pages/LicencesPage.tsx
+msgid "No licence given"
+msgstr ""
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "No line is on the chart above."
@@ -39824,6 +39846,11 @@ msgstr "Nada aqui cabe no orçamento ainda. Faça reparos e siga em frente."
 msgid "Nothing here is within budget yet — press on and win more salvage."
 msgstr "Nada aqui cabe no orçamento ainda. Siga em frente e ganhe mais sucata."
 
+#. placeholder {0}: query.trim()
+#: src/general/pages/LicencesPage.tsx
+msgid "Nothing here matches “{0}”."
+msgstr ""
+
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
 msgid "Nothing here needs attention."
@@ -41294,6 +41321,12 @@ msgstr "Abrir configuração"
 #, fuzzy
 msgid "Open slot"
 msgstr "Slot aberto"
+
+#: src/general/index.ts
+#: src/general/pages/AboutCoilbox.tsx
+#: src/general/pages/LicencesPage.tsx
+msgid "Open source licences"
+msgstr ""
 
 #: src/content/pages/StorageSection.tsx
 msgid "Open the {name} folder"
@@ -42865,6 +42898,10 @@ msgstr ""
 msgid "Pictures show orders given from {from} to {to}."
 msgstr "As imagens mostram as ordens dadas de {from} a {to}."
 
+#: src/general/pages/LicencesPage.tsx
+msgid "Pictures, models, sounds and data"
+msgstr ""
+
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
 msgid "Piece"
@@ -44042,6 +44079,10 @@ msgstr "Programa"
 #, fuzzy
 msgid "Program, read only"
 msgstr "Programa, somente leitura"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Programs"
+msgstr ""
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -48913,6 +48954,14 @@ msgstr "Buscar jogos…"
 #, fuzzy
 msgid "Search image files…"
 msgstr "Buscar arquivos de imagem…"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Search licences"
+msgstr ""
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Search licences…"
+msgstr ""
 
 #: src/content/pages/MapsPage.tsx
 #: src/mapconv/pages/components/TaImport.tsx
@@ -56415,6 +56464,10 @@ msgstr ""
 msgid "The link carries a password for the battle, which is sent to this server when you join."
 msgstr "O link leva uma senha da sala, que é enviada a este servidor quando você entra."
 
+#: src/general/pages/LicencesPage.tsx
+msgid "The list of licences could not be read from the app. Installing coilbox again puts it back."
+msgstr ""
+
 #: src/account/index.ts
 #, fuzzy
 msgid "The lobby account you are signed in to."
@@ -56987,6 +57040,10 @@ msgstr ""
 #, fuzzy
 msgid "the newest release archive"
 msgstr "o arquivo compactado de release mais recente"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "The notices of its system libraries are in the AppImage, in <0>{noticesAt}</0>."
+msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -63259,6 +63316,10 @@ msgstr "Usar TLS"
 #, fuzzy
 msgid "Used by {campaignNames}"
 msgstr "Usado por {campaignNames}"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Used by {usedBy}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

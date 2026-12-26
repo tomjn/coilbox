@@ -1,6 +1,6 @@
 # Licences of what ships
 
-Coilbox carries a list of everything in it that other people made, with the licence of each. The list is made during a build, so most changes need nothing from you. A check fails when something ships without an entry, and this page says what to do then.
+Coilbox lists everything in it that other people made, with the licence of each. To see it, open Settings, General, and then "Open source licences" under About Coilbox. The list is made during a build, so most changes need nothing from you. A check fails when something ships without an entry, and this page says what to do then.
 
 ## Where the list comes from
 
@@ -29,7 +29,7 @@ Add it to `programs` or `assets` in `licences/byHand.json`, with its path in `fi
 
 Use `toConfirm` for a file whose source nobody knows yet. The test prints it, and the page leaves it out.
 
-Data that a script reads out of RecoilEngine belongs in the `engine-data` entry. The test compares the entry with the files that say they come from the engine, and with the engine version each of them names.
+Data that a script reads out of RecoilEngine belongs in the `engine-data` entry. The test compares the entry with the files that say they come from the engine, and with the engine version each of them names. List a file written by hand from the engine's source under `handWritten` as well.
 
 ## C and C++ code in a crate
 

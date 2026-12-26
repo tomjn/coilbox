@@ -5700,6 +5700,10 @@ msgstr "{name} 无法爬上此坡：它最多能爬 {up}°（maxSlope {slope}）
 msgid "{name} cannot go on a build menu."
 msgstr "{name} 不能放入建造菜单。"
 
+#: src/general/pages/LicencesPage.tsx
+msgid "{name} comes with no licence text."
+msgstr ""
+
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
 msgid "{name} details"
@@ -16271,6 +16275,10 @@ msgstr "作者：{authorName}"
 msgid "By {authors}"
 msgstr "作者：{authors}"
 
+#: src/general/pages/LicencesPage.tsx
+msgid "By {by}"
+msgstr ""
+
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
 msgid "By faction pairing (yours vs theirs)"
@@ -18362,6 +18370,10 @@ msgstr "COB 工具"
 #, fuzzy
 msgid "Code"
 msgstr "验证码"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Code libraries"
+msgstr ""
 
 #: src/deeplink/pages/ImportSection.tsx
 msgid "Code, link or file"
@@ -27800,6 +27812,7 @@ msgid "Gathering the scenario and its dialogue clips…"
 msgstr "正在收集场景及其对白片段…"
 
 #: src/general/index.ts
+#: src/general/pages/LicencesPage.tsx
 #, fuzzy
 msgid "General"
 msgstr "通用"
@@ -31767,6 +31780,10 @@ msgstr "按键 {key}"
 msgid "Key moments"
 msgstr ""
 
+#: src/general/pages/LicencesPage.tsx
+msgid "Key names, command and game numbers, default values, field descriptions and changelog lines, read from the engine's source."
+msgstr ""
+
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Key the pieces you changed on this frame"
@@ -33117,6 +33134,7 @@ msgid "Loading your campaign…"
 msgstr "正在加载你的战役…"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
+#: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
 #, fuzzy
 msgid "Loading…"
@@ -37676,6 +37694,10 @@ msgstr "没有语言包"
 msgid "No leftover dialogue clips - nothing to reclaim."
 msgstr "没有遗留的对白片段，无可释放。"
 
+#: src/general/pages/LicencesPage.tsx
+msgid "No licence given"
+msgstr ""
+
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "No line is on the chart above."
@@ -39812,6 +39834,11 @@ msgstr "这里还没有预算内的东西，修补一下然后继续前进。"
 msgid "Nothing here is within budget yet — press on and win more salvage."
 msgstr "这里还没有预算内的东西，继续前进，赢取更多废料。"
 
+#. placeholder {0}: query.trim()
+#: src/general/pages/LicencesPage.tsx
+msgid "Nothing here matches “{0}”."
+msgstr ""
+
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
 msgid "Nothing here needs attention."
@@ -41280,6 +41307,12 @@ msgstr "打开设置"
 #, fuzzy
 msgid "Open slot"
 msgstr "空位"
+
+#: src/general/index.ts
+#: src/general/pages/AboutCoilbox.tsx
+#: src/general/pages/LicencesPage.tsx
+msgid "Open source licences"
+msgstr ""
 
 #: src/content/pages/StorageSection.tsx
 msgid "Open the {name} folder"
@@ -42849,6 +42882,10 @@ msgstr ""
 msgid "Pictures show orders given from {from} to {to}."
 msgstr "图片显示从 {from} 到 {to} 下达的指令。"
 
+#: src/general/pages/LicencesPage.tsx
+msgid "Pictures, models, sounds and data"
+msgstr ""
+
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
 msgid "Piece"
@@ -44025,6 +44062,10 @@ msgstr "程序"
 #, fuzzy
 msgid "Program, read only"
 msgstr "程序，只读"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Programs"
+msgstr ""
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -48891,6 +48932,14 @@ msgstr "搜索游戏…"
 #, fuzzy
 msgid "Search image files…"
 msgstr "搜索图片文件…"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Search licences"
+msgstr ""
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Search licences…"
+msgstr ""
 
 #: src/content/pages/MapsPage.tsx
 #: src/mapconv/pages/components/TaImport.tsx
@@ -56385,6 +56434,10 @@ msgstr ""
 msgid "The link carries a password for the battle, which is sent to this server when you join."
 msgstr "该链接包含对局的密码，加入时会发送到此服务器。"
 
+#: src/general/pages/LicencesPage.tsx
+msgid "The list of licences could not be read from the app. Installing coilbox again puts it back."
+msgstr ""
+
 #: src/account/index.ts
 #, fuzzy
 msgid "The lobby account you are signed in to."
@@ -56957,6 +57010,10 @@ msgstr ""
 #, fuzzy
 msgid "the newest release archive"
 msgstr "最新的发行版归档"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "The notices of its system libraries are in the AppImage, in <0>{noticesAt}</0>."
+msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -63228,6 +63285,10 @@ msgstr "使用 TLS"
 #, fuzzy
 msgid "Used by {campaignNames}"
 msgstr "被 {campaignNames} 使用"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Used by {usedBy}"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

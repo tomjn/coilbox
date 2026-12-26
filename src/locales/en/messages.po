@@ -4753,6 +4753,10 @@ msgstr "{name} cannot climb this: it climbs up to {up}° (maxSlope {slope})."
 msgid "{name} cannot go on a build menu."
 msgstr "{name} cannot go on a build menu."
 
+#: src/general/pages/LicencesPage.tsx
+msgid "{name} comes with no licence text."
+msgstr "{name} comes with no licence text."
+
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "{name} details"
 msgstr "{name} details"
@@ -13538,6 +13542,10 @@ msgstr "by {authorName}"
 msgid "By {authors}"
 msgstr "By {authors}"
 
+#: src/general/pages/LicencesPage.tsx
+msgid "By {by}"
+msgstr "By {by}"
+
 #: src/content/pages/MatchupPage.tsx
 msgid "By faction pairing (yours vs theirs)"
 msgstr "By faction pairing (yours vs theirs)"
@@ -15308,6 +15316,10 @@ msgstr "COB tools"
 #: src/multiplayer/chat/ChatPane.tsx
 msgid "Code"
 msgstr "Code"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Code libraries"
+msgstr "Code libraries"
 
 #: src/deeplink/pages/ImportSection.tsx
 msgid "Code, link or file"
@@ -23184,6 +23196,7 @@ msgid "Gathering the scenario and its dialogue clips…"
 msgstr "Gathering the scenario and its dialogue clips…"
 
 #: src/general/index.ts
+#: src/general/pages/LicencesPage.tsx
 msgid "General"
 msgstr "General"
 
@@ -26497,6 +26510,10 @@ msgstr "Key {key}"
 msgid "Key moments"
 msgstr "Key moments"
 
+#: src/general/pages/LicencesPage.tsx
+msgid "Key names, command and game numbers, default values, field descriptions and changelog lines, read from the engine's source."
+msgstr "Key names, command and game numbers, default values, field descriptions and changelog lines, read from the engine's source."
+
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Key the pieces you changed on this frame"
 msgstr "Key the pieces you changed on this frame"
@@ -27614,6 +27631,7 @@ msgid "Loading your campaign…"
 msgstr "Loading your campaign…"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
+#: src/general/pages/LicencesPage.tsx
 #: src/multiplayer/pages/ChatLogPage.tsx
 msgid "Loading…"
 msgstr "Loading…"
@@ -31459,6 +31477,10 @@ msgstr "No language packs"
 msgid "No leftover dialogue clips - nothing to reclaim."
 msgstr "No leftover dialogue clips - nothing to reclaim."
 
+#: src/general/pages/LicencesPage.tsx
+msgid "No licence given"
+msgstr "No licence given"
+
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "No line is on the chart above."
 msgstr "No line is on the chart above."
@@ -33218,6 +33240,11 @@ msgstr "Nothing here is within budget yet — patch up and press on."
 msgid "Nothing here is within budget yet — press on and win more salvage."
 msgstr "Nothing here is within budget yet — press on and win more salvage."
 
+#. placeholder {0}: query.trim()
+#: src/general/pages/LicencesPage.tsx
+msgid "Nothing here matches “{0}”."
+msgstr "Nothing here matches “{0}”."
+
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "Nothing here needs attention."
 msgstr "Nothing here needs attention."
@@ -34427,6 +34454,12 @@ msgstr "Open setup"
 #: src/hub/preview.ts
 msgid "Open slot"
 msgstr "Open slot"
+
+#: src/general/index.ts
+#: src/general/pages/AboutCoilbox.tsx
+#: src/general/pages/LicencesPage.tsx
+msgid "Open source licences"
+msgstr "Open source licences"
 
 #: src/content/pages/StorageSection.tsx
 msgid "Open the {name} folder"
@@ -35742,6 +35775,10 @@ msgstr "Pictures of your maps"
 msgid "Pictures show orders given from {from} to {to}."
 msgstr "Pictures show orders given from {from} to {to}."
 
+#: src/general/pages/LicencesPage.tsx
+msgid "Pictures, models, sounds and data"
+msgstr "Pictures, models, sounds and data"
+
 #: src/lego/pages/components/PieceCollisionFields.tsx
 msgid "Piece"
 msgstr "Piece"
@@ -36718,6 +36755,10 @@ msgstr "Program"
 #: src/workshop/pages/components/DecodedSlotCard.tsx
 msgid "Program, read only"
 msgstr "Program, read only"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Programs"
+msgstr "Programs"
 
 #: src/downloads/pages/ActivityPage.tsx
 msgid "Progress"
@@ -40790,6 +40831,14 @@ msgstr "Search games…"
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 msgid "Search image files…"
 msgstr "Search image files…"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Search licences"
+msgstr "Search licences"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Search licences…"
+msgstr "Search licences…"
 
 #: src/content/pages/MapsPage.tsx
 #: src/mapconv/pages/components/TaImport.tsx
@@ -47082,6 +47131,10 @@ msgstr "The light painted in this tile now comes from the wrong side."
 msgid "The link carries a password for the battle, which is sent to this server when you join."
 msgstr "The link carries a password for the battle, which is sent to this server when you join."
 
+#: src/general/pages/LicencesPage.tsx
+msgid "The list of licences could not be read from the app. Installing coilbox again puts it back."
+msgstr "The list of licences could not be read from the app. Installing coilbox again puts it back."
+
 #: src/account/index.ts
 msgid "The lobby account you are signed in to."
 msgstr "The lobby account you are signed in to."
@@ -47589,6 +47642,10 @@ msgstr "The new version gives orders to units, which the installed one does not.
 #: src/content/gameSourceRows.ts
 msgid "the newest release archive"
 msgstr "the newest release archive"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "The notices of its system libraries are in the AppImage, in <0>{noticesAt}</0>."
+msgstr "The notices of its system libraries are in the AppImage, in <0>{noticesAt}</0>."
 
 #: src/content/pages/components/MapAggregate.tsx
 msgid "The number beside a layer is how many matches it is drawn from. One density layer shows at a time."
@@ -52827,6 +52884,10 @@ msgstr "Use TLS"
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 msgid "Used by {campaignNames}"
 msgstr "Used by {campaignNames}"
+
+#: src/general/pages/LicencesPage.tsx
+msgid "Used by {usedBy}"
+msgstr "Used by {usedBy}"
 
 #: src/content/unitFieldNotes.ts
 msgid "Used for any armour class that doesn't have its own entry in damage."

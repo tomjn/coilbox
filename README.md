@@ -213,7 +213,7 @@ Coilbox's own code is MIT. The Lua under `lua/`, which runs inside the engine, i
 offered under the MIT licence or the GNU General Public License version 2 or any
 later version, at your choice. See [lua/LICENSE.md](lua/LICENSE.md). The installed app carries the notice and both licence texts in a `coilbox-licence` folder beside the Lua it ships, and coilbox writes the same folder when it installs the blueprint widget into a content folder.
 
-The app carries a list of the code, programs and art that other people made, with their licence texts. [Licences of what ships](docs/developers/licences.md) says where that list comes from and how to add to it.
+The app lists the code, programs and art that other people made, with their licence texts. Open Settings, General, and then "Open source licences" under About Coilbox. [Licences of what ships](docs/developers/licences.md) says where that list comes from and how to add to it.
 
 Two of the programs that ship beside the app are GPL. Coilbox runs each as a separate process, and its source is public:
 
@@ -233,6 +233,7 @@ Art and data in the repository are not covered by the MIT licence on the code. E
 | `src/lego/reference/armsolar.json`, the unit builder's reference model, converted from [Beyond All Reason](https://github.com/beyond-all-reason/Beyond-All-Reason)'s `objects3d/Units/armsolar.s3o` | Cremuss | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and so is anything derived from it |
 | `src-tauri/legoparts/`, the bundled unit builder parts pack, from KaiserJ's original [lego parts library](https://springrts.com/phpbb/viewtopic.php?t=22283) | KaiserJ | "do whatever the heck you'd like with these" |
 | `src-tauri/tilesets/coilbox-temperate/`, the terrain tiles that ship with coilbox, drawn by `bun run tiles:own` | Coilbox | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| `src/content/engineKeybinds.generated.ts`, `src/content/engineUnitFields.generated.ts`, `src/data/engineLuaCompat.json` and `src/data/engineMapInfoKeys.json`, engine reference data from [RecoilEngine](https://github.com/beyond-all-reason/RecoilEngine): key names and default values, with field descriptions in `engineUnitFields` and changelog lines in `engineLuaCompat` | RecoilEngine | GPL-2.0-or-later |
+| `src/content/engineKeybinds.generated.ts`, `src/content/engineUnitFields.generated.ts`, `src/data/engineLuaCompat.json` and `src/data/engineMapInfoKeys.json`, engine reference data from [RecoilEngine](https://github.com/beyond-all-reason/RecoilEngine): key names and default values, with field descriptions in `engineUnitFields` and changelog lines in `engineLuaCompat`. Also the command and game numbers in `crates/coilbox-springlua/src/unitscript_game.rs` | RecoilEngine | GPL-2.0-or-later |
+| The public lobby servers in `src/lobby-servers/config.ts`, from [SkyLobby](https://github.com/skynet-gh/skylobby)'s list | skynet | MIT |
 | `crates/coilbox-tachyon-protocol/schema/compiled.json`, the [Tachyon](https://github.com/beyond-all-reason/tachyon) protocol schema | Beyond All Reason | MIT |
 | `src/conquest/realstars/catalogue.json`, made from [The One Hundred Nearest Star Systems](http://www.recons.org/TOP100.posted.htm) | RECONS | None given |
