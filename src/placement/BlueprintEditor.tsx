@@ -858,7 +858,7 @@ export function BlueprintEditor({
  * count says plainly that it is not. How many buildings the layout has is the
  * page's to say, so it is only counted here while they are still being drawn.
  */
-function DrawnNote({
+export function DrawnNote({
   gameName,
   gameMissing,
   missing,
@@ -879,12 +879,14 @@ function DrawnNote({
     ? gameName
       ? t`${gameName} is not installed, so nothing can be drawn with its models.`
       : t`This blueprint's game is not installed, so nothing can be drawn with its models.`
-    : missing.length > 0
-      ? plural(missingCount, {
-          one: `# unit type not in ${gameName}, drawn as boxes: ${missingList}`,
-          other: `# unit types not in ${gameName}, drawn as boxes: ${missingList}`,
-        })
-      : null;
+    : missing.length === 0
+      ? null
+      : !gameName
+        ? t`This blueprint names no game, so its buildings are drawn as boxes.`
+        : plural(missingCount, {
+            one: `# unit type not in ${gameName}, drawn as boxes: ${missingList}`,
+            other: `# unit types not in ${gameName}, drawn as boxes: ${missingList}`,
+          });
 
   return (
     // The corner is the surface's, which stacks this above the view controls.

@@ -159,6 +159,9 @@ export function OptionSelect({
   describedBy?: string;
 }) {
   const hint = options.find((o) => o.value === value)?.hint;
+  // Radix takes an empty value to mean that nothing is picked, and shows the
+  // placeholder even when an option has that value.
+  const emptyLabel = options.find((o) => o.value === "")?.label;
   const grouped = options.some((o) => o.group !== undefined);
 
   return (
@@ -171,7 +174,7 @@ export function OptionSelect({
         aria-invalid={ariaInvalid}
         aria-describedby={describedBy}
       >
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={emptyLabel ?? placeholder} />
         {hint ? (
           <span
             data-slot="select-hint"

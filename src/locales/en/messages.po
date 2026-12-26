@@ -2605,6 +2605,7 @@ msgid "{elmos} elmos"
 msgstr "{elmos} elmos"
 
 #: src/lego/resizePackBlock.ts
+#: src/lego/resizeShape.ts
 msgid "{elmos} elmos, {units} units"
 msgstr "{elmos} elmos, {units} units"
 
@@ -49091,6 +49092,10 @@ msgstr "This blueprint is for {wanted}. You have {here}, which is the same game 
 #: src/blueprint/arrival.ts
 msgid "This blueprint is for {wanted}. Your games could not be read, so it has not been checked against them."
 msgstr "This blueprint is for {wanted}. Your games could not be read, so it has not been checked against them."
+
+#: src/placement/BlueprintEditor.tsx
+msgid "This blueprint names no game, so its buildings are drawn as boxes."
+msgstr "This blueprint names no game, so its buildings are drawn as boxes."
 
 #: src/placement/BlueprintEditor.tsx
 msgid "This blueprint's game is not installed, so nothing can be drawn with its models."
