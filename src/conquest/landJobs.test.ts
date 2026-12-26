@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GenerateOptions } from "./generate";
+import { traceProvinces } from "./handmade/trace";
 import {
   generateMapOffThread,
   landPreviewOffThread,
   terrainPixelsOffThread,
+  traceOffThread,
 } from "./landJobs";
 import { generateMap } from "./mapStyle";
 
@@ -85,9 +87,52 @@ describe("map generation off the main thread", () => {
     expect(other).not.toBe(first);
   });
 
+  it("traces a province image as the tracer does", async () => {
+    const data = new Uint8ClampedArray(8 * 4 * 4);
+    for (let i = 0; i < 8 * 4; i++) {
+      data.set([i % 8 < 4 ? 255 : 0, 0, 9, 255], i * 4);
+    }
+    const input = {
+      image: { data, width: 8, height: 4 },
+      colors: ["#ff0009", "#000009"],
+    };
+    expect(await traceOffThread(input)).toEqual(traceProvinces(input));
+  });
+
   it("has no pixels for a map with no generated land", async () => {
     expect(
       await terrainPixelsOffThread(generateMap({ ...base, skin: "galaxy" })),
     ).toBeUndefined();
+  });
+});
+
+describe("a trace while land is being built", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("does not wait for the land", async () => {
+    // A worker that never answers a land job, and answers a trace at once when
+    // it has nothing before it.
+    class FakeWorker {
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+      private busy = false;
+      postMessage({ id, job }: { id: number; job: { kind: string } }) {
+        if (job.kind !== "trace") this.busy = true;
+        if (!this.busy) this.onmessage?.({ data: { id, result: null } });
+      }
+      terminate() {}
+    }
+    vi.stubGlobal("Worker", FakeWorker);
+    vi.resetModules();
+    const jobs = await import("./landJobs");
+    void jobs.generateMapOffThread(base);
+    const image = { data: new Uint8ClampedArray(4), width: 1, height: 1 };
+    const traced = await Promise.race([
+      jobs.traceOffThread({ image, colors: [] }),
+      new Promise((resolve) => setTimeout(() => resolve("waited"), 200)),
+    ]);
+    expect(traced).toBeNull();
   });
 });

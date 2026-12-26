@@ -45363,6 +45363,10 @@ msgstr "The battle has gone"
 msgid "The battle is still open"
 msgstr "The battle is still open"
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr "The battle map could not be saved. {reason}"
+
 #: src/multiplayer/battle/tweakDelivery.ts
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
 msgstr "The battle never came back with {slotName}, after {seconds}s of waiting."
@@ -47024,6 +47028,10 @@ msgstr "The map could not be read, so its starts cannot be placed."
 msgid "The map could not be read."
 msgstr "The map could not be read."
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
+msgstr "The map could not be regenerated. {reason}"
+
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
 msgstr "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
@@ -47669,6 +47677,10 @@ msgstr "The province {who} cannot be reached from the rest of the map. It is joi
 #: src/conquest/handmade/read.ts
 msgid "The province {who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in {MANIFEST_FILE}, or paint it so it touches a neighbour."
 msgstr "The province {who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in {MANIFEST_FILE}, or paint it so it touches a neighbour."
+
+#: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
+msgstr "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
 
 #: src/conquest/handmade/read.ts
 msgid "The province image \"{provincesFile}\" is {provincesWidth} by {provincesHeight} pixels and the map picture \"{pictureFile}\" is {pictureWidth} by {pictureHeight}. They must be the same size."
@@ -49073,6 +49085,10 @@ msgstr "This compound part is not in the compound part library."
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "This compound part was made by a newer version of coilbox."
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr "This conquest is over, so the battle was not counted."
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
 msgstr "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
@@ -50386,6 +50402,10 @@ msgstr "This version of Coilbox is set up not to let you add skins."
 #: src/runlite/pages/components/RunContentNotice.tsx
 msgid "this warpath"
 msgstr "this warpath"
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
+msgstr "This warpath has moved on, so the battle was not counted."
 
 #: src/runlite/pages/RunPage.tsx
 msgid "This warpath is drawn in columns until the map is back as it was, and it can still be played."

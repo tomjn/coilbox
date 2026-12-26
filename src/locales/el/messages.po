@@ -54407,6 +54407,10 @@ msgstr "Η μάχη δεν υπάρχει πια"
 msgid "The battle is still open"
 msgstr "Η μάχη είναι ακόμη ανοιχτή"
 
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
+
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
 msgid "The battle never came back with {slotName}, after {seconds}s of waiting."
@@ -56372,6 +56376,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του χάρτη, οπ
 msgid "The map could not be read."
 msgstr ""
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
+msgstr ""
+
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
@@ -57108,6 +57116,10 @@ msgstr "Η επαρχία {who} δεν είναι προσβάσιμη από τ
 #, fuzzy
 msgid "The province {who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in {MANIFEST_FILE}, or paint it so it touches a neighbour."
 msgstr "Η επαρχία {who} δεν είναι προσβάσιμη από τον υπόλοιπο χάρτη. Δεν την αγγίζει τίποτα. Προσθέστε πέρασμα ή δρόμο στο {MANIFEST_FILE} ή ζωγραφίστε την ώστε να αγγίζει μια γειτονική."
+
+#: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -58799,6 +58811,10 @@ msgstr "Αυτό το σύνθετο εξάρτημα δεν βρίσκεται 
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "Αυτό το σύνθετο εξάρτημα δημιουργήθηκε από νεότερη έκδοση του coilbox."
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
@@ -60389,6 +60405,10 @@ msgstr ""
 #, fuzzy
 msgid "this warpath"
 msgstr "αυτό το Μονοπάτι Μάχης"
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
