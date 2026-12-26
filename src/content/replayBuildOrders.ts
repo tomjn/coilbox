@@ -36,7 +36,7 @@ const FRAMES_PER_SECOND = 30;
 /** An order's match time, or a label for one sent before the game started. */
 export function buildOrderTime(frame: number): string {
   return frame < 0
-    ? "Pre-game"
+    ? t`Pre-game`
     : formatDuration(Math.floor(frame / FRAMES_PER_SECOND));
 }
 

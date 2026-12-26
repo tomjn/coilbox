@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   Clock,
@@ -87,7 +88,11 @@ function Headlines({
         icon={<Users className="size-3.5" />}
         label={t`Players`}
         value={String(seatCount(info))}
-        sub={bots > 0 ? t`${bots} of them bots` : undefined}
+        sub={
+          bots > 0
+            ? plural(bots, { one: "# of them a bot", other: "# of them bots" })
+            : undefined
+        }
       />
       {headlineTotals(trailer, metrics).map((h) => (
         <StatCard
@@ -95,7 +100,14 @@ function Headlines({
           icon={groupIcon[h.metric.group]}
           label={labelOfMetric(h.metric)}
           value={h.text}
-          sub={measured === 1 ? t`one team` : t`across ${measured} teams`}
+          sub={
+            measured === 1
+              ? t`one team`
+              : plural(measured, {
+                  one: "across # team",
+                  other: "across # teams",
+                })
+          }
         />
       ))}
     </div>
@@ -173,7 +185,7 @@ export function MatchStatsSection({
         </h2>
         {data && hasStatistics(data.trailer) && (
           <SectionHelp
-            section="match statistics"
+            section={t`match statistics`}
             source="trailer"
             detail={
               period > 0

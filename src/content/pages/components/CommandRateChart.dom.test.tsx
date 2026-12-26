@@ -3,6 +3,7 @@
  * The commands per minute chart (#1149): what stays in the page, and what the
  * section's help says (#3889).
  */
+import { msg } from "@lingui/core/macro";
 import {
   cleanup,
   fireEvent,
@@ -12,6 +13,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
 import type { DemoCommandRates, DemoInfo } from "../../bindings";
 import type { ChartSeries } from "../../matchStats";
 
@@ -62,6 +64,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
   resetReplayCommandRates();
 });
 
@@ -107,7 +110,7 @@ describe("CommandRateChart", () => {
       said.getByText(/2 orders before the game started are left out/),
     ).toBeTruthy();
     expect(
-      said.getByText(/1 orders from players with no team are left out/),
+      said.getByText(/1 order from players with no team is left out/),
     ).toBeTruthy();
     expect(said.getByText(/actions per minute counts these/)).toBeTruthy();
   });
@@ -136,5 +139,19 @@ describe("CommandRateChart", () => {
     expect(
       screen.queryByRole("button", { name: "About commands per minute" }),
     ).toBeNull();
+  });
+});
+
+describe("in another language", () => {
+  it("gives the help button a wholly translated name", async () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`commands per minute`.id]: "Übersetzt" },
+    });
+    RATES = rates();
+    await show();
+    expect(
+      screen.getByRole("button", { name: "About Übersetzt" }),
+    ).toBeTruthy();
   });
 });

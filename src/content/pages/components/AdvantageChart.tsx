@@ -201,7 +201,7 @@ export function AdvantageChart({
           <Trans>Advantage</Trans>
         </h3>
         {rows.length >= 2 && (
-          <SectionHelp section="the advantage" source="log">
+          <SectionHelp section={t`the advantage`} source="log">
             <p>
               <Trans>
                 Each side's part of what all sides had, every {stepSec} seconds.

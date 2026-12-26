@@ -265,7 +265,7 @@ export function BasePicture({
  * what each mark shape stands for.
  */
 export function BasePictureKey() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const pictures = useBasePictures();
   if (!pictures) return null;
   const { crops, timeWindow, endOfMatchSec, unitsMissing } = pictures;
@@ -304,7 +304,7 @@ export function BasePictureKey() {
                   fillRule="evenodd"
                 />
               </svg>
-              {CATEGORY_LABEL[category]}
+              {i18n._(CATEGORY_LABEL[category])}
             </li>
           ))}
         </ul>

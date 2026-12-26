@@ -8,6 +8,7 @@
  * asserts the DOM round the plots: reasons, warnings, the legend, the toggle
  * and one panel for each line.
  */
+import { msg } from "@lingui/core/macro";
 import {
   cleanup,
   fireEvent,
@@ -24,6 +25,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { i18n } from "@/i18n";
 import type {
   DemoInfo,
   MatchStats,
@@ -169,6 +171,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
   resetReplayAnalysisForTests();
   statsRead.mockClear();
   HIDE = [];
@@ -281,5 +284,33 @@ describe("an analysed replay", () => {
         /It did not record a unit changing hands, so a unit that was given away or captured is counted for its first owner throughout/,
       ),
     );
+  });
+});
+
+describe("in another language", () => {
+  it("gives the help button a wholly translated name", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`the value of living units by kind`.id]: "Übersetzt" },
+    });
+    show();
+    expect(
+      screen.getByRole("button", { name: "About Übersetzt" }),
+    ).toBeTruthy();
+  });
+
+  it("translates the note about an older logger", async () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: {
+        [msg`This analysis was recorded by an older logger and may lack newer kinds of event.`
+          .id]: "Übersetzt",
+      },
+    });
+    analysed({ state: "outdated", loggerVersion: 1 });
+    STATS = file();
+    show();
+    await waitFor(() => expect(text()).toMatch(/Übersetzt/));
+    expect(text()).not.toMatch(/older logger/);
   });
 });

@@ -4,6 +4,7 @@
  * stacked areas, in the colours of the chart's side lines, with a choice of
  * what the share is of. A choice the file has no data for is left out.
  */
+import { msg } from "@lingui/core/macro";
 import {
   act,
   cleanup,
@@ -13,6 +14,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
 import type { DemoInfo, MatchStats } from "../../bindings";
 import type { ChartSeries } from "../../matchStats";
 import {
@@ -109,6 +111,7 @@ const choices = () =>
 
 afterEach(() => {
   cleanup();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
   STATS = null;
 });
 
@@ -151,5 +154,19 @@ describe("AdvantageChart", () => {
     await mount();
     expect(screen.getByText("Not analysed")).toBeTruthy();
     expect(areas()).toHaveLength(0);
+  });
+});
+
+describe("in another language", () => {
+  it("gives the help button a wholly translated name", async () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`the advantage`.id]: "Übersetzt" },
+    });
+    STATS = advantageFile();
+    await mount();
+    expect(
+      screen.getByRole("button", { name: "About Übersetzt" }),
+    ).toBeTruthy();
   });
 });

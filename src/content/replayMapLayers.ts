@@ -13,7 +13,8 @@
  * height from the top. Start boxes are stored as the same fractions.
  */
 
-import { t } from "@lingui/core/macro";
+import type { MessageDescriptor } from "@lingui/core";
+import { msg, t } from "@lingui/core/macro";
 import type { HeatPoints } from "@/lib/heatField";
 import type {
   BuildOrder,
@@ -277,13 +278,13 @@ export const CATEGORY_SHAPE: Record<UnitCategory, MarkShape> = {
  *  building is for. */
 export const NEUTRAL_SHAPE: MarkShape = "dot";
 
-export const CATEGORY_LABEL: Record<UnitCategory, string> = {
-  economy: "Economy",
-  defence: "Defence",
-  offence: "Offence",
-  factory: "Factory",
-  builder: "Builder",
-  intelligence: "Intelligence",
-  transport: "Transport",
-  unclassified: "Unclassified",
+export const CATEGORY_LABEL: Record<UnitCategory, MessageDescriptor> = {
+  economy: msg`Economy`,
+  defence: msg`Defence`,
+  offence: msg`Offence`,
+  factory: msg`Factory`,
+  builder: msg`Builder`,
+  intelligence: msg`Intelligence`,
+  transport: msg`Transport`,
+  unclassified: msg`Unclassified`,
 };

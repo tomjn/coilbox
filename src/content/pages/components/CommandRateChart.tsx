@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useEffect, useMemo, useState } from "react";
 import {
   CartesianGrid,
@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { formatDuration, formatNumber } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
 import type { DemoInfo, OrderSource } from "../../bindings";
 import {
   commandRows,
@@ -211,9 +211,6 @@ export function CommandRateChart({
   };
 
   const explained = !!rates && present.length > 0 && rates.buckets > 0;
-  const trailingCount = formatNumber(rates?.trailing ?? 0);
-  const pregameCount = formatNumber(rates?.pregame ?? 0);
-  const unattributedCount = formatNumber(rates?.unattributed ?? 0);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1">
@@ -221,7 +218,7 @@ export function CommandRateChart({
           <Trans>Commands per minute</Trans>
         </h3>
         {explained && (
-          <SectionHelp section="commands per minute" source="stream">
+          <SectionHelp section={t`commands per minute`} source="stream">
             <p>{i18n._(SENDER_NOTE[source])}</p>
             <p>
               <Trans>
@@ -243,26 +240,31 @@ export function CommandRateChart({
               {rates.trailing > 0 && (
                 <>
                   {" "}
-                  <Trans>
-                    {trailingCount} orders in the last part-period are left out.
-                  </Trans>
+                  <Plural
+                    value={rates.trailing}
+                    one="# order in the last part-period is left out."
+                    other="# orders in the last part-period are left out."
+                  />
                 </>
               )}
               {rates.pregame > 0 && (
                 <>
                   {" "}
-                  <Trans>
-                    {pregameCount} orders before the game started are left out.
-                  </Trans>
+                  <Plural
+                    value={rates.pregame}
+                    one="# order before the game started is left out."
+                    other="# orders before the game started are left out."
+                  />
                 </>
               )}
               {rates.unattributed > 0 && (
                 <>
                   {" "}
-                  <Trans>
-                    {unattributedCount} orders from players with no team are
-                    left out.
-                  </Trans>
+                  <Plural
+                    value={rates.unattributed}
+                    one="# order from players with no team is left out."
+                    other="# orders from players with no team are left out."
+                  />
                 </>
               )}
             </p>
