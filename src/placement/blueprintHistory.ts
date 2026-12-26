@@ -25,6 +25,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { BaseBlueprint } from "@/blueprint/model";
+import type { BuildingsFrom } from "@/lib/scenarioEditing/bases";
 import {
   type EditHistory,
   emptyHistory,
@@ -36,30 +37,61 @@ import {
   undoEdit,
 } from "@/lib/scenarioEditing/history";
 import type { Scenario } from "@/scenario/model";
-import { blueprintDocument, documentLayout } from "./blueprintDocument";
+import {
+  BLUEPRINT_BASE_ID,
+  blueprintDocument,
+  documentLayout,
+} from "./blueprintDocument";
 
 /** An edit to the document a layout is placed in, which is what every rule in
  *  `editing.ts` and `bases.ts` takes and returns. */
 export type LayoutEdit = (current: Scenario) => Scenario;
 
-/** The layout an edit makes of the one it is applied to. */
+/**
+ * The layout an edit makes of the one it is applied to, and where each of its
+ * buildings was before.
+ *
+ * The editing rules carry a building's id along with it, so each building is
+ * given its old place as an id and the ids are read back afterwards. Comparing
+ * the two layouts instead could not tell two buildings of one type apart (issue
+ * #6771). The ids are on the document's one base, which is thrown away.
+ */
 function editedLayout(
   current: BaseBlueprint,
   gameName: string,
   edit: LayoutEdit,
-): BaseBlueprint {
-  return documentLayout(edit(blueprintDocument(current, gameName)), current);
+): { layout: BaseBlueprint; from: BuildingsFrom } {
+  const doc = blueprintDocument(current, gameName);
+  const edited = edit({
+    ...doc,
+    bases: doc.bases.map((base) => ({
+      ...base,
+      buildings: current.buildings.map((_, at) => ({ id: String(at) })),
+    })),
+  });
+  const layout = documentLayout(edited, current);
+  const base = edited.bases.find((entry) => entry.id === BLUEPRINT_BASE_ID);
+  const from = layout.buildings.map((_, at) => {
+    const id = base?.buildings[at]?.id;
+    return id === undefined ? undefined : Number(id);
+  });
+  return { layout, from };
 }
 
-/** An edit applied: the layout to show and save, and the history to keep. */
+/** An edit applied: the layout to show and save, where its buildings were
+ *  before, and the history to keep. */
 export function applyLayoutEdit(
   current: BaseBlueprint,
   history: EditHistory<BaseBlueprint>,
   gameName: string,
   edit: LayoutEdit,
-): { layout: BaseBlueprint; history: EditHistory<BaseBlueprint> } {
-  const layout = editedLayout(current, gameName, edit);
-  return { layout, history: recordEdit(history, current, layout) };
+): {
+  layout: BaseBlueprint;
+  from: BuildingsFrom;
+  history: EditHistory<BaseBlueprint>;
+} {
+  const { layout, from } = editedLayout(current, gameName, edit);
+  return { layout, from, history: recordEdit(history, current, layout) };
 }
 
 /** The undo and redo the surface shows, or null when the caller holds the
@@ -88,7 +120,9 @@ export function useLayoutHistory({
   /** Whether this editor keeps the history. False inside an editor that already
    *  has one covering these edits, so one press is one step back. */
   owned: boolean;
-  onChange: (blueprint: BaseBlueprint) => void;
+  /** `from` is left out by an undo or a redo, which only an editor that keeps
+   *  the history makes. */
+  onChange: (blueprint: BaseBlueprint, from?: BuildingsFrom) => void;
 }): LayoutHistory {
   const [history, setHistory] =
     useState<EditHistory<BaseBlueprint>>(emptyHistory);
@@ -125,7 +159,7 @@ export function useLayoutHistory({
         setHistory(applied.history);
       }
       latest.current = applied.layout;
-      onChange(applied.layout);
+      onChange(applied.layout, applied.from);
     },
     [gameName, owned, onChange],
   );

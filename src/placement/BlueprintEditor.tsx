@@ -58,6 +58,7 @@ import { useReduceMotion } from "@/general/display";
 import type { MapScene3D } from "@/lib/mapScene";
 import {
   addBuilding,
+  type BuildingsFrom,
   buildingUnits,
   moveBuilding,
   renameBlueprint,
@@ -179,8 +180,10 @@ export function BlueprintEditor({
    *  and its build grid come out of. */
   gameName: string;
   /** The layout after an edit. Called once per edit, with the whole layout,
-   *  because a blueprint is small and whoever owns it decides where it goes. */
-  onChange: (blueprint: BaseBlueprint) => void;
+   *  because a blueprint is small and whoever owns it decides where it goes.
+   *  `from` is where each building was before, for an owner that keeps
+   *  something about each one. */
+  onChange: (blueprint: BaseBlueprint, from?: BuildingsFrom) => void;
   /**
    * Who holds the way back from an edit (issue #1442).
    *
