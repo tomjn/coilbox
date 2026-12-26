@@ -245,6 +245,34 @@ fn stop_spin_with_no_deceleration_stops_dead() {
     assert_close(rot_y(&timeline, 89, "turret"), stopped);
 }
 
+/// `CUnitScript::StopSpin` looks for a spin on the axis and does nothing when
+/// there is none, so a turn goes on to its end.
+#[test]
+fn stop_spin_leaves_a_turn_alone() {
+    for call in ["StopSpin(turret, y_axis)", "StopSpin(turret, y_axis, 0.1)"] {
+        let timeline = play(
+            &format!(
+                r#"
+                local turret, barrel = piece("turret", "barrel")
+                function script.Create()
+                    Turn(turret, y_axis, 1.5, 1)
+                    Sleep(200)
+                    {call}
+                    WaitForTurn(turret, y_axis)
+                    Move(barrel, y_axis, 5)
+                end
+                "#
+            ),
+            90,
+        );
+        assert_eq!(timeline.error, None);
+        assert_close(rot_y(&timeline, 89, "turret"), 1.5);
+        let moved = |frame| pose(&timeline, frame, "barrel")[1];
+        assert_close(moved(30), 0.0);
+        assert_close(moved(89), 5.0);
+    }
+}
+
 #[test]
 fn a_turn_replaces_the_spin_on_the_same_axis() {
     let timeline = play(
