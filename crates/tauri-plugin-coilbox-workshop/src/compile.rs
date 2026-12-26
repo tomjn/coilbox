@@ -245,14 +245,14 @@ pub fn compile_with_base_copies(project: &ModProject, base_copies: &[String]) ->
     // unit's health has to run before the one unit they then typed a number
     // into, or their number gets scaled too.
     //
-    // Only a block the decoder proved is a Lua chunk. The other kind never
-    // parsed, and writing it into a file would break the whole file rather
-    // than just itself.
+    // Only a block that is whole Lua by itself. Writing any other into a file
+    // would break the whole file rather than just itself.
     let (carried_lua, unparsed_lua): (Vec<_>, Vec<_>) = project
         .read_only_lua
         .iter()
-        .partition(|block| block.compiles_verbatim());
-    for block in &carried_lua {
+        .zip(project.whole_lua())
+        .partition(|(_, whole)| *whole);
+    for (block, _) in &carried_lua {
         chunks.push(Chunk {
             form: LuaForm::Block,
             title: block.title.clone(),
@@ -531,7 +531,7 @@ pub fn compile_with_base_copies(project: &ModProject, base_copies: &[String]) ->
             if count == 1 { "It is" } else { "They are" },
             unparsed_lua
                 .iter()
-                .map(|block| block.title.as_str())
+                .map(|(block, _)| block.title.as_str())
                 .collect::<Vec<_>>()
                 .join(", "),
         ));
@@ -3473,6 +3473,26 @@ mod tests {
             .any(|n| n.contains("left out of the output") && n.contains("tweakdefs9")));
         for compiled in &out.files {
             assert!(!compiled.contents.contains("not lua at all"));
+        }
+    }
+
+    /// Each import has to be whole Lua by itself, whatever the project file says
+    /// about it. The good one beside it still compiles.
+    #[test]
+    fn an_import_that_is_not_whole_by_itself_is_left_out_and_said_so() {
+        for part in ["local x =", "for _ in pairs({}) do", "x = [["] {
+            let mut project = project(json!({ "disabled": ["armflash"] }));
+            project.read_only_lua = vec![
+                carried("tweakdefs9", part, "block"),
+                carried("tweakdefs", "local whole = 1", "block"),
+            ];
+            let out = compile(&project);
+            let titles: Vec<&str> = out.chunks.iter().map(|c| c.title.as_str()).collect();
+            assert_eq!(titles, ["tweakdefs", "1 unit switched off"], "{part}");
+            assert!(out
+                .notes
+                .iter()
+                .any(|n| n.contains("left out of the output") && n.contains("tweakdefs9")));
         }
     }
 

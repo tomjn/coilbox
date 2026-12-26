@@ -19,6 +19,7 @@
 //! Nothing here is authoritative. If one of those modules changes shape, that
 //! module is right and this file is behind.
 
+use coilbox_springlua::SpringLua;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -340,9 +341,11 @@ impl GameEdits {
 /// tweak set is asking to run their program, and most of a real set is
 /// program: a project that kept only the part it could turn into fields
 /// would throw away nearly all of it. So `compile.rs` emits a block unedited,
-/// inside a `do ... end` of its own, when [`form`](Self::form) says the
-/// decoder proved it is a Lua chunk. Nothing in coilbox ever runs it, exactly
-/// as before: the game does, the same way it would have run the `!bset` lines it was decoded from.
+/// inside a `do ... end` of its own, when
+/// [`ModProject::whole_lua`] says it can. Coilbox runs it in one place: a
+/// project that also holds a typed number is loaded with its game in the
+/// unitsync worker, to see what the game makes of the number (`loads_as.rs`).
+/// That worker is a process of its own with a time limit.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReadOnlyLuaBlock {
@@ -352,18 +355,10 @@ pub struct ReadOnlyLuaBlock {
     /// What the decoder made of it, mirroring `DecodedSlot::form`. Only
     /// `"block"` is compiled: that is the one value that means the text
     /// already compiled as a Lua chunk. `None` on a project saved before
-    /// this was recorded, which is read as not known to parse.
+    /// this was recorded, which is read as not known to parse. A shared
+    /// project says this about itself, so [`ModProject::whole_lua`] checks.
     #[serde(default)]
     pub form: Option<String>,
-}
-
-impl ReadOnlyLuaBlock {
-    /// Whether this block can be emitted into the compiled output. Emitting
-    /// one that never parsed would break every file it landed in, so an
-    /// unrecognised block stays where it is and the compiler says so.
-    pub fn compiles_verbatim(&self) -> bool {
-        self.form.as_deref() == Some("block")
-    }
 }
 
 /// A project as the compiler is handed one.
@@ -405,6 +400,27 @@ pub struct ModProject {
 }
 
 impl ModProject {
+    /// Which of [`Self::read_only_lua`] can be written into the output, in the
+    /// same order: each one the decoder read as a program and that is whole
+    /// Lua by itself. Any other would break every file it landed in. The Lua is
+    /// parsed and not run.
+    pub fn whole_lua(&self) -> Vec<bool> {
+        let is_block = |block: &ReadOnlyLuaBlock| block.form.as_deref() == Some("block");
+        if !self.read_only_lua.iter().any(is_block) {
+            return vec![false; self.read_only_lua.len()];
+        }
+        let lua = SpringLua::new(std::env::temp_dir()).ok();
+        self.read_only_lua
+            .iter()
+            .map(|block| {
+                is_block(block)
+                    && lua
+                        .as_ref()
+                        .is_some_and(|lua| lua.check_syntax(&block.lua, &block.title).is_ok())
+            })
+            .collect()
+    }
+
     /// Whether the user sent this one field change through the mutator route.
     pub fn is_mutator_only(&self, unit: &str, field: &str) -> bool {
         self.mutator_only
