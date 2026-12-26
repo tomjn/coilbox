@@ -12,10 +12,12 @@ i18n.loadAndActivate({ locale: "en", messages: {} });
 // none is mounted. A test that mounts its own provider gets the real behaviour.
 vi.mock("@lingui/react", async (importOriginal) => {
   const real = await importOriginal<typeof import("@lingui/react")>();
-  const fallback = () => ({ i18n, _: i18n.t.bind(i18n) });
+  // One object, as the provider gives out. A new `t` on each render runs every effect
+  // that uses it again, and one that draws the component then never stops.
+  const fallback = { i18n, _: i18n.t.bind(i18n) };
   return {
     ...real,
-    useLingui: () => useContext(real.LinguiContext) ?? fallback(),
+    useLingui: () => useContext(real.LinguiContext) ?? fallback,
     Trans: (props: Parameters<typeof real.Trans>[0]) => {
       const trans = createElement(real.Trans, props);
       return useContext(real.LinguiContext)

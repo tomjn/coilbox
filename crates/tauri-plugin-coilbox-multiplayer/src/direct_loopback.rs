@@ -32,6 +32,10 @@ use tokio_util::codec::{Framed, LinesCodec};
 use crate::conn::{spawn_connection, wait_until_ready, Outbound, Registry};
 use crate::dmlog::ScratchLogs;
 
+/// The key every room here is started with, and so the password a host's client
+/// logs in with.
+const HOST_KEY: &str = "hunter2";
+
 /// How long a test waits for something that should happen in milliseconds.
 const PATIENCE: Duration = Duration::from_secs(5);
 
@@ -55,6 +59,15 @@ impl Client {
     /// Open a connection to `addr` and run the login handshake, exactly as
     /// `mp_connect` does.
     async fn connect(registry: &Registry, addr: SocketAddr, name: &str) -> Client {
+        Client::connect_with(registry, addr, name, HOST_KEY).await
+    }
+
+    async fn connect_with(
+        registry: &Registry,
+        addr: SocketAddr,
+        name: &str,
+        password: &str,
+    ) -> Client {
         let stream = TcpStream::connect(addr)
             .await
             .expect("the server is listening");
@@ -74,7 +87,7 @@ impl Client {
             Box::new(stream),
             LoginConfig {
                 username: name.to_string(),
-                password_hash: password_hash("hunter2"),
+                password_hash: password_hash(password),
                 local_ip: "127.0.0.1".to_string(),
                 agent: "Coilbox test".to_string(),
                 client_id: "1".to_string(),
@@ -208,6 +221,7 @@ fn loopback(port: u16) -> SocketAddr {
 async fn room(host: &str, approve_joins: bool) -> Room {
     Room::start(RoomOptions {
         host: host.to_string(),
+        host_key: HOST_KEY.to_string(),
         ip: Some("127.0.0.1".to_string()),
         public_address: None,
         // Port 0 so the OS picks a free one: the tests run in parallel, and the
@@ -635,6 +649,7 @@ async fn a_host_whose_address_moves_takes_the_battle_with_them() {
     let room = Room::start_on_chosen_addresses(
         RoomOptions {
             host: "alice".to_string(),
+            host_key: HOST_KEY.to_string(),
             // Worked out rather than typed, which is what makes it the room's to
             // keep current.
             ip: None,
@@ -1317,6 +1332,41 @@ async fn a_dropped_joiner_reconnects_into_the_seat_they_had() {
     room.stop("done").await;
 }
 
+/// The host's client gets its name back after its connection breaks, and a guest
+/// who gives that name meanwhile is told it is in use.
+#[tokio::test]
+async fn the_hosts_name_waits_for_the_hosts_own_client() {
+    let room = room("alice", false).await;
+    let registry = Registry::default();
+
+    let host = Client::connect(&registry, loopback(room.port()), "alice").await;
+    host.wait_for_ready().await;
+    host.disconnect();
+    wait_for_room(&room, |s| s.peers == 0, "the host's connection to end").await;
+
+    let guest = Client::connect_with(&registry, loopback(room.port()), "alice", "*").await;
+    wait_until(
+        || {
+            guest
+                .received()
+                .contains(&"DENIED that name is already in this room, try alice2".to_string())
+        },
+        "the guest to be told the name is in use",
+    )
+    .await;
+    wait_until(|| guest.phase().is_none(), "the refused connection to end").await;
+
+    // The key comes off the room's own status, which is where the host's client
+    // reads it.
+    let key = room.status().await.expect("the room is up").host_key;
+    let again = Client::connect_with(&registry, loopback(room.port()), "alice", &key).await;
+    again.wait_for_ready().await;
+    again.send(open_battle_line());
+    wait_for_room(&room, |s| s.battle.is_some(), "the host to host again").await;
+
+    room.stop("done").await;
+}
+
 /// A name in use is refused, and the refusal carries a name that is not, because
 /// there is no account system here to fall back on and no host watching to ask.
 #[tokio::test]
@@ -1429,6 +1479,7 @@ async fn a_port_in_use_is_refused_and_freed_again() {
 
     let clash = Room::start(RoomOptions {
         host: "alice".to_string(),
+        host_key: HOST_KEY.to_string(),
         ip: Some("127.0.0.1".to_string()),
         public_address: None,
         port,
@@ -1448,6 +1499,7 @@ async fn a_port_in_use_is_refused_and_freed_again() {
     // not told the port is taken by the room they just closed.
     let again = Room::start(RoomOptions {
         host: "alice".to_string(),
+        host_key: HOST_KEY.to_string(),
         ip: Some("127.0.0.1".to_string()),
         public_address: None,
         port,

@@ -110,9 +110,13 @@ impl Outbound {
 #[derive(Clone, Debug)]
 pub struct RoomConfig {
     /// The name of the player with host powers. The host's own client connects
-    /// over loopback like any other, so this is the only thing that tells them
-    /// apart.
+    /// over loopback like any other, so this and [`RoomConfig::host_key_hash`]
+    /// are what tell them apart.
     pub host: String,
+    /// What the host's own client sends in the password slot of its `LOGIN`, as
+    /// [`crate::password_hash`] of the key made when the room started. A room has
+    /// no accounts and reads that slot for no other name.
+    pub host_key_hash: String,
     /// The address a joining engine dials, announced in `BATTLEOPENED`.
     ///
     /// One address for the whole room, and in practice always this machine's
@@ -369,8 +373,11 @@ impl RoomState {
                 line: line::comp_flags(&COMP_FLAGS),
             }],
             ClientCommand::Login {
-                username, agent, ..
-            } => self.login(peer, username, agent),
+                username,
+                password_hash,
+                agent,
+                ..
+            } => self.login(peer, username, &password_hash, agent),
             ClientCommand::Ping { token } => vec![Outbound::To {
                 peer,
                 line: line::pong(token.as_deref()),
@@ -546,13 +553,21 @@ impl RoomState {
     /// identity. Two peers under one name would have one member entry between
     /// them, so the second is refused. The refusal carries a name that is free, so
     /// the person reading it has something to do about it rather than a dead end.
+    /// The host's name is the exception, and also needs the room's own key: see
+    /// [`RoomConfig::host_key_hash`].
     ///
     /// A name is never taken off a live connection. Letting a second login evict
     /// the first would hand anybody a way to throw anybody else out by typing
     /// their name. A player whose socket died instead of closing waits for the
     /// idle sweep, and their seat is waiting for them when they get back in: see
     /// [`RoomState::seats`].
-    fn login(&mut self, peer: PeerId, username: String, agent: String) -> Vec<Outbound> {
+    fn login(
+        &mut self,
+        peer: PeerId,
+        username: String,
+        password_hash: &str,
+        agent: String,
+    ) -> Vec<Outbound> {
         if self.name_of(peer).is_some() {
             return vec![];
         }
@@ -561,12 +576,23 @@ impl RoomState {
         if username.is_empty() || username.chars().any(char::is_whitespace) {
             return self.deny(peer, "that name has whitespace in it");
         }
-        if self.peer_named(&username).is_some() {
-            let free = self.suggest_name(&username);
-            return self.deny(
-                peer,
-                &format!("that name is already in this room, try {free}"),
-            );
+        // The host's name is the host's for as long as the room is up, so it is
+        // in use for everybody else whether or not the host is connected.
+        if username == self.config.host && password_hash != self.config.host_key_hash {
+            return self.deny_name_in_use(peer, &username);
+        }
+        if let Some(holder) = self.peer_named(&username) {
+            // Any other name would be a new player's, which a locked battle
+            // turns away.
+            if self.peers[&holder].member.is_some()
+                && self.battle.as_ref().is_some_and(|b| b.locked)
+            {
+                return self.deny(
+                    peer,
+                    "that name is still in this room. If it is yours, try again in two minutes",
+                );
+            }
+            return self.deny_name_in_use(peer, &username);
         }
         if self.kicked.contains(&username) {
             return self.deny(peer, &kick_reason(&self.config.host));
@@ -612,6 +638,15 @@ impl RoomState {
             line: line::add_user(&username, "??", &peer.to_string(), &agent),
         });
         out
+    }
+
+    /// Refuse a name that is in use, and offer one that is free.
+    fn deny_name_in_use(&mut self, peer: PeerId, username: &str) -> Vec<Outbound> {
+        let free = self.suggest_name(username);
+        self.deny(
+            peer,
+            &format!("that name is already in this room, try {free}"),
+        )
     }
 
     /// A free name near the one somebody asked for: the same name with a number
@@ -754,6 +789,18 @@ impl RoomState {
             (Some(want), Some(got)) if want != got => return refuse("wrong room password"),
             _ => {}
         }
+        // Already waiting for the host, so there is one request to answer and not
+        // two. The new script password replaces the old, as it does for a player
+        // who reconnects.
+        if let Some(waiting) = self.pending.iter_mut().find(|p| p.peer == peer) {
+            waiting.script_password = script_password;
+            return vec![];
+        }
+        // The lock is for new players. A name with a saved seat was playing here
+        // when its connection dropped, so it is let back in.
+        if battle.locked && !self.seats.contains_key(&name) {
+            return refuse("this room is locked");
+        }
         if seats >= battle.max_players {
             return refuse("this room is full");
         }
@@ -773,6 +820,15 @@ impl RoomState {
         let Some(waiting) = self.take_pending(peer, username) else {
             return vec![];
         };
+        // Seats may have filled while this one waited. The name is not added to
+        // `refused`, because the host said yes and a seat may come free.
+        let seats = self.members().len() as u32;
+        if self.battle.as_ref().is_some_and(|b| seats >= b.max_players) {
+            return vec![Outbound::To {
+                peer: waiting.peer,
+                line: line::join_battle_failed("this room is full"),
+            }];
+        }
         self.admit(waiting.peer, waiting.script_password)
     }
 
@@ -1366,10 +1422,12 @@ mod tests {
 
     const ALICE: PeerId = 1;
     const BOB: PeerId = 2;
+    const HOST_KEY_HASH: &str = "aGFzaA==";
 
     fn room(approve_joins: bool) -> RoomState {
         RoomState::new(RoomConfig {
             host: "alice".into(),
+            host_key_hash: HOST_KEY_HASH.into(),
             ip: "192.168.0.5".into(),
             approve_joins,
         })
@@ -1386,12 +1444,16 @@ mod tests {
     }
 
     fn open_battle_line() -> String {
+        open_battle_line_for(16)
+    }
+
+    fn open_battle_line_for(max_players: u32) -> String {
         command::open_battle(
             0,
             0,
             "*",
             8452,
-            16,
+            max_players,
             -1,
             0,
             -1,
@@ -1405,6 +1467,15 @@ mod tests {
 
     /// Get a peer through the handshake.
     fn log_in(room: &mut RoomState, peer: PeerId, name: &str) -> Vec<Outbound> {
+        log_in_with(room, peer, name, HOST_KEY_HASH)
+    }
+
+    fn log_in_with(
+        room: &mut RoomState,
+        peer: PeerId,
+        name: &str,
+        password_hash: &str,
+    ) -> Vec<Outbound> {
         room.connect(peer);
         send(room, peer, "LISTCOMPFLAGS");
         send(
@@ -1412,7 +1483,7 @@ mod tests {
             peer,
             &command::login(
                 name,
-                "aGFzaA==",
+                password_hash,
                 "127.0.0.1",
                 "Coilbox 0.1",
                 "1",
@@ -1538,6 +1609,78 @@ mod tests {
     /// A space in a name is impossible to send, since the parser splits the login
     /// line on it. A tab is not: it survives parsing and then breaks the tab
     /// block of the BATTLEOPENED this player might go on to host.
+    /// The room can hold a dropped player's name until their old connection
+    /// times out. In a locked room only that name leads back to their seat, so
+    /// they are told to wait for it. A name with no seat to go back to is
+    /// answered with a free one as usual.
+    #[test]
+    fn a_member_returning_early_to_a_locked_room_is_told_to_try_again() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        log_in(&mut room, 3, "carol");
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        let out = log_in(&mut room, 4, "bob");
+        assert_eq!(
+            due(&out, 4),
+            ["DENIED that name is still in this room. If it is yours, try again in two minutes"]
+        );
+        let out = log_in(&mut room, 5, "carol");
+        assert_eq!(
+            due(&out, 5),
+            ["DENIED that name is already in this room, try carol2"]
+        );
+
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 0 -1 Red Comet");
+        let out = log_in(&mut room, 6, "bob");
+        assert_eq!(
+            due(&out, 6),
+            ["DENIED that name is already in this room, try bob2"]
+        );
+    }
+
+    /// The host's name is in use for as long as the room is up, whether or not
+    /// their connection is.
+    #[test]
+    fn the_hosts_name_is_kept_for_the_hosts_own_client() {
+        let guest = crate::password_hash("*");
+        let refusal = ["DENIED that name is already in this room, try alice2"];
+        let mut room = room(false);
+
+        let out = log_in_with(&mut room, 10, "alice", &guest);
+        assert_eq!(due(&out, 10), refusal, "before the host is in");
+        assert!(out.contains(&Outbound::Close { peer: 10 }));
+
+        log_in(&mut room, ALICE, "alice");
+        send(&mut room, ALICE, &open_battle_line());
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        let out = log_in_with(&mut room, 11, "alice", &guest);
+        assert_eq!(due(&out, 11), refusal, "while the host is in");
+
+        room.disconnect(ALICE);
+        let out = log_in_with(&mut room, 12, "alice", &guest);
+        assert_eq!(due(&out, 12), refusal, "while the host is away");
+        assert_eq!(room.host_peer(), None);
+
+        // The host's own client gets back in and can host again.
+        let out = log_in(&mut room, 13, "alice");
+        assert_eq!(due(&out, 13)[0], "ACCEPTED alice");
+        send(&mut room, 13, &open_battle_line());
+        assert!(room.battle_view().is_some());
+    }
+
+    /// Guests have no key, and an older coilbox sends what it always sent.
+    #[test]
+    fn a_guest_joins_whatever_their_password_slot_holds() {
+        let mut room = started(false);
+        let older = crate::password_hash("*");
+        for (peer, name, hash) in [(3, "carol", older.as_str()), (4, "dave", "anything")] {
+            let out = log_in_with(&mut room, peer, name, hash);
+            assert_eq!(due(&out, peer)[0], format!("ACCEPTED {name}"));
+            let out = send(&mut room, peer, "JOINBATTLE 1 * s3cret");
+            assert_eq!(due(&out, peer)[0], "JOINBATTLE 1 -1 __battle__1");
+        }
+    }
+
     #[test]
     fn a_name_with_whitespace_in_it_is_refused() {
         let mut room = room(false);
@@ -1928,6 +2071,111 @@ mod tests {
         let out = send(&mut room, ALICE, &command::join_battle_accept("bob"));
         assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
         assert!(room.pending_joins().is_empty());
+    }
+
+    /// Asking twice is still one person waiting for one answer, and the script
+    /// password is the one they asked with last.
+    #[test]
+    fn a_player_who_asks_twice_waits_once() {
+        let mut room = started(true);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        let again = send(&mut room, BOB, "JOINBATTLE 1 * fresh-sp");
+        assert!(again.is_empty(), "nothing goes out until the host answers");
+        assert_eq!(
+            room.pending_joins(),
+            [PendingJoin {
+                peer: BOB,
+                name: "bob".into(),
+                script_password: Some("fresh-sp".into()),
+            }]
+        );
+
+        send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        assert!(room.pending_joins().is_empty());
+        let members = room.battle_view().unwrap().members;
+        assert_eq!(members["bob"].script_password.as_deref(), Some("fresh-sp"));
+    }
+
+    /// Approving fills a seat like any other join, so it stops at the limit. The
+    /// player who did not fit was not turned away by the host, so they may ask
+    /// again once there is a seat.
+    #[test]
+    fn approving_more_players_than_fit_stops_at_the_limit() {
+        const CAROL: PeerId = 3;
+        let mut room = room(true);
+        log_in(&mut room, ALICE, "alice");
+        send(&mut room, ALICE, &open_battle_line_for(2));
+        log_in(&mut room, BOB, "bob");
+        log_in(&mut room, CAROL, "carol");
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        send(&mut room, CAROL, "JOINBATTLE 1 * s3cret");
+
+        send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        let out = send(&mut room, ALICE, &command::join_battle_accept("carol"));
+        assert_eq!(due(&out, CAROL), ["JOINBATTLEFAILED this room is full"]);
+        assert_eq!(room.battle_view().unwrap().members.len(), 2);
+        assert!(room.pending_joins().is_empty());
+
+        send(&mut room, BOB, "LEAVEBATTLE");
+        send(&mut room, CAROL, "JOINBATTLE 1 * s3cret");
+        let out = send(&mut room, ALICE, &command::join_battle_accept("carol"));
+        assert_eq!(due(&out, CAROL)[0], "JOINBATTLE 1 -1 __battle__1");
+    }
+
+    /// Locking stops new players. Unlocking lets them in again.
+    #[test]
+    fn a_locked_room_takes_no_new_players() {
+        let mut room = started(false);
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        let out = send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        assert_eq!(due(&out, BOB), ["JOINBATTLEFAILED this room is locked"]);
+        assert_eq!(room.battle_view().unwrap().members.len(), 1);
+
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 0 -1 Red Comet");
+        let out = send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
+    }
+
+    /// Somebody whose connection dropped is not a new player, so a lock does not
+    /// keep them from their seat. Somebody who left the battle gave theirs up.
+    #[test]
+    fn a_dropped_player_gets_their_seat_back_in_a_locked_room() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        let seat = BattleStatus {
+            mode: true,
+            ally: 2,
+            team_id: 3,
+            ..default_battle_status()
+        };
+        send(&mut room, BOB, &command::my_battle_status(seat, 16_711_680));
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        room.disconnect(BOB);
+
+        log_in(&mut room, 3, "bob");
+        let out = send(&mut room, 3, "JOINBATTLE 1 * fresh-sp");
+        assert_eq!(due(&out, 3)[0], "JOINBATTLE 1 -1 __battle__1");
+        let members = room.battle_view().unwrap().members;
+        assert_eq!(members["bob"].battle_status, seat);
+        assert_eq!(members["bob"].team_color, 16_711_680);
+
+        send(&mut room, 3, "LEAVEBATTLE");
+        let out = send(&mut room, 3, "JOINBATTLE 1 * fresh-sp");
+        assert_eq!(due(&out, 3), ["JOINBATTLEFAILED this room is locked"]);
+    }
+
+    /// Locking the room leaves the host's answer to those already waiting, and
+    /// asking again while they wait does not change where they stand.
+    #[test]
+    fn a_player_already_waiting_when_the_room_locks_still_gets_an_answer() {
+        let mut room = started(true);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        assert!(send(&mut room, BOB, "JOINBATTLE 1 * s3cret").is_empty());
+        assert_eq!(room.pending_joins().len(), 1);
+
+        let out = send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
     }
 
     #[test]
