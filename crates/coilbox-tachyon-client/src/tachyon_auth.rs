@@ -149,6 +149,7 @@ pub async fn discover(base_url: &str) -> Result<Endpoints, AuthError> {
         authorization: endpoint("authorization_endpoint")?,
         token: endpoint("token_endpoint")?,
     };
+    require_encrypted(&endpoints.authorization)?;
     require_encrypted(&endpoints.token)?;
 
     // The server has to accept the only challenge method we send. A server that
@@ -580,15 +581,24 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn discovery_refuses_a_token_endpoint_that_is_not_encrypted() {
-        let shared = Shared::default();
-        shared.lock().unwrap().token_override = Some("http://lobby.example/oauth/token".into());
-        let base = start(shared).await;
-        let err = discover(&base).await.unwrap_err();
-        assert!(
-            matches!(&err, AuthError::Discovery(m) if m.contains("only allowed for localhost")),
-            "{err:?}"
-        );
+    async fn discovery_refuses_an_endpoint_that_is_not_encrypted() {
+        for fake in [
+            Fake {
+                authorization_override: Some("http://lobby.example/oauth/authorize".into()),
+                ..Fake::default()
+            },
+            Fake {
+                token_override: Some("http://lobby.example/oauth/token".into()),
+                ..Fake::default()
+            },
+        ] {
+            let base = start(Arc::new(Mutex::new(fake))).await;
+            let err = discover(&base).await.unwrap_err();
+            assert!(
+                matches!(&err, AuthError::Discovery(m) if m.contains("only allowed for localhost")),
+                "{err:?}"
+            );
+        }
     }
 
     #[test]
