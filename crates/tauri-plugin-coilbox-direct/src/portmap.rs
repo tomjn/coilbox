@@ -60,9 +60,15 @@ use crate::discovery::LocalNet;
 /// detail rather than a thing that fails visibly.
 pub const LEASE_SECONDS: u32 = 3600;
 
-/// How often a live mapping is renewed. Half the lease, so one missed renewal
-/// is survivable and the second one still lands with time to spare.
-pub const RENEW_AFTER: Duration = Duration::from_secs(LEASE_SECONDS as u64 / 2);
+/// How long to wait before the next renewal of a lease of `lease_seconds`.
+///
+/// Half the lease. After a failure an eighth of it, so three more tries fit in
+/// the half that is left. Never less than a second, for a router that answers
+/// with a lease too short to divide.
+pub fn next_renewal(lease_seconds: u32, last_failed: bool) -> Duration {
+    let parts = if last_failed { 8 } else { 2 };
+    Duration::from_secs(u64::from(lease_seconds / parts).max(1))
+}
 
 /// How long the SSDP search for a UPnP gateway is given.
 ///
@@ -307,16 +313,60 @@ impl Open {
         }
     }
 
-    /// Push the lease out. Called every [`RENEW_AFTER`] while a room runs.
-    ///
-    /// Errors are the caller's to log and not to act on: one failed renewal
-    /// still leaves most of the lease, and the next attempt is half an hour
-    /// before it runs out.
+    /// One `Open` for each port, so each can be renewed and handed back without
+    /// the others.
+    pub fn into_single_ports(self) -> Vec<(Mapped, Open)> {
+        let held: Vec<Held> = match self.held {
+            Held::NatPmp(mappings) => mappings
+                .into_iter()
+                .map(|mapping| Held::NatPmp(vec![mapping]))
+                .collect(),
+            Held::Upnp { gateway, ports } => ports
+                .into_iter()
+                .map(|port| Held::Upnp {
+                    gateway: gateway.clone(),
+                    ports: vec![port],
+                })
+                .collect(),
+            #[cfg(test)]
+            Held::Nothing => self.ports.iter().map(|_| Held::Nothing).collect(),
+        };
+        self.ports
+            .into_iter()
+            .zip(held)
+            .map(|(mapped, held)| {
+                let open = Open {
+                    method: self.method,
+                    ports: vec![mapped.clone()],
+                    router_ip: self.router_ip,
+                    held,
+                };
+                (mapped, open)
+            })
+            .collect()
+    }
+
+    /// How long the router will keep the ports open for without a renewal. UPnP
+    /// does not say, so there it is what was asked for.
+    pub fn lease_seconds(&self) -> u32 {
+        match &self.held {
+            Held::NatPmp(mappings) => mappings
+                .iter()
+                .map(PortMapping::lifetime)
+                .min()
+                .unwrap_or(LEASE_SECONDS),
+            _ => LEASE_SECONDS,
+        }
+    }
+
+    /// Push the lease out. Called as [`next_renewal`] says for as long as
+    /// anything wants the port.
     pub async fn renew(&mut self) -> Result<(), String> {
         match &mut self.held {
             Held::NatPmp(mappings) => {
-                for mapping in mappings.iter_mut() {
+                for (mapping, port) in mappings.iter_mut().zip(&mut self.ports) {
                     mapping.renew().await.map_err(|e| e.to_string())?;
+                    port.external_port = mapping.external_port().get();
                 }
                 Ok(())
             }
@@ -746,76 +796,198 @@ fn local_net() -> Option<LocalNet> {
         .find(|net| !net.addr.is_loopback())
 }
 
+/// A UPnP router on loopback for tests, that keeps a list of open ports and can
+/// be told to refuse some or to stop working.
+#[cfg(test)]
+pub(crate) mod stand_in {
+    use super::*;
+    use std::sync::{Arc, Mutex, MutexGuard};
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    /// The address a test's mappings point at.
+    pub const LOCAL: Ipv4Addr = Ipv4Addr::new(192, 168, 1, 45);
+
+    const SERVICE: &str = "urn:schemas-upnp-org:service:WANIPConnection:1";
+
+    /// Every port as "UDP 8452".
+    #[derive(Default)]
+    struct Seen {
+        open: Vec<String>,
+        asked: Vec<String>,
+        names: Vec<String>,
+        closed: Vec<String>,
+        refuse: Vec<u16>,
+        failing: bool,
+    }
+
+    pub struct Router {
+        pub gateway: Gateway<Tokio>,
+        seen: Arc<Mutex<Seen>>,
+    }
+
+    fn field(request: &str, name: &str) -> Option<String> {
+        let (_, rest) = request.split_once(&format!("<{name}>"))?;
+        Some(rest.split_once("</")?.0.to_string())
+    }
+
+    /// What the router says to one request, as a status and a body.
+    fn answer(seen: &mut Seen, request: &str) -> (&'static str, String) {
+        let fault = |code: u16| {
+            (
+                "500 Internal Server Error",
+                format!("<s:Fault><detail><UPnPError><errorCode>{code}</errorCode><errorDescription>no</errorDescription></UPnPError></detail></s:Fault>"),
+            )
+        };
+        if seen.failing {
+            return fault(501);
+        }
+        let (Some(port), Some(transport)) = (
+            field(request, "NewExternalPort"),
+            field(request, "NewProtocol"),
+        ) else {
+            return fault(401);
+        };
+        let key = format!("{transport} {port}");
+        let action = if request.contains("DeletePortMapping") {
+            seen.open.retain(|p| *p != key);
+            seen.closed.push(key);
+            "DeletePortMapping"
+        } else {
+            seen.asked.push(key.clone());
+            seen.names
+                .extend(field(request, "NewPortMappingDescription"));
+            if seen.refuse.iter().any(|p| p.to_string() == port) {
+                return fault(718);
+            }
+            if !seen.open.contains(&key) {
+                seen.open.push(key);
+            }
+            "AddPortMapping"
+        };
+        (
+            "200 OK",
+            format!(r#"<u:{action}Response xmlns:u="{SERVICE}"/>"#),
+        )
+    }
+
+    impl Router {
+        pub async fn start() -> Router {
+            let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
+                .await
+                .unwrap();
+            let addr = listener.local_addr().unwrap();
+            let seen = Arc::new(Mutex::new(Seen::default()));
+            let served = Arc::clone(&seen);
+            tokio::spawn(async move {
+                while let Ok((mut socket, _)) = listener.accept().await {
+                    let mut request = String::new();
+                    let mut buf = [0u8; 4096];
+                    while !request.contains("</s:Envelope>") {
+                        let read = socket.read(&mut buf).await.unwrap();
+                        assert_ne!(read, 0, "cut short: {request}");
+                        request.push_str(&String::from_utf8_lossy(&buf[..read]));
+                    }
+                    let (status, said) = answer(&mut served.lock().unwrap(), &request);
+                    let body = format!(
+                        r#"<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>{said}</s:Body></s:Envelope>"#
+                    );
+                    let reply = format!(
+                        "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    socket.write_all(reply.as_bytes()).await.unwrap();
+                }
+            });
+            let takes = |action: &str, fields: &[&str]| {
+                (
+                    action.to_string(),
+                    fields.iter().map(ToString::to_string).collect::<Vec<_>>(),
+                )
+            };
+            let gateway = Gateway {
+                addr,
+                root_url: "/".to_string(),
+                control_url: "/control".to_string(),
+                control_schema_url: "/schema".to_string(),
+                control_schema: [
+                    takes(
+                        "AddPortMapping",
+                        &[
+                            "NewExternalPort",
+                            "NewProtocol",
+                            "NewInternalPort",
+                            "NewInternalClient",
+                            "NewLeaseDuration",
+                            "NewPortMappingDescription",
+                        ],
+                    ),
+                    takes("DeletePortMapping", &["NewExternalPort", "NewProtocol"]),
+                ]
+                .into(),
+                service_type: SERVICE.to_string(),
+                provider: Tokio,
+            };
+            Router { gateway, seen }
+        }
+
+        /// Every port or none, as [`super::open`] does over a real network.
+        pub async fn open(&self, wanted: &[PortRequest]) -> Result<Open, Refused> {
+            let refused = |upnp: String| Refused {
+                nat_pmp: "not asked".to_string(),
+                upnp,
+            };
+            let open = try_upnp(wanted, LOCAL, &self.gateway)
+                .await
+                .map_err(refused)?;
+            if next_step(wanted.len(), open.ports.len(), false) == Step::Keep {
+                return Ok(open);
+            }
+            open.release().await;
+            Err(refused("opened some of them".to_string()))
+        }
+
+        fn seen(&self) -> MutexGuard<'_, Seen> {
+            self.seen.lock().unwrap()
+        }
+        pub fn refuse(&self, ports: &[u16]) {
+            self.seen().refuse = ports.to_vec();
+        }
+        pub fn fail(&self, failing: bool) {
+            self.seen().failing = failing;
+        }
+        pub fn now_open(&self) -> Vec<String> {
+            let mut open = self.seen().open.clone();
+            open.sort();
+            open
+        }
+        pub fn closed(&self) -> Vec<String> {
+            self.seen().closed.clone()
+        }
+        pub fn asked(&self) -> Vec<String> {
+            self.seen().asked.clone()
+        }
+        pub fn names(&self) -> Vec<String> {
+            self.seen().names.clone()
+        }
+        pub fn forget_asked(&self) {
+            let mut seen = self.seen();
+            seen.asked.clear();
+            seen.names.clear();
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::{Arc, Mutex};
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
-
-    /// A UPnP router on loopback that agrees to every mapping, and the name each
-    /// request gave its port, in order.
-    async fn agreeing_router() -> (Gateway<Tokio>, Arc<Mutex<Vec<String>>>) {
-        let service = "urn:schemas-upnp-org:service:WANIPConnection:1";
-        let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
-            .await
-            .unwrap();
-        let addr = listener.local_addr().unwrap();
-        let names = Arc::new(Mutex::new(Vec::new()));
-        let heard = Arc::clone(&names);
-        tokio::spawn(async move {
-            while let Ok((mut socket, _)) = listener.accept().await {
-                let mut request = String::new();
-                let mut buf = [0u8; 4096];
-                while !request.contains("</s:Envelope>") {
-                    let read = socket.read(&mut buf).await.unwrap();
-                    assert_ne!(read, 0, "cut short: {request}");
-                    request.push_str(&String::from_utf8_lossy(&buf[..read]));
-                }
-                let name = request
-                    .split_once("<NewPortMappingDescription>")
-                    .and_then(|(_, rest)| rest.split_once("</NewPortMappingDescription>"))
-                    .map(|(name, _)| name.to_string());
-                heard.lock().unwrap().extend(name);
-                let body = format!(
-                    r#"<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><u:AddPortMappingResponse xmlns:u="{service}"/></s:Body></s:Envelope>"#
-                );
-                let reply = format!(
-                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-                    body.len()
-                );
-                socket.write_all(reply.as_bytes()).await.unwrap();
-            }
-        });
-        let fields = [
-            "NewExternalPort",
-            "NewProtocol",
-            "NewInternalPort",
-            "NewInternalClient",
-            "NewLeaseDuration",
-            "NewPortMappingDescription",
-        ];
-        let gateway = Gateway {
-            addr,
-            root_url: "/".to_string(),
-            control_url: "/control".to_string(),
-            control_schema_url: "/schema".to_string(),
-            control_schema: [(
-                "AddPortMapping".to_string(),
-                fields.map(str::to_string).to_vec(),
-            )]
-            .into(),
-            service_type: service.to_string(),
-            provider: Tokio,
-        };
-        (gateway, names)
-    }
+    use std::sync::Mutex;
 
     /// A host reading the router's list has to be able to tell the room's port
     /// from the game's for as long as the room is up.
     #[tokio::test]
     async fn a_renewed_port_keeps_its_name_on_the_router() {
-        let (gateway, names) = agreeing_router().await;
-        let local = Ipv4Addr::new(192, 168, 1, 45);
+        let router = stand_in::Router::start().await;
+        let local = stand_in::LOCAL;
         let wanted = [
             PortRequest {
                 port: 8200,
@@ -828,9 +1000,9 @@ mod tests {
                 description: "Coilbox game".to_string(),
             },
         ];
-        let open = try_upnp(&wanted, local, &gateway).await.unwrap();
-        assert_eq!(*names.lock().unwrap(), ["Coilbox room", "Coilbox game"]);
-        names.lock().unwrap().clear();
+        let open = try_upnp(&wanted, local, &router.gateway).await.unwrap();
+        assert_eq!(router.names(), ["Coilbox room", "Coilbox game"]);
+        router.forget_asked();
 
         let Held::Upnp { gateway, ports } = &open.held else {
             panic!("UPnP opened these");
@@ -838,7 +1010,21 @@ mod tests {
         renew_upnp(gateway, ports, &open.ports, local)
             .await
             .unwrap();
-        assert_eq!(*names.lock().unwrap(), ["Coilbox room", "Coilbox game"]);
+        assert_eq!(router.names(), ["Coilbox room", "Coilbox game"]);
+    }
+
+    /// A router may give a shorter lease than the one asked for, and one failed
+    /// renewal must leave time for others (issue #7053).
+    #[test]
+    fn a_renewal_comes_before_the_lease_ends_with_time_to_try_again() {
+        for lease in [LEASE_SECONDS, 1200, 60, 8] {
+            let ends = Duration::from_secs(u64::from(lease));
+            let first = next_renewal(lease, false);
+            let again = next_renewal(lease, true);
+            assert!(again < first, "{lease}");
+            assert!(first + again * 3 < ends, "{lease}");
+        }
+        assert_eq!(next_renewal(0, true), Duration::from_secs(1));
     }
 
     /// Ask three addresses that answer as told, and list the ones that were

@@ -43,6 +43,7 @@ import {
 import { hostOfKey, serverForKey } from "../lobby-servers/sameServer";
 import { type NotifyInput, notify, recordQuietly } from "../notify/notify";
 import type { ClientFlags } from "./awayStatus";
+import { BattlePortsKeeper } from "./BattlePortsKeeper";
 import { noteBattleEntries } from "./battle/balanceMethod";
 import {
   forgetBattleMovedUnless,
@@ -1198,27 +1199,38 @@ export function MultiplayerProvider({
   // Late-bound too, because `connectRemembered` starts a loop again and is
   // written above it.
   const runReconnectRef = useRef<(serverKey: string) => void>(() => {});
+  const markReconnecting = useCallback(
+    (serverKey: string, reconnecting: boolean) =>
+      updateConnection(serverKey, (c) =>
+        c.reconnecting === reconnecting ? c : { ...c, reconnecting },
+      ),
+    [updateConnection],
+  );
 
   // Cancel a connection's reconnect loop, or every loop when no key is given (a
   // manual connect/disconnect supersedes it).
-  const stopReconnect = useCallback((serverKey?: string) => {
-    const stop = (rt: ConnectionRuntime) => {
-      rt.reconnectGen += 1;
-      rt.reconnectAttempt = 0;
-      rt.reconnecting = false;
-      rt.rejoinBattle = null;
-      if (rt.reconnectTimer != null) {
-        window.clearTimeout(rt.reconnectTimer);
-        rt.reconnectTimer = null;
+  const stopReconnect = useCallback(
+    (serverKey?: string) => {
+      const stop = (rt: ConnectionRuntime, key: string) => {
+        markReconnecting(key, false);
+        rt.reconnectGen += 1;
+        rt.reconnectAttempt = 0;
+        rt.reconnecting = false;
+        rt.rejoinBattle = null;
+        if (rt.reconnectTimer != null) {
+          window.clearTimeout(rt.reconnectTimer);
+          rt.reconnectTimer = null;
+        }
+      };
+      if (serverKey === undefined) {
+        for (const [key, rt] of runtimesRef.current) stop(rt, key);
+      } else {
+        const rt = runtimesRef.current.get(serverKey);
+        if (rt) stop(rt, serverKey);
       }
-    };
-    if (serverKey === undefined) {
-      for (const rt of runtimesRef.current.values()) stop(rt);
-    } else {
-      const rt = runtimesRef.current.get(serverKey);
-      if (rt) stop(rt);
-    }
-  }, []);
+    },
+    [markReconnecting],
+  );
 
   // Mark a user-initiated disconnect or cancel as intended, so its clean
   // `disconnected` event isn't mistaken for an unexpected drop. With no key it
@@ -1940,16 +1952,21 @@ export function MultiplayerProvider({
         const retrying = rt?.reconnecting ? rt : null;
         const rejoin = retrying?.rejoinBattle ?? null;
         stopReconnect(serverKey);
-        if (retrying) retrying.rejoinBattle = rejoin;
+        if (retrying) {
+          retrying.rejoinBattle = rejoin;
+          markReconnecting(serverKey, true);
+        }
         const gen = retrying?.reconnectGen;
         const replaced = () =>
           retrying?.reconnectGen !== gen ||
           runtimesRef.current.get(serverKey) !== retrying;
         try {
           await doConnect(server, account.username, false, false);
+          markReconnecting(serverKey, false);
         } catch (e) {
           // A refused password has already said so, with a way to fix it.
           if (e instanceof LoginRefusedError) {
+            markReconnecting(serverKey, false);
             if (retrying) forgetJoinKey(serverKey);
             continue;
           }
@@ -1963,6 +1980,7 @@ export function MultiplayerProvider({
             if (replaced()) continue;
             if (signedOut) {
               retrying.reconnecting = false;
+              markReconnecting(serverKey, false);
               forgetJoinKey(serverKey);
               void notify({
                 title: t`Signed out of multiplayer`,
@@ -1986,7 +2004,7 @@ export function MultiplayerProvider({
         }
       }
     },
-    [doConnect, stopReconnect],
+    [doConnect, stopReconnect, markReconnecting],
   );
 
   // Connect to a room, ours or somebody else's. The key is returned rather
@@ -2038,6 +2056,7 @@ export function MultiplayerProvider({
       const gen = ++rt.reconnectGen;
       rt.reconnectAttempt = 0;
       rt.reconnecting = true;
+      markReconnecting(serverKey, true);
       const superseded = () =>
         rt.reconnectGen !== gen || runtimesRef.current.get(serverKey) !== rt;
       const step = async () => {
@@ -2051,6 +2070,7 @@ export function MultiplayerProvider({
           await doConnect(ctx.server, ctx.username, ctx.direct, false);
           if (superseded()) return;
           rt.reconnecting = false;
+          markReconnecting(serverKey, false);
           void notify({
             title: t`Reconnected to multiplayer`,
             level: "success",
@@ -2064,6 +2084,7 @@ export function MultiplayerProvider({
           // `doConnect` has already said so.
           if (rt.denied) {
             rt.reconnecting = false;
+            markReconnecting(serverKey, false);
             forgetJoinKey(serverKey);
             return;
           }
@@ -2074,6 +2095,7 @@ export function MultiplayerProvider({
           if (superseded()) return;
           if (signedOut) {
             rt.reconnecting = false;
+            markReconnecting(serverKey, false);
             forgetJoinKey(serverKey);
             void notify({
               title: t`Signed out of multiplayer`,
@@ -2085,6 +2107,7 @@ export function MultiplayerProvider({
           const attempt = ++rt.reconnectAttempt;
           if (attempt >= RECONNECT_DELAYS_MS.length) {
             rt.reconnecting = false;
+            markReconnecting(serverKey, false);
             forgetJoinKey(serverKey);
             void notify({
               title: t`Couldn't reconnect to multiplayer`,
@@ -2098,7 +2121,7 @@ export function MultiplayerProvider({
       };
       rt.reconnectTimer = window.setTimeout(step, reconnectDelay(0));
     },
-    [doConnect],
+    [doConnect, markReconnecting],
   );
 
   useEffect(() => {
@@ -2897,6 +2920,7 @@ export function MultiplayerProvider({
       ))}
       <OaMatchKeeper />
       <OaBattleKeeper />
+      <BattlePortsKeeper hostedRun={hostedRun} />
       <VerificationCodeDialog />
       <MatchFoundPanel />
       <RejoinOfferPanel />

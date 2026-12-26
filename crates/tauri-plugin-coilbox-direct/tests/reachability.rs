@@ -19,7 +19,7 @@
 //! print it so a human can read what the router actually said.
 
 use tauri_plugin_coilbox_direct::portmap::Transport;
-use tauri_plugin_coilbox_direct::{reachability, stun, PortRequest};
+use tauri_plugin_coilbox_direct::{stun, Leases, Owner, PortRequest};
 
 /// The two ports a room needs: the lobby the joiners' clients dial, and the
 /// engine's game port they will dial afterwards.
@@ -41,7 +41,8 @@ fn a_rooms_ports() -> Vec<PortRequest> {
 #[tokio::test]
 #[ignore = "needs a real router"]
 async fn open_two_ports_on_whatever_router_is_here() {
-    let (report, held) = reachability::open(a_rooms_ports()).await;
+    let mut leases = Leases::default();
+    let report = leases.open("form", a_rooms_ports()).await;
     println!("{}", serde_json::to_string_pretty(&report).unwrap());
 
     match report.method {
@@ -57,9 +58,7 @@ async fn open_two_ports_on_whatever_router_is_here() {
         }
     }
 
-    if let Some(held) = held {
-        held.release().await;
-    }
+    leases.release(&Owner::Form("form".to_string())).await;
 }
 
 #[tokio::test]

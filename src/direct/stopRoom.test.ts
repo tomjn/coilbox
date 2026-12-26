@@ -22,13 +22,6 @@ vi.mock("./bindings", () => ({
   },
 }));
 
-vi.mock("./reachability", () => ({
-  directClosePorts: async () => {
-    calls.push("closePorts");
-    return { closed: true };
-  },
-}));
-
 vi.mock("./hostedRoom", () => ({
   setHostedRoom: (room: unknown) => {
     calls.push(`publish:${room === null ? "none" : "room"}`);
@@ -66,14 +59,6 @@ describe("stopping the room this client hosts", () => {
   it("tells the room who closed it, so its joiners are told", async () => {
     await stopHostedRoom("alice", disconnect);
     expect(calls).toContain("stop:alice closed this room");
-  });
-
-  // The bug in full: the room ends, and everything the room asked the network
-  // for ends with it. A close that left the mapping behind would leave a port
-  // open on somebody's router for the rest of its lease.
-  it("hands back the ports the room asked for", async () => {
-    await stopHostedRoom("alice", disconnect);
-    expect(calls).toContain("closePorts");
   });
 
   // Nothing polls fast enough to beat a host walking back to the Battles page,

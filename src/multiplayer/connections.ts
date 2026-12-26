@@ -39,6 +39,9 @@ export interface ConnectionState {
    * `activeKey` is one of them.
    */
   live: boolean;
+  /** Whether it dropped and is being opened again, until that works or gives
+   *  up. */
+  reconnecting: boolean;
   mirror: LobbyMirror;
   /**
    * The agreement text the connection is parked on, which may be empty, or
@@ -188,6 +191,7 @@ export function newConnection(
   return {
     serverKey,
     live: false,
+    reconnecting: false,
     mirror: initialMirror,
     agreement: null,
     accountInfo: null,
