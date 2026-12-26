@@ -19,6 +19,7 @@ import {
   rankName,
   teams,
 } from "./debriefing";
+import { isWebAddress } from "./linkEnd";
 
 /**
  * What the Zero-K server said about the game that has just finished (issue
@@ -66,6 +67,7 @@ export function DebriefingDrawer({
   const { t } = useLingui();
   const me = report?.players.find((player) => player.name === myUsername);
   const navigate = useNavigate();
+  const url = report?.url;
   function openChatChannel(channel: string) {
     onClose();
     navigate(
@@ -140,14 +142,12 @@ export function DebriefingDrawer({
             ) : null}
           </div>
         ) : null}
-        {report?.url ? (
-          <footer className="border-t border-border p-3">
-            <Button
-              onClick={() => {
-                const url = report.url;
-                if (url) openUrl(url).catch(() => {});
-              }}
-            >
+        {url && isWebAddress(url) ? (
+          <footer className="flex flex-col items-start gap-2 border-t border-border p-3">
+            <p className="break-all text-xs text-muted-foreground">
+              <bdi dir="ltr">{url}</bdi>
+            </p>
+            <Button onClick={() => openUrl(url).catch(() => {})}>
               <Trans>Open the battle page</Trans>
             </Button>
           </footer>

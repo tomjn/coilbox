@@ -38,8 +38,10 @@ use std::collections::HashMap;
 use std::net::Ipv4Addr;
 use std::time::{Duration, Instant};
 
+use coilbox_lobby_protocol::server::without_unseen_characters;
 use serde::{Deserialize, Serialize};
 
+use crate::mdns;
 use crate::room::RoomStatus;
 
 /// The payload generation. See the module docs: additive changes leave this
@@ -129,6 +131,32 @@ impl Beacon {
             passworded: battle.passworded,
         })
     }
+
+    /// The room as it is listed, or `None` when one of its names has nothing in
+    /// it to read. Both announcements are read through this.
+    ///
+    /// Characters that show nothing are left out rather than costing the room
+    /// its place, because ordinary rooms have them: a title with a keycap emoji
+    /// in it, or a direction mark from a Hebrew keyboard. A name is cut where the
+    /// DNS-SD record has to cut it, so a room reads the same whichever
+    /// announcement got through.
+    pub(crate) fn readable(mut self) -> Option<Beacon> {
+        for (key, name) in [
+            ("title", &mut self.title),
+            ("host", &mut self.host),
+            ("game", &mut self.game),
+            ("map", &mut self.map),
+        ] {
+            if name.is_empty() {
+                continue;
+            }
+            *name = without_unseen_characters(mdns::cut(key, name));
+            if name.trim().is_empty() {
+                return None;
+            }
+        }
+        Some(self)
+    }
 }
 
 /// Put a beacon on the wire.
@@ -151,7 +179,7 @@ pub fn decode(datagram: &[u8]) -> Option<Beacon> {
     if version.parse::<u32>().ok()? != BEACON_VERSION {
         return None;
     }
-    serde_json::from_str(json).ok()
+    serde_json::from_str::<Beacon>(json).ok()?.readable()
 }
 
 /// How many rooms are kept at once.
@@ -463,6 +491,95 @@ mod tests {
         assert_eq!(decode(b"coilbox-room/1"), None);
         assert_eq!(decode(b"coilbox-room/1 not json"), None);
         assert_eq!(decode(&[0xff, 0xfe, 0x00]), None);
+    }
+
+    /// Read `room` as each of the two announcements carries it.
+    fn both_ways(room: &Beacon) -> [Option<Beacon>; 2] {
+        let props = crate::mdns::to_txt(room).into_iter().collect();
+        [
+            decode(encode(room).as_bytes()),
+            crate::mdns::from_txt(&props, room.port),
+        ]
+    }
+
+    #[test]
+    fn a_room_is_listed_by_names_that_can_be_read_in_full() {
+        let marked = Beacon {
+            title: "Tom's\u{202e} room\u{200b}".to_string(),
+            host: "\u{2066}tom".to_string(),
+            game: "Beyond All Reason\n test-1234".to_string(),
+            map: "Red\u{ad} Comet Remake 1.8".to_string(),
+            ..beacon()
+        };
+        assert_eq!(both_ways(&marked), [Some(beacon()), Some(beacon())]);
+    }
+
+    /// Titles are typed in every language, and with emoji.
+    #[test]
+    fn an_ordinary_room_keeps_its_name() {
+        for title in [
+            "חדר של תום",
+            "علی\u{200c}رضا",
+            "❤\u{fe0f}\u{200d}🔥 room",
+            "👨\u{200d}👩\u{200d}👧",
+        ] {
+            let room = Beacon {
+                title: title.to_string(),
+                ..beacon()
+            };
+            assert_eq!(both_ways(&room), [Some(room.clone()), Some(room.clone())]);
+        }
+        // The mark after an ASCII digit goes and the digit stays.
+        let room = Beacon {
+            title: "1\u{fe0f}\u{20e3} v 1".to_string(),
+            ..beacon()
+        };
+        for heard in both_ways(&room) {
+            assert_eq!(heard.expect("a room").title, "1\u{20e3} v 1");
+        }
+    }
+
+    #[test]
+    fn a_room_with_nothing_to_read_in_a_name_is_not_listed() {
+        let blank = "\u{200b} \u{3164}".to_string();
+        for room in [
+            Beacon {
+                title: blank.clone(),
+                ..beacon()
+            },
+            Beacon {
+                host: blank.clone(),
+                ..beacon()
+            },
+            Beacon {
+                game: blank.clone(),
+                ..beacon()
+            },
+            Beacon {
+                map: blank.clone(),
+                ..beacon()
+            },
+        ] {
+            assert_eq!(both_ways(&room), [None, None]);
+        }
+    }
+
+    /// Both announcements carry one room, so both give it the same names.
+    #[test]
+    fn a_long_name_is_cut_at_the_same_place_in_both_announcements() {
+        let long = Beacon {
+            title: "é".repeat(200),
+            host: "h".repeat(300),
+            game: "g".repeat(300),
+            map: format!("{}\u{200d}👧", "👨".repeat(62)),
+            ..beacon()
+        };
+        let [beacon, mdns] = both_ways(&long);
+        assert_eq!(beacon, mdns);
+        let heard = beacon.expect("a room");
+        assert_eq!(heard.title, "é".repeat(124));
+        assert_eq!(heard.host.len(), 250);
+        assert_eq!(heard.map, "👨".repeat(62), "no joiner is left at the end");
     }
 
     #[test]
