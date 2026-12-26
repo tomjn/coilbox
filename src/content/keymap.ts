@@ -15,6 +15,7 @@ import { ENGINE_DEFAULT_BINDINGS } from "./engineKeybinds.generated";
 import {
   applyUikeys,
   type Binding,
+  bindPlace,
   emptyState,
   normaliseKeys,
   parseUikeys,
@@ -72,8 +73,14 @@ export function resolveKeymap(input: {
   }));
   const baselineSource = new Map(baseline.map((b) => [key(b), b.source]));
 
+  // The engine does not read the game's file when the player has one, and a
+  // file coilbox wrote already has the game's lines in it. Only the bindings
+  // are carried over, to show what the player's file leaves out.
   const state = input.userText
-    ? applyUikeys(base, parseUikeys(input.userText))
+    ? applyUikeys(
+        { ...base, preserved: [], includes: [], loads: [], places: {} },
+        parseUikeys(input.userText),
+      )
     : base;
   const bindings: ResolvedBinding[] = state.bindings.map((b) => ({
     ...b,
@@ -103,14 +110,26 @@ export function bindingsFor(keymap: Keymap, keys: string): ResolvedBinding[] {
   return keymap.bindings.filter((b) => b.keys === keys);
 }
 
-/** Rebuild a keymap around a new effective binding list. */
+/**
+ * Rebuild a keymap around a new effective binding list.
+ *
+ * A binding that was not there before has no place in the file, so it is
+ * written last, where no loaded file can undo it.
+ */
 function withBindings(keymap: Keymap, bindings: ResolvedBinding[]): Keymap {
+  const places = { ...keymap.state.places };
+  const had = new Set(keymap.state.bindings.map(bindPlace));
+  const has = new Set(bindings.map(bindPlace));
+  for (const what of Object.keys(places))
+    if (what.startsWith("bind ") && !(had.has(what) && has.has(what)))
+      delete places[what];
   return {
     ...keymap,
     bindings,
     state: {
       ...keymap.state,
       bindings: bindings.map(({ keys, action }) => ({ keys, action })),
+      places,
     },
   };
 }
@@ -194,6 +213,8 @@ export function fromSaved(saved: SavedKeymap, keymap: Keymap): Keymap {
       bindings: saved.bindings.map(({ keys, action }) => ({ keys, action })),
       fakeMeta: saved.fakeMeta,
       keysyms: saved.keysyms,
+      // All of it goes after any loaded file, so that it takes effect.
+      places: {},
     },
   };
 }

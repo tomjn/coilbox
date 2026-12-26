@@ -122,3 +122,71 @@ describe("saving", () => {
     );
   });
 });
+
+describe("a file that loads another", () => {
+  const lines = (km: Keymap) =>
+    keymapText(km)
+      .split("\n")
+      .map((l) => l.trim().replace(/ {2,}/g, " "));
+  const count = (all: string[], line: string) =>
+    all.filter((l) => l === line).length;
+
+  it("keeps the engine's defaults before the load", () => {
+    const all = lines(resolveKeymap({ userText: "keyload mine.txt\n" }));
+    const load = all.indexOf("keyload mine.txt");
+    expect(load).toBeGreaterThan(-1);
+    expect(all.findLastIndex((l) => l.startsWith("bind "))).toBeLessThan(load);
+  });
+
+  it("does not add the game's own lines again on every save", () => {
+    const gameText = "keydebug 0\nkeyload extra.txt\nbind q areaattack\n";
+    let km = resolveKeymap({ gameText });
+    for (let i = 0; i < 3; i++)
+      km = resolveKeymap({ gameText, userText: keymapText(km) });
+    expect(count(lines(km), "keydebug 0")).toBe(1);
+    expect(count(lines(km), "keyload extra.txt")).toBe(1);
+  });
+
+  it("writes a binding added on the page after the load", () => {
+    const km = addBinding(
+      resolveKeymap({ userText: "keyload mine.txt\n" }),
+      "q",
+      "mine",
+    );
+    const all = lines(km);
+    expect(all.indexOf("bind q mine")).toBeGreaterThan(
+      all.indexOf("keyload mine.txt"),
+    );
+  });
+
+  it("writes a default that was taken off and added again after the load", () => {
+    const from = (userText: string) => {
+      const km = resolveKeymap({ userText });
+      return lines(
+        addBinding(
+          removeBinding(km, "Any+tab", "toggleoverview"),
+          "Any+tab",
+          "toggleoverview",
+        ),
+      );
+    };
+    for (const text of [
+      "keyload mine.txt\n",
+      // Taken off by the file rather than on the page.
+      "unbind Any+tab toggleoverview\nkeyload mine.txt\n",
+    ]) {
+      const all = from(text);
+      expect(all.indexOf("bind Any+tab toggleoverview")).toBeGreaterThan(
+        all.indexOf("keyload mine.txt"),
+      );
+    }
+  });
+
+  it("writes an applied preset after the load", () => {
+    const base = resolveKeymap({ userText: "bind q one\nkeyload mine.txt\n" });
+    const all = lines(fromSaved(toSaved(base), base));
+    expect(all.indexOf("bind q one")).toBeGreaterThan(
+      all.indexOf("keyload mine.txt"),
+    );
+  });
+});
