@@ -160,18 +160,21 @@ function CheckpointRow({
             e.preventDefault();
             submit();
           }}
+          // On the form rather than its boxes, so moving from the name to the
+          // description does not close it (issue #6790).
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) submit();
+          }}
         >
           <Input
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={submit}
             className="h-7"
           />
           <Textarea
             value={draftDescription}
             onChange={(e) => setDraftDescription(e.target.value)}
-            onBlur={submit}
             rows={2}
             className="text-xs"
           />

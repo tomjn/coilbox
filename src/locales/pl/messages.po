@@ -3047,8 +3047,8 @@ msgstr "{edits, plural, one {zmieniono # pole} few {zmieniono # pola} many {zmie
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Całkowicie wypada z poprawki razem z # zmianą wprowadzoną od tamtej pory. Nic tego nie cofnie.} few {Całkowicie wypada z poprawki razem z # zmianami wprowadzonymi od tamtej pory. Nic tego nie cofnie.} many {Całkowicie wypada z poprawki razem z # zmianami wprowadzonymi od tamtej pory. Nic tego nie cofnie.} other {Całkowicie wypada z poprawki razem z # zmiany wprowadzonej od tamtej pory. Nic tego nie cofnie.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Całkowicie wypada z poprawki razem z # zmianą wprowadzoną od tamtej pory. Cofnięcie ją przywraca.} few {Całkowicie wypada z poprawki razem z # zmianami wprowadzonymi od tamtej pory. Cofnięcie ją przywraca.} many {Całkowicie wypada z poprawki razem z # zmianami wprowadzonymi od tamtej pory. Cofnięcie ją przywraca.} other {Całkowicie wypada z poprawki razem z # zmiany wprowadzonej od tamtej pory. Cofnięcie ją przywraca.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30908,8 +30908,8 @@ msgstr "Wypada z biblioteki. Cofnięcie ją przywraca."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Całkowicie wypada z poprawki. Nic tego nie cofnie."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Całkowicie wypada z poprawki. Cofnięcie ją przywraca."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy

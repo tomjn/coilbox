@@ -3047,8 +3047,8 @@ msgstr "{edits, plural, one {Змінено # поле} few {Змінено # п
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Його повністю буде вилучено з правки разом із # зміною, внесеною відтоді. Повернути це не вийде.} few {Його повністю буде вилучено з правки разом із # змінами, внесеними відтоді. Повернути це не вийде.} many {Його повністю буде вилучено з правки разом із # змінами, внесеними відтоді. Повернути це не вийде.} other {Його повністю буде вилучено з правки разом із # зміни, внесеної відтоді. Повернути це не вийде.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Його повністю буде вилучено з правки разом із # зміною, внесеною відтоді. «Скасувати» поверне.} few {Його повністю буде вилучено з правки разом із # змінами, внесеними відтоді. «Скасувати» поверне.} many {Його повністю буде вилучено з правки разом із # змінами, внесеними відтоді. «Скасувати» поверне.} other {Його повністю буде вилучено з правки разом із # зміни, внесеної відтоді. «Скасувати» поверне.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30908,8 +30908,8 @@ msgstr "Буде прибрано з бібліотеки. «Скасувати�
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Буде повністю прибрано з правки. Повернути не можна."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Буде повністю прибрано з правки. «Скасувати» поверне."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy

@@ -3048,8 +3048,8 @@ msgstr "{edits, plural, one {# veld gewijzigd} other {# velden gewijzigd}}"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Het verdwijnt helemaal uit de aanpassing, samen met de # wijziging die er sindsdien aan is gedaan. Niets zet het terug.} other {Het verdwijnt helemaal uit de aanpassing, samen met de # wijzigingen die er sindsdien aan zijn gedaan. Niets zet het terug.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Het verdwijnt helemaal uit de aanpassing, samen met de # wijziging die er sindsdien aan is gedaan. Ongedaan maken zet het terug.} other {Het verdwijnt helemaal uit de aanpassing, samen met de # wijzigingen die er sindsdien aan zijn gedaan. Ongedaan maken zet het terug.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30917,8 +30917,8 @@ msgstr "Het verdwijnt uit de bibliotheek. Ongedaan maken zet het terug."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Het verdwijnt helemaal uit de aanpassing. Niets zet het terug."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Het verdwijnt helemaal uit de aanpassing. Ongedaan maken zet het terug."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy

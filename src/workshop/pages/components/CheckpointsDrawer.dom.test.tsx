@@ -142,6 +142,34 @@ describe("CheckpointsDrawer", () => {
     expect(screen.getByText("New name")).toBeTruthy();
   });
 
+  it("keeps the form open from the name to the description (issue #6790)", () => {
+    const initial = saveCheckpoint(
+      {},
+      PROJECT_ID,
+      "Old name",
+      undefined,
+      edited(4000),
+    );
+    draw(initial);
+    fireEvent.click(screen.getByText("Old name"));
+    const nameBox = screen.getByDisplayValue("Old name");
+    const form = nameBox.closest("form") as HTMLElement;
+    const description = form.querySelector("textarea") as HTMLElement;
+    fireEvent.change(nameBox, { target: { value: "New name" } });
+    fireEvent.blur(nameBox, { relatedTarget: description });
+    expect(form.isConnected).toBe(true);
+    fireEvent.change(description, {
+      target: { value: "Raised every health" },
+    });
+    // Back to the name leaves it open too.
+    fireEvent.blur(description, { relatedTarget: nameBox });
+    expect(form.isConnected).toBe(true);
+    fireEvent.blur(nameBox);
+    expect(form.isConnected).toBe(false);
+    expect(screen.getByText("New name")).toBeTruthy();
+    expect(screen.getByText("Raised every health")).toBeTruthy();
+  });
+
   it("does not offer to rename an autosave", () => {
     const initial = saveCheckpoint(
       {},

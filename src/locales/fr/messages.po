@@ -3047,8 +3047,8 @@ msgstr "{edits, plural, one {# champ modifié} other {# champs modifiés}}"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Elle sort entièrement de l’ajustement, avec la # modification apportée depuis. Rien ne la remet.} other {Elle sort entièrement de l’ajustement, avec les # modifications apportées depuis. Rien ne la remet.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Elle sort entièrement de l’ajustement, avec la # modification apportée depuis. Annuler la remet.} other {Elle sort entièrement de l’ajustement, avec les # modifications apportées depuis. Annuler la remet.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30908,8 +30908,8 @@ msgstr "Elle quitte la bibliothèque. Annuler la remet."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Elle sort entièrement de l’ajustement. Rien ne la remet."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Elle sort entièrement de l’ajustement. Annuler la remet."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
