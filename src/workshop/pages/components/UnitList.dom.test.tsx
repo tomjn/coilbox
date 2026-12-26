@@ -474,6 +474,44 @@ describe("the faction and changed filters (issue #3109)", () => {
     expect(screen.getByText("1 of 2 units")).toBeTruthy();
   });
 
+  it("lists a unit that only fires a library weapon, with its count (issue #6792)", () => {
+    draw({
+      units: units(3),
+      equipped: { unit001: { "0": "bigcannon", "2": "bigcannon" } },
+    });
+    fireEvent.change(screen.getByLabelText("Filter units by changes"), {
+      target: { value: "changed" },
+    });
+    expect(screen.getByText("1 unit")).toBeTruthy();
+    expect(rowButtons()[0].textContent).toContain("unit001");
+    expect(screen.getByTitle("2 changes").textContent).toBe("2");
+  });
+
+  it("keeps the faction picker while a faction is picked (issue #6851)", () => {
+    const props = {
+      units: { ...twoFactions(), mine: {} },
+      factionOf: (key: string) => (key === "mine" ? undefined : factionOf(key)),
+    };
+    const view = draw(props);
+    fireEvent.change(screen.getByLabelText("Filter units by faction"), {
+      target: { value: "Core" },
+    });
+    view.rerender(
+      <UnitList
+        {...unitListProps({ ...props, restrictTo: new Set(["mine"]) })}
+      />,
+    );
+    expect(screen.getByText("No unit matches this filter.")).toBeTruthy();
+    const picker = screen.getByLabelText(
+      "Filter units by faction",
+    ) as HTMLSelectElement;
+    expect(picker.value).toBe("Core");
+    fireEvent.change(picker, { target: { value: picker.options[0].value } });
+    expect(screen.getByText("1 unit")).toBeTruthy();
+    // With nothing picked and no faction to offer, it goes.
+    expect(screen.queryByLabelText("Filter units by faction")).toBeNull();
+  });
+
   it("counts a disabled unit and a build-menu edit as changed too", () => {
     draw({
       units: twoFactions(),
