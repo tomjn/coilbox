@@ -42,6 +42,7 @@ mod project;
 mod project_files;
 mod resize;
 mod sea_floor;
+mod shine;
 mod sidecar;
 mod sky_cube;
 mod smf;
@@ -62,6 +63,7 @@ mod ta_keys;
     reason = "it writes in a folder it has just made"
 )]
 mod ta_marks;
+mod ta_metal;
 #[expect(
     clippy::disallowed_methods,
     reason = "it writes in a folder it has just made"
@@ -292,6 +294,7 @@ async fn mc_suggest_sources(texture_path: String) -> CliResult {
         "typemap": abs(s.typemap),
         "minimap": abs(s.minimap),
         "vegmap": abs(s.vegmap),
+        "shinemap": abs(s.shinemap),
         "features": abs(s.features),
         "mip1": abs(s.mip1),
         "mip2": abs(s.mip2),
@@ -1412,6 +1415,7 @@ fn prepare(
     minimap::check_lobby_pictures(&opts, cwd)?;
     // After the check above, which is about the author's own files.
     let opts = heightmap::apply(opts, height_convert, cwd)?;
+    shine::apply(&opts, tiles.as_ref(), cwd, cancel)?;
     let written = sidecar::compiled_files(&opts.out_suffix);
     project_files::clear_links(written.map(|name| cwd.join(name)))?;
     Ok(opts)

@@ -19,6 +19,7 @@ export const FORM_FILES = [
   "metalmap",
   "typemap",
   "vegmap",
+  "shinemap",
   "features",
   "mip1",
   "mip2",

@@ -1091,9 +1091,13 @@ pub fn whole_map_pictures(dir: &Path) -> (Vec<String>, bool) {
     let Some(resources) = read else {
         return (Vec::new(), false);
     };
+    // Compile makes its own again for the map as it is then. A decompiled map has one that
+    // nothing makes again.
+    let makes_shine = archive_root(dir).join(crate::shine::RECORD_FILE).is_file();
     let named = WHOLE_MAP_KEYS.iter().filter_map(|key| {
         let name = resources.name(key)?.trim();
-        (!name.is_empty()).then_some((key, name))
+        let is_shine = makes_shine && name.eq_ignore_ascii_case(crate::shine::SHINE_FILE);
+        (!name.is_empty() && !is_shine).then_some((key, name))
     });
     let (ours, foreign): (Vec<_>, Vec<_>) = named.partition(|(_, name)| is_ours(name));
     let foreign = foreign

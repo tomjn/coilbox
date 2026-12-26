@@ -853,6 +853,7 @@ export default function CompilePage() {
       typemap: str(advanced.typemap),
       minimap: str(advanced.minimap),
       vegmap: str(advanced.vegmap),
+      shinemap: str(advanced.shinemap),
       features: str(advanced.features),
       mip1: str(advanced.mip1),
       mip2: str(advanced.mip2),
@@ -1873,6 +1874,7 @@ export default function CompilePage() {
         typemap: o.typemap ?? "",
         minimap: o.minimap ?? "",
         vegmap: o.vegmap ?? "",
+        shinemap: o.shinemap ?? "",
         features: o.features ?? "",
         mip1: o.mip1 ?? "",
         mip2: o.mip2 ?? "",
@@ -2721,6 +2723,7 @@ export default function CompilePage() {
         advanced.metalmap,
         advanced.typemap,
         advanced.vegmap,
+        advanced.shinemap,
         advanced.minimap,
         advanced.mip1,
         advanced.mip2,
@@ -3514,6 +3517,7 @@ export default function CompilePage() {
       metalmap: metalFromSpots ? "" : advanced.metalmap,
       typemap: advanced.typemap,
       vegmap: advanced.vegmap,
+      shinemap: advanced.shinemap,
       minimap: advanced.minimap,
       minh: advanced.minh,
       maxh: advanced.maxh,
@@ -4407,7 +4411,11 @@ export default function CompilePage() {
                   <Section
                     title={t`Source maps`}
                     icon={Layers}
-                    images={[advanced.typemap, advanced.vegmap]}
+                    images={[
+                      advanced.typemap,
+                      advanced.vegmap,
+                      advanced.shinemap,
+                    ]}
                     {...section("sources")}
                   >
                     <SourceMapsOptions

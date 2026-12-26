@@ -36,11 +36,13 @@ Open Engine settings > Keybinds to see and change what every key does in the gam
 
 The page shows a keyboard. Select a key to see what it does.
 
-1. Pick the game under Bindings a game brings with it. Each game comes with its own keys, and the editor starts from those.
+1. Pick the game under Bindings a game brings with it. Each game comes with its own keys, and the editor starts from those until you save. Once an engine has a uikeys.txt, the game reads that file and not its own keys, so the page shows the keys in your file.
 2. Pick a layer above the keyboard: Plain, Shift, Ctrl, Alt or Any. Shift shows what each key does while you hold Shift, and so on.
 3. Select a key. Its bindings appear under the keyboard.
 4. Make your changes.
 5. Select Save to uikeys.txt.
+
+If uikeys.txt was changed in another program while the page was open, Save changes nothing and says so. Open the page again to see the new file.
 
 Nothing changes in the game until you save. Revert throws away the changes you have not saved.
 

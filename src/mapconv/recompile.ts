@@ -7,6 +7,7 @@ export const SOURCE_KEYS = [
   "typemap",
   "minimap",
   "vegmap",
+  "shinemap",
   "features",
 ] as const;
 
@@ -29,6 +30,7 @@ export function clearedForRecompile(a: AdvancedCompileOpts) {
     typemap: "",
     minimap: "",
     vegmap: "",
+    shinemap: "",
     features: "",
     mip1: "",
     mip2: "",

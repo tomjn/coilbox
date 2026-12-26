@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./bindings", () => ({
   legoDelete: vi.fn().mockResolvedValue(undefined),
-  legoList: vi.fn().mockResolvedValue({ projects: [], compounds: [] }),
+  legoList: vi
+    .fn()
+    .mockResolvedValue({ projects: [], compounds: [], unread: [] }),
   legoPictureSave: vi.fn(),
   legoSave: vi.fn().mockResolvedValue(undefined),
   legoThumbSave: vi.fn(),
@@ -12,8 +14,10 @@ import { legoDelete, legoList, legoSave, legoThumbSave } from "./bindings";
 import { type LegoProject, newProject } from "./model";
 import {
   deleteCompound,
+  deleteProject,
   documentBeingSaved,
   getCachedProject,
+  refreshProjects,
   saveCompound,
   savedUnitsAndModules,
   saveProject,
@@ -86,6 +90,7 @@ describe("saves of one unit that overlap (#6715)", () => {
       const found = {
         projects: disk ? [{ id: "walker", json: disk }] : [],
         compounds: [],
+        unread: [],
       };
       return new Promise((resolve) => reads.push(() => resolve(found)));
     });
@@ -94,7 +99,11 @@ describe("saves of one unit that overlap (#6715)", () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
   afterEach(() => {
     vi.mocked(legoSave).mockResolvedValue({});
-    vi.mocked(legoList).mockResolvedValue({ projects: [], compounds: [] });
+    vi.mocked(legoList).mockResolvedValue({
+      projects: [],
+      compounds: [],
+      unread: [],
+    });
   });
 
   it("are written in the order they were asked for", async () => {
@@ -129,15 +138,30 @@ describe("saves of one unit that overlap (#6715)", () => {
     expect(getCachedProject("walker")?.name).toBe("two");
   });
 
+  it("count a save that ends during the read before a clearing", async () => {
+    const disk = slowDisk();
+    const saving = saveProject(named("one"));
+    const inUse = savedUnitsAndModules();
+    disk.writes[0]();
+    await settle();
+    disk.reads[1]();
+    await saving;
+    // Started before the write, so it found nothing.
+    disk.reads[0]();
+    expect((await inUse)?.map((p) => p.name)).toContain("one");
+  });
+
   it("offer the last version, and count it as in use, until the list has it", async () => {
     const disk = slowDisk();
     const saving = saveProject(named("three"));
     expect(documentBeingSaved("walker")?.name).toBe("three");
-    expect(savedUnitsAndModules()?.map((p) => p.name)).toContain("three");
+    const inUse = savedUnitsAndModules();
+    disk.reads[0]();
+    expect((await inUse)?.map((p) => p.name)).toContain("three");
     disk.writes[0]();
     await settle();
     expect(documentBeingSaved("walker")?.name).toBe("three");
-    disk.reads[0]();
+    disk.reads[1]();
     await saving;
     expect(documentBeingSaved("walker")).toBeUndefined();
   });
@@ -148,6 +172,98 @@ describe("saves of one unit that overlap (#6715)", () => {
     const second = saveProject(named("two"));
     await expect(first).rejects.toThrow("disk full");
     await expect(second).resolves.toMatchObject({ name: "two" });
+  });
+});
+
+describe("a folder that cannot be read after a write (#7029)", () => {
+  const walker = { ...builtIn, id: "walker", name: "old" };
+  beforeEach(async () => {
+    vi.mocked(legoList).mockResolvedValue({
+      projects: [{ id: "walker", json: JSON.stringify(walker) }],
+      compounds: [],
+      unread: [],
+    });
+    await refreshProjects();
+    vi.mocked(legoList).mockRejectedValue(new Error("could not read"));
+  });
+  afterEach(() => {
+    vi.mocked(legoList).mockResolvedValue({
+      projects: [],
+      compounds: [],
+      unread: [],
+    });
+  });
+
+  it("does not fail the save, and lists the saved version", async () => {
+    await expect(
+      saveProject({ ...walker, name: "new" }),
+    ).resolves.toMatchObject({ name: "new" });
+    expect(getCachedProject("walker")?.name).toBe("new");
+  });
+
+  it("does not fail the delete, and drops the unit", async () => {
+    await deleteProject("walker");
+    expect(getCachedProject("walker")).toBeUndefined();
+  });
+});
+
+describe("a list with one folder that could not be read (#7029)", () => {
+  const walker = { ...builtIn, id: "walker", name: "old" };
+  const wheel = { ...builtIn, id: "wheel" };
+  const item = (d: LegoProject) => ({ id: d.id, json: JSON.stringify(d) });
+  const answer = (found: Partial<Awaited<ReturnType<typeof legoList>>>) =>
+    vi.mocked(legoList).mockResolvedValue({
+      projects: [],
+      compounds: [],
+      unread: [],
+      ...found,
+    });
+  beforeEach(async () => {
+    answer({ projects: [item(walker)], compounds: [item(wheel)] });
+    await refreshProjects();
+  });
+  afterEach(() => {
+    answer({});
+  });
+
+  it("still lists the units when the compound parts cannot be read", async () => {
+    answer({ projects: [item(walker)], unread: ["compounds"] });
+    const found = await refreshProjects();
+    expect(found.projects.map((p) => p.id)).toEqual(["walker"]);
+    expect(found.compounds.map((p) => p.id)).toEqual(["wheel"]);
+    expect(await savedUnitsAndModules()).toBeNull();
+  });
+
+  it("keeps the listed units, and takes a save and a delete, when theirs cannot", async () => {
+    answer({ unread: ["projects"] });
+    await refreshProjects();
+    expect(getCachedProject("walker")?.name).toBe("old");
+    await saveProject({ ...walker, name: "new" });
+    expect(getCachedProject("walker")?.name).toBe("new");
+    await deleteProject("walker");
+    expect(getCachedProject("walker")).toBeUndefined();
+  });
+
+  it("stays on the last of two saves when the first one's read ends later", async () => {
+    const reads: (() => void)[] = [];
+    vi.mocked(legoList).mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          reads.push(() =>
+            resolve({ projects: [], compounds: [], unread: ["projects"] }),
+          ),
+        ),
+    );
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+    const first = saveProject({ ...walker, name: "one" });
+    await settle();
+    const second = saveProject({ ...walker, name: "two" });
+    await settle();
+    reads[1]();
+    await second;
+    reads[0]();
+    await first;
+    expect(getCachedProject("walker")?.name).toBe("two");
   });
 });
 

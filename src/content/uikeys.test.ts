@@ -58,6 +58,10 @@ describe("keysets", () => {
     expect(normaliseKeys("")).toBeNull();
   });
 
+  it("leaves characters outside ASCII as the file has them", () => {
+    expect(normaliseKeys("SHIFT+\u00c3\u00b6")).toBe("Shift+\u00c3\u00b6");
+  });
+
   it("formats what it parsed", () => {
     const ks = parseKeySet("s+f5");
     expect(ks).not.toBeNull();
@@ -99,6 +103,11 @@ describe("bind", () => {
     expect(s.bindings[0]?.action).toBe(
       "select AllMap+_Builder_Idle+_ClearSelection_SelectOne+",
     );
+  });
+
+  it("keeps a no-break space, which the engine does not count as space", () => {
+    const s = run("bind a say voil\u00c3\u00a0\t\n");
+    expect(s.bindings[0]?.action).toBe("say voil\u00c3\u00a0");
   });
 
   it("skips a bind whose key does not parse", () => {
@@ -177,6 +186,13 @@ describe("actionCommand", () => {
   });
 });
 
+/** The commands of a file in order, without comments and padding. */
+function order(text: string): string[] {
+  return parseUikeys(text)
+    .filter((l) => l.command)
+    .map((l) => [l.command, ...l.args].join(" "));
+}
+
 describe("serialise", () => {
   it("writes a file that reads back to the same state", () => {
     const before = run(
@@ -194,6 +210,80 @@ describe("serialise", () => {
     const lines = text.split("\n").map((l) => l.trim());
     expect(lines).toContain("unbindall          // clear the defaults");
     expect(lines).toContain("unbind enter chat  // clear the defaults");
+  });
+
+  it("keeps the unbinds that follow a loaded file, and the bindings on their side of it", () => {
+    const text = serialiseUikeys(
+      run("bind e early\nkeyload x.txt\nunbind q foo\nbind w bar\n"),
+    );
+    expect(order(text)).toEqual([
+      "unbindall",
+      "unbind enter chat",
+      "fakemeta none",
+      "bind e early",
+      "keyload x.txt",
+      "unbind q foo",
+      "bind w bar",
+    ]);
+  });
+
+  it("drops what a keyreload cleared", () => {
+    const s = run("bind a one\nkeysym k 0x1\nkeyreload x.txt\nbind b two\n");
+    expect(s.bindings).toEqual([{ keys: "b", action: "two" }]);
+    expect(s.keysyms).toEqual([]);
+    expect(order(serialiseUikeys(s)).slice(-2)).toEqual([
+      "keyreload x.txt",
+      "bind b two",
+    ]);
+  });
+
+  // The loaded file may have removed it, or may not have. Only both lines give
+  // the same keys, in the same order, either way.
+  it("writes a binding on both sides of a loaded file when the file has it twice", () => {
+    const text = serialiseUikeys(
+      run("bind a one\nbind a two\nkeyload x.txt\nbind a one\n"),
+    );
+    expect(order(text).slice(-4)).toEqual([
+      "bind a one",
+      "bind a two",
+      "keyload x.txt",
+      "bind a one",
+    ]);
+    expect(serialiseUikeys(run(text))).toBe(text);
+  });
+
+  it("writes a binding only after the load when it was unbound in between", () => {
+    const text = serialiseUikeys(
+      run("bind a one\nkeyload x.txt\nunbind a one\nbind a one\n"),
+    );
+    expect(order(text).slice(-3)).toEqual([
+      "keyload x.txt",
+      "unbind a one",
+      "bind a one",
+    ]);
+  });
+
+  it("forgets a loaded file that an unbindall cleared", () => {
+    const s = run("keyload x.txt\nunbindall\nbind a one\n");
+    expect(s.includes).toEqual([]);
+    expect(serialiseUikeys(s)).not.toContain("keyload");
+  });
+
+  it("keeps keydefaults before the bindings that followed it", () => {
+    const s = run("fakemeta none\nkeydefaults\nbind a one\n");
+    expect(s.includes).toEqual([]);
+    expect(s.fakeMeta).toBe("space");
+    expect(order(serialiseUikeys(s)).slice(-3)).toEqual([
+      "keydefaults",
+      "fakemeta space",
+      "bind a one",
+    ]);
+  });
+
+  it("keeps a fakemeta that was turned off", () => {
+    expect(serialiseUikeys(run("fakemeta none\n"))).toMatch(
+      /^fakemeta {2}none$/m,
+    );
   });
 
   it("marks the file as coilbox's", () => {

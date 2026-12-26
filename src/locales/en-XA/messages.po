@@ -9276,10 +9276,6 @@ msgstr ""
 msgid "About the frame rate"
 msgstr ""
 
-#: src/content/pages/KeybindsSection.tsx
-msgid "About the game's bindings"
-msgstr ""
-
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "About the hub address"
 msgstr ""
@@ -17255,6 +17251,10 @@ msgstr ""
 
 #: src/lego/adoptGameScript.ts
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
+msgstr ""
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not read {unreadFiles}"
 msgstr ""
 
 #: src/content/modelFile.ts
@@ -42064,6 +42064,10 @@ msgstr ""
 msgid "Shift-click a row to select it as well, rather than instead."
 msgstr ""
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Shine map"
+msgstr ""
+
 #: src/lego/movement.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "ship"
@@ -46235,10 +46239,6 @@ msgstr ""
 msgid "The game's own"
 msgstr ""
 
-#: src/content/pages/KeybindsSection.tsx
-msgid "The game's own bindings are the starting point. The engine reads uikeys.txt instead of them, so saving writes the game's bindings into the file along with your changes."
-msgstr ""
-
 #: src/scenario/pages/components/teams.ts
 msgid "The game's own start"
 msgstr ""
@@ -48097,6 +48097,10 @@ msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
 msgstr ""
 
 #: src/lego/banking.ts
@@ -53865,6 +53869,10 @@ msgstr ""
 
 #: src/play/index.ts
 msgid "Where the engine last wrote its log, and the system it ran on."
+msgstr ""
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Where the ground shines like metal. White shines most, and black does not shine."
 msgstr ""
 
 #: src/content/mapAggregate.ts

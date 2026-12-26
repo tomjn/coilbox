@@ -20,6 +20,7 @@ export interface AdvancedCompileOpts {
   typemap: string;
   minimap: string;
   vegmap: string;
+  shinemap: string;
   features: string;
   mip1: string;
   mip2: string;
@@ -39,6 +40,7 @@ export const defaultAdvanced: AdvancedCompileOpts = {
   typemap: "",
   minimap: "",
   vegmap: "",
+  shinemap: "",
   features: "",
   mip1: "",
   mip2: "",
@@ -323,6 +325,25 @@ export function SourceMapsOptions({
         }
         value={value.vegmap}
         onChange={(v) => set({ vegmap: v })}
+        disabled={disabled}
+        filters={IMAGE_FILTERS}
+        defaultPath={defaultPath}
+        preview
+      />
+      <PathField
+        label={t`Shine map`}
+        help={
+          <FieldHelp label={t`Shine map`}>
+            <p>
+              <Trans>
+                Where the ground shines like metal. White shines most, and black
+                does not shine.
+              </Trans>
+            </p>
+          </FieldHelp>
+        }
+        value={value.shinemap}
+        onChange={(v) => set({ shinemap: v })}
         disabled={disabled}
         filters={IMAGE_FILTERS}
         defaultPath={defaultPath}

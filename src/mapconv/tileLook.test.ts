@@ -356,6 +356,20 @@ describe("hasLook", () => {
     ).toBe(false);
   });
 
+  it("takes the shine that Compile made for part of the ground", () => {
+    const named = (value: string): MapinfoFile => ({
+      form: null,
+      settings: [{ path: ["resources", "specularTex"], value, shown: "" }],
+    });
+    // The draft of an import, which leaves the texture to the file.
+    const draft = press(metal);
+    const other = draft.other.filter(({ path }) => path[1] !== "specularTex");
+    const has = (value: string) =>
+      hasLook(metal, page({ ...draft, other }, named(value)));
+    expect(has("coilbox_shine.dds")).toBe(true);
+    expect(has("mine.dds")).toBe(false);
+  });
+
   it.each<[string, Partial<MapinfoDraft>, boolean]>([
     [
       "the sky",
