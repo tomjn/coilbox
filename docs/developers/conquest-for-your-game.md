@@ -70,8 +70,8 @@ To ship a map you generated, copy its file into your distribution. Coilbox saves
 1. Generate the map in coilbox, and note the name on its card on [Operations](../players/operations.md).
 2. Find its file in the folder above. The names start with `generated-` and do not say which map is which. The card is named after your capital, so the file you want has that name in it. The map you made last is the newest file.
 3. Copy the file into the distribution's `.coilbox/galaxies/` folder. Leave the original where it is.
-4. Start the distribution and open Operations. The map has a card with a Bundled label.
+4. Start the distribution and open Operations. The map has a card with a Bundled label. In the copy of coilbox you made the map in, your own card for it is there too.
 
-Do not use Share, then Export as file, for this. That file is a [challenge](../players/challenges.md). It holds the settings the map was made with and not the map, so coilbox does not list it from `.coilbox/galaxies/`.
+Do not use Share, then Export as file, for this. That file is a [challenge](../players/operations.md#share-an-operation). It holds the settings the map was made with and not the map, so coilbox does not list it from `.coilbox/galaxies/`.
 
 A bundled map is read only, and the player's progress on it is saved separately. See [Distribution profiles](distribution-profile.md) and [Portable mode](../players/portable-mode.md) for how the `.coilbox` folder works.
