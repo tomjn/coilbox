@@ -7,7 +7,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { givePortsBack } from "../../direct/portLoan";
+import { directClosePorts } from "../../direct/reachability";
 import { OA_PORTS, type OaPortKind, type OaPortRange } from "../oaHost";
 
 /** A range as a router's settings page takes it. A single port stands alone. */
@@ -37,7 +37,7 @@ export function portRangeLabel(range: OaPortRange): string {
 export function OaPorts() {
   const { t } = useLingui();
   useEffect(() => {
-    void givePortsBack();
+    directClosePorts({}).catch(() => {});
   }, []);
 
   const meaning: Record<OaPortKind, string> = {

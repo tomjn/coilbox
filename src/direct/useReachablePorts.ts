@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { describeError } from "@/i18n/uiError";
-import { borrowPorts, givePortsBack } from "./portLoan";
-import type { DirectReachability, DirectTransport } from "./reachability";
+import {
+  type DirectReachability,
+  type DirectTransport,
+  directClosePorts,
+  directOpenPorts,
+} from "./reachability";
 
 /** One port to open, as the plugin takes it. */
 export interface PortSpec {
@@ -23,14 +27,14 @@ const SETTLE_MS = 600;
  * Keep a set of ports open on the host's router for as long as the caller wants
  * them.
  *
- * `ports` of `null` means off, and closes what this opened. A changed list
- * replaces the old one. Ports a room or a battle already had open are asked for
- * beside these, see {@link borrowPorts}.
+ * `ports` of `null` means off, and closes anything this opened. A changed list
+ * closes the old set before opening the new one, which the Rust side does in one
+ * step so there is no gap and no chance of two sets at once.
  *
  * Deliberately does not close on unmount. Ports outlive the form that asked for
  * them: the whole point is that they are still open once the host is in their
- * battle room. A form that goes away without hosting gives them back with
- * `usePortsUntilHosted`, and the stop button closes a room's.
+ * battle room. Whoever mounts this owns closing them, and for a room that is the
+ * stop button.
  */
 export function useReachablePorts(ports: PortSpec[] | null): {
   /** What the router and the internet said, or null before the first answer. */
@@ -57,19 +61,18 @@ export function useReachablePorts(ports: PortSpec[] | null): {
 
   useEffect(() => {
     let live = true;
-    // An answer about other ports says nothing about these.
-    setReport(null);
-    setError(null);
-    setBusy(false);
     if (key === null) {
-      void givePortsBack();
+      setReport(null);
+      setError(null);
+      directClosePorts({}).catch(() => {});
       return;
     }
     const settle = setTimeout(() => {
       setBusy(true);
-      borrowPorts(latest.current ?? [])
+      setError(null);
+      directOpenPorts({ ports: latest.current ?? [] })
         .then((r) => {
-          if (live) setReport(r);
+          if (live) setReport(r.reachability);
         })
         .catch((e) => {
           if (!live) return;

@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useDrawer, useSetting } from "@picoframe/frame";
 import { ChevronLeft, ChevronRight, ImageOff, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { OptionSelect } from "@/components/OptionSelect";
 import {
@@ -39,8 +39,8 @@ import { ReachablePorts } from "../../direct/ReachablePorts";
 import {
   battlePorts,
   type DirectReachability,
+  directClosePorts,
 } from "../../direct/reachability";
-import { usePortsUntilHosted } from "../../direct/usePortsUntilHosted";
 import { VpnWarning } from "../../direct/VpnWarning";
 import { useEngineVersionCheck } from "../battle/useEngineVersionCheck";
 import { mpLeftoverRelayAgent, type mpOpenBattle } from "../bindings";
@@ -284,10 +284,17 @@ export function HostBattleForm({
   // whatever the host has picked so far, because it is meant to inform that
   // pick rather than react to it (issue #2798).
   const relayPing = useRelayPing(serverKey ?? null, relayAvailable);
-  // The port the check asked for belongs to the battle this form opens. A form
-  // closed without one hands the port back, rather than leaving it on the
-  // router until coilbox quits.
-  const holdingPorts = usePortsUntilHosted();
+  // Whether the battle this form was opened for has been opened. The port the
+  // check asked for belongs to that battle. Closing the drawer unmounts the
+  // form, and a form that goes without a battle hands the port back, rather
+  // than leaving it on the router until coilbox quits.
+  const hosted = useRef(false);
+  useEffect(
+    () => () => {
+      if (!hosted.current) directClosePorts({}).catch(() => {});
+    },
+    [],
+  );
 
   function hostButtonLabel(): string {
     if (hosting) return t`Hosting…`;
@@ -398,28 +405,26 @@ export function HostBattleForm({
     if (serverKey) recordHostingRoute(serverKey, null);
     try {
       const version = await hostEngineVersion(target);
-      await holdingPorts(() =>
-        onHost({
-          battleType: 0,
-          natType: NAT_TYPE_DIRECT,
-          key: password.trim() || "*",
-          // The port a joiner dials, which is the one the engine binds unless the
-          // router opened a different one and said so. On the relay route it is
-          // neither: the backend advertises the relay's allocated port and takes
-          // this one as where the engine listens (issue #2017).
-          port: advertisedGamePort(route, reachability, port),
-          relay: route === "relay",
-          maxPlayers,
-          modhash: compat.battleGame?.modhash ?? modhash,
-          rank: 0,
-          maphash,
-          engine: "spring",
-          version,
-          map: mapName,
-          title: title.trim() || hostedTitle(gameName),
-          modname: compat.battleGame?.name ?? gameName,
-        }),
-      );
+      await onHost({
+        battleType: 0,
+        natType: NAT_TYPE_DIRECT,
+        key: password.trim() || "*",
+        // The port a joiner dials, which is the one the engine binds unless the
+        // router opened a different one and said so. On the relay route it is
+        // neither: the backend advertises the relay's allocated port and takes
+        // this one as where the engine listens (issue #2017).
+        port: advertisedGamePort(route, reachability, port),
+        relay: route === "relay",
+        maxPlayers,
+        modhash: compat.battleGame?.modhash ?? modhash,
+        rank: 0,
+        maphash,
+        engine: "spring",
+        version,
+        map: mapName,
+        title: title.trim() || hostedTitle(gameName),
+        modname: compat.battleGame?.name ?? gameName,
+      });
       // Only once the battle is actually open, so nothing downstream describes a
       // route for a battle that never happened. Read back by the battle room
       // (issue #2022).
@@ -432,6 +437,7 @@ export function HostBattleForm({
       setLastTitle(title);
       setLastMaxPlayers(maxPlayers);
       setLastPort(port);
+      hosted.current = true;
       drawer.close();
     } catch (err) {
       // Left open on purpose: the answer is in here, and the fields that need
