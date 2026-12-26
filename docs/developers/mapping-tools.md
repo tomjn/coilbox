@@ -39,7 +39,7 @@ Until Create project can be selected, the line beside it says what is still need
 
 A map's width times its height must be less than 4,096, because coilbox cannot compile a ground picture of 1,073,741,824 pixels or more. So 64 by 62 works and 64 by 64 does not. New project does not create a larger one, and says why.
 
-If either side is more than 64 map size units, New project warns you that the map may run out of memory when you compile or play it. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. You can still create the project.
+If either side is more than 64 map size units, New project warns you that the map may run out of memory when you compile or play it. Metal Factions runs out of memory while loading a map of about 38 by 38 or more, so you get a warning from there up too. Both warnings say how much memory the ground picture takes. You can still create the project.
 
 Under Start from, choose one of these. Generated land is chosen the first time, and the one you chose last after that.
 
@@ -121,7 +121,7 @@ A patch is a picture of your own on part of the ground, such as a road or a repa
 
 Where the picture is transparent, the ground under it shows. Blend width is how far in from its edges the patch fades into the ground. At 0 it has a hard edge.
 
-To change the height of the ground too, select the patch and then Add heightmap. Low and High are how far above the sea the darkest and the brightest points of the heightmap are, in elmos. They start as the map's Min height and Max height. The heightmap covers the whole patch, whatever its size in pixels. A 16 bit PNG gives the smoothest ground. Where the picture is transparent the ground keeps its height, and the heights fade over the Blend width as the picture does. A patch with heights moves in steps of 8 elmos, because heights are 8 elmos apart in the engine. The Sea level slider moves Low and High with the rest of the map. Remove heightmap gives the ground its own height back.
+To change the height of the ground too, select the patch and then Add heightmap. Darkest and Brightest are how far above the sea those points of the heightmap are, in elmos. They start as the map's Min height and Max height. The heightmap covers the whole patch, whatever its size in pixels. A 16 bit PNG gives the smoothest ground. Where the picture is transparent the ground keeps its height, and the heights fade over the Blend width as the picture does. A patch with heights moves in steps of 8 elmos, because heights are 8 elmos apart in the engine. The Sea level slider moves Darkest and Brightest with the rest of the map. Remove heightmap gives the ground its own height back.
 
 If a patch goes above Max height or below Min height, Compile makes the map's range wider and leaves your fields as they are. The rest of the ground stays as high as it was. Compile writes the heights to `coilbox-patches-height.png`.
 
@@ -269,7 +269,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Map info is the map's Name, Short name, Description, Author and Version, as lobbies show them.
 - Symmetry sets how the map is symmetric. See [Symmetry](#symmetry).
 - Map size adds ground at the sides of the map, or cuts ground off. See [Make the map larger or smaller](#make-the-map-larger-or-smaller). It can also put a copy of the map beside it. See [Extend the map with a copy of itself](#extend-the-map-with-a-copy-of-itself).
-- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. It is there once the map has a heightmap. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk with the Filter you choose.
+- Terrain is the heightmap, Min height and Max height, the Sea level slider and Terrain hardness. Moving the slider changes both heights at once and says how much of the map is under water. It is there once the map has a heightmap. A raw `.raw` or `.r16` heightmap, or one larger than the map needs, is shrunk. Shrink with then shows under it, to choose how.
 - Metal is the metal map, Maximum metal, Extractor radius and Show metal automatically. Under them are the map's metal figures: how many spots, which are closer together than the extractor radius, and how far each start is from its nearest spots.
 - Start positions is where each team starts, in elmos.
 - Sky and light, Water, Gameplay and Terrain types are the `mapinfo.lua` settings of the same names. Gameplay holds wind, gravity, tides and whether the ground can be dug into.
@@ -297,9 +297,9 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads.
 - Source maps is the type map, vegetation map and features file.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Smooth texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches or a painted sea floor. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches or a painted sea floor. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
-The question mark beside a field explains it. Learn more opens the matching page of the Spring mapping wiki.
+Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
 
 ### Make the map larger or smaller
 
@@ -350,7 +350,7 @@ Apply sets Symmetry to match the new map, and the panel says to what. Mirror wha
 - With one turned and one repeated copy it is Half turn.
 - With two turned or two repeated copies it is None.
 
-A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways. For a map of 3,600 square units or more, such as 60 by 60, the panel gives the least memory that compiling it takes. That is 3.8 GB for 60 by 60 units, for its ground picture alone.
+A map can be too large to compile. The panel says so before you select Apply, and Apply is then off. Four parts have four times the ground, so a square map of 30 by 30 units is the largest that you can extend both ways. For a map that is too large for Metal Factions, or that has a side of more than 64 units, the panel gives the memory that the ground picture takes. That is 3.8 GB for 60 by 60 units, and compiling the map takes more than its picture.
 
 The start positions of the copies come after yours, one copy of the map after another. On a map with 4 teams, team 5 is a copy of team 1, and with four parts so are teams 9 and 13. A start position that you added and left empty is taken out, because the engine reads no team after it. The engine reads no more than 255.
 

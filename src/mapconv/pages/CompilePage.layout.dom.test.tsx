@@ -186,7 +186,7 @@ describe("the settings panel", () => {
       "Map size",
       "Terrain",
       "Metal",
-      "Start positions (elmos)",
+      "Start positions",
       "Sky and light",
       "Water",
       "Gameplay",
@@ -358,9 +358,7 @@ describe("the tool rail", () => {
 
   it("undoes and redoes a dragged start position", async () => {
     setup();
-    fireEvent.click(
-      panel().getByRole("heading", { name: "Start positions (elmos)" }),
-    );
+    fireEvent.click(panel().getByRole("heading", { name: "Start positions" }));
     const x = () =>
       (panel().getByLabelText("Team 1 X") as HTMLInputElement).value;
     expect(button(/^Undo$/).disabled).toBe(true);

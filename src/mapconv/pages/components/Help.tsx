@@ -1,6 +1,7 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { ExternalLink, HelpCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import { HelpPopover } from "@/components/HelpPopover";
 import {
   Tooltip,
   TooltipContent,
@@ -57,6 +58,47 @@ export function HelpTip({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * The Help of a field in the map's settings (issue #6699): a button beside the label that
+ * opens the text, the wiki page and what the compiler calls the field.
+ */
+export function FieldHelp({
+  label,
+  href,
+  option,
+  children,
+}: {
+  /** What the button and what it opens are named for. */
+  label: string;
+  /** The wiki page about it. */
+  href?: string;
+  /** The compiler's option, or several with commas between them. */
+  option?: string;
+  children: ReactNode;
+}) {
+  const { t } = useLingui();
+  return (
+    // The button is higher than the label, and must not make the row higher.
+    <span className="-my-1.25 inline-flex">
+      <HelpPopover label={t`Help: ${label}`}>
+        <div className="space-y-2 leading-snug">{children}</div>
+        {href && (
+          <p>
+            <LearnMore href={href} />
+          </p>
+        )}
+        {option && (
+          <p className="text-muted-foreground">
+            <Trans>
+              Compiler option: <code>{option}</code>
+            </Trans>
+          </p>
+        )}
+      </HelpPopover>
+    </span>
+  );
+}
+
 /** A "Learn more" link that opens a wiki page in the OS browser. */
 export function LearnMore({ href, label }: { href: string; label?: string }) {
   const { t } = useLingui();
@@ -67,7 +109,7 @@ export function LearnMore({ href, label }: { href: string; label?: string }) {
         e.preventDefault();
         openExternal(href);
       }}
-      className="inline-flex cursor-pointer items-center gap-0.5 text-xs text-primary hover:underline"
+      className="inline-flex cursor-pointer items-center gap-0.5 rounded-sm text-xs text-primary outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       {label ?? t`Learn more`} <ExternalLink size={11} />
     </button>

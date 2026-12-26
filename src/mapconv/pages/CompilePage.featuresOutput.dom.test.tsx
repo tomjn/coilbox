@@ -227,7 +227,7 @@ async function setup(doc?: object) {
 const panel = () => within(screen.getByRole("complementary"));
 const featuresField = () =>
   screen.getByRole("textbox", {
-    name: "Features file (-features)",
+    name: "Features file",
   }) as HTMLInputElement;
 const compile = () =>
   fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));

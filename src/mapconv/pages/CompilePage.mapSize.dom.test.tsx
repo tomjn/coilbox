@@ -293,7 +293,9 @@ const draft = () =>
     noclampFor: string | null;
   };
 const field = (name: string) =>
-  screen.getByRole("spinbutton", { name }) as HTMLInputElement;
+  screen.getByRole("spinbutton", {
+    name: new RegExp(`^${name}`),
+  }) as HTMLInputElement;
 const type = (name: string, value: string) =>
   fireEvent.change(field(name), { target: { value } });
 const apply = () =>
@@ -382,9 +384,7 @@ describe("Map size", () => {
     await open();
     await grow();
     await waitFor(() => expect(m.view.worldWidth).toBe(2048));
-    fireEvent.click(
-      screen.getByRole("button", { name: "Start positions (elmos)" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Start positions" }));
     for (const value of ["1", "15", "1500"])
       fireEvent.change(field("Team 1 X"), { target: { value } });
     fireEvent.click(screen.getByRole("button", { name: "Add start position" }));
@@ -900,30 +900,24 @@ describe("Map size", () => {
       await open();
       await choose("New ground", "Copy of the map");
       const tooLarge = /This map is too large to compile/;
-      // 66 by 2 units is long and still small enough. The warning for a long side gives the
-      // memory, so there is no other line with it.
+      const memory = () => screen.queryByText(/GB of memory/)?.textContent;
+      // 66 by 2 units is long and still small enough.
       typeGap("62");
-      expect(
-        screen.getByText(/33,792 by 1,024 pixels, which takes 0.1 GB/),
-      ).toBeDefined();
-      expect(screen.queryByText(/takes at least/)).toBeNull();
+      expect(memory()).toContain("33,792 by 1,024 pixels, which takes 0.1 GB");
       typeGap("60");
-      // Long and still a small map.
-      expect(screen.queryByText(/takes at least/)).toBeNull();
+      expect(memory()).toBeUndefined();
       expect(screen.queryByText(tooLarge)).toBeNull();
       expect(apply().disabled).toBe(false);
       const [, down] = screen.getAllByRole("combobox", { name: "Side" });
       fireEvent.click(down);
       fireEvent.click(await screen.findByRole("option", { name: "North" }));
       const gaps = screen.getAllByRole("spinbutton", { name: /^Gap/ });
-      fireEvent.change(gaps[1], { target: { value: "50" } });
-      expect(screen.queryByText(/takes at least/)).toBeNull();
       fireEvent.change(gaps[1], { target: { value: "54" } });
-      expect(screen.getByText(/takes at least 3.9 GB of memory/)).toBeDefined();
+      expect(memory()).toContain("32,768 by 29,696 pixels, which takes 3.9 GB");
       fireEvent.change(gaps[1], { target: { value: "60" } });
       expect(screen.getByText(/New size: 64 by 64 units/)).toBeDefined();
       expect(screen.getByText(tooLarge)).toBeDefined();
-      expect(screen.queryByText(/takes at least/)).toBeNull();
+      expect(memory()).toBeUndefined();
       expect(apply().disabled).toBe(true);
     });
 

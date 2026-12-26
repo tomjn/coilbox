@@ -12,15 +12,15 @@ import { SIDES, type Side, unitsOf } from "../../resizeSides";
 import type { Symmetry } from "../../symmetry";
 import { keepLabel, symmetryLabel } from "../../symmetryText";
 import type { GroundFields, MapResize } from "../../useMapResize";
+import { FieldHelp } from "./Help";
 import {
-  CopyMemory,
   type CopyNotes,
   CopyNotices,
   MapCopyFields,
   NewGroundField,
 } from "./MapCopyFields";
 import { ColourField } from "./MapinfoOptions";
-import { SizeWarning, tooManyUnits, validSide, warnsOfMemory } from "./MapSize";
+import { SizeWarning, tooManyUnits, validSide } from "./MapSize";
 import { Notice } from "./MapSizeNotice";
 
 /** How many files a notice names before it counts the rest. */
@@ -43,7 +43,7 @@ function GroundFieldsRow({
   const { t } = useLingui();
   return (
     <div className="grid grid-cols-2 items-start gap-3">
-      <Field label={t`Ground height`} hint={t`elmos above the sea`}>
+      <Field label={t`Ground height`} unit={t`elmos`}>
         <Input
           type="number"
           step="any"
@@ -306,11 +306,21 @@ export function MapSizeSection({
       {!extend.on && (
         <fieldset className="space-y-1.5">
           <legend className="mb-1.5 text-sm font-medium">
-            <Trans>Map size units to add</Trans>
+            <span className="flex items-center gap-1.5">
+              <Trans>Map size units to add</Trans>
+              <FieldHelp label={t`Map size units to add`}>
+                <p>
+                  <Trans>
+                    One unit is 512 elmos. Type a minus to cut ground off, such
+                    as -2.
+                  </Trans>
+                </p>
+              </FieldHelp>
+            </span>
           </legend>
           <div className="grid grid-cols-2 gap-3">
             {SIDES.map((side) => (
-              <Field key={side} label={keepLabel(side)}>
+              <Field key={side} label={keepLabel(side)} unit={t`units`}>
                 <Input
                   type="number"
                   step={1}
@@ -342,13 +352,6 @@ export function MapSizeSection({
             : t`The map is ${units.width} by ${units.height} units.`}
         </p>
       )}
-      {extend.on &&
-        changes &&
-        next &&
-        !tooLarge &&
-        !warnsOfMemory(next.width, next.height) && (
-          <CopyMemory width={next.width} height={next.height} />
-        )}
       {uneven && (
         <p role="alert" className="text-sm text-destructive">
           <Trans>
@@ -427,7 +430,7 @@ export function MapSizeSection({
               {resize.suggestError}
             </p>
           )}
-          <Field label={t`Width of the slope`} hint={t`elmos`}>
+          <Field label={t`Width of the slope`} unit={t`elmos`}>
             <Input
               type="number"
               min={0}

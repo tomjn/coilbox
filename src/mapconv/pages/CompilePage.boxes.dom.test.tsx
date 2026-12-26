@@ -453,9 +453,7 @@ describe("the panel", () => {
         box({ nameLong: "East" }),
       ],
     });
-    fireEvent.click(
-      panel().getByRole("button", { name: "Start positions (elmos)" }),
-    );
+    fireEvent.click(panel().getByRole("button", { name: "Start positions" }));
     const at = (name: string) =>
       (panel().getByRole("spinbutton", { name }) as HTMLInputElement).value;
     expect(at("Team 1 X")).toBe("1");
