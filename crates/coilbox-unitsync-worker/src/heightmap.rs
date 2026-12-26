@@ -235,10 +235,7 @@ fn cached_picture(
     let (bytes, window) = compute()?;
     let mut on_disk = None;
     if let Some(picture) = picture_at.as_deref() {
-        if let Some(dir) = picture.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        if std::fs::write(picture, &bytes).is_ok() {
+        if coilbox_thumb_cache::write_whole(picture, &bytes).is_ok() {
             on_disk = Some(picture.to_path_buf());
         }
     }
