@@ -12,6 +12,7 @@ import {
   CARD_FOCUS_CLASS,
   CARD_SHELL_CLASS,
   CARD_STACK_CLASS,
+  GROUP_HEADING_CLASS,
 } from "../cardShell";
 import {
   type SuggestedState,
@@ -223,10 +224,7 @@ export function SuggestedMapCard({
 /** The label above the card, matching the tool grid's group labels. */
 function Heading() {
   return (
-    <h2
-      id="suggested-map-heading"
-      className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground"
-    >
+    <h2 id="suggested-map-heading" className={cn("mb-3", GROUP_HEADING_CLASS)}>
       <Trans>Suggested map</Trans>
     </h2>
   );

@@ -1928,6 +1928,10 @@ pub struct ArchiveFileOutput {
     pub size: u64,
     /// True when the member exceeded the preview cap and was not rendered.
     pub truncated: bool,
+    /// Why the member could not be read. Absent when it was. `errors` holds it
+    /// too, beside anything else the engine reported in the session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failure: Option<String>,
     pub errors: Vec<String>,
 }
 

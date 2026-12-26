@@ -633,42 +633,44 @@ fn absolute_archive_path(us: &Unitsync, open_path: &str) -> Option<String> {
 /// Read one member of `archive` for preview, classifying it by extension. With
 /// `raw`, return the member's own bytes instead, as [`read_raw`] does.
 pub fn file(lib: &str, archive_name: &str, inner: &str, raw: bool) -> ArchiveFileOutput {
-    let us = match unsafe { Unitsync::load(Path::new(lib)) } {
-        Ok(u) => u,
-        Err(e) => {
-            return ArchiveFileOutput {
-                kind: "binary".into(),
-                errors: vec![e],
-                ..Default::default()
-            }
-        }
-    };
+    match unsafe { Unitsync::load(Path::new(lib)) } {
+        Ok(us) => file_in(&us, archive_name, inner, raw),
+        Err(e) => ArchiveFileOutput {
+            kind: "binary".into(),
+            failure: Some(e.clone()),
+            errors: vec![e],
+            ..Default::default()
+        },
+    }
+}
+
+/// [`file`] over a library that is already loaded, as [`tree_in`] is.
+fn file_in(us: &Unitsync, archive_name: &str, inner: &str, raw: bool) -> ArchiveFileOutput {
     us.init(false, 0);
     let mut errors = us.drain_errors();
 
-    let open_path = resolve_open_path(&us, archive_name);
+    let open_path = resolve_open_path(us, archive_name);
     // Resolution may probe several candidate archives; discard their diagnostics.
     let _ = us.drain_errors();
     let handle = open_path.and_then(|p| us.open_archive(&p));
     let out = match handle {
         Some(handle) => {
             let result = if raw {
-                read_raw(&us, handle, inner)
+                read_raw(us, handle, inner)
             } else {
-                read_member(&us, handle, inner)
+                read_member(us, handle, inner)
             };
             us.close_archive(handle);
             result
         }
-        None => {
-            errors.push(format!("could not open archive {archive_name}"));
-            ArchiveFileOutput {
-                kind: "binary".into(),
-                ..Default::default()
-            }
-        }
+        None => ArchiveFileOutput {
+            kind: "binary".into(),
+            failure: Some(format!("could not open archive {archive_name}")),
+            ..Default::default()
+        },
     };
 
+    errors.extend(out.failure.clone());
     errors.extend(us.drain_errors());
     us.uninit();
 
@@ -747,7 +749,7 @@ fn read_member(us: &Unitsync, handle: i32, inner: &str) -> ArchiveFileOutput {
     let Some((size, bytes)) = us.read_archive_member(handle, inner, cap) else {
         return ArchiveFileOutput {
             kind: "binary".into(),
-            errors: vec![format!("could not read member {inner}")],
+            failure: Some(format!("could not read member {inner}")),
             ..Default::default()
         };
     };
@@ -815,7 +817,7 @@ fn read_raw(us: &Unitsync, handle: i32, inner: &str) -> ArchiveFileOutput {
     let Some((size, bytes)) = us.read_archive_member(handle, inner, RAW_CAP) else {
         return ArchiveFileOutput {
             kind: "binary".into(),
-            errors: vec![format!("could not read member {inner}")],
+            failure: Some(format!("could not read member {inner}")),
             ..Default::default()
         };
     };
@@ -1916,6 +1918,38 @@ mod saved_read_tests {
         let out = tree_in(&us, "nothing.sdz", Some(&cache));
         assert!(!out.errors.is_empty());
         assert!(!cache.exists() || std::fs::read_dir(&cache).unwrap().next().is_none());
+    }
+
+    #[test]
+    fn a_member_the_archive_lacks_says_it_could_not_be_read() {
+        install(World::with_game(&temp("member-missing").join("content")));
+        let us = Unitsync::stub();
+        for raw in [false, true] {
+            let out = file_in(&us, World::GAME, "gone.lua", raw);
+            let why = "could not read member gone.lua";
+            assert_eq!(out.failure.as_deref(), Some(why));
+            assert_eq!(out.errors, [why]);
+        }
+    }
+
+    #[test]
+    fn a_member_that_reads_has_no_failure() {
+        install(World::with_game(&temp("member-reads").join("content")));
+        let us = Unitsync::stub();
+        let out = file_in(&us, World::GAME, "objects3d/armcom.s3o", false);
+        assert!(out.failure.is_none() && out.errors.is_empty());
+        assert!(out.size > 0);
+    }
+
+    #[test]
+    fn a_member_of_an_archive_that_will_not_open_says_so() {
+        install(World::default());
+        let us = Unitsync::stub();
+        let out = file_in(&us, "nothing.sdz", "gone.lua", false);
+        assert_eq!(
+            out.failure.as_deref(),
+            Some("could not open archive nothing.sdz")
+        );
     }
 
     #[test]

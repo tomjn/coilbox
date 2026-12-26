@@ -45051,6 +45051,7 @@ msgstr ""
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lego/pages/components/WeaponsSection.tsx
+#: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
 msgid "Reading games"
 msgstr "Lendo jogos"
@@ -45072,6 +45073,7 @@ msgid "Reading map…"
 msgstr "Lendo o mapa…"
 
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/packs/pages/components/ExportPackForm.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
 msgid "Reading maps"

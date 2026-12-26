@@ -5447,6 +5447,9 @@ export interface ArchiveFileResult {
   size: number;
   /** True when the member was a previewable type but exceeded the size cap. */
   truncated: boolean;
+  /** Why the member could not be read. Absent when it was. `errors` holds it
+   *  too, beside anything else the engine reported. */
+  failure?: string;
   errors: string[];
 }
 
