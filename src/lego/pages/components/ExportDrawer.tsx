@@ -568,7 +568,7 @@ export function ExportDrawer({
   // opens and again after each export (issue #2680). Null until the first look,
   // so an empty list means "nothing left behind" rather than "not asked yet".
   const [leftovers, setLeftovers] = useState<Leftover[] | null>(null);
-  const [clearing, setClearing] = useState<string | null>(null);
+  const [clearing, setClearing] = useState<StaleExport | null>(null);
 
   const staleExports = project.staleExports;
   useEffect(() => {
@@ -685,7 +685,7 @@ export function ExportDrawer({
   }
 
   async function clearStale(entry: Leftover) {
-    setClearing(entry.stale.unitName);
+    setClearing(entry.stale);
     try {
       const gone = await legoExportStale({
         dir: entry.stale.dir,
@@ -1739,7 +1739,7 @@ export function ExportDrawer({
                             disabled={clearing !== null}
                             onClick={() => void clearStale(entry)}
                           >
-                            {clearing === staleName
+                            {clearing === entry.stale
                               ? t`Removing`
                               : plural(oursCount, {
                                   one: "Remove the # file",
