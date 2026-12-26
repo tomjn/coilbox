@@ -196,6 +196,12 @@ it("reads a link inside bold, italics and strikethrough", () => {
   }
 });
 
+it("makes no map card from a name with characters nobody can see", () => {
+  expect(
+    linkCardsIn("https://www.beyondallreason.info/map/a%E2%80%AEb"),
+  ).toEqual([]);
+});
+
 describe("links in coloured text", () => {
   it("still gets a card", () => {
     expect(linkCardsIn("\x034https://youtu.be/dQw4w9WgXcQ")).toHaveLength(1);

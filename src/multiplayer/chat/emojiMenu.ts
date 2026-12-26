@@ -36,7 +36,9 @@ export interface EmojiQuery {
  * triggers it.
  */
 export function emojiQuery(value: string, cursor: number): EmojiQuery | null {
-  const run = new RegExp(`[${CODE}]*$`).exec(value.slice(0, cursor));
+  const run = new RegExp(`(?<![${CODE}])[${CODE}]*$`).exec(
+    value.slice(0, cursor),
+  );
   const query = run?.[0] ?? "";
   const colon = cursor - query.length - 1;
   if (value[colon] !== ":") return null;

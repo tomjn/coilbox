@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { type Inline, keepMentionsOf, parseMessage } from "./parseMessage";
 
+/** Characters that show nothing, or change the direction of the text by them. */
+const INVISIBLE = [
+  ..."00ad 061c 200b 200e 200f 202a 202b 202c 202d 202e 2066 2067 2068 2069".split(
+    " ",
+  ),
+];
+
 describe("parseMessage", () => {
   it("returns a single text token for plain text", () => {
     expect(parseMessage("hello world")).toEqual([
@@ -76,6 +83,20 @@ describe("parseMessage", () => {
   it("leaves an unterminated fence as literal text", () => {
     expect(parseMessage("```js\nlet a = 1;")).toEqual([
       { type: "text", value: "```js\nlet a = 1;" },
+    ]);
+  });
+
+  it("reads the shortest and oddest fences", () => {
+    expect(parseMessage("```x```")).toEqual([
+      { type: "codeblock", value: "", lang: "x" },
+    ]);
+    expect(parseMessage("``````")).toEqual([{ type: "codeblock", value: "" }]);
+    expect(parseMessage("````x```")).toEqual([
+      { type: "codeblock", value: "`x" },
+    ]);
+    expect(parseMessage("```a b```c```")).toEqual([
+      { type: "codeblock", value: " b", lang: "a" },
+      { type: "text", value: "c```" },
     ]);
   });
 
@@ -423,6 +444,17 @@ describe("parseMessage links", () => {
     ]) {
       expect(parseMessage(s)).toEqual([text(s)]);
     }
+  });
+
+  it.each(INVISIBLE)("ends a link before U+%s", (hex) => {
+    const mark = String.fromCodePoint(Number.parseInt(hex, 16));
+    expect(parseMessage(`**https://a.com/x${mark}yz** ok`)).toEqual([
+      {
+        type: "bold",
+        children: [url("https://a.com/x"), text(`${mark}yz`)],
+      },
+      text(" ok"),
+    ]);
   });
 
   it("reads right to left text around a link", () => {

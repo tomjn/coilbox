@@ -9,6 +9,10 @@ import { identifierFieldProps } from "@/lib/identifierField";
 import { serverKeyFor, useMultiplayer } from "../multiplayer/store";
 import { type LobbyServer, serverProtocol } from "./config";
 
+/** The server's words are opened only when all of them are one web address with
+ * nothing hidden in it. */
+const WEB_ADDRESS = /^https?:\/\/[^\s\p{Cc}\p{Cf}]+$/iu;
+
 /**
  * Recover a forgotten password on a lobby server. Drives the backend
  * `recoverPassword` / `submitRecoveryCode` handshake, which ends one of two
@@ -196,18 +200,22 @@ export function PasswordRecoveryForm({
             </Trans>
           )}
         </p>
-        <p className="break-all text-sm font-medium">{redirectUrl}</p>
+        <p className="break-all text-sm font-medium">
+          <bdi dir="ltr">{redirectUrl}</bdi>
+        </p>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" size="sm" onClick={onCancel}>
             <Trans>Close</Trans>
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => void openUrl(redirectUrl)}
-          >
-            <Trans>Open</Trans>
-          </Button>
+          {WEB_ADDRESS.test(redirectUrl) && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void openUrl(redirectUrl)}
+            >
+              <Trans>Open</Trans>
+            </Button>
+          )}
         </div>
       </div>
     );
