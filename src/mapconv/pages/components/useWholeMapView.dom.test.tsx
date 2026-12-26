@@ -34,7 +34,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function stage(aspect: number) {
+function stage(aspect: number, planeDepth = 100) {
   const camera = new THREE.PerspectiveCamera(45, aspect, 0.5, 10000);
   camera.position.set(0, 70, 100);
   const canvas = document.createElement("canvas");
@@ -43,6 +43,7 @@ function stage(aspect: number) {
   controls.update();
   const handle = {
     ...{ camera, controls, scale: SCALE, renderer: { domElement: canvas } },
+    ...{ planeWidth: 100, planeDepth },
     render: vi.fn(),
   } as unknown as MapScene3D;
   return { handle, camera, controls };
@@ -57,13 +58,14 @@ const { points } = groundPlaces(
 );
 
 type Ground = ((at: MapPoint) => number) | null;
-const open = (handle: MapScene3D, first: Ground = hills) =>
+type Props = { groundAt: Ground; handle?: MapScene3D | null };
+const open = (first: MapScene3D, firstGround: Ground = hills) =>
   renderHook(
-    ({ groundAt }) =>
+    ({ groundAt, handle = first }: Props) =>
       useWholeMapView({
         ...{ handle, worldWidth: SIDE, worldHeight: SIDE, groundAt },
       }),
-    { initialProps: { groundAt: first } },
+    { initialProps: { groundAt: firstGround } as Props },
   );
 
 function resize(camera: THREE.PerspectiveCamera, aspect: number) {
@@ -126,5 +128,46 @@ describe("the view that a map opens with", () => {
     controls.update();
     hook.rerender({ groundAt: hills });
     expect(camera.position.x).toBeCloseTo(60, 6);
+  });
+
+  it("goes over to a new scene of the same map when the author has moved it", () => {
+    const { handle, camera, controls } = stage(1);
+    const hook = open(handle);
+    camera.position.set(20, 30, 40);
+    controls.target.set(20, 0, 10);
+    controls.maxDistance = 400;
+    controls.update();
+    const next = stage(1);
+    // The old scene goes first, and the new one has no ground at once.
+    hook.rerender({ groundAt: null, handle: null });
+    hook.rerender({ groundAt: null, handle: next.handle });
+    expect(next.camera.position.distanceTo(camera.position)).toBeCloseTo(0);
+    expect(next.controls.target.toArray()).toEqual([20, 0, 10]);
+    expect(next.controls.maxDistance).toBe(400);
+    hook.rerender({ groundAt: hills, handle: next.handle });
+    resize(next.camera, 0.5);
+    expect(next.camera.position.distanceTo(camera.position)).toBeCloseTo(0);
+  });
+
+  it("still follows the size of the stage in a new scene when nobody has moved it", () => {
+    const { handle } = stage(3);
+    const hook = open(handle);
+    const next = stage(3);
+    hook.rerender({ groundAt: hills, handle: next.handle });
+    expect(next.camera.position.z).toBeCloseTo(100, 6);
+    resize(next.camera, 0.5);
+    expect(seesAll(next.camera, points)).toBe(true);
+    resize(next.camera, 3);
+    expect(next.camera.position.z).toBeCloseTo(100, 6);
+  });
+
+  it("starts anew on a map of another size", () => {
+    const { handle, camera, controls } = stage(3);
+    const hook = open(handle);
+    camera.position.set(20, 30, 40);
+    controls.update();
+    const next = stage(3, 50);
+    hook.rerender({ groundAt: hills, handle: next.handle });
+    expect(next.camera.position.toArray()).toEqual([0, 70, 100]);
   });
 });

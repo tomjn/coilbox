@@ -121,10 +121,11 @@ describe("the view while a size is typed", () => {
     outline: ReturnType<typeof outlineOf> | null;
     cleared: boolean;
     groundAt?: (at: MapPoint) => number;
+    handle?: MapScene3D;
   };
-  const watch = (handle: MapScene3D) =>
+  const watch = (first: MapScene3D) =>
     renderHook(
-      ({ groundAt = slope, ...props }: Props) =>
+      ({ groundAt = slope, handle = first, ...props }: Props) =>
         useNewMapView({
           ...{ handle, worldWidth: SIDE, worldHeight: SIDE },
           ...{ groundAt, ...props },
@@ -177,6 +178,24 @@ describe("the view while a size is typed", () => {
     expect(camera.position.y).toBeCloseTo(40);
     expect(controls.target.x).toBeCloseTo(x);
     expect(controls.target.z).toBeCloseTo(z);
+  });
+
+  it("goes back in a new scene of the same map, which has the view of the last", () => {
+    const { handle, camera, controls } = stage();
+    const hook = watch(handle);
+    const own = at(camera.position);
+    const outline = outlineOf(east("mirrored", 4));
+    hook.rerender({ outline, cleared: false });
+    const next = stage();
+    next.camera.position.copy(camera.position);
+    next.controls.target.copy(controls.target);
+    next.controls.maxDistance = controls.maxDistance;
+    hook.rerender({ outline, cleared: false, handle: next.handle });
+    hook.rerender({ outline: null, cleared: true, handle: next.handle });
+    at(next.camera.position).forEach((value, n) => {
+      expect(value).toBeCloseTo(own[n]);
+    });
+    expect(next.controls.maxDistance).toBe(300);
   });
 
   it("stays where it is when it shows all of the new map", () => {

@@ -28,6 +28,13 @@ export const sameView = (a: View, b: View) =>
   a.position.distanceTo(b.position) < SAME &&
   a.target.distanceTo(b.target) < SAME;
 
+/** Whether two scenes are of maps of one size. The size is read from the scene, because the
+ *  page can have the next map's size while the scene is still the last one's. */
+export const sameSize = (a: MapScene3D, b: MapScene3D) =>
+  a.scale === b.scale &&
+  a.planeWidth === b.planeWidth &&
+  a.planeDepth === b.planeDepth;
+
 export function putView(handle: MapScene3D, { position, target }: View): void {
   const { camera, controls } = handle;
   controls.target.copy(target);

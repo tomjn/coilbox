@@ -13,6 +13,7 @@ import {
   fitPlaces,
   groundPlaces,
   putView,
+  sameSize,
   sameView,
   type View,
   viewOf,
@@ -49,8 +50,10 @@ export function useNewMapView({
   useEffect(() => {
     if (!handle) return;
     const { camera, controls, scale } = handle;
-    // A new scene starts with a view of its own.
-    if (own.current?.handle !== handle) own.current = null;
+    // A new scene of the same map has the view of the one before (`useWholeMapView`).
+    if (own.current && sameSize(own.current.handle, handle))
+      own.current.handle = handle;
+    else own.current = null;
     if (!outline) {
       if (!cleared || !own.current) return;
       const { position, target, maxDistance, put } = own.current;

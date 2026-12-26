@@ -1,7 +1,9 @@
 /**
  * Opens the Compile page's 3D view with the whole map in it (issue #6700), and keeps it so
  * while the view changes size, as when the settings panel is opened. Once the author has
- * moved the view it is theirs, and this leaves it alone.
+ * moved the view it is theirs, and this leaves it alone. The scene is made again for a new
+ * colour of the sky or the water, and the view goes over to the new one as it was (issue
+ * #7001). A map of another size starts anew.
  */
 
 import { useEffect, useRef } from "react";
@@ -12,6 +14,7 @@ import {
   fitPlaces,
   groundPlaces,
   putView,
+  sameSize,
   sameView,
   type View,
   viewOf,
@@ -41,13 +44,18 @@ export function useWholeMapView({
   } | null>(null);
   useEffect(() => {
     if (!handle) return;
-    if (own.current?.handle !== handle) {
+    const was = own.current;
+    if (!was || !sameSize(was.handle, handle)) {
       const first = viewOf(handle);
       const { maxDistance } = handle.controls;
       own.current = { handle, first, maxDistance, put: first };
+    } else if (was.handle !== handle) {
+      handle.controls.maxDistance = was.handle.controls.maxDistance;
+      putView(handle, viewOf(was.handle));
+      own.current = { ...was, handle };
     }
     const held = own.current;
-    if (!ready || worldWidth <= 0 || worldHeight <= 0) return;
+    if (!held || !ready || worldWidth <= 0 || worldHeight <= 0) return;
     const { camera, controls, renderer, scale } = handle;
     const size = { width: worldWidth, height: worldHeight };
     const show = () => {
