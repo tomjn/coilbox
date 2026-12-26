@@ -124,8 +124,13 @@ pub fn write(config_dir: &str, text: &str, previous: Option<&str>) -> Result<Wri
     let mut backed_up = false;
     if let Some(old) = existing {
         // The file may be a link into a folder of the player's own, and the
-        // link has to stay one.
-        let target = path.canonicalize().map_err(|e| failed("find", e))?;
+        // link has to stay one. Only a link is followed, because some Windows
+        // disks, RAM disks among them, cannot resolve any path.
+        let target = if path.is_symlink() {
+            path.canonicalize().map_err(|e| failed("find", e))?
+        } else {
+            path.clone()
+        };
         let permissions = std::fs::metadata(&target)
             .map_err(|e| failed("check", e))?
             .permissions();
