@@ -11,9 +11,15 @@ import type { LogEvent } from "./replayAnalysisEvents";
  * time it was run, so a newer run is a new read.
  */
 
+/** An event and where it is in the whole log. */
+interface Line {
+  event: LogEvent;
+  position: number;
+}
+
 interface Entry {
   all?: Promise<LogEvent[]>;
-  kinds: Map<string, Promise<LogEvent[]>>;
+  kinds: Map<string, Promise<Line[]>>;
 }
 
 const entries = new Map<string, Entry>();
@@ -32,7 +38,9 @@ function entryFor(gameId: string, analysedAtMs: number): Entry {
 }
 
 /**
- * The events of an analysis, of `kinds` or of every kind when `kinds` is null.
+ * The events of an analysis, of `kinds` or of every kind when `kinds` is null,
+ * in the order the logger wrote them. The frame does not give that order: an
+ * upgraded unit's destroyed, replaced and created lines can share one.
  * A read that fails is forgotten, so asking again tries again.
  */
 export function readReplayEvents(
@@ -41,14 +49,11 @@ export function readReplayEvents(
   kinds: readonly string[] | null,
 ): Promise<LogEvent[]> {
   const entry = entryFor(gameId, analysedAtMs);
-  const ask = (wanted?: string[]) =>
-    contentReplayAnalysisEvents(
-      wanted ? { gameId, kinds: wanted } : { gameId },
-    ).then((res) => res.events as LogEvent[]);
-
   if (kinds === null) {
     if (!entry.all) {
-      const read = ask();
+      const read = contentReplayAnalysisEvents({ gameId }).then(
+        (res) => res.events as LogEvent[],
+      );
       entry.all = read;
       read.catch(() => {
         if (entry.all === read) entry.all = undefined;
@@ -63,17 +68,28 @@ export function readReplayEvents(
   }
   const missing = kinds.filter((k) => !entry.kinds.has(k));
   if (missing.length > 0) {
-    const read = ask(missing);
+    const read = contentReplayAnalysisEvents({ gameId, kinds: missing }).then(
+      (res) =>
+        (res.events as LogEvent[]).map((event, i) => ({
+          event,
+          position: res.positions[i],
+        })),
+    );
     for (const kind of missing) {
-      const own = read.then((events) => events.filter((e) => e.kind === kind));
+      const own = read.then((lines) =>
+        lines.filter((line) => line.event.kind === kind),
+      );
       entry.kinds.set(kind, own);
       own.catch(() => {
         if (entry.kinds.get(kind) === own) entry.kinds.delete(kind);
       });
     }
   }
-  return Promise.all(kinds.map((k) => entry.kinds.get(k) ?? [])).then(
-    (parts) => parts.flat() as LogEvent[],
+  return Promise.all(kinds.map((k) => entry.kinds.get(k) ?? [])).then((parts) =>
+    parts
+      .flat()
+      .sort((a, b) => a.position - b.position)
+      .map((line) => line.event),
   );
 }
 

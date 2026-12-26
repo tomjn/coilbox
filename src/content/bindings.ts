@@ -1806,12 +1806,13 @@ export const contentReplayAnalysis = defineCommand<
 /**
  * A match's stored events, in the order the logger wrote them. `kinds` keeps
  * only lines of those kinds. `offset` and `limit` take a window of what was
- * kept, and `total` is how many lines matched in all. A match can hold tens
- * of thousands of lines, so ask for the kinds a view draws.
+ * kept, and `total` is how many lines matched in all. `positions` says where
+ * each of `events` is in the whole log. A match can hold tens of thousands of
+ * lines, so ask for the kinds a view draws.
  */
 export const contentReplayAnalysisEvents = defineCommand<
   { gameId: string; kinds?: string[]; offset?: number; limit?: number },
-  { events: ReplayLogLine[]; total: number }
+  { events: ReplayLogLine[]; positions: number[]; total: number }
 >("coilbox-content", "content_replay_analysis_events");
 
 /**
