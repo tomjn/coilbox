@@ -97,7 +97,7 @@ Rotation is the **Turn** button at the foot of the mode rail, which turns a quar
 
 Both act on everything selected, and the bar along the top says what that is.
 
-There is no Save button and no undo. Every change is written to disk as you make it. Text fields commit when you leave them or press Enter, sliders when you let go, and a drag when you release it.
+There is no Save button. Every change is written to disk as you make it, and undo and redo step through them one at a time, the scenario's name and description included. Text fields commit when you leave them or press Enter, sliders when you let go, and a drag when you release it.
 
 ## What you can place
 
