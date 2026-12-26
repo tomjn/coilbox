@@ -148,7 +148,7 @@ fn cache_file(cache_dir: Option<&Path>, key: Option<&str>, mip: i32) -> Option<P
 }
 
 /// Cache file for a map's proportions.
-fn dims_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
+pub(crate) fn dims_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
     Some(cached::dims_file(cache_dir?, key?))
 }
 
@@ -159,7 +159,7 @@ fn dims_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
 ///
 /// Caching is an optimization: an unwritable cache dir or an unparseable entry
 /// just means `compute` runs.
-fn cached_dims(
+pub(crate) fn cached_dims(
     file: Option<PathBuf>,
     compute: impl FnOnce() -> Option<(u32, u32)>,
 ) -> Option<(u32, u32)> {
@@ -314,7 +314,7 @@ fn encode_asset(
     source_archive: &str,
 ) -> Result<MapOverlayAsset, MapOverlaySkip> {
     use crate::assetencode::{
-        encode_variant, ext_for_mime, map_source_hash, sha256_hex, EncodeError, EXTRACTED_ORIGIN,
+        encode_variant, map_source_hash, store_asset, EncodeError, EXTRACTED_ORIGIN,
     };
 
     let texture = RgbImage::from_raw(side, side, expand_rgb565(pixels))
@@ -326,13 +326,7 @@ fn encode_asset(
         },
     )?;
 
-    let hash = sha256_hex(&encoded.bytes);
-    let path = asset_dir.join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(asset_dir).map_err(|_| MapOverlaySkip::NotWritten)?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|_| MapOverlaySkip::NotWritten)?;
-    }
+    let (path, hash) = store_asset(asset_dir, &encoded).map_err(|_| MapOverlaySkip::NotWritten)?;
 
     Ok(MapOverlayAsset {
         variant: MINIMAP_VARIANT.to_string(),
@@ -434,6 +428,23 @@ struct CachedIdentity {
     /// reads them on its next survey rather than reading the minimap again.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     overlays: Option<OverlayIds>,
+}
+
+impl CachedIdentity {
+    /// The record of a map whose minimap has the identity `hash`.
+    ///
+    /// A layer that could not be written says something about the disk and not
+    /// about the map, so its record leaves the overlays out and the next survey
+    /// reads them again (issue #6838). The other failures repeat.
+    fn of(hash: String, overlays: OverlayIds) -> Self {
+        let unwritten = overlays
+            .values()
+            .any(|id| matches!(id, Err(MapOverlaySkip::NotWritten)));
+        Self {
+            hash: Some(hash),
+            overlays: (!unwritten).then_some(overlays),
+        }
+    }
 }
 
 /// Cache file for a map's layer identities: `<cache_dir>/<key>-mmid.json`.
@@ -545,7 +556,15 @@ fn cached_identity(
     let cached = file
         .as_deref()
         .and_then(|f| std::fs::read(f).ok())
-        .and_then(|raw| serde_json::from_slice::<CachedIdentity>(&raw).ok());
+        .and_then(|raw| serde_json::from_slice::<CachedIdentity>(&raw).ok())
+        // A record from before unwritten layers were left out still names them.
+        .map(|held| match held {
+            CachedIdentity {
+                hash: Some(hash),
+                overlays: Some(overlays),
+            } => CachedIdentity::of(hash, overlays),
+            held => held,
+        });
     let (hash, overlays) = match cached {
         Some(CachedIdentity { hash: None, .. }) => return Err(MapMinimapSkip::Blank),
         Some(CachedIdentity {
@@ -570,13 +589,7 @@ fn cached_identity(
             }
         },
     };
-    write_identity(
-        file,
-        &CachedIdentity {
-            hash: Some(hash.clone()),
-            overlays: Some(overlays.clone()),
-        },
-    );
+    write_identity(file, &CachedIdentity::of(hash.clone(), overlays.clone()));
     Ok((hash, overlays))
 }
 
@@ -772,13 +785,7 @@ fn one_map(
                     }
                 }
             }
-            write_identity(
-                file,
-                &CachedIdentity {
-                    hash: Some(source_hash.clone()),
-                    overlays: Some(ids),
-                },
-            );
+            write_identity(file, &CachedIdentity::of(source_hash.clone(), ids));
             (Some(asset), overlays)
         }
         _ => {
@@ -1729,6 +1736,81 @@ mod tests {
             second.overlays[0].source_hash
         );
         let _ = std::fs::remove_dir_all(cache.parent().unwrap());
+    }
+
+    /// A layer the disk had no room for is offered again on the next press of the
+    /// button. A folder in the picture's place stands in for the full disk.
+    #[test]
+    fn a_layer_that_could_not_be_written_is_offered_again() {
+        let (us, cache) = stub_session("overlay-unwritten");
+        let assets = cache.parent().unwrap().join("assets");
+        let send = |skipped: &mut Vec<MapMinimapSkipped>| {
+            one_map(&us, World::MAP, Some(&cache), Some(&assets), skipped).expect("a row")
+        };
+        let height = send(&mut Vec::new()).overlays[0]
+            .asset
+            .as_ref()
+            .expect("a height asset")
+            .path
+            .clone();
+        std::fs::remove_file(&height).expect("remove");
+        std::fs::create_dir_all(Path::new(&height).join("inside")).expect("in the way");
+
+        let mut skipped = Vec::new();
+        let row = send(&mut skipped);
+        assert!(row.asset.is_some(), "the minimap is still sent");
+        assert!(row.overlays.is_empty());
+        assert_eq!(skipped.len(), 1, "{skipped:?}");
+        assert_eq!(skipped[0].reason, MapMinimapSkip::NotWritten);
+
+        let survey = one_map(&us, World::MAP, Some(&cache), None, &mut Vec::new()).expect("a row");
+        let layers: Vec<&str> = survey.overlays.iter().map(|l| l.variant.as_str()).collect();
+        assert_eq!(layers, ["overlay:height"]);
+        let _ = std::fs::remove_dir_all(cache.parent().unwrap());
+    }
+
+    /// Records from before this was mended name the layer as unwritten, and must
+    /// not hold it back until the map changes.
+    #[test]
+    fn an_older_record_of_an_unwritten_layer_is_read_again() {
+        let (us, cache) = stub_session("overlay-older");
+        one_map(&us, World::MAP, Some(&cache), None, &mut Vec::new()).expect("a row");
+        let key = map_cache_key(&us, None, World::MAP);
+        let file = identity_file(Some(&cache), key.as_deref()).expect("a record");
+        let mut held: CachedIdentity =
+            serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        held.overlays.as_mut().unwrap().insert(
+            "overlay:height".to_string(),
+            Err(MapOverlaySkip::NotWritten),
+        );
+        std::fs::write(&file, serde_json::to_vec(&held).unwrap()).unwrap();
+
+        let survey = one_map(&us, World::MAP, Some(&cache), None, &mut Vec::new()).expect("a row");
+        assert_eq!(survey.overlays.len(), 1);
+        assert_eq!(survey.overlays[0].variant, "overlay:height");
+        let _ = std::fs::remove_dir_all(cache.parent().unwrap());
+    }
+
+    /// A failure that would only repeat is kept, so the map is not read for it on
+    /// every survey.
+    #[test]
+    fn only_an_unwritten_layer_is_left_out_of_the_record() {
+        let record = |why| {
+            let ids = OverlayIds::from([
+                ("overlay:height".to_string(), Err(why)),
+                ("overlay:metal".to_string(), Ok("abc".to_string())),
+            ]);
+            CachedIdentity::of("hash".to_string(), ids).overlays
+        };
+        assert!(record(MapOverlaySkip::NotWritten).is_none());
+        for why in [
+            MapOverlaySkip::TooLarge,
+            MapOverlaySkip::EncodeFailed,
+            MapOverlaySkip::ReadFailed,
+            MapOverlaySkip::NoSource,
+        ] {
+            assert!(record(why).is_some());
+        }
     }
 
     // ---- a cached read mounts nothing (issue #3724)
