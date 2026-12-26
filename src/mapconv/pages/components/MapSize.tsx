@@ -60,11 +60,6 @@ export function SideField({
   );
 }
 
-/** Whether {@link SizeWarning} gives the memory that the ground picture of a map this many
- *  map size units a side takes. */
-export const warnsOfMemory = (width: number, height: number): boolean =>
-  width > WARN_UNITS || height > WARN_UNITS;
-
 /** Says what a large map costs, or that it cannot be compiled at all. */
 export function SizeWarning({
   width,
@@ -90,7 +85,7 @@ export function SizeWarning({
       </Alert>
     );
   }
-  const large = warnsOfMemory(width, height);
+  const large = width > WARN_UNITS || height > WARN_UNITS;
   const metalFactions = width * height > METAL_FACTIONS_AREA;
   if (!large && !metalFactions) return null;
   const across = width * UNIT_PIXELS;
@@ -107,9 +102,7 @@ export function SizeWarning({
         {large && (
           <p>
             <Trans>
-              This map may run out of memory while it is compiled or played. Its
-              ground picture is {acrossText} by {downText} pixels, which takes{" "}
-              {gigabytes} GB of memory uncompressed.
+              This map may run out of memory while it is compiled or played.
             </Trans>
           </p>
         )}
@@ -121,6 +114,12 @@ export function SizeWarning({
             </Trans>
           </p>
         )}
+        <p>
+          <Trans>
+            Its ground picture is {acrossText} by {downText} pixels, which takes{" "}
+            {gigabytes} GB of memory uncompressed.
+          </Trans>
+        </p>
       </AlertDescription>
     </Alert>
   );

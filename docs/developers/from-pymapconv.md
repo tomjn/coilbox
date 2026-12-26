@@ -4,6 +4,8 @@ If you make maps with PyMapConv, this page says where each of its options is in 
 
 Coilbox compiles with SpringMapConvNG, not PyMapConv, and it comes with coilbox. You do not need Python, nvdxt, Compressonator or ImageMagick.
 
+The question mark beside a field on the Compile page explains it, and names the option that SpringMapConvNG has for it. Some of those options have the same letter as another one in PyMapConv: `-z` is the type map there, and the specular map in PyMapConv.
+
 The Compile page and its parts are described in [Compile and decompile maps](mapping-tools.md). To follow a map from start to finish, read [Make a map from start to finish](make-a-map.md).
 
 ## Command line options
@@ -15,7 +17,7 @@ The Compile page and its parts are described in [Compile and decompile maps](map
 | `-a`, `--heightmap`, as a 16 bit PNG at the map's size | Heightmap in Terrain. |
 | `-a`, `--heightmap`, as a 16 bit `.raw` file | Heightmap in Terrain takes `.raw` and `.r16` files of 16 bit values, low byte first. |
 | `-a`, `--heightmap`, at the full size of the texture | Heightmap in Terrain takes an image larger than the map needs and shrinks it. Coilbox writes the shrunk copy as `coilbox-height.png` and leaves your file alone. |
-| `--highresheightmapfilter` | Filter, under Heightmap, shows when the heightmap needs shrinking. It offers Nearest, Bilinear, Lanczos, Median and Flat steps. Flat steps is PyMapConv's histogram filter. |
+| `--highresheightmapfilter` | Shrink with, under Heightmap, shows when the heightmap needs shrinking. It offers Nearest, Bilinear, Lanczos, Median and Flat steps. Flat steps is PyMapConv's histogram filter. |
 | `-m`, `--metalmap` | Metal map in the panel's Metal section. Red is the metal, as in PyMapConv. You can also place spots with the Metal tool, which draws its own metal map. |
 | `--normalizemetal` | Even out in the Metal tool, with Within percent of the median. It evens out the spots you have placed, not the pixels of a metal map, so take the spots from your metal map first. |
 | `-x`, `--maxheight` | Max height in Terrain. |

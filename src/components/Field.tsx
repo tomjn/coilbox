@@ -5,15 +5,14 @@ import { Label } from "@/components/ui/label";
 
 /**
  * A labelled form field. Wrapping the control in the <label> associates them.
- * `help` and `learnMore` take pre-built elements (e.g. a tooltip trigger or a
- * link), not raw text, so Field stays agnostic to what "help" looks like in a
- * given plugin rather than depending on one plugin's tooltip/link components.
+ * `help` takes a pre-built element (e.g. a popover trigger), not raw text, so
+ * Field stays agnostic to what "help" looks like in a given plugin rather than
+ * depending on one plugin's components.
  */
 export function Field({
   label,
   hint,
   help,
-  learnMore,
   unit,
   className,
   children,
@@ -24,8 +23,6 @@ export function Field({
   unit?: string;
   /** Optional element shown beside the label, e.g. a "?" tooltip trigger. */
   help?: ReactNode;
-  /** Optional element shown in the hint row, e.g. a "Learn more" link. */
-  learnMore?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
@@ -48,10 +45,9 @@ export function Field({
       ) : (
         children
       )}
-      {(hint || learnMore) && (
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs leading-snug text-muted-foreground">
-          {hint && <span>{hint}</span>}
-          {learnMore}
+      {hint && (
+        <span className="text-xs leading-snug text-muted-foreground">
+          {hint}
         </span>
       )}
     </Label>

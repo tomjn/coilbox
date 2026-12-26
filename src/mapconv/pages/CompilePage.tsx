@@ -282,7 +282,7 @@ import { FeatureGameButton } from "./components/FeatureGameButton";
 import { FilesSection } from "./components/FilesSection";
 import { FeatureToolProvider } from "./components/featureToolContext";
 import { GroundDetailSection } from "./components/GroundDetailSection";
-import { HelpTip, LearnMore, WIKI } from "./components/Help";
+import { FieldHelp, WIKI } from "./components/Help";
 import { LayerSwitches } from "./components/LayerSwitches";
 import { MakeSymmetricFields } from "./components/MakeSymmetricFields";
 import {
@@ -3591,6 +3591,34 @@ export default function CompilePage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [toolOn]);
 
+  // On the empty stage and in Ground texture.
+  const mainTexture = (
+    <PathField
+      label={t`Main texture`}
+      help={
+        <FieldHelp label={t`Main texture`} href={WIKI.diffuse} option="-t">
+          <p>
+            <Trans>
+              The diffuse colour image painted across the whole map. Its width
+              and height set the map's size and{" "}
+              <strong>must each be a multiple of 1024</strong> (e.g. 1024, 2048,
+              8192). Name companion images <code>heightmap.png</code>,{" "}
+              <code>metalmap.png</code>, etc. in the same folder and they
+              auto-fill below.
+            </Trans>
+          </p>
+        </FieldHelp>
+      }
+      value={maintexture}
+      onChange={pickTexture}
+      disabled={running}
+      filters={TEXTURE_FILTERS}
+      defaultPath={cfg.lastTextureDir}
+      preview
+      onInfo={setTextureInfo}
+    />
+  );
+
   // A failed action shows its error in the output drawer.
   const failure =
     runError ??
@@ -3874,36 +3902,7 @@ export default function CompilePage() {
                       />
                     ) : (
                       <div className="mx-auto flex h-full max-w-md flex-col justify-center gap-4 overflow-auto">
-                        <PathField
-                          label={t`Main texture (-t)`}
-                          hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
-                          help={
-                            <HelpTip>
-                              <span>
-                                <Trans>
-                                  The diffuse colour image painted across the
-                                  whole map. Its width and height set the map's
-                                  size and{" "}
-                                  <strong>
-                                    must each be a multiple of 1024
-                                  </strong>{" "}
-                                  (e.g. 1024, 2048, 8192). Name companion images{" "}
-                                  <code>heightmap.png</code>,{" "}
-                                  <code>metalmap.png</code>, etc. in the same
-                                  folder and they auto-fill below.
-                                </Trans>
-                              </span>
-                            </HelpTip>
-                          }
-                          learnMore={<LearnMore href={WIKI.diffuse} />}
-                          value={maintexture}
-                          onChange={pickTexture}
-                          disabled={running}
-                          filters={TEXTURE_FILTERS}
-                          defaultPath={cfg.lastTextureDir}
-                          preview
-                          onInfo={setTextureInfo}
-                        />
+                        {mainTexture}
                         <HeightmapField
                           source={heightSource}
                           value={advanced}
@@ -4119,7 +4118,7 @@ export default function CompilePage() {
                     </div>
                   </Section>
                   <Section
-                    title={t`Start positions (elmos)`}
+                    title={t`Start positions`}
                     icon={MapPin}
                     {...section("starts")}
                   >
@@ -4330,34 +4329,7 @@ export default function CompilePage() {
                     {...section("texture")}
                   >
                     <div className="space-y-4">
-                      <PathField
-                        label={t`Main texture (-t)`}
-                        hint={t`required · the map's diffuse colour image · sets the map size · siblings auto-fill below`}
-                        help={
-                          <HelpTip>
-                            <span>
-                              <Trans>
-                                The diffuse colour image painted across the
-                                whole map. Its width and height set the map's
-                                size and{" "}
-                                <strong>must each be a multiple of 1024</strong>{" "}
-                                (e.g. 1024, 2048, 8192). Name companion images{" "}
-                                <code>heightmap.png</code>,{" "}
-                                <code>metalmap.png</code>, etc. in the same
-                                folder and they auto-fill below.
-                              </Trans>
-                            </span>
-                          </HelpTip>
-                        }
-                        learnMore={<LearnMore href={WIKI.diffuse} />}
-                        value={maintexture}
-                        onChange={pickTexture}
-                        disabled={running}
-                        filters={TEXTURE_FILTERS}
-                        defaultPath={cfg.lastTextureDir}
-                        preview
-                        onInfo={setTextureInfo}
-                      />
+                      {mainTexture}
                       <MinimapField
                         value={advanced}
                         onChange={changeAdvanced}
@@ -4418,7 +4390,6 @@ export default function CompilePage() {
                     <div className="space-y-4">
                       <PathField
                         label={t`Output folder`}
-                        hint={t`where the .smf/.smt are written`}
                         value={outDir}
                         onChange={chooseOutDir}
                         disabled={running}
@@ -4426,10 +4397,7 @@ export default function CompilePage() {
                         defaultPath={cfg.lastOutDir}
                       />
                       <OutputFolderNotice {...folderFacts} />
-                      <Field
-                        label={t`Output name (-o)`}
-                        hint={t`basename for the .smf/.smt (no extension)`}
-                      >
+                      <Field label={t`Output name`}>
                         <Input
                           value={outSuffix}
                           onChange={(e) => setOutSuffix(e.target.value)}
@@ -4446,11 +4414,13 @@ export default function CompilePage() {
                   >
                     <div className="space-y-4">
                       <Field
-                        label={t`Compression type (-ct)`}
-                        hint={t`4 (high quality fast) is a good default`}
+                        label={t`Compression type`}
                         help={
-                          <HelpTip>
-                            <span>
+                          <FieldHelp
+                            label={t`Compression type`}
+                            option="-ct, -ccount"
+                          >
+                            <p>
                               <Trans>
                                 How the <code>.smt</code> tile texture is
                                 compressed — a trade-off of file size, speed and
@@ -4461,8 +4431,13 @@ export default function CompilePage() {
                                 smallest, very slow)
                                 <br />4 — high quality fast (recommended)
                               </Trans>
-                            </span>
-                          </HelpTip>
+                            </p>
+                            <p>
+                              <Trans>
+                                Compare count is how many tiles 2 and 4 compare.
+                              </Trans>
+                            </p>
+                          </FieldHelp>
                         }
                       >
                         <OptionSelect

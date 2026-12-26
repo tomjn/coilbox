@@ -182,8 +182,7 @@ function setup(draft: Record<string, unknown> = DRAFT) {
 }
 
 const red = () => within(screen.getByRole("group", { name: "Red channel" }));
-const tileSize = () =>
-  red().getByLabelText("Tile size (elmos)") as HTMLInputElement;
+const tileSize = () => red().getByLabelText(/^Tile size/) as HTMLInputElement;
 const scales = () =>
   (m.splats as MapSplats | undefined)?.normals?.distribution.texScales;
 

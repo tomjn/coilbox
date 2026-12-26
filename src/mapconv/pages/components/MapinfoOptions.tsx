@@ -297,7 +297,7 @@ export function SkyOptions({
           label={t`Ground diffuse`}
         />
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2">
         {(["X", "Y", "Z"] as const).map((axis, i) => (
           <Field key={axis} label={t`Sun direction ${axis}`}>
             <Input
@@ -561,6 +561,9 @@ export function StartPositionOptions({
               onChange={(e) => setStart(i, { z: e.target.value })}
               disabled={disabled}
             />
+            <span className="shrink-0 text-xs text-muted-foreground">
+              <Trans>elmos</Trans>
+            </span>
             <Button
               variant="ghost"
               size="icon"

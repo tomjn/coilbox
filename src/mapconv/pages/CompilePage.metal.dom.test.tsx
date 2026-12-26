@@ -550,7 +550,7 @@ describe("writing the spots as the metal map", () => {
     panel().getByRole("switch", { name: "Metal map image" });
   const metalField = () =>
     screen.getByRole("textbox", {
-      name: "Metal map (-m)",
+      name: "Metal map",
       hidden: true,
     }) as HTMLInputElement;
   const openMetalSection = () =>

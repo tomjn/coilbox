@@ -206,12 +206,12 @@ describe("Recompile over a draft holding another map", () => {
     m.mapinfo.mockResolvedValue({ minHeight: -53, maxHeight: 430 });
     setup("/hbh");
     await waitFor(() => {
-      expect(field("Heightmap (-h)").value).toBe("/hbh/heightmap.png");
+      expect(field("Heightmap").value).toBe("/hbh/heightmap.png");
     });
-    expect(field("Metal map (-m)").value).toBe("/hbh/metalmap.png");
-    expect(field("Type map (-z)").value).toBe("/hbh/typemap.png");
-    expect(field("Minimap (-minimap)").value).toBe("/hbh/minimap.png");
-    expect(field("Features file (-features)").value).toBe("/hbh/features.txt");
+    expect(field("Metal map").value).toBe("/hbh/metalmap.png");
+    expect(field("Type map").value).toBe("/hbh/typemap.png");
+    expect(field("Minimap").value).toBe("/hbh/minimap.png");
+    expect(field("Features file").value).toBe("/hbh/features.txt");
     await waitFor(() => {
       expect(number(/Min height/).value).toBe("-53");
     });
@@ -224,15 +224,15 @@ describe("Recompile over a draft holding another map", () => {
     m.mapinfo.mockResolvedValue({});
     setup("/hbh");
     await waitFor(() => {
-      expect(field("Heightmap (-h)").value).toBe("/hbh/heightmap.png");
+      expect(field("Heightmap").value).toBe("/hbh/heightmap.png");
     });
     openSection("Metal");
     openSection("Source maps");
-    expect(field("Metal map (-m)").value).toBe("");
-    expect(field("Type map (-z)").value).toBe("");
-    expect(field("Minimap (-minimap)").value).toBe("");
-    expect(field("Vegetation map (-v)").value).toBe("");
-    expect(field("Features file (-features)").value).toBe("");
+    expect(field("Metal map").value).toBe("");
+    expect(field("Type map").value).toBe("");
+    expect(field("Minimap").value).toBe("");
+    expect(field("Vegetation map").value).toBe("");
+    expect(field("Features file").value).toBe("");
     expect(number(/Min height/).value).toBe("");
     expect(number(/Max height/).value).toBe("");
   });
@@ -243,7 +243,7 @@ describe("Recompile over a draft holding another map", () => {
     setup("/hbh");
     openSection("Terrain");
     await waitFor(() => {
-      expect(field("Heightmap (-h)").value).toBe("");
+      expect(field("Heightmap").value).toBe("");
     });
     expect(noclampOn()).toBe(false);
   });
@@ -257,7 +257,7 @@ describe("Recompile over a draft holding another map", () => {
     m.mapinfo.mockResolvedValue({ minHeight: -53, maxHeight: 430 });
     setup("/hbh");
     openSection("Terrain");
-    fireEvent.change(field("Main texture (-t)"), {
+    fireEvent.change(field("Main texture"), {
       target: { value: "/next/texture.png" },
     });
     await waitFor(() => {
@@ -266,7 +266,7 @@ describe("Recompile over a draft holding another map", () => {
     await act(async () => {
       settle({ heightmap: "/hbh/heightmap.png" });
     });
-    expect(field("Heightmap (-h)").value).toBe("");
+    expect(field("Heightmap").value).toBe("");
     expect(noclampOn()).toBe(false);
   });
 
@@ -278,10 +278,10 @@ describe("Recompile over a draft holding another map", () => {
     await waitFor(() => {
       expect(noclampOn()).toBe(true);
     });
-    fireEvent.change(field("Heightmap (-h)"), {
+    fireEvent.change(field("Heightmap"), {
       target: { value: "/drawn/mine.png" },
     });
-    expect(field("Heightmap (-h)").value).toBe("/drawn/mine.png");
+    expect(field("Heightmap").value).toBe("/drawn/mine.png");
     expect(noclampOn()).toBe(false);
   });
 
@@ -299,7 +299,7 @@ describe("Recompile over a draft holding another map", () => {
     });
     setup("/hbh");
     await waitFor(() => {
-      expect(field("Heightmap (-h)").value).toBe("/hbh/heightmap.png");
+      expect(field("Heightmap").value).toBe("/hbh/heightmap.png");
     });
     // Compile waits for the map document to be read.
     await waitFor(() => {
@@ -329,7 +329,7 @@ describe("Recompile over a draft holding another map", () => {
       changed: true,
     });
     setup("/hbh");
-    fireEvent.change(field("Main texture (-t)"), {
+    fireEvent.change(field("Main texture"), {
       target: { value: "/next/texture.png" },
     });
     // Compile waits for the map document to be read.
@@ -391,7 +391,7 @@ describe("Recompile and the map's own settings", () => {
     expect(value("Type index")).toBe("7");
     expect(value("Tank speed")).toBe("0.5");
     expect(value("Hardness")).toBe("");
-    openSection("Start positions \\(elmos\\)");
+    openSection("Start positions");
     expect(value("Team 1 X")).toBe("100");
     expect(value("Team 1 Z")).toBe("200");
     expect(value("Team 2 X")).toBe("");
@@ -421,7 +421,7 @@ describe("Recompile and the map's own settings", () => {
       () => new Promise((resolve) => (settle = resolve)),
     );
     setup("/hbh");
-    fireEvent.change(field("Main texture (-t)"), {
+    fireEvent.change(field("Main texture"), {
       target: { value: "/next/texture.png" },
     });
     await act(async () => {

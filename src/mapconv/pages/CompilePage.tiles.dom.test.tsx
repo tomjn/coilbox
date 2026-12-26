@@ -1212,7 +1212,7 @@ describe("a new map size", () => {
   /** Types ground to add at the west. */
   const addGround = async () => {
     fireEvent.click(button("Map size"));
-    const west = await screen.findByRole("spinbutton", { name: "West" });
+    const west = await screen.findByRole("spinbutton", { name: /^West/ });
     await waitFor(() =>
       expect((west as HTMLInputElement).disabled).toBe(false),
     );

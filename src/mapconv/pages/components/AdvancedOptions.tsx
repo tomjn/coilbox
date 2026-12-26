@@ -5,7 +5,7 @@ import { CheckField, Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import type { HeightFilter } from "../../bindings";
 import { type HeightSource, isRawHeightmap } from "../../heightSource";
-import { HelpTip, LearnMore, WIKI } from "./Help";
+import { FieldHelp, WIKI } from "./Help";
 import { PathField } from "./PathField";
 
 /**
@@ -93,11 +93,10 @@ export function HeightmapField({
   ];
   const field = (
     <PathField
-      label={t`Heightmap (-h)`}
-      hint={t`grayscale; white = high, black = low`}
+      label={t`Heightmap`}
       help={
-        <HelpTip>
-          <span>
+        <FieldHelp label={t`Heightmap`} href={WIKI.height} option="-h">
+          <p>
             <Trans>
               Defines the terrain elevation. A grayscale image where{" "}
               <strong>white is the highest point and black the lowest</strong>.
@@ -110,10 +109,9 @@ export function HeightmapField({
               <code>.r16</code> file of 16 bit values, low byte first, must be
               exactly that size.
             </Trans>
-          </span>
-        </HelpTip>
+          </p>
+        </FieldHelp>
       }
-      learnMore={<LearnMore href={WIKI.height} />}
       value={value.heightmap}
       onChange={(v) => onChange({ ...value, heightmap: v })}
       disabled={disabled}
@@ -130,7 +128,7 @@ export function HeightmapField({
     <div className="space-y-2">
       {field}
       {source.shrunk && (
-        <Field label={t`Filter`} hint={t`how the larger heightmap is shrunk`}>
+        <Field label={t`Shrink with`}>
           <OptionSelect
             value={value.heightFilter}
             onValueChange={(v) =>
@@ -138,7 +136,7 @@ export function HeightmapField({
             }
             options={shrinking}
             disabled={disabled}
-            ariaLabel={t`Filter`}
+            ariaLabel={t`Shrink with`}
           />
         </Field>
       )}
@@ -175,20 +173,18 @@ export function MetalmapField({
   const IMAGE_FILTERS = useImageFilters();
   return (
     <PathField
-      label={t`Metal map (-m)`}
-      hint={t`red channel marks metal deposits`}
+      label={t`Metal map`}
       help={
-        <HelpTip>
-          <span>
+        <FieldHelp label={t`Metal map`} href={WIKI.metal} option="-m">
+          <p>
             <Trans>
               Marks where reclaimable/extractable metal is. The{" "}
               <strong>red channel</strong> sets metal density (brighter red =
               more); paint small red spots where you want metal spots in game.
             </Trans>
-          </span>
-        </HelpTip>
+          </p>
+        </FieldHelp>
       }
-      learnMore={<LearnMore href={WIKI.metal} />}
       value={fromSpots ? "" : value.metalmap}
       placeholder={fromSpots ? t`from the placed spots` : undefined}
       onChange={(v) => onChange({ ...value, metalmap: v })}
@@ -227,19 +223,17 @@ export function MinimapField({
     <div className="space-y-2">
       <PathField
         key={render.made}
-        label={t`Minimap (-minimap)`}
-        hint={t`the small overview image shown in-lobby and in-game`}
+        label={t`Minimap`}
         help={
-          <HelpTip>
-            <span>
+          <FieldHelp label={t`Minimap`} href={WIKI.minimap} option="-minimap">
+            <p>
               <Trans>
                 The low-resolution overview image players see in the lobby and
                 the in-game minimap. If omitted, one is made from the texture.
               </Trans>
-            </span>
-          </HelpTip>
+            </p>
+          </FieldHelp>
         }
-        learnMore={<LearnMore href={WIKI.minimap} />}
         value={value.minimap}
         onChange={(v) => onChange({ ...value, minimap: v })}
         disabled={disabled}
@@ -296,20 +290,18 @@ export function SourceMapsOptions({
   return (
     <div className="space-y-4">
       <PathField
-        label={t`Type map (-z)`}
-        hint={t`terrain-type index per pixel`}
+        label={t`Type map`}
         help={
-          <HelpTip>
-            <span>
+          <FieldHelp label={t`Type map`} href={WIKI.terraintype} option="-z">
+            <p>
               <Trans>
                 Assigns a terrain type per pixel (each pixel value is an index
                 into the map's terrain types, which set speed/hardness for
                 units).
               </Trans>
-            </span>
-          </HelpTip>
+            </p>
+          </FieldHelp>
         }
-        learnMore={<LearnMore href={WIKI.terraintype} />}
         value={value.typemap}
         onChange={(v) => set({ typemap: v })}
         disabled={disabled}
@@ -318,19 +310,17 @@ export function SourceMapsOptions({
         preview
       />
       <PathField
-        label={t`Vegetation map (-v)`}
-        hint={t`grayscale; brightness = grass density`}
+        label={t`Vegetation map`}
         help={
-          <HelpTip>
-            <span>
+          <FieldHelp label={t`Vegetation map`} href={WIKI.grass} option="-v">
+            <p>
               <Trans>
                 Controls where engine grass/vegetation grows. A grayscale image
                 where brighter = denser grass.
               </Trans>
-            </span>
-          </HelpTip>
+            </p>
+          </FieldHelp>
         }
-        learnMore={<LearnMore href={WIKI.grass} />}
         value={value.vegmap}
         onChange={(v) => set({ vegmap: v })}
         disabled={disabled}
@@ -339,21 +329,23 @@ export function SourceMapsOptions({
         preview
       />
       <PathField
-        label={t`Features file (-features)`}
-        hint={t`text file; one feature per line: [tdfname] [x] [y] [z] [rotation]`}
+        label={t`Features file`}
         help={
-          <HelpTip>
-            <span>
+          <FieldHelp
+            label={t`Features file`}
+            href={WIKI.features}
+            option="-features"
+          >
+            <p>
               <Trans>
                 Places map features (trees, rocks, wreckage). A text file with
                 one feature per line:{" "}
                 <code>[tdfname] [x] [y] [z] [rotation]</code>, where tdfname is
                 the feature's definition name.
               </Trans>
-            </span>
-          </HelpTip>
+            </p>
+          </FieldHelp>
         }
-        learnMore={<LearnMore href={WIKI.features} />}
         value={featuresFromDoc ? "" : value.features}
         placeholder={
           featuresFromDoc === "smf"
@@ -384,29 +376,21 @@ export function MipTextureOptions({
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
   const IMAGE_FILTERS = useImageFilters();
   const help = (
-    <HelpTip>
-      <span>
+    <FieldHelp label={t`Mip levels`} option="-mip1, -mip2, -mip3">
+      <p>
         <Trans>
           The engine draws distant ground from smaller copies of the texture. An
           image here replaces one of those copies, so the ground can look
           different from far away. Any size works, it is scaled to fit. A level
           left empty is shrunk from the level above it.
         </Trans>
-      </span>
-    </HelpTip>
+      </p>
+    </FieldHelp>
   );
   const levels = [
-    { key: "mip1", label: t`Mip 1 (-mip1)`, hint: t`half the texture's size` },
-    {
-      key: "mip2",
-      label: t`Mip 2 (-mip2)`,
-      hint: t`a quarter of the texture's size`,
-    },
-    {
-      key: "mip3",
-      label: t`Mip 3 (-mip3)`,
-      hint: t`an eighth of the texture's size`,
-    },
+    { key: "mip1", label: t`Mip 1, half size`, help },
+    { key: "mip2", label: t`Mip 2, a quarter`, help: undefined },
+    { key: "mip3", label: t`Mip 3, an eighth`, help: undefined },
   ] as const;
 
   return (
@@ -415,8 +399,7 @@ export function MipTextureOptions({
         <PathField
           key={l.key}
           label={l.label}
-          hint={l.hint}
-          help={help}
+          help={l.help}
           value={value[l.key]}
           onChange={(v) => set({ [l.key]: v })}
           disabled={disabled}
@@ -435,20 +418,40 @@ export function HeightRangeOptions({ value, onChange, disabled }: Props) {
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 items-end gap-4">
         <Field
-          label={t`Min height (-minh)`}
-          hint={t`world height at black; default 0`}
+          label={t`Min height`}
+          unit={t`elmos`}
           help={
-            <HelpTip>
-              <span>
+            <FieldHelp
+              label={t`Min height and Max height`}
+              option="-minh, -maxh, -noclamp"
+            >
+              <p>
+                <strong className="block">{t`Min height`}</strong>
                 <Trans>
-                  The in-world height (in map units) that pure black in the
+                  The in-world height (in elmos) that pure black in the
                   heightmap maps to — the map's lowest point. Below 0 is
                   underwater.
                 </Trans>
-              </span>
-            </HelpTip>
+              </p>
+              <p>
+                <strong className="block">{t`Max height`}</strong>
+                <Trans>
+                  The in-world height (in elmos) that pure white maps to — the
+                  map's highest point. The gap between min and max sets how
+                  steep the terrain is.
+                </Trans>
+              </p>
+              <p>
+                <Trans>
+                  Compile stretches the heightmap, so that its darkest point is
+                  at Min height and its brightest at Max height. Disable height
+                  clamping turns that off. Then a heightmap that does not go
+                  from black to white loses precision.
+                </Trans>
+              </p>
+            </FieldHelp>
           }
         >
           <Input
@@ -459,21 +462,7 @@ export function HeightRangeOptions({ value, onChange, disabled }: Props) {
             placeholder="0"
           />
         </Field>
-        <Field
-          label={t`Max height (-maxh)`}
-          hint={t`world height at white; default 1`}
-          help={
-            <HelpTip>
-              <span>
-                <Trans>
-                  The in-world height (in map units) that pure white maps to —
-                  the map's highest point. The gap between min and max sets how
-                  steep the terrain is.
-                </Trans>
-              </span>
-            </HelpTip>
-          }
-        >
+        <Field label={t`Max height`} unit={t`elmos`}>
           <Input
             type="number"
             value={value.maxh}
@@ -484,8 +473,7 @@ export function HeightRangeOptions({ value, onChange, disabled }: Props) {
         </Field>
       </div>
       <CheckField
-        label={t`Disable height clamping (-noclamp)`}
-        hint={t`Not recommended; you lose precision. Prefer min/max height instead.`}
+        label={t`Disable height clamping`}
         checked={value.noclamp}
         onChange={(v) => set({ noclamp: v })}
       />
@@ -506,10 +494,20 @@ export function CompressionOptions({
   const set = (p: Partial<AdvancedCompileOpts>) => onChange({ ...value, ...p });
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 items-end gap-4">
         <Field
-          label={t`Threshold (-th)`}
-          hint={t`tile match tolerance; default ${threshold}`}
+          label={t`Threshold`}
+          help={
+            <FieldHelp label={t`Threshold`} option="-th">
+              <p>
+                <Trans>
+                  How different two squares of the ground can be before the
+                  compiler stops using one for both. At 0 it does that only for
+                  squares that are exactly alike.
+                </Trans>
+              </p>
+            </FieldHelp>
+          }
         >
           <Input
             type="number"
@@ -520,10 +518,7 @@ export function CompressionOptions({
             placeholder={threshold}
           />
         </Field>
-        <Field
-          label={t`Compare count (-ccount)`}
-          hint={t`tiles to compare in modes 2 & 4; default 64`}
-        >
+        <Field label={t`Compare count`}>
           <Input
             type="number"
             min={1}
@@ -535,8 +530,7 @@ export function CompressionOptions({
         </Field>
       </div>
       <CheckField
-        label={t`Smooth texture (-smooth)`}
-        hint={t`Blur the main texture before compiling.`}
+        label={t`Blur the texture`}
         checked={value.smooth}
         onChange={(v) => set({ smooth: v })}
       />

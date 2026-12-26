@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 /**
- * The heightmap field offers a Filter only for a heightmap larger than the
+ * The heightmap field offers a filter only for a heightmap larger than the
  * texture needs, and says when the ground will show steps (issue #6093).
  */
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -49,7 +49,7 @@ function Field({ path }: { path: string }) {
 
 const read = (path: string) =>
   waitFor(() => expect(screen.getByTestId("read").textContent).toBe(path));
-const filter = () => screen.queryByRole("combobox", { name: "Filter" });
+const filter = () => screen.queryByRole("combobox", { name: "Shrink with" });
 
 afterEach(() => {
   cleanup();
@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("the heightmap field", () => {
-  it("offers a Filter only for a heightmap larger than needed", async () => {
+  it("offers a filter only for a heightmap larger than needed", async () => {
     m.images = { "/h/right.png": { side: 129 }, "/h/big.png": { side: 1024 } };
     const view = render(<Field path="/h/right.png" />);
     await read("/h/right.png");

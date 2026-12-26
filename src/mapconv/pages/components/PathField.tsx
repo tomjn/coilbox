@@ -18,7 +18,6 @@ export function PathField({
   label,
   hint,
   help,
-  learnMore,
   value,
   onChange,
   disabled,
@@ -34,7 +33,6 @@ export function PathField({
   label: string;
   hint?: string;
   help?: ReactNode;
-  learnMore?: ReactNode;
   value: string;
   onChange: (path: string) => void;
   disabled?: boolean;
@@ -64,13 +62,7 @@ export function PathField({
   }
 
   return (
-    <Field
-      label={label}
-      hint={hint}
-      help={help}
-      learnMore={learnMore}
-      className={className}
-    >
+    <Field label={label} hint={hint} help={help} className={className}>
       <div className="flex gap-2">
         <Input
           value={value}

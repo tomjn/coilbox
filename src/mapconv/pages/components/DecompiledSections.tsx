@@ -97,7 +97,7 @@ export function DecompiledSections({ result }: { result: DecompileResult }) {
             <MetalOptions {...fields} />
           </Section>
           <Section
-            title={t`Start positions (elmos)`}
+            title={t`Start positions`}
             icon={MapPin}
             {...section("starts")}
           >

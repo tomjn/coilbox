@@ -14,7 +14,7 @@ import {
   strengthOf,
   tileSizeOf,
 } from "../../groundDetail";
-import { HelpTip } from "./Help";
+import { FieldHelp } from "./Help";
 import { PathField } from "./PathField";
 
 /**
@@ -78,9 +78,9 @@ export function GroundDetailSection({
         <PathField
           label={label}
           help={
-            <HelpTip>
-              <span>{help}</span>
-            </HelpTip>
+            <FieldHelp label={label}>
+              <p>{help}</p>
+            </FieldHelp>
           }
           value={chosen.file}
           onChange={(file) => set({ file })}
@@ -110,10 +110,10 @@ export function GroundDetailSection({
 
   return (
     <div className="space-y-4">
-      <p className="flex items-center gap-1.5 text-sm font-medium">
+      <div className="flex items-center gap-1.5 text-sm font-medium">
         <Trans>Detail textures</Trans>
-        <HelpTip>
-          <span>
+        <FieldHelp label={t`Detail textures`}>
+          <p>
             <Trans>
               Small textures repeated over the ground to sharpen it up close.
               The distribution image's red, green, blue and alpha say where each
@@ -123,9 +123,9 @@ export function GroundDetailSection({
               texture. A file of your own needs a normal map in red, green and
               blue and brightness in alpha.
             </Trans>
-          </span>
-        </HelpTip>
-      </p>
+          </p>
+        </FieldHelp>
+      </div>
       {own && (
         <p className="break-words text-sm text-destructive">
           <Trans>
@@ -166,7 +166,7 @@ export function GroundDetailSection({
             <p className="break-words text-sm text-destructive">{errors[i]}</p>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <Field label={t`Tile size (elmos)`}>
+            <Field label={t`Tile size`} unit={t`elmos`}>
               <Input
                 inputMode="decimal"
                 value={layer.tileSize}
@@ -202,14 +202,14 @@ export function GroundDetailSection({
       <PathField
         label={t`Close up texture`}
         help={
-          <HelpTip>
-            <span>
+          <FieldHelp label={t`Close up texture`}>
+            <p>
               <Trans>
                 One grey texture blended over the whole ground. The engine draws
                 it only when it is not drawing the four detail textures above.
               </Trans>
-            </span>
-          </HelpTip>
+            </p>
+          </FieldHelp>
         }
         value={value.closeUp}
         onChange={(closeUp) => onChange({ ...value, closeUp })}

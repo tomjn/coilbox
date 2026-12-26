@@ -191,7 +191,7 @@ function AddCustom({
   const ready = name.trim() !== "" && !taken.has(settingId(path));
   return (
     <form
-      className="flex items-end gap-2"
+      className="flex flex-wrap items-end gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         if (!ready) return;
@@ -199,7 +199,7 @@ function AddCustom({
         setName("");
       }}
     >
-      <Field label={t`New custom name`} className="min-w-0 flex-1">
+      <Field label={t`New custom name`} className="min-w-24 flex-1">
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
