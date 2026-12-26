@@ -94,6 +94,7 @@ pub struct ActivePorts(Arc<Mutex<Option<Ports>>>);
 /// loopback. Nothing else happens here: the battle itself is opened by that
 /// client sending `OPENBATTLE`, exactly as it would to a real server.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn direct_start_room(
     active: State<'_, ActiveRoom>,
     host: String,
