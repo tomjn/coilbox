@@ -23,4 +23,4 @@ mod room;
 
 pub use client::{parse_client_line, ClientCommand};
 pub use line::BattleOpened;
-pub use room::{Outbound, PeerId, PendingJoin, RoomConfig, RoomState};
+pub use room::{without_unseen_characters, Outbound, PeerId, PendingJoin, RoomConfig, RoomState};

@@ -84,24 +84,33 @@ fn folded(name: &str) -> String {
 }
 
 /// Whether a name holds a control character or one that shows nothing.
+fn has_unseen_character(name: &str) -> bool {
+    without_unseen_characters(name) != name
+}
+
+/// A name without its control characters and those that show nothing.
 ///
-/// A joiner between two characters and a variant mark after one are allowed
+/// A joiner between two characters and a variant mark after one are kept
 /// outside ASCII, where they are how some names and emoji are written: a Persian
 /// compound name, or a Japanese name with an older form of a character.
-fn has_unseen_character(name: &str) -> bool {
-    let chars: Vec<char> = name.chars().collect();
-    let shown = |c: Option<&char>| c.is_some_and(|c| !c.is_ascii() && !is_unseen(*c));
-    chars.iter().enumerate().any(|(i, &c)| {
-        let before = i.checked_sub(1).and_then(|i| chars.get(i));
-        if is_variant_mark(c) {
-            !shown(before)
+pub fn without_unseen_characters(name: &str) -> String {
+    let shown = |c: Option<char>| c.is_some_and(|c| !c.is_ascii() && !is_unseen(c));
+    let mut kept = String::with_capacity(name.len());
+    let mut chars = name.chars().peekable();
+    while let Some(c) = chars.next() {
+        let before = kept.chars().next_back();
+        let keep = if is_variant_mark(c) {
+            shown(before)
         } else if is_joiner(c) {
-            let joins = shown(before) || before.is_some_and(|c| is_variant_mark(*c));
-            !(joins && shown(chars.get(i + 1)))
+            (shown(before) || before.is_some_and(is_variant_mark)) && shown(chars.peek().copied())
         } else {
-            is_unseen(c)
+            !is_unseen(c)
+        };
+        if keep {
+            kept.push(c);
         }
-    })
+    }
+    kept
 }
 
 /// The zero width non-joiner and joiner.

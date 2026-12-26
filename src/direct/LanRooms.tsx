@@ -193,7 +193,8 @@ function LanRoomRow({
           <span className="truncate">{room.title}</span>
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {room.map} · {room.game} · <Trans>host {hostName}</Trans>
+          <bdi>{room.map}</bdi> · <bdi>{room.game}</bdi> ·{" "}
+          <Trans>host {hostName}</Trans>
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
