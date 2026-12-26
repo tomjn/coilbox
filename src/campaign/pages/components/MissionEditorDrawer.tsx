@@ -36,7 +36,12 @@ import {
   UnitGameProvider,
   UnitPickerButton,
 } from "../../../content/pages/components/UnitPicker";
-import { mediaKind, refIsVideo } from "../../../lib/assetUrl";
+import {
+  IMAGE_EXTS,
+  mediaKind,
+  refIsVideo,
+  VIDEO_EXTS,
+} from "../../../lib/assetUrl";
 import { campaignImageImport, campaignMediaImport } from "../../bindings";
 import { captionsWillNotShow, layoutFallsBack } from "../../briefing";
 import { withLocation } from "../../map/change";
@@ -774,17 +779,7 @@ export function MissionEditorDrawer({
         filters: [
           {
             name: t`Image or video`,
-            extensions: [
-              "png",
-              "jpg",
-              "jpeg",
-              "webp",
-              "bmp",
-              "mp4",
-              "webm",
-              "mov",
-              "ogv",
-            ],
+            extensions: [...IMAGE_EXTS, ...VIDEO_EXTS],
           },
         ],
       });

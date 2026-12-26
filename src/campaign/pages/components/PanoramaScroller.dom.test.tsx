@@ -6,15 +6,17 @@
  * the loop distance always equals the width the art is actually drawn at, which
  * is what keeps the scroll wrap seamless.
  */
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CampaignImage } from "./CampaignImage";
 import { PanoramaScroller, panoramaTileWidth } from "./PanoramaScroller";
 
+const h = vi.hoisted(() => ({ src: "blob:panorama", reduceMotion: false }));
 vi.mock("../../panorama", () => ({
-  useCampaignImage: () => "blob:panorama",
+  useCampaignImage: () => h.src,
 }));
 vi.mock("../../../general/display", () => ({
-  useReduceMotion: () => false,
+  useReduceMotion: () => h.reduceMotion,
   useEffectsEnabled: () => true,
 }));
 
@@ -52,6 +54,8 @@ class InstantImage {
 }
 
 beforeEach(() => {
+  h.src = "blob:panorama";
+  h.reduceMotion = false;
   for (const [prop, read] of [
     ["clientWidth", () => box.width],
     ["clientHeight", () => box.height],
@@ -149,4 +153,44 @@ describe("PanoramaScroller", () => {
     // 626px at 25px/s.
     expect(measure({ width: 1252, height: 80 }).duration).toBe("25.04s");
   });
+});
+
+/** The app's own setting decides, whatever the system asks for (issue #6778). */
+describe("a video", () => {
+  const ref = { kind: "file", file: "clip.mp4" } as const;
+  const views = {
+    "as a panorama": <PanoramaScroller campaignId="c1" panorama={ref} />,
+    "as a picture with controls": (
+      <CampaignImage campaignId="c1" image={ref} alt="" controls />
+    ),
+    "as a plain picture": <CampaignImage campaignId="c1" image={ref} alt="" />,
+  };
+  const video = (view: React.ReactElement) => {
+    h.src = "coilbox://localhost/media/c1/clip.mp4";
+    return render(view).container.querySelector("video") as HTMLVideoElement;
+  };
+  const systemReduces = (matches: boolean) =>
+    vi.stubGlobal("matchMedia", () => ({
+      matches,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
+  for (const [name, view] of Object.entries(views)) {
+    it(`waits for the player with Reduce motion on, ${name}`, () => {
+      systemReduces(false);
+      h.reduceMotion = true;
+      const el = video(view);
+      expect(el.autoplay).toBe(false);
+      // Something has to be there to start it with.
+      expect(
+        el.controls || screen.queryByRole("button", { name: /^Play/ }) !== null,
+      ).toBe(true);
+    });
+
+    it(`starts by itself on Full motion, ${name}`, () => {
+      systemReduces(true);
+      expect(video(view).autoplay).toBe(true);
+    });
+  }
 });

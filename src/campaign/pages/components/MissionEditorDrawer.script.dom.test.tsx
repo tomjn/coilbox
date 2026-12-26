@@ -332,6 +332,26 @@ describe("a script's lines", () => {
     );
   });
 
+  // The arrow just pressed is disabled at the end of the list, so the focus
+  // has to go somewhere, and never to a button that deletes (issue #6770).
+  it("moves the focus to the other arrow at either end of the list", async () => {
+    openDrawer(
+      mission({
+        script: [
+          line({ id: "a", text: "one" }),
+          line({ id: "b", text: "two" }),
+        ],
+      }),
+    );
+    const focused = () => document.activeElement?.getAttribute("aria-label");
+
+    fireEvent.click(screen.getByRole("button", { name: "Move line 1 down" }));
+    await waitFor(() => expect(focused()).toBe("Move line 2 up"));
+
+    fireEvent.click(screen.getByRole("button", { name: "Move line 2 up" }));
+    await waitFor(() => expect(focused()).toBe("Move line 1 down"));
+  });
+
   it("takes the script off the mission when its last line is removed", async () => {
     const { saves } = openDrawer(
       mission({ script: [line({ id: "a", text: "one" })] }),
