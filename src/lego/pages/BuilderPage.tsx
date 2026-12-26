@@ -1709,8 +1709,8 @@ function Builder({ id }: { id: string | undefined }) {
    *
    * The prune afterwards is because the store is content addressed. A refreshed
    * texture is new bytes under a new key, so the version before it is left
-   * behind, and a session of edits on an 8 MiB texture would otherwise be
-   * hundreds of megabytes of dead files.
+   * behind. It goes at a prune after coilbox next starts, once no unit's
+   * history can bring it back.
    *
    * The textures just chosen are named to the prune, because `edit` dispatches
    * to a reducer and this unit only has them from the next render.
