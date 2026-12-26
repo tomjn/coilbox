@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { SpringFile } from "../downloads/bindings";
 import { LIBRARY_GAMES_INPUT } from "./fixtures/libraryGames";
 import { buildLibrary, type LibraryGame } from "./library";
 import {
@@ -19,6 +20,22 @@ vi.mock("../downloads/githubReleases", () => ({
     throw new Error("no network in tests");
   },
 }));
+
+// The rapid index, as the default master lists it. Each test fills it in.
+const rapid = vi.hoisted(() => ({
+  repos: vi.fn(),
+  versions: vi.fn(),
+}));
+vi.mock("../downloads/bindings", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  dlRepos: rapid.repos,
+  dlVersions: rapid.versions,
+}));
+
+beforeEach(() => {
+  rapid.repos.mockReset().mockResolvedValue({ repos: [] });
+  rapid.versions.mockReset();
+});
 
 const { games } = buildLibrary(LIBRARY_GAMES_INPUT);
 const grid = games.filter(inGamesGrid);
@@ -99,6 +116,191 @@ describe("the Games grid", () => {
     expect(sourceKinds(byId("mf"))).toEqual(["rapid", "github", "springfiles"]);
     expect(sourceKinds(byId("sf"))).toEqual(["github"]);
     expect(sourceKinds(byId("ta"))).toEqual([]);
+  });
+});
+
+describe("a hub game with no hub download (issue #7017)", () => {
+  const archive = (springname: string, size: number) =>
+    ({
+      name: springname,
+      springname,
+      filename: `${springname.toLowerCase().replace(/ /g, "_")}.sdz`,
+      category: "game",
+      size,
+      timestamp: null,
+      mirrors: [`https://files.example/${size}.sdz`],
+    }) as unknown as SpringFile;
+
+  /** The game's record when springfiles lists these archives for it. */
+  const listed = (
+    shortname: string,
+    title: string,
+    archives: SpringFile[],
+    installed?: string,
+  ): LibraryGame => {
+    const { games } = buildLibrary({
+      ...LIBRARY_GAMES_INPUT,
+      scan: {
+        maps: [],
+        games: installed
+          ? [
+              {
+                name: `${title} ${installed}`,
+                info: { shortname, version: installed },
+                primaryArchive: { name: "installed.sdz" },
+              },
+            ]
+          : [],
+      } as unknown as typeof LIBRARY_GAMES_INPUT.scan,
+      files: { games: [], maps: [] },
+      hubGames: [
+        {
+          ...LIBRARY_GAMES_INPUT.hubGames?.[0],
+          shortname,
+          title,
+          downloads: [],
+        } as NonNullable<typeof LIBRARY_GAMES_INPUT.hubGames>[number],
+      ],
+      catalogues: [{ source: "springfiles", kind: "game", entries: archives }],
+      queue: [],
+    });
+    const g = games.find((r) => r.title === title);
+    if (!g) throw new Error(`no record for ${title}`);
+    return g;
+  };
+
+  // As springfiles listed them on 26 December 2026.
+  const zeroK = [
+    archive("Zero-K v0.8.14", 150412618),
+    archive("Zero-K v0.8.7.1", 134375044),
+    archive("Zero-K v1.2.11.2 - Chicken Madness (v0.3.4.2) 0.3.4.2", 3596953),
+    archive("Zero-K v1.2.12.2 - Hacksaw2 1", 1587972),
+  ];
+  const balancedAnnihilation = [
+    archive("Balanced Annihilation V15.9.8", 18049596),
+    archive("Balanced Annihilation V15.9.5", 18081668),
+    archive("Balanced Annihilation v7.68 - Pathing Fix", 447082),
+  ];
+
+  /** Have the default master list one repository with one stable build. */
+  const stable = (repo: string, name: string) => {
+    rapid.repos.mockResolvedValue({
+      repos: [
+        { name: "main", url: "https://rapid.example/main" },
+        { name: repo, url: `https://rapid.example/${repo}` },
+      ],
+    });
+    rapid.versions.mockImplementation(async ({ repoUrl }) => ({
+      versions:
+        repoUrl === `https://rapid.example/${repo}`
+          ? [
+              { tag: `${repo}:test`, name: `${name} test-99-abc` },
+              { tag: `${repo}:stable`, name },
+            ]
+          : [],
+    }));
+  };
+
+  it("installs the stable rapid build when no mirror has one as new", async () => {
+    stable("zk", "Zero-K v1.14.12.6");
+    expect(
+      await installRequest(listed("ZK", "Zero-K", zeroK), "/data", {}),
+    ).toEqual({
+      kind: "hubGame",
+      label: "Zero-K",
+      args: {
+        downloads: [{ kind: "rapid", value: "zk:stable" }],
+        destDir: "/data/games",
+        shortname: "ZK",
+      },
+    });
+  });
+
+  it("installs from the mirror when it has the stable build too", async () => {
+    stable("ba", "Balanced Annihilation V15.9.8");
+    const ba = listed("BA", "Balanced Annihilation", balancedAnnihilation);
+    expect(await installRequest(ba, "/data", {})).toMatchObject({
+      kind: "game",
+      args: { gameName: "Balanced Annihilation V15.9.8" },
+    });
+  });
+
+  it("never installs a patch in place of a release", async () => {
+    expect(
+      await installRequest(listed("ZK", "Zero-K", zeroK), "/data", {}),
+    ).toMatchObject({ kind: "game", args: { gameName: "Zero-K v0.8.14" } });
+  });
+
+  it("reads a version the same with and without its v", async () => {
+    const mixed = [
+      archive("Vroom RTS v0.1.8", 93852936),
+      archive("Vroom RTS 0.1.9", 95942458),
+    ];
+    expect(
+      await installRequest(listed("VMRTS", "Vroom RTS", mixed), "/data", {}),
+    ).toMatchObject({ args: { gameName: "Vroom RTS 0.1.9" } });
+    expect(
+      await installRequest(
+        listed("VMRTS", "Vroom RTS", [
+          archive("Vroom RTS V0.1.9", 95942458),
+          archive("Vroom RTS v0.1.8", 93852936),
+        ]),
+        "/data",
+        {},
+      ),
+    ).toMatchObject({ args: { gameName: "Vroom RTS V0.1.9" } });
+  });
+
+  it("still installs a game whose every release has words after its version", async () => {
+    const ee = [
+      archive("Expand and Exterminate 0.46 for Spring 0.88", 37123118),
+    ];
+    expect(
+      await installRequest(
+        listed("EE", "Expand and Exterminate", ee),
+        "/data",
+        {},
+      ),
+    ).toMatchObject({
+      args: { gameName: "Expand and Exterminate 0.46 for Spring 0.88" },
+    });
+  });
+
+  it("passes over a rapid repository that holds another game", async () => {
+    stable("ba", "Bug Army v99.0");
+    const ba = listed("BA", "Balanced Annihilation", balancedAnnihilation);
+    expect(await installRequest(ba, "/data", {})).toMatchObject({
+      args: { gameName: "Balanced Annihilation V15.9.8" },
+    });
+  });
+
+  it("installs from the mirror when the rapid list cannot be read", async () => {
+    rapid.repos.mockRejectedValue(new Error("offline"));
+    const ba = listed("BA", "Balanced Annihilation", balancedAnnihilation);
+    expect(await installRequest(ba, "/data", {})).toMatchObject({
+      args: { gameName: "Balanced Annihilation V15.9.8" },
+    });
+  });
+
+  it("keeps to the mirror when the player pinned it", async () => {
+    stable("zk", "Zero-K v1.14.12.6");
+    const g = listed("ZK", "Zero-K", zeroK);
+    const prefs = {
+      [gamePrefKey(g)]: {
+        pin: { source: "springfiles" as const, mirror: "files.example" },
+      },
+    };
+    expect(await installRequest(g, "/data", prefs)).toMatchObject({
+      args: { gameName: "Zero-K v0.8.14" },
+    });
+  });
+
+  it("does not offer a patch as an update", () => {
+    expect(listed("ZK", "Zero-K", zeroK, "v1.2.10.0").update).toBeUndefined();
+    expect(
+      listed("BA", "Balanced Annihilation", balancedAnnihilation, "V15.9.5")
+        .update?.springName,
+    ).toBe("Balanced Annihilation V15.9.8");
   });
 });
 

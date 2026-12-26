@@ -1,10 +1,12 @@
 import { t } from "@lingui/core/macro";
 import type { HubGameDownload } from "../hub/api";
+import { BAR_RAPID_MASTER } from "./barRapid";
 import { dlDownloadRaw } from "./bindings";
 import type { DownloadAttempt } from "./downloadHistory";
 import { withDownloadNotify } from "./downloadNotify";
 import { fetchHubFile } from "./hubFileDownload";
 import { type ProgressSink, progressChannel } from "./progressChannel";
+import { DEFAULT_RAPID_MASTERS } from "./rapidMasters";
 import {
   AttemptLog,
   isCancel,
@@ -26,7 +28,8 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
  * which ones failed and why. Throws a `SourceWalkError` naming every failure
  * when none delivers, and one carrying the cancel when the player cancels.
  *
- * `rapid` goes to pr-downloader. `url` is fetched directly and checked against
+ * `rapid` goes to pr-downloader, which keeps its packages in the content folder
+ * that holds `destDir`. `url` is fetched directly and checked against
  * its `sha256` when it has one. `github` has its release archives looked up
  * first: a repository with none, or with none matching `asset`, fails that
  * source rather than installing some other release (issue #2859).
@@ -51,6 +54,14 @@ async function downloadHubGameImpl(opts: {
         log.begin("rapid", { reference: dl.value }, { label: dl.value });
         await dlDownloadRaw({
           tag: dl.value,
+          // A named master is read file by file. Without one pr-downloader asks
+          // for the whole game at once, which the server refuses to some
+          // engines' own copies of it.
+          masterUrl: dl.value.startsWith("byar:")
+            ? BAR_RAPID_MASTER
+            : DEFAULT_RAPID_MASTERS[0].url,
+          // Without it pr-downloader writes to a folder of its own choice.
+          writePath: destDir.replace(/[/\\]games$/, ""),
           opId,
           onProgress: progressChannel(onProgress),
         });

@@ -16,10 +16,12 @@ import type { HubGame } from "../hub/api";
 import { compareGameVersions } from "../play/installedGames";
 import type { GameItem, MapItem, ScanResult } from "./bindings";
 import {
+  bareVersion,
   githubGameUpdate,
   type RapidTagState,
   type RapidUpdate,
   rapidGameUpdate,
+  releaseSources,
 } from "./updates";
 
 /**
@@ -188,8 +190,6 @@ const matchKey = (filename: string) =>
  */
 const isArchiveName = (name: string) =>
   !name.startsWith(".") && /\.(sdz|sd7|sdd)$/i.test(name);
-/** A version compares the same with or without a leading v. */
-const bareVersion = (v: string) => v.trim().replace(/^v(?=\d)/i, "");
 
 function sourceKind(item: QueueItem): "map" | "game" | null {
   switch (item.kind) {
@@ -427,7 +427,7 @@ function buildGames(
     // release is judged by the version in the archive's name.
     const newest = r.installed[0]?.info.version;
     if (newest && !r.update) {
-      for (const s of r.sources) {
+      for (const s of releaseSources(r.sources)) {
         if (s.kind === "github" || s.installed || !s.version) continue;
         const ahead =
           compareGameVersions(bareVersion(s.version), bareVersion(newest)) > 0;
