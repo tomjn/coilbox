@@ -2,6 +2,7 @@ import type { ConquestChallengeSettings } from "./challenge";
 import type { ForestPlantInput } from "./galaxy3d/forest3d/plant";
 import type { TerrainPixels } from "./galaxy3d/terrainLoad";
 import type { GenerateOptions } from "./generate";
+import type { TraceInput } from "./handmade/trace";
 import {
   eachTypedArray,
   type LandJob,
@@ -109,6 +110,10 @@ export const challengeGalaxyOffThread = (
 /** {@link plantMapForest}, off the main thread. */
 export const plantForestOffThread = (input: ForestPlantInput) =>
   run({ kind: "forest", input });
+
+/** {@link traceWithinLimit}, off the main thread. */
+export const traceOffThread = (input: TraceInput) =>
+  run({ kind: "trace", input });
 
 let lastPixels:
   | { key: string; pixels: Promise<TerrainPixels | undefined> }

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   EDGE_SOFTNESS,
+  MAX_UNLISTED,
   type ProvincePixels,
   pointInRing,
   SPECK_PIXELS,
+  TraceLimitError,
   traceProvinces,
+  traceWithinLimit,
 } from "./trace";
 
 const A = "#ff0000";
@@ -187,6 +190,18 @@ describe("traceProvinces", () => {
       expect(pixels.reduce((sum: number, p) => sum + (p ?? 0), 0)).toBe(28);
     });
 
+    it("settles a wide field of touching stray pieces from its edges inwards", () => {
+      const lines = [
+        ...rows(3, "CCCCCCCCCCCCCCCC"),
+        ...Array.from({ length: 10 }, (_, y) =>
+          y % 2 ? "CCCABABABABABCCC" : "CCCBABABABABACCC",
+        ),
+        ...rows(3, "CCCCCCCCCCCCCCCC"),
+        ...rows(3, "AAAAAAAABBBBBBBB"),
+      ];
+      expect(pixelsOf(lines)).toEqual([24, 24, 16 * 16]);
+    });
+
     it("counts the stray pieces next to one when that settles them all", () => {
       const D = "#ffff00";
       const field = rows(4, "AAABBBCCCDDD");
@@ -250,6 +265,49 @@ describe("traceProvinces", () => {
       });
       expect(traced.provinces[0]?.pieces).toHaveLength(1);
       expect(traced.provinces[0]?.pieces[0]).toHaveLength(4);
+    });
+  });
+
+  describe("the limit on work", () => {
+    it("refuses an image that takes more than the limit", () => {
+      const image = paint(["AAAAAA", "BBBBBB"], { A, B });
+      expect(() => traceProvinces({ image, colors: [A, B] }, 10)).toThrow(
+        TraceLimitError,
+      );
+    });
+
+    it("gives null for an image made of tiny pieces, and reads a plain one of its size", () => {
+      const side = 1024;
+      const make = (cell: number) => {
+        const data = new Uint8Array(side * side * 4);
+        for (let y = 0; y < side; y++) {
+          for (let x = 0; x < side; x++) {
+            const i = (y * side + x) * 4;
+            const odd = (Math.floor(x / cell) + Math.floor(y / cell)) % 2;
+            data[i + (odd ? 0 : 2)] = 255;
+            data[i + 3] = 255;
+          }
+        }
+        return { data, width: side, height: side };
+      };
+      const colors = [A, B];
+      expect(traceWithinLimit({ image: make(3), colors })).toBeNull();
+      expect(traceWithinLimit({ image: make(128), colors })).not.toBeNull();
+    });
+
+    it("reports a bounded number of unlisted areas", () => {
+      // Squares of a colour nobody lists, 5 pixels across, so each keeps its
+      // middle pixel.
+      const across = 40;
+      const lines = Array.from({ length: across * 6 }, (_, y) =>
+        (y % 6 === 5 ? "AAAAAA" : "CCCCCA").repeat(across),
+      );
+      const traced = traceProvinces({
+        image: paint(lines, { A, C }),
+        colors: [A],
+      });
+      expect(across * across).toBeGreaterThan(MAX_UNLISTED);
+      expect(traced.unlisted).toHaveLength(MAX_UNLISTED);
     });
   });
 

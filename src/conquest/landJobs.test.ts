@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { GenerateOptions } from "./generate";
+import { traceProvinces } from "./handmade/trace";
 import {
   generateMapOffThread,
   landPreviewOffThread,
   terrainPixelsOffThread,
+  traceOffThread,
 } from "./landJobs";
 import { generateMap } from "./mapStyle";
 
@@ -83,6 +85,18 @@ describe("map generation off the main thread", () => {
       generateMap({ ...base, planet: "ice" }),
     );
     expect(other).not.toBe(first);
+  });
+
+  it("traces a province image as the tracer does", async () => {
+    const data = new Uint8ClampedArray(8 * 4 * 4);
+    for (let i = 0; i < 8 * 4; i++) {
+      data.set([i % 8 < 4 ? 255 : 0, 0, 9, 255], i * 4);
+    }
+    const input = {
+      image: { data, width: 8, height: 4 },
+      colors: ["#ff0009", "#000009"],
+    };
+    expect(await traceOffThread(input)).toEqual(traceProvinces(input));
   });
 
   it("has no pixels for a map with no generated land", async () => {
