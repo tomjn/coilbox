@@ -9,6 +9,7 @@
 
 import * as THREE from "three";
 
+import { SQUARE_SIZE } from "@/blueprint/footprint";
 import type { MapScene3D } from "@/lib/mapScene";
 import { cancelViewFrame, requestViewFrame } from "@/lib/viewHold";
 import {
@@ -92,6 +93,23 @@ export function drawRelief(
  *  pace buildings arrive at, so the ground is done before the next one. */
 export const EASE_MS = 500;
 
+/** How far the ground drawn at a corner is from where it ends up, in elmos, by
+ *  its position on the map. */
+export type GroundLag = (x: number, z: number) => number;
+
+/** The lag of the ground `blend` of the way through a change. */
+function lagAt(relief: Relief, change: ReliefChange, blend: number): GroundLag {
+  const { rect, before } = change;
+  return (x, z) => {
+    const c = Math.round(x / SQUARE_SIZE);
+    const r = Math.round(z / SQUARE_SIZE);
+    if (!rect || !before) return 0;
+    if (c < rect.c0 || c > rect.c1 || r < rect.r0 || r > rect.r1) return 0;
+    const was = before[(r - rect.r0) * (rect.c1 - rect.c0 + 1) + c - rect.c0];
+    return (was - relief.heights[r * relief.width + c]) * (1 - blend);
+  };
+}
+
 /**
  * Ease the ground from before an update to after it, and return how to stop.
  *
@@ -99,6 +117,9 @@ export const EASE_MS = 500;
  * heights (the verdicts, the models) sees the finished ground at once. This is
  * only the picture, which is why a drawing that wants no motion calls
  * {@link drawRelief} once instead.
+ *
+ * `follow` is told the lag before each frame is drawn, so what lies on the
+ * ground can move with it, and null once the ground is finished.
  */
 export function easeRelief(
   handle: MapScene3D,
@@ -106,6 +127,7 @@ export function easeRelief(
   change: ReliefChange,
   range: HeightRange,
   ms = EASE_MS,
+  follow: (lag: GroundLag | null) => void = () => {},
 ): () => void {
   if (!change.rect || !change.before) {
     drawRelief(handle, relief, change, range);
@@ -118,6 +140,7 @@ export function easeRelief(
     const at = Math.min(1, (performance.now() - started) / ms);
     // Slow at both ends, so a wall does not start and stop as a block.
     const eased = at * at * (3 - 2 * at);
+    follow(at < 1 ? lagAt(relief, change, eased) : null);
     drawRelief(handle, relief, change, range, eased);
     if (at < 1) frame = requestViewFrame(step);
   };
@@ -126,6 +149,7 @@ export function easeRelief(
     if (frame !== null) cancelViewFrame(frame);
     frame = null;
     // Left on the finished ground, never part way.
+    follow(null);
     drawRelief(handle, relief, change, range);
   };
 }

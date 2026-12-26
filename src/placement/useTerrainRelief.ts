@@ -23,7 +23,12 @@ import type { BlueprintBuilding, TerrainStep } from "@/blueprint/model";
 import type { LayoutPlacement, StepResult } from "@/blueprint/terraform";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { Point } from "./geometry";
-import { drawRelief, easeRelief, type HeightRange } from "./reliefSurface";
+import {
+  drawRelief,
+  EASE_MS,
+  easeRelief,
+  type HeightRange,
+} from "./reliefSurface";
 import {
   createTerrainLayer,
   type TerrainLayer,
@@ -144,6 +149,8 @@ export function useTerrainRelief({
 
   const current = applied && applied.relief === relief ? applied : null;
 
+  const layerRef = useRef<TerrainLayer | null>(null);
+
   // The ground itself, written into the scene's displacement texture.
   const drawnOn = useRef<MapScene3D | null>(null);
   const stop = useRef<(() => void) | null>(null);
@@ -162,7 +169,9 @@ export function useTerrainRelief({
         }
       : current.change;
     if (current.animate && !fresh) {
-      stop.current = easeRelief(handle, relief, change, range);
+      stop.current = easeRelief(handle, relief, change, range, EASE_MS, (lag) =>
+        layerRef.current?.follow(lag),
+      );
     } else {
       drawRelief(handle, relief, change, range);
     }
@@ -195,8 +204,10 @@ export function useTerrainRelief({
       worldHeight,
       relief: () => reliefRef.current,
     });
+    layerRef.current = built;
     setLayer(built);
     return () => {
+      layerRef.current = null;
       built.dispose();
       setLayer(null);
       handle.render();

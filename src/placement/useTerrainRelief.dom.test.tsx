@@ -15,7 +15,7 @@ import { drawRelief, easeRelief } from "./reliefSurface";
 import { flatSource } from "./terrainRelief";
 import { useTerrainRelief } from "./useTerrainRelief";
 
-const layer = { draw: () => {}, dispose: () => {} };
+const layer = { draw: () => {}, follow: () => {}, dispose: () => {} };
 vi.mock("./terrainLayer", async (original) => ({
   ...(await original<typeof import("./terrainLayer")>()),
   createTerrainLayer: () => layer,
