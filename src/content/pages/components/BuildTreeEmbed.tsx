@@ -1,5 +1,8 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Button } from "@picoframe/frame";
+import { AlertCircle } from "lucide-react";
 import { useMemo } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { GameItem } from "../../bindings";
 import {
@@ -23,8 +26,8 @@ import { ScanFailed } from "./states";
  *
  * `arg` names the game (exact name or shortname, case-insensitive); with no arg a
  * single-game install resolves to that one game. Every not-ready state (no engine,
- * scanning, unknown game, units still loading) shows a visible skeleton/notice rather
- * than a blank, matching the game-presence-via-unitsync rule (wait for the scan).
+ * scanning, unknown game, units still loading, a read that failed) shows a visible
+ * skeleton/notice rather than a blank, matching the game-presence-via-unitsync rule (wait for the scan).
  */
 export function BuildTreeEmbed({
   arg,
@@ -41,7 +44,12 @@ export function BuildTreeEmbed({
     loading: scanLoading,
   } = useUnitsyncScan(selected?.enginePath, selected?.rootPath);
   const game = useMemo(() => pickGame(data?.games ?? [], arg), [data, arg]);
-  const { info: gameInfo, loading: infoLoading } = useUnitsyncGameInfo(
+  const {
+    info: gameInfo,
+    loading: infoLoading,
+    status: infoStatus,
+    reload: reloadInfo,
+  } = useUnitsyncGameInfo(
     selected?.enginePath,
     selected?.rootPath,
     game?.primaryArchive.name,
@@ -65,7 +73,12 @@ export function BuildTreeEmbed({
     game?.primaryArchive.name,
     startUnits,
   );
-  const { dataset } = useUnitsyncUnitDataset(
+  const {
+    dataset,
+    loading: unitsLoading,
+    status: unitsStatus,
+    reload: reloadUnits,
+  } = useUnitsyncUnitDataset(
     selected?.enginePath,
     selected?.rootPath,
     game?.primaryArchive.name,
@@ -88,7 +101,24 @@ export function BuildTreeEmbed({
       </Notice>
     );
   }
+  if (infoStatus === "error")
+    return (
+      <ReadFailed
+        title={t`Could not read this game's details`}
+        errors={[]}
+        onRetry={reloadInfo}
+      />
+    );
   if (infoLoading || !gameInfo) return <EmbedSkeleton />;
+  if (unitsStatus === "error")
+    return (
+      <ReadFailed
+        title={t`Could not read this game's units`}
+        errors={dataset?.errors ?? []}
+        onRetry={reloadUnits}
+      />
+    );
+  if (unitsLoading || !dataset) return <EmbedSkeleton />;
 
   if (mode === "buttons") {
     return (
@@ -98,7 +128,7 @@ export function BuildTreeEmbed({
         gameArchive={game.primaryArchive.name}
         gameName={game.name}
         sides={gameInfo.sides}
-        units={dataset?.units ?? []}
+        units={dataset.units}
         buildpics={buildpics}
       />
     );
@@ -110,7 +140,7 @@ export function BuildTreeEmbed({
         dataDir={selected.rootPath}
         gameArchive={game.primaryArchive.name}
         sides={gameInfo.sides}
-        units={dataset?.units ?? []}
+        units={dataset.units}
         initialSide={gameInfo.sides[0]?.name ?? ""}
         gameName={game.name}
       />
@@ -133,6 +163,38 @@ function pickGame(games: GameItem[], arg?: string): GameItem | undefined {
 
 function EmbedSkeleton() {
   return <Skeleton className="my-3 h-40 w-full rounded-lg" />;
+}
+
+/** A read of the game that failed, with what the engine said about it. */
+function ReadFailed({
+  title,
+  errors,
+  onRetry,
+}: {
+  title: string;
+  errors: string[];
+  onRetry: () => void;
+}) {
+  return (
+    <Alert variant="destructive" className="my-3">
+      <AlertCircle />
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription>
+        {errors.length > 0 && (
+          <ul className="flex flex-col gap-1 font-mono text-xs">
+            {errors.map((e) => (
+              <li key={e} className="break-words">
+                {e}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button className="mt-2" variant="outline" size="sm" onClick={onRetry}>
+          <Trans>Retry</Trans>
+        </Button>
+      </AlertDescription>
+    </Alert>
+  );
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
