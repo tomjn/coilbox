@@ -148,7 +148,7 @@ fn cache_file(cache_dir: Option<&Path>, key: Option<&str>, mip: i32) -> Option<P
 }
 
 /// Cache file for a map's proportions.
-fn dims_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
+pub(crate) fn dims_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
     Some(cached::dims_file(cache_dir?, key?))
 }
 
@@ -159,7 +159,7 @@ fn dims_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
 ///
 /// Caching is an optimization: an unwritable cache dir or an unparseable entry
 /// just means `compute` runs.
-fn cached_dims(
+pub(crate) fn cached_dims(
     file: Option<PathBuf>,
     compute: impl FnOnce() -> Option<(u32, u32)>,
 ) -> Option<(u32, u32)> {
