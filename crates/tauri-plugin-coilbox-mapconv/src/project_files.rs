@@ -215,26 +215,27 @@ impl FolderAside {
     }
 
     fn make(place: PathBuf, first: &Path) -> Result<Self, String> {
-        for number in 0.. {
+        let mut next = 0;
+        loop {
+            let number = next;
+            next += 1;
             let partial = PathBuf::from(format!("{}.{number}", first.display()));
             let lock = PathBuf::from(format!("{}.lock", partial.display()));
             let could_not = |e| format!("could not create {}: {e}", partial.display());
             if is_link(&lock) || lock.is_dir() {
                 continue;
             }
-            let mut file = File::options()
-                .read(true)
-                .write(true)
-                .create(true)
-                .truncate(false)
-                .open(&lock)
-                .map_err(could_not)?;
+            let mut file = open_lock(&lock).map_err(could_not)?;
             // A disk that has no locks cannot tell whether a run is using the folder.
             let locked = match file.try_lock() {
                 Ok(()) => true,
                 Err(TryLockError::WouldBlock) => return Err(already_running(&place)),
                 Err(TryLockError::Error(_)) => false,
             };
+            if !is_still_at(&file, &lock) {
+                next = number;
+                continue;
+            }
             let mut text = String::new();
             // One that is not text is not coilbox's.
             let _ = file.read_to_string(&mut text);
@@ -246,7 +247,7 @@ impl FolderAside {
             }
             if partial.symlink_metadata().is_ok() || !(new || own) {
                 if new {
-                    let _ = fs::remove_file(&lock);
+                    remove_lock(&lock, file);
                 }
                 continue;
             }
@@ -261,7 +262,6 @@ impl FolderAside {
                 sources: Vec::new(),
             });
         }
-        unreachable!("every number is taken")
     }
 
     /// Put the map's file at `source` in the folder at `name`, only to be read. It is a
@@ -296,8 +296,8 @@ impl FolderAside {
         let done = self.put(Instant::now() + patience);
         done.map_err(|e| {
             // Without its lock file it is not deleted by a later run.
-            if let Some((lock, _)) = self.lock.take() {
-                let _ = fs::remove_file(lock);
+            if let Some((lock, file)) = self.lock.take() {
+                remove_lock(&lock, file);
             }
             let kept = self.partial.display();
             format!("{e}. What was decompiled and is not in its place is kept in {kept}")
@@ -381,13 +381,58 @@ impl FolderAside {
 
 impl Drop for FolderAside {
     fn drop(&mut self) {
-        let Some((lock, _)) = &self.lock else { return };
+        let Some((lock, file)) = self.lock.take() else {
+            return;
+        };
         let _ = fs::remove_dir_all(&self.partial);
         // The lock file stays with a folder that could not be deleted, for the next run
         // to delete.
         if self.partial.symlink_metadata().is_err() {
-            let _ = fs::remove_file(lock);
+            remove_lock(&lock, file);
         }
+    }
+}
+
+fn open_lock(path: &Path) -> std::io::Result<File> {
+    let mut options = File::options();
+    options.read(true).write(true).create(true).truncate(false);
+    // `FILE_SHARE_READ` and `FILE_SHARE_WRITE`. Nobody can delete the file while it is
+    // open, so `path` always leads to it.
+    #[cfg(windows)]
+    std::os::windows::fs::OpenOptionsExt::share_mode(&mut options, 3);
+    options.open(path)
+}
+
+/// Whether `path` still leads to `file`. Another coilbox can end, and delete its lock
+/// file, between the opening of that file and the locking of it. A third can then have
+/// made a new one at `path`.
+#[cfg(unix)]
+fn is_still_at(file: &File, path: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let id = |m: fs::Metadata| (m.dev(), m.ino());
+    match (file.metadata(), path.symlink_metadata()) {
+        (Ok(file), Ok(path)) => id(file) == id(path),
+        _ => false,
+    }
+}
+
+/// [`open_lock`] sees to it.
+#[cfg(not(unix))]
+fn is_still_at(_: &File, _: &Path) -> bool {
+    true
+}
+
+/// Delete a lock file that this run holds.
+fn remove_lock(path: &Path, file: File) {
+    if cfg!(windows) {
+        // It cannot be deleted while it is open. If another run opens it first, it stays
+        // for that one.
+        drop(file);
+        let _ = fs::remove_file(path);
+    } else {
+        // Held until it is gone, so that it is never another run's.
+        let _ = fs::remove_file(path);
+        drop(file);
     }
 }
 
@@ -766,6 +811,18 @@ mod tests {
     }
 
     #[test]
+    fn a_lock_file_that_was_replaced_is_not_the_one_that_was_opened() {
+        let lock = temp_dir("coilbox-files").join("lock");
+        let file = open_lock(&lock).unwrap();
+        assert!(is_still_at(&file, &lock));
+        remove_lock(&lock, file.try_clone().unwrap());
+        assert!(!is_still_at(&file, &lock));
+        let next = open_lock(&lock).unwrap();
+        assert!(!is_still_at(&file, &lock));
+        assert!(is_still_at(&next, &lock));
+    }
+
+    #[test]
     fn only_what_a_run_left_behind_is_deleted() {
         let root = temp_dir("coilbox-files");
         let outside = Outside::new();
@@ -892,6 +949,29 @@ mod windows_only {
         // `FILE_SHARE_READ`, so it can be neither moved nor deleted.
         let held = File::options().read(true).share_mode(1).open(&open);
         (aside, held.unwrap())
+    }
+
+    #[test]
+    fn a_file_keeps_the_case_of_the_authors_name() {
+        let root = temp_dir("coilbox-files");
+        fs::write(root.join("Texture.png"), "mine").unwrap();
+        let aside = FolderAside::inside(root.clone()).unwrap();
+        fs::write(aside.partial.join("texture.png"), "new").unwrap();
+        aside.put_in_place().unwrap();
+        let entries = fs::read_dir(&root).unwrap();
+        let names: Vec<_> = entries.map(|e| e.unwrap().file_name()).collect();
+        assert_eq!(names, ["Texture.png"]);
+        assert_eq!(fs::read(root.join("Texture.png")).unwrap(), b"new");
+    }
+
+    #[test]
+    fn a_lock_file_cannot_be_deleted_while_another_run_has_it_open() {
+        let lock = temp_dir("coilbox-files").join("lock");
+        let (first, second) = (open_lock(&lock).unwrap(), open_lock(&lock).unwrap());
+        remove_lock(&lock, first);
+        assert!(lock.is_file());
+        remove_lock(&lock, second);
+        assert!(!lock.exists());
     }
 
     #[test]

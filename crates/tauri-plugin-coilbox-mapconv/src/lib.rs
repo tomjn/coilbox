@@ -2905,6 +2905,13 @@ fn aside_in_place(
     if take == Take::Everything {
         // `mapdecompile` says so itself when there is no reading the list or a file of it.
         for tiles in smf::read_smf_tile_files(&smf).unwrap_or_default() {
+            // It runs in another folder, where a name with `..` leads elsewhere.
+            if tiles.split(['/', '\\']).any(|part| part == "..") {
+                return Err(format!(
+                    "{} names its tile file {tiles}. Coilbox does not support a tile file name with .. in it.",
+                    smf.display()
+                ));
+            }
             let Some(name) = sanitize_rel(&tiles) else {
                 continue;
             };
@@ -5254,16 +5261,48 @@ mod tests {
         }
     }
 
-    /// [`whole_smf`], naming `tiles/coast.smt` as its tile file.
-    fn smf_with_tiles() -> Vec<u8> {
+    /// [`whole_smf`], naming `tiles` as its tile file.
+    fn smf_naming(tiles: &str) -> Vec<u8> {
         let mut smf = whole_smf();
         let at = smf.len() as u32;
         smf[60..64].copy_from_slice(&at.to_le_bytes());
         for word in [1u32, 0, 0] {
             smf.extend(word.to_le_bytes());
         }
-        smf.extend(b"tiles/coast.smt\0");
+        smf.extend(tiles.as_bytes());
+        smf.push(0);
         smf
+    }
+
+    fn smf_with_tiles() -> Vec<u8> {
+        smf_naming("tiles/coast.smt")
+    }
+
+    #[test]
+    fn a_tile_file_named_with_dots_is_said_to_be_unsupported() {
+        let dir = temp_dir("dots");
+        let smf = dir.join("coast.smf");
+        std::fs::write(&smf, smf_naming("../shared/x.smt")).unwrap();
+        let run = |_: &Path, _: &str| -> Result<(), String> { panic!("it ran") };
+        let go = Cancel::default();
+        let done = decompile_map(
+            &smf,
+            None,
+            Take::Everything,
+            &|_| {},
+            Some(&run),
+            &go,
+            false,
+        );
+        let e = done.unwrap_err();
+        assert!(
+            e.contains("../shared/x.smt. Coilbox does not support"),
+            "{e}"
+        );
+        assert_eq!(file_names(&dir), ["coast.smf"]);
+        // Nothing else needs the tiles.
+        decompile_map(&smf, None, Take::NoTexture, &|_| {}, None, &go, false).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
