@@ -345,15 +345,13 @@ fn candidates(wanted: &str, from: &str, dirs: &[String]) -> Vec<String> {
         .rsplit_once('/')
         .map(|(dir, _)| format!("{dir}/"))
         .unwrap_or_default();
+    // Joined first, so a `..` takes away a folder of `from` rather than nothing.
+    let beside = normalise(&format!("{dir}{wanted}"));
     let wanted = normalise(wanted);
-    [
-        format!("{dir}{wanted}"),
-        wanted.clone(),
-        format!("scripts/{wanted}"),
-    ]
-    .into_iter()
-    .chain(dirs.iter().map(|dir| format!("{dir}/{wanted}")))
-    .collect()
+    [beside, wanted.clone(), format!("scripts/{wanted}")]
+        .into_iter()
+        .chain(dirs.iter().map(|dir| format!("{dir}/{wanted}")))
+        .collect()
 }
 
 /// The first file with something in it, or the first file if every one is
