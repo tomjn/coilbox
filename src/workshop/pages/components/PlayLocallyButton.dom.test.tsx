@@ -356,7 +356,7 @@ describe("PlayLocallyButton", () => {
     });
     expect(opts.about).toMatchObject({ game: project.gameName });
     expect(
-      screen.getByText(/1 typed value is written so the game's own Lua/),
+      await screen.findByText(/1 typed value is written so the game's own Lua/),
     ).toBeTruthy();
   });
 
@@ -379,7 +379,7 @@ describe("PlayLocallyButton", () => {
     const [, opts] = launch.mock.calls[0];
     expect(opts.config.modOptions).toEqual({ tweakdefs: "ZG8gZW5k" });
     expect(
-      screen.getByText(/could not load the game to check typed values/),
+      await screen.findByText(/could not load the game to check typed values/),
     ).toBeTruthy();
   });
 
@@ -407,7 +407,7 @@ describe("PlayLocallyButton", () => {
     const [, opts] = launch.mock.calls[0];
     expect(opts.config.gameType).toBe(WORKSHOP_TEST_GAME.name);
     expect(
-      screen.getByText(/1 typed value is written so the game's own Lua/),
+      await screen.findByText(/1 typed value is written so the game's own Lua/),
     ).toBeTruthy();
   });
 
@@ -578,7 +578,7 @@ describe("PlayLocallyButton", () => {
       written: undefined,
     });
     expect(
-      screen.getByText(/could not load the game to check typed values/),
+      await screen.findByText(/could not load the game to check typed values/),
     ).toBeTruthy();
   });
 
