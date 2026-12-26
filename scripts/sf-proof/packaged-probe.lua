@@ -125,7 +125,7 @@ local steps = {
 		check("the mission placed the player's squad",
 			owns(PLAYER, "fedengineer_up1") == 1, owns(PLAYER, "fedengineer_up1"))
 		check("and the enemy actor it names",
-			owns(ENEMY, "lozengineer") == 1, owns(ENEMY, "lozengineer"))
+			owns(ENEMY, "lozengineer_up1") == 1, owns(ENEMY, "lozengineer_up1"))
 		check("and declared its objective",
 			rules("coilbox_mission_objective_hold-out") == ACTIVE,
 			tostring(rules("coilbox_mission_objective_hold-out")))

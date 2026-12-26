@@ -507,9 +507,9 @@ Importing it takes nothing but coilbox. Open Settings, then **Library > Import**
 
 Playing it needs the game it was written for. That machine also needs, in this order:
 
-1. **A loose Splinter Faction**, cloned into your Spring data folder as `games/SplinterFaction.sdd`. A packaged `.sd7` or `.sdz` cannot be written into, so it cannot take the runtime. The mission names its game `SplinterFaction $VERSION`, which is the archive name a loose checkout reports. A copy reporting a different name is a different game as far as the launch is concerned.
+1. **A loose Splinter Faction from before 17 December 2026**, such as 0.2.08, in your Spring data folder as `games/SplinterFaction.sdd`. The game took the Jericho out that day. A packaged `.sd7` or `.sdz` cannot be written into, so it cannot take the runtime. The mission names its game `SplinterFaction $VERSION`, which is the archive name a loose checkout reports. A copy reporting a different name is a different game as far as the launch is concerned.
 2. **The mission runtime installed into it.** Follow [adding the runtime to your game](mission-runtime.md#adding-the-runtime-to-your-game) with Splinter Faction.
-3. **The three adoption guards.** They are not upstream in Splinter Faction yet, so this repo keeps them as `scripts/sf-proof/splinterfaction-guards.patch`. Without them the game's own end conditions end the mission early, and its faction picker and start-spot picker run over the top of a mission that is already playing. See [running the proof yourself](mission-runtime.md#running-the-proof-yourself).
+3. **The three adoption guards**, if the game is from before 6 December 2026. Later versions do the same by themselves. The guards are in `scripts/sf-proof/splinterfaction-guards.patch`, and the file says how to apply it. Without them the game's own end conditions end the mission early, and its faction picker and start-spot picker run over the top of a mission that is already playing.
 4. **The map `AcidicQuarry 5.17`** in `maps/`. A scenario's zones are map coordinates, so this mission plays on that map and no other.
 
 With all four the mission is on the **Standalone scenarios** card under **Play > Campaigns**, with a **Play** button, and **Test in game** in the editor runs the same pipeline.

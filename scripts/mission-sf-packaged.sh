@@ -18,7 +18,6 @@
 #
 #   the game            copied from the loose checkout, minus its .git
 #   the runtime         through coilbox's own install, not a copy of it
-#   the guards          scripts/sf-proof/splinterfaction-guards.patch
 #   the mission         src/scenario/fixtures/missions/splinter/mission.lua and
 #                       src/scenario/fixtures/splinter.json, at
 #                       missions/first-contact/
@@ -31,8 +30,9 @@
 #
 # What this proves is the engine half: a packaged archive is a place the runtime
 # can read a mission out of, and a mission read that way plays to its own ending
-# with the game's guards holding. It does not exercise coilbox's route decision,
-# which is TypeScript and is covered by the table in src/scenario/launch.test.ts.
+# with the game's own start and ending held back. It does not exercise coilbox's
+# route decision, which is TypeScript and is covered by the table in
+# src/scenario/launch.test.ts.
 # Nothing here runs coilbox, so "no mutator was written" is a claim about this
 # run's content root, not about what the app would have chosen.
 #
@@ -61,7 +61,6 @@ PROOF="$ROOT/scripts/sf-proof"
 MISSION_FOLDER=first-contact
 MISSION_SRC="$ROOT/src/scenario/fixtures/missions/splinter/mission.lua"
 DOCUMENT_SRC="$ROOT/src/scenario/fixtures/splinter.json"
-GUARDS_PATCH="$PROOF/splinterfaction-guards.patch"
 
 KEEP=0
 for arg in "$@"; do
@@ -83,6 +82,10 @@ SF_DIR="$DATA_DIR/games/$SF_GAME"
 . "$ROOT/scripts/mission-engine.sh"
 
 [ -d "$SF_DIR" ] || { echo "no loose game at $SF_DIR" >&2; exit 2; }
+sf_hosts_missions "$SF_DIR" || {
+  echo "$SF_GAME does not leave its start and its ending to a mission. This needs Splinter Faction 0.2.26 or newer." >&2
+  exit 2
+}
 [ -f "$MISSION_SRC" ] || { echo "no compiled mission at $MISSION_SRC" >&2; exit 2; }
 [ -f "$DOCUMENT_SRC" ] || { echo "no scenario document at $DOCUMENT_SRC" >&2; exit 2; }
 command -v 7zz >/dev/null || {
@@ -90,7 +93,6 @@ command -v 7zz >/dev/null || {
   exit 2
 }
 command -v rsync >/dev/null || { echo "copying the game needs rsync on PATH" >&2; exit 2; }
-command -v git >/dev/null || { echo "applying the guards needs git on PATH" >&2; exit 2; }
 
 MAP_ARCHIVE="${COILBOX_HARNESS_MAP:-}"
 if [ -z "$MAP_ARCHIVE" ]; then
@@ -111,9 +113,8 @@ mkdir -p "$WORK/data/games" "$WORK/data/maps" "$WORK/write"
 ln -s "$BASE_CONTENT" "$WORK/data/base"
 ln -s "$DATA_DIR/maps/$MAP_ARCHIVE" "$WORK/data/maps/$MAP_ARCHIVE"
 
-# A copy, so the loose checkout is never written to and so the guards can be
-# applied without anyone being asked. .git is left behind because it is three
-# times the size of the game and none of it ships.
+# A copy, so the loose checkout is never written to. .git is left behind because
+# it is three times the size of the game and none of it ships.
 echo "copying $SF_GAME..." >&2
 rsync -a --exclude '.git' "$SF_DIR/" "$COPY/"
 
@@ -122,37 +123,6 @@ rsync -a --exclude '.git' "$SF_DIR/" "$COPY/"
 # game's copy measured a runtime that had drifted from main and stayed green.
 RUNTIME="$(bash "$ROOT/scripts/mission-runtime-install.sh" "$COPY")"
 read -r RUNTIME_VERSION RUNTIME_FILES <<<"$RUNTIME"
-
-# The guards are Splinter Faction's own change and are not upstream, so a
-# checkout may or may not carry them. This is a scratch copy, so the missing ones
-# are added here rather than refused. Splinter Faction's .gitattributes checks
-# .lua out with CRLF endings and the patch is stored with LF ones, so the context
-# lines only match when the trailing whitespace is ignored.
-GAME_END="$COPY/LuaRules/Gadgets/game_end.lua"
-GAME_SPAWN="$COPY/LuaRules/Gadgets/game_spawn.lua"
-missing=()
-grep -q 'GG\.CoilboxMission' "$GAME_END" 2>/dev/null ||
-  missing+=("the Spring.GameOver guard")
-grep -q 'suppressesStart' "$GAME_SPAWN" 2>/dev/null ||
-  missing+=("the suppressesStart guard")
-grep -q 'suppressesEveryStart' "$GAME_SPAWN" 2>/dev/null ||
-  missing+=("the suppressesEveryStart guard")
-
-if [ "${#missing[@]}" -eq 0 ]; then
-  GUARDS="all three, already in the checkout"
-elif [ "${#missing[@]}" -eq 3 ]; then
-  git -C "$COPY" apply -p1 --ignore-whitespace "$GUARDS_PATCH" || {
-    echo "the guards patch did not apply to the copy of $SF_GAME" >&2
-    echo "See docs/developers/mission-runtime.md for what it adds." >&2
-    exit 2
-  }
-  GUARDS="all three, patched into the copy"
-else
-  echo "$SF_GAME has some of the guards already, so the patch cannot be applied whole:" >&2
-  printf '  missing %s\n' "${missing[@]}" >&2
-  echo "Revert the game's gadgets, or add the rest by hand. See docs/developers/mission-runtime.md" >&2
-  exit 2
-fi
 
 # The mission the game ships. Both files: the compiled Lua is what plays and the
 # document is what an editor would open, and a game that shipped only one of them
@@ -222,7 +192,6 @@ echo "game:    $GAME_NAME, packaged as $(basename "$SD7"), $(du -h "$SD7" | cut 
 echo "map:     $MAP_NAME"
 echo "mission: missions/$MISSION_FOLDER/, inside the archive"
 echo "runtime: version $RUNTIME_VERSION, $RUNTIME_FILES files from lua/mission-runtime"
-echo "guards:  $GUARDS"
 echo "mutator: none, which is the point"
 echo
 
