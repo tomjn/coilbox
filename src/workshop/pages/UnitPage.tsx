@@ -1268,7 +1268,9 @@ export default function UnitPage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: fields and weaponView retrigger this once the field list has actually rendered, not read in the body.
   useEffect(() => {
     if (!fieldKey) return;
-    const row = document.getElementById(`field-${fieldKey}`);
+    const row = document.getElementById(
+      `field-${weaponView?.linked ?? fieldKey}`,
+    );
     row?.scrollIntoView({ block: "center" });
     // The value column (`data-field-value`, `UnitFieldRow.tsx`) rather than
     // the row as a whole: the row also carries a help button ahead of the

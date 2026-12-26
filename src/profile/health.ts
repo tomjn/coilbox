@@ -2,6 +2,7 @@ import { plural, t } from "@lingui/core/macro";
 import type { BundleReport } from "../content/bindings";
 import { bundleProblemText } from "../content/bundle";
 import type { PackFailure } from "../i18n/packs";
+import { formatList } from "../lib/format";
 import type { OnlyOwnMapsResolution } from "./onlyOwnMaps";
 import type { GameFilter, ProfileSource } from "./profile";
 import { canonicalProfileId } from "./renamedIds";
@@ -583,7 +584,7 @@ export function checkBundleStart(
       label: t`The start's game and map are installed`,
     };
   }
-  const missingNames = missing.join(" and ");
+  const missingNames = formatList(missing, "conjunction");
   return {
     id: "bundleStart",
     status: "warn",

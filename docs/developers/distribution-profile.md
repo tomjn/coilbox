@@ -124,7 +124,7 @@ See the [about page](#/pages/about) for more.
 
 | Key          | Meaning                                                                                          |
 | ------------ | ------------------------------------------------------------------------------------------------ |
-| `path`       | Route slug. The page is served at `#/pages/<path>` (always namespaced under `pages/` so it can't collide with a built-in screen). Lowercase `a-z 0-9 - /`; omitted → derived from the filename. |
+| `path`       | Route slug. The page is served at `#/pages/<path>` (always namespaced under `pages/` so it can't collide with a built-in screen). Lowercase `a-z 0-9 - /`; omitted → derived from the filename. A page whose `path` is only a number, such as `2026`, also stays reachable at its filename's address. |
 | `title`      | Breadcrumb and sidebar label. Omitted → the slug.                                                |
 | `icon`       | Sidebar icon — same name list as [`links`](#links-object).                                       |
 | `nav`        | `false` keeps the page reachable by link/route but adds **no** sidebar item (a hidden-but-linkable page). Default `true`. |
@@ -245,7 +245,7 @@ Drop a live piece of Coilbox GUI into a page by putting a `@widget/<name>` token
 | `@widget/build-tree/<game>`     | A game's full build-tree graph (all factions, tabbed) in the page.      |
 | `@widget/faction-button/<game>` | Per-faction buttons that open the build-tree drawer.                    |
 
-The `<game>` arg matches a game's name or shortname (case-insensitive); on a single-game install it can be omitted. While the game is being scanned, or if it isn't installed, the widget shows a skeleton/notice rather than a blank.
+The `<game>` arg matches a game's name or shortname (case-insensitive); on a single-game install it can be omitted. While the game is being scanned, or if it isn't installed, the widget shows a skeleton/notice rather than a blank. If the game or its units cannot be read, it says so and offers Retry.
 
 ## Verifying it's active
 

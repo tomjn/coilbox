@@ -503,8 +503,8 @@ msgstr "(invariato)"
 msgid "(unknown route)"
 msgstr "(percorso sconosciuto)"
 
+#: src/profile/campaignFailure.ts
 #: src/profile/scenarioFailure.ts
-#: src/profile/useHealthChecks.ts
 #, fuzzy
 msgid "(unnamed)"
 msgstr "(senza nome)"
@@ -16145,6 +16145,10 @@ msgstr "Costruita da (al passaggio del mouse)"
 msgid "Built for {builtFor}. Applying it here keeps its bindings, including any this game does not have."
 msgstr "Creata per {builtFor}. Applicarla qui mantiene le sue assegnazioni, comprese quelle che questo gioco non ha."
 
+#: src/compat/staleReason.ts
+msgid "built from compatibility version {built}, now {now}"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
 msgid "Built from the replays in your content folders. Fully offline — no server, no account."
@@ -18462,6 +18466,10 @@ msgstr "Coilbox non può leggere l’immagine di costruzione di questa unità. I
 
 #: src/hub/replaySend/messages.ts
 msgid "Coilbox cannot say what every unit built in this match is or costs. Install the game it was played on, then try again."
+msgstr ""
+
+#: src/deeplink/parse.ts
+msgid "Coilbox cannot send this password. A battle password cannot contain a space, and only letters, numbers and punctuation from the basic keyboard are allowed."
 msgstr ""
 
 #. placeholder {0}: unknown.join(", ")
@@ -20892,6 +20900,10 @@ msgstr "Impossibile leggere l’archivio di questo gioco."
 msgid "Could not read this game's archive. Use the file picker instead."
 msgstr "Impossibile leggere l’archivio di questo gioco. Usa invece il selettore di file."
 
+#: src/content/pages/components/BuildTreeEmbed.tsx
+msgid "Could not read this game's details"
+msgstr ""
+
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "Could not read this game's factions and AIs. Close the sheet and open it again to retry."
@@ -20912,6 +20924,7 @@ msgstr "Impossibile leggere le opzioni di questo gioco."
 msgid "Could not read this game's table: {detail}"
 msgstr "Impossibile leggere la tabella di questo gioco: {detail}"
 
+#: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/GameUnitPage.tsx
 #: src/content/pages/GameUnitsPage.tsx
@@ -31295,6 +31308,10 @@ msgstr "La sua immagine è completamente opaca. Un .s3o legge l’alfa di quell�
 #, fuzzy
 msgid "its position is not three numbers"
 msgstr "la sua posizione non è formata da tre numeri"
+
+#: src/compat/staleReason.ts
+msgid "its record of what it was built from is missing"
+msgstr ""
 
 #. placeholder {0}: formatBytes(track.bytes) ?? "0 B"
 #: src/content/pages/components/DeleteReplayButton.tsx
@@ -47352,6 +47369,7 @@ msgstr "Cambia bersaglio subito"
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/components/SaveStatus.tsx
+#: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/states.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
@@ -55410,6 +55428,10 @@ msgstr "Il gioco non si è caricato con {unit}."
 msgid "The game has {writtenX}x{writtenZ}, now {nowX}x{nowZ}. The exported definition is not updated by a re-export."
 msgstr "Il gioco ha {writtenX}x{writtenZ}, ora {nowX}x{nowZ}. La definizione esportata non viene aggiornata da una nuova esportazione."
 
+#: src/compat/staleReason.ts
+msgid "the game has changed since it was built"
+msgstr ""
+
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
 msgid "The game has closed. Launch again to test a change."
@@ -57069,6 +57091,10 @@ msgstr ""
 
 #: src/skins/readSkin.ts
 msgid "The page background"
+msgstr ""
+
+#: src/compat/staleReason.ts
+msgid "the palette its models take their colours from has changed"
 msgstr ""
 
 #: src/skins/readSkin.ts
@@ -63310,7 +63336,7 @@ msgstr ""
 msgid "Uses whichever method the server is set to use."
 msgstr ""
 
-#: src/profile/useHealthChecks.ts
+#: src/profile/campaignFailure.ts
 #, fuzzy
 msgid "valid JSON but does not match the campaign schema"
 msgstr "JSON valido ma non corrisponde allo schema delle campagne"
@@ -65748,6 +65774,10 @@ msgstr "Scritto {writtenAt}"
 #, fuzzy
 msgid "Written as effects/{ownedKey}.lua. Coilbox cannot render what this looks like in game; use Test to launch a real skirmish and see it."
 msgstr "Scritto come effects/{ownedKey}.lua. Coilbox non può mostrare come appare nel gioco: usa Prova per avviare una vera schermaglia e vederlo."
+
+#: src/compat/staleReason.ts
+msgid "written by an older coilbox (writer {built}, now {now})"
+msgstr ""
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
