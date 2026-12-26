@@ -3301,17 +3301,17 @@ async fn mc_open_path(path: String) -> CliResult {
     if !p.exists() {
         return CliResult::err(format!("path does not exist: {path}"));
     }
-    #[cfg(target_os = "macos")]
-    let spawned = Command::new("open").arg(&p).spawn();
-    #[cfg(target_os = "windows")]
-    let spawned = Command::new("explorer").arg(&p).spawn();
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let spawned = Command::new("xdg-open").arg(&p).spawn();
-
-    match spawned {
+    match open_command(&path).spawn() {
         Ok(_) => CliResult::ok(json!({ "opened": true })),
         Err(e) => CliResult::err(format!("could not open path: {e}")),
     }
+}
+
+/// The system command that opens `target`, a path or (off Windows) a URL.
+fn open_command(target: &str) -> Command {
+    let mut open = coilbox_proc::system_opener();
+    open.arg(target);
+    open
 }
 
 /// `mc_open_url` — open an external http(s) URL (e.g. a mapping wiki help page)
@@ -3323,16 +3323,14 @@ async fn mc_open_url(url: String) -> CliResult {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return CliResult::err(format!("refusing to open non-http url: {url}"));
     }
-    #[cfg(target_os = "macos")]
-    let spawned = Command::new("open").arg(&url).spawn();
     #[cfg(target_os = "windows")]
     // `cmd` is console-mode, so without CREATE_NO_WINDOW it flashes a prompt
     // while handing the url to the default browser.
     let spawned = coilbox_proc::command("cmd")
         .args(["/C", "start", "", &url])
         .spawn();
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let spawned = Command::new("xdg-open").arg(&url).spawn();
+    #[cfg(not(target_os = "windows"))]
+    let spawned = open_command(&url).spawn();
 
     match spawned {
         Ok(_) => CliResult::ok(json!({ "opened": true })),
@@ -3444,6 +3442,34 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The variables belong to a whole process, so the check runs in one of its
+    /// own, started with an AppImage's environment.
+    #[cfg(unix)]
+    #[test]
+    fn the_file_manager_does_not_get_the_appimages_libraries() {
+        const APPDIR: &str = "/tmp/.mount_CoilbxAb12";
+        if std::env::var_os("APPIMAGE").is_none() {
+            let out = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "tests::the_file_manager_does_not_get_the_appimages_libraries",
+                    "--exact",
+                ])
+                .env("APPIMAGE", "/opt/coilbox.AppImage")
+                .env("APPDIR", APPDIR)
+                .env("LD_LIBRARY_PATH", format!("{APPDIR}/usr/lib"))
+                .env("XDG_DATA_DIRS", format!("{APPDIR}/usr/share:/usr/share"))
+                .output()
+                .unwrap();
+            let said = String::from_utf8_lossy(&out.stdout);
+            assert!(out.status.success() && said.contains("1 passed"), "{said}");
+            return;
+        }
+        let command = open_command("/home/al/maps");
+        let given = |key: &str| command.get_envs().find(|(k, _)| *k == key).map(|(_, v)| v);
+        assert_eq!(given("LD_LIBRARY_PATH"), Some(None));
+        assert_eq!(given("XDG_DATA_DIRS"), Some(Some("/usr/share".as_ref())));
+    }
 
     #[test]
     fn a_reference_stays_inside_the_map() {
