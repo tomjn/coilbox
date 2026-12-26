@@ -85,11 +85,10 @@ const BANNER_STYLES: Record<Banner["kind"], string> = {
 const BANNER_ICONS = { success: CheckCircle2, info: Info, error: AlertCircle };
 
 /**
- * COB tools: compile a `.bos` unit script to `.cob` (byte-exact with the
- * BARScriptCompiler reference, see the crate's PORTING.md), or open a `.cob`
- * and read it as source, as bytes and as the instructions it holds. Pick files
- * or drag them in. Re-run repeats the last action on the same file, and Reveal
- * opens it in the OS file manager.
+ * COB tools: compile a `.bos` unit script to `.cob`, or open a `.cob` and read
+ * it as source, as bytes and as the instructions it holds. Pick files or drag
+ * them in. Re-run repeats the last action on the same file, and Reveal opens it
+ * in the OS file manager.
  */
 export default function CobPage() {
   const { t } = useLingui();

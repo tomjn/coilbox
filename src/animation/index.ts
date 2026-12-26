@@ -6,9 +6,8 @@ import { lazyText } from "../i18n/pluginText";
 
 /**
  * The animation plugin: tools for Spring/Recoil unit-script animation. It
- * ships a BOS → Lua converter (Rust crate `coilbox-bos2lua`) and a BOS → COB
- * compiler + COB disassembler (Rust crate `coilbox-anim`, a byte-exact port of
- * BARScriptCompiler).
+ * ships a BOS → Lua converter and a BOS → COB compiler (Rust crate
+ * `coilbox-bos2lua`), and a COB disassembler (Rust crate `coilbox-anim`).
  */
 const animationPlugin: FramePlugin = {
   id: "animation",
