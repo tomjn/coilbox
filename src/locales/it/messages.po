@@ -13842,6 +13842,10 @@ msgstr "Come lo estrae il job"
 msgid "As the job rolls them"
 msgstr "Come li estrae il job"
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -15112,6 +15116,10 @@ msgstr "Tra due minuti"
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -16273,6 +16281,10 @@ msgstr "Per durata della partita"
 #, fuzzy
 msgid "By map"
 msgstr "Per mappa"
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -30644,6 +30656,7 @@ msgstr "Conversione installata in {archive}."
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr "Installato, e {staleCount} di {fileCount, plural, one {# file differisce} other {# file differiscono}} da ciò che include questo coilbox"
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Installed, and its licence notice is missing or out of date"
@@ -57009,6 +57022,10 @@ msgstr "L’unico punto dell’unità a cui spara un’altra unità. Il motore l
 #, fuzzy
 msgid "The one started last takes it."
 msgstr "Vince l’ultima avviata."
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy

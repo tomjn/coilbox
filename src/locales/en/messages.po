@@ -11513,6 +11513,10 @@ msgstr "As the job rolls it"
 msgid "As the job rolls them"
 msgstr "As the job rolls them"
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr "As they are in the file"
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "Ascension"
@@ -12569,6 +12573,10 @@ msgstr "Between two minutes"
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr "Beyond All Reason does not list \"{gameName}\"."
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr "Biggest first"
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr "Bilinear"
@@ -13536,6 +13544,10 @@ msgstr "By game length"
 #: src/content/pages/MatchupPage.tsx
 msgid "By map"
 msgstr "By map"
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
+msgstr "By name"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "By output"
@@ -25560,6 +25572,7 @@ msgstr "Installed the conversion into {archive}."
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 msgid "Installed, and its licence notice is missing or out of date"
 msgstr "Installed, and its licence notice is missing or out of date"
@@ -47599,6 +47612,10 @@ msgstr "The one point on the unit that another unit shoots at. The engine uses i
 #: src/lego/actions.ts
 msgid "The one started last takes it."
 msgstr "The one started last takes it."
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr "The ones that fit first"
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"

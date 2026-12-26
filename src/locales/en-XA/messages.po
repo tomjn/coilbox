@@ -11512,6 +11512,10 @@ msgstr ""
 msgid "As the job rolls them"
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "Ascension"
@@ -12568,6 +12572,10 @@ msgstr ""
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -13534,6 +13542,10 @@ msgstr ""
 
 #: src/content/pages/MatchupPage.tsx
 msgid "By map"
+msgstr ""
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
 msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
@@ -25559,6 +25571,7 @@ msgstr ""
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr ""
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 msgid "Installed, and its licence notice is missing or out of date"
 msgstr ""
@@ -47597,6 +47610,10 @@ msgstr ""
 
 #: src/lego/actions.ts
 msgid "The one started last takes it."
+msgstr ""
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
 msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx

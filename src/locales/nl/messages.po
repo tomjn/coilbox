@@ -13842,6 +13842,10 @@ msgstr "Zoals de taak het trekt"
 msgid "As the job rolls them"
 msgstr "Zoals de taak ze trekt"
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -15112,6 +15116,10 @@ msgstr "Tussen twee minuten"
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -16273,6 +16281,10 @@ msgstr "Per spellengte"
 #, fuzzy
 msgid "By map"
 msgstr "Per kaart"
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -30644,6 +30656,7 @@ msgstr "De omzetting is geïnstalleerd in {archive}."
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr "Geïnstalleerd, en {staleCount} van {fileCount, plural, one {# bestand wijkt} other {# bestanden wijken}} af van wat deze coilbox meelevert"
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Installed, and its licence notice is missing or out of date"
@@ -57009,6 +57022,10 @@ msgstr "Het ene punt op de eenheid waarop een andere eenheid schiet. De engine g
 #, fuzzy
 msgid "The one started last takes it."
 msgstr "De laatst gestarte neemt het over."
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy

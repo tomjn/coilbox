@@ -13841,6 +13841,10 @@ msgstr "Wie der Job es würfelt"
 msgid "As the job rolls them"
 msgstr "Wie der Job sie würfelt"
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -15111,6 +15115,10 @@ msgstr "Zwischen zwei Minuten"
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -16272,6 +16280,10 @@ msgstr "Nach Partielänge"
 #, fuzzy
 msgid "By map"
 msgstr "Nach Karte"
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -30635,6 +30647,7 @@ msgstr "Die Konvertierung wurde in {archive} installiert."
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr "Installiert, und {staleCount} von {fileCount, plural, one {# Datei weicht} other {# Dateien weichen}} von dem ab, was diese coilbox-Version mitbringt"
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Installed, and its licence notice is missing or out of date"
@@ -56979,6 +56992,10 @@ msgstr "Der eine Punkt der Einheit, auf den andere Einheiten schießen. Die Engi
 #, fuzzy
 msgid "The one started last takes it."
 msgstr "Der zuletzt gestartete übernimmt."
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy

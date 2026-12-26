@@ -13842,6 +13842,10 @@ msgstr "Som uppgiften slumpar den"
 msgid "As the job rolls them"
 msgstr "Som uppgiften slumpar dem"
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -15112,6 +15116,10 @@ msgstr "Mellan tv책 minuter"
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -16273,6 +16281,10 @@ msgstr "Per matchl채ngd"
 #, fuzzy
 msgid "By map"
 msgstr "Per karta"
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -30644,6 +30656,7 @@ msgstr "Installerade konverteringen i {archive}."
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr "Installerad, och {staleCount} av {fileCount, plural, one {# fil skiljer sig} other {# filer skiljer sig}} fr책n det som den h채r coilbox levereras med"
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Installed, and its licence notice is missing or out of date"
@@ -57009,6 +57022,10 @@ msgstr "Den enda punkten p책 enheten som en annan enhet skjuter p책. Motorn anv�
 #, fuzzy
 msgid "The one started last takes it."
 msgstr "Den som startas sist tar den."
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr ""
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
