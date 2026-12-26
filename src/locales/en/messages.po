@@ -25318,6 +25318,10 @@ msgstr "Include features"
 msgid "Include my best result as text"
 msgstr "Include my best result as text"
 
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "Includes all imported Lua, which can change any unit."
+msgstr "Includes all imported Lua, which can change any unit."
+
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Income"
 msgstr "Income"
@@ -30631,6 +30635,10 @@ msgstr "New unit"
 #: src/scenario/pages/components/VarPanel.tsx
 msgid "New variable"
 msgstr "New variable"
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr "Newer changes replaced all of these."
 
 #: src/content/pages/EnginesSection.tsx
 msgid "Newer engine available: {newerEngine}"
@@ -38908,6 +38916,10 @@ msgstr "replaced by {replacement}"
 #: src/content/compatReport.ts
 msgid "replaced by {replacement} in {version}"
 msgstr "replaced by {replacement} in {version}"
+
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr "replaced by a newer change"
 
 #: src/scenario/triggerTypes.ts
 msgid "Replaces a group's orders and puts it in motion on the new ones."
@@ -49109,6 +49121,14 @@ msgstr "This challenge was made on a different version of the hand-made map {map
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 msgid "This clip is too large to import from the archive. Use the file picker instead."
 msgstr "This clip is too large to import from the archive. Use the file picker instead."
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to pack."
+msgstr "This collection has no edits, so there is nothing to pack."
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to package."
+msgstr "This collection has no edits, so there is nothing to package."
 
 #: src/workshop/pages/components/UnitList.tsx
 msgid "This collection has no units in it yet."

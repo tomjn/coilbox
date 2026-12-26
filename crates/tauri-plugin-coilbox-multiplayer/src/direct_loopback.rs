@@ -354,8 +354,8 @@ async fn a_joiner_reaches_the_hosts_battle_over_a_socket() {
     .await;
     assert!(seen.users.contains_key("alice"));
 
-    // The host is told the joiner's script password and nobody else is, because
-    // it is the host's start script that has to authenticate them.
+    // The host and the joiner are told the joiner's script password, because one
+    // engine checks it and the other sends it.
     wait_until(
         || {
             host.state().battles[&1]
@@ -369,7 +369,7 @@ async fn a_joiner_reaches_the_hosts_battle_over_a_socket() {
     .await;
     assert_eq!(
         joiner.state().battles[&1].members["bob"].script_password,
-        None
+        Some("s3cret".to_string())
     );
 
     room.stop("done").await;
@@ -1320,14 +1320,16 @@ async fn a_dropped_joiner_reconnects_into_the_seat_they_had() {
             .contains(&"REQUESTBATTLESTATUS".to_string()),
         "a prompt here is answered with the default and undoes the reclaim"
     );
-    // The host gets the script password the new socket arrived with, because it
-    // is that socket the start script has to let in.
-    assert_eq!(
-        host.state().battles[&1].members["bob"]
-            .script_password
-            .as_deref(),
-        Some("fresh-sp")
-    );
+    // Both have the script password bob first joined with, which is the one a
+    // game already running was started with.
+    for client in [&again, &host] {
+        assert_eq!(
+            client.state().battles[&1].members["bob"]
+                .script_password
+                .as_deref(),
+            Some("s3cret")
+        );
+    }
 
     room.stop("done").await;
 }

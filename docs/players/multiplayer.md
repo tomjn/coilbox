@@ -142,7 +142,7 @@ Select Leave at the top of the room. You go back to the Battles page.
 
 Some servers ask for less. A server that runs the game itself only needs a title, a mode, a map, a player limit and an optional password. On a server with matchmaking, the button is Create a lobby instead.
 
-While the form is open, coilbox asks your router to open the game's port so players can reach you. A line at the bottom says whether that worked. If it did not, players outside your network may not be able to join.
+While the form is open, coilbox asks your router to open the game's port so players can reach you. A line at the bottom says whether that worked. If it did not, players outside your network may not be able to join. The port closes again when you close the form without hosting, or when the battle and its game are over.
 
 When the battle is up, you are in its room as the host.
 

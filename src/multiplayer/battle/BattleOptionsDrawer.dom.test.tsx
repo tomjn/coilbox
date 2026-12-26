@@ -16,7 +16,11 @@ import type { ConfigOption } from "@/content/bindings";
 import type { Battle } from "../bindings";
 import { BattleOptionsDrawer } from "./BattleOptionsDrawer";
 import type { OptionEdit } from "./battleOptions";
-import type { TweakDelivery } from "./useTweakDelivery";
+import {
+  type DeliveryOrigin,
+  presetOrigin,
+  type TweakDelivery,
+} from "./useTweakDelivery";
 
 vi.mock("./BattleTweakDecodeSection", () => ({
   BattleTweakDecodeSection: () => null,
@@ -240,29 +244,31 @@ describe("BattleOptionsDrawer reset (issue #3387)", () => {
 
 describe("BattleOptionsDrawer reset progress (issue #6832)", () => {
   const RESET = "game/modoptions/maxunits";
-  const delivery = (
-    origin: TweakDelivery["origin"],
-    name: string,
-  ): TweakDelivery => ({
-    origin,
+  const delivery = (origin: DeliveryOrigin, name: string): TweakDelivery => ({
     progress: {
-      slots: [
-        {
-          slot: {
-            name,
-            value: "1",
-            tagKey: `game/modoptions/${name}`,
-            bytes: 9,
+      [origin]: {
+        slots: [
+          {
+            slot: {
+              name,
+              value: "1",
+              tagKey: `game/modoptions/${name}`,
+              bytes: 9,
+            },
+            state: "failed",
+            reason: "No.",
           },
-          state: "failed",
-          reason: "No.",
-        },
-      ],
-      done: true,
-      stoppedAt: 0,
-    },
+        ],
+        done: true,
+        stoppedAt: 0,
+      },
+    } as TweakDelivery["progress"],
     running: false,
+    prepare: () => async () => null,
     start: async () => null,
+    edited: () => {},
+    commandSent: () => {},
+    inTurn: (job) => job(),
     cancel: () => {},
     clear: () => {},
   });
@@ -282,7 +288,7 @@ describe("BattleOptionsDrawer reset progress (issue #6832)", () => {
     />
   );
 
-  it("shows a reset's progress, and not that of a preset loaded after it", () => {
+  it("shows a reset's progress, and not that of a preset", () => {
     const { rerender } = render(drawer());
     fireEvent.click(
       screen.getByText("Battle options", { selector: "button *" }),
@@ -300,7 +306,7 @@ describe("BattleOptionsDrawer reset progress (issue #6832)", () => {
     expect(screen.getByText("resetslot")).toBeTruthy();
     expect(screen.getByText(/^Reset again to send/)).toBeTruthy();
 
-    rerender(drawer(delivery("preset", "presetslot")));
+    rerender(drawer(delivery(presetOrigin("1"), "presetslot")));
     expect(screen.queryByText("presetslot")).toBeNull();
     expect(screen.queryByText(/^Reset again to send/)).toBeNull();
   });

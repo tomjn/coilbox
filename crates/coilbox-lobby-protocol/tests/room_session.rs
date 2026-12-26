@@ -202,13 +202,24 @@ fn the_joiner_folds_the_room_the_host_built() {
     // are the one who needs them, for the start script.
     assert_eq!(s.battle_seen_by(ALICE), room);
 
-    // The joiner sees the same room minus everybody's script password, which is
-    // the one thing the room deliberately keeps from them.
-    let mut without_passwords = room.clone();
-    for member in without_passwords.members.values_mut() {
-        member.script_password = None;
+    // Somebody else in the room, who joined after bob.
+    const CAROL: PeerId = 3;
+    s.log_in(CAROL, "carol");
+    s.send(CAROL, "JOINBATTLE 1 * hers");
+    let room = s.room.battle_view().expect("the room has a battle");
+
+    // A joiner sees the same room with their own script password and nobody
+    // else's, which is the one thing the room deliberately keeps from them.
+    for (peer, own) in [(BOB, "bob"), (CAROL, "carol")] {
+        let mut seen = room.clone();
+        for (name, member) in &mut seen.members {
+            if name != own {
+                member.script_password = None;
+            }
+        }
+        assert!(seen.members[own].script_password.is_some());
+        assert_eq!(s.battle_seen_by(peer), seen);
     }
-    assert_eq!(s.battle_seen_by(BOB), without_passwords);
 
     // Spot checks on the parts of that comparison worth naming.
     assert_eq!(room.members["bob"].battle_status, bob_seat);

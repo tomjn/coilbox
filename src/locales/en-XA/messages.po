@@ -25317,6 +25317,10 @@ msgstr ""
 msgid "Include my best result as text"
 msgstr ""
 
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "Includes all imported Lua, which can change any unit."
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 msgid "Income"
 msgstr ""
@@ -30629,6 +30633,10 @@ msgstr ""
 
 #: src/scenario/pages/components/VarPanel.tsx
 msgid "New variable"
+msgstr ""
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
 msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
@@ -38906,6 +38914,10 @@ msgstr ""
 
 #: src/content/compatReport.ts
 msgid "replaced by {replacement} in {version}"
+msgstr ""
+
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
 msgstr ""
 
 #: src/scenario/triggerTypes.ts
@@ -49107,6 +49119,14 @@ msgstr ""
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 msgid "This clip is too large to import from the archive. Use the file picker instead."
+msgstr ""
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to pack."
+msgstr ""
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to package."
 msgstr ""
 
 #: src/workshop/pages/components/UnitList.tsx

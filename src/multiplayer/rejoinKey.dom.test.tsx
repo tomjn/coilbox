@@ -393,6 +393,53 @@ describe("auto-rejoin after a dropped connection", () => {
   });
 });
 
+/** What keeps a hosted battle's router port open through a drop (issue #6765). */
+describe("whether a connection is being opened again", () => {
+  const reconnecting = () => store.connections[BAR_KEY]?.reconnecting;
+  const drop = () =>
+    fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+
+  it("is so from the drop until the connection is back", async () => {
+    await inBattleJoinedWith(undefined);
+    expect(reconnecting()).toBe(false);
+    await drop();
+    expect(reconnecting()).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(reconnecting()).toBe(false);
+  });
+
+  it("ends when the retries run out", async () => {
+    await inBattleJoinedWith(undefined);
+    wire.connectFails = true;
+    await drop();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(reconnecting()).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    });
+    expect(reconnecting()).toBe(false);
+  });
+
+  it("holds while Reconnect all takes the place of a retry", async () => {
+    await inBattleJoinedWith(undefined);
+    wire.connectFails = true;
+    await drop();
+    const target = {
+      account: { id: "a", serverId: BAR.id, username: "AF_" },
+      server: BAR,
+    };
+    await act(() => store.reconnectAll([target]));
+    expect(reconnecting()).toBe(true);
+    wire.connectFails = false;
+    await act(() => store.reconnectAll([target]));
+    expect(reconnecting()).toBe(false);
+  });
+});
+
 describe("Reconnect all while a dropped login is retrying (issue #6762)", () => {
   const press = (server = BAR) =>
     act(async () => {

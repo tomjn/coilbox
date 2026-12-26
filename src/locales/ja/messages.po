@@ -30351,6 +30351,10 @@ msgstr ""
 msgid "Include my best result as text"
 msgstr "自己ベストの結果をテキストで含める"
 
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "Includes all imported Lua, which can change any unit."
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Income"
@@ -36689,6 +36693,10 @@ msgstr "新規ユニット"
 #, fuzzy
 msgid "New variable"
 msgstr "新規変数"
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -46657,6 +46665,10 @@ msgstr "{replacement} に置き換え"
 #, fuzzy
 msgid "replaced by {replacement} in {version}"
 msgstr "{version} で {replacement} に置き換え"
+
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -58799,6 +58811,14 @@ msgstr ""
 #, fuzzy
 msgid "This clip is too large to import from the archive. Use the file picker instead."
 msgstr "このクリップは大きすぎるため、アーカイブからインポートできません。代わりにファイル選択を使ってください。"
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to pack."
+msgstr ""
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to package."
+msgstr ""
 
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy

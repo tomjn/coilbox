@@ -2055,12 +2055,14 @@ export function useUnitsyncArchiveTree(
     if (!enginePath || !dataDir || !archive || !key) {
       setTree(null);
       setLoadedKey(undefined);
+      setLoading(false);
       return;
     }
     const cached = archiveTreeCache.get(key);
     if (cached) {
       setTree(cached);
       setLoadedKey(key);
+      setLoading(false);
       return;
     }
     let cancelled = false;

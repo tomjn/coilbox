@@ -186,6 +186,8 @@ export function BlueprintOnMap({
     footprints: reliefRects,
     enabled: terrainOn !== false,
     selected: null,
+    watching: false,
+    reduceMotion: false,
   });
   const ground = useMemo(
     () => ({

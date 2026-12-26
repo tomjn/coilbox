@@ -63,6 +63,7 @@ export interface TerrainRelief {
 }
 
 const NONE: StepResult[] = [];
+const NO_STEPS: readonly TerrainStep[] = [];
 
 export function useTerrainRelief({
   handle,
@@ -73,14 +74,16 @@ export function useTerrainRelief({
   footprints,
   enabled,
   selected,
-  playbackStep = null,
-  reduceMotion = false,
+  watching,
+  reduceMotion,
 }: {
   handle: MapScene3D | null;
   /** The ground before any step, or null when it is not read yet. */
   source: CornerSource | null;
   /** The heights the ground's displacement texture stands for. */
   range: HeightRange;
+  /** The steps on the ground. While a build order is watched the caller passes
+   *  only the ones reached so far. */
   steps: readonly TerrainStep[];
   placement: LayoutPlacement;
   /** `layoutRects`. */
@@ -89,13 +92,11 @@ export function useTerrainRelief({
   enabled: boolean;
   /** The step to highlight, by its index in `steps`. */
   selected: number | null;
-  /**
-   * How many buildings are standing while a build order is being watched, or
-   * null. Only the steps up to that point are on the ground, and one that has
-   * just come into reach rises over a short time (issue #4794).
-   */
-  playbackStep?: number | null;
-  reduceMotion?: boolean;
+  /** Whether a build order is being watched, when a change to the steps eases
+   *  the ground to its new height (issue #4794). Required, so a caller cannot
+   *  lose it unnoticed (issue #6855). */
+  watching: boolean;
+  reduceMotion: boolean;
 }): TerrainRelief {
   const relief = useMemo(() => (source ? new Relief(source) : null), [source]);
 
@@ -108,19 +109,7 @@ export function useTerrainRelief({
     animate: boolean;
   } | null>(null);
 
-  // Which of the steps are on the ground, remembered by where each is in
-  // `steps`, so a result can be put back under the index the editor knows it by.
-  const live = useMemo(() => {
-    const kept: number[] = [];
-    if (enabled) {
-      steps.forEach((step, index) => {
-        if (playbackStep === null || step.before <= playbackStep) {
-          kept.push(index);
-        }
-      });
-    }
-    return kept;
-  }, [steps, enabled, playbackStep]);
+  const live = enabled ? steps : NO_STEPS;
 
   // Compared by what they say, so a caller that builds them afresh each render
   // does not work the ground out again each render.
@@ -136,7 +125,7 @@ export function useTerrainRelief({
   useLayoutEffect(() => {
     if (!relief) return;
     const change = relief.update(
-      live.map((index) => steps[index]),
+      live,
       latest.current.placement,
       latest.current.footprints,
     );
@@ -144,22 +133,14 @@ export function useTerrainRelief({
       relief,
       version: relief.version,
       change,
-      results: relief.results.map((r) => ({ ...r, index: live[r.index] })),
+      results: relief.results,
       metal: relief.metal,
       // Eased only once a build order is already being watched, so starting to
       // watch is not a slow fall back to bare ground.
-      animate: playbackStep !== null && wasWatching.current && !reduceMotion,
+      animate: watching && wasWatching.current && !reduceMotion,
     });
-    wasWatching.current = playbackStep !== null;
-  }, [
-    relief,
-    live,
-    steps,
-    placementKey,
-    footprintsKey,
-    playbackStep,
-    reduceMotion,
-  ]);
+    wasWatching.current = watching;
+  }, [relief, live, placementKey, footprintsKey, watching, reduceMotion]);
 
   const current = applied && applied.relief === relief ? applied : null;
 
@@ -222,16 +203,10 @@ export function useTerrainRelief({
     };
   }, [handle, worldWidth, worldHeight]);
 
-  // Nothing at all when the game's terrain switch is off (issue #4814), and
-  // while a build order is watched only the steps that have come into reach.
+  // Nothing at all when the game's terrain switch is off (issue #4814).
   const marks = useMemo(
-    () =>
-      enabled
-        ? terrainMarks(steps, placement, current?.results ?? NONE).filter(
-            (mark) => live.includes(mark.index),
-          )
-        : [],
-    [steps, placement, enabled, current, live],
+    () => terrainMarks(live, placement, current?.results ?? NONE),
+    [live, placement, current],
   );
   // Drawn after the ground it lies on, which is why `current` is a dependency.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `current` is the signal that the ground under the lines moved

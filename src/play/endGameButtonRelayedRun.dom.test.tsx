@@ -95,6 +95,7 @@ vi.mock("@/multiplayer/bindings", () => ({
   mpProbeHost: vi.fn(async () => ({ outcome: "silent" })),
   mpRelayTraffic,
   mpWatchEngine,
+  mpFollowHostedGame: vi.fn(async () => ({ following: true })),
 }));
 
 vi.mock("@/content/bindings", () => ({

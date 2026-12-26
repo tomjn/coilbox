@@ -14,6 +14,7 @@ import { contentReplayPlaybackLaunch } from "@/content/bindings";
 import { refreshContentState } from "@/content/contentState";
 import { getLocale } from "@/i18n";
 import { errorText } from "@/lib/helpers";
+import { letPlayersBackIn } from "@/multiplayer/battle/letPlayersBackIn";
 import { mpRelayTraffic } from "@/multiplayer/bindings";
 import { notify } from "@/notify/notify";
 import { setMusicSuspended } from "@/sound/music";
@@ -501,6 +502,10 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     setAbout(record?.about ?? null);
     setRelayedRunId(record?.relayed ? runId : null);
     setAdoptedRunId(runId);
+    // The old page may have gone before it could say this. A direct room's game
+    // has nothing to follow, and Rust answers that.
+    const battle = record?.about.battle;
+    if (battle?.hosted) letPlayersBackIn(battle.serverKey, runId);
     if (record) return;
     void mpRelayTraffic({})
       .then(({ relaying }) => {
