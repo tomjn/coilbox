@@ -663,15 +663,18 @@ fn write_def_files(folder: &Path, set: &TileSet, own: &Bundle) -> Result<Vec<Pat
     let mut new = Vec::new();
     let mut write = || {
         for (path, bytes) in &own.files {
-            let (parent, name) = path.split_once('/').unwrap_or_default();
-            let file = own_folder(folder, parent)?.join(name);
+            let (parents, name) = path.rsplit_once('/').unwrap_or_default();
+            let mut parents = parents.split('/');
+            let parent =
+                parents.try_fold(folder.to_path_buf(), |at, name| own_folder(&at, name))?;
+            let file = parent.join(name);
             let is_file = fs::symlink_metadata(&file).is_ok_and(|found| found.is_file());
             if let Some(theirs) = is_file.then(|| fs::read(&file).ok()).flatten() {
                 if theirs == *bytes {
                     continue;
                 }
                 // One that is not what its name says is damaged.
-                if tile_defs::is_named_for(name, &theirs) {
+                if tile_defs::is_named_for(folder, path, &theirs) {
                     return Err(clash(set, path));
                 }
             }

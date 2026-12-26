@@ -40,7 +40,7 @@ use shaded::Shades;
 
 /// What the names of the features, models and textures start with, so that none
 /// takes the place of one in the game. The floating features gadget looks for it.
-const PREFIX: &str = "ta_";
+pub(crate) const PREFIX: &str = "ta_";
 
 /// The one texture that all of a map's models share.
 const TEXTURE: &str = "ta_models.png";
@@ -64,13 +64,13 @@ const SIZES: [(u32, u32); 3] = [(4, 16), (2, 8), (1, 4)];
 const CUTS: u32 = 4;
 
 /// What lifts the floating features to the top of the water.
-const FLOATING: &str = "LuaGaia/Gadgets/coilbox_ta_floating.lua";
-const FLOATING_LUA: &str =
+pub(crate) const FLOATING: &str = "LuaGaia/Gadgets/coilbox_ta_floating.lua";
+pub(crate) const FLOATING_LUA: &str =
     include_str!("../../../lua/ta-floating/luagaia/gadgets/coilbox_ta_floating.lua");
 
 /// What burns, reclaims and plays the features made of pictures.
-const SCENERY: &str = "LuaGaia/Gadgets/coilbox_ta_scenery.lua";
-const SCENERY_LUA: &str =
+pub(crate) const SCENERY: &str = "LuaGaia/Gadgets/coilbox_ta_scenery.lua";
+pub(crate) const SCENERY_LUA: &str =
     include_str!("../../../lua/ta-scenery/luagaia/gadgets/coilbox_ta_scenery.lua");
 
 /// What draws the flames of those that burn.
@@ -78,13 +78,14 @@ const FIRE: &str = "LuaGaia/Gadgets/coilbox_ta_fire.lua";
 const FIRE_LUA: &str = include_str!("../../../lua/ta-fire/luagaia/gadgets/coilbox_ta_fire.lua");
 
 /// What lays the pictures of plants and heaps on the ground from the start of a match.
-const GROUND: &str = "LuaGaia/Gadgets/coilbox_ta_ground.lua";
-const GROUND_LUA: &str =
+pub(crate) const GROUND: &str = "LuaGaia/Gadgets/coilbox_ta_ground.lua";
+pub(crate) const GROUND_LUA: &str =
     include_str!("../../../lua/ta-ground/luagaia/gadgets/coilbox_ta_ground.lua");
 
 /// Which of a picture's models the game gets, and the folders in `objects3d/` of those
 /// that are not for every game.
-const CHOICE_LUA: &str = include_str!("../../../lua/ta-scenery/mapconfig/coilbox_ta_models.lua");
+pub(crate) const CHOICE_LUA: &str =
+    include_str!("../../../lua/ta-scenery/mapconfig/coilbox_ta_models.lua");
 const PLAIN: &str = "ta_plain";
 const LIT: &str = "ta_lit";
 const BAR: &str = "ta_bar";
@@ -1144,7 +1145,7 @@ fn put(folder: &Path, path: &str, bytes: &[u8]) -> Result<(), String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::custom_features;
     use crate::ta_fit::Fit;
@@ -1569,7 +1570,7 @@ mod tests {
 ";
 
     /// A map with an oak, a smudge and a barrier.
-    fn planted(tag: &str, models: &[&str]) -> Imported {
+    pub(crate) fn planted(tag: &str, models: &[&str]) -> Imported {
         let dir = temp_dir(tag);
         for folder in ["features", "anims", "palettes"] {
             std::fs::create_dir_all(dir.join("game").join(folder)).unwrap();
@@ -1672,7 +1673,7 @@ mod tests {
 
     /// The model that the game with only the gadget `text` in `file` gets, and whether it
     /// is told to light it by its second texture.
-    fn in_a_game(folder: &Path, name: &str, file: &str, text: &str) -> (String, bool) {
+    pub(crate) fn in_a_game(folder: &Path, name: &str, file: &str, text: &str) -> (String, bool) {
         let gadgets = folder.join("luarules/gadgets");
         std::fs::create_dir_all(&gadgets).unwrap();
         std::fs::write(gadgets.join(file), text).unwrap();

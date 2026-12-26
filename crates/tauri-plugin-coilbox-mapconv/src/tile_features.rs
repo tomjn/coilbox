@@ -11,10 +11,12 @@ use serde_json::{Map, Value};
 
 use crate::archive::archive_root;
 use crate::custom_features::{
-    definition, definitions, raw_definitions, used_by_others, Definition,
+    definition, definitions, raw_definitions, used_by_others, Definition, CHOICE,
 };
-use crate::placer::on_disk;
+use crate::placer::{self, on_disk, quoted, Placement};
 use crate::project_files;
+use crate::ta_keys::{self, by_game};
+use crate::ta_models;
 use crate::tile_defs::{
     self, Bundle, Defs, Found, MAX_MODEL_BYTES, MODELS, PICTURES, PICTURE_KINDS,
 };
@@ -29,6 +31,45 @@ const MARKER: &str = "-- Written by Coilbox for a terrain tile. The next Compile
 pub(crate) const RECORD_FILE: &str = "coilbox-tile-features.json";
 
 const DEFINITIONS: &str = "features";
+
+/// A file of coilbox's own that Total Annihilation's scenery needs beside its definition. A
+/// set never holds one.
+struct Helper {
+    path: &'static str,
+    /// It starts with [`placer::MARKER`].
+    text: &'static str,
+    /// Whether this feature needs it.
+    serves: fn(&Definition) -> bool,
+}
+
+static HELPERS: [Helper; 4] = [
+    Helper {
+        path: CHOICE,
+        text: ta_models::CHOICE_LUA,
+        serves: |def| by_game(def).is_some(),
+    },
+    Helper {
+        path: ta_models::SCENERY,
+        text: ta_models::SCENERY_LUA,
+        serves: ta_keys::has_scenery,
+    },
+    Helper {
+        path: ta_models::GROUND,
+        text: ta_models::GROUND_LUA,
+        serves: |def| def.keys.custom.contains_key(ta_keys::GROUND),
+    },
+    Helper {
+        path: ta_models::FLOATING,
+        text: ta_models::FLOATING_LUA,
+        // The gadget knows them by their names.
+        serves: |def| def.keys.floating && def.name.starts_with(ta_models::PREFIX),
+    },
+];
+
+/// Whether the engine runs the file at `path` of the map's.
+fn is_gadget(path: &str) -> bool {
+    path.starts_with("LuaGaia/")
+}
 
 /// The features on a map.
 #[derive(Debug, Clone, Deserialize)]
@@ -48,7 +89,7 @@ struct Record {
 
 /// Whether [`write`] can have written a file at `path`.
 fn is_ours(path: &str) -> bool {
-    let Some((folder, name)) = path.split_once('/') else {
+    let Some((folder, name)) = path.rsplit_once('/') else {
         return false;
     };
     let Some((stem, kind)) = name.rsplit_once('.') else {
@@ -56,12 +97,18 @@ fn is_ours(path: &str) -> bool {
     };
     let kinds: &[&str] = match folder {
         DEFINITIONS => &["lua"],
-        MODELS => &["s3o"],
         PICTURES => &PICTURE_KINDS,
+        _ if model_folders().any(|one| one == folder) => &["s3o"],
         _ => return false,
     };
     let letter = |c: char| c.is_ascii_alphanumeric() || c == '_';
     kinds.contains(&kind) && stem.chars().all(letter) && tile_defs::has_hash(stem)
+}
+
+/// The folders in the map that models are written to, the one with the others in it last.
+fn model_folders() -> impl Iterator<Item = String> {
+    let folders = ta_keys::FOLDERS.iter().rev();
+    folders.map(|one| format!("{MODELS}/{one}").trim_end_matches('/').to_string())
 }
 
 /// The definitions in each of the project's copies of a set, by its id: all of them as they
@@ -182,12 +229,15 @@ pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
     coilbox_portable::refuse_read_only(root)?;
 
     let mut wanted: BTreeMap<String, Vec<u8>> = BTreeMap::new();
+    let mut placed_defs = Vec::new();
     for (.., bundle) in sets {
         for (name, def) in bundle.defs {
             if authors.iter().any(|own| own.name == name) {
                 continue;
             }
-            let lua = definition_lua(&name, def.keys).into_bytes();
+            let seen = definition(&name, &Value::Object(def.keys.clone()), false, "");
+            let lua = definition_lua(&name, def.keys, by_game(&seen)).into_bytes();
+            placed_defs.push(seen);
             let files = def.files.into_iter().map(|path| {
                 let bytes = bundle.files[&path].clone();
                 (path, bytes)
@@ -234,8 +284,36 @@ pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
         }
     }
 
+    let serves = |helper: &Helper, defs: &[Definition]| defs.iter().any(helper.serves);
+    let mut helpers = Vec::new();
+    let mut old_helpers = Vec::new();
+    for helper in &HELPERS {
+        let was = last.files.get(helper.path);
+        if serves(helper, &placed_defs) {
+            helpers.push(helper);
+            // One that was there before, as an import's is, does not go with the tile.
+            let missing = on_disk(root, helper.path).symlink_metadata().is_err();
+            if missing || was.is_some() {
+                files.insert(helper.path.to_string(), hash(helper.text.as_bytes()));
+            }
+        } else if let Some(was) = was {
+            if authors.iter().any(|def| (helper.serves)(def)) {
+                files.insert(helper.path.to_string(), was.clone());
+            } else {
+                old_helpers.push(helper);
+            }
+        }
+    }
+
     for path in &old {
         project_files::remove(root, &on_disk(root, path))?;
+    }
+    let mut placement = Placement::default();
+    for helper in &old_helpers {
+        placer::remove_ours(root, helper.path, &mut placement)?;
+    }
+    if placement.removed.iter().any(|path| is_gadget(path)) {
+        placer::clear_handlers(root, &mut placement)?;
     }
     // Before the files, so that a compile that fails here leaves none that is not in it.
     if !files.is_empty() {
@@ -244,21 +322,48 @@ pub fn write(root: &Path, placed: Option<&Placed>) -> Result<(), String> {
     } else if record_path.symlink_metadata().is_ok() {
         project_files::remove(root, &record_path)?;
     }
+    for helper in &helpers {
+        placer::write_ours(root, helper.path, helper.text, &mut placement)?;
+    }
+    if helpers.iter().any(|helper| is_gadget(helper.path)) {
+        placer::write_handlers(root)?;
+    }
     for (target, bytes) in new {
         project_files::write(root, &target, bytes)?;
     }
-    if !old.is_empty() {
-        for folder in [DEFINITIONS, MODELS, PICTURES] {
-            project_files::remove_empty_folder(root, &on_disk(root, folder));
+    if !old.is_empty() || !old_helpers.is_empty() {
+        let folders = [
+            DEFINITIONS,
+            PICTURES,
+            "mapconfig",
+            "LuaGaia/Gadgets",
+            "LuaGaia",
+        ];
+        for folder in model_folders().chain(folders.map(String::from)) {
+            project_files::remove_empty_folder(root, &on_disk(root, &folder));
         }
     }
     Ok(())
 }
 
-fn definition_lua(name: &str, keys: Map<String, Value>) -> String {
+/// The file of the definition called `name`. The map chooses the folder of its model when it
+/// has one `by_game`, as in what an import writes.
+fn definition_lua(name: &str, keys: Map<String, Value>, by_game: Option<&str>) -> String {
     let file = Map::from_iter([(name.to_string(), Value::Object(keys))]);
     let table = tile_defs::lua(&Value::Object(file), 0);
-    format!("{MARKER}\nreturn {table}\n")
+    let Some(kind) = by_game else {
+        return format!("{MARKER}\nreturn {table}\n");
+    };
+    let (name, choice) = (quoted(name), quoted(CHOICE));
+    format!(
+        "{MARKER}\n\
+         local defs = {table}\n\
+         local def = defs[{name}]\n\
+         local choice = VFS.Include({choice})\n\
+         def.object = choice.{kind} .. def.object\n\
+         def.customparams.cuspbr = choice.cuspbr\n\
+         return defs\n"
+    )
 }
 
 #[cfg(test)]
