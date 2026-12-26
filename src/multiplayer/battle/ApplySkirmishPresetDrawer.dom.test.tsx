@@ -98,6 +98,7 @@ afterEach(() => {
 
 const _idleDelivery = (): TweakDelivery => ({
   progress: null,
+  origin: null,
   running: false,
   start: vi.fn(async () => null),
   cancel: vi.fn(),
