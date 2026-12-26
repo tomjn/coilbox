@@ -142,6 +142,16 @@ describe("buildCompoundHolder", () => {
     }
   });
 
+  it("fits the whole module to its tile, about the middle", () => {
+    const holder = holderFor(
+      compound([{ name: "left" }, { name: "right", position: [8, 0, 0] }]),
+    );
+    holder.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(holder);
+    expect(box.getSize(new THREE.Vector3()).x).toBeCloseTo(100);
+    expect(box.getCenter(new THREE.Vector3()).x).toBeCloseTo(0);
+  });
+
   it("asks for each piece's geometry by the piece, so a lifted mesh draws too", () => {
     // A piece lifted from a game (#3262) has a mesh and no part.
     const project = compound([

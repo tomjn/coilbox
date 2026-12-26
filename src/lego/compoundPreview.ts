@@ -47,6 +47,8 @@ export function buildCompoundHolder(
     group.userData.pieceId = piece.id;
     group.matrixAutoUpdate = false;
     group.matrix.copy(worldMatrix(compound, piece.id));
+    // Without this three.js leaves the matrix out when the box is measured.
+    group.matrixWorldNeedsUpdate = true;
     assembly.add(group);
 
     const geometry = geometryFor(piece);
