@@ -119,8 +119,9 @@ msgid "\"{baseId}\" states a unit of {baseUnit}, which is not a positive number.
 msgstr "\"{baseId}\" の単位は {baseUnit} ですが、正の数ではありません。代わりに {fallback} を単位にします。"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "\"{copyName}\" had nothing this folder can use, so nothing changed."
-msgstr ""
+msgstr "「{copyName}」にはこのフォルダーで使えるものがなかったため、何も変更していません。"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
@@ -437,8 +438,9 @@ msgstr "「{trimmed}」はシングルプレイ → プリセットから再プ�
 
 #. placeholder {0}: percent(f.idleFactory.share)
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "({0} of factory time)"
-msgstr ""
+msgstr "（工場の全時間の {0}）"
 
 #: src/downloads/downloadNotify.ts
 #, fuzzy
@@ -461,8 +463,9 @@ msgid "({totalCount})"
 msgstr "（{totalCount}）"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "({unpriced} of unknown cost)"
-msgstr ""
+msgstr "（{unpriced} 体はコスト不明）"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -744,8 +747,9 @@ msgstr ""
 
 #. placeholder {0}: analysed.unpriced
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
-msgstr ""
+msgstr "{0, plural, other {破壊されたユニット # 体は、このユニット一覧にメタルコストがないため数えていません。}}"
 
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
@@ -755,8 +759,9 @@ msgstr "{0, plural, other {# 件の重複}}"
 
 #. placeholder {0}: counts.engines
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "{0, plural, one {# engine} other {# engines}}"
-msgstr ""
+msgstr "{0, plural, other {# 個のエンジン}}"
 
 #. placeholder {0}: rows.length
 #: src/content/pages/components/ReplayEventList.tsx
@@ -826,8 +831,9 @@ msgstr "{0, plural, other {# 個のファイルが 2 階層以上深い場所に
 
 #. placeholder {0}: c.files
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# file} other {# files}}"
-msgstr ""
+msgstr "{0, plural, other {# 個のファイル}}"
 
 #. placeholder {0}: finished.unknown
 #: src/content/pages/components/ReplayEventLayers.tsx
@@ -899,8 +905,9 @@ msgstr ""
 
 #. placeholder {0}: tally.count
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "{0, plural, one {# kill} other {# kills}}"
-msgstr ""
+msgstr "{0, plural, other {撃破 # 体}}"
 
 #. placeholder {0}: errors.length
 #: src/mapconv/pages/CompilePage.tsx
@@ -915,8 +922,9 @@ msgstr "{0, plural, other {不明なリンクアイコン # 個}}"
 
 #. placeholder {0}: usage.sets
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# list} other {# lists}}"
-msgstr ""
+msgstr "{0, plural, other {# 件の一覧}}"
 
 #. placeholder {0}: -streak
 #: src/content/pages/StatsPage.tsx
@@ -926,8 +934,9 @@ msgstr "{0, plural, other {# 敗}}"
 
 #. placeholder {0}: counts.maps
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "{0, plural, one {# map} other {# maps}}"
-msgstr ""
+msgstr "{0, plural, other {# 個のマップ}}"
 
 #. placeholder {0}: lost.groundMarks
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -1055,8 +1064,9 @@ msgstr "{0, plural, other {孤立した blob # 個}}"
 
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "{0, plural, one {# package} other {# packages}}"
-msgstr ""
+msgstr "{0, plural, other {# 個のパッケージ}}"
 
 #. placeholder {0}: metal.closeCount
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -1733,8 +1743,9 @@ msgstr "{0} {resourceName}"
 
 #. placeholder {0}: hub.title
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "{0} art"
-msgstr ""
+msgstr "{0} のアート"
 
 #. placeholder {0}: found.unnamed
 #: src/content/pages/components/PlayerNamedStarts.tsx
@@ -1803,8 +1814,9 @@ msgstr ""
 
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
+#, fuzzy
 msgid "{0} on the hub"
-msgstr ""
+msgstr "ハブの {0}"
 
 #. placeholder {0}: formatRate(value)
 #: src/content/pages/components/PlayerMatchFigures.tsx
@@ -1863,8 +1875,9 @@ msgstr "{0} 独自のウィジェット"
 
 #. placeholder {0}: parts[i]
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "{0}%"
-msgstr ""
+msgstr "{0}%"
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -1984,8 +1997,9 @@ msgid "{aiWins} won"
 msgstr "{aiWins} 勝"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "{alive} alive, {building} being built, {lost} lost"
-msgstr ""
+msgstr "生存 {alive}、建設中 {building}、損失 {lost}"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
@@ -2670,12 +2684,14 @@ msgid "{count, plural, one {# objective} other {# objectives}}"
 msgstr "{count, plural, other {# 個の目標}}"
 
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "{count, plural, one {# order in one spot in this window} other {# orders in one spot in this window}}"
-msgstr ""
+msgstr "{count, plural, other {この時間帯に 1 か所で # 件の命令}}"
 
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "{count, plural, one {# order in one spot} other {# orders in one spot}}"
-msgstr ""
+msgstr "{count, plural, other {1 か所で # 件の命令}}"
 
 #: src/lego/unitCheck.ts
 #, fuzzy
@@ -2934,8 +2950,9 @@ msgid "{currentName} (not installed)"
 msgstr "{currentName}（未インストール）"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "{damage} damage"
-msgstr ""
+msgstr "ダメージ {damage}"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -3342,8 +3359,9 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "{who} からの {file} がチェックサムと一致しませんでした"
 
 #: src/content/caches.ts
+#, fuzzy
 msgid "{fileCount, plural, one {Can clear # file ({size}).} other {Can clear # files ({size}).}}"
-msgstr ""
+msgstr "{fileCount, plural, other {# 個のファイルを消去できます（{size}）。}}"
 
 #: src/content/caches.ts
 #, fuzzy
@@ -3566,12 +3584,14 @@ msgid "{game} is not installed, so the units cannot be named. Each order shows t
 msgstr "{game} がインストールされていないため、ユニットに名前を付けられません。各命令にはリプレイが記録したユニット定義の ID を表示しています。"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
+#, fuzzy
 msgid "{game} is not installed. Unit names come from the list this replay carries, which holds no costs."
-msgstr ""
+msgstr "{game} がインストールされていません。ユニット名はこのリプレイに含まれる一覧から取得していますが、その一覧にコストはありません。"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
+#, fuzzy
 msgid "{game} is not installed. Unit names come from the list this replay carries. Costs come from {otherName}, a different build, and may be wrong."
-msgstr ""
+msgstr "{game} がインストールされていません。ユニット名はこのリプレイに含まれる一覧から取得しています。コストは別のビルドの {otherName} から取得しており、誤っている可能性があります。"
 
 #: src/campaign/missionNeeds.ts
 #, fuzzy
@@ -4246,8 +4266,9 @@ msgid "{keys}: nothing bound"
 msgstr "{keys}：割り当てなし"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "{killCount}, {killedMetal} metal destroyed"
-msgstr ""
+msgstr "{killCount}、メタル {killedMetal} を破壊"
 
 #: src/container/names.ts
 #, fuzzy
@@ -4361,8 +4382,9 @@ msgstr "{label} の音量"
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "{label} was not sent"
-msgstr ""
+msgstr "{label} は送信されませんでした"
 
 #: src/hub/manualSend/run.ts
 #, fuzzy
@@ -4586,8 +4608,9 @@ msgid "{list}, because the substitutes cover different ground."
 msgstr "{list}（代わりのユニットの占有範囲が異なるため）。"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "{lists} for {replays}"
-msgstr ""
+msgstr "{replays}用に{lists}"
 
 #: src/multiplayer/battle/BattleGameCard.tsx
 #, fuzzy
@@ -4630,8 +4653,9 @@ msgid "{ly} ly"
 msgstr ""
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "{m} metal, {e} energy"
-msgstr ""
+msgstr "メタル {m}、エネルギー {e}"
 
 #: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE} asks for automatic regions, but they have not been painted. Coilbox paints them when it saves the map."
@@ -5255,12 +5279,14 @@ msgid "{metal} metal"
 msgstr "メタル {metal}"
 
 #: src/content/replayEventLayers.ts
+#, fuzzy
 msgid "{metal} metal of units lost in one spot"
-msgstr ""
+msgstr "1 か所で失ったユニットのメタル {metal}"
 
 #: src/content/replayEventLayers.ts
+#, fuzzy
 msgid "{metal} metal of units lost in one spot in this window"
-msgstr ""
+msgstr "この時間帯に 1 か所で失ったユニットのメタル {metal}"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy
@@ -5627,8 +5653,9 @@ msgid "{n, plural, one {# game} other {# games}}"
 msgstr "{n, plural, other {# 試合}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "{n, plural, one {# key moment from {when}} other {# key moments from {when}}}"
-msgstr ""
+msgstr "{n, plural, other {{when} からの重要な場面 # 件}}"
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -5733,8 +5760,9 @@ msgid "{name} (from {fromName}) (locked)"
 msgstr "{name}（{fromName} から）（ロック中）"
 
 #: src/content/engineDownloadRequest.ts
+#, fuzzy
 msgid "{name} (hub test build)"
-msgstr ""
+msgstr "{name}（ハブのテストビルド）"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
@@ -5970,8 +5998,9 @@ msgid "{name}, {shapeSize}"
 msgstr "{name}、{shapeSize}"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "{name}, {whose}"
-msgstr ""
+msgstr "{name}、{whose}"
 
 #. placeholder {0}: selected.corner + 1
 #: src/mapconv/pages/components/BoxToolPanel.tsx
@@ -6469,8 +6498,9 @@ msgid "{path} is not part of a Spring data directory, so nothing reads it. The f
 msgstr "{path} は Spring のデータディレクトリの一部ではないため、何も読み込みません。このフォルダーには engine/、games/、maps/、packages/、pool/ が入ります。"
 
 #: src/content/useFoundFolderNotices.ts
+#, fuzzy
 msgid "{path} is read only, so Coilbox will not change it."
-msgstr ""
+msgstr "{path} は読み取り専用のため、Coilbox は変更しません。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -6493,28 +6523,34 @@ msgid "{pathName} · point {pointNumber}"
 msgstr "{pathName} · ポイント {pointNumber}"
 
 #: src/content/replayEventLayers.ts
+#, fuzzy
 msgid "{peak, plural, one {# death in one spot in this window} other {# deaths in one spot in this window}}"
-msgstr ""
+msgstr "{peak, plural, other {この時間帯に 1 か所で # 体の損失}}"
 
 #: src/content/replayEventLayers.ts
+#, fuzzy
 msgid "{peak, plural, one {# death in one spot} other {# deaths in one spot}}"
-msgstr ""
+msgstr "{peak, plural, other {1 か所で # 体の損失}}"
 
 #: src/content/replayDamage.ts
+#, fuzzy
 msgid "{peak} damage landed in one spot"
-msgstr ""
+msgstr "1 か所で受けたダメージ {peak}"
 
 #: src/content/replayDamage.ts
+#, fuzzy
 msgid "{peak} damage landed in one spot in this window"
-msgstr ""
+msgstr "この時間帯に 1 か所で受けたダメージ {peak}"
 
 #: src/content/replayDamage.ts
+#, fuzzy
 msgid "{peak} damage was dealt from one spot"
-msgstr ""
+msgstr "1 か所から与えたダメージ {peak}"
 
 #: src/content/replayDamage.ts
+#, fuzzy
 msgid "{peak} damage was dealt from one spot in this window"
-msgstr ""
+msgstr "この時間帯に 1 か所から与えたダメージ {peak}"
 
 #: src/workshop/pages/components/InPlaceWrite.tsx
 #, fuzzy
@@ -6854,8 +6890,9 @@ msgid "{rate} a minute"
 msgstr "1 分あたり {rate}"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "{ratio} metal destroyed for each metal spent"
-msgstr ""
+msgstr "使ったメタル 1 あたり {ratio} メタルを破壊"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -6961,8 +6998,9 @@ msgid "{replacedCount, plural, one {replaced # blueprint} other {replaced # blue
 msgstr "{replacedCount, plural, other {# 個の設計図を置き換え}}"
 
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
+#, fuzzy
 msgid "{replayCount, plural, one {Pick a filter. This folder has # replay.} other {Pick a filter. This folder has # replays.}}"
-msgstr ""
+msgstr "{replayCount, plural, other {フィルターを選択してください。このフォルダーには # 件のリプレイがあります。}}"
 
 #: src/downloads/downloadGame.ts
 #, fuzzy
@@ -7321,8 +7359,9 @@ msgid "{side} by {side}"
 msgstr "{side} × {side}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "{side} gained {points} points of army value share"
-msgstr ""
+msgstr "{side} の軍の価値の割合が {points} ポイント上昇"
 
 #: src/blueprint/pages/components/ArrivingBlueprint.tsx
 #, fuzzy
@@ -7567,8 +7606,9 @@ msgid "{still, plural, one {# did not move in this window and shows as a dot alo
 msgstr "{still, plural, other {# 体はこの時間帯に移動せず、点だけで表示されています。}}"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "{stockpile} in its stockpile"
-msgstr ""
+msgstr "ストック {stockpile}"
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -8375,8 +8415,9 @@ msgid "{units} · {orders}"
 msgstr "{units} · {orders}"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "{units}, {value} metal"
-msgstr ""
+msgstr "{units}、メタル {value}"
 
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
@@ -8557,8 +8598,9 @@ msgid "{used} is already used to: {name}"
 msgstr "{used} はすでに次に使われています: {name}"
 
 #: src/content/pages/components/ReplayTracksStorage.tsx
+#, fuzzy
 msgid "{usedSize} used of {limitSize}, {trackCount}"
-msgstr ""
+msgstr "{limitSize} 中 {usedSize} を使用、{trackCount}"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #: src/multiplayer/chatLogNames.ts
@@ -9030,8 +9072,9 @@ msgid "{worldWidth} × {worldHeight} elmos"
 msgstr "{worldWidth} × {worldHeight} elmo"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "{wrecks}, {wreckMetal} metal"
-msgstr ""
+msgstr "{wrecks}、メタル {wreckMetal}"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -9456,8 +9499,9 @@ msgid "0 to 1. At 0, the unit misjudges target speed by up to double or half. At
 msgstr "0 から 1。0 では目標の速度を最大 2 倍または半分に見誤ります。1 では速度を完全に予測します。leadLimit で偏差の上限をかけることもできます。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "0 uses your desktop resolution."
-msgstr ""
+msgstr "0 にすると、デスクトップの解像度を使います。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -9489,8 +9533,9 @@ msgid "1 to 2 hours"
 msgstr "1 から 2 時間"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "16 samples"
-msgstr ""
+msgstr "16 サンプル"
 
 #: src/content/libraryMaps.ts
 #: src/content/mapAggregate.ts
@@ -9509,8 +9554,9 @@ msgid "2 — Fast (compare last N tiles)"
 msgstr "2 — 高速（直近 N タイルと比較）"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "2 samples"
-msgstr ""
+msgstr "2 サンプル"
 
 #: src/mapconv/compression.ts
 #, fuzzy
@@ -9556,8 +9602,9 @@ msgid "4 numbers"
 msgstr ""
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "4 samples"
-msgstr ""
+msgstr "4 サンプル"
 
 #: src/startbox/presets.ts
 #, fuzzy
@@ -9585,8 +9632,9 @@ msgid "65536 COB angle units is a full turn. Only used when turret is off."
 msgstr "COB の角度単位で 65536 が 1 回転です。turret がオフのときだけ使います。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "8 samples"
-msgstr ""
+msgstr "8 サンプル"
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -9645,8 +9693,9 @@ msgid "A BeamLaser plays it once per sim frame."
 msgstr "BeamLaser はシミュレーションフレームごとに 1 回再生します。"
 
 #: src/content/pages/components/UnitListNotes.tsx
+#, fuzzy
 msgid "A Beyond All Reason replay also carries the names of its units. Its build orders are named from those when its version is not installed and no list was kept. They hold no costs."
-msgstr ""
+msgstr "Beyond All Reason のリプレイには、ユニットの名前も含まれています。そのバージョンがインストールされておらず、一覧も保存されていない場合、ビルドオーダーの名前はそこから取得します。コストは含まれていません。"
 
 #: src/hub/pages/components/MapPicturesControl.tsx
 #, fuzzy
@@ -9769,8 +9818,9 @@ msgid "A clip is copied into this scenario, so the author's own file can move af
 msgstr "クリップはこのシナリオにコピーされるため、作者のファイルは後で移動しても構いません。どちらもエクスポートに含まれ、起動時にはコンパイルしたミッションの隣に書き出され、エンジンが名前で読み込みます。"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "A cloaked unit is part see-through with a dashed ring. A unit inside a transport is not drawn, and the transport has the number it carries above its left side. Where a unit is large enough on screen, a violet diamond beside it means it is stunned, a yellow number is a silo's stockpile, and coloured dots under it are states the game records, named in the key. The States switch turns these off."
-msgstr ""
+msgstr "クローク中のユニットは半透明で、破線の輪が付きます。輸送ユニットの中のユニットは描画せず、輸送ユニットの左上に運んでいる数を表示します。画面上でユニットが十分に大きいとき、横の紫のひし形はスタン中、黄色の数字はサイロのストック数、下の色付きの点はゲームが記録する状態を表します。状態の名前は凡例にあります。これらは「状態」スイッチでオフにできます。"
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -9813,8 +9863,9 @@ msgid "A construction unit reaching one way, stopping, then reaching the other, 
 msgstr "建設ユニットが一方に腕を伸ばして止まり、反対側に伸ばします。建設対象もあります。ナノレーザーが照準するため、角度を含むのはこれです。"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "A copy called \"{trimmed}\" already exists. Replace it?"
-msgstr ""
+msgstr "「{trimmed}」というコピーはすでにあります。置き換えますか？"
 
 #: src/deeplink/replayFiles.ts
 #, fuzzy
@@ -9822,8 +9873,9 @@ msgid "A copy goes in {destDir}."
 msgstr "{destDir} にコピーします。"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "A copy holds this content folder's <0>springsettings.cfg</0>, <1>LuaUI/Config</1> and <2>uikeys.txt</2>, including the ones inside each engine folder. Restoring one puts all of them back."
-msgstr ""
+msgstr "コピーには、このコンテンツフォルダーの <0>springsettings.cfg</0>、<1>LuaUI/Config</1>、<2>uikeys.txt</2> が、各エンジンフォルダー内のものも含めて入ります。復元すると、すべて元に戻ります。"
 
 #: src/workshop/pages/components/CloneInPlaceNotice.tsx
 #, fuzzy
@@ -9960,8 +10012,9 @@ msgid "A factory opening its yard and waiting for its own script to be ready bef
 msgstr "工場がヤードを開き、自身のスクリプトの準備ができるのを待ってから建設します。建設ユニットとは別のコールインの組み合わせです。"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "a feature"
-msgstr ""
+msgstr "マップオブジェクト"
 
 #: src/blueprint/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -10462,8 +10515,9 @@ msgid "A player's first unit has to be made for them at the start, not given to 
 msgstr "プレイヤーの最初のユニットは、開始時に譲渡されるのではなく生成された場合にだけ、開始時のユニットとして数えます。"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "A portable folder is saved relative to the app, so it moves with a portable install. It must be inside the app folder."
-msgstr ""
+msgstr "ポータブルなフォルダーはアプリからの相対パスで保存されるため、ポータブル版と一緒に移動します。アプリのフォルダー内にある必要があります。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -10491,8 +10545,9 @@ msgid "A project is one game's edits under a name, saved as you work and exporta
 msgstr "プロジェクトは 1 つのゲームの編集に名前を付けたもので、作業しながら保存され、他の人が開けるファイルとしてエクスポートできます。開くと、そのゲームのユニットのコスト、搭載物、能力を変更できます。"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "a projectile"
-msgstr ""
+msgstr "弾"
 
 #: src/placement/SurfaceBars.tsx
 #, fuzzy
@@ -10545,8 +10600,9 @@ msgid "A remix has no analysis of its own. Analyse the original match."
 msgstr "リミックスには独自の分析がありません。元の試合を分析してください。"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "A remixed replay cannot be sent to the hub."
-msgstr ""
+msgstr "リミックスしたリプレイはハブに送信できません。"
 
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -10574,8 +10630,9 @@ msgid "A reroll replaces it"
 msgstr "リロールで置き換えられます"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "A rescan also checks Steam's install folders for Zero-K."
-msgstr ""
+msgstr "再スキャンでは、Steam のインストールフォルダーで Zero-K も探します。"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -10823,8 +10880,9 @@ msgid "A unit is already called {name} or {unitName}. Choose another roster name
 msgstr "すでに {name} または {unitName} というユニットがあります。別のロスター名を選んでください。"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "A unit list lets a replay name its units after its game is updated or removed. One is kept the first time a replay's build orders are read, or when a replay is analysed."
-msgstr ""
+msgstr "ユニット一覧があると、ゲームが更新または削除された後も、リプレイのユニットの名前を表示できます。リプレイのビルドオーダーを最初に読み込んだときか、リプレイを分析したときに保存されます。"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
@@ -11018,8 +11076,9 @@ msgstr "放棄しています…"
 
 #. placeholder {0}: s.label
 #: src/content/pages/components/EngineSettingField.tsx
+#, fuzzy
 msgid "About {0}"
-msgstr ""
+msgstr "{0} について"
 
 #: src/multiplayer/relayPing.ts
 #, fuzzy
@@ -11047,8 +11106,9 @@ msgid "About ambient effects"
 msgstr "環境エフェクトについて"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "About backing up before restoring"
-msgstr ""
+msgstr "復元前のバックアップについて"
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -11061,8 +11121,9 @@ msgid "About bench mode"
 msgstr "ベンチモードについて"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "About caches"
-msgstr ""
+msgstr "キャッシュについて"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -11094,8 +11155,9 @@ msgid "About creating a profile"
 msgstr "プロファイルの作成について"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "About deleting replays"
-msgstr ""
+msgstr "リプレイの削除について"
 
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -11118,8 +11180,9 @@ msgid "About empty pieces"
 msgstr "空のピースについて"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "About fetching download lists"
-msgstr ""
+msgstr "ダウンロード一覧の取得について"
 
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "About fitting the map"
@@ -11171,8 +11234,9 @@ msgid "About interface size"
 msgstr "インターフェースのサイズについて"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
+#, fuzzy
 msgid "About keys with more than one action"
-msgstr ""
+msgstr "複数のアクションがあるキーについて"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -11185,8 +11249,9 @@ msgid "About logging back in on startup"
 msgstr "起動時の再ログインについて"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "About looking for Zero-K"
-msgstr ""
+msgstr "Zero-K の検索について"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -11209,8 +11274,9 @@ msgid "About performance mode"
 msgstr "パフォーマンスモードについて"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "About portable folders"
-msgstr ""
+msgstr "ポータブルなフォルダーについて"
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -11247,8 +11313,9 @@ msgid "About replay tracks"
 msgstr "リプレイのトラックについて"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "About replay unit lists"
-msgstr ""
+msgstr "リプレイのユニット一覧について"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -11271,16 +11338,19 @@ msgid "About run defaults"
 msgstr "実行のデフォルトについて"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "About saved copies"
-msgstr ""
+msgstr "保存したコピーについて"
 
 #: src/content/pages/components/KeymapsPanel.tsx
+#, fuzzy
 msgid "About saved keymaps"
-msgstr ""
+msgstr "保存済みのキーマップについて"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "About scanning on startup"
-msgstr ""
+msgstr "起動時のスキャンについて"
 
 #: src/hub/pages/components/AssetUploadControl.tsx
 #, fuzzy
@@ -11630,8 +11700,9 @@ msgid "Action settings"
 msgstr "アクションの設定"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
+#, fuzzy
 msgid "Action to add"
-msgstr ""
+msgstr "追加するアクション"
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #: src/downloads/pages/ActivityPage.tsx
@@ -11739,8 +11810,9 @@ msgid "Actors"
 msgstr "アクター"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Adaptive"
-msgstr ""
+msgstr "適応型"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/content/pages/components/KeyBindingEditor.tsx
@@ -11829,8 +11901,9 @@ msgid "Add a login"
 msgstr "ログイン情報を追加"
 
 #: src/content/pages/components/ReplayUserStateSection.tsx
+#, fuzzy
 msgid "Add a note…"
-msgstr ""
+msgstr "メモを追加…"
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -11938,8 +12011,9 @@ msgid "Add anyway"
 msgstr "それでも追加"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "Add as portable"
-msgstr ""
+msgstr "ポータブルとして追加"
 
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 msgid "Add box"
@@ -12010,8 +12084,9 @@ msgid "Add from a folder"
 msgstr "フォルダーから追加"
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
+#, fuzzy
 msgid "Add from address"
-msgstr ""
+msgstr "アドレスから追加"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
@@ -12179,8 +12254,9 @@ msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
 #: src/content/pages/ReplaysPage.tsx
+#, fuzzy
 msgid "Add to favourites"
-msgstr ""
+msgstr "お気に入りに追加"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
@@ -12324,12 +12400,14 @@ msgid "Added to the team's storage cap while the unit is alive."
 msgstr "ユニットが生存している間、チームの貯蔵上限に加算されます。"
 
 #: src/content/useFoundFolderNotices.ts
+#, fuzzy
 msgid "Added your Beyond All Reason folder"
-msgstr ""
+msgstr "Beyond All Reason のフォルダーを追加しました"
 
 #: src/content/useFoundFolderNotices.ts
+#, fuzzy
 msgid "Added your Zero-K folder"
-msgstr ""
+msgstr "Zero-K のフォルダーを追加しました"
 
 #: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
@@ -12416,8 +12494,9 @@ msgid "Advanced"
 msgstr "詳細"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Advanced map shading"
-msgstr ""
+msgstr "高度なマップシェーディング"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -12426,8 +12505,9 @@ msgstr "詳細オプション"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/replayEntries.ts
+#, fuzzy
 msgid "Advantage"
-msgstr ""
+msgstr "優勢度"
 
 #: src/direct/HostRoomForm.tsx
 #, fuzzy
@@ -12512,8 +12592,9 @@ msgid "Aiming and firing while driving"
 msgstr "走行中の照準と射撃"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Aiming at"
-msgstr ""
+msgstr "狙っている相手"
 
 #: src/lego/scriptPlayback.ts
 #, fuzzy
@@ -12601,12 +12682,14 @@ msgid "Align {axisName} middle. A piece with no shape lines up by its origin."
 msgstr "{axisName} を中央で揃えます。形状のないピースは原点で揃います。"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "alive"
-msgstr ""
+msgstr "生存"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Alive for {lived}"
-msgstr ""
+msgstr "生存時間 {lived}"
 
 #: src/content/libraryGames.ts
 #: src/content/libraryMaps.ts
@@ -12625,8 +12708,9 @@ msgid "All"
 msgstr "すべて"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "All bindings"
-msgstr ""
+msgstr "すべての割り当て"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -13306,12 +13390,14 @@ msgid "Analysis and recording"
 msgstr "分析と記録"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Analysis not sent"
-msgstr ""
+msgstr "分析は未送信"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Analysis on the hub"
-msgstr ""
+msgstr "分析はハブにあり"
 
 #: src/content/AnalysisQueueBadge.tsx
 #, fuzzy
@@ -13319,8 +13405,9 @@ msgid "Analysis paused"
 msgstr "分析を一時停止中"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Analysis refused"
-msgstr ""
+msgstr "分析は拒否されました"
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -13495,8 +13582,9 @@ msgid "Anti-air"
 msgstr "対空"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Anti-aliasing"
-msgstr ""
+msgstr "アンチエイリアス"
 
 #: src/multiplayer/admin/ChannelsSection.tsx
 #, fuzzy
@@ -13677,8 +13765,9 @@ msgid "Appearance"
 msgstr "外観"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Appears at {appears}."
-msgstr ""
+msgstr "{appears} に登場します。"
 
 #: src/play/PresetTweaksView.tsx
 #, fuzzy
@@ -13845,8 +13934,9 @@ msgid "Area"
 msgstr "エリア"
 
 #: src/content/pages/components/ReplayBattleArea.tsx
+#, fuzzy
 msgid "Area of battle {number}"
-msgstr ""
+msgstr "戦闘 {number} の範囲"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -13884,12 +13974,14 @@ msgstr "開始時に有効"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayPanel.tsx
+#, fuzzy
 msgid "Armies"
-msgstr ""
+msgstr "軍"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "Armies at {time}"
-msgstr ""
+msgstr "{time} の軍"
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -13934,13 +14026,15 @@ msgstr "トリガーを有効にし、条件を再び確認させます。"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#, fuzzy
 msgid "Army"
-msgstr ""
+msgstr "軍"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Army value"
-msgstr ""
+msgstr "軍の価値"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -14092,8 +14186,9 @@ msgstr ""
 
 #: src/content/pages/components/HubTrackOffer.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Asking the hub…"
-msgstr ""
+msgstr "ハブに問い合わせ中…"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy
@@ -14347,8 +14442,9 @@ msgid "Automatic"
 msgstr "自動"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Automatic backup"
-msgstr ""
+msgstr "自動バックアップ"
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 #, fuzzy
@@ -14405,8 +14501,9 @@ msgid "Avoids firing through neutral units"
 msgstr "中立ユニット越しの射撃を避ける"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "awards"
-msgstr ""
+msgstr "勲章"
 
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -14632,8 +14729,9 @@ msgid "Back to where it started"
 msgstr "開始した場所に戻る"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Back up before restoring"
-msgstr ""
+msgstr "復元前にバックアップ"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -14842,8 +14940,9 @@ msgid "Barrel lift"
 msgstr "砲身の上昇"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Bars"
-msgstr ""
+msgstr "バー"
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -14892,8 +14991,9 @@ msgid "Bases"
 msgstr "ベース"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Basic"
-msgstr ""
+msgstr "基本"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #, fuzzy
@@ -14944,16 +15044,19 @@ msgstr "{name} の試合 {linkBattle} はもう開いていません。"
 
 #: src/content/pages/components/ReplayBattleArea.tsx
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "Battle {number}"
-msgstr ""
+msgstr "戦闘 {number}"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Battle {number} at {at}"
-msgstr ""
+msgstr "{at} の戦闘 {number}"
 
 #: src/content/pages/components/ReplayBattlesLane.tsx
+#, fuzzy
 msgid "Battle {number}, {from} to {to}"
-msgstr ""
+msgstr "戦闘 {number}、{from} から {to}"
 
 #: src/multiplayer/battles/SavedSearchSettings.tsx
 #, fuzzy
@@ -15014,8 +15117,9 @@ msgid "Battle room"
 msgstr "ルーム"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Battle volume"
-msgstr ""
+msgstr "戦闘の音量"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #: src/conquest/pages/GalaxyPage.tsx
@@ -15225,12 +15329,14 @@ msgid "Behind the unit"
 msgstr "ユニットの後ろ"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "being built"
-msgstr ""
+msgstr "建設中"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Being built, {built}% done"
-msgstr ""
+msgstr "建設中、{built}% 完了"
 
 #: src/play/PresetPartsView.tsx
 #, fuzzy
@@ -15567,8 +15673,9 @@ msgid "Border"
 msgstr ""
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Borderless window"
-msgstr ""
+msgstr "枠なしウィンドウ"
 
 #: src/animation/index.ts
 #: src/animation/pages/Bos2LuaPage.tsx
@@ -15739,8 +15846,9 @@ msgid "Box size"
 msgstr "ボックスの大きさ"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "Box to count units in"
-msgstr ""
+msgstr "ユニットを数える枠"
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -15768,12 +15876,14 @@ msgid "Branded"
 msgstr "ブランド入り"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Branding catalog"
-msgstr ""
+msgstr "ブランディングカタログ"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Branding images"
-msgstr ""
+msgstr "ブランディング画像"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -16156,8 +16266,9 @@ msgid "Builder"
 msgstr "建設ユニット"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Builder work"
-msgstr ""
+msgstr "建設ユニットの作業"
 
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
@@ -16328,8 +16439,9 @@ msgid "built"
 msgstr "作成済み"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Built"
-msgstr ""
+msgstr "建設"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -16357,8 +16469,9 @@ msgid "Built for {builtFor}. Applying it here keeps its bindings, including any 
 msgstr "{builtFor} 用に作られています。ここで適用すると、このゲームにないものも含めて割り当てをすべて保持します。"
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "built from compatibility version {built}, now {now}"
-msgstr ""
+msgstr "互換性バージョン {built} から作成、現在は {now}"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -16396,8 +16509,9 @@ msgid "Bumped from {bumpedFrom} automatically. Two players on different builds o
 msgstr "{bumpedFrom} から自動で更新しました。同じ名前で異なるビルドを持つプレイヤーがいると同期エラーになるため、番号は入力せず常に進めます。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Bumpmapped"
-msgstr ""
+msgstr "バンプマップ"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -16548,8 +16662,9 @@ msgid "Camera angle"
 msgstr "カメラの角度"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Camera mode"
-msgstr ""
+msgstr "カメラモード"
 
 #: src/content/index.ts
 #, fuzzy
@@ -16638,8 +16753,9 @@ msgid "Campaigns guide"
 msgstr "キャンペーンガイド"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Can also be changed during a game."
-msgstr ""
+msgstr "ゲーム中にも変更できます。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -18167,12 +18283,14 @@ msgid "Clear ally {letter}'s start box"
 msgstr "味方 {letter} の開始エリアをクリア"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "Clear box"
-msgstr ""
+msgstr "枠を消去"
 
 #: src/content/pages/components/ReclaimCachesButton.tsx
+#, fuzzy
 msgid "Clear caches"
-msgstr ""
+msgstr "キャッシュを消去"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/hub/pages/BrowsePage.tsx
@@ -18192,8 +18310,9 @@ msgstr "記録を消去"
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
+#, fuzzy
 msgid "Clear selection"
-msgstr ""
+msgstr "選択を解除"
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -18324,8 +18443,9 @@ msgid "Click the map to put this base's origin there, buildings and all"
 msgstr "マップをクリックして、このベースの原点を建物ごとそこに置く"
 
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "Click the map, then scroll to zoom in where the pointer is. A pinch zooms too. Drag to move about, and double click to see the whole map again."
-msgstr ""
+msgstr "マップをクリックしてからスクロールすると、ポインターの位置を拡大します。ピンチでもズームできます。ドラッグで移動し、ダブルクリックでマップ全体に戻ります。"
 
 #: src/lego/pages/components/AnchorList.tsx
 #, fuzzy
@@ -18427,8 +18547,9 @@ msgid "Cloak cost moving"
 msgstr "移動中のクロークのコスト"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Cloak radius"
-msgstr ""
+msgstr "クロークの半径"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
@@ -18533,8 +18654,9 @@ msgid "Close protocol console"
 msgstr "プロトコルコンソールを閉じる"
 
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Close the Add a widget panel, then open this link again."
-msgstr ""
+msgstr "「ウィジェットを追加」パネルを閉じてから、このリンクをもう一度開いてください。"
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -18875,8 +18997,9 @@ msgid "Coilbox could not move the saved password to the new name. Enter the pass
 msgstr "Coilbox は保存したパスワードを新しい名前に移せませんでした。もう一度パスワードを入力してください。"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "Coilbox could not reach the address: {detail}"
-msgstr ""
+msgstr "Coilbox はアドレスに接続できませんでした：{detail}"
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
@@ -18908,12 +19031,14 @@ msgid "Coilbox could not read every build order in this replay, and the hub chec
 msgstr "Coilbox はこのリプレイのビルドオーダーをすべては読み込めませんでした。ハブはそのすべてを確認します。"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "Coilbox could not read GetInfo() in the file at the address: {detail}"
-msgstr ""
+msgstr "Coilbox は、アドレスのファイルの GetInfo() を読み込めませんでした：{detail}"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Coilbox could not read the build orders in this replay."
-msgstr ""
+msgstr "Coilbox はこのリプレイのビルドオーダーを読み込めませんでした。"
 
 #: src/hub/assets/pictureSweep.ts
 #, fuzzy
@@ -19006,8 +19131,9 @@ msgid "Coilbox could not write your widget settings for {game}"
 msgstr "Coilbox は {game} 用のウィジェット設定を書き込めませんでした"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Coilbox data"
-msgstr ""
+msgstr "Coilbox のデータ"
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -19730,8 +19856,9 @@ msgid "Commander"
 msgstr "コマンダー"
 
 #: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
 msgid "commands per minute"
-msgstr ""
+msgstr "1 分あたりのコマンド数"
 
 #: src/content/pages/components/CommandRateChart.tsx
 #: src/content/replayEntries.ts
@@ -21216,8 +21343,9 @@ msgid "Could not read this game's archive. Use the file picker instead."
 msgstr "このゲームのアーカイブを読み込めませんでした。代わりにファイル選択を使ってください。"
 
 #: src/content/pages/components/BuildTreeEmbed.tsx
+#, fuzzy
 msgid "Could not read this game's details"
-msgstr ""
+msgstr "このゲームの詳細を読み込めませんでした"
 
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
@@ -21455,8 +21583,9 @@ msgid "Count this condition as holding for the rest of the mission once it has h
 msgstr ""
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Count what is in this folder again"
-msgstr ""
+msgstr "このフォルダーの中身を数え直す"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -22019,8 +22148,9 @@ msgid "Damage received"
 msgstr "受けたダメージ"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Damage taken"
-msgstr ""
+msgstr "受けたダメージ"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -22458,8 +22588,9 @@ msgid "Delete {collectionName}"
 msgstr "{collectionName} を削除"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Delete {copyName}"
-msgstr ""
+msgstr "{copyName} を削除"
 
 #: src/placement/SurfaceBars.tsx
 #, fuzzy
@@ -22629,8 +22760,9 @@ msgid "Delete preset"
 msgstr "プリセットを削除"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Delete replays"
-msgstr ""
+msgstr "リプレイを削除"
 
 #: src/startbox/StartBoxPresetsPopover.tsx
 #, fuzzy
@@ -22734,12 +22866,14 @@ msgid "Delete this collection. Its children move up to its own parent."
 msgstr "このコレクションを削除します。子は 1 つ上の親に移動します。"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Delete this copy? It cannot be undone."
-msgstr ""
+msgstr "このコピーを削除しますか？元に戻せません。"
 
 #: src/content/pages/components/DeleteEngineButton.tsx
+#, fuzzy
 msgid "Delete this engine"
-msgstr ""
+msgstr "このエンジンを削除"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Delete this playthrough?"
@@ -22969,12 +23103,14 @@ msgid "destroyed"
 msgstr "撃破"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Destroyed at {when} by {killer}, {whose}."
-msgstr ""
+msgstr "{when} に {killer}（{whose}）に破壊されました。"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Destroyed at {when}."
-msgstr ""
+msgstr "{when} に破壊されました。"
 
 #: src/content/replayAnalysis.ts
 #, fuzzy
@@ -23032,8 +23168,9 @@ msgid "Details"
 msgstr "詳細"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Detected via {origins}"
-msgstr ""
+msgstr "{origins} で検出"
 
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
@@ -23364,8 +23501,9 @@ msgid "Does not move"
 msgstr "動かない"
 
 #: src/widgets/pages/ShowWidgetOnHub.tsx
+#, fuzzy
 msgid "Does this widget need a specific game?"
-msgstr ""
+msgstr "このウィジェットには特定のゲームが必要ですか？"
 
 #: src/multiplayer/admin/EmailDomainsSection.tsx
 #, fuzzy
@@ -23434,8 +23572,9 @@ msgid "Double click to fill the view"
 msgstr "ダブルクリックでビュー全体に表示"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Double-click time"
-msgstr ""
+msgstr "ダブルクリックの時間"
 
 #: src/challenge/SubstitutedMapNote.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -23464,8 +23603,9 @@ msgid "Download {list} first"
 msgstr "先に {list} をダウンロード"
 
 #: src/content/pages/components/MapDownloadThumb.tsx
+#, fuzzy
 msgid "Download {mapName}"
-msgstr ""
+msgstr "{mapName} をダウンロード"
 
 #: src/challenge/SubstitutedMapNote.tsx
 #, fuzzy
@@ -23655,8 +23795,9 @@ msgid "Download the event log"
 msgstr "イベントログをダウンロード"
 
 #: src/content/pages/components/HubTrackOffer.tsx
+#, fuzzy
 msgid "Download the hub's track ({size})"
-msgstr ""
+msgstr "ハブのトラックをダウンロード（{size}）"
 
 #: src/scenario/useScenarioPlay.tsx
 #, fuzzy
@@ -23719,8 +23860,9 @@ msgid "Downloading {fileName}"
 msgstr "{fileName} をダウンロード中"
 
 #: src/content/pages/components/MapDownloadThumb.tsx
+#, fuzzy
 msgid "Downloading {mapName}"
-msgstr ""
+msgstr "{mapName} をダウンロード中"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -23733,8 +23875,9 @@ msgid "Downloading the replay"
 msgstr "リプレイをダウンロード中"
 
 #: src/content/pages/components/HubTrackOffer.tsx
+#, fuzzy
 msgid "Downloading the track…"
-msgstr ""
+msgstr "トラックをダウンロード中…"
 
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/challenge/SubstitutedMapNote.tsx
@@ -23968,8 +24111,9 @@ msgid "Drawing…"
 msgstr "描画しています…"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Drawings"
-msgstr ""
+msgstr "描き込み"
 
 #: src/placement/LayoutControls.tsx
 #, fuzzy
@@ -24018,8 +24162,9 @@ msgid "Draws the bones of the selected units in game."
 msgstr "選択したユニットのボーンをゲーム内に描画します。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Draws the cursor outside the game, so it stays responsive at a low frame rate. Some drivers do not support it in fullscreen."
-msgstr ""
+msgstr "カーソルをゲームの外で描画するため、フレームレートが低くても反応が保たれます。一部のドライバーは全画面表示で対応していません。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -24179,12 +24324,14 @@ msgid "Duration: {duration}"
 msgstr "時間：{duration}"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Dynamic"
-msgstr ""
+msgstr "動的"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Dynamic edge scroll"
-msgstr ""
+msgstr "動的な画面端スクロール"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -24317,8 +24464,9 @@ msgid "Each side takes between {min} and {max} players."
 msgstr "各陣営の人数は {min} 人から {max} 人です。"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Each side's part of what all sides had, every {stepSec} seconds. Army value is the metal cost of finished, living fighting units, moving and fixed, and economy value the same for economy buildings. Income is each side's metal or energy income at the time. When no side has anything, the sides share equally."
-msgstr ""
+msgstr "全陣営の合計に占める各陣営の割合を、{stepSec} 秒ごとに示します。「軍の価値」は、完成して生存している戦闘ユニット（移動するものと固定のもの）のメタルコスト、「経済の価値」は経済施設の同じ値です。「収入」は、その時点での各陣営のメタルまたはエネルギーの収入です。どの陣営にも何もないときは、均等に分けます。"
 
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
@@ -24393,12 +24541,14 @@ msgid "Economy and durability"
 msgstr "経済と耐久性"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Economy destroyed counts the metal cost of enemy economy buildings. Fighting units destroyed counts the metal cost of enemy units and turrets with a weapon, apart from those that build. Efficiency is the metal cost of every enemy unit destroyed, divided by the metal spent. A unit still being built counts nothing."
-msgstr ""
+msgstr "「経済の破壊」は、敵の経済施設のメタルコストです。「戦闘ユニットの破壊」は、武器を持つ敵のユニットと砲塔のメタルコストで、建設できるものは除きます。「効率」は、破壊したすべての敵ユニットのメタルコストを、使ったメタルで割った値です。建設中のユニットは数えません。"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Economy value"
-msgstr ""
+msgstr "経済の価値"
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
@@ -24406,8 +24556,9 @@ msgid "Edge"
 msgstr "端"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Edge scroll width"
-msgstr ""
+msgstr "画面端スクロールの幅"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Edges differ by up to {apart} elmos"
@@ -24526,8 +24677,9 @@ msgid "edited"
 msgstr "編集済み"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Edited"
-msgstr ""
+msgstr "編集済み"
 
 #: src/campaign/listing.ts
 #: src/scenario/pages/ScenarioBuilderPage.tsx
@@ -24829,12 +24981,14 @@ msgid "Energy excess"
 msgstr "エネルギーの余剰"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Energy income"
-msgstr ""
+msgstr "エネルギー収入"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Energy lost to full storage"
-msgstr ""
+msgstr "貯蔵上限で失ったエネルギー"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -24852,8 +25006,9 @@ msgid "Energy produced"
 msgstr "エネルギー生産"
 
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Energy produced a minute"
-msgstr ""
+msgstr "1 分あたりのエネルギー生産"
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -24977,8 +25132,9 @@ msgid "Engine {reqLabel}"
 msgstr "エンジン {reqLabel}"
 
 #: src/content/useResolveContent.ts
+#, fuzzy
 msgid "Engine {reqLabel} (hub test build)"
-msgstr ""
+msgstr "エンジン {reqLabel}（ハブのテストビルド）"
 
 #: src/content/pages/components/SetupCard.tsx
 #: src/downloads/bindings.ts
@@ -25067,8 +25223,9 @@ msgstr "エンジンの設定"
 
 #. placeholder {0}: f.team
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Engine team {0}"
-msgstr ""
+msgstr "エンジンのチーム {0}"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -25336,8 +25493,9 @@ msgid "Every installed game is up to date."
 msgstr "インストール済みのゲームはすべて最新です。"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Every launch uses this engine. Set another as preferred on the Engines page to delete it."
-msgstr ""
+msgstr "起動時には常にこのエンジンを使います。削除するには、「エンジン」ページで別のエンジンを優先に設定してください。"
 
 #: src/content/pages/components/MatchStatsChart.tsx
 #, fuzzy
@@ -25987,8 +26145,9 @@ msgid "Faction for the new AI"
 msgstr "新しい AI の勢力"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Faction logos"
-msgstr ""
+msgstr "勢力のロゴ"
 
 #. placeholder {0}: describeError(e)
 #: src/hub/assets/pictureSweep.ts
@@ -26108,8 +26267,9 @@ msgid "Falls under gravity"
 msgstr "重力で落下する"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Fast, skipping terrain"
-msgstr ""
+msgstr "高速（地形を省略）"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -26487,8 +26647,9 @@ msgid "Finds the map files on this computer that the hub does not have yet, so y
 msgstr "このコンピューターにあってハブにまだないマップファイルを探し、アップロードするものを選べるようにします。ライブラリが大きいと、1 つずつ読み込むのに時間がかかります。"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Finish or cancel downloads first"
-msgstr ""
+msgstr "先にダウンロードを完了するかキャンセルしてください"
 
 #: src/hub/pages/components/HeaderAccount.tsx
 #: src/onboarding/pages/HubPage.tsx
@@ -26954,8 +27115,9 @@ msgid "Fold the extra lanes"
 msgstr "余分なレーンを折りたたむ"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "Fold the timeline"
-msgstr ""
+msgstr "タイムラインを折りたたむ"
 
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
@@ -26982,8 +27144,9 @@ msgid "Folder writability not checked"
 msgstr "フォルダーの書き込み可否は確認していません"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "Folders"
-msgstr ""
+msgstr "フォルダー"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Foliage"
@@ -26996,9 +27159,10 @@ msgid "Follow"
 msgstr "フォロー"
 
 #: src/content/pages/components/ReplayEventList.tsx
+#, fuzzy
 msgctxt "Follow the match clock"
 msgid "Follow"
-msgstr ""
+msgstr "追従"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -27174,8 +27338,9 @@ msgid "For Blender"
 msgstr "Blender 用"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "For borderless fullscreen, turn this off and Borderless window on."
-msgstr ""
+msgstr "枠なしの全画面表示にするには、これをオフにし、「枠なしウィンドウ」をオンにします。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27325,12 +27490,14 @@ msgid "Four views ({key})"
 msgstr "4分割ビュー ({key})"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "FPS"
-msgstr ""
+msgstr "FPS"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "FPS camera FOV"
-msgstr ""
+msgstr "FPS カメラの視野角"
 
 #: src/placement/PlacementSurface.tsx
 #, fuzzy
@@ -27609,8 +27776,9 @@ msgid "From the hub"
 msgstr "ハブから"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "From the keyboard, press Tab until the picture has a ring round it. An arrow key then names the nearest unit that way, starting from the middle of what is showing. Enter keeps it, as a click does, and Escape lets it go. Here Left and Right move between units, and with Shift they still move the time."
-msgstr ""
+msgstr "キーボードでは、画像に枠が付くまで Tab を押します。その後、矢印キーを押すと、表示範囲の中央から見てその方向の最も近いユニットの名前が表示されます。Enter でクリックと同じように選択し、Escape で解除します。ここでは左右キーでユニット間を移動し、Shift と一緒に押すと時刻が動きます。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -27830,8 +27998,9 @@ msgid "Game and engine not installed"
 msgstr "ゲームとエンジンが未インストール"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Game and map info"
-msgstr ""
+msgstr "ゲームとマップの情報"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #, fuzzy
@@ -27880,8 +28049,9 @@ msgid "Game for the new project"
 msgstr "新しいプロジェクトのゲーム"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Game headers"
-msgstr ""
+msgstr "ゲームのヘッダー"
 
 #: src/content/matchStatsImage.ts
 #, fuzzy
@@ -28188,8 +28358,9 @@ msgid "General"
 msgstr "一般"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "General volume"
-msgstr ""
+msgstr "全体の音量"
 
 #: src/lego/pages/components/GenerateDrawer.tsx
 #: src/lego/pages/components/RosterDrawer.tsx
@@ -28488,8 +28659,9 @@ msgid "Go to recording"
 msgstr "記録へ移動"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "Go to start"
-msgstr ""
+msgstr "先頭に移動"
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
@@ -28538,8 +28710,9 @@ msgid "Going away"
 msgstr "遠ざかる"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Golden cow"
-msgstr ""
+msgstr "金の牛"
 
 #: src/mapconv/worlds.ts
 msgid "golden sand"
@@ -28639,8 +28812,9 @@ msgstr ""
 
 #: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Ground detail"
-msgstr ""
+msgstr "地面のディテール"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -28830,8 +29004,9 @@ msgid "Hardness"
 msgstr ""
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Hardware cursor"
-msgstr ""
+msgstr "ハードウェアカーソル"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -28854,8 +29029,9 @@ msgid "Has a free slot"
 msgstr "空きあり"
 
 #: src/content/pages/ReplaysPage.tsx
+#, fuzzy
 msgid "Has a note"
-msgstr ""
+msgstr "メモあり"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29269,8 +29445,9 @@ msgid "Hide unit details"
 msgstr "ユニットの詳細を隠す"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "Hide unit types no longer held"
-msgstr ""
+msgstr "もう保有していないユニットタイプを隠す"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -29278,8 +29455,9 @@ msgid "hideSettings id ''{id}'' matches nothing"
 msgstr "hideSettings の ID \"{id}\" に一致するものがありません"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "High (4096)"
-msgstr ""
+msgstr "高（4096）"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -29302,8 +29480,9 @@ msgid "Higher is less accurate. 0 is perfect. Improves with the firing unit's ex
 msgstr "値が大きいほど精度が下がります。0 で完全に正確です。発射ユニットの経験値に応じて向上します。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Higher is sharper and slower."
-msgstr ""
+msgstr "高いほど鮮明になりますが、遅くなります。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29445,8 +29624,9 @@ msgid "Hold position"
 msgstr "その場で待機"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Hold Shift and drag to draw a box. Beside the map, each side's units in the box are counted with what they are worth in metal, as the match plays. A unit still being built counts for the part that is built, and a unit in a transport counts where its transport is. Escape clears the box."
-msgstr ""
+msgstr "Shift を押しながらドラッグすると枠を描けます。マップの横に、枠の中の各陣営のユニット数とそのメタル価値が、試合の再生に合わせて表示されます。建設中のユニットは建設済みの割合だけ数え、輸送ユニットの中のユニットは輸送ユニットの位置で数えます。Escape で枠を消去します。"
 
 #: src/scenario/pages/components/ObjectivePanel.tsx
 #, fuzzy
@@ -30001,8 +30181,9 @@ msgid "How much of the protected direction's ability to move builds up each fram
 msgstr "移動できるモードで、保護された方向の移動能力が 1 フレームごとにどれだけ蓄積するか。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "How much of the screen edge scrolls the camera, as a share of the screen."
-msgstr ""
+msgstr "カメラをスクロールさせる画面端の幅。画面に対する割合です。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30230,16 +30411,19 @@ msgid "Idle before self repair"
 msgstr "自己修復までの待機"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Idle build power, on average"
-msgstr ""
+msgstr "待機中の建設力（平均）"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Idle factory time"
-msgstr ""
+msgstr "工場の待機時間"
 
 #: src/content/pages/components/ReplayStallsLane.tsx
+#, fuzzy
 msgid "Idle factory, {from} to {to}"
-msgstr ""
+msgstr "工場が待機中、{from} から {to}"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -30730,8 +30914,9 @@ msgid "In game widget"
 msgstr "ゲーム内ウィジェット"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "In milliseconds."
-msgstr ""
+msgstr "ミリ秒単位。"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -30739,8 +30924,9 @@ msgid "In place"
 msgstr "直接"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "In production"
-msgstr ""
+msgstr "生産中"
 
 #: src/components/GameSwitcher.tsx
 #: src/multiplayer/battle/runningMatch.ts
@@ -31606,8 +31792,9 @@ msgid "It was not made here: this is one of the formats the engine reads through
 msgstr "ここで作られたものではありません：これはエンジンが Assimp で読み込む形式の 1 つで、coilbox は書き出したことがないため、パーツとして戻ってきたユニットではありえません。ノードはそのままピースとして読み込まれました。"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "It will be public. Anyone can download it and see the players, the build orders and the totals."
-msgstr ""
+msgstr "公開されます。誰でもダウンロードでき、プレイヤー、ビルドオーダー、合計を見られます。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -31657,8 +31844,9 @@ msgid "Item {n} name"
 msgstr ""
 
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "Items"
-msgstr ""
+msgstr "アイテム"
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -31732,8 +31920,9 @@ msgid "its position is not three numbers"
 msgstr "position が 3 つの数値ではありません"
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "its record of what it was built from is missing"
-msgstr ""
+msgstr "何から作成されたかの記録がありません"
 
 #. placeholder {0}: formatBytes(track.bytes) ?? "0 B"
 #: src/content/pages/components/DeleteReplayButton.tsx
@@ -32076,8 +32265,9 @@ msgid "Keep them as they are"
 msgstr "そのまま残す"
 
 #: src/content/pages/components/KeymapsPanel.tsx
+#, fuzzy
 msgid "Keep this keymap under a name, switch between them, and share one. Apply loads a keymap into the editor. Nothing changes in uikeys.txt until you save."
-msgstr ""
+msgstr "このキーマップに名前を付けて保存し、切り替えたり共有したりできます。「適用」を押すとキーマップがエディターに読み込まれます。保存するまで uikeys.txt は変わりません。"
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -32200,8 +32390,9 @@ msgid "Key {key}"
 msgstr "キー {key}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "Key moments"
-msgstr ""
+msgstr "重要な場面"
 
 #: src/general/pages/LicencesPage.tsx
 #, fuzzy
@@ -32234,8 +32425,9 @@ msgid "Keybinds"
 msgstr "キー割り当て"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "Keyboard"
-msgstr ""
+msgstr "キーボード"
 
 #: src/lego/pages/components/ShortcutSheet.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
@@ -32330,8 +32522,9 @@ msgid "Kill"
 msgstr "キル"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Killed for each metal"
-msgstr ""
+msgstr "メタルあたりの撃破"
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayTimelineDock.tsx
@@ -32603,8 +32796,9 @@ msgid "Last updated {updatedAt}"
 msgstr "最終更新 {updatedAt}"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Lasted"
-msgstr ""
+msgstr "継続時間"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -32618,8 +32812,9 @@ msgid "Latest"
 msgstr "最新"
 
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "Latest release"
-msgstr ""
+msgstr "最新リリース"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #, fuzzy
@@ -33609,12 +33804,14 @@ msgid "Loadouts"
 msgstr "装備構成"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "Loads the map, game and engine lists after launch. Turn this off on a metered connection."
-msgstr ""
+msgstr "起動後にマップ、ゲーム、エンジンの一覧を読み込みます。従量制の接続ではオフにしてください。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Lobbies replace this with your lobby name, so it shows up in replays and when the engine is started on its own."
-msgstr ""
+msgstr "ロビーではロビー名に置き換わるため、リプレイと、エンジンを単独で起動したときに表示されます。"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -33867,16 +34064,18 @@ msgid "Longest length"
 msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Longest time without a kill"
-msgstr ""
+msgstr "撃破なしの最長時間"
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
 msgid "Look around alone"
 msgstr ""
 
 #: src/content/pages/components/HubTrackOffer.tsx
+#, fuzzy
 msgid "Look for a track on the hub"
-msgstr ""
+msgstr "ハブでトラックを探す"
 
 #: src/play/pages/EngineLogSection.tsx
 #, fuzzy
@@ -33884,8 +34083,9 @@ msgid "Look for the log again"
 msgstr "ログをもう一度探す"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "Look for Zero-K on Steam"
-msgstr ""
+msgstr "Steam の Zero-K を探す"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -34029,8 +34229,9 @@ msgstr "損失"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "lost"
-msgstr ""
+msgstr "損失"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
@@ -34044,8 +34245,9 @@ msgid "lost at depth {depth}"
 msgstr "深度 {depth} で敗北"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Lost less:"
-msgstr ""
+msgstr "損失が少なかったのは："
 
 #: src/multiplayer/debriefing.ts
 #, fuzzy
@@ -34058,8 +34260,9 @@ msgid "Lost, and it counted toward no rating"
 msgstr "敗北。どのレーティングにも反映されません"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Low (1024)"
-msgstr ""
+msgstr "低（1024）"
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "Low alpha marks vents"
@@ -34077,8 +34280,9 @@ msgid "Low end must be between 0 and the height."
 msgstr "下端は 0 から高さまでの値にしてください。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Low values make cliffs look jagged."
-msgstr ""
+msgstr "低い値では崖がギザギザに見えます。"
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -34259,8 +34463,9 @@ msgid "Makes a BeamLaser keep firing while retargeting, sweeping across the terr
 msgstr "BeamLaser が目標を切り替える間も照射を続け、途切れずに地形をなぎ払うようにします。"
 
 #: src/widgets/pages/CoilboxWidgets.tsx
+#, fuzzy
 msgid "Makes Ctrl Shift F8 save the game, the key the engine already has for it."
-msgstr ""
+msgstr "Ctrl Shift F8 でゲームをセーブできるようにします。エンジンがもともとセーブに割り当てているキーです。"
 
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
@@ -34412,8 +34617,9 @@ msgid "Map editor"
 msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "Map features"
-msgstr ""
+msgstr "マップオブジェクト"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -34494,8 +34700,9 @@ msgid "Map not installed. Click to download."
 msgstr "マップが未インストールです。クリックしてダウンロードしてください。"
 
 #: src/content/pages/components/ReplayMapHeat.tsx
+#, fuzzy
 msgid "Map of {mapName}"
-msgstr ""
+msgstr "{mapName} のマップ"
 
 #: src/scenario/pages/components/SetupPanel.tsx
 msgid "map options"
@@ -34533,8 +34740,9 @@ msgstr "マップの画像"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/content/replayEventList.ts
+#, fuzzy
 msgid "Map point"
-msgstr ""
+msgstr "マップポイント"
 
 #: src/general/FeatureToggles.tsx
 #, fuzzy
@@ -34592,12 +34800,14 @@ msgid "Map style"
 msgstr "マップのスタイル"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map thumbnails"
-msgstr ""
+msgstr "マップのサムネイル"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes them again when it needs them, so clearing them only frees disk space."
-msgstr ""
+msgstr "マップのサムネイル、ゲームのヘッダー、ユニットのアイコン、ブランディング画像です。Coilbox が必要なときに作り直すため、消去してもディスク容量が空くだけです。"
 
 #: src/content/storageLabels.ts
 msgid "Map tool previews"
@@ -34768,8 +34978,9 @@ msgid "Marks an objective as failed."
 msgstr "目標を失敗にします。"
 
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "Marks on the 3D map"
-msgstr ""
+msgstr "3D マップの印"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -34814,8 +35025,9 @@ msgid "Match debrief"
 msgstr "試合の結果報告"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
+#, fuzzy
 msgid "match figures"
-msgstr ""
+msgstr "試合データ"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -34861,8 +35073,9 @@ msgid "Match result"
 msgstr "試合結果"
 
 #: src/content/pages/components/MatchStatsSection.tsx
+#, fuzzy
 msgid "match statistics"
-msgstr ""
+msgstr "試合の統計"
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
@@ -34880,16 +35093,19 @@ msgid "Match statistics image exported."
 msgstr "試合統計の画像をエクスポートしました。"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Match stats not sent"
-msgstr ""
+msgstr "統計は未送信"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Match stats on the hub"
-msgstr ""
+msgstr "統計はハブにあり"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Match stats refused"
-msgstr ""
+msgstr "統計は拒否されました"
 
 #: src/content/replayMatchFigures.ts
 #, fuzzy
@@ -34990,12 +35206,14 @@ msgid "Max height"
 msgstr "最大高さ"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Max nano particles"
-msgstr ""
+msgstr "ナノパーティクルの最大数"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Max particles"
-msgstr ""
+msgstr "パーティクルの最大数"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -35015,8 +35233,9 @@ msgid "Max rudder"
 msgstr "最大ラダー"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Max simultaneous sounds"
-msgstr ""
+msgstr "同時に鳴るサウンドの最大数"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #: src/mapconv/pages/components/ScatterFields.tsx
@@ -35089,8 +35308,9 @@ msgid "Measure between two points ({measureKey})"
 msgstr "2 点間を計測（{measureKey}）"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Measure the folders again"
-msgstr ""
+msgstr "フォルダーを再計測"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -35120,8 +35340,9 @@ msgid "Medium"
 msgstr "中"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Medium (2048)"
-msgstr ""
+msgstr "中（2048）"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -35252,8 +35473,9 @@ msgid "Metal excess"
 msgstr "メタルの余剰"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Metal income"
-msgstr ""
+msgstr "メタル収入"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -35261,8 +35483,9 @@ msgid "Metal is the units ordered times the unit's metal cost, from the unit lis
 msgstr "メタルは、命令したユニット数にユニットのメタルコストを掛けたもので、各試合がプレイされたビルドのユニット一覧に基づきます。その他は建設ユニット、工場、センサー、輸送ユニットです。未分類は、定義に用途が書かれていないユニットです。"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Metal lost to full storage"
-msgstr ""
+msgstr "貯蔵上限で失ったメタル"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -35299,12 +35522,14 @@ msgid "Metal produced"
 msgstr "メタル生産"
 
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Metal produced a minute"
-msgstr ""
+msgstr "1 分あたりのメタル生産"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Metal produced and damage taken are the engine's totals at the end of the game. The time without a kill runs from the start of the game, and stops when a team has no units left."
-msgstr ""
+msgstr "生産したメタルと受けたダメージは、ゲーム終了時のエンジンの合計です。撃破なしの時間はゲーム開始から数え、チームのユニットがなくなると止まります。"
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -35361,8 +35586,9 @@ msgid "Middle drag"
 msgstr "中ボタンドラッグ"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Middle-click scroll speed"
-msgstr ""
+msgstr "中クリックのスクロール速度"
 
 #: src/content/pages/components/AchievementsSection.tsx
 #, fuzzy
@@ -35865,20 +36091,24 @@ msgid "Most {metricName}"
 msgstr "{metricName} 降順"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most damage taken"
-msgstr ""
+msgstr "受けたダメージが最多"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most efficient"
-msgstr ""
+msgstr "最も効率的"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most enemy economy destroyed"
-msgstr ""
+msgstr "敵の経済を最も破壊"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most enemy fighting units destroyed"
-msgstr ""
+msgstr "敵の戦闘ユニットを最も破壊"
 
 #: src/components/HeatLegend.tsx
 #, fuzzy
@@ -35886,8 +36116,9 @@ msgid "Most is {peak}."
 msgstr "最大は {peak} です。"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most metal produced"
-msgstr ""
+msgstr "メタル生産が最多"
 
 #: src/lego/buildPicture.ts
 #, fuzzy
@@ -35895,8 +36126,9 @@ msgid "Most of this game's PNG build pictures are {commonWidth} by {commonHeight
 msgstr "このゲームの PNG 建設画像の大半は {commonWidth} x {commonHeight} ピクセルです。この画像は {size} x {size} です。"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Most resources produced"
-msgstr ""
+msgstr "資源の生産が最多"
 
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -36323,8 +36555,9 @@ msgstr "音楽のソース"
 
 #: src/content/engineSettingText.ts
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "Music volume"
-msgstr ""
+msgstr "音楽の音量"
 
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -36538,8 +36771,9 @@ msgid "Name the map, pick where its folder goes, its size and its ground."
 msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Name this copy"
-msgstr ""
+msgstr "このコピーの名前"
 
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
@@ -36916,8 +37150,9 @@ msgid "Negative values mean no limit."
 msgstr "負の値は無制限を意味します。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Negative values scroll the other way."
-msgstr ""
+msgstr "負の値では逆方向にスクロールします。"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -37422,8 +37657,9 @@ msgid "No battles match your filters."
 msgstr "フィルターに一致する試合はありません。"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "No battles were found."
-msgstr ""
+msgstr "戦闘は見つかりませんでした。"
 
 #: src/content/pages/components/BindingList.tsx
 #, fuzzy
@@ -37496,8 +37732,9 @@ msgid "No builder matches that."
 msgstr "一致する建設ユニットはありません。"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "No builders"
-msgstr ""
+msgstr "建設ユニットなし"
 
 #: src/blueprint/countLine.ts
 #, fuzzy
@@ -37618,8 +37855,9 @@ msgid "No content folders found yet. Rescan to detect standard locations, or add
 msgstr "まだコンテンツフォルダーが見つかりません。再スキャンして標準の場所を検出するか、手動で追加してください。"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "No content folders to measure yet. Add one in <0>Content folders</0>."
-msgstr ""
+msgstr "計測するコンテンツフォルダーがまだありません。<0>コンテンツフォルダー</0>で追加してください。"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "No copy"
@@ -37868,8 +38106,9 @@ msgid "No factions recorded."
 msgstr "勢力の記録はありません。"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "No factory"
-msgstr ""
+msgstr "工場なし"
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -38079,8 +38318,9 @@ msgid "No games yet — try one of these"
 msgstr "まだゲームはありません — これらを試してください"
 
 #: src/content/pages/GamesPage.tsx
+#, fuzzy
 msgid "No games."
-msgstr ""
+msgstr "ゲームはありません。"
 
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -38321,8 +38561,9 @@ msgid "No maps yet — try one of these"
 msgstr "まだマップはありません — これらを試してください"
 
 #: src/content/pages/MapsPage.tsx
+#, fuzzy
 msgid "No maps."
-msgstr ""
+msgstr "マップはありません。"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -38797,8 +39038,9 @@ msgid "No replays in “{activeSetName}” match the filters."
 msgstr "「{activeSetName}」にフィルターに一致するリプレイはありません。"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "No replays in your content folders."
-msgstr ""
+msgstr "コンテンツフォルダーにリプレイはありません。"
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -38806,8 +39048,9 @@ msgid "No replays match “{filterText}”."
 msgstr "「{filterText}」に一致するリプレイはありません。"
 
 #: src/content/pages/ReplaysPage.tsx
+#, fuzzy
 msgid "No replays match the filters."
-msgstr ""
+msgstr "フィルターに一致するリプレイはありません。"
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -38892,8 +39135,9 @@ msgid "No saved blueprints to include."
 msgstr "含める保存済みの設計図はありません。"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "No saved copies for this content folder yet."
-msgstr ""
+msgstr "このコンテンツフォルダーの保存したコピーはまだありません。"
 
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
@@ -39299,8 +39543,9 @@ msgid "No units found for this game."
 msgstr "このゲームのユニットが見つかりません。"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "No units in the area."
-msgstr ""
+msgstr "範囲内にユニットはありません。"
 
 #: src/content/pages/GameUnitsPage.tsx
 #, fuzzy
@@ -39316,8 +39561,9 @@ msgid "No units match."
 msgstr "一致するユニットはありません。"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "No units were counted."
-msgstr ""
+msgstr "集計されたユニットはありません。"
 
 #: src/workshop/pages/components/UnitReferenceView.tsx
 #, fuzzy
@@ -39496,8 +39742,9 @@ msgid "none installed"
 msgstr "未インストール"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "None kept yet"
-msgstr ""
+msgstr "まだ保存されていません"
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -40001,8 +40248,9 @@ msgid "Not saved. Leaving this page loses the change."
 msgstr "未保存です。このページを離れると変更が失われます。"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Not scanned yet"
-msgstr ""
+msgstr "未スキャン"
 
 #: src/multiplayer/battle/DeliveryProgressPanel.tsx
 #, fuzzy
@@ -40010,8 +40258,9 @@ msgid "not sent"
 msgstr "未送信"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Not sent"
-msgstr ""
+msgstr "未送信"
 
 #: src/multiplayer/admin/AdminRequestStatus.tsx
 #, fuzzy
@@ -40363,8 +40612,9 @@ msgid "Nothing in that box."
 msgstr "その範囲には何もありません。"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "Nothing in the box."
-msgstr ""
+msgstr "枠の中には何もありません。"
 
 #: src/content/pages/components/MapExportButtons.tsx
 #, fuzzy
@@ -40754,8 +41004,9 @@ msgid "Nothing, this is standard Coilbox"
 msgstr "なし。標準の Coilbox です"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Nothing."
-msgstr ""
+msgstr "なし。"
 
 #: src/notify/NotificationsSettings.tsx
 #, fuzzy
@@ -40896,8 +41147,9 @@ msgid "Off, a unit can fire out of the transport carrying it (its firebase) with
 msgstr "オフ：ユニットは自分を運ぶ輸送ユニット（firebase）の中から、弾が早期に爆発することなく発射できます。バンカー内から射撃する海兵に便利です。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Off, and not loaded"
-msgstr ""
+msgstr "オフ（読み込みもしない）"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -41111,8 +41363,9 @@ msgid "on ground too steep for it, in amber"
 msgstr "傾斜が急すぎる場所（琥珀色）"
 
 #: src/content/pages/ReplaysPage.tsx
+#, fuzzy
 msgid "On hub"
-msgstr ""
+msgstr "ハブにあり"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -41120,8 +41373,9 @@ msgid "on or off"
 msgstr "オンまたはオフ"
 
 #: src/content/pages/components/ReplayViewAs.tsx
+#, fuzzy
 msgid "On radar, out of sight"
-msgstr ""
+msgstr "レーダーに反応、視界外"
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/pages/components/MapArchivesControl.tsx
@@ -41412,8 +41666,9 @@ msgid "Only shoots at"
 msgstr "攻撃対象"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Only someone who played in or watched this match can send it."
-msgstr ""
+msgstr "送信できるのは、この試合をプレイしたか観戦した人だけです。"
 
 #: src/blueprint/pages/components/LeavingPack.tsx
 #, fuzzy
@@ -41832,12 +42087,14 @@ msgid "Open source licences"
 msgstr "オープンソースライセンス"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Open the {name} folder"
-msgstr ""
+msgstr "{name} フォルダーを開く"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Open the {version} folder"
-msgstr ""
+msgstr "{version} フォルダーを開く"
 
 #: src/deeplink/actions.ts
 #, fuzzy
@@ -41861,13 +42118,15 @@ msgstr "ハブにあるビルドを開く"
 
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Open the engine's folder"
-msgstr ""
+msgstr "エンジンのフォルダーを開く"
 
 #: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Open the folder"
-msgstr ""
+msgstr "フォルダーを開く"
 
 #: src/deeplink/actions.ts
 #, fuzzy
@@ -41955,8 +42214,9 @@ msgid "Open the Script tab"
 msgstr "スクリプトタブを開く"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "Open the timeline"
-msgstr ""
+msgstr "タイムラインを開く"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -42505,8 +42765,9 @@ msgid "Overclocked Reactor"
 msgstr "オーバークロック炉"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Overhead"
-msgstr ""
+msgstr "見下ろし"
 
 #: src/lego/generateChecked.ts
 #: src/lego/problems.ts
@@ -42558,8 +42819,9 @@ msgid "Overwrite with the pose being held"
 msgstr "保持中のポーズで上書き"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Overwrite your current config with this copy?"
-msgstr ""
+msgstr "現在の設定をこのコピーで上書きしますか？"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42760,8 +43022,9 @@ msgid "Particles"
 msgstr "パーティクル"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
+#, fuzzy
 msgid "Partly checked. This replay holds no team totals to compare."
-msgstr ""
+msgstr "一部のみ確認済み。このリプレイには、比較できるチームの合計がありません。"
 
 #: src/lego/pages/components/Inventory.tsx
 #: src/lego/pages/components/SwapPartDrawer.tsx
@@ -43232,8 +43495,9 @@ msgid "Pick a game, a seed and a scope. Two people who type the same seed and ru
 msgstr "ゲーム、シード、範囲を選択してください。同じゲームに対して同じシードとルールを入力した 2 人は、同じ MOD を得ます。"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "Pick a key to see what it does."
-msgstr ""
+msgstr "キーを選ぶと、その動作が表示されます。"
 
 #: src/mapconv/newProjectChecks.ts
 msgid "Pick a location."
@@ -43298,8 +43562,9 @@ msgid "Pick a unit to see its fields."
 msgstr "ユニットを選択すると、そのフィールドが表示されます。"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Pick a unit with the arrow keys"
-msgstr ""
+msgstr "矢印キーでユニットを選択"
 
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
@@ -43317,8 +43582,9 @@ msgid "Pick a weapon"
 msgstr "武器を選択"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "Pick an age or tick a box to choose replays, then delete them in one go. Each filter narrows the choice further. Coilbox shows the total before anything is deleted."
-msgstr ""
+msgstr "経過期間を選ぶかチェックを入れてリプレイを絞り込み、まとめて削除します。フィルターを加えるたびに対象が絞られます。削除する前に合計を表示します。"
 
 #: src/play/pages/components/ParticipantsTable.tsx
 #, fuzzy
@@ -43932,8 +44198,9 @@ msgid "played until {playedUntil}"
 msgstr "{playedUntil} までにプレイ"
 
 #: src/content/pages/components/ReplayViewAs.tsx
+#, fuzzy
 msgid "player"
-msgstr ""
+msgstr "プレイヤー"
 
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
@@ -43977,8 +44244,9 @@ msgid "Player {slot}"
 msgstr "プレイヤー {slot}"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Player {team}"
-msgstr ""
+msgstr "プレイヤー {team}"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -43992,8 +44260,9 @@ msgid "Player name"
 msgstr "プレイヤー名"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Player or side"
-msgstr ""
+msgstr "プレイヤーまたは陣営"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #: src/multiplayer/index.tsx
@@ -44151,8 +44420,9 @@ msgid "PNG image"
 msgstr "PNG 画像"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
-msgstr ""
+msgstr "ユニットを指すと名前が表示されます。クリックすると名前が残り、マップの横のカードに HP、生存時間、武器の狙いが表示されます。分析済みのリプレイでは、撃破数とそのメタルコストも表示されます。ユニットが倒れると、いつ何に倒されたかがカードに表示され、その場所に十字が付きます。地面をクリックするか Escape を押すと解除します。枠があるときは、Escape で先に枠が消えます。"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -44816,8 +45086,9 @@ msgstr "パープル"
 
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Put {0}'s own widgets back to their defaults and clear their saved settings?"
-msgstr ""
+msgstr "{0} 自体のウィジェットをデフォルトに戻し、保存済みの設定を消去しますか？"
 
 #: src/multiplayer/chat/PartySection.tsx
 #, fuzzy
@@ -44859,8 +45130,9 @@ msgid "Put back {slotName}"
 msgstr "{slotName} を戻す"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "Put back the engine's keys"
-msgstr ""
+msgstr "エンジンのキーに戻す"
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -44873,8 +45145,9 @@ msgid "Put back the game's class"
 msgstr "ゲームのクラスに戻す"
 
 #: src/content/pages/KeybindsSection.tsx
+#, fuzzy
 msgid "Put back the game's keys"
-msgstr ""
+msgstr "ゲームのキーに戻す"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -45075,8 +45348,9 @@ msgid "Quote"
 msgstr "引用"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Radar"
-msgstr ""
+msgstr "レーダー"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -45298,8 +45572,9 @@ msgid "Range used for damage scaling"
 msgstr "ダメージ計算に使う射程"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Ranges as the match began."
-msgstr ""
+msgstr "試合開始時の射程と範囲です。"
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -45338,8 +45613,9 @@ msgid "Rapid package"
 msgstr "rapid パッケージ"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Rapid pool"
-msgstr ""
+msgstr "rapid プール"
 
 #: src/downloads/index.ts
 #: src/downloads/pages/ExplorerPage.tsx
@@ -45863,8 +46139,9 @@ msgid "Reading the replay to see how the mission went."
 msgstr "ミッションの結果を確認するため、リプレイを読み込んでいます。"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Reading the replay…"
-msgstr ""
+msgstr "リプレイを読み込み中…"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -46184,8 +46461,9 @@ msgid "Recorded match"
 msgstr "記録された試合"
 
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "Recorded match in 3D"
-msgstr ""
+msgstr "記録した試合の 3D 表示"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #, fuzzy
@@ -46363,12 +46641,14 @@ msgid "Refight: {mapName}"
 msgstr "再挑戦：{mapName}"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Reflective"
-msgstr ""
+msgstr "反射"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Reflective and refractive"
-msgstr ""
+msgstr "反射と屈折"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -46719,8 +46999,9 @@ msgid "Remove {accountName}"
 msgstr "{accountName} を削除"
 
 #: src/content/pages/components/BindingList.tsx
+#, fuzzy
 msgid "Remove {action} from {keys}"
-msgstr ""
+msgstr "{keys} から {action} を外す"
 
 #: src/lego/pages/components/AnchorList.tsx
 #, fuzzy
@@ -46728,8 +47009,9 @@ msgid "Remove {anchorName}"
 msgstr "{anchorName} を削除"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
+#, fuzzy
 msgid "Remove {bound}"
-msgstr ""
+msgstr "{bound} を外す"
 
 #: src/lego/pages/components/BuiltBySection.tsx
 #, fuzzy
@@ -46916,8 +47198,9 @@ msgid "Remove operator"
 msgstr "オペレーターを解除"
 
 #: src/content/pages/components/ReclaimSpaceButton.tsx
+#, fuzzy
 msgid "Remove pool files no package uses"
-msgstr ""
+msgstr "どのパッケージも使っていないプールのファイルを削除"
 
 #: src/campaign/pages/components/CampaignRequires.tsx
 msgid "Remove required campaign {title}"
@@ -47404,8 +47687,9 @@ msgid "Replacing…"
 msgstr ""
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgid "replay"
-msgstr ""
+msgstr "リプレイ"
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -47440,8 +47724,9 @@ msgid "Replay map"
 msgstr "リプレイのマップ"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Replay map pictures"
-msgstr ""
+msgstr "リプレイのマップ画像"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -47474,8 +47759,9 @@ msgid "Replay unit lists"
 msgstr "リプレイのユニット一覧"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Replay unit totals"
-msgstr ""
+msgstr "リプレイのユニット合計"
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -47516,8 +47802,9 @@ msgid "Report the outcome to record your progress."
 msgstr "進捗を記録するには結果を報告してください。"
 
 #: src/content/pages/components/EngineRow.tsx
+#, fuzzy
 msgid "reports {sync}"
-msgstr ""
+msgstr "報告されたバージョン：{sync}"
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -47681,8 +47968,9 @@ msgid "Reset filters"
 msgstr "フィルターをリセット"
 
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Reset game widgets"
-msgstr ""
+msgstr "ゲームのウィジェットをリセット"
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -47741,8 +48029,9 @@ msgid "Reset to the built shape"
 msgstr "建設時の形にリセット"
 
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Reset user widgets"
-msgstr ""
+msgstr "ユーザーウィジェットをリセット"
 
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #, fuzzy
@@ -47778,8 +48067,9 @@ msgid "Resize the details panel"
 msgstr "詳細パネルのサイズを変更"
 
 #: src/content/pages/components/ReplaySplitHandle.tsx
+#, fuzzy
 msgid "Resize the map and the panels"
-msgstr ""
+msgstr "マップとパネルのサイズを変更"
 
 #: src/multiplayer/chat/MemberListResizer.tsx
 #, fuzzy
@@ -47815,12 +48105,14 @@ msgid "Resize this panel"
 msgstr "このパネルのサイズを変更"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Resolution height"
-msgstr ""
+msgstr "解像度の高さ"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Resolution width"
-msgstr ""
+msgstr "解像度の幅"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -47895,8 +48187,9 @@ msgid "Restore originals"
 msgstr "元のファイルを復元"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Restored \"{copyName}\"."
-msgstr ""
+msgstr "「{copyName}」を復元しました。"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -48027,8 +48320,9 @@ msgid "Retry {0}"
 msgstr "{0} を再試行"
 
 #: src/content/pages/components/MapDownloadThumb.tsx
+#, fuzzy
 msgid "Retry downloading {mapName}"
-msgstr ""
+msgstr "{mapName} のダウンロードを再試行"
 
 #: src/home/zones/SuggestedMap.tsx
 #, fuzzy
@@ -48362,8 +48656,9 @@ msgid "Rosters"
 msgstr "ロスター"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Rotatable overhead"
-msgstr ""
+msgstr "回転できる見下ろし"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -48506,12 +48801,14 @@ msgid "Run the compiled script"
 msgstr "コンパイル済みのスクリプトを実行"
 
 #: src/content/pages/components/EngineRow.tsx
+#, fuzzy
 msgid "Run the engine again to read its version"
-msgstr ""
+msgstr "エンジンをもう一度実行してバージョンを読み取る"
 
 #: src/content/pages/components/EngineRow.tsx
+#, fuzzy
 msgid "Run the engine to read its version"
-msgstr ""
+msgstr "エンジンを実行してバージョンを読み取る"
 
 #: src/uberstress/pages/components/SeedSqlForm.tsx
 #, fuzzy
@@ -48778,8 +49075,9 @@ msgid "Save it in Coilbox, then replace it with one of your own in Settings, Acc
 msgstr "Coilbox に保存してから、「設定」の「アカウント」で自分のパスワードに置き換えてください。"
 
 #: src/widgets/pages/CoilboxWidgets.tsx
+#, fuzzy
 msgid "Save key"
-msgstr ""
+msgstr "セーブキー"
 
 #: src/lego/pages/components/SaveModelPopover.tsx
 #, fuzzy
@@ -48967,8 +49265,9 @@ msgid "Saved configs"
 msgstr "保存済み"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Saved copies"
-msgstr ""
+msgstr "保存したコピー"
 
 #: src/blueprint/library.ts
 #, fuzzy
@@ -49091,8 +49390,9 @@ msgid "Savegame"
 msgstr "セーブデータ"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Saves"
-msgstr ""
+msgstr "セーブ"
 
 #: src/content/pages/components/MatchStatsImageButton.tsx
 #, fuzzy
@@ -49105,8 +49405,9 @@ msgid "Saves the map with this layer on it, the legend, and the map, replays, ve
 msgstr "このレイヤーを載せたマップ、凡例、その下に書いたマップ、リプレイ、バージョン、時間帯、フィルターを保存します。"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
+#, fuzzy
 msgid "Saves your current config as \"Automatic backup\" just before a restore overwrites it, replacing the last one."
-msgstr ""
+msgstr "復元で上書きする直前に、現在の設定を「自動バックアップ」として保存します。前回のものは置き換わります。"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -49237,8 +49538,9 @@ msgid "Scanned {done} of {total} units."
 msgstr "{total} 体中 {done} 体のユニットをスキャンしました。"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Scanned {scannedAt}"
-msgstr ""
+msgstr "スキャン：{scannedAt}"
 
 #: src/lego/pages/components/ScanSkeletons.tsx
 #, fuzzy
@@ -49446,8 +49748,9 @@ msgid "Scout"
 msgstr "偵察"
 
 #: src/content/pages/components/ReplayScouting.tsx
+#, fuzzy
 msgid "Scouting"
-msgstr ""
+msgstr "偵察"
 
 #: src/content/pages/components/BrandingScreenshots.tsx
 #, fuzzy
@@ -49487,8 +49790,9 @@ msgid "Scroll"
 msgstr "スクロール"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Scroll faster the closer the pointer is to the edge."
-msgstr ""
+msgstr "ポインターが端に近いほど速くスクロールします。"
 
 #: src/components/ui/message-scroller.tsx
 #, fuzzy
@@ -49501,8 +49805,9 @@ msgid "Scroll to start"
 msgstr "先頭までスクロール"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Scroll wheel speed"
-msgstr ""
+msgstr "ホイールのスクロール速度"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -50180,8 +50485,9 @@ msgid "Selected sound"
 msgstr "選択時の音"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Selected unit"
-msgstr ""
+msgstr "選択したユニット"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -50271,8 +50577,9 @@ msgstr "生のコマンドを送信…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Send again"
-msgstr ""
+msgstr "もう一度送信"
 
 #: src/hub/pages/components/UsageReportControl.tsx
 #, fuzzy
@@ -50280,8 +50587,9 @@ msgid "Send an anonymous usage report once a day"
 msgstr "匿名の利用状況レポートを 1 日 1 回送信"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Send analysis"
-msgstr ""
+msgstr "分析を送信"
 
 #: src/account/pages/SettingsSection.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
@@ -50290,8 +50598,9 @@ msgid "Send code"
 msgstr "コードを送信"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Send match stats"
-msgstr ""
+msgstr "試合の統計を送信"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
 #, fuzzy
@@ -50333,8 +50642,9 @@ msgid "Send this copy to the mutator"
 msgstr "このコピーをミューテーターに送る"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Send this replay to the hub?"
-msgstr ""
+msgstr "このリプレイをハブに送信しますか？"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -50360,8 +50670,9 @@ msgid "Send to hub"
 msgstr "ハブに送信"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Send track"
-msgstr ""
+msgstr "トラックを送信"
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy
@@ -50407,12 +50718,14 @@ msgid "Sending {done} of {total}"
 msgstr "送信中 {done}/{total}"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Sending analysis…"
-msgstr ""
+msgstr "分析を送信中…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Sending match stats…"
-msgstr ""
+msgstr "試合の統計を送信中…"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -50439,8 +50752,9 @@ msgid "Sending to hub"
 msgstr "ハブに送信中"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Sending to hub…"
-msgstr ""
+msgstr "ハブに送信中…"
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -50448,8 +50762,9 @@ msgid "Sending to the hub. Open to stop."
 msgstr "ハブに送信中。開くと停止できます。"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Sending track…"
-msgstr ""
+msgstr "トラックを送信中…"
 
 #: src/hub/pages/components/GameFactsControl.tsx
 #, fuzzy
@@ -50983,12 +51298,14 @@ msgid "Shading map"
 msgstr "シェーディングマップ"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Shadow detail"
-msgstr ""
+msgstr "影のディテール"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Shadows"
-msgstr ""
+msgstr "影"
 
 #: src/content/index.ts
 #, fuzzy
@@ -51066,8 +51383,9 @@ msgid "Share challenge"
 msgstr "チャレンジを共有"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "Share of"
-msgstr ""
+msgstr "割合の対象"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -51120,8 +51438,9 @@ msgid "Shield"
 msgstr "シールド"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Shield {shield}% charged"
-msgstr ""
+msgstr "シールド {shield}% 充填"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -51309,8 +51628,9 @@ msgid "Shield visible-on-hit duration (old name)"
 msgstr "被弾時のシールド表示時間（旧名）"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Shields"
-msgstr ""
+msgstr "シールド"
 
 #: src/scenario/pages/components/ContentsList.tsx
 #, fuzzy
@@ -51573,8 +51893,9 @@ msgstr "ハブで表示"
 
 #. placeholder {0}: row.info?.name || fileName(row.path)
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Show on hub: {0}"
-msgstr ""
+msgstr "ハブで表示：{0}"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -51696,8 +52017,9 @@ msgstr "上面・正面・側面のビューを透視ビューと並べて表示
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#, fuzzy
 msgid "Show the whole map"
-msgstr ""
+msgstr "マップ全体を表示"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -51922,8 +52244,9 @@ msgid "Sides"
 msgstr "側面の数"
 
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Sides at {time}"
-msgstr ""
+msgstr "{time} の陣営"
 
 #: src/lego/roundShape.ts
 #: src/lego/sphereShape.ts
@@ -51995,8 +52318,9 @@ msgid "Sign in to the hub to publish this map."
 msgstr ""
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Sign in to the hub to send this replay."
-msgstr ""
+msgstr "このリプレイを送信するには、ハブにログインしてください。"
 
 #: src/hub/pages/components/AccountControl.tsx
 msgid "Sign in with {name}"
@@ -52489,8 +52813,9 @@ msgid "Smoothing angle"
 msgstr "スムージング角度"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Smooths jagged edges. Costly at high sample counts."
-msgstr ""
+msgstr "ギザギザの縁をなめらかにします。サンプル数が多いと負荷が高くなります。"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -52596,8 +52921,9 @@ msgid "Someone else is sending a track of this match right now. Try again later.
 msgstr "現在、ほかの人がこの試合のトラックを送信しています。後でもう一度お試しください。"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
+#, fuzzy
 msgid "Someone else may have sent a track of this match to the hub. Looking for one sends the hub the replay's game id, and coilbox asks nothing until you press the button. A downloaded track is played like one recorded here, and does not come with an analysis."
-msgstr ""
+msgstr "ほかの人がこの試合のトラックをハブに送信しているかもしれません。探すときは、リプレイのゲーム ID をハブに送ります。ボタンを押すまで、coilbox は何も問い合わせません。ダウンロードしたトラックは、ここで記録したものと同じように再生されますが、分析は付いていません。"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -52610,8 +52936,9 @@ msgid "Someone says your name, or one of your highlight words, in chat or a priv
 msgstr "チャットやプライベートメッセージで、誰かが自分の名前や強調ワードを発言したとき。"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "something"
-msgstr ""
+msgstr "何か"
 
 #: src/sound/events.ts
 #, fuzzy
@@ -52996,8 +53323,9 @@ msgid "Spreads new players evenly and balances the rest by skill."
 msgstr "新規プレイヤーを均等に分け、残りをスキルでバランス調整します。"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Spring"
-msgstr ""
+msgstr "Spring"
 
 #: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
@@ -53085,28 +53413,34 @@ msgid "stalled"
 msgstr "停滞"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Stalled on energy"
-msgstr ""
+msgstr "エネルギー切れ"
 
 #: src/content/pages/components/ReplayStallsLane.tsx
+#, fuzzy
 msgid "Stalled on energy, {from} to {to}"
-msgstr ""
+msgstr "エネルギー切れ、{from} から {to}"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Stalled on metal"
-msgstr ""
+msgstr "メタル切れ"
 
 #: src/content/pages/components/ReplayStallsLane.tsx
+#, fuzzy
 msgid "Stalled on metal, {from} to {to}"
-msgstr ""
+msgstr "メタル切れ、{from} から {to}"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "Stalls, waste and idle factories"
-msgstr ""
+msgstr "資源切れ、無駄、待機中の工場"
 
 #: src/content/pages/components/ReplayStallsLane.tsx
+#, fuzzy
 msgid "Stalls: {name}"
-msgstr ""
+msgstr "資源切れ：{name}"
 
 #: src/lego/bodyPlans.ts
 #, fuzzy
@@ -53252,8 +53586,9 @@ msgid "Start again"
 msgstr "最初からやり直す"
 
 #: src/content/pages/components/StartModeActions.tsx
+#, fuzzy
 msgid "Start an operation"
-msgstr ""
+msgstr "作戦を開始"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #, fuzzy
@@ -53699,8 +54034,9 @@ msgid "state.json was made by a newer version of coilbox (file version {fileVers
 msgstr "state.json は新しいバージョンの coilbox で作成されています（ファイルのバージョン {fileVersion}、このバージョンが読めるのは {supportedVersion}）"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "States"
-msgstr ""
+msgstr "状態"
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -53889,8 +54225,9 @@ msgid "Stop placing a part, a compound part or a connector"
 msgstr "パーツ、複合パーツ、コネクターの配置をやめる"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgid "Stop reading this folder. Nothing in it is deleted."
-msgstr ""
+msgstr "このフォルダーの読み込みをやめます。中のものは削除されません。"
 
 #: src/direct/HostRoomControl.tsx
 #, fuzzy
@@ -54227,8 +54564,9 @@ msgstr "モードを切り替え：視点移動、選択、ゾーン、アクタ
 
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
+#, fuzzy
 msgid "Switch off your widgets in {0} and clear their saved settings?"
-msgstr ""
+msgstr "{0} で自分のウィジェットをオフにし、保存済みの設定を消去しますか？"
 
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #, fuzzy
@@ -54308,8 +54646,9 @@ msgid "Synced"
 msgstr "同期済み"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Syncs frames to your monitor. Adaptive drops the sync when the frame rate falls below it."
-msgstr ""
+msgstr "フレームをモニターに同期します。「適応型」では、フレームレートがモニターの速度を下回ると同期を外します。"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #: src/general/pages/SettingsSection.tsx
@@ -54455,8 +54794,9 @@ msgid "Taken {takenWhen}, {takenSize} by {takenSize} pixels."
 msgstr "{takenWhen} に撮影、{takenSize} x {takenSize} ピクセル。"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "Taken down from the hub"
-msgstr ""
+msgstr "ハブから取り下げられました"
 
 #: src/workshop/pages/components/UnitTextPanel.tsx
 #, fuzzy
@@ -54574,8 +54914,9 @@ msgid "Targeting facility"
 msgstr "照準施設"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Targets"
-msgstr ""
+msgstr "目標"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -54661,8 +55002,9 @@ msgid "Team count"
 msgstr "チーム数"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Team highlight"
-msgstr ""
+msgstr "チームの強調表示"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -54699,12 +55041,14 @@ msgid "Teams and bots"
 msgstr "チームとボット"
 
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#, fuzzy
 msgid "Teams at {time}"
-msgstr ""
+msgstr "{time} のチーム"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Teams with the same score share a place, and a score of nothing wins nothing. A team wins every award by being alone in first place in all of the others. Energy is not counted, because metal and energy are never added together."
-msgstr ""
+msgstr "同じスコアのチームは同じ順位になり、スコアが 0 なら何も獲得しません。ほかのすべての勲章で単独 1 位になったチームは、全勲章獲得となります。メタルとエネルギーを合算することはないため、エネルギーは数えません。"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -55226,8 +55570,9 @@ msgid "the \"{kind}\" zone"
 msgstr "\"{kind}\" ゾーン"
 
 #: src/content/pages/components/LivingValueChart.tsx
+#, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
-msgstr ""
+msgstr "各線の、完成して生存しているユニットの{resourceName}コストを {periodSec} 秒ごとに、ユニットの用途別に積み上げて示します。ユニットは完成してから破壊されるまで数え、譲渡や占領で持ち主が変わると一緒に移ります。建設中のユニットは数えません。コストと種類は、リプレイを分析したときのユニット定義から取得し、すべてのパネルで目盛りは同じです。メタルとエネルギーを合算することはありません。"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -55245,8 +55590,9 @@ msgid "the 3D map"
 msgstr "3D マップ"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "The address answered with HTTP status {status}."
-msgstr ""
+msgstr "アドレスから HTTP ステータス {status} が返されました。"
 
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
@@ -55254,8 +55600,9 @@ msgid "The addresses the server gives players for the battles they host."
 msgstr "プレイヤーがホストする試合に対して、サーバーが渡すアドレス。"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "the advantage"
-msgstr ""
+msgstr "優勢度"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -55402,8 +55749,9 @@ msgid "The bytes that were written, sixteen to a line."
 msgstr "書き込まれたバイト（1 行に 16 バイト）。"
 
 #: src/content/caches.ts
+#, fuzzy
 msgid "The caches are already empty."
-msgstr ""
+msgstr "キャッシュはすでに空です。"
 
 #: src/campaign/units.ts
 msgid "The campaign's copy of {name} could not be stored: {reason}"
@@ -56004,16 +56352,19 @@ msgid "the file"
 msgstr "ファイル"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "The file at the address has no @updateURL line."
-msgstr ""
+msgstr "アドレスのファイルに @updateURL の行がありません。"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "The file at the address is larger than 512 KiB."
-msgstr ""
+msgstr "アドレスのファイルが 512 KiB を超えています。"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "The file at the address is not text."
-msgstr ""
+msgstr "アドレスのファイルはテキストではありません。"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -56114,8 +56465,9 @@ msgid "The file was made by a newer version of coilbox."
 msgstr "ファイルは新しいバージョンの coilbox で作成されています。"
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
+#, fuzzy
 msgid "The file's @updateURL line names another address. Paste that one instead: <0>{other}</0>"
-msgstr ""
+msgstr "ファイルの @updateURL の行には別のアドレスが書かれています。代わりにこちらを貼り付けてください：<0>{other}</0>"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56214,8 +56566,9 @@ msgid "The game changes this field as it loads. Its files say {fileValue} and it
 msgstr "ゲームは読み込み時にこのフィールドを変更します。ファイルでは {fileValue} ですが、{loadedValue} として読み込まれます。"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "The game chose these awards and worked out their figures, and wrote them into the replay when the match ended. The golden cow goes to a player who won every other award."
-msgstr ""
+msgstr "ゲームがこれらの勲章を選んでデータを計算し、試合の終了時にリプレイに書き込みました。金の牛は、ほかの勲章をすべて獲得したプレイヤーに贈られます。"
 
 #: src/multiplayer/battle/CompatHostExport.tsx
 #: src/multiplayer/battles/useHostCompat.ts
@@ -56245,8 +56598,9 @@ msgid "The game has {writtenX}x{writtenZ}, now {nowX}x{nowZ}. The exported defin
 msgstr "ゲームでは {writtenX}x{writtenZ}、現在は {nowX}x{nowZ} です。再エクスポートしても、エクスポート済みの定義は更新されません。"
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "the game has changed since it was built"
-msgstr ""
+msgstr "作成後にゲームが変更されています"
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -56506,8 +56860,9 @@ msgid "The grass map is {width} × {height}px, which is not the shape of the gro
 msgstr ""
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "the ground"
-msgstr ""
+msgstr "地面"
 
 #: src/mapconv/groundSize.ts
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -56867,8 +57222,9 @@ msgid "The hub has no test builds for this computer."
 msgstr "ハブにこのコンピューター用のテストビルドはありません。"
 
 #: src/content/pages/components/HubTrackOffer.tsx
+#, fuzzy
 msgid "The hub has no track of this match that this version of coilbox can play."
-msgstr ""
+msgstr "この試合のトラックで、このバージョンの coilbox が再生できるものはハブにありません。"
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
@@ -56896,20 +57252,24 @@ msgid "The hub has nothing on it yet. Anything you share will show up here."
 msgstr "ハブにはまだ何もありません。共有したものはここに表示されます。"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "The hub is checking it…"
-msgstr ""
+msgstr "ハブが確認中…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "The hub is checking the analysis…"
-msgstr ""
+msgstr "ハブが分析を確認中…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "The hub is checking the match stats…"
-msgstr ""
+msgstr "ハブが試合の統計を確認中…"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "The hub is checking the track…"
-msgstr ""
+msgstr "ハブがトラックを確認中…"
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
@@ -56922,8 +57282,9 @@ msgid "The hub keeps the name of your account, privately."
 msgstr "ハブはアカウント名を非公開で保持します。"
 
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "The hub lists no download source for this game."
-msgstr ""
+msgstr "ハブにこのゲームのダウンロード元はありません。"
 
 #: src/deeplink/hubReplay.ts
 #, fuzzy
@@ -56952,8 +57313,9 @@ msgid "The hub no longer has your upload. It may have run out of time, and someb
 msgstr "アップロードはハブにもうありません。時間切れになったか、ほかの人がこの試合を送信している可能性があります。後でもう一度お試しください。"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "The hub notes that you sent it, as {name}."
-msgstr ""
+msgstr "ハブには、{name} が送信したと記録されます。"
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -57200,12 +57562,14 @@ msgid "The last recording failed. Try again, then watch it with rewind?"
 msgstr "前回の記録は失敗しました。再試行してから、巻き戻し付きで観戦しますか？"
 
 #: src/content/replayAnalysis.ts
+#, fuzzy
 msgid "The last was {name} (unit {id}), at {time}."
-msgstr ""
+msgstr "最後は {time} の {name}（ユニット {id}）でした。"
 
 #: src/content/replayAnalysis.ts
+#, fuzzy
 msgid "The last was unit {id}, at {time}."
-msgstr ""
+msgstr "最後は {time} のユニット {id} でした。"
 
 #: src/skins/github.ts
 #, fuzzy
@@ -57579,8 +57943,9 @@ msgstr "試合はすでに進行中です"
 
 #. placeholder {0}: info.mapName
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "the match on {0}"
-msgstr ""
+msgstr "{0} での試合"
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -57846,8 +58211,9 @@ msgid "The new map is not symmetric. Apply changes Symmetry from {was} to None."
 msgstr ""
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "The new version gives orders to units, which the installed one does not."
-msgstr ""
+msgstr "新しいバージョンはユニットに命令を出しますが、インストール済みのものは出しません。"
 
 #: src/content/gameSourceRows.ts
 #, fuzzy
@@ -57969,8 +58335,9 @@ msgid "The page background"
 msgstr "ページの背景"
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "the palette its models take their colours from has changed"
-msgstr ""
+msgstr "モデルの色の元になるパレットが変更されています"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -58275,8 +58642,9 @@ msgstr "リプレイに期間の指定がないため、エンジンのデフォ
 
 #. placeholder {0}: info.mapName
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "The replay on {0}"
-msgstr ""
+msgstr "{0} のリプレイ"
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -58820,8 +59188,9 @@ msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It
 msgstr "サラウンドの画像「{file}」は {wideWidth} × {wideHeight} ピクセルです。サラウンドのハイトマップの範囲まで届くには、{wantWidth} × {wantHeight} である必要があります。"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "The Targets switch draws a thin line from each unit to what it is shooting at, and Builder work a dashed line to what it is building, repairing or reclaiming. A selected unit shows only its own lines and the lines aimed at it."
-msgstr ""
+msgstr "「目標」スイッチは、各ユニットから射撃している相手まで細い線を引きます。「建設ユニットの作業」は、建設、修理、回収している相手まで破線を引きます。選択したユニットでは、自身の線と、自身を狙う線だけが表示されます。"
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #, fuzzy
@@ -58931,8 +59300,9 @@ msgstr "{label} のトラックがハブに掲載されました"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The track of {label} was not sent"
-msgstr ""
+msgstr "{label} のトラックは送信されませんでした"
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -59186,8 +59556,9 @@ msgid "The usual reason a playback does not match is that the installed game or 
 msgstr "再生が一致しない一般的な理由は、インストールされているゲームやエンジンが、試合で使われたものと完全には同じでないことです。"
 
 #: src/content/pages/components/LivingValueChart.tsx
+#, fuzzy
 msgid "the value of living units by kind"
-msgstr ""
+msgstr "生存ユニットの種類別の価値"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -59328,8 +59699,9 @@ msgid "Then"
 msgstr "その後"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "there"
-msgstr ""
+msgstr "体がその場に"
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -59480,8 +59852,9 @@ msgid "These costs come from a different build and may be wrong."
 msgstr "これらのコストは別のビルドのもので、誤っている可能性があります。"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
-msgstr ""
+msgstr "これらのファイルは編集されています。更新すると変更は置き換えられますが、バックアップに残ります。"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -59522,8 +59895,9 @@ msgid "They are no longer one of your friends."
 msgstr "フレンドではなくなりました。"
 
 #: src/content/pages/StorageSection.tsx
+#, fuzzy
 msgid "They are not a cache. Each goes when the last replay that uses it is deleted."
-msgstr ""
+msgstr "これらはキャッシュではありません。それぞれ、使っている最後のリプレイを削除すると一緒に消えます。"
 
 #: src/direct/share.ts
 #, fuzzy
@@ -60447,39 +60821,47 @@ msgid "This map's skybox is a DDS, but not a cube map, so the preview draws a sk
 msgstr "このマップのスカイボックスは DDS ですがキューブマップではないため、プレビューではマップの色から空を描きます。"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "This match has no match stats to send."
-msgstr ""
+msgstr "この試合には送信する統計がありません。"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "This match has no track to send."
-msgstr ""
+msgstr "この試合には送信するトラックがありません。"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "This match needs analysing again to count its units."
-msgstr ""
+msgstr "ユニットを集計するには、この試合をもう一度分析する必要があります。"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "This match needs analysing again to find its battles."
-msgstr ""
+msgstr "戦闘を調べるには、この試合をもう一度分析する必要があります。"
 
 #: src/content/pages/components/ReplayEconomyHealth.tsx
+#, fuzzy
 msgid "This match needs analysing again to find its stalls."
-msgstr ""
+msgstr "資源切れを調べるには、この試合をもう一度分析する必要があります。"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "This match needs analysing again to find who was ahead."
-msgstr ""
+msgstr "どちらが優勢だったかを調べるには、この試合をもう一度分析する必要があります。"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "This match needs analysing again to see what each unit killed."
-msgstr ""
+msgstr "各ユニットが何を撃破したかを調べるには、この試合をもう一度分析する必要があります。"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "This match needs analysing again."
-msgstr ""
+msgstr "この試合はもう一度分析する必要があります。"
 
 #: src/content/replayAnalysis.ts
 #, fuzzy
@@ -60862,8 +61244,9 @@ msgid "This replay has no current track."
 msgstr "このリプレイには最新のトラックがありません。"
 
 #: src/content/pages/components/SendReplayToHub.tsx
+#, fuzzy
 msgid "This replay has no game ID, so the hub cannot take it."
-msgstr ""
+msgstr "このリプレイにはゲーム ID がないため、ハブは受け付けられません。"
 
 #: src/content/replayAnalysis.ts
 #, fuzzy
@@ -60933,8 +61316,9 @@ msgid "This replay is shorter than one {periodSec} second period, so there is no
 msgstr "このリプレイは 1 期間の {periodSec} 秒より短いため、描画するものがありません。"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "This replay is too short to show who was ahead."
-msgstr ""
+msgstr "このリプレイは短すぎて、どちらが優勢だったかを表示できません。"
 
 #: src/deeplink/parse.ts
 #, fuzzy
@@ -61620,8 +62004,9 @@ msgid "Tidal strength"
 msgstr "潮力の強さ"
 
 #: src/content/pages/components/ReclaimSpaceButton.tsx
+#, fuzzy
 msgid "Tidy rapid pool"
-msgstr ""
+msgstr "rapid プールを整理"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -61988,8 +62373,9 @@ msgid "Total metal"
 msgstr "合計メタル"
 
 #: src/content/pages/components/ReplaySideBars.tsx
+#, fuzzy
 msgid "Total value"
-msgstr ""
+msgstr "総価値"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -62027,8 +62413,9 @@ msgid "Track lifetime"
 msgstr "跡の持続時間"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Track not sent"
-msgstr ""
+msgstr "トラックは未送信"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -62036,8 +62423,9 @@ msgid "Track offset"
 msgstr "跡のオフセット"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
+#, fuzzy
 msgid "Track on the hub"
-msgstr ""
+msgstr "トラックはハブにあり"
 
 #: src/content/pages/components/ReplayTrackBadge.tsx
 #, fuzzy
@@ -62784,8 +63172,9 @@ msgid "Uberstress"
 msgstr "Uberstress"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "UI volume"
-msgstr ""
+msgstr "UI の音量"
 
 #: src/content/pages/components/playerOrSide.ts
 #: src/content/pages/components/ReplayArmies.tsx
@@ -63056,8 +63445,9 @@ msgid "Unit ambient"
 msgstr ""
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Unit build icons"
-msgstr ""
+msgstr "ユニットの建設アイコン"
 
 #: src/lego/index.ts
 #, fuzzy
@@ -63179,12 +63569,14 @@ msgid "Unit reference"
 msgstr "ユニットリファレンス"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Unit renders"
-msgstr ""
+msgstr "ユニットのレンダー"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Unit reply volume"
-msgstr ""
+msgstr "ユニットの応答の音量"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
@@ -63319,8 +63711,9 @@ msgid "Units built"
 msgstr "建設したユニット"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Units by type"
-msgstr ""
+msgstr "種類別のユニット"
 
 #: src/mapconv/problems.ts
 msgid "Units can cross the map's cloud, because no terrain type stops them."
@@ -63368,8 +63761,9 @@ msgid "Units in {activeName}"
 msgstr "{activeName} のユニット"
 
 #: src/content/pages/components/ReplayBoxCount.tsx
+#, fuzzy
 msgid "Units in the box"
-msgstr ""
+msgstr "枠の中のユニット"
 
 #: src/content/metricLabels.ts
 #: src/content/pages/components/ReplayStatsGrid.tsx
@@ -63407,12 +63801,14 @@ msgid "units matching \"{query}\""
 msgstr "「{query}」に一致するユニット"
 
 #: src/content/pages/components/ReplayArmies.tsx
+#, fuzzy
 msgid "Units of {name}"
-msgstr ""
+msgstr "{name} のユニット"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Units of {name} in battle {number}"
-msgstr ""
+msgstr "戦闘 {number} での {name} のユニット"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -63420,8 +63816,9 @@ msgid "Units on {mapName} at the chosen time"
 msgstr "選択した時刻の {mapName} 上のユニット"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgid "units ordered"
-msgstr ""
+msgstr "命令したユニット"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -63444,8 +63841,9 @@ msgid "Units the team gave away, as the log counted them"
 msgstr "チームが譲渡したユニット（ログの集計による）"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Units there"
-msgstr ""
+msgstr "その場のユニット"
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -63513,8 +63911,9 @@ msgid "Unknown action \"{shownAction}\"."
 msgstr "不明なアクション \"{shownAction}\"。"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "unknown feature"
-msgstr ""
+msgstr "不明なマップオブジェクト"
 
 #: src/workshop/searchQuery.ts
 #, fuzzy
@@ -63782,8 +64181,9 @@ msgid "Update {name}"
 msgstr "{name} を更新"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Update {name}?"
-msgstr ""
+msgstr "{name} を更新しますか？"
 
 #: src/content/pages/components/GameCard.tsx
 #, fuzzy
@@ -63791,8 +64191,9 @@ msgid "Update {updateVersion}"
 msgstr "{updateVersion} にアップデート"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Update anyway"
-msgstr ""
+msgstr "それでも更新"
 
 #: src/updater/UpdateBadge.tsx
 #: src/updater/UpdaterProvider.tsx
@@ -63802,8 +64203,9 @@ msgid "Update available"
 msgstr "アップデートがあります"
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
+#, fuzzy
 msgid "Update check failed"
-msgstr ""
+msgstr "アップデートの確認に失敗しました"
 
 #: src/multiplayer/battle/compatBattle.ts
 #: src/multiplayer/battle/CompatBattleCard.tsx
@@ -63897,8 +64299,9 @@ msgid "Updated"
 msgstr "更新日"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Updated {name}."
-msgstr ""
+msgstr "{name} を更新しました。"
 
 #. placeholder {0}: mapinfoResult.path
 #: src/mapconv/pages/CompilePage.tsx
@@ -63907,8 +64310,9 @@ msgid "Updated <0>{0}</0>"
 msgstr "更新しました <0>{0}</0>"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Updated automatically on {when}"
-msgstr ""
+msgstr "{when} に自動で更新しました"
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy
@@ -63931,8 +64335,9 @@ msgid "Updates for this build come from its distributor."
 msgstr "このビルドのアップデートは配布元が提供します。"
 
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Updating {name}…"
-msgstr ""
+msgstr "{name} を更新中…"
 
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
@@ -64335,14 +64740,16 @@ msgstr "ゲームでの値"
 #: src/content/pages/components/ReplaySideBars.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Value killed"
-msgstr ""
+msgstr "撃破した価値"
 
 #: src/content/pages/components/ReplayBattles.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Value lost"
-msgstr ""
+msgstr "失った価値"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -64421,8 +64828,9 @@ msgid "Verification email sent."
 msgstr "確認メールを送信しました。"
 
 #: src/content/pages/components/EngineRow.tsx
+#, fuzzy
 msgid "Verified"
-msgstr ""
+msgstr "確認済み"
 
 #: src/content/pages/components/EngineRow.tsx
 #, fuzzy
@@ -64495,8 +64903,9 @@ msgid "Vertices"
 msgstr "頂点"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Very high (8192)"
-msgstr ""
+msgstr "最高（8192）"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -64558,8 +64967,9 @@ msgid "View"
 msgstr "表示"
 
 #: src/content/pages/components/ReplayViewAs.tsx
+#, fuzzy
 msgid "View as"
-msgstr ""
+msgstr "視点"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy
@@ -64584,8 +64994,9 @@ msgid "View map"
 msgstr "マップを表示"
 
 #: src/content/pages/components/HubGamePreview.tsx
+#, fuzzy
 msgid "View on hub"
-msgstr ""
+msgstr "ハブで表示"
 
 #: src/hub/pages/ItemPage.tsx
 #: src/hub/PublishSection.tsx
@@ -64675,8 +65086,9 @@ msgid "Vote to start"
 msgstr "開始の投票"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "VSync"
-msgstr ""
+msgstr "垂直同期"
 
 #: src/lego/scriptMarks.ts
 #, fuzzy
@@ -65042,8 +65454,9 @@ msgid "Water opacity"
 msgstr "水の不透明度"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Water rendering"
-msgstr ""
+msgstr "水の描画"
 
 #: src/mapconv/worlds.ts
 msgid "water world"
@@ -65136,8 +65549,9 @@ msgid "Weapon name"
 msgstr "武器名"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Weapon range"
-msgstr ""
+msgstr "武器の射程"
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
@@ -65235,8 +65649,9 @@ msgid "What {builderName} offers, in the order the buttons appear. Drag a row by
 msgstr "{builderName} が提供するもの（ボタンの表示順）。行のハンドルをドラッグして移動するか、ハンドルにフォーカスして Arrow キーを使ってください。ピッカーはゲーム全体を対象とするため、他の勢力のユニットもこの勢力のユニットと同じように追加できます。このメニューからユニットを外しても、ゲームからは削除されません。ユニット自身のページでオフにしたユニットは、消えずにこの位置に残り、無効として表示されます。"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "What {name} killed"
-msgstr ""
+msgstr "{name} が撃破したもの"
 
 #: src/workshop/pages/components/CompiledLuaPanel.tsx
 #, fuzzy
@@ -65364,8 +65779,9 @@ msgid "What it contains"
 msgstr "含まれるもの"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "What killed {name}"
-msgstr ""
+msgstr "{name} を撃破したもの"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -65619,8 +66035,9 @@ msgid "When Coilbox starts, it logs back in to every account that was connected 
 msgstr "Coilbox は起動時に、前回の終了時に接続していたすべてのアカウントに再度ログインします。1 つのアカウントに毎回接続するには、そのログインを開き、「起動時に接続」をオンにしてください。"
 
 #: src/content/pages/FoldersSection.tsx
+#, fuzzy
 msgid "When coilbox starts, it looks for content folders if it has none yet, then reads the games and maps so the library opens quickly."
-msgstr ""
+msgstr "coilbox は起動時に、コンテンツフォルダーがまだなければ探し、次にゲームとマップを読み込んで、ライブラリをすばやく開けるようにします。"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -65648,8 +66065,9 @@ msgid "When you join a battle whose game or map you don't have, the download sta
 msgstr "ゲームやマップが手元にない試合に参加すると、クリックを待たずすぐにダウンロードを始めます。「ダウンロード」ボタンは、一時停止や再試行に引き続き使えます。"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Where a unit is large enough on screen, a bar under it shows its health while it is damaged, green falling to red, and a blue bar shows how far it is built. The Bars switch turns them off."
-msgstr ""
+msgstr "画面上でユニットが十分に大きいとき、ダメージを受けている間は下のバーに HP が表示され、緑から赤に変わります。青いバーは建設の進み具合です。「バー」スイッチでオフにできます。"
 
 #: src/content/pages/components/MapAggregate.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
@@ -65747,8 +66165,9 @@ msgid "Where the Open Annihilation program is, and which version it is."
 msgstr "Open Annihilation のプログラムの場所とバージョン。"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
+#, fuzzy
 msgid "Where the selected unit died"
-msgstr ""
+msgstr "選択したユニットが倒れた場所"
 
 #: src/content/pages/components/SectionHelp.tsx
 #, fuzzy
@@ -65917,8 +66336,9 @@ msgid "Which weapon fields to show"
 msgstr "表示する武器のフィールド"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "While focus is in the map, + and - zoom rather than change the speed."
-msgstr ""
+msgstr "マップにフォーカスがある間、+ と - は速度ではなくズームを変えます。"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -66022,8 +66442,9 @@ msgid "Whole project"
 msgstr "プロジェクト全体"
 
 #: src/content/pages/components/playerOrSide.ts
+#, fuzzy
 msgid "Whole side"
-msgstr ""
+msgstr "陣営全体"
 
 #: src/hub/maps/catalogSweep.ts
 #, fuzzy
@@ -66248,12 +66669,14 @@ msgid "Window of match time"
 msgstr "試合時間の時間帯"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Windowed height"
-msgstr ""
+msgstr "ウィンドウの高さ"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgid "Windowed width"
-msgstr ""
+msgstr "ウィンドウの幅"
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 #, fuzzy
@@ -66412,8 +66835,9 @@ msgid "won {won} of {known}"
 msgstr "{known} 試合中 {won} 勝"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "Won every award"
-msgstr ""
+msgstr "全勲章を獲得"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -66483,8 +66907,9 @@ msgstr "動いたものから算出"
 #: src/content/pages/components/ReplayEconomyHealth.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgid "Working out the figures…"
-msgstr ""
+msgstr "データを計算中…"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -66555,8 +66980,9 @@ msgstr "残骸"
 
 #. placeholder {0}: ownerWords(header, wreck.team)
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "Wreck {name}, {0}"
-msgstr ""
+msgstr "残骸 {name}、{0}"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -66564,8 +66990,9 @@ msgid "Wreck pose"
 msgstr "残骸のポーズ"
 
 #: src/content/pages/components/ReplayBattles.tsx
+#, fuzzy
 msgid "Wrecks left in the area:"
-msgstr ""
+msgstr "範囲内に残った残骸："
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -66775,8 +67202,9 @@ msgid "Written as effects/{ownedKey}.lua. Coilbox cannot render what this looks 
 msgstr "effects/{ownedKey}.lua として書き出します。Coilbox ではゲーム内での見た目をレンダリングできません。「テスト」で実際のスカーミッシュを起動して確認してください。"
 
 #: src/compat/staleReason.ts
+#, fuzzy
 msgid "written by an older coilbox (writer {built}, now {now})"
-msgstr ""
+msgstr "古い coilbox で書き出されています（書き出し {built}、現在 {now}）"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
