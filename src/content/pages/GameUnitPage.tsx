@@ -201,7 +201,7 @@ export default function GameUnitPage() {
       />
     );
   if (!data || loading) return <DetailLoading backTo="/library/games" />;
-  if (!game) return <NotFound backTo="/library/games" label="game" />;
+  if (!game) return <NotFound backTo="/library/games" label={t`game`} />;
 
   const unitsBackTo = `/library/games/${encodeURIComponent(game.name)}/units`;
   // Somebody pressing this has picked a unit, not a project, and the workshop
@@ -355,7 +355,6 @@ export default function GameUnitPage() {
   const piecesText = plural(pieceCount, { one: "# piece", other: "# pieces" });
   const unitName = unitLabel(unit, id);
   const footprintX = unit.footprintX;
-  const footprintZ = unit.footprintZ;
   const maxSlope = unit.maxSlope;
 
   return (
@@ -562,9 +561,10 @@ export default function GameUnitPage() {
                   <Trans>Footprint</Trans>
                 </dt>
                 <dd>
-                  <Trans>
-                    {footprintX} by {footprintZ} squares
-                  </Trans>
+                  {plural(unit.footprintZ, {
+                    one: `${footprintX} by # square`,
+                    other: `${footprintX} by # squares`,
+                  })}
                 </dd>
               </div>
             )}

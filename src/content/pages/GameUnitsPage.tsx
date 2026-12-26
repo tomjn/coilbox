@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { buttonVariants, Input } from "@picoframe/frame";
 import { useMemo, useState } from "react";
@@ -152,7 +153,7 @@ export default function GameUnitsPage() {
       />
     );
   if (!data || loading) return <DetailLoading backTo="/library/games" />;
-  if (!game) return <NotFound backTo="/library/games" label="game" />;
+  if (!game) return <NotFound backTo="/library/games" label={t`game`} />;
 
   const backTo = `/library/games/${encodeURIComponent(game.name)}`;
   const trimmedQuery = query.trim();
@@ -239,9 +240,10 @@ export default function GameUnitsPage() {
           under the grid, which on a game this size is 500 cells away. */}
         <p className="text-xs text-muted-foreground">
           {query.trim() ? (
-            <Trans>
-              {total} of {cellCount} units
-            </Trans>
+            plural(cellCount, {
+              one: `${total} of # unit`,
+              other: `${total} of # units`,
+            })
           ) : (
             <Plural value={total} one="# unit" other="# units" />
           )}

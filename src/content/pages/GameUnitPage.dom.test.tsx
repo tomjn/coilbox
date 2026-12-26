@@ -535,6 +535,13 @@ describe("GameUnitPage", () => {
     expect(screen.getByText(/4 by 4/)).toBeTruthy();
   });
 
+  it("says a footprint of one square in the singular", async () => {
+    renderUnit("mine", [
+      { name: "mine", mobile: false, footprintX: 1, footprintZ: 1 },
+    ]);
+    expect(await screen.findByText("1 by 1 square")).toBeTruthy();
+  });
+
   it("shows no terrain section for a mobile unit", async () => {
     // footprintX, footprintZ and floatOnWater are always present on the
     // wire, mobile or not (model.rs declares them as plain fields, not

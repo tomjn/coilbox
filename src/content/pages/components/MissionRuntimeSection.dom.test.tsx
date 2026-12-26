@@ -6,13 +6,23 @@
  * would otherwise reach for is stubbed, since this is about what shows rather
  * than any install flow.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameItem } from "../../bindings";
 
 const mocks = vi.hoisted(() => ({
   shipped: [] as { folder: string }[],
   scenarios: [] as unknown[],
+  status: {} as Record<string, unknown>,
+  install: vi.fn(),
+  consolidate: vi.fn(),
+  notify: vi.fn(),
 }));
 
 vi.mock("@/scenario/bindings", () => ({
@@ -26,10 +36,13 @@ vi.mock("@/scenario/bindings", () => ({
       available: null,
       extensions: null,
       duplicates: [],
+      ...mocks.status,
     }),
-  scenarioRuntimeInstall: () => Promise.reject(new Error("not used")),
-  scenarioRuntimeConsolidate: () => Promise.reject(new Error("not used")),
+  scenarioRuntimeInstall: mocks.install,
+  scenarioRuntimeConsolidate: mocks.consolidate,
 }));
+
+vi.mock("@/notify/notify", () => ({ notify: mocks.notify }));
 
 vi.mock("@/scenario/scenarios", () => ({
   useScenarios: () => ({
@@ -42,6 +55,10 @@ vi.mock("@/scenario/scenarios", () => ({
 const { MissionRuntimeSection } = await import("./MissionRuntimeSection");
 
 beforeEach(() => {
+  mocks.status = {};
+  mocks.install.mockReset();
+  mocks.consolidate.mockReset();
+  mocks.notify.mockReset();
   mocks.shipped = [];
   mocks.scenarios = [];
 });
@@ -108,5 +125,43 @@ describe("MissionRuntimeSection", () => {
       button.getAttribute("aria-describedby") ?? "",
     );
     expect(note?.textContent).toContain("is a packaged archive");
+  });
+});
+
+describe("the notification after a change to the runtime's files", () => {
+  const marker = { version: 1, irFormat: 1, conditions: [], actions: [] };
+
+  it("counts one duplicate file in the singular after a merge", async () => {
+    const file = "luarules/gadgets/mission.lua";
+    mocks.status = { duplicates: [file] };
+    mocks.consolidate.mockResolvedValue({ files: [file], applied: true });
+    render(<MissionRuntimeSection game={GAME} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Merge the runtime folders" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Merge" }));
+    await waitFor(() =>
+      expect(mocks.notify).toHaveBeenCalledWith({
+        title: "Merged the runtime folders, 1 duplicate file removed.",
+        level: "success",
+      }),
+    );
+  });
+
+  it("counts one file in the singular after an install", async () => {
+    mocks.status = { available: marker };
+    mocks.install.mockResolvedValue({ installed: marker, files: ["a.lua"] });
+    render(<MissionRuntimeSection game={GAME} />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Install the mission runtime",
+      }),
+    );
+    await waitFor(() =>
+      expect(mocks.notify).toHaveBeenCalledWith({
+        title: "Mission runtime version 1 installed, 1 file.",
+        level: "success",
+      }),
+    );
   });
 });

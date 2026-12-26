@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useDrawer } from "@picoframe/frame";
 import { save } from "@tauri-apps/plugin-dialog";
@@ -113,9 +114,13 @@ export default function ArchiveDetailPage() {
   const archiveName = archive.name;
   const openConvert = () => {
     if (!selected?.enginePath || !selected?.rootPath) return;
+    const models = plural(legacyModels, {
+      one: "# legacy model",
+      other: "# legacy models",
+    });
     drawer.open({
       title: t`Convert .3do models`,
-      description: t`Turn ${archiveName}''s ${legacyModels} legacy models into .s3o, one shared texture per folder.`,
+      description: t`Turn ${archiveName}'s ${models} into .s3o, one shared texture per folder.`,
       width: "44rem",
       content: (
         <Convert3doDrawer

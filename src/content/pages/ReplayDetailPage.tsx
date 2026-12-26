@@ -268,7 +268,7 @@ export default function ReplayDetailPage() {
 
   if (listLoading && !replay) return <DetailLoading backTo="/play/replays" />;
   if (!listLoading && !replay)
-    return <NotFound backTo="/play/replays" label="replay" />;
+    return <NotFound backTo="/play/replays" label={t`replay`} />;
 
   const recordedOn = info?.engineVersion || t`an unknown engine`;
   const folderEngineVersion = resolved?.target.engineVersion ?? "";

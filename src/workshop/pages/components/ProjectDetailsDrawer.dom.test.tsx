@@ -5,11 +5,16 @@
  * unitsync `Init` failed (issue #3398).
  */
 
+import { msg } from "@lingui/core/macro";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import { ProjectDetailsDrawer } from "./ProjectDetailsDrawer";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
+});
 
 function renderDrawer(scanFailure?: string) {
   render(
@@ -35,5 +40,18 @@ describe("ProjectDetailsDrawer with no games listed", () => {
   it("says no games are installed when the scan answered", () => {
     renderDrawer(undefined);
     expect(screen.getByText(/No games are installed/)).toBeTruthy();
+  });
+});
+
+describe("ProjectDetailsDrawer in another language", () => {
+  it("translates the noun of a failed scan", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`games`.id]: "Spiele" },
+    });
+    renderDrawer("no space left");
+    expect(
+      screen.getByText("The scan failed, so no Spiele are listed"),
+    ).toBeTruthy();
   });
 });
