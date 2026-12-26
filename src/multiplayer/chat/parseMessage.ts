@@ -1,3 +1,4 @@
+import { linkEnd } from "../linkEnd";
 import { ircRuns } from "./ircFormatting";
 
 export type Inline =
@@ -170,28 +171,55 @@ function parseInline(text: string): Inline[] {
   return out;
 }
 
+const STARTS_WITH_LETTER = /^[\p{L}\p{M}\p{N}]/u;
+const ENDS_WITH_LETTER = /[\p{L}\p{M}\p{N}@]$/u;
+
+/** Where a link sits in the text it was found in. */
+interface LinkSpan {
+  start: number;
+  end: number;
+}
+
 /**
- * Extract bare http(s) URLs and `coilbox://` deep links, remaining runs handed
- * to bold/italic parsing. `coilbox://` is allowed so a shared deep link (issue
- * #388) renders as a clickable link in chat, the same as any web link. Clicking
- * it dispatches through the app's confirm-before-act deep-link handler.
+ * Find bare http(s) URLs and `coilbox://` deep links. `coilbox://` is allowed
+ * so a shared deep link (issue #388) renders as a clickable link in chat, the
+ * same as any web link. Clicking it dispatches through the app's
+ * confirm-before-act deep-link handler.
+ *
+ * A link may itself hold `*`, `_` or `~`, so a run of them at its end is left
+ * out only when it closes the last run before the link (issue #6760).
  */
-function parseUrls(text: string): Inline[] {
-  const out: Inline[] = [];
+function findLinks(text: string): LinkSpan[] {
+  const links: LinkSpan[] = [];
+  /** By marker character, the run still waiting to be closed. */
+  const open = new Map<string, string>();
+  const closes = (run: string) => {
+    if (open.get(run[0]) !== run) return false;
+    open.delete(run[0]);
+    return true;
+  };
   let last = 0;
   for (const m of text.matchAll(/(?:https?|coilbox):\/\/\S+/g)) {
-    if (m.index > last) out.push(...parseEmphasis(text.slice(last, m.index)));
-    const url = m[0];
-    const trail = /[.,!?)\]}:;]+$/.exec(url);
-    out.push({
-      type: "url",
-      value: trail ? url.slice(0, -trail[0].length) : url,
-    });
-    if (trail) out.push({ type: "text", value: trail[0] });
+    const before = text.slice(last, m.index);
+    for (const { 0: run, index } of before.matchAll(/\*+|_+|~+/g)) {
+      const bar = run[0] === "_";
+      const end = index + run.length;
+      // Two code units, because a letter can take that many.
+      const mayClose = !(
+        bar && STARTS_WITH_LETTER.test(before.slice(end, end + 2))
+      );
+      const mayOpen = !(
+        bar &&
+        ENDS_WITH_LETTER.test(before.slice(Math.max(0, index - 2), index))
+      );
+      if (mayClose && closes(run)) continue;
+      if (mayOpen) open.set(run[0], run);
+      else open.delete(run[0]);
+    }
+    links.push({ start: m.index, end: m.index + linkEnd(m[0], closes) });
     last = m.index + m[0].length;
   }
-  if (last < text.length) out.push(...parseEmphasis(text.slice(last)));
-  return out;
+  return links;
 }
 
 /**
@@ -203,44 +231,76 @@ function parseUrls(text: string): Inline[] {
  * falls through as literal text. Matched content is parsed recursively to allow
  * one level of nesting.
  *
+ * `_` only counts at the edge of a word, in any script, so a name such as
+ * `Delta_Siege_Dry` or `@_bob_` keeps its underscores (issue #6761).
+ *
  * Longest marker first, and that ordering is what makes it work: `***x***` tried
  * as `**` matches from the second asterisk and leaves stray ones either side,
  * and `~~x~~` tried as `~` matches an empty span. Named groups because eight
  * alternatives is well past renumbering by hand.
  */
-function parseEmphasis(text: string): Inline[] {
-  const out: Inline[] = [];
-  const re =
-    /\*\*\*(?<bothStar>[^*]+)\*\*\*|___(?<bothBar>[^_]+)___|\*\*(?<boldStar>[^*]+)\*\*|__(?<boldBar>[^_]+)__|~~(?<strikeLong>[^~]+)~~|~(?<strike>[^~]+)~|\*(?<italicStar>[^*]+)\*|_(?<italicBar>[^_]+)_/g;
-  let last = 0;
-  for (const m of text.matchAll(re)) {
-    if (m.index > last) out.push(...parseMentions(text.slice(last, m.index)));
-    const g = m.groups ?? {};
-    const both = g.bothStar ?? g.bothBar;
-    const bold = g.boldStar ?? g.boldBar;
-    const strike = g.strikeLong ?? g.strike;
+const EMPHASIS =
+  /\*\*\*(?<bothStar>[^*]+)\*\*\*|(?<![\p{L}\p{M}\p{N}_@])___(?<bothBar>[^_]+)___(?![\p{L}\p{M}\p{N}_])|\*\*(?<boldStar>[^*]+)\*\*|(?<![\p{L}\p{M}\p{N}_@])__(?<boldBar>[^_]+)__(?![\p{L}\p{M}\p{N}_])|~~(?<strikeLong>[^~]+)~~|~(?<strike>[^~]+)~|\*(?<italicStar>[^*]+)\*|(?<![\p{L}\p{M}\p{N}_@])_(?<italicBar>[^_]+)_(?![\p{L}\p{M}\p{N}_])/gu;
 
-    if (both !== undefined) {
-      // Both at once, as one inside the other - no token of its own, so the
-      // renderer needs nothing new to show it.
-      out.push({
-        type: "bold",
-        children: [{ type: "italic", children: parseEmphasis(both) }],
-      });
-    } else if (bold !== undefined) {
-      out.push({ type: "bold", children: parseEmphasis(bold) });
-    } else if (strike !== undefined) {
-      out.push({ type: "strike", children: parseEmphasis(strike) });
-    } else {
-      out.push({
-        type: "italic",
-        children: parseEmphasis(g.italicStar ?? g.italicBar),
-      });
-    }
-    last = m.index + m[0].length;
+/** Links, and the emphasis in and around them. */
+function parseUrls(text: string): Inline[] {
+  const links = findLinks(text);
+  // The same text with every link blanked to a letter, so a marker inside an
+  // address never pairs with one outside it. Offsets stay the same.
+  let masked = "";
+  for (const { start, end } of links) {
+    masked += text.slice(masked.length, start) + "x".repeat(end - start);
   }
-  if (last < text.length) out.push(...parseMentions(text.slice(last)));
-  return out;
+  masked += text.slice(masked.length);
+
+  let next = 0;
+  /** Links and mentions, called left to right over the text. */
+  const parseLeaves = (from: number, to: number): Inline[] => {
+    const out: Inline[] = [];
+    let last = from;
+    for (; next < links.length && links[next].start < to; next++) {
+      const { start, end } = links[next];
+      if (start > last) out.push(...parseMentions(text.slice(last, start)));
+      out.push({ type: "url", value: text.slice(start, end) });
+      last = end;
+    }
+    if (last < to) out.push(...parseMentions(text.slice(last, to)));
+    return out;
+  };
+
+  const parseEmphasis = (from: number, to: number): Inline[] => {
+    const out: Inline[] = [];
+    let last = from;
+    for (const m of masked.slice(from, to).matchAll(EMPHASIS)) {
+      const start = from + m.index;
+      const end = start + m[0].length;
+      if (start > last) out.push(...parseLeaves(last, start));
+      const g = m.groups ?? {};
+      const both = g.bothStar ?? g.bothBar;
+      const bold = g.boldStar ?? g.boldBar;
+      const strike = g.strikeLong ?? g.strike;
+      const inner = both ?? bold ?? strike ?? g.italicStar ?? g.italicBar;
+      const marker = (m[0].length - inner.length) / 2;
+      const children = parseEmphasis(start + marker, end - marker);
+
+      if (both !== undefined) {
+        // Both at once, as one inside the other - no token of its own, so the
+        // renderer needs nothing new to show it.
+        out.push({ type: "bold", children: [{ type: "italic", children }] });
+      } else if (bold !== undefined) {
+        out.push({ type: "bold", children });
+      } else if (strike !== undefined) {
+        out.push({ type: "strike", children });
+      } else {
+        out.push({ type: "italic", children });
+      }
+      last = end;
+    }
+    if (last < to) out.push(...parseLeaves(last, to));
+    return out;
+  };
+
+  return parseEmphasis(0, text.length);
 }
 
 /**

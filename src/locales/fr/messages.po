@@ -3420,6 +3420,10 @@ msgstr "{from} et {to} non connectés"
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} Il s’appelait « {wasCalled} » là-dedans."
 
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{from} mentioned you in #{where}"
@@ -3927,6 +3931,10 @@ msgstr "{field} de {holder} nomme {value}, qui n’est une arme ni dans la bibli
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{field} de {holder} nomme {value}, que ni la bibliothèque d’armes du projet ni {unitName} ne porte. Le jeu la cherche parmi les définitions d’armes propres à {unitName}, l’effet qui en a besoin ne se produit donc pas."
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -8460,6 +8468,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"
