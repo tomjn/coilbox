@@ -12,7 +12,9 @@ const COMMANDS: &[&str] = &[
     "direct_local_addresses",
     "direct_vpn_route",
     "direct_open_ports",
+    "direct_form_hosting",
     "direct_hand_over_ports",
+    "direct_take_up_ports",
     "direct_close_ports",
     "direct_port_status",
 ];

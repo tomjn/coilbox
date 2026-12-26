@@ -42,7 +42,7 @@ fn a_rooms_ports() -> Vec<PortRequest> {
 #[ignore = "needs a real router"]
 async fn open_two_ports_on_whatever_router_is_here() {
     let mut leases = Leases::default();
-    let report = leases.open(a_rooms_ports()).await;
+    let report = leases.open("form", a_rooms_ports()).await;
     println!("{}", serde_json::to_string_pretty(&report).unwrap());
 
     match report.method {
@@ -58,7 +58,7 @@ async fn open_two_ports_on_whatever_router_is_here() {
         }
     }
 
-    leases.release(Owner::Form).await;
+    leases.release(&Owner::Form("form".to_string())).await;
 }
 
 #[tokio::test]

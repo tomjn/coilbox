@@ -81,6 +81,7 @@ vi.mock("../../direct/ReachablePorts", () => ({
 const reachability = vi.hoisted(() => ({
   directClosePorts: vi.fn(),
   directHandOverPorts: vi.fn(async () => ({})),
+  directFormHosting: vi.fn(async () => ({})),
 }));
 vi.mock("../../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/reachability")>()),
@@ -268,7 +269,7 @@ describe("the ports an Open Annihilation host forwards (issue #4950)", () => {
     chooseOa();
     await waitFor(() =>
       expect(reachability.directClosePorts).toHaveBeenCalledWith({
-        owner: "form",
+        owner: { form: expect.any(String) },
       }),
     );
   });
@@ -279,6 +280,20 @@ describe("the ports an Open Annihilation host forwards (issue #4950)", () => {
     fireEvent.change(engineSelect(), { target: { value: "105.1.1" } });
     expect(screen.getByTestId("recoil-ports")).toBeTruthy();
     expect(screen.queryByText("Ports to forward")).toBeNull();
+  });
+
+  it("takes the last battle's place, whose game may still need its port", async () => {
+    const opened = form();
+    chooseOa();
+    host();
+    await waitFor(() => expect(opened).toHaveLength(1));
+    await waitFor(() =>
+      expect(reachability.directHandOverPorts).toHaveBeenCalledWith({
+        form: expect.any(String),
+        to: "battle",
+        previous: "keepForGame",
+      }),
+    );
   });
 
   it("never advertises a relayed battle, even when the relay is set to always", async () => {

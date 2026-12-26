@@ -19,12 +19,14 @@ const router = vi.hoisted(() => ({
   directOpenPorts: vi.fn(),
   directClosePorts: vi.fn(),
   directHandOverPorts: vi.fn(),
+  directFormHosting: vi.fn(async () => ({})),
 }));
 vi.mock("./reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./reachability")>()),
   directOpenPorts: router.directOpenPorts,
   directClosePorts: router.directClosePorts,
   directHandOverPorts: router.directHandOverPorts,
+  directFormHosting: router.directFormHosting,
 }));
 
 import { givePortsBack } from "./portLoan";
@@ -33,6 +35,7 @@ import { usePortsUntilHosted } from "./usePortsUntilHosted";
 import { type PortSpec, useReachablePorts } from "./useReachablePorts";
 
 const ROOM = ["tcp:8200", "udp:8452"];
+const FORM = "a form";
 const game = (port: number): PortSpec[] => [
   { port, transport: "udp", description: "Coilbox game" },
 ];
@@ -73,12 +76,12 @@ beforeEach(() => {
 });
 afterEach(async () => {
   cleanup();
-  await givePortsBack();
+  await givePortsBack(FORM);
   vi.useRealTimers();
 });
 
 const mount = (ports: PortSpec[] | null) =>
-  renderHook((p: PortSpec[] | null) => useReachablePorts(p), {
+  renderHook((p: PortSpec[] | null) => useReachablePorts(FORM, p), {
     initialProps: ports,
   });
 
@@ -86,7 +89,9 @@ describe("useReachablePorts", () => {
   it("only ever closes the form's own ports", async () => {
     mount(null);
     await settle();
-    expect(router.directClosePorts.mock.calls).toEqual([[{ owner: "form" }]]);
+    expect(router.directClosePorts.mock.calls).toEqual([
+      [{ owner: { form: FORM } }],
+    ]);
   });
 
   it("closes the ports it opened once when it is switched off", async () => {
@@ -155,8 +160,9 @@ describe("useReachablePorts", () => {
 describe("a form that holds ports until it has hosted", () => {
   const form = (ports: PortSpec[]) =>
     renderHook(() => {
-      useReachablePorts(ports);
-      return usePortsUntilHosted("room");
+      const { form, holdingPorts } = usePortsUntilHosted("room");
+      useReachablePorts(form, ports);
+      return holdingPorts;
     });
 
   it("gives them back when it is closed", async () => {
@@ -174,8 +180,11 @@ describe("a form that holds ports until it has hosted", () => {
     await act(() => hook.result.current(async () => "key"));
     hook.unmount();
     await settle();
-    expect(router.directHandOverPorts).toHaveBeenCalledWith({ to: "room" });
-    expect(router.directClosePorts).not.toHaveBeenCalled();
+    expect(router.directHandOverPorts).toHaveBeenCalledWith({
+      form: expect.any(String),
+      to: "room",
+      previous: "close",
+    });
     expect(router.room).toEqual(ROOM);
   });
 
@@ -191,6 +200,62 @@ describe("a form that holds ports until it has hosted", () => {
     hook.unmount();
     await settle();
     expect(router.open).toEqual([]);
+  });
+
+  // The battle has been told about the port by then.
+  it("leaves the ports alone while it is hosting", async () => {
+    let finish = () => {};
+    const hook = renderHook(
+      (ports: PortSpec[] | null) => {
+        const { form, holdingPorts } = usePortsUntilHosted("battle");
+        useReachablePorts(form, ports);
+        return holdingPorts;
+      },
+      { initialProps: game(8452) as PortSpec[] | null },
+    );
+    await settle();
+    const hosting = hook.result.current(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    hook.rerender(game(8500));
+    await settle();
+    hook.rerender(null);
+    await settle();
+    expect(router.directOpenPorts).toHaveBeenCalledTimes(1);
+    expect(router.directClosePorts).not.toHaveBeenCalled();
+    finish();
+    await act(() => hosting);
+    await settle();
+    expect(router.room).toEqual(["udp:8452"]);
+    hook.unmount();
+    await settle();
+    expect(router.open).toEqual([]);
+  });
+
+  it("tells the Rust side while it is hosting, and when it gave up", async () => {
+    const hook = form(roomPorts(8200, 8452));
+    await settle();
+    router.directFormHosting.mockClear();
+    await hook.result
+      .current(async () => {
+        throw new Error("no");
+      })
+      .catch(() => {});
+    expect(router.directFormHosting.mock.calls).toEqual([
+      [{ form: expect.any(String), to: "room" }],
+      [{ form: expect.any(String), to: null }],
+    ]);
+  });
+
+  it("asks for each form's ports under its own id", async () => {
+    form(game(8452));
+    form(game(8500));
+    await settle();
+    const ids = router.directOpenPorts.mock.calls.map(([a]) => a.form);
+    expect(new Set(ids).size).toBe(2);
   });
 
   // Landing in the battle room closes the form before the start has answered.

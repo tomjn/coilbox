@@ -11,21 +11,38 @@ import type { LobbyState } from "./bindings";
 import { type Connections, newConnection } from "./connections";
 
 const router = vi.hoisted(() => ({
-  /** Who has ports open. */
+  /** Who has ports open. A form goes by its id. */
   owners: new Set<string>(),
+  /** The forms that were hosting when the window reloaded. */
+  hosting: [] as { form: string; to: string }[],
 }));
+const nameOf = (owner: string | { form: string }) =>
+  typeof owner === "string" ? owner : owner.form;
 vi.mock("../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../direct/reachability")>()),
-  directClosePorts: async ({ owner }: { owner: string }) => ({
-    closed: router.owners.delete(owner),
+  directClosePorts: async ({
+    owner,
+  }: {
+    owner: string | { form: string };
+  }) => ({
+    closed: router.owners.delete(nameOf(owner)),
   }),
-  directHandOverPorts: async ({ to }: { to: string }) => {
-    router.owners.delete("form");
-    router.owners.add(to);
+  directFormHosting: async () => ({}),
+  directHandOverPorts: async (args: {
+    form: string;
+    to: string;
+    previous: string;
+  }) => {
+    if (args.previous === "keepForGame" && router.owners.has(args.to))
+      router.owners.add("game");
+    router.owners.delete(args.form);
+    router.owners.add(args.to);
     return {};
   },
-  directPortStatus: async ({ owner }: { owner: string }) => ({
-    reachability: router.owners.has(owner) ? {} : null,
+  directTakeUpPorts: async () => ({
+    hosting: router.hosting,
+    battle: router.owners.has("battle"),
+    game: router.owners.has("game"),
   }),
 }));
 
@@ -40,7 +57,11 @@ vi.mock("./bindings", async (importOriginal) => ({
   mpSnapshot: async () => ({ state: lobby.state }),
 }));
 
-import { closeBattlePorts, handPortsOver } from "../direct/portLoan";
+import {
+  closeBattlePorts,
+  closeGamePorts,
+  hostFromForm,
+} from "../direct/portLoan";
 import { BattlePortsKeeper } from "./BattlePortsKeeper";
 
 const KEY = "alice@lobby:8200";
@@ -89,7 +110,7 @@ const settle = () => act(() => vi.advanceTimersByTimeAsync(10));
 /** Host a battle, with its port open. */
 async function hosting() {
   await show(connection({ host: "alice" }));
-  await act(() => handPortsOver("battle"));
+  await act(() => hostFromForm("a", "battle", async () => {}));
   await settle();
   expect(router.owners).toContain("battle");
 }
@@ -97,11 +118,13 @@ async function hosting() {
 beforeEach(() => {
   vi.useFakeTimers();
   router.owners.clear();
+  router.hosting = [];
 });
 afterEach(async () => {
   cleanup();
   view = null;
   await closeBattlePorts();
+  await closeGamePorts();
   vi.useRealTimers();
 });
 
@@ -116,6 +139,21 @@ describe("a hosted battle's router port", () => {
     await hosting();
     await show(connection({ host: null }));
     expect(router.owners.size).toBe(0);
+  });
+
+  // The server can announce the battle to everybody before it tells its host.
+  it("stays when the battle is listed and not yet entered", async () => {
+    const announced = {
+      ...inBattle("alice"),
+      currentBattle: null,
+    } as LobbyState;
+    const listed = connection({ host: "alice" });
+    listed[KEY].mirror.state = announced;
+    await show(listed);
+    await act(() => hostFromForm("a", "battle", async () => {}));
+    await settle();
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(router.owners).toContain("battle");
   });
 
   it("closes when this client goes on to somebody else's battle", async () => {
@@ -155,7 +193,7 @@ describe("a hosted battle's router port", () => {
   it("stays while the interface has yet to hear of the battle", async () => {
     await show(connection({ host: null }));
     lobby.state = inBattle("alice");
-    await act(() => handPortsOver("battle"));
+    await act(() => hostFromForm("a", "battle", async () => {}));
     await settle();
     expect(router.owners).toContain("battle");
     // It ended before the interface ever heard of it.
@@ -165,9 +203,64 @@ describe("a hosted battle's router port", () => {
   });
 });
 
+describe("the port of a battle left while its game runs", () => {
+  const leaveAndHostAgain = async () => {
+    await hosting();
+    await show(connection({ host: null }), true);
+    await act(() => hostFromForm("b", "battle", async () => {}));
+    await show(connection({ host: "alice" }), true);
+  };
+
+  it("stays open once another battle is hosted", async () => {
+    await leaveAndHostAgain();
+    expect([...router.owners].sort()).toEqual(["battle", "game"]);
+  });
+
+  it("closes when that game ends, and the new battle's does not", async () => {
+    await leaveAndHostAgain();
+    await show(connection({ host: "alice" }), false);
+    expect([...router.owners]).toEqual(["battle"]);
+  });
+
+  it("is not kept when no game was running", async () => {
+    await hosting();
+    await act(() => hostFromForm("b", "battle", async () => {}));
+    await settle();
+    expect([...router.owners]).toEqual(["battle"]);
+  });
+});
+
+describe("after the window reloads while a form was hosting", () => {
+  beforeEach(() => {
+    router.owners = new Set(["a"]);
+    router.hosting = [{ form: "a", to: "battle" }];
+  });
+
+  it("gives the ports to the battle once it has opened", async () => {
+    await show({}, null, true);
+    await show(connection({ host: null }));
+    expect([...router.owners]).toEqual(["a"]);
+    await show(connection({ host: "alice" }));
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect([...router.owners]).toEqual(["battle"]);
+  });
+
+  it("gives them back when no battle turns up", async () => {
+    await show(connection({ host: null }));
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    expect(router.owners.size).toBe(0);
+  });
+
+  it("gives them to a room, which says itself whether it is up", async () => {
+    router.hosting = [{ form: "a", to: "room" }];
+    await show({}, null, true);
+    expect([...router.owners]).toEqual(["room"]);
+  });
+});
+
 describe("after the window reloads", () => {
-  it("gives back a form's ports and keeps the battle's", async () => {
-    router.owners = new Set(["form", "battle"]);
+  it("keeps the battle's port", async () => {
+    router.owners = new Set(["battle"]);
     await show({}, null, true);
     expect([...router.owners]).toEqual(["battle"]);
     await show(connection({ host: "alice" }));

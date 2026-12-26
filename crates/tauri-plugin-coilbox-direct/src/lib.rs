@@ -47,7 +47,7 @@ pub mod vpn;
 
 pub use beacon::{Beacon, LanRoom, Source};
 pub use discovery::Discovery;
-pub use leases::{Leases, Owner};
+pub use leases::{Leases, Owner, Previous};
 pub use portmap::{PortRequest, Transport};
 pub use reachability::Reachability;
 pub use room::{Room, RoomOptions, RoomStatus, DEFAULT_LOBBY_PORT};
@@ -157,7 +157,7 @@ async fn direct_stop_room(
         Some(room) => {
             room.stop(reason.as_deref().unwrap_or(DEFAULT_STOP_REASON))
                 .await;
-            ports.0.lock().await.release(Owner::Room).await;
+            ports.0.lock().await.release(&Owner::Room).await;
             CliResult::ok(json!({ "stopped": true }))
         }
         None => CliResult::ok(json!({ "stopped": false })),
@@ -292,10 +292,41 @@ async fn direct_vpn_route() -> CliResult {
 #[tauri::command]
 async fn direct_open_ports(
     active: State<'_, ActivePorts>,
+    form: String,
     ports: Vec<PortRequest>,
 ) -> Result<CliResult, ()> {
-    let report = active.0.lock().await.open(ports).await;
+    let report = active.0.lock().await.open(&form, ports).await;
     Ok(CliResult::ok(json!({ "reachability": report })))
+}
+
+/// `direct_form_hosting`: a form has started hosting something that will take
+/// its ports, or without `to` has stopped trying.
+#[tauri::command]
+async fn direct_form_hosting(
+    active: State<'_, ActivePorts>,
+    form: String,
+    to: Option<Owner>,
+) -> Result<CliResult, ()> {
+    active.0.lock().await.set_hosting(&form, to);
+    Ok(CliResult::ok(json!({})))
+}
+
+/// `direct_take_up_ports`: what a window that has loaded finds open. Closes the
+/// ports of forms that went with the last window, except ones still hosting.
+#[tauri::command]
+async fn direct_take_up_ports(active: State<'_, ActivePorts>) -> Result<CliResult, ()> {
+    let mut ports = active.0.lock().await;
+    let hosting: Vec<_> = ports
+        .hosting_after_reload()
+        .await
+        .into_iter()
+        .map(|(form, to)| json!({ "form": form, "to": to }))
+        .collect();
+    Ok(CliResult::ok(json!({
+        "hosting": hosting,
+        "battle": ports.has_any(&Owner::Battle),
+        "game": ports.has_any(&Owner::Game),
+    })))
 }
 
 /// `direct_hand_over_ports`: a form has hosted, so its ports are now the room's
@@ -307,14 +338,16 @@ async fn direct_open_ports(
 async fn direct_hand_over_ports(
     room: State<'_, ActiveRoom>,
     active: State<'_, ActivePorts>,
+    form: String,
     to: Owner,
+    previous: Previous,
 ) -> Result<CliResult, ()> {
     let room = room.0.lock().await;
     let mut ports = active.0.lock().await;
     if to == Owner::Room && room.is_none() {
-        ports.release(Owner::Form).await;
+        ports.release(&Owner::Form(form)).await;
     } else {
-        ports.hand_over(to).await;
+        ports.hand_over(&form, to, previous).await;
     }
     Ok(CliResult::ok(json!({})))
 }
@@ -328,7 +361,7 @@ async fn direct_hand_over_ports(
 /// when none of those run is an hour long.
 #[tauri::command]
 async fn direct_close_ports(active: State<'_, ActivePorts>, owner: Owner) -> Result<CliResult, ()> {
-    let closed = active.0.lock().await.release(owner).await;
+    let closed = active.0.lock().await.release(&owner).await;
     Ok(CliResult::ok(json!({ "closed": closed })))
 }
 
@@ -339,7 +372,7 @@ async fn direct_close_ports(active: State<'_, ActivePorts>, owner: Owner) -> Res
 /// find out what it left open.
 #[tauri::command]
 async fn direct_port_status(active: State<'_, ActivePorts>, owner: Owner) -> Result<CliResult, ()> {
-    let report = active.0.lock().await.report(owner);
+    let report = active.0.lock().await.report(&owner);
     Ok(CliResult::ok(json!({ "reachability": report })))
 }
 
@@ -403,7 +436,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             direct_local_addresses,
             direct_vpn_route,
             direct_open_ports,
+            direct_form_hosting,
             direct_hand_over_ports,
+            direct_take_up_ports,
             direct_close_ports,
             direct_port_status
         ])
@@ -496,7 +531,7 @@ mod tests {
         let (room, ports) = (app.state::<ActiveRoom>(), app.state::<ActivePorts>());
 
         for running in [true, false] {
-            let (leases, held) = Leases::holding(mapping(), Owner::Form);
+            let (leases, held) = Leases::holding(mapping(), Owner::Form("form".to_string()));
             *ports.0.lock().await = leases;
             if running {
                 let options = RoomOptions {
@@ -510,9 +545,15 @@ mod tests {
                 };
                 *room.0.lock().await = Some(Room::start(options).await.expect("a room"));
             }
-            direct_hand_over_ports(app.state(), app.state(), Owner::Room)
-                .await
-                .expect("no error to give");
+            direct_hand_over_ports(
+                app.state(),
+                app.state(),
+                "form".to_string(),
+                Owner::Room,
+                Previous::Close,
+            )
+            .await
+            .expect("no error to give");
             assert_eq!(held[0].lock().await.is_some(), running);
             direct_stop_room(app.state(), app.state(), None)
                 .await

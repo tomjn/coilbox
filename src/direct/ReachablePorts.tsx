@@ -41,6 +41,7 @@ import { type PortSpec, useReachablePorts } from "./useReachablePorts";
  * {@link useReachablePorts}.
  */
 export function ReachablePorts({
+  form,
   ports,
   help,
   onReport,
@@ -48,6 +49,8 @@ export function ReachablePorts({
   relayWillCarry = false,
   onCheckingChange,
 }: {
+  /** The form this is in, from `usePortsUntilHosted`. */
+  form: string;
   /** The ports to open, or null to close what this opened. The caller builds
    *  this from its own port fields, so a host who moves their room takes the
    *  mapping with them. */
@@ -80,7 +83,7 @@ export function ReachablePorts({
 }) {
   const [ticked, setTicked] = useState(false);
   const enabled = always || ticked;
-  const net = useReachablePorts(enabled ? ports : null);
+  const net = useReachablePorts(form, enabled ? ports : null);
 
   useEffect(() => {
     onReport?.(net.report);

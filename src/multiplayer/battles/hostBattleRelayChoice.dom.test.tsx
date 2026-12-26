@@ -111,6 +111,7 @@ vi.mock("../../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/reachability")>()),
   directClosePorts: closePorts,
   directHandOverPorts: handOver,
+  directFormHosting: vi.fn(async () => ({})),
 }));
 
 vi.mock("./useHostContent", () => ({
@@ -302,7 +303,9 @@ describe("the router check in the hosting form", () => {
     form();
     cleanup();
     await vi.waitFor(() => expect(closePorts).toHaveBeenCalledTimes(1));
-    expect(closePorts).toHaveBeenCalledWith({ owner: "form" });
+    expect(closePorts).toHaveBeenCalledWith({
+      owner: { form: expect.any(String) },
+    });
     expect(handOver).not.toHaveBeenCalled();
   });
 
@@ -315,7 +318,9 @@ describe("the router check in the hosting form", () => {
     await vi.waitFor(() => expect(screen.queryByText("Hosting…")).toBeNull());
     cleanup();
     await vi.waitFor(() =>
-      expect(handOver).toHaveBeenCalledWith({ to: "battle" }),
+      expect(handOver).toHaveBeenCalledWith(
+        expect.objectContaining({ to: "battle" }),
+      ),
     );
     expect(closePorts).not.toHaveBeenCalled();
   });

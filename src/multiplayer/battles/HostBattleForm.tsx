@@ -286,7 +286,7 @@ export function HostBattleForm({
   // The port the check asked for belongs to the battle this form opens. A form
   // closed without one hands the port back, rather than leaving it on the
   // router until coilbox quits.
-  const holdingPorts = usePortsUntilHosted("battle");
+  const { form, holdingPorts } = usePortsUntilHosted("battle");
 
   function hostButtonLabel(): string {
     if (hosting) return t`Hosting…`;
@@ -354,8 +354,8 @@ export function HostBattleForm({
     setHosting(true);
     if (serverKey) recordHostingRoute(serverKey, null);
     try {
-      // OA opens no port through coilbox, so this hands over none and closes
-      // the last battle's.
+      // OA opens no port through coilbox, so this hands over none. It takes the
+      // last battle's place, as any other battle does.
       await holdingPorts(async () => {
         const { version } = await playOaCheck({ path: oaProgram.path });
         await onHost({
@@ -694,9 +694,10 @@ export function HostBattleForm({
           </label>
 
           {oaChosen ? (
-            <OaPorts />
+            <OaPorts form={form} />
           ) : (
             <ReachablePorts
+              form={form}
               ports={relayAlways ? null : battlePorts(port)}
               help={
                 relayAlways

@@ -62,12 +62,16 @@ export interface DirectReachability {
 }
 
 /**
- * Who wants a port open (mirrors the Rust `Owner`): a hosting form that has not
- * hosted yet, the room this client runs, or the battle it hosts on a lobby
- * server. A port two of them want is opened once, and closed when the last one
- * lets go.
+ * Who wants a port open (mirrors the Rust `Owner`): one hosting form that has not
+ * hosted yet, the room this client runs, the battle it hosts on a lobby server,
+ * or the game still running from the battle before that. A port two of them want
+ * is opened once, and closed when the last one lets go.
  */
-export type PortOwner = "form" | "room" | "battle";
+export type PortOwner = { form: string } | "room" | "battle" | "game";
+
+/** What becomes of the ports a room or battle had when a form hands it new ones
+ *  (mirrors the Rust `Previous`). */
+export type PreviousPorts = "close" | "keepForGame" | "keep";
 
 /**
  * Ask the router to open every port a hosting form needs, then look from outside
@@ -79,15 +83,34 @@ export type PortOwner = "form" | "room" | "battle";
  */
 export const directOpenPorts = defineCommand<
   {
+    form: string;
     ports: { port: number; transport: DirectTransport; description: string }[];
   },
   { reachability: DirectReachability }
 >("coilbox-direct", "direct_open_ports");
 
+/** `form` has started hosting something that will take its ports, or with a null
+ *  `to` has stopped trying. */
+export const directFormHosting = defineCommand<
+  { form: string; to: "room" | "battle" | null },
+  Record<string, never>
+>("coilbox-direct", "direct_form_hosting");
+
+/** What a window that has loaded finds open. Closes the ports of the forms that
+ *  went with the last window, except ones still hosting. */
+export const directTakeUpPorts = defineCommand<
+  Record<string, never>,
+  {
+    hosting: { form: string; to: "room" | "battle" }[];
+    battle: boolean;
+    game: boolean;
+  }
+>("coilbox-direct", "direct_take_up_ports");
+
 /** The form has hosted: its ports are the room's or the battle's from here on.
  *  They stay open throughout. */
 export const directHandOverPorts = defineCommand<
-  { to: PortOwner },
+  { form: string; to: "room" | "battle"; previous: PreviousPorts },
   Record<string, never>
 >("coilbox-direct", "direct_hand_over_ports");
 

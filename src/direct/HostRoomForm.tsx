@@ -190,7 +190,7 @@ export function HostRoomForm({
     null,
   );
 
-  const holdingPorts = usePortsUntilHosted("room");
+  const { form, holdingPorts } = usePortsUntilHosted("room");
 
   // A room is its own lobby server, so there is no server to have a relay and
   // the ladder from issue #2020 ends at the port mapping. That is not a
@@ -491,6 +491,7 @@ export function HostRoomForm({
       </label>
 
       <ReachablePorts
+        form={form}
         ports={portProblem ? null : roomPorts(Number(port), DEFAULT_HOST_PORT)}
         help={t`Asks your router to forward the room's port and the game's port ${hostPort} so people outside this network can join. Both, because opening only the room's gets everybody in and then fails at launch.`}
         onReport={setReachability}

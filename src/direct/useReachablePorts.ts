@@ -23,7 +23,7 @@ const SETTLE_MS = 600;
  * Keep a set of ports open on the host's router for as long as the caller wants
  * them.
  *
- * `ports` of `null` means off, and closes what this opened. A changed list
+ * `form` is the id of the form asking. `ports` of `null` means off, and closes what this opened. A changed list
  * replaces the old one. Ports a room or a battle has open are never touched, see
  * `leases.rs`.
  *
@@ -32,7 +32,10 @@ const SETTLE_MS = 600;
  * battle room. A form that goes away without hosting gives them back with
  * `usePortsUntilHosted`, and the stop button closes a room's.
  */
-export function useReachablePorts(ports: PortSpec[] | null): {
+export function useReachablePorts(
+  form: string,
+  ports: PortSpec[] | null,
+): {
   /** What the router and the internet said, or null before the first answer. */
   report: DirectReachability | null;
   /** A request is in flight. It takes a few seconds: an SSDP search that has to
@@ -62,12 +65,12 @@ export function useReachablePorts(ports: PortSpec[] | null): {
     setError(null);
     setBusy(false);
     if (key === null) {
-      void givePortsBack();
+      void givePortsBack(form);
       return;
     }
     const settle = setTimeout(() => {
       setBusy(true);
-      borrowPorts(latest.current ?? [])
+      borrowPorts(form, latest.current ?? [])
         .then((r) => {
           if (live) setReport(r);
         })
@@ -84,7 +87,7 @@ export function useReachablePorts(ports: PortSpec[] | null): {
       live = false;
       clearTimeout(settle);
     };
-  }, [key]);
+  }, [form, key]);
 
   return { report, busy, error };
 }
