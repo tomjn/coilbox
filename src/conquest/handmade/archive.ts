@@ -377,7 +377,6 @@ export function createArchiveReader(target: ArchiveTarget): ArchiveReader {
     const listing: CachedListing = {
       items: [],
       unreadable: [],
-      onlyOwnMaps: false,
       members: [],
     };
     let tree: Awaited<ReturnType<typeof unitsyncArchiveTree>>;
@@ -410,20 +409,12 @@ export function createArchiveReader(target: ArchiveTarget): ArchiveReader {
 
     if (index !== undefined) {
       const read = await member(game, ARCHIVE_INDEX_FILE, index);
-      const text = read.ok ? read.text : undefined;
-      if (text === undefined) cacheable = false;
-      const parsed =
-        text === undefined
-          ? {
-              onlyOwnMaps: false,
-              errors: [read.ok ? unreadableIndex() : read.error],
-            }
-          : parseArchiveIndex(text);
-      listing.onlyOwnMaps = parsed.onlyOwnMaps;
-      if (parsed.errors.length > 0) {
+      listing.index = read.ok ? read.text : undefined;
+      if (listing.index === undefined) {
+        cacheable = false;
         listing.unreadable.push({
           folder: ARCHIVE_INDEX_FILE,
-          errors: parsed.errors,
+          errors: [read.ok ? unreadableIndex() : read.error],
         });
       }
     }
@@ -466,10 +457,18 @@ export function createArchiveReader(target: ArchiveTarget): ArchiveReader {
       listing = read.listing;
       if (key !== null && read.cacheable) rememberListing(key, listing);
     }
+    const { onlyOwnMaps, errors } =
+      listing.index === undefined
+        ? { onlyOwnMaps: false, errors: [] }
+        : parseArchiveIndex(listing.index);
+    const unreadable =
+      errors.length > 0
+        ? [{ folder: ARCHIVE_INDEX_FILE, errors }, ...listing.unreadable]
+        : listing.unreadable;
     return {
       items: listing.items.map((i) => ({ ...i, game })),
-      unreadable: listing.unreadable.map((u) => ({ ...u, game })),
-      onlyOwnMaps: listing.onlyOwnMaps ? [game.name] : [],
+      unreadable: unreadable.map((u) => ({ ...u, game })),
+      onlyOwnMaps: onlyOwnMaps ? [game.name] : [],
     };
   };
 

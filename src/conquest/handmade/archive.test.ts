@@ -1,6 +1,8 @@
 import { resolveObjectURL } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HandmadeMapItem } from "../bindings";
 import { decodePng } from "./png.testhelper";
@@ -630,6 +632,30 @@ describe("the game asking for its own maps only", () => {
         errors: [{ path: "onlyOwnMaps" }],
       },
     ]);
+  });
+
+  it("says why a stored index.json is not used in the language now in use", async () => {
+    archives = { "tg-1.0.sdz": withIndex("{ not json") };
+    games = [game("Test Game 1.0", "tg-1.0.sdz", "1.0")];
+    const where = "coilbox/maps/index.json";
+    const reason = async () =>
+      (await listHandmadeMaps()).unreadable[0].errors[0].message;
+    try {
+      expect(await reason()).toContain("is not valid JSON");
+      i18n.loadAndActivate({
+        locale: "fr",
+        messages: {
+          [msg`${where} is not valid JSON, so its settings are not used.`.id]:
+            "Fixture {where}",
+        },
+      });
+      // A new reader, as after a restart, takes the listing from the cache.
+      setArchiveTarget(TARGET);
+      expect(await reason()).toBe(`Fixture ${where}`);
+      expect(hoisted.tree).toHaveBeenCalledTimes(1);
+    } finally {
+      i18n.loadAndActivate({ locale: "en", messages: {} });
+    }
   });
 
   it("reads the flag and nothing else", () => {

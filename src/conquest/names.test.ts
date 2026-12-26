@@ -39,6 +39,13 @@ describe("mergeConquestNames", () => {
     expect(merged?.starNames).toEqual(["Kept"]);
   });
 
+  it("keeps the game's own factions when the profile's list is empty", () => {
+    const arm = { name: "Arm", side: "ARM" };
+    expect(
+      mergeConquestNames({ factions: [] }, { factions: [arm] })?.factions,
+    ).toEqual([arm]);
+  });
+
   it("carries limitToNamed profile-over-branding", () => {
     expect(mergeConquestNames({ limitToNamed: true }, {})?.limitToNamed).toBe(
       true,
