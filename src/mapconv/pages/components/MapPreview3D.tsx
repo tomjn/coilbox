@@ -80,6 +80,7 @@ import { placeSunLight, SUN_MARK_NAME } from "./sunMark";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { useGroundArt } from "./useGroundArt";
 import { type SeaFloorStage, useSeaFloorLayer } from "./useSeaFloorLayer";
+import { type KeepTexture, useTextures } from "./useTextures";
 import { useWholeMapView } from "./useWholeMapView";
 import { waterRipples } from "./waterRipples";
 import { WheelCoalescer } from "./wheelCoalescer";
@@ -372,6 +373,19 @@ type NormalSplatTextures = Omit<SplatTextures, "detail"> & {
   normals: THREE.Texture[];
   alpha: boolean;
 };
+
+/** Weights, patterns and normals are data, which the engine uses as stored. */
+async function loadData(
+  keep: KeepTexture,
+  src: string,
+  wrap: THREE.Wrapping,
+): Promise<THREE.Texture> {
+  const tex = keep(await new THREE.TextureLoader().loadAsync(src));
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = wrap;
+  tex.wrapT = wrap;
+  return tex;
+}
 
 /** The texture the engine makes when one will not load (`CBitmap::AllocDummy`
  *  and `CreateSplatDetailTextures`): one pixel of `rgba`, read as data. */
@@ -739,19 +753,12 @@ export function MapPreview3D({
   // the map has arrived. The relief, the colour and the skybox are put on it
   // as each lands.
   const [stage, setStage] = useState<Stage | null>(null);
-  // The relief and colour the stage is drawing now, so the view knows when the
-  // map is whole.
-  // Each held as the stage it is on, so a rebuilt stage starts with neither.
-  const [reliefOnStage, setReliefOnStage] = useState<Stage | null>(null);
+  // The stage that has a colour on it. It keeps the one it has while the first terrain
+  // tiles are drawn on it.
   const [colourOnStage, setColourOnStage] = useState<Stage | null>(null);
-  const reliefOn = !!stage && reliefOnStage === stage;
-  const colourOn = !!stage && colourOnStage === stage;
   // Apart, because the heights can come after the texture has failed.
   const [heightsFailed, setHeightsFailed] = useState(false);
   const [textureFailed, setTextureFailed] = useState(false);
-  // Why the map's own skybox is not the sky, when it declared one (issue #1650).
-  // Null both for a map that declared none and for one whose skybox is on screen.
-  const [skyProblem, setSkyProblem] = useState<SkyboxProblem | null>(null);
   const [ownWater, setWater] = useState(true);
   const water = waterChoice ?? ownWater;
   const [wireframe, setWireframe] = useState(false);
@@ -1933,44 +1940,45 @@ uniform vec2 wPlane;`,
     },
     [worldWidth, worldHeight],
   );
+  const pictured = useTextures(
+    async (keep) => {
+      if (!heightPicture) return null;
+      const tex = keep(
+        await new THREE.TextureLoader().loadAsync(heightPicture),
+      );
+      tex.colorSpace = THREE.NoColorSpace;
+      return { tex, field: pictureField(tex.image) };
+    },
+    [heightPicture],
+    () => setHeightsFailed(true),
+  );
+  const reliefOn = !!stage && !!(gridSize || pictured);
   useEffect(() => {
     const grid = gridRef.current;
-    if (!stage || (!gridSize && !heightPicture)) return;
-    let cancelled = false;
-    let tex: THREE.Texture | undefined;
-    const lay = (loaded: THREE.Texture, field: HeightField | null) => {
-      tex = loaded;
-      if (cancelled) return loaded.dispose();
-      loaded.colorSpace = THREE.NoColorSpace;
-      laidRef.current = { stage, tex: loaded, field, grid };
+    if (!stage || (!gridSize && !pictured)) return;
+    let own: THREE.Texture | undefined;
+    const lay = (tex: THREE.Texture, field: HeightField | null) => {
+      laidRef.current = { stage, tex, field, grid };
       layRelief();
-      setReliefOnStage(stage);
       setGround(field ? { stage, field, ...rangeRef.current } : null);
     };
     if (grid) {
       const decimated = decimateHeights(grid, GRID_MAX);
-      lay(heightWordsTexture(decimated, stage.renderer), {
+      own = heightWordsTexture(decimated, stage.renderer);
+      lay(own, {
         width: decimated.width,
         height: decimated.height,
         samples: northUpSamples(decimated),
       });
-    } else if (heightPicture)
-      new THREE.TextureLoader()
-        .loadAsync(heightPicture)
-        .then((loaded) => lay(loaded, pictureField(loaded.image)))
-        .catch(() => {
-          if (!cancelled) setHeightsFailed(true);
-        });
+    } else if (pictured) lay(pictured.tex, pictured.field);
     return () => {
-      cancelled = true;
       laidRef.current = null;
-      setReliefOnStage((on) => (on === stage ? null : on));
       setGround((on) => (on?.stage === stage ? null : on));
       stage.setRelief(null);
       stage.handle.ground = undefined;
-      tex?.dispose();
+      own?.dispose();
     };
-  }, [stage, gridSize, heightPicture, layRelief]);
+  }, [stage, gridSize, pictured, layRelief]);
   // New words or a new range moves the ground and water at once. What stands on the ground
   // is built again only once the range sits still, so a drag stays smooth.
   useEffect(() => {
@@ -2001,15 +2009,20 @@ uniform vec2 wPlane;`,
   }, [grid, reliefMin, reliefMax, layRelief]);
 
   // The colour, onto the stage as soon as it is here, with any terrain tiles on it.
-  const [picture, setPicture] = useState<{
-    stage: Stage;
-    tex: THREE.Texture;
-  } | null>(null);
-  const colourTex = useGroundArt(
-    picture && picture.stage === stage ? picture.tex : null,
-    groundArt,
-    () => stage?.handle.render(),
+  const picture = useTextures(
+    async (keep) => {
+      if (!colourSrc) return null;
+      const tex = keep(await new THREE.TextureLoader().loadAsync(colourSrc));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    },
+    [colourSrc],
+    () => setTextureFailed(true),
   );
+  const colourTex = useGroundArt(picture, groundArt, () =>
+    stage?.handle.render(),
+  );
+  const colourOn = !!stage && (!!colourTex || colourOnStage === stage);
   useEffect(() => {
     if (!stage || !colourTex) return;
     stage.setColour(colourTex);
@@ -2023,28 +2036,12 @@ uniform vec2 wPlane;`,
     return () => clearTimeout(timer);
   }, [stage, groundArt, grid]);
   useEffect(() => {
-    if (!stage || !colourSrc) return;
-    let cancelled = false;
-    let tex: THREE.Texture | undefined;
-    new THREE.TextureLoader()
-      .loadAsync(colourSrc)
-      .then((loaded) => {
-        tex = loaded;
-        if (cancelled) return loaded.dispose();
-        loaded.colorSpace = THREE.SRGBColorSpace;
-        setPicture({ stage, tex: loaded });
-      })
-      .catch(() => {
-        if (!cancelled) setTextureFailed(true);
-      });
+    if (!stage || !picture) return;
     return () => {
-      cancelled = true;
-      setPicture(null);
       setColourOnStage((on) => (on === stage ? null : on));
       stage.setColour(null);
-      tex?.dispose();
     };
-  }, [stage, colourSrc]);
+  }, [stage, picture]);
 
   // The detail texture over the colour, tiled to break up its blur up close:
   // the one the engine would draw, else a grain of the preview's own when
@@ -2052,32 +2049,30 @@ uniform vec2 wPlane;`,
   // map's splats are still being read, so the grain does not change under the
   // viewer.
   const splatsKnown = splats !== undefined;
-  useEffect(() => {
-    if (!stage || detailSrc === undefined || !splatsKnown) return;
-    let cancelled = false;
-    let tex: THREE.Texture | undefined;
-    const lay = (loaded: THREE.Texture) => {
-      tex = loaded;
-      if (cancelled) return loaded.dispose();
-      loaded.colorSpace = THREE.NoColorSpace;
-      stage.setDetail(loaded);
-    };
-    if (detailSrc === null) lay(makeProceduralDetail());
-    else
-      new THREE.TextureLoader()
+  const detail = useTextures(
+    (keep) => {
+      if (detailSrc === undefined || !splatsKnown) return null;
+      const lay = (tex: THREE.Texture) => {
+        tex.colorSpace = THREE.NoColorSpace;
+        return keep(tex);
+      };
+      if (detailSrc === null) return lay(makeProceduralDetail());
+      return new THREE.TextureLoader()
         .loadAsync(detailSrc)
-        .then((loaded) => {
-          loaded.wrapS = THREE.RepeatWrapping;
-          loaded.wrapT = THREE.RepeatWrapping;
-          lay(loaded);
+        .then((tex) => {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          return lay(tex);
         })
         .catch(() => lay(makeProceduralDetail()));
-    return () => {
-      cancelled = true;
-      stage.setDetail(null);
-      tex?.dispose();
-    };
-  }, [stage, detailSrc, splatsKnown]);
+    },
+    [detailSrc, splatsKnown],
+  );
+  useEffect(() => {
+    if (!stage || !detail) return;
+    stage.setDetail(detail);
+    return () => stage.setDetail(null);
+  }, [stage, detail]);
 
   // The map's splats in place of the detail texture, and its detail normal
   // texture, once their textures have loaded. Colour splats need both of
@@ -2097,99 +2092,86 @@ uniform vec2 wPlane;`,
   useEffect(() => {
     if (stage && channels) stage.setSplatChannels(channels);
   }, [stage, channels]);
-  useEffect(() => {
-    if (!stage) return;
-    let cancelled = false;
-    const loaded: THREE.Texture[] = [];
-    const keep = (tex: THREE.Texture) => {
-      if (cancelled) tex.dispose();
-      else loaded.push(tex);
-      return tex;
-    };
-    const load = (src: string, wrap: THREE.Wrapping) =>
-      new THREE.TextureLoader().loadAsync(src).then((tex) => {
-        keep(tex);
-        // Weights, patterns and normals are data, which the engine uses as
-        // stored.
-        tex.colorSpace = THREE.NoColorSpace;
-        tex.wrapS = wrap;
-        tex.wrapT = wrap;
-        return tex;
-      });
-    if (colour)
-      Promise.all([
-        load(colour.detailSrc, THREE.RepeatWrapping),
-        load(colour.distribution.src, THREE.ClampToEdgeWrapping),
-      ])
-        .then(([detail, distribution]) => {
-          if (cancelled) return;
-          stage.setSplats({
-            detail,
-            distribution,
-            ...(channelsRef.current as SplatChannels),
-          });
-        })
-        .catch(() => {});
-    if (normalSrcs) {
-      const standIn = (rgba: [number, number, number, number]) => () =>
-        keep(onePixel(rgba));
-      const flat = standIn([127, 127, 255, 127]);
-      const firstChannel = standIn([255, 0, 0, 0]);
-      Promise.all([
+  const colourSplats = useTextures(
+    async (keep) => {
+      if (!colour) return null;
+      const [detail, distribution] = await Promise.all([
+        loadData(keep, colour.detailSrc, THREE.RepeatWrapping),
+        loadData(keep, colour.distribution.src, THREE.ClampToEdgeWrapping),
+      ]);
+      return { detail, distribution };
+    },
+    [colour],
+  );
+  const normalSplats = useTextures(
+    async (keep) => {
+      if (!normalSrcs) return null;
+      const flat = () => keep(onePixel([127, 127, 255, 127]));
+      const firstChannel = () => keep(onePixel([255, 0, 0, 0]));
+      const [distribution, normals] = await Promise.all([
         normalWeights
-          ? load(normalWeights, THREE.ClampToEdgeWrapping).catch(firstChannel)
+          ? loadData(keep, normalWeights, THREE.ClampToEdgeWrapping).catch(
+              firstChannel,
+            )
           : firstChannel(),
         Promise.all(
           normalSrcs.map((n) =>
-            n ? load(n, THREE.RepeatWrapping).catch(flat) : flat(),
+            n ? loadData(keep, n, THREE.RepeatWrapping).catch(flat) : flat(),
           ),
         ),
-      ]).then(([distribution, textures]) => {
-        if (cancelled) return;
-        stage.setNormalSplats({
-          normals: textures,
-          distribution,
-          alpha: normalAlpha,
-          ...(channelsRef.current as SplatChannels),
-        });
-      });
-    }
-    if (detailNormalSrc)
-      load(detailNormalSrc, THREE.ClampToEdgeWrapping)
-        .then((tex) => {
-          if (!cancelled) stage.setDetailNormal(tex);
-        })
-        .catch(() => {});
-    return () => {
-      cancelled = true;
-      stage.setSplats(null);
-      stage.setNormalSplats(null);
-      stage.setDetailNormal(null);
-      for (const tex of loaded) tex.dispose();
-    };
-  }, [stage, colour, normalSrcs, normalWeights, normalAlpha, detailNormalSrc]);
+      ]);
+      return { distribution, normals };
+    },
+    [normalSrcs, normalWeights],
+  );
+  const detailNormal = useTextures(
+    (keep) =>
+      detailNormalSrc
+        ? loadData(keep, detailNormalSrc, THREE.ClampToEdgeWrapping)
+        : null,
+    [detailNormalSrc],
+  );
+  useEffect(() => {
+    if (!stage || !colourSplats) return;
+    stage.setSplats({
+      ...colourSplats,
+      ...(channelsRef.current as SplatChannels),
+    });
+    return () => stage.setSplats(null);
+  }, [stage, colourSplats]);
+  useEffect(() => {
+    if (!stage || !normalSplats) return;
+    stage.setNormalSplats({
+      ...normalSplats,
+      alpha: normalAlpha,
+      ...(channelsRef.current as SplatChannels),
+    });
+    return () => stage.setNormalSplats(null);
+  }, [stage, normalSplats, normalAlpha]);
+  useEffect(() => {
+    if (!stage || !detailNormal) return;
+    stage.setDetailNormal(detailNormal);
+    return () => stage.setDetailNormal(null);
+  }, [stage, detailNormal]);
 
   // The map's own skybox when it ships one that reads. A skybox that will not
   // read says so on the preview rather than looking the same as a map that
   // asked for no sky of its own (issue #1650).
+  const skybox = useTextures(
+    async (keep) => {
+      if (!showSky || !skyboxSrc) return null;
+      const own = await loadSkybox(skyboxSrc);
+      if (own.sky) keep(own.sky);
+      return own;
+    },
+    [showSky, skyboxSrc],
+  );
+  const skyProblem = skybox?.problem ?? null;
   useEffect(() => {
-    setSkyProblem(null);
-    if (!stage || !showSky || !skyboxSrc) return;
-    let cancelled = false;
-    let sky: THREE.Texture | undefined;
-    loadSkybox(skyboxSrc).then((own) => {
-      if (cancelled) return own.sky?.dispose();
-      setSkyProblem(own.problem ?? null);
-      if (!own.sky) return;
-      sky = own.sky;
-      stage.setSky(sky);
-    });
-    return () => {
-      cancelled = true;
-      stage.setSky(null);
-      sky?.dispose();
-    };
-  }, [stage, showSky, skyboxSrc]);
+    if (!stage || !skybox?.sky) return;
+    stage.setSky(skybox.sky);
+    return () => stage.setSky(null);
+  }, [stage, skybox]);
 
   // The sun goes onto the built scene, so moving it keeps the camera and the
   // pictures already loaded.
