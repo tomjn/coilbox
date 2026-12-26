@@ -24693,6 +24693,10 @@ msgstr "引擎按最新优先列出。Coilbox 无法判断哪个版本最接近�
 msgid "Enter a command id."
 msgstr "请输入命令 id。"
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Enter a port."
@@ -38235,6 +38239,10 @@ msgstr ""
 #, fuzzy
 msgid "No replays match “{filterText}”."
 msgstr "没有与“{filterText}”匹配的回放。"
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "No replays match the filters."
+msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy

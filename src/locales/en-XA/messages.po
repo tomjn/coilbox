@@ -20594,6 +20594,10 @@ msgstr ""
 msgid "Enter a command id."
 msgstr ""
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 msgid "Enter a port."
 msgstr ""
@@ -31903,6 +31907,10 @@ msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 msgid "No replays match “{filterText}”."
+msgstr ""
+
+#: src/content/pages/ReplaysPage.tsx
+msgid "No replays match the filters."
 msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
