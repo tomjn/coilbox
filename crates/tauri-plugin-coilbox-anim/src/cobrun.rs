@@ -16,10 +16,9 @@
 //! and hands back the same [`Timeline`]. Nothing downstream knows the
 //! difference.
 //!
-//! `CCobThread::Tick` in the engine is the reference this is ported from, the
-//! same way the BOS compiler beside it was ported from the Python. Where the
-//! two could differ they do not: the fixed-point conversions, the three sign
-//! flips `CobInstance.h` labels COBWTF, and the sleep clock all follow it.
+//! `CCobThread::Tick` in the engine is the reference this is ported from. Where
+//! the two could differ they do not: the fixed-point conversions, the three
+//! sign flips `CobInstance.h` labels COBWTF, and the sleep clock all follow it.
 //!
 //! It is read-only by construction. It executes words held in memory and never
 //! opens a file for anything.
@@ -1545,7 +1544,7 @@ impl Run {
             w if w == op("CACHE")
                 || w == op("DONT_CACHE")
                 || w == op("SHADE")
-                || w == op("DONT_SHADE") =>
+                || w == op("DONT_SHADOW") =>
             {
                 self.word(i)?;
             }

@@ -25,6 +25,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 pub use compile::{compile, CompileError, Compiled};
 pub use lint::{lint, Diagnostic, LintOptions, Severity};
+pub use pp::binding as operator_binding;
 
 pub struct Conversion {
     pub lua: String,
