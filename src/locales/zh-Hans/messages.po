@@ -10479,7 +10479,7 @@ msgstr "对阵记录是你在内容文件夹的回放中与其处于对立队伍
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
 msgid "A message that names you or a highlight word is outlined in chat, flashes the window, plays a sound and shows a notice. Choose the sound under <0>Sound</0>."
-msgstr "提到你的名称或高亮词的消息会在聊天中加上边框、使窗口闪烁、播放声音并显示通知。可在<0>声音</0>中选择声音。"
+msgstr "提到你的名称或高亮词的消息会在聊天中加上边框、使窗口闪烁、播放声音并显示通知。可在<0>音效</0>中选择声音。"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -11435,7 +11435,7 @@ msgstr "关于重新连接"
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About reduce motion"
-msgstr "关于减少动态效果"
+msgstr "关于减弱动态效果"
 
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -11535,7 +11535,7 @@ msgstr "关于退出登录"
 #: src/sound/SoundSettings.tsx
 #, fuzzy
 msgid "About sounds"
-msgstr "关于声音"
+msgstr "关于音效"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -25136,7 +25136,7 @@ msgstr "结束回合"
 #: src/operations/summary.ts
 #, fuzzy
 msgid "Ended at sector {reached} of {of}"
-msgstr "止步于第 {reached} 区域，共 {of} 个"
+msgstr "止步于区域 {reached} / {of}"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -50676,7 +50676,7 @@ msgstr "分区"
 #: src/operations/summary.ts
 #, fuzzy
 msgid "Sector {reached} of {of}"
-msgstr "第 {reached} 区域，共 {of} 个"
+msgstr "区域 {reached} / {of}"
 
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
@@ -54029,7 +54029,7 @@ msgstr "在 GitHub 上加星"
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
-msgstr "星光闪烁、星云和其他装饰效果。声音有单独的设置页面。"
+msgstr "星光闪烁、星云和其他装饰效果。音效有单独的设置页面。"
 
 #: src/conquest/mapEditor/NewMapForm.tsx
 #, fuzzy
