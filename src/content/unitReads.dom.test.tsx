@@ -2,7 +2,7 @@
 
 /**
  * What the session keeps of a game's unit reads: never a failed one (issue
- * #6768).
+ * #6768), and nothing from before a rescan (issue #6767).
  */
 
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const bindings = vi.hoisted(() => ({
   unitsyncGameInfo: vi.fn(),
+  unitsyncUnitDataset: vi.fn(),
+  unitsyncScan: vi.fn(),
 }));
 
 vi.mock("./bindings", async (importOriginal) => ({
@@ -17,7 +19,13 @@ vi.mock("./bindings", async (importOriginal) => ({
   ...bindings,
 }));
 
-const { primeGameInfo, useUnitsyncGameInfo } = await import("./config");
+const {
+  forgetScans,
+  loadUnitsyncUnitDataset,
+  primeGameInfo,
+  primeScan,
+  useUnitsyncGameInfo,
+} = await import("./config");
 
 const ENGINE = "/engine";
 const GAME = "Foo.sdd";
@@ -41,6 +49,7 @@ let dir = "";
 
 beforeEach(() => {
   for (const fn of Object.values(bindings)) fn.mockReset();
+  bindings.unitsyncScan.mockResolvedValue({ games: [], maps: [], errors: [] });
   n += 1;
   dir = `/unit-reads-${n}`;
 });
@@ -84,5 +93,58 @@ describe("a read that found no units and says why", () => {
     ]);
     await waitFor(() => expect(result.current).toEqual([failed, failed]));
     expect(bindings.unitsyncGameInfo).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a rescan", () => {
+  const edited = { ...answered, checksum: "cafef00d" };
+
+  it("reads the game's info and units again", async () => {
+    bindings.unitsyncGameInfo
+      .mockResolvedValueOnce(answered)
+      .mockResolvedValueOnce(edited);
+    bindings.unitsyncUnitDataset
+      .mockResolvedValueOnce(answered)
+      .mockResolvedValueOnce(edited);
+    await primeGameInfo(ENGINE, dir, GAME);
+    await loadUnitsyncUnitDataset(ENGINE, dir, GAME);
+
+    await primeScan(ENGINE, dir, true);
+    expect(await primeGameInfo(ENGINE, dir, GAME)).toBe(edited);
+    expect(await loadUnitsyncUnitDataset(ENGINE, dir, GAME)).toBe(edited);
+  });
+
+  it("does not keep a read that was open when it started", async () => {
+    let land: (value: typeof answered) => void = () => {};
+    bindings.unitsyncGameInfo
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          land = resolve;
+        }),
+      )
+      .mockResolvedValueOnce(edited);
+    const before = primeGameInfo(ENGINE, dir, GAME);
+    await primeScan(ENGINE, dir, true);
+    land(answered);
+    expect(await before).toBe(answered);
+    expect(await primeGameInfo(ENGINE, dir, GAME)).toBe(edited);
+  });
+
+  it("leaves another target's reads alone", async () => {
+    bindings.unitsyncGameInfo.mockResolvedValue(answered);
+    await primeGameInfo(ENGINE, dir, GAME);
+    await primeScan(ENGINE, `${dir}-other`, true);
+    await primeGameInfo(ENGINE, dir, GAME);
+    expect(bindings.unitsyncGameInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it("is followed after an install too", async () => {
+    bindings.unitsyncGameInfo
+      .mockResolvedValueOnce(answered)
+      .mockResolvedValueOnce(edited);
+    await primeScan(ENGINE, dir);
+    await primeGameInfo(ENGINE, dir, GAME);
+    forgetScans();
+    expect(await primeGameInfo(ENGINE, dir, GAME)).toBe(edited);
   });
 });

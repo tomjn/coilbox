@@ -594,6 +594,16 @@ const epochListeners = new Set<() => void>();
 /** Bump a target's content epoch (keyed like the scan cache) and notify. */
 function bumpScanEpoch(key: string) {
   scanEpochs.set(key, (scanEpochs.get(key) ?? 0) + 1);
+  // A game's files may have been edited too, so its units are read again. The
+  // disk cache answers when they were not. An open read is left to its askers.
+  for (const reads of [
+    gameInfoCache,
+    gameInfoPending,
+    unitDatasetCache,
+    unitDatasetPending,
+  ])
+    for (const read of [...reads.keys()])
+      if (read.startsWith(`${key}::`)) reads.delete(read);
   for (const l of epochListeners) l();
 }
 
@@ -1073,6 +1083,14 @@ function worthKeeping(res: {
   return !!res.checksum && !(res.units.length === 0 && res.errors.length > 0);
 }
 
+/**
+ * The epoch a game read is asked in. A read that lands in a later one began
+ * before a rescan and may hold what the game was before it, so it is not kept.
+ */
+function readEpoch(enginePath: string, dataDir: string): number {
+  return scanEpochs.get(`${dataDir}::${enginePath}`) ?? 0;
+}
+
 /** Session cache of game info, keyed by `dataDir::enginePath::gameArchive`. */
 const gameInfoCache = new Map<string, GameInfoResult>();
 /** Open reads, so two askers for one game wait on one worker. */
@@ -1093,10 +1111,12 @@ export async function primeGameInfo(
   const key = `${dataDir}::${enginePath}::${gameArchive}`;
   const cached = gameInfoCache.get(key);
   if (cached) return cached;
+  const epoch = readEpoch(enginePath, dataDir);
   const res = await shareInFlight(gameInfoPending, key, () =>
     unitsyncGameInfo({ enginePath, dataDir, gameArchive }),
   );
-  if (worthKeeping(res)) gameInfoCache.set(key, res);
+  if (worthKeeping(res) && epoch === readEpoch(enginePath, dataDir))
+    gameInfoCache.set(key, res);
   return res;
 }
 
@@ -1137,6 +1157,7 @@ export function useUnitsyncGameInfo(
     setInfo(null);
     setStatus("loading");
     setLoadedKey(key);
+    const epoch = readEpoch(enginePath, dataDir);
     shareInFlight(gameInfoPending, key, () =>
       unitsyncGameInfo({ enginePath, dataDir, gameArchive }),
     )
@@ -1145,7 +1166,8 @@ export function useUnitsyncGameInfo(
         setInfo(res);
         // A failed read is not kept, so the next mount or `reload` reads again.
         // Its checksum and options still hold, so it is `ready` all the same.
-        if (worthKeeping(res)) gameInfoCache.set(key, res);
+        if (worthKeeping(res) && epoch === readEpoch(enginePath, dataDir))
+          gameInfoCache.set(key, res);
         setStatus(res.checksum ? "ready" : "unsyncable");
       })
       .catch(() => {
@@ -1254,6 +1276,7 @@ export function useUnitsyncUnitDataset(
     setDataset(null);
     setStatus("loading");
     setLoadedKey(key);
+    const epoch = readEpoch(enginePath, dataDir);
     shareInFlight(unitDatasetPending, key, () =>
       unitsyncUnitDataset({
         enginePath,
@@ -1275,7 +1298,8 @@ export function useUnitsyncUnitDataset(
         // Only a syncable result is cached (mirrors the worker's disk cache), so
         // a zero-checksum result stays retryable rather than sticking forever.
         if (res.checksum) {
-          unitDatasetCache.set(key, res);
+          if (epoch === readEpoch(enginePath, dataDir))
+            unitDatasetCache.set(key, res);
           setStatus("ready");
         } else {
           setStatus("unsyncable");
@@ -1326,6 +1350,7 @@ export async function loadUnitsyncUnitDataset(
   );
   const cached = unitDatasetCache.get(key);
   if (cached) return cached;
+  const epoch = readEpoch(enginePath, dataDir);
   const res = await shareInFlight(unitDatasetPending, key, () =>
     unitsyncUnitDataset({
       enginePath,
@@ -1335,7 +1360,8 @@ export async function loadUnitsyncUnitDataset(
     }),
   );
   // Cached on the hook's terms: a read that loaded units and is syncable.
-  if (worthKeeping(res)) unitDatasetCache.set(key, res);
+  if (worthKeeping(res) && epoch === readEpoch(enginePath, dataDir))
+    unitDatasetCache.set(key, res);
   return res;
 }
 

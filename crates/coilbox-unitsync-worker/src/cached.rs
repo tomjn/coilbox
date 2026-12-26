@@ -872,7 +872,8 @@ pub const SKYBOX_VERSION: u32 = 1;
 /// bytes of every file in it, `entries` the number of files and folders, and
 /// `mtime` the latest modified time of any of them, folders included, so an
 /// edit, an addition, a removal and a rename each change one of the three. The
-/// walk does not follow links.
+/// walk does not follow links, and skips names that start with a dot, as the
+/// engine does.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Source {
     pub path: String,
@@ -896,6 +897,9 @@ fn seconds(md: &std::fs::Metadata) -> u64 {
 fn walk(dir: &Path, source: &mut Source) -> Option<()> {
     for entry in std::fs::read_dir(dir).ok()? {
         let entry = entry.ok()?;
+        if entry.file_name().as_encoded_bytes().starts_with(b".") {
+            continue;
+        }
         let md = entry.metadata().ok()?;
         source.entries += 1;
         source.mtime = source.mtime.max(seconds(&md));

@@ -1515,15 +1515,15 @@ pub(crate) fn cache_key_base(
     let stamp = crate::infocache::archive_stamp(us, archive_name)?;
     let key = cachekey::model_key(&stamp);
     if let Some(cache_dir) = cache_dir {
-        record_source(cache_dir, &key, stamp.path(), stamp.size(), stamp.mtime());
+        record_source(cache_dir, &key, &stamp);
     }
     Some(key)
 }
 
 /// Write `v<CACHE_VERSION>-<key>.source` into the cache dir: the archive path,
-/// size and mtime the key was worked out from, as JSON (issue #1921).
+/// size, mtime and entry count the key was worked out from, as JSON (issue #1921).
 ///
-/// The key is a hash, so nothing can read those three back out of a file name.
+/// The key is a hash, so nothing can read those four back out of a file name.
 /// The record lets `tauri-plugin-coilbox-unitsync`'s startup sweep
 /// (`modelcache.rs`) check them against the file system without unitsync: once
 /// the archive is deleted, or replaced by a new version, the record no longer
@@ -1532,17 +1532,22 @@ pub(crate) fn cache_key_base(
 ///
 /// Skipped when the record is already there, since every file under one key
 /// shares it.
-pub(crate) fn record_source(cache_dir: &Path, key: &str, archive: &Path, size: u64, mtime: u64) {
+pub(crate) fn record_source(cache_dir: &Path, key: &str, stamp: &cachekey::ArchiveStamp) {
     let dest = cache_dir.join(format!("v{CACHE_VERSION}-{key}.source"));
     if dest.is_file() {
         return;
     }
     // A path that is not UTF-8 cannot go into JSON, and gets no record. Its
     // files are then swept on every launch and re-extracted on demand.
-    let Some(archive) = archive.to_str() else {
+    let Some(archive) = stamp.path().to_str() else {
         return;
     };
-    let record = serde_json::json!({ "path": archive, "size": size, "mtime": mtime });
+    let record = serde_json::json!({
+        "path": archive,
+        "size": stamp.size(),
+        "mtime": stamp.mtime(),
+        "entries": stamp.entries(),
+    });
     let _ = std::fs::create_dir_all(cache_dir);
     let _ = std::fs::write(dest, record.to_string());
 }
@@ -2117,7 +2122,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("coilbox-source-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
 
-        record_source(&dir, "abcd", Path::new("/games/ba.sdz"), 42, 1700000000);
+        let stamp = cachekey::ArchiveStamp::new("/games/ba.sdz", 42, 1700000000);
+        record_source(&dir, "abcd", &stamp);
 
         let raw = std::fs::read_to_string(dir.join(format!("v{CACHE_VERSION}-abcd.source")))
             .expect("the record was written");
@@ -2125,6 +2131,7 @@ mod tests {
         assert_eq!(back["path"], "/games/ba.sdz");
         assert_eq!(back["size"], 42);
         assert_eq!(back["mtime"], 1700000000);
+        assert_eq!(back["entries"], 0);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
