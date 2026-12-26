@@ -342,13 +342,12 @@ export const NO_FILTERS: AggregateFilters = {
   includeShort: false,
 };
 
-/** The start of a local day, or NaN for text that is not a date. */
-function dayStart(date: string): number {
+/** The start of a local day, or of the one `daysOn` after it, or NaN for text
+ *  that is not a date. */
+function dayStart(date: string, daysOn = 0): number {
   const [y, m, d] = date.split("-").map(Number);
-  return y && m && d ? new Date(y, m - 1, d).getTime() : Number.NaN;
+  return y && m && d ? new Date(y, m - 1, d + daysOn).getTime() : Number.NaN;
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The matches that pass the filters. `scope` is the file names of a replay
@@ -360,7 +359,7 @@ export function filterMatches(
   scope: ReadonlySet<string> | null = null,
 ): AggregateMatch[] {
   const from = filters.from ? dayStart(filters.from) : Number.NaN;
-  const to = filters.to ? dayStart(filters.to) + DAY_MS : Number.NaN;
+  const to = filters.to ? dayStart(filters.to, 1) : Number.NaN;
   return matches.filter((m) => {
     const r = m.record;
     if (scope && !scope.has(r.filename)) return false;

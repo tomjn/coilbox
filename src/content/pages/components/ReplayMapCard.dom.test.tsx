@@ -19,7 +19,7 @@ import {
   within,
 } from "@testing-library/react";
 import { useEffect } from "react";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,6 +68,7 @@ import { resetDrawingsForTests } from "../../unitMapDrawings";
 import { resetExplosionsForTests } from "../../unitMapExplosions";
 import { resetRingsForTests } from "../../unitMapRings";
 import { resetStatesForTests } from "../../unitMapStates";
+import { resetViewAsForTests, setViewAs } from "../../unitMapViewAs";
 import { resetKeptUnitListsForTests } from "../../useReplayUnits";
 import { resetUnitMapIconsForTests } from "../../useUnitMapIcons";
 
@@ -268,9 +269,12 @@ vi.mock("../../bindings", async () => {
     },
     contentDemoChat: async () => CHAT,
     contentDemoBuildOrders: async () => ORDERS,
-    contentReplayAnalysisEvents: async (args: { kinds?: string[] }) => ({
-      events: LOGGED.filter((e) => !args.kinds || args.kinds.includes(e.kind)),
-    }),
+    contentReplayAnalysisEvents: async (args: { kinds?: string[] }) => {
+      const events = LOGGED.filter(
+        (e) => !args.kinds || args.kinds.includes(e.kind),
+      );
+      return { events, positions: events.map((e) => LOGGED.indexOf(e)) };
+    },
   };
 });
 
@@ -417,6 +421,7 @@ beforeEach(() => {
   raf.asked = 0;
   ctx = recordingContext();
   resetReplayTracksForTests();
+  resetViewAsForTests();
 
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
     raf.asked++;
@@ -774,6 +779,41 @@ describe("a current track", () => {
     expect(document.querySelector("[data-death-mark]")).toBeNull();
   });
 
+  it("shows the next replay as everyone saw it, whatever side was chosen in the last", async () => {
+    const next = "ffeeddccbbaa99887766554433221100";
+    seedReplayTracksForTests([
+      track("current"),
+      { ...track("current"), gameId: next },
+    ]);
+    const card = (gameId: string) => (
+      <MemoryRouter>
+        <SeriesEmphasisProvider>
+          <MatchClockProvider durationSec={5}>
+            <TimelineKeysProvider>
+              <ReplayMapCard
+                info={{ ...info, gameId }}
+                replayPath="/replays/a.sdfz"
+                enginePath="/engine"
+                dataDir="/data"
+              />
+            </TimelineKeysProvider>
+          </MatchClockProvider>
+        </SeriesEmphasisProvider>
+      </MemoryRouter>
+    );
+    const side = () =>
+      screen.getByRole("combobox", { name: "View as" }).textContent;
+    const view = render(card(ID));
+    await settle();
+    act(() => setViewAs(1));
+    expect(side()).toContain("Team 2");
+
+    view.rerender(card(next));
+    await settle();
+    expect(headerReads).toEqual([ID, next]);
+    expect(side()).toContain("Everyone");
+  });
+
   describe("from the keyboard (#3966)", () => {
     const picture = () =>
       screen.getByRole("application", {
@@ -808,6 +848,17 @@ describe("a current track", () => {
       await key("ArrowDown");
       expect(named()).toBe(ARMPW);
       expect(card()).toBeNull();
+    });
+
+    it("names the unit an arrow moves to when the pointer rests on a wreck", async () => {
+      await show();
+      await press("End");
+      // The wreck is at 1200, 300 elmos: 150, 37 on the canvas.
+      fireEvent.pointerMove(canvas(), { clientX: 150, clientY: 37 });
+      await settle();
+      expect(named()).toMatch(/^Wreck armmex_dead/);
+      await key("ArrowLeft");
+      expect(named()).toContain("armcom");
     });
 
     it("does not step the time with an arrow, and does with Shift held", async () => {

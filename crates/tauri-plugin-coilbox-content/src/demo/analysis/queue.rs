@@ -10,11 +10,11 @@
 //! One worker thread takes jobs in order. It exists only while there is work.
 //!
 //! - It does not start a job while a game the player launched is running, and
-//!   a job that is running when one starts is stopped and put back at the
-//!   front. The game always wins: a run is cheap to do again and a stutter in
-//!   a match is not. The play plugin says a game is running through
-//!   `coilbox_proc::game_started`, since the two plugins do not depend on each
-//!   other.
+//!   a job that is running when one starts, in any of its stages, is stopped
+//!   and put back at the front. The game always wins: a run is cheap to do
+//!   again and a stutter in a match is not. The play plugin says a game is
+//!   running through `coilbox_proc::game_started`, since the two plugins do not
+//!   depend on each other.
 //! - A run that reproduced the match is stored with its events, and one that
 //!   diverged is stored without. See [`store`]. Anything else is not a fact
 //!   about the replay, so it is kept only here, as the last failure for that
@@ -835,11 +835,7 @@ fn unit_list_job(shared: &Shared, job_id: u64, spec: &JobSpec, control: &RunCont
     let result = shared.engine.list(spec, control, &|progress| {
         on_poll(shared, job_id, control, progress)
     });
-    let preempted = shared
-        .lock()
-        .running
-        .as_ref()
-        .is_some_and(|running| running.preempted);
+    let preempted = was_preempted(shared);
     settle_list(&shared.analyses, spec, &result, preempted)
 }
 
@@ -850,6 +846,8 @@ enum Recorded {
     /// failed and [`settle`] has said so, or the playback diverged and the
     /// stored analysis says so.
     Nothing,
+    /// A game started under the thinning, so the job goes back to the front.
+    Requeue,
     Failed(Failure),
 }
 
@@ -858,7 +856,7 @@ enum Recorded {
 /// The run is the one [`settle`] has already judged. Only a run that reproduced
 /// the match is recorded, because the dump of any other is of a game nobody
 /// played. The thinning is a stage of its own, announced as one, and it stops
-/// when the job is cancelled.
+/// when the job is cancelled or a game starts.
 fn record_track(
     shared: &Shared,
     job_id: u64,
@@ -912,7 +910,10 @@ fn record_track(
     let stored = track_store::store(&shared.tracks, &spec.game_id, |track| {
         shared
             .engine
-            .thin(dump, track, &options, &|| control.was_cancelled())
+            .thin(dump, track, &options, &|| {
+                stand_aside_for_game(shared, job_id, control);
+                control.was_cancelled()
+            })
             .map(|_| ())
     });
     match stored {
@@ -928,7 +929,13 @@ fn record_track(
             Recorded::Stored
         }
         // The store removed the half-written track.
-        Err(_) if control.was_cancelled() => Recorded::Nothing,
+        Err(_) if control.was_cancelled() => {
+            if was_preempted(shared) {
+                Recorded::Requeue
+            } else {
+                Recorded::Nothing
+            }
+        }
         Err(message) => Recorded::Failed(make_failure(
             spec,
             FailureReason::ThinFailed,
@@ -936,6 +943,35 @@ fn record_track(
             Some(run),
         )),
     }
+}
+
+/// Whether the running job was stopped for a game. A cancel takes this back.
+fn was_preempted(shared: &Shared) -> bool {
+    shared
+        .lock()
+        .running
+        .as_ref()
+        .is_some_and(|running| running.preempted)
+}
+
+/// Stop the running job if a game has started, marked to go back in the queue.
+/// Answers whether this call is the one that stopped it.
+fn stand_aside_for_game(shared: &Shared, job_id: u64, control: &RunControl) -> bool {
+    if !shared.engine.game_running() {
+        return false;
+    }
+    {
+        let mut state = shared.lock();
+        let Some(running) = state.running.as_mut().filter(|r| r.job.id == job_id) else {
+            return false;
+        };
+        if running.cancelling || running.preempted {
+            return false;
+        }
+        running.preempted = true;
+    }
+    control.cancel();
+    true
 }
 
 /// Move the running job to a new stage and tell the windows.
@@ -1034,11 +1070,7 @@ fn work(shared: &Arc<Shared>) {
             }))
         };
 
-        let preempted = shared
-            .lock()
-            .running
-            .as_ref()
-            .is_some_and(|running| running.preempted);
+        let preempted = was_preempted(shared);
         let outcome = match &result {
             None => Outcome::Nothing,
             Some(result) => settle(&shared.analyses, &spec, result, preempted),
@@ -1065,14 +1097,13 @@ fn finish(shared: &Shared, outcome: Outcome, recorded: Recorded) {
     {
         let mut state = shared.lock();
         let running = state.running.take().expect("this worker's job");
+        let requeue = matches!(outcome, Outcome::Requeue) || matches!(recorded, Recorded::Requeue);
+        if requeue && !state.closed {
+            state.queued.push_front(running.job);
+        }
         match outcome {
             Outcome::Stored => state.stored += 1,
-            Outcome::Nothing => {}
-            Outcome::Requeue => {
-                if !state.closed {
-                    state.queued.push_front(running.job);
-                }
-            }
+            Outcome::Nothing | Outcome::Requeue => {}
             Outcome::Failed(failure) => {
                 state.failures.retain(|f| f.game_id != failure.game_id);
                 state.failures.push(failure);
@@ -1080,7 +1111,7 @@ fn finish(shared: &Shared, outcome: Outcome, recorded: Recorded) {
         }
         match recorded {
             Recorded::Stored => state.tracks += 1,
-            Recorded::Nothing => {}
+            Recorded::Nothing | Recorded::Requeue => {}
             Recorded::Failed(failure) => {
                 state.failures.retain(|f| f.game_id != failure.game_id);
                 state.failures.push(failure);
@@ -1142,7 +1173,6 @@ fn keep_stats(shared: &Shared, spec: &JobSpec, recorded: &Recorded) {
 /// Called a few times a second while a job's engine runs.
 fn on_poll(shared: &Shared, job_id: u64, control: &RunControl, progress: RunProgress) {
     let mut moved = false;
-    let mut stand_aside = false;
     {
         let mut state = shared.lock();
         let Some(running) = state.running.as_mut().filter(|r| r.job.id == job_id) else {
@@ -1152,15 +1182,9 @@ fn on_poll(shared: &Shared, job_id: u64, control: &RunControl, progress: RunProg
             running.progress = progress;
             moved = true;
         }
-        if !running.cancelling && !running.preempted && shared.engine.game_running() {
-            running.preempted = true;
-            stand_aside = true;
-        }
     }
-    if stand_aside {
-        control.cancel();
-    }
-    if moved || stand_aside {
+    let stopped = stand_aside_for_game(shared, job_id, control);
+    if moved || stopped {
         shared.announce();
     }
 }
@@ -3096,6 +3120,42 @@ pub(super) mod tests {
         assert!(idle.failures.is_empty(), "{:?}", idle.failures);
         assert_eq!(idle.tracks, 0);
         assert_eq!(world.started(), 1);
+    }
+
+    /// The thinning gives way to a game as the engine run does. The analysis
+    /// from that run is kept, and the job makes its track after the game.
+    #[test]
+    fn a_game_starting_during_the_thinning_puts_the_job_back() {
+        let world = World::new(Script::Finish(AnalysisStatus::Reproduced));
+        world.engine.set_thin(ThinScript::UntilCancelled);
+        world.ask(ID);
+        world.ask(OTHER);
+        world.until("the thinning", |s| {
+            s.running
+                .as_ref()
+                .is_some_and(|r| r.phase == RunPhase::Thinning)
+        });
+
+        world.engine.game.store(true, Ordering::SeqCst);
+        let waiting = world.until("the job put back", |s| {
+            s.running.is_none() && s.waiting_for_game
+        });
+
+        let order: Vec<&str> = waiting.queued.iter().map(|j| j.game_id.as_str()).collect();
+        assert_eq!(order, vec![ID, OTHER]);
+        assert!(waiting.failures.is_empty(), "{:?}", waiting.failures);
+        assert_eq!((waiting.stored, waiting.tracks), (1, 0));
+        assert_eq!(files_in(&world.recordings()), Vec::<String>::new());
+        assert_eq!(files_in(&world.tracks()), Vec::<String>::new());
+
+        world.engine.set_thin(ThinScript::Real);
+        world.engine.game.store(false, Ordering::SeqCst);
+        let idle = world.until_idle();
+
+        assert!(idle.failures.is_empty(), "{:?}", idle.failures);
+        assert_eq!(idle.tracks, 2);
+        assert_eq!(world.started(), 3);
+        assert_eq!(files_in(&world.tracks()).len(), 2);
     }
 
     // ---- the disk budget for tracks (issue #3787) ----

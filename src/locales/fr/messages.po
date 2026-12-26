@@ -38237,6 +38237,10 @@ msgid "No replays match “{filterText}”."
 msgstr "Aucune rediffusion ne correspond à « {filterText} »."
 
 #: src/content/pages/ReplaysPage.tsx
+msgid "No replays match the filters."
+msgstr ""
+
+#: src/content/pages/ReplaysPage.tsx
 #, fuzzy
 msgid "No replays on “{mapFilter}”."
 msgstr "Aucune rediffusion sur « {mapFilter} »."

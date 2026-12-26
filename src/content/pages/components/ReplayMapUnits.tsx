@@ -970,6 +970,7 @@ function UnitsView({
     });
     if (!found) return;
     setPointed(null);
+    setWreck(null);
     setKeyed(found);
     // A unit outside the zoomed view is brought to its middle.
     const at = toBox(view, found.x / mapX, found.z / mapZ);

@@ -651,7 +651,9 @@ export default function ReplaysPage() {
                 ? t`No replays on “${mapFilter}”.`
                 : activeSet && !filter.trim()
                   ? t`No replays in “${activeSetName}” match the filters.`
-                  : t`No replays match “${filterText}”.`
+                  : !filter.trim()
+                    ? t`No replays match the filters.`
+                    : t`No replays match “${filterText}”.`
             }
           />
         ) : (

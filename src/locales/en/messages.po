@@ -31907,6 +31907,10 @@ msgid "No replays match “{filterText}”."
 msgstr "No replays match “{filterText}”."
 
 #: src/content/pages/ReplaysPage.tsx
+msgid "No replays match the filters."
+msgstr "No replays match the filters."
+
+#: src/content/pages/ReplaysPage.tsx
 msgid "No replays on “{mapFilter}”."
 msgstr "No replays on “{mapFilter}”."
 

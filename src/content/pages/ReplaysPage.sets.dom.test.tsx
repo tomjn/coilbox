@@ -117,6 +117,14 @@ describe("replay sets on the replays page", () => {
     expect(listed()).toHaveLength(3);
   });
 
+  it("does not quote an empty search when another filter hides every replay", () => {
+    storage.set("content.replayFilters.favouritesOnly", JSON.stringify(true));
+    renderPage();
+    expect(listed()).toEqual([]);
+    expect(screen.getByText("No replays match the filters.")).toBeTruthy();
+    expect(screen.queryByText(/“”/)).toBeNull();
+  });
+
   it("adds a replay to a new set from its row, then removes it", async () => {
     renderPage();
     const rowButtons = screen.getAllByRole("button", {
