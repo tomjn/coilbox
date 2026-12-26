@@ -540,8 +540,8 @@ export default function CompilePage() {
   const shownPanelWidth =
     pageWidth > 0 ? clampPanel(panelWidth, pageWidth) : panelWidth;
   const [outputOpen, setOutputOpen] = useState(false);
-  /** Whether the compile that runs opened the output, and it is not the author's. */
-  const openedToCompile = useRef(false);
+  /** Whether the output was opened by what runs now, and not by the author. */
+  const openedForRun = useRef(false);
   const [writeMenuOpen, setWriteMenuOpen] = useState(false);
   const [packageMenuOpen, setPackageMenuOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -1044,7 +1044,7 @@ export default function CompilePage() {
     setTest((s) => (s.state === "running" ? s : { state: "idle" }));
     setPublish((s) => (s.state === "running" ? s : { state: "idle" }));
     setRunning(true);
-    openedToCompile.current = !outputOpen;
+    openedForRun.current = !outputOpen;
     setOutputOpen(true);
     setResult(null);
     setRunError(null);
@@ -2775,8 +2775,13 @@ export default function CompilePage() {
   const current = useRef({ doc: mapDoc.doc, mapinfo, advanced, library });
   current.current = { doc: mapDoc.doc, mapinfo, advanced, library };
   async function keepMirrored() {
+    openedForRun.current = !outputOpen;
     setOutputOpen(true);
     const done = await make.write();
+    if (openedForRun.current) {
+      openedForRun.current = false;
+      setOutputOpen(false);
+    }
     if (!done) return;
     const { doc, mapinfo: info, advanced: fields, library } = current.current;
     const copy = (path: string) => done.copies.get(path.trim()) ?? path;
@@ -3662,8 +3667,8 @@ export default function CompilePage() {
   // The bar says that a compile worked, so the output it opened gives the map its room
   // back.
   useEffect(() => {
-    if (running || !openedToCompile.current) return;
-    openedToCompile.current = false;
+    if (running || !openedForRun.current) return;
+    openedForRun.current = false;
     if (result && !failure) setOutputOpen(false);
   }, [running, result, failure]);
   useEffect(() => {
@@ -4810,7 +4815,7 @@ export default function CompilePage() {
               className="min-w-18 shrink"
               title={runState}
               onClick={() => {
-                openedToCompile.current = false;
+                openedForRun.current = false;
                 setOutputOpen((o) => !o);
               }}
               aria-expanded={outputOpen}
