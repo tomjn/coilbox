@@ -294,17 +294,20 @@ export function BlueprintEditor({
   const steps = sequence;
   const playing = playback && steps.length > 0 ? playback : null;
 
+  // Only the step matters here, not whether it is paused: a new set of steps
+  // would cut short the ground still easing to the last one (issue #6855).
+  const reachedStep = playing ? playing.step : null;
   const { undrawn, unbuilt } = useMemo(() => {
-    if (!playing) return { undrawn: null, unbuilt: undefined };
+    if (reachedStep === null) return { undrawn: null, unbuilt: undefined };
     const buildings = new Set<string>();
     const ground = new Set<number>();
-    for (let at = playing.step; at < steps.length; at++) {
+    for (let at = reachedStep; at < steps.length; at++) {
       const entry = steps[at];
       if (entry.kind === "step") ground.add(entry.index);
       else buildings.add(placementKey("base", BLUEPRINT_BASE_ID, entry.index));
     }
     return { undrawn: buildings, unbuilt: ground };
-  }, [playing, steps]);
+  }, [reachedStep, steps]);
 
   const total = steps.length;
   /** What one place in the build order is called on the playback bar. */
