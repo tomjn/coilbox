@@ -20516,6 +20516,10 @@ msgstr "下载 {file} 时无法连接到 {who}"
 msgid "Could not count the backups: {0}"
 msgstr "无法统计备份数量：{0}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not delete \"{name}\": {reason}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Could not delete an original"
@@ -20923,6 +20927,10 @@ msgstr "无法读取：{0}"
 #, fuzzy
 msgid "Could not remove its entries: {line}"
 msgstr "无法移除其条目：{line}"
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not rename \"{name}\": {reason}"
+msgstr ""
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy

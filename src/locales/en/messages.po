@@ -17085,6 +17085,10 @@ msgstr "could not connect to {who} for {file}"
 msgid "Could not count the backups: {0}"
 msgstr "Could not count the backups: {0}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not delete \"{name}\": {reason}"
+msgstr "Could not delete \"{name}\": {reason}"
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Could not delete an original"
 msgstr "Could not delete an original"
@@ -17424,6 +17428,10 @@ msgstr "Could not read: {0}"
 #: src/widgets/pages/RemoveWidget.tsx
 msgid "Could not remove its entries: {line}"
 msgstr "Could not remove its entries: {line}"
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not rename \"{name}\": {reason}"
+msgstr "Could not rename \"{name}\": {reason}"
 
 #: src/lego/moduleFileIo.ts
 msgid "Could not save the compound part"
