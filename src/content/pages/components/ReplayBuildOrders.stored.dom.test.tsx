@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -39,6 +40,12 @@ let HANDED: {
   units: StoredUnitDef[];
   matchRead?: boolean;
 }[] = [];
+/** Holds the store's answer about what it keeps until released, or null. */
+let GATE: Promise<void> | null = null;
+/** Called as a list is kept, before the store is asked again. */
+let onStore: (() => void) | null = null;
+/** How often the store was asked what it keeps. */
+let READS = 0;
 /** The version of the read of a match that the store says is current. */
 const CURRENT_VERSION = 2;
 const MATCH_SETUP: MatchSetup = {
@@ -56,16 +63,22 @@ let PICTURES: (string | undefined)[] = [];
 vi.mock("../../bindings", async (original) => ({
   ...(await original<typeof import("../../bindings")>()),
   contentDemoBuildOrders: async () => ORDERS,
-  contentUnitDefSet: async ({ gameId }: { gameId: string }) =>
-    KEPT[gameId] ?? {
-      links: [],
-      stream: null,
-      events: null,
-      sets: {},
-      matchListVersion: CURRENT_VERSION,
-    },
+  contentUnitDefSet: async ({ gameId }: { gameId: string }) => {
+    READS += 1;
+    await GATE;
+    return (
+      KEPT[gameId] ?? {
+        links: [],
+        stream: null,
+        events: null,
+        sets: {},
+        matchListVersion: CURRENT_VERSION,
+      }
+    );
+  },
   contentUnitDefSetStore: async (args: (typeof HANDED)[number]) => {
     HANDED.push(args);
+    onStore?.();
     const origin = args.archive.endsWith(".sdd") ? "folder" : "archive";
     const link: UnitDefLink = {
       digest: `sha256:${"c".repeat(64)}`,
@@ -205,6 +218,8 @@ afterEach(() => {
   DATASET = null;
   KEPT = {};
   HANDED = [];
+  GATE = null;
+  onStore = null;
   ASKED = [];
   PICTURES = [];
 });
@@ -390,6 +405,27 @@ describe("keeping the list a replay was read against", () => {
     await open("SplinterFaction 0.1.88", id);
     await screen.findAllByText("Land Factory");
     expect(HANDED).toHaveLength(1);
+  });
+
+  it("goes on naming the units while the store is asked again for the list just kept", async () => {
+    let release = () => {};
+    onStore = () => {
+      READS = 0;
+      GATE = new Promise((resolve) => {
+        release = resolve;
+      });
+    };
+    GAMES = [game("SplinterFaction 0.1.88", "SplinterFaction_0.1.88.sdz")];
+    DATASET = { units: UNITS };
+
+    await open("SplinterFaction 0.1.88", freshId());
+
+    await waitFor(() => expect(READS).toBeGreaterThan(0));
+    // Lets React draw what the page shows while the answer is out.
+    await act(async () => {});
+    expect(screen.queryAllByText("Land Factory").length).toBeGreaterThan(0);
+    await act(async () => release());
+    expect(screen.getAllByText("Land Factory").length).toBeGreaterThan(0);
   });
 
   it("reads a loose folder's list from the store as soon as it is kept", async () => {
