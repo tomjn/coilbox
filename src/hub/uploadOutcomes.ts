@@ -94,13 +94,41 @@ export interface AssetOutcome {
   verdict: AssetUploadVerdict | null;
 }
 
+/**
+ * Whether the hub holds a picture, going by its outcome. No outcome means the
+ * run never started, so nothing is known to have gone.
+ */
+export function hubHolds(outcome: AssetOutcome | undefined): boolean {
+  return (
+    outcome?.result === "uploaded" ||
+    outcome?.result === "replaced" ||
+    outcome?.result === "already_had"
+  );
+}
+
 /** The first thing anybody actually said, or null when nobody did. */
-function firstWords(outcomes: AssetOutcome[]): string | null {
+export function firstWords(outcomes: AssetOutcome[]): string | null {
   for (const outcome of outcomes) {
     const said = outcome.said ? describeError(outcome.said).trim() : "";
     if (said) return said;
   }
   return null;
+}
+
+/**
+ * Why the hub does not hold every picture of a run: why the run never started,
+ * or the first thing said about a picture that did not go. Null when it holds
+ * them all, or when nobody said why.
+ */
+export function whyNotHeld(run: {
+  outcomes: AssetOutcome[];
+  error: string | null;
+}): string | null {
+  return (
+    run.error ||
+    firstWords(run.outcomes.filter((one) => !hubHolds(one))) ||
+    null
+  );
 }
 
 /** What was true of the whole run, as against what was true of one picture in

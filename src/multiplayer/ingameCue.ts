@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { announce, flashTaskbar } from "@/sound/context";
 import { playEvent } from "@/sound/play";
 
@@ -20,7 +21,7 @@ import { playEvent } from "@/sound/play";
 export function triggerIngameCue(host: string) {
   playEvent("hostIngame");
   flashTaskbar("ingameCue");
-  announce(`${host} launched the game`);
+  announce(t`${host} launched the game`);
 }
 
 // Dev-only hook so the cue can be exercised from devtools / tauri-mcp `execute_js`

@@ -21,8 +21,9 @@
 //! coilbox, and [`is_running`] answers "is that process still there" for a
 //! process nobody here spawned, so there is no `Child` to ask.
 
-use std::ffi::OsStr;
-use std::process::Command;
+use std::ffi::{OsStr, OsString};
+use std::path::Path;
+use std::process::{Child, Command};
 
 /// Suppresses the console Windows would otherwise allocate for a console-mode
 /// child of a GUI-subsystem parent.
@@ -81,20 +82,61 @@ pub fn host_command<S: AsRef<OsStr>>(program: S) -> Command {
     cmd
 }
 
+/// The system's own command for opening a folder or a link, with no arguments
+/// yet: `open`, `explorer` or `xdg-open`. A [`host_command`], so a file manager
+/// opened from the AppImage loads the system's libraries.
+pub fn system_opener() -> Command {
+    host_command(if cfg!(target_os = "macos") {
+        "open"
+    } else if cfg!(target_os = "windows") {
+        "explorer"
+    } else {
+        "xdg-open"
+    })
+}
+
+/// Start the child in a process group of its own on unix, so that
+/// [`kill_with_group`] can also end what the child starts.
+pub fn in_own_group(cmd: &mut Command) -> &mut Command {
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    cmd
+}
+
+/// Kill `child` and, on unix, everything still in the group [`in_own_group`]
+/// gave it, then reap it. On Windows only the child itself is killed.
+///
+/// Only for a child started with [`in_own_group`]: no other child has a group
+/// named after its pid.
+pub fn kill_with_group(child: &mut Child) {
+    #[cfg(unix)]
+    unsafe {
+        libc::kill(-(child.id() as libc::pid_t), libc::SIGKILL);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 /// The variable `src-tauri/src/main.rs` sets when it re-runs coilbox with the
 /// host's libwayland in `LD_PRELOAD`. Its presence means that preload is ours.
 pub const WAYLAND_REEXEC_VAR: &str = "COILBOX_WAYLAND_REEXEC";
 
 /// What [`host_command`] changes in this process's environment: a new value, or
 /// `None` to remove the variable. Empty outside an AppImage.
-pub fn host_env_changes() -> Vec<(String, Option<String>)> {
-    if !cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_none() {
+///
+/// Only Linux has AppImages. Every unix reads the two variables, so that the
+/// tests run on a Mac too.
+pub fn host_env_changes() -> Vec<(OsString, Option<OsString>)> {
+    if !cfg!(unix) || std::env::var_os("APPIMAGE").is_none() {
         return Vec::new();
     }
-    let Ok(appdir) = std::env::var("APPDIR") else {
+    let Some(appdir) = std::env::var_os("APPDIR") else {
         return Vec::new();
     };
-    appimage_env_changes(&appdir, std::env::vars())
+    appimage_env_changes(Path::new(&appdir), std::env::vars_os())
 }
 
 /// The variables that decide which libraries a [`host_command`] child loads, as
@@ -118,12 +160,13 @@ pub fn describe_host_env() -> Vec<String> {
     ] {
         let value = match changes.iter().find(|(k, _)| k == key) {
             Some((_, v)) => v.clone(),
-            None => std::env::var(key).ok(),
+            None => std::env::var_os(key),
         };
-        lines.push(format!("{key}={}", value.as_deref().unwrap_or("(unset)")));
+        let value = value.unwrap_or_else(|| "(unset)".into());
+        lines.push(format!("{key}={}", value.to_string_lossy()));
     }
     if !changes.is_empty() {
-        let keys: Vec<&str> = changes.iter().map(|(k, _)| k.as_str()).collect();
+        let keys: Vec<_> = changes.iter().map(|(k, _)| k.to_string_lossy()).collect();
         lines.push(format!("AppImage paths removed from: {}", keys.join(", ")));
     }
     lines
@@ -176,15 +219,14 @@ pub fn shell_line<P: AsRef<OsStr>, A: AsRef<OsStr>>(program: P, args: &[A]) -> S
 /// removed, because the AppImage set it and the system never had it. The
 /// `LD_PRELOAD` goes only when coilbox set it, so a player's own preload stays.
 fn appimage_env_changes(
-    appdir: &str,
-    vars: impl Iterator<Item = (String, String)>,
-) -> Vec<(String, Option<String>)> {
-    let appdir = appdir.trim_end_matches('/');
-    if appdir.is_empty() {
+    appdir: &Path,
+    vars: impl Iterator<Item = (OsString, OsString)>,
+) -> Vec<(OsString, Option<OsString>)> {
+    // An empty path or the root, which every entry would be inside.
+    if appdir.parent().is_none() {
         return Vec::new();
     }
-    let inside = |entry: &str| entry == appdir || entry.starts_with(&format!("{appdir}/"));
-    let vars: Vec<(String, String)> = vars.collect();
+    let vars: Vec<(OsString, OsString)> = vars.collect();
     let preload_is_ours = vars.iter().any(|(k, _)| k == WAYLAND_REEXEC_VAR);
     let mut changes = Vec::new();
     for (key, value) in vars {
@@ -192,14 +234,17 @@ fn appimage_env_changes(
             changes.push((key, None));
             continue;
         }
-        if !value.contains(appdir) {
+        // Paths rather than strings, because a value need not be UTF-8.
+        let entries: Vec<_> = std::env::split_paths(&value).collect();
+        if !entries.iter().any(|e| e.starts_with(appdir)) {
             continue;
         }
-        let kept: Vec<&str> = value
-            .split(':')
-            .filter(|e| !e.is_empty() && !inside(e))
+        let kept: Vec<_> = entries
+            .iter()
+            .filter(|e| !e.as_os_str().is_empty() && !e.starts_with(appdir))
             .collect();
-        changes.push((key, (!kept.is_empty()).then(|| kept.join(":"))));
+        let kept = std::env::join_paths(kept).expect("a split entry holds no separator");
+        changes.push((key, (!kept.is_empty()).then_some(kept)));
     }
     changes
 }
@@ -846,27 +891,27 @@ fn join_extras(primary: &str, roots: &[String]) -> String {
         .join(&DATADIR_SEP.to_string())
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod appimage_env {
     use super::*;
 
     const APPDIR: &str = "/tmp/.mount_CoilbxAb12";
 
-    fn changes(vars: &[(&str, &str)]) -> Vec<(String, Option<String>)> {
+    fn changes(vars: &[(&str, &str)]) -> Vec<(OsString, Option<OsString>)> {
         let mut out = appimage_env_changes(
-            APPDIR,
-            vars.iter().map(|(k, v)| (k.to_string(), v.to_string())),
+            Path::new(APPDIR),
+            vars.iter().map(|(k, v)| (k.into(), v.into())),
         );
         out.sort();
         out
     }
 
-    fn set(k: &str, v: &str) -> (String, Option<String>) {
-        (k.to_string(), Some(v.to_string()))
+    fn set(k: &str, v: &str) -> (OsString, Option<OsString>) {
+        (k.into(), Some(v.into()))
     }
 
-    fn unset(k: &str) -> (String, Option<String>) {
-        (k.to_string(), None)
+    fn unset(k: &str) -> (OsString, Option<OsString>) {
+        (k.into(), None)
     }
 
     #[test]
@@ -915,10 +960,7 @@ mod appimage_env {
     #[test]
     fn a_folder_that_only_shares_the_prefix_is_kept() {
         let other = format!("{APPDIR}-other/lib:/usr/lib");
-        assert_eq!(
-            changes(&[("LD_LIBRARY_PATH", &other)]),
-            vec![set("LD_LIBRARY_PATH", &other)]
-        );
+        assert_eq!(changes(&[("LD_LIBRARY_PATH", &other)]), vec![]);
     }
 
     #[test]
@@ -927,6 +969,58 @@ mod appimage_env {
             changes(&[("HOME", "/home/al"), ("PATH", "/usr/bin")]),
             vec![]
         );
+    }
+}
+
+/// What a child gets when coilbox itself runs from an AppImage. The variables
+/// belong to a whole process, so each check runs in a process of its own.
+#[cfg(all(test, unix))]
+mod appimage_child {
+    use super::*;
+    use std::ffi::OsString;
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+
+    const APPDIR: &str = "/tmp/.mount_CoilbxAb12";
+    const HELPER: &str = "appimage_child::print_a_childs_environment";
+
+    /// Not a test. The test below starts it with an AppImage's environment.
+    #[test]
+    #[ignore = "the process the AppImage test starts, not a test"]
+    fn print_a_childs_environment() {
+        if std::env::var_os("APPIMAGE").is_none() {
+            return;
+        }
+        // `describe_host_env` reads the same variables on a failed launch.
+        describe_host_env();
+        assert!(host_command("env").status().unwrap().success());
+    }
+
+    #[test]
+    fn a_variable_that_is_not_utf8_does_not_stop_a_launch() {
+        let bytes = |parts: &[&[u8]]| OsString::from_vec(parts.concat());
+        let appdir = APPDIR.as_bytes();
+        let path = std::env::var_os("PATH").unwrap();
+        let out = Command::new(std::env::current_exe().unwrap())
+            .args([HELPER, "--exact", "--ignored", "--nocapture"])
+            .env("APPIMAGE", "/opt/coilbox.AppImage")
+            .env("APPDIR", APPDIR)
+            .env("ODD_FOLDER", bytes(&[b"/home/al/M\xFCsik"]))
+            .env(
+                "LD_LIBRARY_PATH",
+                bytes(&[appdir, b"/usr/lib:/opt/M\xFCsik:/opt/lib"]),
+            )
+            .env("PATH", bytes(&[appdir, b"/usr/bin:", path.as_bytes()]))
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let has = |line: &[u8]| out.stdout.split(|b| *b == b'\n').any(|l| l == line);
+        assert!(has(b"ODD_FOLDER=/home/al/M\xFCsik"));
+        assert!(has(b"LD_LIBRARY_PATH=/opt/M\xFCsik:/opt/lib"));
+        assert!(has(&[b"PATH=", path.as_bytes()].concat()));
     }
 }
 

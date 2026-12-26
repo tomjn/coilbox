@@ -21,6 +21,7 @@ use tokio::net::TcpStream;
 async fn room() -> Room {
     Room::start(RoomOptions {
         host: "alice".to_string(),
+        host_key: "hunter2".to_string(),
         ip: Some("192.168.0.5".to_string()),
         public_address: None,
         port: 0,
@@ -85,7 +86,7 @@ impl RawPeer {
     async fn log_in(&mut self, name: &str) -> Vec<String> {
         self.next().await.expect("a greeting");
         self.send(&format!(
-            "LOGIN {name} aGFzaA== 0 127.0.0.1 Coilbox 0.1\t1\tu sp"
+            "LOGIN {name} KrljkMfb40Od500MmwsXZw== 0 127.0.0.1 Coilbox 0.1\t1\tu sp"
         ))
         .await;
         self.read_to("LOGININFOEND").await
@@ -109,7 +110,7 @@ async fn the_handshake_lines_are_exactly_what_the_client_parses() {
     peer.send("LISTCOMPFLAGS").await;
     assert_eq!(peer.next().await.as_deref(), Some("COMPFLAGS u sp"));
 
-    peer.send("LOGIN alice aGFzaA== 0 127.0.0.1 Coilbox 0.1\t1\tu sp")
+    peer.send("LOGIN alice KrljkMfb40Od500MmwsXZw== 0 127.0.0.1 Coilbox 0.1\t1\tu sp")
         .await;
     assert_eq!(peer.next().await.as_deref(), Some("ACCEPTED alice"));
 
@@ -183,13 +184,13 @@ async fn a_refused_login_is_told_why_before_it_is_dropped() {
     let mut first = RawPeer::connect(&room).await;
     first.next().await;
     first
-        .send("LOGIN alice aGFzaA== 0 127.0.0.1 Coilbox 0.1\t1\tu sp")
+        .send("LOGIN alice KrljkMfb40Od500MmwsXZw== 0 127.0.0.1 Coilbox 0.1\t1\tu sp")
         .await;
 
     let mut second = RawPeer::connect(&room).await;
     second.next().await;
     second
-        .send("LOGIN alice aGFzaA== 0 127.0.0.1 Coilbox 0.1\t2\tu sp")
+        .send("LOGIN alice KrljkMfb40Od500MmwsXZw== 0 127.0.0.1 Coilbox 0.1\t2\tu sp")
         .await;
 
     assert_eq!(
@@ -276,6 +277,7 @@ async fn a_kicked_peer_is_told_by_name_before_the_socket_closes() {
 async fn the_sweep_frees_a_name_and_leaves_the_seat_alone() {
     let (room, clock) = Room::start_on_a_manual_clock(RoomOptions {
         host: "alice".to_string(),
+        host_key: "hunter2".to_string(),
         ip: Some("192.168.0.5".to_string()),
         public_address: None,
         port: 0,
@@ -371,6 +373,7 @@ async fn the_sweep_frees_a_name_and_leaves_the_seat_alone() {
 async fn a_peer_that_stops_talking_is_dropped() {
     let (room, clock) = Room::start_on_a_manual_clock(RoomOptions {
         host: "alice".to_string(),
+        host_key: "hunter2".to_string(),
         ip: Some("192.168.0.5".to_string()),
         public_address: None,
         port: 0,
@@ -423,6 +426,7 @@ async fn a_room_that_works_out_its_own_address_follows_it() {
     let room = Room::start_on_chosen_addresses(
         RoomOptions {
             host: "alice".to_string(),
+            host_key: "hunter2".to_string(),
             // The whole point: no address given, so the room works one out and
             // keeps working it out.
             ip: None,
@@ -533,6 +537,7 @@ async fn a_room_on_a_public_address_announces_it_rather_than_the_docker_bridge()
     let room = Room::start_on_chosen_addresses(
         RoomOptions {
             host: "alice".to_string(),
+            host_key: "hunter2".to_string(),
             ip: None,
             // What the reachability panel measured: STUN came back with an
             // address this machine holds itself, so there is no router in front.

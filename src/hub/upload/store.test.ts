@@ -109,6 +109,58 @@ describe("following archive uploads", () => {
     expect(changed).toHaveBeenCalledOnce();
   });
 
+  describe("a map uploaded in bulk and then by hand (#6797)", () => {
+    const subject = { kind: "map" as const, label: "Tabula 3" };
+    const refused = {
+      phase: "done" as const,
+      outcome: {
+        kind: "stopped" as const,
+        source: "hub" as const,
+        code: "no_mirror",
+        status: 503,
+        said: "no mirror",
+      },
+    };
+
+    it("says how the one by hand ended", async () => {
+      await followArchiveUploads();
+      rememberUpload(state(), subject, { quiet: true });
+      heard?.(state(refused));
+      await flush();
+      expect(notified).not.toHaveBeenCalled();
+
+      rememberUpload(state({ opId: "op-2" }), subject);
+      heard?.(state({ opId: "op-2", ...refused }));
+      await flush();
+      expect(notified).toHaveBeenCalledOnce();
+    });
+
+    it("stays quiet about the bulk one when it ends after the next has started", async () => {
+      await followArchiveUploads();
+      rememberUpload(state(), subject, { quiet: true });
+      rememberUpload(state({ opId: "op-2" }), subject);
+      heard?.(state(refused));
+      await flush();
+      expect(notified).not.toHaveBeenCalled();
+    });
+
+    // The app answers a second start of a running upload with that upload.
+    it.each([
+      ["the bulk run", true, false],
+      ["the player", false, true],
+    ])(
+      "says how one both asked for ended when %s asked first",
+      async (_who, first, second) => {
+        await followArchiveUploads();
+        rememberUpload(state(), subject, { quiet: first });
+        rememberUpload(state(), subject, { quiet: second });
+        heard?.(state(refused));
+        await flush();
+        expect(notified).toHaveBeenCalledOnce();
+      },
+    );
+  });
+
   it("says an ending once however many times it is heard", async () => {
     await followArchiveUploads();
     rememberUpload(state(), { kind: "map", label: "Tabula 3" });

@@ -13,13 +13,14 @@
 //!   still running.
 //! - The archive it came from was uninstalled, or replaced by a new version
 //!   (issue #1921). The cache key folds in the archive's path, size and mtime,
-//!   so a new version writes a whole new set of files beside the old rather
-//!   than over it. The key is a hash, so the worker also writes a
-//!   `v<CACHE_VERSION>-<key>.source` record of those three, and this checks
-//!   them against the file system: one `stat` per key, with no unitsync and no
-//!   worker. A key whose archive is gone, or no longer has the size and mtime
-//!   it was cached from, loses every file. So does a key with no record, which
-//!   is how the files cached before records existed get cleared, once.
+//!   and for a loose folder what is inside it, so a new version writes a whole
+//!   new set of files beside the old rather than over it. The key is a hash, so
+//!   the worker also writes a `v<CACHE_VERSION>-<key>.source` record of them,
+//!   and this checks it against the file system: one `stat` per key, or one
+//!   walk for a loose folder, with no unitsync and no worker. A key whose
+//!   archive is gone, or no longer measures what it did when it was cached
+//!   from, loses every file. So does a key with no record, which is how the
+//!   files cached before records existed get cleared, once.
 //!
 //! Checking each key's own archive, rather than reconciling against a content
 //! scan's list, means an archive that is installed is never swept for having
@@ -33,6 +34,7 @@
 //! even up, so it is the one moment "is this file live" has an answer that
 //! cannot go stale under it.
 
+use coilbox_unitsync_worker::cached::Source;
 use std::collections::BTreeMap;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -41,14 +43,6 @@ use std::path::{Path, PathBuf};
 /// crates share. Bumping it orphans every file written under the old number, and
 /// this sweep then removes them.
 const MODEL_CACHE_VERSION: u32 = coilbox_unitsync_worker::cachekey::MODEL_CACHE_VERSION;
-
-/// What the worker's `unitmodel::record_source` writes for each cache key.
-#[derive(serde::Deserialize)]
-struct Source {
-    path: PathBuf,
-    size: u64,
-    mtime: u64,
-}
 
 /// Delete every file in `dir` that was not written under the current
 /// [`MODEL_CACHE_VERSION`], or whose archive is no longer the one it was
@@ -109,10 +103,13 @@ fn game_key(rest: &str) -> Option<&str> {
     (!key.is_empty() && key.chars().all(|c| c.is_ascii_hexdigit())).then_some(key)
 }
 
-/// Whether the archive a key's source record names is still there with the
-/// size and mtime it was cached from. A missing or unreadable record answers
-/// no, and so does an archive that is not found. Any other failure to `stat`
-/// it answers yes, because that is not evidence the archive is gone.
+/// Whether the archive a key's source record names is still there and measures
+/// what it did when it was cached from. A missing or unreadable record answers
+/// no, and so does an archive that is not found. Any other failure to look at it
+/// answers yes, because that is not evidence the archive is gone.
+///
+/// The record is what the worker's `unitmodel::record_source` writes, in the
+/// fields of [`Source`], so a loose folder is measured here as it was there.
 fn source_is_live(record: &Path) -> bool {
     let Ok(raw) = std::fs::read_to_string(record) else {
         return false;
@@ -121,16 +118,7 @@ fn source_is_live(record: &Path) -> bool {
         return false;
     };
     match std::fs::metadata(&source.path) {
-        Ok(md) => {
-            // The same reading of the mtime as the worker's `cache_key_base`.
-            let mtime = md
-                .modified()
-                .ok()
-                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-                .map(|d| d.as_secs())
-                .unwrap_or(0);
-            md.len() == source.size && mtime == source.mtime
-        }
+        Ok(_) => Source::of(Path::new(&source.path)).is_none_or(|now| now == source),
         Err(e) => e.kind() != ErrorKind::NotFound,
     }
 }
@@ -160,7 +148,7 @@ mod tests {
         let json = serde_json::json!({
             "path": archive, "size": md.len(), "mtime": mtime,
         });
-        std::fs::write(cache.join(format!("v5-{key}.source")), json.to_string()).unwrap();
+        std::fs::write(cache.join(format!("v6-{key}.source")), json.to_string()).unwrap();
     }
 
     /// An installed archive, as a file with some bytes in it.
@@ -183,7 +171,7 @@ mod tests {
     fn a_file_from_an_old_cache_version_goes_and_the_current_one_stays() {
         let games = tempfile::tempdir().unwrap();
         let dir = cache(&[
-            "v5-abcd_unittextures_atlas_dds.dds",
+            "v6-abcd_unittextures_atlas_dds.dds",
             "abcd_unittextures_atlas_dds.dds", // pre-#1919, no version prefix at all
             "v2-abcd_unittextures_atlas_dds.dds",
         ]);
@@ -193,7 +181,7 @@ mod tests {
 
         assert_eq!(
             left(dir.path()),
-            ["v5-abcd.source", "v5-abcd_unittextures_atlas_dds.dds"]
+            ["v6-abcd.source", "v6-abcd_unittextures_atlas_dds.dds"]
         );
     }
 
@@ -217,9 +205,9 @@ mod tests {
     fn a_cache_whose_archives_are_all_installed_loses_nothing() {
         let games = tempfile::tempdir().unwrap();
         let dir = cache(&[
-            "v5-abcd_unittextures_atlas_dds.dds",
-            "v5-abcd_objects3d_armcom_s3o.json",
-            "v5-ef01_unittextures_skin_png.png",
+            "v6-abcd_unittextures_atlas_dds.dds",
+            "v6-abcd_objects3d_armcom_s3o.json",
+            "v6-ef01_unittextures_skin_png.png",
         ]);
         record(dir.path(), "abcd", &archive(games.path(), "ba.sdz"));
         record(dir.path(), "ef01", &archive(games.path(), "sf.sdd"));
@@ -234,9 +222,9 @@ mod tests {
     fn an_uninstalled_archive_s_files_go_and_its_neighbour_s_stay() {
         let games = tempfile::tempdir().unwrap();
         let dir = cache(&[
-            "v5-abcd_unittextures_atlas_dds.dds",
-            "v5-abcd_objects3d_armcom_s3o.json",
-            "v5-ef01_unittextures_skin_png.png",
+            "v6-abcd_unittextures_atlas_dds.dds",
+            "v6-abcd_objects3d_armcom_s3o.json",
+            "v6-ef01_unittextures_skin_png.png",
         ]);
         let gone = archive(games.path(), "ba.sdz");
         record(dir.path(), "abcd", &gone);
@@ -246,7 +234,7 @@ mod tests {
         assert_eq!(sweep(dir.path()), 3);
         assert_eq!(
             left(dir.path()),
-            ["v5-ef01.source", "v5-ef01_unittextures_skin_png.png"]
+            ["v6-ef01.source", "v6-ef01_unittextures_skin_png.png"]
         );
     }
 
@@ -256,7 +244,7 @@ mod tests {
     #[test]
     fn an_archive_replaced_in_place_by_a_new_version_loses_the_old_files() {
         let games = tempfile::tempdir().unwrap();
-        let dir = cache(&["v5-abcd_unittextures_atlas_dds.dds"]);
+        let dir = cache(&["v6-abcd_unittextures_atlas_dds.dds"]);
         let path = archive(games.path(), "ba.sdz");
         record(dir.path(), "abcd", &path);
         std::fs::write(&path, b"a new version, longer than the old").unwrap();
@@ -265,13 +253,34 @@ mod tests {
         assert!(left(dir.path()).is_empty());
     }
 
+    /// A loose game's own folder keeps its size and time when a file in a
+    /// subfolder is edited, so the record holds what is inside it (#6767).
+    #[test]
+    fn a_loose_game_keeps_its_files_until_something_inside_it_is_edited() {
+        let games = tempfile::tempdir().unwrap();
+        let dir = cache(&["v6-abcd_unittextures_atlas_dds.dds"]);
+        let sdd = games.path().join("game.sdd");
+        std::fs::create_dir_all(sdd.join("units")).unwrap();
+        std::fs::write(sdd.join("units/a.lua"), b"return {}").unwrap();
+        let source = Source::of(&sdd).unwrap();
+        std::fs::write(
+            dir.path().join("v6-abcd.source"),
+            serde_json::to_string(&source).unwrap(),
+        )
+        .unwrap();
+
+        assert_eq!(sweep(dir.path()), 0);
+        std::fs::write(sdd.join("units/a.lua"), b"return { a = {} }").unwrap();
+        assert_eq!(sweep(dir.path()), 2);
+    }
+
     /// The files cached before records existed have none, so they go once,
     /// and are re-extracted with a record the next time a model is opened.
     #[test]
     fn a_key_with_no_source_record_is_swept() {
         let dir = cache(&[
-            "v5-abcd_unittextures_atlas_dds.dds",
-            "v5-abcd_objects3d_armcom_s3o.json",
+            "v6-abcd_unittextures_atlas_dds.dds",
+            "v6-abcd_objects3d_armcom_s3o.json",
         ]);
 
         assert_eq!(sweep(dir.path()), 2);
@@ -282,7 +291,7 @@ mod tests {
     /// its files, so the worker writes a fresh one rather than skipping it.
     #[test]
     fn a_key_whose_record_does_not_parse_is_swept_with_the_record() {
-        let dir = cache(&["v5-abcd_unittextures_atlas_dds.dds", "v5-abcd.source"]);
+        let dir = cache(&["v6-abcd_unittextures_atlas_dds.dds", "v6-abcd.source"]);
 
         assert_eq!(sweep(dir.path()), 2);
         assert!(left(dir.path()).is_empty());
@@ -298,7 +307,7 @@ mod tests {
         let games = tempfile::tempdir().unwrap();
         let locked = games.path().join("locked");
         std::fs::create_dir(&locked).unwrap();
-        let dir = cache(&["v5-abcd_unittextures_atlas_dds.dds"]);
+        let dir = cache(&["v6-abcd_unittextures_atlas_dds.dds"]);
         record(dir.path(), "abcd", &archive(&locked, "ba.sdz"));
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
         let blocked = std::fs::metadata(locked.join("ba.sdz")).is_err();
@@ -317,7 +326,7 @@ mod tests {
     /// there is no evidence either way and it stays.
     #[test]
     fn a_current_file_with_no_readable_key_is_left_alone() {
-        let dir = cache(&["v5-not-a-key.dds", "v5-.source"]);
+        let dir = cache(&["v6-not-a-key.dds", "v6-.source"]);
 
         assert_eq!(sweep(dir.path()), 0);
         assert_eq!(left(dir.path()).len(), 2);

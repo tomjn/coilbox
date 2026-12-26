@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useMemo } from "react";
 import type { UnitsOwner } from "../campaign/units";
 import type { SkirmishAi } from "../content/bindings";
@@ -10,10 +11,15 @@ import {
   scenarioLevel,
 } from "../play/scenarioDifficulty";
 import { PLAYER_NAME, useBattleRun } from "../play/useBattleRun";
-import { useConquestState } from "./conquests";
+import { getCachedConquestState, useConquestState } from "./conquests";
 import { conquestGameRef, withGameChoice } from "./gameChoice";
 import { scenarioToPlay, withScenarioWon } from "./handmade/conquest";
-import type { ConquestState, GalaxyDoc, GalaxyNode } from "./model";
+import {
+  type ConquestState,
+  type GalaxyDoc,
+  type GalaxyNode,
+  reconcileState,
+} from "./model";
 import { advanceAfterBattle } from "./rules";
 import { synthesizeBattle } from "./synthesize";
 
@@ -80,7 +86,16 @@ export function useConquestBattleRun(
       if (!state || !node) {
         throw new Error("resolveOutcome called before state/node were ready");
       }
-      const next = advanceAfterBattle(galaxy, state, node.id, mode, outcome);
+      // The conquest as it is now. A battle takes a while, and the player can
+      // have ended turns or given the conquest up since it began.
+      const saved = getCachedConquestState(galaxy.id);
+      if (!saved || saved.seed !== state.seed || saved.status !== "active") {
+        throw new Error(
+          t`This conquest is over, so the battle was not counted.`,
+        );
+      }
+      const now = reconcileState(galaxy, saved);
+      const next = advanceAfterBattle(galaxy, now, node.id, mode, outcome);
       // Only a win retires the scenario. After a defeat it is still there to
       // be tried again.
       return scenario && outcome === "victory"
@@ -93,6 +108,24 @@ export function useConquestBattleRun(
   const persist = useCallback(
     (next: ConquestState) => saveFor(galaxy.id, next),
     [saveFor, galaxy.id],
+  );
+
+  const storedWith = useCallback(
+    (failed: ConquestState): ConquestState | undefined => {
+      const saved = getCachedConquestState(galaxy.id);
+      const battle = failed.history.at(-1);
+      const held =
+        saved?.seed === failed.seed &&
+        saved.history.some(
+          (h) =>
+            h.turn === battle?.turn &&
+            h.nodeId === battle.nodeId &&
+            h.mode === battle.mode &&
+            h.outcome === battle.outcome,
+        );
+      return held ? saved : undefined;
+    },
+    [galaxy.id],
   );
 
   // The player's answer about which game the run uses is saved on its state.
@@ -145,6 +178,7 @@ export function useConquestBattleRun(
     snapshot,
     resolveOutcome,
     persist,
+    storedWith,
     provenance,
     scenario,
     scenarioDifficulty,

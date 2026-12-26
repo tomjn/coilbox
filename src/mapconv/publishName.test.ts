@@ -39,4 +39,9 @@ describe("readMapVersions", () => {
     expect(readMapVersions({ maps }, "tumbledown")).toEqual(["1.2", "1.10"]);
     expect(readMapVersions({}, "tumbledown")).toBeNull();
   });
+
+  it("finds a version with a capital letter in it, as the hub wrote it", () => {
+    const maps = [{ map_name: "Delta Siege V3", map_version: "V3" }];
+    expect(readMapVersions({ maps }, "Delta Siege")).toEqual(["V3"]);
+  });
 });

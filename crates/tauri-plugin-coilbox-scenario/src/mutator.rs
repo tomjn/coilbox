@@ -29,13 +29,16 @@ fn missions_dir(dir: &Path) -> PathBuf {
 }
 
 /// The mutator folder under `data_dir`, which has to be a content root that
-/// already exists. The folder itself is created by the caller.
+/// already exists and that coilbox may write into. The folder itself is created
+/// by the caller.
 pub fn mutator_dir(data_dir: &str) -> Result<PathBuf, String> {
     let root = PathBuf::from(data_dir);
     if !root.is_absolute() || !root.is_dir() {
         return Err(format!("not a content root: {data_dir}"));
     }
-    Ok(root.join("games").join(FOLDER))
+    let dir = root.join("games").join(FOLDER);
+    coilbox_portable::refuse_read_only(&dir)?;
+    Ok(dir)
 }
 
 /// Write one generated file into the mutator, creating its folder.
@@ -189,6 +192,19 @@ mod tests {
     fn a_content_root_that_is_not_there_is_an_error() {
         assert!(mutator_dir("/no/such/content/root").is_err());
         assert!(mutator_dir("relative/path").is_err());
+    }
+
+    /// The list of read only folders is shared by the tests of a process, so it
+    /// names this test's own folder and is emptied again before the asserts.
+    #[test]
+    fn a_read_only_content_root_is_refused() {
+        let root = tempfile::tempdir().expect("tempdir");
+        coilbox_portable::set_read_only_roots(vec![root.path().to_path_buf()]);
+        let result = mutator_dir(&root.path().to_string_lossy());
+        coilbox_portable::set_read_only_roots(Vec::new());
+
+        let err = result.expect_err("a read only folder");
+        assert!(err.contains("read only"), "{err}");
     }
 
     #[test]

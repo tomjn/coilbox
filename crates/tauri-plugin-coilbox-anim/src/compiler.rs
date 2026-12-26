@@ -312,6 +312,16 @@ impl Compiler {
             i += 2;
         }
 
+        // The engine finds the sound by its place in a table of names, which
+        // is not written here, so the instruction would have no sound to play
+        // and the engine would read the next one as its number.
+        if keyword == "play-sound" {
+            return Err(
+                "play-sound cannot be compiled, because sounds are not supported here. Remove it to compile this script."
+                    .into(),
+            );
+        }
+
         // A scale statement names an axis that the engine has no use for: it
         // scales the whole piece, and `CobThread.cpp` reads a piece and
         // nothing else for the scale opcodes. BARScriptCompiler writes the

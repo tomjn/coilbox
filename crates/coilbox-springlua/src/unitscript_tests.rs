@@ -2293,6 +2293,34 @@ mod world {
         );
     }
 
+    #[test]
+    fn what_a_script_prints_reads_as_lua_writes_it() {
+        let timeline = play(
+            r#"
+            function script.Create()
+                Spring.Echo("frame", 5, 1.5, nil, true)
+                -- Naming a value can run the script's own code, which can print too.
+                Spring.Echo(setmetatable({}, { __tostring = function()
+                    Spring.Echo("inner")
+                    return "outer"
+                end }))
+                Spring.Echo(setmetatable({}, { __tostring = function() error("no") end }))
+            end
+            "#,
+            3,
+        );
+
+        assert_eq!(timeline.error, None);
+        for said in ["frame 5 1.5 nil true", "inner", "outer", "table"] {
+            let said = format!("The script said: {said}");
+            assert!(
+                timeline.warnings.contains(&said),
+                "{said}: {:?}",
+                timeline.warnings
+            );
+        }
+    }
+
     /// A script printing every frame would leave no room for anything else the
     /// run has to say.
     #[test]

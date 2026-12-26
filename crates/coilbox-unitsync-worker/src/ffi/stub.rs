@@ -29,6 +29,8 @@ pub(crate) struct World {
     pub metal_size: (i32, i32),
     pub height_size: (i32, i32),
     pub heights: Vec<u16>,
+    /// `GetInfoMap "metal"`, which fails while this is empty.
+    pub metal: Vec<u8>,
     pub height_bounds: (f32, f32),
     /// The members of every archive `OpenArchive` is asked for.
     pub members: Vec<(String, Vec<u8>)>,
@@ -353,6 +355,10 @@ unsafe extern "C" fn info_map(
 ) -> c_int {
     let kind = arg(kind);
     with("GetInfoMap", |s| {
+        if kind == "metal" && !s.world.metal.is_empty() {
+            std::ptr::copy_nonoverlapping(s.world.metal.as_ptr(), out, s.world.metal.len());
+            return 1;
+        }
         if kind != "height" {
             return 0;
         }

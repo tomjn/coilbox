@@ -2733,6 +2733,10 @@ msgstr ""
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
 msgstr ""
@@ -2876,6 +2880,10 @@ msgstr ""
 
 #: src/blueprint/library.ts
 msgid "{from} It was called \"{wasCalled}\" in there."
+msgstr ""
+
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
 msgstr ""
 
 #: src/multiplayer/store.tsx
@@ -3289,6 +3297,10 @@ msgstr ""
 
 #: src/workshop/weaponRefs.ts
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
+msgstr ""
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
 msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -4422,6 +4434,10 @@ msgstr ""
 
 #: src/lego/rawGeometry.ts
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
+msgstr ""
+
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
 msgstr ""
 
 #: src/content/pages/components/ReplaySetsManager.tsx
@@ -6994,6 +7010,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 msgid "{user} on {server}"
 msgstr ""
@@ -7066,6 +7083,10 @@ msgstr ""
 
 #: src/content/replayEventList.ts
 msgid "{victim} destroyed by {owner}"
+msgstr ""
+
+#: src/hub/maps/pictureSweep.ts
+msgid "{wantedCount, plural, one {{sendingCount} of the # map picture the hub is missing fits in this hour's allowance.} other {{sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.}}"
 msgstr ""
 
 #: src/scenario/wording.ts
@@ -10653,6 +10674,10 @@ msgstr ""
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Also play the engine's own explosion"
+msgstr ""
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
 msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
@@ -16451,6 +16476,10 @@ msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 msgid "Connection"
+msgstr ""
+
+#: src/multiplayer/store.tsx
+msgid "Connection lost"
 msgstr ""
 
 #: src/multiplayer/store.tsx
@@ -23085,6 +23114,10 @@ msgstr ""
 msgid "garrison"
 msgstr ""
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+msgid "gas giant"
+msgstr ""
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -25661,6 +25694,10 @@ msgstr ""
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
+msgstr ""
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
 msgstr ""
 
 #: src/hub/pages/components/MapCatalogControl.tsx
@@ -28279,6 +28316,10 @@ msgstr ""
 msgid "Map of {mapName}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
+msgstr ""
+
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
@@ -30592,6 +30633,10 @@ msgstr ""
 
 #: src/scenario/pages/components/VarPanel.tsx
 msgid "New variable"
+msgstr ""
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
 msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
@@ -38871,6 +38916,10 @@ msgstr ""
 msgid "replaced by {replacement} in {version}"
 msgstr ""
 
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
+
 #: src/scenario/triggerTypes.ts
 msgid "Replaces a group's orders and puts it in motion on the new ones."
 msgstr ""
@@ -39326,6 +39375,10 @@ msgstr ""
 msgid "Restricted battle — {summary}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -39530,10 +39583,6 @@ msgstr ""
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Ring unready"
-msgstr ""
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-msgid "ringed gas giant"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -43653,6 +43702,10 @@ msgstr ""
 msgid "Start anyway"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/mapTools.tsx
@@ -44142,6 +44195,10 @@ msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Stop and return to the built pose"
+msgstr ""
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
 msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
@@ -45364,6 +45421,10 @@ msgstr ""
 
 #: src/multiplayer/RelayIndicator.tsx
 msgid "The battle is still open"
+msgstr ""
+
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
 msgstr ""
 
 #: src/multiplayer/battle/tweakDelivery.ts
@@ -47027,6 +47088,10 @@ msgstr ""
 msgid "The map could not be read."
 msgstr ""
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
+msgstr ""
+
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
 msgstr ""
@@ -47671,6 +47736,10 @@ msgstr ""
 
 #: src/conquest/handmade/read.ts
 msgid "The province {who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in {MANIFEST_FILE}, or paint it so it touches a neighbour."
+msgstr ""
+
+#: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
 msgstr ""
 
 #: src/conquest/handmade/read.ts
@@ -49084,6 +49153,10 @@ msgstr ""
 msgid "This compound part was made by a newer version of coilbox."
 msgstr ""
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
 msgstr ""
@@ -50396,6 +50469,10 @@ msgstr ""
 
 #: src/runlite/pages/components/RunContentNotice.tsx
 msgid "this warpath"
+msgstr ""
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
 msgstr ""
 
 #: src/runlite/pages/RunPage.tsx

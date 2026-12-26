@@ -10,6 +10,7 @@ import { type ComponentProps, createRef, type RefObject } from "react";
 import {
   AdditiveBlending,
   Color,
+  type MeshBasicMaterial,
   type PerspectiveCamera,
   type Scene,
   Sprite,
@@ -44,6 +45,8 @@ const h = vi.hoisted(() => ({
   compiling: undefined as Promise<void> | undefined,
   /** The selection the scene was given, read at each draw. */
   selectedRef: undefined as { current: unknown } | undefined,
+  /** The ownership rings' materials, one for each node. */
+  ringMats: [] as MeshBasicMaterial[],
   /** Sets the pixels a read back returns. */
   fill: undefined as ((rgba: Uint8Array) => void) | undefined,
   sizes: 0,
@@ -146,6 +149,7 @@ vi.mock("./selection", async (orig) => {
     ...actual,
     createSelection: (...args: Parameters<typeof actual.createSelection>) => {
       h.selectedRef = args[2];
+      h.ringMats = args[7];
       return actual.createSelection(...args);
     },
   };
@@ -233,6 +237,34 @@ const color = {
   data: new Uint8ClampedArray(16),
 } as never;
 const terrainPixels = { color };
+
+describe("GalaxyView with a system selected", () => {
+  it("draws the selected ring in a new owner's colour with ambient effects off", () => {
+    const stars = {
+      ...galaxy,
+      factions: [
+        { id: "a", name: "A", color: "#3366cc" },
+        { id: "b", name: "B", color: "#cc3322" },
+      ],
+      terrain: undefined,
+      models: undefined,
+    } as unknown as GalaxyDoc;
+    const view = (owners: Record<string, string>) => (
+      <GalaxyView
+        galaxy={stars}
+        playerFactionId="a"
+        owners={owners}
+        selectedId="n1"
+        display={{ reduceMotion: true, effects: false }}
+      />
+    );
+    const { rerender } = render(view({ n1: "a", n2: "a" }));
+    rerender(view({ n1: "b", n2: "a" }));
+    expect(h.ringMats[0].color.getHex()).toBe(
+      new Color("#cc3322").lerp(new Color(0xffffff), 0.3).getHex(),
+    );
+  });
+});
 
 describe("GalaxyView with placed models", () => {
   it("builds the terrain once when the model sources arrive after the scene", async () => {

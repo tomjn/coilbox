@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 
 /**
- * The battle room's split handle, driven by the keyboard.
+ * The battle room's split handle, driven by the keyboard and by the
+ * pointer.
  *
  * happy-dom lays nothing out, so every element's height is 0. The column is
  * given a height here, which is the one thing about the real page this needs.
- * The drag is not covered: it is pointer capture on a real element, and what it
- * computes is `clampHeight`, which has its own tests.
+ * It has no pointer capture either, so that is stubbed.
  */
 
 import {
@@ -16,7 +16,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ROOM_SPLIT_KEY, RoomSplitHandle, useRoomSplit } from "./RoomSplit";
 import {
   CHAT_MIN_FALLBACK,
@@ -221,4 +221,42 @@ it("counts a squeezed scrolling block by what it holds", () => {
   store.values.set(ROOM_SPLIT_KEY, 200);
   mount(60, { drawn: 100, holds: 300 });
   expect(handle().getAttribute("aria-valuemax")).toBe("360");
+});
+
+describe("dragging the handle (issue #6832)", () => {
+  const down = (y: number) => {
+    handle().setPointerCapture = vi.fn();
+    handle().releasePointerCapture = vi.fn();
+    fireEvent.pointerDown(handle(), { clientY: y, pointerId: 1 });
+  };
+
+  it.each(["pointerUp", "pointerCancel"] as const)(
+    "keeps the saved height when a press ends in %s without a drag",
+    (end) => {
+      store.values.set(ROOM_SPLIT_KEY, 5000);
+      mount();
+      down(500);
+      fireEvent[end](handle(), { clientY: 500, pointerId: 1 });
+      expect(store.values.get(ROOM_SPLIT_KEY)).toBe(5000);
+    },
+  );
+
+  it("still gives the table no height after a press when none is stored", () => {
+    mount();
+    down(500);
+    fireEvent.pointerMove(handle(), { clientY: 500, pointerId: 1 });
+    fireEvent.pointerUp(handle(), { clientY: 500, pointerId: 1 });
+    expect(store.values.has(ROOM_SPLIT_KEY)).toBe(false);
+    expect(screen.getByTestId("table").style.height).toBe("");
+  });
+
+  it("stores the height a drag ends on", () => {
+    store.values.set(ROOM_SPLIT_KEY, 5000);
+    mount();
+    down(500);
+    fireEvent.pointerMove(handle(), { clientY: 440, pointerId: 1 });
+    expect(store.values.get(ROOM_SPLIT_KEY)).toBe(5000);
+    fireEvent.pointerUp(handle(), { clientY: 440, pointerId: 1 });
+    expect(store.values.get(ROOM_SPLIT_KEY)).toBe(MAX - 60);
+  });
 });

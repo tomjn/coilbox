@@ -261,7 +261,7 @@ fn encode_asset(
     source_hash: String,
     source_archive: &str,
 ) -> Result<(UnitRenderAsset, String), RenderSkip> {
-    use crate::assetencode::{encode_variant, ext_for_mime, sha256_hex, EncodeError};
+    use crate::assetencode::{encode_variant, store_asset, EncodeError};
 
     let buffer =
         image::RgbaImage::from_raw(req.width, req.height, pixels).ok_or(RenderSkip::NoPixels)?;
@@ -271,15 +271,7 @@ fn encode_asset(
             _ => RenderSkip::EncodeFailed,
         })?;
 
-    let hash = sha256_hex(&encoded.bytes);
-    let path = req
-        .asset_dir
-        .join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(req.asset_dir).map_err(|_| RenderSkip::NotWritten)?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|_| RenderSkip::NotWritten)?;
-    }
+    let (path, hash) = store_asset(req.asset_dir, &encoded).map_err(|_| RenderSkip::NotWritten)?;
 
     let data_url = format!(
         "data:{};base64,{}",

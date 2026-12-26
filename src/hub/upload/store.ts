@@ -52,8 +52,9 @@ const listeners = new Set<() => void>();
 /** By archive hash, which is what an upload and the page that started it share. */
 const subjects = new Map<string, UploadSubject>();
 const announced = new Set<string>();
-/** Hashes of uploads a bulk run started, which it reports on itself. */
-const quiet = new Set<string>();
+/** Whether each upload ends without a notification, by op id. A bulk run asks
+ *  for that, because it reports on itself. */
+const quiet = new Map<string, boolean>();
 /** Replays and tracks being sent in the background, by file name. */
 const muted = new Set<string>();
 let following: Promise<void> | null = null;
@@ -89,7 +90,11 @@ export function rememberUpload(
   options: { quiet?: boolean } = {},
 ): void {
   subjects.set(state.sha256, subject);
-  if (options.quiet) quiet.add(state.sha256);
+  // One the player started as well is theirs to hear about, whoever was first.
+  quiet.set(
+    state.opId,
+    options.quiet === true && quiet.get(state.opId) !== false,
+  );
   apply(state, true);
 }
 
@@ -214,7 +219,7 @@ async function announceEnd(state: ArchiveUploadState): Promise<void> {
   const { outcome } = state;
   if (!outcome) return;
   if (
-    quiet.has(state.sha256) ||
+    quiet.get(state.opId) ||
     ((state.kind === "replay" || state.kind === "track") &&
       muted.has(state.filename))
   ) {

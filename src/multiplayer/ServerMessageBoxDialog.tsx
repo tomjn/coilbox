@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { linkifyTitle } from "./battle/linkifyTitle";
 
 /**
  * App-level modal for a `SERVERMSGBOX` — a server message the server explicitly
@@ -69,39 +70,23 @@ export function ServerMessageBoxDialog({
   );
 }
 
-// Matches bare http(s) URLs so they can be rendered as openable links. Only these
-// two schemes are linkified (they're what the Tauri opener allows for web links);
-// everything else stays plain text.
-const URL_RE = /(https?:\/\/[^\s]+)/g;
-
-/**
- * Split `text` into plain runs and clickable links for any http(s) URL it contains.
- * Keyed by each segment's offset in the string (unique and stable) rather than the
- * array index.
- */
+/** `text` with a button in place of each `http(s)` link in it. */
 function linkify(text: string): ReactNode[] {
-  const nodes: ReactNode[] = [];
-  let last = 0;
-  for (const m of text.matchAll(URL_RE)) {
-    const url = m[0];
-    const start = m.index;
-    if (start > last) {
-      nodes.push(<span key={`t${last}`}>{text.slice(last, start)}</span>);
-    }
-    nodes.push(
+  let start = 0;
+  return linkifyTitle(text).map(({ text: part, url }) => {
+    const key = start;
+    start += part.length;
+    return url ? (
       <button
-        key={`u${start}`}
+        key={key}
         type="button"
         className="text-primary underline underline-offset-2 hover:opacity-80"
         onClick={() => openUrl(url).catch(() => {})}
       >
-        {url}
-      </button>,
+        {part}
+      </button>
+    ) : (
+      <span key={key}>{part}</span>
     );
-    last = start + url.length;
-  }
-  if (last < text.length) {
-    nodes.push(<span key={`t${last}`}>{text.slice(last)}</span>);
-  }
-  return nodes;
+  });
 }

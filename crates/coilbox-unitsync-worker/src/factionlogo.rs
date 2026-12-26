@@ -251,7 +251,7 @@ fn encode_logo_asset(
     logo: &ResolvedLogo,
     source_archive: &str,
 ) -> Result<FactionLogoAsset, String> {
-    use crate::assetencode::{encode_variant, ext_for_mime, sha256_hex, EXTRACTED_ORIGIN};
+    use crate::assetencode::{encode_variant, sha256_hex, store_asset, EXTRACTED_ORIGIN};
 
     let variant = &coilbox_assets::vocabulary().faction.logo_variant;
     let encoded = encode_variant(
@@ -260,13 +260,8 @@ fn encode_logo_asset(
     )
     .map_err(|e| e.to_string())?;
 
-    let hash = sha256_hex(&encoded.bytes);
-    let path = asset_dir.join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(asset_dir).map_err(|e| format!("could not write: {e}"))?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|e| format!("could not write: {e}"))?;
-    }
+    let (path, hash) =
+        store_asset(asset_dir, &encoded).map_err(|e| format!("could not write: {e}"))?;
 
     Ok(FactionLogoAsset {
         variant: variant.clone(),

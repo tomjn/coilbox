@@ -203,9 +203,14 @@ fn expected_original(game_dir: &Path, stem: &str) -> Option<PathBuf> {
 /// back to a case-insensitive match in the same folder for a game whose file
 /// happens to differ.
 fn resolve_original(game_dir: &Path, stem: &str) -> Option<PathBuf> {
-    let path = expected_original(game_dir, stem)?;
+    find_file(&expected_original(game_dir, stem)?)
+}
+
+/// The file at `path`, or one in the same folder whose name differs from it
+/// only in capitals.
+fn find_file(path: &Path) -> Option<PathBuf> {
     if path.is_file() {
-        return Some(path);
+        return Some(path.to_path_buf());
     }
     let parent = path.parent()?;
     let wanted = path.file_name()?.to_string_lossy().to_ascii_lowercase();
@@ -356,11 +361,14 @@ pub fn install(game_dir: &Path, out_dir: &Path) -> Result<InstallOutcome, String
         // Checked before looking for the file itself: once a model has been
         // moved aside, `expected_original` no longer exists to find, and the
         // backup at this name is the only trace an earlier install left.
-        if expected_original(game_dir, stem).is_some_and(|path| backup_path(&path).is_file()) {
-            already_installed.push(stem.clone());
-            continue;
-        }
-        match resolve_original(game_dir, stem) {
+        let expected = expected_original(game_dir, stem);
+        let has_backup = |path: &PathBuf| backup_path(path).is_file();
+        let original = match &expected {
+            Some(path) if has_backup(path) => expected.clone(),
+            _ => resolve_original(game_dir, stem),
+        };
+        match original {
+            Some(path) if has_backup(&path) => already_installed.push(stem.clone()),
             Some(path) => {
                 let backup = backup_path(&path);
                 std::fs::rename(&path, &backup)
@@ -368,6 +376,11 @@ pub fn install(game_dir: &Path, out_dir: &Path) -> Result<InstallOutcome, String
                 if let Ok(rel) = path.strip_prefix(game_dir) {
                     originals_moved_aside.push(key(rel));
                 }
+            }
+            // The backup is spelled as the original was, which need not be how
+            // `expected_original` spells it.
+            None if expected.is_some_and(|path| find_file(&backup_path(&path)).is_some()) => {
+                already_installed.push(stem.clone())
             }
             None => missing_original.push(format!("{MODEL_DIR}/{stem}.3do")),
         }
@@ -665,6 +678,51 @@ mod tests {
         // The unit def has no `.3do` left to find, so nothing is patched
         // again and the existing backup is not touched a second time.
         assert!(outcome.unit_defs_patched.is_empty());
+    }
+
+    #[test]
+    fn a_second_install_knows_a_model_whose_extension_was_in_capitals() {
+        let root = tmp("capitals");
+        let game = root.join("games").join("ba.sdd");
+        write(&game.join("objects3d/ARMCOM.3DO"), "3do bytes");
+        let out = root.join("out");
+        write(&out.join("objects3d/ARMCOM.s3o"), "s3o bytes");
+        let first = install(&game, &out).expect("first install");
+        assert_eq!(first.originals_moved_aside.len(), 1);
+
+        let outcome = install(&game, &out).expect("second install");
+
+        assert_eq!(outcome.already_installed, ["ARMCOM"]);
+        assert!(outcome.missing_original.is_empty());
+
+        // The game's own file is back, as after an update. The backup stays.
+        write(&game.join("objects3d/ARMCOM.3DO"), "newer bytes");
+        let outcome = install(&game, &out).expect("third install");
+        assert_eq!(outcome.already_installed, ["ARMCOM"]);
+        undo(&game).expect("undo");
+        assert_eq!(
+            std::fs::read_to_string(game.join("objects3d/ARMCOM.3DO")).unwrap(),
+            "3do bytes"
+        );
+    }
+
+    /// Two models whose names differ only in capitals are two files on a disk
+    /// that tells case apart, and one on a disk that does not.
+    #[test]
+    fn models_named_alike_but_for_capitals_are_each_moved_aside() {
+        let root = tmp("twins");
+        let game = root.join("games").join("ba.sdd");
+        let out = root.join("out");
+        for name in ["ARM", "arm"] {
+            write(&game.join(format!("objects3d/{name}.3do")), name);
+            write(&out.join(format!("objects3d/{name}.s3o")), "s3o bytes");
+        }
+        let models = model_stems(&out).unwrap();
+
+        let outcome = install(&game, &out).expect("install");
+
+        assert_eq!(outcome.originals_moved_aside.len(), models.len());
+        assert_eq!(install(&game, &out).unwrap().already_installed, models);
     }
 
     #[test]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Side, SkirmishAi } from "@/content/bindings";
-import { rgbToHex } from "@/play/participants";
+import { effectiveTeams, rgbToHex } from "@/play/participants";
 import type { Battle, BattleStatus, Bot, MemberStatus } from "../bindings";
 import { hexToColorInt } from "./config";
 import { battleToSkirmishDraft } from "./toSkirmish";
@@ -89,6 +89,7 @@ describe("battleToSkirmishDraft", () => {
       me: "me",
       sides: SIDES,
       ais: AIS,
+      serverAssignsSeat: false,
     });
     expect(draft.gameName).toBe("Beyond All Reason test-1234");
     expect(draft.mapName).toBe("Comet Catcher Remake 1.8");
@@ -111,6 +112,7 @@ describe("battleToSkirmishDraft", () => {
       me: "me",
       sides: SIDES,
       ais: AIS,
+      serverAssignsSeat: false,
     });
     const you = draft.participants[0];
     expect(you.kind).toBe("you");
@@ -134,6 +136,7 @@ describe("battleToSkirmishDraft", () => {
       me: "me",
       sides: SIDES,
       ais: AIS,
+      serverAssignsSeat: false,
     });
     const rival = draft.participants.find((p) => p.name === "rival");
     expect(rival?.kind).toBe("ai");
@@ -157,6 +160,7 @@ describe("battleToSkirmishDraft", () => {
       me: "me",
       sides: SIDES,
       ais: AIS,
+      serverAssignsSeat: false,
     });
     expect(draft.participants.some((p) => p.name === "watcher")).toBe(false);
   });
@@ -174,6 +178,7 @@ describe("battleToSkirmishDraft", () => {
       me: "me",
       sides: SIDES,
       ais: AIS,
+      serverAssignsSeat: false,
     });
     const scav = draft.participants.find((p) => p.name === "Scav");
     expect(scav?.ai).toEqual({
@@ -202,6 +207,7 @@ describe("battleToSkirmishDraft", () => {
       me: "me",
       sides: SIDES,
       ais: AIS,
+      serverAssignsSeat: false,
     });
     expect(draft.restrictions?.disabledUnits).toEqual(["armbanth", "corkrog"]);
   });
@@ -213,9 +219,72 @@ describe("battleToSkirmishDraft", () => {
       me: "me",
       sides: SIDES,
       ais: AIS,
+      serverAssignsSeat: false,
     });
     const you = draft.participants[0];
     expect(you.kind).toBe("you");
     expect(you.spectator).toBe(true);
+  });
+
+  describe("team numbers (issue #6756)", () => {
+    const shared = () =>
+      mkBattle({
+        members: {
+          me: member({ battleStatus: status({ teamId: 2 }) }),
+          ann: member({ battleStatus: status({ teamId: 1 }) }),
+          bob: member({ battleStatus: status({ teamId: 1 }) }),
+        },
+        bots: {
+          Bot: bot({
+            name: "Bot",
+            battleStatus: status({ teamId: 0, ally: 1 }),
+          }),
+        },
+      });
+    const convert = (battle: Battle, serverAssignsSeat = false) =>
+      battleToSkirmishDraft({
+        battle,
+        me: "me",
+        sides: SIDES,
+        ais: AIS,
+        serverAssignsSeat,
+      });
+    const teams = (battle: Battle, serverAssignsSeat = false) =>
+      Object.fromEntries(
+        convert(battle, serverAssignsSeat).participants.map((p) => [
+          p.name,
+          p.team,
+        ]),
+      );
+
+    it("keeps shared teams and everybody's number", () => {
+      expect(teams(shared())).toEqual({ me: 2, ann: 1, bob: 1, Bot: 0 });
+      const { participants } = convert(shared());
+      const { teamIndexById, leaderIdByTeam } = effectiveTeams(participants);
+      expect(leaderIdByTeam).toHaveLength(3);
+      expect(teamIndexById.get(participants[0].id)).toBe(2);
+    });
+
+    it("leaves the team unset when the server assigns the seat", () => {
+      expect(teams(shared(), true)).toEqual({
+        me: undefined,
+        ann: undefined,
+        bob: undefined,
+        Bot: undefined,
+      });
+    });
+
+    it("gives you no team when you are watching, so you share nobody's if you play", () => {
+      const battle = shared();
+      battle.members.me = member({ battleStatus: status({ mode: false }) });
+      const { participants } = convert(battle);
+      expect(participants[0].team).toBeUndefined();
+      const playing = participants.map((p) => ({ ...p, spectator: false }));
+      const { teamIndexById } = effectiveTeams(playing);
+      const mine = teamIndexById.get(playing[0].id);
+      expect(
+        playing.filter((p) => teamIndexById.get(p.id) === mine),
+      ).toHaveLength(1);
+    });
   });
 });

@@ -106,6 +106,8 @@ export async function writeTestMutator(
    * campaign's units (issue #4516). It depends on the scenario's game itself.
    */
   dependOn?: string,
+  /** The feature types to check placed features against, when they were read. */
+  features?: { name: string }[],
 ): Promise<TestMutator> {
   const result = await scenarioTestMutator({
     dataDir: await resolveMutatorDataDir(dataDir),
@@ -120,6 +122,12 @@ export async function writeTestMutator(
     dir: result.dir,
     version: result.installed.version,
     mission: `${MUTATOR_FOLDER}/missions/${scenario.id}/mission.lua`,
-    issues: await validateCompiledMission(result.dir, scenario.id, map, units),
+    issues: await validateCompiledMission(
+      result.dir,
+      scenario.id,
+      map,
+      units,
+      features,
+    ),
   };
 }

@@ -87,6 +87,8 @@ describe("useReplayStats and a faction picked in the match", () => {
         { name: "Armada", startUnit: "armcom" },
         { name: "Legion", startUnit: "legcom" },
       ],
+      units: [{ name: "armcom" }, { name: "legcom" }],
+      errors: [],
     });
     bindings.unitsyncUnitDataset.mockResolvedValue({
       checksum: 1,

@@ -105,10 +105,13 @@ vi.mock("../../direct/ReachablePorts", () => ({
 // Handing the port back is a call to the router, so it is counted here rather
 // than made.
 const closePorts = vi.hoisted(() => vi.fn(async () => ({ closed: true })));
+const handOver = vi.hoisted(() => vi.fn(async () => ({})));
 
 vi.mock("../../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/reachability")>()),
   directClosePorts: closePorts,
+  directHandOverPorts: handOver,
+  directFormHosting: vi.fn(async () => ({})),
 }));
 
 vi.mock("./useHostContent", () => ({
@@ -178,6 +181,7 @@ beforeEach(() => {
   // one's starting point.
   localStorage.clear();
   closePorts.mockClear();
+  handOver.mockClear();
 });
 
 describe("the relay choice in the hosting form", () => {
@@ -295,10 +299,14 @@ describe("the router check in the hosting form", () => {
     expect(ready.hasAttribute("disabled")).toBe(false);
   });
 
-  it("hands the port back when the form closes without a battle", () => {
+  it("hands the port back when the form closes without a battle", async () => {
     form();
     cleanup();
-    expect(closePorts).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(closePorts).toHaveBeenCalledTimes(1));
+    expect(closePorts).toHaveBeenCalledWith({
+      owner: { form: expect.any(String) },
+    });
+    expect(handOver).not.toHaveBeenCalled();
   });
 
   // Waits for the attempt to finish, not only for the battle to be sent, because
@@ -309,6 +317,11 @@ describe("the router check in the hosting form", () => {
     await vi.waitFor(() => expect(opened).toHaveLength(1));
     await vi.waitFor(() => expect(screen.queryByText("Hosting…")).toBeNull());
     cleanup();
+    await vi.waitFor(() =>
+      expect(handOver).toHaveBeenCalledWith(
+        expect.objectContaining({ to: "battle" }),
+      ),
+    );
     expect(closePorts).not.toHaveBeenCalled();
   });
 });

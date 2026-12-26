@@ -7,10 +7,12 @@
 //! [`pack_map`] goes the other way and writes a compiled map's `.sdz` or `.sd7`.
 
 use std::fs::File;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use crate::luapatch::{apply, dir_lists, string_literals, DirList, Key, Mode, Val};
 use crate::project_files::{self, Aside};
+use crate::Cancel;
 
 /// What [`pack_map`] wrote.
 #[derive(Debug)]
@@ -40,13 +42,32 @@ impl Format {
     }
 }
 
+/// An archive that can no longer be read once the run is cancelled, which stops the
+/// unpacking of it in the middle of a file.
+pub(crate) struct Stoppable<'a>(pub File, pub &'a Cancel);
+
+impl Read for Stoppable<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        self.1.check().map_err(std::io::Error::other)?;
+        self.0.read(buf)
+    }
+}
+
+impl Seek for Stoppable<'_> {
+    fn seek(&mut self, to: SeekFrom) -> std::io::Result<u64> {
+        self.0.seek(to)
+    }
+}
+
 /// Extract `archive` into `dest`, dispatching on the file extension. A link at `dest` is
-/// refused, because an archive's folder can hold one at the name coilbox picks.
+/// refused, because an archive's folder can hold one at the name coilbox picks. A cancel
+/// leaves what was extracted so far to the caller.
 #[expect(
     clippy::disallowed_methods,
     reason = "a link at the folder is refused first, and what goes in it is checked"
 )]
-pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
+pub fn extract_archive(archive: &Path, dest: &Path, cancel: &Cancel) -> Result<(), String> {
+    cancel.check()?;
     project_files::refuse_linked_root(dest)?;
     let ext = archive
         .extension()
@@ -57,20 +78,20 @@ pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
         refuse_colons(archive).map_err(|e| format!("failed to extract sd7: {e}"))?;
     }
     std::fs::create_dir_all(dest).map_err(|e| format!("could not create extract dir: {e}"))?;
-    match ext.as_str() {
-        "sdz" | "zip" => {
-            let file =
-                std::fs::File::open(archive).map_err(|e| format!("could not open archive: {e}"))?;
-            let mut zip =
-                zip::ZipArchive::new(file).map_err(|e| format!("invalid zip/sdz: {e}"))?;
-            // `extract` refuses an entry that would leave `dest`, by its name or
-            // through a link that is there already.
-            zip.extract(dest)
-                .map_err(|e| format!("failed to extract sdz: {e}"))
-        }
+    let file = File::open(archive).map_err(|e| format!("could not open archive: {e}"))?;
+    let file = Stoppable(file, cancel);
+    let done = match ext.as_str() {
+        // `extract` refuses an entry that would leave `dest`, by its name or
+        // through a link that is there already.
+        "sdz" | "zip" => zip::ZipArchive::new(file)
+            .map_err(|e| format!("invalid zip/sdz: {e}"))
+            .and_then(|mut zip| {
+                zip.extract(dest)
+                    .map_err(|e| format!("failed to extract sdz: {e}"))
+            }),
         // This refuses only a name that would leave `dest`.
         "sd7" | "7z" => {
-            sevenz_rust2::decompress_file_with_extract_fn(archive, dest, |entry, reader, path| {
+            sevenz_rust2::decompress_with_extract_fn(file, dest, |entry, reader, path| {
                 project_files::make_folder(dest, path.parent().unwrap_or(dest))
                     .and_then(|()| project_files::clear_links([path.clone()]))
                     .map_err(|e| sevenz_rust2::Error::Other(e.into()))?;
@@ -79,7 +100,35 @@ pub fn extract_archive(archive: &Path, dest: &Path) -> Result<(), String> {
             .map_err(|e| format!("failed to extract sd7: {e}"))
         }
         other => Err(format!("unsupported archive type: .{other}")),
-    }
+    };
+    // Rather than the read error that a cancel ends in.
+    cancel.check()?;
+    done
+}
+
+/// The files in `archive`, by their paths in it. None if it cannot be read, which
+/// extracting it then says.
+pub fn file_names(archive: &Path) -> Vec<PathBuf> {
+    let is_zip = archive
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("sdz"));
+    let names: Vec<String> = if is_zip {
+        let zip = File::open(archive).ok().map(zip::ZipArchive::new);
+        let zip = zip.and_then(Result::ok);
+        zip.map_or(Vec::new(), |zip| {
+            let names = zip.file_names().flatten();
+            names.map(|name| name.to_string()).collect()
+        })
+    } else {
+        let listing = sevenz_rust2::Archive::open(archive);
+        listing.map_or(Vec::new(), |a| {
+            a.files.iter().map(|e| e.name.to_string()).collect()
+        })
+    };
+    names
+        .iter()
+        .filter_map(|n| crate::sanitize_rel(n))
+        .collect()
 }
 
 /// Refuse a 7-Zip that holds a name with a colon, which names a drive or a file's
@@ -666,7 +715,9 @@ fn walk_smf(dir: &Path, out: &mut Vec<PathBuf>) {
     };
     for entry in rd.flatten() {
         let p = entry.path();
-        if p.is_dir() {
+        if project_files::is_aside(&entry.file_name()) {
+            continue;
+        } else if p.is_dir() {
             walk_smf(&p, out);
         } else if p
             .extension()
@@ -725,13 +776,35 @@ mod tests {
         zip.finish().unwrap();
 
         let dest = base.join("out");
-        extract_archive(&sdz, &dest).unwrap();
+        extract_archive(&sdz, &dest, &Cancel::default()).unwrap();
         let smf = find_smf(&dest).expect("should find the extracted .smf");
         assert!(smf.ends_with("maps/MyMap.smf"), "found {smf:?}");
         assert!(
             dest.join("maps/MyMap.smt").exists(),
             "the .smt should extract too"
         );
+    }
+
+    #[test]
+    fn a_cancel_part_way_through_an_archive_stops_it() {
+        let base = std::env::temp_dir().join("mapconv_stoppable_test");
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        let sdz = base.join("MyMap.sdz");
+        let mut zip = zip::ZipWriter::new(File::create(&sdz).unwrap());
+        zip.start_file("a.smf", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(b"spring map file").unwrap();
+        zip.finish().unwrap();
+
+        let cancel = Cancel::default();
+        let file = Stoppable(File::open(&sdz).unwrap(), &cancel);
+        let mut zip = zip::ZipArchive::new(file).unwrap();
+        zip.extract(base.join("whole")).unwrap();
+        cancel.0.store(true, std::sync::atomic::Ordering::SeqCst);
+        let stopped = zip.extract(base.join("stopped")).unwrap_err();
+        assert!(stopped.to_string().contains("cancelled"), "{stopped}");
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     const LOOSE_INFO: &str = "-- a mapper's file\nlocal mapinfo = {\n  name = \"MyMap\",\n  mapfile = \"MyMap.smf\",\n  smf = { smtFileName0 = \"MyMap.smt\" },\n  atmosphere = { skyBox = \"maps/sky.dds\" },\n  note = \"nothing.png\",\n}\nreturn mapinfo\n";
@@ -787,7 +860,7 @@ mod tests {
 
         // And it reads back the way the decompiler reads archives.
         let out = dir.join("out");
-        extract_archive(&packed.path, &out).unwrap();
+        extract_archive(&packed.path, &out, &Cancel::default()).unwrap();
         assert!(find_smf(&out).unwrap().ends_with("maps/MyMap.smf"));
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -1405,7 +1478,7 @@ mod tests {
         writer.finish().unwrap();
 
         let dest = base.join("out");
-        let refused = extract_archive(&sd7, &dest).unwrap_err();
+        let refused = extract_archive(&sd7, &dest, &Cancel::default()).unwrap_err();
         assert!(refused.contains("maps/D:/x.lua"), "{refused}");
         assert!(!dest.exists(), "no folder is left behind");
         let _ = std::fs::remove_dir_all(&base);
@@ -1426,7 +1499,7 @@ mod tests {
         sevenz_rust2::compress_to_path(base.join("src"), &sd7).unwrap();
 
         let dest = base.join("out");
-        extract_archive(&sd7, &dest).unwrap();
+        extract_archive(&sd7, &dest, &Cancel::default()).unwrap();
         let smf = find_smf(&dest).expect("should find the extracted .smf");
         assert!(
             smf.to_string_lossy()
@@ -1455,8 +1528,8 @@ mod tests {
         assert_eq!(names, sd7.files);
 
         let (from_sdz, from_sd7) = (dir.join("from-sdz"), dir.join("from-sd7"));
-        extract_archive(&sdz.path, &from_sdz).unwrap();
-        extract_archive(&sd7.path, &from_sd7).unwrap();
+        extract_archive(&sdz.path, &from_sdz, &Cancel::default()).unwrap();
+        extract_archive(&sd7.path, &from_sd7, &Cancel::default()).unwrap();
         for file in &sd7.files {
             assert_eq!(
                 std::fs::read(from_sd7.join(file)).unwrap(),
@@ -1543,19 +1616,19 @@ mod tests {
             let into = dir.join(format!("file-{}", format.extension()));
             outside.link(&into, &["maps/MyMap.smt"]);
             // A zip is refused, and for a 7z the link is replaced.
-            let done = extract_archive(&packed, &into);
+            let done = extract_archive(&packed, &into, &Cancel::default());
             assert_eq!(done.is_ok(), format == Format::Sd7, "{done:?}");
             outside.is_untouched();
 
             let into = dir.join(format!("folder-{}", format.extension()));
             std::fs::create_dir(&into).unwrap();
             outside.link_folder(&into, "maps");
-            assert!(extract_archive(&packed, &into).is_err());
+            assert!(extract_archive(&packed, &into, &Cancel::default()).is_err());
             outside.is_untouched();
 
             let name = format!("itself-{}", format.extension());
             outside.link_folder(&dir, &name);
-            let e = extract_archive(&packed, &dir.join(name)).unwrap_err();
+            let e = extract_archive(&packed, &dir.join(name), &Cancel::default()).unwrap_err();
             assert!(e.contains("is a link"), "{e}");
             outside.is_untouched();
         }

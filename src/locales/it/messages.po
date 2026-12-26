@@ -3241,6 +3241,10 @@ msgstr "{far, plural, one {# quadrato {way}} other {# quadrati {way}}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -3416,6 +3420,10 @@ msgstr "{from} e {to} non collegati"
 #, fuzzy
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} Lì si chiamava «{wasCalled}»."
+
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -3924,6 +3932,10 @@ msgstr "{field} di {holder} indica {value}, che non è un’arma né nella libre
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{field} di {holder} indica {value}, che né la libreria delle armi del progetto né {unitName} trasporta. Il gioco la cerca tra le definizioni delle armi di {unitName}, quindi l’effetto che la richiede non avviene."
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -5302,6 +5314,10 @@ msgstr "{missing, plural, one {# pezzo indica un componente che nessun pacchetto
 #, fuzzy
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, one {# pezzo indica geometria che questa unità non ha, quindi non mostra nulla. La geometria appartiene all’unità in cui è stata importata.} other {# pezzi indicano geometria che questa unità non ha, quindi non mostrano nulla. La geometria appartiene all’unità in cui è stata importata.}}"
+
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
 
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -8453,6 +8469,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"
@@ -8543,6 +8560,10 @@ msgstr "{victim} distrutto da {killer} ({owner})"
 #, fuzzy
 msgid "{victim} destroyed by {owner}"
 msgstr "{victim} distrutto da {owner}"
+
+#: src/hub/maps/pictureSweep.ts
+msgid "{wantedCount, plural, one {{sendingCount} of the # map picture the hub is missing fits in this hour's allowance.} other {{sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.}}"
+msgstr ""
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -12810,6 +12831,10 @@ msgstr "Posiziona anche le texture"
 #, fuzzy
 msgid "Also play the engine's own explosion"
 msgstr "Riproduci anche l’esplosione del motore"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -19763,6 +19788,10 @@ msgstr "Connessione… ({phaseName})"
 #, fuzzy
 msgid "Connection"
 msgstr "Connessione"
+
+#: src/multiplayer/store.tsx
+msgid "Connection lost"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -27708,6 +27737,11 @@ msgstr "Spazio sotto lo scafo"
 msgid "garrison"
 msgstr "guarnigione"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "gigante gassoso"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -30781,6 +30815,10 @@ msgstr "Problemi trovati durante la compilazione della missione, con una correzi
 #, fuzzy
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "Aggiunge una regola di Windows Defender Firewall per programma, che consente le connessioni in ingresso a quel programma e nient’altro. Windows ti chiede una volta di confermare come amministratore, e coilbox non cambia nulla se rifiuti."
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
 
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
@@ -33926,6 +33964,10 @@ msgstr "Mappa non installata. Fai clic per scaricarla."
 msgid "Map of {mapName}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
+msgstr ""
+
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
@@ -36663,6 +36705,10 @@ msgstr "Nuova unità"
 #, fuzzy
 msgid "New variable"
 msgstr "Nuova variabile"
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -46639,6 +46685,10 @@ msgstr "sostituito da {replacement}"
 msgid "replaced by {replacement} in {version}"
 msgstr "sostituito da {replacement} in {version}"
 
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
+
 #: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Replaces a group's orders and puts it in motion on the new ones."
@@ -47180,6 +47230,10 @@ msgstr "Battaglia con restrizioni"
 msgid "Restricted battle — {summary}"
 msgstr "Battaglia con restrizioni: {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -47427,11 +47481,6 @@ msgstr "Anello"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Chiama chi non è pronto"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "gigante gassoso con anelli"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
@@ -52356,6 +52405,10 @@ msgstr ""
 msgid "Start anyway"
 msgstr "Avvia comunque"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/mapTools.tsx
@@ -52943,6 +52996,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "Ferma e torna alla posa costruita"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"
@@ -54410,6 +54467,10 @@ msgstr "La battaglia non c’è più"
 #, fuzzy
 msgid "The battle is still open"
 msgstr "La battaglia è ancora aperta"
+
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
 
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
@@ -56376,6 +56437,10 @@ msgstr "Impossibile leggere la mappa, quindi non si possono posizionare le sue p
 msgid "The map could not be read."
 msgstr ""
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
+msgstr ""
+
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
@@ -57112,6 +57177,10 @@ msgstr "La provincia {who} non può essere raggiunta dal resto della mappa. È c
 #, fuzzy
 msgid "The province {who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in {MANIFEST_FILE}, or paint it so it touches a neighbour."
 msgstr "La provincia {who} non può essere raggiunta dal resto della mappa. Nulla la tocca. Aggiungi un passaggio o una strada in {MANIFEST_FILE}, o dipingila in modo che tocchi una vicina."
+
+#: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -58811,6 +58880,10 @@ msgstr "Questo componente composto non è nella libreria dei componenti composti
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "Questo componente composto è stato creato da una versione più recente di coilbox."
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
@@ -60401,6 +60474,10 @@ msgstr ""
 #, fuzzy
 msgid "this warpath"
 msgstr "questa spedizione del Sentiero di guerra"
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy

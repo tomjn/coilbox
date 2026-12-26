@@ -472,6 +472,8 @@ async fn fetch_image(url: &str, reencode: bool) -> Fetched {
     let client = match coilbox_http::builder()
         .connect_timeout(IMAGE_CONNECT_TIMEOUT)
         .read_timeout(IMAGE_READ_TIMEOUT)
+        // Holds for every redirect too.
+        .https_only(true)
         .build()
     {
         Ok(client) => client,
@@ -553,6 +555,26 @@ pub fn branding_image_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The client applies the same rule to the address a redirect names.
+    #[test]
+    fn a_picture_is_fetched_over_https_only() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        std::thread::spawn(move || {
+            use std::io::{Read as _, Write as _};
+            let (mut stream, _) = listener.accept().expect("a client");
+            let _ = stream.read(&mut [0; 1024]);
+            let _ = stream.write_all(
+                b"HTTP/1.1 200 OK\r\nContent-Type: image/png\r\nContent-Length: 3\r\n\r\nfoo",
+            );
+        });
+        let url = format!("http://127.0.0.1:{port}/a.png");
+        assert_eq!(
+            tauri::async_runtime::block_on(fetch_image(&url, false)),
+            Fetched::Unreachable
+        );
+    }
 
     #[test]
     fn base64_matches_known_vectors() {

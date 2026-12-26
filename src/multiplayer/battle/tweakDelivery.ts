@@ -178,7 +178,9 @@ export type SlotState =
   | "confirming"
   | "confirmed"
   | "failed"
-  | "skipped";
+  | "skipped"
+  /** Left to a newer change of the same option. */
+  | "replaced";
 
 export interface SlotProgress {
   slot: TweakSlot;
@@ -231,6 +233,42 @@ export interface DeliveryIo {
   report(progress: DeliveryProgress): void;
   /** True once the caller has asked the run to stop. */
   cancelled(): boolean;
+  /** A newer value somebody here asked for since this run was asked for, and
+   *  whether it has been sent. Null while this run's is the newest. */
+  newer(tagKey: string): { value: string; sent: boolean } | null;
+  /** True while the answer to an earlier change of this option is still to come,
+   *  so what the battle holds now is not what it is about to hold. */
+  settling(tagKey: string): boolean;
+}
+
+/** When the next command may go, shared by the runs that send to one battle. */
+export interface Pace {
+  readyAt: number;
+}
+
+/** The progress of a set that is waiting for its turn. */
+export const waitingProgress = (slots: TweakSlot[]): DeliveryProgress =>
+  snapshot(
+    slots.map((slot) => ({ slot, state: "waiting" })),
+    false,
+    null,
+  );
+
+/** The result of a set that holds an option that cannot be sent, or null when
+ *  all of it can. None of such a set is sent. */
+export function refusedProgress(slots: TweakSlot[]): DeliveryProgress | null {
+  const refusals = slots.map((s) => optionTagRefusal(s.tagKey, s.value));
+  if (refusals.every((reason) => reason === null)) return null;
+  return snapshot(
+    slots.map((slot, i): SlotProgress => {
+      const reason = refusals[i];
+      return reason === null
+        ? { slot, state: "skipped" }
+        : { slot, state: "failed", reason };
+    }),
+    true,
+    refusals.findIndex((reason) => reason !== null),
+  );
 }
 
 const snapshot = (
@@ -256,23 +294,13 @@ const snapshot = (
 export async function runDelivery(
   slots: TweakSlot[],
   io: DeliveryIo,
-  { viaAutohost }: { viaAutohost: boolean },
+  { viaAutohost, pace = { readyAt: 0 } }: { viaAutohost: boolean; pace?: Pace },
 ): Promise<DeliveryProgress> {
   // Checked here because `!bSet` is only chat to the Rust side, which cannot tell
   // an option from something a player typed. All of it before any of it, since a
   // run stopped half way is the outcome this function exists to avoid.
-  const refusals = slots.map((s) => optionTagRefusal(s.tagKey, s.value));
-  if (refusals.some((reason) => reason !== null)) {
-    const refused = snapshot(
-      slots.map((slot, i): SlotProgress => {
-        const reason = refusals[i];
-        return reason === null
-          ? { slot, state: "skipped" }
-          : { slot, state: "failed", reason };
-      }),
-      true,
-      refusals.findIndex((reason) => reason !== null),
-    );
+  const refused = refusedProgress(slots);
+  if (refused) {
     io.report(refused);
     return refused;
   }
@@ -309,7 +337,8 @@ export async function runDelivery(
     stoppedAt = index;
   };
 
-  for (let i = 0; i < slots.length; i += 1) {
+  let i = 0;
+  while (i < slots.length) {
     const slot = slots[i];
 
     if (io.cancelled()) {
@@ -318,16 +347,39 @@ export async function runDelivery(
       break;
     }
 
+    if (io.newer(slot.tagKey)) {
+      progress[i] = { ...progress[i], state: "replaced" };
+      report();
+      i += 1;
+      continue;
+    }
+
+    if (io.settling(slot.tagKey)) {
+      await io.sleep(CONFIRM_POLL_MS);
+      continue;
+    }
+
     // Nothing to do, nothing to wait for, and nothing charged against any
     // flood limit. See this file's own note on why a re-send would hang.
     if (io.confirmed(slot.tagKey) === slot.value) {
       progress[i] = { ...progress[i], state: "already-set" };
       report();
+      i += 1;
+      continue;
+    }
+
+    // Pace the send. Waiting for the last echo has already spent real time out of
+    // the same sliding window the byte rate is measured over, so only the
+    // remainder is owed. Everything above is asked again after the wait.
+    const owed = pace.readyAt - io.now();
+    if (owed > 0) {
+      await io.sleep(owed);
       continue;
     }
 
     const seenBefore = io.serverMessageCount();
     const sentAt = io.now();
+    pace.readyAt = sentAt + slotGapMs(slot.bytes, viaAutohost);
     const said = () => ({
       server: io.serverMessagesSince(seenBefore),
       host: io.hostSaidSince(sentAt),
@@ -360,6 +412,9 @@ export async function runDelivery(
         landed = true;
         break;
       }
+      const newer = io.newer(slot.tagKey);
+      // Changed by hand since, and that answer is in.
+      if (newer?.sent && io.confirmed(slot.tagKey) === newer.value) break;
       if (!viaAutohost) continue;
       const now = voteStateOf(io.hostSaidSince(sentAt), isVote);
       if (now === vote) continue;
@@ -369,6 +424,14 @@ export async function runDelivery(
         deadline = Math.max(deadline, io.now() + VOTE_WAIT_MS);
       if (vote === "passed") deadline = Math.max(deadline, io.now() + timeout);
       if (vote === "failed") break;
+    }
+
+    // A newer change makes this one's fate no reason to stop.
+    if (!landed && io.newer(slot.tagKey)) {
+      progress[i] = { ...progress[i], state: "replaced" };
+      report();
+      i += 1;
+      continue;
     }
 
     if (!landed) {
@@ -396,14 +459,7 @@ export async function runDelivery(
 
     progress[i] = { ...progress[i], state: "confirmed" };
     report();
-
-    // Pace the next send. Waiting for the echo has already spent real time out
-    // of the same sliding window the byte rate is measured over, so only the
-    // remainder is owed.
-    if (i < slots.length - 1) {
-      const owed = slotGapMs(slot.bytes, viaAutohost) - (io.now() - startedAt);
-      if (owed > 0) await io.sleep(owed);
-    }
+    i += 1;
   }
 
   const final = snapshot(progress, true, stoppedAt);
@@ -421,6 +477,11 @@ export function deliverySummary(progress: DeliveryProgress): string {
   ).length;
   const failed = progress.slots.some((s) => s.state === "failed");
   const skipped = progress.slots.filter((s) => s.state === "skipped").length;
+  if (
+    progress.slots.length > 0 &&
+    progress.slots.every((s) => s.state === "replaced")
+  )
+    return t`Newer changes replaced all of these.`;
   if (!failed && skipped === 0) {
     return landed === 0
       ? t`Nothing to send: this battle already holds every slot.`

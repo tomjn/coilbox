@@ -1690,7 +1690,12 @@ export const mpBuildBattleConfig = defineCommand<
  * the same battle (issue #2099).
  */
 export const mpBuildHostConfig = defineCommand<
-  { serverKey: string },
+  {
+    serverKey: string;
+    /** Whether the battle is in a direct room, where the config carries each
+     *  player's script password. */
+    direct: boolean;
+  },
   { config: BattleConfig; relayed: boolean }
 >("coilbox-multiplayer", "mp_build_host_config");
 

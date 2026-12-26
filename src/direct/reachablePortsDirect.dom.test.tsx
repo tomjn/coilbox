@@ -87,7 +87,7 @@ afterEach(cleanup);
  *  asked about here. */
 function show(given: DirectReachability) {
   report.current = given;
-  render(<ReachablePorts ports={[]} help="Opens the ports" />);
+  render(<ReachablePorts form="form" ports={[]} help="Opens the ports" />);
   fireEvent.click(screen.getByRole("checkbox"));
 }
 
@@ -212,7 +212,9 @@ describe("the reachability panel for a host on a cloud instance", () => {
 describe("the reachability panel that always checks", () => {
   it("shows the answer with no checkbox to tick", () => {
     report.current = REFUSED;
-    render(<ReachablePorts ports={[]} help="Opens the ports" always />);
+    render(
+      <ReachablePorts form="form" ports={[]} help="Opens the ports" always />,
+    );
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(document.body.textContent).toContain(
       "TCP 8200 and UDP 8452 aren't open",
@@ -226,6 +228,7 @@ describe("the reachability panel that always checks", () => {
     report.current = REFUSED;
     render(
       <ReachablePorts
+        form="form"
         ports={[]}
         help="Opens the ports"
         always
@@ -249,6 +252,7 @@ describe("the reachability panel that always checks", () => {
     const checking = vi.fn();
     render(
       <ReachablePorts
+        form="form"
         ports={[]}
         help="Opens the ports"
         always
@@ -266,6 +270,7 @@ describe("the reachability panel that always checks", () => {
     const checking = vi.fn();
     render(
       <ReachablePorts
+        form="form"
         ports={[]}
         help="Opens the ports"
         always

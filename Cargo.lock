@@ -6680,6 +6680,7 @@ dependencies = [
  "coilbox-bos2lua",
  "coilbox-gamebackup",
  "coilbox-portable",
+ "coilbox-proc",
  "coilbox-s3o",
  "coilbox-springlua",
  "coilbox-texture",

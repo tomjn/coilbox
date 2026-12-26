@@ -1331,3 +1331,26 @@ describe("the mission's status (issue #6214)", () => {
     ).toBeTruthy();
   });
 });
+
+describe("the panorama's file dialog", () => {
+  it("offers only pictures the import can read (issue #6774)", async () => {
+    openDrawer(mission(), async () => {});
+    open.mockClear();
+    open.mockResolvedValueOnce("/clips/shore.mp4");
+    await pickMedia("Panorama", "Choose image or video");
+
+    const [options] = open.mock.calls[0] as unknown as [
+      { filters: { extensions: string[] }[] },
+    ];
+    expect(options.filters[0].extensions).toEqual([
+      "png",
+      "jpg",
+      "jpeg",
+      "bmp",
+      "mp4",
+      "webm",
+      "mov",
+      "ogv",
+    ]);
+  });
+});

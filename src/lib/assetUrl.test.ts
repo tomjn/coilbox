@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assetUrl,
   campaignMediaUrl,
+  imageRefUrl,
   isLocalRef,
   markdownFilePath,
   mediaKind,
@@ -127,5 +128,18 @@ describe("mediaKind", () => {
     expect(mediaKind("song.mp3#x")).toBe("audio");
     expect(mediaKind("art.png")).toBe("image");
     expect(mediaKind("no-extension")).toBe("image");
+  });
+});
+
+describe("imageRefUrl", () => {
+  it("still shows a WebP that a campaign already has (issue #6774)", () => {
+    expect(imageRefUrl("c1", { kind: "file", file: "old.webp" })).toContain(
+      "old.webp",
+    );
+    expect(
+      imageRefUrl("c1", { kind: "local", path: "images/old.webp" }),
+    ).toContain("old.webp");
+    const dataUri = "data:image/webp;base64,AAAA";
+    expect(imageRefUrl("c1", { kind: "data", dataUri })).toBe(dataUri);
   });
 });

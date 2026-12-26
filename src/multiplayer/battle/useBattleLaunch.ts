@@ -201,7 +201,10 @@ export function useBattleLaunch(
         // the battle they opened.
         let relayed = false;
         if (host) {
-          const built = await mpBuildHostConfig({ serverKey });
+          const built = await mpBuildHostConfig({
+            serverKey,
+            direct: directRoom,
+          });
           config = built.config;
           relayed = built.relayed;
         } else {

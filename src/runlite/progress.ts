@@ -347,3 +347,15 @@ export function deepestColumn(run: RogueliteRun): number {
   }
   return deepest;
 }
+
+/**
+ * How far across its map a run has got, and how far the warlord is. A side trip
+ * can lie further from the start than the warlord, so it counts in neither.
+ */
+export function runDepth(run: RogueliteRun): { reached: number; of: number } {
+  const goal =
+    run.nodes.find((n) => n.type === "boss")?.col ??
+    Math.max(...run.nodes.map((n) => n.col));
+  const of = Math.max(goal, 1);
+  return { reached: Math.min(deepestColumn(run), of), of };
+}

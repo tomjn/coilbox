@@ -78,8 +78,7 @@ fn encode_asset(
     source_archive: &str,
 ) -> Result<MapOverlayAsset, MapOverlaySkip> {
     use crate::assetencode::{
-        ext_for_mime, map_source_hash, sha256_hex, EncodeError, EXTRACTED_ORIGIN,
-        HEIGHT_OVERLAY_VARIANT,
+        map_source_hash, store_asset, EncodeError, EXTRACTED_ORIGIN, HEIGHT_OVERLAY_VARIANT,
     };
 
     let (map_min, map_max) = bounds.ok_or(MapOverlaySkip::NoBounds)?;
@@ -89,13 +88,7 @@ fn encode_asset(
     })?;
     let (min_height, max_height) = window.elmos(map_min, map_max);
 
-    let hash = sha256_hex(&encoded.bytes);
-    let path = asset_dir.join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(asset_dir).map_err(|_| MapOverlaySkip::NotWritten)?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|_| MapOverlaySkip::NotWritten)?;
-    }
+    let (path, hash) = store_asset(asset_dir, &encoded).map_err(|_| MapOverlaySkip::NotWritten)?;
 
     Ok(MapOverlayAsset {
         variant: HEIGHT_OVERLAY_VARIANT.to_string(),
@@ -187,12 +180,12 @@ fn window_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
 
 /// Cache file for a height picture's grid and bounds. Not a picture, so the
 /// sweep leaves it alone, like the window.
-fn meta_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
+pub(crate) fn meta_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
     Some(cached::height_meta_file(cache_dir?, key?))
 }
 
 /// Best effort: an unwritable cache dir costs a re-read next time.
-fn write_meta(file: Option<&Path>, meta: &CachedMeta) {
+pub(crate) fn write_meta(file: Option<&Path>, meta: &CachedMeta) {
     let Some(file) = file else { return };
     if let Some(dir) = file.parent() {
         let _ = std::fs::create_dir_all(dir);
@@ -235,10 +228,7 @@ fn cached_picture(
     let (bytes, window) = compute()?;
     let mut on_disk = None;
     if let Some(picture) = picture_at.as_deref() {
-        if let Some(dir) = picture.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        if std::fs::write(picture, &bytes).is_ok() {
+        if coilbox_thumb_cache::write_whole(picture, &bytes).is_ok() {
             on_disk = Some(picture.to_path_buf());
         }
     }
@@ -280,7 +270,7 @@ pub fn render(
 
 /// [`render`] against a library that is already loaded, which is the seam the
 /// tests use to count what a hit asks unitsync for.
-fn render_with(
+pub(crate) fn render_with(
     us: &Unitsync,
     map_name: &str,
     cache_dir: Option<&Path>,

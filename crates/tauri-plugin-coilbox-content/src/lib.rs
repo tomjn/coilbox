@@ -1357,17 +1357,16 @@ async fn content_open_path(path: String) -> CliResult {
     if !Path::new(&path).exists() {
         return CliResult::err(format!("path does not exist: {path}"));
     }
-    let program = if cfg!(target_os = "macos") {
-        "open"
-    } else if cfg!(target_os = "windows") {
-        "explorer"
-    } else {
-        "xdg-open"
-    };
-    match std::process::Command::new(program).arg(&path).spawn() {
+    match open_command(&path).spawn() {
         Ok(_) => CliResult::ok(json!({})),
         Err(e) => CliResult::err(format!("failed to open {path}: {e}")),
     }
+}
+
+fn open_command(path: &str) -> std::process::Command {
+    let mut open = coilbox_proc::system_opener();
+    open.arg(path);
+    open
 }
 
 /// `content_export_challenge`, write a caller-serialized challenge container
@@ -1592,6 +1591,34 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The variables belong to a whole process, so the check runs in one of its
+    /// own, started with an AppImage's environment.
+    #[cfg(unix)]
+    #[test]
+    fn the_file_manager_does_not_get_the_appimages_libraries() {
+        const APPDIR: &str = "/tmp/.mount_CoilbxAb12";
+        if std::env::var_os("APPIMAGE").is_none() {
+            let out = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "tests::the_file_manager_does_not_get_the_appimages_libraries",
+                    "--exact",
+                ])
+                .env("APPIMAGE", "/opt/coilbox.AppImage")
+                .env("APPDIR", APPDIR)
+                .env("LD_LIBRARY_PATH", format!("{APPDIR}/usr/lib"))
+                .env("XDG_DATA_DIRS", format!("{APPDIR}/usr/share:/usr/share"))
+                .output()
+                .unwrap();
+            let said = String::from_utf8_lossy(&out.stdout);
+            assert!(out.status.success() && said.contains("1 passed"), "{said}");
+            return;
+        }
+        let command = open_command("/home/al/.spring");
+        let given = |key: &str| command.get_envs().find(|(k, _)| *k == key).map(|(_, v)| v);
+        assert_eq!(given("LD_LIBRARY_PATH"), Some(None));
+        assert_eq!(given("XDG_DATA_DIRS"), Some(Some("/usr/share".as_ref())));
+    }
 
     #[test]
     fn resolve_stored_passes_absolute_through() {

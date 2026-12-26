@@ -474,7 +474,9 @@ function settleExtras(
       return;
     case "wait":
       // A replay the hub never listed, or nobody signed in, for that long.
-      if (expired) dropQueuedExtras(item.gameId);
+      if (expired && context.account !== "unknown") {
+        dropQueuedExtras(item.gameId);
+      }
       return;
     case "later":
       if (expired) {

@@ -48,6 +48,7 @@ import {
   redoEdit,
   undoEdit,
 } from "@/lib/scenarioEditing/history";
+import { useFieldText } from "@/lib/useFieldText";
 import { usePreferredTarget } from "@/play/config";
 import { useCampaigns } from "../../campaign/campaigns";
 import { scenarioIsAttached } from "../../campaign/missionScenario";
@@ -113,6 +114,16 @@ import { VarPanel } from "./components/VarPanel";
 const BACK = "/scenario-builder";
 
 /**
+ * The editor, started afresh for each scenario. Going from one to another keeps
+ * the route's component, and a save still running for the first would otherwise
+ * finish in the editor of the second and put the first back on screen.
+ */
+export default function ScenarioEditPage() {
+  const { id } = useParams();
+  return <ScenarioEditor key={id} id={id} />;
+}
+
+/**
  * Editor for one scenario. The document's name and description, the skirmish
  * setup it is played on, and the map it is authored on as a 3D scene. The
  * placement modes and panels that hang off that scene arrive in #757 onwards.
@@ -123,9 +134,8 @@ const BACK = "/scenario-builder";
  * is written depends on where it came from: coilbox's store for a local
  * scenario, the game's own `missions/<folder>/` for one of a game's missions.
  */
-export default function ScenarioEditPage() {
+function ScenarioEditor({ id }: { id: string | undefined }) {
   const { t, i18n } = useLingui();
-  const { id } = useParams();
   const { scenarios, loading } = useScenarios();
   const drawer = useDrawer();
   const navigate = useNavigate();
@@ -147,7 +157,6 @@ export default function ScenarioEditPage() {
   // nowhere for those saves to go (issue #786).
   const stored = loaded && isEditable(loaded) ? loaded.scenario : undefined;
   const [scenario, setScenario] = useState<Scenario | null>(null);
-  const [loadedId, setLoadedId] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   // Where the saver's last write got to (issue #2270). The editor has no save
   // button, so this is the only way an author can tell a write that landed
@@ -290,16 +299,13 @@ export default function ScenarioEditPage() {
   const triggerPanelRef = useRef<TriggerPanelHandle>(null);
   const mapSceneRef = useRef<ScenarioMapSceneHandle>(null);
 
-  // Seed the editable copy once this id's document is available, and re-seed if
-  // the route id changes under the same component instance.
+  // Take the document from the list until the first edit made here. An author who
+  // leaves and comes straight back can arrive before the save they left running
+  // has landed, and the list has the older document until it does.
+  const edited = useRef(false);
   useEffect(() => {
-    if (stored && loadedId !== stored.id) {
-      setScenario(stored);
-      setLoadedId(stored.id);
-      setHistory(emptyHistory);
-      historyRef.current = emptyHistory;
-    }
-  }, [stored, loadedId]);
+    if (stored && !edited.current) setScenario(stored);
+  }, [stored]);
 
   // One queue for the whole editing session, so writes land in the order they
   // were asked for and only the newest one is shown. See `saving.ts`.
@@ -326,6 +332,7 @@ export default function ScenarioEditPage() {
    *  including a step through the history: undoing is an edit like any other,
    *  because there is no save button to defer it to. */
   const persist = useCallback((next: Scenario) => {
+    edited.current = true;
     scenarioRef.current = next;
     setScenario(next);
     saver.current?.save(next);
@@ -737,28 +744,10 @@ export default function ScenarioEditPage() {
         {error && <ErrorBanner message={error} />}
 
         <header className="flex flex-col gap-3">
-          <Input
-            aria-label={t`Scenario name`}
-            value={scenario.name}
-            onChange={(e) => {
-              setScenario((s) => (s ? { ...s, name: e.target.value } : s));
-              setSave({ kind: "unsaved" });
-            }}
-            onBlur={() => apply(scenario)}
-            className="text-base font-semibold"
-          />
-          <Textarea
-            aria-label={t`Scenario description`}
-            value={scenario.description}
-            placeholder={t`Description`}
-            className="min-h-16"
-            onChange={(e) => {
-              setScenario((s) =>
-                s ? { ...s, description: e.target.value } : s,
-              );
-              setSave({ kind: "unsaved" });
-            }}
-            onBlur={() => apply(scenario)}
+          <ScenarioText
+            scenario={scenario}
+            onCommit={(patch) => apply((doc) => ({ ...doc, ...patch }))}
+            onTyping={() => setSave({ kind: "unsaved" })}
           />
           <ReleaseField
             release={scenario.release}
@@ -858,7 +847,7 @@ export default function ScenarioEditPage() {
         />
         <DialoguePanel
           scenario={scenario}
-          onChange={(next) => apply(next)}
+          onChange={(edit) => apply(edit)}
           onUndo={undo}
           issues={missionIssues}
         />
@@ -892,6 +881,50 @@ export default function ScenarioEditPage() {
         />
       </div>
     </UnitGameProvider>
+  );
+}
+
+/**
+ * The scenario's name and description. The words are held here while they are
+ * typed and become one edit when the box is left (issue #6775).
+ */
+function ScenarioText({
+  scenario,
+  onCommit,
+  onTyping,
+}: {
+  scenario: Scenario;
+  onCommit: (patch: Partial<Pick<Scenario, "name" | "description">>) => void;
+  onTyping: () => void;
+}) {
+  const { t } = useLingui();
+  const [name, setName] = useFieldText(scenario.name);
+  const [description, setDescription] = useFieldText(scenario.description);
+
+  return (
+    <>
+      <Input
+        aria-label={t`Scenario name`}
+        value={name}
+        onChange={(e) => {
+          setName(e.target.value);
+          onTyping();
+        }}
+        onBlur={() => onCommit({ name })}
+        className="text-base font-semibold"
+      />
+      <Textarea
+        aria-label={t`Scenario description`}
+        value={description}
+        placeholder={t`Description`}
+        className="min-h-16"
+        onChange={(e) => {
+          setDescription(e.target.value);
+          onTyping();
+        }}
+        onBlur={() => onCommit({ description })}
+      />
+    </>
   );
 }
 

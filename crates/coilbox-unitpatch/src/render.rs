@@ -118,8 +118,10 @@ fn string_literal(text: &str, quote: Quote) -> String {
             let equals = "=".repeat(level);
             let close = format!("]{equals}]");
             // Lua drops a newline straight after the opening bracket, and the
-            // closing bracket would end the string early.
-            if text.contains(&close) || text.starts_with('\n') || text.starts_with('\r') {
+            // first closing bracket ends the string, which can start inside a
+            // text that ends in `]`.
+            let ends_early = format!("{text}{close}").find(&close) != Some(text.len());
+            if ends_early || text.starts_with('\n') || text.starts_with('\r') {
                 quoted(text, '"')
             } else {
                 format!("[{equals}[{text}{close}")
@@ -198,6 +200,12 @@ mod tests {
         let awkward = Value::String("a]]b".into());
         assert_eq!(literal(&awkward, Quote::Long(0)), "\"a]]b\"");
         assert_eq!(literal(&awkward, Quote::Long(1)), "[=[a]]b]=]");
+        let bracket = Value::String("Dragonfly [II]".into());
+        assert_eq!(literal(&bracket, Quote::Long(0)), "\"Dragonfly [II]\"");
+        assert_eq!(literal(&bracket, Quote::Long(1)), "[=[Dragonfly [II]]=]");
+        let level = Value::String("a]=".into());
+        assert_eq!(literal(&level, Quote::Long(0)), "[[a]=]]");
+        assert_eq!(literal(&level, Quote::Long(1)), "\"a]=\"");
     }
 
     #[test]

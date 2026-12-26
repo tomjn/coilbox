@@ -335,7 +335,7 @@ local TRIGGER_LATCHED_PREFIX = "coilbox_mission_trigger_latched_"
 -- or a clock the runtime holds in its own variables and the engine holds no copy
 -- of, so there is nothing to read it back from.
 local NOT_KEPT = "which units are in a group and what a group was ordered to do, "
-	.. "which reveals are lit, how long a zone has been held, how many units a team has "
+	.. "how long a zone has been held, how many units a team has "
 	.. "built or captured since the mission began, which units have been attacked, "
 	.. "what a player has selected or ordered, and which held lines of dialogue are on screen"
 
@@ -1021,6 +1021,9 @@ if gadgetHandler:IsSyncedCode() then
 				Spring.DestroyUnit(unitID, false, true)
 				placing = false
 			end,
+			keep = function(unitID)
+				invulnerable[unitID] = true
+			end,
 			def = GAMEOVER.inertDef,
 		})
 		published.reveal = reveal
@@ -1118,8 +1121,8 @@ if gadgetHandler:IsSyncedCode() then
 			log("warning", string.format(
 				"mission %s was reloaded into a running game at frame %d. Kept: actors, "
 					.. "invulnerable units, anchors, variables, objectives, which triggers have fired, "
-					.. "which latched conditions have held, what teams are paid and what has been "
-					.. "unlocked. Not kept: %s",
+					.. "which latched conditions have held, what teams are paid, what has been "
+					.. "unlocked, which build icons are greyed and which areas are revealed. Not kept: %s",
 				MISSION_ID, Spring.GetGameFrame(), NOT_KEPT))
 		end
 

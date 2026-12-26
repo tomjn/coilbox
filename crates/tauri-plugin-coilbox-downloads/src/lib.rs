@@ -190,12 +190,33 @@ fn cancel_slots(op_id: &Option<String>) -> (Arc<AtomicBool>, Arc<Mutex<Option<Ch
 /// shared, matching the existing per-call `reqwest::get` usage. The evolutionrts
 /// mirror refuses archive requests that carry no `User-Agent`.
 fn timed_client() -> Result<reqwest::Client, String> {
+    timed_builder().build().map_err(|e| e.to_string())
+}
+
+/// [`timed_client`] that refuses any address that is not https, a redirect's
+/// included. Not the default, because the hakora map mirror is http only.
+fn https_client() -> Result<reqwest::Client, String> {
+    timed_builder()
+        .https_only(true)
+        .build()
+        .map_err(|e| e.to_string())
+}
+
+fn timed_builder() -> reqwest::ClientBuilder {
     coilbox_http::builder()
         .user_agent("coilbox")
         .connect_timeout(DL_CONNECT_LIMIT)
         .read_timeout(DL_IDLE_LIMIT)
-        .build()
-        .map_err(|e| e.to_string())
+}
+
+/// Whether [`https_client`] refused an address. reqwest names the address it
+/// refused in the error.
+fn refused_as_insecure(error: &reqwest::Error) -> bool {
+    error.url().is_some_and(|url| url.scheme() != "https")
+}
+
+fn fetch_https_only() -> UiError {
+    UiError::new(codes::FETCH_HTTPS_ONLY, "Import URLs must be https.")
 }
 
 /// Fetch a gzipped rapid index over HTTPS and inflate it to text.
@@ -1105,19 +1126,17 @@ async fn dl_fetch_text(url: String) -> CliResult {
     }
     // Defence in depth: the frontend parser already enforced https.
     if !url.starts_with("https://") {
-        return CliResult::err(UiError::new(
-            codes::FETCH_HTTPS_ONLY,
-            "Import URLs must be https.",
-        ));
+        return CliResult::err(fetch_https_only());
     }
 
-    let client = match timed_client() {
+    let client = match https_client() {
         Ok(c) => c,
         Err(e) => return CliResult::err(e),
     };
     let resp = match client.get(url).send().await {
         Ok(r) => r,
         Err(e) if e.is_timeout() => return CliResult::err(fetch_timeout()),
+        Err(e) if refused_as_insecure(&e) => return CliResult::err(fetch_https_only()),
         Err(_) => {
             return CliResult::err(UiError::new(
                 codes::FETCH_UNREACHABLE,
@@ -2513,6 +2532,32 @@ mod tests {
         assert_eq!(error.fallback, "Import URLs must be https.");
     }
 
+    /// The client applies the same rule to the address a redirect names.
+    #[test]
+    fn an_import_is_fetched_over_https_only() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        listener.set_nonblocking(true).expect("nonblocking");
+        let port = listener.local_addr().expect("addr").port();
+        let client = https_client().expect("a client");
+        let url = format!("http://127.0.0.1:{port}/");
+        let error = tauri::async_runtime::block_on(async { client.get(url).send().await })
+            .expect_err("an http address is refused");
+        assert!(refused_as_insecure(&error), "{error:?}");
+        assert!(listener.accept().is_err(), "nothing was sent to it");
+    }
+
+    #[test]
+    fn a_failure_on_an_https_address_is_not_called_insecure() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        drop(listener);
+        let client = https_client().expect("a client");
+        let url = format!("https://127.0.0.1:{port}/");
+        let error = tauri::async_runtime::block_on(async { client.get(url).send().await })
+            .expect_err("nothing listens there");
+        assert!(!refused_as_insecure(&error), "{error:?}");
+    }
+
     #[test]
     fn cancel_registers_signals_and_unregisters() {
         let op = "dl-test-op-1";
@@ -3128,13 +3173,14 @@ mod download_to_tests {
                 if !ours {
                     continue;
                 }
+                // Before the answer, so a finished download has been counted.
+                counted.fetch_add(1, Ordering::SeqCst);
                 let header = format!(
                     "HTTP/1.1 200 OK\r\nContent-Length: {total}\r\nConnection: close\r\n\r\n"
                 );
                 let _ = sock.write_all(header.as_bytes());
                 let _ = sock.write_all(&vec![b'a'; sent]);
                 let _ = sock.flush();
-                counted.fetch_add(1, Ordering::SeqCst);
                 // Dropping `sock` here closes the connection with `total - sent`
                 // bytes still outstanding against the declared length.
                 return;
@@ -3266,6 +3312,8 @@ mod hash_check_tests {
                 if !ours {
                     continue;
                 }
+                // Before the answer, so a finished download has been counted.
+                counted.fetch_add(1, Ordering::SeqCst);
                 let header = format!(
                     "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
                     BODY.len()
@@ -3273,7 +3321,6 @@ mod hash_check_tests {
                 let _ = sock.write_all(header.as_bytes());
                 let _ = sock.write_all(BODY);
                 let _ = sock.flush();
-                counted.fetch_add(1, Ordering::SeqCst);
             }
         });
         (format!("http://127.0.0.1:{port}/game.sdz"), served)

@@ -1276,3 +1276,104 @@ async fn asking_where_a_match_is_goes_out_as_one_line() {
     }
     panic!("the request never went out");
 }
+
+// -------------------------------------------------------------------------
+// What the protocol console shows.
+// -------------------------------------------------------------------------
+
+/// Waits for a console line with this command, and returns what it shows.
+async fn console_line(client: &Client, command: &str) -> String {
+    let deadline = std::time::Instant::now() + PATIENCE;
+    while std::time::Instant::now() < deadline {
+        let shown = client.events().into_iter().find_map(|event| {
+            let line = event["line"].as_str()?;
+            let (name, _) = line::split_line(line)?;
+            (event["kind"] == "console" && name == command).then(|| line.to_owned())
+        });
+        if let Some(line) = shown {
+            return line;
+        }
+        tokio::time::sleep(Duration::from_millis(2)).await;
+    }
+    panic!("the console never showed a {command} line");
+}
+
+#[tokio::test]
+async fn the_console_shows_a_login_without_its_hash() {
+    let answer = r#"LoginResponse {"ResultCode":0,"Name":"someone","SessionToken":"made-up"}"#;
+    let (port, heard) = greet_and_answer(Some(answer.into())).await;
+    let client = Client::connect(port, "someone").await;
+    let sent = first_line(&heard).await;
+    let Some(ZerokMessage::Login(login)) = line::parse_line(&sent) else {
+        panic!("the client answered the greeting with {sent}");
+    };
+    let hash = login.password_hash.expect("the server is sent the hash");
+
+    let shown = console_line(&client, "Login").await;
+    assert_eq!(shown, sent.replace(&hash, "<redacted>"));
+    let shown = console_line(&client, "LoginResponse").await;
+    assert_eq!(shown, answer.replace("made-up", "<redacted>"));
+}
+
+#[tokio::test]
+async fn the_console_shows_a_registration_without_its_hash() {
+    let (port, heard) = greet_and_answer(None).await;
+    let client = Client::register(port, "someone", None).await;
+    let sent = first_line(&heard).await;
+    let Some(ZerokMessage::Register(register)) = line::parse_line(&sent) else {
+        panic!("the client answered the greeting with {sent}");
+    };
+    let hash = register.password_hash.expect("the server is sent the hash");
+
+    let shown = console_line(&client, "Register").await;
+    assert_eq!(shown, sent.replace(&hash, "<redacted>"));
+}
+
+#[tokio::test]
+async fn the_console_shows_rooms_and_channels_without_their_passwords() {
+    let start = r#"ConnectSpring {"Ip":"203.0.113.7","Port":8452,"ScriptPassword":"made-up"}"#;
+    let (port, _heard) = serve(vec![
+        r#"FriendList {"Friends":[]}"#.into(),
+        start.to_string(),
+    ])
+    .await;
+    let client = Client::connect(port, "someone").await;
+    let shown = console_line(&client, "ConnectSpring").await;
+    assert_eq!(shown, start.replace("made-up", "<redacted>"));
+
+    let password = Some("made-up".to_string());
+    {
+        let registry = client.registry.lock().unwrap_or_else(|e| e.into_inner());
+        let tx = &registry[&client.key].tx;
+        for action in [
+            ZerokAction::Room(zerok_room::RoomAction::Join {
+                battle: 42,
+                password: password.clone(),
+            }),
+            ZerokAction::Room(zerok_room::RoomAction::Open {
+                title: "a room".into(),
+                map: None,
+                mode: types::AutohostMode::None,
+                max_players: 4,
+                password: password.clone(),
+            }),
+            ZerokAction::Chat(zerok_chat::ChatAction::JoinChannel {
+                channel: "zk".into(),
+                password,
+            }),
+        ] {
+            tx.send(Outbound::Zerok(action))
+                .expect("the connection takes it");
+        }
+    }
+    let hidden = r#""Password":"<redacted>""#;
+    for (command, kept) in [
+        ("JoinBattle", "42"),
+        ("OpenBattle", "a room"),
+        ("JoinChannel", "zk"),
+    ] {
+        let shown = console_line(&client, command).await;
+        assert!(shown.contains(kept) && shown.contains(hidden), "{shown}");
+        assert!(!shown.contains("made-up"), "{shown}");
+    }
+}

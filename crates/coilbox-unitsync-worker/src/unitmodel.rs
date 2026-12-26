@@ -1338,10 +1338,22 @@ fn resolve_texture(
         return;
     };
     let _ = std::fs::create_dir_all(dir);
-    let payload = to_webview_format(ext, &bytes, format == "s3o");
+    let payload = to_webview_format(ext, &bytes, keeps_alpha(format));
     if std::fs::write(&dest, payload.as_deref().unwrap_or(&bytes)).is_ok() {
         tex.file = file;
     }
+}
+
+/// Whether a texture of a model in this format keeps its alpha channel when it
+/// is written again as a PNG.
+///
+/// An `.s3o` and every format read through Assimp keep the team-colour mask in
+/// the first texture's alpha, and in the second's which pixels are drawn, so
+/// dropping it paints the unit wrong. A `.3do` keeps reflectivity there, which
+/// the engine moves into the second texture's green and coilbox does not draw at
+/// all, so it goes.
+fn keeps_alpha(format: &str) -> bool {
+    format != "3do"
 }
 
 /// Record where `model` was written, so [`read_entry`] finds it. Skipped for a
@@ -1409,11 +1421,8 @@ fn read_cached_model(cache_dir: &Path, base: &str, object: &str) -> Option<UnitM
 /// worker's own addition: no game ships a model texture in one, but the archive
 /// preview reads build pics through here and every legacy game's are `.pcx`.
 ///
-/// `keep_alpha` is whether the model is an `.s3o`, and it decides whether the
-/// alpha channel survives. An `.s3o`'s first texture keeps the team-colour mask
-/// there, so dropping it paints the whole unit in the player's colour. A `.3do`
-/// keeps reflectivity there, which the engine moves into the second texture's
-/// green and coilbox does not draw at all, so it goes.
+/// `keep_alpha` is whether the alpha channel survives, which [`keeps_alpha`]
+/// answers for a model's format.
 ///
 /// Everything else passes through. `.dds` above all, because decoding a shared
 /// 8192 square atlas would cost 256 MiB for one texture and the webview can
@@ -1515,15 +1524,15 @@ pub(crate) fn cache_key_base(
     let stamp = crate::infocache::archive_stamp(us, archive_name)?;
     let key = cachekey::model_key(&stamp);
     if let Some(cache_dir) = cache_dir {
-        record_source(cache_dir, &key, stamp.path(), stamp.size(), stamp.mtime());
+        record_source(cache_dir, &key, &stamp);
     }
     Some(key)
 }
 
 /// Write `v<CACHE_VERSION>-<key>.source` into the cache dir: the archive path,
-/// size and mtime the key was worked out from, as JSON (issue #1921).
+/// size, mtime and entry count the key was worked out from, as JSON (issue #1921).
 ///
-/// The key is a hash, so nothing can read those three back out of a file name.
+/// The key is a hash, so nothing can read those four back out of a file name.
 /// The record lets `tauri-plugin-coilbox-unitsync`'s startup sweep
 /// (`modelcache.rs`) check them against the file system without unitsync: once
 /// the archive is deleted, or replaced by a new version, the record no longer
@@ -1532,17 +1541,22 @@ pub(crate) fn cache_key_base(
 ///
 /// Skipped when the record is already there, since every file under one key
 /// shares it.
-pub(crate) fn record_source(cache_dir: &Path, key: &str, archive: &Path, size: u64, mtime: u64) {
+pub(crate) fn record_source(cache_dir: &Path, key: &str, stamp: &cachekey::ArchiveStamp) {
     let dest = cache_dir.join(format!("v{CACHE_VERSION}-{key}.source"));
     if dest.is_file() {
         return;
     }
     // A path that is not UTF-8 cannot go into JSON, and gets no record. Its
     // files are then swept on every launch and re-extracted on demand.
-    let Some(archive) = archive.to_str() else {
+    let Some(archive) = stamp.path().to_str() else {
         return;
     };
-    let record = serde_json::json!({ "path": archive, "size": size, "mtime": mtime });
+    let record = serde_json::json!({
+        "path": archive,
+        "size": stamp.size(),
+        "mtime": stamp.mtime(),
+        "entries": stamp.entries(),
+    });
     let _ = std::fs::create_dir_all(cache_dir);
     let _ = std::fs::write(dest, record.to_string());
 }
@@ -2117,7 +2131,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("coilbox-source-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
 
-        record_source(&dir, "abcd", Path::new("/games/ba.sdz"), 42, 1700000000);
+        let stamp = cachekey::ArchiveStamp::new("/games/ba.sdz", 42, 1700000000);
+        record_source(&dir, "abcd", &stamp);
 
         let raw = std::fs::read_to_string(dir.join(format!("v{CACHE_VERSION}-abcd.source")))
             .expect("the record was written");
@@ -2125,7 +2140,18 @@ mod tests {
         assert_eq!(back["path"], "/games/ba.sdz");
         assert_eq!(back["size"], 42);
         assert_eq!(back["mtime"], 1700000000);
+        assert_eq!(back["entries"], 0);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #6837: a model read through Assimp carries its team-colour mask in
+    /// the first texture's alpha, as an `.s3o` does, and lost it.
+    #[test]
+    fn every_format_but_3do_keeps_its_texture_s_alpha() {
+        for format in ["s3o", "dae", "obj"] {
+            assert!(keeps_alpha(format), "{format}");
+        }
+        assert!(!keeps_alpha("3do"));
     }
 
     /// A transcoded texture is named for what it was written as, not what it

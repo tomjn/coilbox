@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useDrawer, useSetting } from "@picoframe/frame";
 import { ChevronLeft, ChevronRight, ImageOff, Loader2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { OptionSelect } from "@/components/OptionSelect";
 import {
@@ -39,8 +39,8 @@ import { ReachablePorts } from "../../direct/ReachablePorts";
 import {
   battlePorts,
   type DirectReachability,
-  directClosePorts,
 } from "../../direct/reachability";
+import { usePortsUntilHosted } from "../../direct/usePortsUntilHosted";
 import { VpnWarning } from "../../direct/VpnWarning";
 import { useEngineVersionCheck } from "../battle/useEngineVersionCheck";
 import { mpLeftoverRelayAgent, type mpOpenBattle } from "../bindings";
@@ -62,6 +62,7 @@ import { HostCompatChoice } from "./HostCompatChoice";
 import { battleTitleProblem, hostBattleFailure } from "./hostBattle";
 import { hostEngineVersion } from "./hostEngineVersion";
 import { LeftoverRelayAgent } from "./LeftoverRelayAgent";
+import { MaxPlayersInput } from "./MaxPlayersInput";
 import { OaMapChoice } from "./OaMapChoice";
 import { OaPorts } from "./OaPorts";
 import { leaveAndLabel } from "./oneBattle";
@@ -283,17 +284,10 @@ export function HostBattleForm({
   // whatever the host has picked so far, because it is meant to inform that
   // pick rather than react to it (issue #2798).
   const relayPing = useRelayPing(serverKey ?? null, relayAvailable);
-  // Whether the battle this form was opened for has been opened. The port the
-  // check asked for belongs to that battle. Closing the drawer unmounts the
-  // form, and a form that goes without a battle hands the port back, rather
-  // than leaving it on the router until coilbox quits.
-  const hosted = useRef(false);
-  useEffect(
-    () => () => {
-      if (!hosted.current) directClosePorts({}).catch(() => {});
-    },
-    [],
-  );
+  // The port the check asked for belongs to the battle this form opens. A form
+  // closed without one hands the port back, rather than leaving it on the
+  // router until coilbox quits.
+  const { form, holdingPorts } = usePortsUntilHosted("battle");
 
   function hostButtonLabel(): string {
     if (hosting) return t`Hosting…`;
@@ -361,22 +355,26 @@ export function HostBattleForm({
     setHosting(true);
     if (serverKey) recordHostingRoute(serverKey, null);
     try {
-      const { version } = await playOaCheck({ path: oaProgram.path });
-      await onHost({
-        battleType: 0,
-        natType: NAT_TYPE_DIRECT,
-        key: password.trim() || "*",
-        port: DEFAULT_HOST_PORT,
-        relay: false,
-        maxPlayers: Math.min(maxPlayers, OA_MAX_PLAYERS),
-        modhash: OA_HASH,
-        rank: 0,
-        maphash: OA_HASH,
-        engine: OA_ENGINE_NAME,
-        version,
-        map: oaMap || OA_UNPICKED_MAP,
-        title: oaBattleTitle(title, t`Open Annihilation battle`),
-        modname: OA_MODNAME,
+      // OA opens no port through coilbox, so this hands over none. It takes the
+      // last battle's place, as any other battle does.
+      await holdingPorts(async () => {
+        const { version } = await playOaCheck({ path: oaProgram.path });
+        await onHost({
+          battleType: 0,
+          natType: NAT_TYPE_DIRECT,
+          key: password.trim() || "*",
+          port: DEFAULT_HOST_PORT,
+          relay: false,
+          maxPlayers: Math.min(maxPlayers, OA_MAX_PLAYERS),
+          modhash: OA_HASH,
+          rank: 0,
+          maphash: OA_HASH,
+          engine: OA_ENGINE_NAME,
+          version,
+          map: oaMap || OA_UNPICKED_MAP,
+          title: oaBattleTitle(title, t`Open Annihilation battle`),
+          modname: OA_MODNAME,
+        });
       });
       setLastEngine(OA_ENGINE_CHOICE);
       setLastTitle(title);
@@ -403,26 +401,28 @@ export function HostBattleForm({
     // leaves no route behind for the next reader to believe.
     if (serverKey) recordHostingRoute(serverKey, null);
     try {
-      const version = await hostEngineVersion(target);
-      await onHost({
-        battleType: 0,
-        natType: NAT_TYPE_DIRECT,
-        key: password.trim() || "*",
-        // The port a joiner dials, which is the one the engine binds unless the
-        // router opened a different one and said so. On the relay route it is
-        // neither: the backend advertises the relay's allocated port and takes
-        // this one as where the engine listens (issue #2017).
-        port: advertisedGamePort(route, reachability, port),
-        relay: route === "relay",
-        maxPlayers,
-        modhash: compat.battleGame?.modhash ?? modhash,
-        rank: 0,
-        maphash,
-        engine: "spring",
-        version,
-        map: mapName,
-        title: title.trim() || hostedTitle(gameName),
-        modname: compat.battleGame?.name ?? gameName,
+      await holdingPorts(async () => {
+        const version = await hostEngineVersion(target);
+        await onHost({
+          battleType: 0,
+          natType: NAT_TYPE_DIRECT,
+          key: password.trim() || "*",
+          // The port a joiner dials, which is the one the engine binds unless the
+          // router opened a different one and said so. On the relay route it is
+          // neither: the backend advertises the relay's allocated port and takes
+          // this one as where the engine listens (issue #2017).
+          port: advertisedGamePort(route, reachability, port),
+          relay: route === "relay",
+          maxPlayers,
+          modhash: compat.battleGame?.modhash ?? modhash,
+          rank: 0,
+          maphash,
+          engine: "spring",
+          version,
+          map: mapName,
+          title: title.trim() || hostedTitle(gameName),
+          modname: compat.battleGame?.name ?? gameName,
+        });
       });
       // Only once the battle is actually open, so nothing downstream describes a
       // route for a battle that never happened. Read back by the battle room
@@ -436,7 +436,6 @@ export function HostBattleForm({
       setLastTitle(title);
       setLastMaxPlayers(maxPlayers);
       setLastPort(port);
-      hosted.current = true;
       drawer.close();
     } catch (err) {
       // Left open on purpose: the answer is in here, and the fields that need
@@ -640,24 +639,12 @@ export function HostBattleForm({
               <span className="font-medium">
                 <Trans>Max players</Trans>
               </span>
-              <Input
-                type="number"
-                min={2}
-                max={oaChosen ? OA_MAX_PLAYERS : 32}
+              <MaxPlayersInput
+                max={oaChosen ? OA_MAX_PLAYERS : undefined}
                 value={
                   oaChosen ? Math.min(maxPlayers, OA_MAX_PLAYERS) : maxPlayers
                 }
-                onChange={(e) =>
-                  setMaxPlayers(
-                    Math.max(
-                      2,
-                      Math.min(
-                        oaChosen ? OA_MAX_PLAYERS : 32,
-                        Number(e.target.value) || 2,
-                      ),
-                    ),
-                  )
-                }
+                onChange={setMaxPlayers}
               />
             </label>
             {!oaChosen && (
@@ -696,9 +683,10 @@ export function HostBattleForm({
           </label>
 
           {oaChosen ? (
-            <OaPorts />
+            <OaPorts form={form} />
           ) : (
             <ReachablePorts
+              form={form}
               ports={relayAlways ? null : battlePorts(port)}
               help={
                 relayAlways

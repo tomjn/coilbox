@@ -19,9 +19,11 @@ import { BUILD_SQUARE, type SnapBuilding } from "@/blueprint/footprint";
 import type { BlueprintBuilding } from "@/blueprint/model";
 import {
   addBase,
+  editBase,
   editBaseLayout,
   type LayoutEdit,
   removeBuilding,
+  setBlueprintOrdered,
 } from "@/lib/scenarioEditing/bases";
 import {
   actorHeading,
@@ -394,24 +396,33 @@ export function duplicatePlacement(
   if (buildings.length === 0) return null;
   const layout = scenario.blueprints.find((one) => one.id === base.blueprint);
   const id = crypto.randomUUID();
+  const placed = addBase(scenario, id, crypto.randomUUID(), {
+    team: base.team,
+    origin: shift(base.origin),
+    name: layout?.name,
+    designedFor: layout?.designedFor,
+    terrain: layout?.terrain,
+    buildings: buildings.map((building) => ({
+      def: building.def,
+      offset: building.offset,
+      facing: building.facing,
+      // A fresh id for any building a trigger can address, so the copy
+      // never answers to the id the original does.
+      id: building.id === undefined ? undefined : crypto.randomUUID(),
+      queue: building.queue,
+      repeat: building.repeat,
+    })),
+  });
+  const settings = {
+    ...(base.dormant !== undefined ? { dormant: base.dormant } : {}),
+    ...(base.difficulty ? { difficulty: base.difficulty } : {}),
+  };
   return {
-    scenario: addBase(scenario, id, crypto.randomUUID(), {
-      team: base.team,
-      origin: shift(base.origin),
-      name: layout?.name,
-      designedFor: layout?.designedFor,
-      terrain: layout?.terrain,
-      buildings: buildings.map((building) => ({
-        def: building.def,
-        offset: building.offset,
-        facing: building.facing,
-        // A fresh id for any building a trigger can address, so the copy
-        // never answers to the id the original does.
-        id: building.id === undefined ? undefined : crypto.randomUUID(),
-        queue: building.queue,
-        repeat: building.repeat,
-      })),
-    }),
+    scenario: setBlueprintOrdered(
+      editBase(placed, id, settings),
+      id,
+      layout?.ordered === true,
+    ),
     key: placementKey("base", id, 0),
   };
 }

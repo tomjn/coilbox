@@ -1,11 +1,12 @@
 //! Disk cache for the lazy game/map *info* blobs (sides, options, and the sync
 //! checksum). Keyed on cheap file identity (the item's own archive path + size +
 //! mtime), exactly like the minimap and game-header caches — so building a key
-//! needs only `Init`, and a cache hit skips the expensive `AddAllArchives` +
+//! needs only `Init` (and, for a loose folder, a walk of it), and a cache hit skips the expensive `AddAllArchives` +
 //! whole-archive checksum hash that dominates these calls.
 //!
 //! Only a read that answered is written, so a failure is not remembered and a
-//! retry genuinely re-runs it. `dataset::worth_caching` decides what counts.
+//! retry genuinely re-runs it. `dataset::worth_caching` and
+//! `game::worth_caching` decide what counts.
 //!
 //! Keying on the item's own archive shares the header/minimap caches' limitation:
 //! a changed *dependency* archive won't invalidate the entry (its own file

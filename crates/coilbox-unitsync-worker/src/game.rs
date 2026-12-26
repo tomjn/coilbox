@@ -172,13 +172,18 @@ pub fn render(lib: &str, game_archive: &str, cache_dir: Option<&Path>) -> GameIn
         checksum,
         errors,
     };
-    // Only cache a syncable result; leave a failed hash uncached so a retry re-runs.
     if let Some((dir, key)) = cache {
-        if out.checksum.is_some() {
+        if worth_caching(&out) {
             infocache::write(dir, key, &out);
         }
     }
     out
+}
+
+/// Whether a read is an answer, and so worth remembering. The same rule as
+/// `dataset::worth_caching`, which says why a checksum alone is not enough.
+fn worth_caching(out: &GameInfoOutput) -> bool {
+    out.checksum.is_some() && !(out.units.is_empty() && !out.errors.is_empty())
 }
 
 /// Print a game-info error envelope to stdout (used on panic).
@@ -209,18 +214,24 @@ local names = {}
 for k in pairs(ud) do names[#names + 1] = k end
 table.sort(names)
 
+-- A def's field by its lowercase name, whatever case the game wrote it in. The
+-- lowercase spelling wins when a def has both, as it does in the engine.
+local function field(t, key)
+  if type(t) ~= 'table' then return nil end
+  if t[key] ~= nil then return t[key] end
+  for k, v in pairs(t) do
+    if type(k) == 'string' and string.lower(k) == key then return v end
+  end
+  return nil
+end
+
 -- The unit a def hands its name lookup to, lowercased, or '' for the ordinary
 -- unit that names itself. Beyond All Reason's `luaui/i18nhelpers.lua` reads
 -- `units.names.<customparams.i18nfromunit>` in place of the unit's own key,
 -- which is how its commander variants borrow the name of the commander they are
 -- made from (issue #2686). `dataset.rs` reads the same field the same way.
 local function name_from(d)
-  local cp = (type(d) == 'table') and (d.customparams or d.customParams) or nil
-  if type(cp) ~= 'table' then return '' end
-  local from
-  for key, value in pairs(cp) do
-    if type(key) == 'string' and string.lower(key) == 'i18nfromunit' then from = value end
-  end
+  local from = field(field(d, 'customparams'), 'i18nfromunit')
   if type(from) ~= 'string' then return '' end
   local key = string.match(string.lower(from), '^%s*(.-)%s*$') or ''
   return (key:gsub('[\t\r\n]', ''))
@@ -229,7 +240,8 @@ end
 local lines = {}
 for _, k in ipairs(names) do
   local d = ud[k]
-  local full = (type(d) == 'table' and type(d.name) == 'string' and d.name ~= '') and d.name or k
+  local name = field(d, 'name')
+  local full = (type(name) == 'string' and name ~= '') and name or k
   full = tostring(full):gsub('[\t\r\n]', ' ')
   lines[#lines + 1] = tostring(k) .. '\t' .. full .. '\t' .. name_from(d)
 end
@@ -327,6 +339,44 @@ mod tests {
     use super::*;
     use std::collections::BTreeMap;
 
+    fn read(units: &[&str], checksum: Option<&str>, errors: &[&str]) -> GameInfoOutput {
+        GameInfoOutput {
+            unit_count: units.len() as u32,
+            units: units
+                .iter()
+                .map(|name| UnitEntry {
+                    name: name.to_string(),
+                    full_name: None,
+                })
+                .collect(),
+            checksum: checksum.map(str::to_string),
+            errors: errors.iter().map(|e| e.to_string()).collect(),
+            ..Default::default()
+        }
+    }
+
+    /// Issue #6768: unitsync gives a checksum for a game it could not load, so
+    /// the failure was kept and shown again after its cause was fixed.
+    #[test]
+    fn a_read_that_found_no_units_and_says_why_is_not_kept() {
+        let failed = read(&[], Some("deadbeef"), &["could not read this game's units"]);
+        assert!(!worth_caching(&failed));
+    }
+
+    #[test]
+    fn a_read_that_answered_is_kept() {
+        assert!(worth_caching(&read(&["armcom"], Some("deadbeef"), &[])));
+        assert!(
+            worth_caching(&read(&["armcom"], Some("deadbeef"), &["a warning"])),
+            "games report harmless diagnostics beside their units"
+        );
+        assert!(
+            worth_caching(&read(&[], Some("deadbeef"), &[])),
+            "a game that ships no units is an answer"
+        );
+        assert!(!worth_caching(&read(&["armcom"], None, &[])));
+    }
+
     /// Beyond All Reason names nothing in its unitdefs, so every row the shim
     /// returns collapses to `None` and a side's start unit had nothing to
     /// resolve against: the faction list showed `corcom` (issue #2690). The
@@ -374,6 +424,30 @@ mod tests {
         fill(&mut units, &redirects, &named);
 
         assert_eq!(units[0].full_name.as_deref(), Some("Armada Commander"));
+    }
+
+    /// Runs the shim itself over defs in an unusual case, in stock Lua 5.1. The
+    /// dataset reads the same two fields the same way (#6837).
+    #[test]
+    fn a_def_s_name_is_read_whatever_case_its_author_typed() {
+        let lua = mlua::Lua::new();
+        let raw: String = lua
+            .load(format!(
+                "VFS = {{ Include = function() return {{ unitdefs = {{\n\
+                   armcom = {{ Name = 'Commander' }},\n\
+                   armcom2 = {{ CustomParams = {{ I18nFromUnit = 'armcom' }} }},\n\
+                   armpw = {{ NAME = 'Old', name = 'Peewee' }},\n\
+                 }} }} end }}\n\
+                 __cb_chunk = function(s) return s end\n\
+                 __cb_with_logged = function(out) return out end\n\
+                 return (function()\n{UNIT_DEFS_SHIM_SCRIPT}\nend)()"
+            ))
+            .eval()
+            .expect("the shim script did not run");
+        let (units, redirects) = parse_shim_units(&raw);
+        let full: Vec<_> = units.iter().map(|u| u.full_name.as_deref()).collect();
+        assert_eq!(full, [Some("Commander"), None, Some("Peewee")]);
+        assert_eq!(redirects.get("armcom2").map(String::as_str), Some("armcom"));
     }
 
     #[test]

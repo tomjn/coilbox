@@ -7,6 +7,7 @@ import { useMapEligibility } from "@/content/mapEligibility";
 import { useWriteRootPath } from "@/downloads/config";
 import { QueueProgress } from "@/downloads/pages/components/ProgressBar";
 import { useQueuedDownload } from "@/downloads/useQueuedDownload";
+import { describeError } from "@/i18n/uiError";
 import { usePreferredTarget } from "@/play/config";
 
 /**
@@ -46,13 +47,35 @@ export function SubstitutedMapNote({
    * problem it offers no way out of. */
   onRestore: () => void | Promise<void>;
 }) {
-  if (!original) return null;
+  const { t } = useLingui();
+  // Kept here because a save that fails can already have taken `original` away.
+  const [error, setError] = useState<string | null>(null);
+
+  const restore = async () => {
+    setError(null);
+    try {
+      await onRestore();
+    } catch (e) {
+      const reason = describeError(e);
+      setError(t`The battle map could not be saved. ${reason}`);
+    }
+  };
+
   return (
-    <SubstitutedMap
-      original={original}
-      className={className}
-      onRestore={onRestore}
-    />
+    <>
+      {original && (
+        <SubstitutedMap
+          original={original}
+          className={className}
+          onRestore={restore}
+        />
+      )}
+      {error && (
+        <span className="block break-words text-[10px] text-destructive">
+          {error}
+        </span>
+      )}
+    </>
   );
 }
 
@@ -64,7 +87,7 @@ function SubstitutedMap({
 }: {
   original: string;
   className?: string;
-  onRestore: () => void | Promise<void>;
+  onRestore: () => Promise<void>;
 }) {
   const { t } = useLingui();
   const { target } = usePreferredTarget();
@@ -93,11 +116,8 @@ function SubstitutedMap({
 
   const restore = async () => {
     setRestoring(true);
-    try {
-      await onRestore();
-    } finally {
-      setRestoring(false);
-    }
+    await onRestore();
+    setRestoring(false);
   };
 
   const download = async () => {

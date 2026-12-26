@@ -1017,13 +1017,38 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
     }
     let lua_name = format!("{name}.lua");
     let features = folder_in(root, "features");
-    let lua_target = find_in(&features, &lua_name);
-    if let Some(path) = &lua_target {
-        let ours = edited.is_some_and(|d| d.file.to_lowercase() == format!("features/{lua_name}"));
-        if !ours {
-            return Err(format!("{} already exists.", path.display()));
+    // `Definition::file` always spells the folder `features`, whatever is on disk.
+    let old_file =
+        edited.map(|d| features.join(d.file.strip_prefix("features/").unwrap_or(&d.file)));
+    if let Some(d) = edited {
+        // The whole file is written anew, so another feature in it would go.
+        if let Some(other) = others.iter().find(|o| o.file == d.file) {
+            return Err(format!(
+                "{} also defines {}, so {} is not edited. Move one of them to a file of its own.",
+                d.file, other.name, d.name
+            ));
         }
     }
+    let lua_target = match (&old_file, edited) {
+        (Some(old), Some(d)) if d.name == name => old.clone(),
+        _ => {
+            let taken = |path: &PathBuf| {
+                path.file_name()
+                    .is_some_and(|n| n.to_string_lossy().to_lowercase() == lua_name)
+            };
+            let there = std::fs::read_dir(&features).into_iter().flatten().flatten();
+            if let Some(path) = there
+                .map(|e| e.path())
+                .find(|path| taken(path) && Some(path) != old_file.as_ref())
+            {
+                return Err(format!("{} already exists.", path.display()));
+            }
+            old_file
+                .clone()
+                .filter(|old| old.parent() == Some(&features) && taken(old))
+                .unwrap_or_else(|| features.join(&lua_name))
+        }
+    };
 
     let used = used_by_others(root, &others);
     let replaceable = |file: &str| edited.is_some() && !used.contains(&file.to_lowercase());
@@ -1094,15 +1119,15 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
         keys.custom.remove(BY_GAME);
     }
     writes.push(Write {
-        target: lua_target.unwrap_or_else(|| features.join(&lua_name)),
+        target: lua_target.clone(),
         bytes: lua_file(r, &object, &keys).into_bytes(),
     });
     for write in &writes {
         project_files::write(root, &write.target, &write.bytes)?;
     }
     // A rename leaves the old file behind, defining the old name.
-    if let Some(old) = edited.filter(|d| d.name != name) {
-        project_files::remove(root, &root.join(&old.file))?;
+    if let Some(old) = old_file.filter(|old| *old != lua_target) {
+        project_files::remove(root, &old)?;
     }
     Ok(name)
 }
@@ -1304,6 +1329,145 @@ mod tests {
                 ..Keys::default()
             }
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_feature_is_renamed_in_a_folder_spelled_with_a_capital() {
+        let dir = dir("capital");
+        let map = dir.join("map");
+        std::fs::create_dir_all(map.join("Features")).unwrap();
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        // A file keeps its own spelling too.
+        std::fs::rename(
+            map.join("Features/my_rock.lua"),
+            map.join("Features/My_Rock.lua"),
+        )
+        .unwrap();
+        request.replaces = Some("my_rock".into());
+        request.name = "old_stone".into();
+        save(&map, &request, &[]).unwrap();
+        let files: Vec<_> = std::fs::read_dir(map.join("Features"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert_eq!(files, ["old_stone.lua"]);
+        let (all, errors) = definitions(&map);
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].name, "old_stone");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The names of the features in the map, and the files under `features/`.
+    fn held(map: &Path) -> (Vec<String>, Vec<String>) {
+        let (all, errors) = definitions(map);
+        assert!(errors.is_empty(), "{errors:?}");
+        let folder = map.join("features");
+        let files = files_under(&folder, "lua");
+        let files = files.iter().map(|p| p.strip_prefix(&folder).unwrap());
+        (
+            all.into_iter().map(|d| d.name).collect(),
+            files.map(|p| p.to_string_lossy().into_owned()).collect(),
+        )
+    }
+
+    #[test]
+    fn no_rename_loses_a_feature() {
+        // The file the feature is in, its new name, and the file it ends in.
+        for (tag, file, to, ends) in [
+            ("own-file", "stone.lua", "stone", "stone.lua"),
+            ("own-file-capitals", "Stone.lua", "STONE", "Stone.lua"),
+            ("capitals", "my_rock.lua", "MY_ROCK", "my_rock.lua"),
+            ("capitals-file", "My_Rock.lua", "my_rock", "My_Rock.lua"),
+            ("same-name", "other.lua", "my_rock", "other.lua"),
+            ("subfolder", "sub/stone.lua", "stone", "stone.lua"),
+        ] {
+            let dir = dir(&format!("rename-{tag}"));
+            let map = dir.join("map");
+            let mut request = source(&dir);
+            save(&map, &request, &[]).unwrap();
+            std::fs::create_dir_all(map.join("features/sub")).unwrap();
+            std::fs::rename(
+                map.join("features/my_rock.lua"),
+                map.join("features").join(file),
+            )
+            .unwrap();
+            request.replaces = Some("my_rock".into());
+            request.name = to.into();
+            request.metal = 25.0;
+            save(&map, &request, &[]).unwrap();
+            let wanted = (vec![to.to_lowercase()], vec![ends.to_string()]);
+            assert_eq!(held(&map), wanted, "{tag}");
+            assert_eq!(definitions(&map).0[0].metal, 25.0, "{tag}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    #[test]
+    fn a_rename_onto_another_features_file_is_refused() {
+        for taken in ["stone.lua", "Stone.lua"] {
+            let dir = dir(&format!("rename-taken-{taken}"));
+            let map = dir.join("map");
+            let mut request = source(&dir);
+            save(&map, &request, &[]).unwrap();
+            let theirs = "return { pebble = { object = 'x.s3o' } }";
+            std::fs::write(map.join("features").join(taken), theirs).unwrap();
+            let before = held(&map);
+            request.replaces = Some("my_rock".into());
+            request.name = "stone".into();
+            assert!(save(&map, &request, &[]).is_err(), "{taken}");
+            assert_eq!(held(&map), before, "{taken}");
+            request.name = "pebble".into();
+            assert!(save(&map, &request, &[]).is_err(), "{taken}");
+            assert_eq!(held(&map), before, "{taken}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    /// Only a disk that tells case apart can hold both files.
+    #[test]
+    fn a_rename_does_not_take_the_file_spelled_like_its_own() {
+        let dir = dir("rename-twins");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        let folder = map.join("features");
+        std::fs::rename(folder.join("my_rock.lua"), folder.join("Stone.lua")).unwrap();
+        if !folder.join("stone.lua").exists() {
+            std::fs::write(
+                folder.join("stone.lua"),
+                "return { pebble = { object = 'x.s3o' } }",
+            )
+            .unwrap();
+            let before = held(&map);
+            request.replaces = Some("my_rock".into());
+            request.name = "stone".into();
+            assert!(save(&map, &request, &[]).is_err());
+            assert_eq!(held(&map), before);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_file_with_a_second_feature_in_it_is_not_written_over() {
+        let dir = dir("rename-two");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        let file = map.join("features/my_rock.lua");
+        let two = format!(
+            "{MARKER}\nreturn {{ my_rock = {{ object = 'rock.s3o' }}, pebble = {{ object = 'rock.s3o' }} }}\n"
+        );
+        std::fs::write(&file, &two).unwrap();
+        request.replaces = Some("my_rock".into());
+        for name in ["stone", "my_rock"] {
+            request.name = name.into();
+            let error = save(&map, &request, &[]).unwrap_err();
+            assert!(error.contains("pebble"), "{error}");
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), two);
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 

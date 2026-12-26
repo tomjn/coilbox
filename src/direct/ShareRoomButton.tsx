@@ -62,7 +62,7 @@ export function ShareRoomButton({
         if (live) setAddresses(r.addresses);
       })
       .catch(() => {});
-    directPortStatus({})
+    directPortStatus({ owner: "room" })
       .then((r) => {
         if (live) setReport(r.reachability);
       })

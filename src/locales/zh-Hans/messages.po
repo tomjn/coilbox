@@ -3240,6 +3240,10 @@ msgstr "{far, plural, other {{way} # 格}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -3415,6 +3419,10 @@ msgstr "{from} 与 {to} 未连通"
 #, fuzzy
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} 它在那里名为“{wasCalled}”。"
+
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -3923,6 +3931,10 @@ msgstr "{holder} 的 {field} 引用了 {value}，但项目的武器库和游戏�
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{holder} 的 {field} 引用了 {value}，但项目的武器库和 {unitName} 都没有携带它。游戏会在 {unitName} 自己的武器定义中查找它，因此需要它的效果不会发生。"
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -5301,6 +5313,10 @@ msgstr "{missing, plural, other {# 个部件引用了已安装的包中都没有
 #, fuzzy
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, other {# 个部件引用了此单位没有的几何体，因此不显示任何内容。几何体属于它被导入到的单位。}}"
+
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
 
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -8452,6 +8468,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"
@@ -8542,6 +8559,10 @@ msgstr "{victim} 被 {killer}（{owner}）摧毁"
 #, fuzzy
 msgid "{victim} destroyed by {owner}"
 msgstr "{victim} 被 {owner} 摧毁"
+
+#: src/hub/maps/pictureSweep.ts
+msgid "{wantedCount, plural, one {{sendingCount} of the # map picture the hub is missing fits in this hour's allowance.} other {{sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.}}"
+msgstr ""
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -12809,6 +12830,10 @@ msgstr "同时放置纹理"
 #, fuzzy
 msgid "Also play the engine's own explosion"
 msgstr "同时播放引擎自身的爆炸"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -19759,6 +19784,10 @@ msgstr "正在连接…（{phaseName}）"
 #, fuzzy
 msgid "Connection"
 msgstr "连接"
+
+#: src/multiplayer/store.tsx
+msgid "Connection lost"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -27700,6 +27729,11 @@ msgstr "主体下方间隙"
 msgid "garrison"
 msgstr "驻军"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "气态巨行星"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -30772,6 +30806,10 @@ msgstr "编译任务时发现的问题，如有修复方法也会一并给出。
 #, fuzzy
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "它会为每个程序添加一条 Windows Defender 防火墙规则，只允许该程序的入站连接。Windows 会要求你以管理员身份确认一次，如果你拒绝，coilbox 不会做任何更改。"
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
 
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
@@ -33915,6 +33953,10 @@ msgstr "地图未安装。点击下载。"
 msgid "Map of {mapName}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
+msgstr ""
+
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
@@ -36651,6 +36693,10 @@ msgstr "新建单位"
 #, fuzzy
 msgid "New variable"
 msgstr "新建变量"
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -46620,6 +46666,10 @@ msgstr "已被 {replacement} 替换"
 msgid "replaced by {replacement} in {version}"
 msgstr "在 {version} 中被 {replacement} 替换"
 
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
+
 #: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Replaces a group's orders and puts it in motion on the new ones."
@@ -47161,6 +47211,10 @@ msgstr "受限对局"
 msgid "Restricted battle — {summary}"
 msgstr "受限对局 — {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -47407,11 +47461,6 @@ msgstr "环形"
 #, fuzzy
 msgid "Ring unready"
 msgstr "提醒未准备的玩家"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "带环气态巨行星"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
@@ -52327,6 +52376,10 @@ msgstr ""
 msgid "Start anyway"
 msgstr "仍然开始"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/mapTools.tsx
@@ -52913,6 +52966,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "停止并回到建造姿势"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"
@@ -54380,6 +54437,10 @@ msgstr "对局已不存在"
 #, fuzzy
 msgid "The battle is still open"
 msgstr "对局仍然开放"
+
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
 
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
@@ -56346,6 +56407,10 @@ msgstr "无法读取地图，因此无法放置其出生点。"
 msgid "The map could not be read."
 msgstr ""
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
+msgstr ""
+
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
@@ -57082,6 +57147,10 @@ msgstr "省 {who} 无法从地图的其余部分到达。它只与 {joined} 相�
 #, fuzzy
 msgid "The province {who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in {MANIFEST_FILE}, or paint it so it touches a neighbour."
 msgstr "省 {who} 无法从地图的其余部分到达。没有任何省份与它接触。请在 {MANIFEST_FILE} 中添加渡口或道路，或重新绘制使其与相邻省份接触。"
+
+#: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -58781,6 +58850,10 @@ msgstr "此组合零件不在组合零件库中。"
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "此组合零件由更新版本的 coilbox 创建。"
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
@@ -60370,6 +60443,10 @@ msgstr ""
 #, fuzzy
 msgid "this warpath"
 msgstr "此征途"
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy

@@ -278,22 +278,15 @@ fn encode_icon_asset(
     raw: &[u8],
     decoded: &image::RgbaImage,
 ) -> Result<IconTypeAsset, String> {
-    use crate::assetencode::{encode_variant, ext_for_mime, sha256_hex, EXTRACTED_ORIGIN};
+    use crate::assetencode::{encode_variant, sha256_hex, store_asset, EXTRACTED_ORIGIN};
 
     let encoded = encode_variant(
         ICON_VARIANT,
         &image::DynamicImage::ImageRgba8(decoded.clone()),
     )
     .map_err(|e| e.to_string())?;
-    let hash = sha256_hex(&encoded.bytes);
-    let path = target
-        .dir
-        .join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(target.dir).map_err(|e| format!("could not write: {e}"))?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|e| format!("could not write: {e}"))?;
-    }
+    let (path, hash) =
+        store_asset(target.dir, &encoded).map_err(|e| format!("could not write: {e}"))?;
     Ok(IconTypeAsset {
         variant: ICON_VARIANT.to_string(),
         origin: EXTRACTED_ORIGIN.to_string(),

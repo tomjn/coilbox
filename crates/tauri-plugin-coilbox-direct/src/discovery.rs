@@ -50,12 +50,15 @@ use std::net::{Ipv4Addr, SocketAddrV4};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use mdns_sd::ServiceEvent;
+use futures_util::{Stream, StreamExt};
+use mdns_sd::{ResolvedService, ServiceEvent};
 use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 use tokio::net::UdpSocket;
 use tokio::task::JoinHandle;
 
-use crate::beacon::{decode, Directory, LanRoom, Source, BEACON_GROUP, BEACON_PORT};
+use crate::beacon::{
+    decode, Beacon, Directory, LanRoom, Source, BEACON_GROUP, BEACON_PORT, MAX_ROOMS,
+};
 use crate::mdns;
 
 /// The largest datagram this will read. A beacon is a couple of hundred bytes
@@ -373,7 +376,7 @@ impl Browse {
         let events = daemon.browse(mdns::SERVICE_TYPE)?;
         Ok(Browse {
             daemon,
-            task: tokio::spawn(browse(events, rooms)),
+            task: tokio::spawn(browse(events.into_stream(), rooms)),
         })
     }
 }
@@ -387,38 +390,79 @@ impl Drop for Browse {
     }
 }
 
+/// Which room each published service is, so a service that goes or changes hands
+/// can take the right room out of the list.
+///
+/// The service's name is not the room's id, and a removal carries only the name.
+/// One room can be under two names for a while: mdns-sd renames a service whose
+/// title somebody else already has, so `x` becomes `x (2)`. A room is therefore
+/// gone only when no name is left for it.
+#[derive(Default)]
+struct Named(HashMap<String, String>);
+
+impl Named {
+    /// A service resolved to a room. Answers the room that used to have this
+    /// name, when no other name is left for it.
+    ///
+    /// A new name is not kept past [`MAX_ROOMS`] of them. See [`Named::has`].
+    fn resolved(&mut self, name: &str, id: &str) -> Option<String> {
+        if self.0.len() >= MAX_ROOMS && !self.has(name) {
+            return None;
+        }
+        let before = self.0.insert(name.to_string(), id.to_string())?;
+        self.nameless(before)
+    }
+
+    /// A service is gone. Answers the room it was, when no other name is left
+    /// for it.
+    fn removed(&mut self, name: &str) -> Option<String> {
+        let before = self.0.remove(name)?;
+        self.nameless(before)
+    }
+
+    fn has(&self, name: &str) -> bool {
+        self.0.contains_key(name)
+    }
+
+    fn nameless(&self, id: String) -> Option<String> {
+        (!self.0.values().any(|named| *named == id)).then_some(id)
+    }
+}
+
 /// Read resolved rooms out of a DNS-SD browse until the task is dropped.
 ///
 /// A record is only taken as a room when it carries an id, which is what ties it
 /// to the same room's beacon. See [`crate::mdns::from_txt`].
-async fn browse(events: mdns_sd::Receiver<ServiceEvent>, rooms: Arc<Mutex<Directory>>) {
-    // Which room each published service is, so a goodbye naming the service can
-    // take the right room out. The instance name is not the room id, and a
-    // removal carries nothing else.
-    let mut named: HashMap<String, String> = HashMap::new();
-    while let Ok(event) = events.recv_async().await {
+async fn browse(events: impl Stream<Item = ServiceEvent>, rooms: Arc<Mutex<Directory>>) {
+    let mut events = std::pin::pin!(events);
+    let mut named = Named::default();
+    while let Some(event) = events.next().await {
         match event {
             ServiceEvent::ServiceResolved(service) => {
-                let props = service.txt_properties.clone().into_property_map_str();
-                let Some(beacon) = mdns::from_txt(&props, service.port) else {
-                    continue;
+                let name = &service.fullname;
+                let usable = usable_room(&service);
+                let gone = match &usable {
+                    Some((beacon, _)) => named.resolved(name, &beacon.id),
+                    // Whatever room this name was, its record no longer says so.
+                    None => named.removed(name),
                 };
-                let addresses: Vec<Ipv4Addr> = service.get_addresses_v4().into_iter().collect();
-                let Some(address) = mdns::address_to_dial(&addresses, &local_nets()) else {
-                    // A service with no IPv4 address is one nothing here can
-                    // dial. IPv6 is not a transport this hosts on.
-                    continue;
-                };
-                named.insert(service.fullname.clone(), beacon.id.clone());
-                if let Ok(mut dir) = rooms.lock() {
-                    dir.record(Source::Mdns, beacon, address.to_string(), Instant::now());
+                let Ok(mut dir) = rooms.lock() else { continue };
+                if let Some(id) = gone {
+                    dir.forget(Source::Mdns, &id);
+                }
+                if let Some((beacon, address)) = usable {
+                    let taken = named.has(name)
+                        && dir.record(Source::Mdns, beacon, address.to_string(), Instant::now());
+                    if !taken {
+                        named.removed(name);
+                    }
                 }
             }
             // The goodbye a stopping room sends, or the record's TTL running
             // out. Either way that announcement is over, and the room stays
             // listed only if its beacon is still arriving.
             ServiceEvent::ServiceRemoved(_, fullname) => {
-                if let Some(id) = named.remove(&fullname) {
+                if let Some(id) = named.removed(&fullname) {
                     if let Ok(mut dir) = rooms.lock() {
                         dir.forget(Source::Mdns, &id);
                     }
@@ -427,6 +471,23 @@ async fn browse(events: mdns_sd::Receiver<ServiceEvent>, rooms: Arc<Mutex<Direct
             _ => {}
         }
     }
+    // mdns-sd drops a browse whose queue of events is full. Nothing will say
+    // when these rooms end from here on, so none of them can stay.
+    if let Ok(mut dir) = rooms.lock() {
+        dir.forget_mdns();
+    }
+}
+
+/// The room a resolved service describes and where to dial it, or `None` when
+/// the record is not a room this build can join.
+fn usable_room(service: &ResolvedService) -> Option<(Beacon, Ipv4Addr)> {
+    let props = service.txt_properties.clone().into_property_map_str();
+    let beacon = mdns::from_txt(&props, service.port)?;
+    let addresses: Vec<Ipv4Addr> = service.get_addresses_v4().into_iter().collect();
+    // A service with no IPv4 address is one nothing here can dial. IPv6 is not a
+    // transport this hosts on.
+    let address = mdns::address_to_dial(&addresses, &local_nets())?;
+    Some((beacon, address))
 }
 
 /// The listening socket: bound to every interface, joined to the group on each
@@ -485,6 +546,163 @@ async fn listen(socket: UdpSocket, rooms: Arc<Mutex<Directory>>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use mdns_sd::ServiceInfo;
+    use tokio::sync::mpsc;
+
+    /// A browse reading from a channel the test holds the other end of.
+    struct Browsing {
+        events: mpsc::UnboundedSender<ServiceEvent>,
+        rooms: Arc<Mutex<Directory>>,
+        task: JoinHandle<()>,
+    }
+
+    impl Browsing {
+        fn start() -> Browsing {
+            let (events, rx) = mpsc::unbounded_channel();
+            let rooms = Arc::new(Mutex::new(Directory::default()));
+            let stream = futures_util::stream::unfold(rx, |mut rx| async move {
+                rx.recv().await.map(|event| (event, rx))
+            });
+            let task = tokio::spawn(browse(stream, Arc::clone(&rooms)));
+            Browsing {
+                events,
+                rooms,
+                task,
+            }
+        }
+
+        /// A service resolving, as mdns-sd reports it.
+        fn resolve(&self, name: &str, address: &str, txt: &[(String, String)]) {
+            let info =
+                ServiceInfo::new(mdns::SERVICE_TYPE, name, "host.local.", address, 8200, txt)
+                    .expect("a service");
+            let event = ServiceEvent::ServiceResolved(Box::new(info.as_resolved_service()));
+            self.events.send(event).expect("the browse is running");
+        }
+
+        /// The ids listed once there are `count` of them.
+        async fn listed(&self, count: usize) -> Vec<String> {
+            let ids = || -> Vec<String> {
+                let mut dir = self.rooms.lock().unwrap();
+                let rooms = dir.list(Instant::now(), None);
+                rooms.into_iter().map(|room| room.id).collect()
+            };
+            let reached = async {
+                while ids().len() != count {
+                    tokio::task::yield_now().await;
+                }
+            };
+            let _ = tokio::time::timeout(std::time::Duration::from_secs(5), reached).await;
+            ids()
+        }
+    }
+
+    fn txt(id: &str) -> Vec<(String, String)> {
+        mdns::to_txt(&Beacon {
+            id: id.to_string(),
+            title: "A room".to_string(),
+            ..Beacon::default()
+        })
+    }
+
+    /// mdns-sd ends a browse that has fallen too far behind. Nothing would say
+    /// when these rooms close after that, so none of them stays listed.
+    #[tokio::test]
+    async fn a_browse_that_ends_takes_its_rooms_with_it() {
+        let browsing = Browsing::start();
+        browsing.resolve("x", "192.168.0.5", &txt("one"));
+        assert_eq!(browsing.listed(1).await, ["one"]);
+
+        let Browsing {
+            events,
+            rooms,
+            task,
+        } = browsing;
+        drop(events);
+        task.await.expect("the browse ends");
+        assert!(rooms.lock().unwrap().list(Instant::now(), None).is_empty());
+    }
+
+    /// A name that stops describing a room this can join is no longer that room.
+    #[tokio::test]
+    async fn a_service_that_stops_being_a_usable_room_is_taken_out() {
+        let browsing = Browsing::start();
+        browsing.resolve("x", "192.168.0.5", &txt("one"));
+        assert_eq!(browsing.listed(1).await, ["one"]);
+        browsing.resolve("x", "192.168.0.5", &[]);
+        assert!(browsing.listed(0).await.is_empty(), "no room in the record");
+
+        browsing.resolve("x", "192.168.0.5", &txt("one"));
+        assert_eq!(browsing.listed(1).await, ["one"]);
+        browsing.resolve("x", "fe80::1", &txt("one"));
+        assert!(browsing.listed(0).await.is_empty(), "no IPv4 address");
+    }
+
+    /// A room past the limit is left out, and one that closes makes space.
+    #[tokio::test]
+    async fn a_full_list_takes_a_new_service_once_one_goes() {
+        let browsing = Browsing::start();
+        for n in 0..MAX_ROOMS {
+            browsing.resolve(&format!("x{n}"), "192.168.0.5", &txt(&format!("id{n}")));
+        }
+        assert_eq!(browsing.listed(MAX_ROOMS).await.len(), MAX_ROOMS);
+        browsing.resolve("late", "192.168.0.5", &txt("late"));
+        // The same service under a new id is a change, not an addition.
+        browsing.resolve("x0", "192.168.0.5", &txt("again"));
+        let gone = format!("x1.{}", mdns::SERVICE_TYPE);
+        browsing
+            .events
+            .send(ServiceEvent::ServiceRemoved(
+                mdns::SERVICE_TYPE.to_string(),
+                gone,
+            ))
+            .unwrap();
+        let ids = browsing.listed(MAX_ROOMS - 1).await;
+        assert_eq!(ids.len(), MAX_ROOMS - 1);
+        assert!(ids.contains(&"again".to_string()));
+        assert!(!ids.contains(&"late".to_string()));
+
+        browsing.resolve("late", "192.168.0.5", &txt("late"));
+        assert!(browsing
+            .listed(MAX_ROOMS)
+            .await
+            .contains(&"late".to_string()));
+    }
+
+    #[test]
+    fn a_service_that_goes_takes_its_room_with_it() {
+        let mut named = Named::default();
+        assert_eq!(named.resolved("x", "one"), None);
+        assert_eq!(named.removed("x").as_deref(), Some("one"));
+        assert_eq!(named.removed("x"), None);
+    }
+
+    /// A host that was killed and starts again under the same title. The old
+    /// room never said goodbye, so the new one is what ends it.
+    #[test]
+    fn a_new_room_under_the_same_name_replaces_the_old_one() {
+        let mut named = Named::default();
+        named.resolved("x", "one");
+        assert_eq!(named.resolved("x", "one"), None, "the same room again");
+        assert_eq!(named.resolved("x", "two").as_deref(), Some("one"));
+        assert_eq!(named.removed("x").as_deref(), Some("two"));
+    }
+
+    /// A room renamed because somebody else has its title is still up when the
+    /// old name goes, and when the other room takes that name.
+    #[test]
+    fn a_room_under_two_names_stays_until_the_last_one_goes() {
+        let mut named = Named::default();
+        named.resolved("x", "one");
+        assert_eq!(named.resolved("x (2)", "one"), None);
+        assert_eq!(named.removed("x"), None);
+        assert_eq!(named.removed("x (2)").as_deref(), Some("one"));
+
+        named.resolved("y", "three");
+        named.resolved("y (2)", "three");
+        assert_eq!(named.resolved("y", "four"), None);
+        assert_eq!(named.removed("y (2)").as_deref(), Some("three"));
+    }
 
     /// Loopback is always announced on, whatever the machine is plugged into,
     /// because that is the only address two coilboxes on one machine are certain

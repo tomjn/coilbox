@@ -69,6 +69,11 @@ vi.mock("./bindings", async () => ({
   mpReattach: async () => ({ reattached: true }),
 }));
 
+// The room this machine hosts, which the provider reads the host's key off.
+vi.mock("../direct/bindings", () => ({
+  directRoomStatus: async () => ({ room: null }),
+}));
+
 vi.mock("../lobby-servers/bindings", async () =>
   (await import("./lobbyStoreMocks.testhelper")).lobbyServerBindings(),
 );

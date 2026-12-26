@@ -21,6 +21,7 @@
 //! - [`discovery`] carries both, and hears everybody else's.
 //! - [`portmap`] asks the router to open ports, and [`stun`] asks the internet
 //!   whether it worked. [`reachability`] is the two of them together.
+//! - [`leases`] is who wants which open port, and closes it after the last one.
 //! - This file is the IPC surface over one running room.
 
 use std::sync::Arc;
@@ -36,6 +37,7 @@ use tokio::sync::Mutex;
 
 pub mod beacon;
 pub mod discovery;
+pub mod leases;
 pub mod mdns;
 pub mod portmap;
 pub mod reachability;
@@ -45,8 +47,9 @@ pub mod vpn;
 
 pub use beacon::{Beacon, LanRoom, Source};
 pub use discovery::Discovery;
+pub use leases::{Leases, Owner, Previous};
 pub use portmap::{PortRequest, Transport};
-pub use reachability::{Ports, Reachability};
+pub use reachability::Reachability;
 pub use room::{Room, RoomOptions, RoomStatus, DEFAULT_LOBBY_PORT};
 
 /// The reason a stopped room gives its joiners when the host did not name one.
@@ -78,15 +81,9 @@ pub struct ActiveRoom(Arc<Mutex<Option<Room>>>);
 #[derive(Default)]
 pub struct ActiveDiscovery(Arc<Mutex<Option<Discovery>>>);
 
-/// The ports this client has open on somebody's router, if it has any.
-///
-/// One set at a time, like the room: a second set would be a second host on one
-/// machine, and there is one room and one engine either way. Separate from
-/// [`ActiveRoom`] because the two lifetimes are not the same. A host ticks the
-/// box before pressing Start, and the self-hosted battle path opens a port with
-/// no room behind it at all.
+/// The ports this client has open on somebody's router, and who wants them.
 #[derive(Default)]
-pub struct ActivePorts(Arc<Mutex<Option<Ports>>>);
+pub struct ActivePorts(Arc<Mutex<Leases>>);
 
 /// `direct_start_room`: bind the lobby port and start hosting.
 ///
@@ -94,9 +91,11 @@ pub struct ActivePorts(Arc<Mutex<Option<Ports>>>);
 /// loopback. Nothing else happens here: the battle itself is opened by that
 /// client sending `OPENBATTLE`, exactly as it would to a real server.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn direct_start_room(
     active: State<'_, ActiveRoom>,
     host: String,
+    host_key: String,
     ip: Option<String>,
     public_address: Option<String>,
     port: Option<u16>,
@@ -112,6 +111,7 @@ async fn direct_start_room(
     }
     let options = RoomOptions {
         host,
+        host_key,
         // Passed through as the host gave it. `None` is the ordinary case and
         // means this machine's address on the network it is actually on, worked
         // out by the room and re-read while the room runs, because a VPN or a
@@ -141,13 +141,15 @@ async fn direct_start_room(
     })
 }
 
-/// `direct_stop_room`: stop hosting, telling everybody why.
+/// `direct_stop_room`: stop hosting, telling everybody why, and hand the room's
+/// ports back to the router.
 ///
 /// Stopping a room a joiner is sitting in has to reach them in words. A socket
 /// that simply goes quiet leaves them looking at a battle that no longer exists.
 #[tauri::command]
 async fn direct_stop_room(
     active: State<'_, ActiveRoom>,
+    ports: State<'_, ActivePorts>,
     reason: Option<String>,
 ) -> Result<CliResult, ()> {
     let room = active.0.lock().await.take();
@@ -155,6 +157,7 @@ async fn direct_stop_room(
         Some(room) => {
             room.stop(reason.as_deref().unwrap_or(DEFAULT_STOP_REASON))
                 .await;
+            ports.0.lock().await.release(&Owner::Room).await;
             CliResult::ok(json!({ "stopped": true }))
         }
         None => CliResult::ok(json!({ "stopped": false })),
@@ -279,52 +282,97 @@ async fn direct_vpn_route() -> CliResult {
     CliResult::ok(json!({ "vpn": vpn::default_route_vpn() }))
 }
 
-/// `direct_open_ports`: ask the router to open every port given, then look from
-/// outside to see whether it made any difference.
+/// `direct_open_ports`: ask the router to open every port a hosting form needs,
+/// then look from outside to see whether it made any difference.
 ///
-/// Replaces whatever was open before, so a host who changes the port they are
-/// hosting on does not leave the old one behind. Never fails: a router that
+/// Replaces what the form had open before, so a host who changes the port they
+/// are hosting on does not leave the old one behind. Never fails: a router that
 /// refuses is an outcome the host reads and acts on, and the report carries the
 /// port numbers the manual forwarding instructions need.
 #[tauri::command]
 async fn direct_open_ports(
     active: State<'_, ActivePorts>,
+    form: String,
     ports: Vec<PortRequest>,
 ) -> Result<CliResult, ()> {
-    let mut slot = active.0.lock().await;
-    if let Some(previous) = slot.take() {
-        previous.release().await;
-    }
-    let (report, held) = reachability::open(ports).await;
-    *slot = held;
+    let report = active.0.lock().await.open(&form, ports).await;
     Ok(CliResult::ok(json!({ "reachability": report })))
 }
 
-/// `direct_close_ports`: hand the ports back to the router.
+/// `direct_form_hosting`: a form has started hosting something that will take
+/// its ports, or without `to` has stopped trying.
+#[tauri::command]
+async fn direct_form_hosting(
+    active: State<'_, ActivePorts>,
+    form: String,
+    to: Option<Owner>,
+) -> Result<CliResult, ()> {
+    active.0.lock().await.set_hosting(&form, to);
+    Ok(CliResult::ok(json!({})))
+}
+
+/// `direct_take_up_ports`: what a window that has loaded finds open. Closes the
+/// ports of forms that went with the last window, except ones still hosting.
+#[tauri::command]
+async fn direct_take_up_ports(active: State<'_, ActivePorts>) -> Result<CliResult, ()> {
+    let mut ports = active.0.lock().await;
+    let hosting: Vec<_> = ports
+        .hosting_after_reload()
+        .await
+        .into_iter()
+        .map(|(form, to)| json!({ "form": form, "to": to }))
+        .collect();
+    Ok(CliResult::ok(json!({
+        "hosting": hosting,
+        "battle": ports.has_any(&Owner::Battle),
+        "game": ports.has_any(&Owner::Game),
+    })))
+}
+
+/// `direct_hand_over_ports`: a form has hosted, so its ports are now the room's
+/// or the battle's. They stay open throughout.
 ///
-/// Called when a host unticks the box and when a room stops. Quitting the app
-/// does the same thing without the round trip through the frontend, in
-/// [`release_ports_on_exit`]. A mapping left on somebody's router after the
+/// A room that has stopped in the meantime has no use for them, so they are
+/// handed back instead.
+#[tauri::command]
+async fn direct_hand_over_ports(
+    room: State<'_, ActiveRoom>,
+    active: State<'_, ActivePorts>,
+    form: String,
+    to: Owner,
+    previous: Previous,
+) -> Result<CliResult, ()> {
+    let room = room.0.lock().await;
+    let mut ports = active.0.lock().await;
+    if to == Owner::Room && room.is_none() {
+        ports.release(&Owner::Form(form)).await;
+    } else {
+        ports.hand_over(&form, to, previous).await;
+    }
+    Ok(CliResult::ok(json!({})))
+}
+
+/// `direct_close_ports`: `owner` needs its ports no longer. One that somebody
+/// else still wants stays open.
+///
+/// Quitting the app closes them all without the round trip through the frontend,
+/// in [`release_ports_on_exit`]. A mapping left on somebody's router after the
 /// thing that wanted it has gone is rude, and the lease that limits the damage
 /// when none of those run is an hour long.
 #[tauri::command]
-async fn direct_close_ports(active: State<'_, ActivePorts>) -> Result<CliResult, ()> {
-    let held = active.0.lock().await.take();
-    let closed = held.is_some();
-    if let Some(held) = held {
-        held.release().await;
-    }
+async fn direct_close_ports(active: State<'_, ActivePorts>, owner: Owner) -> Result<CliResult, ()> {
+    let closed = active.0.lock().await.release(&owner).await;
     Ok(CliResult::ok(json!({ "closed": closed })))
 }
 
-/// `direct_port_status`: what is open right now, or `null`.
+/// `direct_port_status`: what `owner` has open right now, or `null`.
 ///
 /// So a host who has walked away from the page that opened the ports and come
-/// back still has their address to read out.
+/// back still has their address to read out, and a window that has reloaded can
+/// find out what it left open.
 #[tauri::command]
-async fn direct_port_status(active: State<'_, ActivePorts>) -> Result<CliResult, ()> {
-    let slot = active.0.lock().await;
-    let report = slot.as_ref().map(|held| held.report.clone());
+async fn direct_port_status(active: State<'_, ActivePorts>, owner: Owner) -> Result<CliResult, ()> {
+    let report = active.0.lock().await.report(&owner);
     Ok(CliResult::ok(json!({ "reachability": report })))
 }
 
@@ -349,15 +397,14 @@ fn release_ports_on_exit<R: Runtime>(app: &AppHandle<R>) {
     let slot = Arc::clone(&state.0);
     // Nothing open, which is nearly every quit, waits for nothing at all.
     if let Ok(held) = slot.try_lock() {
-        if held.is_none() {
+        if held.is_empty() {
             return;
         }
     }
     let (done, finished) = std::sync::mpsc::channel();
     tauri::async_runtime::spawn(async move {
-        if let Some(held) = slot.lock().await.take() {
-            let _ = tokio::time::timeout(EXIT_RELEASE_BUDGET, held.release()).await;
-        }
+        let mut held = slot.lock().await;
+        let _ = tokio::time::timeout(EXIT_RELEASE_BUDGET, held.release_all()).await;
         let _ = done.send(());
     });
     // The runtime is still running while this thread waits, so the release makes
@@ -389,6 +436,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             direct_local_addresses,
             direct_vpn_route,
             direct_open_ports,
+            direct_form_hosting,
+            direct_hand_over_ports,
+            direct_take_up_ports,
             direct_close_ports,
             direct_port_status
         ])
@@ -446,31 +496,70 @@ mod tests {
     /// back, rather than leaving a hole on their router until the lease runs out
     /// an hour later.
     ///
-    /// The assertion is on the slot [`Ports::release`] empties rather than the
+    /// The assertion is on the slot [`reachability::Ports::release`] empties rather than the
     /// one the handler takes from, so it fails if the handler stops being wired
     /// to `RunEvent::Exit`, if `ActivePorts` stops being managed, and if the
     /// release is spawned but the quit no longer waits for it. What it cannot
     /// prove is that a router answered, because there is no router in a test.
     #[test]
     fn quitting_with_a_port_open_hands_it_back() {
-        let (ports, held) = Ports::holding(mapping());
+        let (ports, held) = Leases::holding(mapping(), Owner::Battle);
         // `fill` is called rather than consumed, so the mappings are parked
         // where one call can take them.
         let parked = std::sync::Mutex::new(Some(ports));
         quit(move |handle| {
-            *handle.state::<ActivePorts>().0.blocking_lock() = Some(
-                parked
-                    .lock()
-                    .expect("nothing else takes this")
-                    .take()
-                    .expect("the app is ready once, so this is the only call"),
-            );
+            *handle.state::<ActivePorts>().0.blocking_lock() = parked
+                .lock()
+                .expect("nothing else takes this")
+                .take()
+                .expect("the app is ready once, so this is the only call");
         });
 
         assert!(
-            held.blocking_lock().is_none(),
+            held[0].blocking_lock().is_none(),
             "a host who quits with a port open has to have it handed back"
         );
+    }
+
+    /// The ports follow the room: they become its own once a form has hosted, and
+    /// stopping it hands them back. A room that is already gone takes none.
+    #[tokio::test]
+    async fn a_rooms_ports_close_with_the_room() {
+        let app = mock_app();
+        app.manage(ActiveRoom::default());
+        app.manage(ActivePorts::default());
+        let (room, ports) = (app.state::<ActiveRoom>(), app.state::<ActivePorts>());
+
+        for running in [true, false] {
+            let (leases, held) = Leases::holding(mapping(), Owner::Form("form".to_string()));
+            *ports.0.lock().await = leases;
+            if running {
+                let options = RoomOptions {
+                    host: "alice".to_string(),
+                    host_key: "key".to_string(),
+                    ip: Some("127.0.0.1".to_string()),
+                    public_address: None,
+                    port: 0,
+                    approve_joins: false,
+                    advertise: false,
+                };
+                *room.0.lock().await = Some(Room::start(options).await.expect("a room"));
+            }
+            direct_hand_over_ports(
+                app.state(),
+                app.state(),
+                "form".to_string(),
+                Owner::Room,
+                Previous::Close,
+            )
+            .await
+            .expect("no error to give");
+            assert_eq!(held[0].lock().await.is_some(), running);
+            direct_stop_room(app.state(), app.state(), None)
+                .await
+                .expect("no error to give");
+            assert!(held[0].lock().await.is_none());
+        }
     }
 
     /// The plugin's setup has not run, so there is no [`ActivePorts`] to read.

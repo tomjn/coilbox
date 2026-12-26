@@ -3240,6 +3240,10 @@ msgstr "{far, plural, other {# マス（{way}）}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -3415,6 +3419,10 @@ msgstr "{from} と {to} がつながっていません"
 #, fuzzy
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} そこでは「{wasCalled}」という名前でした。"
+
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -3923,6 +3931,10 @@ msgstr "{holder} の {field} は {value} を指定していますが、これは
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{holder} の {field} は {value} を指定していますが、プロジェクトの武器ライブラリにも {unitName} にもありません。ゲームは {unitName} 自身の武器定義の中からこれを探すため、それを必要とする効果は発生しません。"
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -5301,6 +5313,10 @@ msgstr "{missing, plural, other {# 個のピースが、インストール済み
 #, fuzzy
 msgid "{missing, plural, one {# piece names geometry this unit does not have, so it shows nothing. Geometry belongs to the unit it was imported into.} other {# pieces name geometry this unit does not have, so they show nothing. Geometry belongs to the unit it was imported into.}}"
 msgstr "{missing, plural, other {# 個のピースが、このユニットにない形状を指定しているため、何も表示されません。形状はインポート先のユニットに属します。}}"
+
+#: src/hub/manualSend/run.ts
+msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
+msgstr ""
 
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -8452,6 +8468,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"
@@ -8542,6 +8559,10 @@ msgstr "{victim} が {killer}（{owner}）に破壊されました"
 #, fuzzy
 msgid "{victim} destroyed by {owner}"
 msgstr "{victim} が {owner} に破壊されました"
+
+#: src/hub/maps/pictureSweep.ts
+msgid "{wantedCount, plural, one {{sendingCount} of the # map picture the hub is missing fits in this hour's allowance.} other {{sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.}}"
+msgstr ""
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -12809,6 +12830,10 @@ msgstr "テクスチャも配置する"
 #, fuzzy
 msgid "Also play the engine's own explosion"
 msgstr "エンジン自身の爆発も再生する"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Also show {filterValue}"
+msgstr ""
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -19759,6 +19784,10 @@ msgstr "接続しています…（{phaseName}）"
 #, fuzzy
 msgid "Connection"
 msgstr "接続"
+
+#: src/multiplayer/store.tsx
+msgid "Connection lost"
+msgstr ""
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -27700,6 +27729,11 @@ msgstr "本体の下の隙間"
 msgid "garrison"
 msgstr "守備隊"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "ガス惑星"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -30772,6 +30806,10 @@ msgstr "ミッションのコンパイル中に見つかった問題と、可能
 #, fuzzy
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "プログラムごとに Windows Defender ファイアウォールの規則を 1 つ追加し、そのプログラムへの受信接続だけを許可します。Windows から管理者として一度だけ確認を求められ、拒否した場合 coilbox は何も変更しません。"
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
 
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
@@ -33915,6 +33953,10 @@ msgstr "マップが未インストールです。クリックしてダウンロ
 msgid "Map of {mapName}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
+msgstr ""
+
 #: src/content/pages/MapDetailPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
@@ -36651,6 +36693,10 @@ msgstr "新規ユニット"
 #, fuzzy
 msgid "New variable"
 msgstr "新規変数"
+
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
 
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
@@ -46620,6 +46666,10 @@ msgstr "{replacement} に置き換え"
 msgid "replaced by {replacement} in {version}"
 msgstr "{version} で {replacement} に置き換え"
 
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
+
 #: src/scenario/triggerTypes.ts
 #, fuzzy
 msgid "Replaces a group's orders and puts it in motion on the new ones."
@@ -47161,6 +47211,10 @@ msgstr "制限付きの試合"
 msgid "Restricted battle — {summary}"
 msgstr "制限付きの試合 — {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -47407,11 +47461,6 @@ msgstr "リング"
 #, fuzzy
 msgid "Ring unready"
 msgstr "未準備の人に通知"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "環のあるガス惑星"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
@@ -52327,6 +52376,10 @@ msgstr ""
 msgid "Start anyway"
 msgstr "それでも開始"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #: src/mapconv/pages/components/mapTools.tsx
@@ -52913,6 +52966,10 @@ msgstr ""
 #, fuzzy
 msgid "Stop and return to the built pose"
 msgstr "停止して建設時のポーズに戻す"
+
+#: src/hub/pages/BrowsePage.tsx
+msgid "Stop filtering by {filterValue}"
+msgstr ""
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Stop ignoring"
@@ -54380,6 +54437,10 @@ msgstr "試合はなくなりました"
 #, fuzzy
 msgid "The battle is still open"
 msgstr "試合はまだ開いています"
+
+#: src/challenge/SubstitutedMapNote.tsx
+msgid "The battle map could not be saved. {reason}"
+msgstr ""
 
 #: src/multiplayer/battle/tweakDelivery.ts
 #, fuzzy
@@ -56346,6 +56407,10 @@ msgstr "マップを読み取れなかったため、スタートを配置でき
 msgid "The map could not be read."
 msgstr ""
 
+#: src/conquest/pages/GalaxyPage.tsx
+msgid "The map could not be regenerated. {reason}"
+msgstr ""
+
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
 msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
@@ -57082,6 +57147,10 @@ msgstr "州 {who} にはマップの他の部分から到達できません。�
 #, fuzzy
 msgid "The province {who} cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in {MANIFEST_FILE}, or paint it so it touches a neighbour."
 msgstr "州 {who} にはマップの他の部分から到達できません。何も接していません。{MANIFEST_FILE} で渡河点か道路を追加するか、隣の州に接するように塗ってください。"
+
+#: src/conquest/handmade/read.ts
+msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
+msgstr ""
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -58781,6 +58850,10 @@ msgstr "この複合パーツは複合パーツライブラリにありません
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "この複合パーツは新しいバージョンの coilbox で作成されています。"
 
+#: src/conquest/run.ts
+msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
 msgid "This copies the converted models and textures into {archive}, and moves every original <0>.3do</0> they replace aside so the conversion actually takes effect. It does not delete anything, and Undo puts it all back."
@@ -60370,6 +60443,10 @@ msgstr ""
 #, fuzzy
 msgid "this warpath"
 msgstr "このウォーパス"
+
+#: src/runlite/runlite-run.ts
+msgid "This warpath has moved on, so the battle was not counted."
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy

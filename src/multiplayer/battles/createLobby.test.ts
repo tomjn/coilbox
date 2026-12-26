@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ALLY_TEAM_RANGE,
+  clampCount,
   type NewLobbyForm,
   newLobbyProblem,
   PLAYERS_PER_TEAM_RANGE,
@@ -73,5 +74,21 @@ describe("shapeLabel", () => {
     expect(shapeLabel(2, 8)).toBe("8v8");
     expect(shapeLabel(3, 4)).toBe("4v4v4");
     expect(shapeLabel(2, 1)).toBe("1v1");
+  });
+
+  it("counts a part of a side as no side", () => {
+    expect(shapeLabel(2.5, 8)).toBe("8v8");
+  });
+});
+
+describe("clampCount", () => {
+  it("rounds a typed fraction down", () => {
+    expect(clampCount("2.5", ALLY_TEAM_RANGE)).toBe(2);
+    expect(clampCount("7.9", PLAYERS_PER_TEAM_RANGE)).toBe(7);
+  });
+
+  it("stays inside the range", () => {
+    expect(clampCount("", ALLY_TEAM_RANGE)).toBe(ALLY_TEAM_RANGE.min);
+    expect(clampCount("99", ALLY_TEAM_RANGE)).toBe(ALLY_TEAM_RANGE.max);
   });
 });

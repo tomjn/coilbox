@@ -1,0 +1,217 @@
+// @vitest-environment happy-dom
+/**
+ * A new sky, fog, cloud or water colour builds the 3D view's scene again. The ground keeps
+ * its picture through that (issue #7011).
+ *
+ * The canvas hook is swapped for one that builds against a stand-in renderer whenever what
+ * the scene is built from changes, since there is no WebGL here.
+ */
+import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { type DependencyList, useLayoutEffect } from "react";
+import {
+  type Mesh,
+  type MeshStandardMaterial,
+  Texture,
+  TextureLoader,
+  WebGLCoordinateSystem,
+} from "three";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { MapAppearance } from "../../bindings";
+import { MapPreview3D } from "./MapPreview3D";
+
+const m = vi.hoisted(() => ({
+  /** What the ground had on it in each frame that was drawn. */
+  frames: [] as { scene: number; map: unknown; relief: unknown }[],
+  scenes: 0,
+}));
+
+vi.mock("@/lib/useCanvas3D", () => ({
+  useCanvas3D: (
+    hostRef: { current: HTMLElement | null },
+    build: (canvas: unknown) => { dispose(): void } | undefined,
+    deps: DependencyList,
+  ) => {
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the real hook takes the caller's list too
+    useLayoutEffect(() => {
+      const host = hostRef.current;
+      if (!host) return;
+      const scene = ++m.scenes;
+      const domElement = document.createElement("canvas");
+      host.appendChild(domElement);
+      const own: Record<string | symbol, unknown> = {
+        domElement,
+        coordinateSystem: WebGLCoordinateSystem,
+        extensions: { has: () => false },
+        capabilities: { maxTextureSize: 4096 },
+        render: (drawn: { children: Mesh[] }) => {
+          const ground = drawn.children?.find(
+            (o) => o.type === "Mesh",
+          )?.material;
+          const { map, displacementMap } = ground as MeshStandardMaterial;
+          m.frames.push({ scene, map, relief: displacementMap });
+        },
+      };
+      const renderer = new Proxy(own, {
+        get: (target, key) => (key in target ? target[key] : () => {}),
+        set: () => true,
+      });
+      const built = build({
+        renderer,
+        host,
+        render: () => {},
+        resize: () => {},
+      });
+      return () => {
+        built?.dispose();
+        domElement.remove();
+      };
+    }, [...deps]);
+  },
+}));
+// What the water mirrors is drawn by the renderer, which is not here.
+vi.mock("three", async (original) => ({
+  ...(await original<typeof import("three")>()),
+  PMREMGenerator: class {
+    fromScene = () => ({ texture: null, dispose: () => {} });
+    dispose = () => {};
+  },
+}));
+
+const HEIGHTS = {
+  words: new Uint16Array(16).fill(1000),
+  width: 4,
+  height: 4,
+};
+const SPLATS = {
+  colour: null,
+  normals: {
+    normalSrcs: ["data:n1", null, null, null],
+    alpha: false,
+    distribution: {
+      src: "data:weights",
+      texScales: [1, 1, 1, 1],
+      texMults: [1, 1, 1, 1],
+    },
+  },
+  detailNormalSrc: "data:bumps",
+} as never;
+
+const view = (fog: number, textureSrc = "data:ground") => (
+  <PersistentStoreProvider storage={memoryStorage()}>
+    <MapPreview3D
+      heightWords={HEIGHTS}
+      textureSrc={textureSrc}
+      detailSrc="data:detail"
+      splats={SPLATS}
+      appearance={{ fogColor: [fog, 0, 0] } as MapAppearance}
+      minHeight={-20}
+      maxHeight={300}
+      worldWidth={512}
+      worldHeight={512}
+      showSky={false}
+      stillWater
+    />
+  </PersistentStoreProvider>
+);
+
+/** Every picture asked for, with how often it was freed. */
+let loaded: { src: string; tex: Texture<HTMLImageElement>; freed: number }[] =
+  [];
+
+beforeEach(() => {
+  loaded = [];
+  m.frames = [];
+  m.scenes = 0;
+  vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
+    async (src) => {
+      const one = { src, tex: new Texture<HTMLImageElement>(), freed: 0 };
+      one.tex.addEventListener("dispose", () => {
+        one.freed++;
+      });
+      loaded.push(one);
+      return one.tex;
+    },
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+const SOURCES = [
+  "data:bumps",
+  "data:detail",
+  "data:ground",
+  "data:n1",
+  "data:weights",
+];
+const last = () => m.frames.at(-1);
+const sources = () => loaded.map(({ src }) => src).sort();
+
+it("draws a new scene with the ground's picture at once, and loads nothing again", async () => {
+  const { rerender } = render(view(0));
+  await waitFor(() => expect(last()?.map).toBeTruthy());
+  const ground = loaded.find(({ src }) => src === "data:ground")?.tex;
+  expect(sources()).toEqual(SOURCES);
+
+  for (let change = 1; change <= 50; change++) {
+    m.frames = [];
+    rerender(view(change / 100));
+    // Nothing is waited for: this is what is on screen with the new colour.
+    expect(last()).toMatchObject({ scene: change + 1, map: ground });
+    expect(last()?.relief).toBeTruthy();
+    expect(screen.queryByText(/^Loading/)).toBeNull();
+  }
+  await act(async () => {});
+  expect(sources()).toEqual(SOURCES);
+  expect(loaded.map(({ freed }) => freed)).toEqual([0, 0, 0, 0, 0]);
+});
+
+it("frees each picture once, when the view goes", async () => {
+  const { rerender, unmount } = render(view(0));
+  await waitFor(() => expect(last()?.map).toBeTruthy());
+  rerender(view(0.5));
+  unmount();
+  await act(async () => {});
+  expect(loaded.map(({ freed }) => freed)).toEqual([1, 1, 1, 1, 1]);
+});
+
+it("frees a replaced picture, and draws nothing with it after", async () => {
+  const { rerender } = render(view(0));
+  await waitFor(() => expect(last()?.map).toBeTruthy());
+  const old = loaded.find(({ src }) => src === "data:ground");
+  let framesWhenFreed = -1;
+  old?.tex.addEventListener("dispose", () => {
+    framesWhenFreed = m.frames.length;
+  });
+  rerender(view(0, "data:other"));
+  await waitFor(() => expect(last()?.map).toBeTruthy());
+  const other = loaded.find(({ src }) => src === "data:other");
+  expect(last()?.map).toBe(other?.tex);
+  expect(old?.freed).toBe(1);
+  expect(other?.freed).toBe(0);
+  expect(
+    m.frames.slice(framesWhenFreed).filter(({ map }) => map === old?.tex),
+  ).toEqual([]);
+});
+
+it("frees a picture that arrives after another was asked for", async () => {
+  const waiting: (() => void)[] = [];
+  const make = vi.mocked(TextureLoader.prototype.loadAsync);
+  const now = make.getMockImplementation();
+  make.mockImplementation(async (src, ...rest) => {
+    if (src === "data:ground")
+      await new Promise<void>((done) => waiting.push(done));
+    return (now as typeof TextureLoader.prototype.loadAsync)(src, ...rest);
+  });
+  const { rerender } = render(view(0));
+  await waitFor(() => expect(waiting).toHaveLength(1));
+  rerender(view(0, "data:other"));
+  await waitFor(() => expect(last()?.map).toBeTruthy());
+  await act(async () => waiting[0]());
+  const late = loaded.find(({ src }) => src === "data:ground");
+  expect(late?.freed).toBe(1);
+  expect(last()?.map).toBe(loaded.find(({ src }) => src === "data:other")?.tex);
+});

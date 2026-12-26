@@ -232,6 +232,34 @@ describe("useUnitsyncArchiveTree", () => {
     expect(renders[before].tree).toBeNull();
     expect(renders[before].loading).toBe(true);
   });
+
+  it("shows a listed archive again at once when the next one never finished", async () => {
+    const treeA = { entries: [], errors: [] };
+    bindings.unitsyncArchiveTree.mockResolvedValueOnce(treeA);
+    bindings.unitsyncArchiveTree.mockReturnValueOnce(never());
+    const { result, rerender } = recorded(
+      ({ archive }: { archive: string }) =>
+        useUnitsyncArchiveTree("/engine", dir, archive),
+      { archive: "A.sdz" },
+    );
+    await waitFor(() => expect(result.current.tree).toBe(treeA));
+    rerender({ archive: "B.sdz" });
+    expect(result.current.loading).toBe(true);
+    rerender({ archive: "A.sdz" });
+    expect(result.current).toEqual({ tree: treeA, loading: false });
+  });
+
+  it("is not loading when the archive goes away before it was listed", () => {
+    bindings.unitsyncArchiveTree.mockReturnValueOnce(never());
+    const { result, rerender } = recorded(
+      ({ archive }: { archive?: string }) =>
+        useUnitsyncArchiveTree("/engine", dir, archive),
+      { archive: "A.sdz" } as { archive?: string },
+    );
+    expect(result.current.loading).toBe(true);
+    rerender({ archive: undefined });
+    expect(result.current).toEqual({ tree: null, loading: false });
+  });
 });
 
 describe("useUnitsyncArchiveFile", () => {
@@ -249,6 +277,22 @@ describe("useUnitsyncArchiveFile", () => {
     rerender({ file: "b.txt" });
     expect(renders[before].data).toBeNull();
     expect(renders[before].loading).toBe(true);
+  });
+
+  it("shows a read file again at once when the next one never finished", async () => {
+    const fileA = { kind: "text", text: "a" };
+    bindings.unitsyncArchiveFile.mockResolvedValueOnce(fileA);
+    bindings.unitsyncArchiveFile.mockReturnValueOnce(never());
+    const { result, rerender } = recorded(
+      ({ file }: { file: string }) =>
+        useUnitsyncArchiveFile("/engine", dir, "A.sdz", file),
+      { file: "a.txt" },
+    );
+    await waitFor(() => expect(result.current.data).toBe(fileA));
+    rerender({ file: "b.txt" });
+    expect(result.current.loading).toBe(true);
+    rerender({ file: "a.txt" });
+    expect(result.current).toEqual({ data: fileA, loading: false });
   });
 });
 

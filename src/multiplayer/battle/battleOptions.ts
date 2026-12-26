@@ -266,15 +266,48 @@ export function resetEdits(
 export const canEditBattleOptions = (isFounder: boolean, hostIsBot: boolean) =>
   isFounder || hostIsBot;
 
-/** One in-flight edit: the value we asked for and the confirmed value at the time. */
+/** A value that went to the server and has not been answered yet. */
+interface SentValue {
+  value: string;
+  /** The host cleared the option, which a battle we host answers with no tag. */
+  withdraw: boolean;
+}
+
+/** One in-flight edit: the value we asked for and the last confirmed value. */
 export interface PendingEdit {
   target: string;
   prev: string;
+  /** The target has not been sent yet, so no answer can be for it. */
+  waiting?: boolean;
+  /** Every value of this option still to be answered, oldest first. */
+  sent?: SentValue[];
 }
 /** Pending edits keyed by lowercased script-tag key. */
 export type PendingMap = Record<string, PendingEdit>;
 
-/** Drop pending edits the server has echoed (confirmed value moved off `prev`). */
+/** An edit after the server confirms `confirmed`, or null once it is settled. */
+function reconcileEdit(
+  edit: PendingEdit,
+  confirmed: string,
+): PendingEdit | null {
+  if (confirmed === edit.prev) return edit; // no echo yet
+  const sent = edit.sent ?? [];
+  const answered = sent.findIndex(
+    (s) => s.value === confirmed || (s.withdraw && confirmed === ""),
+  );
+  // Nothing before the answered value is still to come.
+  const left = sent.slice(answered + 1);
+  if (edit.waiting) return { ...edit, prev: confirmed, sent: left };
+  // Somebody else's value, or the answer to the last one we sent.
+  if (answered < 0 || left.length === 0) return null;
+  return { ...edit, prev: confirmed, sent: left };
+}
+
+/**
+ * Drop pending edits the server has settled: it answered the last value sent, or
+ * somebody else changed the option since. An answer to an earlier value, or one
+ * that arrives before the target is sent, keeps the edit.
+ */
 export function reconcilePending(
   pending: PendingMap,
   scriptTags: Record<string, string>,
@@ -282,7 +315,8 @@ export function reconcilePending(
   const next: PendingMap = {};
   for (const [tagKey, edit] of Object.entries(pending)) {
     const confirmed = lookupTag(scriptTags, tagKey) ?? "";
-    if (confirmed === edit.prev) next[tagKey] = edit; // no echo yet
+    const kept = reconcileEdit(edit, confirmed);
+    if (kept) next[tagKey] = kept;
   }
   return next;
 }

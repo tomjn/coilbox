@@ -177,7 +177,7 @@ fn parse(pump: &mut Pump, node: &mut Node, block_type: &str, depth: usize) -> bo
     if grammar::KEYWORDS.contains(&lower.as_str()) {
         let next = pump.next();
         if next.to_lowercase() == lower {
-            node.children.push(Node::leaf("keyword", next));
+            node.children.push(Node::leaf("keyword", lower));
             return true;
         }
         return false;
@@ -185,7 +185,7 @@ fn parse(pump: &mut Pump, node: &mut Node, block_type: &str, depth: usize) -> bo
     if grammar::SYMBOLS.contains(&lower.as_str()) {
         let next = pump.next();
         if next.to_lowercase() == lower {
-            node.children.push(Node::leaf("symbol", next));
+            node.children.push(Node::leaf("symbol", lower));
             return true;
         }
         return false;

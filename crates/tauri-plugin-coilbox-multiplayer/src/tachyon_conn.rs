@@ -34,7 +34,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use coilbox_lobby_protocol::{Delta, LobbyState, LoginPhase};
+use coilbox_lobby_protocol::{redact_json, redact_line, Delta, Direction, LobbyState, LoginPhase};
 use coilbox_tachyon_protocol::{parse_frame, TachyonMessage};
 use serde_json::{json, Value};
 use tauri::ipc::Channel;
@@ -201,7 +201,7 @@ async fn run_loop(mut socket: TachyonSocket, ctx: TachyonConnContext) {
             &console,
             LobbyEvent::Console {
                 direction: direction.to_owned(),
-                line: frame.to_owned(),
+                line: redact_json(frame).into_owned(),
             },
         );
     }));
@@ -841,7 +841,9 @@ fn act(client: TachyonClient, sink: EventSink, request: tachyon_room::Request) {
             return;
         };
         if request.command == "lobby/joinAllyTeam" && is_full(&error) {
-            ask(client, sink, "lobby/joinQueue", None);
+            if let Err(error) = client.request("lobby/joinQueue", None).await {
+                refused(&sink, "lobby/joinQueue", &error);
+            }
             return;
         }
         refused(&sink, request.command, &error);
@@ -987,6 +989,7 @@ fn what(command: &str) -> &str {
         "lobby/unboss" => "Standing that boss down",
         "lobby/create" => "Creating the lobby",
         "lobby/startBattle" => "Starting the match",
+        "lobby/voteSubmit" => "Casting your vote",
         "matchmaking/list" => "Fetching the queues",
         "matchmaking/queue" => "Starting the search",
         "matchmaking/ready" => "Accepting the match",
@@ -1083,8 +1086,9 @@ fn ask(client: TachyonClient, sink: EventSink, command: &'static str, data: Opti
 
 /// Note a queued TASServer line that this connection cannot carry. It goes to the
 /// console as an outbound entry, because that is where the user would otherwise
-/// look for it and find nothing.
+/// look for it and find nothing. It loses its secrets like a line that was sent.
 fn not_sent(sink: &EventSink, what: &str) {
+    let what = redact_line(what, Direction::Out);
     emit(
         sink,
         LobbyEvent::Console {
@@ -1373,6 +1377,59 @@ mod tests {
             console["line"].as_str().unwrap().contains("user/updated"),
             "unexpected console line: {console}"
         );
+    }
+
+    #[test]
+    fn a_line_that_was_not_sent_is_shown_without_its_secret() {
+        let (channel, mut rx) = recording();
+        let sink: EventSink = Arc::new(Mutex::new(channel));
+        not_sent(&sink, "JOIN main made-up");
+        assert_eq!(
+            rx.try_recv().unwrap()["line"],
+            "not sent, this server speaks Tachyon: JOIN main <redacted>"
+        );
+    }
+
+    /// The player reads this frame in the console, and the match's password is
+    /// not in it.
+    #[tokio::test]
+    async fn a_match_start_reaches_the_console_without_its_password() {
+        let url = serve(|mut ws| async move {
+            ws.send(Message::text(
+                json!({
+                    "type": "request",
+                    "messageId": "1",
+                    "commandId": "battle/start",
+                    "data": {
+                        "username": "alice",
+                        "password": "made-up",
+                        "ip": "203.0.113.7",
+                        "port": 8452,
+                        "engine": { "version": "2025.01.4" },
+                        "game": { "springName": "Some Game 1.0" },
+                        "map": { "springName": "Some Map 1.0" },
+                    },
+                })
+                .to_string(),
+            ))
+            .await
+            .unwrap();
+            std::future::pending::<()>().await;
+        })
+        .await;
+        let mut rx = connect(&Registry::default(), "alice@bar:443", &url).await;
+
+        let line = loop {
+            let event = wait_for(&mut rx, "console").await;
+            if event["direction"] == "in" {
+                break event["line"].as_str().unwrap().to_owned();
+            }
+        };
+        assert!(!line.contains("made-up"), "{line}");
+        let frame: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(frame["commandId"], "battle/start");
+        assert_eq!(frame["data"]["password"], "<redacted>");
+        assert_eq!(frame["data"]["ip"], "203.0.113.7");
     }
 
     /// The reduction is tested a frame at a time in [`coilbox_tachyon_client::tachyon_users`].
@@ -1839,6 +1896,9 @@ mod tests {
                     Some("lobby/joinAllyTeam") => {
                         json!({ "type": "response", "status": "failed", "reason": "ally_team_full" })
                     }
+                    Some("lobby/joinQueue") => {
+                        json!({ "type": "response", "status": "failed", "reason": "command_unimplemented" })
+                    }
                     _ => json!({ "type": "response", "status": "success" }),
                 };
                 let body = response.as_object_mut().unwrap();
@@ -1885,6 +1945,41 @@ mod tests {
         let frame = wait_for_sent(&mut seen_rx, "lobby/joinAllyTeam").await;
         assert_eq!(frame["data"]["allyTeam"], "02");
         wait_for_sent(&mut seen_rx, "lobby/joinQueue").await;
+        // This server has no queue, and the player hears about it.
+        let text = loop {
+            let delta = wait_for(&mut rx, "delta").await["delta"].clone();
+            if delta["kind"] == "serverMessage" {
+                break delta["text"].as_str().unwrap().to_owned();
+            }
+        };
+        assert!(
+            text.starts_with("Joining the queue for a seat failed."),
+            "{text}"
+        );
+    }
+
+    /// Every request a battle room control sends, so that a refusal reads in the
+    /// control's words and not in the protocol's.
+    #[test]
+    fn a_refused_room_action_is_named_in_plain_words() {
+        for command in [
+            "lobby/addBot",
+            "lobby/appointBoss",
+            "lobby/create",
+            "lobby/joinAllyTeam",
+            "lobby/joinQueue",
+            "lobby/kickban",
+            "lobby/removeBot",
+            "lobby/spectate",
+            "lobby/startBattle",
+            "lobby/unboss",
+            "lobby/update",
+            "lobby/updateBot",
+            "lobby/updateClientStatus",
+            "lobby/voteSubmit",
+        ] {
+            assert_ne!(what(command), command);
+        }
     }
 
     /// The `user/updated` that gives user 2 a name, so a message from them
