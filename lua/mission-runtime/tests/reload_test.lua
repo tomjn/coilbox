@@ -1,8 +1,8 @@
 -- Proves what a mission keeps when `/luarules reload` loads the runtime again in
 -- the middle of it (issue #4147): its actors, its invulnerable units, its
 -- anchors, its variables and objectives, the triggers that had already fired,
--- how it ended, what its teams are paid, what it unlocked and which build icons
--- it greyed. Run it with:
+-- how it ended, what its teams are paid, what it unlocked, which build icons it
+-- greyed and which areas it was revealing. Run it with:
 --
 --   luajit lua/mission-runtime/tests/reload_test.lua
 --
@@ -445,6 +445,85 @@ check("an icon the mission freed and the game then greyed is the game's after a 
 	icon(again, builder, "nuke").disabled == true)
 
 --------------------------------------------------------------------------------
+-- Which areas are revealed (issue #6844).
+--------------------------------------------------------------------------------
+
+local UNTIL = "coilbox_mission_reveal_until"
+
+local REVEALING = compiled({
+	teams = MISSION.teams,
+	zones = {
+		{ id = "depot", shape = "circle", center = { x = 500, z = 600 }, radius = 200 },
+		{ id = "yard", shape = "circle", center = { x = 1500, z = 600 }, radius = 200 },
+	},
+	triggers = {
+		once("look", {
+			{ type = "reveal_area", params = { zone = "depot", team = "player", seconds = 3 } },
+			{ type = "reveal_area", params = { zone = "yard", team = "player" } },
+		}),
+	},
+})
+local DEPOT_X, YARD_X = 500, 1500
+
+--- The unit lighting a zone and how many there are, found by where they stand,
+-- so one the runtime has forgotten is found as well.
+local function lighting(engine, x)
+	local found, count = nil, 0
+	for unitID, unit in pairs(engine.units) do
+		if unit.alive and unit.x == x and unit.z == 600 then
+			found, count = unitID, count + 1
+		end
+	end
+	return found, count
+end
+
+local lit = playedTo(RELOAD_FRAME, REVEALING)
+local timed, endless = lighting(lit, DEPOT_X), lighting(lit, YARD_X)
+check("two areas are revealed before the reload, one with an end and one without",
+	timed ~= nil and endless ~= nil and lit.GG.CoilboxMission.reveal.spotterCount(0) == 2)
+-- The trigger fires on the first polled tick, frame 15, and three seconds is 90
+-- frames.
+local ENDS = 105
+local timedParams = lit.unitRulesParams[timed] or {}
+local endlessParams = lit.unitRulesParams[endless] or {}
+check("only the side that was shown an area can read that it was",
+	isPrivate(timedParams.coilbox_mission_reveal) and isPrivate(timedParams[UNTIL])
+		and isPrivate(endlessParams.coilbox_mission_reveal) and endlessParams[UNTIL] == nil)
+
+after = reloaded(lit, REVEALING)
+local reveal = after.GG.CoilboxMission.reveal
+check("a reload knows both units for what they are",
+	reveal.isSpotter(timed) and reveal.isSpotter(endless))
+check("and leaves both out of a count of the team's units",
+	reveal.spotterCount(0) == 2 and reveal.spotterCount(0, lit.units[timed].defID) == 2
+		and reveal.spotterCount(1) == 0, reveal.spotterCount(0))
+check("neither can be damaged", damageTo(after, timed) == 0 and damageTo(after, endless) == 0)
+playOn(after, ENDS - 1 - RELOAD_FRAME)
+check("the timed reveal is lit until its end", lighting(after, DEPOT_X) == timed)
+after.env:GameFrame(ENDS)
+check("and its unit is gone on that frame", lighting(after, DEPOT_X) == nil)
+check("while the reveal with no end is still there",
+	lighting(after, YARD_X) == endless and reveal.spotterCount(0) == 1)
+check("and can still be hidden",
+	reveal.hide("yard", "player") == true and lighting(after, YARD_X) == nil)
+
+after = reloaded(lit, REVEALING)
+after.GG.CoilboxMission.reveal.reveal("depot", "player")
+local _, standing = lighting(after, DEPOT_X)
+check("revealing the same area after the reload adds no second unit", standing == 1, standing)
+again = reloaded(after, REVEALING)
+playOn(again, ENDS - RELOAD_FRAME)
+check("and with no end given, a second reload does not bring the old end back",
+	lighting(again, DEPOT_X) == timed)
+
+-- Before the first tick, when only a game's own Lua can have asked.
+after = reloaded(lit, REVEALING)
+after.GG.CoilboxMission.reveal.reveal("depot", "player", 10)
+playOn(after, ENDS - RELOAD_FRAME)
+check("a reveal asked for before the first tick after a reload is timed from the reload",
+	lighting(after, DEPOT_X) == timed)
+
+--------------------------------------------------------------------------------
 -- What cannot be kept is said.
 --------------------------------------------------------------------------------
 
@@ -454,6 +533,8 @@ check("a reload says it happened, and at which frame",
 check("and names what the runtime could not keep", logged(after, "Not kept:")
 	and logged(after, "which units are in a group")
 	and logged(after, "how long a zone has been held"))
+check("and says that reveals are kept, not lost",
+	logged(after, "which areas are revealed") and not logged(after, "which reveals are lit"))
 
 local fresh = playedTo(1)
 check("a mission that is not reloaded says nothing of the kind",
