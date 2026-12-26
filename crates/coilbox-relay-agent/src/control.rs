@@ -115,6 +115,10 @@ impl Reporter {
 /// Requests as they arrive, already parsed.
 pub struct Requests {
     asked: mpsc::Receiver<Request>,
+    /// The request [`Requests::next`] last handed out, until it is settled.
+    /// Kept here because the loop serving it is dropped when its relay fails,
+    /// and the next relay has to finish it (issue #6815).
+    in_hand: Option<Request>,
 }
 
 impl Requests {
@@ -275,12 +279,25 @@ impl Requests {
                  now on, so anybody trying to join will not get in."
             );
         });
-        Requests { asked }
+        Requests {
+            asked,
+            in_hand: None,
+        }
     }
 
     /// The next request, or nothing ever again because coilbox has gone.
+    ///
+    /// Hands out the same request again until [`Requests::settled`] is called.
     pub async fn next(&mut self) -> Option<Request> {
-        self.asked.recv().await
+        if self.in_hand.is_none() {
+            self.in_hand = self.asked.recv().await;
+        }
+        self.in_hand.clone()
+    }
+
+    /// The request in hand has its outcome, so the next one can be taken.
+    pub fn settled(&mut self) {
+        self.in_hand = None;
     }
 }
 

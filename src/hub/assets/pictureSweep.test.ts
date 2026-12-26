@@ -18,7 +18,7 @@ import {
   sweepGamePictures,
   unitsWithGaps,
 } from "./pictureSweep";
-import { RENDER_ANGLES, renderVariant } from "./vocabulary";
+import { PLAN_ANGLE, RENDER_ANGLES, renderVariant } from "./vocabulary";
 
 /**
  * The sweep is a survey and then a fill, and what these assert is the join
@@ -279,7 +279,8 @@ function watcher(
           ),
       };
     },
-    backfill: undefined as never,
+    // Only this machine's renders are read here. It has none unless a test says.
+    backfill: { held: async () => new Map() } as never,
     record: (game, written) => {
       watch.recorded.push({ game, written });
     },
@@ -383,6 +384,46 @@ describe("a sweep over the installed games", () => {
       wanted: 5,
       covered: 3,
     });
+  });
+
+  /** A model reaching past its footprint is drawn larger than the worker guesses,
+   *  so the hub holds its plan under the name this machine wrote down. */
+  it("does not want a unit whose plan the hub holds at the size it was drawn", async () => {
+    const watch = watcher({ dataset: () => roster(1), hubHasPic: () => true });
+    const plan = renderVariant(PLAN_ANGLE);
+    watch.tools.backfill = {
+      held: async (_game: string, variant: string) =>
+        variant === plan
+          ? new Map([
+              [
+                "unit0",
+                {
+                  modelDigest: "model-unit0",
+                  footprintX: 2,
+                  footprintZ: 3,
+                  sourceHash: "src-drawn-wider",
+                  width: 216,
+                  height: 252,
+                },
+              ],
+            ])
+          : new Map(),
+    } as never;
+    watch.tools.ask = async (_hubUrl, keys) =>
+      keys.map(
+        (key) =>
+          ({
+            ...key,
+            status:
+              key.source_hash === `src-unit0-${PLAN_ANGLE}`
+                ? "changed"
+                : "have",
+          }) as HaveResult,
+      );
+    const report = await run(watch);
+
+    expect(report.games[0]).toMatchObject({ units: 1, wanted: 0 });
+    expect(watch.fills).toEqual([]);
   });
 
   /** Voidborn: a send that runs out of the hour's allowance must still have

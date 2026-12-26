@@ -130,7 +130,12 @@ import {
   uploadRunStopping,
 } from "./runningUploads";
 import { type AssetUpload, uploadAssetsToHub } from "./upload";
-import { RENDER_ANGLES, RENDER_VERSION, renderVariant } from "./vocabulary";
+import {
+  PLAN_ANGLE,
+  RENDER_ANGLES,
+  RENDER_VERSION,
+  renderVariant,
+} from "./vocabulary";
 
 /**
  * Every angle the vocabulary lists, which is four (issue #1951).
@@ -375,17 +380,22 @@ export async function backfillBlueprintUnits(
 
   // One mount, and the answer is what every angle's render will be called rather
   // than a render. Nothing has been drawn at this point and nothing needs to be.
-  const keyed = await tools.renderKeys({
-    ...archive,
-    angles: [...BACKFILL_ANGLES],
-    rendererVersion: RENDER_VERSION,
-    units: working.map((unit) => ({
-      unit: unit.name,
-      object: unit.objectName,
-      footprintX: unit.footprintX,
-      footprintZ: unit.footprintZ,
-    })),
-  });
+  const keyed = await namePlansAsDrawn(
+    target.game,
+    working,
+    await tools.renderKeys({
+      ...archive,
+      angles: [...BACKFILL_ANGLES],
+      rendererVersion: RENDER_VERSION,
+      units: working.map((unit) => ({
+        unit: unit.name,
+        object: unit.objectName,
+        footprintX: unit.footprintX,
+        footprintZ: unit.footprintZ,
+      })),
+    }),
+    tools.held,
+  );
 
   const keys = renderKeysToAsk(target.game, working, keyed);
   // Nothing to ask about a picture that is not going anywhere, and a have check
@@ -656,6 +666,58 @@ interface Picture {
   angle: string;
   /** `render:<angle>`, carried alongside so it is worked out once. */
   variant: string;
+}
+
+/**
+ * The keys, with each plan named by the size this machine really drew it at
+ * (issue #6769).
+ *
+ * The worker names a plan as if one square of space round the footprint were
+ * enough. A model that reaches further is drawn larger, and the size is part of
+ * the `sourceHash`, so that name is not the one the picture was sent under. The
+ * reach is not known until the unit is drawn, so the right name comes from the
+ * record of the last draw, if it was of the same model on the same footprint.
+ *
+ * Only the plan, because every other angle has one fixed size. A record with no
+ * footprint is from before they were written down, and changes nothing here.
+ */
+export async function namePlansAsDrawn(
+  game: string,
+  units: readonly BackfillUnit[],
+  keyed: UnitRenderKeysResult,
+  held: BackfillTools["held"],
+): Promise<UnitRenderKeysResult> {
+  const variant = renderVariant(PLAN_ANGLE);
+  const named = units.filter((unit) => keyed.keys[unit.name]?.[variant]);
+  const renders = await held(
+    game,
+    variant,
+    RENDER_VERSION,
+    named.map((unit) => unit.name),
+    keyed.sourceArchive,
+  );
+  const keys = { ...keyed.keys };
+  for (const unit of named) {
+    const key = keys[unit.name][variant];
+    const render = renders.get(unit.name.toLowerCase());
+    if (
+      render?.modelDigest !== key.modelDigest ||
+      render.footprintX !== unit.footprintX ||
+      render.footprintZ !== unit.footprintZ
+    ) {
+      continue;
+    }
+    keys[unit.name] = {
+      ...keys[unit.name],
+      [variant]: {
+        ...key,
+        sourceHash: render.sourceHash,
+        widthPx: render.width,
+        heightPx: render.height,
+      },
+    };
+  }
+  return { ...keyed, keys };
 }
 
 /**

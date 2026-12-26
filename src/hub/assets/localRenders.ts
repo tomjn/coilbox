@@ -62,6 +62,8 @@ export async function rememberLocalRender(
       modelDigest: asset.modelDigest,
       sourceArchive: asset.sourceArchive,
       rendererVersion: asset.rendererVersion,
+      footprintX: asset.footprintX,
+      footprintZ: asset.footprintZ,
       width: asset.width,
       height: asset.height,
     });
