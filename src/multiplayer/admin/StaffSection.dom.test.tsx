@@ -9,7 +9,13 @@
  * Whether the tool itself is hidden from a moderator is `tools.test.ts`'s.
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AdminOutcome, AdminReply } from "../bindings";
@@ -30,8 +36,21 @@ vi.mock("@picoframe/frame", () => ({
 // The popover's real Radix implementation only draws its content once open,
 // which needs positioning APIs jsdom/happy-dom does not implement. Stood in
 // so the content is always drawn, matching MaintenanceSection.dom.test.tsx.
+// `popover.setOpen` stands in for the person opening or closing it.
+const popover = vi.hoisted(() => ({
+  setOpen: (_open: boolean): void => {},
+}));
 vi.mock("@/components/ui/popover", () => ({
-  Popover: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  Popover: ({
+    children,
+    onOpenChange,
+  }: {
+    children: ReactNode;
+    onOpenChange?: (open: boolean) => void;
+  }) => {
+    popover.setOpen = (open) => onOpenChange?.(open);
+    return <div>{children}</div>;
+  },
   PopoverTrigger: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),
@@ -225,5 +244,34 @@ describe("changing an account's access", () => {
     expect(await screen.findByText("The server refused")).toBeTruthy();
     expect(screen.getByText("User not found.")).toBeTruthy();
     expect(mpAdminCommand).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts from User with no result each time the box opens", async () => {
+    mpAdminCommand
+      .mockResolvedValueOnce(answered(listModsReply([], [])))
+      .mockResolvedValueOnce(
+        answered({ shape: "setAccess", success: true, message: "" }),
+      )
+      .mockResolvedValue(answered(listModsReply([], ["Alice"])));
+    draw();
+    fireEvent.change(screen.getByLabelText("Username"), {
+      target: { value: "Alice" },
+    });
+    act(() => popover.setOpen(true));
+    await pickLevel("mod");
+    fireEvent.click(screen.getByRole("button", { name: "Change access" }));
+    expect(await screen.findByText("Done.")).toBeTruthy();
+
+    act(() => popover.setOpen(false));
+    fireEvent.change(screen.getByLabelText("Username"), {
+      target: { value: "Bob" },
+    });
+    act(() => popover.setOpen(true));
+
+    expect(screen.queryByText("Done.")).toBeNull();
+    expect(screen.getByLabelText("New access level")).toHaveProperty(
+      "value",
+      "user",
+    );
   });
 });
