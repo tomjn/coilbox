@@ -60,21 +60,20 @@ table.sort(names)
 /// The rest of the script. A read for one match puts [`ENGINE_KEEPS`] between
 /// the two halves.
 const UNIT_DATASET_SHIM_TAIL: &str = r#"
--- A unit is mobile if its unitdef declares a non-zero speed. Games spell this
--- field differently (modern `speed`, legacy `maxvelocity`/`maxVelocity`), so try
--- each; a building leaves them all nil/0.
-local function speed_of(d)
-  if type(d) ~= 'table' then return 0 end
-  return tonumber(d.speed) or tonumber(d.maxvelocity) or tonumber(d.maxVelocity) or 0
+-- Every `ld` below is a def as `lowered` returns it, so a field is named once,
+-- in lower case, whatever case the game wrote it in.
+
+-- A unit is mobile if its unitdef declares a non-zero speed, as the modern
+-- `speed` or the legacy `maxvelocity`. A building leaves both nil/0.
+local function speed_of(ld)
+  return tonumber(ld.speed) or tonumber(ld.maxvelocity) or 0
 end
 
--- How much ground a unit stands on, in build squares. The def scripts lowercase
--- their keys, but the field is spelled `footprintX` in a unitdef, so both are
--- tried. The engine takes max(1, floor(n)), so a missing or nonsense value is a
--- single square rather than a building of no size.
-local function footprint(d, lower, upper)
-  if type(d) ~= 'table' then return 1 end
-  local n = tonumber(d[lower]) or tonumber(d[upper]) or 1
+-- How much ground a unit stands on, in build squares. The engine takes
+-- max(1, floor(n)), so a missing or nonsense value is a single square rather
+-- than a building of no size.
+local function footprint(ld, key)
+  local n = tonumber(ld[key]) or 1
   n = math.floor(n)
   if n < 1 then n = 1 end
   return n
@@ -84,9 +83,8 @@ end
 -- `maxSlope` and turns it into the height difference it will tolerate across
 -- the footprint, clamping the angle to 0..89 first. A def that says nothing
 -- gets 0, which is the engine's own default and means perfectly flat ground.
-local function maxslope(d)
-  if type(d) ~= 'table' then return 0 end
-  local n = tonumber(d.maxslope) or tonumber(d.maxSlope) or 0
+local function maxslope(ld)
+  local n = tonumber(ld.maxslope) or 0
   if n < 0 then n = 0 end
   if n > 89 then n = 89 end
   return n
@@ -95,13 +93,9 @@ end
 -- Whether the building sits on the water rather than on the seabed. The engine
 -- takes `floater`, or the mere presence of a `waterline` key, and a floater is
 -- exempt from the slope test wherever the ground is below sea level.
-local function floats(d)
-  if type(d) ~= 'table' then return '0' end
-  local v = d.floater
-  if v == nil then v = d.Floater end
-  if v == nil then
-    return (d.waterline ~= nil or d.WaterLine ~= nil or d.waterLine ~= nil) and '1' or '0'
-  end
+local function floats(ld)
+  local v = ld.floater
+  if v == nil then return ld.waterline ~= nil and '1' or '0' end
   if type(v) == 'number' then return v ~= 0 and '1' or '0' end
   return v and '1' or '0'
 end
@@ -111,18 +105,15 @@ end
 -- [-maxWaterDepth, -minWaterDepth], which is how a naval yard is kept in the sea
 -- and a land building out of it. A def that says nothing gets the engine's own
 -- defaults of -10e6 and +10e6, a band nothing falls outside.
-local function depth(d, lower, upper, fallback)
-  if type(d) ~= 'table' then return fallback end
-  local n = tonumber(d[lower]) or tonumber(d[upper]) or fallback
-  return n
+local function depth(ld, key, fallback)
+  return tonumber(ld[key]) or fallback
 end
 
 -- How far below the water a floater sits. `GetBuildHeight` levels a floater to
 -- -waterline rather than to the ground under it, so this is what a floating
 -- building is measured against. The engine's default is 0.
-local function waterline_of(d)
-  if type(d) ~= 'table' then return 0 end
-  return tonumber(d.waterline) or tonumber(d.WaterLine) or tonumber(d.waterLine) or 0
+local function waterline_of(ld)
+  return tonumber(ld.waterline) or 0
 end
 
 -- A number as JSON, or nil for anything that is not one. An infinity or a NaN
@@ -161,12 +152,16 @@ end
 -- written, a legacy `.fbi` arrives lowercased from the TDF parser, and the
 -- engine's own table lookups do not care either way. Reading a def by name has
 -- to go through an index like this or it finds a field in one game and not in
--- the next.
+-- the next. A key already in lower case wins over another spelling of it, as it
+-- does in the engine.
 local function lowered(t)
   local out = {}
   if type(t) ~= 'table' then return out end
   for k, v in pairs(t) do
-    if type(k) == 'string' then out[string.lower(k)] = v end
+    if type(k) == 'string' then
+      local low = string.lower(k)
+      if k == low or t[low] == nil then out[low] = v end
+    end
   end
   return out
 end
@@ -418,8 +413,8 @@ end
 -- single target `morphto` and a list `morphto_1`, `morphto_2` and upwards, and
 -- takes the list when both are present, which is the precedence its own config
 -- applies.
-local function morph_from_params(d)
-  local cp = lowered(type(d) == 'table' and (d.customparams or d.customParams) or nil)
+local function morph_from_params(ld)
+  local cp = lowered(ld.customparams)
   local out = {}
   local function add(suffix)
     local into = cp['morphto' .. suffix]
@@ -450,9 +445,9 @@ end
 -- One unit's edges, both sources merged, deduplicated by target and sorted by
 -- it. A game that declares the same morph twice has said one thing, and the
 -- order two sources happen to arrive in is not a fact worth a new digest.
-local function morph_of(k, d)
+local function morph_of(k, ld)
   local seen, picked = {}, {}
-  for _, source in ipairs({ morphs[string.lower(tostring(k))] or {}, morph_from_params(d) }) do
+  for _, source in ipairs({ morphs[string.lower(tostring(k))] or {}, morph_from_params(ld) }) do
     for _, e in ipairs(source) do
       if not seen[e.into] then
         seen[e.into] = true
@@ -471,8 +466,8 @@ end
 -- `units.names.<customparams.i18nfromunit>` in place of the unit's own key,
 -- which is how its commander variants borrow the name of the commander they are
 -- made from (issue #2686).
-local function name_from(d)
-  local cp = lowered(type(d) == 'table' and (d.customparams or d.customParams) or nil)
+local function name_from(ld)
+  local cp = lowered(ld.customparams)
   local from = cp['i18nfromunit']
   if type(from) ~= 'string' then return '' end
   local key = string.match(string.lower(from), '^%s*(.-)%s*$') or ''
@@ -492,9 +487,9 @@ end
 local lines = {}
 for _, k in ipairs(names) do
   local d = ud[k]
-  local full = (type(d) == 'table' and type(d.name) == 'string' and d.name ~= '') and d.name or k
-  full = tostring(full):gsub('[\t\r\n]', ' ')
   local ld = lowered(d)
+  local full = (type(ld.name) == 'string' and ld.name ~= '') and ld.name or k
+  full = tostring(full):gsub('[\t\r\n]', ' ')
   local opts = {}
   if type(ld.buildoptions) == 'table' then
     -- Every numbered entry, in key order. Games comment entries out and leave
@@ -506,7 +501,7 @@ for _, k in ipairs(names) do
     table.sort(keys)
     for _, i in ipairs(keys) do opts[#opts + 1] = string.lower(ld.buildoptions[i]) end
   end
-  local mobile = (speed_of(d) > 0) and '1' or '0'
+  local mobile = (speed_of(ld) > 0) and '1' or '0'
   -- The model file the engine draws the unit with. Often has no extension and
   -- often a different case from the archive member, so it is passed through as
   -- written and resolved against the archive listing later.
@@ -514,16 +509,16 @@ for _, k in ipairs(names) do
   obj = tostring(obj):gsub('[\t\r\n]', ' ')
   lines[#lines + 1] = string.lower(tostring(k)) .. '\t' .. full .. '\t'
     .. table.concat(opts, ',') .. '\t' .. mobile .. '\t' .. obj
-    .. '\t' .. footprint(d, 'footprintx', 'footprintX')
-    .. '\t' .. footprint(d, 'footprintz', 'footprintZ')
-    .. '\t' .. string.format('%.4f', maxslope(d))
-    .. '\t' .. floats(d)
-    .. '\t' .. string.format('%.4f', depth(d, 'minwaterdepth', 'minWaterDepth', -10e6))
-    .. '\t' .. string.format('%.4f', depth(d, 'maxwaterdepth', 'maxWaterDepth', 10e6))
-    .. '\t' .. string.format('%.4f', waterline_of(d))
+    .. '\t' .. footprint(ld, 'footprintx')
+    .. '\t' .. footprint(ld, 'footprintz')
+    .. '\t' .. string.format('%.4f', maxslope(ld))
+    .. '\t' .. floats(ld)
+    .. '\t' .. string.format('%.4f', depth(ld, 'minwaterdepth', -10e6))
+    .. '\t' .. string.format('%.4f', depth(ld, 'maxwaterdepth', 10e6))
+    .. '\t' .. string.format('%.4f', waterline_of(ld))
     .. '\t' .. stats_of(d, wdefs)
-    .. '\t' .. morph_of(k, d)
-    .. '\t' .. name_from(d)
+    .. '\t' .. morph_of(k, ld)
+    .. '\t' .. name_from(ld)
 end
 -- A big game's list runs to hundreds of kilobytes, far past what unitsync can
 -- hand back in one string, so it goes back in pieces. The errors the definition
@@ -2903,6 +2898,57 @@ mod tests {
         assert_eq!(stat(&units[0], "health"), Some(3000.0));
         assert_eq!(stat(&units[0], "metalCost"), Some(2600.0));
         assert_eq!(stat(&units[0], "sightDistance"), Some(500.0));
+    }
+
+    /// Issue #6837: these were looked for under two or three fixed spellings, so
+    /// a unit with a speed on its page was still laid out as a small building.
+    #[test]
+    fn a_unit_s_ground_and_water_are_read_whatever_case_their_author_typed() {
+        let units = extract(
+            r#"{
+              unitdefs = {
+                armcom = {
+                  Name = 'Commander', MaxVelocity = 1.35, FootprintX = 4, FootPrintZ = 3,
+                  MaxSlope = 20, MinWaterDepth = 5, MaxWaterDepth = 30, WATERLINE = 2,
+                  CustomParams = { MorphTo = 'armcom2', I18nFromUnit = 'armbase' },
+                },
+                armraft = { FLOATER = true },
+              },
+              weapondefs = {},
+            }"#,
+        );
+
+        let com = &units[0];
+        assert_eq!(com.full_name.as_deref(), Some("Commander"));
+        assert!(com.mobile);
+        assert_eq!((com.footprint_x, com.footprint_z), (4, 3));
+        assert_eq!(com.max_slope, Some(20.0));
+        assert_eq!(com.min_water_depth, Some(5.0));
+        assert_eq!(com.max_water_depth, Some(30.0));
+        assert_eq!(com.waterline, Some(2.0));
+        assert!(com.float_on_water);
+        assert_eq!(com.morph_targets[0]["into"], "armcom2");
+        assert_eq!(com.name_from.as_deref(), Some("armbase"));
+        assert!(units[1].float_on_water);
+    }
+
+    /// The engine lowercases a def's keys and keeps the value already there under
+    /// the lowercase one, which is how a game's post file overrides its units.
+    #[test]
+    fn the_lowercase_spelling_wins_when_a_def_has_both() {
+        let units = extract(
+            r#"{
+              unitdefs = {
+                armcom = {
+                  MAXVELOCITY = 9, MaxVelocity = 9, maxVelocity = 9, maxvelocity = 0,
+                  FOOTPRINTX = 9, FootprintX = 9, footprintX = 9, footprintx = 2,
+                },
+              },
+              weapondefs = {},
+            }"#,
+        );
+        assert!(!units[0].mobile);
+        assert_eq!(units[0].footprint_x, 2);
     }
 
     /// A weapon slot pointing at a def the game does not ship is not a weapon

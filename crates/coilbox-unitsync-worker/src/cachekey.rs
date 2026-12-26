@@ -17,6 +17,7 @@
 //! lived here, so the entries already on a machine are still found. The tests
 //! pin that with values taken from the old code.
 
+use crate::cached::Source;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
@@ -105,7 +106,11 @@ pub const INFO_CACHE_VERSION: u32 = 31;
 /// 5: a `.3do` face with five or more corners takes its texture's top left at
 /// every corner, as the engine does (#4240), and a model cached before that
 /// holds those faces with the texture stretched over them.
-pub const MODEL_CACHE_VERSION: u32 = 5;
+///
+/// 6: a texture of a model read through Assimp keeps its alpha when it is
+/// written as a PNG (#6837), and one cached before that has lost its team-colour
+/// mask.
+pub const MODEL_CACHE_VERSION: u32 = 6;
 
 /// Salts the buildpic cache key, independent of the header cache so this cache can
 /// be invalidated on its own. Bump when the icon encoding, cache format, or the
@@ -142,9 +147,16 @@ pub const HEADER_CACHE_VERSION: u32 = 3;
 
 /// The namespaces of the info cache, so one archive's several blobs never share
 /// a name.
-pub const KIND_GAME: &str = "game";
-pub const KIND_DATASET: &str = "unitdataset";
-const KIND_MATCH_LIST: &str = "matchunitlist";
+/// `game-2`: a read that found no units and said why used to be kept under
+/// `game`, so it was shown again after its cause was fixed (#6768). Naming the
+/// blob afresh drops only these entries, where bumping [`INFO_CACHE_VERSION`]
+/// would drop every cached map too.
+pub const KIND_GAME: &str = "game-2";
+/// `unitdataset-2` and `matchunitlist-2`: a unit's speed, footprint, slope and
+/// water depths are read whatever their case (#6837), and an entry from before
+/// that has a moving unit as a building of one square.
+pub const KIND_DATASET: &str = "unitdataset-2";
+const KIND_MATCH_LIST: &str = "matchunitlist-2";
 const KIND_MATCH_FACTS: &str = "matchfacts";
 pub const KIND_MAP: &str = "map";
 pub const KIND_MAP_META: &str = "mapmeta";
@@ -162,13 +174,15 @@ const KIND_SKIRMISH_GAME: &str = "skirmishai-game";
 /// What identifies one archive on disk at one moment: where it is, how big it is
 /// and when it was last changed.
 ///
-/// A directory archive (`.sdd`) reports its directory entry's size and time, not
-/// a total of what is inside, exactly as the worker always has.
+/// A directory archive (`.sdd`) is measured by what is inside it, as
+/// [`crate::cached::Source`] does, because its own size and time do not move when
+/// a file in a subfolder is edited (#6767).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArchiveStamp {
     path: PathBuf,
     size: u64,
     mtime: u64,
+    entries: u64,
 }
 
 impl ArchiveStamp {
@@ -180,20 +194,18 @@ impl ArchiveStamp {
             path: path.into(),
             size,
             mtime,
+            entries: 0,
         }
     }
 
-    /// Stat `path`. `None` when it cannot be read, which means no key and so no
-    /// cached answer.
+    /// Stat `path`, and walk it when it is a folder. `None` when it cannot be
+    /// read, which means no key and so no cached answer.
     pub fn of(path: &Path) -> Option<Self> {
-        let md = std::fs::metadata(path).ok()?;
-        let mtime = md
-            .modified()
-            .ok()
-            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-            .map(|d| d.as_secs())
-            .unwrap_or(0);
-        Some(Self::new(path, md.len(), mtime))
+        let source = Source::of(path)?;
+        Some(Self {
+            entries: source.entries,
+            ..Self::new(path, source.size, source.mtime)
+        })
     }
 
     pub fn path(&self) -> &Path {
@@ -206,6 +218,11 @@ impl ArchiveStamp {
 
     pub fn mtime(&self) -> u64 {
         self.mtime
+    }
+
+    /// Files and folders in a directory archive. Zero for a file.
+    pub fn entries(&self) -> u64 {
+        self.entries
     }
 }
 
@@ -223,6 +240,10 @@ fn stamp_hash(salt: Option<u32>, kind: Option<&str>, stamp: &ArchiveStamp) -> St
     stamp.path.hash(&mut h);
     stamp.size.hash(&mut h);
     stamp.mtime.hash(&mut h);
+    // Left out for a file, whose keys are the ones already on disk.
+    if stamp.entries > 0 {
+        stamp.entries.hash(&mut h);
+    }
     format!("{:016x}", h.finish())
 }
 
@@ -451,10 +472,12 @@ mod tests {
 
     #[test]
     fn a_game_s_keys_are_the_ones_the_worker_wrote_before() {
-        assert_eq!(game_key(&game()), "44609d60387d9261");
-        assert_eq!(dataset_key(&game()), "92d4db6aae1717d6");
+        // The info and dataset moved on purpose, to `game-2` and `unitdataset-2`,
+        // and the models to version 6.
+        assert_eq!(game_key(&game()), "638bbcfc845325d3");
+        assert_eq!(dataset_key(&game()), "053e167787a1fb6b");
         assert_eq!(archive_hash_key(&game()), "6ce244a4d2c6ad71");
-        assert_eq!(model_key(&game()), "d74c5de2934710cb");
+        assert_eq!(model_key(&game()), "258d332e77b5f9b0");
         assert_eq!(buildpic_key(&game()), "d79fec1abd8cf793");
         assert_eq!(faction_logo_key(&game()), "3424bfae2fdee0a1");
         assert_eq!(header_key(&game()), "7628cfa0c7249680");
@@ -605,5 +628,83 @@ mod tests {
         assert_eq!(stamp.path(), file);
         assert!(ArchiveStamp::of(&dir.join("missing.sdz")).is_none());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A loose game with one unit file in a subfolder, in a folder of its own.
+    fn a_loose_game(name: &str) -> PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("coilbox-cachekey-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let sdd = dir.join("game.sdd");
+        std::fs::create_dir_all(sdd.join("units")).expect("dir");
+        std::fs::write(sdd.join("units/a.lua"), b"return {}").expect("unit");
+        sdd
+    }
+
+    /// Issue #6767: the folder's own size and time do not move when a file in a
+    /// subfolder is edited, so the units from before the edit kept coming back.
+    #[test]
+    fn a_file_edited_inside_a_loose_game_is_a_different_key() {
+        let sdd = a_loose_game("edit");
+        let before = ArchiveStamp::of(&sdd).expect("a stamp");
+        assert_eq!(
+            dataset_key(&before),
+            dataset_key(&ArchiveStamp::of(&sdd).unwrap()),
+            "an unchanged folder keeps its key"
+        );
+
+        std::fs::write(sdd.join("units/a.lua"), b"return { a = {} }").expect("edit");
+        let after = ArchiveStamp::of(&sdd).expect("a stamp");
+        assert_ne!(dataset_key(&before), dataset_key(&after));
+        assert_ne!(game_key(&before), game_key(&after));
+        assert_ne!(model_key(&before), model_key(&after));
+        let _ = std::fs::remove_dir_all(sdd.parent().unwrap());
+    }
+
+    #[test]
+    fn a_folder_added_to_a_loose_game_is_a_different_key() {
+        let sdd = a_loose_game("add");
+        let before = ArchiveStamp::of(&sdd).expect("a stamp");
+        // Empty, with the time of its parent put back, so only the count moves.
+        let time = std::fs::metadata(&sdd).unwrap().modified().unwrap();
+        std::fs::create_dir(sdd.join("units/more")).expect("add");
+        for folder in [sdd.join("units/more"), sdd.join("units")] {
+            std::fs::File::open(folder)
+                .and_then(|f| f.set_modified(time))
+                .expect("put the time back");
+        }
+        assert_ne!(
+            dataset_key(&before),
+            dataset_key(&ArchiveStamp::of(&sdd).unwrap())
+        );
+        let _ = std::fs::remove_dir_all(sdd.parent().unwrap());
+    }
+
+    /// The engine skips every file and folder whose name starts with a dot, so a
+    /// `git fetch` or a Finder window changes nothing it reads.
+    #[test]
+    fn a_hidden_file_in_a_loose_game_does_not_change_its_key() {
+        let sdd = a_loose_game("hidden");
+        let before = ArchiveStamp::of(&sdd).expect("a stamp");
+        let time = std::fs::metadata(&sdd).unwrap().modified().unwrap();
+        std::fs::create_dir(sdd.join(".git")).expect("dir");
+        std::fs::write(sdd.join(".git/index"), b"changed by git").expect("index");
+        std::fs::write(sdd.join("units/.DS_Store"), b"written by Finder").expect("file");
+        for folder in [sdd.join("units"), sdd.clone()] {
+            std::fs::File::open(folder)
+                .and_then(|f| f.set_modified(time))
+                .expect("put the time back");
+        }
+        assert_eq!(
+            dataset_key(&before),
+            dataset_key(&ArchiveStamp::of(&sdd).unwrap())
+        );
+
+        std::fs::write(sdd.join(".git/index"), b"changed by git again").expect("index");
+        assert_eq!(
+            dataset_key(&before),
+            dataset_key(&ArchiveStamp::of(&sdd).unwrap())
+        );
+        let _ = std::fs::remove_dir_all(sdd.parent().unwrap());
     }
 }
