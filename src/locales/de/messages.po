@@ -1843,8 +1843,9 @@ msgstr "{0} nutzt eigene Widgets, nicht die für alle Spiele."
 
 #. placeholder {0}: step.label
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "{0} was not sent"
-msgstr ""
+msgstr "{0} wurde nicht gesendet"
 
 #. placeholder {0}: i + 1
 #. placeholder {1}: round(s.x)
@@ -4069,8 +4070,9 @@ msgid "{iconError}. `icon` is a PNG file, by its path relative to the .coilbox f
 msgstr "{iconError}. `icon` ist eine PNG-Datei, angegeben über ihren Pfad relativ zum .coilbox-Ordner."
 
 #: src/hub/assets/pictureSweep.ts
+#, fuzzy
 msgid "{icons, plural, one {Sent one map icon.} other {Sent # map icons.}}"
-msgstr ""
+msgstr "{icons, plural, one {Ein Kartensymbol gesendet.} other {# Kartensymbole gesendet.}}"
 
 #: src/content/replaySideLabel.ts
 #, fuzzy
@@ -4374,12 +4376,14 @@ msgid "{label} was not uploaded"
 msgstr "{label} wurde nicht hochgeladen"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{label} was refused"
-msgstr ""
+msgstr "{label} wurde abgelehnt"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{label} was removed from the hub"
-msgstr ""
+msgstr "{label} wurde aus dem Hub entfernt"
 
 #: src/lego/pages/components/StatsSection.tsx
 #, fuzzy
@@ -5395,8 +5399,9 @@ msgid "{missing, plural, one {# piece names geometry this unit does not have, so
 msgstr "{missing, plural, one {# Teil nennt Geometrie, die diese Einheit nicht hat, daher zeigt es nichts. Geometrie gehört zu der Einheit, in die sie importiert wurde.} other {# Teile nennen Geometrie, die diese Einheit nicht hat, daher zeigen sie nichts. Geometrie gehört zu der Einheit, in die sie importiert wurde.}}"
 
 #: src/hub/manualSend/run.ts
+#, fuzzy
 msgid "{missing, plural, one {The hub is still missing pictures of # unit.} other {The hub is still missing pictures of # units.}}"
-msgstr ""
+msgstr "{missing, plural, one {Dem Hub fehlen noch Bilder von # Einheit.} other {Dem Hub fehlen noch Bilder von # Einheiten.}}"
 
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -8649,8 +8654,9 @@ msgid "{victim} destroyed by {owner}"
 msgstr "{victim} von {owner} zerstört"
 
 #: src/hub/maps/pictureSweep.ts
+#, fuzzy
 msgid "{wantedCount, plural, one {{sendingCount} of the # map picture the hub is missing fits in this hour's allowance.} other {{sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.}}"
-msgstr ""
+msgstr "{wantedCount, plural, one {{sendingCount} von # Kartenbild, das dem Hub fehlt, passt in das Kontingent dieser Stunde.} other {{sendingCount} von # Kartenbildern, die dem Hub fehlen, passen in das Kontingent dieser Stunde.}}"
 
 #: src/scenario/wording.ts
 #, fuzzy
@@ -10308,8 +10314,9 @@ msgid "A model holds piece names, the tree they hang in and where each one sits.
 msgstr "Ein Modell enthält Teilnamen, den Baum, in dem sie hängen, und wo jedes sitzt. Alles andere aus dem Projekt war nie in der Datei."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
-msgstr ""
+msgstr "Ein Moderator hat diese Partie aus dem Hub entfernt, daher kann sie nicht erneut gesendet werden."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -11276,28 +11283,34 @@ msgid "About scanning on startup"
 msgstr ""
 
 #: src/hub/pages/components/AssetUploadControl.tsx
+#, fuzzy
 msgid "About sending pictures"
-msgstr ""
+msgstr "Über das Senden von Bildern"
 
 #: src/hub/pages/components/GamePicturesControl.tsx
+#, fuzzy
 msgid "About sending pictures of your games"
-msgstr ""
+msgstr "Über das Senden von Bildern Ihrer Spiele"
 
 #: src/hub/pages/components/MapPicturesControl.tsx
+#, fuzzy
 msgid "About sending pictures of your maps"
-msgstr ""
+msgstr "Über das Senden von Bildern Ihrer Karten"
 
 #: src/hub/pages/components/GameFactsControl.tsx
+#, fuzzy
 msgid "About sending what your games say"
-msgstr ""
+msgstr "Über das Senden der Angaben Ihrer Spiele"
 
 #: src/hub/pages/components/MapCatalogControl.tsx
+#, fuzzy
 msgid "About sending what your maps say"
-msgstr ""
+msgstr "Über das Senden der Angaben Ihrer Karten"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
+#, fuzzy
 msgid "About sending your matches"
-msgstr ""
+msgstr "Über das Senden Ihrer Partien"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -11305,8 +11318,9 @@ msgid "About shooting at each piece"
 msgstr "Über das Beschießen jedes Teils"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "About signing out"
-msgstr ""
+msgstr "Über das Abmelden"
 
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -11344,8 +11358,9 @@ msgid "About the frame rate"
 msgstr "Über die Bildrate"
 
 #: src/hub/pages/components/HubAddressField.tsx
+#, fuzzy
 msgid "About the hub address"
-msgstr ""
+msgstr "Über die Hub-Adresse"
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "About the map tools"
@@ -11412,8 +11427,9 @@ msgid "About unit values"
 msgstr "Über Einheitenwerte"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
+#, fuzzy
 msgid "About uploading map files"
-msgstr ""
+msgstr "Über das Hochladen von Kartendateien"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -12993,8 +13009,9 @@ msgid "Also play the engine's own explosion"
 msgstr "Auch die Explosion der Engine abspielen"
 
 #: src/hub/pages/BrowsePage.tsx
+#, fuzzy
 msgid "Also show {filterValue}"
-msgstr ""
+msgstr "Auch {filterValue} zeigen"
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -13463,8 +13480,9 @@ msgid "Another unit already has this name"
 msgstr "Eine andere Einheit hat bereits diesen Namen"
 
 #: src/hub/replaySend/messages.ts
+#, fuzzy
 msgid "Another version of the game is installed, so Coilbox cannot say which unit each build order was for. Install the version it was played on, then try again."
-msgstr ""
+msgstr "Eine andere Version des Spiels ist installiert, daher weiß Coilbox nicht, welcher Einheit jeder Bauauftrag galt. Installieren Sie die Version, mit der gespielt wurde, und versuchen Sie es erneut."
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 #, fuzzy
@@ -16704,8 +16722,9 @@ msgid "Can travel underwater"
 msgstr "Kann unter Wasser fahren"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
+#, fuzzy
 msgid "Can upload: {can}. Cannot upload: {cannot}. Already on the hub: {listed}."
-msgstr ""
+msgstr "Hochladbar: {can}. Nicht hochladbar: {cannot}. Bereits im Hub: {listed}."
 
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -17569,8 +17588,9 @@ msgid "Checking what this save needs."
 msgstr "Es wird geprüft, was dieser Spielstand braucht."
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Checking whether you are signed in"
-msgstr ""
+msgstr "Es wird geprüft, ob Sie angemeldet sind"
 
 #: src/hub/pages/components/SignedInOnly.tsx
 #: src/hub/PublishSection.tsx
@@ -18657,8 +18677,9 @@ msgid "Coilbox cannot read this unit's build pic. The game ships one, in a forma
 msgstr "Coilbox kann das Baubild dieser Einheit nicht lesen. Das Spiel bringt eines mit, in einem Format, das der Decoder nicht unterstützt."
 
 #: src/hub/replaySend/messages.ts
+#, fuzzy
 msgid "Coilbox cannot say what every unit built in this match is or costs. Install the game it was played on, then try again."
-msgstr ""
+msgstr "Coilbox weiß nicht von jeder in dieser Partie gebauten Einheit, was sie ist oder kostet. Installieren Sie das Spiel, mit dem gespielt wurde, und versuchen Sie es erneut."
 
 #: src/deeplink/parse.ts
 #, fuzzy
@@ -18703,8 +18724,9 @@ msgid "Coilbox could not build {baseName} (compat {version}) for this battle: {e
 msgstr "Coilbox konnte {baseName} (compat {version}) für diese Partie nicht erstellen: {error}"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Coilbox could not check the name this time."
-msgstr ""
+msgstr "Coilbox konnte den Namen diesmal nicht prüfen."
 
 #: src/downloads/pages/components/EngineUpload.tsx
 #, fuzzy
@@ -18787,8 +18809,9 @@ msgid "Coilbox could not reach the address: {detail}"
 msgstr ""
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "Coilbox could not reach the hub. Try again later."
-msgstr ""
+msgstr "Coilbox konnte den Hub nicht erreichen. Versuchen Sie es später erneut."
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 #, fuzzy
@@ -18810,8 +18833,9 @@ msgid "Coilbox could not read {list}, so those are drawn as a plain round sprite
 msgstr ""
 
 #: src/hub/replaySend/messages.ts
+#, fuzzy
 msgid "Coilbox could not read every build order in this replay, and the hub checks all of them."
-msgstr ""
+msgstr "Coilbox konnte nicht jeden Bauauftrag in dieser Wiederholung lesen, und der Hub prüft sie alle."
 
 #: src/widgets/pages/WidgetUpdateMark.tsx
 msgid "Coilbox could not read GetInfo() in the file at the address: {detail}"
@@ -18832,8 +18856,9 @@ msgid "Coilbox could not read the file."
 msgstr "Coilbox konnte die Datei nicht lesen."
 
 #: src/hub/replaySend/messages.ts
+#, fuzzy
 msgid "Coilbox could not read the game's factions, which the hub checks. Install the game it was played on, then try again."
-msgstr ""
+msgstr "Coilbox konnte die Fraktionen des Spiels nicht lesen, und der Hub prüft sie. Installieren Sie das Spiel, mit dem gespielt wurde, und versuchen Sie es erneut."
 
 #: src/hub/manualSend/run.ts
 #: src/hub/upload/bulkMaps.ts
@@ -26372,8 +26397,9 @@ msgid "Finding tiles that fit…"
 msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
+#, fuzzy
 msgid "Finds the map files on this computer that the hub does not have yet, so you can choose which to upload. Reading each one takes a while on a large library."
-msgstr ""
+msgstr "Findet die Kartendateien auf diesem Computer, die der Hub noch nicht hat, damit Sie wählen können, welche hochgeladen werden. Bei einer großen Bibliothek dauert das Lesen eine Weile."
 
 #: src/content/pages/StorageSection.tsx
 msgid "Finish or cancel downloads first"
@@ -30136,8 +30162,9 @@ msgid "If nothing arrives, start again and ask for a new code."
 msgstr "Kommt nichts an, beginnen Sie neu und fordern Sie einen neuen Code an."
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
+#, fuzzy
 msgid "If the hub cannot be reached, Coilbox keeps trying for a week. Turning this off forgets anything still waiting."
-msgstr ""
+msgstr "Ist der Hub nicht erreichbar, versucht Coilbox es eine Woche lang weiter. Wenn Sie das ausschalten, wird alles vergessen, was noch wartet."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -32666,12 +32693,14 @@ msgid "Leave it be"
 msgstr "In Ruhe lassen"
 
 #: src/hub/pages/components/HubAddressField.tsx
+#, fuzzy
 msgid "Leave it blank to use the address your distribution set."
-msgstr ""
+msgstr "Lassen Sie das Feld leer, um die Adresse Ihrer Distribution zu verwenden."
 
 #: src/hub/pages/components/HubAddressField.tsx
+#, fuzzy
 msgid "Leave it blank to use the built-in address."
-msgstr ""
+msgstr "Lassen Sie das Feld leer, um die eingebaute Adresse zu verwenden."
 
 #: src/animation/pages/Bos2LuaPage.tsx
 #, fuzzy
@@ -34260,8 +34289,9 @@ msgid "Map features"
 msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
+#, fuzzy
 msgid "Map files"
-msgstr ""
+msgstr "Kartendateien"
 
 #: src/operations/pages/components/MapsNotListed.tsx
 #, fuzzy
@@ -34275,8 +34305,9 @@ msgstr "Kartensymbol"
 
 #. placeholder {0}: describeError(e)
 #: src/hub/assets/pictureSweep.ts
+#, fuzzy
 msgid "Map icons were not sent. {0}"
-msgstr ""
+msgstr "Die Kartensymbole wurden nicht gesendet. {0}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
@@ -34550,8 +34581,9 @@ msgid "Maps that could not be listed"
 msgstr "Karten, die nicht aufgelistet werden konnten"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
+#, fuzzy
 msgid "Maps the hub is missing"
-msgstr ""
+msgstr "Karten, die dem Hub fehlen"
 
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
@@ -39904,8 +39936,9 @@ msgstr "Nicht gesetzt, die Einheit fährt nie rückwärts"
 
 #: src/hub/pages/components/AccountControl.tsx
 #: src/hub/pages/components/SignedInOnly.tsx
+#, fuzzy
 msgid "Not signed in"
-msgstr ""
+msgstr "Nicht angemeldet"
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -40524,12 +40557,14 @@ msgid "Nothing was recorded."
 msgstr "Nichts wurde aufgezeichnet."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "Nothing was uploaded."
-msgstr ""
+msgstr "Es wurde nichts hochgeladen."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "Nothing was uploaded. The hub has you down as having sent it too."
-msgstr ""
+msgstr "Es wurde nichts hochgeladen. Der Hub hat vermerkt, dass auch Sie sie gesendet haben."
 
 #: src/direct/hostingRoute.ts
 #, fuzzy
@@ -43219,12 +43254,14 @@ msgid "Picture uploads stopped early"
 msgstr "Bild-Uploads vorzeitig beendet"
 
 #: src/hub/pages/components/GamePicturesControl.tsx
+#, fuzzy
 msgid "Pictures of your games"
-msgstr ""
+msgstr "Bilder Ihrer Spiele"
 
 #: src/hub/pages/components/MapPicturesControl.tsx
+#, fuzzy
 msgid "Pictures of your maps"
-msgstr ""
+msgstr "Bilder Ihrer Karten"
 
 #: src/content/pages/components/ReplayBaseCrops.tsx
 #, fuzzy
@@ -47266,8 +47303,9 @@ msgid "Replays"
 msgstr "Wiederholungen"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
+#, fuzzy
 msgid "Replays on the hub are public. Sending needs you to be signed in."
-msgstr ""
+msgstr "Wiederholungen im Hub sind öffentlich. Zum Senden müssen Sie angemeldet sein."
 
 #: src/general/ErrorBoundary.tsx
 #: src/general/pages/AboutCoilbox.tsx
@@ -49995,8 +50033,9 @@ msgid "Send again"
 msgstr ""
 
 #: src/hub/pages/components/UsageReportControl.tsx
+#, fuzzy
 msgid "Send an anonymous usage report once a day"
-msgstr ""
+msgstr "Einmal am Tag einen anonymen Nutzungsbericht senden"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "Send analysis"
@@ -50013,8 +50052,9 @@ msgid "Send match stats"
 msgstr ""
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
+#, fuzzy
 msgid "Send my finished multiplayer matches to the hub"
-msgstr ""
+msgstr "Meine beendeten Mehrspieler-Partien an den Hub senden"
 
 #: src/hub/pages/components/GamePicturesControl.tsx
 #, fuzzy
@@ -50185,8 +50225,9 @@ msgid "Sending…"
 msgstr "Wird gesendet…"
 
 #: src/hub/pages/components/UsageReportControl.tsx
+#, fuzzy
 msgid "Sends only your Coilbox version, and whether this is the first report this week."
-msgstr ""
+msgstr "Sendet nur Ihre Coilbox-Version und ob dies der erste Bericht dieser Woche ist."
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -50827,8 +50868,9 @@ msgid "Shares a team with {sharedName} — team settings come from the first mem
 msgstr "Teilt ein Team mit {sharedName} – Teameinstellungen kommen vom ersten Mitglied"
 
 #: src/hub/pages/components/ShareAssetsPanel.tsx
+#, fuzzy
 msgid "Sharing"
-msgstr ""
+msgstr "Teilen"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -51734,8 +51776,9 @@ msgid "Signed in"
 msgstr "Angemeldet"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Signed in as {accountName}"
-msgstr ""
+msgstr "Angemeldet als {accountName}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -52266,16 +52309,18 @@ msgid "Someone else calls a vote to kick, ban or move you to spectators, or to m
 msgstr "Jemand anderes ruft eine Abstimmung auf, um Sie zu kicken, zu bannen oder zu den Zuschauern zu verschieben, oder um Sie zum Boss zu machen."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "Someone else is sending a track of this match right now. Try again later."
-msgstr ""
+msgstr "Jemand anderes sendet gerade eine Spur dieser Partie. Versuchen Sie es später erneut."
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "Someone else may have sent a track of this match to the hub. Looking for one sends the hub the replay's game id, and coilbox asks nothing until you press the button. A downloaded track is played like one recorded here, and does not come with an analysis."
 msgstr ""
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "Someone else who was in the match is sending it right now. Try again later, and the hub links you to theirs once it is on the hub."
-msgstr ""
+msgstr "Jemand anderes aus dieser Partie sendet sie gerade. Versuchen Sie es später erneut. Sobald sie im Hub ist, verknüpft der Hub Sie damit."
 
 #: src/sound/events.ts
 #, fuzzy
@@ -53528,8 +53573,9 @@ msgid "Stop and return to the built pose"
 msgstr "Stoppen und zur gebauten Pose zurückkehren"
 
 #: src/hub/pages/BrowsePage.tsx
+#, fuzzy
 msgid "Stop filtering by {filterValue}"
-msgstr ""
+msgstr "Nicht mehr nach {filterValue} filtern"
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 #, fuzzy
@@ -54943,8 +54989,9 @@ msgid "The analysis and recording could not be run."
 msgstr "Analyse und Aufzeichnung konnten nicht ausgeführt werden."
 
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "The analysis of {match}"
-msgstr ""
+msgstr "Die Analyse für {match}"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -55754,8 +55801,9 @@ msgid "The file pickers open in the folders you used last time. Turning this off
 msgstr ""
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The file that reached the hub was not the one Coilbox described. You can send it again."
-msgstr ""
+msgstr "Die Datei, die beim Hub ankam, war nicht die von Coilbox beschriebene. Sie können sie erneut senden."
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -56346,8 +56394,9 @@ msgid "The hub already has a picture of every unit in your games."
 msgstr "Der Hub hat bereits ein Bild jeder Einheit in Ihren Spielen."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub already has a track of {label}"
-msgstr ""
+msgstr "Der Hub hat bereits eine Spur für {label}"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -56380,12 +56429,14 @@ msgid "The hub answered name {index} with a different name."
 msgstr "Der Hub hat Name {index} mit einem anderen Namen beantwortet."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub cannot check an analysis of this replay yet."
-msgstr ""
+msgstr "Der Hub kann eine Analyse dieser Wiederholung noch nicht prüfen."
 
 #: src/hub/widgetListing.ts
+#, fuzzy
 msgid "The hub could not add it."
-msgstr ""
+msgstr "Der Hub konnte es nicht hinzufügen."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -56393,16 +56444,19 @@ msgid "The hub could not answer."
 msgstr "Der Hub konnte nicht antworten."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub could not finish checking the analysis."
-msgstr ""
+msgstr "Der Hub konnte die Prüfung der Analyse nicht abschließen."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub could not finish checking the match stats."
-msgstr ""
+msgstr "Der Hub konnte die Prüfung der Partiestatistik nicht abschließen."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The hub could not finish checking the replay. You can send it again."
-msgstr ""
+msgstr "Der Hub konnte die Prüfung der Wiederholung nicht abschließen. Sie können sie erneut senden."
 
 #: src/hub/publish.ts
 #, fuzzy
@@ -56410,20 +56464,24 @@ msgid "The hub could not publish it."
 msgstr "Der Hub konnte es nicht veröffentlichen."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub could not read the match stats."
-msgstr ""
+msgstr "Der Hub konnte die Partiestatistik nicht lesen."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The hub could not read the replay file. It may be damaged or too large."
-msgstr ""
+msgstr "Der Hub konnte die Wiederholungsdatei nicht lesen. Vielleicht ist sie beschädigt oder zu groß."
 
 #: src/hub/playerClaim.ts
+#, fuzzy
 msgid "The hub could not take the claim."
-msgstr ""
+msgstr "Der Hub konnte den Anspruch nicht annehmen."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub did not accept your sign-in. Sign in again and try once more."
-msgstr ""
+msgstr "Der Hub hat Ihre Anmeldung nicht akzeptiert. Melden Sie sich erneut an und versuchen Sie es noch einmal."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -56436,8 +56494,9 @@ msgid "The hub did not answer with its list of tracks. Try again in a moment."
 msgstr "Der Hub hat seine Liste der Spuren nicht geliefert. Versuchen Sie es gleich noch einmal."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The hub did not keep it. Its check may have found the replay did not match what Coilbox read from it, and the hub does not say why."
-msgstr ""
+msgstr "Der Hub hat sie nicht behalten. Vielleicht hat seine Prüfung ergeben, dass die Wiederholung nicht zu dem passt, was Coilbox darin gelesen hat. Der Hub nennt keinen Grund."
 
 #: src/deeplink/hubReplay.ts
 #, fuzzy
@@ -56455,20 +56514,24 @@ msgid "The hub does not know this map yet. Send it to the hub first, then upload
 msgstr "Der Hub kennt diese Karte noch nicht. Senden Sie sie zuerst an den Hub und laden Sie dann die Datei hoch."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub does not list a track of this match yet. Try again once the track is on the hub."
-msgstr ""
+msgstr "Der Hub führt noch keine Spur dieser Partie auf. Versuchen Sie es erneut, sobald die Spur im Hub ist."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub does not list this replay yet. Send the replay first."
-msgstr ""
+msgstr "Der Hub führt diese Wiederholung noch nicht auf. Senden Sie zuerst die Wiederholung."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub does not list this replay."
-msgstr ""
+msgstr "Der Hub führt diese Wiederholung nicht auf."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub does not take tracks in this format."
-msgstr ""
+msgstr "Der Hub nimmt keine Spuren in diesem Format an."
 
 #: src/content/pages/GamesPage.tsx
 #, fuzzy
@@ -56476,8 +56539,9 @@ msgid "The hub features no games."
 msgstr "Der Hub stellt keine Spiele vor."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The hub found nobody in the replay under the name it was sent with."
-msgstr ""
+msgstr "Der Hub hat in der Wiederholung niemanden mit dem Namen gefunden, unter dem sie gesendet wurde."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -56504,12 +56568,14 @@ msgid "The hub has no track of this match that this version of coilbox can play.
 msgstr ""
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub has not kept an analysis of this match yet. Try again once its check has finished."
-msgstr ""
+msgstr "Der Hub hat noch keine Analyse dieser Partie behalten. Versuchen Sie es erneut, wenn seine Prüfung abgeschlossen ist."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub has not passed an analysis of this match yet. Try again once its check has finished."
-msgstr ""
+msgstr "Der Hub hat noch keine Analyse dieser Partie freigegeben. Versuchen Sie es erneut, wenn seine Prüfung abgeschlossen ist."
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -56543,8 +56609,9 @@ msgid "The hub is checking the track…"
 msgstr ""
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub is keeping its older track of this match, because it cannot replace it right now. Try again later."
-msgstr ""
+msgstr "Der Hub behält seine ältere Spur dieser Partie, weil er sie gerade nicht ersetzen kann. Versuchen Sie es später erneut."
 
 #: src/hub/upload/UploadToHubButton.tsx
 #, fuzzy
@@ -56577,8 +56644,9 @@ msgid "The hub named no download source for {label}."
 msgstr "Der Hub hat keine Download-Quelle für {label} genannt."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The hub no longer has your upload. It may have run out of time, and somebody else may be sending this match. Try again later."
-msgstr ""
+msgstr "Der Hub hat Ihren Upload nicht mehr. Vielleicht ist die Zeit abgelaufen, und jemand anderes sendet diese Partie gerade. Versuchen Sie es später erneut."
 
 #: src/content/pages/components/SendReplayToHub.tsx
 msgid "The hub notes that you sent it, as {name}."
@@ -56618,8 +56686,9 @@ msgid "The hub refused the map lookup (HTTP {status})."
 msgstr "Der Hub hat die Kartenabfrage abgelehnt (HTTP {status})."
 
 #: src/hub/maps/versions.ts
+#, fuzzy
 msgid "The hub refused the map search (HTTP {status})."
-msgstr ""
+msgstr "Der Hub hat die Kartensuche abgelehnt (HTTP {status})."
 
 #: src/hub/assets/pictures.ts
 #, fuzzy
@@ -56632,8 +56701,9 @@ msgid "The hub refused these factions, so they have no logo: {names}."
 msgstr "Der Hub hat diese Fraktionen abgelehnt, daher haben sie kein Logo: {names}."
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "The hub sent a faction list with no factions in it."
-msgstr ""
+msgstr "Der Hub hat eine Fraktionsliste ohne Fraktionen gesendet."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -56646,8 +56716,9 @@ msgid "The hub sent a listing with no items in it."
 msgstr "Der Hub hat eine Liste ohne Einträge gesendet."
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "The hub sent a lobby server list with no servers in it."
-msgstr ""
+msgstr "Der Hub hat eine Liste der Lobbyserver ohne Server gesendet."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -56673,12 +56744,14 @@ msgid "The hub stopped answering part way through."
 msgstr "Der Hub hat mittendrin aufgehört zu antworten."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub stopped listing the replay before it checked the analysis."
-msgstr ""
+msgstr "Der Hub hat die Wiederholung aus der Liste genommen, bevor er die Analyse geprüft hat."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub stopped listing the replay, its analysis or its track before it checked the match stats."
-msgstr ""
+msgstr "Der Hub hat die Wiederholung, ihre Analyse oder ihre Spur aus der Liste genommen, bevor er die Partiestatistik geprüft hat."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -56724,12 +56797,14 @@ msgid "The hub's answer {index} is not a result."
 msgstr "Antwort {index} des Hubs ist kein Ergebnis."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub's check found the analysis does not match the replay."
-msgstr ""
+msgstr "Die Prüfung des Hubs hat ergeben, dass die Analyse nicht zur Wiederholung passt."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub's check found the match stats do not match the analysis."
-msgstr ""
+msgstr "Die Prüfung des Hubs hat ergeben, dass die Partiestatistik nicht zur Analyse passt."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -57205,12 +57280,14 @@ msgid "the match on {0}"
 msgstr ""
 
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "the match on {mapName}"
-msgstr ""
+msgstr "die Partie auf {mapName}"
 
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "The match stats of {match}"
-msgstr ""
+msgstr "Die Statistik für {match}"
 
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
@@ -57432,8 +57509,9 @@ msgid "The name starts with a quote mark."
 msgstr "Der Name beginnt mit einem Anführungszeichen."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The name this match was sent under did not play or watch it."
-msgstr ""
+msgstr "Wer mit dem Namen gemeint ist, unter dem diese Partie gesendet wurde, hat weder mitgespielt noch zugesehen."
 
 #: src/multiplayer/admin/BotAccountsSection.tsx
 #, fuzzy
@@ -57828,8 +57906,9 @@ msgid "The recording could not be made into a track."
 msgstr "Aus der Aufzeichnung konnte keine Spur erstellt werden."
 
 #: src/hub/replaySend/messages.ts
+#, fuzzy
 msgid "The recording stops before the end of the match, and the hub only takes a whole match."
-msgstr ""
+msgstr "Die Aufzeichnung hört vor dem Ende der Partie auf, und der Hub nimmt nur ganze Partien an."
 
 #: src/multiplayer/admin/ServerAddressSection.tsx
 #, fuzzy
@@ -57867,16 +57946,19 @@ msgid "The reload failed"
 msgstr "Das Neuladen ist fehlgeschlagen"
 
 #: src/hub/replaySend/messages.ts
+#, fuzzy
 msgid "The replay does not say which team {name} was on."
-msgstr ""
+msgstr "Die Wiederholung sagt nicht, in welchem Team {name} war."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The replay file belongs to a different match."
-msgstr ""
+msgstr "Die Wiederholungsdatei gehört zu einer anderen Partie."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The replay has no end of match results. The hub only takes finished matches."
-msgstr ""
+msgstr "Die Wiederholung enthält kein Partieergebnis. Der Hub nimmt nur beendete Partien an."
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -57894,12 +57976,14 @@ msgid "The replay on {0}"
 msgstr ""
 
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "The replay on {mapName}"
-msgstr ""
+msgstr "Die Wiederholung auf {mapName}"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The replay stops before the match ended. The hub only takes finished matches."
-msgstr ""
+msgstr "Die Wiederholung hört vor dem Ende der Partie auf. Der Hub nimmt nur beendete Partien an."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -58533,12 +58617,14 @@ msgid "the track in this replay's place is for another game"
 msgstr "die Spur am Platz dieser Wiederholung gehört zu einem anderen Spiel"
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The track of {label}"
-msgstr ""
+msgstr "Die Spur für {label}"
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The track of {label} is on the hub"
-msgstr ""
+msgstr "Die Spur für {label} ist im Hub"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 #: src/hub/replayExtras/messages.ts
@@ -58546,8 +58632,9 @@ msgid "The track of {label} was not sent"
 msgstr ""
 
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "The track of {match}"
-msgstr ""
+msgstr "Die Spur für {match}"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -58776,8 +58863,9 @@ msgid "The units of this replay's game could not be read, so nothing says which 
 msgstr "Die Einheiten des Spiels dieser Wiederholung konnten nicht gelesen werden, also sagt nichts, welche fertigen Einheiten Gebäude sind. Diese Ebene braucht das installierte Spiel."
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "The upload did not finish in time. Send it again."
-msgstr ""
+msgstr "Das Hochladen wurde nicht rechtzeitig fertig. Senden Sie sie erneut."
 
 #: src/downloads/pages/components/EngineUpload.tsx
 #, fuzzy
@@ -59759,8 +59847,9 @@ msgid "This hub answers with a newer picture lookup than this copy of coilbox un
 msgstr "Dieser Hub antwortet mit einer neueren Bildabfrage, als diese coilbox versteht. Aktualisieren Sie coilbox."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "This hub cannot take match stats yet."
-msgstr ""
+msgstr "Dieser Hub kann noch keine Partiestatistik annehmen."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -60719,8 +60808,9 @@ msgid "This scenario is {size}, past the {limit} a share code can carry.{because
 msgstr "Dieses Szenario ist {size} groß, mehr als die {limit}, die ein Freigabecode tragen kann.{because} Exportieren Sie es als Datei und senden Sie stattdessen diese."
 
 #: src/hub/publish.ts
+#, fuzzy
 msgid "This scenario is not marked Ready. Set it to Ready before sharing it."
-msgstr ""
+msgstr "Dieses Szenario ist nicht als „Bereit“ markiert. Setzen Sie es auf „Bereit“, bevor Sie es teilen."
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy
@@ -60827,8 +60917,9 @@ msgid "This skin could not be used"
 msgstr "Dieser Skin konnte nicht verwendet werden"
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "This skin is no longer on the hub."
-msgstr ""
+msgstr "Diesen Skin gibt es im Hub nicht mehr."
 
 #: src/workshop/decodeTweakSet.ts
 #, fuzzy
@@ -61135,8 +61226,9 @@ msgid "This widget has no saved settings."
 msgstr "Dieses Widget hat keine gespeicherten Einstellungen."
 
 #: src/hub/api.ts
+#, fuzzy
 msgid "This widget is no longer on the hub."
-msgstr ""
+msgstr "Dieses Widget gibt es im Hub nicht mehr."
 
 #: src/conquest/pages/components/ThreatLevelSelect.tsx
 #, fuzzy
@@ -63632,8 +63724,9 @@ msgid "urban"
 msgstr ""
 
 #: src/hub/pages/components/UsageReportControl.tsx
+#, fuzzy
 msgid "Usage report"
-msgstr ""
+msgstr "Nutzungsbericht"
 
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
@@ -63683,8 +63776,9 @@ msgid "Use current time for line {n}"
 msgstr ""
 
 #: src/hub/pages/components/HubAddressField.tsx
+#, fuzzy
 msgid "Use default"
-msgstr ""
+msgstr "Standard verwenden"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -64862,8 +64956,9 @@ msgid "What builds it"
 msgstr "Was es baut"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "What Coilbox sent about the match does not agree with the replay file."
-msgstr ""
+msgstr "Was Coilbox über die Partie gesendet hat, stimmt nicht mit der Wiederholungsdatei überein."
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -65114,16 +65209,19 @@ msgid "What uberserver cleans up by itself, and what no client can do"
 msgstr "Was uberserver selbst aufräumt und was kein Client kann"
 
 #: src/hub/pages/components/AssetUploadControl.tsx
+#, fuzzy
 msgid "What you send goes into a public repository and stays in its history, so it is not like deleting a file you uploaded by mistake. The pictures are made from other people's game and map archives, and not every archive is clear about what you may do with what is inside it. Every upload also spends storage the whole community shares."
-msgstr ""
+msgstr "Was Sie senden, kommt in ein öffentliches Repository und bleibt in dessen Verlauf. Es ist also nicht so, als würden Sie eine versehentlich hochgeladene Datei löschen. Die Bilder stammen aus Spiel- und Kartenarchiven anderer Leute, und nicht jedes Archiv sagt klar, was Sie mit seinem Inhalt tun dürfen. Jedes Hochladen verbraucht außerdem Speicherplatz, den sich die ganze Community teilt."
 
 #: src/hub/pages/components/AssetUploadControl.tsx
+#, fuzzy
 msgid "What you send is public and hard to take back."
-msgstr ""
+msgstr "Was Sie senden, ist öffentlich und schwer zurückzunehmen."
 
 #: src/hub/pages/components/GameFactsControl.tsx
+#, fuzzy
 msgid "What your games say"
-msgstr ""
+msgstr "Angaben Ihrer Spiele"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -65131,8 +65229,9 @@ msgid "What your library knows about it"
 msgstr "Was Ihre Bibliothek darüber weiß"
 
 #: src/hub/pages/components/MapCatalogControl.tsx
+#, fuzzy
 msgid "What your maps say"
-msgstr ""
+msgstr "Angaben Ihrer Karten"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -65167,8 +65266,9 @@ msgid "Wheels turning"
 msgstr "Räder drehen sich"
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
+#, fuzzy
 msgid "When a match ends, Coilbox sends its replay if you played in it or watched it, people were on two or more sides, and it reached game over. Single player matches and matches against AI alone are not sent. Anyone can download a replay and see the players, the build orders and the totals, and the hub notes that you sent it."
-msgstr ""
+msgstr "Wenn eine Partie endet, sendet Coilbox ihre Wiederholung, sofern Sie mitgespielt oder zugesehen haben, auf mindestens zwei Seiten Menschen waren und die Partie bis zum Ende lief. Einzelspieler-Partien und Partien nur gegen KI werden nicht gesendet. Jeder kann eine Wiederholung herunterladen und die Spieler, die Bauaufträge und die Summen sehen, und der Hub vermerkt, dass Sie sie gesendet haben."
 
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy
@@ -66968,8 +67068,9 @@ msgid "Your distribution has switched off sending pictures to the hub, so Coilbo
 msgstr "Ihre Distribution hat das Senden von Bildern an den Hub abgeschaltet, also lädt Coilbox keine hoch."
 
 #: src/hub/replaySend/ReplayAutoSendControl.tsx
+#, fuzzy
 msgid "Your distribution has switched off sending to the hub."
-msgstr ""
+msgstr "Ihre Distribution hat das Senden an den Hub abgeschaltet."
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
