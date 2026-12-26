@@ -31,6 +31,10 @@ Use `toConfirm` for a file whose source nobody knows yet. The test prints it, an
 
 Data that a script reads out of RecoilEngine belongs in the `engine-data` entry. The test compares the entry with the files that say they come from the engine, and with the engine version each of them names. List a file written by hand from the engine's source under `handWritten` as well.
 
+## A new language to colour
+
+`src/lib/highlight.ts` names the languages and themes coilbox colours source with. A test fails until each grammar it brings in is in the `grammars` of an entry under `code`. Shiki's own packages leave the notices of the grammars out, so copy each from the grammar's repository. The [tm-grammars list](https://github.com/shikijs/textmate-grammars-themes/tree/main/packages/tm-grammars) says where each one is from.
+
 ## C and C++ code in a crate
 
 Some crates build code from another project, such as Lua or Assimp. Add that project to `insideCrates` with the crate and the path of its licence file there. The build reads the text from the crate, so it follows the version in use. When the licence is only a comment in a source file, `start` and `end` give the beginning of its first and last line.
