@@ -96,11 +96,13 @@ fn project() -> (PathBuf, Change, Map) {
     };
     grey("metal.png", 64, 128);
     grey("type.png", 64, 128);
+    grey("shine.png", 64, 128);
     grey("grass.png", 32, 64);
     let mut change = change(Side::East, Way::Mirrored, 0);
     change.others = [
         (Kind::Metalmap, "metal.png"),
         (Kind::Typemap, "type.png"),
+        (Kind::Shinemap, "shine.png"),
         (Kind::Vegmap, "grass.png"),
     ]
     .map(|(kind, name)| (kind, folder.join(name)))
@@ -119,6 +121,7 @@ fn the_map_and_its_copy_have_every_height_pixel_and_cell_of_the_old_map() {
         (Kind::Texture, "texture.png"),
         (Kind::Metalmap, "metal.png"),
         (Kind::Typemap, "type.png"),
+        (Kind::Shinemap, "shine.png"),
         (Kind::Vegmap, "grass.png"),
     ]
     .map(|(kind, name)| (kind, image::open(folder.join(name)).unwrap().into_rgb8()));
@@ -481,6 +484,7 @@ fn a_copy_leaves_the_authors_own_files_alone() {
             "heightmap.png",
             "metal.png",
             "type.png",
+            "shine.png",
             "grass.png",
         ]
         .map(|name| fs::read(folder.join(name)).unwrap())
@@ -488,7 +492,7 @@ fn a_copy_leaves_the_authors_own_files_alone() {
     let before = read();
     let grown: Grown = run(&map, &change);
     assert_eq!(read(), before);
-    assert_eq!(grown.files.len(), 5);
+    assert_eq!(grown.files.len(), 6);
 }
 
 /// A place in a picture or on the grid of height samples.

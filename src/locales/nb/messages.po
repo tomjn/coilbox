@@ -50475,6 +50475,10 @@ msgstr ""
 msgid "Shift-click a row to select it as well, rather than instead."
 msgstr "Shift-klikk på en rad for å legge den til i utvalget i stedet for å erstatte det."
 
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Shine map"
+msgstr ""
+
 #: src/lego/movement.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -57627,6 +57631,10 @@ msgstr "Skyggekartet, {shadingMap}, ble ikke funnet. Enheten ser lik ut her uans
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "Formen motoren treffer, klikker på og skyter på. Uten en bruker den en kule rundt hele enheten, som er et langt større klikkmål enn en lang enhet ser ut."
 
+#: src/mapconv/problems.ts
+msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
+msgstr ""
+
 #: src/lego/banking.ts
 #, fuzzy
 msgid "the sine of the pitch angle, so 0.45 is 27 degrees"
@@ -64529,6 +64537,10 @@ msgstr "Hvor ordrene ble rettet"
 #, fuzzy
 msgid "Where the engine last wrote its log, and the system it ran on."
 msgstr "Hvor motoren sist skrev loggen sin, og systemet den kjørte på."
+
+#: src/mapconv/pages/components/AdvancedOptions.tsx
+msgid "Where the ground shines like metal. White shines most, and black does not shine."
+msgstr ""
 
 #: src/content/mapAggregate.ts
 #, fuzzy
