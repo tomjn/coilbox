@@ -95,13 +95,19 @@ Open Animation > COB tools. The page starts empty until you pick or drop a file.
 1. Select Compile .bos… and pick the script, or drag a `.bos` file onto the window.
 2. Coilbox writes a `.cob` with the same name beside the `.bos`. If one is already there, it asks before replacing it.
 
-A green message gives the path of the `.cob` and its size in bytes. If the compile fails, a red message says why. Any compiler warnings are listed under it.
+A green message gives the path of the `.cob` and its size in bytes. If the compile fails, a red message says what is wrong, with the file and the line. Any compiler warnings are listed under it.
 
-`#include` paths are read from the folder the `.bos` is in.
+Coilbox looks for an `#include` beside the file that asks for it, then in the game's top folder, then in `scripts/`. The case of the letters does not matter. The game's top folder is the one that holds the `scripts/` folder the `.bos` is in.
 
-The compiler gives the same bytes as Beyond All Reason's [BARScriptCompiler](https://github.com/beyond-all-reason/BARScriptCompiler), with one exception. A `scale` statement has no axis in the `.cob`, because the engine scales the whole piece and an axis there stops the script. Coilbox warns that the axis went unused. It has no option for the glTF axis swap that BARScriptCompiler offers.
+Coilbox has its own compiler, so a `.cob` from another compiler can have other bytes than the one Coilbox makes from the same `.bos`. These are the points where compilers differ most:
 
-A script with a `play-sound` statement does not compile, because Coilbox cannot write the table of sound names that a `.cob` needs. Remove the statement to compile the script.
+- A function that can reach its end without a `return` returns 0 there. That includes one that ends in an `if` with a `return` inside it.
+- A `var` inside an `if` or a loop is made before it, so the variables after it keep their places when the `if` is skipped.
+- A number with a fraction and no brackets, such as `3.5`, loses the fraction, and Coilbox warns about it. Numbers in `[ ]` and `< >` can have a fraction.
+- `[1]` is one elmo, which is 65536 in the `.cob`. Total Annihilation's compiler used another length.
+- A `scale` statement has no axis in the `.cob`, because the engine scales the whole piece. Coilbox warns that the axis is not used.
+
+A script with a `play-sound`, `stop-sound` or `mission-command` statement, or with a `sound` line at the top, does not compile. The `.cob` files the engine reads have no place for the name of a sound. Remove the statement to compile the script.
 
 After a compile, a checks button may appear at the top with what the lint pass found, as on BOS → Lua.
 

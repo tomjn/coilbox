@@ -1,0 +1,25 @@
+#define ARM_SPEED 90
+#define SLOW
+#define MUZZLE (1 + get 9)
+#define SUM 1 + 2
+#define TWICE(x) (x * 2)
+#define SWING(p, deg) turn p to x-axis <deg> \
+	speed <ARM_SPEED>;
+piece base, arm;
+static-var a, TWICE;
+Create()
+{
+	SWING(arm, 45)
+	SWING(base, -45)
+	SLOW a = MUZZLE;
+	a = SUM * 3;
+	a = TWICE(a + 1);
+	a = TWICE;
+	a = TRUE - FALSE;
+}
+#undef ARM_SPEED
+#define ARM_SPEED 5
+Again()
+{
+	a = ARM_SPEED;
+}

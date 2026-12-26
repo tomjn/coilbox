@@ -1,7 +1,7 @@
 [package]
 name = "tauri-plugin-coilbox-anim"
 version = "0.0.0"
-description = "BOS/COB unit-script animation tooling for Coilbox (Rust half) — a port of BARScriptCompiler. ACL identifier: coilbox-anim"
+description = "BOS/COB unit-script animation tooling for Coilbox (Rust half). ACL identifier: coilbox-anim"
 edition = "2021"
 license = "MIT"
 # Tauri requires `links` to equal `package.name`. The ACL identifier is this

@@ -1,0 +1,29 @@
+#define LEVEL 3
+#define FLAG
+static-var a;
+Create()
+{
+#ifdef FLAG
+	a = 1;
+	#ifndef FLAG
+	a = 2;
+	#else
+	a = 3;
+	#endif
+#endif
+#if LEVEL > 2 && !defined(OTHER)
+	a = 4;
+#elif this is not looked at
+	a = 5;
+#else
+	a = 6;
+#endif
+#if UNSET
+	#nonsense
+	#if ) (
+	#endif
+	a = 7;
+#ELIF LEVEL == 3
+	a = 8;
+#endif
+}
