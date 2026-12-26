@@ -24698,6 +24698,10 @@ msgstr "Οι μηχανές εμφανίζονται με τις νεότερε�
 msgid "Enter a command id."
 msgstr "Εισαγάγετε id εντολής."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Enter a port."

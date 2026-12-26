@@ -24698,6 +24698,10 @@ msgstr "Engines staan met de nieuwste bovenaan. Coilbox kan niet meten welke ver
 msgid "Enter a command id."
 msgstr "Vul een commando-id in."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Enter a port."

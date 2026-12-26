@@ -24693,6 +24693,10 @@ msgstr "Silniki są wymienione od najnowszego. Coilbox nie ma sposobu, aby oceni
 msgid "Enter a command id."
 msgstr "Wpisz identyfikator polecenia."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Enter a port."

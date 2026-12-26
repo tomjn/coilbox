@@ -24698,6 +24698,10 @@ msgstr "I motori sono elencati dal più recente. Coilbox non ha modo di misurare
 msgid "Enter a command id."
 msgstr "Inserisci un id di comando."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Enter a port."

@@ -24693,6 +24693,10 @@ msgstr "Engines sind nach Neuheit sortiert. Coilbox kann nicht messen, welche Ve
 msgid "Enter a command id."
 msgstr "Geben Sie eine Befehls-ID ein."
 
+#: src/lobby-servers/pages/SettingsSection.tsx
+msgid "Enter a port from 1 to 65535."
+msgstr ""
+
 #: src/direct/room.ts
 #, fuzzy
 msgid "Enter a port."
