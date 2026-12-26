@@ -2630,6 +2630,9 @@ export default function UnitPage() {
           units={units}
           overrides={overrides}
           weaponDefs={weaponDefs}
+          library={library}
+          equipped={equipped}
+          clones={clones}
           nameOf={nameOf}
           currentUnitKey={unitKey}
           onRequestTest={() => {
@@ -2872,6 +2875,9 @@ export default function UnitPage() {
             picOf={picOf}
             picsPending={picsPending}
             factionOf={factionOf}
+            weaponDefs={weaponDefs}
+            library={library}
+            equipped={equipped}
             relative={edits.relative}
             onRevertField={(unit, path) =>
               commit((current) => resetEditedField(current, unit, path))

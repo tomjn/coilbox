@@ -122,6 +122,9 @@ describe("the Changes page", () => {
           picOf={() => undefined}
           picsPending={false}
           factionOf={() => undefined}
+          weaponDefs={{}}
+          library={{}}
+          equipped={{}}
           onRevertField={() => {}}
         />
       </MemoryRouter>,
