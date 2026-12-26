@@ -6,6 +6,7 @@ import {
   useRef,
 } from "react";
 import { isShortcut } from "../../shortcuts";
+import { isTyping } from "../../useEditShortcuts";
 import { focusSelection, showView } from "./cameraFraming";
 import { type DrawMode, nextDrawMode } from "./drawMode";
 import { attachGizmo } from "./gizmoCommit";
@@ -103,7 +104,7 @@ export function useModelShortcuts(
       applySnapping.current();
     };
     const down = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLInputElement) return;
+      if (isTyping(event.target)) return;
       if (isShortcut("snap-hold", event)) setAlt(true);
       if (isShortcut("snapping", event)) toggleSnapping();
       if (isShortcut("translate", event)) setMode("translate");

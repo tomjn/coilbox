@@ -70,7 +70,9 @@ export type LegoDocumentAction =
   | { type: "fill"; fill: (project: LegoProject) => LegoProject }
   | { type: "undo" }
   | { type: "redo" }
-  | { type: "saved" }
+  /** `project` is the version that was written, which an edit made while the
+   *  save ran is not part of (#6715). */
+  | { type: "saved"; project: LegoProject }
   /** Replaces the whole selection, which is what a plain click does. */
   | { type: "select"; ids: string[] }
   /** Adds a piece to the selection, or takes it out if it is already in it. */
@@ -214,7 +216,9 @@ export function reduceDocument(
     }
 
     case "saved":
-      return { ...state, dirty: false };
+      return state.project === action.project
+        ? { ...state, dirty: false }
+        : state;
 
     case "select":
       return { ...state, selectedIds: action.ids };

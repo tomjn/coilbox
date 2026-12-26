@@ -75,7 +75,6 @@ import {
 } from "../animPresets";
 import { unitAtlas } from "../atlas";
 import { balanceProblem, checkBalance } from "../balance";
-import { legoTexturePrune } from "../bindings";
 import { releaseSkeleton } from "../bodyPlans";
 import { budgetProblem, budgetStanding, unitCost } from "../budget";
 import { addBuildArm, builderKind, pickArmParts } from "../buildArm";
@@ -224,7 +223,6 @@ import {
 } from "../projects";
 import { type PlanProposal, proposePlan } from "../proposePlan";
 import { rawGeometryProblems } from "../rawGeometry";
-import { texturesInUse } from "../rawImport";
 import { parentOptions, reparentPiece } from "../reparent";
 import {
   editedPieces,
@@ -261,6 +259,7 @@ import {
 } from "../styleFromUnit";
 import { swapModule, swapRefusal } from "../swapModule";
 import { swapPart } from "../swapPart";
+import { pruneTextures } from "../textureStore";
 import { upgradeChainProblems } from "../upgradeChain";
 import { useEditShortcuts } from "../useEditShortcuts";
 import { useLegoDocument } from "../useLegoDocument";
@@ -1710,37 +1709,24 @@ function Builder({ id }: { id: string | undefined }) {
    *
    * The prune afterwards is because the store is content addressed. A refreshed
    * texture is new bytes under a new key, so the version before it is left
-   * behind, and a session of edits on an 8 MiB texture would otherwise be
-   * hundreds of megabytes of dead files.
+   * behind. It goes at a prune after coilbox next starts, once no unit's
+   * history can bring it back.
    *
-   * The keep-set is worked out here rather than inside the edit. `edit`
-   * dispatches to a reducer, which runs on the next render, so anything read
-   * out of it would still be the old document when the prune goes out and the
-   * texture just chosen would be swept away the moment it arrived. It is every
-   * saved unit's keys plus the two this unit now has, since this unit's own
-   * document is not written until the autosave a moment later.
+   * The textures just chosen are named to the prune, because `edit` dispatches
+   * to a reducer and this unit only has them from the next render.
    */
   function changeTextures(change: Partial<LegoImported>) {
-    const current = draft?.imported;
-    if (!current) return;
-    const next = { ...current, ...change };
+    if (!draft?.imported) return;
     edit((project) =>
       project.imported
         ? { ...project, imported: { ...project.imported, ...change } }
         : project,
     );
-    void legoTexturePrune({
-      keep: [
-        // A lifted piece in the inventory draws with a game's texture too.
-        ...texturesInUse([...projects, ...compounds]),
-        ...[next.texture, next.texture2].flatMap((texture) =>
-          texture?.key ? [texture.key] : [],
-        ),
-      ],
-    }).catch(() => {
-      // A store that could not be swept is a disk-space question rather than a
-      // correctness one, and the unit is already pointing at the new texture.
-    });
+    void pruneTextures(
+      [change.texture, change.texture2].flatMap((texture) =>
+        texture?.key ? [texture.key] : [],
+      ),
+    );
   }
 
   function changePart(pieceId: string, part: LegoPartInfo) {
