@@ -131,11 +131,14 @@ function placedList(scenario: Scenario): string {
   const parts: string[] = [];
   const zones = scenario.zones.length;
   const actors = scenario.actors.length;
+  const features = scenario.features?.length ?? 0;
   const groups = scenario.groups.length;
   const bases = scenario.bases.length;
   if (zones > 0) parts.push(plural(zones, { one: "# zone", other: "# zones" }));
   if (actors > 0)
     parts.push(plural(actors, { one: "# actor", other: "# actors" }));
+  if (features > 0)
+    parts.push(plural(features, { one: "# feature", other: "# features" }));
   if (groups > 0)
     parts.push(plural(groups, { one: "# group", other: "# groups" }));
   if (bases > 0) parts.push(plural(bases, { one: "# base", other: "# bases" }));
@@ -296,12 +299,7 @@ export function SetupPanel({
     () => [...new Set(unitDefsIn(scenario).map((found) => found.def))],
     [scenario],
   );
-  const carriesCoordinates =
-    scenario.zones.length +
-      scenario.actors.length +
-      scenario.groups.length +
-      scenario.bases.length >
-    0;
+  const carriesCoordinates = mapCost(scenario, null).placed > 0;
 
   const askMap = (mapName: string) => {
     if (mapName === setup.mapName) return;
