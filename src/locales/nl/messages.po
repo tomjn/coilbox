@@ -8227,8 +8227,8 @@ msgstr "{unitName} heeft alleen een gecompileerd script."
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "{unitName} is {reason}"
-msgstr "{unitName} is {reason}"
+msgid "{unitName} is locked by {names}"
+msgstr "{unitName} is vergrendeld door {names}"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -12081,6 +12081,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -33209,6 +33210,7 @@ msgstr "de ruimte vergrendelen"
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -33219,10 +33221,20 @@ msgstr "de ruimte vergrendelen"
 msgid "Locked"
 msgstr "Vergrendeld"
 
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked by {names}"
+msgstr "Vergrendeld door {names}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locked until a campaign grants it"
 msgstr "Vergrendeld tot een campagne hem toekent"
+
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked, and by {names}"
+msgstr "Vergrendeld, ook door {names}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -46363,6 +46375,7 @@ msgid "Remove word"
 msgstr "Woord verwijderen"
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 #, fuzzy
 msgid "removed"
 msgstr "verwijderd"
@@ -53433,6 +53446,7 @@ msgstr "{total} samen rondgedraaid. Een groep en een padpunt hebben geen richtin
 msgid "Symbols"
 msgstr "Symbolen"
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -63892,6 +63906,11 @@ msgstr "Oorlogspad-tocht"
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
 msgstr ""
+
+#: src/lego/loadoutFamily.ts
+#, fuzzy
+msgid "was {was}"
+msgstr "was {was}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

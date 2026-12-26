@@ -6813,7 +6813,7 @@ msgid "{unitName} has only a compiled script."
 msgstr ""
 
 #: src/lego/pages/components/LoadoutPicker.tsx
-msgid "{unitName} is {reason}"
+msgid "{unitName} is locked by {names}"
 msgstr ""
 
 #: src/lego/pages/components/ReferencePicker.tsx
@@ -10053,6 +10053,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 msgid "added"
@@ -27676,6 +27677,7 @@ msgstr ""
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -27685,8 +27687,16 @@ msgstr ""
 msgid "Locked"
 msgstr ""
 
+#: src/lego/locks.ts
+msgid "Locked by {names}"
+msgstr ""
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 msgid "Locked until a campaign grants it"
+msgstr ""
+
+#: src/lego/locks.ts
+msgid "Locked, and by {names}"
 msgstr ""
 
 #: src/lego/pages/components/PieceTree.tsx
@@ -38655,6 +38665,7 @@ msgid "Remove word"
 msgstr ""
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 msgid "removed"
 msgstr ""
 
@@ -44560,6 +44571,7 @@ msgstr ""
 msgid "Symbols"
 msgstr ""
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -53349,6 +53361,10 @@ msgstr ""
 
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
+msgstr ""
+
+#: src/lego/loadoutFamily.ts
+msgid "was {was}"
 msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
