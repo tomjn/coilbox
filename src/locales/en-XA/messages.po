@@ -5767,6 +5767,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr ""
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "{rowCap} of {total}. Search to narrow it."
 msgstr ""
@@ -18350,7 +18354,7 @@ msgstr ""
 msgid "degrees"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "degrees, for the next recalculation"
 msgstr ""
 
@@ -43093,7 +43097,7 @@ msgstr ""
 msgid "Smooth"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "Smoothing angle"
 msgstr ""
 
@@ -43316,6 +43320,10 @@ msgstr ""
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -48632,6 +48640,10 @@ msgstr ""
 
 #: src/workshop/compatibility.ts
 msgid "the value you set for {path}"
+msgstr ""
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
 msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx

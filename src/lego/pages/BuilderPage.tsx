@@ -314,6 +314,7 @@ import { SaveModelPopover } from "./components/SaveModelPopover";
 import { ScriptTab } from "./components/ScriptTab";
 import { SetPanel } from "./components/SetPanel";
 import { ShapeFields } from "./components/ShapeFields";
+import { SmoothingAngleField } from "./components/SmoothingAngleField";
 import { StripResizer } from "./components/StripResizer";
 import { SwapModuleDrawer } from "./components/SwapModuleDrawer";
 import { SwapPartDrawer } from "./components/SwapPartDrawer";
@@ -410,7 +411,10 @@ function Builder({ id }: { id: string | undefined }) {
     value: number;
   } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: clears on selection
-  useEffect(() => setJoinNotice(null), [selectedId]);
+  useEffect(() => {
+    setJoinNotice(null);
+    setSwapNote(null);
+  }, [selectedId]);
   const detailsScrollRef = useScrollTopOnChange<HTMLDivElement>(
     selectedId ?? "",
   );
@@ -4016,30 +4020,10 @@ function Builder({ id }: { id: string | undefined }) {
                                     <Trans>Fix</Trans>
                                   </Button>
                                 </div>
-                                <div className="mt-1.5 flex items-center gap-2">
-                                  <label
-                                    htmlFor="lego-normals-angle"
-                                    className="text-xs text-muted-foreground"
-                                  >
-                                    <Trans>Smoothing angle</Trans>
-                                  </label>
-                                  <Input
-                                    id="lego-normals-angle"
-                                    inputMode="decimal"
-                                    value={String(normalsAngle)}
-                                    onChange={(event) => {
-                                      const value = Number(event.target.value);
-                                      if (Number.isFinite(value))
-                                        setNormalsAngle(value);
-                                    }}
-                                    className="h-6 w-16 text-right"
-                                  />
-                                  <span className="text-xs text-muted-foreground">
-                                    <Trans>
-                                      degrees, for the next recalculation
-                                    </Trans>
-                                  </span>
-                                </div>
+                                <SmoothingAngleField
+                                  value={normalsAngle}
+                                  onCommit={setNormalsAngle}
+                                />
                               </div>
                             ) : null}
 

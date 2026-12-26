@@ -185,6 +185,41 @@ describe("turning a joined piece", () => {
   });
 });
 
+describe("typing onto a piece whose join is broken (#6828)", () => {
+  /** The leg's join names a face the hull does not have. */
+  const broken = () => {
+    const doc = joined();
+    return {
+      ...doc,
+      pieces: doc.pieces.map((piece) =>
+        piece.id === "leg" && piece.connection
+          ? { ...piece, connection: { ...piece.connection, to: "gone" } }
+          : piece,
+      ),
+    };
+  };
+  /** The leg's parent is not in the document. */
+  const orphaned = () => {
+    const doc = joined();
+    return { ...doc, pieces: doc.pieces.filter((p) => p.id !== "hull") };
+  };
+
+  it.each([
+    ["a face that is gone", broken],
+    ["a parent that is gone", orphaned],
+  ])("says what was typed, with %s", (_what, start) => {
+    const said = (change: Partial<LegoPiece>) =>
+      typedJoinedTransform(start(), pack(), "leg", change).detached;
+    const rotation: Vec3 = [0, QUARTER, 0];
+    const position: Vec3 = [0, 3, 0];
+    expect(said({ rotation })).toBe("Detached: turned off its face.");
+    expect(said({ position })).toBe("Detached: moved off its face.");
+    expect(said({ position, rotation })).toBe(
+      "Detached: moved and turned off its face.",
+    );
+  });
+});
+
 describe("typing a scale onto a joined piece", () => {
   it("keeps the scale and the join", () => {
     const { project: out, detached } = typedJoinedTransform(

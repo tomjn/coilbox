@@ -6934,6 +6934,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, other {# 个部件没有父级，但模型只能有一个根。}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -22026,7 +22030,7 @@ msgstr "适合此形状的定义"
 msgid "degrees"
 msgstr "度"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "度（用于下次重新计算）"
@@ -51656,7 +51660,7 @@ msgstr "烟迹更新频率"
 msgid "Smooth"
 msgstr "平滑"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "平滑角度"
@@ -51923,6 +51927,10 @@ msgstr "南边缘"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -58217,6 +58225,10 @@ msgstr "回放无法重现的常见原因是，已安装的游戏或引擎与对
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "你为 {path} 设置的值"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy

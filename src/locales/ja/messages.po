@@ -6934,6 +6934,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, other {# 個のピースに親がありませんが、モデルのルートは 1 つだけです。}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -22026,7 +22030,7 @@ msgstr "この形に合う定義"
 msgid "degrees"
 msgstr "度"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "度（次の再計算用）"
@@ -51656,7 +51660,7 @@ msgstr "煙の軌跡の更新頻度"
 msgid "Smooth"
 msgstr "なめらか"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "スムージング角度"
@@ -51923,6 +51927,10 @@ msgstr "南端"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -58217,6 +58225,10 @@ msgstr "再生が一致しない一般的な理由は、インストールされ
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "{path} に設定した値"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy

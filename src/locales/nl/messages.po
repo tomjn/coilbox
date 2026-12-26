@@ -6935,6 +6935,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# deel heeft geen ouder, maar een model heeft één wortel.} other {# delen hebben geen ouder, maar een model heeft één wortel.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -22030,7 +22034,7 @@ msgstr "Defs van deze vorm"
 msgid "degrees"
 msgstr "graden"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "graden, voor de volgende herberekening"
@@ -51684,7 +51688,7 @@ msgstr "Bijwerksnelheid van het rookspoor"
 msgid "Smooth"
 msgstr "Gladstrijken"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Afvlakhoek"
@@ -51952,6 +51956,10 @@ msgstr "zuidrand"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -58247,6 +58255,10 @@ msgstr "De gebruikelijke reden dat afspelen niet overeenkomt, is dat het geïnst
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "de waarde die je voor {path} hebt ingesteld"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
