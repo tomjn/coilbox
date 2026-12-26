@@ -1836,8 +1836,8 @@ export default function UnitPage() {
   /**
    * Take one of ours back out, edits and all: nothing else refers to it.
    *
-   * Four stores in one commit, so one press of undo brings the unit back with
-   * everything that was on it. Four separate commits would have put the copy
+   * Every store that names it in one commit, so one press of undo brings the
+   * unit back with everything that was on it. Separate commits would have put the copy
    * back stripped of its own edits, which is the failure per-store undo stacks
    * would have made unavoidable (see `history.ts`).
    */
@@ -1847,8 +1847,14 @@ export default function UnitPage() {
       next = resetUnit(next, unitKey);
       next = editSlot(next, "equipped", (e) => unequipUnit(e, unitKey));
       next = editSlot(next, "text", (t) => clearUnitTexts(t, unitKey));
+      // Left behind, these two would land on the game's own unit when the copy
+      // stood in for one, or on a later copy given the same name (issue #6789).
+      next = editSlot(next, "menus", (m) => clearBuildMenu(m, unitKey));
+      next = editSlot(next, "armorClasses", (ac) =>
+        setArmorClass(ac, armorDefs, unitKey, "", inheritedArmorClass),
+      );
       // The mark goes with it. A unit that no longer exists cannot be switched
-      // off, and an entry naming one is the empty-entry trap the other three
+      // off, and an entry naming one is the empty-entry trap the other
       // stores prune for.
       return editSlot(next, "disabled", (d) =>
         setUnitDisabled(d, unitKey, false),

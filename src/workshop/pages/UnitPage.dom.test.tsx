@@ -298,7 +298,7 @@ const { PersistentStoreProvider } = await import("@picoframe/frame");
 const { installSettingsStorage, memorySettingsStorage } = await import(
   "@/lib/storedSetting"
 );
-const { PROJECTS_KEY } = await import("../project");
+const { EMPTY_EDITS, PROJECTS_KEY } = await import("../project");
 const { CHECKPOINTS_KEY, AUTOSAVE_INTERVAL_MS } = await import(
   "../checkpoints"
 );
@@ -1693,6 +1693,76 @@ describe("UnitPage", () => {
       expect(screen.queryByText(/unit added/)).toBeNull();
       expect(screen.getByText("Pick a unit to see its fields.")).toBeTruthy();
     });
+
+    /** Press Delete in the header, then Delete in the confirmation. */
+    const deleteCopy = async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Delete$/ }));
+      const popover = await waitFor(() => {
+        const found = document.querySelector('[data-slot="popover-content"]');
+        if (!found) throw new Error("no delete confirmation");
+        return found as HTMLElement;
+      });
+      const words = popover.textContent;
+      fireEvent.click(within(popover).getByRole("button", { name: "Delete" }));
+      return words;
+    };
+
+    /** Issue #6789. */
+    it.each([
+      ["a new name", "armlab2", false],
+      ["the name of the unit it replaces", "armlab", true],
+    ])(
+      "takes the build menu and armour class of a copy under %s with it",
+      async (_, key, replacesGameUnit) => {
+        const project = {
+          id: "2f0f5a2e-0000-4000-8000-000000006789",
+          name: "TEST deleted copy",
+          gameName: GAME.name,
+          authoredChecksum: "abc",
+          edits: {
+            ...EMPTY_EDITS,
+            clones: {
+              [key]: { key, source: "armlab", replacesGameUnit, def: ARMLAB },
+            },
+            menus: {
+              [key]: [{ op: "add", unit: "armcom" }],
+              armcom: [{ op: "add", unit: "armlab" }],
+            },
+            armorClasses: {
+              base: { walls: ["armwall"] },
+              moves: { [key]: "walls", armcom: "walls" },
+            },
+          },
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        };
+        storage.set(PROJECTS_KEY, JSON.stringify([project]));
+        show(
+          { armcom: ARMCOM, armlab: ARMLAB },
+          `/workshop/${project.id}?unit=${key}`,
+        );
+        const edits = () =>
+          readStoredSetting<ModProject[]>(PROJECTS_KEY, [])[0].edits;
+        const before = edits();
+
+        await deleteCopy();
+
+        await waitFor(() => expect(edits().clones).toEqual({}));
+        // Another unit's changes stay.
+        expect(edits().menus).toEqual({
+          armcom: [{ op: "add", unit: "armlab" }],
+        });
+        expect(edits().armorClasses?.moves).toEqual({ armcom: "walls" });
+        expect(
+          screen.getByText(
+            "1 build menu edit, 1 unit moved to a different armour class",
+          ),
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+        expect(edits()).toEqual(before);
+      },
+    );
   });
 
   /**
