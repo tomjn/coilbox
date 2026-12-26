@@ -14,13 +14,6 @@ shared/map-catalog.json text eol=lf
 # tests would be reading something pr-downloader never wrote.
 crates/tauri-plugin-coilbox-downloads/tests/fixtures/*.txt -text
 
-# Zero-K's protocol definitions, copied from upstream at a pinned commit.
-# `scripts/zerok-refresh.sh` proves that what is vendored is what upstream has by
-# comparing the two byte for byte, and two of these files are written with CRLF.
-# Normalising them on the way in would leave that check reporting a difference
-# nobody can resolve.
-crates/coilbox-zerok-protocol/upstream/**/*.cs -text
-
 # The golden fixtures are compared as strings against what the generators
 # print, which always use LF. A Windows checkout with `core.autocrlf` turned
 # them into CRLF and failed every comparison (issue #3556).

@@ -726,8 +726,8 @@ async fn mp_connect_zerok<R: Runtime>(
 /// is no verification step: Zero-K stores the email against the account and
 /// never checks it, so the login after this one is ordinary.
 ///
-/// A refusal must not be retried on a loop. `LoginChecker.cs` counts attempts
-/// per IP address and answers a run of them with `BannedTooManyAttempts`, so a
+/// A refusal must not be retried on a loop. The server counts attempts per IP
+/// address and answers a run of them with `RegisterResult::TooManyAttempts`, so a
 /// retry bans the address rather than telling anyone what was wrong.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]

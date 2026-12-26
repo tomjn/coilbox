@@ -899,6 +899,7 @@ name = "coilbox-lobby-protocol"
 version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
+ "coilbox-zerok-protocol",
  "md-5 0.11.0",
  "serde",
  "serde_json",
@@ -1266,10 +1267,8 @@ dependencies = [
 name = "coilbox-zerok-protocol"
 version = "0.0.0"
 dependencies = [
- "prettyplease",
  "serde",
  "serde_json",
- "syn 3.0.10",
 ]
 
 [[package]]

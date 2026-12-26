@@ -15,8 +15,8 @@
 //!
 //! # The sync flag is not optional either
 //!
-//! `UpdateUserBattleStatus::Sync` is nullable in the generated types because it
-//! is nullable in the C#, and that is the whole of why it looks optional. A
+//! `UpdateUserBattleStatus::sync` can be missing, because an update for somebody
+//! else may leave it out, and that is the whole of why it looks optional. A
 //! client that never sends it stays `Unknown` for the life of the room, and
 //! `CmdStart` gathers everyone who is not `Synced`, announces them as still
 //! downloading the map and delays the start by ten seconds. Every status this
@@ -49,7 +49,7 @@ use std::collections::BTreeMap;
 use coilbox_lobby_protocol::{
     default_battle_status, Battle, BattleStatus, Bot, Delta, LobbyState, MemberStatus, Vote,
 };
-use coilbox_zerok_protocol::types::{self, SayPlace, SyncStatuses};
+use coilbox_zerok_protocol::types::{self, SayPlace, SyncStatus};
 use coilbox_zerok_protocol::ZerokMessage;
 use tauri_plugin_coilbox_play::script::mod_option_stays_out;
 
@@ -81,7 +81,7 @@ pub(crate) enum RoomAction {
     Open {
         title: String,
         map: Option<String>,
-        mode: types::AutohostMode,
+        mode: types::BattleMode,
         max_players: u32,
         password: Option<String>,
     },
@@ -408,7 +408,7 @@ fn put_poll(state: &mut LobbyState, poll: &types::BattlePoll) -> Vec<Delta> {
 /// two arrive in. A poll whose answers are named something else falls back to
 /// the order it listed them, which is the only other thing there is to go on.
 fn yes_and_no(poll: &types::BattlePoll) -> (u32, u32) {
-    let options: Vec<&types::PollOption> = poll.options.iter().flatten().collect();
+    let options: Vec<&types::PollChoice> = poll.options.iter().flatten().collect();
     let named_yes = options.iter().find(|option| {
         option
             .name
@@ -422,7 +422,7 @@ fn yes_and_no(poll: &types::BattlePoll) -> (u32, u32) {
             .is_some_and(|n| n.eq_ignore_ascii_case("no"))
     });
 
-    let votes = |option: Option<&&types::PollOption>| {
+    let votes = |option: Option<&&types::PollChoice>| {
         option.map_or(0, |option| u32::try_from(option.votes).unwrap_or_default())
     };
     match (named_yes, named_no) {
@@ -555,7 +555,7 @@ fn ally_of(ally: i32) -> u8 {
 
 /// Zero-K's sync value as the two bits the rest of the app stores it in. The
 /// numbers agree: 0 unknown, 1 synced, 2 unsynced.
-fn sync_of(sync: SyncStatuses) -> u8 {
+fn sync_of(sync: SyncStatus) -> u8 {
     u8::try_from(i32::from(sync).clamp(0, 3)).unwrap_or_default()
 }
 
@@ -630,7 +630,6 @@ pub(crate) fn build(
         RoomAction::Kick { username } => vec![line(&types::KickFromBattle {
             battle_id,
             name: Some(username.clone()),
-            reason: None,
         })?],
         RoomAction::Say { text } => vec![line(&types::Say {
             place: SayPlace::Battle,
@@ -741,30 +740,30 @@ pub(crate) fn option_removal_actions(state: &LobbyState, tags: &[String]) -> Vec
 /// opens nothing, so a name that is not one of these is refused here instead of
 /// going out as a number nobody has. Planet Wars is deliberately not one of
 /// them: the server runs that campaign and hands out its rooms itself.
-pub(crate) fn autohost_mode(name: &str) -> Option<types::AutohostMode> {
+pub(crate) fn autohost_mode(name: &str) -> Option<types::BattleMode> {
     Some(match name {
-        "custom" => types::AutohostMode::None,
-        "teams" => types::AutohostMode::Teams,
-        "1v1" => types::AutohostMode::Game1v1,
-        "ffa" => types::AutohostMode::GameFFA,
-        "coop" => types::AutohostMode::GameChickens,
+        "custom" => types::BattleMode::Custom,
+        "teams" => types::BattleMode::Teams,
+        "1v1" => types::BattleMode::OneVsOne,
+        "ffa" => types::BattleMode::FreeForAll,
+        "coop" => types::BattleMode::Coop,
         _ => return None,
     })
 }
 
 /// The name [`autohost_mode`] parses, for a mode off the wire.
 ///
-/// A mode the pinned commit does not name has no name to give, and neither does
+/// A mode coilbox does not know has no name to give, and neither does
 /// Planet Wars, which no client opens a room in.
-pub(crate) fn mode_name(mode: types::AutohostMode) -> Option<&'static str> {
+pub(crate) fn mode_name(mode: types::BattleMode) -> Option<&'static str> {
     Some(match mode {
-        types::AutohostMode::None => "custom",
-        types::AutohostMode::Teams => "teams",
-        types::AutohostMode::Game1v1 => "1v1",
-        types::AutohostMode::GameFFA => "ffa",
-        types::AutohostMode::GameChickens => "coop",
-        types::AutohostMode::Planetwars => "planetwars",
-        types::AutohostMode::Other(_) => return None,
+        types::BattleMode::Custom => "custom",
+        types::BattleMode::Teams => "teams",
+        types::BattleMode::OneVsOne => "1v1",
+        types::BattleMode::FreeForAll => "ffa",
+        types::BattleMode::Coop => "coop",
+        types::BattleMode::PlanetWars => "planetwars",
+        types::BattleMode::Other(_) => return None,
     })
 }
 
@@ -789,9 +788,7 @@ fn own_status(state: &LobbyState, status: BattleStatus) -> Option<types::UpdateU
         name: Some(state.my_username.clone()?),
         ally_number: Some(i32::from(status.ally)),
         is_spectator: Some(!status.mode),
-        sync: Some(SyncStatuses::from(i32::from(status.sync))),
-        queue_order: None,
-        join_time: None,
+        sync: Some(SyncStatus::from(i32::from(status.sync))),
     })
 }
 
