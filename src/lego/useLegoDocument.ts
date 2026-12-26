@@ -34,6 +34,7 @@ import {
   saveThumbnail,
   useLegoProjects,
 } from "./projects";
+import { holdTextures } from "./textureStore";
 import type { Capture } from "./thumbnail";
 
 /**
@@ -194,6 +195,18 @@ export function useLegoDocument(
       setSaving(false);
     }
   }, []);
+
+  // Undo and redo can bring back a texture no saved unit names (#6749).
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  useEffect(
+    () =>
+      holdTextures(() => {
+        const { project, past, future } = stateRef.current;
+        return project ? [project, ...past, ...future] : [];
+      }),
+    [],
+  );
 
   // Write shortly after the last edit rather than on every one, so a drag is
   // not a hundred disk writes but navigating away never loses work. Leaving the
