@@ -202,6 +202,21 @@ describe("the Chobby presets face", () => {
     expect(screen.getByText("Multiplayer coop")).toBeTruthy();
   });
 
+  it("stops counting a ticked record once it is removed", async () => {
+    renderView();
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Skirmish/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove Skirmish 2v2 from Chobby" }),
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    });
+
+    const button = screen.getByRole("button", { name: /^Import/ });
+    expect(button.textContent?.trim()).toBe("Import");
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("writes a preset in as a record without Multiplayer Battle Settings", async () => {
     stored.push(mine("a", "Mine"));
     renderView();

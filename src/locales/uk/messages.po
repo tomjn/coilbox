@@ -1466,7 +1466,7 @@ msgstr "{0, plural, one {Список hide: # id, що відповідає фу
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, one {Приховані налаштування: # id, що відповідає розділу} few {Приховані налаштування: # id, усі відповідають розділам} many {Приховані налаштування: # id, усі відповідають розділам} other {Приховані налаштування: # id, усі відповідають розділам}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"

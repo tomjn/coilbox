@@ -1466,7 +1466,7 @@ msgstr "{0, plural, one {Lista de ocultos: # id, que coincide con una función o
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, one {Ajustes ocultos: # id, que coincide con una sección} other {Ajustes ocultos: # ids, todos coinciden con una sección}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"

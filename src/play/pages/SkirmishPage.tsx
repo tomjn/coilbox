@@ -252,11 +252,19 @@ export default function SkirmishPage() {
     Record<string, string>
   >(() => draft.modOptionValues);
   // Map options a captured battle brought with it. Singleplayer has no editor
-  // for these, so nothing here changes them: they are carried so a preset saved
-  // off a room replays with the map set up the way the host had it.
+  // for these: they are carried so a preset saved off a room replays with the map
+  // set up the way the host had it. Another map drops them, because two maps can
+  // use one key for different things (see `applySelection`).
   const [mapOptionValues, setMapOptionValues] = useState<
     Record<string, string> | undefined
   >(() => draft.mapOptionValues);
+  const chooseMap = useCallback(
+    (name: string) => {
+      if (name !== mapName) setMapOptionValues(undefined);
+      setMapName(name);
+    },
+    [mapName],
+  );
   // Faithful-replay restrictions carried by a loaded conquest/warpath/MP preset
   // (disabled units + team-0 perks). Undefined for a hand-built skirmish. Held here
   // so `buildConfig` re-applies them on launch and the banner can show/clear them.
@@ -393,11 +401,9 @@ export default function SkirmishPage() {
     setGameName(offered[0].name);
   }, [offered, games, gameName]);
   useEffect(() => {
-    if (maps.length > 0)
-      setMapName((cur) =>
-        maps.some((m) => m.name === cur) ? cur : maps[0].name,
-      );
-  }, [maps]);
+    if (maps.length > 0 && !maps.some((m) => m.name === mapName))
+      chooseMap(maps[0].name);
+  }, [maps, mapName, chooseMap]);
 
   // Mod options are per-game; reset entered values when the user switches game.
   // Guard against the initial undefined -> defined transition as the scan lands,
@@ -501,6 +507,7 @@ export default function SkirmishPage() {
         startPosType,
         startRects,
         modOptionValues,
+        mapOptionValues,
         restrictions,
         touchedAt: Date.now(),
       });
@@ -513,6 +520,7 @@ export default function SkirmishPage() {
     startPosType,
     startRects,
     modOptionValues,
+    mapOptionValues,
     restrictions,
     setDraft,
   ]);
@@ -1511,7 +1519,7 @@ export default function SkirmishPage() {
             env={minimap.env}
             mapsLoading={mapsLoading}
             scanError={scan.error}
-            onSelectMap={setMapName}
+            onSelectMap={chooseMap}
             disabled={running}
             dimBase={!!overlay.overlayUrl}
             overlayInteractive={boxMode && !running && !fileAreas}
