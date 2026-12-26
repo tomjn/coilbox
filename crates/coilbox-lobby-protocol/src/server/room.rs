@@ -280,9 +280,11 @@ struct RoomBattle {
 #[derive(Clone, Debug)]
 struct ScriptPassword {
     password: String,
+    /// The connection that last joined under the name.
+    peer: PeerId,
     /// Whether the player left the battle rather than lost their connection.
     /// The name is then free for anybody, and once no game is running the next
-    /// to have it brings a password of their own.
+    /// to have it on another connection brings a password of their own.
     left: bool,
 }
 
@@ -1090,7 +1092,7 @@ impl RoomState {
             .peer_named(&self.config.host)
             .and_then(|p| self.peers.get(&p))
             .is_some_and(|p| p.status.ingame);
-        let script_password = self.script_password_for(&name, script_password, host_ingame);
+        let script_password = self.script_password_for(peer, &name, script_password, host_ingame);
         let assigned =
             (reclaimed.is_none() && !host_ingame).then(|| self.next_free_seat(&existing));
         let (battle_status, team_color) = match (&reclaimed, &assigned) {
@@ -1140,26 +1142,32 @@ impl RoomState {
     /// else the one they sent, which it keeps. See
     /// [`RoomState::script_passwords`].
     ///
+    /// The host counts as in game only once the engine is up, which is after the
+    /// script was written. So a player who leaves and joins again on the same
+    /// connection keeps their password even when no game seems to be running.
+    ///
     /// `None` when they sent none the start script can hold, or when
     /// [`MAX_SCRIPT_PASSWORDS`] are kept already. The host's engine then lets
     /// them in without one.
     fn script_password_for(
         &mut self,
+        peer: PeerId,
         name: &str,
         sent: Option<String>,
         host_ingame: bool,
     ) -> Option<String> {
         if !host_ingame {
             let kept = &mut self.script_passwords;
-            if kept.get(name).is_some_and(|stored| stored.left) {
+            if kept.get(name).is_some_and(|s| s.left && s.peer != peer) {
                 kept.remove(name);
             }
             if kept.len() >= MAX_SCRIPT_PASSWORDS {
-                kept.retain(|_, stored| !stored.left);
+                kept.retain(|_, s| !s.left || self.peers.contains_key(&s.peer));
             }
         }
         if let Some(stored) = self.script_passwords.get_mut(name) {
             stored.left = false;
+            stored.peer = peer;
             return Some(stored.password.clone());
         }
         let password = sent.filter(|sent| fits_start_script(sent))?;
@@ -1170,6 +1178,7 @@ impl RoomState {
             name.to_string(),
             ScriptPassword {
                 password: password.clone(),
+                peer,
                 left: false,
             },
         );
@@ -2356,16 +2365,50 @@ mod tests {
         send(&mut room, 3, "JOINBATTLE 1 * third");
         assert_eq!(password_of(&room, "bob").as_deref(), Some("third"));
 
-        // Left between games.
+        // Left between games, and somebody else has the name again.
         send(&mut room, 3, "LEAVEBATTLE");
-        send(&mut room, 3, "JOINBATTLE 1 * fourth");
+        room.disconnect(3);
+        log_in(&mut room, 4, "bob");
+        send(&mut room, 4, "JOINBATTLE 1 * fourth");
         assert_eq!(password_of(&room, "bob").as_deref(), Some("fourth"));
 
         // Coming back is not leaving again.
-        room.disconnect(3);
-        log_in(&mut room, 4, "bob");
-        send(&mut room, 4, "JOINBATTLE 1 * fifth");
+        room.disconnect(4);
+        log_in(&mut room, 5, "bob");
+        send(&mut room, 5, "JOINBATTLE 1 * fifth");
         assert_eq!(password_of(&room, "bob").as_deref(), Some("fourth"));
+    }
+
+    /// The host's script may be written already while the room still has the host
+    /// down as not in game, so a player who leaves and joins again on the same
+    /// connection keeps what that script has for them.
+    #[test]
+    fn a_player_who_leaves_and_joins_again_keeps_their_script_password() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * first");
+        for sent in ["second", "third"] {
+            send(&mut room, BOB, "LEAVEBATTLE");
+            send(&mut room, BOB, &format!("JOINBATTLE 1 * {sent}"));
+            assert_eq!(password_of(&room, "bob").as_deref(), Some("first"));
+        }
+
+        // The same after coming back on another connection.
+        room.disconnect(BOB);
+        log_in(&mut room, 3, "bob");
+        send(&mut room, 3, "JOINBATTLE 1 * fourth");
+        send(&mut room, 3, "LEAVEBATTLE");
+        // A full room drops what it has for names that are free, and this one is
+        // not while its player is still connected.
+        for n in 1..MAX_SCRIPT_PASSWORDS {
+            let (peer, name) = (100 + n as PeerId, format!("guest{n}"));
+            log_in(&mut room, peer, &name);
+            send(&mut room, peer, "JOINBATTLE 1 * pw");
+            room.disconnect(peer);
+        }
+        log_in(&mut room, 4, "carol");
+        send(&mut room, 4, "JOINBATTLE 1 * hers");
+        send(&mut room, 3, "JOINBATTLE 1 * fifth");
+        assert_eq!(password_of(&room, "bob").as_deref(), Some("first"));
     }
 
     /// A host who closes the battle frees every name in it.

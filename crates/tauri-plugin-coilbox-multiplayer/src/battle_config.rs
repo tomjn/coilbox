@@ -200,11 +200,9 @@ fn team_value(ally: u8, color: u32) -> Team {
 /// positional `[TEAMn]`/`[ALLYTEAMn]` blocks require (see `TODO(host)` above), so
 /// `players[].team` indexes the `teams[]` array directly.
 ///
-/// `direct` says the battle is in a direct room, whose room sends each player the
-/// script password it holds for them (`admit` in the lobby protocol's
-/// `server::room`). Only then does the config carry the players' passwords. On a
-/// lobby server a player who restarts coilbox comes back with a new one, and a
-/// running engine would not know it.
+/// `direct` says the battle is in a direct room, and only then does the config
+/// carry the players' script passwords. Only a direct room sends each player the
+/// password it holds for them.
 ///
 /// `relay` is set when this battle is being hosted through the lobby's relay, and
 /// it changes both halves of where the engine listens. Read the comment at the
