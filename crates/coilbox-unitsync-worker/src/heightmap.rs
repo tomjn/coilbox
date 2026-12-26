@@ -180,12 +180,12 @@ fn window_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
 
 /// Cache file for a height picture's grid and bounds. Not a picture, so the
 /// sweep leaves it alone, like the window.
-fn meta_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
+pub(crate) fn meta_file(cache_dir: Option<&Path>, key: Option<&str>) -> Option<PathBuf> {
     Some(cached::height_meta_file(cache_dir?, key?))
 }
 
 /// Best effort: an unwritable cache dir costs a re-read next time.
-fn write_meta(file: Option<&Path>, meta: &CachedMeta) {
+pub(crate) fn write_meta(file: Option<&Path>, meta: &CachedMeta) {
     let Some(file) = file else { return };
     if let Some(dir) = file.parent() {
         let _ = std::fs::create_dir_all(dir);
@@ -270,7 +270,7 @@ pub fn render(
 
 /// [`render`] against a library that is already loaded, which is the seam the
 /// tests use to count what a hit asks unitsync for.
-fn render_with(
+pub(crate) fn render_with(
     us: &Unitsync,
     map_name: &str,
     cache_dir: Option<&Path>,
