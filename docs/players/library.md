@@ -66,7 +66,7 @@ If the hub could not be read, a line above the grid says why. Your installed gam
 2. Find the game. Select New games to see only the games you do not have.
 3. Select Install.
 
-Coilbox tries the download sources the hub gives for the game, in the hub's order. If you pinned a source for the game, it tries that one first. See [Sources](#sources). If the hub gives no source, coilbox downloads the newest version a mirror has, or the game's stable version from Rapid if that is newer. It leaves out patches and test files that a mirror lists under the game's name.
+Coilbox tries the download sources the hub gives for the game, in the hub's order. If you pinned a source for the game, it tries that one first. See [Sources](#sources). If they all fail, coilbox downloads the newest version a mirror has, unless you pinned a source. If the hub gives no source, coilbox downloads the newest version a mirror has, or the game's stable version from Rapid if that is newer. It leaves out patches and test files that a mirror lists under the game's name.
 
 A bar on the game shows how far the download has got. If it fails, the reason shows in red on the game. See [When a download fails](#when-a-download-fails).
 
