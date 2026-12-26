@@ -83,10 +83,15 @@ function PreviewBody({
       <Skeleton className="h-full min-h-40 rounded-lg border border-border/50 bg-card" />
     );
   }
-  if (!result) {
+  if (!result || result.failure) {
     return (
       <Centered>
         <Trans>Could not read this file.</Trans>
+        {result?.failure && (
+          <span className="max-w-full break-words font-mono text-xs">
+            {result.failure}
+          </span>
+        )}
       </Centered>
     );
   }
