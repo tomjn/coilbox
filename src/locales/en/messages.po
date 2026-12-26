@@ -23094,6 +23094,10 @@ msgstr "Gap under the hull"
 msgid "garrison"
 msgstr "garrison"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+msgid "gas giant"
+msgstr "gas giant"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr "Gas plants"
@@ -39536,10 +39540,6 @@ msgstr "Ring"
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Ring unready"
 msgstr "Ring unready"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-msgid "ringed gas giant"
-msgstr "ringed gas giant"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx

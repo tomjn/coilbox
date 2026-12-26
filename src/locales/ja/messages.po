@@ -27708,6 +27708,11 @@ msgstr "本体の下の隙間"
 msgid "garrison"
 msgstr "守備隊"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "ガス惑星"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47411,11 +47416,6 @@ msgstr "リング"
 #, fuzzy
 msgid "Ring unready"
 msgstr "未準備の人に通知"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "環のあるガス惑星"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx

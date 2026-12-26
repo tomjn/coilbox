@@ -1476,12 +1476,12 @@ export function buildPlayLayer(
   };
 
   /**
-   * Build a full-replacement exotic body (pulsar or ringed gas giant) in the
+   * Build a full-replacement exotic body (pulsar or gas giant) in the
    * star / corona / spike slots. The pulsar is a tiny blue-white core with
    * bright beamed spikes and a fast twinkle, the gas giant a warm banded globe
-   * with a flat ring quad that foreshortens into an ellipse. Variable and carbon
-   * stars stay ordinary stars (handled in the normal branch) so they keep the
-   * corona/binary machinery. Returns `true` when it builds.
+   * with a haze and no planetary ring. Variable and carbon stars stay ordinary
+   * stars (handled in the normal branch) so they keep the corona/binary
+   * machinery. Returns `true` when it builds.
    */
   const buildExoticBody = (
     i: number,

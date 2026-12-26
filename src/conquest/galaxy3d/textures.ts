@@ -325,10 +325,10 @@ export function asteroidTexture(size: number): THREE.Texture {
 }
 
 /**
- * A ringed gas giant's globe: a smoothly-lit sphere banded by latitude with a
+ * A gas giant's globe: a smoothly-lit sphere banded by latitude with a
  * little fbm swirl — gas, so no bump/craters and a soft limb, unlike the rocky
  * asteroid. Greyscale and per-pixel (dither-free); the sprite material supplies
- * the warm tint, and a separate flat ring quad completes the Saturn read.
+ * the warm tint.
  */
 export function gasGiantTexture(size: number): THREE.Texture {
   const canvas = document.createElement("canvas");

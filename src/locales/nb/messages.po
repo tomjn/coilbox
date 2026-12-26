@@ -27716,6 +27716,11 @@ msgstr "Avstand under skroget"
 msgid "garrison"
 msgstr "garnison"
 
+#: src/conquest/galaxy3d/GalaxyView.tsx
+#, fuzzy
+msgid "gas giant"
+msgstr "gassgigant"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Gas plants"
 msgstr ""
@@ -47431,11 +47436,6 @@ msgstr "Ring"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Ring til de som ikke er klare"
-
-#: src/conquest/galaxy3d/GalaxyView.tsx
-#, fuzzy
-msgid "ringed gas giant"
-msgstr "gassgigant med ringer"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #: src/lego/pages/components/ShapeFields.tsx
