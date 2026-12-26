@@ -1,0 +1,13 @@
+piece base, arm;
+static-var a, b;
+Create()
+{
+	show arm;
+	hide base;
+	emit-sfx 1024 + a from arm;
+	explode arm type a | b;
+	cache arm;
+	dont-cache arm;
+	dont-shade base;
+	dont-shadow arm;
+}

@@ -1,8 +1,8 @@
-//! COB to BOS decompiler. Runs the code generation in `compiler.rs` backwards,
-//! so the BOS it writes compiles back into the same `.cob`.
+//! COB to BOS decompiler. Runs what [`coilbox_bos2lua::compile`] writes
+//! backwards, so the BOS it gives compiles back into the same `.cob`.
 //!
 //! A symbolic stack turns pushes and operators back into expressions, and the
-//! three jump shapes codegen emits (`if`, `if`/`else` and `while`) turn back
+//! three jump shapes the compiler writes (`if`, `if`/`else` and `while`) turn back
 //! into blocks. A `.cob` keeps piece and script names but not variable names,
 //! so locals and statics get generic ones.
 //!
@@ -11,9 +11,8 @@
 //! it can never be recompiled into something that behaves differently.
 
 use crate::cob;
-use crate::compiler::precedence;
-use crate::fold::{ANGULAR_SCALE, LINEAR_SCALE};
-use crate::opcodes::mnemonic;
+use crate::opcodes::{mnemonic, operands_at};
+use coilbox_bos2lua::{operator_binding, Precedence, MODERN_LINEAR};
 use coilbox_unitpose::unitvalue;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -27,25 +26,14 @@ pub struct Decompiled {
 
 const AXES: [&str; 3] = ["x", "y", "z"];
 
+/// What `<1>` is in a `.cob`.
+const DEGREE: i64 = 182;
+
 struct Ins {
     /// Word offset inside the script.
     at: usize,
     op: &'static str,
     args: Vec<u32>,
-}
-
-/// How many operand words follow an opcode, as `compiler.rs` writes them.
-fn operand_count(op: &str) -> usize {
-    match op {
-        "PUSH_CONSTANT" | "PUSH_LOCAL_VAR" | "PUSH_STATIC" | "POP_LOCAL_VAR" | "POP_STATIC"
-        | "SHOW" | "HIDE" | "CACHE" | "DONT_CACHE" | "SHADE" | "DONT_SHADOW" | "EMIT_SFX"
-        | "EXPLODE" | "PLAY_SOUND" | "JUMP" | "JUMP_NOT_EQUAL" | "SCALE" | "SCALE_NOW"
-        | "WAIT_FOR_SCALE" | "PIECE_OP_09" | "PIECE_OP_0A" => 1,
-        "MOVE" | "TURN" | "SPIN" | "STOP_SPIN" | "MOVE_NOW" | "TURN_NOW" | "WAIT_FOR_TURN"
-        | "WAIT_FOR_MOVE" | "START_SCRIPT" | "CALL_SCRIPT" | "REAL_CALL" | "LUA_CALL"
-        | "DISCARD_CALL" => 2,
-        _ => 0,
-    }
 }
 
 /// The instructions in a script, and how many words after them are not code.
@@ -64,15 +52,7 @@ fn instructions(code: &[u32]) -> Result<(Vec<Ins>, usize), String> {
             }
             None => return Err(format!("word {} at {i:04} is not an instruction", code[i])),
         };
-        let mut count = operand_count(op);
-        // The engine reads only a piece for the scale opcodes, but
-        // `compiler.rs` writes an axis after it too. Take the axis when there
-        // is one, which an opcode never looks like.
-        if matches!(op, "SCALE" | "SCALE_NOW" | "WAIT_FOR_SCALE")
-            && code.get(i + 2).is_some_and(|w| mnemonic(*w).is_none())
-        {
-            count = 2;
-        }
+        let count = operands_at(code, i);
         if i + 1 + count > code.len() {
             return Err(format!("{op} at {i:04} runs past the end of the script"));
         }
@@ -432,7 +412,7 @@ impl Body<'_> {
                     Some(Stmt::Set { id, value })
                 }
                 "ATTACH_UNIT" => {
-                    // `compiler.rs` always pushes a zero last, and BOS has no
+                    // The compiler always pushes a zero last, and BOS has no
                     // way to say anything else there.
                     if pop(&mut stack, op)? != Expr::Const(0) {
                         return Err("attach-unit has a third value BOS cannot write".into());
@@ -482,8 +462,8 @@ impl Body<'_> {
                         None
                     } else if other == "PLAY_SOUND" {
                         // The operand indexes a table of sound names that only
-                        // a TA Kingdoms COB carries, and `compiler.rs` writes
-                        // neither the table nor the operand.
+                        // a TA Kingdoms COB carries, and the compiler
+                        // refuses the statement.
                         return Err("PLAY_SOUND names a sound in a table BOS cannot write".into());
                     } else if crate::opcodes::ta_only(other) {
                         return Err(format!(
@@ -558,7 +538,7 @@ impl Body<'_> {
 }
 
 /// A constant as `<degrees>` or `[distance]` when some short decimal compiles
-/// back to exactly the same integer, which `compiler.rs` gets by truncating.
+/// back to exactly the same integer, which the compiler gets by truncating.
 fn scaled(n: i32, scale: i64, max_decimals: usize) -> Option<String> {
     let exact = n as f64 / scale as f64;
     for decimals in 0..=max_decimals {
@@ -621,6 +601,11 @@ enum Unit {
     Value,
 }
 
+/// How tightly an operator binds. Higher is tighter.
+fn binding(op: &str) -> u8 {
+    operator_binding(op, Precedence::Modern).expect("the decompiler writes BOS operators")
+}
+
 /// Names used when printing one script.
 struct Printer<'a> {
     pieces: &'a [String],
@@ -653,8 +638,8 @@ impl Printer<'_> {
         }
         let text = match unit {
             Unit::Plain | Unit::Value => None,
-            Unit::Angle => scaled(n, ANGULAR_SCALE, 3).map(|t| format!("<{t}>")),
-            Unit::Distance => scaled(n, LINEAR_SCALE, 5).map(|t| format!("[{t}]")),
+            Unit::Angle => scaled(n, DEGREE, 3).map(|t| format!("<{t}>")),
+            Unit::Distance => scaled(n, MODERN_LINEAR, 5).map(|t| format!("[{t}]")),
         };
         text.unwrap_or_else(|| n.to_string())
     }
@@ -664,17 +649,17 @@ impl Printer<'_> {
             Expr::Const(n) => self.constant(*n, unit),
             Expr::Var(v) => self.var(*v).to_string(),
             Expr::Binary(op, left, right) => {
-                let p = precedence(op);
+                let p = binding(op);
                 let side = |e: &Expr, wrap: fn(u8, u8) -> bool| match e {
-                    Expr::Binary(inner, ..) if wrap(precedence(inner), p) => {
+                    Expr::Binary(inner, ..) if wrap(binding(inner), p) => {
                         format!("({})", self.expr(e, Unit::Plain))
                     }
                     _ => self.expr(e, Unit::Plain),
                 };
-                // Codegen is left associative, so only a right hand side of
-                // equal precedence needs brackets.
-                let l = side(left, |inner, outer| inner > outer);
-                let r = side(right, |inner, outer| inner >= outer);
+                // Operators that bind the same are read left to right, so
+                // only a right hand side needs brackets then.
+                let l = side(left, |inner, outer| inner < outer);
+                let r = side(right, |inner, outer| inner <= outer);
                 format!("{l} {op} {r}")
             }
             Expr::Not(inner) => format!("!{}", self.term(inner, Unit::Plain)),

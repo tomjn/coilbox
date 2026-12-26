@@ -44287,6 +44287,10 @@ msgstr "Повернути {explosionName}"
 msgid "Put back {slotName}"
 msgstr "Повернути {slotName}"
 
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the engine's keys"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Put back the game's"
@@ -44296,6 +44300,10 @@ msgstr "Повернути ігрове"
 #, fuzzy
 msgid "Put back the game's class"
 msgstr "Повернути клас гри"
+
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the game's keys"
+msgstr ""
 
 #: src/workshop/compatibility.ts
 #, fuzzy

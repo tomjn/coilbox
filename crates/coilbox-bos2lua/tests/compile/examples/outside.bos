@@ -1,0 +1,7 @@
+static-var speed;
+speed = 5;
+Create()
+{
+	speed = 1;
+}
+speed = 6;

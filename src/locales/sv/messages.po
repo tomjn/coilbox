@@ -44305,6 +44305,10 @@ msgstr "Sätt tillbaka {explosionName}"
 msgid "Put back {slotName}"
 msgstr "Sätt tillbaka {slotName}"
 
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the engine's keys"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Put back the game's"
@@ -44314,6 +44318,10 @@ msgstr "Sätt tillbaka spelets"
 #, fuzzy
 msgid "Put back the game's class"
 msgstr "Sätt tillbaka spelets klass"
+
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the game's keys"
+msgstr ""
 
 #: src/workshop/compatibility.ts
 #, fuzzy

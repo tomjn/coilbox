@@ -1,90 +1,101 @@
-//! COB opcode table (standard / version-4). Ported verbatim from
-//! `bos2cob_py3.py` (L34-106) — the same values `cob_decompiler.py` uses. Values
-//! are the 32-bit little-endian instruction words the engine executes.
+//! The instructions of a `.cob`: the name coilbox shows for each, its number and
+//! how many operand words follow it.
 
-/// `(mnemonic, value)` in source order. Note `DONT_SHADE` and `DONT_SHADOW`
-/// share `0x1000E000`; reverse lookups resolve to the later one (`DONT_SHADOW`),
-/// matching the Python `rop` dict.
-pub const OPCODES: &[(&str, u32)] = &[
-    ("MOVE", 0x10001000),
-    ("TURN", 0x10002000),
-    ("SCALE", 0x100A0000),
-    ("SPIN", 0x10003000),
-    ("STOP_SPIN", 0x10004000),
-    ("SHOW", 0x10005000),
-    ("HIDE", 0x10006000),
-    ("CACHE", 0x10007000),
-    ("DONT_CACHE", 0x10008000),
-    ("MOVE_NOW", 0x1000B000),
-    ("TURN_NOW", 0x1000C000),
-    ("SCALE_NOW", 0x100A1000),
-    ("SHADE", 0x1000D000),
-    ("DONT_SHADE", 0x1000E000),
-    ("DONT_SHADOW", 0x1000E000),
-    ("EMIT_SFX", 0x1000F000),
-    ("WAIT_FOR_TURN", 0x10011000),
-    ("WAIT_FOR_MOVE", 0x10012000),
-    ("WAIT_FOR_SCALE", 0x100A2000),
-    ("SLEEP", 0x10013000),
-    ("PUSH_CONSTANT", 0x10021001),
-    ("PUSH_LOCAL_VAR", 0x10021002),
-    ("PUSH_STATIC", 0x10021004),
-    ("CREATE_LOCAL_VAR", 0x10022000),
-    ("POP_LOCAL_VAR", 0x10023002),
-    ("POP_STATIC", 0x10023004),
-    ("POP_STACK", 0x10024000),
-    ("ADD", 0x10031000),
-    ("SUB", 0x10032000),
-    ("MUL", 0x10033000),
-    ("DIV", 0x10034000),
-    ("MOD", 0x10034001),
-    ("BITWISE_AND", 0x10035000),
-    ("BITWISE_OR", 0x10036000),
-    ("BITWISE_XOR", 0x10037000),
-    ("BITWISE_NOT", 0x10038000),
-    ("RAND", 0x10041000),
-    ("GET_UNIT_VALUE", 0x10042000),
-    ("GET", 0x10043000),
-    ("SET_LESS", 0x10051000),
-    ("SET_LESS_OR_EQUAL", 0x10052000),
-    ("SET_GREATER", 0x10053000),
-    ("SET_GREATER_OR_EQUAL", 0x10054000),
-    ("SET_EQUAL", 0x10055000),
-    ("SET_NOT_EQUAL", 0x10056000),
-    ("LOGICAL_AND", 0x10057000),
-    ("LOGICAL_OR", 0x10058000),
-    ("LOGICAL_XOR", 0x10059000),
-    ("LOGICAL_NOT", 0x1005A000),
-    ("START_SCRIPT", 0x10061000),
-    ("CALL_SCRIPT", 0x10062000),
-    ("REAL_CALL", 0x10062001),
-    ("LUA_CALL", 0x10062002),
-    ("JUMP", 0x10064000),
-    ("RETURN", 0x10065000),
-    ("JUMP_NOT_EQUAL", 0x10066000),
-    ("SIGNAL", 0x10067000),
-    ("SET_SIGNAL_MASK", 0x10068000),
-    ("EXPLODE", 0x10071000),
-    ("PLAY_SOUND", 0x10072000),
-    ("SET", 0x10082000),
-    ("ATTACH_UNIT", 0x10083000),
-    ("DROP_UNIT", 0x10084000),
-    // What Total Annihilation's own interpreter runs and neither the reference
-    // compiler nor Recoil knows, read out of the decompiled `totala.exe`
-    // (`byte-tactics`, `src/units/cob.cpp`). No BOS keyword compiles to any
-    // of them. `PIECE_OP_0A` is TA Kingdoms' `dont-shadow`, which the
-    // reference compiler writes as `DONT_SHADE`'s value instead.
-    ("PIECE_OP_09", 0x10009000),
-    ("PIECE_OP_0A", 0x1000A000),
-    ("IS_CARRYING_UNIT", 0x10044000),
-    ("CARRIER_UNIT_ID", 0x10045000),
-    ("DISCARD_CALL", 0x10063000),
+/// One instruction.
+struct Opcode {
+    name: &'static str,
+    /// The 32-bit word that stands for it in the file.
+    word: u32,
+    /// Operand words after it. A scale can have one more, see [`operands_at`].
+    operands: usize,
+}
+
+const fn op(word: u32, operands: usize, name: &'static str) -> Opcode {
+    Opcode {
+        name,
+        word,
+        operands,
+    }
+}
+
+/// Every instruction, by number.
+const OPCODES: &[Opcode] = &[
+    op(0x1000_1000, 2, "MOVE"),
+    op(0x1000_2000, 2, "TURN"),
+    op(0x1000_3000, 2, "SPIN"),
+    op(0x1000_4000, 2, "STOP_SPIN"),
+    op(0x1000_5000, 1, "SHOW"),
+    op(0x1000_6000, 1, "HIDE"),
+    op(0x1000_7000, 1, "CACHE"),
+    op(0x1000_8000, 1, "DONT_CACHE"),
+    // Total Annihilation's own, see `ta_only`.
+    op(0x1000_9000, 1, "PIECE_OP_09"),
+    op(0x1000_A000, 1, "PIECE_OP_0A"),
+    op(0x1000_B000, 2, "MOVE_NOW"),
+    op(0x1000_C000, 2, "TURN_NOW"),
+    op(0x1000_D000, 1, "SHADE"),
+    // `dont-shade` too, which has the same number.
+    op(0x1000_E000, 1, "DONT_SHADOW"),
+    op(0x1000_F000, 1, "EMIT_SFX"),
+    op(0x1001_1000, 2, "WAIT_FOR_TURN"),
+    op(0x1001_2000, 2, "WAIT_FOR_MOVE"),
+    op(0x1001_3000, 0, "SLEEP"),
+    op(0x1002_1001, 1, "PUSH_CONSTANT"),
+    op(0x1002_1002, 1, "PUSH_LOCAL_VAR"),
+    op(0x1002_1004, 1, "PUSH_STATIC"),
+    op(0x1002_2000, 0, "CREATE_LOCAL_VAR"),
+    op(0x1002_3002, 1, "POP_LOCAL_VAR"),
+    op(0x1002_3004, 1, "POP_STATIC"),
+    op(0x1002_4000, 0, "POP_STACK"),
+    op(0x1003_1000, 0, "ADD"),
+    op(0x1003_2000, 0, "SUB"),
+    op(0x1003_3000, 0, "MUL"),
+    op(0x1003_4000, 0, "DIV"),
+    op(0x1003_4001, 0, "MOD"),
+    op(0x1003_5000, 0, "BITWISE_AND"),
+    op(0x1003_6000, 0, "BITWISE_OR"),
+    op(0x1003_7000, 0, "BITWISE_XOR"),
+    op(0x1003_8000, 0, "BITWISE_NOT"),
+    op(0x1004_1000, 0, "RAND"),
+    op(0x1004_2000, 0, "GET_UNIT_VALUE"),
+    op(0x1004_3000, 0, "GET"),
+    op(0x1004_4000, 0, "IS_CARRYING_UNIT"),
+    op(0x1004_5000, 0, "CARRIER_UNIT_ID"),
+    op(0x1005_1000, 0, "SET_LESS"),
+    op(0x1005_2000, 0, "SET_LESS_OR_EQUAL"),
+    op(0x1005_3000, 0, "SET_GREATER"),
+    op(0x1005_4000, 0, "SET_GREATER_OR_EQUAL"),
+    op(0x1005_5000, 0, "SET_EQUAL"),
+    op(0x1005_6000, 0, "SET_NOT_EQUAL"),
+    op(0x1005_7000, 0, "LOGICAL_AND"),
+    op(0x1005_8000, 0, "LOGICAL_OR"),
+    op(0x1005_9000, 0, "LOGICAL_XOR"),
+    op(0x1005_A000, 0, "LOGICAL_NOT"),
+    op(0x1006_1000, 2, "START_SCRIPT"),
+    op(0x1006_2000, 2, "CALL_SCRIPT"),
+    op(0x1006_2001, 2, "REAL_CALL"),
+    op(0x1006_2002, 2, "LUA_CALL"),
+    op(0x1006_3000, 2, "DISCARD_CALL"),
+    op(0x1006_4000, 1, "JUMP"),
+    op(0x1006_5000, 0, "RETURN"),
+    op(0x1006_6000, 1, "JUMP_NOT_EQUAL"),
+    op(0x1006_7000, 0, "SIGNAL"),
+    op(0x1006_8000, 0, "SET_SIGNAL_MASK"),
+    op(0x1007_1000, 1, "EXPLODE"),
+    op(0x1007_2000, 1, "PLAY_SOUND"),
+    op(0x1008_2000, 0, "SET"),
+    op(0x1008_3000, 0, "ATTACH_UNIT"),
+    op(0x1008_4000, 0, "DROP_UNIT"),
+    op(0x100A_0000, 1, "SCALE"),
+    op(0x100A_1000, 1, "SCALE_NOW"),
+    op(0x100A_2000, 1, "WAIT_FOR_SCALE"),
 ];
 
-/// Whether an opcode is one only Total Annihilation's own engine runs. Recoil
-/// stops the thread on any of them.
-// `tests/disasm.rs` builds this file by path and uses none of it but the table.
-#[allow(dead_code)]
+/// Whether an instruction is one only Total Annihilation's own engine runs.
+/// Recoil stops the thread on any of them, and no BOS statement writes one.
+///
+/// They were read out of the decompiled `totala.exe` (`byte-tactics`,
+/// `src/units/cob.cpp`).
 pub fn ta_only(name: &str) -> bool {
     matches!(
         name,
@@ -92,19 +103,31 @@ pub fn ta_only(name: &str) -> bool {
     )
 }
 
-/// Opcode value for a mnemonic (case-sensitive; names are already upper-snake).
-// Used by the compiler codegen (in progress — see PORTING.md).
-#[allow(dead_code)]
+/// The number of the instruction called `name`.
 pub fn opcode(name: &str) -> Option<u32> {
-    OPCODES.iter().find(|(n, _)| *n == name).map(|(_, v)| *v)
+    OPCODES.iter().find(|op| op.name == name).map(|op| op.word)
 }
 
-/// Mnemonic for an instruction word, or `None` if it isn't a known opcode.
-/// Returns the *last* matching entry so shared values resolve like Python `rop`.
-pub fn mnemonic(value: u32) -> Option<&'static str> {
-    OPCODES
-        .iter()
-        .rev()
-        .find(|(_, v)| *v == value)
-        .map(|(n, _)| *n)
+/// The name of an instruction, or `None` for a word that is not one.
+pub fn mnemonic(word: u32) -> Option<&'static str> {
+    find(word).map(|op| op.name)
+}
+
+/// How many operand words the instruction at `at` has. 0 when the word there is
+/// not an instruction.
+///
+/// A scale names a piece and nothing else, which is all the engine reads. Some
+/// compilers write an axis after it too. That is counted when it is there, and
+/// an axis is never the number of an instruction.
+pub fn operands_at(code: &[u32], at: usize) -> usize {
+    let Some(op) = code.get(at).and_then(|word| find(*word)) else {
+        return 0;
+    };
+    let scale = matches!(op.name, "SCALE" | "SCALE_NOW" | "WAIT_FOR_SCALE");
+    let axis = scale && code.get(at + 2).is_some_and(|word| find(*word).is_none());
+    op.operands + usize::from(axis)
+}
+
+fn find(word: u32) -> Option<&'static Opcode> {
+    OPCODES.iter().find(|op| op.word == word)
 }

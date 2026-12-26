@@ -1,0 +1,14 @@
+pieces base arm
+statics 1
+warnings 0
+function Create
+0x10021001 3
+0x10023004 0
+0x10006000 1
+0x10021001 0
+0x10065000
+function Killed
+0x10022000
+0x10022000
+0x10021002 0
+0x10065000
