@@ -427,6 +427,34 @@ describe("setting up from a preset", () => {
     expect(next.setup.modOptionValues).toEqual({ deathmode: "killall" });
   });
 
+  it("takes the start boxes, map options and restrictions (#6777)", () => {
+    const incoming = {
+      ...preset(),
+      startRects: { "0": { left: 0, top: 0, right: 40, bottom: 200 } },
+      mapOptionValues: { dry: "1" },
+      restrictions: { disabledUnits: ["armcom"], advantage: 0.1 },
+    };
+    const { setup } = applyPresetSetup(populated(), incoming);
+    expect(setup.startRects).toEqual(incoming.startRects);
+    expect(setup.startRects).not.toBe(incoming.startRects);
+    expect(setup.mapOptionValues).toEqual(incoming.mapOptionValues);
+    expect(setup.mapOptionValues).not.toBe(incoming.mapOptionValues);
+    expect(setup.restrictions).toEqual(incoming.restrictions);
+    expect(setup.restrictions).not.toBe(incoming.restrictions);
+  });
+
+  it("takes nothing that is the preset's own, and adds no empty fields", () => {
+    const named = {
+      ...preset(),
+      id: "preset-1",
+      name: "Saved",
+      createdAt: "2026-01-01",
+    };
+    expect(
+      Object.keys(applyPresetSetup(populated(), named).setup).sort(),
+    ).toEqual(Object.keys(preset()).sort());
+  });
+
   it("hands everything over in list order", () => {
     const scenario = populated();
     const incoming = preset();

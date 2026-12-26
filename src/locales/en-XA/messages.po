@@ -2733,6 +2733,10 @@ msgstr ""
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
 msgstr ""
@@ -25667,6 +25671,10 @@ msgstr ""
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
+
 #: src/hub/pages/components/MapCatalogControl.tsx
 msgid "It asks the hub what it already knows first, so most of a library costs nothing to check. Reading the rest takes a while on a large collection."
 msgstr ""
@@ -28281,6 +28289,10 @@ msgstr ""
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 msgid "Map of {mapName}"
+msgstr ""
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
@@ -39330,6 +39342,10 @@ msgstr ""
 msgid "Restricted battle — {summary}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -43655,6 +43671,10 @@ msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 msgid "Start anyway"
+msgstr ""
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapRail.tsx

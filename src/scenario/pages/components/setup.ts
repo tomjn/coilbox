@@ -494,6 +494,11 @@ export function applyPresetSetup(
     mapName: preset.mapName,
     startPosType: preset.startPosType,
     modOptionValues: preset.modOptionValues,
+    ...(preset.startRects ? { startRects: preset.startRects } : {}),
+    ...(preset.mapOptionValues
+      ? { mapOptionValues: preset.mapOptionValues }
+      : {}),
+    ...(preset.restrictions ? { restrictions: preset.restrictions } : {}),
   });
   const incoming = setup.participants;
   if (incoming.length === 0) return { ...scenario, setup };

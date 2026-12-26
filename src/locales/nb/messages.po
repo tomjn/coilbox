@@ -3241,6 +3241,10 @@ msgstr "{far, plural, one {# rute {way}} other {# ruter {way}}}"
 msgid "{featureCount, plural, one {# feature} other {# features}}"
 msgstr ""
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "{features, plural, one {# feature} other {# features}}"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "{fieldCount, plural, one {{gameName} has no unit called {unit} any more, so # change here changes nothing.} other {{gameName} has no unit called {unit} any more, so # changes here change nothing.}}"
@@ -30786,6 +30790,10 @@ msgstr "Problemer funnet under kompilering av oppdraget, med en løsning der det
 msgid "It adds one Windows Defender Firewall rule per program, allowing incoming connections to that program and nothing else. Windows asks you to confirm as an administrator once, and coilbox changes nothing if you say no."
 msgstr "Den legger til én regel i Windows Defender-brannmuren per program, som tillater innkommende tilkoblinger til det programmet og ingenting annet. Windows ber deg bekrefte som administrator én gang, og coilbox endrer ingenting hvis du sier nei."
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "It also replaces the {others}."
+msgstr ""
+
 #: src/hub/pages/components/MapCatalogControl.tsx
 #, fuzzy
 msgid "It asks the hub what it already knows first, so most of a library costs nothing to check. Reading the rest takes a while on a large collection."
@@ -33928,6 +33936,10 @@ msgstr "Kartet er ikke installert. Klikk for å laste ned."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 msgid "Map of {mapName}"
+msgstr ""
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "map options"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
@@ -47184,6 +47196,10 @@ msgstr "Begrenset kamp"
 msgid "Restricted battle — {summary}"
 msgstr "Begrenset kamp – {summary}"
 
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "restrictions"
+msgstr ""
+
 #: src/skins/SkinInstallDrawer.tsx
 msgid "Restyles Coilbox with its own CSS"
 msgstr ""
@@ -52359,6 +52375,10 @@ msgstr ""
 #, fuzzy
 msgid "Start anyway"
 msgstr "Start likevel"
+
+#: src/scenario/pages/components/SetupPanel.tsx
+msgid "start boxes"
+msgstr ""
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #: src/mapconv/pages/components/BoxToolPanel.tsx

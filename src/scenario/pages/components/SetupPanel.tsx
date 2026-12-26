@@ -70,6 +70,7 @@ import {
   usePreferredTarget,
   useSkirmishAis,
 } from "@/play/config";
+import type { SkirmishDraft } from "@/play/drafts";
 import { mergeGameAi } from "@/play/gameAi";
 import { withOption } from "@/play/modOptions";
 import { GameOptionsPanel } from "@/play/pages/components/GameOptionsPanel";
@@ -449,7 +450,7 @@ export function SetupPanel({
         {pending?.kind === "preset" && (
           <PresetNotice
             preset={pending.preset}
-            participantCount={setup.participants.length}
+            setup={setup}
             onCancel={() => setPending(null)}
             onConfirm={() => {
               onChange(applyPresetSetup(scenario, pending.preset));
@@ -870,12 +871,12 @@ function ParticipantRemovalNotice({
 /** Setting up from a preset, which replaces the whole setup at once. */
 function PresetNotice({
   preset,
-  participantCount: participantCountNow,
+  setup,
   onConfirm,
   onCancel,
 }: {
   preset: SkirmishPreset;
-  participantCount: number;
+  setup: SkirmishDraft;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -883,8 +884,17 @@ function PresetNotice({
   const presetName = preset.name;
   const game = preset.gameName || t`no game`;
   const map = preset.mapName || t`no map`;
-  const mine = participantCount(participantCountNow);
+  const mine = participantCount(setup.participants.length);
   const theirs = participantCount(preset.participants.length);
+  // Named when either side has some, because a preset with none clears them.
+  const either = (field: "startRects" | "mapOptionValues" | "restrictions") =>
+    [setup, preset].some((one) => Object.keys(one[field] ?? {}).length > 0);
+  const alsoReplaced = [
+    either("startRects") && t`start boxes`,
+    either("mapOptionValues") && t`map options`,
+    either("restrictions") && t`restrictions`,
+  ].filter((part): part is string => !!part);
+  const others = list(alsoReplaced);
   return (
     <Ask
       actions={
@@ -900,6 +910,7 @@ function PresetNotice({
     >
       <span>
         {t`"${presetName}" replaces the game, the map, the participants and the game options with ${game} on ${map}.`}{" "}
+        {alsoReplaced.length > 0 && <>{t`It also replaces the ${others}.`} </>}
         {t`This scenario's ${mine} hand over to the preset's ${theirs} in list order, and every position stays where it is on the new map.`}
       </span>
     </Ask>
