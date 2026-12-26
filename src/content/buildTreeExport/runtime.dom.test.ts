@@ -470,7 +470,7 @@ describe("the pointer and the scene", () => {
 });
 
 describe("unit names", () => {
-  /** Give the page a font whose characters are all 5 wide, so 16 fit a line. */
+  /** Give the page a font whose characters are all 5 wide, so 17 fit a line. */
   function stubFont(): void {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       measureText: (text: string) => ({ width: [...text].length * 5 }),
@@ -509,14 +509,14 @@ describe("unit names", () => {
   it("shortens a second line that does not fit either", () => {
     expect(linesFor("Advanced Construction Aircraft")).toEqual([
       "Advanced",
-      "Construction Ai\u2026",
+      "Construction Air\u2026",
     ]);
   });
 
   it("breaks a name that has no spaces", () => {
     expect(linesFor("armadvancedconstructor")).toEqual([
-      "armadvancedconst",
-      "ructor",
+      "armadvancedconstr",
+      "uctor",
     ]);
   });
 });

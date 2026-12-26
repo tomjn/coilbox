@@ -12,8 +12,10 @@
  * never overlap once positioned. The build-pic is a square filling the width. */
 export const NODE_W = 92;
 export const NODE_H = 120;
-/** Room between a node's edge and its build-pic, and beside its name. */
+/** Room between a node's edge and its build-pic. */
 export const NODE_PAD = 6;
+/** The widest line of a name, which keeps it clear of the ring on both sides. */
+export const LABEL_W = NODE_W - 4;
 /** From one line of a name to the next. The box has room for two. */
 export const LABEL_LINE_H = 13;
 

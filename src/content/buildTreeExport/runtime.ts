@@ -15,13 +15,13 @@
  */
 
 import { SEARCH_LIMIT } from "../buildTreeSearch";
-import { LABEL_LINE_H, NODE_H, NODE_PAD, NODE_W } from "./types";
+import { LABEL_LINE_H, LABEL_W, NODE_H, NODE_W } from "./types";
 
 export const TREE_JS = `(function () {
   "use strict";
   var NODE_W = ${NODE_W};
   var NODE_H = ${NODE_H};
-  var LABEL_W = ${NODE_W - NODE_PAD * 2};
+  var LABEL_W = ${LABEL_W};
   var LABEL_LINE_H = ${LABEL_LINE_H};
   // The focus layout's cell size and gaps, as layoutFocusTree's defaults.
   var CELL_W = 104;
