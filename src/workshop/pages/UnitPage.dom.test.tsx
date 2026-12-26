@@ -2901,6 +2901,50 @@ describe("UnitPage", () => {
       ).not.toBeNull();
     });
 
+    /** Issue #6794. The palette names the field by the unit's own weapon, and
+     *  the slot shows the library weapon in its place. */
+    it("puts the cursor in the library weapon's field for a link to the one it replaced", () => {
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+        () => {},
+      );
+      const saved: ModProject = {
+        id: "p1",
+        name: "Longer lasers",
+        gameName: GAME.name,
+        edits: {
+          ...EMPTY_EDITS,
+          weapons: {
+            heavy: {
+              key: "heavy",
+              source: "gunner_laser",
+              def: { Range: 700 },
+            },
+          },
+          equipped: { gunner: { "0": "heavy" } },
+        },
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      };
+      storage.set(PROJECTS_KEY, JSON.stringify([saved]));
+      show(
+        { gunner: GUNNER },
+        "/workshop/p1?unit=gunner&field=weapondefs.laser.range",
+        [{ name: "gunner", fullName: "Gunner" }],
+      );
+      expect(
+        document.getElementById("field-weapondefs.laser.range"),
+      ).toBeNull();
+      const range = screen.getByLabelText("Range") as HTMLInputElement;
+      expect(range.value).toBe("700");
+      expect(document.activeElement).toBe(range);
+
+      type(range, "800");
+      expect(
+        readStoredSetting<ModProject[]>(PROJECTS_KEY, [])[0]?.edits.weapons
+          ?.heavy.changes,
+      ).toEqual({ Range: 800 });
+    });
+
     /** The same link followed from the Checks section, which is a page of
      *  its own now (issue #3111), back into the unit editor. */
     it("lands on the unit and the slot a change ledger link on Checks names", async () => {
