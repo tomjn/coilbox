@@ -417,5 +417,6 @@ check("a layout with no steps lays out none", same(PLACE.terrain(nil, 1, 0, 0), 
 
 local substituted = PLACE.substitute(PLACE.resolve(stepEntry), {})
 check("substituting keeps the terrain steps", substituted.terrain == steps)
+check("substituting keeps whether the order is the build order", PLACE.substitute(PLACE.resolve({ ordered = true, buildings = {} }), {}).ordered == true and substituted.ordered == false)
 
 support.report()

@@ -474,7 +474,8 @@ end
 -- label in a button centred whatever letters it has.
 local capHeight = nil
 
---- Whether any builder the team has can terraform, for when none is selected.
+--- Whether any builder the team has can terraform, for when none is selected
+-- and for what a save takes.
 local function teamCanTerraform()
 	for _, unitID in ipairs(Spring.GetTeamUnits(Spring.GetMyTeamID()) or {}) do
 		local defID = Spring.GetUnitDefID(unitID)
@@ -488,13 +489,16 @@ end
 
 --- Read what the selected units can do. Whether this match has terraform is
 -- the selected builders' say when there are any, since a mission can lock it,
--- and otherwise the team's.
+-- and otherwise the team's. A save asks the team either way, because a
+-- selected factory is a builder that cannot terraform. The panel reads this
+-- only while it is open, so a save reads it again first.
 local function readCan(selected)
 	can = PLACE.capabilities(selected)
+	can.teamTerraforms = #can.terraformers > 0 or teamCanTerraform()
 	if #can.builders > 0 then
 		can.terraformAvailable = #can.terraformers > 0
 	else
-		can.terraformAvailable = teamCanTerraform()
+		can.terraformAvailable = can.teamTerraforms
 	end
 end
 
@@ -559,7 +563,7 @@ local function refreshPanel()
 	MODEL.refresh(panel, store:entries(), PLACE, Game, can, side)
 	readCost()
 	syncTerrain()
-	panel.canTerraform = can.terraformAvailable == true
+	panel.canTerraform = can.teamTerraforms
 	MODEL.touch(panel)
 end
 
@@ -1085,10 +1089,11 @@ end
 -- match that has terraform, and while the terrain switch is on. A game with
 -- no terraform has nothing but craters to take.
 local function withTerrain()
-	return can.terraformAvailable == true and panel.captureTerrain ~= false
+	return can.teamTerraforms and panel.captureTerrain ~= false
 end
 
 local function saveSelection()
+	readCan(Spring.GetSelectedUnits())
 	return keep(RECORD.selection({ nameFor = MODEL.contentName, now = os.time(), terrain = withTerrain() }))
 end
 
@@ -1101,6 +1106,7 @@ end
 -- buildings, and the ground changed under them, or in the rectangle when
 -- there are none, while terrain is on.
 local function capture(x0, z0, x1, z1)
+	readCan(Spring.GetSelectedUnits())
 	return keep(RECORD.area(x0, z0, x1, z1, { nameFor = MODEL.contentName, now = os.time(), terrain = withTerrain(), team = Spring.GetMyTeamID() }))
 end
 
@@ -1118,6 +1124,7 @@ local function pickArea()
 		setCapturing(false)
 		say(TEXT.captureCancelled)
 	else
+		readCan(Spring.GetSelectedUnits())
 		setCapturing(true)
 		say(TEXT.dragToSave)
 	end

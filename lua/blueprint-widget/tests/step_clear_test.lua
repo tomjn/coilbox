@@ -381,6 +381,11 @@ local ordered = PLACE.resolve({ ordered = true, buildings = {
 local orderedFoot = PLACE.footprint(ordered, 0, 1024, 1024, nil, { x = 0, z = 0 })
 PLACE.laySteps(ordered, 0, nil, { x = 0, z = 0 }, { { x = 1024, z = 1024 } }, orderedFoot, { x = 1024, z = 100 })
 check("a blueprint whose order is its build order keeps it", orderedFoot[1].z == 1024 and orderedFoot[2].z == 1344, show({ orderedFoot[1].z, orderedFoot[2].z }))
+-- the widget swaps in the team's stand-ins before it lays a blueprint
+local swapped = PLACE.substitute(ordered, {})
+local swappedFoot = PLACE.footprint(swapped, 0, 1024, 1024, nil, { x = 0, z = 0 })
+PLACE.laySteps(swapped, 0, nil, { x = 0, z = 0 }, { { x = 1024, z = 1024 } }, swappedFoot, { x = 1024, z = 100 })
+check("it keeps it once the stand-ins are swapped in", swappedFoot[1].z == 1024 and swappedFoot[2].z == 1344, show({ swappedFoot[1].z, swappedFoot[2].z }))
 
 -- a wall line, swept from its far end
 local line = PLACE.resolve({ buildings = {}, terrain = { { kind = "raise", shape = "wall", points = { { x = 0, z = 0 }, { x = 896, z = 0 } }, height = 112, before = 0 } } })
