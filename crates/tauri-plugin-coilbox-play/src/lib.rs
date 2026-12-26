@@ -691,6 +691,15 @@ impl ToWrite {
         run_id: &str,
         bind: Bind,
     ) -> Result<(OpenAutohost, PathBuf), String> {
+        // The host can close coilbox while the game runs on. Windows then has the
+        // engine's socket say there is a byte to read and fails the read, and the
+        // engine (`AutohostInterface::GetChatMessage`) has nothing to catch that,
+        // so the game would end for everybody. Measured on a GitHub runner.
+        if cfg!(windows) {
+            return Err(
+                "on Windows a game connected to coilbox may end when coilbox closes".into(),
+            );
+        }
         let portable = coilbox_portable::is_portable();
         let content_root = Path::new(&self.data_dir);
         let datadir = coilbox_proc::spring_datadir(&self.data_dir);
@@ -1471,6 +1480,7 @@ mod tests {
         }
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn a_game_with_passwords_has_a_way_to_hear_new_ones() {
         let tmp = Scratch::new();
@@ -1520,6 +1530,18 @@ mod tests {
         assert_eq!(written.extra_datadir, None);
         assert!(written.host.is_none());
         assert!(hosts.lock().unwrap().is_empty());
+    }
+
+    /// CI runs only the modules of this name on Windows.
+    #[cfg(windows)]
+    mod windows_only {
+        use super::*;
+
+        #[test]
+        fn a_game_starts_without_passwords() {
+            let tmp = Scratch::new();
+            assert_starts_without_passwords(&a_launch(tmp.path()), autohost::Autohost::bind);
+        }
     }
 
     #[test]

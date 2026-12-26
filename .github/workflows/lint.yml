@@ -363,7 +363,7 @@ jobs:
           tool: cargo-nextest
       # --no-tests=fail turns a filter that matches nothing into a red job.
       - name: Windows-only tests
-        run: cargo nextest run -p tauri-plugin-coilbox-content -p tauri-plugin-coilbox-mapconv -p tauri-plugin-coilbox-play -p coilbox-thumb-cache --lib --no-tests=fail --success-output final -E 'test(/(^|::)windows_only::/)'
+        run: cargo nextest run -p tauri-plugin-coilbox-content -p tauri-plugin-coilbox-mapconv -p tauri-plugin-coilbox-play -p coilbox-thumb-cache --lib --no-tests=fail -E 'test(/(^|::)windows_only::/)'
 
   # Multiplayer on a compat mutator rests on every player writing the same
   # files (issue #4563). This builds the checked-in fixture game into a mutator
