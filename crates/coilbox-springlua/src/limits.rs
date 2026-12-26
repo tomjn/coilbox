@@ -37,14 +37,11 @@ const TIME: Duration = Duration::from_secs(30);
 /// uncounted.
 const CHECK_EVERY: u32 = 1_000;
 
-/// The longest pattern that the matcher takes, in bytes.
-const PATTERN: usize = 1_000;
-
-/// How deep a file may include another, or a function given to `string.gsub`
-/// may call it again. Each level takes some of the thread's stack, and this
-/// many took at most 656 KiB of it in a debug build, with C buffers as big as
-/// on Linux. The deepest a file above went was 11, apart from two that include
-/// themselves.
+/// How deep a file may include another. Each level takes some of the thread's
+/// stack. This many, then as many coroutines inside each other as Lua allows,
+/// each with the deepest pattern, took 976 KiB of it in a debug build and 320
+/// in a release one. The deepest a file above went was 11, apart from two that
+/// include themselves.
 const NESTED: usize = 50;
 
 /// The longest error message passed on, in bytes. The longest from the files
@@ -77,14 +74,9 @@ const EXEC_HATCHES: &[&str] = &[
 /// whether the one it caught was a limit, and `check` raises it again if so.
 /// `xpcall` calls its handler after the failed call has ended, and `newproxy`
 /// hands out tables rather than userdata.
-///
-/// The string functions refuse a pattern longer than `longest`. An error from
-/// the real one is raised again with the function's name and the caller's
-/// line, which it loses by being called from here.
 const GUARDS: &str = r#"
-local check, enter, leave, longest = ...
-local pcall, resume, gsub = pcall, coroutine.resume, string.gsub
-local error, tostring, type = error, tostring, type
+local check = ...
+local pcall, resume = pcall, coroutine.resume
 local setmetatable, getmetatable = setmetatable, getmetatable
 
 local function caught(ok, ...)
@@ -108,33 +100,6 @@ function _G.newproxy(like)
   if like == true then return setmetatable({}, {}) end
   return setmetatable({}, like and getmetatable(like) or nil)
 end
-
-local function left(ok, ...)
-  leave()
-  if ok then return ... end
-  check((...))
-  error((...), 0)
-end
-local function settled(name, ok, ...)
-  if ok then return ... end
-  check((...))
-  error((gsub(tostring((...)), "'%?'", "'" .. name .. "'", 1)), 3)
-end
-for _, name in ipairs({ "find", "match", "gmatch", "gsub" }) do
-  local real = string[name]
-  string[name] = function(text, pattern, extra, ...)
-    local plain = name == "find" and (...)
-    if type(pattern) == "string" and #pattern > longest and not plain then
-      error("string." .. name .. " takes a pattern of at most " .. longest .. " bytes, and this one is " .. #pattern, 2)
-    end
-    if type(extra) == "function" or type(extra) == "table" then
-      enter()
-      return left(pcall(real, text, pattern, extra, ...))
-    end
-    return settled(name, pcall(real, text, pattern, extra, ...))
-  end
-end
-string.gfind = string.gmatch
 "#;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -158,7 +123,7 @@ pub(crate) struct Limits {
     ends: Cell<Instant>,
     /// How much is kept outside the VM. See [`Limits::keep`].
     kept: Cell<usize>,
-    /// How deep the script is in its own files and functions. See [`NESTED`].
+    /// How deep the script is in its own files. See [`NESTED`].
     nested: Cell<usize>,
     hit: Cell<Option<Hit>>,
 }
@@ -261,35 +226,36 @@ impl Limits {
         self.check()
     }
 
-    /// Go one file or function deeper, for as long as the answer is held.
+    /// Go one file deeper, for as long as the answer is held.
     pub(crate) fn enter(self: &Rc<Self>) -> mlua::Result<Nested> {
-        self.deeper()?;
-        Ok(Nested(Rc::clone(self)))
-    }
-
-    fn deeper(&self) -> mlua::Result<()> {
         self.check()?;
         if self.nested.get() >= NESTED {
             return Err(mlua::Error::RuntimeError(format!(
-                "its files or functions call each other more than {NESTED} deep"
+                "its files include each other more than {NESTED} deep"
             )));
         }
         self.nested.set(self.nested.get() + 1);
-        Ok(())
-    }
-
-    fn shallower(&self) {
-        self.nested.set(self.nested.get().saturating_sub(1));
+        Ok(Nested(Rc::clone(self)))
     }
 
     /// Count something kept outside the VM for a script, which the VM's own
     /// memory limit does not see. `text` is how long its text is.
     pub(crate) fn keep(&self, text: usize) -> mlua::Result<()> {
-        self.kept.set(self.kept.get() + VALUE + text);
-        if self.kept.get() > self.memory.get() {
+        self.check()?;
+        self.keep_more(VALUE + text)
+    }
+
+    /// Count `bytes` more of something that is already kept. What is refused is
+    /// not counted. This does not look at the clock, as it is called for every
+    /// piece of a text.
+    pub(crate) fn keep_more(&self, bytes: usize) -> mlua::Result<()> {
+        let kept = self.kept.get().saturating_add(bytes);
+        if kept > self.memory.get() {
             self.hit.set(Some(Hit::Memory));
+            return self.check();
         }
-        self.check()
+        self.kept.set(kept);
+        Ok(())
     }
 
     /// Stop counting something [`keep`](Self::keep) counted.
@@ -350,7 +316,7 @@ pub(crate) struct Nested(Rc<Limits>);
 
 impl Drop for Nested {
     fn drop(&mut self) {
-        self.0.shallower();
+        self.0.nested.set(self.0.nested.get().saturating_sub(1));
     }
 }
 
@@ -427,13 +393,7 @@ pub(crate) fn vm(limits: &Rc<Limits>) -> mlua::Result<Lua> {
         globals.set(*name, Value::Nil)?;
     }
 
-    let held = Rc::clone(limits);
-    let enter = lua.create_function(move |_, ()| held.deeper())?;
-    let held = Rc::clone(limits);
-    let leave = lua.create_function(move |_, ()| {
-        held.shallower();
-        Ok(())
-    })?;
+    crate::pattern::install(&lua, limits)?;
     let limits = Rc::clone(limits);
     let check = lua.create_function(move |_, error: Value| {
         let memory = match &error {
@@ -448,7 +408,7 @@ pub(crate) fn vm(limits: &Rc<Limits>) -> mlua::Result<Lua> {
     })?;
     lua.load(GUARDS)
         .set_name("springlua:limits")
-        .call::<()>((check, enter, leave, PATTERN))?;
+        .call::<()>(check)?;
     Ok(lua)
 }
 
@@ -674,24 +634,6 @@ mod tests {
     }
 
     #[test]
-    fn a_pattern_has_a_longest_length_and_plain_text_does_not() {
-        let said = error("local a = ('x'):find(('x'):rep(1001))\nreturn {}");
-        assert!(
-            said.contains("takes a pattern of at most 1000 bytes"),
-            "{said}"
-        );
-        small()
-            .eval_value(
-                "local long = ('x'):rep(5000)
-                 assert(long:find(long, 1, true) == 1)
-                 assert(('x'):find(('x'):rep(1000)) == nil)
-                 return {}",
-                "a.lua",
-            )
-            .unwrap();
-    }
-
-    #[test]
     fn a_file_bigger_than_the_memory_limit_is_not_read() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("big.lua"), " ".repeat((1 << 20) + 1)).unwrap();
@@ -702,7 +644,7 @@ mod tests {
     }
 
     #[test]
-    fn files_and_functions_may_nest_so_deep() {
+    fn files_may_include_each_other_so_deep() {
         let dir = tempfile::tempdir().unwrap();
         let file = "depth = (depth or 0) + 1
                     if depth < most then VFS.Include('a.lua') end
@@ -710,17 +652,10 @@ mod tests {
         std::fs::write(dir.path().join("a.lua"), file).unwrap();
         let nest = |most: usize| {
             let lua = SpringLua::new(dir.path()).unwrap();
-            let src = format!(
-                "local depth = 0
-                 local function again()
-                   depth = depth + 1
-                   if depth < {most} then string.gsub('a', 'a', again) end
-                 end
-                 string.gsub('a', 'a', again)
-                 most = {most}
-                 return VFS.Include('a.lua')"
-            );
-            lua.eval_value(&src, "b.lua")
+            lua.eval_value(
+                &format!("most = {most} return VFS.Include('a.lua')"),
+                "b.lua",
+            )
         };
         assert_eq!(nest(NESTED).unwrap()["depth"], NESTED);
         let said = nest(NESTED + 1).unwrap_err().to_string();
