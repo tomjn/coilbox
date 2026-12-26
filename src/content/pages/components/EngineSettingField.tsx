@@ -17,6 +17,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { describeError } from "@/i18n/uiError";
 import type {
   EngineConfigSetting,
   EngineConfigWriteResult,
@@ -65,11 +66,17 @@ export function EngineSettingField({
     if (value === s.value) return;
     setSaving(true);
     setErr(null);
-    const res = await onWrite(s.key, value);
-    setSaving(false);
-    if (!res.ok) {
-      setErr(res.errors[0] ?? t`write failed`);
-      setDraft(s.value); // revert to the last committed value
+    try {
+      const res = await onWrite(s.key, value);
+      if (!res.ok) {
+        setErr(res.errors[0] ?? t`write failed`);
+        setDraft(s.value); // revert to the last committed value
+      }
+    } catch (e) {
+      setErr(describeError(e));
+      setDraft(s.value);
+    } finally {
+      setSaving(false);
     }
   }
 
