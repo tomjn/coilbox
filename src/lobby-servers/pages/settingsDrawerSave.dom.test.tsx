@@ -693,3 +693,42 @@ describe("editing a server", () => {
     expect(channels[bobOldKey]).toBeUndefined();
   });
 });
+
+describe("the port of a saved server", () => {
+  const edit = () => {
+    show();
+    openRow("Test Server");
+    return drawer("Test Server");
+  };
+  const port = (d: ReturnType<typeof edit>) =>
+    d.getByLabelText("Port") as HTMLInputElement;
+
+  it("keeps the saved port while the field is empty, and says so", () => {
+    const d = edit();
+    type(d.getByLabelText("Host"), "new.example");
+    expect(d.getByText("Saved")).toBeTruthy();
+    type(port(d), "");
+    expect(port(d).value).toBe("");
+    expect(storedServers()[0].port).toBe(8200);
+    expect(d.queryByText("Saved")).toBeNull();
+    expect(d.getByText("Enter a port from 1 to 65535.")).toBeTruthy();
+  });
+
+  it("refuses a port that is out of range", () => {
+    const d = edit();
+    type(port(d), "70000");
+    expect(storedServers()[0].port).toBe(8200);
+    expect(d.queryByText("Saved")).toBeNull();
+  });
+
+  it("saves the other fields, and the port once it is valid", () => {
+    const d = edit();
+    type(port(d), "");
+    type(d.getByLabelText("Name"), "Renamed");
+    expect(storedServers()[0]).toMatchObject({ name: "Renamed", port: 8200 });
+    expect(d.getByText("Enter a port from 1 to 65535.")).toBeTruthy();
+    type(port(d), "8201");
+    expect(storedServers()[0].port).toBe(8201);
+    expect(d.getByText("Saved")).toBeTruthy();
+  });
+});
