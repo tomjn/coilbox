@@ -2132,7 +2132,7 @@ export function AnimationPanel({
                       aria-pressed={solo === preset.id && playing}
                       aria-label={t`Preview ${presetLabel} on its own`}
                       title={t`Play this preset on its own, without changing the unit`}
-                      onClick={() => playSolo(preset.id)}
+                      onClick={() => playSolo(preset.id, copy)}
                     >
                       <Play size={14} />
                     </Button>

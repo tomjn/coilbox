@@ -254,6 +254,55 @@ describe("loadEffectBitmaps", () => {
     expect(dispose).toHaveBeenCalled();
   });
 
+  it("says coilbox could not read a bitmap the game has but coilbox cannot decode", async () => {
+    vi.mocked(unitsyncLuaExec).mockResolvedValue({
+      result: '"muzzleflame|flame.dds|1;explo|explo.tga|1;heatcloud||"',
+      errors: [],
+    });
+    vi.mocked(unitsyncArchiveExtract).mockResolvedValue({
+      size: 100,
+      errors: [],
+    });
+    vi.mocked(legoBitmapPng).mockImplementation(async ({ path }) => {
+      if (path.endsWith(".dds")) throw new Error("unsupported DDS");
+      return { dataUrl: "data:image/png;base64,x", width: 16, height: 16 };
+    });
+    vi.spyOn(atlasBuilder, "build").mockResolvedValue({
+      texture: { dispose: vi.fn() } as never,
+      packed: { width: 0, height: 0, rects: [] },
+      failed: [BITMAP_EXPLO],
+    });
+
+    const result = await loadEffectBitmaps(
+      { enginePath: "/engine", dataDir: "/data" },
+      "Game.sdd",
+    );
+
+    expect(result.note).toBe(
+      "The game has no heat cloud bitmap, so those are drawn as a plain round sprite. Coilbox could not read bitmaps/flame.dds and bitmaps/explo.tga, so those are drawn as a plain round sprite.",
+    );
+  });
+
+  it("does not say the game lacks a bitmap when only the reading failed", async () => {
+    vi.mocked(unitsyncLuaExec).mockResolvedValue({
+      result: '"muzzleflame|flame.dds|1"',
+      errors: [],
+    });
+    vi.mocked(unitsyncArchiveExtract).mockResolvedValue({
+      size: 100,
+      errors: [],
+    });
+    vi.mocked(legoBitmapPng).mockRejectedValue(new Error("unsupported DDS"));
+
+    const result = await loadEffectBitmaps(
+      { enginePath: "/engine", dataDir: "/data" },
+      "Game.sdd",
+    );
+
+    expect(result.note).toContain("Coilbox could not read bitmaps/flame.dds");
+    expect(result.note).not.toContain("The game has no");
+  });
+
   it("reads a present bitmap's bytes out of the project's own archive", async () => {
     vi.mocked(unitsyncLuaExec).mockResolvedValue({
       result: muzzleFlameResult(true),

@@ -28,6 +28,20 @@ import { TimelineTab } from "./TimelineTab";
 
 const runLua = vi.fn();
 
+// Every key's name is asked for as its row is drawn, so counting them counts
+// the rows' draws.
+const keyNames = vi.hoisted(() => ({ asked: 0 }));
+vi.mock("../../timelineModel", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../timelineModel")>();
+  return {
+    ...actual,
+    pieceKeyName: (...args: Parameters<typeof actual.pieceKeyName>) => {
+      keyNames.asked++;
+      return actual.pieceKeyName(...args);
+    },
+  };
+});
+
 vi.mock("../../bindings", () => ({
   legoRunScript: (args: unknown) => runLua(args),
   legoProbeScript: vi.fn(async () => ({
@@ -99,6 +113,8 @@ interface Seen {
   pose: (pieceId: string, offset: LegoPoseOffset) => void;
   /** Edits of the document the tab has made. */
   edits: number;
+  /** What the viewport's clock does: puts the run on a frame. */
+  setFrame: (frame: number) => void;
 }
 
 const seen: Seen = {
@@ -111,6 +127,7 @@ const seen: Seen = {
   offsets: {},
   pose: () => {},
   edits: 0,
+  setFrame: () => {},
 };
 
 /**
@@ -145,6 +162,7 @@ function Harness({
     timeline,
     paused,
     frame,
+    setFrame,
     posing,
     offsets: draft.offsets,
     pose: (pieceId: string, offset: LegoPoseOffset) =>
@@ -304,6 +322,19 @@ describe("opening an action from the Animation panel", () => {
 });
 
 describe("the rows", () => {
+  it("are not drawn again as the playhead goes along (#6827)", () => {
+    render(<Harness initial={poseUnits().plain} />);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    act(() => seen.setFrame(1));
+    const before = keyNames.asked;
+    expect(before).toBeGreaterThan(0);
+
+    act(() => seen.setFrame(2));
+    act(() => seen.setFrame(3));
+    expect(screen.getByRole("slider").getAttribute("aria-valuenow")).toBe("3");
+    expect(keyNames.asked).toBe(before);
+  });
+
   it("has a row for each piece a pose key action moves, with a diamond on each key", () => {
     render(<Harness initial={poseUnits().plain} />);
     expect(screen.getByText("arm")).toBeTruthy();

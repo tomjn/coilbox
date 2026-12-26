@@ -620,6 +620,21 @@ function Rows({
     });
   }, []);
   const [drag, setDrag] = useState<Drag | null>(null);
+  // The tab makes these anew each time it draws, and it draws on every frame of
+  // a run. The rows get one set that calls the latest.
+  const latest = useRef({ ...editing, onSeek, onPick });
+  latest.current = { ...editing, onSeek, onPick };
+  const steady = useMemo<typeof latest.current>(
+    () => ({
+      onMove: (...args) => latest.current.onMove(...args),
+      onRemove: (...args) => latest.current.onRemove(...args),
+      earliest: (keys) => latest.current.earliest(keys),
+      moveBlocked: (keys, by) => latest.current.moveBlocked(keys, by),
+      onSeek: (frame) => latest.current.onSeek(frame),
+      onPick: (key) => latest.current.onPick(key),
+    }),
+    [],
+  );
   const frameCount = view.end + 1;
   const frame = Math.round(playhead);
 
@@ -640,12 +655,10 @@ function Rows({
             view={view}
             open={open}
             frameCount={frameCount}
-            onSeek={onSeek}
             picked={picked}
-            onPick={onPick}
             drag={drag}
             onDrag={setDrag}
-            {...editing}
+            {...steady}
           />
           <div
             aria-hidden
