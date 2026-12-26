@@ -73,6 +73,7 @@ import {
 } from "../../package";
 import { workshopPreflight } from "../../preflight";
 import type { ModProject } from "../../project";
+import { compilesVerbatim } from "../../readOnlyLua";
 import {
   type TweakSlotPack,
   tweakSlotFit,
@@ -628,6 +629,11 @@ export function PackagePanel({
             ariaLabel={t`Restrict this export to a collection`}
           />
         )}
+        {restriction && project.readOnlyLua?.some(compilesVerbatim) ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans>Includes all imported Lua, which can change any unit.</Trans>
+          </p>
+        ) : null}
 
         {mode === "tweak-slots" ? (
           nothingToPackage ? (

@@ -30326,6 +30326,10 @@ msgstr ""
 msgid "Include my best result as text"
 msgstr "Mijn beste resultaat als tekst meegeven"
 
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "Includes all imported Lua, which can change any unit."
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Income"

@@ -473,6 +473,39 @@ describe("PackagePanel", () => {
       ).toBeTruthy();
     });
 
+    it.each([
+      ["says", "block", true],
+      ["does not say", "unrecognised", false],
+    ])("%s that imported Lua of form %s goes along", (_, form, said) => {
+      mockCompiled = compiled([{ path: "modinfo.lua", contents: "" }]);
+      render(
+        <PackagePanel
+          project={
+            {
+              ...withCollections,
+              readOnlyLua: [{ title: "a", lua: "x = 1", note: "", form }],
+              // biome-ignore lint/suspicious/noExplicitAny: a trimmed test fixture
+            } as any
+          }
+          units={{}}
+          onPackaged={vi.fn()}
+          weaponDefs={{}}
+          library={{}}
+          equipped={{}}
+          clones={{}}
+        />,
+      );
+      const note = () => screen.queryByText(/includes all imported lua/i);
+      expect(note()).toBeNull();
+      fireEvent.click(
+        screen.getByRole("combobox", {
+          name: /restrict this export to a collection/i,
+        }),
+      );
+      fireEvent.click(screen.getByRole("option", { name: "Bots" }));
+      expect(note() !== null).toBe(said);
+    });
+
     it("compiles and packages only the picked collection's units", async () => {
       mockCompiled = compiled([{ path: "units/armcom.lua", contents: "" }]);
       render(
