@@ -94,7 +94,7 @@ const RESERVED_WORDS = new Set([
 /** Names the script already defines, which a function of an action's own must
  *  not take: every call-in the generator writes. */
 const ENGINE_NAMES =
-  /^(Create|Killed|Start(Moving|Building)|Stop(Moving|Building)|Activate|Deactivate|QueryNanoPiece|(AimWeapon|AimFromWeapon|QueryWeapon|Shot)\d+)$/;
+  /^(Create|Killed|Start(Moving|Building)|Stop(Moving|Building)|Activate|Deactivate|QueryNanoPiece|RockUnit|(AimWeapon|AimFromWeapon|QueryWeapon|Shot)\d+)$/;
 
 /** Whether the trigger is a call-in the engine makes. */
 export function isHookTrigger(project: LegoProject, trigger: string): boolean {
@@ -1271,11 +1271,13 @@ export function unitBlends(project: LegoProject): boolean {
 /** The turns of an action that go half a circle or more between two keys. The
  *  engine takes the shorter way round, which is not the way the keys say, so the
  *  game maker is asked to add a key between them. The script is still written
- *  as the engine will play it. */
+ *  as the engine will play it. `shift` is the action's `actionShift`, so the
+ *  frames are the ones on the ruler. */
 function turnProblems(
   action: LegoAction,
   channels: Channel[],
   keyFrames: Set<number>,
+  shift: number,
 ): Problem[] {
   const found: Problem[] = [];
   const looping = action.loop && keyFrames.size > 1;
@@ -1289,8 +1291,9 @@ function turnProblems(
       if (!segment || Math.abs(segment.dest - segment.from) < Math.PI) continue;
       const pieceName = channel.piece.name;
       const axisName = ["x", "y", "z"][channel.axis];
-      const from = segment.start;
-      const to = segment.arrive;
+      // The way from rest starts with the action, wherever its first key is.
+      const from = segment === parts.first ? 0 : segment.start + shift;
+      const to = segment.arrive + shift;
       found.push(
         problem(
           "actions",
@@ -1360,7 +1363,14 @@ export function actionProblems(project: LegoProject): Problem[] {
         ),
       );
     }
-    found.push(...turnProblems(action, channels, keyFrames));
+    found.push(
+      ...turnProblems(
+        action,
+        channels,
+        keyFrames,
+        actionShift(action, project),
+      ),
+    );
   }
   // Two actions that share a piece are one finding, told from the one listed
   // first.

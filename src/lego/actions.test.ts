@@ -173,6 +173,14 @@ describe("a function of its own", () => {
     );
     expect(actionProblems(clash).map((p) => p.severity)).toEqual(["error"]);
   });
+
+  it("refuses RockUnit, which rocks the hull as it fires (#6825)", () => {
+    const clash = unit({ actions: [action({ trigger: "RockUnit" })] });
+    expect(buildLuaScript(clash)).toBe(
+      buildLuaScript({ ...clash, actions: undefined }),
+    );
+    expect(actionProblems(clash).map((p) => p.severity)).toEqual(["error"]);
+  });
 });
 
 describe("two actions with one function name (#6752)", () => {
