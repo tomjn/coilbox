@@ -86,4 +86,11 @@ describe("modelName", () => {
   it("strips a .3do extension too", () => {
     expect(modelName("objects3d/armcom.3do")).toBe("armcom");
   });
+
+  it.each(["dae", "obj", "3ds", "lwo", "blend"])(
+    "strips a .%s extension too (#6824)",
+    (ext) => {
+      expect(modelName(`objects3d/tank.${ext}`)).toBe("tank");
+    },
+  );
 });
