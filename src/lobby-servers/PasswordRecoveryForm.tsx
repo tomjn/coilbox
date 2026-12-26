@@ -6,12 +6,9 @@ import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { describeError } from "@/i18n/uiError";
 import { identifierFieldProps } from "@/lib/identifierField";
+import { isWebAddress } from "../multiplayer/linkEnd";
 import { serverKeyFor, useMultiplayer } from "../multiplayer/store";
 import { type LobbyServer, serverProtocol } from "./config";
-
-/** The server's words are opened only when all of them are one web address with
- * nothing hidden in it. */
-const WEB_ADDRESS = /^https?:\/\/[^\s\p{Cc}\p{Cf}]+$/iu;
 
 /**
  * Recover a forgotten password on a lobby server. Drives the backend
@@ -207,7 +204,7 @@ export function PasswordRecoveryForm({
           <Button type="button" variant="outline" size="sm" onClick={onCancel}>
             <Trans>Close</Trans>
           </Button>
-          {WEB_ADDRESS.test(redirectUrl) && (
+          {isWebAddress(redirectUrl) && (
             <Button
               type="button"
               size="sm"
