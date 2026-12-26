@@ -7069,6 +7069,10 @@ msgstr "{victim} destroyed by {killer} ({owner})"
 msgid "{victim} destroyed by {owner}"
 msgstr "{victim} destroyed by {owner}"
 
+#: src/hub/maps/pictureSweep.ts
+msgid "{wantedCount, plural, one {{sendingCount} of the # map picture the hub is missing fits in this hour's allowance.} other {{sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.}}"
+msgstr "{wantedCount, plural, one {{sendingCount} of the # map picture the hub is missing fits in this hour's allowance.} other {{sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.}}"
+
 #: src/scenario/wording.ts
 msgid "{warnings, plural, one {# warning} other {# warnings}}"
 msgstr "{warnings, plural, one {# warning} other {# warnings}}"
