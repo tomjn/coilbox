@@ -153,7 +153,7 @@ As the host, you can change things nobody else can:
 - Change map, under the minimap.
 - Start positions: Fixed (map), Choose in-game (start boxes) or Random. With start boxes, draw a box for each ally on the minimap, the same way as in a [singleplayer battle](singleplayer.md#choose-start-positions).
 - Every option under Battle options, including Unit restrictions. Reset puts a tab back to the game's defaults.
-- Locked, at the top of the room, which stops anybody else joining.
+- Locked, at the top of the room, which stops anybody else joining. In a direct room, a player whose connection dropped can still come back.
 - The menu at the end of a player's row, with Force spectate, Ring and Kick.
 
 To end the battle, select Close, then Close battle. Everybody is removed and the battle leaves the list.

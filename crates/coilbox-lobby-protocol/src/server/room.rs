@@ -561,7 +561,17 @@ impl RoomState {
         if username.is_empty() || username.chars().any(char::is_whitespace) {
             return self.deny(peer, "that name has whitespace in it");
         }
-        if self.peer_named(&username).is_some() {
+        if let Some(holder) = self.peer_named(&username) {
+            // Any other name would be a new player's, which a locked battle
+            // turns away.
+            if self.peers[&holder].member.is_some()
+                && self.battle.as_ref().is_some_and(|b| b.locked)
+            {
+                return self.deny(
+                    peer,
+                    "that name is still in this room. If it is yours, try again in two minutes",
+                );
+            }
             let free = self.suggest_name(&username);
             return self.deny(
                 peer,
@@ -1563,6 +1573,35 @@ mod tests {
     /// A space in a name is impossible to send, since the parser splits the login
     /// line on it. A tab is not: it survives parsing and then breaks the tab
     /// block of the BATTLEOPENED this player might go on to host.
+    /// The room can hold a dropped player's name until their old connection
+    /// times out. In a locked room only that name leads back to their seat, so
+    /// they are told to wait for it. A name with no seat to go back to is
+    /// answered with a free one as usual.
+    #[test]
+    fn a_member_returning_early_to_a_locked_room_is_told_to_try_again() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        log_in(&mut room, 3, "carol");
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        let out = log_in(&mut room, 4, "bob");
+        assert_eq!(
+            due(&out, 4),
+            ["DENIED that name is still in this room. If it is yours, try again in two minutes"]
+        );
+        let out = log_in(&mut room, 5, "carol");
+        assert_eq!(
+            due(&out, 5),
+            ["DENIED that name is already in this room, try carol2"]
+        );
+
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 0 -1 Red Comet");
+        let out = log_in(&mut room, 6, "bob");
+        assert_eq!(
+            due(&out, 6),
+            ["DENIED that name is already in this room, try bob2"]
+        );
+    }
+
     #[test]
     fn a_name_with_whitespace_in_it_is_refused() {
         let mut room = room(false);
@@ -2019,7 +2058,7 @@ mod tests {
     }
 
     /// Somebody whose connection dropped is not a new player, so a lock does not
-    /// keep them from their seat. Somebody who left on purpose gave it up.
+    /// keep them from their seat. Somebody who left the battle gave theirs up.
     #[test]
     fn a_dropped_player_gets_their_seat_back_in_a_locked_room() {
         let mut room = started(false);
