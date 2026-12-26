@@ -1,5 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, t } from "@lingui/core/macro";
+import { stripVersion } from "../career/games";
+import { dlRepos, dlVersions } from "../downloads/bindings";
 import type { EnqueueInput } from "../downloads/DownloadQueueProvider";
 import { downloadKey, hostOf } from "../downloads/downloadHistory";
 import {
@@ -8,11 +10,13 @@ import {
   readGamePrefs,
   sameStep,
 } from "../downloads/gamePrefs";
+import { DEFAULT_RAPID_MASTERS } from "../downloads/rapidMasters";
 import type { SourceStep } from "../downloads/sourceWalk";
 import type { HubGameDownload } from "../hub/api";
 import { hubGameDownloadRequest } from "../hub/games/download";
 import { compareGameVersions } from "../play/installedGames";
 import type { LibraryGame, LibrarySource } from "./library";
+import { bareVersion, releaseSources } from "./updates";
 
 /**
  * The Games page's filter chips, in the order they are shown. The labels are
@@ -157,14 +161,58 @@ export function sourceKinds(g: LibraryGame): string[] {
   return [...new Set(kinds)];
 }
 
-/** The mirror archive with the highest version that is not on disk. */
+/** The mirror's release with the highest version that is not on disk. */
 export function bestSource(g: LibraryGame): LibrarySource | undefined {
-  const candidates = g.sources.filter((s) => !s.installed && s.url);
+  const candidates = releaseSources(g.sources).filter(
+    (s) => !s.installed && s.url,
+  );
   return candidates.sort((a, b) => {
     if (!a.version || !b.version)
       return Number(!a.version) - Number(!b.version);
-    return compareGameVersions(b.version, a.version);
+    return compareGameVersions(bareVersion(b.version), bareVersion(a.version));
   })[0];
+}
+
+const letters = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+/**
+ * The game's `stable` build on the default rapid master, when it is newer than
+ * `best`. The repository is the one named like the game's shortname, and its
+ * build has to carry the game's name, since two games can share a shortname.
+ *
+ * Null when there is no such build or the index cannot be read, which leaves
+ * the mirror to install from.
+ */
+async function newerStableTag(
+  g: LibraryGame,
+  best: LibrarySource | undefined,
+): Promise<string | null> {
+  const shortname = g.hub?.shortname.toLowerCase();
+  if (!shortname) return null;
+  try {
+    const { repos } = await dlRepos({
+      masterUrl: DEFAULT_RAPID_MASTERS[0].url,
+      revalidate: true,
+    });
+    const repo = repos.find((r) => r.name === shortname);
+    if (!repo) return null;
+    const { versions } = await dlVersions({
+      repoUrl: repo.url,
+      revalidate: true,
+    });
+    const tag = `${repo.name}:stable`;
+    const name = versions.find((v) => v.tag === tag)?.name;
+    if (!name) return null;
+    const title = stripVersion(name);
+    if (letters(title) !== letters(g.title)) return null;
+    if (!best?.version) return tag;
+    const version = bareVersion(name.slice(title.length));
+    return compareGameVersions(version, bareVersion(best.version)) > 0
+      ? tag
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -239,23 +287,36 @@ export function pinnedHubDownloads(
 
 /**
  * The queue request that installs a game: the hub's sources in the hub's
- * order with the player's pinned source first, or the best mirror archive when
- * the hub names none. Throws with the reason when nothing can be fetched.
+ * order with the player's pinned source first. When the hub names none, it is
+ * the game's stable rapid build or the best mirror archive, whichever is newer,
+ * and the mirror archive when both are the same version. Throws with the reason
+ * when nothing can be fetched.
  */
 export async function installRequest(
   g: LibraryGame,
   writePath: string,
   prefs: GamePrefsStore = readGamePrefs(),
 ): Promise<EnqueueInput> {
+  const pin = pinnedSource(prefs, ...gameKeys(g));
   if (g.hub && g.hub.downloads.length > 0) {
     return hubGameDownloadRequest(
-      pinnedHubDownloads(g.hub.downloads, pinnedSource(prefs, ...gameKeys(g))),
+      pinnedHubDownloads(g.hub.downloads, pin),
       `${writePath}/games`,
       g.title,
       g.hub.shortname,
     );
   }
   const source = bestSource(g);
+  const tag =
+    !pin || pin.source === "rapid" ? await newerStableTag(g, source) : null;
+  if (tag) {
+    return hubGameDownloadRequest(
+      [{ kind: "rapid", value: tag }],
+      `${writePath}/games`,
+      g.title,
+      g.hub?.shortname,
+    );
+  }
   const request = source && sourceRequest(source, g.title, writePath);
   if (!request) {
     const title = g.title;

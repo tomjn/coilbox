@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { isEffectivelyHidden } from "../../model";
 import type { Vec3 } from "../../snapping";
 import { measurePoint, placeAnchor } from "./anchorsAndSnapping";
 import {
@@ -45,7 +44,7 @@ import { activeViewBounds, aimFromPointer } from "./viewLayout";
 const CLICK_TRAVEL = 4;
 
 export function attachPointerHandlers(state: SceneState): () => void {
-  const { renderer, root } = state;
+  const { renderer } = state;
   const raycaster = new THREE.Raycaster();
 
   // Through the camera of the quadrant the press started in, in four views.
@@ -156,7 +155,7 @@ export function attachPointerHandlers(state: SceneState): () => void {
     grab.moved = true;
     state.dragging = true;
     aimAt(event);
-    const at = measureAt(raycaster.intersectObject(root, true)[0]);
+    const at = measureAt(firstPieceHit(state, raycaster));
     if (at) state.measure.onMoveEnd?.({ id: grab.id, end: grab.end }, at);
   };
   /** Let go of the end. True when it was dragged rather than clicked. */
@@ -215,7 +214,7 @@ export function attachPointerHandlers(state: SceneState): () => void {
       return;
 
     aimAt(event);
-    const hit = raycaster.intersectObject(root, true)[0];
+    const hit = firstPieceHit(state, raycaster);
     if (state.measure.active) {
       const at = measureAt(hit);
       if (at) state.measure.onPick?.(at);
@@ -231,7 +230,7 @@ export function attachPointerHandlers(state: SceneState): () => void {
       return;
     }
     if (state.placingPartRef.current) {
-      placeOnClick(state, firstPieceHit(state, raycaster));
+      placeOnClick(state, hit);
       return;
     }
     // A click that misses the unit while the panel takes points for a path
@@ -263,9 +262,7 @@ export function attachPointerHandlers(state: SceneState): () => void {
     if (!hoverAt || state.dragging) return;
     aimAt(hoverAt);
     if (state.measure.active) {
-      state.measure.onHover?.(
-        measureAt(raycaster.intersectObject(root, true)[0]),
-      );
+      state.measure.onHover?.(measureAt(firstPieceHit(state, raycaster)));
       return;
     }
     // Placing a part: the face under the pointer is what matters, not the piece.
@@ -288,15 +285,8 @@ export function attachPointerHandlers(state: SceneState): () => void {
       setHoveredAndNotify(state, null);
       return;
     }
-    let found: string | null = null;
-    for (const hit of raycaster.intersectObject(root, true)) {
-      const id = pieceIdOf(hit.object);
-      if (id && !isEffectivelyHidden(state.projectRef.current, id)) {
-        found = id;
-        break;
-      }
-    }
-    setHoveredAndNotify(state, found);
+    const under = firstPieceHit(state, raycaster);
+    setHoveredAndNotify(state, pieceIdOf(under?.object ?? null));
   };
   const onPointerMove = (event: PointerEvent) => {
     if (grab) {

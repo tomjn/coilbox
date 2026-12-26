@@ -22,6 +22,7 @@ import { type LegoProject, newProject } from "../model";
 import type { RawGeometry } from "../rawGeometry";
 import { rerollPart } from "../rerollPart";
 import { type ShapeKind, type ShapeSwatch, setShapeSwatches } from "../shapes";
+import { holdTextures } from "../textureStore";
 import type { LegoDocumentSession } from "../useLegoDocument";
 
 const doc: { current: LegoDocumentSession } = { current: null as never };
@@ -37,6 +38,32 @@ vi.mock("@picoframe/frame", async () => ({
   useDrawer: () => ({ open: () => {}, close: () => {} }),
 }));
 
+const texturePrune = vi.fn(async (_args: { keep: string[] }) => ({
+  removed: 0,
+}));
+vi.mock("../bindings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../bindings")>()),
+  legoTexturePrune: (args: { keep: string[] }) => texturePrune(args),
+}));
+/** The units on disk, which is what a prune of the texture store reads. */
+let savedUnits: LegoProject[] = [];
+
+// Reads both textures off disk. Its one control stands for a finished pick.
+vi.mock("./components/TextureBuilderPanel", () => ({
+  TextureBuilderPanel: ({
+    onChange,
+  }: {
+    onChange: (change: { texture: { key: string; name: string } }) => void;
+  }) => (
+    <button
+      type="button"
+      onClick={() => onChange({ texture: { key: "c.dds", name: "skin.dds" } })}
+    >
+      Pick c
+    </button>
+  ),
+}));
+
 vi.mock("../useLegoDocument", () => ({
   useLegoDocument: () => doc.current,
 }));
@@ -45,6 +72,7 @@ vi.mock("../projects", () => ({
   useModules: () => [],
   useLegoCompounds: () => ({ compounds: [], loading: false }),
   useLegoProjects: () => ({ projects: [] }),
+  savedUnitsAndModules: () => savedUnits,
   deleteCompound: vi.fn(),
   saveCompound: vi.fn(),
 }));
@@ -722,6 +750,34 @@ describe("a unit imported whole", () => {
     expect(
       screen.getByRole("button", { name: "Show the script" }),
     ).toBeTruthy();
+  });
+});
+
+describe("changing the texture of a unit imported whole (#6749)", () => {
+  it("keeps the chosen texture, the saved ones and those undo can bring back", async () => {
+    const wearing = (key: string) =>
+      unit({
+        imported: {
+          source: "/tmp/unit.s3o",
+          texture: { key, name: "skin.dds" },
+        },
+      });
+    savedUnits = [wearing("b.dds")];
+    const letGo = holdTextures(() => [wearing("b.dds"), wearing("a.dds")]);
+    try {
+      show(wearing("b.dds"));
+      fireEvent.click(await screen.findByRole("button", { name: "Texture" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Pick c" }));
+    } finally {
+      letGo();
+      savedUnits = [];
+    }
+
+    expect(texturePrune.mock.lastCall?.[0].keep.sort()).toEqual([
+      "a.dds",
+      "b.dds",
+      "c.dds",
+    ]);
   });
 });
 

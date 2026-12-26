@@ -44,6 +44,7 @@ vi.mock("../bindings", async () => ({
   campaignImageRead: async () => ({ dataUrl: "data:image/jpeg;base64," }),
 }));
 vi.mock("../campaigns", () => ({
+  getCachedCampaign: () => undefined,
   useCampaigns,
   refreshCampaigns: async () => [],
 }));

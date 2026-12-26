@@ -32,16 +32,19 @@ export function CampaignCast({
   onBlur: () => void;
   /** Show a document now and write it after a pause, for a colour being dragged. */
   onPause: (next: Campaign) => void;
-  /** Write a document now, and take off disk whatever it stops naming. */
-  onPersist: (next: Campaign) => Promise<void>;
+  /** Change the document as it is now and write it, and take off disk whatever
+   *  it stops naming. A portrait can take a while to import. */
+  onPersist: (change: (c: Campaign) => Campaign) => Promise<void>;
 }) {
   const { t } = useLingui();
   const cast = campaign.cast ?? [];
 
-  const change = (id: string, patch: Partial<CastMember>): Campaign => ({
-    ...campaign,
-    cast: cast.map((m) => (m.id === id ? { ...m, ...patch } : m)),
-  });
+  const change =
+    (id: string, patch: Partial<CastMember>) =>
+    (c: Campaign): Campaign => ({
+      ...c,
+      cast: c.cast?.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+    });
 
   return (
     <section className="flex flex-col gap-2">
@@ -54,7 +57,7 @@ export function CampaignCast({
             const name = member.name.trim() || t`Unnamed`;
             const lines = castLineCount(campaign, member.id);
             const remove = () =>
-              onPersist(removeCastMember(campaign, member.id));
+              onPersist((c) => removeCastMember(c, member.id));
             return (
               <li
                 key={member.id}
@@ -111,7 +114,7 @@ export function CampaignCast({
                   onChange={(colour) =>
                     colour === undefined
                       ? void onPersist(change(member.id, { colour }))
-                      : onPause(change(member.id, { colour }))
+                      : onPause(change(member.id, { colour })(campaign))
                   }
                 />
                 <div className="flex items-start sm:pt-6">
@@ -155,12 +158,10 @@ export function CampaignCast({
           size="sm"
           variant="outline"
           className="gap-1.5"
-          onClick={() =>
-            void onPersist({
-              ...campaign,
-              cast: [...cast, { id: crypto.randomUUID(), name: "" }],
-            })
-          }
+          onClick={() => {
+            const added = { id: crypto.randomUUID(), name: "" };
+            void onPersist((c) => ({ ...c, cast: [...(c.cast ?? []), added] }));
+          }}
         >
           <Plus className="size-4" /> <Trans>Add cast member</Trans>
         </Button>

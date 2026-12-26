@@ -169,13 +169,22 @@ pub fn feature_map(
 }
 
 /// One `{ name = …, x = …, z = …, rot = … }` of a placement file. `scale` is
-/// not looked at, because the engine ignores it.
-fn placement_line(lua: &SpringLua, line: &str) -> Option<Imported> {
+/// not looked at, because the engine ignores it. `None` is any other line, and
+/// an error is one that reached a limit.
+fn placement_line(lua: &SpringLua, line: &str) -> Result<Option<Imported>, String> {
     let entry = line.trim_end_matches(',').trim_end();
     if !entry.starts_with('{') || !entry.ends_with('}') {
-        return None;
+        return Ok(None);
     }
-    let row = lua.eval_expr_value(entry, "placement").ok()?;
+    match lua.eval_expr_value(entry, "placement") {
+        Ok(row) => Ok(placement(&row)),
+        Err(e) if lua.reached_limit() => Err(e.to_string()),
+        Err(_) => Ok(None),
+    }
+}
+
+/// What one evaluated line places.
+fn placement(row: &Value) -> Option<Imported> {
     let number = |value: &Value| match value {
         Value::String(text) => text.trim().parse::<f64>().ok(),
         other => other.as_f64(),
@@ -195,7 +204,8 @@ fn placement_line(lua: &SpringLua, line: &str) -> Option<Imported> {
 }
 
 /// A PyMapConv feature placement file, one feature on each line. Blank lines
-/// and Lua comments are passed over.
+/// and Lua comments are passed over. A line that reaches one of the limits on
+/// Lua stops the import.
 pub fn placement_file(path: &Path) -> Result<Import, String> {
     let text = read_text(path)?;
     let folder = path.parent().map_or_else(PathBuf::new, Path::to_path_buf);
@@ -207,7 +217,8 @@ pub fn placement_file(path: &Path) -> Result<Import, String> {
         if line.is_empty() || line.starts_with("--") {
             continue;
         }
-        match placement_line(&lua, line) {
+        let read = placement_line(&lua, line);
+        match read.map_err(|e| format!("could not run {name} line {}: {e}", index + 1))? {
             Some(one) => out.features.push(one),
             None => out.skip(format!(
                 "{name} line {}: expected {{ name = …, x = …, z = …, rot = … }}, got \"{line}\"",
@@ -456,6 +467,22 @@ mod tests {
             "{:?}",
             read.errors
         );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_placement_line_that_runs_too_long_stops_the_import() {
+        let dir = folder("placement-limit");
+        let file = text(
+            &dir,
+            "set.lua",
+            "{ name = 'rock', x = 10, z = 20 },\n\
+             { name = 'tree', x = (function() for i = 1, 1e9 do end end)(), z = 2 },\n\
+             { name = 'rock', x = 30, z = 40 },\n",
+        );
+        let said = placement_file(&file).unwrap_err();
+        assert!(said.contains("set.lua line 2: "), "{said}");
+        assert!(said.contains("ran for too long"), "{said}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

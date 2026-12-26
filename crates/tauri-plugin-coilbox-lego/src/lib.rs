@@ -1883,11 +1883,22 @@ fn store_sheet(
 ) -> Result<serde_json::Value, String> {
     let png = coilbox_texture::encode_png(image).ok_or("could not encode the packed texture")?;
     let key = format!("{}.png", hex_digest(&png));
+    texture::hold(dir, &key);
+    write_sheet(dir, &png, key, name)
+}
+
+/// Write a sheet's PNG under its key, if it is not there yet.
+fn write_sheet(
+    dir: &Path,
+    png: &[u8],
+    key: String,
+    name: &str,
+) -> Result<serde_json::Value, String> {
     let target = dir.join(&key);
     if !target.is_file() {
         std::fs::create_dir_all(dir)
             .map_err(|e| format!("could not create the texture folder: {e}"))?;
-        std::fs::write(&target, &png).map_err(|e| format!("could not store the texture: {e}"))?;
+        std::fs::write(&target, png).map_err(|e| format!("could not store the texture: {e}"))?;
     }
     // No source. The sheet is pixels coilbox composed rather than a file it
     // copied, so there is nothing on disk to refresh it from.
@@ -2085,7 +2096,8 @@ async fn lego_atlas_png<R: Runtime>(app: AppHandle<R>, atlas: AtlasRef) -> CliRe
     }
 }
 
-/// `lego_texture_prune` deletes every stored texture that `keep` does not name.
+/// `lego_texture_prune` deletes every stored texture that `keep` does not name
+/// and that was not put in the store since coilbox started.
 ///
 /// The store is content addressed, so refreshing an edited texture leaves the
 /// version before it behind. `keep` comes from the frontend because the
@@ -2333,6 +2345,18 @@ fn decode_once<R: Runtime>(
     Ok(decoded.len() - 1)
 }
 
+/// Put a combined sheet in the store. No document names one and every export
+/// paints it again, so unlike [`store_sheet`] the next prune may clear it.
+fn store_combined_sheet(
+    dir: &Path,
+    image: &image::RgbaImage,
+    name: &str,
+) -> Result<serde_json::Value, String> {
+    let png = coilbox_texture::encode_png(image).ok_or("could not encode the packed texture")?;
+    let key = format!("{}.png", hex_digest(&png));
+    write_sheet(dir, &png, key, name)
+}
+
 /// `lego_texture_sheet` paints a mixed unit's two combined sheets (#3260) and
 /// puts both in the store, answering them as stored textures.
 ///
@@ -2407,11 +2431,11 @@ async fn lego_texture_sheet<R: Runtime>(
         Ok(img) => img,
         Err(e) => return CliResult::err(e),
     };
-    let texture = match store_sheet(&store, &colour, &names.texture1) {
+    let texture = match store_combined_sheet(&store, &colour, &names.texture1) {
         Ok(value) => value,
         Err(e) => return CliResult::err(e),
     };
-    let texture2 = match store_sheet(&store, &shading, &names.texture2) {
+    let texture2 = match store_combined_sheet(&store, &shading, &names.texture2) {
         Ok(value) => value,
         Err(e) => return CliResult::err(e),
     };
@@ -3838,11 +3862,13 @@ async fn lego_scratch_remove(data_dir: String, folder: String) -> CliResult {
 /// A script that throws, loops or names a piece the unit does not have is not
 /// an error here. It comes back as a timeline carrying the reason, because what
 /// the script managed before it broke is worth seeing.
+///
+/// Run off the main thread, so a slow script does not hold up the window.
 // Each argument is one field of the IPC payload, so grouping them would only
 // move the width into a struct the frontend then has to nest.
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
-fn lego_run_script(
+async fn lego_run_script(
     script: String,
     unit_name: String,
     pieces: Vec<String>,
@@ -3853,22 +3879,25 @@ fn lego_run_script(
     rest: Option<Vec<unitscript::Rest>>,
     values: Option<HashMap<i32, i32>>,
 ) -> CliResult {
-    let timeline = unitscript::run(
-        &script,
-        &format!("{unit_name}.lua"),
-        &unitscript::Unit {
-            def: unit_def.as_ref(),
-            includes: &includes.unwrap_or_default(),
-            rest: &rest.unwrap_or_default(),
-            ..unitscript::Unit::new(&pieces)
-        },
-        &events,
-        frames,
-        &values.unwrap_or_default(),
-    );
-    match serde_json::to_value(timeline) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not report what the script did: {e}")),
+    let played = tauri::async_runtime::spawn_blocking(move || {
+        serde_json::to_value(unitscript::run(
+            &script,
+            &format!("{unit_name}.lua"),
+            &unitscript::Unit {
+                def: unit_def.as_ref(),
+                includes: &includes.unwrap_or_default(),
+                rest: &rest.unwrap_or_default(),
+                ..unitscript::Unit::new(&pieces)
+            },
+            &events,
+            frames,
+            &values.unwrap_or_default(),
+        ))
+    });
+    match played.await {
+        Ok(Ok(value)) => CliResult::ok(value),
+        Ok(Err(e)) => CliResult::err(format!("could not report what the script did: {e}")),
+        Err(e) => CliResult::err(format!("could not run the script: {e}")),
     }
 }
 
@@ -3882,7 +3911,7 @@ fn lego_run_script(
 /// A script that will not load, or that answers badly, is not an error here
 /// either. It comes back saying so, for the same reason `lego_run_script` does.
 #[tauri::command]
-fn lego_probe_script(
+async fn lego_probe_script(
     script: String,
     unit_name: String,
     pieces: Vec<String>,
@@ -3891,20 +3920,23 @@ fn lego_probe_script(
     includes: Option<HashMap<String, String>>,
     rest: Option<Vec<unitscript::Rest>>,
 ) -> CliResult {
-    let probes = unitscript::probe(
-        &script,
-        &format!("{unit_name}.lua"),
-        &unitscript::Unit {
-            def: unit_def.as_ref(),
-            includes: &includes.unwrap_or_default(),
-            rest: &rest.unwrap_or_default(),
-            ..unitscript::Unit::new(&pieces)
-        },
-        &callins,
-    );
-    match serde_json::to_value(probes) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not report what the script named: {e}")),
+    let asked = tauri::async_runtime::spawn_blocking(move || {
+        serde_json::to_value(unitscript::probe(
+            &script,
+            &format!("{unit_name}.lua"),
+            &unitscript::Unit {
+                def: unit_def.as_ref(),
+                includes: &includes.unwrap_or_default(),
+                rest: &rest.unwrap_or_default(),
+                ..unitscript::Unit::new(&pieces)
+            },
+            &callins,
+        ))
+    });
+    match asked.await {
+        Ok(Ok(value)) => CliResult::ok(value),
+        Ok(Err(e)) => CliResult::err(format!("could not report what the script named: {e}")),
+        Err(e) => CliResult::err(format!("could not run the script: {e}")),
     }
 }
 

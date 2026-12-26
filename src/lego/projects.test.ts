@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./bindings", () => ({
   legoDelete: vi.fn().mockResolvedValue(undefined),
@@ -8,9 +8,17 @@ vi.mock("./bindings", () => ({
   legoThumbSave: vi.fn(),
 }));
 
-import { legoDelete, legoSave, legoThumbSave } from "./bindings";
-import { newProject } from "./model";
-import { deleteCompound, saveCompound, saveThumbnailPng } from "./projects";
+import { legoDelete, legoList, legoSave, legoThumbSave } from "./bindings";
+import { type LegoProject, newProject } from "./model";
+import {
+  deleteCompound,
+  documentBeingSaved,
+  getCachedProject,
+  saveCompound,
+  savedUnitsAndModules,
+  saveProject,
+  saveThumbnailPng,
+} from "./projects";
 
 const builtIn = {
   ...newProject({
@@ -51,6 +59,95 @@ describe("built in modules in the store", () => {
       "cannot be deleted",
     );
     expect(legoDelete).not.toHaveBeenCalled();
+  });
+});
+
+describe("saves of one unit that overlap (#6715)", () => {
+  const named = (name: string): LegoProject => ({
+    ...builtIn,
+    id: "walker",
+    name,
+  });
+  /** A disk whose writes and reads finish when the test says so. */
+  function slowDisk() {
+    let disk: string | null = null;
+    const writes: (() => void)[] = [];
+    const reads: (() => void)[] = [];
+    vi.mocked(legoSave).mockImplementation(
+      ({ json }) =>
+        new Promise((resolve) =>
+          writes.push(() => {
+            disk = json;
+            resolve({});
+          }),
+        ),
+    );
+    vi.mocked(legoList).mockImplementation(() => {
+      const found = {
+        projects: disk ? [{ id: "walker", json: disk }] : [],
+        compounds: [],
+      };
+      return new Promise((resolve) => reads.push(() => resolve(found)));
+    });
+    return { writes, reads, name: () => disk && JSON.parse(disk).name };
+  }
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  afterEach(() => {
+    vi.mocked(legoSave).mockResolvedValue({});
+    vi.mocked(legoList).mockResolvedValue({ projects: [], compounds: [] });
+  });
+
+  it("are written in the order they were asked for", async () => {
+    const disk = slowDisk();
+    const first = saveProject(named("one"));
+    const second = saveProject(named("two"));
+    // The second does not start until the first is on disk.
+    expect(disk.writes).toHaveLength(1);
+    disk.writes[0]();
+    await settle();
+    disk.writes[1]();
+    await settle();
+    for (const read of disk.reads) read();
+    await Promise.all([first, second]);
+
+    expect(disk.name()).toBe("two");
+  });
+
+  it("leave the list on the last one when an earlier read of the disk ends later", async () => {
+    const disk = slowDisk();
+    const first = saveProject(named("one"));
+    const second = saveProject(named("two"));
+    disk.writes[0]();
+    await settle();
+    disk.writes[1]();
+    await settle();
+    disk.reads[1]();
+    await second;
+    disk.reads[0]();
+    await first;
+
+    expect(getCachedProject("walker")?.name).toBe("two");
+  });
+
+  it("offer the last version, and count it as in use, until the list has it", async () => {
+    const disk = slowDisk();
+    const saving = saveProject(named("three"));
+    expect(documentBeingSaved("walker")?.name).toBe("three");
+    expect(savedUnitsAndModules()?.map((p) => p.name)).toContain("three");
+    disk.writes[0]();
+    await settle();
+    expect(documentBeingSaved("walker")?.name).toBe("three");
+    disk.reads[0]();
+    await saving;
+    expect(documentBeingSaved("walker")).toBeUndefined();
+  });
+
+  it("still write the next one when one fails", async () => {
+    vi.mocked(legoSave).mockRejectedValueOnce(new Error("disk full"));
+    const first = saveProject(named("one"));
+    const second = saveProject(named("two"));
+    await expect(first).rejects.toThrow("disk full");
+    await expect(second).resolves.toMatchObject({ name: "two" });
   });
 });
 

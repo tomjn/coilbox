@@ -5,11 +5,12 @@
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { useRef } from "react";
+import { type Dispatch, type SetStateAction, useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Quadrant } from "../../quadViews";
 import type { DrawMode } from "./drawMode";
 import { ChromeBands, QuadrantFrames } from "./FourViews";
+import type { GizmoMode } from "./ModelViewport";
 import type { SceneState } from "./sceneState";
 import { useModelShortcuts } from "./useModelShortcuts";
 
@@ -29,7 +30,13 @@ function modes(
 }
 
 /** Only the shortcut hook, with no scene behind it. */
-function Shortcuts({ toggleFourViews }: { toggleFourViews: () => void }) {
+function Shortcuts({
+  toggleFourViews,
+  setMode = vi.fn(),
+}: {
+  toggleFourViews: () => void;
+  setMode?: Dispatch<SetStateAction<GizmoMode>>;
+}) {
   const sceneRef = useRef<SceneState | null>(null);
   const selectedIdsRef = useRef<string[]>([]);
   useModelShortcuts(sceneRef, {
@@ -38,7 +45,7 @@ function Shortcuts({ toggleFourViews }: { toggleFourViews: () => void }) {
     setSnappedTo: vi.fn(),
     setSteppedBy: vi.fn(),
     setSlidBy: vi.fn(),
-    setMode: vi.fn(),
+    setMode,
     setShortcutsOpen: vi.fn(),
     setDrawMode: vi.fn(),
     toggleSkeleton: vi.fn(),
@@ -60,6 +67,29 @@ describe("the four views shortcut", () => {
     fireEvent.keyDown(window, { key: "4", metaKey: true });
     fireEvent.keyDown(window, { key: "4", ctrlKey: true });
     expect(toggle).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the 3D view's shortcuts while typing (#6754)", () => {
+  it("do nothing in a script editor or a text field", () => {
+    const toggle = vi.fn();
+    const setMode = vi.fn();
+    render(
+      <>
+        <Shortcuts toggleFourViews={toggle} setMode={setMode} />
+        <textarea aria-label="script" />
+        <input aria-label="name" />
+      </>,
+    );
+    for (const field of screen.getAllByRole("textbox")) {
+      fireEvent.keyDown(field, { key: "4" });
+      fireEvent.keyDown(field, { key: "r" });
+    }
+    expect(toggle).not.toHaveBeenCalled();
+    expect(setMode).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(document.body, { key: "r" });
+    expect(setMode).toHaveBeenCalledWith("rotate");
   });
 });
 

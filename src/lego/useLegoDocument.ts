@@ -28,11 +28,13 @@ import type { LegoProject } from "./model";
 import { insertModule } from "./moduleMount";
 import type { LoadedPack } from "./pack";
 import {
+  documentBeingSaved,
   hasThumbnail,
   saveProject,
   saveThumbnail,
   useLegoProjects,
 } from "./projects";
+import { holdTextures } from "./textureStore";
 import type { Capture } from "./thumbnail";
 
 /**
@@ -124,7 +126,11 @@ export function useLegoDocument(
   );
 
   useEffect(() => {
-    if (stored) dispatch({ type: "open", project: stored });
+    if (!stored) return;
+    // A unit opened again straight after it was closed may still be on its way
+    // to disk, and the stored one is then the version before it.
+    const project = documentBeingSaved(stored.id) ?? stored;
+    dispatch({ type: "open", project });
   }, [stored]);
 
   // Read through a ref so `edit` keeps one identity once the pack arrives.
@@ -170,11 +176,16 @@ export function useLegoDocument(
     [],
   );
 
+  /** What the last save asked for writes. Saves land in order, so it is what
+   *  the disk ends up holding. */
+  const lastSaveRef = useRef<LegoProject | null>(null);
   const persist = useCallback(async (target: LegoProject) => {
+    lastSaveRef.current = target;
     setSaving(true);
     try {
       const written = await saveProject(target);
-      dispatch({ type: "saved" });
+      if (lastSaveRef.current === target)
+        dispatch({ type: "saved", project: target });
       // Draw a fresh frame and copy it in the same breath. The viewport's
       // drawing buffer is gone the moment its frame is composited, so a
       // thumbnail taken from the canvas at any other time is blank.
@@ -184,6 +195,18 @@ export function useLegoDocument(
       setSaving(false);
     }
   }, []);
+
+  // Undo and redo can bring back a texture no saved unit names (#6749).
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  useEffect(
+    () =>
+      holdTextures(() => {
+        const { project, past, future } = stateRef.current;
+        return project ? [project, ...past, ...future] : [];
+      }),
+    [],
+  );
 
   // Write shortly after the last edit rather than on every one, so a drag is
   // not a hundred disk writes but navigating away never loses work. Leaving the

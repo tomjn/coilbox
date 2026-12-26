@@ -13,11 +13,15 @@
 
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
+use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use mlua::chunk::ChunkMode;
 use mlua::{Lua, Value, Variadic};
+
+use crate::limits::Limits;
 
 /// VFS mode constants, as the engine pushes them (string values from
 /// `LuaVFS.cpp`). Inert in the loose-file backend — present only so config that
@@ -42,7 +46,12 @@ pub(crate) const MODES: &[(&str, &str)] = &[
 /// [`resolve`] gives, so a caller can run Lua against an edit it has not
 /// written yet. `Include`, `LoadFile` and `FileExists` read it. `DirList` and
 /// `SubDirs` list the disk only.
-pub fn install(lua: &Lua, root: &Path, files: Arc<BTreeMap<PathBuf, String>>) -> mlua::Result<()> {
+pub fn install(
+    lua: &Lua,
+    root: &Path,
+    files: Arc<BTreeMap<PathBuf, String>>,
+    limits: &Rc<Limits>,
+) -> mlua::Result<()> {
     let vfs = lua.create_table()?;
     for (k, v) in MODES {
         vfs.set(*k, *v)?;
@@ -51,12 +60,14 @@ pub fn install(lua: &Lua, root: &Path, files: Arc<BTreeMap<PathBuf, String>>) ->
     // VFS.Include(name, env?, mode?) -> evaluate the file, return its result.
     let r = root.to_path_buf();
     let f = files.clone();
+    let held = Rc::clone(limits);
     vfs.set(
         "Include",
         lua.create_function(move |lua, args: Variadic<Value>| {
+            let _deeper = held.enter()?;
             let name = arg_str(&args, 0, "VFS.Include")?;
             let p = resolve(&r, &name).ok_or_else(|| escape_err("VFS.Include", &name))?;
-            let src = read(&f, &p)
+            let src = read(&f, &p, held.memory())
                 .map_err(|e| mlua::Error::RuntimeError(format!("VFS.Include: {name}: {e}")))?;
             // env (args[1]) is ignored; chunks run in the shared sandbox.
             lua.load(&src)
@@ -69,19 +80,23 @@ pub fn install(lua: &Lua, root: &Path, files: Arc<BTreeMap<PathBuf, String>>) ->
     // VFS.LoadFile(name, mode?) -> file contents as a string, or nil.
     let r = root.to_path_buf();
     let f = files.clone();
+    let held = Rc::clone(limits);
     vfs.set(
         "LoadFile",
         lua.create_function(move |_, args: Variadic<Value>| {
+            held.check()?;
             let name = arg_str(&args, 0, "VFS.LoadFile")?;
-            Ok(resolve(&r, &name).and_then(|p| read(&f, &p).ok()))
+            Ok(resolve(&r, &name).and_then(|p| read(&f, &p, held.memory()).ok()))
         })?,
     )?;
 
     // VFS.FileExists(name, mode?) -> bool.
     let r = root.to_path_buf();
+    let held = Rc::clone(limits);
     vfs.set(
         "FileExists",
         lua.create_function(move |_, args: Variadic<Value>| {
+            held.check()?;
             let name = arg_str(&args, 0, "VFS.FileExists")?;
             Ok(resolve(&r, &name).is_some_and(|p| handed_in(&files, &p).is_some() || p.is_file()))
         })?,
@@ -89,26 +104,30 @@ pub fn install(lua: &Lua, root: &Path, files: Arc<BTreeMap<PathBuf, String>>) ->
 
     // VFS.DirList(dir, pattern?, mode?, recursive?) -> array of file paths.
     let r = root.to_path_buf();
+    let held = Rc::clone(limits);
     vfs.set(
         "DirList",
         lua.create_function(move |lua, args: Variadic<Value>| {
+            held.check()?;
             let dir = arg_str(&args, 0, "VFS.DirList")?;
-            let pattern = opt_str(&args, 1);
+            let pattern = opt_str(&args, 1).map(short).transpose()?;
             let recursive = opt_bool(&args, 3);
-            let files = list(&r, &dir, pattern.as_deref(), recursive, Kind::File);
+            let files = list(&r, &dir, pattern.as_deref(), recursive, Kind::File, &held)?;
             lua.create_sequence_from(files)
         })?,
     )?;
 
     // VFS.SubDirs(dir, pattern?, mode?, recursive?) -> array of directory paths.
     let r = root.to_path_buf();
+    let held = Rc::clone(limits);
     vfs.set(
         "SubDirs",
         lua.create_function(move |lua, args: Variadic<Value>| {
+            held.check()?;
             let dir = arg_str(&args, 0, "VFS.SubDirs")?;
-            let pattern = opt_str(&args, 1);
+            let pattern = opt_str(&args, 1).map(short).transpose()?;
             let recursive = opt_bool(&args, 3);
-            let dirs = list(&r, &dir, pattern.as_deref(), recursive, Kind::Dir);
+            let dirs = list(&r, &dir, pattern.as_deref(), recursive, Kind::Dir, &held)?;
             lua.create_sequence_from(dirs)
         })?,
     )?;
@@ -131,17 +150,39 @@ fn handed_in<'a>(files: &'a BTreeMap<PathBuf, String>, path: &Path) -> Option<&'
 }
 
 /// The text at `path`: the caller's own when it gave some, the disk's
-/// otherwise.
-fn read(files: &BTreeMap<PathBuf, String>, path: &Path) -> std::io::Result<String> {
-    match handed_in(files, path) {
-        Some(text) => Ok(text.clone()),
-        None => std::fs::read_to_string(path),
+/// otherwise. A file of more than `most` bytes is an error.
+fn read(files: &BTreeMap<PathBuf, String>, path: &Path, most: usize) -> std::io::Result<String> {
+    if let Some(text) = handed_in(files, path) {
+        return Ok(text.clone());
     }
+    let mut text = String::new();
+    let read = std::fs::File::open(path)?
+        .take(most as u64 + 1)
+        .read_to_string(&mut text)?;
+    if read > most {
+        return Err(std::io::Error::other(format!(
+            "it is bigger than {} MB",
+            most >> 20
+        )));
+    }
+    Ok(text)
+}
+
+/// `name`, unless it is longer than any path on Linux may be.
+pub(crate) fn short(name: String) -> mlua::Result<String> {
+    const LONGEST: usize = 4_096;
+    if name.len() > LONGEST {
+        return Err(mlua::Error::RuntimeError(format!(
+            "a file name or pattern is at most {LONGEST} bytes, and this one is {}",
+            name.len()
+        )));
+    }
+    Ok(name)
 }
 
 fn arg_str(args: &Variadic<Value>, i: usize, who: &str) -> mlua::Result<String> {
     match args.get(i) {
-        Some(Value::String(s)) => Ok(s.to_str()?.to_owned()),
+        Some(Value::String(s)) => short(s.to_str()?.to_owned()),
         _ => Err(mlua::Error::RuntimeError(format!(
             "{who}: expected a string filename"
         ))),
@@ -267,16 +308,23 @@ enum Kind {
 /// The pattern is matched against the whole of that name, as
 /// `InsertVFSFiles` matches it against `f`, so a recursive `DirList` matches
 /// `gadgets/unit_ai.lua` and a `SubDirs` matches `gadgets/` with its slash on.
-fn list(root: &Path, dir: &str, pattern: Option<&str>, recursive: bool, kind: Kind) -> Vec<String> {
+fn list(
+    root: &Path,
+    dir: &str,
+    pattern: Option<&str>,
+    recursive: bool,
+    kind: Kind,
+    limits: &Limits,
+) -> mlua::Result<Vec<String>> {
     let base = match resolve(root, dir) {
         Some(p) => p,
-        None => return Vec::new(),
+        None => return Ok(Vec::new()),
     };
     // A directory is only in the index if a file is under it, so SubDirs reads
     // the whole tree even when the call is not recursive.
     let deep = recursive || matches!(kind, Kind::Dir);
     let mut index = Vec::new();
-    walk(&base, &base, deep, &mut index);
+    walk(&base, &base, deep, limits, &mut index)?;
 
     let mut out: Vec<String> = index
         .into_iter()
@@ -295,10 +343,12 @@ fn list(root: &Path, dir: &str, pattern: Option<&str>, recursive: bool, kind: Ki
         .collect();
     out.sort();
     out.dedup();
-    out.retain(|name| pattern.map(|p| wildcard(p, name)).unwrap_or(true));
+    if let Some(pattern) = pattern.map(str::to_lowercase) {
+        out.retain(|name| glob(&pattern, name));
+    }
 
     let prefix = dir_prefix(dir);
-    out.into_iter().map(|name| prefix.clone() + &name).collect()
+    Ok(out.into_iter().map(|name| prefix.clone() + &name).collect())
 }
 
 /// The `dir` argument as a prefix for each listed name: forward-slashed, and
@@ -315,16 +365,23 @@ fn dir_prefix(dir: &str) -> String {
 /// The files under `base`, named relative to it and lower-cased: the part of
 /// the engine's index this call can see. `deep` is false only when nothing
 /// below the top level can change the answer.
-fn walk(base: &Path, dir: &Path, deep: bool, out: &mut Vec<String>) {
+fn walk(
+    base: &Path,
+    dir: &Path,
+    deep: bool,
+    limits: &Limits,
+    out: &mut Vec<String>,
+) -> mlua::Result<()> {
+    limits.check()?;
     let entries = match std::fs::read_dir(dir) {
         Ok(e) => e,
-        Err(_) => return,
+        Err(_) => return Ok(()),
     };
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
             if deep {
-                walk(base, &path, deep, out);
+                walk(base, &path, deep, limits, out)?;
             }
             continue;
         }
@@ -332,6 +389,7 @@ fn walk(base: &Path, dir: &Path, deep: bool, out: &mut Vec<String>) {
             out.push(rel.to_lowercase());
         }
     }
+    Ok(())
 }
 
 /// Path relative to `base`, with forward slashes (the VFS convention).
@@ -340,27 +398,85 @@ fn rel_str(base: &Path, path: &Path) -> Option<String> {
     Some(rel.to_string_lossy().replace('\\', "/"))
 }
 
-/// Minimal glob: `*` matches any run, `?` matches one char. Case-insensitive,
-/// matching the engine's case-insensitive file lookup. Enough for the `"*.lua"`
-/// style patterns Spring config uses.
-fn wildcard(pattern: &str, name: &str) -> bool {
-    let p: Vec<char> = pattern.to_lowercase().chars().collect();
-    let n: Vec<char> = name.to_lowercase().chars().collect();
-    matches_at(&p, &n)
-}
-
-fn matches_at(p: &[char], n: &[char]) -> bool {
-    match p.first() {
-        None => n.is_empty(),
-        Some('*') => matches_at(&p[1..], n) || (!n.is_empty() && matches_at(p, &n[1..])),
-        Some('?') => !n.is_empty() && matches_at(&p[1..], &n[1..]),
-        Some(&c) => n.first() == Some(&c) && matches_at(&p[1..], &n[1..]),
+/// Whether `name` matches a VFS pattern, where `*` is any run of characters and
+/// `?` is one.
+///
+/// Greedy, going back only to the latest `*`, so it takes time in proportion
+/// to the two lengths multiplied, whatever pattern the game's Lua passes.
+pub(crate) fn glob(pattern: &str, name: &str) -> bool {
+    let p: Vec<char> = pattern.chars().collect();
+    let n: Vec<char> = name.chars().collect();
+    let (mut pi, mut ni) = (0, 0);
+    let mut star: Option<(usize, usize)> = None;
+    while ni < n.len() {
+        if pi < p.len() && p[pi] == '*' {
+            star = Some((pi, ni));
+            pi += 1;
+        } else if pi < p.len() && (p[pi] == '?' || p[pi] == n[ni]) {
+            pi += 1;
+            ni += 1;
+        } else if let Some((at, from)) = star {
+            pi = at + 1;
+            ni = from + 1;
+            star = Some((at, from + 1));
+        } else {
+            return false;
+        }
     }
+    p[pi..].iter().all(|c| *c == '*')
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn list(
+        root: &Path,
+        dir: &str,
+        pattern: Option<&str>,
+        recursive: bool,
+        kind: Kind,
+    ) -> Vec<String> {
+        super::list(root, dir, pattern, recursive, kind, &Limits::default()).unwrap()
+    }
+
+    #[test]
+    fn a_name_longer_than_a_path_may_be_is_refused() {
+        let lua = crate::SpringLua::new(fixtures()).unwrap();
+        for call in [
+            "VFS.Include(long)",
+            "VFS.LoadFile(long)",
+            "VFS.FileExists(long)",
+            "VFS.DirList(long)",
+            "VFS.SubDirs('withinclude', long)",
+        ] {
+            let src = format!("local long = ('a'):rep(4097) return {{ {call} }}");
+            let said = lua.eval_value(&src, "a.lua").unwrap_err().to_string();
+            assert!(said.contains("at most 4096 bytes"), "{call}: {said}");
+        }
+    }
+
+    #[test]
+    fn listing_folders_stops_at_a_limit() {
+        let limits = Limits::default();
+        let list = |limits: &Limits| super::list(&fixtures(), "", None, true, Kind::File, limits);
+        assert!(!list(&limits).unwrap().is_empty());
+        limits.keep(limits.memory()).unwrap_err();
+        list(&limits).unwrap_err();
+    }
+
+    #[test]
+    fn a_vfs_pattern_matches_as_the_engine_does() {
+        assert!(glob("*.lua", "vector.lua"));
+        assert!(!glob("*.lua", "vector.lua.bak"));
+        assert!(glob("*", "anything"));
+        assert!(glob("v?ctor.lua", "vector.lua"));
+        assert!(glob("*a*b", "xxaxxb"));
+        assert!(!glob("*a*b", "xxaxx"));
+        // A `*` in the name is still matched by the pattern's `*` as a wildcard.
+        assert!(glob("*", "*x"));
+        // Answers at once rather than trying every split of the name.
+        assert!(!glob(&"*a".repeat(30), &"a".repeat(29)));
+    }
 
     /// The fixture tree, which spells its folders and files in lower case.
     fn fixtures() -> PathBuf {

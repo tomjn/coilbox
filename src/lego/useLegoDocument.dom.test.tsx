@@ -31,12 +31,15 @@ const saveThumbnail = vi.fn(
 const hasThumbnail = vi.fn(async (_id: string) => false);
 /** What the shared store is holding, which is where the hook reads the unit. */
 let stored: LegoProject[] = [];
+/** A version of the unit whose write has not finished. */
+let beingSaved: LegoProject | undefined;
 
 vi.mock("./projects", () => ({
   saveProject: (project: LegoProject) => saveProject(project),
   saveThumbnail: (id: string, canvas: HTMLCanvasElement) =>
     saveThumbnail(id, canvas),
   hasThumbnail: (id: string) => hasThumbnail(id),
+  documentBeingSaved: () => beingSaved,
   useLegoProjects: () => ({ projects: stored, loading: false, error: null }),
 }));
 
@@ -126,6 +129,7 @@ beforeEach(() => {
   hasThumbnail.mockClear();
   hasThumbnail.mockResolvedValue(false);
   stored = [walker()];
+  beingSaved = undefined;
 });
 
 afterEach(() => {
@@ -137,6 +141,11 @@ describe("opening a unit", () => {
     const session = open();
     expect(session.doc().project?.name).toBe("walker");
     expect(session.doc().loading).toBe(false);
+  });
+
+  it("hands over the version still being saved rather than the older stored one (#6715)", () => {
+    beingSaved = { ...walker(), name: "spider" };
+    expect(open().doc().project?.name).toBe("spider");
   });
 
   it("has nothing to undo, redo or save yet", () => {
@@ -229,6 +238,73 @@ describe("the autosave", () => {
     saveProject.mockClear();
     act(() => session.unmount());
     expect(saveProject).not.toHaveBeenCalled();
+  });
+});
+
+describe("an edit made while a save is running (#6715)", () => {
+  /** Saves that finish when the test says so, in the order they were asked for. */
+  function heldSaves(): ((value?: unknown) => void)[] {
+    const finish: (() => void)[] = [];
+    saveProject.mockImplementation(
+      (project) =>
+        new Promise((resolve) => finish.push(() => resolve(project))),
+    );
+    return finish;
+  }
+  afterEach(() => {
+    saveProject.mockImplementation(async (project) => project);
+  });
+  const rename = (session: ReturnType<typeof open>, name: string) =>
+    act(() => session.doc().edit((project) => ({ ...project, name })));
+  const finishSave = (finish: () => void) =>
+    act(async () => {
+      finish();
+      await vi.advanceTimersByTimeAsync(0);
+    });
+  const written = () => saveProject.mock.calls.map(([p]) => p.name);
+
+  it("is still owed to the disk, and is written", async () => {
+    const finish = heldSaves();
+    const session = open();
+    rename(session, "one");
+    await autosave();
+    rename(session, "two");
+    await finishSave(finish[0]);
+
+    expect(session.doc().dirty).toBe(true);
+    await autosave();
+    expect(written()).toEqual(["one", "two"]);
+    await finishSave(finish[1]);
+    expect(session.doc().dirty).toBe(false);
+  });
+
+  it("is written when the page closes before its own save", async () => {
+    const finish = heldSaves();
+    const session = open();
+    rename(session, "one");
+    await autosave();
+    rename(session, "two");
+    await finishSave(finish[0]);
+    session.unmount();
+
+    expect(written()).toEqual(["one", "two"]);
+  });
+
+  it("is written again when undo goes back to a version a later save replaces", async () => {
+    const finish = heldSaves();
+    const session = open();
+    rename(session, "one");
+    await autosave();
+    rename(session, "two");
+    await autosave();
+    act(() => session.doc().undo());
+    // The first save wrote what is on screen, but the second lands after it.
+    await finishSave(finish[0]);
+    await finishSave(finish[1]);
+
+    expect(session.doc().dirty).toBe(true);
+    await autosave();
+    expect(written()).toEqual(["one", "two", "one"]);
   });
 });
 
