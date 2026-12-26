@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   offered: [] as { name: string }[],
   file: { data: null as unknown, error: null as string | null },
   code: null as string | null,
+  gameFileLoading: false,
 }));
 
 vi.mock("../config", () => ({
@@ -30,7 +31,7 @@ vi.mock("../config", () => ({
   useUnitsyncEngineConfig: () => ({ data: null }),
   useUnitsyncScan: () => ({ ...h.scan, run: vi.fn() }),
   useUnitsyncGameHeaders: () => ({ headers: {} }),
-  useUnitsyncArchiveFile: () => ({ data: null }),
+  useUnitsyncArchiveFile: () => ({ data: null, loading: h.gameFileLoading }),
   useKeybinds: () => ({ ...h.file, write: vi.fn() }),
 }));
 vi.mock("../../deeplink/useImportParam", () => ({
@@ -139,6 +140,36 @@ describe("KeybindsSection saving", () => {
     renderSection();
     expect(screen.getByText(/could not read uikeys.txt/)).toBeTruthy();
     expect(save().disabled).toBe(true);
+  });
+
+  // The first file has to carry the game's keys, because the engine stops
+  // reading the game's own once there is one.
+  it("waits for the game's keys when the player has no file", () => {
+    h.code = "a-code";
+    const file = { path: "/data/uikeys.txt", text: "", ours: false };
+    const scan = (loading: boolean) => ({ data: null, error: null, loading });
+    try {
+      for (const [scanLoading, gameFileLoading] of [
+        [true, false],
+        [false, true],
+      ] as const) {
+        h.scan = scan(scanLoading);
+        h.gameFileLoading = gameFileLoading;
+        h.file = { data: { ...file, exists: false }, error: null };
+        renderSection();
+        expect(save().disabled).toBe(true);
+        cleanup();
+
+        // The player's own file does not need them.
+        h.file = { data: { ...file, exists: true }, error: null };
+        renderSection();
+        expect(save().disabled).toBe(false);
+        cleanup();
+      }
+    } finally {
+      h.scan = scan(false);
+      h.gameFileLoading = false;
+    }
   });
 
   it("is on once there is a file to change", () => {

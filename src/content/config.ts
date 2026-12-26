@@ -2103,12 +2103,14 @@ export function useUnitsyncArchiveFile(
     if (!enginePath || !dataDir || !archive || !file || !key) {
       setData(null);
       setLoadedKey(undefined);
+      setLoading(false);
       return;
     }
     const cached = archiveFileCache.get(key);
     if (cached) {
       setData(cached);
       setLoadedKey(key);
+      setLoading(false);
       return;
     }
     let cancelled = false;

@@ -126,6 +126,11 @@ export default function KeybindsSection() {
   // the objects: a keymap rebuilt by an edit that changed nothing is not dirty.
   const text = keymapText(keymap);
   const includedFiles = keymap.includes.join(", ");
+  // The first file has to carry the game's keys too: once there is one, the
+  // engine no longer reads the game's own.
+  const ready =
+    file.data !== null &&
+    (file.data.exists || !(scan.loading || gameFile.loading));
   const dirty = text !== keymapText(resolved);
 
   async function onSave() {
@@ -178,17 +183,7 @@ export default function KeybindsSection() {
         />
 
         <SettingList>
-          <SettingRow
-            label={t`Game`}
-            help={
-              <Trans>
-                The game's own bindings are the starting point. The engine reads
-                uikeys.txt instead of them, so saving writes the game's bindings
-                into the file along with your changes.
-              </Trans>
-            }
-            helpLabel={t`About the game's bindings`}
-          >
+          <SettingRow label={t`Game`}>
             <div className="w-72">
               <GamePickerField
                 value={gameName}
@@ -333,11 +328,11 @@ export default function KeybindsSection() {
           >
             <Trans>Revert</Trans>
           </Button>
-          {/* Until the file has been read, saving would replace bindings the
+          {/* Until everything has been read, saving would lose bindings the
               page does not show. */}
           <Button
             size="sm"
-            disabled={!dirty || saving || !file.data}
+            disabled={!dirty || saving || !ready}
             onClick={onSave}
           >
             {saving ? t`Saving...` : t`Save to uikeys.txt`}
