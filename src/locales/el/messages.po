@@ -1409,8 +1409,9 @@ msgstr "{0, plural, one {# συντρίμμι} other {# συντρίμμια}}"
 
 #. placeholder {0}: home.entries.length
 #: src/home/config.ts
+#, fuzzy
 msgid "{0, plural, one {# zone} other {# zones}}"
-msgstr ""
+msgstr "{0, plural, one {# ζώνη} other {# ζώνες}}"
 
 #. placeholder {0}: group.paletteModels.length
 #: src/content/pages/components/Convert3doDrawer.tsx
@@ -1941,8 +1942,9 @@ msgid "{addedCount, plural, one {added # blueprint} other {added # blueprints}}"
 msgstr "{addedCount, plural, one {προστέθηκε # σχέδιο} other {προστέθηκαν # σχέδια}}"
 
 #: src/skins/linked.ts
+#, fuzzy
 msgid "{address}, release {tag}"
-msgstr ""
+msgstr "{address}, έκδοση {tag}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -2159,8 +2161,9 @@ msgid "{base} (alpha)"
 msgstr "{base} (alpha)"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "{base} (beta)"
-msgstr ""
+msgstr "{base} (beta)"
 
 #: src/multiplayer/UserBadges.tsx
 #, fuzzy
@@ -2353,8 +2356,9 @@ msgid "{campaignCount, plural, one {In campaign} other {In # campaigns}}"
 msgstr "{campaignCount, plural, one {Σε εκστρατεία} other {Σε # εκστρατείες}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{campaignFailureCount, plural, one {# campaign failed to load} other {# campaigns failed to load}}"
-msgstr ""
+msgstr "{campaignFailureCount, plural, one {# εκστρατεία δεν φορτώθηκε} other {# εκστρατείες δεν φορτώθηκαν}}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -2610,8 +2614,9 @@ msgid "{count, plural, one {# building} other {# buildings}}"
 msgstr "{count, plural, one {# κτίριο} other {# κτίρια}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{count, plural, one {# bundled skin passes its checks} other {# bundled skins pass their checks}}"
-msgstr ""
+msgstr "{count, plural, one {# ενσωματωμένο skin περνά τους ελέγχους του} other {# ενσωματωμένα skins περνούν τους ελέγχους τους}}"
 
 #: src/content/pages/components/states.tsx
 #, fuzzy
@@ -3140,20 +3145,24 @@ msgid "{energy} energy"
 msgstr "{energy} ενέργεια"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{engines, plural, one {# engine found, games not scanned yet} other {# engines found, games not scanned yet}}"
-msgstr ""
+msgstr "{engines, plural, one {Βρέθηκε # μηχανή, τα παιχνίδια δεν έχουν σαρωθεί ακόμη} other {Βρέθηκαν # μηχανές, τα παιχνίδια δεν έχουν σαρωθεί ακόμη}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{engines, plural, one {# engine found, games scan failed} other {# engines found, games scan failed}}"
-msgstr ""
+msgstr "{engines, plural, one {Βρέθηκε # μηχανή, η σάρωση των παιχνιδιών απέτυχε} other {Βρέθηκαν # μηχανές, η σάρωση των παιχνιδιών απέτυχε}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{engines, plural, one {# engine} other {# engines}}"
-msgstr ""
+msgstr "{engines, plural, one {# μηχανή} other {# μηχανές}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{engineText}, {gameText} found"
-msgstr ""
+msgstr "Βρέθηκαν: {engineText}, {gameText}"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -3262,12 +3271,14 @@ msgid "{failureCount, plural, one {# analysis failed} other {# analyses failed}}
 msgstr "{failureCount, plural, one {# ανάλυση απέτυχε} other {# αναλύσεις απέτυχαν}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{failureCount, plural, one {# bundled skin fails its checks} other {# bundled skins fail their checks}}"
-msgstr ""
+msgstr "{failureCount, plural, one {# ενσωματωμένο skin δεν περνά τους ελέγχους του} other {# ενσωματωμένα skins δεν περνούν τους ελέγχους τους}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{failureCount, plural, one {# language pack was not used} other {# language packs were not used}}"
-msgstr ""
+msgstr "{failureCount, plural, one {# πακέτο γλώσσας δεν χρησιμοποιήθηκε} other {# πακέτα γλώσσας δεν χρησιμοποιήθηκαν}}"
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -3882,8 +3893,9 @@ msgid "{gamesText} and {mapsText} ready."
 msgstr "Έτοιμα: {gamesText} και {mapsText}."
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{gameText}, {mapText}, {engineText}"
-msgstr ""
+msgstr "{gameText}, {mapText}, {engineText}"
 
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
@@ -4068,8 +4080,9 @@ msgid "{inProgress} in progress"
 msgstr "Σε εξέλιξη: {inProgress}"
 
 #: src/skins/HubSkinDrawer.tsx
+#, fuzzy
 msgid "{installed} is already installed."
-msgstr ""
+msgstr "Το {installed} είναι ήδη εγκατεστημένο."
 
 #: src/profile/health.ts
 #, fuzzy
@@ -4454,8 +4467,9 @@ msgid "{layerNames} draw events from an analysis."
 msgstr "Τα {layerNames} σχεδιάζουν γεγονότα από μια ανάλυση."
 
 #: src/home/config.ts
+#, fuzzy
 msgid "{layout}, {zones}, {tracking}"
-msgstr ""
+msgstr "{layout}, {zones}, {tracking}"
 
 #: src/scenario/launch.ts
 #: src/workshop/pages/components/PackagePanel.tsx
@@ -5256,8 +5270,9 @@ msgid "{metricLabel} per minute, by team, over match time"
 msgstr "{metricLabel} ανά λεπτό, ανά ομάδα, κατά τη διάρκεια του αγώνα"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "{MIN_AUTO_AWAY_MINUTES} to {MAX_AUTO_AWAY_MINUTES}"
-msgstr ""
+msgstr "{MIN_AUTO_AWAY_MINUTES} έως {MAX_AUTO_AWAY_MINUTES}"
 
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy
@@ -5744,8 +5759,9 @@ msgid "{name} cannot go on a build menu."
 msgstr "Το {name} δεν μπορεί να μπει σε μενού κατασκευής."
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "{name} comes with no licence text."
-msgstr ""
+msgstr "Το {name} δεν συνοδεύεται από κείμενο άδειας χρήσης."
 
 #: src/lego/pages/components/DetailPanel.tsx
 #, fuzzy
@@ -5891,8 +5907,9 @@ msgid "{name} tiles are on a map with {other}'s settings."
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "{name} uses a self-signed certificate. Coilbox will connect without checking it, so it cannot tell this server from one pretending to be it."
-msgstr ""
+msgstr "Το {name} χρησιμοποιεί αυτοϋπογεγραμμένο πιστοποιητικό. Το Coilbox θα συνδεθεί χωρίς να το ελέγξει, οπότε δεν μπορεί να ξεχωρίσει αυτόν τον διακομιστή από έναν που τον μιμείται."
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -6752,8 +6769,9 @@ msgid "{primary} primary · {secondary} secondary"
 msgstr "{primary} κύριοι · {secondary} δευτερεύοντες"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{problemCount, plural, one {# problem in the bundled content} other {# problems in the bundled content}}"
-msgstr ""
+msgstr "{problemCount, plural, one {# πρόβλημα στο ενσωματωμένο περιεχόμενο} other {# προβλήματα στο ενσωματωμένο περιεχόμενο}}"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -6922,8 +6940,9 @@ msgid "{repo} has no release matching \"{gameName}\" in its latest {releaseCount
 msgstr "Το {repo} δεν έχει έκδοση που να ταιριάζει με το «{gameName}» στις τελευταίες {releaseCount} εκδόσεις του (νεότερη: {newest})"
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "{repo} has no release on GitHub, or there is no public repo of that name."
-msgstr ""
+msgstr "Το {repo} δεν έχει έκδοση στο GitHub, ή δεν υπάρχει δημόσιο αποθετήριο με αυτό το όνομα."
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "{repo} is not a skin"
@@ -6970,8 +6989,9 @@ msgid "{rootCount, plural, one {{sideName} has no usable start unit in {gameName
 msgstr "{rootCount, plural, one {Η φατρία {sideName} δεν έχει χρησιμοποιήσιμη αρχική μονάδα στο {gameName}, οπότε το όριο μονάδων βασίζεται στη # κινητή μονάδα που μπορεί να κατασκευάσει και που καμία άλλη μονάδα δεν κατασκευάζει ούτε μετατρέπεται σε αυτήν.} other {Η φατρία {sideName} δεν έχει χρησιμοποιήσιμη αρχική μονάδα στο {gameName}, οπότε το όριο μονάδων βασίζεται στις # κινητές μονάδες που μπορούν να κατασκευάσουν και που καμία άλλη μονάδα δεν κατασκευάζει ούτε μετατρέπεται σε αυτές.}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{rootCount, plural, one {# content folder, {portableRoots} portable} other {# content folders, {portableRoots} portable}}"
-msgstr ""
+msgstr "{rootCount, plural, one {# φάκελος περιεχομένου, φορητοί: {portableRoots}} other {# φάκελοι περιεχομένου, φορητοί: {portableRoots}}}"
 
 #: src/lego/model.ts
 #, fuzzy
@@ -7013,8 +7033,9 @@ msgid "{sameCount, plural, one {Show # identical row} other {Show # identical ro
 msgstr "{sameCount, plural, one {Εμφάνιση # ίδιας γραμμής} other {Εμφάνιση # ίδιων γραμμών}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{scanRootCount, plural, one {Scanned # content folder: {scanRootPaths}.} other {Scanned # content folders: {scanRootPaths}.}}"
-msgstr ""
+msgstr "{scanRootCount, plural, one {Σαρώθηκε # φάκελος περιεχομένου: {scanRootPaths}.} other {Σαρώθηκαν # φάκελοι περιεχομένου: {scanRootPaths}.}}"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -7027,8 +7048,9 @@ msgid "{scenarioCount, plural, one {No scenarios match. The only scenario is sti
 msgstr "{scenarioCount, plural, one {Κανένα σενάριο δεν ταιριάζει. Το μοναδικό σενάριο είναι ακόμη εδώ.} other {Κανένα σενάριο δεν ταιριάζει. Και τα # είναι ακόμη εδώ.}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "{scenarioFailureCount, plural, one {# scenario failed to load} other {# scenarios failed to load}}"
-msgstr ""
+msgstr "{scenarioFailureCount, plural, one {# σενάριο δεν φορτώθηκε} other {# σενάρια δεν φορτώθηκαν}}"
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -8691,36 +8713,44 @@ msgid "{when} · {doing}"
 msgstr "{when} · {doing}"
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} {shown} is not a file in the skin."
-msgstr ""
+msgstr "{where}: το {shown} δεν είναι αρχείο του skin."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} builds an address from var(), env() or attr(), so Coilbox cannot check it."
-msgstr ""
+msgstr "{where}: η διεύθυνση δημιουργείται από var(), env() ή attr(), οπότε το Coilbox δεν μπορεί να την ελέγξει."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} has an @import. A skin's stylesheet must be one file."
-msgstr ""
+msgstr "{where}: υπάρχει @import. Το stylesheet ενός skin πρέπει να είναι ένα αρχείο."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} has url({shown}), which is not a file in the skin."
-msgstr ""
+msgstr "{where}: υπάρχει url({shown}), που δεν είναι αρχείο του skin."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} is {shown}, an absolute path. A skin's paths are relative to its folder."
-msgstr ""
+msgstr "{where}: το {shown} είναι απόλυτη διαδρομή. Οι διαδρομές ενός skin είναι σχετικές με τον φάκελό του."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} is {shown}, an address on the internet. A skin may only use its own files."
-msgstr ""
+msgstr "{where}: το {shown} είναι διεύθυνση στο διαδίκτυο. Ένα skin μπορεί να χρησιμοποιεί μόνο δικά του αρχεία."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} is {shown}, which is not a file in the skin."
-msgstr ""
+msgstr "{where}: ορίζει το {shown}, που δεν είναι αρχείο του skin."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "{where} is {shown}, which is outside the skin's folder."
-msgstr ""
+msgstr "{where}: το {shown} βρίσκεται έξω από τον φάκελο του skin."
 
 #: src/conquest/handmade/archive.ts
 #, fuzzy
@@ -9027,8 +9057,9 @@ msgid "% of the median"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "•••••••• (saved)"
-msgstr ""
+msgstr "•••••••• (αποθηκευμένος)"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -9056,8 +9087,9 @@ msgid "`onlyOwnMaps` is not true or false"
 msgstr "Το `onlyOwnMaps` δεν είναι true ή false"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "`skin` names no bundled skin"
-msgstr ""
+msgstr "Το `skin` δεν ορίζει κανένα ενσωματωμένο skin"
 
 #: src/profile/start.ts
 #, fuzzy
@@ -9536,8 +9568,9 @@ msgid "A {shape} lobby, with a start box for each side."
 msgstr "Λόμπι {shape}, με περιοχή εκκίνησης για κάθε πλευρά."
 
 #: src/home/config.ts
+#, fuzzy
 msgid "a `panel` entry"
-msgstr ""
+msgstr "μια καταχώριση `panel`"
 
 #: src/content/mapImageExport.ts
 #: src/content/matchStatsImageExport.ts
@@ -9918,8 +9951,9 @@ msgid "A game against several different AIs shows on each one's row. Games from 
 msgstr "Ένα παιχνίδι εναντίον πολλών διαφορετικών AI εμφανίζεται στη γραμμή του καθενός. Τα παιχνίδια από εκστρατεία, Κατάκτηση και Μονοπάτι Μάχης δεν μετράνε."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "A game can ship its own build of Coilbox with a profile.json beside the app. The profile renames Coilbox, hides features and settings, and limits which games show. This page lists what the loaded profile changed."
-msgstr ""
+msgstr "Ένα παιχνίδι μπορεί να διανέμει τη δική του έκδοση του Coilbox με ένα profile.json δίπλα στην εφαρμογή. Το προφίλ μετονομάζει το Coilbox, κρύβει λειτουργίες και ρυθμίσεις και περιορίζει ποια παιχνίδια εμφανίζονται. Αυτή η σελίδα δείχνει τι άλλαξε το φορτωμένο προφίλ."
 
 #: src/conquest/pages/components/BattleOverlayParts.tsx
 #, fuzzy
@@ -10327,8 +10361,9 @@ msgid "A pale line is a projectile, drawn along the way it is moving. A grey squ
 msgstr "Μια ανοιχτόχρωμη γραμμή είναι βλήμα, σχεδιασμένο κατά την κατεύθυνση κίνησής του. Ένα γκρι τετράγωνο είναι συντρίμμι ή οτιδήποτε άλλο έμεινε στον χάρτη κατά τον αγώνα."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "A panel can tell a server that Coilbox is open, and from which address."
-msgstr ""
+msgstr "Ένα πάνελ μπορεί να πει σε έναν διακομιστή ότι το Coilbox είναι ανοιχτό, και από ποια διεύθυνση."
 
 #: src/scenario/extensions.ts
 #, fuzzy
@@ -10394,8 +10429,9 @@ msgid "A preset pack's address must be https."
 msgstr "Η διεύθυνση ενός πακέτου προρρυθμίσεων πρέπει να είναι https."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "A profile is already there: {path}. Edit that file, then restart Coilbox to pick it up."
-msgstr ""
+msgstr "Υπάρχει ήδη προφίλ εκεί: {path}. Επεξεργαστείτε αυτό το αρχείο και μετά επανεκκινήστε το Coilbox για να το διαβάσει."
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -10616,8 +10652,9 @@ msgid "A sound set to zero volume is dropped rather than played quietly."
 msgstr "Ένας ήχος με ένταση μηδέν παραλείπεται αντί να παίζει σιγανά."
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "A sound's final volume is the master, times its group, times its own. Play lets you hear one whether or not it is muted."
-msgstr ""
+msgstr "Η τελική ένταση ενός ήχου είναι η κύρια ένταση, επί την ένταση της ομάδας του, επί τη δική του. Με την Αναπαραγωγή ακούτε έναν ήχο, είτε είναι σε σίγαση είτε όχι."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -10959,8 +10996,9 @@ msgid "About actions"
 msgstr "Σχετικά με τις ενέργειες"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About ambient effects"
-msgstr ""
+msgstr "Σχετικά με τα εφέ περιβάλλοντος"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "About backing up before restoring"
@@ -10972,8 +11010,9 @@ msgid "About banking"
 msgstr "Σχετικά με την κλίση"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About bench mode"
-msgstr ""
+msgstr "Σχετικά με τη λειτουργία bench"
 
 #: src/content/pages/StorageSection.tsx
 msgid "About caches"
@@ -10985,8 +11024,9 @@ msgid "About calling a function"
 msgstr "Σχετικά με την κλήση συνάρτησης"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "About checking the profile"
-msgstr ""
+msgstr "Σχετικά με τον έλεγχο του προφίλ"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -11003,16 +11043,18 @@ msgid "About compression"
 msgstr ""
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "About creating a profile"
-msgstr ""
+msgstr "Σχετικά με τη δημιουργία προφίλ"
 
 #: src/content/pages/StorageSection.tsx
 msgid "About deleting replays"
 msgstr ""
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "About distribution profiles"
-msgstr ""
+msgstr "Σχετικά με τα προφίλ διανομής"
 
 #: src/downloads/pages/SettingsSection.tsx
 msgid "About downloading when joining"
@@ -11041,12 +11083,14 @@ msgid "About fixing UVs and normals"
 msgstr "Σχετικά με τη διόρθωση UV και κανονικών"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About fullscreen"
-msgstr ""
+msgstr "Σχετικά με την πλήρη οθόνη"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About going away when idle"
-msgstr ""
+msgstr "Σχετικά με την απουσία σε αδράνεια"
 
 #: src/multiplayer/pages/HighlightsSettings.tsx
 msgid "About highlight words"
@@ -11057,8 +11101,9 @@ msgid "About highlights"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About hosting your own server"
-msgstr ""
+msgstr "Σχετικά με τη φιλοξενία δικού σας διακομιστή"
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "About ignoring"
@@ -11069,20 +11114,23 @@ msgid "About importing"
 msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About interface size"
-msgstr ""
+msgstr "Σχετικά με το μέγεθος διεπαφής"
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 msgid "About keys with more than one action"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About lobby servers"
-msgstr ""
+msgstr "Σχετικά με τους διακομιστές λόμπι"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About logging back in on startup"
-msgstr ""
+msgstr "Σχετικά με την επανασύνδεση κατά την εκκίνηση"
 
 #: src/content/pages/FoldersSection.tsx
 msgid "About looking for Zero-K"
@@ -11104,8 +11152,9 @@ msgid "About one piece's box"
 msgstr "Σχετικά με το κουτί ενός τμήματος"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About performance mode"
-msgstr ""
+msgstr "Σχετικά με τη λειτουργία επιδόσεων"
 
 #: src/content/pages/FoldersSection.tsx
 msgid "About portable folders"
@@ -11121,16 +11170,19 @@ msgid "About rapid repositories"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About reconnecting"
-msgstr ""
+msgstr "Σχετικά με την αυτόματη επανασύνδεση"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About reduce motion"
-msgstr ""
+msgstr "Σχετικά με τη μειωμένη κίνηση"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "About reloading the profile"
-msgstr ""
+msgstr "Σχετικά με την επαναφόρτωση του προφίλ"
 
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "About remembering folders"
@@ -11146,8 +11198,9 @@ msgid "About replay unit lists"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About resetting the database"
-msgstr ""
+msgstr "Σχετικά με την επαναφορά της βάσης δεδομένων"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -11160,8 +11213,9 @@ msgid "About round shapes"
 msgstr "Σχετικά με τα στρογγυλά σχήματα"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About run defaults"
-msgstr ""
+msgstr "Σχετικά με τις προεπιλογές εκτέλεσης"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "About saved copies"
@@ -11209,8 +11263,9 @@ msgid "About signing out"
 msgstr ""
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "About sounds"
-msgstr ""
+msgstr "Σχετικά με τους ήχους"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -11228,16 +11283,18 @@ msgid "About the colour texture"
 msgstr "Σχετικά με την υφή χρώματος"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the duration"
-msgstr ""
+msgstr "Σχετικά με τη διάρκεια"
 
 #: src/play/pages/EngineLogSection.tsx
 msgid "About the engine log"
 msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the frame rate"
-msgstr ""
+msgstr "Σχετικά με τον ρυθμό καρέ"
 
 #: src/hub/pages/components/HubAddressField.tsx
 msgid "About the hub address"
@@ -11248,16 +11305,19 @@ msgid "About the map tools"
 msgstr ""
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "About the master volume"
-msgstr ""
+msgstr "Σχετικά με την κύρια ένταση"
 
 #: src/sound/MusicSource.tsx
+#, fuzzy
 msgid "About the music source"
-msgstr ""
+msgstr "Σχετικά με την πηγή μουσικής"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "About the notification sound"
-msgstr ""
+msgstr "Σχετικά με τον ήχο ειδοποίησης"
 
 #: src/multiplayer/pages/OpenAnnihilationSettings.tsx
 msgid "About the Open Annihilation program"
@@ -11269,12 +11329,14 @@ msgid "About the pivot point"
 msgstr "Σχετικά με το σημείο περιστροφής"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the Python path"
-msgstr ""
+msgstr "Σχετικά με τη διαδρομή της Python"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the ramp"
-msgstr ""
+msgstr "Σχετικά με τη σταδιακή αύξηση"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -11282,8 +11344,9 @@ msgid "About the shading map"
 msgstr "Σχετικά με τον χάρτη σκίασης"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the startup splash"
-msgstr ""
+msgstr "Σχετικά με την οθόνη υποδοχής"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -11632,8 +11695,9 @@ msgstr "Προσθήκη"
 
 #. placeholder {0}: hub.name
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Add {0}"
-msgstr ""
+msgstr "Προσθήκη: {0}"
 
 #: src/multiplayer/pages/ChatPage.tsx
 #, fuzzy
@@ -11641,8 +11705,9 @@ msgid "Add {dmPeer} to friends"
 msgstr "Προσθήκη του {dmPeer} στους φίλους"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Add {name}"
-msgstr ""
+msgstr "Προσθήκη: {name}"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -11723,8 +11788,9 @@ msgid "Add a replay"
 msgstr ""
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add a skin"
-msgstr ""
+msgstr "Προσθήκη skin"
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -11874,8 +11940,9 @@ msgid "Add friend"
 msgstr "Προσθήκη φίλου"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add from a folder"
-msgstr ""
+msgstr "Προσθήκη από φάκελο"
 
 #: src/widgets/pages/AddWidgetDrawer.tsx
 msgid "Add from address"
@@ -11891,8 +11958,9 @@ msgid "Add from game"
 msgstr ""
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add from GitHub"
-msgstr ""
+msgstr "Προσθήκη από το GitHub"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Add heightmap"
@@ -11904,16 +11972,18 @@ msgid "Add it anyway"
 msgstr "Προσθήκη ούτως ή άλλως"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add it from its GitHub repo again to get it back."
-msgstr ""
+msgstr "Για να το πάρετε πίσω, προσθέστε το ξανά από το αποθετήριό του στο GitHub."
 
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Add item"
 msgstr ""
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Add its zip file again to get it back."
-msgstr ""
+msgstr "Για να το πάρετε πίσω, προσθέστε ξανά το αρχείο zip του."
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 msgid "Add line"
@@ -12177,8 +12247,9 @@ msgstr "Προστίθεται στο leadLimit, πολλαπλασιασμέν�
 
 #: src/skins/ShowSkinOnHub.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
+#, fuzzy
 msgid "Added to the Coilbox hub."
-msgstr ""
+msgstr "Προστέθηκε στο hub του Coilbox."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -12195,8 +12266,9 @@ msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Adding"
-msgstr ""
+msgstr "Προσθήκη"
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -12660,8 +12732,9 @@ msgid "Allies on one side each have their own figures. Only players who share co
 msgstr "Οι σύμμαχοι στην ίδια πλευρά έχουν ο καθένας δικούς του αριθμούς. Μόνο οι παίκτες που μοιράζονται τον έλεγχο ενός στρατού έχουν τους ίδιους αριθμούς."
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Allow"
-msgstr ""
+msgstr "Να επιτρέπεται"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -12669,8 +12742,9 @@ msgid "Allow {name} again"
 msgstr "Να επιτραπεί ξανά το {name}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Allow and add"
-msgstr ""
+msgstr "Αποδοχή και προσθήκη"
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
@@ -12698,8 +12772,9 @@ msgid "allowed"
 msgstr "επιτρέπεται"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Allowed"
-msgstr ""
+msgstr "Επιτρέπεται"
 
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/multiplayer/battle/MemberRow.tsx
@@ -14175,13 +14250,15 @@ msgstr "Αυτόματη σύνδεση σε κανάλια"
 
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Auto-update"
-msgstr ""
+msgstr "Αυτόματη ενημέρωση"
 
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Auto-update {name}"
-msgstr ""
+msgstr "Αυτόματη ενημέρωση: {name}"
 
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
@@ -15100,8 +15177,9 @@ msgid "bench"
 msgstr "bench"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Bench"
-msgstr ""
+msgstr "Bench"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -15131,8 +15209,9 @@ msgstr "Καλύτερη προσπάθεια κατά όνομα — μια λ�
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
+#, fuzzy
 msgid "Beta"
-msgstr ""
+msgstr "Beta"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -16307,8 +16386,9 @@ msgstr "από {author}"
 #: src/skins/HubSkinDrawer.tsx
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/HubWidgetListing.tsx
+#, fuzzy
 msgid "By {author}"
-msgstr ""
+msgstr "Από: {author}"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -16321,8 +16401,9 @@ msgid "By {authors}"
 msgstr "Από {authors}"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "By {by}"
-msgstr ""
+msgstr "Από: {by}"
 
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
@@ -17093,8 +17174,9 @@ msgid "Change what a game's units cost, carry and can do."
 msgstr "Αλλάξτε τι κοστίζουν, τι φέρουν και τι μπορούν να κάνουν οι μονάδες ενός παιχνιδιού."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Change which servers Coilbox uses"
-msgstr ""
+msgstr "Να αλλάξει ποιους διακομιστές χρησιμοποιεί το Coilbox"
 
 #: src/content/compatReport.ts
 #: src/play/pages/components/GameOptionsPanel.tsx
@@ -17159,8 +17241,9 @@ msgid "Changes"
 msgstr "Αλλαγές"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Changes colours and layout"
-msgstr ""
+msgstr "Αλλάζει χρώματα και διάταξη"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -17321,8 +17404,9 @@ msgid "Cheapest"
 msgstr "Φθηνότερο"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Check"
-msgstr ""
+msgstr "Έλεγχος"
 
 #: src/account/pages/SettingsSection.tsx
 #, fuzzy
@@ -17330,8 +17414,9 @@ msgid "Check {address} for the verification code."
 msgstr "Ελέγξτε το {address} για τον κωδικό επαλήθευσης."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Check again"
-msgstr ""
+msgstr "Νέος έλεγχος"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
@@ -17346,12 +17431,14 @@ msgstr "Έλεγχος φόρτωσης"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Check now"
-msgstr ""
+msgstr "Έλεγχος τώρα"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Check profile"
-msgstr ""
+msgstr "Έλεγχος προφίλ"
 
 #: src/multiplayer/battle/useBattleLaunch.ts
 #, fuzzy
@@ -17517,8 +17604,9 @@ msgid "Checks its muzzle every frame"
 msgstr "Ελέγχει την κάννη του σε κάθε καρέ"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Checks the profile, content folders and bundled content, and lists anything a player would trip over. Mistakes that fail quietly, such as a hidden id that matches nothing, only show up here."
-msgstr ""
+msgstr "Ελέγχει το προφίλ, τους φακέλους περιεχομένου και το ενσωματωμένο περιεχόμενο, και εμφανίζει ό,τι θα δυσκόλευε έναν παίκτη. Λάθη που δεν φαίνονται αλλού, όπως ένα κρυφό id που δεν αντιστοιχεί σε τίποτα, εμφανίζονται μόνο εδώ."
 
 #: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
@@ -17892,12 +17980,14 @@ msgid "Cities (roads across generated land)"
 msgstr "Πόλεις (δρόμοι σε παραγόμενη ξηρά)"
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
+#, fuzzy
 msgid "Claim my hub player page"
-msgstr ""
+msgstr "Διεκδίκηση της σελίδας παίκτη μου στο hub"
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
+#, fuzzy
 msgid "Claimed. This is your hub page."
-msgstr ""
+msgstr "Η σελίδα διεκδικήθηκε. Αυτή είναι η σελίδα σας στο hub."
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Clans, then skill"
@@ -18182,8 +18272,9 @@ msgid "Click the second point"
 msgstr "Κάντε κλικ στο δεύτερο σημείο"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Click the splash or press Escape to close it early."
-msgstr ""
+msgstr "Κάντε κλικ στην οθόνη υποδοχής ή πατήστε Escape για να κλείσει νωρίτερα."
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
@@ -18365,8 +18456,9 @@ msgid "Close the match result"
 msgstr "Κλείσιμο του αποτελέσματος αγώνα"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Close the open panel, then open this link again."
-msgstr ""
+msgstr "Κλείστε το ανοιχτό πλαίσιο και μετά ανοίξτε ξανά αυτόν τον σύνδεσμο."
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -18464,8 +18556,9 @@ msgid "Code"
 msgstr "Κώδικας"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Code libraries"
-msgstr ""
+msgstr "Βιβλιοθήκες κώδικα"
 
 #: src/deeplink/pages/ImportSection.tsx
 msgid "Code, link or file"
@@ -18602,8 +18695,9 @@ msgid "Coilbox compound part"
 msgstr "Σύνθετο εξάρτημα Coilbox"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Coilbox connects to any TASServer-compatible lobby, including one you run yourself. lobby.recoilengine.org runs uberserver, which has a full deployment guide using Docker and MariaDB. Add yours as a custom server once it is running."
-msgstr ""
+msgstr "Το Coilbox συνδέεται σε κάθε λόμπι συμβατό με TASServer, ακόμη και σε ένα που λειτουργείτε εσείς. Το lobby.recoilengine.org χρησιμοποιεί το uberserver, που έχει πλήρη οδηγό εγκατάστασης με Docker και MariaDB. Μόλις λειτουργήσει ο δικός σας, προσθέστε τον ως προσαρμοσμένο διακομιστή."
 
 #: src/multiplayer/battle/compatBattle.ts
 #, fuzzy
@@ -19039,8 +19133,9 @@ msgstr "Coilbox Hub"
 
 #: src/skins/SkinInstallDrawer.tsx
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Coilbox ignores these settings in skin.json:"
-msgstr ""
+msgstr "Το Coilbox αγνοεί αυτές τις ρυθμίσεις του skin.json:"
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
@@ -19166,8 +19261,9 @@ msgid "Coilbox scenario"
 msgstr "Σενάριο Coilbox"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Coilbox stops reading its folder and leaves the files there. Add the folder again to get it back."
-msgstr ""
+msgstr "Το Coilbox σταματά να διαβάζει τον φάκελό του και αφήνει τα αρχεία εκεί. Για να το πάρετε πίσω, προσθέστε ξανά τον φάκελο."
 
 #: src/lego/generatorStyles.ts
 #, fuzzy
@@ -19202,16 +19298,19 @@ msgid "Coilbox widgets"
 msgstr "Widgets του Coilbox"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "Coilbox will not apply it. Fix the folder under .coilbox/skins/."
-msgstr ""
+msgstr "Το Coilbox δεν θα το εφαρμόσει. Διορθώστε τον φάκελο μέσα στο .coilbox/skins/."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Coilbox will not install this skin"
-msgstr ""
+msgstr "Το Coilbox δεν θα εγκαταστήσει αυτό το skin"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Coilbox will reload without it."
-msgstr ""
+msgstr "Το Coilbox θα φορτωθεί ξανά χωρίς αυτό."
 
 #: src/multiplayer/battles/SaveSearchPopover.tsx
 #, fuzzy
@@ -20809,8 +20908,9 @@ msgid "Could not reach the hub at {host}. Check your connection."
 msgstr "Δεν ήταν δυνατή η επικοινωνία με το hub στο {host}. Ελέγξτε τη σύνδεσή σας."
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "Could not reach the hub. Try again in a moment."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η επικοινωνία με το hub. Δοκιμάστε ξανά σε λίγο."
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -21573,8 +21673,9 @@ msgid "crystal"
 msgstr ""
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "css is {shown}, which is not a .css file."
-msgstr ""
+msgstr "Το css είναι {shown}, που δεν είναι αρχείο .css."
 
 #: src/content/pages/components/CommandRateExportButton.tsx
 #: src/content/pages/components/MatchStatsExportButton.tsx
@@ -21846,12 +21947,14 @@ msgid "Data table"
 msgstr "Πίνακας δεδομένων"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Database"
-msgstr ""
+msgstr "Βάση δεδομένων"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Database name"
-msgstr ""
+msgstr "Όνομα βάσης δεδομένων"
 
 #: src/multiplayer/battles/OaPorts.tsx
 #, fuzzy
@@ -22068,8 +22171,9 @@ msgid "default options"
 msgstr "προεπιλεγμένες επιλογές"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "Default skin: {name}"
-msgstr ""
+msgstr "Προεπιλεγμένο skin: {name}"
 
 #: src/play/pages/components/GameOptionsPanel.tsx
 #, fuzzy
@@ -22744,8 +22848,9 @@ msgid "Desert"
 msgstr "Έρημος"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Desktop"
-msgstr ""
+msgstr "Επιφάνεια εργασίας"
 
 #: src/content/pages/components/ReplayStartUnitLayer.tsx
 #, fuzzy
@@ -23023,8 +23128,9 @@ msgid "Disconnected: {error}"
 msgstr "Αποσυνδεδεμένο: {error}"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Discover servers"
-msgstr ""
+msgstr "Ανακάλυψη διακομιστών"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -23327,8 +23433,9 @@ msgid "Download an import"
 msgstr "Λήψη εισαγωγής"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "Download and data folders are writable"
-msgstr ""
+msgstr "Οι φάκελοι λήψεων και δεδομένων είναι εγγράψιμοι"
 
 #: src/home/continue.ts
 #, fuzzy
@@ -23377,8 +23484,9 @@ msgid "Download failed: {reason}"
 msgstr "Η λήψη απέτυχε: {reason}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "Download folder not checked, as this is not a portable install"
-msgstr ""
+msgstr "Ο φάκελος λήψεων δεν ελέγχθηκε, επειδή αυτή δεν είναι φορητή εγκατάσταση"
 
 #: src/content/pages/components/MissingContentNotice.tsx
 #: src/scenario/useScenarioPlay.tsx
@@ -23774,8 +23882,9 @@ msgid "Drawn while cloaked and standing still."
 msgstr "Καταναλώνεται όσο είναι αόρατη και ακίνητη."
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Draws 3D views at a lower resolution with fewer particles, for laptops and older graphics cards."
-msgstr ""
+msgstr "Σχεδιάζει τις προβολές 3D σε χαμηλότερη ανάλυση και με λιγότερα σωματίδια, για φορητούς υπολογιστές και παλιότερες κάρτες γραφικών."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -23807,8 +23916,9 @@ msgid "Drive a scenario against a lobby server (load) or launch one locally and 
 msgstr "Εκτελέστε ένα σενάριο εναντίον διακομιστή λόμπι (load) ή ξεκινήστε ένα τοπικά και μετρήστε την απόδοσή του (bench)."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Driver"
-msgstr ""
+msgstr "Πρόγραμμα οδήγησης"
 
 #: src/lego/scriptPlayback.ts
 #, fuzzy
@@ -23870,8 +23980,9 @@ msgid "Drops a point on a team's map, labelled if you give it text."
 msgstr "Τοποθετεί ένα σημείο στον χάρτη μιας ομάδας, με ετικέτα αν δώσετε κείμενο."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Drops and recreates the database. The register-storm scenario needs this, and it keeps A/B runs comparable."
-msgstr ""
+msgstr "Διαγράφει και δημιουργεί ξανά τη βάση δεδομένων. Το σενάριο register-storm το χρειάζεται, και κρατά συγκρίσιμες τις εκτελέσεις A/B."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -24864,8 +24975,9 @@ msgid "Enter a command id."
 msgstr "Εισαγάγετε id εντολής."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Enter a port from 1 to 65535."
-msgstr ""
+msgstr "Εισαγάγετε μια θύρα από 1 έως 65535."
 
 #: src/direct/room.ts
 #, fuzzy
@@ -25240,8 +25352,9 @@ msgid "Everyone"
 msgstr "Όλοι"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Everyone else sees you as away once you stop using Coilbox for the time below. Using Coilbox again clears it. Away you set by hand stays until you clear it."
-msgstr ""
+msgstr "Οι άλλοι σας βλέπουν ως απόντα μόλις σταματήσετε να χρησιμοποιείτε το Coilbox για το παρακάτω διάστημα. Παύει μόλις το χρησιμοποιήσετε ξανά. Η απουσία που ορίζετε εσείς μένει μέχρι να την αφαιρέσετε."
 
 #: src/multiplayer/battles/zerokBattle.ts
 #, fuzzy
@@ -25675,8 +25788,9 @@ msgid "Extractor radius"
 msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "F11 and the button in the top bar also switch it."
-msgstr ""
+msgstr "Εναλλάσσεται επίσης με το F11 και με το κουμπί στην πάνω γραμμή."
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -27199,8 +27313,9 @@ msgid "from"
 msgstr "από"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "From"
-msgstr ""
+msgstr "Προέλευση"
 
 #: src/blueprint/library.ts
 #, fuzzy
@@ -27403,8 +27518,9 @@ msgid "From the setup pack {title}"
 msgstr "Από το πακέτο ρύθμισης {title}"
 
 #: src/sound/MusicSource.tsx
+#, fuzzy
 msgid "From the skin"
-msgstr ""
+msgstr "Από το skin"
 
 #: src/lego/connectors.ts
 #, fuzzy
@@ -27900,8 +28016,9 @@ msgid "games or maps"
 msgstr "παιχνίδια ή χάρτες"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Games: {games}"
-msgstr ""
+msgstr "Παιχνίδια: {games}"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "Gap"
@@ -28040,8 +28157,9 @@ msgid "Get a skin from GitHub"
 msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
+#, fuzzy
 msgid "Get from GitHub"
-msgstr ""
+msgstr "Λήψη από το GitHub"
 
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #, fuzzy
@@ -28094,16 +28212,19 @@ msgid "Getting started"
 msgstr "Τα πρώτα βήματα"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "GitHub gave no checksum for this file, so the download was not checked."
-msgstr ""
+msgstr "Το GitHub δεν έδωσε άθροισμα ελέγχου για αυτό το αρχείο, οπότε η λήψη δεν ελέγχθηκε."
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "GitHub repo"
-msgstr ""
+msgstr "Αποθετήριο GitHub"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "GitHub repo, as owner/name"
-msgstr ""
+msgstr "Αποθετήριο GitHub, ως κάτοχος/όνομα"
 
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
@@ -28117,8 +28238,9 @@ msgid "Give {unitName} its own copy"
 msgstr "Δώστε στη μονάδα {unitName} δικό της αντίγραφο"
 
 #: src/skins/github.ts
+#, fuzzy
 msgid "Give a GitHub repo as owner/name, or as its address on github.com."
-msgstr ""
+msgstr "Δώστε ένα αποθετήριο GitHub ως κάτοχος/όνομα, ή τη διεύθυνσή του στο github.com."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
@@ -28224,8 +28346,9 @@ msgid "glTF Binary"
 msgstr "glTF Binary"
 
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "Go back"
-msgstr ""
+msgstr "Επιστροφή"
 
 #: src/multiplayer/pages/ChatPage.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -29325,8 +29448,9 @@ msgid "home: ignoring `art`, expected an object, got {got}"
 msgstr "home: αγνοείται το `art`, αναμενόταν αντικείμενο, βρέθηκε {got}"
 
 #: src/home/background.ts
+#, fuzzy
 msgid "home: ignoring `background`, expected a file in the skin or false, got {got}"
-msgstr ""
+msgstr "home: το `background` αγνοείται, αναμενόταν αρχείο του skin ή false, δόθηκε {got}"
 
 #: src/home/background.ts
 #, fuzzy
@@ -29334,8 +29458,9 @@ msgid "home: ignoring `background`, expected an @.coilbox file reference or fals
 msgstr "home: αγνοείται το `background`, αναμενόταν αναφορά αρχείου @.coilbox ή false, βρέθηκε {got}"
 
 #: src/home/config.ts
+#, fuzzy
 msgid "home: ignoring `height` on a `panel` entry, expected a positive number, got {got}"
-msgstr ""
+msgstr "home: το `height` σε καταχώριση `panel` αγνοείται, αναμενόταν θετικός αριθμός, δόθηκε {got}"
 
 #: src/home/config.ts
 #, fuzzy
@@ -29368,8 +29493,9 @@ msgid "home: ignoring a zone entry with no `zone` name or `html`: {got}"
 msgstr "home: αγνοείται καταχώριση ζώνης χωρίς όνομα `zone` ή `html`: {got}"
 
 #: src/home/profileArt.ts
+#, fuzzy
 msgid "home: ignoring art for {tool}, expected a file in the skin or false, got {got}"
-msgstr ""
+msgstr "home: η εικόνα για το {tool} αγνοείται, αναμενόταν αρχείο του skin ή false, δόθηκε {got}"
 
 #: src/home/profileArt.ts
 #, fuzzy
@@ -29652,12 +29778,14 @@ msgid "How long a match runs"
 msgstr "Πόσο διαρκεί ένας αγώνας"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "How long it takes to open every connection, such as 10s."
-msgstr ""
+msgstr "Πόση ώρα χρειάζεται για να ανοίξουν όλες οι συνδέσεις, όπως 10s."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "How long the run lasts. A number and a unit, such as 30s, 2m or 1m30s."
-msgstr ""
+msgstr "Πόσο διαρκεί η εκτέλεση. Ένας αριθμός και μια μονάδα, όπως 30s, 2m ή 1m30s."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -29865,8 +29993,9 @@ msgstr "Πλήμνη στα άκρα"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
+#, fuzzy
 msgid "Hub page"
-msgstr ""
+msgstr "Σελίδα στο hub"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -30013,8 +30142,9 @@ msgid "If the hub cannot be reached, Coilbox keeps trying for a week. Turning th
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "If the server drops the connection, Coilbox logs back in and rejoins your channels and last battle."
-msgstr ""
+msgstr "Αν ο διακομιστής διακόψει τη σύνδεση, το Coilbox συνδέεται ξανά και επιστρέφει στα κανάλια σας και στην τελευταία σας μάχη."
 
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
@@ -30524,8 +30654,9 @@ msgid "In this scenario"
 msgstr "Σε αυτό το σενάριο"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "In use"
-msgstr ""
+msgstr "Σε χρήση"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -30730,8 +30861,9 @@ msgid "Install or bundle an engine — the game can't launch without one. {scann
 msgstr "Εγκαταστήστε ή συμπεριλάβετε μια μηχανή — το παιχνίδι δεν μπορεί να ξεκινήσει χωρίς αυτήν. {scanned}"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Install skin"
-msgstr ""
+msgstr "Εγκατάσταση skin"
 
 #: src/downloads/installArchive.ts
 #, fuzzy
@@ -30827,16 +30959,19 @@ msgid "Installed, and its licence notice is missing or out of date"
 msgstr "Εγκαταστάθηκε, και η ειδοποίηση άδειας χρήσης λείπει ή είναι ξεπερασμένη"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Installed."
-msgstr ""
+msgstr "Εγκαταστάθηκε."
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Installed. Restart to apply the new profile."
-msgstr ""
+msgstr "Εγκαταστάθηκε. Κάντε επανεκκίνηση για να εφαρμοστεί το νέο προφίλ."
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Installed. Restart to apply."
-msgstr ""
+msgstr "Εγκαταστάθηκε. Κάντε επανεκκίνηση για να εφαρμοστεί."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -31934,8 +32069,9 @@ msgid "Key moments"
 msgstr ""
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Key names, command and game numbers, default values, field descriptions and changelog lines, read from the engine's source."
-msgstr ""
+msgstr "Ονόματα πλήκτρων, αριθμοί εντολών και παιχνιδιού, προεπιλεγμένες τιμές, περιγραφές πεδίων και γραμμές του ιστορικού αλλαγών, που διαβάστηκαν από τον πηγαίο κώδικα της μηχανής."
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -32351,8 +32487,9 @@ msgid "Latest release"
 msgstr ""
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Latest release {releaseName}"
-msgstr ""
+msgstr "Τελευταία έκδοση: {releaseName}"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -32569,8 +32706,9 @@ msgid "Leave the measure tool ({measureKey})"
 msgstr "Έξοδος από το εργαλείο μέτρησης ({measureKey})"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Leave this empty to use venv/bin/python3 in the uberserver folder."
-msgstr ""
+msgstr "Αφήστε το κενό για να χρησιμοποιηθεί το venv/bin/python3 στον φάκελο του uberserver."
 
 #: src/hub/pages/components/AssetUploadControl.tsx
 #, fuzzy
@@ -32867,8 +33005,9 @@ msgstr "Το libwebp απέρριψε την εικόνα."
 
 #: src/skins/SkinInstallDrawer.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
+#, fuzzy
 msgid "Licence"
-msgstr ""
+msgstr "Άδεια χρήσης"
 
 #. placeholder {0}: licences.join(", ")
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -33160,8 +33299,9 @@ msgid "Loaded {loadedName}, with parts missing"
 msgstr "Φορτώθηκε το {loadedName}, με εξαρτήματα που λείπουν"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Loaded from"
-msgstr ""
+msgstr "Φορτώθηκε από"
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -33472,8 +33612,9 @@ msgid "Log"
 msgstr "Καταγραφή"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Log back in on startup"
-msgstr ""
+msgstr "Επανασύνδεση κατά την εκκίνηση"
 
 #: src/play/pages/EngineLogSection.tsx
 msgid "Log file"
@@ -34265,8 +34406,9 @@ msgid "Map seed"
 msgstr "Seed χάρτη"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Map service URL"
-msgstr ""
+msgstr "URL υπηρεσίας χαρτών"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/mapconv/pages/CompilePage.tsx
@@ -34504,8 +34646,9 @@ msgid "Mass"
 msgstr "Μάζα"
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "Master"
-msgstr ""
+msgstr "Κύρια"
 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
@@ -35549,8 +35692,9 @@ msgid "More about this"
 msgstr "Περισσότερα για αυτό"
 
 #: src/components/MoreOptions.tsx
+#, fuzzy
 msgid "More options"
-msgstr ""
+msgstr "Περισσότερες επιλογές"
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -35608,8 +35752,9 @@ msgid "Most resources produced"
 msgstr ""
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Motion and effects"
-msgstr ""
+msgstr "Κίνηση και εφέ"
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -36115,8 +36260,9 @@ msgid "My server"
 msgstr "Ο διακομιστής μου"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "mysql program"
-msgstr ""
+msgstr "Πρόγραμμα mysql"
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #: src/campaign/pages/components/CampaignCast.tsx
@@ -36711,8 +36857,9 @@ msgid "Never removed by exploding"
 msgstr "Δεν αφαιρείται ποτέ με έκρηξη"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "New"
-msgstr ""
+msgstr "Νέο"
 
 #: src/multiplayer/admin/StaffSection.tsx
 #, fuzzy
@@ -37872,8 +38019,9 @@ msgid "No leftover dialogue clips - nothing to reclaim."
 msgstr "Δεν έχουν μείνει αποσπάσματα ατακών — τίποτα για αποδέσμευση."
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "No licence given"
-msgstr ""
+msgstr "Δεν δόθηκε άδεια χρήσης"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -38692,8 +38840,9 @@ msgid "No server would say what your public address is."
 msgstr "Κανένας διακομιστής δεν είπε ποια είναι η δημόσια διεύθυνσή σας."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "No servers."
-msgstr ""
+msgstr "Κανένας διακομιστής."
 
 #: src/content/pages/components/ReplaySetPicker.tsx
 #, fuzzy
@@ -39385,12 +39534,14 @@ msgid "not a Spring root"
 msgstr "δεν είναι ριζικός φάκελος Spring"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Not allowed"
-msgstr ""
+msgstr "Δεν επιτρέπεται"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Not allowed. Turn on notifications for this app in your system settings."
-msgstr ""
+msgstr "Δεν επιτρέπεται. Ενεργοποιήστε τις ειδοποιήσεις για αυτή την εφαρμογή στις ρυθμίσεις του συστήματός σας."
 
 #: src/lego/scriptMarks.ts
 #, fuzzy
@@ -40013,8 +40164,9 @@ msgstr "Τίποτα εδώ δεν είναι ακόμη εντός προϋπο
 
 #. placeholder {0}: query.trim()
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Nothing here matches “{0}”."
-msgstr ""
+msgstr "Τίποτα εδώ δεν ταιριάζει με «{0}»."
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -40432,8 +40584,9 @@ msgid "nothing, the weapon stays in the library"
 msgstr "τίποτα, το όπλο μένει στη βιβλιοθήκη"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Nothing, this is standard Coilbox"
-msgstr ""
+msgstr "Κανένα προφίλ, αυτό είναι το τυπικό Coilbox"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Nothing."
@@ -40832,8 +40985,9 @@ msgid "On this network"
 msgstr "Σε αυτό το δίκτυο"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "On trial"
-msgstr ""
+msgstr "Σε δοκιμή"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -41014,8 +41168,9 @@ msgid "Only another admin, or a direct change to the database, can give it back.
 msgstr "Μόνο άλλος διαχειριστής ή άμεση αλλαγή στη βάση δεδομένων μπορεί να το επαναφέρει."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Only bench mode uses these. It starts an uberserver checkout on this machine and can reset its database before each run. It needs the checkout, a Python virtual environment and a MySQL server you can reach."
-msgstr ""
+msgstr "Μόνο η λειτουργία bench τα χρησιμοποιεί. Ξεκινά ένα checkout του uberserver σε αυτόν τον υπολογιστή και μπορεί να επαναφέρει τη βάση δεδομένων του πριν από κάθε εκτέλεση. Χρειάζεται το checkout, ένα εικονικό περιβάλλον Python και έναν διακομιστή MySQL στον οποίο έχετε πρόσβαση."
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
@@ -41195,8 +41350,9 @@ msgstr "Άνοιγμα .cob…"
 
 #. placeholder {0}: hub.name
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Open {0} on the hub"
-msgstr ""
+msgstr "Άνοιγμα στο hub: {0}"
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy
@@ -41501,8 +41657,9 @@ msgstr "Ανοιχτή θέση"
 #: src/general/index.ts
 #: src/general/pages/AboutCoilbox.tsx
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Open source licences"
-msgstr ""
+msgstr "Άδειες ανοιχτού κώδικα"
 
 #: src/content/pages/StorageSection.tsx
 msgid "Open the {name} folder"
@@ -41591,8 +41748,9 @@ msgid "Open the original replay"
 msgstr "Άνοιγμα της αρχικής επανάληψης"
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
+#, fuzzy
 msgid "Open the page and its privacy settings"
-msgstr ""
+msgstr "Άνοιγμα της σελίδας και των ρυθμίσεων απορρήτου της"
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy
@@ -43085,8 +43243,9 @@ msgid "Pictures show orders given from {from} to {to}."
 msgstr "Οι εικόνες δείχνουν εντολές που δόθηκαν από {from} έως {to}."
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Pictures, models, sounds and data"
-msgstr ""
+msgstr "Εικόνες, μοντέλα, ήχοι και δεδομένα"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
@@ -43789,8 +43948,9 @@ msgid "Plays original game"
 msgstr "Παίζει το αρχικό παιχνίδι"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Plays sound"
-msgstr ""
+msgstr "Παίζει ήχο"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Playthroughs"
@@ -44264,8 +44424,9 @@ msgid "Produced whether or not the unit is switched on."
 msgstr "Παράγεται είτε η μονάδα είναι ενεργή είτε όχι."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Profile"
-msgstr ""
+msgstr "Προφίλ"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -44293,8 +44454,9 @@ msgid "Program, read only"
 msgstr "Πρόγραμμα, μόνο για ανάγνωση"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Programs"
-msgstr ""
+msgstr "Προγράμματα"
 
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
@@ -45028,8 +45190,9 @@ msgid "Raw text"
 msgstr "Ακατέργαστο κείμενο"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Re-reads .coilbox/profile.json and applies it to this window, so editing a profile does not need a restart. You stay on this page, but anything in progress elsewhere resets."
-msgstr ""
+msgstr "Διαβάζει ξανά το .coilbox/profile.json και το εφαρμόζει σε αυτό το παράθυρο, οπότε η επεξεργασία ενός προφίλ δεν χρειάζεται επανεκκίνηση. Μένετε σε αυτή τη σελίδα, αλλά ό,τι βρίσκεται σε εξέλιξη αλλού μηδενίζεται."
 
 #: src/animation/pages/CobPage.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -45048,8 +45211,9 @@ msgid "Re-verify"
 msgstr "Νέα επαλήθευση"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Reach the internet"
-msgstr ""
+msgstr "Να συνδεθεί στο διαδίκτυο"
 
 #. placeholder {0}: progress.done
 #. placeholder {1}: progress.total
@@ -45184,12 +45348,14 @@ msgid "Read with a capital M as an alternate spelling of heightmod. Its default 
 msgstr "Διαβάζεται με κεφαλαίο M ως εναλλακτική γραφή του heightmod. Η προεπιλογή του εξαρτάται από το αν το όπλο είναι βαλλιστικό (0.8) ή κατευθυνόμενο (1.0)."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Read your files"
-msgstr ""
+msgstr "Να διαβάσει τα αρχεία σας"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Read your logins"
-msgstr ""
+msgstr "Να διαβάσει τα στοιχεία σύνδεσής σας"
 
 #: src/multiplayer/battle/BattleOptionsDrawer.tsx
 #, fuzzy
@@ -45452,8 +45618,9 @@ msgid "Reading the heightmap…"
 msgstr ""
 
 #: src/skins/HubSkinDrawer.tsx
+#, fuzzy
 msgid "Reading the hub's listing."
-msgstr ""
+msgstr "Ανάγνωση της καταχώρισης στο hub."
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "Reading the image"
@@ -46236,8 +46403,9 @@ msgid "Reload"
 msgstr "Επαναγέμιση"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Reload {name}"
-msgstr ""
+msgstr "Επαναφόρτωση: {name}"
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -46590,8 +46758,9 @@ msgid "Remove skeleton"
 msgstr "Αφαίρεση σκελετού"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Remove skin"
-msgstr ""
+msgstr "Αφαίρεση skin"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -47359,8 +47528,9 @@ msgid "Reset the armour class to {inherited}, the game's own"
 msgstr "Επαναφορά της κατηγορίας θωράκισης σε {inherited}, αυτή του παιχνιδιού"
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Reset the database before each run"
-msgstr ""
+msgstr "Επαναφορά της βάσης δεδομένων πριν από κάθε εκτέλεση"
 
 #: src/components/ViewControls.tsx
 #: src/lego/pages/components/AxisCompass.tsx
@@ -47501,8 +47671,9 @@ msgid "Rest & repair"
 msgstr "Ανάπαυση και επισκευή"
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Restart"
-msgstr ""
+msgstr "Επανεκκίνηση"
 
 #: src/campaign/pages/components/VoiceoverPlayer.tsx
 msgid "Restart {label}"
@@ -47589,8 +47760,9 @@ msgid "restrictions"
 msgstr ""
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Restyles Coilbox with its own CSS"
-msgstr ""
+msgstr "Αλλάζει το στυλ του Coilbox με δικό του CSS"
 
 #: src/content/pages/components/MapRecords.tsx
 #: src/content/pages/components/MatchStatsSection.tsx
@@ -47608,8 +47780,9 @@ msgid "Result detected from the replay."
 msgstr "Το αποτέλεσμα εντοπίστηκε από την επανάληψη."
 
 #: src/profile/HealthChecklist.tsx
+#, fuzzy
 msgid "Results"
-msgstr ""
+msgstr "Αποτελέσματα"
 
 #: src/home/continue.ts
 #: src/lego/pages/components/AnimationPanel.tsx
@@ -48226,8 +48399,9 @@ msgid "Runs from before records were kept per game, or with no game recorded. Wh
 msgstr "Πορείες από πριν αρχίσει η καταγραφή ανά παιχνίδι ή χωρίς καταγεγραμμένο παιχνίδι. Ό,τι ξεκλείδωσαν προσφέρεται σε κάθε παιχνίδι."
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Runs scripts in panels"
-msgstr ""
+msgstr "Εκτελεί scripts σε πάνελ"
 
 #: src/lego/index.ts
 #, fuzzy
@@ -48629,8 +48803,9 @@ msgid "Saved from the ground in game with the coilbox widget."
 msgstr "Αποθηκεύτηκε από το έδαφος μέσα στο παιχνίδι με το widget του coilbox."
 
 #: src/home/continue.ts
+#, fuzzy
 msgid "Saved game"
-msgstr ""
+msgstr "Αποθηκευμένο παιχνίδι"
 
 #: src/play/pages/components/saves/SaveShelf.tsx
 msgid "Saved games"
@@ -48657,8 +48832,9 @@ msgid "Saved in game with the coilbox widget."
 msgstr "Αποθηκεύτηκε μέσα στο παιχνίδι με το widget του coilbox."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Saved in keychain"
-msgstr ""
+msgstr "Αποθηκευμένος στην κλειδοθήκη"
 
 #: src/lobby-servers/AddAccountForm.tsx
 #, fuzzy
@@ -48808,12 +48984,14 @@ msgid "Scale the selection"
 msgstr "Αλλαγή κλίμακας της επιλογής"
 
 #: src/sound/SoundSettings.tsx
+#, fuzzy
 msgid "Scales every sound Coilbox makes. Audio played by a campaign briefing or a profile page has its own controls and is not affected. Muting keeps your volume setting."
-msgstr ""
+msgstr "Ρυθμίζει κάθε ήχο που κάνει το Coilbox. Ο ήχος που παίζει μια ενημέρωση αποστολής ή μια σελίδα προφίλ έχει δικά του χειριστήρια και δεν επηρεάζεται. Η σίγαση διατηρεί τη ρύθμιση της έντασης."
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Scales text, spacing and the 3D views. Cmd or Ctrl with plus or minus changes it, and with zero sets it back to 100%."
-msgstr ""
+msgstr "Αλλάζει το μέγεθος του κειμένου, των αποστάσεων και των προβολών 3D. Αλλάζει με Cmd ή Ctrl και συν ή πλην, και με το μηδέν επιστρέφει στο 100%."
 
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -49245,12 +49423,14 @@ msgid "Search image files…"
 msgstr "Αναζήτηση αρχείων εικόνας…"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Search licences"
-msgstr ""
+msgstr "Αναζήτηση αδειών"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Search licences…"
-msgstr ""
+msgstr "Αναζήτηση αδειών…"
 
 #: src/content/pages/MapsPage.tsx
 #: src/mapconv/pages/components/TaImport.tsx
@@ -50291,8 +50471,9 @@ msgid "Set a download folder in <0>Content folders</0> to install maps."
 msgstr "Ορίστε φάκελο λήψεων στους <0>Φακέλους περιεχομένου</0> για εγκατάσταση χαρτών."
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install updates."
-msgstr ""
+msgstr "Ορίστε έναν φάκελο λήψεων στους <0>Φακέλους περιεχομένου</0> για να εγκαθιστάτε ενημερώσεις."
 
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #, fuzzy
@@ -50585,8 +50766,9 @@ msgid "Setup packs"
 msgstr "Πακέτα ρύθμισης"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Setup wizard"
-msgstr ""
+msgstr "Οδηγός ρύθμισης"
 
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
@@ -51071,8 +51253,9 @@ msgid "Show all of {sideName} on the chart"
 msgstr "Εμφάνιση όλης της φατρίας {sideName} στο γράφημα"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Show all of Coilbox"
-msgstr ""
+msgstr "Εμφάνιση όλου του Coilbox"
 
 #: src/scenario/pages/ScenarioBuilderPage.tsx
 #, fuzzy
@@ -51183,8 +51366,9 @@ msgid "Show nano spray"
 msgstr "Εμφάνιση νανοψεκασμού"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Show notifications"
-msgstr ""
+msgstr "Εμφάνιση ειδοποιήσεων"
 
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/MapDetailPage.tsx
@@ -51205,12 +51389,14 @@ msgid "Show on the chart"
 msgstr "Εμφάνιση στο γράφημα"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Show on the hub"
-msgstr ""
+msgstr "Εμφάνιση στο hub"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Show on the hub: {name}"
-msgstr ""
+msgstr "Εμφάνιση στο hub: {name}"
 
 #: src/hub/pages/BrowsePage.tsx
 #, fuzzy
@@ -51816,44 +52002,54 @@ msgid "Skill"
 msgstr "Ικανότητα"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Skin"
-msgstr ""
+msgstr "Skin"
 
 #: src/skins/HubSkinDrawer.tsx
+#, fuzzy
 msgid "Skin on the hub"
-msgstr ""
+msgstr "Skin στο hub"
 
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "Skin on trial"
-msgstr ""
+msgstr "Skin σε δοκιμή"
 
 #: src/skins/SkinPanel.tsx
+#, fuzzy
 msgid "Skin panel"
-msgstr ""
+msgstr "Πάνελ του skin"
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "skin.json has no name."
-msgstr ""
+msgstr "Το skin.json δεν έχει όνομα."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "skin.json has version {shown}. This Coilbox reads version 1."
-msgstr ""
+msgstr "Το skin.json έχει έκδοση {shown}. Αυτό το Coilbox διαβάζει την έκδοση 1."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "skin.json is not valid JSON. {detail}"
-msgstr ""
+msgstr "Το skin.json δεν είναι έγκυρο JSON. {detail}"
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "skin.json must hold a JSON object."
-msgstr ""
+msgstr "Το skin.json πρέπει να περιέχει ένα αντικείμενο JSON."
 
 #: src/skins/github.ts
+#, fuzzy
 msgid "skin.zip is {size}, which is larger than a skin may be ({limit})."
-msgstr ""
+msgstr "Το skin.zip είναι {size}, μεγαλύτερο από όσο επιτρέπεται για ένα skin ({limit})."
 
 #: src/skins/index.ts
+#, fuzzy
 msgid "Skins"
-msgstr ""
+msgstr "Skins"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
@@ -52755,8 +52951,9 @@ msgstr "Τυπική"
 
 #: src/skins/SkinsSettings.tsx
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "Standard Coilbox"
-msgstr ""
+msgstr "Τυπικό Coilbox"
 
 #: src/runlite/meta.ts
 #, fuzzy
@@ -52793,8 +52990,9 @@ msgid "Star on GitHub"
 msgstr "Αστέρι στο GitHub"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Star twinkle, nebulae and other decorative touches. Sound has its own settings page."
-msgstr ""
+msgstr "Τρεμόπαιγμα αστεριών, νεφελώματα και άλλες διακοσμητικές πινελιές. Ο ήχος έχει δική του σελίδα ρυθμίσεων."
 
 #: src/conquest/mapEditor/NewMapForm.tsx
 msgid "Starmap"
@@ -52907,8 +53105,9 @@ msgid "start campaign ''{campaignId}'' is not bundled. Put its export in .coilbo
 msgstr "Η εκστρατεία εκκίνησης «{campaignId}» δεν είναι ενσωματωμένη. Βάλτε την εξαγωγή της στο .coilbox/campaigns/ και χρησιμοποιήστε το `id` από εκείνο το αρχείο"
 
 #: src/profile/start.ts
+#, fuzzy
 msgid "start campaign ''{campaignId}'' ships inside a game, not with this distribution. Players will not have it until its export is in .coilbox/campaigns/"
-msgstr ""
+msgstr "η αρχική εκστρατεία «{campaignId}» περιέχεται σε παιχνίδι και όχι σε αυτή τη διανομή. Οι παίκτες δεν θα την έχουν μέχρι να μπει η εξαγωγή της στο .coilbox/campaigns/"
 
 #: src/profile/start.ts
 #, fuzzy
@@ -52916,8 +53115,9 @@ msgid "start campaign ''{campaignTitle}'' has no missions"
 msgstr "Η εκστρατεία εκκίνησης «{campaignTitle}» δεν έχει αποστολές"
 
 #: src/profile/start.ts
+#, fuzzy
 msgid "start campaign ''{campaignTitle}'' has no missions that are ready"
-msgstr ""
+msgstr "η αρχική εκστρατεία «{campaignTitle}» δεν έχει έτοιμες αποστολές"
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -52970,8 +53170,9 @@ msgid "Start mission"
 msgstr "Έναρξη αποστολής"
 
 #: src/profile/start.ts
+#, fuzzy
 msgid "start mission ''{missionId}'' in campaign ''{campaignTitle}'' is not ready, so players cannot open it"
-msgstr ""
+msgstr "η αρχική αποστολή «{missionId}» της εκστρατείας «{campaignTitle}» δεν είναι έτοιμη, οπότε οι παίκτες δεν μπορούν να την ανοίξουν"
 
 #: src/profile/start.ts
 #, fuzzy
@@ -53083,8 +53284,9 @@ msgid "start scenario ''{id}'' is not bundled. Put its export in .coilbox/scenar
 msgstr "Το σενάριο εκκίνησης «{id}» δεν είναι ενσωματωμένο. Βάλτε την εξαγωγή του στο .coilbox/scenarios/ και χρησιμοποιήστε το `id` από εκείνο το αρχείο"
 
 #: src/profile/start.ts
+#, fuzzy
 msgid "start scenario ''{scenarioName}'' is not ready, so players cannot play it"
-msgstr ""
+msgstr "το αρχικό σενάριο «{scenarioName}» δεν είναι έτοιμο, οπότε οι παίκτες δεν μπορούν να το παίξουν"
 
 #: src/profile/start.ts
 #, fuzzy
@@ -53227,8 +53429,9 @@ msgid "Starts {nextProjectName}."
 msgstr "Ξεκινά το {nextProjectName}."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Starts a distribution profile from how Coilbox is set up now. It is written to .coilbox/profile.json beside the app, and never overwrites a profile that is already there."
-msgstr ""
+msgstr "Ξεκινά ένα προφίλ διανομής από τον τρόπο που είναι ρυθμισμένο το Coilbox τώρα. Γράφεται στο .coilbox/profile.json δίπλα στην εφαρμογή και δεν αντικαθιστά ποτέ προφίλ που υπάρχει ήδη."
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -53326,8 +53529,9 @@ msgid "Stats"
 msgstr "Στατιστικά"
 
 #: src/components/ReleaseField.tsx
+#, fuzzy
 msgid "Status"
-msgstr ""
+msgstr "Κατάσταση"
 
 #: src/play/pages/components/GameChoiceOffer.tsx
 #, fuzzy
@@ -53580,8 +53784,9 @@ msgid "Stopping…"
 msgstr "Διακοπή…"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Stops ambient animation, such as the galaxy twinkle, scrolling panoramas, spinning map previews and result flourishes. Follow system uses your operating system's accessibility setting."
-msgstr ""
+msgstr "Σταματά τις κινήσεις στο φόντο, όπως το τρεμόπαιγμα του γαλαξία, τα πανοράματα που κυλούν, τις προεπισκοπήσεις χαρτών που περιστρέφονται και τα εφέ στα αποτελέσματα. Η επιλογή Όπως το σύστημα χρησιμοποιεί τη ρύθμιση προσβασιμότητας του λειτουργικού σας συστήματος."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -53919,8 +54124,9 @@ msgid "System"
 msgstr "Σύστημα"
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "System permission"
-msgstr ""
+msgstr "Άδεια συστήματος"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "TA's own"
@@ -55259,8 +55465,9 @@ msgstr "Η κατεύθυνση από την οποία η μονάδα δέχ�
 
 #: src/skins/SkinsSettings.tsx
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "The distribution's own look"
-msgstr ""
+msgstr "Η εμφάνιση της ίδιας της διανομής"
 
 #: src/scenario/pages/components/MissionHomeActions.tsx
 #, fuzzy
@@ -55273,8 +55480,9 @@ msgid "The download failed part way through."
 msgstr "Η λήψη απέτυχε στη μέση."
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "The downloaded file was not the track the hub described, so it was thrown away."
-msgstr ""
+msgstr "Το αρχείο που λήφθηκε δεν ήταν το ίχνος που περιέγραφε το hub, οπότε απορρίφθηκε."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56371,8 +56579,9 @@ msgid "The hub did not accept your sign-in. Sign in again, then upload it again.
 msgstr "Το hub δεν δέχτηκε τη σύνδεσή σας. Συνδεθείτε ξανά και μετά ανεβάστε το ξανά."
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "The hub did not answer with its list of tracks. Try again in a moment."
-msgstr ""
+msgstr "Το hub δεν απάντησε με τη λίστα ιχνών του. Δοκιμάστε ξανά σε λίγο."
 
 #: src/hub/upload/messages.ts
 msgid "The hub did not keep it. Its check may have found the replay did not match what Coilbox read from it, and the hub does not say why."
@@ -56666,12 +56875,14 @@ msgid "The hub's check found the match stats do not match the analysis."
 msgstr ""
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "The hub's track is not a playable track of this match, so it was not kept."
-msgstr ""
+msgstr "Το ίχνος του hub δεν είναι ίχνος αυτού του αγώνα που μπορεί να αναπαραχθεί, οπότε δεν κρατήθηκε."
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "The image"
-msgstr ""
+msgstr "Η εικόνα"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -56762,8 +56973,9 @@ msgid "The last was unit {id}, at {time}."
 msgstr ""
 
 #: src/skins/github.ts
+#, fuzzy
 msgid "The latest release of {repo} has no file named skin.zip, so there is no skin to add."
-msgstr ""
+msgstr "Η τελευταία έκδοση του {repo} δεν έχει αρχείο με όνομα skin.zip, οπότε δεν υπάρχει skin για προσθήκη."
 
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
@@ -56820,8 +57032,9 @@ msgid "The link carries a password for the battle, which is sent to this server 
 msgstr "Ο σύνδεσμος περιέχει κωδικό πρόσβασης για τη μάχη, ο οποίος στέλνεται σε αυτόν τον διακομιστή όταν μπείτε."
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "The list of licences could not be read from the app. Installing coilbox again puts it back."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η ανάγνωση της λίστας αδειών από την εφαρμογή. Μια νέα εγκατάσταση του coilbox την επαναφέρει."
 
 #: src/account/index.ts
 #, fuzzy
@@ -57397,8 +57610,9 @@ msgid "the newest release archive"
 msgstr "η νεότερη αρχειοθήκη έκδοσης"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "The notices of its system libraries are in the AppImage, in <0>{noticesAt}</0>."
-msgstr ""
+msgstr "Οι ειδοποιήσεις των βιβλιοθηκών συστήματος βρίσκονται μέσα στο AppImage, στο <0>{noticesAt}</0>."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -57505,20 +57719,23 @@ msgid "The output folder {outDir} is not there, so the map is not compiled. Conn
 msgstr ""
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "The page background"
-msgstr ""
+msgstr "Το φόντο της σελίδας"
 
 #: src/compat/staleReason.ts
 msgid "the palette its models take their colours from has changed"
 msgstr ""
 
 #: src/skins/readSkin.ts
+#, fuzzy
 msgid "The panel line"
-msgstr ""
+msgstr "Η γραμμή πάνελ"
 
 #: src/profile/CustomPage.tsx
+#, fuzzy
 msgid "The panel line <0>{line}</0> needs a height, such as <1>{line} 320</1>, because this page has other content."
-msgstr ""
+msgstr "Η γραμμή πάνελ <0>{line}</0> χρειάζεται ύψος, όπως <1>{line} 320</1>, επειδή αυτή η σελίδα έχει και άλλο περιεχόμενο."
 
 #: src/mapconv/problems.ts
 msgid "The patch {name} is far larger than the map."
@@ -57905,12 +58122,14 @@ msgid "The rules are grouped under Coilbox, so you can find and remove them in W
 msgstr "Οι κανόνες ομαδοποιούνται κάτω από το Coilbox, ώστε να μπορείτε να τους βρείτε και να τους αφαιρέσετε στο Τείχος προστασίας του Windows Defender όποτε θέλετε."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "The Run page offers these as targets. A server needs an address, such as 127.0.0.1:8200."
-msgstr ""
+msgstr "Η σελίδα Εκτέλεση τους προσφέρει ως στόχους. Ένας διακομιστής χρειάζεται διεύθυνση, όπως 127.0.0.1:8200."
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "The Run page starts with these. You can still change them there for each run."
-msgstr ""
+msgstr "Η σελίδα Εκτέλεση ξεκινά με αυτές τις τιμές. Μπορείτε και πάλι να τις αλλάξετε εκεί για κάθε εκτέλεση."
 
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
@@ -58228,8 +58447,9 @@ msgid "The skeleton overlay could not be set up, so the match starts without it:
 msgstr "Η επικάλυψη σκελετού δεν μπόρεσε να στηθεί, οπότε ο αγώνας ξεκινά χωρίς αυτήν: {skeletonProblem}"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "The skin you picked could not be used, so Coilbox started with its standard look."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η χρήση του skin που επιλέξατε, οπότε το Coilbox ξεκίνησε με την τυπική του εμφάνιση."
 
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
@@ -58427,8 +58647,9 @@ msgid "the track cannot be read: {message}"
 msgstr "το ίχνος δεν μπορεί να διαβαστεί: {message}"
 
 #: src/i18n/uiError.ts
+#, fuzzy
 msgid "The track could not be downloaded. Try again in a moment."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η λήψη του ίχνους. Δοκιμάστε ξανά σε λίγο."
 
 #: src/content/replayTrack/fault.ts
 #, fuzzy
@@ -58897,8 +59118,9 @@ msgid "There is no file there."
 msgstr "Δεν υπάρχει αρχείο εκεί."
 
 #: src/profile/health.ts
+#, fuzzy
 msgid "There is no folder called {name} under .coilbox/skins/, so players start with the profile's own look."
-msgstr ""
+msgstr "Δεν υπάρχει φάκελος με όνομα {name} μέσα στο .coilbox/skins/, οπότε οι παίκτες ξεκινούν με την εμφάνιση του ίδιου του προφίλ."
 
 #: src/downloads/downloadGame.ts
 msgid "There is no game name to download."
@@ -59732,8 +59954,9 @@ msgid "This is an 8-bit image, so the ground will show steps. Export it as 16-bi
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "This is not an http or https address."
-msgstr ""
+msgstr "Αυτή δεν είναι διεύθυνση http ή https."
 
 #: src/mapconv/outputFolder.ts
 msgid "This is the folder of the map project {replaces}. Compile puts the settings on this page in place of the ones kept for it. What you place on the map is saved in that project at once."
@@ -60734,8 +60957,9 @@ msgid "This setup pack was made by a newer version of coilbox."
 msgstr "Αυτό το πακέτο ρύθμισης δημιουργήθηκε από νεότερη έκδοση του coilbox."
 
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "This skin could not be used"
-msgstr ""
+msgstr "Δεν ήταν δυνατή η χρήση αυτού του skin"
 
 #: src/hub/api.ts
 msgid "This skin is no longer on the hub."
@@ -61753,8 +61977,9 @@ msgid "true or false"
 msgstr "αληθές ή ψευδές"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Try"
-msgstr ""
+msgstr "Δοκιμή"
 
 #: src/downloads/activityRows.ts
 #, fuzzy
@@ -61762,8 +61987,9 @@ msgid "Try {label}"
 msgstr "Δοκιμή: {label}"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Try {name}"
-msgstr ""
+msgstr "Δοκιμή: {name}"
 
 #: src/challenge/ImportHoldDrawer.tsx
 #: src/content/pages/components/ModelReadFailed.tsx
@@ -61806,8 +62032,9 @@ msgid "Try with {chosenLabel}"
 msgstr "Δοκιμή με {chosenLabel}"
 
 #: src/skins/SkinTrialBar.tsx
+#, fuzzy
 msgid "Trying {name}"
-msgstr ""
+msgstr "Σε δοκιμή: {name}"
 
 #: src/multiplayer/store.tsx
 #, fuzzy
@@ -62224,8 +62451,9 @@ msgid "Types to scatter"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgid "uberserver folder"
-msgstr ""
+msgstr "Φάκελος uberserver"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -62243,8 +62471,9 @@ msgid "uberserver gives the new account the same password as the account named b
 msgstr "Το uberserver δίνει στον νέο λογαριασμό τον ίδιο κωδικό πρόσβασης με τον λογαριασμό που ορίζεται παρακάτω. Το Coilbox δεν βλέπει ποτέ αυτόν τον κωδικό, και δεν υπάρχει τίποτα να πληκτρολογήσετε για αυτόν εδώ."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Uberserver guide"
-msgstr ""
+msgstr "Οδηγός του uberserver"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -63233,12 +63462,14 @@ msgid "Up to 30 minutes"
 msgstr "Έως 30 λεπτά"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
+#, fuzzy
 msgid "Up to date with {releaseName}"
-msgstr ""
+msgstr "Ενημερωμένο με την έκδοση {releaseName}"
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Up to date. Last checked {lastCheckedText}"
-msgstr ""
+msgstr "Ενημερωμένο. Τελευταίος έλεγχος: {lastCheckedText}"
 
 #: src/campaign/pages/components/ImportUpdateDrawer.tsx
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
@@ -63266,8 +63497,9 @@ msgstr "Ενημέρωση: {first} +{others}"
 
 #: src/skins/SkinsSettings.tsx
 #: src/widgets/pages/WidgetUpdate.tsx
+#, fuzzy
 msgid "Update {name}"
-msgstr ""
+msgstr "Ενημέρωση: {name}"
 
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Update {name}?"
@@ -63334,8 +63566,9 @@ msgid "Update repo"
 msgstr "Ενημέρωση αποθετηρίου"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "Update skin"
-msgstr ""
+msgstr "Ενημέρωση skin"
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #, fuzzy
@@ -63406,12 +63639,14 @@ msgid "Updates"
 msgstr "Ενημερώσεις"
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Updates are off in development builds."
-msgstr ""
+msgstr "Οι ενημερώσεις είναι ανενεργές στις εκδόσεις ανάπτυξης."
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Updates for this build come from its distributor."
-msgstr ""
+msgstr "Οι ενημερώσεις για αυτή την έκδοση έρχονται από τον διανομέα της."
 
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "Updating {name}…"
@@ -63694,8 +63929,9 @@ msgid "Used by {campaignNames}"
 msgstr "Χρησιμοποιείται από {campaignNames}"
 
 #: src/general/pages/LicencesPage.tsx
+#, fuzzy
 msgid "Used by {usedBy}"
-msgstr ""
+msgstr "Χρησιμοποιείται από: {usedBy}"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -63773,8 +64009,9 @@ msgid "Username, IP or email to unban"
 msgstr "Όνομα χρήστη, IP ή email για άρση αποκλεισμού"
 
 #: src/uberstress/pages/RunPage.tsx
+#, fuzzy
 msgid "Uses the Bench and Database settings for uberstress. Uncheck to benchmark an external address."
-msgstr ""
+msgstr "Χρησιμοποιεί τις ρυθμίσεις Bench και Βάση δεδομένων για το uberstress. Αποεπιλέξτε το για να μετρήσετε μια εξωτερική διεύθυνση."
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Uses whichever method the server is set to use."
@@ -63926,8 +64163,9 @@ msgid "Version {newVersion} available"
 msgstr "Διαθέσιμη η έκδοση {newVersion}"
 
 #: src/updater/pages/UpdatesSettingsSection.tsx
+#, fuzzy
 msgid "Version {newVersion} available. Last checked {lastCheckedText}"
-msgstr ""
+msgstr "Διαθέσιμη έκδοση {newVersion}. Τελευταίος έλεγχος: {lastCheckedText}"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -63935,8 +64173,9 @@ msgid "Version {nextVersion}"
 msgstr "Έκδοση {nextVersion}"
 
 #: src/skins/SkinsSettings.tsx
+#, fuzzy
 msgid "Version {tag} is out."
-msgstr ""
+msgstr "Κυκλοφόρησε η έκδοση {tag}."
 
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "Version {versions}"
@@ -64179,8 +64418,9 @@ msgid "Waiting"
 msgstr "Αναμονή"
 
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
+#, fuzzy
 msgid "Waiting for a moderator to approve this claim."
-msgstr ""
+msgstr "Αναμονή για έγκριση της διεκδίκησης από συντονιστή."
 
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #: src/conquest/pages/components/BattleOverlayParts.tsx
@@ -64817,8 +65057,9 @@ msgid "What it builds with"
 msgstr "Με τι κατασκευάζει"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "What it cannot do"
-msgstr ""
+msgstr "Τι δεν μπορεί να κάνει"
 
 #: src/play/PresetChanges.tsx
 #, fuzzy
@@ -64826,8 +65067,9 @@ msgid "What it changes"
 msgstr "Τι αλλάζει"
 
 #: src/skins/SkinInstallDrawer.tsx
+#, fuzzy
 msgid "What it contains"
-msgstr ""
+msgstr "Τι περιέχει"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "What killed {name}"
@@ -64849,8 +65091,9 @@ msgid "What people will see first"
 msgstr "Τι θα δουν πρώτα οι άλλοι"
 
 #: src/components/ReleaseField.tsx
+#, fuzzy
 msgid "What players see"
-msgstr ""
+msgstr "Τι βλέπουν οι παίκτες"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "What replaces {name}"
@@ -65074,8 +65317,9 @@ msgid "When ChangeHeading is sent"
 msgstr "Όταν στέλνεται το ChangeHeading"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
+#, fuzzy
 msgid "When Coilbox starts, it logs back in to every account that was connected when it last closed. To connect one account every time, open that login and turn on Connect on startup there."
-msgstr ""
+msgstr "Όταν ξεκινά το Coilbox, συνδέεται ξανά σε κάθε λογαριασμό που ήταν συνδεδεμένος όταν έκλεισε την τελευταία φορά. Για να συνδέεται πάντα ένας λογαριασμός, ανοίξτε τα στοιχεία σύνδεσής του και ενεργοποιήστε εκεί το Σύνδεση κατά την εκκίνηση."
 
 #: src/content/pages/FoldersSection.tsx
 msgid "When coilbox starts, it looks for content folders if it has none yet, then reads the games and maps so the library opens quickly."
@@ -65087,8 +65331,9 @@ msgid "When collapsed, hide the sidebar and slide it out on hovering the left ed
 msgstr "Όταν είναι συμπτυγμένη, η πλαϊνή στήλη κρύβεται και εμφανίζεται όταν ο δείκτης περνά από την αριστερή άκρη."
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "When the app is in the background"
-msgstr ""
+msgstr "Όταν η εφαρμογή είναι στο παρασκήνιο"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -66255,8 +66500,9 @@ msgid "Wrote {modelsWritten} of {modelsFound} models into {0, plural, one {# she
 msgstr "Γράφτηκαν {modelsWritten} από {modelsFound} μοντέλα σε {0, plural, one {# φύλλο} other {# φύλλα}}."
 
 #: src/profile/SettingsSection.tsx
+#, fuzzy
 msgid "Wrote {path}. Restart Coilbox to load it."
-msgstr ""
+msgstr "Γράφτηκε το {path}. Επανεκκινήστε το Coilbox για να το φορτώσει."
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote {splatCount} ground detail files to <0>{splatFolder}</0>"
@@ -67038,8 +67284,9 @@ msgid "Your start unit and unlocked units are all in {gameName}."
 msgstr "Η αρχική μονάδα σας και οι ξεκλειδωμένες μονάδες σας είναι όλες στο {gameName}."
 
 #: src/notify/NotificationsSettings.tsx
+#, fuzzy
 msgid "Your system plays this sound at its own volume, so Coilbox's volume does not change it. Muting all sound does turn it off."
-msgstr ""
+msgstr "Το σύστημά σας παίζει αυτόν τον ήχο στη δική του ένταση, οπότε η ένταση του Coilbox δεν τον αλλάζει. Η σίγαση όλων των ήχων τον απενεργοποιεί."
 
 #: src/lego/pages/components/UnitCounts.tsx
 #, fuzzy
