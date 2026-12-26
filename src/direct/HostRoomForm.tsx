@@ -101,11 +101,13 @@ function SeedNote({
   enginePath,
   dataDir,
   archive,
+  maxPlayers,
 }: {
   draft: SkirmishDraft;
   enginePath?: string;
   dataDir?: string;
   archive?: string;
+  maxPlayers: number;
 }) {
   // The game's own AI list, so the note can say which bots the game cannot run,
   // as the battle room will find out for itself. Until it has loaded every bot
@@ -113,7 +115,9 @@ function SeedNote({
   const { ais, loaded } = useSkirmishAis(enginePath, dataDir, archive);
   return (
     <p className="text-xs text-muted-foreground">
-      {roomSeedSummary(draftToRoomSeed({ draft, ais: loaded ? ais : null }))}
+      {roomSeedSummary(
+        draftToRoomSeed({ draft, ais: loaded ? ais : null, maxPlayers }),
+      )}
     </p>
   );
 }
@@ -562,6 +566,7 @@ export function HostRoomForm({
             content.games.find((g) => g.name === content.gameName)
               ?.primaryArchive.name
           }
+          maxPlayers={maxPlayers}
         />
       )}
 
