@@ -118,8 +118,9 @@ describe("a drag with the brush", () => {
     dom.dispatchEvent(pointer("pointermove", 50, 50));
     dom.dispatchEvent(pointer("pointermove", 70, 50));
     expect(commit).not.toHaveBeenCalled();
-    // The ring, and the dots for what the drag will add.
-    expect(overlay()?.children).toHaveLength(2);
+    // The circle that adds and the one that takes away, and the dots for what the drag
+    // will add.
+    expect(overlay()?.children).toHaveLength(3);
     dom.dispatchEvent(pointer("pointerup", 70, 50));
     expect(begin).toHaveBeenCalledTimes(1);
     expect(begin).toHaveBeenCalledWith(false);
@@ -129,12 +130,16 @@ describe("a drag with the brush", () => {
     expect(Math.min(...xs)).toBeLessThan(300);
     expect(Math.max(...xs)).toBeGreaterThan(700);
     expect(controls.enabled).toBe(true);
-    expect(overlay()?.children).toHaveLength(1);
+    expect(overlay()?.children).toHaveLength(2);
   });
 
   it("removes when Shift is held", () => {
-    const { dom, begin, commit, strokes } = mount();
+    const { dom, begin, commit, strokes, overlay } = mount();
+    const [adds, removes] = overlay()?.children ?? [];
+    dom.dispatchEvent(pointer("pointermove", 50, 50));
+    expect([adds.visible, removes.visible]).toEqual([true, false]);
     dom.dispatchEvent(pointer("pointerdown", 50, 50, true));
+    expect([adds.visible, removes.visible]).toEqual([false, true]);
     dom.dispatchEvent(pointer("pointerup", 50, 50));
     expect(begin).toHaveBeenCalledWith(true);
     expect(commit).toHaveBeenCalledTimes(1);

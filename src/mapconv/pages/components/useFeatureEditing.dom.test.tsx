@@ -251,6 +251,18 @@ describe("a press on a feature", () => {
   });
 });
 
+it("shows no drag any more once the tool is left in the middle of one", () => {
+  const { dom, controls, hook } = mount({ selected: [0] });
+  dom.dispatchEvent(pointer("pointerdown", pixel(256), pixel(256)));
+  dom.dispatchEvent(pointer("pointermove", pixel(400), pixel(256)));
+  expect(calls.onPreview).toHaveBeenCalledTimes(1);
+  expect(calls.onPreview).not.toHaveBeenCalledWith(null);
+  hook.unmount();
+  expect(calls.onPreview).toHaveBeenLastCalledWith(null);
+  expect(calls.onMove).not.toHaveBeenCalled();
+  expect(controls.enabled).toBe(true);
+});
+
 describe("a drag on bare ground", () => {
   const box = () => document.querySelector("[data-feature-box]");
 

@@ -15,13 +15,14 @@ import type { CutMap } from "../../tileCut";
 import { sides, wayOf } from "../../tileTurn";
 import type { ProjectTiles } from "../../useProjectTiles";
 import type { TileEditing } from "./useTileEditing";
-import type { GroundLines, LooseTile } from "./useTileLayer";
+import type { GroundLines, LooseTile, OutlinedTile } from "./useTileLayer";
 import { useTileToolState } from "./useTileToolState";
 
 const seen = vi.hoisted(() => ({
   editing: null as unknown,
   loose: [] as unknown[],
   marks: [] as unknown[],
+  outlined: [] as unknown[],
   /** What the view of a tile waits for. */
   loading: Promise.resolve(),
 }));
@@ -39,8 +40,9 @@ vi.mock("./useTileEditing", () => ({
   },
 }));
 vi.mock("./useTileLayer", () => ({
-  useTileLayer: ({ marks }: { marks: unknown[] }) => {
-    seen.marks = marks;
+  useTileLayer: (opts: { marks: unknown[]; outlined: unknown[] }) => {
+    seen.marks = opts.marks;
+    seen.outlined = opts.outlined;
     return {
       loose: (tiles: unknown[]) => {
         seen.loose = tiles;
@@ -283,6 +285,34 @@ it("moves the copy of a tile too, and does not match a tile to it", async () => 
   const pair = await mount(row.slice(1, 3), "eastWest");
   await run(() => pair.result.current.tool.select(["t2"]));
   expect(pair.result.current.tool.canMatchHeight).toBe(false);
+});
+
+it("marks what is selected, its copies with Mirror on, and what a click would place", async () => {
+  const pair = [placed("t1", 256), { ...placed("t2", 640), mirror: true }];
+  const round = () =>
+    (seen.outlined as OutlinedTile[]).map(({ mark, x }) => [mark, x]);
+  const marked = () =>
+    (seen.marks as GroundLines[]).flatMap(({ mark, lines }) =>
+      lines.length > 0 ? [mark] : [],
+    );
+  const { result } = await mount(pair, "eastWest");
+  expect(round()).toEqual([]);
+  await run(() => result.current.tool.select(["t1"]));
+  expect(round()).toEqual([
+    ["copy", 640],
+    ["selected", 256],
+  ]);
+  await run(() => editing().onMark({ x: 10, z: 500 }));
+  expect(marked()).toEqual(["copy", "selected"]);
+  const flat = { own: true, set: "demo", tile: tiles.get("flat") as TileInfo };
+  await run(() => result.current.tool.choose(flat));
+  await run(() => editing().onHover({ x: 64, z: 300 }));
+  expect(round()).toEqual([]);
+  expect(loose().map(({ copy }) => copy)).toEqual([false, true]);
+  cleanup();
+  const alone = await mount(pair);
+  await run(() => alone.result.current.tool.select(["t1"]));
+  expect(round()).toEqual([["selected", 256]]);
 });
 
 it("fills only once the edges of a tile with no group are read, and turns it only where they fit", async () => {

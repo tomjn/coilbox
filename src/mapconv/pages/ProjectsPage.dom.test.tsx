@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NewProject } from "./components/NewProjectDrawer";
@@ -8,16 +14,26 @@ import ProjectsPage from "./ProjectsPage";
 const upsertProject = vi.fn();
 const extra = vi.hoisted(() => ({
   project: {} as Record<string, unknown>,
+  listed: [] as { id: string; previewPath: string }[],
+  cardPicture: vi.fn(),
 }));
 
-vi.mock("../projects", () => ({
+vi.mock("../projects", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useMapProjects: () => ({
-    projects: [],
+    projects: extra.listed,
     upsertProject,
     removeProject: vi.fn(),
   }),
 }));
-vi.mock("../projectMapinfo", () => ({ useHasKeptForm: () => () => false }));
+vi.mock("../bindings", () => ({
+  mcCardPicture: extra.cardPicture,
+  mcOpenPath: vi.fn(),
+  mcReadMapDoc: vi.fn(),
+}));
+vi.mock("../projectMapinfo", () => ({
+  useKeptForm: () => () => undefined,
+}));
 vi.mock("@/content/bindings", () => ({ unitsyncArchiveTree: vi.fn() }));
 vi.mock("@/content/config", () => ({
   useUnitsyncScan: () => ({ data: null, loading: false, error: null }),
@@ -57,6 +73,62 @@ function Compile() {
 afterEach(() => {
   cleanup();
   extra.project = {};
+  extra.listed = [];
+  extra.cardPicture.mockReset();
+});
+
+describe("the cards", () => {
+  const show = () =>
+    render(
+      <MemoryRouter>
+        <ProjectsPage />
+      </MemoryRouter>,
+    );
+  const listed = (name: string) => ({
+    id: `/${name}`,
+    name,
+    folderPath: `/${name}`,
+    kind: "decompiled",
+    previewPath: `/${name}/ground.png`,
+  });
+
+  it("show the picture that each project has, or none", async () => {
+    extra.listed = [listed("Isle"), listed("Bare"), listed("Broken")];
+    extra.cardPicture.mockImplementation(
+      async ({ paths: [path] }: { paths: string[] }) => {
+        if (path.startsWith("/Broken")) throw new Error("no");
+        return path.startsWith("/Isle")
+          ? { thumbFile: "isle.png", thumb: null, width: 16, height: 8 }
+          : { thumbFile: null, thumb: null, width: 0, height: 0 };
+      },
+    );
+    show();
+    const picture = await screen.findByLabelText("Isle preview");
+    const image = picture.querySelector("image");
+    expect(image?.getAttribute("href")).toContain("isle.png");
+    // Drawn in the shape of its map, which the card then crops.
+    expect(picture.getAttribute("viewBox")).toBe("0 0 16 8");
+    expect(image?.getAttribute("width")).toBe("16");
+    expect(image?.getAttribute("height")).toBe("8");
+    expect(image?.getAttribute("preserveAspectRatio")).toBe("none");
+    expect(screen.queryByLabelText("Bare preview")).toBeNull();
+    await waitFor(() =>
+      expect(document.querySelector(".animate-spin")).toBeNull(),
+    );
+    expect(screen.getByText("Broken")).toBeTruthy();
+  });
+
+  it("ask for the picture again when the page is opened again", async () => {
+    extra.listed = [listed("Isle")];
+    extra.cardPicture.mockResolvedValue({ thumbFile: "1.png", thumb: null });
+    show();
+    await screen.findByLabelText("Isle preview");
+    cleanup();
+    extra.cardPicture.mockResolvedValue({ thumbFile: "2.png", thumb: null });
+    show();
+    const picture = await screen.findByLabelText("Isle preview");
+    expect(picture.innerHTML).toContain("2.png");
+  });
 });
 
 describe("starting a blank map", () => {

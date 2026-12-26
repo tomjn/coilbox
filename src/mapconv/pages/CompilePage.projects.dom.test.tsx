@@ -258,6 +258,7 @@ describe("compiling a new project", () => {
     expect(projects().map((p) => [p.folderPath, p.outDir])).toEqual([
       ["/p", "/p/maps"],
     ]);
+    expect(projects()[0].compiledPicture).toBe("/p/maps/m.jpg");
     expect(m.editing?.features).toEqual([rock]);
     await compile();
     expect(m.compiled).toEqual([

@@ -184,6 +184,7 @@ import {
 import { LOOKUP_PATHS, toSettingEdits } from "../mapinfoSettings";
 import { mapNameFromDir } from "../mapName";
 import {
+  copiesOfSpot,
   deleteSpot,
   docSpots,
   type MirrorRule,
@@ -1143,7 +1144,7 @@ export default function CompilePage() {
       if (home === "") setHome(outDir);
       compiledFrom.current = inputs;
       // Record (or refresh) this map as a project, remembering its compile
-      // options. The source texture is a reliable preview for compile projects.
+      // options and the lobby picture that was written beside the map.
       // A new project compiles into a folder inside its own, so it is found
       // by the folder that holds what was placed.
       upsertProject({
@@ -1152,6 +1153,7 @@ export default function CompilePage() {
         kind: "compile",
         compileOpts: opts,
         previewPath: maintexture || undefined,
+        compiledPicture: res.smfPath.replace(/\.smf$/, ".jpg"),
       });
       if (cfg.rememberDirs)
         setCfg({
@@ -2502,6 +2504,29 @@ export default function CompilePage() {
     : savedSpots.length > 0
       ? savedSpots
       : metalSpots;
+  // The kind the map's shape allows, drawn as an axis and handed to the tools.
+  const symmetry = effective(
+    asSymmetry(mapDoc.doc.symmetry),
+    textureInfo?.width ?? 0,
+    textureInfo?.height ?? 0,
+  );
+  const [mirrorOn] = useSetting<boolean>(MIRROR_SETTING, true);
+  const mirrorRule = useMemo<MirrorRule>(
+    () => ({
+      symmetry,
+      worldWidth: textureInfo?.width ?? 0,
+      worldHeight: textureInfo?.height ?? 0,
+      on: mirrorOn,
+    }),
+    [symmetry, textureInfo?.width, textureInfo?.height, mirrorOn],
+  );
+  const markedCopies = useMemo(
+    () =>
+      metalToolOn && selected !== null
+        ? copiesOfSpot(savedSpots, selected, mirrorRule)
+        : [],
+    [metalToolOn, savedSpots, selected, mirrorRule],
+  );
   const metalLayer = useMetalLayer({
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
@@ -2511,13 +2536,8 @@ export default function CompilePage() {
     spots: metalShown || metalToolOn ? markedSpots : NO_SPOTS,
     extractorRadius,
     selected: metalToolOn ? selected : null,
+    copies: markedCopies,
   });
-  // The kind the map's shape allows, drawn as an axis and handed to the tools.
-  const symmetry = effective(
-    asSymmetry(mapDoc.doc.symmetry),
-    textureInfo?.width ?? 0,
-    textureInfo?.height ?? 0,
-  );
   useSymmetryLayer({
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
@@ -2526,18 +2546,11 @@ export default function CompilePage() {
     symmetry,
   });
 
-  // Placing, moving and removing metal spots under the Metal tool. Each goes to
-  // the document through `changeDoc`, so the rail's undo takes it back.
-  const [mirrorOn] = useSetting<boolean>(MIRROR_SETTING, true);
   // The author's Water choice for the 3D view. A blank Min height on a new map
   // must not turn it off, so the view's own rule is not used here.
   const [water, setWater] = useSetting<boolean>("mapconv.compile.water", true);
-  const mirrorRule: MirrorRule = {
-    symmetry,
-    worldWidth: textureInfo?.width ?? 0,
-    worldHeight: textureInfo?.height ?? 0,
-    on: mirrorOn,
-  };
+  // Placing, moving and removing metal spots under the Metal tool. Each goes to
+  // the document through `changeDoc`, so the rail's undo takes it back.
   const typedAmount = amount.trim() === "" ? Number.NaN : Number(amount);
   const changeSpots = (spots: MetalSpot[], next: number | null) => {
     changeDoc({ ...mapDoc.doc, metalSpots: spots });
