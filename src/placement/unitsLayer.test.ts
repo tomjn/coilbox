@@ -11,6 +11,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import type { TerrainStep } from "@/blueprint/model";
+import type { UnitModelResult } from "@/content/bindings";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { Placement } from "./placements";
 import { flatSource, Relief } from "./terrainRelief";
@@ -108,6 +109,104 @@ describe("a units layer's model reads", () => {
     await drawn.draw([building(0)]);
     await drawn.draw([building(0), building(1)]);
     expect(asks).toBe(1);
+  });
+});
+
+/** A unit model of one triangle. */
+const triangle = {
+  format: "s3o",
+  textures: [],
+  root: {
+    name: "base",
+    offset: [0, 0, 0],
+    groups: [
+      {
+        positions: [0, 0, 0, 8, 0, 0, 0, 0, 8],
+        normals: [0, 1, 0, 0, 1, 0, 0, 1, 0],
+        uvs: [0, 0, 1, 0, 0, 1],
+        indices: [0, 1, 2],
+      },
+    ],
+    children: [],
+  },
+} as unknown as UnitModelResult;
+
+/** The geometry of everything drawn, which two clones of one model share. */
+function geometriesOf(object: THREE.Object3D | undefined) {
+  const out: THREE.BufferGeometry[] = [];
+  object?.traverse((one) => {
+    if (one instanceof THREE.Mesh) out.push(one.geometry);
+  });
+  return out;
+}
+
+describe("a units layer's models", () => {
+  it("builds one model for an actor and a base building of the same unit", async () => {
+    const units = layer({
+      objectName: (def) => `${def}.s3o`,
+      loadModels: (objects) =>
+        Promise.resolve(new Map(objects.map((object) => [object, triangle]))),
+    });
+    const actor: Placement = {
+      key: "actor:a1",
+      kind: "actor",
+      id: "a1",
+      index: 0,
+      def: "armsolar",
+      team: "p0",
+      pos: { x: 300, z: 300 },
+      facing: 0,
+    };
+    await units.draw([building(0), actor]);
+    const base = geometriesOf(units.objects.get(building(0).key));
+    expect(base.length).toBeGreaterThan(0);
+    expect(geometriesOf(units.objects.get(actor.key))[0]).toBe(base[0]);
+  });
+
+  it("reads a model again after a read that failed, and never says the game lacks it", async () => {
+    let asks = 0;
+    const units = layer({
+      objectName: (def) => `${def}.s3o`,
+      loadModels: (objects) => {
+        asks++;
+        return asks === 1
+          ? Promise.reject(new Error("the worker stopped"))
+          : Promise.resolve(new Map(objects.map((one) => [one, triangle])));
+      },
+    });
+    expect((await units.draw([building(0)])).missing).toEqual([]);
+    const box = units.objects.get(building(0).key);
+    expect(box).toBeDefined();
+
+    const second = units.draw([building(0), building(1)]);
+    // The box stands until there is a model to put in its place.
+    expect(units.objects.get(building(0).key)).toBe(box);
+    expect((await second).missing).toEqual([]);
+    expect(asks).toBe(2);
+    expect(units.objects.get(building(0).key)).not.toBe(box);
+    expect(units.root.children).toHaveLength(2);
+
+    await units.draw([building(0)]);
+    expect(asks).toBe(2);
+  });
+
+  it("keeps the same box standing while reads go on failing", async () => {
+    const units = layer({ objectName: (def) => `${def}.s3o` });
+    await units.draw([building(0)]);
+    const box = units.objects.get(building(0).key);
+    await units.draw([building(0)]);
+    expect(units.objects.get(building(0).key)).toBe(box);
+    expect(units.root.children).toHaveLength(1);
+  });
+
+  it("says which units the game has no model for", async () => {
+    const units = layer({
+      objectName: (def) => `${def}.s3o`,
+      loadModels: (objects) =>
+        Promise.resolve(new Map(objects.map((object) => [object, null]))),
+    });
+    expect((await units.draw([building(0)])).missing).toEqual(["armsolar"]);
+    expect((await units.draw([building(0)])).missing).toEqual(["armsolar"]);
   });
 });
 

@@ -37,7 +37,8 @@ export interface FeatureModelSource {
 }
 
 /** Pictures asked for, by source and model, whether drawn or still coming.
- *  Null is a model that would not read or draw. */
+ *  Null is a model the archives do not hold or that would not draw. A read that
+ *  failed is not kept. */
 const pictures = new Map<string, Promise<string | null>>();
 
 /** Asks waiting for the batch they will be read in, by source. */
@@ -154,6 +155,8 @@ async function flush(key: string): Promise<void> {
       objects,
     );
   } catch {
+    // Forgotten, so the next ask for one of them reads again.
+    for (const object of objects) pictures.delete(`${key}\u0000${object}`);
     models = new Map();
   }
   for (const object of objects) {
