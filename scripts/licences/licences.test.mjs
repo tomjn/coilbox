@@ -25,6 +25,7 @@ import {
   REPO,
   readByHand,
   textFile,
+  unlistedMapconv,
 } from "./collect.mjs";
 import { packageDir } from "./vitePlugin.mjs";
 
@@ -289,6 +290,19 @@ describe("collecting licences", () => {
       " * Copyright X\n * Terms\n * End.",
     );
     expect(() => excerpt("int x;", lines, "x.c")).toThrow("x.c");
+  });
+
+  it("reports a library beside the map compiler, but not a stand-in for it", () => {
+    dir = mkdtempSync(join(tmpdir(), "coilbox-licences-"));
+    const mapconv = join(dir, "src-tauri/mapconv");
+    mkdirSync(join(mapconv, "libs"), { recursive: true });
+    writeFileSync(join(mapconv, "placeholder.txt"), "");
+    writeFileSync(join(mapconv, "mapcompile"), "");
+    expect(unlistedMapconv(byHand, dir)).toEqual([]);
+    writeFileSync(join(mapconv, "libs/libnew.dylib"), "");
+    expect(unlistedMapconv(byHand, dir)).toEqual([
+      "src-tauri/mapconv/libs/libnew.dylib has no entry under programs",
+    ]);
   });
 
   it("finds the package of a module", () => {

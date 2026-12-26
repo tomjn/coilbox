@@ -327,15 +327,17 @@ const byName = (a, b) =>
   (a.version ?? "").localeCompare(b.version ?? "", "en", { numeric: true });
 
 /** Files in a bundled `mapconv` folder that no entry claims. The folder is
- * downloaded, so only a build that has it can look. */
-export function unlistedMapconv(byHand, dir = "src-tauri/mapconv") {
-  if (!existsSync(join(REPO, dir))) return [];
+ * downloaded, so only a build that has it can look. A text file is no program
+ * or library, and installer-check.yml puts one there in place of them. */
+export function unlistedMapconv(byHand, repo = REPO) {
+  const dir = join(repo, "src-tauri/mapconv");
+  if (!existsSync(dir)) return [];
   const claimed = byHand.programs
     .flatMap((p) => [p, ...(p.parts ?? [])])
     .flatMap((p) => p.files ?? []);
-  return readdirSync(join(REPO, dir), { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
-    .map((e) => slashed(relative(REPO, join(e.parentPath, e.name))))
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && !/^\.|\.txt$/.test(entry.name))
+    .map((e) => slashed(relative(repo, join(e.parentPath, e.name))))
     .filter((path) => !claimed.includes(path))
     .map((path) => `${path} has no entry under programs`);
 }
