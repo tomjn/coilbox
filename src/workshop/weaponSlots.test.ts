@@ -370,6 +370,26 @@ describe("a slot firing a library weapon (issue #2640)", () => {
     expect(rowsOf(unset.library).map((r) => r.path)).toContain("reloadtime");
   });
 
+  /** Issue #7145. Cmd+K names a shared weapon's field the way the page does. */
+  it("lands a link to a shared weapon it replaced on its own field", () => {
+    const [shared] = weaponSlots(
+      { weapons: [{ name: "SHAREDGUN" }] },
+      { sharedgun: { Range: 450 } },
+      ["gunner"],
+    );
+    const view = weaponSlotView(
+      shared,
+      {},
+      "gunner",
+      "relevant",
+      "Gunner",
+      0,
+      { weapon, mounts: 1 },
+      "WeaponDefs.sharedgun.Range",
+    );
+    expect(view.linked).toBe("range");
+  });
+
   it("adds no row to it for a link to the mount or to another weapon", () => {
     for (const field of [
       "weapons.0.onlytargetcategory",
@@ -406,6 +426,24 @@ describe("slotOfPath", () => {
       slotOfPath(slots, "weapondefs.arm_disintegrator.range")?.number,
     ).toBe(3);
     expect(slotOfPath(slots, "health")).toBeUndefined();
+  });
+
+  /** Issue #7145. */
+  it("finds the slot that mounts a shared definition, whose fields are not the unit's edits", () => {
+    const shared = weaponSlots(
+      { weapons: [{ name: "FIRST" }, { name: "SHAREDGUN" }] },
+      { first: { range: 1 }, sharedgun: { range: 450 } },
+      ["gunner"],
+    );
+    expect(slotOfPath(shared, "WeaponDefs.sharedgun.range")?.number).toBe(2);
+    expect(slotOfPath(shared, "WeaponDefs.other.range")).toBeUndefined();
+    expect(
+      slotEditCount(
+        shared[1],
+        { gunner: { "WeaponDefs.sharedgun.range": 500 } },
+        "gunner",
+      ),
+    ).toBe(0);
   });
 });
 
