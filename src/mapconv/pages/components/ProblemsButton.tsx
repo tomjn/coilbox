@@ -6,7 +6,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { AlertCircle, AlertTriangle } from "lucide-react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   Popover,
   PopoverContent,
@@ -25,6 +25,7 @@ export function ProblemsButton({
   onShow: (where: ProblemPlace) => void;
 }) {
   const { t } = useLingui();
+  const id = useId();
   const [open, setOpen] = useState(false);
   // The focus goes to what is shown, and not back to this button.
   const showing = useRef(false);
@@ -58,7 +59,7 @@ export function ProblemsButton({
         }}
       >
         <ul className="divide-y divide-border">
-          {problems.map((p) => (
+          {problems.map((p, n) => (
             <li
               // Two start boxes of one name say the same thing of two places.
               key={`${p.text} ${p.where.at?.x} ${p.where.at?.z}`}
@@ -80,7 +81,7 @@ export function ProblemsButton({
                 />
               )}
               <p className="min-w-0 flex-1 break-words">
-                {p.text}{" "}
+                <span id={`${id}-text-${n}`}>{p.text}</span>{" "}
                 {p.learnMore === "sizes" && (
                   <LearnMore href={WIKI.sizes} label={t`Map sizes`} />
                 )}
@@ -90,6 +91,9 @@ export function ProblemsButton({
                 size="sm"
                 variant="outline"
                 className="shrink-0"
+                // Each is called Show, so its name says for what.
+                id={`${id}-show-${n}`}
+                aria-labelledby={`${id}-show-${n} ${id}-text-${n}`}
                 onClick={() => {
                   setOpen(false);
                   showing.current = true;

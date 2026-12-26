@@ -2389,9 +2389,9 @@ uniform vec2 wPlane;`,
       {chrome && stage && (
         <>
           {mapTools && (
-            <div className="absolute right-2 top-2 flex flex-col gap-1.5 rounded-md border border-border bg-card/80 px-2.5 py-2 text-xs backdrop-blur">
+            <div className="absolute right-2 top-2 flex flex-col rounded-md border border-border bg-card/80 px-2.5 py-1 text-xs backdrop-blur">
               {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association) */}
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 py-1">
                 <Checkbox
                   checked={water}
                   onCheckedChange={(v) => {
@@ -2402,7 +2402,7 @@ uniform vec2 wPlane;`,
                 <Trans>Water</Trans>
               </label>
               {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association) */}
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 py-1">
                 <Checkbox
                   checked={wireframe}
                   onCheckedChange={(v) => setWireframe(v === true)}
@@ -2414,7 +2414,7 @@ uniform vec2 wPlane;`,
                 features.placed.length > 0 &&
                 !forceWireframe && (
                   // biome-ignore lint/a11y/noLabelWithoutControl: wraps the <Checkbox> control (implicit label association)
-                  <label className="flex items-center gap-2">
+                  <label className="flex items-center gap-2 py-1">
                     <Checkbox
                       checked={showFeatures}
                       onCheckedChange={(v) => setShowFeatures(v === true)}

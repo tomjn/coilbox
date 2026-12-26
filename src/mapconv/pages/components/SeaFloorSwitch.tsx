@@ -33,7 +33,9 @@ export function SeaFloorSwitch({
       />
       {heightsMissing && (
         <p className="text-xs text-muted-foreground">
-          <Trans>Needs a heightmap, a Min height and a Max height.</Trans>
+          <Trans>
+            Needs a heightmap, a Min height and a Max height, under Terrain.
+          </Trans>
         </p>
       )}
     </div>

@@ -207,10 +207,10 @@ describe("what needs a heightmap", () => {
       name: "Make symmetric",
     });
     expect(start.disabled).toBe(true);
-    panel().getByText("Needs a heightmap.");
+    panel().getByText("Needs a heightmap, under Terrain.");
     type("Heightmap (-h)", "/m/hills.png");
     await waitFor(() => expect(start.disabled).toBe(false));
-    expect(panel().queryByText("Needs a heightmap.")).toBeNull();
+    expect(panel().queryByText("Needs a heightmap, under Terrain.")).toBeNull();
   });
 
   it("goes for the Sea level slider, which would set both heights", async () => {
