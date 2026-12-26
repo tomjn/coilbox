@@ -448,6 +448,31 @@ describe("PackagePanel", () => {
       ).toBeNull();
     });
 
+    it("says a collection has nothing to package when it has no edits", () => {
+      mockCompiled = compiled([]);
+      render(
+        <PackagePanel
+          // biome-ignore lint/suspicious/noExplicitAny: a trimmed test fixture
+          project={withCollections as any}
+          units={{}}
+          onPackaged={vi.fn()}
+          weaponDefs={{}}
+          library={{}}
+          equipped={{}}
+          clones={{}}
+        />,
+      );
+      fireEvent.click(
+        screen.getByRole("combobox", {
+          name: /restrict this export to a collection/i,
+        }),
+      );
+      fireEvent.click(screen.getByRole("option", { name: "Bots" }));
+      expect(
+        screen.getByText(/this collection has no edits, so there is nothing/i),
+      ).toBeTruthy();
+    });
+
     it("compiles and packages only the picked collection's units", async () => {
       mockCompiled = compiled([{ path: "units/armcom.lua", contents: "" }]);
       render(

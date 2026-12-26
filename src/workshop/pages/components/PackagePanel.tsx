@@ -397,7 +397,12 @@ export function PackagePanel({
     [project, restriction],
   );
 
-  const compiled = useCompiledProject(scopedProject, true);
+  // The units as well as the collection, because a rule matches more of them
+  // once the game has been read.
+  const scopeKey = restriction
+    ? `${restrictTo}:${[...restriction].sort().join(",")}`
+    : "";
+  const compiled = useCompiledProject(scopedProject, true, scopeKey);
 
   const nextVersion = (project.distributionVersion ?? 0) + 1;
   const projectName = project.name;
@@ -602,9 +607,15 @@ export function PackagePanel({
         {mode === "tweak-slots" ? (
           nothingToPackage ? (
             <p className="text-xs text-muted-foreground">
-              <Trans>
-                This project has no edits yet, so there is nothing to pack.
-              </Trans>
+              {restriction ? (
+                <Trans>
+                  This collection has no edits, so there is nothing to pack.
+                </Trans>
+              ) : (
+                <Trans>
+                  This project has no edits yet, so there is nothing to pack.
+                </Trans>
+              )}
             </p>
           ) : (
             <TweakSlotExportSection
@@ -659,9 +670,17 @@ export function PackagePanel({
 
             {nothingToPackage ? (
               <p className="text-xs text-muted-foreground">
-                <Trans>
-                  This project has no edits yet, so there is nothing to package.
-                </Trans>
+                {restriction ? (
+                  <Trans>
+                    This collection has no edits, so there is nothing to
+                    package.
+                  </Trans>
+                ) : (
+                  <Trans>
+                    This project has no edits yet, so there is nothing to
+                    package.
+                  </Trans>
+                )}
               </p>
             ) : null}
 
