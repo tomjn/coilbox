@@ -1,7 +1,7 @@
 //! What the Decompile page takes out of a map without `mapdecompile`, which
 //! always writes the ground picture, and the maps a folder holds (issue #6094).
 
-use crate::{archive, project_files, smf};
+use crate::{archive, project_files, sidecar, smf, Cancel};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -13,6 +13,25 @@ pub enum Take {
     Everything,
     NoTexture,
     Minimap,
+}
+
+impl Take {
+    /// The files that this writes beside the `.smf`, ones that not every map has
+    /// included.
+    pub fn files(self) -> Vec<&'static str> {
+        match self {
+            Take::Everything => [&sidecar::DECOMPILED_FILES[..], &["vegmap.png"]].concat(),
+            Take::NoTexture => vec![
+                "heightmap.png",
+                "metalmap.png",
+                "typemap.png",
+                "vegmap.png",
+                "minimap.png",
+                "features.txt",
+            ],
+            Take::Minimap => vec!["minimap.png"],
+        }
+    }
 }
 
 fn has_extension(path: &Path, wanted: &[&str]) -> bool {
@@ -136,13 +155,20 @@ fn write_features(directory: &Path, smf_path: &Path) -> Result<(), String> {
 /// Write what `take` asks for, ground picture aside, from `directory/mapfile`
 /// into `directory`. The metal and grass maps are the caller's, which writes
 /// them after `mapdecompile` too.
-pub fn write_layers(directory: &Path, mapfile: &str, take: Take) -> Result<(), String> {
+pub fn write_layers(
+    directory: &Path,
+    mapfile: &str,
+    take: Take,
+    cancel: &Cancel,
+) -> Result<(), String> {
     let smf_path = directory.join(mapfile);
     write_minimap(directory, &smf_path)?;
     if take == Take::Minimap {
         return Ok(());
     }
+    cancel.check()?;
     write_heightmap(directory, &smf_path)?;
+    cancel.check()?;
     let (width, height, bytes) = smf::read_smf_types(&smf_path)?;
     let types = image::GrayImage::from_raw(width, height, bytes);
     save(
@@ -150,5 +176,6 @@ pub fn write_layers(directory: &Path, mapfile: &str, take: Take) -> Result<(), S
         "typemap.png",
         types.ok_or("the map layer is the wrong size")?,
     )?;
+    cancel.check()?;
     write_features(directory, &smf_path)
 }

@@ -408,6 +408,8 @@ The images go into the folder that holds the map's `.smf`:
 - A `.sdz` or `.sd7` archive is first unpacked into a folder beside it, with the same name ending in `-edit.sdd`. The images go inside that folder. The copy's `mapinfo.lua` gets `-edit` on the end of its version, so `Acidic Quarry 5.17` becomes `Acidic Quarry 5.17-edit`. That keeps your copy apart from the original in lobbies and map lists. The original archive is not changed.
 - A `.sdd` folder is decompiled in place.
 
+Cancel stops the decompile at any step and leaves your files as they were before it. The unpacked folder is deleted, unless you had an `-edit.sdd` folder from before, which keeps everything it held.
+
 When it finishes, a 3D view of the map appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, a playability panel and the decompiler's output. The map's settings are shown read only, in the same sections as the Compile page.
 
 - Show in folder opens the folder with the images.
