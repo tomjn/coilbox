@@ -159,9 +159,10 @@ end
 -- `options.frame` is the game frame the gadget loads on. 0 unless a test says
 -- otherwise, and more only for a runtime reloaded into a running game.
 --
--- `options.survivors` is the engine a reload is reloading: its units, banks, game
--- rules params and unit defs carry over to the new one, which is everything the
--- engine holds across `/luarules reload`. What the gadget held in its own
+-- `options.survivors` is the engine a reload is reloading: its units, their
+-- command descriptions and rules params, banks, game rules params and unit defs
+-- carry over to the new one, which is everything the engine holds across
+-- `/luarules reload`. What the gadget held in its own
 -- variables does not, because the new engine is a new Lua state.
 function M.newEngine(modOptions, files, options)
 	options = options or {}
@@ -186,6 +187,9 @@ function M.newEngine(modOptions, files, options)
 		-- Game rules params by name. The engine keeps one static table for every
 		-- Lua handle, which is what makes them readable outside synced code.
 		rulesParams = {},
+		-- unitID -> name -> { value = , access = }, from Spring.SetUnitRulesParam.
+		-- `access` is the table of who may read it, as the runtime passed it.
+		unitRulesParams = {},
 		-- Every SendToUnsynced call, as its argument list.
 		sent = {},
 		-- Every GiveOrderToUnit call, as { unitID, cmd, params, opts }. Orders are
@@ -271,6 +275,18 @@ function M.newEngine(modOptions, files, options)
 					value = copy
 				end
 				engine[key][name] = value
+			end
+		end
+		for unitID, descs in pairs(previous.cmdDescs) do
+			engine.cmdDescs[unitID] = {}
+			for index, desc in ipairs(descs) do
+				engine.cmdDescs[unitID][index] = { id = desc.id, name = desc.name, disabled = desc.disabled }
+			end
+		end
+		for unitID, params in pairs(previous.unitRulesParams) do
+			engine.unitRulesParams[unitID] = {}
+			for name, param in pairs(params) do
+				engine.unitRulesParams[unitID][name] = param
 			end
 		end
 		for index, unitID in ipairs(previous.order) do
@@ -631,6 +647,8 @@ function M.newEngine(modOptions, files, options)
 				unit.alive = false
 				-- No attacker, and the weapon id the engine gives a unit Lua removed.
 				fire("UnitDestroyed", unitID, unit.defID, unit.team, nil, nil, nil, -21)
+				-- They are the unit's, so they go with it.
+				engine.unitRulesParams[unitID] = nil
 			end,
 			GetTeamUnitCount = function(team)
 				local count = 0
@@ -824,6 +842,20 @@ function M.newEngine(modOptions, files, options)
 			-- through, so one is readable from every handle including LuaUI.
 			GetGameRulesParam = function(name)
 				return engine.rulesParams[name]
+			end,
+			-- A nil value erases the param here too.
+			SetUnitRulesParam = function(unitID, name, value, access)
+				local params = engine.unitRulesParams[unitID] or {}
+				engine.unitRulesParams[unitID] = params
+				params[name] = value ~= nil and { value = value, access = access } or nil
+			end,
+			-- No value at all for a param nothing set, rather than nil, as the
+			-- engine answers.
+			GetUnitRulesParam = function(unitID, name)
+				local param = (engine.unitRulesParams[unitID] or {})[name]
+				if param then
+					return param.value
+				end
 			end,
 			-- Declaring the game over. Recorded rather than acted on: what the
 			-- runtime passes here is the whole of what a replay says about who won.

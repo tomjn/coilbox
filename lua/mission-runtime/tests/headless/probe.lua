@@ -1409,10 +1409,28 @@ local function checkSurvives(name, unitID)
 	check(name, not hurt(unitID))
 end
 
+-- The middles of the mission's two revealed zones: one lit for ten seconds, one
+-- for good.
+local BRIEF, LASTING = { x = 1000, z = 3200 }, { x = 3200, z = 1000 }
+
+--- Whether the player can see a place, asked of the engine's own sight map.
+local function lit(place)
+	return Spring.IsPosInLos(place.x, Spring.GetGroundHeight(place.x, place.z), place.z, 0)
+end
+
+--- What one team can read of a unit's rules param, by the engine's own rules on
+-- who may.
+local function readAs(team, unitID, name)
+	local value = CallAsTeam(team, Spring.GetUnitRulesParam, unitID, name)
+	return value
+end
+
 plans.reload = {
 	deadline = 400,
 	steps = {
 		{ frame = 5, run = function()
+			check("neither area is in sight before it is revealed", not lit(BRIEF) and not lit(LASTING),
+				tostring(lit(BRIEF)) .. "/" .. tostring(lit(LASTING)))
 			check("the invulnerable actor is on the map and cannot be killed",
 				state().units.hero ~= nil)
 		end },
@@ -1429,6 +1447,30 @@ plans.reload = {
 				end
 			end
 			check("the human's team has an anchor", anchor ~= nil)
+			check("both revealed areas are in sight", lit(BRIEF) and lit(LASTING),
+				tostring(lit(BRIEF)) .. "/" .. tostring(lit(LASTING)))
+			local factory = mission.units.factory
+			check("the factory's icon for the denied def is greyed", iconGreyed(factory, "corak") == true,
+				buildMenu(factory))
+			local greyed = "coilbox_mission_greyed_" .. UnitDefNames.corak.id
+			-- Set rather than waited for, because whether an enemy has a view of the
+			-- factory depends on the map. The engine reads who may see a param from it.
+			Spring.SetUnitLosMask(factory, 1, { los = true })
+			Spring.SetUnitLosState(factory, 1, { los = true })
+			local seen = Spring.GetUnitLosState(factory, 1) or {}
+			check("the enemy sees the factory", seen.los == true, tostring(seen.los))
+			check("and cannot read from it what the mission withholds, though its own side can",
+				readAs(1, factory, greyed) == nil and readAs(0, factory, greyed) == 1,
+				tostring(readAs(1, factory, greyed)) .. "/" .. tostring(readAs(0, factory, greyed)))
+			local spotters, leaks = 0, 0
+			for _, unitID in ipairs(Spring.GetTeamUnits(0) or {}) do
+				if mission.reveal.isSpotter(unitID) then
+					spotters = spotters + (readAs(0, unitID, "coilbox_mission_reveal") and 1 or 0)
+					leaks = leaks + (readAs(1, unitID, "coilbox_mission_reveal") and 1 or 0)
+						+ (readAs(1, unitID, "coilbox_mission_reveal_until") and 1 or 0)
+				end
+			end
+			check("nor what was revealed to it", spotters == 2 and leaks == 0, spotters .. "/" .. leaks)
 			Spring.SetGameRulesParam(HARNESS_HERO, mission.units.hero)
 			Spring.SetGameRulesParam(HARNESS_GRUNT, mission.units.grunt)
 			Spring.SetGameRulesParam(HARNESS_ANCHOR, anchor or -1)
@@ -1442,10 +1484,12 @@ plans.reload = {
 
 -- The probe loaded again, in the game the first one left. Frames are counted
 -- from the one it loaded on, because the reload lands wherever the game is by
--- the time the command arrives.
+-- the time the command arrives. The reload is asked for on frame 60, the timed
+-- reveal ends ten seconds after a trigger at one second, near frame 330, and the
+-- unlock is at twelve, frame 360. So 320 frames on is past both.
 plans.reloaded = {
 	relative = true,
-	deadline = 100,
+	deadline = 330,
 	steps = {
 		{ frame = 10, run = function()
 			local mission = state()
@@ -1471,6 +1515,19 @@ plans.reloaded = {
 				objectiveIs("first") == COMPLETE, objectiveIs("first"))
 			check("and one that was open stays open", objectiveIs("second") == ACTIVE)
 			check("a trigger that had fired is still spent", not armed("tally"), tostring(armed("tally")))
+			check("the reload landed before the timed reveal ends", Spring.GetGameFrame() < 300,
+				Spring.GetGameFrame())
+			check("both revealed areas are still in sight", lit(BRIEF) and lit(LASTING),
+				tostring(lit(BRIEF)) .. "/" .. tostring(lit(LASTING)))
+			check("the factory's icon is still greyed", iconGreyed(mission.units.factory, "corak") == true,
+				buildMenu(mission.units.factory))
+			check("the units lighting them are still left out of the team's count",
+				mission.reveal.spotterCount(0) == 2, mission.reveal.spotterCount(0))
+			for _, unitID in ipairs(Spring.GetTeamUnits(0) or {}) do
+				if Spring.GetUnitRulesParam(unitID, "coilbox_mission_reveal") then
+					checkSurvives("a unit lighting an area still survives a hit", unitID)
+				end
+			end
 		end },
 		{ frame = 60, run = function()
 			check("and did not fire again", rules("coilbox_mission_var_counter") == 6,
@@ -1478,6 +1535,15 @@ plans.reloaded = {
 			check("an actor that is killed after the reload is dead to the mission",
 				rules("coilbox_mission_actor_grunt") == 0 and state().units.grunt == nil,
 				tostring(rules("coilbox_mission_actor_grunt")))
+		end },
+		{ frame = 320, run = function()
+			check("an unlock after the reload frees the icon greyed before it",
+				not armed("unlock") and iconGreyed(state().units.factory, "corak") == false,
+				tostring(armed("unlock")) .. " " .. buildMenu(state().units.factory))
+			check("the timed reveal ended on time after the reload", not lit(BRIEF))
+			check("the reveal with no end is still in sight", lit(LASTING) == true)
+			check("and only its unit is left", state().reveal.spotterCount(0) == 1,
+				state().reveal.spotterCount(0))
 		end },
 	},
 }
