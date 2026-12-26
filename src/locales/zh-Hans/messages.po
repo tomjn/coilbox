@@ -1466,7 +1466,7 @@ msgstr "{0, plural, other {隐藏列表：# 个 id，全部匹配可隐藏的功
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, other {隐藏设置：# 个 id，全部匹配某个部分}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
@@ -20520,6 +20520,10 @@ msgstr "下载 {file} 时无法连接到 {who}"
 msgid "Could not count the backups: {0}"
 msgstr "无法统计备份数量：{0}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not delete \"{name}\": {reason}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Could not delete an original"
@@ -20927,6 +20931,10 @@ msgstr "无法读取：{0}"
 #, fuzzy
 msgid "Could not remove its entries: {line}"
 msgstr "无法移除其条目：{line}"
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not rename \"{name}\": {reason}"
+msgstr ""
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy

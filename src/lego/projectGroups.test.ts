@@ -279,6 +279,18 @@ describe("rosters (#3239)", () => {
     expect(filterGrouped(grouped, "scout 2").rosters[0].projects).toEqual([t2]);
     expect(filterGrouped(grouped, "cake").rosters).toEqual([]);
   });
+
+  it("finds a roster unit's variant by the game of the unit it came from (#6830)", () => {
+    const heavier = member("d", "r1", "Raiders Heavy", "raiders_heavy", {
+      variantOf: "b",
+    });
+    const grouped = groupProjects([t2, t1, heavier]);
+    expect(
+      filterGrouped(grouped, "splinter").rosters.flatMap((r) =>
+        r.projects.map((p) => p.id),
+      ),
+    ).toEqual(["b", "d"]);
+  });
 });
 
 describe("one section per game (#4328)", () => {

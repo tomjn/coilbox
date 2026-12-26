@@ -269,7 +269,7 @@ Each loadout has its own presets, generated or hand written script, unit definit
 
 ### Exporting loadouts
 
-A unit with loadouts exports each loadout as a unit of its own ([issue #3282](https://github.com/tomjn/coilbox/issues/3282)). The export drawer lists the loadouts with the unit name each will get, and a choice of **This loadout** or **All loadouts**. A unit without loadouts exports exactly as before.
+A unit with loadouts exports each loadout as a unit of its own ([issue #3282](https://github.com/tomjn/coilbox/issues/3282)). The export drawer lists the loadouts with the unit name each will get, and a choice of **This loadout** or **All loadouts**. After **All loadouts**, anything that failed for a unit, such as its build picture, is listed under that unit. A unit without loadouts exports exactly as before.
 
 The default unit name is the unit name and the loadout name joined by an underscore, lower case, with letters, digits and underscores only: **Light** on `armpw` is `armpw_light`. You can type a different name for any loadout in the drawer. Names are unique among the loadouts. A name that is already taken gets the smallest number after it, so a second `armpw_light` becomes `armpw_light2`.
 
@@ -898,7 +898,7 @@ The drawer says which of the two is about to happen before you press the button,
 
 Every file above is named after the unit, so renaming the unit and exporting again writes a second set rather than moving the first. The old files stay where they are and the game reads them as another unit, which it will happily put on a build menu and spawn. If you renamed the model too, the old unit is broken as well: the engine drops a definition whose `objectname` no longer resolves, so it is in the game folder but never in the game.
 
-Export does not delete anything. The game folder is yours and two units under two names is occasionally what somebody wanted. What it does is tell you: the export drawer lists what is still there under the old name, with a button that removes it.
+Export does not delete anything. The game folder is yours and two units under two names is occasionally what somebody wanted. What it does is tell you: the export drawer lists what is still there under the old name, with a button that removes it. It keeps one list for each game folder. A folder that cannot be read, such as one on a drive that is not plugged in, is left out until it can be read again.
 
 The button only offers files coilbox can prove it wrote, by checking each one against the digest recorded when it was written. A file you edited after exporting, and a file the game shipped under the same name, are both named and both left where they are. Delete those yourself if you want them gone.
 

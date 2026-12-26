@@ -3296,7 +3296,13 @@ export const contentBlueprintDelete = defineCommand<
 
 /** The in game widgets coilbox ships, by the name the commands take
  *  (issues #1419 and #5180). */
-export type CoilboxWidget = "blueprints" | "skeleton" | "xray" | "save";
+export const COILBOX_WIDGETS = [
+  "blueprints",
+  "skeleton",
+  "xray",
+  "save",
+] as const;
+export type CoilboxWidget = (typeof COILBOX_WIDGETS)[number];
 
 /** What of one of coilbox's in game widgets is installed under a content root,
  *  against what this coilbox ships (issue #1419). */

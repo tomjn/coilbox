@@ -1256,7 +1256,7 @@ msgstr ""
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr ""
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
 msgstr ""
@@ -17088,6 +17088,10 @@ msgstr ""
 msgid "Could not count the backups: {0}"
 msgstr ""
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not delete \"{name}\": {reason}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 msgid "Could not delete an original"
 msgstr ""
@@ -17426,6 +17430,10 @@ msgstr ""
 
 #: src/widgets/pages/RemoveWidget.tsx
 msgid "Could not remove its entries: {line}"
+msgstr ""
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not rename \"{name}\": {reason}"
 msgstr ""
 
 #: src/lego/moduleFileIo.ts

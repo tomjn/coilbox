@@ -71,6 +71,35 @@ describe("SaveBackdrop", () => {
     expect(layers()).toEqual(["a.png"]);
   });
 
+  it("starts each fade from an opaque picture when switching during a fade", () => {
+    const { rerender } = render(<SaveBackdrop picture={pic("a")} />);
+    finishLoading();
+    rerender(<SaveBackdrop picture={pic("b")} />);
+    finishLoading();
+    const leaving = () => {
+      const layer = screen
+        .getAllByTestId("save-backdrop")
+        .find((l) => l.hasAttribute("data-leaving"));
+      return {
+        src: layer?.querySelector("img")?.getAttribute("src"),
+        faded: layer?.classList.contains("opacity-0"),
+      };
+    };
+    // Long enough for the two frames before a fade, and not for its end.
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(leaving()).toEqual({ src: "a.png", faded: true });
+
+    rerender(<SaveBackdrop picture={pic("c")} />);
+    finishLoading();
+    expect(leaving()).toEqual({ src: "b.png", faded: false });
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(leaving()).toEqual({ src: "b.png", faded: true });
+  });
+
   it("keeps the last picture while the next one is still loading", () => {
     const { rerender } = render(<SaveBackdrop picture={pic("a")} />);
     finishLoading();

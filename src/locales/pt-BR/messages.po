@@ -1466,7 +1466,7 @@ msgstr "{0, plural, one {Lista de ocultação: # id, que corresponde a um recurs
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, one {Configurações ocultas: # id, que corresponde a uma seção} other {Configurações ocultas: # ids, todos correspondem a uma seção}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
@@ -20524,6 +20524,10 @@ msgstr "não foi possível conectar a {who} para {file}"
 msgid "Could not count the backups: {0}"
 msgstr "Não foi possível contar os backups: {0}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not delete \"{name}\": {reason}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Could not delete an original"
@@ -20931,6 +20935,10 @@ msgstr "Não foi possível ler: {0}"
 #, fuzzy
 msgid "Could not remove its entries: {line}"
 msgstr "Não foi possível remover as entradas dele: {line}"
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not rename \"{name}\": {reason}"
+msgstr ""
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy

@@ -1466,7 +1466,7 @@ msgstr "{0, plural, one {Verberglijst: # id, en die komt overeen met een verberg
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, one {Verborgen instellingen: # id, en die komt overeen met een sectie} other {Verborgen instellingen: # id’s, die allemaal overeenkomen met een sectie}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
@@ -20524,6 +20524,10 @@ msgstr "kan geen verbinding maken met {who} voor {file}"
 msgid "Could not count the backups: {0}"
 msgstr "Kan de back-ups niet tellen: {0}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not delete \"{name}\": {reason}"
+msgstr ""
+
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
 msgid "Could not delete an original"
@@ -20931,6 +20935,10 @@ msgstr "Kan niet lezen: {0}"
 #, fuzzy
 msgid "Could not remove its entries: {line}"
 msgstr "Kan de vermeldingen niet verwijderen: {line}"
+
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not rename \"{name}\": {reason}"
+msgstr ""
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
