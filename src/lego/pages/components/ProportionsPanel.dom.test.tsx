@@ -95,6 +95,22 @@ describe("ProportionsPanel", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("makes no edit when a rounded value is left as it was (#6826)", () => {
+    const { onChange } = show(
+      unit(WHEELED, { axles: 4, axleSpacing: 64 / 3 }),
+      WHEELED,
+    );
+    const field = screen.getByLabelText(/^Axle spacing/) as HTMLInputElement;
+    expect(field.value).toBe("21.333");
+
+    fireEvent.focus(field);
+    fireEvent.blur(field);
+    expect(onChange).not.toHaveBeenCalled();
+
+    type("Axle spacing", "21.5");
+    expect(onChange).toHaveBeenCalledWith({ axleSpacing: 21.5 });
+  });
+
   it("asks before a count removes a bone that carries a part", () => {
     const project = unit(WHEELED, { axles: 3 });
     const wheel = project.pieces.find((p) => p.bone === "wheel.l3");

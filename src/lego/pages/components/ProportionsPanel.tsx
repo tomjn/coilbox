@@ -488,6 +488,8 @@ function ProportionRow({
   const [sliding, setSliding] = useState<number | null>(null);
 
   function leave() {
+    // The field shows a rounded value, so reading it back is not an edit.
+    if (text === shown) return;
     const parsed = Number.parseFloat(text);
     if (!Number.isFinite(parsed)) {
       setText(shown);

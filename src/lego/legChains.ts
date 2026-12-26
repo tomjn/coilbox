@@ -73,7 +73,7 @@ const ON_THE_LINE = 0.001;
 
 /** The angle between two rotations, the short way round, since a run reports
  *  rotations in `[0, 2π)`. */
-function turnedBy(from: number, to: number): number {
+export function turnedBy(from: number, to: number): number {
   const delta = (to - from) % (2 * Math.PI);
   return Math.abs(
     delta > Math.PI
