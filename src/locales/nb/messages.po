@@ -19484,11 +19484,6 @@ msgstr "Kompatibilitetsmodus er på for {gameName}, men motoren fant ikke {folde
 msgid "Compatibility mode is on for {gameName}, but the game could not be read to check its mutator. Open {gameName} under Library > Games and choose Rebuild."
 msgstr "Kompatibilitetsmodus er på for {gameName}, men spillet kunne ikke leses for å kontrollere mutatoren. Åpne {gameName} under Bibliotek > Spill og velg Bygg på nytt."
 
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "compile"
-msgstr "kompiler"
-
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -21817,11 +21812,6 @@ msgstr "Dekompiler kart"
 #, fuzzy
 msgid "Decompile output streams here."
 msgstr "Utdata fra dekompileringen vises her."
-
-#: src/mapconv/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "decompiled"
-msgstr "dekompilert"
 
 #: src/mapconv/pages/components/FolderResults.tsx
 #: src/mapconv/pages/DecompilePage.tsx

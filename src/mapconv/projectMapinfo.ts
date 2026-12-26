@@ -27,10 +27,10 @@ interface Pending {
   form: FormDraft | undefined;
 }
 
-/** Whether the Compile page has kept its form for a folder. */
-export function useHasKeptForm() {
+/** The form that the Compile page has kept for the project with a given home. */
+export function useKeptForm() {
   const [saved] = useSetting<Record<string, Saved>>(KEY, {});
-  return (dir: string) => saved[dir]?.form !== undefined;
+  return (home: string) => saved[home]?.form;
 }
 
 /** The folders that projects write their maps to when those are not their own. */

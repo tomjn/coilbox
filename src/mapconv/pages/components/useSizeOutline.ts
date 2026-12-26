@@ -12,9 +12,8 @@ import type { Extension, Sides } from "../../bindings";
 import { extendedHeight } from "../../extendSides";
 import type { MapPoint } from "../../mapDoc";
 import { eachSide, UNIT } from "../../resizeSides";
-import { lineOver } from "./useTileLayer";
+import { markLine } from "./markLine";
 
-const COLOUR = 0xfacc15;
 const GONE = 0xef4444;
 const GONE_OPACITY = 0.45;
 /** Elmos between the places where the line and the red take the height of the ground. */
@@ -161,17 +160,17 @@ export function useSizeOutline({
 
     const corners = newCorners(size, added);
     const lines = corners.map((corner, n) => [corner, corners[(n + 1) % 4]]);
-    const { line, free } = lineOver(
+    const { object, free } = markLine(
       handle,
+      "newSize",
       lines.flatMap(([from, to]) => {
         const places = along(from, to, STEP);
         return places
           .slice(1)
           .flatMap((at, last) => [...place(places[last]), ...place(at)]);
       }),
-      COLOUR,
     );
-    handle.scene.add(line);
+    handle.scene.add(object);
 
     const material = new THREE.MeshBasicMaterial({
       color: GONE,

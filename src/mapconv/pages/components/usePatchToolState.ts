@@ -21,6 +21,7 @@ import {
   flattenPatch,
   largestSide,
   type PatchChange,
+  patchCopies,
   patchCorners,
   patchesOf,
   reorderPatch,
@@ -34,9 +35,6 @@ import type { PatchToolState } from "./patchToolContext";
 import { usePatchEditing } from "./usePatchEditing";
 import { type GroundLines, useTileLayer } from "./useTileLayer";
 
-const SELECTED = 0xffffff;
-const FAULT = 0xf87171;
-
 const NO_OUTLINES: never[] = [];
 const NO_PATCHES: MapPatch[] = [];
 
@@ -44,6 +42,15 @@ const NO_PATCHES: MapPatch[] = [];
 function sidesOf(patch: MapPatch): GroundLines["lines"] {
   const corners = patchCorners(patch);
   return corners.map((from, n) => ({ from, to: corners[(n + 1) % 4] }));
+}
+
+/** From corner to corner of a patch, both ways. */
+function crossOf(patch: MapPatch): GroundLines["lines"] {
+  const [a, b, c, d] = patchCorners(patch);
+  return [
+    { from: a, to: c },
+    { from: b, to: d },
+  ];
 }
 
 export function usePatchToolState({
@@ -253,15 +260,24 @@ export function usePatchToolState({
     },
   });
 
-  // A line round the selected patch, and round each whose picture cannot be read. The
-  // picture alone follows the pointer in a drag.
+  // A line round the selected patch and each of its copies, and round each whose picture
+  // cannot be read. The pictures alone follow the pointer in a drag.
   const lines = useMemo<GroundLines[]>(() => {
     if (!active || dragging) return [];
+    const sides = { width: worldWidth, height: worldHeight, symmetry };
+    const copies = one ? patchCopies(doc, one.id, sides) : [];
     return [
-      ...faults.map(({ patch }) => ({ color: FAULT, lines: sidesOf(patch) })),
-      ...(one ? [{ color: SELECTED, lines: sidesOf(one) }] : []),
+      {
+        mark: "wrong",
+        lines: faults.flatMap(({ patch }) => [
+          ...sidesOf(patch),
+          ...crossOf(patch),
+        ]),
+      },
+      { mark: "copy", lines: copies.flatMap(sidesOf) },
+      { mark: "selected", lines: one ? sidesOf(one) : [] },
     ];
-  }, [active, dragging, faults, one]);
+  }, [active, dragging, faults, one, doc, worldWidth, worldHeight, symmetry]);
   useTileLayer({
     handle,
     worldWidth,

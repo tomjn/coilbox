@@ -28,6 +28,7 @@ import { type TileSize, tileAt } from "../../tileEdits";
 import { TILE_GRID } from "../../tileGround";
 import { ANTICLOCKWISE, CLOCKWISE, type TileWay } from "../../tileTurn";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import { RUBBER_BAND } from "./markLine";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 export interface TileEditing {
@@ -132,13 +133,7 @@ export function useTileEditing(opts: TileEditing): void {
       if (!boxEl) {
         boxEl = document.createElement("div");
         boxEl.dataset.tileBox = "";
-        Object.assign(boxEl.style, {
-          position: "fixed",
-          pointerEvents: "none",
-          zIndex: "50",
-          border: "1px dashed #fef08a",
-          background: "rgba(254, 240, 138, 0.12)",
-        });
+        Object.assign(boxEl.style, RUBBER_BAND);
         document.body.appendChild(boxEl);
       }
       Object.assign(boxEl.style, {

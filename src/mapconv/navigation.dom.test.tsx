@@ -32,6 +32,7 @@ vi.mock("../general/features", () => ({
   gateFeature: (_: string, loader: unknown) => loader,
 }));
 vi.mock("./bindings", () => ({
+  mcCardPicture: async () => ({ thumbFile: null, thumb: null }),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfoForm: async () => ({ form: null }),
   mcListMaps: async () => ({ maps: [] }),
@@ -63,7 +64,8 @@ vi.mock("./drafts", () => ({
     () => {},
   ],
 }));
-vi.mock("./projects", () => ({
+vi.mock("./projects", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useMapProjects: () => ({
     projects: [
       {

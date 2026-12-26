@@ -16,6 +16,7 @@ import {
   largestSide,
   type MapSides,
   patchAt,
+  patchCopies,
   patchCorners,
   raisePatches,
   reorderPatch,
@@ -503,5 +504,18 @@ describe("largestSide", () => {
     const side = largestSide(MAP);
     expect(covers(side)).toBe(true);
     expect(covers(side * 0.99)).toBe(false);
+  });
+});
+
+describe("patchCopies", () => {
+  it("finds the copies that change with a patch, and none without a symmetry", () => {
+    const map: MapSides = { ...MAP, symmetry: "eastWest" };
+    const photo = { name: "Road", picture: ".patches/a.png" };
+    const size = { width: 200, height: 100 };
+    const at = { x: 500, z: 300 };
+    const { doc, id } = addPatch(emptyMapDoc(), { ...photo, ...size }, at, map);
+    expect(patchCopies(doc, id, map).map(({ x }) => x)).toEqual([1548]);
+    expect(patchCopies(doc, id, MAP)).toEqual([]);
+    expect(patchCopies(doc, "gone", map)).toEqual([]);
   });
 });

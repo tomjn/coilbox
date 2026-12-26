@@ -25,7 +25,7 @@ At the top:
 - Create from existing map picks one of your installed maps and opens it on the Decompile page, ready to take apart.
 - Open from folder adds a map folder you already have, such as a `.sdd`.
 
-Each card shows a picture of the map, its name, its folder, and whether you made it here or decompiled it.
+Each card shows a picture of the map, its name and its folder. The picture is the map as you last compiled it. Before the first compile it is the ground picture, without the terrain tiles and patches you placed.
 
 - Open opens the map on the Compile page, with the options you used last time.
 - Folder opens the project's folder on your computer.
@@ -103,6 +103,7 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 
 Tiles, Patches, Metal, Features and Start boxes work alike:
 
+- A thick white line is round what is selected, and a thin green line shows what a click would place. A dashed line is a mirrored copy of either. A start box keeps its team's colour, and the white line beside it is thicker when it is selected.
 - Press Escape once to put down what you are placing, or to drop what is selected. Press it again to leave the tool. If you put a tile or a feature down, the one you placed last is selected, and the next Escape still leaves the tool. If you change that one first, the next Escape drops it.
 - The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot or a start box, and 8 for a patch or a feature. A key you hold down is one step for undo.
 - Delete on the keyboard, or the Delete button in the panel, removes what is selected.
@@ -222,7 +223,7 @@ Moving or turning a tile does not change its height. Select one tile to type its
 
 With no tile in hand, click an empty place beside a tile. The panel then lists the tiles under Fits here, Nearly fits and Other tiles. The one you choose is turned the way it fits.
 
-A pink line on the map marks a join that does not fit, and the list of problems counts them. Blend joins smooths the ground over at each join, up to the width you choose there. Turned off, a yellow line marks each join that nearly fits.
+A pink line on the map marks a join that does not fit, and the list of problems counts them. Blend joins smooths the ground over at each join, up to the width you choose there. Turned off, a dotted yellow line marks each join that nearly fits. A red outline with a cross marks a tile that coilbox cannot read.
 
 #### Fill the map
 
@@ -334,7 +335,7 @@ Map size can fill the new ground with the map that is already there. You can bui
 
 1. Open Map size and set New ground to Copy of the map.
 2. Under West or east, choose the Side that a copy goes on, or No copy. Do the same under North or south. With a copy both ways the new map has four parts. The one in the corner lies the one copy's way after the other's.
-3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff. With no gap, the stage draws a line along the places where the heights differ. It is yellow where they are more than 4 elmos apart and pink where they are more than 16 apart. The panel counts those places, each 128 elmos long.
+3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff. With no gap, the stage draws a line along the places where the heights differ. It is dotted and yellow where they are more than 4 elmos apart, and unbroken and pink where they are more than 16 apart. The panel counts those places, each 128 elmos long.
 4. For each copy, set the Gap between it and your map, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
 5. Look at the copies on the stage. They show the ground, the heights, the water, the terrain tiles and the patches. Metal spots, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
 6. Select Apply.
@@ -367,9 +368,9 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 ### Symmetry
 
-Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis.
+Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
-With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag.
+With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 

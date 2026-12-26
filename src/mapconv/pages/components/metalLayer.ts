@@ -14,9 +14,6 @@
  */
 
 import * as THREE from "three";
-import { Line2 } from "three/addons/lines/Line2.js";
-import { LineGeometry } from "three/addons/lines/LineGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 import { createHeatmapLayer } from "@/lib/heatmapLayer";
 import type { MapScene3D } from "@/lib/mapScene";
@@ -24,6 +21,7 @@ import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 import { paintMetalGrid } from "../../metalPaint";
 import type { MetalGrid } from "../../metalSpots";
+import { markDisc, markLine, piecesOf } from "./markLine";
 import type { StartPos } from "./useStartPositionMarkers";
 
 /** What the spot markers are drawn under, so they can be found as one thing. */
@@ -39,11 +37,6 @@ const DISC_ELMOS = 56;
 
 /** Corners of each ring. A ring of 500 elmos has one every 8 elmos or so. */
 const RING_SEGMENTS = 64;
-
-/** How wide a ring is drawn, in pixels. `LineBasicMaterial.linewidth` is
- *  ignored by every WebGL driver, so this is a `Line2`, as the zones' marquee
- *  is. */
-const RING_WIDTH = 2;
 
 /** The markers' colour. Not the green of the amounts under them. */
 const MARKER_COLOR = 0xfef08a;
@@ -67,13 +60,14 @@ export interface MetalLayer {
    * grid is the picture on the ground and may be null, as when the project has
    * no metal map yet. No spots and no grid draws nothing, which is how the
    * layer is switched off. `selected` is the index of the spot drawn
-   * highlighted, if any.
+   * highlighted, if any, and `copies` are those of its mirrored copies.
    */
   draw: (
     grid: MetalGrid | null,
     spots: MapPoint[],
     extractorRadius: number,
     selected?: number | null,
+    copies?: readonly number[],
   ) => void;
   /** What a pointer can hit to pick a spot: one disc for each spot drawn, in the
    *  order the spots were given. */
@@ -88,77 +82,27 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
   root.name = ROOT_NAME;
   handle.scene.add(root);
 
-  let owned: { dispose: () => void }[] = [];
+  let owned: (() => void)[] = [];
+  let discs: THREE.Object3D[] = [];
   const clear = () => {
     root.clear();
-    for (const spent of owned) spent.dispose();
+    for (const free of owned) free();
     owned = [];
+    discs = [];
   };
 
-  const mark = (
-    spot: MapPoint,
-    radius: number,
-    viewport: THREE.Vector2,
-    selected: boolean,
-  ) => {
-    const color = selected ? SELECTED_COLOR : MARKER_COLOR;
-    const centre = { x: spot.x, z: spot.z };
-    const base = deps.groundAt(centre);
-    const group = new THREE.Group();
-    const at = worldToScene(
-      centre,
-      deps.worldWidth,
-      deps.worldHeight,
-      handle.scale,
-    );
-    group.position.set(at.x, base * handle.scale, at.z);
-    // Built in elmos, so the whole marker takes the scene's elmo scale.
-    group.scale.setScalar(handle.scale);
-
-    const discGeometry = new THREE.CircleGeometry(
-      selected ? DISC_ELMOS * SELECTED_SCALE : DISC_ELMOS,
-      24,
-    );
-    discGeometry.rotateX(-Math.PI / 2);
-    discGeometry.translate(0, LIFT_ELMOS, 0);
-    const discMaterial = new THREE.MeshBasicMaterial({
-      color,
-      side: THREE.DoubleSide,
-      depthTest: false,
-    });
-    const disc = new THREE.Mesh(discGeometry, discMaterial);
-    disc.renderOrder = 3;
-    group.add(disc);
-
-    const ring: number[] = [];
-    for (let i = 0; i <= RING_SEGMENTS; i++) {
+  /** The places round a spot at the extractor's reach, in elmos from it. */
+  const ringOf = (spot: MapPoint, radius: number, base: number) =>
+    Array.from({ length: RING_SEGMENTS + 1 }, (_, i) => {
       const angle = (i / RING_SEGMENTS) * Math.PI * 2;
       const dx = Math.cos(angle) * radius;
       const dz = Math.sin(angle) * radius;
-      ring.push(
-        dx,
-        deps.groundAt({ x: spot.x + dx, z: spot.z + dz }) - base + LIFT_ELMOS,
-        dz,
-      );
-    }
-    const ringGeometry = new LineGeometry();
-    ringGeometry.setPositions(ring);
-    const ringMaterial = new LineMaterial({
-      color,
-      linewidth: selected ? RING_WIDTH * 2 : RING_WIDTH,
-      depthTest: false,
+      const ground = deps.groundAt({ x: spot.x + dx, z: spot.z + dz });
+      return [dx, ground - base + LIFT_ELMOS, dz];
     });
-    ringMaterial.resolution.copy(viewport);
-    const line = new Line2(ringGeometry, ringMaterial);
-    line.renderOrder = 3;
-    group.add(line);
-
-    owned.push(discGeometry, discMaterial, ringGeometry, ringMaterial);
-    root.add(group);
-  };
 
   return {
-    draw: (grid, spots, extractorRadius, selected = null) => {
+    draw: (grid, spots, extractorRadius, selected = null, copies = []) => {
       clear();
       if (grid) {
         heat.drawPixels(paintMetalGrid(grid), grid.width, grid.height);
@@ -169,14 +113,56 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
         handle.render();
         return;
       }
-      const viewport = new THREE.Vector2();
-      handle.renderer.getSize(viewport);
+      const plain = markDisc(DISC_ELMOS, MARKER_COLOR, 24);
+      const chosen = markDisc(DISC_ELMOS * SELECTED_SCALE, SELECTED_COLOR, 24);
+      owned.push(plain.dispose, chosen.dispose);
+      // The rings of all that look alike are one line, or 200 spots would take 400.
+      const rings: Record<"spot" | "copy", number[]> = { spot: [], copy: [] };
       for (const [i, spot] of spots.entries()) {
-        mark(spot, extractorRadius, viewport, i === selected);
+        const base = deps.groundAt({ x: spot.x, z: spot.z });
+        const at = worldToScene(
+          spot,
+          deps.worldWidth,
+          deps.worldHeight,
+          handle.scale,
+        );
+        const group = new THREE.Group();
+        group.position.set(at.x, base * handle.scale, at.z);
+        // Built in elmos, so the whole marker takes the scene's elmo scale.
+        group.scale.setScalar(handle.scale);
+        root.add(group);
+        const disc = (i === selected ? chosen : plain).make();
+        disc.position.y = LIFT_ELMOS;
+        group.add(disc);
+        discs.push(disc);
+
+        const ring = ringOf(spot, extractorRadius, base);
+        if (i === selected) {
+          // In the group, so that it goes with the disc in a drag.
+          const line = markLine(handle, "selected", piecesOf(ring), {
+            elmo: 1,
+          });
+          group.add(line.object);
+          owned.push(line.free);
+          continue;
+        }
+        const placed = ring.map(([x, y, z]) => [
+          at.x + x * handle.scale,
+          (base + y) * handle.scale,
+          at.z + z * handle.scale,
+        ]);
+        const pieces = rings[copies.includes(i) ? "copy" : "spot"];
+        for (const piece of piecesOf(placed)) pieces.push(piece);
+      }
+      for (const mark of ["spot", "copy"] as const) {
+        if (rings[mark].length === 0) continue;
+        const line = markLine(handle, mark, rings[mark]);
+        root.add(line.object);
+        owned.push(line.free);
       }
       handle.render();
     },
-    discs: () => root.children.map((group) => group.children[0]),
+    discs: () => discs,
     dispose: () => {
       clear();
       root.removeFromParent();

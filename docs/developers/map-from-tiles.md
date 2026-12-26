@@ -51,7 +51,7 @@ The coast goes along the far side of the map, with the sea towards the outside.
 1. Type coast in Search tiles and select Coast, straight 1. Its sea is already on the far side.
 2. Click in the far left corner of the map. The copy goes in the far right corner.
 3. Press Escape once, and clear Search tiles.
-4. Click the grass right beside the coast tile, at the far edge of the map. A small blue square marks the place.
+4. Click the grass right beside the coast tile, at the far edge of the map. A small white square marks the place.
 
 The panel now lists the tiles that match under Fits here. Grass from Fill the map counts as empty for this.
 
