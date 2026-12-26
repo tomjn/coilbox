@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
+  COILBOX_WIDGETS,
   type CoilboxWidget,
   contentOpenPath,
   contentWidgetRemove,
@@ -217,13 +218,6 @@ export function RemoveWidgetButton({
     </Popover>
   );
 }
-
-const COILBOX_WIDGETS: readonly CoilboxWidget[] = [
-  "blueprints",
-  "skeleton",
-  "xray",
-  "save",
-];
 
 /** Which of coilbox's widgets a row's file is, going by the `coilbox_<id>` its
  *  file name starts with, as the plugin names them. */
