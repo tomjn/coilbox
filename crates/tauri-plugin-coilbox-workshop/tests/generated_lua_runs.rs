@@ -952,3 +952,29 @@ fn a_carried_import_that_returns_early_does_not_stop_what_follows() {
         assert_eq!(out["armpw"]["health"], json!(7), "{what}");
     }
 }
+
+/// Issue #7046. An import whose lines end in a lone carriage return is whole
+/// Lua by itself, and still is once its comments are packed away.
+#[test]
+fn a_carried_import_with_carriage_return_line_endings_parses_once_packed() {
+    let mut project: ModProject = serde_json::from_value(json!({
+        "name": "Test project",
+        "gameName": "Balanced Annihilation V15.9.8",
+        "edits": {},
+    }))
+    .expect("parse");
+    project.read_only_lua = vec![ReadOnlyLuaBlock {
+        title: "Imported".to_string(),
+        lua: "if a then -- c\rend".to_string(),
+        note: "Decoded as a program, not data.".to_string(),
+        form: Some("block".to_string()),
+    }];
+    let compiled = compile(&project);
+    assert_eq!(compiled.chunks.len(), 1);
+    let packed = numbered_slot_lua(&compiled.chunks);
+    let root = tempfile::tempdir().expect("tempdir");
+    SpringLua::new(root.path())
+        .expect("vm")
+        .check_syntax(&packed, "packed.lua")
+        .unwrap_or_else(|e| panic!("{e}\n\n{packed}"));
+}

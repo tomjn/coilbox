@@ -1106,6 +1106,38 @@
     }
   },
   {
+    "chunks": [
+      {
+        "form": "block",
+        "lua": "do\n(function(...)\nfor _, d in pairs(UnitDefs) do -- every unit\r  d.health = d.health * 2\rend -- done\nend)()\nend",
+        "reason": "Carried from a decoded import as it stands. Coilbox never runs it, and cannot edit it either, so it is written out the way it arrived.",
+        "title": "tweakdefs",
+        "unit": null
+      }
+    ],
+    "name": "Carried Lua with carriage return line endings",
+    "pack": {
+      "oversized": [],
+      "tweakdefs": [
+        "!bset tweakdefs ZG8gKGZ1bmN0aW9uKC4uLikgZm9yIF8sIGQgaW4gcGFpcnMoVW5pdERlZnMpIGRvIGQuaGVhbHRoID0gZC5oZWFsdGggKiAyIGVuZCBlbmQpKCkgZW5k"
+      ],
+      "unplaced": []
+    },
+    "project": {
+      "edits": {},
+      "gameName": "Beyond All Reason test-1",
+      "name": "Carried Lua with carriage return line endings",
+      "readOnlyLua": [
+        {
+          "form": "block",
+          "lua": "for _, d in pairs(UnitDefs) do -- every unit\r  d.health = d.health * 2\rend -- done",
+          "note": "Decoded as a program, not data.",
+          "title": "tweakdefs"
+        }
+      ]
+    }
+  },
+  {
     "chunks": [],
     "name": "Nothing at all",
     "pack": {
