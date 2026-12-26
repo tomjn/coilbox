@@ -56,6 +56,7 @@ mod ta_glow;
     reason = "it writes in a folder it has just made"
 )]
 mod ta_import;
+mod ta_keys;
 #[expect(
     clippy::disallowed_methods,
     reason = "it writes in a folder it has just made"

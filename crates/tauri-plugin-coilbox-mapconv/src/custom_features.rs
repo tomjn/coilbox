@@ -19,6 +19,7 @@ use crate::archive::archive_root;
 use crate::features::MAX_NAME_BYTES;
 use crate::open_image;
 use crate::project_files;
+use crate::ta_keys;
 use crate::tile_defs::{MODELS, PICTURES};
 use crate::tile_features;
 
@@ -962,8 +963,16 @@ pub(crate) fn used_by_others(root: &Path, others: &[&Definition]) -> HashSet<Str
         let named = keys.custom.values().filter_map(|value| in_textures(value));
         used.extend(named.map(|name| name.to_lowercase()));
     }
-    for object in others.iter().filter_map(|d| d.object.as_ref()) {
-        let Some(path) = model_file(root, object) else {
+    for ground in others.iter().filter_map(|d| ta_keys::read(d).ok()?.ground) {
+        used.insert(ground.picture.to_lowercase());
+    }
+    let objects = others.iter().flat_map(|d| {
+        let folders = ta_keys::folders(ta_keys::by_game(d)).iter();
+        let object = d.object.iter();
+        object.flat_map(move |object| folders.clone().map(move |one| format!("{one}{object}")))
+    });
+    for object in objects {
+        let Some(path) = model_file(root, &object) else {
             continue;
         };
         if let Some(name) = path.file_name() {

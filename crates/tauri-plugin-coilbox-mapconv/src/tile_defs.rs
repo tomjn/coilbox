@@ -20,6 +20,7 @@ use crate::custom_features::{
 use crate::features::MAX_NAME_BYTES;
 use crate::placer::quoted;
 use crate::project_files::refuse_way_out;
+use crate::ta_keys::{self, by_game, folders, Ground};
 use crate::ta_marks::MAX_PIXELS;
 use crate::tile_look::hash;
 use crate::tile_set::is_plain;
@@ -89,8 +90,8 @@ pub struct Bundle {
 }
 
 /// The definitions of `wanted` and of what they turn into. One that cannot be given to
-/// another map is left out, and has no name in the answer: its model is no `.s3o`, a file is
-/// missing or cannot be read, or it is scenery from Total Annihilation, which needs more.
+/// another map is left out, and has no name in the answer: its model is no `.s3o`, or a file
+/// is missing or cannot be read.
 ///
 /// The answer for its own result is the same again.
 pub(crate) fn take<'a>(found: &Defs, wanted: impl IntoIterator<Item = &'a str>) -> Bundle {
@@ -116,12 +117,12 @@ pub(crate) fn take_within<'a>(
     let mut out = Bundle::default();
     let mut pixels = 0;
     for name in &wanted {
-        let (chain, _) = taker.chain(name);
-        if chain.is_empty() || !chain.iter().all(|one| taker.ready(one).is_some()) {
+        let all = taker.all_from(name);
+        if all.is_empty() || !all.iter().all(|one| taker.ready(one).is_some()) {
             continue;
         }
         let mut files = Files::new();
-        for one in &chain {
+        for one in &all {
             files.extend(
                 taker
                     .ready(one)
@@ -140,7 +141,7 @@ pub(crate) fn take_within<'a>(
         let files = files.into_iter();
         out.files
             .extend(files.map(|(path, file)| (path, file.bytes.to_vec())));
-        for one in &chain {
+        for one in &all {
             taker.put(one, &mut out);
         }
     }
@@ -166,13 +167,14 @@ struct Ready {
     digest: String,
 }
 
-/// How a chain of features that turn into each other ends.
-enum End {
-    Nothing,
-    /// With one of the game's.
-    Game(String),
-    /// With the one at this place in the chain again.
-    Back(usize),
+/// What the models of a definition are under their new name.
+#[derive(Clone)]
+struct Named {
+    name: String,
+    /// The models with their pictures.
+    files: Files,
+    /// How many pictures each of them can play.
+    frames: u32,
 }
 
 struct Taker<'a> {
@@ -180,9 +182,9 @@ struct Taker<'a> {
     /// How many bytes the models that are still to be read may take.
     left: &'a mut usize,
     ready: HashMap<String, Option<Rc<Ready>>>,
-    /// The name of each model, with its bytes and those of its pictures. This and the next
-    /// are by the file and not by its name in a definition, which can be in any case.
-    models: HashMap<PathBuf, Option<(String, Files)>>,
+    /// What was read of each model, by its file for each game. This and the next are by the
+    /// file and not by its name in a definition, which can be in any case.
+    models: HashMap<Vec<PathBuf>, Option<Named>>,
     /// The name and the bytes of each picture.
     pictures: HashMap<PathBuf, Option<(String, File)>>,
 }
@@ -190,31 +192,45 @@ struct Taker<'a> {
 /// Models and pictures, by their paths in a set.
 type Files = BTreeMap<String, File>;
 
-/// The feature that one with these `keys` turns into.
-fn dead(keys: &Keys) -> Option<String> {
-    let name = keys.get("featuredead")?.as_str()?.to_lowercase();
-    (!name.is_empty()).then_some(name)
+/// The key of what a feature is once it is destroyed.
+const DEAD: &str = "featuredead";
+
+/// The features that one with these `keys` turns into, by the key that says so.
+fn turns_into(keys: &Keys) -> Vec<(&'static str, String)> {
+    let custom = keys.get("customparams");
+    let dead = [(DEAD, keys.get(DEAD))].into_iter();
+    let more = ta_keys::TURNS_INTO.map(|key| (key, custom.and_then(|custom| custom.get(key))));
+    dead.chain(more)
+        .filter_map(|(key, name)| Some((key, name?.as_str()?.to_lowercase())))
+        .filter(|(_, name)| !name.is_empty())
+        .collect()
+}
+
+/// Gives `keys` another feature to turn into.
+fn turn_into(keys: &mut Keys, key: &str, name: String) {
+    if key == DEAD {
+        keys.insert(key.into(), name.into());
+    } else if let Some(Value::Object(custom)) = keys.get_mut("customparams") {
+        custom.insert(key.into(), name.into());
+    }
 }
 
 impl Taker<'_> {
-    /// `name` and what it turns into, over and over, for as long as that is defined here.
-    fn chain(&self, name: &str) -> (Vec<String>, End) {
-        let mut chain: Vec<String> = Vec::new();
-        let mut next = name.to_string();
-        loop {
-            if let Some(at) = chain.iter().position(|one| *one == next) {
-                return (chain, End::Back(at));
+    /// `name` and all that it turns into, over and over, as far as that is defined here. The
+    /// order goes only by what turns into what.
+    fn all_from(&self, name: &str) -> Vec<String> {
+        let mut all = Vec::new();
+        let mut seen = HashSet::new();
+        let mut left = vec![name.to_string()];
+        while let Some(name) = left.pop() {
+            if !is_custom(self.found, &name) || !seen.insert(name.clone()) {
+                continue;
             }
-            if !is_custom(self.found, &next) {
-                return (chain, End::Game(next));
-            }
-            let found = &self.found[&next];
-            chain.push(next);
-            match dead(&found.keys) {
-                Some(dead) => next = dead,
-                None => return (chain, End::Nothing),
-            }
+            let next = turns_into(&self.found[&name].keys).into_iter().rev();
+            left.extend(next.map(|(_, name)| name));
+            all.push(name);
         }
+        all
     }
 
     fn ready(&mut self, name: &str) -> Option<Rc<Ready>> {
@@ -228,20 +244,30 @@ impl Taker<'_> {
     fn read(&mut self, name: &str) -> Option<Ready> {
         let found = self.found.get(name)?;
         let (mut keys, root) = (found.keys.clone(), &found.root);
-        if !keys.values().all(is_data) || is_total_annihilation(&keys) {
+        if !keys.values().all(is_data) || ta_keys::has_unknown(&keys) {
             return None;
         }
         let mut files = Files::new();
         let seen = definition(name, &Value::Object(keys.clone()), false, "");
-        if let Some(object) = seen.object {
-            let model = self.model(root, &object, &mut files)?;
-            keys.insert("object".into(), model.into());
+        let ta = ta_keys::read(&seen).ok()?;
+        if let Some(object) = &seen.object {
+            let model = self.model(root, object, by_game(&seen))?;
+            if ta.frames > model.frames {
+                return None;
+            }
+            files.extend(model.files);
+            keys.insert("object".into(), model.name.into());
         }
         if let Some((picture, ..)) = seen.keys.decal.filter(|(name, ..)| !name.is_empty()) {
             let picture = self.picture(root, &picture, &mut files)?;
             keys.insert("buildinggrounddecaltype".into(), picture.into());
         }
         if let Some(Value::Object(custom)) = keys.get_mut("customparams") {
+            if let Some(ground) = ta.ground {
+                let picture = self.picture(root, &ground.picture, &mut files)?;
+                let ground = Ground { picture, ..ground };
+                custom.insert(ta_keys::GROUND.into(), ground.text().into());
+            }
             for value in custom.values_mut() {
                 let Some(picture) = value.as_str().and_then(in_textures) else {
                     continue;
@@ -260,7 +286,10 @@ impl Taker<'_> {
         let names_itself = keys.get("name").is_some_and(own);
         let front = front_of(name);
         let mut content = keys.clone();
-        content.remove("featuredead");
+        content.remove(DEAD);
+        if let Some(Value::Object(custom)) = content.get_mut("customparams") {
+            custom.retain(|key, _| !ta_keys::TURNS_INTO.contains(&key.as_str()));
+        }
         if names_itself {
             content.remove("name");
         }
@@ -274,50 +303,66 @@ impl Taker<'_> {
         })
     }
 
-    /// Reads the model `object`, puts it and its pictures in `files`, and answers its new
-    /// name.
-    fn model(&mut self, root: &Path, object: &str, files: &mut Files) -> Option<String> {
-        let path = model_file(root, object)?;
-        if !self.models.contains_key(&path) {
-            let read = self.read_model(root, &path);
-            self.models.insert(path.clone(), read);
+    /// Reads the model `object`, or all of them when it has some `by_game`.
+    fn model(&mut self, root: &Path, object: &str, by_game: Option<&str>) -> Option<Named> {
+        let folders = folders(by_game);
+        let paths = folders
+            .iter()
+            .map(|folder| model_file(root, &format!("{folder}{object}")));
+        let paths: Vec<PathBuf> = paths.collect::<Option<_>>()?;
+        if !self.models.contains_key(&paths) {
+            let read = self.read_models(root, folders, &paths);
+            self.models.insert(paths.clone(), read);
         }
-        let (name, own) = self.models[&path].clone()?;
-        files.extend(own);
-        Some(name)
+        self.models[&paths].clone()
     }
 
-    fn read_model(&mut self, root: &Path, path: &Path) -> Option<(String, Files)> {
-        let file = path.file_name()?.to_str()?.to_string();
-        if extension(&file) != "s3o" || refuse_way_out(root, path).is_err() {
-            return None;
-        }
+    /// The models at `paths`, one for each of `folders`. They get one name, because a game
+    /// chooses between them by the folder.
+    fn read_models(&mut self, root: &Path, folders: &[&str], paths: &[PathBuf]) -> Option<Named> {
+        let file = paths.first()?.file_name()?.to_str()?;
         let mut files = Files::new();
-        let mut bytes = std::fs::read(path).ok()?;
-        let mut model = coilbox_s3o::read_within(&bytes, self.left).ok()?;
+        let mut frames = u32::MAX;
+        let (mut as_found, mut written) = (Vec::new(), Vec::new());
         let mut renamed = false;
-        for name in [&mut model.texture1, &mut model.texture2] {
-            if !name.is_empty() {
-                let new = self.picture(root, name, &mut files)?;
-                renamed |= new != *name;
-                *name = new;
+        for path in paths {
+            if extension(path.to_str()?) != "s3o" || refuse_way_out(root, path).is_err() {
+                return None;
             }
+            let bytes = std::fs::read(path).ok()?;
+            let mut model = coilbox_s3o::read_within(&bytes, self.left).ok()?;
+            for name in [&mut model.texture1, &mut model.texture2] {
+                if !name.is_empty() {
+                    let new = self.picture(root, name, &mut files)?;
+                    renamed |= new != *name;
+                    *name = new;
+                }
+            }
+            frames = frames.min(ta_keys::frames_in(&model));
+            // This refuses a model whose indices lead out of it.
+            let again = coilbox_s3o::write(&model).ok()?;
+            *self.left = self.left.checked_sub(after(&bytes, &again))?;
+            as_found.push(bytes);
+            written.push(again);
         }
-        // This refuses a model whose indices lead out of it.
-        let written = coilbox_s3o::write(&model).ok()?;
-        *self.left = self.left.checked_sub(after(&bytes, &written))?;
-        // One that has its name from its content stays as it is, so that a coilbox that
-        // writes models in another order still knows it.
-        if renamed || !is_named_for(&file, &bytes) {
-            bytes = written;
+        // Those that have their name from their content stay as they are, so that a coilbox
+        // that writes models in another order still knows them.
+        let stem = &file[..file.len() - 4];
+        let keep = !renamed && named(stem, &hash_of(folders, &as_found)) == stem;
+        let models = if keep { as_found } else { written };
+        let name = format!("{}.s3o", named(stem, &hash_of(folders, &models)));
+        for (folder, bytes) in folders.iter().zip(models) {
+            let file = File {
+                bytes: Rc::new(bytes),
+                pixels: 0,
+            };
+            files.insert(format!("{MODELS}/{folder}{name}"), file);
         }
-        let name = format!("{}.s3o", named(&file[..file.len() - 4], &hash(&bytes)));
-        let file = File {
-            bytes: Rc::new(bytes),
-            pixels: 0,
-        };
-        files.insert(format!("{MODELS}/{name}"), file);
-        Some((name, files))
+        Some(Named {
+            name,
+            files,
+            frames,
+        })
     }
 
     /// Reads the picture `name`, puts it in `files` and answers its new name.
@@ -342,26 +387,42 @@ impl Taker<'_> {
         Some(name)
     }
 
-    /// The new name of the definition called `name`, whose chain is ready.
+    /// The new name of the definition called `name`, when it and all it turns into are ready.
     fn name_of(&mut self, name: &str) -> Option<String> {
-        let (chain, end) = self.chain(name);
+        let all = self.all_from(name);
+        let places: HashMap<&str, usize> = all.iter().map(String::as_str).zip(0..).collect();
+        let next: Vec<_> = all
+            .iter()
+            .map(|one| turns_into(&self.found[one].keys))
+            .collect();
         let mut content = String::new();
-        for one in &chain {
+        for one in &all {
             content += &self.ready(one)?.digest;
             content.push('\n');
         }
-        content += &match end {
-            End::Nothing => String::new(),
-            End::Game(name) => format!("game {name}"),
-            End::Back(at) => format!("back {at}"),
-        };
+        // Those that can only be destroyed are a chain, and keep the names of the first
+        // version, which says nothing of what is next in the chain.
+        let is_chain = next.iter().flatten().all(|(key, _)| *key == DEAD);
+        for (at, (key, into)) in next
+            .iter()
+            .enumerate()
+            .flat_map(|(at, next)| next.iter().map(move |one| (at, one)))
+        {
+            content += &match (is_chain, places.get(into.as_str())) {
+                (true, Some(&to)) if to == at + 1 => String::new(),
+                (true, Some(to)) => format!("back {to}"),
+                (true, None) => format!("game {into}"),
+                (false, Some(to)) => format!("{at} {key} {to}\n"),
+                (false, None) => format!("{at} {key} {}\n", quoted(into)),
+            };
+        }
         Some(with_hash(
             &self.ready(name)?.front,
             &hash(content.as_bytes()),
         ))
     }
 
-    /// Puts the definition called `name` in `out`, once those of its chain are ready.
+    /// Puts the definition called `name` in `out`, once it and all it turns into are ready.
     fn put(&mut self, name: &str, out: &mut Bundle) -> Option<()> {
         if out.names.contains_key(name) {
             return Some(());
@@ -372,8 +433,10 @@ impl Taker<'_> {
         if ready.names_itself {
             keys.insert("name".into(), new.clone().into());
         }
-        if let Some(dead) = dead(&keys).filter(|dead| is_custom(self.found, dead)) {
-            keys.insert("featuredead".into(), self.name_of(&dead)?.into());
+        for (key, into) in turns_into(&keys) {
+            if is_custom(self.found, &into) {
+                turn_into(&mut keys, key, self.name_of(&into)?);
+            }
         }
         let files = ready.files.keys().cloned().collect();
         out.names.insert(name.to_string(), new.clone());
@@ -390,13 +453,6 @@ fn is_data(value: &Value) -> bool {
         Value::Array(values) => values.iter().all(is_data),
         Value::Object(values) => values.values().all(is_data),
     }
-}
-
-/// Whether a definition is one that an import of a Total Annihilation map made. Those have
-/// several models each, and need gadgets.
-fn is_total_annihilation(keys: &Keys) -> bool {
-    let ta = |keys: &Keys| keys.keys().any(|key| key.to_lowercase().starts_with("ta_"));
-    ta(keys) || matches!(keys.get("customparams"), Some(Value::Object(custom)) if ta(custom))
 }
 
 /// How many bytes the file of a model has beside the model, which is `written` without them.
@@ -453,10 +509,33 @@ fn named(name: &str, hash: &str) -> String {
     with_hash(&front_of(name), hash)
 }
 
-/// Whether the file called `name` has the name that [`take`] gives one with these `bytes`.
-pub(crate) fn is_named_for(name: &str, bytes: &[u8]) -> bool {
+/// The hash of `models`, one for each of `folders`.
+fn hash_of(folders: &[&str], models: &[Vec<u8>]) -> String {
+    if let [model] = models {
+        return hash(model);
+    }
+    let rows = folders.iter().zip(models);
+    let rows = rows.map(|(folder, model)| format!("{folder} {}\n", hash(model)));
+    hash(rows.collect::<String>().as_bytes())
+}
+
+/// Whether the file at `path` in the set in `folder`, which has these `bytes`, has the name
+/// that [`take`] gives it. A model that goes by the game has its name from all of them.
+pub(crate) fn is_named_for(folder: &Path, path: &str, bytes: &[u8]) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
     let stem = name.rsplit_once('.').map_or(name, |(stem, _)| stem);
-    named(stem, &hash(bytes)) == stem
+    let is = |hash: String| named(stem, &hash) == stem;
+    let of_a_game = |kind: &str| {
+        let folders = folders(Some(kind));
+        let models = folders.iter().map(|one| {
+            let model = folder.join(MODELS).join(one).join(name);
+            std::fs::read(model).ok()
+        });
+        models
+            .collect::<Option<Vec<_>>>()
+            .is_some_and(|models| is(hash_of(folders, &models)))
+    };
+    is(hash(bytes)) || !is_picture(path) && ta_keys::KINDS.into_iter().any(of_a_game)
 }
 
 /// Whether `name` ends as [`take`] ends the names it makes.
@@ -507,16 +586,14 @@ pub(crate) fn reached<'a>(
         .map(|(name, keys)| (name.to_lowercase(), keys))
         .collect();
     let mut seen = BTreeSet::new();
-    for name in names {
-        let mut next = Some(name.to_lowercase());
-        while let Some(name) = next.take() {
-            let Some(keys) = by_name.get(&name) else {
-                break;
-            };
-            next = dead(&lowered((*keys).clone()));
-            if !seen.insert(name) {
-                break;
-            }
+    let mut left: Vec<String> = names.map(str::to_lowercase).collect();
+    while let Some(name) = left.pop() {
+        let Some(keys) = by_name.get(&name) else {
+            continue;
+        };
+        if seen.insert(name) {
+            let next = turns_into(&lowered((*keys).clone()));
+            left.extend(next.into_iter().map(|(_, name)| name));
         }
     }
     seen
@@ -554,6 +631,7 @@ fn check_one(name: &str, keys: &Keys) -> Result<(), String> {
     }
     let outside = |path: &str| format!("the path {path:?} must lead to a file in the set.");
     let seen = definition(name, &Value::Object(lowered(keys.clone())), false, "");
+    let ta = ta_keys::read(&seen)?;
     if let Some(object) = seen.object {
         if !is_path(&object) {
             return Err(outside(&object));
@@ -569,6 +647,9 @@ fn check_one(name: &str, keys: &Keys) -> Result<(), String> {
         if !is_path(picture) {
             return Err(outside(picture));
         }
+    }
+    if let Some(ground) = ta.ground {
+        check_picture(&ground.picture)?;
     }
     Ok(())
 }
@@ -647,8 +728,9 @@ fn refuse_huge(files: &BTreeMap<String, PathBuf>) -> Result<(), String> {
 struct Held<'a> {
     folder: &'a Path,
     files: BTreeMap<String, PathBuf>,
-    /// The models that have been read. Any number of definitions can name one.
-    models: HashSet<PathBuf>,
+    /// How many pictures each model that has been read can play. Any number of definitions
+    /// can name one.
+    models: HashMap<PathBuf, u32>,
     /// How many bytes the other models may take.
     left: usize,
     /// Whether a model was over that.
@@ -660,7 +742,7 @@ impl<'a> Held<'a> {
         Self {
             folder,
             files: BTreeMap::new(),
-            models: HashSet::new(),
+            models: HashMap::new(),
             left: MAX_MODEL_BYTES,
             is_full: false,
         }
@@ -684,8 +766,8 @@ impl<'a> Held<'a> {
         )
     }
 
-    /// Reads the model `file` and answers the pictures it names.
-    fn read_model(&mut self, file: &Path) -> Result<Vec<String>, String> {
+    /// Reads the model `file` and answers the pictures it names, and how many it can play.
+    fn read_model(&mut self, file: &Path) -> Result<(Vec<String>, u32), String> {
         let could_not = |e: &dyn Display| format!("could not read {}: {e}", file.display());
         let bytes = std::fs::read(file).map_err(|e| could_not(&e))?;
         let model = match coilbox_s3o::read_within(&bytes, &mut self.left) {
@@ -699,25 +781,47 @@ impl<'a> Held<'a> {
             Some(left) => self.left = left,
             None => return Err(self.full()),
         }
+        let frames = ta_keys::frames_in(&model);
         let mut pictures = vec![model.texture1, model.texture2];
         pictures.retain(|name| !name.is_empty());
         for name in &pictures {
             check_picture(name).map_err(|e| format!("in its model, {e}"))?;
         }
-        Ok(pictures)
+        Ok((pictures, frames))
     }
 
     /// Finds the files of the definition called `name`.
     fn add(&mut self, name: &str, keys: &Keys) -> Result<(), String> {
         let seen = definition(name, &Value::Object(lowered(keys.clone())), false, "");
+        let ta = ta_keys::read(&seen)?;
         let mut pictures = Vec::new();
-        let object = seen.object;
-        if let Some(file) = object.and_then(|object| model_file(self.folder, &object)) {
+        let mut models = Vec::new();
+        if let Some(object) = &seen.object {
+            let folders = folders(by_game(&seen)).iter();
+            let paths = folders.map(|one| format!("{one}{object}"));
+            models.extend(paths.filter_map(|path| model_file(self.folder, &path)));
+        }
+        for file in models {
             self.put(file.clone())?;
-            if self.models.insert(file.clone()) {
-                pictures = self.read_model(&file)?;
+            let frames = match self.models.get(&file) {
+                Some(frames) => *frames,
+                None => {
+                    // Before it is read, so that a damaged one is read once too.
+                    self.models.insert(file.clone(), 0);
+                    let (more, frames) = self.read_model(&file)?;
+                    pictures.extend(more);
+                    self.models.insert(file, frames);
+                    frames
+                }
+            };
+            if ta.frames > frames {
+                return Err(format!(
+                    "its model does not have {} pictures, or has too many pieces.",
+                    ta.frames
+                ));
             }
         }
+        pictures.extend(ta.ground.map(|ground| ground.picture));
         pictures.extend(seen.keys.decal.map(|(name, ..)| name));
         let custom = seen.keys.custom.values().filter_map(|v| in_textures(v));
         pictures.extend(custom.map(str::to_string));

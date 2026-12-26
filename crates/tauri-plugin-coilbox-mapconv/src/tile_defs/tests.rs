@@ -194,6 +194,54 @@ fn what_a_feature_turns_into_is_part_of_its_name() {
 }
 
 #[test]
+fn a_feature_brings_what_it_is_once_burnt_and_reclaimed() {
+    let root = map("return {
+        tree = { featuredead = 'stump', customparams = { ta_burnt = 'Burnt', ta_reclaimed = 'mark' } },
+        burnt = { metal = 1, customparams = { ta_burnt = 'game_ash', ta_reclaimed = 'tree' } },
+        mark = { metal = 2, customparams = { ta_reclaimed = 'mark' } },
+        stump = { metal = 3, featuredead = 'burnt' },
+        other = { metal = 4 },
+        bad = { customparams = { ta_burnt = 'old' } },
+        old = { object = 'old.3do' },
+    }");
+    let defs = defs(&root);
+    let taken = take(&defs, ["tree", "bad"]);
+    let names: Vec<_> = taken.names.keys().collect();
+    assert_eq!(names, ["burnt", "mark", "stump", "tree"]);
+    let into =
+        |name: &str, key: &str| taken.defs[&taken.names[name]].keys["customparams"][key].clone();
+    assert_eq!(into("tree", "ta_burnt"), json!(taken.names["burnt"]));
+    assert_eq!(into("tree", "ta_reclaimed"), json!(taken.names["mark"]));
+    assert_eq!(into("burnt", "ta_reclaimed"), json!(taken.names["tree"]));
+    assert_eq!(into("burnt", "ta_burnt"), json!("game_ash"));
+    assert_eq!(into("mark", "ta_reclaimed"), json!(taken.names["mark"]));
+    stays_the_same(&taken);
+}
+
+/// Projects hold these names too.
+#[test]
+fn how_a_feature_turns_into_another_is_part_of_its_name() {
+    let tree = |tree: &str, stump: &str| {
+        let root = map(&format!(
+            "return {{ tree = {{ {tree} }}, stump = {{ {stump} }}, ash = {{ metal = 1 }} }}"
+        ));
+        take(&defs(&root), ["tree"]).names["tree"].clone()
+    };
+    let (dead, ash) = ("featuredead = 'stump'", "featuredead = 'ash'");
+    let burnt = |name: &str| format!("customparams = {{ ta_burnt = '{name}' }}");
+    let reclaimed = "customparams = { ta_reclaimed = 'stump' }";
+    let all = [
+        tree(dead, &burnt("ash")),
+        tree(&format!("{dead}, {}", burnt("ash")), "customparams = {}"),
+        tree(&format!("{ash}, {}", burnt("stump")), "customparams = {}"),
+        tree(&burnt("stump"), ash),
+        tree(reclaimed, ash),
+    ];
+    assert_eq!(all.iter().collect::<BTreeSet<_>>().len(), all.len());
+    assert_eq!(all[0], "tree_e51e71a3");
+}
+
+#[test]
 fn one_picture_of_two_models_is_one_file_that_both_name() {
     let root = map(
         "return { a = { object = 'oak.s3o' }, b = { object = 'elm.s3o' },
@@ -238,8 +286,8 @@ fn what_cannot_be_copied_is_left_out() {
         broken = { object = 'broken.s3o' },
         away = { object = 'away.s3o' },
         soil = { useBuildingGroundDecal = true, buildingGroundDecalType = 'lost.png' },
-        imported = { customparams = { ta_model = 'solid' } },
-        burning = { customparams = { TA_burn = 1 } },
+        imported = { customparams = { ta_of_a_later_coilbox = 'x' } },
+        burning = { customparams = { ta_burn = 'x' } },
         infinite = { metal = 1/0 },
         becomes = { featuredead = 'old' },
         geovent = { description = 'Vent' },

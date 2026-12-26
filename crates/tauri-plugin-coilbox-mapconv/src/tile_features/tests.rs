@@ -13,6 +13,8 @@ use crate::tile_defs::{Keys, MAX_MODEL_BYTES};
 use crate::tile_ground::tests::project;
 use crate::tile_set::{Installed, TileSet, SET_FILE};
 
+mod scenery;
+
 /// A project with ground, `oak.s3o` and these Lua definitions.
 fn forest(lua: &str) -> PathBuf {
     let (folder, own) = (project(), map(lua));

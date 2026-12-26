@@ -110,7 +110,7 @@ From here the steps are the same as for any other map. [Make a map from start to
 
 With Pad, the mirrored ground gets copies of trees and rocks. It does not get copies of starts, metal spots or vents.
 
-You can cut pieces out of an imported map and use them in other maps. See [Cut a tile from a map](map-from-tiles.md#cut-a-tile-from-a-map). They contain Cavedog's art too.
+You can cut pieces out of an imported map and use them in other maps. See [Cut a tile from a map](map-from-tiles.md#cut-a-tile-from-a-map). The trees and rocks come along, and burn without flames on the other map. The pieces contain Cavedog's art too.
 
 ## What is replaced
 

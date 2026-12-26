@@ -242,7 +242,7 @@ Cut a tile makes a tile from the map you have open. Select it, then drag a squar
 - Sea shows when the square has ground under water on a map with a painted sea, and says what kind it is, or None.
 - Base height is the height the tile is placed by.
 - Level the edges brings the edges to one height, over the width you choose.
-- Include features keeps the trees, rocks and vents of the piece. Features that only this map has come too, with their models and pictures, and show on every map you place the tile on. The panel counts those that cannot be copied: the scenery of a map imported from Total Annihilation, features with a `.3do` model, and features with a file that is missing or damaged.
+- Include features keeps the trees, rocks and vents of the piece. Features that only this map has come too, with their models and pictures, and show on every map you place the tile on. The trees and rocks of a map imported from Total Annihilation or TA: Kingdoms come with what they turn into. A tree burns as it does on the imported map, but without flames. The panel counts those that cannot be copied: features with a `.3do` model, and features with a file that is missing or damaged.
 - Light painted into the picture says that the picture has shadows in it.
 
 For Sea, choose the kind that the ground shows, and Compile paints the tile for the water of each map you place it on. Choose None for your own bare ground, which was not painted for the water. The tile then keeps the colours that Compile writes there, and looks as that ground would in the water of the other map. If a tile or a patch with a painted sea is in the same square, it stays painted for the map you cut it from.
