@@ -157,6 +157,30 @@ describe("committing a number", () => {
   });
 });
 
+describe("leaving a field nobody typed in (#7134)", () => {
+  const long = hull({
+    position: [32 / 3, 0, 0],
+    rotation: [1 / 3, 0, 0],
+    scale: [4 / 3, 1, 1],
+  });
+
+  it.each(["Position X", "Rotation X", "Scale X"])(
+    "leaves the piece alone in %s",
+    (label) => {
+      show(long);
+      fireEvent.focus(field(label));
+      fireEvent.blur(field(label));
+      expect(onChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still takes a number typed over the rounded one", () => {
+    show(long);
+    type("Position X", "10.5");
+    expect(sent()).toEqual({ position: [10.5, 0, 0] });
+  });
+});
+
 describe("scaling with the lock on", () => {
   /** Keeping the proportions means every axis moves by the same ratio, not that
    *  every axis lands on the same number: a deliberate stretch survives. */

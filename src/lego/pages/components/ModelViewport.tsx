@@ -818,7 +818,7 @@ export function ModelViewport({
   /** The name of the anchor a drag seated against, when it had one. */
   const [snappedTo, setSnappedTo] = useState<string | null>(null);
   /** The part unit a move is stepping in, while one is. */
-  const [steppedBy, setSteppedBy] = useState<number | null>(null);
+  const [steppedBy, setSteppedBy] = useState<string | null>(null);
   const [slidBy, setSlidBy] = useState<string | null>(null);
   /** What a pack block face drag says about the size it is on. */
   const [resizeNote, setResizeNote] = useState<string | null>(null);

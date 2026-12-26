@@ -181,6 +181,8 @@ export function NumberField({
   useEffect(() => setDraft(shown), [shown]);
 
   function commit() {
+    // The field shows a rounded value, so reading it back is not an edit.
+    if (draft === shown) return;
     const parsed = Number.parseFloat(draft);
     if (!Number.isFinite(parsed)) {
       setDraft(shown);
