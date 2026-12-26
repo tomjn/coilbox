@@ -65,10 +65,12 @@ import {
   deleteKeys,
   earliestMove,
   FPS,
+  freeFunctionName,
   isHookTrigger,
   type KeyRef,
   keyFromPose,
   moveKeys,
+  nameClashProblem,
   poseChanges,
   renameAction,
   STOP_CALLIN,
@@ -1153,7 +1155,10 @@ function SettingsPopover({
 
   const hooks = actionHooks(project);
   const isOwn = !isHookTrigger(project, action.trigger);
-  const ownProblem = isOwn ? triggerProblem(project, action.trigger) : null;
+  const ownProblem = isOwn
+    ? (triggerProblem(project, action.trigger) ??
+      nameClashProblem(project, action))
+    : null;
   const blend = blendOf(action, project);
 
   function commitName() {
@@ -1215,7 +1220,11 @@ function SettingsPopover({
                 return;
               }
               // Keeps what was typed, or offers a name that is free.
-              const free = own.trim() === "" ? "RunAction" : own.trim();
+              const free = freeFunctionName(
+                project,
+                action,
+                own.trim() === "" ? "RunAction" : own.trim(),
+              );
               setOwn(free);
               onEdit((p) => setActionTrigger(p, action.id, free));
             }}

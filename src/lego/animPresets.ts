@@ -4288,7 +4288,7 @@ export function roleNoun(id: string): string {
 
 /**
  * Which local axes (0 = x, 1 = y, 2 = z) a role's rotation actually turns
- * about, read off every preset's `track` above rather than assumed.
+ * about, read off every preset's `track` or script above rather than assumed.
  *
  * Most roles turn about exactly one axis, but two do not. `base` turns about
  * y under idle sway and z under hover-and-bob or a wreck pose, because those
@@ -4300,6 +4300,8 @@ const ROLE_ROTATION_AXES: Record<string, readonly number[]> = {
   turret: [1],
   barrel: [0],
   wheel: [0],
+  gear: [0],
+  rudder: [1],
   "buildarm.base": [1],
   "buildarm.arm": [0],
   "buildarm.nozzle": [0],

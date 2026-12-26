@@ -6158,6 +6158,10 @@ msgstr "{orders} ordrer i dette tidsrommet er på den, fra spillerens eget utval
 msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart}, og {eventsPart}."
 
+#: src/lego/actions.ts
+msgid "{other} already defines the function {name}."
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{otherArrangement, plural, one {# match of another arrangement is not in it.} other {# matches of another arrangement are not in it.}}"

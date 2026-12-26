@@ -175,12 +175,12 @@ export default function Bos2LuaPage() {
   // Linted separately from the conversion above, on a short debounce: a lint
   // pass is not needed on every keystroke the way the live Lua view is.
   useEffect(() => {
+    const ticket = ++latestLint.current;
     if (bos.trim() === "") {
       setDiagnostics([]);
       setLintError(null);
       return;
     }
-    const ticket = ++latestLint.current;
     const timer = setTimeout(() => {
       animBosLint({ source: bos, name: fileName, ...(path ? { path } : {}) })
         .then(({ diagnostics, error }) => {
