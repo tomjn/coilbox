@@ -228,7 +228,8 @@ export function ImportPackForm({
       );
       onImported(saved);
     } catch (e) {
-      setError(message(e));
+      const error = message(e);
+      setError(t`Not saved: ${error}`);
       setBusy(false);
     }
   };
@@ -279,7 +280,7 @@ export function ImportPackForm({
 
       {error && (
         <div className="px-4 pb-4">
-          <ErrorBanner message={t`Not saved: ${error}`} />
+          <ErrorBanner message={error} />
         </div>
       )}
 

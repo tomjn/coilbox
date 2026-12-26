@@ -71,6 +71,28 @@ describe("ArrivingBlueprint", () => {
     expect(markup(payload()).match(/<rect/g)).toHaveLength(2);
   });
 
+  it("draws a layout made only of terrain steps", () => {
+    const html = markup(
+      payload({
+        buildings: [],
+        footprints: {},
+        terrain: [
+          {
+            kind: "raise",
+            shape: "wall",
+            before: 0,
+            points: [
+              { x: 0, z: 0 },
+              { x: 128, z: 0 },
+            ],
+            height: 40,
+          },
+        ],
+      }),
+    );
+    expect(html).toContain('role="img"');
+  });
+
   it("offers to keep a layout this game has all the units of", () => {
     const html = markup(payload());
     expect(html).toContain("Add to my library");
