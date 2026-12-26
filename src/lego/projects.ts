@@ -33,7 +33,7 @@ interface LegoStore {
 }
 
 /** Read and parse every stored document, skipping any that will not load. */
-async function fetchStore(): Promise<LegoStore> {
+async function readStore(): Promise<LegoStore> {
   const { projects, compounds } = await legoList({});
   const parse = (items: { id: string; json: string }[]) => {
     const loaded: LegoProject[] = [];
@@ -51,6 +51,22 @@ async function fetchStore(): Promise<LegoStore> {
   return { projects: parse(projects), compounds: parse(compounds) };
 }
 
+let readsStarted = 0;
+let newestRead: { started: number; found: LegoStore } | null = null;
+
+/**
+ * {@link readStore}, answering with a read that started later if one has
+ * already finished, so a slow read cannot put an older list back (#6715).
+ */
+async function fetchStore(): Promise<LegoStore> {
+  readsStarted += 1;
+  const started = readsStarted;
+  const found = await readStore();
+  if (newestRead && newestRead.started > started) return newestRead.found;
+  newestRead = { started, found };
+  return found;
+}
+
 const store = createDocumentStore<LegoStore>(fetchStore, {
   projects: [],
   compounds: [],
@@ -58,6 +74,47 @@ const store = createDocumentStore<LegoStore>(fetchStore, {
 
 /** Re-read from disk and push the result to every mounted hook. */
 export const refreshProjects = store.refresh;
+
+/** The last write asked for of each document that still has one to finish. */
+const lastWrites = new Map<string, Promise<unknown>>();
+
+/** Run a write of one document after the writes already asked for of it. */
+function inTurn<T>(id: string, write: () => Promise<T>): Promise<T> {
+  const before = lastWrites.get(id);
+  const mine = before ? before.then(write, write) : write();
+  lastWrites.set(id, mine);
+  const done = () => {
+    if (lastWrites.get(id) === mine) lastWrites.delete(id);
+  };
+  mine.then(done, done);
+  return mine;
+}
+
+/** Documents being saved that the shared list does not have yet, oldest first. */
+const beingSaved = new Set<LegoProject>();
+
+/**
+ * The newest version of a document whose save has not finished, or undefined
+ * when the shared list is up to date with it.
+ */
+export function documentBeingSaved(id: string): LegoProject | undefined {
+  return [...beingSaved].filter((document) => document.id === id).at(-1);
+}
+
+async function writeDocument(
+  kind: "project" | "compound",
+  document: LegoProject,
+): Promise<void> {
+  beingSaved.add(document);
+  try {
+    await inTurn(document.id, () =>
+      legoSave({ kind, id: document.id, json: JSON.stringify(document) }),
+    );
+    await refreshProjects();
+  } finally {
+    beingSaved.delete(document);
+  }
+}
 
 /**
  * Save a project and refresh the shared list.
@@ -71,17 +128,12 @@ export async function saveProject(project: LegoProject): Promise<LegoProject> {
     pieces: orderedPieces(project),
     updatedAt: new Date().toISOString(),
   };
-  await legoSave({
-    kind: "project",
-    id: stamped.id,
-    json: JSON.stringify(stamped),
-  });
-  await refreshProjects();
+  await writeDocument("project", stamped);
   return stamped;
 }
 
 export async function deleteProject(id: string): Promise<void> {
-  await legoDelete({ kind: "project", id });
+  await inTurn(id, () => legoDelete({ kind: "project", id }));
   await refreshProjects();
 }
 
@@ -106,12 +158,7 @@ export async function saveCompound(
     pieces: orderedPieces(compound),
     updatedAt: new Date().toISOString(),
   };
-  await legoSave({
-    kind: "compound",
-    id: stamped.id,
-    json: JSON.stringify(stamped),
-  });
-  await refreshProjects();
+  await writeDocument("compound", stamped);
   return stamped;
 }
 
@@ -119,7 +166,7 @@ export async function deleteCompound(id: string): Promise<void> {
   if (isBuiltInModule({ id })) {
     throw new Error(t`A built in compound part cannot be deleted.`);
   }
-  await legoDelete({ kind: "compound", id });
+  await inTurn(id, () => legoDelete({ kind: "compound", id }));
   await refreshProjects();
 }
 
@@ -231,13 +278,15 @@ export function getCachedProject(id: string): LegoProject | undefined {
 export const subscribeProjects = store.subscribe;
 
 /**
- * Every saved unit and saved module, or null before the list has loaded. For a
- * caller outside React deciding which stored textures are still named: a null
- * means it cannot tell, so it must not delete.
+ * Every saved unit and saved module, and those being saved, or null before the
+ * list has loaded. For a caller outside React deciding which stored textures
+ * are still named: a null means it cannot tell, so it must not delete.
  */
 export function savedUnitsAndModules(): LegoProject[] | null {
   const cached = store.getCached();
-  return cached ? [...cached.projects, ...cached.compounds] : null;
+  return cached
+    ? [...cached.projects, ...cached.compounds, ...beingSaved]
+    : null;
 }
 
 /** Every saved unit, newest first. */
