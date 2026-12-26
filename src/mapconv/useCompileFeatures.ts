@@ -30,10 +30,10 @@ import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import {
   type CustomFeature,
   type CustomFeatures,
-  mcReadCustomFeatures,
   mcReadFeatures,
 } from "./bindings";
 import { normalRot, withGeoVent } from "./featureEdits";
+import { readCustomFeatures } from "./featureModels";
 import type { MapFeature } from "./mapDoc";
 
 /** The setting that holds the game the features are drawn from. */
@@ -249,7 +249,7 @@ export function useCompileFeatures({
   useEffect(() => {
     if (!folder || !ownWanted) return;
     let live = true;
-    mcReadCustomFeatures({ folder })
+    readCustomFeatures(folder)
       .then((custom) => {
         if (live) setOwnRead({ folder, key: ownKey, custom });
       })

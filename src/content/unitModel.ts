@@ -419,7 +419,11 @@ export function buildModel(
           2,
         ),
       );
-      geometry.setIndex(group.indices);
+      geometry.setIndex(
+        Array.isArray(group.indices)
+          ? group.indices
+          : new THREE.BufferAttribute(group.indices, 1),
+      );
       geometries.push(geometry);
       node.add(new THREE.Mesh(geometry, materialFor(group.texture)));
     }
