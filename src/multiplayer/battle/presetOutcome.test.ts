@@ -215,10 +215,13 @@ describe("applyRoomSteps", () => {
         calls.push("host");
         return { failures: over.hostFailures ?? [], left: over.left ?? false };
       },
-      applyOptionTags: async (tags: Record<string, string>) => {
-        calls.push("options");
-        sentTags.push(tags);
-        return over.delivery ?? null;
+      prepareOptionTags: (tags: Record<string, string>) => {
+        calls.push("prepared");
+        return async () => {
+          calls.push("options");
+          sentTags.push(tags);
+          return over.delivery ?? null;
+        };
       },
       afterOptions: () => calls.push("boxes"),
     };
@@ -234,7 +237,7 @@ describe("applyRoomSteps", () => {
   it("sends the map and team shape first, the options next, the boxes last", async () => {
     const room = fakeRoom();
     await applyRoomSteps({ ...args, ...room });
-    expect(room.calls).toEqual(["host", "options", "boxes"]);
+    expect(room.calls).toEqual(["prepared", "host", "options", "boxes"]);
   });
 
   it("reports nothing when every step took", async () => {
@@ -292,7 +295,7 @@ describe("applyRoomSteps", () => {
       hostFailures: [{ step: "map", reason: "The room did not answer." }],
     });
     const entries = await applyRoomSteps({ ...args, ...room });
-    expect(room.calls).toEqual(["host"]);
+    expect(room.calls).toEqual(["prepared", "host"]);
     expect(entries.map((e) => e.what)).toEqual(["map"]);
   });
 
@@ -322,6 +325,6 @@ describe("applyRoomSteps", () => {
       delivery: progress(slot("maxunits", "failed", { reason: "lost" })),
     });
     await applyRoomSteps({ ...args, ...room });
-    expect(room.calls).toEqual(["host", "options", "boxes"]);
+    expect(room.calls).toEqual(["prepared", "host", "options", "boxes"]);
   });
 });

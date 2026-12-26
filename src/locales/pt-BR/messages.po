@@ -3421,6 +3421,10 @@ msgstr "{from} e {to} não conectados"
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} Lá dentro ele se chamava “{wasCalled}”."
 
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
+
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{from} mentioned you in #{where}"
@@ -3928,6 +3932,10 @@ msgstr "{field} de {holder} cita {value}, que não é uma arma da biblioteca de 
 #, fuzzy
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{field} de {holder} cita {value}, que nem a biblioteca de armas do projeto nem {unitName} carrega. O jogo procura entre as próprias definições de arma de {unitName}, então o efeito que precisa dela não acontece."
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -8461,6 +8469,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "{user} on {server}"
@@ -36693,6 +36702,10 @@ msgstr "Nova unidade"
 msgid "New variable"
 msgstr "Nova variável"
 
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
+
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
 msgid "Newer engine available: {newerEngine}"
@@ -46667,6 +46680,10 @@ msgstr "substituído por {replacement}"
 #, fuzzy
 msgid "replaced by {replacement} in {version}"
 msgstr "substituído por {replacement} na {version}"
+
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy

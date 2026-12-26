@@ -2882,6 +2882,10 @@ msgstr ""
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr ""
 
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr ""
+
 #: src/multiplayer/store.tsx
 msgid "{from} mentioned you in #{where}"
 msgstr ""
@@ -3293,6 +3297,10 @@ msgstr ""
 
 #: src/workshop/weaponRefs.ts
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
+msgstr ""
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
 msgstr ""
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
@@ -7002,6 +7010,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr ""
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 msgid "{user} on {server}"
 msgstr ""
@@ -30622,6 +30631,10 @@ msgstr ""
 msgid "New variable"
 msgstr ""
 
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
+
 #: src/content/pages/EnginesSection.tsx
 msgid "Newer engine available: {newerEngine}"
 msgstr ""
@@ -38897,6 +38910,10 @@ msgstr ""
 
 #: src/content/compatReport.ts
 msgid "replaced by {replacement} in {version}"
+msgstr ""
+
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
 msgstr ""
 
 #: src/scenario/triggerTypes.ts

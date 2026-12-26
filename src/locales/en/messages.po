@@ -2883,6 +2883,10 @@ msgstr "{from} and {to} not connected"
 msgid "{from} It was called \"{wasCalled}\" in there."
 msgstr "{from} It was called \"{wasCalled}\" in there."
 
+#: src/multiplayer/chat/mentionCue.ts
+msgid "{from} mentioned you"
+msgstr "{from} mentioned you"
+
 #: src/multiplayer/store.tsx
 msgid "{from} mentioned you in #{where}"
 msgstr "{from} mentioned you in #{where}"
@@ -3295,6 +3299,10 @@ msgstr "{holder}'s {field} names {value}, which is not a weapon in the project's
 #: src/workshop/weaponRefs.ts
 msgid "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
 msgstr "{holder}'s {field} names {value}, which neither the project's weapon library nor {unitName} carries. The game looks for it among {unitName}'s own weapon definitions, so the effect that needs it does not happen."
+
+#: src/multiplayer/ingameCue.ts
+msgid "{host} launched the game"
+msgstr "{host} launched the game"
 
 #: src/runlite/pages/components/EncounterOverlay.tsx
 #: src/runlite/pages/RunPage.tsx
@@ -7003,6 +7011,7 @@ msgid "{usedSize} used of {limitSize}, {trackCount}"
 msgstr "{usedSize} used of {limitSize}, {trackCount}"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
+#: src/multiplayer/chatLogNames.ts
 #: src/multiplayer/store.tsx
 msgid "{user} on {server}"
 msgstr "{user} on {server}"
@@ -30623,6 +30632,10 @@ msgstr "New unit"
 msgid "New variable"
 msgstr "New variable"
 
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr "Newer changes replaced all of these."
+
 #: src/content/pages/EnginesSection.tsx
 msgid "Newer engine available: {newerEngine}"
 msgstr "Newer engine available: {newerEngine}"
@@ -38899,6 +38912,10 @@ msgstr "replaced by {replacement}"
 #: src/content/compatReport.ts
 msgid "replaced by {replacement} in {version}"
 msgstr "replaced by {replacement} in {version}"
+
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr "replaced by a newer change"
 
 #: src/scenario/triggerTypes.ts
 msgid "Replaces a group's orders and puts it in motion on the new ones."
