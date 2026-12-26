@@ -1163,7 +1163,7 @@ fn keep_stats(shared: &Shared, spec: &JobSpec, recorded: &Recorded) {
             stats: &shared.stats,
         };
         if let Err(why) = stats_store::make(folders, &spec.game_id) {
-            eprintln!("match stats: none for {}: {}", spec.game_id, why.message);
+            eprintln!("match stats: none for {}: {why}", spec.game_id);
         }
     } else if let Err(e) = stats_store::remove(&shared.stats, &spec.game_id) {
         eprintln!("match stats: {e}");
