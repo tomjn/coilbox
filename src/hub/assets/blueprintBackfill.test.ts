@@ -28,6 +28,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 import type { LocalRender, UnitDatasetEntry } from "@/content/bindings";
+import type { AssetUploadResult } from "../uploadOutcomes";
 import {
   BACKFILL_ANGLES,
   type BackfillTarget,
@@ -149,6 +150,8 @@ function spy(
     /** How many of the set the fake hub took, when the run was stopped partway.
      *  Defaults to all of them. */
     takes?: (assets: AssetUpload[]) => number;
+    /** What the fake hub answers about each picture. Defaults to no answers. */
+    outcome?: (asset: AssetUpload) => AssetUploadResult;
     /** What this machine already drew, by unit name and variant. Defaults to
      *  nothing, which is a machine that has never rendered anything
      *  (issue #1724). */
@@ -344,7 +347,19 @@ function spy(
       state.uploadOpIds.push(given.opId);
       state.uploadReported.push(Boolean(given.onProgress));
       await options.whileSending?.(given.onProgress ?? (() => {}));
-      return { outcomes: [], written: takes(assets), error: null };
+      const { outcome } = options;
+      return {
+        outcomes: outcome
+          ? assets.map((asset) => ({
+              result: outcome(asset),
+              status: null,
+              said: null,
+              verdict: null,
+            }))
+          : [],
+        written: takes(assets),
+        error: null,
+      };
     },
   };
 
@@ -1367,6 +1382,96 @@ describe("a run that only has build pics to send (issue #1768)", () => {
     expect(midway?.done).toBe(5);
     expect(midway?.sent).toBe(5);
     expect(readRunningUploads()).toEqual([]);
+  });
+});
+
+/** Issue #6721: a caller counting what the hub has reads it from here. */
+describe("the pictures the hub holds after a run", () => {
+  const ids = (unit: string) =>
+    BACKFILL_ANGLES.map((angle) => `${unit}\n${renderVariant(angle)}`);
+  const renders = { ...TARGET, buildpics: false };
+
+  it("lists what the hub took and what it already had, and nothing it refused", async () => {
+    const [first, second, third, fourth] = BACKFILL_ANGLES.map(renderVariant);
+    const results: Record<string, AssetUploadResult> = {
+      [first]: "uploaded",
+      [second]: "replaced",
+      [third]: "already_had",
+      [fourth]: "refused",
+    };
+    const watch = spy({ outcome: (asset) => results[asset.variant] });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(1),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual(ids("unit0").slice(0, 3));
+  });
+
+  /** Somebody else can send a unit between the caller's survey and this run's
+   *  own question, and then it is not work and not missing either. */
+  it("lists a picture that reached the hub before this run asked", async () => {
+    const watch = spy({
+      hubHas: (unit) => unit === "unit0",
+      outcome: () => "refused",
+    });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(2),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual(ids("unit0"));
+  });
+
+  it("lists nothing it drew when it was stopped before sending", async () => {
+    const watch = spy({
+      beforeDraw: async (drawn) => {
+        if (drawn === 2) await stopUploadRun(readRunningUploads()[0].opId);
+      },
+    });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(2),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual([]);
+  });
+
+  it("lists only what had gone when it was stopped while sending", async () => {
+    let answered = 0;
+    const watch = spy({
+      takes: () => 1,
+      outcome: () => (answered++ === 0 ? "uploaded" : "not_attempted"),
+      whileSending: async () => {
+        await stopUploadRun(readRunningUploads()[0].opId);
+      },
+    });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(2),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual(ids("unit0").slice(0, 1));
+  });
+
+  it("lists nothing when the upload never started", async () => {
+    const watch = spy({ takes: () => 0 });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(2),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual([]);
   });
 });
 

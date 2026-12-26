@@ -923,6 +923,49 @@ describe("sweepGameFacts", () => {
     ]);
   });
 
+  /// Issue #6722: each try reports its own failures and nobody else's.
+  it("forgets an earlier try's failures and refusals", async () => {
+    const games = [
+      game("Balanced Annihilation 12.24", "ba1224.sdz"),
+      game("Zero-K 1.2", "zk12.sdz", { shortname: "ZK" }),
+    ];
+    const failing = tools(games);
+    failing.send = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("down"))
+      .mockResolvedValueOnce([
+        { kind: "unit", name: "armodd", outcome: "refused", said: "no" },
+      ]);
+    const first = await sweepGameFacts(target, () => {}, failing);
+    expect(first.failed).toHaveLength(1);
+    expect(first.refused).toHaveLength(1);
+
+    const second = await sweepGameFacts(target, () => {}, tools(games));
+
+    expect(second.sent).toBe(2);
+    expect(second.failed).toEqual([]);
+    expect(second.refused).toEqual([]);
+  });
+
+  it("keeps a try that fails late out of one that has already finished", async () => {
+    const games = [game("Balanced Annihilation 12.24", "ba1224.sdz")];
+    const slow = tools(games);
+    let fail = (_: Error) => {};
+    slow.send = vi.fn(
+      () =>
+        new Promise<GameFactsResult[]>((_, reject) => {
+          fail = reject;
+        }),
+    );
+    const early = sweepGameFacts(target, () => {}, slow);
+    await vi.waitFor(() => expect(slow.send).toHaveBeenCalled());
+    const later = await sweepGameFacts(target, () => {}, tools(games));
+    fail(new Error("down"));
+
+    expect((await early).failed).toHaveLength(1);
+    expect(later.failed).toEqual([]);
+  });
+
   it("does nothing with a machine that has no games", async () => {
     const kit = tools([]);
 

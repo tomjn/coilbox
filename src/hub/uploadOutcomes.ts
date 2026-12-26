@@ -94,8 +94,20 @@ export interface AssetOutcome {
   verdict: AssetUploadVerdict | null;
 }
 
+/**
+ * Whether the hub holds a picture, going by its outcome. No outcome means the
+ * run never started, so nothing is known to have gone.
+ */
+export function hubHolds(outcome: AssetOutcome | undefined): boolean {
+  return (
+    outcome?.result === "uploaded" ||
+    outcome?.result === "replaced" ||
+    outcome?.result === "already_had"
+  );
+}
+
 /** The first thing anybody actually said, or null when nobody did. */
-function firstWords(outcomes: AssetOutcome[]): string | null {
+export function firstWords(outcomes: AssetOutcome[]): string | null {
   for (const outcome of outcomes) {
     const said = outcome.said ? describeError(outcome.said).trim() : "";
     if (said) return said;

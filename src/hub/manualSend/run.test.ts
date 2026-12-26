@@ -300,6 +300,42 @@ describe("sending one map", () => {
     });
   });
 
+  it("says part was sent when the hub would not take its pictures", async () => {
+    const tools = kit({
+      sweepMapPicture: vi.fn(async () => ({
+        ...mapPictureSent,
+        sent: 0,
+        left: 1,
+        stopped: "Not square.",
+      })),
+    });
+    await startManualSend(MAP, tools);
+
+    expect(tools.notify).toHaveBeenCalledExactlyOnceWith({
+      title: "Sent part of Tabula 3 to the hub",
+      body: "Not square.",
+      level: "warning",
+    });
+  });
+
+  it("says part was sent when coilbox could not make its picture", async () => {
+    const tools = kit({
+      sweepMapPicture: vi.fn(async () => ({
+        ...mapPictureSent,
+        sent: 0,
+        left: 1,
+        skipped: [{ mapName: "Tabula 3", reason: "encode-failed" as const }],
+      })),
+    });
+    await startManualSend(MAP, tools);
+
+    expect(tools.notify).toHaveBeenCalledExactlyOnceWith({
+      title: "Sent part of Tabula 3 to the hub",
+      body: "1 map was skipped: 1 whose picture coilbox could not encode.",
+      level: "warning",
+    });
+  });
+
   it("does not send the minimap when the hub refused the facts", async () => {
     const tools = kit({
       sweepMap: vi.fn(async () => ({

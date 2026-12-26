@@ -488,6 +488,8 @@ export async function sweepGameFacts(
     ...nothing,
     found: scanned.games.length,
     skipped,
+    failed: [],
+    refused: [],
     errors: [...scanned.errors],
   };
   if (sendable.length === 0) return report;

@@ -27,6 +27,7 @@ import {
   type MapPictureSweepReport,
   type MapPictureSweepTarget,
   type MapPictureSweepTools,
+  mapPictureSkipSummary,
   sweepMapPictures,
 } from "../maps/pictureSweep";
 import type { HubSweepTarget } from "../sweepFrame";
@@ -285,10 +286,11 @@ async function sendMap(
     { ...target(request), only: mapName },
     bindMapPictureTools(run),
   );
-  if (picture.stopped) {
+  if (picture.stopped || picture.left > 0) {
     return {
       title: t`Sent part of ${label} to the hub`,
-      body: picture.stopped,
+      body:
+        picture.stopped ?? mapPictureSkipSummary(picture.skipped) ?? undefined,
       level: "warning",
     };
   }
