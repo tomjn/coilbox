@@ -3830,6 +3830,34 @@ end)()"#,
         assert_eq!(read(&sidedata), before);
     }
 
+    /// A menu whose numbers have a gap still lists each unit once, and a
+    /// shared file that is not UTF-8 keeps every other byte.
+    #[test]
+    fn a_copy_joins_a_menu_with_a_gap_once_and_keeps_the_files_bytes() {
+        let (_root, game) = fbi_game();
+        std::fs::create_dir_all(game.join("gamedata")).unwrap();
+        let sidedata = game.join("gamedata/sidedata.tdf");
+        let (sources, project) = dagger_copy_project(
+            serde_json::json!({ "armcom": [{ "op": "add", "unit": "dagger2" }] }),
+        );
+
+        let listed: &[u8] = b"// \xa9 1997\r\n[CANBUILD]\r\n{\r\n\t[ARMCOM]\r\n\t{\r\n\t\tcanbuild1=armsolar;\r\n\t\tcanbuild3=dagger2;\r\n\t}\r\n}\r\n";
+        std::fs::write(&sidedata, listed).unwrap();
+        let outcome = super::write(&game, &project, &sources).unwrap();
+        assert!(outcome.refused.is_empty(), "{:?}", outcome.refused);
+        assert_eq!(outcome.written, vec!["units/dagger2.fbi"]);
+        assert_eq!(std::fs::read(&sidedata).unwrap(), listed);
+        undo(&game).unwrap();
+
+        std::fs::write(&sidedata, b"// \xa9 1997\r\n[CANBUILD]\r\n{\r\n\t[ARMCOM]\r\n\t{\r\n\t\tcanbuild1=armsolar;\r\n\t\tcanbuild3=armmex;\r\n\t}\r\n}\r\n").unwrap();
+        let outcome = super::write(&game, &project, &sources).unwrap();
+        assert!(outcome.refused.is_empty(), "{:?}", outcome.refused);
+        assert_eq!(
+            std::fs::read(&sidedata).unwrap(),
+            b"// \xa9 1997\r\n[CANBUILD]\r\n{\r\n\t[ARMCOM]\r\n\t{\r\n\t\tcanbuild1=armsolar;\r\n\t\tcanbuild3=armmex;\r\n\t\tcanbuild2=dagger2;\r\n\t}\r\n}\r\n"
+        );
+    }
+
     /// A game that works its build menus out in Lua, such as THIS's
     /// `gamedata/buildoptions.lua`, does not read `sidedata.tdf` for them at
     /// all, so the write is refused rather than writing a file the engine
