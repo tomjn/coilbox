@@ -754,6 +754,11 @@ impl RoomState {
             (Some(want), Some(got)) if want != got => return refuse("wrong room password"),
             _ => {}
         }
+        // The lock is for new players. A name with a saved seat was playing here
+        // when its connection dropped, so it is let back in.
+        if battle.locked && !self.seats.contains_key(&name) {
+            return refuse("this room is locked");
+        }
         if seats >= battle.max_players {
             return refuse("this room is full");
         }
@@ -1928,6 +1933,48 @@ mod tests {
         let out = send(&mut room, ALICE, &command::join_battle_accept("bob"));
         assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
         assert!(room.pending_joins().is_empty());
+    }
+
+    /// Locking stops new players. Unlocking lets them in again.
+    #[test]
+    fn a_locked_room_takes_no_new_players() {
+        let mut room = started(false);
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        let out = send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        assert_eq!(due(&out, BOB), ["JOINBATTLEFAILED this room is locked"]);
+        assert_eq!(room.battle_view().unwrap().members.len(), 1);
+
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 0 -1 Red Comet");
+        let out = send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
+    }
+
+    /// Somebody whose connection dropped is not a new player, so a lock does not
+    /// keep them from their seat. Somebody who left on purpose gave it up.
+    #[test]
+    fn a_dropped_player_gets_their_seat_back_in_a_locked_room() {
+        let mut room = started(false);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        let seat = BattleStatus {
+            mode: true,
+            ally: 2,
+            team_id: 3,
+            ..default_battle_status()
+        };
+        send(&mut room, BOB, &command::my_battle_status(seat, 16_711_680));
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        room.disconnect(BOB);
+
+        log_in(&mut room, 3, "bob");
+        let out = send(&mut room, 3, "JOINBATTLE 1 * fresh-sp");
+        assert_eq!(due(&out, 3)[0], "JOINBATTLE 1 -1 __battle__1");
+        let members = room.battle_view().unwrap().members;
+        assert_eq!(members["bob"].battle_status, seat);
+        assert_eq!(members["bob"].team_color, 16_711_680);
+
+        send(&mut room, 3, "LEAVEBATTLE");
+        let out = send(&mut room, 3, "JOINBATTLE 1 * fresh-sp");
+        assert_eq!(due(&out, 3), ["JOINBATTLEFAILED this room is locked"]);
     }
 
     #[test]
