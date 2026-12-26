@@ -358,12 +358,14 @@ export function layoutImage(
   let y = map.height + pad;
 
   // The ramp: "Least", the bar, "Most", on one row.
+  const leastWord = t`Least`;
+  const mostWord = t`Most`;
   const small = fontFor("small", scale);
   const smallPx = Math.round(SIZE.small * scale);
   const barH = Math.round(18 * scale);
   const gap = Math.round(10 * scale);
-  const least = measure("Least", small);
-  const most = measure("Most", small);
+  const least = measure(leastWord, small);
+  const most = measure(mostWord, small);
   const barW = Math.min(
     Math.round(260 * scale),
     inner - least - most - gap * 2,
@@ -385,7 +387,7 @@ export function layoutImage(
       x,
       y: baseline,
     });
-    lines.push(word("Least", pad), word("Most", bar.x + bar.w + gap));
+    lines.push(word(leastWord, pad), word(mostWord, bar.x + bar.w + gap));
     y += rowH + Math.round(SIZE.small * scale * 0.35);
   };
 

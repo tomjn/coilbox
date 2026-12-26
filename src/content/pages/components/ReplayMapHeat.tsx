@@ -208,7 +208,7 @@ export function ReplayMapHeat({
   /** The heightmap's own size, which gives the map its shape and world size. */
   heightmap: { width?: number; height?: number } | null | undefined;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const layers = useReplayMapLayers({
     info,
     replayPath,
@@ -413,7 +413,7 @@ export function ReplayMapHeat({
                       <ShapeKey
                         shapes={usedCategories.map((category) => [
                           CATEGORY_SHAPE[category],
-                          CATEGORY_LABEL[category],
+                          i18n._(CATEGORY_LABEL[category]),
                         ])}
                       />
                     ) : units.status === "loading" ? (
@@ -431,7 +431,10 @@ export function ReplayMapHeat({
                       </p>
                     )}
                     {categorised && (
-                      <StoredListNote source={units.source} subject="Shapes" />
+                      <StoredListNote
+                        source={units.source}
+                        subject={t`Shapes`}
+                      />
                     )}
                     {categorised && differentBuild && (
                       <p className="text-xs text-amber-600 dark:text-amber-400">

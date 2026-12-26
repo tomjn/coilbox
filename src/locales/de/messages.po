@@ -555,6 +555,12 @@ msgstr "{0, plural, one {{first} und # weitere Person} other {{first} und # weit
 msgid "{0, plural, one {{footprintX} by {footprintZ} squares, framed with a square of bleed on each side, so {widthPx} by {heightPx} pixels.} other {{footprintX} by {footprintZ} squares, framed with # squares of bleed on each side, so {widthPx} by {heightPx} pixels.}}"
 msgstr "{0, plural, one {{footprintX} × {footprintZ} Felder, mit einem Feld Überstand auf jeder Seite, also {widthPx} × {heightPx} Pixel.} other {{footprintX} × {footprintZ} Felder, mit # Feldern Überstand auf jeder Seite, also {widthPx} × {heightPx} Pixel.}}"
 
+#. placeholder {0}: unit.footprintZ
+#: src/content/pages/GameUnitPage.tsx
+#, fuzzy
+msgid "{0, plural, one {{footprintX} by # square} other {{footprintX} by # squares}}"
+msgstr "{0, plural, one {{footprintX} × # Feld} other {{footprintX} × # Felder}}"
+
 #. placeholder {0}: findings.length
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -578,6 +584,12 @@ msgstr "{0, plural, one {Die Schadenstabelle von {holder} nennt # Panzerungsklas
 #, fuzzy
 msgid "{0, plural, one {{inPicture} of the {libraryTotal} on this map in your library is in this picture.} other {{inPicture} of the {libraryTotal} on this map in your library are in this picture.}}"
 msgstr "{0, plural, one {{inPicture} der {libraryTotal} Partien auf dieser Karte in Ihrer Bibliothek ist in diesem Bild.} other {{inPicture} der {libraryTotal} Partien auf dieser Karte in Ihrer Bibliothek sind in diesem Bild.}}"
+
+#. placeholder {0}: rows.length
+#: src/content/pages/components/ReplayEventList.tsx
+#, fuzzy
+msgid "{0, plural, one {{matching} of # entry matches.} other {{matching} of # entries match.}}"
+msgstr "{0, plural, one {{matching} von # Eintrag passt.} other {{matching} von # Einträgen passen.}}"
 
 #. placeholder {0}: b.positions
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -614,6 +626,12 @@ msgstr "{0, plural, one {{unitName} trägt sie für {userList}, die sie nennt.} 
 #, fuzzy
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, one {{who} hat die Karte oder das Spiel dieser Partie nicht. Wenn Sie jetzt starten, läuft die Partie ohne diese Person.} other {{who} haben die Karte oder das Spiel dieser Partie nicht. Wenn Sie jetzt starten, läuft die Partie ohne sie.}}"
+
+#. placeholder {0}: offers.length
+#: src/deeplink/DeepLinkHandler.tsx
+#, fuzzy
+msgid "{0, plural, one {# archive} other {# archives}}"
+msgstr "{0, plural, one {# Archiv} other {# Archive}}"
 
 #. placeholder {0}: c.areas
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -966,6 +984,24 @@ msgstr ""
 msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, one {# Option} other {# Optionen}}"
 
+#. placeholder {0}: rates.pregame
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order before the game started is left out.} other {# orders before the game started are left out.}}"
+msgstr "{0, plural, one {# Auftrag vor Spielbeginn wird ausgelassen.} other {# Aufträge vor Spielbeginn werden ausgelassen.}}"
+
+#. placeholder {0}: rates.unattributed
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order from players with no team is left out.} other {# orders from players with no team are left out.}}"
+msgstr "{0, plural, one {# Auftrag von Spielern ohne Team wird ausgelassen.} other {# Aufträge von Spielern ohne Team werden ausgelassen.}}"
+
+#. placeholder {0}: rates.trailing
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order in the last part-period is left out.} other {# orders in the last part-period are left out.}}"
+msgstr "{0, plural, one {# Auftrag im letzten angebrochenen Zeitraum wird ausgelassen.} other {# Aufträge im letzten angebrochenen Zeitraum werden ausgelassen.}}"
+
 #. placeholder {0}: fit.outOfRange
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -1262,6 +1298,12 @@ msgstr "{0, plural, one {# Einheit im Baumenü von {builder} stand vor einer Ein
 #, fuzzy
 msgid "{0, plural, one {# unit made} other {# units made}}"
 msgstr "{0, plural, one {# Einheit gebaut} other {# Einheiten gebaut}}"
+
+#. placeholder {0}: usage.unpriced
+#: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
+msgid "{0, plural, one {# unit ordered has no metal cost in its list and adds nothing to the metal.} other {# units ordered have no metal cost in their list and add nothing to the metal.}}"
+msgstr "{0, plural, one {# beauftragte Einheit hat in ihrer Liste keine Metallkosten und trägt nichts zum Metall bei.} other {# beauftragte Einheiten haben in ihrer Liste keine Metallkosten und tragen nichts zum Metall bei.}}"
 
 #. placeholder {0}: selected.length
 #: src/workshop/pages/components/UnitReferenceView.tsx
@@ -1659,12 +1701,6 @@ msgstr ""
 #, fuzzy
 msgid "{0, plural, one {Wrote # change into {files}.} other {Wrote # changes into {files}.}}"
 msgstr "{0, plural, one {# Änderung in {files} geschrieben.} other {# Änderungen in {files} geschrieben.}}"
-
-#. placeholder {0}: offers.length
-#: src/deeplink/DeepLinkHandler.tsx
-#, fuzzy
-msgid "{0, plural, other {# archives}}"
-msgstr "{0, plural, other {# Archive}}"
 
 #. placeholder {0}: skin ?? "galaxy"
 #: src/conquest/mapStyle.ts
@@ -2207,8 +2243,8 @@ msgstr "{bots, plural, one {# Bot} other {# Bots}}"
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
-msgid "{bots} of them bots"
-msgstr "davon {bots} Bots"
+msgid "{bots, plural, one {# of them a bot} other {# of them bots}}"
+msgstr "{bots, plural, one {davon # Bot} other {davon # Bots}}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -2328,6 +2364,11 @@ msgstr "{carriedName} auf {ontoName}"
 #, fuzzy
 msgid "{category} rating"
 msgstr "Wertung: {category}"
+
+#: src/content/pages/GameUnitsPage.tsx
+#, fuzzy
+msgid "{cellCount, plural, one {{total} of # unit} other {{total} of # units}}"
+msgstr "{cellCount, plural, one {{total} von # Einheit} other {{total} von # Einheiten}}"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -3158,7 +3199,7 @@ msgstr "{excludedSlaved, plural, one {# gekoppelte Waffe} other {# gekoppelte Wa
 msgid "{existing} already exists.\n"
 "Overwrite it?"
 msgstr "{existing} existiert bereits.\n"
-""
+"Überschreiben?"
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -3285,6 +3326,11 @@ msgstr ""
 msgid "{fileCount, plural, one {Cleared # file ({size}).} other {Cleared # files ({size}).}}"
 msgstr "{fileCount, plural, one {# Datei gelöscht ({size}).} other {# Dateien gelöscht ({size}).}}"
 
+#: src/content/pages/components/MissionRuntimeSection.tsx
+#, fuzzy
+msgid "{fileCount, plural, one {Mission runtime version {installedVersion} installed, # file.} other {Mission runtime version {installedVersion} installed, # files.}}"
+msgstr "{fileCount, plural, one {Missions-Runtime Version {installedVersion} installiert, # Datei.} other {Missions-Runtime Version {installedVersion} installiert, # Dateien.}}"
+
 #: src/content/gameSourceRows.ts
 #, fuzzy
 msgid "{filename} · {mirrorCount}"
@@ -3391,11 +3437,6 @@ msgstr "{flatShaded, plural, one {# Mesh kam ohne Normalen, daher wurden sie aus
 #, fuzzy
 msgid "{folded, plural, one {# piece came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so it has been folded back into one piece each. That is why the count below may read lower than Blender showed.} other {# pieces came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so they have been folded back into one piece each. That is why the count below may read lower than Blender showed.}}"
 msgstr "{folded, plural, one {# Teil kam als Empty mit einem gleichnamigen Mesh an, der Form, die jede .glb von coilbox 1.12.0 oder älter für ein Teil mit Geometrie schrieb, daher wurde es wieder zu einem Teil zusammengeführt. Deshalb kann die Zahl unten niedriger sein, als Blender anzeigte.} other {# Teile kamen als Empty mit einem gleichnamigen Mesh an, der Form, die jede .glb von coilbox 1.12.0 oder älter für ein Teil mit Geometrie schrieb, daher wurden sie wieder zu je einem Teil zusammengeführt. Deshalb kann die Zahl unten niedriger sein, als Blender anzeigte.}}"
-
-#: src/content/pages/GameUnitPage.tsx
-#, fuzzy
-msgid "{footprintX} by {footprintZ} squares"
-msgstr "{footprintX} × {footprintZ} Felder"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -4036,8 +4077,8 @@ msgstr "{installedCount, plural, one {Filter ({filterDesc}) passte nicht zum # i
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
-msgid "{installedCount, plural, other {Installed # archives}}"
-msgstr "{installedCount, plural, other {# Archive installiert}}"
+msgid "{installedCount, plural, one {Installed # archive} other {Installed # archives}}"
+msgstr "{installedCount, plural, one {# Archiv installiert} other {# Archive installiert}}"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #, fuzzy
@@ -5113,11 +5154,6 @@ msgstr "{matched} aus Bauteilen, und {empty} ohne Geometrie. So trägt ein Model
 msgid "{matches}, {note}"
 msgstr "{matches}, {note}"
 
-#: src/content/pages/components/ReplayEventList.tsx
-#, fuzzy
-msgid "{matching} of {total} entries match."
-msgstr "{matching} von {total} Einträgen passen."
-
 #: src/animation/pages/Bos2LuaPage.tsx
 #, fuzzy
 msgid "{matchPosition} of {matchTotal}"
@@ -5142,6 +5178,11 @@ msgstr "{maxDepth} tief"
 #, fuzzy
 msgid "{me} vs {other}"
 msgstr "{me} gegen {other}"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+#, fuzzy
+msgid "{measured, plural, one {across # team} other {across # teams}}"
+msgstr "{measured, plural, one {über # Team} other {über # Teams}}"
 
 #: src/lego/pages/OpenFromArchivePage.tsx
 #, fuzzy
@@ -5379,6 +5420,7 @@ msgstr "{missions, plural, one {Abgeschlossen, # Mission} other {Abgeschlossen, 
 msgid "{mode, select, conquest {Conquest challenge} warpath {Warpath challenge} other {{label} challenge}}"
 msgstr "{mode, select, conquest {Eroberungs-Herausforderung} warpath {Kriegspfad-Herausforderung} other {Herausforderung: {label}}}"
 
+#: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
 msgid "{models, plural, one {# legacy model} other {# legacy models}}"
@@ -6638,11 +6680,6 @@ msgstr "{position} von {count}"
 msgid "{positions, plural, one {# start position} other {# start positions}}"
 msgstr "{positions, plural, one {# Startposition} other {# Startpositionen}}"
 
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{pregameCount} orders before the game started are left out."
-msgstr "{pregameCount} Aufträge vor Spielbeginn werden ausgelassen."
-
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
 msgid "{presentCount} of {memberCount} in your library"
@@ -6849,6 +6886,11 @@ msgstr "{releaseName} verfügbar"
 #, fuzzy
 msgid "{remaining} left to accept"
 msgstr "noch {remaining} zum Annehmen"
+
+#: src/content/pages/components/MissionRuntimeSection.tsx
+#, fuzzy
+msgid "{removedCount, plural, one {Merged the runtime folders, # duplicate file removed.} other {Merged the runtime folders, # duplicate files removed.}}"
+msgstr "{removedCount, plural, one {Runtime-Ordner zusammengeführt, # doppelte Datei entfernt.} other {Runtime-Ordner zusammengeführt, # doppelte Dateien entfernt.}}"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -7904,11 +7946,6 @@ msgstr "{total, plural, one {Nur {affordableUnits} der # Einheit dieses Layouts 
 msgid "{total} of {0} features"
 msgstr ""
 
-#: src/content/pages/GameUnitsPage.tsx
-#, fuzzy
-msgid "{total} of {cellCount} units"
-msgstr "{total} von {cellCount} Einheiten"
-
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
 msgid "{total} of {matchableCount} units"
@@ -7938,11 +7975,6 @@ msgstr "{totalBuildings, plural, one {{swapping} von # Gebäude} other {{swappin
 #, fuzzy
 msgid "{totalVersions, plural, one {# version} other {# versions}}"
 msgstr "{totalVersions, plural, one {# Version} other {# Versionen}}"
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{trailingCount} orders in the last part-period are left out."
-msgstr "{trailingCount} Aufträge im letzten angebrochenen Zeitraum werden ausgelassen."
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -8077,11 +8109,6 @@ msgstr "{unattacked, plural, one {# Verlust nennt keinen Angreifer, so werden ei
 #, fuzzy
 msgid "{unattacked} of it had no attacker, such as a fall or a script, and has no place to come from."
 msgstr "{unattacked} davon hatte keinen Angreifer, etwa durch einen Sturz oder ein Skript, und hat keinen Ursprungsort."
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{unattributedCount} orders from players with no team are left out."
-msgstr "{unattributedCount} Aufträge von Spielern ohne Team werden ausgelassen."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -8348,11 +8375,6 @@ msgstr "{unopenable, plural, one {# Einheit nennt ein Modell in einem Format, da
 #, fuzzy
 msgid "{unplacedCount, plural, one {# unit left out: its game has no short name coilbox knows.} other {# units left out: their games have no short name coilbox knows.}}"
 msgstr "{unplacedCount, plural, one {# Einheit ausgelassen: sein Spiel hat keinen Kurznamen, den Coilbox kennt.} other {# Einheiten ausgelassen: ihre Spiele haben keinen Kurznamen, den Coilbox kennt.}}"
-
-#: src/content/pages/components/PlayerUnitUsage.tsx
-#, fuzzy
-msgid "{unpricedUnits} units ordered have no metal cost in their list and add nothing to the metal."
-msgstr "{unpricedUnits} beauftragte Einheiten haben in ihrer Liste keine Metallkosten und tragen nichts zum Metall bei."
 
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "{unread, plural, one {# map could not be read.} other {# maps could not be read.}}"
@@ -11451,11 +11473,6 @@ msgstr "Über {count} Versionen dieser Karte"
 #, fuzzy
 msgid "across {matches}"
 msgstr "über {matches}"
-
-#: src/content/pages/components/MatchStatsSection.tsx
-#, fuzzy
-msgid "across {measured} teams"
-msgstr "über {measured} Teams"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -15257,6 +15274,7 @@ msgstr ""
 msgid "blueprint"
 msgstr "Bauplan"
 
+#: src/content/index.ts
 #: src/hub/api.ts
 #: src/scenario/validate.ts
 #, fuzzy
@@ -15953,6 +15971,7 @@ msgstr "Baueinheit"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/generatorJobs.ts
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -19439,6 +19458,10 @@ msgid "Commander"
 msgstr "Kommandant"
 
 #: src/content/pages/components/CommandRateChart.tsx
+msgid "commands per minute"
+msgstr ""
+
+#: src/content/pages/components/CommandRateChart.tsx
 #: src/content/replayEntries.ts
 #, fuzzy
 msgid "Commands per minute"
@@ -22029,6 +22052,7 @@ msgstr ""
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Defence"
@@ -24036,6 +24060,7 @@ msgstr "Leicht"
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -25658,6 +25683,7 @@ msgid "Factories"
 msgstr "Fabriken"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Factory"
@@ -27412,6 +27438,9 @@ msgstr "Galaxie erobert"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
+#: src/content/pages/GameUnitPage.tsx
+#: src/content/pages/GameUnitsPage.tsx
+#: src/content/pages/UnitReferencePage.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/multiplayer/battles/useHostContent.ts
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -27713,10 +27742,13 @@ msgstr "Gameplay"
 #: src/campaign/pages/components/BriefingFrame.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
+#: src/content/pages/components/states.tsx
 #: src/content/pages/GamesPage.tsx
 #: src/content/pages/KeybindsSection.tsx
+#: src/lego/pages/components/GameModelDrawer.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/play/pages/components/GamePickerGrid.tsx
+#: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "games"
 msgstr "Spiele"
@@ -30721,6 +30753,7 @@ msgstr "Wird installiert…"
 msgid "Installs into <0>{writePath}/engine</0>"
 msgstr ""
 
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Intelligence"
@@ -32297,6 +32330,7 @@ msgid "Learn more"
 msgstr "Mehr erfahren"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 #, fuzzy
 msgid "Least"
 msgstr "Am wenigsten"
@@ -34352,6 +34386,10 @@ msgid "Match debrief"
 msgstr "Partie-Nachbesprechung"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
+msgid "match figures"
+msgstr ""
+
+#: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "Match figures"
 msgstr "Partie-Kennzahlen"
@@ -34393,6 +34431,10 @@ msgstr "Teile zuordnen"
 #, fuzzy
 msgid "Match result"
 msgstr "Partieergebnis"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+msgid "match statistics"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
@@ -34701,11 +34743,6 @@ msgstr "Zusammenführen"
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "Runtime-Ordner zusammenführen"
-
-#: src/content/pages/components/MissionRuntimeSection.tsx
-#, fuzzy
-msgid "Merged the runtime folders, {removedCount} duplicate files removed."
-msgstr "Runtime-Ordner zusammengeführt, {removedCount} doppelte Dateien entfernt."
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -35236,11 +35273,6 @@ msgstr "Missions-Runtime"
 msgid "Mission runtime unavailable"
 msgstr "Missions-Runtime nicht verfügbar"
 
-#: src/content/pages/components/MissionRuntimeSection.tsx
-#, fuzzy
-msgid "Mission runtime version {installedVersion} installed, {fileCount} files."
-msgstr "Missions-Runtime Version {installedVersion} installiert, {fileCount} Dateien."
-
 #: src/campaign/pages/CampaignDetailPage.tsx
 #, fuzzy
 msgid "Missions"
@@ -35387,6 +35419,7 @@ msgid "More to pick up"
 msgstr "Noch offen"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 #, fuzzy
 msgid "Most"
 msgstr "Am meisten"
@@ -40455,6 +40488,7 @@ msgstr "Aus: Die Waffe kann erst feuern, wenn AimWeapon() im Skript der Einheit 
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Offence"
@@ -43724,6 +43758,7 @@ msgstr "Stärke"
 msgid "pr-downloader is unavailable"
 msgstr "pr-downloader ist nicht verfügbar"
 
+#: src/content/replayBuildOrders.ts
 #: src/content/replayEventList.ts
 #, fuzzy
 msgid "Pre-game"
@@ -46805,6 +46840,10 @@ msgstr "Ersetzt die tatsächliche Reichweite in der reichweitenabhängigen Schad
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 msgid "Replacing…"
+msgstr ""
+
+#: src/content/pages/ReplayDetailPage.tsx
+msgid "replay"
 msgstr ""
 
 #: src/play/index.ts
@@ -50326,6 +50365,7 @@ msgstr "Schatten, Wasser, Partikel und Kantenglättung."
 msgid "Shape"
 msgstr "Form"
 
+#: src/content/pages/components/ReplayMapHeat.tsx
 #: src/lego/inventoryCategory.ts
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
@@ -54487,6 +54527,10 @@ msgstr ""
 msgid "The addresses the server gives players for the battles they host."
 msgstr "Die Adressen, die der Server Spielern für ihre gehosteten Partien gibt."
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "the advantage"
+msgstr ""
+
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
@@ -58328,6 +58372,10 @@ msgstr ""
 msgid "The usual reason a playback does not match is that the installed game or engine is not exactly the one the match was played on."
 msgstr "Meist passt eine Wiedergabe nicht, weil das installierte Spiel oder die Engine nicht genau die der Partie ist."
 
+#: src/content/pages/components/LivingValueChart.tsx
+msgid "the value of living units by kind"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "the value you set for {path}"
@@ -61230,6 +61278,7 @@ msgid "Transparent background"
 msgstr "Transparenter Hintergrund"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #, fuzzy
 msgid "Transport"
 msgstr "Transporter"
@@ -61439,10 +61488,6 @@ msgid "Turn"
 msgstr "Runde"
 
 #: src/content/pages/ArchiveDetailPage.tsx
-#, fuzzy
-msgid "Turn {archiveName}''s {legacyModels} legacy models into .s3o, one shared texture per folder."
-msgstr "Die {legacyModels} Altmodelle von {archiveName} in .s3o umwandeln, eine gemeinsame Textur pro Ordner."
-
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
 msgid "Turn {archiveName}'s {legacyModels} into .s3o, one shared texture per folder."
@@ -61963,6 +62008,7 @@ msgstr "Unbesetzt"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #, fuzzy
 msgid "Unclassified"
 msgstr "Nicht eingeordnet"
@@ -62514,6 +62560,10 @@ msgstr ""
 #, fuzzy
 msgid "Units on {mapName} at the chosen time"
 msgstr "Einheiten auf {mapName} zum gewählten Zeitpunkt"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgid "units ordered"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy

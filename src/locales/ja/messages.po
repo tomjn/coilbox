@@ -555,6 +555,12 @@ msgstr "{0, plural, other {{first} ほか # 人}}"
 msgid "{0, plural, one {{footprintX} by {footprintZ} squares, framed with a square of bleed on each side, so {widthPx} by {heightPx} pixels.} other {{footprintX} by {footprintZ} squares, framed with # squares of bleed on each side, so {widthPx} by {heightPx} pixels.}}"
 msgstr "{0, plural, other {{footprintX} × {footprintZ} マスに、各辺 # マスのはみ出しを加えた {widthPx} × {heightPx} ピクセルです。}}"
 
+#. placeholder {0}: unit.footprintZ
+#: src/content/pages/GameUnitPage.tsx
+#, fuzzy
+msgid "{0, plural, one {{footprintX} by # square} other {{footprintX} by # squares}}"
+msgstr "{0, plural, other {{footprintX} × # マス}}"
+
 #. placeholder {0}: findings.length
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -578,6 +584,12 @@ msgstr "{0, plural, other {{holder} のダメージテーブルには、この�
 #, fuzzy
 msgid "{0, plural, one {{inPicture} of the {libraryTotal} on this map in your library is in this picture.} other {{inPicture} of the {libraryTotal} on this map in your library are in this picture.}}"
 msgstr "{0, plural, other {ライブラリにあるこのマップの {libraryTotal} 件のうち、{inPicture} 件がこの画像に含まれています。}}"
+
+#. placeholder {0}: rows.length
+#: src/content/pages/components/ReplayEventList.tsx
+#, fuzzy
+msgid "{0, plural, one {{matching} of # entry matches.} other {{matching} of # entries match.}}"
+msgstr "{0, plural, other {# 件中 {matching} 件のエントリーが一致しました。}}"
 
 #. placeholder {0}: b.positions
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -614,6 +626,12 @@ msgstr "{0, plural, other {{unitName} は、これを指定している {userLis
 #, fuzzy
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, other {{who} はこの試合のマップまたはゲームを持っていません。今開始すると、そのプレイヤー抜きで試合が行われます。}}"
+
+#. placeholder {0}: offers.length
+#: src/deeplink/DeepLinkHandler.tsx
+#, fuzzy
+msgid "{0, plural, one {# archive} other {# archives}}"
+msgstr "{0, plural, other {# 個のアーカイブ}}"
 
 #. placeholder {0}: c.areas
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -966,6 +984,24 @@ msgstr ""
 msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, other {# 個のオプション}}"
 
+#. placeholder {0}: rates.pregame
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order before the game started is left out.} other {# orders before the game started are left out.}}"
+msgstr "{0, plural, other {ゲーム開始前の # 件の命令は除外しています。}}"
+
+#. placeholder {0}: rates.unattributed
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order from players with no team is left out.} other {# orders from players with no team are left out.}}"
+msgstr "{0, plural, other {チームのないプレイヤーからの # 件の命令は除外しています。}}"
+
+#. placeholder {0}: rates.trailing
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order in the last part-period is left out.} other {# orders in the last part-period are left out.}}"
+msgstr "{0, plural, other {最後の区間の # 件の命令は除外しています。}}"
+
 #. placeholder {0}: fit.outOfRange
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -1262,6 +1298,12 @@ msgstr "{0, plural, other {{builder} の建設メニューにある # 体のユ�
 #, fuzzy
 msgid "{0, plural, one {# unit made} other {# units made}}"
 msgstr "{0, plural, other {# 体のユニットを生産}}"
+
+#. placeholder {0}: usage.unpriced
+#: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
+msgid "{0, plural, one {# unit ordered has no metal cost in its list and adds nothing to the metal.} other {# units ordered have no metal cost in their list and add nothing to the metal.}}"
+msgstr "{0, plural, other {命令された # 体のユニットは一覧にメタルコストがなく、メタルに加算されません。}}"
 
 #. placeholder {0}: selected.length
 #: src/workshop/pages/components/UnitReferenceView.tsx
@@ -1659,12 +1701,6 @@ msgstr ""
 #, fuzzy
 msgid "{0, plural, one {Wrote # change into {files}.} other {Wrote # changes into {files}.}}"
 msgstr "{0, plural, other {{files} に # 件の変更を書き込みました。}}"
-
-#. placeholder {0}: offers.length
-#: src/deeplink/DeepLinkHandler.tsx
-#, fuzzy
-msgid "{0, plural, other {# archives}}"
-msgstr "{0, plural, other {# 個のアーカイブ}}"
 
 #. placeholder {0}: skin ?? "galaxy"
 #: src/conquest/mapStyle.ts
@@ -2207,8 +2243,8 @@ msgstr "{bots, plural, other {ボット # 体}}"
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
-msgid "{bots} of them bots"
-msgstr "うちボット {bots} 体"
+msgid "{bots, plural, one {# of them a bot} other {# of them bots}}"
+msgstr "{bots, plural, other {うちボット # 体}}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -2328,6 +2364,11 @@ msgstr "{carriedName} を {ontoName} へ"
 #, fuzzy
 msgid "{category} rating"
 msgstr "{category} のレーティング"
+
+#: src/content/pages/GameUnitsPage.tsx
+#, fuzzy
+msgid "{cellCount, plural, one {{total} of # unit} other {{total} of # units}}"
+msgstr "{cellCount, plural, other {# 体中 {total} 体のユニット}}"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -3158,7 +3199,7 @@ msgstr "{excludedSlaved, plural, other {従属武器 # 個}}"
 msgid "{existing} already exists.\n"
 "Overwrite it?"
 msgstr "{existing} はすでに存在します。\n"
-""
+"上書きしますか？"
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -3285,6 +3326,11 @@ msgstr ""
 msgid "{fileCount, plural, one {Cleared # file ({size}).} other {Cleared # files ({size}).}}"
 msgstr "{fileCount, plural, other {# 個のファイルを消去しました（{size}）。}}"
 
+#: src/content/pages/components/MissionRuntimeSection.tsx
+#, fuzzy
+msgid "{fileCount, plural, one {Mission runtime version {installedVersion} installed, # file.} other {Mission runtime version {installedVersion} installed, # files.}}"
+msgstr "{fileCount, plural, other {ミッションランタイムのバージョン {installedVersion} がインストールされています（# 個のファイル）。}}"
+
 #: src/content/gameSourceRows.ts
 #, fuzzy
 msgid "{filename} · {mirrorCount}"
@@ -3391,11 +3437,6 @@ msgstr "{flatShaded, plural, other {# 個のメッシュに法線がなかった
 #, fuzzy
 msgid "{folded, plural, one {# piece came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so it has been folded back into one piece each. That is why the count below may read lower than Blender showed.} other {# pieces came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so they have been folded back into one piece each. That is why the count below may read lower than Blender showed.}}"
 msgstr "{folded, plural, other {# 個のピースが、同名のメッシュを持つ空のノードとして読み込まれました。これは coilbox 1.12.0 以前が形状を持つピースに対して書き出していた .glb の形なので、それぞれ 1 つのピースにまとめ直しました。下の数が Blender の表示より少ないのはそのためです。}}"
-
-#: src/content/pages/GameUnitPage.tsx
-#, fuzzy
-msgid "{footprintX} by {footprintZ} squares"
-msgstr "{footprintX} × {footprintZ} マス"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -4036,7 +4077,7 @@ msgstr "{installedCount, plural, other {フィルター（{filterDesc}）はイ�
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
-msgid "{installedCount, plural, other {Installed # archives}}"
+msgid "{installedCount, plural, one {Installed # archive} other {Installed # archives}}"
 msgstr "{installedCount, plural, other {# 個のアーカイブをインストールしました}}"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
@@ -5113,11 +5154,6 @@ msgstr "パーツでできたもの {matched} 個、形状のないもの {empty
 msgid "{matches}, {note}"
 msgstr "{matches}、{note}"
 
-#: src/content/pages/components/ReplayEventList.tsx
-#, fuzzy
-msgid "{matching} of {total} entries match."
-msgstr "{total} 件中 {matching} 件のエントリーが一致しました。"
-
 #: src/animation/pages/Bos2LuaPage.tsx
 #, fuzzy
 msgid "{matchPosition} of {matchTotal}"
@@ -5142,6 +5178,11 @@ msgstr "深さ {maxDepth}"
 #, fuzzy
 msgid "{me} vs {other}"
 msgstr "{me} 対 {other}"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+#, fuzzy
+msgid "{measured, plural, one {across # team} other {across # teams}}"
+msgstr "{measured, plural, other {# チーム全体で}}"
 
 #: src/lego/pages/OpenFromArchivePage.tsx
 #, fuzzy
@@ -5379,6 +5420,7 @@ msgstr "{missions, plural, other {完了、# 個のミッション}}"
 msgid "{mode, select, conquest {Conquest challenge} warpath {Warpath challenge} other {{label} challenge}}"
 msgstr "{mode, select, conquest {コンクエストチャレンジ} warpath {ウォーパスチャレンジ} other {{label} チャレンジ}}"
 
+#: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
 msgid "{models, plural, one {# legacy model} other {# legacy models}}"
@@ -6638,11 +6680,6 @@ msgstr "{position} / {count}"
 msgid "{positions, plural, one {# start position} other {# start positions}}"
 msgstr "{positions, plural, other {# か所のスタート位置}}"
 
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{pregameCount} orders before the game started are left out."
-msgstr "ゲーム開始前の {pregameCount} 件の命令は除外しています。"
-
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
 msgid "{presentCount} of {memberCount} in your library"
@@ -6849,6 +6886,11 @@ msgstr "{releaseName} が利用可能"
 #, fuzzy
 msgid "{remaining} left to accept"
 msgstr "承認待ち残り {remaining}"
+
+#: src/content/pages/components/MissionRuntimeSection.tsx
+#, fuzzy
+msgid "{removedCount, plural, one {Merged the runtime folders, # duplicate file removed.} other {Merged the runtime folders, # duplicate files removed.}}"
+msgstr "{removedCount, plural, other {ランタイムフォルダーを統合し、重複したファイルを # 個削除しました。}}"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -7904,11 +7946,6 @@ msgstr "{total, plural, other {このレイアウトの # 体のユニットの�
 msgid "{total} of {0} features"
 msgstr ""
 
-#: src/content/pages/GameUnitsPage.tsx
-#, fuzzy
-msgid "{total} of {cellCount} units"
-msgstr "{cellCount} 体中 {total} 体のユニット"
-
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
 msgid "{total} of {matchableCount} units"
@@ -7938,11 +7975,6 @@ msgstr "{totalBuildings, plural, other {# 個の建物中 {swapping} 個}}"
 #, fuzzy
 msgid "{totalVersions, plural, one {# version} other {# versions}}"
 msgstr "{totalVersions, plural, other {# 個のバージョン}}"
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{trailingCount} orders in the last part-period are left out."
-msgstr "最後の区間の {trailingCount} 件の命令は除外しています。"
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -8077,11 +8109,6 @@ msgstr "{unattacked, plural, other {# 件の損失には攻撃者がありませ
 #, fuzzy
 msgid "{unattacked} of it had no attacker, such as a fall or a script, and has no place to come from."
 msgstr "うち {unattacked} は落下やスクリプトなど攻撃者がないもので、発生元の位置がありません。"
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{unattributedCount} orders from players with no team are left out."
-msgstr "チームのないプレイヤーからの {unattributedCount} 件の命令は除外しています。"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -8348,11 +8375,6 @@ msgstr "{unopenable, plural, other {# 体のユニットが、ビルダーで開
 #, fuzzy
 msgid "{unplacedCount, plural, one {# unit left out: its game has no short name coilbox knows.} other {# units left out: their games have no short name coilbox knows.}}"
 msgstr "{unplacedCount, plural, other {# 体のユニットを除外しました。そのゲームには coilbox が認識する短い名前がありません。}}"
-
-#: src/content/pages/components/PlayerUnitUsage.tsx
-#, fuzzy
-msgid "{unpricedUnits} units ordered have no metal cost in their list and add nothing to the metal."
-msgstr "命令された {unpricedUnits} 体のユニットは一覧にメタルコストがなく、メタルに加算されません。"
 
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "{unread, plural, one {# map could not be read.} other {# maps could not be read.}}"
@@ -11451,11 +11473,6 @@ msgstr "このマップの {count} 個のバージョン全体"
 #, fuzzy
 msgid "across {matches}"
 msgstr "{matches} 全体で"
-
-#: src/content/pages/components/MatchStatsSection.tsx
-#, fuzzy
-msgid "across {measured} teams"
-msgstr "{measured} チーム全体で"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -15257,6 +15274,7 @@ msgstr ""
 msgid "blueprint"
 msgstr "設計図"
 
+#: src/content/index.ts
 #: src/hub/api.ts
 #: src/scenario/validate.ts
 #, fuzzy
@@ -15953,6 +15971,7 @@ msgstr "建設ユニット"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/generatorJobs.ts
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -19439,6 +19458,10 @@ msgid "Commander"
 msgstr "コマンダー"
 
 #: src/content/pages/components/CommandRateChart.tsx
+msgid "commands per minute"
+msgstr ""
+
+#: src/content/pages/components/CommandRateChart.tsx
 #: src/content/replayEntries.ts
 #, fuzzy
 msgid "Commands per minute"
@@ -22029,6 +22052,7 @@ msgstr ""
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Defence"
@@ -24036,6 +24060,7 @@ msgstr "イージー"
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -25658,6 +25683,7 @@ msgid "Factories"
 msgstr "工場"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Factory"
@@ -27412,6 +27438,9 @@ msgstr "銀河を征服"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
+#: src/content/pages/GameUnitPage.tsx
+#: src/content/pages/GameUnitsPage.tsx
+#: src/content/pages/UnitReferencePage.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/multiplayer/battles/useHostContent.ts
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -27713,10 +27742,13 @@ msgstr "ゲームプレイ"
 #: src/campaign/pages/components/BriefingFrame.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
+#: src/content/pages/components/states.tsx
 #: src/content/pages/GamesPage.tsx
 #: src/content/pages/KeybindsSection.tsx
+#: src/lego/pages/components/GameModelDrawer.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/play/pages/components/GamePickerGrid.tsx
+#: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "games"
 msgstr "ゲーム"
@@ -30721,6 +30753,7 @@ msgstr "インストール中…"
 msgid "Installs into <0>{writePath}/engine</0>"
 msgstr ""
 
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Intelligence"
@@ -32297,6 +32330,7 @@ msgid "Learn more"
 msgstr "詳細"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 #, fuzzy
 msgid "Least"
 msgstr "少ない"
@@ -34352,6 +34386,10 @@ msgid "Match debrief"
 msgstr "試合の結果報告"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
+msgid "match figures"
+msgstr ""
+
+#: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "Match figures"
 msgstr "試合データ"
@@ -34393,6 +34431,10 @@ msgstr "ピースを照合"
 #, fuzzy
 msgid "Match result"
 msgstr "試合結果"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+msgid "match statistics"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
@@ -34701,11 +34743,6 @@ msgstr "統合"
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "ランタイムフォルダーを統合"
-
-#: src/content/pages/components/MissionRuntimeSection.tsx
-#, fuzzy
-msgid "Merged the runtime folders, {removedCount} duplicate files removed."
-msgstr "ランタイムフォルダーを統合し、重複したファイルを {removedCount} 個削除しました。"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -35236,11 +35273,6 @@ msgstr "ミッションランタイム"
 msgid "Mission runtime unavailable"
 msgstr "ミッションランタイムを利用できません"
 
-#: src/content/pages/components/MissionRuntimeSection.tsx
-#, fuzzy
-msgid "Mission runtime version {installedVersion} installed, {fileCount} files."
-msgstr "ミッションランタイムのバージョン {installedVersion} がインストールされています（{fileCount} 個のファイル）。"
-
 #: src/campaign/pages/CampaignDetailPage.tsx
 #, fuzzy
 msgid "Missions"
@@ -35387,6 +35419,7 @@ msgid "More to pick up"
 msgstr "続きから"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 #, fuzzy
 msgid "Most"
 msgstr "多い"
@@ -40455,6 +40488,7 @@ msgstr "オフ：ユニットのスクリプトで AimWeapon() が戻るまで�
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Offence"
@@ -43724,6 +43758,7 @@ msgstr "威力"
 msgid "pr-downloader is unavailable"
 msgstr "pr-downloader は利用できません"
 
+#: src/content/replayBuildOrders.ts
 #: src/content/replayEventList.ts
 #, fuzzy
 msgid "Pre-game"
@@ -46805,6 +46840,10 @@ msgstr "0 以外の値を設定すると、射程依存ダメージの計算式�
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 msgid "Replacing…"
+msgstr ""
+
+#: src/content/pages/ReplayDetailPage.tsx
+msgid "replay"
 msgstr ""
 
 #: src/play/index.ts
@@ -50326,6 +50365,7 @@ msgstr "影、水、パーティクル、アンチエイリアス。"
 msgid "Shape"
 msgstr "形状"
 
+#: src/content/pages/components/ReplayMapHeat.tsx
 #: src/lego/inventoryCategory.ts
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
@@ -54487,6 +54527,10 @@ msgstr ""
 msgid "The addresses the server gives players for the battles they host."
 msgstr "プレイヤーがホストする試合に対して、サーバーが渡すアドレス。"
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "the advantage"
+msgstr ""
+
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
@@ -58328,6 +58372,10 @@ msgstr ""
 msgid "The usual reason a playback does not match is that the installed game or engine is not exactly the one the match was played on."
 msgstr "再生が一致しない一般的な理由は、インストールされているゲームやエンジンが、試合で使われたものと完全には同じでないことです。"
 
+#: src/content/pages/components/LivingValueChart.tsx
+msgid "the value of living units by kind"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "the value you set for {path}"
@@ -61230,6 +61278,7 @@ msgid "Transparent background"
 msgstr "透明な背景"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #, fuzzy
 msgid "Transport"
 msgstr "輸送"
@@ -61439,10 +61488,6 @@ msgid "Turn"
 msgstr "ターン"
 
 #: src/content/pages/ArchiveDetailPage.tsx
-#, fuzzy
-msgid "Turn {archiveName}''s {legacyModels} legacy models into .s3o, one shared texture per folder."
-msgstr "{archiveName} の {legacyModels} 個の旧形式モデルを、フォルダーごとに 1 枚の共有テクスチャで .s3o に変換します。"
-
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
 msgid "Turn {archiveName}'s {legacyModels} into .s3o, one shared texture per folder."
@@ -61963,6 +62008,7 @@ msgstr "未占領"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #, fuzzy
 msgid "Unclassified"
 msgstr "未分類"
@@ -62514,6 +62560,10 @@ msgstr ""
 #, fuzzy
 msgid "Units on {mapName} at the chosen time"
 msgstr "選択した時刻の {mapName} 上のユニット"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgid "units ordered"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy

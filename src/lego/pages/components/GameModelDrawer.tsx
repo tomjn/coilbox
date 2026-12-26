@@ -469,6 +469,7 @@ export function GameList({
   error: string | null;
   onPick: (game: GameItem) => void;
 }) {
+  const { t } = useLingui();
   if (loading) {
     return (
       <p className="px-5 py-4 text-xs text-muted-foreground">
@@ -479,7 +480,7 @@ export function GameList({
   if (error) {
     return (
       <div className="px-5 py-4">
-        <ScanFailed noun="games" reason={error} />
+        <ScanFailed noun={t`games`} reason={error} />
       </div>
     );
   }

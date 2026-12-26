@@ -1,5 +1,5 @@
 import type { MessageDescriptor } from "@lingui/core";
-import { msg } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn, useTheme } from "@picoframe/frame";
 import { Loader2 } from "lucide-react";
@@ -22,7 +22,7 @@ import { analysisRunHidden, useStoredAnalyses } from "../../replayAnalysis";
 import {
   type EventState,
   eventState,
-  OUTDATED_NOTE,
+  outdatedNote,
 } from "../../replayEventLayers";
 import { SPLIT_BUCKETS, type SplitBucket } from "../../replayOpening";
 import { SPLIT_COLOURS } from "../../splitColours";
@@ -96,7 +96,10 @@ const frame = (children: React.ReactNode, help?: React.ReactNode) => (
         <Trans>Value of living units by kind</Trans>
       </h3>
       {help && (
-        <SectionHelp section="the value of living units by kind" source="log">
+        <SectionHelp
+          section={t`the value of living units by kind`}
+          source="log"
+        >
           {help}
         </SectionHelp>
       )}
@@ -208,7 +211,7 @@ function OpenValueChart({
       <>
         {state.outdated && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
-            {OUTDATED_NOTE}
+            {outdatedNote()}
             {state.loggerVersion < GIVEN_LOGGER_VERSION && (
               <>
                 {" "}

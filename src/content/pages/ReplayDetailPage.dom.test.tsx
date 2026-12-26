@@ -6,6 +6,7 @@
  * comes. A second decode threw on a bare `%` and looked up the wrong file for
  * `%25` (#3422).
  */
+import { msg } from "@lingui/core/macro";
 import {
   act,
   cleanup,
@@ -17,6 +18,7 @@ import {
 import type { ReactNode } from "react";
 import { HashRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
 import { goToAnalysisSection } from "../replayAnalysis";
 
 /** The one replay file the list holds. Set by each test before it renders. */
@@ -200,6 +202,7 @@ const { resetReplayTracksForTests, seedReplayTracksForTests } = await import(
 
 afterEach(() => {
   resetReplayTracksForTests();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
   HIDE = [];
   INFO = null;
   FAVOURITE = false;
@@ -237,6 +240,18 @@ describe("ReplayDetailPage", () => {
     FILE = "other.sdfz";
     renderAt("missing.sdfz");
     expect(screen.getByText(NOT_FOUND)).toBeTruthy();
+  });
+
+  it("names a missing replay in the app language", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`replay`.id]: "Replay-Datei" },
+    });
+    FILE = "other.sdfz";
+    renderAt("missing.sdfz");
+    expect(screen.getByText(NOT_FOUND).textContent).toMatch(
+      /^This Replay-Datei isn't in/,
+    );
   });
 
   it.each(NAMES)("opens a replay file named %j", (name) => {

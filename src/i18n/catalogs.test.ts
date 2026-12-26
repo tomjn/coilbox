@@ -57,6 +57,20 @@ describe("camera angle Side", () => {
   });
 });
 
+/**
+ * The question is the second line. Twelve translations stopped at the line
+ * break, so their dialog asked nothing (#7173).
+ */
+describe("the question about overwriting a .cob", () => {
+  const id = generateMessageId("{existing} already exists.\nOverwrite it?");
+
+  it.each(LOCALES)("is asked in %s", (code) => {
+    const { messages } = catalogs[`../locales/${code}/messages.po`];
+    const text = [messages[id]].flat(2).join("");
+    expect(text).toMatch(/\n.*[?？;]$/);
+  });
+});
+
 describe("English catalog", () => {
   const english = catalogs["../locales/en/messages.po"].messages;
 

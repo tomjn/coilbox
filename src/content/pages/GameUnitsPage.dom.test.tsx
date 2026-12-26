@@ -335,6 +335,18 @@ describe("GameUnitsPage", () => {
     expect(screen.getByText("1 of 2 units")).toBeTruthy();
   });
 
+  it("counts a game with one unit in the singular while searching", async () => {
+    renderPage({
+      units: [{ name: "armcom", fullName: "Commander" }],
+      sides: [{ name: "Armada", startUnit: "armcom" }],
+    });
+    await screen.findByText("Commander");
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "comm" },
+    });
+    expect(screen.getByText("1 of 1 unit")).toBeTruthy();
+  });
+
   it("keeps the same buildpic id list when the search query changes", async () => {
     // The id list handed to `useUnitsyncUnitBuildpics` used to be the
     // search-filtered `rows`, so it changed on every keystroke, which

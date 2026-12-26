@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { msg } from "@lingui/core/macro";
 import {
   cleanup,
   fireEvent,
@@ -7,6 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
 import type {
   ReplayUnitOrders,
   StatRecord,
@@ -49,6 +51,7 @@ const { PlayerUnitUsage } = await import("./PlayerUnitUsage");
 
 afterEach(() => {
   cleanup();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
   REPLAYS = [];
   READING = false;
   ERROR = null;
@@ -279,5 +282,41 @@ describe("PlayerUnitUsage", () => {
     show([record("a", 1, true)]);
     expect(screen.getByText("No build orders to show.")).toBeTruthy();
     expect(screen.queryByRole("table")).toBeNull();
+  });
+});
+
+describe("the help beside the units ordered table", () => {
+  it("counts one unit with no metal cost in the singular", () => {
+    REPLAYS = [replay("a", 2, 1)];
+    listsFor = () => ({
+      stream: {
+        kind: "named",
+        units: [UNITS[0], unit("tank", "offence", true, {})],
+        engine: false,
+      },
+      events: null,
+    });
+    show([record("a", 1, true)]);
+    fireEvent.click(
+      screen.getByRole("button", { name: "About units ordered" }),
+    );
+    expect(
+      within(screen.getByRole("dialog")).getByText(
+        "1 unit ordered has no metal cost in its list and adds nothing to the metal.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("has a wholly translated name in another language", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`units ordered`.id]: "Übersetzt" },
+    });
+    REPLAYS = [replay("a", 2, 5)];
+    listsFor = () => NAMED;
+    show([record("a", 1, true)]);
+    expect(
+      screen.getByRole("button", { name: "About Übersetzt" }),
+    ).toBeTruthy();
   });
 });

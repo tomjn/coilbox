@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { msg } from "@lingui/core/macro";
+import { afterEach, describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import { contrast, type Rgb } from "@/lib/contrast.testhelper";
 import { HEAT_RAMPS } from "@/lib/heatRamp";
 import { WHOLE } from "./mapAggregate";
@@ -25,6 +27,8 @@ const hex = (value: string): Rgb => {
   const n = Number.parseInt(value.slice(1), 16);
   return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 };
+
+afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
 
 const info: MapExportInfo = {
   mapName: "Tabula 2.1",
@@ -309,6 +313,21 @@ describe("layoutImage", () => {
     const ys = layout.lines.map((l) => l.y);
     expect(ys[0]).toBeLessThan(ys[1]);
     expect(ys[1]).toBeLessThan(ys[2]);
+  });
+
+  it("words the ends of the ramp in the app language", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: {
+        [msg`Least`.id]: "Am wenigsten",
+        [msg`Most`.id]: "Am meisten",
+      },
+    });
+    const layout = layoutImage({ width: 1024, height: 1024 }, blocks, TEN);
+    expect(layout.lines.slice(2, 4).map((l) => l.text)).toEqual([
+      "Am wenigsten",
+      "Am meisten",
+    ]);
   });
 
   it("scales the type with the image's width", () => {

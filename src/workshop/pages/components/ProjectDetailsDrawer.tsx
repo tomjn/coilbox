@@ -186,7 +186,7 @@ function ProjectDetailsForm({
 
       {noGames && !project ? (
         scanFailure ? (
-          <ScanFailed noun="games" reason={scanFailure} />
+          <ScanFailed noun={t`games`} reason={scanFailure} />
         ) : (
           <p className="text-muted-foreground text-xs">
             <Trans>No games are installed. Add one from the Library.</Trans>

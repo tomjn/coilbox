@@ -147,12 +147,11 @@ function Help({ usage, name }: { usage: UnitUsage; name: string }) {
   const failedGames = games(usage.failed);
   const unnamedOrders = orders(usage.unnamedOrders);
   const incompleteGames = games(usage.incomplete);
-  const unpricedUnits = formatNumber(usage.unpriced);
   const analysedUnnamedGames = games(usage.analysedUnnamed);
   const analysedNoTeamGames = games(usage.analysedNoTeam);
   const analysedNoDamageGames = games(usage.analysedNoDamage);
   return (
-    <SectionHelp section="units ordered" source="stream">
+    <SectionHelp section={t`units ordered`} source="stream">
       <p>
         <Trans>
           These are orders {name} gave, not units built. A replay does not say
@@ -207,7 +206,11 @@ function Help({ usage, name }: { usage: UnitUsage; name: string }) {
       )}
       {usage.unpriced > 0 && (
         <p>
-          {t`${unpricedUnits} units ordered have no metal cost in their list and add nothing to the metal.`}
+          {plural(usage.unpriced, {
+            one: "# unit ordered has no metal cost in its list and adds nothing to the metal.",
+            other:
+              "# units ordered have no metal cost in their list and add nothing to the metal.",
+          })}
         </p>
       )}
       <p>

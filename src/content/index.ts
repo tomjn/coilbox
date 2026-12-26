@@ -222,7 +222,7 @@ const contentPlugin: FramePlugin = {
       lazy: () => import("../blueprint/pages/BlueprintDetailPage"),
       crumb: (c) =>
         (c.params.id && cachedBlueprint(c.params.id)?.layout.name) ||
-        "Blueprint",
+        t`Blueprint`,
     },
     {
       // The page lives under `../widgets/` with the handler table and list

@@ -179,6 +179,7 @@ export function goToAnalysis() {
 
 /** The outline shapes the finished marks use, one for each kind of building. */
 function OutlineKey({ ev }: { ev: EventLayers }) {
+  const { i18n } = useLingui();
   const used = UNIT_CATEGORIES.filter((category) =>
     ev.finishedMarks?.some((m) => m.category === category),
   );
@@ -194,7 +195,7 @@ function OutlineKey({ ev }: { ev: EventLayers }) {
           >
             <path d={MARK_SHAPES[CATEGORY_SHAPE[category]]} />
           </svg>
-          {CATEGORY_LABEL[category]}
+          {i18n._(CATEGORY_LABEL[category])}
         </li>
       ))}
     </ul>

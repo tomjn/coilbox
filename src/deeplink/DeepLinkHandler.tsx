@@ -247,7 +247,10 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
       setInstalling(
         offers.length === 1
           ? offers[0].fileName
-          : plural(offers.length, { other: "# archives" }),
+          : plural(offers.length, {
+              one: "# archive",
+              other: "# archives",
+            }),
       );
       const { installed, failed, notMoved } = await installArchives(
         offers,
@@ -276,6 +279,7 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
               }
             : {
                 title: plural(installedCount, {
+                  one: "Installed # archive",
                   other: "Installed # archives",
                 }),
                 body: installed.map((o) => o.fileName).join(", "),

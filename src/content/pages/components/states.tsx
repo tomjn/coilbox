@@ -385,7 +385,8 @@ export function GameMissingState({
   initFailure: string | null;
   label: ReactNode;
 }) {
-  if (initFailure) return <ScanFailed noun="games" reason={initFailure} />;
+  const { t } = useLingui();
+  if (initFailure) return <ScanFailed noun={t`games`} reason={initFailure} />;
   return <EmptyState label={label} />;
 }
 

@@ -137,7 +137,7 @@ export default function UnitReferencePage() {
       />
     );
   if (!data || loading) return <DetailLoading backTo="/library/games" />;
-  if (!game) return <NotFound backTo="/library/games" label="game" />;
+  if (!game) return <NotFound backTo="/library/games" label={t`game`} />;
 
   const backTo = `/library/games/${encodeURIComponent(game.name)}/units`;
   const gameName = game.name;
