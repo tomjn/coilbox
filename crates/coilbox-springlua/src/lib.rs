@@ -127,6 +127,12 @@ impl SpringLua {
         self.limits.set_memory(&self.lua, bytes)
     }
 
+    /// Whether the last call was stopped by one of the limits every VM has, and
+    /// not by an error in the Lua.
+    pub fn reached_limit(&self) -> bool {
+        self.limits.is_hit()
+    }
+
     /// Whether `src` is valid Lua, without running any of it. The error is
     /// Lua's own, with the line in `src` it is about.
     ///
@@ -145,7 +151,7 @@ impl SpringLua {
 
     /// Make one call into the VM, held to its limits.
     fn limited<T>(&self, call: impl FnOnce() -> Result<T>) -> Result<T> {
-        self.limits.begin();
+        self.limits.begin(&self.lua)?;
         self.limits.result(call())
     }
 

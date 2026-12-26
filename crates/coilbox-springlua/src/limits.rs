@@ -142,6 +142,7 @@ enum Hit {
     Memory,
     Instructions,
     Time,
+    Answer,
 }
 
 /// How much one VM has left, and which limit it reached.
@@ -197,11 +198,19 @@ impl Limits {
 
     /// Start one call into the VM, with its own time and instructions. A limit
     /// that an earlier call reached does not count against this one.
-    pub(crate) fn begin(&self) {
+    ///
+    /// Lua 5.1 does not collect what nothing holds any more when it is short of
+    /// memory. It only fails. So what earlier calls left behind goes first, if
+    /// one reached a limit or they left half of what this VM may hold.
+    pub(crate) fn begin(&self, lua: &Lua) -> mlua::Result<()> {
+        if self.is_hit() || lua.used_memory() > self.memory() / 2 {
+            lua.gc_collect()?;
+        }
         self.ends.set(Instant::now() + TIME);
         self.left.set(self.each.get());
         self.nested.set(0);
         self.hit.set(None);
+        Ok(())
     }
 
     /// Give the script its instructions again part way through a call, for one
@@ -234,6 +243,10 @@ impl Limits {
             Hit::Time => format!(
                 "it was stopped because it ran for more than {} seconds",
                 TIME.as_secs()
+            ),
+            Hit::Answer => format!(
+                "it was stopped because it returns more than {} MB",
+                self.memory.get() >> 20
             ),
         }))
     }
@@ -355,12 +368,9 @@ impl<'a> Copied<'a> {
     /// Count one value with `text` bytes of text.
     pub(crate) fn add(&mut self, text: usize) -> mlua::Result<()> {
         self.size += VALUE + text;
-        let most = self.limits.memory();
-        if self.size > most {
-            return Err(mlua::Error::RuntimeError(format!(
-                "it was stopped because it returns more than {} MB",
-                most >> 20
-            )));
+        if self.size > self.limits.memory() {
+            self.limits.hit.set(Some(Hit::Answer));
+            self.limits.check()?;
         }
         Ok(())
     }
@@ -520,6 +530,25 @@ mod tests {
     }
 
     #[test]
+    fn a_call_has_the_memory_that_earlier_ones_left_behind() {
+        let lua = small();
+        for count in 1..=20 {
+            let src = format!(
+                "local a = string.rep('x', 50000) .. {count}
+                 local b = string.rep('y', 50000) .. {count}
+                 return {{ #a + #b }}"
+            );
+            lua.eval_value(&src, "a.lua").unwrap();
+            assert!(!lua.reached_limit());
+            if count % 5 == 0 {
+                lua.eval_value(&format!("{FILLS} return {{}}"), "b.lua")
+                    .unwrap_err();
+                assert!(lua.reached_limit());
+            }
+        }
+    }
+
+    #[test]
     fn each_call_has_its_own_instructions() {
         let lua = small();
         for _ in 0..10 {
@@ -542,12 +571,13 @@ mod tests {
 
     #[test]
     fn a_call_past_its_time_is_stopped() {
+        let lua = Lua::new();
         let limits = Limits::default();
         limits.check().unwrap();
         limits.ends.set(Instant::now() - Duration::from_secs(1));
         let said = limits.check().unwrap_err().to_string();
         assert!(said.contains("more than 30 seconds"), "{said}");
-        limits.begin();
+        limits.begin(&lua).unwrap();
         limits.check().unwrap();
     }
 
