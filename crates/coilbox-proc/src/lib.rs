@@ -82,6 +82,19 @@ pub fn host_command<S: AsRef<OsStr>>(program: S) -> Command {
     cmd
 }
 
+/// The system's own command for opening a folder or a link, with no arguments
+/// yet: `open`, `explorer` or `xdg-open`. A [`host_command`], so a file manager
+/// opened from the AppImage loads the system's libraries.
+pub fn system_opener() -> Command {
+    host_command(if cfg!(target_os = "macos") {
+        "open"
+    } else if cfg!(target_os = "windows") {
+        "explorer"
+    } else {
+        "xdg-open"
+    })
+}
+
 /// Start the child in a process group of its own on unix, so that
 /// [`kill_with_group`] can also end what the child starts.
 pub fn in_own_group(cmd: &mut Command) -> &mut Command {
