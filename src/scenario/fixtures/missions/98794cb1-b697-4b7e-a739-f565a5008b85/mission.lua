@@ -66,7 +66,7 @@ return {
       team = "p2",
       units = {
         { def = "fedak", count = 3 },
-        { def = "fedengineer", count = 1 },
+        { def = "fedengineer_up1", count = 1 },
       },
       pos = { x = 1266, z = 5016 },
       orders = {},
@@ -140,7 +140,7 @@ return {
           queue = { "lozroach", "lozscorpion" },
         },
         {
-          def = "fusionpowerplant",
+          def = "lozfusionpowerplant",
           offset = { x = 427, z = -44 },
           facing = 0,
         },
@@ -150,7 +150,7 @@ return {
           facing = 0,
         },
         {
-          def = "mediumstorage",
+          def = "lozmediumstorage",
           offset = { x = 150, z = 523 },
           facing = 0,
         },

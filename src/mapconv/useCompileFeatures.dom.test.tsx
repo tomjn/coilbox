@@ -44,7 +44,9 @@ vi.mock("@picoframe/frame", () => ({
 }));
 vi.mock("./bindings", () => ({
   mcReadFeatures: m.read,
-  mcReadCustomFeatures: async () => m.custom,
+}));
+vi.mock("./featureModels", () => ({
+  readCustomFeatures: async () => m.custom,
 }));
 vi.mock("@/play/config", () => ({
   usePreferredTarget: () => ({

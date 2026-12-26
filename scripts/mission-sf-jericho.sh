@@ -16,6 +16,9 @@
 # path puts one, and removed again unless --keep-mission. The id is the scenario
 # document's own, which the editor generates, so it is a UUID rather than a name.
 #
+# The mission names units as Splinter Faction 0.2.26 has them, so that is the
+# oldest version this is known to pass on.
+#
 # Usage: scripts/mission-sf-jericho.sh [--keep-mission] [--keep-log]
 #
 #   --keep-log  leave the engine's infolog behind on a passing run too, which is
@@ -64,24 +67,16 @@ SF_DIR="$DATA_DIR/games/$SF_GAME"
 [ -d "$SF_DIR" ] || { echo "no loose game at $SF_DIR" >&2; exit 2; }
 [ -f "$MISSION_SRC" ] || { echo "no compiled mission at $MISSION_SRC" >&2; exit 2; }
 
+sf_hosts_missions "$SF_DIR" || {
+  echo "$SF_GAME does not leave its start and its ending to a mission. This needs Splinter Faction 0.2.26 or newer." >&2
+  exit 2
+}
+
 # The runtime this repo ships, installed the way coilbox installs it, so the
 # mission is played by the runtime under review rather than by whatever the game
 # was left holding (issue #934).
 RUNTIME="$(bash "$ROOT/scripts/mission-runtime-install.sh" "$SF_DIR")"
 read -r RUNTIME_VERSION RUNTIME_FILES <<<"$RUNTIME"
-
-# The same three guards the adoption proof asks for. This script never writes
-# them: scripts/mission-sf-proof.sh --apply-guards is where that lives.
-GAME_END="$SF_DIR/LuaRules/Gadgets/game_end.lua"
-missing=()
-grep -q 'GG\.CoilboxMission' "$GAME_END" 2>/dev/null ||
-  missing+=("LuaRules/Gadgets/game_end.lua: the Spring.GameOver guard")
-if [ "${#missing[@]}" -ne 0 ]; then
-  echo "$SF_GAME is missing the mission runtime guards it needs:" >&2
-  printf '  %s\n' "${missing[@]}" >&2
-  echo "Apply them with scripts/mission-sf-proof.sh --apply-guards" >&2
-  exit 2
-fi
 
 MAP_ARCHIVE="${COILBOX_HARNESS_MAP:-$MAP_ARCHIVE_DEFAULT}"
 [ -f "$DATA_DIR/maps/$MAP_ARCHIVE" ] || {

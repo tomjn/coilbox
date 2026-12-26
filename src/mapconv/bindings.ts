@@ -4,6 +4,7 @@ import type {
   DetailNormals,
   MapFeaturesResult,
   SplatChannels,
+  UnitModelPiece,
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
@@ -1421,9 +1422,32 @@ export interface FeatureModelInfo {
   found2?: string | null;
 }
 
+/** A batch of a model whose points and triangles are in the cache. */
+export interface StoredGroup {
+  texture?: string;
+  /** Where it starts in the file, in bytes. */
+  at: number;
+  vertices: number;
+  /** Three to a triangle. */
+  indices: number;
+}
+
+export interface StoredPiece
+  extends Omit<UnitModelPiece, "groups" | "children"> {
+  groups: StoredGroup[];
+  children: StoredPiece[];
+}
+
+export interface StoredFeatures extends Omit<CustomFeatures, "models"> {
+  models: Record<string, Omit<UnitModelResult, "root"> & { root: StoredPiece }>;
+  /** The file with the points, for `mapconvThumbUrl`. Null without models. */
+  points: string | null;
+}
+
+/** Use `readCustomFeatures`, which loads the points too. */
 export const mcReadCustomFeatures = defineCommand<
   { folder: string },
-  CustomFeatures
+  StoredFeatures
 >("coilbox-mapconv", "mc_read_custom_features");
 
 export const mcInspectFeatureModel = defineCommand<

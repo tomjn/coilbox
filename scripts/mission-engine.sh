@@ -50,3 +50,10 @@ gadget_raised_error() { # engine log
   grep -qi 'RunCallInTraceback.*gadgets/[a-z_]*coilbox_' "$1" || return 1
   echo "  fail a coilbox gadget raised an error"
 }
+
+# Whether a loose Splinter Faction leaves its start and its ending to a mission.
+# It has done so by itself since 6 December 2026, and 0.2.26 does.
+sf_hosts_missions() { # game folder
+  grep -q 'CoilboxMission' "$1/LuaRules/Gadgets/game_end.lua" 2>/dev/null &&
+    grep -q 'suppressesStart' "$1/LuaRules/Gadgets/game_spawn.lua" 2>/dev/null
+}

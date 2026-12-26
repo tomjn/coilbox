@@ -25,7 +25,7 @@ return {
     },
     player = {
       team = 0,
-      startUnits = { "fedengineer" },
+      startUnits = { "fedengineer_up1" },
       resources = { metal = 750, energy = 750 },
       noCommander = true,
     },
@@ -34,7 +34,7 @@ return {
   actors = {
     {
       id = "watchpost",
-      unitDef = "lozengineer",
+      unitDef = "lozengineer_up1",
       team = "enemy",
       pos = { x = 1400, z = 1400 },
       facing = 0,

@@ -25,13 +25,12 @@
 # `disabled` flag on the same build icons, so this grants a tech mid-mission and
 # reads the icons back to see who holds them.
 #
-# The game also has to carry the three guards the adoption contract asks for, and
-# those are Splinter Faction's own change rather than coilbox's. They are not
-# upstream, so scripts/sf-proof/splinterfaction-guards.patch holds them. This
-# script checks for them and stops with the command that applies them.
-# --apply-guards runs that command for you and says what it changed.
+# The game also has to keep its own start and its own ending out of a mission,
+# which is its side of the adoption contract. Splinter Faction does since 6
+# December 2026. The mission names units as version 0.2.26 has them, so that is
+# the oldest version this is known to pass on.
 #
-# Usage: scripts/mission-sf-proof.sh [--keep-mission] [--apply-guards]
+# Usage: scripts/mission-sf-proof.sh [--keep-mission]
 #
 #   COILBOX_SPRING_HEADLESS  a spring-headless binary to use instead of
 #                            engine 2026.09.01 (scripts/mission-engine.sh).
@@ -49,14 +48,12 @@ MISSION_ID=splinter
 MISSION_SRC="$ROOT/src/scenario/fixtures/missions/$MISSION_ID/mission.lua"
 
 KEEP_MISSION=0
-APPLY_GUARDS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --keep-mission) KEEP_MISSION=1 ;;
-    --apply-guards) APPLY_GUARDS=1 ;;
     *)
       echo "unknown argument: $1" >&2
-      echo "usage: scripts/mission-sf-proof.sh [--keep-mission] [--apply-guards]" >&2
+      echo "usage: scripts/mission-sf-proof.sh [--keep-mission]" >&2
       exit 2
       ;;
   esac
@@ -81,59 +78,10 @@ SF_DIR="$DATA_DIR/games/$SF_GAME"
 RUNTIME="$(bash "$ROOT/scripts/mission-runtime-install.sh" "$SF_DIR")"
 read -r RUNTIME_VERSION RUNTIME_FILES <<<"$RUNTIME"
 
-# The guards are the game's own change, so the proof reads them rather than
-# assuming them, and never writes them without being asked. Each is checked by
-# the name the runtime is called through, which is the part a rewrite of the
-# surrounding gadget cannot drop and still work.
-GUARDS_PATCH="$PROOF/splinterfaction-guards.patch"
-GAME_END="$SF_DIR/LuaRules/Gadgets/game_end.lua"
-GAME_SPAWN="$SF_DIR/LuaRules/Gadgets/game_spawn.lua"
-# Splinter Faction's .gitattributes checks .lua out with CRLF endings, and the
-# patch is stored with the LF ones this repo uses, so the context lines only
-# match when the trailing whitespace is ignored.
-GUARDS_APPLY=(git -C "$SF_DIR" apply -p1 --ignore-whitespace "$GUARDS_PATCH")
-
-missing=()
-grep -q 'GG\.CoilboxMission' "$GAME_END" 2>/dev/null ||
-  missing+=("LuaRules/Gadgets/game_end.lua: the Spring.GameOver guard, contract item 2")
-grep -q 'suppressesStart' "$GAME_SPAWN" 2>/dev/null ||
-  missing+=("LuaRules/Gadgets/game_spawn.lua: the suppressesStart guard in SpawnStartUnit, contract item 3")
-grep -q 'suppressesEveryStart' "$GAME_SPAWN" 2>/dev/null ||
-  missing+=("LuaRules/Gadgets/game_spawn.lua: the suppressesEveryStart guard in gadget:GameStart, contract item 3")
-
-if [ "$APPLY_GUARDS" = 1 ]; then
-  if [ "${#missing[@]}" -eq 0 ]; then
-    echo "the guards are already in $SF_GAME, nothing to apply"
-    echo
-  elif [ "${#missing[@]}" -eq 3 ]; then
-    command -v git >/dev/null || { echo "applying the guards needs git on PATH" >&2; exit 2; }
-    echo "patching $SF_GAME with $GUARDS_PATCH, which adds:"
-    printf '  %s\n' "${missing[@]}"
-    "${GUARDS_APPLY[@]}" || {
-      echo "the patch did not apply. Add the guards by hand, see docs/developers/mission-runtime.md" >&2
-      exit 2
-    }
-    echo "  undo it with: ${GUARDS_APPLY[*]} -R"
-    echo
-    missing=()
-  else
-    echo "$SF_GAME has some of the guards already, so the patch cannot be applied whole:" >&2
-    printf '  missing %s\n' "${missing[@]}" >&2
-    echo "Add the rest by hand, or revert the game's gadgets first. See docs/developers/mission-runtime.md" >&2
-    exit 2
-  fi
-fi
-
-if [ "${#missing[@]}" -ne 0 ]; then
-  echo "$SF_GAME is missing the mission runtime guards it needs:" >&2
-  printf '  %s\n' "${missing[@]}" >&2
-  echo >&2
-  echo "They are the game's change to make, not coilbox's, so this proof will not" >&2
-  echo "write them into your game unasked. Apply them with:" >&2
-  echo "  ${GUARDS_APPLY[*]}" >&2
-  echo "or re-run this script with --apply-guards. See docs/developers/mission-runtime.md" >&2
+sf_hosts_missions "$SF_DIR" || {
+  echo "$SF_GAME does not leave its start and its ending to a mission. This needs Splinter Faction 0.2.26 or newer." >&2
   exit 2
-fi
+}
 
 MAP_ARCHIVE="${COILBOX_HARNESS_MAP:-}"
 if [ -z "$MAP_ARCHIVE" ]; then
@@ -217,7 +165,6 @@ echo "mutator: $PROBE_NAME"
 echo "map:     $MAP_NAME"
 echo "mission: $MISSION_DIR/mission.lua"
 echo "runtime: version $RUNTIME_VERSION, $RUNTIME_FILES files from lua/mission-runtime"
-echo "guards:  all three, in the game"
 echo
 
 LOG="$WORK/$MISSION_ID.log"

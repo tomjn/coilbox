@@ -1945,7 +1945,10 @@ async fn mc_read_custom_features<R: Runtime>(app: AppHandle<R>, folder: String) 
     let Some(cache) = tauri_plugin_coilbox_unitsync::model_texture_dir(&app) else {
         return CliResult::err("no cache folder for model textures".to_string());
     };
-    blocking_json(move || Ok(custom_features::read(Path::new(&folder), &cache))).await
+    let Some(thumbs) = thumb_cache_dir(&app) else {
+        return CliResult::err("no cache folder for models".to_string());
+    };
+    blocking_json(move || Ok(custom_features::read(Path::new(&folder), &cache, &thumbs))).await
 }
 
 /// `mc_inspect_feature_model` answers what a picked `.s3o` asks for.
