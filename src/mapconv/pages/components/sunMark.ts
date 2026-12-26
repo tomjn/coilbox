@@ -26,7 +26,38 @@ export function placeSunLight(light: THREE.Object3D, dir: SunDir): void {
   light.position.copy(above(dir)).multiplyScalar(100);
 }
 
-export function createSunMark(scene: THREE.Scene) {
+/** A box on the screen, as `getBoundingClientRect` gives it. */
+type Box = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
+
+/** Whether the disc at `at` is drawn under a box that lies over the view. */
+export function markUnder(
+  at: THREE.Vector3,
+  camera: THREE.Camera,
+  view: Box,
+  box: Box,
+): boolean {
+  const pixels = (point: THREE.Vector3) => {
+    const { x, y, z } = point.clone().project(camera);
+    return {
+      x: view.left + ((x + 1) / 2) * (view.right - view.left),
+      y: view.top + ((1 - y) / 2) * (view.bottom - view.top),
+      ahead: z < 1,
+    };
+  };
+  const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  const middle = pixels(at);
+  const edge = pixels(up.multiplyScalar(RADIUS).add(at));
+  const radius = Math.hypot(edge.x - middle.x, edge.y - middle.y);
+  const across = Math.max(box.left - middle.x, middle.x - box.right, 0);
+  const down = Math.max(box.top - middle.y, middle.y - box.bottom, 0);
+  return middle.ahead && Math.hypot(across, down) < radius;
+}
+
+export function createSunMark(
+  scene: THREE.Scene,
+  /** Called each time the view is drawn, with where the disc is. */
+  onDraw: (at: THREE.Vector3, camera: THREE.Camera) => void = () => {},
+) {
   const geometry = new THREE.SphereGeometry(RADIUS, 24, 16);
   const material = new THREE.MeshBasicMaterial({
     color: 0xffe08a,
@@ -34,6 +65,10 @@ export function createSunMark(scene: THREE.Scene) {
     fog: false,
   });
   const disc = new THREE.Mesh(geometry, material);
+  // Drawn when it is outside the view too, so that `onDraw` hears that it has left.
+  disc.frustumCulled = false;
+  disc.onBeforeRender = (_renderer, _scene, camera) =>
+    onDraw(disc.position, camera);
   disc.name = SUN_MARK_NAME;
   disc.renderOrder = 5;
   scene.add(disc);

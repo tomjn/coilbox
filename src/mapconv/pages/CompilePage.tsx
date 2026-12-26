@@ -3115,7 +3115,9 @@ export default function CompilePage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
   useEffect(() => resetMeasure(), [docFolder, pickId, resetMeasure]);
   // The sun, dragged or typed under the Sun tool. One step for undo.
+  const viewSwitches = useRef<HTMLDivElement>(null);
   const sunTool = useSunTool({
+    over: viewSwitches,
     handle: sceneHandle,
     active: tool.id === "sun",
     sunDir: withFormAppearance(appearance, typedInfo).sunDir ?? PREVIEW_SUN_DIR,
@@ -3919,6 +3921,7 @@ export default function CompilePage() {
                         detailSrc={groundPreview.closeUpSrc ?? detailSrc}
                         splats={groundPreview.splats ?? splats}
                         onScene={setSceneHandle}
+                        switchesRef={viewSwitches}
                         onGround={(reader) => setGroundAt(() => reader)}
                         features={featuresShown ? features.set : null}
                         featurePosts
