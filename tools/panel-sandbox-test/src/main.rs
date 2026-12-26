@@ -1137,6 +1137,16 @@ fn run_app() {
     });
 }
 
+/// The network claim a case belongs to, which is how its failure has to start to
+/// reach that claim's verdict.
+fn network_claim(case_id: &str) -> &'static str {
+    if case_id.starts_with("served-") {
+        "served claim 3"
+    } else {
+        "claim 3"
+    }
+}
+
 fn open_case_window(app: &tauri::AppHandle, sh: &Arc<Shared>, case: &Case) {
     let label = case.id.clone();
     let sh_nav = sh.clone();
@@ -1479,7 +1489,8 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         let s = get(id).expect("case");
         if id.ends_with("blob-playlist-test") && (s.escaped() || s.bare_connection) {
             failures.push(format!(
-                "claim 3: {id}: a blob playlist reached another origin: {:?}",
+                "{}: {id}: a blob playlist reached another origin: {:?}",
+                network_claim(id),
                 s.listener
             ));
         }
@@ -1808,5 +1819,19 @@ fn evaluate(sh: &Shared, elapsed: Duration) -> i32 {
         0
     } else {
         2
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_playlist_leak_counts_against_the_claim_of_its_own_case() {
+        assert_eq!(
+            network_claim("served-c3-blob-playlist-test"),
+            "served claim 3"
+        );
+        assert_eq!(network_claim("c3-blob-playlist-test"), "claim 3");
     }
 }

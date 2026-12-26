@@ -99,6 +99,8 @@ jobs:
           workspaces: tools/panel-sandbox-test
       - name: Build
         run: cargo build --locked
+      - name: Unit tests
+        run: cargo test --locked
       # Linux has no display on the runner, so the app runs under a virtual X server.
       - name: Run
         run: |

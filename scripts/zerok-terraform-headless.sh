@@ -420,6 +420,7 @@ else
 fi
 fi
 
+if [ "${COILBOX_ZK_ONLY:-}" != ground ] && [ "${COILBOX_ZK_ONLY:-}" != default ]; then
 echo
 echo "== only raise or only lower (#4804): two plazas levelled 5 up over a rock 60 high"
 # Both plazas are ordered through place.lua. The rock is raised at frame 1,
@@ -445,6 +446,7 @@ done
 expect "only raise leaves the rock standing" "$(rock end raise y)" "$(rock start raise y)"
 expect "both ways cuts the rock down to the plaza" \
   "$(awk -v r="$(rock end both y)" -v b="$(field "$(line "$LOG" 'GROUND plaza-order name=both ')" base)" 'BEGIN { printf "%.1f", r - b }')" "5.0"
+fi
 
 echo
 if [ "$failures" -eq 0 ]; then
