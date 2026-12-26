@@ -458,6 +458,7 @@ A row names the calls (`calls`), the feature that hangs on them (`feature`), how
 | `rebuild` (behaviour) | `Spring.GetUnitIsStunned` | no | a building seeked back to its construction can show as finished | construction after a seek |
 | `shots` | `Spring.SpawnProjectile`, `SetProjectileMoveControl`, `SetProjectileDamages`, `SetProjectilePosition`, `SetProjectileVelocity`, `GetProjectileTimeToLive`, `GetProjectileDirection`, `DeleteProjectile`, `GetGroundHeight`, `Game.armorTypes` | no | the projectiles stage does nothing | shots |
 | `shotHandover` | `Spring.SetProjectileTimeToLive`, from `2025.03.9` | no | `Projectiles:release` keeps the shot under move control for the engine's one look | nothing |
+| `dyingShots` | `Spring.GetUnitRadius`, and the calls of `unitPool` and `unitScripts` | no | a unit dying at more than 1x can be hit for longer than in the match, and catch a held shot | nothing |
 | `hiddenBursts` | `Script.SetWatchExplosion` | no | a held shot the engine ends shows its burst | hiding the burst of a shot the engine ends while it is held |
 | `sound` | `Spring.PlaySoundFile`, `Game.gameSpeed` | no | weapons fire without a sound | nothing |
 | `resources` | `Spring.SetTeamResource`, `SetTeamShareLevel` | no | what each team holds, its storage and its share level are the playback's own | team resources |
@@ -869,6 +870,10 @@ A beam cannot be steered, so it is fired once as play passes its first frame goi
 
 A shot whose whole flight is inside one step of play at 2x is created and let go at once.
 
+#### Dying units
+
+A unit that dies with its death effect stays in the engine while its death script runs, and the engine lets shots hit it all that time (`CUnit::KillUnit`, `CProjectileHandler::CheckUnitCollisions`). The script takes as many engine frames at any speed of play, so at 2x the unit is there for twice as many of the match's frames as it was in the match, and a shot made beside it was ended inside it. So the units stage turns off a dying unit's collision with shots (`Spring.SetUnitBlocking`). A shot that hit a dying unit in the match ends on it in the track, so when the stage lets a shot go it turns collision back on, for that frame, for each dying unit within its radius and a frame of the shot's flight of where the shot is let go (issue #4041).
+
 #### No damage
 
 Every projectile is created and then given `Spring.SetProjectileDamages` with nothing for every armour type, `craterMult`, `craterBoost`, `impulseFactor` and `impulseBoost`. That changes the projectile's own copy of its damages and nothing of the weapon. So the engine works out no damage, no crater and no push for it, and nothing rests on the gadget's `UnitPreDamaged`, which another gadget after it could overrule.
@@ -893,7 +898,7 @@ Nobody has heard it. The headless engine has no sound and the runs with a window
 - A shot the engine has been handed, or has ended, is not in the air for the rest of its frames. Pause while a bolt fades and it finishes fading.
 - A flame lands only if it hits a unit or a feature. One that reaches the end of its life goes with no impact, and one that touches the ground slides along it (`CFlameProjectile`). The track cannot tell those ends from a hit, so the driver counts the flames with no impact apart. Two flames of `cormaw_dmaw` in the Beyond All Reason match ended with no impact in the playback, and a probe gadget in the recording showed they did not land in the match either: no unit or feature was damaged by them, and none was within 80 elmos of their end.
 - A unit's state that changes its collision volume is not in the track. Beyond All Reason's `cormaw` turret was open in the match and is closed in playback, so a rocket that hit it flies over (issue #4040).
-- A unit that dies with its death effect stays in the world, and can be hit, while its death script runs, for the same number of engine frames at any speed. At 2x that is twice as long in the match's frames, and a rocket made beside a dying unit in the Beyond All Reason match was ended inside it. Its burst is hidden, and it is missing from the air and does not land where it did (issue #4041).
+- A unit that dies with its death effect stays in the world while its death script runs, for the same number of engine frames at any speed, so at 0.5x it goes after half as many of the match's frames. A shot that hit it late in its death in the match finds nothing there and flies on (issue #4041).
 - The track has one place for a feature. A wreck of the Beyond All Reason match had moved 15.9 elmos from where it was made, and at 32x a shell held where the wreck was made was ended by it, which now shows no burst (issue #4044).
 
 ### The slow frame line

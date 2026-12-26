@@ -16,7 +16,7 @@ local t = dofile(here .. "/support.lua")
 local Engine = dofile(here .. "/engine.lua")
 local Fake = dofile(here .. "/fake_track.lua")
 
-local UNIT_DEFS = { { name = "tank", health = 1000 } }
+local UNIT_DEFS = { { name = "tank", health = 1000, radius = 20 } }
 local WEAPON_DEFS = {
 	{ name = "shell", type = "Cannon", fireSound = { { name = "sounds/boom.wav", volume = 2 } } },
 	{ name = "bolt", type = "LaserCannon" },
@@ -334,6 +334,54 @@ do
 	t.same("watched, it hits on its last frame", #world.explosions, 1)
 	t.same("the unit", (world.explosions[1] or {}).why, "target")
 	t.same("and is gone", world.projectileCount(), 0)
+end
+
+-- A unit that dies while watched stays in the engine while its death script
+-- runs, which is as many of the engine's frames at any speed, so at 2x it is
+-- there for twice as long in the match's frames. A shot made beside it in the
+-- match flew on, and a shot that ended on it in the match lands on it
+-- (issue #4041).
+
+local function dying(speed, shots)
+	local world, player = setup({ last = 400, units = { { first = 0, last = 110 } }, projectiles = shots }, {
+		before = function(world)
+			world.deathFrames = 60
+		end,
+	})
+	send(player, "pause")
+	seek(world, player, 100)
+	send(player, "speed " .. speed)
+	send(player, "play 1")
+	return world, player
+end
+
+local function dyingUnit(world)
+	for _, found in pairs(world.units) do
+		if found.dead and (found.dying or 0) > 0 then
+			return found
+		end
+	end
+end
+
+for _, speed in ipairs({ 1, 2 }) do
+	local rocket = { weapon = ROCKET, first = 112, last = 300, at = flight(112, { 5, 5, 0 }, { 10, 0, 0 }) }
+	local world, player = dying(speed, { rocket })
+	run(world, player, 20)
+	t.check("at " .. speed .. "x the unit is dying in the engine", dyingUnit(world) ~= nil)
+	t.same("at " .. speed .. "x a rocket made inside a dying unit is not ended by it", #world.explosions, 0)
+	t.same("and is in the air", world.projectileCount(), 1)
+end
+
+for _, speed in ipairs({ 1, 2 }) do
+	local shell = { weapon = SHELL, first = 112, last = 121, at = flight(112, { -100, 5, 0 }, { 10, 0, 0 }) }
+	local world, player = dying(speed, { shell })
+	run(world, player, 30)
+	t.same("at " .. speed .. "x a shell that ended on a dying unit lands once", #world.explosions, 1)
+	t.same("on the dying unit", (world.explosions[1] or {}).why, "dying")
+	t.same("and nothing is left in the air", world.projectileCount(), 0)
+	local unit = dyingUnit(world)
+	t.check("the unit is still dying", unit ~= nil)
+	t.same("and shots cannot hit it again", unit and unit.blocking[3], false)
 end
 
 -- The shot's place and the unit's place are each the track's to within its
