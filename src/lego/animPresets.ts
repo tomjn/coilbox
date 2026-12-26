@@ -3035,7 +3035,7 @@ export const BUILD_FACTORY: AnimPreset = {
     {
       id: "open",
       get label() {
-        return t`Opening`;
+        return t({ message: "Opening", context: "door" });
       },
       unit: "deg",
       min: 10,
@@ -3185,7 +3185,7 @@ export const OPEN_CLOSE: AnimPreset = {
     {
       id: "open",
       get label() {
-        return t`Opening`;
+        return t({ message: "Opening", context: "door" });
       },
       unit: "deg",
       min: 0,

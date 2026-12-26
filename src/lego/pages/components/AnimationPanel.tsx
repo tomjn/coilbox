@@ -1336,7 +1336,7 @@ export function AnimationPanel({
             : solo || soloAction
               ? t`Play all`
               : !playing
-                ? t`Play`
+                ? t({ message: "Play", context: "play back" })
                 : scriptPaused
                   ? t`Resume`
                   : t`Pause`}

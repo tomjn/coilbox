@@ -14,6 +14,7 @@ import {
   type TileSet,
 } from "./bindings";
 import type { PlacedTile } from "./mapDoc";
+import { setName, tileName } from "./ownTiles/names";
 import type { OwnTile, TileSize } from "./tileEdits";
 import { TILE_GRID } from "./tileGround";
 import { forgetViews } from "./tilePictures";
@@ -194,9 +195,11 @@ export function useProjectTiles(
     const now = library.current;
     const key = tileKey(set, tile);
     return {
-      tile:
+      tile: tileName(
+        set,
         now?.tiles.get(key)?.tile.name ?? now?.damaged.get(key)?.name ?? tile,
-      set: now?.known.get(set)?.name ?? set,
+      ),
+      set: setName(set, now?.known.get(set)?.name),
     };
   }, []);
   const setOf = useCallback(

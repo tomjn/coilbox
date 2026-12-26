@@ -218,7 +218,9 @@ export function TextureBuilderPanel({ imported, unitName, onChange }: Props) {
           disabled={!colour || busy !== null}
           onClick={() => void buildColour()}
         >
-          {busy === "colour" ? t`Building` : t`Build texture`}
+          {busy === "colour"
+            ? t({ message: "Building", context: "in progress" })
+            : t`Build texture`}
         </Button>
         {built.colour ? (
           <p className="text-xs text-muted-foreground">
@@ -293,7 +295,9 @@ export function TextureBuilderPanel({ imported, unitName, onChange }: Props) {
           disabled={(!glow && !reflectivity) || busy !== null}
           onClick={() => void buildShading()}
         >
-          {busy === "shading" ? t`Building` : t`Build shading map`}
+          {busy === "shading"
+            ? t({ message: "Building", context: "in progress" })
+            : t`Build shading map`}
         </Button>
         {built.shading ? (
           <p className="text-xs text-muted-foreground">

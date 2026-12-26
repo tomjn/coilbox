@@ -74,7 +74,7 @@ export function ReplayPanel({
     summary: t`Summary`,
     economy: t`Economy`,
     armies: t`Armies`,
-    battles: t`Battles`,
+    battles: t({ message: "Battles", context: "fights in a match" }),
     units: t`Units`,
     builds: t`Build orders`,
     events: t`Events and chat`,

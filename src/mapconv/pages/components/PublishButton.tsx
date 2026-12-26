@@ -87,7 +87,7 @@ const STEP_RUNNING: Record<PublishStepId, MessageDescriptor> = {
 const STEP_NAME: Record<PublishStepId, MessageDescriptor> = {
   compile: msg`Compile`,
   write: msg`Write`,
-  package: msg`Package`,
+  package: msg({ message: "Package", context: "package a map" }),
   install: msg`Install`,
   scan: msg`Scan`,
   facts: msg`Send the map's details`,

@@ -458,7 +458,7 @@ const TEST_STEP_RUNNING = {
 const TEST_STEP_NAME = {
   compile: msg`Compile`,
   write: msg`Write`,
-  package: msg`Package`,
+  package: msg({ message: "Package", context: "package a map" }),
   install: msg`Install`,
   scan: msg`Scan`,
   launch: msg`Start the match`,
@@ -3803,7 +3803,7 @@ export default function CompilePage() {
               <AlertDescription>
                 <p>
                   <Trans>
-                    The <code>mapcompile</code> sidecar was not found. Bundle
+                    The <code>mapcompile</code> was not found. Bundle
                     SpringMapConvNG or set{" "}
                     <code>MAPCONV_MAPCOMPILE_SIDECAR</code>.
                   </Trans>
@@ -5056,7 +5056,8 @@ export default function CompilePage() {
                   tip={
                     releaseBlocked
                       ? t`Fix the errors in the problems list to package the map.`
-                      : (!result && compileWhyNot) || t`Package`
+                      : (!result && compileWhyNot) ||
+                        t({ message: "Package", context: "package a map" })
                   }
                 >
                   <Button
@@ -5086,7 +5087,7 @@ export default function CompilePage() {
                       <Package />
                     )}{" "}
                     <BarLabel>
-                      <Trans>Package</Trans>
+                      <Trans context="package a map">Package</Trans>
                     </BarLabel>
                   </Button>
                 </BarTip>

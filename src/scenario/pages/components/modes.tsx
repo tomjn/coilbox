@@ -423,7 +423,7 @@ const zonesMode: EditorMode = {
           options={[
             {
               value: "box",
-              label: t`Box`,
+              label: t({ message: "Box", context: "zone on a map" }),
               icon: <Square className="size-3" />,
             },
             {

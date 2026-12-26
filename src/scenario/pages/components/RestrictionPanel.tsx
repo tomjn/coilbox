@@ -112,7 +112,7 @@ export function UnitRestrictionPanel({
         <section className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-xs font-medium">
-              <Trans>Building</Trans>
+              <Trans context="what teams may build">Building</Trans>
             </h3>
             <OptionSelect
               size="sm"

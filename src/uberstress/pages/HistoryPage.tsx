@@ -69,7 +69,7 @@ function CommandTable({ report }: { report: Report }) {
       <TableHeader>
         <TableRow className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground hover:bg-transparent">
           <TableHead className="py-2 pr-4 font-medium text-muted-foreground">
-            <Trans>Command</Trans>
+            <Trans context="sent to a server">Command</Trans>
           </TableHead>
           <TableHead className="py-2 pr-4 text-right font-medium text-muted-foreground">
             <Trans>Count</Trans>
