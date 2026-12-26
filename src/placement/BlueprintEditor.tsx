@@ -376,6 +376,8 @@ export function BlueprintEditor({
     footprints: reliefInputs,
     enabled: terrainOn,
     selected: unbuilt ? null : pickedStepOf(selected, terrain.length),
+    // A step being drawn follows the pointer at once, even in a playback.
+    watching: playing !== null && !drafting,
     reduceMotion,
   });
   const ground = useMemo(
