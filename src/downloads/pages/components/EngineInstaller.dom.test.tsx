@@ -71,6 +71,16 @@ const springfiles = {
   engines: [{ name: "Spring", version: "105.0", size: 1, filename: "s.7z" }],
 };
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 function show() {
   return render(
     <I18nProvider i18n={i18n}>
@@ -102,7 +112,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 it("keeps the chosen source's list when the first source's list lands late", async () => {
-  const late = Promise.withResolvers<typeof recoil>();
+  const late = deferred<typeof recoil>();
   lists.loadRecoilEngines.mockReturnValue(late.promise);
   lists.loadSpringfilesEngines.mockResolvedValue(springfiles);
   show();
@@ -115,7 +125,7 @@ it("keeps the chosen source's list when the first source's list lands late", asy
 });
 
 it("keeps the chosen source's list when a refresh of the other source finishes", async () => {
-  const late = Promise.withResolvers<typeof recoil>();
+  const late = deferred<typeof recoil>();
   lists.loadRecoilEngines.mockImplementation((refresh = false) =>
     refresh ? late.promise : Promise.resolve(recoil),
   );
@@ -132,7 +142,7 @@ it("keeps the chosen source's list when a refresh of the other source finishes",
 });
 
 it("does not show the first source's failure over the chosen source's list", async () => {
-  const late = Promise.withResolvers<typeof recoil>();
+  const late = deferred<typeof recoil>();
   lists.loadRecoilEngines.mockReturnValue(late.promise);
   lists.loadSpringfilesEngines.mockResolvedValue(springfiles);
   show();
@@ -145,8 +155,8 @@ it("does not show the first source's failure over the chosen source's list", asy
 });
 
 it("stays loading while the chosen source's list is still on its way", async () => {
-  const late = Promise.withResolvers<typeof recoil>();
-  const chosen = Promise.withResolvers<typeof springfiles>();
+  const late = deferred<typeof recoil>();
+  const chosen = deferred<typeof springfiles>();
   lists.loadRecoilEngines.mockReturnValue(late.promise);
   lists.loadSpringfilesEngines.mockReturnValue(chosen.promise);
   show();

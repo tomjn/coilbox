@@ -23,10 +23,19 @@ import { EngineSettingField } from "./EngineSettingField";
 
 const READ_ONLY = "is in a content folder set to read only in coilbox.";
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 /** A write whose answer the test gives when it chooses. */
 function heldWrite() {
-  const { promise, resolve, reject } =
-    Promise.withResolvers<EngineConfigWriteResult>();
+  const { promise, resolve, reject } = deferred<EngineConfigWriteResult>();
   return { onWrite: vi.fn(() => promise), resolve, reject };
 }
 

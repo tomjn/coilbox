@@ -455,13 +455,15 @@ describe("useUnitRenders", () => {
   });
 
   it("finishes every angle when the footprint changes in the middle of a draw", async () => {
-    const gate = Promise.withResolvers<void>();
-    holdDraw = gate.promise;
+    let release = () => {};
+    holdDraw = new Promise((resolve) => {
+      release = resolve;
+    });
     const { result, rerender } = renderFor({ unit: "armcom", footprint: 1 });
     await waitFor(() => expect(drawnAngles).toHaveLength(1));
 
     rerender({ unit: "armcom", footprint: 2 });
-    gate.resolve();
+    release();
 
     await waitFor(() => {
       for (const r of Object.values(result.current)) {
