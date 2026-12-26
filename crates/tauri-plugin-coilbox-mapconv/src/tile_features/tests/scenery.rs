@@ -460,8 +460,8 @@ fn no_gadget_comes_from_a_set() {
     assert_eq!(text(CHOICE), CHOICE_LUA);
     assert_eq!(text(SCENERY), SCENERY_LUA);
     // Only the choice says that, for the one game.
-    assert_eq!(drawn_in(&project, &names[0], GAMES[0]).1, false);
-    assert_eq!(drawn_in(&project, &names[0], GAMES[2]).1, true);
+    assert!(!drawn_in(&project, &names[0], GAMES[0]).1);
+    assert!(drawn_in(&project, &names[0], GAMES[2]).1);
 }
 
 /// A record can come from a stranger too.
