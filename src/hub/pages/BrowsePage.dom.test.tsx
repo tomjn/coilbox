@@ -20,6 +20,7 @@
  * Radix's own combobox behaviour.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -233,6 +234,19 @@ it("shows the truncated-hub notice beside the item count rather than below the g
   expect(notice.parentElement).toBe(count.parentElement);
 });
 
+it("asks for the list once on opening, not again for an empty search box", async () => {
+  vi.useFakeTimers();
+  try {
+    const callsBefore = loadBrowsePage.mock.calls.length;
+    renderPage();
+    // Past the wait after the last keystroke, whatever its length.
+    await act(() => vi.runAllTimersAsync());
+    expect(loadBrowsePage.mock.calls.length).toBe(callsBefore + 1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("sends sort when a sort other than the default is chosen", async () => {
   mockResult = {
     items: [item("1", "First")],
@@ -335,7 +349,8 @@ it("keeps All in the kind toolbar and never pressed alongside a kind", async () 
 
   callsBefore = loadBrowsePage.mock.calls.length;
   fireEvent.click(all);
-  await new Promise((r) => setTimeout(r, 50));
+  // A change of filters is asked for within the click, so there is nothing to
+  // wait for.
   expect(loadBrowsePage.mock.calls.length).toBe(callsBefore);
   expect(all.getAttribute("aria-pressed")).toBe("true");
 });
