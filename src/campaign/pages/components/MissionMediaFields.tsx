@@ -4,6 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { Music, Trash2, Video } from "lucide-react";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { lowerMidSentence } from "@/i18n/midSentence";
 import { describeError } from "@/i18n/uiError";
 import { AUDIO_EXTS, VIDEO_EXTS } from "../../../lib/assetUrl";
 import { playableMediaUrl } from "../../../lib/mediaStream";
@@ -55,7 +56,7 @@ export function MissionAvField({
   const { t } = useLingui();
   const [error, setError] = useState<string | null>(null);
   const src = useCampaignImage(campaignId, value);
-  const labelLower = label.toLowerCase();
+  const labelLower = lowerMidSentence(label);
 
   const pick = async () => {
     setError(null);

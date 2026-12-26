@@ -7,6 +7,8 @@
  * to keep the two apart rather than work out which is which.
  */
 
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { describe, expect, it } from "vitest";
 import type { Debriefing, DebriefingPlayer } from "./bindings";
 import {
@@ -161,5 +163,24 @@ describe("grouping the players by side", () => {
       player({ name: "zoe", ally: 0, won: false }),
     ]);
     expect(grouped[0].won).toBe(true);
+  });
+});
+
+describe("the headline in German", () => {
+  it("keeps the capital of the category's noun", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`Matchmaking`.id]: "Spielersuche" },
+    });
+    try {
+      expect(
+        headline(
+          report({ ratingCategory: "MatchMaking" }),
+          player({ won: true, ratingChange: 12 }),
+        ),
+      ).toBe("Won, +12 Spielersuche");
+    } finally {
+      i18n.loadAndActivate({ locale: "en", messages: {} });
+    }
   });
 });
