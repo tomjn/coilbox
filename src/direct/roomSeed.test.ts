@@ -158,6 +158,15 @@ describe("roomSeedSummary", () => {
     );
   });
 
+  it("counts the seats from the number of players the host set", () => {
+    const seed = draftToRoomSeed({ draft: draft(), maxPlayers: 4 });
+    expect(seed.maxPlayers).toBe(4);
+    expect(seed.openHumanSlots).toBe(3);
+    expect(roomSeedSummary(seed)).toBe(
+      "Opens with 1 bot. 3 seats are left open for people.",
+    );
+  });
+
   it("says one seat in the singular", () => {
     const seed = {
       ...draftToRoomSeed({ draft: draft() }),
