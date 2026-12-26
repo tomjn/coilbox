@@ -35,6 +35,12 @@ export type Frontmatter = Record<string, string | number | boolean>;
 export interface ProfilePage {
   /** Route path (no leading slash), always under `pages/`, e.g. `pages/about`. */
   route: string;
+  /**
+   * The file name's address, for a page whose `path` is a number. Coilbox used to
+   * ignore such a `path`, so an author's links may still go here. Absent when
+   * another page has the address.
+   */
+  fileRoute?: string;
   /** Breadcrumb + nav label. */
   title: string;
   /** Curated lucide icon name for the sidebar item (see docs). */
@@ -81,11 +87,15 @@ function includePath(
   return filePath(source, line);
 }
 
+/** Keys that name something, so a bare number in one is kept as it was typed. */
+const TEXT_KEYS = new Set(["path", "title", "group"]);
+
 /**
  * Parse a leading `---`-delimited YAML-ish frontmatter block into flat scalars and
  * return it with the remaining body. Deliberately tiny (no YAML dependency): one
  * `key: value` per line, `#` comments and blank lines skipped, surrounding quotes
- * stripped, `true`/`false` → boolean and bare numbers → number. Nested structures
+ * stripped, `true`/`false` → boolean and bare numbers → number, except in
+ * {@link TEXT_KEYS}. Nested structures
  * aren't supported — the page schema only needs scalars. A file with no frontmatter
  * yields `{ data: {}, body: <whole file> }`.
  */
@@ -110,13 +120,17 @@ export function parseFrontmatter(raw: string): {
       data[key] = val.slice(1, -1);
     } else if (val === "true" || val === "false") {
       data[key] = val === "true";
-    } else if (val !== "" && !Number.isNaN(Number(val))) {
+    } else if (!TEXT_KEYS.has(key) && isNumeric(val)) {
       data[key] = Number(val);
     } else {
       data[key] = val;
     }
   }
   return { data, body: raw.slice(m[0].length) };
+}
+
+function isNumeric(val: string): boolean {
+  return val !== "" && !Number.isNaN(Number(val));
 }
 
 /** Include-recursion cap: a runaway/deeply-nested include chain stops here. */
@@ -190,6 +204,11 @@ export function slugFromPath(path: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** The slug a frontmatter `path` asks for: no leading slash and no `.md`. */
+function slugFromSetting(path: string): string {
+  return path.toLowerCase().replace(/^\/+/, "").replace(/\.md$/i, "");
+}
+
 /**
  * Turn the raw markdown files into resolved pages. Each page's route lives under
  * `pages/<slug>`, or `pages/skin/<slug>` for a skin's, namespaced so an
@@ -198,6 +217,9 @@ export function slugFromPath(path: string): string {
  * that, the filename. Invalid or duplicate slugs are dropped with a warning (fails
  * soft, like the rest of the profile). Sorted by `order` so nav + route order is
  * stable and author-controllable.
+ *
+ * A `path` that is a number was ignored before issue #6820. One that is no use as
+ * an address, or that another page has, still leaves the page at its file name.
  */
 export function buildProfilePages(
   files: PageFile[],
@@ -205,16 +227,31 @@ export function buildProfilePages(
 ): ProfilePage[] {
   const pages: ProfilePage[] = [];
   const seen = new Set<string>();
-  files.forEach((file, i) => {
+  const parsed = files.map((file) => {
     const { data, body } = parseFrontmatter(file.content);
-    const raw =
-      typeof data.path === "string" && data.path.trim()
-        ? data.path.trim()
-        : slugFromPath(file.path);
-    const slug = raw.toLowerCase().replace(/^\/+/, "").replace(/\.md$/i, "");
+    const path = typeof data.path === "string" ? data.path.trim() : "";
+    const fileSlug = slugFromPath(file.path);
+    const slug = path ? slugFromSetting(path) : fileSlug;
+    return { file, data, body, path, fileSlug, slug, numeric: isNumeric(path) };
+  });
+  const claimed = new Set(parsed.filter((p) => !p.numeric).map((p) => p.slug));
+  parsed.forEach((p, i) => {
+    const { file, data, body, fileSlug } = p;
+    let { slug } = p;
+    if (
+      p.numeric &&
+      (!SLUG.test(slug) ||
+        claimed.has(slug) ||
+        seen.has(`${pageRoot(source)}/${slug}`))
+    ) {
+      console.warn(
+        `profile: ignoring path "${p.path}", which is invalid or taken (${file.path})`,
+      );
+      slug = fileSlug;
+    }
     if (!SLUG.test(slug)) {
       console.warn(
-        `profile: skipping page with invalid path "${raw}" (${file.path})`,
+        `profile: skipping page with invalid path "${p.path || slug}" (${file.path})`,
       );
       return;
     }
@@ -228,6 +265,11 @@ export function buildProfilePages(
     seen.add(route);
     pages.push({
       route,
+      ...(p.numeric &&
+        slug !== fileSlug &&
+        SLUG.test(fileSlug) && {
+          fileRoute: `${pageRoot(source)}/${fileSlug}`,
+        }),
       title:
         typeof data.title === "string" && data.title.trim()
           ? data.title.trim()
@@ -247,6 +289,11 @@ export function buildProfilePages(
       ...(source.kind === "skin" && { source }),
     });
   });
+  for (const page of pages) {
+    if (page.fileRoute === undefined) continue;
+    if (seen.has(page.fileRoute)) delete page.fileRoute;
+    else seen.add(page.fileRoute);
+  }
   return pages.sort((a, b) => a.order - b.order);
 }
 
