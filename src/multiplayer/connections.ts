@@ -288,6 +288,8 @@ export interface ConnectionRuntime {
   /** Bumped to invalidate a running reconnect loop. */
   reconnectGen: number;
   reconnectAttempt: number;
+  /** A reconnect loop is trying or waiting to, and has not given up. */
+  reconnecting: boolean;
   reconnectTimer: number | null;
   /** The latest snapshot, for the event handler and the drop path. */
   state: LobbyState | null;
@@ -316,6 +318,7 @@ export function newRuntime(): ConnectionRuntime {
     rejoinBattle: null,
     reconnectGen: 0,
     reconnectAttempt: 0,
+    reconnecting: false,
     reconnectTimer: null,
     state: null,
     pendingJoins: new Set(),

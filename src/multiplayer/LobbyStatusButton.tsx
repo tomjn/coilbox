@@ -222,7 +222,7 @@ export function LoginPanel({ onNavigate }: { onNavigate: () => void }) {
   const pendingRemembered = dedupeByHost(
     remembered.filter(
       ({ account, server }) =>
-        !(serverKeyFor(server, account.username) in connections),
+        !connections[serverKeyFor(server, account.username)]?.live,
     ),
     lastLogin,
   );
