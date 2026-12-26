@@ -171,6 +171,9 @@ function parseInline(text: string): Inline[] {
   return out;
 }
 
+const STARTS_WITH_LETTER = /^[\p{L}\p{M}\p{N}]/u;
+const ENDS_WITH_LETTER = /[\p{L}\p{M}\p{N}@]$/u;
+
 /** Where a link sits in the text it was found in. */
 interface LinkSpan {
   start: number;
@@ -197,8 +200,21 @@ function findLinks(text: string): LinkSpan[] {
   };
   let last = 0;
   for (const m of text.matchAll(/(?:https?|coilbox):\/\/\S+/g)) {
-    for (const [run] of text.slice(last, m.index).matchAll(/\*+|_+|~+/g)) {
-      if (!closes(run)) open.set(run[0], run);
+    const before = text.slice(last, m.index);
+    for (const { 0: run, index } of before.matchAll(/\*+|_+|~+/g)) {
+      const bar = run[0] === "_";
+      const end = index + run.length;
+      // Two code units, because a letter can take that many.
+      const mayClose = !(
+        bar && STARTS_WITH_LETTER.test(before.slice(end, end + 2))
+      );
+      const mayOpen = !(
+        bar &&
+        ENDS_WITH_LETTER.test(before.slice(Math.max(0, index - 2), index))
+      );
+      if (mayClose && closes(run)) continue;
+      if (mayOpen) open.set(run[0], run);
+      else open.delete(run[0]);
     }
     links.push({ start: m.index, end: m.index + linkEnd(m[0], closes) });
     last = m.index + m[0].length;
@@ -215,13 +231,16 @@ function findLinks(text: string): LinkSpan[] {
  * falls through as literal text. Matched content is parsed recursively to allow
  * one level of nesting.
  *
+ * `_` only counts at the edge of a word, in any script, so a name such as
+ * `Delta_Siege_Dry` or `@_bob_` keeps its underscores (issue #6761).
+ *
  * Longest marker first, and that ordering is what makes it work: `***x***` tried
  * as `**` matches from the second asterisk and leaves stray ones either side,
  * and `~~x~~` tried as `~` matches an empty span. Named groups because eight
  * alternatives is well past renumbering by hand.
  */
 const EMPHASIS =
-  /\*\*\*(?<bothStar>[^*]+)\*\*\*|___(?<bothBar>[^_]+)___|\*\*(?<boldStar>[^*]+)\*\*|__(?<boldBar>[^_]+)__|~~(?<strikeLong>[^~]+)~~|~(?<strike>[^~]+)~|\*(?<italicStar>[^*]+)\*|_(?<italicBar>[^_]+)_/g;
+  /\*\*\*(?<bothStar>[^*]+)\*\*\*|(?<![\p{L}\p{M}\p{N}_@])___(?<bothBar>[^_]+)___(?![\p{L}\p{M}\p{N}_])|\*\*(?<boldStar>[^*]+)\*\*|(?<![\p{L}\p{M}\p{N}_@])__(?<boldBar>[^_]+)__(?![\p{L}\p{M}\p{N}_])|~~(?<strikeLong>[^~]+)~~|~(?<strike>[^~]+)~|\*(?<italicStar>[^*]+)\*|(?<![\p{L}\p{M}\p{N}_@])_(?<italicBar>[^_]+)_(?![\p{L}\p{M}\p{N}_])/gu;
 
 /** Links, and the emphasis in and around them. */
 function parseUrls(text: string): Inline[] {

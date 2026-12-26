@@ -275,6 +275,61 @@ describe("parseMessage", () => {
   });
 });
 
+describe("parseMessage names with underscores", () => {
+  const text = (value: string) => ({ type: "text", value });
+
+  it.each([
+    "Delta_Siege_Dry",
+    "snake_case_name",
+    "clan__name__x",
+    "a___b___c",
+    "карта_имя_два",
+    "מפה_שם_שני",
+    "see Delta_Siege_Dry and Other_Map_v2 now",
+  ])("leaves underscores inside a word alone in %s", (s) => {
+    expect(parseMessage(s)).toEqual([text(s)]);
+  });
+
+  it.each(["my_nick_x", "_bob_", "__bob__", "[ABC]my_nick_x"])(
+    "@%s is one mention",
+    (name) => {
+      expect(parseMessage(`hi @${name}`)).toEqual([
+        text("hi "),
+        { type: "mention", value: name },
+      ]);
+    },
+  );
+
+  it("keeps the name in a command", () => {
+    expect(parseMessage("!map Delta_Siege_Dry")).toEqual([
+      { type: "command", value: "!map" },
+      text(" Delta_Siege_Dry"),
+    ]);
+  });
+
+  it("still formats whole words, and stars and tildes anywhere", () => {
+    expect(parseMessage("(_f_), a*b*c a~b~c")).toEqual([
+      text("("),
+      { type: "italic", children: [text("f")] },
+      text("), a"),
+      { type: "italic", children: [text("b")] },
+      text("c a"),
+      { type: "strike", children: [text("b")] },
+      text("c"),
+    ]);
+  });
+
+  it.each(["my_map ", "a__b ", "foo_ ", "_foo my_map "])(
+    "keeps the end of an address after %s",
+    (before) => {
+      expect(parseMessage(`${before}https://a.com/x_`)).toEqual([
+        text(before),
+        { type: "url", value: "https://a.com/x_" },
+      ]);
+    },
+  );
+});
+
 describe("parseMessage links", () => {
   const text = (value: string) => ({ type: "text", value });
   const url = (value: string) => ({ type: "url", value });
@@ -500,6 +555,16 @@ describe("keepMentionsOf", () => {
     expect(keepMentionsOf(parseMessage("hi @BOB"), ["bob"])).toEqual([
       { type: "text", value: "hi " },
       { type: "mention", value: "BOB" },
+    ]);
+  });
+
+  it("does not take part of a longer name for a mention", () => {
+    expect(keepMentionsOf(parseMessage("@bobby @bob_ @bob"), ["bob"])).toEqual([
+      { type: "text", value: "@bobby" },
+      { type: "text", value: " " },
+      { type: "text", value: "@bob_" },
+      { type: "text", value: " " },
+      { type: "mention", value: "bob" },
     ]);
   });
 
