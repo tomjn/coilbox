@@ -368,6 +368,9 @@ export function PublishPopover<Compiled>({
     }));
 
     let step: PublishStepId = "compile";
+    // The first step begins by looking for changed source files, and publishing
+    // could be started again then.
+    onState({ state: "running", step });
     const end = await runSteps(steps, (id) => {
       step = id;
       onState({ state: "running", step: id });

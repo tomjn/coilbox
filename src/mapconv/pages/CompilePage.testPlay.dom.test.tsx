@@ -32,8 +32,25 @@ const m = vi.hoisted(() => ({
   launch: vi.fn(),
   formats: [] as string[],
   tiles: undefined as PlacedTile[] | undefined,
+  /** The project's own copy of the tiles the tests place. */
+  set: {
+    id: "demo",
+    set: {
+      ...{ id: "demo", name: "Demo" },
+      tiles: [
+        {
+          ...{ id: "hill", name: "hill-01", world: "Demo" },
+          ...{ sizeX: 128, sizeZ: 128, baseHeight: 10, lowest: 0, highest: 20 },
+          ...{ features: [], source: "", licence: "" },
+        },
+      ],
+    },
+    damaged: {},
+  },
   compiled: [] as { tiles?: unknown }[],
   stamped: [] as string[],
+  /** Holds the read of the source files' stamps until it is released. */
+  stampGate: null as Promise<void> | null,
 }));
 
 vi.mock("@picoframe/frame", async () => {
@@ -55,9 +72,21 @@ vi.mock("@picoframe/frame", async () => {
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
+  // The page reads these a moment after it opens. A read that is missing here adds an
+  // error to the problems list, which turns Test play off.
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoSettings: async () => ({ settings: [] }),
+  mcImageInfo: async ({ path }: { path: string }) =>
+    path === "/m/heightmap.png"
+      ? { width: 129, height: 129 }
+      : { width: 1024, height: 1024 },
+  mcCleanPatches: async () => ({ removed: [] }),
+  mcProjectTiles: async () => ({ sets: [m.set] }),
+  mcListTileSets: async () => ({ sets: [] }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcFileStamps: async ({ paths }: { paths: string[] }) => {
     m.stamped.push(...paths);
+    await m.stampGate;
     return { stamps: paths.map(() => m.stamp) };
   },
   mcCompile: async (args: { tiles?: unknown }) => {
@@ -155,6 +184,18 @@ vi.mock("../useMapDoc", async () => {
     },
   };
 });
+vi.mock("../tilePictures", async (original) => ({
+  ...(await original<object>()),
+  tilePicture: async () => "data:,",
+  tileEdges: async () => null,
+  tileView: async () => ({
+    image: {},
+    relief: {
+      ...{ words: new Uint16Array(17 * 17), columns: 17 },
+      ...{ lowest: 0, highest: 1 },
+    },
+  }),
+}));
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
 }));
@@ -293,6 +334,7 @@ afterEach(() => {
   m.tiles = undefined;
   m.compiled = [];
   m.stamped = [];
+  m.stampGate = null;
   m.launch.mockReset();
 });
 
@@ -401,6 +443,25 @@ describe("Test play", () => {
     await press();
     await waitFor(() => expect(m.calls).toContain("launch"));
     expect(m.calls[0]).toBe("compile");
+  });
+
+  it("takes one press while it looks for changed source files", async () => {
+    show();
+    await press();
+    await ended();
+    let release = () => {};
+    m.stampGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await press();
+    expect(testPlay().disabled).toBe(true);
+    // How the match before ended is not how this one did.
+    expect(screen.queryByText("The engine exited normally.")).toBeNull();
+    fireEvent.click(testPlay());
+
+    release();
+    await ended();
+    expect(m.launch).toHaveBeenCalledTimes(2);
   });
 
   it("replaces its own install without asking", async () => {
