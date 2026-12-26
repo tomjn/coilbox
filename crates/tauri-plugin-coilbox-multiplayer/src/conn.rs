@@ -816,12 +816,26 @@ async fn run_loop(stream: Box<dyn AsyncReadWrite>, login_cfg: LoginConfig, ctx: 
                         _ => false,
                     };
 
+                    // Taken from the line itself, because the delta for it says
+                    // only who joined.
+                    let joined = match &msg {
+                        ServerMessage::JoinedBattle {
+                            id,
+                            username,
+                            script_password: Some(password),
+                        } => Some((*id, username.clone(), password.clone())),
+                        _ => None,
+                    };
+
                     let now = now_ms();
                     let deltas = if claimed {
                         Vec::new()
                     } else {
                         reduce_at(&mut lock_or_recover(&state), msg, now)
                     };
+                    if let Some((id, name, password)) = joined {
+                        crate::rejoin::joined(&server_key, &state, id, &name, &password);
+                    }
                     for delta in deltas {
                         if let Delta::PrivateMessage { from } = &delta {
                             let last = lock_or_recover(&state)
@@ -1220,7 +1234,8 @@ pub(crate) mod tests {
     /// the handshake but no use for a line the server sends unprompted.
     /// `CLIENTIP` is one of those: it arrives because somebody else joined a
     /// battle, at a moment nothing on this connection chose.
-    async fn lobby_that_says_what_it_is_told() -> (std::net::SocketAddr, UnboundedSender<String>) {
+    pub(crate) async fn lobby_that_says_what_it_is_told(
+    ) -> (std::net::SocketAddr, UnboundedSender<String>) {
         let (addr, says, _heard) = lobby_that_listens().await;
         (addr, says)
     }

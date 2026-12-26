@@ -27,6 +27,8 @@ mod firewall;
 /// Opening a battle of our own, and letting go of the relay behind it.
 mod hosting;
 mod probe;
+/// Letting a player back into a running game we host on a lobby server.
+mod rejoin;
 /// Hosting a battle through the relay: the credential, the sidecar, the wait
 /// for an allocation, and the address the battle is then advertised at. The
 /// join between everything else in this milestone.
@@ -2381,6 +2383,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             firewall::mp_firewall_allow,
             hosting::mp_ask_leftover_relay_to_stop,
             hosting::mp_watch_engine,
+            rejoin::mp_follow_hosted_game,
             dmlog::mp_chat_logs,
             dmlog::mp_chat_log_open,
             dmlog::mp_move_chat_logs,

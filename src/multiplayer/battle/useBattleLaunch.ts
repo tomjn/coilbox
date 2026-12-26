@@ -13,6 +13,7 @@ import {
   type HostProbeOutcome,
   mpBuildBattleConfig,
   mpBuildHostConfig,
+  mpFollowHostedGame,
   mpProbeHost,
   mpWatchEngine,
 } from "../bindings";
@@ -41,6 +42,16 @@ function tellTheRelayAboutTheEngine(
   return (runId) => {
     void mpWatchEngine({ serverKey, runId }).catch(() => {});
   };
+}
+
+/**
+ * Have a game hosted on a lobby server hear about players who join its battle
+ * again, so they can get back in. Without it the game runs all the same.
+ */
+function letPlayersBackIn(serverKey: string, runId: string) {
+  void mpFollowHostedGame({ serverKey, runId }).catch((e) =>
+    console.warn("battle: players who rejoin may not get back in", e),
+  );
 }
 
 /**
@@ -236,6 +247,7 @@ export function useBattleLaunch(
           onEngineStarted: (runId) => {
             opts?.onEngineStarted?.();
             tellTheRelay?.(runId);
+            if (host && !directRoom) letPlayersBackIn(serverKey, runId);
           },
         });
         if (!current()) return;

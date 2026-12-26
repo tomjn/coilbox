@@ -63,20 +63,24 @@ vi.mock("@/play/bindings", () => ({
   ),
 }));
 
-const { mpWatchEngine, mpBuildHostConfig } = vi.hoisted(() => ({
-  mpWatchEngine: vi.fn(async () => ({ watching: true })),
-  // Whether the battle on this connection is going through the relay, which is
-  // what Rust answers from the relay handle it built the config out of. Every
-  // test replaces this through `relayedBattleOn`, so the argument is here to
-  // fix the shape rather than to be read.
-  mpBuildHostConfig: vi.fn(async (_args: { serverKey: string }) => ({
-    config: { gameType: "g", mapName: "m" },
-    relayed: false,
-  })),
-}));
+const { mpWatchEngine, mpFollowHostedGame, mpBuildHostConfig } = vi.hoisted(
+  () => ({
+    mpWatchEngine: vi.fn(async () => ({ watching: true })),
+    mpFollowHostedGame: vi.fn(async () => ({ following: true })),
+    // Whether the battle on this connection is going through the relay, which is
+    // what Rust answers from the relay handle it built the config out of. Every
+    // test replaces this through `relayedBattleOn`, so the argument is here to
+    // fix the shape rather than to be read.
+    mpBuildHostConfig: vi.fn(async (_args: { serverKey: string }) => ({
+      config: { gameType: "g", mapName: "m" },
+      relayed: false,
+    })),
+  }),
+);
 
 vi.mock("../bindings", () => ({
   mpBuildHostConfig,
+  mpFollowHostedGame,
   mpBuildBattleConfig: vi.fn(async () => ({
     config: {
       gameType: "g",
@@ -147,11 +151,12 @@ function Launcher({
 async function launchBattle(
   host: boolean,
   serverKey = ALICE,
+  direct = false,
 ): Promise<Launched> {
   const before = launched.length;
   const { getByText } = render(
     <PlayProvider>
-      <Launcher host={host} serverKey={serverKey} />
+      <Launcher host={host} serverKey={serverKey} direct={direct} />
     </PlayProvider>,
   );
   getByText("start").click();
@@ -232,7 +237,7 @@ it("keeps which battle the run was launched from", async () => {
   });
 });
 
-// Only a direct room gives players the script passwords the config would carry.
+// A direct room keeps a returning player's script password the same.
 it("says whether the battle is in a direct room when it asks for the config", async () => {
   for (const direct of [true, false]) {
     const before = launched.length;
@@ -265,6 +270,54 @@ it("tells the room when the engine exists, for a host's in-game flag", async () 
 
   launched[0]?.started();
   expect(onEngineStarted).toHaveBeenCalledTimes(1);
+});
+
+it("lets players back into a game hosted on a lobby server, relayed or not", async () => {
+  for (const relayedKey of [ALICE, null]) {
+    relayedBattleOn(relayedKey);
+    const run = await launchBattle(true);
+    expect(mpFollowHostedGame).not.toHaveBeenCalled();
+    run.started();
+    expect(mpFollowHostedGame).toHaveBeenCalledTimes(1);
+    expect(mpFollowHostedGame).toHaveBeenCalledWith({
+      serverKey: ALICE,
+      runId: run.runId,
+    });
+    cleanup();
+    mpFollowHostedGame.mockClear();
+  }
+});
+
+it("follows no game in a direct room or hosted by somebody else", async () => {
+  for (const [host, direct] of [
+    [true, true],
+    [false, false],
+    [false, true],
+  ] as const) {
+    const run = await launchBattle(host, ALICE, direct);
+    run.started();
+    cleanup();
+  }
+  expect(mpFollowHostedGame).not.toHaveBeenCalled();
+});
+
+it("carries on with the game when it cannot be followed", async () => {
+  const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+  mpFollowHostedGame.mockRejectedValueOnce(new Error("no such command"));
+  const onEngineStarted = vi.fn();
+  const { getByText, container } = render(
+    <PlayProvider>
+      <Host onEngineStarted={onEngineStarted} />
+    </PlayProvider>,
+  );
+  getByText("host now").click();
+  await waitFor(() => expect(launched).toHaveLength(1));
+  launched[0]?.started();
+  await waitFor(() => expect(warned).toHaveBeenCalled());
+  launched[0]?.finish();
+  expect(onEngineStarted).toHaveBeenCalledTimes(1);
+  expect(container.textContent).not.toContain("no such command");
+  warned.mockRestore();
 });
 
 it("waits for the engine to exist rather than firing on any news of it", async () => {
