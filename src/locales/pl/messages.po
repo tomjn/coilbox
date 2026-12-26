@@ -3040,11 +3040,6 @@ msgstr ""
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
 msgstr "{edited, plural, one {Aktualizacja resetuje # edytowany element.} few {Aktualizacja resetuje # edytowane elementy.} many {Aktualizacja resetuje # edytowanych elementów.} other {Aktualizacja resetuje # edytowanego elementu.}}"
 
-#: src/workshop/pages/components/UnitList.tsx
-#, fuzzy
-msgid "{edits, plural, one {# field changed} other {# fields changed}}"
-msgstr "{edits, plural, one {zmieniono # pole} few {zmieniono # pola} many {zmieniono # pól} other {zmieniono # pola}}"
-
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
 msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
@@ -3254,6 +3249,7 @@ msgstr "{fieldCount, plural, one {Gra {gameName} nie ma już jednostki {unit}, w
 msgid "{fieldCount, plural, one {# field you set on {unit}} other {# fields you set on {unit}}}"
 msgstr "{fieldCount, plural, one {# pole ustawione dla jednostki {unit}} few {# pola ustawione dla jednostki {unit}} many {# pól ustawionych dla jednostki {unit}} other {# pola ustawionego dla jednostki {unit}}}"
 
+#: src/workshop/pages/components/UnitList.tsx
 #: src/workshop/project.ts
 #, fuzzy
 msgid "{fields, plural, one {# change} other {# changes}}"

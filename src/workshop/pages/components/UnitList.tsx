@@ -100,10 +100,11 @@ const OVERSCAN = 8;
 
 /**
  * Whether a unit carries any edit its row marks with a chip: a changed field
- * or text, a changed build menu, a switched-off state, or being one of the
- * project's own added or copied units. The "Changed" filter (issue #3109)
- * reads exactly these signals, computed once here so the filter and the
- * chips it is filtering by can never disagree with each other.
+ * or text, a library weapon fitted to a slot, a changed build menu, a
+ * switched-off state, or being one of the project's own added or copied
+ * units. The "Changed" filter (issue #3109) reads exactly these signals,
+ * computed once here so the filter and the chips it is filtering by can never
+ * disagree with each other.
  */
 function unitHasEdits(
   key: string,
@@ -112,13 +113,15 @@ function unitHasEdits(
   clones: UnitClones,
   menus: BuildMenus,
   disabled: DisabledUnits,
+  equipped: EquippedWeapons,
 ): boolean {
   return (
     Object.keys(overrides[key] ?? {}).length > 0 ||
     unitTextCount(text, key) > 0 ||
     unitIsAdded(clones, key) ||
     (menus[key]?.length ?? 0) > 0 ||
-    isUnitDisabled(disabled, key)
+    isUnitDisabled(disabled, key) ||
+    Object.keys(equipped[key] ?? {}).length > 0
   );
 }
 
@@ -203,15 +206,18 @@ export function UnitList({
   // Every faction the scoped units answer for, so the picker never offers one
   // that would empty the list. Alphabetical, the same order the reference
   // table's own faction filter uses (issue #3110), and empty for a one-sided
-  // game the same way `factionOf` already answers nothing for one.
+  // game the same way `factionOf` already answers nothing for one. The picked
+  // one stays among them when the units change under it, so there is always a
+  // way to clear the filter that is hiding them (issue #6851).
   const factions = useMemo(() => {
     const seen = new Set<string>();
     for (const [key] of scoped) {
       const faction = factionOf(key);
       if (faction) seen.add(faction);
     }
+    if (factionFilter !== ALL_FACTIONS) seen.add(factionFilter);
     return [...seen].sort((a, b) => a.localeCompare(b));
-  }, [scoped, factionOf]);
+  }, [scoped, factionOf, factionFilter]);
 
   const all = useMemo(
     () =>
@@ -223,7 +229,15 @@ export function UnitList({
         .filter(
           ([key]) =>
             !changedOnly ||
-            unitHasEdits(key, overrides, text, clones, menus, disabled),
+            unitHasEdits(
+              key,
+              overrides,
+              text,
+              clones,
+              menus,
+              disabled,
+              equipped,
+            ),
         )
         .map(([key, def]) => ({ key, label: nameOf(key, def), def }))
         .sort((a, b) => a.label.localeCompare(b.label)),
@@ -238,6 +252,7 @@ export function UnitList({
       clones,
       menus,
       disabled,
+      equipped,
     ],
   );
 
@@ -497,9 +512,10 @@ export function UnitList({
             >
               {rows.slice(start, end).map((u, i) => {
                 const row = start + i;
-                const edits =
+                const fields =
                   Object.keys(overrides[u.key] ?? {}).length +
-                  unitTextCount(text, u.key);
+                  unitTextCount(text, u.key) +
+                  Object.keys(equipped[u.key] ?? {}).length;
                 const clone = clones[u.key];
                 const menuEdits = menus[u.key]?.length ?? 0;
                 const off = isUnitDisabled(disabled, u.key);
@@ -619,15 +635,15 @@ export function UnitList({
                             <Trans>menu</Trans>
                           </span>
                         )}
-                        {edits > 0 && (
+                        {fields > 0 && (
                           <span
                             className="rounded-full bg-primary/15 px-1.5 text-[10px] font-medium text-primary"
-                            title={plural(edits, {
-                              one: "# field changed",
-                              other: "# fields changed",
+                            title={plural(fields, {
+                              one: "# change",
+                              other: "# changes",
                             })}
                           >
-                            {edits}
+                            {fields}
                           </span>
                         )}
                         {marker && (

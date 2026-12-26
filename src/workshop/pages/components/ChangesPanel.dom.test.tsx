@@ -40,6 +40,9 @@ const draw = (ledger: ChangeLedger, onRevertField = vi.fn()) => {
         picOf={() => undefined}
         picsPending={false}
         factionOf={() => undefined}
+        weaponDefs={{}}
+        library={{}}
+        equipped={{}}
         relative={edits.relative}
         onRevertField={onRevertField}
       />
@@ -86,5 +89,92 @@ describe("a rule whose number equals the game's value", () => {
       screen.getByRole("button", { name: "Revert health to the game's value" }),
     );
     expect(onRevertField).toHaveBeenCalledWith("armpw", "health");
+  });
+});
+
+/** Issue #6851. */
+describe("searching by a number worked out from a unit's weapons", () => {
+  const laser = (damage: number) => ({
+    weaponType: "Cannon",
+    range: 300,
+    reloadTime: 1,
+    damage: { default: damage },
+  });
+  const units = {
+    armpw: {
+      weapons: [{ name: "armpw_laser" }],
+      weapondefs: { laser: laser(5) },
+    },
+    armcom: {},
+  };
+  const change = {
+    description: "health",
+    fieldPath: "health",
+    files: [],
+    tweakSlot: null,
+    tweakMiss: null,
+    uncompiledReason: null,
+  };
+  const show = (
+    over: Partial<React.ComponentProps<typeof ChangesPanel>>,
+    query: string,
+  ) => {
+    render(
+      <MemoryRouter>
+        <ChangesPanel
+          projectId="p1"
+          ledger={{
+            units: [
+              { unit: "armpw", changes: [change] },
+              { unit: "armcom", changes: [change] },
+            ],
+            notes: [],
+          }}
+          loading={false}
+          error={null}
+          gameUnits={units}
+          units={units}
+          clones={{}}
+          overrides={{}}
+          nameOf={(key) => `Unit ${key}`}
+          picOf={() => undefined}
+          picsPending={false}
+          factionOf={() => undefined}
+          weaponDefs={{}}
+          library={{}}
+          equipped={{}}
+          onRevertField={() => {}}
+          {...over}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText("Search changed units"), {
+      target: { value: query },
+    });
+  };
+
+  it("finds a changed unit by its own weapon's DPS", () => {
+    show({}, "dps > 1");
+    expect(screen.getByText("Unit armpw")).toBeTruthy();
+    expect(screen.queryByText("Unit armcom")).toBeNull();
+  });
+
+  it("counts the project's edit to that weapon", () => {
+    show(
+      { overrides: { armpw: { "weapondefs.laser.damage.default": 90 } } },
+      "dps > 80",
+    );
+    expect(screen.getByText("Unit armpw")).toBeTruthy();
+  });
+
+  it("counts a library weapon fitted to the slot", () => {
+    show(
+      {
+        library: { big: { key: "big", source: "big", def: laser(200) } },
+        equipped: { armpw: { "0": "big" } },
+      },
+      "dps > 100",
+    );
+    expect(screen.getByText("Unit armpw")).toBeTruthy();
   });
 });
