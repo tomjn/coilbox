@@ -100,7 +100,11 @@ const GAMES: [(&str, &str); 4] = [
 fn imported_scenery_is_the_same_on_the_map_that_its_tile_is_placed_on() {
     let (from, (project, names, _)) = (imported(), grown(&ALL));
     // The 3D view has it before a compile.
-    let seen = custom_features::read(&project, &temp_dir("tile-features-cache"));
+    let seen = custom_features::read(
+        &project,
+        &temp_dir("tile-features-cache"),
+        &temp_dir("thumbs"),
+    );
     assert!(seen.errors.is_empty(), "{:?}", seen.errors);
     // The oak becomes a burnt one, and both become a smudge.
     assert_eq!((seen.features.len(), seen.models.len()), (5, 4));
