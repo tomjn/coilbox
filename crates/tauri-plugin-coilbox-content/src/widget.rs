@@ -11,7 +11,6 @@
 //! "Matches" is byte equality with the bundled files. There is no version
 //! number to get out of step with the files it is meant to describe.
 
-use coilbox_springlua::resolve_case;
 use picoframe_core::CliResult;
 use serde_json::json;
 use std::ffi::OsStr;
@@ -25,6 +24,12 @@ const VENDORED: &str = "luaui";
 /// Where the tree lands under the content root, spelled the way the engine's
 /// own `cont/LuaUI` spells it.
 const DEST: &str = "LuaUI";
+
+/// The folders under `LuaUI/` that widget handlers list on disk. The engine's
+/// own handler, Beyond All Reason, Zero-K and Metal Factions read the first,
+/// and Splinter Faction, Balanced Annihilation and Total Annihilation Recoil the
+/// second. On a disk that does not tell case apart they are one folder.
+const WIDGET_DIRS: [&str; 2] = ["Widgets", "widgets"];
 
 /// The folder under `LuaUI/` that holds the licence notice for coilbox's Lua
 /// (issue #4005), named as the folder written into a game by the mission runtime
@@ -214,19 +219,19 @@ pub fn shipped_files(src: &Path) -> Vec<String> {
     files_under(&src.join(VENDORED))
 }
 
-/// Where the widget's `LuaUI/` sits under `root`, in whatever case is there. A
-/// root that already has a `luaui/` takes the widget rather than growing a
-/// second `LuaUI/` beside it, and one with both uses the one the engine reads.
+/// Where the widget's `LuaUI/` sits under `root`. Every widget handler and the
+/// widgets themselves ask the engine for that exact spelling, so on a disk that
+/// tells case apart a `luaui/` is no use to them.
 fn dest_tree(root: &Path) -> PathBuf {
-    resolve_case(root, Path::new(DEST))
+    root.join(DEST)
 }
 
-/// Where the shipped file `rel` goes under `dest`. The engine's widget handler
-/// lists `LuaUI/Widgets/` on disk, and coilbox ships the folder as `widgets/`.
-fn dest_file(dest: &Path, rel: &str) -> PathBuf {
+/// Every place the shipped file `rel` goes under `dest`: each of
+/// [`WIDGET_DIRS`] for a file in `widgets/`, and one place for any other.
+fn dest_files(dest: &Path, rel: &str) -> Vec<PathBuf> {
     match rel.strip_prefix("widgets/") {
-        Some(name) => resolve_case(dest, &Path::new("Widgets").join(name)),
-        None => resolve_case(dest, Path::new(rel)),
+        Some(name) => WIDGET_DIRS.map(|dir| dest.join(dir).join(name)).to_vec(),
+        None => vec![dest.join(rel)],
     }
 }
 
@@ -237,21 +242,18 @@ pub fn status(widget: Widget, src: &Path, root: &Path) -> WidgetStatus {
     let mut stale = Vec::new();
     let mut installed = false;
     for rel in &files {
-        let to = dest_file(&dest, rel);
-        match (
-            std::fs::read(src.join(VENDORED).join(rel)),
-            std::fs::read(&to),
-        ) {
-            (Ok(want), Ok(have)) => {
-                installed = true;
-                if want != have {
-                    stale.push(rel.clone());
-                }
-            }
-            _ => stale.push(rel.clone()),
+        let want = std::fs::read(src.join(VENDORED).join(rel)).ok();
+        let mut same = want.is_some();
+        for to in dest_files(&dest, rel) {
+            let have = std::fs::read(&to).ok();
+            installed |= have.is_some();
+            same &= have == want;
+        }
+        if !same {
+            stale.push(rel.clone());
         }
     }
-    let notice = resolve_case(&dest, Path::new(NOTICE_DIR));
+    let notice = dest.join(NOTICE_DIR);
     for (name, bytes) in NOTICE_FILES {
         if std::fs::read(notice.join(name)).ok().as_deref() != Some(bytes) {
             stale.push(format!("{NOTICE_DIR}/{name}"));
@@ -281,13 +283,14 @@ pub fn install(widget: Widget, src: &Path, root: &Path) -> Result<Vec<String>, S
     let dest = dest_tree(root);
     let mut written = Vec::new();
     for rel in &files {
-        let to = dest_file(&dest, rel);
-        if let Some(parent) = to.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
+        for to in dest_files(&dest, rel) {
+            if let Some(parent) = to.parent() {
+                std::fs::create_dir_all(parent)
+                    .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
+            }
+            std::fs::copy(src.join(VENDORED).join(rel), &to)
+                .map_err(|e| format!("could not write {}: {e}", to.display()))?;
         }
-        std::fs::copy(src.join(VENDORED).join(rel), &to)
-            .map_err(|e| format!("could not write {}: {e}", to.display()))?;
         written.push(rel.clone());
     }
     let shipped: Vec<String> = files.iter().map(|f| f.to_lowercase()).collect();
@@ -306,7 +309,7 @@ pub fn install(widget: Widget, src: &Path, root: &Path) -> Result<Vec<String>, S
 /// older notice left in the folder. Not part of the list [`install`] returns,
 /// which is the widget's files.
 fn install_notice(dest: &Path) -> Result<(), String> {
-    let dir = resolve_case(dest, Path::new(NOTICE_DIR));
+    let dir = dest.join(NOTICE_DIR);
     std::fs::create_dir_all(&dir)
         .map_err(|e| format!("could not create {}: {e}", dir.display()))?;
     for (name, bytes) in NOTICE_FILES {
@@ -329,10 +332,27 @@ fn install_notice(dest: &Path) -> Result<(), String> {
 /// Remove every file the widget owns under `root`, and its own directory once
 /// it is empty. The player's config files are not the widget's and stay. The
 /// licence notice goes only when no other coilbox widget is left to need it.
+///
+/// Older versions installed into a `luaui/` that was already there, so every
+/// spelling of the folder is cleaned.
 pub fn remove(widget: Widget, root: &Path) -> Result<Vec<String>, String> {
-    let dest = dest_tree(root);
+    let mut removed: Vec<String> = Vec::new();
+    for tree in std::fs::read_dir(root).into_iter().flatten().flatten() {
+        if !tree.file_name().eq_ignore_ascii_case(DEST) {
+            continue;
+        }
+        for rel in remove_from(widget, &tree.path())? {
+            if !removed.iter().any(|had| had.eq_ignore_ascii_case(&rel)) {
+                removed.push(rel);
+            }
+        }
+    }
+    Ok(removed)
+}
+
+fn remove_from(widget: Widget, dest: &Path) -> Result<Vec<String>, String> {
     let mut removed = Vec::new();
-    for rel in files_under(&dest) {
+    for rel in files_under(dest) {
         if widget.owns(&rel) {
             let path = dest.join(&rel);
             std::fs::remove_file(&path)
@@ -343,16 +363,16 @@ pub fn remove(widget: Widget, root: &Path) -> Result<Vec<String>, String> {
     let others_left = WIDGETS
         .iter()
         .filter(|other| **other != widget)
-        .any(|other| files_under(&dest).iter().any(|rel| other.owns(rel)));
+        .any(|other| files_under(dest).iter().any(|rel| other.owns(rel)));
     if !others_left {
-        let notice = resolve_case(&dest, Path::new(NOTICE_DIR));
+        let notice = dest.join(NOTICE_DIR);
         for (name, _) in NOTICE_FILES {
             let _ = std::fs::remove_file(notice.join(name));
         }
         // Only when empty, so anything else in there stays.
         let _ = std::fs::remove_dir(&notice);
     }
-    let own_dir = resolve_case(&dest, Path::new(widget.module()));
+    let own_dir = dest.join(widget.module());
     if own_dir.is_dir() {
         // Only when empty: remove_dir refuses otherwise, and anything left in
         // there is not the widget's.
@@ -537,49 +557,104 @@ mod tests {
         assert!(status(Widget::Blueprints, &src, &root).current);
     }
 
-    #[test]
-    fn install_takes_the_case_the_root_already_has() {
-        let src = source("case");
-        let root = tmp("root-case");
-        write(&root.join("luaui/Widgets/other.lua"), "theirs");
-        install(Widget::Blueprints, &src, &root).unwrap();
-        assert!(root.join("luaui/Widgets/coilbox_blueprints.lua").is_file());
-        assert!(!root.join("LuaUI").exists() || cfg!(not(target_os = "linux")));
-        assert!(status(Widget::Blueprints, &src, &root).current);
+    /// The widget file in each folder a handler lists, by its exact spelling.
+    fn both(root: &Path) -> [PathBuf; 2] {
+        ["Widgets", "widgets"]
+            .map(|dir| root.join("LuaUI").join(dir).join("coilbox_blueprints.lua"))
     }
 
-    /// The engine lists `LuaUI/Widgets/` on disk by that exact spelling. On a
-    /// disk that does not tell case apart there is one folder and nothing to
-    /// choose.
-    #[test]
-    fn install_prefers_the_folders_the_engine_reads() {
-        let src = source("both");
-        // Both orders, because a folder can be listed in either.
-        for (tag, names) in [
-            ("first", ["luaui", "LuaUI"]),
-            ("second", ["LuaUI", "luaui"]),
-        ] {
-            let root = tmp(&format!("root-both-{tag}"));
-            for name in names {
-                std::fs::create_dir_all(root.join(name).join("widgets")).unwrap();
-                std::fs::create_dir_all(root.join(name).join("Widgets")).unwrap();
-            }
+    /// Install over `before`, folders and files that are already in the root,
+    /// then update and remove, checking the file every handler would load.
+    fn goes_through_every_step(tag: &str, before: &[(&str, &str)]) {
+        let src = source(tag);
+        let root = tmp(&format!("root-{tag}"));
+        for (path, text) in before {
+            write(&root.join(path), text);
+        }
+        assert!(!status(Widget::Blueprints, &src, &root).current, "{tag}");
+
+        install(Widget::Blueprints, &src, &root).unwrap();
+        for file in both(&root) {
+            assert_eq!(std::fs::read_to_string(file).unwrap(), "widget", "{tag}");
+        }
+        assert!(root.join("LuaUI/coilbox_blueprints/json.lua").is_file());
+        assert!(status(Widget::Blueprints, &src, &root).current, "{tag}");
+
+        write(&src.join("luaui/widgets/coilbox_blueprints.lua"), "newer");
+        let s = status(Widget::Blueprints, &src, &root);
+        assert!(s.installed && !s.current, "{tag}");
+        assert_eq!(s.stale, ["widgets/coilbox_blueprints.lua"], "{tag}");
+        install(Widget::Blueprints, &src, &root).unwrap();
+        for file in both(&root) {
+            assert_eq!(std::fs::read_to_string(file).unwrap(), "newer", "{tag}");
+        }
+        assert!(status(Widget::Blueprints, &src, &root).current, "{tag}");
+
+        // One copy left behind is out of date, whichever it is.
+        for file in both(&root) {
+            write(&file, "old");
+            let s = status(Widget::Blueprints, &src, &root);
+            assert!(s.installed && !s.current, "{tag}");
             install(Widget::Blueprints, &src, &root).unwrap();
-            assert!(root.join("LuaUI/Widgets/coilbox_blueprints.lua").is_file());
-            assert!(status(Widget::Blueprints, &src, &root).current);
+        }
+
+        remove(Widget::Blueprints, &root).unwrap();
+        for file in both(&root) {
+            assert!(!file.exists(), "{tag}");
+        }
+        assert!(!status(Widget::Blueprints, &src, &root).installed, "{tag}");
+        for (path, text) in before {
+            if !path.contains("coilbox") {
+                let now = std::fs::read_to_string(root.join(path)).unwrap();
+                assert_eq!(&now, text, "{tag} {path}");
+            }
         }
     }
 
     #[test]
-    fn a_first_install_makes_the_folder_the_engine_reads() {
-        let src = source("fresh");
-        let root = tmp("root-fresh");
-        install(Widget::Blueprints, &src, &root).unwrap();
-        let folders: Vec<_> = std::fs::read_dir(root.join("LuaUI"))
-            .unwrap()
-            .map(|e| e.unwrap().file_name())
-            .collect();
-        assert!(folders.iter().any(|name| name == "Widgets"), "{folders:?}");
+    fn every_handler_finds_the_widget_whatever_folders_are_there() {
+        goes_through_every_step("fresh", &[]);
+        goes_through_every_step("capital", &[("LuaUI/Widgets/gui_theirs.lua", "a")]);
+        goes_through_every_step("lower", &[("LuaUI/widgets/gui_theirs.lua", "a")]);
+        goes_through_every_step(
+            "two",
+            &[
+                ("LuaUI/Widgets/gui_theirs.lua", "a"),
+                ("LuaUI/widgets/gui_other.lua", "b"),
+            ],
+        );
+        goes_through_every_step("root-lower", &[("luaui/widgets/gui_theirs.lua", "a")]);
+        for (tag, path) in [
+            ("older-lower", "LuaUI/widgets/coilbox_blueprints.lua"),
+            ("older-capital", "LuaUI/Widgets/coilbox_blueprints.lua"),
+        ] {
+            goes_through_every_step(tag, &[(path, "older")]);
+        }
+    }
+
+    #[test]
+    fn remove_also_takes_out_what_an_older_version_put_in_luaui() {
+        let root = tmp("root-old-luaui");
+        write(&root.join("luaui/widgets/coilbox_blueprints.lua"), "old");
+        write(&root.join("luaui/coilbox_blueprints/json.lua"), "old");
+        write(&root.join("luaui/widgets/gui_theirs.lua"), "theirs");
+        let removed = remove(Widget::Blueprints, &root).unwrap();
+        assert_eq!(removed.len(), 2);
+        assert_eq!(files_under(&root.join("luaui")), ["widgets/gui_theirs.lua"]);
+    }
+
+    /// Where coilbox put the widget in a root that had only `luaui/`. No
+    /// handler reads that on a disk that tells case apart, and it is the same
+    /// folder on one that does not.
+    #[test]
+    fn a_widget_only_in_lower_case_luaui_is_installed_only_where_that_is_luaui() {
+        let src = source("unread");
+        let root = tmp("root-unread");
+        write(&root.join("luaui/widgets/coilbox_blueprints.lua"), "widget");
+        assert_eq!(
+            status(Widget::Blueprints, &src, &root).installed,
+            root.join("LuaUI").exists()
+        );
     }
 
     #[test]
@@ -694,12 +769,12 @@ mod tests {
     }
 
     #[test]
-    fn the_notice_takes_the_case_the_root_already_has() {
+    fn the_notice_goes_beside_the_widget_in_a_root_with_a_lower_case_folder() {
         let src = source("notice-case");
         let root = tmp("root-notice-case");
         write(&root.join("luaui/Widgets/other.lua"), "theirs");
         install(Widget::Blueprints, &src, &root).unwrap();
-        assert!(root.join("luaui/coilbox-licence/NOTICE.md").is_file());
+        assert!(root.join("LuaUI/coilbox-licence/NOTICE.md").is_file());
         assert!(status(Widget::Blueprints, &src, &root).current);
     }
 
