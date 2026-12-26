@@ -39,6 +39,7 @@
 use coilbox_assets::{class_for_variant, vocabulary, AssetClass};
 use image::{DynamicImage, ImageBuffer, Luma};
 use sha2::{Digest, Sha256};
+use std::path::{Path, PathBuf};
 
 /// The one variant [`encode_height_picture`] produces, and the one
 /// [`encode_variant`] refuses. Defined in the library crate, because the height
@@ -471,6 +472,20 @@ pub fn model_source_digest<T: AsRef<[u8]>>(model: &[u8], textures: &[T]) -> Stri
         hasher.update(texture);
     }
     hex(&hasher.finalize())
+}
+
+/// Put an encoded picture in `dir`, named after the hash of its own bytes like
+/// the hub's object path. Gives the file and that hash.
+///
+/// Same content, same name, so a file already there is already this picture,
+/// unless its length says a write stopped before the end.
+pub fn store_asset(dir: &Path, encoded: &EncodedAsset) -> std::io::Result<(PathBuf, String)> {
+    let hash = sha256_hex(&encoded.bytes);
+    let path = dir.join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
+    if !coilbox_thumb_cache::holds_len(&path, encoded.bytes.len() as u64) {
+        coilbox_thumb_cache::write_whole(&path, &encoded.bytes)?;
+    }
+    Ok((path, hash))
 }
 
 /// The file extension for an asset class's mime, for naming the file on disk.
@@ -1167,5 +1182,29 @@ mod tests {
             let out = encode_variant(variant, &cutout(512)).unwrap();
             assert!(out.bytes.len() as u64 <= cap, "{variant}");
         }
+    }
+
+    /// A write that stopped part way leaves a short file under the right name.
+    /// Taken for the picture, it is sent under a hash its bytes do not have.
+    #[test]
+    fn a_short_picture_with_the_right_name_is_written_again() {
+        let dir =
+            std::env::temp_dir().join(format!("coilbox-store-asset-{}-short", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let encoded = EncodedAsset {
+            bytes: b"the whole picture".to_vec(),
+            mime: "image/webp".to_string(),
+            encode_profile: "webp".to_string(),
+            width: 1,
+            height: 1,
+        };
+        let (path, hash) = store_asset(&dir, &encoded).expect("store");
+        assert_eq!(path, dir.join(format!("{hash}.webp")));
+        assert_eq!(hash, sha256_hex(&encoded.bytes));
+
+        std::fs::write(&path, b"the wh").expect("cut short");
+        assert_eq!(store_asset(&dir, &encoded).expect("again").0, path);
+        assert_eq!(std::fs::read(&path).expect("read"), encoded.bytes);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

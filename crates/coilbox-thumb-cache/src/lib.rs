@@ -90,6 +90,13 @@ pub fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     })
 }
 
+/// Whether there is a file of `len` bytes at `path`. For an entry whose length is
+/// known, another length is a write that stopped part way, which versions before
+/// [`write_whole`] could leave.
+pub fn holds_len(path: &Path, len: u64) -> bool {
+    std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() == len)
+}
+
 /// [`write_whole`] with the writing handed in, so a test can fail it part way.
 fn write_with(
     path: &Path,

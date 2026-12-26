@@ -99,7 +99,7 @@ fn encode_asset(
     source_archive: &str,
 ) -> Result<MapOverlayAsset, MapOverlaySkip> {
     use crate::assetencode::{
-        encode_variant, ext_for_mime, map_source_hash, sha256_hex, EncodeError, EXTRACTED_ORIGIN,
+        encode_variant, map_source_hash, store_asset, EncodeError, EXTRACTED_ORIGIN,
     };
 
     let grid = GrayImage::from_raw(w, h, raw.to_vec()).ok_or(MapOverlaySkip::EncodeFailed)?;
@@ -110,13 +110,7 @@ fn encode_asset(
         },
     )?;
 
-    let hash = sha256_hex(&encoded.bytes);
-    let path = asset_dir.join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(asset_dir).map_err(|_| MapOverlaySkip::NotWritten)?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|_| MapOverlaySkip::NotWritten)?;
-    }
+    let (path, hash) = store_asset(asset_dir, &encoded).map_err(|_| MapOverlaySkip::NotWritten)?;
 
     Ok(MapOverlayAsset {
         variant: METAL_OVERLAY_VARIANT.to_string(),

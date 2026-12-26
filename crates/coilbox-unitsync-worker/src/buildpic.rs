@@ -499,7 +499,7 @@ fn encode_asset(
     source_archive: &str,
 ) -> Result<UnitBuildpicAsset, BuildpicSkip> {
     use crate::assetencode::{
-        encode_variant, ext_for_mime, sha256_hex, EncodeError, EXTRACTED_ORIGIN,
+        encode_variant, sha256_hex, store_asset, EncodeError, EXTRACTED_ORIGIN,
     };
 
     let variant = &coilbox_assets::vocabulary().unit.buildpic_variant;
@@ -509,13 +509,7 @@ fn encode_asset(
         _ => BuildpicSkip::EncodeFailed,
     })?;
 
-    let hash = sha256_hex(&encoded.bytes);
-    let path = asset_dir.join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(asset_dir).map_err(|_| BuildpicSkip::NotWritten)?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|_| BuildpicSkip::NotWritten)?;
-    }
+    let (path, hash) = store_asset(asset_dir, &encoded).map_err(|_| BuildpicSkip::NotWritten)?;
 
     Ok(UnitBuildpicAsset {
         variant: variant.clone(),

@@ -78,8 +78,7 @@ fn encode_asset(
     source_archive: &str,
 ) -> Result<MapOverlayAsset, MapOverlaySkip> {
     use crate::assetencode::{
-        ext_for_mime, map_source_hash, sha256_hex, EncodeError, EXTRACTED_ORIGIN,
-        HEIGHT_OVERLAY_VARIANT,
+        map_source_hash, store_asset, EncodeError, EXTRACTED_ORIGIN, HEIGHT_OVERLAY_VARIANT,
     };
 
     let (map_min, map_max) = bounds.ok_or(MapOverlaySkip::NoBounds)?;
@@ -89,13 +88,7 @@ fn encode_asset(
     })?;
     let (min_height, max_height) = window.elmos(map_min, map_max);
 
-    let hash = sha256_hex(&encoded.bytes);
-    let path = asset_dir.join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(asset_dir).map_err(|_| MapOverlaySkip::NotWritten)?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|_| MapOverlaySkip::NotWritten)?;
-    }
+    let (path, hash) = store_asset(asset_dir, &encoded).map_err(|_| MapOverlaySkip::NotWritten)?;
 
     Ok(MapOverlayAsset {
         variant: HEIGHT_OVERLAY_VARIANT.to_string(),
