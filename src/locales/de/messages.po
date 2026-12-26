@@ -6076,8 +6076,9 @@ msgid "{names} are legs on the same side at the same distance front to back, so 
 msgstr "{names} sind Beine auf derselben Seite im gleichen Abstand von vorn nach hinten, daher ist unbekannt, zu welchem Paar jedes gehört, und keines wird vorgeschlagen."
 
 #: src/lego/legChains.ts
+#, fuzzy
 msgid "{names} are legs splayed out sideways, each a thigh and a shin with no foot piece, so their feet are left for you to pick."
-msgstr ""
+msgstr "{names} sind seitlich abgespreizte Beine, jedes mit Ober- und Unterschenkel und ohne Fußteil, daher müssen Sie ihre Füße selbst wählen."
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -6316,8 +6317,9 @@ msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart} und {eventsPart}."
 
 #: src/lego/actions.ts
+#, fuzzy
 msgid "{other} already defines the function {name}."
-msgstr ""
+msgstr "{other} definiert die Funktion {name} bereits."
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -7110,8 +7112,9 @@ msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.
 msgstr "{rootCount, plural, one {# Teil hat kein Elternteil, aber ein Modell hat genau eine Wurzel.} other {# Teile haben kein Elternteil, aber ein Modell hat genau eine Wurzel.}}"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#, fuzzy
 msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
-msgstr ""
+msgstr "{rootName} ist das Wurzelteil, daher sitzen die Griffe der Ansicht am Volumen der Einheit. Wählen Sie ein anderes Teil, um sie auf seine Box zu setzen."
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -14178,8 +14181,9 @@ msgid "As the job rolls them"
 msgstr "Wie der Job sie würfelt"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "As they are in the file"
-msgstr ""
+msgstr "Wie in der Datei"
 
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -15480,8 +15484,9 @@ msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr "Beyond All Reason führt „{gameName}“ nicht auf."
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "Biggest first"
-msgstr ""
+msgstr "Größte zuerst"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
@@ -16676,8 +16681,9 @@ msgid "By map"
 msgstr "Nach Karte"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "By name"
-msgstr ""
+msgstr "Nach Name"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -19048,8 +19054,9 @@ msgid "Coilbox could not read {game}: {said}"
 msgstr "Coilbox konnte {game} nicht lesen: {said}"
 
 #: src/lego/effectBitmaps.ts
+#, fuzzy
 msgid "Coilbox could not read {list}, so those are drawn as a plain round sprite."
-msgstr ""
+msgstr "Coilbox konnte {list} nicht lesen, also werden diese als schlichtes rundes Sprite gezeichnet."
 
 #: src/hub/replaySend/messages.ts
 #, fuzzy
@@ -21010,8 +21017,9 @@ msgid "Could not count the backups: {0}"
 msgstr "Die Sicherungen konnten nicht gezählt werden: {0}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not delete \"{name}\": {reason}"
-msgstr ""
+msgstr "„{name}“ konnte nicht gelöscht werden: {reason}"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21264,8 +21272,9 @@ msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Das Skript von {unit} aus {gameName} konnte nicht gelesen werden: {reason}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not read {unreadFiles}"
-msgstr ""
+msgstr "{unreadFiles} konnte nicht gelesen werden"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -21437,8 +21446,9 @@ msgid "Could not remove its entries: {line}"
 msgstr "Die Einträge konnten nicht entfernt werden: {line}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not rename \"{name}\": {reason}"
-msgstr ""
+msgstr "„{name}“ konnte nicht umbenannt werden: {reason}"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -31060,8 +31070,9 @@ msgid "Include my best result as text"
 msgstr "Mein bestes Ergebnis als Text einfügen"
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "Includes all imported Lua, which can change any unit."
-msgstr ""
+msgstr "Enthält alles importierte Lua, das jede Einheit ändern kann."
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -53050,8 +53061,9 @@ msgid "South west"
 msgstr ""
 
 #: src/lego/shortcuts.ts
+#, fuzzy
 msgid "Space"
-msgstr ""
+msgstr "Leertaste"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -58266,8 +58278,9 @@ msgid "The one started last takes it."
 msgstr "Der zuletzt gestartete übernimmt."
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "The ones that fit first"
-msgstr ""
+msgstr "Passende zuerst"
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -59382,8 +59395,9 @@ msgid "The unit definition, the model and the texture changed."
 msgstr "Einheitendefinition, Modell und Textur haben sich geändert."
 
 #: src/lego/proposePlan.ts
+#, fuzzy
 msgid "The unit flies, but its script turns no gun and names no fire point or nano piece, so only its body could be picked and no plan is proposed."
-msgstr ""
+msgstr "Die Einheit fliegt, aber ihr Skript dreht kein Geschütz und nennt keinen Feuerpunkt und kein Nano-Teil. Daher ließ sich nur ihr Rumpf bestimmen, und es wird kein Plan vorgeschlagen."
 
 #: src/lego/proposePlan.ts
 #, fuzzy
@@ -59476,8 +59490,9 @@ msgid "The unit moves, but no legs or wheels were found that turn as it does, so
 msgstr "Die Einheit bewegt sich, aber es wurden keine Beine oder Räder gefunden, die sich wie sie drehen, daher wird kein Plan vorgeschlagen."
 
 #: src/lego/proposePlan.ts
+#, fuzzy
 msgid "The unit sails, but its script turns no gun and names no fire point or nano piece, so only its hull could be picked and no plan is proposed."
-msgstr ""
+msgstr "Die Einheit schwimmt, aber ihr Skript dreht kein Geschütz und nennt keinen Feuerpunkt und kein Nano-Teil. Daher ließ sich nur ihr Schiffsrumpf bestimmen, und es wird kein Plan vorgeschlagen."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -59555,8 +59570,9 @@ msgid "the value you set for {path}"
 msgstr "der Wert, den Sie für {path} gesetzt haben"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#, fuzzy
 msgid "The viewport's handles are on the unit's volume."
-msgstr ""
+msgstr "Die Griffe der Ansicht sitzen am Volumen der Einheit."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -60057,8 +60073,9 @@ msgid "This blueprint is for {wanted}. Your games could not be read, so it has n
 msgstr "Dieser Bauplan ist für {wanted}. Ihre Spiele konnten nicht gelesen werden, also wurde er nicht damit abgeglichen."
 
 #: src/placement/BlueprintEditor.tsx
+#, fuzzy
 msgid "This blueprint names no game, so its buildings are drawn as boxes."
-msgstr ""
+msgstr "Dieser Bauplan nennt kein Spiel, daher werden seine Gebäude als Quader gezeichnet."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -60216,12 +60233,14 @@ msgid "This clip is too large to import from the archive. Use the file picker in
 msgstr "Dieser Clip ist zu groß, um ihn aus dem Archiv zu importieren. Nutzen Sie stattdessen die Dateiauswahl."
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "This collection has no edits, so there is nothing to pack."
-msgstr ""
+msgstr "Diese Sammlung hat keine Änderungen, also gibt es nichts zu packen."
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "This collection has no edits, so there is nothing to package."
-msgstr ""
+msgstr "Diese Sammlung hat keine Änderungen, also gibt es nichts zu verpacken."
 
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
