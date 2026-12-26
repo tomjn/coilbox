@@ -156,8 +156,12 @@ export function ScriptEditor({
   ) => {
     const to = index + dir;
     if (to === 0 || to === lines.length - 1) {
-      pendingFocus.current = (event.currentTarget.nextElementSibling ??
-        event.currentTarget.previousElementSibling) as HTMLElement | null;
+      // The other arrow. Remove is beside them, so not just any sibling.
+      pendingFocus.current = (
+        dir === 1
+          ? event.currentTarget.previousElementSibling
+          : event.currentTarget.nextElementSibling
+      ) as HTMLElement | null;
     }
     const next = lines.slice();
     next.splice(to, 0, ...next.splice(index, 1));
