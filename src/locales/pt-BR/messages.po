@@ -3048,8 +3048,8 @@ msgstr "{edits, plural, one {# campo alterado} other {# campos alterados}}"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Ela sai do ajuste por completo, junto com # alteração feita nela desde então. Nada a traz de volta.} other {Ela sai do ajuste por completo, junto com as # alterações feitas nela desde então. Nada a traz de volta.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Ela sai do ajuste por completo, junto com # alteração feita nela desde então. Desfazer a traz de volta.} other {Ela sai do ajuste por completo, junto com as # alterações feitas nela desde então. Desfazer a traz de volta.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30908,8 +30908,8 @@ msgstr "Ela sai da biblioteca. Desfazer a traz de volta."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Ela sai do ajuste por completo. Nada a traz de volta."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Ela sai do ajuste por completo. Desfazer a traz de volta."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy

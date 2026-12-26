@@ -1707,6 +1707,16 @@ describe("UnitPage", () => {
       return words;
     };
 
+    /** Issue #6852. */
+    it("says Undo brings a deleted copy back, and it does", async () => {
+      show();
+      await copy("armcom4", "Overlord");
+      expect(await deleteCopy()).toContain("Undo puts it back.");
+      await waitFor(() => expect(listRow("armcom4")).toBeUndefined());
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(listRow("armcom4")).toBeTruthy());
+    });
+
     /** Issue #6789. */
     it.each([
       ["a new name", "armlab2", false],

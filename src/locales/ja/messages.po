@@ -3047,8 +3047,8 @@ msgstr "{edits, plural, other {# 個のフィールドを変更}}"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, other {これは調整から完全に外れ、それ以降に加えた # 件の変更も消えます。元に戻す方法はありません。}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, other {これは調整から完全に外れ、それ以降に加えた # 件の変更も消えます。元に戻すで戻せます。}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30899,8 +30899,8 @@ msgstr "ライブラリから外れます。元に戻すで戻せます。"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "調整から完全に外れます。元に戻す方法はありません。"
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "調整から完全に外れます。元に戻すで戻せます。"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy

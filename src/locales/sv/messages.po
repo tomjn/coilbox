@@ -3048,8 +3048,8 @@ msgstr "{edits, plural, one {# fält ändrat} other {# fält ändrade}}"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Den försvinner helt ur justeringen, tillsammans med den # ändring som gjorts på den sedan dess. Inget sätter tillbaka den.} other {Den försvinner helt ur justeringen, tillsammans med de # ändringar som gjorts på den sedan dess. Inget sätter tillbaka den.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Den försvinner helt ur justeringen, tillsammans med den # ändring som gjorts på den sedan dess. Ångra lägger tillbaka den.} other {Den försvinner helt ur justeringen, tillsammans med de # ändringar som gjorts på den sedan dess. Ångra lägger tillbaka den.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30908,8 +30908,8 @@ msgstr "Det tas bort från biblioteket. Ångra lägger tillbaka det."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Den försvinner helt ur justeringen. Inget sätter tillbaka den."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Den försvinner helt ur justeringen. Ångra lägger tillbaka den."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy

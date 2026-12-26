@@ -3048,8 +3048,8 @@ msgstr "{edits, plural, one {# πεδίο άλλαξε} other {# πεδία άλ
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Αφαιρείται εντελώς από την τροποποίηση, μαζί με την # αλλαγή που έγινε σε αυτό από τότε. Δεν υπάρχει επαναφορά.} other {Αφαιρείται εντελώς από την τροποποίηση, μαζί με τις # αλλαγές που έγιναν σε αυτό από τότε. Δεν υπάρχει επαναφορά.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Αφαιρείται εντελώς από την τροποποίηση, μαζί με την # αλλαγή που έγινε σε αυτό από τότε. Η αναίρεση το επαναφέρει.} other {Αφαιρείται εντελώς από την τροποποίηση, μαζί με τις # αλλαγές που έγιναν σε αυτό από τότε. Η αναίρεση το επαναφέρει.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30908,8 +30908,8 @@ msgstr "Αφαιρείται από τη βιβλιοθήκη. Η αναίρεσ
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Αφαιρείται εντελώς από την τροποποίηση. Δεν υπάρχει επαναφορά."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Αφαιρείται εντελώς από την τροποποίηση. Η αναίρεση το επαναφέρει."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy

@@ -3048,8 +3048,8 @@ msgstr "{edits, plural, one {# campo modificato} other {# campi modificati}}"
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.}}"
-msgstr "{edits, plural, one {Esce del tutto dal ritocco, insieme alla # modifica fatta da allora. Niente lo riporta indietro.} other {Esce del tutto dal ritocco, insieme alle # modifiche fatte da allora. Niente lo riporta indietro.}}"
+msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
+msgstr "{edits, plural, one {Esce del tutto dal ritocco, insieme alla # modifica fatta da allora. Annulla lo ripristina.} other {Esce del tutto dal ritocco, insieme alle # modifiche fatte da allora. Annulla lo ripristina.}}"
 
 #: src/workshop/pages/components/ProjectCardMenu.tsx
 #, fuzzy
@@ -30908,8 +30908,8 @@ msgstr "Esce dalla libreria. Annulla la ripristina."
 
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
-msgid "It goes out of the tweak altogether. Nothing puts it back."
-msgstr "Esce del tutto dal ritocco. Niente lo riporta indietro."
+msgid "It goes out of the tweak altogether. Undo puts it back."
+msgstr "Esce del tutto dal ritocco. Annulla lo ripristina."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
