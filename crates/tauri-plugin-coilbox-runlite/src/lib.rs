@@ -48,15 +48,15 @@ fn meta_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
     Ok(runlite_dir(app)?.join("meta.json"))
 }
 
-/// Write `json` to `path`, creating the parent directory. Shared by both save
-/// commands.
+/// Write `json` to `path`, creating the parent directory. A save that fails
+/// leaves the earlier document in place. Shared by both save commands.
 fn write_doc(path: PathBuf, json: String, what: &str) -> CliResult {
     if let Some(parent) = path.parent() {
         if let Err(e) = std::fs::create_dir_all(parent) {
             return CliResult::err(format!("could not create runlite dir: {e}"));
         }
     }
-    match std::fs::write(&path, json) {
+    match coilbox_portable::write_replacing(&path, json.as_bytes()) {
         Ok(()) => CliResult::ok(json!({})),
         Err(e) => CliResult::err(format!("could not write {what}: {e}")),
     }
@@ -208,5 +208,46 @@ mod tests {
         let result = load_doc(path, DEFAULT_STATE, "runlite state");
         assert!(!result.success, "an unreadable record is not an empty one");
         assert!(result.data.is_none());
+    }
+
+    #[test]
+    fn a_save_replaces_the_earlier_document() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("runlite").join("run.json");
+        for json in ["first", "second"] {
+            let result = write_doc(path.clone(), json.into(), "runlite state");
+            assert!(result.success, "got: {:?}", result.error);
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), json);
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_save_that_fails_leaves_the_earlier_document() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("run.json");
+        std::fs::write(&path, "earlier").unwrap();
+        let set_mode = |mode| {
+            std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(mode)).unwrap()
+        };
+        set_mode(0o555);
+        // Root writes anywhere, so the case cannot be set up there.
+        if std::fs::write(dir.path().join("probe"), "").is_ok() {
+            return;
+        }
+        let result = write_doc(path.clone(), "new".into(), "runlite state");
+        set_mode(0o755);
+        assert!(!result.success);
+        assert!(
+            result
+                .error
+                .as_deref()
+                .unwrap_or_default()
+                .contains("runlite state"),
+            "got: {:?}",
+            result.error
+        );
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "earlier");
     }
 }
