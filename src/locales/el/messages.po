@@ -45034,6 +45034,7 @@ msgstr ""
 #: src/lego/pages/components/MovementSection.tsx
 #: src/lego/pages/components/TestDrawer.tsx
 #: src/lego/pages/components/WeaponsSection.tsx
+#: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
 msgid "Reading games"
 msgstr "Ανάγνωση παιχνιδιών"
@@ -45055,6 +45056,7 @@ msgid "Reading map…"
 msgstr "Ανάγνωση χάρτη…"
 
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/packs/pages/components/ExportPackForm.tsx
 #: src/workshop/pages/components/PlayLocallyButton.tsx
 #, fuzzy
 msgid "Reading maps"
