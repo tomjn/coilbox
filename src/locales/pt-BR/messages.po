@@ -3088,6 +3088,7 @@ msgid "{elmos} elmos"
 msgstr "{elmos} elmos"
 
 #: src/lego/resizePackBlock.ts
+#: src/lego/resizeShape.ts
 #, fuzzy
 msgid "{elmos} elmos, {units} units"
 msgstr "{elmos} elmos, {units} unidades de grade"
@@ -58788,6 +58789,10 @@ msgstr "Esta planta é para {wanted}. Você tem {here}, que é o mesmo jogo em o
 #, fuzzy
 msgid "This blueprint is for {wanted}. Your games could not be read, so it has not been checked against them."
 msgstr "Esta planta é para {wanted}. Não foi possível ler seus jogos, então ela não foi conferida com eles."
+
+#: src/placement/BlueprintEditor.tsx
+msgid "This blueprint names no game, so its buildings are drawn as boxes."
+msgstr ""
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy

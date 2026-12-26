@@ -66,6 +66,24 @@ describe("MountPointList", () => {
     expect(screen.getByText("top: Cannon")).toBeTruthy();
   });
 
+  it("leaves the unit alone when the categories are left untouched", () => {
+    const onChange = vi.fn();
+    render(
+      <MountPointList
+        piece={hull}
+        project={project}
+        connectors={connectors}
+        onMark={vi.fn()}
+        onChange={onChange}
+        onRemove={vi.fn()}
+      />,
+    );
+    const field = screen.getByLabelText("Categories Turret takes");
+    fireEvent.focus(field);
+    fireEvent.blur(field);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("saves the categories typed, split on commas", () => {
     const onChange = vi.fn();
     render(
