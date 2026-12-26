@@ -43,3 +43,6 @@ crates/tauri-plugin-coilbox-compat/tests/fixtures/** -text
 # Hashed by a test, and packed into a zip that has to be the same bytes everywhere.
 src/mapconv/ownTiles/fixtures/** text eol=lf
 crates/tauri-plugin-coilbox-mapconv/fixtures/coilbox-temperate/tileset.json text eol=lf
+
+# Copies of licence texts, compared byte for byte with their sources.
+licences/texts/** text eol=lf

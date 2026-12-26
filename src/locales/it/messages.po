@@ -3088,6 +3088,7 @@ msgid "{elmos} elmos"
 msgstr "{elmos} elmo"
 
 #: src/lego/resizePackBlock.ts
+#: src/lego/resizeShape.ts
 #, fuzzy
 msgid "{elmos} elmos, {units} units"
 msgstr "{elmos} elmo, {units} unità di griglia"
@@ -58788,6 +58789,10 @@ msgstr "Questo schema è per {wanted}. Tu hai {here}, che è lo stesso gioco in 
 #, fuzzy
 msgid "This blueprint is for {wanted}. Your games could not be read, so it has not been checked against them."
 msgstr "Questo schema è per {wanted}. Impossibile leggere i tuoi giochi, quindi non è stato verificato con essi."
+
+#: src/placement/BlueprintEditor.tsx
+msgid "This blueprint names no game, so its buildings are drawn as boxes."
+msgstr ""
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
