@@ -1276,6 +1276,7 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
           optionTagSlots(
             Object.fromEntries(edits.map((e) => [e.tagKey, e.value])),
           ),
+          "reset",
         );
       }
     },
@@ -1327,7 +1328,7 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
         // one, leaving the room holding part of a preset (issue #2761). Route
         // through the same paced, confirmed run #1279 built for tweak slots
         // instead of a second copy of that mistake.
-        return presetDelivery.start(optionTagSlots(tags));
+        return presetDelivery.start(optionTagSlots(tags), "preset");
       }
     },
     [activeKey, battle, isFounder, clearErr, setErr, presetDelivery.start],

@@ -159,6 +159,7 @@ export function useRoomSplit() {
     },
     [setStored],
   );
+  const onUnchanged = useCallback(() => setDragging(null), []);
 
   return {
     columnRef: setColumn,
@@ -176,6 +177,7 @@ export function useRoomSplit() {
       content,
       controls: tableId,
       onChange,
+      onUnchanged,
     },
   };
 }
@@ -196,6 +198,8 @@ interface HandleProps {
    * the caller can keep a drag out of storage until it is done.
    */
   onChange: (height: number | null, final: boolean) => void;
+  /** A drag ended at the height it began on, so there is nothing to store. */
+  onUnchanged: () => void;
 }
 
 export function RoomSplitHandle({
@@ -205,12 +209,22 @@ export function RoomSplitHandle({
   content,
   controls,
   onChange,
+  onUnchanged,
 }: HandleProps) {
   const { t } = useLingui();
   // Where the pointer went down and how tall the table was then, so a drag
   // tracks the pointer instead of accumulating rounding from each move.
   const start = useRef<{ y: number; height: number } | null>(null);
   const latest = useRef(height);
+  // The height drawn can be shorter than the one stored, so a press that moves
+  // nothing must not store it.
+  const endDrag = () => {
+    if (!start.current) return;
+    const moved = latest.current !== start.current.height;
+    start.current = null;
+    if (moved) onChange(latest.current, true);
+    else onUnchanged();
+  };
 
   return (
     // The negative margins take back the two column gaps this item would
@@ -247,15 +261,10 @@ export function RoomSplitHandle({
         }}
         onPointerUp={(event) => {
           if (!start.current) return;
-          start.current = null;
           event.currentTarget.releasePointerCapture(event.pointerId);
-          onChange(latest.current, true);
+          endDrag();
         }}
-        onPointerCancel={() => {
-          if (!start.current) return;
-          start.current = null;
-          onChange(latest.current, true);
-        }}
+        onPointerCancel={endDrag}
         onDoubleClick={() => onChange(null, true)}
         onKeyDown={(event) => {
           const next = stepHeight(
