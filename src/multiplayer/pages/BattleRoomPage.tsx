@@ -837,6 +837,7 @@ function BattleRoomPage() {
                     me: room.me,
                     sides: room.sides,
                     ais: skirmishAis,
+                    serverAssignsSeat: room.serverAssignsSeat,
                   });
                   if (!draft) {
                     notify({
