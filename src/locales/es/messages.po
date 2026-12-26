@@ -18586,6 +18586,10 @@ msgstr "coilbox no pudo leer"
 msgid "Coilbox could not read {game}: {said}"
 msgstr "Coilbox no pudo leer {game}: {said}"
 
+#: src/lego/effectBitmaps.ts
+msgid "Coilbox could not read {list}, so those are drawn as a plain round sprite."
+msgstr ""
+
 #: src/hub/replaySend/messages.ts
 msgid "Coilbox could not read every build order in this replay, and the hub checks all of them."
 msgstr ""
