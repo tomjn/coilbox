@@ -448,6 +448,30 @@ function FieldViewBar({
   );
 }
 
+/**
+ * Scrolls to the field a link named and puts the cursor in it (issues #2653
+ * and #3118). It is drawn after the rows inside their tab, because a tab puts
+ * its content on the page one step after it is opened, too late for an effect
+ * of the page itself (issue #7146). It acts once for each `visit`, so that an
+ * edit somewhere else on the page does not bring the cursor back here.
+ */
+function LandOnField({ path, visit }: { path: string; visit: string }) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: following the same link again is a new visit to the same path
+  useEffect(() => {
+    const row = document.getElementById(`field-${path}`);
+    row?.scrollIntoView({ block: "center" });
+    // The value column (`data-field-value`, `UnitFieldRow.tsx`) rather than
+    // the row as a whole: the row also carries a help button ahead of the
+    // value in document order, and a bare "first control" search always
+    // landed there instead of the field the link named (issue #3176).
+    row
+      ?.querySelector<HTMLElement>("[data-field-value]")
+      ?.querySelector<HTMLElement>("input, textarea, select, button")
+      ?.focus();
+  }, [path, visit]);
+  return null;
+}
+
 export default function UnitPage() {
   const { t } = useLingui();
   const [params] = useSearchParams();
@@ -1256,31 +1280,12 @@ export default function UnitPage() {
     routeCloneThroughMutator(target.id, unitKey, on);
   };
 
-  // Scroll to the field a link named, once the row for it is on the page
-  // (issue #2653). `fields.shown` stands in for "the list has rendered
-  // this render": the row itself carries no ref this page holds, and its id
-  // is stable, so a plain `getElementById` after paint is enough rather than
-  // threading a ref through every row for a link that is followed once.
-  // Focusing the row's own control is the same link finishing the job (issue
-  // #3118): a link that only scrolled left the cursor wherever it already
-  // was, and the command palette's "land with the cursor in the field" is
-  // this same effect with a focus call added, not a second code path.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fields and weaponView retrigger this once the field list has actually rendered, not read in the body.
-  useEffect(() => {
-    if (!fieldKey) return;
-    const row = document.getElementById(
-      `field-${weaponView?.linked ?? fieldKey}`,
-    );
-    row?.scrollIntoView({ block: "center" });
-    // The value column (`data-field-value`, `UnitFieldRow.tsx`) rather than
-    // the row as a whole: the row also carries a help button ahead of the
-    // value in document order, and a bare "first control" search always
-    // landed there instead of the field the link named (issue #3176).
-    const valueCol = row?.querySelector<HTMLElement>("[data-field-value]");
-    valueCol
-      ?.querySelector<HTMLElement>("input, textarea, select, button")
-      ?.focus();
-  }, [fieldKey, fields, weaponView]);
+  // The row a link's field is drawn on, under the library weapon's own path
+  // where the slot fires one. A tab somebody opened by hand is not a link.
+  const landing =
+    fieldKey && tabParam === null ? (
+      <LandOnField path={weaponView?.linked ?? fieldKey} visit={location.key} />
+    ) : null;
 
   // Cmd+K (Ctrl+K elsewhere), only while a project is open (issue #3118).
   // Nothing else in coilbox binds it, so this is a plain window listener
@@ -2936,6 +2941,8 @@ export default function UnitPage() {
               weaponDefs={weaponDefs}
               library={library}
               equipped={equipped}
+              armorMoves={armorMoves}
+              relative={edits.relative}
               restrictTo={
                 activeCollectionId && collections[activeCollectionId]
                   ? collectionUnits(collections, activeCollectionId, {
@@ -3224,6 +3231,7 @@ export default function UnitPage() {
                         ),
                     }}
                   />
+                  {landing}
                 </TabsContent>
                 <TabsContent
                   value="explosions"
@@ -3360,6 +3368,7 @@ export default function UnitPage() {
                     onReset={resetField}
                     onToggleRelative={toggleRelative}
                   />
+                  {landing}
                 </TabsContent>
               </div>
             </Tabs>

@@ -101,6 +101,8 @@ function unitListProps(
     weaponDefs: {},
     library: {},
     equipped: {},
+    armorMoves: {},
+    relative: {},
     onSelect: () => {},
     ...over,
   };
@@ -485,6 +487,32 @@ describe("the faction and changed filters (issue #3109)", () => {
     expect(screen.getByText("1 unit")).toBeTruthy();
     expect(rowButtons()[0].textContent).toContain("unit001");
     expect(screen.getByTitle("2 changes").textContent).toBe("2");
+  });
+
+  it("lists a unit moved to another armour class, or whose change comes out at the game's number (issue #7129)", () => {
+    const follows = {
+      factor: 1.01,
+      offset: 0,
+      rounding: { kind: "integer" as const },
+      base: 20,
+    };
+    draw({
+      units: units(4),
+      armorMoves: { unit001: "heavy" },
+      // unit003's speed has a number of its own, so it is one change, not two.
+      relative: {
+        unit002: { health: follows },
+        unit003: { health: follows, speed: { ...follows, base: 200 } },
+      },
+      overrides: { unit003: { speed: 202 } },
+    });
+    fireEvent.change(screen.getByLabelText("Filter units by changes"), {
+      target: { value: "changed" },
+    });
+    expect(screen.getByText("3 units")).toBeTruthy();
+    expect(
+      rowButtons().map((b) => b.querySelector("[title*=change]")?.textContent),
+    ).toEqual(["1", "1", "2"]);
   });
 
   it("keeps the faction picker while a faction is picked (issue #6851)", () => {

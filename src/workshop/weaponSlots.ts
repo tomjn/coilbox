@@ -224,6 +224,19 @@ export function unitsMounting(
   return count;
 }
 
+/**
+ * What the field paths of a slot's definition start with. A shared one is
+ * under the name the engine gives it, since the unit has no table of its own
+ * to write into.
+ */
+function definitionPath(slot: WeaponSlot): string | undefined {
+  const { definition } = slot;
+  if (definition.kind === "missing") return undefined;
+  return definition.kind === "own"
+    ? definition.path
+    : `WeaponDefs.${definition.key}`;
+}
+
 /** The paths a slot or its definition owns, for counting what was changed. */
 export function slotPaths(slot: WeaponSlot): string[] {
   return slot.definition.kind === "own"
@@ -397,7 +410,7 @@ export interface WeaponSlotView {
    *  project equipped one (issue #2640). */
   library?: RenderedGroup;
   /** The library weapon's own path for the field a link named, which the link
-   *  spells as the unit's own definition does (issue #6794). */
+   *  spells as the definition it replaced does (issue #6794). */
   linked?: string;
   /** How many fields are drawn. */
   shown: number;
@@ -658,11 +671,9 @@ function definitionGroup(
   linkedField?: string,
 ): { group: RenderedGroup; relevant: number; all: number } | null {
   const definition = slot.definition;
-  if (definition.kind === "missing") return null;
+  const prefix = definitionPath(slot);
+  if (definition.kind === "missing" || prefix === undefined) return null;
   const own = definition.kind === "own";
-  // A shared definition is shown under the name the engine gives it, since the
-  // unit has no table of its own to write into.
-  const prefix = own ? definition.path : `WeaponDefs.${definition.key}`;
   const { sections, relevant, all } = definitionSections(
     definition.def,
     overrides[unitKey] ?? {},
@@ -774,9 +785,8 @@ export function weaponSlotView(
       note = t`What the weapon does. ${unitName} carries it as its own, out of the project's weapon library. A change here is a change to the library weapon, ${reach}.`;
     } else
       note = t`What the weapon does. ${unitName} carries it as its own, out of the project's weapon library. A change here is a change to the library weapon.`;
-    const { definition } = slot;
-    const [leaf] =
-      definition.kind === "own" ? leafUnder(linkedField, definition.path) : [];
+    const replaced = definitionPath(slot);
+    const [leaf] = replaced ? leafUnder(linkedField, replaced) : [];
     const library = libraryWeaponGroup(
       equipped.weapon,
       view,
@@ -891,7 +901,8 @@ export function supportOfPath(
 /**
  * Which slot a field path belongs to, for a link that names one (issue
  * #2653). A slot field matches on its own path, and a definition field on
- * the definition the slot carries.
+ * the definition the slot carries, or on the shared one it mounts. Several
+ * slots can mount one shared weapon, and the first of them answers.
  */
 export function slotOfPath(
   slots: WeaponSlot[],
@@ -899,6 +910,8 @@ export function slotOfPath(
 ): WeaponSlot | undefined {
   const lower = path.toLowerCase();
   return slots.find((slot) =>
-    slotPaths(slot).some((p) => lower.startsWith(`${p.toLowerCase()}.`)),
+    [slot.path, definitionPath(slot)].some(
+      (p) => p !== undefined && lower.startsWith(`${p.toLowerCase()}.`),
+    ),
   );
 }
