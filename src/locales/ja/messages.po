@@ -3087,6 +3087,7 @@ msgid "{elmos} elmos"
 msgstr "{elmos} elmo"
 
 #: src/lego/resizePackBlock.ts
+#: src/lego/resizeShape.ts
 #, fuzzy
 msgid "{elmos} elmos, {units} units"
 msgstr "{elmos} elmo、{units} 単位"
@@ -58758,6 +58759,10 @@ msgstr "この設計図は {wanted} 用です。手元にあるのは同じゲ�
 #, fuzzy
 msgid "This blueprint is for {wanted}. Your games could not be read, so it has not been checked against them."
 msgstr "この設計図は {wanted} 用です。ゲームを読み込めなかったため、照合していません。"
+
+#: src/placement/BlueprintEditor.tsx
+msgid "This blueprint names no game, so its buildings are drawn as boxes."
+msgstr ""
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
