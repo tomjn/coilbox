@@ -13853,7 +13853,7 @@ msgstr "Οποιεσδήποτε πλευρές"
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Any size"
-msgstr "Κάθε μέγεθος"
+msgstr "Όλα"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -26625,7 +26625,7 @@ msgstr "Πέφτει με τη βαρύτητα"
 #: src/content/engineSettingText.ts
 #, fuzzy
 msgid "Fast, skipping terrain"
-msgstr "Γρήγορες, χωρίς το έδαφος"
+msgstr "Γρήγορες, χωρίς έδαφος"
 
 #: src/content/replayMapView/timelineKeys.ts
 #, fuzzy
@@ -35110,7 +35110,7 @@ msgstr "Λείπουν ο χάρτης και το παιχνίδι"
 #: src/mapconv/index.ts
 #, fuzzy
 msgid "Map compiler"
-msgstr "Μεταγλωττιστής χαρτών"
+msgstr "Μεταγλωττιστής"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -40632,7 +40632,7 @@ msgstr "Δεν ελέγχθηκε, επειδή κάθε μάχη που φιλ�
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Not compiled yet"
-msgstr "Δεν έχει μεταγλωττιστεί ακόμη"
+msgstr "Χωρίς μεταγλώττιση"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -45816,7 +45816,7 @@ msgstr "Επαναφορά του {slotName}"
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "Put back the engine's keys"
-msgstr "Επαναφορά των πλήκτρων της μηχανής"
+msgstr "Επαναφορά πλήκτρων μηχανής"
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -45831,7 +45831,7 @@ msgstr "Επαναφορά της κατηγορίας του παιχνιδιο
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "Put back the game's keys"
-msgstr "Επαναφορά των πλήκτρων του παιχνιδιού"
+msgstr "Επαναφορά πλήκτρων παιχνιδιού"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
