@@ -1,3 +1,5 @@
+import { linkEnd } from "../linkEnd";
+
 /**
  * Splits a battle title into plain text and `http`/`https` links (issue
  * #3195). Hosts often paste a download or rules link straight into the
@@ -16,44 +18,6 @@ export interface TitlePart {
 
 const URL_RE = /https?:\/\/[^\s<>"']+/gi;
 
-/**
- * A URL run swallows trailing punctuation the regex has no way to know is
- * part of the surrounding sentence rather than the link, e.g. the closing
- * `)` in `(https://tinyurl.com/MCLpackage)`. Strip trailing punctuation, but
- * only a bracket that is not balanced by one earlier in the same match, so a
- * URL that genuinely ends in `)` (because it opened one) keeps it.
- */
-function trimTrailingPunctuation(url: string): {
-  url: string;
-  trailing: string;
-} {
-  const closers: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
-  let trailing = "";
-  let rest = url;
-  for (;;) {
-    const last = rest[rest.length - 1];
-    if (!last) break;
-    const opener = closers[last];
-    if (opener) {
-      const opens = rest.split(opener).length - 1;
-      const closes = rest.split(last).length - 1;
-      if (closes > opens) {
-        trailing = last + trailing;
-        rest = rest.slice(0, -1);
-        continue;
-      }
-      break;
-    }
-    if (".,!?;:'\"".includes(last)) {
-      trailing = last + trailing;
-      rest = rest.slice(0, -1);
-      continue;
-    }
-    break;
-  }
-  return { url: rest, trailing };
-}
-
 /** Split `text` into an alternating run of plain text and linkable URLs. */
 export function linkifyTitle(text: string): TitlePart[] {
   const parts: TitlePart[] = [];
@@ -63,7 +27,9 @@ export function linkifyTitle(text: string): TitlePart[] {
     if (index > lastIndex) {
       parts.push({ text: text.slice(lastIndex, index) });
     }
-    const { url, trailing } = trimTrailingPunctuation(match[0]);
+    const end = linkEnd(match[0]);
+    const url = match[0].slice(0, end);
+    const trailing = match[0].slice(end);
     if (url) {
       parts.push({ text: url, url });
     }

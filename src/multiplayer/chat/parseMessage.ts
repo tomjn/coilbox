@@ -1,3 +1,4 @@
+import { linkEnd } from "../linkEnd";
 import { ircRuns } from "./ircFormatting";
 
 export type Inline =
@@ -170,28 +171,39 @@ function parseInline(text: string): Inline[] {
   return out;
 }
 
+/** Where a link sits in the text it was found in. */
+interface LinkSpan {
+  start: number;
+  end: number;
+}
+
 /**
- * Extract bare http(s) URLs and `coilbox://` deep links, remaining runs handed
- * to bold/italic parsing. `coilbox://` is allowed so a shared deep link (issue
- * #388) renders as a clickable link in chat, the same as any web link. Clicking
- * it dispatches through the app's confirm-before-act deep-link handler.
+ * Find bare http(s) URLs and `coilbox://` deep links. `coilbox://` is allowed
+ * so a shared deep link (issue #388) renders as a clickable link in chat, the
+ * same as any web link. Clicking it dispatches through the app's
+ * confirm-before-act deep-link handler.
+ *
+ * A link may itself hold `*`, `_` or `~`, so a run of them at its end is left
+ * out only when it closes the last run before the link (issue #6760).
  */
-function parseUrls(text: string): Inline[] {
-  const out: Inline[] = [];
+function findLinks(text: string): LinkSpan[] {
+  const links: LinkSpan[] = [];
+  /** By marker character, the run still waiting to be closed. */
+  const open = new Map<string, string>();
+  const closes = (run: string) => {
+    if (open.get(run[0]) !== run) return false;
+    open.delete(run[0]);
+    return true;
+  };
   let last = 0;
   for (const m of text.matchAll(/(?:https?|coilbox):\/\/\S+/g)) {
-    if (m.index > last) out.push(...parseEmphasis(text.slice(last, m.index)));
-    const url = m[0];
-    const trail = /[.,!?)\]}:;]+$/.exec(url);
-    out.push({
-      type: "url",
-      value: trail ? url.slice(0, -trail[0].length) : url,
-    });
-    if (trail) out.push({ type: "text", value: trail[0] });
+    for (const [run] of text.slice(last, m.index).matchAll(/\*+|_+|~+/g)) {
+      if (!closes(run)) open.set(run[0], run);
+    }
+    links.push({ start: m.index, end: m.index + linkEnd(m[0], closes) });
     last = m.index + m[0].length;
   }
-  if (last < text.length) out.push(...parseEmphasis(text.slice(last)));
-  return out;
+  return links;
 }
 
 /**
@@ -208,39 +220,68 @@ function parseUrls(text: string): Inline[] {
  * and `~~x~~` tried as `~` matches an empty span. Named groups because eight
  * alternatives is well past renumbering by hand.
  */
-function parseEmphasis(text: string): Inline[] {
-  const out: Inline[] = [];
-  const re =
-    /\*\*\*(?<bothStar>[^*]+)\*\*\*|___(?<bothBar>[^_]+)___|\*\*(?<boldStar>[^*]+)\*\*|__(?<boldBar>[^_]+)__|~~(?<strikeLong>[^~]+)~~|~(?<strike>[^~]+)~|\*(?<italicStar>[^*]+)\*|_(?<italicBar>[^_]+)_/g;
-  let last = 0;
-  for (const m of text.matchAll(re)) {
-    if (m.index > last) out.push(...parseMentions(text.slice(last, m.index)));
-    const g = m.groups ?? {};
-    const both = g.bothStar ?? g.bothBar;
-    const bold = g.boldStar ?? g.boldBar;
-    const strike = g.strikeLong ?? g.strike;
+const EMPHASIS =
+  /\*\*\*(?<bothStar>[^*]+)\*\*\*|___(?<bothBar>[^_]+)___|\*\*(?<boldStar>[^*]+)\*\*|__(?<boldBar>[^_]+)__|~~(?<strikeLong>[^~]+)~~|~(?<strike>[^~]+)~|\*(?<italicStar>[^*]+)\*|_(?<italicBar>[^_]+)_/g;
 
-    if (both !== undefined) {
-      // Both at once, as one inside the other - no token of its own, so the
-      // renderer needs nothing new to show it.
-      out.push({
-        type: "bold",
-        children: [{ type: "italic", children: parseEmphasis(both) }],
-      });
-    } else if (bold !== undefined) {
-      out.push({ type: "bold", children: parseEmphasis(bold) });
-    } else if (strike !== undefined) {
-      out.push({ type: "strike", children: parseEmphasis(strike) });
-    } else {
-      out.push({
-        type: "italic",
-        children: parseEmphasis(g.italicStar ?? g.italicBar),
-      });
-    }
-    last = m.index + m[0].length;
+/** Links, and the emphasis in and around them. */
+function parseUrls(text: string): Inline[] {
+  const links = findLinks(text);
+  // The same text with every link blanked to a letter, so a marker inside an
+  // address never pairs with one outside it. Offsets stay the same.
+  let masked = "";
+  for (const { start, end } of links) {
+    masked += text.slice(masked.length, start) + "x".repeat(end - start);
   }
-  if (last < text.length) out.push(...parseMentions(text.slice(last)));
-  return out;
+  masked += text.slice(masked.length);
+
+  let next = 0;
+  /** Links and mentions, called left to right over the text. */
+  const parseLeaves = (from: number, to: number): Inline[] => {
+    const out: Inline[] = [];
+    let last = from;
+    for (; next < links.length && links[next].start < to; next++) {
+      const { start, end } = links[next];
+      if (start > last) out.push(...parseMentions(text.slice(last, start)));
+      out.push({ type: "url", value: text.slice(start, end) });
+      last = end;
+    }
+    if (last < to) out.push(...parseMentions(text.slice(last, to)));
+    return out;
+  };
+
+  const parseEmphasis = (from: number, to: number): Inline[] => {
+    const out: Inline[] = [];
+    let last = from;
+    for (const m of masked.slice(from, to).matchAll(EMPHASIS)) {
+      const start = from + m.index;
+      const end = start + m[0].length;
+      if (start > last) out.push(...parseLeaves(last, start));
+      const g = m.groups ?? {};
+      const both = g.bothStar ?? g.bothBar;
+      const bold = g.boldStar ?? g.boldBar;
+      const strike = g.strikeLong ?? g.strike;
+      const inner = both ?? bold ?? strike ?? g.italicStar ?? g.italicBar;
+      const marker = (m[0].length - inner.length) / 2;
+      const children = parseEmphasis(start + marker, end - marker);
+
+      if (both !== undefined) {
+        // Both at once, as one inside the other - no token of its own, so the
+        // renderer needs nothing new to show it.
+        out.push({ type: "bold", children: [{ type: "italic", children }] });
+      } else if (bold !== undefined) {
+        out.push({ type: "bold", children });
+      } else if (strike !== undefined) {
+        out.push({ type: "strike", children });
+      } else {
+        out.push({ type: "italic", children });
+      }
+      last = end;
+    }
+    if (last < to) out.push(...parseLeaves(last, to));
+    return out;
+  };
+
+  return parseEmphasis(0, text.length);
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepMentionsOf, parseMessage } from "./parseMessage";
+import { type Inline, keepMentionsOf, parseMessage } from "./parseMessage";
 
 describe("parseMessage", () => {
   it("returns a single text token for plain text", () => {
@@ -272,6 +272,130 @@ describe("parseMessage", () => {
       { type: "text", value: " " },
       { type: "italic", children: [{ type: "text", value: "i" }] },
     ]);
+  });
+});
+
+describe("parseMessage links", () => {
+  const text = (value: string) => ({ type: "text", value });
+  const url = (value: string) => ({ type: "url", value });
+
+  it.each([
+    ["**", "bold"],
+    ["__", "bold"],
+    ["*", "italic"],
+    ["_", "italic"],
+    ["~~", "strike"],
+    ["~", "strike"],
+  ])("formats a link wrapped in %s and keeps its address", (marker, type) => {
+    expect(parseMessage(`${marker}https://a.com/x${marker}`)).toEqual([
+      { type, children: [url("https://a.com/x")] },
+    ]);
+  });
+
+  it("keeps the address through nested markers and punctuation", () => {
+    expect(parseMessage("(**_https://a.com/x_**).")).toEqual([
+      text("("),
+      {
+        type: "bold",
+        children: [{ type: "italic", children: [url("https://a.com/x")] }],
+      },
+      text(")."),
+    ]);
+  });
+
+  it("formats a run of text with links inside it", () => {
+    expect(
+      parseMessage("**see https://a.com/x and https://b.com/y now**"),
+    ).toEqual([
+      {
+        type: "bold",
+        children: [
+          text("see "),
+          url("https://a.com/x"),
+          text(" and "),
+          url("https://b.com/y"),
+          text(" now"),
+        ],
+      },
+    ]);
+  });
+
+  it("keeps markers that belong to the address", () => {
+    for (const link of [
+      "https://a.com/b_c_d",
+      "https://a.com/b_c_",
+      "https://a.com/*x*",
+      "https://a.com/~bob~",
+    ]) {
+      expect(parseMessage(link)).toEqual([url(link)]);
+    }
+    expect(parseMessage("_https://a.com/b_c_d_")).toEqual([
+      { type: "italic", children: [url("https://a.com/b_c_d")] },
+    ]);
+    // The pair before the link is already closed, so nothing is left to close.
+    expect(parseMessage("*a* https://a.com/x*")).toEqual([
+      { type: "italic", children: [text("a")] },
+      text(" "),
+      url("https://a.com/x*"),
+    ]);
+  });
+
+  it("keeps a closing bracket that is balanced inside the URL", () => {
+    const wiki = "https://en.wikipedia.org/wiki/Spring_(game)";
+    expect(parseMessage(wiki)).toEqual([url(wiki)]);
+    expect(parseMessage(`(${wiki})`)).toEqual([
+      text("("),
+      url(wiki),
+      text(")"),
+    ]);
+    expect(parseMessage("https://a.b/c[1]")).toEqual([url("https://a.b/c[1]")]);
+  });
+
+  it("drops a bracket that closes the text around the URL", () => {
+    expect(parseMessage("(see https://a.b/c)")).toEqual([
+      text("(see "),
+      url("https://a.b/c"),
+      text(")"),
+    ]);
+  });
+
+  it("links nothing but http, https and coilbox addresses", () => {
+    for (const s of [
+      "javascript:alert(1)",
+      "file:///etc/passwd",
+      "data:text/html,<b>x</b>",
+      "<a href=x>y</a>",
+    ]) {
+      expect(parseMessage(s)).toEqual([text(s)]);
+    }
+  });
+
+  it("reads right to left text around a link", () => {
+    expect(parseMessage("**ראה https://a.com/x עכשיו**")).toEqual([
+      {
+        type: "bold",
+        children: [text("ראה "), url("https://a.com/x"), text(" עכשיו")],
+      },
+    ]);
+  });
+
+  it("reads a very long message without losing any of it", () => {
+    const flat = (nodes: Inline[]): string =>
+      nodes
+        .map((n) =>
+          "children" in n ? flat(n.children) : "value" in n ? n.value : "",
+        )
+        .join("");
+    const n = 20_000;
+    for (const long of [
+      `https://a.com/${")".repeat(n)}x`,
+      `https://a.com/${"(".repeat(n)}${")".repeat(n)}`,
+      `https://a.com/${".".repeat(n)}x`,
+      "https://a.com/x ".repeat(n),
+      "x".repeat(n * 10),
+    ]) {
+      expect(flat(parseMessage(long))).toBe(long);
+    }
   });
 });
 
