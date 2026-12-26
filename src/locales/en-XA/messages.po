@@ -36903,12 +36903,20 @@ msgstr ""
 msgid "Put back {slotName}"
 msgstr ""
 
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the engine's keys"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "Put back the game's"
 msgstr ""
 
 #: src/workshop/compatibility.ts
 msgid "Put back the game's class"
+msgstr ""
+
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the game's keys"
 msgstr ""
 
 #: src/workshop/compatibility.ts

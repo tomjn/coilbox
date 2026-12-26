@@ -44246,6 +44246,10 @@ msgstr "恢复 {explosionName}"
 msgid "Put back {slotName}"
 msgstr "恢复 {slotName}"
 
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the engine's keys"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Put back the game's"
@@ -44255,6 +44259,10 @@ msgstr "恢复游戏的设置"
 #, fuzzy
 msgid "Put back the game's class"
 msgstr "恢复游戏的类型"
+
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the game's keys"
+msgstr ""
 
 #: src/workshop/compatibility.ts
 #, fuzzy

@@ -44264,6 +44264,10 @@ msgstr "Restaurar {explosionName}"
 msgid "Put back {slotName}"
 msgstr "Restaurar {slotName}"
 
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the engine's keys"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Put back the game's"
@@ -44273,6 +44277,10 @@ msgstr "Restaurar a do jogo"
 #, fuzzy
 msgid "Put back the game's class"
 msgstr "Restaurar a classe do jogo"
+
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the game's keys"
+msgstr ""
 
 #: src/workshop/compatibility.ts
 #, fuzzy

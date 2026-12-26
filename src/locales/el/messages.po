@@ -44264,6 +44264,10 @@ msgstr "Επαναφορά του {explosionName}"
 msgid "Put back {slotName}"
 msgstr "Επαναφορά του {slotName}"
 
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the engine's keys"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "Put back the game's"
@@ -44273,6 +44277,10 @@ msgstr "Επαναφορά του αρχικού του παιχνιδιού"
 #, fuzzy
 msgid "Put back the game's class"
 msgstr "Επαναφορά της κατηγορίας του παιχνιδιού"
+
+#: src/content/pages/KeybindsSection.tsx
+msgid "Put back the game's keys"
+msgstr ""
 
 #: src/workshop/compatibility.ts
 #, fuzzy
