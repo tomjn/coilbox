@@ -4,7 +4,8 @@ import { Label } from "@/components/ui/label";
 
 /**
  * One setting in a settings list: its name, an optional one-line description,
- * an optional help button, and the control on the right. Rows go in a
+ * an optional help button, and the control on the right, or below the name in a
+ * row too narrow for both. Rows go in a
  * `<SettingList>` so they share one border and divider, as the Engines page's
  * lists do.
  *
@@ -33,8 +34,8 @@ export function SettingRow({
   children: ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-4 px-4 py-3">
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+      <div className="min-w-0 grow basis-40">
         <div className="flex items-center gap-1">
           {id ? (
             <Label htmlFor={id} className="cursor-pointer text-sm font-medium">
@@ -65,7 +66,7 @@ export function SettingRow({
           </p>
         )}
       </div>
-      <div className="flex shrink-0 items-center">{children}</div>
+      <div className="flex max-w-full shrink-0 items-center">{children}</div>
     </li>
   );
 }
