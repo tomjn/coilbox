@@ -6931,6 +6931,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# τμήμα δεν έχει γονικό, αλλά ένα μοντέλο έχει μία ρίζα.} other {# τμήματα δεν έχουν γονικό, αλλά ένα μοντέλο έχει μία ρίζα.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -22026,7 +22030,7 @@ msgstr "Ορισμοί αυτού του σχήματος"
 msgid "degrees"
 msgstr "μοίρες"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "μοίρες, για τον επόμενο επανυπολογισμό"
@@ -51680,7 +51684,7 @@ msgstr "Ρυθμός ενημέρωσης ίχνους καπνού"
 msgid "Smooth"
 msgstr "Εξομάλυνση"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Γωνία εξομάλυνσης"
@@ -51948,6 +51952,10 @@ msgstr "νότια άκρη"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -58243,6 +58251,10 @@ msgstr "Ο συνήθης λόγος που μια αναπαραγωγή δεν
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "η τιμή που ορίσατε για {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy

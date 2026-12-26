@@ -146,6 +146,32 @@ describe("rebinding a shortcut", () => {
     expect(screen.getAllByText("Fixed").length).toBe(2);
   });
 
+  it("refuses a reset onto a key another shortcut now uses (#6829)", () => {
+    render(<ShortcutSheet open onOpenChange={() => {}} />);
+    startChanging("Rotate the selection");
+    fireEvent.keyDown(document.body, { key: "x" });
+    startChanging("Move the selection");
+    fireEvent.keyDown(document.body, { key: "r" });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reset Rotate the selection" }),
+    );
+    expect(getShortcutOverrides().rotate?.key).toBe("x");
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("R is already used to: Move the selection");
+    expect(alert.closest("li")?.textContent).toContain("Rotate the selection");
+
+    // With R free again the same reset goes through, and the reason goes.
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reset Move the selection" }),
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reset Rotate the selection" }),
+    );
+    expect(getShortcutOverrides()).toEqual({});
+  });
+
   it("resets one shortcut, then all of them", () => {
     render(<ShortcutSheet open onOpenChange={() => {}} />);
     startChanging("Move the selection");

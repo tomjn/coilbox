@@ -6931,6 +6931,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# parte não tem pai, mas um modelo tem uma única raiz.} other {# partes não têm pai, mas um modelo tem uma única raiz.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -22026,7 +22030,7 @@ msgstr "Definições com este formato"
 msgid "degrees"
 msgstr "graus"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "graus, para o próximo recálculo"
@@ -51680,7 +51684,7 @@ msgstr "Taxa de atualização do rastro de fumaça"
 msgid "Smooth"
 msgstr "Suavizar"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Ângulo de suavização"
@@ -51948,6 +51952,10 @@ msgstr "borda sul"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -58243,6 +58251,10 @@ msgstr "O motivo comum para uma reprodução não corresponder é que o jogo ou 
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "o valor que você definiu para {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy

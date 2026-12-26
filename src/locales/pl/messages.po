@@ -6930,6 +6930,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# element nie ma rodzica, a model ma jeden korzeń.} few {# elementy nie mają rodzica, a model ma jeden korzeń.} many {# elementów nie ma rodzica, a model ma jeden korzeń.} other {# elementu nie ma rodzica, a model ma jeden korzeń.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -22022,7 +22026,7 @@ msgstr "Definicje tego kształtu"
 msgid "degrees"
 msgstr "stopni"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "stopnie, dla następnego przeliczenia"
@@ -51652,7 +51656,7 @@ msgstr "Częstotliwość odświeżania smugi dymu"
 msgid "Smooth"
 msgstr "Wygładź"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Kąt wygładzania"
@@ -51919,6 +51923,10 @@ msgstr "południowa krawędź"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -58213,6 +58221,10 @@ msgstr "Zwykle odtwarzanie się nie zgadza, ponieważ zainstalowana gra lub siln
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "wartość ustawiona dla {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy

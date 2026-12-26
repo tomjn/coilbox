@@ -6930,6 +6930,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# елемент не має батьківського, але модель має один корінь.} few {# елементи не мають батьківського, але модель має один корінь.} many {# елементів не мають батьківського, але модель має один корінь.} other {# елемента не мають батьківського, але модель має один корінь.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -22022,7 +22026,7 @@ msgstr "Визначення цієї форми"
 msgid "degrees"
 msgstr "градуси"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "градусів, для наступного перерахунку"
@@ -51652,7 +51656,7 @@ msgstr "Частота оновлення димового сліду"
 msgid "Smooth"
 msgstr "Згладити"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Кут згладжування"
@@ -51919,6 +51923,10 @@ msgstr "південний край"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -58213,6 +58221,10 @@ msgstr "Зазвичай відтворення не збігається, бо 
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "значення, задане вами для {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy

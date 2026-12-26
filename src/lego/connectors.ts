@@ -636,7 +636,8 @@ export function editJoined(
           ? t`Detached: turned off its face.`
           : t`Detached: moved and turned off its face.`,
   });
-  if (!parent) return freed("moved");
+  const typed = moved && turned ? "both" : turned ? "turned" : "moved";
+  if (!parent) return freed(typed);
 
   const turnedProject = withPiece(next);
   const twist = turned
@@ -665,7 +666,7 @@ export function editJoined(
       change.position,
       0,
     );
-    if (!slid) return freed("moved");
+    if (!slid) return freed(typed);
     offset = slid.offset.map((n) => (Math.abs(n) > NONE ? n : 0)) as [
       number,
       number,
@@ -679,7 +680,7 @@ export function editJoined(
     joinWith(),
     parentScaleOf(project, parent.id),
   );
-  if (!placed) return freed("moved");
+  if (!placed) return freed(typed);
   const turnOk =
     !turned ||
     (change.rotation !== undefined &&

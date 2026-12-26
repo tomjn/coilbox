@@ -5765,6 +5765,10 @@ msgstr "{rootCount, plural, one {# content folder, {portableRoots} portable} oth
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "{rowCap} of {total}. Search to narrow it."
 msgstr "{rowCap} of {total}. Search to narrow it."
@@ -18348,7 +18352,7 @@ msgstr "Defs this shape"
 msgid "degrees"
 msgstr "degrees"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "degrees, for the next recalculation"
 msgstr "degrees, for the next recalculation"
 
@@ -43091,7 +43095,7 @@ msgstr "Smoke trail update rate"
 msgid "Smooth"
 msgstr "Smooth"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "Smoothing angle"
 msgstr "Smoothing angle"
 
@@ -43315,6 +43319,10 @@ msgstr "south edge"
 #: src/mapconv/symmetryText.ts
 msgid "South west"
 msgstr "South west"
+
+#: src/lego/shortcuts.ts
+msgid "Space"
+msgstr "Space"
 
 #: src/content/unitFieldNotes.ts
 msgid "Space separated category names this unit refuses to pursue."
@@ -48631,6 +48639,10 @@ msgstr "The usual reason a playback does not match is that the installed game or
 #: src/workshop/compatibility.ts
 msgid "the value you set for {path}"
 msgstr "the value you set for {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr "The viewport's handles are on the unit's volume."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 msgid "The volume above is still worth getting right."

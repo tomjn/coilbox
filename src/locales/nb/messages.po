@@ -6931,6 +6931,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# del har ingen forelder, men en modell har én rot.} other {# deler har ingen forelder, men en modell har én rot.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -22026,7 +22030,7 @@ msgstr "Definisjoner med denne formen"
 msgid "degrees"
 msgstr "grader"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "grader, for neste omberegning"
@@ -51680,7 +51684,7 @@ msgstr "Oppdateringstakt for røykspor"
 msgid "Smooth"
 msgstr "Jevn ut"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Utjevningsvinkel"
@@ -51948,6 +51952,10 @@ msgstr "sørlig kant"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -58243,6 +58251,10 @@ msgstr "Den vanlige grunnen til at en avspilling ikke samsvarer, er at det insta
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "verdien du satte for {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
