@@ -147,6 +147,16 @@ describe("overrides win over the game's own def", () => {
       true,
     );
   });
+
+  it("reads an override saved under the game's own spelling", () => {
+    const edited = ctx({
+      def: { maxdamage: 3000, buildcostmetal: 100 },
+      overrides: { maxdamage: 5000, buildcostmetal: 200 },
+    });
+    expect(matches("hp > 4000", edited)).toBe(true);
+    expect(matches("hp < 4000", edited)).toBe(false);
+    expect(matches("metal = 200", edited)).toBe(true);
+  });
 });
 
 describe("string fields", () => {
