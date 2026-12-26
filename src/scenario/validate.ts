@@ -1103,6 +1103,7 @@ export async function validateCompiledMission(
   scenarioId: string,
   map?: MapExtent,
   units?: { name: string }[],
+  features?: { name: string }[],
 ): Promise<MissionIssue[]> {
   const path = missionPath(scenarioId);
   let mission: unknown;
@@ -1112,7 +1113,7 @@ export async function validateCompiledMission(
     const message = describeError(err);
     return [{ path, message }];
   }
-  return validateMission(mission, map, units);
+  return validateMission(mission, map, units, features);
 }
 
 /**
@@ -1128,6 +1129,7 @@ export async function validateCompiledMissionText(
   missionLua: string,
   map?: MapExtent,
   units?: { name: string }[],
+  features?: { name: string }[],
 ): Promise<MissionIssue[]> {
   let mission: unknown;
   try {
@@ -1136,5 +1138,5 @@ export async function validateCompiledMissionText(
     const message = describeError(err);
     return [{ path: "mission.lua", message }];
   }
-  return validateMission(mission, map, units);
+  return validateMission(mission, map, units, features);
 }
