@@ -113,7 +113,7 @@ describe("what ships in coilbox has a licence entry", () => {
       /Source: RecoilEngine|scripts\/build-engine-/.test(head),
     );
     expect(fromEngine.map(({ path }) => path).sort()).toEqual(
-      [...engine.files].sort(),
+      engine.files.filter((f) => !engine.handWritten.includes(f)).sort(),
     );
     for (const { path, head } of fromEngine) {
       const [version] = head.match(/\b20\d\d\.\d\d\.\d\d\b/);

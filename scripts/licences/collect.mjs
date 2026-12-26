@@ -301,13 +301,15 @@ export class Collector {
   /** Entries that are wholly by hand, with the libraries inside a program after
    * the program itself. */
   listed(entries, usedBy) {
-    return entries.flatMap(({ files, crate, npm, parts, texts, ...fields }) => [
-      this.#entry(
-        { ...fields, usedBy },
-        texts.map((id) => this.stored(id)),
-      ),
-      ...this.listed(parts ?? [], fields.name),
-    ]);
+    return entries.flatMap(
+      ({ files, handWritten, crate, npm, parts, texts, ...fields }) => [
+        this.#entry(
+          { ...fields, usedBy },
+          texts.map((id) => this.stored(id)),
+        ),
+        ...this.listed(parts ?? [], fields.name),
+      ],
+    );
   }
 
   /** Rules for a package version that is gone, which would hide a new version
