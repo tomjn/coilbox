@@ -8223,8 +8223,8 @@ msgstr "{unitName} ha solo uno script compilato."
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "{unitName} is {reason}"
-msgstr "{unitName} è {reason}"
+msgid "{unitName} is locked by {names}"
+msgstr "{unitName} è bloccato da {names}"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -12077,6 +12077,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -33205,6 +33206,7 @@ msgstr "bloccare la stanza"
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -33215,10 +33217,20 @@ msgstr "bloccare la stanza"
 msgid "Locked"
 msgstr "Bloccato"
 
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked by {names}"
+msgstr "Bloccato da {names}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locked until a campaign grants it"
 msgstr "Bloccato finché una campagna non lo concede"
+
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked, and by {names}"
+msgstr "Bloccato, anche da {names}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -46359,6 +46371,7 @@ msgid "Remove word"
 msgstr "Rimuovi parola"
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 #, fuzzy
 msgid "removed"
 msgstr "rimosso"
@@ -53429,6 +53442,7 @@ msgstr "Ruotati insieme: {total}. Né un gruppo né un punto di percorso hanno u
 msgid "Symbols"
 msgstr "Simboli"
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -63888,6 +63902,11 @@ msgstr "Sentiero di guerra"
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
 msgstr ""
+
+#: src/lego/loadoutFamily.ts
+#, fuzzy
+msgid "was {was}"
+msgstr "era {was}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

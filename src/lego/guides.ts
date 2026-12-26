@@ -21,6 +21,7 @@
  * Alt turns all three off.
  */
 
+import { t } from "@lingui/core/macro";
 import * as THREE from "three";
 
 import {
@@ -109,7 +110,7 @@ export const SYMMETRY_GUIDE_ID = "symmetry";
 /** The plane x = 0 in the root's frame, which symmetry mode mirrors across. */
 export function symmetryPlane(project: LegoProject): GuidePlane {
   return placePlanes(project, [
-    { id: SYMMETRY_GUIDE_ID, name: "Symmetry", axis: "x", offset: 0 },
+    { id: SYMMETRY_GUIDE_ID, name: t`Symmetry`, axis: "x", offset: 0 },
   ])[0];
 }
 

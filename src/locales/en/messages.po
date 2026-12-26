@@ -6811,8 +6811,8 @@ msgid "{unitName} has only a compiled script."
 msgstr "{unitName} has only a compiled script."
 
 #: src/lego/pages/components/LoadoutPicker.tsx
-msgid "{unitName} is {reason}"
-msgstr "{unitName} is {reason}"
+msgid "{unitName} is locked by {names}"
+msgstr "{unitName} is locked by {names}"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 msgid "{unitName} is standing to the left of the plates at the size the engine draws it."
@@ -10051,6 +10051,7 @@ msgstr "Add your own"
 msgid "Add your own feature"
 msgstr "Add your own feature"
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 msgid "added"
@@ -27674,6 +27675,7 @@ msgstr "lock the room"
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -27683,9 +27685,17 @@ msgstr "lock the room"
 msgid "Locked"
 msgstr "Locked"
 
+#: src/lego/locks.ts
+msgid "Locked by {names}"
+msgstr "Locked by {names}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 msgid "Locked until a campaign grants it"
 msgstr "Locked until a campaign grants it"
+
+#: src/lego/locks.ts
+msgid "Locked, and by {names}"
+msgstr "Locked, and by {names}"
 
 #: src/lego/pages/components/PieceTree.tsx
 msgid "Locked, so a reroll keeps it"
@@ -38653,6 +38663,7 @@ msgid "Remove word"
 msgstr "Remove word"
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 msgid "removed"
 msgstr "removed"
 
@@ -44558,6 +44569,7 @@ msgstr "Swung {total} round together. Neither a group nor a path point has a fac
 msgid "Symbols"
 msgstr "Symbols"
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -53348,6 +53360,10 @@ msgstr "Warpath run"
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
 msgstr "Warpath start"
+
+#: src/lego/loadoutFamily.ts
+msgid "was {was}"
+msgstr "was {was}"
 
 #: src/content/pages/components/MapRecords.tsx
 msgid "was around {x}, {z}"

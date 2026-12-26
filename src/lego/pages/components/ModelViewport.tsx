@@ -132,7 +132,7 @@ import {
   applySnap,
   clearAnchors,
   forceUniformScale,
-  PLACE_CONNECTOR_HINT,
+  placeConnectorHint,
   showSeat,
   showTargetAnchors,
 } from "./anchorsAndSnapping";
@@ -2138,7 +2138,7 @@ export function ModelViewport({
         ? t`Click the model to put a ${axisName} line there. Escape to stop`
         : t`Click the model to put a ${axisName} plane there. Escape to stop`;
     }
-    if (placingAnchor) return PLACE_CONNECTOR_HINT;
+    if (placingAnchor) return placeConnectorHint();
     if (placingPart) {
       const faceKey = shortcutLabel("place-face");
       const twistKey = shortcutLabel("place-twist");

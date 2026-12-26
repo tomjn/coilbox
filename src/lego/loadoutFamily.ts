@@ -131,10 +131,10 @@ export function loadoutFamily(
             const was = before[i] < 0 ? cell : cells[before[i]];
             if (cell === was) return null;
             return was === null
-              ? "added"
+              ? t`added`
               : cell === null
-                ? "removed"
-                : `was ${was}`;
+                ? t`removed`
+                : t`was ${was}`;
           }),
         }
       : {};

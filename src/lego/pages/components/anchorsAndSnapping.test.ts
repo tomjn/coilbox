@@ -1,10 +1,12 @@
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { GuideLine, GuidePlane } from "../../guides";
 import { type LegoPiece, type LegoProject, newProject } from "../../model";
 import type { LegoPartInfo, LoadedPack } from "../../pack";
-import { applySnap, PLACE_CONNECTOR_HINT } from "./anchorsAndSnapping";
+import { applySnap, placeConnectorHint } from "./anchorsAndSnapping";
 import type { SceneState } from "./sceneState";
 
 type Vec3 = [number, number, number];
@@ -369,10 +371,23 @@ describe("applySnap on a joined piece", () => {
   });
 });
 
-describe("PLACE_CONNECTOR_HINT", () => {
+describe("placeConnectorHint", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
   it("calls what is being put on the model a connector", () => {
-    expect(PLACE_CONNECTOR_HINT).toBe(
+    expect(placeConnectorHint()).toBe(
       "Click the model to put a connector there. Escape to stop",
     );
+  });
+
+  it("follows the chosen language", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: {
+        [msg`Click the model to put a connector there. Escape to stop`.id]:
+          "Verbinder setzen",
+      },
+    });
+    expect(placeConnectorHint()).toBe("Verbinder setzen");
   });
 });

@@ -8222,8 +8222,8 @@ msgstr "{unitName} 只有编译后的脚本。"
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "{unitName} is {reason}"
-msgstr "{unitName} {reason}"
+msgid "{unitName} is locked by {names}"
+msgstr "{unitName} 被 {names} 锁定"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -12076,6 +12076,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -33195,6 +33196,7 @@ msgstr "锁定房间"
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -33205,10 +33207,20 @@ msgstr "锁定房间"
 msgid "Locked"
 msgstr "已锁定"
 
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked by {names}"
+msgstr "被 {names} 锁定"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locked until a campaign grants it"
 msgstr "在战役授予之前保持锁定"
+
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked, and by {names}"
+msgstr "已锁定，同时被 {names} 锁定"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -46340,6 +46352,7 @@ msgid "Remove word"
 msgstr "移除词"
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 #, fuzzy
 msgid "removed"
 msgstr "已移除"
@@ -53399,6 +53412,7 @@ msgstr "已将 {total} 作为整体转动。组和路径点都没有可转动的
 msgid "Symbols"
 msgstr "符号"
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -63857,6 +63871,11 @@ msgstr "征途对局"
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
 msgstr ""
+
+#: src/lego/loadoutFamily.ts
+#, fuzzy
+msgid "was {was}"
+msgstr "原为 {was}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

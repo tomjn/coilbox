@@ -38,8 +38,8 @@ describe("MeasureReadout", () => {
       />,
     );
     expect(screen.getByText("1. 5 elmos, 20 steps")).toBeTruthy();
-    expect(screen.getByText("X 3, Y 4, Z 0 elmos")).toBeTruthy();
-    expect(screen.getByText("X 12, Y 16, Z 0 steps")).toBeTruthy();
+    expect(screen.getByText("X 3 · Y 4 · Z 0 elmos")).toBeTruthy();
+    expect(screen.getByText("X 12 · Y 16 · Z 0 steps")).toBeTruthy();
   });
 
   it("reads the same figure as the label on the line", () => {
@@ -103,9 +103,9 @@ describe("MeasureReadout", () => {
 describe("DragReadout", () => {
   it("shows how far the piece moved and its size", () => {
     render(<DragReadout moved={[1, 0, -0.5]} size={[2, 1, 1]} step={0.25} />);
-    expect(screen.getByText("X 1, Y 0, Z -0.5 elmos")).toBeTruthy();
-    expect(screen.getByText("X 4, Y 0, Z -2 steps")).toBeTruthy();
-    expect(screen.getByText("X 2, Y 1, Z 1 elmos")).toBeTruthy();
+    expect(screen.getByText("X 1 · Y 0 · Z -0.5 elmos")).toBeTruthy();
+    expect(screen.getByText("X 4 · Y 0 · Z -2 steps")).toBeTruthy();
+    expect(screen.getByText("X 2 · Y 1 · Z 1 elmos")).toBeTruthy();
   });
 
   it("leaves the size out for a piece with no geometry", () => {
@@ -171,7 +171,7 @@ describe("PieceSize", () => {
 
   it("reads the size in elmos and in the pack's steps", () => {
     render(<PieceSize project={project} pack={pack} raw={null} pieceId="a" />);
-    expect(screen.getByText("X 1, Y 2, Z 1 elmos")).toBeTruthy();
-    expect(screen.getByText("X 2, Y 4, Z 2 steps")).toBeTruthy();
+    expect(screen.getByText("X 1 · Y 2 · Z 1 elmos")).toBeTruthy();
+    expect(screen.getByText("X 2 · Y 4 · Z 2 steps")).toBeTruthy();
   });
 });

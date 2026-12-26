@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   addLoadout,
   loadoutUnit,
@@ -199,6 +201,8 @@ describe("locking a module", () => {
 });
 
 describe("saying why", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
   const nameOf = (id: string) => id.toUpperCase();
 
   it("says nothing for a free loadout", () => {
@@ -216,7 +220,9 @@ describe("saying why", () => {
     let project = setModuleLocked(family(), "cannon", true);
     project = setModuleLocked(project, "shield", true);
     const lock = lockOf(project, "Heavy");
-    expect(lock && lockReason(lock, nameOf)).toBe("Locked by SHIELD, CANNON");
+    expect(lock && lockReason(lock, nameOf)).toBe(
+      "Locked by SHIELD and CANNON",
+    );
   });
 
   it("says both when both lock it", () => {
@@ -224,6 +230,34 @@ describe("saying why", () => {
     project = setLoadoutLocked(project, idOf(project, "Heavy"), true);
     const lock = lockOf(project, "Heavy");
     expect(lock && lockReason(lock, nameOf)).toBe("Locked, and by CANNON");
+  });
+
+  it("says it in the chosen language", () => {
+    const names = "";
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: {
+        [msg`Locked`.id]: "Gesperrt",
+        [msg`Locked by ${names}`.id]: ["Gesperrt durch ", ["names"]],
+        [msg`Locked, and by ${names}`.id]: ["Gesperrt, auch durch ", ["names"]],
+      },
+    });
+    const reason = (project: LegoProject) => {
+      const lock = lockOf(project, "Heavy");
+      return lock && lockReason(lock, nameOf);
+    };
+    const own = setLoadoutLocked(family(), idOf(family(), "Heavy"), true);
+    const both = setModuleLocked(
+      setModuleLocked(family(), "cannon", true),
+      "shield",
+      true,
+    );
+
+    expect(reason(own)).toBe("Gesperrt");
+    expect(reason(both)).toBe("Gesperrt durch SHIELD und CANNON");
+    expect(reason(setModuleLocked(own, "cannon", true))).toBe(
+      "Gesperrt, auch durch CANNON",
+    );
   });
 });
 

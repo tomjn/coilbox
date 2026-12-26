@@ -8223,8 +8223,8 @@ msgstr "{unitName} har bare et kompilert skript."
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "{unitName} is {reason}"
-msgstr "{unitName} er {reason}"
+msgid "{unitName} is locked by {names}"
+msgstr "{unitName} er låst av {names}"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -12077,6 +12077,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -33205,6 +33206,7 @@ msgstr "låse rommet"
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -33215,10 +33217,20 @@ msgstr "låse rommet"
 msgid "Locked"
 msgstr "Låst"
 
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked by {names}"
+msgstr "Låst av {names}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locked until a campaign grants it"
 msgstr "Låst til en kampanje gir den"
+
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked, and by {names}"
+msgstr "Låst, også av {names}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -46359,6 +46371,7 @@ msgid "Remove word"
 msgstr "Fjern ord"
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 #, fuzzy
 msgid "removed"
 msgstr "fjernet"
@@ -53429,6 +53442,7 @@ msgstr "Svingte {total} rundt sammen. Verken en gruppe eller et stipunkt har en 
 msgid "Symbols"
 msgstr "Symboler"
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -63888,6 +63902,11 @@ msgstr "Krigsstien-tokt"
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
 msgstr ""
+
+#: src/lego/loadoutFamily.ts
+#, fuzzy
+msgid "was {was}"
+msgstr "var {was}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
