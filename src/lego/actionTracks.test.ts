@@ -411,6 +411,24 @@ describe("a turn of half a circle or more", () => {
     ]);
   });
 
+  it("names the frames the ruler shows when the action blends in (#6825)", () => {
+    const blended = {
+      ...over,
+      actions: over.actions?.map((a) => ({ ...a, blendIn: 0.5 })),
+    };
+    expect(actionProblems(blended)[0].message).toContain(
+      "between frames 15 and 45",
+    );
+    // A turn from rest starts with the action, wherever its first key moved to.
+    const fromRest = tracked([track("arm", "turn", 0, [[30, 4]])], {
+      loop: false,
+      blendIn: 0.5,
+    });
+    expect(actionProblems(fromRest)[0].message).toContain(
+      "between frames 0 and 15",
+    );
+  });
+
   it("is raised at half a circle, and not just under it", () => {
     const half = tracked([track("arm", "turn", 2, [[30, Math.PI]])], {
       loop: false,

@@ -18,6 +18,7 @@ import {
   addAction,
   addKey,
   deleteAction,
+  freeFunctionName,
   moveKey,
   removeKey,
   renameAction,
@@ -27,7 +28,11 @@ import {
 } from "./actions";
 import { lintLuaCallins } from "./luaCallinLint";
 import { buildLuaScript } from "./luaScript";
-import { parseLegoProjectData } from "./model";
+import {
+  type LegoAction,
+  type LegoProject,
+  parseLegoProjectData,
+} from "./model";
 
 describe("a looping action under luajit (#3356)", () => {
   // Poses reached at 1 s, 3 s, 4 s, 6 s, 7 s ... from a start on frame 0.
@@ -167,6 +172,77 @@ describe("a function of its own", () => {
       buildLuaScript({ ...clash, actions: undefined }),
     );
     expect(actionProblems(clash).map((p) => p.severity)).toEqual(["error"]);
+  });
+
+  it("refuses RockUnit, which rocks the hull as it fires (#6825)", () => {
+    const clash = unit({ actions: [action({ trigger: "RockUnit" })] });
+    expect(buildLuaScript(clash)).toBe(
+      buildLuaScript({ ...clash, actions: undefined }),
+    );
+    expect(actionProblems(clash).map((p) => p.severity)).toEqual(["error"]);
+  });
+});
+
+describe("two actions with one function name (#6752)", () => {
+  const two = (
+    first: Partial<LegoAction>,
+    second: Partial<LegoAction>,
+  ): LegoProject =>
+    unit({
+      actions: [
+        action({ id: "one", name: "Open", loop: false, ...first }),
+        action({ id: "two", name: "Close", loop: false, ...second }),
+      ],
+    });
+  const errors = (project: LegoProject) =>
+    actionProblems(project).filter((p) => p.severity === "error");
+  const count = (lua: string, line: string) => lua.split(line).length - 1;
+
+  it("is an error on the second, which is not written", () => {
+    const clash = two({ trigger: "RunAction" }, { trigger: "RunAction" });
+    expect(errors(clash).map((p) => p.message)).toEqual([
+      "Close: Open already defines the function RunAction.",
+    ]);
+    const lua = buildLuaScript(clash);
+    expect(count(lua, "function script.RunAction()")).toBe(1);
+    expect(lua).toContain("StartThread(action_Open)");
+    expect(lua).not.toContain("action_Close");
+  });
+
+  it("counts the stop of a looping action, whichever comes first", () => {
+    const loops = { trigger: "Run", loop: true };
+    const stop = { trigger: "RunStop" };
+    for (const clash of [two(loops, stop), two(stop, loops)]) {
+      expect(errors(clash).map((p) => p.message)).toEqual([
+        "Close: Open already defines the function RunStop.",
+      ]);
+      const lua = buildLuaScript(clash);
+      expect(count(lua, "function script.RunStop()")).toBe(1);
+    }
+  });
+
+  it("leaves two different names, and one call-in shared by two, alone", () => {
+    expect(errors(two({ trigger: "Run" }, { trigger: "Walk" }))).toEqual([]);
+    expect(errors(two({ trigger: "Run" }, { trigger: "RunStop" }))).toEqual([]);
+    expect(errors(two({ trigger: "Create" }, { trigger: "Create" }))).toEqual(
+      [],
+    );
+  });
+
+  it("offers a name no other action defines", () => {
+    const project = two({ trigger: "RunAction", loop: true }, {});
+    const [, second] = project.actions ?? [];
+    expect(freeFunctionName(project, second, "RunAction")).toBe("RunAction2");
+    expect(freeFunctionName(project, second, "RunActionStop")).toBe(
+      "RunActionStop2",
+    );
+    expect(freeFunctionName(project, second, "OpenHatch")).toBe("OpenHatch");
+  });
+
+  it("offers a looping action a name whose stop is free too", () => {
+    const project = two({ trigger: "RunActionStop" }, { loop: true });
+    const [, second] = project.actions ?? [];
+    expect(freeFunctionName(project, second, "RunAction")).toBe("RunAction2");
   });
 });
 

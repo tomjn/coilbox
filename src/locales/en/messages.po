@@ -1256,7 +1256,7 @@ msgstr "{0, plural, one {Hide list: # id, which matches a hideable feature} othe
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
 msgstr "{0, plural, one {Import # preset} other {Import # presets}}"
@@ -5130,6 +5130,10 @@ msgstr "{orders} orders in this window are on it, from the player's own selectio
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart}, and {eventsPart}."
+
+#: src/lego/actions.ts
+msgid "{other} already defines the function {name}."
+msgstr "{other} already defines the function {name}."
 
 #: src/content/pages/components/MapRecords.tsx
 msgid "{otherArrangement, plural, one {# match of another arrangement is not in it.} other {# matches of another arrangement are not in it.}}"

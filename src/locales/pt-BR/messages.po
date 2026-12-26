@@ -1466,7 +1466,7 @@ msgstr "{0, plural, one {Lista de ocultação: # id, que corresponde a um recurs
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, one {Configurações ocultas: # id, que corresponde a uma seção} other {Configurações ocultas: # ids, todos correspondem a uma seção}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
@@ -6157,6 +6157,10 @@ msgstr "Há {orders} ordens neste intervalo aqui, vindas da seleção do própri
 #, fuzzy
 msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart} e {eventsPart}."
+
+#: src/lego/actions.ts
+msgid "{other} already defines the function {name}."
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

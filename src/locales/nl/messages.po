@@ -1466,7 +1466,7 @@ msgstr "{0, plural, one {Verberglijst: # id, en die komt overeen met een verberg
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, one {Verborgen instellingen: # id, en die komt overeen met een sectie} other {Verborgen instellingen: # id’s, die allemaal overeenkomen met een sectie}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
@@ -6157,6 +6157,10 @@ msgstr "Er staan {orders} orders uit dit tijdvak op, van de eigen selectie van d
 #, fuzzy
 msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart}, en {eventsPart}."
+
+#: src/lego/actions.ts
+msgid "{other} already defines the function {name}."
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

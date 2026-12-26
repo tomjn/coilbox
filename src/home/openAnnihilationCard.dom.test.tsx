@@ -152,13 +152,13 @@ it("opens Core Prime in the browser when no program is set", async () => {
 it("shows the message when the launch is refused, and clears it on the next press", async () => {
   state.program = MAC_OA;
   bindings.playOaLaunch.mockRejectedValueOnce(
-    refusal("Open Annihilation is already running."),
+    refusal("A game is already running."),
   );
   show();
   const card = screen.getByRole("button", { name: /play open annihilation/i });
   fireEvent.click(card);
   const alert = await screen.findByRole("alert");
-  expect(alert.textContent).toBe("Open Annihilation is already running.");
+  expect(alert.textContent).toBe("A game is already running.");
 
   fireEvent.click(card);
   await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());

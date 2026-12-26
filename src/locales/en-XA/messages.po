@@ -1256,7 +1256,7 @@ msgstr ""
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr ""
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
 msgstr ""
@@ -5128,6 +5128,10 @@ msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{ordersPart}, and {eventsPart}."
+msgstr ""
+
+#: src/lego/actions.ts
+msgid "{other} already defines the function {name}."
 msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx

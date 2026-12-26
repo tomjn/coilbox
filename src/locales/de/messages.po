@@ -1466,7 +1466,7 @@ msgstr "{0, plural, one {Hide-Liste: # ID, die zu einer ausblendbaren Funktion p
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, one {Hide-Einstellungen: # ID, die zu einem Abschnitt passt} other {Hide-Einstellungen: # IDs, alle passen zu einem Abschnitt}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
@@ -6156,6 +6156,10 @@ msgstr "{orders} Aufträge in diesem Zeitfenster sind darauf, aus der eigenen Au
 #, fuzzy
 msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart} und {eventsPart}."
+
+#: src/lego/actions.ts
+msgid "{other} already defines the function {name}."
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

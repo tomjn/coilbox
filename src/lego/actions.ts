@@ -94,7 +94,7 @@ const RESERVED_WORDS = new Set([
 /** Names the script already defines, which a function of an action's own must
  *  not take: every call-in the generator writes. */
 const ENGINE_NAMES =
-  /^(Create|Killed|Start(Moving|Building)|Stop(Moving|Building)|Activate|Deactivate|QueryNanoPiece|(AimWeapon|AimFromWeapon|QueryWeapon|Shot)\d+)$/;
+  /^(Create|Killed|Start(Moving|Building)|Stop(Moving|Building)|Activate|Deactivate|QueryNanoPiece|RockUnit|(AimWeapon|AimFromWeapon|QueryWeapon|Shot)\d+)$/;
 
 /** Whether the trigger is a call-in the engine makes. */
 export function isHookTrigger(project: LegoProject, trigger: string): boolean {
@@ -119,6 +119,77 @@ export function triggerProblem(
     return t`${trigger} is a call-in this script already defines or the engine does not let an action start from.`;
   }
   return null;
+}
+
+/** The functions an action of its own trigger defines: the trigger, and the stop
+ *  of a looping one. None for an engine call-in, which actions share. */
+function ownFunctions(
+  project: LegoProject,
+  trigger: string,
+  looping: boolean,
+): string[] {
+  if (isHookTrigger(project, trigger)) return [];
+  return looping ? [trigger, `${trigger}Stop`] : [trigger];
+}
+
+/** An action left out of the script because one before it defines `name`. */
+interface NameClash {
+  name: string;
+  owner: LegoAction;
+}
+
+/**
+ * The actions that would define a function an earlier one defines, by id. Lua
+ * keeps the last of two definitions, so the script writes only the first
+ * action. One that writes nothing takes no name.
+ */
+function nameClashes(project: LegoProject): Map<string, NameClash> {
+  const owners = new Map<string, LegoAction>();
+  const clashes = new Map<string, NameClash>();
+  for (const action of project.actions ?? []) {
+    if (isHookTrigger(project, action.trigger)) continue;
+    if (triggerProblem(project, action.trigger)) continue;
+    const plan = planAction(action, project);
+    if (!plan) continue;
+    const names = ownFunctions(project, action.trigger, plan.looping);
+    const name = names.find((n) => owners.has(n));
+    if (name) {
+      clashes.set(action.id, { name, owner: owners.get(name) as LegoAction });
+      continue;
+    }
+    for (const n of names) owners.set(n, action);
+  }
+  return clashes;
+}
+
+/** Why an action's function name is refused because of another action, or null. */
+export function nameClashProblem(
+  project: LegoProject,
+  action: LegoAction,
+): string | null {
+  const clash = nameClashes(project).get(action.id);
+  if (!clash) return null;
+  const { name } = clash;
+  const other = clash.owner.name;
+  return t`${other} already defines the function ${name}.`;
+}
+
+/** `base`, or the first of `base2`, `base3`... that no other action uses. */
+export function freeFunctionName(
+  project: LegoProject,
+  action: LegoAction,
+  base: string,
+): string {
+  const taken = new Set(
+    (project.actions ?? [])
+      .filter((other) => other.id !== action.id)
+      .flatMap((other) => ownFunctions(project, other.trigger, other.loop)),
+  );
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? base : `${base}${n}`;
+    if (!ownFunctions(project, name, action.loop).some((f) => taken.has(f)))
+      return name;
+  }
 }
 
 /** A pose's offset on an axis: the destination of one `Turn` or `Move`. */
@@ -833,8 +904,10 @@ export function emitActions(
   };
 
   const plans: Entry[] = [];
+  const clashes = nameClashes(project);
   for (const action of project.actions ?? []) {
     if (triggerProblem(project, action.trigger)) continue;
+    if (clashes.has(action.id)) continue;
     const plan = planAction(action, project);
     if (!plan) continue;
 
@@ -1198,11 +1271,13 @@ export function unitBlends(project: LegoProject): boolean {
 /** The turns of an action that go half a circle or more between two keys. The
  *  engine takes the shorter way round, which is not the way the keys say, so the
  *  game maker is asked to add a key between them. The script is still written
- *  as the engine will play it. */
+ *  as the engine will play it. `shift` is the action's `actionShift`, so the
+ *  frames are the ones on the ruler. */
 function turnProblems(
   action: LegoAction,
   channels: Channel[],
   keyFrames: Set<number>,
+  shift: number,
 ): Problem[] {
   const found: Problem[] = [];
   const looping = action.loop && keyFrames.size > 1;
@@ -1216,8 +1291,9 @@ function turnProblems(
       if (!segment || Math.abs(segment.dest - segment.from) < Math.PI) continue;
       const pieceName = channel.piece.name;
       const axisName = ["x", "y", "z"][channel.axis];
-      const from = segment.start;
-      const to = segment.arrive;
+      // The way from rest starts with the action, wherever its first key is.
+      const from = segment === parts.first ? 0 : segment.start + shift;
+      const to = segment.arrive + shift;
       found.push(
         problem(
           "actions",
@@ -1235,7 +1311,9 @@ function turnProblems(
 export function actionProblems(project: LegoProject): Problem[] {
   const found: Problem[] = [];
   for (const action of project.actions ?? []) {
-    const bad = triggerProblem(project, action.trigger);
+    const bad =
+      triggerProblem(project, action.trigger) ??
+      nameClashProblem(project, action);
     if (bad) {
       found.push(problem("actions", "error", `${action.name}: ${bad}`));
       continue;
@@ -1285,7 +1363,14 @@ export function actionProblems(project: LegoProject): Problem[] {
         ),
       );
     }
-    found.push(...turnProblems(action, channels, keyFrames));
+    found.push(
+      ...turnProblems(
+        action,
+        channels,
+        keyFrames,
+        actionShift(action, project),
+      ),
+    );
   }
   // Two actions that share a piece are one finding, told from the one listed
   // first.

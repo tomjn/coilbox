@@ -931,6 +931,36 @@ describe("the settings", () => {
     expect(seen.project.actions?.[0].trigger).toBe("OpenHatch");
   });
 
+  it("offers a second action a function name of its own (#6752)", () => {
+    render(
+      <Harness
+        initial={{
+          ...poseUnits().plain,
+          actions: [
+            action({ id: "other", name: "Other", trigger: "RunAction" }),
+            action({ id: "second", name: "Second" }),
+          ],
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("combobox", { name: "Action" }));
+    fireEvent.click(screen.getByRole("option", { name: "Second" }));
+    const settings = openSettings();
+    fireEvent.click(settings.getByRole("combobox", { name: "Starts on" }));
+    fireEvent.click(
+      screen.getByRole("option", { name: "A function of its own" }),
+    );
+    expect(seen.project.actions?.[1].trigger).toBe("RunAction2");
+
+    const own = settings.getByLabelText("Function name");
+    fireEvent.change(own, { target: { value: "RunAction" } });
+    fireEvent.blur(own);
+    expect(own.getAttribute("aria-invalid")).toBe("true");
+    expect(
+      settings.getByText("Other already defines the function RunAction."),
+    ).toBeTruthy();
+  });
+
   it("sets how long it eases in and out, and clears it back to the unit's time", () => {
     render(
       <Harness

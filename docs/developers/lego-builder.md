@@ -402,7 +402,7 @@ A pose stores only the pieces you changed. For each piece it holds a turn in rad
 
 ### Actions
 
-An action is a motion made of saved poses in time. In the **Animation** panel, press **New action** beside **Actions**, or **Edit keys** on an action in the list. The **Timeline** tab opens in the strip under the model, beside **Inventory** and **Script**. A unit opened whole from a game has no Inventory and keeps Timeline and Script. The settings button in the tab's header holds the action's name, the call-in that starts it (`Create`, `StartMoving`, `StopMoving`, `Activate`, `Deactivate`, `StartBuilding`, `StopBuilding`, a `Shot` call-in, or a function of its own name) and its blend in and out. The first key's time is from rest, or from the last key when the action loops.
+An action is a motion made of saved poses in time. In the **Animation** panel, press **New action** beside **Actions**, or **Edit keys** on an action in the list. The **Timeline** tab opens in the strip under the model, beside **Inventory** and **Script**. A unit opened whole from a game has no Inventory and keeps Timeline and Script. The settings button in the tab's header holds the action's name, the call-in that starts it (`Create`, `StartMoving`, `StopMoving`, `Activate`, `Deactivate`, `StartBuilding`, `StopBuilding`, a `Shot` call-in, or a function of its own name) and its blend in and out. Two actions cannot define the same function, and a looping one also defines its name with `Stop` after it. The later of the two is an error in the problems list and is left out of the script. The first key's time is from rest, or from the last key when the action loops.
 
 #### The Timeline tab
 
