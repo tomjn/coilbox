@@ -13,6 +13,8 @@ export interface Player {
   name: string;
   spectator: boolean;
   team?: number;
+  /** What this player's engine has to send to get in, in a hosted game. */
+  password?: string;
 }
 
 /**
