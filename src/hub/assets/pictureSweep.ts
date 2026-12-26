@@ -43,6 +43,7 @@ import {
   backfillBlueprintUnits,
   buildpicUploads,
   liveBackfillTools,
+  namePlansAsDrawn,
   pictureId,
   picturesWanted,
   renderKeysToAsk,
@@ -545,16 +546,21 @@ async function sweepOneGame(
 
   // Then the renders. What every picture of every unit would be called, and
   // which of them the hub has not got, in one mount however long the roster is.
-  const keyed = await tools.renderKeys({
-    ...mount,
-    rendererVersion: RENDER_VERSION,
-    units: units.map((unit) => ({
-      unit: unit.name,
-      object: unit.objectName,
-      footprintX: unit.footprintX,
-      footprintZ: unit.footprintZ,
-    })),
-  });
+  const keyed = await namePlansAsDrawn(
+    shortname,
+    units,
+    await tools.renderKeys({
+      ...mount,
+      rendererVersion: RENDER_VERSION,
+      units: units.map((unit) => ({
+        unit: unit.name,
+        object: unit.objectName,
+        footprintX: unit.footprintX,
+        footprintZ: unit.footprintZ,
+      })),
+    }),
+    tools.backfill.held,
+  );
   const keys = renderKeysToAsk(shortname, units, keyed);
   const missing = picturesWanted(keys, await tools.ask(hubUrl, keys));
   // A unit is wanted if any of its pictures is, which is what makes the count

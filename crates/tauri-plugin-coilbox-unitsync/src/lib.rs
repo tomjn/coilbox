@@ -1861,6 +1861,8 @@ async fn unitsync_remember_render<R: Runtime>(
     model_digest: String,
     source_archive: String,
     renderer_version: u32,
+    footprint_x: u32,
+    footprint_z: u32,
     width: u32,
     height: u32,
 ) -> CliResult {
@@ -1892,6 +1894,8 @@ async fn unitsync_remember_render<R: Runtime>(
         model_digest,
         source_archive,
         renderer_version,
+        footprint_x: Some(footprint_x),
+        footprint_z: Some(footprint_z),
         width,
         height,
     };
