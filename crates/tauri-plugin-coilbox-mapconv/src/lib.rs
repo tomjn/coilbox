@@ -101,7 +101,7 @@ use base64::Engine as _;
 use decompile::Take;
 use image::{GenericImageView, ImageReader};
 use picoframe_core::CliResult;
-use project_files::{FolderAside, Replaced};
+use project_files::{FolderAside, Running};
 use serde_json::json;
 use sidecar::{
     build_compile_args, build_decompile_args, match_sources, resolve_sidecar, CompileOpts,
@@ -2836,12 +2836,9 @@ fn write_metal_png(directory: &Path, mapfile: &str) -> Result<(), String> {
 /// brightness and reads a grey one of those as one less, so their blue is one
 /// higher, which it reads back exactly.
 fn write_grass_png(directory: &Path, mapfile: &str) -> Result<(), String> {
-    let Some((width, height, grass)) = smf::read_smf_grass(&directory.join(mapfile))? else {
+    let Some((width, height, grass)) = grass_of(&directory.join(mapfile))? else {
         return Ok(());
     };
-    if grass.iter().all(|&v| v == 0) {
-        return Ok(());
-    }
     let misread = |v: u8| matches!(v, 91 | 182 | 203);
     let coloured = grass.iter().any(|&v| misread(v));
     let image = image::GrayImage::from_raw(width, height, grass)
@@ -2856,21 +2853,88 @@ fn write_grass_png(directory: &Path, mapfile: &str) -> Result<(), String> {
     decompile::save(directory, "vegmap.png", picture)
 }
 
+/// The grass map of an `.smf`, unless it has none or it is empty.
+fn grass_of(smf: &Path) -> Result<Option<(u32, u32, Vec<u8>)>, String> {
+    let grass = smf::read_smf_grass(smf)?;
+    Ok(grass.filter(|(_, _, grass)| grass.iter().any(|&v| v != 0)))
+}
+
+/// The folder that an archive is unpacked into. It is an edit of the map, named
+/// apart from the original so the two are not one map to the engine.
+fn edit_folder(archive: &Path) -> PathBuf {
+    let stem = archive.file_stem().and_then(|s| s.to_str());
+    archive.with_file_name(format!("{}-edit.sdd", stem.unwrap_or("map")))
+}
+
+fn is_archive(input: &Path) -> bool {
+    let ext = input.extension().and_then(|e| e.to_str()).unwrap_or("");
+    !input.is_dir() && ["sdz", "sd7"].iter().any(|a| ext.eq_ignore_ascii_case(a))
+}
+
+/// Refuse to unpack and decompile `archive` into its edit folder from before if that
+/// has a read only file which this would replace.
+fn refuse_unwritable_copy(archive: &Path, take: Take, mips: bool) -> Result<(), String> {
+    let folder = edit_folder(archive);
+    if !folder.is_dir() {
+        return Ok(());
+    }
+    let mut names = archive::file_names(archive);
+    let is_smf = |p: &&PathBuf| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("smf"));
+    if let Some(maps) = names.iter().find(is_smf).and_then(|smf| smf.parent()) {
+        let layers = take.files_of(mips, false);
+        let layers: Vec<_> = layers.iter().map(|name| maps.join(name)).collect();
+        names.extend(layers);
+    }
+    project_files::refuse_unwritable(names.iter().map(|name| folder.join(name)))
+}
+
+/// A folder in `dir` to decompile `dir/mapfile` in, holding the files that takes.
+fn aside_in_place(
+    dir: &Path,
+    mapfile: &str,
+    take: Take,
+    mips: bool,
+    cancel: &Cancel,
+) -> Result<FolderAside, String> {
+    let smf = dir.join(mapfile);
+    let grass = !matches!(grass_of(&smf), Ok(None));
+    let names = take.files_of(mips, grass);
+    project_files::refuse_unwritable(names.iter().map(|name| dir.join(name)))?;
+    let mut aside = FolderAside::inside(dir.to_path_buf())?;
+    aside.lend(&smf, Path::new(mapfile), cancel)?;
+    if take == Take::Everything {
+        // `mapdecompile` says so itself when there is no reading the list or a file of it.
+        for tiles in smf::read_smf_tile_files(&smf).unwrap_or_default() {
+            let Some(name) = sanitize_rel(&tiles) else {
+                continue;
+            };
+            // It would be written through a link at a layer's name.
+            let is_layer = |layer: &&str| name.as_os_str().eq_ignore_ascii_case(layer);
+            if dir.join(&name).is_file() && !take.files().iter().any(is_layer) {
+                aside.lend(&dir.join(&name), &name, cancel)?;
+            }
+        }
+    }
+    Ok(aside)
+}
+
 /// Resolve the decompile target into a `(directory, mapfile)` pair, extracting a
 /// `.sdz`/`.sd7` archive first. Runs on the blocking thread.
 ///
 /// With no `into`, an archive is extracted into a new folder, which is answered
-/// to be put in its place beside the archive, and a `.smf` is read where it is.
+/// to be put in its place beside the archive, and a `.smf` is linked into a new
+/// folder beside it, whose files go into the `.smf`'s own.
 /// With `into`, a folder of its own for this map, the archive is extracted
 /// there, and a `.smf` is copied into its `maps/`.
 fn prepare_decompile(
     input: &Path,
     into: Option<&Path>,
     take: Take,
+    mips: bool,
     log: &dyn Fn(String),
     cancel: &Cancel,
 ) -> Result<(PathBuf, String, Option<FolderAside>), String> {
-    let mut unpacked = None;
+    let mut aside = None;
     // A directory input (e.g. a `.sdd` directory archive, or any extracted map
     // tree) is used in place — no extraction, just locate the inner `.smf`.
     let smf = if input.is_dir() {
@@ -2890,14 +2954,12 @@ fn prepare_decompile(
                 None => input.to_path_buf(),
             },
             "sdz" | "sd7" => {
-                let stem = input.file_stem().and_then(|s| s.to_str()).unwrap_or("map");
-                // The copy is an edit of the map, named apart from the original
-                // so the two are not one map to the engine.
                 let dest = match into {
                     Some(into) => into.to_path_buf(),
                     None => {
-                        let place = input.with_file_name(format!("{stem}-edit.sdd"));
-                        unpacked.insert(FolderAside::new(place)?).partial.clone()
+                        let folder = FolderAside::beside(edit_folder(input))?;
+                        refuse_unwritable_copy(input, take, mips)?;
+                        aside.insert(folder).partial.clone()
                     }
                 };
                 log(format!("Extracting {}…", input.display()));
@@ -2910,7 +2972,7 @@ fn prepare_decompile(
                 let smf = archive::find_smf(&dest).ok_or("no .smf found inside the archive")?;
                 project_files::refuse_linked_root(&dest)?;
                 project_files::refuse_way_out(&dest, smf.parent().unwrap_or(&dest))?;
-                let placed = unpacked.as_ref().map(|folder| folder.placed(&smf));
+                let placed = aside.as_ref().map(|folder| folder.placed(&smf));
                 log(format!(
                     "Found map {}",
                     placed.as_ref().unwrap_or(&smf).display()
@@ -2933,7 +2995,13 @@ fn prepare_decompile(
         .and_then(|n| n.to_str())
         .ok_or("invalid map filename")?
         .to_string();
-    Ok((dir, name, unpacked))
+    if into.is_none() && aside.is_none() {
+        cancel.check()?;
+        let folder = aside_in_place(&dir, &name, take, mips, cancel)?;
+        let partial = folder.partial.clone();
+        return Ok((partial, name, Some(folder)));
+    }
+    Ok((dir, name, aside))
 }
 
 /// The folder a map of a folder run is decompiled into, named after its file.
@@ -2962,7 +3030,8 @@ type Sidecar<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
 /// Decompile `input`. `sidecar` runs `mapdecompile` for the ground picture and
 /// is `None` for the choices that leave it out. Returns the folder written to
 /// and the `.smf` read. A folder made for this map is removed if it fails. A
-/// cancel leaves every file as it was before.
+/// cancel leaves every file as it was before, as does a failure except that the
+/// map unpacked from an archive is kept.
 fn decompile_map(
     input: &Path,
     output: Option<&Path>,
@@ -2970,13 +3039,21 @@ fn decompile_map(
     log: &dyn Fn(String),
     sidecar: Option<Sidecar>,
     cancel: &Cancel,
+    mips: bool,
 ) -> Result<(PathBuf, String), String> {
     let into = output.map(|o| own_folder(o, input)).transpose()?;
-    let prepared = prepare_decompile(input, into.as_deref(), take, log, cancel);
-    let done = prepared.and_then(|(dir, mapfile, unpacked)| {
+    let from_archive = is_archive(input);
+    let _running = match &into {
+        Some(into) => Running::claim(into, true),
+        None if from_archive => Running::claim(&edit_folder(input), true),
+        None if input.is_dir() => Running::claim(input, true),
+        None => Running::claim(input.parent().unwrap_or(input), false),
+    }?;
+    let prepared = prepare_decompile(input, into.as_deref(), take, mips, log, cancel);
+    let done = prepared.and_then(|(dir, mapfile, aside)| {
         cancel.check()?;
         let names = take.files().into_iter().map(|name| dir.join(name));
-        let replaced = Replaced::move_aside(names.collect())?;
+        project_files::clear_links(names)?;
         let layers = || {
             match sidecar {
                 Some(run) => run(&dir, &mapfile)?,
@@ -2988,22 +3065,26 @@ fn decompile_map(
             }
             Ok(())
         };
-        let written = layers();
+        let written: Result<(), String> = layers();
         // The last look. A cancel after it finds the decompile done.
-        if let Err(cancelled) = cancel.check() {
-            replaced.put_back()?;
-            return Err(cancelled);
-        }
-        drop(replaced);
-        let dir = match unpacked {
-            Some(folder) => {
-                let placed = folder.placed(&dir);
-                let put = folder.put_in_place();
-                written.and(put)?;
-                placed
-            }
-            None => written.map(|()| dir.clone())?,
+        cancel.check()?;
+        let Some(folder) = aside else {
+            return written.map(|()| (dir.clone(), mapfile.clone()));
         };
+        let placed = folder.placed(&dir);
+        // The author does not know the folder that `mapdecompile` ran in.
+        let written = written.map_err(|e| {
+            let ran_in = dir.display().to_string();
+            e.replace(&ran_in, &placed.display().to_string())
+        });
+        if !from_archive {
+            written.clone()?;
+        }
+        match (written, folder.put_in_place()) {
+            (Err(e), Err(put)) => return Err(format!("{e}. {put}")),
+            (written, put) => written.and(put)?,
+        }
+        let dir = placed;
         Ok((dir, mapfile.clone()))
     });
     if let (Err(_), Some(into)) = (&done, &into) {
@@ -3112,6 +3193,7 @@ async fn mc_decompile<R: Runtime>(
             &log,
             sidecar,
             &cancel,
+            mips,
         )
     })
     .await;
@@ -4114,7 +4196,7 @@ mod tests {
     fn decompiled_smf_path(input: &Path) -> String {
         let go = Cancel::default();
         let (directory, mapfile) =
-            decompile_map(input, None, Take::Minimap, &|_| {}, None, &go).unwrap();
+            decompile_map(input, None, Take::Minimap, &|_| {}, None, &go, false).unwrap();
         decompile_output(&directory, &mapfile, 0)["smfPath"]
             .as_str()
             .unwrap()
@@ -4935,8 +5017,16 @@ mod tests {
             let out = temp_dir(&format!("take-{take:?}"));
             let input = out.join("placedfixture.smf");
             std::fs::write(&input, whole_smf()).unwrap();
-            let (dir, mapfile) =
-                decompile_map(&input, Some(&out), take, &|_| {}, None, &Cancel::default()).unwrap();
+            let (dir, mapfile) = decompile_map(
+                &input,
+                Some(&out),
+                take,
+                &|_| {},
+                None,
+                &Cancel::default(),
+                false,
+            )
+            .unwrap();
             assert_eq!(dir, out.join("placedfixture").join("maps"));
             let names = file_names(&dir);
             let mut wanted: Vec<String> = written.iter().map(|n| n.to_string()).collect();
@@ -5032,7 +5122,7 @@ mod tests {
             for take in [Take::NoTexture, Take::Minimap] {
                 for output in [None, Some(out.as_path())] {
                     let input = dir.join(name);
-                    let done = decompile_map(&input, output, take, &|_| {}, None, &cancel);
+                    let done = decompile_map(&input, output, take, &|_| {}, None, &cancel, false);
                     assert_eq!(done.unwrap_err(), "run was cancelled", "{name}");
                     assert_eq!(contents(&dir), before, "{name}");
                     assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 4, "{name}");
@@ -5062,7 +5152,15 @@ mod tests {
                     lines.borrow_mut().push(line);
                 };
                 let run = |_: &Path, _: &str| -> Result<(), String> { panic!("it ran") };
-                let done = decompile_map(&input, None, Take::Everything, &log, Some(&run), &cancel);
+                let done = decompile_map(
+                    &input,
+                    None,
+                    Take::Everything,
+                    &log,
+                    Some(&run),
+                    &cancel,
+                    false,
+                );
                 assert_eq!(done.unwrap_err(), "run was cancelled");
                 assert_eq!(lines.borrow().len(), 1, "it went on: {lines:?}");
                 assert_eq!(contents(&dir), before);
@@ -5083,10 +5181,16 @@ mod tests {
         }
         let before = contents(&dir);
         let cancel = Cancel::default();
+        let home = dir.clone();
         // `mapdecompile` stopped part way.
         let stopped = |dir: &Path, _: &str| {
             std::fs::write(dir.join("heightmap.png"), "whole").unwrap();
             std::fs::write(dir.join("texture.png"), "hal").unwrap();
+            // If coilbox were killed now, every file is still at its name.
+            let now = contents(&home);
+            assert!(before
+                .iter()
+                .all(|(name, bytes)| now.get(name) == Some(bytes)));
             press(&cancel);
             Err("run was cancelled".to_string())
         };
@@ -5099,8 +5203,15 @@ mod tests {
         for run in [&stopped as Sidecar, &ended] {
             cancel.0.store(false, Ordering::SeqCst);
             for input in [dir.clone(), dir.join("coast.smf")] {
-                let done =
-                    decompile_map(&input, None, Take::Everything, &|_| {}, Some(run), &cancel);
+                let done = decompile_map(
+                    &input,
+                    None,
+                    Take::Everything,
+                    &|_| {},
+                    Some(run),
+                    &cancel,
+                    false,
+                );
                 assert_eq!(done.unwrap_err(), "run was cancelled");
                 assert_eq!(contents(&dir), before);
             }
@@ -5122,13 +5233,13 @@ mod tests {
                 Ok(())
             };
             let run = Some(&ended as Sidecar);
-            let done = decompile_map(&input, None, Take::Everything, &|_| {}, run, &cancel);
+            let done = decompile_map(&input, None, Take::Everything, &|_| {}, run, &cancel, false);
             assert_eq!(done.unwrap_err(), "run was cancelled");
             assert_eq!(contents(&dir), before);
 
             let next = Cancel::default();
             let written =
-                decompile_map(&input, None, Take::Everything, &|_| {}, run, &next).unwrap();
+                decompile_map(&input, None, Take::Everything, &|_| {}, run, &next, false).unwrap();
             assert_eq!(written, (copy.join("maps"), "coast.smf".to_string()));
             let now = contents(&copy);
             let text = |name: &str| String::from_utf8_lossy(&now[Path::new(name)]).into_owned();
@@ -5137,10 +5248,153 @@ mod tests {
             assert!(text("mapinfo.lua").contains("1-edit"));
             assert!(now.contains_key(Path::new("maps/metalmap.png")));
             assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
-            let hidden = |path: &PathBuf| path.to_string_lossy().contains(".tmp");
+            let hidden = |path: &PathBuf| path.to_string_lossy().contains("coilbox-decompile");
             assert!(!now.keys().any(hidden), "{:?}", now.keys());
             let _ = std::fs::remove_dir_all(&dir);
         }
+    }
+
+    /// [`whole_smf`], naming `tiles/coast.smt` as its tile file.
+    fn smf_with_tiles() -> Vec<u8> {
+        let mut smf = whole_smf();
+        let at = smf.len() as u32;
+        smf[60..64].copy_from_slice(&at.to_le_bytes());
+        for word in [1u32, 0, 0] {
+            smf.extend(word.to_le_bytes());
+        }
+        smf.extend(b"tiles/coast.smt\0");
+        smf
+    }
+
+    #[test]
+    fn a_decompile_in_place_replaces_its_files_when_it_ends() {
+        let dir = temp_dir("in-place-ends");
+        std::fs::write(dir.join("coast.smf"), smf_with_tiles()).unwrap();
+        std::fs::create_dir(dir.join("tiles")).unwrap();
+        std::fs::write(dir.join("tiles/coast.smt"), "tiles").unwrap();
+        for name in ["Texture.png", "mip1.png", "notes.txt"] {
+            std::fs::write(dir.join(name), "mine").unwrap();
+        }
+        let ignores_case = dir.join("texture.png").exists();
+        let home = dir.clone();
+        let run = |dir: &Path, mapfile: &str| {
+            let tiles = std::fs::read(dir.join("tiles/coast.smt")).unwrap();
+            assert_eq!(tiles, b"tiles");
+            assert!(dir.join(mapfile).is_file());
+            std::fs::write(dir.join("texture.png"), "layer").unwrap();
+            assert_eq!(std::fs::read(home.join("Texture.png")).unwrap(), b"mine");
+            // The page was left and opened again.
+            for input in [home.clone(), home.join("coast.smf")] {
+                let go = Cancel::default();
+                let second = decompile_map(&input, None, Take::Minimap, &|_| {}, None, &go, false);
+                assert!(second.unwrap_err().contains("already being decompiled"));
+            }
+            Ok(())
+        };
+        let go = Cancel::default();
+        let (into, _) = decompile_map(
+            &dir,
+            None,
+            Take::Everything,
+            &|_| {},
+            Some(&run),
+            &go,
+            false,
+        )
+        .unwrap();
+        assert_eq!(into, dir);
+        let now = contents(&dir);
+        let mut names = vec!["coast.smf", "metalmap.png", "mip1.png", "notes.txt"];
+        names.push("tiles/coast.smt");
+        names.push("Texture.png");
+        if !ignores_case {
+            names.push("texture.png");
+        }
+        names.sort();
+        let found: Vec<_> = now.keys().map(|p| p.to_str().unwrap()).collect();
+        assert_eq!(found, names);
+        assert_eq!(std::fs::read(dir.join("texture.png")).unwrap(), b"layer");
+        assert_eq!(now[Path::new("mip1.png")], b"mine");
+        assert_eq!(now[Path::new("coast.smf")], smf_with_tiles());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_decompile_in_place_that_fails_changes_nothing() {
+        let dir = temp_dir("in-place-fails");
+        std::fs::write(dir.join("coast.smf"), whole_smf()).unwrap();
+        std::fs::write(dir.join("texture.png"), "mine").unwrap();
+        let before = contents(&dir);
+        let run = |dir: &Path, _: &str| {
+            std::fs::write(dir.join("texture.png"), "hal").unwrap();
+            Err(format!("no tiles in {}/coast.smf", dir.display()))
+        };
+        let go = Cancel::default();
+        let done = decompile_map(
+            &dir,
+            None,
+            Take::Everything,
+            &|_| {},
+            Some(&run),
+            &go,
+            false,
+        );
+        let wanted = format!("no tiles in {}/coast.smf", dir.display());
+        assert_eq!(done.unwrap_err(), wanted);
+        assert_eq!(contents(&dir), before);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_read_only_file_is_refused_before_a_decompile_starts() {
+        let dir = temp_dir("read-only");
+        let mut inputs: Vec<_> = FORMATS.iter().map(|f| packed_map(&dir, *f)).collect();
+        let maps = edited_copy(&dir).join("maps");
+        std::fs::write(maps.join("coast.smf"), whole_smf()).unwrap();
+        inputs.push(maps.clone());
+        let set = |name: &str, read_only: bool| {
+            let path = maps.join(name);
+            let mut now = std::fs::metadata(&path).unwrap().permissions();
+            now.set_readonly(read_only);
+            std::fs::set_permissions(path, now).unwrap();
+        };
+        // It is replaced only when mip levels are asked for.
+        std::fs::write(maps.join("mip1.png"), "mine").unwrap();
+        set("mip1.png", true);
+        set("texture.png", true);
+        let before = contents(&dir);
+        let run = |_: &Path, _: &str| -> Result<(), String> { panic!("it ran") };
+        let go = Cancel::default();
+        for input in &inputs {
+            let done = decompile_map(
+                input,
+                None,
+                Take::Everything,
+                &|_| {},
+                Some(&run),
+                &go,
+                false,
+            );
+            let refused = done.unwrap_err();
+            assert!(refused.contains("texture.png is read only"), "{refused}");
+            assert_eq!(contents(&dir), before);
+        }
+        set("texture.png", false);
+        let run = |_: &Path, _: &str| Ok(());
+        for (mips, whole) in [(true, false), (false, true)] {
+            let done = decompile_map(
+                &maps,
+                None,
+                Take::Everything,
+                &|_| {},
+                Some(&run),
+                &go,
+                mips,
+            );
+            assert_eq!(done.is_ok(), whole, "{done:?}");
+        }
+        set("mip1.png", false);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// As before Cancel worked here: only a cancel undoes a decompile.
@@ -5153,7 +5407,15 @@ mod tests {
             Err("no tiles".to_string())
         };
         let go = Cancel::default();
-        let done = decompile_map(&input, None, Take::Everything, &|_| {}, Some(&run), &go);
+        let done = decompile_map(
+            &input,
+            None,
+            Take::Everything,
+            &|_| {},
+            Some(&run),
+            &go,
+            false,
+        );
         assert_eq!(done.unwrap_err(), "no tiles");
         let maps = dir.join("coast-edit.sdd/maps");
         assert_eq!(
@@ -5187,6 +5449,7 @@ mod tests {
                     &|_| {},
                     None,
                     &Cancel::default(),
+                    false,
                 )
             })
             .collect();
@@ -5202,6 +5465,7 @@ mod tests {
             &|_| {},
             None,
             &Cancel::default(),
+            false,
         );
         assert!(again.unwrap_err().contains("already there"));
         assert!(out.join("first/maps/heightmap.png").is_file());
@@ -5355,6 +5619,7 @@ mod tests {
             &|_| {},
             Some(&run),
             &Cancel::default(),
+            false,
         )
         .unwrap();
         outside.is_replaced(&dir, &names);
@@ -5385,6 +5650,7 @@ mod tests {
             &|_| {},
             Some(&run),
             &Cancel::default(),
+            false,
         );
         assert!(done.unwrap_err().contains("maps is a link"));
         let _ = std::fs::remove_dir_all(&dir);
@@ -5411,7 +5677,15 @@ mod tests {
                 (Take::Everything, Some(&run as Sidecar)),
                 (Take::Minimap, None),
             ] {
-                let done = decompile_map(&input, None, take, &|_| {}, sidecar, &Cancel::default());
+                let done = decompile_map(
+                    &input,
+                    None,
+                    take,
+                    &|_| {},
+                    sidecar,
+                    &Cancel::default(),
+                    false,
+                );
                 assert!(done.unwrap_err().contains("square-edit.sdd is a link"));
                 outside.is_untouched();
             }
@@ -5426,6 +5700,7 @@ mod tests {
                 &|_| {},
                 None,
                 &Cancel::default(),
+                false,
             )
             .unwrap_err();
             outside.is_untouched();

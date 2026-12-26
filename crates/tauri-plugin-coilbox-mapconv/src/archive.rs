@@ -44,7 +44,7 @@ impl Format {
 
 /// An archive that can no longer be read once the run is cancelled, which stops the
 /// unpacking of it in the middle of a file.
-struct Stoppable<'a>(File, &'a Cancel);
+pub(crate) struct Stoppable<'a>(pub File, pub &'a Cancel);
 
 impl Read for Stoppable<'_> {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
@@ -104,6 +104,31 @@ pub fn extract_archive(archive: &Path, dest: &Path, cancel: &Cancel) -> Result<(
     // Rather than the read error that a cancel ends in.
     cancel.check()?;
     done
+}
+
+/// The files in `archive`, by their paths in it. None if it cannot be read, which
+/// extracting it then says.
+pub fn file_names(archive: &Path) -> Vec<PathBuf> {
+    let is_zip = archive
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("sdz"));
+    let names: Vec<String> = if is_zip {
+        let zip = File::open(archive).ok().map(zip::ZipArchive::new);
+        let zip = zip.and_then(Result::ok);
+        zip.map_or(Vec::new(), |zip| {
+            let names = zip.file_names().flatten();
+            names.map(|name| name.to_string()).collect()
+        })
+    } else {
+        let listing = sevenz_rust2::Archive::open(archive);
+        listing.map_or(Vec::new(), |a| {
+            a.files.iter().map(|e| e.name.to_string()).collect()
+        })
+    };
+    names
+        .iter()
+        .filter_map(|n| crate::sanitize_rel(n))
+        .collect()
 }
 
 /// Refuse a 7-Zip that holds a name with a colon, which names a drive or a file's
@@ -690,7 +715,9 @@ fn walk_smf(dir: &Path, out: &mut Vec<PathBuf>) {
     };
     for entry in rd.flatten() {
         let p = entry.path();
-        if p.is_dir() {
+        if project_files::is_aside(&entry.file_name()) {
+            continue;
+        } else if p.is_dir() {
             walk_smf(&p, out);
         } else if p
             .extension()

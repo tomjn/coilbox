@@ -32,6 +32,13 @@ impl Take {
             Take::Minimap => vec!["minimap.png"],
         }
     }
+
+    /// [`Self::files`] without the ones that this map has nothing for.
+    pub fn files_of(self, mips: bool, grass: bool) -> Vec<&'static str> {
+        let mut names = self.files();
+        names.retain(|name| (mips || !name.starts_with("mip")) && (grass || *name != "vegmap.png"));
+        names
+    }
 }
 
 fn has_extension(path: &Path, wanted: &[&str]) -> bool {

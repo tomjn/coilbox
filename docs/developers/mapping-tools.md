@@ -410,6 +410,8 @@ The images go into the folder that holds the map's `.smf`:
 
 Cancel stops the decompile at any step and leaves your files as they were before it. The unpacked folder is deleted, unless you had an `-edit.sdd` folder from before, which keeps everything it held.
 
+Files that are there already are replaced only when the decompile has finished. If one of them is read only, the decompile stops before it starts and names the file. Until it ends, coilbox works in a folder whose name starts with a dot and has `coilbox-decompile` in it. If coilbox is closed part way, that folder stays, and the next decompile of the same map deletes it. A folder that an error message says was kept is yours to move or delete.
+
 When it finishes, a 3D view of the map appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, a playability panel and the decompiler's output. The map's settings are shown read only, in the same sections as the Compile page.
 
 - Show in folder opens the folder with the images.
