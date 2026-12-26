@@ -469,7 +469,7 @@ msgstr "（{totalCount}）"
 #: src/content/pages/components/ReplayBoxCount.tsx
 #, fuzzy
 msgid "({unpriced} of unknown cost)"
-msgstr "（{unpriced} 个成本未知）"
+msgstr "（{unpriced} 个消耗未知）"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -754,7 +754,7 @@ msgstr ""
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{0, plural, one {# destroyed unit has no metal cost in this unit list and counts nothing.} other {# destroyed units have no metal cost in this unit list and count nothing.}}"
-msgstr "{0, plural, other {# 个被摧毁的单位在此单位列表中没有金属成本，不计入。}}"
+msgstr "{0, plural, other {# 个被摧毁的单位在此单位列表中没有金属消耗，不计入。}}"
 
 #. placeholder {0}: state.report.groups.length
 #: src/content/pages/components/DuplicateContent.tsx
@@ -810,8 +810,9 @@ msgstr ""
 
 #. placeholder {0}: strays.length
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{0, plural, one {# feature is outside the map.} other {# features are outside the map.}}"
-msgstr ""
+msgstr "{0, plural, other {# 个地图物体位于地图之外。}}"
 
 #. placeholder {0}: lost.features
 #. placeholder {0}: scenery.features.length
@@ -905,8 +906,9 @@ msgstr "{0, plural, other {# 个值按输入原样写入，游戏可能会将其
 
 #. placeholder {0}: poor.length
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{0, plural, one {# join between terrain tiles does not fit.} other {# joins between terrain tiles do not fit.}}"
-msgstr ""
+msgstr "{0, plural, other {# 处地形图块的接缝不吻合。}}"
 
 #. placeholder {0}: tally.count
 #: src/content/pages/components/ReplaySelectedUnit.tsx
@@ -916,8 +918,9 @@ msgstr "{0, plural, other {# 次击杀}}"
 
 #. placeholder {0}: errors.length
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "{0, plural, one {# line or row could not be read: {first}} other {# lines or rows could not be read. The first: {first}}}"
-msgstr ""
+msgstr "{0, plural, other {有 # 行无法读取。第一行：{first}}}"
 
 #. placeholder {0}: unknown.length
 #: src/profile/health.ts
@@ -950,8 +953,9 @@ msgstr ""
 
 #. placeholder {0}: spots.length
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{0, plural, one {# metal spot is outside the map.} other {# metal spots are outside the map.}}"
-msgstr ""
+msgstr "{0, plural, other {# 个金属点位于地图之外。}}"
 
 #. placeholder {0}: metal.spotCount
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -3603,12 +3607,12 @@ msgstr "{game} 未安装，因此无法为单位命名。每个命令显示回�
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #, fuzzy
 msgid "{game} is not installed. Unit names come from the list this replay carries, which holds no costs."
-msgstr "{game} 未安装。单位名称来自此回放附带的列表，其中没有成本。"
+msgstr "{game} 未安装。单位名称来自此回放附带的列表，其中没有消耗数据。"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #, fuzzy
 msgid "{game} is not installed. Unit names come from the list this replay carries. Costs come from {otherName}, a different build, and may be wrong."
-msgstr "{game} 未安装。单位名称来自此回放附带的列表。成本来自另一个版本 {otherName}，可能有误。"
+msgstr "{game} 未安装。单位名称来自此回放附带的列表。消耗数据来自另一个版本 {otherName}，可能有误。"
 
 #: src/campaign/missionNeeds.ts
 #, fuzzy
@@ -5556,12 +5560,14 @@ msgid "{moduleName} names meshes this unit's geometry file does not hold."
 msgstr "{moduleName} 引用了此单位的几何体文件中没有的网格。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{more, plural, one {# more spot has the same problem.} other {# more spots have the same problem.}}"
-msgstr ""
+msgstr "{more, plural, other {另有 # 个点位有相同的问题。}}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{more, plural, one {It is placed # more time.} other {It is placed # more times.}}"
-msgstr ""
+msgstr "{more, plural, other {它还放置了 # 次。}}"
 
 #: src/workshop/pages/components/WeaponLibraryPanel.tsx
 #, fuzzy
@@ -5998,8 +6004,9 @@ msgid "{name} slides rather than turns when the unit moves, so it is not propose
 msgstr "{name} 在单位移动时是滑动而不是转动，因此不会被推荐为腿。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "{name} tiles are on a map with {other}'s settings."
-msgstr ""
+msgstr "{name}图块所在的地图使用的是{other}的设置。"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -6076,8 +6083,9 @@ msgid "{names} are legs on the same side at the same distance front to back, so 
 msgstr "{names} 是同一侧、前后距离相同的腿，因此无法得知各自属于哪一对，也不会推荐其中任何一个。"
 
 #: src/lego/legChains.ts
+#, fuzzy
 msgid "{names} are legs splayed out sideways, each a thigh and a shin with no foot piece, so their feet are left for you to pick."
-msgstr ""
+msgstr "{names} 是向侧面伸开的腿，每条由大腿和小腿组成，没有脚部部件，因此脚部留给你来选择。"
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -6316,8 +6324,9 @@ msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart}，{eventsPart}。"
 
 #: src/lego/actions.ts
+#, fuzzy
 msgid "{other} already defines the function {name}."
-msgstr ""
+msgstr "{other} 已定义函数 {name}。"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -6932,7 +6941,7 @@ msgstr "每分钟 {rate}"
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "{ratio} metal destroyed for each metal spent"
-msgstr "每消耗 1 金属摧毁 {ratio} 金属"
+msgstr "每花费 1 金属摧毁 {ratio} 金属"
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -7110,8 +7119,9 @@ msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.
 msgstr "{rootCount, plural, other {# 个部件没有父级，但模型只能有一个根。}}"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#, fuzzy
 msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
-msgstr ""
+msgstr "{rootName} 是根部件，因此视口的控制柄在单位的体积上。选择另一个部件即可将控制柄移到它的碰撞盒上。"
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -9743,7 +9753,7 @@ msgstr "BeamLaser 每个模拟帧播放一次。"
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
 msgid "A Beyond All Reason replay also carries the names of its units. Its build orders are named from those when its version is not installed and no list was kept. They hold no costs."
-msgstr "Beyond All Reason 的回放还附带其单位的名称。当其版本未安装且没有保留列表时，建造顺序会使用这些名称。其中没有成本。"
+msgstr "Beyond All Reason 的回放还附带其单位的名称。当其版本未安装且没有保留列表时，建造顺序会使用这些名称。其中没有消耗数据。"
 
 #: src/hub/pages/components/MapPicturesControl.tsx
 #, fuzzy
@@ -10375,8 +10385,9 @@ msgid "A mark is one order, in its player's colour."
 msgstr "每个标记是一个命令，使用其玩家的颜色。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "A mark on the ground uses the picture {picture}, which the project does not have."
-msgstr ""
+msgstr "地面上的一个标记使用图片 {picture}，但项目中没有该图片。"
 
 #: src/multiplayer/MatchFoundPanel.tsx
 #, fuzzy
@@ -10491,8 +10502,9 @@ msgid "a number"
 msgstr "数字"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "A number in the Ground detail section does not read, so nothing was written."
-msgstr ""
+msgstr "“地面细节”部分中有无法识别的数字，因此未写入任何内容。"
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "A pack in a folder"
@@ -11201,8 +11213,9 @@ msgid "About Coilbox"
 msgstr "关于 Coilbox"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About compression"
-msgstr ""
+msgstr "关于压缩"
 
 #: src/profile/SettingsSection.tsx
 #, fuzzy
@@ -11359,8 +11372,9 @@ msgid "About reloading the profile"
 msgstr "关于重新加载配置档案"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About remembering folders"
-msgstr ""
+msgstr "关于记住文件夹"
 
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy
@@ -11488,8 +11502,9 @@ msgid "About the hub address"
 msgstr "关于中心地址"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "About the map tools"
-msgstr ""
+msgstr "关于地图工具"
 
 #: src/sound/SoundSettings.tsx
 #, fuzzy
@@ -11709,8 +11724,9 @@ msgid "Achievements"
 msgstr "成就"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "acid"
-msgstr ""
+msgstr "酸液"
 
 #: src/conquest/planets.ts
 #: src/mapconv/pages/components/TileCutDrawer.tsx
@@ -13938,8 +13954,9 @@ msgid "Arc, degrees"
 msgstr "射界，度"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "archipelago"
-msgstr ""
+msgstr "群岛"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #, fuzzy
@@ -14178,8 +14195,9 @@ msgid "As the job rolls them"
 msgstr "按任务随机的结果"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "As they are in the file"
-msgstr ""
+msgstr "按文件中的顺序"
 
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -15480,8 +15498,9 @@ msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr "Beyond All Reason 没有列出“{gameName}”。"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "Biggest first"
-msgstr ""
+msgstr "从大到小"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
@@ -16676,8 +16695,9 @@ msgid "By map"
 msgstr "按地图"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "By name"
-msgstr ""
+msgstr "按名称"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -18028,8 +18048,9 @@ msgid "Choose a map."
 msgstr "请选择地图。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Choose a metal map to see where the metal is."
-msgstr ""
+msgstr "选择金属图以查看金属的位置。"
 
 #: src/lego/pages/components/ImportDrawer.tsx
 #, fuzzy
@@ -18104,8 +18125,9 @@ msgid "Choose an engine to host with."
 msgstr "请选择用于创建房间的引擎。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Choose an output folder first."
-msgstr ""
+msgstr "请先选择输出文件夹。"
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Choose an output folder to see its files."
@@ -18923,8 +18945,9 @@ msgid "Coilbox challenge"
 msgstr "Coilbox 挑战"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Coilbox comes with the SpringMapConvNG tools. Compile needs mapcompile and Decompile needs mapdecompile."
-msgstr ""
+msgstr "Coilbox 附带 SpringMapConvNG 工具。编译需要 mapcompile，反编译需要 mapdecompile。"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -19048,8 +19071,9 @@ msgid "Coilbox could not read {game}: {said}"
 msgstr "Coilbox 无法读取 {game}：{said}"
 
 #: src/lego/effectBitmaps.ts
+#, fuzzy
 msgid "Coilbox could not read {list}, so those are drawn as a plain round sprite."
-msgstr ""
+msgstr "Coilbox 无法读取 {list}，因此它们绘制为普通的圆形精灵。"
 
 #: src/hub/replaySend/messages.ts
 #, fuzzy
@@ -19423,8 +19447,9 @@ msgid "Coilbox is sending {subject}'s pictures to the hub."
 msgstr "Coilbox 正在将 {subject} 的图片发送到中心。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Coilbox is still reading the project."
-msgstr ""
+msgstr "Coilbox 仍在读取项目。"
 
 #: src/widgets/widgetSync.ts
 #, fuzzy
@@ -19579,8 +19604,9 @@ msgid "coilbox writes this script from the presets and the roles on your pieces,
 msgstr "coilbox 根据预设和你为部件指定的作用编写此脚本，因此它应该总能运行。请检查你应用的预设和指定的作用，如果看起来没问题，请将此问题作为 coilbox 的 bug 报告。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "coilbox-map.json has to be mended first, or the map would be built without what you placed on it."
-msgstr ""
+msgstr "必须先修复 coilbox-map.json，否则生成的地图会缺少你放置在上面的内容。"
 
 #: src/content/pages/components/GeneratedBadge.tsx
 #, fuzzy
@@ -19915,8 +19941,9 @@ msgid "Compare count"
 msgstr "比较数量"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Compare count is how many tiles 2 and 4 compare."
-msgstr ""
+msgstr "“比较数量”是第 2 项和第 4 项比较的图块数量。"
 
 #: src/lego/pages/components/LoadoutFamilyDrawer.tsx
 #: src/lego/pages/components/LoadoutPicker.tsx
@@ -20014,8 +20041,9 @@ msgid "Compile and decompile maps."
 msgstr "编译和反编译地图。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Compile failed"
-msgstr ""
+msgstr "编译失败"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -20027,8 +20055,9 @@ msgid "Compile stretches the heightmap, so that its darkest point is at Min heig
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Compile the map to check it."
-msgstr ""
+msgstr "编译地图以进行检查。"
 
 #: src/lego/pages/components/GameScriptPanel.tsx
 #, fuzzy
@@ -20042,8 +20071,9 @@ msgstr "已编译 <0>{smfPath}</0>"
 
 #. placeholder {0}: formatTime(result.at, { timeStyle: "short" })
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Compiled at {0}"
-msgstr ""
+msgstr "编译于 {0}"
 
 #: src/scenario/pages/components/MissionLuaCode.tsx
 #, fuzzy
@@ -20065,8 +20095,9 @@ msgid "Compiles the mission, checks it loads, then starts the engine."
 msgstr "编译任务，检查能否加载，然后启动引擎。"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Compiling"
-msgstr ""
+msgstr "编译"
 
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
@@ -20144,8 +20175,9 @@ msgid "Compound parts locked until a campaign grants them"
 msgstr "在战役授予之前锁定的组合零件"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Compression"
-msgstr ""
+msgstr "压缩"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -20574,16 +20606,19 @@ msgid "Converting"
 msgstr "转换中"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Converting the detail distribution."
-msgstr ""
+msgstr "正在转换细节分布图。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Converting the normal map."
-msgstr ""
+msgstr "正在转换法线贴图。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Converting the specular map."
-msgstr ""
+msgstr "正在转换高光贴图。"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -20980,8 +21015,9 @@ msgid "Could not check everything"
 msgstr "无法检查所有内容"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Could not check for the tools: {probeError}"
-msgstr ""
+msgstr "无法检查工具：{probeError}"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy
@@ -21010,8 +21046,9 @@ msgid "Could not count the backups: {0}"
 msgstr "无法统计备份数量：{0}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not delete \"{name}\": {reason}"
-msgstr ""
+msgstr "无法删除“{name}”：{reason}"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21264,8 +21301,9 @@ msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "无法从 {gameName} 读取 {unit} 的脚本：{reason}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not read {unreadFiles}"
-msgstr ""
+msgstr "无法读取 {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -21437,8 +21475,9 @@ msgid "Could not remove its entries: {line}"
 msgstr "无法移除其条目：{line}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not rename \"{name}\": {reason}"
-msgstr ""
+msgstr "无法重命名“{name}”：{reason}"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -21931,8 +21970,9 @@ msgid "Crush resistance"
 msgstr "抗碾压"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "crystal"
-msgstr ""
+msgstr "水晶"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -22389,8 +22429,9 @@ msgid "Deepest sea"
 msgstr ""
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Deepest sea must be more than 0."
-msgstr ""
+msgstr "最深海底必须大于 0。"
 
 #: src/workshop/pages/components/ArmorClassPanel.tsx
 #, fuzzy
@@ -23113,8 +23154,9 @@ msgid "Description (optional)"
 msgstr "描述（可选）"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "desert"
-msgstr ""
+msgstr "沙漠"
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -23222,12 +23264,14 @@ msgid "Diagnostics ({diagnosticCount})"
 msgstr "诊断（{diagnosticCount}）"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Diagonal, top left to bottom right"
-msgstr ""
+msgstr "对角线，左上到右下"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Diagonal, top right to bottom left"
-msgstr ""
+msgstr "对角线，右上到左下"
 
 #: src/hub/preview.ts
 #: src/scenario/pages/components/DialoguePanel.tsx
@@ -24282,8 +24326,9 @@ msgid "Drops flares"
 msgstr "投放诱饵弹"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "dry earth"
-msgstr ""
+msgstr "旱地"
 
 #: src/multiplayer/battle/GameTypePresetsControls.tsx
 #, fuzzy
@@ -24496,7 +24541,7 @@ msgstr "每方可容纳 {min} 到 {max} 名玩家。"
 #: src/content/pages/components/AdvantageChart.tsx
 #, fuzzy
 msgid "Each side's part of what all sides had, every {stepSec} seconds. Army value is the metal cost of finished, living fighting units, moving and fixed, and economy value the same for economy buildings. Income is each side's metal or energy income at the time. When no side has anything, the sides share equally."
-msgstr "每隔 {stepSec} 秒，各方在所有方总和中所占的比例。军队价值是已完成且存活的战斗单位（包括移动和固定单位）的金属成本，经济价值是经济建筑的金属成本。收入是各方当时的金属或能量收入。当所有方都没有时，各方平分。"
+msgstr "每隔 {stepSec} 秒，各方在所有方总和中所占的比例。军队价值是已完成且存活的战斗单位（包括移动和固定单位）的金属消耗，经济价值是经济建筑的金属消耗。收入是各方当时的金属或能量收入。当所有方都没有时，各方平分。"
 
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
@@ -24530,8 +24575,9 @@ msgid "east"
 msgstr "东"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "East"
-msgstr ""
+msgstr "东"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -24573,7 +24619,7 @@ msgstr "经济与耐久"
 #: src/content/pages/components/ReplayAwards.tsx
 #, fuzzy
 msgid "Economy destroyed counts the metal cost of enemy economy buildings. Fighting units destroyed counts the metal cost of enemy units and turrets with a weapon, apart from those that build. Efficiency is the metal cost of every enemy unit destroyed, divided by the metal spent. A unit still being built counts nothing."
-msgstr "“摧毁的经济”统计敌方经济建筑的金属成本。“摧毁的战斗单位”统计敌方带武器的单位和炮塔的金属成本，不包括能建造的单位。“效率”是摧毁的所有敌方单位的金属成本除以消耗的金属。仍在建造的单位不计入。"
+msgstr "“摧毁的经济”统计敌方经济建筑的金属消耗。“摧毁的战斗单位”统计敌方带武器的单位和炮塔的金属消耗，不包括能建造的单位。“效率”是摧毁的所有敌方单位的金属消耗除以花费的金属。仍在建造的单位不计入。"
 
 #: src/content/pages/components/AdvantageChart.tsx
 #, fuzzy
@@ -26395,8 +26441,9 @@ msgstr "推荐游戏"
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/scenario/pages/components/FeaturePicker.tsx
 #: src/scenario/pages/components/modes.tsx
+#, fuzzy
 msgid "Features"
-msgstr ""
+msgstr "地图物体"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -26903,8 +26950,9 @@ msgid "Fix colours"
 msgstr "修复颜色"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Fix the errors in the problems list to package the map."
-msgstr ""
+msgstr "修复问题列表中的错误后才能打包地图。"
 
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "Fix the errors in the problems list to publish the map."
@@ -27515,8 +27563,9 @@ msgid "Forward one frame"
 msgstr "前进一帧"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Found"
-msgstr ""
+msgstr "已找到"
 
 #: src/multiplayer/admin/ChannelsSection.tsx
 #, fuzzy
@@ -28763,8 +28812,9 @@ msgid "Golden cow"
 msgstr "金牛"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "golden sand"
-msgstr ""
+msgstr "金色沙地"
 
 #: src/content/index.ts
 #, fuzzy
@@ -28812,12 +28862,14 @@ msgid "Green channel"
 msgstr ""
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "green fields"
-msgstr ""
+msgstr "绿野"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "green planet"
-msgstr ""
+msgstr "绿色星球"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -28886,8 +28938,9 @@ msgid "Ground height"
 msgstr ""
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Ground height must be more than 0."
-msgstr ""
+msgstr "地面高度必须大于 0。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -28938,8 +28991,9 @@ msgid "Ground specular"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Ground texture"
-msgstr ""
+msgstr "地面纹理"
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -29306,8 +29360,9 @@ msgid "Height must be above 0."
 msgstr "高度必须大于 0。"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Height must be an even number, 2 or more."
-msgstr ""
+msgstr "高度必须是不小于 2 的偶数。"
 
 #: src/conquest/mapEditor/MapSettings.tsx
 #, fuzzy
@@ -29315,8 +29370,9 @@ msgid "Height scale"
 msgstr "高度比例"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "heightmap"
-msgstr ""
+msgstr "高度图"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -29558,8 +29614,9 @@ msgid "Highest ground"
 msgstr ""
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Highest ground must be more than 0."
-msgstr ""
+msgstr "最高地面必须大于 0。"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -30411,8 +30468,9 @@ msgid "I won"
 msgstr "我赢了"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "ice"
-msgstr ""
+msgstr "冰原"
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -30554,8 +30612,9 @@ msgstr "图片"
 #. placeholder {0}: converting.index
 #. placeholder {1}: converting.total
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Image {0} of {1}."
-msgstr ""
+msgstr "第 {0} 张图片，共 {1} 张。"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Image files"
@@ -31060,8 +31119,9 @@ msgid "Include my best result as text"
 msgstr "以文本形式附上我的最佳成绩"
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "Includes all imported Lua, which can change any unit."
-msgstr ""
+msgstr "包括所有已导入的 Lua，它们可以更改任何单位。"
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -32188,8 +32248,9 @@ msgid "Jump to a unit, a field, a section or an action"
 msgstr "跳转到单位、字段、分区或操作"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "jungle"
-msgstr ""
+msgstr "丛林"
 
 #: src/lib/relativeTime.ts
 #, fuzzy
@@ -32905,8 +32966,9 @@ msgid "Launching…"
 msgstr "启动中…"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "lava"
-msgstr ""
+msgstr "熔岩"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Lava"
@@ -33224,12 +33286,14 @@ msgid "Left the Open Annihilation battle"
 msgstr "已离开 Open Annihilation 战斗"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Left to right"
-msgstr ""
+msgstr "从左到右"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Left to right and top to bottom"
-msgstr ""
+msgstr "从左到右并从上到下"
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -34413,8 +34477,9 @@ msgid "Made with coilbox {0}"
 msgstr "使用 coilbox {0} 制作"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "main texture"
-msgstr ""
+msgstr "主纹理"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -34897,12 +34962,14 @@ msgid "mapinfo.lua keys the engine warns on"
 msgstr "引擎会警告的 mapinfo.lua 键"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "mapinfo.lua names {path}, which is not in the folder."
-msgstr ""
+msgstr "mapinfo.lua 指定了 {path}，但文件夹中没有该文件。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "mapinfo.lua sets what the engine warns about: {keys}"
-msgstr ""
+msgstr "mapinfo.lua 设置了引擎会发出警告的项目：{keys}"
 
 #: src/mapconv/index.ts
 #: src/mapconv/pages/ProjectsPage.tsx
@@ -35810,24 +35877,29 @@ msgid "Mirror what I place"
 msgstr ""
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: left to right"
-msgstr ""
+msgstr "镜像：从左到右"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: left to right and top to bottom"
-msgstr ""
+msgstr "镜像：从左到右并从上到下"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: top left to bottom right"
-msgstr ""
+msgstr "镜像：从左上到右下"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: top right to bottom left"
-msgstr ""
+msgstr "镜像：从右上到左下"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Mirror: top to bottom"
-msgstr ""
+msgstr "镜像：从上到下"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 msgid "Mirrored"
@@ -35842,12 +35914,14 @@ msgstr "镜像副本"
 #. placeholder {1}: make.progress.total
 #. placeholder {2}: make.progress.file
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Mirroring image {0} of {1}, {2}"
-msgstr ""
+msgstr "正在镜像第 {0} 张图片，共 {1} 张，{2}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Mirroring the images"
-msgstr ""
+msgstr "正在镜像图片"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -35900,8 +35974,9 @@ msgid "missing"
 msgstr "缺失"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Missing"
-msgstr ""
+msgstr "缺少"
 
 #: src/campaign/index.ts
 #: src/scenario/validate.ts
@@ -36084,8 +36159,9 @@ msgid "Mods"
 msgstr "协管员"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "moon"
-msgstr ""
+msgstr "月球"
 
 #: src/conquest/planets.ts
 #, fuzzy
@@ -37042,12 +37118,14 @@ msgstr "需要组"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
+#, fuzzy
 msgid "Needs a heightmap, a Min height and a Max height, under Terrain."
-msgstr ""
+msgstr "需要在“地形”下设置高度图、最小高度和最大高度。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Needs a heightmap, under Terrain."
-msgstr ""
+msgstr "需要在“地形”下设置高度图。"
 
 #: src/scenario/pages/components/registries.ts
 #, fuzzy
@@ -37070,12 +37148,14 @@ msgid "Needs a recording of the match."
 msgstr "需要对局的录制。"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Needs a square map."
-msgstr ""
+msgstr "需要正方形地图。"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Needs a square map. This one is {worldWidth} by {worldHeight}."
-msgstr ""
+msgstr "需要正方形地图。此地图为 {worldWidth} × {worldHeight}。"
 
 #: src/scenario/pages/components/triggers.ts
 #, fuzzy
@@ -37174,8 +37254,9 @@ msgid "Needs the map {name}."
 msgstr "需要地图 {name}。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Needs the map in the 3D view."
-msgstr ""
+msgstr "需要在 3D 视图中显示地图。"
 
 #: src/content/pages/components/ReplayMapCard.tsx
 #, fuzzy
@@ -37183,8 +37264,9 @@ msgid "Needs the map's picture and height data."
 msgstr "需要地图的图片和高度数据。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Needs the size of the ground picture, which has not been read."
-msgstr ""
+msgstr "需要地面图的大小，但尚未读取。"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -38707,12 +38789,14 @@ msgid "No model has a second texture. A <0>.3do</0> carries no glow, no shine an
 msgstr "没有模型带有第二张纹理。<0>.3do</0> 不含发光、高光和镂空遮罩，所以没有可放的内容，coilbox 会将其留空，而不是写入一个替代品，把这三项对所有单位都固定为同一个值。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "No model in {gameName}: {shownNames}"
-msgstr ""
+msgstr "{gameName} 中没有模型：{shownNames}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "No model in {gameName}: {shownNames} and {moreNames} more"
-msgstr ""
+msgstr "{gameName} 中没有模型：{shownNames}，以及另外 {moreNames} 个"
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -39934,12 +40018,14 @@ msgid "north"
 msgstr "北"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "North"
-msgstr ""
+msgstr "北"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "North east"
-msgstr ""
+msgstr "东北"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -39956,8 +40042,9 @@ msgid "north to south"
 msgstr "自北向南"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "North west"
-msgstr ""
+msgstr "西北"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -40072,8 +40159,9 @@ msgid "Not changed"
 msgstr "未更改"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Not checked"
-msgstr ""
+msgstr "未检查"
 
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
@@ -40081,8 +40169,9 @@ msgid "Not checked, because every battle you host goes through the server's rela
 msgstr "未检查，因为你创建的每个房间都会经过服务器的中继。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Not compiled yet"
-msgstr ""
+msgstr "尚未编译"
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -42684,8 +42773,9 @@ msgid "Other players can now download it from the hub's mirrors."
 msgstr "其他玩家现在可以从中心的镜像下载它。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Other settings"
-msgstr ""
+msgstr "其他设置"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -42758,8 +42848,9 @@ msgid "Output"
 msgstr "输出"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "output folder"
-msgstr ""
+msgstr "输出文件夹"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #: src/mapconv/outputFolder.ts
@@ -42770,8 +42861,9 @@ msgid "Output folder"
 msgstr "输出文件夹"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "output name"
-msgstr ""
+msgstr "输出名称"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -42926,12 +43018,14 @@ msgid "package {rapidPackage} via {rapidTag}"
 msgstr "通过 {rapidTag} 获取的包 {rapidPackage}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Package format"
-msgstr ""
+msgstr "打包格式"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Package options"
-msgstr ""
+msgstr "打包选项"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -42951,8 +43045,9 @@ msgstr "packages/ 中有 rapid 包，但旁边没有 pool/。请同时复制 poo
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Packaging…"
-msgstr ""
+msgstr "正在打包…"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -43321,8 +43416,9 @@ msgid "Patches"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Patches need the size of the ground picture, which has not been read."
-msgstr ""
+msgstr "贴片需要地面图的大小，但尚未读取。"
 
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Patches, the top one first"
@@ -43554,8 +43650,9 @@ msgid "Pick a key to see what it does."
 msgstr "选择一个按键查看其作用。"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Pick a location."
-msgstr ""
+msgstr "请选择位置。"
 
 #: src/placement/BlueprintOnMap.tsx
 #, fuzzy
@@ -43563,8 +43660,9 @@ msgid "Pick a map to see which of this layout's buildings the ground would take.
 msgstr "选择一张地图，查看此布局中哪些建筑可以放在该地形上。你在这里的任何操作都不会改变布局。"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Pick a map."
-msgstr ""
+msgstr "请选择地图。"
 
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #, fuzzy
@@ -43587,8 +43685,9 @@ msgid "Pick a target"
 msgstr "选择目标"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Pick a texture."
-msgstr ""
+msgstr "请选择纹理。"
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Pick a Total Annihilation or TA: Kingdoms map, name it and pick where its folder goes."
@@ -43685,8 +43784,9 @@ msgid "Pick the layouts to put in one file. Coilbox writes them into a game's ow
 msgstr "选择要放进一个文件的布局。Coilbox 会把它们写入游戏自身的蓝图文件，由游戏自己的 widget 读取，或者写出到一个你可以发给别人打开的文件。文件中已有同名布局时，会在原位置替换该条目，写入之前会先复制该文件。"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Pick the Total Annihilation or TA: Kingdoms folder."
-msgstr ""
+msgstr "请选择 Total Annihilation 或 TA: Kingdoms 文件夹。"
 
 #: src/home/zones/Greeting.tsx
 #, fuzzy
@@ -44397,8 +44497,9 @@ msgid "Playing the match back. {label}."
 msgstr "正在回放对局。{label}。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Playing the match…"
-msgstr ""
+msgstr "正在进行对局…"
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -44464,7 +44565,7 @@ msgstr "PNG 图片"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
-msgstr "指向单位可显示其名称。点击单位可保持显示名称，并在地图旁边查看其卡片，其中有生命值、已存活时间以及武器瞄准的目标。如果回放已分析，卡片还会显示它的击杀数及被击杀单位的金属成本。单位死亡后，卡片会说明死亡时间和被什么击杀，并用叉号标出位置。点击地面或按 Escape 可取消选中。如果绘制了矩形区域，Escape 会先清除它。"
+msgstr "指向单位可显示其名称。点击单位可保持显示名称，并在地图旁边查看其卡片，其中有生命值、已存活时间以及武器瞄准的目标。如果回放已分析，卡片还会显示它的击杀数及被击杀单位的金属消耗。单位死亡后，卡片会说明死亡时间和被什么击杀，并用叉号标出位置。点击地面或按 Escape 可取消选中。如果绘制了矩形区域，Escape 会先清除它。"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -44974,8 +45075,9 @@ msgid "Project"
 msgstr "项目"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "project folder"
-msgstr ""
+msgstr "项目文件夹"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -45269,8 +45371,9 @@ msgid "Quarter"
 msgstr ""
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Quarter turn"
-msgstr ""
+msgstr "四分之一圈"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -46070,8 +46173,9 @@ msgid "Reading the compound part's meshes."
 msgstr "正在读取组合零件的网格。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Reading the features…"
-msgstr ""
+msgstr "正在读取地图物体…"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -46143,8 +46247,9 @@ msgid "Reading the map's trees and rocks…"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Reading the metal map…"
-msgstr ""
+msgstr "正在读取金属图…"
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
@@ -46596,8 +46701,9 @@ msgid "Red giant"
 msgstr "红巨星"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "red planet"
-msgstr ""
+msgstr "红色星球"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -46966,8 +47072,9 @@ msgid "Rematch: {rematchMapName}"
 msgstr "再战：{rematchMapName}"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Remember folders"
-msgstr ""
+msgstr "记住文件夹"
 
 #: src/content/pages/components/RemixPanel.tsx
 #: src/content/pages/PlayerDossierPage.tsx
@@ -48096,8 +48203,9 @@ msgid "Resize sidebar"
 msgstr "调整侧边栏大小"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Resize the compile output"
-msgstr ""
+msgstr "调整编译输出的大小"
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "Resize the decompile output"
@@ -48128,8 +48236,9 @@ msgid "Resize the preview column"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Resize the settings panel"
-msgstr ""
+msgstr "调整设置面板的大小"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -49558,8 +49667,9 @@ msgstr "正在扫描已安装的游戏…"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Scanning for the map…"
-msgstr ""
+msgstr "正在扫描地图…"
 
 #: src/content/pages/components/RemixPanel.tsx
 #, fuzzy
@@ -49823,8 +49933,9 @@ msgid "Sea"
 msgstr ""
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "sea and sand"
-msgstr ""
+msgstr "海与沙"
 
 #: src/mapconv/pages/components/SeaLevelControl.tsx
 msgid "Sea level"
@@ -50247,8 +50358,9 @@ msgid "Seed accounts before the timed phase (register)"
 msgstr "在计时阶段前创建种子账号（register）"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Seed must be a whole number, 0 or more."
-msgstr ""
+msgstr "种子必须是不小于 0 的整数。"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -52624,8 +52736,9 @@ msgid "Sky colour"
 msgstr "天空颜色"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "slate"
-msgstr ""
+msgstr "板岩"
 
 #: src/i18n/frameStrings.ts
 #, fuzzy
@@ -53033,12 +53146,14 @@ msgid "south"
 msgstr "南"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "South"
-msgstr ""
+msgstr "南"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "South east"
-msgstr ""
+msgstr "东南"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -53046,12 +53161,14 @@ msgid "south edge"
 msgstr "南边缘"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "South west"
-msgstr ""
+msgstr "西南"
 
 #: src/lego/shortcuts.ts
+#, fuzzy
 msgid "Space"
-msgstr ""
+msgstr "空格"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -53247,24 +53364,29 @@ msgid "Spot {0}"
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Extractor radius is too small for it."
-msgstr ""
+msgstr "位于 X {x}、Z {z} 的点位 {number} 提供 {metal} 金属，但开采器半径对它来说太小。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives {metal} metal, and Maximum metal is too low for it. Set it to {needs} or more."
-msgstr ""
+msgstr "位于 X {x}、Z {z} 的点位 {number} 提供 {metal} 金属，但最大金属量对它来说太低。请将其设为 {needs} 或更高。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} gives no metal, so it cannot be written to the metal map."
-msgstr ""
+msgstr "位于 X {x}、Z {z} 的点位 {number} 不提供金属，因此无法写入金属图。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} has too little room for {metal} metal. Move it away from its neighbour or the map's edge, or raise Maximum metal."
-msgstr ""
+msgstr "位于 X {x}、Z {z} 的点位 {number} 空间太小，容不下 {metal} 金属。请将其移离相邻点位或地图边缘，或提高最大金属量。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
-msgstr ""
+msgstr "位于 X {x}、Z {z} 的点位 {number} 在地图之外，因此无法写入金属图。"
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
@@ -53791,8 +53913,9 @@ msgid "start scenario ''{scenarioName}'' names no game and map, so there is noth
 msgstr "启动场景“{scenarioName}”未指定游戏和地图，所以无法游玩"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Start the match"
-msgstr ""
+msgstr "开始对局"
 
 #: src/campaign/pages/components/ScriptEditor.tsx
 #, fuzzy
@@ -54107,8 +54230,9 @@ msgid "Still loading this game's AI list. Try again."
 msgstr "仍在加载此游戏的 AI 列表。请重试。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Still needed to compile: {needed}. The problems list in this bar shows where."
-msgstr ""
+msgstr "编译还需要：{needed}。此栏中的问题列表会显示它们的位置。"
 
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
@@ -54604,8 +54728,9 @@ msgid "Symmetry options"
 msgstr "对称选项"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Symmetry preview"
-msgstr ""
+msgstr "对称预览"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -54934,20 +55059,24 @@ msgid "Team {team}"
 msgstr "队伍 {team}"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Team {team} is cut off from the other starts for {named} and {more} more."
-msgstr ""
+msgstr "对于 {named} 和另外 {more} 种单位，队伍 {team} 与其他出生点之间没有通路。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Team {team} is cut off from the other starts for {named}."
-msgstr ""
+msgstr "对于 {named}，队伍 {team} 与其他出生点之间没有通路。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Team {team} starts outside the map."
-msgstr ""
+msgstr "队伍 {team} 的出生点在地图之外。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Team {team} starts under water."
-msgstr ""
+msgstr "队伍 {team} 的出生点在水下。"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -55082,8 +55211,9 @@ msgstr "地形工具"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
+#, fuzzy
 msgid "Terrain types"
-msgstr ""
+msgstr "地形类型"
 
 #: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
@@ -55155,8 +55285,9 @@ msgstr ""
 
 #. placeholder {0}: i18n._(TEST_STEP_NAME[test.step])
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Test play stopped at {0}."
-msgstr ""
+msgstr "试玩停止于：{0}。"
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
@@ -55543,7 +55674,7 @@ msgstr "\"{kind}\" 区域"
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
 msgid "The {resourceName} cost of each line's finished, living units every {periodSec} seconds, stacked by what each unit is for. A unit counts from the moment it is finished until it is destroyed, and moves with it when it is given away or captured. A unit still being built counts nothing. Costs and kinds come from the unit definitions of the run that analysed the replay, and every panel has the same scale. Metal and energy are never added together."
-msgstr "每隔 {periodSec} 秒，每条线的已完成且存活的单位的{resourceName}成本，按单位用途堆叠。单位从完成时开始计入，直到被摧毁为止；被转让或占领时会随之转移。仍在建造的单位不计入。成本和类别来自分析该回放时的单位定义，所有面板使用相同的刻度。金属和能量从不相加。"
+msgstr "每隔 {periodSec} 秒，每条线的已完成且存活的单位的{resourceName}消耗，按单位用途堆叠。单位从完成时开始计入，直到被摧毁为止；被转让或占领时会随之转移。仍在建造的单位不计入。消耗和类别来自分析该回放时的单位定义，所有面板使用相同的刻度。金属和能量从不相加。"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -55819,8 +55950,9 @@ msgid "The commands could not be copied."
 msgstr ""
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "The Compile page starts with this choice. You can still change it there for each map."
-msgstr ""
+msgstr "“编译”页面以此选项开始。你仍可在那里为每张地图更改它。"
 
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "The compiled map is not there yet."
@@ -56297,13 +56429,15 @@ msgid "The feature left behind on death."
 msgstr "死亡后留下的地图物体。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The feature name {name} is over 31 characters, and the engine crashes loading a map file that holds it."
-msgstr ""
+msgstr "地图物体名称 {name} 超过 31 个字符，引擎加载包含它的地图文件时会崩溃。"
 
 #. placeholder {0}: features.errors[0]
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The features could not be read: {0}"
-msgstr ""
+msgstr "无法读取地图物体：{0}"
 
 #: src/lego/balance.ts
 #, fuzzy
@@ -56416,8 +56550,9 @@ msgid "The file paints with {imagesUsed} textures where a Spring unit has one, s
 msgstr "该文件使用 {imagesUsed} 张纹理着色，而 Spring 单位只有一张，所以取用了第一张，模型的其余部分都用它绘制。"
 
 #: src/mapconv/pages/SettingsSection.tsx
+#, fuzzy
 msgid "The file pickers open in the folders you used last time. Turning this off forgets them."
-msgstr ""
+msgstr "文件选择器会打开你上次使用的文件夹。关闭此项会清除这些记录。"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -56821,8 +56956,9 @@ msgid "The grass map could not be read: {0}"
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The grass map is {width} × {height}px, which is not the shape of the ground picture."
-msgstr ""
+msgstr "草地图为 {width} × {height}px，与地面图的形状不符。"
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #, fuzzy
@@ -56884,12 +57020,14 @@ msgid "The height a gunship holds above the ground."
 msgstr "武装直升机保持的离地高度。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The heightmap is {width} × {height}px. This ground picture needs {wantedWidth} × {wantedHeight}px."
-msgstr ""
+msgstr "高度图为 {width} × {height}px。此地面图需要 {wantedWidth} × {wantedHeight}px。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The heightmap of the patch {name} cannot be read: {why}"
-msgstr ""
+msgstr "无法读取贴片 {name} 的高度图：{why}"
 
 #: src/mapconv/tilePictures.ts
 msgid "The heights of the tile {name} are damaged."
@@ -57668,8 +57806,9 @@ msgid "The lowest foot or wheel is {height} elmos above the ground."
 msgstr "最低的脚或轮子离地 {height} elmo。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The main texture {maintexture} cannot be read."
-msgstr ""
+msgstr "无法读取主纹理 {maintexture}。"
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
@@ -57734,8 +57873,9 @@ msgid "The map for this warpath could not be generated."
 msgstr "无法生成此征途的地图。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The map has fewer than two start positions."
-msgstr ""
+msgstr "地图的出生点少于两个。"
 
 #: src/scenario/pages/components/ShortcutsList.tsx
 #, fuzzy
@@ -57743,8 +57883,9 @@ msgid "The map has its own keys for stepping through what is placed, moving it, 
 msgstr "地图有自己的按键，用于依次切换、移动、旋转和删除已放置的对象。聚焦地图并按 <0>?</0> 即可听取说明。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map has lava, so it needs a heightmap, a Min height and a Max height to be compiled."
-msgstr ""
+msgstr "地图有熔岩，因此需要高度图、最小高度和最大高度才能编译。"
 
 #: src/runlite/mapRun.ts
 #, fuzzy
@@ -57752,20 +57893,24 @@ msgid "The map has no location \"{id}\"."
 msgstr "地图中没有地点 \"{id}\"。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map has no main texture, so it cannot be compiled."
-msgstr ""
+msgstr "地图没有主纹理，因此无法编译。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The map has no name."
-msgstr ""
+msgstr "地图没有名称。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map has no output folder, so it cannot be compiled."
-msgstr ""
+msgstr "地图没有输出文件夹，因此无法编译。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map has no output name, so it cannot be compiled."
-msgstr ""
+msgstr "地图没有输出名称，因此无法编译。"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "The map has no room for the selected tiles turned this way."
@@ -57777,8 +57922,9 @@ msgid "The map has no two locations joined by a link."
 msgstr "地图中没有任何两个地点通过连线相连。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The map has no version."
-msgstr ""
+msgstr "地图没有版本。"
 
 #. placeholder {0}: units.width
 #. placeholder {1}: units.height
@@ -57820,8 +57966,9 @@ msgid "The map uses a short fading edge instead."
 msgstr "地图改用一圈短的渐隐边缘。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map was changed while the files were written, so it has its old size. Select Apply again."
-msgstr ""
+msgstr "写入文件时地图被更改，因此它仍是旧的大小。请再次选择“应用”。"
 
 #: src/conquest/handmade/library.ts
 #, fuzzy
@@ -57857,8 +58004,9 @@ msgid "The map would have {teams} start positions. The engine reads no more than
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map's colour is still loading. Try again."
-msgstr ""
+msgstr "地图的颜色仍在加载。请重试。"
 
 #: src/mapconv/pages/components/MapSize.tsx
 msgid "The map's ground picture is {acrossText} by {downText} pixels, which takes {gigabytes} GB of memory uncompressed."
@@ -57869,16 +58017,19 @@ msgid "The map's heights are not known. Set the heightmap and its height range, 
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map's mapinfo.lua cannot be read, so its start positions would stay behind. Correct the file first."
-msgstr ""
+msgstr "无法读取地图的 mapinfo.lua，因此其出生点不会随之移动。请先修正该文件。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map's mapinfo.lua cannot be read: {fileError}"
-msgstr ""
+msgstr "无法读取地图的 mapinfo.lua：{fileError}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The map's mapinfo.lua has not been read."
-msgstr ""
+msgstr "尚未读取地图的 mapinfo.lua。"
 
 #: src/mapconv/pages/components/SettingsNotices.tsx
 msgid "The map's settings could not be read, so the map info fields start empty."
@@ -57889,12 +58040,14 @@ msgid "The map's settings could not be read."
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The map's settings do not match its {name} tiles."
-msgstr ""
+msgstr "地图的设置与其{name}图块不符。"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "The map's trees and rocks have not been read."
-msgstr ""
+msgstr "尚未读取地图的树木和岩石。"
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
@@ -57959,8 +58112,9 @@ msgstr "无法读取 {name} 的网格：{reason}"
 
 #. placeholder {0}: metal.error
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The metal map could not be read: {0}"
-msgstr ""
+msgstr "无法读取金属图：{0}"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MetalFigures.tsx
@@ -57969,12 +58123,14 @@ msgid "The metal map has no metal."
 msgstr "金属图中没有金属。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The metal map is {width} × {height}px, which is not the shape of the ground picture."
-msgstr ""
+msgstr "金属图为 {width} × {height}px，与地面图的形状不符。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The metal map is upside down compared with {smf}, which puts its metal on the wrong side of the map. Decompile the map again."
-msgstr ""
+msgstr "金属图与 {smf} 相比上下颠倒，会使金属出现在地图的错误一侧。请重新反编译地图。"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -57991,20 +58147,24 @@ msgid "The minimap field is emptied. Compile then draws a minimap from the groun
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The minimap file shows the map without its painted sea floor."
-msgstr ""
+msgstr "小地图文件显示的地图不含绘制的海床。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The minimap file shows the map without its patches."
-msgstr ""
+msgstr "小地图文件显示的地图不含贴片。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The minimap file shows the map without its terrain tiles."
-msgstr ""
+msgstr "小地图文件显示的地图不含地形图块。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The minimap is {width} × {height}px. It must be 1024 × 1024."
-msgstr ""
+msgstr "小地图为 {width} × {height}px。它必须是 1024 × 1024。"
 
 #: src/mapconv/pages/DecompilePage.tsx
 msgid "The minimap only"
@@ -58266,8 +58426,9 @@ msgid "The one started last takes it."
 msgstr "最后开始的那个生效。"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "The ones that fit first"
-msgstr ""
+msgstr "能放下的优先"
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -58307,8 +58468,9 @@ msgid "The outcome could not be read from the replay. How did the battle end?"
 msgstr "无法从回放中读取结果。这场战斗的结果如何？"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
-msgstr ""
+msgstr "输出文件夹 {outDir} 不存在，因此未编译地图。请连接其所在的驱动器，或选择其他文件夹。"
 
 #: src/skins/readSkin.ts
 #, fuzzy
@@ -58331,8 +58493,9 @@ msgid "The panel line <0>{line}</0> needs a height, such as <1>{line} 320</1>, b
 msgstr "面板行 <0>{line}</0> 需要一个高度，例如 <1>{line} 320</1>，因为此页面还有其他内容。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The patch {name} is far larger than the map."
-msgstr ""
+msgstr "贴片 {name} 远大于地图。"
 
 #: src/content/mapImage.ts
 #: src/lego/projects.ts
@@ -58351,8 +58514,9 @@ msgid "the picture is not the shape this unit's footprint frames to, which is a 
 msgstr "图片的形状与此单位占地框出的形状不符，这是 coilbox 的错误，而不是游戏的。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The picture of the patch {name} cannot be read: {why}"
-msgstr ""
+msgstr "无法读取贴片 {name} 的图片：{why}"
 
 #: src/mapconv/tilePictures.ts
 msgid "The picture of the tile {name} is damaged."
@@ -58461,12 +58625,14 @@ msgid "The project has no copy of the tile {tile} from {set}. Delete it or place
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The project's folder {docFolder} is not there, so what you placed on the map cannot be read. It may have been moved, or be on a drive that is not connected."
-msgstr ""
+msgstr "项目文件夹 {docFolder} 不存在，因此无法读取你放置在地图上的内容。它可能已被移动，或位于未连接的驱动器上。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The project's map file has not been read."
-msgstr ""
+msgstr "尚未读取项目的地图文件。"
 
 #: src/workshop/pages/components/EquipWeaponPopover.tsx
 #, fuzzy
@@ -58870,8 +59036,9 @@ msgid "The script stopped"
 msgstr "脚本已停止"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The sea floor of the imported map was made for other water, so its colours are off."
-msgstr ""
+msgstr "导入地图的海床是为其他水体制作的，因此颜色不准确。"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -59034,8 +59201,9 @@ msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sp
 msgstr "引擎判定命中、点击和射击的形状。如果没有，它会使用包围整个单位的球体，这个点击范围比细长单位看起来要大得多。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
-msgstr ""
+msgstr "光泽图为 {width} × {height}px，与地面图的形状不符。"
 
 #: src/lego/banking.ts
 #, fuzzy
@@ -59128,12 +59296,14 @@ msgid "The start and the goal are both \"{place}\". They must be different locat
 msgstr "起点和终点都是“{place}”。它们必须是不同的地点。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The start box {name} has a corner outside the map."
-msgstr ""
+msgstr "出生区域 {name} 有一个角在地图之外。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The start box {name} has no start point."
-msgstr ""
+msgstr "出生区域 {name} 没有起始点。"
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -59196,8 +59366,9 @@ msgid "The texture file has changed."
 msgstr "纹理文件已更改。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "The texture has not been read yet, so the metal map cannot be drawn."
-msgstr ""
+msgstr "尚未读取纹理，因此无法绘制金属图。"
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -59328,8 +59499,9 @@ msgid "The type map could not be read: {0}"
 msgstr ""
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "The type map is {width} × {height}px, which is not the shape of the ground picture."
-msgstr ""
+msgstr "类型图为 {width} × {height}px，与地面图的形状不符。"
 
 #: src/lego/skeletonEdit.ts
 #, fuzzy
@@ -59382,8 +59554,9 @@ msgid "The unit definition, the model and the texture changed."
 msgstr "单位定义、模型和纹理已更改。"
 
 #: src/lego/proposePlan.ts
+#, fuzzy
 msgid "The unit flies, but its script turns no gun and names no fire point or nano piece, so only its body could be picked and no plan is proposed."
-msgstr ""
+msgstr "该单位会飞行，但其脚本没有转动任何炮，也没有指定开火点或纳米部件，因此只能选出其机身，无法提出方案。"
 
 #: src/lego/proposePlan.ts
 #, fuzzy
@@ -59476,8 +59649,9 @@ msgid "The unit moves, but no legs or wheels were found that turn as it does, so
 msgstr "该单位会移动，但没有找到随其转动的腿或轮子，因此不推荐任何方案。"
 
 #: src/lego/proposePlan.ts
+#, fuzzy
 msgid "The unit sails, but its script turns no gun and names no fire point or nano piece, so only its hull could be picked and no plan is proposed."
-msgstr ""
+msgstr "该单位会航行，但其脚本没有转动任何炮，也没有指定开火点或纳米部件，因此只能选出其船体，无法提出方案。"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -59555,8 +59729,9 @@ msgid "the value you set for {path}"
 msgstr "你为 {path} 设置的值"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#, fuzzy
 msgid "The viewport's handles are on the unit's volume."
-msgstr ""
+msgstr "视口的控制柄在单位的体积上。"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -60057,8 +60232,9 @@ msgid "This blueprint is for {wanted}. Your games could not be read, so it has n
 msgstr "此蓝图适用于 {wanted}。无法读取你的游戏，所以没有与它们核对。"
 
 #: src/placement/BlueprintEditor.tsx
+#, fuzzy
 msgid "This blueprint names no game, so its buildings are drawn as boxes."
-msgstr ""
+msgstr "此蓝图没有指定游戏，因此其建筑绘制为方块。"
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -60216,12 +60392,14 @@ msgid "This clip is too large to import from the archive. Use the file picker in
 msgstr "此片段太大，无法从归档中导入。请改用文件选择器。"
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "This collection has no edits, so there is nothing to pack."
-msgstr ""
+msgstr "此合集没有编辑，因此没有可封装的内容。"
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "This collection has no edits, so there is nothing to package."
-msgstr ""
+msgstr "此合集没有编辑，因此没有可打包的内容。"
 
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -61056,8 +61234,9 @@ msgid "This picture is {0} by {1} pixels. Check it is the vent mark you meant to
 msgstr ""
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "This picture is {width} × {height}px. Each side must be a multiple of {SIDE}px, such as {nearWidth} × {nearHeight}px."
-msgstr ""
+msgstr "此图片为 {width} × {height}px。每条边必须是 {SIDE}px 的倍数，例如 {nearWidth} × {nearHeight}px。"
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -61174,8 +61353,9 @@ msgid "This project has nothing that packs into a tweak slot."
 msgstr "此项目没有可打包到调整槽位中的内容。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "This project places no features."
-msgstr ""
+msgstr "此项目没有放置地图物体。"
 
 #: src/workshop/pages/components/ChangesPanel.tsx
 #, fuzzy
@@ -62046,12 +62226,14 @@ msgstr ""
 
 #. placeholder {0}: authorHeights.error
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Tiles need the map's heights, under Terrain: {0}"
-msgstr ""
+msgstr "图块需要“地形”下的地图高度：{0}"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Tiles need the size of the ground picture, which has not been read."
-msgstr ""
+msgstr "图块需要地面图的大小，但尚未读取。"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -62288,8 +62470,9 @@ msgid "Top radius must be 0 or more and below the bottom radius."
 msgstr "顶部半径必须大于或等于 0，且小于底部半径。"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "Top to bottom"
-msgstr ""
+msgstr "从上到下"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -63069,8 +63252,9 @@ msgid "Type /save and a name in a game's chat to save it."
 msgstr "在游戏的聊天中输入 /save 和名称即可存档。"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Type a map name."
-msgstr ""
+msgstr "请输入地图名称。"
 
 #: src/campaign/pages/components/MissionPositionField.tsx
 #, fuzzy
@@ -63711,12 +63895,14 @@ msgid "Units by type"
 msgstr "按类型划分的单位"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Units can cross the map's cloud, because no terrain type stops them."
-msgstr ""
+msgstr "单位可以穿越地图的云层，因为没有地形类型阻止它们。"
 
 #: src/mapconv/problems.ts
+#, fuzzy
 msgid "Units can cross the map's lava, because no terrain type stops them."
-msgstr ""
+msgstr "单位可以穿越地图的熔岩，因为没有地形类型阻止它们。"
 
 #: src/content/metricLabels.ts
 #, fuzzy
@@ -64439,8 +64625,9 @@ msgid "Upright"
 msgstr "直立"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "urban"
-msgstr ""
+msgstr "城市"
 
 #: src/hub/pages/components/UsageReportControl.tsx
 #, fuzzy
@@ -65104,8 +65291,9 @@ msgid "Wait for them"
 msgstr "等待他们"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wait until the map has been read and nothing else is running."
-msgstr ""
+msgstr "请等待地图读取完成且没有其他操作在运行。"
 
 #: src/mapconv/pages/components/FolderResults.tsx
 msgid "waiting"
@@ -65456,8 +65644,9 @@ msgid "Water rendering"
 msgstr "水面渲染"
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "water world"
-msgstr ""
+msgstr "水世界"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -65624,8 +65813,9 @@ msgid "west"
 msgstr "西"
 
 #: src/mapconv/symmetryText.ts
+#, fuzzy
 msgid "West"
-msgstr ""
+msgstr "西"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -65637,8 +65827,9 @@ msgid "West or east"
 msgstr ""
 
 #: src/mapconv/worlds.ts
+#, fuzzy
 msgid "wet desert"
-msgstr ""
+msgstr "湿润沙漠"
 
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #, fuzzy
@@ -66552,8 +66743,9 @@ msgid "Width must be above 0."
 msgstr "宽度必须大于 0。"
 
 #: src/mapconv/newProjectChecks.ts
+#, fuzzy
 msgid "Width must be an even number, 2 or more."
-msgstr ""
+msgstr "宽度必须是不小于 2 的偶数。"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "Width of the slope"
@@ -67022,8 +67214,9 @@ msgid "write failed"
 msgstr "写入失败"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write features Lua"
-msgstr ""
+msgstr "写入地图物体 Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Write ground detail"
@@ -67040,8 +67233,9 @@ msgid "Write loader"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write map options"
-msgstr ""
+msgstr "写入地图选项"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -67064,8 +67258,9 @@ msgid "Write sky"
 msgstr "写入天空"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write start boxes"
-msgstr ""
+msgstr "写入出生区域"
 
 #: src/multiplayer/admin/MaintenanceSection.tsx
 #, fuzzy
@@ -67090,8 +67285,9 @@ msgid "Write the Zero-K start box file"
 msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write Zero-K layout file"
-msgstr ""
+msgstr "写入 Zero-K 布局文件"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -67167,8 +67363,9 @@ msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
+#, fuzzy
 msgid "Writing the map files…"
-msgstr ""
+msgstr "正在写入地图文件…"
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -67233,8 +67430,9 @@ msgid "Wrote {path}. Restart Coilbox to load it."
 msgstr "已写入 {path}。重新启动 Coilbox 以加载它。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote {splatCount} ground detail files to <0>{splatFolder}</0>"
-msgstr ""
+msgstr "已将 {splatCount} 个地面细节文件写入 <0>{splatFolder}</0>"
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
@@ -67263,20 +67461,24 @@ msgid "Wrote the archive to {archiveDir} but the rescan did not find it."
 msgstr "已将归档写入 {archiveDir}，但重新扫描没有找到它。"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote the features as Lua"
-msgstr ""
+msgstr "已将地图物体写入为 Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote the map options"
-msgstr ""
+msgstr "已写入地图选项"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote the start boxes"
-msgstr ""
+msgstr "已写入出生区域"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Wrote the Zero-K layout file"
-msgstr ""
+msgstr "已写入 Zero-K 布局文件"
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
