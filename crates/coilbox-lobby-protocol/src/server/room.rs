@@ -70,6 +70,78 @@ fn kick_reason(host: &str) -> String {
 /// machine, and a host who meant the stronger thing still has it.
 const REFUSED_REASON: &str = "the host has already turned you away from this battle";
 
+/// A name as it is compared with the host's: without case, and without the marks
+/// that [`has_unseen_character`] allows.
+///
+/// Upper case first, because that is where letters with two lower case forms
+/// meet, such as the Greek sigma.
+fn folded(name: &str) -> String {
+    name.chars()
+        .filter(|c| !is_joiner(*c) && !is_variant_mark(*c))
+        .collect::<String>()
+        .to_uppercase()
+        .to_lowercase()
+}
+
+/// Whether a name holds a control character or one that shows nothing.
+///
+/// A joiner between two characters and a variant mark after one are allowed
+/// outside ASCII, where they are how some names and emoji are written: a Persian
+/// compound name, or a Japanese name with an older form of a character.
+fn has_unseen_character(name: &str) -> bool {
+    let chars: Vec<char> = name.chars().collect();
+    let shown = |c: Option<&char>| c.is_some_and(|c| !c.is_ascii() && !is_unseen(*c));
+    chars.iter().enumerate().any(|(i, &c)| {
+        let before = i.checked_sub(1).and_then(|i| chars.get(i));
+        if is_variant_mark(c) {
+            !shown(before)
+        } else if is_joiner(c) {
+            let joins = shown(before) || before.is_some_and(|c| is_variant_mark(*c));
+            !(joins && shown(chars.get(i + 1)))
+        } else {
+            is_unseen(c)
+        }
+    })
+}
+
+/// The zero width non-joiner and joiner.
+fn is_joiner(c: char) -> bool {
+    matches!(c, '\u{200c}' | '\u{200d}')
+}
+
+/// Unicode's variation selectors, which choose between forms of the character
+/// before them.
+fn is_variant_mark(c: char) -> bool {
+    matches!(c, '\u{180b}'..='\u{180d}' | '\u{180f}' | '\u{fe00}'..='\u{fe0f}' | '\u{e0100}'..='\u{e01ef}')
+}
+
+/// Control characters, Unicode's `Default_Ignorable_Code_Point` and the other
+/// format characters that show nothing, and the blank Braille pattern.
+fn is_unseen(c: char) -> bool {
+    c.is_control()
+        || matches!(
+            c,
+            '\u{ad}'
+                | '\u{34f}'
+                | '\u{61c}'
+                | '\u{115f}'..='\u{1160}'
+                | '\u{17b4}'..='\u{17b5}'
+                | '\u{180b}'..='\u{180f}'
+                | '\u{200b}'..='\u{200f}'
+                | '\u{202a}'..='\u{202e}'
+                | '\u{2060}'..='\u{206f}'
+                | '\u{2800}'
+                | '\u{3164}'
+                | '\u{fe00}'..='\u{fe0f}'
+                | '\u{feff}'
+                | '\u{ffa0}'
+                | '\u{fff0}'..='\u{fffb}'
+                | '\u{1bca0}'..='\u{1bca3}'
+                | '\u{1d173}'..='\u{1d17a}'
+                | '\u{e0000}'..='\u{e0fff}'
+        )
+}
+
 /// Where a line goes.
 ///
 /// `All` includes the peer whose command produced it, because that is how a real
@@ -576,10 +648,16 @@ impl RoomState {
         if username.is_empty() || username.chars().any(char::is_whitespace) {
             return self.deny(peer, "that name has whitespace in it");
         }
-        // The host's name is the host's for as long as the room is up, so it is
-        // in use for everybody else whether or not the host is connected.
-        if username == self.config.host && password_hash != self.config.host_key_hash {
-            return self.deny_name_in_use(peer, &username);
+        let is_host = username == self.config.host && password_hash == self.config.host_key_hash;
+        if !is_host {
+            if has_unseen_character(&username) {
+                return self.deny(peer, "that name has a character in it that cannot be seen");
+            }
+            // The host's name is the host's for as long as the room is up, so it
+            // is in use for everybody else whether or not the host is connected.
+            if self.is_hosts_name(&username) {
+                return self.deny_name_in_use(peer, &username);
+            }
         }
         if let Some(holder) = self.peer_named(&username) {
             // Any other name would be a new player's, which a locked battle
@@ -640,6 +718,11 @@ impl RoomState {
         out
     }
 
+    /// Whether a name reads the same as the host's.
+    fn is_hosts_name(&self, name: &str) -> bool {
+        folded(name) == folded(&self.config.host)
+    }
+
     /// Refuse a name that is in use, and offer one that is free.
     fn deny_name_in_use(&mut self, peer: PeerId, username: &str) -> Vec<Outbound> {
         let free = self.suggest_name(username);
@@ -653,8 +736,9 @@ impl RoomState {
     /// on the end, counting up until one nobody holds.
     ///
     /// Trailing digits are stripped first, so a second attempt by `alice2` offers
-    /// `alice3` rather than `alice22`. Kicked names are skipped, because
-    /// suggesting one would send the reader straight into a second refusal.
+    /// `alice3` rather than `alice22`. Kicked names and the host's are skipped,
+    /// because suggesting one would send the reader straight into a second
+    /// refusal.
     fn suggest_name(&self, taken: &str) -> String {
         let stem = taken.trim_end_matches(|c: char| c.is_ascii_digit());
         let stem = if stem.is_empty() { taken } else { stem };
@@ -663,7 +747,10 @@ impl RoomState {
         let mut n = 2u32;
         loop {
             let candidate = format!("{stem}{n}");
-            if self.peer_named(&candidate).is_none() && !self.kicked.contains(&candidate) {
+            if self.peer_named(&candidate).is_none()
+                && !self.kicked.contains(&candidate)
+                && !self.is_hosts_name(&candidate)
+            {
                 return candidate;
             }
             n += 1;
@@ -1121,7 +1208,11 @@ impl RoomState {
         let Some(p) = self.peers.get_mut(&peer) else {
             return vec![];
         };
-        p.status = status;
+        // The rest of the field is the server's to give, and a room gives none
+        // of it.
+        p.status.ingame = status.ingame;
+        p.status.away = status.away;
+        let status = p.status;
         let Some(name) = p.name.clone() else {
             return vec![];
         };
@@ -1679,6 +1770,122 @@ mod tests {
             let out = send(&mut room, peer, "JOINBATTLE 1 * s3cret");
             assert_eq!(due(&out, peer)[0], "JOINBATTLE 1 -1 __battle__1");
         }
+    }
+
+    #[test]
+    fn the_suggested_name_is_never_the_hosts() {
+        let mut room = RoomState::new(RoomConfig {
+            host: "alice2".into(),
+            host_key_hash: HOST_KEY_HASH.into(),
+            ip: "192.168.0.5".into(),
+            approve_joins: false,
+        });
+        for (peer, asked, offered) in [(3, "alice2", "alice3"), (4, "Alice2", "Alice3")] {
+            let out = log_in_with(&mut room, peer, asked, "guest");
+            assert_eq!(
+                due(&out, peer),
+                [format!(
+                    "DENIED that name is already in this room, try {offered}"
+                )]
+            );
+        }
+    }
+
+    /// Two names that read the same are one name when one of them is the host's.
+    #[test]
+    fn the_hosts_name_is_in_use_however_its_letters_are_written() {
+        for (host, asked) in [
+            ("alice", "ALICE"),
+            ("[ABC]Zoë", "[abc]ZOË"),
+            ("ΑΛΕΞΗΣ", "αλεξης"),
+            ("علیرضا", "علی\u{200c}رضا"),
+        ] {
+            let mut room = RoomState::new(RoomConfig {
+                host: host.into(),
+                host_key_hash: HOST_KEY_HASH.into(),
+                ip: "192.168.0.5".into(),
+                approve_joins: false,
+            });
+            // The key goes with the exact name only.
+            let out = log_in(&mut room, 3, asked);
+            assert_eq!(
+                due(&out, 3),
+                [format!(
+                    "DENIED that name is already in this room, try {asked}2"
+                )]
+            );
+            let out = log_in(&mut room, ALICE, host);
+            assert_eq!(due(&out, ALICE)[0], format!("ACCEPTED {host}"));
+        }
+    }
+
+    #[test]
+    fn a_name_with_a_character_nobody_can_see_is_refused() {
+        for name in [
+            "bob\u{1}",
+            "bob\u{7f}",
+            "bob\u{200b}",
+            "\u{202e}bob",
+            "b\u{200d}ob",
+            "bob\u{fe0f}",
+            "bob\u{ad}",
+            "\u{3164}",
+            "علی\u{200c}",
+            "علی\u{200c}\u{200c}رضا",
+        ] {
+            let mut room = room(false);
+            let out = log_in(&mut room, BOB, name);
+            assert_eq!(
+                due(&out, BOB),
+                ["DENIED that name has a character in it that cannot be seen"],
+                "{name:?}"
+            );
+        }
+    }
+
+    /// Joiners and variant marks are spelling in some languages, and part of
+    /// some emoji.
+    #[test]
+    fn an_ordinary_name_in_any_language_is_let_in() {
+        for name in [
+            "[ABC]Bob_1",
+            "Zoë",
+            "Zoe\u{308}",
+            "Дмитрий",
+            "李小龍",
+            "علی\u{200c}رضا",
+            "क्\u{200d}षत्रिय",
+            "葛\u{e0100}城",
+            "Bob❤\u{fe0f}",
+            "❤\u{fe0f}\u{200d}🔥",
+        ] {
+            let mut room = started(false);
+            let out = log_in_with(&mut room, 3, name, "guest");
+            assert_eq!(due(&out, 3)[0], format!("ACCEPTED {name}"), "{name:?}");
+        }
+    }
+
+    /// In-game and away are a client's own to say. The room gives nobody a rank,
+    /// a moderator's mark or a bot's.
+    #[test]
+    fn a_status_push_sets_in_game_and_away_and_nothing_else() {
+        let mut room = started(false);
+        let everything = ClientStatus {
+            ingame: true,
+            away: true,
+            rank: 7,
+            access: true,
+            bot: true,
+        };
+        let out = send(&mut room, BOB, &command::my_status(everything));
+        assert_eq!(due(&out, ALICE), ["CLIENTSTATUS bob 3"]);
+
+        // Somebody who logs in later hears the same.
+        let out = log_in(&mut room, 3, "carol");
+        assert!(due(&out, 3).contains(&"CLIENTSTATUS bob 3"));
+
+        let out = send(&mut room, BOB, &command::my_status(ClientStatus::default()));
+        assert_eq!(due(&out, ALICE), ["CLIENTSTATUS bob 0"]);
     }
 
     #[test]
