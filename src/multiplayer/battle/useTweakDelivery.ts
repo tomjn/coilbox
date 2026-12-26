@@ -15,11 +15,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { mpSayBattle, mpSetScriptTags } from "../bindings";
 import { initialMirror, serverMessagesSince, useConnection } from "../store";
+import { lookupTag } from "./battleOptions";
+import { createDeliveryQueue, type DeliveryQueue } from "./deliveryQueue";
 import {
   type DeliveryProgress,
+  refusedProgress,
   runDelivery,
   type TweakSlot,
+  waitingProgress,
 } from "./tweakDelivery";
+
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /** What started a run: a reset in Battle options, the unit tweaks in Presets, the
  *  setup a room was hosted from, or one preset. Each shows only its own runs. */
@@ -32,16 +39,33 @@ export const presetOrigin = (presetId: string): DeliveryOrigin =>
 export interface TweakDelivery {
   /** How the newest run of each origin is going. */
   progress: Partial<Record<DeliveryOrigin, DeliveryProgress>>;
+  /** Whether any set is being sent or waiting for its turn. */
   running: boolean;
-  /** Send a set. Resolves when the run stops, however it stopped, with how it
-   *  ended. Null when there was nothing to run. */
+  /**
+   * Take a set's place now and send it later, for a preset whose map goes first.
+   * The options it covers are the newest from this moment on, and it shows as
+   * waiting. The function returned sends it, and resolves when the run stops,
+   * however it stopped, with how it ended. Null when there was nothing to run.
+   */
+  prepare: (
+    slots: TweakSlot[],
+    origin: DeliveryOrigin,
+  ) => () => Promise<DeliveryProgress | null>;
+  /** Send a set. It waits for the one before it to finish. */
   start: (
     slots: TweakSlot[],
     origin: DeliveryOrigin,
   ) => Promise<DeliveryProgress | null>;
-  /** Ask the run to stop before its next slot. It never abandons one mid-flight,
-   *  so what has been sent stays reported honestly. */
-  cancel: () => void;
+  /** One option is about to be sent by hand, so no set sends it after that. */
+  edited: (tagKey: string, value: string) => void;
+  /** A command went to the autohost outside of a set. The next option keeps its
+   *  distance from it. */
+  commandSent: () => void;
+  /** Send other commands to the autohost between two sets. */
+  inTurn: <T>(job: () => Promise<T>) => Promise<T>;
+  /** Ask the runs of one origin to stop before their next slot. A run never
+   *  abandons one mid-flight, so what has been sent stays reported honestly. */
+  cancel: (origin: DeliveryOrigin) => void;
   clear: () => void;
 }
 
@@ -60,41 +84,78 @@ export function useTweakDelivery({
 }): TweakDelivery {
   const mirror = useConnection(serverKey)?.mirror ?? initialMirror;
   const [progress, setProgress] = useState<TweakDelivery["progress"]>({});
-  const [running, setRunning] = useState(false);
+  const [active, setActive] = useState(0);
 
   const mirrorRef = useRef(mirror);
   mirrorRef.current = mirror;
-  const cancelRef = useRef(false);
+  const queueRef = useRef<DeliveryQueue | null>(null);
+  queueRef.current ??= createDeliveryQueue();
+  const queue = queueRef.current;
+  const runs = useRef(
+    new Set<{ origin: DeliveryOrigin; cancelled: boolean }>(),
+  );
   const newestRun = useRef<Partial<Record<DeliveryOrigin, number>>>({});
+  const hereRef = useRef({ serverKey, battleId });
+  hereRef.current = { serverKey, battleId };
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
     return () => {
-      mountedRef.current = false;
-      // Leaving the room stops the run rather than letting it fire commands at
+      // Leaving the room stops every run rather than letting it fire commands at
       // a battle nobody is looking at any more.
-      cancelRef.current = true;
+      mountedRef.current = false;
     };
   }, []);
 
-  const cancel = useCallback(() => {
-    cancelRef.current = true;
+  const cancel = useCallback((origin: DeliveryOrigin) => {
+    for (const run of runs.current)
+      if (run.origin === origin) run.cancelled = true;
   }, []);
 
   const clear = useCallback(() => setProgress({}), []);
 
-  const start = useCallback(
-    async (
-      slots: TweakSlot[],
-      origin: DeliveryOrigin,
-    ): Promise<DeliveryProgress | null> => {
-      if (!serverKey || battleId == null || slots.length === 0) return null;
-      cancelRef.current = false;
-      const run = (newestRun.current[origin] ?? 0) + 1;
-      newestRun.current[origin] = run;
-      setRunning(true);
-      try {
-        return await runDelivery(
+  const inTurn = useCallback(
+    <T>(job: () => Promise<T>) =>
+      queue.inTurn(async () => {
+        const owed = queue.pace.readyAt - Date.now();
+        if (owed > 0) await sleep(owed);
+        return job();
+      }),
+    [queue],
+  );
+
+  const prepare = useCallback(
+    (slots: TweakSlot[], origin: DeliveryOrigin) => {
+      if (!serverKey || battleId == null || slots.length === 0)
+        return async () => null;
+      const number = (newestRun.current[origin] ?? 0) + 1;
+      newestRun.current[origin] = number;
+      const report = (p: DeliveryProgress) => {
+        if (mountedRef.current && number === newestRun.current[origin])
+          setProgress((all) => ({ ...all, [origin]: p }));
+      };
+      // Checked before it takes a place, so a set that is not sent replaces
+      // nothing.
+      const refused = refusedProgress(slots);
+      if (refused) {
+        report(refused);
+        return async () => refused;
+      }
+      const place = queue.ask(slots);
+      const run = { origin, cancelled: false };
+      runs.current.add(run);
+      report(waitingProgress(slots));
+      const confirmed = (tagKey: string) => {
+        const tags =
+          mirrorRef.current.state?.battles[String(battleId)]?.scriptTags;
+        // SPADS lowercases a setting name before it sets it, and the engine
+        // treats tags case-insensitively, so the key we asked under is not
+        // necessarily the key it comes back under.
+        return tags && lookupTag(tags, tagKey);
+      };
+
+      const deliver = () =>
+        runDelivery(
           slots,
           {
             async send(slot) {
@@ -110,19 +171,7 @@ export function useTweakDelivery({
                 });
               }
             },
-            confirmed(tagKey) {
-              const tags =
-                mirrorRef.current.state?.battles[String(battleId)]?.scriptTags;
-              if (!tags) return undefined;
-              // SPADS lowercases a setting name before it sets it, and the
-              // engine treats tags case-insensitively, so the key we asked
-              // under is not necessarily the key it comes back under.
-              const want = tagKey.toLowerCase();
-              for (const [key, value] of Object.entries(tags)) {
-                if (key.toLowerCase() === want) return value;
-              }
-              return undefined;
-            },
+            confirmed,
             serverMessageCount: () => mirrorRef.current.serverMessageCount,
             serverMessagesSince: (count) =>
               serverMessagesSince(mirrorRef.current, count),
@@ -143,23 +192,48 @@ export function useTweakDelivery({
                   m.text.length > 200 ? `${m.text.slice(0, 200)}…` : m.text,
                 );
             },
-            sleep: (ms) =>
-              new Promise<void>((resolve) => setTimeout(resolve, ms)),
+            sleep,
             now: () => Date.now(),
-            report: (p) => {
-              if (mountedRef.current && run === newestRun.current[origin])
-                setProgress((all) => ({ ...all, [origin]: p }));
-            },
-            cancelled: () => cancelRef.current,
+            report,
+            cancelled: () =>
+              run.cancelled ||
+              !mountedRef.current ||
+              // `mp_say_battle` sends to whichever battle the connection is in.
+              hereRef.current.serverKey !== serverKey ||
+              hereRef.current.battleId !== battleId,
+            newer: (tagKey) => queue.newer(tagKey, place),
+            settling: (tagKey) => queue.settling(tagKey, confirmed(tagKey)),
           },
-          { viaAutohost: !isFounder },
+          { viaAutohost: !isFounder, pace: queue.pace },
         );
-      } finally {
-        if (mountedRef.current) setRunning(false);
-      }
+
+      return async () => {
+        setActive((n) => n + 1);
+        try {
+          return await queue.inTurn(deliver);
+        } finally {
+          runs.current.delete(run);
+          if (mountedRef.current) setActive((n) => n - 1);
+        }
+      };
     },
-    [serverKey, battleId, isFounder],
+    [serverKey, battleId, isFounder, queue],
   );
 
-  return { progress, running, start, cancel, clear };
+  const start = useCallback(
+    (slots: TweakSlot[], origin: DeliveryOrigin) => prepare(slots, origin)(),
+    [prepare],
+  );
+
+  return {
+    progress,
+    running: active > 0,
+    prepare,
+    start,
+    edited: queue.edited,
+    commandSent: queue.commandSent,
+    inTurn,
+    cancel,
+    clear,
+  };
 }

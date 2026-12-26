@@ -124,7 +124,11 @@ const deliveryOf = (
     ]),
   ) as TweakDelivery["progress"],
   running: true,
+  prepare: () => async () => null,
   start: vi.fn(async () => null),
+  edited: () => {},
+  commandSent: () => {},
+  inTurn: (job) => job(),
   cancel: vi.fn(),
   clear: vi.fn(),
 });

@@ -103,6 +103,8 @@ function fakeLobby(opts: {
     now: () => clock,
     report: (p) => reports.push(p),
     cancelled: () => cancelled,
+    newer: () => null,
+    settling: () => false,
   };
 
   return { io, sent, sleeps, reports, tags };
@@ -500,6 +502,15 @@ describe("deliverySummary", () => {
   it("says plainly that a stopped run left part of a set behind", () => {
     expect(deliverySummary(progress(["confirmed", "failed", "skipped"]))).toBe(
       "1 slot landed and 2 did not. This battle is holding part of a set, which the match will start on as it stands.",
+    );
+  });
+
+  it("counts an option left to a newer change neither way", () => {
+    expect(deliverySummary(progress(["confirmed", "replaced"]))).toBe(
+      "All 1 slot is set on this battle.",
+    );
+    expect(deliverySummary(progress(["replaced", "replaced"]))).toBe(
+      "Newer changes replaced all of these.",
     );
   });
 

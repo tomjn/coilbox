@@ -370,8 +370,8 @@ function BattleRoomPage() {
       },
       mapName: preset.mapName,
       runHostSteps: room.runHostSteps,
-      applyOptionTags: (kept) =>
-        room.applyOptionTags(kept, presetOrigin(preset.id)),
+      prepareOptionTags: (kept) =>
+        room.prepareOptionTags(kept, presetOrigin(preset.id)),
       // The preset's own boxes, the ones saved with it, rather than whatever was
       // last saved against the map.
       afterOptions: () => {

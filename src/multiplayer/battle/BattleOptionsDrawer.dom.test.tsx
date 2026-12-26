@@ -264,7 +264,11 @@ describe("BattleOptionsDrawer reset progress (issue #6832)", () => {
       },
     } as TweakDelivery["progress"],
     running: false,
+    prepare: () => async () => null,
     start: async () => null,
+    edited: () => {},
+    commandSent: () => {},
+    inTurn: (job) => job(),
     cancel: () => {},
     clear: () => {},
   });
