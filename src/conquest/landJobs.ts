@@ -15,8 +15,9 @@ import type { GalaxyDoc } from "./model";
 import { generatedLandKey } from "./territories";
 
 /**
- * Map generation off the main thread. Each call posts a job to one worker and
- * resolves with its result, so the page keeps drawing while land is built.
+ * Map generation off the main thread. Each call posts a job to a worker and
+ * resolves with its result, so the page keeps drawing while land is built. A
+ * worker does one job at a time, in the order they came.
  * Where there is no `Worker`, which is the test runner, the job runs here.
  */
 
@@ -25,12 +26,24 @@ interface Waiting {
   reject: (err: Error) => void;
 }
 
-let worker: Worker | undefined;
-let lastId = 0;
-const waiting = new Map<number, Waiting>();
+/** One worker, made when it is first needed, and the jobs it was given. */
+interface Lane {
+  worker?: Worker;
+  waiting: Map<number, Waiting>;
+}
 
-function landWorker(): Worker {
-  if (worker) return worker;
+const landLane: Lane = { waiting: new Map() };
+/**
+ * Traces have a worker of their own. Operations plants the forests of maps it
+ * has no picture of in the background, which was seen to hold the worker for
+ * over 30 seconds, and a hand-made map somebody opens must not wait for that.
+ */
+const traceLane: Lane = { waiting: new Map() };
+let lastId = 0;
+
+function workerOf(lane: Lane): Worker {
+  if (lane.worker) return lane.worker;
+  const { waiting } = lane;
   const made = new Worker(new URL("./landJob.worker.ts", import.meta.url), {
     type: "module",
   });
@@ -50,9 +63,9 @@ function landWorker(): Worker {
     for (const job of waiting.values()) job.reject(err);
     waiting.clear();
     made.terminate();
-    worker = undefined;
+    lane.worker = undefined;
   };
-  worker = made;
+  lane.worker = made;
   return made;
 }
 
@@ -72,14 +85,15 @@ function hideTypedArrays<T>(result: T): T {
 
 function run<K extends LandJob["kind"]>(
   job: Extract<LandJob, { kind: K }>,
+  lane = landLane,
 ): Promise<LandJobResults[K]> {
   const done =
     typeof Worker === "undefined"
       ? Promise.resolve().then(() => runLandJob(job) as LandJobResults[K])
       : new Promise<LandJobResults[K]>((resolve, reject) => {
           const id = ++lastId;
-          waiting.set(id, { resolve, reject });
-          landWorker().postMessage({ id, job });
+          lane.waiting.set(id, { resolve, reject });
+          workerOf(lane).postMessage({ id, job });
         });
   return done.then(hideTypedArrays);
 }
@@ -113,7 +127,7 @@ export const plantForestOffThread = (input: ForestPlantInput) =>
 
 /** {@link traceWithinLimit}, off the main thread. */
 export const traceOffThread = (input: TraceInput) =>
-  run({ kind: "trace", input });
+  run({ kind: "trace", input }, traceLane);
 
 let lastPixels:
   | { key: string; pixels: Promise<TerrainPixels | undefined> }

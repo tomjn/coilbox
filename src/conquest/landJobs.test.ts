@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GenerateOptions } from "./generate";
 import { traceProvinces } from "./handmade/trace";
 import {
@@ -103,5 +103,36 @@ describe("map generation off the main thread", () => {
     expect(
       await terrainPixelsOffThread(generateMap({ ...base, skin: "galaxy" })),
     ).toBeUndefined();
+  });
+});
+
+describe("a trace while land is being built", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("does not wait for the land", async () => {
+    // A worker that never answers a land job, and answers a trace at once when
+    // it has nothing before it.
+    class FakeWorker {
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+      private busy = false;
+      postMessage({ id, job }: { id: number; job: { kind: string } }) {
+        if (job.kind !== "trace") this.busy = true;
+        if (!this.busy) this.onmessage?.({ data: { id, result: null } });
+      }
+      terminate() {}
+    }
+    vi.stubGlobal("Worker", FakeWorker);
+    vi.resetModules();
+    const jobs = await import("./landJobs");
+    void jobs.generateMapOffThread(base);
+    const image = { data: new Uint8ClampedArray(4), width: 1, height: 1 };
+    const traced = await Promise.race([
+      jobs.traceOffThread({ image, colors: [] }),
+      new Promise((resolve) => setTimeout(() => resolve("waited"), 200)),
+    ]);
+    expect(traced).toBeNull();
   });
 });
