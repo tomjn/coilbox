@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
 import type { EnqueueInput } from "../../downloads/DownloadQueueProvider";
+import type { MirroredArchive } from "../../downloads/downloadHubGame";
 import type { HubGameDownload } from "../api";
 
 /**
@@ -13,6 +14,8 @@ import type { HubGameDownload } from "../api";
  * Nothing is looked up here: a source that cannot deliver is found out when
  * the queue reaches it, which is also when the player sees why.
  *
+ * `mirrored` is an archive to try once all of them have failed.
+ *
  * Throws when the hub named no source.
  */
 export async function hubGameDownloadRequest(
@@ -20,6 +23,7 @@ export async function hubGameDownloadRequest(
   destDir: string,
   label: string,
   shortname?: string,
+  mirrored?: MirroredArchive,
 ): Promise<EnqueueInput> {
   if (downloads.length === 0) {
     throw new Error(t`The hub named no download source for ${label}.`);
@@ -27,6 +31,6 @@ export async function hubGameDownloadRequest(
   return {
     kind: "hubGame",
     label,
-    args: { downloads: [...downloads], destDir, shortname },
+    args: { downloads: [...downloads], destDir, shortname, mirrored },
   };
 }
