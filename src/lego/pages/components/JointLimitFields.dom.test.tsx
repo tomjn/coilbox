@@ -118,4 +118,21 @@ describe("JointLimitFields", () => {
     type("Turn to", "");
     expect(onChange).toHaveBeenCalledWith(undefined);
   });
+
+  it("keeps an end nobody typed in as it was (#7134)", () => {
+    const min = -100 / 3;
+    const max = 200 / 3;
+    render(
+      <JointLimitFields
+        piece={piece({ limits: { yaw: { min, max } } })}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.blur(screen.getByLabelText("Turn from"));
+    fireEvent.blur(screen.getByLabelText("Turn to"));
+    expect(onChange).not.toHaveBeenCalled();
+
+    type("Turn from", "-20");
+    expect(onChange).toHaveBeenCalledWith({ yaw: { min: -20, max } });
+  });
 });
