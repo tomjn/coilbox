@@ -30622,6 +30622,10 @@ msgstr ""
 msgid "New variable"
 msgstr ""
 
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
+
 #: src/content/pages/EnginesSection.tsx
 msgid "Newer engine available: {newerEngine}"
 msgstr ""
@@ -38897,6 +38901,10 @@ msgstr ""
 
 #: src/content/compatReport.ts
 msgid "replaced by {replacement} in {version}"
+msgstr ""
+
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
 msgstr ""
 
 #: src/scenario/triggerTypes.ts
