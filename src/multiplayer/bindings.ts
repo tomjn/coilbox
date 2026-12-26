@@ -1955,3 +1955,16 @@ export const mpWatchEngine = defineCommand<
   { serverKey: string; runId: string },
   { watching: boolean }
 >("coilbox-multiplayer", "mp_watch_engine");
+
+/**
+ * Tie the game just launched to the lobby connection its battle is on, so a
+ * player who joins the battle again while it runs can get back into the game.
+ *
+ * Only for a battle this coilbox hosts on a lobby server. A direct room needs
+ * nothing said. `following` is false when the game lets everybody back in as it
+ * is.
+ */
+export const mpFollowHostedGame = defineCommand<
+  { serverKey: string; runId: string },
+  { following: boolean }
+>("coilbox-multiplayer", "mp_follow_hosted_game");

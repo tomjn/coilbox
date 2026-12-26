@@ -148,20 +148,6 @@ fn is_unseen(c: char) -> bool {
 /// (`rts/Sim/Misc/GlobalConstants.h`).
 const MAX_SCRIPT_PASSWORDS: usize = 251;
 
-/// The longest script password a room takes: a UUID in text, which is what
-/// coilbox sends with every join.
-const MAX_SCRIPT_PASSWORD: usize = 36;
-
-/// Whether a script password can be written into a start script and read back as
-/// it was. Narrower than the engine's parser needs, so that no password can stop
-/// the host's game from starting.
-fn fits_start_script(password: &str) -> bool {
-    (1..=MAX_SCRIPT_PASSWORD).contains(&password.len())
-        && password
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
-}
-
 /// Where a line goes.
 ///
 /// `All` includes the peer whose command produced it, because that is how a real
@@ -1170,7 +1156,7 @@ impl RoomState {
             stored.peer = peer;
             return Some(stored.password.clone());
         }
-        let password = sent.filter(|sent| fits_start_script(sent))?;
+        let password = sent.filter(|sent| crate::fits_start_script(sent))?;
         if self.script_passwords.len() >= MAX_SCRIPT_PASSWORDS {
             return None;
         }
@@ -2451,7 +2437,7 @@ mod tests {
     /// same as none and the player joins without.
     #[test]
     fn a_script_password_the_start_script_cannot_hold_counts_as_none() {
-        let long = "a".repeat(MAX_SCRIPT_PASSWORD + 1);
+        let long = "a".repeat(crate::script_password::MAX_SCRIPT_PASSWORD + 1);
         for unusable in ["a;b", "a\"b", "a{b", "päss", long.as_str()] {
             let mut room = started(false);
             let out = send(&mut room, BOB, &format!("JOINBATTLE 1 * {unusable}"));

@@ -7,7 +7,7 @@
 //! this plugin adds is a byte-correct start script and a reliable "game finished"
 //! signal — the `play_launch` command simply resolves when the process exits.
 
-mod autohost;
+pub mod autohost;
 mod chobby_presets;
 mod focus;
 mod infolog;
@@ -27,7 +27,7 @@ use requests::Requests;
 use script::{generate_script, BattleConfig};
 use serde::Serialize;
 use serde_json::json;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::future::Future;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -102,6 +102,18 @@ fn live_runs(reg: &RunRegistry) -> Vec<String> {
 pub fn engine_pid<R: Runtime>(app: &AppHandle<R>, run_id: &str) -> Option<u32> {
     let reg = app.try_state::<RunRegistry>()?;
     pid_of(&reg, run_id)
+}
+
+/// Coilbox's connection to the game `run_id` is running, for a caller outside
+/// this plugin. There is none for a run that is over, or one that was launched
+/// without it.
+pub fn autohost_of<R: Runtime>(
+    app: &AppHandle<R>,
+    run_id: &str,
+) -> Option<Arc<autohost::Autohost>> {
+    let hosts = app.try_state::<AutohostRegistry>()?;
+    let host = hosts.lock().unwrap().get(run_id).cloned();
+    host
 }
 
 /// How the engine process ended.
@@ -471,7 +483,8 @@ fn launch_result<E: std::fmt::Display>(
 ///
 /// `autohost` opens coilbox's end of the engine's autohost interface for this
 /// run, so [`play_ask_lua_rules`] can reach the game while it runs. Only the
-/// unit builder's sandbox asks for it (issue #3346).
+/// unit builder's sandbox asks for it (issue #3346). A `config` that needs one
+/// for its players' passwords gets one without asking.
 ///
 /// `test_launch` is the unit builder's Test in game. It runs on a configuration
 /// file of coilbox's own rather than the player's, muted and in a window, see
@@ -545,93 +558,201 @@ async fn start_launch<R: Runtime>(
             return Ok(CliResult::err(format!("could not create script dir: {e}")));
         }
     }
-    let script = match generate_script(&config) {
-        Ok(script) => script,
+    let app_data = match coilbox_portable::data_dir(&app) {
+        Ok(dir) => dir,
         Err(e) => return Ok(CliResult::err(e)),
     };
-    if let Err(e) = write_private(&path, &script) {
-        return Ok(CliResult::err(format!("could not write script.txt: {e}")));
-    }
-
-    let language = match launch_settings::language(&config) {
-        Ok(language) => language,
-        Err(e) => return Ok(CliResult::err(e)),
+    let launch = ToWrite {
+        script: path,
+        app_data,
+        bin: bin.clone(),
+        data_dir: data_dir.clone(),
+        autohost: autohost == Some(true),
+        test_launch: test_launch == Some(true),
     };
-    let port = if autohost == Some(true) {
-        match open_autohost(&hosts, &run_id) {
-            Ok(port) => Some(port),
-            Err(e) => return Ok(CliResult::err(e)),
-        }
-    } else {
-        None
-    };
-    // A test launch's own file is the only one the engine reads, so this
-    // launch's settings go into it rather than into a data folder.
-    let written = if test_launch == Some(true) {
-        write_test_config(&app, port, language).map(|file| (None, Some(file)))
-    } else {
-        match launch_settings::text(port, language) {
-            Some(text) => write_launch_settings(&app, &text).map(|dir| (Some(dir), None)),
-            None => Ok((None, None)),
-        }
-    };
-    let (extra_datadir, config_file) = match written {
+    let Written {
+        args,
+        extra_datadir,
+        // Held to the end of the run.
+        host: _host,
+    } = match launch.write(config, &hosts, &run_id, autohost::Autohost::bind) {
         Ok(written) => written,
-        Err(e) => {
-            if let Some(host) = hosts.lock().unwrap().remove(&run_id) {
-                host.close();
-            }
-            return Ok(CliResult::err(e));
-        }
+        Err(e) => return Ok(CliResult::err(e)),
     };
-
-    let mut args = Vec::new();
-    if let Some(file) = config_file {
-        args.push("--config".to_string());
-        args.push(file.to_string_lossy().into_owned());
-    }
-    args.extend(build_engine_args(&path.to_string_lossy(), None));
     let reg = reg.inner().clone();
-    let id = run_id.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
         launch_blocking_with(bin, args, data_dir, extra_datadir, run_id, reg, on_event)
     })
     .await;
-    if let Some(host) = hosts.lock().unwrap().remove(&id) {
-        host.close();
-    }
 
     Ok(launch_result(result))
 }
 
-/// Bind the autohost socket for `run_id`. Answers its port, for the launch's
-/// settings file.
-fn open_autohost(hosts: &AutohostRegistry, run_id: &str) -> Result<u16, String> {
-    let host = autohost::Autohost::bind()
+/// What [`start_launch`] writes the files of one launch from.
+struct ToWrite {
+    /// Where the start script goes.
+    script: PathBuf,
+    app_data: PathBuf,
+    bin: PathBuf,
+    data_dir: String,
+    /// The caller cannot do without the autohost interface.
+    autohost: bool,
+    test_launch: bool,
+}
+
+/// What the engine is started with.
+struct Written {
+    args: Vec<String>,
+    extra_datadir: Option<PathBuf>,
+    host: Option<OpenAutohost>,
+}
+
+/// How an [`autohost::Autohost`] is opened, which a test can have fail.
+type Bind = fn(BTreeMap<String, String>) -> std::io::Result<Arc<autohost::Autohost>>;
+
+impl ToWrite {
+    /// Write the start script and this launch's settings, and open the autohost
+    /// interface if the launch has a use for it.
+    fn write(
+        &self,
+        mut config: BattleConfig,
+        hosts: &AutohostRegistry,
+        run_id: &str,
+        bind: Bind,
+    ) -> Result<Written, String> {
+        let language = launch_settings::language(&config)?.map(String::from);
+        let language = language.as_deref();
+        let mut reached = None;
+        if config.passwords_need_console {
+            // A password that changed without the running game hearing of it
+            // would keep a returning player out. So with no way to tell the game
+            // there are none, and it starts all the same.
+            match self.reach_the_game(&config, language, hosts, run_id, bind) {
+                Ok(opened) => reached = Some(opened),
+                Err(why) => {
+                    eprintln!("play: the players' script passwords were left out: {why}");
+                    config.drop_player_passwords();
+                }
+            }
+        }
+        let script = generate_script(&config)?;
+        write_private(&self.script, &script)
+            .map_err(|e| format!("could not write script.txt: {e}"))?;
+
+        let script_args = build_engine_args(&self.script.to_string_lossy(), None);
+        if let Some((host, extra_datadir)) = reached {
+            return Ok(Written {
+                args: script_args,
+                extra_datadir: Some(extra_datadir),
+                host: Some(host),
+            });
+        }
+        let host = self
+            .autohost
+            .then(|| open_autohost(hosts, run_id, BTreeMap::new(), bind))
+            .transpose()?;
+        let port = host.as_ref().map(|host| host.port);
+        let mut args = Vec::new();
+        let mut extra_datadir = None;
+        // A test launch's own file is the only one the engine reads, so this
+        // launch's settings go into it rather than into a data folder.
+        if self.test_launch {
+            let file = launch_settings::test_config_file(&self.app_data);
+            launch_settings::write_test_config(&file, port, language)?;
+            args.push("--config".to_string());
+            args.push(file.to_string_lossy().into_owned());
+        } else if let Some(text) = launch_settings::text(port, language) {
+            extra_datadir = Some(self.write_settings(&text)?);
+        }
+        args.extend(script_args);
+        Ok(Written {
+            args,
+            extra_datadir,
+            host,
+        })
+    }
+
+    /// Write this launch's settings file. Answers the folder to add to
+    /// `SPRING_DATADIR`.
+    fn write_settings(&self, text: &str) -> Result<PathBuf, String> {
+        let dir = launch_settings::settings_dir(&self.app_data);
+        launch_settings::write(&dir, text)?;
+        Ok(dir)
+    }
+
+    /// Open the autohost interface for the players' passwords, or say what is in
+    /// the way. Everything that could stop the engine starting with it, or have
+    /// it ignored, is looked at here, while the game can still go without.
+    fn reach_the_game(
+        &self,
+        config: &BattleConfig,
+        language: Option<&str>,
+        hosts: &AutohostRegistry,
+        run_id: &str,
+        bind: Bind,
+    ) -> Result<(OpenAutohost, PathBuf), String> {
+        // The host can close coilbox while the game runs on. Windows then has the
+        // engine's socket say there is a byte to read and fails the read, and the
+        // engine (`AutohostInterface::GetChatMessage`) has nothing to catch that,
+        // so the game would end for everybody. Measured on a GitHub runner.
+        if cfg!(windows) {
+            return Err(
+                "on Windows a game connected to coilbox may end when coilbox closes".into(),
+            );
+        }
+        let portable = coilbox_portable::is_portable();
+        let content_root = Path::new(&self.data_dir);
+        let datadir = coilbox_proc::spring_datadir(&self.data_dir);
+        let own = launch_settings::settings_dir(&self.app_data);
+        launch_settings::with_extra_datadir(&datadir, &own)?;
+        let engine_dir = self
+            .bin
+            .parent()
+            .filter(|dir| !dir.as_os_str().is_empty())
+            .ok_or("the engine's folder is not known")?;
+        let only_file = coilbox_proc::exclusive_config(portable, engine_dir, content_root);
+        let dirs = coilbox_proc::settings_dirs(portable, engine_dir, content_root, &datadir);
+        launch_settings::console_refusal(only_file.as_deref(), &dirs)?;
+        let host = open_autohost(hosts, run_id, config.player_passwords(), bind)?;
+        let text = launch_settings::text(Some(host.port), language).unwrap_or_default();
+        let dir = self.write_settings(&text)?;
+        Ok((host, dir))
+    }
+}
+
+/// A run's entry in the [`AutohostRegistry`], closed and taken out when this
+/// goes.
+struct OpenAutohost {
+    hosts: AutohostRegistry,
+    run_id: String,
+    /// The port to put in the launch's settings file.
+    port: u16,
+}
+
+impl Drop for OpenAutohost {
+    fn drop(&mut self) {
+        if let Some(host) = self.hosts.lock().unwrap().remove(&self.run_id) {
+            host.close();
+        }
+    }
+}
+
+/// Bind the autohost socket for `run_id`.
+fn open_autohost(
+    hosts: &AutohostRegistry,
+    run_id: &str,
+    passwords: BTreeMap<String, String>,
+    bind: Bind,
+) -> Result<OpenAutohost, String> {
+    let host = bind(passwords)
         .map_err(|e| format!("could not open a port for the game to talk to: {e}"))?;
     let port = host.port();
     hosts.lock().unwrap().insert(run_id.to_string(), host);
-    Ok(port)
-}
-
-/// Write this launch's settings file. Answers the folder to add to
-/// `SPRING_DATADIR`.
-fn write_launch_settings<R: Runtime>(app: &AppHandle<R>, text: &str) -> Result<PathBuf, String> {
-    let dir = launch_settings::settings_dir(&coilbox_portable::data_dir(app)?);
-    launch_settings::write(&dir, text)?;
-    Ok(dir)
-}
-
-/// Write the Test in game configuration file. Answers its path, for
-/// `--config`.
-fn write_test_config<R: Runtime>(
-    app: &AppHandle<R>,
-    port: Option<u16>,
-    language: Option<&str>,
-) -> Result<PathBuf, String> {
-    let file = launch_settings::test_config_file(&coilbox_portable::data_dir(app)?);
-    launch_settings::write_test_config(&file, port, language)?;
-    Ok(file)
+    Ok(OpenAutohost {
+        hosts: hosts.clone(),
+        run_id: run_id.to_string(),
+        port,
+    })
 }
 
 /// How long [`play_ask_lua_rules`] waits for the game to answer.
@@ -1148,6 +1269,33 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
         .build()
 }
 
+/// A folder for one test, deleted when it goes.
+#[cfg(test)]
+struct Scratch(PathBuf);
+
+#[cfg(test)]
+impl Scratch {
+    fn new() -> Self {
+        static MADE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let nth = MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let name = format!("coilbox-play-{}-{nth}", std::process::id());
+        let dir = std::env::temp_dir().join(name);
+        std::fs::create_dir_all(&dir).unwrap();
+        Self(dir)
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+#[cfg(test)]
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     //! What [`pid_of`] promises, driven through [`launch_blocking`] rather than
@@ -1295,6 +1443,161 @@ mod tests {
         );
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 8\n");
         std::fs::remove_dir_all(&tmp).expect("clean up");
+    }
+
+    /// A folder of its own for one launch, and what it is written from.
+    fn a_launch(at: &Path) -> ToWrite {
+        for dir in ["content", "engine"] {
+            std::fs::create_dir_all(at.join(dir)).unwrap();
+        }
+        // Isolated, so no settings of the person running the tests are read.
+        std::fs::write(at.join("engine").join("isolated.txt"), "").unwrap();
+        ToWrite {
+            script: at.join("script.txt"),
+            app_data: at.join("app"),
+            bin: at.join("engine").join("spring"),
+            data_dir: at.join("content").display().to_string(),
+            autohost: false,
+            test_launch: false,
+        }
+    }
+
+    fn hosted_on_a_lobby() -> BattleConfig {
+        BattleConfig {
+            map_name: "A map".into(),
+            game_type: "A game".into(),
+            my_player_name: "alice".into(),
+            players: ["alice", "bob"]
+                .map(|name| script::Player {
+                    name: name.into(),
+                    spectator: true,
+                    password: (name == "bob").then(|| "sent".into()),
+                    ..Default::default()
+                })
+                .into(),
+            passwords_need_console: true,
+            ..Default::default()
+        }
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn a_game_with_passwords_has_a_way_to_hear_new_ones() {
+        let tmp = Scratch::new();
+        let launch = a_launch(tmp.path());
+        let hosts = AutohostRegistry::default();
+        let written = launch
+            .write(
+                hosted_on_a_lobby(),
+                &hosts,
+                "a-run",
+                autohost::Autohost::bind,
+            )
+            .unwrap();
+
+        let script = std::fs::read_to_string(&launch.script).unwrap();
+        assert!(script.contains("Password=sent;"), "{script}");
+        let port = written.host.as_ref().unwrap().port;
+        let dir = written.extra_datadir.as_ref().unwrap();
+        let settings = std::fs::read_to_string(dir.join("springsettings.cfg")).unwrap();
+        assert!(
+            settings.contains(&format!("AutohostPort = {port}\n")),
+            "{settings}"
+        );
+        let host = hosts.lock().unwrap().get("a-run").cloned().unwrap();
+        assert_eq!(host.set_password("bob", "new"), Ok(true));
+        assert_eq!(host.set_password("alice", "new"), Ok(false));
+
+        drop(written);
+        assert!(host.is_closed());
+        assert!(hosts.lock().unwrap().is_empty());
+    }
+
+    /// The game has to start, so what is written is what a launch without the
+    /// interface writes.
+    fn assert_starts_without_passwords(launch: &ToWrite, bind: Bind) {
+        let hosts = AutohostRegistry::default();
+        let written = launch
+            .write(hosted_on_a_lobby(), &hosts, "a-run", bind)
+            .expect("the launch goes ahead");
+        let script = std::fs::read_to_string(&launch.script).unwrap();
+        assert!(script.contains("Name=bob;"), "{script}");
+        assert!(!script.contains("Password"), "{script}");
+        assert_eq!(
+            written.args,
+            build_engine_args(&launch.script.to_string_lossy(), None)
+        );
+        assert_eq!(written.extra_datadir, None);
+        assert!(written.host.is_none());
+        assert!(hosts.lock().unwrap().is_empty());
+    }
+
+    /// CI runs only the modules of this name on Windows.
+    #[cfg(windows)]
+    mod windows_only {
+        use super::*;
+
+        #[test]
+        fn a_game_starts_without_passwords() {
+            let tmp = Scratch::new();
+            assert_starts_without_passwords(&a_launch(tmp.path()), autohost::Autohost::bind);
+        }
+    }
+
+    #[test]
+    fn a_game_starts_without_passwords_when_no_port_can_be_opened() {
+        let tmp = Scratch::new();
+        assert_starts_without_passwords(&a_launch(tmp.path()), |_| {
+            Err(std::io::Error::other("none left"))
+        });
+    }
+
+    #[test]
+    fn a_game_starts_without_passwords_when_the_players_settings_are_in_the_way() {
+        for line in ["AutohostPort = 1", "WhiteListAdditionalPlayers = 0"] {
+            // The engine's own folder, and one it is given.
+            for folder in ["engine", "content"] {
+                let tmp = Scratch::new();
+                let launch = a_launch(tmp.path());
+                let file = tmp.path().join(folder).join("springsettings.cfg");
+                std::fs::write(file, format!("{line}\n")).unwrap();
+                assert_starts_without_passwords(&launch, autohost::Autohost::bind);
+            }
+        }
+    }
+
+    #[test]
+    fn a_game_starts_without_passwords_when_the_settings_cannot_be_written() {
+        let tmp = Scratch::new();
+        let launch = a_launch(tmp.path());
+        std::fs::write(&launch.app_data, "a file where the folder goes").unwrap();
+        assert_starts_without_passwords(&launch, autohost::Autohost::bind);
+    }
+
+    #[test]
+    fn a_game_starts_without_passwords_when_its_settings_folder_cannot_be_listed() {
+        let tmp = Scratch::new();
+        let mut launch = a_launch(tmp.path());
+        launch.app_data = tmp
+            .path()
+            .join(format!("app{}data", coilbox_proc::DATADIR_SEP));
+        assert_starts_without_passwords(&launch, autohost::Autohost::bind);
+    }
+
+    /// The sandbox is no use without it.
+    #[test]
+    fn a_launch_that_asked_for_the_interface_is_refused_without_it() {
+        let tmp = Scratch::new();
+        let mut launch = a_launch(tmp.path());
+        launch.autohost = true;
+        let bind: Bind = |_| Err(std::io::Error::other("none left"));
+        let refused = launch.write(
+            BattleConfig::default(),
+            &AutohostRegistry::default(),
+            "a-run",
+            bind,
+        );
+        assert!(refused.is_err());
     }
 
     /// A cancelled run is over too, as far as anybody asking is concerned. It

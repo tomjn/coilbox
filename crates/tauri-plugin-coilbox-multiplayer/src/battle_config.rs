@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use coilbox_lobby_protocol::{team_color_rgb, LobbyState};
+use coilbox_lobby_protocol::{fits_start_script, team_color_rgb, LobbyState};
 use picoframe_core::CliResult;
 use serde_json::{json, Value};
 use tauri::State;
@@ -200,9 +200,9 @@ fn team_value(ally: u8, color: u32) -> Team {
 /// positional `[TEAMn]`/`[ALLYTEAMn]` blocks require (see `TODO(host)` above), so
 /// `players[].team` indexes the `teams[]` array directly.
 ///
-/// `direct` says the battle is in a direct room, and only then does the config
-/// carry the players' script passwords. Only a direct room sends each player the
-/// password it holds for them.
+/// `direct` says the battle is in a direct room, which gives a returning player
+/// the script password they had. A lobby server gives them the new one they sent,
+/// so the config for one says the running game has to be told.
 ///
 /// `relay` is set when this battle is being hosted through the lobby's relay, and
 /// it changes both halves of where the engine listens. Read the comment at the
@@ -270,9 +270,10 @@ fn battle_to_host_config(
             spectator: !bs.mode,
             team: None,
             // The engine does not ask its own host for one.
-            password: (direct && **name != me)
-                .then(|| ms.script_password.clone())
-                .flatten(),
+            password: ms
+                .script_password
+                .clone()
+                .filter(|sent| **name != me && fits_start_script(sent)),
         };
         if bs.mode {
             let pos = team_index[&bs.team_id];
@@ -283,6 +284,8 @@ fn battle_to_host_config(
         }
         players.push(player);
     }
+
+    let passwords_need_console = !direct && players.iter().any(|p| p.password.is_some());
 
     let mut ais = Vec::new();
     for (name, bot) in &bots {
@@ -394,6 +397,7 @@ fn battle_to_host_config(
         host_ip: Some(host_ip.to_string()),
         host_port,
         host_loopback_reason,
+        passwords_need_console,
         ..Default::default()
     })
 }

@@ -93,6 +93,7 @@ const COMMANDS: &[&str] = &[
     "mp_firewall_allow",
     "mp_ask_leftover_relay_to_stop",
     "mp_watch_engine",
+    "mp_follow_hosted_game",
     "mp_chat_logs",
     "mp_chat_log_open",
     "mp_move_chat_logs",
