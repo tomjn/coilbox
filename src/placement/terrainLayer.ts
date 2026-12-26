@@ -24,6 +24,7 @@ import {
 } from "@/blueprint/terraform";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { Point } from "./geometry";
+import type { GroundLag } from "./reliefSurface";
 import { worldToScene } from "./scene";
 import type { Relief } from "./terrainRelief";
 
@@ -218,6 +219,9 @@ export function overlayMesh(
 export interface TerrainLayer {
   /** Draw these marks, with one highlighted, replacing what was drawn before. */
   draw: (marks: readonly TerrainMark[], selected: number | null) => void;
+  /** Move what is drawn with ground that is still rising or sinking, until this
+   *  is called with null. It shows on the scene's next render. */
+  follow: (lag: GroundLag | null) => void;
   dispose: () => void;
 }
 
@@ -232,8 +236,26 @@ export function createTerrainLayer(deps: {
   const root = new THREE.Group();
   handle.scene.add(root);
   const owned: { dispose(): void }[] = [];
+  let lag: GroundLag | null = null;
+  /** What stands on the steps' own ground, with its finished positions in map
+   *  elmos. */
+  const moving: { flat: readonly number[]; geometry: THREE.BufferGeometry }[] =
+    [];
+
+  /** Put a geometry's corners where the ground under them is drawn now. */
+  const settle = ({ flat, geometry }: (typeof moving)[number]) => {
+    const at = geometry.getAttribute("position");
+    for (let i = 0; i < at.count; i++) {
+      const [x, y, z] = [flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]];
+      at.setY(i, (y + (lag ? lag(x, z) : 0)) * handle.scale);
+    }
+    at.needsUpdate = true;
+    // Measured again when it is next drawn.
+    geometry.boundingSphere = null;
+  };
 
   const clear = () => {
+    moving.length = 0;
     for (const child of [...root.children]) root.remove(child);
     for (const one of owned) one.dispose();
     owned.length = 0;
@@ -262,6 +284,8 @@ export function createTerrainLayer(deps: {
     color: number,
     alpha: number,
     depthTest: boolean,
+    /** False for the grid on the ground as it was before any step. */
+    moves = true,
   ) => {
     if (flat.length === 0) return;
     const geometry = new THREE.BufferGeometry();
@@ -270,6 +294,11 @@ export function createTerrainLayer(deps: {
       new THREE.BufferAttribute(toScene(flat), 3),
     );
     owned.push(geometry);
+    if (moves) {
+      const one = { flat, geometry };
+      moving.push(one);
+      if (lag) settle(one);
+    }
     if (kind === "faces") {
       const material = new THREE.MeshBasicMaterial({
         color,
@@ -332,7 +361,14 @@ export function createTerrainLayer(deps: {
             wire(WIRE_DIG.alpha),
             false,
           );
-          add(mesh.grid, "lines", GROUND_GRID.color, GROUND_GRID.alpha, true);
+          add(
+            mesh.grid,
+            "lines",
+            GROUND_GRID.color,
+            GROUND_GRID.alpha,
+            true,
+            false,
+          );
         } else {
           // Not on the ground: the step as drawn, as thin lines on the ground.
           const flat: number[] = [];
@@ -353,6 +389,11 @@ export function createTerrainLayer(deps: {
         }
       }
       handle.render();
+    },
+    follow: (next) => {
+      if (!next && !lag) return;
+      lag = next;
+      for (const one of moving) settle(one);
     },
     dispose: () => {
       clear();

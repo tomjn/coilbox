@@ -50215,6 +50215,10 @@ msgstr "This runs the game once, without a window."
 msgid "This scenario has no game and map yet. Set it up from a preset first."
 msgstr "This scenario has no game and map yet. Set it up from a preset first."
 
+#: src/scenario/pages/components/ScenarioMapBars.tsx
+msgid "This scenario has no game yet, so its units are drawn as boxes."
+msgstr "This scenario has no game yet, so its units are drawn as boxes."
+
 #: src/scenario/pages/components/LayoutPlacer.tsx
 msgid "This scenario has no participants yet, and a base on the map belongs to one. Add a participant in the setup below the map first."
 msgstr "This scenario has no participants yet, and a base on the map belongs to one. Add a participant in the setup below the map first."

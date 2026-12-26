@@ -170,6 +170,9 @@ export function TestPlayButton<Compiled>({
       },
     });
     setOpen(false);
+    // The first step begins by looking for changed source files, and a second
+    // press then would start a second match.
+    onState({ state: "running", step: "compile" });
     const end = await runSteps(steps, (step) =>
       onState({ state: "running", step }),
     );

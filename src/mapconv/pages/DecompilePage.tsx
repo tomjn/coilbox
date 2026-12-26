@@ -180,14 +180,18 @@ export default function DecompilePage() {
         if (current) setListed({ folder: inputPath, maps });
       },
       (e) => {
-        if (current) setRunError(errorText(e));
+        if (!current) return;
+        setListed({ folder: inputPath, maps: [] });
+        setRunError(errorText(e));
       },
     );
     return () => {
       current = false;
     };
   }, [inputPath]);
-  const folderMaps = listed.folder === inputPath ? listed.maps : [];
+  // Until then a folder of maps looks like one map.
+  const listing = listed.folder !== inputPath;
+  const folderMaps = listing ? [] : listed.maps;
   const isFolder = folderMaps.length > 0;
 
   // Native file drop (Tauri exposes real paths; HTML5 drag-drop can't in a webview).
@@ -267,7 +271,10 @@ export default function DecompilePage() {
   }, [unread]);
 
   const canRun =
-    !running && inputPath !== "" && (!isFolder || outputFolder !== "");
+    !running &&
+    inputPath !== "" &&
+    !listing &&
+    (!isFolder || outputFolder !== "");
 
   /** Decompile one map, record it as a project and return its result. */
   async function decompile(

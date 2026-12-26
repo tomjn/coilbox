@@ -191,7 +191,10 @@ export default function BrowsePage() {
   // refetched on every keystroke.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setFilters((f) => (f.q === search ? f : { ...f, q: search, page: 1 }));
+      // An empty box is no search, which is what the page opens with.
+      setFilters((f) =>
+        (f.q ?? "") === search ? f : { ...f, q: search, page: 1 },
+      );
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [search]);
