@@ -25,6 +25,7 @@ import {
 import { addToBuildMenu, moveBeforeInBuildMenu } from "./buildMenus";
 import { addClone, deriveClone } from "./clones";
 import { createCollection, EMPTY_COLLECTIONS } from "./collections";
+import { planProjectFromDecoded } from "./decodeTweakSet";
 import { setUnitDisabled } from "./disabled";
 import { setOverride } from "./overrides";
 import {
@@ -37,6 +38,7 @@ import {
   gameGroupKey,
   isEmptyEdits,
   MOD_PROJECT_KIND_VERSION,
+  type ModProject,
   modProjectCode,
   modProjectJson,
   parseGameEdits,
@@ -541,6 +543,52 @@ describe("reading an untrusted file", () => {
       },
     });
     expect(Object.keys(edits.clones)).toEqual(["armcom2"]);
+  });
+
+  /** Issue #6786. A unit read out of a decoded tweak set is new to the project
+   *  rather than copied from a unit, so it has neither a source nor an origin. */
+  it.each([
+    ["file", (p: ModProject) => modProjectJson(p)],
+    [
+      "code",
+      (p: ModProject) => {
+        const made = modProjectCode(p);
+        if (!made.ok) throw new Error("too long");
+        return made.code;
+      },
+    ],
+  ])("keeps a unit from a decoded tweak set through a share %s", (_, share) => {
+    const plan = planProjectFromDecoded({
+      tweakdefs: [],
+      tweakunits: [
+        {
+          key: "tweakunits",
+          kind: "tweakunits",
+          slot: 0,
+          lua: "{ supertank = { health = 9000 } }",
+          manifest: null,
+          form: "table",
+          table: { supertank: { health: 9000 } },
+          error: null,
+        },
+      ],
+      unrecognised: [],
+    });
+    const clones = Object.fromEntries(plan.clones.map((c) => [c.key, c]));
+    const project: ModProject = {
+      id: "p1",
+      name: "Decoded",
+      gameName: "Balanced Annihilation V15.9.8",
+      edits: { overrides: {}, clones, menus: {}, text: {}, disabled: [] },
+      createdAt: "2026-12-01T00:00:00.000Z",
+      updatedAt: "2026-12-01T00:00:00.000Z",
+    };
+    expect(parseModProjectJson(share(project))?.edits.clones).toEqual(clones);
+  });
+
+  it("drops a copy whose source is there and is not a name", () => {
+    const edits = parseGameEdits({ clones: { bad: { source: 7, def: {} } } });
+    expect(edits.clones).toEqual({});
   });
 });
 

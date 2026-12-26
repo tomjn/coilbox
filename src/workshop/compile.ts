@@ -109,10 +109,15 @@ const IDLE: CompileState = { compiled: null, loading: false, error: null };
  * Keyed on `updatedAt` rather than on the project object, because the editor
  * hands down a fresh object on every render and the edits are what the output
  * depends on.
+ *
+ * `scope` names the part of the project being compiled, for a caller that
+ * hands over fewer edits than the project holds. Those keep the project's
+ * `updatedAt`, so nothing else says they changed (issue #6785).
  */
 export function useCompiledProject(
   project: ModProject | undefined,
   enabled: boolean,
+  scope = "",
 ): CompileState {
   const [state, setState] = useState<CompileState>(IDLE);
   // The project the effect reads, held in a ref so that the effect can depend
@@ -121,7 +126,7 @@ export function useCompiledProject(
   // decides when to compile it.
   const latest = useRef(project);
   latest.current = project;
-  const key = project ? `${project.id}:${project.updatedAt}` : "";
+  const key = project ? `${project.id}:${project.updatedAt}:${scope}` : "";
 
   useEffect(() => {
     const current = latest.current;

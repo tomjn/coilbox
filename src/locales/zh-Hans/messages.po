@@ -30351,6 +30351,10 @@ msgstr ""
 msgid "Include my best result as text"
 msgstr "以文本形式附上我的最佳成绩"
 
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "Includes all imported Lua, which can change any unit."
+msgstr ""
+
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Income"
@@ -58807,6 +58811,14 @@ msgstr ""
 #, fuzzy
 msgid "This clip is too large to import from the archive. Use the file picker instead."
 msgstr "此片段太大，无法从归档中导入。请改用文件选择器。"
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to pack."
+msgstr ""
+
+#: src/workshop/pages/components/PackagePanel.tsx
+msgid "This collection has no edits, so there is nothing to package."
+msgstr ""
 
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy

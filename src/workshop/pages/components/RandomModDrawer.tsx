@@ -340,7 +340,11 @@ function RandomModForm({
         games={games}
         headers={headers}
         selectedName={gameName}
-        onSelect={setPickedGameName}
+        onSelect={(name) => {
+          // A collection belongs to one game's project.
+          if (name !== pickedGameName) setCollectionKey("");
+          setPickedGameName(name);
+        }}
         onBack={() => setPickingGame(false)}
         backLabel={t`Back to the randomised mod`}
         gamesLoading={scanning}

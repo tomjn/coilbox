@@ -63,7 +63,8 @@ export function pastedEntry(text: string): Record<string, string> {
  * in: a whole `!bset tweakdefs3 <payload>` line, a `key=value` pair copied
  * out of an options list, or a bare payload with nothing naming it. A bare
  * line gets a key of its own (`pasted-0`, `pasted-1`, ...), so two bare
- * lines never collide as the same entry.
+ * lines never collide as the same entry. A bare payload can end in `=` or
+ * `==` as padding, which is not a key with an empty value (issue #6853).
  *
  * A `!bset` line is filed under the key it names rather than a bare one,
  * because that key is what the decoder filters on: a whole set copied out of
@@ -87,13 +88,21 @@ export function multiLineEntries(text: string): Record<string, string> {
       continue;
     }
     const eq = line.indexOf("=");
-    if (eq > 0) {
+    if (eq > 0 && !isPaddedPayload(line)) {
       entries[line.slice(0, eq).trim()] = line.slice(eq + 1).trim();
       continue;
     }
     entries[`pasted-${bare++}`] = line;
   }
   return entries;
+}
+
+/** Whether a line is base64 with its padding on, rather than an option with
+ *  nothing set, such as `tweakdefs=`. Option names are lower case, and base64
+ *  of Lua is not, since a space or a bracket always gives a capital. */
+function isPaddedPayload(line: string): boolean {
+  if (!/^[A-Za-z0-9+/_-]+={1,2}$/.test(line)) return false;
+  return !/^tweak(defs|units)\d*=$/i.test(line) && !/^[a-z0-9_]+=$/.test(line);
 }
 
 /** Every slot a decode found, across all three buckets, in report order. */
