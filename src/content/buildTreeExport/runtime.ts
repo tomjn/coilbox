@@ -207,13 +207,14 @@ export const TREE_JS = `(function () {
       }
       apply();
 
-      // Zoom around the pointer, clamped so the scene stays usable.
+      // Zoom around the pointer, clamped so the scene stays usable. A focus can
+      // have framed more or less than the clamp allows, and stays in reach.
       svg.addEventListener("wheel", function (e) {
         e.preventDefault();
         var p = pointIn(svg.getBoundingClientRect(), vb, e);
         var f = e.deltaY < 0 ? 0.9 : 1.1;
-        var nw = Math.min(w * 4, Math.max(w * 0.05, vb.w * f));
-        var nh = nw * (h / w);
+        var nw = Math.min(Math.max(w * 4, vb.w), Math.max(Math.min(w * 0.05, vb.w), vb.w * f));
+        var nh = nw * (vb.h / vb.w);
         vb.x = p.x - ((p.x - vb.x) * nw) / vb.w;
         vb.y = p.y - ((p.y - vb.y) * nh) / vb.h;
         vb.w = nw; vb.h = nh;
@@ -336,17 +337,18 @@ export const TREE_JS = `(function () {
         detail.hidden = false;
       }
 
-      // Frame a rectangle of scene space, keeping the scene's aspect ratio and
+      // Frame a rectangle of scene space in the shape of the area on the page,
       // never zooming in past one scene unit per pixel.
       function fit(x0, y0, x1, y1) {
         var bw = x1 - x0;
         var bh = y1 - y0;
-        var fw = Math.min(w * 4, Math.max(w * 0.05, bw, bh * (w / h)));
-        var fh = fw * (h / w);
+        var fw = bw;
+        var fh = bh;
         var rect = svg.getBoundingClientRect();
         if (rect.width > 0 && rect.height > 0) {
-          var scale = Math.min(rect.width / fw, rect.height / fh);
-          if (scale > 1) { fw *= scale; fh *= scale; }
+          var scale = Math.min(1, scaleIn(rect, { w: bw, h: bh }));
+          fw = rect.width / scale;
+          fh = rect.height / scale;
         }
         vb.x = x0 + bw / 2 - fw / 2;
         vb.y = y0 + bh / 2 - fh / 2;
