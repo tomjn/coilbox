@@ -677,6 +677,8 @@ export function PlayProvider({ children }: { children: ReactNode }) {
           (issue #3364). Mounted here so it is wherever `usePlay` is. */}
       <LaunchContentProvider>{children}</LaunchContentProvider>
       <CrashDrawer
+        // A new drawer for each crash, so none starts out marked as copied.
+        key={triage?.triagedAt}
         open={crashOpen}
         onOpenChange={setCrashOpen}
         triage={triage}

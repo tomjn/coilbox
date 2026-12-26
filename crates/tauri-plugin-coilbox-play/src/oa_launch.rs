@@ -416,7 +416,8 @@ pub(crate) fn run_blocking(
     let (stdout, mut stderr) = {
         let mut map = reg.lock().unwrap();
         if !map.is_empty() {
-            return Err("Open Annihilation is already running.".to_string());
+            // The registry holds engine games too, so this names neither.
+            return Err("A game is already running.".to_string());
         }
         let mut cmd = coilbox_proc::host_command(bin);
         cmd.args(args);
@@ -939,7 +940,7 @@ echo "{{\"event\":\"screen\",\"seq\":1,\"frame\":0,\"tick\":0,\"name\":\"$*\"}}"
         let refused = run_blocking(&other, &[], "second", &reg, |_| {});
         assert_eq!(
             refused.unwrap_err(),
-            "Open Annihilation is already running."
+            "A game is already running."
         );
 
         assert!(cancel(&reg, "first"));
@@ -1133,7 +1134,7 @@ echo '{{"event":"match","seq":2,"frame":0,"tick":0,"change":"started"}}'"#,
         };
         assert_eq!(
             launch.join().unwrap().unwrap_err(),
-            "Open Annihilation is already running."
+            "A game is already running."
         );
         assert!(oa_runs(&reg, &follows).is_empty());
         assert_eq!(engine_runs(&reg, &follows), ["engine"]);

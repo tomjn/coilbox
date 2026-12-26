@@ -1466,7 +1466,7 @@ msgstr "{0, plural, other {非表示リスト：# 個の ID、すべて非表示
 msgid "{0, plural, one {Hide settings: # id, which matches a section} other {Hide settings: # ids, all match a section}}"
 msgstr "{0, plural, other {非表示の設定：# 個の ID、すべてセクションに一致}}"
 
-#. placeholder {0}: picked.size
+#. placeholder {0}: chosen.length
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "{0, plural, one {Import # preset} other {Import # presets}}"
