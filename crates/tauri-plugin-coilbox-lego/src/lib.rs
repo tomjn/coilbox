@@ -1883,11 +1883,22 @@ fn store_sheet(
 ) -> Result<serde_json::Value, String> {
     let png = coilbox_texture::encode_png(image).ok_or("could not encode the packed texture")?;
     let key = format!("{}.png", hex_digest(&png));
+    texture::hold(dir, &key);
+    write_sheet(dir, &png, key, name)
+}
+
+/// Write a sheet's PNG under its key, if it is not there yet.
+fn write_sheet(
+    dir: &Path,
+    png: &[u8],
+    key: String,
+    name: &str,
+) -> Result<serde_json::Value, String> {
     let target = dir.join(&key);
     if !target.is_file() {
         std::fs::create_dir_all(dir)
             .map_err(|e| format!("could not create the texture folder: {e}"))?;
-        std::fs::write(&target, &png).map_err(|e| format!("could not store the texture: {e}"))?;
+        std::fs::write(&target, png).map_err(|e| format!("could not store the texture: {e}"))?;
     }
     // No source. The sheet is pixels coilbox composed rather than a file it
     // copied, so there is nothing on disk to refresh it from.
@@ -2085,7 +2096,8 @@ async fn lego_atlas_png<R: Runtime>(app: AppHandle<R>, atlas: AtlasRef) -> CliRe
     }
 }
 
-/// `lego_texture_prune` deletes every stored texture that `keep` does not name.
+/// `lego_texture_prune` deletes every stored texture that `keep` does not name
+/// and that was not put in the store since coilbox started.
 ///
 /// The store is content addressed, so refreshing an edited texture leaves the
 /// version before it behind. `keep` comes from the frontend because the
@@ -2333,6 +2345,18 @@ fn decode_once<R: Runtime>(
     Ok(decoded.len() - 1)
 }
 
+/// Put a combined sheet in the store. No document names one and every export
+/// paints it again, so unlike [`store_sheet`] the next prune may clear it.
+fn store_combined_sheet(
+    dir: &Path,
+    image: &image::RgbaImage,
+    name: &str,
+) -> Result<serde_json::Value, String> {
+    let png = coilbox_texture::encode_png(image).ok_or("could not encode the packed texture")?;
+    let key = format!("{}.png", hex_digest(&png));
+    write_sheet(dir, &png, key, name)
+}
+
 /// `lego_texture_sheet` paints a mixed unit's two combined sheets (#3260) and
 /// puts both in the store, answering them as stored textures.
 ///
@@ -2407,11 +2431,11 @@ async fn lego_texture_sheet<R: Runtime>(
         Ok(img) => img,
         Err(e) => return CliResult::err(e),
     };
-    let texture = match store_sheet(&store, &colour, &names.texture1) {
+    let texture = match store_combined_sheet(&store, &colour, &names.texture1) {
         Ok(value) => value,
         Err(e) => return CliResult::err(e),
     };
-    let texture2 = match store_sheet(&store, &shading, &names.texture2) {
+    let texture2 = match store_combined_sheet(&store, &shading, &names.texture2) {
         Ok(value) => value,
         Err(e) => return CliResult::err(e),
     };

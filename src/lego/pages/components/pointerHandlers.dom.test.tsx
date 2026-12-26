@@ -122,6 +122,7 @@ describe("a click while a guide is being placed", () => {
         new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
       );
       slab.position.y = 3;
+      slab.userData.pieceId = "slab";
       root.add(slab);
     }
     root.updateMatrixWorld(true);
@@ -146,6 +147,7 @@ describe("a click while a guide is being placed", () => {
         measure: { active: false, dragFrom: null, layer: null },
         onGroundPickRef: { current: undefined },
         onSelectRef: { current: vi.fn() },
+        projectRef: { current: { pieces: [] } },
       } as unknown as SceneState,
     };
   }
@@ -176,6 +178,150 @@ describe("a click while a guide is being placed", () => {
     dispose();
 
     expect(placed).toHaveBeenCalledWith(null);
+  });
+});
+
+describe("a hidden piece in front of a visible one (#6753)", () => {
+  /** Looking straight down at a lid at y 6 over a slab at y 3. */
+  function stacked(canvas: HTMLElement, lidHidden: boolean) {
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
+    camera.position.set(0, 100, 0);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld(true);
+    canvas.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
+    const root = new THREE.Group();
+    const groups = new Map<string, THREE.Object3D>();
+    for (const [id, y] of [
+      ["slab", 3],
+      ["lid", 6],
+    ] as const) {
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }),
+      );
+      mesh.position.y = y;
+      mesh.userData.pieceId = id;
+      mesh.visible = !(id === "lid" && lidHidden);
+      root.add(mesh);
+      groups.set(id, mesh);
+    }
+    root.updateMatrixWorld(true);
+    return {
+      renderer: {
+        domElement: canvas,
+        getSize: (v: THREE.Vector2) => v.set(100, 100),
+      } as unknown as THREE.WebGLRenderer,
+      camera,
+      root,
+      groups,
+      gizmo: { dragging: false, axis: null },
+      controls: { enabled: true },
+      dragging: false,
+      collisionDrag: null,
+      collisionHandles: { visible: false, children: [] },
+      packDrag: null,
+      packHandles: { visible: false, children: [] },
+      standIn: { visible: false },
+      onStandInDragRef: { current: undefined },
+      standInDrag: null,
+      placingAnchorRef: { current: false },
+      placingPartRef: { current: null },
+      onPickGuideRef: { current: undefined },
+      measure: { ...newMeasureScene(), active: false },
+      onGroundPickRef: { current: undefined },
+      onSelectRef: { current: vi.fn() },
+      snapping: false,
+      projectRef: {
+        current: {
+          pieces: [
+            { id: "slab", parentId: null },
+            { id: "lid", parentId: null, hidden: lidHidden || undefined },
+          ],
+        },
+      },
+      packRef: { current: {} },
+      guidePlanes: [],
+      guideLines: [],
+      groundShape: null,
+      shaped: null,
+    } as unknown as SceneState;
+  }
+
+  function click(scene: SceneState) {
+    const canvas = scene.renderer.domElement;
+    const dispose = attachPointerHandlers(scene);
+    const at = { clientX: 50, clientY: 50, button: 0, pointerId: 1 };
+    canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+    canvas.dispatchEvent(new PointerEvent("pointerup", at));
+    dispose();
+  }
+
+  it("lets a click through to the piece behind", () => {
+    const scene = stacked(document.createElement("canvas"), true);
+    click(scene);
+    expect(scene.onSelectRef.current).toHaveBeenCalledWith("slab", false);
+  });
+
+  it("takes the click again once it is shown", () => {
+    const scene = stacked(document.createElement("canvas"), false);
+    click(scene);
+    expect(scene.onSelectRef.current).toHaveBeenCalledWith("lid", false);
+  });
+
+  it("is not measured from", () => {
+    const scene = stacked(document.createElement("canvas"), true);
+    const picked = vi.fn();
+    scene.measure.active = true;
+    scene.measure.onPick = picked;
+    click(scene);
+    const end = picked.mock.calls[0][0] as MeasureEnd;
+    expect(end.at[1]).toBeCloseTo(3);
+    expect(end.on?.pieceId).toBe("slab");
+  });
+
+  it("is not where a dragged measurement end lands", () => {
+    const canvas = document.createElement("canvas");
+    const scene = stacked(canvas, true);
+    const moved = vi.fn();
+    scene.measure.active = true;
+    scene.measure.onMoveEnd = moved;
+    scene.measure.measurements = [
+      {
+        id: "m",
+        from: { at: [0, 3, 0], on: null },
+        to: { at: [4, 3, 0], on: null },
+      },
+    ];
+    scene.measure.lines = {
+      lines: [{ id: "m", from: [0, 3, 0], to: [4, 3, 0] }],
+      pending: null,
+    };
+    const dispose = attachPointerHandlers(scene);
+    const press = { button: 0, pointerId: 1 };
+    const over = { ...press, clientX: 53, clientY: 53 };
+    canvas.dispatchEvent(
+      new PointerEvent("pointerdown", { ...press, clientX: 50, clientY: 50 }),
+    );
+    canvas.dispatchEvent(new PointerEvent("pointermove", over));
+    canvas.dispatchEvent(new PointerEvent("pointerup", over));
+    dispose();
+    expect((moved.mock.calls[0][1] as MeasureEnd).at[1]).toBeCloseTo(3);
+  });
+
+  it("is not where the measure tool shows the pointer", async () => {
+    const canvas = document.createElement("canvas");
+    const scene = stacked(canvas, true);
+    const hovered = vi.fn();
+    scene.measure.active = true;
+    scene.measure.onHover = hovered;
+    const dispose = attachPointerHandlers(scene);
+    canvas.dispatchEvent(
+      new PointerEvent("pointermove", { clientX: 50, clientY: 50 }),
+    );
+    await vi.waitFor(() => expect(hovered).toHaveBeenCalled());
+    dispose();
+    expect((hovered.mock.calls[0][0] as MeasureEnd).at[1]).toBeCloseTo(3);
   });
 });
 

@@ -190,7 +190,11 @@ describe("undo and redo", () => {
   });
 
   it("leaves the document unsaved, because it no longer matches the disk", () => {
-    const saved = run(opened, rename("one", 1000), { type: "saved" });
+    const edited = run(opened, rename("one", 1000));
+    const saved = reduceDocument(edited, {
+      type: "saved",
+      project: edited.project as LegoProject,
+    });
     expect(saved.dirty).toBe(false);
 
     expect(reduceDocument(saved, { type: "undo" }).dirty).toBe(true);
@@ -199,6 +203,18 @@ describe("undo and redo", () => {
   it("does nothing at either end of the history", () => {
     expect(reduceDocument(opened, { type: "undo" })).toBe(opened);
     expect(reduceDocument(opened, { type: "redo" })).toBe(opened);
+  });
+});
+
+describe("saved (#6715)", () => {
+  it("leaves the unit unsaved when the version written is not the one on screen", () => {
+    const first = run(opened, rename("one", 1000));
+    const written = first.project as LegoProject;
+    const second = reduceDocument(first, rename("two", 5000));
+
+    expect(
+      reduceDocument(second, { type: "saved", project: written }).dirty,
+    ).toBe(true);
   });
 });
 

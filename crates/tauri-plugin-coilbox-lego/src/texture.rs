@@ -18,7 +18,9 @@
 //! still compressed.
 
 use sha2::{Digest, Sha256};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// Generous next to the largest unit texture in the games checked, an 8192
 /// square DDS at 64 MiB, and small enough that a mistaken pick cannot fill the
@@ -35,6 +37,24 @@ const TATEX_DIR: &str = "tatex";
 /// there, which happens when a game reskins a model from `.tga` to `.dds`
 /// without rewriting its headers.
 const TEXTURE_EXTS: &[&str] = &["dds", "png", "tga", "bmp", "jpg", "jpeg"];
+
+/// Textures put in the store since coilbox started, which [`prune`] keeps.
+///
+/// The document that will name a new texture is saved only once an import, a
+/// file picker or a bake has finished, and a prune asked for before that has a
+/// list without it (#6749).
+static HELD: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
+
+fn held() -> MutexGuard<'static, Option<HashSet<PathBuf>>> {
+    HELD.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Keep a texture until coilbox closes. Call this before looking whether the
+/// store has the file, so a prune running at the same time either leaves it or
+/// has already deleted it.
+pub fn hold(dir: &Path, key: &str) {
+    held().get_or_insert_default().insert(dir.join(key));
+}
 
 /// A texture that has been put in the store.
 pub struct Stored {
@@ -109,6 +129,7 @@ fn read_source(source: &Path) -> Result<(String, Vec<u8>), String> {
 /// Write `payload` under the key its content gives it, if it is not there yet.
 fn put(dir: &Path, name: String, ext: &str, payload: Vec<u8>) -> Result<Stored, String> {
     let key = format!("{}.{ext}", hex(&Sha256::digest(&payload)));
+    hold(dir, &key);
     let target = dir.join(&key);
     if !target.is_file() {
         std::fs::create_dir_all(dir)
@@ -152,6 +173,7 @@ pub fn store_shared(dir: &Path, key: &str, bytes: &[u8]) -> Result<(), String> {
     if hex(&Sha256::digest(bytes)) != hash {
         return Err(format!("the bytes sent as {key} are not that texture"));
     }
+    hold(dir, key);
     let target = dir.join(key);
     if target.is_file() {
         return Ok(());
@@ -535,7 +557,8 @@ pub fn engine_atlas(bytes: &[u8]) -> Result<Vec<u8>, String> {
         .ok_or_else(|| "could not encode the atlas as a PNG".to_string())
 }
 
-/// Delete every texture in the store that no saved unit names.
+/// Delete every texture in the store that `keep` does not name and that was not
+/// put there since coilbox started ([`hold`]).
 ///
 /// The store is content addressed, so editing a texture and refreshing leaves
 /// the version before it behind. Without this an 8 MiB DDS refreshed through a
@@ -553,10 +576,16 @@ pub fn prune(dir: &Path, keep: &[String]) -> usize {
         let Some(name) = entry.file_name().to_str().map(str::to_string) else {
             continue;
         };
-        if keep.contains(&name) || !entry.path().is_file() {
+        let path = entry.path();
+        if keep.contains(&name) || !path.is_file() {
             continue;
         }
-        if std::fs::remove_file(entry.path()).is_ok() {
+        // Locked across the delete, so nothing can be put back in between.
+        let held = held();
+        if held.as_ref().is_some_and(|held| held.contains(&path)) {
+            continue;
+        }
+        if std::fs::remove_file(&path).is_ok() {
             removed += 1;
         }
     }
@@ -1092,6 +1121,39 @@ mod tests {
         assert!(!dir.path().join("a.dds").exists());
         // A store that was never written is nothing to prune, not an error.
         assert_eq!(prune(&dir.path().join("gone"), &[]), 0);
+    }
+
+    /// An import that is still running, or a texture picked for a unit that is
+    /// not saved yet: no list names it, and it is the only copy (#6749).
+    #[test]
+    fn prune_keeps_a_texture_put_in_the_store_since_coilbox_started() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let textures = dir.path().join("textures");
+        let source = dir.path().join("skin.png");
+        std::fs::write(&source, b"picked").expect("write");
+        let picked = store(&textures, &source).expect("store");
+        let shared_key = format!("{}.png", hex(&Sha256::digest(b"shared")));
+        store_shared(&textures, &shared_key, b"shared").expect("shared");
+        std::fs::write(textures.join("old.dds"), b"x").expect("write");
+
+        assert_eq!(prune(&textures, &[]), 1);
+        assert!(textures.join(&picked.key).is_file());
+        assert!(textures.join(&shared_key).is_file());
+    }
+
+    /// The store already had the file, left by a unit deleted long ago.
+    #[test]
+    fn prune_keeps_an_old_texture_that_was_picked_again() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let textures = dir.path().join("textures");
+        std::fs::create_dir_all(&textures).expect("dir");
+        let key = format!("{}.png", hex(&Sha256::digest(b"picked")));
+        std::fs::write(textures.join(&key), b"picked").expect("write");
+        let source = dir.path().join("skin.png");
+        std::fs::write(&source, b"picked").expect("write");
+        store(&textures, &source).expect("store");
+
+        assert_eq!(prune(&textures, &[]), 0);
     }
 
     #[test]

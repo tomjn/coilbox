@@ -33,7 +33,7 @@ export interface EditShortcuts {
 }
 
 /** Whether a key pressed here belongs to whoever is typing. */
-function isTyping(target: EventTarget | null): boolean {
+export function isTyping(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement ||
