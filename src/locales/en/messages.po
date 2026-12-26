@@ -16455,6 +16455,10 @@ msgid "Connection"
 msgstr "Connection"
 
 #: src/multiplayer/store.tsx
+msgid "Connection lost"
+msgstr "Connection lost"
+
+#: src/multiplayer/store.tsx
 msgid "Connection lost — reconnecting…"
 msgstr "Connection lost — reconnecting…"
 

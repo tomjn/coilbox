@@ -19761,6 +19761,10 @@ msgid "Connection"
 msgstr "接続"
 
 #: src/multiplayer/store.tsx
+msgid "Connection lost"
+msgstr ""
+
+#: src/multiplayer/store.tsx
 #, fuzzy
 msgid "Connection lost — reconnecting…"
 msgstr "接続が切れました。再接続しています…"
