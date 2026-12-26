@@ -9,7 +9,7 @@
 //! player's value, which is why coilbox sets only keys no game writes.
 //!
 //! Two things go there. The autohost's port, for the unit builder's sandbox
-//! (issue #3346), and coilbox's language as [`LANGUAGE_KEY`], so the in-game
+//! (issue #3346) and for a game hosted on a lobby server, and coilbox's language as [`LANGUAGE_KEY`], so the in-game
 //! widgets draw in it in a networked game too (issue #5046). The engine sends
 //! the host's start script to every player who joins, so a mod option can only
 //! carry one language. Each player's own settings are read on their own
@@ -25,6 +25,11 @@ use std::path::{Path, PathBuf};
 /// in `coilbox_i18n.lua` beside each of them, where it is `M.CONFIG`. The
 /// engine reads config keys case and all, so the two must be spelt alike.
 pub const LANGUAGE_KEY: &str = "CoilboxLanguage";
+
+/// Written beside `AutohostPort`, with the same port. The game runs on when
+/// coilbox closes, and the port then stays in the player's own settings file.
+/// This says that it is coilbox's to take out. Nothing else reads it.
+const AUTOHOST_MARK: &str = "CoilboxAutohost";
 
 /// The folder a launch adds to `SPRING_DATADIR`, under coilbox's own app data.
 /// It goes last, so it is never the engine's write folder.
@@ -58,7 +63,9 @@ pub fn language(cfg: &BattleConfig) -> Result<Option<&str>, String> {
 pub fn text(autohost_port: Option<u16>, language: Option<&str>) -> Option<String> {
     let mut text = String::new();
     if let Some(port) = autohost_port {
-        text.push_str(&format!("AutohostIP = 127.0.0.1\nAutohostPort = {port}\n"));
+        text.push_str(&format!(
+            "AutohostIP = 127.0.0.1\nAutohostPort = {port}\n{AUTOHOST_MARK} = {port}\n"
+        ));
     }
     if let Some(code) = language {
         text.push_str(&format!("{LANGUAGE_KEY} = {code}\n"));
@@ -109,7 +116,7 @@ const TEST_SEEDED: [(&str, &str); 3] = [
 ];
 
 /// The keys [`text`] sets for one launch.
-const LAUNCH_KEYS: [&str; 3] = ["AutohostIP", "AutohostPort", LANGUAGE_KEY];
+const LAUNCH_KEYS: [&str; 4] = ["AutohostIP", "AutohostPort", AUTOHOST_MARK, LANGUAGE_KEY];
 
 /// The key of a `key = value` line in an engine settings file, as the engine
 /// reads it, or `None` for a line that sets nothing.
@@ -182,6 +189,71 @@ pub fn write_test_config(
         .map_err(|e| format!("could not write {}: {e}", file.display()))
 }
 
+/// Whether the engine reads settings from the file called `name` in one of its
+/// folders (`ConfigLocater::LoadCfgsInFolder`). One can carry the version.
+fn is_settings_file(name: &str) -> bool {
+    let versioned = |rest: &str| rest.is_empty() || rest.starts_with('-');
+    name.strip_prefix("springsettings")
+        .and_then(|rest| rest.strip_suffix(".cfg"))
+        .is_some_and(versioned)
+        || name.strip_prefix("springrc").is_some_and(versioned)
+}
+
+/// Why the settings text `held` would stop coilbox telling the running game a
+/// player's new script password, or `None` when it would not. `replaced` is
+/// whether [`LaunchKeys`] puts this launch's autohost in the place of its own.
+fn console_conflict(held: &str, replaced: bool) -> Option<&'static str> {
+    held.lines().find_map(|line| match line_key(line)? {
+        "AutohostIP" | "AutohostPort" if !replaced => {
+            Some("the engine's settings name an autohost of their own")
+        }
+        "WhiteListAdditionalPlayers" => {
+            let value = line.split_once('=')?.1.trim().to_ascii_lowercase();
+            (!matches!(value.as_str(), "1" | "true"))
+                .then_some("the engine's settings turn WhiteListAdditionalPlayers off")
+        }
+        _ => None,
+    })
+}
+
+/// Whether coilbox can reach a game launched with these settings, or why not.
+///
+/// `only_file` is the one file the engine is told to read, if it is told one,
+/// and `dirs` are the folders it reads settings from otherwise.
+pub fn console_refusal(only_file: Option<&Path>, dirs: &[PathBuf]) -> Result<(), String> {
+    let read = |file: &Path| match std::fs::read(file) {
+        Ok(bytes) => Ok(String::from_utf8_lossy(&bytes).into_owned()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(e) => Err(format!("could not read {}: {e}", file.display())),
+    };
+    if let Some(file) = only_file {
+        if let Some(why) = console_conflict(&read(file)?, true) {
+            return Err(format!("{why}, in {}", file.display()));
+        }
+        // `LaunchKeys::add` has to write to it.
+        return std::fs::OpenOptions::new()
+            .append(true)
+            .create(true)
+            .open(file)
+            .map(|_| ())
+            .map_err(|e| format!("could not write {}: {e}", file.display()));
+    }
+    for dir in dirs {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            if !is_settings_file(&entry.file_name().to_string_lossy()) {
+                continue;
+            }
+            if let Some(why) = console_conflict(&read(&entry.path())?, false) {
+                return Err(format!("{why}, in {}", entry.path().display()));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Write `text` as the settings file in `dir`.
 pub fn write(dir: &Path, text: &str) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
@@ -240,10 +312,16 @@ impl LaunchKeys {
         let held = lines(file)?;
         let mut text = Vec::new();
         let mut replaced = Vec::new();
+        // Only coilbox writes the language and the mark, so one found here is
+        // left over from a launch that could not take it out.
+        let marked = [AUTOHOST_MARK.to_string()];
+        let left_over: Vec<String> = if held.iter().any(|line| sets_one_of(line, &marked)) {
+            LAUNCH_KEYS.map(String::from).into()
+        } else {
+            vec![LANGUAGE_KEY.to_string()]
+        };
         for line in &held {
-            // Only coilbox writes the language, so one found here is left over
-            // from a launch that could not take it out.
-            if sets_one_of(line, &[LANGUAGE_KEY.to_string()]) {
+            if sets_one_of(line, &left_over) {
                 continue;
             }
             if sets_one_of(line, &added) {
@@ -308,6 +386,7 @@ pub fn with_extra_datadir(datadir: &str, extra: &Path) -> Result<String, String>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Scratch;
 
     fn with_language(code: &str) -> BattleConfig {
         BattleConfig {
@@ -319,7 +398,10 @@ mod tests {
     #[test]
     fn the_settings_point_the_engine_at_the_port() {
         let text = text(Some(53344), None).expect("text");
-        assert_eq!(text, "AutohostIP = 127.0.0.1\nAutohostPort = 53344\n");
+        assert_eq!(
+            text,
+            "AutohostIP = 127.0.0.1\nAutohostPort = 53344\nCoilboxAutohost = 53344\n"
+        );
     }
 
     /// Issue #5046: the language goes into the launch's settings, not the
@@ -404,7 +486,7 @@ mod tests {
             "# comment\nMSAALevel = 8\nXResolutionWindowed = 900\n\
              SFInitialSettingsVersion = 2\nYResolutionWindowed = 720\nSound = 0\n\
              Fullscreen = 0\nAutohostIP = 127.0.0.1\nAutohostPort = 53344\n\
-             CoilboxLanguage = fr\n"
+             CoilboxAutohost = 53344\nCoilboxLanguage = fr\n"
         );
     }
 
@@ -457,7 +539,8 @@ mod tests {
         let keys = LaunchKeys::add(&file, Some(&extra)).unwrap();
         assert_eq!(
             std::fs::read_to_string(&file).unwrap(),
-            "MSAALevel = 4\nAutohostIP = 127.0.0.1\nAutohostPort = 53344\nCoilboxLanguage = fr\n"
+            "MSAALevel = 4\nAutohostIP = 127.0.0.1\nAutohostPort = 53344\n\
+             CoilboxAutohost = 53344\nCoilboxLanguage = fr\n"
         );
         // What the engine saved during the run stays.
         std::fs::write(
@@ -471,6 +554,74 @@ mod tests {
             "MSAALevel = 4\nShadows = 1\nAutohostPort = 1"
         );
         std::fs::remove_dir_all(&tmp).expect("clean up");
+    }
+
+    #[test]
+    fn settings_that_leave_the_game_reachable_are_accepted() {
+        let tmp = Scratch::new();
+        let (one, two) = (tmp.path().join("one"), tmp.path().join("two"));
+        write(
+            &one,
+            "MSAALevel = 4\n# AutohostPort = 1\nWhiteListAdditionalPlayers = 1\n",
+        )
+        .unwrap();
+        std::fs::create_dir_all(&two).unwrap();
+        std::fs::write(two.join("notes.txt"), "AutohostPort = 1\n").unwrap();
+        let dirs = [one, two, tmp.path().join("missing")];
+        assert_eq!(console_refusal(None, &dirs), Ok(()));
+        // The one file is made when it is not there, as the engine would.
+        let file = tmp.path().join("only.cfg");
+        assert_eq!(console_refusal(Some(&file), &dirs), Ok(()));
+    }
+
+    #[test]
+    fn settings_that_put_the_game_out_of_reach_are_named() {
+        for name in [
+            "springsettings.cfg",
+            "springsettings-2026.11.08.cfg",
+            "springrc",
+            "springrc-2026.11.08",
+        ] {
+            for line in [
+                "AutohostPort=1",
+                "AutohostIP = 192.0.2.1",
+                "WhiteListAdditionalPlayers = 0",
+                "WhiteListAdditionalPlayers = False",
+            ] {
+                let tmp = Scratch::new();
+                std::fs::write(tmp.path().join(name), format!("A = 1\n{line}\n")).unwrap();
+                let refused = console_refusal(None, &[tmp.path().to_path_buf()]).unwrap_err();
+                assert!(refused.contains(name), "{line}: {refused}");
+            }
+        }
+    }
+
+    /// In the one file an engine is told to read, coilbox's own port replaces the
+    /// player's for the launch.
+    #[test]
+    fn the_one_file_read_may_name_an_autohost_but_not_close_the_game() {
+        let tmp = Scratch::new();
+        let file = tmp.path().join("springsettings.cfg");
+        std::fs::write(&file, "AutohostPort = 1\n").unwrap();
+        assert_eq!(console_refusal(Some(&file), &[]), Ok(()));
+        std::fs::write(&file, "WhiteListAdditionalPlayers = 0\n").unwrap();
+        assert!(console_refusal(Some(&file), &[]).is_err());
+        // A folder where the file should be can be neither read nor written.
+        assert!(console_refusal(Some(tmp.path()), &[]).is_err());
+    }
+
+    /// Coilbox closed while the game ran, so nothing took its settings out.
+    #[test]
+    fn a_port_left_behind_goes_at_the_next_launch() {
+        let tmp = Scratch::new();
+        write(tmp.path(), "MSAALevel = 4\n").unwrap();
+        let file = tmp.path().join("springsettings.cfg");
+        let extra = tmp.path().join("extra");
+        write(&extra, &text(Some(53344), None).unwrap()).unwrap();
+        std::mem::forget(LaunchKeys::add(&file, Some(&extra)).unwrap());
+
+        drop(LaunchKeys::add(&file, None).unwrap());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 4\n");
     }
 
     #[test]
