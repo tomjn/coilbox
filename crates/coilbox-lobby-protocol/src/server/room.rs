@@ -754,6 +754,13 @@ impl RoomState {
             (Some(want), Some(got)) if want != got => return refuse("wrong room password"),
             _ => {}
         }
+        // Already waiting for the host, so there is one request to answer and not
+        // two. The new script password replaces the old, as it does for a player
+        // who reconnects.
+        if let Some(waiting) = self.pending.iter_mut().find(|p| p.peer == peer) {
+            waiting.script_password = script_password;
+            return vec![];
+        }
         // The lock is for new players. A name with a saved seat was playing here
         // when its connection dropped, so it is let back in.
         if battle.locked && !self.seats.contains_key(&name) {
@@ -1935,6 +1942,29 @@ mod tests {
         assert!(room.pending_joins().is_empty());
     }
 
+    /// Asking twice is still one person waiting for one answer, and the script
+    /// password is the one they asked with last.
+    #[test]
+    fn a_player_who_asks_twice_waits_once() {
+        let mut room = started(true);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        let again = send(&mut room, BOB, "JOINBATTLE 1 * fresh-sp");
+        assert!(again.is_empty(), "nothing goes out until the host answers");
+        assert_eq!(
+            room.pending_joins(),
+            [PendingJoin {
+                peer: BOB,
+                name: "bob".into(),
+                script_password: Some("fresh-sp".into()),
+            }]
+        );
+
+        send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        assert!(room.pending_joins().is_empty());
+        let members = room.battle_view().unwrap().members;
+        assert_eq!(members["bob"].script_password.as_deref(), Some("fresh-sp"));
+    }
+
     /// Locking stops new players. Unlocking lets them in again.
     #[test]
     fn a_locked_room_takes_no_new_players() {
@@ -1975,6 +2005,20 @@ mod tests {
         send(&mut room, 3, "LEAVEBATTLE");
         let out = send(&mut room, 3, "JOINBATTLE 1 * fresh-sp");
         assert_eq!(due(&out, 3), ["JOINBATTLEFAILED this room is locked"]);
+    }
+
+    /// Locking the room leaves the host's answer to those already waiting, and
+    /// asking again while they wait does not change where they stand.
+    #[test]
+    fn a_player_already_waiting_when_the_room_locks_still_gets_an_answer() {
+        let mut room = started(true);
+        send(&mut room, BOB, "JOINBATTLE 1 * s3cret");
+        send(&mut room, ALICE, "UPDATEBATTLEINFO 0 1 -1 Red Comet");
+        assert!(send(&mut room, BOB, "JOINBATTLE 1 * s3cret").is_empty());
+        assert_eq!(room.pending_joins().len(), 1);
+
+        let out = send(&mut room, ALICE, &command::join_battle_accept("bob"));
+        assert_eq!(due(&out, BOB)[0], "JOINBATTLE 1 -1 __battle__1");
     }
 
     #[test]
