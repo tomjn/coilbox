@@ -3040,11 +3040,6 @@ msgstr ""
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
 msgstr "{edited, plural, one {Оновлення скине # змінений елемент.} few {Оновлення скине # змінені елементи.} many {Оновлення скине # змінених елементів.} other {Оновлення скине # зміненого елемента.}}"
 
-#: src/workshop/pages/components/UnitList.tsx
-#, fuzzy
-msgid "{edits, plural, one {# field changed} other {# fields changed}}"
-msgstr "{edits, plural, one {Змінено # поле} few {Змінено # поля} many {Змінено # полів} other {Змінено # поля}}"
-
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
 msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
@@ -3254,6 +3249,7 @@ msgstr "{fieldCount, plural, one {У грі {gameName} більше немає �
 msgid "{fieldCount, plural, one {# field you set on {unit}} other {# fields you set on {unit}}}"
 msgstr "{fieldCount, plural, one {# поле, яке ви задали для {unit}} few {# поля, які ви задали для {unit}} many {# полів, які ви задали для {unit}} other {# поля, які ви задали для {unit}}}"
 
+#: src/workshop/pages/components/UnitList.tsx
 #: src/workshop/project.ts
 #, fuzzy
 msgid "{fields, plural, one {# change} other {# changes}}"
@@ -6934,6 +6930,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# елемент не має батьківського, але модель має один корінь.} few {# елементи не мають батьківського, але модель має один корінь.} many {# елементів не мають батьківського, але модель має один корінь.} other {# елемента не мають батьківського, але модель має один корінь.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -8226,8 +8226,8 @@ msgstr "У {unitName} є лише скомпільований скрипт."
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "{unitName} is {reason}"
-msgstr "{unitName}: {reason}"
+msgid "{unitName} is locked by {names}"
+msgstr "{unitName}: заблоковано через {names}"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -12080,6 +12080,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -13840,6 +13841,10 @@ msgstr "Як його вибере завдання"
 msgid "As the job rolls them"
 msgstr "Як їх вибере завдання"
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -15110,6 +15115,10 @@ msgstr "Між двома хвилинами"
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -16271,6 +16280,10 @@ msgstr "За тривалістю гри"
 #, fuzzy
 msgid "By map"
 msgstr "За мапою"
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -22025,7 +22038,7 @@ msgstr "Визначення цієї форми"
 msgid "degrees"
 msgstr "градуси"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "градусів, для наступного перерахунку"
@@ -30634,6 +30647,7 @@ msgstr "Перетворення встановлено в {archive}."
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr "Встановлено, але {staleCount} з {fileCount, plural, one {# файлу} few {# файлів} many {# файлів} other {# файлу}} відрізняються від того, що постачає цей coilbox"
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Installed, and its licence notice is missing or out of date"
@@ -33199,6 +33213,7 @@ msgstr "заблокувати кімнату"
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -33209,10 +33224,20 @@ msgstr "заблокувати кімнату"
 msgid "Locked"
 msgstr "Заблоковано"
 
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked by {names}"
+msgstr "Заблоковано через {names}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locked until a campaign grants it"
 msgstr "Заблоковано, доки кампанія його не надасть"
+
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked, and by {names}"
+msgstr "Заблоковано, також через {names}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -46344,6 +46369,7 @@ msgid "Remove word"
 msgstr "Прибрати слово"
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 #, fuzzy
 msgid "removed"
 msgstr "видалено"
@@ -51643,7 +51669,7 @@ msgstr "Частота оновлення димового сліду"
 msgid "Smooth"
 msgstr "Згладити"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Кут згладжування"
@@ -51910,6 +51936,10 @@ msgstr "південний край"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -53403,6 +53433,7 @@ msgstr "Разом повернуто: {total}. Ні група, ні точка
 msgid "Symbols"
 msgstr "Символи"
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -56962,6 +56993,10 @@ msgstr "Єдина точка на юніті, у яку стріляє інши
 msgid "The one started last takes it."
 msgstr "Перемагає той, що запущений останнім."
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr ""
+
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
@@ -58203,6 +58238,10 @@ msgstr "Зазвичай відтворення не збігається, бо 
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "значення, задане вами для {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -63861,6 +63900,11 @@ msgstr "Похід Шляхом війни"
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
 msgstr ""
+
+#: src/lego/loadoutFamily.ts
+#, fuzzy
+msgid "was {was}"
+msgstr "було {was}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

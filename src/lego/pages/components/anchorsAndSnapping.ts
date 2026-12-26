@@ -46,11 +46,6 @@ export function placeConnectorHint(): string {
   return t`Click the model to put a connector there. Escape to stop`;
 }
 
-/** The English text of `placeConnectorHint`, for the caller that has not
- *  moved to the function yet. */
-export const PLACE_CONNECTOR_HINT =
-  "Click the model to put a connector there. Escape to stop";
-
 /** A target anchor nothing is near. Warms towards `SEAT_COLOUR` on approach. */
 const TARGET_COLD = 0x64748b;
 /**

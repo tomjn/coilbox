@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/select";
 import { formatNumber } from "@/lib/format";
 import { basename } from "@/lib/helpers";
-import { isAssimpModel } from "../../archiveOpen";
+import { isAssimpModel, withoutModelExtension } from "../../archiveOpen";
 import type { LegoAtlas } from "../../atlas";
 import {
   type DaeImport,
@@ -109,11 +109,11 @@ export type ImportStage =
 
 /**
  * The file's own name, which is what an opened unit is called by default.
- * The last path segment (see `@/lib/basename`) with a trailing `.s3o` or `.glb`
- * stripped, since that's redundant on a name shown next to "Imported".
+ * The last path segment (see `@/lib/basename`) without the model's extension,
+ * since that's redundant on a name shown next to "Imported".
  */
 function baseName(path: string): string {
-  return basename(path).replace(/\.(s3o|glb)$/i, "");
+  return withoutModelExtension(basename(path));
 }
 
 /**

@@ -3040,11 +3040,6 @@ msgstr ""
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
 msgstr "{edited, plural, one {Actualizar restablece # parte editada.} other {Actualizar restablece # partes editadas.}}"
 
-#: src/workshop/pages/components/UnitList.tsx
-#, fuzzy
-msgid "{edits, plural, one {# field changed} other {# fields changed}}"
-msgstr "{edits, plural, one {# campo cambiado} other {# campos cambiados}}"
-
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
 msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
@@ -3254,6 +3249,7 @@ msgstr "{fieldCount, plural, one {{gameName} ya no tiene ninguna unidad llamada 
 msgid "{fieldCount, plural, one {# field you set on {unit}} other {# fields you set on {unit}}}"
 msgstr "{fieldCount, plural, one {# campo que definiste en {unit}} other {# campos que definiste en {unit}}}"
 
+#: src/workshop/pages/components/UnitList.tsx
 #: src/workshop/project.ts
 #, fuzzy
 msgid "{fields, plural, one {# change} other {# changes}}"
@@ -6934,6 +6930,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# parte no tiene padre, pero un modelo tiene una sola raíz.} other {# partes no tienen padre, pero un modelo tiene una sola raíz.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -8226,8 +8226,8 @@ msgstr "{unitName} solo tiene un script compilado."
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "{unitName} is {reason}"
-msgstr "{unitName}: {reason}"
+msgid "{unitName} is locked by {names}"
+msgstr "{unitName}: bloqueado por {names}"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -12080,6 +12080,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -13840,6 +13841,10 @@ msgstr "Como lo sortea el trabajo"
 msgid "As the job rolls them"
 msgstr "Como los sortea el trabajo"
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -15110,6 +15115,10 @@ msgstr "Entre dos minutos"
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -16271,6 +16280,10 @@ msgstr "Por duración de la partida"
 #, fuzzy
 msgid "By map"
 msgstr "Por mapa"
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -22025,7 +22038,7 @@ msgstr "Definiciones de esta forma"
 msgid "degrees"
 msgstr "grados"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "grados, para el próximo recálculo"
@@ -30634,6 +30647,7 @@ msgstr "Se instaló la conversión en {archive}."
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr "Instalado, y {staleCount} de {fileCount, plural, one {# archivo es distinto} other {# archivos son distintos}} de lo que incluye este coilbox"
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Installed, and its licence notice is missing or out of date"
@@ -33199,6 +33213,7 @@ msgstr "bloquear la sala"
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -33209,10 +33224,20 @@ msgstr "bloquear la sala"
 msgid "Locked"
 msgstr "Bloqueado"
 
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked by {names}"
+msgstr "Bloqueado por {names}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locked until a campaign grants it"
 msgstr "Bloqueado hasta que lo conceda una campaña"
+
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked, and by {names}"
+msgstr "Bloqueado, y también por {names}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -46344,6 +46369,7 @@ msgid "Remove word"
 msgstr "Quitar palabra"
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 #, fuzzy
 msgid "removed"
 msgstr "eliminado"
@@ -51643,7 +51669,7 @@ msgstr "Frecuencia de actualización de la estela de humo"
 msgid "Smooth"
 msgstr "Suavizar"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Ángulo de suavizado"
@@ -51910,6 +51936,10 @@ msgstr "borde sur"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -53403,6 +53433,7 @@ msgstr "Se giraron {total} juntos. Ni un grupo ni un punto de ruta tienen orient
 msgid "Symbols"
 msgstr "Símbolos"
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -56962,6 +56993,10 @@ msgstr "El único punto de la unidad al que dispara otra unidad. El motor tambi�
 msgid "The one started last takes it."
 msgstr "Se la queda la última que se inició."
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr ""
+
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
@@ -58203,6 +58238,10 @@ msgstr "El motivo habitual de que una reproducción no coincida es que el juego 
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "el valor que fijaste para {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -63861,6 +63900,11 @@ msgstr "Senda de guerra"
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
 msgstr ""
+
+#: src/lego/loadoutFamily.ts
+#, fuzzy
+msgid "was {was}"
+msgstr "antes era {was}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

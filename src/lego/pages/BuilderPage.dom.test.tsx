@@ -19,6 +19,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -1010,6 +1011,141 @@ describe("the reroll action for a selected piece", () => {
     await screen.findByRole("button", { name: "Script" });
     expect(screen.queryByRole("button", { name: "Reroll part" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Reroll module" })).toBeNull();
+  });
+});
+
+describe("the smoothing angle (#6828)", () => {
+  async function field() {
+    const base = unit({ imported: { source: "/tmp/unit.s3o" } });
+    const project = {
+      ...base,
+      pieces: [
+        ...base.pieces,
+        {
+          id: "hull",
+          name: "hull",
+          parentId: "base",
+          partId: null,
+          meshId: "hull",
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+        },
+      ],
+    } as LegoProject;
+    show(project, "hull");
+    const input = (await screen.findByLabelText(
+      "Smoothing angle",
+    )) as HTMLInputElement;
+    /** Recalculate, and answer the angle the piece was given. */
+    const recalculated = () => {
+      const label = screen.getByText("Recalc normals");
+      const fix = label.nextElementSibling as HTMLElement;
+      fireEvent.click(fix);
+      const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+      const next = edit.mock.lastCall?.[0](project) as LegoProject;
+      return next.pieces.find((p) => p.id === "hull")?.normalsAngle;
+    };
+    return { input, recalculated };
+  }
+
+  const type = (input: HTMLInputElement, value: string) =>
+    fireEvent.change(input, { target: { value } });
+
+  it("takes a decimal", async () => {
+    const { input, recalculated } = await field();
+    type(input, "");
+    expect(input.value).toBe("");
+    type(input, "22.");
+    expect(input.value).toBe("22.");
+    type(input, "22.5");
+    fireEvent.blur(input);
+    expect(input.value).toBe("22.5");
+    expect(recalculated()).toBe(22.5);
+  });
+
+  it("stays from 0 to 180, and goes back when it is not a number", async () => {
+    const { input, recalculated } = await field();
+    for (const [typed, kept] of [
+      ["225", 180],
+      ["-5", 0],
+      ["40", 40],
+      ["", 40],
+      ["abc", 40],
+    ] as const) {
+      type(input, typed);
+      fireEvent.blur(input);
+      expect(input.value).toBe(String(kept));
+      expect(recalculated()).toBe(kept);
+    }
+  });
+});
+
+describe("the note a part swap leaves (#6828)", () => {
+  const beam = (id: string, half: number) => ({
+    id,
+    name: id,
+    shape: "beam",
+    shapeId: id,
+    category: "grey",
+    colourway: "grey",
+    material: "",
+    tags: ["beam"],
+    sourceNames: [],
+    packId: "lego",
+    bbox: { min: [-half, -half, -half], max: [half, half, half] },
+    pivot: [0, 0, 0],
+  });
+
+  it("goes when another piece is selected", async () => {
+    const parts = [beam("large", 2), beam("small", 0.5)];
+    packLoad = loadedPack(parts).then((pack) => ({
+      ...(pack as object),
+      byId: new Map(parts.map((part) => [part.id, part])),
+    }));
+    const base = unit();
+    const strut = (id: string, over: object = {}) => ({
+      id,
+      name: id,
+      parentId: "base",
+      partId: "large",
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      ...over,
+    });
+    const project = {
+      ...base,
+      pieces: [
+        ...base.pieces,
+        strut("one", {
+          customAnchors: [
+            { id: "a", name: "tip", position: [1.5, 0, 0], facing: [1, 0, 0] },
+          ],
+        }),
+        strut("two"),
+      ],
+    } as unknown as LegoProject;
+    const page = () => (
+      <MemoryRouter initialEntries={["/lego/p"]}>
+        <Routes>
+          <Route path="/lego/:id" element={<BuilderPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    doc.current = session(project, "one");
+    const view = render(page());
+    fireEvent.click(await screen.findByRole("button", { name: "Change part" }));
+    const picker = await screen.findByRole("dialog");
+    fireEvent.click(
+      within(picker).getByRole("button", { name: "Pick the small part" }),
+    );
+    expect(await screen.findByText(/Dropped an anchor/)).toBeTruthy();
+
+    doc.current = { ...doc.current, selectedId: "two", selectedIds: ["two"] };
+    view.rerender(page());
+    expect(screen.getByRole("button", { name: "Change part" })).toBeTruthy();
+    expect(screen.queryByText(/Dropped an anchor/)).toBeNull();
   });
 });
 

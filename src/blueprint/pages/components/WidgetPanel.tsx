@@ -95,7 +95,10 @@ export function WidgetPanel({
       ? t`Reinstall widget`
       : t`Update widget`;
 
-  const staleCount = status?.stale.length ?? 0;
+  // `stale` also lists the shared licence notice, which is not one of the
+  // widget's files.
+  const staleCount =
+    status?.stale.filter((file) => status.files.includes(file)).length ?? 0;
   const fileCount = status?.files.length ?? 0;
 
   return (
@@ -127,7 +130,9 @@ export function WidgetPanel({
               ? t`Not installed`
               : status.current
                 ? t`Installed and up to date`
-                : t`Installed, and ${staleCount} of ${plural(fileCount, { one: "# file differs", other: "# files differ" })} from what this coilbox ships`}
+                : staleCount === 0
+                  ? t`Installed, and its licence notice is missing or out of date`
+                  : t`Installed, and ${staleCount} of ${plural(fileCount, { one: "# file differs", other: "# files differ" })} from what this coilbox ships`}
         </dd>
       </dl>
 

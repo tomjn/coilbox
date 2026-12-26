@@ -14,6 +14,7 @@
  */
 
 import { t } from "@lingui/core/macro";
+import { formatList } from "@/lib/format";
 import { receiptFor } from "./exportRecord";
 import { loadoutUnit, loadoutUnitNames } from "./loadouts";
 import type { LegoProject } from "./model";
@@ -103,9 +104,9 @@ export function lockReason(
   moduleName: (id: string) => string,
 ): string | null {
   if (!lock.locked) return null;
-  if (lock.modules.length === 0) return "Locked";
-  const by = `by ${lock.modules.map(moduleName).join(", ")}`;
-  return lock.own ? `Locked, and ${by}` : `Locked ${by}`;
+  if (lock.modules.length === 0) return t`Locked`;
+  const names = formatList(lock.modules.map(moduleName), "conjunction");
+  return lock.own ? t`Locked, and by ${names}` : t`Locked by ${names}`;
 }
 
 /** Lock loadout `id`, or free it. Its modules may still lock it. */

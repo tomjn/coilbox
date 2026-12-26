@@ -10,6 +10,7 @@
  */
 
 import { plural } from "@lingui/core/macro";
+import { formatNumber as formatLocal } from "@/lib/format";
 import { type GuideLine, type GuidePlane, snapToGuides } from "./guides";
 import type { LegoProject } from "./model";
 import type { LoadedPack } from "./pack";
@@ -78,10 +79,18 @@ export function measureBetween(
   return { delta, length: Math.hypot(...delta) };
 }
 
-/** A number to three decimals with trailing zeros dropped, and no `-0`. */
+/** `value` to three decimals, and no `-0`. */
+function rounded(value: number): number {
+  return Number(value.toFixed(3)) || 0;
+}
+
+/** A number to three decimals in the app language, with trailing zeros and
+ *  thousands separators left out. */
 export function formatNumber(value: number): string {
-  const rounded = Number(value.toFixed(3));
-  return String(rounded === 0 ? 0 : rounded);
+  return formatLocal(rounded(value), {
+    maximumFractionDigits: 3,
+    useGrouping: false,
+  });
 }
 
 /**
@@ -90,19 +99,20 @@ export function formatNumber(value: number): string {
  */
 export function figure(elmos: number, step: number | null): string {
   const e = formatNumber(elmos);
-  const elmoCount = Number(e);
+  const elmoCount = rounded(elmos);
   if (step === null) {
     return plural(elmoCount, { one: `${e} elmo`, other: `${e} elmos` });
   }
   const s = formatNumber(elmos / step);
-  const stepCount = Number(s);
+  const stepCount = rounded(elmos / step);
   return plural(elmoCount, {
     one: `${e} elmo, ${plural(stepCount, { one: `${s} step`, other: `${s} steps` })}`,
     other: `${e} elmos, ${plural(stepCount, { one: `${s} step`, other: `${s} steps` })}`,
   });
 }
 
-/** Three lengths, one per axis, as a line of elmos and a line of steps. */
+/** Three lengths, one per axis, as a line of elmos and a line of steps. A dot
+ *  keeps them apart, because many languages write a comma inside a number. */
 export function axesText(
   values: Vec3,
   step: number | null,
@@ -110,7 +120,7 @@ export function axesText(
   const row = (scale: number) =>
     (["X", "Y", "Z"] as const)
       .map((axis, i) => `${axis} ${formatNumber(values[i] / scale)}`)
-      .join(", ");
+      .join(" · ");
   return { elmos: row(1), steps: step === null ? null : row(step) };
 }
 

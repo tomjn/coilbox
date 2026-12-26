@@ -310,8 +310,10 @@ export function isMac(): boolean {
 }
 
 /** How a key reads in the sheet: single characters upper-cased, named keys
- *  (Backspace, Delete, Alt) left as they are. */
+ *  (Backspace, Delete, Alt) left as they are. The space bar's character is a
+ *  space, so it is named. */
 function keyLabel(key: string): string {
+  if (key === " ") return t`Space`;
   return key.length === 1 ? key.toUpperCase() : key;
 }
 

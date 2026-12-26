@@ -43,6 +43,8 @@ import {
 } from "../../relativeEdits";
 import { projectPath } from "../../routes";
 import { evaluateUnitQuery, parseUnitQuery } from "../../searchQuery";
+import { derivedStatsLookup } from "../../unitWeapons";
+import type { EquippedWeapons, WeaponLibrary } from "../../weaponLibrary";
 import { display } from "./UnitFieldRow";
 
 export function ChangesPanel({
@@ -58,6 +60,9 @@ export function ChangesPanel({
   picOf,
   picsPending,
   factionOf,
+  weaponDefs,
+  library,
+  equipped,
   relative,
   onRevertField,
 }: {
@@ -79,6 +84,11 @@ export function ChangesPanel({
   picOf: (key: string) => UnitDisplay | undefined;
   picsPending: boolean;
   factionOf: (key: string) => string | undefined;
+  /** The game's shared weapon table, the project's weapon library and what is
+   *  fitted where, so a search can name a worked-out number such as DPS. */
+  weaponDefs: Record<string, Record<string, unknown>>;
+  library: WeaponLibrary;
+  equipped: EquippedWeapons;
   /** The project's changes that follow the game (issue #3174), so a field
    *  with a rule shows it beside the number. */
   relative?: RelativeEdits;
@@ -129,6 +139,19 @@ export function ChangesPanel({
   const needle = query.trim();
   const parsedQuery = useMemo(() => parseUnitQuery(needle), [needle]);
 
+  const derivedOf = useMemo(
+    () =>
+      derivedStatsLookup({
+        units,
+        overrides,
+        weaponDefs,
+        library,
+        equipped,
+        clones,
+      }),
+    [units, overrides, weaponDefs, library, equipped, clones],
+  );
+
   const visible = useMemo(() => {
     if (!parsedQuery.ok) return [];
     return unitLedgers.filter((u) => {
@@ -139,9 +162,19 @@ export function ChangesPanel({
         name: nameOf(u.unit, def),
         def,
         overrides: overrides[u.unit],
+        derived: () => derivedOf(u.unit),
       });
     });
-  }, [unitLedgers, parsedQuery, faction, factionOf, units, nameOf, overrides]);
+  }, [
+    unitLedgers,
+    parsedQuery,
+    faction,
+    factionOf,
+    units,
+    nameOf,
+    overrides,
+    derivedOf,
+  ]);
 
   if (!projectId)
     return (

@@ -2566,10 +2566,6 @@ msgstr ""
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
 msgstr ""
 
-#: src/workshop/pages/components/UnitList.tsx
-msgid "{edits, plural, one {# field changed} other {# fields changed}}"
-msgstr ""
-
 #: src/workshop/pages/components/CloneActions.tsx
 msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
 msgstr ""
@@ -2745,6 +2741,7 @@ msgstr ""
 msgid "{fieldCount, plural, one {# field you set on {unit}} other {# fields you set on {unit}}}"
 msgstr ""
 
+#: src/workshop/pages/components/UnitList.tsx
 #: src/workshop/project.ts
 msgid "{fields, plural, one {# change} other {# changes}}"
 msgstr ""
@@ -5767,6 +5764,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr ""
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "{rowCap} of {total}. Search to narrow it."
 msgstr ""
@@ -6813,7 +6814,7 @@ msgid "{unitName} has only a compiled script."
 msgstr ""
 
 #: src/lego/pages/components/LoadoutPicker.tsx
-msgid "{unitName} is {reason}"
+msgid "{unitName} is locked by {names}"
 msgstr ""
 
 #: src/lego/pages/components/ReferencePicker.tsx
@@ -10053,6 +10054,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 msgid "added"
@@ -11510,6 +11512,10 @@ msgstr ""
 msgid "As the job rolls them"
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 msgid "Ascension"
@@ -12566,6 +12572,10 @@ msgstr ""
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -13532,6 +13542,10 @@ msgstr ""
 
 #: src/content/pages/MatchupPage.tsx
 msgid "By map"
+msgstr ""
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
 msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
@@ -18349,7 +18363,7 @@ msgstr ""
 msgid "degrees"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "degrees, for the next recalculation"
 msgstr ""
 
@@ -25557,6 +25571,7 @@ msgstr ""
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr ""
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 msgid "Installed, and its licence notice is missing or out of date"
 msgstr ""
@@ -27676,6 +27691,7 @@ msgstr ""
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -27685,8 +27701,16 @@ msgstr ""
 msgid "Locked"
 msgstr ""
 
+#: src/lego/locks.ts
+msgid "Locked by {names}"
+msgstr ""
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 msgid "Locked until a campaign grants it"
+msgstr ""
+
+#: src/lego/locks.ts
+msgid "Locked, and by {names}"
 msgstr ""
 
 #: src/lego/pages/components/PieceTree.tsx
@@ -38655,6 +38679,7 @@ msgid "Remove word"
 msgstr ""
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 msgid "removed"
 msgstr ""
 
@@ -43082,7 +43107,7 @@ msgstr ""
 msgid "Smooth"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 msgid "Smoothing angle"
 msgstr ""
 
@@ -43305,6 +43330,10 @@ msgstr ""
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -44560,6 +44589,7 @@ msgstr ""
 msgid "Symbols"
 msgstr ""
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -47582,6 +47612,10 @@ msgstr ""
 msgid "The one started last takes it."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr ""
+
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
 msgstr ""
@@ -48620,6 +48654,10 @@ msgstr ""
 
 #: src/workshop/compatibility.ts
 msgid "the value you set for {path}"
+msgstr ""
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
 msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
@@ -53349,6 +53387,10 @@ msgstr ""
 
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
+msgstr ""
+
+#: src/lego/loadoutFamily.ts
+msgid "was {was}"
 msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx

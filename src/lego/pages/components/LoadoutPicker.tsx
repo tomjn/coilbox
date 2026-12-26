@@ -25,6 +25,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { formatList } from "@/lib/format";
 import {
   addLoadout,
   deleteLoadout,
@@ -425,9 +426,11 @@ function ModuleLocks({
   const locked = new Set(project.lockedModules ?? []);
   const lockModuleLabel = (name: string) => t`Lock compound part ${name}`;
   const unitName = project.unitName;
-  const reason = lock?.locked
-    ? (lockReason(lock, moduleName)?.toLowerCase() ?? "")
-    : "";
+  // A unit without loadouts has no lock of its own, so parts always lock it.
+  const names = formatList(
+    (lock?.modules ?? []).map(moduleName),
+    "conjunction",
+  );
   return (
     <div className="space-y-1">
       <p className="text-xs text-muted-foreground">
@@ -460,7 +463,7 @@ function ModuleLocks({
       {lock?.locked ? (
         <p className="text-xs text-amber-300">
           <Trans>
-            {unitName} is {reason}
+            {unitName} is locked by {names}
           </Trans>
         </p>
       ) : null}

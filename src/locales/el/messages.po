@@ -3041,11 +3041,6 @@ msgstr ""
 msgid "{edited, plural, one {Update resets # edited piece.} other {Update resets # edited pieces.}}"
 msgstr "{edited, plural, one {Η ενημέρωση επαναφέρει # επεξεργασμένο τμήμα.} other {Η ενημέρωση επαναφέρει # επεξεργασμένα τμήματα.}}"
 
-#: src/workshop/pages/components/UnitList.tsx
-#, fuzzy
-msgid "{edits, plural, one {# field changed} other {# fields changed}}"
-msgstr "{edits, plural, one {# πεδίο άλλαξε} other {# πεδία άλλαξαν}}"
-
 #: src/workshop/pages/components/CloneActions.tsx
 #, fuzzy
 msgid "{edits, plural, one {It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.} other {It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.}}"
@@ -3255,6 +3250,7 @@ msgstr "{fieldCount, plural, one {Το {gameName} δεν έχει πια μον�
 msgid "{fieldCount, plural, one {# field you set on {unit}} other {# fields you set on {unit}}}"
 msgstr "{fieldCount, plural, one {# πεδίο που ορίσατε στο {unit}} other {# πεδία που ορίσατε στο {unit}}}"
 
+#: src/workshop/pages/components/UnitList.tsx
 #: src/workshop/project.ts
 #, fuzzy
 msgid "{fields, plural, one {# change} other {# changes}}"
@@ -6935,6 +6931,10 @@ msgstr ""
 msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.} other {# pieces have no parent, but a model has one root.}}"
 msgstr "{rootCount, plural, one {# τμήμα δεν έχει γονικό, αλλά ένα μοντέλο έχει μία ρίζα.} other {# τμήματα δεν έχουν γονικό, αλλά ένα μοντέλο έχει μία ρίζα.}}"
 
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
+msgstr ""
+
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{rowCap} of {total}. Search to narrow it."
@@ -8227,8 +8227,8 @@ msgstr "Η μονάδα {unitName} έχει μόνο μεταγλωττισμέ�
 
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
-msgid "{unitName} is {reason}"
-msgstr "Η μονάδα {unitName} είναι {reason}"
+msgid "{unitName} is locked by {names}"
+msgstr "Η μονάδα {unitName} είναι κλειδωμένη από: {names}"
 
 #: src/lego/pages/components/ReferencePicker.tsx
 #, fuzzy
@@ -12081,6 +12081,7 @@ msgstr ""
 msgid "Add your own feature"
 msgstr ""
 
+#: src/lego/loadoutFamily.ts
 #: src/workshop/pages/components/BuildMenuPanel.tsx
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -13841,6 +13842,10 @@ msgstr "Όπως το επιλέγει ο ρόλος"
 msgid "As the job rolls them"
 msgstr "Όπως τα επιλέγει ο ρόλος"
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "As they are in the file"
+msgstr ""
+
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
@@ -15111,6 +15116,10 @@ msgstr "Ανάμεσα σε δύο λεπτά"
 msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr ""
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "Biggest first"
+msgstr ""
+
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
 msgstr ""
@@ -16272,6 +16281,10 @@ msgstr "Ανά διάρκεια παιχνιδιού"
 #, fuzzy
 msgid "By map"
 msgstr "Ανά χάρτη"
+
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "By name"
+msgstr ""
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -22029,7 +22042,7 @@ msgstr "Ορισμοί αυτού του σχήματος"
 msgid "degrees"
 msgstr "μοίρες"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "degrees, for the next recalculation"
 msgstr "μοίρες, για τον επόμενο επανυπολογισμό"
@@ -30643,6 +30656,7 @@ msgstr "Η μετατροπή εγκαταστάθηκε στο {archive}."
 msgid "Installed, and {staleCount} of {fileCount, plural, one {# file differs} other {# files differ}} from what this coilbox ships"
 msgstr "Εγκατεστημένο, και {staleCount} από {fileCount, plural, one {# αρχείο διαφέρει} other {# αρχεία διαφέρουν}} από αυτό που περιέχει αυτό το coilbox"
 
+#: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Installed, and its licence notice is missing or out of date"
@@ -33209,6 +33223,7 @@ msgstr "κλείδωμα της αίθουσας"
 #: src/campaign/pages/CampaignDetailPage.tsx
 #: src/campaign/pages/components/CampaignShelf.tsx
 #: src/components/ReleaseField.tsx
+#: src/lego/locks.ts
 #: src/lego/pages/components/GuidesPopover.tsx
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/battles/BattleFilterPopover.tsx
@@ -33219,10 +33234,20 @@ msgstr "κλείδωμα της αίθουσας"
 msgid "Locked"
 msgstr "Κλειδωμένο"
 
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked by {names}"
+msgstr "Κλειδωμένο από: {names}"
+
 #: src/lego/pages/components/LoadoutPicker.tsx
 #, fuzzy
 msgid "Locked until a campaign grants it"
 msgstr "Κλειδωμένο μέχρι να το παραχωρήσει μια εκστρατεία"
+
+#: src/lego/locks.ts
+#, fuzzy
+msgid "Locked, and by {names}"
+msgstr "Κλειδωμένο, και από: {names}"
 
 #: src/lego/pages/components/PieceTree.tsx
 #, fuzzy
@@ -46363,6 +46388,7 @@ msgid "Remove word"
 msgstr "Αφαίρεση λέξης"
 
 #: src/content/compatReport.ts
+#: src/lego/loadoutFamily.ts
 #, fuzzy
 msgid "removed"
 msgstr "αφαιρέθηκε"
@@ -51671,7 +51697,7 @@ msgstr "Ρυθμός ενημέρωσης ίχνους καπνού"
 msgid "Smooth"
 msgstr "Εξομάλυνση"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SmoothingAngleField.tsx
 #, fuzzy
 msgid "Smoothing angle"
 msgstr "Γωνία εξομάλυνσης"
@@ -51939,6 +51965,10 @@ msgstr "νότια άκρη"
 
 #: src/mapconv/symmetryText.ts
 msgid "South west"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Space"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -53433,6 +53463,7 @@ msgstr "Περιστράφηκαν μαζί {total}. Ούτε μια ομάδα 
 msgid "Symbols"
 msgstr "Σύμβολα"
 
+#: src/lego/guides.ts
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/SymmetrySection.tsx
@@ -56992,6 +57023,10 @@ msgstr "Το μοναδικό σημείο της μονάδας στο οποί
 msgid "The one started last takes it."
 msgstr "Επικρατεί αυτό που ξεκίνησε τελευταίο."
 
+#: src/blueprint/pages/components/ArrivingPack.tsx
+msgid "The ones that fit first"
+msgstr ""
+
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
@@ -58233,6 +58268,10 @@ msgstr "Ο συνήθης λόγος που μια αναπαραγωγή δεν
 #, fuzzy
 msgid "the value you set for {path}"
 msgstr "η τιμή που ορίσατε για {path}"
+
+#: src/lego/pages/components/PieceCollisionFields.tsx
+msgid "The viewport's handles are on the unit's volume."
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -63892,6 +63931,11 @@ msgstr "Πορεία στο Μονοπάτι Μάχης"
 #: src/conquest/mapEditor/PlaySetup.tsx
 msgid "Warpath start"
 msgstr ""
+
+#: src/lego/loadoutFamily.ts
+#, fuzzy
+msgid "was {was}"
+msgstr "ήταν {was}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

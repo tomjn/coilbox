@@ -61,13 +61,14 @@ export function ArrivingBlueprint({
 }) {
   const { t } = useLingui();
   const buildings = payload.buildings.length;
-  const buildingCount = countLine(buildings, payload.terrain?.length ?? 0);
+  const steps = payload.terrain?.length ?? 0;
+  const buildingCount = countLine(buildings, steps);
 
   return (
     <div className="flex flex-col gap-3 border-t p-4">
       <div className="flex items-center gap-3">
         <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded border border-border/50 bg-muted/20">
-          {buildings > 0 ? (
+          {buildings > 0 || steps > 0 ? (
             <LayoutThumb layout={payload} />
           ) : (
             <Blocks className="size-5 text-muted-foreground" aria-hidden />

@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { afterEach, describe, expect, it } from "vitest";
 import { loadoutFamily } from "./loadoutFamily";
 import { duplicateLoadout, renameLoadout, switchLoadout } from "./loadouts";
 import { setLoadoutLocked, setModuleLocked } from "./locks";
@@ -210,5 +212,46 @@ describe("locks in the family", () => {
       (id) => `module ${id}`,
     );
     expect(family?.columns.map((c) => c.locked)).toEqual([undefined, "Locked"]);
+  });
+});
+
+describe("the family in another language (#6823)", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
+  it("says what an upgrade changed on a mount in that language", () => {
+    const was = "";
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: {
+        [msg`added`.id]: "hinzu",
+        [msg`removed`.id]: "weg",
+        [msg`was ${was}`.id]: ["vorher ", ["was"]],
+      },
+    });
+    const upgrade = (
+      from: LegoProject,
+      edit: (p: LegoProject) => LegoProject,
+    ) => {
+      const made = copied(from, edit);
+      const [first, second] = made.loadouts ?? [];
+      return {
+        ...made,
+        loadouts: [first, { ...second, upgradesFrom: first.id }],
+      };
+    };
+    const changes = (p: LegoProject) =>
+      loadoutFamily(p, () => null)
+        ?.rows.filter((r) => r.kind === "mount")
+        .flatMap((r) => r.changes ?? [])
+        .filter((c) => c !== null);
+    const without = (p: LegoProject): LegoProject => ({
+      ...p,
+      pieces: p.pieces.filter((x) => x.id !== "cannon"),
+    });
+
+    expect(
+      changes(upgrade(chassis(), renamePiece("cannon", "rocket"))),
+    ).toEqual(["vorher cannon"]);
+    expect(changes(upgrade(chassis(), without))).toEqual(["weg"]);
   });
 });

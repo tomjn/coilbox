@@ -28,7 +28,7 @@
  * the rows it did nothing to.
  */
 
-import { plural } from "@lingui/core/macro";
+import { t as coreT, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Blocks, Download, Loader2, Repeat } from "lucide-react";
@@ -52,14 +52,12 @@ import { LayoutThumb } from "./LayoutThumb";
 
 /** How the rows can be put in front of a reader. Fit first is the default: it
  *  is the order that puts the ones worth a look at the top. */
-function orders(
-  t: (strings: TemplateStringsArray) => string,
-): { value: PackOrder; label: string }[] {
+function orders(): { value: PackOrder; label: string }[] {
   return [
-    { value: "fit", label: t`The ones that fit first` },
-    { value: "size", label: t`Biggest first` },
-    { value: "name", label: t`By name` },
-    { value: "file", label: t`As they are in the file` },
+    { value: "fit", label: coreT`The ones that fit first` },
+    { value: "size", label: coreT`Biggest first` },
+    { value: "name", label: coreT`By name` },
+    { value: "file", label: coreT`As they are in the file` },
   ];
 }
 
@@ -183,7 +181,7 @@ export function ArrivingPack({
           onValueChange={(order) =>
             onView({ ...view, order: order as PackOrder })
           }
-          options={orders(t)}
+          options={orders()}
         />
         <Button size="sm" variant="outline" onClick={onTakeAll}>
           <Trans>Tick the {placeable} that fit</Trans>
