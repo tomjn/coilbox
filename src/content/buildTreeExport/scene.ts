@@ -10,6 +10,7 @@ import {
   type ExportFaction,
   type ExportStats,
   NODE_H,
+  NODE_PAD,
   NODE_W,
 } from "./types";
 
@@ -74,21 +75,20 @@ function renderEdges(
 }
 
 /** One node `<g>`: a rounded rect ring, the build-pic (or a placeholder), and the
- * clamped label. `href(id)` resolves the pic reference (inline data URL for the
+ * label, which the runtime wraps. `href(id)` resolves the pic reference (inline data URL for the
  * single-file html, a relative `images/` path for the zip) or undefined. */
 function renderNode(
   n: ExportFaction["nodes"][number],
   href: (id: string) => string | undefined,
 ): string {
   const ring = RING[n.kind] ?? RING.building;
-  const pad = 6;
+  const pad = NODE_PAD;
   const img = NODE_W - pad * 2;
   const src = href(n.id);
   const why = n.noPic?.title ? `<title>${esc(n.noPic.title)}</title>` : "";
   const pic = src
     ? `<image class="pic" href="${esc(src)}" x="${pad}" y="${pad}" width="${img}" height="${img}" preserveAspectRatio="xMidYMid meet" />`
     : `<g class="nopic-box">${why}<rect class="nopic" x="${pad}" y="${pad}" width="${img}" height="${img}" rx="4" /><text class="nopic-label" x="${NODE_W / 2}" y="${pad + img / 2}">${esc(n.noPic?.label ?? "no pic")}</text></g>`;
-  // Two-line clamp: crude wrap by splitting the label in half on a space when long.
   const label = esc(n.label);
   return `<g class="node" data-id="${esc(n.id)}" data-kind="${n.kind}" data-x="${n.x}" data-y="${n.y}" transform="translate(${n.x},${n.y})" tabindex="0" role="button" aria-label="${label}">
 <rect class="ring" width="${NODE_W}" height="${NODE_H}" rx="8" style="stroke:${ring}" />

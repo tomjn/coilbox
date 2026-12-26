@@ -26,6 +26,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FactionLogo } from "@/factions/FactionLogo";
 import type { FactionLogoSrc } from "@/factions/fallback";
+import { useReduceMotion } from "@/general/display";
 import type { Side, UnitDatasetEntry, UnitDisplay } from "../../bindings";
 import type { BrandingEntry } from "../../branding";
 import { buildPicMissing } from "../../buildPicMissing";
@@ -162,28 +163,12 @@ const EDGE_TRANSITION_CSS = `.react-flow__edge-path{transition:stroke ${HOVER_MS
 /** How long the focus rearrange takes: focus-set nodes slide to their clean
  * layout and irrelevant nodes fade out over this window. React Flow positions a
  * node via a `transform` translate, so a CSS transition on `.react-flow__node`
- * animates the move; reduced-motion disables it so positions apply instantly. */
+ * animates the move. */
 const FOCUS_MS = 360;
-const NODE_TRANSITION_CSS = `.react-flow__node{transition:transform ${FOCUS_MS}ms ease}@media (prefers-reduced-motion:reduce){.react-flow__node{transition:none}}`;
-/** Edge-path + node-transform transitions, injected once into the drawer. */
+const NODE_TRANSITION_CSS = `.react-flow__node{transition:transform ${FOCUS_MS}ms ease}`;
+/** Edge-path + node-transform transitions, injected once into the drawer unless
+ * motion is reduced, so that every change then applies at once. */
 const FLOW_TRANSITION_CSS = EDGE_TRANSITION_CSS + NODE_TRANSITION_CSS;
-
-/** True when the OS "reduce motion" setting is on, tracked live. */
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!mq) return;
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
-}
 
 /**
  * Drawer body for a game's per-faction unit build graph. A clean spanning tree
@@ -225,7 +210,7 @@ export function BuildTreeDrawer({
   // a background click always exits to the full tree, never a previous focus.
   const [focusedUnit, setFocusedUnit] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const reduceMotion = usePrefersReducedMotion();
+  const reduceMotion = useReduceMotion();
   const active = sides.find((s) => s.name === activeName) ?? sides[0];
 
   // Switching faction resets the view: a focus/hover from another tree is
@@ -547,8 +532,10 @@ export function BuildTreeDrawer({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, non-user CSS animating React Flow edge paths + node transforms (inline transition doesn't take on either), reduced-motion aware */}
-      <style dangerouslySetInnerHTML={{ __html: FLOW_TRANSITION_CSS }} />
+      {!reduceMotion && (
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static, non-user CSS animating React Flow edge paths + node transforms (inline transition doesn't take on either)
+        <style dangerouslySetInnerHTML={{ __html: FLOW_TRANSITION_CSS }} />
+      )}
       {(sides.length > 1 || gameName) && (
         <div className="flex flex-wrap items-start justify-between gap-2">
           {sides.length > 1 ? (

@@ -8,13 +8,22 @@
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UnitDatasetEntry } from "../../bindings";
 
+const motion = vi.hoisted(() => ({ reduce: false, fitView: vi.fn() }));
+vi.mock("@/general/display", () => ({
+  useReduceMotion: () => motion.reduce,
+}));
 vi.mock("@xyflow/react", () => ({
   ReactFlow: (props: {
-    nodes: { id: string; data: { label: string } }[];
+    nodes: {
+      id: string;
+      data: { label: string };
+      style?: { transition?: string };
+    }[];
+    children?: ReactNode;
     onNodeClick?: (e: unknown, node: { id: string }) => void;
     onPaneClick?: () => void;
   }) =>
@@ -33,11 +42,13 @@ vi.mock("@xyflow/react", () => ({
             key: n.id,
             type: "button",
             "data-node-id": n.id,
+            "data-transition": n.style?.transition,
             onClick: () => props.onNodeClick?.({}, n),
           },
           n.data.label,
         ),
       ),
+      props.children,
     ),
   Background: () => null,
   Controls: () => null,
@@ -45,7 +56,7 @@ vi.mock("@xyflow/react", () => ({
   Handle: () => null,
   MarkerType: { ArrowClosed: "arrowclosed" },
   Position: { Top: "top", Bottom: "bottom" },
-  useReactFlow: () => ({ fitView: () => {} }),
+  useReactFlow: () => ({ fitView: motion.fitView }),
 }));
 vi.mock("@xyflow/react/dist/style.css", () => ({}));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -116,7 +127,36 @@ const nodeButton = (id: string) =>
 const panel = () => document.querySelector("aside");
 const search = () => screen.getByRole("combobox");
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  motion.reduce = false;
+  motion.fitView.mockClear();
+});
+
+describe("reduced motion", () => {
+  const css = () => document.querySelector("body style")?.textContent ?? "";
+
+  it("snaps to the focus when coilbox's setting asks for less motion", async () => {
+    motion.reduce = true;
+    renderDrawer();
+    fireEvent.click(nodeButton("armlab"));
+    expect(nodeButton("armlab").dataset.transition).toBe("opacity 0ms");
+    expect(css()).not.toContain("transition");
+    await vi.waitFor(() => expect(motion.fitView).toHaveBeenCalled());
+    expect(motion.fitView.mock.lastCall?.[0]).toMatchObject({ duration: 0 });
+  });
+
+  it("slides to the focus otherwise, whatever the system asks for", async () => {
+    renderDrawer();
+    fireEvent.click(nodeButton("armlab"));
+    expect(nodeButton("armlab").dataset.transition).toBe("opacity 360ms");
+    expect(css()).toContain("transition:transform 360ms");
+    // The setting already takes the system's preference into account.
+    expect(css()).not.toContain("prefers-reduced-motion");
+    await vi.waitFor(() => expect(motion.fitView).toHaveBeenCalled());
+    expect(motion.fitView.mock.lastCall?.[0]).toMatchObject({ duration: 400 });
+  });
+});
 
 describe("the focus panel", () => {
   it("is closed until a unit is clicked", () => {

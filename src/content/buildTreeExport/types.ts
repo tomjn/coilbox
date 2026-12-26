@@ -11,7 +11,13 @@
 /** Node visual box (px). Kept smaller than the layout cell (104×124) so nodes
  * never overlap once positioned. The build-pic is a square filling the width. */
 export const NODE_W = 92;
-export const NODE_H = 112;
+export const NODE_H = 120;
+/** Room between a node's edge and its build-pic. */
+export const NODE_PAD = 6;
+/** The widest line of a name, which keeps it clear of the ring on both sides. */
+export const LABEL_W = NODE_W - 4;
+/** From one line of a name to the next. The box has room for two. */
+export const LABEL_LINE_H = 13;
 
 /** Ring/dot colour class for a unit, mirroring `BuildTreeDrawer`'s semantics:
  * commander (blue) > builder (yellow) > mobile (rose) > building (slate). */
