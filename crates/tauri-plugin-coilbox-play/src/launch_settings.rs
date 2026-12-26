@@ -28,7 +28,8 @@ pub const LANGUAGE_KEY: &str = "CoilboxLanguage";
 
 /// Written beside `AutohostPort`, with the same port. The game runs on when
 /// coilbox closes, and the port then stays in the player's own settings file.
-/// This says that it is coilbox's to take out. Nothing else reads it.
+/// This says that it is coilbox's to take out, unless the port has been changed
+/// since. Nothing else reads it.
 const AUTOHOST_MARK: &str = "CoilboxAutohost";
 
 /// The folder a launch adds to `SPRING_DATADIR`, under coilbox's own app data.
@@ -129,6 +130,11 @@ fn line_key(line: &str) -> Option<&str> {
     Some(key.trim())
 }
 
+/// What a `key = value` line sets its key to.
+fn line_value(line: &str) -> &str {
+    line.split_once('=').map_or("", |(_, value)| value.trim())
+}
+
 /// The Test in game configuration file's text, from what it held before
 /// (`existing`, empty for a new file) and this launch's own settings.
 ///
@@ -208,8 +214,8 @@ fn console_conflict(held: &str, replaced: bool) -> Option<&'static str> {
             Some("the engine's settings name an autohost of their own")
         }
         "WhiteListAdditionalPlayers" => {
-            let value = line.split_once('=')?.1.trim().to_ascii_lowercase();
-            (!matches!(value.as_str(), "1" | "true"))
+            // The engine reads it as a number, so a word like "true" is off.
+            (line_value(line) != "1")
                 .then_some("the engine's settings turn WhiteListAdditionalPlayers off")
         }
         _ => None,
@@ -298,6 +304,40 @@ fn push_line(text: &mut Vec<u8>, line: &[u8]) {
     text.extend_from_slice(line);
 }
 
+/// Which lines of a settings file an earlier launch could not take out.
+struct LeftOver {
+    /// The port it gave the engine, while the file still names it.
+    port: Option<String>,
+}
+
+impl LeftOver {
+    fn in_file(held: &[Vec<u8>]) -> Self {
+        let values = |key: &str| -> Vec<String> {
+            held.iter()
+                .map(|line| String::from_utf8_lossy(line))
+                .filter(|line| line_key(line) == Some(key))
+                .map(|line| line_value(&line).to_string())
+                .collect()
+        };
+        let named = values("AutohostPort");
+        let port = values(AUTOHOST_MARK)
+            .into_iter()
+            .find(|port| named.contains(port));
+        Self { port }
+    }
+
+    fn has(&self, line: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(line);
+        match line_key(&line) {
+            // Only coilbox writes these two.
+            Some(LANGUAGE_KEY | AUTOHOST_MARK) => true,
+            Some("AutohostPort") => self.port.as_deref() == Some(line_value(&line)),
+            Some("AutohostIP") => self.port.is_some() && line_value(&line) == "127.0.0.1",
+            _ => false,
+        }
+    }
+}
+
 impl LaunchKeys {
     /// Put the settings in `extra_datadir`, if any, into `file`.
     pub fn add(file: &Path, extra_datadir: Option<&Path>) -> Result<Self, String> {
@@ -312,16 +352,9 @@ impl LaunchKeys {
         let held = lines(file)?;
         let mut text = Vec::new();
         let mut replaced = Vec::new();
-        // Only coilbox writes the language and the mark, so one found here is
-        // left over from a launch that could not take it out.
-        let marked = [AUTOHOST_MARK.to_string()];
-        let left_over: Vec<String> = if held.iter().any(|line| sets_one_of(line, &marked)) {
-            LAUNCH_KEYS.map(String::from).into()
-        } else {
-            vec![LANGUAGE_KEY.to_string()]
-        };
+        let left_over = LeftOver::in_file(&held);
         for line in &held {
-            if sets_one_of(line, &left_over) {
+            if left_over.has(line) {
                 continue;
             }
             if sets_one_of(line, &added) {
@@ -587,6 +620,8 @@ mod tests {
                 "AutohostIP = 192.0.2.1",
                 "WhiteListAdditionalPlayers = 0",
                 "WhiteListAdditionalPlayers = False",
+                "WhiteListAdditionalPlayers = true",
+                "WhiteListAdditionalPlayers = yes",
             ] {
                 let tmp = Scratch::new();
                 std::fs::write(tmp.path().join(name), format!("A = 1\n{line}\n")).unwrap();
@@ -622,6 +657,22 @@ mod tests {
 
         drop(LaunchKeys::add(&file, None).unwrap());
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "MSAALevel = 4\n");
+    }
+
+    #[test]
+    fn a_port_the_player_set_since_stays_when_the_mark_goes() {
+        let tmp = Scratch::new();
+        write(
+            tmp.path(),
+            "AutohostIP = 127.0.0.1\nAutohostPort = 8453\nCoilboxAutohost = 53344\nA = 1\n",
+        )
+        .unwrap();
+        let file = tmp.path().join("springsettings.cfg");
+        drop(LaunchKeys::add(&file, None).unwrap());
+        assert_eq!(
+            std::fs::read_to_string(&file).unwrap(),
+            "AutohostIP = 127.0.0.1\nAutohostPort = 8453\nA = 1\n"
+        );
     }
 
     #[test]
