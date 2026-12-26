@@ -255,8 +255,14 @@
 -- raised. A runtime behind 24 has no implementation for any of them, so each
 -- reports itself once and never holds. So a scenario using one asks for 24.
 
+-- 25 adds no types and no format features, so nothing asks for it. A
+-- `/luarules reload` in the middle of a mission now keeps which build icons the
+-- mission greyed (issue #6844). A runtime behind 25 leaves the icon of a unit
+-- unlocked after the reload greyed. The version is how a game that vendored 24 is
+-- offered the fix.
+
 return {
-	version = 24,
+	version = 25,
 
 	-- The compiled mission format this runtime reads.
 	schemaVersion = 1,

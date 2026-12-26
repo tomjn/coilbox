@@ -1118,8 +1118,8 @@ if gadgetHandler:IsSyncedCode() then
 			log("warning", string.format(
 				"mission %s was reloaded into a running game at frame %d. Kept: actors, "
 					.. "invulnerable units, anchors, variables, objectives, which triggers have fired, "
-					.. "which latched conditions have held, what teams are paid and what has been "
-					.. "unlocked. Not kept: %s",
+					.. "which latched conditions have held, what teams are paid, what has been "
+					.. "unlocked, and which build icons are greyed. Not kept: %s",
 				MISSION_ID, Spring.GetGameFrame(), NOT_KEPT))
 		end
 

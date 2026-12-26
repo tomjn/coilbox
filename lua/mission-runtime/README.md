@@ -580,6 +580,9 @@ What it keeps, and where it comes from:
 | Whether the mission has ended | `coilbox_mission_over` |
 | What a team is paid after a `set_income` | `coilbox_mission_income_<team>_<kind>` |
 | What `unlock_unit` freed | `coilbox_mission_unlocked_<team>_<def id>` |
+| Which build icons the runtime greyed | a `coilbox_mission_greyed_<def id>` param on the builder, so an icon the game greyed is told apart |
+
+The params on a unit are private, so only the unit's own side can read them while the mission runs. The engine drops them with the unit.
 
 Params rather than a table in `GG`, because `GG` is cleared by the same reload. They are the cheapest store the engine holds across it, and most of them were already being written for the mission panel.
 

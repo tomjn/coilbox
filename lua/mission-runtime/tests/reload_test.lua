@@ -1,7 +1,8 @@
 -- Proves what a mission keeps when `/luarules reload` loads the runtime again in
 -- the middle of it (issue #4147): its actors, its invulnerable units, its
 -- anchors, its variables and objectives, the triggers that had already fired,
--- how it ended, what its teams are paid and what it unlocked. Run it with:
+-- how it ended, what its teams are paid, what it unlocked and which build icons
+-- it greyed. Run it with:
 --
 --   luajit lua/mission-runtime/tests/reload_test.lua
 --
@@ -24,6 +25,7 @@ local DEFS = {
 	{ name = "marker", speed = 0, weapons = {} },
 	{ name = "grunt" },
 	{ name = "nuke", speed = 0 },
+	{ name = "builder", builds = { "marker", "grunt", "nuke" } },
 }
 
 local PLAYERS = { [0] = { team = 0 } }
@@ -110,8 +112,8 @@ local OPTIONS = {
 }
 
 --- A mission played to the frame the reload lands on.
-local function playedTo(frame)
-	local engine = load({ coilbox_mission = "demo" }, missionFiles(MISSION), OPTIONS)
+local function playedTo(frame, mission)
+	local engine = load({ coilbox_mission = "demo" }, missionFiles(mission or MISSION), OPTIONS)
 	engine.env:Initialize()
 	engine.env:GameStart()
 	for f = 1, frame do
@@ -366,6 +368,81 @@ check("a def a trigger unlocked stays unlocked",
 	published.restrictions.allowsBuild(after.env.UnitDefNames.nuke.id, 0) == true)
 check("while the other team is still refused it",
 	published.restrictions.allowsBuild(after.env.UnitDefNames.nuke.id, 1) == false)
+
+--------------------------------------------------------------------------------
+-- Which build icons the runtime greyed (issue #6844).
+--------------------------------------------------------------------------------
+
+local GREYED = "coilbox_mission_greyed_"
+
+local DENIED = compiled({
+	teams = MISSION.teams,
+	restrictions = { buildable = { mode = "deny", units = { "nuke" } } },
+	triggers = {
+		once("free", { { type = "unlock_unit", params = { unitDef = "nuke", team = "player" } } }, {
+			conditions = {
+				op = "all",
+				conditions = { { type = "time_elapsed", params = { seconds = 3 } } },
+			},
+		}),
+	},
+})
+
+--- A unit's command description for building a def.
+local function icon(engine, unitID, name)
+	local id = -engine.env.UnitDefNames[name].id
+	for _, desc in ipairs(engine.cmdDescs[unitID]) do
+		if desc.id == id then
+			return desc
+		end
+	end
+end
+
+--- Whether a param is on a unit and marked for its own side alone.
+local function isPrivate(param)
+	return param ~= nil and param.access ~= nil and param.access.private == true
+		and next(param.access, next(param.access)) == nil
+end
+
+local menus = playedTo(RELOAD_FRAME, DENIED)
+local builder, enemyBuilder = menus.spawn("builder", 0), menus.spawn("builder", 1)
+local note = GREYED .. menus.env.UnitDefNames.nuke.id
+-- The game's own build gating, which nothing the mission does may undo.
+icon(menus, builder, "grunt").disabled = true
+check("a builder's icon for a denied def is greyed before the reload",
+	icon(menus, builder, "nuke").disabled == true)
+check("and only its own side can read that the mission did it",
+	isPrivate((menus.unitRulesParams[builder] or {})[note]))
+
+after = reloaded(menus, DENIED)
+check("it is still greyed after the reload", icon(after, builder, "nuke").disabled == true)
+playOn(after, 30)
+check("and through the repaints that follow, while nothing unlocks it",
+	icon(after, builder, "nuke").disabled == true)
+after.GG.CoilboxMission.restrictions.unlock("nuke", "player")
+check("an unlock after the reload frees the icon", icon(after, builder, "nuke").disabled == false)
+check("and leaves nothing on the unit saying it is greyed",
+	(after.unitRulesParams[builder] or {})[note] == nil)
+check("an icon the game greyed is left as the game had it",
+	icon(after, builder, "grunt").disabled == true)
+check("and the other team's builder keeps its grey",
+	icon(after, enemyBuilder, "nuke").disabled == true)
+after.env.Spring.TransferUnit(enemyBuilder, 0)
+check("until it is given to the team that may build the def",
+	icon(after, enemyBuilder, "nuke").disabled == false)
+
+after = reloaded(menus, DENIED)
+playOn(after, 60)
+check("an unlock a trigger runs after the reload frees the icon too",
+	icon(after, builder, "nuke").disabled == false)
+
+-- The game greys the same icon itself once the mission has let go of it. The
+-- grey is the game's from then on, and a reload has to know that.
+icon(after, builder, "nuke").disabled = true
+local again = reloaded(after, DENIED)
+again.GG.CoilboxMission.restrictions.unlock("nuke", "player")
+check("an icon the mission freed and the game then greyed is the game's after a reload",
+	icon(again, builder, "nuke").disabled == true)
 
 --------------------------------------------------------------------------------
 -- What cannot be kept is said.
