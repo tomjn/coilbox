@@ -263,6 +263,14 @@ describe("ProjectsPage saved units (#7029)", () => {
     });
   });
 
+  it("lists the units when the compound parts could not be read", () => {
+    saved.projects = [walker];
+    saved.unread = ["compounds"];
+    show();
+    expect(screen.getByText("Walker")).toBeTruthy();
+    expect(screen.getByText("Could not read lego/compounds")).toBeTruthy();
+  });
+
   it("names the files that could not be read", () => {
     saved.unread = ["projects/tank.json"];
     show();

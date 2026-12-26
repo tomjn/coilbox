@@ -207,6 +207,66 @@ describe("a folder that cannot be read after a write (#7029)", () => {
   });
 });
 
+describe("a list with one folder that could not be read (#7029)", () => {
+  const walker = { ...builtIn, id: "walker", name: "old" };
+  const wheel = { ...builtIn, id: "wheel" };
+  const item = (d: LegoProject) => ({ id: d.id, json: JSON.stringify(d) });
+  const answer = (found: Partial<Awaited<ReturnType<typeof legoList>>>) =>
+    vi.mocked(legoList).mockResolvedValue({
+      projects: [],
+      compounds: [],
+      unread: [],
+      ...found,
+    });
+  beforeEach(async () => {
+    answer({ projects: [item(walker)], compounds: [item(wheel)] });
+    await refreshProjects();
+  });
+  afterEach(() => {
+    answer({});
+  });
+
+  it("still lists the units when the compound parts cannot be read", async () => {
+    answer({ projects: [item(walker)], unread: ["compounds"] });
+    const found = await refreshProjects();
+    expect(found.projects.map((p) => p.id)).toEqual(["walker"]);
+    expect(found.compounds.map((p) => p.id)).toEqual(["wheel"]);
+    expect(await savedUnitsAndModules()).toBeNull();
+  });
+
+  it("keeps the listed units, and takes a save and a delete, when theirs cannot", async () => {
+    answer({ unread: ["projects"] });
+    await refreshProjects();
+    expect(getCachedProject("walker")?.name).toBe("old");
+    await saveProject({ ...walker, name: "new" });
+    expect(getCachedProject("walker")?.name).toBe("new");
+    await deleteProject("walker");
+    expect(getCachedProject("walker")).toBeUndefined();
+  });
+
+  it("stays on the last of two saves when the first one's read ends later", async () => {
+    const reads: (() => void)[] = [];
+    vi.mocked(legoList).mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          reads.push(() =>
+            resolve({ projects: [], compounds: [], unread: ["projects"] }),
+          ),
+        ),
+    );
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+    const first = saveProject({ ...walker, name: "one" });
+    await settle();
+    const second = saveProject({ ...walker, name: "two" });
+    await settle();
+    reads[1]();
+    await second;
+    reads[0]();
+    await first;
+    expect(getCachedProject("walker")?.name).toBe("two");
+  });
+});
+
 describe("saveThumbnailPng (#3239)", () => {
   it("stores the bytes of a PNG data URL as the unit's thumbnail", async () => {
     // The PNG signature's first four bytes.

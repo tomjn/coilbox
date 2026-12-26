@@ -31,7 +31,7 @@ interface LegoStore {
   projects: LegoProject[];
   compounds: LegoProject[];
   /** The files that hold a document coilbox could not read, as
-   *  `projects/<id>.json`. */
+   *  `projects/<id>.json`, or `projects` when it could not read the folder. */
   unread: string[];
 }
 
@@ -63,6 +63,26 @@ async function readStore(): Promise<LegoStore> {
   };
 }
 
+/**
+ * What was read, with the documents listed before still in a folder that could
+ * not be read this time. An open unit must not close because of it.
+ */
+function withLastListed(found: LegoStore): LegoStore {
+  const listed = store.getCached();
+  if (!listed) return found;
+  const kept = (folder: "projects" | "compounds") => {
+    if (!found.unread.includes(folder)) return found[folder];
+    const ids = new Set(found[folder].map((document) => document.id));
+    const missing = listed[folder].filter((document) => !ids.has(document.id));
+    return [...found[folder], ...missing].sort(newestFirst);
+  };
+  return {
+    projects: kept("projects"),
+    compounds: kept("compounds"),
+    unread: found.unread,
+  };
+}
+
 let readsStarted = 0;
 let newestRead: { started: number; found: LegoStore } | null = null;
 
@@ -73,7 +93,7 @@ let newestRead: { started: number; found: LegoStore } | null = null;
 async function fetchStore(): Promise<LegoStore> {
   readsStarted += 1;
   const started = readsStarted;
-  const found = await readStore();
+  const found = withLastListed(await readStore());
   if (newestRead && newestRead.started > started) return newestRead.found;
   newestRead = { started, found };
   return found;
@@ -118,7 +138,7 @@ const LIST_OF = { project: "projects", compound: "compounds" } as const;
 
 /**
  * Bring the shared list up to date with a write that has reached the disk. When
- * the folders cannot be read, the write still happened, so it is made in the
+ * its folder cannot be read, the write still happened, so it is made in the
  * list as last read. Otherwise the unit would open as the older version, and
  * the next edit would write that one back.
  */
@@ -127,19 +147,26 @@ async function refreshAfterWrite(
   id: string,
   written: LegoProject | null,
 ): Promise<void> {
+  const list = LIST_OF[kind];
   try {
-    await refreshProjects();
+    const { unread } = await refreshProjects();
+    if (!unread.includes(list)) return;
   } catch (e) {
     console.warn("could not read the saved units after a write", e);
-    const cached = store.getCached();
-    if (!cached) return;
-    const list = LIST_OF[kind];
-    const others = cached[list].filter((document) => document.id !== id);
-    store.publish({
-      ...cached,
-      [list]: written ? [written, ...others].sort(newestFirst) : others,
-    });
   }
+  const cached = store.getCached();
+  if (!cached) return;
+  const listed = cached[list].find((document) => document.id === id);
+  // A later save of it may have got here first.
+  if (written && listed && listed.updatedAt > written.updatedAt) return;
+  const others = cached[list].filter((document) => document.id !== id);
+  const found = {
+    ...cached,
+    [list]: written ? [written, ...others].sort(newestFirst) : others,
+  };
+  // An earlier read that ends later answers with this one.
+  if (newestRead) newestRead = { ...newestRead, found };
+  store.publish(found);
 }
 
 async function writeDocument(
@@ -344,10 +371,20 @@ export async function savedUnitsAndModules(): Promise<LegoProject[] | null> {
   ];
 }
 
-/** Every saved unit, newest first, and the files that could not be read. */
+/**
+ * Every saved unit, newest first, and what else could not be read. It is an
+ * error when the units' own folder could not be, so that nothing takes the
+ * list for all of them.
+ */
 export function useLegoProjects() {
   const { data, loading, error } = store.useStore();
-  return { projects: data.projects, unread: data.unread, loading, error };
+  const folderUnread = data.unread.includes("projects");
+  return {
+    projects: data.projects,
+    unread: data.unread.filter((file) => file !== "projects"),
+    loading,
+    error: error ?? (folderUnread ? "lego/projects" : null),
+  };
 }
 
 /** Every saved sub-assembly, newest first. */

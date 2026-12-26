@@ -79,8 +79,8 @@ export type LegoKind = "project" | "compound";
 
 /**
  * Every saved unit and compound, in one call because the overview shows both.
- * `unread` names the files that could not be read, as `projects/<id>.json`.
- * Fails when a folder is there and cannot be read.
+ * `unread` names the files that could not be read, as `projects/<id>.json`, or
+ * as `projects` when the folder is there and could not be.
  */
 export const legoList = defineCommand<
   Record<string, never>,
