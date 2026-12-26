@@ -41,14 +41,13 @@ export function LinkedRoomJoin({
   const { t } = useLingui();
   // One drawer per link followed. Without this, every re-render of the page
   // reopens the form over whatever the person moved on to, because the link is
-  // held in router state and outlives the arrival.
-  const opened = useRef<string | null>(null);
+  // held in router state and outlives the arrival. Compared as an object and not
+  // by address, because following the same link again brings a new one.
+  const opened = useRef<typeof target>(null);
 
   useEffect(() => {
-    if (!target) return;
-    const key = `${target.address}:${target.port}`;
-    if (opened.current === key) return;
-    opened.current = key;
+    if (!target || opened.current === target) return;
+    opened.current = target;
     drawer.open({
       title: t`Join by address`,
       width: "30rem",

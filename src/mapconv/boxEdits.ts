@@ -384,7 +384,8 @@ export function deleteCorner(
   };
 }
 
-/** Remove a box, and each box that is a copy of all its shapes. */
+/** Remove a box, and each box that is a copy of it: one with a copy of every
+ *  shape, all made by the same fold, and nothing else. */
 export function deleteBox(
   boxes: StartBox[],
   box: number,
@@ -393,13 +394,21 @@ export function deleteBox(
   const entry = boxes[box];
   if (!entry) return { boxes, selected: null };
   const gone = new Set([box]);
-  entry.boxes.forEach((_, shape) => {
-    for (const twin of twins(boxes, { box, shape }, rule)) {
-      if (boxes[twin.box].boxes.length === entry.boxes.length) {
-        gone.add(twin.box);
-      }
-    }
-  });
+  const folds =
+    rule.on && entry.boxes.length > 0
+      ? copyFolds(rule.symmetry, rule.worldWidth, rule.worldHeight)
+      : [];
+  for (const fold of folds) {
+    const copies = entry.boxes.map((shape) => shape.map(fold));
+    const twin = boxes.findIndex(
+      ({ boxes: shapes }, i) =>
+        !gone.has(i) &&
+        shapes.length === copies.length &&
+        copies.every((copy) => shapes.some((s) => sameShape(s, copy))) &&
+        shapes.every((s) => copies.some((copy) => sameShape(s, copy))),
+    );
+    if (twin >= 0) gone.add(twin);
+  }
   return { boxes: boxes.filter((_, i) => !gone.has(i)), selected: null };
 }
 
