@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { afterEach, describe, expect, it } from "vitest";
 import {
-  BATTLE_PASSWORD_REFUSAL,
   battleKeyFor,
   battlePasswordProblem,
+  battlePasswordRefusal,
   IMPORT_CODE_LINK_PREFIX,
   MAX_CODE_LENGTH,
   MAX_FIELD_LENGTH,
@@ -582,8 +584,25 @@ describe("battlePasswordProblem", () => {
   });
 
   it("refuses a space inside the password and a character outside the basic keyboard", () => {
-    expect(battlePasswordProblem("let me in")).toBe(BATTLE_PASSWORD_REFUSAL);
-    expect(battlePasswordProblem("pässword")).toBe(BATTLE_PASSWORD_REFUSAL);
+    expect(battlePasswordProblem("let me in")).toBe(battlePasswordRefusal());
+    expect(battlePasswordProblem("pässword")).toBe(battlePasswordRefusal());
+  });
+});
+
+describe("battlePasswordProblem in another language", () => {
+  afterEach(() => {
+    i18n.loadAndActivate({ locale: "en", messages: {} });
+  });
+
+  it("refuses in the language the app is in", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: {
+        [msg`Coilbox cannot send this password. A battle password cannot contain a space, and only letters, numbers and punctuation from the basic keyboard are allowed.`
+          .id]: "Fixture refusal",
+      },
+    });
+    expect(battlePasswordProblem("let me in")).toBe("Fixture refusal");
   });
 });
 
@@ -617,7 +636,7 @@ describe("battlePasswordProblem on Zero-K", () => {
   it("has none for a password the TASServer rule refuses", () => {
     expect(battlePasswordProblem("let me in", "zerok")).toBeNull();
     expect(battlePasswordProblem("let me in", "tasserver")).toBe(
-      BATTLE_PASSWORD_REFUSAL,
+      battlePasswordRefusal(),
     );
   });
 });

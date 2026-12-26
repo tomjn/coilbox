@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import { SlideDrawer } from "@/components/SlideDrawer";
 import { describeError } from "@/i18n/uiError";
-import { BATTLE_PASSWORD_REFUSAL, battleKeyFor } from "../../deeplink/parse";
+import { battleKeyFor, battlePasswordRefusal } from "../../deeplink/parse";
 import {
   allServers,
   useCustomServers,
@@ -219,7 +219,7 @@ export function InviteLinkHost() {
             link.password,
           );
     if (key === null) {
-      const refusal = BATTLE_PASSWORD_REFUSAL;
+      const refusal = battlePasswordRefusal();
       void notify({
         title: coreT`This battle's password cannot be sent`,
         body: coreT`${refusal} Enter it on the battle's row to join.`,

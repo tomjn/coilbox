@@ -503,8 +503,8 @@ msgstr "（未更改）"
 msgid "(unknown route)"
 msgstr "（未知路由）"
 
+#: src/profile/campaignFailure.ts
 #: src/profile/scenarioFailure.ts
-#: src/profile/useHealthChecks.ts
 #, fuzzy
 msgid "(unnamed)"
 msgstr "（未命名）"
@@ -16144,6 +16144,10 @@ msgstr "建造者（悬停）"
 msgid "Built for {builtFor}. Applying it here keeps its bindings, including any this game does not have."
 msgstr "为 {builtFor} 制作。在此应用会保留其所有绑定，包括此游戏没有的绑定。"
 
+#: src/compat/staleReason.ts
+msgid "built from compatibility version {built}, now {now}"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
 msgid "Built from the replays in your content folders. Fully offline — no server, no account."
@@ -18459,6 +18463,10 @@ msgstr "Coilbox 无法读取此单位的建造图片。游戏附带了一张，�
 
 #: src/hub/replaySend/messages.ts
 msgid "Coilbox cannot say what every unit built in this match is or costs. Install the game it was played on, then try again."
+msgstr ""
+
+#: src/deeplink/parse.ts
+msgid "Coilbox cannot send this password. A battle password cannot contain a space, and only letters, numbers and punctuation from the basic keyboard are allowed."
 msgstr ""
 
 #. placeholder {0}: unknown.join(", ")
@@ -20888,6 +20896,10 @@ msgstr "无法读取此游戏的归档。"
 msgid "Could not read this game's archive. Use the file picker instead."
 msgstr "无法读取此游戏的归档。请改用文件选择器。"
 
+#: src/content/pages/components/BuildTreeEmbed.tsx
+msgid "Could not read this game's details"
+msgstr ""
+
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "Could not read this game's factions and AIs. Close the sheet and open it again to retry."
@@ -20908,6 +20920,7 @@ msgstr "无法读取此游戏的选项。"
 msgid "Could not read this game's table: {detail}"
 msgstr "无法读取此游戏的对照表：{detail}"
 
+#: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/GameUnitPage.tsx
 #: src/content/pages/GameUnitsPage.tsx
@@ -31286,6 +31299,10 @@ msgstr "它的图片完全不透明。.s3o 会把该图片的 alpha 通道读作
 #, fuzzy
 msgid "its position is not three numbers"
 msgstr "position 不是三个数字"
+
+#: src/compat/staleReason.ts
+msgid "its record of what it was built from is missing"
+msgstr ""
 
 #. placeholder {0}: formatBytes(track.bytes) ?? "0 B"
 #: src/content/pages/components/DeleteReplayButton.tsx
@@ -47333,6 +47350,7 @@ msgstr "立即更换目标"
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/components/SaveStatus.tsx
+#: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/states.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
@@ -55380,6 +55398,10 @@ msgstr "游戏加载时没有包含 {unit}。"
 msgid "The game has {writtenX}x{writtenZ}, now {nowX}x{nowZ}. The exported definition is not updated by a re-export."
 msgstr "游戏中为 {writtenX}x{writtenZ}，现在为 {nowX}x{nowZ}。重新导出不会更新已导出的定义。"
 
+#: src/compat/staleReason.ts
+msgid "the game has changed since it was built"
+msgstr ""
+
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
 msgid "The game has closed. Launch again to test a change."
@@ -57039,6 +57061,10 @@ msgstr ""
 
 #: src/skins/readSkin.ts
 msgid "The page background"
+msgstr ""
+
+#: src/compat/staleReason.ts
+msgid "the palette its models take their colours from has changed"
 msgstr ""
 
 #: src/skins/readSkin.ts
@@ -63275,7 +63301,7 @@ msgstr ""
 msgid "Uses whichever method the server is set to use."
 msgstr ""
 
-#: src/profile/useHealthChecks.ts
+#: src/profile/campaignFailure.ts
 #, fuzzy
 msgid "valid JSON but does not match the campaign schema"
 msgstr "是有效的 JSON，但不符合战役架构"
@@ -65713,6 +65739,10 @@ msgstr "写入于 {writtenAt}"
 #, fuzzy
 msgid "Written as effects/{ownedKey}.lua. Coilbox cannot render what this looks like in game; use Test to launch a real skirmish and see it."
 msgstr "写为 effects/{ownedKey}.lua。Coilbox 无法渲染它在游戏中的样子，请使用“测试”启动一场真实的遭遇战来查看。"
+
+#: src/compat/staleReason.ts
+msgid "written by an older coilbox (writer {built}, now {now})"
+msgstr ""
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy

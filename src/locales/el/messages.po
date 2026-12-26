@@ -503,8 +503,8 @@ msgstr "(αμετάβλητο)"
 msgid "(unknown route)"
 msgstr "(άγνωστη διαδρομή)"
 
+#: src/profile/campaignFailure.ts
 #: src/profile/scenarioFailure.ts
-#: src/profile/useHealthChecks.ts
 #, fuzzy
 msgid "(unnamed)"
 msgstr "(χωρίς όνομα)"
@@ -16145,6 +16145,10 @@ msgstr "Κατασκευάζεται από (δείξτε)"
 msgid "Built for {builtFor}. Applying it here keeps its bindings, including any this game does not have."
 msgstr "Φτιάχτηκε για το {builtFor}. Αν εφαρμοστεί εδώ, κρατά τις αντιστοιχίσεις του, μαζί και όσες δεν έχει αυτό το παιχνίδι."
 
+#: src/compat/staleReason.ts
+msgid "built from compatibility version {built}, now {now}"
+msgstr ""
+
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
 msgid "Built from the replays in your content folders. Fully offline — no server, no account."
@@ -18462,6 +18466,10 @@ msgstr "Το Coilbox δεν μπορεί να διαβάσει την εικόν
 
 #: src/hub/replaySend/messages.ts
 msgid "Coilbox cannot say what every unit built in this match is or costs. Install the game it was played on, then try again."
+msgstr ""
+
+#: src/deeplink/parse.ts
+msgid "Coilbox cannot send this password. A battle password cannot contain a space, and only letters, numbers and punctuation from the basic keyboard are allowed."
 msgstr ""
 
 #. placeholder {0}: unknown.join(", ")
@@ -20892,6 +20900,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση της αρχειοθή
 msgid "Could not read this game's archive. Use the file picker instead."
 msgstr "Δεν ήταν δυνατή η ανάγνωση της αρχειοθήκης αυτού του παιχνιδιού. Χρησιμοποιήστε την επιλογή αρχείου."
 
+#: src/content/pages/components/BuildTreeEmbed.tsx
+msgid "Could not read this game's details"
+msgstr ""
+
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "Could not read this game's factions and AIs. Close the sheet and open it again to retry."
@@ -20912,6 +20924,7 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των επιλογών
 msgid "Could not read this game's table: {detail}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του πίνακα αυτού του παιχνιδιού: {detail}"
 
+#: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/GameDetailPage.tsx
 #: src/content/pages/GameUnitPage.tsx
 #: src/content/pages/GameUnitsPage.tsx
@@ -31295,6 +31308,10 @@ msgstr "Η εικόνα του είναι εντελώς αδιαφανής. Έ�
 #, fuzzy
 msgid "its position is not three numbers"
 msgstr "η θέση του δεν είναι τρεις αριθμοί"
+
+#: src/compat/staleReason.ts
+msgid "its record of what it was built from is missing"
+msgstr ""
 
 #. placeholder {0}: formatBytes(track.bytes) ?? "0 B"
 #: src/content/pages/components/DeleteReplayButton.tsx
@@ -47352,6 +47369,7 @@ msgstr "Αλλάζει στόχο αμέσως"
 
 #: src/campaign/pages/MissionBriefingPage.tsx
 #: src/components/SaveStatus.tsx
+#: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/states.tsx
 #: src/direct/HostRoomForm.tsx
 #: src/downloads/pages/components/RapidBrowser.tsx
@@ -55410,6 +55428,10 @@ msgstr "Το παιχνίδι δεν φορτώθηκε με το {unit} μέσ�
 msgid "The game has {writtenX}x{writtenZ}, now {nowX}x{nowZ}. The exported definition is not updated by a re-export."
 msgstr "Το παιχνίδι έχει {writtenX}x{writtenZ}, τώρα {nowX}x{nowZ}. Ο εξαγόμενος ορισμός δεν ενημερώνεται με νέα εξαγωγή."
 
+#: src/compat/staleReason.ts
+msgid "the game has changed since it was built"
+msgstr ""
+
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
 msgid "The game has closed. Launch again to test a change."
@@ -57069,6 +57091,10 @@ msgstr ""
 
 #: src/skins/readSkin.ts
 msgid "The page background"
+msgstr ""
+
+#: src/compat/staleReason.ts
+msgid "the palette its models take their colours from has changed"
 msgstr ""
 
 #: src/skins/readSkin.ts
@@ -63306,7 +63332,7 @@ msgstr ""
 msgid "Uses whichever method the server is set to use."
 msgstr ""
 
-#: src/profile/useHealthChecks.ts
+#: src/profile/campaignFailure.ts
 #, fuzzy
 msgid "valid JSON but does not match the campaign schema"
 msgstr "έγκυρο JSON αλλά δεν ταιριάζει με το σχήμα εκστρατείας"
@@ -65744,6 +65770,10 @@ msgstr "Γράφτηκε {writtenAt}"
 #, fuzzy
 msgid "Written as effects/{ownedKey}.lua. Coilbox cannot render what this looks like in game; use Test to launch a real skirmish and see it."
 msgstr "Γράφεται ως effects/{ownedKey}.lua. Το Coilbox δεν μπορεί να αποδώσει πώς φαίνεται μέσα στο παιχνίδι. Χρησιμοποιήστε τη Δοκιμή για να ξεκινήσει μια πραγματική αψιμαχία και να το δείτε."
+
+#: src/compat/staleReason.ts
+msgid "written by an older coilbox (writer {built}, now {now})"
+msgstr ""
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 #, fuzzy
