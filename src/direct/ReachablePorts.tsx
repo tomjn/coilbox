@@ -48,7 +48,7 @@ export function ReachablePorts({
   relayWillCarry = false,
   onCheckingChange,
 }: {
-  /** The ports to open, or null to close whatever is open. The caller builds
+  /** The ports to open, or null to close what this opened. The caller builds
    *  this from its own port fields, so a host who moves their room takes the
    *  mapping with them. */
   ports: PortSpec[] | null;

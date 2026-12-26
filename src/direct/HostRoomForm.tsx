@@ -65,6 +65,7 @@ import {
 } from "./room";
 import { draftToRoomSeed, roomSeedSummary } from "./roomSeed";
 import { roomBattleArgs } from "./startRoomArgs";
+import { usePortsUntilHosted } from "./usePortsUntilHosted";
 
 /** Everything the page needs to start a room and open the host's battle in it. */
 export interface StartRoomArgs {
@@ -190,6 +191,8 @@ export function HostRoomForm({
     null,
   );
 
+  const holdingPorts = usePortsUntilHosted();
+
   // A room is its own lobby server, so there is no server to have a relay and
   // the ladder from issue #2020 ends at the port mapping. That is not a
   // shortcoming: the point of hosting on a LAN is the people on the LAN, so the
@@ -226,29 +229,31 @@ export function HostRoomForm({
     setError(null);
     try {
       const version = await hostEngineVersion(content.target);
-      const serverKey = await onStart({
-        host: trimmedName,
-        port: Number(port),
-        advertise,
-        approveJoins,
-        // The panel above already measured this and already tells this host
-        // they are directly reachable. Handing it to the room is what makes
-        // that true of the game as well as the room (issue #2130).
-        publicAddress: ownPublicAddress(reachability),
-        battle: roomBattleArgs({
-          password,
-          maxPlayers,
-          title,
+      const serverKey = await holdingPorts(() =>
+        onStart({
           host: trimmedName,
-          route,
-          version,
-          gameName: compat.battleGame?.name ?? content.gameName,
-          mapName: content.mapName,
-          modhash: compat.battleGame?.modhash ?? content.modhash,
-          maphash: content.maphash,
+          port: Number(port),
+          advertise,
+          approveJoins,
+          // The panel above already measured this and already tells this host
+          // they are directly reachable. Handing it to the room is what makes
+          // that true of the game as well as the room (issue #2130).
+          publicAddress: ownPublicAddress(reachability),
+          battle: roomBattleArgs({
+            password,
+            maxPlayers,
+            title,
+            host: trimmedName,
+            route,
+            version,
+            gameName: compat.battleGame?.name ?? content.gameName,
+            mapName: content.mapName,
+            modhash: compat.battleGame?.modhash ?? content.modhash,
+            maphash: content.maphash,
+          }),
+          draft,
         }),
-        draft,
-      });
+      );
       // Against the room's own connection, whose key only exists once the room
       // is up. A room that fails to start is taken down, so it leaves no battle
       // for a stale route to describe (issue #2844).
