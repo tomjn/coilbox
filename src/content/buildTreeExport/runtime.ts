@@ -15,12 +15,14 @@
  */
 
 import { SEARCH_LIMIT } from "../buildTreeSearch";
-import { NODE_H, NODE_W } from "./types";
+import { LABEL_LINE_H, NODE_H, NODE_PAD, NODE_W } from "./types";
 
 export const TREE_JS = `(function () {
   "use strict";
   var NODE_W = ${NODE_W};
   var NODE_H = ${NODE_H};
+  var LABEL_W = ${NODE_W - NODE_PAD * 2};
+  var LABEL_LINE_H = ${LABEL_LINE_H};
   // The focus layout's cell size and gaps, as layoutFocusTree's defaults.
   var CELL_W = 104;
   var CELL_H = 124;
@@ -75,6 +77,64 @@ export const TREE_JS = `(function () {
     return "M" + sx + "," + sy + " C" + sx + "," + my + " " + tx + "," + my + " " + tx + "," + ty;
   }
 
+  // The point of a drawing under the pointer. The browser draws an svg at one
+  // scale for both directions and centres it, so there is empty room beside a
+  // drawing whose shape is not the element's own.
+  function pointIn(rect, box, e) {
+    var scale = scaleIn(rect, box);
+    return {
+      x: box.x + (e.clientX - rect.left - (rect.width - box.w * scale) / 2) / scale,
+      y: box.y + (e.clientY - rect.top - (rect.height - box.h * scale) / 2) / scale
+    };
+  }
+  function scaleIn(rect, box) {
+    return Math.min(rect.width / box.w, rect.height / box.h);
+  }
+
+  // A name as the lines that fit its box, at most two. The first line takes as
+  // many whole words as fit, or as many characters of a word too long for it.
+  // A second line that is still too long ends in an ellipsis.
+  function wrapLabel(text, fits) {
+    if (fits(text)) return [text];
+    var chars = Array.from(text);
+    function longest(list, tail) {
+      var n = list.length;
+      while (n > 1 && !fits(list.slice(0, n).join("").trim() + tail)) n--;
+      return n;
+    }
+    var n = longest(chars, "");
+    for (var i = n; i > 0; i--) {
+      if (chars[i] === " ") { n = i; break; }
+    }
+    var first = chars.slice(0, n).join("").trim();
+    var rest = Array.from(chars.slice(n).join("").trim());
+    var second = rest.join("");
+    if (!fits(second)) second = rest.slice(0, longest(rest, "\\u2026")).join("").trim() + "\\u2026";
+    return [first, second];
+  }
+
+  // Wrap every name with the font this browser draws it in. A canvas measures
+  // the names of the factions that are not on show too.
+  function wrapLabels() {
+    var labels = document.querySelectorAll(".node .label");
+    var ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx || labels.length === 0) return;
+    var style = getComputedStyle(labels[0]);
+    ctx.font = style.fontSize + " " + style.fontFamily;
+    each(labels, function (label) {
+      var lines = wrapLabel(label.textContent, function (s) { return ctx.measureText(s).width <= LABEL_W; });
+      if (lines.length === 1) return;
+      label.textContent = "";
+      lines.forEach(function (line, i) {
+        var span = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+        span.setAttribute("x", label.getAttribute("x"));
+        if (i > 0) span.setAttribute("dy", LABEL_LINE_H);
+        span.textContent = line;
+        label.appendChild(span);
+      });
+    });
+  }
+
   // Units whose label or id contains the query, prefix matches first, then in
   // label order. Mirrors searchUnits in buildTreeSearch.ts.
   function searchItems(query, items) {
@@ -96,6 +156,8 @@ export const TREE_JS = `(function () {
   }
 
   ready(function () {
+    wrapLabels();
+
     // --- Faction tabs: show one .faction section at a time -------------------
     var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
     var sections = Array.prototype.slice.call(document.querySelectorAll(".faction"));
@@ -148,14 +210,12 @@ export const TREE_JS = `(function () {
       // Zoom around the pointer, clamped so the scene stays usable.
       svg.addEventListener("wheel", function (e) {
         e.preventDefault();
-        var rect = svg.getBoundingClientRect();
-        var px = vb.x + ((e.clientX - rect.left) / rect.width) * vb.w;
-        var py = vb.y + ((e.clientY - rect.top) / rect.height) * vb.h;
+        var p = pointIn(svg.getBoundingClientRect(), vb, e);
         var f = e.deltaY < 0 ? 0.9 : 1.1;
         var nw = Math.min(w * 4, Math.max(w * 0.05, vb.w * f));
         var nh = nw * (h / w);
-        vb.x = px - ((px - vb.x) * nw) / vb.w;
-        vb.y = py - ((py - vb.y) * nh) / vb.h;
+        vb.x = p.x - ((p.x - vb.x) * nw) / vb.w;
+        vb.y = p.y - ((p.y - vb.y) * nh) / vb.h;
         vb.w = nw; vb.h = nh;
         apply();
       }, { passive: false });
@@ -179,9 +239,9 @@ export const TREE_JS = `(function () {
           svg.classList.add("grabbing");
           try { svg.setPointerCapture(e.pointerId); } catch (_) {}
         }
-        var rect = svg.getBoundingClientRect();
-        vb.x = drag.vx - ((e.clientX - drag.x) / rect.width) * vb.w;
-        vb.y = drag.vy - ((e.clientY - drag.y) / rect.height) * vb.h;
+        var scale = scaleIn(svg.getBoundingClientRect(), vb);
+        vb.x = drag.vx - (e.clientX - drag.x) / scale;
+        vb.y = drag.vy - (e.clientY - drag.y) / scale;
         apply();
       });
       function endDrag(e) {
@@ -203,9 +263,9 @@ export const TREE_JS = `(function () {
       var mini = wrap.querySelector(".minimap");
       if (mini) {
         mini.addEventListener("click", function (e) {
-          var rect = mini.getBoundingClientRect();
-          vb.x = (e.clientX - rect.left) / rect.width * w - vb.w / 2;
-          vb.y = (e.clientY - rect.top) / rect.height * h - vb.h / 2;
+          var p = pointIn(mini.getBoundingClientRect(), { x: 0, y: 0, w: w, h: h }, e);
+          vb.x = p.x - vb.w / 2;
+          vb.y = p.y - vb.h / 2;
           apply();
         });
       }
