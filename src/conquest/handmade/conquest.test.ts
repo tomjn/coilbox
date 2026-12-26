@@ -17,6 +17,7 @@ import {
   newHandmadeConquest,
   pickBlankBattles,
   readHandmadeRun,
+  withNamedBattle,
 } from "./conquest";
 import type { MapManifest } from "./manifest";
 import { decodePng } from "./png.testhelper";
@@ -371,5 +372,34 @@ describe("reading the hand-made part of a save", () => {
       threatLevel: 3,
       fogOfWar: undefined,
     });
+  });
+});
+
+describe("withNamedBattle", () => {
+  const conquest = (handmade: ConquestState["handmade"]) =>
+    ({ seed: 1, turn: 2, handmade }) as ConquestState;
+
+  it("puts a location on its named map and forgets the stand-in", () => {
+    const state = conquest({
+      mapId: "m",
+      title: "M",
+      battles: { a: "Picked", b: "Kept" },
+      substituted: { a: "Named" },
+    });
+    const next = withNamedBattle(state, "a");
+    expect(next.turn).toBe(2);
+    expect(next.handmade?.battles).toEqual({ a: "Named", b: "Kept" });
+    expect(next.handmade?.substituted).toBeUndefined();
+  });
+
+  it("changes nothing where no stand-in is recorded", () => {
+    const state = conquest({
+      mapId: "m",
+      title: "M",
+      battles: { a: "Picked" },
+    });
+    expect(withNamedBattle(state, "a")).toBe(state);
+    const generated = conquest(undefined);
+    expect(withNamedBattle(generated, "a")).toBe(generated);
   });
 });

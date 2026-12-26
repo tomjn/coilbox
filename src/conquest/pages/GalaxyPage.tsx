@@ -60,6 +60,7 @@ import {
   blankLocations,
   type HandmadeConquestOptions,
   newHandmadeConquest,
+  withNamedBattle,
 } from "../handmade/conquest";
 import {
   heldHandmadeChallenge,
@@ -563,11 +564,17 @@ function GalaxyScreen({
   const [factionFocus, setFactionFocus] = useState<string | null>(null);
 
   // Put a system standing in for a challenge's map back on that map, once this
-  // install has it (issue #1834). Written to the document rather than the run
-  // state, because the map a system fights on is part of the galaxy. A bundled
-  // galaxy never carries a substitution, so the identity check keeps this from
-  // ever writing a local copy of a read-only one.
+  // install has it (issue #1834). A generated galaxy holds the choice in its
+  // document. A bundled one never carries a substitution, so the identity check
+  // keeps this from ever writing a local copy of a read-only one. A hand-made
+  // map is read from its folder on every visit, so the choice is saved with the
+  // conquest and never as a copy of the map (issue #6723).
   const restoreMap = async (nodeId: string) => {
+    if (handmade) {
+      const next = state && withNamedBattle(state, nodeId);
+      if (next && next !== state) await writeState(galaxy.id, next);
+      return;
+    }
     const doc = restoreChallengeMap(galaxy, nodeId);
     if (doc === galaxy) return;
     await conquestSave({ id: doc.id, json: JSON.stringify(doc) });

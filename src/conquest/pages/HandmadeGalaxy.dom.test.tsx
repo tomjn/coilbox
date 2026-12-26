@@ -23,6 +23,7 @@ const h = vi.hoisted(() => ({
   listed: [] as unknown[],
   conquests: {} as Record<string, unknown>,
   saveFor: vi.fn(),
+  conquestSave: vi.fn(),
   maps: [] as { name: string; width: number; height: number }[],
   /** The stored picture the page finds when it looks. */
   stored: null as string | null,
@@ -138,6 +139,11 @@ vi.mock("../galaxy3d/GalaxyView", async () => {
 vi.mock("../bindings", async (orig) => ({
   ...(await orig<typeof import("../bindings")>()),
   operationPictureRead: async () => ({ picture: h.stored }),
+  conquestSave: h.conquestSave,
+}));
+vi.mock("@/downloads/config", () => ({ useWriteRootPath: () => "/write" }));
+vi.mock("@/downloads/useQueuedDownload", () => ({
+  useQueuedDownload: () => ({ start: vi.fn(), progress: null, busy: false }),
 }));
 vi.mock("../../operations/pictures", () => ({
   saveOperationPicture: h.savePicture,
@@ -244,9 +250,9 @@ function saved(change: Partial<ConquestState> = {}): ConquestState {
   };
 }
 
-function renderPage() {
+function renderPage(query = "") {
   return render(
-    <MemoryRouter initialEntries={[`/conquest/${ID}`]}>
+    <MemoryRouter initialEntries={[`/conquest/${ID}${query}`]}>
       <Routes>
         <Route path="/conquest/:id" element={<GalaxyPage />} />
       </Routes>
@@ -261,6 +267,7 @@ beforeEach(() => {
   h.maps = [{ name: "OnlyMap", width: 8, height: 8 }];
   h.saveFor.mockReset();
   h.saveFor.mockResolvedValue(undefined);
+  h.conquestSave.mockReset().mockResolvedValue({});
   // A picture is already stored, unless a test says there is none.
   h.stored = "data:image/jpeg;base64,old";
   h.savePicture.mockReset().mockResolvedValue(undefined);
@@ -454,6 +461,50 @@ describe("resuming a conquest on a hand-made map", () => {
     h.listed = [];
     renderPage();
     expect(screen.getByText("Map not found.")).toBeTruthy();
+  });
+});
+
+describe("a battle on a stand-in map, once the named map is installed", () => {
+  const standIn = () =>
+    saved({
+      handmade: {
+        mapId: ID,
+        title: "Two Shores",
+        fogOfWar: true,
+        battles: { midvale: "Picked" },
+        substituted: { midvale: "Named", elsewhere: "Other" },
+        scenariosWon: ["farwatch"],
+      },
+    });
+  beforeEach(() => {
+    h.maps = [
+      { name: "Picked", width: 8, height: 8 },
+      { name: "Named", width: 8, height: 8 },
+    ];
+    h.conquests = { [ID]: standIn() };
+  });
+
+  it("goes back to the named map in the saved conquest, and saves no copy of the map", async () => {
+    renderPage("?node=midvale");
+    fireEvent.click(screen.getByRole("button", { name: "Use Named" }));
+    await waitFor(() =>
+      expect(
+        h.saveFor.mock.calls.length + h.conquestSave.mock.calls.length,
+      ).toBeGreaterThan(0),
+    );
+    expect(h.conquestSave).not.toHaveBeenCalled();
+    const [id, state] = h.saveFor.mock.calls[0] as [string, ConquestState];
+    expect(id).toBe(ID);
+    expect(state.handmade).toEqual({
+      mapId: ID,
+      title: "Two Shores",
+      fogOfWar: true,
+      battles: { midvale: "Named" },
+      substituted: { elsewhere: "Other" },
+      scenariosWon: ["farwatch"],
+    });
+    expect(state.turn).toBe(4);
+    expect(state.owners).toEqual(standIn().owners);
   });
 });
 
