@@ -6,6 +6,7 @@ import type {
   UnitIconsResult,
 } from "@/content/bindings";
 import type { GameFacts } from "../games/facts";
+import type { AssetUploadResult } from "../uploadOutcomes";
 import type { BackfillReport, BackfillUnit } from "./blueprintBackfill";
 import type { AssetKey, HaveResult } from "./have";
 import {
@@ -97,8 +98,11 @@ function watcher(
     affordable?: number;
     /** Writes left in the hour, which is what the build pic pass counts in. */
     writesLeft?: number;
-    /** Units the fill claims to have covered. Defaults to all it was given. */
+    /** Units the fill gets every picture of onto the hub. Defaults to all it was
+     *  given. */
     covered?: (units: readonly BackfillUnit[]) => number;
+    /** What the hub makes of each unit's build pic. Defaults to taking it. */
+    picResult?: (unit: string) => AssetUploadResult;
     /** What the game's icon read answers, or the error it throws. Defaults to a
      *  read that found nothing. */
     icons?: UnitIconsResult | Error;
@@ -114,6 +118,7 @@ function watcher(
   const affordable = options.affordable ?? 100;
   const writesLeft = options.writesLeft ?? 500;
   const covered = options.covered ?? ((units) => units.length);
+  const picResult = options.picResult ?? (() => "uploaded" as const);
   const icons = options.icons ?? { unitTypes: {}, types: {}, errors: [] };
   const hubHasIcon = options.hubHasIcon ?? (() => false);
 
@@ -233,7 +238,20 @@ function watcher(
           asset.keyed_on === "unit" ? asset.unit_name : "",
         ),
       );
-      return { outcomes: [], written: assets.length, error: null };
+      const outcomes = assets.map((asset) => ({
+        result:
+          asset.keyed_on === "unit"
+            ? picResult(asset.unit_name)
+            : ("uploaded" as const),
+        status: null,
+        said: null,
+        verdict: null,
+      }));
+      return {
+        outcomes,
+        written: outcomes.filter((one) => one.result === "uploaded").length,
+        error: null,
+      };
     },
     writesLeft: () => writesLeft,
     affordable: () => affordable,
@@ -252,6 +270,13 @@ function watcher(
         rendered: did * ANGLES,
         offered: did * (ANGLES + 1),
         written: did * (ANGLES + 1),
+        held: units
+          .slice(0, did)
+          .flatMap((unit) =>
+            RENDER_ANGLES.map(
+              (angle) => `${unit.name}\n${renderVariant(angle)}`,
+            ),
+          ),
       };
     },
     backfill: undefined as never,
@@ -594,6 +619,85 @@ describe("a sweep over the installed games", () => {
 
     expect(watch.picsSent[0]).toEqual(["unit0", "unit1", "unit3"]);
     expect(report.games[0]).toMatchObject({ wanted: 3, covered: 3 });
+  });
+
+  /** Issue #6721: the count is of what the hub holds, not of what was tried. */
+  describe("a send the hub did not take all of", () => {
+    const said = (report: Awaited<ReturnType<typeof run>>) =>
+      pictureSweepSummary(report);
+
+    it("counts every unit as waiting when the hub refuses everything", async () => {
+      const watch = watcher({
+        dataset: () => roster(4),
+        picResult: () => "refused",
+        covered: () => 0,
+      });
+      const report = await run(watch);
+
+      expect(report.games[0]).toMatchObject({
+        wanted: 4,
+        covered: 0,
+        written: 0,
+      });
+      expect(said(report)).toContain("4 more units are still waiting.");
+    });
+
+    it("counts only the units whose build pic the hub took or already had", async () => {
+      const results: Record<string, AssetUploadResult> = {
+        unit0: "uploaded",
+        unit1: "replaced",
+        unit2: "already_had",
+        unit3: "refused",
+        unit4: "not_attempted",
+      };
+      const watch = watcher({
+        dataset: () => roster(5),
+        hubHas: () => true,
+        picResult: (unit) => results[unit],
+      });
+      const report = await run(watch);
+
+      expect(report.games[0]).toMatchObject({ wanted: 5, covered: 3 });
+      expect(said(report)).toContain("2 more units are still waiting.");
+    });
+
+    it("counts nothing for a build pic upload that never started", async () => {
+      const watch = watcher({ dataset: () => roster(3), hubHas: () => true });
+      watch.tools.upload = async () => ({
+        outcomes: [],
+        written: 0,
+        error: "no sign-in",
+      });
+      const report = await run(watch);
+
+      expect(report.games[0]).toMatchObject({ wanted: 3, covered: 0 });
+    });
+
+    /** The build pics go before the drawing, so a stop during the drawing
+     *  leaves units with their icon and none of their renders. */
+    it("counts units as waiting when only their build pics went", async () => {
+      const watch = watcher({ dataset: () => roster(4), covered: () => 0 });
+      const report = await run(watch);
+
+      expect(report.games[0]).toMatchObject({
+        wanted: 4,
+        covered: 0,
+        written: 4,
+      });
+      expect(said(report)).toBe(
+        "Sent 4 pictures. 4 more units are still waiting. Press it again later to carry on.",
+      );
+    });
+
+    it("counts a unit as waiting when its renders went and its build pic did not", async () => {
+      const watch = watcher({
+        dataset: () => roster(3),
+        picResult: (unit) => (unit === "unit1" ? "refused" : "uploaded"),
+      });
+      const report = await run(watch);
+
+      expect(report.games[0]).toMatchObject({ wanted: 3, covered: 2 });
+    });
   });
 
   /** Asked about before anything is drawn, which is what makes the count real

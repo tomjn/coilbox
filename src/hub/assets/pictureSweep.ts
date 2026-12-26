@@ -36,12 +36,14 @@ import {
   type HubSweepReport,
   type HubSweepTarget,
 } from "../sweepFrame";
+import { hubHolds } from "../uploadOutcomes";
 import {
   type BackfillTools,
   type BackfillUnit,
   backfillBlueprintUnits,
   buildpicUploads,
   liveBackfillTools,
+  pictureId,
   picturesWanted,
   renderKeysToAsk,
 } from "./blueprintBackfill";
@@ -186,13 +188,11 @@ export interface GamePictures {
   /** Units the hub was missing at least one picture of, before this run. */
   wanted: number;
   /**
-   * Units this run sent at least one picture of, which is what the hour's
-   * allowance left room for.
+   * Of the wanted units, the ones the hub now holds every picture of.
    *
-   * A union of the two passes rather than either of them. They overlap and
-   * neither contains the other: a unit whose build pic the hub already held is
-   * only in the render pass, and a unit the game ships no model for is only in
-   * the other.
+   * A unit the hub refused a picture of is not here, and neither is one whose
+   * build pic went and whose renders did not (issue #6721). Pressing the button
+   * again still has work to do on both.
    */
   covered: number;
   /** Pictures the hub took. */
@@ -559,13 +559,18 @@ async function sweepOneGame(
   const missing = picturesWanted(keys, await tools.ask(hubUrl, keys));
   // A unit is wanted if any of its pictures is, which is what makes the count
   // the one somebody is really asking about: how much of this game is uncovered.
-  const wanting = unitsWithGaps(units, [...missing, ...pics.stillWanted]);
+  const wanting = unitsWithGaps(units, [...missing, ...pics.wanted]);
+  const covered = (held: readonly string[]): number => {
+    const holds = new Set(held);
+    const gaps = [...missing, ...pics.wanted].filter((id) => !holds.has(id));
+    return wanting.length - unitsWithGaps(units, gaps).length;
+  };
   const surveyed = {
     ...blank,
     units: units.length,
     wanted: wanting.length,
     written: pics.written,
-    covered: pics.covered.length,
+    covered: covered(pics.held),
   };
   const rendering = unitsWithGaps(units, missing);
   if (rendering.length === 0) return surveyed;
@@ -601,20 +606,9 @@ async function sweepOneGame(
   );
   tools.record(shortname, filled.written);
 
-  // A unit is covered if this run sent any picture of it, so the two passes are
-  // a union rather than the larger of two counts: they overlap but neither
-  // contains the other. A unit whose build pic the hub already had is only in
-  // the render pass, and a unit the game ships no model for is only in the
-  // other.
-  //
-  // The fill works through its list in order and reports how many it reached,
-  // so its first `filled.units` are the ones it covered.
-  const covered = new Set(pics.covered);
-  for (const unit of rendering.slice(0, filled.units)) covered.add(unit.name);
-
   return {
     ...surveyed,
-    covered: covered.size,
+    covered: covered([...pics.held, ...filled.held]),
     written: surveyed.written + filled.written,
     ...(filled.stopped ? { stopped: filled.stopped } : {}),
   };
@@ -712,12 +706,12 @@ async function sendLogos(
 interface BuildpicPass {
   /** Pictures the hub took. */
   written: number;
-  /** The units it sent one for, by name, so the run's coverage can be a union of
-   *  the two passes rather than the larger of two counts. */
-  covered: string[];
-  /** The ones the hub is still missing, in {@link picturesWanted}'s spelling, so
-   *  they can be folded into the count of how much of the game is uncovered. */
-  stillWanted: string[];
+  /** The ones the hub was missing before this pass, in {@link picturesWanted}'s
+   *  spelling, so they can be folded into the count of how much of the game is
+   *  uncovered. */
+  wanted: string[];
+  /** Of those, the ones the hub holds after it. */
+  held: string[];
 }
 
 /**
@@ -757,7 +751,7 @@ async function sendBuildpics(
   units: readonly BackfillUnit[],
   tools: PictureSweepTools,
 ): Promise<BuildpicPass> {
-  const nothing: BuildpicPass = { written: 0, covered: [], stillWanted: [] };
+  const nothing: BuildpicPass = { written: 0, wanted: [], held: [] };
 
   const extracted = buildpicUploads(
     shortname,
@@ -779,7 +773,7 @@ async function sendBuildpics(
   // One write a picture here rather than a whole unit's worth, because that is
   // what this pass actually spends.
   const room = tools.writesLeft(shortname);
-  if (room <= 0) return { ...nothing, stillWanted: wanted };
+  if (room <= 0) return { ...nothing, wanted };
 
   const missing = new Set(wanted);
   const sending = extracted
@@ -793,10 +787,8 @@ async function sendBuildpics(
 
   return {
     written: run.written,
-    covered: sending.map((asset) =>
-      asset.keyed_on === "unit" ? asset.unit_name : "",
-    ),
-    stillWanted: wanted,
+    wanted,
+    held: sending.filter((_, at) => hubHolds(run.outcomes[at])).map(pictureId),
   };
 }
 
@@ -835,13 +827,6 @@ function keyOf(asset: AssetUpload): AssetKey {
         source_hash: asset.source_hash,
       };
   }
-}
-
-/** The same name `picturesWanted` answers in, so the two sets can be compared. */
-function pictureId(asset: AssetUpload): string {
-  return asset.keyed_on === "unit"
-    ? `${asset.unit_name}\n${asset.variant}`
-    : "";
 }
 
 /** Where the last sweep's finishing time is kept. */
