@@ -257,7 +257,7 @@ pub fn compile_with_base_copies(project: &ModProject, base_copies: &[String]) ->
             form: LuaForm::Block,
             title: block.title.clone(),
             reason: "Carried from a decoded import as it stands. Coilbox never runs it, and cannot edit it either, so it is written out the way it arrived.".to_string(),
-            lua: block.lua.clone(),
+            lua: carried_block(&block.lua),
             unit: None,
         });
     }
@@ -538,7 +538,7 @@ pub fn compile_with_base_copies(project: &ModProject, base_copies: &[String]) ->
     }
 
     let mut files = Vec::new();
-    if !edits.is_empty() || !copied.is_empty() {
+    if !edits.is_empty() || !copied.is_empty() || !carried_lua.is_empty() {
         files.push(CompiledFile {
             path: "modinfo.lua".to_string(),
             contents: modinfo(project),
@@ -644,6 +644,16 @@ pub fn compile_with_base_copies(project: &ModProject, base_copies: &[String]) ->
         notes,
         tweakdefs,
     }
+}
+
+/// Imported Lua as one block of its own (issue #6784).
+///
+/// The function is there for a `return` in the import, which would otherwise
+/// end the whole file or slot and leave out every change after it. It takes
+/// `...` because the import was a chunk, where `...` is allowed. The last line
+/// of the import may be a comment, so `end` starts a new one.
+fn carried_block(lua: &str) -> String {
+    format!("do\n(function(...)\n{lua}\nend)()\nend")
 }
 
 /// A copy's definition as it will be read: the definition it was made with,
@@ -3414,6 +3424,20 @@ mod tests {
             .find(|f| f.path == POST_FILE)
             .expect("post file");
         assert!(post.contents.contains("d.health = 2"));
+    }
+
+    /// Issue #6784. A project made from an imported program has no edits of its
+    /// own, and its archive still has to say what it is and what it needs.
+    #[test]
+    fn a_project_with_only_carried_lua_still_gets_its_modinfo() {
+        let mut project = project(json!({}));
+        project.read_only_lua = vec![carried("tweakdefs", "local a = 1", "block")];
+        let out = compile(&project);
+        assert!(out.files.iter().any(|f| f.path == "modinfo.lua"));
+        assert!(out.files.iter().any(|f| f.path == POST_FILE));
+
+        project.read_only_lua = vec![carried("tweakdefs", "{{{", "unrecognised")];
+        assert!(compile(&project).files.is_empty());
     }
 
     /// Run order is the reason it is compiled first. A program that scales

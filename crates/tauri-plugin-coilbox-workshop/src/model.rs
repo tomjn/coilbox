@@ -339,10 +339,10 @@ impl GameEdits {
 /// Read-only is about editing, not about compiling. Importing somebody's
 /// tweak set is asking to run their program, and most of a real set is
 /// program: a project that kept only the part it could turn into fields
-/// would throw away nearly all of it. So `compile.rs` emits a block verbatim
-/// when [`form`](Self::form) says the decoder proved it is a Lua chunk.
-/// Nothing in coilbox ever runs it, exactly as before: the game does, the
-/// same way it would have run the `!bset` lines it was decoded from.
+/// would throw away nearly all of it. So `compile.rs` emits a block unedited,
+/// inside a `do ... end` of its own, when [`form`](Self::form) says the
+/// decoder proved it is a Lua chunk. Nothing in coilbox ever runs it, exactly
+/// as before: the game does, the same way it would have run the `!bset` lines it was decoded from.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReadOnlyLuaBlock {

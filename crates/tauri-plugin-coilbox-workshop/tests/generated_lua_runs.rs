@@ -902,3 +902,53 @@ fn a_typed_field_change_wins_over_a_carried_import_that_scales_the_same_field() 
         assert_eq!(out["armcom"]["health"], json!(5000), "{what}");
     }
 }
+
+/// Issue #6784. An import can stop early with a `return`, use the chunk's
+/// `...`, or end in a line comment. Each only ends itself, so the import after
+/// it and the project's own changes still run.
+#[test]
+fn a_carried_import_that_returns_early_does_not_stop_what_follows() {
+    let mut project: ModProject = serde_json::from_value(json!({
+        "name": "Test project",
+        "gameName": "Balanced Annihilation V15.9.8",
+        "edits": { "overrides": { "armcom": { "health": 5000 } } },
+    }))
+    .expect("parse");
+    project.read_only_lua = [
+        "local first = ...\nif UnitDefs.armcom then return end",
+        "return { armcom = {} }",
+        "UnitDefs.armpw.health = first == nil and 7 or 0 -- done",
+    ]
+    .iter()
+    .map(|lua| ReadOnlyLuaBlock {
+        title: "Imported".to_string(),
+        lua: lua.to_string(),
+        note: "Decoded as a program, not data.".to_string(),
+        form: Some("block".to_string()),
+    })
+    .collect();
+    let compiled = compile(&project);
+    let post = compiled
+        .files
+        .iter()
+        .find(|f| f.path == "gamedata/unitdefs_post.lua")
+        .expect("a post file")
+        .contents
+        .clone();
+    for (what, lua) in [
+        ("post file", post),
+        ("tweakdefs", compiled.tweakdefs.clone().expect("tweakdefs")),
+        ("numbered slots", numbered_slot_lua(&compiled.chunks)),
+    ] {
+        let root = tempfile::tempdir().expect("tempdir");
+        let vm = SpringLua::new(root.path()).expect("vm");
+        let source = format!(
+            "(function()\nUnitDefs = {{ armcom = {{ health = 100 }}, armpw = {{ health = 1 }} }}\n(function()\n{lua}\nend)()\nreturn UnitDefs\nend)()"
+        );
+        let out = vm
+            .eval_expr_value(&source, "generated.lua")
+            .unwrap_or_else(|e| panic!("{what}: {e}\n\n{source}"));
+        assert_eq!(out["armcom"]["health"], json!(5000), "{what}");
+        assert_eq!(out["armpw"]["health"], json!(7), "{what}");
+    }
+}

@@ -1055,7 +1055,7 @@
     "chunks": [
       {
         "form": "block",
-        "lua": "do for _, d in pairs(UnitDefs) do d.health = d.health * 2 end end",
+        "lua": "do\n(function(...)\ndo for _, d in pairs(UnitDefs) do d.health = d.health * 2 end end\nend)()\nend",
         "reason": "Carried from a decoded import as it stands. Coilbox never runs it, and cannot edit it either, so it is written out the way it arrived.",
         "title": "tweakdefs",
         "unit": null
@@ -1072,7 +1072,7 @@
     "pack": {
       "oversized": [],
       "tweakdefs": [
-        "!bset tweakdefs ZG8gZm9yIF8sIGQgaW4gcGFpcnMoVW5pdERlZnMpIGRvIGQuaGVhbHRoID0gZC5oZWFsdGggKiAyIGVuZCBlbmQgZG8gbG9jYWwgb2ZmID0geyBbImFybWZhdiJdID0gdHJ1ZSwgfSBmb3IgXywgZGVmIGluIHBhaXJzKFVuaXREZWZzKSBkbyBmb3Iga2V5LCBsaXN0IGluIHBhaXJzKGRlZikgZG8gaWYgc3RyaW5nLmxvd2VyKGtleSkgPT0gImJ1aWxkb3B0aW9ucyIgYW5kIHR5cGUobGlzdCkgPT0gInRhYmxlIiB0aGVuIGxvY2FsIGtleXMgPSB7fSBmb3IgaSBpbiBwYWlycyhsaXN0KSBkbyBpZiB0eXBlKGkpID09ICJudW1iZXIiIHRoZW4ga2V5c1sja2V5cyArIDFdID0gaSBlbmQgZW5kIHRhYmxlLnNvcnQoa2V5cykgbG9jYWwga2VwdCA9IHt9IGZvciBfLCBpIGluIGlwYWlycyhrZXlzKSBkbyBpZiBub3Qgb2ZmW3N0cmluZy5sb3dlcih0b3N0cmluZyhsaXN0W2ldKSldIHRoZW4ga2VwdFsja2VwdCArIDFdID0gbGlzdFtpXSBlbmQgZW5kIGRlZltrZXldID0ga2VwdCBlbmQgZW5kIGVuZCBlbmQ"
+        "!bset tweakdefs ZG8gKGZ1bmN0aW9uKC4uLikgZG8gZm9yIF8sIGQgaW4gcGFpcnMoVW5pdERlZnMpIGRvIGQuaGVhbHRoID0gZC5oZWFsdGggKiAyIGVuZCBlbmQgZW5kKSgpIGVuZCBkbyBsb2NhbCBvZmYgPSB7IFsiYXJtZmF2Il0gPSB0cnVlLCB9IGZvciBfLCBkZWYgaW4gcGFpcnMoVW5pdERlZnMpIGRvIGZvciBrZXksIGxpc3QgaW4gcGFpcnMoZGVmKSBkbyBpZiBzdHJpbmcubG93ZXIoa2V5KSA9PSAiYnVpbGRvcHRpb25zIiBhbmQgdHlwZShsaXN0KSA9PSAidGFibGUiIHRoZW4gbG9jYWwga2V5cyA9IHt9IGZvciBpIGluIHBhaXJzKGxpc3QpIGRvIGlmIHR5cGUoaSkgPT0gIm51bWJlciIgdGhlbiBrZXlzWyNrZXlzICsgMV0gPSBpIGVuZCBlbmQgdGFibGUuc29ydChrZXlzKSBsb2NhbCBrZXB0ID0ge30gZm9yIF8sIGkgaW4gaXBhaXJzKGtleXMpIGRvIGlmIG5vdCBvZmZbc3RyaW5nLmxvd2VyKHRvc3RyaW5nKGxpc3RbaV0pKV0gdGhlbiBrZXB0WyNrZXB0ICsgMV0gPSBsaXN0W2ldIGVuZCBlbmQgZGVmW2tleV0gPSBrZXB0IGVuZCBlbmQgZW5kIGVuZA"
       ],
       "unplaced": []
     },
