@@ -596,6 +596,59 @@ fn find_includes_skips_comments_follows_parents_and_stops_on_a_cycle() {
     );
 }
 
+/// Shaped like Beyond All Reason, which has an older header of the same name in
+/// `scripts/units/`.
+#[test]
+fn an_include_in_the_folder_above_is_not_taken_from_the_script_s_own_folder() {
+    let script = "piece base;\n#include \"../smoke.h\"\nCreate() { sleep WAIT; }\n";
+    let files = HashMap::from([
+        (
+            "scripts/smoke.h".to_string(),
+            "#define WAIT 111\n".to_string(),
+        ),
+        (
+            "scripts/units/smoke.h".to_string(),
+            "#define WAIT 222\n".to_string(),
+        ),
+    ]);
+    let found = coilbox_bos2lua::find_includes(script, "scripts/units/tank.bos", |candidate| {
+        files
+            .get(candidate)
+            .map(|text| (candidate.to_string(), text.clone()))
+    });
+    let paths: Vec<_> = found.iter().map(|f| f.path.as_str()).collect();
+    assert_eq!(paths, ["scripts/smoke.h"]);
+
+    let lua = convert(
+        script,
+        &Options {
+            name: "scripts/units/tank.bos",
+            includes: &files,
+            pieces: None,
+            linear_scale: MODERN_LINEAR,
+            precedence: Precedence::Modern,
+            prune: false,
+        },
+    )
+    .unwrap()
+    .lua;
+    assert!(lua.contains("111") && !lua.contains("222"), "{lua}");
+}
+
+#[test]
+fn an_include_that_climbs_past_the_top_stays_inside_the_game_s_files() {
+    let mut asked = Vec::new();
+    coilbox_bos2lua::find_includes(
+        "#include \"../../../secret.h\"\n",
+        "scripts/units/tank.bos",
+        |candidate| {
+            asked.push(candidate.to_string());
+            None
+        },
+    );
+    assert_eq!(asked, ["secret.h", "secret.h", "scripts/secret.h"]);
+}
+
 /// Shaped like Balanced Annihilation's `corack.bos`, which answers
 /// `QueryNanoPiece` with a number that swaps between 0 and 1. Those are the
 /// first two pieces the script declares, which the model holds in another
