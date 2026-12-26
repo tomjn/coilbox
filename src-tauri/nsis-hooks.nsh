@@ -65,6 +65,9 @@
   RMDir /r "$INSTDIR\.coilbox\resources\skeleton-widget"
   Rename "$INSTDIR\skeleton-widget" "$INSTDIR\.coilbox\resources\skeleton-widget"
 
+  RMDir /r "$INSTDIR\.coilbox\resources\xray-widget"
+  Rename "$INSTDIR\xray-widget" "$INSTDIR\.coilbox\resources\xray-widget"
+
   RMDir /r "$INSTDIR\.coilbox\resources\save-widget"
   Rename "$INSTDIR\save-widget" "$INSTDIR\.coilbox\resources\save-widget"
 
