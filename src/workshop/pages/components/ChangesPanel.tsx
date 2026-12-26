@@ -127,14 +127,16 @@ export function ChangesPanel({
     0,
   );
 
+  // The picked faction stays among them once its last change is gone, so there
+  // is always a way to clear the filter (issue #7129).
   const factions = useMemo(() => {
-    const seen = new Set<string>();
+    const seen = new Set<string>(faction ? [faction] : []);
     for (const u of unitLedgers) {
       const f = factionOf(u.unit);
       if (f) seen.add(f);
     }
     return [...seen].sort((a, b) => a.localeCompare(b));
-  }, [unitLedgers, factionOf]);
+  }, [unitLedgers, factionOf, faction]);
 
   const needle = query.trim();
   const parsedQuery = useMemo(() => parseUnitQuery(needle), [needle]);
@@ -211,7 +213,7 @@ export function ChangesPanel({
           aria-label={t`Search changed units`}
           className="h-8 max-w-xs text-xs"
         />
-        {factions.length > 1 && (
+        {(factions.length > 1 || faction) && (
           <OptionSelect
             size="sm"
             ariaLabel={t`Filter changes by faction`}

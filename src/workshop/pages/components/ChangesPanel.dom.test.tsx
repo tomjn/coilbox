@@ -13,6 +13,33 @@ import { EMPTY_EDITS } from "../../project";
 import { setRelativeEdit } from "../../relativeEdits";
 import { ChangesPanel } from "./ChangesPanel";
 
+// The real one is a Radix `Select`, which `fireEvent.change` cannot act on.
+vi.mock("@/components/OptionSelect", () => ({
+  OptionSelect: ({
+    value,
+    onValueChange,
+    options,
+    ariaLabel,
+  }: {
+    value: string;
+    onValueChange: (value: string) => void;
+    options: { value: string; label: string }[];
+    ariaLabel?: string;
+  }) => (
+    <select
+      aria-label={ariaLabel}
+      value={value}
+      onChange={(e) => onValueChange(e.target.value)}
+    >
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
+
 afterEach(cleanup);
 
 const gameUnits = { armpw: { health: 20, speed: 2 } };
@@ -176,5 +203,62 @@ describe("searching by a number worked out from a unit's weapons", () => {
       "dps > 100",
     );
     expect(screen.getByText("Unit armpw")).toBeTruthy();
+  });
+});
+
+/** Issue #7129. */
+describe("the faction filter", () => {
+  const units = { armpw: {}, corak: {} };
+  const page = (changed: (keyof typeof units)[]) => (
+    <MemoryRouter>
+      <ChangesPanel
+        projectId="p1"
+        ledger={{
+          units: changed.map((unit) => ({
+            unit,
+            changes: [
+              {
+                description: "health",
+                fieldPath: "health",
+                files: [],
+                tweakSlot: null,
+                tweakMiss: null,
+                uncompiledReason: null,
+              },
+            ],
+          })),
+          notes: [],
+        }}
+        loading={false}
+        error={null}
+        gameUnits={units}
+        units={units}
+        clones={{}}
+        overrides={{}}
+        nameOf={(key) => `Unit ${key}`}
+        picOf={() => undefined}
+        picsPending={false}
+        factionOf={(key) => (key.startsWith("arm") ? "Arm" : "Core")}
+        weaponDefs={{}}
+        library={{}}
+        equipped={{}}
+        onRevertField={() => {}}
+      />
+    </MemoryRouter>
+  );
+  const filter = () =>
+    screen.queryByLabelText<HTMLSelectElement>("Filter changes by faction");
+
+  it("stays while it is in use, though its faction's last change is gone", () => {
+    const view = render(page(["armpw", "corak"]));
+    fireEvent.change(filter() as Element, { target: { value: "Arm" } });
+    view.rerender(page(["corak"]));
+    expect(screen.queryByText("Unit corak")).toBeNull();
+    expect(filter()?.value).toBe("Arm");
+
+    fireEvent.change(filter() as Element, { target: { value: "" } });
+    expect(screen.getByText("Unit corak")).toBeTruthy();
+    // One faction is nothing to choose between.
+    expect(filter()).toBeNull();
   });
 });
