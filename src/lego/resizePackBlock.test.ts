@@ -1,5 +1,7 @@
+import { i18n } from "@lingui/core";
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
+import { messages as de } from "@/locales/de/messages.po";
 
 import { type LegoPiece, type LegoProject, newProject } from "./model";
 import type { LegoPartInfo, LoadedPack } from "./pack";
@@ -362,6 +364,12 @@ describe("resizeReadout", () => {
     expect(resizeReadout(choices, 0.2, 0.25)).toBe(
       "No shorter part in the pack. Shortest is 1 elmos, 4 units",
     );
+  });
+
+  it("writes its numbers in the app language", () => {
+    i18n.loadAndActivate({ locale: "de", messages: de });
+    onTestFinished(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+    expect(resizeReadout(choices, 2, 0.8)).toBe("2 Elmos, 2,5 Rastereinheiten");
   });
 
   it("says when no other size exists", () => {
