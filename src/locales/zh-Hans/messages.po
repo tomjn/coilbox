@@ -6157,6 +6157,10 @@ msgstr "其中有此时间段内的 {orders} 个命令，来自玩家自己的�
 msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart}，{eventsPart}。"
 
+#: src/lego/actions.ts
+msgid "{other} already defines the function {name}."
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{otherArrangement, plural, one {# match of another arrangement is not in it.} other {# matches of another arrangement are not in it.}}"

@@ -6157,6 +6157,10 @@ msgstr "Rozkazy w tym przedziale na tej warstwie: {orders}, z zaznaczenia gracza
 msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart} i {eventsPart}."
 
+#: src/lego/actions.ts
+msgid "{other} already defines the function {name}."
+msgstr ""
+
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{otherArrangement, plural, one {# match of another arrangement is not in it.} other {# matches of another arrangement are not in it.}}"
