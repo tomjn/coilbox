@@ -228,10 +228,7 @@ for name in aimed other watcher; do
     echo "  fail the gadget handler removed a coilbox gadget"
     failed=$((failed + 1))
   fi
-  # A game whose handler removes nothing leaves the error to the engine, which
-  # names the file it came from.
-  if grep -qi 'RunCallInTraceback.*gadgets/[a-z_]*coilbox_' "$log"; then
-    echo "  fail a coilbox gadget raised an error"
+  if gadget_raised_error "$log"; then
     failed=$((failed + 1))
   fi
 

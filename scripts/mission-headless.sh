@@ -287,6 +287,9 @@ run_mission() { # a fixture mission id, or "gate" for a game with no mission
     echo "  fail the gadget handler removed a coilbox gadget"
     failed=$((failed + 1))
   fi
+  if gadget_raised_error "$log"; then
+    failed=$((failed + 1))
+  fi
   # The same for the widget half. A widget that raises in a callin is thrown out
   # by the widget handler, which says so and carries on.
   if grep -q 'Removed widget: *Coilbox' "$log"; then

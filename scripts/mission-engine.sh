@@ -1,4 +1,5 @@
-# Resolve the headless engine and its base content for a mission harness.
+# Resolve the headless engine and its base content for a mission harness, and
+# read an engine log for what every harness fails on.
 #
 # Sourced, not run, with DATA_DIR already set. Sets ENGINE to a spring-headless
 # binary and BASE_CONTENT to a base/ directory to link into the scratch data
@@ -40,3 +41,12 @@ if [ ! -d "$BASE_CONTENT" ]; then
   echo "no base content: neither $(dirname "$ENGINE")/base nor $DATA_DIR/base exists" >&2
   exit 2
 fi
+
+# Whether a coilbox gadget raised an error, said out loud if it did. Splinter
+# Faction and Balanced Annihilation ship with SAFEWRAP = 0, so their gadget
+# handlers never write "Removed gadget". The error goes to the engine, which
+# names the file it came from.
+gadget_raised_error() { # engine log
+  grep -qi 'RunCallInTraceback.*gadgets/[a-z_]*coilbox_' "$1" || return 1
+  echo "  fail a coilbox gadget raised an error"
+}

@@ -266,6 +266,9 @@ if grep -q 'Removed gadget: *Coilbox' "$LOG"; then
   echo "  fail the gadget handler removed a coilbox gadget"
   failed=$((failed + 1))
 fi
+if gadget_raised_error "$LOG"; then
+  failed=$((failed + 1))
+fi
 if [ "$(grep -c 'HARNESS done' "$LOG" || true)" -eq 0 ]; then
   echo "  fail the probe never reached the end of its plan"
   failed=$((failed + 1))
