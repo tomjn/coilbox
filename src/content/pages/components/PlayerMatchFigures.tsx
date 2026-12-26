@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { OptionSelect } from "@/components/OptionSelect";
+import { lowerMidSentence } from "@/i18n/midSentence";
 import { formatDate } from "@/lib/format";
 import type { Metric, MetricRatio, StatRecord } from "../../bindings";
 import { formatRate } from "../../matchStats";
@@ -217,9 +218,9 @@ export function PlayerMatchFigures({
     [ratios, metrics],
   );
   const labelOf = (key: string) =>
-    labelOfMetric(
-      metrics.find((m) => m.key === key) ?? { key, label: "" },
-    ).toLowerCase();
+    lowerMidSentence(
+      labelOfMetric(metrics.find((m) => m.key === key) ?? { key, label: "" }),
+    );
   const data = useMemo(
     () =>
       playerRateGames(
@@ -252,7 +253,7 @@ export function PlayerMatchFigures({
       : labelOfMetric(trendMetric);
   const describeTrend = (value: number) =>
     trendIsRatio
-      ? `${formatRate(value)} ${trendName.toLowerCase()}`
+      ? `${formatRate(value)} ${lowerMidSentence(trendName)}`
       : t`${formatRate(value)} per minute`;
   const points = useMemo(
     () => (trendMetric ? trendSeries(data.list, trendMetric.key) : []),

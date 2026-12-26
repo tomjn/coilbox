@@ -4,6 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { ImageIcon, Milestone, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { lowerMidSentence } from "@/i18n/midSentence";
 import { describeError } from "@/i18n/uiError";
 import { useReduceMotion } from "../../../general/display";
 import { IMAGE_EXTS, mediaKind, VIDEO_EXTS } from "../../../lib/assetUrl";
@@ -174,7 +175,7 @@ export function CampaignImageField({
   const { t } = useLingui();
   const [error, setError] = useState<string | null>(null);
 
-  const labelLower = label.toLowerCase();
+  const labelLower = lowerMidSentence(label);
 
   const pick = async () => {
     setError(null);

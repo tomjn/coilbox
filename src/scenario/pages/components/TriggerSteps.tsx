@@ -34,6 +34,7 @@ import { OptionSelect } from "@/components/OptionSelect";
 import { Switch } from "@/components/ui/switch";
 import type { UnitDatasetEntry } from "@/content/bindings";
 import { UnitPickerButton } from "@/content/pages/components/UnitPicker";
+import { lowerMidSentence } from "@/i18n/midSentence";
 import { useFieldText } from "@/lib/useFieldText";
 import type { ExtensionTypes } from "../../extensions";
 import {
@@ -251,7 +252,8 @@ export function StepRow({
             className="flex items-center gap-1 text-[11px] text-amber-300"
             title={t`The runtime that would play this scenario does not implement this type, so the mission is refused at launch until the game's runtime catches up or the step goes.`}
           >
-            <TriangleAlert className="size-3.5" /> {unsupported.toLowerCase()}
+            <TriangleAlert className="size-3.5" />{" "}
+            {lowerMidSentence(unsupported)}
           </span>
         )}
         {onMove && (
