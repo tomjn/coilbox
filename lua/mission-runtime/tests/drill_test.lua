@@ -273,6 +273,52 @@ check("and fires on the next polled beat, with no new report to wake it",
 	state.triggers:isEnabled("selected") == false)
 
 --------------------------------------------------------------------------------
+-- Games that give orders their own way (issue #7178).
+--------------------------------------------------------------------------------
+
+--- A mission with one lesson: give a move order.
+local function moveLesson()
+	local engine, published = playing(compiled({
+		teams = { player = { team = 0 }, enemy = { team = 1 } },
+		objectives = { { id = "move", kind = "primary", text = "move", hidden = false } },
+		triggers = { {
+			id = "move",
+			enabled = true,
+			["repeat"] = false,
+			conditions = { op = "all", conditions = { { type = "command_given", params = { command = "move" } } } },
+			actions = { { type = "complete_objective", params = { objective = "move" } } },
+		} },
+	}))
+	playTo(engine, 1, 20)
+	return engine, engine.spawn("armpw", 0), published.objectives.get
+end
+
+local lesson, unit, done = moveLesson()
+lesson.cmdDescs[unit] = { { id = 39812, name = "Move", action = "rawmove" } }
+lesson.command(unit, 39812, 0)
+check("the game's own move order answers a lesson that waits for a move",
+	done("move") == "complete", done("move"))
+
+--- An order on a game whose gadget handler passes the player to AllowCommand and
+-- not to UnitCommand. The engine asks the first right before it calls the second.
+local function shortHanded(engine, unitID, cmdID, playerID)
+	engine.env:AllowCommand(unitID, 1, 0, cmdID, {}, {}, 0, playerID)
+	engine.env:UnitCommand(unitID, 1, 0, cmdID, {}, {}, 0)
+end
+
+lesson, unit, done = moveLesson()
+shortHanded(lesson, unit, CMD.MOVE, -1)
+check("an order synced Lua gave is still not the player's on such a game",
+	done("move") == "active", done("move"))
+shortHanded(lesson, unit, CMD.MOVE, 0)
+check("and the player's is", done("move") == "complete", done("move"))
+
+lesson, unit, done = moveLesson()
+lesson.env:UnitCommand(unit, 1, 0, CMD.MOVE, {}, {}, 0)
+check("an order nobody can be named for answers nothing", done("move") == "active", done("move"))
+check("and the mission says so", support.logged(lesson, "does not say who gave an order"))
+
+--------------------------------------------------------------------------------
 -- A mission that asks neither question pays for neither.
 --------------------------------------------------------------------------------
 

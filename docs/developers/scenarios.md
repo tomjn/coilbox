@@ -384,7 +384,7 @@ If the game has no LuaUI, or the player has switched the mission widget off, the
 
 ## Restrictions
 
-**Building** is either anything the game allows, only a list of units, or everything but a list. **Commands withheld** is a list of engine command names the mission takes away, named the way the engine names them, so self destruct is `selfd`.
+**Building** is either anything the game allows, only a list of units, or everything but a list. **Commands withheld** is a list of engine command names the mission takes away, named the way the engine names them, so self destruct is `selfd`. Withholding `move` also takes away a game's own move order, the one a right click gives in Zero-K and in newer Balanced Annihilation builds. If the game's gadget handler does not tell gadgets who gave an order, the runtime cannot tell the player's orders from the mission's. A withheld command is then refused to both, and the log says so.
 
 **A restriction binds every team the scenario declares, not the player.** The format names no team, so binding the player alone would be a rule you never wrote, and it would leave you no way to restrict an enemy at all. `unlock_unit` is the other end of it: to make a rule that applies to the player only, write the restriction and then unlock the unit for everyone else.
 
