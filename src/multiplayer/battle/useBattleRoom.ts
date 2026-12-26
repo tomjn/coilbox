@@ -105,6 +105,7 @@ import { battleRequirements } from "./contentBlock";
 import { type EngineMatch, engineMatch } from "./engineMatch";
 import {
   type HostSteps,
+  type HostStepsIo,
   type HostStepsResult,
   runHostSteps,
 } from "./hostSteps";
@@ -114,7 +115,11 @@ import { type DeliveryProgress, optionTagSlots } from "./tweakDelivery";
 import { useCompatBattle } from "./useCompatBattle";
 import { useEngineVersionCheck } from "./useEngineVersionCheck";
 import { useStartBoxOverride } from "./useStartBoxOverride";
-import { type TweakDelivery, useTweakDelivery } from "./useTweakDelivery";
+import {
+  type DeliveryOrigin,
+  type TweakDelivery,
+  useTweakDelivery,
+} from "./useTweakDelivery";
 
 /** Format a rejected command for the action-error banner (matches useBattleLaunch). */
 const mpErr = (e: unknown) => describeError(e);
@@ -197,7 +202,14 @@ export interface BattleRoomView {
    */
   applyOptionTags: (
     tags: Record<string, string>,
+    origin: DeliveryOrigin,
   ) => Promise<DeliveryProgress | null>;
+  /** The same in two steps, for a preset whose map goes out first: the options
+   *  count as asked for now, and the function returned sends them. */
+  prepareOptionTags: (
+    tags: Record<string, string>,
+    origin: DeliveryOrigin,
+  ) => () => Promise<DeliveryProgress | null>;
   /** Whether a bot runs this room, so the preset's map and team shape go out
    *  as commands and are checked against what the bot says. */
   autohost: boolean;
@@ -1173,10 +1185,16 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
     [activeKey, battle, setErr, clearErr],
   );
 
+  const {
+    commandSent: noteCommandSent,
+    edited: noteEdit,
+    inTurn: takeTurn,
+  } = presetDelivery;
   const autohostSend = useCallback(
     async (command: string) => {
       const trimmed = command.trim();
       if (!activeKey || !trimmed) return;
+      noteCommandSent();
       // Was an un-caught await (a failed `!start`/`!map` became an unhandled
       // rejection in the caller). Report it and resolve instead.
       await mpSayBattle({ serverKey: activeKey, message: trimmed }).then(
@@ -1184,7 +1202,7 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
         setErr,
       );
     },
-    [activeKey, clearErr, setErr],
+    [activeKey, clearErr, setErr, noteCommandSent],
   );
 
   // Ask the autohost to set a player's resource bonus/handicap (issue #346).
@@ -1252,10 +1270,11 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
           tags: { [tagKey]: value },
         }).then(clearErr, setErr);
       } else {
+        noteEdit(tagKey, value);
         autohostSend(`!bSet ${spadsName} ${value}`);
       }
     },
-    [activeKey, isFounder, autohostSend, setErr, clearErr],
+    [activeKey, isFounder, autohostSend, noteEdit, setErr, clearErr],
   );
 
   // Many option edits at once, for a reset. The founder withdraws the tags, which
@@ -1288,50 +1307,57 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
   // preset omits, so a load reflects exactly the saved options (same diff shape as
   // `setRestrictions`). Autohost battle: `!bSet` each value (removal isn't possible
   // there — an omitted option simply keeps its current value).
-  const applyOptionTags = useCallback(
-    async (tags: Record<string, string>): Promise<DeliveryProgress | null> => {
+  const writeOptionTags = useCallback(
+    async (tags: Record<string, string>): Promise<null> => {
       if (!activeKey || !battle) return null;
-      if (isFounder) {
-        // Before the removal below as well, which would otherwise strip the room
-        // of options the refused write was meant to replace.
-        const refusal = optionTagsRefusal(tags);
-        if (refusal) {
-          setErr(refusal);
-          return null;
-        }
-        const writes: Promise<unknown>[] = [];
-        if (Object.keys(tags).length > 0) {
-          writes.push(
-            mpSetScriptTags({ serverKey: activeKey, tags }).then(
-              clearErr,
-              setErr,
-            ),
-          );
-        }
-        const current = battleOptionTags(battle.scriptTags);
-        const wanted = new Set(Object.keys(tags).map((k) => k.toLowerCase()));
-        const remove = Object.keys(current).filter(
-          (k) => !wanted.has(k.toLowerCase()),
-        );
-        if (remove.length > 0) {
-          writes.push(
-            mpRemoveScriptTags({ serverKey: activeKey, tags: remove }).then(
-              clearErr,
-              setErr,
-            ),
-          );
-        }
-        await Promise.all(writes);
+      // Before the removal below as well, which would otherwise strip the room
+      // of options the refused write was meant to replace.
+      const refusal = optionTagsRefusal(tags);
+      if (refusal) {
+        setErr(refusal);
         return null;
-      } else {
-        // Firing every `!bSet` at once trips SPADS' flood ban after the third
-        // one, leaving the room holding part of a preset (issue #2761). Route
-        // through the same paced, confirmed run #1279 built for tweak slots
-        // instead of a second copy of that mistake.
-        return presetDelivery.start(optionTagSlots(tags), "preset");
       }
+      const writes: Promise<unknown>[] = [];
+      if (Object.keys(tags).length > 0) {
+        writes.push(
+          mpSetScriptTags({ serverKey: activeKey, tags }).then(
+            clearErr,
+            setErr,
+          ),
+        );
+      }
+      const current = battleOptionTags(battle.scriptTags);
+      const wanted = new Set(Object.keys(tags).map((k) => k.toLowerCase()));
+      const remove = Object.keys(current).filter(
+        (k) => !wanted.has(k.toLowerCase()),
+      );
+      if (remove.length > 0) {
+        writes.push(
+          mpRemoveScriptTags({ serverKey: activeKey, tags: remove }).then(
+            clearErr,
+            setErr,
+          ),
+        );
+      }
+      await Promise.all(writes);
+      return null;
     },
-    [activeKey, battle, isFounder, clearErr, setErr, presetDelivery.start],
+    [activeKey, battle, clearErr, setErr],
+  );
+  // Firing every `!bSet` at once trips SPADS' flood ban after the third one,
+  // leaving the room holding part of a preset (issue #2761), so an autohost gets
+  // the same paced, confirmed run #1279 built for tweak slots.
+  const prepareOptionTags = useCallback(
+    (tags: Record<string, string>, origin: DeliveryOrigin) =>
+      isFounder
+        ? () => writeOptionTags(tags)
+        : presetDelivery.prepare(optionTagSlots(tags), origin),
+    [isFounder, writeOptionTags, presetDelivery.prepare],
+  );
+  const applyOptionTags = useCallback(
+    (tags: Record<string, string>, origin: DeliveryOrigin) =>
+      prepareOptionTags(tags, origin)(),
+    [prepareOptionTags],
   );
 
   // The autohost steps of a preset: the map and the room's team shape. Reads go
@@ -1349,11 +1375,12 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
   }, []);
   const runHostStepsOnRoom = useCallback(
     async (steps: HostSteps): Promise<HostStepsResult> => {
-      if (!autohost || !activeKey) return { failures: [], left: false };
+      if (!autohost || !activeKey || Object.keys(steps).length === 0)
+        return { failures: [], left: false };
       // `mp_say_battle` sends to whichever battle the connection is in, so a
       // command sent after the player moves on would land in the new one.
       const battleIdAtStart = roomRef.current.battle?.id;
-      return runHostSteps(steps, {
+      const io: HostStepsIo = {
         here: () =>
           mountedRef.current &&
           battleIdAtStart !== undefined &&
@@ -1371,9 +1398,11 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
         currentMap: () => roomRef.current.battle?.map,
         sleep: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
         now: () => Date.now(),
-      });
+      };
+      // Not while a set of options is going out, which would be two at once.
+      return takeTurn(() => runHostSteps(steps, io));
     },
-    [autohost, activeKey, autohostSend],
+    [autohost, activeKey, autohostSend, takeTurn],
   );
 
   // Clear a room's map options when its map changes, because their keys are
@@ -1532,6 +1561,7 @@ export function useBattleRoom(serverKey: string | null): BattleRoomView {
     sendOption,
     sendOptions,
     applyOptionTags,
+    prepareOptionTags,
     autohost,
     runHostSteps: runHostStepsOnRoom,
     presetDelivery,

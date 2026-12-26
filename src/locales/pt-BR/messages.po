@@ -36702,6 +36702,10 @@ msgstr "Nova unidade"
 msgid "New variable"
 msgstr "Nova variável"
 
+#: src/multiplayer/battle/tweakDelivery.ts
+msgid "Newer changes replaced all of these."
+msgstr ""
+
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
 msgid "Newer engine available: {newerEngine}"
@@ -46676,6 +46680,10 @@ msgstr "substituído por {replacement}"
 #, fuzzy
 msgid "replaced by {replacement} in {version}"
 msgstr "substituído por {replacement} na {version}"
+
+#: src/multiplayer/battle/DeliveryProgressPanel.tsx
+msgid "replaced by a newer change"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy

@@ -165,7 +165,7 @@ export async function applyRoomSteps({
   schemas,
   mapName,
   runHostSteps,
-  applyOptionTags,
+  prepareOptionTags,
   afterOptions,
 }: {
   hostSteps: HostSteps;
@@ -176,17 +176,22 @@ export async function applyRoomSteps({
   };
   mapName: string;
   runHostSteps: (steps: HostSteps) => Promise<HostStepsResult>;
-  applyOptionTags: (
+  /** Takes the options' place in what the room is sending, and returns what
+   *  sends them. */
+  prepareOptionTags: (
     tags: Record<string, string>,
-  ) => Promise<DeliveryProgress | null>;
+  ) => () => Promise<DeliveryProgress | null>;
   afterOptions: () => void;
 }): Promise<NotTaken[]> {
   const { kept, notTaken: undeclared } = dropUndeclared(tags, schemas);
+  // Before the map, which can take a vote, so anything the player changes in the
+  // meantime counts as newer than the preset.
+  const sendOptions = prepareOptionTags(kept);
   const { failures: hostFailures, left } = await runHostSteps(hostSteps);
   // Leaving the room ends the apply. The options and boxes are for the room the
   // player was in, and the run would start them in whichever one they are in now.
   if (left) return hostStepNotTaken(hostFailures, mapName);
-  const delivery = await applyOptionTags(kept);
+  const delivery = await sendOptions();
   afterOptions();
   return [
     ...hostStepNotTaken(hostFailures, mapName),

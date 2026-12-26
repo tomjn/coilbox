@@ -202,11 +202,10 @@ export function BattleOptionsDrawer({
               </p>
             )}
 
-            {/* A preset load shares the delivery, and is not ours to report. */}
-            {delivery?.origin === "reset" && delivery.progress && (
+            {delivery?.progress.reset && (
               <div className="border-b border-border/60 px-5 py-3">
                 <DeliveryProgressPanel
-                  progress={delivery.progress}
+                  progress={delivery.progress.reset}
                   retryHint={t`Reset again to send the ones that did not land. Options already at their default are skipped.`}
                 />
               </div>

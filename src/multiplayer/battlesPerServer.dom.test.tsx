@@ -28,6 +28,8 @@ const wire = vi.hoisted(() => ({
   launches: [] as { relayed: boolean }[],
   tagsSet: [] as Record<string, string>[],
   tagsRemoved: [] as string[][],
+  /** What the player said in battle chat, which is how an autohost is asked. */
+  said: [] as string[],
   gameOptions: [] as { key: string; type: string; default?: string }[],
   /** Battles a Zero-K connection was asked where the match is, as key and id. */
   askedForMatch: [] as { serverKey: string; battleId: number }[],
@@ -98,6 +100,10 @@ vi.mock("./bindings", () => ({
   },
   mpSetScriptTags: async ({ tags }: { tags: Record<string, string> }) => {
     wire.tagsSet.push(tags);
+    return { sent: true };
+  },
+  mpSayBattle: async ({ message }: { message: string }) => {
+    wire.said.push(message);
     return { sent: true };
   },
   mpRemoveScriptTags: async ({ tags }: { tags: string[] }) => {
@@ -405,6 +411,43 @@ describe("the options of a battle the player hosts", () => {
     });
     await waitFor(() => expect(room.battle?.map).toBe("Second Map"));
     expect(wire.tagsRemoved).toEqual([["game/mapoptions/fog"]]);
+  });
+});
+
+describe("the options of a battle an autohost runs (issue #7100)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("keeps a reset, an edit by hand and a preset's map in one line", async () => {
+    wire.said.length = 0;
+    const own = battle(7, "Autohost's battle", "Bot");
+    const state = lobbyState("Zeta", [own], 7);
+    wire.states.set(KEY_B, {
+      ...state,
+      users: { ...state.users, Bot: { status: { bot: true } } },
+    });
+    await openRoom(`/battle?server=${encodeURIComponent(KEY_B)}`);
+    expect(room.autohost).toBe(true);
+    vi.useFakeTimers();
+
+    act(() =>
+      room.sendOptions([
+        { tagKey: "game/modoptions/a", spadsName: "a", value: "1" },
+        { tagKey: "game/modoptions/b", spadsName: "b", value: "1" },
+      ]),
+    );
+    await act(async () => {});
+    act(() => {
+      room.sendOption("game/modoptions/b", "b", "7");
+      void room.runHostSteps({ map: "Other Map" });
+    });
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    // The map waits for the reset, which has yet to hear about its first option.
+    expect(wire.said).toEqual(["!bSet a 1", "!bSet b 7"]);
+
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(wire.said).toEqual(["!bSet a 1", "!bSet b 7", "!map Other Map"]);
   });
 });
 
