@@ -226,7 +226,8 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
   /** Built models, keyed by `objectname` and colour, or by colour alone for the
    *  marker. Kept across redraws. */
   const prototypes = new Map<string, BuiltModel>();
-  /** Objects a read came back without, so a redraw does not ask again. */
+  /** Objects a read came back without, so a redraw does not ask again. A read
+   *  that failed says nothing about its objects, so they are not in here. */
   const modelless = new Set<string>();
   const objects = new Map<string, THREE.Object3D>();
   const watchers = new Set<() => void>();
@@ -312,8 +313,16 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
   const looksLike = (one: { def: string; colour: string; at: string }) =>
     `${one.def}|${one.colour}|${one.at}`;
 
+  /** Whether a unit drawn as a box may still have a model: the game names one
+   *  and no read has answered for it. */
+  const unread = (one: Pick<Standing, "def" | "kind">): boolean => {
+    const object = deps.objectName(one.def, one.kind);
+    return !!object && !modelless.has(object);
+  };
+
   /**
-   * Which defs are standing as marker boxes rather than as models.
+   * Which defs are standing as marker boxes because the game has no model for
+   * them.
    *
    * Read off what is drawn rather than counted as a pass builds it, because a
    * pass that rebuilt nothing still has to say what is on the map: an edit to
@@ -323,7 +332,11 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
   const drawnMissing = (): string[] => {
     const out = new Set<string>();
     for (const standing of shown.values()) {
-      if (!standing.drawable && standing.kind !== "feature")
+      if (
+        !standing.drawable &&
+        standing.kind !== "feature" &&
+        !unread(standing)
+      )
         out.add(standing.def);
     }
     return [...out];
@@ -383,7 +396,7 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
     // A model that read but has no pieces draws nothing at all, which is the
     // same problem as a missing one from the map's point of view.
     if (!model?.root) {
-      modelless.add(object);
+      if (models.has(object)) modelless.add(object);
       return { built: markerFor(colour), drawable: false };
     }
     // Merged, because a model on the map is only ever drawn standing still and
@@ -394,6 +407,10 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
     // so a sheet arriving afterwards would reach none of them (#2311). An
     // `.s3o` has nothing to pack and answers immediately.
     const atlas = await prepareTextureAtlas(model);
+    // Batches build together, and another one of this unit in this colour may
+    // have finished during the wait.
+    const meanwhile = prototypes.get(key);
+    if (meanwhile) return { built: meanwhile, drawable: true };
     const built = buildModel(model, colour, { merge: true, atlas });
     prototypes.set(key, built);
     return { built, drawable: true };
@@ -504,6 +521,9 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
       place(one.object, placement);
       shown.set(placement.key, { ...one, at: standingAt(placement) });
       objects.set(placement.key, one.object);
+      // A box whose read failed is asked for again, and stands until there is a
+      // model to put in its place.
+      if (!one.drawable && unread(one)) fresh.push(placement);
     }
 
     // Grouped by unit type and team, so each model is read once and the scene
@@ -552,6 +572,11 @@ export function createUnitsLayer(deps: UnitsLayerDeps): UnitsLayer {
         );
         if (disposed || mine !== generation) return;
         for (const placement of batch) {
+          const box = shown.get(placement.key);
+          if (box) {
+            if (!drawable) continue;
+            leaving.push({ object: box.object, gone: performance.now() });
+          }
           const instance = built.object.clone();
           if (placement.kind === "feature") instance.add(ringFor(built));
           place(instance, placement);
