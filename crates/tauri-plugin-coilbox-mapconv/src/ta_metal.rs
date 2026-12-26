@@ -45,21 +45,25 @@ pub fn shine(
     let Ground::Tiles(tiles) = &map.ground else {
         return Ok(None);
     };
-    let of_metal = pictures(files, true)?;
-    let others = if world.eq_ignore_ascii_case(ta_tiles::METAL) {
-        Some(pictures(files, false)?)
-    } else {
-        None
+    let is_in = |pictures: &HashSet<Vec<u8>>| -> Vec<bool> {
+        let drawn = (0..tiles.count()).map(|n| tiles.tile(n as u16));
+        drawn
+            .map(|tile| tile.is_some_and(|tile| pictures.contains(tile.as_slice())))
+            .collect()
     };
-    let metal: Vec<bool> = (0..tiles.count())
-        .map(|n| {
-            tiles.tile(n as u16).is_some_and(|tile| {
-                let tile = tile.as_slice();
-                let own = |others: &HashSet<Vec<u8>>| !others.contains(tile);
-                of_metal.contains(tile) || others.as_ref().is_some_and(own)
-            })
-        })
-        .collect();
+    let mut metal = if world.eq_ignore_ascii_case(ta_tiles::METAL) {
+        vec![true; tiles.count()]
+    } else {
+        is_in(&pictures(files, true)?)
+    };
+    if !metal.contains(&true) {
+        return Ok(None);
+    }
+    // One picture is in the sections of the metal world and of the green one.
+    let others = is_in(&pictures(files, false)?);
+    for (metal, other) in metal.iter_mut().zip(others) {
+        *metal &= !other;
+    }
     let sea = map.sea_level as f32;
     let shines = |x: usize, z: usize| {
         let (x, z) = (fitted.across.pixel(x), fitted.down.pixel(z));

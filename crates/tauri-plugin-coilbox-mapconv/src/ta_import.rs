@@ -1765,6 +1765,8 @@ pub(crate) mod tests {
     fn only_ground_of_the_metal_world_shines() {
         let dir = temp_dir("shine");
         section(&dir, "sections/Metal/Flats/a.sct", &[10, 20]);
+        // The last is a picture that both worlds have.
+        section(&dir, "sections/Metal/Flats/both.sct", &[40]);
         section(&dir, "sections/Mars/Flats/b.sct", &[30, 40]);
         // The north half is sea. Each column of tiles is ten times its number.
         let map = tnt(64, |_, z| if z < 64 { 0 } else { 200 });
