@@ -198,6 +198,7 @@ function sourceKind(item: QueueItem): "map" | "game" | null {
       return "map";
     case "game":
     case "rapid":
+    case "hubGame":
       return "game";
     case "file":
       if (item.args.destDir.endsWith("/maps")) return "map";
@@ -390,6 +391,10 @@ function buildGames(
       key = rapidTags.get(item.args.tag);
       if (!key) continue;
     } else if (item.kind === "file") key = byFile.get(lc(item.args.filename));
+    else if (item.kind === "hubGame" && item.args.shortname) {
+      const id = resolver.byShortname(item.args.shortname).key;
+      if (records.has(id)) key = id;
+    }
     if (!key) {
       const name = item.kind === "game" ? item.args.gameName : item.label;
       key = keyOfName(name).key;
