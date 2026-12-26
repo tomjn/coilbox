@@ -176,6 +176,8 @@ interface Props {
 /** What is still in the game folder under one name the unit no longer uses. */
 interface Leftover {
   stale: StaleExport;
+  /** True when the folder could not be read, so what is in it is not known. */
+  unread: boolean;
   /** Files still exactly as coilbox wrote them, so it can offer to remove them. */
   ours: string[];
   /** Files under that name that coilbox did not write, or no longer recognises. */
@@ -589,12 +591,17 @@ export function ExportDrawer({
               digests: digestsOf(entry.files),
               dryRun: true,
             });
-            return { stale: entry, ours: seen.ours, kept: seen.kept };
+            return {
+              stale: entry,
+              unread: false,
+              ours: seen.ours,
+              kept: seen.kept,
+            };
           } catch {
             // A folder that has moved, or one this build cannot read. Nothing
-            // to offer and nothing to say, so it drops out of the list rather
-            // than becoming an error the user cannot act on.
-            return { stale: entry, ours: [], kept: [] };
+            // to offer, so it is not shown. The project keeps the name, because
+            // the folder can come back with the files still in it.
+            return { stale: entry, unread: true, ours: [], kept: [] };
           }
         }),
       );
@@ -605,7 +612,11 @@ export function ExportDrawer({
       setLeftovers(left);
       // A name whose files are gone, deleted by hand or by an earlier run, has
       // nothing left to say, so the project stops carrying it.
-      if (left.length < found.length) onStale(left.map((entry) => entry.stale));
+      const remembered = found.filter(
+        (entry) => entry.unread || left.includes(entry),
+      );
+      if (remembered.length < found.length)
+        onStale(remembered.map((entry) => entry.stale));
     })();
     return () => {
       live = false;

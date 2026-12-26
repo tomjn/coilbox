@@ -190,6 +190,7 @@ export function filterGrouped(
   // A variant has the game of the unit it came from (#3240).
   const byId = new Map(
     [
+      ...grouped.rosters.flatMap((roster) => roster.projects),
       ...grouped.own,
       ...grouped.files,
       ...grouped.games.flatMap((game) => game.projects),
