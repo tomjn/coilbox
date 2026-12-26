@@ -77,44 +77,71 @@ fn kind_dir<R: Runtime>(app: &AppHandle<R>, kind: &str) -> Result<PathBuf, Strin
     Ok(lego_dir(app)?.join(folder))
 }
 
+/// Every document in one folder, and the ids of those that could not be read.
+#[derive(Default)]
+struct Listing {
+    items: Vec<Item>,
+    unread: Vec<String>,
+}
+
 /// Read every `*.json` in `dir`, keyed by file stem. A missing directory is not
-/// an error: a fresh install simply has nothing saved yet.
-fn read_json_dir(dir: &Path) -> Vec<Item> {
-    let mut items = Vec::new();
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return items;
+/// an error: a fresh install simply has nothing saved yet. One that is there and
+/// cannot be read is, because an empty answer would say nothing is saved, and
+/// the frontend then clears the textures only those units name (#7029).
+fn read_json_dir(dir: &Path) -> Result<Listing, String> {
+    let could_not = |e: std::io::Error| format!("could not read {}: {e}", dir.display());
+    let mut listing = Listing::default();
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(listing),
+        Err(e) => return Err(could_not(e)),
     };
-    for entry in entries.flatten() {
-        let path = entry.path();
+    for entry in entries {
+        let path = entry.map_err(could_not)?.path();
         if path.extension().and_then(|e| e.to_str()) != Some("json") {
             continue;
         }
         let Some(id) = path.file_stem().and_then(|s| s.to_str()) else {
             continue;
         };
-        if let Ok(json) = std::fs::read_to_string(&path) {
-            items.push(Item {
+        match std::fs::read_to_string(&path) {
+            Ok(json) => listing.items.push(Item {
                 id: id.to_string(),
                 json,
-            });
+            }),
+            // Deleted since the folder was listed.
+            Err(_) if path.symlink_metadata().is_err() => {}
+            Err(_) => listing.unread.push(id.to_string()),
         }
     }
-    items
+    Ok(listing)
 }
 
 /// `lego_list` gives back every saved unit and compound in one call, because
-/// the overview shows both and a second round trip buys nothing.
+/// the overview shows both and a second round trip buys nothing. `unread` names
+/// the files left out because they could not be read, as `projects/<id>.json`.
 #[tauri::command]
 async fn lego_list<R: Runtime>(app: AppHandle<R>) -> CliResult {
-    let projects = match kind_dir(&app, "project") {
-        Ok(dir) => read_json_dir(&dir),
+    let projects = match kind_dir(&app, "project").and_then(|dir| read_json_dir(&dir)) {
+        Ok(listing) => listing,
         Err(e) => return CliResult::err(e),
     };
-    let compounds = match kind_dir(&app, "compound") {
-        Ok(dir) => read_json_dir(&dir),
+    let compounds = match kind_dir(&app, "compound").and_then(|dir| read_json_dir(&dir)) {
+        Ok(listing) => listing,
         Err(e) => return CliResult::err(e),
     };
-    CliResult::ok(json!({ "projects": projects, "compounds": compounds }))
+    let unread: Vec<String> = [
+        ("projects", projects.unread),
+        ("compounds", compounds.unread),
+    ]
+    .into_iter()
+    .flat_map(|(folder, ids)| ids.into_iter().map(move |id| format!("{folder}/{id}.json")))
+    .collect();
+    CliResult::ok(json!({
+        "projects": projects.items,
+        "compounds": compounds.items,
+        "unread": unread,
+    }))
 }
 
 /// `lego_save` writes a document the frontend serialized. The id is checked
@@ -4506,7 +4533,7 @@ mod tests {
         std::fs::write(dir.path().join("one.json"), "{\"a\":1}").expect("write");
         std::fs::write(dir.path().join("notes.txt"), "ignored").expect("write");
 
-        let items = read_json_dir(dir.path());
+        let items = read_json_dir(dir.path()).expect("list").items;
 
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].id, "one");
@@ -4515,7 +4542,33 @@ mod tests {
 
     #[test]
     fn read_json_dir_treats_a_missing_folder_as_empty() {
-        assert!(read_json_dir(Path::new("/definitely/not/here")).is_empty());
+        let listing = read_json_dir(Path::new("/definitely/not/here")).expect("list");
+        assert!(listing.items.is_empty());
+        assert!(listing.unread.is_empty());
+    }
+
+    /// Bytes that are not text, and a folder with a document's name, cannot be
+    /// read whoever runs the test, where a mode of 000 stops nobody running as
+    /// root.
+    #[test]
+    fn read_json_dir_names_the_documents_it_could_not_read() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::fs::write(dir.path().join("good.json"), "{}").expect("write");
+        std::fs::write(dir.path().join("bytes.json"), [0xff, 0xfe]).expect("write");
+        std::fs::create_dir(dir.path().join("folder.json")).expect("mkdir");
+
+        let mut listing = read_json_dir(dir.path()).expect("list");
+        listing.unread.sort();
+        assert_eq!(listing.items.len(), 1);
+        assert_eq!(listing.unread, vec!["bytes", "folder"]);
+    }
+
+    #[test]
+    fn read_json_dir_fails_on_a_folder_that_is_there_and_cannot_be_read() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let not_a_folder = dir.path().join("projects");
+        std::fs::write(&not_a_folder, "").expect("write");
+        assert!(read_json_dir(&not_a_folder).is_err());
     }
 
     #[test]

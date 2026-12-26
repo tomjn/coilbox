@@ -43,6 +43,7 @@ import {
 import { validateProjectName } from "../projectNames";
 import {
   deleteProject,
+  documentBeingSaved,
   saveProject,
   saveThumbnailPng,
   useLegoProjects,
@@ -148,7 +149,8 @@ interface Renaming {
  */
 export default function ProjectsPage() {
   const { t } = useLingui();
-  const { projects, loading, error } = useLegoProjects();
+  const { projects, unread, loading, error } = useLegoProjects();
+  const unreadFiles = unread.map((file) => `lego/${file}`).join(", ");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<Renaming | null>(null);
@@ -313,7 +315,10 @@ export default function ProjectsPage() {
       const error = validateProjectName(projects, current.id, current.draft);
       if (error) return { ...current, error };
       const trimmed = current.draft.trim();
-      const project = projects.find((p) => p.id === current.id);
+      // The listed one is the older version while a save is still running.
+      const project =
+        documentBeingSaved(current.id) ??
+        projects.find((p) => p.id === current.id);
       if (project && trimmed !== project.name) {
         void saveProject({ ...project, name: trimmed });
       }
@@ -554,6 +559,11 @@ export default function ProjectsPage() {
       {error ? (
         <p className="border-b border-border px-6 py-3 text-sm text-muted-foreground">
           <Trans>Could not read your saved models: {error}</Trans>
+        </p>
+      ) : null}
+      {unreadFiles ? (
+        <p className="border-b border-border px-6 py-3 text-sm text-muted-foreground">
+          <Trans>Could not read {unreadFiles}</Trans>
         </p>
       ) : null}
 

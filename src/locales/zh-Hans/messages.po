@@ -20730,6 +20730,10 @@ msgstr "无法读取 {stateGameName}：{stateMessage}"
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "无法从 {gameName} 读取 {unit} 的脚本：{reason}"
 
+#: src/lego/pages/ProjectsPage.tsx
+msgid "Could not read {unreadFiles}"
+msgstr ""
+
 #: src/content/modelFile.ts
 #, fuzzy
 msgid "could not read model {file}: {status}"

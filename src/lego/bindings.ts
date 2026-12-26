@@ -77,10 +77,18 @@ export interface LegoStoredItem {
  */
 export type LegoKind = "project" | "compound";
 
-/** Every saved unit and compound, in one call because the overview shows both. */
+/**
+ * Every saved unit and compound, in one call because the overview shows both.
+ * `unread` names the files that could not be read, as `projects/<id>.json`.
+ * Fails when a folder is there and cannot be read.
+ */
 export const legoList = defineCommand<
   Record<string, never>,
-  { projects: LegoStoredItem[]; compounds: LegoStoredItem[] }
+  {
+    projects: LegoStoredItem[];
+    compounds: LegoStoredItem[];
+    unread: string[];
+  }
 >("coilbox-lego", "lego_list");
 
 /** Write a document the caller serialized. Id charset: `[A-Za-z0-9-]+`. */
