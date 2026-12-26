@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type { UnitsOwner } from "../campaign/units";
 import type { SkirmishAi } from "../content/bindings";
 import type { ReplayProvenance } from "../content/replayUserState";
@@ -41,9 +41,21 @@ export function useConquestBattleRun(
   galaxy: GalaxyDoc,
   state: ConquestState | undefined,
   node: GalaxyNode | undefined,
-  mode: "attack" | "defend",
+  liveMode: "attack" | "defend",
 ) {
   const { saveFor } = useConquestState();
+  // The battle is the attack or defence it was started as. The caller derives
+  // `liveMode` from the conquest as it is now, and an incursion can expire
+  // while the battle is still open, so the mode is taken once per node, when
+  // the battle first appears, and kept for as long as it stays on that node.
+  const frozen = useRef<{
+    nodeId: string | undefined;
+    mode: "attack" | "defend";
+  } | null>(null);
+  if (frozen.current === null || frozen.current.nodeId !== node?.id) {
+    frozen.current = { nodeId: node?.id, mode: liveMode };
+  }
+  const mode = frozen.current.mode;
   const scenario =
     state && node ? scenarioToPlay(state, node, mode) : undefined;
 
