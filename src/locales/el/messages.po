@@ -555,6 +555,12 @@ msgstr "{0, plural, one {{first} και # ακόμη} other {{first} και # α
 msgid "{0, plural, one {{footprintX} by {footprintZ} squares, framed with a square of bleed on each side, so {widthPx} by {heightPx} pixels.} other {{footprintX} by {footprintZ} squares, framed with # squares of bleed on each side, so {widthPx} by {heightPx} pixels.}}"
 msgstr "{0, plural, one {{footprintX} επί {footprintZ} τετράγωνα, με περιθώριο ενός τετραγώνου σε κάθε πλευρά, δηλαδή {widthPx} επί {heightPx} pixel.} other {{footprintX} επί {footprintZ} τετράγωνα, με περιθώριο # τετραγώνων σε κάθε πλευρά, δηλαδή {widthPx} επί {heightPx} pixel.}}"
 
+#. placeholder {0}: unit.footprintZ
+#: src/content/pages/GameUnitPage.tsx
+#, fuzzy
+msgid "{0, plural, one {{footprintX} by # square} other {{footprintX} by # squares}}"
+msgstr "{0, plural, one {{footprintX} επί # τετράγωνο} other {{footprintX} επί # τετράγωνα}}"
+
 #. placeholder {0}: findings.length
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -578,6 +584,12 @@ msgstr "{0, plural, one {Ο πίνακας ζημιάς του {holder} αναφ
 #, fuzzy
 msgid "{0, plural, one {{inPicture} of the {libraryTotal} on this map in your library is in this picture.} other {{inPicture} of the {libraryTotal} on this map in your library are in this picture.}}"
 msgstr "{0, plural, one {{inPicture} από τα {libraryTotal} σε αυτόν τον χάρτη στη βιβλιοθήκη σας βρίσκεται σε αυτή την εικόνα.} other {{inPicture} από τα {libraryTotal} σε αυτόν τον χάρτη στη βιβλιοθήκη σας βρίσκονται σε αυτή την εικόνα.}}"
+
+#. placeholder {0}: rows.length
+#: src/content/pages/components/ReplayEventList.tsx
+#, fuzzy
+msgid "{0, plural, one {{matching} of # entry matches.} other {{matching} of # entries match.}}"
+msgstr "{0, plural, one {{matching} από # καταχώριση ταιριάζει.} other {{matching} από # καταχωρίσεις ταιριάζουν.}}"
 
 #. placeholder {0}: b.positions
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -614,6 +626,12 @@ msgstr "{0, plural, one {Η μονάδα {unitName} το φέρει για το 
 #, fuzzy
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, one {Ο παίκτης {who} δεν έχει τον χάρτη ή το παιχνίδι αυτής της μάχης. Αν ξεκινήσετε τώρα, ο αγώνας θα γίνει χωρίς αυτόν τον παίκτη.} other {Οι παίκτες {who} δεν έχουν τον χάρτη ή το παιχνίδι αυτής της μάχης. Αν ξεκινήσετε τώρα, ο αγώνας θα γίνει χωρίς αυτούς τους παίκτες.}}"
+
+#. placeholder {0}: offers.length
+#: src/deeplink/DeepLinkHandler.tsx
+#, fuzzy
+msgid "{0, plural, one {# archive} other {# archives}}"
+msgstr "{0, plural, one {# αρχειοθήκη} other {# αρχειοθήκες}}"
 
 #. placeholder {0}: c.areas
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -966,6 +984,24 @@ msgstr ""
 msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, one {# επιλογή} other {# επιλογές}}"
 
+#. placeholder {0}: rates.pregame
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order before the game started is left out.} other {# orders before the game started are left out.}}"
+msgstr "{0, plural, one {Παραλείπεται # εντολή που δόθηκε πριν ξεκινήσει το παιχνίδι.} other {Παραλείπονται # εντολές που δόθηκαν πριν ξεκινήσει το παιχνίδι.}}"
+
+#. placeholder {0}: rates.unattributed
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order from players with no team is left out.} other {# orders from players with no team are left out.}}"
+msgstr "{0, plural, one {Παραλείπεται # εντολή από παίκτες χωρίς ομάδα.} other {Παραλείπονται # εντολές από παίκτες χωρίς ομάδα.}}"
+
+#. placeholder {0}: rates.trailing
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order in the last part-period is left out.} other {# orders in the last part-period are left out.}}"
+msgstr "{0, plural, one {Παραλείπεται # εντολή στο τελευταίο ημιτελές διάστημα.} other {Παραλείπονται # εντολές στο τελευταίο ημιτελές διάστημα.}}"
+
 #. placeholder {0}: fit.outOfRange
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -1262,6 +1298,12 @@ msgstr "{0, plural, one {# μονάδα στο μενού κατασκευής �
 #, fuzzy
 msgid "{0, plural, one {# unit made} other {# units made}}"
 msgstr "{0, plural, one {# μονάδα κατασκευάστηκε} other {# μονάδες κατασκευάστηκαν}}"
+
+#. placeholder {0}: usage.unpriced
+#: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
+msgid "{0, plural, one {# unit ordered has no metal cost in its list and adds nothing to the metal.} other {# units ordered have no metal cost in their list and add nothing to the metal.}}"
+msgstr "{0, plural, one {# μονάδα στις εντολές δεν έχει κόστος μετάλλου στη λίστα της και δεν προσθέτει τίποτα στο μέταλλο.} other {# μονάδες στις εντολές δεν έχουν κόστος μετάλλου στη λίστα τους και δεν προσθέτουν τίποτα στο μέταλλο.}}"
 
 #. placeholder {0}: selected.length
 #: src/workshop/pages/components/UnitReferenceView.tsx
@@ -1659,12 +1701,6 @@ msgstr ""
 #, fuzzy
 msgid "{0, plural, one {Wrote # change into {files}.} other {Wrote # changes into {files}.}}"
 msgstr "{0, plural, one {Γράφτηκε # αλλαγή σε: {files}.} other {Γράφτηκαν # αλλαγές σε: {files}.}}"
-
-#. placeholder {0}: offers.length
-#: src/deeplink/DeepLinkHandler.tsx
-#, fuzzy
-msgid "{0, plural, other {# archives}}"
-msgstr "{0, plural, other {# αρχειοθήκες}}"
 
 #. placeholder {0}: skin ?? "galaxy"
 #: src/conquest/mapStyle.ts
@@ -2208,8 +2244,8 @@ msgstr "{bots, plural, one {# bot} other {# bots}}"
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
-msgid "{bots} of them bots"
-msgstr "{bots} από αυτούς bots"
+msgid "{bots, plural, one {# of them a bot} other {# of them bots}}"
+msgstr "{bots, plural, one {# από αυτούς bot} other {# από αυτούς bots}}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -2329,6 +2365,11 @@ msgstr "{carriedName} πάνω στο {ontoName}"
 #, fuzzy
 msgid "{category} rating"
 msgstr "Βαθμολογία {category}"
+
+#: src/content/pages/GameUnitsPage.tsx
+#, fuzzy
+msgid "{cellCount, plural, one {{total} of # unit} other {{total} of # units}}"
+msgstr "{cellCount, plural, one {{total} από # μονάδα} other {{total} από # μονάδες}}"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -3159,7 +3200,7 @@ msgstr "{excludedSlaved, plural, one {# εξαρτημένο όπλο} other {# 
 msgid "{existing} already exists.\n"
 "Overwrite it?"
 msgstr "Το {existing} υπάρχει ήδη.\n"
-""
+"Να αντικατασταθεί;"
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -3286,6 +3327,11 @@ msgstr ""
 msgid "{fileCount, plural, one {Cleared # file ({size}).} other {Cleared # files ({size}).}}"
 msgstr "{fileCount, plural, one {Διαγράφηκε # αρχείο ({size}).} other {Διαγράφηκαν # αρχεία ({size}).}}"
 
+#: src/content/pages/components/MissionRuntimeSection.tsx
+#, fuzzy
+msgid "{fileCount, plural, one {Mission runtime version {installedVersion} installed, # file.} other {Mission runtime version {installedVersion} installed, # files.}}"
+msgstr "{fileCount, plural, one {Εγκαταστάθηκε η έκδοση {installedVersion} του περιβάλλοντος εκτέλεσης αποστολών, # αρχείο.} other {Εγκαταστάθηκε η έκδοση {installedVersion} του περιβάλλοντος εκτέλεσης αποστολών, # αρχεία.}}"
+
 #: src/content/gameSourceRows.ts
 #, fuzzy
 msgid "{filename} · {mirrorCount}"
@@ -3392,11 +3438,6 @@ msgstr "{flatShaded, plural, one {# πλέγμα ήρθε χωρίς κανον�
 #, fuzzy
 msgid "{folded, plural, one {# piece came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so it has been folded back into one piece each. That is why the count below may read lower than Blender showed.} other {# pieces came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so they have been folded back into one piece each. That is why the count below may read lower than Blender showed.}}"
 msgstr "{folded, plural, one {# τμήμα ήρθε ως κενό που περιέχει πλέγμα με το ίδιο όνομα, τη μορφή που έγραφε κάθε .glb του coilbox 1.12.0 ή παλαιότερου για τμήμα με γεωμετρία, οπότε ενώθηκε ξανά σε ένα τμήμα. Γι’ αυτό ο αριθμός παρακάτω μπορεί να είναι μικρότερος από αυτόν που έδειχνε το Blender.} other {# τμήματα ήρθαν ως κενά που περιέχουν πλέγμα με το ίδιο όνομα, τη μορφή που έγραφε κάθε .glb του coilbox 1.12.0 ή παλαιότερου για τμήμα με γεωμετρία, οπότε ενώθηκαν ξανά σε ένα τμήμα το καθένα. Γι’ αυτό ο αριθμός παρακάτω μπορεί να είναι μικρότερος από αυτόν που έδειχνε το Blender.}}"
-
-#: src/content/pages/GameUnitPage.tsx
-#, fuzzy
-msgid "{footprintX} by {footprintZ} squares"
-msgstr "{footprintX} επί {footprintZ} τετράγωνα"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -4037,8 +4078,8 @@ msgstr "{installedCount, plural, one {Το φίλτρο ({filterDesc}) δεν τ
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
-msgid "{installedCount, plural, other {Installed # archives}}"
-msgstr "{installedCount, plural, other {Εγκαταστάθηκαν # αρχειοθήκες}}"
+msgid "{installedCount, plural, one {Installed # archive} other {Installed # archives}}"
+msgstr "{installedCount, plural, one {Εγκαταστάθηκε # αρχειοθήκη} other {Εγκαταστάθηκαν # αρχειοθήκες}}"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 #, fuzzy
@@ -5114,11 +5155,6 @@ msgstr "{matched} από εξαρτήματα, και {empty} χωρίς γεω�
 msgid "{matches}, {note}"
 msgstr "{matches}, {note}"
 
-#: src/content/pages/components/ReplayEventList.tsx
-#, fuzzy
-msgid "{matching} of {total} entries match."
-msgstr "{matching} από {total} καταχωρίσεις ταιριάζουν."
-
 #: src/animation/pages/Bos2LuaPage.tsx
 #, fuzzy
 msgid "{matchPosition} of {matchTotal}"
@@ -5143,6 +5179,11 @@ msgstr "Βάθος {maxDepth}"
 #, fuzzy
 msgid "{me} vs {other}"
 msgstr "{me} εναντίον {other}"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+#, fuzzy
+msgid "{measured, plural, one {across # team} other {across # teams}}"
+msgstr "{measured, plural, one {σε # ομάδα} other {σε # ομάδες}}"
 
 #: src/lego/pages/OpenFromArchivePage.tsx
 #, fuzzy
@@ -5380,6 +5421,7 @@ msgstr "{missions, plural, one {Ολοκληρώθηκε, # αποστολή} ot
 msgid "{mode, select, conquest {Conquest challenge} warpath {Warpath challenge} other {{label} challenge}}"
 msgstr "{mode, select, conquest {Πρόκληση Κατάκτησης} warpath {Πρόκληση Μονοπατιού Μάχης} other {Πρόκληση {label}}}"
 
+#: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
 msgid "{models, plural, one {# legacy model} other {# legacy models}}"
@@ -6639,11 +6681,6 @@ msgstr "{position} από {count}"
 msgid "{positions, plural, one {# start position} other {# start positions}}"
 msgstr "{positions, plural, one {# θέση εκκίνησης} other {# θέσεις εκκίνησης}}"
 
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{pregameCount} orders before the game started are left out."
-msgstr "Παραλείπονται {pregameCount} εντολές που δόθηκαν πριν ξεκινήσει το παιχνίδι."
-
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
 msgid "{presentCount} of {memberCount} in your library"
@@ -6850,6 +6887,11 @@ msgstr "Διαθέσιμο: {releaseName}"
 #, fuzzy
 msgid "{remaining} left to accept"
 msgstr "Απομένουν {remaining} για αποδοχή"
+
+#: src/content/pages/components/MissionRuntimeSection.tsx
+#, fuzzy
+msgid "{removedCount, plural, one {Merged the runtime folders, # duplicate file removed.} other {Merged the runtime folders, # duplicate files removed.}}"
+msgstr "{removedCount, plural, one {Οι φάκελοι περιβάλλοντος εκτέλεσης συγχωνεύτηκαν, αφαιρέθηκε # διπλότυπο αρχείο.} other {Οι φάκελοι περιβάλλοντος εκτέλεσης συγχωνεύτηκαν, αφαιρέθηκαν # διπλότυπα αρχεία.}}"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -7905,11 +7947,6 @@ msgstr "{total, plural, one {Μόνο {affordableUnits} από τη # μονάδ
 msgid "{total} of {0} features"
 msgstr ""
 
-#: src/content/pages/GameUnitsPage.tsx
-#, fuzzy
-msgid "{total} of {cellCount} units"
-msgstr "{total} από {cellCount} μονάδες"
-
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
 msgid "{total} of {matchableCount} units"
@@ -7939,11 +7976,6 @@ msgstr "{totalBuildings, plural, one {{swapping} από # κτίριο} other {{
 #, fuzzy
 msgid "{totalVersions, plural, one {# version} other {# versions}}"
 msgstr "{totalVersions, plural, one {# έκδοση} other {# εκδόσεις}}"
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{trailingCount} orders in the last part-period are left out."
-msgstr "Παραλείπονται {trailingCount} εντολές στο τελευταίο ημιτελές διάστημα."
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -8078,11 +8110,6 @@ msgstr "{unattacked, plural, one {# απώλεια δεν αναφέρει επ�
 #, fuzzy
 msgid "{unattacked} of it had no attacker, such as a fall or a script, and has no place to come from."
 msgstr "{unattacked} από αυτήν δεν είχε επιτιθέμενο, όπως μια πτώση ή ένα script, και δεν έχει σημείο προέλευσης."
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{unattributedCount} orders from players with no team are left out."
-msgstr "Παραλείπονται {unattributedCount} εντολές από παίκτες χωρίς ομάδα."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -8349,11 +8376,6 @@ msgstr "{unopenable, plural, one {# μονάδα αναφέρει μοντέλο
 #, fuzzy
 msgid "{unplacedCount, plural, one {# unit left out: its game has no short name coilbox knows.} other {# units left out: their games have no short name coilbox knows.}}"
 msgstr "{unplacedCount, plural, one {# μονάδα παραλείφθηκε: το παιχνίδι της δεν έχει σύντομο όνομα που να γνωρίζει το coilbox.} other {# μονάδες παραλείφθηκαν: τα παιχνίδια τους δεν έχουν σύντομο όνομα που να γνωρίζει το coilbox.}}"
-
-#: src/content/pages/components/PlayerUnitUsage.tsx
-#, fuzzy
-msgid "{unpricedUnits} units ordered have no metal cost in their list and add nothing to the metal."
-msgstr "{unpricedUnits} μονάδες στις εντολές δεν έχουν κόστος μετάλλου στη λίστα τους και δεν προσθέτουν τίποτα στο μέταλλο."
 
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "{unread, plural, one {# map could not be read.} other {# maps could not be read.}}"
@@ -11452,11 +11474,6 @@ msgstr "Σε {count} εκδόσεις αυτού του χάρτη"
 #, fuzzy
 msgid "across {matches}"
 msgstr "σε {matches}"
-
-#: src/content/pages/components/MatchStatsSection.tsx
-#, fuzzy
-msgid "across {measured} teams"
-msgstr "σε {measured} ομάδες"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -15258,6 +15275,7 @@ msgstr ""
 msgid "blueprint"
 msgstr "σχέδιο"
 
+#: src/content/index.ts
 #: src/hub/api.ts
 #: src/scenario/validate.ts
 #, fuzzy
@@ -15954,6 +15972,7 @@ msgstr "κατασκευαστής"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/generatorJobs.ts
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -19443,6 +19462,10 @@ msgid "Commander"
 msgstr "Διοικητής"
 
 #: src/content/pages/components/CommandRateChart.tsx
+msgid "commands per minute"
+msgstr ""
+
+#: src/content/pages/components/CommandRateChart.tsx
 #: src/content/replayEntries.ts
 #, fuzzy
 msgid "Commands per minute"
@@ -22033,6 +22056,7 @@ msgstr ""
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Defence"
@@ -24041,6 +24065,7 @@ msgstr "Εύκολο"
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -25664,6 +25689,7 @@ msgid "Factories"
 msgstr "Εργοστάσια"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Factory"
@@ -27419,6 +27445,9 @@ msgstr "Ο γαλαξίας κατακτήθηκε"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
+#: src/content/pages/GameUnitPage.tsx
+#: src/content/pages/GameUnitsPage.tsx
+#: src/content/pages/UnitReferencePage.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/multiplayer/battles/useHostContent.ts
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -27721,10 +27750,13 @@ msgstr "Παιχνίδι"
 #: src/campaign/pages/components/BriefingFrame.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
+#: src/content/pages/components/states.tsx
 #: src/content/pages/GamesPage.tsx
 #: src/content/pages/KeybindsSection.tsx
+#: src/lego/pages/components/GameModelDrawer.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/play/pages/components/GamePickerGrid.tsx
+#: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "games"
 msgstr "παιχνίδια"
@@ -30730,6 +30762,7 @@ msgstr "Εγκατάσταση…"
 msgid "Installs into <0>{writePath}/engine</0>"
 msgstr ""
 
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Intelligence"
@@ -32307,6 +32340,7 @@ msgid "Learn more"
 msgstr "Μάθετε περισσότερα"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 #, fuzzy
 msgid "Least"
 msgstr "Λιγότερο"
@@ -34363,6 +34397,10 @@ msgid "Match debrief"
 msgstr "Απολογισμός αγώνα"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
+msgid "match figures"
+msgstr ""
+
+#: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "Match figures"
 msgstr "Αριθμοί αγώνα"
@@ -34404,6 +34442,10 @@ msgstr "Αντιστοίχιση τμημάτων"
 #, fuzzy
 msgid "Match result"
 msgstr "Αποτέλεσμα αγώνα"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+msgid "match statistics"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
@@ -34713,11 +34755,6 @@ msgstr "Συγχώνευση"
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "Συγχώνευση των φακέλων περιβάλλοντος εκτέλεσης"
-
-#: src/content/pages/components/MissionRuntimeSection.tsx
-#, fuzzy
-msgid "Merged the runtime folders, {removedCount} duplicate files removed."
-msgstr "Οι φάκελοι περιβάλλοντος εκτέλεσης συγχωνεύτηκαν, αφαιρέθηκαν {removedCount} διπλότυπα αρχεία."
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -35248,11 +35285,6 @@ msgstr "Περιβάλλον εκτέλεσης αποστολών"
 msgid "Mission runtime unavailable"
 msgstr "Το περιβάλλον εκτέλεσης αποστολών δεν είναι διαθέσιμο"
 
-#: src/content/pages/components/MissionRuntimeSection.tsx
-#, fuzzy
-msgid "Mission runtime version {installedVersion} installed, {fileCount} files."
-msgstr "Εγκαταστάθηκε η έκδοση {installedVersion} του περιβάλλοντος εκτέλεσης αποστολών, αρχεία: {fileCount}."
-
 #: src/campaign/pages/CampaignDetailPage.tsx
 #, fuzzy
 msgid "Missions"
@@ -35399,6 +35431,7 @@ msgid "More to pick up"
 msgstr "Περισσότερα για συνέχεια"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 #, fuzzy
 msgid "Most"
 msgstr "Μέγιστο"
@@ -40469,6 +40502,7 @@ msgstr "Ανενεργό: το όπλο δεν μπορεί να βάλλει μ
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Offence"
@@ -43740,6 +43774,7 @@ msgstr "Ισχύς"
 msgid "pr-downloader is unavailable"
 msgstr "Το pr-downloader δεν είναι διαθέσιμο"
 
+#: src/content/replayBuildOrders.ts
 #: src/content/replayEventList.ts
 #, fuzzy
 msgid "Pre-game"
@@ -46824,6 +46859,10 @@ msgstr "Αντικαθιστά την πραγματική εμβέλεια στ
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 msgid "Replacing…"
+msgstr ""
+
+#: src/content/pages/ReplayDetailPage.tsx
+msgid "replay"
 msgstr ""
 
 #: src/play/index.ts
@@ -50349,6 +50388,7 @@ msgstr "Σκιές, νερό, σωματίδια και εξομάλυνση."
 msgid "Shape"
 msgstr "Σχήμα"
 
+#: src/content/pages/components/ReplayMapHeat.tsx
 #: src/lego/inventoryCategory.ts
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
@@ -54517,6 +54557,10 @@ msgstr ""
 msgid "The addresses the server gives players for the battles they host."
 msgstr "Οι διευθύνσεις που δίνει ο διακομιστής στους παίκτες για τις μάχες που φιλοξενούν."
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "the advantage"
+msgstr ""
+
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
@@ -58358,6 +58402,10 @@ msgstr ""
 msgid "The usual reason a playback does not match is that the installed game or engine is not exactly the one the match was played on."
 msgstr "Ο συνήθης λόγος που μια αναπαραγωγή δεν ταιριάζει είναι ότι το εγκατεστημένο παιχνίδι ή η μηχανή δεν είναι ακριβώς αυτά με τα οποία παίχτηκε ο αγώνας."
 
+#: src/content/pages/components/LivingValueChart.tsx
+msgid "the value of living units by kind"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "the value you set for {path}"
@@ -61261,6 +61309,7 @@ msgid "Transparent background"
 msgstr "Διαφανές φόντο"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #, fuzzy
 msgid "Transport"
 msgstr "Μεταφορικό"
@@ -61470,10 +61519,6 @@ msgid "Turn"
 msgstr "Γύρος"
 
 #: src/content/pages/ArchiveDetailPage.tsx
-#, fuzzy
-msgid "Turn {archiveName}''s {legacyModels} legacy models into .s3o, one shared texture per folder."
-msgstr "Μετατροπή των {legacyModels} παλιών μοντέλων του {archiveName} σε .s3o, με μία κοινή υφή ανά φάκελο."
-
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
 msgid "Turn {archiveName}'s {legacyModels} into .s3o, one shared texture per folder."
@@ -61994,6 +62039,7 @@ msgstr "Χωρίς κάτοχο"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #, fuzzy
 msgid "Unclassified"
 msgstr "Αταξινόμητα"
@@ -62545,6 +62591,10 @@ msgstr ""
 #, fuzzy
 msgid "Units on {mapName} at the chosen time"
 msgstr "Μονάδες στο {mapName} τη στιγμή που επιλέχθηκε"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgid "units ordered"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy

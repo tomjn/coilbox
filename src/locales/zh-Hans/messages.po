@@ -555,6 +555,12 @@ msgstr "{0, plural, other {{first} 和另外 # 人}}"
 msgid "{0, plural, one {{footprintX} by {footprintZ} squares, framed with a square of bleed on each side, so {widthPx} by {heightPx} pixels.} other {{footprintX} by {footprintZ} squares, framed with # squares of bleed on each side, so {widthPx} by {heightPx} pixels.}}"
 msgstr "{0, plural, other {{footprintX} × {footprintZ} 格，每边加 # 格溢出边框，共 {widthPx} × {heightPx} 像素。}}"
 
+#. placeholder {0}: unit.footprintZ
+#: src/content/pages/GameUnitPage.tsx
+#, fuzzy
+msgid "{0, plural, one {{footprintX} by # square} other {{footprintX} by # squares}}"
+msgstr "{0, plural, other {{footprintX} × # 格}}"
+
 #. placeholder {0}: findings.length
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -578,6 +584,12 @@ msgstr "{0, plural, other {{holder} 的伤害表引用了此游戏没有的 # �
 #, fuzzy
 msgid "{0, plural, one {{inPicture} of the {libraryTotal} on this map in your library is in this picture.} other {{inPicture} of the {libraryTotal} on this map in your library are in this picture.}}"
 msgstr "{0, plural, other {你库中此地图的 {libraryTotal} 个回放中有 {inPicture} 个在此图中。}}"
+
+#. placeholder {0}: rows.length
+#: src/content/pages/components/ReplayEventList.tsx
+#, fuzzy
+msgid "{0, plural, one {{matching} of # entry matches.} other {{matching} of # entries match.}}"
+msgstr "{0, plural, other {# 条记录中有 {matching} 条匹配。}}"
 
 #. placeholder {0}: b.positions
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -614,6 +626,12 @@ msgstr "{0, plural, other {{unitName} 为引用它的 {userList} 携带它。}}"
 #, fuzzy
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, other {{who} 没有此对局的地图或游戏。现在开始的话，对局将在没有他们的情况下进行。}}"
+
+#. placeholder {0}: offers.length
+#: src/deeplink/DeepLinkHandler.tsx
+#, fuzzy
+msgid "{0, plural, one {# archive} other {# archives}}"
+msgstr "{0, plural, other {# 个归档}}"
 
 #. placeholder {0}: c.areas
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -966,6 +984,24 @@ msgstr ""
 msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, other {# 个选项}}"
 
+#. placeholder {0}: rates.pregame
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order before the game started is left out.} other {# orders before the game started are left out.}}"
+msgstr "{0, plural, other {游戏开始前的 # 个命令已排除。}}"
+
+#. placeholder {0}: rates.unattributed
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order from players with no team is left out.} other {# orders from players with no team are left out.}}"
+msgstr "{0, plural, other {没有队伍的玩家的 # 个命令已排除。}}"
+
+#. placeholder {0}: rates.trailing
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "{0, plural, one {# order in the last part-period is left out.} other {# orders in the last part-period are left out.}}"
+msgstr "{0, plural, other {最后一个不完整时段中的 # 个命令已排除。}}"
+
 #. placeholder {0}: fit.outOfRange
 #: src/content/pages/components/UnitListNotes.tsx
 #, fuzzy
@@ -1262,6 +1298,12 @@ msgstr "{0, plural, other {{builder} 建造菜单中的 # 个单位原本位于 
 #, fuzzy
 msgid "{0, plural, one {# unit made} other {# units made}}"
 msgstr "{0, plural, other {已生产 # 个单位}}"
+
+#. placeholder {0}: usage.unpriced
+#: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
+msgid "{0, plural, one {# unit ordered has no metal cost in its list and adds nothing to the metal.} other {# units ordered have no metal cost in their list and add nothing to the metal.}}"
+msgstr "{0, plural, other {下令的单位中有 # 个在其列表中没有金属消耗，不计入金属。}}"
 
 #. placeholder {0}: selected.length
 #: src/workshop/pages/components/UnitReferenceView.tsx
@@ -1659,12 +1701,6 @@ msgstr ""
 #, fuzzy
 msgid "{0, plural, one {Wrote # change into {files}.} other {Wrote # changes into {files}.}}"
 msgstr "{0, plural, other {已将 # 处更改写入 {files}。}}"
-
-#. placeholder {0}: offers.length
-#: src/deeplink/DeepLinkHandler.tsx
-#, fuzzy
-msgid "{0, plural, other {# archives}}"
-msgstr "{0, plural, other {# 个归档}}"
 
 #. placeholder {0}: skin ?? "galaxy"
 #: src/conquest/mapStyle.ts
@@ -2207,8 +2243,8 @@ msgstr "{bots, plural, other {# 个机器人}}"
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
-msgid "{bots} of them bots"
-msgstr "其中 {bots} 个是机器人"
+msgid "{bots, plural, one {# of them a bot} other {# of them bots}}"
+msgstr "{bots, plural, other {其中 # 个是机器人}}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -2328,6 +2364,11 @@ msgstr "将 {carriedName} 移到 {ontoName}"
 #, fuzzy
 msgid "{category} rating"
 msgstr "{category} 评分"
+
+#: src/content/pages/GameUnitsPage.tsx
+#, fuzzy
+msgid "{cellCount, plural, one {{total} of # unit} other {{total} of # units}}"
+msgstr "{cellCount, plural, other {# 个单位中的 {total} 个}}"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -3158,7 +3199,7 @@ msgstr "{excludedSlaved, plural, other {# 个从属武器}}"
 msgid "{existing} already exists.\n"
 "Overwrite it?"
 msgstr "{existing} 已存在。\n"
-""
+"要覆盖它吗？"
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -3285,6 +3326,11 @@ msgstr ""
 msgid "{fileCount, plural, one {Cleared # file ({size}).} other {Cleared # files ({size}).}}"
 msgstr "{fileCount, plural, other {已清除 # 个文件（{size}）。}}"
 
+#: src/content/pages/components/MissionRuntimeSection.tsx
+#, fuzzy
+msgid "{fileCount, plural, one {Mission runtime version {installedVersion} installed, # file.} other {Mission runtime version {installedVersion} installed, # files.}}"
+msgstr "{fileCount, plural, other {已安装任务运行时版本 {installedVersion}，共 # 个文件。}}"
+
 #: src/content/gameSourceRows.ts
 #, fuzzy
 msgid "{filename} · {mirrorCount}"
@@ -3391,11 +3437,6 @@ msgstr "{flatShaded, plural, other {# 个网格没有法线，因此已根据面
 #, fuzzy
 msgid "{folded, plural, one {# piece came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so it has been folded back into one piece each. That is why the count below may read lower than Blender showed.} other {# pieces came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so they have been folded back into one piece each. That is why the count below may read lower than Blender showed.}}"
 msgstr "{folded, plural, other {# 个部件导入时是一个包含同名网格的空节点，这是 coilbox 1.12.0 及更早版本为带几何体的部件写入 .glb 时的结构，因此已各自合并回一个部件。这就是下方计数可能比 Blender 中显示的少的原因。}}"
-
-#: src/content/pages/GameUnitPage.tsx
-#, fuzzy
-msgid "{footprintX} by {footprintZ} squares"
-msgstr "{footprintX} × {footprintZ} 格"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -4036,7 +4077,7 @@ msgstr "{installedCount, plural, other {筛选条件（{filterDesc}）未匹配 
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
-msgid "{installedCount, plural, other {Installed # archives}}"
+msgid "{installedCount, plural, one {Installed # archive} other {Installed # archives}}"
 msgstr "{installedCount, plural, other {已安装 # 个归档}}"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
@@ -5113,11 +5154,6 @@ msgstr "{matched} 个由零件构成，{empty} 个没有几何体，模型就是
 msgid "{matches}, {note}"
 msgstr "{matches}，{note}"
 
-#: src/content/pages/components/ReplayEventList.tsx
-#, fuzzy
-msgid "{matching} of {total} entries match."
-msgstr "{total} 条记录中有 {matching} 条匹配。"
-
 #: src/animation/pages/Bos2LuaPage.tsx
 #, fuzzy
 msgid "{matchPosition} of {matchTotal}"
@@ -5142,6 +5178,11 @@ msgstr "深 {maxDepth} 级"
 #, fuzzy
 msgid "{me} vs {other}"
 msgstr "{me} 对 {other}"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+#, fuzzy
+msgid "{measured, plural, one {across # team} other {across # teams}}"
+msgstr "{measured, plural, other {# 支队伍合计}}"
 
 #: src/lego/pages/OpenFromArchivePage.tsx
 #, fuzzy
@@ -5379,6 +5420,7 @@ msgstr "{missions, plural, other {已完成，# 个任务}}"
 msgid "{mode, select, conquest {Conquest challenge} warpath {Warpath challenge} other {{label} challenge}}"
 msgstr "{mode, select, conquest {征服挑战} warpath {征途挑战} other {{label} 挑战}}"
 
+#: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
 msgid "{models, plural, one {# legacy model} other {# legacy models}}"
@@ -6638,11 +6680,6 @@ msgstr "{position} / {count}"
 msgid "{positions, plural, one {# start position} other {# start positions}}"
 msgstr "{positions, plural, other {# 个出生点}}"
 
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{pregameCount} orders before the game started are left out."
-msgstr "游戏开始前的 {pregameCount} 个命令已排除。"
-
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
 msgid "{presentCount} of {memberCount} in your library"
@@ -6849,6 +6886,11 @@ msgstr "{releaseName} 可用"
 #, fuzzy
 msgid "{remaining} left to accept"
 msgstr "还有 {remaining} 人待接受"
+
+#: src/content/pages/components/MissionRuntimeSection.tsx
+#, fuzzy
+msgid "{removedCount, plural, one {Merged the runtime folders, # duplicate file removed.} other {Merged the runtime folders, # duplicate files removed.}}"
+msgstr "{removedCount, plural, other {已合并运行时文件夹，移除了 # 个重复文件。}}"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -7904,11 +7946,6 @@ msgstr "{total, plural, other {在 {game} 本小时的额度内，此布局的 #
 msgid "{total} of {0} features"
 msgstr ""
 
-#: src/content/pages/GameUnitsPage.tsx
-#, fuzzy
-msgid "{total} of {cellCount} units"
-msgstr "{cellCount} 个单位中的 {total} 个"
-
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
 msgid "{total} of {matchableCount} units"
@@ -7938,11 +7975,6 @@ msgstr "{totalBuildings, plural, other {{swapping} / # 个建筑}}"
 #, fuzzy
 msgid "{totalVersions, plural, one {# version} other {# versions}}"
 msgstr "{totalVersions, plural, other {# 个版本}}"
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{trailingCount} orders in the last part-period are left out."
-msgstr "最后一个不完整时段中的 {trailingCount} 个命令已排除。"
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -8077,11 +8109,6 @@ msgstr "{unattacked, plural, other {# 次损失没有攻击者，取消的建造
 #, fuzzy
 msgid "{unattacked} of it had no attacker, such as a fall or a script, and has no place to come from."
 msgstr "其中 {unattacked} 没有攻击者（例如坠落或脚本），没有来源位置。"
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "{unattributedCount} orders from players with no team are left out."
-msgstr "没有队伍的玩家的 {unattributedCount} 个命令已排除。"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -8348,11 +8375,6 @@ msgstr "{unopenable, plural, other {# 个单位引用的模型格式是构建器
 #, fuzzy
 msgid "{unplacedCount, plural, one {# unit left out: its game has no short name coilbox knows.} other {# units left out: their games have no short name coilbox knows.}}"
 msgstr "{unplacedCount, plural, other {# 个单位被排除：它们所属的游戏没有 coilbox 认识的短名称。}}"
-
-#: src/content/pages/components/PlayerUnitUsage.tsx
-#, fuzzy
-msgid "{unpricedUnits} units ordered have no metal cost in their list and add nothing to the metal."
-msgstr "下令的单位中有 {unpricedUnits} 个在其列表中没有金属消耗，不计入金属。"
 
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "{unread, plural, one {# map could not be read.} other {# maps could not be read.}}"
@@ -11451,11 +11473,6 @@ msgstr "此地图的 {count} 个版本合计"
 #, fuzzy
 msgid "across {matches}"
 msgstr "{matches} 合计"
-
-#: src/content/pages/components/MatchStatsSection.tsx
-#, fuzzy
-msgid "across {measured} teams"
-msgstr "{measured} 支队伍合计"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -15257,6 +15274,7 @@ msgstr ""
 msgid "blueprint"
 msgstr "蓝图"
 
+#: src/content/index.ts
 #: src/hub/api.ts
 #: src/scenario/validate.ts
 #, fuzzy
@@ -15953,6 +15971,7 @@ msgstr "建造单位"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/generatorJobs.ts
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -19439,6 +19458,10 @@ msgid "Commander"
 msgstr "指挥官"
 
 #: src/content/pages/components/CommandRateChart.tsx
+msgid "commands per minute"
+msgstr ""
+
+#: src/content/pages/components/CommandRateChart.tsx
 #: src/content/replayEntries.ts
 #, fuzzy
 msgid "Commands per minute"
@@ -22029,6 +22052,7 @@ msgstr ""
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Defence"
@@ -24036,6 +24060,7 @@ msgstr "简单"
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -25658,6 +25683,7 @@ msgid "Factories"
 msgstr "工厂"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Factory"
@@ -27412,6 +27438,9 @@ msgstr "已征服银河"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
+#: src/content/pages/GameUnitPage.tsx
+#: src/content/pages/GameUnitsPage.tsx
+#: src/content/pages/UnitReferencePage.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/multiplayer/battles/useHostContent.ts
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -27713,10 +27742,13 @@ msgstr "游戏玩法"
 #: src/campaign/pages/components/BriefingFrame.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
+#: src/content/pages/components/states.tsx
 #: src/content/pages/GamesPage.tsx
 #: src/content/pages/KeybindsSection.tsx
+#: src/lego/pages/components/GameModelDrawer.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/play/pages/components/GamePickerGrid.tsx
+#: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "games"
 msgstr "游戏"
@@ -30721,6 +30753,7 @@ msgstr "安装中…"
 msgid "Installs into <0>{writePath}/engine</0>"
 msgstr ""
 
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Intelligence"
@@ -32297,6 +32330,7 @@ msgid "Learn more"
 msgstr "了解更多"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 #, fuzzy
 msgid "Least"
 msgstr "少"
@@ -34352,6 +34386,10 @@ msgid "Match debrief"
 msgstr "对局战后报告"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
+msgid "match figures"
+msgstr ""
+
+#: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
 msgid "Match figures"
 msgstr "对局数据"
@@ -34393,6 +34431,10 @@ msgstr "匹配部件"
 #, fuzzy
 msgid "Match result"
 msgstr "对局结果"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+msgid "match statistics"
+msgstr ""
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
@@ -34701,11 +34743,6 @@ msgstr "合并"
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "合并运行时文件夹"
-
-#: src/content/pages/components/MissionRuntimeSection.tsx
-#, fuzzy
-msgid "Merged the runtime folders, {removedCount} duplicate files removed."
-msgstr "已合并运行时文件夹，移除了 {removedCount} 个重复文件。"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -35236,11 +35273,6 @@ msgstr "任务运行时"
 msgid "Mission runtime unavailable"
 msgstr "任务运行时不可用"
 
-#: src/content/pages/components/MissionRuntimeSection.tsx
-#, fuzzy
-msgid "Mission runtime version {installedVersion} installed, {fileCount} files."
-msgstr "已安装任务运行时版本 {installedVersion}，共 {fileCount} 个文件。"
-
 #: src/campaign/pages/CampaignDetailPage.tsx
 #, fuzzy
 msgid "Missions"
@@ -35387,6 +35419,7 @@ msgid "More to pick up"
 msgstr "继续上次"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 #, fuzzy
 msgid "Most"
 msgstr "多"
@@ -40455,6 +40488,7 @@ msgstr "关：在单位脚本中的 AimWeapon() 返回之前，武器无法开�
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #, fuzzy
 msgid "Offence"
@@ -43724,6 +43758,7 @@ msgstr "威力"
 msgid "pr-downloader is unavailable"
 msgstr "pr-downloader 不可用"
 
+#: src/content/replayBuildOrders.ts
 #: src/content/replayEventList.ts
 #, fuzzy
 msgid "Pre-game"
@@ -46805,6 +46840,10 @@ msgstr "设为非零值时，替换随射程变化的伤害公式中的实际射
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 msgid "Replacing…"
+msgstr ""
+
+#: src/content/pages/ReplayDetailPage.tsx
+msgid "replay"
 msgstr ""
 
 #: src/play/index.ts
@@ -50326,6 +50365,7 @@ msgstr "阴影、水体、粒子和抗锯齿。"
 msgid "Shape"
 msgstr "形状"
 
+#: src/content/pages/components/ReplayMapHeat.tsx
 #: src/lego/inventoryCategory.ts
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
@@ -54487,6 +54527,10 @@ msgstr ""
 msgid "The addresses the server gives players for the battles they host."
 msgstr "服务器为玩家所创建的房间提供的地址。"
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "the advantage"
+msgstr ""
+
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
@@ -58328,6 +58372,10 @@ msgstr ""
 msgid "The usual reason a playback does not match is that the installed game or engine is not exactly the one the match was played on."
 msgstr "回放无法重现的常见原因是，已安装的游戏或引擎与对局所用的并不完全相同。"
 
+#: src/content/pages/components/LivingValueChart.tsx
+msgid "the value of living units by kind"
+msgstr ""
+
 #: src/workshop/compatibility.ts
 #, fuzzy
 msgid "the value you set for {path}"
@@ -61230,6 +61278,7 @@ msgid "Transparent background"
 msgstr "透明背景"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #, fuzzy
 msgid "Transport"
 msgstr "运输"
@@ -61439,10 +61488,6 @@ msgid "Turn"
 msgstr "回合"
 
 #: src/content/pages/ArchiveDetailPage.tsx
-#, fuzzy
-msgid "Turn {archiveName}''s {legacyModels} legacy models into .s3o, one shared texture per folder."
-msgstr "将 {archiveName} 的 {legacyModels} 个旧版模型转换为 .s3o，每个文件夹共用一张纹理。"
-
 #: src/content/pages/GameDetailPage.tsx
 #, fuzzy
 msgid "Turn {archiveName}'s {legacyModels} into .s3o, one shared texture per folder."
@@ -61963,6 +62008,7 @@ msgstr "未占领"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #, fuzzy
 msgid "Unclassified"
 msgstr "未分类"
@@ -62514,6 +62560,10 @@ msgstr ""
 #, fuzzy
 msgid "Units on {mapName} at the chosen time"
 msgstr "所选时间 {mapName} 上的单位"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgid "units ordered"
+msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy

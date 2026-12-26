@@ -457,6 +457,11 @@ msgstr "{0, plural, one {{first} and # other} other {{first} and # others}}"
 msgid "{0, plural, one {{footprintX} by {footprintZ} squares, framed with a square of bleed on each side, so {widthPx} by {heightPx} pixels.} other {{footprintX} by {footprintZ} squares, framed with # squares of bleed on each side, so {widthPx} by {heightPx} pixels.}}"
 msgstr "{0, plural, one {{footprintX} by {footprintZ} squares, framed with a square of bleed on each side, so {widthPx} by {heightPx} pixels.} other {{footprintX} by {footprintZ} squares, framed with # squares of bleed on each side, so {widthPx} by {heightPx} pixels.}}"
 
+#. placeholder {0}: unit.footprintZ
+#: src/content/pages/GameUnitPage.tsx
+msgid "{0, plural, one {{footprintX} by # square} other {{footprintX} by # squares}}"
+msgstr "{0, plural, one {{footprintX} by # square} other {{footprintX} by # squares}}"
+
 #. placeholder {0}: findings.length
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "{0, plural, one {{gameName} has been updated since this project was written. These edits name things it no longer has: # finding, listed under Needs attention above.} other {{gameName} has been updated since this project was written. These edits name things it no longer has: # findings, listed under Needs attention above.}}"
@@ -476,6 +481,11 @@ msgstr "{0, plural, one {{holder}'s damage table names # armour class this game 
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{0, plural, one {{inPicture} of the {libraryTotal} on this map in your library is in this picture.} other {{inPicture} of the {libraryTotal} on this map in your library are in this picture.}}"
 msgstr "{0, plural, one {{inPicture} of the {libraryTotal} on this map in your library is in this picture.} other {{inPicture} of the {libraryTotal} on this map in your library are in this picture.}}"
+
+#. placeholder {0}: rows.length
+#: src/content/pages/components/ReplayEventList.tsx
+msgid "{0, plural, one {{matching} of # entry matches.} other {{matching} of # entries match.}}"
+msgstr "{0, plural, one {{matching} of # entry matches.} other {{matching} of # entries match.}}"
 
 #. placeholder {0}: b.positions
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -506,6 +516,11 @@ msgstr "{0, plural, one {{unitName} carries it for {userList}, which names it.} 
 #: src/multiplayer/battle/startBlockers.ts
 msgid "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
 msgstr "{0, plural, one {{who} does not have this battle's map or game. Start now and the match runs without them.} other {{who} do not have this battle's map or game. Start now and the match runs without them.}}"
+
+#. placeholder {0}: offers.length
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "{0, plural, one {# archive} other {# archives}}"
+msgstr "{0, plural, one {# archive} other {# archives}}"
 
 #. placeholder {0}: c.areas
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
@@ -818,6 +833,21 @@ msgstr "{0, plural, one {# of Total Annihilation's models couldn't be read and w
 msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, one {# option} other {# options}}"
 
+#. placeholder {0}: rates.pregame
+#: src/content/pages/components/CommandRateChart.tsx
+msgid "{0, plural, one {# order before the game started is left out.} other {# orders before the game started are left out.}}"
+msgstr "{0, plural, one {# order before the game started is left out.} other {# orders before the game started are left out.}}"
+
+#. placeholder {0}: rates.unattributed
+#: src/content/pages/components/CommandRateChart.tsx
+msgid "{0, plural, one {# order from players with no team is left out.} other {# orders from players with no team are left out.}}"
+msgstr "{0, plural, one {# order from players with no team is left out.} other {# orders from players with no team are left out.}}"
+
+#. placeholder {0}: rates.trailing
+#: src/content/pages/components/CommandRateChart.tsx
+msgid "{0, plural, one {# order in the last part-period is left out.} other {# orders in the last part-period are left out.}}"
+msgstr "{0, plural, one {# order in the last part-period is left out.} other {# orders in the last part-period are left out.}}"
+
 #. placeholder {0}: fit.outOfRange
 #: src/content/pages/components/UnitListNotes.tsx
 msgid "{0, plural, one {# order names an id past the end of the list} other {# orders name an id past the end of the list}}"
@@ -1076,6 +1106,11 @@ msgstr "{0, plural, one {# unit in {builder}'s build menu was placed before a un
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "{0, plural, one {# unit made} other {# units made}}"
 msgstr "{0, plural, one {# unit made} other {# units made}}"
+
+#. placeholder {0}: usage.unpriced
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgid "{0, plural, one {# unit ordered has no metal cost in its list and adds nothing to the metal.} other {# units ordered have no metal cost in their list and add nothing to the metal.}}"
+msgstr "{0, plural, one {# unit ordered has no metal cost in its list and adds nothing to the metal.} other {# units ordered have no metal cost in their list and add nothing to the metal.}}"
 
 #. placeholder {0}: selected.length
 #: src/workshop/pages/components/UnitReferenceView.tsx
@@ -1422,11 +1457,6 @@ msgstr "{0, plural, one {Use the box in map_startboxes.lua} other {Use the # box
 #: src/workshop/pages/components/InPlaceWrite.tsx
 msgid "{0, plural, one {Wrote # change into {files}.} other {Wrote # changes into {files}.}}"
 msgstr "{0, plural, one {Wrote # change into {files}.} other {Wrote # changes into {files}.}}"
-
-#. placeholder {0}: offers.length
-#: src/deeplink/DeepLinkHandler.tsx
-msgid "{0, plural, other {# archives}}"
-msgstr "{0, plural, other {# archives}}"
 
 #. placeholder {0}: skin ?? "galaxy"
 #: src/conquest/mapStyle.ts
@@ -1880,8 +1910,8 @@ msgid "{bots, plural, one {# bot} other {# bots}}"
 msgstr "{bots, plural, one {# bot} other {# bots}}"
 
 #: src/content/pages/components/MatchStatsSection.tsx
-msgid "{bots} of them bots"
-msgstr "{bots} of them bots"
+msgid "{bots, plural, one {# of them a bot} other {# of them bots}}"
+msgstr "{bots, plural, one {# of them a bot} other {# of them bots}}"
 
 #: src/play/presetParts.ts
 msgid "{boxes, plural, one {# box} other {# boxes}}"
@@ -1979,6 +2009,10 @@ msgstr "{carriedName} onto {ontoName}"
 #: src/multiplayer/DebriefingDrawer.tsx
 msgid "{category} rating"
 msgstr "{category} rating"
+
+#: src/content/pages/GameUnitsPage.tsx
+msgid "{cellCount, plural, one {{total} of # unit} other {{total} of # units}}"
+msgstr "{cellCount, plural, one {{total} of # unit} other {{total} of # units}}"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "{changeCount, plural, one {Apply to # unit} other {Apply to # units}}"
@@ -2772,6 +2806,10 @@ msgstr "{fileCount, plural, one {Can clear # file ({size}).} other {Can clear # 
 msgid "{fileCount, plural, one {Cleared # file ({size}).} other {Cleared # files ({size}).}}"
 msgstr "{fileCount, plural, one {Cleared # file ({size}).} other {Cleared # files ({size}).}}"
 
+#: src/content/pages/components/MissionRuntimeSection.tsx
+msgid "{fileCount, plural, one {Mission runtime version {installedVersion} installed, # file.} other {Mission runtime version {installedVersion} installed, # files.}}"
+msgstr "{fileCount, plural, one {Mission runtime version {installedVersion} installed, # file.} other {Mission runtime version {installedVersion} installed, # files.}}"
+
 #: src/content/gameSourceRows.ts
 msgid "{filename} · {mirrorCount}"
 msgstr "{filename} · {mirrorCount}"
@@ -2860,10 +2898,6 @@ msgstr "{flatShaded, plural, one {# mesh came with no normals, so they have been
 #: src/lego/pages/components/ImportResult.tsx
 msgid "{folded, plural, one {# piece came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so it has been folded back into one piece each. That is why the count below may read lower than Blender showed.} other {# pieces came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so they have been folded back into one piece each. That is why the count below may read lower than Blender showed.}}"
 msgstr "{folded, plural, one {# piece came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so it has been folded back into one piece each. That is why the count below may read lower than Blender showed.} other {# pieces came in as an empty holding a same-named mesh, the shape every .glb coilbox 1.12.0 or earlier wrote for a piece with geometry, so they have been folded back into one piece each. That is why the count below may read lower than Blender showed.}}"
-
-#: src/content/pages/GameUnitPage.tsx
-msgid "{footprintX} by {footprintZ} squares"
-msgstr "{footprintX} by {footprintZ} squares"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "{found} found"
@@ -3389,8 +3423,8 @@ msgid "{installedCount, plural, one {Filter ({filterDesc}) matched none of the #
 msgstr "{installedCount, plural, one {Filter ({filterDesc}) matched none of the # installed game: {sample}{more}. Adjust it to match one of these.} other {Filter ({filterDesc}) matched none of the # installed games: {sample}{more}. Adjust it to match one of these.}}"
 
 #: src/deeplink/DeepLinkHandler.tsx
-msgid "{installedCount, plural, other {Installed # archives}}"
-msgstr "{installedCount, plural, other {Installed # archives}}"
+msgid "{installedCount, plural, one {Installed # archive} other {Installed # archives}}"
+msgstr "{installedCount, plural, one {Installed # archive} other {Installed # archives}}"
 
 #: src/content/pages/components/GameLibrarySummary.tsx
 msgid "{installedName} from {installedSource} <0>{fetched}</0> on {installedOn}"
@@ -4272,10 +4306,6 @@ msgstr "{matched} made of parts, and {empty} with no geometry, which is how a mo
 msgid "{matches}, {note}"
 msgstr "{matches}, {note}"
 
-#: src/content/pages/components/ReplayEventList.tsx
-msgid "{matching} of {total} entries match."
-msgstr "{matching} of {total} entries match."
-
 #: src/animation/pages/Bos2LuaPage.tsx
 msgid "{matchPosition} of {matchTotal}"
 msgstr "{matchPosition} of {matchTotal}"
@@ -4295,6 +4325,10 @@ msgstr "{maxDepth} deep"
 #: src/content/pages/MatchupPage.tsx
 msgid "{me} vs {other}"
 msgstr "{me} vs {other}"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+msgid "{measured, plural, one {across # team} other {across # teams}}"
+msgstr "{measured, plural, one {across # team} other {across # teams}}"
 
 #: src/lego/pages/OpenFromArchivePage.tsx
 msgid "{member} in {source}"
@@ -4492,6 +4526,7 @@ msgstr "{missions, plural, one {Finished, # mission} other {Finished, # missions
 msgid "{mode, select, conquest {Conquest challenge} warpath {Warpath challenge} other {{label} challenge}}"
 msgstr "{mode, select, conquest {Conquest challenge} warpath {Warpath challenge} other {{label} challenge}}"
 
+#: src/content/pages/ArchiveDetailPage.tsx
 #: src/content/pages/GameDetailPage.tsx
 msgid "{models, plural, one {# legacy model} other {# legacy models}}"
 msgstr "{models, plural, one {# legacy model} other {# legacy models}}"
@@ -5526,10 +5561,6 @@ msgstr "{position} of {count}"
 msgid "{positions, plural, one {# start position} other {# start positions}}"
 msgstr "{positions, plural, one {# start position} other {# start positions}}"
 
-#: src/content/pages/components/CommandRateChart.tsx
-msgid "{pregameCount} orders before the game started are left out."
-msgstr "{pregameCount} orders before the game started are left out."
-
 #: src/content/pages/StatsPage.tsx
 msgid "{presentCount} of {memberCount} in your library"
 msgstr "{presentCount} of {memberCount} in your library"
@@ -5697,6 +5728,10 @@ msgstr "{releaseName} available"
 #: src/multiplayer/MatchFoundPanel.tsx
 msgid "{remaining} left to accept"
 msgstr "{remaining} left to accept"
+
+#: src/content/pages/components/MissionRuntimeSection.tsx
+msgid "{removedCount, plural, one {Merged the runtime folders, # duplicate file removed.} other {Merged the runtime folders, # duplicate files removed.}}"
+msgstr "{removedCount, plural, one {Merged the runtime folders, # duplicate file removed.} other {Merged the runtime folders, # duplicate files removed.}}"
 
 #: src/profile/health.ts
 msgid "{renames}. The old names still work."
@@ -6558,10 +6593,6 @@ msgstr "{total, plural, one {Only {affordableUnits} of this layout's # unit fits
 msgid "{total} of {0} features"
 msgstr "{total} of {0} features"
 
-#: src/content/pages/GameUnitsPage.tsx
-msgid "{total} of {cellCount} units"
-msgstr "{total} of {cellCount} units"
-
 #: src/content/pages/components/UnitPicker.tsx
 msgid "{total} of {matchableCount} units"
 msgstr "{total} of {matchableCount} units"
@@ -6585,10 +6616,6 @@ msgstr "{totalBuildings, plural, one {{swapping} of # building} other {{swapping
 #: src/downloads/pages/components/RapidBrowser.tsx
 msgid "{totalVersions, plural, one {# version} other {# versions}}"
 msgstr "{totalVersions, plural, one {# version} other {# versions}}"
-
-#: src/content/pages/components/CommandRateChart.tsx
-msgid "{trailingCount} orders in the last part-period are left out."
-msgstr "{trailingCount} orders in the last part-period are left out."
 
 #: src/lego/pages/components/ImportResult.tsx
 msgid "{transformed, plural, one {# node carries a rotation or a scale, which an .s3o piece cannot, so it has been baked into the vertices. Blender writes its own up-axis turn that way, so a model exported from it reports at least one.} other {# nodes carry a rotation or a scale, which an .s3o piece cannot, so they have been baked into the vertices. Blender writes its own up-axis turn that way, so a model exported from it reports at least one.}}"
@@ -6697,10 +6724,6 @@ msgstr "{unattacked, plural, one {# death names no attacker, which is how a canc
 #: src/content/pages/components/ReplayEventLayers.tsx
 msgid "{unattacked} of it had no attacker, such as a fall or a script, and has no place to come from."
 msgstr "{unattacked} of it had no attacker, such as a fall or a script, and has no place to come from."
-
-#: src/content/pages/components/CommandRateChart.tsx
-msgid "{unattributedCount} orders from players with no team are left out."
-msgstr "{unattributedCount} orders from players with no team are left out."
 
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{unclassified, plural, one {# match was played on a game or version that is not installed, so nothing says what its buildings are for and it is left out of this layer.} other {# matches were played on a game or version that is not installed, so nothing says what their buildings are for and they are left out of this layer.}}"
@@ -6915,10 +6938,6 @@ msgstr "{unopenable, plural, one {# unit names a model in a format the builder c
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "{unplacedCount, plural, one {# unit left out: its game has no short name coilbox knows.} other {# units left out: their games have no short name coilbox knows.}}"
 msgstr "{unplacedCount, plural, one {# unit left out: its game has no short name coilbox knows.} other {# units left out: their games have no short name coilbox knows.}}"
-
-#: src/content/pages/components/PlayerUnitUsage.tsx
-msgid "{unpricedUnits} units ordered have no metal cost in their list and add nothing to the metal."
-msgstr "{unpricedUnits} units ordered have no metal cost in their list and add nothing to the metal."
 
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "{unread, plural, one {# map could not be read.} other {# maps could not be read.}}"
@@ -9512,10 +9531,6 @@ msgstr "Across {count} versions of this map"
 #: src/content/mapAggregate.ts
 msgid "across {matches}"
 msgstr "across {matches}"
-
-#: src/content/pages/components/MatchStatsSection.tsx
-msgid "across {measured} teams"
-msgstr "across {measured} teams"
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Across the unit's centre line, taking everything under this piece with it. A copy is how one leg becomes the other."
@@ -12697,6 +12712,7 @@ msgstr "Blue giant"
 msgid "blueprint"
 msgstr "blueprint"
 
+#: src/content/index.ts
 #: src/hub/api.ts
 #: src/scenario/validate.ts
 msgid "Blueprint"
@@ -13274,6 +13290,7 @@ msgstr "builder"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/generatorJobs.ts
 #: src/lego/pages/components/BuildMenuSection.tsx
 msgid "Builder"
@@ -16202,6 +16219,10 @@ msgid "Commander"
 msgstr "Commander"
 
 #: src/content/pages/components/CommandRateChart.tsx
+msgid "commands per minute"
+msgstr "commands per minute"
+
+#: src/content/pages/components/CommandRateChart.tsx
 #: src/content/replayEntries.ts
 msgid "Commands per minute"
 msgstr "Commands per minute"
@@ -18362,6 +18383,7 @@ msgstr "Defeated on turn {turn}"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 msgid "Defence"
 msgstr "Defence"
@@ -20051,6 +20073,7 @@ msgstr "Easy"
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 #: src/scenario/triggerTypes.ts
 msgid "Economy"
@@ -21404,6 +21427,7 @@ msgid "Factories"
 msgstr "Factories"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Factory"
 msgstr "Factory"
@@ -22856,6 +22880,9 @@ msgstr "Galaxy conquered"
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/content/pages/GameDetailPage.tsx
+#: src/content/pages/GameUnitPage.tsx
+#: src/content/pages/GameUnitsPage.tsx
+#: src/content/pages/UnitReferencePage.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #: src/multiplayer/battles/useHostContent.ts
 #: src/workshop/pages/components/UnitFieldRow.tsx
@@ -23110,10 +23137,13 @@ msgstr "Gameplay"
 #: src/campaign/pages/components/BriefingFrame.tsx
 #: src/content/pages/components/BuildTreeEmbed.tsx
 #: src/content/pages/components/RemixPanel.tsx
+#: src/content/pages/components/states.tsx
 #: src/content/pages/GamesPage.tsx
 #: src/content/pages/KeybindsSection.tsx
+#: src/lego/pages/components/GameModelDrawer.tsx
 #: src/operations/pages/OperationsPage.tsx
 #: src/play/pages/components/GamePickerGrid.tsx
+#: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 msgid "games"
 msgstr "games"
 
@@ -25641,6 +25671,7 @@ msgstr "Installing…"
 msgid "Installs into <0>{writePath}/engine</0>"
 msgstr "Installs into <0>{writePath}/engine</0>"
 
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 msgid "Intelligence"
 msgstr "Intelligence"
@@ -26939,6 +26970,7 @@ msgid "Learn more"
 msgstr "Learn more"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 msgid "Least"
 msgstr "Least"
 
@@ -28671,6 +28703,10 @@ msgid "Match debrief"
 msgstr "Match debrief"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
+msgid "match figures"
+msgstr "match figures"
+
+#: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "Match figures"
 msgstr "Match figures"
 
@@ -28705,6 +28741,10 @@ msgstr "Match pieces"
 #: src/multiplayer/DebriefingDrawer.tsx
 msgid "Match result"
 msgstr "Match result"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+msgid "match statistics"
+msgstr "match statistics"
 
 #: src/content/pages/components/MatchStatsSection.tsx
 msgid "Match statistics"
@@ -28965,10 +29005,6 @@ msgstr "Merge"
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "Merge the runtime folders"
 msgstr "Merge the runtime folders"
-
-#: src/content/pages/components/MissionRuntimeSection.tsx
-msgid "Merged the runtime folders, {removedCount} duplicate files removed."
-msgstr "Merged the runtime folders, {removedCount} duplicate files removed."
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -29425,10 +29461,6 @@ msgstr "Mission runtime"
 msgid "Mission runtime unavailable"
 msgstr "Mission runtime unavailable"
 
-#: src/content/pages/components/MissionRuntimeSection.tsx
-msgid "Mission runtime version {installedVersion} installed, {fileCount} files."
-msgstr "Mission runtime version {installedVersion} installed, {fileCount} files."
-
 #: src/campaign/pages/CampaignDetailPage.tsx
 msgid "Missions"
 msgstr "Missions"
@@ -29553,6 +29585,7 @@ msgid "More to pick up"
 msgstr "More to pick up"
 
 #: src/components/HeatLegend.tsx
+#: src/content/mapImage.ts
 msgid "Most"
 msgstr "Most"
 
@@ -33751,6 +33784,7 @@ msgstr "Off, the weapon can't fire until AimWeapon() returns in the unit's scrip
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 #: src/runlite/pages/components/ArsenalOverlay.tsx
 msgid "Offence"
 msgstr "Offence"
@@ -36476,6 +36510,7 @@ msgstr "Power"
 msgid "pr-downloader is unavailable"
 msgstr "pr-downloader is unavailable"
 
+#: src/content/replayBuildOrders.ts
 #: src/content/replayEventList.ts
 msgid "Pre-game"
 msgstr "Pre-game"
@@ -39054,6 +39089,10 @@ msgstr "Replaces the actual range in the range-dependent damage formula, when se
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 msgid "Replacing…"
 msgstr "Replacing…"
+
+#: src/content/pages/ReplayDetailPage.tsx
+msgid "replay"
+msgstr "replay"
 
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
@@ -41994,6 +42033,7 @@ msgstr "Shadows, water, particles and anti-aliasing."
 msgid "Shape"
 msgstr "Shape"
 
+#: src/content/pages/components/ReplayMapHeat.tsx
 #: src/lego/inventoryCategory.ts
 #: src/lego/pages/components/Inventory.tsx
 msgid "Shapes"
@@ -45488,6 +45528,10 @@ msgstr "The address answered with HTTP status {status}."
 msgid "The addresses the server gives players for the battles they host."
 msgstr "The addresses the server gives players for the battles they host."
 
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "the advantage"
+msgstr "the advantage"
+
 #: src/lego/pages/components/AimPointPanel.tsx
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
 msgstr "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
@@ -48747,6 +48791,10 @@ msgstr "The upload of {filename} was cancelled."
 msgid "The usual reason a playback does not match is that the installed game or engine is not exactly the one the match was played on."
 msgstr "The usual reason a playback does not match is that the installed game or engine is not exactly the one the match was played on."
 
+#: src/content/pages/components/LivingValueChart.tsx
+msgid "the value of living units by kind"
+msgstr "the value of living units by kind"
+
 #: src/workshop/compatibility.ts
 msgid "the value you set for {path}"
 msgstr "the value you set for {path}"
@@ -51156,6 +51204,7 @@ msgid "Transparent background"
 msgstr "Transparent background"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#: src/content/replayMapLayers.ts
 msgid "Transport"
 msgstr "Transport"
 
@@ -51331,9 +51380,6 @@ msgid "Turn"
 msgstr "Turn"
 
 #: src/content/pages/ArchiveDetailPage.tsx
-msgid "Turn {archiveName}''s {legacyModels} legacy models into .s3o, one shared texture per folder."
-msgstr "Turn {archiveName}''s {legacyModels} legacy models into .s3o, one shared texture per folder."
-
 #: src/content/pages/GameDetailPage.tsx
 msgid "Turn {archiveName}'s {legacyModels} into .s3o, one shared texture per folder."
 msgstr "Turn {archiveName}'s {legacyModels} into .s3o, one shared texture per folder."
@@ -51766,6 +51812,7 @@ msgstr "Unclaimed"
 #: src/content/pages/components/LivingValueChart.tsx
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
+#: src/content/replayMapLayers.ts
 msgid "Unclassified"
 msgstr "Unclassified"
 
@@ -52232,6 +52279,10 @@ msgstr "Units of {name} in battle {number}"
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "Units on {mapName} at the chosen time"
 msgstr "Units on {mapName} at the chosen time"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgid "units ordered"
+msgstr "units ordered"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 msgid "Units ordered"
