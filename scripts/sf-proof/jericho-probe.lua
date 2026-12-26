@@ -215,16 +215,16 @@ local steps = {
 		-- the editor has no way to write a scenario's `teams` block (issue #899).
 		check("the mission placed the player's strike team, three A.K.s",
 			owns(PLAYER, "fedak") == 3, owns(PLAYER, "fedak"))
-		check("and its one Lifter", owns(PLAYER, "fedengineer") == 1,
-			owns(PLAYER, "fedengineer"))
+		check("and its one Lifter", owns(PLAYER, "fedengineer_up1") == 1,
+			owns(PLAYER, "fedengineer_up1"))
 
 		-- The prefab enemy base.
 		check("the prefab put down the outpost's factory",
 			owns(ENEMY, "f2landfac") == 1, owns(ENEMY, "f2landfac"))
-		check("its power", owns(ENEMY, "fusionpowerplant") == 1,
-			owns(ENEMY, "fusionpowerplant"))
-		check("its storage", owns(ENEMY, "mediumstorage") == 1,
-			owns(ENEMY, "mediumstorage"))
+		check("its power", owns(ENEMY, "lozfusionpowerplant") == 1,
+			owns(ENEMY, "lozfusionpowerplant"))
+		check("its storage", owns(ENEMY, "lozmediumstorage") == 1,
+			owns(ENEMY, "lozmediumstorage"))
 		check("and both its Razors", owns(ENEMY, "lozrazor") == 2,
 			owns(ENEMY, "lozrazor"))
 

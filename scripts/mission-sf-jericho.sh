@@ -16,13 +16,10 @@
 # path puts one, and removed again unless --keep-mission. The id is the scenario
 # document's own, which the editor generates, so it is a UUID rather than a name.
 #
-# It needs an older Splinter Faction, and 0.2.08 is the one it is played on. The
-# mission is about a unit the game took out on 17 December 2026. That version does
-# not yet leave its start and its ending to a mission, so it also needs
-# scripts/sf-proof/splinterfaction-guards.patch. This stops when the patch is
-# missing, and --apply-guards puts it in.
+# The mission names units as Splinter Faction 0.2.26 has them, so that is the
+# oldest version this is known to pass on.
 #
-# Usage: scripts/mission-sf-jericho.sh [--keep-mission] [--keep-log] [--apply-guards]
+# Usage: scripts/mission-sf-jericho.sh [--keep-mission] [--keep-log]
 #
 #   --keep-log  leave the engine's infolog behind on a passing run too, which is
 #               where the runtime's own account of the ending is.
@@ -47,15 +44,13 @@ MAP_ARCHIVE_DEFAULT=acidicquarry_5.17.sd7
 
 KEEP_MISSION=0
 KEEP_LOG=0
-APPLY_GUARDS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --keep-mission) KEEP_MISSION=1 ;;
     --keep-log) KEEP_LOG=1 ;;
-    --apply-guards) APPLY_GUARDS=1 ;;
     *)
       echo "unknown argument: $1" >&2
-      echo "usage: scripts/mission-sf-jericho.sh [--keep-mission] [--keep-log] [--apply-guards]" >&2
+      echo "usage: scripts/mission-sf-jericho.sh [--keep-mission] [--keep-log]" >&2
       exit 2
       ;;
   esac
@@ -72,9 +67,8 @@ SF_DIR="$DATA_DIR/games/$SF_GAME"
 [ -d "$SF_DIR" ] || { echo "no loose game at $SF_DIR" >&2; exit 2; }
 [ -f "$MISSION_SRC" ] || { echo "no compiled mission at $MISSION_SRC" >&2; exit 2; }
 
-# The unit the mission is about. Nothing else in it would say so as plainly.
-[ -n "$(find "$SF_DIR" -iname lozjericho.lua -print -quit)" ] || {
-  echo "$SF_GAME has no lozjericho, the unit this mission is about. Splinter Faction 0.2.08 has it." >&2
+sf_hosts_missions "$SF_DIR" || {
+  echo "$SF_GAME does not leave its start and its ending to a mission. This needs Splinter Faction 0.2.26 or newer." >&2
   exit 2
 }
 
@@ -83,23 +77,6 @@ SF_DIR="$DATA_DIR/games/$SF_GAME"
 # was left holding (issue #934).
 RUNTIME="$(bash "$ROOT/scripts/mission-runtime-install.sh" "$SF_DIR")"
 read -r RUNTIME_VERSION RUNTIME_FILES <<<"$RUNTIME"
-
-# The guards are edits to the game's own gadgets, so they go in only when asked.
-# The game's .lua files have CRLF endings and the patch has LF ones, so its
-# context only matches with the whitespace ignored.
-if ! sf_hosts_missions "$SF_DIR"; then
-  GUARDS_APPLY=(git -C "$SF_DIR" apply -p1 --ignore-whitespace "$PROOF/splinterfaction-guards.patch")
-  if [ "$APPLY_GUARDS" = 0 ]; then
-    echo "$SF_GAME does not leave its start and its ending to a mission. Run this again with --apply-guards, or apply the patch with:" >&2
-    echo "  ${GUARDS_APPLY[*]}" >&2
-    exit 2
-  fi
-  "${GUARDS_APPLY[@]}" || {
-    echo "the guards patch did not apply to $SF_GAME. It is written for Splinter Faction 0.2.08." >&2
-    exit 2
-  }
-  echo "patched $SF_GAME, undo it with: ${GUARDS_APPLY[*]} -R"
-fi
 
 MAP_ARCHIVE="${COILBOX_HARNESS_MAP:-$MAP_ARCHIVE_DEFAULT}"
 [ -f "$DATA_DIR/maps/$MAP_ARCHIVE" ] || {

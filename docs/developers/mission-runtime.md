@@ -118,7 +118,7 @@ local function GameOver(winners)
 end
 ```
 
-That covers both call sites, the last ally team standing and the everyone-left case, and nothing else in that version calls `Spring.GameOver` at all. This guard and the two below are in `scripts/sf-proof/splinterfaction-guards.patch`, comments and all. Splinter Faction has left its start and its ending to a mission by itself since 6 December 2026, in its own way, so only older versions need the patch. Look for the alias before you go patching call sites: a game that reads `Spring.GameOver` into a local is the common shape, and the local is the cheaper place to guard.
+That covers both call sites, the last ally team standing and the everyone-left case, and nothing else in that version calls `Spring.GameOver` at all. Splinter Faction has left its start and its ending to a mission by itself since 6 December 2026, in its own way. The snippets here are what 0.2.08 needed, and are a shorter example to follow. Look for the alias before you go patching call sites: a game that reads `Spring.GameOver` into a local is the common shape, and the local is the cheaper place to guard.
 
 Without it a mission ends when your game says so. In the proof the player wiped the enemy out 700 frames before the mission's own timer, and Splinter Faction's `game_end` declared the win: `Spring.IsGameOver()=true coilbox_mission_over=0`. With the guard the same run reads `Spring.IsGameOver()=false` and the mission ends itself.
 
@@ -158,7 +158,7 @@ end
 
 This is yours to skip rather than the runtime's to stop. A phase machine is your gadget's own state and your own rules params, and the runtime can reach neither. What it can do is answer the question, and `GG.CoilboxMission` is on the table from the moment the runtime initialises, which is before any gadget's `GameStart`.
 
-On Splinter Faction the sequence is a faction-choice phase with a 900-frame deadline and then a start-spot placement phase with another, so its start units land on frame 1800. In 0.2.08 `LuaRules/Gadgets/game_spawn.lua` takes both guards: the spawn one at the top of `SpawnStartUnit`, and the phase one in `gadget:GameStart`, after the teams are collected and before it reads the map's start spots.
+On Splinter Faction the sequence is a faction-choice phase with a 900-frame deadline and then a start-spot placement phase with another, so its start units land on frame 1800. In 0.2.08 `LuaRules/Gadgets/game_spawn.lua` would take both guards: the spawn one at the top of `SpawnStartUnit`, and the phase one in `gadget:GameStart`, after the teams are collected and before it reads the map's start spots.
 
 ```lua
 if GG.CoilboxMission and GG.CoilboxMission.suppressesEveryStart() then
@@ -443,9 +443,9 @@ It also proves the boundary by running into it. The declaration names `time_elap
 scripts/mission-sf-jericho.sh
 ```
 
-The same shape again, on the same game, asking the other half of the question. The adoption proof asks whether Splinter Faction can host the runtime. This plays **Silence the Jericho**, the first mission authored end to end in the Scenario builder ([issue #773](https://github.com/tomjn/coilbox/issues/773)), and asks whether it is won: the dormant patrols spawn and wake, the trigger zones fire, the radio lines are said, and destroying the Jericho structure ends the mission with the player's ally team the winner. The mission is `src/scenario/fixtures/jericho.json` and its compiled Lua is in the corpus beside it. It needs Splinter Faction 0.2.08, because the game took the Jericho out on 17 December 2026, and that version needs the guards patch, which `--apply-guards` puts in. It also needs `AcidicQuarry 5.17` in `maps/`, because a scenario's zones are map coordinates.
+The same shape again, on the same game, asking the other half of the question. The adoption proof asks whether Splinter Faction can host the runtime. This plays **Silence the Jericho**, the first mission authored end to end in the Scenario builder ([issue #773](https://github.com/tomjn/coilbox/issues/773)), and asks whether it is won: the dormant patrols spawn and wake, the trigger zones fire, the radio lines are said, and destroying the Jericho structure ends the mission with the player's ally team the winner. The mission is `src/scenario/fixtures/jericho.json` and its compiled Lua is in the corpus beside it. It needs the same setup as the proof below, plus `AcidicQuarry 5.17` in `maps/`, because a scenario's zones are map coordinates.
 
-To play the same mission in coilbox rather than headless, import it: [Play the example mission](scenarios.md#play-the-example-mission) is the download and the setup.
+To play the same mission in coilbox rather than headless, import it: [Play the example mission](scenarios.md#play-the-example-mission) is the download and the setup, and the setup is the proof's.
 
 #### Running the proof yourself
 
