@@ -137,6 +137,34 @@ describe("downloadHubGame", () => {
     );
   });
 
+  it("fetches a rapid source into the folder the game was meant for (issue #7017)", async () => {
+    dlDownloadRaw.mockResolvedValueOnce({});
+
+    await run([{ kind: "rapid", value: "zk:stable" }]);
+
+    expect(dlDownloadRaw).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tag: "zk:stable",
+        masterUrl: "https://repos.springrts.com",
+        writePath: "/data",
+      }),
+    );
+  });
+
+  it("asks Beyond All Reason's own rapid master for its game", async () => {
+    dlDownloadRaw.mockResolvedValueOnce({});
+
+    await run([{ kind: "rapid", value: "byar:stable" }]);
+
+    expect(dlDownloadRaw).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tag: "byar:stable",
+        masterUrl: "https://repos-cdn.beyondallreason.dev",
+        writePath: "/data",
+      }),
+    );
+  });
+
   it("stops at the first source that delivers", async () => {
     dlDownloadRaw.mockResolvedValueOnce({});
 

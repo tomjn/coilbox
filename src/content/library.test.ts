@@ -270,6 +270,39 @@ describe("buildLibrary games", () => {
     expect(byId("evo").state).toBe("queued");
   });
 
+  it("reads the queue for a game downloading from the hub's sources (issue #7016)", () => {
+    const item = inQueue(
+      {
+        kind: "hubGame",
+        label: "Tech Annihilation",
+        args: {
+          downloads: [{ kind: "github", value: "someone/ta" }],
+          destDir: "/data/games",
+          shortname: "TA",
+        },
+      },
+      "active",
+    );
+    const { games } = buildLibrary({ ...input, queue: [item] });
+    const ta = games.filter((g) => g.title === "Tech Annihilation");
+    expect(ta).toHaveLength(1);
+    expect(ta[0].state).toBe("downloading");
+    expect(ta[0].download?.id).toBe(item.id);
+  });
+
+  it("finds a hub download's game by its shortname when it is installed under another title", () => {
+    const item = inQueue(
+      {
+        kind: "hubGame",
+        label: "Splinter Faction",
+        args: { downloads: [], destDir: "/data/games", shortname: "SF" },
+      },
+      "queued",
+    );
+    const { games } = buildLibrary({ ...input, queue: [item] });
+    expect(games.find((g) => g.hub?.shortname === "SF")?.state).toBe("queued");
+  });
+
   it("marks a catalogue game that is not installed as available", () => {
     expect(byId("kernel panic").state).toBe("available");
     expect(byId("kernel panic").sources[0].mirrors).toHaveLength(2);
