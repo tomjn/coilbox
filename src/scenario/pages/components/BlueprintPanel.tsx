@@ -94,10 +94,13 @@ export function BlueprintPanel({
   } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
-  // What the last save landed as, so the panel can offer the way to it rather
-  // than only saying it happened.
-  const [kept, setKept] = useState<{ id: string; name: string } | null>(null);
+  // The last thing that worked. A save to the library also says which blueprint
+  // it made, so the panel can offer the way to it, and the link goes when the
+  // message does.
+  const [status, setStatus] = useState<{
+    text: string;
+    kept?: string;
+  } | null>(null);
   const { records } = useBlueprintLibrary();
   const { target } = usePreferredTarget();
   const scan = useUnitsyncScan(target?.enginePath, target?.dataDir);
@@ -183,9 +186,9 @@ export function BlueprintPanel({
       carryBlueprint(current, imported.layout, crypto.randomUUID()),
     );
     const importedName = imported.layout.name;
-    setStatus(
-      t`"${importedName}" is in this scenario and is not placed yet. Put it on the map with Blueprints on the mode rail, or with the pin beside it under Contents.`,
-    );
+    setStatus({
+      text: t`"${importedName}" is in this scenario and is not placed yet. Put it on the map with Blueprints on the mode rail, or with the pin beside it under Contents.`,
+    });
   }
 
   /**
@@ -212,7 +215,6 @@ export function BlueprintPanel({
   async function onKeep(layoutId: string) {
     setError(null);
     setStatus(null);
-    setKept(null);
     const layout = scenario.blueprints.find((b) => b.id === layoutId);
     if (!layout) return;
     try {
@@ -244,12 +246,11 @@ export function BlueprintPanel({
             (def) => !footprintOf(def),
           )
         : [];
-      setKept({ id: saved.id, name });
       const layoutName = layout.name;
       const unstatedNames = unstated.join(", ");
       const unstatedCount = unstated.length;
-      setStatus(
-        [
+      setStatus({
+        text: [
           t`"${name}" is in your library.`,
           name === layout.name
             ? null
@@ -266,7 +267,8 @@ export function BlueprintPanel({
         ]
           .filter(Boolean)
           .join(" "),
-      );
+        kept: saved.id,
+      });
     } catch (e) {
       setError(message(e));
     } finally {
@@ -296,8 +298,8 @@ export function BlueprintPanel({
       });
       const backup = done.backup;
       const keptCount = done.kept;
-      setStatus(
-        [
+      setStatus({
+        text: [
           done.replaced.length > 0
             ? t`Replaced "${layoutName}" in ${dest}.`
             : t`Added "${layoutName}" in ${dest}.`,
@@ -312,7 +314,7 @@ export function BlueprintPanel({
         ]
           .filter(Boolean)
           .join(" "),
-      );
+      });
     } catch (e) {
       setError(message(e));
     } finally {
@@ -384,12 +386,12 @@ export function BlueprintPanel({
         )}
         {status && (
           <p className="text-xs text-muted-foreground">
-            {status}
-            {kept && (
+            {status.text}
+            {status.kept && (
               <>
                 {" "}
                 <Link
-                  to={blueprintRoute(kept.id)}
+                  to={blueprintRoute(status.kept)}
                   className="underline underline-offset-2 hover:text-foreground"
                 >
                   <Trans>Open it</Trans>

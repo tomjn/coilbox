@@ -163,7 +163,7 @@ export function scenarioPaths(
           if (orders.length === 0) continue;
           held.push({
             id: orderPathId({ trigger: at, list, step: index, param }),
-            label: `${trigger.id} · ${stepLabel(step.type, extensions)}`,
+            label: `${trigger.name} · ${stepLabel(step.type, extensions)}`,
             from: stepGroup(scenario, step.type, list, step.params, extensions),
             orders,
           });

@@ -342,10 +342,10 @@ export const ScenarioMapScene = forwardRef<
   );
   const behaviour = behaviours[EDITOR_MODES.indexOf(mode)];
 
-  // 1 to 6 switch mode, outside a text field (issue #2277). A window listener
-  // rather than the map's own `onKeyDown`, because the strip these pick from
-  // sits above the map and a mode switch is as much for an author who has not
-  // touched the map yet as for one who has. The map's own key table in
+  // The number keys switch mode, outside a text field (issue #2277). A window
+  // listener rather than the map's own `onKeyDown`, because the strip these
+  // pick from sits above the map and a mode switch is as much for an author who
+  // has not touched the map yet as for one who has. The map's own key table in
   // `mapKeys.ts` never claims a bare digit, so this reaches the author
   // whether or not the map itself holds the focus - which is also the moment
   // switching mode is asked for most.
