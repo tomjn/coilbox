@@ -1983,6 +1983,10 @@ msgstr "{absentCount, plural, other {このゲームにないユニット # 体}
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr "{absentCount, plural, other {建物 {absentList} を紫で表示しています。}}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr ""
+
 #: src/home/zones/Continue.tsx
 #, fuzzy
 msgid "{action}: {runTitle}"
@@ -9213,6 +9217,10 @@ msgstr "{who}：{when} にゲーム自身のスクリプトで除去"
 #, fuzzy
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, other {# 個のファイルが customParams テーブル全体を読み込んでいるため、ガジェットが名前を指定せずに使っている可能性があります。}}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
+msgstr ""
 
 #: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
@@ -17641,6 +17649,10 @@ msgstr "カテゴリ：{names}。"
 msgid "CEG {index}"
 msgstr "CEG {index}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr ""
+
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
 msgid "Centre"
@@ -23662,6 +23674,7 @@ msgstr "エンジンからの非同期の警告"
 msgid "Detach"
 msgstr "切り離す"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -27841,6 +27854,7 @@ msgstr "食べ物"
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31639,6 +31653,10 @@ msgstr "ゲーム内の色"
 msgid "In-game time"
 msgstr "ゲーム内時間"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Include features"
@@ -33211,6 +33229,7 @@ msgstr "種類"
 
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointKinds.tsx
 msgid "Kind {0}"
 msgstr ""
 
@@ -36301,6 +36320,10 @@ msgstr "メタルの維持コスト（旧名）"
 msgid "Metal used"
 msgstr "メタル使用"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr ""
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 #, fuzzy
 msgid "Metric in the timeline: {name}"
@@ -36330,6 +36353,10 @@ msgstr "マイルストーン"
 #, fuzzy
 msgid "Military"
 msgstr "軍事"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -50392,6 +50419,10 @@ msgstr "保存中"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "ゲームが読み込まないため、別の場所にファイルを保存するのは問題ありません。ゲーム自体のファイルに書き込むには、ゲームを閉じてください。"
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr ""
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 #, fuzzy
 msgid "Saving the result"
@@ -50430,6 +50461,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr "{def} を記憶できるよう、どの勢力かを指定してください"
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -53432,6 +53464,10 @@ msgstr "ユニットの撃破時に残る残骸に向けて、本体を沈めて
 msgid "Sit on the ground"
 msgstr "地面に置く"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Sit on the ground: the unit is already on it"
@@ -54304,6 +54340,7 @@ msgstr "範囲ダメージの減衰形状"
 msgid "Split new players"
 msgstr "新規プレイヤーを分散"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""
@@ -61057,6 +61094,10 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr "これらの試合はすべて同じ配置ではないため、ここでは位置をチームで分けておらず、位置の戦績は所属チームを考慮していません。分けるには上で配置を選んでください。"
 
 #: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
 msgid "These pieces go, and are in use:"
 msgstr ""
 
@@ -65432,6 +65473,10 @@ msgstr "未視聴"
 msgid "Up"
 msgstr "上"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
+msgstr ""
+
 #: src/content/stats.ts
 #, fuzzy
 msgid "Up to 30 minutes"
@@ -67904,6 +67949,10 @@ msgstr "斜面の幅"
 #, fuzzy
 msgid "Width to level"
 msgstr "平らにする幅"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

@@ -7,7 +7,7 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
-import { SplitSquareHorizontal } from "lucide-react";
+import { Check, SplitSquareHorizontal } from "lucide-react";
 
 import { groupHue } from "./groupHue";
 import { type HoverStore, useIsHovered } from "./hoverStore";
@@ -133,6 +133,7 @@ function GroupRow({
           style={{ background: `hsl(${groupHue(group)} 70% 50%)` }}
         />
         <span className="min-w-0 flex-1 truncate">{t`Group ${number}`}</span>
+        {picked ? <Check size={14} aria-hidden className="shrink-0" /> : null}
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
           {plural(triangles, { one: "# triangle", other: "# triangles" })}
         </span>

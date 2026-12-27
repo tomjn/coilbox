@@ -50,7 +50,7 @@ Triangles that share a corner position count as joined. A piece that is all one 
 
 **Merge imported pieces.** A hull that came in as thirty panels can be one piece. Select the pieces and press **Merge pieces**, which says how many it will take. Nothing moves, and it is one undo step. The piece in the **Merge into** menu keeps its name, its parent and its turning point. That is the piece you selected last until you choose another, or the root when it is one of them, because a unit cannot lose its root. Parts, generated shapes and empty pieces in the selection stay as they are.
 
-Whatever hung off a merged piece hangs off the one that is left, in every loadout. Something joined to a face is detached where it stands if that face has moved. The other pieces go, so the panel lists the ones in use by the script, a pose, an action or a role, and those with settings of their own such as a weapon. It can only see a name that a script writes in a `piece(...)` call. If the pieces came from different compound parts, those compound parts can no longer be updated in this unit.
+Whatever hung off a merged piece hangs off the one that is left, in every loadout. Something joined to a face is detached where it stands if that face has moved. The other pieces go, so the panel lists the ones in use by the script, a pose, an action or a role, and those with settings of their own such as a weapon. It finds a script's pieces by their name here and by their name in the model file, but only where the script writes the name in a `piece(...)` call. It also lists the pieces that will now move with the merged one, because a script, a pose or an action moves the piece they hang from. If the pieces came from different compound parts, those compound parts can no longer be updated in this unit.
 
 The panel says why when pieces cannot be merged:
 
@@ -821,6 +821,18 @@ The numbers are the ones the next export would write. A field changed by hand in
 ### Where to change a number
 
 The unit's file in the game, `units/<unit>.lua`, is the only place a built unit's stats are kept. The builder writes the fields the build decides: the worth table's totals, movement, the builder keys, the weapon slots and the rest listed under [What export writes](#what-export-writes). Unit tweaks can change any field, including those. Once a change from Unit tweaks is written into the file, export treats that field as set by hand and stops updating it.
+
+## Opening a model file
+
+A model picked off disk can be corrected before it opens, because modelling tools do not agree on how long a unit is or which way is up. The drawer offers:
+
+- **Scale.** The number of elmos in one of the file's units, with shortcuts for metres (8), centimetres (0.08), millimetres (0.008) and inches (0.2032). A metre is 8 elmos, the engine's own figure.
+- **Up in the file.** Y or Z. Z turns the model a quarter turn about x.
+- **Sit on the ground and centre.** Puts the lowest point on the ground and the middle of the model on the origin, by moving the root piece.
+
+The drawer shows the model's size in elmos and its footprint in squares of 16 elmos. The defaults open the file as it was read.
+
+The correction is worked into the vertices and piece positions, so every piece opens with a scale of 1 and no rotation. The model's radius, height and middle point follow it. An `.s3o` coilbox exported, and a model opened out of a game, have no options.
 
 ## Opening a unit from a game
 

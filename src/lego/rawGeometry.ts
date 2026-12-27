@@ -380,18 +380,19 @@ export function getMeshGeometry(
  * skips this and shares `getMeshGeometry`'s own cache, same as before this
  * existed.
  *
- * Cached against the piece's fix fields, so dragging a slider elsewhere in
- * the builder does not recompute a mesh's normals on every sync.
+ * Cached against the piece's mesh and fix fields, so dragging a slider elsewhere
+ * in the builder does not recompute a mesh's normals on every sync.
  */
 const fixedGeometryCache = new WeakMap<
   RawGeometry,
   Map<string, { sig: string; geometry: THREE.BufferGeometry }>
 >();
 
-/** A cache key for a piece's own fix fields, so a change to any of them
- *  invalidates the cached geometry built from the one before it. */
+/** A cache key for a piece's mesh and its own fix fields, so a change to any of
+ *  them invalidates the cached geometry built from the one before it. A split
+ *  or an undo of one gives a piece another mesh. */
 function fixSignature(piece: LegoPiece): string {
-  return `${piece.uvFlip ?? false}|${piece.uvMirror ?? false}|${piece.normalsAngle ?? ""}`;
+  return `${piece.meshId}|${piece.uvFlip ?? false}|${piece.uvMirror ?? false}|${piece.normalsAngle ?? ""}`;
 }
 
 /** The geometry a piece draws, after whichever of its own fixes apply. Null

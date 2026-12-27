@@ -289,6 +289,8 @@ export function attachPointerHandlers(state: SceneState): () => void {
       state.splitTool?.onToggle(group);
       return;
     }
+    // Clearing the selection would end the tool and lose every group picked.
+    if (state.splitTool && pieceIdOf(hit?.object ?? null) === null) return;
     const additive = event.shiftKey || event.metaKey || event.ctrlKey;
     if (!additive && putPivotOnVertex(state, raycaster, hit)) return;
     if (state.placingAnchorRef.current) {

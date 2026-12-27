@@ -18,7 +18,7 @@ import {
 import { defaultKept, mergeable, mergeRefusal } from "../../mergePieces";
 import type { LegoProject } from "../../model";
 import type { LoadedPack } from "../../pack";
-import { pieceUses } from "../../pieceUses";
+import { newlyMoving, pieceUses } from "../../pieceUses";
 import type { RawGeometry } from "../../rawGeometry";
 
 export interface Merging {
@@ -56,13 +56,25 @@ export function MergePieces({
     [project, pieces],
   );
   const usual = defaultKept(project, pieces);
-  if (pieces.length < 2 || !usual) return null;
-
   const withRoot = usual === project.rootPieceId;
   const kept =
     !withRoot && pieces.some((piece) => piece.id === chosen) && chosen
       ? chosen
       : usual;
+  const moving = useMemo(
+    () =>
+      kept
+        ? newlyMoving(
+            project,
+            pieces.map((piece) => piece.id),
+            kept,
+          ).join(", ")
+        : "",
+    [project, pieces, kept],
+  );
+  if (pieces.length < 2 || !kept) return null;
+
+  const keptName = pieces.find((piece) => piece.id === kept)?.name;
   const lost = pieces.filter(
     (piece) => piece.id !== kept && uses.get(piece.id)?.length,
   );
@@ -98,21 +110,32 @@ export function MergePieces({
         <p role="status" className="mt-1 text-xs text-muted-foreground">
           {refusal}
         </p>
-      ) : lost.length > 0 ? (
+      ) : lost.length > 0 || moving ? (
         <div
           role="status"
           className="mt-1 flex gap-1.5 text-xs text-amber-600 dark:text-amber-500"
         >
           <TriangleAlert size={14} aria-hidden className="mt-0.5 shrink-0" />
           <div className="min-w-0">
-            <Trans>These pieces go, and are in use:</Trans>
-            <ul>
-              {lost.map((piece) => (
-                <li key={piece.id} className="break-words">
-                  {piece.name}: {uses.get(piece.id)?.join(", ")}
-                </li>
-              ))}
-            </ul>
+            {lost.length > 0 ? (
+              <>
+                <Trans>These pieces go, and are in use:</Trans>
+                <ul>
+                  {lost.map((piece) => (
+                    <li key={piece.id} className="break-words">
+                      {piece.name}: {uses.get(piece.id)?.join(", ")}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+            {moving ? (
+              <p className="break-words">
+                <Trans>
+                  These now move with {keptName}: {moving}
+                </Trans>
+              </p>
+            ) : null}
           </div>
         </div>
       ) : null}

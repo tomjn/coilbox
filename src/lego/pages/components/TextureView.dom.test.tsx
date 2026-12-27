@@ -217,6 +217,21 @@ describe("the picture and its lines", () => {
     expect(lines()[0].geometry).toBe(before);
   });
 
+  // three.js draws the back of what a mirrored parent holds, and a wide line
+  // has no back.
+  it("draws both sides of a wide line, as the picture is turned over", () => {
+    render(view(BOTH, unit(), ["hull"]));
+    expect(picture().scale.y).toBeLessThan(0);
+    const drawn = lines() as unknown as THREE.Mesh<
+      THREE.BufferGeometry,
+      THREE.Material
+    >[];
+    expect(drawn.map((line) => line.material.side)).toEqual([
+      THREE.DoubleSide,
+      THREE.DoubleSide,
+    ]);
+  });
+
   it("frees its own things on closing, and not the shared ones", () => {
     const shown = render(view());
     const own = watch(map());

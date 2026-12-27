@@ -77,11 +77,6 @@ export interface PointEmitter extends EmitterLook {
    */
   front?: number;
   /**
-   * How far a particle's brightness drops as it flickers, from 0 to 1. Each
-   * flickers out of step with the rest. 0, the default, is steady.
-   */
-  flicker?: number;
-  /**
    * Lays each particle flat, this far over the ground its emitter stands on,
    * in place of turning it to the camera. For a wide patch, which would cut
    * into the ground if it faced a tilted camera. One that keeps to the sea
@@ -210,7 +205,6 @@ attribute vec2 aFade;
 // The power of the camera's distance it grows by.
 attribute float aZoom;
 attribute float aFront;
-attribute float aFlicker;
 // Width at the start and at the end, and the angle it is turned to.
 attribute vec3 aSize;
 attribute vec3 aColorStart;
@@ -345,9 +339,6 @@ void main() {
     ? airFade(-middle) * (aGust.x > 0.0 ? gustAt(place.xz) : 1.0)
     : smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.5, 1.0, age));
   fade *= 1.0 - smoothstep(aFade.x, aFade.y, uDistance);
-  // Two waves whose rates share no beat, so no flicker repeats to the eye.
-  float beat = aMotion.x * 97.0;
-  fade *= 1.0 - aFlicker * (0.5 + 0.25 * sin(uTime * 17.0 + beat) + 0.25 * sin(uTime * 29.0 + beat * 1.7));
   vColor = vec4(mix(aColorStart, aColorEnd, age), aLook.x * fade);
   vUv = vec2((aLook.y + position.x * 0.5 + 0.5) / ${PARTICLE_CELLS.toFixed(1)}, position.y * 0.5 + 0.5);
   vAdd = aLook.z;
@@ -400,7 +391,6 @@ const ATTRIBUTES = [
   ["aFade", 2],
   ["aZoom", 1],
   ["aFront", 1],
-  ["aFlicker", 1],
   ["aLie", 3],
   ["aGust", 3],
 ] as const;
@@ -510,7 +500,6 @@ export function buildParticleLayer(
       ...(emitter.fade ?? NO_FADE),
       point?.zoom ?? 0,
       point?.front ?? 0,
-      point?.flicker ?? 0,
       point?.flat !== undefined ? -1 : (air?.streak ?? 0),
       air?.low ? 1 : 0,
       emitter.keepTo ? SIDES[emitter.keepTo] : 0,

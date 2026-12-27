@@ -1983,6 +1983,10 @@ msgstr "{absentCount, plural, one {# юніт, якого немає в цій �
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr "{absentCount, plural, one {Фіолетовим позначено будівлю: {absentList}.} few {Фіолетовим позначено будівлі: {absentList}.} many {Фіолетовим позначено будівлі: {absentList}.} other {Фіолетовим позначено будівлі: {absentList}.}}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr ""
+
 #: src/home/zones/Continue.tsx
 #, fuzzy
 msgid "{action}: {runTitle}"
@@ -9213,6 +9217,10 @@ msgstr "{who}: прибрано власним скриптом гри о {when}
 #, fuzzy
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# файл читає всю таблицю customParams, тому гаджет може використовувати її, не називаючи.} few {# файли читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.} many {# файлів читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.} other {# файлу читають усю таблицю customParams, тому гаджет може використовувати її, не називаючи.}}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
+msgstr ""
 
 #: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
@@ -17641,6 +17649,10 @@ msgstr "Категорія: {names}."
 msgid "CEG {index}"
 msgstr "CEG {index}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr ""
+
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
 msgid "Centre"
@@ -23662,6 +23674,7 @@ msgstr "Попередження рушія про розсинхронізац�
 msgid "Detach"
 msgstr "Від’єднати"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -27841,6 +27854,7 @@ msgstr "Їжа"
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31639,6 +31653,10 @@ msgstr "Ігрові кольори"
 msgid "In-game time"
 msgstr "Час у грі"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Include features"
@@ -33211,6 +33229,7 @@ msgstr "Тип"
 
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointKinds.tsx
 msgid "Kind {0}"
 msgstr ""
 
@@ -36301,6 +36320,10 @@ msgstr "Утримання металу (стара назва)"
 msgid "Metal used"
 msgstr "Використаний метал"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr ""
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 #, fuzzy
 msgid "Metric in the timeline: {name}"
@@ -36330,6 +36353,10 @@ msgstr "Віхи"
 #, fuzzy
 msgid "Military"
 msgstr "Військове"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -50392,6 +50419,10 @@ msgstr "Збереження"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "Зберегти файл деінде можна, бо жодна гра його не читає. Закрийте гру, щоб записати у власний файл гри."
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr ""
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 #, fuzzy
 msgid "Saving the result"
@@ -50430,6 +50461,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr "Вкажіть, яка це фракція, щоб запам’ятати {def}"
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -53432,6 +53464,10 @@ msgstr "Занурює й нахиляє корпус в уламки, які ю
 msgid "Sit on the ground"
 msgstr "Поставити на землю"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Sit on the ground: the unit is already on it"
@@ -54304,6 +54340,7 @@ msgstr "Форма згасання сплеску"
 msgid "Split new players"
 msgstr "Розділити новачків"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""
@@ -61056,6 +61093,10 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr "Ці матчі мають різні розстановки, тож позиції тут не розбито за командами, і рахунок позиції не враховує команду, у якій вона була. Виберіть розстановку вище, щоб розбити їх."
 
 #: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
 msgid "These pieces go, and are in use:"
 msgstr ""
 
@@ -65431,6 +65472,10 @@ msgstr "Непереглянуті"
 msgid "Up"
 msgstr "Вгору"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
+msgstr ""
+
 #: src/content/stats.ts
 #, fuzzy
 msgid "Up to 30 minutes"
@@ -67903,6 +67948,10 @@ msgstr "Ширина схилу"
 #, fuzzy
 msgid "Width to level"
 msgstr "Ширина вирівнювання"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

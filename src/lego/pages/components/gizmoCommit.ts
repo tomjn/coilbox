@@ -69,6 +69,8 @@ function attachToSelection(
   selectedIds: string[],
   placingAnchor: boolean,
 ) {
+  // A joined piece hides the axis through its face, and nothing else does.
+  showAllAxes(state.gizmo);
   if (state.posing) {
     attachPosed(state, project, selectedIds);
     return;
@@ -163,7 +165,6 @@ function attachPosed(
     state.gizmo.detach();
     return;
   }
-  showAllAxes(state.gizmo);
   state.gizmo.attach(group);
 }
 

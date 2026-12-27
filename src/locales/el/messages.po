@@ -1983,6 +1983,10 @@ msgstr "{absentCount, plural, one {# μονάδα που δεν έχει αυτ�
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr "{absentCount, plural, one {Το κτίριο {absentList} επισημαίνεται με βιολετί.} other {Τα κτίρια {absentList} επισημαίνονται με βιολετί.}}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr ""
+
 #: src/home/zones/Continue.tsx
 #, fuzzy
 msgid "{action}: {runTitle}"
@@ -9214,6 +9218,10 @@ msgstr "{who}: αφαιρέθηκε από το script του ίδιου του 
 #, fuzzy
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# αρχείο διαβάζει ολόκληρο τον πίνακα customParams, οπότε ένα gadget μπορεί να το χρησιμοποιεί χωρίς να το ονομάζει.} other {# αρχεία διαβάζουν ολόκληρο τον πίνακα customParams, οπότε ένα gadget μπορεί να το χρησιμοποιεί χωρίς να το ονομάζει.}}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
+msgstr ""
 
 #: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
@@ -17643,6 +17651,10 @@ msgstr "Κατηγορία: {names}."
 msgid "CEG {index}"
 msgstr "CEG {index}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr ""
+
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
 msgid "Centre"
@@ -23666,6 +23678,7 @@ msgstr "Προειδοποιήσεις αποσυγχρονισμού από τ�
 msgid "Detach"
 msgstr "Αποσύνδεση"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -27848,6 +27861,7 @@ msgstr "Φαγητό"
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31648,6 +31662,10 @@ msgstr "Χρώματα παιχνιδιού"
 msgid "In-game time"
 msgstr "Χρόνος παιχνιδιού"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Include features"
@@ -33221,6 +33239,7 @@ msgstr "Είδος"
 
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointKinds.tsx
 msgid "Kind {0}"
 msgstr ""
 
@@ -36313,6 +36332,10 @@ msgstr "Συντήρηση μετάλλου (παλιό όνομα)"
 msgid "Metal used"
 msgstr "Μέταλλο που χρησιμοποιήθηκε"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr ""
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 #, fuzzy
 msgid "Metric in the timeline: {name}"
@@ -36342,6 +36365,10 @@ msgstr "Ορόσημα"
 #, fuzzy
 msgid "Military"
 msgstr "Στρατιωτικά"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -50414,6 +50441,10 @@ msgstr "Αποθήκευση"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "Η αποθήκευση αρχείου κάπου αλλού είναι εντάξει, επειδή κανένα παιχνίδι δεν το διαβάζει. Κλείστε το παιχνίδι για να γράψετε στο αρχείο του ίδιου του παιχνιδιού."
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr ""
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 #, fuzzy
 msgid "Saving the result"
@@ -50452,6 +50483,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr "Δηλώστε ποια φατρία είναι, ώστε να απομνημονευθεί το {def}"
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -53458,6 +53490,10 @@ msgstr "Βυθίζει και γέρνει το σκάφος στο συντρί
 msgid "Sit on the ground"
 msgstr "Τοποθέτηση στο έδαφος"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Sit on the ground: the unit is already on it"
@@ -54333,6 +54369,7 @@ msgstr "Σχήμα μείωσης πιτσιλίσματος"
 msgid "Split new players"
 msgstr "Μοίρασμα νέων παικτών"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""
@@ -61087,6 +61124,10 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr "Αυτοί οι αγώνες δεν έχουν όλοι την ίδια διάταξη, οπότε οι θέσεις δεν χωρίζονται εδώ ανά ομάδα και το ιστορικό μιας θέσης δεν λαμβάνει υπόψη την ομάδα στην οποία ήταν. Επιλέξτε μια διάταξη παραπάνω για να τις χωρίσετε."
 
 #: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
 msgid "These pieces go, and are in use:"
 msgstr ""
 
@@ -65463,6 +65504,10 @@ msgstr "Μη παρακολουθημένες"
 msgid "Up"
 msgstr "Πάνω"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
+msgstr ""
+
 #: src/content/stats.ts
 #, fuzzy
 msgid "Up to 30 minutes"
@@ -67935,6 +67980,10 @@ msgstr "Πλάτος της πλαγιάς"
 #, fuzzy
 msgid "Width to level"
 msgstr "Πλάτος ισοπέδωσης"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

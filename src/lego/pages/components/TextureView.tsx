@@ -101,6 +101,8 @@ interface Parts {
   /** Built once for each mesh and way up, and shared by the pieces on it. */
   built: Map<Outline, PieceLines>;
   plain: THREE.LineBasicMaterial;
+  /** Dark, so the plain lines show on a tan or yellow picture. */
+  underPlain: LineMaterial;
   under: LineMaterial;
   over: LineMaterial;
   border: THREE.LineLoop;
@@ -282,6 +284,9 @@ export function TextureView({
       );
       plane.frustumCulled = false;
       const flat = { transparent: true, depthTest: false, depthWrite: false };
+      // A wide line is a strip of triangles that faces the screen, and turning
+      // the picture over turns the strip away.
+      const wide = { ...flat, side: THREE.DoubleSide };
       const border = new THREE.LineLoop(
         new THREE.BufferGeometry().setFromPoints(
           [
@@ -303,11 +308,16 @@ export function TextureView({
         lines,
         built: new Map(),
         plain: new THREE.LineBasicMaterial({ color: PLAIN_LINE, ...flat }),
-        under: new LineMaterial({ color: 0x000000, linewidth: 4, ...flat }),
+        underPlain: new LineMaterial({
+          color: 0x000000,
+          linewidth: 1.5,
+          ...wide,
+        }),
+        under: new LineMaterial({ color: 0x000000, linewidth: 4, ...wide }),
         over: new LineMaterial({
           color: SELECTED_LINE,
           linewidth: 2,
-          ...flat,
+          ...wide,
         }),
         border,
         render,
@@ -316,6 +326,7 @@ export function TextureView({
       return {
         render: () => renderer.render(scene, camera),
         resize: (w, h) => {
+          made.underPlain.resolution.set(w, h);
           made.under.resolution.set(w, h);
           made.over.resolution.set(w, h);
         },
@@ -327,6 +338,7 @@ export function TextureView({
             (thing.material as THREE.Material).dispose();
           }
           made.plain.dispose();
+          made.underPlain.dispose();
           made.under.dispose();
           made.over.dispose();
         },
@@ -411,16 +423,21 @@ export function TextureView({
             new LineSegments2(one.wide, parts.under),
             new LineSegments2(one.wide, parts.over),
           ]
-        : [new THREE.LineSegments(one.thin, parts.plain)];
+        : [
+            new LineSegments2(one.wide, parts.underPlain),
+            new THREE.LineSegments(one.thin, parts.plain),
+          ];
       marked ||= selected.has(id);
       for (const [layer, line] of drawn.entries()) {
         line.frustumCulled = false;
-        // Plain lines, then every black one, then every violet one.
-        line.renderOrder = selected.has(id) ? 2 + layer : 1;
+        // The plain lines over their dark ones, then the selected the same way.
+        line.renderOrder = (selected.has(id) ? 3 : 1) + layer;
         parts.lines.add(line);
       }
     }
-    parts.plain.opacity = marked ? BESIDE_SELECTION_STRENGTH : PLAIN_STRENGTH;
+    const strength = marked ? BESIDE_SELECTION_STRENGTH : PLAIN_STRENGTH;
+    parts.plain.opacity = strength;
+    parts.underPlain.opacity = strength;
     parts.render();
   }, [parts, pieces, selectedIds]);
 

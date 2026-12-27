@@ -159,7 +159,7 @@ export function TextureBuilderPanel({
         size="sm"
         variant={viewing ? "default" : "outline"}
         aria-pressed={viewing}
-        className="self-start"
+        className="shrink-0 self-start"
         onClick={onView}
       >
         <Trans>Show the texture</Trans>

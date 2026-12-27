@@ -55,6 +55,7 @@ import { bendMarks } from "./globe/labels";
 import { buildPlanet, type PlanetSurface, planetLook } from "./globe/planet";
 import { pointerPath, walkPointerPath } from "./globe/pointer";
 import { type GroundLayer, paintGround } from "./groundLayer";
+import { buildHeatHazeLayer } from "./heatHazeLayer";
 import {
   type LabelElement,
   type LabelInput,
@@ -1536,6 +1537,17 @@ export function GalaxyView({
             map.extension,
           )
         : undefined;
+    // The air over lava, which only shows over a picture of the still map.
+    const heatHaze =
+      lively && planetWeather.heatHaze
+        ? buildHeatHazeLayer(
+            scene,
+            disposables,
+            lively,
+            map.extension,
+            globe.radius,
+          )
+        : undefined;
     // Fire, smoke and weather over a terrain map. See particleLayer.ts.
     const particles = lively
       ? buildParticleLayer(
@@ -1600,13 +1612,16 @@ export function GalaxyView({
 
     // What is under the effects is drawn once while only they move. Anything
     // else drawn on the land that moves by itself belongs on this list.
-    const moving = [cloudShadows?.object, particles?.object].filter(
-      (object) => object !== undefined,
-    );
+    const moving = [
+      cloudShadows?.object,
+      heatHaze?.object,
+      particles?.object,
+    ].filter((object) => object !== undefined);
     const stillMap =
       moving.length > 0
         ? createStillMap(scene, disposables, renderer, moving)
         : undefined;
+    if (stillMap) heatHaze?.read(stillMap.uniforms);
 
     // Centre the view on the player's own territory (the previewed faction
     // during setup), so switching faction recentres on that faction's worlds
@@ -1844,6 +1859,7 @@ export function GalaxyView({
       particles?.sortFor(drawing.position);
       particles?.follow(aim, from.position.distanceTo(aim));
       cloudShadows?.follow(from.position);
+      heatHaze?.follow(from.position.distanceTo(aim));
     };
     /**
      * Draw the map. `onlyEffectsMoved` says nothing but the effects has changed
@@ -1853,7 +1869,9 @@ export function GalaxyView({
       if (!renderer || !labelRenderer) return;
       if (!onlyEffectsMoved) {
         stillMap?.drop();
+        heatHaze?.cut();
       } else if (stillMap?.isHeld()) {
+        heatHaze?.waver(uTime.value);
         stillMap.draw(drawingCamera);
         return;
       }
@@ -1866,6 +1884,7 @@ export function GalaxyView({
       aimDrawingCamera(drawingCamera, camera, aim);
       bendMarks(cssMarks, globe.radius.value, drawingCamera.position);
       if (onlyEffectsMoved && !baking && stillMap?.take(drawingCamera)) {
+        heatHaze?.waver(uTime.value);
         stillMap.draw(drawingCamera);
       } else {
         renderer.render(scene, drawingCamera);
@@ -2706,12 +2725,15 @@ export function GalaxyView({
           combatFlashes: visibility.isFlashing(),
           routeChevrons:
             flowEnabled && chevrons.some((chev) => chev.mesh.visible),
-          ambient: !!cloudShadows || !!particles?.object.visible,
+          ambient:
+            !!cloudShadows ||
+            !!heatHaze?.object.visible ||
+            !!particles?.object.visible,
           effects,
           reducedResolution: resolution.reduced(),
         });
         render(!asked && onlyAmbient(activity()));
-        // Again, because the draw shows or hides the particles.
+        // Again, because the draw shows or hides the particles and the haze.
         return refreshesUntilNext(activity());
       };
       requestRender();

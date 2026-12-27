@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { cutGroups, findMeshGroups, meshGroups } from "./meshGroups";
 import { rawGeometryOf } from "./rawGeometry";
+import type { Vec3 } from "./snapping";
 import { type Box, boxesMesh, geometryOf } from "./splitFixtures";
 
 function groupsOf(boxes: Box[]) {
@@ -74,6 +75,91 @@ describe("the groups of a mesh", () => {
       ]),
     ]);
     expect(meshGroups(raw, "b")?.triangles).toEqual([12, 12]);
+  });
+
+  describe("with triangles that have no area", () => {
+    /** The boxes and then triangles between corners given by position. */
+    function withStrays(boxes: Box[], strays: Vec3[][]) {
+      const made = boxesMesh("m", boxes);
+      const vertices = [...made.vertices];
+      const indices = [...made.indices];
+      for (const corner of strays.flat()) {
+        indices.push(vertices.length / 8);
+        vertices.push(...corner, 0, 1, 0, 0, 0);
+      }
+      const raw = rawGeometryOf(
+        "m",
+        new Float32Array(vertices),
+        new Uint32Array(indices),
+      );
+      return meshGroups(raw, "m");
+    }
+    const LEFT: Box = { at: [0, 0, 0], half: 1 };
+    const RIGHT: Box = { at: [5, 0, 0], half: 1 };
+
+    it("does not join two boxes by one that lies between them", () => {
+      // Two corners on the left box and one on the right, as a triangle strip
+      // leaves behind.
+      const groups = withStrays(
+        [LEFT, RIGHT],
+        [
+          [
+            [1, 1, 1],
+            [1, 1, 1],
+            [4, 1, 1],
+          ],
+        ],
+      );
+      expect(groups?.triangles).toEqual([13, 12]);
+      expect(groups?.groupOf[24]).toBe(0);
+    });
+
+    it("keeps one that touches nothing with the largest group", () => {
+      const groups = withStrays(
+        [{ at: [9, 9, 9], half: 1 }, LEFT, { at: [2, 2, 2], half: 1 }],
+        [
+          [
+            [30, 0, 0],
+            [30, 0, 0],
+            [30, 0, 0],
+          ],
+        ],
+      );
+      expect(groups?.triangles).toEqual([25, 12]);
+      expect(groups?.groupOf[36]).toBe(0);
+    });
+
+    it("goes by the corner a triangle with area uses", () => {
+      const groups = withStrays(
+        [LEFT, RIGHT],
+        [
+          [
+            [30, 0, 0],
+            [30, 0, 0],
+            [6, 1, 1],
+          ],
+        ],
+      );
+      expect([...(groups?.triangles ?? [])]).toEqual([13, 12]);
+      // The right box is second in the mesh and has the stray one.
+      expect(groups?.groupOf[12]).toBe(groups?.groupOf[24]);
+      expect(groups?.groupOf[0]).not.toBe(groups?.groupOf[24]);
+    });
+
+    it("counts a mesh of nothing else as one group", () => {
+      const point: Vec3 = [0, 0, 0];
+      const other: Vec3 = [4, 0, 0];
+      expect(withStrays([], [[point, point, point]])?.triangles).toEqual([1]);
+      expect(
+        withStrays(
+          [],
+          [
+            [point, point, point],
+            [other, other, other],
+          ],
+        )?.triangles,
+      ).toEqual([2]);
+    });
   });
 
   it("finds them once for each mesh", () => {
