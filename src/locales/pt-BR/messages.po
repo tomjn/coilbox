@@ -5140,6 +5140,7 @@ msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no prov
 msgstr "{MANIFEST_FILE}: {where} precisa ficar vazio ou de fora. Um mapa estelar não tem províncias, então liste as estrelas dele em locations."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be one of: {allowed}."
 msgstr "{MANIFEST_FILE}: {where} precisa ser um destes: {allowed}."
 

@@ -5139,6 +5139,7 @@ msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no prov
 msgstr "{MANIFEST_FILE}: {where} måste vara tomt eller utelämnas. En stjärnkarta har inga provinser, så lista dess stjärnor i locations."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be one of: {allowed}."
 msgstr "{MANIFEST_FILE}: {where} måste vara en av: {allowed}."
 
