@@ -1223,6 +1223,86 @@ describe("the split tool (#7280)", () => {
   });
 });
 
+describe("merging pieces (#7281)", () => {
+  const MESHES = [
+    boxesMesh("a", [{ at: [0, 0, 0], half: 1 }]),
+    boxesMesh("b", [{ at: [5, 0, 0], half: 1 }]),
+  ];
+
+  async function open() {
+    addMeshes.mockReset();
+    adopt.mockReset();
+    notice.mockReset();
+    loadedRaw = geometryOf(MESHES);
+    const project = unitOf([
+      meshPiece(loadedRaw, "hull", "a"),
+      meshPiece(loadedRaw, "panel", "b"),
+    ]);
+    doc.current = {
+      ...session(project, "panel"),
+      selectedIds: ["hull", "panel"],
+    };
+    render(
+      <MemoryRouter initialEntries={["/lego/p"]}>
+        <Routes>
+          <Route path="/lego/:id" element={<BuilderPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    return {
+      project,
+      button: await screen.findByRole("button", { name: "Merge 2 pieces" }),
+    };
+  }
+
+  it("writes the mesh, then makes one edit and selects the piece", async () => {
+    const { project, button } = await open();
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) => {
+      expect(edit).not.toHaveBeenCalled();
+      return geometryOf([...MESHES, ...meshes]);
+    });
+    fireEvent.click(button);
+
+    await waitFor(() => expect(edit).toHaveBeenCalledTimes(1));
+    expect(addMeshes.mock.calls[0][0]).toBe("unit");
+    expect(adopt).toHaveBeenCalledTimes(1);
+    expect(edit.mock.calls[0][1]).toEqual({ alone: true });
+    const next = edit.mock.calls[0][0](project) as LegoProject;
+    expect(next.pieces.map((piece) => piece.name)).toEqual(["base", "panel"]);
+    expect(next.pieces[1].meshId).toBe(addMeshes.mock.calls[0][1][0].id);
+    expect(doc.current.select).toHaveBeenCalledWith("panel");
+  });
+
+  it("changes nothing when the write fails, and says so", async () => {
+    const { button } = await open();
+    addMeshes.mockRejectedValue(new Error("disk full"));
+    fireEvent.click(button);
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      level: "error",
+      body: expect.stringContaining("disk full"),
+    });
+    expect(doc.current.edit).not.toHaveBeenCalled();
+    expect(adopt).not.toHaveBeenCalled();
+    await waitFor(() => expect(button).toHaveProperty("disabled", false));
+  });
+
+  it("changes nothing when the unit changed during the write", async () => {
+    const { project, button } = await open();
+    const edit = doc.current.edit;
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) => {
+      doc.current.project = { ...project };
+      return geometryOf([...MESHES, ...meshes]);
+    });
+    fireEvent.click(button);
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(edit).not.toHaveBeenCalled();
+  });
+});
+
 describe("the smoothing angle (#6828)", () => {
   async function field() {
     const base = unit({ imported: { source: "/tmp/unit.s3o" } });

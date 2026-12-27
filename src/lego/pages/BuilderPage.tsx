@@ -138,6 +138,7 @@ import {
   setLoadoutUnitName,
 } from "../loadouts";
 import { fitToSteps } from "../measure";
+import { mergePieces } from "../mergePieces";
 import { canFixMesh, DEFAULT_SMOOTHING_ANGLE_DEG } from "../meshFix";
 import { cutGroups, meshGroups } from "../meshGroups";
 import {
@@ -775,6 +776,8 @@ function Builder({ id }: { id: string | undefined }) {
   } | null>(null);
   /** While the meshes of a split are being written. */
   const [writingSplit, setWritingSplit] = useState(false);
+  /** While the mesh of a merge is being written. */
+  const [writingMerge, setWritingMerge] = useState(false);
   const [groupHover] = useState(createHoverStore);
   /**
    * Symmetry mode: a piece added now gets a mirrored twin the first time it is
@@ -1996,6 +1999,55 @@ function Builder({ id }: { id: string | undefined }) {
       });
     } finally {
       setWritingSplit(false);
+    }
+  }
+
+  /**
+   * Make the pieces one, which keeps the name of `keptId`. The mesh is written
+   * before the document changes, as a split does it.
+   */
+  async function merge(pieceIds: string[], keptId: string) {
+    if (!draft || !raw || !pack || writingMerge) return;
+    const failed = (body: string) =>
+      void notify({
+        title: t`Couldn't merge the pieces`,
+        body,
+        level: "error",
+      });
+    const made = mergePieces(
+      draft,
+      pack,
+      raw,
+      pieceIds,
+      keptId,
+      crypto.randomUUID(),
+    );
+    if ("refused" in made) {
+      failed(made.refused);
+      return;
+    }
+    setWritingMerge(true);
+    try {
+      const written = await addMeshes(draft.id, [made.mesh]);
+      const now = docRef.current;
+      if (now.project?.id !== draft.id) return;
+      geometry.adopt(written);
+      // Every piece's place is worked into the mesh, so it is only right for the
+      // document it was made from.
+      if (now.project !== draft) {
+        failed(
+          t`The unit changed while the pieces were being merged. Try again.`,
+        );
+        return;
+      }
+      now.edit((project) => (project === draft ? made.project : project), {
+        alone: true,
+      });
+      now.select(keptId);
+    } catch (error) {
+      failed(describeError(error));
+    } finally {
+      setWritingMerge(false);
     }
   }
 
@@ -3887,6 +3939,18 @@ function Builder({ id }: { id: string | undefined }) {
                         }
                         onDistribute={(axis) =>
                           arrangeSet({ kind: "distribute", axis })
+                        }
+                        merging={
+                          pack && raw
+                            ? {
+                                pack,
+                                raw,
+                                disabled: playing || posing,
+                                busy: writingMerge,
+                                onMerge: (pieceIds, keptId) =>
+                                  void merge(pieceIds, keptId),
+                              }
+                            : undefined
                         }
                       />
                     ) : selected ? (

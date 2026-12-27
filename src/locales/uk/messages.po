@@ -2921,6 +2921,10 @@ msgstr "{count, plural, one {Фільтр ігор відповідає # вст
 msgid "{count, plural, one {Imported # preset from Chobby} other {Imported # presets from Chobby}}"
 msgstr "{count, plural, one {Імпортовано # шаблон із Chobby} few {Імпортовано # шаблони з Chobby} many {Імпортовано # шаблонів із Chobby} other {Імпортовано # шаблону з Chobby}}"
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "{count, plural, one {Merge # piece} other {Merge # pieces}}"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "{count, plural, one {Pasted, but # piece isn't in this pack and won't show geometry until reassigned.} other {Pasted, but # pieces aren't in this pack and won't show geometry until reassigned.}}"
@@ -3571,6 +3575,10 @@ msgstr "{first} і {second}"
 #, fuzzy
 msgid "{firstError} Showing the solar collector."
 msgstr "{firstError} Показано сонячний колектор."
+
+#: src/lego/mergePieces.ts
+msgid "{firstPiece} is from {firstGame} and {otherPiece} is from {otherGame}."
+msgstr ""
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -4797,6 +4805,10 @@ msgstr "Екран завантаження {loadingScreenName}"
 #, fuzzy
 msgid "{loadoutName} of {projectName}"
 msgstr "{loadoutName} ({projectName})"
+
+#: src/lego/mergePieces.ts
+msgid "{loadoutPiece} is only in this loadout and {sharedPiece} is in all of them."
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -6811,6 +6823,10 @@ msgstr "{pieceName} не має текстури, записаної з моде
 msgid "{pieceName} is {roleName}"
 msgstr "{pieceName} – {roleName}"
 
+#: src/lego/mergePieces.ts
+msgid "{pieceName} is hidden. Show it first."
+msgstr ""
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 #, fuzzy
 msgid "{pieceName} is not in this model."
@@ -6825,6 +6841,10 @@ msgstr "{pieceName} використовує об’єм, який рушій в
 #, fuzzy
 msgid "{pieceName} is selected, so the viewport's handles are on its box and it is drawn wide to stand out from the rest. Size needs the scale tool: those handles are plates on the box's six faces. Deselect to put them back on the unit's volume."
 msgstr "{pieceName} вибрано, тому маркери в’юпорту стоять на його об’ємі, і він намальований ширше, щоб вирізнятися серед інших. Для розміру потрібен інструмент масштабування: ці маркери – пластини на шести гранях об’єму. Зніміть виділення, щоб повернути їх на об’єм юніта."
+
+#: src/lego/mergePieces.ts
+msgid "{pieceName} would change shape. Merge into another piece instead."
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -10059,6 +10079,10 @@ msgstr "Ремікс coilbox – переписано для запуску на
 msgid "A collection"
 msgstr "Колекція"
 
+#: src/lego/pieceUses.ts
+msgid "a collision shape"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "A collision volume has no rotation"
@@ -10598,6 +10622,10 @@ msgstr "Модель містить назви елементів, дерево,
 #, fuzzy
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
 msgstr "Модератор прибрав цей матч із хабу, тож надіслати його знову не можна."
+
+#: src/lego/pieceUses.ts
+msgid "a mount point"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -11231,6 +11259,10 @@ msgstr "Гру, за якою ви спостерігали, не можна п�
 #, fuzzy
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
 msgstr "Хвиля кроків від задньої ноги до передньої з кожного боку. Половина часу на землі – триніжник на шести ногах, більше – повільніше й стійкіше. Потрібні стегно й гомілка на кожній нозі."
+
+#: src/lego/pieceUses.ts
+msgid "a weapon"
+msgstr ""
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -12003,6 +12035,10 @@ msgstr "Ви дієте як {username} на {serverName}."
 #, fuzzy
 msgid "Action"
 msgstr "Дія"
+
+#: src/lego/pieceUses.ts
+msgid "action {actionName}"
+msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -13764,6 +13800,10 @@ msgstr "Аналіз призупинено"
 #, fuzzy
 msgid "Analysis refused"
 msgstr "Аналіз відхилено"
+
+#: src/lego/pieceUses.ts
+msgid "anchors"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -21962,6 +22002,10 @@ msgstr "Не вдалося знайти архів цієї мапи на ди�
 #, fuzzy
 msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
 msgstr "Не вдалося створити суходіл такого розміру. Можливо, бракує пам’яті. {reason}"
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't merge the pieces"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -36046,6 +36090,10 @@ msgstr "Меню"
 msgid "Merge"
 msgstr "Об’єднати"
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "Merge into"
+msgstr ""
+
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
 msgid "Merge the runtime folders"
@@ -45306,6 +45354,10 @@ msgstr "Порти бувають від 1 до 65535."
 msgid "Ports to forward"
 msgstr "Порти для прокидання"
 
+#: src/lego/pieceUses.ts
+msgid "pose {poseName}"
+msgstr ""
+
 #: src/lego/pages/components/PosesPopover.tsx
 #, fuzzy
 msgid "Pose name"
@@ -49455,6 +49507,10 @@ msgstr "Скелі, дерева й уламки, що стоять на мап�
 #, fuzzy
 msgid "Role"
 msgstr "Роль"
+
+#: src/lego/pieceUses.ts
+msgid "role {roleName}"
+msgstr ""
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
@@ -59928,6 +59984,10 @@ msgstr "Гра сценарію"
 msgid "The screen you were on hit an unexpected error. Reloading usually clears it. If this keeps happening, copy the details below and report it so it can be fixed."
 msgstr "На екрані, де ви були, сталася неочікувана помилка. Зазвичай перезавантаження її усуває. Якщо це повторюється, скопіюйте подробиці нижче й повідомте про проблему, щоб її виправили."
 
+#: src/lego/pieceUses.ts
+msgid "the script"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "The script could not be run: {failure}"
@@ -60122,6 +60182,10 @@ msgstr "синус кута тангажу, тож 0.45 – це 27 градус
 #, fuzzy
 msgid "the sine of the roll angle, so 0.8 is 53 degrees"
 msgstr "синус кута крену, тож 0.8 – це 53 градуси"
+
+#: src/lego/pieceUses.ts
+msgid "the skeleton"
+msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -60418,6 +60482,10 @@ msgstr "юніт {name}"
 #, fuzzy
 msgid "The unit blows itself up when an enemy comes inside its trigger distance."
 msgstr "Юніт підриває себе, коли ворог заходить у межі відстані спрацювання."
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "The unit changed while the pieces were being merged. Try again."
+msgstr ""
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -60909,6 +60977,10 @@ msgstr "Вони постачаються з грою й грають як са�
 msgid "These costs come from a different build and may be wrong."
 msgstr "Ця вартість з іншої версії й може бути неправильною."
 
+#: src/lego/mergePieces.ts
+msgid "These draw with different textures: {list}."
+msgstr ""
+
 #: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
@@ -60933,6 +61005,10 @@ msgstr "Ці спорядження однакові."
 #, fuzzy
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 msgstr "Ці матчі мають різні розстановки, тож позиції тут не розбито за командами, і рахунок позиції не враховує команду, у якій вона була. Виберіть розстановку вище, щоб розбити їх."
+
+#: src/lego/pages/components/MergePieces.tsx
+msgid "These pieces go, and are in use:"
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -63950,6 +64026,10 @@ msgstr "Повернути на чверть оберту все виділен�
 #, fuzzy
 msgid "Turn from"
 msgstr "Поворот від"
+
+#: src/lego/pieceUses.ts
+msgid "turn limits"
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy

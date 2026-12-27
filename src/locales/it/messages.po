@@ -2922,6 +2922,10 @@ msgstr "{count, plural, one {Il filtro dei giochi corrisponde a # gioco installa
 msgid "{count, plural, one {Imported # preset from Chobby} other {Imported # presets from Chobby}}"
 msgstr "{count, plural, one {Importata # preimpostazione da Chobby} other {Importate # preimpostazioni da Chobby}}"
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "{count, plural, one {Merge # piece} other {Merge # pieces}}"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "{count, plural, one {Pasted, but # piece isn't in this pack and won't show geometry until reassigned.} other {Pasted, but # pieces aren't in this pack and won't show geometry until reassigned.}}"
@@ -3572,6 +3576,10 @@ msgstr "{first} e {second}"
 #, fuzzy
 msgid "{firstError} Showing the solar collector."
 msgstr "{firstError} Viene mostrato il collettore solare."
+
+#: src/lego/mergePieces.ts
+msgid "{firstPiece} is from {firstGame} and {otherPiece} is from {otherGame}."
+msgstr ""
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -4798,6 +4806,10 @@ msgstr "Schermata di caricamento di {loadingScreenName}"
 #, fuzzy
 msgid "{loadoutName} of {projectName}"
 msgstr "{loadoutName} di {projectName}"
+
+#: src/lego/mergePieces.ts
+msgid "{loadoutPiece} is only in this loadout and {sharedPiece} is in all of them."
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -6812,6 +6824,10 @@ msgstr "{pieceName} non ha una texture registrata dal modello da cui proviene, q
 msgid "{pieceName} is {roleName}"
 msgstr "{pieceName} è {roleName}"
 
+#: src/lego/mergePieces.ts
+msgid "{pieceName} is hidden. Show it first."
+msgstr ""
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 #, fuzzy
 msgid "{pieceName} is not in this model."
@@ -6826,6 +6842,10 @@ msgstr "{pieceName} usa il riquadro che il motore misura attorno ai suoi vertici
 #, fuzzy
 msgid "{pieceName} is selected, so the viewport's handles are on its box and it is drawn wide to stand out from the rest. Size needs the scale tool: those handles are plates on the box's six faces. Deselect to put them back on the unit's volume."
 msgstr "{pieceName} è selezionato, quindi le maniglie della vista sono sul suo riquadro ed è disegnato più largo per distinguersi dal resto. Per la dimensione serve lo strumento di scala: quelle maniglie sono piastre sulle sei facce del riquadro. Deseleziona per riportarle sul volume dell’unità."
+
+#: src/lego/mergePieces.ts
+msgid "{pieceName} would change shape. Merge into another piece instead."
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -10060,6 +10080,10 @@ msgstr "Un remix di coilbox, riscritto per girare su una build locale. Non conta
 msgid "A collection"
 msgstr "Una collezione"
 
+#: src/lego/pieceUses.ts
+msgid "a collision shape"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "A collision volume has no rotation"
@@ -10599,6 +10623,10 @@ msgstr "Un modello contiene i nomi dei pezzi, l’albero in cui sono appesi e do
 #, fuzzy
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
 msgstr "Un moderatore ha rimosso questa partita dall’hub, quindi non può essere inviata di nuovo."
+
+#: src/lego/pieceUses.ts
+msgid "a mount point"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -11232,6 +11260,10 @@ msgstr "Una partita vista da spettatore non si può riprendere."
 #, fuzzy
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
 msgstr "Un’onda di passi dal retro al fronte lungo ogni lato. Metà del tempo a terra è il treppiede su sei zampe, di più è più lento e stabile. Richiede una coscia e uno stinco per ogni zampa."
+
+#: src/lego/pieceUses.ts
+msgid "a weapon"
+msgstr ""
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -12004,6 +12036,10 @@ msgstr "Stai agendo come {username} su {serverName}."
 #, fuzzy
 msgid "Action"
 msgstr "Azione"
+
+#: src/lego/pieceUses.ts
+msgid "action {actionName}"
+msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -13765,6 +13801,10 @@ msgstr "Analisi in pausa"
 #, fuzzy
 msgid "Analysis refused"
 msgstr "Analisi rifiutata"
+
+#: src/lego/pieceUses.ts
+msgid "anchors"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -21966,6 +22006,10 @@ msgstr "Impossibile trovare l’archivio di questa mappa sul disco."
 #, fuzzy
 msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
 msgstr "Impossibile creare un terreno di queste dimensioni. Forse non c’è abbastanza memoria. {reason}"
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't merge the pieces"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -36058,6 +36102,10 @@ msgstr "Menu"
 msgid "Merge"
 msgstr "Unisci"
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "Merge into"
+msgstr ""
+
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
 msgid "Merge the runtime folders"
@@ -45322,6 +45370,10 @@ msgstr "Le porte vanno da 1 a 65535."
 msgid "Ports to forward"
 msgstr "Porte da inoltrare"
 
+#: src/lego/pieceUses.ts
+msgid "pose {poseName}"
+msgstr ""
+
 #: src/lego/pages/components/PosesPopover.tsx
 #, fuzzy
 msgid "Pose name"
@@ -49475,6 +49527,10 @@ msgstr "Rocce, alberi e relitti presenti sulla mappa dall’inizio."
 #, fuzzy
 msgid "Role"
 msgstr "Ruolo"
+
+#: src/lego/pieceUses.ts
+msgid "role {roleName}"
+msgstr ""
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
@@ -59958,6 +60014,10 @@ msgstr "Gioco dello scenario"
 msgid "The screen you were on hit an unexpected error. Reloading usually clears it. If this keeps happening, copy the details below and report it so it can be fixed."
 msgstr "La schermata in cui eri ha avuto un errore imprevisto. Di solito ricaricare lo risolve. Se continua a succedere, copia i dettagli qui sotto e segnalalo perché possa essere corretto."
 
+#: src/lego/pieceUses.ts
+msgid "the script"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "The script could not be run: {failure}"
@@ -60152,6 +60212,10 @@ msgstr "il seno dell’angolo di beccheggio, quindi 0.45 sono 27 gradi"
 #, fuzzy
 msgid "the sine of the roll angle, so 0.8 is 53 degrees"
 msgstr "il seno dell’angolo di rollio, quindi 0.8 sono 53 gradi"
+
+#: src/lego/pieceUses.ts
+msgid "the skeleton"
+msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -60448,6 +60512,10 @@ msgstr "l’unità {name}"
 #, fuzzy
 msgid "The unit blows itself up when an enemy comes inside its trigger distance."
 msgstr "L’unità si fa esplodere quando un nemico entra nella sua distanza di attivazione."
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "The unit changed while the pieces were being merged. Try again."
+msgstr ""
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -60939,6 +61007,10 @@ msgstr "Queste sono incluse nel gioco e si giocano come il gioco stesso. Sono el
 msgid "These costs come from a different build and may be wrong."
 msgstr "Questi costi vengono da una build diversa e potrebbero essere sbagliati."
 
+#: src/lego/mergePieces.ts
+msgid "These draw with different textures: {list}."
+msgstr ""
+
 #: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
@@ -60963,6 +61035,10 @@ msgstr "Questi equipaggiamenti sono uguali."
 #, fuzzy
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 msgstr "Queste partite non hanno tutte la stessa disposizione, quindi qui le posizioni non sono divise per squadra, e i risultati di una posizione non tengono conto della squadra in cui era. Scegli una disposizione qui sopra per dividerle."
+
+#: src/lego/pages/components/MergePieces.tsx
+msgid "These pieces go, and are in use:"
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -63981,6 +64057,10 @@ msgstr "Ruota di un quarto di giro tutto ciò che nella selezione può ruotare. 
 #, fuzzy
 msgid "Turn from"
 msgstr "Ruota da"
+
+#: src/lego/pieceUses.ts
+msgid "turn limits"
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
