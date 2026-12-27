@@ -42,6 +42,8 @@ The page shows a keyboard. Select a key to see what it does.
 4. Make your changes.
 5. Select Save to uikeys.txt.
 
+Notes you wrote in uikeys.txt after `//`, and keys you switched off that way, stay in the file when you save. A note at the end of a key's line goes with that key when you move or remove it.
+
 If uikeys.txt was changed in another program while the page was open, Save changes nothing and says so. Open the page again to see the new file.
 
 Nothing changes in the game until you save. Revert throws away the changes you have not saved.

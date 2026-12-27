@@ -12,6 +12,8 @@
  * stateful command is forced to `Any+` because it needs both press and release.
  */
 
+import { ENGINE_DEFAULT_BINDINGS } from "./engineKeybinds.generated";
+
 /** A parsed keyset: modifiers plus one key. */
 export interface KeySet {
   any: boolean;
@@ -39,6 +41,18 @@ export interface UikeysLine {
   command: string;
   /** The engine tokenises to at most three: two words then the rest verbatim. */
   args: string[];
+  /** From the `//` on, or "". */
+  note: string;
+}
+
+/** A line the player wrote, for the notes that belong to it. */
+interface NotedLine {
+  /** What it set, as in `places`, its text, or "" when it is not written again. */
+  what: string;
+  /** The notes on lines of their own above it, with the empty lines after them. */
+  above: string[];
+  /** The note at its end, or "". */
+  end: string;
 }
 
 /** The state a file's commands build up. */
@@ -62,9 +76,12 @@ export interface UikeysState {
    * `bindPlace`, `keysymPlace` or `FAKEMETA`. One that is not here goes last.
    */
   places: Record<string, number[]>;
+  /** Every line that ran, in order, for its notes. */
+  lines: NotedLine[];
 }
 
 const FAKEMETA = "fakemeta";
+const UNBINDALL = "unbindall";
 
 export function bindPlace(b: Binding): string {
   return `bind ${b.keys} ${b.action}`;
@@ -76,6 +93,14 @@ function keysymPlace(k: { name: string; code: string }): string {
 
 /** First line of a file coilbox wrote. Mirrored in `keybinds.rs`. */
 export const COILBOX_HEADER = "// Written by coilbox";
+
+/** The other notes coilbox writes, which are not the player's to keep. */
+const EDITING = "// Editing it by hand is fine, coilbox reads this file back.";
+const NOT_UNDERSTOOD =
+  "// Lines coilbox does not understand, kept as they were.";
+/** The engine's own keysave writes this one too. */
+const CLEAR = "// clear the defaults";
+const OWN_NOTES = new Set([COILBOX_HEADER, EDITING, NOT_UNDERSTOOD, CLEAR]);
 
 type ModFlag = "any" | "alt" | "ctrl" | "meta" | "shift";
 
@@ -226,6 +251,7 @@ export function emptyState(): UikeysState {
     includes: [],
     loads: [],
     places: {},
+    lines: [],
   };
 }
 
@@ -248,22 +274,28 @@ function clearAll(state: UikeysState, bindings: Binding[]): void {
 
 export function parseUikeys(text: string): UikeysLine[] {
   return text.split(/\r?\n/).map((raw) => {
-    const clean = trimAscii(raw.split("//")[0] ?? "");
-    if (!clean) return { raw, command: "", args: [] };
+    const slashes = raw.indexOf("//");
+    const at = slashes < 0 ? raw.length : slashes;
+    const clean = trimAscii(raw.slice(0, at));
+    const note = trimAscii(raw.slice(at));
+    if (!clean) return { raw, command: "", args: [], note };
     // The engine tokenises to at most three parts, the last being the remainder
     // of the line with its spacing, so `bind a say hello world` keeps its words.
     const m = /^([^ \t]+)(?:[ \t]+([^ \t]+)(?:[ \t]+(.*))?)?$/.exec(clean);
-    if (!m) return { raw, command: "", args: [] };
+    if (!m) return { raw, command: "", args: [], note };
     const args = [m[2], m[3]].filter((a): a is string => a !== undefined);
-    return { raw: clean, command: (m[1] ?? "").toLowerCase(), args };
+    return { raw: clean, command: (m[1] ?? "").toLowerCase(), args, note };
   });
 }
 
-/** Add a binding unless that exact keyset and action pair is already there. */
-function bindOne(state: UikeysState, keysRaw: string, action: string): void {
-  if (!action.trim()) return;
+/**
+ * Add a binding unless that exact keyset and action pair is already there.
+ * Returns its `bindPlace`, or "" when the engine would not take it.
+ */
+function bindOne(state: UikeysState, keysRaw: string, action: string): string {
+  if (!action.trim()) return "";
   const chain = parseKeyChain(keysRaw);
-  if (!chain) return;
+  if (!chain) return "";
   const last = chain[chain.length - 1];
   if (last && STATEFUL.has(actionCommand(action))) last.any = true;
   const keys = chain.map(formatKeySet).join(",");
@@ -273,7 +305,16 @@ function bindOne(state: UikeysState, keysRaw: string, action: string): void {
   if (!dup) state.bindings.push({ keys, action });
   // A binding made again after a load keeps its first place too: the loaded
   // file may have removed it, and may not have.
-  markPlace(state, bindPlace({ keys, action }), dup);
+  const what = bindPlace({ keys, action });
+  markPlace(state, what, dup);
+  return what;
+}
+
+/** Bind what the engine binds before it reads a file, and at `keydefaults`. */
+export function bindDefaults(state: UikeysState): void {
+  state.fakeMeta = "space";
+  markPlace(state, FAKEMETA, false);
+  for (const b of ENGINE_DEFAULT_BINDINGS) bindOne(state, b.keys, b.action);
 }
 
 export function applyUikeys(
@@ -288,6 +329,7 @@ export function applyUikeys(
     includes: [...state.includes],
     loads: state.loads.map((l) => ({ line: l.line, unbinds: [...l.unbinds] })),
     places: { ...state.places },
+    lines: [...state.lines],
   };
   for (const what of [
     FAKEMETA,
@@ -296,15 +338,24 @@ export function applyUikeys(
   ])
     next.places[what] ??= [next.loads.length];
 
+  let above: string[] = [];
   for (const line of lines) {
     const [a0, a1] = line.args;
-    if (["unbind", "unbindaction", "unbindkeyset"].includes(line.command))
-      next.loads.at(-1)?.unbinds.push(line.raw);
+    const note = OWN_NOTES.has(line.note) ? "" : line.note;
+    if (line.command === "") {
+      // An empty line is kept only below a note, where the player put it.
+      if (note || (above.length > 0 && !line.note)) above.push(note);
+      continue;
+    }
+    let what = "";
+    if (["unbind", "unbindaction", "unbindkeyset"].includes(line.command)) {
+      const load = next.loads.at(-1);
+      load?.unbinds.push(line.raw);
+      if (load) what = line.raw;
+    }
     switch (line.command) {
-      case "":
-        break;
       case "bind":
-        if (a0 !== undefined && a1 !== undefined) bindOne(next, a0, a1);
+        if (a0 !== undefined && a1 !== undefined) what = bindOne(next, a0, a1);
         break;
       case "unbind": {
         if (a0 === undefined || a1 === undefined) break;
@@ -332,17 +383,20 @@ export function applyUikeys(
         // The engine clears both binding maps and the user key symbols, then
         // binds enter to chat so a player is never locked out of the console.
         clearAll(next, [{ keys: "enter", action: "chat" }]);
+        what = UNBINDALL;
         break;
       case "fakemeta":
         if (a0 === undefined) break;
         next.fakeMeta = a0 === "none" ? null : a0;
         markPlace(next, FAKEMETA, false);
+        what = FAKEMETA;
         break;
       case "keysym": {
         if (a0 === undefined || a1 === undefined) break;
         const dup = next.keysyms.some((k) => k.name === a0 && k.code === a1);
         if (!dup) next.keysyms.push({ name: a0, code: a1 });
-        markPlace(next, keysymPlace({ name: a0, code: a1 }), dup);
+        what = keysymPlace({ name: a0, code: a1 });
+        markPlace(next, what, dup);
         break;
       }
       case "keyload":
@@ -350,51 +404,99 @@ export function applyUikeys(
         if (line.command === "keyreload") clearAll(next, []);
         next.includes.push(a0 ?? "uikeys.txt");
         next.loads.push({ line: line.raw, unbinds: [] });
+        what = line.raw;
         break;
       case "keydefaults":
-        next.loads.push({ line: line.raw, unbinds: [] });
-        next.fakeMeta = "space";
-        markPlace(next, FAKEMETA, false);
+        bindDefaults(next);
         break;
       default:
         next.preserved.push(line.raw);
+        what = line.raw;
         break;
     }
+    next.lines.push({ what, above, end: note });
+    above = [];
   }
+  if (above.length > 0) next.lines.push({ what: "", above, end: "" });
 
   return next;
 }
 
+/**
+ * Sort the notes by the written line each belongs to, and `rest` for the end.
+ *
+ * A note on its own line goes to the next line that is still written when its
+ * own is not, so that no edit loses one. The note at the end of a binding goes
+ * with the binding, and that of any other line stays as a note of its own.
+ */
+function placeNotes(lines: NotedLine[], written: Set<string>) {
+  const above = new Map<string, string[]>();
+  const ends = new Map<string, string[]>();
+  let rest: string[] = [];
+  for (const line of lines) {
+    rest.push(...line.above);
+    if (written.has(line.what)) {
+      above.set(line.what, [...(above.get(line.what) ?? []), ...rest]);
+      rest = [];
+      const end = ends.get(line.what) ?? [];
+      if (line.end && !end.includes(line.end))
+        ends.set(line.what, [...end, line.end]);
+    } else if (line.end && !line.what.startsWith("bind ")) {
+      rest.push(line.end);
+    }
+  }
+  while (rest.at(-1) === "") rest.pop();
+  return { above, ends, rest };
+}
+
 export function serialiseUikeys(state: UikeysState): string {
-  const out: string[] = [
-    COILBOX_HEADER,
-    "// Editing it by hand is fine, coilbox reads this file back.",
-    "",
-    // The same two lines the engine writes from its own keysave, and for the
-    // same reason: without them the hardcoded defaults stay bound underneath.
-    "unbindall          // clear the defaults",
-    "unbind enter chat  // clear the defaults",
-    "",
-  ];
+  const notes = placeNotes(
+    state.lines,
+    new Set([
+      UNBINDALL,
+      FAKEMETA,
+      ...state.keysyms.map(keysymPlace),
+      ...state.bindings.map(bindPlace),
+      ...state.loads.flatMap((l) => [l.line, ...l.unbinds]),
+      ...state.preserved,
+    ]),
+  );
+  const out: string[] = [COILBOX_HEADER, EDITING, ""];
+  /** Write the line for `what` with its notes, those above it only once. */
+  const push = (what: string, line: string, end = "") => {
+    out.push(...(notes.above.get(what) ?? []));
+    notes.above.delete(what);
+    const note = notes.ends.get(what)?.join(" ") ?? end;
+    out.push(note ? `${line}  ${note}` : line);
+  };
+  // The same two lines the engine writes from its own keysave, and for the same
+  // reason: without them the hardcoded defaults stay bound underneath.
+  push(UNBINDALL, "unbindall        ", CLEAR);
+  out.push(`unbind enter chat  ${CLEAR}`, "");
   const last = state.loads.length;
   for (let place = 0; place <= last; place++) {
     const here = (what: string) =>
       (state.places[what] ?? [last]).includes(place);
     const load = state.loads[place - 1];
-    if (load) out.push("", load.line, ...load.unbinds);
-    const head = state.keysyms
-      .filter((k) => here(keysymPlace(k)))
-      .map((k) => `keysym  ${k.name}  ${k.code}`);
+    if (load) {
+      out.push("");
+      for (const line of [load.line, ...load.unbinds]) push(line, line);
+    }
+    const before = out.length;
+    for (const k of state.keysyms)
+      if (here(keysymPlace(k)))
+        push(keysymPlace(k), `keysym  ${k.name}  ${k.code}`);
     // The engine's default is space, so none has to be said.
-    if (here(FAKEMETA)) head.push(`fakemeta  ${state.fakeMeta ?? "none"}`);
-    if (head.length > 0) out.push(...head, "");
+    if (here(FAKEMETA)) push(FAKEMETA, `fakemeta  ${state.fakeMeta ?? "none"}`);
+    if (out.length > before) out.push("");
     for (const b of state.bindings)
       if (here(bindPlace(b)))
-        out.push(`bind ${b.keys.padStart(18)}  ${b.action}`);
+        push(bindPlace(b), `bind ${b.keys.padStart(18)}  ${b.action}`);
   }
   if (state.preserved.length > 0) {
-    out.push("", "// Lines coilbox does not understand, kept as they were.");
-    out.push(...state.preserved);
+    out.push("", NOT_UNDERSTOOD);
+    for (const line of state.preserved) push(line, line);
   }
+  if (notes.rest.length > 0) out.push("", ...notes.rest);
   return `${out.join("\n")}\n`;
 }
