@@ -40835,6 +40835,11 @@ msgstr "保存できませんでした：{saveError}"
 
 #: src/components/SaveStatus.tsx
 #, fuzzy
+msgid "Not saved. Closing coilbox could lose the change."
+msgstr "未保存です。coilbox を閉じると変更が失われる可能性があります。"
+
+#: src/components/SaveStatus.tsx
+#, fuzzy
 msgid "Not saved. Leaving this page loses the change."
 msgstr "未保存です。このページを離れると変更が失われます。"
 

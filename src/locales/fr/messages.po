@@ -40835,6 +40835,11 @@ msgstr "Non enregistré : {saveError}"
 
 #: src/components/SaveStatus.tsx
 #, fuzzy
+msgid "Not saved. Closing coilbox could lose the change."
+msgstr "Non enregistré. Fermer coilbox pourrait perdre la modification."
+
+#: src/components/SaveStatus.tsx
+#, fuzzy
 msgid "Not saved. Leaving this page loses the change."
 msgstr "Non enregistré. Quitter cette page perd la modification."
 

@@ -40846,6 +40846,11 @@ msgstr "Inte sparad: {saveError}"
 
 #: src/components/SaveStatus.tsx
 #, fuzzy
+msgid "Not saved. Closing coilbox could lose the change."
+msgstr "Inte sparat. Om du stänger coilbox kan du förlora ändringen."
+
+#: src/components/SaveStatus.tsx
+#, fuzzy
 msgid "Not saved. Leaving this page loses the change."
 msgstr "Inte sparat. Om du lämnar sidan förlorar du ändringen."
 

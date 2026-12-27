@@ -15,6 +15,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -85,6 +86,7 @@ vi.mock("./components/useMissionUnit", () => ({ useMissionUnit: () => ({}) }));
 
 import { DrawerHost, DrawerProvider } from "@picoframe/frame";
 import { CloseDrawerOnNavigate } from "@/general/drawer";
+import { resetCampaignDocuments } from "../campaignDocuments";
 import type { Campaign } from "../model";
 import CampaignEditPage from "./CampaignEditPage";
 
@@ -170,6 +172,7 @@ async function removePanorama() {
 }
 
 beforeEach(() => {
+  resetCampaignDocuments();
   campaignSave.mockClear();
   campaignMediaDelete.mockClear();
   localStorage.clear();
@@ -217,4 +220,19 @@ it("keeps the file that Revert put back when its page goes", async () => {
 
   expect(onDisk().missions[0].panorama).toEqual(panorama);
   expect(deleted()).toEqual([]);
+});
+
+it("says in the drawer that a refused write was not saved, until a retry lands", async () => {
+  campaignSave.mockRejectedValueOnce(new Error("disk full"));
+  openMission();
+  await removePanorama();
+  const drawer = within(screen.getByRole("dialog"));
+  expect(drawer.getByText(/^Not saved/)).toBeTruthy();
+  expect(drawer.getByText("disk full")).toBeTruthy();
+  expect(deleted()).toEqual([]);
+
+  fireEvent.click(drawer.getByRole("button", { name: "Retry" }));
+  await settle();
+  expect(drawer.queryByText(/^Not saved/)).toBeNull();
+  expect(onDisk().missions[0].panorama).toBeUndefined();
 });

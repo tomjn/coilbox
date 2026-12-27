@@ -30,8 +30,9 @@ export function CampaignCast({
   onType: (change: (c: Campaign) => Campaign) => void;
   /** Write after text was typed, when its box loses focus. */
   onBlur: () => void;
-  /** Show a document now and write it after a pause, for a colour being dragged. */
-  onPause: (next: Campaign) => void;
+  /** Change the document now and write it after a pause, for a colour being
+   *  dragged. */
+  onPause: (change: (c: Campaign) => Campaign) => void;
   /** Change the document as it is now and write it, and take off disk whatever
    *  it stops naming. A portrait can take a while to import. */
   onPersist: (change: (c: Campaign) => Campaign) => Promise<void>;
@@ -114,7 +115,7 @@ export function CampaignCast({
                   onChange={(colour) =>
                     colour === undefined
                       ? void onPersist(change(member.id, { colour }))
-                      : onPause(change(member.id, { colour })(campaign))
+                      : onPause(change(member.id, { colour }))
                   }
                 />
                 <div className="flex items-start sm:pt-6">

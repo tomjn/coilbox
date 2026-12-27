@@ -40847,6 +40847,11 @@ msgstr "Non salvato: {saveError}"
 
 #: src/components/SaveStatus.tsx
 #, fuzzy
+msgid "Not saved. Closing coilbox could lose the change."
+msgstr "Non salvato. Se chiudi coilbox la modifica potrebbe andare persa."
+
+#: src/components/SaveStatus.tsx
+#, fuzzy
 msgid "Not saved. Leaving this page loses the change."
 msgstr "Non salvato. Se lasci questa pagina la modifica va persa."
 

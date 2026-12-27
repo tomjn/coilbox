@@ -33094,6 +33094,10 @@ msgid "Not saved: {saveError}"
 msgstr "Not saved: {saveError}"
 
 #: src/components/SaveStatus.tsx
+msgid "Not saved. Closing coilbox could lose the change."
+msgstr "Not saved. Closing coilbox could lose the change."
+
+#: src/components/SaveStatus.tsx
 msgid "Not saved. Leaving this page loses the change."
 msgstr "Not saved. Leaving this page loses the change."
 
