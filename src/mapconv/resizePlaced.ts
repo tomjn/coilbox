@@ -40,6 +40,8 @@ export interface Lost {
   metalSpots: number;
   features: number;
   groundMarks: number;
+  /** Those of all the overlays. */
+  overlayPoints: number;
   /** Those of mapinfo.lua. */
   startPositions: number;
   /** Those of start boxes. */
@@ -57,6 +59,7 @@ export const NOTHING_LOST: Lost = {
   metalSpots: 0,
   features: 0,
   groundMarks: 0,
+  overlayPoints: 0,
   startPositions: 0,
   startPoints: 0,
   startBoxes: 0,
@@ -162,7 +165,7 @@ export function resizeDoc(
   const move = <T extends MapPoint>(at: T): T => moved(at, by);
   const keep = <T extends MapPoint>(
     all: readonly T[],
-    kind: "metalSpots" | "groundMarks" | "startPoints",
+    kind: "metalSpots" | "groundMarks" | "overlayPoints" | "startPoints",
   ): T[] => {
     const kept = all.filter((at) => !isCutOff(at, resized));
     lost[kind] += all.length - kept.length;
@@ -236,6 +239,12 @@ export function resizeDoc(
     startBoxes: before.startBoxes.flatMap((box) => cutBox(box) ?? []),
     ...(before.groundMarks && {
       groundMarks: keep(before.groundMarks, "groundMarks"),
+    }),
+    ...(before.overlays && {
+      overlays: before.overlays.map((overlay) => ({
+        ...overlay,
+        points: keep(overlay.points, "overlayPoints"),
+      })),
     }),
     ...(patches.length > 0 && { patches: patches.map(move) }),
   };
