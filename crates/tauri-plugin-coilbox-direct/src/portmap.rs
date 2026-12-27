@@ -39,7 +39,7 @@
 use std::future::Future;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4};
 use std::num::NonZeroU16;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use crab_nat::{
     natpmp, pcp, GatewayAddress, InternetProtocol, MappingFailure, PortMapping, PortMappingOptions,
@@ -47,7 +47,7 @@ use crab_nat::{
 };
 use igd_next::aio::tokio::{search_gateway, Tokio};
 use igd_next::aio::Gateway;
-use igd_next::{AddPortError, PortMappingProtocol, SearchOptions};
+use igd_next::{AddPortError, PortMappingProtocol, RequestError, SearchOptions};
 use serde::{Deserialize, Serialize};
 
 use crate::discovery::LocalNet;
@@ -68,6 +68,33 @@ pub const LEASE_SECONDS: u32 = 3600;
 pub fn next_renewal(lease_seconds: u32, last_failed: bool) -> Duration {
     let parts = if last_failed { 8 } else { 2 };
     Duration::from_secs(u64::from(lease_seconds / parts).max(1))
+}
+
+/// How long to wait between tries once the lease has run out. Nobody new can
+/// join until one works, so they come sooner than while it lasts.
+const RETRY_ONCE_CLOSED: Duration = Duration::from_secs(60);
+
+/// Whether a lease last `given` at that time is to be renewed `now`. `failed` is
+/// when the last try since then failed.
+///
+/// By the time of day, because the clock a timer waits on stops while the
+/// computer sleeps and the router's does not. A time of day that has been put
+/// back says nothing about how long it has been, so that renews at once.
+pub fn renewal_due(
+    lease_seconds: u32,
+    given: SystemTime,
+    failed: Option<SystemTime>,
+    now: SystemTime,
+) -> bool {
+    let since = |then| now.duration_since(then).unwrap_or(Duration::MAX);
+    let Some(failed) = failed else {
+        return since(given) >= next_renewal(lease_seconds, false);
+    };
+    let mut wait = next_renewal(lease_seconds, true);
+    if since(given) >= Duration::from_secs(u64::from(lease_seconds)) {
+        wait = wait.min(RETRY_ONCE_CLOSED);
+    }
+    since(failed) >= wait
 }
 
 /// How long the SSDP search for a UPnP gateway is given.
@@ -132,6 +159,16 @@ pub struct PortRequest {
     /// What the mapping is called in the router's own list, so a host who goes
     /// looking can tell what put it there.
     pub description: String,
+    /// The port to ask for on the router, when players were already given one.
+    /// Otherwise the same as `port`.
+    #[serde(skip)]
+    pub outside: Option<u16>,
+}
+
+impl PortRequest {
+    fn external(&self) -> u16 {
+        self.outside.unwrap_or(self.port)
+    }
 }
 
 /// A port the router agreed to open.
@@ -152,7 +189,7 @@ pub struct Mapped {
     /// rare accident, and every caller that advertises a port reads this field
     /// rather than the port it asked for.
     ///
-    /// UPnP cannot produce one. `try_upnp` calls `add_port` with a fixed
+    /// UPnP does not pick one. `try_upnp` calls `add_port` with a fixed
     /// external port, which answers `PortInUse` rather than substituting
     /// another, and `add_any_port` is never called.
     ///
@@ -276,9 +313,6 @@ enum Held {
     NatPmp(Vec<PortMapping>),
     Upnp {
         gateway: Box<Gateway<Tokio>>,
-        /// Each port with the name it was opened under, which a renewal sends
-        /// again.
-        ports: Vec<(PortMappingProtocol, u16, String)>,
     },
     /// Nothing to give back, because nothing was ever asked of a router. Only
     /// [`Open::for_test`] builds one.
@@ -297,6 +331,8 @@ pub struct Open {
     /// The router's own address on the internet side, when it will say. `None`
     /// when it was not asked or would not answer.
     pub router_ip: Option<Ipv4Addr>,
+    /// What was asked for, one for each of `ports`, to ask for it again.
+    asked: Vec<PortRequest>,
     held: Held,
 }
 
@@ -305,10 +341,20 @@ impl Open {
     /// tested without a router in the room.
     #[cfg(test)]
     pub fn for_test(method: Method, ports: Vec<Mapped>, router_ip: Option<Ipv4Addr>) -> Open {
+        let asked = ports
+            .iter()
+            .map(|p| PortRequest {
+                port: p.port,
+                transport: p.transport,
+                description: String::new(),
+                outside: None,
+            })
+            .collect();
         Open {
             method,
             ports,
             router_ip,
+            asked,
             held: Held::Nothing,
         }
     }
@@ -321,11 +367,11 @@ impl Open {
                 .into_iter()
                 .map(|mapping| Held::NatPmp(vec![mapping]))
                 .collect(),
-            Held::Upnp { gateway, ports } => ports
-                .into_iter()
-                .map(|port| Held::Upnp {
+            Held::Upnp { gateway } => self
+                .ports
+                .iter()
+                .map(|_| Held::Upnp {
                     gateway: gateway.clone(),
-                    ports: vec![port],
                 })
                 .collect(),
             #[cfg(test)]
@@ -333,12 +379,14 @@ impl Open {
         };
         self.ports
             .into_iter()
+            .zip(self.asked)
             .zip(held)
-            .map(|(mapped, held)| {
+            .map(|((mapped, asked), held)| {
                 let open = Open {
                     method: self.method,
                     ports: vec![mapped.clone()],
                     router_ip: self.router_ip,
+                    asked: vec![asked],
                     held,
                 };
                 (mapped, open)
@@ -359,24 +407,57 @@ impl Open {
         }
     }
 
-    /// Push the lease out. Called as [`next_renewal`] says for as long as
-    /// anything wants the port.
-    pub async fn renew(&mut self) -> Result<(), String> {
+    /// Push the lease out. Called as [`renewal_due`] says for as long as anything
+    /// wants the port.
+    pub(crate) async fn renew(&mut self) -> Result<(), NotOpened> {
         match &mut self.held {
             Held::NatPmp(mappings) => {
                 for (mapping, port) in mappings.iter_mut().zip(&mut self.ports) {
-                    mapping.renew().await.map_err(|e| e.to_string())?;
+                    mapping.renew().await.map_err(|e| {
+                        if unanswered(&e) {
+                            NotOpened::Unanswered(e.to_string())
+                        } else {
+                            NotOpened::Refused(e.to_string())
+                        }
+                    })?;
                     port.external_port = mapping.external_port().get();
                 }
                 Ok(())
             }
-            Held::Upnp { gateway, ports } => {
-                let local = local_net().ok_or("this machine is on no network")?.addr;
-                renew_upnp(gateway, ports, &self.ports, local).await
+            Held::Upnp { gateway } => {
+                let local = local_net()
+                    .ok_or_else(|| NotOpened::Unanswered(NO_NETWORK.to_string()))?
+                    .addr;
+                renew_upnp(gateway, &self.asked, &self.ports, local).await
             }
             #[cfg(test)]
             Held::Nothing => Ok(()),
         }
+    }
+
+    /// Open the same ports on whatever router answers now, asking for the outside
+    /// ports the players were given. For a router that has stopped answering
+    /// where it was, so there is nothing to hand back there.
+    ///
+    /// On an error this is left as it was.
+    pub(crate) async fn reopen(&mut self, around: &Around) -> Result<(), Refused> {
+        let wanted: Vec<PortRequest> = self
+            .asked
+            .iter()
+            .zip(&self.ports)
+            .map(|(asked, port)| PortRequest {
+                outside: Some(port.external_port),
+                ..asked.clone()
+            })
+            .collect();
+        // The same way as before first. The same router at another address may
+        // have kept the port, and closing it later then takes one request.
+        let order = match self.method {
+            Method::NatPmp => [Method::NatPmp, Method::Upnp],
+            Method::Upnp => [Method::Upnp, Method::NatPmp],
+        };
+        *self = open_on(around, &wanted, order).await?;
+        Ok(())
     }
 
     /// Hand the ports back.
@@ -391,9 +472,11 @@ impl Open {
                     let _ = mapping.try_drop().await;
                 }
             }
-            Held::Upnp { gateway, ports } => {
-                for (protocol, external, _) in ports {
-                    let _ = gateway.remove_port(protocol, external).await;
+            Held::Upnp { gateway } => {
+                for port in self.ports {
+                    let _ = gateway
+                        .remove_port(port.transport.igd(), port.external_port)
+                        .await;
                 }
             }
             #[cfg(test)]
@@ -428,22 +511,18 @@ impl Refused {
     }
 }
 
-/// Open every port in `wanted`, or none of them.
-///
-/// Tries each method in [`ORDER`] in turn, rolling back anything a method opened
-/// before moving on, so the router is never left holding half a room's ports.
-pub async fn open(wanted: &[PortRequest]) -> Result<Open, Refused> {
-    let local = match local_net() {
-        Some(local) => local,
-        None => {
-            let nowhere = "this machine is on no network".to_string();
-            return Err(Refused {
-                nat_pmp: nowhere.clone(),
-                upnp: nowhere,
-            });
-        }
-    };
+const NO_NETWORK: &str = "this machine is on no network";
 
+/// This machine's network, and the UPnP router that answered a search on it or
+/// why none did.
+pub(crate) struct Around {
+    local: LocalNet,
+    gateway: Result<Gateway<Tokio>, String>,
+}
+
+/// Search the network for a router. `None` on no network at all.
+pub(crate) async fn look_around() -> Option<Around> {
+    let local = local_net()?;
     // The SSDP search happens first whichever method wins, because it is also
     // the only thing here that learns the router's address without guessing,
     // and NAT-PMP wants that address. A network with UPnP switched off pays
@@ -452,8 +531,34 @@ pub async fn open(wanted: &[PortRequest]) -> Result<Open, Refused> {
     let mut options = SearchOptions::default();
     options.timeout = Some(SSDP_TIMEOUT);
     options.single_search_timeout = Some(SSDP_TIMEOUT);
-    let gateway = search_gateway(options).await;
-    let discovered = match &gateway {
+    let gateway = search_gateway(options)
+        .await
+        .map_err(|e| format!("no UPnP gateway answered ({e})"));
+    Some(Around { local, gateway })
+}
+
+/// Open every port in `wanted`, or none of them.
+pub async fn open(wanted: &[PortRequest]) -> Result<Open, Refused> {
+    match look_around().await {
+        Some(around) => open_on(&around, wanted, ORDER).await,
+        None => Err(Refused {
+            nat_pmp: NO_NETWORK.to_string(),
+            upnp: NO_NETWORK.to_string(),
+        }),
+    }
+}
+
+/// [`open`], on a network that has been searched.
+///
+/// Tries each method in `order` in turn, rolling back anything a method opened
+/// before moving on, so the router is never left holding half a room's ports.
+async fn open_on(
+    around: &Around,
+    wanted: &[PortRequest],
+    order: [Method; 2],
+) -> Result<Open, Refused> {
+    let Around { local, gateway } = around;
+    let discovered = match gateway {
         Ok(found) => match found.addr.ip() {
             IpAddr::V4(v4) => Some(v4),
             IpAddr::V6(_) => None,
@@ -464,15 +569,15 @@ pub async fn open(wanted: &[PortRequest]) -> Result<Open, Refused> {
     let mut nat_pmp_said = String::new();
     let mut upnp_said = String::new();
 
-    for (index, method) in ORDER.iter().enumerate() {
-        let more_methods = index + 1 < ORDER.len();
+    for (index, method) in order.iter().enumerate() {
+        let more_methods = index + 1 < order.len();
         let attempt = match method {
             Method::NatPmp => {
-                try_nat_pmp(wanted, local.addr, &gateway_candidates(local, discovered)).await
+                try_nat_pmp(wanted, local.addr, &gateway_candidates(*local, discovered)).await
             }
-            Method::Upnp => match &gateway {
+            Method::Upnp => match gateway {
                 Ok(found) => try_upnp(wanted, local.addr, found).await,
-                Err(e) => Err(format!("no UPnP gateway answered ({e})")),
+                Err(said) => Err(said.clone()),
             },
         };
         match attempt {
@@ -506,11 +611,19 @@ pub async fn open(wanted: &[PortRequest]) -> Result<Open, Refused> {
 
 /// Why a gateway address opened nothing.
 #[derive(Clone, Debug, PartialEq, Eq)]
-enum NotOpened {
+pub(crate) enum NotOpened {
     /// Nothing there answered, so another address may still be the router.
     Unanswered(String),
     /// Something there answered and said no.
     Refused(String),
+}
+
+impl NotOpened {
+    pub(crate) fn said(self) -> String {
+        match self {
+            NotOpened::Unanswered(said) | NotOpened::Refused(said) => said,
+        }
+    }
 }
 
 /// Every port over NAT-PMP or PCP, against the first gateway address that
@@ -567,7 +680,7 @@ async fn ask_nat_pmp(
         let attempt = match NonZeroU16::new(want.port) {
             Some(internal) => {
                 let options = PortMappingOptions {
-                    external_port: Some(internal),
+                    external_port: NonZeroU16::new(want.external()),
                     lifetime_seconds: Some(LEASE_SECONDS),
                     timeout_config: Some(NAT_PMP_TIMEOUT),
                 };
@@ -597,6 +710,7 @@ async fn ask_nat_pmp(
         .ok();
     Ok(Open {
         method: Method::NatPmp,
+        asked: wanted[..ports.len()].to_vec(),
         ports,
         router_ip,
         held: Held::NatPmp(mappings),
@@ -640,15 +754,7 @@ async fn map_one(
 /// An answer to either is an answer. A timeout, a socket that failed and a reply
 /// that is not valid in the protocol all say that no router answered.
 fn not_opened(pcp_said: &MappingFailure, nat_pmp_said: &natpmp::Failure) -> NotOpened {
-    let pcp_silent = matches!(
-        pcp_said,
-        MappingFailure::Pcp(
-            pcp::Failure::Timeout
-                | pcp::Failure::Socket(_)
-                | pcp::Failure::InvalidResponse(_)
-                | pcp::Failure::Nonce
-        )
-    ) || matches!(pcp_said, MappingFailure::NatPmp(said) if nat_pmp_unanswered(said));
+    let pcp_silent = unanswered(pcp_said);
     let nat_pmp_silent = nat_pmp_unanswered(nat_pmp_said);
     // Two protocols both reporting a timeout reads like two separate failures
     // and is one, so one sentence says it.
@@ -661,6 +767,20 @@ fn not_opened(pcp_said: &MappingFailure, nat_pmp_said: &natpmp::Failure) -> NotO
         NotOpened::Unanswered(said)
     } else {
         NotOpened::Refused(said)
+    }
+}
+
+/// Whether a failure says that no router answered.
+fn unanswered(said: &MappingFailure) -> bool {
+    match said {
+        MappingFailure::Pcp(said) => matches!(
+            said,
+            pcp::Failure::Timeout
+                | pcp::Failure::Socket(_)
+                | pcp::Failure::InvalidResponse(_)
+                | pcp::Failure::Nonce
+        ),
+        MappingFailure::NatPmp(said) => nat_pmp_unanswered(said),
     }
 }
 
@@ -687,7 +807,6 @@ async fn try_upnp(
     gateway: &Gateway<Tokio>,
 ) -> Result<Open, String> {
     let mut ports: Vec<Mapped> = Vec::new();
-    let mut held: Vec<(PortMappingProtocol, u16, String)> = Vec::new();
     let mut refused: Option<String> = None;
 
     for want in wanted {
@@ -695,7 +814,7 @@ async fn try_upnp(
         match add_upnp_port(
             gateway,
             protocol,
-            want.port,
+            want.external(),
             local,
             want.port,
             &want.description,
@@ -705,10 +824,9 @@ async fn try_upnp(
             Ok(()) => {
                 ports.push(Mapped {
                     port: want.port,
-                    external_port: want.port,
+                    external_port: want.external(),
                     transport: want.transport,
                 });
-                held.push((protocol, want.port, want.description.clone()));
             }
             Err(e) => {
                 refused = Some(e.to_string());
@@ -727,11 +845,11 @@ async fn try_upnp(
     };
     Ok(Open {
         method: Method::Upnp,
+        asked: wanted[..ports.len()].to_vec(),
         ports,
         router_ip,
         held: Held::Upnp {
             gateway: Box::new(gateway.clone()),
-            ports: held,
         },
     })
 }
@@ -739,18 +857,28 @@ async fn try_upnp(
 /// Ask for every UPnP mapping again, which is how a lease is renewed.
 async fn renew_upnp(
     gateway: &Gateway<Tokio>,
-    held: &[(PortMappingProtocol, u16, String)],
+    asked: &[PortRequest],
     mapped: &[Mapped],
     local: Ipv4Addr,
-) -> Result<(), String> {
-    for (protocol, external, description) in held {
-        let internal = mapped
-            .iter()
-            .find(|m| m.external_port == *external)
-            .map_or(*external, |m| m.port);
-        add_upnp_port(gateway, *protocol, *external, local, internal, description)
-            .await
-            .map_err(|e| e.to_string())?;
+) -> Result<(), NotOpened> {
+    for (want, port) in asked.iter().zip(mapped) {
+        add_upnp_port(
+            gateway,
+            port.transport.igd(),
+            port.external_port,
+            local,
+            port.port,
+            &want.description,
+        )
+        .await
+        .map_err(|e| match &e {
+            // Only a fault in the router's own words is an answer. Another
+            // device can hold the router's old address.
+            AddPortError::RequestError(said) if !matches!(said, RequestError::ErrorCode(..)) => {
+                NotOpened::Unanswered(e.to_string())
+            }
+            _ => NotOpened::Refused(e.to_string()),
+        })?;
     }
     Ok(())
 }
@@ -823,6 +951,7 @@ pub(crate) mod stand_in {
     pub struct Router {
         pub gateway: Gateway<Tokio>,
         seen: Arc<Mutex<Seen>>,
+        serving: tokio::task::JoinHandle<()>,
     }
 
     fn field(request: &str, name: &str) -> Option<String> {
@@ -878,7 +1007,7 @@ pub(crate) mod stand_in {
             let addr = listener.local_addr().unwrap();
             let seen = Arc::new(Mutex::new(Seen::default()));
             let served = Arc::clone(&seen);
-            tokio::spawn(async move {
+            let serving = tokio::spawn(async move {
                 while let Ok((mut socket, _)) = listener.accept().await {
                     let mut request = String::new();
                     let mut buf = [0u8; 4096];
@@ -927,7 +1056,30 @@ pub(crate) mod stand_in {
                 service_type: SERVICE.to_string(),
                 provider: Tokio,
             };
-            Router { gateway, seen }
+            Router {
+                gateway,
+                seen,
+                serving,
+            }
+        }
+
+        /// Answer nothing any more, as a router that has gone from this address.
+        pub async fn stop(&mut self) {
+            self.serving.abort();
+            let _ = (&mut self.serving).await;
+        }
+
+        /// What a search finds with this router on the network. Loopback only, so
+        /// nothing asked through it can reach a real one.
+        pub fn around(&self) -> Around {
+            Around {
+                local: LocalNet {
+                    addr: Ipv4Addr::LOCALHOST,
+                    prefix_len: 32,
+                    gateway: None,
+                },
+                gateway: Ok(self.gateway.clone()),
+            }
         }
 
         /// Every port or none, as [`super::open`] does over a real network.
@@ -993,21 +1145,20 @@ mod tests {
                 port: 8200,
                 transport: Transport::Tcp,
                 description: "Coilbox room".to_string(),
+                outside: None,
             },
             PortRequest {
                 port: 8452,
                 transport: Transport::Udp,
                 description: "Coilbox game".to_string(),
+                outside: None,
             },
         ];
         let open = try_upnp(&wanted, local, &router.gateway).await.unwrap();
         assert_eq!(router.names(), ["Coilbox room", "Coilbox game"]);
         router.forget_asked();
 
-        let Held::Upnp { gateway, ports } = &open.held else {
-            panic!("UPnP opened these");
-        };
-        renew_upnp(gateway, ports, &open.ports, local)
+        renew_upnp(&router.gateway, &open.asked, &open.ports, local)
             .await
             .unwrap();
         assert_eq!(router.names(), ["Coilbox room", "Coilbox game"]);
@@ -1025,6 +1176,34 @@ mod tests {
             assert!(first + again * 3 < ends, "{lease}");
         }
         assert_eq!(next_renewal(0, true), Duration::from_secs(1));
+    }
+
+    /// Issue #7098: a timer that had half an hour left when the computer went to
+    /// sleep still has it on waking, and the router has closed the port.
+    #[test]
+    fn a_port_is_renewed_at_once_after_a_long_sleep() {
+        let given = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000);
+        let after = |minutes: u64| given + Duration::from_secs(minutes * 60);
+        let due = |now| renewal_due(LEASE_SECONDS, given, None, now);
+        assert!(!due(given));
+        assert!(!due(after(29)));
+        assert!(due(after(30)));
+        assert!(due(after(600)));
+        // The clock was put back, so how long it has been is not known.
+        assert!(due(given - Duration::from_secs(1)));
+    }
+
+    #[test]
+    fn a_failed_renewal_is_tried_again_sooner_once_the_port_has_closed() {
+        let given = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000);
+        let after = |seconds: u64| given + Duration::from_secs(seconds);
+        let due = |failed, now| renewal_due(LEASE_SECONDS, given, Some(after(failed)), after(now));
+        // An eighth of the lease while it lasts.
+        assert!(!due(1800, 1800 + 449));
+        assert!(due(1800, 1800 + 450));
+        // Every minute after that.
+        assert!(!due(4000, 4059));
+        assert!(due(4000, 4060));
     }
 
     /// Ask three addresses that answer as told, and list the ones that were

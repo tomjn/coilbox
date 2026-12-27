@@ -29,11 +29,13 @@ fn a_rooms_ports() -> Vec<PortRequest> {
             port: 8200,
             transport: Transport::Tcp,
             description: "Coilbox lobby".to_string(),
+            outside: None,
         },
         PortRequest {
             port: 8452,
             transport: Transport::Udp,
             description: "Coilbox game".to_string(),
+            outside: None,
         },
     ]
 }

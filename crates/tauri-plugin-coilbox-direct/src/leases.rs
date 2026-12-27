@@ -11,7 +11,7 @@ use std::future::Future;
 
 use serde::{Deserialize, Serialize};
 
-use crate::portmap::{self, Mapped, Open, PortRequest, Refused};
+use crate::portmap::{self, Mapped, Open, PortRequest, Refused, Transport};
 use crate::reachability::{self, Opened, Ports, Reachability};
 use crate::stun;
 
@@ -26,7 +26,8 @@ pub enum Owner {
     Room,
     /// The battle this client hosts on a lobby server.
     Battle,
-    /// The game still running from a battle that another has taken the place of.
+    /// The game still running from a battle that another has taken the place of,
+    /// or from a room that has been stopped.
     Game,
 }
 
@@ -129,7 +130,7 @@ impl Leases {
         let mut problem = None;
         for lease in self.held.iter().filter(|l| l.is_one_of(&wanted)) {
             if let Err(e) = lease.ports.renew().await {
-                problem = Some(e);
+                problem = Some(e.said());
                 break;
             }
         }
@@ -162,20 +163,22 @@ impl Leases {
         let mut opened = None;
         if problem.is_none() {
             let mut mine = Vec::new();
+            let mut by = None;
             for lease in self.held.iter_mut().filter(|l| l.is_one_of(&wanted)) {
                 if !lease.owners.contains(&form) {
                     lease.owners.push(form.clone());
                 }
-                if let Some(now) = lease.ports.mapped().await {
-                    lease.mapped = now;
+                if let Some(now) = lease.ports.now().await {
+                    lease.mapped = now.mapped;
+                    by.get_or_insert((now.method, now.router_ip));
                 }
-                mine.push(lease);
+                mine.push(lease.mapped.clone());
             }
-            if let Some(first) = mine.first() {
+            if let Some((method, router_ip)) = by {
                 opened = Some(Opened {
-                    method: first.ports.method,
-                    router_ip: first.ports.router_ip,
-                    ports: mine.iter().map(|l| l.mapped.clone()).collect(),
+                    method,
+                    router_ip,
+                    ports: mine,
                 });
             }
         } else {
@@ -245,6 +248,23 @@ impl Leases {
         self.let_go(owner, |_| true).await
     }
 
+    /// The room has stopped, so its ports close. With its game still `playing`
+    /// the game's port is passed on to [`Owner::Game`], because the players come
+    /// in through it. Nobody can join the room any more, so its own port closes.
+    pub async fn room_stopped(&mut self, playing: bool) {
+        if playing {
+            for lease in &mut self.held {
+                if lease.owners.contains(&Owner::Room)
+                    && lease.mapped.transport == Transport::Udp
+                    && !lease.owners.contains(&Owner::Game)
+                {
+                    lease.owners.push(Owner::Game);
+                }
+            }
+        }
+        self.release(&Owner::Room).await;
+    }
+
     /// Close every port, whoever wants it.
     pub async fn release_all(&mut self) {
         self.reports.clear();
@@ -309,13 +329,14 @@ impl Leases {
 mod tests {
     use super::*;
     use crate::portmap::stand_in::Router;
-    use crate::portmap::Transport::{self, Tcp, Udp};
+    use crate::portmap::Transport::{Tcp, Udp};
 
     fn port(port: u16, transport: Transport) -> PortRequest {
         PortRequest {
             port,
             transport,
             description: "Coilbox".to_string(),
+            outside: None,
         }
     }
     fn room() -> Vec<PortRequest> {
@@ -424,6 +445,63 @@ mod tests {
         assert_eq!(router.now_open(), ["UDP 8452"]);
         assert_eq!(router.closed(), ["TCP 8200"]);
         leases.release(&Owner::Battle).await;
+        assert_eq!(router.now_open(), Vec::<String>::new());
+    }
+
+    /// A room whose ports a form opened.
+    async fn in_a_room(router: &Router) -> Leases {
+        let mut leases = Leases::default();
+        ask(&mut leases, router, room()).await;
+        leases.hand_over(FORM, Owner::Room, Previous::Close).await;
+        leases
+    }
+
+    /// Issue #7097: the players of the game come in through its port.
+    #[tokio::test]
+    async fn a_room_stopped_during_its_game_keeps_the_games_port_until_it_ends() {
+        let router = Router::start().await;
+        let mut leases = in_a_room(&router).await;
+        leases.room_stopped(true).await;
+        assert_eq!(router.now_open(), ["UDP 8452"]);
+        assert!(leases.has_any(&Owner::Game));
+        // Stopped twice, the second time after the game was thought to be over.
+        leases.room_stopped(false).await;
+        assert_eq!(router.now_open(), ["UDP 8452"]);
+        assert!(leases.release(&Owner::Game).await);
+        assert_eq!(router.now_open(), Vec::<String>::new());
+        assert_eq!(router.closed(), ["TCP 8200", "UDP 8452"]);
+    }
+
+    #[tokio::test]
+    async fn a_room_stopped_with_no_game_running_leaves_nothing_open() {
+        let router = Router::start().await;
+        let mut leases = in_a_room(&router).await;
+        leases.room_stopped(false).await;
+        assert_eq!(router.now_open(), Vec::<String>::new());
+    }
+
+    /// The next room plays on the same port, so the end of the last one's game
+    /// must not close it.
+    #[tokio::test]
+    async fn the_next_room_shares_the_port_of_the_last_ones_game() {
+        let router = Router::start().await;
+        let mut leases = in_a_room(&router).await;
+        leases.room_stopped(true).await;
+        ask(&mut leases, &router, room()).await;
+        leases.hand_over(FORM, Owner::Room, Previous::Close).await;
+        leases.release(&Owner::Game).await;
+        assert_eq!(router.now_open(), ["TCP 8200", "UDP 8452"]);
+        leases.room_stopped(false).await;
+        assert_eq!(router.now_open(), Vec::<String>::new());
+    }
+
+    /// Nothing says the game has ended, so its port is left for quitting.
+    #[tokio::test]
+    async fn quitting_closes_the_port_of_a_stopped_rooms_game() {
+        let router = Router::start().await;
+        let mut leases = in_a_room(&router).await;
+        leases.room_stopped(true).await;
+        leases.release_all().await;
         assert_eq!(router.now_open(), Vec::<String>::new());
     }
 

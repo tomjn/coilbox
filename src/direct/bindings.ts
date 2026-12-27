@@ -73,8 +73,16 @@ export const directStartRoom = defineCommand<
  * that silently stopped existing.
  */
 export const directStopRoom = defineCommand<
-  { reason?: string | null },
-  { stopped: boolean }
+  {
+    reason?: string | null;
+    /** The room's game may still be running, so its port stays open for it. */
+    playing?: boolean | null;
+  },
+  {
+    stopped: boolean;
+    /** The port of a game is still open, for `portLoan.ts` to close. */
+    gamePort: boolean;
+  }
 >("coilbox-direct", "direct_stop_room");
 
 /** What the room holds, or `{ room: null }` when this client is not hosting. */

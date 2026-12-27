@@ -13,12 +13,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 /** Every call this makes, in the order it made them. */
 let calls: string[] = [];
 let stopFails = false;
+/** Whether the last stop said that a game may be running. */
+let asked: boolean | null | undefined;
 
 vi.mock("./bindings", () => ({
-  directStopRoom: async ({ reason }: { reason?: string | null }) => {
+  directStopRoom: async ({
+    reason,
+    playing,
+  }: {
+    reason?: string | null;
+    playing?: boolean | null;
+  }) => {
     calls.push(`stop:${reason ?? ""}`);
+    asked = playing;
     if (stopFails) throw new Error("the room would not stop");
-    return { stopped: true };
+    return { stopped: true, gamePort: false };
   },
 }));
 
@@ -33,6 +42,7 @@ vi.mock("./hostedRoom", () => ({
 }));
 
 const { stopHostedRoom } = await import("./stopRoom");
+const { noteHostedRun } = await import("./portLoan");
 
 /** A disconnect that records itself, standing in for the store's. */
 async function disconnect() {
@@ -67,6 +77,21 @@ describe("stopping the room this client hosts", () => {
     await stopHostedRoom("alice", disconnect);
     expect(calls).toContain("publish:none");
   });
+
+  // Issue #7097. The players of a running game come in through its port.
+  it.each([
+    [true, true],
+    [false, false],
+    // Not known yet, just after a reload.
+    [null, true],
+  ])(
+    "with a game running: %s, asks to keep its port: %s",
+    async (run, keeps) => {
+      noteHostedRun(run);
+      await stopHostedRoom("alice", disconnect);
+      expect(asked).toBe(keeps);
+    },
+  );
 
   // A room that would not stop is still up, and saying it has gone would leave
   // the host with no button to press. The caller is told so it can say why.

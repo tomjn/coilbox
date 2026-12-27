@@ -20,15 +20,20 @@
 //! renews it. Who wants which port, and when it is handed back, is
 //! [`crate::leases`]'s to know.
 
+use std::future::Future;
 use std::net::Ipv4Addr;
 use std::sync::Arc;
+use std::time::{Duration, SystemTime};
 
 use serde::Serialize;
 use tauri::async_runtime::JoinHandle;
 use tokio::sync::Mutex;
 
 use crate::discovery;
-use crate::portmap::{is_public_v4, next_renewal, Mapped, Method, Open, PortRequest, Transport};
+use crate::portmap::{
+    self, is_public_v4, next_renewal, renewal_due, Around, Mapped, Method, NotOpened, Open,
+    PortRequest, Transport,
+};
 use crate::stun;
 
 /// Everything a host needs to know about whether anybody outside can reach them.
@@ -85,8 +90,6 @@ pub struct Reachability {
 
 /// A live mapping and the task keeping it alive.
 pub struct Ports {
-    pub(crate) method: Method,
-    pub(crate) router_ip: Option<Ipv4Addr>,
     /// The mapping itself, shared with the renewal task. `None` once it has been
     /// handed back.
     open: Arc<Mutex<Option<Open>>>,
@@ -96,15 +99,9 @@ pub struct Ports {
 impl Ports {
     /// Keep `open` open until [`Self::release`].
     pub(crate) fn holding(open: Open) -> Ports {
-        let (method, router_ip) = (open.method, open.router_ip);
         let open = Arc::new(Mutex::new(Some(open)));
         let renewal = tauri::async_runtime::spawn(renew_loop(Arc::clone(&open)));
-        Ports {
-            method,
-            router_ip,
-            open,
-            renewal,
-        }
+        Ports { open, renewal }
     }
 
     /// The slot [`Self::release`] empties, so a test can watch it happen.
@@ -114,7 +111,7 @@ impl Ports {
     }
 
     /// Ask the router for the port again now, rather than when it is next due.
-    pub(crate) async fn renew(&self) -> Result<(), String> {
+    pub(crate) async fn renew(&self) -> Result<(), NotOpened> {
         match self.open.lock().await.as_mut() {
             Some(open) => open.renew().await,
             None => Ok(()),
@@ -122,8 +119,14 @@ impl Ports {
     }
 
     /// The port as the router last gave it.
-    pub(crate) async fn mapped(&self) -> Option<Mapped> {
-        self.open.lock().await.as_ref()?.ports.first().cloned()
+    pub(crate) async fn now(&self) -> Option<Given> {
+        let held = self.open.lock().await;
+        let open = held.as_ref()?;
+        Some(Given {
+            method: open.method,
+            router_ip: open.router_ip,
+            mapped: open.ports.first()?.clone(),
+        })
     }
 
     /// Hand the port back to the router and stop renewing it.
@@ -134,6 +137,13 @@ impl Ports {
             open.release().await;
         }
     }
+}
+
+/// One port as the router last gave it.
+pub(crate) struct Given {
+    pub method: Method,
+    pub router_ip: Option<Ipv4Addr>,
+    pub mapped: Mapped,
 }
 
 /// The ports that opened, and what opened them.
@@ -210,27 +220,75 @@ fn report(
     }
 }
 
+/// How often the time of day is read while a port is open, so this is the
+/// longest a port that closed while the computer slept waits after it wakes.
+const LOOK_EVERY: Duration = Duration::from_secs(10);
+
 /// Push the lease out for as long as the port is wanted.
 ///
 /// A failed renewal is not reported, because there is nothing a host could
 /// usefully do about it. It is tried again sooner instead.
 async fn renew_loop(open: Arc<Mutex<Option<Open>>>) {
-    let mut failed = false;
+    let mut given = SystemTime::now();
+    let mut failed = None;
     loop {
-        let wait = match open.lock().await.as_ref() {
-            Some(mapping) => next_renewal(mapping.lease_seconds(), failed),
+        let lease = match open.lock().await.as_ref() {
+            Some(mapping) => mapping.lease_seconds(),
             None => return,
         };
-        tokio::time::sleep(wait).await;
-        let mut held = open.lock().await;
-        let Some(mapping) = held.as_mut() else { return };
-        failed = mapping.renew().await.is_err();
+        let now = SystemTime::now();
+        if !renewal_due(lease, given, failed, now) {
+            tokio::time::sleep(LOOK_EVERY.min(next_renewal(lease, failed.is_some()))).await;
+            continue;
+        }
+        if renew_or_follow(&open, portmap::look_around()).await {
+            (given, failed) = (now, None);
+        } else {
+            failed = Some(SystemTime::now());
+        }
     }
+}
+
+/// Renew the port, or open it on the router that `search` finds when the one that
+/// opened it answers no more. A router that restarts can come back at another
+/// address (issue #7098). One that refuses is still there, so it is left alone.
+///
+/// Says whether the port is open now.
+async fn renew_or_follow(
+    open: &Arc<Mutex<Option<Open>>>,
+    search: impl Future<Output = Option<Around>>,
+) -> bool {
+    let renewed = match open.lock().await.as_mut() {
+        Some(mapping) => mapping.renew().await,
+        None => return false,
+    };
+    match renewed {
+        Ok(()) => return true,
+        Err(NotOpened::Refused(_)) => return false,
+        Err(NotOpened::Unanswered(_)) => {}
+    }
+    // Not while holding the port, because the search takes seconds and the port
+    // may be handed back in them.
+    let Some(around) = search.await else {
+        return false;
+    };
+    let mut held = Arc::clone(open).lock_owned().await;
+    // A task of its own, which `Ports::release` cannot abort. It waits for this
+    // instead, and then closes the port on the router that has just opened it.
+    tauri::async_runtime::spawn(async move {
+        match held.as_mut() {
+            Some(mapping) => mapping.reopen(&around).await.is_ok(),
+            None => false,
+        }
+    })
+    .await
+    .unwrap_or(false)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::portmap::stand_in::Router;
     use crate::portmap::Refused;
 
     fn asked() -> Vec<Mapped> {
@@ -461,5 +519,81 @@ mod tests {
         let out = report(Some(&open), &asked(), &[], None, None);
         assert!(!out.double_nat);
         assert_eq!(out.method, Some(Method::NatPmp));
+    }
+
+    /// UDP 8452 open on `router`, which players were told is 9000 outside.
+    async fn held_by(router: &Router) -> Arc<Mutex<Option<Open>>> {
+        let wanted = [PortRequest {
+            port: 8452,
+            transport: Transport::Udp,
+            description: "Coilbox game".to_string(),
+            outside: Some(9000),
+        }];
+        let open = router.open(&wanted).await.expect("it opens");
+        assert_eq!(router.now_open(), ["UDP 9000"]);
+        Arc::new(Mutex::new(Some(open)))
+    }
+
+    /// Issue #7098: the router restarted and came back at another address.
+    #[tokio::test]
+    async fn a_port_follows_a_router_to_its_new_address() {
+        let mut before = Router::start().await;
+        let after = Router::start().await;
+        let open = held_by(&before).await;
+        before.stop().await;
+
+        assert!(renew_or_follow(&open, async { Some(after.around()) }).await);
+        assert_eq!(after.now_open(), ["UDP 9000"]);
+        assert_eq!(after.names(), ["Coilbox game"]);
+
+        // From here on the new one is asked, and gets the port back.
+        after.forget_asked();
+        assert!(renew_or_follow(&open, async { panic!("it answers") }).await);
+        assert_eq!(after.asked(), ["UDP 9000"]);
+        let ports = Ports {
+            open,
+            renewal: tauri::async_runtime::spawn(async {}),
+        };
+        ports.release().await;
+        assert_eq!(after.now_open(), Vec::<String>::new());
+    }
+
+    /// It is where it was, so another search would find the same one.
+    #[tokio::test]
+    async fn a_router_that_refuses_is_not_searched_for() {
+        let router = Router::start().await;
+        let open = held_by(&router).await;
+        router.fail(true);
+        assert!(!renew_or_follow(&open, async { panic!("it answered") }).await);
+    }
+
+    /// The way back is looked for again later, with the port still known.
+    #[tokio::test]
+    async fn a_router_nobody_finds_leaves_the_port_to_the_next_try() {
+        let mut before = Router::start().await;
+        let after = Router::start().await;
+        let open = held_by(&before).await;
+        before.stop().await;
+        assert!(!renew_or_follow(&open, async { None }).await);
+        after.refuse(&[9000]);
+        assert!(!renew_or_follow(&open, async { Some(after.around()) }).await);
+        after.refuse(&[]);
+        assert!(renew_or_follow(&open, async { Some(after.around()) }).await);
+        assert_eq!(after.now_open(), ["UDP 9000"]);
+    }
+
+    #[tokio::test]
+    async fn a_port_handed_back_during_the_search_is_not_opened_again() {
+        let mut before = Router::start().await;
+        let after = Router::start().await;
+        let open = held_by(&before).await;
+        before.stop().await;
+        let slot = Arc::clone(&open);
+        let search = async {
+            slot.lock().await.take();
+            Some(after.around())
+        };
+        assert!(!renew_or_follow(&open, search).await);
+        assert_eq!(after.asked(), Vec::<String>::new());
     }
 }
