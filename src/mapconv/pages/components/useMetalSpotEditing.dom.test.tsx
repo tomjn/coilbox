@@ -429,4 +429,27 @@ describe("a drag of a drawn spot", () => {
       hill({ x: Math.round(x), z: 256 }) * SCALE,
     );
   });
+
+  it.each(["Escape", "a cancelled drag", "a drop where it began"])(
+    "puts the marker back at its height after %s",
+    (how) => {
+      const hill = (at: MapPoint) => at.x / 4;
+      const { dom, layer } = drawn(0, hill);
+      const marker = layer.discs()[0].parent;
+      if (!marker) throw new Error("no marker");
+      const height = hill(spots[0]) * SCALE;
+      dom.dispatchEvent(pointer("pointerdown", onSpot(), onSpot()));
+      dom.dispatchEvent(pointer("pointermove", onSpot() + 30, onSpot()));
+      expect(marker.position.y).toBeGreaterThan(height);
+      if (how === "Escape") {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      } else if (how === "a cancelled drag") {
+        dom.dispatchEvent(pointer("pointercancel", onSpot() + 30, onSpot()));
+      } else {
+        dom.dispatchEvent(pointer("pointermove", onSpot(), onSpot()));
+        dom.dispatchEvent(pointer("pointerup", onSpot(), onSpot()));
+      }
+      expect(marker.position.y).toBeCloseTo(height);
+    },
+  );
 });
