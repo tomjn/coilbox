@@ -163,23 +163,27 @@ describe("weatherEmitters on a generated map", () => {
 
   const on = (planet: PlanetId, land: TerrainExtension | undefined) =>
     weatherEmitters(weatherFor(planet), id, surface, land);
-  const embers = (land: TerrainExtension | undefined = extension) =>
-    on("volcanic", land).filter((e): e is PointEmitter => e.kind === "point");
+  const mistOn = (land: TerrainExtension) => on("acid", land) as PointEmitter[];
 
-  it("has ash in the air and embers off the lava", () => {
+  it("has ash in the air and nothing off the lava", () => {
     const { emitters: ash } = WEATHER.volcanic;
     expect(ash.length).toBeGreaterThan(0);
-    expect(on("volcanic", extension)).toEqual(expect.arrayContaining([...ash]));
-    expect(embers().length).toBeGreaterThan(10);
+    expect(ash.every((e) => e.kind === "air")).toBe(true);
+    for (const land of [
+      extension,
+      undefined,
+      { ...extension, shore: undefined },
+    ])
+      expect(on("volcanic", land)).toEqual(ash);
   });
 
-  it("has neither on an Ice map with the same land", () => {
+  it("has no ash on an Ice map with the same land", () => {
     expect(on("ice", extension)).toEqual(WEATHER.ice.emitters);
     for (const ash of WEATHER.volcanic.emitters)
       expect(WEATHER.ice.emitters).not.toContain(ash);
   });
 
-  it("starts every ember on lava", () => {
+  it("starts every patch of mist on the acid", () => {
     const layer = buildParticleLayer(
       new THREE.Scene(),
       [],
@@ -187,7 +191,8 @@ describe("weatherEmitters on a generated map", () => {
       mapWind(id),
       { value: 0 },
     );
-    const places = embers();
+    const places = mistOn(extension);
+    expect(places.length).toBeGreaterThan(10);
     layer.setEmitters(places);
     expect(layer.count).toBe(places.reduce((sum, e) => sum + e.count, 0));
     const start = layer.object.geometry.getAttribute("aStart");
@@ -227,7 +232,7 @@ describe("weatherEmitters on a generated map", () => {
   });
 
   it("lays mist flat on the acid, thickest near the shore", () => {
-    const mist = on("acid", extension) as PointEmitter[];
+    const mist = mistOn(extension);
     for (const patch of mist) {
       expect(patch.kind).toBe("point");
       expect(patch.keepTo).toBe("sea");
@@ -241,12 +246,7 @@ describe("weatherEmitters on a generated map", () => {
     expect(mist.length).toBeGreaterThan(near.places);
   });
 
-  it("puts the embers in the same places every time", () => {
-    expect(embers()).toEqual(embers());
-  });
-
-  it("has ash and no embers on a map that knows no shore", () => {
-    for (const land of [undefined, { ...extension, shore: undefined }])
-      expect(on("volcanic", land)).toEqual(WEATHER.volcanic.emitters);
+  it("puts the mist in the same places every time", () => {
+    expect(mistOn(extension)).toEqual(mistOn(extension));
   });
 });
