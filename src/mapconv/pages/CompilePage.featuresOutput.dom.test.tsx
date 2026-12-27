@@ -35,6 +35,8 @@ const m = vi.hoisted(() => ({
   placed: [] as { outDir: string; features: unknown[] }[],
   removed: [] as string[],
   kept: null as string | null,
+  overlays: [] as unknown[],
+  skipped: [] as unknown[],
   reads: 0,
 }));
 
@@ -85,6 +87,14 @@ vi.mock("../bindings", () => ({
   mcRemoveFeaturePlacer: async ({ outDir }: { outDir: string }) => {
     m.removed.push(outDir);
     return { written: [], removed: [], kept: null };
+  },
+  mcWriteOverlays: async (args: unknown) => {
+    m.overlays.push(args);
+    return {
+      written: ["mapconfig/overlays/oil.lua"],
+      removed: [],
+      skipped: m.skipped,
+    };
   },
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
@@ -257,6 +267,8 @@ afterEach(() => {
   m.placed = [];
   m.removed = [];
   m.kept = null;
+  m.overlays = [];
+  m.skipped = [];
   m.writeError = null;
   m.reads = 0;
 });
@@ -417,5 +429,100 @@ describe("Compile", () => {
     compile();
     expect(await screen.findByText(new RegExp(long))).toBeTruthy();
     expect(m.compiled).toEqual([]);
+  });
+});
+
+describe("the point overlays", () => {
+  const oil = {
+    key: "oil",
+    name: "Oil",
+    color: "#123456",
+    kinds: [{ id: "k1", feature: "seep" }, { id: "k2" }],
+    points: [
+      { x: 1, z: 2, rot: 90, value: 150, kind: "k1" },
+      { x: 3, z: 4, rot: 0, kind: "k2" },
+    ],
+  };
+
+  it("are written with their features, which nothing else places", async () => {
+    await setup({ overlays: [oil], removedOverlays: ["gas"] });
+    compile();
+    await waitFor(() => expect(m.overlays).toHaveLength(1));
+    expect(m.overlays).toEqual([
+      {
+        outDir: "/m",
+        overlays: [
+          {
+            key: "oil",
+            name: "Oil",
+            points: [
+              { x: 1, z: 2, rot: 90, value: 150, feature: "seep" },
+              { x: 3, z: 4, rot: 0 },
+            ],
+          },
+        ],
+        // The writer leaves the file of a key that an overlay has.
+        removed: ["gas", "oil"],
+        takeOver: [],
+      },
+    ]);
+    expect(m.written).toEqual([]);
+    expect(m.placed).toEqual([]);
+    // A compile that worked closes the Output drawer, so it is opened after the run.
+    const write = screen.getByRole<HTMLButtonElement>("button", {
+      name: /^Write$/,
+    });
+    await waitFor(() => expect(write.disabled).toBe(false));
+    await act(async () => {});
+    const drawer = document.querySelector(
+      '[aria-controls="compile-output"]',
+    ) as HTMLElement;
+    expect(drawer.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(drawer);
+    expect(await screen.findByText("Wrote the point overlays")).toBeTruthy();
+  });
+
+  it("are written again from the Write menu", async () => {
+    await setup({ overlays: [oil] });
+    compile();
+    await waitFor(() => expect(m.overlays).toHaveLength(1));
+    const write = screen.getByRole("button", {
+      name: /^Write$/,
+    }) as HTMLButtonElement;
+    await waitFor(() => expect(write.disabled).toBe(false));
+    fireEvent.click(write);
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Write point overlays$/ }),
+    );
+    await waitFor(() => expect(m.overlays).toHaveLength(2));
+  });
+
+  it("have their files taken away when the last one is deleted", async () => {
+    await setup({ removedOverlays: ["oil"] });
+    compile();
+    await waitFor(() => expect(m.overlays).toHaveLength(1));
+    expect(m.overlays[0]).toMatchObject({ overlays: [], removed: ["oil"] });
+  });
+
+  it("are left out of a project that never had any", async () => {
+    await setup({});
+    compile();
+    await waitFor(() => expect(m.compiled).toHaveLength(1));
+    await act(async () => {});
+    expect(m.overlays).toEqual([]);
+  });
+
+  it("say which were not written, and why", async () => {
+    m.skipped = [
+      { index: 0, key: "oil", why: "author" },
+      { index: 1, key: "../up", why: "badKey" },
+      { index: 2, key: "gas", why: "repeated" },
+    ];
+    await setup({ overlays: [oil] });
+    compile();
+    const said = await screen.findByText(/The overlay oil was not written/);
+    expect(said.textContent).toContain("mapconfig/overlays/oil.lua");
+    expect(said.textContent).toContain('"../up"');
+    expect(said.textContent).toContain("A second overlay with the key gas");
   });
 });

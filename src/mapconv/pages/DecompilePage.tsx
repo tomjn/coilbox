@@ -75,8 +75,6 @@ import {
 // filters (handled by the separate folder button), but it can be dragged in.
 const ACCEPTS = /\.(smf|sdz|sd7|sdd)$/i;
 
-/** The decompile result panel's data (shared with the persisted draft). */
-
 /** Extract source images from a `.smf`, or a `.sdz`/`.sd7` archive. */
 export default function DecompilePage() {
   const { t } = useLingui();

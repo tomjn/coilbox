@@ -374,6 +374,16 @@ fn a_vm_over_its_memory_limit_fails_with_an_error() {
     assert!(lua.eval_value_raw(src, "limited").is_err());
 }
 
+#[test]
+fn a_vm_over_its_time_limit_fails_with_an_error() {
+    let lua = SpringLua::new(fixture("selfcontained")).unwrap();
+    let src = "local n = 0; for i = 1, 100000 do n = n + 1 end; return { n = n }";
+    lua.eval_value_raw(src, "no limit").unwrap();
+    lua.set_time_limit(std::time::Duration::ZERO);
+    let error = lua.eval_value_raw(src, "limited").unwrap_err().to_string();
+    assert!(error.contains("it ran for more than"), "{error}");
+}
+
 /// What a compiled Lua file starts with.
 const COMPILED: &str = "\u{1b}Lua";
 

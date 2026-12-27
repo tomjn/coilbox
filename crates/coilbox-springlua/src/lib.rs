@@ -42,6 +42,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Duration;
 
 use mlua::chunk::ChunkMode;
 use mlua::{Lua, LuaSerdeExt, Value};
@@ -126,6 +127,11 @@ impl SpringLua {
     /// Lua that asks for more fails with an error.
     pub fn set_memory_limit(&self, bytes: usize) -> Result<()> {
         self.limits.set_memory(&self.lua, bytes)
+    }
+
+    /// Let each call into this VM take `time`, in place of what every VM is given.
+    pub fn set_time_limit(&self, time: Duration) {
+        self.limits.set_time(time);
     }
 
     /// Whether the last call was stopped by one of the limits every VM has, and

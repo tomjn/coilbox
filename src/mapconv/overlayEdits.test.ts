@@ -65,6 +65,11 @@ describe("keyProblem", () => {
   ])("refuses '%s'", (key, problem) => {
     expect(keyProblem(key, ["gas"])).toBe(problem);
   });
+
+  it("allows a key as long as its file can be written", () => {
+    expect(keyProblem("a".repeat(214), [])).toBeNull();
+    expect(keyProblem("a".repeat(215), [])).toBe("form");
+  });
 });
 
 describe("overlays and their removed keys", () => {

@@ -8787,6 +8787,10 @@ msgstr "A row already at a fixed number stays fixed, since that number does not 
 msgid "A search query"
 msgstr "A search query"
 
+#: src/mapconv/overlayFiles.ts
+msgid "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
+msgstr "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
+
 #: src/lego/environment.ts
 msgid "A see-through sea at y = 0, for how a hull sits in it."
 msgstr "A see-through sea at y = 0, for how a hull sits in it."
@@ -47948,6 +47952,14 @@ msgstr "The outcome could not be read from the replay. How did the battle end?"
 msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
 msgstr "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
 
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
+msgstr "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
+
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores, {LONGEST_KEY} characters at most. Names that Windows keeps for itself, such as con and aux, cannot be used."
+msgstr "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores, {LONGEST_KEY} characters at most. Names that Windows keeps for itself, such as con and aux, cannot be used."
+
 #: src/skins/readSkin.ts
 msgid "The page background"
 msgstr "The page background"
@@ -55084,6 +55096,10 @@ msgstr "Write map options"
 msgid "Write mapinfo.lua"
 msgstr "Write mapinfo.lua"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write point overlays"
+msgstr "Write point overlays"
+
 #: src/profile/health.ts
 msgid "Write root \"{writeRootPath}\" is outside the package (\"{appDir}\"). Downloads and release updates would land there, not with the package. Point the write root at a folder under the package."
 msgstr "Write root \"{writeRootPath}\" is outside the package (\"{appDir}\"). Downloads and release updates would land there, not with the package. Point the write root at a folder under the package."
@@ -55271,6 +55287,10 @@ msgstr "Wrote the features as Lua"
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the map options"
 msgstr "Wrote the map options"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the point overlays"
+msgstr "Wrote the point overlays"
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "Wrote the start boxes"

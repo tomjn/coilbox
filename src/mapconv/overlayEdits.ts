@@ -31,13 +31,18 @@ export type KeyProblem = "form" | "reserved" | "used";
 /** File names that Windows does not allow. */
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/;
 
+/** The longest key whose file can be written. A file name can have 255 bytes. `.lua`
+ *  takes 4, and the name the file has while it is written adds up to 37. The same as
+ *  `LONGEST_KEY` in `overlays.rs`. */
+export const LONGEST_KEY = 255 - 4 - 37;
+
 /** What is wrong with `key` for an overlay beside those with the keys `others`,
  *  or null. */
 export function keyProblem(
   key: string,
   others: readonly string[],
 ): KeyProblem | null {
-  if (!/^[a-z][a-z0-9_]*$/.test(key)) return "form";
+  if (!/^[a-z][a-z0-9_]*$/.test(key) || key.length > LONGEST_KEY) return "form";
   if (RESERVED.test(key)) return "reserved";
   return others.includes(key) ? "used" : null;
 }
