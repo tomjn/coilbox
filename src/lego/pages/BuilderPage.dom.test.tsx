@@ -1320,6 +1320,40 @@ describe("the texture view (#7282)", () => {
     }
   });
 
+  it("opens while the Timeline tab plays, and leaves that tab", async () => {
+    const actions = [
+      {
+        id: "a",
+        name: "Spin",
+        trigger: "Activate" as const,
+        loop: true,
+        keys: [],
+        tracks: [
+          {
+            piece: unit().rootPieceId,
+            kind: "turn" as const,
+            axis: 1 as const,
+            keys: [
+              { frame: 0, value: 0 },
+              { frame: 30, value: 1 },
+            ],
+          },
+        ],
+      },
+    ];
+    show(unit({ imported, actions }));
+    fireEvent.click(await screen.findByRole("button", { name: "Texture" }));
+    press("Timeline");
+    press("Play");
+    press("Show the texture");
+    expect(view()).not.toBeNull();
+    expect(
+      screen
+        .getByRole("button", { name: "Timeline" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+
   it("leaves the 3D view mounted", async () => {
     show(unit({ imported }));
     const before = await screen.findByTestId("unit-card");

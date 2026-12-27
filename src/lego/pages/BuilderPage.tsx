@@ -2709,6 +2709,8 @@ function Builder({ id }: { id: string | undefined }) {
     setPlacingAnchor(false);
     setPivotTool(null);
     setSplitting(null);
+    // The Timeline tab holds the unit in a pose, which needs the 3D view.
+    if (strip === "timeline") setStrip("script");
     setTextureOpen(true);
   }
   // Whether "whole model" flip, mirror and recalculate normals have anything
