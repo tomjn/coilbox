@@ -25,6 +25,7 @@ import {
   ListChecks,
   Loader2,
   MapPin,
+  MapPinned,
   Mountain,
   Package,
   PackageCheck,
@@ -106,6 +107,7 @@ import {
   mcWriteMapOptions,
   mcWriteMetalLayout,
   mcWriteMinimap,
+  mcWriteOverlays,
   mcWriteSkybox,
   mcWriteSplats,
   mcWriteStartBoxes,
@@ -199,6 +201,7 @@ import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows, rowPoint } from "../mirrorPlaced";
 import { useNoFog } from "../noFog";
 import { outputFolderProblems } from "../outputFolder";
+import { overlaysToWrite, skippedText } from "../overlayFiles";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
@@ -639,6 +642,14 @@ export default function CompilePage() {
     null,
   );
   const [optionsError, setOptionsError] = useState<string | null>(null);
+  const [writingOverlays, setWritingOverlays] = useState(false);
+  const [overlayFiles, setOverlayFiles] = useState<Awaited<
+    ReturnType<typeof mcWriteOverlays>
+  > | null>(null);
+  const [overlaysError, setOverlaysError] = useState<string | null>(null);
+  // The keys written since the page opened, for undo: an overlay it takes back is not
+  // in the project's list of removed keys.
+  const wroteOverlays = useRef({ place: "", keys: new Set<string>() });
   const [packaging, setPackaging] = useState(false);
   const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
     "mapconv.packageFormat",
@@ -1068,6 +1079,8 @@ export default function CompilePage() {
     setBoxError(null);
     setOptionsFile(null);
     setOptionsError(null);
+    setOverlayFiles(null);
+    setOverlaysError(null);
     setLayoutFile(null);
     setLayoutFileError(null);
     clearPackage();
@@ -1292,6 +1305,30 @@ export default function CompilePage() {
     );
   }
 
+  /** Writes the point overlays, and takes away the files of those that are gone. */
+  function writeOverlays(dir: string) {
+    const { overlays = [], removedOverlays = [] } = mapDoc.doc;
+    const place = `${docFolder}|${dir}`;
+    if (wroteOverlays.current.place !== place)
+      wroteOverlays.current = { place, keys: new Set() };
+    const { keys } = wroteOverlays.current;
+    for (const { key } of overlays) keys.add(key);
+    return writeKeptFile(
+      {
+        setWriting: setWritingOverlays,
+        setFile: setOverlayFiles,
+        setError: setOverlaysError,
+      },
+      () =>
+        mcWriteOverlays({
+          outDir: dir,
+          overlays: overlaysToWrite(overlays),
+          removed: [...new Set([...removedOverlays, ...keys])],
+          takeOver: [],
+        }),
+    );
+  }
+
   /** The kept files, in the order they are written. `asked` is what the project
    *  says about the file, so only a project that has chosen can have one to take
    *  away. */
@@ -1317,6 +1354,15 @@ export default function CompilePage() {
         remove: removeStartBoxes,
       },
       { wanted: writesOptions, write: writeMapOptions },
+      {
+        wanted:
+          hasOverlays ||
+          (mapDoc.ready &&
+            docFolder !== "" &&
+            (mapDoc.doc.removedOverlays !== undefined ||
+              wroteOverlays.current.keys.size > 0)),
+        write: writeOverlays,
+      },
     ];
   }
 
@@ -2103,6 +2149,7 @@ export default function CompilePage() {
     writingBoxes ||
     writingOptions ||
     writingLayout ||
+    writingOverlays ||
     packaging ||
     installing ||
     testing ||
@@ -2136,6 +2183,8 @@ export default function CompilePage() {
     mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
   const writesOptions =
     mapDoc.ready && docFolder !== "" && mapDoc.doc.mapOptions !== undefined;
+  const hasOverlays =
+    mapDoc.ready && docFolder !== "" && (mapDoc.doc.overlays?.length ?? 0) > 0;
   // Switching the start box file off takes coilbox's away at once, as choosing
   // another way for the features does.
   const lastBoxes = useRef({ folder: docFolder, on: writesBoxes });
@@ -3651,11 +3700,14 @@ export default function CompilePage() {
     />
   );
 
+  const overlaysFailure =
+    overlaysError ?? skippedText(overlayFiles?.skipped ?? []);
   // Why a file of coilbox's own in the map's folder was not written or taken away.
   const fileErrors = [
     ["features", placerError ?? placer?.kept],
     ["layout", layoutFileError ?? layoutFile?.kept],
     ["boxes", boxError ?? boxFile?.kept],
+    ["overlays", overlaysFailure],
   ].filter(([, message]) => message);
 
   // A failed action shows its error in the output drawer.
@@ -3673,7 +3725,8 @@ export default function CompilePage() {
     boxError ??
     boxFile?.kept ??
     optionsError ??
-    optionsFile?.kept;
+    optionsFile?.kept ??
+    overlaysFailure;
   useEffect(() => {
     if (failure) setOutputOpen(true);
   }, [failure]);
@@ -3713,7 +3766,8 @@ export default function CompilePage() {
     writingPlacer ||
     writingBoxes ||
     writingOptions ||
-    writingLayout;
+    writingLayout ||
+    writingOverlays;
   const testFailure =
     test.state === "failed"
       ? t`Test play stopped at ${i18n._(TEST_STEP_NAME[test.step])}.`
@@ -4685,6 +4739,11 @@ export default function CompilePage() {
                           <Trans>Wrote the map options</Trans>
                         </p>
                       )}
+                      {overlayFiles && overlayFiles.written.length > 0 && (
+                        <p className="mt-2 text-sm">
+                          <Trans>Wrote the point overlays</Trans>
+                        </p>
+                      )}
                       <DrawerError
                         message={optionsError ?? optionsFile?.kept}
                       />
@@ -4992,6 +5051,20 @@ export default function CompilePage() {
                       <ListChecks /> <Trans>Write map options</Trans>
                     </Button>
                   )}
+                  {hasOverlays && result && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      onClick={() => {
+                        setWriteMenuOpen(false);
+                        void writeOverlays(result.outDir);
+                      }}
+                      disabled={writingOverlays || packaging}
+                    >
+                      <MapPinned /> <Trans>Write point overlays</Trans>
+                    </Button>
+                  )}
                 </PopoverContent>
               </Popover>
             </div>
@@ -5032,6 +5105,7 @@ export default function CompilePage() {
                       writingBoxes ||
                       writingOptions ||
                       writingLayout ||
+                      writingOverlays ||
                       installing
                     }
                   >

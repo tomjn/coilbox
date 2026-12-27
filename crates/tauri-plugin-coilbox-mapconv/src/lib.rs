@@ -34,6 +34,7 @@ mod metal_layout;
 mod minimap;
 mod mip_holes;
 mod mirror;
+mod overlays;
 mod patch_files;
 mod patch_ground;
 mod patch_heights;
@@ -2201,6 +2202,39 @@ async fn mc_write_map_options(
     )
 }
 
+/// `mc_read_overlays` runs the files in `mapconfig/overlays` under the root of the
+/// map that compiles into `out_dir`, and returns `{ files }` (`overlays::Found`).
+#[tauri::command]
+async fn mc_read_overlays(out_dir: String) -> CliResult {
+    blocking_json(move || {
+        overlays::read(archive::archive_root(Path::new(&out_dir)))
+            .map(|files| json!({ "files": files }))
+    })
+    .await
+}
+
+/// `mc_write_overlays` writes each overlay as `mapconfig/overlays/<key>.lua` under
+/// the map's root, and removes the files coilbox wrote for overlays with no points
+/// and for the keys in `removed`. A file coilbox did not write is only replaced when
+/// its key is in `take_over`. The answer names the overlays that were not written.
+#[tauri::command]
+async fn mc_write_overlays(
+    out_dir: String,
+    overlays: Vec<overlays::Overlay>,
+    removed: Vec<String>,
+    take_over: Vec<String>,
+) -> CliResult {
+    blocking_json(move || {
+        overlays::write(
+            archive::archive_root(Path::new(&out_dir)),
+            &overlays,
+            &removed,
+            &take_over,
+        )
+    })
+    .await
+}
+
 fn placer_result(done: Result<Result<placer::Placement, String>, tauri::Error>) -> CliResult {
     match done {
         Ok(Ok(placement)) => match serde_json::to_value(placement) {
@@ -3580,6 +3614,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             mc_read_start_boxes,
             mc_read_map_options,
             mc_write_map_options,
+            mc_read_overlays,
+            mc_write_overlays,
             mc_file_stamps,
             mc_write_start_boxes,
             mc_remove_start_boxes,

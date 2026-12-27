@@ -10886,6 +10886,10 @@ msgstr "En rad som redan har ett fast tal förblir fast, eftersom det talet inte
 msgid "A search query"
 msgstr "En sökfråga"
 
+#: src/mapconv/overlayFiles.ts
+msgid "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
+msgstr ""
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "A see-through sea at y = 0, for how a hull sits in it."
@@ -59185,6 +59189,14 @@ msgstr "Utfallet kunde inte läsas från reprisen. Hur slutade striden?"
 msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
 msgstr "Utdatamappen {outDir} finns inte, så kartan kompileras inte. Anslut dess enhet eller välj en annan mapp."
 
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
+msgstr ""
+
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores. Names that Windows keeps for itself, such as con and aux, cannot be used."
+msgstr ""
+
 #: src/skins/readSkin.ts
 #, fuzzy
 msgid "The page background"
@@ -68023,6 +68035,10 @@ msgstr "Skriv kartalternativ"
 msgid "Write mapinfo.lua"
 msgstr "Skriv mapinfo.lua"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write point overlays"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Write root \"{writeRootPath}\" is outside the package (\"{appDir}\"). Downloads and release updates would land there, not with the package. Point the write root at a folder under the package."
@@ -68256,6 +68272,10 @@ msgstr "Skrev kartobjekten som Lua"
 #, fuzzy
 msgid "Wrote the map options"
 msgstr "Skrev kartalternativen"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the point overlays"
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
