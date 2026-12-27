@@ -342,20 +342,20 @@ A campaign can have a map. The player then sees the map as the campaign's page, 
 
 The map is either generated from a few settings, or a [hand-made map](hand-made-maps.md). Choose it in the **Map** section of the campaign editor, between **Units** and **Missions**.
 
-![The Map section of the campaign editor. It has the Map style, Shape and Map size fields, the Reroll and Remove map buttons, and a generated map with the five missions placed and listed beside it. Below the map, the Location name field renames the selected location.](/screenshots/campaign-builder-map.png)
+![The Map section of the campaign editor. It has the Map style and Shape pictures, the Map size steps, the Reroll and Remove map buttons, and a generated map with the five missions placed and listed beside it. Below the map, the Location name field renames the selected location.](/screenshots/campaign-builder-map.png)
 
 ### Give a campaign a generated map
 
 1. Open the campaign in Campaign builder and expand **Map**.
 2. Select **Generate a map**. You get a Galaxy map with a random seed.
-3. Change the fields until you like the map. Each change draws it again.
+3. Pick a style, a shape and a size until you like the map. Each change draws it again.
 4. Select **Reroll** for another map with the same settings.
 
 The fields are the ones New operation has for a conquest.
 
 | Field | What it does |
 | --- | --- |
-| **Map style** | Galaxy (starfield), Theatre (flat chart), Cities (roads across generated land) or Territories (provinces on generated land). |
+| **Map style** | Galaxy is a starfield, Theatre a flat chart, Cities has roads across generated land, and Territories has provinces on generated land. |
 | **Planet** | The world the land is built on. Cities and Territories only. **Surprise me** picks one from the seed. |
 | **Shape** | How the locations are laid out. The choices depend on the style and the planet. **Surprise me** picks one from the seed. |
 | **Map size** | How many locations the map has. Every size is on offer, whatever the author has unlocked in Conquest. |

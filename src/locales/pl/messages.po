@@ -5263,46 +5263,6 @@ msgstr "{MANIFEST_FILE}: warpath.{end} wskazuje \"{endId}\", a to nie jest ident
 msgid "{manualText} and {slavedText}"
 msgstr "{manualText} i {slavedText}"
 
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Colossal (120 systems)} locations {Colossal (120 locations)} cities {Colossal (120 cities)} provinces {Colossal (120 provinces)} other {Colossal (120 {many})}}"
-msgstr "{many, select, systems {Kolosalna (120 układów)} locations {Kolosalna (120 lokacji)} cities {Kolosalna (120 miast)} provinces {Kolosalna (120 prowincji)} other {Kolosalna (120 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Immense (80 systems)} locations {Immense (80 locations)} cities {Immense (80 cities)} provinces {Immense (80 provinces)} other {Immense (80 {many})}}"
-msgstr "{many, select, systems {Ogromna (80 układów)} locations {Ogromna (80 lokacji)} cities {Ogromna (80 miast)} provinces {Ogromna (80 prowincji)} other {Ogromna (80 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Large (28 systems)} locations {Large (28 locations)} cities {Large (28 cities)} provinces {Large (28 provinces)} other {Large (28 {many})}}"
-msgstr "{many, select, systems {Duża (28 układów)} locations {Duża (28 lokacji)} cities {Duża (28 miast)} provinces {Duża (28 prowincji)} other {Duża (28 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Medium (18 systems)} locations {Medium (18 locations)} cities {Medium (18 cities)} provinces {Medium (18 provinces)} other {Medium (18 {many})}}"
-msgstr "{many, select, systems {Średnia (18 układów)} locations {Średnia (18 lokacji)} cities {Średnia (18 miast)} provinces {Średnia (18 prowincji)} other {Średnia (18 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Small (12 systems)} locations {Small (12 locations)} cities {Small (12 cities)} provinces {Small (12 provinces)} other {Small (12 {many})}}"
-msgstr "{many, select, systems {Mała (12 układów)} locations {Mała (12 lokacji)} cities {Mała (12 miast)} provinces {Mała (12 prowincji)} other {Mała (12 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Sprawling (40 systems)} locations {Sprawling (40 locations)} cities {Sprawling (40 cities)} provinces {Sprawling (40 provinces)} other {Sprawling (40 {many})}}"
-msgstr "{many, select, systems {Rozległa (40 układów)} locations {Rozległa (40 lokacji)} cities {Rozległa (40 miast)} provinces {Rozległa (40 prowincji)} other {Rozległa (40 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Titanic (160 systems)} locations {Titanic (160 locations)} cities {Titanic (160 cities)} provinces {Titanic (160 provinces)} other {Titanic (160 {many})}}"
-msgstr "{many, select, systems {Tytaniczna (160 układów)} locations {Tytaniczna (160 lokacji)} cities {Tytaniczna (160 miast)} provinces {Tytaniczna (160 prowincji)} other {Tytaniczna (160 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Vast (56 systems)} locations {Vast (56 locations)} cities {Vast (56 cities)} provinces {Vast (56 provinces)} other {Vast (56 {many})}}"
-msgstr "{many, select, systems {Wielka (56 układów)} locations {Wielka (56 lokacji)} cities {Wielka (56 miast)} provinces {Wielka (56 prowincji)} other {Wielka (56 {many})}}"
-
 #: src/multiplayer/pages/MatchmakingPage.tsx
 #: src/packs/pages/components/ImportPackForm.tsx
 #: src/profile/health.ts
@@ -18556,11 +18516,6 @@ msgstr "Krążenie wokół jednostki"
 msgid "Cities"
 msgstr "Miasta"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Cities (roads across generated land)"
-msgstr "Miasta (drogi przez wygenerowany ląd)"
-
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 #, fuzzy
 msgid "Claim my hub player page"
@@ -28407,11 +28362,6 @@ msgstr "Zdobądź ulepszenie w terenie"
 msgid "Galaxy"
 msgstr "Galaktyka"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Galaxy (starfield)"
-msgstr "Galaktyka (pole gwiazd)"
-
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Galaxy conquered"
@@ -35331,7 +35281,6 @@ msgstr "Ustawienia mapy"
 msgid "map side graphic"
 msgstr "grafika boczna mapy"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/play/pages/components/MapCard.tsx
@@ -35349,7 +35298,6 @@ msgstr "Jednostki mapy do dodania"
 msgid "Map sizes"
 msgstr "Rozmiary map"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/MapShapePictureFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -44554,7 +44502,6 @@ msgstr "płaszczyzna"
 msgid "Plane colour"
 msgstr "Kolor płaszczyzny"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #, fuzzy
@@ -46046,7 +45993,6 @@ msgstr "Promień"
 msgid "radius {radius} elmos"
 msgstr "promień {radius} elmo"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
@@ -52046,7 +51992,6 @@ msgstr "Cienie"
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Cienie, woda, cząsteczki i wygładzanie krawędzi."
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
@@ -55288,7 +55233,6 @@ msgstr "Obsługuje warunki: {supportedConditions} z {conditionCount}, akcje: {su
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/PictureFields.tsx
-#: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "Zaskocz mnie"
@@ -55927,11 +55871,6 @@ msgstr "Typy terenu"
 #, fuzzy
 msgid "Territories"
 msgstr "Terytoria"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Territories (provinces on generated land)"
-msgstr "Terytoria (prowincje na wygenerowanym lądzie)"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -60535,11 +60474,6 @@ msgstr "Tamtejszy plik obiektu wraku zmienił się, odkąd zapisał go coilbox, 
 #, fuzzy
 msgid "Theatre"
 msgstr "Teatr działań"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Theatre (flat chart)"
-msgstr "Teatr działań (płaska mapa)"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -67931,7 +67865,6 @@ msgstr "Działa z każdą grą. Coilbox zapisuje {WORKSHOP_MUTATOR_FOLDER} i zap
 msgid "workshop"
 msgstr "warsztat"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx

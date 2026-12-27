@@ -1,5 +1,4 @@
-import { MAP_STYLE_OPTIONS } from "./mapStyle";
-import type { MapSkin } from "./model";
+import { MAP_SKINS, type MapSkin } from "./model";
 
 /**
  * What the "Generate a map" form remembers from the last map made (issue
@@ -30,7 +29,7 @@ export interface GenerateChoices {
   start: "edge" | "centre";
 }
 
-const STYLES = MAP_STYLE_OPTIONS.map((o) => o.value as string);
+const STYLES: readonly string[] = MAP_SKINS;
 
 /**
  * The choices read back from a stored value, with any field of the wrong

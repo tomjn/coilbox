@@ -5264,46 +5264,6 @@ msgstr "{MANIFEST_FILE}: το warpath.{end} ορίζει το «{endId}», πο�
 msgid "{manualText} and {slavedText}"
 msgstr "{manualText} και {slavedText}"
 
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Colossal (120 systems)} locations {Colossal (120 locations)} cities {Colossal (120 cities)} provinces {Colossal (120 provinces)} other {Colossal (120 {many})}}"
-msgstr "{many, select, systems {Κολοσσιαίος (120 συστήματα)} locations {Κολοσσιαίος (120 τοποθεσίες)} cities {Κολοσσιαίος (120 πόλεις)} provinces {Κολοσσιαίος (120 επαρχίες)} other {Κολοσσιαίος (120 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Immense (80 systems)} locations {Immense (80 locations)} cities {Immense (80 cities)} provinces {Immense (80 provinces)} other {Immense (80 {many})}}"
-msgstr "{many, select, systems {Τεράστιος (80 συστήματα)} locations {Τεράστιος (80 τοποθεσίες)} cities {Τεράστιος (80 πόλεις)} provinces {Τεράστιος (80 επαρχίες)} other {Τεράστιος (80 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Large (28 systems)} locations {Large (28 locations)} cities {Large (28 cities)} provinces {Large (28 provinces)} other {Large (28 {many})}}"
-msgstr "{many, select, systems {Μεγάλος (28 συστήματα)} locations {Μεγάλος (28 τοποθεσίες)} cities {Μεγάλος (28 πόλεις)} provinces {Μεγάλος (28 επαρχίες)} other {Μεγάλος (28 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Medium (18 systems)} locations {Medium (18 locations)} cities {Medium (18 cities)} provinces {Medium (18 provinces)} other {Medium (18 {many})}}"
-msgstr "{many, select, systems {Μεσαίος (18 συστήματα)} locations {Μεσαίος (18 τοποθεσίες)} cities {Μεσαίος (18 πόλεις)} provinces {Μεσαίος (18 επαρχίες)} other {Μεσαίος (18 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Small (12 systems)} locations {Small (12 locations)} cities {Small (12 cities)} provinces {Small (12 provinces)} other {Small (12 {many})}}"
-msgstr "{many, select, systems {Μικρός (12 συστήματα)} locations {Μικρός (12 τοποθεσίες)} cities {Μικρός (12 πόλεις)} provinces {Μικρός (12 επαρχίες)} other {Μικρός (12 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Sprawling (40 systems)} locations {Sprawling (40 locations)} cities {Sprawling (40 cities)} provinces {Sprawling (40 provinces)} other {Sprawling (40 {many})}}"
-msgstr "{many, select, systems {Εκτεταμένος (40 συστήματα)} locations {Εκτεταμένος (40 τοποθεσίες)} cities {Εκτεταμένος (40 πόλεις)} provinces {Εκτεταμένος (40 επαρχίες)} other {Εκτεταμένος (40 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Titanic (160 systems)} locations {Titanic (160 locations)} cities {Titanic (160 cities)} provinces {Titanic (160 provinces)} other {Titanic (160 {many})}}"
-msgstr "{many, select, systems {Τιτάνιος (160 συστήματα)} locations {Τιτάνιος (160 τοποθεσίες)} cities {Τιτάνιος (160 πόλεις)} provinces {Τιτάνιος (160 επαρχίες)} other {Τιτάνιος (160 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Vast (56 systems)} locations {Vast (56 locations)} cities {Vast (56 cities)} provinces {Vast (56 provinces)} other {Vast (56 {many})}}"
-msgstr "{many, select, systems {Απέραντος (56 συστήματα)} locations {Απέραντος (56 τοποθεσίες)} cities {Απέραντος (56 πόλεις)} provinces {Απέραντος (56 επαρχίες)} other {Απέραντος (56 {many})}}"
-
 #: src/multiplayer/pages/MatchmakingPage.tsx
 #: src/packs/pages/components/ImportPackForm.tsx
 #: src/profile/health.ts
@@ -18559,11 +18519,6 @@ msgstr "Κύκλοι γύρω από τη μονάδα"
 msgid "Cities"
 msgstr "Πόλεις"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Cities (roads across generated land)"
-msgstr "Πόλεις (δρόμοι σε παραγόμενη ξηρά)"
-
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 #, fuzzy
 msgid "Claim my hub player page"
@@ -28414,11 +28369,6 @@ msgstr "Απόκτηση αναβάθμισης πεδίου"
 msgid "Galaxy"
 msgstr "Γαλαξίας"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Galaxy (starfield)"
-msgstr "Γαλαξίας (αστρικό πεδίο)"
-
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Galaxy conquered"
@@ -35341,7 +35291,6 @@ msgstr "Ρυθμίσεις χάρτη"
 msgid "map side graphic"
 msgstr "πλευρικό γραφικό χάρτη"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/play/pages/components/MapCard.tsx
@@ -35359,7 +35308,6 @@ msgstr "Μονάδες χάρτη που θα προστεθούν"
 msgid "Map sizes"
 msgstr "Μεγέθη χάρτη"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/MapShapePictureFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -44569,7 +44517,6 @@ msgstr "επίπεδο"
 msgid "Plane colour"
 msgstr "Χρώμα επιφάνειας νερού"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #, fuzzy
@@ -46063,7 +46010,6 @@ msgstr "Ακτίνα"
 msgid "radius {radius} elmos"
 msgstr "ακτίνα {radius} elmo"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
@@ -52068,7 +52014,6 @@ msgstr "Σκιές"
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Σκιές, νερό, σωματίδια και εξομάλυνση."
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
@@ -55317,7 +55262,6 @@ msgstr "Υποστηρίζει {supportedConditions} από {conditionCount} σ�
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/PictureFields.tsx
-#: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "Εκπλήξτε με"
@@ -55956,11 +55900,6 @@ msgstr "Τύποι εδάφους"
 #, fuzzy
 msgid "Territories"
 msgstr "Επικράτειες"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Territories (provinces on generated land)"
-msgstr "Επικράτειες (επαρχίες σε παραγόμενη ξηρά)"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -60564,11 +60503,6 @@ msgstr "Το αρχείο αντικειμένου του συντριμμιού
 #, fuzzy
 msgid "Theatre"
 msgstr "Θέατρο επιχειρήσεων"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Theatre (flat chart)"
-msgstr "Θέατρο επιχειρήσεων (επίπεδος χάρτης)"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -67961,7 +67895,6 @@ msgstr "Λειτουργεί για κάθε παιχνίδι. Το Coilbox γρ
 msgid "workshop"
 msgstr "εργαστήριο"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx

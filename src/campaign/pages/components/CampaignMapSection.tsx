@@ -8,7 +8,7 @@ import {
   PencilRuler,
   Trash2,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import {
   Collapsible,
   CollapsibleContent,
@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/popover";
 import { useHandmadeMaps } from "../../../conquest/handmade/useHandmadeMaps";
 import { NewMapForm } from "../../../conquest/mapEditor/NewMapForm";
-import { MapShapeFields } from "../../../conquest/pages/components/MapShapeFields";
+import { MapShapePictureFields } from "../../../conquest/pages/components/MapShapePictureFields";
 import {
   type MapShapeValue,
   offeredMapShape,
@@ -114,6 +114,9 @@ export function CampaignMapSection({
     /** What to do once the change is saved. */
     then?: () => void;
   } | null>(null);
+  /** The picture or button pressed last. The question opens beside it, because
+   * the section can be taller than the window. */
+  const pressed = useRef<HTMLElement | null>(null);
   // The drawer holds the `request` of the render it was opened in.
   const latest = useRef(campaign);
   latest.current = campaign;
@@ -218,24 +221,33 @@ export function CampaignMapSection({
       </h2>
 
       <CollapsibleContent className="flex flex-col gap-4 rounded-lg border border-border/50 bg-card p-4">
-        {source?.source === "generated" && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <MapShapeFields
-              hideWorld
-              value={source}
-              ceiling={CEILING}
-              onChange={(patch) =>
-                request(generatedSource(source.seed, { ...source, ...patch }))
-              }
-            />
-          </div>
-        )}
-
         <Popover
           open={pending !== null}
           onOpenChange={(open) => !open && setPending(null)}
         >
-          <PopoverAnchor asChild>
+          <PopoverAnchor virtualRef={pressed as RefObject<HTMLElement>} />
+          <div
+            className="flex flex-col gap-4"
+            onClickCapture={(e) => {
+              pressed.current = (e.target as Element).closest("button");
+            }}
+          >
+            {source?.source === "generated" && (
+              <div className="@container">
+                <div className="grid items-start gap-x-6 gap-y-4 @2xl:grid-cols-2">
+                  <MapShapePictureFields
+                    hideWorld
+                    value={source}
+                    ceiling={CEILING}
+                    onChange={(patch) =>
+                      request(
+                        generatedSource(source.seed, { ...source, ...patch }),
+                      )
+                    }
+                  />
+                </div>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               {!source && (
                 <>
@@ -320,14 +332,15 @@ export function CampaignMapSection({
                 </Button>
               )}
             </div>
-          </PopoverAnchor>
+          </div>
           {pending && (
-            // A select or a drawer that has just closed puts the focus back
-            // where it was, which would otherwise dismiss this as it opens.
+            // A drawer that has just closed puts the focus back where it was,
+            // which would otherwise dismiss this as it opens.
             <PopoverContent
               align="start"
               className="flex w-80 flex-col gap-3"
               onFocusOutside={(e) => e.preventDefault()}
+              onCloseAutoFocus={() => pressed.current?.focus()}
             >
               <div className="flex flex-col gap-1">
                 <h3 className="text-sm font-medium">

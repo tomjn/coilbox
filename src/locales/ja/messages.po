@@ -5263,46 +5263,6 @@ msgstr "{MANIFEST_FILE}：warpath.{end} は \"{endId}\" を指定しています
 msgid "{manualText} and {slavedText}"
 msgstr "{manualText} と {slavedText}"
 
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Colossal (120 systems)} locations {Colossal (120 locations)} cities {Colossal (120 cities)} provinces {Colossal (120 provinces)} other {Colossal (120 {many})}}"
-msgstr "{many, select, systems {超巨大（120 星系）} locations {超巨大（120 か所）} cities {超巨大（120 都市）} provinces {超巨大（120 州）} other {超巨大（120 {many}）}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Immense (80 systems)} locations {Immense (80 locations)} cities {Immense (80 cities)} provinces {Immense (80 provinces)} other {Immense (80 {many})}}"
-msgstr "{many, select, systems {巨大（80 星系）} locations {巨大（80 か所）} cities {巨大（80 都市）} provinces {巨大（80 州）} other {巨大（80 {many}）}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Large (28 systems)} locations {Large (28 locations)} cities {Large (28 cities)} provinces {Large (28 provinces)} other {Large (28 {many})}}"
-msgstr "{many, select, systems {大（28 星系）} locations {大（28 か所）} cities {大（28 都市）} provinces {大（28 州）} other {大（28 {many}）}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Medium (18 systems)} locations {Medium (18 locations)} cities {Medium (18 cities)} provinces {Medium (18 provinces)} other {Medium (18 {many})}}"
-msgstr "{many, select, systems {中（18 星系）} locations {中（18 か所）} cities {中（18 都市）} provinces {中（18 州）} other {中（18 {many}）}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Small (12 systems)} locations {Small (12 locations)} cities {Small (12 cities)} provinces {Small (12 provinces)} other {Small (12 {many})}}"
-msgstr "{many, select, systems {小（12 星系）} locations {小（12 か所）} cities {小（12 都市）} provinces {小（12 州）} other {小（12 {many}）}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Sprawling (40 systems)} locations {Sprawling (40 locations)} cities {Sprawling (40 cities)} provinces {Sprawling (40 provinces)} other {Sprawling (40 {many})}}"
-msgstr "{many, select, systems {広大（40 星系）} locations {広大（40 か所）} cities {広大（40 都市）} provinces {広大（40 州）} other {広大（40 {many}）}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Titanic (160 systems)} locations {Titanic (160 locations)} cities {Titanic (160 cities)} provinces {Titanic (160 provinces)} other {Titanic (160 {many})}}"
-msgstr "{many, select, systems {極大（160 星系）} locations {極大（160 か所）} cities {極大（160 都市）} provinces {極大（160 州）} other {極大（160 {many}）}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Vast (56 systems)} locations {Vast (56 locations)} cities {Vast (56 cities)} provinces {Vast (56 provinces)} other {Vast (56 {many})}}"
-msgstr "{many, select, systems {特大（56 星系）} locations {特大（56 か所）} cities {特大（56 都市）} provinces {特大（56 州）} other {特大（56 {many}）}}"
-
 #: src/multiplayer/pages/MatchmakingPage.tsx
 #: src/packs/pages/components/ImportPackForm.tsx
 #: src/profile/health.ts
@@ -18556,11 +18516,6 @@ msgstr "ユニットの周りを回る"
 msgid "Cities"
 msgstr "都市"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Cities (roads across generated land)"
-msgstr "都市（生成された陸地を道路が横断）"
-
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 #, fuzzy
 msgid "Claim my hub player page"
@@ -28407,11 +28362,6 @@ msgstr "現地改修を受ける"
 msgid "Galaxy"
 msgstr "銀河"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Galaxy (starfield)"
-msgstr "銀河（星空）"
-
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Galaxy conquered"
@@ -35330,7 +35280,6 @@ msgstr "マップの設定"
 msgid "map side graphic"
 msgstr "マップのサイド画像"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/play/pages/components/MapCard.tsx
@@ -35348,7 +35297,6 @@ msgstr "追加するマップ単位"
 msgid "Map sizes"
 msgstr "マップサイズ"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/MapShapePictureFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -44553,7 +44501,6 @@ msgstr "平面"
 msgid "Plane colour"
 msgstr "平面の色"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #, fuzzy
@@ -46045,7 +45992,6 @@ msgstr "半径"
 msgid "radius {radius} elmos"
 msgstr "半径 {radius} elmo"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
@@ -52045,7 +51991,6 @@ msgstr "影"
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "影、水、パーティクル、アンチエイリアス。"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
@@ -55287,7 +55232,6 @@ msgstr "{conditionCount} 個中 {supportedConditions} 個の条件と、{actionC
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/PictureFields.tsx
-#: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "おまかせ"
@@ -55926,11 +55870,6 @@ msgstr "地形の種類"
 #, fuzzy
 msgid "Territories"
 msgstr "領地"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Territories (provinces on generated land)"
-msgstr "領地（生成された陸地上の州）"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -60534,11 +60473,6 @@ msgstr "そこにある残骸のマップオブジェクトファイルは、coi
 #, fuzzy
 msgid "Theatre"
 msgstr "戦域"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Theatre (flat chart)"
-msgstr "戦域（平面図）"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -67930,7 +67864,6 @@ msgstr "どのゲームでも使えます。Coilbox は {WORKSHOP_MUTATOR_FOLDER
 msgid "workshop"
 msgstr "ワークショップ"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx

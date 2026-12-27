@@ -16,6 +16,8 @@ export interface PictureOption<V extends string> {
   disabled?: boolean;
   /** Words only a screen reader needs, such as a size's number of locations. */
   hidden?: string;
+  /** Two columns wide, for a label too long for one. */
+  wide?: boolean;
 }
 
 /**
@@ -119,7 +121,7 @@ function PictureTile<V extends string>({
   compact?: boolean;
   noteId: string;
 }) {
-  const { picture, label, description, disabled, hidden } = option;
+  const { picture, label, description, disabled, hidden, wide } = option;
   const itemId = useId();
   return (
     <label
@@ -127,6 +129,7 @@ function PictureTile<V extends string>({
       className={cn(
         "group relative flex min-h-8 min-w-8 cursor-pointer flex-col items-center gap-1 rounded-md border border-border/60 bg-background/50 p-1.5 text-center text-xs hover:border-foreground/50",
         compact && "flex-row justify-center px-2.5 py-1",
+        wide && "col-span-2",
         // The chosen tile, and the one the keyboard is on.
         "has-[[data-state=checked]]:border-foreground has-[[data-state=checked]]:bg-background/85 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
         "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:disabled]:hover:border-border/60",

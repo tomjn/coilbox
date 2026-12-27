@@ -5263,46 +5263,6 @@ msgstr "{MANIFEST_FILE}: warpath.{end} anger ”{endId}”, som inte är id:t f�
 msgid "{manualText} and {slavedText}"
 msgstr "{manualText} och {slavedText}"
 
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Colossal (120 systems)} locations {Colossal (120 locations)} cities {Colossal (120 cities)} provinces {Colossal (120 provinces)} other {Colossal (120 {many})}}"
-msgstr "{many, select, systems {Kolossal (120 system)} locations {Kolossal (120 platser)} cities {Kolossal (120 städer)} provinces {Kolossal (120 provinser)} other {Kolossal (120 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Immense (80 systems)} locations {Immense (80 locations)} cities {Immense (80 cities)} provinces {Immense (80 provinces)} other {Immense (80 {many})}}"
-msgstr "{many, select, systems {Enorm (80 system)} locations {Enorm (80 platser)} cities {Enorm (80 städer)} provinces {Enorm (80 provinser)} other {Enorm (80 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Large (28 systems)} locations {Large (28 locations)} cities {Large (28 cities)} provinces {Large (28 provinces)} other {Large (28 {many})}}"
-msgstr "{many, select, systems {Stor (28 system)} locations {Stor (28 platser)} cities {Stor (28 städer)} provinces {Stor (28 provinser)} other {Stor (28 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Medium (18 systems)} locations {Medium (18 locations)} cities {Medium (18 cities)} provinces {Medium (18 provinces)} other {Medium (18 {many})}}"
-msgstr "{many, select, systems {Medel (18 system)} locations {Medel (18 platser)} cities {Medel (18 städer)} provinces {Medel (18 provinser)} other {Medel (18 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Small (12 systems)} locations {Small (12 locations)} cities {Small (12 cities)} provinces {Small (12 provinces)} other {Small (12 {many})}}"
-msgstr "{many, select, systems {Liten (12 system)} locations {Liten (12 platser)} cities {Liten (12 städer)} provinces {Liten (12 provinser)} other {Liten (12 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Sprawling (40 systems)} locations {Sprawling (40 locations)} cities {Sprawling (40 cities)} provinces {Sprawling (40 provinces)} other {Sprawling (40 {many})}}"
-msgstr "{many, select, systems {Vidsträckt (40 system)} locations {Vidsträckt (40 platser)} cities {Vidsträckt (40 städer)} provinces {Vidsträckt (40 provinser)} other {Vidsträckt (40 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Titanic (160 systems)} locations {Titanic (160 locations)} cities {Titanic (160 cities)} provinces {Titanic (160 provinces)} other {Titanic (160 {many})}}"
-msgstr "{many, select, systems {Titanisk (160 system)} locations {Titanisk (160 platser)} cities {Titanisk (160 städer)} provinces {Titanisk (160 provinser)} other {Titanisk (160 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Vast (56 systems)} locations {Vast (56 locations)} cities {Vast (56 cities)} provinces {Vast (56 provinces)} other {Vast (56 {many})}}"
-msgstr "{many, select, systems {Väldig (56 system)} locations {Väldig (56 platser)} cities {Väldig (56 städer)} provinces {Väldig (56 provinser)} other {Väldig (56 {many})}}"
-
 #: src/multiplayer/pages/MatchmakingPage.tsx
 #: src/packs/pages/components/ImportPackForm.tsx
 #: src/profile/health.ts
@@ -18558,11 +18518,6 @@ msgstr "Cirklar runt enheten"
 msgid "Cities"
 msgstr "Städer"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Cities (roads across generated land)"
-msgstr "Städer (vägar över genererat land)"
-
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 #, fuzzy
 msgid "Claim my hub player page"
@@ -28413,11 +28368,6 @@ msgstr "Få en fältuppgradering"
 msgid "Galaxy"
 msgstr "Galax"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Galaxy (starfield)"
-msgstr "Galax (stjärnfält)"
-
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Galaxy conquered"
@@ -35340,7 +35290,6 @@ msgstr "Kartinställningar"
 msgid "map side graphic"
 msgstr "sidografik för kartan"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/play/pages/components/MapCard.tsx
@@ -35358,7 +35307,6 @@ msgstr "Kartenheter att lägga till"
 msgid "Map sizes"
 msgstr "Kartstorlekar"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/MapShapePictureFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -44568,7 +44516,6 @@ msgstr "plan"
 msgid "Plane colour"
 msgstr "Planfärg"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #, fuzzy
@@ -46062,7 +46009,6 @@ msgstr "Radie"
 msgid "radius {radius} elmos"
 msgstr "radie {radius} elmo"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
@@ -52067,7 +52013,6 @@ msgstr "Skuggor"
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Skuggor, vatten, partiklar och kantutjämning."
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
@@ -55315,7 +55260,6 @@ msgstr "Stöder {supportedConditions} av {conditionCount} villkor och {supported
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/PictureFields.tsx
-#: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "Överraska mig"
@@ -55954,11 +55898,6 @@ msgstr "Terrängtyper"
 #, fuzzy
 msgid "Territories"
 msgstr "Territorier"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Territories (provinces on generated land)"
-msgstr "Territorier (provinser på genererat land)"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -60562,11 +60501,6 @@ msgstr "Vrakets kartobjektfil där har ändrats sedan coilbox skrev den, eller s
 #, fuzzy
 msgid "Theatre"
 msgstr "Krigsskådeplats"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Theatre (flat chart)"
-msgstr "Krigsskådeplats (platt karta)"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -67959,7 +67893,6 @@ msgstr "Fungerar för alla spel. Coilbox skriver {WORKSHOP_MUTATOR_FOLDER} och s
 msgid "workshop"
 msgstr "verkstad"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
