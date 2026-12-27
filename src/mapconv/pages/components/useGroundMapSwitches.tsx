@@ -5,10 +5,10 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { Shapes, Sprout } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
-import { createHeatmapLayer, type HeatmapLayer } from "@/lib/heatmapLayer";
 import type { MapScene3D } from "@/lib/mapScene";
+import { useHeatmapSceneLayer } from "@/lib/useHeatmapLayer";
 import {
   GRASS_CELL,
   paintGrass,
@@ -31,17 +31,7 @@ function useGridLayer(
   grid: MetalGrid | null,
   paint: (grid: MetalGrid) => Uint8ClampedArray,
 ) {
-  const [layer, setLayer] = useState<HeatmapLayer | null>(null);
-  useEffect(() => {
-    if (!handle) return;
-    const built = createHeatmapLayer(handle);
-    setLayer(built);
-    return () => {
-      built.dispose();
-      setLayer(null);
-      handle.render();
-    };
-  }, [handle]);
+  const layer = useHeatmapSceneLayer(handle);
   useEffect(() => {
     if (!layer) return;
     if (grid) layer.drawPixels(paint(grid), grid.width, grid.height);

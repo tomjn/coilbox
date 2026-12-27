@@ -3,11 +3,12 @@
  * the kind changes, disposed with the scene. `none` draws nothing.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import type { Symmetry } from "../../symmetry";
-import { createSymmetryLayer, type SymmetryLayer } from "./symmetryLayer";
+import { createSymmetryLayer } from "./symmetryLayer";
+import { useSceneLayer } from "./useSceneLayer";
 import type { StartPos } from "./useStartPositionMarkers";
 
 export function useSymmetryLayer(opts: {
@@ -18,25 +19,12 @@ export function useSymmetryLayer(opts: {
   symmetry: Symmetry;
 }): void {
   const { handle, worldWidth, worldHeight, groundAt, symmetry } = opts;
-  const ground = useRef(groundAt);
-  ground.current = groundAt;
-
-  const [layer, setLayer] = useState<SymmetryLayer | null>(null);
-  useEffect(() => {
-    if (!handle || worldWidth <= 0 || worldHeight <= 0) return;
-    const built = createSymmetryLayer({
-      handle,
-      worldWidth,
-      worldHeight,
-      groundAt: (pos) => ground.current?.(pos) ?? 0,
-    });
-    setLayer(built);
-    return () => {
-      built.dispose();
-      setLayer(null);
-      handle.render();
-    };
-  }, [handle, worldWidth, worldHeight]);
+  const layer = useSceneLayer(createSymmetryLayer, {
+    handle,
+    worldWidth,
+    worldHeight,
+    groundAt,
+  });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `groundAt` is not read here, it is the signal that the ground the axis lies on has arrived
   useEffect(() => {
