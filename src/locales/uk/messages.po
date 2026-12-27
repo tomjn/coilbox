@@ -40789,7 +40789,7 @@ msgstr "Не зараз"
 #: src/content/libraryMaps.ts
 #, fuzzy
 msgid "not on any mirror"
-msgstr "немає на дзеркалах"
+msgstr "без дзеркал"
 
 #: src/content/pages/components/GameCard.tsx
 #, fuzzy
