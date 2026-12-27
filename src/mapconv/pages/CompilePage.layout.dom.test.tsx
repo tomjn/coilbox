@@ -30,6 +30,7 @@ const m = vi.hoisted(() => ({
   save: vi.fn(),
   list: vi.fn(),
   options: vi.fn(),
+  layout: vi.fn(),
   docText: null as string | null,
   draft: {} as Record<string, unknown>,
   drag: null as null | {
@@ -62,6 +63,7 @@ vi.mock("../bindings", async (importOriginal) => ({
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcReadMapOptions: async () => ({ file: null }),
   mcWriteMapOptions: m.options,
+  mcWriteMetalLayout: m.layout,
   mcWriteMapDoc: async (write: { text: string }) => m.save(write.text),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -523,6 +525,21 @@ describe("the action bar", () => {
     fireEvent.click(button(/^Compile$/));
     await screen.findByRole("button", { name: /^Compiled at/ });
     expect(screen.getByText("disk full")).toBeTruthy();
+  });
+
+  it("does not package where the metal layout could not be written", async () => {
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    m.layout.mockResolvedValue({ written: [], kept: null, spots: [] });
+    m.docText = JSON.stringify({ version: 1, outputs: { metalLayout: true } });
+    setup();
+    await compileReady();
+    fireEvent.click(button(/^Compile$/));
+    await waitFor(() => expect(button(/^Package$/).disabled).toBe(false));
+    m.layout.mockRejectedValue(new Error("layout is read only"));
+    fireEvent.click(button(/^Package$/));
+    await screen.findAllByText("layout is read only");
+    await waitFor(() => expect(button(/^Package$/).disabled).toBe(false));
+    expect(m.pack).not.toHaveBeenCalled();
   });
 
   it("opens the output drawer on a failed compile, with the error", async () => {
