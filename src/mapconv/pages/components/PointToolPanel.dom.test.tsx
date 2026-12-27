@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 /** The Points tool's panel (issue #7240), over a real document. */
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -215,6 +221,19 @@ describe("the kinds", () => {
       screen.getByRole("combobox", { name: "Mark on the ground" }),
     ).toBeTruthy();
     expect(screen.queryByText(painted)).toBeNull();
+  });
+
+  it("are a group each, with their own From", () => {
+    show([
+      overlay({
+        kinds: [0, 50, 100].map((from) => ({ id: `from-${from}`, from })),
+      }),
+    ]);
+    const froms = ["Kind 1", "Kind 2", "Kind 3"].map((name) => {
+      const group = within(screen.getByRole("group", { name }));
+      return group.getByLabelText<HTMLInputElement>("From").value;
+    });
+    expect(froms).toEqual(["0", "50", "100"]);
   });
 });
 
