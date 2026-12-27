@@ -1081,6 +1081,7 @@ msgstr "{0, plural, one {# foreldreløs blob} other {# foreldreløse blober}}"
 
 #. placeholder {0}: lost.overlayPoints
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# overlay point} other {# overlay points}}"
 msgstr "{0, plural, one {# overleggspunkt} other {# overleggspunkter}}"
 
