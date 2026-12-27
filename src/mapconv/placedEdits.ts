@@ -11,12 +11,7 @@
 
 import type { MapPoint, Mark } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import {
-  copiedThing,
-  copyWays,
-  symmetryCopies,
-  turnedCopy,
-} from "./placedCopies";
+import { type Copying, copyWays, MARKED, symmetryCopies } from "./placedCopies";
 import { mirrored, placesOf } from "./symmetry";
 
 /** How far apart, in elmos, two positions can be and still be the same place. */
@@ -34,12 +29,16 @@ export interface ListEdit<T> {
 }
 
 /** The copies of `thing`, mirrored. None with the switch off. */
-function copiesOf<T extends Placed>(thing: T, rule: MirrorRule): T[] {
+function copiesOf<T extends Placed>(
+  thing: T,
+  rule: MirrorRule,
+  { copied }: Copying<T>,
+): T[] {
   if (!rule.on) return [];
   const { symmetry, worldWidth: w, worldHeight: h } = rule;
   return placesOf(thing, symmetryCopies(symmetry, w, h), (copy) =>
     copy.at(thing),
-  ).map(({ fold }) => copiedThing(thing, fold));
+  ).map(({ fold }) => copied(thing, fold));
 }
 
 /**
@@ -72,9 +71,10 @@ export function placeThing<T extends Placed>(
   list: T[],
   thing: T,
   rule: MirrorRule,
+  copying: Copying<T> = MARKED,
 ): ListEdit<T> {
   const next = [...list, thing];
-  for (const copy of copiesOf(thing, rule)) {
+  for (const copy of copiesOf(thing, rule, copying)) {
     if (!next.some((s) => near(s, copy))) next.push(copy);
   }
   return { list: next, selected: list.length };
@@ -92,11 +92,12 @@ export function changeThing<T extends Placed>(
   index: number,
   changed: T,
   rule: MirrorRule,
+  copying: Copying<T> = MARKED,
 ): ListEdit<T> {
   const old = list[index];
   if (!old) return { list, selected: null };
   const found = copiesAt(list, index, old, rule);
-  const copies = copiesOf(changed, rule);
+  const copies = copiesOf(changed, rule, copying);
   const next: (T | null)[] = list.map((s, i) => (i === index ? changed : s));
   const extra: T[] = [];
   if (found.length === copies.length) {
@@ -107,7 +108,7 @@ export function changeThing<T extends Placed>(
       if (at === null) return;
       const { x, z, rot } = copies[i];
       next[at] = {
-        ...turnedCopy(list[at], from[i], to[i]),
+        ...copying.turned(list[at], from[i], to[i]),
         x,
         z,
         ...(rot !== undefined && { rot }),

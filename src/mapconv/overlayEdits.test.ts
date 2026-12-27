@@ -98,6 +98,17 @@ describe("overlays and their removed keys", () => {
     expect(renameOverlay(two, 0, "gas")).not.toHaveProperty("removedOverlays");
   });
 
+  it.each(["../Oil", "Oil", "con"])(
+    "does not list %s, which no file was written for",
+    (key) => {
+      const held = { ...emptyMapDoc(), overlays: [overlay(key)] };
+      expect(deleteOverlay(held, 0)).not.toHaveProperty("removedOverlays");
+      expect(renameOverlay(held, 0, "gas")).not.toHaveProperty(
+        "removedOverlays",
+      );
+    },
+  );
+
   it("answers the same document for an edit that cannot be done", () => {
     const d = doc("oil", "gas");
     expect(addOverlay(d, overlay("oil"))).toBe(d);
@@ -262,4 +273,53 @@ describe("points", () => {
     expect(turnPoint(d, 1, 0, 4, rule("none")).doc).toBe(d);
     expect(setPointValue(d, 0, 4, 1)).toBe(d);
   });
+});
+
+describe("a point with a field called marks", () => {
+  // From a file changed by hand or saved by another version.
+  const marks = [{ picture: "p", x: 8, z: -6 }];
+
+  it.each([["a"], [[null]], [marks]])(
+    "is moved, turned and copied with %j as it was",
+    (held) => {
+      const point = { x: 100, z: 200, rot: 0, marks: held };
+      const before: MapDoc = {
+        ...emptyMapDoc(),
+        overlays: [{ ...overlay("oil"), points: [point] }],
+      };
+      const east = rule("eastWest");
+      // A move with no copy there yet, then one with a copy.
+      const moved = movePoint(before, 0, 0, { x: 120, z: 200 }, east).doc;
+      const turned = turnPoint(moved, 0, 0, 90, east).doc;
+      for (const after of [moved, turned])
+        for (const one of points(after))
+          expect(one).toHaveProperty("marks", held);
+      const two = movePoint(
+        {
+          ...before,
+          overlays: [
+            { ...overlay("oil"), points: [point, { ...point, x: 924 }] },
+          ],
+        },
+        0,
+        0,
+        { x: 100, z: 800 },
+        rule("bothMirrors"),
+      ).doc;
+      for (const one of points(two)) expect(one).toHaveProperty("marks", held);
+      // Off the axis, where it gets a copy made from it.
+      const off = movePoint(
+        {
+          ...before,
+          overlays: [{ ...overlay("oil"), points: [{ ...point, x: 512 }] }],
+        },
+        0,
+        0,
+        { x: 100, z: 200 },
+        east,
+      ).doc;
+      expect(points(off)).toHaveLength(2);
+      for (const one of points(off)) expect(one).toHaveProperty("marks", held);
+    },
+  );
 });

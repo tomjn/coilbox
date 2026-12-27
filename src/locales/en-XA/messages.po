@@ -886,6 +886,11 @@ msgstr ""
 msgid "{0, plural, one {# orphaned blob} other {# orphaned blobs}}"
 msgstr ""
 
+#. placeholder {0}: lost.overlayPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# overlay point} other {# overlay points}}"
+msgstr ""
+
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
 msgid "{0, plural, one {# package} other {# packages}}"

@@ -1079,6 +1079,11 @@ msgstr "{0, plural, one {# Auftrag wurde außerhalb der Karte platziert und wird
 msgid "{0, plural, one {# orphaned blob} other {# orphaned blobs}}"
 msgstr "{0, plural, one {# verwaister Blob} other {# verwaiste Blobs}}"
 
+#. placeholder {0}: lost.overlayPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# overlay point} other {# overlay points}}"
+msgstr "{0, plural, one {# Overlay-Punkt} other {# Overlay-Punkte}}"
+
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy

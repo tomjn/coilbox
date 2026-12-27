@@ -1079,6 +1079,11 @@ msgstr "{0, plural, one {# наказ розміщено за межами ма�
 msgid "{0, plural, one {# orphaned blob} other {# orphaned blobs}}"
 msgstr "{0, plural, one {# осиротілий blob} few {# осиротілі blob} many {# осиротілих blob} other {# осиротілого blob}}"
 
+#. placeholder {0}: lost.overlayPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# overlay point} other {# overlay points}}"
+msgstr "{0, plural, one {# точка накладення} few {# точки накладення} many {# точок накладення} other {# точки накладення}}"
+
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy

@@ -24,6 +24,7 @@ import { foldedPatch, overlap as patchesOverlap } from "./patchEdits";
 import {
   clearCopies,
   copiedArea,
+  copiedPoint,
   copiedThing,
   type PlacedCopy,
   symmetryCopies,
@@ -340,6 +341,11 @@ export function mirrorDoc(
     placesOf(thing, copies, (one) => one.at(thing)).map(({ fold }) =>
       copiedThing(thing, fold),
     );
+  // As `copy`, for a point of an overlay, whose `marks` is not read.
+  const copyPoint = <T extends MapPoint & { rot?: number }>(point: T): T[] =>
+    placesOf(point, copies, (one) => one.at(point)).map(({ fold }) =>
+      copiedPoint(point, fold),
+    );
   const placed = doc.tiles ?? [];
   const { tiles, copies: tileCopies } = mirroredTiles(
     placed,
@@ -375,6 +381,13 @@ export function mirrorDoc(
     ],
     ...(doc.groundMarks && {
       groundMarks: mirroredList(doc.groundMarks, rule, copy),
+    }),
+    // Each overlay by itself, so that no point of one stands in the place of another's.
+    ...(doc.overlays && {
+      overlays: doc.overlays.map((overlay) => ({
+        ...overlay,
+        points: mirroredList(overlay.points, rule, copyPoint),
+      })),
     }),
     startBoxes: mirroredBoxes(doc.startBoxes, rule),
     ...(doc.patches && { patches: mirroredPatches(doc.patches, rule) }),

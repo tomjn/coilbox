@@ -886,6 +886,11 @@ msgstr "{0, plural, one {# order was placed off the map and is not drawn.} other
 msgid "{0, plural, one {# orphaned blob} other {# orphaned blobs}}"
 msgstr "{0, plural, one {# orphaned blob} other {# orphaned blobs}}"
 
+#. placeholder {0}: lost.overlayPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# overlay point} other {# overlay points}}"
+msgstr "{0, plural, one {# overlay point} other {# overlay points}}"
+
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
 msgid "{0, plural, one {# package} other {# packages}}"
