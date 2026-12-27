@@ -10,7 +10,8 @@
 //!
 //! Keying on the item's own archive shares the header/minimap caches' limitation:
 //! a changed *dependency* archive won't invalidate the entry (its own file
-//! identity is unchanged). A rescan / new archive version busts it; bump
+//! identity is unchanged). A game's loose dependencies are measured, see
+//! [`game_stamp`]. A rescan / new archive version busts it; bump
 //! `INFO_CACHE_VERSION` when the cached struct shape changes.
 
 use crate::ffi::Unitsync;

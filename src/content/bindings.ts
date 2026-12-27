@@ -6,7 +6,13 @@ import { readStoredSettingIfInstalled } from "../lib/storedSetting";
 import type { LaunchEvent, LaunchOutcome } from "../play/bindings";
 import type { ContentPrefs } from "./config";
 import type { Award, AwardId } from "./matchStatsAwards";
-import { gameArchivePath, gameHint, gameRefs, mapHint, mapRefs } from "./scanHints";
+import {
+  gameArchivePath,
+  gameHint,
+  gameRefs,
+  mapHint,
+  mapRefs,
+} from "./scanHints";
 import type { UnitCategory } from "./unitCategory";
 
 /**
