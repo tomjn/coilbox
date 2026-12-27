@@ -38,7 +38,7 @@ The opposite face stays where it is, unless the part is joined, in which case it
 
 - **Name.** Lower case and unique, because a unit script addresses pieces by name.
 - **Hangs off.** Which piece carries it. Dragging a row onto another in the tree does the same thing. Changing it detaches a joined part, which stays where it is.
-- **Turns about.** Where the piece's origin sits inside its part: middle, top, bottom, left, right, front or back. This is the point the piece turns about and the point its children hang from. A leg wants its top, not its middle.
+- **Turns about.** Where the piece's origin sits inside its part: middle, top, bottom, left, right, front or back. A piece of an imported model can also go back to the point it was imported with, under **As imported**, when that is none of the seven. The menu says **Custom** when the point is none of these. This is the point the piece turns about and the point its children hang from. A leg wants its top, not its middle.
 - **Role.** What the piece is, so the animation presets know what to move.
 
 **Add empty pieces** with the `+` above the piece tree. An empty piece has no geometry. It carries other pieces, and it is how flares, aim points and emit points are made. Empty pieces are real pieces in the exported model, not an editor convenience.

@@ -14429,6 +14429,10 @@ msgstr "作为副本"
 msgid "As generated"
 msgstr "按生成结果"
 
+#: src/lego/pivot.ts
+msgid "As imported"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "as it dies"
@@ -22406,6 +22410,7 @@ msgstr "当前：{currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "光标位于 {spot}，地面高度 {ground}。"
 
+#: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
 #: src/profile/SettingsSection.tsx

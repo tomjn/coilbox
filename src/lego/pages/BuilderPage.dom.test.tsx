@@ -1014,6 +1014,43 @@ describe("the reroll action for a selected piece", () => {
   });
 });
 
+describe("the Turns about menu (#7276)", () => {
+  it("says Custom for a point of its own, and can pick Middle from there", async () => {
+    const base = unit({ imported: { source: "/tmp/unit.s3o" } });
+    const project = {
+      ...base,
+      pieces: [
+        ...base.pieces,
+        {
+          id: "leg",
+          name: "leg",
+          parentId: "base",
+          partId: null,
+          meshId: "leg",
+          meshBox: { min: [-1, -4, -1], max: [1, 0, 1] },
+          pivot: [0, -1, 0],
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+        },
+      ],
+    } as LegoProject;
+    show(project, "leg");
+
+    const menu = await screen.findByRole("combobox", { name: "Pivot point" });
+    expect(menu.textContent).toBe("Custom");
+
+    fireEvent.keyDown(menu, { key: "Enter" });
+    fireEvent.keyDown(screen.getByRole("option", { name: "Middle" }), {
+      key: "Enter",
+    });
+
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    const next = edit.mock.lastCall?.[0](project) as LegoProject;
+    expect(next.pieces.find((p) => p.id === "leg")?.pivot).toEqual([0, -2, 0]);
+  });
+});
+
 describe("the smoothing angle (#6828)", () => {
   async function field() {
     const base = unit({ imported: { source: "/tmp/unit.s3o" } });

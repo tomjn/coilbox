@@ -14430,6 +14430,10 @@ msgstr "Ως αντίγραφο"
 msgid "As generated"
 msgstr "Όπως δημιουργήθηκε"
 
+#: src/lego/pivot.ts
+msgid "As imported"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "as it dies"
@@ -22410,6 +22414,7 @@ msgstr "Τρέχον: {currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "Κέρσορας στο {spot}, ύψος εδάφους {ground}."
 
+#: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
 #: src/profile/SettingsSection.tsx

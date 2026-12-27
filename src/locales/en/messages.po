@@ -11652,6 +11652,10 @@ msgstr "As a copy"
 msgid "As generated"
 msgstr "As generated"
 
+#: src/lego/pivot.ts
+msgid "As imported"
+msgstr "As imported"
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "as it dies"
 msgstr "as it dies"
@@ -18149,6 +18153,7 @@ msgstr "Currently: {currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "Cursor at {spot}, ground height {ground}."
 
+#: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
 #: src/profile/SettingsSection.tsx

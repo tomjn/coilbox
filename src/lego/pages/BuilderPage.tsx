@@ -201,7 +201,7 @@ import {
 } from "../panels";
 import { attachToBone } from "../partOnBone";
 import { buildPieceCollisionScript } from "../pieceCollisionScript";
-import { currentPivot, pivotChoices, setPivot } from "../pivot";
+import { pivotMenu, setPivot } from "../pivot";
 import { attachToFreeFace, type FaceTarget, placePart } from "../placePart";
 import {
   deletePose,
@@ -2499,7 +2499,8 @@ function Builder({ id }: { id: string | undefined }) {
   // What the pivot choices are measured from: the part's box, a shape's, or for
   // a lifted piece the box of its mesh.
   const selectedBox = selected ? pieceOwnBox(pack, selected) : undefined;
-  const pivotBox = selectedBox ? { bbox: selectedBox } : null;
+  const turnsAbout =
+    selected && selectedBox ? pivotMenu({ bbox: selectedBox }, selected) : null;
   // Whether "whole model" flip, mirror and recalculate normals have anything
   // to reach: an imported unit with every geometry piece deleted has none,
   // same as a unit built out of parts.
@@ -4238,7 +4239,7 @@ function Builder({ id }: { id: string | undefined }) {
                               </div>
                             ) : null}
 
-                            {pivotBox ? (
+                            {turnsAbout ? (
                               <div className="mt-2">
                                 <div className="flex items-center gap-1">
                                   <span className="text-xs text-muted-foreground">
@@ -4255,12 +4256,9 @@ function Builder({ id }: { id: string | undefined }) {
                                   </HelpPopover>
                                 </div>
                                 <Select
-                                  value={
-                                    currentPivot(pivotBox, selected.pivot) ??
-                                    "middle"
-                                  }
+                                  value={turnsAbout.value}
                                   onValueChange={(id) => {
-                                    const choice = pivotChoices(pivotBox).find(
+                                    const choice = turnsAbout.choices.find(
                                       (option) => option.id === id,
                                     );
                                     if (choice)
@@ -4275,7 +4273,7 @@ function Builder({ id }: { id: string | undefined }) {
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
-                                    {pivotChoices(pivotBox).map((choice) => (
+                                    {turnsAbout.choices.map((choice) => (
                                       <SelectItem
                                         key={choice.id}
                                         value={choice.id}
