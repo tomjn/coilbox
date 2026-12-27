@@ -36,8 +36,15 @@ export function OverlayKeyField({
   /** The author chose the points of this file, under the key typed. */
   onUse: (key: string, file: OverlayFile) => void;
 }) {
-  const { files, filesError, askedForKey, setAdding, folder, outDir } =
-    usePointTool();
+  const {
+    files,
+    filesError,
+    askedForKey,
+    setAdding,
+    folder,
+    outDir,
+    writeBusy,
+  } = usePointTool();
   // With the folders it was asked about, so that a yes is for no other.
   const [asked, setAsked] = useState<string | null>(null);
   const place = `${folder}|${outDir}`;
@@ -108,6 +115,7 @@ export function OverlayKeyField({
         <OverlayFileQuestion
           file={asking}
           points={points}
+          busy={writeBusy}
           onCancel={() => {
             setAsked(null);
             if (!isNew) setDraft(current);

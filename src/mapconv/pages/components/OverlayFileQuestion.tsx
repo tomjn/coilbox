@@ -14,6 +14,7 @@ import type { OverlayFile } from "../../bindings";
 export function OverlayFileQuestion({
   file,
   points,
+  busy,
   onCancel,
   onUse,
   onReplace,
@@ -21,6 +22,8 @@ export function OverlayFileQuestion({
   file: OverlayFile;
   /** How many points the overlay has. */
   points: number;
+  /** Whether a write is running, which could remove the new file. */
+  busy: boolean;
   onCancel: () => void;
   onUse: () => void;
   onReplace: () => void;
@@ -81,7 +84,7 @@ export function OverlayFileQuestion({
           <Button disabled={!file.overlay} onClick={onUse}>
             <Trans>Use its points</Trans>
           </Button>
-          <Button variant="destructive" onClick={onReplace}>
+          <Button variant="destructive" disabled={busy} onClick={onReplace}>
             <Trans>Replace the file</Trans>
           </Button>
         </DialogFooter>

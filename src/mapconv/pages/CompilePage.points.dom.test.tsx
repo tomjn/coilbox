@@ -31,6 +31,7 @@ const m = vi.hoisted(() => ({
   files: [] as object[],
   readError: null as string | null,
   writeOverlays: vi.fn(),
+  compiling: undefined as Promise<void> | undefined,
   handle: null as unknown,
 }));
 
@@ -58,7 +59,10 @@ vi.mock("../bindings", () => ({
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
-  mcCompile: async () => ({ smfPath: "/m/m.smf", outSuffix: "m" }),
+  mcCompile: async () => {
+    await m.compiling;
+    return { smfPath: "/m/m.smf", outSuffix: "m" };
+  },
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
@@ -294,6 +298,7 @@ afterEach(() => {
   m.written = null;
   m.files = [];
   m.readError = null;
+  m.compiling = undefined;
   m.writeOverlays.mockReset();
 });
 
@@ -746,4 +751,25 @@ describe("a file that the project does not use (issue #7245)", () => {
       else expect(lastWrite()).toMatchObject({ takeOver: ["oil"] });
     });
   }
+
+  it("offers no replace in the question while a compile runs", async () => {
+    m.files = [oilFile(false)];
+    let finish = () => {};
+    m.compiling = new Promise<void>((done) => {
+      finish = done;
+    });
+    await setup({ overlays: [overlay("tar", 256)] });
+    await compile();
+    fireEvent.change(keyField(), { target: { value: "oil" } });
+    await act(async () => {
+      fireEvent.keyDown(keyField(), { key: "Enter" });
+    });
+    const replace = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Replace the file",
+    });
+    expect(replace.disabled).toBe(true);
+    await act(async () => finish());
+    expect(replace.disabled).toBe(false);
+    await press("Cancel");
+  });
 });
