@@ -17,6 +17,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { useState } from "react";
 import { ChallengeCodeInput } from "@/challenge/ChallengeCodeInput";
 import { identify } from "@/container/container";
+import { containerKindPhrase } from "@/container/names";
 import { rememberCarriedShortname } from "@/container/shortnames";
 import { ResolveContentGate } from "@/content/pages/components/ResolveContentDrawer";
 import { usePreferredTarget } from "@/play/config";
@@ -53,8 +54,8 @@ export function ImportScenarioForm({
       const id = identify(text);
       if (id.warnings.length > 0) throw new Error(id.warnings[0]);
       if (id.kind !== "unknown" && id.kind !== "scenario") {
-        const kind = id.kind;
-        throw new Error(t`That code is a coilbox ${kind}, not a scenario.`);
+        const phrase = containerKindPhrase(id.kind);
+        throw new Error(t`That code is ${phrase}, not a scenario.`);
       }
       throw new Error(scenarioImportErrorMessage(read.error));
     }

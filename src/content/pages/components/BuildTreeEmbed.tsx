@@ -90,7 +90,7 @@ export function BuildTreeEmbed({
   if (scanError)
     return (
       <div className="my-3">
-        <ScanFailed noun={t`games`} reason={scanError} />
+        <ScanFailed what="games" reason={scanError} />
       </div>
     );
   if (!data || scanLoading) return <EmbedSkeleton />;

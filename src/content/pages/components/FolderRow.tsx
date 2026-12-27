@@ -1,4 +1,4 @@
-import { plural } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { FolderOpen, Loader2, RefreshCw, Trash2 } from "lucide-react";
@@ -14,12 +14,20 @@ import { formatDateTime } from "@/lib/format";
 import type { ContentRoot } from "../../bindings";
 import { StatusBadge } from "./StatusBadge";
 
+/** Apart from a count of games played, which is another word in some languages. */
+function installedGames(count: number): string {
+  return t({
+    message: plural(count, { one: "# game", other: "# games" }),
+    context: "installed games",
+  });
+}
+
 /** What a folder holds, as one line: "3 engines · 126 maps · …". */
 function countsLine(counts: ContentRoot["counts"]): string {
   return [
     plural(counts.engines, { one: "# engine", other: "# engines" }),
     plural(counts.maps, { one: "# map", other: "# maps" }),
-    plural(counts.games, { one: "# game", other: "# games" }),
+    installedGames(counts.games),
     plural(counts.packages, { one: "# package", other: "# packages" }),
   ].join(" · ");
 }

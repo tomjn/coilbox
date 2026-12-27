@@ -1753,6 +1753,18 @@ describe("the lanes of the dock", () => {
     expect(clockFrame()).toBe(30);
   });
 
+  it("counts chat lines sent before the match without a time", async () => {
+    CHAT = {
+      messages: [line(-1, "hi all"), line(-1, "gl hf")],
+      incomplete: false,
+      events: [],
+    };
+    await show("current", "/replay?frame=100");
+    expect(
+      screen.getByRole("button", { name: "2 chat lines from before the game" }),
+    ).toBeTruthy();
+  });
+
   it("draws chat sent before the match at the start of the axis, and says so", async () => {
     CHAT = {
       messages: [line(-1, "hi all"), line(60, "later")],

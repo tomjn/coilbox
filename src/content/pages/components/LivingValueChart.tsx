@@ -97,7 +97,7 @@ const frame = (children: React.ReactNode, help?: React.ReactNode) => (
       </h3>
       {help && (
         <SectionHelp
-          section={t`the value of living units by kind`}
+          about={t`About the value of living units by kind`}
           source="log"
         >
           {help}

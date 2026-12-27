@@ -25,6 +25,7 @@ import {
   describeStatsStop,
   describeTrackEnd,
   statsWorthAnotherTry,
+  trackNotSent,
   trackWorthAnotherTry,
 } from "../replayExtras/messages";
 import {
@@ -121,10 +122,11 @@ type Step =
   | { kind: "done" }
   /** Waiting for a sign-in, which is not a try. */
   | { kind: "wait" }
-  | { kind: "retry"; label: string; why: string }
+  /** `title` says that it did not go, for when it is given up on. */
+  | { kind: "retry"; title: string; why: string }
   /** Ask again after this long, which is not a try. */
   | { kind: "later"; afterMs: number }
-  | { kind: "giveUp"; label: string; why: string };
+  | { kind: "giveUp"; title: string; why: string };
 
 /** The upload this sender is waiting on. */
 let current: string | null = null;
@@ -185,14 +187,14 @@ function ended(opId: string): Promise<ArchiveUploadState> {
 
 async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
   const filename = item.path.split(/[\\/]/).pop() ?? item.path;
-  let label = filename;
+  let title = t`${filename} was not sent`;
   try {
     const { info } = await contentDemoInfo({
       enginePath: item.enginePath,
       replayPath: item.path,
     });
     const { mapName, gameId } = info;
-    label = t`The replay on ${mapName}`;
+    title = t`The replay on ${mapName} was not sent`;
     const name = userNameInReplay(info, context.names);
     if (
       !gameId ||
@@ -230,7 +232,7 @@ async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
             made.problem.kind === "unknownUnit" ||
             made.problem.kind === "otherBuild" ||
             made.problem.kind === "noSides";
-          return { kind: later ? "retry" : "giveUp", label, why };
+          return { kind: later ? "retry" : "giveUp", title, why };
         }
         // The plugin reads the switch off disk before it lets the replay go.
         await settingsWritten();
@@ -255,7 +257,7 @@ async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
           undefined,
           item.lobbyServer,
         );
-        rememberUpload(running, { kind: "replay", label, gameId });
+        rememberUpload(running, { kind: "replay", label: mapName, gameId });
         if (!stillQueued(item)) {
           await cancelArchiveUpload(running.opId);
           return { kind: "done" };
@@ -279,13 +281,14 @@ async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
       const again = worthAnotherTry(outcome);
       // A send from the replay's page has already said why it was refused.
       if (theirs && !again) return { kind: "done" };
-      const said = describeUploadEnd(outcome, label, {
-        listed: null,
-        game: null,
-      });
+      const said = describeUploadEnd(
+        outcome,
+        { kind: "replay", name: mapName },
+        { listed: null, game: null },
+      );
       return {
         kind: again ? "retry" : "giveUp",
-        label,
+        title,
         why: said.body ?? outcome.said,
       };
     } finally {
@@ -293,7 +296,7 @@ async function send(item: QueuedReplay, context: SendContext): Promise<Step> {
       current = null;
     }
   } catch (e) {
-    return { kind: "retry", label, why: describeError(e) };
+    return { kind: "retry", title, why: describeError(e) };
   }
 }
 
@@ -303,9 +306,7 @@ async function sendExtras(
   context: SendContext,
 ): Promise<Step> {
   const { gameId, mapName } = item;
-  const match = t`the match on ${mapName}`;
-  const analysisLabel = t`The analysis of ${match}`;
-  const trackLabel = t`The track of ${match}`;
+  const analysisNotSent = t`The analysis of the match on ${mapName} was not sent`;
   const { hubUrl } = context;
   try {
     if (context.account !== "in") return { kind: "wait" };
@@ -331,7 +332,7 @@ async function sendExtras(
       if (answer.kind === "stopped") {
         return {
           kind: analysisWorthAnotherTry(answer) ? "retry" : "giveUp",
-          label: analysisLabel,
+          title: analysisNotSent,
           why: describeAnalysisStop(answer),
         };
       }
@@ -341,7 +342,7 @@ async function sendExtras(
       if (answer.state === "refused") {
         return {
           kind: "giveUp",
-          label: analysisLabel,
+          title: analysisNotSent,
           why: describeAnalysisRefusal(answer.reason),
         };
       }
@@ -351,12 +352,12 @@ async function sendExtras(
     }
     const { track } = await contentReplayTrackUploadFacts({ gameId });
     if (!hubHasTrack(record, track)) {
-      const step = await sendTrack(item, context, match, trackLabel);
+      const step = await sendTrack(item, context);
       if (step) return step;
     }
-    return await sendStats(item, context, match);
+    return await sendStats(item, context);
   } catch (e) {
-    return { kind: "retry", label: analysisLabel, why: describeError(e) };
+    return { kind: "retry", title: analysisNotSent, why: describeError(e) };
   }
 }
 
@@ -365,10 +366,8 @@ async function sendExtras(
 async function sendTrack(
   item: QueuedExtras,
   context: SendContext,
-  match: string,
-  trackLabel: string,
 ): Promise<Step | null> {
-  const { gameId } = item;
+  const { gameId, mapName } = item;
   const { hubUrl } = context;
   await followArchiveUploads();
   const filename = trackFilename(gameId);
@@ -381,7 +380,7 @@ async function sendTrack(
     if (!running) {
       if (!stillQueuedExtras(item)) return { kind: "done" };
       unmute = muteReplayUpload(filename);
-      running = await startStoredTrack(hubUrl, gameId, match);
+      running = await startStoredTrack(hubUrl, gameId, mapName);
       // No track yet. One recorded later queues the match again.
       if (!running) return { kind: "done" };
       current = running.opId;
@@ -400,10 +399,14 @@ async function sendTrack(
     if (outcome.code === "older_kept") return { kind: "done" };
     const again = trackWorthAnotherTry(outcome);
     if (theirs && !again) return { kind: "done" };
-    const said = describeTrackEnd(outcome, match, state.heldAlready);
+    const said = describeTrackEnd(
+      outcome,
+      { kind: "track", name: mapName },
+      state.heldAlready,
+    );
     return {
       kind: again ? "retry" : "giveUp",
-      label: trackLabel,
+      title: trackNotSent(mapName),
       why: said.body ?? outcome.said,
     };
   } finally {
@@ -421,11 +424,10 @@ async function sendTrack(
 async function sendStats(
   item: QueuedExtras,
   context: SendContext,
-  match: string,
 ): Promise<Step> {
-  const { gameId } = item;
+  const { gameId, mapName } = item;
   const { hubUrl } = context;
-  const statsLabel = t`The match stats of ${match}`;
+  const statsNotSent = t`The match stats of the match on ${mapName} were not sent`;
   // Makes the file current first, so a newer version is the one compared.
   const { stats } = await contentReplayStatsUploadFacts({ gameId });
   if (!stats) return { kind: "done" };
@@ -438,7 +440,11 @@ async function sendStats(
   if (answer.kind === "none") return { kind: "done" };
   if (answer.kind === "stopped") {
     if (!statsWorthAnotherTry(answer)) return { kind: "done" };
-    return { kind: "retry", label: statsLabel, why: describeStatsStop(answer) };
+    return {
+      kind: "retry",
+      title: statsNotSent,
+      why: describeStatsStop(answer),
+    };
   }
   if (answer.state === "checking") {
     return { kind: "later", afterMs: RECHECK_MS };
@@ -446,7 +452,7 @@ async function sendStats(
   if (answer.state === "refused") {
     return {
       kind: "giveUp",
-      label: statsLabel,
+      title: statsNotSent,
       why: describeStatsRefusal(answer.reason),
     };
   }
@@ -488,7 +494,7 @@ function settleExtras(
     case "giveUp":
       dropQueuedExtras(item.gameId);
       void notify({
-        title: t`${step.label} was not sent`,
+        title: step.title,
         body: step.why,
         level: "error",
       });
@@ -515,10 +521,10 @@ function stillQueued(item: QueuedReplay): boolean {
   );
 }
 
-function giveUp(item: QueuedReplay, label: string, why: string): void {
+function giveUp(item: QueuedReplay, title: string, why: string): void {
   dropQueuedReplay(item.path);
   void notify({
-    title: t`${label} was not sent`,
+    title,
     body: why,
     level: "error",
   });
@@ -541,11 +547,11 @@ function settle(item: QueuedReplay, step: Step, context: SendContext): void {
       updateQueuedReplay(item.path, { notBefore: now + step.afterMs });
       return;
     case "giveUp":
-      giveUp(item, step.label, step.why);
+      giveUp(item, step.title, step.why);
       return;
     case "retry": {
       if (expired) {
-        giveUp(item, step.label, step.why);
+        giveUp(item, step.title, step.why);
         return;
       }
       const wait =

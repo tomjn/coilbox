@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { i18n } from "@lingui/core";
+import { t } from "@lingui/core/macro";
+import { afterEach, describe, expect, it } from "vitest";
 import { hslToHex } from "@/lib/teamColor";
+import { messages as german } from "@/locales/de/messages.po";
 import { manifestToJson, parseManifest } from "../handmade/manifest";
 import { TERRAIN_MAP_UNITS } from "../terrainGen";
 import {
@@ -8,6 +11,8 @@ import {
   nextProvinceColor,
   startingManifest,
 } from "./newMap";
+
+afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
 
 describe("newMapId", () => {
   it("is the name's slug when nothing has it", () => {
@@ -74,6 +79,24 @@ describe("startingManifest", () => {
     expect(read.manifest?.factions).toEqual([
       { id: "player", name: "Player", color: "#2f7dff", playable: true },
     ]);
+  });
+
+  it("names what it starts with in the app language, and keeps the names", () => {
+    i18n.loadAndActivate({ locale: "de", messages: german });
+    const manifest = startingManifest({
+      id: "deep",
+      name: "Deep",
+      game: "ba",
+      kind: "space",
+      size: mapSize("space"),
+    });
+    const n = 1;
+    const location = t`Location ${n}`;
+    expect(location).not.toBe("Location 1");
+    i18n.loadAndActivate({ locale: "en", messages: {} });
+    const read = parseManifest(manifestToJson(manifest));
+    expect(read.manifest?.locations[0].name).toBe(location);
+    expect(read.manifest?.factions[0].name).toBe("Spieler");
   });
 
   it("makes a land map the parser accepts, with regions to paint", () => {

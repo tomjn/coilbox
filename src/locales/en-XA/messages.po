@@ -712,11 +712,9 @@ msgstr ""
 msgid "{0, plural, one {# game indexed} other {# games indexed}}"
 msgstr ""
 
-#. placeholder {0}: counts.games
 #. placeholder {0}: p.games
 #. placeholder {0}: record.games
 #: src/content/pages/components/AiRecordSection.tsx
-#: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr ""
@@ -1463,6 +1461,16 @@ msgstr ""
 msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
 msgstr ""
 
+#. placeholder {0}: asset.kind.id
+#: src/workshop/pages/components/UnitFieldRow.tsx
+msgid "{0, select, model {{archiveLabel} has no model at this path.} script {{archiveLabel} has no script at this path.} other {{archiveLabel} has no picture at this path.}}"
+msgstr ""
+
+#. placeholder {0}: asset.kind.id
+#: src/workshop/pages/components/UnitFieldRow.tsx
+msgid "{0, select, model {Choose a model from {archiveLabel}} script {Choose a script from {archiveLabel}} other {Choose a picture from {archiveLabel}}}"
+msgstr ""
+
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
 msgid "{0, select, win {You won your last game against {aiName} {at}. Try {suggested}?} other {You lost your last game against {aiName} {at}. Try {suggested}?}}"
@@ -1574,11 +1582,6 @@ msgstr ""
 #. placeholder {0}: game.game
 #: src/widgets/pages/WidgetsPage.tsx
 msgid "{0} uses its own widgets, not the ones for all games."
-msgstr ""
-
-#. placeholder {0}: step.label
-#: src/hub/replaySend/runner.ts
-msgid "{0} was not sent"
 msgstr ""
 
 #. placeholder {0}: i + 1
@@ -1745,10 +1748,6 @@ msgstr ""
 msgid "{archive} is a packed archive, so coilbox cannot install into it directly. Copy the output folder over the game yourself, remove the original <0>.3do</0> files, and fix any unit definition that spells <1>.3do</1> in its <2>objectname</2>. Or extract the game to a <3>.sdd</3> copy first and run this again from there."
 msgstr ""
 
-#: src/workshop/pages/components/UnitFieldRow.tsx
-msgid "{archiveLabel} has no {noun} at this path."
-msgstr ""
-
 #: src/workshop/pages/components/AssetPicker.tsx
 msgid "{archiveLabel}, under {fieldRoot}/"
 msgstr ""
@@ -1762,7 +1761,11 @@ msgid "{armorMoves, plural, one {# unit moved to a different armour class} other
 msgstr ""
 
 #: src/hub/uploadOutcomes.ts
-msgid "{assets, plural, one {One {assetNoun} was not sent.} other {# {assetNoun} were not sent.}}"
+msgid "{assets, plural, one {One picture for {game} was not sent.} other {# pictures for {game} were not sent.}}"
+msgstr ""
+
+#: src/hub/uploadOutcomes.ts
+msgid "{assets, plural, one {One picture was not sent.} other {# pictures were not sent.}}"
 msgstr ""
 
 #: src/content/pages/components/UnitModelPanel.tsx
@@ -2126,6 +2129,10 @@ msgstr ""
 msgid "{connectorLabel}: empty"
 msgstr ""
 
+#: src/content/mapAggregate.ts
+msgid "{contributing, plural, one {across {matches} match} other {across {matches} matches}}"
+msgstr ""
+
 #: src/lego/pages/components/ImportResult.tsx
 msgid "{converted, plural, one {# piece was drawn as quads or a triangle strip and has been converted to triangles, which is what the engine does on load anyway.} other {# pieces were drawn as quads or a triangle strip and have been converted to triangles, which is what the engine does on load anyway.}}"
 msgstr ""
@@ -2221,6 +2228,11 @@ msgstr ""
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
+msgstr ""
+
+#: src/content/pages/components/FolderRow.tsx
+msgctxt "installed games"
+msgid "{count, plural, one {# game} other {# games}}"
 msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
@@ -2362,14 +2374,6 @@ msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "{count, plural, one {Pasted, but # piece isn't in this pack and won't show geometry until reassigned.} other {Pasted, but # pieces aren't in this pack and won't show geometry until reassigned.}}"
-msgstr ""
-
-#: src/hub/uploadOutcomes.ts
-msgid "{count, plural, one {picture for {game}} other {pictures for {game}}}"
-msgstr ""
-
-#: src/hub/uploadOutcomes.ts
-msgid "{count, plural, one {picture} other {pictures}}"
 msgstr ""
 
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
@@ -2675,10 +2679,6 @@ msgstr ""
 msgid "{errors, plural, one {# {command} attempt failed, so connections didn't stay open to sustain the hold.} other {# {command} attempts failed, so connections didn't stay open to sustain the hold.}}"
 msgstr ""
 
-#: src/content/mapAggregate.ts
-msgid "{events, plural, one {{count} {one}} other {{count} {many}}}"
-msgstr ""
-
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{events} in {when}, from {fromMatches}."
 msgstr ""
@@ -2835,6 +2835,10 @@ msgstr ""
 
 #: src/downloads/hubMismatch.ts
 msgid "{filename} is not what the hub says it is. The hub has been told. The file stays installed."
+msgstr ""
+
+#: src/hub/replaySend/runner.ts
+msgid "{filename} was not sent"
 msgstr ""
 
 #: src/deeplink/replayFiles.ts
@@ -3249,7 +3253,11 @@ msgid "{gameNameShown} has no {stored} class, so the engine drops this unit at l
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
+msgid "{games, plural, one {# game} other {# games}}"
+msgstr ""
+
 #: src/profile/health.ts
+msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
 msgstr ""
 
@@ -3545,6 +3553,70 @@ msgstr ""
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr ""
 
+#: src/hub/manualSend/run.ts
+msgid "{kind, select, game {{label} was not sent to the hub} other {{label} was not sent to the hub}}"
+msgstr ""
+
+#: src/content/pages/components/ResolveContentDrawer.tsx
+msgid "{kind, select, game {Coilbox has no download for this game.} map {Coilbox has no download for this map.} other {Coilbox has no download for this engine.}} Add it in <0>Content > Games</0>, then try again."
+msgstr ""
+
+#: src/multiplayer/battles/useHostContent.ts
+msgid "{kind, select, game {Couldn't hash the game, so it may be missing a dependency or be unreadable.} other {Couldn't hash the map, so it may be missing a dependency or be unreadable.}}"
+msgstr ""
+
+#: src/multiplayer/battles/useHostContent.ts
+msgid "{kind, select, game {Couldn't hash the game: {firstError}} other {Couldn't hash the map: {firstError}}}"
+msgstr ""
+
+#: src/multiplayer/battles/useHostContent.ts
+msgid "{kind, select, game {Failed to read the game: {firstError}} other {Failed to read the map: {firstError}}}"
+msgstr ""
+
+#: src/multiplayer/battles/useHostContent.ts
+msgid "{kind, select, game {Failed to read the game.} other {Failed to read the map.}}"
+msgstr ""
+
+#: src/hub/upload/messages.ts
+msgid "{kind, select, map {{name} is on the hub} game {{name} is on the hub} replay {The replay on {name} is on the hub} track {The track of the match on {name} is on the hub} other {{name} is on the hub}}"
+msgstr ""
+
+#: src/hub/upload/messages.ts
+msgid "{kind, select, map {{name} was not uploaded} game {{name} was not uploaded} replay {The replay on {name} was not uploaded} track {The track of the match on {name} was not uploaded} other {{name} was not uploaded}}"
+msgstr ""
+
+#: src/hub/upload/messages.ts
+msgid "{kind, select, map {{name} was refused} game {{name} was refused} replay {The replay on {name} was refused} track {The track of the match on {name} was refused} other {{name} was refused}}"
+msgstr ""
+
+#: src/hub/upload/messages.ts
+msgid "{kind, select, map {{name} was removed from the hub} game {{name} was removed from the hub} replay {The replay on {name} was removed from the hub} track {The track of the match on {name} was removed from the hub} other {{name} was removed from the hub}}"
+msgstr ""
+
+#: src/hub/upload/messages.ts
+msgid "{kind, select, map {{name}} game {{name}} replay {The replay on {name}} track {The track of the match on {name}} other {{name}}}"
+msgstr ""
+
+#: src/hub/upload/messages.ts
+msgid "{kind, select, map {Stopped uploading {name}} game {Stopped uploading {name}} replay {Stopped uploading the replay on {name}} track {Stopped uploading the track of the match on {name}} other {Stopped uploading {name}}}"
+msgstr ""
+
+#: src/hub/upload/messages.ts
+msgid "{kind, select, map {The hub already has {name}} game {The hub already has {name}} replay {The hub already has the replay on {name}} track {The hub already has the track of the match on {name}} other {The hub already has {name}}}"
+msgstr ""
+
+#: src/workshop/pages/components/AssetPicker.tsx
+msgid "{kind, select, model {Choose a model for {label}} script {Choose a script for {label}} other {Choose a picture for {label}}}"
+msgstr ""
+
+#: src/workshop/pages/components/AssetPicker.tsx
+msgid "{kind, select, model {Pick a model to see it.} script {Pick a script to see it.} other {Pick a picture to see it.}}"
+msgstr ""
+
+#: src/workshop/pages/components/AssetPicker.tsx
+msgid "{kind, select, model {Use this model} script {Use this script} other {Use this picture}}"
+msgstr ""
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 msgid "{kind}, {when}: {text}"
 msgstr ""
@@ -3605,10 +3677,6 @@ msgstr ""
 msgid "{label} is installed through rapid. The hub takes one .sd7 or .sdz file, so it cannot be uploaded."
 msgstr ""
 
-#: src/hub/upload/messages.ts
-msgid "{label} is on the hub"
-msgstr ""
-
 #: src/lego/timelineModel.ts
 msgid "{label} of {piece}, frame {frame}, {degrees} degrees"
 msgstr ""
@@ -3619,28 +3687,6 @@ msgstr ""
 
 #: src/sound/LevelRow.tsx
 msgid "{label} volume"
-msgstr ""
-
-#: src/content/pages/components/SendReplayToHub.tsx
-#: src/hub/replaySend/runner.ts
-msgid "{label} was not sent"
-msgstr ""
-
-#: src/hub/manualSend/run.ts
-msgid "{label} was not sent to the hub"
-msgstr ""
-
-#: src/hub/upload/messages.ts
-#: src/hub/upload/UploadToHubButton.tsx
-msgid "{label} was not uploaded"
-msgstr ""
-
-#: src/hub/upload/messages.ts
-msgid "{label} was refused"
-msgstr ""
-
-#: src/hub/upload/messages.ts
-msgid "{label} was removed from the hub"
 msgstr ""
 
 #: src/lego/pages/components/StatsSection.tsx
@@ -3709,6 +3755,14 @@ msgstr ""
 
 #: src/content/replayMapView/timelineKeys.ts
 msgid "{LARGE_STEP_SECONDS, plural, one {Forward # second} other {Forward # seconds}}"
+msgstr ""
+
+#: src/content/mapAggregate.ts
+msgid "{layer, select, buildings {{events, plural, one {{count} order to place a building} other {{count} orders to place a building}}} defence {{events, plural, one {{count} order to place a defence} other {{count} orders to place a defence}}} economy {{events, plural, one {{count} order to place an economy building} other {{count} orders to place an economy building}}} orders {{events, plural, one {{count} order} other {{count} orders}}} deaths {{events, plural, one {{count} death} other {{count} deaths}}} other {{events, plural, one {{count} point of damage} other {{count} points of damage}}}}"
+msgstr ""
+
+#: src/content/mapAggregate.ts
+msgid "{layer, select, buildings {{share} of a match's orders to place a building} defence {{share} of a match's orders to place a defence} economy {{share} of a match's orders to place an economy building} orders {{share} of a match's orders} deaths {{share} of a match's deaths} other {{share} of a match's points of damage}}"
 msgstr ""
 
 #: src/hub/maps/pictureSweep.ts
@@ -4642,6 +4696,10 @@ msgstr ""
 msgid "{n, plural, one {# chat line from {when}} other {# chat lines from {when}}}"
 msgstr ""
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "{n, plural, one {# chat line from before the game} other {# chat lines from before the game}}"
+msgstr ""
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 msgid "{n, plural, one {# entry} other {# entries}}"
 msgstr ""
@@ -4681,6 +4739,10 @@ msgstr ""
 msgid "{n, plural, one {# player event from {when}} other {# player events from {when}}}"
 msgstr ""
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "{n, plural, one {# player event from before the game} other {# player events from before the game}}"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{n, plural, one {# player} other {# players}}"
 msgstr ""
@@ -4691,6 +4753,10 @@ msgstr ""
 
 #: src/hub/removePlan.ts
 msgid "{n, plural, one {# scenario} other {# scenarios}}"
+msgstr ""
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+msgid "{n, plural, one {# unit destroyed from {when}} other {# units destroyed from {when}}}"
 msgstr ""
 
 #: src/hub/removePlan.ts
@@ -4711,10 +4777,6 @@ msgstr ""
 
 #: src/scenario/pages/components/ReclaimClipsForm.tsx
 msgid "{n, plural, one {Removed # clip ({size}).} other {Removed # clips ({size}).}}"
-msgstr ""
-
-#: src/content/pages/components/ReplayTimelineDock.tsx
-msgid "{n} units destroyed from {when}"
 msgstr ""
 
 #: src/multiplayer/battles/HostBattleForm.tsx
@@ -4885,10 +4947,6 @@ msgstr ""
 
 #: src/mapconv/pages/ProjectsPage.tsx
 msgid "{name} preview"
-msgstr ""
-
-#: src/hub/upload/ArchiveUploadBadge.tsx
-msgid "{name} progress"
 msgstr ""
 
 #: src/widgets/pages/WidgetSettings.tsx
@@ -5652,10 +5710,6 @@ msgstr ""
 msgid "{radius} elmos"
 msgstr ""
 
-#: src/content/mapAggregate.ts
-msgid "{rate, plural, one {{shown} {one}} other {{shown} {many}}}"
-msgstr ""
-
 #: src/content/pages/components/CommandRateChart.tsx
 msgid "{rate} a minute"
 msgstr ""
@@ -5705,15 +5759,15 @@ msgid "{refused, plural, one {states # swatch that cannot be used, so shapes can
 msgstr ""
 
 #: src/hub/uploadOutcomes.ts
-msgid "{refused} because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go."
-msgstr ""
-
-#: src/hub/uploadOutcomes.ts
 msgid "{refusedCount, plural, one {Coilbox will not send it again: the same bytes get the same answer.} other {Coilbox will not send them again: the same bytes get the same answer.}}"
 msgstr ""
 
 #: src/hub/uploadOutcomes.ts
-msgid "{refusedCount, plural, one {The hub refused a {refusedNoun}} other {The hub refused all # {refusedNoun}}}"
+msgid "{refusedCount, plural, one {The hub refused a picture because this copy of coilbox makes them the way an older hub took them. Update coilbox and it will go.} other {The hub refused all # pictures because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.}}"
+msgstr ""
+
+#: src/hub/uploadOutcomes.ts
+msgid "{refusedCount, plural, one {The hub refused a picture for {game} because this copy of coilbox makes them the way an older hub took them. Update coilbox and it will go.} other {The hub refused all # pictures for {game} because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.}}"
 msgstr ""
 
 #: src/hub/uploadOutcomes.ts
@@ -6262,12 +6316,24 @@ msgstr ""
 msgid "{streak, plural, one {# win} other {# wins}}"
 msgstr ""
 
+#: src/hub/pages/components/ItemPreview.tsx
+msgid "{style, select, cities {{systemCount} cities on a map of land and sea, {held} of them held at the start} other {{systemCount} provinces on a map of land and sea, {held} of them held at the start}}"
+msgstr ""
+
+#: src/hub/pages/components/ItemPreview.tsx
+msgid "{style, select, cities {A route of {routeCount} cities across a map of {systemCount}, on land and sea, from the start to the boss} other {A route of {routeCount} provinces across a map of {systemCount}, on land and sea, from the start to the boss}}"
+msgstr ""
+
 #: src/conquest/pages/components/conquestFacts.ts
 msgid "{style, select, galaxy {{count, plural, one {# system} other {# systems}}} theatre {{count, plural, one {# location} other {# locations}}} cities {{count, plural, one {# city} other {# cities}}} territories {{count, plural, one {# province} other {# provinces}}} other {{count, plural, one {# location} other {# locations}}}}"
 msgstr ""
 
 #: src/conquest/setup/useConquestSetup.tsx
 msgid "{style, select, galaxy {{count, plural, one {Capped at # named system.} other {Capped at # named systems.}}} theatre {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}} cities {{count, plural, one {Capped at # named city.} other {Capped at # named cities.}}} territories {{count, plural, one {Capped at # named province.} other {Capped at # named provinces.}}} other {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}}}"
+msgstr ""
+
+#: src/hub/pages/components/ItemPreview.tsx
+msgid "{style, select, galaxy {{systemCount} systems joined by {laneCount} jump lanes, {held} of them held at the start} other {{systemCount} locations joined by {laneCount} jump lanes, {held} of them held at the start}}"
 msgstr ""
 
 #: src/conquest/setup/useConquestSetup.tsx
@@ -6296,6 +6362,10 @@ msgstr ""
 
 #: src/conquest/mapStyle.ts
 msgid "{style, select, galaxy {systems} theatre {locations} cities {cities} territories {provinces} other {locations}}"
+msgstr ""
+
+#: src/content/pages/components/states.tsx
+msgid "{subject, select, campaign {This campaign isn't in the current scan. Go back and Scan the engine.} game {This game isn't in the current scan. Go back and Scan the engine.} archive {This archive isn't in the current scan. Go back and Scan the engine.} other {This replay isn't in the current scan. Go back and Scan the engine.}}"
 msgstr ""
 
 #: src/multiplayer/battle/VotePanel.tsx
@@ -6328,14 +6398,6 @@ msgstr ""
 
 #: src/blueprint/pages/components/SubstitutionPanel.tsx
 msgid "{swappedQueued, plural, one {# queued unit} other {# queued units}}"
-msgstr ""
-
-#: src/hub/pages/components/ItemPreview.tsx
-msgid "{systemCount} {noun} joined by {laneCount} jump lanes, {held} of them held at the start"
-msgstr ""
-
-#: src/hub/pages/components/ItemPreview.tsx
-msgid "{systemCount} {noun} on a map of land and sea, {held} of them held at the start"
 msgstr ""
 
 #: src/content/compatReport.ts
@@ -7007,7 +7069,11 @@ msgid "{untouched, plural, one {# has nothing in {chosenSide} to be said in, so 
 msgstr ""
 
 #: src/hub/uploadOutcomes.ts
-msgid "{untried, plural, one {One more {untriedNoun} was not tried.} other {# more {untriedNoun} were not tried.}}"
+msgid "{untried, plural, one {One more picture for {game} was not tried.} other {# more pictures for {game} were not tried.}}"
+msgstr ""
+
+#: src/hub/uploadOutcomes.ts
+msgid "{untried, plural, one {One more picture was not tried.} other {# more pictures were not tried.}}"
 msgstr ""
 
 #: src/lego/pack.ts
@@ -7168,6 +7234,14 @@ msgstr ""
 
 #: src/workshop/project.ts
 msgid "{weapons, plural, one {# library weapon} other {# library weapons}}"
+msgstr ""
+
+#: src/content/pages/components/states.tsx
+msgid "{what, select, game {{count, plural, one {unitsync reported # warning for this game} other {unitsync reported # warnings for this game}}} other {{count, plural, one {unitsync reported # warning for this map} other {unitsync reported # warnings for this map}}}}"
+msgstr ""
+
+#: src/content/pages/components/states.tsx
+msgid "{what, select, games {The scan failed, so no games are listed} maps {The scan failed, so no maps are listed} other {The scan failed, so no games or maps are listed}}"
 msgstr ""
 
 #: src/workshop/deathExplosions.ts
@@ -8716,10 +8790,6 @@ msgstr ""
 msgid "A rotation or scale on a piece with no geometry, which the format cannot store. It comes back on the pieces below it instead, so the unit is the same shape."
 msgstr ""
 
-#: src/hub/pages/components/ItemPreview.tsx
-msgid "A route of {routeCount} {noun} across a map of {systemCount}, on land and sea, from the start to the boss"
-msgstr ""
-
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "A row already at a fixed number stays fixed, since that number does not move with the game."
 msgstr ""
@@ -9054,10 +9124,6 @@ msgstr ""
 msgid "About {ms} ms to the relay."
 msgstr ""
 
-#: src/content/pages/components/SectionHelp.tsx
-msgid "About {section}"
-msgstr ""
-
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "About {subject}"
 msgstr ""
@@ -9070,6 +9136,10 @@ msgstr ""
 msgid "About ambient effects"
 msgstr ""
 
+#: src/content/pages/components/ReplayAwards.tsx
+msgid "About awards"
+msgstr ""
+
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "About backing up before restoring"
 msgstr ""
@@ -9080,6 +9150,10 @@ msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "About bench mode"
+msgstr ""
+
+#: src/content/pages/components/ReplayBuildOrders.tsx
+msgid "About build orders"
 msgstr ""
 
 #: src/content/pages/StorageSection.tsx
@@ -9100,6 +9174,10 @@ msgstr ""
 
 #: src/general/pages/AboutCoilbox.tsx
 msgid "About Coilbox"
+msgstr ""
+
+#: src/content/pages/components/CommandRateChart.tsx
+msgid "About commands per minute"
 msgstr ""
 
 #: src/mapconv/pages/SettingsSection.tsx
@@ -9162,6 +9240,10 @@ msgstr ""
 msgid "About hosting your own server"
 msgstr ""
 
+#: src/content/pages/components/MapAggregate.tsx
+msgid "About how this map is played"
+msgstr ""
+
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "About ignoring"
 msgstr ""
@@ -9188,6 +9270,14 @@ msgstr ""
 
 #: src/content/pages/FoldersSection.tsx
 msgid "About looking for Zero-K"
+msgstr ""
+
+#: src/content/pages/components/PlayerMatchFigures.tsx
+msgid "About match figures"
+msgstr ""
+
+#: src/content/pages/components/MatchStatsSection.tsx
+msgid "About match statistics"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -9306,8 +9396,20 @@ msgstr ""
 msgid "About sounds"
 msgstr ""
 
+#: src/content/pages/components/ReplayMap3D.tsx
+msgid "About the 3D map"
+msgstr ""
+
+#: src/content/pages/components/AdvantageChart.tsx
+msgid "About the advantage"
+msgstr ""
+
 #: src/lego/pages/components/AimPointPanel.tsx
 msgid "About the aim point"
+msgstr ""
+
+#: src/content/pages/components/ReplayAnalysisSection.tsx
+msgid "About the analysis and recording"
 msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
@@ -9326,6 +9428,10 @@ msgstr ""
 msgid "About the engine log"
 msgstr ""
 
+#: src/content/pages/components/ReplayEventList.tsx
+msgid "About the events and chat"
+msgstr ""
+
 #: src/general/pages/SettingsSection.tsx
 msgid "About the frame rate"
 msgstr ""
@@ -9334,12 +9440,20 @@ msgstr ""
 msgid "About the hub address"
 msgstr ""
 
+#: src/content/pages/components/ReplayMapHeat.tsx
+msgid "About the map"
+msgstr ""
+
 #: src/mapconv/pages/SettingsSection.tsx
 msgid "About the map tools"
 msgstr ""
 
 #: src/sound/SoundSettings.tsx
 msgid "About the master volume"
+msgstr ""
+
+#: src/content/pages/MatchupPage.tsx
+msgid "About the matchup"
 msgstr ""
 
 #: src/sound/MusicSource.tsx
@@ -9358,12 +9472,20 @@ msgstr ""
 msgid "About the pivot point"
 msgstr ""
 
+#: src/content/pages/components/ReplayRoster.tsx
+msgid "About the players"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "About the Python path"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "About the ramp"
+msgstr ""
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+msgid "About the recorded match"
 msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
@@ -9378,12 +9500,20 @@ msgstr ""
 msgid "About the timeline"
 msgstr ""
 
+#: src/content/pages/components/LivingValueChart.tsx
+msgid "About the value of living units by kind"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "About this scenario"
 msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "About unit values"
+msgstr ""
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgid "About units ordered"
 msgstr ""
 
 #: src/hub/pages/components/MapArchivesControl.tsx
@@ -9525,10 +9655,6 @@ msgstr ""
 
 #: src/content/pages/components/VersionList.tsx
 msgid "Across {count} versions of this map"
-msgstr ""
-
-#: src/content/mapAggregate.ts
-msgid "across {matches}"
 msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
@@ -11344,12 +11470,6 @@ msgstr ""
 msgid "Archipelago"
 msgstr ""
 
-#: src/content/pages/ArchiveDetailPage.tsx
-#: src/content/pages/ArchiveReplPage.tsx
-#: src/content/pages/components/ResolveContentDrawer.tsx
-msgid "archive"
-msgstr ""
-
 #: src/content/index.ts
 #: src/content/pages/components/ResolveContentDrawer.tsx
 msgid "Archive"
@@ -11852,10 +11972,6 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "Avoids firing through neutral units"
-msgstr ""
-
-#: src/content/pages/components/ReplayAwards.tsx
-msgid "awards"
 msgstr ""
 
 #: src/content/pages/components/ReplayAwards.tsx
@@ -13213,10 +13329,6 @@ msgid "Build order"
 msgstr ""
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
-msgid "build orders"
-msgstr ""
-
-#: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 msgid "Build orders"
 msgstr ""
@@ -13646,7 +13758,6 @@ msgstr ""
 msgid "Camera shake strength"
 msgstr ""
 
-#: src/campaign/pages/CampaignEditPage.tsx
 #: src/container/names.ts
 msgid "campaign"
 msgstr ""
@@ -14616,14 +14727,6 @@ msgstr ""
 #: src/campaign/pages/components/CampaignImage.tsx
 #: src/campaign/pages/components/MissionMediaFields.tsx
 msgid "Choose {labelLower}"
-msgstr ""
-
-#: src/workshop/pages/components/AssetPicker.tsx
-msgid "Choose a {noun} for {label}"
-msgstr ""
-
-#: src/workshop/pages/components/UnitFieldRow.tsx
-msgid "Choose a {noun} from {archiveLabel}"
 msgstr ""
 
 #: src/campaign/pages/components/ScriptEditor.tsx
@@ -15806,10 +15909,6 @@ msgstr ""
 msgid "Coilbox has no description for this field yet, so this is the engine's own key rather than a label."
 msgstr ""
 
-#: src/content/pages/components/ResolveContentDrawer.tsx
-msgid "Coilbox has no download for this {kindNoun}. Add it in <0>Content > Games</0>, then try again."
-msgstr ""
-
 #: src/scenario/pages/components/TriggerSteps.tsx
 msgid "Coilbox has no form for this type, so its parameters are shown and kept as they are."
 msgstr ""
@@ -15851,7 +15950,11 @@ msgid "Coilbox has not read this game's units. Nothing here has been checked aga
 msgstr ""
 
 #: src/hub/uploadOutcomes.ts
-msgid "Coilbox has stopped sending {sendingNoun}. {already}"
+msgid "Coilbox has stopped sending pictures for {game}."
+msgstr ""
+
+#: src/hub/uploadOutcomes.ts
+msgid "Coilbox has stopped sending pictures."
 msgstr ""
 
 #: src/downloads/pages/SettingsSection.tsx
@@ -15872,7 +15975,7 @@ msgid "Coilbox ignores these settings in skin.json:"
 msgstr ""
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
-msgid "Coilbox is asking the hub where to send {name}."
+msgid "Coilbox is asking the hub where to send it."
 msgstr ""
 
 #: src/multiplayer/battle/compatBattle.ts
@@ -15912,7 +16015,7 @@ msgid "Coilbox is still scanning your content, so the game starts with the widge
 msgstr ""
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
-msgid "Coilbox is uploading {name} to the hub's mirror."
+msgid "Coilbox is uploading it to the hub's mirror."
 msgstr ""
 
 #: src/multiplayer/invite/InviteLinkHost.tsx
@@ -16275,10 +16378,6 @@ msgstr ""
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
 msgid "Commander"
-msgstr ""
-
-#: src/content/pages/components/CommandRateChart.tsx
-msgid "commands per minute"
 msgstr ""
 
 #: src/content/pages/components/CommandRateChart.tsx
@@ -16652,10 +16751,6 @@ msgstr ""
 
 #: src/content/achievements.ts
 msgid "Conqueror"
-msgstr ""
-
-#: src/play/pages/components/GameChoiceOffer.tsx
-msgid "conquest"
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -17630,14 +17725,6 @@ msgstr ""
 msgid "Couldn't copy to the clipboard"
 msgstr ""
 
-#: src/multiplayer/battles/useHostContent.ts
-msgid "Couldn't hash the {kindName}, so it may be missing a dependency or be unreadable."
-msgstr ""
-
-#: src/multiplayer/battles/useHostContent.ts
-msgid "Couldn't hash the {kindName}: {firstError}"
-msgstr ""
-
 #: src/multiplayer/store.tsx
 msgid "Couldn't join {channel}"
 msgstr ""
@@ -18231,10 +18318,6 @@ msgstr ""
 msgid "DDS is a format the engine reads and no browser engine does, so coilbox cannot show it here. The mission still gets it."
 msgstr ""
 
-#: src/content/mapAggregate.ts
-msgid "death"
-msgstr ""
-
 #: src/workshop/unitSections.ts
 msgid "Death and self destruct"
 msgstr ""
@@ -18245,7 +18328,6 @@ msgstr ""
 msgid "Death explosion"
 msgstr ""
 
-#: src/content/mapAggregate.ts
 #: src/content/useReplayEventLayers.ts
 msgid "deaths"
 msgstr ""
@@ -20420,10 +20502,6 @@ msgstr ""
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr ""
 
-#: src/runlite/pages/components/ImportChallengeForm.tsx
-msgid "encounters"
-msgstr ""
-
 #: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 msgid "End game"
@@ -20569,7 +20647,6 @@ msgstr ""
 msgid "Energy used"
 msgstr ""
 
-#: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/downloads/pages/ActivityPage.tsx
 msgid "engine"
 msgstr ""
@@ -21535,14 +21612,6 @@ msgstr ""
 
 #: src/content/pages/components/GameSourcesTab.tsx
 msgid "failed {when} · {reason}"
-msgstr ""
-
-#: src/multiplayer/battles/useHostContent.ts
-msgid "Failed to read the {kindName}: {firstError}"
-msgstr ""
-
-#: src/multiplayer/battles/useHostContent.ts
-msgid "Failed to read the {kindName}."
 msgstr ""
 
 #: src/multiplayer/chat/ChatPane.tsx
@@ -22948,14 +23017,7 @@ msgstr ""
 msgid "Galaxy conquered"
 msgstr ""
 
-#: src/content/pages/components/HubGamePreview.tsx
-#: src/content/pages/components/ResolveContentDrawer.tsx
-#: src/content/pages/GameDetailPage.tsx
-#: src/content/pages/GameUnitPage.tsx
-#: src/content/pages/GameUnitsPage.tsx
-#: src/content/pages/UnitReferencePage.tsx
 #: src/downloads/pages/ActivityPage.tsx
-#: src/multiplayer/battles/useHostContent.ts
 #: src/workshop/pages/components/UnitFieldRow.tsx
 msgid "game"
 msgstr ""
@@ -23204,17 +23266,7 @@ msgstr ""
 msgid "Gameplay"
 msgstr ""
 
-#: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/components/BriefingFrame.tsx
-#: src/content/pages/components/BuildTreeEmbed.tsx
-#: src/content/pages/components/RemixPanel.tsx
-#: src/content/pages/components/states.tsx
 #: src/content/pages/GamesPage.tsx
-#: src/content/pages/KeybindsSection.tsx
-#: src/lego/pages/components/GameModelDrawer.tsx
-#: src/operations/pages/OperationsPage.tsx
-#: src/play/pages/components/GamePickerGrid.tsx
-#: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 msgid "games"
 msgstr ""
 
@@ -23240,24 +23292,12 @@ msgstr ""
 msgid "Games against AI"
 msgstr ""
 
-#: src/play/pages/SkirmishPage.tsx
-msgid "games and maps"
-msgstr ""
-
 #: src/content/pages/components/MapAggregate.tsx
 msgid "Games and versions"
 msgstr ""
 
 #: src/sound/MusicSource.tsx
 msgid "Games often ship their own soundtrack. Coilbox can play it in the lobby, though it was written to score a battle rather than a menu."
-msgstr ""
-
-#: src/conquest/pages/components/BattleOverlayParts.tsx
-#: src/content/pages/components/RefightPanel.tsx
-#: src/multiplayer/battles/HostBattleForm.tsx
-#: src/play/pages/components/NewPresetFromReplayButton.tsx
-#: src/scenario/pages/components/SetupPanel.tsx
-msgid "games or maps"
 msgstr ""
 
 #: src/lobby-servers/pages/SettingsSection.tsx
@@ -23677,8 +23717,12 @@ msgstr ""
 msgid "Ground colour"
 msgstr ""
 
-#: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
+msgid "Ground detail"
+msgstr ""
+
+#: src/content/engineSettingText.ts
+msgctxt "engine setting"
 msgid "Ground detail"
 msgstr ""
 
@@ -24864,10 +24908,6 @@ msgid "How this battle is connected: {routeWord}"
 msgstr ""
 
 #: src/content/pages/components/MapAggregate.tsx
-msgid "how this map is played"
-msgstr ""
-
-#: src/content/pages/components/MapAggregate.tsx
 msgid "How this map is played"
 msgstr ""
 
@@ -25164,14 +25204,6 @@ msgstr ""
 
 #: src/deeplink/pages/ImportSection.tsx
 msgid "Import {phrase}"
-msgstr ""
-
-#: src/deeplink/DeepLinkHandler.tsx
-msgid "Import {planPhrase} downloaded from {host}?"
-msgstr ""
-
-#: src/deeplink/DeepLinkHandler.tsx
-msgid "Import {planPhrase} shared with you?"
 msgstr ""
 
 #: src/mapconv/pages/ProjectsPage.tsx
@@ -27825,16 +27857,16 @@ msgstr ""
 msgid "Location"
 msgstr ""
 
+#: src/conquest/mapEditor/newMap.ts
+msgid "Location {n}"
+msgstr ""
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 msgid "Location line shown under the title"
 msgstr ""
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
 msgid "Location name"
-msgstr ""
-
-#: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-msgid "locations"
 msgstr ""
 
 #: src/multiplayer/battle/AutohostControls.tsx
@@ -28136,7 +28168,11 @@ msgid "lost"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
+msgid "Lost"
+msgstr ""
+
 #: src/content/pages/components/ReplayUnitStats.tsx
+msgctxt "units lost"
 msgid "Lost"
 msgstr ""
 
@@ -28386,10 +28422,7 @@ msgstr ""
 msgid "Manual address…"
 msgstr ""
 
-#: src/content/pages/components/ResolveContentDrawer.tsx
-#: src/content/pages/MapDetailPage.tsx
 #: src/downloads/pages/ActivityPage.tsx
-#: src/multiplayer/battles/useHostContent.ts
 msgid "map"
 msgstr ""
 
@@ -28685,9 +28718,7 @@ msgstr ""
 msgid "Mapping wiki"
 msgstr ""
 
-#: src/conquest/pages/GalaxyPage.tsx
 #: src/content/pages/MapsPage.tsx
-#: src/play/pages/components/MapPickerGrid.tsx
 msgid "maps"
 msgstr ""
 
@@ -28803,10 +28834,6 @@ msgid "Match debrief"
 msgstr ""
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
-msgid "match figures"
-msgstr ""
-
-#: src/content/pages/components/PlayerMatchFigures.tsx
 msgid "Match figures"
 msgstr ""
 
@@ -28840,10 +28867,6 @@ msgstr ""
 
 #: src/multiplayer/DebriefingDrawer.tsx
 msgid "Match result"
-msgstr ""
-
-#: src/content/pages/components/MatchStatsSection.tsx
-msgid "match statistics"
 msgstr ""
 
 #: src/content/pages/components/MatchStatsSection.tsx
@@ -29598,10 +29621,6 @@ msgstr ""
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #: src/operations/pages/NewOperationPage.tsx
 msgid "Mode"
-msgstr ""
-
-#: src/content/assetKinds.ts
-msgid "model"
 msgstr ""
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
@@ -34005,11 +34024,11 @@ msgid "on average {amount} a minute within {reach} of one spot, {over}"
 msgstr ""
 
 #: src/content/mapAggregate.ts
-msgid "on average {share} of a match's {many} in {when} within {reach} of one spot, {over}"
+msgid "on average {share} in {when} within {reach} of one spot, {over}"
 msgstr ""
 
 #: src/content/mapAggregate.ts
-msgid "on average {share} of a match's {many} within {reach} of one spot, {over}"
+msgid "on average {share} within {reach} of one spot, {over}"
 msgstr ""
 
 #: src/scenario/pages/components/mapKeyboard.ts
@@ -34928,10 +34947,6 @@ msgstr ""
 msgid "Orbit"
 msgstr ""
 
-#: src/content/mapAggregate.ts
-msgid "order"
-msgstr ""
-
 #: src/scenario/validate.ts
 msgid "Order"
 msgstr ""
@@ -34957,24 +34972,8 @@ msgstr ""
 msgid "Order target"
 msgstr ""
 
-#: src/content/mapAggregate.ts
-msgid "order to place a building"
-msgstr ""
-
-#: src/content/mapAggregate.ts
-msgid "order to place a defence"
-msgstr ""
-
-#: src/content/mapAggregate.ts
-msgid "order to place an economy building"
-msgstr ""
-
 #: src/content/pages/components/ReplayBuildOrders.tsx
 msgid "Ordered cost: {metal} metal and {energy} energy."
-msgstr ""
-
-#: src/content/mapAggregate.ts
-msgid "orders"
 msgstr ""
 
 #: src/content/commandRates.ts
@@ -35000,18 +34999,6 @@ msgstr ""
 
 #: src/content/commandRates.ts
 msgid "Orders the player gave through the engine's own interface, and from a widget calling Spring.GiveOrder. The engine's actions per minute counts these."
-msgstr ""
-
-#: src/content/mapAggregate.ts
-msgid "orders to place a building"
-msgstr ""
-
-#: src/content/mapAggregate.ts
-msgid "orders to place a defence"
-msgstr ""
-
-#: src/content/mapAggregate.ts
-msgid "orders to place an economy building"
 msgstr ""
 
 #: src/multiplayer/battles/HostCompatChoice.tsx
@@ -35717,10 +35704,6 @@ msgstr ""
 msgid "Pick a {friendly}"
 msgstr ""
 
-#: src/workshop/pages/components/AssetPicker.tsx
-msgid "Pick a {noun} to see it."
-msgstr ""
-
 #: src/scenario/pages/components/modes.tsx
 msgid "Pick a blueprint and a team, then click the map to place the whole base."
 msgstr ""
@@ -35897,10 +35880,6 @@ msgstr ""
 
 #: src/lego/animPresets.ts
 msgid "Picks where the build spray comes from and moves no piece."
-msgstr ""
-
-#: src/content/assetKinds.ts
-msgid "picture"
 msgstr ""
 
 #: src/conquest/mapEditor/MapSettings.tsx
@@ -36323,7 +36302,11 @@ msgid "Playback speed"
 msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
+msgid "Played"
+msgstr ""
+
 #: src/content/pages/ReplayDetailPage.tsx
+msgctxt "date of a match"
 msgid "Played"
 msgstr ""
 
@@ -36355,6 +36338,7 @@ msgstr ""
 msgid "player"
 msgstr ""
 
+#: src/conquest/mapEditor/newMap.ts
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayRoster.tsx
@@ -36540,16 +36524,8 @@ msgstr ""
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
 msgstr ""
 
-#: src/content/mapAggregate.ts
-msgid "point of damage"
-msgstr ""
-
 #: src/lego/animPresets.ts
 msgid "Points at whatever the unit is building, which no fixed pose can hold."
-msgstr ""
-
-#: src/content/mapAggregate.ts
-msgid "points of damage"
 msgstr ""
 
 #: src/lego/animPresets.ts
@@ -37410,6 +37386,7 @@ msgstr ""
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
+msgctxt "load test"
 msgid "Ramp"
 msgstr ""
 
@@ -39242,10 +39219,6 @@ msgstr ""
 msgid "Replacing…"
 msgstr ""
 
-#: src/content/pages/ReplayDetailPage.tsx
-msgid "replay"
-msgstr ""
-
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #: src/play/PlayProvider.tsx
@@ -40860,7 +40833,6 @@ msgid "Scattered disc"
 msgstr ""
 
 #: src/container/names.ts
-#: src/scenario/pages/ScenarioEditPage.tsx
 msgid "scenario"
 msgstr ""
 
@@ -40946,7 +40918,6 @@ msgid "Screenshots"
 msgstr ""
 
 #: src/campaign/pages/components/missionEditorGroups.ts
-#: src/content/assetKinds.ts
 msgid "script"
 msgstr ""
 
@@ -44685,10 +44656,6 @@ msgstr ""
 msgid "Stopped sending {label}"
 msgstr ""
 
-#: src/hub/upload/messages.ts
-msgid "Stopped uploading {label}"
-msgstr ""
-
 #: src/content/replayAnalysis.ts
 msgid "Stopping"
 msgstr ""
@@ -45322,7 +45289,11 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr ""
 
 #: src/conquest/planets.ts
+msgid "Temperate"
+msgstr ""
+
 #: src/mapconv/ownTiles/names.ts
+msgctxt "tile set"
 msgid "Temperate"
 msgstr ""
 
@@ -45538,15 +45509,15 @@ msgid "That challenge code is for a different game mode."
 msgstr ""
 
 #: src/blueprint/pages/components/ImportBlueprintForm.tsx
-msgid "That code is a coilbox {kind}, not a blueprint."
+msgid "That code is {phrase}, not a blueprint."
 msgstr ""
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
-msgid "That code is a coilbox {kind}, not a scenario."
+msgid "That code is {phrase}, not a scenario."
 msgstr ""
 
 #: src/packs/pages/components/ImportPackForm.tsx
-msgid "That code is a coilbox {kind}, not a setup pack."
+msgid "That code is {phrase}, not a setup pack."
 msgstr ""
 
 #: src/packs/envelope.ts
@@ -45749,20 +45720,12 @@ msgstr ""
 msgid "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 msgstr ""
 
-#: src/content/pages/components/ReplayMap3D.tsx
-msgid "the 3D map"
-msgstr ""
-
 #: src/widgets/pages/WidgetUpdateMark.tsx
 msgid "The address answered with HTTP status {status}."
 msgstr ""
 
 #: src/multiplayer/admin/ServerAddressSection.tsx
 msgid "The addresses the server gives players for the battles they host."
-msgstr ""
-
-#: src/content/pages/components/AdvantageChart.tsx
-msgid "the advantage"
 msgstr ""
 
 #: src/lego/pages/components/AimPointPanel.tsx
@@ -45778,10 +45741,6 @@ msgid "The analysis adds damage up as the match plays and keeps totals for each 
 msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
-msgid "the analysis and recording"
-msgstr ""
-
-#: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "The analysis and recording could not be run."
 msgstr ""
 
@@ -45790,7 +45749,7 @@ msgid "The analysis did not reproduce the match."
 msgstr ""
 
 #: src/hub/replaySend/runner.ts
-msgid "The analysis of {match}"
+msgid "The analysis of the match on {mapName} was not sent"
 msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
@@ -46332,10 +46291,6 @@ msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "The engine's unit list could not be read."
-msgstr ""
-
-#: src/content/pages/components/ReplayEventList.tsx
-msgid "the events and chat"
 msgstr ""
 
 #: src/content/pages/components/ReplayEventLayers.tsx
@@ -46927,10 +46882,6 @@ msgstr ""
 msgid "The hub already had every map on this machine."
 msgstr ""
 
-#: src/hub/upload/messages.ts
-msgid "The hub already has {label}"
-msgstr ""
-
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "The hub already has {mapName}"
 msgstr ""
@@ -46956,7 +46907,11 @@ msgid "The hub already has a picture of every unit in your games."
 msgstr ""
 
 #: src/hub/replayExtras/messages.ts
-msgid "The hub already has a track of {label}"
+msgid "The hub already has a track of the match on {name}"
+msgstr ""
+
+#: src/hub/replayExtras/messages.ts
+msgid "The hub already has a track of this match"
 msgstr ""
 
 #: src/hub/upload/messages.ts
@@ -47147,10 +47102,6 @@ msgstr ""
 msgid "The hub lists no mirror to download this replay from."
 msgstr ""
 
-#: src/hub/pages/ItemPage.tsx
-msgid "The hub lists this as {listed}, but what it sent is {sent}."
-msgstr ""
-
 #: src/hub/api.ts
 msgid "The hub may be waking up after a quiet spell, which takes a few seconds. Try again in a moment."
 msgstr ""
@@ -47205,6 +47156,10 @@ msgstr ""
 
 #: src/hub/assets/pictureSweep.ts
 msgid "The hub refused these factions, so they have no logo: {names}."
+msgstr ""
+
+#: src/hub/pages/ItemPage.tsx
+msgid "The hub says this is {listed}, but what it sent is {sent}."
 msgstr ""
 
 #: src/hub/api.ts
@@ -47269,7 +47224,11 @@ msgid "The hub would not take any just now."
 msgstr ""
 
 #: src/hub/uploadOutcomes.ts
-msgid "The hub would not take any more {anyNoun} just now."
+msgid "The hub would not take any more pictures for {game} just now."
+msgstr ""
+
+#: src/hub/uploadOutcomes.ts
+msgid "The hub would not take any more pictures just now."
 msgstr ""
 
 #: src/hub/manualSend/run.ts
@@ -47484,7 +47443,6 @@ msgstr ""
 msgid "The main texture {maintexture} cannot be read."
 msgstr ""
 
-#: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
 msgid "the map"
 msgstr ""
@@ -47523,7 +47481,7 @@ msgid "The map could not be regenerated. {reason}"
 msgstr ""
 
 #: src/runlite/setup/WarpathSetupFields.tsx
-msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
+msgid "The map decides how long this warpath is. {skin, select, cities {This length crosses a map of {landLocationCount} cities.} other {This length crosses a map of {landLocationCount} provinces.}}"
 msgstr ""
 
 #: src/conquest/pages/GalaxyPage.tsx
@@ -47700,21 +47658,8 @@ msgstr ""
 msgid "The match is already running"
 msgstr ""
 
-#. placeholder {0}: info.mapName
-#: src/content/pages/components/SendReplayExtrasToHub.tsx
-msgid "the match on {0}"
-msgstr ""
-
 #: src/hub/replaySend/runner.ts
-msgid "the match on {mapName}"
-msgstr ""
-
-#: src/hub/replaySend/runner.ts
-msgid "The match stats of {match}"
-msgstr ""
-
-#: src/content/pages/MatchupPage.tsx
-msgid "the matchup"
+msgid "The match stats of the match on {mapName} were not sent"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -47788,7 +47733,7 @@ msgid "the mirror"
 msgstr ""
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
-msgid "The mirror has all of {name}. Waiting for the hub to list it."
+msgid "The mirror has the whole file. Waiting for the hub to list it."
 msgstr ""
 
 #: src/hub/upload/messages.ts
@@ -48115,10 +48060,6 @@ msgstr ""
 msgid "The player can pick this faction"
 msgstr ""
 
-#: src/content/pages/components/ReplayRoster.tsx
-msgid "the players"
-msgstr ""
-
 #: src/lego/pages/BuilderPage.tsx
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr ""
@@ -48194,10 +48135,6 @@ msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "The recorded events are deleted. The replay is not touched, and it can be analysed again."
-msgstr ""
-
-#: src/content/pages/components/ReplayMapUnits.tsx
-msgid "the recorded match"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -48284,13 +48221,9 @@ msgstr ""
 msgid "The replay named no period, so the engine's default is used."
 msgstr ""
 
-#. placeholder {0}: info.mapName
 #: src/content/pages/components/SendReplayToHub.tsx
-msgid "The replay on {0}"
-msgstr ""
-
 #: src/hub/replaySend/runner.ts
-msgid "The replay on {mapName}"
+msgid "The replay on {mapName} was not sent"
 msgstr ""
 
 #: src/hub/upload/messages.ts
@@ -48399,10 +48332,6 @@ msgstr ""
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 msgid "The saved units could not be read: {loadMessage}"
-msgstr ""
-
-#: src/content/pages/components/states.tsx
-msgid "The scan failed, so no {noun} are listed"
 msgstr ""
 
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -48815,20 +48744,7 @@ msgid "the track in this replay's place is for another game"
 msgstr ""
 
 #: src/hub/replayExtras/messages.ts
-msgid "The track of {label}"
-msgstr ""
-
-#: src/hub/replayExtras/messages.ts
-msgid "The track of {label} is on the hub"
-msgstr ""
-
-#: src/content/pages/components/SendReplayExtrasToHub.tsx
-#: src/hub/replayExtras/messages.ts
-msgid "The track of {label} was not sent"
-msgstr ""
-
-#: src/hub/replaySend/runner.ts
-msgid "The track of {match}"
+msgid "The track of the match on {mapName} was not sent"
 msgstr ""
 
 #: src/content/pages/components/ReplayMapUnits.tsx
@@ -48837,6 +48753,10 @@ msgstr ""
 
 #: src/content/replayTrack/fault.ts
 msgid "the track was made by recorder version {recorderVersion} and this is {current}"
+msgstr ""
+
+#: src/hub/replayExtras/messages.ts
+msgid "The track was not sent"
 msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
@@ -49030,10 +48950,6 @@ msgstr ""
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 msgid "The usual reason a playback does not match is that the installed game or engine is not exactly the one the match was played on."
-msgstr ""
-
-#: src/content/pages/components/LivingValueChart.tsx
-msgid "the value of living units by kind"
 msgstr ""
 
 #: src/workshop/compatibility.ts
@@ -49325,23 +49241,6 @@ msgstr ""
 msgid "this"
 msgstr ""
 
-#: src/content/pages/components/states.tsx
-msgid "This {label} isn't in the current scan. Go back and Scan the engine."
-msgstr ""
-
-#. placeholder {0}: offer.candidates.length
-#: src/play/pages/components/GameChoiceOffer.tsx
-msgid "This {nounText} does not say which game it was started on, and {0, plural, one {# installed game} other {# installed games}} could be it. Pick the one to play it on. The {nounText} remembers your answer."
-msgstr ""
-
-#: src/play/pages/components/GameChoiceOffer.tsx
-msgid "This {nounText} is on <0>{currentName}</0>. <1>{newerName}</1> is now installed. Move the {nounText} to it?"
-msgstr ""
-
-#: src/play/pages/components/GameChoiceOffer.tsx
-msgid "This {nounText} was started on <0>{pinnedName}</0>, which is not installed. Another version of that game is installed. Continue on <1>{newerName}</1>?"
-msgstr ""
-
 #: src/hub/publish.ts
 msgid "This account has published 20 things in the last hour, which is the hub's limit. Try again later."
 msgstr ""
@@ -49607,8 +49506,21 @@ msgstr ""
 msgid "This compound part was made by a newer version of coilbox."
 msgstr ""
 
+#. placeholder {0}: offer.candidates.length
+#: src/play/pages/components/GameChoiceOffer.tsx
+msgid "This conquest does not say which game it was started on, and {0, plural, one {# installed game} other {# installed games}} could be it. Pick the one to play it on. The conquest remembers your answer."
+msgstr ""
+
+#: src/play/pages/components/GameChoiceOffer.tsx
+msgid "This conquest is on <0>{currentName}</0>. <1>{newerName}</1> is now installed. Move the conquest to it?"
+msgstr ""
+
 #: src/conquest/run.ts
 msgid "This conquest is over, so the battle was not counted."
+msgstr ""
+
+#: src/play/pages/components/GameChoiceOffer.tsx
+msgid "This conquest was started on <0>{pinnedName}</0>, which is not installed. Another version of that game is installed. Continue on <1>{newerName}</1>?"
 msgstr ""
 
 #: src/content/pages/components/Convert3doDrawer.tsx
@@ -49858,6 +49770,14 @@ msgstr ""
 
 #: src/deeplink/readImport.ts
 msgid "This is {campaignPhrase}. Campaigns import from a file: turn on Mission builders in Settings, then use Campaign builder and its Import button."
+msgstr ""
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "This is {phrase}, downloaded from {host}. Import it?"
+msgstr ""
+
+#: src/deeplink/DeepLinkHandler.tsx
+msgid "This is {phrase}, shared with you. Import it?"
 msgstr ""
 
 #: src/deeplink/pages/ImportSection.tsx
@@ -50941,6 +50861,11 @@ msgstr ""
 msgid "this warpath"
 msgstr ""
 
+#. placeholder {0}: offer.candidates.length
+#: src/play/pages/components/GameChoiceOffer.tsx
+msgid "This warpath does not say which game it was started on, and {0, plural, one {# installed game} other {# installed games}} could be it. Pick the one to play it on. The warpath remembers your answer."
+msgstr ""
+
 #: src/runlite/runlite-run.ts
 msgid "This warpath has moved on, so the battle was not counted."
 msgstr ""
@@ -50949,12 +50874,20 @@ msgstr ""
 msgid "This warpath is drawn in columns until the map is back as it was, and it can still be played."
 msgstr ""
 
+#: src/play/pages/components/GameChoiceOffer.tsx
+msgid "This warpath is on <0>{currentName}</0>. <1>{newerName}</1> is now installed. Move the warpath to it?"
+msgstr ""
+
 #: src/runlite/pages/components/RunContentNotice.tsx
 msgid "This warpath needs the game <0>{name}</0>, which is not installed and has no download coilbox knows about. Add it in <1>Content > Games</1>."
 msgstr ""
 
 #: src/runlite/pages/components/RunContentNotice.tsx
 msgid "This warpath needs the game <0>{name}</0>, which is not installed."
+msgstr ""
+
+#: src/play/pages/components/GameChoiceOffer.tsx
+msgid "This warpath was started on <0>{pinnedName}</0>, which is not installed. Another version of that game is installed. Continue on <1>{newerName}</1>?"
 msgstr ""
 
 #: src/lego/playerLimit.ts
@@ -52534,10 +52467,6 @@ msgid "Units on {mapName} at the chosen time"
 msgstr ""
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
-msgid "units ordered"
-msgstr ""
-
-#: src/content/pages/components/PlayerUnitUsage.tsx
 msgid "Units ordered"
 msgstr ""
 
@@ -52576,11 +52505,6 @@ msgstr ""
 #: src/content/pages/components/states.tsx
 #: src/workshop/pages/components/ProjectChecks.tsx
 msgid "unitsync read everything it was asked for without complaining."
-msgstr ""
-
-#. placeholder {0}: warnings.length
-#: src/content/pages/components/states.tsx
-msgid "unitsync reported {0, plural, one {# warning} other {# warnings}} for this {noun}"
 msgstr ""
 
 #: src/campaign/pages/components/UnitRestrictions.tsx
@@ -53177,10 +53101,6 @@ msgstr ""
 msgid "Use this"
 msgstr ""
 
-#: src/workshop/pages/components/AssetPicker.tsx
-msgid "Use this {noun}"
-msgstr ""
-
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 msgid "Use this map"
 msgstr ""
@@ -53738,10 +53658,6 @@ msgstr ""
 #: src/lego/pages/components/ProblemsButton.tsx
 #: src/lego/pages/components/UnitCheckResult.tsx
 msgid "Warnings"
-msgstr ""
-
-#: src/play/pages/components/GameChoiceOffer.tsx
-msgid "warpath"
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
@@ -55004,9 +54920,13 @@ msgid "Without {names}: {baseX}x{baseZ}."
 msgstr ""
 
 #: src/campaign/pages/components/ScenarioWall.tsx
-#: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
+msgid "Won"
+msgstr ""
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgctxt "games won"
 msgid "Won"
 msgstr ""
 
@@ -55609,8 +55529,12 @@ msgstr ""
 msgid "You do not have {missingGame}"
 msgstr ""
 
-#: src/challenge/ImportChallengeForm.tsx
-msgid "You do not have every map this challenge names. Those {substitutedNoun} say which map they should have used."
+#: src/runlite/pages/components/ImportChallengeForm.tsx
+msgid "You do not have every map this challenge names. Those encounters say which map they should have used."
+msgstr ""
+
+#: src/conquest/pages/components/ConquestImportChallengeForm.tsx
+msgid "You do not have every map this challenge names. Those locations say which map they should have used."
 msgstr ""
 
 #: src/multiplayer/battle/contentBlock.ts

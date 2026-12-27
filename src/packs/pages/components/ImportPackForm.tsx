@@ -12,6 +12,7 @@ import {
 } from "../../../blueprint/store";
 import { ChallengeCodeInput } from "../../../challenge/ChallengeCodeInput";
 import { identify } from "../../../container/container";
+import { containerKindPhrase } from "../../../container/names";
 import { rememberCarriedShortname } from "../../../container/shortnames";
 import { useUnitsyncScan } from "../../../content/config";
 import { ResolveContentGate } from "../../../content/pages/components/ResolveContentDrawer";
@@ -92,8 +93,8 @@ export function ImportPackForm({
       const id = identify(code);
       if (id.warnings.length > 0) throw new Error(id.warnings[0]);
       if (id.kind !== "unknown" && id.kind !== "setup-pack") {
-        const kind = id.kind;
-        throw new Error(t`That code is a coilbox ${kind}, not a setup pack.`);
+        const phrase = containerKindPhrase(id.kind);
+        throw new Error(t`That code is ${phrase}, not a setup pack.`);
       }
       throw new Error(packDecodeErrorMessage(result.error));
     }

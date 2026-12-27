@@ -35,8 +35,8 @@ vi.mock("../archiveUploads", () => ({
 import {
   followArchiveUploads,
   forgetArchiveUploads,
-  labelOf,
   linksFor,
+  nameOf,
   readArchiveUploads,
   rememberUpload,
   uploadOf,
@@ -227,10 +227,10 @@ describe("following archive uploads", () => {
       uploadOf(all, "https://hub.test", "game", "tabula_3.sd7"),
     ).toBeUndefined();
     expect(uploadOf(all, "https://hub.test", "map", undefined)).toBeUndefined();
-    expect(labelOf(state())).toBe("Tabula 3");
-    expect(labelOf(state({ sha256: "b".repeat(64), filename: "x.sd7" }))).toBe(
-      "x.sd7",
-    );
+    expect(nameOf(state())).toEqual({ kind: "map", name: "Tabula 3" });
+    expect(
+      nameOf(state({ sha256: "b".repeat(64), filename: "x.sd7" })),
+    ).toEqual({ kind: "file", name: "x.sd7" });
   });
 });
 

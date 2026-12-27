@@ -441,7 +441,7 @@ export default function MapDetailPage() {
       </section>
 
       {mapInfo.info?.warnings?.length ? (
-        <WarningBanner warnings={mapInfo.info.warnings} noun={t`map`} />
+        <WarningBanner warnings={mapInfo.info.warnings} what="map" />
       ) : null}
 
       <Tabs

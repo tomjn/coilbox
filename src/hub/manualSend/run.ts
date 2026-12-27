@@ -1,4 +1,4 @@
-import { plural, t } from "@lingui/core/macro";
+import { plural, select, t } from "@lingui/core/macro";
 import { useSyncExternalStore } from "react";
 import { describeError } from "@/i18n/uiError";
 import { type NotifyInput, notify } from "@/notify/notify";
@@ -177,7 +177,7 @@ export async function startManualSend(
             body: t`What had already gone stays on the hub.`,
           }
         : {
-            title: t`${label} was not sent to the hub`,
+            title: notSentTitle(request),
             body: describeError(e),
             level: "error",
           },
@@ -192,6 +192,16 @@ export async function startManualSend(
     forgetAnswers(request);
     noteHubChanged();
   }
+}
+
+/** The title when nothing went. Worded for a game and for a map, because in many
+ *  languages the verb has to agree with it. */
+function notSentTitle({ subject, label }: ManualSendRequest): string {
+  const { kind } = subject;
+  return select(kind, {
+    game: `${label} was not sent to the hub`,
+    other: `${label} was not sent to the hub`,
+  });
 }
 
 async function sendGame(
@@ -222,7 +232,7 @@ async function sendGame(
   const failed = run.abort ?? report.failed[0]?.said;
   if (failed) {
     return {
-      title: t`${label} was not sent to the hub`,
+      title: notSentTitle(request),
       body: failed,
       level: "error",
     };
@@ -230,7 +240,7 @@ async function sendGame(
   const one = report.games[0];
   if (!one) {
     return {
-      title: t`${label} was not sent to the hub`,
+      title: notSentTitle(request),
       body: t`Coilbox only sends a released version of a game.`,
       level: "error",
     };
@@ -276,7 +286,7 @@ async function sendMap(
   );
   if (facts.read === 0) {
     return {
-      title: t`${label} was not sent to the hub`,
+      title: notSentTitle(request),
       body: facts.errors[0] ?? t`Coilbox could not read the map.`,
       level: "error",
     };
@@ -284,7 +294,7 @@ async function sendMap(
   const refused = facts.problems[0];
   if (refused) {
     return {
-      title: t`${label} was not sent to the hub`,
+      title: notSentTitle(request),
       body: refused.said ?? t`The hub would not take it.`,
       level: "error",
     };

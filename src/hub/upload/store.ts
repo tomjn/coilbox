@@ -14,7 +14,11 @@ import { fetchMapFacts } from "../maps/lookup";
 import { describeTrackEnd } from "../replayExtras/messages";
 import { rememberTrackOnHub } from "../replayExtras/onHub";
 import { rememberReplayOnHub, rememberReplayRemoved } from "../replaysOnHub";
-import { describeUploadEnd, type UploadEnding } from "./messages";
+import {
+  describeUploadEnd,
+  type UploadEnding,
+  type UploadName,
+} from "./messages";
 
 /**
  * Archive uploads as the webview follows them (issue #5259).
@@ -29,7 +33,8 @@ import { describeUploadEnd, type UploadEnding } from "./messages";
 /** What the page that started an upload called it, for the messages. */
 export interface UploadSubject {
   kind: "map" | "game" | "replay" | "track";
-  /** What a person calls it. */
+  /** What a person calls it. For a replay or a track, the name of the map the
+   *  match was on. */
   label: string;
   /** A map's name, which the hub's map page is found by. */
   mapName?: string;
@@ -169,8 +174,11 @@ export function uploadOf(
 }
 
 /** What a person called an upload, or its file name when nobody said. */
-export function labelOf(state: ArchiveUploadState): string {
-  return subjects.get(state.sha256)?.label ?? state.filename;
+export function nameOf(state: ArchiveUploadState): UploadName {
+  const subject = subjects.get(state.sha256);
+  return subject
+    ? { kind: subject.kind, name: subject.label }
+    : { kind: "file", name: state.filename };
 }
 
 /** The hub pages a message about this upload can point at. */
@@ -234,11 +242,7 @@ async function announceEnd(state: ArchiveUploadState): Promise<void> {
     }
     void notify(
       endingToNotification(
-        describeTrackEnd(
-          outcome,
-          subject?.label ?? state.filename,
-          state.heldAlready,
-        ),
+        describeTrackEnd(outcome, nameOf(state), state.heldAlready),
       ),
     );
     return;
@@ -260,7 +264,7 @@ async function announceEnd(state: ArchiveUploadState): Promise<void> {
   const links = await linksFor(state, subject);
   void notify(
     endingToNotification(
-      describeUploadEnd(outcome, labelOf(state), links, state.heldAlready),
+      describeUploadEnd(outcome, nameOf(state), links, state.heldAlready),
     ),
   );
   // The hub may list the archive now, so pages ask it again.

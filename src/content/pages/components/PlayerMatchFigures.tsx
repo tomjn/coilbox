@@ -269,7 +269,7 @@ export function PlayerMatchFigures({
         <h2 className="text-sm font-medium">
           <Trans>Match figures</Trans>
         </h2>
-        <SectionHelp section={t`match figures`}>
+        <SectionHelp about={t`About match figures`}>
           <p>
             <Trans>
               Each figure is the total for the army {playerName} controlled,

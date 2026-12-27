@@ -384,7 +384,7 @@ export function ReplayMapHeat({
       rail={
         <>
           <MapHelp
-            section={t`the map`}
+            about={t`About the map`}
             source="stream"
             detail={t`Start boxes come from the match setup.`}
           >

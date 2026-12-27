@@ -48,7 +48,7 @@ vi.mock("./components/HubGamePreview", async () => {
     typeof import("./components/states")
   >("./components/states");
   return {
-    HubGamePreview: () => <NotFound backTo="/library/games" label="game" />,
+    HubGamePreview: () => <NotFound backTo="/library/games" what="game" />,
   };
 });
 

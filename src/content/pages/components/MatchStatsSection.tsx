@@ -185,7 +185,7 @@ export function MatchStatsSection({
         </h2>
         {data && hasStatistics(data.trailer) && (
           <SectionHelp
-            section={t`match statistics`}
+            about={t`About match statistics`}
             source="trailer"
             detail={
               period > 0

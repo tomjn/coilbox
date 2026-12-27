@@ -7,6 +7,9 @@ const LINKS = {
   game: "https://hub.test/games/sf",
 };
 
+const TABULA = { kind: "map" as const, name: "Tabula 3" };
+const SF = { kind: "game" as const, name: "SF" };
+
 function stopped(
   code: string,
   source: "hub" | "mirror" | "local" = "hub",
@@ -23,15 +26,40 @@ function stopped(
 }
 
 describe("what a player is told when an upload ends", () => {
+  it.each([
+    ["map", "Tabula was not uploaded"],
+    ["game", "Tabula was not uploaded"],
+    ["replay", "The replay on Tabula was not uploaded"],
+    ["track", "The track of the match on Tabula was not uploaded"],
+    ["file", "Tabula was not uploaded"],
+  ] as const)("names a %s in the title", (kind, title) => {
+    const said = describeUploadEnd(
+      stopped("unavailable"),
+      { kind, name: "Tabula" },
+      LINKS,
+    );
+    expect(said.title).toBe(title);
+  });
+
+  it("names a replay in the middle of a sentence", () => {
+    const said = describeUploadEnd(
+      { kind: "listed" },
+      { kind: "replay", name: "Tabula" },
+      LINKS,
+      true,
+    );
+    expect(said.title).toBe("The hub already has the replay on Tabula");
+  });
+
   it("says it is listed and links the hub page", () => {
-    const said = describeUploadEnd({ kind: "listed" }, "Tabula 3", LINKS);
+    const said = describeUploadEnd({ kind: "listed" }, TABULA, LINKS);
     expect(said.level).toBe("success");
     expect(said.title).toBe("Tabula 3 is on the hub");
     expect(said.link).toEqual({ url: LINKS.listed, label: "Show on hub" });
   });
 
   it("still says it is listed when the hub gave no page", () => {
-    const said = describeUploadEnd({ kind: "listed" }, "Tabula 3", {
+    const said = describeUploadEnd({ kind: "listed" }, TABULA, {
       listed: null,
       game: null,
     });
@@ -39,7 +67,7 @@ describe("what a player is told when an upload ends", () => {
   });
 
   it("says a stop keeps what the mirror received", () => {
-    const said = describeUploadEnd({ kind: "cancelled" }, "Tabula 3", LINKS);
+    const said = describeUploadEnd({ kind: "cancelled" }, TABULA, LINKS);
     expect(said.body).toContain("carries on from there");
     expect(said.retry).toBe(true);
   });
@@ -56,7 +84,7 @@ describe("what a player is told when an upload ends", () => {
             url: "https://hub.test/map/tabula",
           },
         }),
-        "Tabula 3",
+        TABULA,
         LINKS,
       );
     expect(duplicate("sha256").body).toContain("same contents");
@@ -78,14 +106,14 @@ describe("what a player is told when an upload ends", () => {
           url: null,
         },
       }),
-      "Tabula 3",
+      TABULA,
       LINKS,
     );
     expect(said.link).toBeUndefined();
   });
 
   it("tells a player who is not the owner how to ask to own the game", () => {
-    const said = describeUploadEnd(stopped("not_owner"), "SF", LINKS);
+    const said = describeUploadEnd(stopped("not_owner"), SF, LINKS);
     expect(said.body).toContain("Only the game's owner can upload it");
     expect(said.link).toEqual({
       url: LINKS.game,
@@ -94,13 +122,13 @@ describe("what a player is told when an upload ends", () => {
   });
 
   it("sends an unknown game to the send step first", () => {
-    const said = describeUploadEnd(stopped("unknown_game"), "SF", LINKS);
+    const said = describeUploadEnd(stopped("unknown_game"), SF, LINKS);
     expect(said.body).toContain("Send it to the hub first");
     expect(said.sendFirst).toBe(true);
   });
 
   it("sends an unknown map to the send step first", () => {
-    const said = describeUploadEnd(stopped("unknown_map"), "Tabula 3", LINKS);
+    const said = describeUploadEnd(stopped("unknown_map"), TABULA, LINKS);
     expect(said.body).toContain("Send it to the hub first");
     expect(said.sendFirst).toBe(true);
   });
@@ -111,7 +139,7 @@ describe("what a player is told when an upload ends", () => {
     ["not_configured", "hub"],
     ["uploads_disabled", "mirror"],
   ] as const)("says to try later when %s from the %s", (code, source) => {
-    const said = describeUploadEnd(stopped(code, source), "Tabula 3", LINKS);
+    const said = describeUploadEnd(stopped(code, source), TABULA, LINKS);
     expect(said.body).toContain("Try again later");
     expect(said.retry).toBe(true);
   });
@@ -119,7 +147,7 @@ describe("what a player is told when an upload ends", () => {
   it("offers a retry when the file changed", () => {
     const said = describeUploadEnd(
       stopped("file_changed", "local"),
-      "Tabula 3",
+      TABULA,
       LINKS,
     );
     expect(said.body).toContain("changed while it was uploading");
@@ -129,12 +157,12 @@ describe("what a player is told when an upload ends", () => {
   it("keeps a mirror's own copy apart from the hub's duplicate", () => {
     const exists = describeUploadEnd(
       stopped("exists", "mirror"),
-      "Tabula 3",
+      TABULA,
       LINKS,
     );
     const duplicate = describeUploadEnd(
       stopped("duplicate", "hub"),
-      "Tabula 3",
+      TABULA,
       LINKS,
     );
     expect(exists.body).toContain("the hub cannot list this one");
@@ -146,7 +174,7 @@ describe("what a player is told when an upload ends", () => {
   it("says a dropped connection that kept failing can be carried on", () => {
     const said = describeUploadEnd(
       stopped("unreachable", "local"),
-      "Tabula 3",
+      TABULA,
       LINKS,
     );
     expect(said.retry).toBe(true);
@@ -154,11 +182,7 @@ describe("what a player is told when an upload ends", () => {
   });
 
   it("falls back to the English sentence for a code it does not know", () => {
-    const said = describeUploadEnd(
-      stopped("from_a_newer_hub"),
-      "Tabula 3",
-      LINKS,
-    );
+    const said = describeUploadEnd(stopped("from_a_newer_hub"), TABULA, LINKS);
     expect(said.body).toBe("English for from_a_newer_hub");
     expect(said.level).toBe("error");
   });

@@ -574,7 +574,7 @@ export function MapAggregate({
             <Trans>How this map is played</Trans>
           </h2>
           <SectionHelp
-            section={t`how this map is played`}
+            about={t`About how this map is played`}
             source={
               layer === "deaths" || layer === "damage"
                 ? "log"

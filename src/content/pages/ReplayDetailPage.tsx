@@ -268,7 +268,7 @@ export default function ReplayDetailPage() {
 
   if (listLoading && !replay) return <DetailLoading backTo="/play/replays" />;
   if (!listLoading && !replay)
-    return <NotFound backTo="/play/replays" label={t`replay`} />;
+    return <NotFound backTo="/play/replays" what="replay" />;
 
   const recordedOn = info?.engineVersion || t`an unknown engine`;
   const folderEngineVersion = resolved?.target.engineVersion ?? "";
@@ -306,7 +306,12 @@ export default function ReplayDetailPage() {
           ? ([[t`Remixed from`, info.sourceGametype]] as [string, string][])
           : []),
         ...(playedMs
-          ? ([[t`Played`, playedAt(playedMs, true)]] as [string, string][])
+          ? ([
+              [
+                t({ message: "Played", context: "date of a match" }),
+                playedAt(playedMs, true),
+              ],
+            ] as [string, string][])
           : []),
         [t`File size`, replay ? formatBytes(replay.sizeBytes) : "—"],
       ]

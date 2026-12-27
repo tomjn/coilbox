@@ -1,4 +1,4 @@
-import { plural } from "@lingui/core/macro";
+import { plural, select } from "@lingui/core/macro";
 import { useLingui as useLocale } from "@lingui/react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, Drawer } from "@picoframe/frame";
@@ -38,12 +38,24 @@ export function ErrorBanner({ message }: { message: string }) {
  * lists it came back with are empty because the engine could not start, so
  * "no games yet" would be a claim the scan never made.
  */
-export function ScanFailed({ noun, reason }: { noun: string; reason: string }) {
+export function ScanFailed({
+  what,
+  reason,
+}: {
+  /** What the list would have held. */
+  what: "games" | "maps" | "both";
+  reason: string;
+}) {
+  useLocale();
   return (
     <Alert variant="destructive">
       <AlertCircle />
       <AlertTitle>
-        <Trans>The scan failed, so no {noun} are listed</Trans>
+        {select(what, {
+          games: "The scan failed, so no games are listed",
+          maps: "The scan failed, so no maps are listed",
+          other: "The scan failed, so no games or maps are listed",
+        })}
       </AlertTitle>
       <AlertDescription className="break-words">
         <Trans>
@@ -262,20 +274,27 @@ export function WarningIcon({ warnings }: { warnings: string[] }) {
 /** Amber banner listing the unitsync warnings for a single map or game. */
 export function WarningBanner({
   warnings,
-  noun,
+  what,
 }: {
   warnings: string[];
-  noun: string;
+  what: "game" | "map";
 }) {
+  useLocale();
+  const count = warnings.length;
   return (
     <Alert variant="warning">
       <TriangleAlert />
       <AlertTitle>
-        <Trans>
-          unitsync reported{" "}
-          <Plural value={warnings.length} one="# warning" other="# warnings" />{" "}
-          for this {noun}
-        </Trans>
+        {select(what, {
+          game: plural(count, {
+            one: "unitsync reported # warning for this game",
+            other: "unitsync reported # warnings for this game",
+          }),
+          other: plural(count, {
+            one: "unitsync reported # warning for this map",
+            other: "unitsync reported # warnings for this map",
+          }),
+        })}
       </AlertTitle>
       <AlertDescription>
         <ul className="flex flex-col gap-1 font-mono text-xs text-muted-foreground">
@@ -385,8 +404,7 @@ export function GameMissingState({
   initFailure: string | null;
   label: ReactNode;
 }) {
-  const { t } = useLingui();
-  if (initFailure) return <ScanFailed noun={t`games`} reason={initFailure} />;
+  if (initFailure) return <ScanFailed what="games" reason={initFailure} />;
   return <EmptyState label={label} />;
 }
 
@@ -443,13 +461,14 @@ export function DetailError({
  */
 export function NotFound({
   backTo,
-  label,
+  what,
   message,
-}: {
-  backTo: string;
-  label: string;
-  message?: string;
-}) {
+}: { backTo: string } & (
+  | { what: "game" | "archive" | "replay" | "campaign"; message?: undefined }
+  | { what?: undefined; message: string }
+)) {
+  useLocale();
+  const subject = what ?? "";
   return (
     <div className="flex flex-col gap-4 p-4">
       <Link
@@ -460,12 +479,16 @@ export function NotFound({
       </Link>
       <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
         <p className="text-sm text-muted-foreground">
-          {message ?? (
-            <Trans>
-              This {label} isn't in the current scan. Go back and Scan the
-              engine.
-            </Trans>
-          )}
+          {message ??
+            select(subject, {
+              campaign:
+                "This campaign isn't in the current scan. Go back and Scan the engine.",
+              game: "This game isn't in the current scan. Go back and Scan the engine.",
+              archive:
+                "This archive isn't in the current scan. Go back and Scan the engine.",
+              other:
+                "This replay isn't in the current scan. Go back and Scan the engine.",
+            })}
         </p>
       </div>
     </div>
