@@ -1209,6 +1209,7 @@ async fn unitsync_game_info<R: Runtime>(
 /// Off by default: only the blueprint backfill wants it (issue #1636), and the
 /// pages that draw icons would be paying for a WebP encode nobody sends.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn unitsync_unit_buildpics<R: Runtime>(
     app: AppHandle<R>,
     engine_path: String,
