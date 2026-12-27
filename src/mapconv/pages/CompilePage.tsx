@@ -172,6 +172,7 @@ import {
   marksOf,
   metalImageOutput,
   type PlacedTile,
+  type PointOverlay,
   placedMarks,
   type TileLook,
 } from "../mapDoc";
@@ -1333,6 +1334,29 @@ export default function CompilePage() {
           overlays: overlaysToWrite(overlays),
           removed: [...new Set([...removedOverlays, ...keys])],
           takeOver: [],
+        }),
+    );
+  }
+
+  /** Replaces the file of the author's that has this overlay's key, and writes
+   *  no other. The yes is not kept, so no later write can replace a file. */
+  async function replaceOverlayFile(overlay: PointOverlay) {
+    const place = `${docFolder}|${outDir}`;
+    if (wroteOverlays.current.place !== place)
+      wroteOverlays.current = { place, keys: new Set() };
+    wroteOverlays.current.keys.add(overlay.key);
+    await writeKeptFile(
+      {
+        setWriting: setWritingOverlays,
+        setFile: setOverlayFiles,
+        setError: setOverlaysError,
+      },
+      () =>
+        mcWriteOverlays({
+          outDir,
+          overlays: overlaysToWrite([overlay]),
+          removed: [],
+          takeOver: [overlay.key],
         }),
     );
   }
@@ -4121,6 +4145,10 @@ export default function CompilePage() {
                           source: features.source,
                           gameName: features.gameName,
                           folder: docFolder,
+                          outDir,
+                          replaceFile: replaceOverlayFile,
+                          writeBusy: running || writingOverlays || packaging,
+                          writeError: overlaysError,
                         }}
                       >
                         <BoxToolProvider value={boxTool}>

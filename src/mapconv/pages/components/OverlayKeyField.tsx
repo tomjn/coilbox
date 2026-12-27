@@ -1,32 +1,47 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
 import { useEffect, useId, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
-import { keyProblem, LONGEST_KEY } from "../../overlayEdits";
+import type { OverlayFile } from "../../bindings";
+import { keyProblem } from "../../overlayEdits";
 import { fileTaking } from "../../overlayFiles";
+import { OverlayFileQuestion } from "./OverlayFileQuestion";
 import { usePointTool } from "./pointToolContext";
+import { useKeyProblemText } from "./useKeyProblemText";
 
 /**
  * The key of an overlay, which becomes its file's name. It says why a key is
  * refused as it is typed. With `current` it renames: Enter or leaving the field
  * takes the key, and leaving it with a refused one puts the old key back.
- * Without, it names a new overlay, which only Enter and Add make.
+ * Without, it names a new overlay, which only Enter and Add make. The key of a
+ * file that the project does not use asks first what is to become of the file.
  */
 export function OverlayKeyField({
   current,
   others,
   removed,
+  points = 0,
   onTake,
+  onUse,
 }: {
   current?: string;
   /** The keys of the other overlays. */
   others: string[];
   /** The keys whose files are this project's to replace. */
   removed: string[];
-  onTake: (key: string) => void;
+  /** How many points the overlay has. */
+  points?: number;
+  /** With `replaced`, the author chose to replace that file. */
+  onTake: (key: string, replaced?: OverlayFile) => void;
+  /** The author chose the points of this file, under the key typed. */
+  onUse: (key: string, file: OverlayFile) => void;
 }) {
-  const { t } = useLingui();
-  const { files, filesError, askedForKey, setAdding } = usePointTool();
+  const { files, filesError, askedForKey, setAdding, folder, outDir } =
+    usePointTool();
+  // With the folders it was asked about, so that a yes is for no other.
+  const [asked, setAsked] = useState<string | null>(null);
+  const place = `${folder}|${outDir}`;
+  const problemText = useKeyProblemText();
   const [draft, setDraft] = useState(current ?? "");
   useEffect(() => setDraft(current ?? ""), [current]);
   const holder = useRef<HTMLDivElement>(null);
@@ -40,24 +55,15 @@ export function OverlayKeyField({
   const changed = draft !== (current ?? "");
   const form = keyProblem(draft, others);
   const taken = files && fileTaking(draft, files, removed);
-  const canTake = changed && !form && !!files && !taken;
-  const file = taken ? `${taken.key}.lua` : "";
-  const why = !changed
-    ? null
-    : form === "form"
-      ? // An empty field of a new overlay has nothing to be told yet.
-        isNew && draft === ""
-        ? null
-        : t`Use small letters, digits and _, start with a letter, and use at most ${LONGEST_KEY} characters.`
-      : form === "reserved"
-        ? t`Windows does not allow this name for a file.`
-        : form === "used"
-          ? t`Another overlay has this key.`
-          : taken
-            ? t`This map already has an overlay file called ${file}.`
-            : null;
+  const canTake = changed && !form && !!files;
+  const asking = taken && !form && asked === place ? taken : null;
+  // An empty field of a new overlay has nothing to be told yet.
+  const why =
+    !changed || !form || (isNew && draft === "") ? null : problemText(form);
   const take = () => {
-    if (canTake) onTake(draft);
+    if (!canTake) return;
+    if (taken) setAsked(place);
+    else onTake(draft);
   };
 
   return (
@@ -80,8 +86,8 @@ export function OverlayKeyField({
           take();
         }}
         onBlur={() => {
-          if (isNew || !changed) return;
-          if (canTake) onTake(draft);
+          if (isNew || !changed || asking) return;
+          if (canTake) take();
           else setDraft(current);
         }}
       />
@@ -97,6 +103,24 @@ export function OverlayKeyField({
       )}
       {filesError && (
         <p className="break-words text-xs text-destructive">{filesError}</p>
+      )}
+      {asking && (
+        <OverlayFileQuestion
+          file={asking}
+          points={points}
+          onCancel={() => {
+            setAsked(null);
+            if (!isNew) setDraft(current);
+          }}
+          onUse={() => {
+            setAsked(null);
+            onUse(draft, asking);
+          }}
+          onReplace={() => {
+            setAsked(null);
+            onTake(draft, asking);
+          }}
+        />
       )}
       {isNew && (
         <div className="flex gap-1.5">

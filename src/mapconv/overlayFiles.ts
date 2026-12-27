@@ -2,15 +2,22 @@
  * What is sent to write the point overlays into the map, what is said about those
  * that were not written (issue #7239), and the rules on the files that are in the
  * map's folder (issue #7240). The engine and most disks ignore case, so keys are
- * compared in small letters.
+ * compared in small letters. A file that the project does not use can be taken
+ * into it (issue #7245).
  */
 
 import { t } from "@lingui/core/macro";
 
-import type { OverlayFile, OverlayToWrite, SkippedOverlay } from "./bindings";
-import type { PointOverlay } from "./mapDoc";
+import type {
+  OverlayFile,
+  OverlayFileContents,
+  OverlayToWrite,
+  SkippedOverlay,
+} from "./bindings";
+import type { OverlayPoint, PointKind, PointOverlay } from "./mapDoc";
 import { LONGEST_KEY } from "./overlayEdits";
 import { kindOf } from "./pointKinds";
+import { normalRot } from "./symmetry";
 
 /** The overlays as `mcWriteOverlays` takes them, with the feature of each point's
  *  kind in place of the kind. */
@@ -72,4 +79,78 @@ export function authorsFile(
   files: readonly OverlayFile[],
 ): OverlayFile | undefined {
   return files.find((file) => !file.own && same(file.key, key));
+}
+
+/** The files that no overlay of the project is written to, and whose points can
+ *  be taken in. A file of coilbox's own for a key in `removed` is about to be
+ *  removed, so it is not one. */
+export function unusedFiles(
+  files: readonly OverlayFile[],
+  overlays: readonly PointOverlay[],
+  removed: readonly string[],
+): OverlayFile[] {
+  return files.filter(
+    (file) =>
+      !overlays.some((one) => same(one.key, file.key)) &&
+      fileTaking(file.key, [file], removed),
+  );
+}
+
+const textOf = (v: unknown) => (typeof v === "string" && v ? v : undefined);
+const numberOf = (v: unknown) =>
+  typeof v === "number" && Number.isFinite(v) ? v : undefined;
+
+/** A file's 16 bit heading in degrees, rounded as `featuresFromSpots` rounds. */
+const degrees = (heading: number) =>
+  Math.round(normalRot((heading * 360) / 65536) * 1000) / 1000;
+
+/**
+ * The overlay that a file describes. The file can come from a stranger, so only
+ * the fields named here are taken. Each different feature becomes a kind with no
+ * From, and each point keeps its own, or None, as chosen by hand.
+ */
+export function overlayFromFile(
+  key: string,
+  contents: OverlayFileContents,
+  color: string,
+): PointOverlay {
+  const found = contents.points.flatMap((point) => {
+    const x = numberOf(point.x);
+    const z = numberOf(point.z);
+    if (x === undefined || z === undefined) return [];
+    return {
+      x,
+      z,
+      rot: degrees(numberOf(point.heading) ?? 0),
+      value: numberOf(point.value),
+      feature: textOf(point.feature),
+    };
+  });
+  const kinds = new Map<string, PointKind>();
+  for (const { feature } of found)
+    if (feature && !kinds.has(feature))
+      kinds.set(feature, { id: crypto.randomUUID(), feature });
+  const points = found.map(({ x, z, rot, value, feature }): OverlayPoint => {
+    const kind = feature ? kinds.get(feature)?.id : undefined;
+    return {
+      x,
+      z,
+      rot,
+      ...(value !== undefined && { value }),
+      ...(kind !== undefined && { kind }),
+      ...(kinds.size > 0 && { chosen: true }),
+    };
+  });
+  const name = textOf(contents.name);
+  const description = textOf(contents.description);
+  const valueName = textOf(contents.valueName);
+  return {
+    key,
+    ...(name && { name }),
+    ...(description && { description }),
+    color,
+    ...(valueName && { valueName }),
+    kinds: [...kinds.values()],
+    points,
+  };
 }

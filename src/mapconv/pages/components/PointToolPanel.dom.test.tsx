@@ -70,6 +70,10 @@ function Panel({
     carryOver: () => {},
     files: [],
     filesError: null,
+    outDir: "",
+    replaceFile: async () => {},
+    writeBusy: false,
+    writeError: null,
     ...state,
   };
   return (
@@ -124,9 +128,8 @@ describe("the key field", () => {
     ["a".repeat(LONGEST_KEY + 1), form],
     ["con", "Windows does not allow this name for a file."],
     ["gas", "Another overlay has this key."],
-    ["ore", "This map already has an overlay file called ore.lua."],
   ])("says why %s is refused", (key, why) => {
-    show([overlay(), overlay({ key: "gas" })], { files: [file("ore")] });
+    show([overlay(), overlay({ key: "gas" })]);
     type("Key", key);
     expect(screen.getByText(why)).toBeTruthy();
     enter("Key");
@@ -231,7 +234,7 @@ describe("the selected overlay", () => {
     show([overlay()], { files: [file("oil")] });
     expect(
       screen.getByText(
-        "oil.lua in this map was not written by coilbox, so this overlay is not written.",
+        "oil.lua in this map was not written by coilbox. Changes made here do not reach the game while that file is there.",
       ),
     ).toBeTruthy();
   });

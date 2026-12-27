@@ -131,6 +131,28 @@ export function renameOverlay(doc: MapDoc, index: number, key: string): MapDoc {
   );
 }
 
+/** Put `overlay`, as read from a file, in place of the one at `index`, which
+ *  keeps its colour. Its old key is listed as a rename's is. */
+export function takeOverlay(
+  doc: MapDoc,
+  index: number,
+  overlay: PointOverlay,
+): MapDoc {
+  const overlays = overlaysOf(doc);
+  const old = overlays[index];
+  if (!old) return doc;
+  const others = overlays.filter((_, i) => i !== index).map((one) => one.key);
+  if (keyProblem(overlay.key, others)) return doc;
+  return withKeys(
+    doc,
+    overlays.map((one, i) =>
+      i === index ? { ...overlay, color: old.color } : one,
+    ),
+    old.key,
+    overlay.key,
+  );
+}
+
 /** The overlay at `index` with `change`. Empty text takes a name, a description or
  *  a name of the value away. */
 export function changeOverlay(

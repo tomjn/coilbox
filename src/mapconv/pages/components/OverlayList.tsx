@@ -1,7 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Plus } from "lucide-react";
+import type { PointOverlay } from "../../mapDoc";
 import { addOverlay, newOverlayColour } from "../../overlayEdits";
+import { overlayFromFile } from "../../overlayFiles";
 import type { MapToolPanelProps } from "./mapTools";
 import { OverlayKeyField } from "./OverlayKeyField";
 import { usePointTool } from "./pointToolContext";
@@ -13,6 +15,11 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
   const { overlay, selectOverlay, adding, setAdding, carryOver } =
     usePointTool();
   const overlays = doc.overlays ?? [];
+  const add = (overlay: PointOverlay) => {
+    change(addOverlay(doc, overlay));
+    carryOver(undefined, overlay.key);
+    selectOverlay(overlays.length);
+  };
   return (
     <div className="space-y-1.5">
       {overlays.length > 0 && (
@@ -39,17 +46,17 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
         <OverlayKeyField
           others={overlays.map((one) => one.key)}
           removed={doc.removedOverlays ?? []}
-          onTake={(key) => {
-            change(
-              addOverlay(doc, {
-                key,
-                color: newOverlayColour(overlays),
-                kinds: [],
-                points: [],
-              }),
-            );
-            carryOver(undefined, key);
-            selectOverlay(overlays.length);
+          onTake={(key) =>
+            add({
+              key,
+              color: newOverlayColour(overlays),
+              kinds: [],
+              points: [],
+            })
+          }
+          onUse={(key, file) => {
+            if (!file.overlay) return;
+            add(overlayFromFile(key, file.overlay, newOverlayColour(overlays)));
           }}
         />
       ) : (
