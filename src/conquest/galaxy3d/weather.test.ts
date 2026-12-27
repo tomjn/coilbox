@@ -36,6 +36,12 @@ describe("WEATHER", () => {
     }
   });
 
+  it("casts the shadows of clouds on Temperate and nowhere else", () => {
+    const shaded = PLANETS.filter((planet) => WEATHER[planet].cloudShadows);
+    expect(shaded).toEqual(["temperate"]);
+    expect(WEATHER.temperate.emitters).toEqual([]);
+  });
+
   it("gives a map with no planet none", () => {
     expect(weatherFor(undefined)).toBe(NO_WEATHER);
   });

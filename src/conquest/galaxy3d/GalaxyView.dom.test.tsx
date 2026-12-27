@@ -24,6 +24,7 @@ import { setViewsHeld } from "../../lib/viewHold";
 import type { GalaxyDoc } from "../model";
 import type { PlanetId } from "../planets";
 import type { Unrest } from "../unrest";
+import type { CloudShadowLayer } from "./cloudShadowLayer";
 import { fireEmitters } from "./fires";
 import type { GalaxyCapture, GalaxyDisplay } from "./GalaxyView";
 import type { ParticleEmitter, ParticleLayer } from "./particleLayer";
@@ -59,6 +60,8 @@ const h = vi.hoisted(() => ({
   fill: undefined as ((rgba: Uint8Array) => void) | undefined,
   /** The particle layers built. */
   particles: [] as ParticleLayer[],
+  /** The cloud shadow layers built. */
+  cloudShadows: [] as CloudShadowLayer[],
   sizes: 0,
   labelRenders: 0,
   /** Sees the scene at each draw, with the render target it goes into. */
@@ -177,6 +180,19 @@ vi.mock("./particleLayer", async (orig) => {
     },
   };
 });
+vi.mock("./cloudShadowLayer", async (orig) => {
+  const actual = await orig<typeof import("./cloudShadowLayer")>();
+  return {
+    ...actual,
+    buildCloudShadowLayer: (
+      ...args: Parameters<typeof actual.buildCloudShadowLayer>
+    ) => {
+      const layer = actual.buildCloudShadowLayer(...args);
+      h.cloudShadows.push(layer);
+      return layer;
+    },
+  };
+});
 vi.mock("./capture", async (orig) => ({
   ...(await orig<typeof import("./capture")>()),
   encodePicture: vi.fn(
@@ -221,6 +237,7 @@ beforeEach(() => {
   h.selectedRef = undefined;
   h.fill = undefined;
   h.particles.length = 0;
+  h.cloudShadows.length = 0;
   h.sizes = 0;
   h.labelRenders = 0;
   h.onRender = undefined;
@@ -939,10 +956,46 @@ describe("GalaxyView with particles over a land map", () => {
     expect(h.particles[0].count).toBe(snowflakes + 8);
   });
 
+  describe("on a Temperate map", () => {
+    const temperate = { terrainPixels: landOn("temperate") };
+
+    it("builds the shadows of clouds, and an Ice map has none", async () => {
+      await open({}, {}, temperate);
+      expect(h.cloudShadows).toHaveLength(1);
+      cleanup();
+      await open({}, {}, { terrainPixels: landOn("ice") });
+      expect(h.cloudShadows).toHaveLength(1);
+    });
+
+    it("keeps drawing from every distance", async () => {
+      const moved = vi.spyOn(OrbitControls.prototype, "update");
+      const draw = await open({}, {}, temperate);
+      draw(200);
+      const controls = moved.mock.contexts[0] as OrbitControls;
+      for (const distance of [30, 200]) {
+        controls.object.position.copy(controls.target);
+        controls.object.position.y += distance;
+        controls.update();
+        draw(200);
+        expect(draw(50)).toBe(50);
+      }
+    });
+
+    it.each([
+      ["with effects off", { effects: false }],
+      ["with reduce motion on", { reduceMotion: true }],
+      ["in performance mode", { performanceMode: true }],
+    ])("builds none %s", async (_, display) => {
+      await open(display, {}, temperate);
+      expect(h.terrainBuilds).toHaveBeenCalledTimes(1);
+      expect(h.cloudShadows).toHaveLength(0);
+    });
+  });
+
   it.each([
     ["a Temperate map", landOn("temperate")],
     ["a map with no planet", terrainPixels],
-  ])("has no weather on %s", async (_, land) => {
+  ])("has no particles on %s", async (_, land) => {
     await open({}, {}, { terrainPixels: land });
     expect(h.particles).toHaveLength(1);
     expect(h.particles[0].count).toBe(0);
