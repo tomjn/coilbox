@@ -66,6 +66,8 @@ export function buildGroupsLayer(
   geometry.setAttribute("color", colours);
   const material = overlayMaterial(0xffffff, 1);
   material.vertexColors = true;
+  // As the model is drawn, since a shipped one is inconsistent about winding.
+  material.side = THREE.DoubleSide;
   const object = new THREE.Mesh(geometry, material);
   object.raycast = () => {};
   object.matrixAutoUpdate = false;
