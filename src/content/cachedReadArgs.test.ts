@@ -103,7 +103,8 @@ describe("a cached read carries what the scan knows", () => {
     await unitsyncUnitIcons({ ...target, gameArchive });
     await unitsyncUnitModels({ ...target, gameArchive, objects: ["x"] });
     await unitsyncSkirmishAis({ ...target, gameArchive });
-    expect(sent).toHaveLength(6);
+    await unitsyncFactionLogos({ ...target, gameArchive, sides: ["Arm"] });
+    expect(sent).toHaveLength(7);
     for (const { command, args } of sent) {
       expect(args.dependencyFolders, command).toEqual(["/games/Base.sdd"]);
     }

@@ -120,12 +120,18 @@ impl ModelArchive {
 ///
 /// Close each with [`ModelArchive::close`].
 pub(crate) fn fallback_archives(us: &Unitsync, game_archive: &str) -> Vec<ModelArchive> {
-    let mut out: Vec<ModelArchive> = dependency_files(us, game_archive)
-        .iter()
-        .filter_map(|file| ModelArchive::open(us, file))
-        .collect();
+    let mut out = dependency_archives(us, game_archive);
     out.extend(ModelArchive::open(us, BASE_CONTENT_ARCHIVE));
     out
+}
+
+/// [`fallback_archives`] without base content, for what base content has none of:
+/// build pictures and faction logos.
+pub(crate) fn dependency_archives(us: &Unitsync, game_archive: &str) -> Vec<ModelArchive> {
+    dependency_files(us, game_archive)
+        .iter()
+        .filter_map(|file| ModelArchive::open(us, file))
+        .collect()
 }
 
 /// The files of a game's dependencies that live where games do, in the
