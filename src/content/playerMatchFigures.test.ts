@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { median } from "@/lib/median";
+
 import type {
   Metric,
   MetricKey,
@@ -9,7 +11,6 @@ import type {
 import {
   formatRateValue,
   leftOutNote,
-  median,
   playerRateGames,
   rateRows,
   ratioRows,
