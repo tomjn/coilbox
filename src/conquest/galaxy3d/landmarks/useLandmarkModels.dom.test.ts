@@ -66,6 +66,35 @@ describe("useLandmarkModels", () => {
     expect(view.result.current.result).toEqual(models(1));
   });
 
+  it("answers a second view of the same map at once", async () => {
+    const view = show(input(1));
+    await act(async () => jobs[0].resolve(models(1)));
+    view.unmount();
+    expect(show(input(1)).result.current).toEqual({
+      pending: false,
+      result: models(1),
+    });
+    expect(jobs).toHaveLength(1);
+  });
+
+  it("makes them again when they were let go in between", async () => {
+    vi.stubGlobal(
+      "WeakRef",
+      class {
+        deref() {}
+      },
+    );
+    const view = show(input(1));
+    await act(async () => jobs[0].resolve(models(1)));
+    // The view that shows them holds on to them itself.
+    view.rerender({ made: jobs[0].input });
+    expect(view.result.current.result).toEqual(models(1));
+    view.unmount();
+    expect(show(input(1)).result.current).toEqual({ pending: true });
+    expect(jobs).toHaveLength(2);
+    vi.unstubAllGlobals();
+  });
+
   it("never hands a view the landmarks of the map it has left", async () => {
     const view = show(input(1));
     view.rerender({ made: input(2) });

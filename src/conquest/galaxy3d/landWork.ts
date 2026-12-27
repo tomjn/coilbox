@@ -62,24 +62,35 @@ interface Work<I, O> {
  * draws at once: the campaign page and the briefing behind it show the same
  * map one after the other. A failure is handed to `failed` and not kept, so it
  * is tried again. With `onPage`, the page then does the work itself, unless
- * the view has gone.
+ * the view has gone. With `weakly`, the last result is let go when no view
+ * shows it any more and memory is wanted, for results of many megabytes.
  */
-export function createLandWork<I extends object, O>(
+export function createLandWork<I extends object, O extends object>(
   run: (input: I) => Promise<O | undefined>,
   failed: (err: unknown) => void,
-  onPage?: (input: I) => O,
+  {
+    onPage,
+    weakly = false,
+  }: { onPage?: (input: I) => O; weakly?: boolean } = {},
 ) {
-  let last: Work<I, O> | null = null;
+  let last: { input: I; result: () => O | undefined } | null = null;
   let running: { input: I; result: Promise<O | undefined> } | null = null;
 
   /** The last work, when it was done from the same data. */
   const keptFor = (input: I | undefined): Work<I, O> | null => {
-    if (!input || !last) return null;
-    if (last.input === input) return last;
-    if (!sameData(last.input, input)) return null;
-    // Answered with this input from now on, so the check runs once a view.
-    last = { input, result: last.result };
-    return last;
+    const result = last?.result();
+    if (!input || !last || !result) return null;
+    if (last.input !== input) {
+      if (!sameData(last.input, input)) return null;
+      // Answered with this input from now on, so the check runs once a view.
+      last.input = input;
+    }
+    return { input, result };
+  };
+
+  const keep = (input: I, result: O) => {
+    const ref = weakly ? new WeakRef(result) : null;
+    last = { input, result: ref ? () => ref.deref() : () => result };
   };
 
   /**
@@ -120,7 +131,7 @@ export function createLandWork<I extends object, O>(
       let cancelled = false;
       start(input).then(
         (result) => {
-          if (result) last = { input, result };
+          if (result) keep(input, result);
           if (!cancelled) done({ input, result });
         },
         (err) => {
@@ -128,8 +139,9 @@ export function createLandWork<I extends object, O>(
           failed(err);
           if (!onPage) return done({ input });
           try {
-            last = { input, result: onPage(input) };
-            done(last);
+            const result = onPage(input);
+            keep(input, result);
+            done({ input, result });
           } catch (err) {
             failed(err);
             done({ input });
@@ -144,7 +156,7 @@ export function createLandWork<I extends object, O>(
 }
 
 /** The result of `work` on `input`. `pending` is true until it is in. */
-export function useLandWork<I extends object, O>(
+export function useLandWork<I extends object, O extends object>(
   work: ReturnType<typeof createLandWork<I, O>>,
   input: I | undefined,
 ): { pending: boolean; result?: O } {

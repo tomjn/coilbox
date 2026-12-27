@@ -14,7 +14,7 @@ import {
 const making = createLandWork<LandmarkModelInput, LandmarkModel[]>(
   (input) => landmarkModelsOffThread(input),
   (err) => console.warn("The landmarks could not be built.", err),
-  (input) => buildLandmarkModels(input),
+  { onPage: (input) => buildLandmarkModels(input), weakly: true },
 );
 
 /** Forgets the last landmarks made. For tests. */
