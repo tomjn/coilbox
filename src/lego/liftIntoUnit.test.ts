@@ -2,7 +2,7 @@ import { gunzipSync, gzipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { legoGeometryUrl } from "../lib/assetUrl";
-import { liftIntoUnit, pasteIntoUnit, trimLiftedMeshes } from "./liftIntoUnit";
+import { addMeshes, liftIntoUnit, pasteIntoUnit, trimLiftedMeshes } from "./liftIntoUnit";
 import { type LegoProject, newProject } from "./model";
 import {
   encodeRawGeometry,
@@ -286,5 +286,62 @@ describe("trimLiftedMeshes (#4337)", () => {
       /names meshes the lifted model's geometry file does not hold/,
     );
     expect(save).not.toHaveBeenCalled();
+  });
+});
+
+describe("addMeshes (#7280)", () => {
+  /** One triangle, `size` along each side. */
+  const mesh = (id: string, size: number) => ({
+    id,
+    vertices: new Float32Array(
+      [
+        [0, 0, 0, 0, 1, 0, 0, 0],
+        [size, 0, 0, 0, 1, 0, 1, 0],
+        [0, 0, -size, 0, 1, 0, 0, 1],
+      ].flat(),
+    ),
+    indices: new Uint32Array([0, 1, 2]),
+  });
+
+  it("writes them beside the meshes already there, with their boxes", async () => {
+    files.set("unit", geometry("m0", 9));
+
+    const raw = await addMeshes("unit", [mesh("a", 2), mesh("b", 3)]);
+
+    expect([...raw.byId.keys()]).toEqual(["m0", "a", "b"]);
+    const file = written();
+    expect([...file.byId.values()]).toEqual([...raw.byId.values()]);
+    expect([...file.vertices]).toEqual([...raw.vertices]);
+    expect(file.byId.get("b")?.bbox).toEqual({
+      min: [0, 0, -3],
+      max: [3, 0, 0],
+    });
+  });
+
+  it("throws when the file cannot be written", async () => {
+    files.set("unit", geometry("m0", 9));
+    save.mockRejectedValueOnce(new Error("disk full"));
+    await expect(addMeshes("unit", [mesh("a", 2)])).rejects.toThrow(
+      "disk full",
+    );
+  });
+
+  it("loses nothing when two changes are made at once", async () => {
+    files.set("unit", geometry("m0", 9));
+    save.mockImplementation(async ({ bytes }: { bytes: number[] }) => {
+      files.set("unit", parseRawGeometry(gunzipSync(new Uint8Array(bytes))));
+      return { bytes: 0 };
+    });
+
+    await Promise.all([
+      addMeshes("unit", [mesh("a", 2)]),
+      addMeshes("unit", [mesh("b", 3)]),
+    ]);
+
+    expect([...(files.get("unit")?.byId.keys() ?? [])]).toEqual([
+      "m0",
+      "a",
+      "b",
+    ]);
   });
 });
