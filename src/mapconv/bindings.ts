@@ -1947,6 +1947,38 @@ export const mcReadMapOptions = defineCommand<
   { file: MapOptionsFile | null }
 >("coilbox-mapconv", "mc_read_map_options");
 
+/** A file of the map's `mapconfig` folder that holds a point overlay. */
+export interface OverlayFile {
+  /** The file's name without `.lua`. */
+  key: string;
+  /** The first line is coilbox's. */
+  own: boolean;
+  /** What the file returns, or null when it did not run. */
+  overlay: OverlayFileContents | null;
+  /** Why it did not run, or null. */
+  error: string | null;
+}
+
+export interface OverlayFileContents {
+  name?: string;
+  description?: string;
+  valueName?: string;
+  points: {
+    x: number;
+    z: number;
+    value?: number;
+    feature?: string;
+    heading?: number;
+  }[];
+}
+
+/** `mc_read_overlays`, given the folder that is written to. A folder that is not
+ *  there gives no files. */
+export const mcReadOverlays = defineCommand<
+  { outDir: string },
+  { files: OverlayFile[] }
+>("coilbox-mapconv", "mc_read_overlays");
+
 /** Write `mapoptions.lua`. With no options it removes the file coilbox wrote. A
  *  file coilbox did not write is only overwritten with `takeOver`. */
 export const mcWriteMapOptions = defineCommand<
