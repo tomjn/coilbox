@@ -2925,6 +2925,10 @@ msgstr "{count, plural, one {Spelfiltret matchar # installerat spel} other {Spel
 msgid "{count, plural, one {Imported # preset from Chobby} other {Imported # presets from Chobby}}"
 msgstr "{count, plural, one {Importerade # förinställning från Chobby} other {Importerade # förinställningar från Chobby}}"
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "{count, plural, one {Merge # piece} other {Merge # pieces}}"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "{count, plural, one {Pasted, but # piece isn't in this pack and won't show geometry until reassigned.} other {Pasted, but # pieces aren't in this pack and won't show geometry until reassigned.}}"
@@ -3575,6 +3579,10 @@ msgstr "{first} och {second}"
 #, fuzzy
 msgid "{firstError} Showing the solar collector."
 msgstr "{firstError} Visar solfångaren."
+
+#: src/lego/mergePieces.ts
+msgid "{firstPiece} is from {firstGame} and {otherPiece} is from {otherGame}."
+msgstr ""
 
 #: src/placement/preview.ts
 #, fuzzy
@@ -4801,6 +4809,10 @@ msgstr "Laddningsskärm för {loadingScreenName}"
 #, fuzzy
 msgid "{loadoutName} of {projectName}"
 msgstr "{loadoutName} för {projectName}"
+
+#: src/lego/mergePieces.ts
+msgid "{loadoutPiece} is only in this loadout and {sharedPiece} is in all of them."
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
@@ -6815,6 +6827,10 @@ msgstr "{pieceName} har ingen textur registrerad från modellen den kom från, s
 msgid "{pieceName} is {roleName}"
 msgstr "{pieceName} är {roleName}"
 
+#: src/lego/mergePieces.ts
+msgid "{pieceName} is hidden. Show it first."
+msgstr ""
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 #, fuzzy
 msgid "{pieceName} is not in this model."
@@ -6829,6 +6845,10 @@ msgstr "{pieceName} använder lådan som motorn mäter runt dess hörnpunkter, {
 #, fuzzy
 msgid "{pieceName} is selected, so the viewport's handles are on its box and it is drawn wide to stand out from the rest. Size needs the scale tool: those handles are plates on the box's six faces. Deselect to put them back on the unit's volume."
 msgstr "{pieceName} är markerad, så vyns handtag sitter på dess låda och den ritas bred för att synas mot resten. Storlek kräver skalverktyget: de handtagen är plattor på lådans sex sidor. Avmarkera för att sätta tillbaka dem på enhetens volym."
+
+#: src/lego/mergePieces.ts
+msgid "{pieceName} would change shape. Merge into another piece instead."
+msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
@@ -10067,6 +10087,10 @@ msgstr "En coilbox-remix – omskriven för att köras på en lokal version. Rä
 msgid "A collection"
 msgstr "En samling"
 
+#: src/lego/pieceUses.ts
+msgid "a collision shape"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "A collision volume has no rotation"
@@ -10606,6 +10630,10 @@ msgstr "En modell håller delnamn, trädet de hänger i och var var och en sitte
 #, fuzzy
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
 msgstr "En moderator tog ned den här matchen från hubben, så den kan inte skickas igen."
+
+#: src/lego/pieceUses.ts
+msgid "a mount point"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -11239,6 +11267,10 @@ msgstr "Ett spel som du tittade på kan inte återupptas."
 #, fuzzy
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
 msgstr "En våg av steg bakifrån och framåt längs varje sida. Halva tiden på marken är trebenta gången på sex ben, mer är långsammare och stadigare. Kräver ett lår och ett smalben på varje ben."
+
+#: src/lego/pieceUses.ts
+msgid "a weapon"
+msgstr ""
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -12011,6 +12043,10 @@ msgstr "Agerar som {username} på {serverName}."
 #, fuzzy
 msgid "Action"
 msgstr "Åtgärd"
+
+#: src/lego/pieceUses.ts
+msgid "action {actionName}"
+msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -13772,6 +13808,10 @@ msgstr "Analysen pausad"
 #, fuzzy
 msgid "Analysis refused"
 msgstr "Analysen nekades"
+
+#: src/lego/pieceUses.ts
+msgid "anchors"
+msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
 #, fuzzy
@@ -21977,6 +22017,10 @@ msgstr "Kunde inte hitta kartans arkiv på disken."
 #, fuzzy
 msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
 msgstr "Kunde inte göra land i den här storleken. Det kanske inte finns tillräckligt med minne. {reason}"
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't merge the pieces"
+msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
 #, fuzzy
@@ -36076,6 +36120,10 @@ msgstr "Meny"
 msgid "Merge"
 msgstr "Slå ihop"
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "Merge into"
+msgstr ""
+
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
 msgid "Merge the runtime folders"
@@ -45348,6 +45396,10 @@ msgstr "Portar går från 1 till 65535."
 msgid "Ports to forward"
 msgstr "Portar att vidarebefordra"
 
+#: src/lego/pieceUses.ts
+msgid "pose {poseName}"
+msgstr ""
+
 #: src/lego/pages/components/PosesPopover.tsx
 #, fuzzy
 msgid "Pose name"
@@ -49501,6 +49553,10 @@ msgstr "Stenar, träd och vrak som står på kartan från början."
 #, fuzzy
 msgid "Role"
 msgstr "Roll"
+
+#: src/lego/pieceUses.ts
+msgid "role {roleName}"
+msgstr ""
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
@@ -59994,6 +60050,10 @@ msgstr "Scenariots spel"
 msgid "The screen you were on hit an unexpected error. Reloading usually clears it. If this keeps happening, copy the details below and report it so it can be fixed."
 msgstr "Skärmen du var på råkade ut för ett oväntat fel. Att läsa in den igen brukar lösa det. Om det fortsätter hända, kopiera detaljerna nedan och rapportera det så att det kan åtgärdas."
 
+#: src/lego/pieceUses.ts
+msgid "the script"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "The script could not be run: {failure}"
@@ -60188,6 +60248,10 @@ msgstr "sinus för tippvinkeln, så 0,45 är 27 grader"
 #, fuzzy
 msgid "the sine of the roll angle, so 0.8 is 53 degrees"
 msgstr "sinus för rollvinkeln, så 0,8 är 53 grader"
+
+#: src/lego/pieceUses.ts
+msgid "the skeleton"
+msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
 #, fuzzy
@@ -60484,6 +60548,10 @@ msgstr "enheten {name}"
 #, fuzzy
 msgid "The unit blows itself up when an enemy comes inside its trigger distance."
 msgstr "Enheten spränger sig själv när en fiende kommer innanför dess utlösningsavstånd."
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "The unit changed while the pieces were being merged. Try again."
+msgstr ""
 
 #: src/lego/sandboxReload.ts
 #, fuzzy
@@ -60975,6 +61043,10 @@ msgstr "Dessa följer med spelet och spelas som själva spelet. De listas under 
 msgid "These costs come from a different build and may be wrong."
 msgstr "De här kostnaderna kommer från en annan version och kan vara fel."
 
+#: src/lego/mergePieces.ts
+msgid "These draw with different textures: {list}."
+msgstr ""
+
 #: src/widgets/pages/WidgetUpdate.tsx
 #, fuzzy
 msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
@@ -60999,6 +61071,14 @@ msgstr "De här utrustningarna är likadana."
 #, fuzzy
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 msgstr "De här matcherna har inte alla samma uppställning, så positioner delas inte upp per lag här, och en positions resultat tar inte hänsyn till laget den var i. Välj en uppställning ovan för att dela upp dem."
+
+#: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
+msgid "These pieces go, and are in use:"
+msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -64017,6 +64097,10 @@ msgstr "Vrid allt markerat som kan vridas ett kvarts varv. En grupp och en zon k
 #, fuzzy
 msgid "Turn from"
 msgstr "Vrid från"
+
+#: src/lego/pieceUses.ts
+msgid "turn limits"
+msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
