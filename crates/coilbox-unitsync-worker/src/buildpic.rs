@@ -578,10 +578,10 @@ fn cache_covers_assets(display: &UnitDisplay, asset_dir: Option<&Path>) -> bool 
     }
 }
 
-/// Cheap, stable per-game cache identity (path + size + mtime + version salt).
+/// Cheap, stable per-game cache identity (the game's stamp + version salt).
 /// `None` disables caching for this game. Mirrors `archive::game_cache_key`.
 fn cache_key_base(us: &Unitsync, archive_name: &str) -> Option<String> {
-    Some(cachekey::buildpic_key(&crate::infocache::archive_stamp(
+    Some(cachekey::buildpic_key(&crate::infocache::game_stamp(
         us,
         archive_name,
     )?))
@@ -901,8 +901,9 @@ mod tests {
         write_cache(&cache, &base, "nothing", &UnitDisplay::default());
 
         let units = vec!["armcom".to_string(), "nothing".to_string()];
-        let answered = coilbox_unitsync_worker::cached::unit_buildpics(&cache, &archive, &units)
-            .expect("a hit");
+        let answered =
+            coilbox_unitsync_worker::cached::unit_buildpics(&cache, &archive, &[], &units)
+                .expect("a hit");
         assert_eq!(answered.units.len(), 1, "a unit with nothing is absent");
         let armcom = &answered.units["armcom"];
         assert_eq!(armcom.name.as_deref(), Some("Commander"));
@@ -911,10 +912,13 @@ mod tests {
         // A unit nobody has resolved, a cleaned icon and a changed archive all go
         // to a worker.
         let more = vec!["armcom".to_string(), "corcom".to_string()];
-        assert!(coilbox_unitsync_worker::cached::unit_buildpics(&cache, &archive, &more).is_none());
+        assert!(
+            coilbox_unitsync_worker::cached::unit_buildpics(&cache, &archive, &[], &more).is_none()
+        );
         std::fs::write(&archive, b"a longer game archive").unwrap();
         assert!(
-            coilbox_unitsync_worker::cached::unit_buildpics(&cache, &archive, &units).is_none()
+            coilbox_unitsync_worker::cached::unit_buildpics(&cache, &archive, &[], &units)
+                .is_none()
         );
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -942,6 +946,7 @@ mod tests {
         assert!(coilbox_unitsync_worker::cached::unit_buildpics(
             &cache,
             &archive,
+            &[],
             &["armcom".to_string()]
         )
         .is_none());
