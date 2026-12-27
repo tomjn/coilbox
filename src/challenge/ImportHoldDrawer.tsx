@@ -69,7 +69,7 @@ export function ImportHoldDrawer({
             {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-border/60 px-5 py-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border/60 px-5 py-4">
             <Button variant="outline" onClick={onCancel} disabled={busy}>
               <Trans>Cancel</Trans>
             </Button>
