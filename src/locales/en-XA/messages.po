@@ -55285,8 +55285,8 @@ msgstr ""
 #: src/conquest/mapEditor/LocationPanel.tsx
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
-#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PlaceFields.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "X"
 msgstr ""
@@ -55933,8 +55933,8 @@ msgid "z"
 msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
-#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PlaceFields.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Z"
 msgstr ""
