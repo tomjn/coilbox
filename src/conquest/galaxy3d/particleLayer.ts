@@ -32,9 +32,9 @@ interface EmitterLook {
    */
   fade?: readonly [number, number];
   /**
-   * Which side of the shore its particles are seen on. They thin out as they
-   * cross to the other. Both sides without this, and on a map with no shore
-   * all of it is land.
+   * Which side of the shore its particles are seen on. Those kept to the land
+   * are gone before the shore, and those kept to the sea reach a little past
+   * it. Both sides without this, and on a map with no shore all of it is land.
    */
   keepTo?: "land" | "sea";
 }
@@ -361,11 +361,13 @@ varying vec2 vUv;
 varying float vAdd;
 varying vec4 vPlace;
 
-// Thins a particle out across the shore it keeps to one side of. One over the
-// sea reaches further past it, and thins out where the ground rises to it.
+// Thins a particle out towards the shore it keeps to one side of. One over land
+// is gone before the shore, because a low camera sees it against what is behind
+// it, and near the shore that is the sea. One over the sea reaches a little
+// past the shore, and thins out where the ground rises to it.
 float shoreFade() {
   vec2 ground = groundAt(vPlace.xz);
-  if (vPlace.w > 0.0) return smoothstep(-1.0, 1.0, ground.y);
+  if (vPlace.w > 0.0) return smoothstep(1.0, 6.0, ground.y);
   return smoothstep(-3.0, 1.0, -ground.y) * smoothstep(0.0, 1.0, vPlace.y - ground.x);
 }
 
