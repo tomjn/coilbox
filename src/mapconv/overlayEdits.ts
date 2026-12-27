@@ -338,7 +338,8 @@ function picked(
     : { ...overlay, points: next };
 }
 
-/** A new kind, with no feature and a blank From. */
+/** A new kind, with no feature and the lowest From the others have, so that no
+ *  point loses its kind to it. */
 export function addKind(
   doc: MapDoc,
   index: number,
@@ -347,7 +348,12 @@ export function addKind(
 ): MapDoc {
   const old = overlaysOf(doc)[index];
   if (!old) return doc;
-  const kinds = [...old.kinds, { id: crypto.randomUUID() }];
+  const froms = old.kinds.flatMap((kind) => kind.from ?? []);
+  const blank = froms.length === 0 || froms.length < old.kinds.length;
+  const kinds = [
+    ...old.kinds,
+    { id: crypto.randomUUID(), ...(!blank && { from: Math.min(...froms) }) },
+  ];
   return withOverlay(
     doc,
     index,
