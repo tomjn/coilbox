@@ -1995,6 +1995,25 @@ function Builder({ id }: { id: string | undefined }) {
         { alone: true },
       );
       if (now.selectedId === pieceId) now.select(newId);
+      const next = splitPiece(
+        now.project,
+        pack,
+        pieceId,
+        meshId,
+        meshes,
+        newId,
+      );
+      const detached = now.project.pieces
+        .filter((p) => p.connection && !pieceById(next, p.id)?.connection)
+        .map((p) => p.name)
+        .join(", ");
+      if (detached) {
+        void notify({
+          title: t`Split piece`,
+          body: t`Detached: ${detached}`,
+          level: "info",
+        });
+      }
     } catch (error) {
       void notify({
         title: t`Couldn't split the piece`,

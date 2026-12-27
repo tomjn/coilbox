@@ -9,10 +9,15 @@
 import { t } from "@lingui/core/macro";
 
 import { actionPieces } from "./actions";
-import { roleLabel } from "./animPresets";
+import { presetById, presetMovesRole, roleLabel } from "./animPresets";
 import { loadoutPieceIds } from "./loadouts";
 import { declaredPieces } from "./luaPieces";
-import { type LegoPiece, type LegoProject, pieceById } from "./model";
+import {
+  descendantIds,
+  type LegoPiece,
+  type LegoProject,
+  pieceById,
+} from "./model";
 
 /**
  * The piece names a compiled script asks for. The header is 32-bit words: the
@@ -39,25 +44,31 @@ export function cobPieceNames(bytes: number[]): string[] {
   return names;
 }
 
-/** Whether a script somebody owns, or the game's compiled one, names the piece.
- *  The generated script is written again from the roles, poses and actions. */
+/**
+ * Whether a script somebody owns, or the game's compiled one, names the piece.
+ * The generated script is written again from the roles, poses and actions.
+ *
+ * A script that came with a model uses the names in the model file, which can
+ * differ from the unit's own.
+ */
 function scriptNames(project: LegoProject, piece: LegoPiece): boolean {
+  const own = [piece.name, piece.originalName].map((n) => n?.toLowerCase());
+  const named = (names: string[]) =>
+    names.some((name) => own.includes(name.toLowerCase()));
   // A loadout has a script of its own, and a piece of the chassis is in all.
   const parked = loadoutPieceIds(project).has(piece.id)
     ? []
     : (project.loadouts ?? []).map((loadout) => loadout.content?.script);
   if (
     [project.script, ...parked].some(
-      (lua) => lua !== undefined && declaredPieces(lua).includes(piece.name),
+      (lua) => lua !== undefined && named(declaredPieces(lua)),
     )
   )
     return true;
   return (
     project.script === undefined &&
     project.compiledScript !== undefined &&
-    cobPieceNames(project.compiledScript.bytes).some(
-      (name) => name.toLowerCase() === piece.name,
-    )
+    named(cobPieceNames(project.compiledScript.bytes))
   );
 }
 
@@ -88,4 +99,47 @@ export function pieceUses(project: LegoProject, pieceId: string): string[] {
   if (piece.customAnchors?.length) uses.push(t`anchors`);
   if (piece.bone) uses.push(t`the skeleton`);
   return uses;
+}
+
+/** Whether something moves the piece: a script, a pose, an action, or an
+ *  animation the generated script is written from. */
+function isMoved(project: LegoProject, piece: LegoPiece): boolean {
+  const { role } = piece;
+  return (
+    scriptNames(project, piece) ||
+    (project.poses ?? []).some((pose) => pose.pieces[piece.id]) ||
+    (project.actions ?? []).some((action) =>
+      actionPieces(action, project).some((moved) => moved.id === piece.id),
+    ) ||
+    (role !== undefined &&
+      project.script === undefined &&
+      (project.animations ?? []).some(({ presetId }) => {
+        const preset = presetById(presetId);
+        return preset !== undefined && presetMovesRole(preset, role);
+      }))
+  );
+}
+
+/**
+ * The names of the pieces that hang off one a merge takes away, and so start to
+ * move with the piece that stays. Empty when nothing moves that piece.
+ */
+export function newlyMoving(
+  project: LegoProject,
+  pieceIds: string[],
+  keptId: string,
+): string[] {
+  const kept = pieceById(project, keptId);
+  if (!kept || !isMoved(project, kept)) return [];
+  const merged = new Set(pieceIds);
+  const already = new Set(descendantIds(project, keptId));
+  return project.pieces
+    .filter(
+      ({ id, parentId }) =>
+        parentId !== null &&
+        merged.has(parentId) &&
+        !merged.has(id) &&
+        !already.has(id),
+    )
+    .map((piece) => piece.name);
 }

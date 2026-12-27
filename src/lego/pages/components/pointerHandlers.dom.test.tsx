@@ -432,7 +432,7 @@ describe("a hidden piece in front of a visible one (#6753)", () => {
       expect(scene.onSelectRef.current).not.toHaveBeenCalled();
     });
 
-    it("clears the selection on a click that misses the piece", () => {
+    it("does nothing on a click that misses the model", () => {
       const { canvas, scene, onToggle } = splitting();
       const dispose = attachPointerHandlers(scene);
       const at = { ...over(scene, 40), button: 0, pointerId: 1 };
@@ -440,7 +440,7 @@ describe("a hidden piece in front of a visible one (#6753)", () => {
       canvas.dispatchEvent(new PointerEvent("pointerup", at));
       dispose();
       expect(onToggle).not.toHaveBeenCalled();
-      expect(scene.onSelectRef.current).toHaveBeenCalledWith(null, false);
+      expect(scene.onSelectRef.current).not.toHaveBeenCalled();
     });
 
     it("says which group is under the pointer", async () => {
