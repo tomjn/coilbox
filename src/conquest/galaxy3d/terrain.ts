@@ -213,6 +213,34 @@ export interface TerrainSurface {
   mapToWorld(mapX: number, mapY: number, lift?: number): WorldPos;
 }
 
+/** What a {@link TerrainSurface} is worked out from, as data a worker can be sent. */
+export type SurfaceSheet = Pick<
+  TerrainSurface,
+  | "width"
+  | "height"
+  | "scale"
+  | "heightScale"
+  | "maxHeight"
+  | "globe"
+  | "segmentsX"
+  | "segmentsY"
+  | "vertexHeights"
+>;
+
+export function sheetOf(surface: TerrainSurface): SurfaceSheet {
+  return {
+    width: surface.width,
+    height: surface.height,
+    scale: surface.scale,
+    heightScale: surface.heightScale,
+    maxHeight: surface.maxHeight,
+    globe: surface.globe,
+    segmentsX: surface.segmentsX,
+    segmentsY: surface.segmentsY,
+    vertexHeights: surface.vertexHeights,
+  };
+}
+
 /**
  * Lay a terrain out in world space so its longer side spans `worldExtent`
  * world units, centred on the origin. `heights` raises it and may be left out
@@ -228,8 +256,6 @@ export function createTerrainSurface(
   const { width, height } = spec;
   const longSide = Math.max(width, height);
   const scale = worldExtent / longSide;
-  const worldWidth = width * scale;
-  const worldDepth = height * scale;
   const heightScale =
     spec.heightScale !== undefined &&
     Number.isFinite(spec.heightScale) &&
@@ -275,6 +301,26 @@ export function createTerrainSurface(
       }
     }
   }
+  return surfaceFrom({
+    width,
+    height,
+    scale,
+    heightScale,
+    maxHeight,
+    globe,
+    segmentsX,
+    segmentsY,
+    vertexHeights,
+  });
+}
+
+/** The surface a sheet describes, the same on either side of a worker. */
+export function surfaceFrom(sheet: SurfaceSheet): TerrainSurface {
+  const { width, height, scale, heightScale, maxHeight, globe } = sheet;
+  const { segmentsX, segmentsY, vertexHeights } = sheet;
+  const worldWidth = width * scale;
+  const worldDepth = height * scale;
+  const cols = segmentsX + 1;
 
   const mapToWorldXZ = (mapX: number, mapY: number): [number, number] => [
     (mapX - width / 2) * scale,

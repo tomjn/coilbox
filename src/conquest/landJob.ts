@@ -7,6 +7,11 @@ import {
   type PlantedForest,
   plantMapForest,
 } from "./galaxy3d/forest3d/plant";
+import {
+  buildLandmarkModels,
+  type LandmarkModel,
+  type LandmarkModelInput,
+} from "./galaxy3d/landmarks/models";
 import type { TerrainPixels } from "./galaxy3d/terrainLoad";
 import type { GenerateOptions } from "./generate";
 import {
@@ -35,6 +40,10 @@ export type LandJob =
   | { kind: "regenerate"; galaxy: GalaxyDoc; env: RegenerateEnv; seed: number }
   | { kind: "pixels"; doc: GalaxyDoc }
   | { kind: "forest"; input: ForestPlantInput }
+  | {
+      kind: "landmarks";
+      input: LandmarkModelInput;
+    }
   | { kind: "trace"; input: TraceInput }
   | {
       kind: "challenge";
@@ -62,6 +71,7 @@ export interface LandJobResults {
   regenerate: GalaxyDoc | null;
   pixels: TerrainPixels | undefined;
   forest: PlantedForest | undefined;
+  landmarks: LandmarkModel[];
   trace: TracedMap | null;
   challenge: GalaxyDoc;
 }
@@ -88,6 +98,8 @@ export function runLandJob(job: LandJob): LandJobResults[LandJob["kind"]] {
       return generatedTerrainPixels(job.doc);
     case "forest":
       return plantMapForest(job.input);
+    case "landmarks":
+      return buildLandmarkModels(job.input);
     case "trace":
       return traceWithinLimit(job.input);
     case "challenge":
