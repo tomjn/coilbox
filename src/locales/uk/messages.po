@@ -6076,8 +6076,9 @@ msgid "{names} are legs on the same side at the same distance front to back, so 
 msgstr "{names} — ноги з одного боку на однаковій відстані спереду назад, тому невідомо, у яку пару входить кожна, і жодну не запропоновано."
 
 #: src/lego/legChains.ts
+#, fuzzy
 msgid "{names} are legs splayed out sideways, each a thigh and a shin with no foot piece, so their feet are left for you to pick."
-msgstr ""
+msgstr "{names} – ноги, розставлені вбік, кожна зі стегна й гомілки без елемента стопи, тож стопи вам треба вибрати самостійно."
 
 #: src/lego/moduleFile.ts
 #, fuzzy
@@ -6316,8 +6317,9 @@ msgid "{ordersPart}, and {eventsPart}."
 msgstr "{ordersPart} і {eventsPart}."
 
 #: src/lego/actions.ts
+#, fuzzy
 msgid "{other} already defines the function {name}."
-msgstr ""
+msgstr "{other} уже визначає функцію {name}."
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -7110,8 +7112,9 @@ msgid "{rootCount, plural, one {# piece has no parent, but a model has one root.
 msgstr "{rootCount, plural, one {# елемент не має батьківського, але модель має один корінь.} few {# елементи не мають батьківського, але модель має один корінь.} many {# елементів не мають батьківського, але модель має один корінь.} other {# елемента не мають батьківського, але модель має один корінь.}}"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#, fuzzy
 msgid "{rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box."
-msgstr ""
+msgstr "{rootName} – кореневий елемент, тож маркери в’юпорту стоять на об’ємі юніта. Виберіть інший елемент, щоб перемістити їх на його об’єм."
 
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
@@ -14178,8 +14181,9 @@ msgid "As the job rolls them"
 msgstr "Як їх вибере завдання"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "As they are in the file"
-msgstr ""
+msgstr "Як у файлі"
 
 #: src/hub/preview.ts
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -15490,8 +15494,9 @@ msgid "Beyond All Reason does not list \"{gameName}\"."
 msgstr "Beyond All Reason не має у списку «{gameName}»."
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "Biggest first"
-msgstr ""
+msgstr "Спершу найбільші"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Bilinear"
@@ -16701,8 +16706,9 @@ msgid "By map"
 msgstr "За мапою"
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "By name"
-msgstr ""
+msgstr "За назвою"
 
 #: src/workshop/pages/components/ProjectChecks.tsx
 #, fuzzy
@@ -19118,8 +19124,9 @@ msgid "Coilbox could not read {game}: {said}"
 msgstr "Не вдалося прочитати {game}: {said}"
 
 #: src/lego/effectBitmaps.ts
+#, fuzzy
 msgid "Coilbox could not read {list}, so those are drawn as a plain round sprite."
-msgstr ""
+msgstr "Coilbox не зміг прочитати {list}, тож вони малюються як простий круглий спрайт."
 
 #: src/hub/replaySend/messages.ts
 #, fuzzy
@@ -21085,8 +21092,9 @@ msgid "Could not count the backups: {0}"
 msgstr "Не вдалося порахувати резервні копії: {0}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not delete \"{name}\": {reason}"
-msgstr ""
+msgstr "Не вдалося видалити «{name}»: {reason}"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21339,8 +21347,9 @@ msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Не вдалося прочитати скрипт {unit} з {gameName}: {reason}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not read {unreadFiles}"
-msgstr ""
+msgstr "Не вдалося прочитати {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -21512,8 +21521,9 @@ msgid "Could not remove its entries: {line}"
 msgstr "Не вдалося прибрати його записи: {line}"
 
 #: src/lego/pages/ProjectsPage.tsx
+#, fuzzy
 msgid "Could not rename \"{name}\": {reason}"
-msgstr ""
+msgstr "Не вдалося перейменувати «{name}»: {reason}"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -31165,8 +31175,9 @@ msgid "Include my best result as text"
 msgstr "Додати мій найкращий результат текстом"
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "Includes all imported Lua, which can change any unit."
-msgstr ""
+msgstr "Містить увесь імпортований Lua, який може змінити будь-який юніт."
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -53332,8 +53343,9 @@ msgid "South west"
 msgstr ""
 
 #: src/lego/shortcuts.ts
+#, fuzzy
 msgid "Space"
-msgstr ""
+msgstr "Пробіл"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -58569,8 +58581,9 @@ msgid "The one started last takes it."
 msgstr "Перемагає той, що запущений останнім."
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
+#, fuzzy
 msgid "The ones that fit first"
-msgstr ""
+msgstr "Спершу ті, що підходять"
 
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
@@ -59685,8 +59698,9 @@ msgid "The unit definition, the model and the texture changed."
 msgstr "Визначення юніта, модель і текстуру змінено."
 
 #: src/lego/proposePlan.ts
+#, fuzzy
 msgid "The unit flies, but its script turns no gun and names no fire point or nano piece, so only its body could be picked and no plan is proposed."
-msgstr ""
+msgstr "Юніт літає, але його скрипт не повертає жодної гармати й не називає точки пострілу чи наноелемента, тож вибрати вдалося лише корпус, і план не запропоновано."
 
 #: src/lego/proposePlan.ts
 #, fuzzy
@@ -59779,8 +59793,9 @@ msgid "The unit moves, but no legs or wheels were found that turn as it does, so
 msgstr "Юніт рухається, але не знайдено ні ніг, ні коліс, які обертаються разом із ним, тому жоден план не пропонується."
 
 #: src/lego/proposePlan.ts
+#, fuzzy
 msgid "The unit sails, but its script turns no gun and names no fire point or nano piece, so only its hull could be picked and no plan is proposed."
-msgstr ""
+msgstr "Юніт плаває, але його скрипт не повертає жодної гармати й не називає точки пострілу чи наноелемента, тож вибрати вдалося лише корпус, і план не запропоновано."
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -59858,8 +59873,9 @@ msgid "the value you set for {path}"
 msgstr "значення, задане вами для {path}"
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#, fuzzy
 msgid "The viewport's handles are on the unit's volume."
-msgstr ""
+msgstr "Маркери в’юпорту стоять на об’ємі юніта."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -60360,8 +60376,9 @@ msgid "This blueprint is for {wanted}. Your games could not be read, so it has n
 msgstr "Це креслення для {wanted}. Не вдалося прочитати ваші ігри, тож його з ними не звірено."
 
 #: src/placement/BlueprintEditor.tsx
+#, fuzzy
 msgid "This blueprint names no game, so its buildings are drawn as boxes."
-msgstr ""
+msgstr "Це креслення не називає гри, тож його будівлі намальовано паралелепіпедами."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -60519,12 +60536,14 @@ msgid "This clip is too large to import from the archive. Use the file picker in
 msgstr "Цей кліп завеликий для імпорту з архіву. Скористайтеся вибором файлу."
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "This collection has no edits, so there is nothing to pack."
-msgstr ""
+msgstr "Ця колекція не має змін, тож немає що пакувати."
 
 #: src/workshop/pages/components/PackagePanel.tsx
+#, fuzzy
 msgid "This collection has no edits, so there is nothing to package."
-msgstr ""
+msgstr "Ця колекція не має змін, тож немає що пакувати."
 
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
