@@ -127,8 +127,9 @@ export interface UseBattleRunOptions<TResolved> {
   /**
    * The game as the store has it now, when that holds the battle `failed`
    * resolved, and undefined when it does not. `failed` is a result whose write
-   * failed. The store shows a result before it is written, so trying again must
-   * write what the store has and not count the battle twice.
+   * failed. The store shows a result before it is written, and another save may
+   * have built on it by then, so trying again must write what the store has and
+   * not count the battle twice.
    */
   storedWith: (failed: TResolved) => TResolved | undefined;
   /** Provenance to attach to a freshly-detected replay. */

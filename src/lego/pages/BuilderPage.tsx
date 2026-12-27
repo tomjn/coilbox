@@ -79,6 +79,7 @@ import { releaseSkeleton } from "../bodyPlans";
 import { budgetProblem, budgetStanding, unitCost } from "../budget";
 import { addBuildArm, builderKind, pickArmParts } from "../buildArm";
 import { pictureIsStale } from "../buildPicture";
+import { changeCompound } from "../changeCompound";
 import {
   parseClipboardPiece,
   pastedForUnit,
@@ -3375,13 +3376,18 @@ function Builder({ id }: { id: string | undefined }) {
                         void deleteCompound(compoundId)
                       }
                       onRenameModule={(compound, name) =>
-                        void saveCompound({ ...compound, name })
+                        void changeCompound(compound, (now) => ({
+                          ...now,
+                          name,
+                        }))
                       }
                       onCopyModule={saveCompound}
                       onSaveModuleFile={moduleFiles.saveFile}
                       onShareModule={shareModule}
                       onLabelsModule={(compound, labels) =>
-                        void saveCompound(withLabels(compound, labels))
+                        void changeCompound(compound, (now) =>
+                          withLabels(now, labels),
+                        )
                       }
                       gameUnits={
                         <GameUnitBrowser

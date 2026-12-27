@@ -30,12 +30,18 @@ function packWith(
 const state = vi.hoisted(() => ({
   load: (): Promise<unknown> => new Promise(() => {}),
   loadFile: () => {},
+  beingSaved: undefined as unknown,
+  saveCompound: vi.fn(),
 }));
 
 vi.mock("../pack", () => ({ loadPack: () => state.load() }));
 vi.mock("../projects", () => ({
   deleteCompound: () => Promise.resolve(),
-  saveCompound: () => Promise.resolve(),
+  documentBeingSaved: () => state.beingSaved,
+  saveCompound: (compound: unknown) => {
+    state.saveCompound(compound);
+    return Promise.resolve();
+  },
   useModules: () => [module],
 }));
 vi.mock("../useModuleFiles", () => ({
@@ -45,7 +51,9 @@ vi.mock("../useModuleShare", () => ({
   useShareModule: () => () => {},
   useSharedModuleImport: () => {},
 }));
-vi.mock("../moduleFilter", () => ({ withLabels: (m: unknown) => m }));
+vi.mock("../moduleFilter", () => ({
+  withLabels: (m: object, labels: string[]) => ({ ...m, labels }),
+}));
 vi.mock("../inventory", () => ({
   useInventoryView: () => ({
     partFilter: { packId: null, setPackId: () => {} },
@@ -62,10 +70,18 @@ vi.mock("./components/Inventory", async () => {
     escapeAnywhere?: boolean;
     scrollRoot?: unknown;
     onInsertModule?: unknown;
+    onRenameModule: (module: LegoProject, name: string) => void;
+    onLabelsModule: (module: LegoProject, labels: string[]) => void;
   };
   return {
     InventoryFilters: () => null,
-    InventoryGrids: ({ escapeAnywhere, scrollRoot, onInsertModule }: Grids) => (
+    InventoryGrids: ({
+      escapeAnywhere,
+      scrollRoot,
+      onInsertModule,
+      onRenameModule,
+      onLabelsModule,
+    }: Grids) => (
       <section
         aria-label="grid"
         data-escape={escapeAnywhere ? "anywhere" : "inside"}
@@ -73,6 +89,12 @@ vi.mock("./components/Inventory", async () => {
         data-places={onInsertModule ? "yes" : "no"}
       >
         pick part
+        <button type="button" onClick={() => onRenameModule(module, "Keel")}>
+          rename
+        </button>
+        <button type="button" onClick={() => onLabelsModule(module, ["sea"])}>
+          label
+        </button>
       </section>
     ),
   };
@@ -83,6 +105,8 @@ import PartsPage from "./PartsPage";
 beforeEach(() => {
   state.load = () => Promise.resolve(packWith());
   state.loadFile = () => {};
+  state.beingSaved = undefined;
+  state.saveCompound.mockReset();
 });
 
 afterEach(cleanup);
@@ -153,5 +177,40 @@ describe("the grid", () => {
     expect(grid.getAttribute("data-scroll")).toBe("page");
     expect(grid.getAttribute("data-escape")).toBe("anywhere");
     expect(grid.getAttribute("data-places")).toBe("no");
+  });
+});
+
+describe("a change to a module whose last change is still being saved (#7034)", () => {
+  const press = async (name: string) => {
+    render(<PartsPage />);
+    fireEvent.click(await screen.findByRole("button", { name }));
+  };
+
+  it("keeps the new name when the labels change", async () => {
+    state.beingSaved = { ...module, name: "Keel" };
+    await press("label");
+    expect(state.saveCompound).toHaveBeenCalledExactlyOnceWith({
+      id: "m1",
+      name: "Keel",
+      labels: ["sea"],
+    });
+  });
+
+  it("keeps the new labels when the name changes", async () => {
+    state.beingSaved = { ...module, labels: ["sea"] };
+    await press("rename");
+    expect(state.saveCompound).toHaveBeenCalledExactlyOnceWith({
+      id: "m1",
+      name: "Keel",
+      labels: ["sea"],
+    });
+  });
+
+  it("starts from the listed module when nothing is being saved", async () => {
+    await press("rename");
+    expect(state.saveCompound).toHaveBeenCalledExactlyOnceWith({
+      id: "m1",
+      name: "Keel",
+    });
   });
 });

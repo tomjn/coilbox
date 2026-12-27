@@ -145,6 +145,55 @@ describe("the picture of a warpath run", () => {
   });
 });
 
+describe("a warpath that could not be saved (issue #7041)", () => {
+  const load1 = async () => {
+    hoisted.stateLoad.mockResolvedValue({
+      json: JSON.stringify({ schemaVersion: 1, runs: { a: run("old") } }),
+    });
+    hoisted.metaLoad.mockResolvedValue({ json: goodMeta });
+    const h = await load();
+    await waitFor(() => expect(h.runsApi().loading).toBe(false));
+    return h;
+  };
+
+  it("shows the run as it is on disk, and passes the error on", async () => {
+    const h = await load1();
+    hoisted.stateSave.mockRejectedValue(new Error("disk full"));
+    await act(async () => {
+      await expect(h.runsApi().saveRun("a", run("new"))).rejects.toThrow(
+        "disk full",
+      );
+    });
+    expect(h.runsApi().runs.a.name).toBe("old");
+    await act(async () => {
+      await expect(h.runsApi().deleteRun("a")).rejects.toThrow("disk full");
+    });
+    expect(h.runsApi().runs.a.name).toBe("old");
+  });
+
+  it("keeps the good saves on both sides of a failed one", async () => {
+    const h = await load1();
+    hoisted.stateSave
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("disk full"));
+    await act(async () => {
+      const ends = await Promise.allSettled([
+        h.runsApi().saveRun("a", run("one")),
+        h.runsApi().saveRun("a", run("two")),
+        h.runsApi().saveRun("b", run("three")),
+      ]);
+      expect(ends.map((e) => e.status)).toEqual([
+        "fulfilled",
+        "rejected",
+        "fulfilled",
+      ]);
+    });
+    const { runs } = JSON.parse(hoisted.stateSave.mock.calls.at(-1)?.[0].json);
+    expect(Object.keys(runs)).toEqual(["a", "b"]);
+    expect(h.runsApi().runs).toEqual(runs);
+  });
+});
+
 // Issue #4518.
 describe("a run carrying units from the unit builder", () => {
   const skyfort = {

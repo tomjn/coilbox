@@ -254,14 +254,16 @@ function saved(change: Partial<ConquestState> = {}): ConquestState {
   };
 }
 
+const page = (query = "") => (
+  <MemoryRouter initialEntries={[`/conquest/${ID}${query}`]}>
+    <Routes>
+      <Route path="/conquest/:id" element={<GalaxyPage />} />
+    </Routes>
+  </MemoryRouter>
+);
+
 function renderPage(query = "") {
-  return render(
-    <MemoryRouter initialEntries={[`/conquest/${ID}${query}`]}>
-      <Routes>
-        <Route path="/conquest/:id" element={<GalaxyPage />} />
-      </Routes>
-    </MemoryRouter>,
-  );
+  return render(page(query));
 }
 
 beforeEach(() => {
@@ -376,6 +378,25 @@ describe("resuming a conquest on a hand-made map", () => {
     const [, state] = h.saveFor.mock.calls[0] as [string, ConquestState];
     expect(state.handmade?.battles).toEqual({ "midvale-new": "OnlyMap" });
     expect(state.turn).toBe(4);
+  });
+
+  // A refused save shows the conquest as it was again (issue #7041).
+  it("does not try a refused save of a drawn battle again and again", async () => {
+    const before = {
+      [ID]: saved({
+        handmade: { mapId: ID, title: "Two Shores", battles: {} },
+      }),
+    };
+    h.conquests = before;
+    h.saveFor.mockRejectedValue(new Error("disk full"));
+    const { rerender } = renderPage();
+    await waitFor(() => expect(h.saveFor).toHaveBeenCalledTimes(1));
+    const [, shown] = h.saveFor.mock.calls[0] as [string, ConquestState];
+    h.conquests = { [ID]: shown };
+    rerender(page());
+    h.conquests = before;
+    rerender(page());
+    expect(h.saveFor).toHaveBeenCalledTimes(1);
   });
 
   it("says the map is gone, and that the conquest is kept", () => {
