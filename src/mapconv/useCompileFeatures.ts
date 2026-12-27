@@ -136,6 +136,8 @@ export interface CompileFeatures {
   /** What the preview draws. Null until the types and models have read, and
    *  while nothing asks for it. */
   set: MapFeatureSet | null;
+  /** What the preview draws on the overlays' points, as `set` does. */
+  pointSet: MapFeatureSet | null;
   /** The placed types the chosen game has no model for, bar vents. */
   unmodelled: string[];
   /** The types the Features tool offers: the map's own, the chosen game's, and
@@ -154,6 +156,7 @@ export interface CompileFeatures {
 }
 
 const NO_FEATURES: FeatureSpot[] = [];
+const NO_POINTS: readonly MapFeature[] = [];
 
 /** The installed games features can come from, and the one that is chosen.
  *  `wanted` has the games scanned. */
@@ -186,6 +189,95 @@ export function useFeatureGame(wanted: boolean) {
   };
 }
 
+/** `spots` with the types and models that draw them. Null until those have read,
+ *  and while nothing asks for it. */
+function useFeatureSet(
+  spots: FeatureSpot[],
+  wanted: boolean,
+  {
+    scanning,
+    gameName,
+    defs,
+    types,
+    own,
+    ownModels,
+  }: {
+    scanning: boolean;
+    gameName: string;
+    defs: ReturnType<typeof useGameFeatures>;
+    types: ReadonlyMap<string, PickerFeature>;
+    own: PickerFeature[];
+    ownModels: (readonly [string, UnitModelResult | null])[];
+  },
+): MapFeatureSet | null {
+  const objects = useMemo(() => {
+    const names = new Set<string>();
+    for (const feature of spots) {
+      const object = types.get(feature.type)?.object;
+      if (object && !object.startsWith(OWN)) names.add(object);
+    }
+    return [...names].sort();
+  }, [spots, types]);
+
+  const { enginePath, dataDir, gameArchive } = defs;
+  const modelKey = [enginePath, dataDir, gameArchive, objects.join("|")].join(
+    "\u0000",
+  );
+  const [models, setModels] = useState<{
+    key: string;
+    read: Map<string, UnitModelResult | null>;
+  } | null>(null);
+  const typesRead = wanted && gameName !== "" && !defs.loading;
+  useEffect(() => {
+    if (!typesRead || !enginePath || !dataDir || !gameArchive) return;
+    if (objects.length === 0) {
+      setModels({ key: modelKey, read: new Map() });
+      return;
+    }
+    let live = true;
+    readModels(enginePath, dataDir, gameArchive, undefined, objects)
+      .then((read) => {
+        if (live) setModels({ key: modelKey, read });
+      })
+      // Models that will not read leave their features as markers.
+      .catch(() => {
+        if (live) setModels({ key: modelKey, read: new Map() });
+      });
+    return () => {
+      live = false;
+    };
+  }, [typesRead, modelKey, enginePath, dataDir, gameArchive, objects]);
+
+  return useMemo<MapFeatureSet | null>(() => {
+    if (!wanted || scanning) return null;
+    // With no game to read, only the map's own types are known.
+    if (gameName === "") {
+      return {
+        placed: spots,
+        types: new Map(own.map((t) => [t.name, t])),
+        models: new Map(ownModels),
+      };
+    }
+    if (defs.loading || models?.key !== modelKey) return null;
+    return {
+      placed: spots,
+      types,
+      models: new Map([...models.read, ...ownModels]),
+    };
+  }, [
+    wanted,
+    scanning,
+    gameName,
+    defs.loading,
+    models,
+    modelKey,
+    spots,
+    types,
+    own,
+    ownModels,
+  ]);
+}
+
 export function useCompileFeatures({
   folder,
   featuresFile,
@@ -194,6 +286,7 @@ export function useCompileFeatures({
   on,
   picking = false,
   filesVersion = 0,
+  pointFeatures = NO_POINTS,
 }: {
   /** The project's folder, where its `mapconfig` is. */
   folder: string | undefined;
@@ -209,6 +302,9 @@ export function useCompileFeatures({
   picking?: boolean;
   /** Changes when coilbox has written into the project. */
   filesVersion?: number;
+  /** What stands on the overlays' points (issue #7241), empty while they are
+   *  not shown. They are drawn, and are no part of what the project places. */
+  pointFeatures?: readonly MapFeature[];
 }): CompileFeatures {
   const key = [folder, featuresFile, String(refresh)].join("\u0000");
   const [read, setRead] = useState<{
@@ -245,7 +341,8 @@ export function useCompileFeatures({
     key: string;
     custom: CustomFeatures;
   } | null>(null);
-  const ownWanted = !!folder && (on || picking);
+  const pointsWanted = pointFeatures.length > 0;
+  const ownWanted = !!folder && (on || picking || pointsWanted);
   useEffect(() => {
     if (!folder || !ownWanted) return;
     let live = true;
@@ -283,7 +380,11 @@ export function useCompileFeatures({
     [current, fromDoc],
   );
   const wanted = on && placed.length > 0;
-  const needGame = wanted || picking;
+  const needGame = wanted || picking || pointsWanted;
+  const fromPoints = useMemo(
+    () => docFeatureSpots(pointFeatures),
+    [pointFeatures],
+  );
 
   const { games, gameName, chooseGame, scanning } = useFeatureGame(needGame);
   const defs = useGameFeatures(
@@ -296,44 +397,6 @@ export function useCompileFeatures({
     () => new Map([...defs.features, ...own].map((t) => [t.name, t])),
     [defs.features, own],
   );
-  const objects = useMemo(() => {
-    const names = new Set<string>();
-    for (const feature of placed) {
-      const object = types.get(feature.type)?.object;
-      if (object && !object.startsWith(OWN)) names.add(object);
-    }
-    return [...names].sort();
-  }, [placed, types]);
-
-  const { enginePath, dataDir, gameArchive } = defs;
-  const modelKey = [enginePath, dataDir, gameArchive, objects.join("|")].join(
-    "\u0000",
-  );
-  const [models, setModels] = useState<{
-    key: string;
-    read: Map<string, UnitModelResult | null>;
-  } | null>(null);
-  const typesRead = wanted && gameName !== "" && !defs.loading;
-  useEffect(() => {
-    if (!typesRead || !enginePath || !dataDir || !gameArchive) return;
-    if (objects.length === 0) {
-      setModels({ key: modelKey, read: new Map() });
-      return;
-    }
-    let live = true;
-    readModels(enginePath, dataDir, gameArchive, undefined, objects)
-      .then((read) => {
-        if (live) setModels({ key: modelKey, read });
-      })
-      // Models that will not read leave their features as markers.
-      .catch(() => {
-        if (live) setModels({ key: modelKey, read: new Map() });
-      });
-    return () => {
-      live = false;
-    };
-  }, [typesRead, modelKey, enginePath, dataDir, gameArchive, objects]);
-
   const ownModels = useMemo(
     () =>
       Object.entries(custom.models).map(
@@ -341,30 +404,10 @@ export function useCompileFeatures({
       ),
     [custom],
   );
-  const set = useMemo<MapFeatureSet | null>(() => {
-    if (!wanted || scanning) return null;
-    // With no game to read, only the map's own types are known.
-    if (gameName === "") {
-      return {
-        placed,
-        types: new Map(own.map((t) => [t.name, t])),
-        models: new Map(ownModels),
-      };
-    }
-    if (defs.loading || models?.key !== modelKey) return null;
-    return { placed, types, models: new Map([...models.read, ...ownModels]) };
-  }, [
-    wanted,
-    scanning,
-    gameName,
-    defs.loading,
-    models,
-    modelKey,
-    placed,
-    types,
-    own,
-    ownModels,
-  ]);
+  const read3d = { scanning, gameName, defs, types, own, ownModels };
+  const set = useFeatureSet(placed, wanted, read3d);
+  // Read apart, so that a new feature on a point does not blink the placed ones.
+  const pointSet = useFeatureSet(fromPoints, pointsWanted, read3d);
   const unmodelled = useMemo(() => (set ? unmodelledTypes(set) : []), [set]);
   // A map's own definition takes the place of a game's of the same name.
   const offered = useMemo(() => {
@@ -378,6 +421,7 @@ export function useCompileFeatures({
     () => defs.features.map((t) => t.name),
     [defs.features],
   );
+  const { enginePath, dataDir, gameArchive } = defs;
   const source = useMemo(
     () =>
       enginePath && dataDir && gameArchive
@@ -397,6 +441,7 @@ export function useCompileFeatures({
     gameName,
     chooseGame,
     set,
+    pointSet,
     unmodelled,
     types: offered,
     custom: custom.features,

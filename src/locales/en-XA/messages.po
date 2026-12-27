@@ -5005,6 +5005,11 @@ msgstr ""
 msgid "{name}, corner {0}"
 msgstr ""
 
+#. placeholder {0}: kind.from
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "{name}, from {0}"
+msgstr ""
+
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "{name}, from {place}"
 msgstr ""
@@ -10039,6 +10044,10 @@ msgstr ""
 msgid "Add its zip file again to get it back."
 msgstr ""
 
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Add kind"
+msgstr ""
+
 #: src/campaign/pages/components/ScriptEditor.tsx
 msgid "Add line"
 msgstr ""
@@ -11935,9 +11944,14 @@ msgid "Autohost vote"
 msgstr ""
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Automatic"
+msgstr ""
+
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Automatic ({picked})"
 msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
@@ -15124,6 +15138,11 @@ msgstr ""
 #: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
+msgstr ""
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Clear the feature of kind {0}"
 msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
@@ -18751,6 +18770,11 @@ msgstr ""
 
 #: src/content/pages/components/DeleteEngineButton.tsx
 msgid "Delete engine {version}?"
+msgstr ""
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Delete kind {0}"
 msgstr ""
 
 #: src/operations/pages/components/OperationActions.tsx
@@ -22761,6 +22785,11 @@ msgid "from"
 msgstr ""
 
 #: src/skins/SkinInstallDrawer.tsx
+msgid "From"
+msgstr ""
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgctxt "lowest value"
 msgid "From"
 msgstr ""
 
@@ -26793,8 +26822,14 @@ msgstr ""
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/Inventory.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 msgid "Kind"
+msgstr ""
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Kind {0}"
 msgstr ""
 
 #: src/content/pages/components/ReplayEventList.tsx
@@ -26807,6 +26842,10 @@ msgstr ""
 
 #: src/hub/pages/BrowsePage.tsx
 msgid "Kind: {kindLabel}"
+msgstr ""
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Kinds"
 msgstr ""
 
 #: src/content/pages/components/LivingValueChart.tsx
@@ -32703,6 +32742,7 @@ msgstr ""
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/WorldSelect.tsx
@@ -35854,6 +35894,10 @@ msgstr ""
 msgid "Pick a weapon"
 msgstr ""
 
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Pick again"
+msgstr ""
+
 #: src/content/pages/StorageSection.tsx
 msgid "Pick an age or tick a box to choose replays, then delete them in one go. Each filter narrows the choice further. Coilbox shows the total before anything is deleted."
 msgstr ""
@@ -36052,6 +36096,10 @@ msgstr ""
 
 #: src/scenario/pages/components/useMapKeyboard.ts
 msgid "Placed at {spot}."
+msgstr ""
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Placed by the game"
 msgstr ""
 
 #: src/scenario/triggerTypes.ts

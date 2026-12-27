@@ -8,6 +8,8 @@
 
 import { createContext, useContext } from "react";
 
+import type { FeatureModelSource } from "@/lib/mapFeatures/featurePictures";
+import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import type { OverlayFile } from "../../bindings";
 
 export interface PointToolState {
@@ -36,7 +38,22 @@ export interface PointToolState {
   filesError: string | null;
 }
 
-const NONE: PointToolState = {
+/** The state, with what the picker of a kind's feature needs from the page. */
+export interface PointToolContext extends PointToolState {
+  /** The types that can be picked, which `useCompileFeatures` reads. */
+  types: readonly PickerFeature[];
+  typesLoading: boolean;
+  /** Where the pictures in the picker are read from. */
+  source: FeatureModelSource | null;
+  /** The game the types come from. */
+  gameName: string;
+}
+
+const NONE: PointToolContext = {
+  types: [],
+  typesLoading: false,
+  source: null,
+  gameName: "",
   overlay: null,
   selectOverlay: () => {},
   point: null,
@@ -52,10 +69,10 @@ const NONE: PointToolState = {
   filesError: null,
 };
 
-const Context = createContext<PointToolState>(NONE);
+const Context = createContext<PointToolContext>(NONE);
 
 export const PointToolProvider = Context.Provider;
 
-export function usePointTool(): PointToolState {
+export function usePointTool(): PointToolContext {
   return useContext(Context);
 }

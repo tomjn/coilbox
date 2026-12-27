@@ -6169,6 +6169,11 @@ msgstr "{name}, {whose}"
 msgid "{name}, corner {0}"
 msgstr "{name}, coin {0}"
 
+#. placeholder {0}: kind.from
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "{name}, from {0}"
+msgstr ""
+
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #, fuzzy
 msgid "{name}, from {place}"
@@ -12439,6 +12444,10 @@ msgstr "Ajouter un élément"
 msgid "Add its zip file again to get it back."
 msgstr "Ajoutez à nouveau son fichier zip pour le récupérer."
 
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Add kind"
+msgstr ""
+
 #: src/campaign/pages/components/ScriptEditor.tsx
 #, fuzzy
 msgid "Add line"
@@ -14782,11 +14791,16 @@ msgid "Autohost vote"
 msgstr "Vote de l’autohost"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Automatic"
 msgstr "Automatique"
+
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Automatic ({picked})"
+msgstr ""
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
@@ -18688,6 +18702,11 @@ msgstr "Effacer le record"
 #, fuzzy
 msgid "Clear selection"
 msgstr "Effacer la sélection"
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Clear the feature of kind {0}"
+msgstr ""
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -23148,6 +23167,11 @@ msgstr "Supprimer le moteur {version}"
 #, fuzzy
 msgid "Delete engine {version}?"
 msgstr "Supprimer le moteur {version} ?"
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Delete kind {0}"
+msgstr ""
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -28083,6 +28107,11 @@ msgstr "de"
 #, fuzzy
 msgid "From"
 msgstr "Origine"
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgctxt "lowest value"
+msgid "From"
+msgstr ""
 
 #: src/blueprint/library.ts
 #, fuzzy
@@ -33050,10 +33079,16 @@ msgstr "Éliminations"
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/Inventory.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
 msgid "Kind"
 msgstr "Type"
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Kind {0}"
+msgstr ""
 
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
@@ -33069,6 +33104,10 @@ msgstr "Type d’unité affiché par le calque Praticable"
 #, fuzzy
 msgid "Kind: {kindLabel}"
 msgstr "Type : {kindLabel}"
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Kinds"
+msgstr ""
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -40342,6 +40381,7 @@ msgstr "aucun"
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/WorldSelect.tsx
@@ -44231,6 +44271,10 @@ msgstr "Choisir une variable pour {label}"
 msgid "Pick a weapon"
 msgstr "Choisir une arme"
 
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Pick again"
+msgstr ""
+
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
 msgid "Pick an age or tick a box to choose replays, then delete them in one go. Each filter narrows the choice further. Coilbox shows the total before anything is deleted."
@@ -44478,6 +44522,10 @@ msgstr "Placer {name} sur un connecteur. Alt l’ajoute à la pièce sélectionn
 #, fuzzy
 msgid "Placed at {spot}."
 msgstr "Placé à {spot}."
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Placed by the game"
+msgstr ""
 
 #: src/scenario/triggerTypes.ts
 #: src/scenario/validate.ts

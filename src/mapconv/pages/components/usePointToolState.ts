@@ -18,6 +18,7 @@ import {
   placePoint,
 } from "../../overlayEdits";
 import { copiesAt } from "../../placedEdits";
+import { pickKind } from "../../pointKinds";
 import type { PointToolState } from "./pointToolContext";
 import { usePointEditing } from "./usePointEditing";
 import { usePointLayer } from "./usePointLayer";
@@ -201,7 +202,19 @@ export function usePointToolState({
     onSelect: selectPoint,
     onPlace: (to) => {
       if (overlay !== null)
-        edit(placePoint(doc, overlay, to, { rot: 0, value: nextValue }, rule));
+        edit(
+          placePoint(
+            doc,
+            overlay,
+            to,
+            {
+              rot: 0,
+              value: nextValue,
+              kind: pickKind(overlays[overlay].kinds, nextValue),
+            },
+            rule,
+          ),
+        );
     },
     onMove: (index, to) => {
       if (overlay !== null) edit(movePoint(doc, overlay, index, to, rule));

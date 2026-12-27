@@ -161,6 +161,7 @@ import {
 import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
+import { joinSets } from "../joinSets";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -204,6 +205,7 @@ import { outputFolderProblems } from "../outputFolder";
 import { overlaysToWrite, skippedText } from "../overlayFiles";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
+import { pointFeatures } from "../pointKinds";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
 import { homeOf } from "../projectHome";
 import { useProjectMapinfo } from "../projectMapinfo";
@@ -1001,7 +1003,11 @@ export default function CompilePage() {
    *  came with a tile. */
   function placedNames() {
     if (!docFolder) return undefined;
-    const names = new Set(mapDoc.doc.features.map(({ name }) => name));
+    // Those on the overlays' points too, which the game puts on the map.
+    const { features, overlays = [] } = mapDoc.doc;
+    const names = new Set(
+      [...features, ...pointFeatures(overlays)].map(({ name }) => name),
+    );
     return { folder: docFolder, names: [...names].sort() };
   }
 
@@ -2520,14 +2526,20 @@ export default function CompilePage() {
     "mapconv.compile.minimapFeatures",
     false,
   );
+  const pointsOn = layersOn.has("points");
+  const onPoints = useMemo(
+    () => (pointsOn ? pointFeatures(mapDoc.doc.overlays ?? []) : []),
+    [pointsOn, mapDoc.doc.overlays],
+  );
   const features = useCompileFeatures({
     folder: docFolder || undefined,
     featuresFile: advanced.features.trim(),
     docFeatures: mapDoc.doc.features,
     refresh: pickId,
     on: layersOn.has("features") || minimapFeatures,
-    picking: tool.id === "features",
+    picking: tool.id === "features" || tool.id === "points",
     filesVersion: filesVersion + library.brought,
+    pointFeatures: onPoints,
   });
   const featuresWhyNot = features.loading
     ? t`Reading the features…`
@@ -2537,6 +2549,11 @@ export default function CompilePage() {
         : t`This project places no features.`
       : undefined;
   const featuresShown = layersOn.has("features") && !featuresWhyNot;
+  const shownSet = featuresShown ? features.set : null;
+  const viewFeatures = useMemo(
+    () => joinSets(shownSet, features.pointSet),
+    [shownSet, features.pointSet],
+  );
   const metalShown = layersOn.has("metal") && !metalWhyNot;
   const metalToolOn = tool.id === "metal";
   const savedSpots = mapDoc.doc.metalSpots;
@@ -3957,7 +3974,8 @@ export default function CompilePage() {
                         on={layersOn}
                         onToggle={(id, on) => setLayer(id as LayerId, on)}
                         end={
-                          featuresShown && features.games.length > 0
+                          (featuresShown || onPoints.length > 0) &&
+                          features.games.length > 0
                             ? {
                                 key: features.gameName,
                                 draw: (textHidden) => (
@@ -4029,7 +4047,7 @@ export default function CompilePage() {
                         onScene={setSceneHandle}
                         switchesRef={viewSwitches}
                         onGround={(reader) => setGroundAt(() => reader)}
-                        features={featuresShown ? features.set : null}
+                        features={viewFeatures}
                         featurePosts
                         featureSwitch={false}
                         water={water}
@@ -4095,7 +4113,15 @@ export default function CompilePage() {
                     >
                       {/* The rail shows which tool is on. */}
                       <h2 className="sr-only">{tool.label}</h2>
-                      <PointToolProvider value={pointTool}>
+                      <PointToolProvider
+                        value={{
+                          ...pointTool,
+                          types: features.types,
+                          typesLoading: features.typesLoading,
+                          source: features.source,
+                          gameName: features.gameName,
+                        }}
+                      >
                         <BoxToolProvider value={boxTool}>
                           <FeatureToolProvider value={featureTool}>
                             <MeasureToolProvider value={measureTool}>
