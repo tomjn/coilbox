@@ -19,7 +19,8 @@ export function CampaignBriefings({
   onChange,
 }: {
   campaign: Campaign;
-  onChange: (next: Campaign) => void;
+  /** Change the campaign as it is now and write it. */
+  onChange: (change: (c: Campaign) => Campaign) => void;
 }) {
   const { t } = useLingui();
 
@@ -39,12 +40,11 @@ export function CampaignBriefings({
   const setFact = (fact: BriefingFact, on: boolean) => {
     // Kept in the order of `BRIEFING_FACTS`, so the file does not depend on
     // which box was ticked first.
-    const next = BRIEFING_FACTS.filter((f) =>
-      f === fact ? on : shown.includes(f),
-    );
-    onChange({
-      ...campaign,
-      briefingFacts: next.length > 0 ? next : undefined,
+    onChange((c) => {
+      const next = BRIEFING_FACTS.filter((f) =>
+        f === fact ? on : c.briefingFacts?.includes(f),
+      );
+      return { ...c, briefingFacts: next.length > 0 ? next : undefined };
     });
   };
 
@@ -59,10 +59,10 @@ export function CampaignBriefings({
             value={campaign.briefingLayout ?? "dossier"}
             onValueChange={(value) => {
               const layout = BRIEFING_LAYOUTS.find((l) => l === value);
-              onChange({
-                ...campaign,
+              onChange((c) => ({
+                ...c,
                 briefingLayout: layout === "dossier" ? undefined : layout,
-              });
+              }));
             }}
             options={BRIEFING_LAYOUTS.map((layout) => ({
               value: layout,

@@ -120,7 +120,12 @@ vi.mock("../scenario/bindings", async () => ({
 const { refreshCampaigns } = vi.hoisted(() => ({
   refreshCampaigns: vi.fn(),
 }));
-vi.mock("./campaigns", () => ({ refreshCampaigns }));
+vi.mock("./campaigns", () => ({
+  refreshCampaigns,
+  getCachedCampaign: () => undefined,
+}));
+
+vi.mock("@/lib/beforeExit", () => ({ onBeforeExit: () => () => {} }));
 
 const { removeUnitsGame } = vi.hoisted(() => ({
   removeUnitsGame: vi.fn(async (_id: string, _dataDir: string) => {}),
@@ -131,6 +136,12 @@ vi.mock("./panorama", () => ({ resolveImageDataUri: vi.fn() }));
 
 import type { Scenario } from "../scenario/model";
 import { campaignDelete, campaignSave } from "./bindings";
+import {
+  changeCampaign,
+  openCampaign,
+  resetCampaignDocuments,
+  settledCampaign,
+} from "./campaignDocuments";
 import { importCampaign, type ReplaceOptions } from "./importCampaign";
 import {
   type Campaign,
@@ -627,6 +638,17 @@ describe("a replacement that stops after the new copy is saved", () => {
       "Edited meanwhile",
     );
     expect(moveReplays).not.toHaveBeenCalled();
+  });
+
+  it("keeps the old copy while a change to it could not be saved", async () => {
+    openCampaign("old", OLD);
+    vi.mocked(campaignSave).mockRejectedValueOnce(new Error("disk full"));
+    await changeCampaign("old", (c) => ({ ...c, title: "Not on disk" }));
+
+    await bothKept(replacing(), /changed while the file was being imported/);
+
+    expect((await settledCampaign(OLD)).title).toBe("Not on disk");
+    resetCampaignDocuments();
   });
 
   it("keeps the old copy when its units folder cannot be removed", async () => {

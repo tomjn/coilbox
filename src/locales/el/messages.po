@@ -40847,6 +40847,11 @@ msgstr "Δεν αποθηκεύτηκε: {saveError}"
 
 #: src/components/SaveStatus.tsx
 #, fuzzy
+msgid "Not saved. Closing coilbox could lose the change."
+msgstr "Δεν αποθηκεύτηκε. Αν κλείσετε το coilbox, η αλλαγή μπορεί να χαθεί."
+
+#: src/components/SaveStatus.tsx
+#, fuzzy
 msgid "Not saved. Leaving this page loses the change."
 msgstr "Δεν αποθηκεύτηκε. Αν φύγετε από αυτή τη σελίδα, η αλλαγή θα χαθεί."
 

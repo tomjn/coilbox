@@ -40,6 +40,22 @@ describe("createDocumentStore", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it("does not put a read that started earlier over a newer one", async () => {
+    const reads: ((value: string[]) => void)[] = [];
+    const store = createDocumentStore<string[]>(
+      () => new Promise((resolve) => reads.push(resolve)),
+      [],
+    );
+    const older = store.refresh();
+    const newer = store.refresh();
+    reads[1](["new"]);
+    await newer;
+    reads[0](["old"]);
+
+    expect(await older).toEqual(["new"]);
+    expect(store.getCached()).toEqual(["new"]);
+  });
+
   it("pushes a refresh to every mounted consumer, not just the one that called it", async () => {
     let version = 1;
     const fetch = vi.fn(async () => [`v${version}`]);

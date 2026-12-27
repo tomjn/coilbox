@@ -75,6 +75,10 @@ export function createDocumentStore<T>(
   // The last value read or saved, which is what a failed save goes back to.
   let stored: T | null = null;
   let lastWrite: Promise<unknown> = Promise.resolve();
+  // Reads are numbered as they start, so that one which started earlier and
+  // ends later does not put an older copy over a newer one.
+  let started = 0;
+  let newest = 0;
   const listeners = new Set<(value: T) => void>();
 
   function publish(value: T): T {
@@ -107,8 +111,12 @@ export function createDocumentStore<T>(
   }
 
   async function refresh(): Promise<T> {
+    const read = ++started;
     try {
-      return publishRead(await fetch());
+      const value = await fetch();
+      if (read < newest && cache !== null) return cache;
+      newest = read;
+      return publishRead(value);
     } catch (e) {
       failure = describe(e);
       throw e;
@@ -136,10 +144,14 @@ export function createDocumentStore<T>(
       }
       let cancelled = false;
       setLoading(true);
+      const read = ++started;
       fetch()
         .then((loaded) => {
           if (!cancelled) {
-            publishRead(loaded);
+            if (read > newest) {
+              newest = read;
+              publishRead(loaded);
+            }
             setError(null);
           }
         })

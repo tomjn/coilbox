@@ -113,6 +113,7 @@ vi.mock("../../conquest/handmade/useHandmadeMaps", () => ({
 }));
 vi.mock("../map/CampaignMapView", () => ({ CampaignMapView: () => null }));
 
+import { resetCampaignDocuments } from "../campaignDocuments";
 import type { Campaign, CampaignMission } from "../model";
 import CampaignEditPage from "./CampaignEditPage";
 
@@ -180,6 +181,7 @@ const fleet = { id: "fleet", name: "Fleet Control", portrait: undefined };
 const scout = { id: "scout", name: "Scout", colour: "120 50% 40%" };
 
 beforeEach(() => {
+  resetCampaignDocuments();
   campaignSave.mockClear();
   campaignMediaDelete.mockClear();
   refreshCampaigns.mockClear();

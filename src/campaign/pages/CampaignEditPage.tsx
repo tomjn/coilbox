@@ -16,11 +16,12 @@ import {
   type MouseEvent,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
-import { type SaveState, SaveStatus } from "@/components/SaveStatus";
+import { SaveStatus } from "@/components/SaveStatus";
 import { Badge } from "@/components/ui/badge";
 import {
   Collapsible,
@@ -30,10 +31,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useUnitsyncThumbnails } from "@/content/config";
-import { describeError } from "@/i18n/uiError";
 import { refIsVideo } from "@/lib/assetUrl";
-import { onBeforeExit } from "@/lib/beforeExit";
-import { createDocumentSaver, type DocumentSaver } from "@/lib/documentSaver";
 import { usePreferredTarget } from "@/play/config";
 import { initialParticipants } from "@/play/participants";
 import { type SkirmishPreset, useSkirmishPresets } from "@/play/presets";
@@ -45,29 +43,31 @@ import {
   ErrorBanner,
   NotFound,
 } from "../../content/pages/components/states";
-import { campaignSave } from "../bindings";
 import {
-  getCachedCampaign,
-  refreshCampaigns,
-  useCampaigns,
-} from "../campaigns";
+  type Change,
+  changeCampaign,
+  changeCampaignSoon,
+  holdMissionMedia,
+  keepDroppedMedia,
+  leaveTextBox,
+  type MissionImport,
+  openCampaign,
+  retryCampaign,
+  saveCampaign,
+  typeInCampaign,
+  useCampaignDocument,
+} from "../campaignDocuments";
+import { useCampaigns } from "../campaigns";
 import { copyTitle } from "../duplicate";
 import { campaignUnplayableReason } from "../listing";
 import { campaignLocations } from "../map/locations";
 import { useCampaignMap } from "../map/useCampaignMap";
-import { campaignMediaFiles, deleteUnnamedMedia, missionMedia } from "../media";
 import {
   missionFromScenario,
   scenarioAttachment,
   snapshotPreset,
 } from "../missionScenario";
 import type { Campaign, CampaignMission, CastMember } from "../model";
-import {
-  type CampaignChange,
-  changeCampaign,
-  type MissionImport,
-  openEditor,
-} from "../openEditors";
 import { CampaignAccentField } from "./components/CampaignAccentField";
 import { CampaignBriefings } from "./components/CampaignBriefings";
 import { CampaignCast } from "./components/CampaignCast";
@@ -94,10 +94,6 @@ import { ScenarioPickerDrawer } from "./components/ScenarioPicker";
 import { StaleScenarioBadge } from "./components/StaleScenarioBadge";
 
 const BACK = "/campaign-builder";
-
-/** How long a picked colour waits for the next one before it is written, the
- *  pause the map editor saves after and the battle room sends a colour after. */
-const COLOUR_PAUSE_MS = 400;
 
 /** Build a fresh mission from a preset, deep-copying its setup into the snapshot. */
 function missionFromPreset(preset: SkirmishPreset): CampaignMission {
@@ -209,17 +205,12 @@ export default function CampaignEditPage() {
   const navigate = useNavigate();
 
   const loaded = campaigns.find((c) => c.campaign.id === id);
-  const [campaign, setCampaign] = useState<Campaign | null>(null);
-  // The document as last rendered, for a change that lands after an await,
-  // such as a unit copy that takes a moment to build (issue #4516).
-  const latest = useRef<Campaign | null>(null);
-  latest.current = campaign;
-  const [loadedId, setLoadedId] = useState<string | undefined>(undefined);
-  const [error, setError] = useState<string | null>(null);
+  // Not the list's copy, which a write that is still running is ahead of.
+  const view = useCampaignDocument(id);
+  const campaign = view?.campaign ?? null;
   const map = useCampaignMap(campaign);
-  const [save, setSave] = useState<SaveState>({ kind: "idle" });
   // A view preference, not part of the document, so it never goes through
-  // `persist` (issue #2194). See `presentationOpen.ts`.
+  // the campaign's owner (issue #2194). See `presentationOpen.ts`.
   const [storedArtOpen, setStoredArtOpen] = useStoredPresentationOpen();
   // What the mission list last did, for the live region below it (issue
   // #2394). Reordering rewrites the list in place and moves nothing on screen
@@ -243,240 +234,24 @@ export default function CampaignEditPage() {
     target.focus();
   }, [campaign?.missions]);
 
-  // One queue for the whole editing session. See `saver` below.
-  const saver = useRef<DocumentSaver<Campaign>>(undefined);
-  // A document that is on screen but waiting for a pause before it is written.
-  const unwritten = useRef<Campaign | null>(null);
-  const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // Text typed in a box that no write has been asked to carry yet. Not the save
-  // state, which any write finishing sets to saved, whatever was typed after it
-  // started. `writeNow` leaves it alone, because the document it writes may be
-  // older than the text.
-  const typed = useRef(false);
-  // Quitting or reloading leaves the page mounted, so a document waiting for
-  // the pause registers for its own signal, and lets go once it is written.
-  const exitHold = useRef<() => void>(undefined);
-  const releaseOnceWritten = useCallback(() => {
-    saver.current?.settled().then(() => {
-      if (unwritten.current) return;
-      exitHold.current?.();
-      exitHold.current = undefined;
-    });
-  }, []);
-  const writeNow = useCallback(() => {
-    clearTimeout(pause.current);
-    const document = unwritten.current;
-    if (!document) return;
-    unwritten.current = null;
-    setSave({ kind: "saving" });
-    saver.current?.save(document);
-    releaseOnceWritten();
-  }, [releaseOnceWritten]);
-  // Leaving the page does not wait for the pause.
-  useEffect(() => writeNow, [writeNow]);
-
-  // Takes the changes that arrive for this campaign, such as an import that a
-  // drawer or a page closed since has started. See `openEditors.ts`.
-  const receive = useRef<(change: CampaignChange) => Promise<void>>(undefined);
-  // Those that arrive before the first render with a campaign.
-  const early = useRef<CampaignChange[]>([]);
-  const stopTaking = useRef<() => void>(undefined);
-  useEffect(() => () => stopTaking.current?.(), []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a campaign on screen is what makes `receive` ready
-  useEffect(() => {
-    if (!receive.current) return;
-    for (const change of early.current.splice(0)) void receive.current(change);
-  }, [campaign]);
-
-  // Seed the editable copy once the (local) campaign for this id is available,
-  // and re-seed if the route id changes under the same component instance.
-  useEffect(() => {
-    if (loaded?.source === "local" && loadedId !== loaded.campaign.id) {
-      writeNow();
-      // From the list as it is now, which a change to a closed campaign may
-      // have renewed since this render. Registered in the same step, so such a
-      // change is either in this document or handed to this page.
-      const { id } = loaded.campaign;
-      const cached = getCachedCampaign(id);
-      const document =
-        cached?.source === "local" ? cached.campaign : loaded.campaign;
-      latest.current = document;
-      setCampaign(document);
-      setLoadedId(id);
-      stopTaking.current?.();
-      stopTaking.current = openEditor(
-        id,
-        async (change) => {
-          if (receive.current) await receive.current(change);
-          else early.current.push(change);
-        },
-        () => saver.current?.settled(),
-      );
-      // `undeleted` only ever initialised when empty, so it never noticed
-      // this id change and kept folding the newly opened campaign's files
-      // into the old campaign's pending clean-up (issue #2385). A write
-      // already queued for the old campaign still lands and still writes
-      // its own document correctly, but its delete pass is given up on here.
-      // Losing that one delete is a smaller loss than handing another
-      // campaign's filenames to it.
-      undeleted.current = null;
-      typed.current = false;
-      // None of `writeFailed`, `error` or `save` carry a campaign id either,
-      // so a write refused for the old campaign was still on screen once
-      // this page opened the new one: its own "Not saved" banner, the old
-      // campaign's error message, and a Preview button held disabled by
-      // `writeFailed.current` (issue #2386). This only runs on the id
-      // actually changing, not on every render, so a genuine failure on the
-      // campaign still being edited stays up until its own next write
-      // resolves.
-      writeFailed.current = false;
-      setError(null);
-      setSave({ kind: "idle" });
+  // Have the campaign's owner hold it while this page is on it. Before paint, so
+  // that a page moved to another campaign never shows an empty one.
+  const stored = loaded?.source === "local" ? loaded.campaign : undefined;
+  const latestStored = useRef(stored);
+  latestStored.current = stored;
+  // Once open it stays open, even if a read of the list misses it.
+  const canOpen = !!stored || !!view;
+  const lastId = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    if (!id || !canOpen) return;
+    // A page moved straight to another campaign gives up on deleting what the
+    // last one dropped, which costs disk space and nothing else.
+    if (lastId.current && lastId.current !== id) {
+      keepDroppedMedia(lastId.current);
     }
-  }, [loaded, loadedId, writeNow]);
-
-  // The queue is one for the session, so writes land in the order they were
-  // asked for and only the newest one reports (issue #2221). Every write
-  // carries the whole document, so two of them in flight at once left whichever
-  // the plugin happened to finish last in the file. See `documentSaver.ts`.
-  // Whether the last write the saver reported on was refused. `save` is state,
-  // so a handler that waits for a write reads it as it was before that write
-  // and never after it. Preview is the one thing here that has to know.
-  const writeFailed = useRef(false);
-  // Every file any document has named since the first media edit this session
-  // that is still on disk, or null when nothing is owed (issue #2232). Files
-  // rather than one document, because a file imported and then replaced
-  // before either edit reaches disk is named by neither the oldest document
-  // nor the newest, so comparing just those two missed it (issue #2374). Each
-  // `persistMedia` call folds in the files of both the document it started
-  // from and the one it is asking for, so a file that only ever existed in a
-  // document that never reached disk is still remembered.
-  //
-  // The campaign id travels with the set, and the set itself is cleared by
-  // the seeding effect above the moment that id changes, because this ref
-  // outlives a route change under the same component instance (issue
-  // #2385). Without both, a route change while a write is still in flight
-  // could fold the newly opened campaign's files into the old campaign's
-  // pending clean-up, and a write for one campaign landing could then be
-  // handed filenames that only ever lived in another campaign's folder.
-  const undeleted = useRef<{ id: string; files: Set<string> } | null>(null);
-  // The files the open mission named when its drawer opened. Revert can name
-  // them again for as long as that drawer is open, so they stay in `undeleted`
-  // until it closes (issue #6716).
-  const onOffer = useRef<{
-    id: string;
-    files: Set<string>;
-    missionId: string;
-    /** Puts an import into the open drawer's mission, which saves it. */
-    take?: (change: Partial<CampaignMission>, added: CastMember[]) => void;
-  } | null>(null);
-  // The document last written, which is the one on disk.
-  const onDisk = useRef<Campaign | null>(null);
-  /** Delete the files that `written` no longer names, except those the open
-   *  drawer can still put back. */
-  const deleteOwed = async (written: Campaign) => {
-    const owed = undeleted.current;
-    if (owed?.id !== written.id) return;
-    const offered =
-      onOffer.current?.id === written.id ? onOffer.current.files : null;
-    const held = [...owed.files].filter((file) => offered?.has(file));
-    undeleted.current =
-      held.length > 0 ? { id: owed.id, files: new Set(held) } : null;
-    await deleteUnnamedMedia(
-      written.id,
-      [...owed.files].filter((file) => !offered?.has(file)),
-      written,
-    );
-  };
-  if (!saver.current) {
-    saver.current = createDocumentSaver<Campaign>({
-      write: async (document) => {
-        await campaignSave({ id: document.id, json: JSON.stringify(document) });
-        onDisk.current = document;
-        // The plugin stores what it is handed, so the document written is the
-        // document now on disk.
-        return document;
-      },
-      // Only reached for the newest write, so nothing here can claim a
-      // superseded document saved.
-      onWritten: async (written) => {
-        writeFailed.current = false;
-        setError(null);
-        if (!unwritten.current) {
-          setSave(
-            typed.current
-              ? { kind: "unsaved" }
-              : { kind: "saved", at: new Date() },
-          );
-        }
-        // The document on disk is now this one, so whatever it stopped naming
-        // can go. Deleting before the write was the loss in issue #2232: a
-        // refused write left the stored campaign pointing at a file that had
-        // already gone. `written.id` rather than the campaign in scope, because
-        // the saver is built on the first render and that render has no
-        // campaign yet, and because a delete owed by one campaign must not
-        // reach into another's folder.
-        await deleteOwed(written);
-        // Re-reading the campaign list is what keeps the sidebar and the
-        // campaigns page in step, and it is a separate read. One that fails
-        // leaves those stale but says nothing about whether the edit reached
-        // disk, so counting it as a failed save would send the author to retry
-        // a write that worked.
-        try {
-          await refreshCampaigns();
-        } catch (e) {
-          console.error("campaign list refresh failed", e);
-        }
-      },
-      onError: (e) => {
-        writeFailed.current = true;
-        setError(describeError(e));
-        setSave({ kind: "failed" });
-      },
-    });
-  }
-
-  /** Show a document and queue it for disk. Every edit on this page comes
-   *  through here, because there is no save button to defer one to. Resolves
-   *  once the queue has drained, which is what the mission drawer waits on
-   *  before it closes. */
-  const persist = useCallback(
-    async (next: Campaign) => {
-      const stamped: Campaign = {
-        ...next,
-        updatedAt: new Date().toISOString(),
-      };
-      // This write carries the whole document, so anything waiting goes with it.
-      clearTimeout(pause.current);
-      unwritten.current = null;
-      typed.current = false;
-      // Set here as well as on render, for a second change before the next
-      // render and for one made after the page has gone.
-      latest.current = stamped;
-      setCampaign(stamped);
-      setSave({ kind: "saving" });
-      saver.current?.save(stamped);
-      releaseOnceWritten();
-      await saver.current?.settled();
-    },
-    [releaseOnceWritten],
-  );
-
-  /** Show a document now and write it after a pause, for a control that reports
-   *  every step of a drag, which the native colour picker does. */
-  const persistAfterPause = (next: Campaign) => {
-    const stamped: Campaign = { ...next, updatedAt: new Date().toISOString() };
-    latest.current = stamped;
-    setCampaign(stamped);
-    setSave({ kind: "unsaved" });
-    unwritten.current = stamped;
-    clearTimeout(pause.current);
-    pause.current = setTimeout(writeNow, COLOUR_PAUSE_MS);
-    exitHold.current ??= onBeforeExit(async () => {
-      writeNow();
-      await saver.current?.settled();
-    });
-  };
+    lastId.current = id;
+    return openCampaign(id, latestStored.current);
+  }, [id, canOpen]);
 
   /** Take the mission at `from` out of the list and put it back at `to`.
    *
@@ -500,9 +275,14 @@ export default function CampaignEditPage() {
       const position = to + 1;
       const total = missions.length;
       say(t`Moved ${movedTitle} to position ${position} of ${total}.`);
-      void persist({ ...campaign, missions });
+      void changeCampaign(campaign.id, (c) => {
+        const others = c.missions.filter((m) => m.id !== carried.id);
+        const moved = c.missions.find((m) => m.id === carried.id);
+        if (moved) others.splice(to, 0, moved);
+        return { ...c, missions: others };
+      });
     },
-    [campaign, persist, t],
+    [campaign, t],
   );
   const { drag, listProps } = useMissionDrag(moveTo);
 
@@ -544,7 +324,7 @@ export default function CampaignEditPage() {
       </div>
     );
   }
-  if (!campaign) return <NotFound backTo={BACK} what="campaign" />;
+  if (!view || !campaign) return <NotFound backTo={BACK} what="campaign" />;
 
   const missionCount = campaign.missions.length;
   const locations = campaignLocations(campaign, map);
@@ -552,25 +332,6 @@ export default function CampaignEditPage() {
   // first mission's, which may be a blank one naming none.
   const artGame = campaign.missions.find((m) => m.snapshot.gameName)?.snapshot
     .gameName;
-
-  /** Change the document without writing it. The text boxes edit as they are
-   *  typed in and only persist on blur, so until then what is on screen is
-   *  ahead of what is on disk and the indicator has to say so. */
-  const edit = (change: (c: Campaign) => Campaign) => {
-    setCampaign((c) => (c ? change(c) : c));
-    typed.current = true;
-    setSave({ kind: "unsaved" });
-  };
-
-  /** Write when a text box loses focus, but only if something was typed or the
-   *  last write failed. A box clicked into and out of again would otherwise
-   *  stamp a new `updatedAt`, and an imported campaign would then read as
-   *  changed by its player (issue #6216). */
-  const persistOnBlur = () => {
-    if (typed.current || save.kind === "failed") {
-      void persist(campaign);
-    }
-  };
 
   /** Move a mission one place via its arrow button (issue #2397).
    *
@@ -603,85 +364,25 @@ export default function CampaignEditPage() {
     moveTo(index, to);
   };
 
-  /** Persist, and take off disk whatever the new document stops naming once
-   *  that document is the one on disk. Every edit that can drop or replace an
-   *  imported file comes through here, because a slot the delete forgets leaks
-   *  a file nothing on this page can see again (issue #2210). `media.ts` owns
-   *  which slots those are.
-   *
-   *  What is remembered is the files, not the document: a second drop made
-   *  while the first is unwritten is owed too, and a file that arrives and
-   *  leaves again inside that window is named by neither the document that
-   *  window started from nor the one it ends on, so comparing only those two
-   *  missed it (issue #2374). Folding both the document as it is now and
-   *  `next` into the running set catches it either way, and a file some later
-   *  edit names again stays in the set but is then kept, because the delete
-   *  only ever drops what the written document does not name. The document as
-   *  it is now is `latest`, not the `campaign` this render closed over, because
-   *  the mission drawer keeps the handler it was opened with and would never
-   *  collect a file it imported itself (issue #6716).
-   *
-   *  The delete itself is `onWritten`'s, because that is the one place that
-   *  knows a write landed and which document landed. A file the open drawer can
-   *  still revert to waits for `holdMedia` to let it go. An author who gives up
-   *  on a refused write leaves the files on disk, which is the failure worth
-   *  having. */
-  const persistMedia = async (change: (c: Campaign) => Campaign) => {
-    const now = latest.current ?? campaign;
-    const next = change(now);
-    undeleted.current ??= { id: now.id, files: new Set() };
-    for (const file of campaignMediaFiles(now)) {
-      undeleted.current.files.add(file);
-    }
-    for (const file of campaignMediaFiles(next)) {
-      undeleted.current.files.add(file);
-    }
-    await persist(next);
-  };
-
-  /** Keep the files `m` names on disk while its drawer is open, because Revert
-   *  can put them back. `take` puts an import into that drawer. Returns what
-   *  the drawer calls when it closes, which deletes those the campaign on disk
-   *  no longer names. */
-  const holdMedia = (
-    m: CampaignMission,
-    take?: (change: Partial<CampaignMission>, added: CastMember[]) => void,
-  ) => {
-    const hold = {
-      id: campaign.id,
-      files: new Set(missionMedia(m).map((media) => media.file)),
-      missionId: m.id,
-      take,
-    };
-    onOffer.current = hold;
-    return async () => {
-      if (onOffer.current === hold) onOffer.current = null;
-      const writes = saver.current?.settled();
-      await writes;
-      // A newer write deletes what is owed when it lands. After a refused one,
-      // the next that lands does.
-      if (saver.current?.settled() !== writes || writeFailed.current) return;
-      if (onDisk.current) await deleteOwed(onDisk.current);
-    };
-  };
-
   /** Copy the mission at `index` in directly after it.
    *
    *  After the original rather than at the end, because array order is play
    *  order: a variant of mission 3 appended to a ten-mission campaign is a
    *  mission the author now has to walk back up the list, and it reads as
-   *  mission 11 until they do. Nothing is deleted or replaced, so this goes
-   *  through `persist` rather than `persistMedia`. */
+   *  mission 11 until they do. */
   const duplicateMissionAt = (index: number) => {
-    const missions = campaign.missions.slice();
-    const source = missions[index];
+    const source = campaign.missions[index];
     if (!source) return;
-    const copy = duplicateMission(
-      source,
-      missions.map((x) => x.title),
-    );
-    missions.splice(index + 1, 0, copy);
-    void persist({ ...campaign, missions });
+    void changeLatest((c) => {
+      const missions = c.missions.slice();
+      const copy = duplicateMission(
+        source,
+        missions.map((x) => x.title),
+      );
+      const at = missions.findIndex((x) => x.id === source.id);
+      missions.splice(at < 0 ? missions.length : at + 1, 0, copy);
+      return { ...c, missions };
+    });
   };
 
   /**
@@ -711,9 +412,7 @@ export default function CampaignEditPage() {
    * built from the older document on disk.
    */
   const openPreview = async (missionId?: string) => {
-    writeNow();
-    await saver.current?.settled();
-    if (writeFailed.current) return;
+    if (!(await saveCampaign(campaign.id))) return;
     const to = `/campaign/${encodeURIComponent(campaign.id)}`;
     navigate(missionId ? `${to}/${encodeURIComponent(missionId)}` : to);
   };
@@ -721,33 +420,20 @@ export default function CampaignEditPage() {
   /** Open the map editor on a map once the campaign on disk names it. A
    *  refused write stays put for the same reason as in `openPreview`. */
   const openMapEditor = async (mapId: string) => {
-    writeNow();
-    await saver.current?.settled();
-    if (writeFailed.current) return;
+    if (!(await saveCampaign(campaign.id))) return;
     navigate(
       `/map-editor/${encodeURIComponent(mapId)}?campaign=${encodeURIComponent(campaign.id)}`,
     );
   };
 
-  receive.current = async ({ apply, mission }) => {
-    const open = onOffer.current;
-    if (mission && open?.take && open.missionId === mission.id) {
-      open.take(mission.change, mission.added);
-      return;
-    }
-    await persistMedia(apply);
-  };
-
-  /** Apply a change to this campaign as it is now, then persist it. For
-   *  anything that can wait first, such as an import: the page may have closed
-   *  or moved to another campaign by the time it is called. */
-  const changeLatest = (
-    apply: (c: Campaign) => Campaign,
-    mission?: MissionImport,
-  ) => changeCampaign(campaign.id, { apply, mission }, campaign);
+  /** Change this campaign as it is now and write it. Also for what can wait
+   *  first, such as an import: the page may have closed or moved to another
+   *  campaign by the time it is called. */
+  const changeLatest = (change: Change, mission?: MissionImport) =>
+    changeCampaign(campaign.id, change, { base: campaign, mission });
 
   const removeMission = (m: CampaignMission) =>
-    persistMedia((c) => ({
+    changeLatest((c) => ({
       ...c,
       missions: c.missions.filter((x) => x.id !== m.id),
     }));
@@ -772,13 +458,11 @@ export default function CampaignEditPage() {
 
   /** Store one mission, and add `added` to the cast if it is new there.
    *
-   *  Built from the page's latest document, not the `campaign` this render
-   *  closed over. The mission drawer holds the handlers it was opened with, so
-   *  after a caption import has added to the cast, a write built from the
-   *  opened document would take the new members off disk again and leave lines
-   *  naming speakers the cast no longer has (issue #6273). Anything typed on
-   *  the page and not yet written goes out with it, which is also what keeps
-   *  the unsaved marker honest, as `persist` clears it. */
+   *  Built from the newest document, not the `campaign` this render closed over.
+   *  The mission drawer holds the handlers it was opened with, so after a
+   *  caption import has added to the cast, a write built from the opened
+   *  document would take the new members off disk again and leave lines naming
+   *  speakers the cast no longer has (issue #6273). */
   const applyMission = (updated: CampaignMission, added: CastMember[] = []) =>
     changeLatest((c) => withMission(c, updated.id, () => updated, added));
 
@@ -814,7 +498,9 @@ export default function CampaignEditPage() {
           campaign={campaign}
           onSave={(mission) => applyMission(mission)}
           onSaveCast={applyMission}
-          onHold={holdMedia}
+          onHold={(mission, take) =>
+            holdMissionMedia(campaign.id, mission, take)
+          }
           onImport={importIntoMission}
         />
       ),
@@ -857,11 +543,7 @@ export default function CampaignEditPage() {
       ),
     });
 
-  const addBlankMission = () =>
-    void persist({
-      ...campaign,
-      missions: [...campaign.missions, blankMission(t`New mission`)],
-    });
+  const addBlankMission = () => addMission(blankMission(t`New mission`));
 
   return (
     <div className="flex flex-col gap-5 p-4">
@@ -873,7 +555,11 @@ export default function CampaignEditPage() {
           <ArrowLeft className="size-3.5" /> <Trans>Back to campaigns</Trans>
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <SaveStatus state={save} onRetry={() => void persist(campaign)} />
+          <SaveStatus
+            state={view.save}
+            kept
+            onRetry={() => retryCampaign(campaign.id)}
+          />
           {/* A campaign with no missions has no row to click in the play list
               either (issue #2219), so there is no page for a player to open
               and nothing here to show them. The other way a campaign is
@@ -896,7 +582,7 @@ export default function CampaignEditPage() {
         </div>
       </div>
 
-      {error && <ErrorBanner message={error} />}
+      {view.error && <ErrorBanner message={view.error} />}
 
       {/* The top of the page is the campaign, not a form (issue #2193). Both
           boxes used to be bare bordered inputs with nothing saying what either
@@ -926,8 +612,13 @@ export default function CampaignEditPage() {
             aria-label={t`Campaign title`}
             value={campaign.title}
             placeholder={t`Untitled campaign`}
-            onChange={(e) => edit((c) => ({ ...c, title: e.target.value }))}
-            onBlur={persistOnBlur}
+            onChange={(e) =>
+              typeInCampaign(campaign.id, (c) => ({
+                ...c,
+                title: e.target.value,
+              }))
+            }
+            onBlur={() => leaveTextBox(campaign.id)}
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
             }}
@@ -944,9 +635,12 @@ export default function CampaignEditPage() {
             placeholder={t`What this campaign is about. Players read it on the campaign's own page.`}
             className="min-h-16"
             onChange={(e) =>
-              edit((c) => ({ ...c, description: e.target.value }))
+              typeInCampaign(campaign.id, (c) => ({
+                ...c,
+                description: e.target.value,
+              }))
             }
-            onBlur={persistOnBlur}
+            onBlur={() => leaveTextBox(campaign.id)}
           />
         </div>
       </header>
@@ -1025,7 +719,7 @@ export default function CampaignEditPage() {
               showLoop
               showMuted
               onChange={(backgroundPlayback) =>
-                void persist({ ...campaign, backgroundPlayback })
+                void changeLatest((c) => ({ ...c, backgroundPlayback }))
               }
             />
           )}
@@ -1052,8 +746,8 @@ export default function CampaignEditPage() {
             accent={campaign.accent}
             onChange={(accent) =>
               accent === undefined
-                ? void persist({ ...campaign, accent })
-                : persistAfterPause({ ...campaign, accent })
+                ? void changeLatest((c) => ({ ...c, accent }))
+                : changeCampaignSoon(campaign.id, (c) => ({ ...c, accent }))
             }
           />
           <CampaignRequires
@@ -1083,15 +777,15 @@ export default function CampaignEditPage() {
       <CampaignCast
         campaign={campaign}
         gameName={artGame}
-        onType={edit}
-        onBlur={persistOnBlur}
-        onPause={persistAfterPause}
+        onType={(change) => typeInCampaign(campaign.id, change)}
+        onBlur={() => leaveTextBox(campaign.id)}
+        onPause={(change) => changeCampaignSoon(campaign.id, change)}
         onPersist={changeLatest}
       />
 
       <CampaignBriefings
         campaign={campaign}
-        onChange={(next) => void persist(next)}
+        onChange={(change) => void changeLatest(change)}
       />
 
       <CampaignUnits campaign={campaign} onChange={changeLatest} />

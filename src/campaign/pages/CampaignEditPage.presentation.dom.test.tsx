@@ -93,6 +93,7 @@ vi.mock("./components/CampaignMapSection", () => ({
   CampaignMapSection: () => null,
 }));
 
+import { resetCampaignDocuments } from "../campaignDocuments";
 import type { LoadedCampaign } from "../campaigns";
 import type { Campaign } from "../model";
 import CampaignEditPage from "./CampaignEditPage";
@@ -159,6 +160,7 @@ const coverField = () =>
   within(screen.getByText("Cover").parentElement as HTMLElement);
 
 beforeEach(() => {
+  resetCampaignDocuments();
   campaignSave.mockClear();
   campaignMediaDelete.mockClear();
   campaignImageImport.mockClear();
