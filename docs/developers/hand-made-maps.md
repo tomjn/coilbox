@@ -585,7 +585,7 @@ Set `weather` to the name of a planet and coilbox draws that planet's weather ov
 Coilbox cannot tell land from sea on a map you make, so three values look different from the same planet on a generated map.
 
 - `desert` sand also blows over the sea in your picture. On a generated map it stays on land.
-- `volcanic` has no embers. On a generated map they rise from the lava near the shore.
+- `volcanic` has no embers and no heat haze. On a generated map the embers rise from the lava near the shore, and the air wavers over all of it.
 - `acid` mist goes by height. On a generated map it lies on the sea, near the shore. If your map has sea, make it black in the heightmap so that the mist gathers there.
 
 Cloud shadows show at every zoom. Snow, ash, sand and dust show when the player zooms in, and fade away as they zoom out so that they do not hide the map. Mist fades away only near the furthest zoom. A player sees no weather with Performance mode on, Ambient effects off or Reduce motion on.
