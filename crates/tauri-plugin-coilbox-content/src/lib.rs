@@ -29,6 +29,8 @@ mod model;
 mod path_validity;
 mod paths;
 mod player_widgets;
+#[cfg(all(test, unix))]
+mod point_overlays;
 mod rapid_pool;
 mod savegame;
 mod scan;
