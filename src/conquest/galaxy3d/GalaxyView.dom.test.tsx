@@ -19,7 +19,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setViewsHeld } from "../../lib/viewHold";
 import type { GalaxyDoc } from "../model";
-import type { GalaxyCapture } from "./GalaxyView";
+import type { GalaxyCapture, GalaxyDisplay } from "./GalaxyView";
+import type { ParticleEmitter, ParticleLayer } from "./particleLayer";
 import type { PlacedModelSources } from "./placedModelLoaders";
 import type { TerrainSurface } from "./terrain";
 
@@ -49,6 +50,8 @@ const h = vi.hoisted(() => ({
   ringMats: [] as MeshBasicMaterial[],
   /** Sets the pixels a read back returns. */
   fill: undefined as ((rgba: Uint8Array) => void) | undefined,
+  /** The particle layers built. */
+  particles: [] as ParticleLayer[],
   sizes: 0,
   labelRenders: 0,
   /** Sees the scene at each draw, with the render target it goes into. */
@@ -154,6 +157,19 @@ vi.mock("./selection", async (orig) => {
     },
   };
 });
+vi.mock("./particleLayer", async (orig) => {
+  const actual = await orig<typeof import("./particleLayer")>();
+  return {
+    ...actual,
+    buildParticleLayer: (
+      ...args: Parameters<typeof actual.buildParticleLayer>
+    ) => {
+      const layer = actual.buildParticleLayer(...args);
+      h.particles.push(layer);
+      return layer;
+    },
+  };
+});
 vi.mock("./capture", async (orig) => ({
   ...(await orig<typeof import("./capture")>()),
   encodePicture: vi.fn(
@@ -197,6 +213,7 @@ beforeEach(() => {
   h.compiling = undefined;
   h.selectedRef = undefined;
   h.fill = undefined;
+  h.particles.length = 0;
   h.sizes = 0;
   h.labelRenders = 0;
   h.onRender = undefined;
@@ -576,6 +593,91 @@ describe("GalaxyView baking the ground", () => {
     }
     for (let i = 0; i < 10 && queued.length > 0; i++) queued.shift()?.();
     expect(prepare).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("GalaxyView with particles over a land map", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Opens the map, and answers how to draw up to `most` more frames. */
+  async function open(
+    display: Partial<GalaxyDisplay> = {},
+    doc: Partial<GalaxyDoc> = {},
+  ) {
+    h.terrainBuilds.mockReturnValue({ prepare: () => false });
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push(cb);
+      return queued.length;
+    });
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => (clock += 100));
+    render(
+      <GalaxyView
+        galaxy={{ ...galaxy, models: undefined, ...doc }}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={terrainPixels}
+        display={{
+          reduceMotion: false,
+          effects: true,
+          performanceMode: false,
+          ...display,
+        }}
+      />,
+    );
+    await act(async () => {});
+    /** How many of the next `most` frames drew. */
+    return (most: number) => {
+      const before = h.draws.length;
+      act(() => {
+        for (let i = 0; i < most && queued.length > 0; i++) queued.shift()?.();
+      });
+      return h.draws.length - before;
+    };
+  }
+
+  const smoke: ParticleEmitter = {
+    kind: "point",
+    pos: [20, 20],
+    sprite: "puff",
+    blend: "alpha",
+    count: 4,
+    life: 4,
+    rise: 6,
+    drift: 3,
+    spread: 1,
+    size: [1, 3],
+    color: ["#444444", "#888888"],
+    opacity: 0.5,
+  };
+
+  it("builds the layer, and stops drawing while it has no emitters", async () => {
+    const draw = await open();
+    expect(h.particles).toHaveLength(1);
+    expect(draw(200)).toBeLessThan(200);
+    expect(draw(200)).toBe(0);
+  });
+
+  it("keeps drawing while there is an emitter", async () => {
+    const draw = await open();
+    h.particles[0].setEmitters([smoke]);
+    expect(draw(200)).toBe(200);
+  });
+
+  it.each([
+    ["with effects off", { effects: false }],
+    ["with reduce motion on", { reduceMotion: true }],
+    ["in performance mode", { performanceMode: true }],
+  ])("builds no layer %s", async (_, display) => {
+    await open(display);
+    expect(h.terrainBuilds).toHaveBeenCalledTimes(1);
+    expect(h.particles).toHaveLength(0);
+  });
+
+  it("builds no layer on a Galaxy map", async () => {
+    await open({}, { terrain: undefined });
+    expect(h.particles).toHaveLength(0);
   });
 });
 

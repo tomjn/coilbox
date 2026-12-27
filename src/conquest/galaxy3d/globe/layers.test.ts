@@ -10,6 +10,7 @@ import { buildEndMarkerLayer } from "../endMarkerLayer";
 import { buildFerryLayer } from "../ferryLayer";
 import { buildHomeRing } from "../homeRing";
 import type { WorldPos } from "../layout";
+import { buildParticleLayer } from "../particleLayer";
 import { buildPlayLayer } from "../playLayer";
 import { buildProvinceLayer } from "../provinceLayer";
 import type { Ring } from "../provinces";
@@ -248,6 +249,9 @@ const layers: Record<string, (scene: THREE.Scene, radius: Radius) => void> = {
         expect(radiusOf(material)).toBeDefined();
       }
     }
+  },
+  particles: (scene, radius) => {
+    buildParticleLayer(scene, [], surface, [1, 0], { value: 0 }, radius);
   },
   "win burst": (scene, radius) => {
     createWinBurst(scene, [], positions, { current: null }, false, radius);

@@ -32,7 +32,12 @@ export interface FrameActivity {
   combatFlashes: boolean;
   /** A run's travelling chevrons are showing the way to its choices. */
   routeChevrons: boolean;
-  /** Effects are on. The selection pulse and the flashes only run with them. */
+  /** The particle layer has something to draw. See particleLayer.ts. */
+  ambient: boolean;
+  /**
+   * Effects are on. The selection pulse, the flashes, the chevrons and the
+   * particles only run with them.
+   */
   effects: boolean;
   /**
    * The frame was drawn below full resolution, so one more is drawn sharp
@@ -45,7 +50,10 @@ export interface FrameActivity {
 export function needsAnotherFrame(a: FrameActivity): boolean {
   if (a.alwaysMoving || a.intro || a.focusEase || a.headingEase) return true;
   if (a.cameraMoved || a.burst || a.reducedResolution) return true;
-  return a.effects && (a.selectionPulse || a.combatFlashes || a.routeChevrons);
+  return (
+    a.effects &&
+    (a.selectionPulse || a.combatFlashes || a.routeChevrons || a.ambient)
+  );
 }
 
 export interface FrameScheduler {

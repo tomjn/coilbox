@@ -70,6 +70,7 @@ import { layoutLevelledMap } from "./levelledMap";
 import { MapLoading, useMapLoadingFade } from "./MapLoading";
 import { type PlacementSurface, spaceSurface } from "./modelPlacement";
 import { createOwners } from "./owners";
+import { buildParticleLayer, mapWind } from "./particleLayer";
 import { pickLocation } from "./picking";
 import {
   type PlacedModelSources,
@@ -1474,6 +1475,19 @@ export function GalaxyView({
           )
         : undefined;
 
+    // Fire, smoke and weather over a terrain map. See particleLayer.ts.
+    const particles =
+      surface && effects && !reduceMotion && !performanceMode
+        ? buildParticleLayer(
+            scene,
+            disposables,
+            surface,
+            mapWind(galaxy.id),
+            uTime,
+            globe.radius,
+          )
+        : undefined;
+
     /* ------------------------ renderer + camera ---------------------------- */
 
     const antialias = !performanceMode;
@@ -1744,6 +1758,7 @@ export function GalaxyView({
       }
       globe.eye.value.copy(from.position);
       landSky?.position.copy(drawing.position);
+      particles?.sortFor(drawing.position);
     };
     const render = () => {
       if (!renderer || !labelRenderer) return;
@@ -2589,6 +2604,7 @@ export function GalaxyView({
           combatFlashes: visibility.isFlashing(),
           routeChevrons:
             flowEnabled && chevrons.some((chev) => chev.mesh.visible),
+          ambient: !!particles && particles.count > 0,
           effects,
           reducedResolution: resolution.reduced(),
         });

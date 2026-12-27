@@ -199,6 +199,61 @@ function fbm(x: number, y: number, seed: number): number {
 }
 
 /**
+ * The shapes a map's particles are drawn with, and the cell of
+ * {@link particleAtlas} each is in. `soft` is a round glow, for flame, sparks
+ * and snow. `puff` is a lumpy cloud, for smoke.
+ */
+export const PARTICLE_SPRITES = { soft: 0, puff: 1 } as const;
+
+/** How many cells {@link particleAtlas} has, side by side. */
+export const PARTICLE_CELLS = Object.keys(PARTICLE_SPRITES).length;
+
+/**
+ * Every particle shape on one texture, in square cells `cell` pixels across.
+ * White to grey, for the particle's own colour to tint. Each fades to nothing
+ * before its cell's edge, so no quad's edge shows and no cell bleeds into the
+ * next.
+ */
+export function particleAtlas(cell: number): THREE.Texture {
+  const width = cell * PARTICLE_CELLS;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = cell;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const img = ctx.createImageData(width, cell);
+    const half = cell / 2;
+    for (let y = 0; y < cell; y++) {
+      for (let x = 0; x < cell; x++) {
+        const nx = (x + 0.5 - half) / half;
+        const ny = (y + 0.5 - half) / half;
+        const inside = Math.max(0, 1 - Math.hypot(nx, ny));
+        const put = (sprite: number, grey: number, alpha: number) => {
+          const o = (y * width + sprite * cell + x) * 4;
+          img.data.fill(Math.round(grey * 255), o, o + 3);
+          img.data[o + 3] = Math.round(Math.min(1, alpha) * 255);
+        };
+        put(PARTICLE_SPRITES.soft, 1, inside * inside * (3 - 2 * inside));
+        const lumps = fbm(nx * 2.4 + 9, ny * 2.4 + 9, 11);
+        const edge = Math.min(1, inside / 0.7);
+        put(
+          PARTICLE_SPRITES.puff,
+          0.7 + 0.3 * lumps,
+          edge * edge * (3 - 2 * edge) * (0.3 + 1.1 * lumps),
+        );
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  // No mipmaps, for the reason given in `radialTexture`.
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  return tex;
+}
+
+/**
  * A lit asteroid for voidwater nodes: one hero rock with a scatter of debris.
  * Each rock is a shaded sphere (real surface normal → Lambert), so it reads as
  * a solid lit body, not a soft blob. Rocks composite front-most (nearest wins)

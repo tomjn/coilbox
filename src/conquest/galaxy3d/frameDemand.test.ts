@@ -15,6 +15,7 @@ const still: FrameActivity = {
   selectionPulse: false,
   combatFlashes: false,
   routeChevrons: false,
+  ambient: false,
   effects: true,
   reducedResolution: false,
 };
@@ -34,16 +35,18 @@ describe("needsAnotherFrame", () => {
     "selectionPulse",
     "combatFlashes",
     "routeChevrons",
+    "ambient",
     "reducedResolution",
   ] as const)("keeps drawing while %s", (key) => {
     expect(needsAnotherFrame({ ...still, [key]: true })).toBe(true);
   });
 
-  it("lets the pulse and the flashes rest with effects off", () => {
+  it("lets the pulse, the flashes and the particles rest with effects off", () => {
     const off = { ...still, effects: false };
     expect(needsAnotherFrame({ ...off, selectionPulse: true })).toBe(false);
     expect(needsAnotherFrame({ ...off, combatFlashes: true })).toBe(false);
     expect(needsAnotherFrame({ ...off, routeChevrons: true })).toBe(false);
+    expect(needsAnotherFrame({ ...off, ambient: true })).toBe(false);
   });
 
   it("keeps the camera, bursts and Galaxy maps moving with effects off", () => {
