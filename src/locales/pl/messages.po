@@ -13852,7 +13852,7 @@ msgstr "Dowolne strony"
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Any size"
-msgstr "Każdy rozmiar"
+msgstr "Wszystkie"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
