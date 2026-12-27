@@ -196,7 +196,7 @@ import { useImageMetalGrid } from "../metalGrid";
 import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
-import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
+import { mirrorDoc, mirrorStartRows, rowPoint } from "../mirrorPlaced";
 import { useNoFog } from "../noFog";
 import { outputFolderProblems } from "../outputFolder";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
@@ -277,6 +277,7 @@ import {
   MinimapField,
   MipTextureOptions,
   SourceMapsOptions,
+  useImageFilters,
 } from "./components/AdvancedOptions";
 import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
@@ -373,6 +374,12 @@ import { WorldSelect } from "./components/WorldSelect";
 interface KeptFileSetters<T> {
   setFile: (file: T | null) => void;
   setError: (error: string | null) => void;
+}
+
+/** Why one action in the Output drawer failed. */
+function DrawerError({ message }: { message: string | null | undefined }) {
+  if (!message) return null;
+  return <p className="mt-2 break-words text-sm text-destructive">{message}</p>;
 }
 
 /** How many type names the Features chip's tooltip lists before it counts the
@@ -474,12 +481,7 @@ function numOr(s: string, fallback: number): number {
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
   const { t } = useLingui();
-  const TEXTURE_FILTERS = [
-    {
-      name: t`Images`,
-      extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
-    },
-  ];
+  const TEXTURE_FILTERS = useImageFilters();
   const [cfg, setCfg] = useMapconvConfig();
   const [draft, setDraft] = useCompileDraft();
   const { projects, upsertProject } = useMapProjects();
@@ -1892,8 +1894,6 @@ export default function CompilePage() {
     void pickTexture(`${dir}${sep}texture.png`, true);
     if (st?.openProject) openMapinfo(dir);
     else void loadMapinfo(dir);
-    // run once on mount for the incoming navigation state
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const showPreview = maintexture !== "";
@@ -2130,10 +2130,10 @@ export default function CompilePage() {
   }, [docFolder, featureWay]);
   const writesBoxes =
     mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
-  // Switching the start box file off takes coilbox's away at once, as choosing
-  // another way for the features does.
   const writesOptions =
     mapDoc.ready && docFolder !== "" && mapDoc.doc.mapOptions !== undefined;
+  // Switching the start box file off takes coilbox's away at once, as choosing
+  // another way for the features does.
   const lastBoxes = useRef({ folder: docFolder, on: writesBoxes });
   // biome-ignore lint/correctness/useExhaustiveDependencies: the switch is the trigger
   useEffect(() => {
@@ -2250,16 +2250,7 @@ export default function CompilePage() {
     null,
   );
   const startRows = mapinfo.startRows;
-  const starts = useMemo(
-    () =>
-      (startRows ?? []).map((row) => {
-        if (row.x.trim() === "" || row.z.trim() === "") return null;
-        const x = Number(row.x);
-        const z = Number(row.z);
-        return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null;
-      }),
-    [startRows],
-  );
+  const starts = useMemo(() => (startRows ?? []).map(rowPoint), [startRows]);
   useStartPositionDrag({
     handle: sceneHandle,
     starts,
@@ -3109,7 +3100,6 @@ export default function CompilePage() {
     [starts],
   );
 
-  // Placing, moving, selecting and removing features under the Features tool.
   const measureTool = useMeasureTool({
     handle: sceneHandle,
     active: tool.id === "measure",
@@ -3137,6 +3127,7 @@ export default function CompilePage() {
       history.push({ undo: () => place(from), redo: () => place(to) });
     },
   });
+  // Placing, moving, selecting and removing features under the Features tool.
   const featureTool = useFeatureToolState({
     active: tool.id === "features" && mapDoc.ready,
     handle: sceneHandle,
@@ -4294,12 +4285,7 @@ export default function CompilePage() {
                         game={gameChoice}
                         smfPath={result.smfPath}
                         outDir={result.outDir}
-                        starts={(mapinfo.startRows ?? [])
-                          .filter((p) => p.x.trim() !== "" && p.z.trim() !== "")
-                          .map((p) => ({ x: Number(p.x), z: Number(p.z) }))
-                          .filter(
-                            (p) => Number.isFinite(p.x) && Number.isFinite(p.z),
-                          )}
+                        starts={placedStarts}
                       />
                     ) : advanced.heightmap.trim() ? (
                       <PlayabilityPanel
@@ -4600,16 +4586,8 @@ export default function CompilePage() {
                           )}
                         </p>
                       )}
-                      {packError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {packError}
-                        </p>
-                      )}
-                      {installError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {installError}
-                        </p>
-                      )}
+                      <DrawerError message={packError} />
+                      <DrawerError message={installError} />
                       {mapinfoResult && (
                         <p className="mt-2 break-all text-sm">
                           {mapinfoResult.created ? (
@@ -4693,26 +4671,12 @@ export default function CompilePage() {
                           <Trans>Wrote the map options</Trans>
                         </p>
                       )}
-                      {(optionsError ?? optionsFile?.kept) && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {optionsError ?? optionsFile?.kept}
-                        </p>
-                      )}
-                      {splatError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {splatError}
-                        </p>
-                      )}
-                      {skyError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {skyError}
-                        </p>
-                      )}
-                      {mapinfoError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {mapinfoError}
-                        </p>
-                      )}
+                      <DrawerError
+                        message={optionsError ?? optionsFile?.kept}
+                      />
+                      <DrawerError message={splatError} />
+                      <DrawerError message={skyError} />
+                      <DrawerError message={mapinfoError} />
                     </div>
                   )}
                   {/* A file can fail to go without any compile. */}

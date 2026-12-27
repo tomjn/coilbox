@@ -390,7 +390,8 @@ export function mirrorDoc(
 
 type StartRow = { x: string; z: string };
 
-const rowPoint = (row: StartRow): MapPoint | null => {
+/** Where a start position row puts its team, or null for a row not filled in. */
+export const rowPoint = (row: StartRow): MapPoint | null => {
   if (row.x.trim() === "" || row.z.trim() === "") return null;
   const p = { x: Number(row.x), z: Number(row.z) };
   return Number.isFinite(p.x) && Number.isFinite(p.z) ? p : null;

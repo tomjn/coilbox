@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { GEO_VENT } from "../../featureEdits";
 import { CHANNELS, type Channel } from "../../scatterImage";
+import { useImageFilters } from "./AdvancedOptions";
 import { useFeatureTool } from "./featureToolContext";
 import { PathField } from "./PathField";
 import { GroundRuleFields, TypeList } from "./ScatterFields";
@@ -21,6 +22,7 @@ export function ImageScatterFields({
   units: ComponentProps<typeof TypeList>["units"];
 }) {
   const { t } = useLingui();
+  const imageFilters = useImageFilters();
   const { image, types, typesLoading, source } = useFeatureTool();
   const names: Record<Channel, string> = {
     red: t`Red`,
@@ -37,12 +39,7 @@ export function ImageScatterFields({
         value={image.path}
         onChange={image.setPath}
         preview
-        filters={[
-          {
-            name: t`Images`,
-            extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
-          },
-        ]}
+        filters={imageFilters}
       />
       {image.error && (
         <p role="alert" className="text-sm text-destructive">

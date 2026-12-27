@@ -30981,12 +30981,9 @@ msgstr "Image depuis les fichiers du jeu"
 msgid "Image or video"
 msgstr "Image ou vidéo"
 
-#: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
-#: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
-#: src/mapconv/pages/components/ImageScatterFields.tsx
 #: src/mapconv/pages/components/ImportFeaturesFields.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
