@@ -26,6 +26,14 @@ async function fetchText(name) {
   return res.text();
 }
 
+/**
+ * The text of a C++ string literal, given what is between its quotes. JSON has
+ * the same escapes for a backslash and a quote, and throws on one it lacks.
+ */
+function literalText(literal) {
+  return JSON.parse(`"${literal}"`);
+}
+
 /** The `{ "key", "action" }` rows of defaultBindings[], commented rows skipped. */
 function parseDefaults(src) {
   const start = src.indexOf("defaultBindings[] = {");
@@ -39,7 +47,7 @@ function parseDefaults(src) {
     const m = /^\{\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\}/.exec(
       clean,
     );
-    if (m) out.push({ keys: m[1], action: m[2] });
+    if (m) out.push({ keys: literalText(m[1]), action: literalText(m[2]) });
   }
   if (out.length < 100) {
     throw new Error(`only ${out.length} default bindings, the parse is wrong`);
@@ -55,7 +63,7 @@ function parseDefaults(src) {
 function parseKeyNames(src) {
   const names = new Set();
   for (const m of src.matchAll(/AddPair\("((?:[^"\\]|\\.)*)"/g)) {
-    if (m[1] && m[1] !== "f") names.add(m[1]);
+    if (m[1] && m[1] !== "f") names.add(literalText(m[1]));
   }
   for (let i = 1; i <= 12; i++) names.add(`f${i}`);
   for (let c = 0x20; c <= 0x7e; c++) names.add(String.fromCharCode(c));
