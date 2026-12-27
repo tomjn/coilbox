@@ -45,7 +45,8 @@ export function useCommitDraft<T extends HTMLElement>({
   };
   const input = {
     value: draft,
-    onChange: (e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value),
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setDraft(e.target.value),
     onBlur: commit,
     onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "Enter") {

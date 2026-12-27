@@ -1,11 +1,13 @@
 /**
- * What is sent to write the point overlays into the map, and what is said about
- * those that were not written (issue #7239).
+ * What is sent to write the point overlays into the map, what is said about those
+ * that were not written (issue #7239), and the rules on the files that are in the
+ * map's folder (issue #7240). The engine and most disks ignore case, so keys are
+ * compared in small letters.
  */
 
 import { t } from "@lingui/core/macro";
 
-import type { OverlayToWrite, SkippedOverlay } from "./bindings";
+import type { OverlayFile, OverlayToWrite, SkippedOverlay } from "./bindings";
 import type { PointOverlay } from "./mapDoc";
 import { LONGEST_KEY } from "./overlayEdits";
 
@@ -43,3 +45,30 @@ function whyText({ key, why }: SkippedOverlay): string {
 /** Why some overlays were not written, or null when all were. */
 export const skippedText = (skipped: readonly SkippedOverlay[]) =>
   skipped.length === 0 ? null : skipped.map(whyText).join(" ");
+
+const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+/**
+ * The file that stops an overlay from taking `key`, because the next write could
+ * replace it. A file is this project's to replace when coilbox wrote it and the
+ * key is one of `removed`.
+ */
+export function fileTaking(
+  key: string,
+  files: readonly OverlayFile[],
+  removed: readonly string[],
+): OverlayFile | undefined {
+  return files.find(
+    (file) =>
+      same(file.key, key) &&
+      !(file.own && removed.some((old) => same(old, key))),
+  );
+}
+
+/** The file of the author's where the overlay with `key` would be written. */
+export function authorsFile(
+  key: string,
+  files: readonly OverlayFile[],
+): OverlayFile | undefined {
+  return files.find((file) => !file.own && same(file.key, key));
+}

@@ -1600,6 +1600,13 @@ msgid "{0} uses its own widgets, not the ones for all games."
 msgstr "{0} uses its own widgets, not the ones for all games."
 
 #. placeholder {0}: i + 1
+#. placeholder {1}: round(one.x)
+#. placeholder {2}: round(one.z)
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "{0}. X {1}, Z {2}"
+msgstr "{0}. X {1}, Z {2}"
+
+#. placeholder {0}: i + 1
 #. placeholder {1}: round(s.x)
 #. placeholder {2}: round(s.z)
 #. placeholder {3}: round(s.metal)
@@ -2813,6 +2820,10 @@ msgstr "{file} ({size}) will be public. Anyone can download it from the hub's mi
 #: src/downloads/failureReason.ts
 msgid "{file} from {who} did not match its checksum"
 msgstr "{file} from {who} did not match its checksum"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map was not written by coilbox, so this overlay is not written."
+msgstr "{file} in this map was not written by coilbox, so this overlay is not written."
 
 #: src/content/caches.ts
 msgid "{fileCount, plural, one {Can clear # file ({size}).} other {Can clear # files ({size}).}}"
@@ -9775,6 +9786,7 @@ msgstr "Adaptive"
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -10068,6 +10080,10 @@ msgstr "Add objective"
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Add option"
 msgstr "Add option"
+
+#: src/mapconv/pages/components/OverlayList.tsx
+msgid "Add overlay"
+msgstr "Add overlay"
 
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -11110,6 +11126,7 @@ msgstr "and remix it again to get one that plays on {gameType}."
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 msgid "Angle"
 msgstr "Angle"
 
@@ -11198,6 +11215,10 @@ msgstr "Another link is still open. Answer or close it, then open this link agai
 #: src/mapconv/pages/components/MapOptionsSection.tsx
 msgid "Another option has this key."
 msgstr "Another option has this key."
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Another overlay has this key."
+msgstr "Another overlay has this key."
 
 #: src/play/botName.ts
 msgid "Another player already has this name."
@@ -13957,6 +13978,7 @@ msgstr "Can't damage its own unit"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -15100,6 +15122,7 @@ msgstr "Clear record"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr "Clear selection"
@@ -15167,6 +15190,10 @@ msgstr "Click the ground to add points."
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
 msgstr "Click the ground to place a metal spot. Drag a spot to move it."
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place a point. Drag a point to move it."
+msgstr "Click the ground to place a point. Drag a point to move it."
 
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
@@ -16263,6 +16290,7 @@ msgstr "Colossal"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Colour"
 msgstr "Colour"
@@ -18738,6 +18766,10 @@ msgstr "Delete matching"
 msgid "Delete model?"
 msgstr "Delete model?"
 
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "Delete overlay"
+msgstr "Delete overlay"
+
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 msgid "Delete playthrough"
 msgstr "Delete playthrough"
@@ -19001,6 +19033,7 @@ msgstr "Describe it instead"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
@@ -26620,6 +26653,7 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "Kept, because they were changed after the last export:"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 msgid "Key"
 msgstr "Key"
 
@@ -30160,6 +30194,7 @@ msgstr "mysql program"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -30881,6 +30916,10 @@ msgstr "Next"
 #: src/scenario/pages/components/MissionLuaView.tsx
 msgid "Next match"
 msgstr "Next match"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Next value"
+msgstr "Next value"
 
 #: src/runlite/pages/RunPage.tsx
 msgid "Next:"
@@ -35149,6 +35188,10 @@ msgstr "Overlap check"
 msgid "overlapping another building, in red"
 msgstr "overlapping another building, in red"
 
+#: src/mapconv/pages/components/OverlayList.tsx
+msgid "Overlays"
+msgstr "Overlays"
+
 #: src/content/unitFieldNotes.ts
 msgid "Overrides the map's gravity for ballistic weapons and missiles; missiles are only affected once flightTime runs out. 0 disables the override and uses map gravity."
 msgstr "Overrides the map's gravity for ballistic weapons and missiles; missiles are only affected once flightTime runs out. 0 disables the override and uses map gravity."
@@ -36505,9 +36548,20 @@ msgstr "Playtime"
 msgid "PNG image"
 msgstr "PNG image"
 
+#. placeholder {0}: point + 1
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Point {0}"
+msgstr "Point {0}"
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
 msgstr "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "Points"
+msgstr "Points"
 
 #: src/lego/animPresets.ts
 msgid "Points at whatever the unit is building, which no fixed pose can hold."
@@ -37883,6 +37937,10 @@ msgstr "Reading the map."
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "Reading the map…"
 msgstr "Reading the map…"
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Reading the map's folder…"
+msgstr "Reading the map's folder…"
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Reading the map's trees and rocks…"
@@ -49905,6 +49963,10 @@ msgstr "This map ({0})"
 msgid "This map already has a feature of that name."
 msgstr "This map already has a feature of that name."
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "This map already has an overlay file called {file}."
+msgstr "This map already has an overlay file called {file}."
+
 #: src/mapconv/pages/components/PublishButton.tsx
 msgid "This map belongs to another account on the hub, so its name must change."
 msgstr "This map belongs to another account on the hub, so its name must change."
@@ -50253,6 +50315,10 @@ msgstr "This project has no edits, so there is nothing to pack for a lobby."
 #: src/workshop/pages/components/InPlaceWrite.tsx
 msgid "This project has no field changes, copies or equipped weapons to write."
 msgstr "This project has no field changes, copies or equipped weapons to write."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "This project has no points."
+msgstr "This project has no points."
 
 #: src/workshop/pages/components/PackagePanel.tsx
 msgid "This project has not been packaged before. Coilbox bumps this number itself on every export after this one, so a re-download never lands on the same version as a different build."
@@ -53035,6 +53101,10 @@ msgstr "Use saved table"
 msgid "Use shared"
 msgstr "Use shared"
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
+msgstr "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
+
 #: src/lego/pages/components/FitPlanDrawer.tsx
 msgid "Use suggestions"
 msgstr "Use suggestions"
@@ -53186,6 +53256,8 @@ msgstr "valid JSON but does not match the scenario schema"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointToolPanel.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 msgid "Value"
 msgstr "Value"
@@ -53209,6 +53281,10 @@ msgstr "Value killed"
 #: src/content/pages/components/ReplayUnitStats.tsx
 msgid "Value lost"
 msgstr "Value lost"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Value name"
+msgstr "Value name"
 
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "Value of living units by kind"
@@ -54789,6 +54865,10 @@ msgstr "Windowed width"
 #: src/multiplayer/battles/WindowsFirewall.tsx
 msgid "Windows asks whether to allow a program the first time it opens a port. The engine asks while your game is starting, which is the worst moment to be answering questions. Answer for all of them now instead."
 msgstr "Windows asks whether to allow a program the first time it opens a port. The engine asks while your game is starting, which is the worst moment to be answering questions. Answer for all of them now instead."
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Windows does not allow this name for a file."
+msgstr "Windows does not allow this name for a file."
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 msgid "Windows Firewall"

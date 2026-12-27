@@ -1,0 +1,116 @@
+// @vitest-environment happy-dom
+import * as THREE from "three";
+import { describe, expect, it, vi } from "vitest";
+
+import type { MapScene3D } from "@/lib/mapScene";
+import type { PointOverlay } from "../../mapDoc";
+import { createPointLayer } from "./pointLayer";
+
+const overlay = (key: string, color: string, value?: number): PointOverlay => ({
+  key,
+  color,
+  kinds: [],
+  points: [
+    { x: 100, z: 100, rot: 0, ...(value !== undefined && { value }) },
+    { x: 500, z: 500, rot: 0 },
+  ],
+});
+
+function layer() {
+  const handle = {
+    scene: new THREE.Scene(),
+    renderer: { getSize: (v: THREE.Vector2) => v.set(100, 100) },
+    scale: 0.01,
+    render: vi.fn(),
+  } as unknown as MapScene3D;
+  const made = createPointLayer({
+    handle,
+    worldWidth: 1024,
+    worldHeight: 1024,
+    groundAt: () => 0,
+  });
+  const meshes = () => {
+    const found: THREE.Mesh[] = [];
+    handle.scene.traverse((one) => {
+      if (one instanceof THREE.Mesh && one.geometry.attributes.color)
+        found.push(one);
+    });
+    return found;
+  };
+  const labels = () => {
+    const found: THREE.Object3D[] = [];
+    handle.scene.traverse((one) => {
+      if (one.name === "point-value") found.push(one);
+    });
+    return found;
+  };
+  return { handle, made, meshes, labels };
+}
+
+/** The colour of a disc, past the dark rim under it. */
+function colourOf(mesh: THREE.Mesh) {
+  const all = mesh.geometry.attributes.color;
+  const last = all.count - 1;
+  return new THREE.Color(
+    all.getX(last),
+    all.getY(last),
+    all.getZ(last),
+  ).getHexString();
+}
+
+const TWO = [overlay("oil", "#ff0000", 150), overlay("gas", "#0000ff", 7)];
+
+describe("the points layer", () => {
+  it("draws every overlay in its own colour", () => {
+    const { made, meshes } = layer();
+    made.draw(TWO, 1);
+    expect(meshes().map(colourOf)).toEqual([
+      "ff0000",
+      "ff0000",
+      "0000ff",
+      "0000ff",
+    ]);
+  });
+
+  it("hands out the discs of the active overlay only, in order", () => {
+    const { made, meshes } = layer();
+    made.draw(TWO, 1);
+    expect(made.discs()).toEqual(meshes().slice(2));
+    made.draw(TWO, 0);
+    expect(made.discs()).toEqual(meshes().slice(0, 2));
+    made.draw(TWO);
+    expect(made.discs()).toEqual([]);
+  });
+
+  it("labels the selected point alone, in its marker", () => {
+    const { made, labels } = layer();
+    made.draw(TWO, 0, 0);
+    expect(labels().map((one) => one.userData.text)).toEqual(["150"]);
+    expect(labels()[0].parent).toBe(made.discs()[0].parent);
+  });
+
+  it("has no label for a point with no value, or with none selected", () => {
+    const { made, labels } = layer();
+    made.draw(TWO, 0, 1);
+    expect(labels()).toEqual([]);
+    made.draw(TWO, 0, null);
+    expect(labels()).toEqual([]);
+  });
+
+  it("frees everything it made", () => {
+    const { handle, made, meshes, labels } = layer();
+    made.draw(TWO, 0, 0, [1]);
+    const label = labels()[0] as THREE.Sprite;
+    const parts = new Set<THREE.EventDispatcher<{ dispose: object }>>([
+      label.material,
+      label.material.map as THREE.Texture,
+      ...meshes().map((mesh) => mesh.geometry),
+    ]);
+    const freed = new Set<object>();
+    for (const one of parts)
+      one.addEventListener("dispose", () => freed.add(one));
+    made.dispose();
+    expect(freed).toEqual(parts);
+    expect(handle.scene.children).toEqual([]);
+  });
+});

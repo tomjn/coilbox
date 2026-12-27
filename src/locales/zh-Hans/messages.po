@@ -1081,6 +1081,7 @@ msgstr "{0, plural, other {# 个孤立 blob}}"
 
 #. placeholder {0}: lost.overlayPoints
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# overlay point} other {# overlay points}}"
 msgstr "{0, plural, other {# 个叠加层点}}"
 
@@ -1928,6 +1929,13 @@ msgstr "{0} 的单位"
 #, fuzzy
 msgid "{0} uses its own widgets, not the ones for all games."
 msgstr "{0} 使用自己的小部件，而不是适用于所有游戏的小部件。"
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: round(one.x)
+#. placeholder {2}: round(one.z)
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "{0}. X {1}, Z {2}"
+msgstr ""
 
 #. placeholder {0}: i + 1
 #. placeholder {1}: round(s.x)
@@ -3438,6 +3446,10 @@ msgstr "{file}（{size}）将公开。任何人都可以从中心的镜像下载
 #, fuzzy
 msgid "{file} from {who} did not match its checksum"
 msgstr "来自 {who} 的 {file} 与其校验和不匹配"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map was not written by coilbox, so this overlay is not written."
+msgstr ""
 
 #: src/content/caches.ts
 #, fuzzy
@@ -5144,6 +5156,7 @@ msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no prov
 msgstr "{MANIFEST_FILE}：{where} 必须为空或省略。星图没有省份，因此请在 locations 中列出其恒星。"
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be one of: {allowed}."
 msgstr "{MANIFEST_FILE}：{where} 必须是以下之一：{allowed}。"
 
@@ -12110,6 +12123,7 @@ msgstr "自适应"
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -12475,6 +12489,10 @@ msgstr "添加目标"
 #, fuzzy
 msgid "Add option"
 msgstr "添加选项"
+
+#: src/mapconv/pages/components/OverlayList.tsx
+msgid "Add overlay"
+msgstr ""
 
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -13763,6 +13781,7 @@ msgstr "然后重新改编，即可得到可在 {gameType} 上运行的版本。
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #, fuzzy
 msgid "Angle"
 msgstr "角度"
@@ -13872,6 +13891,10 @@ msgstr "另一个链接仍未处理。请答复或关闭它，然后重新打开
 #, fuzzy
 msgid "Another option has this key."
 msgstr "另一个选项已使用此键。"
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Another overlay has this key."
+msgstr ""
 
 #: src/play/botName.ts
 #, fuzzy
@@ -17265,6 +17288,7 @@ msgstr "不会伤害自己的单位"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -18659,6 +18683,7 @@ msgstr "清除记录"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -18743,6 +18768,10 @@ msgstr "点击地面添加点。"
 #, fuzzy
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
 msgstr "点击地面以放置金属点。拖动点位可移动它。"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place a point. Drag a point to move it."
+msgstr ""
 
 #: src/mapconv/pages/components/mapTools.tsx
 #, fuzzy
@@ -20090,6 +20119,7 @@ msgstr "超巨型"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Colour"
@@ -23134,6 +23164,10 @@ msgstr "删除匹配项"
 msgid "Delete model?"
 msgstr "删除模型？"
 
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "Delete overlay"
+msgstr ""
+
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #, fuzzy
 msgid "Delete playthrough"
@@ -23458,6 +23492,7 @@ msgstr "改为描述"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
@@ -32842,6 +32877,7 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "已保留，因为它们在上次导出后有改动："
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 #, fuzzy
 msgid "Key"
 msgstr "关键帧"
@@ -37201,6 +37237,7 @@ msgstr "mysql 程序"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -38089,6 +38126,10 @@ msgstr "下一个"
 #, fuzzy
 msgid "Next match"
 msgstr "下一个匹配"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Next value"
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -43370,6 +43411,10 @@ msgstr "重叠检查"
 msgid "overlapping another building, in red"
 msgstr "与其他建筑重叠（红色）"
 
+#: src/mapconv/pages/components/OverlayList.tsx
+msgid "Overlays"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Overrides the map's gravity for ballistic weapons and missiles; missiles are only affected once flightTime runs out. 0 disables the override and uses map gravity."
@@ -45039,10 +45084,21 @@ msgstr "游玩时间"
 msgid "PNG image"
 msgstr "PNG 图片"
 
+#. placeholder {0}: point + 1
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Point {0}"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
 msgstr "指向单位可显示其名称。点击单位可保持显示名称，并在地图旁边查看其卡片，其中有生命值、已存活时间以及武器瞄准的目标。如果回放已分析，卡片还会显示它的击杀数及被击杀单位的金属消耗。单位死亡后，卡片会说明死亡时间和被什么击杀，并用叉号标出位置。点击地面或按 Escape 可取消选中。如果绘制了矩形区域，Escape 会先清除它。"
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "Points"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -46736,6 +46792,10 @@ msgstr "正在读取地图。"
 #, fuzzy
 msgid "Reading the map…"
 msgstr "正在读取地图…"
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Reading the map's folder…"
+msgstr ""
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
@@ -61595,6 +61655,10 @@ msgstr "此地图（{0}）"
 msgid "This map already has a feature of that name."
 msgstr "此地图中已有同名的地图物体。"
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "This map already has an overlay file called {file}."
+msgstr ""
+
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "This map belongs to another account on the hub, so its name must change."
@@ -62029,6 +62093,10 @@ msgstr "此项目没有编辑，所以没有可为大厅打包的内容。"
 #, fuzzy
 msgid "This project has no field changes, copies or equipped weapons to write."
 msgstr "此项目没有可写入的字段更改、副本或已装备的武器。"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "This project has no points."
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -65462,6 +65530,10 @@ msgstr "使用已保存的表"
 msgid "Use shared"
 msgstr "使用共享的"
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
+msgstr ""
+
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
 msgid "Use suggestions"
@@ -65647,6 +65719,8 @@ msgstr "是有效的 JSON，但不符合场景架构"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointToolPanel.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "Value"
@@ -65675,6 +65749,10 @@ msgstr "击杀价值"
 #, fuzzy
 msgid "Value lost"
 msgstr "损失价值"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Value name"
+msgstr ""
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -67628,6 +67706,10 @@ msgstr "窗口宽度"
 #, fuzzy
 msgid "Windows asks whether to allow a program the first time it opens a port. The engine asks while your game is starting, which is the worst moment to be answering questions. Answer for all of them now instead."
 msgstr "程序第一次打开端口时，Windows 会询问是否允许。引擎会在你的游戏启动时询问，这正是最不适合回答问题的时候。现在就一次性为它们全部作答吧。"
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Windows does not allow this name for a file."
+msgstr ""
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 #, fuzzy

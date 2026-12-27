@@ -1081,6 +1081,7 @@ msgstr "{0, plural, one {# foreldreløs blob} other {# foreldreløse blober}}"
 
 #. placeholder {0}: lost.overlayPoints
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#, fuzzy
 msgid "{0, plural, one {# overlay point} other {# overlay points}}"
 msgstr "{0, plural, one {# overleggspunkt} other {# overleggspunkter}}"
 
@@ -1928,6 +1929,13 @@ msgstr "{0}-enheter"
 #, fuzzy
 msgid "{0} uses its own widgets, not the ones for all games."
 msgstr "{0} bruker sine egne widgets, ikke de for alle spill."
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: round(one.x)
+#. placeholder {2}: round(one.z)
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "{0}. X {1}, Z {2}"
+msgstr ""
 
 #. placeholder {0}: i + 1
 #. placeholder {1}: round(s.x)
@@ -3439,6 +3447,10 @@ msgstr "{file} ({size}) blir offentlig. Hvem som helst kan laste den ned fra hub
 #, fuzzy
 msgid "{file} from {who} did not match its checksum"
 msgstr "{file} fra {who} samsvarte ikke med sjekksummen"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map was not written by coilbox, so this overlay is not written."
+msgstr ""
 
 #: src/content/caches.ts
 #, fuzzy
@@ -5145,6 +5157,7 @@ msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no prov
 msgstr "{MANIFEST_FILE}: {where} må være tom eller utelates. Et stjernekart har ingen provinser, så før opp stjernene i locations."
 
 #: src/conquest/handmade/manifest.ts
+#, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be one of: {allowed}."
 msgstr "{MANIFEST_FILE}: {where} må være en av: {allowed}."
 
@@ -12111,6 +12124,7 @@ msgstr "Adaptiv"
 #: src/lego/pages/components/LoadoutPicker.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/mapconv/pages/components/OtherSettings.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/multiplayer/battle/BattleMembersTable.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -12476,6 +12490,10 @@ msgstr "Legg til mål"
 #, fuzzy
 msgid "Add option"
 msgstr "Legg til valg"
+
+#: src/mapconv/pages/components/OverlayList.tsx
+msgid "Add overlay"
+msgstr ""
 
 #: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
@@ -13764,6 +13782,7 @@ msgstr "og remiks den på nytt for å få en som spilles på {gameType}."
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #, fuzzy
 msgid "Angle"
 msgstr "Vinkel"
@@ -13873,6 +13892,10 @@ msgstr "En annen lenke er fortsatt åpen. Svar på eller lukk den, og åpne så 
 #, fuzzy
 msgid "Another option has this key."
 msgstr "Et annet valg har denne nøkkelen."
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Another overlay has this key."
+msgstr ""
 
 #: src/play/botName.ts
 #, fuzzy
@@ -17266,6 +17289,7 @@ msgstr "Kan ikke skade sin egen enhet"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -18662,6 +18686,7 @@ msgstr "Nullstill resultater"
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
 msgid "Clear selection"
@@ -18746,6 +18771,10 @@ msgstr "Klikk på bakken for å legge til punkter."
 #, fuzzy
 msgid "Click the ground to place a metal spot. Drag a spot to move it."
 msgstr "Klikk på bakken for å plassere en metallplass. Dra en plass for å flytte den."
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Click the ground to place a point. Drag a point to move it."
+msgstr ""
 
 #: src/mapconv/pages/components/mapTools.tsx
 #, fuzzy
@@ -20094,6 +20123,7 @@ msgstr "Kolossal"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
 msgid "Colour"
@@ -23138,6 +23168,10 @@ msgstr "Slett treff"
 msgid "Delete model?"
 msgstr "Slette modellen?"
 
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "Delete overlay"
+msgstr ""
+
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #, fuzzy
 msgid "Delete playthrough"
@@ -23462,6 +23496,7 @@ msgstr "Beskriv den i stedet"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/scenario/pages/ScenarioEditPage.tsx
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
@@ -32852,6 +32887,7 @@ msgid "Kept, because they were changed after the last export:"
 msgstr "Beholdt, fordi de ble endret etter forrige eksport:"
 
 #: src/lego/pages/components/TimelineTab.tsx
+#: src/mapconv/pages/components/OverlayKeyField.tsx
 #, fuzzy
 msgid "Key"
 msgstr "Nøkkelbilde"
@@ -37213,6 +37249,7 @@ msgstr "mysql-program"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #: src/mapconv/pages/components/MapOptionsSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #: src/packs/pages/components/ExportPackForm.tsx
@@ -38101,6 +38138,10 @@ msgstr "Neste"
 #, fuzzy
 msgid "Next match"
 msgstr "Neste treff"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Next value"
+msgstr ""
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -43386,6 +43427,10 @@ msgstr "Overlappssjekk"
 msgid "overlapping another building, in red"
 msgstr "overlapper en annen bygning, i rødt"
 
+#: src/mapconv/pages/components/OverlayList.tsx
+msgid "Overlays"
+msgstr ""
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Overrides the map's gravity for ballistic weapons and missiles; missiles are only affected once flightTime runs out. 0 disables the override and uses map gravity."
@@ -45055,10 +45100,21 @@ msgstr "Spilletid"
 msgid "PNG image"
 msgstr "PNG-bilde"
 
+#. placeholder {0}: point + 1
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Point {0}"
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
 msgstr "Pek på en enhet for å se navnet. Klikk på en for å beholde navnet og se kortet dens ved siden av kartet, med helsen, hvor lenge den har levd og hva våpnene sikter på. Med en analysert reprise viser kortet også drapene og metallet de kostet. Når enheten er død, sier kortet når og hva som drepte den, og et kryss viser hvor. Klikk på bakken eller trykk Escape for å slippe den. Er det tegnet en boks, fjerner Escape boksen først."
+
+#: src/mapconv/pages/CompilePage.tsx
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/PointToolPanel.tsx
+msgid "Points"
+msgstr ""
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -46754,6 +46810,10 @@ msgstr "Leser kartet."
 #, fuzzy
 msgid "Reading the map…"
 msgstr "Leser kartet…"
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Reading the map's folder…"
+msgstr ""
 
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
@@ -61624,6 +61684,10 @@ msgstr "Dette kartet ({0})"
 msgid "This map already has a feature of that name."
 msgstr "Dette kartet har allerede et kartobjekt med det navnet."
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "This map already has an overlay file called {file}."
+msgstr ""
+
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "This map belongs to another account on the hub, so its name must change."
@@ -62058,6 +62122,10 @@ msgstr "Dette prosjektet har ingen endringer, så det er ingenting å pakke for 
 #, fuzzy
 msgid "This project has no field changes, copies or equipped weapons to write."
 msgstr "Dette prosjektet har ingen feltendringer, kopier eller utstyrte våpen å skrive."
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "This project has no points."
+msgstr ""
 
 #: src/workshop/pages/components/PackagePanel.tsx
 #, fuzzy
@@ -65492,6 +65560,10 @@ msgstr "Bruk lagret tabell"
 msgid "Use shared"
 msgstr "Bruk delt"
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
+msgstr ""
+
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
 msgid "Use suggestions"
@@ -65677,6 +65749,8 @@ msgstr "gyldig JSON, men samsvarer ikke med scenarioskjemaet"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #: src/content/pages/components/ReplayStatsGrid.tsx
+#: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointToolPanel.tsx
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "Value"
@@ -65705,6 +65779,10 @@ msgstr "Verdi drept"
 #, fuzzy
 msgid "Value lost"
 msgstr "Verdi tapt"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Value name"
+msgstr ""
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -67658,6 +67736,10 @@ msgstr "Bredde i vindu"
 #, fuzzy
 msgid "Windows asks whether to allow a program the first time it opens a port. The engine asks while your game is starting, which is the worst moment to be answering questions. Answer for all of them now instead."
 msgstr "Windows spør om et program skal tillates første gang det åpner en port. Motoren spør mens spillet ditt starter, som er det verste tidspunktet å svare på spørsmål. Svar for alle sammen nå i stedet."
+
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Windows does not allow this name for a file."
+msgstr ""
 
 #: src/multiplayer/battles/WindowsFirewall.tsx
 #, fuzzy

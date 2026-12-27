@@ -328,6 +328,7 @@ import {
   PublishStatus,
 } from "./components/PublishButton";
 import { PatchToolProvider } from "./components/patchToolContext";
+import { PointToolProvider } from "./components/pointToolContext";
 import {
   clampPanel,
   clampRow,
@@ -366,6 +367,7 @@ import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useNewMapView } from "./components/useNewMapView";
 import { usePatchToolState } from "./components/usePatchToolState";
+import { usePointToolState } from "./components/usePointToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
@@ -2497,6 +2499,8 @@ export default function CompilePage() {
     if (id === "metal") setLayer("metal", true);
     // The Features tool works on what the Features layer shows.
     if (id === "features") setLayer("features", true);
+    // The Points tool works on what the Points layer shows.
+    if (id === "points") setLayer("points", true);
   }
   const metalWhyNot =
     !metalFromSpots && !metalPath
@@ -3236,6 +3240,24 @@ export default function CompilePage() {
       history.push({ undo: () => set(from), redo: () => set(to) });
     },
   });
+  // Overlays and their points, under the Points tool.
+  const pointCount = (mapDoc.doc.overlays ?? []).reduce(
+    (sum, one) => sum + one.points.length,
+    0,
+  );
+  const pointTool = usePointToolState({
+    active: tool.id === "points" && mapDoc.ready,
+    shown: layersOn.has("points") && pointCount > 0,
+    handle: sceneHandle,
+    groundAt,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    rule: mirrorRule,
+    outDir,
+    filesVersion,
+    focusOn: (point) => focusOn(point),
+    onNeedKey: settings.openForTool,
+  });
   const lastLook = lookSettings(mapDoc.doc.tileLook?.settings);
   // Whose sea floor it is says what to take out where nothing was kept.
   const { tileLook } = mapDoc.doc;
@@ -3423,6 +3445,9 @@ export default function CompilePage() {
   // A selection or a half drawn box from another project has no place here.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
   useEffect(() => resetBoxes(), [docFolder, pickId, resetBoxes]);
+  const resetPoints = pointTool.reset;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
+  useEffect(() => resetPoints(), [docFolder, pickId, resetPoints]);
   const selectFeatures = featureTool.select;
   // A selection from another project would point at features that are not there.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -3917,6 +3942,15 @@ export default function CompilePage() {
                             unavailable: featuresWhyNot,
                             note: <FeatureNote features={features} />,
                           },
+                          {
+                            id: "points",
+                            label: t`Points`,
+                            icon: MapPin,
+                            count: pointCount || undefined,
+                            unavailable: pointCount
+                              ? undefined
+                              : t`This project has no points.`,
+                          },
                           ...terrainSwitches,
                           ...groundMapSwitches,
                         ]}
@@ -4061,24 +4095,26 @@ export default function CompilePage() {
                     >
                       {/* The rail shows which tool is on. */}
                       <h2 className="sr-only">{tool.label}</h2>
-                      <BoxToolProvider value={boxTool}>
-                        <FeatureToolProvider value={featureTool}>
-                          <MeasureToolProvider value={measureTool}>
-                            <SunToolProvider value={sunTool}>
-                              <TileToolProvider value={tileTool}>
-                                <PatchToolProvider value={patchTool.tool}>
-                                  <ProjectPicturesProvider value={pictures}>
-                                    <tool.panel
-                                      doc={mapDoc.doc}
-                                      change={changeDoc}
-                                    />
-                                  </ProjectPicturesProvider>
-                                </PatchToolProvider>
-                              </TileToolProvider>
-                            </SunToolProvider>
-                          </MeasureToolProvider>
-                        </FeatureToolProvider>
-                      </BoxToolProvider>
+                      <PointToolProvider value={pointTool}>
+                        <BoxToolProvider value={boxTool}>
+                          <FeatureToolProvider value={featureTool}>
+                            <MeasureToolProvider value={measureTool}>
+                              <SunToolProvider value={sunTool}>
+                                <TileToolProvider value={tileTool}>
+                                  <PatchToolProvider value={patchTool.tool}>
+                                    <ProjectPicturesProvider value={pictures}>
+                                      <tool.panel
+                                        doc={mapDoc.doc}
+                                        change={changeDoc}
+                                      />
+                                    </ProjectPicturesProvider>
+                                  </PatchToolProvider>
+                                </TileToolProvider>
+                              </SunToolProvider>
+                            </MeasureToolProvider>
+                          </FeatureToolProvider>
+                        </BoxToolProvider>
+                      </PointToolProvider>
                     </div>
                   )}
                   <Section

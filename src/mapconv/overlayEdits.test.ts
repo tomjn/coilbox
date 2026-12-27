@@ -15,6 +15,8 @@ import {
   deletePoint,
   keyProblem,
   movePoint,
+  newOverlayColour,
+  OVERLAY_COLOURS,
   placePoint,
   renameOverlay,
   setPointValue,
@@ -327,4 +329,60 @@ describe("a point with a field called marks", () => {
       for (const one of points(off)) expect(one).toHaveProperty("marks", held);
     },
   );
+});
+
+describe("a number that is not finite", () => {
+  const point = { x: 100, z: 200, rot: 0, value: 5 };
+  const doc: MapDoc = {
+    ...emptyMapDoc(),
+    overlays: [{ key: "oil", color: "#000000", kinds: [], points: [point] }],
+  };
+  const rule = {
+    symmetry: "none" as const,
+    worldWidth: 1024,
+    worldHeight: 1024,
+    on: true,
+  };
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+    "changes nothing: %s",
+    (n) => {
+      const at = { x: 1, z: 2 };
+      const value = { rot: 0, value: undefined };
+      for (const to of [
+        { x: n, z: 2 },
+        { x: 1, z: n },
+      ]) {
+        expect(placePoint(doc, 0, to, value, rule).doc).toBe(doc);
+        expect(movePoint(doc, 0, 0, to, rule).doc).toBe(doc);
+      }
+      expect(placePoint(doc, 0, at, { rot: n }, rule).doc).toBe(doc);
+      expect(placePoint(doc, 0, at, { rot: 0, value: n }, rule).doc).toBe(doc);
+      expect(turnPoint(doc, 0, 0, n, rule).doc).toBe(doc);
+      expect(setPointValue(doc, 0, 0, n)).toBe(doc);
+    },
+  );
+});
+
+describe("the colour of a new overlay", () => {
+  const taken = (colors: string[]) =>
+    newOverlayColour(
+      colors.map((color, i) => ({
+        key: `a${i}`,
+        color,
+        kinds: [],
+        points: [],
+      })),
+    );
+
+  it("is the first that no overlay has", () => {
+    expect(taken([])).toBe(OVERLAY_COLOURS[0]);
+    expect(taken([OVERLAY_COLOURS[0].toUpperCase()])).toBe(OVERLAY_COLOURS[1]);
+    expect(taken([OVERLAY_COLOURS[1]])).toBe(OVERLAY_COLOURS[0]);
+  });
+
+  it("goes round again when all are taken", () => {
+    expect(taken([...OVERLAY_COLOURS])).toBe(OVERLAY_COLOURS[0]);
+    expect(taken([...OVERLAY_COLOURS, "#000000"])).toBe(OVERLAY_COLOURS[1]);
+  });
 });

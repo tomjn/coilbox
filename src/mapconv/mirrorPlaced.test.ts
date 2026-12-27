@@ -161,7 +161,7 @@ describe("mirroring marks", () => {
 
 describe("mirrorDoc under every kind", () => {
   it.each(SYMMETRIES.filter((kind) => kind !== "none"))(
-    "puts spots, features and marks where the tools do with %s",
+    "puts spots, features, marks and overlay points where the tools do with %s",
     (symmetry) => {
       const marks = [{ picture: "a", x: -30, z: 4 }];
       const spots = [100, 512, 700].flatMap((x) =>
@@ -171,6 +171,9 @@ describe("mirrorDoc under every kind", () => {
         ...{ name: "tree", x, z, rot: n * 45.5, marks },
       }));
       const groundMarks = spots.map(({ x, z }) => ({ picture: "a", x, z }));
+      // The places of the features, so some are on an axis and one is at the centre.
+      const points = features.map(({ x, z, rot }) => ({ x, z, rot }));
+      const overlays = [{ key: "oil", color: "#000000", kinds: [], points }];
       for (const keep of sidesOf(symmetry)) {
         const rule = { ...WEST, symmetry, keep };
         const kept = <T extends { x: number; z: number }>(all: T[]) =>
@@ -178,7 +181,13 @@ describe("mirrorDoc under every kind", () => {
         const turned = (one: { x: number; z: number }) =>
           mirroredMarks({ ...one, marks }, symmetry, 1024, 1024);
         const made = mirrorDoc(
-          { ...emptyMapDoc(), metalSpots: spots, features, groundMarks },
+          {
+            ...emptyMapDoc(),
+            metalSpots: spots,
+            features,
+            groundMarks,
+            overlays,
+          },
           rule,
           NO_TILES,
         );
@@ -195,6 +204,16 @@ describe("mirrorDoc under every kind", () => {
           ...kept(features).flatMap((one) =>
             mirroredFeature(one, symmetry, 1024, 1024).map((at, n) => ({
               ...{ ...one, ...at, marks: turned(one)[n] },
+            })),
+          ),
+        ]);
+        expect(made.overlays?.[0].points).toEqual([
+          ...kept(points),
+          ...kept(points).flatMap((one) =>
+            mirroredFeature(one, symmetry, 1024, 1024).map(({ x, z, rot }) => ({
+              x,
+              z,
+              rot,
             })),
           ),
         ]);

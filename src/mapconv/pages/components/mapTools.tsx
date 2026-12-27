@@ -8,6 +8,7 @@ import {
   ImagePlus,
   LayoutGrid,
   type LucideIcon,
+  MapPin,
   MousePointer2,
   Pickaxe,
   Ruler,
@@ -22,6 +23,7 @@ import { FeatureToolPanel } from "./FeatureToolPanel";
 import { MeasureToolPanel } from "./MeasureToolPanel";
 import { MetalToolPanel } from "./MetalToolPanel";
 import { PatchToolPanel } from "./PatchToolPanel";
+import { PointToolPanel } from "./PointToolPanel";
 import { SunToolPanel } from "./SunToolPanel";
 import { TileToolPanel } from "./TileToolPanel";
 
@@ -94,6 +96,18 @@ const metalTool: MapTool = {
   panel: MetalToolPanel,
 };
 
+const pointsTool: MapTool = {
+  id: "points",
+  get label() {
+    return t`Points`;
+  },
+  get what() {
+    return t`Click the ground to place a point. Drag a point to move it.`;
+  },
+  icon: MapPin,
+  panel: PointToolPanel,
+};
+
 const featuresTool: MapTool = {
   id: "features",
   get label() {
@@ -150,6 +164,7 @@ export const MAP_TOOLS: MapTool[] = [
   tilesTool,
   patchesTool,
   metalTool,
+  pointsTool,
   featuresTool,
   startBoxesTool,
   measureTool,
