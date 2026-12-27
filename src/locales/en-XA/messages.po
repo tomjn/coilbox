@@ -1645,6 +1645,10 @@ msgstr ""
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr ""
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr ""
+
 #: src/home/zones/Continue.tsx
 msgid "{action}: {runTitle}"
 msgstr ""
@@ -1663,7 +1667,7 @@ msgid "{actionName} and {other} both move {pieces}."
 msgstr ""
 
 #: src/lego/actions.ts
-msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}, so the engine takes the shorter way round. Add a key between them."
+msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart."
 msgstr ""
 
 #: src/lego/actions.ts
@@ -6724,6 +6728,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr ""
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr ""
 
@@ -7431,6 +7436,10 @@ msgstr ""
 
 #: src/workshop/customParamConsumers.ts
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
+msgstr ""
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
 msgstr ""
 
 #: src/mapconv/pages/components/TaImport.tsx
@@ -9493,7 +9502,7 @@ msgstr ""
 msgid "About the Open Annihilation program"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "About the pivot point"
 msgstr ""
 
@@ -11670,6 +11679,10 @@ msgstr ""
 
 #: src/lego/pages/components/GeneratorStyleSection.tsx
 msgid "As generated"
+msgstr ""
+
+#: src/lego/pivot.ts
+msgid "As imported"
 msgstr ""
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
@@ -14239,6 +14252,10 @@ msgstr ""
 msgid "CEG {index}"
 msgstr ""
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr ""
+
 #: src/conquest/pages/components/StartPositionSelect.tsx
 msgid "Centre"
 msgstr ""
@@ -15209,6 +15226,10 @@ msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
+msgstr ""
+
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
 msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
@@ -17834,6 +17855,10 @@ msgstr ""
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr ""
 
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr ""
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -18170,6 +18195,7 @@ msgstr ""
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr ""
 
+#: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
 #: src/profile/SettingsSection.tsx
@@ -19126,6 +19152,7 @@ msgstr ""
 msgid "Detach"
 msgstr ""
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 msgid "Detached: {detached}"
 msgstr ""
@@ -19855,6 +19882,14 @@ msgstr ""
 
 #: src/scenario/pages/components/modes.tsx
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
+msgstr ""
+
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Drag the point, type it, or put it on a vertex."
 msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
@@ -22518,6 +22553,7 @@ msgstr ""
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Footprint"
@@ -23864,6 +23900,10 @@ msgstr ""
 
 #: src/scenario/validate.ts
 msgid "Group"
+msgstr ""
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
 msgstr ""
 
 #: src/scenario/pages/components/groups.ts
@@ -25591,6 +25631,10 @@ msgstr ""
 msgid "In-game time"
 msgstr ""
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Include features"
 msgstr ""
@@ -26867,6 +26911,7 @@ msgstr ""
 
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointKinds.tsx
 msgid "Kind {0}"
 msgstr ""
 
@@ -27274,6 +27319,14 @@ msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Leave the measure tool ({measureKey})"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Leave the turning point tool"
 msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
@@ -28405,6 +28458,10 @@ msgstr ""
 msgid "Make a map feature from a model file."
 msgstr ""
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr ""
+
 #: src/lego/pages/components/VariantMenu.tsx
 msgid "Make a variant"
 msgstr ""
@@ -29363,6 +29420,10 @@ msgstr ""
 msgid "Metal used"
 msgstr ""
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr ""
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 msgid "Metric in the timeline: {name}"
 msgstr ""
@@ -29385,6 +29446,10 @@ msgstr ""
 
 #: src/content/matchStats.ts
 msgid "Military"
+msgstr ""
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
 msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
@@ -29943,6 +30008,10 @@ msgstr ""
 
 #: src/lego/shortcuts.ts
 msgid "Move the selection"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Move the turning point"
 msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
@@ -36118,7 +36187,7 @@ msgstr ""
 msgid "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "Pivot point"
 msgstr ""
 
@@ -40789,6 +40858,10 @@ msgstr ""
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr ""
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr ""
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 msgid "Saving the result"
 msgstr ""
@@ -40820,6 +40893,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr ""
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 msgid "Scale"
@@ -43252,6 +43326,10 @@ msgstr ""
 msgid "Sit on the ground"
 msgstr ""
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Sit on the ground: the unit is already on it"
 msgstr ""
@@ -43955,6 +44033,11 @@ msgstr ""
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Split new players"
+msgstr ""
+
+#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
 msgstr ""
 
 #. placeholder {0}: selected + 1
@@ -48243,7 +48326,7 @@ msgstr ""
 msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr ""
 
@@ -50388,6 +50471,10 @@ msgstr ""
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr ""
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr ""
+
 #: src/lego/unitGame.ts
 msgid "This piece is from {pieceGame}. This unit is for {unitGameName}."
 msgstr ""
@@ -51916,11 +52003,15 @@ msgstr ""
 msgid "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 msgstr ""
 
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Turning point"
+msgstr ""
+
 #: src/lego/drive.ts
 msgid "Turning right"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "Turns about"
 msgstr ""
 
@@ -52907,6 +52998,10 @@ msgstr ""
 #: src/lego/pages/components/AnchorList.tsx
 #: src/lego/pages/components/JoinedTo.tsx
 msgid "Up"
+msgstr ""
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
 msgstr ""
 
 #: src/content/stats.ts
@@ -54914,6 +55009,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Width to level"
+msgstr ""
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts

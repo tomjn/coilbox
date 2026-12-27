@@ -86,6 +86,7 @@ export function packSubject(state: SceneState): {
   if (handleBox(state) || state.editAim || state.placingAnchorRef.current) {
     return null;
   }
+  if (state.editPivotId) return null;
   const ids = state.selectedIdsRef.current;
   if (ids.length !== 1 || state.groupIds.length !== 1) return null;
   const project = state.projectRef.current;

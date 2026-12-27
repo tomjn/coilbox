@@ -1983,6 +1983,10 @@ msgstr "{absentCount, plural, one {# unità che questo gioco non ha} other {# un
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr "{absentCount, plural, one {L’edificio {absentList} è segnato in viola.} other {Gli edifici {absentList} sono segnati in viola.}}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr ""
+
 #: src/home/zones/Continue.tsx
 #, fuzzy
 msgid "{action}: {runTitle}"
@@ -2006,8 +2010,8 @@ msgstr "{actionName} e {other} muovono entrambe {pieces}."
 
 #: src/lego/actions.ts
 #, fuzzy
-msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}, so the engine takes the shorter way round. Add a key between them."
-msgstr "{actionName}: {pieceName} ruota su {axisName} di mezzo giro o più tra i fotogrammi {from} e {to}, quindi il motore prende la via più breve. Aggiungi un keyframe tra i due."
+msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart."
+msgstr "{actionName}: {pieceName} ruota su {axisName} di mezzo giro o più tra i fotogrammi {from} e {to}. I fotogrammi sono troppo pochi, quindi il motore prende la via più breve. Distanzia di più i keyframe."
 
 #: src/lego/actions.ts
 #, fuzzy
@@ -8309,6 +8313,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr "{triangleCount} triangoli, {vertexCount} vertici."
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 #, fuzzy
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr "{triangles, plural, one {# triangolo} other {# triangoli}}"
@@ -9193,6 +9198,10 @@ msgstr "{who}: rimossa dallo script del gioco a {when}"
 #, fuzzy
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# file legge l’intera tabella customParams, quindi un gadget potrebbe usarla anche senza nominarla.} other {# file leggono l’intera tabella customParams, quindi un gadget potrebbe usarla anche senza nominarla.}}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
+msgstr ""
 
 #: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
@@ -11762,7 +11771,7 @@ msgstr "Informazioni sul suono di notifica"
 msgid "About the Open Annihilation program"
 msgstr "Informazioni sul programma Open Annihilation"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "About the pivot point"
 msgstr "Informazioni sul punto di rotazione"
@@ -14450,6 +14459,10 @@ msgstr "Come copia"
 #, fuzzy
 msgid "As generated"
 msgstr "Come generato"
+
+#: src/lego/pivot.ts
+msgid "As imported"
+msgstr ""
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -17598,6 +17611,10 @@ msgstr "Categoria: {names}."
 msgid "CEG {index}"
 msgstr "CEG {index}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr ""
+
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
 msgid "Centre"
@@ -18787,6 +18804,10 @@ msgstr "Fai clic su una faccia per piazzare il componente composto. {faceKey} fa
 #, fuzzy
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr "Fai clic su una faccia per piazzare il componente. {faceKey} faccia successiva, {twistKey} ruota, Esc per smettere"
+
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -22017,6 +22038,10 @@ msgstr "Impossibile salvare i punti metallo e gli sfiati della mappa."
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr "Impossibile salvare i punti metallo, gli sfiati e gli oggetti della mappa."
 
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr ""
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -22432,6 +22457,7 @@ msgstr "Attuale: {currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "Cursore in {spot}, altezza del terreno {ground}."
 
+#: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
 #: src/profile/SettingsSection.tsx
@@ -23600,6 +23626,7 @@ msgstr "Avvisi di desincronizzazione dal motore"
 msgid "Detach"
 msgstr "Scollega"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -24492,6 +24519,14 @@ msgstr "Trascina la modifica per spostarla, o un angolo per cambiarne la forma. 
 #, fuzzy
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "Trascina la mappa per spostare la vista. Fai clic su qualcosa per selezionarlo, e trascinalo per spostarlo. Trascinare col tasto destro ruota la telecamera."
+
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Drag the point, type it, or put it on a vertex."
+msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
@@ -27774,6 +27809,7 @@ msgstr "Cibo"
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -29433,6 +29469,10 @@ msgstr "gruppo"
 #, fuzzy
 msgid "Group"
 msgstr "Gruppo"
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
+msgstr ""
 
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
@@ -31562,6 +31602,10 @@ msgstr "Colori del gioco"
 msgid "In-game time"
 msgstr "Tempo di gioco"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Include features"
@@ -33135,6 +33179,7 @@ msgstr "Tipo"
 
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointKinds.tsx
 msgid "Kind {0}"
 msgstr ""
 
@@ -33640,6 +33685,14 @@ msgstr "Esci dallo strumento di misura"
 #, fuzzy
 msgid "Leave the measure tool ({measureKey})"
 msgstr "Esci dallo strumento di misura ({measureKey})"
+
+#: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Leave the turning point tool"
+msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -35037,6 +35090,10 @@ msgstr "Fai seguire il gioco a {rowLabel}"
 msgid "Make a map feature from a model file."
 msgstr "Crea un oggetto della mappa da un file di modello."
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr ""
+
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
 msgid "Make a variant"
@@ -36211,6 +36268,10 @@ msgstr "Mantenimento in metallo (vecchio nome)"
 msgid "Metal used"
 msgstr "Metallo usato"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr ""
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 #, fuzzy
 msgid "Metric in the timeline: {name}"
@@ -36240,6 +36301,10 @@ msgstr "Traguardi"
 #, fuzzy
 msgid "Military"
 msgstr "Militare"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -36927,6 +36992,10 @@ msgstr "Sposta su l’emissione"
 #, fuzzy
 msgid "Move the selection"
 msgstr "Sposta la selezione"
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Move the turning point"
+msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -44552,7 +44621,7 @@ msgstr "velocità di beccheggio per elmo per frame di velocità di volo"
 msgid "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 msgstr "Inclina lo scafo all’indietro quando l’unità accelera e in avanti quando frena, in proporzione all’intensità, e poi lo riporta piano in piano."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Pivot point"
 msgstr "Punto di rotazione"
@@ -50292,6 +50361,10 @@ msgstr "Salvataggio"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "Salvare un file altrove va bene, perché nessun gioco lo legge. Chiudi il gioco per scrivere nel file del gioco stesso."
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr ""
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 #, fuzzy
 msgid "Saving the result"
@@ -50330,6 +50403,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr "Indica di quale fazione si tratta, così {def} viene ricordato"
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -53328,6 +53402,10 @@ msgstr "Affonda e inclina lo scafo nel relitto che l’unità lascia quando muor
 msgid "Sit on the ground"
 msgstr "Appoggia a terra"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Sit on the ground: the unit is already on it"
@@ -54198,6 +54276,11 @@ msgstr "Forma dell’attenuazione degli schizzi"
 #, fuzzy
 msgid "Split new players"
 msgstr "Dividi i nuovi giocatori"
+
+#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
+msgstr ""
 
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -59506,7 +59589,7 @@ msgstr ""
 msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "Il punto attorno a cui ruota questo pezzo, e da cui pendono i suoi figli. Una gamba vuole la sua parte alta, non il centro."
@@ -62179,6 +62262,10 @@ msgstr "Questo pezzo non dice da quale gioco proviene."
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr "Questo pezzo ha dei buchi nel terreno. La tessera lì sarà piena."
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr ""
+
 #: src/lego/unitGame.ts
 #, fuzzy
 msgid "This piece is from {pieceGame}. This unit is for {unitGameName}."
@@ -64073,12 +64160,16 @@ msgstr "ruotato di tre quarti di giro, come lo piazza il gioco"
 msgid "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 msgstr "Ruotarlo lo posa sui riquadri delineati. I suoi lati si scambiano, quindi si sposta di mezzo riquadro di costruzione."
 
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Turning point"
+msgstr ""
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Turning right"
 msgstr "In curva a destra"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Turns about"
 msgstr "Ruota attorno a"
@@ -65290,6 +65381,10 @@ msgstr "Non visti"
 #, fuzzy
 msgid "Up"
 msgstr "Su"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
+msgstr ""
 
 #: src/content/stats.ts
 #, fuzzy
@@ -67764,6 +67859,10 @@ msgstr "Larghezza del pendio"
 #, fuzzy
 msgid "Width to level"
 msgstr "Larghezza da livellare"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

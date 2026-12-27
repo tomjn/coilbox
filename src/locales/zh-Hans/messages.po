@@ -1983,6 +1983,10 @@ msgstr "{absentCount, plural, other {# 个此游戏没有的单位}}"
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr "{absentCount, plural, other {建筑 {absentList} 以紫色标记。}}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr ""
+
 #: src/home/zones/Continue.tsx
 #, fuzzy
 msgid "{action}: {runTitle}"
@@ -2006,8 +2010,8 @@ msgstr "{actionName} 和 {other} 都会移动 {pieces}。"
 
 #: src/lego/actions.ts
 #, fuzzy
-msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}, so the engine takes the shorter way round. Add a key between them."
-msgstr "{actionName}：{pieceName} 在第 {from} 帧到第 {to} 帧之间绕 {axisName} 旋转了半圈或更多，因此引擎会走较短的一边。请在两者之间添加一个关键帧。"
+msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart."
+msgstr "{actionName}：{pieceName} 在第 {from} 帧到第 {to} 帧之间绕 {axisName} 旋转了半圈或更多。帧数太少，因此引擎会走较短的一边。请把关键帧的间隔拉大。"
 
 #: src/lego/actions.ts
 #, fuzzy
@@ -8308,6 +8312,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr "{triangleCount} 个三角形，{vertexCount} 个顶点。"
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 #, fuzzy
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr "{triangles, plural, other {# 个三角形}}"
@@ -9192,6 +9197,10 @@ msgstr "{who}：于 {when} 被游戏自己的脚本移除"
 #, fuzzy
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, other {# 个文件读取了整个 customParams 表，因此 gadget 可能会在不提及名称的情况下使用它。}}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
+msgstr ""
 
 #: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
@@ -11761,7 +11770,7 @@ msgstr "关于通知音"
 msgid "About the Open Annihilation program"
 msgstr "关于 Open Annihilation 程序"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "About the pivot point"
 msgstr "关于枢轴点"
@@ -14449,6 +14458,10 @@ msgstr "作为副本"
 #, fuzzy
 msgid "As generated"
 msgstr "按生成结果"
+
+#: src/lego/pivot.ts
+msgid "As imported"
+msgstr ""
 
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
@@ -17596,6 +17609,10 @@ msgstr "类别：{names}。"
 msgid "CEG {index}"
 msgstr "CEG {index}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr ""
+
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
 msgid "Centre"
@@ -18784,6 +18801,10 @@ msgstr "点击一个面放置组合零件。{faceKey} 下一个面，{twistKey} 
 #, fuzzy
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr "点击一个面放置零件。{faceKey} 下一个面，{twistKey} 扭转，Escape 停止"
+
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
+msgstr ""
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -22013,6 +22034,10 @@ msgstr "无法保存地图的金属点和地热口。"
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr "无法保存地图的金属点、地热口和地图物体。"
 
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr ""
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -22428,6 +22453,7 @@ msgstr "当前：{currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "光标位于 {spot}，地面高度 {ground}。"
 
+#: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
 #: src/profile/SettingsSection.tsx
@@ -23596,6 +23622,7 @@ msgstr "来自引擎的不同步警告"
 msgid "Detach"
 msgstr "分离"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -24487,6 +24514,14 @@ msgstr "拖动改动可移动它，拖动角点可调整形状。点击边可添
 #, fuzzy
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "拖动地图以移动视角。点击某物将其选中，再拖动以移动它。右键拖动可旋转相机。"
+
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Drag the point, type it, or put it on a vertex."
+msgstr ""
 
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
@@ -27767,6 +27802,7 @@ msgstr "食物"
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -29425,6 +29461,10 @@ msgstr "组"
 #, fuzzy
 msgid "Group"
 msgstr "组"
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
+msgstr ""
 
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
@@ -31553,6 +31593,10 @@ msgstr "游戏内颜色"
 msgid "In-game time"
 msgstr "游戏内时间"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Include features"
@@ -33125,6 +33169,7 @@ msgstr "类型"
 
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointKinds.tsx
 msgid "Kind {0}"
 msgstr ""
 
@@ -33630,6 +33675,14 @@ msgstr "退出测量工具"
 #, fuzzy
 msgid "Leave the measure tool ({measureKey})"
 msgstr "退出测量工具（{measureKey}）"
+
+#: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr ""
+
+#: src/lego/shortcuts.ts
+msgid "Leave the turning point tool"
+msgstr ""
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -35026,6 +35079,10 @@ msgstr "让 {rowLabel} 跟随游戏"
 msgid "Make a map feature from a model file."
 msgstr "用模型文件制作地图物体。"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr ""
+
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
 msgid "Make a variant"
@@ -36199,6 +36256,10 @@ msgstr "金属维持消耗（旧名称）"
 msgid "Metal used"
 msgstr "金属消耗"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr ""
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 #, fuzzy
 msgid "Metric in the timeline: {name}"
@@ -36228,6 +36289,10 @@ msgstr "里程碑"
 #, fuzzy
 msgid "Military"
 msgstr "军事"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -36915,6 +36980,10 @@ msgstr "上移生成项"
 #, fuzzy
 msgid "Move the selection"
 msgstr "移动所选对象"
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Move the turning point"
+msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -44536,7 +44605,7 @@ msgstr "飞行速度每帧每 elmo 对应的俯仰速度"
 msgid "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 msgstr "单位加速时让主体后仰，制动时前倾，幅度与力度成正比，然后缓缓回正。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Pivot point"
 msgstr "枢轴点"
@@ -50270,6 +50339,10 @@ msgstr "保存中"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "保存到其他位置没有问题，因为没有游戏会读取它。要写入游戏自己的文件，请先关闭游戏。"
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr ""
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 #, fuzzy
 msgid "Saving the result"
@@ -50308,6 +50381,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr "说明它属于哪个阵营，以便记住 {def}"
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -53302,6 +53376,10 @@ msgstr "单位被摧毁时，让主体下沉并倾斜成留下的残骸姿势。
 msgid "Sit on the ground"
 msgstr "贴地"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Sit on the ground: the unit is already on it"
@@ -54169,6 +54247,11 @@ msgstr "溅射衰减形状"
 #, fuzzy
 msgid "Split new players"
 msgstr "分散新玩家"
+
+#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
+msgstr ""
 
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
@@ -59477,7 +59560,7 @@ msgstr ""
 msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "此部件旋转所围绕的点，也是其子级悬挂的位置。腿应该设在顶端，而不是中间。"
@@ -62150,6 +62233,10 @@ msgstr "此部件没有说明它来自哪款游戏。"
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr "这一块的地面有孔洞。图块在这些位置会是实心的。"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr ""
+
 #: src/lego/unitGame.ts
 #, fuzzy
 msgid "This piece is from {pieceGame}. This unit is for {unitGameName}."
@@ -64043,12 +64130,16 @@ msgstr "按游戏的放置方式旋转了 270 度"
 msgid "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 msgstr "旋转后它会立在轮廓标出的格子上。它的长宽互换，所以会移动半个建造格。"
 
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Turning point"
+msgstr ""
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Turning right"
 msgstr "右转"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Turns about"
 msgstr "旋转中心"
@@ -65260,6 +65351,10 @@ msgstr "未观看"
 #, fuzzy
 msgid "Up"
 msgstr "上"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
+msgstr ""
 
 #: src/content/stats.ts
 #, fuzzy
@@ -67734,6 +67829,10 @@ msgstr "斜坡宽度"
 #, fuzzy
 msgid "Width to level"
 msgstr "平整宽度"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

@@ -14,6 +14,7 @@ import {
   snapRotation,
   type Vec3,
 } from "../../snapping";
+import { inPieceSpace } from "./anchorsAndSnapping";
 import { handleBox } from "./collisionHandles";
 import { type GizmoMode, ROTATION_STEP } from "./ModelViewport";
 import { packSubject, showPackHandles } from "./packHandles";
@@ -25,7 +26,8 @@ import { attachPiece, draggedGroup, showAllAxes } from "./slideHandle";
  *
  * A volume is measured along the model's own axes, so it has no rotation to
  * drag and rotate falls back to move. The aim point is one point, so it has no
- * size either and every mode falls back to move. A pose changes a piece's turn
+ * size either and every mode falls back to move. The same goes for the turning
+ * point of a piece. A pose changes a piece's turn
  * and move and never its size, so scale falls back to move there too.
  */
 export function gizmoMode(
@@ -33,8 +35,9 @@ export function gizmoMode(
   editingVolume: boolean,
   editingAim: boolean,
   posing = false,
+  editingPivot = false,
 ): GizmoMode {
-  if (editingAim) return "translate";
+  if (editingAim || editingPivot) return "translate";
   if (posing && mode === "scale") return "translate";
   return editingVolume && mode === "rotate" ? "translate" : mode;
 }
@@ -66,6 +69,8 @@ function attachToSelection(
   selectedIds: string[],
   placingAnchor: boolean,
 ) {
+  // A joined piece hides the axis through its face, and nothing else does.
+  showAllAxes(state.gizmo);
   if (state.posing) {
     attachPosed(state, project, selectedIds);
     return;
@@ -91,6 +96,21 @@ function attachToSelection(
     state.groupIds = [];
     state.groupChanges = new Map();
     state.gizmo.attach(state.aimMark);
+    return;
+  }
+
+  if (state.editPivotId && state.pivotMark.visible) {
+    state.groupIds = [];
+    state.groupChanges = new Map();
+    state.gizmo.attach(state.pivotMark);
+    return;
+  }
+
+  // The clicks are for the piece's groups, and the handles would sit over them.
+  if (state.splitTool) {
+    state.groupIds = [];
+    state.groupChanges = new Map();
+    state.gizmo.detach();
     return;
   }
 
@@ -145,7 +165,6 @@ function attachPosed(
     state.gizmo.detach();
     return;
   }
-  showAllAxes(state.gizmo);
   state.gizmo.attach(group);
 }
 
@@ -254,6 +273,29 @@ export function commitGroup(state: SceneState) {
 export function commitAim(state: SceneState) {
   const { position } = state.aimMark;
   state.onAimChangeRef.current?.([position.x, position.y, position.z]);
+}
+
+/**
+ * Write a dragged turning point back to the document.
+ *
+ * The marker stands in the world, so it goes back into the piece's own space.
+ * A piece with a scale of 0 has none, and the marker goes back where it was.
+ */
+export function commitPivot(state: SceneState) {
+  const pieceId = state.editPivotId;
+  const from = state.pivotFrom;
+  if (!pieceId || !from) return;
+  const group = state.groups.get(pieceId);
+  const piece = pieceById(state.projectRef.current, pieceId);
+  const { position } = state.pivotMark;
+  if (!group || !piece || position.equals(new THREE.Vector3(...from))) return;
+  group.updateWorldMatrix(true, false);
+  const pivot = inPieceSpace(group, piece, position);
+  if (!pivot.every(Number.isFinite)) {
+    position.set(...from);
+    return;
+  }
+  state.onPivotChangeRef.current?.(pieceId, pivot);
 }
 
 /**

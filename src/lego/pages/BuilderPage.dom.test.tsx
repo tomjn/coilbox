@@ -14,6 +14,7 @@
  */
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -25,12 +26,22 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BIPED, projectFromPlan } from "../bodyPlans";
+import { resolveConnections } from "../connectors";
+import type { NewMesh } from "../meshGroups";
 import { type LegoProject, newProject } from "../model";
 import type { RawGeometry } from "../rawGeometry";
 import { rerollPart } from "../rerollPart";
 import { type ShapeKind, type ShapeSwatch, setShapeSwatches } from "../shapes";
+import {
+  boxesMesh,
+  geometryOf,
+  meshPiece,
+  NO_PARTS,
+  unitOf,
+} from "../splitFixtures";
 import { holdTextures } from "../textureStore";
 import type { LegoDocumentSession } from "../useLegoDocument";
+import type { SplitTool } from "./components/useSplitTool";
 
 const doc: { current: LegoDocumentSession } = { current: null as never };
 
@@ -123,8 +134,18 @@ vi.mock("../useRawGeometry", () => ({
     loading: false,
     error: null,
     missingTextures: [],
+    adopt,
   }),
 }));
+const adopt = vi.fn();
+const addMeshes = vi.fn();
+vi.mock("../liftIntoUnit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../liftIntoUnit")>()),
+  addMeshes: (...args: unknown[]) => addMeshes(...args),
+}));
+
+/** What the view was last told of the split tool. */
+let viewSplit: SplitTool | null | undefined;
 
 // Draws its `chrome`, which is the toolbar over the view, in one view or in
 // four as a test sets.
@@ -132,9 +153,14 @@ const layout = { banded: false };
 vi.mock("./components/ModelViewport", () => ({
   ModelViewport: ({
     chrome,
+    splitTool,
   }: {
     chrome?: (banded: boolean, corner: React.ReactNode) => React.ReactNode;
-  }) => chrome?.(layout.banded, null),
+    splitTool?: SplitTool | null;
+  }) => {
+    viewSplit = splitTool;
+    return chrome?.(layout.banded, null);
+  },
 }));
 
 // Reads the app's own settings store for its target engine, which nothing
@@ -1011,6 +1037,228 @@ describe("the reroll action for a selected piece", () => {
     await screen.findByRole("button", { name: "Script" });
     expect(screen.queryByRole("button", { name: "Reroll part" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Reroll module" })).toBeNull();
+  });
+});
+
+describe("the Turns about menu (#7276)", () => {
+  it("says Custom for a point of its own, and can pick Middle from there", async () => {
+    const base = unit({ imported: { source: "/tmp/unit.s3o" } });
+    const project = {
+      ...base,
+      pieces: [
+        ...base.pieces,
+        {
+          id: "leg",
+          name: "leg",
+          parentId: "base",
+          partId: null,
+          meshId: "leg",
+          meshBox: { min: [-1, -4, -1], max: [1, 0, 1] },
+          pivot: [0, -1, 0],
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+        },
+      ],
+    } as LegoProject;
+    show(project, "leg");
+
+    const menu = await screen.findByRole("combobox", { name: "Pivot point" });
+    expect(menu.textContent).toBe("Custom");
+
+    fireEvent.keyDown(menu, { key: "Enter" });
+    fireEvent.keyDown(screen.getByRole("option", { name: "Middle" }), {
+      key: "Enter",
+    });
+
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    const next = edit.mock.lastCall?.[0](project) as LegoProject;
+    expect(next.pieces.find((p) => p.id === "leg")?.pivot).toEqual([0, -2, 0]);
+  });
+});
+
+describe("the turning point fields (#7278)", () => {
+  const LEG = {
+    id: "leg",
+    name: "leg",
+    parentId: "base",
+    partId: null,
+    meshId: "leg",
+    meshBox: { min: [-1, -4, -1], max: [1, 0, 1] },
+    position: [0, 0, 0],
+    rotation: [0, 0, 0],
+    scale: [1, 1, 1],
+  };
+
+  it("makes one edit of a typed number", async () => {
+    const base = unit({ imported: { source: "/tmp/unit.s3o" } });
+    const project = {
+      ...base,
+      pieces: [...base.pieces, LEG],
+    } as LegoProject;
+    show(project, "leg");
+
+    const field = await screen.findByLabelText("Turning point Y");
+    fireEvent.change(field, { target: { value: "-3" } });
+    fireEvent.blur(field);
+
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    expect(edit).toHaveBeenCalledTimes(1);
+    expect(edit.mock.calls[0][1]).toEqual({ alone: true });
+    const next = edit.mock.calls[0][0](project) as LegoProject;
+    expect(next.pieces.find((p) => p.id === "leg")?.pivot).toEqual([0, -3, 0]);
+  });
+
+  it("offers no button for an empty piece", async () => {
+    const base = unit();
+    const empty = {
+      ...LEG,
+      id: "flare",
+      meshId: undefined,
+      meshBox: undefined,
+    };
+    show({ ...base, pieces: [...base.pieces, empty] } as LegoProject, "flare");
+
+    await screen.findByRole("button", { name: "Script" });
+    expect(
+      screen.queryByRole("button", { name: "Move the turning point" }),
+    ).toBeNull();
+  });
+});
+
+describe("the split tool (#7280)", () => {
+  const MESH = boxesMesh("m", [
+    { at: [5, 0, 0], half: 1 },
+    { at: [0, 0, 0], half: 1 },
+    { at: [2, 2, 2], half: 1 },
+  ]);
+
+  async function open(mesh = MESH) {
+    addMeshes.mockReset();
+    adopt.mockReset();
+    notice.mockReset();
+    loadedRaw = geometryOf([mesh]);
+    const project = unitOf([meshPiece(loadedRaw, "hull", "m")]);
+    show(project, "hull");
+    fireEvent.click(await screen.findByRole("button", { name: "Split piece" }));
+    return project;
+  }
+  const row = (name: RegExp) => screen.getByRole("button", { name });
+  const make = () => screen.getByRole("button", { name: "Make a new piece" });
+
+  it("picks the same group from the list and from the view", async () => {
+    await open();
+    expect(viewSplit?.groups.triangles).toEqual([24, 12]);
+    fireEvent.click(row(/Group 2 12 triangles/));
+    expect([...(viewSplit?.picked ?? [])]).toEqual([1]);
+    expect(row(/Group 2/).querySelector("svg")).not.toBeNull();
+    expect(row(/Group 1/).querySelector("svg")).toBeNull();
+    act(() => viewSplit?.onToggle(0));
+    expect(row(/Group 1 24 triangles/).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    act(() => viewSplit?.onToggle(1));
+    expect(row(/Group 2/).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("needs a group picked and one left behind", async () => {
+    await open();
+    expect(make()).toHaveProperty("disabled", true);
+    fireEvent.click(row(/Group 1/));
+    expect(make()).toHaveProperty("disabled", false);
+    fireEvent.click(row(/Group 2/));
+    expect(make()).toHaveProperty("disabled", true);
+  });
+
+  it("writes the meshes, then makes one edit and selects the new piece", async () => {
+    const project = await open();
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) => {
+      expect(edit).not.toHaveBeenCalled();
+      return geometryOf([MESH, ...meshes]);
+    });
+    fireEvent.click(row(/Group 2/));
+    fireEvent.click(make());
+
+    await waitFor(() => expect(edit).toHaveBeenCalledTimes(1));
+    expect(addMeshes.mock.calls[0][0]).toBe("unit");
+    expect(adopt).toHaveBeenCalledTimes(1);
+    expect(edit.mock.calls[0][1]).toEqual({ alone: true });
+    const next = edit.mock.calls[0][0](project) as LegoProject;
+    expect(next.pieces.map((piece) => piece.name)).toEqual([
+      "base",
+      "hull",
+      "hull2",
+    ]);
+    expect(doc.current.select).toHaveBeenCalledWith(next.pieces[2].id);
+  });
+
+  it("names the pieces a split lets go of", async () => {
+    await open();
+    expect(notice).not.toHaveBeenCalled();
+    cleanup();
+    // The large group is the top of the hull's box, and the hat sits on it.
+    const { project } = resolveConnections(
+      unitOf([
+        meshPiece(loadedRaw as RawGeometry, "hull", "m"),
+        meshPiece(loadedRaw as RawGeometry, "hat", "m", {
+          parentId: "hull",
+          connection: { connector: "-y", to: "+y" },
+        }),
+      ]),
+      NO_PARTS,
+    );
+    show(project, "hull");
+    fireEvent.click(await screen.findByRole("button", { name: "Split piece" }));
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) =>
+      geometryOf([MESH, ...meshes]),
+    );
+    fireEvent.click(row(/Group 1/));
+    fireEvent.click(make());
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      level: "info",
+      body: "Detached: hat",
+    });
+  });
+
+  it("changes nothing when the write fails, and says so", async () => {
+    await open();
+    addMeshes.mockRejectedValue(new Error("disk full"));
+    fireEvent.click(row(/Group 2/));
+    fireEvent.click(make());
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      level: "error",
+      body: expect.stringContaining("disk full"),
+    });
+    expect(doc.current.edit).not.toHaveBeenCalled();
+    expect(adopt).not.toHaveBeenCalled();
+    // The pick is still there to try again.
+    await waitFor(() => expect(make()).toHaveProperty("disabled", false));
+  });
+
+  it("says when a piece is all one group, and takes no clicks", async () => {
+    await open(boxesMesh("m", [{ at: [0, 0, 0], half: 1 }]));
+    expect(screen.getByText("This piece is all one group.")).toBeTruthy();
+    expect(viewSplit).toBeNull();
+  });
+
+  it("goes off when the turning point tool comes on", async () => {
+    await open();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Move the turning point" }),
+    );
+    expect(viewSplit).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Split piece" }));
+    expect(viewSplit).not.toBeNull();
+    expect(
+      screen
+        .getByRole("button", { name: "Move the turning point" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
   });
 });
 

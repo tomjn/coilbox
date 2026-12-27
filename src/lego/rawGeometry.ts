@@ -29,7 +29,7 @@ const BLOB_MAGIC = "CBLEGO\0\0";
 /** Raw imported geometry. The parts pack is version 1 and is a different shape. */
 const SUPPORTED_BLOB_VERSION = 2;
 /** x, y, z, nx, ny, nz, u, v as float32, the s3o vertex record. */
-const FLOATS_PER_VERTEX = 8;
+export const FLOATS_PER_VERTEX = 8;
 /** Magic, version, mesh count, and four block offsets with their lengths. */
 const BLOB_HEADER_SIZE = 40;
 
@@ -246,6 +246,32 @@ export function mergeRawGeometry(
   return { byId, vertices, indices };
 }
 
+/** One new mesh as a geometry of its own, measured, ready to merge into a
+ *  unit's. */
+export function rawGeometryOf(
+  id: string,
+  vertices: Float32Array,
+  indices: Uint32Array,
+): RawGeometry {
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  for (let at = 0; at < vertices.length; at += FLOATS_PER_VERTEX) {
+    for (let axis = 0; axis < 3; axis++) {
+      min[axis] = Math.min(min[axis], vertices[at + axis]);
+      max[axis] = Math.max(max[axis], vertices[at + axis]);
+    }
+  }
+  const mesh: RawMesh = {
+    id,
+    vFirst: 0,
+    vCount: vertices.length / FLOATS_PER_VERTEX,
+    iFirst: 0,
+    iCount: indices.length,
+    bbox: { min, max },
+  };
+  return { byId: new Map([[id, mesh]]), vertices, indices };
+}
+
 /** Read one project's geometry sidecar, or throw saying why it could not be. */
 export async function loadRawGeometry(projectId: string): Promise<RawGeometry> {
   const raw = await loadRawGeometryIfAny(projectId);
@@ -354,18 +380,19 @@ export function getMeshGeometry(
  * skips this and shares `getMeshGeometry`'s own cache, same as before this
  * existed.
  *
- * Cached against the piece's fix fields, so dragging a slider elsewhere in
- * the builder does not recompute a mesh's normals on every sync.
+ * Cached against the piece's mesh and fix fields, so dragging a slider elsewhere
+ * in the builder does not recompute a mesh's normals on every sync.
  */
 const fixedGeometryCache = new WeakMap<
   RawGeometry,
   Map<string, { sig: string; geometry: THREE.BufferGeometry }>
 >();
 
-/** A cache key for a piece's own fix fields, so a change to any of them
- *  invalidates the cached geometry built from the one before it. */
+/** A cache key for a piece's mesh and its own fix fields, so a change to any of
+ *  them invalidates the cached geometry built from the one before it. A split
+ *  or an undo of one gives a piece another mesh. */
 function fixSignature(piece: LegoPiece): string {
-  return `${piece.uvFlip ?? false}|${piece.uvMirror ?? false}|${piece.normalsAngle ?? ""}`;
+  return `${piece.meshId}|${piece.uvFlip ?? false}|${piece.uvMirror ?? false}|${piece.normalsAngle ?? ""}`;
 }
 
 /** The geometry a piece draws, after whichever of its own fixes apply. Null

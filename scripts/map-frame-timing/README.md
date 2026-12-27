@@ -136,6 +136,8 @@ Measured on 27 December 2026 for #5961, on a MacBook Pro with an M1 Pro. Each ce
 | Moon, 5 burning and 5 smouldering | close | 4.34 | 0.67 | 7.80 |
 | Moon, 5 burning and 5 smouldering | tilted | 10.19 | 0.68 | 12.90 |
 
+The heat haze over a Volcanic map's lava came after that table (#5962). It is only drawn in a frame like this. It takes the close pose from 0.57 to 0.88 ms and the tilted pose from 0.59 to 0.71 ms, each the best of two rounds before and three after, on the same machine and day.
+
 The picture takes longest on a Temperate map, which needs two: one of everything, and one with the borders and badges in black, because the cloud shadows go between them and the ground.
 
 ## The towns' share

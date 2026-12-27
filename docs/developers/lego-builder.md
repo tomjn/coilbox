@@ -38,8 +38,14 @@ The opposite face stays where it is, unless the part is joined, in which case it
 
 - **Name.** Lower case and unique, because a unit script addresses pieces by name.
 - **Hangs off.** Which piece carries it. Dragging a row onto another in the tree does the same thing. Changing it detaches a joined part, which stays where it is.
-- **Turns about.** Where the piece's origin sits inside its part: middle, top, bottom, left, right, front or back. This is the point the piece turns about and the point its children hang from. A leg wants its top, not its middle.
+- **Turns about.** Where the piece's origin sits inside its part: middle, top, bottom, left, right, front or back. A piece of an imported model can also go back to the point it was imported with, under **As imported**, when that is none of the seven. The menu says **Custom** when the point is none of these. This is the point the piece turns about and the point its children hang from. A leg wants its top, not its middle. The button beside the menu puts the move handles on the point. Drag it, or click the piece to put it on the nearest vertex. The piece and everything hanging off it stay still. The three fields under the menu are the same point in the piece's own space, where 0, 0, 0 is the middle of a part or the point an imported piece came with. With symmetry on, a twin or a ring gets the same point. Saved poses and actions turn the piece about the new point.
 - **Role.** What the piece is, so the animation presets know what to move.
+
+**Split an imported piece.** A model made elsewhere often arrives as one piece, so its turret cannot turn. Select the piece and press **Split piece**. The view gives each group of triangles that is not joined to the rest a colour of its own, and a list beside it has them with the largest first. Pick groups by clicking them in the view or in the list, and click again to let one go. Point at a row in the list to see a box round its group. **Make a new piece** turns the picked groups into one new piece, as one undo step. At least one group has to stay behind.
+
+The new piece hangs off the one it came from and nothing moves. It turns about its own middle, so put its [turning point](#build-a-unit) on the real joint next. The old piece keeps its name, its role and its children. Both keep their texture fixes, and a piece from a game can still only be used in that game. Something joined to a face of the old piece is detached where it stands if that face has moved. A duplicate of the piece does not change.
+
+Triangles that share a corner position count as joined. A piece that is all one group says so, and has to be cut in a modelling program such as Blender.
 
 **Add empty pieces** with the `+` above the piece tree. An empty piece has no geometry. It carries other pieces, and it is how flares, aim points and emit points are made. Empty pieces are real pieces in the exported model, not an editor convenience.
 
@@ -461,7 +467,7 @@ An action holds either pose keys or tracks, never both. A track is one channel, 
 
 For an action made of poses this writes the script it always wrote, except that two keys in a row that write no calls share one `Sleep`, and a looping action that cannot loop ends with a `Sleep` as before.
 
-`bakeAction` plays the plan from rest, one frame at a time, as the engine and the Rust script runtime move a piece: at a constant speed, with a turn taking the shorter way round. The engine's step is `fmod(dest - cur + 3π, 2π) - π` (`UnitScript.cpp:142`), so a turn of more than half a circle between two keys goes the other way round, and exactly half goes the negative way (`shortestTurn`). The problems list names such a turn with its action, piece, axis and frames, and asks for a key between them. The script is still written as the engine will play it. The bake and the printed script agree on every frame to four places, which `actionTracks.test.ts` checks under luajit.
+`bakeAction` plays the plan from rest, one frame at a time, as the engine and the Rust script runtime move a piece: at a constant speed, with a turn taking the shorter way round. The engine's step is `fmod(dest - cur + 3π, 2π) - π` (`UnitScript.cpp:142`), so one call for half a circle or more can go the other way round. `planAction` cuts such a turn into steps of at most a third of a circle (`turnSteps`), each ending on a whole frame, so the piece goes the way its keys say. The keys stay as they are. This covers the way from rest and the wrap of a loop as well. In the script each step but the last ends with the comment `-- on the way to the next key`. A turn with less than one frame for each third of a circle is written as one call, and the problems list says it has too few frames. The bake and the printed script agree on every frame to four places, which `actionTracks.test.ts` checks under luajit.
 
 `normaliseTracks` drops keys that start no change and end no change, such as a repeat of the previous value at the end of an action that does not loop. The script does not write them, so a reader cannot bring them back. It keeps a key on the first frame, which a blend uses, and for a looping action a key on the last, which sets the lap.
 
@@ -539,7 +545,7 @@ A simple script becomes actions, which you can then edit like any other. See [Ac
 - For a looping thread started by `StartMoving`, `Activate`, `StartBuilding` or a function of its own, a stop call-in (`StopMoving`, `Deactivate`, `StopBuilding` or the function's name with `Stop` after it) that calls a `local function` of a `Signal` followed by `Turn` or `Move` calls back to 0.
 - Any other call-in either empty or exactly what the builder writes for it, such as `Killed` exploding the root piece. A call-in left empty gets the builder's version.
 
-A script the builder wrote from actions reads back to the same actions, and those write the same script again. The exception is a one shot action that blends in, which reads back with its first key on the frame the blend ends on, so its frames can differ from the original while its script does not. For tracks, "the same" means `normaliseTracks` of them, because the script has no calls for a key that starts no change and ends none. An action of one key is the old shape and so is read back as a pose key, which has the same track. Two things can change in a hand written script that fits. A stop sends pieces back to rest at the builder's speed, and a loop with no lead in reaches its first key from rest in that key's time, where the script took the loop's speed.
+A script the builder wrote from actions reads back to the same actions, and those write the same script again. The exception is a one shot action that blends in, which reads back with its first key on the frame the blend ends on, so its frames can differ from the original while its script does not. For tracks, "the same" means `normaliseTracks` of them, because the script has no calls for a key that starts no change and ends none. An action of one key is the old shape and so is read back as a pose key, which has the same track. Two things can change in a hand written script that fits. A stop sends pieces back to rest at the builder's speed, and a loop with no lead in reaches its first key from rest in that key's time, where the script took the loop's speed. The comment on a step is how the reader knows it is not a key. Take the comments out and each step reads as a key, with the same motion. An action of poses with such a turn reads back as tracks. A script with one call for half a circle or more stays the unit's own, because the game turns it the shorter way.
 
 **Discard this script and use the presets** gives it back. The stored text goes and the unit is generated from its presets again. Undo brings the text back if that was a mistake, so copy it first if you want to keep it past this session. The case worth knowing about: a unit whose script was taken over and then emptied animates nothing and no preset can reach it, and this is the only way out short of editing files on disk.
 
@@ -789,6 +795,18 @@ The numbers are the ones the next export would write. A field changed by hand in
 ### Where to change a number
 
 The unit's file in the game, `units/<unit>.lua`, is the only place a built unit's stats are kept. The builder writes the fields the build decides: the worth table's totals, movement, the builder keys, the weapon slots and the rest listed under [What export writes](#what-export-writes). Unit tweaks can change any field, including those. Once a change from Unit tweaks is written into the file, export treats that field as set by hand and stops updating it.
+
+## Opening a model file
+
+A model picked off disk can be corrected before it opens, because modelling tools do not agree on how long a unit is or which way is up. The drawer offers:
+
+- **Scale.** The number of elmos in one of the file's units, with shortcuts for metres (8), centimetres (0.08), millimetres (0.008) and inches (0.2032). A metre is 8 elmos, the engine's own figure.
+- **Up in the file.** Y or Z. Z turns the model a quarter turn about x.
+- **Sit on the ground and centre.** Puts the lowest point on the ground and the middle of the model on the origin, by moving the root piece.
+
+The drawer shows the model's size in elmos and its footprint in squares of 16 elmos. The defaults open the file as it was read.
+
+The correction is worked into the vertices and piece positions, so every piece opens with a scale of 1 and no rotation. The model's radius, height and middle point follow it. An `.s3o` coilbox exported, and a model opened out of a game, have no options.
 
 ## Opening a unit from a game
 

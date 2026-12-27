@@ -14,6 +14,7 @@ import { describeError } from "@/i18n/uiError";
 
 import { legoGeometrySave } from "./bindings";
 import { moduleForUnit, withMeshBoxes } from "./liftPiece";
+import type { NewMesh } from "./meshGroups";
 import type { LegoProject } from "./model";
 import {
   encodeRawGeometry,
@@ -21,7 +22,21 @@ import {
   loadRawGeometryIfAny,
   mergeRawGeometry,
   type RawGeometry,
+  rawGeometryOf,
 } from "./rawGeometry";
+
+/** The last change to a unit's geometry file, whether it worked or not. */
+let lastAdd: Promise<unknown> = Promise.resolve();
+
+/**
+ * Run changes to a unit's geometry file one at a time. Each reads the file, adds
+ * to it and writes it whole, so two at once would lose the meshes of the first.
+ */
+function inTurn<T>(add: () => Promise<T>): Promise<T> {
+  const next = lastAdd.then(add);
+  lastAdd = next.catch(() => {});
+  return next;
+}
 
 /**
  * The module as it goes into the unit `unitId`, and the unit's geometry with
@@ -50,7 +65,16 @@ export async function liftIntoUnit(
  * unit `unitId`'s, and return the unit's geometry. Writes nothing when the unit
  * already holds them.
  */
-async function copyMeshes(
+function copyMeshes(
+  unitId: string,
+  fromId: string,
+  name: string,
+  keys: ReadonlyMap<string, string>,
+): Promise<RawGeometry | null> {
+  return inTurn(() => copyMeshesNow(unitId, fromId, name, keys));
+}
+
+async function copyMeshesNow(
   unitId: string,
   fromId: string,
   name: string,
@@ -72,6 +96,34 @@ async function copyMeshes(
     bytes: Array.from(gzipSync(encodeRawGeometry(merged))),
   });
   return merged;
+}
+
+/**
+ * Add new meshes to the geometry file of the unit `unitId`, and return the
+ * unit's geometry (#7280). The meshes already in the file stay, so undo has
+ * something to go back to. Throws, saying why, when the file cannot be read or
+ * written, and then nothing has changed.
+ */
+export function addMeshes(
+  unitId: string,
+  meshes: NewMesh[],
+): Promise<RawGeometry> {
+  return inTurn(async () => {
+    const raw = meshes.reduce(
+      (into, { id, vertices, indices }) =>
+        mergeRawGeometry(
+          into,
+          rawGeometryOf(id, vertices, indices),
+          new Map([[id, id]]),
+        ),
+      await loadRawGeometry(unitId),
+    );
+    await legoGeometrySave({
+      id: unitId,
+      bytes: Array.from(gzipSync(encodeRawGeometry(raw))),
+    });
+    return raw;
+  });
 }
 
 /**
