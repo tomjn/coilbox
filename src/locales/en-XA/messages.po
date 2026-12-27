@@ -10059,6 +10059,7 @@ msgstr ""
 msgid "Add option"
 msgstr ""
 
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 msgid "Add picture"
 msgstr ""
@@ -35265,6 +35266,10 @@ msgstr ""
 msgid "Paint the sea floor"
 msgstr ""
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Painted into the map's texture. Shows in every game."
+msgstr ""
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 msgid "Painting the ground…"
 msgstr ""
@@ -41383,6 +41388,7 @@ msgstr ""
 msgid "Select a map"
 msgstr ""
 
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
 msgid "Select a picture"
 msgstr ""

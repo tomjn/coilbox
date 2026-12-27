@@ -336,6 +336,10 @@ import {
   OUTPUT_HEIGHT,
   PANEL_WIDTH,
 } from "./components/previewLayout";
+import {
+  ProjectPicturesProvider,
+  useProjectPictures,
+} from "./components/projectPictures";
 import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
@@ -2645,8 +2649,16 @@ export default function CompilePage() {
     worldHeight: textureInfo?.height ?? 0,
     seaColour: seaFloor?.colour,
   });
+  // The pictures the author adds, for patches and for marks on the ground.
+  const pictures = useProjectPictures({
+    folder: docFolder,
+    ready: mapDoc.ready,
+    width: textureInfo?.width ?? 0,
+    height: textureInfo?.height ?? 0,
+  });
   // The author's own pictures on part of the ground, under the Patches tool.
   const patchTool = usePatchToolState({
+    addPicture: pictures.add,
     active: tool.id === "patches" && mapDoc.ready,
     ready: mapDoc.ready,
     handle: sceneHandle,
@@ -4001,10 +4013,12 @@ export default function CompilePage() {
                             <SunToolProvider value={sunTool}>
                               <TileToolProvider value={tileTool}>
                                 <PatchToolProvider value={patchTool.tool}>
-                                  <tool.panel
-                                    doc={mapDoc.doc}
-                                    change={changeDoc}
-                                  />
+                                  <ProjectPicturesProvider value={pictures}>
+                                    <tool.panel
+                                      doc={mapDoc.doc}
+                                      change={changeDoc}
+                                    />
+                                  </ProjectPicturesProvider>
                                 </PatchToolProvider>
                               </TileToolProvider>
                             </SunToolProvider>

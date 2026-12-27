@@ -12467,6 +12467,7 @@ msgstr "Ajouter un objectif"
 msgid "Add option"
 msgstr "Ajouter une option"
 
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
 msgid "Add picture"
@@ -43516,6 +43517,10 @@ msgstr "Page {current} sur {lastPage}"
 msgid "Paint the sea floor"
 msgstr "Peindre le fond marin"
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Painted into the map's texture. Shows in every game."
+msgstr ""
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "Painting the ground…"
@@ -51042,6 +51047,7 @@ msgstr "Sélectionner une carte de hauteur"
 msgid "Select a map"
 msgstr "Sélectionner une carte"
 
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
 #, fuzzy
 msgid "Select a picture"
