@@ -304,3 +304,61 @@ describe("marks", () => {
     ]);
   });
 });
+
+describe("point overlays", () => {
+  const point = { x: 10, z: 20, rot: 90, value: 5, kind: "well", extra: 1 };
+  const overlay = {
+    key: "oil",
+    name: "Oil",
+    description: "Where derricks go",
+    color: "#222222",
+    valueName: "Barrels",
+    kinds: [
+      { id: "well", feature: "derrick", picture: "stain", from: 2, extra: [1] },
+    ],
+    points: [point, { x: 1, z: 2, rot: 0, chosen: true }],
+    extra: { a: true },
+  };
+  const read = (more: object) => parseMapDoc(JSON.stringify(more));
+
+  it("reads what it saves, with the fields it does not know", () => {
+    const more = { overlays: [overlay], removedOverlays: ["gas"] };
+    const parsed = read(more) as { doc: MapDoc };
+    expect(parsed.doc).toMatchObject(more);
+    expect(parseMapDoc(serializeMapDoc(parsed.doc))).toEqual(parsed);
+  });
+
+  it("saves neither field for a project with no overlays", () => {
+    const saved = serializeMapDoc((read({}) as { doc: MapDoc }).doc);
+    expect(saved).toBe(serializeMapDoc(emptyMapDoc()));
+    expect(saved).not.toMatch(/overlays/i);
+  });
+
+  it("names a bad field", () => {
+    const bad = (patch: object) =>
+      read({ overlays: [{ ...overlay, ...patch }] });
+    expect(bad({ points: [point, { ...point, value: "5" }] })).toEqual({
+      error: "overlays[0].points[1].value must be a number",
+    });
+    expect(bad({ points: [{ ...point, chosen: false }] })).toEqual({
+      error: "overlays[0].points[0].chosen must be true or left out",
+    });
+    expect(bad({ kinds: [{ id: "a", from: "1" }] })).toEqual({
+      error: "overlays[0].kinds[0].from must be a number",
+    });
+    expect(bad({ color: undefined })).toEqual({
+      error: "overlays[0].color must be text",
+    });
+    expect(read({ removedOverlays: [1] })).toEqual({
+      error: "removedOverlays[0] must be text",
+    });
+  });
+
+  it("opens a key that is not allowed or used twice", () => {
+    const overlays = [
+      { ...overlay, key: "../Oil" },
+      { ...overlay, key: "../Oil" },
+    ];
+    expect(read({ overlays })).toMatchObject({ doc: { overlays } });
+  });
+});
