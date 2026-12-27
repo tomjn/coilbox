@@ -85,7 +85,7 @@ vi.mock("./VerificationCodeDialog", () => ({
 
 const BATTLE_ID = 7;
 
-const lobbyState = (inBattle: boolean): LobbyState =>
+const lobbyState = (inBattle: boolean, battle?: Partial<Battle>): LobbyState =>
   ({
     myUsername: "AF",
     compflags: [],
@@ -96,7 +96,11 @@ const lobbyState = (inBattle: boolean): LobbyState =>
       ? {
           [String(BATTLE_ID)]: {
             id: BATTLE_ID,
+            tachyonId: null,
+            host: "Host",
+            title: "Evening game",
             members: { AF: { scriptPassword: "echoed" } },
+            ...battle,
           },
         }
       : {},
@@ -390,6 +394,72 @@ describe("auto-rejoin after a dropped connection", () => {
     });
 
     expect(joinKeyFor(BAR_KEY, BATTLE_ID)).toBeNull();
+  });
+});
+
+/** A battle id is used again, so the id alone is not enough (issue #7065). */
+describe("another battle with the id of the one the player left", () => {
+  const CLOSED = "Your battle is no longer open";
+  const titles = () => wire.notified.map((n) => n.title);
+
+  it("is not joined, and the player is told theirs has closed", async () => {
+    await inBattleJoinedWith(undefined);
+
+    wire.state = lobbyState(true, { host: "Stranger", title: "Other game" });
+    await dropAndReconnect();
+
+    expect(wire.joinCalls).toHaveLength(0);
+    expect(titles()).toContain(CLOSED);
+  });
+
+  it("is told apart from the player's own under a new title", async () => {
+    await inBattleJoinedWith(undefined);
+
+    wire.state = lobbyState(true, { title: "Late game" });
+    await dropAndReconnect();
+
+    expect(wire.joinCalls).toHaveLength(1);
+    expect(titles()).not.toContain(CLOSED);
+  });
+
+  const ROOM_KEY = "AF@192.168.1.45:8200";
+
+  /** In a room's battle, dropped with no reason, and connected to `after`. */
+  async function roomComesBackAs(after: Partial<Battle>) {
+    wire.state = lobbyState(true);
+    render(
+      <MultiplayerProvider>
+        <Probe />
+      </MultiplayerProvider>,
+    );
+    await act(async () => {});
+    await act(async () => {
+      await store.connectDirect(8200, "AF", "192.168.1.45");
+    });
+    await ready(ROOM_KEY);
+    wire.joinCalls.length = 0;
+
+    wire.state = lobbyState(true, after);
+    await fire(ROOM_KEY, { kind: "disconnected", reason: null });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    await ready(ROOM_KEY);
+  }
+
+  it("is not joined in a direct room when only the title differs", async () => {
+    await roomComesBackAs({ title: "Other game" });
+
+    expect(wire.dials).toBe(2);
+    expect(wire.joinCalls).toHaveLength(0);
+    expect(titles()).toContain(CLOSED);
+  });
+
+  it("does not stop a rejoin of the same direct room", async () => {
+    await roomComesBackAs({});
+
+    expect(wire.joinCalls).toHaveLength(1);
+    expect(titles()).not.toContain(CLOSED);
   });
 });
 
