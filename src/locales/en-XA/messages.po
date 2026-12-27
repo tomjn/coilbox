@@ -4275,38 +4275,6 @@ msgstr ""
 msgid "{manualText} and {slavedText}"
 msgstr ""
 
-#: src/conquest/unlocks.ts
-msgid "{many, select, systems {Colossal (120 systems)} locations {Colossal (120 locations)} cities {Colossal (120 cities)} provinces {Colossal (120 provinces)} other {Colossal (120 {many})}}"
-msgstr ""
-
-#: src/conquest/unlocks.ts
-msgid "{many, select, systems {Immense (80 systems)} locations {Immense (80 locations)} cities {Immense (80 cities)} provinces {Immense (80 provinces)} other {Immense (80 {many})}}"
-msgstr ""
-
-#: src/conquest/unlocks.ts
-msgid "{many, select, systems {Large (28 systems)} locations {Large (28 locations)} cities {Large (28 cities)} provinces {Large (28 provinces)} other {Large (28 {many})}}"
-msgstr ""
-
-#: src/conquest/unlocks.ts
-msgid "{many, select, systems {Medium (18 systems)} locations {Medium (18 locations)} cities {Medium (18 cities)} provinces {Medium (18 provinces)} other {Medium (18 {many})}}"
-msgstr ""
-
-#: src/conquest/unlocks.ts
-msgid "{many, select, systems {Small (12 systems)} locations {Small (12 locations)} cities {Small (12 cities)} provinces {Small (12 provinces)} other {Small (12 {many})}}"
-msgstr ""
-
-#: src/conquest/unlocks.ts
-msgid "{many, select, systems {Sprawling (40 systems)} locations {Sprawling (40 locations)} cities {Sprawling (40 cities)} provinces {Sprawling (40 provinces)} other {Sprawling (40 {many})}}"
-msgstr ""
-
-#: src/conquest/unlocks.ts
-msgid "{many, select, systems {Titanic (160 systems)} locations {Titanic (160 locations)} cities {Titanic (160 cities)} provinces {Titanic (160 provinces)} other {Titanic (160 {many})}}"
-msgstr ""
-
-#: src/conquest/unlocks.ts
-msgid "{many, select, systems {Vast (56 systems)} locations {Vast (56 locations)} cities {Vast (56 cities)} provinces {Vast (56 provinces)} other {Vast (56 {many})}}"
-msgstr ""
-
 #: src/multiplayer/pages/MatchmakingPage.tsx
 #: src/packs/pages/components/ImportPackForm.tsx
 #: src/profile/health.ts
@@ -15009,10 +14977,6 @@ msgstr ""
 msgid "Cities"
 msgstr ""
 
-#: src/conquest/mapStyle.ts
-msgid "Cities (roads across generated land)"
-msgstr ""
-
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 msgid "Claim my hub player page"
 msgstr ""
@@ -23017,10 +22981,6 @@ msgstr ""
 msgid "Galaxy"
 msgstr ""
 
-#: src/conquest/mapStyle.ts
-msgid "Galaxy (starfield)"
-msgstr ""
-
 #: src/conquest/pages/GalaxyPage.tsx
 msgid "Galaxy conquered"
 msgstr ""
@@ -28633,7 +28593,6 @@ msgstr ""
 msgid "map side graphic"
 msgstr ""
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/play/pages/components/MapCard.tsx
@@ -28648,7 +28607,6 @@ msgstr ""
 msgid "Map sizes"
 msgstr ""
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/MapShapePictureFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -36104,7 +36062,6 @@ msgstr ""
 msgid "Plane colour"
 msgstr ""
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 msgid "Planet"
@@ -37318,7 +37275,6 @@ msgstr ""
 msgid "radius {radius} elmos"
 msgstr ""
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 msgid "Radius from Sol"
 msgstr ""
@@ -42197,7 +42153,6 @@ msgstr ""
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr ""
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
@@ -44827,7 +44782,6 @@ msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/PictureFields.tsx
-#: src/conquest/pages/components/planetOptions.tsx
 msgid "Surprise me"
 msgstr ""
 
@@ -45345,10 +45299,6 @@ msgstr ""
 
 #: src/conquest/pages/components/PictureFields.tsx
 msgid "Territories"
-msgstr ""
-
-#: src/conquest/mapStyle.ts
-msgid "Territories (provinces on generated land)"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -49048,10 +48998,6 @@ msgstr ""
 
 #: src/conquest/pages/components/PictureFields.tsx
 msgid "Theatre"
-msgstr ""
-
-#: src/conquest/mapStyle.ts
-msgid "Theatre (flat chart)"
 msgstr ""
 
 #: src/multiplayer/follow/FollowIndicator.tsx
@@ -55029,7 +54975,6 @@ msgstr ""
 msgid "workshop"
 msgstr ""
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx

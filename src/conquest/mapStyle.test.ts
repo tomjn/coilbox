@@ -15,7 +15,6 @@ import {
   generatedTerrainPixels,
   generateMap,
   locationNoun,
-  MAP_STYLE_OPTIONS,
   mapSkinFor,
   regenerateGalaxy,
 } from "./mapStyle";
@@ -65,10 +64,6 @@ const NOW = "2026-01-01T00:00:00.000Z";
 const LAND: MapSkin[] = ["cities", "territories"];
 
 describe("generateMap", () => {
-  it("offers every style there is, once", () => {
-    expect(MAP_STYLE_OPTIONS.map((o) => o.value)).toEqual([...MAP_SKINS]);
-  });
-
   it("builds a galaxy and a theatre with the galaxy generator", () => {
     expect(generateMap(base, NOW)).toEqual(generateGalaxy(base, NOW));
     for (const skin of ["galaxy", "theatre"] as const) {

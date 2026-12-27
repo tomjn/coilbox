@@ -5263,46 +5263,6 @@ msgstr "{MANIFEST_FILE}: warpath.{end} називає \"{endId}\", а це не 
 msgid "{manualText} and {slavedText}"
 msgstr "{manualText} і {slavedText}"
 
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Colossal (120 systems)} locations {Colossal (120 locations)} cities {Colossal (120 cities)} provinces {Colossal (120 provinces)} other {Colossal (120 {many})}}"
-msgstr "{many, select, systems {Колосальна (120 систем)} locations {Колосальна (120 локацій)} cities {Колосальна (120 міст)} provinces {Колосальна (120 провінцій)} other {Колосальна (120 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Immense (80 systems)} locations {Immense (80 locations)} cities {Immense (80 cities)} provinces {Immense (80 provinces)} other {Immense (80 {many})}}"
-msgstr "{many, select, systems {Гігантська (80 систем)} locations {Гігантська (80 локацій)} cities {Гігантська (80 міст)} provinces {Гігантська (80 провінцій)} other {Гігантська (80 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Large (28 systems)} locations {Large (28 locations)} cities {Large (28 cities)} provinces {Large (28 provinces)} other {Large (28 {many})}}"
-msgstr "{many, select, systems {Велика (28 систем)} locations {Велика (28 локацій)} cities {Велика (28 міст)} provinces {Велика (28 провінцій)} other {Велика (28 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Medium (18 systems)} locations {Medium (18 locations)} cities {Medium (18 cities)} provinces {Medium (18 provinces)} other {Medium (18 {many})}}"
-msgstr "{many, select, systems {Середня (18 систем)} locations {Середня (18 локацій)} cities {Середня (18 міст)} provinces {Середня (18 провінцій)} other {Середня (18 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Small (12 systems)} locations {Small (12 locations)} cities {Small (12 cities)} provinces {Small (12 provinces)} other {Small (12 {many})}}"
-msgstr "{many, select, systems {Мала (12 систем)} locations {Мала (12 локацій)} cities {Мала (12 міст)} provinces {Мала (12 провінцій)} other {Мала (12 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Sprawling (40 systems)} locations {Sprawling (40 locations)} cities {Sprawling (40 cities)} provinces {Sprawling (40 provinces)} other {Sprawling (40 {many})}}"
-msgstr "{many, select, systems {Простора (40 систем)} locations {Простора (40 локацій)} cities {Простора (40 міст)} provinces {Простора (40 провінцій)} other {Простора (40 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Titanic (160 systems)} locations {Titanic (160 locations)} cities {Titanic (160 cities)} provinces {Titanic (160 provinces)} other {Titanic (160 {many})}}"
-msgstr "{many, select, systems {Титанічна (160 систем)} locations {Титанічна (160 локацій)} cities {Титанічна (160 міст)} provinces {Титанічна (160 провінцій)} other {Титанічна (160 {many})}}"
-
-#: src/conquest/unlocks.ts
-#, fuzzy
-msgid "{many, select, systems {Vast (56 systems)} locations {Vast (56 locations)} cities {Vast (56 cities)} provinces {Vast (56 provinces)} other {Vast (56 {many})}}"
-msgstr "{many, select, systems {Величезна (56 систем)} locations {Величезна (56 локацій)} cities {Величезна (56 міст)} provinces {Величезна (56 провінцій)} other {Величезна (56 {many})}}"
-
 #: src/multiplayer/pages/MatchmakingPage.tsx
 #: src/packs/pages/components/ImportPackForm.tsx
 #: src/profile/health.ts
@@ -18556,11 +18516,6 @@ msgstr "Навколо юніта"
 msgid "Cities"
 msgstr "Міста"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Cities (roads across generated land)"
-msgstr "Міста (дороги через згенерований суходіл)"
-
 #: src/lobby-servers/pages/components/ClaimHubPage.tsx
 #, fuzzy
 msgid "Claim my hub player page"
@@ -28407,11 +28362,6 @@ msgstr "Отримати польове покращення"
 msgid "Galaxy"
 msgstr "Галактика"
 
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Galaxy (starfield)"
-msgstr "Галактика (зоряне поле)"
-
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "Galaxy conquered"
@@ -35330,7 +35280,6 @@ msgstr "Налаштування мапи"
 msgid "map side graphic"
 msgstr "бічна графіка мапи"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/play/pages/components/MapCard.tsx
@@ -35348,7 +35297,6 @@ msgstr "Одиниць мапи додати"
 msgid "Map sizes"
 msgstr "Розміри мапи"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/MapShapePictureFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/runlite/setup/WarpathSetupFields.tsx
@@ -44553,7 +44501,6 @@ msgstr "площина"
 msgid "Plane colour"
 msgstr "Колір площини"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #, fuzzy
@@ -46045,7 +45992,6 @@ msgstr "Радіус"
 msgid "radius {radius} elmos"
 msgstr "радіус {radius} ельмо"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #, fuzzy
 msgid "Radius from Sol"
@@ -52045,7 +51991,6 @@ msgstr "Тіні"
 msgid "Shadows, water, particles and anti-aliasing."
 msgstr "Тіні, вода, частинки й згладжування."
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
@@ -55286,7 +55231,6 @@ msgstr "Підтримує умови: {supportedConditions} з {conditionCount}
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/conquest/pages/components/PictureFields.tsx
-#: src/conquest/pages/components/planetOptions.tsx
 #, fuzzy
 msgid "Surprise me"
 msgstr "Здивуйте мене"
@@ -55925,11 +55869,6 @@ msgstr "Типи рельєфу"
 #, fuzzy
 msgid "Territories"
 msgstr "Території"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Territories (provinces on generated land)"
-msgstr "Території (провінції на згенерованій землі)"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -60533,11 +60472,6 @@ msgstr "Файл об’єкта уламків там змінено після
 #, fuzzy
 msgid "Theatre"
 msgstr "Театр дій"
-
-#: src/conquest/mapStyle.ts
-#, fuzzy
-msgid "Theatre (flat chart)"
-msgstr "Театр дій (пласка карта)"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -67929,7 +67863,6 @@ msgstr "Працює для будь-якої гри. Coilbox записує {WO
 msgid "workshop"
 msgstr "майстерня"
 
-#: src/conquest/pages/components/MapShapeFields.tsx
 #: src/conquest/pages/components/PictureFields.tsx
 #: src/mapconv/pages/components/DecompiledSections.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx

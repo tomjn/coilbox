@@ -13,6 +13,11 @@ import {
 } from "@testing-library/react";
 import { type ReactElement, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  choose,
+  chosenValueOf,
+  valuesOf,
+} from "@/components/pictureChoiceTestkit";
 import type { Campaign } from "../../model";
 import { CampaignMapSection } from "./CampaignMapSection";
 
@@ -166,6 +171,94 @@ describe("CampaignMapSection", () => {
     );
     expect(screen.getByText("Planet")).toBeTruthy();
     expect(screen.queryByText("World")).toBeNull();
+  });
+
+  describe("a generated map's pictures", () => {
+    const group = (name: string) => screen.getByRole("radiogroup", { name });
+    const saved = {
+      source: "generated",
+      style: "territories",
+      seed: 7,
+      nodeCount: 160,
+      layout: "coast",
+      planet: "moon",
+    };
+
+    it("shows a saved map's choices and changes nothing by opening", () => {
+      const onChange = vi.fn(async () => {});
+      render(
+        <CampaignMapSection
+          campaign={{ id: "c1", missions: [], map: { source: saved } } as never}
+          map={{ state: "none" } as never}
+          onChange={onChange}
+          onOpenEditor={async () => {}}
+        />,
+      );
+      expect(chosenValueOf(group("Map style"))).toBe("territories");
+      expect(chosenValueOf(group("Planet"))).toBe("moon");
+      expect(chosenValueOf(group("Shape"))).toBe("coast");
+      expect(chosenValueOf(group("Map size"))).toBe("160");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("offers every size, with nothing locked", () => {
+      renderSection({ id: "c1", missions: [], map: { source: saved } });
+      expect(valuesOf(group("Map size"))).toEqual([
+        "12",
+        "18",
+        "28",
+        "40",
+        "56",
+        "80",
+        "120",
+        "160",
+      ]);
+      expect(document.querySelector("[role=radio][disabled]")).toBeNull();
+      expect(document.body.textContent).not.toContain("Locked");
+    });
+
+    it("saves the choice pressed and keeps the others", async () => {
+      const seen = renderSection({
+        id: "c1",
+        missions: [],
+        map: { source: saved },
+      });
+      choose(group("Shape"), "archipelago");
+      await waitFor(() =>
+        expect(seen.campaign.map?.source).toEqual({
+          ...saved,
+          layout: "archipelago",
+        }),
+      );
+      expect(screen.queryByText("Change the map?")).toBeNull();
+    });
+
+    it("asks before a choice takes missions off the map", async () => {
+      const seen = renderSection({
+        id: "c1",
+        missions: [mission("m1", "Test Game 1.0", "loc-a")],
+        map: { source: saved },
+      });
+      choose(group("Map size"), "28");
+      expect(await screen.findByText("Change the map?")).toBeTruthy();
+      expect(seen.campaign.map?.source).toEqual(saved);
+      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(seen.campaign.missions[0]).toMatchObject({ location: "loc-a" });
+      expect(chosenValueOf(group("Map size"))).toBe("160");
+      // The keyboard goes on from the size that was pressed.
+      await waitFor(() =>
+        expect(document.activeElement?.getAttribute("value")).toBe("28"),
+      );
+
+      choose(group("Map size"), "28");
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Change map" }),
+      );
+      await waitFor(() =>
+        expect(seen.campaign.map?.source).toEqual({ ...saved, nodeCount: 28 }),
+      );
+      expect(seen.campaign.missions[0]).not.toHaveProperty("location");
+    });
   });
 
   describe("Custom map", () => {

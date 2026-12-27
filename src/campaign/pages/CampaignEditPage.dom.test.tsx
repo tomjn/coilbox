@@ -229,6 +229,7 @@ vi.mock("../map/CampaignMapView", () => ({
   ),
 }));
 
+import { choose, chosenValueOf } from "@/components/pictureChoiceTestkit";
 import { newScenario } from "@/scenario/create";
 import type { Scenario } from "@/scenario/model";
 import { resolveCampaignMap } from "../map/resolve";
@@ -3266,15 +3267,7 @@ describe("the campaign's map", () => {
     return JSON.parse(last.json) as Campaign;
   }
 
-  /** The select under the heading `name`. */
-  function field(name: string): HTMLSelectElement {
-    const heading = [...document.querySelectorAll("span.font-medium")].find(
-      (e) => e.textContent?.trim() === name,
-    );
-    const select = heading?.parentElement?.querySelector("select");
-    if (!select) throw new Error(`no field ${name}`);
-    return select;
-  }
+  const field = (name: string) => screen.getByRole("radiogroup", { name });
 
   const LOST = "This can't be undone. 2 mission placements will be lost.";
 
@@ -3323,15 +3316,15 @@ describe("the campaign's map", () => {
         layout: "random",
       },
     });
-    expect(field("Map style").value).toBe("galaxy");
-    expect(field("Map size").value).toBe("18");
+    expect(chosenValueOf(field("Map style"))).toBe("galaxy");
+    expect(chosenValueOf(field("Map size"))).toBe("18");
     expect(screen.getByTestId("campaign-map").textContent).toBe("edit 18");
   });
 
   it("stores the field that was changed and keeps the seed", async () => {
     show([], [], { map: { source: GENERATED } });
 
-    fireEvent.change(field("Map style"), { target: { value: "territories" } });
+    choose(field("Map style"), "territories");
 
     await waitFor(() => expect(campaignSave).toHaveBeenCalled());
     expect(saved().map?.source).toEqual({ ...GENERATED, style: "territories" });
@@ -3344,7 +3337,7 @@ describe("the campaign's map", () => {
       },
     });
 
-    fireEvent.change(field("Planet"), { target: { value: "random" } });
+    choose(field("Planet"), "random");
 
     await waitFor(() => expect(campaignSave).toHaveBeenCalled());
     expect(saved().map?.source).not.toHaveProperty("planet");
@@ -3390,12 +3383,12 @@ describe("the campaign's map", () => {
   it("asks before a field change, and leaves everything on Cancel", () => {
     showPlaced();
 
-    fireEvent.change(field("Map size"), { target: { value: "28" } });
+    choose(field("Map size"), "28");
     expect(screen.getByText(LOST)).toBeTruthy();
     click("Cancel");
 
     expect(screen.queryByText(LOST)).toBeNull();
-    expect(field("Map size").value).toBe("18");
+    expect(chosenValueOf(field("Map size"))).toBe("18");
     expect(campaignSave).not.toHaveBeenCalled();
   });
 

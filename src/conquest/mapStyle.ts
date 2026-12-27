@@ -1,4 +1,4 @@
-import { select, t } from "@lingui/core/macro";
+import { select } from "@lingui/core/macro";
 import { generateCities } from "./cities";
 import { erodeLand } from "./displayErosion";
 import { playExtentFor } from "./galaxy3d/layout";
@@ -26,51 +26,10 @@ import { generatedTerrainWithMargin, generateTerritories } from "./territories";
  * {@link generateMap}, so a style means the same map in each of them.
  */
 
-/** The style choices, in the order both setup forms offer them. */
-export const MAP_STYLE_OPTIONS: { value: MapSkin; label: string }[] = [
-  {
-    value: "galaxy",
-    // Read when the picker draws, so it follows the language.
-    get label() {
-      return t`Galaxy (starfield)`;
-    },
-  },
-  {
-    value: "theatre",
-    get label() {
-      return t`Theatre (flat chart)`;
-    },
-  },
-  {
-    value: "cities",
-    get label() {
-      return t`Cities (roads across generated land)`;
-    },
-  },
-  {
-    value: "territories",
-    get label() {
-      return t`Territories (provinces on generated land)`;
-    },
-  },
-];
-
 /** What a style calls one of its locations, for player-facing text. */
 export interface LocationNoun {
   one: string;
   many: string;
-}
-
-/** The English plural for each style, which `sizeOptions` selects its wording by. */
-const LOCATION_KEYS: Record<MapSkin, string> = {
-  galaxy: "systems",
-  theatre: "locations",
-  cities: "cities",
-  territories: "provinces",
-};
-
-export function locationNounKey(skin: MapSkin | undefined): string {
-  return LOCATION_KEYS[skin ?? "galaxy"];
 }
 
 /**

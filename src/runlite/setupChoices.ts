@@ -1,5 +1,5 @@
 import { isMapWorld, type MapWorld } from "../conquest/generateChoices";
-import { MAP_STYLE_OPTIONS } from "../conquest/mapStyle";
+import { MAP_SKINS } from "../conquest/model";
 import { isPlanetId } from "../conquest/planets";
 import type { RunLength, RunSkin } from "./model";
 
@@ -29,7 +29,7 @@ export interface SetupChoices {
   sideTrips: boolean;
 }
 
-const STYLES: string[] = MAP_STYLE_OPTIONS.map((o) => o.value);
+const STYLES: readonly string[] = MAP_SKINS;
 const LENGTHS: string[] = ["quick", "standard", "long"];
 
 /**
