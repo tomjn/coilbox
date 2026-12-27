@@ -41,10 +41,23 @@ pub fn dataset_key(us: &Unitsync, game_archive: &str) -> Option<String> {
     Some(cachekey::dataset_key(&archive_stamp(us, game_archive)?))
 }
 
-/// Cache identity for a game's full unit definitions: the game's sync checksum,
+/// The identity of everything a game's definitions are read from: its sync
+/// checksum, and for a loose folder what is inside it too, because the engine
+/// keeps the old checksum when a file in a subfolder is edited (issue #7069).
+///
+/// Only the game's own folder is measured, so an edit in a loose folder the game
+/// depends on is still missed.
+pub fn content_identity(us: &Unitsync, game_archive: &str, checksum: &str) -> String {
+    match archive_stamp(us, game_archive).and_then(|stamp| cachekey::folder_key(&stamp)) {
+        Some(folder) => format!("{checksum}|{folder}"),
+        None => checksum.to_string(),
+    }
+}
+
+/// Cache identity for a game's full unit definitions: its [`content_identity`],
 /// in the `unitdefs` namespace (issue #1269).
 ///
-/// The one key here that is not file identity, and deliberately so. A full def
+/// The one key here that is not file identity alone, and deliberately so. A full def
 /// read walks the game's whole dependency chain, so a changed dependency
 /// changes the answer while the primary archive's size and mtime sit still, and
 /// file identity would keep handing back the old defs for ever. The sync
@@ -54,41 +67,41 @@ pub fn dataset_key(us: &Unitsync, game_archive: &str) -> Option<String> {
 /// The caller has no key at all when the checksum is unknown, which is the
 /// right outcome: nothing is remembered rather than something remembered under
 /// an identity that cannot change.
-pub fn unitdefs_key(game_archive: &str, checksum: &str) -> String {
-    checksum_key(game_archive, checksum, "unitdefs", 'u')
+pub fn unitdefs_key(game_archive: &str, identity: &str) -> String {
+    checksum_key(game_archive, identity, "unitdefs", 'u')
 }
 
-/// Cache identity for a game's custom parameter consumer index: the game's sync
-/// checksum, in the `customparams` namespace (issue #2661).
+/// Cache identity for a game's custom parameter consumer index: its
+/// [`content_identity`], in the `customparams` namespace (issue #2661).
 ///
 /// Keyed like the unit defs above and for the same reason. The scan reads every
 /// Lua file the game's archive set mounts, so a changed dependency changes the
 /// answer while the primary archive's size and mtime sit still.
-pub fn custom_params_key(game_archive: &str, checksum: &str) -> String {
-    checksum_key(game_archive, checksum, "customparams", 'c')
+pub fn custom_params_key(game_archive: &str, identity: &str) -> String {
+    checksum_key(game_archive, identity, "customparams", 'c')
 }
 
 /// Cache identity for the feature types a game defines, with the map's when the
-/// read names one: the game's sync checksum and the map's own identity (from
+/// read names one: the game's [`content_identity`] and the map's own identity (from
 /// [`map_key`]), in the `featuredefs` namespace (issue #5836).
 ///
 /// Keyed like the unit defs and for the same reason, since a unit's corpse comes
 /// out of the unit defs and a changed dependency changes it. The map is part of
 /// the key because its `features/` folder adds to the answer.
-pub fn feature_defs_key(game_archive: &str, checksum: &str, map_identity: Option<&str>) -> String {
-    let identity = format!("{checksum}|{}", map_identity.unwrap_or(""));
+pub fn feature_defs_key(game_archive: &str, content: &str, map_identity: Option<&str>) -> String {
+    let identity = format!("{content}|{}", map_identity.unwrap_or(""));
     checksum_key(game_archive, &identity, "featuredefs", 'f')
 }
 
 /// The shared body of the checksum-keyed identities above: the cache version,
-/// the namespace, the archive and the checksum, behind a one-letter prefix that
+/// the namespace, the archive and its identity, behind a one-letter prefix that
 /// keeps them apart from the file-identity keys.
-fn checksum_key(game_archive: &str, checksum: &str, kind: &str, prefix: char) -> String {
+fn checksum_key(game_archive: &str, identity: &str, kind: &str, prefix: char) -> String {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     INFO_CACHE_VERSION.hash(&mut h);
     kind.hash(&mut h);
     game_archive.hash(&mut h);
-    checksum.hash(&mut h);
+    identity.hash(&mut h);
     format!("{prefix}{:016x}", h.finish())
 }
 
@@ -278,6 +291,45 @@ mod tests {
             feature_defs_key("BAR.sdd", "deadbeef", Some("mPersepolis"))
         );
         assert_ne!(game, unitdefs_key("BAR.sdd", "deadbeef"));
+    }
+
+    /// Issue #7069: the engine gives the same checksum after a unit file in a
+    /// loose game is edited.
+    #[test]
+    fn an_edit_inside_a_loose_game_moves_every_checksum_key() {
+        use crate::ffi::stub::{install, World};
+
+        let content = temp_dir("loose-game");
+        let mut world = World::with_game(&content);
+        world.archives.push("Loose.sdd".into());
+        install(world);
+        let us = Unitsync::stub();
+        us.init(false, 0);
+        let unit = content.join("Loose.sdd/units/x.lua");
+        std::fs::create_dir_all(unit.parent().unwrap()).expect("units folder");
+        std::fs::write(&unit, "return { x = { maxVelocity = 1 } }").expect("unit");
+
+        let keys = || {
+            let identity = content_identity(&us, "Loose.sdd", "534330c8");
+            [
+                unitdefs_key("Loose.sdd", &identity),
+                custom_params_key("Loose.sdd", &identity),
+                feature_defs_key("Loose.sdd", &identity, None),
+            ]
+        };
+        let before = keys();
+        assert_eq!(before, keys(), "an unchanged folder keeps its keys");
+        std::fs::write(&unit, "return { x = { maxVelocity = 1.75 } }").expect("edit");
+        for (old, new) in before.iter().zip(keys()) {
+            assert_ne!(*old, new);
+        }
+
+        assert_eq!(
+            content_identity(&us, World::GAME, "534330c8"),
+            "534330c8",
+            "a packed game keeps the entries it has"
+        );
+        let _ = std::fs::remove_dir_all(&content);
     }
 
     fn temp_dir(tag: &str) -> std::path::PathBuf {
