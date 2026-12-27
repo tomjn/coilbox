@@ -232,6 +232,7 @@ vi.mock("../map/CampaignMapView", () => ({
 import { choose, chosenValueOf } from "@/components/pictureChoiceTestkit";
 import { newScenario } from "@/scenario/create";
 import type { Scenario } from "@/scenario/model";
+import { resetCampaignDocuments } from "../campaignDocuments";
 import { resolveCampaignMap } from "../map/resolve";
 import { attachScenario } from "../missionScenario";
 import type { Campaign, CampaignMission } from "../model";
@@ -318,6 +319,7 @@ function savedMissions(): CampaignMission[] {
 }
 
 beforeEach(() => {
+  resetCampaignDocuments();
   campaignSave.mockClear();
   campaignMediaDelete.mockClear();
   refreshCampaigns.mockClear();
@@ -1609,6 +1611,96 @@ describe("an import that ends after the campaign was edited", () => {
 });
 
 /**
+ * The campaign has one owner for as long as anything is being written or can
+ * still be put back, so neither a page nor a drawer that closes takes the
+ * newest document with it (issue #7027).
+ */
+describe("a campaign whose page closes before its work is done", () => {
+  const settle = () =>
+    act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
+  const deleted = () => campaignMediaDelete.mock.calls.map(([a]) => a.file);
+  const named = (c: Campaign) => c.missions.map((m) => m.panorama);
+  function openMission() {
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    return drawerOpen.mock.calls.at(-1)?.[0].content.props;
+  }
+  function rename(title: string) {
+    fireEvent.change(titleBox(), { target: { value: title } });
+    fireEvent.blur(titleBox());
+  }
+
+  it("is opened again as it was left, with its write still to land", async () => {
+    const { onDisk, release } = twoWrites(1);
+    show([mission()]);
+    fireEvent.click(screen.getByRole("button", { name: "Remove Beachhead" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    cleanup();
+
+    show([mission()]);
+    expect(screen.queryByText("1. Beachhead")).toBeNull();
+    expect(screen.getByText("Saving…")).toBeTruthy();
+    release();
+    await settle();
+    rename("Landfall II");
+    await settle();
+
+    const last = onDisk.at(-1) as Campaign;
+    expect(last.title).toBe("Landfall II");
+    expect(last.missions).toEqual([]);
+    expect(deleted()).toEqual(["shore.jpg"]);
+  });
+
+  it("keeps the file that Revert puts back after the page has gone", async () => {
+    show([mission()]);
+    const { mission: opened, onSave, onHold } = openMission();
+    const letGo = onHold(opened);
+    refreshCampaigns.mockImplementation((async () => [
+      {
+        campaign: JSON.parse(
+          campaignSave.mock.calls.at(-1)?.[0].json ??
+            JSON.stringify(campaign([mission()])),
+        ),
+        source: "local",
+      },
+    ]) as unknown as () => Promise<never[]>);
+    cleanup();
+
+    await onSave({ ...opened, panorama: undefined });
+    expect(savedMissions()[0].panorama).toBeUndefined();
+    await onSave(opened);
+    await letGo();
+    refreshCampaigns.mockReset().mockResolvedValue([]);
+
+    expect(savedMissions()[0].panorama).toEqual(opened.panorama);
+    expect(deleted()).toEqual([]);
+  });
+
+  it("tries a refused write again on leaving, and keeps the change if that fails too", async () => {
+    campaignSave
+      .mockRejectedValueOnce(new Error(REFUSED))
+      .mockRejectedValueOnce(new Error(REFUSED));
+    show([mission()]);
+    rename("Landfall II");
+    await screen.findByText(NOT_SAVED);
+    cleanup();
+    await settle();
+    expect(campaignSave).toHaveBeenCalledTimes(2);
+
+    show([mission()]);
+    expect((titleBox() as HTMLInputElement).value).toBe("Landfall II");
+    expect(screen.getByText(NOT_SAVED)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await screen.findByText(SAVED);
+    expect(
+      JSON.parse(campaignSave.mock.calls.at(-1)?.[0].json ?? "{}").title,
+    ).toBe("Landfall II");
+    expect(named(campaign(savedMissions()))).toEqual([
+      { kind: "file", file: "shore.jpg" },
+    ]);
+  });
+});
+
+/**
  * Switching to another campaign while a write for the first is still in
  * flight (issue #2385). Every in-app link to the editor goes through the
  * campaign list, which unmounts the page, so this needs a route change that
@@ -1746,11 +1838,13 @@ describe("switching to another campaign while a write is still in flight", () =>
     await act(async () => {
       await router.navigate("/campaign-builder/c1");
     });
-    await screen.findByText("1. Alpha");
 
-    // c1 again: a second drop, which becomes the last write asked for and so
-    // the only one whose clean-up runs.
-    removeMission("Alpha");
+    // c1 again, with its write still held: as it was left, without Alpha
+    // (issue #7027). A second edit becomes the last write asked for, and so the
+    // only one whose clean-up runs.
+    expect((titleBox() as HTMLInputElement).value).toBe("Landfall");
+    expect(screen.queryByText("1. Alpha")).toBeNull();
+    typeTitleAndLeave();
     release();
 
     await waitFor(() => expect(campaignMediaDelete).toHaveBeenCalled());
