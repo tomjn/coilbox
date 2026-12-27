@@ -21616,6 +21616,7 @@ msgstr "Kan {picked} niet lezen: {reason}"
 msgid "Could not read {ref}"
 msgstr "Kan {ref} niet lezen"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21635,11 +21636,6 @@ msgstr "Kan {stateGameName} niet lezen: {stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Kan het script van {unit} niet uit {gameName} lezen: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "Kan {unreadFiles} niet lezen"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52568,6 +52564,7 @@ msgstr "Framerate tonen"
 msgid "Show free faces"
 msgstr "Vrije vlakken tonen"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

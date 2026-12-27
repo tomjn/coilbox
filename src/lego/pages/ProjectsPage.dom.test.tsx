@@ -29,6 +29,7 @@ const saved = vi.hoisted(() => ({
   beingSaved: undefined as unknown,
 }));
 const navigate = vi.fn();
+const legoOpenPath = vi.fn();
 
 const GAME = {
   name: "Splinter Faction 0.1.89",
@@ -46,6 +47,7 @@ vi.mock("../projects", () => ({
   useLegoProjects: () => ({
     projects: saved.projects,
     unread: saved.unread,
+    root: "/data/lego",
     loading: false,
     error: null,
   }),
@@ -53,6 +55,10 @@ vi.mock("../projects", () => ({
   saveThumbnailPng: (id: string, png: string) => saveThumbnailPng(id, png),
   deleteProject: (id: string) => deleteProject(id),
   documentBeingSaved: () => saved.beingSaved,
+}));
+vi.mock("../bindings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../bindings")>()),
+  legoOpenPath: (args: { path: string }) => legoOpenPath(args),
 }));
 vi.mock("../pack", () => ({
   loadPack: () =>
@@ -282,6 +288,20 @@ describe("ProjectsPage saved units (#7029)", () => {
     saved.unread = ["projects/tank.json"];
     show();
     expect(screen.getByText(/lego\/projects\/tank\.json/)).toBeTruthy();
+  });
+
+  it("shows each file that could not be read in its folder (#7039)", async () => {
+    saved.unread = ["projects/tank.json", "compounds/wheel.json"];
+    legoOpenPath.mockResolvedValue({ opened: true });
+    show();
+    const buttons = screen.getAllByRole("button", { name: "Show in folder" });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1]);
+    await waitFor(() =>
+      expect(legoOpenPath).toHaveBeenCalledWith({
+        path: "/data/lego/compounds/wheel.json",
+      }),
+    );
   });
 });
 

@@ -21612,6 +21612,7 @@ msgstr "Nie udało się odczytać {picked}: {reason}"
 msgid "Could not read {ref}"
 msgstr "Nie udało się odczytać {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21631,11 +21632,6 @@ msgstr "Nie udało się odczytać {stateGameName}: {stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Nie udało się odczytać skryptu jednostki {unit} z gry {gameName}: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "Nie udało się odczytać {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52546,6 +52542,7 @@ msgstr "Pokaż liczbę klatek na sekundę"
 msgid "Show free faces"
 msgstr "Pokaż wolne ściany"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

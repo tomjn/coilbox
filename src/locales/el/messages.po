@@ -21616,6 +21616,7 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του {picked}: {reaso
 msgid "Could not read {ref}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21635,11 +21636,6 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του {stateGameName}:
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του script του {unit} από το {gameName}: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "Δεν ήταν δυνατή η ανάγνωση: {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52568,6 +52564,7 @@ msgstr "Εμφάνιση ρυθμού καρέ"
 msgid "Show free faces"
 msgstr "Εμφάνιση ελεύθερων όψεων"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

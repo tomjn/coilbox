@@ -21612,6 +21612,7 @@ msgstr "无法读取 {picked}：{reason}"
 msgid "Could not read {ref}"
 msgstr "无法读取 {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21631,11 +21632,6 @@ msgstr "无法读取 {stateGameName}：{stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "无法从 {gameName} 读取 {unit} 的脚本：{reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "无法读取 {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52545,6 +52541,7 @@ msgstr "显示帧率"
 msgid "Show free faces"
 msgstr "显示空闲的面"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

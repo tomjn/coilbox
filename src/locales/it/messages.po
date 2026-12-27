@@ -21616,6 +21616,7 @@ msgstr "Impossibile leggere {picked}: {reason}"
 msgid "Could not read {ref}"
 msgstr "Impossibile leggere {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21635,11 +21636,6 @@ msgstr "Impossibile leggere {stateGameName}: {stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Impossibile leggere lo script di {unit} da {gameName}: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "Impossibile leggere {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52568,6 +52564,7 @@ msgstr "Mostra i frame al secondo"
 msgid "Show free faces"
 msgstr "Mostra le facce libere"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

@@ -17495,6 +17495,7 @@ msgstr "Could not read {picked}: {reason}"
 msgid "Could not read {ref}"
 msgstr "Could not read {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 msgid "Could not read {reference}"
 msgstr "Could not read {reference}"
@@ -17510,10 +17511,6 @@ msgstr "Could not read {stateGameName}: {stateMessage}"
 #: src/lego/adoptGameScript.ts
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Could not read {unit}'s script from {gameName}: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-msgid "Could not read {unreadFiles}"
-msgstr "Could not read {unreadFiles}"
 
 #: src/content/modelFile.ts
 msgid "could not read model {file}: {status}"
@@ -42604,6 +42601,7 @@ msgstr "Show frame rate"
 msgid "Show free faces"
 msgstr "Show free faces"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

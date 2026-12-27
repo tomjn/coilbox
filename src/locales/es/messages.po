@@ -21612,6 +21612,7 @@ msgstr "No se pudo leer {picked}: {reason}"
 msgid "Could not read {ref}"
 msgstr "No se pudo leer {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21631,11 +21632,6 @@ msgstr "No se pudo leer {stateGameName}: {stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "No se pudo leer el script de {unit} desde {gameName}: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "No se pudo leer {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52545,6 +52541,7 @@ msgstr "Mostrar frames por segundo"
 msgid "Show free faces"
 msgstr "Mostrar caras libres"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

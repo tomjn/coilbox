@@ -21612,6 +21612,7 @@ msgstr "{picked} を読み込めませんでした：{reason}"
 msgid "Could not read {ref}"
 msgstr "{ref} を読み込めませんでした"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21631,11 +21632,6 @@ msgstr "{stateGameName} を読み込めませんでした：{stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "{gameName} から {unit} のスクリプトを読み込めませんでした：{reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "{unreadFiles} を読み込めませんでした"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52545,6 +52541,7 @@ msgstr "フレームレートを表示"
 msgid "Show free faces"
 msgstr "空いている面を表示"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

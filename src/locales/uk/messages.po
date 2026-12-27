@@ -21612,6 +21612,7 @@ msgstr "Не вдалося прочитати {picked}: {reason}"
 msgid "Could not read {ref}"
 msgstr "Не вдалося прочитати {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21631,11 +21632,6 @@ msgstr "Не вдалося прочитати {stateGameName}: {stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Не вдалося прочитати скрипт {unit} з {gameName}: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "Не вдалося прочитати {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52545,6 +52541,7 @@ msgstr "Показувати частоту кадрів"
 msgid "Show free faces"
 msgstr "Показати вільні грані"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

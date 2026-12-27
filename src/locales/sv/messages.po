@@ -21615,6 +21615,7 @@ msgstr "Kunde inte läsa {picked}: {reason}"
 msgid "Could not read {ref}"
 msgstr "Kunde inte läsa {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21634,11 +21635,6 @@ msgstr "Kunde inte läsa {stateGameName}: {stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "Kunde inte läsa skriptet för {unit} från {gameName}: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "Kunde inte läsa {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52567,6 +52563,7 @@ msgstr "Visa bildfrekvens"
 msgid "Show free faces"
 msgstr "Visa fria ytor"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
