@@ -42,6 +42,12 @@ describe("WEATHER", () => {
     expect(WEATHER.temperate.emitters).toEqual([]);
   });
 
+  it("bends the air over Volcanic's lava and no other sea", () => {
+    expect(PLANETS.filter((planet) => WEATHER[planet].heatHaze)).toEqual([
+      "volcanic",
+    ]);
+  });
+
   it("gives a map with no planet none", () => {
     expect(weatherFor(undefined)).toBe(NO_WEATHER);
   });

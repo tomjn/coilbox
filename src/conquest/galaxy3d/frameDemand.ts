@@ -46,7 +46,10 @@ export interface FrameActivity {
   combatFlashes: boolean;
   /** A run's travelling chevrons are showing the way to its choices. */
   routeChevrons: boolean;
-  /** The particle layer shows something at this zoom. See particleLayer.ts. */
+  /**
+   * The particles, the cloud shadows or the heat haze show at this zoom. See
+   * particleLayer.ts, cloudShadowLayer.ts and heatHazeLayer.ts.
+   */
   ambient: boolean;
   /**
    * Effects are on. The selection pulse, the flashes, the chevrons and the
@@ -71,8 +74,8 @@ export function needsAnotherFrame(a: FrameActivity): boolean {
 }
 
 /**
- * Whether the particles and the cloud shadows are all that asks for another
- * frame.
+ * Whether the particles, the cloud shadows and the heat haze are all that asks
+ * for another frame.
  */
 export function onlyAmbient(a: FrameActivity): boolean {
   return needsAnotherFrame(a) && !needsAnotherFrame({ ...a, ambient: false });

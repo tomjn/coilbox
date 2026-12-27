@@ -21,6 +21,8 @@ export interface Weather {
   onLowGround?: readonly LowGroundEmitter[];
   /** The shadows of drifting clouds cross the map. See cloudShadowLayer.ts. */
   cloudShadows?: true;
+  /** The air wavers over the sea, which is hot. See heatHazeLayer.ts. */
+  heatHaze?: true;
 }
 
 /**
@@ -276,7 +278,7 @@ export const WEATHER: Record<PlanetId, Weather> = {
   red: { emitters: RED_HAZE },
   // None for good. The Moon has no air.
   moon: NO_WEATHER,
-  volcanic: { emitters: ASH, offShore: [EMBERS] },
+  volcanic: { emitters: ASH, offShore: [EMBERS], heatHaze: true },
   acid: { emitters: [], offShore: SEA_MIST, onLowGround: LOW_MIST },
 };
 
