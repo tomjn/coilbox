@@ -1,0 +1,159 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Input } from "@picoframe/frame";
+import { useEffect, useId, useRef, useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type { PointOverlay } from "../../mapDoc";
+import { changeOverlay, renameOverlay } from "../../overlayEdits";
+import { authorsFile } from "../../overlayFiles";
+import { useCommitDraft } from "./CommitField";
+import type { MapToolPanelProps } from "./mapTools";
+import { OverlayKeyField } from "./OverlayKeyField";
+import { usePointTool } from "./pointToolContext";
+import { ToolField } from "./ToolField";
+
+/** A short text of an overlay, saved on Enter or when the field is left. */
+function TextField({
+  label,
+  value,
+  onCommit,
+}: {
+  label: string;
+  value: string;
+  onCommit: (text: string) => void;
+}) {
+  const id = useId();
+  const { wrap, input } = useCommitDraft<HTMLDivElement>({ value, onCommit });
+  return (
+    <div ref={wrap} className="min-w-0 space-y-1">
+      <Label htmlFor={id} className="text-xs">
+        {label}
+      </Label>
+      <Input {...input} id={id} className="h-7 text-xs" />
+    </div>
+  );
+}
+
+/** The overlay's colour. A picker sends an event for each colour it passes over,
+ *  so the swatch follows those and the document changes once, on `change`. */
+function ColourSwatch({
+  value,
+  onCommit,
+}: {
+  value: string;
+  onCommit: (colour: string) => void;
+}) {
+  const { t } = useLingui();
+  const id = useId();
+  const shown = /^#[0-9a-f]{6}$/i.test(value) ? value : "#000000";
+  const [draft, setDraft] = useState(shown);
+  useEffect(() => setDraft(shown), [shown]);
+  const input = useRef<HTMLInputElement>(null);
+  const commit = useRef(onCommit);
+  commit.current = onCommit;
+  useEffect(() => {
+    const element = input.current;
+    if (!element) return;
+    const done = () => commit.current(element.value);
+    element.addEventListener("change", done);
+    return () => element.removeEventListener("change", done);
+  }, []);
+  return (
+    <div className="min-w-0 space-y-1">
+      <Label htmlFor={id} className="text-xs">
+        {t`Colour`}
+      </Label>
+      <input
+        ref={input}
+        id={id}
+        type="color"
+        className="h-7 w-full rounded border border-input"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+      />
+    </div>
+  );
+}
+
+/** What can be changed about the selected overlay, and the value of the next
+ *  point in it. */
+export function OverlayFields({
+  doc,
+  change,
+  index,
+  overlay,
+}: MapToolPanelProps & { index: number; overlay: PointOverlay }) {
+  const { t } = useLingui();
+  const { files, nextValue, setNextValue } = usePointTool();
+  const descriptionId = useId();
+  const set = (next: Parameters<typeof changeOverlay>[2]) =>
+    change(changeOverlay(doc, index, next));
+  const description = useCommitDraft<HTMLDivElement>({
+    value: overlay.description ?? "",
+    onCommit: (text) => set({ description: text }),
+  });
+  const inWay = files && authorsFile(overlay.key, files);
+  const file = inWay ? `${inWay.key}.lua` : "";
+  return (
+    <>
+      <div className="grid grid-cols-2 items-start gap-1.5">
+        <OverlayKeyField
+          current={overlay.key}
+          others={(doc.overlays ?? [])
+            .filter((_, i) => i !== index)
+            .map((one) => one.key)}
+          removed={doc.removedOverlays ?? []}
+          onTake={(key) => change(renameOverlay(doc, index, key))}
+        />
+        <TextField
+          label={t`Name`}
+          value={overlay.name ?? ""}
+          onCommit={(name) => set({ name })}
+        />
+      </div>
+      <div ref={description.wrap} className="space-y-1">
+        <Label htmlFor={descriptionId} className="text-xs">
+          <Trans>Description</Trans>
+        </Label>
+        <Textarea
+          id={descriptionId}
+          rows={2}
+          className="min-h-0 px-2 py-1 text-xs md:text-xs"
+          value={description.input.value}
+          // Enter starts a new line, so only leaving the field saves.
+          onChange={description.input.onChange}
+          onBlur={description.input.onBlur}
+        />
+      </div>
+      <div className="grid grid-cols-2 items-start gap-1.5">
+        <ColourSwatch
+          value={overlay.color}
+          onCommit={(color) => {
+            if (color !== overlay.color) set({ color });
+          }}
+        />
+        <TextField
+          label={t`Value name`}
+          value={overlay.valueName ?? ""}
+          onCommit={(valueName) => set({ valueName })}
+        />
+      </div>
+      <div className="flex">
+        <ToolField
+          label={t`Next value`}
+          value={nextValue === undefined ? "" : String(nextValue)}
+          onCommit={setNextValue}
+          onEmpty={() => setNextValue(undefined)}
+        />
+      </div>
+      {inWay && (
+        <p className="break-words text-xs text-destructive">
+          <Trans>
+            {file} in this map was not written by coilbox, so this overlay is
+            not written.
+          </Trans>
+        </p>
+      )}
+    </>
+  );
+}

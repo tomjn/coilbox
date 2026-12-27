@@ -1,0 +1,209 @@
+// @vitest-environment happy-dom
+/** The Points tool's panel (issue #7240), over a real document. */
+import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { OverlayFile } from "../../bindings";
+import { emptyMapDoc, type MapDoc, type PointOverlay } from "../../mapDoc";
+import { MirrorProvider } from "../../useMirror";
+import { PointToolPanel } from "./PointToolPanel";
+import { PointToolProvider, type PointToolState } from "./pointToolContext";
+
+const overlay = (over: Partial<PointOverlay> = {}): PointOverlay => ({
+  key: "oil",
+  color: "#000000",
+  kinds: [],
+  points: [{ x: 10, z: 20, rot: 0, value: 150 }],
+  ...over,
+});
+
+const file = (key: string, own = false): OverlayFile => ({
+  key,
+  own,
+  overlay: null,
+  error: null,
+});
+
+let doc: MapDoc;
+const changes = vi.fn();
+
+function Panel({
+  start,
+  state,
+}: {
+  start: MapDoc;
+  state: Partial<PointToolState>;
+}) {
+  const [held, setHeld] = useState(start);
+  const [adding, setAdding] = useState(state.adding ?? false);
+  doc = held;
+  const value: PointToolState = {
+    overlay: held.overlays?.length ? 0 : null,
+    selectOverlay: () => {},
+    point: null,
+    selectPoint: () => {},
+    pickPoint: () => {},
+    adding,
+    setAdding,
+    askedForKey: 0,
+    nextValue: undefined,
+    setNextValue: () => {},
+    files: [],
+    filesError: null,
+    ...state,
+  };
+  return (
+    <MirrorProvider symmetry="none" worldWidth={1024} worldHeight={1024}>
+      <PointToolProvider value={value}>
+        <PointToolPanel
+          doc={held}
+          change={(next) => {
+            changes(next);
+            setHeld(next);
+          }}
+        />
+      </PointToolProvider>
+    </MirrorProvider>
+  );
+}
+
+const show = (
+  overlays: PointOverlay[],
+  state: Partial<PointToolState> = {},
+  extra: Partial<MapDoc> = {},
+) =>
+  render(
+    <PersistentStoreProvider storage={memoryStorage()}>
+      <Panel start={{ ...emptyMapDoc(), overlays, ...extra }} state={state} />
+    </PersistentStoreProvider>,
+  );
+
+const field = (name: string) =>
+  screen.getByRole<HTMLInputElement>("textbox", { name });
+const type = (name: string, value: string) =>
+  fireEvent.change(field(name), { target: { value } });
+const enter = (name: string) =>
+  fireEvent.keyDown(field(name), { key: "Enter" });
+const keys = () => doc.overlays?.map((one) => one.key);
+
+afterEach(() => {
+  cleanup();
+  changes.mockClear();
+});
+
+describe("the key field", () => {
+  it.each([
+    ["Oil", "Use small letters, digits and _, and start with a letter."],
+    ["con", "Windows does not allow this name for a file."],
+    ["gas", "Another overlay has this key."],
+    ["ore", "This map already has an overlay file called ore.lua."],
+  ])("says why %s is refused", (key, why) => {
+    show([overlay(), overlay({ key: "gas" })], { files: [file("ore")] });
+    type("Key", key);
+    expect(screen.getByText(why)).toBeTruthy();
+    enter("Key");
+    // Enter keeps the text, and leaving puts the old key back.
+    expect(field("Key").value).toBe(key);
+    fireEvent.blur(field("Key"));
+    expect(field("Key").value).toBe("oil");
+    expect(changes).not.toHaveBeenCalled();
+  });
+
+  it("renames on leaving the field, and lists the old key as removed", () => {
+    show([overlay()]);
+    type("Key", "tar");
+    fireEvent.blur(field("Key"));
+    expect(keys()).toEqual(["tar"]);
+    expect(doc.removedOverlays).toEqual(["oil"]);
+    expect(changes).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes back a key whose file coilbox wrote for this project", () => {
+    show(
+      [overlay()],
+      { files: [file("tar", true)] },
+      { removedOverlays: ["tar"] },
+    );
+    type("Key", "tar");
+    enter("Key");
+    expect(keys()).toEqual(["tar"]);
+  });
+
+  it("refuses a new key while the folder is not read", () => {
+    show([overlay()], { files: null, filesError: "no folder" });
+    expect(screen.getByText("no folder")).toBeTruthy();
+    type("Key", "tar");
+    fireEvent.blur(field("Key"));
+    expect(field("Key").value).toBe("oil");
+    expect(changes).not.toHaveBeenCalled();
+  });
+});
+
+describe("a new overlay", () => {
+  const add = () =>
+    screen.getByRole<HTMLButtonElement>("button", { name: "Add" });
+
+  it("is made by Add or Enter, and not by leaving the field", () => {
+    show([], { adding: true });
+    expect(document.activeElement).toBe(field("Key"));
+    expect(add().disabled).toBe(true);
+    type("Key", "oil");
+    fireEvent.blur(field("Key"));
+    expect(changes).not.toHaveBeenCalled();
+    enter("Key");
+    expect(doc.overlays).toEqual([
+      { key: "oil", color: "#38bdf8", kinds: [], points: [] },
+    ]);
+  });
+});
+
+describe("the selected overlay", () => {
+  it("changes its colour once, however many the picker passes over", () => {
+    show([overlay()]);
+    const colour = screen.getByLabelText<HTMLInputElement>("Colour");
+    fireEvent.input(colour, { target: { value: "#111111" } });
+    fireEvent.input(colour, { target: { value: "#222222" } });
+    expect(colour.value).toBe("#222222");
+    expect(changes).not.toHaveBeenCalled();
+    fireEvent.change(colour, { target: { value: "#333333" } });
+    expect(changes).toHaveBeenCalledTimes(1);
+    expect(doc.overlays?.[0].color).toBe("#333333");
+  });
+
+  it("says when an author's file is in the way", () => {
+    show([overlay()], { files: [file("oil")] });
+    expect(
+      screen.getByText(
+        "oil.lua in this map was not written by coilbox, so this overlay is not written.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("says nothing of coilbox's own file", () => {
+    show([overlay()], { files: [file("oil", true)] });
+    expect(screen.queryByText(/was not written by coilbox/)).toBeNull();
+  });
+
+  it("lists the value of a point, under its name, only when there is one", () => {
+    show([
+      overlay({
+        valueName: "Barrels",
+        points: [
+          { x: 1, z: 2, rot: 0, value: 150 },
+          { x: 3, z: 4, rot: 0 },
+        ],
+      }),
+    ]);
+    expect(screen.getByText("1. X 1, Z 2, Barrels 150")).toBeTruthy();
+    expect(screen.getByText("2. X 3, Z 4")).toBeTruthy();
+  });
+
+  it("clears the value of a point whose field is emptied", () => {
+    show([overlay()], { point: 0 });
+    type("Value", "");
+    enter("Value");
+    expect(doc.overlays?.[0].points[0]).toEqual({ x: 10, z: 20, rot: 0 });
+  });
+});

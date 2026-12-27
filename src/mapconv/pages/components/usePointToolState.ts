@@ -1,0 +1,225 @@
+/**
+ * The Points tool's state on the Compile page, its markers on the 3D view and
+ * the gestures that change the document (issue #7240). Each change goes through
+ * `change`, so the rail's undo takes it back.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { errorText } from "@/lib/helpers";
+import type { MapScene3D } from "@/lib/mapScene";
+import { mcReadOverlays, type OverlayFile } from "../../bindings";
+import type { MapDoc, MapPoint, PointOverlay } from "../../mapDoc";
+import type { MirrorRule } from "../../metalEdits";
+import {
+  deletePoint,
+  movePoint,
+  type PointEdit,
+  placePoint,
+} from "../../overlayEdits";
+import { copiesAt } from "../../placedEdits";
+import type { PointToolState } from "./pointToolContext";
+import { usePointEditing } from "./usePointEditing";
+import { usePointLayer } from "./usePointLayer";
+
+const NO_OVERLAYS: PointOverlay[] = [];
+const NO_POINTS: PointOverlay["points"] = [];
+const NO_COPIES: number[] = [];
+
+interface FolderRead {
+  files: OverlayFile[] | null;
+  error: string | null;
+}
+const UNREAD: FolderRead = { files: null, error: null };
+
+export function usePointToolState({
+  active,
+  shown,
+  handle,
+  groundAt,
+  doc,
+  change,
+  rule,
+  outDir,
+  filesVersion,
+  focusOn,
+  onNeedKey,
+}: {
+  /** The Points tool is on and the document has been read. */
+  active: boolean;
+  /** The Points layer is on. */
+  shown: boolean;
+  handle: MapScene3D | null;
+  groundAt: ((pos: MapPoint) => number) | null;
+  doc: MapDoc;
+  change: (next: MapDoc) => void;
+  rule: MirrorRule;
+  /** Where the map compiles to, whose `mapconfig` may hold overlay files. */
+  outDir: string;
+  filesVersion: number;
+  /** Turn the camera to a point. */
+  focusOn: (point: MapPoint) => void;
+  /** A click that needs an overlay first, so the panel has to be seen. */
+  onNeedKey: () => void;
+}): PointToolState & { reset: () => void } {
+  const { worldWidth, worldHeight } = rule;
+  const overlays = doc.overlays ?? NO_OVERLAYS;
+  const [pickedOverlay, setPickedOverlay] = useState(0);
+  const [picked, setPicked] = useState<{
+    overlay: number;
+    point: number;
+  } | null>(null);
+  const [adding, setAddingOn] = useState(false);
+  const [askedForKey, setAskedForKey] = useState(0);
+  // One for each overlay, so that a barrel count does not follow to the next.
+  const [nextValues, setNextValues] = useState<Record<string, number>>({});
+  const [read, setRead] = useState(UNREAD);
+
+  // Some overlay is selected when there are any, also after an undo.
+  const overlay = overlays.length
+    ? Math.min(pickedOverlay, overlays.length - 1)
+    : null;
+  const current = overlay === null ? undefined : overlays[overlay];
+  const points = current?.points ?? NO_POINTS;
+  const point =
+    picked && picked.overlay === overlay && picked.point < points.length
+      ? picked.point
+      : null;
+
+  // Read by what runs right after `selectOverlay`, before the next render.
+  const at = useRef(overlay);
+  at.current = overlay;
+
+  const selectOverlay = useCallback((index: number) => {
+    at.current = index;
+    setPickedOverlay(index);
+    setPicked(null);
+    setAddingOn(false);
+  }, []);
+  const selectPoint = (index: number | null) =>
+    setPicked(
+      index === null || at.current === null
+        ? null
+        : { overlay: at.current, point: index },
+    );
+  const pickPoint = (index: number) => {
+    selectPoint(index);
+    const to = overlays[at.current ?? -1]?.points[index];
+    if (to) focusOn(to);
+  };
+  const setAdding = (on: boolean) => {
+    setAddingOn(on);
+    if (on) setAskedForKey((n) => n + 1);
+  };
+  const reset = useCallback(() => selectOverlay(0), [selectOverlay]);
+  // A half typed key does not wait for the tool to be chosen again.
+  useEffect(() => {
+    if (!active) setAddingOn(false);
+  }, [active]);
+
+  // Read only while the tool is on, so that nothing else waits for it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
+  useEffect(() => {
+    setRead(UNREAD);
+    if (!active) return;
+    if (!outDir) {
+      setRead({ files: [], error: null });
+      return;
+    }
+    let live = true;
+    Promise.resolve()
+      .then(() => mcReadOverlays({ outDir }))
+      .then((r) => {
+        if (live) setRead({ files: r.files, error: null });
+      })
+      .catch((e: unknown) => {
+        if (live) setRead({ files: null, error: errorText(e) });
+      });
+    return () => {
+      live = false;
+    };
+  }, [active, outDir, filesVersion]);
+
+  const copies = useMemo(
+    () =>
+      point === null
+        ? NO_COPIES
+        : copiesAt(points, point, points[point], rule).filter(
+            (i) => i !== null,
+          ),
+    [points, point, rule],
+  );
+  const layer = usePointLayer({
+    handle,
+    worldWidth,
+    worldHeight,
+    groundAt,
+    overlays: shown || active ? overlays : NO_OVERLAYS,
+    active: active ? overlay : null,
+    selected: active ? point : null,
+    copies: active ? copies : NO_COPIES,
+  });
+
+  const nextValue = current ? nextValues[current.key] : undefined;
+  const edit = (next: PointEdit) => {
+    change(next.doc);
+    selectPoint(next.selected);
+  };
+
+  usePointEditing({
+    handle,
+    layer,
+    active,
+    worldWidth,
+    worldHeight,
+    groundAt,
+    points,
+    selected: point,
+    canPlace: overlay !== null,
+    onSelect: selectPoint,
+    onPlace: (to) => {
+      if (overlay !== null)
+        edit(placePoint(doc, overlay, to, { rot: 0, value: nextValue }, rule));
+    },
+    onMove: (index, to) => {
+      if (overlay !== null) edit(movePoint(doc, overlay, index, to, rule));
+    },
+    onDelete: (index) => {
+      if (overlay !== null) edit(deletePoint(doc, overlay, index, rule));
+    },
+    onRefused: () => {
+      setAdding(true);
+      onNeedKey();
+    },
+    onEscape: () => {
+      if (adding) {
+        setAddingOn(false);
+        return true;
+      }
+      if (point === null) return false;
+      setPicked(null);
+      return true;
+    },
+  });
+
+  return {
+    overlay,
+    selectOverlay,
+    point,
+    selectPoint,
+    pickPoint,
+    adding,
+    setAdding,
+    askedForKey,
+    nextValue,
+    setNextValue: (value) => {
+      if (!current) return;
+      setNextValues(({ [current.key]: _, ...rest }) =>
+        value === undefined ? rest : { ...rest, [current.key]: value },
+      );
+    },
+    files: read.files,
+    filesError: read.error,
+    reset,
+  };
+}
