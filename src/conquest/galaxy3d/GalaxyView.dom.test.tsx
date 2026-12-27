@@ -25,12 +25,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setViewsHeld } from "../../lib/viewHold";
 import type { GalaxyDoc } from "../model";
-import type { PlanetId } from "../planets";
+import { PLANETS, type PlanetId } from "../planets";
 import type { Unrest } from "../unrest";
 import type { CloudShadowLayer } from "./cloudShadowLayer";
 import { fireEmitters } from "./fires";
 import { EFFECT_FRAME_REFRESHES } from "./frameDemand";
 import type { GalaxyCapture, GalaxyDisplay } from "./GalaxyView";
+import { HAZE_FADE, type HeatHazeLayer } from "./heatHazeLayer";
 import type { ParticleEmitter, ParticleLayer } from "./particleLayer";
 import type { PlacedModelSources } from "./placedModelLoaders";
 import type { TerrainSurface } from "./terrain";
@@ -70,6 +71,8 @@ const h = vi.hoisted(() => ({
   particles: [] as ParticleLayer[],
   /** The cloud shadow layers built. */
   cloudShadows: [] as CloudShadowLayer[],
+  /** The heat haze layers built. */
+  heatHazes: [] as HeatHazeLayer[],
   sizes: 0,
   labelRenders: 0,
   /** Sees the scene at each draw, with the render target it goes into. */
@@ -218,6 +221,19 @@ vi.mock("./cloudShadowLayer", async (orig) => {
     },
   };
 });
+vi.mock("./heatHazeLayer", async (orig) => {
+  const actual = await orig<typeof import("./heatHazeLayer")>();
+  return {
+    ...actual,
+    buildHeatHazeLayer: (
+      ...args: Parameters<typeof actual.buildHeatHazeLayer>
+    ) => {
+      const layer = actual.buildHeatHazeLayer(...args);
+      if (layer) h.heatHazes.push(layer);
+      return layer;
+    },
+  };
+});
 vi.mock("./capture", async (orig) => ({
   ...(await orig<typeof import("./capture")>()),
   encodePicture: vi.fn(
@@ -264,6 +280,7 @@ beforeEach(() => {
   h.fill = undefined;
   h.particles.length = 0;
   h.cloudShadows.length = 0;
+  h.heatHazes.length = 0;
   h.sizes = 0;
   h.labelRenders = 0;
   h.onRender = undefined;
@@ -646,6 +663,39 @@ describe("GalaxyView baking the ground", () => {
   });
 });
 
+/** The land of a generated map on this planet. */
+const landOn = (planet: PlanetId) => {
+  const weights = new Uint8Array(16);
+  return {
+    color,
+    biomes: { a: weights, b: weights, width: 2, height: 2, planet },
+  };
+};
+
+/** A 64 pixel map with a round island in the middle of its lava. */
+const withShore = (planet: PlanetId) => {
+  const width = 64;
+  const distance = Float32Array.from(
+    { length: width * width },
+    (_, i) => 16 - Math.hypot((i % width) - 31.5, Math.floor(i / width) - 31.5),
+  );
+  const image = {
+    data: new Uint8ClampedArray(width * width * 4),
+    width,
+    height: width,
+  };
+  const heights = {
+    data: new Float32Array(width * width),
+    width,
+    height: width,
+  };
+  const shore = { distance, depth: distance, width, height: width };
+  return {
+    ...landOn(planet),
+    extension: { image, heights, margin: 0, shore },
+  };
+};
+
 describe("GalaxyView with particles over a land map", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -870,14 +920,6 @@ describe("GalaxyView with particles over a land map", () => {
     expect(h.particles).toHaveLength(0);
   });
 
-  /** The land of a generated map on this planet. */
-  const landOn = (planet: PlanetId) => {
-    const weights = new Uint8Array(16);
-    return {
-      color,
-      biomes: { a: weights, b: weights, width: 2, height: 2, planet },
-    };
-  };
   const snowflakes = WEATHER.ice.emitters.reduce((n, e) => n + e.count, 0);
 
   it("fills the air with snow on an Ice map, wherever the camera looks", async () => {
@@ -919,34 +961,9 @@ describe("GalaxyView with particles over a land map", () => {
 
   describe("on a Volcanic map", () => {
     const ash = WEATHER.volcanic.emitters.reduce((n, e) => n + e.count, 0);
-    /** A 64 pixel map with a round island in the middle of its lava. */
-    const withShore = (planet: PlanetId) => {
-      const width = 64;
-      const distance = Float32Array.from(
-        { length: width * width },
-        (_, i) =>
-          16 - Math.hypot((i % width) - 31.5, Math.floor(i / width) - 31.5),
-      );
-      const image = {
-        data: new Uint8ClampedArray(width * width * 4),
-        width,
-        height: width,
-      };
-      const heights = {
-        data: new Float32Array(width * width),
-        width,
-        height: width,
-      };
-      const shore = { distance, depth: distance, width, height: width };
-      return {
-        ...landOn(planet),
-        extension: { image, heights, margin: 0, shore },
-      };
-    };
-
-    it("drops ash and raises embers off the lava", async () => {
+    it("drops ash and raises nothing off the lava", async () => {
       await open({}, {}, { terrainPixels: withShore("volcanic") });
-      expect(h.particles[0].count).toBeGreaterThan(ash);
+      expect(h.particles[0].count).toBe(ash);
     });
 
     it("only snows on an Ice map of the same land", async () => {
@@ -1374,6 +1391,80 @@ describe("GalaxyView with only effects moving", () => {
   ])("takes no picture %s", async (_, more) => {
     await open({ display: { ...display, ...more } });
     expect(new Set(h.draws.map(kindOf))).toEqual(new Set(["full"]));
+  });
+
+  describe("with lava", () => {
+    const volcanic = { terrainPixels: withShore("volcanic") };
+    /** How far the haze bends the picture. */
+    const bend = () =>
+      (h.heatHazes[0].object.material as ShaderMaterial).uniforms.uStrength
+        .value;
+    /** Whether any draw since `from` could show the haze. */
+    const seen = (from: number) =>
+      h.draws
+        .slice(from)
+        .some(({ layers }) => (h.heatHazes[0].object.layers.mask & layers) > 0);
+
+    it.each(PLANETS)(
+      "builds the haze on no planet but Volcanic: %s",
+      async (planet) => {
+        await open({ terrainPixels: withShore(planet) });
+        expect(h.heatHazes).toHaveLength(planet === "volcanic" ? 1 : 0);
+      },
+    );
+
+    it.each([
+      ["with effects off", { effects: false }],
+      ["with reduce motion on", { reduceMotion: true }],
+      ["in performance mode", { performanceMode: true }],
+    ])("builds no haze %s", async (_, more) => {
+      await open({ ...volcanic, display: { ...display, ...more } });
+      expect(h.heatHazes).toHaveLength(0);
+    });
+
+    it("builds no haze where the map knows no shore", async () => {
+      await open({ terrainPixels: landOn("volcanic") });
+      expect(h.heatHazes).toHaveLength(0);
+    });
+
+    it("cuts the haze as the camera moves, and brings it in as it stops", async () => {
+      const { next, controls } = await open(volcanic);
+      const full = bend();
+      expect(full).toBeGreaterThan(0);
+      for (let i = 0; i < 4; i++) {
+        const before = h.draws.length;
+        controls.object.position.x += 1;
+        controls.update();
+        next(1 / EFFECT_FRAME_REFRESHES);
+        expect(h.draws.length).toBeGreaterThan(before);
+        expect(seen(before)).toBe(false);
+        expect(bend()).toBe(0);
+      }
+      const before = h.draws.length;
+      const back: number[] = [];
+      for (let i = 0; i < 20; i++) {
+        next(1);
+        back.push(bend());
+      }
+      expect(seen(before)).toBe(true);
+      expect(back).toEqual([...back].sort((a, b) => a - b));
+      expect(new Set(back).size).toBeGreaterThan(3);
+      expect(back[back.length - 1]).toBeCloseTo(full, 5);
+    });
+
+    it("lets the map rest once the haze has faded away", async () => {
+      const { next, controls } = await open(volcanic);
+      const lookFrom = (distance: number) => {
+        controls.object.position.copy(controls.target);
+        controls.object.position.y += distance;
+        controls.update();
+        next(50);
+      };
+      lookFrom(HAZE_FADE[1] + 5);
+      expect(next(5)).toEqual([]);
+      lookFrom(HAZE_FADE[0] - 5);
+      expect(next(2)).toEqual(["effects", "effects"]);
+    });
   });
 
   it("frees the picture as the view closes, and keeps the renderer", async () => {

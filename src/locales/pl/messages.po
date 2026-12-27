@@ -1983,6 +1983,10 @@ msgstr "{absentCount, plural, one {# jednostka, której ta gra nie ma} few {# je
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr "{absentCount, plural, one {Budynek {absentList} jest zaznaczony na fioletowo.} few {Budynki {absentList} są zaznaczone na fioletowo.} many {Budynki {absentList} są zaznaczone na fioletowo.} other {Budynki {absentList} są zaznaczone na fioletowo.}}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr ""
+
 #: src/home/zones/Continue.tsx
 #, fuzzy
 msgid "{action}: {runTitle}"
@@ -9185,6 +9189,10 @@ msgstr "{who}: usunięto skryptem samej gry ({when})"
 #, fuzzy
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# plik czyta całą tabelę customParams, więc gadżet może nadal jej używać, nie nazywając jej.} few {# pliki czytają całą tabelę customParams, więc gadżet może nadal jej używać, nie nazywając jej.} many {# plików czyta całą tabelę customParams, więc gadżet może nadal jej używać, nie nazywając jej.} other {# pliku czyta całą tabelę customParams, więc gadżet może nadal jej używać, nie nazywając jej.}}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
+msgstr ""
 
 #: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
@@ -17592,6 +17600,10 @@ msgstr "Kategoria: {names}."
 #, fuzzy
 msgid "CEG {index}"
 msgstr "CEG {index}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr ""
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
@@ -27782,6 +27794,7 @@ msgstr "Jedzenie"
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31573,6 +31586,10 @@ msgstr "Kolory z gry"
 msgid "In-game time"
 msgstr "Czas w grze"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr ""
+
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
 msgid "Include features"
@@ -33145,6 +33162,7 @@ msgstr "Rodzaj"
 
 #. placeholder {0}: i + 1
 #: src/mapconv/pages/components/PointFields.tsx
+#: src/mapconv/pages/components/PointKinds.tsx
 msgid "Kind {0}"
 msgstr ""
 
@@ -36231,6 +36249,10 @@ msgstr "Utrzymanie w metalu (stara nazwa)"
 msgid "Metal used"
 msgstr "Zużyty metal"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr ""
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 #, fuzzy
 msgid "Metric in the timeline: {name}"
@@ -36260,6 +36282,10 @@ msgstr "Kamienie milowe"
 #, fuzzy
 msgid "Military"
 msgstr "Wojsko"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -50306,6 +50332,10 @@ msgstr "Zapisywanie"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "Zapisanie pliku gdzie indziej jest w porządku, bo żadna gra go nie czyta. Zamknij grę, aby zapisać do własnego pliku gry."
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr ""
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 #, fuzzy
 msgid "Saving the result"
@@ -50344,6 +50374,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr "Podaj frakcję, aby zapamiętać {def}"
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -53338,6 +53369,10 @@ msgstr "Zanurza i przechyla kadłub w wrak, który jednostka zostawia po zniszcz
 #, fuzzy
 msgid "Sit on the ground"
 msgstr "Postaw na ziemi"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -65298,6 +65333,10 @@ msgstr "Nieobejrzane"
 msgid "Up"
 msgstr "W górę"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
+msgstr ""
+
 #: src/content/stats.ts
 #, fuzzy
 msgid "Up to 30 minutes"
@@ -67770,6 +67809,10 @@ msgstr "Szerokość zbocza"
 #, fuzzy
 msgid "Width to level"
 msgstr "Szerokość wyrównania"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
