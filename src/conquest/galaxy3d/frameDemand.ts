@@ -12,6 +12,14 @@
 /**
  * With nothing but effects moving, one frame is drawn for this many refreshes
  * of the display.
+ *
+ * Chosen in #5955 from recordings at a half and at a third of a 60 Hz display's
+ * rate, which both look smooth. At a third nothing in weather.ts or fires.ts
+ * moves further between two frames than its own size, and the fastest flicker
+ * is drawn four times a wave.
+ *
+ * At 2, two of the three intervals `createDisplayClock` takes would each follow
+ * a draw, so a slow draw would pass for a slow display.
  */
 export const EFFECT_FRAME_REFRESHES = 3;
 
