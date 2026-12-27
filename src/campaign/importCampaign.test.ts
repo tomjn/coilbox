@@ -125,6 +125,8 @@ vi.mock("./campaigns", () => ({
   getCachedCampaign: () => undefined,
 }));
 
+vi.mock("@/lib/beforeExit", () => ({ onBeforeExit: () => () => {} }));
+
 const { removeUnitsGame } = vi.hoisted(() => ({
   removeUnitsGame: vi.fn(async (_id: string, _dataDir: string) => {}),
 }));
