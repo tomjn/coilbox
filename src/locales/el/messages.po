@@ -30275,6 +30275,10 @@ msgid "Hold time"
 msgstr "Χρόνος διατήρησης"
 
 #: src/lego/shortcuts.ts
+msgid "Hold while dragging or measuring to snap to vertices"
+msgstr ""
+
+#: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Hold while dragging to place freely, with no step or snap. A joined part is detached"
 msgstr "Κρατήστε το πατημένο κατά το σύρσιμο για ελεύθερη τοποθέτηση, χωρίς βήμα ή κούμπωμα. Ένα συνδεδεμένο εξάρτημα αποσυνδέεται"
@@ -53868,6 +53872,10 @@ msgstr "Προσκολλήθηκε στο «{snappedTo}». Κρατήστε πα
 #, fuzzy
 msgid "Snapped to {elmos} elmos, {units} units"
 msgstr "Προσαρμόστηκε σε {elmos} elmo, {units} μονάδες"
+
+#: src/lego/pages/components/anchorsAndSnapping.ts
+msgid "Snapped to a vertex of {piece}. Hold Alt to place freely"
+msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy

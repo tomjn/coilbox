@@ -9,7 +9,7 @@ import {
 import { snapToGuides } from "../../guides";
 import { type MeasureEnd, snapMeasurePoint } from "../../measure";
 import type { LegoPiece, LegoProject } from "../../model";
-import { descendantIds, pieceById } from "../../model";
+import { descendantIds, isEffectivelyHidden, pieceById } from "../../model";
 import { type LoadedPack, partUnit } from "../../pack";
 import { pieceMesh, type RawGeometry } from "../../rawGeometry";
 import { isRoundShapeKind, type LegoShape } from "../../shapes";
@@ -26,6 +26,13 @@ import {
   snapRotation,
   type Vec3,
 } from "../../snapping";
+import {
+  buildVertexLookup,
+  lookupOf,
+  nearestVertex,
+  nearestVertexPair,
+  type VertexSide,
+} from "../../vertexLookup";
 import { wedgeAnchors } from "../../wedgeShape";
 import { cornerMark, faceMark, points } from "./dotsAndPoints";
 import { pieceIdOf } from "./gizmoCommit";
@@ -44,6 +51,11 @@ import { activeViewHeight } from "./viewLayout";
 /** What the viewport says while the next click puts a connector on the model. */
 export function placeConnectorHint(): string {
   return t`Click the model to put a connector there. Escape to stop`;
+}
+
+/** What the viewport says while a drag or the measure tool is on a vertex. */
+export function vertexSnapHint(piece: string): string {
+  return t`Snapped to a vertex of ${piece}. Hold Alt to place freely`;
 }
 
 /** A target anchor nothing is near. Warms towards `SEAT_COLOUR` on approach. */
@@ -363,13 +375,28 @@ export function snapReach(state: SceneState, at: THREE.Vector3): number {
  * The end is held on a piece when it lands on that piece's anchor, or on
  * `hitPieceId`, the piece the ray met, when it does not snap. One that snaps
  * to a guide, or lands on the ground, is a world point.
+ *
+ * With the vertex key held it snaps to vertices and nothing else, and the one
+ * it takes is marked, since the tool draws nothing before the first click.
  */
 export function measurePoint(
   state: SceneState,
   at: Vec3,
   hitPieceId: string | null,
 ): MeasureEnd {
-  if (!state.snapping) return placeEnd(state, at, hitPieceId);
+  if (state.snapping && state.vertexSnap) {
+    const point = new THREE.Vector3(...at);
+    const vertex = vertexNear(state, point, snapReach(state, point));
+    if (vertex) {
+      showVertexSeat(state, vertex.at, vertex.owner);
+      state.measure.marked = true;
+      return placeEnd(state, vertex.at, vertex.owner);
+    }
+  }
+  clearMeasureVertex(state);
+  if (!state.snapping || state.vertexSnap) {
+    return placeEnd(state, at, hitPieceId);
+  }
   const project = state.projectRef.current;
   const pack = state.packRef.current;
   const anchors: Vec3[] = [];
@@ -409,6 +436,10 @@ export function measurePoint(
  * planes for what a line leaves, then the move step for whatever is left. See `guides.ts`.
  */
 export function applySnap(state: SceneState) {
+  if (state.gizmo.object && state.gizmo.object === state.pivotMark) {
+    snapTurningPoint(state);
+    return;
+  }
   const group = draggedGroup(state);
   const pieceId = group ? pieceIdOf(group) : null;
   if (!group || !pieceId) return;
@@ -421,6 +452,10 @@ export function applySnap(state: SceneState) {
   const pack = state.packRef.current;
   const piece = project.pieces.find((p) => p.id === pieceId);
   if (!piece) return;
+
+  // The anchor dots cannot be hit while vertices are all that count.
+  const vertices = state.snapping && state.vertexSnap && !piece.connection;
+  if (state.targetAnchors) state.targetAnchors.visible = !vertices;
 
   if (!state.snapping) {
     state.onSnapChange(false);
@@ -458,6 +493,11 @@ export function applySnap(state: SceneState) {
       state.onSnapChange(false, undefined, step, slid.offset);
       return;
     }
+  }
+
+  if (vertices) {
+    snapVertices(state, group, pieceId);
+    return;
   }
 
   const targets = snapTargets(state, pack, project, pieceId);
@@ -527,6 +567,125 @@ export function applySnap(state: SceneState) {
       : null;
 
   moveByWorldDelta(group, snap.delta);
+}
+
+/**
+ * Seat the dragged piece by the nearest pair of vertices, one of its own and
+ * one of another piece. A vertex has no direction, so nothing is joined, and
+ * with none in reach the piece stays where the drag put it.
+ */
+function snapVertices(
+  state: SceneState,
+  group: THREE.Object3D,
+  pieceId: string,
+) {
+  const own = new Set(descendantIds(state.projectRef.current, pieceId));
+  const targets = vertexSides(state, (id) => !own.has(id));
+  group.updateWorldMatrix(true, false);
+  // A piece with no mesh offers its origin, so a flare can be put on a vertex.
+  const moving = vertexSide(state, pieceId) ?? {
+    lookup: originLookup(),
+    toWorld: group.matrixWorld,
+    owner: pieceId,
+  };
+  const snap = nearestVertexPair(
+    moving,
+    targets,
+    snapReach(state, group.getWorldPosition(new THREE.Vector3())),
+  );
+  if (!snap) {
+    showSeat(state, null);
+    state.onSnapChange(false);
+    return;
+  }
+  showVertexSeat(state, snap.at, snap.owner);
+  moveByWorldDelta(group, snap.delta);
+}
+
+/** Put the turning point on the nearest vertex of any piece, its own too. */
+function snapTurningPoint(state: SceneState) {
+  const { position } = state.pivotMark;
+  const vertex =
+    state.snapping && state.vertexSnap
+      ? vertexNear(state, position, snapReach(state, position))
+      : null;
+  if (!vertex) {
+    showSeat(state, null);
+    state.onSnapChange(false);
+    return;
+  }
+  position.set(...vertex.at);
+  showVertexSeat(state, vertex.at, vertex.owner);
+}
+
+/** The mesh of a piece that is drawn, where it stands, or null for none. */
+function vertexSide(state: SceneState, pieceId: string): VertexSide | null {
+  const mesh = state.groups
+    .get(pieceId)
+    ?.children.find(
+      (child): child is THREE.Mesh =>
+        child instanceof THREE.Mesh && child.userData.pieceId === pieceId,
+    );
+  if (!mesh) return null;
+  mesh.updateWorldMatrix(true, false);
+  return {
+    lookup: lookupOf(mesh.geometry),
+    toWorld: mesh.matrixWorld,
+    owner: pieceId,
+  };
+}
+
+function vertexSides(
+  state: SceneState,
+  wanted: (pieceId: string) => boolean,
+): VertexSide[] {
+  const project = state.projectRef.current;
+  return project.pieces
+    .filter((p) => wanted(p.id) && !isEffectivelyHidden(project, p.id))
+    .flatMap((p) => vertexSide(state, p.id) ?? []);
+}
+
+/** The vertex of any piece nearest to a point in the world, within `reach`. */
+function vertexNear(
+  state: SceneState,
+  point: THREE.Vector3,
+  reach: number,
+): { at: Vec3; owner: string } | null {
+  let best: { at: Vec3; owner: string } | null = null;
+  let within = reach;
+  for (const side of vertexSides(state, () => true)) {
+    const found = nearestVertex(side.lookup, side.toWorld, point, within);
+    if (!found) continue;
+    within = found.distance;
+    best = { at: found.at, owner: side.owner };
+  }
+  return best;
+}
+
+let origin: ReturnType<typeof buildVertexLookup> | null = null;
+
+function originLookup() {
+  origin ??= buildVertexLookup(
+    new THREE.BufferGeometry().setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute([0, 0, 0], 3),
+    ),
+  );
+  return origin;
+}
+
+function showVertexSeat(state: SceneState, at: Vec3, owner: string) {
+  showSeat(state, { at, owner });
+  const name = pieceById(state.projectRef.current, owner)?.name;
+  state.onSnapChange(true, undefined, undefined, undefined, name);
+}
+
+/** Take away the mark the measure tool put on a vertex, if it has one. */
+export function clearMeasureVertex(state: SceneState) {
+  if (!state.measure.marked) return;
+  state.measure.marked = false;
+  showSeat(state, null);
+  state.onSnapChange(false);
 }
 
 /**

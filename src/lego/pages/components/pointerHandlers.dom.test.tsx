@@ -559,6 +559,45 @@ describe("a click while measuring", () => {
     expect(end.on?.local[1]).toBeCloseTo(0);
   });
 
+  it("takes a vertex with V held, and marks it before the first click", async () => {
+    const canvas = document.createElement("canvas");
+    const { picked, scene } = measuring(canvas, true);
+    const slab = scene.groups.get("slab") as unknown as THREE.Mesh;
+    // A group holding the slab, as a piece holds its mesh.
+    const group = new THREE.Group();
+    scene.root.add(group);
+    group.add(slab);
+    const changed = vi.fn();
+    const seatMark = new THREE.Object3D();
+    seatMark.visible = false;
+    Object.assign(scene, {
+      vertexSnap: true,
+      snapping: true,
+      groups: new Map([["slab", group]]),
+      projectRef: { current: { pieces: [{ id: "slab", name: "slab" }] } },
+      seatMark,
+      seatOutline: { visible: false, setFromObject: () => {} },
+      onSnapChange: changed,
+      render: () => {},
+    });
+    // Small enough that a corner is in reach of the middle.
+    slab.geometry = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+    const dispose = attachPointerHandlers(scene);
+    click(canvas);
+
+    const end = picked.mock.calls[0][0] as MeasureEnd;
+    expect(end.on?.pieceId).toBe("slab");
+    expect(end.at.map(Math.abs)).toEqual([1, 3, 1]);
+    expect(seatMark.visible).toBe(true);
+    expect(changed.mock.calls.at(-1)?.[4]).toBe("slab");
+
+    // Spares this scene the hover outline, which it does not have.
+    scene.dragging = true;
+    canvas.dispatchEvent(new PointerEvent("pointerleave"));
+    expect(seatMark.visible).toBe(false);
+    dispose();
+  });
+
   describe("on an end of a line already drawn", () => {
     /** One measurement from the middle of the canvas, on the slab at y 3,
      *  to a point off to the side. */

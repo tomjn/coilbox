@@ -30267,6 +30267,10 @@ msgid "Hold time"
 msgstr "Czas utrzymania"
 
 #: src/lego/shortcuts.ts
+msgid "Hold while dragging or measuring to snap to vertices"
+msgstr ""
+
+#: src/lego/shortcuts.ts
 #, fuzzy
 msgid "Hold while dragging to place freely, with no step or snap. A joined part is detached"
 msgstr "Przytrzymaj podczas przeciągania, aby umieszczać swobodnie, bez kroku i przyciągania. Połączona część zostaje odłączona"
@@ -53842,6 +53846,10 @@ msgstr "Przyciągnięto do \"{snappedTo}\". Przytrzymaj Alt, aby umieszczać swo
 #, fuzzy
 msgid "Snapped to {elmos} elmos, {units} units"
 msgstr "Przyciągnięto do {elmos} elmo, jednostek siatki: {units}"
+
+#: src/lego/pages/components/anchorsAndSnapping.ts
+msgid "Snapped to a vertex of {piece}. Hold Alt to place freely"
+msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy

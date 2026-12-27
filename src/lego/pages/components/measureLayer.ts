@@ -60,6 +60,8 @@ export interface MeasureScene {
   onDrag?: (moved: Vec3 | null) => void;
   /** Where the dragged piece was when the drag began. */
   dragFrom: Vec3 | null;
+  /** Whether the tool has a vertex marked, to be taken away again. */
+  marked?: boolean;
   /** The measurements drawn and the one being made. */
   measurements: Measurement[];
   pending: { from: MeasureEnd; to: MeasureEnd | null } | null;

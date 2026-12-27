@@ -27,6 +27,7 @@ Go to **Units** and press **New unit**. **Blank** gives you an empty unit with o
 - A joined part slides along the face it is joined to and stays joined. It moves in steps of the part unit, counted from where it rests.
 - A free part moves in steps of the part unit, measured on its parent's axes, so the Position fields read round numbers. It snaps to the corners, face centres and middles of nearby pieces. Snap one of its faces onto a face that points back at it and the two are joined, and the part now hangs off the piece it joined.
 - Hold `Alt` while you drag to place a part freely, with no step and no snap. A joined part dragged with `Alt` is detached and stays where you drop it.
+- Hold `V` while you drag to snap vertex to vertex instead. The nearest pair wins, one vertex of the piece you drag and one of any other, and the view names that piece. With no vertex in reach the piece moves freely. A piece with no part offers its origin. A vertex has no direction, so nothing is joined, and a joined part goes on sliding on its face. `Alt` and switching snapping off win over `V`.
 
 The part unit is set by the pack, and is 0.25 for the bundled one. See [part unit](../reference/lego-parts-pack.md#part-unit). Turning steps by 15 degrees, and `Alt` turns that off too. A part from an imported model has no move step. The view names what a drag has snapped to, or the step it is moving in, while you do it.
 
@@ -336,7 +337,7 @@ The **ground** is marked in elmos: fine lines every elmo near the origin, heavie
 
 The **reference unit**, the sun button in the bottom right, stands a real unit beside yours at its real size: Beyond All Reason's Armada solar collector, 43 elmos across and 29 tall. Anyone who plays these games has built hundreds of them. Its geometry is baked into coilbox rather than read out of an installed game, so it is there whatever you have installed. The same button can stand one of an installed game's units there instead, and that is the unit [the stats panel](#the-stats-panel) compares yours with. Attribution and licence are in `src/lego/reference/LICENCE.txt`.
 
-The **measure tool**, the ruler button in the bottom right or `L`, reads a distance out. Click one point on the model or the ground and then another. The viewport draws the line and lists the distance and the offset along x, y and z. A point snaps to the same anchors and guides a drag does, and holding Alt places it freely. Measurements stay until you press Clear. They are not saved with the unit or exported. `Escape` leaves the tool.
+The **measure tool**, the ruler button in the bottom right or `L`, reads a distance out. Click one point on the model or the ground and then another. The viewport draws the line and lists the distance and the offset along x, y and z. A point snaps to the same anchors and guides a drag does, and holding Alt places it freely. Hold `V` to snap to the nearest vertex of any piece instead, which also works while you drag the [turning point](#build-a-unit). Measurements stay until you press Clear. They are not saved with the unit or exported. `Escape` leaves the tool.
 
 While you drag a piece, a readout shows how far it has moved on each axis and its size. The Pieces panel shows the selected piece's size under its position, rotation and scale.
 
