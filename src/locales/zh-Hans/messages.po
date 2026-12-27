@@ -10899,6 +10899,10 @@ msgstr "已设为固定数值的行会保持固定，因为该数值不会随游
 msgid "A search query"
 msgstr "搜索条件"
 
+#: src/mapconv/overlayFiles.ts
+msgid "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
+msgstr ""
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "A see-through sea at y = 0, for how a hull sits in it."
@@ -59213,6 +59217,14 @@ msgstr "无法从回放中读取结果。这场战斗的结果如何？"
 msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
 msgstr "输出文件夹 {outDir} 不存在，因此未编译地图。请连接其所在的驱动器，或选择其他文件夹。"
 
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
+msgstr ""
+
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores. Names that Windows keeps for itself, such as con and aux, cannot be used."
+msgstr ""
+
 #: src/skins/readSkin.ts
 #, fuzzy
 msgid "The page background"
@@ -68072,6 +68084,10 @@ msgstr "写入地图选项"
 msgid "Write mapinfo.lua"
 msgstr "写入 mapinfo.lua"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write point overlays"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Write root \"{writeRootPath}\" is outside the package (\"{appDir}\"). Downloads and release updates would land there, not with the package. Point the write root at a folder under the package."
@@ -68305,6 +68321,10 @@ msgstr "已将地图物体写入为 Lua"
 #, fuzzy
 msgid "Wrote the map options"
 msgstr "已写入地图选项"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the point overlays"
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

@@ -72,6 +72,8 @@ const COMMANDS: &[&str] = &[
     "mc_read_start_boxes",
     "mc_read_map_options",
     "mc_write_map_options",
+    "mc_read_overlays",
+    "mc_write_overlays",
     "mc_write_start_boxes",
     "mc_remove_start_boxes",
     "mc_list_maps",

@@ -10900,6 +10900,10 @@ msgstr "Μια γραμμή που έχει ήδη σταθερό αριθμό �
 msgid "A search query"
 msgstr "Ένα ερώτημα αναζήτησης"
 
+#: src/mapconv/overlayFiles.ts
+msgid "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
+msgstr ""
+
 #: src/lego/environment.ts
 #, fuzzy
 msgid "A see-through sea at y = 0, for how a hull sits in it."
@@ -59243,6 +59247,14 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του αποτελέσ
 msgid "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
 msgstr "Ο φάκελος εξόδου {outDir} δεν υπάρχει, οπότε ο χάρτης δεν μεταγλωττίζεται. Συνδέστε τον δίσκο του ή επιλέξτε άλλον φάκελο."
 
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
+msgstr ""
+
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores. Names that Windows keeps for itself, such as con and aux, cannot be used."
+msgstr ""
+
 #: src/skins/readSkin.ts
 #, fuzzy
 msgid "The page background"
@@ -68103,6 +68115,10 @@ msgstr "Εγγραφή επιλογών χάρτη"
 msgid "Write mapinfo.lua"
 msgstr "Εγγραφή mapinfo.lua"
 
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Write point overlays"
+msgstr ""
+
 #: src/profile/health.ts
 #, fuzzy
 msgid "Write root \"{writeRootPath}\" is outside the package (\"{appDir}\"). Downloads and release updates would land there, not with the package. Point the write root at a folder under the package."
@@ -68336,6 +68352,10 @@ msgstr "Τα αντικείμενα χάρτη γράφτηκαν ως Lua"
 #, fuzzy
 msgid "Wrote the map options"
 msgstr "Γράφτηκαν οι επιλογές χάρτη"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "Wrote the point overlays"
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy

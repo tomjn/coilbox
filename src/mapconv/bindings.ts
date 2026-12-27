@@ -1947,18 +1947,14 @@ export const mcReadMapOptions = defineCommand<
   { file: MapOptionsFile | null }
 >("coilbox-mapconv", "mc_read_map_options");
 
-/** A file of the map's `mapconfig` folder that holds a point overlay. */
-export interface OverlayFile {
-  /** The file's name without `.lua`. */
-  key: string;
-  /** The first line is coilbox's. */
-  own: boolean;
-  /** What the file returns, or null when it did not run. */
-  overlay: OverlayFileContents | null;
-  /** Why it did not run, or null. */
-  error: string | null;
-}
+/** Write `mapoptions.lua`. With no options it removes the file coilbox wrote. A
+ *  file coilbox did not write is only overwritten with `takeOver`. */
+export const mcWriteMapOptions = defineCommand<
+  { outDir: string; options: MapOption[]; takeOver: boolean },
+  FeaturePlacerResult
+>("coilbox-mapconv", "mc_write_map_options");
 
+/** What an overlay file holds. `heading` is the engine's 16 bit angle. */
 export interface OverlayFileContents {
   name?: string;
   description?: string;
@@ -1972,16 +1968,63 @@ export interface OverlayFileContents {
   }[];
 }
 
-/** `mc_read_overlays`, given the folder that is written to. A folder that is not
- *  there gives no files. */
+/** A file in the map's `mapconfig/overlays`. */
+export interface OverlayFile {
+  /** The file's name without `.lua`. */
+  key: string;
+  /** The first line is coilbox's. */
+  own: boolean;
+  /** What the file returns, or null when it did not run. */
+  overlay: OverlayFileContents | null;
+  /** Why it did not run, or null. */
+  error: string | null;
+}
+
+/** Run the overlay files of the map that compiles into `outDir`. A folder that is
+ *  not there gives no files. */
 export const mcReadOverlays = defineCommand<
   { outDir: string },
   { files: OverlayFile[] }
 >("coilbox-mapconv", "mc_read_overlays");
 
-/** Write `mapoptions.lua`. With no options it removes the file coilbox wrote. A
- *  file coilbox did not write is only overwritten with `takeOver`. */
-export const mcWriteMapOptions = defineCommand<
-  { outDir: string; options: MapOption[]; takeOver: boolean },
-  FeaturePlacerResult
->("coilbox-mapconv", "mc_write_map_options");
+/** An overlay for `mcWriteOverlays`. `rot` is the document's degrees. */
+export interface OverlayToWrite {
+  key: string;
+  name?: string;
+  description?: string;
+  valueName?: string;
+  points: {
+    x: number;
+    z: number;
+    rot: number;
+    value?: number;
+    feature?: string;
+  }[];
+}
+
+/** An overlay that was not written. */
+export interface SkippedOverlay {
+  /** Its place in the list that was sent, as two can have one key. */
+  index: number;
+  key: string;
+  /** The key cannot be a file name, an earlier overlay has it, or coilbox did not
+   *  write the file that is there. */
+  why: "badKey" | "repeated" | "author";
+}
+
+/**
+ * Write each overlay as `mapconfig/overlays/<key>.lua` under the map's root, and
+ * remove the files coilbox wrote for overlays with no points and for the keys in
+ * `removed` that no overlay has. A file coilbox did not write is only replaced when
+ * its key is in `takeOver`, and never removed. `written` and `removed` are paths
+ * under the map's root.
+ */
+export const mcWriteOverlays = defineCommand<
+  {
+    outDir: string;
+    overlays: OverlayToWrite[];
+    removed: string[];
+    takeOver: string[];
+  },
+  { written: string[]; removed: string[]; skipped: SkippedOverlay[] }
+>("coilbox-mapconv", "mc_write_overlays");
