@@ -10,6 +10,7 @@ import { type ComponentProps, createRef, type RefObject } from "react";
 import {
   AdditiveBlending,
   Color,
+  type InterleavedBufferAttribute,
   type MeshBasicMaterial,
   type PerspectiveCamera,
   type Scene,
@@ -22,6 +23,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setViewsHeld } from "../../lib/viewHold";
 import type { GalaxyDoc } from "../model";
 import type { PlanetId } from "../planets";
+import type { Unrest } from "../unrest";
+import { fireEmitters } from "./fires";
 import type { GalaxyCapture, GalaxyDisplay } from "./GalaxyView";
 import type { ParticleEmitter, ParticleLayer } from "./particleLayer";
 import type { PlacedModelSources } from "./placedModelLoaders";
@@ -698,6 +701,114 @@ describe("GalaxyView with particles over a land map", () => {
     rerender(view([]));
     expect(h.particles[0].count).toBe(0);
     expect(h.terrainBuilds).toHaveBeenCalledTimes(1);
+  });
+
+  describe("over the locations being fought over", () => {
+    const land = { ...galaxy, models: undefined };
+    const [n1, n2] = land.nodes.map((n) => n.pos);
+    const props = {
+      galaxy: land,
+      playerFactionId: "a",
+      owners: {},
+      terrainPixels,
+      display: { reduceMotion: false, effects: true, performanceMode: false },
+    };
+    const both = new Map<string, Unrest>([
+      ["n1", "burning"],
+      ["n2", "smouldering"],
+    ]);
+    const countAt = (unrest: Unrest, ...places: (typeof n1)[]) =>
+      places
+        .flatMap((pos) =>
+          fireEmitters([{ id: "n", pos }], new Map([["n", unrest]]), undefined),
+        )
+        .reduce((sum, e) => sum + e.count, 0);
+
+    it("follows a change in who is fighting on the same scene", async () => {
+      h.terrainBuilds.mockReturnValue({ prepare: () => false });
+      const { rerender } = render(<GalaxyView {...props} unrest={both} />);
+      await act(async () => {});
+      expect(h.particles).toHaveLength(1);
+      const [layer] = h.particles;
+      expect(layer.count).toBe(
+        countAt("burning", n1) + countAt("smouldering", n2),
+      );
+
+      rerender(
+        <GalaxyView
+          {...props}
+          unrest={
+            new Map([
+              ["n1", "burning"],
+              ["n2", "burning"],
+            ])
+          }
+        />,
+      );
+      expect(layer.count).toBe(countAt("burning", n1, n2));
+      rerender(<GalaxyView {...props} />);
+      expect(layer.count).toBe(0);
+      expect(h.particles).toHaveLength(1);
+      expect(h.terrainBuilds).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not move the smoke that was there when another place starts to burn", async () => {
+      h.terrainBuilds.mockReturnValue({ prepare: () => false });
+      const burning = (...ids: string[]) => (
+        <GalaxyView
+          {...props}
+          unrest={new Map(ids.map((id) => [id, "burning"]))}
+        />
+      );
+      /** Every number the shader is given for each particle, as text. */
+      const particles = () => {
+        const { data } = h.particles[0].object.geometry.getAttribute(
+          "aStart",
+        ) as InterleavedBufferAttribute;
+        return Array.from({ length: data.count }, (_, i) =>
+          data.array.slice(i * data.stride, (i + 1) * data.stride).join(),
+        );
+      };
+      const { rerender } = render(burning("n2"));
+      await act(async () => {});
+      const before = particles();
+      expect(before).toHaveLength(countAt("burning", n2));
+      rerender(burning("n1", "n2"));
+      expect(particles()).toHaveLength(countAt("burning", n1, n2));
+      expect(particles()).toEqual(expect.arrayContaining(before));
+    });
+
+    it("shows none in the fog, and follows the fog as it lifts and falls", async () => {
+      h.terrainBuilds.mockReturnValue({ prepare: () => false });
+      const view = (...seen: string[]) => (
+        <GalaxyView {...props} unrest={both} visibleIds={new Set(seen)} />
+      );
+      const { rerender } = render(view("n2"));
+      await act(async () => {});
+      const [layer] = h.particles;
+      expect(layer.count).toBe(countAt("smouldering", n2));
+      rerender(view("n1", "n2"));
+      expect(layer.count).toBe(
+        countAt("burning", n1) + countAt("smouldering", n2),
+      );
+      rerender(view());
+      expect(layer.count).toBe(0);
+      expect(h.terrainBuilds).toHaveBeenCalledTimes(1);
+    });
+
+    it("draws them beside the weather and the emitters it is given", async () => {
+      await open(
+        {},
+        {},
+        { terrainPixels: landOn("ice"), emitters: [smoke], unrest: both },
+      );
+      expect(h.particles[0].count).toBe(
+        snowflakes +
+          smoke.count +
+          countAt("burning", n1) +
+          countAt("smouldering", n2),
+      );
+    });
   });
 
   it.each([

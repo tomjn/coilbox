@@ -31,6 +31,8 @@ const h = vi.hoisted(() => ({
   stored: null as string | null,
   savePicture: vi.fn(),
   capture: vi.fn(),
+  /** The locations being fought over, as the map was last given them. */
+  unrest: undefined as unknown,
 }));
 
 vi.mock("@picoframe/frame", async (orig) => ({
@@ -128,9 +130,12 @@ vi.mock("../galaxy3d/GalaxyView", async () => {
   return {
     GalaxyView: ({
       captureRef,
+      unrest,
     }: {
       captureRef?: (handle: { capture: typeof h.capture } | null) => void;
+      unrest?: unknown;
     }) => {
+      h.unrest = unrest;
       useEffect(() => {
         captureRef?.({ capture: h.capture });
         return () => captureRef?.(null);
@@ -343,6 +348,21 @@ describe("resuming a conquest on a hand-made map", () => {
     expect(screen.queryByText("Begin conquest")).toBeNull();
     // Every blank location already has its battle, so nothing is written.
     expect(h.saveFor).not.toHaveBeenCalled();
+  });
+
+  it("shows the map where the fighting was", () => {
+    renderPage();
+    expect(h.unrest).toBeUndefined();
+    cleanup();
+    h.conquests = {
+      [ID]: saved({
+        history: [
+          { turn: 3, nodeId: "midvale", mode: "attack", outcome: "defeat" },
+        ],
+      }),
+    };
+    renderPage();
+    expect(h.unrest).toEqual(new Map([["midvale", "burning"]]));
   });
 
   it("opens when a province was removed and another's id changed", async () => {
