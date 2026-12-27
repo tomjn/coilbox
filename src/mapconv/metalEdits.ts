@@ -14,13 +14,16 @@
  * not put back. Pure arithmetic, so it tests without a scene.
  */
 
+import { median } from "@/lib/median";
+import { clampToMap } from "@/placement/pointer";
+
 import type { MapPoint, Mark, MetalSpot } from "./mapDoc";
 import { EXTRACTS_METAL, METAL_CELL } from "./metalSpots";
 import { copyWays, turnedCopy } from "./placedCopies";
 import { mirrored, mirroredMarks, type Symmetry } from "./symmetry";
 
 /** How far apart, in elmos, two positions can be and still be the same place. */
-const SAME_PLACE = 0.5;
+export const SAME_PLACE = 0.5;
 
 /** The map's size and the symmetry the tool mirrors across. `on` is the
  *  "Mirror what I place" switch: off, no spot has copies. */
@@ -40,25 +43,13 @@ export interface SpotEdit {
 /** How far an arrow key moves the selected spot, in elmos. */
 export const NUDGE = METAL_CELL;
 
-/** A point held on the map. */
-export function clampToWorld(
-  at: MapPoint,
-  worldWidth: number,
-  worldHeight: number,
-): MapPoint {
-  return {
-    x: Math.min(worldWidth, Math.max(0, at.x)),
-    z: Math.min(worldHeight, Math.max(0, at.z)),
-  };
-}
-
 /** A point on the nearest 16 elmo cell corner, held on the map. */
 export function snapToCell(
   at: MapPoint,
   worldWidth: number,
   worldHeight: number,
 ): MapPoint {
-  return clampToWorld(
+  return clampToMap(
     {
       x: Math.round(at.x / METAL_CELL) * METAL_CELL,
       z: Math.round(at.z / METAL_CELL) * METAL_CELL,
@@ -82,7 +73,7 @@ export function docSpots(found: MetalSpot[], maxMetal: number): MetalSpot[] {
   }));
 }
 
-const near = (a: MapPoint, b: MapPoint) =>
+export const near = (a: MapPoint, b: MapPoint) =>
   Math.abs(a.x - b.x) <= SAME_PLACE && Math.abs(a.z - b.z) <= SAME_PLACE;
 
 /** Where `at`'s copies go: none with the switch off. */
@@ -172,7 +163,7 @@ export function moveSpot(
 ): SpotEdit {
   const old = spots[index];
   if (!old) return { spots, selected: null };
-  const target = clampToWorld(to, rule.worldWidth, rule.worldHeight);
+  const target = clampToMap(to, rule.worldWidth, rule.worldHeight);
   const found = copiesAt(spots, index, old, rule);
   const copies = copiesOf(target, rule);
   const moved: MetalSpot = { ...old, x: target.x, z: target.z };
@@ -260,12 +251,7 @@ export function keepMarks(found: MetalSpot[], spots: MetalSpot[]): MetalSpot[] {
 
 /** The middle amount, or the mean of the two in the middle. Zero for no spots. */
 export function medianMetal(spots: MetalSpot[]): number {
-  if (spots.length === 0) return 0;
-  const sorted = spots.map((s) => s.metal).sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1
-    ? sorted[mid]
-    : (sorted[mid - 1] + sorted[mid]) / 2;
+  return median(spots.map((s) => s.metal)) ?? 0;
 }
 
 /**
@@ -276,10 +262,10 @@ export function medianMetal(spots: MetalSpot[]): number {
  */
 export function evenOut(spots: MetalSpot[], percent: number): MetalSpot[] {
   if (!Number.isFinite(percent) || percent < 0) return spots;
-  const median = medianMetal(spots);
-  const reach = (Math.abs(median) * percent) / 100;
+  const middle = medianMetal(spots);
+  const reach = (Math.abs(middle) * percent) / 100;
   return spots.map((s) =>
-    Math.abs(s.metal - median) <= reach + 1e-9 ? { ...s, metal: median } : s,
+    Math.abs(s.metal - middle) <= reach + 1e-9 ? { ...s, metal: middle } : s,
   );
 }
 
@@ -297,17 +283,18 @@ export function nearestStart(
   return best;
 }
 
-/** Which way an arrow key moves a spot, in elmos, or null for any other key. */
-export function nudgeFor(key: string): MapPoint | null {
+/** Which way an arrow key moves something `step` elmos, or null for any other
+ *  key. */
+export function nudgeFor(key: string, step: number): MapPoint | null {
   switch (key) {
     case "ArrowLeft":
-      return { x: -NUDGE, z: 0 };
+      return { x: -step, z: 0 };
     case "ArrowRight":
-      return { x: NUDGE, z: 0 };
+      return { x: step, z: 0 };
     case "ArrowUp":
-      return { x: 0, z: -NUDGE };
+      return { x: 0, z: -step };
     case "ArrowDown":
-      return { x: 0, z: NUDGE };
+      return { x: 0, z: step };
     default:
       return null;
   }

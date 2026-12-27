@@ -1,4 +1,6 @@
 import { t } from "@lingui/core/macro";
+import { median } from "@/lib/median";
+
 import type { Metric, MetricRatio, StatRecord } from "./bindings";
 import { formatRate } from "./matchStats";
 import { matchFigure } from "./replayMatchFigures";
@@ -131,14 +133,6 @@ export function playerRateGames(
     });
   }
   return out;
-}
-
-/** The middle value, or the mean of the middle two. Null for no values. */
-export function median(values: number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
 /** The mean of each game's rate, with the median and the games it is drawn from. */

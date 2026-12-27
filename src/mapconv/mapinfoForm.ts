@@ -1,10 +1,11 @@
+import { rgbToHex } from "../play/participants";
 import type {
   MapAppearance,
   MapinfoForm,
   MapinfoRead,
   TerrainTypeForm,
 } from "./bindings";
-import { type OtherEdit, settingId } from "./mapinfoSettings";
+import { finite, type OtherEdit, settingId } from "./mapinfoSettings";
 
 /**
  * The Compile page's `mapinfo.lua` fields, held as strings so an empty field
@@ -233,16 +234,6 @@ export const NUMBER_DEFAULTS = {
 
 export const SUN_DIR_DEFAULT: Rgb = [0, 1, 2];
 
-const channel = (v: number) =>
-  Math.round(Math.min(1, Math.max(0, v)) * 255)
-    .toString(16)
-    .padStart(2, "0");
-
-/** `[0.1, 0.15, 0.7]` as `#1a26b3`. */
-export function rgbToHex(c: Rgb): string {
-  return `#${c.map(channel).join("")}`;
-}
-
 /** `#1a26b3` as three values in 0 to 1, rounded to three places. */
 export function hexToRgb(hex: string): Rgb | undefined {
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
@@ -255,12 +246,6 @@ export function hexToRgb(hex: string): Rgb | undefined {
 function text(s: string): string | undefined {
   const t = s.trim();
   return t === "" ? undefined : t;
-}
-
-function finite(s: string): number | undefined {
-  if (s.trim() === "") return undefined;
-  const n = Number(s);
-  return Number.isFinite(n) ? n : undefined;
 }
 
 /** A number from 0 to 1. */

@@ -4,8 +4,9 @@
  */
 
 import type { FeatureImport } from "./bindings";
-import { normalRot, randomRot } from "./featureEdits";
+import { randomRot } from "./featureEdits";
 import type { MapFeature } from "./mapDoc";
+import { normalRot } from "./symmetry";
 
 /**
  * The read features that stand on the map, with an angle drawn for each that

@@ -14,7 +14,6 @@ import {
   isVent,
   movedCopies,
   moveFeatures,
-  normalRot,
   placeFeature,
   randomRot,
   turnFeatures,
@@ -33,6 +32,7 @@ import {
   type ScatterSettings,
   scatterStroke,
 } from "../../scatter";
+import { normalRot } from "../../symmetry";
 import type { CompileFeatures } from "../../useCompileFeatures";
 import {
   DEFAULT_SCATTER,
@@ -263,7 +263,7 @@ export function useFeatureToolState({
     handle,
     worldWidth,
     worldHeight,
-    folder: project.folder ?? "",
+    folder: project.folder,
     doc,
   });
 
@@ -295,7 +295,7 @@ export function useFeatureToolState({
     importer,
     ventMark,
     custom: {
-      folder: project.folder ?? "",
+      folder: project.folder,
       features: files.custom,
       errors: files.customErrors,
       gameNames: files.gameNames,

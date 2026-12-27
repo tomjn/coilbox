@@ -6,8 +6,7 @@
 
 import * as THREE from "three";
 
-import { flipRows } from "@/hub/assets/renderTop";
-import { readyToCapture } from "@/lego/thumbnail";
+import { flipRows, waitForTextures } from "@/hub/assets/renderTop";
 import {
   createFeaturesLayer,
   type MapFeatureSet,
@@ -155,14 +154,9 @@ export async function makeMinimap(
   try {
     if (layer && features) {
       await layer.draw(features);
-      const until = performance.now() + TEXTURE_WAIT_MS;
-      while (
-        layer.root.children.length > 0 &&
-        !readyToCapture(layer.root) &&
-        performance.now() < until
-      ) {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      }
+      // A layer with no meshes never reads as ready.
+      if (layer.root.children.length > 0)
+        await waitForTextures(layer.root, TEXTURE_WAIT_MS);
     }
     if (!current()) return null;
     const { rgba, width, height } = renderMinimap(handle, layer?.root);

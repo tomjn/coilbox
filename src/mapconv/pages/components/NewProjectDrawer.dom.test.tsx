@@ -478,8 +478,9 @@ describe("NewProjectDrawer blank map", () => {
     await vi.waitFor(() => expect(m.picker).toBe("/built"));
   });
 
-  it("needs a ground height above the sea", () => {
+  it("needs a ground height above the sea", async () => {
     openBlank();
+    await vi.waitFor(() => expect(m.picker).toBe("/maps"));
     fireEvent.change(screen.getByRole("textbox", { name: /Map name/ }), {
       target: { value: "Flat" },
     });

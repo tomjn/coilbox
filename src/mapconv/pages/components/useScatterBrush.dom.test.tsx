@@ -2,8 +2,7 @@
 /**
  * The scatter brush's gestures on the 3D view (issue #6084): a drag sweeps one
  * stroke and commits it once on release, Shift makes it a removing one, and a
- * press something else took starts none. The Tauri MCP sends no pointer events,
- * so this is where the drag is checked.
+ * press something else took starts none.
  *
  * The camera and the rays are real three.js, looking straight down at a 1024 by
  * 1024 map, so the centre of a 100 pixel canvas is (512, 512). Only the renderer
@@ -12,25 +11,13 @@
 import { renderHook } from "@testing-library/react";
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
 import type { MapScene3D } from "@/lib/mapScene";
 import { type Stroke, scatterStroke } from "../../scatter";
+import { pointer, topDownView, WORLD } from "./gestures.testhelper";
 import { type ScatterBrush, useScatterBrush } from "./useScatterBrush";
 
-const WORLD = 1024;
-const SIZE = 100;
-
 function scene3d() {
-  const dom = document.createElement("canvas");
-  document.body.appendChild(dom);
-  dom.getBoundingClientRect = () =>
-    ({ left: 0, top: 0, width: SIZE, height: SIZE }) as DOMRect;
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
-  camera.up.set(0, 0, -1);
-  camera.position.set(0, 10, 0);
-  camera.lookAt(0, 0, 0);
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld(true);
+  const { dom, camera } = topDownView();
   const controls = { enabled: true };
   const scene = new THREE.Scene();
   const handle = {
@@ -42,18 +29,6 @@ function scene3d() {
     render: vi.fn(),
   } as unknown as MapScene3D;
   return { dom, handle, controls, scene };
-}
-
-function pointer(type: string, x: number, y: number, shiftKey = false) {
-  return new PointerEvent(type, {
-    clientX: x,
-    clientY: y,
-    button: 0,
-    pointerId: 1,
-    shiftKey,
-    bubbles: true,
-    cancelable: true,
-  });
 }
 
 function mount(change: Partial<ScatterBrush> = {}) {

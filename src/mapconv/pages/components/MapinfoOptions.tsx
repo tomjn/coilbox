@@ -3,6 +3,7 @@ import { Button, Input } from "@picoframe/frame";
 import { Plus, RotateCcw, X } from "lucide-react";
 import { CheckField, Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
+import { rgbToHex } from "../../../play/participants";
 import type { MapinfoRead } from "../../bindings";
 import {
   COLOUR_DEFAULTS,
@@ -10,7 +11,6 @@ import {
   emptyTerrainRow,
   type MapinfoDraft,
   NUMBER_DEFAULTS,
-  rgbToHex,
   SUN_DIR_DEFAULT,
   type TerrainRow,
 } from "../../mapinfoForm";

@@ -16,8 +16,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { rgbToHex } from "../../../play/participants";
 import type { MapinfoSetting } from "../../bindings";
-import { hexToRgb, rgbToHex } from "../../mapinfoForm";
+import { hexToRgb } from "../../mapinfoForm";
 import {
   addKey,
   emptyRaw,

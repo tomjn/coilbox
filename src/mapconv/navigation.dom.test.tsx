@@ -18,9 +18,6 @@ import {
 import { useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./pages/components/TestPlayButton", () => ({
-  TestPlayButton: () => null,
-}));
 vi.mock("@tauri-apps/api/event", () => ({
   listen: () => Promise.resolve(() => {}),
 }));
@@ -42,23 +39,6 @@ vi.mock("./config", () => ({
   useMapconvConfig: () => [{ lastSmfDir: "" }, () => {}],
 }));
 // A finished decompile, so the Decompile page shows its Recompile button.
-vi.mock("./useCompileFeatures", () => {
-  const none = {
-    placed: [],
-    errors: [],
-    loading: false,
-    games: [],
-    gameName: "",
-    chooseGame: () => {},
-    set: null,
-    unmodelled: [],
-    fromFiles: [],
-    types: [],
-    typesLoading: false,
-    source: null,
-  };
-  return { useCompileFeatures: () => none };
-});
 vi.mock("./drafts", () => ({
   useDecompileDraft: () => [
     { inputPath: "/maps/a.smf", result: { directory: "/maps/a.sdd" } },

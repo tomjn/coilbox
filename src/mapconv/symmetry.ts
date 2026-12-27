@@ -122,8 +122,8 @@ const FOLDS: Record<Exclude<Symmetry, "none">, Fold[]> = {
   quarterTurn: [turn(1), turn(2), turn(3)],
 };
 
-/** Degrees in `[0, 360)`. */
-function heading(rot: number): number {
+/** An angle in degrees from 0 up to 360. */
+export function normalRot(rot: number): number {
   return ((rot % 360) + 360) % 360;
 }
 
@@ -204,7 +204,7 @@ export function mirroredFeature(
   }
   return placesOf(feature, FOLDS[symmetry], (fold) =>
     fold.at(feature, worldWidth, worldHeight),
-  ).map(({ fold, at }) => ({ ...at, rot: heading(fold.rot(feature.rot)) }));
+  ).map(({ fold, at }) => ({ ...at, rot: normalRot(fold.rot(feature.rot)) }));
 }
 
 /**

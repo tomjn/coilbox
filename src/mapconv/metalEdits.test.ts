@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { clampToMap } from "@/placement/pointer";
+
 import type { MetalSpot } from "./mapDoc";
 import {
-  clampToWorld,
   copiesOfSpot,
   deleteSpot,
   docSpots,
@@ -11,6 +12,7 @@ import {
   type MirrorRule,
   medianMetal,
   moveSpot,
+  NUDGE,
   nearestStart,
   nudgeFor,
   placeSpot,
@@ -37,7 +39,7 @@ describe("snapping and clamping", () => {
   });
 
   it("holds a point on the map", () => {
-    expect(clampToWorld({ x: -5, z: 2000 }, 1024, 512)).toEqual({
+    expect(clampToMap({ x: -5, z: 2000 }, 1024, 512)).toEqual({
       x: 0,
       z: 512,
     });
@@ -272,11 +274,11 @@ describe("nearestStart", () => {
 
 describe("nudgeFor", () => {
   it("moves 16 elmos a key, north being up", () => {
-    expect(nudgeFor("ArrowLeft")).toEqual({ x: -16, z: 0 });
-    expect(nudgeFor("ArrowRight")).toEqual({ x: 16, z: 0 });
-    expect(nudgeFor("ArrowUp")).toEqual({ x: 0, z: -16 });
-    expect(nudgeFor("ArrowDown")).toEqual({ x: 0, z: 16 });
-    expect(nudgeFor("a")).toBeNull();
+    expect(nudgeFor("ArrowLeft", NUDGE)).toEqual({ x: -16, z: 0 });
+    expect(nudgeFor("ArrowRight", NUDGE)).toEqual({ x: 16, z: 0 });
+    expect(nudgeFor("ArrowUp", NUDGE)).toEqual({ x: 0, z: -16 });
+    expect(nudgeFor("ArrowDown", NUDGE)).toEqual({ x: 0, z: 16 });
+    expect(nudgeFor("a", NUDGE)).toBeNull();
   });
 });
 

@@ -16,8 +16,6 @@ import { mcOpenUrl } from "../../bindings";
  * webview can't render them, and they're behind anti-bot protection anyway).
  */
 export const WIKI = {
-  main: "https://springrts.com/wiki/Mapdev:Main",
-  tutorial: "https://springrts.com/wiki/Mapdev:Tutorial_Simple",
   sizes: "https://springrts.com/wiki/MapSizes",
   diffuse: "https://springrts.com/wiki/Mapdev:diffuse",
   height: "https://springrts.com/wiki/Mapdev:height",

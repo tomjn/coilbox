@@ -154,6 +154,26 @@ describe("filling under the brush", () => {
   });
 });
 
+describe("one seed", () => {
+  it("scatters the same features from one version to the next", () => {
+    const placed = scatter(MIDDLE, { seed: 7, settings: { radius: 70 } });
+    expect(
+      placed.map((f) => `${f.name} ${f.x} ${f.z} ${f.rot}`),
+    ).toMatchInlineSnapshot(`
+      [
+        "pine 507 533 62",
+        "pine 547 521 31",
+        "pine 491 485 328",
+        "pine 527 462 246",
+        "oak 507 581 235",
+        "oak 468 559 200",
+        "pine 572 481 339",
+        "pine 452 518 24",
+      ]
+    `);
+  });
+});
+
 describe("ground left bare", () => {
   it("is what is steeper than the max slope", () => {
     // Flat in the west, 45 degrees east of the middle.

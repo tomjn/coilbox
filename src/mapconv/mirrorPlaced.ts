@@ -9,7 +9,7 @@
  */
 
 import type { MirrorKeep } from "./bindings";
-import { sideNames } from "./boxEdits";
+import { near, sameShape, sideNames } from "./boxEdits";
 import type {
   MapDoc,
   MapFeature,
@@ -256,14 +256,7 @@ function mirroredList<T extends MapPoint>(
   return [...kept, ...kept.flatMap(copies)];
 }
 
-/** Whether two places are one, within an elmo. */
-export const near = (a: MapPoint, b: MapPoint) =>
-  Math.abs(a.x - b.x) <= 1 && Math.abs(a.z - b.z) <= 1;
-
 const whole = (p: MapPoint) => ({ x: Math.round(p.x), z: Math.round(p.z) });
-
-export const sameShape = (a: MapPoint[], b: MapPoint[]) =>
-  a.length === b.length && a.every((c) => b.some((o) => near(c, o)));
 
 export const middle = (shape: MapPoint[]) => ({
   x: shape.reduce((sum, c) => sum + c.x, 0) / shape.length,

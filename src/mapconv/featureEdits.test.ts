@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-
 import type { FeatureType } from "@/content/bindings";
 import {
   boxSelect,
@@ -10,9 +9,8 @@ import {
   GEO_VENT,
   movedCopies,
   moveFeatures,
+  NUDGE,
   nearestWithin,
-  normalRot,
-  nudgeFor,
   placeFeature,
   plainVents,
   randomRot,
@@ -25,7 +23,13 @@ import {
 } from "./featureEdits";
 import type { MapFeature } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import { mirroredFeature, SYMMETRIES, type Symmetry } from "./symmetry";
+import { nudgeFor } from "./metalEdits";
+import {
+  mirroredFeature,
+  normalRot,
+  SYMMETRIES,
+  type Symmetry,
+} from "./symmetry";
 
 const W = 1024;
 
@@ -460,11 +464,11 @@ describe("nearestWithin", () => {
 
 describe("keys", () => {
   it("moves 8 elmos an arrow", () => {
-    expect(nudgeFor("ArrowLeft")).toEqual({ x: -8, z: 0 });
-    expect(nudgeFor("ArrowRight")).toEqual({ x: 8, z: 0 });
-    expect(nudgeFor("ArrowUp")).toEqual({ x: 0, z: -8 });
-    expect(nudgeFor("ArrowDown")).toEqual({ x: 0, z: 8 });
-    expect(nudgeFor("a")).toBeNull();
+    expect(nudgeFor("ArrowLeft", NUDGE)).toEqual({ x: -8, z: 0 });
+    expect(nudgeFor("ArrowRight", NUDGE)).toEqual({ x: 8, z: 0 });
+    expect(nudgeFor("ArrowUp", NUDGE)).toEqual({ x: 0, z: -8 });
+    expect(nudgeFor("ArrowDown", NUDGE)).toEqual({ x: 0, z: 8 });
+    expect(nudgeFor("a", NUDGE)).toBeNull();
   });
 
   it("turns 15 degrees a bracket", () => {

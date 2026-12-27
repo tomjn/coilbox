@@ -22,7 +22,7 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { isClick, pointerNdc } from "@/placement/pointer";
 import { worldToScene } from "@/placement/scene";
 import type { MapPoint, MetalSpot } from "../../mapDoc";
-import { nudgeFor, snapToCell } from "../../metalEdits";
+import { NUDGE, nudgeFor, snapToCell } from "../../metalEdits";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import type { MetalLayer } from "./metalLayer";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
@@ -222,7 +222,7 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
         latest.current.onDelete(selected);
         return;
       }
-      const step = nudgeFor(event.key);
+      const step = nudgeFor(event.key, NUDGE);
       if (!step) return;
       event.preventDefault();
       const spot = spots[selected];

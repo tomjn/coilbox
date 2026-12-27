@@ -9,32 +9,24 @@
  * The camera and the rays are real three.js, looking straight down at a 1024 by
  * 1024 map from 10 scene units up, so the centre of a 100 pixel canvas is
  * (512, 512) and one pixel is a little under 8.3 elmos. Only the renderer is a
- * stand-in. The Tauri MCP sends no pointer events, so this is where placing,
- * dragging and box selecting are checked.
+ * stand-in.
  */
 import { renderHook } from "@testing-library/react";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import type { MapScene3D } from "@/lib/mapScene";
 import type { MapFeature } from "../../mapDoc";
+import {
+  pixel,
+  pointer,
+  SCALE,
+  topDownView,
+  WORLD,
+} from "./gestures.testhelper";
 import { type FeatureEditing, useFeatureEditing } from "./useFeatureEditing";
 
-const WORLD = 1024;
-const SCALE = 0.01;
-const SIZE = 100;
-
 function scene() {
-  const dom = document.createElement("canvas");
-  document.body.appendChild(dom);
-  dom.getBoundingClientRect = () =>
-    ({ left: 0, top: 0, width: SIZE, height: SIZE }) as DOMRect;
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
-  camera.up.set(0, 0, -1);
-  camera.position.set(0, 10, 0);
-  camera.lookAt(0, 0, 0);
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld(true);
+  const { dom, camera } = topDownView();
   const controls = { enabled: true };
   const handle = {
     renderer: { domElement: dom },
@@ -45,23 +37,6 @@ function scene() {
   } as unknown as MapScene3D;
   return { dom, handle, controls };
 }
-
-/** A pointer event at a pixel of the canvas. */
-function pointer(type: string, x: number, y: number) {
-  return new PointerEvent(type, {
-    clientX: x,
-    clientY: y,
-    button: 0,
-    pointerId: 1,
-    bubbles: true,
-    cancelable: true,
-  });
-}
-
-/** The pixel where a map position lies, from the camera set up above. */
-const pixel = (elmos: number) =>
-  SIZE / 2 +
-  ((elmos - WORLD / 2) * SCALE * (SIZE / 2)) / (10 * Math.tan(Math.PI / 8));
 
 const tree = (x: number, z: number): MapFeature => ({
   name: "treetype0",

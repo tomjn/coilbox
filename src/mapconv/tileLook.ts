@@ -5,6 +5,7 @@
  * world (`worlds.ts`), but for the light on the ground and its detail.
  */
 
+import { rgbToHex } from "../play/participants";
 import type {
   MapAppearance,
   MapinfoRead,
@@ -20,7 +21,6 @@ import {
   fromMapinfoForm,
   type MapinfoDraft,
   NUMBER_DEFAULTS,
-  rgbToHex,
   SUN_DIR_DEFAULT,
   type TerrainRow,
   toMapinfoForm,

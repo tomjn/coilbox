@@ -13,7 +13,6 @@ import {
   featuresOfType,
   isVent,
   moveFeatures,
-  normalRot,
   setAngle,
   typeCounts,
 } from "../../featureEdits";
@@ -24,6 +23,7 @@ import {
   marksOf,
 } from "../../mapDoc";
 import { type MirrorRule, withMarks } from "../../metalEdits";
+import { normalRot } from "../../symmetry";
 import { useMirror } from "../../useMirror";
 import { CustomFeatureDrawer } from "./CustomFeatureDrawer";
 import { useFeatureTool } from "./featureToolContext";
