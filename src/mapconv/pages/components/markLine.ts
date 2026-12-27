@@ -100,6 +100,8 @@ const orderOf = (name: MarkName) =>
   FIRST_ORDER + Object.keys(MARKS).indexOf(name);
 /** Over all the lines. */
 const DISC_ORDER = FIRST_ORDER + Object.keys(MARKS).length;
+/** Over the lines and the discs. */
+export const ABOVE_MARKS = DISC_ORDER + 1;
 
 const CUT_ENDS = "if ( vUv.y < - 1.0 || vUv.y > 1.0 ) discard;";
 
