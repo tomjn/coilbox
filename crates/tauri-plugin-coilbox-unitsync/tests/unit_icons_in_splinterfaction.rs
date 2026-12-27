@@ -130,7 +130,7 @@ fn every_splinter_faction_unit_has_an_icon_type_that_resolves_to_a_picture() {
     assert_eq!(second["unitTypes"], first["unitTypes"]);
     assert_eq!(second["types"], first["types"]);
     let archive = data_dir().join("games").join(game());
-    let from_cache = coilbox_unitsync_worker::cached::unit_icons(cache.path(), &archive)
+    let from_cache = coilbox_unitsync_worker::cached::unit_icons(cache.path(), &archive, &[])
         .expect("the cache answers without a worker");
     assert_eq!(from_cache.unit_types.len(), unit_types.len());
 }
@@ -176,5 +176,5 @@ fn every_splinter_faction_icon_type_encodes_to_the_hubs_icon_class() {
     // An asset run leaves no record behind, so the cache never answers with
     // an asset path that may since have been cleaned.
     let archive = data_dir().join("games").join(game());
-    assert!(coilbox_unitsync_worker::cached::unit_icons(cache.path(), &archive).is_none());
+    assert!(coilbox_unitsync_worker::cached::unit_icons(cache.path(), &archive, &[]).is_none());
 }

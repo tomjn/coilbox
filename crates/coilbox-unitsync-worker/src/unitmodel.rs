@@ -1510,7 +1510,7 @@ pub(crate) fn find_member(list: &[(String, String)], target_lc: &str) -> Option<
 
 // ---------------------------------------------------------------- cache
 
-/// Cheap, stable per-game cache identity (path + size + mtime + version salt).
+/// Cheap, stable per-game cache identity (the game's stamp + version salt).
 /// Mirrors `factionlogo::cache_key_base`.
 ///
 /// With a `cache_dir`, also writes the key's source record there (see
@@ -1521,7 +1521,7 @@ pub(crate) fn cache_key_base(
     archive_name: &str,
     cache_dir: Option<&Path>,
 ) -> Option<String> {
-    let stamp = crate::infocache::archive_stamp(us, archive_name)?;
+    let stamp = crate::infocache::game_stamp(us, archive_name)?;
     let key = cachekey::model_key(&stamp);
     if let Some(cache_dir) = cache_dir {
         record_source(cache_dir, &key, &stamp);
@@ -1539,24 +1539,38 @@ pub(crate) fn cache_key_base(
 /// matches and every file under the key goes. A key with no record is deleted
 /// too, so a failed write here costs a re-extract rather than a leak.
 ///
+/// The loose folders the game depends on are recorded as `dependencies`, in the
+/// same fields, because an edit in one of them changes the key too (issue #7222).
+/// Files saved before they were part of the key are under a key that is never
+/// asked for again while the game has any. That key's record is deleted, and the
+/// sweep then takes its files.
+///
 /// Skipped when the record is already there, since every file under one key
 /// shares it.
 pub(crate) fn record_source(cache_dir: &Path, key: &str, stamp: &cachekey::ArchiveStamp) {
-    let dest = cache_dir.join(format!("v{CACHE_VERSION}-{key}.source"));
+    let file = |key: &str| cache_dir.join(format!("v{CACHE_VERSION}-{key}.source"));
+    let dest = file(key);
     if dest.is_file() {
         return;
     }
     // A path that is not UTF-8 cannot go into JSON, and gets no record. Its
     // files are then swept on every launch and re-extracted on demand.
-    let Some(archive) = stamp.path().to_str() else {
+    let source = |stamp: &cachekey::ArchiveStamp| {
+        Some(serde_json::json!({
+            "path": stamp.path().to_str()?,
+            "size": stamp.size(),
+            "mtime": stamp.mtime(),
+            "entries": stamp.entries(),
+        }))
+    };
+    let folders: Option<Vec<_>> = stamp.folders().iter().map(source).collect();
+    let (Some(mut record), Some(folders)) = (source(stamp), folders) else {
         return;
     };
-    let record = serde_json::json!({
-        "path": archive,
-        "size": stamp.size(),
-        "mtime": stamp.mtime(),
-        "entries": stamp.entries(),
-    });
+    if !folders.is_empty() {
+        record["dependencies"] = folders.into();
+        let _ = std::fs::remove_file(file(&cachekey::model_key(&stamp.clone().alone())));
+    }
     let _ = std::fs::create_dir_all(cache_dir);
     let _ = std::fs::write(dest, record.to_string());
 }
@@ -2141,6 +2155,36 @@ mod tests {
         assert_eq!(back["size"], 42);
         assert_eq!(back["mtime"], 1700000000);
         assert_eq!(back["entries"], 0);
+        assert!(back.get("dependencies").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #7222: the sweep needs the loose folders a key was worked out from,
+    /// and the files saved without them have to stop looking current.
+    #[test]
+    fn a_source_record_names_loose_dependencies_and_retires_the_key_without_them() {
+        let dir = std::env::temp_dir().join(format!("coilbox-source-dep-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let loose = dir.join("Base.sdd");
+        std::fs::create_dir_all(&loose).unwrap();
+        std::fs::write(loose.join("a.lua"), b"return").unwrap();
+
+        let alone = cachekey::ArchiveStamp::new("/games/mut.sdz", 42, 1700000000);
+        let old_key = cachekey::model_key(&alone);
+        let cache = dir.join("cache");
+        record_source(&cache, &old_key, &alone);
+        let record = |key: &str| cache.join(format!("v{CACHE_VERSION}-{key}.source"));
+        assert!(record(&old_key).is_file());
+
+        let stamp = alone.with_folders(&[&loose]).unwrap();
+        let key = cachekey::model_key(&stamp);
+        record_source(&cache, &key, &stamp);
+        let raw = std::fs::read_to_string(record(&key)).expect("the record was written");
+        let back: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(back["path"], "/games/mut.sdz");
+        assert_eq!(back["dependencies"][0]["path"], loose.to_str().unwrap());
+        assert_eq!(back["dependencies"][0]["entries"], 1);
+        assert!(!record(&old_key).exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

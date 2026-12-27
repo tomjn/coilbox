@@ -346,7 +346,7 @@ pub(crate) fn resolve(
         errors.push("no cache directory, so there is nowhere to write the icon pictures".into());
         return failed(errors);
     };
-    let Some(stamp) = crate::infocache::archive_stamp(us, game_archive) else {
+    let Some(stamp) = crate::infocache::game_stamp(us, game_archive) else {
         errors.push(format!("could not find the archive {game_archive}"));
         return failed(errors);
     };
@@ -713,12 +713,13 @@ mod tests {
             &build(defs, &base, &cache, &read_from(&root), None),
         );
 
-        let answered = coilbox_unitsync_worker::cached::unit_icons(&cache, &archive).expect("hit");
+        let answered =
+            coilbox_unitsync_worker::cached::unit_icons(&cache, &archive, &[]).expect("hit");
         assert_eq!(answered.unit_types["armcom"], "commander");
 
         // A changed archive is a different game as far as the cache can tell.
         std::fs::write(&archive, b"a longer game archive").unwrap();
-        assert!(coilbox_unitsync_worker::cached::unit_icons(&cache, &archive).is_none());
+        assert!(coilbox_unitsync_worker::cached::unit_icons(&cache, &archive, &[]).is_none());
         let _ = std::fs::remove_dir_all(&root);
     }
 }

@@ -123,10 +123,15 @@ pub fn map_info(
 /// The skirmish AIs available against an engine and, when one is named, a game.
 /// `game` is that game's archive. The caller has no answer to look for when a
 /// game is named and its archive is not known.
-pub fn skirmish_ais(dir: &Path, engine_lib: &Path, game: Option<&Path>) -> Option<Value> {
+pub fn skirmish_ais(
+    dir: &Path,
+    engine_lib: &Path,
+    game: Option<&Path>,
+    folders: &[String],
+) -> Option<Value> {
     let engine = ArchiveStamp::of(engine_lib)?;
     let game = match game {
-        Some(path) => Some(ArchiveStamp::of(path)?),
+        Some(path) => Some(ArchiveStamp::of(path)?.with_folders(folders)?),
         None => None,
     };
     info_blob(dir, &cachekey::skirmish_key(&engine, game.as_ref()))
@@ -237,9 +242,10 @@ pub fn cache_file_name(base: &str, member: &str, source_ext: &str) -> String {
 pub fn unit_models(
     dir: &Path,
     game_archive: &Path,
+    folders: &[String],
     objects: &[String],
 ) -> Option<UnitModelsOutput> {
-    let base = cachekey::model_key(&ArchiveStamp::of(game_archive)?);
+    let base = cachekey::model_key(&ArchiveStamp::of(game_archive)?.with_folders(folders)?);
     let mut models = BTreeMap::new();
     for object in objects {
         let entry = read_model_entry(dir, &base, object)?;
@@ -296,9 +302,10 @@ pub fn icon_file_present(display: &UnitDisplay, dir: &Path) -> bool {
 pub fn unit_buildpics(
     dir: &Path,
     game_archive: &Path,
+    folders: &[String],
     units: &[String],
 ) -> Option<UnitBuildpicsOutput> {
-    let base = cachekey::buildpic_key(&ArchiveStamp::of(game_archive)?);
+    let base = cachekey::buildpic_key(&ArchiveStamp::of(game_archive)?.with_folders(folders)?);
     let mut resolved = BTreeMap::new();
     for unit in units {
         let display = read_buildpic_record(dir, &base, unit)?;
@@ -341,8 +348,8 @@ pub fn read_unit_icons(dir: &Path, base: &str) -> Option<UnitIconsOutput> {
 
 /// The icon types of `game_archive` when the worker has already resolved them,
 /// as it would answer them. `None` sends the caller to a worker.
-pub fn unit_icons(dir: &Path, game_archive: &Path) -> Option<UnitIconsOutput> {
-    let base = cachekey::unit_icons_key(&ArchiveStamp::of(game_archive)?);
+pub fn unit_icons(dir: &Path, game_archive: &Path, folders: &[String]) -> Option<UnitIconsOutput> {
+    let base = cachekey::unit_icons_key(&ArchiveStamp::of(game_archive)?.with_folders(folders)?);
     read_unit_icons(dir, &base)
 }
 
@@ -1137,14 +1144,14 @@ mod tests {
         );
 
         assert_eq!(
-            skirmish_ais(&dir, &lib, None).unwrap()["ais"],
+            skirmish_ais(&dir, &lib, None, &[]).unwrap()["ais"],
             serde_json::json!([])
         );
         assert_eq!(
-            skirmish_ais(&dir, &lib, Some(&game)).unwrap()["ais"][0]["shortName"],
+            skirmish_ais(&dir, &lib, Some(&game), &[]).unwrap()["ais"][0]["shortName"],
             "x"
         );
-        assert!(skirmish_ais(&dir, &lib, Some(&dir.join("gone.sdz"))).is_none());
+        assert!(skirmish_ais(&dir, &lib, Some(&dir.join("gone.sdz")), &[]).is_none());
     }
 
     // ---- batch reads over a named list (issue #3736)

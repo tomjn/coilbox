@@ -35,6 +35,7 @@ import {
   unitsyncThumbnails,
   unitsyncUnitBuildpics,
   unitsyncUnitDataset,
+  unitsyncUnitIcons,
   unitsyncUnitModels,
 } from "./bindings";
 import { forgetScanHints, rememberScanHints } from "./scanHints";
@@ -98,10 +99,14 @@ describe("a cached read carries what the scan knows", () => {
     const gameArchive = "SplinterFaction_0.1.86.sdz";
     await unitsyncGameInfo({ ...target, gameArchive });
     await unitsyncUnitDataset({ ...target, gameArchive });
-    expect(sent.map((s) => s.args.dependencyFolders)).toEqual([
-      ["/games/Base.sdd"],
-      ["/games/Base.sdd"],
-    ]);
+    await unitsyncUnitBuildpics({ ...target, gameArchive, units: ["x"] });
+    await unitsyncUnitIcons({ ...target, gameArchive });
+    await unitsyncUnitModels({ ...target, gameArchive, objects: ["x"] });
+    await unitsyncSkirmishAis({ ...target, gameArchive });
+    expect(sent).toHaveLength(6);
+    for (const { command, args } of sent) {
+      expect(args.dependencyFolders, command).toEqual(["/games/Base.sdd"]);
+    }
   });
 
   it("sends a game's archive path with its unit dataset read", async () => {

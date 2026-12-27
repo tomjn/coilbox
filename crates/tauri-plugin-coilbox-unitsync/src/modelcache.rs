@@ -19,7 +19,8 @@
 //!   and this checks it against the file system: one `stat` per key, or one
 //!   walk for a loose folder, with no unitsync and no worker. A key whose
 //!   archive is gone, or no longer measures what it did when it was cached
-//!   from, loses every file. So does a key with no record, which is how the
+//!   from, loses every file. The loose folders the game depends on are in the
+//!   key and the record too, and are checked the same way (issue #7222). So does a key with no record, which is how the
 //!   files cached before records existed get cleared, once.
 //!
 //! Checking each key's own archive, rather than reconciling against a content
@@ -83,8 +84,9 @@ pub fn sweep(dir: &Path) -> usize {
             }
         }
     }
+    let mut measured = Measured::new();
     for (key, files) in by_key {
-        if source_is_live(&dir.join(format!("{current}{key}.source"))) {
+        if source_is_live(&dir.join(format!("{current}{key}.source")), &mut measured) {
             continue;
         }
         for file in files {
@@ -103,22 +105,47 @@ fn game_key(rest: &str) -> Option<&str> {
     (!key.is_empty() && key.chars().all(|c| c.is_ascii_hexdigit())).then_some(key)
 }
 
-/// Whether the archive a key's source record names is still there and measures
+/// What the worker's `unitmodel::record_source` writes: the game's archive, and
+/// the loose folders it depends on when there are any.
+#[derive(serde::Deserialize)]
+struct Record {
+    #[serde(flatten)]
+    archive: Source,
+    #[serde(default)]
+    dependencies: Vec<Source>,
+}
+
+/// Whether every archive a key's source record names is still there and measures
 /// what it did when it was cached from. A missing or unreadable record answers
 /// no, and so does an archive that is not found. Any other failure to look at it
 /// answers yes, because that is not evidence the archive is gone.
 ///
-/// The record is what the worker's `unitmodel::record_source` writes, in the
-/// fields of [`Source`], so a loose folder is measured here as it was there.
-fn source_is_live(record: &Path) -> bool {
+/// Each is recorded in the fields of [`Source`], so a loose folder is measured
+/// here as it was there.
+fn source_is_live(record: &Path, measured: &mut Measured) -> bool {
     let Ok(raw) = std::fs::read_to_string(record) else {
         return false;
     };
-    let Ok(source) = serde_json::from_str::<Source>(&raw) else {
+    let Ok(record) = serde_json::from_str::<Record>(&raw) else {
         return false;
     };
+    std::iter::once(&record.archive)
+        .chain(&record.dependencies)
+        .all(|source| unchanged(source, measured))
+}
+
+/// Each archive as it is now, `None` when it could not be read. Every edit of a
+/// loose game leaves a key behind, and the keys of one game all name the same
+/// folders, so a folder is walked once and not once for each key.
+type Measured = BTreeMap<String, Option<Source>>;
+
+fn unchanged(source: &Source, measured: &mut Measured) -> bool {
     match std::fs::metadata(&source.path) {
-        Ok(_) => Source::of(Path::new(&source.path)).is_none_or(|now| now == source),
+        Ok(_) => measured
+            .entry(source.path.clone())
+            .or_insert_with(|| Source::of(Path::new(&source.path)))
+            .as_ref()
+            .is_none_or(|now| now == source),
         Err(e) => e.kind() != ErrorKind::NotFound,
     }
 }
@@ -272,6 +299,39 @@ mod tests {
         assert_eq!(sweep(dir.path()), 0);
         std::fs::write(sdd.join("units/a.lua"), b"return { a = {} }").unwrap();
         assert_eq!(sweep(dir.path()), 2);
+    }
+
+    /// Issue #7222: a game's files are out of date once a loose game under it is
+    /// edited or removed, though its own archive has not moved.
+    #[test]
+    fn a_game_on_a_loose_one_keeps_its_files_until_the_loose_one_changes() {
+        for change in ["edit", "remove"] {
+            let games = tempfile::tempdir().unwrap();
+            let base = games.path().join("base.sdd");
+            std::fs::create_dir_all(base.join("units")).unwrap();
+            std::fs::write(base.join("units/a.lua"), b"return {}").unwrap();
+            let top = archive(games.path(), "mut.sdz");
+            let dir = cache(&[
+                "v6-abcd_objects3d_x_s3o.json",
+                "v6-ef01_objects3d_y_s3o.json",
+            ]);
+            let mut json = serde_json::to_value(Source::of(&top).unwrap()).unwrap();
+            json["dependencies"] = serde_json::json!([Source::of(&base).unwrap()]);
+            std::fs::write(dir.path().join("v6-abcd.source"), json.to_string()).unwrap();
+            record(dir.path(), "ef01", &top);
+
+            assert_eq!(sweep(dir.path()), 0);
+            if change == "edit" {
+                std::fs::write(base.join("units/a.lua"), b"return { a = {} }").unwrap();
+            } else {
+                std::fs::remove_dir_all(&base).unwrap();
+            }
+            assert_eq!(sweep(dir.path()), 2, "{change}");
+            assert_eq!(
+                left(dir.path()),
+                ["v6-ef01.source", "v6-ef01_objects3d_y_s3o.json"]
+            );
+        }
     }
 
     /// The files cached before records existed have none, so they go once,
