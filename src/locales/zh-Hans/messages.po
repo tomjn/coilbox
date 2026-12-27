@@ -1983,6 +1983,10 @@ msgstr "{absentCount, plural, other {# 个此游戏没有的单位}}"
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr "{absentCount, plural, other {建筑 {absentList} 以紫色标记。}}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr ""
+
 #: src/home/zones/Continue.tsx
 #, fuzzy
 msgid "{action}: {runTitle}"
@@ -9184,6 +9188,10 @@ msgstr "{who}：于 {when} 被游戏自己的脚本移除"
 #, fuzzy
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, other {# 个文件读取了整个 customParams 表，因此 gadget 可能会在不提及名称的情况下使用它。}}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
+msgstr ""
 
 #: src/mapconv/pages/components/TaImport.tsx
 #, fuzzy
@@ -17591,6 +17599,10 @@ msgstr "类别：{names}。"
 #, fuzzy
 msgid "CEG {index}"
 msgstr "CEG {index}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr ""
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 #, fuzzy
@@ -27764,6 +27776,7 @@ msgstr "食物"
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31549,6 +31562,10 @@ msgstr "游戏内颜色"
 #, fuzzy
 msgid "In-game time"
 msgstr "游戏内时间"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr ""
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #, fuzzy
@@ -36197,6 +36214,10 @@ msgstr "金属维持消耗（旧名称）"
 msgid "Metal used"
 msgstr "金属消耗"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr ""
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 #, fuzzy
 msgid "Metric in the timeline: {name}"
@@ -36226,6 +36247,10 @@ msgstr "里程碑"
 #, fuzzy
 msgid "Military"
 msgstr "军事"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
+msgstr ""
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
@@ -50268,6 +50293,10 @@ msgstr "保存中"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "保存到其他位置没有问题，因为没有游戏会读取它。要写入游戏自己的文件，请先关闭游戏。"
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr ""
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 #, fuzzy
 msgid "Saving the result"
@@ -50306,6 +50335,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr "说明它属于哪个阵营，以便记住 {def}"
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -53299,6 +53329,10 @@ msgstr "单位被摧毁时，让主体下沉并倾斜成留下的残骸姿势。
 #, fuzzy
 msgid "Sit on the ground"
 msgstr "贴地"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
@@ -65247,6 +65281,10 @@ msgstr "未观看"
 msgid "Up"
 msgstr "上"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
+msgstr ""
+
 #: src/content/stats.ts
 #, fuzzy
 msgid "Up to 30 minutes"
@@ -67719,6 +67757,10 @@ msgstr "斜坡宽度"
 #, fuzzy
 msgid "Width to level"
 msgstr "平整宽度"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
