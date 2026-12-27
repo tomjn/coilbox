@@ -433,7 +433,8 @@ describe("a drag of a drawn spot", () => {
   it.each(["Escape", "a cancelled drag", "a drop where it began"])(
     "puts the marker back at its height after %s",
     (how) => {
-      const hill = (at: MapPoint) => at.x / 4;
+      // Gentle, so the pixel of the spot is still on its own 16 elmo cell.
+      const hill = (at: MapPoint) => at.x / 16;
       const { dom, layer } = drawn(0, hill);
       const marker = layer.discs()[0].parent;
       if (!marker) throw new Error("no marker");
@@ -449,7 +450,8 @@ describe("a drag of a drawn spot", () => {
         dom.dispatchEvent(pointer("pointermove", onSpot(), onSpot()));
         dom.dispatchEvent(pointer("pointerup", onSpot(), onSpot()));
       }
-      expect(marker.position.y).toBeCloseTo(height);
+      expect(calls.onMove).not.toHaveBeenCalled();
+      expect(marker.position.y).toBeCloseTo(height, 4);
     },
   );
 });
