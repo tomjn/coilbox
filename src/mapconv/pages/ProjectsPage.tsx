@@ -19,7 +19,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { unitsyncArchiveTree } from "@/content/bindings";
 import { useUnitsyncScan, useUnitsyncThumbnails } from "@/content/config";
 import { mapconvThumbUrl } from "@/lib/assetUrl";
-import { basename, errorText } from "@/lib/helpers";
+import { basename, errorText, joinPath } from "@/lib/helpers";
 import { notify } from "@/notify/notify";
 import { usePreferredTarget } from "@/play/config";
 import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
@@ -237,7 +237,6 @@ export default function ProjectsPage() {
                 >
                   {p.folderPath}
                 </p>
-                {/* Actions row. Append future actions (edit mapinfo, test run) here. */}
                 <div className="mt-auto flex flex-wrap gap-2 pt-3">
                   <Button
                     variant="outline"
@@ -335,12 +334,6 @@ function StartCard({
       </button>
     </li>
   );
-}
-
-/** Join a directory and filename using the directory's native separator. */
-function joinPath(dir: string, name: string): string {
-  const sep = dir.includes("\\") ? "\\" : "/";
-  return `${dir}${sep}${name}`;
 }
 
 /** The picture of a project's map. It is asked for again each time the page opens, because a

@@ -50,6 +50,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
+import { RunLog } from "@/components/RunLog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -64,7 +65,7 @@ import { useMoreBelow } from "@/lego/pages/components/useMoreBelow";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { onBeforeExit } from "@/lib/beforeExit";
 import { formatList, formatTime } from "@/lib/format";
-import { basename, errorText } from "@/lib/helpers";
+import { basename, dirname, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { settingsWritten } from "@/lib/storedSetting";
 import { useClientSize } from "@/lib/useClientSize";
@@ -367,12 +368,6 @@ import { useSymmetryLayer } from "./components/useSymmetryLayer";
 import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
 import { useTileToolState } from "./components/useTileToolState";
 import { WorldSelect } from "./components/WorldSelect";
-
-/** The parent dir of a native path (handles both / and \ separators). */
-function dirname(p: string): string {
-  const i = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
-  return i >= 0 ? p.slice(0, i) : "";
-}
 
 /** How many type names the Features chip's tooltip lists before it counts the
  *  rest. */
@@ -4781,31 +4776,12 @@ export default function CompilePage() {
                     </div>
                   )}
                   <div className="min-h-0 flex-1 overflow-auto bg-card/20 p-4">
-                    {logLines.length === 0 ? (
-                      <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-                        <Hammer size={26} className="opacity-30" />
-                        <p>
-                          <Trans>Compile output streams here.</Trans>
-                        </p>
-                      </div>
-                    ) : (
-                      <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
-                        {logLines.map((l, i) => (
-                          <div
-                            // biome-ignore lint/suspicious/noArrayIndexKey: log lines are append-only; index is a stable key
-                            key={i}
-                            className={
-                              l.stream === "err"
-                                ? "text-amber-600 dark:text-amber-400"
-                                : "text-foreground/90"
-                            }
-                          >
-                            {l.line}
-                          </div>
-                        ))}
-                        <div ref={logEndRef} />
-                      </pre>
-                    )}
+                    <RunLog
+                      lines={logLines}
+                      endRef={logEndRef}
+                      icon={Hammer}
+                      message={<Trans>Compile output streams here.</Trans>}
+                    />
                   </div>
                 </div>
               </div>
