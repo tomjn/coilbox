@@ -1,5 +1,6 @@
 import type { ConquestChallengeSettings } from "./challenge";
 import type { ForestPlantInput } from "./galaxy3d/forest3d/plant";
+import type { LandmarkModelInput } from "./galaxy3d/landmarks/models";
 import type { TerrainPixels } from "./galaxy3d/terrainLoad";
 import type { GenerateOptions } from "./generate";
 import type { TraceInput } from "./handmade/trace";
@@ -39,6 +40,8 @@ const landLane: Lane = { waiting: new Map() };
  * over 30 seconds, and a hand-made map somebody opens must not wait for that.
  */
 const traceLane: Lane = { waiting: new Map() };
+/** Landmarks too, for the same reason: every map somebody opens waits for them. */
+const landmarkLane: Lane = { waiting: new Map() };
 let lastId = 0;
 
 function workerOf(lane: Lane): Worker {
@@ -93,7 +96,13 @@ function run<K extends LandJob["kind"]>(
       : new Promise<LandJobResults[K]>((resolve, reject) => {
           const id = ++lastId;
           lane.waiting.set(id, { resolve, reject });
-          workerOf(lane).postMessage({ id, job });
+          try {
+            workerOf(lane).postMessage({ id, job });
+          } catch (err) {
+            // No worker could be made, or the job could not be sent to it.
+            lane.waiting.delete(id);
+            reject(err);
+          }
         });
   return done.then(hideTypedArrays);
 }
@@ -124,6 +133,10 @@ export const challengeGalaxyOffThread = (
 /** {@link plantMapForest}, off the main thread. */
 export const plantForestOffThread = (input: ForestPlantInput) =>
   run({ kind: "forest", input });
+
+/** {@link buildLandmarkModels}, off the main thread. */
+export const landmarkModelsOffThread = (input: LandmarkModelInput) =>
+  run({ kind: "landmarks", input }, landmarkLane);
 
 /** {@link traceWithinLimit}, off the main thread. */
 export const traceOffThread = (input: TraceInput) =>

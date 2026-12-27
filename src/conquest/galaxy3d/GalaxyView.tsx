@@ -38,7 +38,7 @@ import { buildFerryLayer } from "./ferryLayer";
 import { createFocus } from "./focus";
 import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
-import { sendable, usePlantedForest } from "./forest3d/usePlantedForest";
+import { usePlantedForest } from "./forest3d/usePlantedForest";
 import { createFrameScheduler, needsAnotherFrame } from "./frameDemand";
 import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
@@ -61,8 +61,10 @@ import {
   type LandmarkLayer,
   landmarkNodes,
   placeLandmarks,
-  terrainColourReader,
 } from "./landmarks/landmarkLayer";
+import { landmarkModelInput } from "./landmarks/models";
+import { useLandmarkModels } from "./landmarks/useLandmarkModels";
+import { sendable } from "./landWork";
 import { hashString } from "./layout";
 import { layoutLevelledMap } from "./levelledMap";
 import { MapLoading, useMapLoadingFade } from "./MapLoading";
@@ -899,8 +901,25 @@ export function GalaxyView({
       roads: map.plan.roads,
     };
   }, [levelled, performanceMode, terrainSpec, terrainBiomes, galaxy]);
-  const { pending: forestPending, planted: plantedForest } =
+  const { pending: forestPending, result: plantedForest } =
     usePlantedForest(forestInput);
+
+  // The landmarks' shapes, which the scene waits for as it does for the trees,
+  // because what is drawn at a location depends on how tall its landmark is.
+  const landmarkInput = useMemo(() => {
+    const surface = levelled?.map.layout.surface;
+    if (!surface || !levelled.landmarkSites?.size) return undefined;
+    return landmarkModelInput(
+      surface,
+      galaxy,
+      levelled.dressing,
+      terrainBiomes?.planet,
+      terrainColor,
+      levelled.landmarkSites,
+    );
+  }, [levelled, galaxy, terrainBiomes, terrainColor]);
+  const { pending: landmarksPending, result: landmarkModels } =
+    useLandmarkModels(landmarkInput);
   // What the ground's bake is drawn from, so a later view of the same land
   // shows it with no bake. The forest is the same object only when it was
   // planted from the same levelled land. See `KeptBake` in terrainBake.ts.
@@ -934,7 +953,8 @@ export function GalaxyView({
     [projection, terrainColor, terrainHeights],
   );
   const loading =
-    !!terrainSpec && (!levelled || forestPending || drawn.stage !== "ready");
+    !!terrainSpec &&
+    (!levelled || landmarksPending || forestPending || drawn.stage !== "ready");
   const fade = useMapLoadingFade(loading, reduceMotion);
   const coveredRef = useRef(fade.shown);
   coveredRef.current = fade.shown;
@@ -943,11 +963,12 @@ export function GalaxyView({
   const stagesDone: string[] = [];
   let stage = t`Building the land…`;
   let progress: { done: number; total: number } | undefined;
-  if (levelled) {
+  const landBuilt = levelled && !landmarksPending;
+  if (landBuilt) {
     stagesDone.push(t`Land built`);
     stage = t`Planting the forest…`;
   }
-  if (levelled && !forestPending) {
+  if (landBuilt && !forestPending) {
     if (forestInput) stagesDone.push(t`Forest planted`);
     stage = t`Compiling shaders…`;
   }
@@ -955,7 +976,7 @@ export function GalaxyView({
     drawn.stage === "ground" || drawn.stage === "ready"
       ? drawn.total
       : undefined;
-  if (levelled && !forestPending && bakeTotal !== undefined) {
+  if (landBuilt && !forestPending && bakeTotal !== undefined) {
     stagesDone.push(t`Shaders compiled`);
     stage = t`Painting the ground…`;
     progress =
@@ -972,7 +993,7 @@ export function GalaxyView({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    if (!levelled || forestPending) return;
+    if (!levelled || landmarksPending || forestPending) return;
     // Land shown before has its ground baked already, and nothing to wait for.
     setDrawn(hasKeptBake(bakeKeep) ? { stage: "ready" } : { stage: "shaders" });
 
@@ -987,7 +1008,7 @@ export function GalaxyView({
     const scene = new THREE.Scene();
     const uTime = { value: 0 };
 
-    const { dressing, map, landmarkSites } = levelled;
+    const { map, landmarkSites } = levelled;
     const { skin, extent, positions, bounds, surface } = map.layout;
     const nodeIds = galaxy.nodes.map((n) => n.id);
     const factionColor = new Map(
@@ -1110,11 +1131,8 @@ export function GalaxyView({
         scene,
         disposables,
         surface,
-        galaxy,
-        dressing,
-        terrainBiomes?.planet,
-        terrainColourReader(terrainColor, surface),
-        landmarkSites,
+        landmarkSites ?? new Map(),
+        landmarkModels ?? [],
         globe,
       );
       const riverEdge = map.extension
@@ -2676,6 +2694,8 @@ export function GalaxyView({
     terrainColor,
     terrainBiomes,
     levelled,
+    landmarksPending,
+    landmarkModels,
     forestPending,
     plantedForest,
     bakeKeep,

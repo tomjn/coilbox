@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { LandmarkModelInput } from "./galaxy3d/landmarks/models";
 import type { GenerateOptions } from "./generate";
 import { traceProvinces } from "./handmade/trace";
 import {
@@ -106,20 +107,20 @@ describe("map generation off the main thread", () => {
   });
 });
 
-describe("a trace while land is being built", () => {
+describe("a job while land is being built", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.resetModules();
   });
 
-  it("does not wait for the land", async () => {
+  it("does not hold up a trace or the landmarks", async () => {
     // A worker that never answers a land job, and answers a trace at once when
     // it has nothing before it.
     class FakeWorker {
       onmessage: ((event: { data: unknown }) => void) | null = null;
       private busy = false;
       postMessage({ id, job }: { id: number; job: { kind: string } }) {
-        if (job.kind !== "trace") this.busy = true;
+        if (job.kind === "map") this.busy = true;
         if (!this.busy) this.onmessage?.({ data: { id, result: null } });
       }
       terminate() {}
@@ -129,10 +130,36 @@ describe("a trace while land is being built", () => {
     const jobs = await import("./landJobs");
     void jobs.generateMapOffThread(base);
     const image = { data: new Uint8ClampedArray(4), width: 1, height: 1 };
-    const traced = await Promise.race([
-      jobs.traceOffThread({ image, colors: [] }),
-      new Promise((resolve) => setTimeout(() => resolve("waited"), 200)),
-    ]);
-    expect(traced).toBeNull();
+    const inTime = (job: Promise<unknown>) =>
+      Promise.race([
+        job,
+        new Promise((resolve) => setTimeout(() => resolve("waited"), 200)),
+      ]);
+    expect(await inTime(jobs.traceOffThread({ image, colors: [] }))).toBeNull();
+    expect(
+      await inTime(jobs.landmarkModelsOffThread({} as LandmarkModelInput)),
+    ).toBeNull();
+  });
+
+  it("fails when no worker can be made, and works once one can", async () => {
+    let broken = true;
+    class FakeWorker {
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+      constructor() {
+        if (broken) throw new Error("no worker");
+      }
+      postMessage({ id }: { id: number }) {
+        this.onmessage?.({ data: { id, result: null } });
+      }
+    }
+    vi.stubGlobal("Worker", FakeWorker);
+    vi.resetModules();
+    const jobs = await import("./landJobs");
+    const input = {} as LandmarkModelInput;
+    await expect(jobs.landmarkModelsOffThread(input)).rejects.toThrow(
+      "no worker",
+    );
+    broken = false;
+    expect(await jobs.landmarkModelsOffThread(input)).toBeNull();
   });
 });
