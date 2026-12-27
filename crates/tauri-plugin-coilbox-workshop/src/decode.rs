@@ -112,6 +112,11 @@ fn is_pasted_key(key: &str) -> bool {
     }
 }
 
+/// Which line of a multi-line paste a key stands for, `None` for any other key.
+fn pasted_line(key: &str) -> Option<usize> {
+    key.strip_prefix("pasted-")?.parse().ok()
+}
+
 /// Decode every recognised key in a mod-options-shaped map: `tweakdefs`,
 /// `tweakdefs1`..`tweakdefs29`, `tweakunits`, `tweakunits1`..`tweakunits29`,
 /// and `pasted` (or `pasted-<n>`) for an ad hoc paste. Anything else in the
@@ -122,6 +127,10 @@ pub fn decode_many(entries: &BTreeMap<String, String>) -> Result<DecodedTweakSet
     let lua = SpringLua::new(std::env::temp_dir())
         .and_then(|lua| lua.set_memory_limit(MEMORY_LIMIT).map(|()| lua))
         .map_err(|e| format!("Could not start the Lua syntax check: {e}"))?;
+
+    // The map sorts by text, which puts the eleventh pasted line after the second.
+    let mut entries: Vec<_> = entries.iter().collect();
+    entries.sort_by_key(|(key, _)| pasted_line(key));
 
     let mut out = DecodedTweakSet::default();
     for (key, raw) in entries {
@@ -709,6 +718,18 @@ mod tests {
         assert_eq!(set.unrecognised.len(), 1);
         assert_eq!(set.tweakdefs.len(), 1);
         assert_eq!(set.tweakdefs[0].key, "tweakdefs2");
+    }
+
+    /// The lines of a paste can be programs that build on each other, so they
+    /// run in the order they were pasted (issue #7044).
+    #[test]
+    fn pasted_lines_keep_their_order_past_the_tenth() {
+        let payload = URL_SAFE_NO_PAD.encode("do x = 1 end");
+        let keys: Vec<String> = (0..12).map(|n| format!("pasted-{n}")).collect();
+        let pasted: Vec<_> = keys.iter().map(|k| (k.as_str(), &*payload)).collect();
+        let set = decode_many(&entries(&pasted)).expect("decode");
+        let got: Vec<_> = set.unrecognised.iter().map(|s| s.key.as_str()).collect();
+        assert_eq!(got, keys);
     }
 
     #[test]

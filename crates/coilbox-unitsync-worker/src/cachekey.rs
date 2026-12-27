@@ -170,6 +170,7 @@ const KIND_MAP_FEATURES: &str = "mapfeatures-2";
 const KIND_ARCHIVE_TREE: &str = "archivetree";
 const KIND_SKIRMISH_ENGINE: &str = "skirmishai-engine";
 const KIND_SKIRMISH_GAME: &str = "skirmishai-game";
+const KIND_FOLDER: &str = "folder";
 
 /// What identifies one archive on disk at one moment: where it is, how big it is
 /// and when it was last changed.
@@ -250,6 +251,14 @@ fn stamp_hash(salt: Option<u32>, kind: Option<&str>, stamp: &ArchiveStamp) -> St
 /// An info cache key: the cache version, the namespace and the stamp.
 fn info_key(stamp: &ArchiveStamp, kind: &str) -> String {
     stamp_hash(Some(INFO_CACHE_VERSION), Some(kind), stamp)
+}
+
+/// What is inside an archive that is a loose folder, for the keys made of the
+/// engine's checksum. The engine works a folder's checksum out again only when
+/// the folder itself or its `modinfo.lua` changes (#7069). `None` for a file,
+/// whose checksum does move with it, so its keys are the ones already on disk.
+pub fn folder_key(stamp: &ArchiveStamp) -> Option<String> {
+    (stamp.entries > 0).then(|| info_key(stamp, KIND_FOLDER))
 }
 
 /// A game's info blob.
@@ -658,6 +667,7 @@ mod tests {
         assert_ne!(dataset_key(&before), dataset_key(&after));
         assert_ne!(game_key(&before), game_key(&after));
         assert_ne!(model_key(&before), model_key(&after));
+        assert_ne!(folder_key(&before), folder_key(&after));
         let _ = std::fs::remove_dir_all(sdd.parent().unwrap());
     }
 
