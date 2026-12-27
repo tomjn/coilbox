@@ -4,13 +4,14 @@
  * `preview` draws something else for the length of a drag.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { type BoxSelection, boxCopies } from "../../boxEdits";
 import type { MapPoint, StartBox } from "../../mapDoc";
 import type { MirrorRule } from "../../metalEdits";
-import { type BoxLayer, createBoxLayer } from "./boxLayer";
+import { createBoxLayer } from "./boxLayer";
+import { useSceneLayer } from "./useSceneLayer";
 
 export function useBoxLayer(opts: {
   handle: MapScene3D | null;
@@ -26,22 +27,12 @@ export function useBoxLayer(opts: {
   const latest = useRef(opts);
   latest.current = opts;
 
-  const [layer, setLayer] = useState<BoxLayer | null>(null);
-  useEffect(() => {
-    if (!handle || worldWidth <= 0 || worldHeight <= 0) return;
-    const built = createBoxLayer({
-      handle,
-      worldWidth,
-      worldHeight,
-      groundAt: (pos) => latest.current.groundAt?.(pos) ?? 0,
-    });
-    setLayer(built);
-    return () => {
-      built.dispose();
-      setLayer(null);
-      handle.render();
-    };
-  }, [handle, worldWidth, worldHeight]);
+  const layer = useSceneLayer(createBoxLayer, {
+    handle,
+    worldWidth,
+    worldHeight,
+    groundAt,
+  });
 
   const draw = useCallback(
     (boxes: StartBox[], draft: MapPoint[]) => {

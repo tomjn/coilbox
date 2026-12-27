@@ -98,12 +98,5 @@ export function useExpandedFrame(
     };
   }, [expanded, bounds]);
 
-  return frame
-    ? {
-        top: frame.top,
-        left: frame.left,
-        width: frame.width,
-        height: frame.height,
-      }
-    : undefined;
+  return frame ?? undefined;
 }

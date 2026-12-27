@@ -41,10 +41,8 @@ import {
 import { useReduceMotion } from "@/general/display";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { MapAppearance } from "@/mapconv/bindings";
-import {
-  type HeightWords,
-  MapPreview3D,
-} from "@/mapconv/pages/components/MapPreview3D";
+import type { HeightWords } from "@/mapconv/heightGrid";
+import { MapPreview3D } from "@/mapconv/pages/components/MapPreview3D";
 import type { MapSplats } from "@/mapconv/pages/components/mapDetailTexture";
 import { GridScene } from "./GridScene";
 import { authoringCamera, clampToPlane } from "./scene";

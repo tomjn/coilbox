@@ -7,10 +7,14 @@
 
 import { useEffect, useState } from "react";
 
-import { createHeatmapLayer, type HeatmapLayer } from "@/lib/heatmapLayer";
 import { errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
-import type { Heights, MoveClassSpec } from "../../playability";
+import { useHeatmapSceneLayer } from "@/lib/useHeatmapLayer";
+import {
+  type Heights,
+  type MoveClassSpec,
+  sentHeights,
+} from "../../playability";
 import { paintOffThread } from "../../playabilityJobs";
 
 export function useTerrainLayer(
@@ -19,18 +23,8 @@ export function useTerrainLayer(
   /** `"slope"`, the kind of unit for Passable, or null for off. */
   show: "slope" | MoveClassSpec | null,
 ): string | null {
-  const [layer, setLayer] = useState<HeatmapLayer | null>(null);
+  const layer = useHeatmapSceneLayer(handle);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (!handle) return;
-    const built = createHeatmapLayer(handle);
-    setLayer(built);
-    return () => {
-      built.dispose();
-      setLayer(null);
-      handle.render();
-    };
-  }, [handle]);
 
   useEffect(() => {
     if (!layer) return;
@@ -40,15 +34,7 @@ export function useTerrainLayer(
       return;
     }
     const abort = new AbortController();
-    // A fresh object, because `words` is kept out of key enumeration and a
-    // worker message copies enumerable keys only.
-    const sent = {
-      words: heights.words,
-      width: heights.width,
-      height: heights.height,
-      minHeight: heights.minHeight,
-      maxHeight: heights.maxHeight,
-    };
+    const sent = sentHeights(heights);
     paintOffThread(
       show === "slope"
         ? { kind: "slope", heights: sent }

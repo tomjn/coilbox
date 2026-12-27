@@ -1,3 +1,4 @@
+import { workerJobs } from "@/lib/workerJobs";
 import type { ConquestChallengeSettings } from "./challenge";
 import type { ForestPlantInput } from "./galaxy3d/forest3d/plant";
 import type { LandmarkModelInput } from "./galaxy3d/landmarks/models";
@@ -22,55 +23,25 @@ import { generatedLandKey } from "./territories";
  * Where there is no `Worker`, which is the test runner, the job runs here.
  */
 
-interface Waiting {
-  resolve: (result: never) => void;
-  reject: (err: Error) => void;
-}
-
 /** One worker, made when it is first needed, and the jobs it was given. */
-interface Lane {
-  worker?: Worker;
-  waiting: Map<number, Waiting>;
+function newLane() {
+  return workerJobs(
+    () =>
+      new Worker(new URL("./landJob.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+  );
 }
 
-const landLane: Lane = { waiting: new Map() };
+const landLane = newLane();
 /**
  * Traces have a worker of their own. Operations plants the forests of maps it
  * has no picture of in the background, which was seen to hold the worker for
  * over 30 seconds, and a hand-made map somebody opens must not wait for that.
  */
-const traceLane: Lane = { waiting: new Map() };
+const traceLane = newLane();
 /** Landmarks too, for the same reason: every map somebody opens waits for them. */
-const landmarkLane: Lane = { waiting: new Map() };
-let lastId = 0;
-
-function workerOf(lane: Lane): Worker {
-  if (lane.worker) return lane.worker;
-  const { waiting } = lane;
-  const made = new Worker(new URL("./landJob.worker.ts", import.meta.url), {
-    type: "module",
-  });
-  made.onmessage = (
-    event: MessageEvent<{ id: number; result?: unknown; error?: string }>,
-  ) => {
-    const { id, result, error } = event.data;
-    const job = waiting.get(id);
-    if (!job) return;
-    waiting.delete(id);
-    if (error !== undefined) job.reject(new Error(error));
-    else job.resolve(result as never);
-  };
-  // The worker itself failed, so nothing it was asked for will come back.
-  made.onerror = (event) => {
-    const err = new Error(event.message || "the map worker stopped");
-    for (const job of waiting.values()) job.reject(err);
-    waiting.clear();
-    made.terminate();
-    lane.worker = undefined;
-  };
-  lane.worker = made;
-  return made;
-}
+const landmarkLane = newLane();
 
 /**
  * Take the typed arrays in a job's result out of key enumeration. A result
@@ -93,17 +64,7 @@ function run<K extends LandJob["kind"]>(
   const done =
     typeof Worker === "undefined"
       ? Promise.resolve().then(() => runLandJob(job) as LandJobResults[K])
-      : new Promise<LandJobResults[K]>((resolve, reject) => {
-          const id = ++lastId;
-          lane.waiting.set(id, { resolve, reject });
-          try {
-            workerOf(lane).postMessage({ id, job });
-          } catch (err) {
-            // No worker could be made, or the job could not be sent to it.
-            lane.waiting.delete(id);
-            reject(err);
-          }
-        });
+      : lane<LandJobResults[K]>(job);
   return done.then(hideTypedArrays);
 }
 
