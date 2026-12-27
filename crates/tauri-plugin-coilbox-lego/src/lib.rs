@@ -1382,18 +1382,9 @@ fn model_extension(path: &std::path::Path) -> String {
 /// none because the guess was wrong costs the unit its picture.
 #[tauri::command]
 async fn lego_read_dae(path: String) -> CliResult {
-    let file = PathBuf::from(&path);
-    let bytes = match std::fs::read(&file) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let meta = match assimp::read_metafile(&file) {
-        Ok(meta) => meta,
+    let (meta, model) = match assimp::read_model(Path::new(&path)) {
+        Ok(read) => read,
         Err(e) => return CliResult::err(e),
-    };
-    let model = match coilbox_assimp::read_with(&bytes, &model_extension(&file), &meta) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
     };
     let mut names = assimp::named_textures(&meta);
     if let Some(from_material) = model.material_texture {
@@ -1405,7 +1396,7 @@ async fn lego_read_dae(path: String) -> CliResult {
 }
 
 /// `lego_import_dae` imports one of the formats the engine loads through
-/// Assimp, as raw geometry.
+/// Assimp, or an `.fbx` or `.stl` picked off disk, as raw geometry.
 ///
 /// Its own command rather than a branch inside `lego_import_s3o` for the same
 /// reason a `.3do` has one: opening it is a conversion. What it converts is
@@ -1422,26 +1413,9 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         return CliResult::err(format!("invalid id: {id}"));
     }
     let file = PathBuf::from(&path);
-    let size = match std::fs::metadata(&file) {
-        Ok(meta) => meta.len(),
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    if size > MAX_MODEL_BYTES {
-        return CliResult::err(format!(
-            "{path} is {size} bytes, which is far larger than any unit model"
-        ));
-    }
-    let bytes = match std::fs::read(&file) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let meta = match assimp::read_metafile(&file) {
-        Ok(meta) => meta,
+    let (meta, model) = match assimp::read_model(&file) {
+        Ok(read) => read,
         Err(e) => return CliResult::err(e),
-    };
-    let model = match coilbox_assimp::read_with(&bytes, &model_extension(&file), &meta) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
     };
     let tex1 = if meta.tex1.trim().is_empty() {
         model.material_texture.clone().unwrap_or_default()
@@ -1450,7 +1424,10 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
     };
     let tex2 = meta.tex2.trim().to_string();
 
-    let converted = assimp::to_s3o(&model, &tex1, &tex2);
+    let mut converted = assimp::to_s3o(&model, &tex1, &tex2);
+    if assimp::is_disk_only(&file) && assimp::paints_with_dds(&file, &tex1) {
+        assimp::flip_v(&mut converted.root);
+    }
     let imported = match import::import(&converted) {
         Ok(imported) => imported,
         Err(e) => return CliResult::err(e),
@@ -1491,6 +1468,11 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         "transformed": model.notes.transformed,
         "droppedFaces": model.notes.dropped_faces,
         "imagesUsed": model.notes.materials,
+        "unmapped": model.notes.unmapped,
+        "animations": model.notes.animations,
+        "embeddedTextures": model.notes.embedded_textures,
+        "inventedRoot": model.notes.invented_root,
+        "unit": model.unit,
     });
     match serde_json::to_value(out) {
         Ok(value) => CliResult::ok(value),
