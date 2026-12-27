@@ -694,9 +694,7 @@ mod tests {
         };
         assert_eq!(
             lua(&named, &points_of(&named)),
-            format!(
-                "return {{\n\tkey = \"oil\",\n\tpoints = {{\n\t\t{{ x = 0, z = 5 }},\n\t}},\n}}\n"
-            )
+            "return {\n\tkey = \"oil\",\n\tpoints = {\n\t\t{ x = 0, z = 5 },\n\t},\n}\n"
         );
     }
 
