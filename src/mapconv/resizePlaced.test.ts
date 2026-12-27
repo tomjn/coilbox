@@ -441,6 +441,41 @@ describe("the points of overlays", () => {
   // A `marks` is a field that coilbox does not know.
   const held = { rot: 90, value: 5, chosen: true as const, marks: [null] };
 
+  // A point 100 elmos in from each side of a 2048 map.
+  const SIDES = [
+    { x: 100, z: 1024 },
+    { x: 1948, z: 1024 },
+    { x: 1024, z: 100 },
+    { x: 1024, z: 1948 },
+  ].map((at) => ({ ...at, rot: 0 }));
+  const none = { west: 0, east: 0, north: 0, south: 0 };
+
+  it.each([
+    ["west", 0, { x: -512, z: 0 }],
+    ["east", 1, { x: 0, z: 0 }],
+    ["north", 2, { x: 0, z: -512 }],
+    ["south", 3, { x: 0, z: 0 }],
+  ])("cuts and adds ground on the %s", (side, edge, by) => {
+    const doc = { ...emptyMapDoc(), overlays: [overlay(SIDES)] };
+    for (const units of [-1, 1]) {
+      const change = resizedBy(
+        { width: 2048, height: 2048 },
+        { ...none, [side]: units },
+      );
+      const { doc: next, lost } = resizeDoc(doc, change, library);
+      const kept = SIDES.filter((_, i) => units > 0 || i !== edge);
+      // Ground added or cut on the west or north moves what stays.
+      expect(next.overlays?.[0].points).toEqual(
+        kept.map((at) => ({
+          ...at,
+          x: at.x - units * by.x,
+          z: at.z - units * by.z,
+        })),
+      );
+      expect(lost.overlayPoints).toBe(units > 0 ? 0 : 1);
+    }
+  });
+
   it("moves them, and drops and counts those cut off", () => {
     const doc: MapDoc = {
       ...emptyMapDoc(),
