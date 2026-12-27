@@ -694,7 +694,6 @@ export function HostBattleForm({
                   : undefined
               }
               onReport={setReachability}
-              always
               relayWillCarry={route === "relay"}
               onCheckingChange={setChecking}
             />

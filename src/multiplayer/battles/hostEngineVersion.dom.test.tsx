@@ -35,7 +35,10 @@ vi.mock("@/components/OptionSelect", () => ({
 }));
 
 // Neither the router nor the firewall is what is being asked about.
-vi.mock("../../direct/ReachablePorts", () => ({ ReachablePorts: () => null }));
+vi.mock("../../direct/ReachablePorts", () => ({
+  ReachablePorts: () => null,
+  OpenPortsToggle: () => null,
+}));
 vi.mock("./WindowsFirewall", () => ({ WindowsFirewall: () => null }));
 vi.mock("../../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/reachability")>()),
