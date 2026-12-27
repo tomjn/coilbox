@@ -113,6 +113,7 @@ import {
 } from "./towns3d/townModelLayer";
 import { openTownGrid, townClearings } from "./towns3d/townPlan";
 import { createVisibility } from "./visibility";
+import { weatherFor } from "./weather";
 
 /**
  * The 3D strategic map: a tilted look-down over the galactic plane. The
@@ -227,9 +228,9 @@ interface GalaxyViewProps {
   selectedId?: string | null;
   incursion?: Incursion;
   /**
-   * Particle emitters drawn over a terrain map, in the order given for those
-   * at one place. None are drawn with effects off, reduce motion on or in
-   * performance mode. Driven live, no scene rebuild.
+   * Particle emitters drawn over a terrain map beside its planet's weather, in
+   * the order given for those at one place. Neither is drawn with effects off,
+   * reduce motion on or in performance mode. Driven live, no scene rebuild.
    */
   emitters?: readonly ParticleEmitter[];
   /**
@@ -1500,8 +1501,13 @@ export function GalaxyView({
             globe.radius,
           )
         : undefined;
+    const weather = weatherFor(terrainBiomes?.planet);
+    // Everything the layer draws is joined here.
     applyEmittersRef.current = () => {
-      particles?.setEmitters(emittersRef.current ?? []);
+      particles?.setEmitters([
+        ...weather.emitters,
+        ...(emittersRef.current ?? []),
+      ]);
     };
     applyEmittersRef.current();
 
@@ -1776,6 +1782,7 @@ export function GalaxyView({
       globe.eye.value.copy(from.position);
       landSky?.position.copy(drawing.position);
       particles?.sortFor(drawing.position);
+      particles?.follow(aim, from.position.distanceTo(aim));
     };
     const render = () => {
       if (!renderer || !labelRenderer) return;
@@ -2621,7 +2628,7 @@ export function GalaxyView({
           combatFlashes: visibility.isFlashing(),
           routeChevrons:
             flowEnabled && chevrons.some((chev) => chev.mesh.visible),
-          ambient: !!particles && particles.count > 0,
+          ambient: !!particles?.object.visible,
           effects,
           reducedResolution: resolution.reduced(),
         });

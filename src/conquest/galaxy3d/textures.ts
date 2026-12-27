@@ -200,10 +200,11 @@ function fbm(x: number, y: number, seed: number): number {
 
 /**
  * The shapes a map's particles are drawn with, and the cell of
- * {@link particleAtlas} each is in. `soft` is a round glow, for flame, sparks
- * and snow. `puff` is a lumpy cloud, for smoke.
+ * {@link particleAtlas} each is in. `soft` is a round glow, for flame and
+ * sparks. `puff` is a lumpy cloud, for smoke. `flake` is a white spot with a
+ * soft grey rim, for snow, so it shows on pale ground as well as on dark.
  */
-export const PARTICLE_SPRITES = { soft: 0, puff: 1 } as const;
+export const PARTICLE_SPRITES = { soft: 0, puff: 1, flake: 2 } as const;
 
 /** How many cells {@link particleAtlas} has, side by side. */
 export const PARTICLE_CELLS = Object.keys(PARTICLE_SPRITES).length;
@@ -240,6 +241,13 @@ export function particleAtlas(cell: number): THREE.Texture {
           PARTICLE_SPRITES.puff,
           0.7 + 0.3 * lumps,
           edge * edge * (3 - 2 * edge) * (0.3 + 1.1 * lumps),
+        );
+        const body = Math.min(1, inside / 0.8);
+        const core = Math.min(1, inside / 0.6);
+        put(
+          PARTICLE_SPRITES.flake,
+          0.45 + 0.55 * core * core * (3 - 2 * core),
+          body * body * (3 - 2 * body),
         );
       }
     }

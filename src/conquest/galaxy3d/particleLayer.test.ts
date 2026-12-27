@@ -2,9 +2,10 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import {
+  type AirEmitter,
   buildParticleLayer,
   mapWind,
-  type ParticleEmitter,
+  type PointEmitter,
 } from "./particleLayer";
 import { createTerrainSurface } from "./terrain";
 
@@ -17,8 +18,8 @@ const surface = createTerrainSurface(
 
 const smoke = (
   pos: [number, number],
-  extra: Partial<ParticleEmitter> = {},
-): ParticleEmitter => ({
+  extra: Partial<PointEmitter> = {},
+): PointEmitter => ({
   kind: "point",
   pos,
   sprite: "puff",
@@ -30,6 +31,20 @@ const smoke = (
   spread: 0,
   size: [1, 3],
   color: [0xff0000, 0x0000ff],
+  opacity: 0.5,
+  ...extra,
+});
+
+const snow = (extra: Partial<AirEmitter> = {}): AirEmitter => ({
+  kind: "air",
+  box: [40, 30],
+  sprite: "flake",
+  blend: "alpha",
+  count: 50,
+  fall: 2,
+  drift: 1,
+  size: [0.1, 0.3],
+  color: 0xffffff,
   opacity: 0.5,
   ...extra,
 });
@@ -158,6 +173,78 @@ describe("buildParticleLayer", () => {
     };
     expect(firstOf(0)).toBe(-100);
     expect(firstOf(127)).toBe(0);
+  });
+
+  it("fills an air emitter's box with particles of differing size and speed", () => {
+    const { layer, read, starts } = build();
+    layer.setEmitters([snow()]);
+    expect(layer.count).toBe(50);
+    const seen = { sizes: new Set<number>(), falls: new Set<number>() };
+    starts().forEach(([x, y, z], i) => {
+      for (const [at, side] of [
+        [x, 40],
+        [y, 30],
+        [z, 40],
+      ]) {
+        expect(at).toBeGreaterThanOrEqual(0);
+        expect(at).toBeLessThanOrEqual(side);
+      }
+      expect(read("aBox", i)).toEqual([40, 30]);
+      const [size] = read("aSize", i);
+      expect(size).toBeGreaterThanOrEqual(0.0999);
+      expect(size).toBeLessThanOrEqual(0.3001);
+      seen.sizes.add(size);
+      const climb = read("aMotion", i)[2];
+      expect(climb).toBeLessThan(0);
+      seen.falls.add(climb);
+    });
+    expect(seen.sizes.size).toBeGreaterThan(10);
+    expect(seen.falls.size).toBeGreaterThan(10);
+  });
+
+  it("keeps an air emitter's particles as the camera's target moves", () => {
+    const { layer, starts } = build();
+    layer.setEmitters([snow()]);
+    const { geometry } = layer.object;
+    const before = starts();
+    const { uAim } = (layer.object.material as THREE.ShaderMaterial).uniforms;
+    for (const x of [0, 55, -300]) {
+      const aim = new THREE.Vector3(x, 3, -x);
+      layer.follow(aim, 25);
+      expect(uAim.value.toArray()).toEqual([x, 3, -x]);
+      expect(layer.count).toBe(50);
+    }
+    expect(layer.object.geometry).toBe(geometry);
+    expect(starts()).toEqual(before);
+  });
+
+  it("draws the air over every emitter on the ground", () => {
+    const { layer, read } = build();
+    layer.setEmitters([
+      snow({ count: 1 }),
+      smoke([0, 0], { count: 1 }),
+      smoke([100, 0], { count: 1 }),
+    ]);
+    const boxes = () => [0, 1, 2].map((i) => read("aBox", i)[0]);
+    expect(boxes()).toEqual([0, 0, 40]);
+    layer.sortFor(new THREE.Vector3(200, 10, -100));
+    layer.sortFor(new THREE.Vector3(-200, 10, -100));
+    expect(boxes()).toEqual([0, 0, 40]);
+  });
+
+  it("draws nothing once the camera is past every emitter's fade", () => {
+    const { layer } = build();
+    const aim = new THREE.Vector3();
+    layer.follow(aim, 100);
+    layer.setEmitters([snow({ fade: [30, 50] }), snow({ fade: [70, 90] })]);
+    expect(layer.object.visible).toBe(false);
+    layer.follow(aim, 80);
+    expect(layer.object.visible).toBe(true);
+    // One on the ground fades too, and one with no fade shows from anywhere.
+    layer.setEmitters([smoke([10, 10], { fade: [30, 50] })]);
+    expect(layer.object.visible).toBe(false);
+    layer.setEmitters([smoke([10, 10])]);
+    expect(layer.object.visible).toBe(true);
   });
 
   it("tests against the scene's depth and writes none", () => {

@@ -14,19 +14,31 @@ import { PARTICLE_CELLS, PARTICLE_SPRITES, particleAtlas } from "./textures";
  * behind a hill, and particles write no depth of their own.
  */
 
-/**
- * Particles that leave one place on the ground and rise. Lengths are in world
- * units, and pairs run from a particle's first moment to its last.
- */
-export interface PointEmitter {
-  kind: "point";
-  /** Where it stands, in map units, as a node's `pos`. */
-  pos: readonly [number, number];
+/** What every kind of emitter has. */
+interface EmitterLook {
   sprite: keyof typeof PARTICLE_SPRITES;
   /** `add` brightens what is behind it, for flame. `alpha` covers it. */
   blend: "add" | "alpha";
   /** How many particles are in the air at once. */
   count: number;
+  /** 0 to 1, at a particle's most solid. */
+  opacity: number;
+  /**
+   * The camera's distances from what it looks at between which the emitter
+   * fades away as the camera pulls back. It shows from anywhere without this.
+   */
+  fade?: readonly [number, number];
+}
+
+/**
+ * Particles that leave one place on the ground and rise. Lengths are in world
+ * units, and pairs run from a particle's first moment to its last. Each fades
+ * in and out over its life.
+ */
+export interface PointEmitter extends EmitterLook {
+  kind: "point";
+  /** Where it stands, in map units, as a node's `pos`. */
+  pos: readonly [number, number];
   /** Seconds a particle lasts. */
   life: number;
   /** How far a particle climbs. On a globe, away from the planet's centre. */
@@ -38,11 +50,32 @@ export interface PointEmitter {
   /** How wide a particle is. */
   size: readonly [number, number];
   color: readonly [THREE.ColorRepresentation, THREE.ColorRepresentation];
-  /** 0 to 1, at a particle's most solid. It fades in and out from there. */
-  opacity: number;
 }
 
-export type ParticleEmitter = PointEmitter;
+/**
+ * Particles that fill the air round the point the camera looks at, for
+ * weather. They stay where they are in the world as the camera pans, and one
+ * that leaves the box on one side comes back in on the other. Lengths are in
+ * world units. The camera should stand inside the box or close to it, so a view
+ * from further off wants a bigger box.
+ *
+ * The box is on the flat map, and on a globe it is bent with the ground under
+ * it. It follows the planet's curve, and its particles fall to the ground.
+ */
+export interface AirEmitter extends EmitterLook {
+  kind: "air";
+  /** How wide the box is each way, and how far it reaches above sea level. */
+  box: readonly [number, number];
+  /** How far a particle falls in a second. */
+  fall: number;
+  /** How far the wind carries a particle in a second. */
+  drift: number;
+  /** The narrowest particle and the widest. */
+  size: readonly [number, number];
+  color: THREE.ColorRepresentation;
+}
+
+export type ParticleEmitter = PointEmitter | AirEmitter;
 
 export interface ParticleLayer {
   /** The one mesh, for drawing the particles apart from the rest of the map. */
@@ -52,7 +85,8 @@ export interface ParticleLayer {
   /**
    * Draw these emitters in place of the last ones. The caller asks for the
    * frame that shows them. An emitter that was already there carries on from
-   * where it was. Emitters at one place draw in the order given.
+   * where it was. Emitters at one place draw in the order given, and air
+   * emitters over the rest.
    */
   setEmitters: (emitters: readonly ParticleEmitter[]) => void;
   /**
@@ -61,6 +95,12 @@ export interface ParticleLayer {
    * does nothing until the camera or the emitters change.
    */
   sortFor: (eye: THREE.Vector3) => void;
+  /**
+   * Fill the air round `aim`, the point on the flat map the camera looks at
+   * from `distance` away, and fade each emitter for that distance. Called
+   * before each draw. The mesh is hidden once every emitter has faded away.
+   */
+  follow: (aim: THREE.Vector3, distance: number) => void;
 }
 
 /**
@@ -81,13 +121,23 @@ const VARIATION = 0.25;
 /** Over the land's own lines and fills, under the marks drawn on a location. */
 const ORDER = 1;
 
+/** The fade of an emitter with none, further off than any camera goes. */
+const NO_FADE = [1e6, 2e6] as const;
+
 const VERTEX = /* glsl */ `
 ${GLOBE_BEND_GLSL}
 uniform float uTime;
 uniform vec2 uWind;
+// The point the camera looks at, on the flat map, and how far off it is.
+uniform vec3 uAim;
+uniform float uDistance;
 attribute vec3 aStart;
-// Phase from 0 to 1, life in seconds, climb, and distance along the wind.
+// Phase from 0 to 1, life in seconds, climb, and distance along the wind. In
+// the air the last two are for each second.
 attribute vec4 aMotion;
+// The width and height of the box of air it is in, or 0 for a point emitter.
+attribute vec2 aBox;
+attribute vec2 aFade;
 // Width at the start and at the end, and the angle it is turned to.
 attribute vec3 aSize;
 attribute vec3 aColorStart;
@@ -98,13 +148,40 @@ varying vec4 vColor;
 varying vec2 vUv;
 varying float vAdd;
 
+// The corner of the box, which stands on sea level round the aim.
+vec3 boxCorner() {
+  return vec3(uAim.x - 0.5 * aBox.x, 0.0, uAim.z - 0.5 * aBox.x);
+}
+
+// Where an air particle is in its box, wrapped back in at the sides.
+vec3 inBox() {
+  vec3 world = aStart;
+  world.y += aMotion.z * uTime;
+  world.xz += uWind * aMotion.w * uTime;
+  return mod(world - boxCorner(), aBox.xyx);
+}
+
 // Where the particle's middle is in the world, "age" of the way through its
 // life. Up is bent with the rest, so on a globe it is away from the centre.
 vec3 particleWorld(float age) {
   vec3 world = aStart;
-  world.y += aMotion.z * age;
-  world.xz += uWind * aMotion.w * age * age;
+  if (aBox.x > 0.0) {
+    world = boxCorner() + inBox();
+  } else {
+    world.y += aMotion.z * age;
+    world.xz += uWind * aMotion.w * age * age;
+  }
   return globeBend((modelMatrix * vec4(world, 1.0)).xyz);
+}
+
+// An air particle fades out at the box's sides and top, where it wraps, and
+// close to the camera, where one would cover the map.
+float airFade(float depth) {
+  vec3 at = inBox();
+  float side = length(at.xz / aBox.x - 0.5);
+  return (1.0 - smoothstep(0.35, 0.5, side))
+    * (1.0 - smoothstep(0.8, 1.0, at.y / aBox.y))
+    * smoothstep(0.25, 0.6, depth / uDistance);
 }
 
 void main() {
@@ -122,7 +199,10 @@ void main() {
   vec4 nearer = projectionMatrix * vec4(view.xy, min(view.z + halfSize, view.z * 0.5), 1.0);
   gl_Position.z = nearer.z / nearer.w * gl_Position.w;
 
-  float fade = smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.5, 1.0, age));
+  float fade = aBox.x > 0.0
+    ? airFade(-view.z)
+    : smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.5, 1.0, age));
+  fade *= 1.0 - smoothstep(aFade.x, aFade.y, uDistance);
   vColor = vec4(mix(aColorStart, aColorEnd, age), aLook.x * fade);
   vUv = vec2((aLook.y + position.x * 0.5 + 0.5) / ${PARTICLE_CELLS.toFixed(1)}, position.y * 0.5 + 0.5);
   vAdd = aLook.z;
@@ -156,10 +236,12 @@ const ATTRIBUTES = [
   ["aColorStart", 3],
   ["aColorEnd", 3],
   ["aLook", 3],
+  ["aBox", 2],
+  ["aFade", 2],
 ] as const;
 const STRIDE = ATTRIBUTES.reduce((sum, [, size]) => sum + size, 0);
 
-/** One emitter's particles, ready to copy into the geometry. */
+/** One point emitter's particles, ready to copy into the geometry. */
 interface Block {
   /** Where the emitter is drawn, for ordering it against the others. */
   at: THREE.Vector3;
@@ -208,12 +290,16 @@ export function buildParticleLayer(
   radius: THREE.IUniform<number> = FLAT_RADIUS,
 ): ParticleLayer {
   const atlas = particleAtlas(CELL);
+  const uAim = { value: new THREE.Vector3() };
+  const uDistance = { value: 1 };
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     uniforms: {
       uTime,
       uWind: { value: new THREE.Vector2(...wind) },
+      uAim,
+      uDistance,
       uAtlas: { value: atlas },
       uGlobeRadius: radius,
     },
@@ -233,13 +319,22 @@ export function buildParticleLayer(
   disposables.push(atlas, material, { dispose: () => geometry.dispose() });
 
   const color = new THREE.Color();
+  /** How an emitter's particles are drawn, as `aLook`, `aBox` and `aFade`. */
+  const look = (emitter: ParticleEmitter, box: readonly [number, number]) => [
+    emitter.opacity,
+    PARTICLE_SPRITES[emitter.sprite],
+    emitter.blend === "add" ? 1 : 0,
+    ...box,
+    ...(emitter.fade ?? NO_FADE),
+  ];
   const pointBlock = (emitter: PointEmitter): Block => {
-    const { count, life, rise, drift, spread, size, opacity } = emitter;
+    const { count, life, rise, drift, spread, size } = emitter;
     const [x, z] = surface.mapToWorldXZ(emitter.pos[0], emitter.pos[1]);
     // From the place alone, so an emitter kept in a new list does not jump.
     const random = mulberry32(hashString(emitter.pos.join(" ")));
     const vary = () => 1 + (random() * 2 - 1) * VARIATION;
     const colors = emitter.color.flatMap((c) => color.set(c).toArray());
+    const looks = look(emitter, [0, 0]);
     const data = new Float32Array(count * STRIDE);
     for (let i = 0; i < count; i++) {
       const angle = random() * Math.PI * 2;
@@ -253,9 +348,7 @@ export function buildParticleLayer(
           ...[(i + random()) / count, life * vary(), rise * vary(), drift],
           ...[size[0] * wide, size[1] * wide, random() * Math.PI * 2],
           ...colors,
-          opacity,
-          PARTICLE_SPRITES[emitter.sprite],
-          emitter.blend === "add" ? 1 : 0,
+          ...looks,
         ],
         i * STRIDE,
       );
@@ -263,14 +356,46 @@ export function buildParticleLayer(
     const ground = new THREE.Vector3(x, surface.groundHeightAtWorld(x, z), z);
     return { at: createBend(radius.value).bend(ground), data };
   };
+  const airData = (emitter: AirEmitter): Float32Array => {
+    const { count, box, fall, drift, size } = emitter;
+    const [width, height] = box;
+    // From the emitter alone, so weather kept in a new list does not jump.
+    const random = mulberry32(hashString(JSON.stringify(emitter)));
+    const vary = () => 1 + (random() * 2 - 1) * VARIATION;
+    const rgb = color.set(emitter.color).toArray();
+    const looks = look(emitter, box);
+    const data = new Float32Array(count * STRIDE);
+    for (let i = 0; i < count; i++) {
+      const wide = size[0] + (size[1] - size[0]) * random();
+      data.set(
+        [
+          ...[random() * width, random() * height, random() * width],
+          ...[0, 1, -fall * vary(), drift * vary()],
+          ...[wide, wide, random() * Math.PI * 2],
+          ...rgb,
+          ...rgb,
+          ...looks,
+        ],
+        i * STRIDE,
+      );
+    }
+    return data;
+  };
+
+  /** The distance by which every emitter has faded away. */
+  let goneBy = 0;
+  const showOrHide = () => {
+    mesh.visible = geometry.instanceCount > 0 && uDistance.value < goneBy;
+  };
 
   let blocks: Block[] = [];
-  /** The blocks as the geometry holds them. */
+  let air: Float32Array[] = [];
+  /** The blocks as the geometry holds them, with the air after them. */
   let order: Block[] = [];
   const write = (next: Block[]) => {
     order = next;
     let offset = 0;
-    for (const { data } of order) {
+    for (const data of [...order.map((block) => block.data), ...air]) {
       buffer.array.set(data, offset);
       offset += data.length;
     }
@@ -284,7 +409,9 @@ export function buildParticleLayer(
       return geometry.instanceCount;
     },
     setEmitters: (emitters) => {
-      blocks = emitters.map(pointBlock);
+      blocks = emitters.filter((e) => e.kind === "point").map(pointBlock);
+      air = emitters.filter((e) => e.kind === "air").map(airData);
+      goneBy = Math.max(0, ...emitters.map((e) => (e.fade ?? NO_FADE)[1]));
       // three.js keeps the most instances a geometry can draw from its first
       // draw, so another count needs another geometry.
       geometry.dispose();
@@ -292,7 +419,7 @@ export function buildParticleLayer(
         emitters.reduce((sum, e) => sum + e.count, 0),
       ));
       mesh.geometry = geometry;
-      mesh.visible = geometry.instanceCount > 0;
+      showOrHide();
       write(blocks);
       sortedFrom.setScalar(Number.NaN);
     },
@@ -304,6 +431,11 @@ export function buildParticleLayer(
         .sort((a, b) => b.away - a.away)
         .map(({ block }) => block);
       if (next.some((block, i) => block !== order[i])) write(next);
+    },
+    follow: (aim, distance) => {
+      uAim.value.copy(aim);
+      uDistance.value = distance;
+      showOrHide();
     },
   };
 }
