@@ -20,10 +20,11 @@ import { engineConfigDir } from "../enginePaths";
 import { MODIFIER_LAYERS, type ModifierLayer } from "../keyboardLayout";
 import {
   addBinding,
-  bindingsFor,
   fromSaved,
   type Keymap,
   keymapText,
+  putBack,
+  rebindKeys,
   removeBinding,
   resetKeys,
   resolveKeymap,
@@ -142,6 +143,7 @@ export default function KeybindsSection() {
 
   // What the engine binds for this game when the player has no file.
   const original = useMemo(() => resolveKeymap({ gameText }), [gameText]);
+  const withOriginal = putBack(keymap, original);
   // A game with no key file answers that it could not be read, so no answer at
   // all means that its keys are not known.
   const originalKnown =
@@ -283,15 +285,7 @@ export default function KeybindsSection() {
             }
             onReset={() => setKeymap((km) => resetKeys(km, selectedKeys))}
             onRebind={(nextKeys) => {
-              setKeymap((km) => {
-                const moving = bindingsFor(km, selectedKeys);
-                let next = km;
-                for (const b of moving) {
-                  next = removeBinding(next, selectedKeys, b.action);
-                  next = addBinding(next, nextKeys, b.action);
-                }
-                return next;
-              });
+              setKeymap((km) => rebindKeys(km, selectedKeys, nextKeys));
               setSelectedKeys(nextKeys);
             }}
           />
@@ -346,8 +340,10 @@ export default function KeybindsSection() {
           <Button
             variant="outline"
             size="sm"
-            disabled={saving || !originalKnown || text === keymapText(original)}
-            onClick={() => setKeymap(original)}
+            disabled={
+              saving || !originalKnown || text === keymapText(withOriginal)
+            }
+            onClick={() => setKeymap(withOriginal)}
           >
             {gameText ? (
               <Trans>Put back the game's keys</Trans>

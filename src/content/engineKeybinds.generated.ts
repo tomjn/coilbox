@@ -578,7 +578,7 @@ export const ENGINE_DEFAULT_BINDINGS: Binding[] = [
     action: "drawlabel",
   },
   {
-    keys: "Any+\\\\,Any+\\\\",
+    keys: "Any+\\,Any+\\",
     action: "drawlabel",
   },
   {
@@ -598,7 +598,7 @@ export const ENGINE_DEFAULT_BINDINGS: Binding[] = [
     action: "drawinmap",
   },
   {
-    keys: "Any+\\\\",
+    keys: "Any+\\",
     action: "drawinmap",
   },
   {

@@ -269,15 +269,24 @@ describe("serialise", () => {
     expect(serialiseUikeys(s)).not.toContain("keyload");
   });
 
-  it("keeps keydefaults before the bindings that followed it", () => {
-    const s = run("fakemeta none\nkeydefaults\nbind a one\n");
-    expect(s.includes).toEqual([]);
+  it("writes the bindings of a keydefaults line in its place", () => {
+    const s = run("fakemeta none\nbind a one\nkeydefaults\nbind a two\n");
     expect(s.fakeMeta).toBe("space");
-    expect(order(serialiseUikeys(s)).slice(-3)).toEqual([
-      "keydefaults",
-      "fakemeta space",
-      "bind a one",
-    ]);
+    const lines = order(serialiseUikeys(s));
+    expect(lines).not.toContain("keydefaults");
+    expect(lines).toContain("fakemeta space");
+    const at = ["one", "toggleoverview", "two"].map((action) =>
+      s.bindings.findIndex((b) => b.action === action),
+    );
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(at[0]).toBe(0);
+  });
+
+  it("writes the defaults after a file that was loaded before keydefaults", () => {
+    const lines = order(serialiseUikeys(run("keyload x.txt\nkeydefaults\n")));
+    expect(lines.indexOf("bind Any+tab toggleoverview")).toBeGreaterThan(
+      lines.indexOf("keyload x.txt"),
+    );
   });
 
   it("keeps a fakemeta that was turned off", () => {
@@ -290,5 +299,129 @@ describe("serialise", () => {
     expect(
       serialiseUikeys(emptyState()).startsWith("// Written by coilbox"),
     ).toBe(true);
+  });
+});
+
+describe("notes", () => {
+  /** What three saves in a row make of a file. */
+  function saved(text: string): string {
+    const first = serialiseUikeys(run(text));
+    const second = serialiseUikeys(run(first));
+    expect(second).toBe(first);
+    expect(serialiseUikeys(run(second))).toBe(first);
+    return first;
+  }
+  const lines = (text: string) =>
+    saved(text)
+      .split("\n")
+      .map((l) => l.replace(/ {2,}/g, " "));
+
+  it("keeps one copy of the notes above and beside a binding", () => {
+    expect(
+      lines("// my own keys\nbind a attack // for the left hand\n").slice(-3),
+    ).toEqual(["// my own keys", "bind a attack // for the left hand", ""]);
+  });
+
+  it("does not repeat the lines coilbox and the engine write", () => {
+    const text = saved("// mine\nkeydebug 1\nbind a one\n");
+    for (const own of [
+      "// Written by coilbox",
+      "// Editing it by hand",
+      "// Lines coilbox does not",
+    ])
+      expect(text.split(own)).toHaveLength(2);
+    expect(text.split("// clear the defaults")).toHaveLength(3);
+    expect(text.split("// mine")).toHaveLength(2);
+  });
+
+  it("keeps each note with its line on its side of a loaded file", () => {
+    expect(
+      lines(
+        [
+          "// start",
+          "unbindall // from nothing",
+          "// space",
+          "fakemeta space // meta",
+          "// named",
+          "keysym mykey 0x41 // sym",
+          "// early",
+          "bind e early // e",
+          "// theirs",
+          "keyload x.txt // load",
+          "// not this",
+          "unbind q foo // q",
+          "// late",
+          "bind w bar // w",
+          "// other",
+          "keydebug 1 // debug",
+          "// the end",
+        ].join("\n"),
+      ).slice(3),
+    ).toEqual([
+      "// start",
+      "unbindall // from nothing",
+      "unbind enter chat // clear the defaults",
+      "",
+      "// named",
+      "keysym mykey 0x41 // sym",
+      "// space",
+      "fakemeta space // meta",
+      "",
+      "bind enter chat",
+      "// early",
+      "bind e early // e",
+      "",
+      "// theirs",
+      "keyload x.txt // load",
+      "// not this",
+      "unbind q foo // q",
+      "// late",
+      "bind w bar // w",
+      "",
+      "// Lines coilbox does not understand, kept as they were.",
+      "// other",
+      "keydebug 1 // debug",
+      "",
+      "// the end",
+      "",
+    ]);
+  });
+
+  it("keeps the notes on lines that are not written again", () => {
+    const text = lines(
+      "bind a one // goes\n// above\nunbind a one // no a\nkeydefaults // usual\nbind b two\n",
+    );
+    expect(text.slice(-5)).toEqual([
+      "// above",
+      "// no a",
+      "// usual",
+      "bind b two",
+      "",
+    ]);
+    expect(text.join()).not.toContain("goes");
+  });
+
+  it("keeps the empty lines between notes", () => {
+    expect(lines("// one\n\n// two\nbind a x\n\n\n").slice(-5)).toEqual([
+      "// one",
+      "",
+      "// two",
+      "bind a x",
+      "",
+    ]);
+  });
+
+  it("does not repeat the note of a binding written on both sides of a load", () => {
+    const text = saved(
+      "// up\nbind a one // same\nkeyload x.txt\nbind a one // same\n",
+    );
+    expect(text.split("// up")).toHaveLength(2);
+    expect(text.split("// same")).toHaveLength(3);
+  });
+
+  it("leaves the characters of a file that is not UTF-8 alone", () => {
+    const text = saved("//\u00a0\u00f6 \u00a0\nbind a one //\u00c4\u0085\n");
+    expect(text).toContain("\n//\u00a0\u00f6 \u00a0\n");
+    expect(text).toContain("one  //\u00c4\u0085\n");
   });
 });
