@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { type LegoPiece, type LegoProject, newProject } from "./model";
+import {
+  type LegoPiece,
+  type LegoProject,
+  newProject,
+  pieceById,
+} from "./model";
 import type { LegoPartInfo } from "./pack";
-import { currentPivot, pivotChoices, setPivot } from "./pivot";
+import { currentPivot, pivotChoices, pivotMenu, setPivot } from "./pivot";
 import { worldMatrix } from "./reparent";
 
 /** A part two metres tall, centred on its own middle as the pack leaves them. */
@@ -171,5 +176,62 @@ describe("pivot choices for a lifted piece", () => {
     const top = pivotChoices(MESH).find((c) => c.id === "top");
     expect(top?.position).toEqual([3, 6, 1]);
     expect(currentPivot(MESH, [3, 6, 1])).toBe("top");
+  });
+});
+
+describe("pivotMenu", () => {
+  const seven = pivotChoices(PART).map((choice) => choice.id);
+  const shown = (piece: Parameters<typeof pivotMenu>[1], part = PART) => {
+    const { value, choices } = pivotMenu(part, piece);
+    return { value, ids: choices.map((choice) => choice.id) };
+  };
+  /** A mesh whose own origin is none of the seven. */
+  const OFF = {
+    bbox: { min: [1, 1, 1], max: [3, 3, 3] },
+  } as LegoPartInfo;
+
+  it("lists Custom only when the pivot is none of the other entries", () => {
+    expect(shown({ pivot: [0, 2, 0] })).toEqual({ value: "top", ids: seven });
+    expect(shown({ pivot: [0, 1, 0] })).toEqual({
+      value: "custom",
+      ids: [...seven, "custom"],
+    });
+  });
+
+  it("shows an imported piece on its own origin as imported", () => {
+    expect(shown({ meshId: "leg" }, OFF)).toEqual({
+      value: "imported",
+      ids: [...seven, "imported"],
+    });
+    expect(shown({ meshId: "leg", pivot: [2, 2, 2] }, OFF)).toEqual({
+      value: "middle",
+      ids: [...seven, "imported"],
+    });
+    expect(shown({ meshId: "leg", pivot: [0, 1, 0] }, OFF)).toEqual({
+      value: "custom",
+      ids: [...seven, "imported", "custom"],
+    });
+  });
+
+  it("has one entry when the imported point is one of the seven", () => {
+    expect(shown({ meshId: "hull" })).toEqual({ value: "middle", ids: seven });
+  });
+
+  it("goes back to the imported point without moving anything", () => {
+    const doc = project([
+      { id: "leg", meshId: "leg", position: [1, 2, 3], rotation: [0, 0.5, 1] },
+      { id: "foot", parentId: "leg", position: [0, -2, 0] },
+    ]);
+    const away = setPivot(doc, "leg", [2, 2, 2]);
+    const imported = pivotMenu(
+      OFF,
+      pieceById(away, "leg") as LegoPiece,
+    ).choices.find((choice) => choice.id === "imported");
+    const back = setPivot(away, "leg", imported?.position as [0, 0, 0]);
+
+    expect(pieceById(back, "leg")?.pivot).toEqual([0, 0, 0]);
+    for (const id of ["leg", "foot"]) {
+      expect(geometryAt(back, id)).toEqual(geometryAt(doc, id));
+    }
   });
 });

@@ -15,7 +15,12 @@
 import { t } from "@lingui/core/macro";
 import * as THREE from "three";
 
-import { childrenOf, type LegoProject, pieceById } from "./model";
+import {
+  childrenOf,
+  type LegoPiece,
+  type LegoProject,
+  pieceById,
+} from "./model";
 import type { LegoPartInfo } from "./pack";
 import type { Vec3 } from "./snapping";
 
@@ -92,6 +97,10 @@ export function pivotChoices(part: Pick<LegoPartInfo, "bbox">): PivotChoice[] {
   ];
 }
 
+function samePoint(a: Vec3, b: Vec3): boolean {
+  return a.every((value, axis) => Math.abs(value - b[axis]) < 1e-4);
+}
+
 /** Which choice a piece's pivot currently sits on, if any. */
 export function currentPivot(
   part: Pick<LegoPartInfo, "bbox">,
@@ -99,9 +108,48 @@ export function currentPivot(
 ): string | null {
   const at = pivot ?? [0, 0, 0];
   const match = pivotChoices(part).find((choice) =>
-    choice.position.every((value, axis) => Math.abs(value - at[axis]) < 1e-4),
+    samePoint(choice.position, at),
   );
   return match?.id ?? null;
+}
+
+/**
+ * What the "Turns about" menu offers for a piece, and which entry it shows.
+ *
+ * A piece of an imported mesh arrived turning about its own origin, so it can
+ * always go back there. A point that is none of the entries shows as Custom,
+ * which is listed only then, because picking it would do nothing.
+ */
+export function pivotMenu(
+  part: Pick<LegoPartInfo, "bbox">,
+  piece: Pick<LegoPiece, "pivot" | "meshId">,
+): { value: string; choices: PivotChoice[] } {
+  const choices = pivotChoices(part);
+  let value = currentPivot(part, piece.pivot);
+
+  if (piece.meshId && currentPivot(part, undefined) === null) {
+    choices.push({
+      id: "imported",
+      get label() {
+        return t`As imported`;
+      },
+      position: [0, 0, 0],
+    });
+    if (samePoint(piece.pivot ?? [0, 0, 0], [0, 0, 0])) value = "imported";
+  }
+
+  if (value === null) {
+    value = "custom";
+    choices.push({
+      id: value,
+      get label() {
+        return t`Custom`;
+      },
+      position: piece.pivot ?? [0, 0, 0],
+    });
+  }
+
+  return { value, choices };
 }
 
 /**
