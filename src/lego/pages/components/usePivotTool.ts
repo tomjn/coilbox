@@ -1,13 +1,13 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect } from "react";
 import * as THREE from "three";
 
 import type { LegoProject } from "../../model";
-import { isShortcut } from "../../shortcuts";
-import { isTyping } from "../../useEditShortcuts";
 import { attachGizmo } from "./gizmoCommit";
 import type { SceneState } from "./sceneState";
+import { type OtherClicks, useClickTool } from "./useClickTool";
 
-function reattach(state: SceneState) {
+/** Put the handles back on whatever has them now. */
+export function reattach(state: SceneState) {
   attachGizmo(
     state,
     state.projectRef.current,
@@ -32,39 +32,15 @@ export function usePivotTool(
     pieceId,
     project,
     onStop,
-    measuring,
-    stopMeasuring,
-    pickingGuide,
-    stopPickingGuide,
+    ...others
   }: {
     /** The piece the tool is on, or null while it is off. */
     pieceId: string | null;
     project: LegoProject;
     onStop: () => void;
-    measuring: boolean;
-    stopMeasuring: () => void;
-    pickingGuide: boolean;
-    stopPickingGuide: () => void;
-  },
+  } & OtherClicks,
 ) {
-  const stopRef = useRef(onStop);
-  stopRef.current = onStop;
-
-  // Measuring and picking a guide take the click too, so the last one chosen
-  // wins: the tool coming on leaves them, and either of them coming on ends it.
-  const other = measuring || pickingGuide;
-  const otherWas = useRef(other);
-  useEffect(() => {
-    const came = other && !otherWas.current;
-    otherWas.current = other;
-    if (came && pieceId) stopRef.current();
-  }, [other, pieceId]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only the tool coming on leaves the others
-  useEffect(() => {
-    if (!pieceId) return;
-    stopMeasuring();
-    stopPickingGuide();
-  }, [pieceId]);
+  useClickTool(sceneRef, pieceId, onStop, "pivot-stop", others);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scene is only here to rerun the effect on a rebuilt scene
   useEffect(() => {
@@ -100,20 +76,4 @@ export function usePivotTool(
     }
     reattach(state);
   }, [sceneRef, scene, pieceId, project]);
-
-  useEffect(() => {
-    if (!pieceId) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!isShortcut("pivot-stop", event)) return;
-      // A field puts its text back, and an open menu has used the key already.
-      if (isTyping(event.target) || event.defaultPrevented) return;
-      // Taking the handles off mid drag would lose their `mouseUp`, and leave
-      // orbiting switched off.
-      if (sceneRef.current?.dragging) return;
-      event.preventDefault();
-      stopRef.current();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sceneRef, pieceId]);
 }

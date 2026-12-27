@@ -41,6 +41,7 @@ import { onGround } from "../../standIn";
 import type { CollisionFaceDrag } from "./collisionHandles";
 import type { DrawLayer, DrawMode } from "./drawMode";
 import type { EffectsLayer } from "./effectsLayer";
+import type { HoverStore } from "./hoverStore";
 import type { MeasureScene } from "./measureLayer";
 import type { PackFaceDrag } from "./packHandles";
 import type { Placing } from "./placeByFace";
@@ -270,6 +271,14 @@ export interface SceneState {
   onPivotChangeRef: {
     current: ((pieceId: string, pivot: Vec3) => void) | undefined;
   };
+  /** The split tool while it is on (#7280): the piece, the group each triangle
+   *  of its mesh is in, and what a click and the pointer do. */
+  splitTool: {
+    pieceId: string;
+    groupOf: Uint32Array;
+    hover: HoverStore;
+    onToggle: (group: number) => void;
+  } | null;
   /** Each weapon's range and arc while their toggle is on, in `overlay`.
    *  Rebuilt whenever a weapon or a piece changes. */
   weaponReach: THREE.Group | null;

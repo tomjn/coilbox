@@ -8304,6 +8304,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr "{triangleCount} 個の三角形、{vertexCount} 個の頂点。"
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 #, fuzzy
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr "{triangles, plural, other {# 個の三角形}}"
@@ -18793,6 +18794,10 @@ msgstr "面をクリックして複合パーツを配置します。{faceKey} �
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr "面をクリックしてパーツを配置します。{faceKey} で次の面、{twistKey} でひねり、Escape で終了"
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Click on each piece"
@@ -22021,6 +22026,10 @@ msgstr "マップのメタルスポットと噴出孔を保存できませんで
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr "マップのメタルスポット、噴出孔、マップオブジェクトを保存できませんでした。"
 
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr ""
+
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
@@ -23605,6 +23614,7 @@ msgstr "エンジンからの非同期の警告"
 msgid "Detach"
 msgstr "切り離す"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -29444,6 +29454,10 @@ msgstr "グループ"
 msgid "Group"
 msgstr "グループ"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
+msgstr ""
+
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
 msgid "Group {position}"
@@ -33655,6 +33669,10 @@ msgid "Leave the measure tool ({measureKey})"
 msgstr "計測ツールを終了（{measureKey}）"
 
 #: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr ""
+
+#: src/lego/shortcuts.ts
 msgid "Leave the turning point tool"
 msgstr ""
 
@@ -35052,6 +35070,10 @@ msgstr "{rowLabel} をゲームに合わせる"
 #, fuzzy
 msgid "Make a map feature from a model file."
 msgstr "モデルファイルからマップオブジェクトを作成します。"
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr ""
 
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
@@ -54218,6 +54240,11 @@ msgstr "範囲ダメージの減衰形状"
 msgid "Split new players"
 msgstr "新規プレイヤーを分散"
 
+#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
+msgstr ""
+
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -62185,6 +62212,10 @@ msgstr "このピースはどのゲームのものか記載されていません
 #, fuzzy
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr "この部分の地面には穴があります。タイルではそこが埋まります。"
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr ""
 
 #: src/lego/unitGame.ts
 #, fuzzy

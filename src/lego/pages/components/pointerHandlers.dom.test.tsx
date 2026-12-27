@@ -16,6 +16,11 @@ import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 
 import type { MeasureEnd } from "../../measure";
+import { type MeshGroups, meshGroups } from "../../meshGroups";
+import type { LegoPiece } from "../../model";
+import { getFixedPieceGeometry } from "../../rawGeometry";
+import { boxesMesh, geometryOf, meshPiece } from "../../splitFixtures";
+import { createHoverStore } from "./hoverStore";
 import { newMeasureScene } from "./measureLayer";
 import { attachPointerHandlers } from "./pointerHandlers";
 import type { SceneState } from "./sceneState";
@@ -358,6 +363,94 @@ describe("a hidden piece in front of a visible one (#6753)", () => {
       const { changed, selected } = click(toolOn, held);
       expect(selected).toHaveBeenCalledWith("slab", "shiftKey" in held);
       expect(changed).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("with the split tool on (#7280)", () => {
+    // A box on its own, and two that touch at a corner. The camera looks down at
+    // the gap.
+    const raw = geometryOf([
+      boxesMesh("m", [
+        { at: [-3, 0, 0], half: 1 },
+        { at: [6, 0, 0], half: 2 },
+        { at: [10, 4, 4], half: 2 },
+      ]),
+    ]);
+
+    function splitting(over: Partial<LegoPiece> = {}) {
+      const canvas = document.createElement("canvas");
+      const scene = stacked(canvas, true);
+      const geometry = getFixedPieceGeometry(
+        raw,
+        meshPiece(raw, "slab", "m", over),
+      );
+      const mesh = scene.root.children.find(
+        (child) => child.userData.pieceId === "slab",
+      ) as THREE.Mesh;
+      mesh.geometry = geometry as THREE.BufferGeometry;
+      const onToggle = vi.fn();
+      const hover = createHoverStore();
+      // What a move of the pointer reads and draws besides the groups.
+      Object.assign(scene, {
+        editPieceId: null,
+        hoveredId: null,
+        selectedIdsRef: { current: ["slab"] },
+        groups: new Map(),
+        hoverOutline: new THREE.Object3D(),
+        hoverOverlay: new THREE.Mesh(),
+        hoverMark: new THREE.Object3D(),
+        onHoverRef: { current: undefined },
+        render: () => {},
+      });
+      scene.splitTool = {
+        pieceId: "slab",
+        groupOf: (meshGroups(raw, "m") as MeshGroups).groupOf,
+        hover,
+        onToggle,
+      };
+      return { canvas, scene, onToggle, hover };
+    }
+
+    /** Where a point of the world is on the canvas. */
+    function over(scene: SceneState, x: number) {
+      const at = new THREE.Vector3(x, 4, 0).project(scene.camera);
+      return { clientX: (at.x + 1) * 50, clientY: (1 - at.y) * 50 };
+    }
+
+    it.each([
+      ["the small box, which is second in the list", -3, 1, {}],
+      ["the large group", 6, 0, {}],
+      ["one with normals worked out again", 6, 0, { normalsAngle: 10 }],
+    ])("picks the group of %s", (_, x, group, change) => {
+      const { canvas, scene, onToggle } = splitting(change);
+      const dispose = attachPointerHandlers(scene);
+      const at = { ...over(scene, x), button: 0, pointerId: 1 };
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+      canvas.dispatchEvent(new PointerEvent("pointerup", at));
+      dispose();
+      expect(onToggle.mock.calls).toEqual([[group]]);
+      expect(scene.onSelectRef.current).not.toHaveBeenCalled();
+    });
+
+    it("does nothing on a click that misses the model", () => {
+      const { canvas, scene, onToggle } = splitting();
+      const dispose = attachPointerHandlers(scene);
+      const at = { ...over(scene, 40), button: 0, pointerId: 1 };
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+      canvas.dispatchEvent(new PointerEvent("pointerup", at));
+      dispose();
+      expect(onToggle).not.toHaveBeenCalled();
+      expect(scene.onSelectRef.current).not.toHaveBeenCalled();
+    });
+
+    it("says which group is under the pointer", async () => {
+      const { canvas, scene, hover } = splitting();
+      const dispose = attachPointerHandlers(scene);
+      canvas.dispatchEvent(new PointerEvent("pointermove", over(scene, -3)));
+      await vi.waitFor(() => expect(hover.get()).toBe("1"));
+      canvas.dispatchEvent(new PointerEvent("pointerleave"));
+      expect(hover.get()).toBeNull();
+      dispose();
     });
   });
 });

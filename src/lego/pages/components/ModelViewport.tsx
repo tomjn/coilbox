@@ -253,6 +253,7 @@ import { usePoseMode } from "./usePoseMode";
 import { useProportionHandles } from "./useProportionHandles";
 import { useScriptFrameStepping } from "./useScriptFrameStepping";
 import { useSkeleton } from "./useSkeleton";
+import { type SplitTool, useSplitTool } from "./useSplitTool";
 import { useStandInHold } from "./useStandInHold";
 import { useWeaponReach } from "./useWeaponReach";
 import { ViewKey } from "./ViewKey";
@@ -699,6 +700,8 @@ interface Props {
     onChange: (pieceId: string, pivot: [number, number, number]) => void;
     onStop: () => void;
   };
+  /** The split tool (#7280), or null while it is off. */
+  splitTool?: SplitTool | null;
   /** The skeleton's proportions, while their panel is open (issue #3253).
    *  Absent leaves the handles off. */
   proportions?: {
@@ -753,6 +756,7 @@ export function ModelViewport({
   posing,
   aimPoint,
   pivotTool,
+  splitTool = null,
   proportions,
   guides,
   packResize,
@@ -1527,6 +1531,7 @@ export function ModelViewport({
         pivotMark,
         pivotFrom: null,
         onPivotChangeRef,
+        splitTool: null,
         weaponReach: null,
         jointLimits: null,
         balance: null,
@@ -1981,15 +1986,26 @@ export function ModelViewport({
     posingOn,
     pivotPieceId !== null,
   );
-  usePivotTool(sceneRef, reduceMotion, {
-    pieceId: pivotPieceId,
-    project,
-    onStop: () => pivotTool?.onStop(),
+  const otherClicks = {
     measuring: measure.active,
     stopMeasuring: () => measure.setActive(false),
     pickingGuide: pickingGuide !== null,
     stopPickingGuide: () => setPickingGuide(null),
+  };
+  usePivotTool(sceneRef, reduceMotion, {
+    pieceId: pivotPieceId,
+    project,
+    onStop: () => pivotTool?.onStop(),
+    ...otherClicks,
   });
+  useSplitTool(
+    sceneRef,
+    reduceMotion,
+    splitTool,
+    project,
+    selectedIds,
+    otherClicks,
+  );
   usePoseMode(
     sceneRef,
     posingOn,
@@ -2182,6 +2198,7 @@ export function ModelViewport({
     if (pivotPieceId !== null) {
       return t`Drag the point, or click the piece to put it on a vertex. Escape to stop`;
     }
+    if (splitTool) return t`Click a group to pick it. Escape to stop`;
     if (placingAnchor) return placeConnectorHint();
     if (placingPart) {
       const faceKey = shortcutLabel("place-face");
@@ -2223,7 +2240,7 @@ export function ModelViewport({
           sit over (#5414): that view is drawn in what the bands leave. */}
       <div
         ref={containerRef}
-        className={`absolute inset-0 ${placingAnchor || placingPart || pickingGuide || measure.active || pivotPieceId !== null ? "cursor-crosshair" : ""}`}
+        className={`absolute inset-0 ${placingAnchor || placingPart || pickingGuide || measure.active || pivotPieceId !== null || splitTool ? "cursor-crosshair" : ""}`}
         style={
           crowded && !fourViews
             ? { top: bands.top, bottom: bands.bottom, left: bands.left }

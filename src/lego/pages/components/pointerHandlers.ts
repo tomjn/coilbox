@@ -44,6 +44,33 @@ import { activeViewBounds, aimFromPointer } from "./viewLayout";
  *  and still be a click. */
 const CLICK_TRAVEL = 4;
 
+/** The first of a piece's hits that is on a triangle: a line has no corners.
+ *  Undefined when `front`, the first piece hit, is another piece. */
+function triangleHit(
+  state: SceneState,
+  raycaster: THREE.Raycaster,
+  front: THREE.Intersection | undefined,
+  pieceId: string,
+): THREE.Intersection | undefined {
+  if (pieceIdOf(front?.object ?? null) !== pieceId) return undefined;
+  return raycaster
+    .intersectObject(state.root, true)
+    .find((other) => other.face && pieceIdOf(other.object) === pieceId);
+}
+
+/** With the split tool on, the group of its piece under the pointer, or null
+ *  for none. */
+function groupUnderPointer(
+  state: SceneState,
+  raycaster: THREE.Raycaster,
+  front: THREE.Intersection | undefined,
+): number | null {
+  const tool = state.splitTool;
+  if (!tool) return null;
+  const hit = triangleHit(state, raycaster, front, tool.pieceId);
+  return tool.groupOf[hit?.faceIndex ?? -1] ?? null;
+}
+
 /**
  * With the turning point tool on, put the point on the vertex nearest to a
  * click on its piece. False for a click anywhere else, which selects as usual.
@@ -55,10 +82,7 @@ function putPivotOnVertex(
 ): boolean {
   const pieceId = state.editPivotId;
   if (!pieceId || pieceIdOf(front?.object ?? null) !== pieceId) return false;
-  // The first of the piece's hits that is on a triangle: a line has no corners.
-  const hit = raycaster
-    .intersectObject(state.root, true)
-    .find((other) => other.face && pieceIdOf(other.object) === pieceId);
+  const hit = triangleHit(state, raycaster, front, pieceId);
   if (hit?.face) {
     const mesh = hit.object as THREE.Mesh;
     const point = mesh.worldToLocal(hit.point.clone());
@@ -252,6 +276,14 @@ export function attachPointerHandlers(state: SceneState): () => void {
       pickGuide(hit ? ([hit.point.x, hit.point.y, hit.point.z] as Vec3) : null);
       return;
     }
+    // Held keys do not matter, since every click adds a group or takes it out.
+    const group = groupUnderPointer(state, raycaster, hit);
+    if (group !== null) {
+      state.splitTool?.onToggle(group);
+      return;
+    }
+    // Clearing the selection would end the tool and lose every group picked.
+    if (state.splitTool && pieceIdOf(hit?.object ?? null) === null) return;
     const additive = event.shiftKey || event.metaKey || event.ctrlKey;
     if (!additive && putPivotOnVertex(state, raycaster, hit)) return;
     if (state.placingAnchorRef.current) {
@@ -312,6 +344,8 @@ export function attachPointerHandlers(state: SceneState): () => void {
       return;
     }
     const under = firstPieceHit(state, raycaster);
+    const group = groupUnderPointer(state, raycaster, under);
+    state.splitTool?.hover.set(group === null ? null : String(group));
     setHoveredAndNotify(state, pieceIdOf(under?.object ?? null));
   };
   const onPointerMove = (event: PointerEvent) => {
@@ -326,6 +360,7 @@ export function attachPointerHandlers(state: SceneState): () => void {
   const onPointerLeave = () => {
     hoverAt = null;
     if (state.measure.active) state.measure.onHover?.(null);
+    state.splitTool?.hover.set(null);
     if (!state.dragging) setHoveredAndNotify(state, null);
   };
   renderer.domElement.addEventListener("pointermove", onPointerMove);

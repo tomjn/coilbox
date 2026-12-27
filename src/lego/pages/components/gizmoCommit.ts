@@ -106,6 +106,14 @@ function attachToSelection(
     return;
   }
 
+  // The clicks are for the piece's groups, and the handles would sit over them.
+  if (state.splitTool) {
+    state.groupIds = [];
+    state.groupChanges = new Map();
+    state.gizmo.detach();
+    return;
+  }
+
   const roots = transformRoots(project, selectedIds).filter(
     (id) => !isEffectivelyHidden(project, id) && state.groups.has(id),
   );
