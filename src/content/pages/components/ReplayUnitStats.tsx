@@ -155,7 +155,7 @@ export function ReplayUnitStats({ info }: { info: DemoInfo }) {
     const headings: { column: UnitStatColumn; label: string }[] = [
       { column: "name", label: t`Unit` },
       { column: "built", label: t`Built` },
-      { column: "lost", label: t`Lost` },
+      { column: "lost", label: t({ message: "Lost", context: "units lost" }) },
       { column: "kills", label: t`Kills` },
       { column: "killedMetal", label: t`Value killed` },
       { column: "lostMetal", label: t`Value lost` },

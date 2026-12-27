@@ -51,4 +51,6 @@ export function tileName(set: string, name: string): string {
 
 /** The same for the name of a set, which is its id where it has none. */
 export const setName = (id: string, name = id): string =>
-  id === SET_ID && name === SET_NAME ? i18n._(msg`Temperate`) : name;
+  id === SET_ID && name === SET_NAME
+    ? i18n._(msg({ message: "Temperate", context: "tile set" }))
+    : name;

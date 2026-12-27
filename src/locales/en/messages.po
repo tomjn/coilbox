@@ -712,11 +712,9 @@ msgstr "{0, plural, one {# game · outcome unknown} other {# games · outcome un
 msgid "{0, plural, one {# game indexed} other {# games indexed}}"
 msgstr "{0, plural, one {# game indexed} other {# games indexed}}"
 
-#. placeholder {0}: counts.games
 #. placeholder {0}: p.games
 #. placeholder {0}: record.games
 #: src/content/pages/components/AiRecordSection.tsx
-#: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr "{0, plural, one {# game} other {# games}}"
@@ -2232,6 +2230,11 @@ msgstr "{count, plural, one {# dialogue clip could not be read, so it is not in 
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
 msgstr "{count, plural, one {# feature would be added.} other {# features would be added.}}"
 
+#: src/content/pages/components/FolderRow.tsx
+msgctxt "installed games"
+msgid "{count, plural, one {# game} other {# games}}"
+msgstr "{count, plural, one {# game} other {# games}}"
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "{count, plural, one {# line} other {# lines}}"
 msgstr "{count, plural, one {# line} other {# lines}}"
@@ -3251,7 +3254,11 @@ msgid "{gameNameShown} has no {stored} class, so the engine drops this unit at l
 msgstr "{gameNameShown} has no {stored} class, so the engine drops this unit at load. Pick another."
 
 #: src/career/pages/CareerPage.tsx
+msgid "{games, plural, one {# game} other {# games}}"
+msgstr "{games, plural, one {# game} other {# games}}"
+
 #: src/profile/health.ts
+msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# game} other {# games}}"
 
@@ -28162,7 +28169,11 @@ msgid "lost"
 msgstr "lost"
 
 #: src/content/pages/components/ReplayRoster.tsx
+msgid "Lost"
+msgstr "Lost"
+
 #: src/content/pages/components/ReplayUnitStats.tsx
+msgctxt "units lost"
 msgid "Lost"
 msgstr "Lost"
 
@@ -36292,7 +36303,11 @@ msgid "Playback speed"
 msgstr "Playback speed"
 
 #: src/content/pages/components/MapRecords.tsx
+msgid "Played"
+msgstr "Played"
+
 #: src/content/pages/ReplayDetailPage.tsx
+msgctxt "date of a match"
 msgid "Played"
 msgstr "Played"
 
@@ -45275,7 +45290,11 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "Tells one of the mission's units to build something, at a point or into a factory queue."
 
 #: src/conquest/planets.ts
+msgid "Temperate"
+msgstr "Temperate"
+
 #: src/mapconv/ownTiles/names.ts
+msgctxt "tile set"
 msgid "Temperate"
 msgstr "Temperate"
 
@@ -54902,9 +54921,13 @@ msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Without {names}: {baseX}x{baseZ}."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
-#: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
+msgid "Won"
+msgstr "Won"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgctxt "games won"
 msgid "Won"
 msgstr "Won"
 

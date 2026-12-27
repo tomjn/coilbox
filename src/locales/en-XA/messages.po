@@ -712,11 +712,9 @@ msgstr ""
 msgid "{0, plural, one {# game indexed} other {# games indexed}}"
 msgstr ""
 
-#. placeholder {0}: counts.games
 #. placeholder {0}: p.games
 #. placeholder {0}: record.games
 #: src/content/pages/components/AiRecordSection.tsx
-#: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/components/PlayerPicker.tsx
 msgid "{0, plural, one {# game} other {# games}}"
 msgstr ""
@@ -2232,6 +2230,11 @@ msgstr ""
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
 msgstr ""
 
+#: src/content/pages/components/FolderRow.tsx
+msgctxt "installed games"
+msgid "{count, plural, one {# game} other {# games}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "{count, plural, one {# line} other {# lines}}"
 msgstr ""
@@ -3250,7 +3253,11 @@ msgid "{gameNameShown} has no {stored} class, so the engine drops this unit at l
 msgstr ""
 
 #: src/career/pages/CareerPage.tsx
+msgid "{games, plural, one {# game} other {# games}}"
+msgstr ""
+
 #: src/profile/health.ts
+msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
 msgstr ""
 
@@ -28161,7 +28168,11 @@ msgid "lost"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
+msgid "Lost"
+msgstr ""
+
 #: src/content/pages/components/ReplayUnitStats.tsx
+msgctxt "units lost"
 msgid "Lost"
 msgstr ""
 
@@ -36291,7 +36302,11 @@ msgid "Playback speed"
 msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
+msgid "Played"
+msgstr ""
+
 #: src/content/pages/ReplayDetailPage.tsx
+msgctxt "date of a match"
 msgid "Played"
 msgstr ""
 
@@ -45274,7 +45289,11 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr ""
 
 #: src/conquest/planets.ts
+msgid "Temperate"
+msgstr ""
+
 #: src/mapconv/ownTiles/names.ts
+msgctxt "tile set"
 msgid "Temperate"
 msgstr ""
 
@@ -54901,9 +54920,13 @@ msgid "Without {names}: {baseX}x{baseZ}."
 msgstr ""
 
 #: src/campaign/pages/components/ScenarioWall.tsx
-#: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
+msgid "Won"
+msgstr ""
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgctxt "games won"
 msgid "Won"
 msgstr ""
 

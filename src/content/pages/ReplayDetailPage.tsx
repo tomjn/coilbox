@@ -306,7 +306,12 @@ export default function ReplayDetailPage() {
           ? ([[t`Remixed from`, info.sourceGametype]] as [string, string][])
           : []),
         ...(playedMs
-          ? ([[t`Played`, playedAt(playedMs, true)]] as [string, string][])
+          ? ([
+              [
+                t({ message: "Played", context: "date of a match" }),
+                playedAt(playedMs, true),
+              ],
+            ] as [string, string][])
           : []),
         [t`File size`, replay ? formatBytes(replay.sizeBytes) : "—"],
       ]

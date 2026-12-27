@@ -871,11 +871,9 @@ msgstr "{0, plural, one {# partita · esito sconosciuto} other {# partite · esi
 msgid "{0, plural, one {# game indexed} other {# games indexed}}"
 msgstr "{0, plural, one {# partita indicizzata} other {# partite indicizzate}}"
 
-#. placeholder {0}: counts.games
 #. placeholder {0}: p.games
 #. placeholder {0}: record.games
 #: src/content/pages/components/AiRecordSection.tsx
-#: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
@@ -2718,6 +2716,11 @@ msgstr "{count, plural, one {# clip di dialogo non è stata letta, quindi non è
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
 msgstr "{count, plural, one {Verrebbe aggiunto # oggetto.} other {Verrebbero aggiunti # oggetti.}}"
 
+#: src/content/pages/components/FolderRow.tsx
+msgctxt "installed games"
+msgid "{count, plural, one {# game} other {# games}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "{count, plural, one {# line} other {# lines}}"
@@ -3986,10 +3989,14 @@ msgid "{gameNameShown} has no {stored} class, so the engine drops this unit at l
 msgstr "{gameNameShown} non ha una classe {stored}, quindi il motore scarta questa unità al caricamento. Scegline un’altra."
 
 #: src/career/pages/CareerPage.tsx
-#: src/profile/health.ts
 #, fuzzy
 msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# partita} other {# partite}}"
+
+#: src/profile/health.ts
+msgctxt "installed games"
+msgid "{games, plural, one {# game} other {# games}}"
+msgstr ""
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -34763,10 +34770,14 @@ msgid "lost"
 msgstr "perse"
 
 #: src/content/pages/components/ReplayRoster.tsx
-#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Lost"
 msgstr "Sconfitta"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgctxt "units lost"
+msgid "Lost"
+msgstr ""
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -44798,10 +44809,14 @@ msgid "Playback speed"
 msgstr "Velocità di riproduzione"
 
 #: src/content/pages/components/MapRecords.tsx
-#: src/content/pages/ReplayDetailPage.tsx
 #, fuzzy
 msgid "Played"
 msgstr "Giocate"
+
+#: src/content/pages/ReplayDetailPage.tsx
+msgctxt "date of a match"
+msgid "Played"
+msgstr ""
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -55867,10 +55882,14 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "Ordina a una delle unità della missione di costruire qualcosa, in un punto o nella coda di una fabbrica."
 
 #: src/conquest/planets.ts
-#: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Temperate"
 msgstr "Temperato"
+
+#: src/mapconv/ownTiles/names.ts
+msgctxt "tile set"
+msgid "Temperate"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -67804,12 +67823,16 @@ msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Senza {names}: {baseX}x{baseZ}."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
-#: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "Won"
 msgstr "Vinte"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgctxt "games won"
+msgid "Won"
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy

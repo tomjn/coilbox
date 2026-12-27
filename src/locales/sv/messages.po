@@ -850,11 +850,9 @@ msgstr "{0, plural, one {# match · okänt utfall} other {# matcher · okänt ut
 msgid "{0, plural, one {# game indexed} other {# games indexed}}"
 msgstr "{0, plural, one {# match indexerad} other {# matcher indexerade}}"
 
-#. placeholder {0}: counts.games
 #. placeholder {0}: p.games
 #. placeholder {0}: record.games
 #: src/content/pages/components/AiRecordSection.tsx
-#: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
@@ -2634,6 +2632,11 @@ msgstr "{count, plural, one {# replikklipp kunde inte läsas, så det finns inte
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
 msgstr ""
 
+#: src/content/pages/components/FolderRow.tsx
+msgctxt "installed games"
+msgid "{count, plural, one {# game} other {# games}}"
+msgstr ""
+
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
 msgid "{count, plural, one {# line} other {# lines}}"
@@ -3867,10 +3870,14 @@ msgid "{gameNameShown} has no {stored} class, so the engine drops this unit at l
 msgstr "{gameNameShown} har ingen {stored}-klass, så motorn tar bort den här enheten vid laddning. Välj en annan."
 
 #: src/career/pages/CareerPage.tsx
-#: src/profile/health.ts
 #, fuzzy
 msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# match} other {# matcher}}"
+
+#: src/profile/health.ts
+msgctxt "installed games"
+msgid "{games, plural, one {# game} other {# games}}"
+msgstr ""
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -33733,10 +33740,14 @@ msgid "lost"
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
-#: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Lost"
 msgstr "Förlorade"
+
+#: src/content/pages/components/ReplayUnitStats.tsx
+msgctxt "units lost"
+msgid "Lost"
+msgstr ""
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -43473,10 +43484,14 @@ msgid "Playback speed"
 msgstr "Uppspelningshastighet"
 
 #: src/content/pages/components/MapRecords.tsx
-#: src/content/pages/ReplayDetailPage.tsx
 #, fuzzy
 msgid "Played"
 msgstr "Spelade"
+
+#: src/content/pages/ReplayDetailPage.tsx
+msgctxt "date of a match"
+msgid "Played"
+msgstr ""
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -54220,10 +54235,14 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "Ber en av uppdragets enheter att bygga något, på en punkt eller i en fabrikskö."
 
 #: src/conquest/planets.ts
-#: src/mapconv/ownTiles/names.ts
 #, fuzzy
 msgid "Temperate"
 msgstr "Tempererad"
+
+#: src/mapconv/ownTiles/names.ts
+msgctxt "tile set"
+msgid "Temperate"
+msgstr ""
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -65672,12 +65691,16 @@ msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Utan {names}: {baseX}x{baseZ}."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
-#: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "Won"
 msgstr "Vunna"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+msgctxt "games won"
+msgid "Won"
+msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
