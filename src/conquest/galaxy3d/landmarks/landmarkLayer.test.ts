@@ -2,14 +2,25 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import type { GalaxyDoc } from "../../model";
 import { NEUTRAL } from "../../model";
+import type { PlanetId } from "../../planets";
 import { radiiOf } from "../globe/radiusProbe";
-import { createTerrainSurface, type HeightGrid } from "../terrain";
+import {
+  createTerrainSurface,
+  type HeightGrid,
+  type TerrainSurface,
+} from "../terrain";
 import type { RunLandmark } from "./kinds";
 import {
   buildLandmarkLayer,
   landmarkNodes,
-  terrainColourReader,
+  placeLandmarks,
 } from "./landmarkLayer";
+import type { LandmarkGlobe } from "./material";
+import {
+  buildLandmarkModels,
+  landmarkModelInput,
+  terrainColourReader,
+} from "./models";
 
 const SIDE = 101;
 const surfaceAt = (level: number) => {
@@ -45,21 +56,29 @@ const galaxy: Pick<GalaxyDoc, "nodes" | "links"> = {
   ],
 };
 
+/** Place, make and stand the map's landmarks, as the view does. */
+const stand = (
+  scene: THREE.Scene,
+  disposables: { dispose(): void }[],
+  surface: TerrainSurface,
+  identities?: ReadonlyMap<string, { landmark?: RunLandmark }>,
+  planet?: PlanetId,
+  globe?: LandmarkGlobe,
+) => {
+  const sites = placeLandmarks(surface, galaxy, identities, planet);
+  const models = buildLandmarkModels(
+    landmarkModelInput(surface, galaxy, identities, planet, undefined, sites),
+  );
+  return buildLandmarkLayer(scene, disposables, surface, sites, models, globe);
+};
+
 const build = (
   level = 0.5,
   identities?: ReadonlyMap<string, { landmark?: RunLandmark }>,
 ) => {
   const scene = new THREE.Scene();
   const disposables: { dispose(): void }[] = [];
-  const layer = buildLandmarkLayer(
-    scene,
-    disposables,
-    surfaceAt(level),
-    galaxy,
-    identities,
-    undefined,
-    undefined,
-  );
+  const layer = stand(scene, disposables, surfaceAt(level), identities);
   return { scene, disposables, layer };
 };
 
@@ -110,17 +129,7 @@ describe("buildLandmarkLayer", () => {
       eye: { value: new THREE.Vector3() },
     };
     const scene = new THREE.Scene();
-    buildLandmarkLayer(
-      scene,
-      [],
-      surfaceAt(0.5),
-      galaxy,
-      identities,
-      undefined,
-      undefined,
-      undefined,
-      globe,
-    );
+    stand(scene, [], surfaceAt(0.5), identities, undefined, globe);
     for (const r of radiiOf(scene)) expect(r).toBe(100);
     scene.traverse((o) => {
       if (o instanceof THREE.Mesh) expect(o.frustumCulled).toBe(false);
@@ -171,27 +180,23 @@ describe("buildLandmarkLayer", () => {
   });
 
   it("raises no ruin on a moon, where the anomaly keeps its town", () => {
-    const layer = buildLandmarkLayer(
+    const layer = stand(
       new THREE.Scene(),
       [],
       surfaceAt(0.5),
-      galaxy,
       new Map([["field", { landmark: "ruin" as const }]]),
       "moon",
-      undefined,
     );
     expect([...layer.nodes]).toEqual([1]);
   });
 
   it("raises a standing anomaly on a moon, which a ruin is not", () => {
-    const layer = buildLandmarkLayer(
+    const layer = stand(
       new THREE.Scene(),
       [],
       surfaceAt(0.5),
-      galaxy,
       new Map([["field", { landmark: "monolith" as const }]]),
       "moon",
-      undefined,
     );
     expect([...layer.nodes].sort()).toEqual([1, 2]);
   });
@@ -200,6 +205,35 @@ describe("buildLandmarkLayer", () => {
     const { layer, scene } = build(0);
     expect(layer.nodes.size).toBe(0);
     expect(scene.children).toHaveLength(0);
+  });
+
+  it("leaves a location its town when its landmark could not be made", () => {
+    const surface = surfaceAt(0.5);
+    const sites = placeLandmarks(surface, galaxy, undefined, undefined);
+    expect([...sites.keys()]).toEqual([1]);
+    const scene = new THREE.Scene();
+    const layer = buildLandmarkLayer(scene, [], surface, sites, []);
+    expect(layer.nodes.size).toBe(0);
+    expect(scene.children).toHaveLength(0);
+  });
+
+  it("makes the same landmarks from data a worker was sent", () => {
+    const surface = surfaceAt(0.5);
+    const identities = new Map([["field", { landmark: "monolith" as const }]]);
+    const sites = placeLandmarks(surface, galaxy, identities, "ice");
+    const data = new Uint8ClampedArray(16 * 16 * 4).map((_, i) => i % 251);
+    const color = { data, width: 16, height: 16 };
+    const input = landmarkModelInput(
+      surface,
+      galaxy,
+      identities,
+      "ice",
+      color,
+      sites,
+    );
+    const here = buildLandmarkModels(input);
+    expect(here).toHaveLength(2);
+    expect(buildLandmarkModels(structuredClone(input))).toEqual(here);
   });
 
   it("hands every render target it makes to the disposables", () => {

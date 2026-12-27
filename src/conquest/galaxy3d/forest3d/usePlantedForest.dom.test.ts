@@ -19,7 +19,8 @@ vi.mock("../../landJobs", () => ({
   },
 }));
 
-const { forgetPlantedForest, sameData, usePlantedForest } = await import(
+const { sameData } = await import("../landWork");
+const { forgetPlantedForest, usePlantedForest } = await import(
   "./usePlantedForest"
 );
 
@@ -60,7 +61,7 @@ describe("usePlantedForest", () => {
     expect(first.pending).toBe(true);
     expect(hook.result.current).toEqual({
       pending: false,
-      planted: { trees: 1 },
+      result: { trees: 1 },
     });
   });
 
@@ -69,7 +70,7 @@ describe("usePlantedForest", () => {
     one.hook.unmount();
     const two = await mount(input(1));
     expect(two.first.pending).toBe(false);
-    expect(two.first.planted).toBe(one.hook.result.current.planted);
+    expect(two.first.result).toBe(one.hook.result.current.result);
     expect(h.plantings).toBe(1);
   });
 

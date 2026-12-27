@@ -13,65 +13,27 @@
 import * as THREE from "three";
 import type { GalaxyDoc } from "../../model";
 import type { PlanetId } from "../../planets";
-import { hashString } from "../../rng";
 import { bendObject, FLAT_RADIUS } from "../globe/bend";
 import { TERRAIN_SUN, type TerrainSurface } from "../terrain";
-import type { TerrainColorSource } from "../terrainMesh";
 import type { TownStyle } from "../townLayer";
 import { CAPITAL_NEIGHBOUR_SHARE, NEIGHBOUR_SHARE } from "../towns";
-import { ANOMALY_REACH, ANOMALY_SHADOW_REACH, buildAnomaly } from "./anomalies";
-import { buildDepot, DEPOT_REACH } from "./depot";
-import {
-  type AnomalyKind,
-  type LandmarkKind,
-  landmarkKinds,
-  type RunLandmark,
-} from "./kinds";
-import type { Rgb } from "./kit";
-import { buildLanding, LANDING_REACH } from "./landing";
+import { ANOMALY_REACH, ANOMALY_SHADOW_REACH } from "./anomalies";
+import { DEPOT_REACH } from "./depot";
+import { type LandmarkKind, landmarkKinds, type RunLandmark } from "./kinds";
+import { LANDING_REACH } from "./landing";
 import {
   glowMaterial,
   type LandmarkGlobe,
   landmarkMaterial,
   setLandmarkState,
 } from "./material";
-import {
-  anomalyPalette,
-  depotPalette,
-  landingPalette,
-  ruinPalette,
-  SPIRE_LIVERIES,
-  spirePalette,
-  strongholdPalette,
-} from "./palettes";
-import { buildRuin, RUIN_REACH } from "./ruin";
+import { type LandmarkModel, partGeometry } from "./models";
+import { ruinPalette } from "./palettes";
+import { RUIN_REACH } from "./ruin";
 import { createLandmarkShadow, groundDecal, RING_AT } from "./shadow";
 import { type LandmarkSite, pickSite } from "./site";
-import { buildSpire, SPIRE_REACH } from "./spire";
-import { buildStronghold, STRONGHOLD_REACH } from "./stronghold";
-
-/** The ground's own colour at a world position, or undefined where unknown. */
-export type TerrainColourReader = (
-  worldX: number,
-  worldZ: number,
-) => Rgb | undefined;
-
-/** Read the map picture's colour under a point, when it is held as raw pixels. */
-export function terrainColourReader(
-  color: Exclude<TerrainColorSource, string> | undefined,
-  surface: TerrainSurface,
-): TerrainColourReader | undefined {
-  if (!color || !("data" in color)) return undefined;
-  const { data, width, height } = color;
-  return (worldX, worldZ) => {
-    const [mx, my] = surface.worldToMap(worldX, worldZ);
-    const px = Math.floor((mx / surface.width) * width);
-    const py = Math.floor((my / surface.height) * height);
-    if (px < 0 || py < 0 || px >= width || py >= height) return undefined;
-    const at = (py * width + px) * 4;
-    return [data[at], data[at + 1], data[at + 2]];
-  };
-}
+import { SPIRE_REACH } from "./spire";
+import { STRONGHOLD_REACH } from "./stronghold";
 
 export interface LandmarkLayer {
   /** The locations, by index into the galaxy's nodes, that got a landmark. */
@@ -115,7 +77,7 @@ export function landmarkNodes(
   return out;
 }
 
-type LandmarkIdentities =
+export type LandmarkIdentities =
   | ReadonlyMap<
       string,
       { landmark?: RunLandmark; landmarkGroup?: boolean; end?: string }
@@ -181,23 +143,17 @@ export function placeLandmarks(
 }
 
 /**
- * Build every landmark on a terrain map into `scene`, on the sites
- * {@link placeLandmarks} picks.
+ * Stand every landmark on a terrain map in `scene`, on the sites
+ * {@link placeLandmarks} picks. `models` are their shapes, from
+ * `buildLandmarkModels`. A site with no model gets no landmark, and its
+ * location keeps its town.
  */
 export function buildLandmarkLayer(
   scene: THREE.Scene,
   disposables: { dispose(): void }[],
   surface: TerrainSurface,
-  galaxy: Pick<GalaxyDoc, "nodes" | "links">,
-  identities: LandmarkIdentities,
-  planet: PlanetId | undefined,
-  colour: TerrainColourReader | undefined,
-  sites: ReadonlyMap<number, LandmarkPlacement> = placeLandmarks(
-    surface,
-    galaxy,
-    identities,
-    planet,
-  ),
+  sites: ReadonlyMap<number, LandmarkPlacement>,
+  models: readonly LandmarkModel[],
   globe?: LandmarkGlobe,
 ): LandmarkLayer {
   const radius = globe?.radius ?? FLAT_RADIUS;
@@ -209,50 +165,12 @@ export function buildLandmarkLayer(
   const bakes: (() => void)[] = [];
   let renderer: THREE.WebGLRenderer | null = null;
 
-  for (const [i, { kind, reach, site }] of sites) {
-    const stronghold = kind === "stronghold";
-    const spire = kind === "spire";
-    const depot = kind === "depot";
-    const landing = kind === "landing";
-    const ruin = kind === "ruin" ? ruinPalette(planet) : undefined;
-    const node = galaxy.nodes[i];
-
-    const cos = Math.cos(site.facing);
-    const sin = Math.sin(site.facing);
-    const edge = colour
-      ? (lx: number, lz: number) =>
-          colour(
-            site.x + (lx * cos + lz * sin) * site.scale,
-            site.z + (-lx * sin + lz * cos) * site.scale,
-          )
-      : undefined;
-    const seed = hashString(node.id);
-    // Node ids repeat from one map to the next, so where the node lies picks
-    // the variation.
-    const placedSeed = hashString(`${node.id}:${node.pos[0]}:${node.pos[1]}`);
-    const { built } = stronghold
-      ? buildStronghold(site.ground, strongholdPalette(planet), seed, edge)
-      : spire
-        ? buildSpire(
-            site.ground,
-            spirePalette(planet),
-            SPIRE_LIVERIES[placedSeed % SPIRE_LIVERIES.length],
-            placedSeed,
-          )
-        : ruin
-          ? buildRuin(site.ground, ruin, seed, edge)
-          : depot
-            ? buildDepot(site.ground, depotPalette(planet), placedSeed)
-            : landing
-              ? buildLanding(site.ground, landingPalette(planet), placedSeed)
-              : buildAnomaly(
-                  kind as Exclude<AnomalyKind, "ruin">,
-                  site.ground,
-                  anomalyPalette(planet),
-                  placedSeed,
-                  edge,
-                  identities?.get(node.id)?.landmarkGroup,
-                );
+  for (const model of models) {
+    const i = model.node;
+    const placement = sites.get(i);
+    if (!placement) continue;
+    const { kind, reach, site } = placement;
+    const solid = partGeometry(model.solid);
 
     const group = new THREE.Group();
     group.position.set(site.x, site.y, site.z);
@@ -269,10 +187,13 @@ export function buildLandmarkLayer(
       materials.push(material);
       disposables.push(geometry, material);
     };
-    add(built.solid, landmarkMaterial({ globe }));
-    if (built.soft)
-      add(built.soft, landmarkMaterial({ transparent: true, globe }));
-    if (built.glow) add(built.glow, glowMaterial(radius));
+    add(solid, landmarkMaterial({ globe }));
+    if (model.soft)
+      add(
+        partGeometry(model.soft),
+        landmarkMaterial({ transparent: true, globe }),
+      );
+    if (model.glow) add(partGeometry(model.glow), glowMaterial(radius));
     bendObject(group, radius);
     scene.add(group);
     group.updateMatrixWorld(true);
@@ -285,9 +206,9 @@ export function buildLandmarkLayer(
       site,
       reach,
       null,
-      stronghold || ruin
+      kind === "stronghold" || kind === "ruin"
         ? reach
-        : spire
+        : kind === "spire"
           ? STRONGHOLD_REACH
           : ANOMALY_SHADOW_REACH,
       { radius },
@@ -299,8 +220,8 @@ export function buildLandmarkLayer(
       decal.mesh.material as THREE.Material,
     );
 
-    built.solid.computeBoundingBox();
-    const bounds = (built.solid.boundingBox as THREE.Box3)
+    solid.computeBoundingBox();
+    const bounds = (solid.boundingBox as THREE.Box3)
       .clone()
       .applyMatrix4(group.matrixWorld);
     const shadow = createLandmarkShadow(bounds, sun);
@@ -311,9 +232,7 @@ export function buildLandmarkLayer(
     bakes.push(() => {
       if (!renderer || shadow.baked) return;
       // The crag lies on the ground, as the terrain does, so it casts nothing.
-      shadow.bake(renderer, [
-        { geometry: built.solid, matrix: group.matrixWorld },
-      ]);
+      shadow.bake(renderer, [{ geometry: solid, matrix: group.matrixWorld }]);
       for (const m of materials)
         if (m.uniforms.uShadow) {
           m.uniforms.uShadow.value = shadow.target.depthTexture;
