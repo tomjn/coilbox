@@ -2,8 +2,8 @@
 //!
 //! In one `AddAllArchives` session: run the Lua parser once to read each unit's
 //! `buildpic` field (games that override the default), then read the texture from
-//! `unitpics/` in the primary archive (mirroring `archive::game_headers`), decode
-//! it (via `crate::texture`, which adds DDS), and PNG-encode a small icon.
+//! `unitpics/` in the primary archive (mirroring `archive::game_headers`), or in
+//! the first game below that has one (issue #7224), decode it (via `crate::texture`, which adds DDS), and PNG-encode a small icon.
 //! Disk-cached per (game-identity, unit), keyed on cheap file identity like the
 //! header cache.
 //!
@@ -13,8 +13,9 @@
 
 use crate::ffi::Unitsync;
 use crate::model::{BuildpicSkip, UnitBuildpicAsset, UnitBuildpicsOutput, UnitDisplay};
+use crate::unitmodel::{dependency_archives, ModelArchive};
 use coilbox_unitsync_worker::cached::{
-    icon_file_present, read_buildpic_record as read_cache, unit_stem,
+    icon_file_present, read_buildpic_record as read_cache, unit_stem, BuildpicRecord,
 };
 use coilbox_unitsync_worker::cachekey;
 use std::path::Path;
@@ -325,8 +326,10 @@ pub(crate) fn resolve(
     };
     let _ = us.drain_errors();
 
-    // Read textures from the primary archive (like game_headers): list once,
-    // case-insensitive match against each unit's candidate members.
+    // Read textures from the primary archive first: list once, case-insensitive
+    // match against each unit's candidate members. The games below are opened
+    // for the first unit it has no picture for.
+    let mut below: Option<Vec<ModelArchive>> = None;
     let opened = match crate::archive::resolve_open_path(us, game_archive)
         .as_deref()
         .and_then(|p| us.open_archive(p))
@@ -344,39 +347,17 @@ pub(crate) fn resolve(
                     .unwrap_or_default();
                 let mut name = uf.name;
                 let mut buildpic = uf.buildpic;
-                // Legacy TDF games (e.g. XTA) store units as `.fbi` text, which is
-                // not Lua — unitsync can't process them and the Lua pass finds
-                // nothing. Read name/buildpic straight from the unit's `.fbi`.
-                if name.is_empty() || buildpic.is_empty() {
-                    if let Some(actual) =
-                        find_member(&list, &format!("{}.fbi", unit.to_lowercase()))
-                    {
-                        if let Some((_, bytes)) =
-                            us.read_archive_member(handle, &actual, FBI_READ_CAP)
-                        {
-                            let (fnm, fbp) = parse_fbi_fields(&String::from_utf8_lossy(&bytes));
-                            if name.is_empty() {
-                                if let Some(x) = fnm {
-                                    name = x;
-                                }
-                            }
-                            if buildpic.is_empty() {
-                                if let Some(x) = fbp {
-                                    buildpic = x;
-                                }
-                            }
-                        }
+                fill_from_fbi(us, handle, &list, unit, &mut name, &mut buildpic);
+                let members = existing_members(&list, unit, &buildpic);
+                let mut picture = resolve_picture(us, handle, &members, asset_dir, &source_archive);
+                if members.is_empty() {
+                    let games = below.get_or_insert_with(|| dependency_archives(us, game_archive));
+                    if let Some(found) = picture_below(us, games, unit, &mut name, &mut buildpic) {
+                        // The hub's asset stays the game's own picture or none.
+                        picture.icon_png = found.icon_png;
+                        picture.icon_skipped = found.icon_skipped;
                     }
                 }
-                let members: Vec<String> = candidate_members(unit, &buildpic)
-                    .into_iter()
-                    .filter_map(|cand| {
-                        list.iter()
-                            .find(|(lower, _)| *lower == cand.to_lowercase())
-                            .map(|(_, real)| real.clone())
-                    })
-                    .collect();
-                let picture = resolve_picture(us, handle, &members, asset_dir, &source_archive);
                 let (icon_file, icon) = store_icon(cache, unit, picture.icon_png.as_deref());
                 let display = UnitDisplay {
                     name: Some(name).filter(|s| !s.is_empty()),
@@ -390,6 +371,9 @@ pub(crate) fn resolve(
                     write_cache(dir, base, unit, &display);
                 }
                 collect_display(&mut resolved, unit, display);
+            }
+            for archive in below.into_iter().flatten() {
+                archive.close(us);
             }
             us.close_archive(handle);
             true
@@ -418,6 +402,64 @@ struct Picture {
     icon_skipped: Option<BuildpicSkip>,
     asset: Option<UnitBuildpicAsset>,
     skipped: Option<BuildpicSkip>,
+}
+
+/// Take a unit's name and `buildpic` from its `.fbi`, where they are still empty.
+///
+/// Legacy TDF games (e.g. XTA) store units as `.fbi` text, which is not Lua, so
+/// unitsync can't process them and the Lua pass finds nothing.
+fn fill_from_fbi(
+    us: &Unitsync,
+    handle: i32,
+    list: &[(String, String)],
+    unit: &str,
+    name: &mut String,
+    buildpic: &mut String,
+) {
+    if !name.is_empty() && !buildpic.is_empty() {
+        return;
+    }
+    let Some(actual) = find_member(list, &format!("{}.fbi", unit.to_lowercase())) else {
+        return;
+    };
+    let Some((_, bytes)) = us.read_archive_member(handle, &actual, FBI_READ_CAP) else {
+        return;
+    };
+    let (fbi_name, fbi_buildpic) = parse_fbi_fields(&String::from_utf8_lossy(&bytes));
+    if name.is_empty() {
+        *name = fbi_name.unwrap_or_default();
+    }
+    if buildpic.is_empty() {
+        *buildpic = fbi_buildpic.unwrap_or_default();
+    }
+}
+
+/// The candidates for a unit's picture that an archive has, in resolution order.
+fn existing_members(list: &[(String, String)], unit: &str, buildpic: &str) -> Vec<String> {
+    candidate_members(unit, buildpic)
+        .into_iter()
+        .filter_map(|cand| {
+            list.iter()
+                .find(|(lower, _)| *lower == cand.to_lowercase())
+                .map(|(_, real)| real.clone())
+        })
+        .collect()
+}
+
+/// A unit's picture from the first of the `games` below that has one (issue
+/// #7224). `None` when none of them does.
+fn picture_below(
+    us: &Unitsync,
+    games: &[ModelArchive],
+    unit: &str,
+    name: &mut String,
+    buildpic: &mut String,
+) -> Option<Picture> {
+    games.iter().find_map(|game| {
+        fill_from_fbi(us, game.handle, &game.list, unit, name, buildpic);
+        let members = existing_members(&game.list, unit, buildpic);
+        (!members.is_empty()).then(|| resolve_picture(us, game.handle, &members, None, &game.name))
+    })
 }
 
 /// Decode the first of `members` that decodes, then make an icon from it, and an
@@ -605,7 +647,11 @@ fn collect_display(
 fn write_cache(dir: &Path, base: &str, unit: &str, display: &UnitDisplay) {
     let _ = std::fs::create_dir_all(dir);
     let path = dir.join(format!("{}.json", unit_stem(base, unit)));
-    if let Ok(json) = serde_json::to_string(display) {
+    let record = BuildpicRecord {
+        display,
+        looked_below: true,
+    };
+    if let Ok(json) = serde_json::to_string(&record) {
         let _ = std::fs::write(path, json);
     }
 }
@@ -950,6 +996,81 @@ mod tests {
             &["armcom".to_string()]
         )
         .is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #7224: the first game below that has the picture gives it, and a
+    /// name or picture a `.fbi` there gives counts too.
+    #[test]
+    fn a_picture_comes_from_the_first_game_below_that_has_one() {
+        use crate::ffi::stub::{install, World};
+        let dir = asset_dir("below");
+        let png = |side| crate::texture::encode_icon_png(square(side).into_rgba8()).unwrap();
+        let mut world = World::with_game(&dir);
+        world.members = vec![
+            ("unitpics/first.png".into(), png(16)),
+            ("unitpics/x.png".into(), png(32)),
+            (
+                "units/x.fbi".into(),
+                b"[UNITINFO]\n{\n\tname=Below;\n\tbuildpic=first.png;\n}\n".to_vec(),
+            ),
+        ];
+        install(world);
+        let us = Unitsync::stub();
+        us.init(false, 0);
+
+        let game = |name: &str, members: &[&str]| ModelArchive {
+            name: name.into(),
+            handle: us.open_archive(name).expect("a handle"),
+            list: members
+                .iter()
+                .map(|m| (m.to_lowercase(), m.to_string()))
+                .collect(),
+            teamtex: Vec::new(),
+        };
+        let games = [
+            game("None.sdz", &["units/y.lua"]),
+            game("First.sdz", &["unitpics/first.png", "units/x.fbi"]),
+            game("Second.sdz", &["unitpics/x.png"]),
+        ];
+        let side = |picture: Picture| {
+            let icon = picture.icon_png.expect("an icon");
+            image::load_from_memory(&icon).unwrap().width()
+        };
+
+        let (mut name, mut buildpic) = (String::new(), String::new());
+        let found = picture_below(&us, &games, "x", &mut name, &mut buildpic);
+        assert_eq!(side(found.expect("a picture")), 16);
+        assert_eq!((name.as_str(), buildpic.as_str()), ("Below", "first.png"));
+
+        let (mut name, mut buildpic) = ("Own".to_string(), String::new());
+        let found = picture_below(&us, &games[2..], "x", &mut name, &mut buildpic);
+        assert_eq!(side(found.expect("a picture")), 32);
+        assert_eq!(name, "Own");
+        assert!(picture_below(&us, &games[..1], "x", &mut name, &mut buildpic).is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #7224: only a "no picture" from before the games below were looked
+    /// in is asked again.
+    #[test]
+    fn an_old_record_is_read_again_only_when_it_found_no_picture() {
+        let dir = asset_dir("old-record");
+        std::fs::create_dir_all(&dir).unwrap();
+        let old = |unit: &str, json: &str| {
+            std::fs::write(dir.join(format!("{}.json", unit_stem("ab", unit))), json).unwrap();
+            read_cache(&dir, "ab", unit).is_some()
+        };
+        assert!(!old("none", r#"{"name":"X","iconSkipped":"no-source"}"#));
+        assert!(old("bad", r#"{"name":"X","iconSkipped":"undecodable"}"#));
+        assert!(old("has", r#"{"name":"X","iconFile":"ab_has.png"}"#));
+
+        let none = UnitDisplay {
+            icon_skipped: Some(BuildpicSkip::NoSource),
+            ..Default::default()
+        };
+        write_cache(&dir, "ab", "none", &none);
+        assert!(read_cache(&dir, "ab", "none").is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

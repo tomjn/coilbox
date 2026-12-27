@@ -4,7 +4,7 @@
 //! lobby convention (metal_factions, XTA, SplinterFaction all use it). unitsync
 //! never surfaces it, so we read it ourselves: for each requested side name, find
 //! `Sidepics/<side>.{png,bmp,tga,dds}` in the primary archive (case-insensitive),
-//! decode it (via `crate::texture`, reused from the build-pic path), chroma-key
+//! or in the first game below that has one (issue #7224), decode it (via `crate::texture`, reused from the build-pic path), chroma-key
 //! pure white to transparent for the BMP variant of the convention, and PNG-encode
 //! a small icon. Each entry also reports the source image's longest pixel side so
 //! the frontend can prefer a crisper curated image over a 16px upscale.
@@ -20,6 +20,7 @@
 
 use crate::ffi::Unitsync;
 use crate::model::{FactionLogoAsset, FactionLogoEntry, FactionLogosOutput};
+use crate::unitmodel::{dependency_archives, ModelArchive};
 use coilbox_unitsync_worker::cached::{
     logo_file_name, logo_file_present, push_logo as push_entry, read_logo_record as read_cache,
     side_stem, CachedLogo,
@@ -134,8 +135,17 @@ pub fn render(
                 .into_iter()
                 .map(|(path, _)| (path.to_lowercase(), path))
                 .collect();
+            let mut below: Option<Vec<ModelArchive>> = None;
             for side in &misses {
-                let resolved = resolve_side(&us, handle, &list, side);
+                let mut resolved = resolve_side(&us, handle, &list, side);
+                // The hub's asset stays the game's own emblem or none.
+                if asset_dir.is_none() && !has_sidepic(&list, side) {
+                    resolved = below
+                        .get_or_insert_with(|| dependency_archives(&us, game_archive))
+                        .iter()
+                        .find(|game| has_sidepic(&game.list, side))
+                        .and_then(|game| resolve_side(&us, game.handle, &game.list, side));
+                }
                 if let Some(dir) = asset_dir {
                     if let Some(resolved) = resolved {
                         match encode_logo_asset(dir, &resolved, &source_archive) {
@@ -157,6 +167,9 @@ pub fn render(
                 }
                 push_entry(&mut logos, side, cached);
             }
+            for archive in below.into_iter().flatten() {
+                archive.close(&us);
+            }
             us.close_archive(handle);
         }
         None => errors.push(format!("could not open archive {game_archive}")),
@@ -169,6 +182,18 @@ pub fn render(
     FactionLogosOutput { logos, errors }
 }
 
+/// Whether an archive has a sidepic for a side, readable or not.
+fn has_sidepic(list: &[(String, String)], side: &str) -> bool {
+    SIDEPIC_EXTS
+        .iter()
+        .any(|ext| find_member(list, &sidepic_member(side, ext)).is_some())
+}
+
+/// The lower case name of a side's sidepic.
+fn sidepic_member(side: &str, ext: &str) -> String {
+    format!("sidepics/{}.{ext}", side.to_lowercase())
+}
+
 /// Find and encode `Sidepics/<side>.<ext>` for one side, or `None` if no candidate
 /// resolves. The side name is used verbatim as the file stem (the `Sidepics/`
 /// convention names files after the side, e.g. `Sidepics/Aven.bmp`).
@@ -179,7 +204,7 @@ fn resolve_side(
     side: &str,
 ) -> Option<ResolvedLogo> {
     for ext in SIDEPIC_EXTS {
-        let target = format!("sidepics/{}.{ext}", side.to_lowercase());
+        let target = sidepic_member(side, ext);
         let Some(actual) = find_member(list, &target) else {
             continue;
         };
@@ -220,7 +245,10 @@ fn store_logo(
     resolved: Option<ResolvedLogo>,
 ) -> CachedLogo {
     let Some(ResolvedLogo { png, max_dim, .. }) = resolved else {
-        return CachedLogo::default();
+        return CachedLogo {
+            looked_below: true,
+            ..Default::default()
+        };
     };
     if let Some((dir, base)) = cache {
         let name = logo_file_name(base, side);
@@ -230,6 +258,7 @@ fn store_logo(
                 file: Some(name),
                 data_uri: None,
                 max_dim,
+                looked_below: true,
             };
         }
     }
@@ -237,6 +266,7 @@ fn store_logo(
         file: None,
         data_uri: Some(crate::texture::png_data_url(&png)),
         max_dim,
+        looked_below: true,
     }
 }
 
@@ -301,9 +331,10 @@ fn find_member(list: &[(String, String)], target_lc: &str) -> Option<String> {
 /// Cheap, stable per-game cache identity (path + size + mtime + version salt).
 /// `None` disables caching. Mirrors `buildpic::cache_key_base`.
 fn cache_key_base(us: &Unitsync, archive_name: &str) -> Option<String> {
-    Some(cachekey::faction_logo_key(
-        &crate::infocache::archive_stamp(us, archive_name)?,
-    ))
+    Some(cachekey::faction_logo_key(&crate::infocache::game_stamp(
+        us,
+        archive_name,
+    )?))
 }
 
 /// Best-effort cache write. An empty record is still written so a re-run doesn't
@@ -428,8 +459,9 @@ mod tests {
         }
 
         let sides = vec!["Aven".to_string(), "Gear".to_string()];
-        let answered = coilbox_unitsync_worker::cached::faction_logos(&cache, &archive, &sides)
-            .expect("a hit");
+        let answered =
+            coilbox_unitsync_worker::cached::faction_logos(&cache, &archive, &[], &sides)
+                .expect("a hit");
         assert_eq!(answered.logos.len(), 1, "a side with no emblem is absent");
         assert_eq!(answered.logos[0].side, "Aven");
         assert_eq!(
@@ -441,9 +473,13 @@ mod tests {
         // A side nobody has resolved, a cleaned picture and a changed archive all
         // go to a worker.
         let more = vec!["Aven".to_string(), "Other".to_string()];
-        assert!(coilbox_unitsync_worker::cached::faction_logos(&cache, &archive, &more).is_none());
+        assert!(
+            coilbox_unitsync_worker::cached::faction_logos(&cache, &archive, &[], &more).is_none()
+        );
         std::fs::write(&archive, b"a longer game archive").unwrap();
-        assert!(coilbox_unitsync_worker::cached::faction_logos(&cache, &archive, &sides).is_none());
+        assert!(
+            coilbox_unitsync_worker::cached::faction_logos(&cache, &archive, &[], &sides).is_none()
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -462,6 +498,7 @@ mod tests {
         assert!(coilbox_unitsync_worker::cached::faction_logos(
             &cache,
             &archive,
+            &[],
             &["Aven".to_string()]
         )
         .is_none());
@@ -481,6 +518,27 @@ mod tests {
         // A record naming no file has nothing to miss.
         assert!(logo_file_present(&CachedLogo::default(), &dir));
 
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #7224: only a "no emblem" from before the games below were looked in
+    /// is asked again.
+    #[test]
+    fn an_old_record_is_read_again_only_when_it_found_no_emblem() {
+        let dir = temp_dir("old-record");
+        std::fs::create_dir_all(&dir).unwrap();
+        let old = |side: &str, json: &str| {
+            std::fs::write(dir.join(format!("{}.json", side_stem("ab", side))), json).unwrap();
+            read_cache(&dir, "ab", side).is_some()
+        };
+        assert!(!old("Gear", r#"{"file":null,"data_uri":null,"max_dim":0}"#));
+        assert!(old(
+            "Aven",
+            r#"{"file":"a.png","data_uri":null,"max_dim":16}"#
+        ));
+
+        write_cache(&dir, "ab", "Gear", &store_logo(None, "Gear", None));
+        assert!(read_cache(&dir, "ab", "Gear").is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

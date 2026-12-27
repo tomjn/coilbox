@@ -68,8 +68,7 @@ pub fn dependency_folders(
 }
 
 /// The stamp of a game's archive and of every loose folder it depends on, which
-/// is what everything but its faction logos is read from (issues #7218 and #7222).
-/// Those come out of its own archive alone. A changed
+/// is what everything about it is read from (issues #7218, #7222 and #7224). A changed
 /// packed dependency is still missed, as the note at the top says.
 pub(crate) fn game_stamp(us: &Unitsync, game_archive: &str) -> Option<ArchiveStamp> {
     let stamp = archive_stamp(us, game_archive)?;

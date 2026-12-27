@@ -1272,6 +1272,7 @@ async fn unitsync_unit_buildpics<R: Runtime>(
 /// (issue #4387). Such a run reads and writes no cache, since the file is what it
 /// is asked for, and the entries carry no PNG.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn unitsync_faction_logos<R: Runtime>(
     app: AppHandle<R>,
     engine_path: String,
@@ -1280,13 +1281,17 @@ async fn unitsync_faction_logos<R: Runtime>(
     sides: Vec<String>,
     assets: Option<bool>,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     if assets != Some(true) {
         if let Some(hit) = answered(
             "faction logos",
             faction_logo_cache_dir(&app)
                 .zip(archive_path.as_deref())
-                .and_then(|(dir, path)| cached::faction_logos(&dir, Path::new(path), &sides))
+                .and_then(|(dir, path)| {
+                    cached::faction_logos(&dir, Path::new(path), &folders, &sides)
+                })
                 .and_then(|out| serde_json::to_value(out).ok()),
         ) {
             return hit;

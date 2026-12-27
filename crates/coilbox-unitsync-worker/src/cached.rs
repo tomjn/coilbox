@@ -18,10 +18,10 @@
 use crate::cachekey::{self, ArchiveStamp};
 use crate::matchsetup::{MatchFacts, MatchListEntry, MatchSetup};
 use crate::model::{
-    ArchiveFileEntry, ArchiveTreeOutput, FactionLogoEntry, FactionLogosOutput, GameHeaderItem,
-    GameHeadersOutput, HeightWindow, HeightmapOutput, MapAppearance, MapMeta, MapMetaOutput,
-    MapSkyboxOutput, MinimapOutput, StartPos, Thumbnail, ThumbnailsOutput, UnitBuildpicsOutput,
-    UnitDisplay, UnitIconsOutput, UnitModelFile, UnitModelsOutput,
+    ArchiveFileEntry, ArchiveTreeOutput, BuildpicSkip, FactionLogoEntry, FactionLogosOutput,
+    GameHeaderItem, GameHeadersOutput, HeightWindow, HeightmapOutput, MapAppearance, MapMeta,
+    MapMetaOutput, MapSkyboxOutput, MinimapOutput, StartPos, Thumbnail, ThumbnailsOutput,
+    UnitBuildpicsOutput, UnitDisplay, UnitIconsOutput, UnitModelFile, UnitModelsOutput,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -275,13 +275,27 @@ pub fn unit_stem(base: &str, unit: &str) -> String {
     format!("{base}_{safe}")
 }
 
+/// A unit's build icon record as it is on disk.
+#[derive(Serialize, Deserialize)]
+pub struct BuildpicRecord<D> {
+    #[serde(flatten)]
+    pub display: D,
+    /// Whether the games this one depends on were looked in too. A record from
+    /// before they were has no such field, and its "no picture" is asked again
+    /// (issue #7224).
+    #[serde(default)]
+    pub looked_below: bool,
+}
+
 /// A unit's cached build icon record. `Some(display)` = resolved (the display may
 /// be empty, i.e. "resolved to nothing", still a hit that skips the mount). `None`
 /// = cache miss. Present but unparseable files are treated as misses.
 pub fn read_buildpic_record(dir: &Path, base: &str, unit: &str) -> Option<UnitDisplay> {
     let path = dir.join(format!("{}.json", unit_stem(base, unit)));
     let raw = std::fs::read_to_string(path).ok()?;
-    serde_json::from_str(&raw).ok()
+    let record: BuildpicRecord<UnitDisplay> = serde_json::from_str(&raw).ok()?;
+    let none_found = record.display.icon_skipped == Some(BuildpicSkip::NoSource);
+    (record.looked_below || !none_found).then_some(record.display)
 }
 
 /// Whether the icon file a cached record names is still on disk. A cache clean
@@ -366,6 +380,10 @@ pub struct CachedLogo {
     #[serde(default)]
     pub data_uri: Option<String>,
     pub max_dim: u32,
+    /// Whether the games this one depends on were looked in too, as in
+    /// [`BuildpicRecord`].
+    #[serde(default)]
+    pub looked_below: bool,
 }
 
 /// Per-side cache file stem: `<gamekey>_<sanitized-side>`.
@@ -387,7 +405,9 @@ pub fn logo_file_name(base: &str, side: &str) -> String {
 pub fn read_logo_record(dir: &Path, base: &str, side: &str) -> Option<CachedLogo> {
     let path = dir.join(format!("{}.json", side_stem(base, side)));
     let raw = std::fs::read_to_string(path).ok()?;
-    serde_json::from_str(&raw).ok()
+    let cached: CachedLogo = serde_json::from_str(&raw).ok()?;
+    let found = cached.file.is_some() || cached.data_uri.is_some();
+    (cached.looked_below || found).then_some(cached)
 }
 
 /// Whether the PNG a cached record names is still on disk. A cache clean removes
@@ -420,9 +440,10 @@ pub fn push_logo(out: &mut Vec<FactionLogoEntry>, side: &str, cached: CachedLogo
 pub fn faction_logos(
     dir: &Path,
     game_archive: &Path,
+    folders: &[String],
     sides: &[String],
 ) -> Option<FactionLogosOutput> {
-    let base = cachekey::faction_logo_key(&ArchiveStamp::of(game_archive)?);
+    let base = cachekey::faction_logo_key(&ArchiveStamp::of(game_archive)?.with_folders(folders)?);
     let mut logos = Vec::new();
     for side in sides {
         let cached = read_logo_record(dir, &base, side)?;
