@@ -5,7 +5,11 @@ import { resolveConnections } from "./connectors";
 import { emptyDocument, reduceDocument } from "./document";
 import { cutGroups } from "./meshGroups";
 import type { LegoPiece, LegoProject } from "./model";
-import type { RawGeometry, RawMesh } from "./rawGeometry";
+import {
+  getFixedPieceGeometry,
+  type RawGeometry,
+  type RawMesh,
+} from "./rawGeometry";
 import { framesAgree, worldMatrix } from "./reparent";
 import { bakedPieces } from "./s3oBuild";
 import {
@@ -227,6 +231,20 @@ describe("splitting a piece", () => {
     expect(split(gone).project).toBe(gone);
     const other = unitOf([hull({ meshId: "other" })]);
     expect(split(other).project).toBe(other);
+  });
+
+  it.each([
+    ["flipped UVs", { uvFlip: true }],
+    ["normals worked out again", { normalsAngle: 40 }],
+  ])("draws all of a piece with %s again after an undo", (_, fix) => {
+    const unit = unitOf([hull(fix)]);
+    const { project, raw } = split(unit);
+    const drawn = (shown: LegoProject) =>
+      (getFixedPieceGeometry(raw, pieceOf(shown, "hull"))?.getIndex()?.count ??
+        0) / 3;
+    expect(drawn(project)).toBe(24);
+    expect(drawn(unit)).toBe(36);
+    expect(drawn(project)).toBe(24);
   });
 
   it("is one step of undo, and the old mesh is there to go back to", () => {
