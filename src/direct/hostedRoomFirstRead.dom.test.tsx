@@ -17,6 +17,7 @@
 
 import { DrawerProvider } from "@picoframe/frame";
 import { act, cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DirectRoomStatus } from "./bindings";
 import { HostedRoomProvider } from "./HostedRoomProvider";
@@ -95,7 +96,7 @@ afterEach(() => {
 async function startsWhileTheRoomCannotBeRead() {
   status.mockRejectedValue(new Error("the plugin is not ready"));
   await act(async () => {
-    render(<App />);
+    render(<App />, { wrapper: MemoryRouter });
   });
 }
 

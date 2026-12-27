@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui as useLocale } from "@lingui/react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { CircleCheck, CircleX, Info, Loader2 } from "lucide-react";
-import { Fragment, type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect } from "react";
 import { Details, ResultCard, Verdict } from "@/components/ResultCard";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CopyButton } from "./CopyButton";
@@ -17,8 +17,8 @@ import {
 import { type PortSpec, useReachablePorts } from "./useReachablePorts";
 
 /**
- * "Open ports on my router": the toggle that asks the host's router to open the
- * ports, and the answer, in the place they asked.
+ * "Open ports on my router": the toggle in the LAN room form that asks the
+ * host's router to open the ports, and the answer, in the place they asked.
  *
  * Named for what it does. It used to be "Reachable over the internet", which
  * read as though unticking it kept a battle off the internet. It never did. An
@@ -26,108 +26,39 @@ import { type PortSpec, useReachablePorts } from "./useReachablePorts";
  * checked that anybody can reach it.
  *
  * Off by default in a LAN room, which needs none of it, and the join approval
- * toggle next to it is off for the same reason. The lobby hosting form has no
- * toggle at all and checks through `always`, because a battle on a lobby server
- * only works if the internet can reach the game port, and without the check the
- * relay is never reached either. That form hands the port back when it is
- * closed without hosting, so opening it to look costs nothing.
+ * toggle next to it is off for the same reason.
  *
  * The answer appears here rather than as a toast because failure is the normal
  * outcome and the way out of it is a set of instructions with two port numbers
  * in. A host who has just ticked a box is looking at the box.
  *
- * Ports are not closed when this unmounts. They outlive the form: the point is
- * that they are still open once the host is in their battle room. See
- * {@link useReachablePorts}.
+ * The tick and the answer are the form's, because this goes away while the host
+ * chooses a map and the ports stay open meanwhile (issue #7090).
  */
-export function ReachablePorts({
-  form,
+export function OpenPortsToggle({
+  ticked,
+  onTicked,
+  net,
   ports,
   help,
-  onReport,
-  always = false,
-  relayWillCarry = false,
-  onCheckingChange,
 }: {
-  /** The form this is in, from `usePortsUntilHosted`. */
-  form: string;
-  /** The ports to open, or null to close what this opened. The caller builds
-   *  this from its own port fields, so a host who moves their room takes the
-   *  mapping with them. */
+  ticked: boolean;
+  onTicked: (ticked: boolean) => void;
+  /** What the form's {@link useReachablePorts} says. */
+  net: ReturnType<typeof useReachablePorts>;
+  /** The ports it opens when ticked, or null while the form has none to ask
+   *  for. */
   ports: PortSpec[] | null;
-  /** What ticking this does, in the caller's own terms. The two host paths open
-   *  a different number of ports for different reasons. With `always` there is
-   *  nothing to tick, so it is only for a note the card cannot give. */
-  help?: string;
-  /** Hear what the router and the internet said, so the form above can pick a
-   *  hosting route from it (issue #2020). Null while this is switched off,
-   *  which is a route decision in its own right: nothing was measured.
-   *
-   *  Must keep the same identity between renders, or this notifies on every
-   *  one. A `useState` setter is the intended argument. */
-  onReport?: (report: DirectReachability | null) => void;
-  /** Check without asking, and show no toggle. For a form with no reason not
-   *  to check, which is the lobby hosting form: a battle on a lobby server only
-   *  works if the internet can reach the game port, and the check is the only
-   *  evidence the route ladder has. Left out, the toggle is there and starts
-   *  off. */
-  always?: boolean;
-  /** The battle goes through the server's relay when nothing opens, so a
-   *  refusal is not a fault to draw in red. The ways to fix it are still shown,
-   *  because a direct game has the better ping. */
-  relayWillCarry?: boolean;
-  /** Hear whether the check is still running, so the form can hold its submit
-   *  button until there is an answer to pick a route from. Must keep the same
-   *  identity between renders, like `onReport`. */
-  onCheckingChange?: (checking: boolean) => void;
+  /** What ticking this does. */
+  help: string;
 }) {
-  const [ticked, setTicked] = useState(false);
-  const enabled = always || ticked;
-  const net = useReachablePorts(form, enabled ? ports : null);
-
-  useEffect(() => {
-    onReport?.(net.report);
-  }, [net.report, onReport]);
-
-  // The same test the answer below uses to show it is still looking, so the
-  // form and the panel cannot disagree about whether there is an answer yet.
-  const checking =
-    enabled && ports !== null && (net.busy || (!net.report && !net.error));
-  useEffect(() => {
-    onCheckingChange?.(checking);
-  }, [checking, onCheckingChange]);
-
-  // Nothing to answer with no ports asked for, which is a form that has decided
-  // it does not need the router at all.
-  const answer = enabled && ports !== null && (
-    <Answer
-      busy={net.busy}
-      error={net.error}
-      report={net.report}
-      relayWillCarry={relayWillCarry}
-      asked={ports}
-    />
-  );
-
-  if (always) {
-    return (
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium">
-          <Trans>Game port</Trans>
-        </span>
-        {help && <span className="text-xs text-muted-foreground">{help}</span>}
-        {answer}
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col gap-1.5">
       {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the Checkbox control (implicit label association) */}
       <label className="flex items-start gap-2 text-sm">
         <Checkbox
           checked={ticked}
-          onCheckedChange={(checked) => setTicked(checked === true)}
+          onCheckedChange={(checked) => onTicked(checked === true)}
           className="mt-0.5"
         />
         <span className="flex flex-col gap-0.5">
@@ -139,7 +70,82 @@ export function ReachablePorts({
       </label>
 
       {/* Indented under the checkbox's words, which are what it answers. */}
-      {answer && <div className="pl-6">{answer}</div>}
+      {ticked && ports !== null && (
+        <div className="pl-6">
+          <Answer {...net} relayWillCarry={false} asked={ports} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The same answer in the lobby hosting form, which has no toggle and always
+ * checks. A battle on a lobby server only works if the internet can reach the
+ * game port, and without the check the relay is never reached either. That form
+ * hands the port back when it is closed without hosting, so opening it to look
+ * costs nothing.
+ *
+ * Ports are not closed when this unmounts. They outlive the form: the point is
+ * that they are still open once the host is in their battle room. See
+ * {@link useReachablePorts}.
+ */
+export function ReachablePorts({
+  form,
+  ports,
+  help,
+  onReport,
+  relayWillCarry = false,
+  onCheckingChange,
+}: {
+  /** The form this is in, from `usePortsUntilHosted`. */
+  form: string;
+  /** The ports to open, or null to close what this opened. The caller builds
+   *  this from its own port field, so a host who changes it takes the mapping
+   *  with them. */
+  ports: PortSpec[] | null;
+  /** A note the card cannot give. */
+  help?: string;
+  /** Hear what the router and the internet said, so the form above can pick a
+   *  hosting route from it (issue #2020). Null with no ports to ask about,
+   *  which is a route decision in its own right: nothing was measured.
+   *
+   *  Must keep the same identity between renders, or this notifies on every
+   *  one. A `useState` setter is the intended argument. */
+  onReport?: (report: DirectReachability | null) => void;
+  /** The battle goes through the server's relay when nothing opens, so a
+   *  refusal is not a fault to draw in red. The ways to fix it are still shown,
+   *  because a direct game has the better ping. */
+  relayWillCarry?: boolean;
+  /** Hear whether the check is still running, so the form can hold its submit
+   *  button until there is an answer to pick a route from. Must keep the same
+   *  identity between renders, like `onReport`. */
+  onCheckingChange?: (checking: boolean) => void;
+}) {
+  const net = useReachablePorts(form, ports);
+
+  useEffect(() => {
+    onReport?.(net.report);
+  }, [net.report, onReport]);
+
+  // The same test the answer below uses to show it is still looking, so the
+  // form and the panel cannot disagree about whether there is an answer yet.
+  const checking = ports !== null && (net.busy || (!net.report && !net.error));
+  useEffect(() => {
+    onCheckingChange?.(checking);
+  }, [checking, onCheckingChange]);
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium">
+        <Trans>Game port</Trans>
+      </span>
+      {help && <span className="text-xs text-muted-foreground">{help}</span>}
+      {/* Nothing to answer with no ports asked for, which is a form that has
+          decided it does not need the router at all. */}
+      {ports !== null && (
+        <Answer {...net} relayWillCarry={relayWillCarry} asked={ports} />
+      )}
     </div>
   );
 }

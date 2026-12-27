@@ -83,12 +83,9 @@ vi.mock("./useReachablePorts", () => ({
 
 afterEach(cleanup);
 
-/** The panel with the toggle already on, since the toggle is not what is being
- *  asked about here. */
 function show(given: DirectReachability) {
   report.current = given;
-  render(<ReachablePorts form="form" ports={[]} help="Opens the ports" />);
-  fireEvent.click(screen.getByRole("checkbox"));
+  render(<ReachablePorts form="form" ports={[]} />);
 }
 
 describe("the reachability panel for a host on a public address", () => {
@@ -205,16 +202,11 @@ describe("the reachability panel for a host on a cloud instance", () => {
   });
 });
 
-/**
- * The panel in the lobby hosting form, which checks without asking. There is no
- * toggle to turn the check off, so the answer is there from the start.
- */
-describe("the reachability panel that always checks", () => {
+/** What the lobby hosting form tells and hears from the panel. */
+describe("the reachability panel in the lobby hosting form", () => {
   it("shows the answer with no checkbox to tick", () => {
     report.current = REFUSED;
-    render(
-      <ReachablePorts form="form" ports={[]} help="Opens the ports" always />,
-    );
+    render(<ReachablePorts form="form" ports={[]} help="Opens the ports" />);
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(document.body.textContent).toContain(
       "TCP 8200 and UDP 8452 aren't open",
@@ -231,7 +223,6 @@ describe("the reachability panel that always checks", () => {
         form="form"
         ports={[]}
         help="Opens the ports"
-        always
         relayWillCarry
       />,
     );
@@ -255,7 +246,6 @@ describe("the reachability panel that always checks", () => {
         form="form"
         ports={[]}
         help="Opens the ports"
-        always
         onCheckingChange={checking}
       />,
     );
@@ -273,7 +263,6 @@ describe("the reachability panel that always checks", () => {
         form="form"
         ports={[]}
         help="Opens the ports"
-        always
         onCheckingChange={checking}
       />,
     );
