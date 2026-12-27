@@ -2,50 +2,31 @@
 // GalaxyView on a generated land map and times one frame of the whole scene.
 // See README.md. Query:
 //   probe.html?skin=territories|cities&planet=temperate|desert|ice|...
-//             &seed=N&nodes=N&perf=1&towns=1
+//             &seed=N&nodes=N&globe=1&perf=1&towns=1
 import "@/index.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GalaxyView } from "@/conquest/galaxy3d/GalaxyView";
-import { generatedTerrainPixels, generateMap } from "@/conquest/mapStyle";
-import type { GalaxyDoc } from "@/conquest/model";
-import type { PlanetId } from "@/conquest/planets";
 import { loadLocale } from "@/i18n";
+import {
+  findSpots,
+  POSES,
+  type PoseName,
+  pose,
+  queryMap,
+  r2,
+  sleep,
+  viewControls,
+} from "./shared";
 
 const q = new URLSearchParams(location.search);
-const skin = (q.get("skin") ?? "territories") as "territories" | "cities";
-const planet = (q.get("planet") ?? "temperate") as PlanetId;
 const performanceMode = q.get("perf") === "1";
 // Also time each pose over both spots with the 3D towns hidden.
 const townCost = q.get("towns") === "1";
 
-const genStart = performance.now();
-const galaxy: GalaxyDoc = generateMap(
-  {
-    seed: Number(q.get("seed") ?? 54785),
-    // biome-ignore lint/suspicious/noExplicitAny: only the name is read
-    game: { name: "probe" } as any,
-    maps: ["a", "b", "c", "d", "e", "f"].map((name) => ({ name })),
-    nodeCount: Number(q.get("nodes") ?? 28),
-    factionCount: 2,
-    layout: "continents",
-    skin,
-    planet,
-  },
-  "2026-11-08T00:00:00.000Z",
-);
-const genMs = performance.now() - genStart;
-const pixelsStart = performance.now();
-const terrainPixels = generatedTerrainPixels(galaxy);
-const pixelsMs = performance.now() - pixelsStart;
-const owners = Object.fromEntries(
-  galaxy.nodes.map((n) => [n.id, n.owner ?? "neutral"]),
-);
-const capital = galaxy.nodes.find(
-  (n) => n.kind === "capital" && n.owner === galaxy.playerFactionId,
-);
+const { galaxy, terrainPixels, owners, capital, middle, genMs, pixelsMs } =
+  queryMap(q);
 
 /* ------------------------------ instrumentation --------------------------- */
 
@@ -55,8 +36,6 @@ type Bake = { cpuMs: number; syncedMs: number };
 let renderer: THREE.WebGLRenderer | undefined;
 let scene: THREE.Scene | undefined;
 let camera: THREE.Camera | undefined;
-let controls: OrbitControls | undefined;
-let spots: { centre: THREE.Vector3; capital: THREE.Vector3 } | undefined;
 let origRender: RenderFn = () => {};
 // Renders the view makes with some scene other than the map are the ground's
 // bake, one tile a frame. Each is timed to the end of its GPU work.
@@ -106,12 +85,6 @@ Object.defineProperty(THREE.WebGLRenderer.prototype, "render", {
     };
   },
 });
-const origUpdate = OrbitControls.prototype.update;
-OrbitControls.prototype.update = function (dt?: number | null) {
-  controls = this;
-  return origUpdate.call(this, dt);
-};
-
 // The bytes of shadow texture the 3D towns hold, left on `window` to read by
 // hand. The town layer bakes every shadow in its first `prepare`, which the
 // view calls on its first frames, so a few main frames are enough to find the
@@ -145,33 +118,7 @@ function recordTownShadowBytes(root: THREE.Scene) {
     bytes;
 }
 
-const r2 = (x: number) => Math.round(x * 100) / 100;
-const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
-
 /* --------------------------------- api ------------------------------------ */
-
-// Camera poses, as distance from the target and angle from vertical in radians.
-const POSES = {
-  far: { dist: 118, polar: 0.48, over: "centre" },
-  close: { dist: 25, polar: 0.48, over: "capital" },
-  tilt: { dist: 60, polar: 1.25, over: "centre" },
-} as const;
-type PoseName = keyof typeof POSES;
-
-function pose(name: PoseName, over?: "centre" | "capital") {
-  if (!controls || !camera || !spots) throw new Error("not ready");
-  const p = POSES[name];
-  const t = controls.target;
-  t.copy(spots[over ?? p.over]);
-  const off = new THREE.Vector3().setFromSphericalCoords(p.dist, p.polar, 0);
-  camera.position.copy(t).add(off);
-  controls.update();
-  // The controls clamp to their limits, so report where the camera ended up.
-  return {
-    dist: r2(camera.position.distanceTo(t)),
-    polar: r2(controls.getPolarAngle()),
-  };
-}
 
 // `n` renders of the whole scene queued back to back and one wait at the end,
 // so CPU and GPU overlap as they do in a running view. Best of `batches`.
@@ -226,28 +173,17 @@ function paired(n: number, batches: number) {
 
 const api = {
   pose,
-  ready: () => !!(renderer && scene && camera && controls),
-  // Point the camera at the capital and remember where, for the close pose.
-  async settle() {
+  ready: () => !!(renderer && scene && camera && viewControls()),
+  settle() {
     const set = (window as unknown as { probeSet: (p: object) => void })
       .probeSet;
-    if (!controls) throw new Error("not ready");
-    const centre = controls.target.clone();
-    if (capital) {
-      set({ focusNodeId: capital.id });
-      await sleep(3000);
-    }
-    const capitalTarget = controls.target.clone();
-    spots = { centre, capital: capitalTarget };
-    return {
-      centre: centre.toArray().map(r2),
-      capital: capitalTarget.toArray().map(r2),
-    };
+    return findSpots(middle, capital?.id, (id) => set({ focusNodeId: id }));
   },
   info() {
     const gl = renderer?.getContext() as WebGL2RenderingContext | undefined;
     const dbg = gl?.getExtension("WEBGL_debug_renderer_info");
     let tris = 0;
+    const controls = viewControls();
     scene?.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh || !m.geometry) return;

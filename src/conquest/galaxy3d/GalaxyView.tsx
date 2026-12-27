@@ -70,7 +70,11 @@ import { layoutLevelledMap } from "./levelledMap";
 import { MapLoading, useMapLoadingFade } from "./MapLoading";
 import { type PlacementSurface, spaceSurface } from "./modelPlacement";
 import { createOwners } from "./owners";
-import { buildParticleLayer, mapWind } from "./particleLayer";
+import {
+  buildParticleLayer,
+  mapWind,
+  type ParticleEmitter,
+} from "./particleLayer";
 import { pickLocation } from "./picking";
 import {
   type PlacedModelSources,
@@ -222,6 +226,12 @@ interface GalaxyViewProps {
   playerFactionId: string;
   selectedId?: string | null;
   incursion?: Incursion;
+  /**
+   * Particle emitters drawn over a terrain map, in the order given for those
+   * at one place. None are drawn with effects off, reduce motion on or in
+   * performance mode. Driven live, no scene rebuild.
+   */
+  emitters?: readonly ParticleEmitter[];
   /**
    * The locations the player can attack this turn, from `attackableNodes`.
    * Read on a terrain map only, where each one is picked out. A run with
@@ -674,6 +684,7 @@ export function GalaxyView({
   playerFactionId,
   selectedId,
   incursion,
+  emitters,
   attackableIds,
   onSelect,
   visibleIds,
@@ -717,6 +728,8 @@ export function GalaxyView({
   const ownersRef = useRef(owners);
   const selectedRef = useRef<string | null | undefined>(selectedId);
   const incursionRef = useRef(incursion);
+  const emittersRef = useRef(emitters);
+  const applyEmittersRef = useRef<(() => void) | null>(null);
   const attackableRef = useRef<Set<string> | undefined>(attackableIds);
   const visibleRef = useRef<Set<string> | undefined>(visibleIds);
   const emphasisRef = useRef<Map<string, NodeEmphasis> | undefined>(emphasis);
@@ -1487,6 +1500,10 @@ export function GalaxyView({
             globe.radius,
           )
         : undefined;
+    applyEmittersRef.current = () => {
+      particles?.setEmitters(emittersRef.current ?? []);
+    };
+    applyEmittersRef.current();
 
     /* ------------------------ renderer + camera ---------------------------- */
 
@@ -2693,6 +2710,7 @@ export function GalaxyView({
       applyFrameRef.current = null;
       applyBurstRef.current = null;
       attachModelsRef.current = null;
+      applyEmittersRef.current = null;
     };
   }, [
     galaxy,
@@ -2778,6 +2796,12 @@ export function GalaxyView({
     applySelectionRef.current?.();
     renderRef.current?.();
   }, [selectedId, incursion]);
+
+  useEffect(() => {
+    emittersRef.current = emitters;
+    applyEmittersRef.current?.();
+    renderRef.current?.();
+  }, [emitters]);
 
   useEffect(() => {
     focusRef.current = focusNodeId;

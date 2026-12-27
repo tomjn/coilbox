@@ -39,7 +39,7 @@ You need `agent-browser` on `PATH`. Measure with the machine quiet. `run.mjs` wi
    git apply -R old.patch
    ```
 
-   The probe only needs `GalaxyView`, `generateMap` and `generatedTerrainPixels`, so it runs on any commit that has the Territories and Cities land maps.
+   The probe only needs `GalaxyView`, `generateMap`, `generatedTerrainPixels` and `layoutStrategicMap`, so it runs on any commit that has the Territories and Cities land maps.
 
 4. Print the table. Each cell is the best of every run in that file.
 
