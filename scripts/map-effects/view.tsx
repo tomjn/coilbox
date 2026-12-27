@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import * as THREE from "three";
 import { GalaxyView } from "@/conquest/galaxy3d/GalaxyView";
 import type { ParticleEmitter } from "@/conquest/galaxy3d/particleLayer";
+import type { Unrest } from "@/conquest/unrest";
 import { loadLocale } from "@/i18n";
 import {
   findSpots,
@@ -30,7 +31,7 @@ const emitterCount = Number(q.get("emitters") ?? 0);
 const { galaxy, terrainPixels, owners, capital, middle } = queryMap(q);
 
 /** The capital, for the close pose, then the locations nearest the middle. */
-function testEmitters(count: number): ParticleEmitter[] {
+function shownLocations() {
   const middle = [0, 1].map(
     (axis) =>
       galaxy.nodes.reduce((sum, n) => sum + n.pos[axis], 0) /
@@ -41,7 +42,12 @@ function testEmitters(count: number): ParticleEmitter[] {
   const rest = galaxy.nodes
     .filter((n) => n !== capital)
     .sort((a, b) => away(a.pos) - away(b.pos));
-  return (capital ? [capital, ...rest] : rest).slice(0, count).map((n) => ({
+  return capital ? [capital, ...rest] : rest;
+}
+const locations = shownLocations();
+
+function testEmitters(count: number): ParticleEmitter[] {
+  return locations.slice(0, count).map((n) => ({
     kind: "point",
     pos: [n.pos[0], n.pos[1]],
     sprite: "puff",
@@ -57,6 +63,14 @@ function testEmitters(count: number): ParticleEmitter[] {
   }));
 }
 const emitters = testEmitters(emitterCount);
+
+const burning = Number(q.get("burning") ?? 0);
+const smouldering = Number(q.get("smouldering") ?? 0);
+const unrest = new Map<string, Unrest>(
+  locations
+    .slice(0, burning + smouldering)
+    .map((n, i) => [n.id, i < burning ? "burning" : "smouldering"]),
+);
 
 // The particle layer's clock at the last draw of the map, and how many
 // particles that draw had.
@@ -99,7 +113,7 @@ async function open(focus: (nodeId: string) => void) {
   const spots = await findSpots(middle, capital?.id, focus);
   const at = pose(poseName);
   // With no particles to run, the page's clock stands in for theirs.
-  const still = performanceMode || emitters.length === 0;
+  const still = performanceMode || emitters.length + unrest.size === 0;
   const clock = () =>
     still ? performance.now() / 1000 : (particles?.seconds ?? 0);
   await until(() => clock() > 0);
@@ -143,6 +157,7 @@ function View() {
         easeOutFrom={capital?.id}
         focusNodeId={focusNodeId}
         emitters={emitters}
+        unrest={unrest}
         display={{ performanceMode, reduceMotion: false, effects: true }}
         className="h-full w-full"
       />

@@ -10,6 +10,8 @@ Shows the fire, smoke and weather on a generated land map from a fixed camera, s
 | --- | --- |
 | `pose` | `far` (default), `close` or `tilted`. The camera opens there with no intro. |
 | `emitters` | A number. That many locations get a plain test emitter: the player's capital, then those nearest the middle of the map. |
+| `burning` | A number. That many locations burn, taken in the same order. |
+| `smouldering` | A number. The locations after the burning ones smoulder. |
 | `skin` | `territories` (default) or `cities`. |
 | `planet` | `temperate` (default), `desert`, `ice` and so on. |
 | `seed` | The map's seed, default 54785. |
