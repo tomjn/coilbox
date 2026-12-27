@@ -59,20 +59,34 @@ vi.mock("../bindings", async (importOriginal) => ({
 /** The units on disk, which is what a prune of the texture store reads. */
 let savedUnits: LegoProject[] = [];
 
-// Reads both textures off disk. Its one control stands for a finished pick.
+// Reads both textures off disk. One control stands for a finished pick, and
+// one for the button that shows the texture.
 vi.mock("./components/TextureBuilderPanel", () => ({
   TextureBuilderPanel: ({
     onChange,
+    onView,
   }: {
     onChange: (change: { texture: { key: string; name: string } }) => void;
+    onView: () => void;
   }) => (
-    <button
-      type="button"
-      onClick={() => onChange({ texture: { key: "c.dds", name: "skin.dds" } })}
-    >
-      Pick c
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          onChange({ texture: { key: "c.dds", name: "skin.dds" } })
+        }
+      >
+        Pick c
+      </button>
+      <button type="button" onClick={onView}>
+        Show the texture
+      </button>
+    </>
   ),
+}));
+// Draws with WebGL.
+vi.mock("./components/TextureView", () => ({
+  TextureView: () => <p>The texture, flat</p>,
 }));
 
 vi.mock("../useLegoDocument", () => ({
@@ -1220,6 +1234,67 @@ describe("the split tool (#7280)", () => {
         .getByRole("button", { name: "Move the turning point" })
         .getAttribute("aria-pressed"),
     ).toBe("false");
+  });
+});
+
+describe("the texture view (#7282)", () => {
+  const imported = { source: "/tmp/unit.s3o" };
+  const view = () => screen.queryByText("The texture, flat");
+  const press = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  const withMesh = () => {
+    loadedRaw = geometryOf([boxesMesh("m", [{ at: [0, 0, 0], half: 1 }])]);
+    return unit({
+      imported,
+      pieces: [...unit().pieces, meshPiece(loadedRaw, "hull", "m")],
+    });
+  };
+
+  async function open(project = unit({ imported })) {
+    show(project, "hull");
+    fireEvent.click(await screen.findByRole("button", { name: "Texture" }));
+    press("Show the texture");
+    expect(view()).not.toBeNull();
+  }
+
+  it("opens from the Texture tab and stays on the Pieces tab", async () => {
+    await open();
+    press("Pieces");
+    expect(view()).not.toBeNull();
+  });
+
+  it("closes on the Collision tab", async () => {
+    await open();
+    press("Collision");
+    expect(view()).toBeNull();
+    press("Texture");
+    expect(view()).toBeNull();
+  });
+
+  it("closes when the turning point tool or the split tool comes on", async () => {
+    for (const tool of ["Move the turning point", "Split piece"]) {
+      await open(withMesh());
+      press("Pieces");
+      press(tool);
+      expect(view()).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("leaves the 3D view mounted", async () => {
+    show(unit({ imported }));
+    const before = await screen.findByTestId("unit-card");
+    press("Texture");
+    press("Show the texture");
+    press("Show the texture");
+    expect(screen.getByTestId("unit-card")).toBe(before);
+  });
+
+  it("closes when an undo takes the imported model away", async () => {
+    await open();
+    doc.current = session(unit());
+    press("Pieces");
+    expect(view()).toBeNull();
   });
 });
 

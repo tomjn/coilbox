@@ -22,9 +22,9 @@ import { useMapZoom } from "./useMapZoom";
 let seen: MapZoom;
 const clicked = vi.fn();
 
-function Ground() {
+function Ground({ wheelAtOnce }: { wheelAtOnce?: boolean }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const zoom = useMapZoom(ref, 2);
+  const zoom = useMapZoom(ref, 2, { wheelAtOnce });
   seen = zoom.view;
   return (
     <div ref={ref} data-testid="ground">
@@ -37,8 +37,10 @@ function Ground() {
 }
 
 /** The ground, 400 by 200 pixels at 100, 50 on the page. */
-function mount() {
-  const { getByTestId, getByRole } = render(<Ground />);
+function mount(wheelAtOnce?: boolean) {
+  const { getByTestId, getByRole } = render(
+    <Ground wheelAtOnce={wheelAtOnce} />,
+  );
   const ground = getByTestId("ground");
   ground.getBoundingClientRect = () =>
     ({ left: 100, top: 50, width: 400, height: 200 }) as DOMRect;
@@ -68,6 +70,16 @@ afterEach(() => {
 });
 
 describe("useMapZoom", () => {
+  it("zooms at the first wheel when told to, and after the pointer leaves", () => {
+    const { ground } = mount(true);
+    wheel(ground, 200, 100, -300);
+    const once = seen.zoom;
+    expect(once).toBeGreaterThan(1);
+    fireEvent.pointerLeave(ground);
+    wheel(ground, 200, 100, -300);
+    expect(seen.zoom).toBeGreaterThan(once);
+  });
+
   it("keeps the map point under the pointer there through a wheel zoom", () => {
     const { ground } = mount();
     // Not yet pressed, so the wheel scrolls the page.

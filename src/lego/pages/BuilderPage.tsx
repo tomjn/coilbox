@@ -331,6 +331,7 @@ import { SwapModuleDrawer } from "./components/SwapModuleDrawer";
 import { SwapPartDrawer } from "./components/SwapPartDrawer";
 import { TestDrawer } from "./components/TestDrawer";
 import { TextureBuilderPanel } from "./components/TextureBuilderPanel";
+import { TextureView } from "./components/TextureView";
 import type { TileDrag } from "./components/TileGrid";
 import { TimelineTab } from "./components/TimelineTab";
 import { TransformFields } from "./components/TransformFields";
@@ -774,6 +775,9 @@ function Builder({ id }: { id: string | undefined }) {
     meshId: string;
     picked: ReadonlySet<number>;
   } | null>(null);
+  /** Whether the flat view of the texture stands in place of the 3D view
+   *  (#7282). */
+  const [textureOpen, setTextureOpen] = useState(false);
   /** While the meshes of a split are being written. */
   const [writingSplit, setWritingSplit] = useState(false);
   /** While the mesh of a merge is being written. */
@@ -2667,6 +2671,27 @@ function Builder({ id }: { id: string | undefined }) {
       ? meshGroups(raw, splitting.meshId)
       : null;
   if (splitting && !splitGroups) setSplitting(null);
+  // The texture view ends for anything that needs the 3D view.
+  const showTexture =
+    textureOpen &&
+    imported !== null &&
+    (aside === "texture" || aside === "pieces") &&
+    !playing &&
+    !posing &&
+    !placingPart &&
+    !placingAnchor &&
+    pivotPieceId === null &&
+    splitting === null;
+  if (textureOpen && !showTexture) setTextureOpen(false);
+  function openTexture() {
+    stopPlayback();
+    setPosingMode(false);
+    setPlacingPart(null);
+    setPlacingAnchor(false);
+    setPivotTool(null);
+    setSplitting(null);
+    setTextureOpen(true);
+  }
   // Whether "whole model" flip, mirror and recalculate normals have anything
   // to reach: an imported unit with every geometry piece deleted has none,
   // same as a unit built out of parts.
@@ -2807,7 +2832,7 @@ function Builder({ id }: { id: string | undefined }) {
             <div
               className={cn(
                 "relative min-h-0 flex-1",
-                stripOpen && stripFull && "hidden",
+                (showTexture || (stripOpen && stripFull)) && "hidden",
               )}
             >
               <ModelViewport
@@ -3341,6 +3366,23 @@ function Builder({ id }: { id: string | undefined }) {
               />
             </div>
 
+            {showTexture && imported ? (
+              <div
+                className={cn(
+                  "relative min-h-0 flex-1",
+                  stripOpen && stripFull && "hidden",
+                )}
+              >
+                <TextureView
+                  imported={imported}
+                  project={draft}
+                  raw={raw}
+                  selectedIds={selectedIds}
+                  onClose={() => setTextureOpen(false)}
+                />
+              </div>
+            ) : null}
+
             {/* Parts and Compounds are hidden for an imported unit, which has no
               parts to reach for: its UVs point onto its own texture rather than
               onto the pack's sheet, so a part dropped into it would sample the
@@ -3688,6 +3730,10 @@ function Builder({ id }: { id: string | undefined }) {
                   imported={imported}
                   unitName={draft.unitName}
                   onChange={changeTextures}
+                  viewing={showTexture}
+                  onView={() =>
+                    showTexture ? setTextureOpen(false) : openTexture()
+                  }
                 />
               ) : aside === "skeleton" && skeletonPlan ? (
                 <ProportionsPanel
