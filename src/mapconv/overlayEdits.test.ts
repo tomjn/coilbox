@@ -17,14 +17,17 @@ import {
   deleteKind,
   deleteOverlay,
   deletePoint,
+  GOOD_ID,
   keyProblem,
   movePoint,
   newOverlayColour,
   OVERLAY_COLOURS,
+  overlayId,
   pickAgain,
   placePoint,
   renameKindFeature,
   renameOverlay,
+  replaceFile,
   setPointValue,
   takeOverlay,
   turnPoint,
@@ -81,31 +84,55 @@ describe("keyProblem", () => {
   });
 });
 
-describe("overlays whose points came from a file", () => {
-  const taken = { ...overlay("oil"), fileId: "a" };
-  const held = { ...emptyMapDoc(), overlays: [taken] };
+describe("the ids of overlays", () => {
+  const known = { ...overlay("oil"), id: "a", from: "f", over: "o" };
+  const held = { ...emptyMapDoc(), overlays: [known] };
 
-  it("keep their id through a rename and any other change", () => {
+  it("stay through a rename, which ends a yes and can hold a new one", () => {
+    const { over: _, ...rest } = known;
     const renamed = renameOverlay(held, 0, "gas");
-    expect(renamed.overlays?.[0]).toEqual({ ...taken, key: "gas" });
-    expect(renamed).not.toHaveProperty("deletedFileIds");
-    const named = changeOverlay(held, 0, { name: "Oil" });
-    expect(named.overlays?.[0].fileId).toBe("a");
+    expect(renamed.overlays).toEqual([{ ...rest, key: "gas" }]);
+    expect(renamed).not.toHaveProperty("deletedOverlays");
+    expect(renameOverlay(held, 0, "gas", "n").overlays?.[0].over).toBe("n");
   });
 
-  it("have their id listed when they are deleted or replaced", () => {
+  it("are the key as it was saved for an overlay that has none", () => {
+    expect(overlayId(overlay("oil"))).toBe("oil");
+    expect(overlayId({ ...overlay("oil"), id: "a b" })).toBe("oil");
+    const renamed = renameOverlay(doc("oil"), 0, "gas");
+    expect(renamed.overlays?.[0]).toMatchObject({ key: "gas", id: "oil" });
+  });
+
+  it("are listed when their overlay is deleted or replaced", () => {
     const gone = deleteOverlay(held, 0);
     expect(gone).not.toHaveProperty("overlays");
-    expect(gone.deletedFileIds).toEqual(["a"]);
-    const next = { ...overlay("gas"), fileId: "b" };
-    const other = takeOverlay(held, 0, next);
-    expect(other.overlays?.[0].fileId).toBe("b");
-    expect(other.deletedFileIds).toEqual(["a"]);
-    expect(deleteOverlay(other, 0).deletedFileIds).toEqual(["a", "b"]);
+    expect(gone.deletedOverlays).toEqual(["a", "f"]);
+    expect(deleteOverlay(doc("oil"), 0).deletedOverlays).toEqual(["oil"]);
+    const other = takeOverlay(held, 0, { ...overlay("gas"), id: "b" });
+    expect(other.overlays?.[0].id).toBe("b");
+    expect(other.deletedOverlays).toEqual(["a", "f"]);
+    expect(deleteOverlay(other, 0).deletedOverlays).toEqual(["a", "f", "b"]);
   });
 
-  it("are the only ones that are listed", () => {
-    expect(deleteOverlay(doc("oil"), 0)).not.toHaveProperty("deletedFileIds");
+  it("have a yes put beside them", () => {
+    expect(replaceFile(held, 0, "n").overlays?.[0]).toEqual({
+      ...known,
+      over: "n",
+    });
+    expect(replaceFile(held, 1, "n")).toBe(held);
+  });
+
+  it.each([
+    ["a", true],
+    ["0d9b-4f_", true],
+    ["a".repeat(214), true],
+    ["a".repeat(215), false],
+    ["", false],
+    ["A", false],
+    ["a b", false],
+    ["a\n", false],
+  ])("can be %j: %s", (id, good) => {
+    expect(GOOD_ID.test(id)).toBe(good);
   });
 
   it("answers the same document for an edit that cannot be done", () => {
@@ -138,7 +165,7 @@ describe("overlays whose points came from a file", () => {
   ])("takes back a %s and its listed id in one undo", (_, edit) => {
     const before = {
       ...emptyMapDoc(),
-      overlays: [{ ...overlay("oil"), fileId: "a" }],
+      overlays: [{ ...overlay("oil"), id: "a" }],
     };
     const after = edit(before);
     const history = recordEdit<MapDoc>(emptyHistory, before, after);

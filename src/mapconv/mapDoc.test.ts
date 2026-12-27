@@ -374,8 +374,8 @@ describe("point overlays", () => {
 
   it("reads what it saves, with the fields it does not know", () => {
     const more = {
-      overlays: [{ ...overlay, fileId: "a" }],
-      deletedFileIds: ["b"],
+      overlays: [{ ...overlay, id: "a", from: "f", over: "o" }],
+      deletedOverlays: ["b"],
     };
     const parsed = read(more) as { doc: MapDoc };
     expect(parsed.doc).toMatchObject(more);
@@ -403,11 +403,12 @@ describe("point overlays", () => {
     expect(bad({ color: undefined })).toEqual({
       error: "overlays[0].color must be text",
     });
-    expect(bad({ fileId: 1 })).toEqual({
-      error: "overlays[0].fileId must be text",
-    });
-    expect(read({ deletedFileIds: [1] })).toEqual({
-      error: "deletedFileIds[0] must be text",
+    for (const field of ["id", "from", "over"])
+      expect(bad({ [field]: 1 })).toEqual({
+        error: `overlays[0].${field} must be text`,
+      });
+    expect(read({ deletedOverlays: [1] })).toEqual({
+      error: "deletedOverlays[0] must be text",
     });
   });
 

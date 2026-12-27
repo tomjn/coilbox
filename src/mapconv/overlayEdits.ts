@@ -7,7 +7,7 @@
  * the same document.
  *
  * Which files are removed for a renamed or deleted overlay is in
- * `overlayRecords.ts`. Points follow "Mirror what I place" as metal spots do, and
+ * `overlayPlan.ts`. Points follow "Mirror what I place" as metal spots do, and
  * the points of one overlay never touch those of another.
  *
  * A point's kind is picked here and saved (issue #7241), so the view, the file
@@ -59,6 +59,13 @@ export function keyProblem(
   return others.includes(key) ? "used" : null;
 }
 
+/** An id that can go into a file. The same as `good_id` in `overlays.rs`. */
+export const GOOD_ID = new RegExp(`^[a-z0-9_-]{1,${LONGEST_KEY}}$`);
+
+/** What names the overlay in its file. One saved with no id has its key. */
+export const overlayId = ({ id, key }: PointOverlay) =>
+  id !== undefined && GOOD_ID.test(id) ? id : key;
+
 /** The colours a new overlay is given. None is the metal marker's yellow. */
 export const OVERLAY_COLOURS = [
   "#38bdf8",
@@ -83,8 +90,8 @@ export function newOverlayColour(overlays: readonly PointOverlay[]): string {
 const finite = (...numbers: (number | undefined)[]) =>
   numbers.every((n) => n === undefined || Number.isFinite(n));
 
-/** The document with `overlays`. The id of `gone`, which is no longer one of them, is
- *  listed as deleted. */
+/** The document with `overlays`. `gone`, which is no longer one of them, is listed as
+ *  deleted. */
 function withOverlays(
   doc: MapDoc,
   overlays: PointOverlay[],
@@ -92,8 +99,12 @@ function withOverlays(
 ): MapDoc {
   const next: MapDoc = { ...doc, overlays };
   if (overlays.length === 0) delete next.overlays;
-  if (gone?.fileId !== undefined)
-    next.deletedFileIds = [...(doc.deletedFileIds ?? []), gone.fileId];
+  if (gone)
+    next.deletedOverlays = [
+      ...(doc.deletedOverlays ?? []),
+      overlayId(gone),
+      ...(gone.from === undefined ? [] : [gone.from]),
+    ];
   return next;
 }
 
@@ -107,17 +118,39 @@ export function addOverlay(doc: MapDoc, overlay: PointOverlay): MapDoc {
     : withOverlays(doc, [...overlays, overlay]);
 }
 
-export function renameOverlay(doc: MapDoc, index: number, key: string): MapDoc {
+/** With `over`, the author agreed to replace the file with that digest. A yes to the
+ *  file of the old key ends. */
+export function renameOverlay(
+  doc: MapDoc,
+  index: number,
+  key: string,
+  over?: string,
+): MapDoc {
   const overlays = overlaysOf(doc);
   const old = overlays[index];
   if (!old || old.key === key) return doc;
   const others = overlays.filter((_, i) => i !== index).map((one) => one.key);
   if (keyProblem(key, others)) return doc;
+  const { over: _, ...rest } = old;
+  const next = {
+    ...{ ...rest, key, id: overlayId(old) },
+    ...(over !== undefined && { over }),
+  };
   return withOverlays(
     doc,
-    overlays.map((one, i) => (i === index ? { ...one, key } : one)),
+    overlays.map((one, i) => (i === index ? next : one)),
   );
 }
+
+/** The overlay at `index` is to replace the file with this digest. */
+export const replaceFile = (
+  doc: MapDoc,
+  index: number,
+  digest: string,
+): MapDoc => {
+  const old = overlaysOf(doc)[index];
+  return old ? withOverlay(doc, index, { ...old, over: digest }) : doc;
+};
 
 /** Put `overlay`, as read from a file, in place of the one at `index`, which
  *  keeps its colour. The old one is deleted. */
