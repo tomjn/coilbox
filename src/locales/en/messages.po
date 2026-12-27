@@ -47957,8 +47957,8 @@ msgid "The overlay {key} was not written. {file} was not written by coilbox, so 
 msgstr "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
 
 #: src/mapconv/overlayFiles.ts
-msgid "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores. Names that Windows keeps for itself, such as con and aux, cannot be used."
-msgstr "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores. Names that Windows keeps for itself, such as con and aux, cannot be used."
+msgid "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores, {LONGEST_KEY} characters at most. Names that Windows keeps for itself, such as con and aux, cannot be used."
+msgstr "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores, {LONGEST_KEY} characters at most. Names that Windows keeps for itself, such as con and aux, cannot be used."
 
 #: src/skins/readSkin.ts
 msgid "The page background"

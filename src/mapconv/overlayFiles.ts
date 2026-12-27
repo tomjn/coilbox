@@ -7,6 +7,7 @@ import { t } from "@lingui/core/macro";
 
 import type { OverlayToWrite, SkippedOverlay } from "./bindings";
 import type { PointOverlay } from "./mapDoc";
+import { LONGEST_KEY } from "./overlayEdits";
 
 /** The overlays as `mcWriteOverlays` takes them, with the feature of each point's
  *  kind in place of the kind. */
@@ -35,7 +36,7 @@ function whyText({ key, why }: SkippedOverlay): string {
     case "repeated":
       return t`A second overlay with the key ${key} was not written. Each overlay needs a key of its own.`;
     case "badKey":
-      return t`The overlay with the key "${key}" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores. Names that Windows keeps for itself, such as con and aux, cannot be used.`;
+      return t`The overlay with the key "${key}" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores, ${LONGEST_KEY} characters at most. Names that Windows keeps for itself, such as con and aux, cannot be used.`;
   }
 }
 
