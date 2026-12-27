@@ -49,6 +49,57 @@ You need `agent-browser` on `PATH`. Measure with the machine quiet. `run.mjs` wi
 
 `run.mjs` takes `--maps temperate,desert,ice,cities` to measure some of them, and `--out` to write elsewhere.
 
+## What the effects add
+
+`--effects` turns the map's effects on and times each pose twice: with its particles and cloud shadows shown, and with them hidden. Batches of the two take turns, so a busy spell on the machine falls on both. What the effects add is the best batch shown less the best one hidden. Particles that have faded away at a pose's distance stay hidden, as they do for a player.
+
+The set of maps is every planet that has weather, the Cities map, and two more on the Moon, which has none:
+
+- `emitters` has the 5 test emitters of `../map-effects`
+- `fires` has 5 locations burning and 5 smouldering
+
+Output goes to `<label>-effects.jsonl`, and `summary.mjs` prints what the effects add first.
+
+```sh
+node scripts/map-frame-timing/run.mjs --label new --effects --runs 1 --port 1479
+```
+
+Measured on 27 December 2026 for #5955, on a MacBook Pro with an M1 Pro. Each cell is the best of three rounds. The 1 minute load average was 1.0 to 6.0 as each page load started. Figures taken before #7233 were from the wrong camera, so do not compare these with them.
+
+| Map | Pose | Without effects, ms | With effects, ms | Effects add, ms |
+| --- | --- | --- | --- | --- |
+| Temperate | far | 24.74 | 25.64 | 0.90 |
+| Temperate | close | 6.08 | 6.64 | 0.56 |
+| Temperate | tilted | 31.12 | 31.83 | 0.71 |
+| Desert | far | 11.08 | none drawn | none |
+| Desert | close | 5.16 | 6.35 | 1.19 |
+| Desert | tilted | 9.80 | 10.80 | 1.00 |
+| Ice | far | 33.76 | none drawn | none |
+| Ice | close | 3.99 | 4.05 | 0.06 |
+| Ice | tilted | 49.91 | 50.41 | 0.50 |
+| Red planet | far | 7.27 | none drawn | none |
+| Red planet | close | 4.00 | 4.34 | 0.34 |
+| Red planet | tilted | 7.69 | 8.07 | 0.38 |
+| Cities, Temperate | far | 26.77 | 27.42 | 0.65 |
+| Cities, Temperate | close | 4.30 | 4.80 | 0.50 |
+| Cities, Temperate | tilted | 31.85 | 32.86 | 1.01 |
+| Volcanic | far | 12.25 | none drawn | none |
+| Volcanic | close | 5.46 | 5.56 | 0.10 |
+| Volcanic | tilted | 17.25 | 17.48 | 0.23 |
+| Acid | far | 21.23 | 22.21 | 0.98 |
+| Acid | close | 4.98 | 6.25 | 1.27 |
+| Acid | tilted | 25.90 | 25.80 | -0.10 |
+| Moon, 5 test emitters | far | 8.75 | 8.73 | -0.02 |
+| Moon, 5 test emitters | close | 4.06 | 4.21 | 0.15 |
+| Moon, 5 test emitters | tilted | 9.93 | 9.97 | 0.04 |
+| Moon, 5 burning and 5 smouldering | far | 8.79 | 9.00 | 0.21 |
+| Moon, 5 burning and 5 smouldering | close | 4.08 | 4.34 | 0.26 |
+| Moon, 5 burning and 5 smouldering | tilted | 9.91 | 10.17 | 0.26 |
+
+The effects are cheap. The most they add is 1.27 ms. Read a difference under 0.25 ms as noise, because one round of a pose with nothing to hide came out 0.25 ms apart.
+
+What costs is that every frame an effect asks for draws the whole map again. Temperate, Ice, Cities and Acid take more than the 16.7 ms budget at the far and tilted poses with or without effects. So while only effects move, `EFFECT_FRAME_REFRESHES` in `src/conquest/galaxy3d/frameDemand.ts` draws one frame for every three refreshes, which is 20 a second on a 60 Hz display. At the tilted pose on Temperate that is 32 ms of drawing in every 50 ms. Ice takes about 50 ms there, so it keeps the graphics card busy even at a third.
+
 ## The towns' share
 
 `--towns 1` times the 3D towns on their own. It measures far, close and tilted over both the map centre and the capital, six views. In each, batches with the 3D towns shown and hidden take turns, and the towns' share is the best shown batch less the best hidden one. With `towns=1` the probe also sets `window.__townShadowBytes` to the bytes of shadow texture the towns hold, once the shadows are baked. Output goes to `<label>-towns.jsonl`, and `summary.mjs` prints the share first.
