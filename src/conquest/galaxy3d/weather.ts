@@ -106,31 +106,6 @@ const ASH: readonly AirEmitter[] = [
   },
 ];
 
-/** How many places on a map's lava embers rise from. */
-const EMBER_PLACES = 60;
-
-/**
- * They start yellow, because an orange spark cannot be seen against orange
- * melt.
- */
-const EMBERS: OffShoreEmitter = {
-  kind: "point",
-  places: EMBER_PLACES,
-  within: 5,
-  sprite: "soft",
-  blend: "add",
-  count: 26,
-  life: 4.5,
-  rise: 6,
-  drift: 3,
-  spread: 1.6,
-  size: [0.75, 0.4],
-  color: ["#ffd884", "#ff6410"],
-  opacity: 1,
-  flicker: 0.8,
-  fade: [60, 95],
-};
-
 /** One of a planet's colours, `white` of the way to white. */
 function paled(color: Rgb, white: number): string {
   const [r, g, b] = color.map((c) => Math.round(c + (255 - c) * white));
@@ -278,7 +253,7 @@ export const WEATHER: Record<PlanetId, Weather> = {
   red: { emitters: RED_HAZE },
   // None for good. The Moon has no air.
   moon: NO_WEATHER,
-  volcanic: { emitters: ASH, offShore: [EMBERS], heatHaze: true },
+  volcanic: { emitters: ASH, heatHaze: true },
   acid: { emitters: [], offShore: SEA_MIST, onLowGround: LOW_MIST },
 };
 

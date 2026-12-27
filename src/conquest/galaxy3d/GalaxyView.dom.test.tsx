@@ -961,9 +961,9 @@ describe("GalaxyView with particles over a land map", () => {
 
   describe("on a Volcanic map", () => {
     const ash = WEATHER.volcanic.emitters.reduce((n, e) => n + e.count, 0);
-    it("drops ash and raises embers off the lava", async () => {
+    it("drops ash and raises nothing off the lava", async () => {
       await open({}, {}, { terrainPixels: withShore("volcanic") });
-      expect(h.particles[0].count).toBeGreaterThan(ash);
+      expect(h.particles[0].count).toBe(ash);
     });
 
     it("only snows on an Ice map of the same land", async () => {
