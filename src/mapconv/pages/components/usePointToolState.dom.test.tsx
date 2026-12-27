@@ -20,6 +20,12 @@ const docOf = (...keys: string[]): MapDoc => ({
   overlays: keys.map(overlay),
 });
 
+interface Props {
+  doc: MapDoc;
+  outDir?: string;
+  filesVersion?: number;
+}
+
 function tool(doc: MapDoc) {
   m.read.mockResolvedValue({ files: [] });
   const rule = {
@@ -30,7 +36,7 @@ function tool(doc: MapDoc) {
   };
   const change = vi.fn();
   return renderHook(
-    (props: { doc: MapDoc; outDir?: string; filesVersion?: number }) =>
+    (props: Props) =>
       usePointToolState({
         active: true,
         shown: true,
@@ -44,7 +50,7 @@ function tool(doc: MapDoc) {
         onNeedKey: () => {},
         ...props,
       }),
-    { initialProps: { doc } },
+    { initialProps: { doc } as Props },
   );
 }
 
