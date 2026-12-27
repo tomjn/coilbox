@@ -10,7 +10,8 @@ import { ListRow } from "./ToolButtons";
 /** The map's overlays, and the way to make one. */
 export function OverlayList({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
-  const { overlay, selectOverlay, adding, setAdding } = usePointTool();
+  const { overlay, selectOverlay, adding, setAdding, carryOver } =
+    usePointTool();
   const overlays = doc.overlays ?? [];
   return (
     <div className="space-y-1.5">
@@ -47,6 +48,7 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
                 points: [],
               }),
             );
+            carryOver(undefined, key);
             selectOverlay(overlays.length);
           }}
         />

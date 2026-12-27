@@ -50,6 +50,7 @@ function Panel({
     askedForKey: 0,
     nextValue: undefined,
     setNextValue: () => {},
+    carryOver: () => {},
     files: [],
     filesError: null,
     ...state,

@@ -99,7 +99,7 @@ export function OverlayFields({
   overlay,
 }: MapToolPanelProps & { index: number; overlay: PointOverlay }) {
   const { t } = useLingui();
-  const { files, nextValue, setNextValue } = usePointTool();
+  const { files, nextValue, setNextValue, carryOver } = usePointTool();
   const descriptionId = useId();
   const set = (next: Parameters<typeof changeOverlay>[2]) =>
     change(changeOverlay(doc, index, next));
@@ -118,7 +118,10 @@ export function OverlayFields({
             .filter((_, i) => i !== index)
             .map((one) => one.key)}
           removed={doc.removedOverlays ?? []}
-          onTake={(key) => change(renameOverlay(doc, index, key))}
+          onTake={(key) => {
+            carryOver(overlay.key, key);
+            change(renameOverlay(doc, index, key));
+          }}
         />
         <TextField
           label={t`Name`}

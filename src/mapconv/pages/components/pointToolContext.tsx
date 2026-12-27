@@ -27,6 +27,9 @@ export interface PointToolState {
   askedForKey: number;
   nextValue: number | undefined;
   setNextValue: (value: number | undefined) => void;
+  /** Call when an overlay's key changes from `from` to `to`, or with no `from`
+   *  for a new overlay, so that what is kept by key stays with its overlay. */
+  carryOver: (from: string | undefined, to: string) => void;
   /** The files in the map's folder, or null while they are not known. */
   files: OverlayFile[] | null;
   /** Why they could not be read. */
@@ -44,6 +47,7 @@ const NONE: PointToolState = {
   askedForKey: 0,
   nextValue: undefined,
   setNextValue: () => {},
+  carryOver: () => {},
   files: [],
   filesError: null,
 };

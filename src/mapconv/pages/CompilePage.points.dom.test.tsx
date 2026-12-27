@@ -342,6 +342,25 @@ describe("editing points on the map", () => {
       START[1],
     ]);
   });
+
+  it("keeps the next value through a rename", async () => {
+    await setup(TWO);
+    const next = panel().getByRole("textbox", { name: "Next value" });
+    fireEvent.change(next, { target: { value: "150" } });
+    fireEvent.blur(next);
+    const field = panel().getByRole("textbox", { name: "Key" });
+    fireEvent.change(field, { target: { value: "tar" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    await act(async () => {});
+    click(512, 640);
+    await saved([
+      [
+        [256, 256, undefined],
+        [512, 640, 150],
+      ],
+      START[1],
+    ]);
+  });
 });
 
 describe("with no overlay", () => {

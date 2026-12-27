@@ -111,7 +111,16 @@ export function usePointToolState({
     setAddingOn(on);
     if (on) setAskedForKey((n) => n + 1);
   };
-  const reset = useCallback(() => selectOverlay(0), [selectOverlay]);
+  const reset = useCallback(() => {
+    selectOverlay(0);
+    setNextValues({});
+  }, [selectOverlay]);
+  const carryOver = (from: string | undefined, to: string) =>
+    setNextValues(({ [to]: _, ...rest }) => {
+      if (from === undefined || rest[from] === undefined) return rest;
+      const { [from]: value, ...others } = rest;
+      return { ...others, [to]: value };
+    });
   // A half typed key does not wait for the tool to be chosen again.
   useEffect(() => {
     if (!active) setAddingOn(false);
@@ -213,6 +222,7 @@ export function usePointToolState({
     setAdding,
     askedForKey,
     nextValue,
+    carryOver,
     setNextValue: (value) => {
       if (!current) return;
       setNextValues(({ [current.key]: _, ...rest }) =>
