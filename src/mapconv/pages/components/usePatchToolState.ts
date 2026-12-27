@@ -12,7 +12,6 @@ import { basename, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { clampToMap } from "@/placement/pointer";
 import { sceneToWorld } from "@/placement/scene";
-import { mcAddPatch, mcCleanPatches } from "../../bindings";
 import type { MapDoc, MapPatch, MapPoint } from "../../mapDoc";
 import {
   addPatch,
@@ -32,6 +31,7 @@ import type { Symmetry } from "../../symmetry";
 import { usePatchArt } from "../../usePatchArt";
 import { usePatchHeights } from "../../usePatchHeights";
 import type { PatchToolState } from "./patchToolContext";
+import type { ProjectPictures } from "./projectPictures";
 import { usePatchEditing } from "./usePatchEditing";
 import { type GroundLines, useTileLayer } from "./useTileLayer";
 
@@ -70,6 +70,7 @@ export function usePatchToolState({
   ground,
   range,
   focusOn,
+  addPicture,
 }: {
   /** The Patches tool is on and the document has been read. */
   active: boolean;
@@ -97,6 +98,7 @@ export function usePatchToolState({
   range: { minHeight: number; maxHeight: number };
   /** Turn the camera to a place, to show this many elmos round it. */
   focusOn: (at: MapPoint, radius: number) => void;
+  addPicture: ProjectPictures["add"];
 }) {
   const { t } = useLingui();
   const map = { width: worldWidth, height: worldHeight, symmetry };
@@ -133,20 +135,6 @@ export function usePatchToolState({
     [art.faults, relief.faults],
   );
 
-  // The pictures that nothing names, which undo needed until the project was closed. None is
-  // added before that is over, or it could be deleted before the document names it.
-  const cleaned = useRef<{ folder: string; done: Promise<unknown> } | null>(
-    null,
-  );
-  useEffect(() => {
-    if (!folder || !ready || cleaned.current?.folder === folder) return;
-    // They stay until the next time where this fails.
-    const done = Promise.resolve()
-      .then(() => mcCleanPatches({ folder }))
-      .catch(() => {});
-    cleaned.current = { folder, done };
-  }, [folder, ready]);
-
   const latest = useRef({ folder, doc, change, map });
   latest.current = { folder, doc, change, map };
 
@@ -174,10 +162,7 @@ export function usePatchToolState({
         ],
       });
       if (typeof source !== "string") return;
-      await cleaned.current?.done;
-      const added = await mcAddPatch({
-        ...{ folder, source, width: worldWidth, height: worldHeight },
-      });
+      const added = await addPicture(source);
       // Another project was opened meanwhile.
       if (latest.current.folder === folder) use(added, source, latest.current);
     } catch (e) {
