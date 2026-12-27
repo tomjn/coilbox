@@ -77,8 +77,7 @@ export default function ArchiveDetailPage() {
   const selectedSize = tree?.files.find((f) => f.path === selectedFile)?.size;
 
   if (!data || loading) return <DetailLoading backTo="/library/archives" />;
-  if (!archive)
-    return <NotFound backTo="/library/archives" label={t`archive`} />;
+  if (!archive) return <NotFound backTo="/library/archives" what="archive" />;
 
   // Dependencies: a game's own deps, or a map's other archives.
   const game = data.games.find((g) => g.primaryArchive.name === decoded);

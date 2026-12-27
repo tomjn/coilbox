@@ -206,7 +206,7 @@ export default function UberstressSettings() {
           </SettingRow>
           <SettingRow
             id="uberstress-ramp"
-            label={t`Ramp`}
+            label={t({ message: "Ramp", context: "load test" })}
             helpLabel={t`About the ramp`}
             help={
               <p>

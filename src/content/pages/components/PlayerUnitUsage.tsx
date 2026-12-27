@@ -151,7 +151,7 @@ function Help({ usage, name }: { usage: UnitUsage; name: string }) {
   const analysedNoTeamGames = games(usage.analysedNoTeam);
   const analysedNoDamageGames = games(usage.analysedNoDamage);
   return (
-    <SectionHelp section={t`units ordered`} source="stream">
+    <SectionHelp about={t`About units ordered`} source="stream">
       <p>
         <Trans>
           These are orders {name} gave, not units built. A replay does not say
@@ -259,7 +259,11 @@ const COLUMNS: {
   { column: "matches", label: msg`Games`, numeric: true },
   { column: "units", label: msg`Units`, numeric: true },
   { column: "metal", label: msg`Metal`, numeric: true },
-  { column: "won", label: msg`Won`, numeric: true },
+  {
+    column: "won",
+    label: msg({ message: "Won", context: "games won" }),
+    numeric: true,
+  },
   { column: "finished", label: msg`Finished`, numeric: true },
   { column: "died", label: msg`Died`, numeric: true },
   { column: "damagePerMetal", label: msg`Damage per metal`, numeric: true },

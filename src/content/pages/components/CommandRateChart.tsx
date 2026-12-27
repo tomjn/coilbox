@@ -218,7 +218,7 @@ export function CommandRateChart({
           <Trans>Commands per minute</Trans>
         </h3>
         {explained && (
-          <SectionHelp section={t`commands per minute`} source="stream">
+          <SectionHelp about={t`About commands per minute`} source="stream">
             <p>{i18n._(SENDER_NOTE[source])}</p>
             <p>
               <Trans>

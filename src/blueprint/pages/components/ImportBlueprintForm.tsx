@@ -31,6 +31,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { useMemo, useRef, useState } from "react";
 import { ChallengeCodeInput } from "@/challenge/ChallengeCodeInput";
 import { identify } from "@/container/container";
+import { containerKindPhrase } from "@/container/names";
 import { useUnitsyncScan } from "@/content/config";
 import { ErrorBanner } from "@/content/pages/components/states";
 import { useGameUnits } from "@/content/useGameUnits";
@@ -213,8 +214,8 @@ export function ImportBlueprintForm({
       const id = identify(text);
       if (id.warnings.length > 0) throw new Error(id.warnings[0]);
       if (id.kind !== "unknown" && id.kind !== "blueprint") {
-        const kind = id.kind;
-        throw new Error(t`That code is a coilbox ${kind}, not a blueprint.`);
+        const phrase = containerKindPhrase(id.kind);
+        throw new Error(t`That code is ${phrase}, not a blueprint.`);
       }
       throw new Error(blueprintImportErrorMessage(read.error));
     }

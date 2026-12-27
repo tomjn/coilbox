@@ -135,7 +135,7 @@ export function HubGamePreview({
 
   if (!game || !hub) {
     if (hubLoading) return <DetailLoading backTo="/library/games" />;
-    return <NotFound backTo="/library/games" label={t`game`} />;
+    return <NotFound backTo="/library/games" what="game" />;
   }
 
   // The hub shortname is rarely the scanned name, so once the game is

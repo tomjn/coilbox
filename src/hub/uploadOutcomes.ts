@@ -151,24 +151,6 @@ export interface UploadRun {
 }
 
 /**
- * "picture for bar" or "pictures for bar", and neither half of that when the run
- * was not for one game. The count goes in front of it at the call site, because
- * some of these sentences count and some of them say "any more".
- *
- * Plural for every count but one, so a sentence with no number in it asks for
- * the plural by passing anything else.
- */
-function pictures(count: number, game: string | null | undefined): string {
-  if (game) {
-    return plural(count, {
-      one: `picture for ${game}`,
-      other: `pictures for ${game}`,
-    });
-  }
-  return plural(count, { one: "picture", other: "pictures" });
-}
-
-/**
  * What a finished run is worth telling somebody, as zero, one or two
  * notifications. Pure, so the aggregation can be asserted on without a window.
  */
@@ -188,20 +170,23 @@ export function assetUploadReports(
     const untried = outcomes.filter((o) => o.result === "not_attempted").length;
     // Nothing left is the ordinary end of a run that stopped on its last
     // picture, and there is no number worth saying about it.
-    const untriedNoun = pictures(untried, game);
-    const left =
-      untried === 0
-        ? ""
-        : ` ${plural(untried, {
-            one: `One more ${untriedNoun} was not tried.`,
-            other: `# more ${untriedNoun} were not tried.`,
-          })}`;
+    const said = game
+      ? plural(untried, {
+          one: `One more picture for ${game} was not tried.`,
+          other: `# more pictures for ${game} were not tried.`,
+        })
+      : plural(untried, {
+          one: "One more picture was not tried.",
+          other: "# more pictures were not tried.",
+        });
+    const left = untried === 0 ? "" : ` ${said}`;
     // The fallback names the game because it is the one branch here with no
     // sentence from the hub, and the hub's sentences name the picture.
-    const anyNoun = pictures(0, game);
     const why =
       (stopped.said ? describeError(stopped.said).trim() : "") ||
-      t`The hub would not take any more ${anyNoun} just now.`;
+      (game
+        ? t`The hub would not take any more pictures for ${game} just now.`
+        : t`The hub would not take any more pictures just now.`);
     reports.push({
       title: t`Picture uploads stopped early`,
       body: `${why}${left}`,
@@ -217,14 +202,18 @@ export function assetUploadReports(
       // One cause for the whole run, so the count is the only number worth
       // saying and the hub's own words are not: they describe a picture, and
       // what is wrong is the build that made every one of them.
-      const refusedNoun = pictures(refusedCount, game);
-      const refused = plural(refusedCount, {
-        one: `The hub refused a ${refusedNoun}`,
-        other: `The hub refused all # ${refusedNoun}`,
-      });
       reports.push({
         title: t`Coilbox is out of date`,
-        body: t`${refused} because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.`,
+        body: game
+          ? plural(refusedCount, {
+              one: `The hub refused a picture for ${game} because this copy of coilbox makes them the way an older hub took them. Update coilbox and it will go.`,
+              other: `The hub refused all # pictures for ${game} because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.`,
+            })
+          : plural(refusedCount, {
+              one: "The hub refused a picture because this copy of coilbox makes them the way an older hub took them. Update coilbox and it will go.",
+              other:
+                "The hub refused all # pictures because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.",
+            }),
         level: "error",
       });
     } else {
@@ -267,11 +256,15 @@ export function assetUploadFailureReport(
   run: UploadRun = {},
 ): NotifyInput {
   const { game = null } = run;
-  const assetNoun = pictures(assets, game);
-  const left = plural(assets, {
-    one: `One ${assetNoun} was not sent.`,
-    other: `# ${assetNoun} were not sent.`,
-  });
+  const left = game
+    ? plural(assets, {
+        one: `One picture for ${game} was not sent.`,
+        other: `# pictures for ${game} were not sent.`,
+      })
+    : plural(assets, {
+        one: "One picture was not sent.",
+        other: "# pictures were not sent.",
+      });
   return {
     title: t`Picture uploads stopped early`,
     body: `${said.trim() || t`The hub would not take any just now.`} ${left}`,
@@ -300,10 +293,12 @@ export function assetUploadStoppedReport(
     one: "One picture had already gone, and it stays on the hub.",
     other: "# pictures had already gone, and they stay on the hub.",
   });
-  const sendingNoun = pictures(0, game);
+  const stopped = game
+    ? t`Coilbox has stopped sending pictures for ${game}.`
+    : t`Coilbox has stopped sending pictures.`;
   return {
     title: t`You stopped the picture uploads`,
-    body: t`Coilbox has stopped sending ${sendingNoun}. ${already}`,
+    body: `${stopped} ${already}`,
     level: "info",
   };
 }

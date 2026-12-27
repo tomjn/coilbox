@@ -183,7 +183,7 @@ export function ImportChallengeForm({
   return (
     <SharedImportChallengeForm
       helpText={t`Paste a challenge code shared by another player to generate the identical warpath on your own install.`}
-      substitutedNoun={t`encounters`}
+      substitutedNote={t`You do not have every map this challenge names. Those encounters say which map they should have used.`}
       initialCode={initialCode}
       decode={decodeWarpathChallenge}
       identityOf={warpathIdentity}

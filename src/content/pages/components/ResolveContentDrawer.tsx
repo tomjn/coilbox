@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Select, Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import {
   AlertTriangle,
@@ -32,6 +32,7 @@ function RequirementRow({
   const error = resolve.errorFor(req);
   const done = status === "done";
   const active = status === "active" || status === "queued";
+  const { kind } = req;
   const kindLabel =
     req.kind === "game"
       ? t`Game`
@@ -40,14 +41,6 @@ function RequirementRow({
         : req.kind === "dependency"
           ? t`Archive`
           : t`Engine`;
-  const kindNoun =
-    req.kind === "game"
-      ? t`game`
-      : req.kind === "map"
-        ? t`map`
-        : req.kind === "dependency"
-          ? t`archive`
-          : t`engine`;
   const gameName = req.kind === "dependency" ? req.gameName : "";
 
   return (
@@ -99,7 +92,13 @@ function RequirementRow({
       {req.kind !== "dependency" && req.noDownload && !done && (
         <p className="text-xs text-muted-foreground">
           <Trans>
-            Coilbox has no download for this {kindNoun}. Add it in{" "}
+            <Select
+              value={kind}
+              _game="Coilbox has no download for this game."
+              _map="Coilbox has no download for this map."
+              other="Coilbox has no download for this engine."
+            />{" "}
+            Add it in{" "}
             <Link className="underline underline-offset-4" to="/library/games">
               Content &gt; Games
             </Link>

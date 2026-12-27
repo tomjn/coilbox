@@ -1191,7 +1191,7 @@ function UnitsView({
       }
       rail={
         <>
-          <MapHelp section={tr`the recorded match`}>
+          <MapHelp about={tr`About the recorded match`}>
             <Legend
               boxes={on.startBoxes && startAreas.areas.length > 0}
               dots={dots.length > 0}

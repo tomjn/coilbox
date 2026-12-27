@@ -69,6 +69,10 @@ describe("a word with two meanings", () => {
     ["zh-Hans", "Ready", "release state", "准备", "已就绪"],
     ["de", "Key", "map option", "Keyframe", "Schlüssel"],
     ["de", "Reload", "weapon", "Neu laden", "Nachladen"],
+    ["it", "Won", "games won", "Vittoria", "Vinte"],
+    ["it", "Lost", "units lost", "Sconfitta", "Perse"],
+    ["pl", "Temperate", "tile set", "Umiarkowana", "Umiarkowany"],
+    ["pl", "Played", "date of a match", "Rozegrane", "Rozegrano"],
   ])("in %s, %s has another for %s", (code, word, context, plain, other) => {
     const { messages } = catalogs[`../locales/${code}/messages.po`];
     expect(messages[generateMessageId(word)]).toEqual([plain]);

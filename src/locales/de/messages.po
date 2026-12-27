@@ -10,7 +10,7 @@ msgstr ""
 #: src/content/mapImage.ts
 #, fuzzy
 msgid " in {window}"
-msgstr " in {window}"
+msgstr " ({window})"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -288,7 +288,7 @@ msgstr "„{name}“ wird aus Ihrer Bibliothek entfernt. Ein Szenario, das berei
 #: src/blueprint/bar.ts
 #, fuzzy
 msgid "\"{name}\" has no buildings, and a game's blueprints file holds buildings and nothing about the ground, so there is nothing of it to write."
-msgstr "„{name}“ hat keine Gebäude, und die Blueprint-Datei eines Spiels enthält Gebäude und nichts über das Gelände, daher gibt es nichts zu schreiben."
+msgstr "„{name}“ hat keine Gebäude, und die Bauplandatei eines Spiels enthält Gebäude und nichts über das Gelände, daher gibt es nichts zu schreiben."
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -552,7 +552,7 @@ msgstr "{0, plural, one {{changeCount} von # Einheit ändert sich} other {{chang
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{0, plural, one {{contributing} of {available} has anything on this layer in {when}.} other {{contributing} of {available} have anything on this layer in {when}.}}"
-msgstr "{0, plural, one {{contributing} von {available} hat in {when} etwas auf dieser Ebene.} other {{contributing} von {available} haben in {when} etwas auf dieser Ebene.}}"
+msgstr "{0, plural, one {{contributing} von {available} hat ({when}) etwas auf dieser Ebene.} other {{contributing} von {available} haben ({when}) etwas auf dieser Ebene.}}"
 
 #. placeholder {0}: rest.length
 #: src/home/zones/Greeting.tsx
@@ -871,11 +871,9 @@ msgstr "{0, plural, one {# Partie · Ausgang unbekannt} other {# Partien · Ausg
 msgid "{0, plural, one {# game indexed} other {# games indexed}}"
 msgstr "{0, plural, one {# Partie indiziert} other {# Partien indiziert}}"
 
-#. placeholder {0}: counts.games
 #. placeholder {0}: p.games
 #. placeholder {0}: record.games
 #: src/content/pages/components/AiRecordSection.tsx
-#: src/content/pages/components/FolderRow.tsx
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
 msgid "{0, plural, one {# game} other {# games}}"
@@ -1699,13 +1697,13 @@ msgstr "{0, plural, one {Die # Partie auf dieser Karte in Ihrer Bibliothek ist i
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "{0, plural, one {the first # minute} other {the first # minutes}}"
-msgstr "{0, plural, one {der ersten # Minute} other {den ersten # Minuten}}"
+msgstr "{0, plural, one {die erste # Minute} other {die ersten # Minuten}}"
 
 #. placeholder {0}: window.minutes
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
-msgstr "{0, plural, one {der letzten # Minute} other {den letzten # Minuten}}"
+msgstr "{0, plural, one {die letzte # Minute} other {die letzten # Minuten}}"
 
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
@@ -1766,6 +1764,18 @@ msgstr "{0, plural, one {# Änderung in {files} geschrieben.} other {# Änderung
 #, fuzzy
 msgid "{0, select, galaxy {{count} systems} theatre {{count} locations} cities {{count} cities} territories {{count} provinces} other {{count} locations}}"
 msgstr "{0, select, galaxy {{count} Systeme} theatre {{count} Orte} cities {{count} Städte} territories {{count} Provinzen} other {{count} Orte}}"
+
+#. placeholder {0}: asset.kind.id
+#: src/workshop/pages/components/UnitFieldRow.tsx
+#, fuzzy
+msgid "{0, select, model {{archiveLabel} has no model at this path.} script {{archiveLabel} has no script at this path.} other {{archiveLabel} has no picture at this path.}}"
+msgstr "{0, select, model {In {archiveLabel} gibt es an diesem Pfad kein Modell.} script {In {archiveLabel} gibt es an diesem Pfad kein Skript.} other {In {archiveLabel} gibt es an diesem Pfad kein Bild.}}"
+
+#. placeholder {0}: asset.kind.id
+#: src/workshop/pages/components/UnitFieldRow.tsx
+#, fuzzy
+msgid "{0, select, model {Choose a model from {archiveLabel}} script {Choose a script from {archiveLabel}} other {Choose a picture from {archiveLabel}}}"
+msgstr "{0, select, model {Modell aus {archiveLabel} wählen} script {Skript aus {archiveLabel} wählen} other {Bild aus {archiveLabel} wählen}}"
 
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
@@ -1901,12 +1911,6 @@ msgstr "Einheiten von {0}"
 #, fuzzy
 msgid "{0} uses its own widgets, not the ones for all games."
 msgstr "{0} nutzt eigene Widgets, nicht die für alle Spiele."
-
-#. placeholder {0}: step.label
-#: src/hub/replaySend/runner.ts
-#, fuzzy
-msgid "{0} was not sent"
-msgstr "{0} wurde nicht gesendet"
 
 #. placeholder {0}: i + 1
 #. placeholder {1}: round(s.x)
@@ -2110,11 +2114,6 @@ msgstr "{app} unterstützt auch andere Spiele. Sie finden sie nach dem Setup unt
 msgid "{archive} is a packed archive, so coilbox cannot install into it directly. Copy the output folder over the game yourself, remove the original <0>.3do</0> files, and fix any unit definition that spells <1>.3do</1> in its <2>objectname</2>. Or extract the game to a <3>.sdd</3> copy first and run this again from there."
 msgstr "{archive} ist ein gepacktes Archiv, daher kann coilbox nicht direkt hinein installieren. Kopieren Sie den Ausgabeordner selbst über das Spiel, entfernen Sie die ursprünglichen <0>.3do</0>-Dateien und korrigieren Sie jede Einheitendefinition, die in ihrem <2>objectname</2> <1>.3do</1> schreibt. Oder entpacken Sie das Spiel zuerst in eine <3>.sdd</3>-Kopie und führen Sie dies dort erneut aus."
 
-#: src/workshop/pages/components/UnitFieldRow.tsx
-#, fuzzy
-msgid "{archiveLabel} has no {noun} at this path."
-msgstr "{noun}: an diesem Pfad nicht in {archiveLabel} vorhanden."
-
 #: src/workshop/pages/components/AssetPicker.tsx
 #, fuzzy
 msgid "{archiveLabel}, under {fieldRoot}/"
@@ -2132,8 +2131,13 @@ msgstr "{armorMoves, plural, one {# Einheit in eine andere Panzerungsklasse vers
 
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
-msgid "{assets, plural, one {One {assetNoun} was not sent.} other {# {assetNoun} were not sent.}}"
-msgstr "{assets, plural, one {Ein {assetNoun} wurde nicht gesendet.} other {# {assetNoun} wurden nicht gesendet.}}"
+msgid "{assets, plural, one {One picture for {game} was not sent.} other {# pictures for {game} were not sent.}}"
+msgstr "{assets, plural, one {Ein Bild für {game} wurde nicht gesendet.} other {# Bilder für {game} wurden nicht gesendet.}}"
+
+#: src/hub/uploadOutcomes.ts
+#, fuzzy
+msgid "{assets, plural, one {One picture was not sent.} other {# pictures were not sent.}}"
+msgstr "{assets, plural, one {Ein Bild wurde nicht gesendet.} other {# Bilder wurden nicht gesendet.}}"
 
 #: src/content/pages/components/UnitModelPanel.tsx
 #, fuzzy
@@ -2328,7 +2332,7 @@ msgstr "{boxes, plural, one {# Startbereich} other {# Startbereiche}}"
 #: src/content/replayStartAreas.ts
 #, fuzzy
 msgid "{boxTeam} start box"
-msgstr "Startbox {boxTeam}"
+msgstr "Startbereich {boxTeam}"
 
 #: src/lego/buildList.ts
 #, fuzzy
@@ -2585,6 +2589,11 @@ msgstr "{connectorLabel}: {onIt}"
 msgid "{connectorLabel}: empty"
 msgstr "{connectorLabel}: leer"
 
+#: src/content/mapAggregate.ts
+#, fuzzy
+msgid "{contributing, plural, one {across {matches} match} other {across {matches} matches}}"
+msgstr "{contributing, plural, one {über {matches} Partie} other {über {matches} Partien}}"
+
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "{converted, plural, one {# piece was drawn as quads or a triangle strip and has been converted to triangles, which is what the engine does on load anyway.} other {# pieces were drawn as quads or a triangle strip and have been converted to triangles, which is what the engine does on load anyway.}}"
@@ -2705,6 +2714,12 @@ msgstr "{count, plural, one {# Dialog-Clip konnte nicht gelesen werden und ist d
 #, fuzzy
 msgid "{count, plural, one {# feature would be added.} other {# features would be added.}}"
 msgstr "{count, plural, one {# Kartenobjekt würde hinzugefügt.} other {# Kartenobjekte würden hinzugefügt.}}"
+
+#: src/content/pages/components/FolderRow.tsx
+#, fuzzy
+msgctxt "installed games"
+msgid "{count, plural, one {# game} other {# games}}"
+msgstr "{count, plural, one {# Spiel} other {# Spiele}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -2880,16 +2895,6 @@ msgstr "{count, plural, one {# Vorlage aus Chobby importiert} other {# Vorlagen 
 #, fuzzy
 msgid "{count, plural, one {Pasted, but # piece isn't in this pack and won't show geometry until reassigned.} other {Pasted, but # pieces aren't in this pack and won't show geometry until reassigned.}}"
 msgstr "{count, plural, one {Eingefügt, aber # Teil ist nicht in diesem Paket und zeigt erst nach Neuzuweisung Geometrie.} other {Eingefügt, aber # Teile sind nicht in diesem Paket und zeigen erst nach Neuzuweisung Geometrie.}}"
-
-#: src/hub/uploadOutcomes.ts
-#, fuzzy
-msgid "{count, plural, one {picture for {game}} other {pictures for {game}}}"
-msgstr "{count, plural, one {Bild für {game}} other {Bilder für {game}}}"
-
-#: src/hub/uploadOutcomes.ts
-#, fuzzy
-msgid "{count, plural, one {picture} other {pictures}}"
-msgstr "{count, plural, one {Bild} other {Bilder}}"
 
 #: src/workshop/pages/components/DiskDiffDrawer.tsx
 #: src/workshop/pages/components/InPlaceWrite.tsx
@@ -3268,15 +3273,10 @@ msgstr "{errorCount, plural, one {unitsync hatte beim Lesen des Spiels # Beansta
 msgid "{errors, plural, one {# {command} attempt failed, so connections didn't stay open to sustain the hold.} other {# {command} attempts failed, so connections didn't stay open to sustain the hold.}}"
 msgstr "{errors, plural, one {# {command}-Versuch ist fehlgeschlagen, daher blieben die Verbindungen nicht lange genug offen, um das Halten aufrechtzuerhalten.} other {# {command}-Versuche sind fehlgeschlagen, daher blieben die Verbindungen nicht lange genug offen, um das Halten aufrechtzuerhalten.}}"
 
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "{events, plural, one {{count} {one}} other {{count} {many}}}"
-msgstr "{events, plural, one {{count} {one}} other {{count} {many}}}"
-
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{events} in {when}, from {fromMatches}."
-msgstr "{events} in {when}, aus {fromMatches}."
+msgstr "{events} ({when}), aus {fromMatches}."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -3470,6 +3470,11 @@ msgstr "{filename} ist nicht das, was der Hub angibt. Coilbox konnte den Hub nic
 #, fuzzy
 msgid "{filename} is not what the hub says it is. The hub has been told. The file stays installed."
 msgstr "{filename} ist nicht das, was der Hub angibt. Der Hub wurde benachrichtigt. Die Datei bleibt installiert."
+
+#: src/hub/replaySend/runner.ts
+#, fuzzy
+msgid "{filename} was not sent"
+msgstr "{filename} wurde nicht gesendet"
 
 #: src/deeplink/replayFiles.ts
 #, fuzzy
@@ -3984,10 +3989,15 @@ msgid "{gameNameShown} has no {stored} class, so the engine drops this unit at l
 msgstr "{gameNameShown} hat keine Klasse {stored}, daher verwirft die Engine diese Einheit beim Laden. Wählen Sie eine andere."
 
 #: src/career/pages/CareerPage.tsx
-#: src/profile/health.ts
 #, fuzzy
 msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# Partie} other {# Partien}}"
+
+#: src/profile/health.ts
+#, fuzzy
+msgctxt "installed games"
+msgid "{games, plural, one {# game} other {# games}}"
+msgstr "{games, plural, one {# Spiel} other {# Spiele}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -4352,6 +4362,86 @@ msgstr "{kind, select, campaign {eine Kampagne} coilbox_campaign {eine coilbox-K
 msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {The hub does not carry keymaps yet.} other {The hub does not carry this kind of file yet.}}"
 msgstr "{kind, select, campaign {Der Hub führt noch keine Kampagnen.} keymap {Der Hub führt noch keine Tastenbelegungen.} other {Der Hub führt diese Art Datei noch nicht.}}"
 
+#: src/hub/manualSend/run.ts
+#, fuzzy
+msgid "{kind, select, game {{label} was not sent to the hub} other {{label} was not sent to the hub}}"
+msgstr "{kind, select, game {Das Spiel {label} wurde nicht an den Hub gesendet} other {Die Karte {label} wurde nicht an den Hub gesendet}}"
+
+#: src/content/pages/components/ResolveContentDrawer.tsx
+#, fuzzy
+msgid "{kind, select, game {Coilbox has no download for this game.} map {Coilbox has no download for this map.} other {Coilbox has no download for this engine.}} Add it in <0>Content > Games</0>, then try again."
+msgstr "{kind, select, game {Coilbox hat für dieses Spiel keinen Download.} map {Coilbox hat für diese Karte keinen Download.} other {Coilbox hat für diese Engine keinen Download.}} Fügen Sie ihn unter <0>Inhalte > Spiele</0> hinzu und versuchen Sie es dann erneut."
+
+#: src/multiplayer/battles/useHostContent.ts
+#, fuzzy
+msgid "{kind, select, game {Couldn't hash the game, so it may be missing a dependency or be unreadable.} other {Couldn't hash the map, so it may be missing a dependency or be unreadable.}}"
+msgstr "{kind, select, game {Der Hash des Spiels konnte nicht berechnet werden, daher fehlt vielleicht eine Abhängigkeit, oder es ist unlesbar.} other {Der Hash der Karte konnte nicht berechnet werden, daher fehlt vielleicht eine Abhängigkeit, oder sie ist unlesbar.}}"
+
+#: src/multiplayer/battles/useHostContent.ts
+#, fuzzy
+msgid "{kind, select, game {Couldn't hash the game: {firstError}} other {Couldn't hash the map: {firstError}}}"
+msgstr "{kind, select, game {Der Hash des Spiels konnte nicht berechnet werden: {firstError}} other {Der Hash der Karte konnte nicht berechnet werden: {firstError}}}"
+
+#: src/multiplayer/battles/useHostContent.ts
+#, fuzzy
+msgid "{kind, select, game {Failed to read the game: {firstError}} other {Failed to read the map: {firstError}}}"
+msgstr "{kind, select, game {Das Spiel konnte nicht gelesen werden: {firstError}} other {Die Karte konnte nicht gelesen werden: {firstError}}}"
+
+#: src/multiplayer/battles/useHostContent.ts
+#, fuzzy
+msgid "{kind, select, game {Failed to read the game.} other {Failed to read the map.}}"
+msgstr "{kind, select, game {Das Spiel konnte nicht gelesen werden.} other {Die Karte konnte nicht gelesen werden.}}"
+
+#: src/hub/upload/messages.ts
+#, fuzzy
+msgid "{kind, select, map {{name} is on the hub} game {{name} is on the hub} replay {The replay on {name} is on the hub} track {The track of the match on {name} is on the hub} other {{name} is on the hub}}"
+msgstr "{kind, select, map {Die Karte {name} ist im Hub} game {Das Spiel {name} ist im Hub} replay {Die Wiederholung auf {name} ist im Hub} track {Die Spur der Partie auf {name} ist im Hub} other {{name} ist im Hub}}"
+
+#: src/hub/upload/messages.ts
+#, fuzzy
+msgid "{kind, select, map {{name} was not uploaded} game {{name} was not uploaded} replay {The replay on {name} was not uploaded} track {The track of the match on {name} was not uploaded} other {{name} was not uploaded}}"
+msgstr "{kind, select, map {Die Karte {name} wurde nicht hochgeladen} game {Das Spiel {name} wurde nicht hochgeladen} replay {Die Wiederholung auf {name} wurde nicht hochgeladen} track {Die Spur der Partie auf {name} wurde nicht hochgeladen} other {{name} wurde nicht hochgeladen}}"
+
+#: src/hub/upload/messages.ts
+#, fuzzy
+msgid "{kind, select, map {{name} was refused} game {{name} was refused} replay {The replay on {name} was refused} track {The track of the match on {name} was refused} other {{name} was refused}}"
+msgstr "{kind, select, map {Die Karte {name} wurde abgelehnt} game {Das Spiel {name} wurde abgelehnt} replay {Die Wiederholung auf {name} wurde abgelehnt} track {Die Spur der Partie auf {name} wurde abgelehnt} other {{name} wurde abgelehnt}}"
+
+#: src/hub/upload/messages.ts
+#, fuzzy
+msgid "{kind, select, map {{name} was removed from the hub} game {{name} was removed from the hub} replay {The replay on {name} was removed from the hub} track {The track of the match on {name} was removed from the hub} other {{name} was removed from the hub}}"
+msgstr "{kind, select, map {Die Karte {name} wurde aus dem Hub entfernt} game {Das Spiel {name} wurde aus dem Hub entfernt} replay {Die Wiederholung auf {name} wurde aus dem Hub entfernt} track {Die Spur der Partie auf {name} wurde aus dem Hub entfernt} other {{name} wurde aus dem Hub entfernt}}"
+
+#: src/hub/upload/messages.ts
+#, fuzzy
+msgid "{kind, select, map {{name}} game {{name}} replay {The replay on {name}} track {The track of the match on {name}} other {{name}}}"
+msgstr "{kind, select, map {{name}} game {{name}} replay {Die Wiederholung auf {name}} track {Die Spur der Partie auf {name}} other {{name}}}"
+
+#: src/hub/upload/messages.ts
+#, fuzzy
+msgid "{kind, select, map {Stopped uploading {name}} game {Stopped uploading {name}} replay {Stopped uploading the replay on {name}} track {Stopped uploading the track of the match on {name}} other {Stopped uploading {name}}}"
+msgstr "{kind, select, map {Hochladen der Karte {name} gestoppt} game {Hochladen des Spiels {name} gestoppt} replay {Hochladen der Wiederholung auf {name} gestoppt} track {Hochladen der Spur der Partie auf {name} gestoppt} other {Hochladen von {name} gestoppt}}"
+
+#: src/hub/upload/messages.ts
+#, fuzzy
+msgid "{kind, select, map {The hub already has {name}} game {The hub already has {name}} replay {The hub already has the replay on {name}} track {The hub already has the track of the match on {name}} other {The hub already has {name}}}"
+msgstr "{kind, select, map {Der Hub hat die Karte {name} bereits} game {Der Hub hat das Spiel {name} bereits} replay {Der Hub hat die Wiederholung auf {name} bereits} track {Der Hub hat die Spur der Partie auf {name} bereits} other {Der Hub hat {name} bereits}}"
+
+#: src/workshop/pages/components/AssetPicker.tsx
+#, fuzzy
+msgid "{kind, select, model {Choose a model for {label}} script {Choose a script for {label}} other {Choose a picture for {label}}}"
+msgstr "{kind, select, model {Modell für {label} wählen} script {Skript für {label} wählen} other {Bild für {label} wählen}}"
+
+#: src/workshop/pages/components/AssetPicker.tsx
+#, fuzzy
+msgid "{kind, select, model {Pick a model to see it.} script {Pick a script to see it.} other {Pick a picture to see it.}}"
+msgstr "{kind, select, model {Wählen Sie ein Modell, um es zu sehen.} script {Wählen Sie ein Skript, um es zu sehen.} other {Wählen Sie ein Bild, um es zu sehen.}}"
+
+#: src/workshop/pages/components/AssetPicker.tsx
+#, fuzzy
+msgid "{kind, select, model {Use this model} script {Use this script} other {Use this picture}}"
+msgstr "{kind, select, model {Dieses Modell verwenden} script {Dieses Skript verwenden} other {Dieses Bild verwenden}}"
+
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
 msgid "{kind}, {when}: {text}"
@@ -4427,11 +4517,6 @@ msgstr "{label} ist als entpackter Ordner installiert. Der Hub nimmt eine einzel
 msgid "{label} is installed through rapid. The hub takes one .sd7 or .sdz file, so it cannot be uploaded."
 msgstr "{label} ist über Rapid installiert. Der Hub nimmt eine einzelne .sd7- oder .sdz-Datei, daher kann es nicht hochgeladen werden."
 
-#: src/hub/upload/messages.ts
-#, fuzzy
-msgid "{label} is on the hub"
-msgstr "{label} ist im Hub"
-
 #: src/lego/timelineModel.ts
 #, fuzzy
 msgid "{label} of {piece}, frame {frame}, {degrees} degrees"
@@ -4446,33 +4531,6 @@ msgstr "{label} von {piece}, Frame {frame}, {elmos} Elmos"
 #, fuzzy
 msgid "{label} volume"
 msgstr "Lautstärke {label}"
-
-#: src/content/pages/components/SendReplayToHub.tsx
-#: src/hub/replaySend/runner.ts
-#, fuzzy
-msgid "{label} was not sent"
-msgstr "{label} wurde nicht gesendet"
-
-#: src/hub/manualSend/run.ts
-#, fuzzy
-msgid "{label} was not sent to the hub"
-msgstr "{label} wurde nicht an den Hub gesendet"
-
-#: src/hub/upload/messages.ts
-#: src/hub/upload/UploadToHubButton.tsx
-#, fuzzy
-msgid "{label} was not uploaded"
-msgstr "{label} wurde nicht hochgeladen"
-
-#: src/hub/upload/messages.ts
-#, fuzzy
-msgid "{label} was refused"
-msgstr "{label} wurde abgelehnt"
-
-#: src/hub/upload/messages.ts
-#, fuzzy
-msgid "{label} was removed from the hub"
-msgstr "{label} wurde aus dem Hub entfernt"
 
 #: src/lego/pages/components/StatsSection.tsx
 #, fuzzy
@@ -4558,6 +4616,16 @@ msgstr "{LARGE_STEP_SECONDS, plural, one {# Sekunde zurück} other {# Sekunden z
 #, fuzzy
 msgid "{LARGE_STEP_SECONDS, plural, one {Forward # second} other {Forward # seconds}}"
 msgstr "{LARGE_STEP_SECONDS, plural, one {# Sekunde vor} other {# Sekunden vor}}"
+
+#: src/content/mapAggregate.ts
+#, fuzzy
+msgid "{layer, select, buildings {{events, plural, one {{count} order to place a building} other {{count} orders to place a building}}} defence {{events, plural, one {{count} order to place a defence} other {{count} orders to place a defence}}} economy {{events, plural, one {{count} order to place an economy building} other {{count} orders to place an economy building}}} orders {{events, plural, one {{count} order} other {{count} orders}}} deaths {{events, plural, one {{count} death} other {{count} deaths}}} other {{events, plural, one {{count} point of damage} other {{count} points of damage}}}}"
+msgstr "{layer, select, buildings {{events, plural, one {{count} Befehl zum Platzieren eines Gebäudes} other {{count} Befehle zum Platzieren eines Gebäudes}}} defence {{events, plural, one {{count} Befehl zum Platzieren einer Verteidigung} other {{count} Befehle zum Platzieren einer Verteidigung}}} economy {{events, plural, one {{count} Befehl zum Platzieren eines Wirtschaftsgebäudes} other {{count} Befehle zum Platzieren eines Wirtschaftsgebäudes}}} orders {{events, plural, one {{count} Befehl} other {{count} Befehle}}} deaths {{events, plural, one {{count} Verlust} other {{count} Verluste}}} other {{events, plural, one {{count} Schadenspunkt} other {{count} Schadenspunkte}}}}"
+
+#: src/content/mapAggregate.ts
+#, fuzzy
+msgid "{layer, select, buildings {{share} of a match's orders to place a building} defence {{share} of a match's orders to place a defence} economy {{share} of a match's orders to place an economy building} orders {{share} of a match's orders} deaths {{share} of a match's deaths} other {{share} of a match's points of damage}}"
+msgstr "{layer, select, buildings {{share} der Befehle einer Partie zum Platzieren eines Gebäudes} defence {{share} der Befehle einer Partie zum Platzieren einer Verteidigung} economy {{share} der Befehle einer Partie zum Platzieren eines Wirtschaftsgebäudes} orders {{share} der Befehle einer Partie} deaths {{share} der Verluste einer Partie} other {{share} der Schadenspunkte einer Partie}}"
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -5720,6 +5788,11 @@ msgstr "{n, plural, one {{count} Partie} other {{count} Partien}}"
 msgid "{n, plural, one {# chat line from {when}} other {# chat lines from {when}}}"
 msgstr "{n, plural, one {# Chatzeile von {when}} other {# Chatzeilen von {when}}}"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
+msgid "{n, plural, one {# chat line from before the game} other {# chat lines from before the game}}"
+msgstr "{n, plural, one {# Chatzeile von vor dem Spiel} other {# Chatzeilen von vor dem Spiel}}"
+
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
 msgid "{n, plural, one {# entry} other {# entries}}"
@@ -5768,6 +5841,11 @@ msgstr "{n, plural, one {# Teilnehmer} other {# Teilnehmer}}"
 msgid "{n, plural, one {# player event from {when}} other {# player events from {when}}}"
 msgstr "{n, plural, one {# Spielerereignis von {when}} other {# Spielerereignisse von {when}}}"
 
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
+msgid "{n, plural, one {# player event from before the game} other {# player events from before the game}}"
+msgstr "{n, plural, one {# Spielerereignis von vor dem Spiel} other {# Spielerereignisse von vor dem Spiel}}"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{n, plural, one {# player} other {# players}}"
@@ -5782,6 +5860,11 @@ msgstr "{n, plural, one {# Vorlage} other {# Vorlagen}}"
 #, fuzzy
 msgid "{n, plural, one {# scenario} other {# scenarios}}"
 msgstr "{n, plural, one {# Szenario} other {# Szenarien}}"
+
+#: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
+msgid "{n, plural, one {# unit destroyed from {when}} other {# units destroyed from {when}}}"
+msgstr "{n, plural, one {# Einheit ab {when} zerstört} other {# Einheiten ab {when} zerstört}}"
 
 #: src/hub/removePlan.ts
 #, fuzzy
@@ -5807,11 +5890,6 @@ msgstr "{n, plural, one {# Wiederholung verschoben ({size}).} other {# Wiederhol
 #, fuzzy
 msgid "{n, plural, one {Removed # clip ({size}).} other {Removed # clips ({size}).}}"
 msgstr "{n, plural, one {# Clip entfernt ({size}).} other {# Clips entfernt ({size}).}}"
-
-#: src/content/pages/components/ReplayTimelineDock.tsx
-#, fuzzy
-msgid "{n} units destroyed from {when}"
-msgstr "{n} Einheiten zerstört ab {when}"
 
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
@@ -6024,11 +6102,6 @@ msgstr "{name}, Teil {n}"
 #, fuzzy
 msgid "{name} preview"
 msgstr "Vorschau von {name}"
-
-#: src/hub/upload/ArchiveUploadBadge.tsx
-#, fuzzy
-msgid "{name} progress"
-msgstr "Fortschritt von {name}"
 
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
@@ -6979,11 +7052,6 @@ msgstr "{queuedCount, plural, one {# eingereiht} other {# eingereiht}}"
 msgid "{radius} elmos"
 msgstr "{radius} Elmos"
 
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "{rate, plural, one {{shown} {one}} other {{shown} {many}}}"
-msgstr "{rate, plural, one {{shown} {one}} other {{shown} {many}}}"
-
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
 msgid "{rate} a minute"
@@ -7046,18 +7114,18 @@ msgstr "{refused, plural, one {gibt # Farbfeld an, das sich nicht verwenden läs
 
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
-msgid "{refused} because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go."
-msgstr "{refused}, weil diese coilbox-Version sie so erstellt, wie ein älterer Hub sie angenommen hat. Aktualisieren Sie coilbox, dann gehen sie durch."
-
-#: src/hub/uploadOutcomes.ts
-#, fuzzy
 msgid "{refusedCount, plural, one {Coilbox will not send it again: the same bytes get the same answer.} other {Coilbox will not send them again: the same bytes get the same answer.}}"
 msgstr "{refusedCount, plural, one {Coilbox sendet es nicht erneut: Dieselben Bytes bekommen dieselbe Antwort.} other {Coilbox sendet sie nicht erneut: Dieselben Bytes bekommen dieselbe Antwort.}}"
 
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
-msgid "{refusedCount, plural, one {The hub refused a {refusedNoun}} other {The hub refused all # {refusedNoun}}}"
-msgstr "{refusedCount, plural, one {Der Hub hat ein {refusedNoun} abgelehnt} other {Der Hub hat alle # {refusedNoun} abgelehnt}}"
+msgid "{refusedCount, plural, one {The hub refused a picture because this copy of coilbox makes them the way an older hub took them. Update coilbox and it will go.} other {The hub refused all # pictures because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.}}"
+msgstr "{refusedCount, plural, one {Der Hub hat ein Bild abgelehnt, weil diese coilbox-Version es so erstellt, wie ein älterer Hub es angenommen hat. Aktualisieren Sie coilbox, dann geht es durch.} other {Der Hub hat alle # Bilder abgelehnt, weil diese coilbox-Version sie so erstellt, wie ein älterer Hub sie angenommen hat. Aktualisieren Sie coilbox, dann gehen sie durch.}}"
+
+#: src/hub/uploadOutcomes.ts
+#, fuzzy
+msgid "{refusedCount, plural, one {The hub refused a picture for {game} because this copy of coilbox makes them the way an older hub took them. Update coilbox and it will go.} other {The hub refused all # pictures for {game} because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.}}"
+msgstr "{refusedCount, plural, one {Der Hub hat ein Bild für {game} abgelehnt, weil diese coilbox-Version es so erstellt, wie ein älterer Hub es angenommen hat. Aktualisieren Sie coilbox, dann geht es durch.} other {Der Hub hat alle # Bilder für {game} abgelehnt, weil diese coilbox-Version sie so erstellt, wie ein älterer Hub sie angenommen hat. Aktualisieren Sie coilbox, dann gehen sie durch.}}"
 
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
@@ -7353,7 +7421,7 @@ msgstr "{severeCount, plural, one {# Prüfung} other {# Prüfungen}}"
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "{shadingMap} is the shading map, which the engine reads as glow in red and shine in green. It is kept with the unit and written back out by the export, though nothing here draws it."
-msgstr "{shadingMap} ist die Shading-Map, die die Engine als Leuchten im Rot- und Glanz im Grünkanal liest. Sie wird mit der Einheit aufbewahrt und beim Export wieder geschrieben, auch wenn hier nichts sie zeichnet."
+msgstr "{shadingMap} ist die Schattierungskarte, die die Engine als Leuchten im Rot- und Glanz im Grünkanal liest. Sie wird mit der Einheit aufbewahrt und beim Export wieder geschrieben, auch wenn hier nichts sie zeichnet."
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
@@ -7740,6 +7808,16 @@ msgstr "{strayCount, plural, one {{strayList} ist in diesem Spiel kein Gebäude 
 msgid "{streak, plural, one {# win} other {# wins}}"
 msgstr "{streak, plural, one {# Sieg} other {# Siege}}"
 
+#: src/hub/pages/components/ItemPreview.tsx
+#, fuzzy
+msgid "{style, select, cities {{systemCount} cities on a map of land and sea, {held} of them held at the start} other {{systemCount} provinces on a map of land and sea, {held} of them held at the start}}"
+msgstr "{style, select, cities {{systemCount} Städte auf einer Karte aus Land und Meer, davon {held} zu Beginn besetzt} other {{systemCount} Provinzen auf einer Karte aus Land und Meer, davon {held} zu Beginn besetzt}}"
+
+#: src/hub/pages/components/ItemPreview.tsx
+#, fuzzy
+msgid "{style, select, cities {A route of {routeCount} cities across a map of {systemCount}, on land and sea, from the start to the boss} other {A route of {routeCount} provinces across a map of {systemCount}, on land and sea, from the start to the boss}}"
+msgstr "{style, select, cities {Eine Route über {routeCount} Städte auf einer Karte mit {systemCount}, über Land und Meer, vom Start bis zum Boss} other {Eine Route über {routeCount} Provinzen auf einer Karte mit {systemCount}, über Land und Meer, vom Start bis zum Boss}}"
+
 #: src/conquest/pages/components/conquestFacts.ts
 #, fuzzy
 msgid "{style, select, galaxy {{count, plural, one {# system} other {# systems}}} theatre {{count, plural, one {# location} other {# locations}}} cities {{count, plural, one {# city} other {# cities}}} territories {{count, plural, one {# province} other {# provinces}}} other {{count, plural, one {# location} other {# locations}}}}"
@@ -7749,6 +7827,11 @@ msgstr "{style, select, galaxy {{count, plural, one {# System} other {# Systeme}
 #, fuzzy
 msgid "{style, select, galaxy {{count, plural, one {Capped at # named system.} other {Capped at # named systems.}}} theatre {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}} cities {{count, plural, one {Capped at # named city.} other {Capped at # named cities.}}} territories {{count, plural, one {Capped at # named province.} other {Capped at # named provinces.}}} other {{count, plural, one {Capped at # named location.} other {Capped at # named locations.}}}}"
 msgstr "{style, select, galaxy {{count, plural, one {Begrenzt auf # benanntes System.} other {Begrenzt auf # benannte Systeme.}}} theatre {{count, plural, one {Begrenzt auf # benannten Ort.} other {Begrenzt auf # benannte Orte.}}} cities {{count, plural, one {Begrenzt auf # benannte Stadt.} other {Begrenzt auf # benannte Städte.}}} territories {{count, plural, one {Begrenzt auf # benannte Provinz.} other {Begrenzt auf # benannte Provinzen.}}} other {{count, plural, one {Begrenzt auf # benannten Ort.} other {Begrenzt auf # benannte Orte.}}}}"
+
+#: src/hub/pages/components/ItemPreview.tsx
+#, fuzzy
+msgid "{style, select, galaxy {{systemCount} systems joined by {laneCount} jump lanes, {held} of them held at the start} other {{systemCount} locations joined by {laneCount} jump lanes, {held} of them held at the start}}"
+msgstr "{style, select, galaxy {{systemCount} Systeme, verbunden durch {laneCount} Sprungrouten, davon {held} zu Beginn besetzt} other {{systemCount} Orte, verbunden durch {laneCount} Sprungrouten, davon {held} zu Beginn besetzt}}"
 
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
@@ -7784,6 +7867,11 @@ msgstr "{style, select, galaxy {System} theatre {Ort} cities {Stadt} territories
 #, fuzzy
 msgid "{style, select, galaxy {systems} theatre {locations} cities {cities} territories {provinces} other {locations}}"
 msgstr "{style, select, galaxy {Systeme} theatre {Orte} cities {Städte} territories {Provinzen} other {Orte}}"
+
+#: src/content/pages/components/states.tsx
+#, fuzzy
+msgid "{subject, select, campaign {This campaign isn't in the current scan. Go back and Scan the engine.} game {This game isn't in the current scan. Go back and Scan the engine.} archive {This archive isn't in the current scan. Go back and Scan the engine.} other {This replay isn't in the current scan. Go back and Scan the engine.}}"
+msgstr "{subject, select, campaign {Diese Kampagne ist nicht im aktuellen Scan. Gehen Sie zurück und scannen Sie die Engine.} game {Dieses Spiel ist nicht im aktuellen Scan. Gehen Sie zurück und scannen Sie die Engine.} archive {Dieses Archiv ist nicht im aktuellen Scan. Gehen Sie zurück und scannen Sie die Engine.} other {Diese Wiederholung ist nicht im aktuellen Scan. Gehen Sie zurück und scannen Sie die Engine.}}"
 
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
@@ -7824,16 +7912,6 @@ msgstr "{suppressed} ohne Kommandanten"
 #, fuzzy
 msgid "{swappedQueued, plural, one {# queued unit} other {# queued units}}"
 msgstr "{swappedQueued, plural, one {# eingereihte Einheit} other {# eingereihte Einheiten}}"
-
-#: src/hub/pages/components/ItemPreview.tsx
-#, fuzzy
-msgid "{systemCount} {noun} joined by {laneCount} jump lanes, {held} of them held at the start"
-msgstr "{systemCount} {noun}, verbunden durch {laneCount} Sprungrouten, davon {held} zu Beginn besetzt"
-
-#: src/hub/pages/components/ItemPreview.tsx
-#, fuzzy
-msgid "{systemCount} {noun} on a map of land and sea, {held} of them held at the start"
-msgstr "{systemCount} {noun} auf einer Karte aus Land und Meer, davon {held} zu Beginn besetzt"
 
 #: src/content/compatReport.ts
 #, fuzzy
@@ -8671,8 +8749,13 @@ msgstr "{untouched, plural, one {# hat bei {chosenSide} keine Entsprechung und b
 
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
-msgid "{untried, plural, one {One more {untriedNoun} was not tried.} other {# more {untriedNoun} were not tried.}}"
-msgstr "{untried, plural, one {Ein weiteres {untriedNoun} wurde nicht versucht.} other {# weitere {untriedNoun} wurden nicht versucht.}}"
+msgid "{untried, plural, one {One more picture for {game} was not tried.} other {# more pictures for {game} were not tried.}}"
+msgstr "{untried, plural, one {Ein weiteres Bild für {game} wurde nicht versucht.} other {# weitere Bilder für {game} wurden nicht versucht.}}"
+
+#: src/hub/uploadOutcomes.ts
+#, fuzzy
+msgid "{untried, plural, one {One more picture was not tried.} other {# more pictures were not tried.}}"
+msgstr "{untried, plural, one {Ein weiteres Bild wurde nicht versucht.} other {# weitere Bilder wurden nicht versucht.}}"
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -8872,6 +8955,16 @@ msgstr "{weapons, plural, one {# Bibliothekswaffe in {usedIn}} other {# Biblioth
 #, fuzzy
 msgid "{weapons, plural, one {# library weapon} other {# library weapons}}"
 msgstr "{weapons, plural, one {# Bibliothekswaffe} other {# Bibliothekswaffen}}"
+
+#: src/content/pages/components/states.tsx
+#, fuzzy
+msgid "{what, select, game {{count, plural, one {unitsync reported # warning for this game} other {unitsync reported # warnings for this game}}} other {{count, plural, one {unitsync reported # warning for this map} other {unitsync reported # warnings for this map}}}}"
+msgstr "{what, select, game {{count, plural, one {unitsync meldete # Warnung für dieses Spiel} other {unitsync meldete # Warnungen für dieses Spiel}}} other {{count, plural, one {unitsync meldete # Warnung für diese Karte} other {unitsync meldete # Warnungen für diese Karte}}}}"
+
+#: src/content/pages/components/states.tsx
+#, fuzzy
+msgid "{what, select, games {The scan failed, so no games are listed} maps {The scan failed, so no maps are listed} other {The scan failed, so no games or maps are listed}}"
+msgstr "{what, select, games {Der Scan ist fehlgeschlagen, also werden keine Spiele aufgeführt} maps {Der Scan ist fehlgeschlagen, also werden keine Karten aufgeführt} other {Der Scan ist fehlgeschlagen, also werden keine Spiele oder Karten aufgeführt}}"
 
 #: src/workshop/deathExplosions.ts
 #, fuzzy
@@ -9758,7 +9851,7 @@ msgstr "8 Samples"
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "A .glb has one picture where an .s3o has two. The second is the shading map, holding glow in red, shine in green and in alpha the cut-out that decides whether a pixel is drawn at all, and it is not in this file. The model opens without one."
-msgstr "Eine .glb hat ein Bild, wo eine .s3o zwei hat. Das zweite ist die Shading-Map mit Leuchten im Rot-, Glanz im Grün- und im Alphakanal der Ausschnittmaske, die entscheidet, ob ein Pixel überhaupt gezeichnet wird. Sie ist nicht in dieser Datei. Das Modell öffnet sich ohne sie."
+msgstr "Eine .glb hat ein Bild, wo eine .s3o zwei hat. Das zweite ist die Schattierungskarte mit Leuchten im Rot-, Glanz im Grün- und im Alphakanal der Ausschnittmaske, die entscheidet, ob ein Pixel überhaupt gezeichnet wird. Sie ist nicht in dieser Datei. Das Modell öffnet sich ohne sie."
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -10094,7 +10187,7 @@ msgstr "eine andere Größe als die Karte dieser Seite, daher ausgelassen"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
-msgstr "Ein Punkt zeigt, wo der Start eines Spielers vor dem Spiel festgelegt wurde. Die Engine kann einen Start in seine Startbox verschieben, daher kann der Kommandant ein kleines Stück entfernt erschienen sein."
+msgstr "Ein Punkt zeigt, wo der Start eines Spielers vor dem Spiel festgelegt wurde. Die Engine kann einen Start in seinen Startbereich verschieben, daher kann der Kommandant ein kleines Stück entfernt erschienen sein."
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -10801,11 +10894,6 @@ msgstr "Ein Aufgebot braucht einen Namen."
 msgid "A rotation or scale on a piece with no geometry, which the format cannot store. It comes back on the pieces below it instead, so the unit is the same shape."
 msgstr "Eine Drehung oder Skalierung an einem Teil ohne Geometrie, die das Format nicht speichern kann. Sie kommt stattdessen an den Teilen darunter zurück, daher hat die Einheit dieselbe Form."
 
-#: src/hub/pages/components/ItemPreview.tsx
-#, fuzzy
-msgid "A route of {routeCount} {noun} across a map of {systemCount}, on land and sea, from the start to the boss"
-msgstr "Eine Route über {routeCount} {noun} auf einer Karte von {systemCount}, über Land und Meer, vom Start bis zum Boss"
-
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
 msgid "A row already at a fixed number stays fixed, since that number does not move with the game."
@@ -11222,11 +11310,6 @@ msgstr "Über {0}"
 msgid "About {ms} ms to the relay."
 msgstr "Etwa {ms} ms zum Relais."
 
-#: src/content/pages/components/SectionHelp.tsx
-#, fuzzy
-msgid "About {section}"
-msgstr "Über {section}"
-
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "About {subject}"
@@ -11242,6 +11325,11 @@ msgstr "Über Aktionen"
 msgid "About ambient effects"
 msgstr "Über Umgebungseffekte"
 
+#: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
+msgid "About awards"
+msgstr "Über die Auszeichnungen"
+
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
 msgid "About backing up before restoring"
@@ -11256,6 +11344,11 @@ msgstr "Über die Schräglage"
 #, fuzzy
 msgid "About bench mode"
 msgstr "Über den Bench-Modus"
+
+#: src/content/pages/components/ReplayBuildOrders.tsx
+#, fuzzy
+msgid "About build orders"
+msgstr "Über Bauaufträge"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -11281,6 +11374,11 @@ msgstr "Über das Anklicken jedes Teils"
 #, fuzzy
 msgid "About Coilbox"
 msgstr "Über Coilbox"
+
+#: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
+msgid "About commands per minute"
+msgstr "Über die Befehle pro Minute"
 
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
@@ -11357,6 +11455,11 @@ msgstr "Über Hervorhebungen"
 msgid "About hosting your own server"
 msgstr "Über das Hosten eines eigenen Servers"
 
+#: src/content/pages/components/MapAggregate.tsx
+#, fuzzy
+msgid "About how this map is played"
+msgstr "Darüber, wie diese Karte gespielt wird"
+
 #: src/multiplayer/pages/IgnoreSettings.tsx
 #, fuzzy
 msgid "About ignoring"
@@ -11391,6 +11494,16 @@ msgstr "Über die Wiederanmeldung beim Start"
 #, fuzzy
 msgid "About looking for Zero-K"
 msgstr "Über die Suche nach Zero-K"
+
+#: src/content/pages/components/PlayerMatchFigures.tsx
+#, fuzzy
+msgid "About match figures"
+msgstr "Über die Partie-Kennzahlen"
+
+#: src/content/pages/components/MatchStatsSection.tsx
+#, fuzzy
+msgid "About match statistics"
+msgstr "Über die Partiestatistik"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -11537,10 +11650,25 @@ msgstr "Über das Abmelden"
 msgid "About sounds"
 msgstr "Über Töne"
 
+#: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
+msgid "About the 3D map"
+msgstr "Über die 3D-Karte"
+
+#: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
+msgid "About the advantage"
+msgstr "Über den Vorsprung"
+
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "About the aim point"
 msgstr "Über den Zielpunkt"
+
+#: src/content/pages/components/ReplayAnalysisSection.tsx
+#, fuzzy
+msgid "About the analysis and recording"
+msgstr "Über Analyse und Aufzeichnung"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -11562,6 +11690,11 @@ msgstr "Über die Dauer"
 msgid "About the engine log"
 msgstr "Über das Engine-Protokoll"
 
+#: src/content/pages/components/ReplayEventList.tsx
+#, fuzzy
+msgid "About the events and chat"
+msgstr "Über die Ereignisse und den Chat"
+
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the frame rate"
@@ -11572,6 +11705,11 @@ msgstr "Über die Bildrate"
 msgid "About the hub address"
 msgstr "Über die Hub-Adresse"
 
+#: src/content/pages/components/ReplayMapHeat.tsx
+#, fuzzy
+msgid "About the map"
+msgstr "Über die Karte"
+
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the map tools"
@@ -11581,6 +11719,11 @@ msgstr "Über die Kartenwerkzeuge"
 #, fuzzy
 msgid "About the master volume"
 msgstr "Über die Gesamtlautstärke"
+
+#: src/content/pages/MatchupPage.tsx
+#, fuzzy
+msgid "About the matchup"
+msgstr "Über die Begegnung"
 
 #: src/sound/MusicSource.tsx
 #, fuzzy
@@ -11602,6 +11745,11 @@ msgstr "Über das Programm Open Annihilation"
 msgid "About the pivot point"
 msgstr "Über den Drehpunkt"
 
+#: src/content/pages/components/ReplayRoster.tsx
+#, fuzzy
+msgid "About the players"
+msgstr "Über die Spieler"
+
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the Python path"
@@ -11610,7 +11758,12 @@ msgstr "Über den Python-Pfad"
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the ramp"
-msgstr "Über die Rampe"
+msgstr "Über den Anlauf"
+
+#: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
+msgid "About the recorded match"
+msgstr "Über die aufgezeichnete Partie"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -11627,6 +11780,11 @@ msgstr "Über das Startbild"
 msgid "About the timeline"
 msgstr "Über die Zeitleiste"
 
+#: src/content/pages/components/LivingValueChart.tsx
+#, fuzzy
+msgid "About the value of living units by kind"
+msgstr "Über den Wert lebender Einheiten nach Art"
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "About this scenario"
@@ -11636,6 +11794,11 @@ msgstr "Über dieses Szenario"
 #, fuzzy
 msgid "About unit values"
 msgstr "Über Einheitenwerte"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
+msgid "About units ordered"
+msgstr "Über die bestellten Einheiten"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -11809,11 +11972,6 @@ msgstr "Säure"
 #, fuzzy
 msgid "Across {count} versions of this map"
 msgstr "Über {count} Versionen dieser Karte"
-
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "across {matches}"
-msgstr "über {matches}"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -13902,7 +14060,7 @@ msgstr "Wer dies unter Szenarien → Importieren einfügt, erhält diese Mission
 #: src/workshop/pages/components/ShareProjectForm.tsx
 #, fuzzy
 msgid "Anyone who pastes this into Unit tweaks → Import gets this project, opened against the game it names."
-msgstr "Wer dies unter Einheiten-Anpassungen → Importieren einfügt, erhält dieses Projekt, geöffnet für das genannte Spiel."
+msgstr "Wer dies unter Anpassungen → Importieren einfügt, erhält dieses Projekt, geöffnet für das genannte Spiel."
 
 #: src/content/pages/components/states.tsx
 #, fuzzy
@@ -14056,13 +14214,6 @@ msgstr "Archipel"
 #, fuzzy
 msgid "Archipelago"
 msgstr "Archipel"
-
-#: src/content/pages/ArchiveDetailPage.tsx
-#: src/content/pages/ArchiveReplPage.tsx
-#: src/content/pages/components/ResolveContentDrawer.tsx
-#, fuzzy
-msgid "archive"
-msgstr "Archiv"
 
 #: src/content/index.ts
 #: src/content/pages/components/ResolveContentDrawer.tsx
@@ -14686,11 +14837,6 @@ msgstr "Vermeidet Feuer durch Kartenobjekte"
 #, fuzzy
 msgid "Avoids firing through neutral units"
 msgstr "Vermeidet Feuer durch neutrale Einheiten"
-
-#: src/content/pages/components/ReplayAwards.tsx
-#, fuzzy
-msgid "awards"
-msgstr "die Auszeichnungen"
 
 #: src/content/pages/components/ReplayAwards.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
@@ -16362,11 +16508,6 @@ msgid "Build order"
 msgstr "Bauauftrag"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
-#, fuzzy
-msgid "build orders"
-msgstr "Bauaufträge"
-
-#: src/content/pages/components/ReplayBuildOrders.tsx
 #: src/content/pages/components/ReplayPanel.tsx
 #, fuzzy
 msgid "Build orders"
@@ -16407,7 +16548,7 @@ msgstr "Baureichweite ist eine Kugel"
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
 msgid "Build shading map"
-msgstr "Shading-Map erstellen"
+msgstr "Schattierungskarte erstellen"
 
 #: src/lego/unitValueControls.ts
 #, fuzzy
@@ -16895,7 +17036,6 @@ msgstr "Kameranavigation"
 msgid "Camera shake strength"
 msgstr "Stärke des Kamerawackelns"
 
-#: src/campaign/pages/CampaignEditPage.tsx
 #: src/container/names.ts
 #, fuzzy
 msgid "campaign"
@@ -17518,7 +17658,7 @@ msgstr "Explosion ändern"
 #: src/lego/pages/components/StatsSection.tsx
 #, fuzzy
 msgid "Change in Unit tweaks"
-msgstr "In Einheiten-Anpassungen ändern"
+msgstr "In Anpassungen ändern"
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -18070,16 +18210,6 @@ msgstr "{label} wählen"
 msgid "Choose {labelLower}"
 msgstr "{labelLower} wählen"
 
-#: src/workshop/pages/components/AssetPicker.tsx
-#, fuzzy
-msgid "Choose a {noun} for {label}"
-msgstr "{noun} für {label} wählen"
-
-#: src/workshop/pages/components/UnitFieldRow.tsx
-#, fuzzy
-msgid "Choose a {noun} from {archiveLabel}"
-msgstr "{noun} aus {archiveLabel} wählen"
-
 #: src/campaign/pages/components/ScriptEditor.tsx
 #, fuzzy
 msgid "Choose a caption file"
@@ -18215,7 +18345,7 @@ msgstr "Reflexionskarte wählen"
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
 msgid "Choose a shading map"
-msgstr "Shading-Map wählen"
+msgstr "Schattierungskarte wählen"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -19093,7 +19223,7 @@ msgstr "Coilbox kann die Karten auf diesem Computer lesen und dem Hub sagen, was
 #: src/hub/pages/components/MapPicturesControl.tsx
 #, fuzzy
 msgid "Coilbox can read the minimap, terrain, metal and ground types out of every map on this computer and send them to the hub, so a map somebody is looking at there has a picture and terrain rather than a drawing of its name. It asks the hub what it already has first, so a map somebody else has covered costs one question."
-msgstr "Coilbox kann Minimap, Gelände, Metall und Bodentypen aus jeder Karte auf diesem Computer lesen und an den Hub senden, damit eine Karte, die dort jemand ansieht, ein Bild und Gelände hat statt einer Zeichnung ihres Namens. Es fragt zuerst den Hub, was er schon hat, daher kostet eine Karte, die jemand anderes abgedeckt hat, nur eine Anfrage."
+msgstr "Coilbox kann Minikarte, Gelände, Metall und Bodentypen aus jeder Karte auf diesem Computer lesen und an den Hub senden, damit eine Karte, die dort jemand ansieht, ein Bild und Gelände hat statt einer Zeichnung ihres Namens. Es fragt zuerst den Hub, was er schon hat, daher kostet eine Karte, die jemand anderes abgedeckt hat, nur eine Anfrage."
 
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
@@ -19527,11 +19657,6 @@ msgstr "Coilbox hat diesen Weg nur mit dem Code von Beyond All Reason und Zero-K
 msgid "Coilbox has no description for this field yet, so this is the engine's own key rather than a label."
 msgstr "Coilbox hat für dieses Feld noch keine Beschreibung, daher ist dies der eigene Schlüssel der Engine statt einer Bezeichnung."
 
-#: src/content/pages/components/ResolveContentDrawer.tsx
-#, fuzzy
-msgid "Coilbox has no download for this {kindNoun}. Add it in <0>Content > Games</0>, then try again."
-msgstr "Coilbox hat dafür keinen Download ({kindNoun}). Fügen Sie es unter <0>Inhalte > Spiele</0> hinzu und versuchen Sie es dann erneut."
-
 #: src/scenario/pages/components/TriggerSteps.tsx
 #, fuzzy
 msgid "Coilbox has no form for this type, so its parameters are shown and kept as they are."
@@ -19584,8 +19709,13 @@ msgstr "Coilbox hat die Einheiten dieses Spiels nicht gelesen. Hier wurde nichts
 
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
-msgid "Coilbox has stopped sending {sendingNoun}. {already}"
-msgstr "Coilbox sendet {sendingNoun} nicht mehr. {already}"
+msgid "Coilbox has stopped sending pictures for {game}."
+msgstr "Coilbox sendet keine Bilder für {game} mehr."
+
+#: src/hub/uploadOutcomes.ts
+#, fuzzy
+msgid "Coilbox has stopped sending pictures."
+msgstr "Coilbox sendet keine Bilder mehr."
 
 #: src/downloads/pages/SettingsSection.tsx
 #: src/hub/index.tsx
@@ -19609,8 +19739,8 @@ msgstr "Coilbox ignoriert diese Einstellungen in skin.json:"
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
-msgid "Coilbox is asking the hub where to send {name}."
-msgstr "Coilbox fragt den Hub, wohin {name} gesendet werden soll."
+msgid "Coilbox is asking the hub where to send it."
+msgstr "Coilbox fragt den Hub nach dem Ziel für die Datei."
 
 #: src/multiplayer/battle/compatBattle.ts
 #, fuzzy
@@ -19659,8 +19789,8 @@ msgstr "Coilbox durchsucht Ihre Inhalte noch, daher startet das Spiel mit den Wi
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
-msgid "Coilbox is uploading {name} to the hub's mirror."
-msgstr "Coilbox lädt {name} auf den Spiegelserver des Hubs hoch."
+msgid "Coilbox is uploading it to the hub's mirror."
+msgstr "Coilbox lädt die Datei auf den Spiegelserver des Hubs hoch."
 
 #: src/multiplayer/invite/InviteLinkHost.tsx
 #, fuzzy
@@ -20109,11 +20239,6 @@ msgstr "Zurückzuhaltender Befehl"
 #, fuzzy
 msgid "Commander"
 msgstr "Kommandant"
-
-#: src/content/pages/components/CommandRateChart.tsx
-#, fuzzy
-msgid "commands per minute"
-msgstr "die Befehle pro Minute"
 
 #: src/content/pages/components/CommandRateChart.tsx
 #: src/content/replayEntries.ts
@@ -20576,11 +20701,6 @@ msgstr "Erobert in Runde {turn}"
 #, fuzzy
 msgid "Conqueror"
 msgstr "Eroberer"
-
-#: src/play/pages/components/GameChoiceOffer.tsx
-#, fuzzy
-msgid "conquest"
-msgstr "Eroberung"
 
 #: src/career/pages/CareerPage.tsx
 #: src/conquest/pages/GalaxyPage.tsx
@@ -21777,16 +21897,6 @@ msgstr "Link konnte nicht kopiert werden"
 msgid "Couldn't copy to the clipboard"
 msgstr "Kopieren in die Zwischenablage fehlgeschlagen"
 
-#: src/multiplayer/battles/useHostContent.ts
-#, fuzzy
-msgid "Couldn't hash the {kindName}, so it may be missing a dependency or be unreadable."
-msgstr "Hash für {kindName} konnte nicht berechnet werden, daher fehlt vielleicht eine Abhängigkeit, oder es ist unlesbar."
-
-#: src/multiplayer/battles/useHostContent.ts
-#, fuzzy
-msgid "Couldn't hash the {kindName}: {firstError}"
-msgstr "Hash für {kindName} konnte nicht berechnet werden: {firstError}"
-
 #: src/multiplayer/store.tsx
 #, fuzzy
 msgid "Couldn't join {channel}"
@@ -22519,11 +22629,6 @@ msgstr "Tage"
 msgid "DDS is a format the engine reads and no browser engine does, so coilbox cannot show it here. The mission still gets it."
 msgstr "DDS ist ein Format, das die Engine liest, aber kein Browser, daher kann coilbox es hier nicht anzeigen. Die Mission bekommt es trotzdem."
 
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "death"
-msgstr "Verlust"
-
 #: src/workshop/unitSections.ts
 #, fuzzy
 msgid "Death and self destruct"
@@ -22536,7 +22641,6 @@ msgstr "Tod und Selbstzerstörung"
 msgid "Death explosion"
 msgstr "Todesexplosion"
 
-#: src/content/mapAggregate.ts
 #: src/content/useReplayEventLayers.ts
 #, fuzzy
 msgid "deaths"
@@ -24945,7 +25049,7 @@ msgstr "Direkt bearbeiten"
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy
 msgid "Edit in Unit tweaks"
-msgstr "In Einheiten-Anpassungen bearbeiten"
+msgstr "In Anpassungen bearbeiten"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -25196,11 +25300,6 @@ msgstr "Aktivieren Sie UPnP oder NAT-PMP in Ihrem Router oder leiten Sie <0/> vo
 msgid "Enable UPnP or NAT-PMP in your router, or forward <0/> to <1>{lan}</1>."
 msgstr "Aktivieren Sie UPnP oder NAT-PMP in Ihrem Router oder leiten Sie <0/> an <1>{lan}</1> weiter."
 
-#: src/runlite/pages/components/ImportChallengeForm.tsx
-#, fuzzy
-msgid "encounters"
-msgstr "Begegnungen"
-
 #: src/play/EndGameButton.tsx
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
@@ -25380,7 +25479,6 @@ msgstr "Energie-Unterhalt (alter Name)"
 msgid "Energy used"
 msgstr "Energie verbraucht"
 
-#: src/content/pages/components/ResolveContentDrawer.tsx
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
 msgid "engine"
@@ -26570,16 +26668,6 @@ msgstr "Fehlgeschlagen"
 #, fuzzy
 msgid "failed {when} · {reason}"
 msgstr "fehlgeschlagen {when} · {reason}"
-
-#: src/multiplayer/battles/useHostContent.ts
-#, fuzzy
-msgid "Failed to read the {kindName}: {firstError}"
-msgstr "Lesen von {kindName} fehlgeschlagen: {firstError}"
-
-#: src/multiplayer/battles/useHostContent.ts
-#, fuzzy
-msgid "Failed to read the {kindName}."
-msgstr "Lesen von {kindName} fehlgeschlagen."
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -28320,14 +28408,7 @@ msgstr "Galaxie (Sternenfeld)"
 msgid "Galaxy conquered"
 msgstr "Galaxie erobert"
 
-#: src/content/pages/components/HubGamePreview.tsx
-#: src/content/pages/components/ResolveContentDrawer.tsx
-#: src/content/pages/GameDetailPage.tsx
-#: src/content/pages/GameUnitPage.tsx
-#: src/content/pages/GameUnitsPage.tsx
-#: src/content/pages/UnitReferencePage.tsx
 #: src/downloads/pages/ActivityPage.tsx
-#: src/multiplayer/battles/useHostContent.ts
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
 msgid "game"
@@ -28627,17 +28708,7 @@ msgstr "Spiel: <0>{onlyGameName}</0>"
 msgid "Gameplay"
 msgstr "Gameplay"
 
-#: src/blueprint/pages/BlueprintsPage.tsx
-#: src/campaign/pages/components/BriefingFrame.tsx
-#: src/content/pages/components/BuildTreeEmbed.tsx
-#: src/content/pages/components/RemixPanel.tsx
-#: src/content/pages/components/states.tsx
 #: src/content/pages/GamesPage.tsx
-#: src/content/pages/KeybindsSection.tsx
-#: src/lego/pages/components/GameModelDrawer.tsx
-#: src/operations/pages/OperationsPage.tsx
-#: src/play/pages/components/GamePickerGrid.tsx
-#: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
 msgid "games"
 msgstr "Spiele"
@@ -28666,11 +28737,6 @@ msgstr "Spiele"
 msgid "Games against AI"
 msgstr "Partien gegen KI"
 
-#: src/play/pages/SkirmishPage.tsx
-#, fuzzy
-msgid "games and maps"
-msgstr "Spiele und Karten"
-
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "Games and versions"
@@ -28680,15 +28746,6 @@ msgstr "Spiele und Versionen"
 #, fuzzy
 msgid "Games often ship their own soundtrack. Coilbox can play it in the lobby, though it was written to score a battle rather than a menu."
 msgstr "Spiele bringen oft ihren eigenen Soundtrack mit. Coilbox kann ihn in der Lobby abspielen, auch wenn er für eine Schlacht und nicht für ein Menü geschrieben wurde."
-
-#: src/conquest/pages/components/BattleOverlayParts.tsx
-#: src/content/pages/components/RefightPanel.tsx
-#: src/multiplayer/battles/HostBattleForm.tsx
-#: src/play/pages/components/NewPresetFromReplayButton.tsx
-#: src/scenario/pages/components/SetupPanel.tsx
-#, fuzzy
-msgid "games or maps"
-msgstr "Spiele oder Karten"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -29207,9 +29264,14 @@ msgstr "Umgebungslicht des Bodens"
 msgid "Ground colour"
 msgstr "Bodenfarbe"
 
-#: src/content/engineSettingText.ts
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
+msgid "Ground detail"
+msgstr "Bodendetail"
+
+#: src/content/engineSettingText.ts
+#, fuzzy
+msgctxt "engine setting"
 msgid "Ground detail"
 msgstr "Bodendetail"
 
@@ -29963,7 +30025,7 @@ msgstr "Hervorhebungswörter"
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
 msgid "Highlights"
-msgstr "Höhepunkte"
+msgstr "Wichtigstes"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -30678,11 +30740,6 @@ msgstr "Wie diese Partie verbunden ist: {routeWord}"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
-msgid "how this map is played"
-msgstr "wie diese Karte gespielt wird"
-
-#: src/content/pages/components/MapAggregate.tsx
-#, fuzzy
 msgid "How this map is played"
 msgstr "Wie diese Karte gespielt wird"
 
@@ -31043,17 +31100,7 @@ msgstr "{name} importieren"
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
 msgid "Import {phrase}"
-msgstr "{phrase} importieren"
-
-#: src/deeplink/DeepLinkHandler.tsx
-#, fuzzy
-msgid "Import {planPhrase} downloaded from {host}?"
-msgstr "{planPhrase}, heruntergeladen von {host}, importieren?"
-
-#: src/deeplink/DeepLinkHandler.tsx
-#, fuzzy
-msgid "Import {planPhrase} shared with you?"
-msgstr "{planPhrase}, mit Ihnen geteilt, importieren?"
+msgstr "Importieren: {phrase}"
 
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
@@ -32101,7 +32148,7 @@ msgstr "es ist nur ab {atLeast} und nur bis {atMost} vorhanden, also bei keiner 
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "It is saved to Unit tweaks and opened, which needs Unit tools turned on in Settings."
-msgstr "Es wird unter Einheiten-Tweaks gespeichert und geöffnet, wofür in den Einstellungen die Einheitenwerkzeuge aktiviert sein müssen."
+msgstr "Es wird unter Anpassungen gespeichert und geöffnet, wofür in den Einstellungen die Einheitenwerkzeuge aktiviert sein müssen."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -34331,6 +34378,11 @@ msgstr "Lokale Modoption für Anpassungsplätze"
 msgid "Location"
 msgstr "Standort"
 
+#: src/conquest/mapEditor/newMap.ts
+#, fuzzy
+msgid "Location {n}"
+msgstr "Ort {n}"
+
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
 msgid "Location line shown under the title"
@@ -34340,11 +34392,6 @@ msgstr "Ortszeile unter dem Titel"
 #, fuzzy
 msgid "Location name"
 msgstr "Name des Orts"
-
-#: src/conquest/pages/components/ConquestImportChallengeForm.tsx
-#, fuzzy
-msgid "locations"
-msgstr "Orte"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -34714,8 +34761,13 @@ msgid "lost"
 msgstr "verloren"
 
 #: src/content/pages/components/ReplayRoster.tsx
+#, fuzzy
+msgid "Lost"
+msgstr "Verloren"
+
 #: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
+msgctxt "units lost"
 msgid "Lost"
 msgstr "Verloren"
 
@@ -35024,10 +35076,7 @@ msgstr "manuell"
 msgid "Manual address…"
 msgstr "Manuelle Adresse…"
 
-#: src/content/pages/components/ResolveContentDrawer.tsx
-#: src/content/pages/MapDetailPage.tsx
 #: src/downloads/pages/ActivityPage.tsx
-#: src/multiplayer/battles/useHostContent.ts
 #, fuzzy
 msgid "map"
 msgstr "Karte"
@@ -35384,9 +35433,7 @@ msgstr "Karten-Werkzeuge"
 msgid "Mapping wiki"
 msgstr "Mapping-Wiki"
 
-#: src/conquest/pages/GalaxyPage.tsx
 #: src/content/pages/MapsPage.tsx
-#: src/play/pages/components/MapPickerGrid.tsx
 #, fuzzy
 msgid "maps"
 msgstr "Karten"
@@ -35529,11 +35576,6 @@ msgstr "Partie-Nachbesprechung"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
-msgid "match figures"
-msgstr "die Partie-Kennzahlen"
-
-#: src/content/pages/components/PlayerMatchFigures.tsx
-#, fuzzy
 msgid "Match figures"
 msgstr "Partie-Kennzahlen"
 
@@ -35576,11 +35618,6 @@ msgstr "Teile zuordnen"
 #, fuzzy
 msgid "Match result"
 msgstr "Partieergebnis"
-
-#: src/content/pages/components/MatchStatsSection.tsx
-#, fuzzy
-msgid "match statistics"
-msgstr "die Partiestatistik"
 
 #: src/content/pages/components/MatchStatsSection.tsx
 #, fuzzy
@@ -36510,11 +36547,6 @@ msgstr "Mod-Optionen"
 msgid "Mode"
 msgstr "Modus"
 
-#: src/content/assetKinds.ts
-#, fuzzy
-msgid "model"
-msgstr "Modell"
-
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/conquest/mapEditor/ModelPanel.tsx
 #: src/conquest/mapEditor/ModelTool.tsx
@@ -36786,7 +36818,7 @@ msgstr "Bewegungsbefehle"
 #: src/content/pages/components/GatherReplaysButton.tsx
 #, fuzzy
 msgid "Move replays out of the engine folders into your content folder"
-msgstr "Wiederholungen aus den Engine-Ordnern in Ihren Inhalte-Ordner verschieben"
+msgstr "Wiederholungen aus den Engine-Ordnern in Ihren Inhaltsordner verschieben"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -38398,27 +38430,27 @@ msgstr "Noch keine Konsolenausgabe."
 #: src/profile/health.ts
 #, fuzzy
 msgid "No content folder is portable — nothing would ship with the package. Tick Portable on the bundled folder."
-msgstr "Kein Inhalte-Ordner ist portabel – mit dem Paket würde nichts ausgeliefert. Haken Sie „Portabel“ beim mitgelieferten Ordner an."
+msgstr "Kein Inhaltsordner ist portabel – mit dem Paket würde nichts ausgeliefert. Haken Sie „Portabel“ beim mitgelieferten Ordner an."
 
 #: src/content/pages/EngineProfilesSection.tsx
 #, fuzzy
 msgid "No content folder selected, so there is nothing to save a copy of yet."
-msgstr "Kein Inhalte-Ordner ausgewählt, also gibt es noch nichts, wovon eine Kopie gespeichert werden kann."
+msgstr "Kein Inhaltsordner ausgewählt, also gibt es noch nichts, wovon eine Kopie gespeichert werden kann."
 
 #: src/profile/health.ts
 #, fuzzy
 msgid "No content folders are configured to scan."
-msgstr "Es sind keine Inhalte-Ordner zum Scannen eingerichtet."
+msgstr "Es sind keine Inhaltsordner zum Scannen eingerichtet."
 
 #: src/profile/health.ts
 #, fuzzy
 msgid "No content folders configured"
-msgstr "Keine Inhalte-Ordner eingerichtet"
+msgstr "Keine Inhaltsordner eingerichtet"
 
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
 msgid "No content folders found yet. Rescan to detect standard locations, or add one manually."
-msgstr "Noch keine Inhalte-Ordner gefunden. Scannen Sie neu, um die üblichen Orte zu finden, oder fügen Sie einen von Hand hinzu."
+msgstr "Noch keine Inhaltsordner gefunden. Scannen Sie neu, um die üblichen Orte zu finden, oder fügen Sie einen von Hand hinzu."
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -38479,7 +38511,7 @@ msgstr "Keine Domains gesperrt."
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
 msgid "No download destination set — choose a content folder in <0>Content folders settings</0> to enable engine downloads."
-msgstr "Kein Download-Ziel festgelegt – wählen Sie einen Inhalte-Ordner in den <0>Einstellungen für Inhalte-Ordner</0>, um Engine-Downloads zu aktivieren."
+msgstr "Kein Download-Ziel festgelegt – wählen Sie einen Inhaltsordner in den <0>Einstellungen für Inhaltsordner</0>, um Engine-Downloads zu aktivieren."
 
 #: src/content/pages/components/SetupCard.tsx
 #, fuzzy
@@ -38553,12 +38585,12 @@ msgstr "Keine Engine gefunden"
 #: src/play/pages/components/NoEngineNotice.tsx
 #, fuzzy
 msgid "No engine found. Add a content folder with an engine in <0>Settings → Content folders</0> first."
-msgstr "Keine Engine gefunden. Fügen Sie zuerst unter <0>Einstellungen → Inhalte-Ordner</0> einen Inhalte-Ordner mit einer Engine hinzu."
+msgstr "Keine Engine gefunden. Fügen Sie zuerst unter <0>Einstellungen → Inhaltsordner</0> einen Inhaltsordner mit einer Engine hinzu."
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
 msgid "No engine found. Add a content folder with an engine in <0>Settings → Content Folders</0> first."
-msgstr "Keine Engine gefunden. Fügen Sie zuerst unter <0>Einstellungen → Inhalte-Ordner</0> einen Inhalte-Ordner mit einer Engine hinzu."
+msgstr "Keine Engine gefunden. Fügen Sie zuerst unter <0>Einstellungen → Inhaltsordner</0> einen Inhaltsordner mit einer Engine hinzu."
 
 #: src/content/pages/components/SetupCard.tsx
 #: src/onboarding/useBackgroundDownloads.ts
@@ -38631,7 +38663,7 @@ msgstr "Keine Engine ausgewählt, also gibt es nichts, womit dieses Modell geles
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
 msgid "No engine is selected, so this battle cannot start. Add a content folder with an engine in Settings, Content folders."
-msgstr "Keine Engine ausgewählt, also kann diese Partie nicht starten. Fügen Sie unter Einstellungen, Inhalte-Ordner einen Inhalte-Ordner mit einer Engine hinzu."
+msgstr "Keine Engine ausgewählt, also kann diese Partie nicht starten. Fügen Sie unter Einstellungen, Inhaltsordner einen Inhaltsordner mit einer Engine hinzu."
 
 #: src/play/pages/components/CrashDrawer.tsx
 #, fuzzy
@@ -38651,13 +38683,13 @@ msgstr "Keine Engine ausgewählt."
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
 msgid "No engines found in your content folders."
-msgstr "In Ihren Inhalte-Ordnern wurden keine Engines gefunden."
+msgstr "In Ihren Inhaltsordnern wurden keine Engines gefunden."
 
 #: src/content/pages/components/BrowserToolbar.tsx
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "No engines found in your content folders. Add a folder in <0>Content folders</0> or install one from <1>Engines</1>."
-msgstr "In Ihren Inhalte-Ordnern wurden keine Engines gefunden. Fügen Sie einen Ordner unter <0>Inhalte-Ordner</0> hinzu oder installieren Sie eine unter <1>Engines</1>."
+msgstr "In Ihren Inhaltsordnern wurden keine Engines gefunden. Fügen Sie einen Ordner unter <0>Inhaltsordner</0> hinzu oder installieren Sie eine unter <1>Engines</1>."
 
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
@@ -39731,7 +39763,7 @@ msgstr "Noch keine Spielstände"
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
 msgid "No saved keymaps for this content folder yet."
-msgstr "Noch keine gespeicherten Tastenbelegungen für diesen Inhalte-Ordner."
+msgstr "Noch keine gespeicherten Tastenbelegungen für diesen Inhaltsordner."
 
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
@@ -40370,7 +40402,7 @@ msgstr "Keine der Wiederholungen in diesem Satz ist in Ihrer Bibliothek."
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "None of these matches has anything on this layer in {when}."
-msgstr "Keine dieser Partien hat etwas auf dieser Ebene in {when}."
+msgstr "Keine dieser Partien hat etwas auf dieser Ebene ({when})."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -41146,12 +41178,12 @@ msgstr "Es wurde noch nicht nach Spielen gescannt. Öffnen Sie Inhalte > Spiele,
 #: src/profile/health.ts
 #, fuzzy
 msgid "Nothing has scanned the content folders for games yet, so there is nothing to match the filter against. Install an engine, or open Content > Games and let the scan finish, then re-run this."
-msgstr "Die Inhalte-Ordner wurden noch nicht nach Spielen gescannt, also gibt es nichts, worauf der Filter passen könnte. Installieren Sie eine Engine oder öffnen Sie Inhalte > Spiele, lassen Sie den Scan durchlaufen und führen Sie dies dann erneut aus."
+msgstr "Die Inhaltsordner wurden noch nicht nach Spielen gescannt, also gibt es nichts, worauf der Filter passen könnte. Installieren Sie eine Engine oder öffnen Sie Inhalte > Spiele, lassen Sie den Scan durchlaufen und führen Sie dies dann erneut aus."
 
 #: src/profile/health.ts
 #, fuzzy
 msgid "Nothing has scanned the content folders yet. Let the scan finish, then re-run this."
-msgstr "Die Inhalte-Ordner wurden noch nicht gescannt. Lassen Sie den Scan durchlaufen und führen Sie dies dann erneut aus."
+msgstr "Die Inhaltsordner wurden noch nicht gescannt. Lassen Sie den Scan durchlaufen und führen Sie dies dann erneut aus."
 
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
@@ -41945,7 +41977,7 @@ msgstr "Auf einer Stufe, die nächste wird gebaut"
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "on average {amount} a minute in {when} within {reach} of one spot, {over}"
-msgstr "im Schnitt {amount} pro Minute in {when} im Umkreis von {reach} um einen Punkt, {over}"
+msgstr "im Schnitt {amount} pro Minute ({when}) im Umkreis von {reach} um einen Punkt, {over}"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -41954,13 +41986,13 @@ msgstr "im Schnitt {amount} pro Minute im Umkreis von {reach} um einen Punkt, {o
 
 #: src/content/mapAggregate.ts
 #, fuzzy
-msgid "on average {share} of a match's {many} in {when} within {reach} of one spot, {over}"
-msgstr "im Schnitt {share} der {many} einer Partie in {when} im Umkreis von {reach} um einen Punkt, {over}"
+msgid "on average {share} in {when} within {reach} of one spot, {over}"
+msgstr "im Schnitt {share} ({when}) im Umkreis von {reach} um einen Punkt, {over}"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
-msgid "on average {share} of a match's {many} within {reach} of one spot, {over}"
-msgstr "im Schnitt {share} der {many} einer Partie im Umkreis von {reach} um einen Punkt, {over}"
+msgid "on average {share} within {reach} of one spot, {over}"
+msgstr "im Schnitt {share} im Umkreis von {reach} um einen Punkt, {over}"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -42711,7 +42743,7 @@ msgstr "Ordner {version} öffnen"
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "Open the battle list."
-msgstr "Partienliste öffnen."
+msgstr "Partieliste öffnen."
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -43094,11 +43126,6 @@ msgstr "Oranger Zwerg"
 msgid "Orbit"
 msgstr "Orbit"
 
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "order"
-msgstr "Befehl"
-
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "Order"
@@ -43130,30 +43157,10 @@ msgstr "Ton bei abgelehntem Befehl"
 msgid "Order target"
 msgstr "Befehlsziel"
 
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "order to place a building"
-msgstr "Befehl zum Platzieren eines Gebäudes"
-
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "order to place a defence"
-msgstr "Befehl zum Platzieren einer Verteidigung"
-
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "order to place an economy building"
-msgstr "Befehl zum Platzieren eines Wirtschaftsgebäudes"
-
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #, fuzzy
 msgid "Ordered cost: {metal} metal and {energy} energy."
 msgstr "Bestellte Kosten: {metal} Metall und {energy} Energie."
-
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "orders"
-msgstr "Befehle"
 
 #: src/content/commandRates.ts
 #, fuzzy
@@ -43185,21 +43192,6 @@ msgstr "Befehle gesendet von"
 #, fuzzy
 msgid "Orders the player gave through the engine's own interface, and from a widget calling Spring.GiveOrder. The engine's actions per minute counts these."
 msgstr "Befehle, die der Spieler über die Oberfläche der Engine gab, und von einem Widget, das Spring.GiveOrder aufruft. Die Aktionen pro Minute der Engine zählen diese."
-
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "orders to place a building"
-msgstr "Befehle zum Platzieren eines Gebäudes"
-
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "orders to place a defence"
-msgstr "Befehle zum Platzieren einer Verteidigung"
-
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "orders to place an economy building"
-msgstr "Befehle zum Platzieren eines Wirtschaftsgebäudes"
 
 #: src/multiplayer/battles/HostCompatChoice.tsx
 #, fuzzy
@@ -44066,11 +44058,6 @@ msgstr ".sdd-Ordner wählen…"
 msgid "Pick a {friendly}"
 msgstr "{friendly} wählen"
 
-#: src/workshop/pages/components/AssetPicker.tsx
-#, fuzzy
-msgid "Pick a {noun} to see it."
-msgstr "{noun} wählen, um die Vorschau zu sehen."
-
 #: src/scenario/pages/components/modes.tsx
 #, fuzzy
 msgid "Pick a blueprint and a team, then click the map to place the whole base."
@@ -44292,11 +44279,6 @@ msgstr "Wählt sofort ein neues Ziel, wenn das aktuelle stirbt, statt auf die n�
 msgid "Picks where the build spray comes from and moves no piece."
 msgstr "Legt fest, woher der Baustrahl kommt, und bewegt kein Teil."
 
-#: src/content/assetKinds.ts
-#, fuzzy
-msgid "picture"
-msgstr "Bild"
-
 #: src/conquest/mapEditor/MapSettings.tsx
 #: src/conquest/mapEditor/NewMapForm.tsx
 #: src/content/assetKinds.ts
@@ -44504,7 +44486,7 @@ msgstr "Platziert eine Basis, die durch einen Auslöser erscheint: zuerst ihre G
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Places a blueprint from your library in game and saves one back."
-msgstr "Platziert einen Blueprint aus Ihrer Bibliothek im Spiel und speichert einen zurück."
+msgstr "Platziert einen Bauplan aus Ihrer Bibliothek im Spiel und speichert einen zurück."
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -44814,8 +44796,13 @@ msgid "Playback speed"
 msgstr "Wiedergabegeschwindigkeit"
 
 #: src/content/pages/components/MapRecords.tsx
+#, fuzzy
+msgid "Played"
+msgstr "Gespielt"
+
 #: src/content/pages/ReplayDetailPage.tsx
 #, fuzzy
+msgctxt "date of a match"
 msgid "Played"
 msgstr "Gespielt"
 
@@ -44854,6 +44841,7 @@ msgstr "gespielt bis {playedUntil}"
 msgid "player"
 msgstr "Spieler"
 
+#: src/conquest/mapEditor/newMap.ts
 #: src/content/pages/components/ReplayEventList.tsx
 #: src/content/pages/components/ReplayOpeningSplit.tsx
 #: src/content/pages/components/ReplayRoster.tsx
@@ -45080,20 +45068,10 @@ msgstr "PNG-Bild"
 msgid "Point at a unit to name it. Click one to keep it named and see its card beside the map, with its health, how long it has been alive and what its weapons aim at. With an analysed replay the card also has its kills and the metal they cost. After the unit dies the card says when and what killed it, and a cross marks where. Click the ground or press Escape to let it go. With a box drawn, Escape clears the box first."
 msgstr "Zeigen Sie auf eine Einheit, um ihren Namen zu sehen. Klicken Sie sie an, damit der Name bleibt und neben der Karte Angaben zu ihr erscheinen: ihre Lebenspunkte, wie lange sie schon lebt und worauf ihre Waffen zielen. Bei einer analysierten Wiederholung stehen dort auch ihre Abschüsse und deren Metallkosten. Nach dem Tod der Einheit steht dort, wann und wodurch sie starb, und ein Kreuz markiert die Stelle. Klicken Sie auf den Boden oder drücken Sie Escape, um die Auswahl aufzuheben. Ist ein Rahmen gezeichnet, entfernt Escape zuerst den Rahmen."
 
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "point of damage"
-msgstr "Schadenspunkt"
-
 #: src/lego/animPresets.ts
 #, fuzzy
 msgid "Points at whatever the unit is building, which no fixed pose can hold."
 msgstr "Zeigt auf das, was die Einheit baut, was keine feste Pose halten kann."
-
-#: src/content/mapAggregate.ts
-#, fuzzy
-msgid "points of damage"
-msgstr "Schadenspunkte"
 
 #: src/lego/animPresets.ts
 #, fuzzy
@@ -46153,8 +46131,9 @@ msgstr "Eine höhere Version ändert den Namen, unter dem die Engine die Karte k
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
+msgctxt "load test"
 msgid "Ramp"
-msgstr "Rampe"
+msgstr "Anlauf"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -48399,11 +48378,6 @@ msgstr "Ersetzt die tatsächliche Reichweite in der reichweitenabhängigen Schad
 msgid "Replacing…"
 msgstr "Wird ersetzt…"
 
-#: src/content/pages/ReplayDetailPage.tsx
-#, fuzzy
-msgid "replay"
-msgstr "Wiederholung"
-
 #: src/play/index.ts
 #: src/play/pages/components/NewPresetFromReplayButton.tsx
 #: src/play/PlayProvider.tsx
@@ -50391,7 +50365,6 @@ msgid "Scattered disc"
 msgstr "Verstreute Scheibe"
 
 #: src/container/names.ts
-#: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
 msgid "scenario"
 msgstr "Szenario"
@@ -50496,7 +50469,6 @@ msgid "Screenshots"
 msgstr "Screenshots"
 
 #: src/campaign/pages/components/missionEditorGroups.ts
-#: src/content/assetKinds.ts
 #, fuzzy
 msgid "script"
 msgstr "Skript"
@@ -51062,7 +51034,7 @@ msgstr ".sdd-Kartenordner wählen"
 #: src/content/pages/components/DownloadFolders.tsx
 #, fuzzy
 msgid "Select a content folder…"
-msgstr "Inhalte-Ordner wählen…"
+msgstr "Inhaltsordner wählen…"
 
 #: src/multiplayer/pages/ChatLogPage.tsx
 #, fuzzy
@@ -51209,7 +51181,7 @@ msgstr "Das Open-Annihilation-Programm auswählen"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Wählen Sie nach dem nächsten Kompilieren „Splats schreiben“, sonst wird das Bodendetail auf die neue Größe gestreckt."
+msgstr "Wählen Sie nach dem nächsten Kompilieren „Bodendetails schreiben“, sonst wird das Bodendetail auf die neue Größe gestreckt."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -51705,28 +51677,28 @@ msgstr "Setzen"
 #: src/content/pages/components/MissingContentNotice.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders settings</0> first."
-msgstr "Legen Sie zuerst in den <0>Einstellungen für Inhalte-Ordner</0> einen Download-Ordner fest."
+msgstr "Legen Sie zuerst in den <0>Einstellungen für Inhaltsordner</0> einen Download-Ordner fest."
 
 #: src/content/pages/components/SuggestionsList.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders settings</0> to enable downloads."
-msgstr "Legen Sie in den <0>Einstellungen für Inhalte-Ordner</0> einen Download-Ordner fest, um Downloads zu aktivieren."
+msgstr "Legen Sie in den <0>Einstellungen für Inhaltsordner</0> einen Download-Ordner fest, um Downloads zu aktivieren."
 
 #: src/home/zones/SuggestedMap.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders settings</0> to install it."
-msgstr "Legen Sie in den <0>Einstellungen für Inhalte-Ordner</0> einen Download-Ordner fest, um sie zu installieren."
+msgstr "Legen Sie in den <0>Einstellungen für Inhaltsordner</0> einen Download-Ordner fest, um sie zu installieren."
 
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GamesPage.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install games."
-msgstr "Legen Sie unter <0>Inhalte-Ordner</0> einen Download-Ordner fest, um Spiele zu installieren."
+msgstr "Legen Sie unter <0>Inhaltsordner</0> einen Download-Ordner fest, um Spiele zu installieren."
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install maps."
-msgstr "Legen Sie unter <0>Inhalte-Ordner</0> einen Download-Ordner fest, um Karten zu installieren."
+msgstr "Legen Sie unter <0>Inhaltsordner</0> einen Download-Ordner fest, um Karten zu installieren."
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #, fuzzy
@@ -51736,7 +51708,7 @@ msgstr "Legen Sie unter <0>Inhaltsordner</0> einen Download-Ordner fest, um Upda
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #, fuzzy
 msgid "Set a download folder in Content folders settings to download it."
-msgstr "Legen Sie in den Einstellungen für Inhalte-Ordner einen Download-Ordner fest, um sie herunterzuladen."
+msgstr "Legen Sie in den Einstellungen für Inhaltsordner einen Download-Ordner fest, um sie herunterzuladen."
 
 #: src/content/pages/components/SuggestionsList.tsx
 msgid "Set a download folder in Content folders settings to enable downloads."
@@ -51746,7 +51718,7 @@ msgstr "Legen Sie in den Einstellungen für Inhaltsordner einen Download-Ordner 
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #, fuzzy
 msgid "Set a download folder in Content folders settings to enable this."
-msgstr "Legen Sie in den Einstellungen für Inhalte-Ordner einen Download-Ordner fest, um dies zu aktivieren."
+msgstr "Legen Sie in den Einstellungen für Inhaltsordner einen Download-Ordner fest, um dies zu aktivieren."
 
 #: src/content/pages/components/MapNotInstalled.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
@@ -51802,7 +51774,7 @@ msgstr "Kanalthema festlegen"
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy
 msgid "Set it in Unit tweaks"
-msgstr "In Einheiten-Anpassungen festlegen"
+msgstr "In Anpassungen festlegen"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -54361,7 +54333,7 @@ msgstr "Daraus ein Projekt beginnen"
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Start a project under Unit tweaks to edit a game's units."
-msgstr "Beginnen Sie unter Einheiten-Anpassungen ein Projekt, um die Einheiten eines Spiels zu bearbeiten."
+msgstr "Beginnen Sie unter Anpassungen ein Projekt, um die Einheiten eines Spiels zu bearbeiten."
 
 #: src/home/groupDescription.ts
 msgid "Start a skirmish, run a campaign, or pick up an operation."
@@ -54403,7 +54375,7 @@ msgstr "Startbereiche"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Start boxes and dots are drawn under the units, so they never hide one."
-msgstr "Startboxen und Punkte werden unter den Einheiten gezeichnet, verdecken also nie eine."
+msgstr "Startbereiche und Punkte werden unter den Einheiten gezeichnet, verdecken also nie eine."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
@@ -55102,11 +55074,6 @@ msgstr "{name} wird nicht mehr gefolgt"
 #, fuzzy
 msgid "Stopped sending {label}"
 msgstr "Senden von {label} gestoppt"
-
-#: src/hub/upload/messages.ts
-#, fuzzy
-msgid "Stopped uploading {label}"
-msgstr "Hochladen von {label} gestoppt"
 
 #: src/content/replayAnalysis.ts
 #, fuzzy
@@ -55889,8 +55856,13 @@ msgid "Tells one of the mission's units to build something, at a point or into a
 msgstr "Befiehlt einer Einheit der Mission, etwas zu bauen, an einem Punkt oder in eine Fabrikwarteschlange."
 
 #: src/conquest/planets.ts
+#, fuzzy
+msgid "Temperate"
+msgstr "Gemäßigt"
+
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
+msgctxt "tile set"
 msgid "Temperate"
 msgstr "Gemäßigt"
 
@@ -56153,18 +56125,18 @@ msgstr "Der Herausforderungscode gilt für einen anderen Spielmodus."
 
 #: src/blueprint/pages/components/ImportBlueprintForm.tsx
 #, fuzzy
-msgid "That code is a coilbox {kind}, not a blueprint."
-msgstr "Dieser Code ist ein coilbox-{kind}, kein Bauplan."
+msgid "That code is {phrase}, not a blueprint."
+msgstr "Dieser Code ist {phrase}, kein Bauplan."
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #, fuzzy
-msgid "That code is a coilbox {kind}, not a scenario."
-msgstr "Dieser Code ist ein coilbox-{kind}, kein Szenario."
+msgid "That code is {phrase}, not a scenario."
+msgstr "Dieser Code ist {phrase}, kein Szenario."
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
-msgid "That code is a coilbox {kind}, not a setup pack."
-msgstr "Dieser Code ist ein coilbox-{kind}, kein Setup-Paket."
+msgid "That code is {phrase}, not a setup pack."
+msgstr "Dieser Code ist {phrase}, kein Setup-Paket."
 
 #: src/packs/envelope.ts
 #, fuzzy
@@ -56311,7 +56283,7 @@ msgstr "Diese Vorlage ist nicht mehr hier. Sie wurde eventuell gelöscht."
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "That project is not on this machine. Pick one under Unit tweaks."
-msgstr "Dieses Projekt ist nicht auf diesem Rechner. Wählen Sie eines unter Einheiten-Anpassungen."
+msgstr "Dieses Projekt ist nicht auf diesem Rechner. Wählen Sie eines unter Anpassungen."
 
 #: src/direct/lan.ts
 #, fuzzy
@@ -56415,11 +56387,6 @@ msgstr "<0>mapcompile</0> wurde nicht gefunden. Liefern Sie SpringMapConvNG mit 
 msgid "The <0>mapdecompile</0> was not found. Bundle SpringMapConvNG or set <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 msgstr "<0>mapdecompile</0> wurde nicht gefunden. Liefern Sie SpringMapConvNG mit oder setzen Sie <1>MAPCONV_MAPDECOMPILE_SIDECAR</1>."
 
-#: src/content/pages/components/ReplayMap3D.tsx
-#, fuzzy
-msgid "the 3D map"
-msgstr "die 3D-Karte"
-
 #: src/widgets/pages/WidgetUpdateMark.tsx
 #, fuzzy
 msgid "The address answered with HTTP status {status}."
@@ -56429,11 +56396,6 @@ msgstr "Die Adresse antwortete mit HTTP-Status {status}."
 #, fuzzy
 msgid "The addresses the server gives players for the battles they host."
 msgstr "Die Adressen, die der Server Spielern für ihre gehosteten Partien gibt."
-
-#: src/content/pages/components/AdvantageChart.tsx
-#, fuzzy
-msgid "the advantage"
-msgstr "den Vorsprung"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -56452,11 +56414,6 @@ msgstr "Die Analyse summiert den Schaden im Verlauf der Partie und speichert Sum
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
-msgid "the analysis and recording"
-msgstr "Analyse und Aufzeichnung"
-
-#: src/content/pages/components/ReplayAnalysisSection.tsx
-#, fuzzy
 msgid "The analysis and recording could not be run."
 msgstr "Analyse und Aufzeichnung konnten nicht ausgeführt werden."
 
@@ -56467,8 +56424,8 @@ msgstr "Die Analyse hat die Partie nicht reproduziert."
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
-msgid "The analysis of {match}"
-msgstr "Die Analyse für {match}"
+msgid "The analysis of the match on {mapName} was not sent"
+msgstr "Die Analyse der Partie auf {mapName} wurde nicht gesendet"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -57142,11 +57099,6 @@ msgstr "Das Protokoll der Engine konnte für diesen Lauf nicht gelesen werden, a
 msgid "The engine's unit list could not be read."
 msgstr "Die Einheitenliste der Engine konnte nicht gelesen werden."
 
-#: src/content/pages/components/ReplayEventList.tsx
-#, fuzzy
-msgid "the events and chat"
-msgstr "die Ereignisse und der Chat"
-
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
 msgid "The events could not be read from this replay's analysis."
@@ -57608,7 +57560,7 @@ msgstr "Das Spiel wurde abgebrochen."
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #, fuzzy
 msgid "The game wasn't found in the scanned content of the current play target — it may live in a different content folder or still need installing."
-msgstr "Das Spiel wurde in den gescannten Inhalten des aktuellen Spielziels nicht gefunden – es liegt eventuell in einem anderen Inhalte-Ordner oder muss noch installiert werden."
+msgstr "Das Spiel wurde in den gescannten Inhalten des aktuellen Spielziels nicht gefunden – es liegt eventuell in einem anderen Inhaltsordner oder muss noch installiert werden."
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -57881,11 +57833,6 @@ msgstr "Die Adresse des Hosts ({ip}) teilt sein Internetanbieter mit anderen Kun
 msgid "The hub already had every map on this machine."
 msgstr "Der Hub hatte bereits jede Karte auf diesem Rechner."
 
-#: src/hub/upload/messages.ts
-#, fuzzy
-msgid "The hub already has {label}"
-msgstr "Der Hub hat {label} bereits"
-
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "The hub already has {mapName}"
@@ -57918,8 +57865,13 @@ msgstr "Der Hub hat bereits ein Bild jeder Einheit in Ihren Spielen."
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
-msgid "The hub already has a track of {label}"
-msgstr "Der Hub hat bereits eine Spur für {label}"
+msgid "The hub already has a track of the match on {name}"
+msgstr "Der Hub hat bereits eine Spur der Partie auf {name}"
+
+#: src/hub/replayExtras/messages.ts
+#, fuzzy
+msgid "The hub already has a track of this match"
+msgstr "Der Hub hat bereits eine Spur dieser Partie"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -58156,11 +58108,6 @@ msgstr "Der Hub nennt keine Download-Quelle für dieses Spiel."
 msgid "The hub lists no mirror to download this replay from."
 msgstr "Der Hub nennt keinen Mirror, von dem diese Wiederholung heruntergeladen werden kann."
 
-#: src/hub/pages/ItemPage.tsx
-#, fuzzy
-msgid "The hub lists this as {listed}, but what it sent is {sent}."
-msgstr "Der Hub führt dies als {listed}, gesendet hat er aber {sent}."
-
 #: src/hub/api.ts
 #, fuzzy
 msgid "The hub may be waking up after a quiet spell, which takes a few seconds. Try again in a moment."
@@ -58229,6 +58176,11 @@ msgstr "Der Hub hat die Bildabfrage abgelehnt (HTTP {status})."
 #, fuzzy
 msgid "The hub refused these factions, so they have no logo: {names}."
 msgstr "Der Hub hat diese Fraktionen abgelehnt, daher haben sie kein Logo: {names}."
+
+#: src/hub/pages/ItemPage.tsx
+#, fuzzy
+msgid "The hub says this is {listed}, but what it sent is {sent}."
+msgstr "Laut Hub ist dies {listed}, gesendet hat er aber etwas anderes: {sent}."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -58307,8 +58259,13 @@ msgstr "Der Hub hat gerade keine angenommen."
 
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
-msgid "The hub would not take any more {anyNoun} just now."
-msgstr "Der Hub nimmt gerade keine weiteren {anyNoun} an."
+msgid "The hub would not take any more pictures for {game} just now."
+msgstr "Der Hub nimmt gerade keine weiteren Bilder für {game} an."
+
+#: src/hub/uploadOutcomes.ts
+#, fuzzy
+msgid "The hub would not take any more pictures just now."
+msgstr "Der Hub nimmt gerade keine weiteren Bilder an."
 
 #: src/hub/manualSend/run.ts
 #, fuzzy
@@ -58574,7 +58531,6 @@ msgstr "Der unterste Fuß oder das unterste Rad ist {height} Elmos über dem Bod
 msgid "The main texture {maintexture} cannot be read."
 msgstr "Die Haupttextur {maintexture} kann nicht gelesen werden."
 
-#: src/content/pages/components/ReplayMapHeat.tsx
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
 msgid "the map"
@@ -58623,8 +58579,8 @@ msgstr "Die Karte konnte nicht neu erzeugt werden. {reason}"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
 #, fuzzy
-msgid "The map decides how long this warpath is. This length crosses a map of {landLocationCount} {landLocationNoun}."
-msgstr "Die Karte bestimmt, wie lang dieser Kriegspfad ist. Diese Länge durchquert eine Karte mit {landLocationCount} {landLocationNoun}."
+msgid "The map decides how long this warpath is. {skin, select, cities {This length crosses a map of {landLocationCount} cities.} other {This length crosses a map of {landLocationCount} provinces.}}"
+msgstr "Die Karte bestimmt, wie lang dieser Kriegspfad ist. {skin, select, cities {Diese Länge durchquert eine Karte mit {landLocationCount} Städten.} other {Diese Länge durchquert eine Karte mit {landLocationCount} Provinzen.}}"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -58843,26 +58799,10 @@ msgstr "Die Partie dauert {duration}, und die Wiedergabe läuft schneller als di
 msgid "The match is already running"
 msgstr "Die Partie läuft bereits"
 
-#. placeholder {0}: info.mapName
-#: src/content/pages/components/SendReplayExtrasToHub.tsx
-#, fuzzy
-msgid "the match on {0}"
-msgstr "die Partie auf {0}"
-
 #: src/hub/replaySend/runner.ts
 #, fuzzy
-msgid "the match on {mapName}"
-msgstr "die Partie auf {mapName}"
-
-#: src/hub/replaySend/runner.ts
-#, fuzzy
-msgid "The match stats of {match}"
-msgstr "Die Statistik für {match}"
-
-#: src/content/pages/MatchupPage.tsx
-#, fuzzy
-msgid "the matchup"
-msgstr "die Begegnung"
+msgid "The match stats of the match on {mapName} were not sent"
+msgstr "Die Statistik der Partie auf {mapName} wurde nicht gesendet"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -58953,8 +58893,8 @@ msgstr "der Mirror"
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
-msgid "The mirror has all of {name}. Waiting for the hub to list it."
-msgstr "Der Spiegelserver hat {name} vollständig. Es wird darauf gewartet, dass der Hub es auflistet."
+msgid "The mirror has the whole file. Waiting for the hub to list it."
+msgstr "Der Spiegelserver hat die ganze Datei. Es wird darauf gewartet, dass der Hub sie auflistet."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -59360,11 +59300,6 @@ msgstr "Die Wiedergabe hat zu lange gedauert und wurde gestoppt."
 msgid "The player can pick this faction"
 msgstr "Der Spieler kann diese Fraktion wählen"
 
-#: src/content/pages/components/ReplayRoster.tsx
-#, fuzzy
-msgid "the players"
-msgstr "die Spieler"
-
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
@@ -59460,11 +59395,6 @@ msgstr "Das Provinzbild hat die Farbe {color} bei Pixel {x}, {y} (von oben links
 #, fuzzy
 msgid "The recorded events are deleted. The replay is not touched, and it can be analysed again."
 msgstr "Die aufgezeichneten Ereignisse werden gelöscht. Die Wiederholung bleibt unberührt und kann erneut analysiert werden."
-
-#: src/content/pages/components/ReplayMapUnits.tsx
-#, fuzzy
-msgid "the recorded match"
-msgstr "die aufgezeichnete Partie"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -59571,16 +59501,11 @@ msgstr "Die Wiederholung selbst zeichnet auf, was produziert und verloren wurde,
 msgid "The replay named no period, so the engine's default is used."
 msgstr "Die Wiederholung nannte keinen Zeitraum, also wird der Standard der Engine genutzt."
 
-#. placeholder {0}: info.mapName
 #: src/content/pages/components/SendReplayToHub.tsx
-#, fuzzy
-msgid "The replay on {0}"
-msgstr "Die Wiederholung auf {0}"
-
 #: src/hub/replaySend/runner.ts
 #, fuzzy
-msgid "The replay on {mapName}"
-msgstr "Die Wiederholung auf {mapName}"
+msgid "The replay on {mapName} was not sent"
+msgstr "Die Wiederholung auf {mapName} wurde nicht gesendet"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -59716,11 +59641,6 @@ msgstr "Derselbe Seed und dieselben Regeln für dieses Spiel ergeben immer diese
 #, fuzzy
 msgid "The saved units could not be read: {loadMessage}"
 msgstr "Die gespeicherten Einheiten konnten nicht gelesen werden: {loadMessage}"
-
-#: src/content/pages/components/states.tsx
-#, fuzzy
-msgid "The scan failed, so no {noun} are listed"
-msgstr "Der Scan ist fehlgeschlagen, also werden keine {noun} aufgeführt"
 
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
@@ -59970,7 +59890,7 @@ msgstr "Die Einstellungen haben sich geändert, nachdem Coilbox sie gelesen hat,
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
 msgid "The shading map file has changed."
-msgstr "Die Shading-Map-Datei hat sich geändert."
+msgstr "Die Datei der Schattierungskarte hat sich geändert."
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -60234,24 +60154,8 @@ msgstr "die Spur am Platz dieser Wiederholung gehört zu einem anderen Spiel"
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
-msgid "The track of {label}"
-msgstr "Die Spur für {label}"
-
-#: src/hub/replayExtras/messages.ts
-#, fuzzy
-msgid "The track of {label} is on the hub"
-msgstr "Die Spur für {label} ist im Hub"
-
-#: src/content/pages/components/SendReplayExtrasToHub.tsx
-#: src/hub/replayExtras/messages.ts
-#, fuzzy
-msgid "The track of {label} was not sent"
-msgstr "Die Spur für {label} wurde nicht gesendet"
-
-#: src/hub/replaySend/runner.ts
-#, fuzzy
-msgid "The track of {match}"
-msgstr "Die Spur für {match}"
+msgid "The track of the match on {mapName} was not sent"
+msgstr "Die Spur der Partie auf {mapName} wurde nicht gesendet"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -60262,6 +60166,11 @@ msgstr "Die für diese Wiederholung gespeicherte Spur gehört zu einer anderen P
 #, fuzzy
 msgid "the track was made by recorder version {recorderVersion} and this is {current}"
 msgstr "die Spur wurde mit Rekorder-Version {recorderVersion} erstellt, diese ist {current}"
+
+#: src/hub/replayExtras/messages.ts
+#, fuzzy
+msgid "The track was not sent"
+msgstr "Die Spur wurde nicht gesendet"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -60503,11 +60412,6 @@ msgstr "Das Hochladen von {filename} wurde abgebrochen."
 #, fuzzy
 msgid "The usual reason a playback does not match is that the installed game or engine is not exactly the one the match was played on."
 msgstr "Meist passt eine Wiedergabe nicht, weil das installierte Spiel oder die Engine nicht genau die der Partie ist."
-
-#: src/content/pages/components/LivingValueChart.tsx
-#, fuzzy
-msgid "the value of living units by kind"
-msgstr "den Wert lebender Einheiten nach Art"
 
 #: src/workshop/compatibility.ts
 #, fuzzy
@@ -60869,27 +60773,6 @@ msgstr "Oberschenkelschwung"
 msgid "this"
 msgstr "dies"
 
-#: src/content/pages/components/states.tsx
-#, fuzzy
-msgid "This {label} isn't in the current scan. Go back and Scan the engine."
-msgstr "{label}: nicht im aktuellen Scan. Gehen Sie zurück und scannen Sie die Engine."
-
-#. placeholder {0}: offer.candidates.length
-#: src/play/pages/components/GameChoiceOffer.tsx
-#, fuzzy
-msgid "This {nounText} does not say which game it was started on, and {0, plural, one {# installed game} other {# installed games}} could be it. Pick the one to play it on. The {nounText} remembers your answer."
-msgstr "{nounText}: Es ist nicht vermerkt, auf welchem Spiel begonnen wurde, und {0, plural, one {# installiertes Spiel kommt} other {# installierte Spiele kommen}} infrage. Wählen Sie das Spiel zum Weiterspielen. Ihre Antwort wird für {nounText} gespeichert."
-
-#: src/play/pages/components/GameChoiceOffer.tsx
-#, fuzzy
-msgid "This {nounText} is on <0>{currentName}</0>. <1>{newerName}</1> is now installed. Move the {nounText} to it?"
-msgstr "{nounText}: läuft auf <0>{currentName}</0>. <1>{newerName}</1> ist jetzt installiert. {nounText} dorthin verschieben?"
-
-#: src/play/pages/components/GameChoiceOffer.tsx
-#, fuzzy
-msgid "This {nounText} was started on <0>{pinnedName}</0>, which is not installed. Another version of that game is installed. Continue on <1>{newerName}</1>?"
-msgstr "{nounText}: begonnen auf <0>{pinnedName}</0>, das nicht installiert ist. Eine andere Version dieses Spiels ist installiert. Auf <1>{newerName}</1> fortsetzen?"
-
 #: src/hub/publish.ts
 #, fuzzy
 msgid "This account has published 20 things in the last hour, which is the hub's limit. Try again later."
@@ -61221,10 +61104,26 @@ msgstr "Dieses zusammengesetzte Bauteil ist nicht in der Bibliothek zusammengese
 msgid "This compound part was made by a newer version of coilbox."
 msgstr "Dieses zusammengesetzte Bauteil wurde mit einer neueren coilbox-Version erstellt."
 
+#. placeholder {0}: offer.candidates.length
+#: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
+msgid "This conquest does not say which game it was started on, and {0, plural, one {# installed game} other {# installed games}} could be it. Pick the one to play it on. The conquest remembers your answer."
+msgstr "Bei dieser Eroberung ist nicht vermerkt, auf welchem Spiel sie begonnen wurde, und {0, plural, one {# installiertes Spiel kommt} other {# installierte Spiele kommen}} infrage. Wählen Sie das Spiel zum Weiterspielen. Die Eroberung merkt sich Ihre Antwort."
+
+#: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
+msgid "This conquest is on <0>{currentName}</0>. <1>{newerName}</1> is now installed. Move the conquest to it?"
+msgstr "Diese Eroberung läuft auf <0>{currentName}</0>. <1>{newerName}</1> ist jetzt installiert. Die Eroberung dorthin verschieben?"
+
 #: src/conquest/run.ts
 #, fuzzy
 msgid "This conquest is over, so the battle was not counted."
 msgstr "Diese Eroberung ist vorbei, daher wurde die Partie nicht gezählt."
+
+#: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
+msgid "This conquest was started on <0>{pinnedName}</0>, which is not installed. Another version of that game is installed. Continue on <1>{newerName}</1>?"
+msgstr "Diese Eroberung wurde auf <0>{pinnedName}</0> begonnen, das nicht installiert ist. Eine andere Version dieses Spiels ist installiert. Auf <1>{newerName}</1> fortsetzen?"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -61536,6 +61435,16 @@ msgstr "Diese Import-URL ist ungültig."
 #, fuzzy
 msgid "This is {campaignPhrase}. Campaigns import from a file: turn on Mission builders in Settings, then use Campaign builder and its Import button."
 msgstr "Dies ist {campaignPhrase}. Kampagnen werden aus einer Datei importiert: Aktivieren Sie in den Einstellungen die Missionsbaukästen und nutzen Sie dann den Kampagnen-Builder und seine Schaltfläche Importieren."
+
+#: src/deeplink/DeepLinkHandler.tsx
+#, fuzzy
+msgid "This is {phrase}, downloaded from {host}. Import it?"
+msgstr "Das ist {phrase}, heruntergeladen von {host}. Importieren?"
+
+#: src/deeplink/DeepLinkHandler.tsx
+#, fuzzy
+msgid "This is {phrase}, shared with you. Import it?"
+msgstr "Das ist {phrase}, mit Ihnen geteilt. Importieren?"
 
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -62881,6 +62790,12 @@ msgstr "Diese Version von Coilbox ist so eingerichtet, dass Sie keine Skins hinz
 msgid "this warpath"
 msgstr "dieser Kriegspfad"
 
+#. placeholder {0}: offer.candidates.length
+#: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
+msgid "This warpath does not say which game it was started on, and {0, plural, one {# installed game} other {# installed games}} could be it. Pick the one to play it on. The warpath remembers your answer."
+msgstr "Bei diesem Kriegspfad ist nicht vermerkt, auf welchem Spiel er begonnen wurde, und {0, plural, one {# installiertes Spiel kommt} other {# installierte Spiele kommen}} infrage. Wählen Sie das Spiel zum Weiterspielen. Der Kriegspfad merkt sich Ihre Antwort."
+
 #: src/runlite/runlite-run.ts
 #, fuzzy
 msgid "This warpath has moved on, so the battle was not counted."
@@ -62890,6 +62805,11 @@ msgstr "Dieser Kriegspfad ist schon weiter, daher wurde die Partie nicht gezähl
 #, fuzzy
 msgid "This warpath is drawn in columns until the map is back as it was, and it can still be played."
 msgstr "Dieser Kriegspfad wird in Spalten gezeichnet, bis die Karte wieder wie vorher ist, und ist weiterhin spielbar."
+
+#: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
+msgid "This warpath is on <0>{currentName}</0>. <1>{newerName}</1> is now installed. Move the warpath to it?"
+msgstr "Dieser Kriegspfad läuft auf <0>{currentName}</0>. <1>{newerName}</1> ist jetzt installiert. Den Kriegspfad dorthin verschieben?"
 
 #: src/runlite/pages/components/RunContentNotice.tsx
 #, fuzzy
@@ -62901,10 +62821,15 @@ msgstr "Dieser Kriegspfad braucht das Spiel <0>{name}</0>, das nicht installiert
 msgid "This warpath needs the game <0>{name}</0>, which is not installed."
 msgstr "Dieser Kriegspfad braucht das Spiel <0>{name}</0>, das nicht installiert ist."
 
+#: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
+msgid "This warpath was started on <0>{pinnedName}</0>, which is not installed. Another version of that game is installed. Continue on <1>{newerName}</1>?"
+msgstr "Dieser Kriegspfad wurde auf <0>{pinnedName}</0> begonnen, das nicht installiert ist. Eine andere Version dieses Spiels ist installiert. Auf <1>{newerName}</1> fortsetzen?"
+
 #: src/lego/playerLimit.ts
 #, fuzzy
 msgid "This warpath's units belong to {side}, so you can build little or nothing on another faction."
-msgstr "Die Einheiten dieses Warpaths gehören zu {side}, daher können Sie bei einer anderen Fraktion wenig bis nichts bauen."
+msgstr "Die Einheiten dieses Kriegspfads gehören zu {side}, daher können Sie bei einer anderen Fraktion wenig bis nichts bauen."
 
 #: src/deeplink/readImport.ts
 #, fuzzy
@@ -63178,7 +63103,7 @@ msgstr "Bis Minute"
 #: src/content/pages/components/SetupCard.tsx
 #, fuzzy
 msgid "To play, Coilbox needs a content folder and a game engine."
-msgstr "Zum Spielen braucht Coilbox einen Inhalte-Ordner und eine Engine."
+msgstr "Zum Spielen braucht Coilbox einen Inhaltsordner und eine Engine."
 
 #: src/content/replayEventList.ts
 #, fuzzy
@@ -64557,7 +64482,7 @@ msgstr "Einheitenmodelle"
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Unit models, Lego parts and unit tweaks"
-msgstr "Einheitenmodelle, Lego-Teile und Einheiten-Tweaks"
+msgstr "Einheitenmodelle, Lego-Teile und Anpassungen"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -64669,7 +64594,7 @@ msgstr "Einheiten-Anpassungsprojekte"
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Unit tweaks"
-msgstr "Einheiten-Anpassungen"
+msgstr "Anpassungen"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -64844,11 +64769,6 @@ msgstr "Einheiten auf {mapName} zum gewählten Zeitpunkt"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
-msgid "units ordered"
-msgstr "die bestellten Einheiten"
-
-#: src/content/pages/components/PlayerUnitUsage.tsx
-#, fuzzy
 msgid "Units ordered"
 msgstr "Bestellte Einheiten"
 
@@ -64897,12 +64817,6 @@ msgstr "unitsync konnte seine Einheiten nicht auflisten – die Def-Dateien des 
 #, fuzzy
 msgid "unitsync read everything it was asked for without complaining."
 msgstr "unitsync hat alles Angefragte ohne Beanstandung gelesen."
-
-#. placeholder {0}: warnings.length
-#: src/content/pages/components/states.tsx
-#, fuzzy
-msgid "unitsync reported {0, plural, one {# warning} other {# warnings}} for this {noun}"
-msgstr "unitsync meldete {0, plural, one {# Warnung} other {# Warnungen}} für {noun}"
 
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #, fuzzy
@@ -65636,11 +65550,6 @@ msgstr "Die Widgets für alle Spiele verwenden"
 msgid "Use this"
 msgstr "Verwenden"
 
-#: src/workshop/pages/components/AssetPicker.tsx
-#, fuzzy
-msgid "Use this {noun}"
-msgstr "{noun} verwenden"
-
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #, fuzzy
 msgid "Use this map"
@@ -66327,11 +66236,6 @@ msgstr "Warnung"
 #, fuzzy
 msgid "Warnings"
 msgstr "Warnungen"
-
-#: src/play/pages/components/GameChoiceOffer.tsx
-#, fuzzy
-msgid "warpath"
-msgstr "Kriegspfad"
 
 #: src/career/pages/CareerPage.tsx
 #: src/content/pages/ReplaysPage.tsx
@@ -67213,7 +67117,7 @@ msgstr "Wo der Boden wie Metall glänzt. Weiß glänzt am stärksten, Schwarz ga
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "where the most matches were at their own busiest in {when}, {over}. Each match is scaled to its busiest spot, so this is not a count"
-msgstr "wo die meisten Partien in {when} am aktivsten waren, {over}. Jede Partie ist auf ihre aktivste Stelle skaliert, das ist also keine Zählung"
+msgstr "wo die meisten Partien ({when}) am aktivsten waren, {over}. Jede Partie ist auf ihre aktivste Stelle skaliert, das ist also keine Zählung"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -67893,10 +67797,15 @@ msgid "Without {names}: {baseX}x{baseZ}."
 msgstr "Ohne {names}: {baseX}x{baseZ}."
 
 #: src/campaign/pages/components/ScenarioWall.tsx
-#: src/content/pages/components/PlayerUnitUsage.tsx
 #: src/content/pages/components/ReplayRoster.tsx
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
+msgid "Won"
+msgstr "Gewonnen"
+
+#: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
+msgctxt "games won"
 msgid "Won"
 msgstr "Gewonnen"
 
@@ -68098,8 +68007,9 @@ msgid "Write features Lua"
 msgstr "Lua für Kartenobjekte schreiben"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Splats schreiben"
+msgstr "Bodendetails schreiben"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
@@ -68635,10 +68545,15 @@ msgstr "Sie haben {mapName} nicht."
 msgid "You do not have {missingGame}"
 msgstr "Ihnen fehlt {missingGame}"
 
-#: src/challenge/ImportChallengeForm.tsx
+#: src/runlite/pages/components/ImportChallengeForm.tsx
 #, fuzzy
-msgid "You do not have every map this challenge names. Those {substitutedNoun} say which map they should have used."
-msgstr "Ihnen fehlen Karten, die diese Herausforderung nennt. Diese {substitutedNoun} geben an, welche Karte sie hätten nutzen sollen."
+msgid "You do not have every map this challenge names. Those encounters say which map they should have used."
+msgstr "Ihnen fehlen Karten, die diese Herausforderung nennt. Die betroffenen Begegnungen geben an, welche Karte sie hätten nutzen sollen."
+
+#: src/conquest/pages/components/ConquestImportChallengeForm.tsx
+#, fuzzy
+msgid "You do not have every map this challenge names. Those locations say which map they should have used."
+msgstr "Ihnen fehlen Karten, die diese Herausforderung nennt. Die betroffenen Orte geben an, welche Karte sie hätten nutzen sollen."
 
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -68883,7 +68798,7 @@ msgstr "Ihre Änderung geht beim Schließen von Coilbox verloren, und alles, was
 #: src/deeplink/readImport.ts
 #, fuzzy
 msgid "Your clipboard holds {phrase}."
-msgstr "Ihre Zwischenablage enthält {phrase}."
+msgstr "Ihre Zwischenablage enthält: {phrase}."
 
 #: src/deeplink/readImport.ts
 #, fuzzy
@@ -68910,7 +68825,7 @@ msgstr "Ihr Eroberungsfortschritt konnte nicht gelesen werden. Nichts wurde geä
 #: src/content/pages/components/SetupCard.tsx
 #, fuzzy
 msgid "Your content folder <0>{0}</0> is missing. Recreate it to continue, or add a different folder from the <1>Content folders</1> page."
-msgstr "Ihr Inhalte-Ordner <0>{0}</0> fehlt. Legen Sie ihn neu an, um fortzufahren, oder fügen Sie auf der Seite <1>Inhalte-Ordner</1> einen anderen Ordner hinzu."
+msgstr "Ihr Inhaltsordner <0>{0}</0> fehlt. Legen Sie ihn neu an, um fortzufahren, oder fügen Sie auf der Seite <1>Inhaltsordner</1> einen anderen Ordner hinzu."
 
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -69047,7 +68962,7 @@ msgstr "Ihre Bilanz auf dieser Karte"
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
 msgid "Your record, built from the replays in your content folders. Fully offline — no server, no account."
-msgstr "Ihre Bilanz, aus den Wiederholungen in Ihren Inhalte-Ordnern. Komplett offline – kein Server, kein Konto."
+msgstr "Ihre Bilanz, aus den Wiederholungen in Ihren Inhaltsordnern. Komplett offline – kein Server, kein Konto."
 
 #: src/direct/HostRoomForm.tsx
 #, fuzzy

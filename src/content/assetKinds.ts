@@ -39,8 +39,6 @@ export interface AssetKind {
   id: AssetKindId;
   /** What to call this kind in the interface. */
   label: string;
-  /** How to describe one file of it, for a button that offers to pick one. */
-  noun: string;
   /** The archive folder the engine looks in, with no trailing slash. */
   root: string;
   /** Extensions the engine's loader for this kind reads, lowercased, with the
@@ -74,9 +72,6 @@ export const ASSET_KINDS: Record<AssetKindId, AssetKind> = {
     get label() {
       return t`Model`;
     },
-    get noun() {
-      return t`model`;
-    },
     root: "objects3d",
     extensions: [
       ".3do",
@@ -98,9 +93,6 @@ export const ASSET_KINDS: Record<AssetKindId, AssetKind> = {
     get label() {
       return t`Script`;
     },
-    get noun() {
-      return t`script`;
-    },
     root: "scripts",
     extensions: [".lua", ".cob"],
     searchesBelowRoot: true,
@@ -111,9 +103,6 @@ export const ASSET_KINDS: Record<AssetKindId, AssetKind> = {
     // Read when a picker draws, so a getter keeps callers reading a string.
     get label() {
       return t`Picture`;
-    },
-    get noun() {
-      return t`picture`;
     },
     root: "unitpics",
     extensions: [".dds", ".png", ".pcx", ".bmp", ".tga", ".jpg", ".jpeg"],

@@ -584,9 +584,8 @@ export function SetupMissing({
   hasGame: boolean;
   hasMap: boolean;
 }) {
-  const { t } = useLingui();
   if (scan.error) {
-    return <ScanFailed noun={t`games or maps`} reason={scan.error} />;
+    return <ScanFailed what="both" reason={scan.error} />;
   }
   return (
     <>

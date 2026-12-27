@@ -920,7 +920,10 @@ export function deriveHealthChecks(i: HealthInputs): HealthCheck[] {
         one: "# engine",
         other: "# engines",
       });
-      const gameText = plural(games, { one: "# game", other: "# games" });
+      const gameText = t({
+        message: plural(games, { one: "# game", other: "# games" }),
+        context: "installed games",
+      });
       checks.push({
         id: "content",
         status: "ok",
