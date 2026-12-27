@@ -15,7 +15,7 @@
 const BLACK_MAX_CHANNEL = 0x18;
 
 /** Split a validated `#rrggbb` into its three 0..255 channels. */
-function channels(hex: string): [number, number, number] {
+export function channels(hex: string): [number, number, number] {
   const n = Number.parseInt(hex.slice(1), 16);
   return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
 }

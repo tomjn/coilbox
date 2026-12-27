@@ -10,7 +10,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { useEffect } from "react";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FeaturePickerButton } from "@/scenario/pages/components/FeaturePicker";
 import type { CustomFeature } from "./bindings";
@@ -64,7 +64,6 @@ vi.mock("./pages/components/PathField", () => ({
     value: string;
     onChange: (path: string) => void;
   }) => {
-    useEffect(() => {}, []);
     return (
       <input
         aria-label={label}

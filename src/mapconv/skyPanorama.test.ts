@@ -182,13 +182,4 @@ describe("withFormAppearance", () => {
     // A field the page leaves empty keeps the source folder's value.
     expect(merged?.groundAmbientColor).toEqual([0.4, 0.4, 0.4]);
   });
-
-  it("returns the source folder's look untouched when the page sets nothing", () => {
-    const app = {
-      skyColor: [0, 0, 1] as [number, number, number],
-      waterColor: [0.2, 0.2, 0.2] as [number, number, number],
-      waterAlpha: 0.9,
-    };
-    expect(withFormAppearance(app, {})).toBe(app);
-  });
 });

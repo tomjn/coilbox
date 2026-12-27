@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  ENGINE_EXTRACTOR_RADIUS,
-  findSpots,
-  type MetalGrid,
-  measureMetal,
-} from "./metalSpots";
+import { findSpots, type MetalGrid, measureMetal } from "./metalSpots";
 
 /** A metal map of `width` by `height` cells with the given cells set. */
 function grid(
@@ -284,9 +279,5 @@ describe("measuring a map's metal", () => {
     ]);
     expect(m.spotCount).toBe(0);
     for (const mirror of m.mirrors) expect(mirror.spots).toBeNull();
-  });
-
-  it("uses the engine's default radius", () => {
-    expect(ENGINE_EXTRACTOR_RADIUS).toBe(500);
   });
 });

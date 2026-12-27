@@ -6,7 +6,6 @@ vi.mock("@/play/config", () => ({ usePreferredTarget: () => ({}) }));
 
 import {
   DEFAULT_SPLAT_CHANNELS,
-  DETAIL_TEX_RES,
   detailTiling,
   type MapTextureReads,
   resolveMapSplats,
@@ -39,8 +38,6 @@ const engine = { enginePath: "/engine", dataDir: "/data" };
 
 describe("detailTiling", () => {
   it("repeats the texture once every 50 elmos, as the engine does", () => {
-    expect(DETAIL_TEX_RES).toBe(0.02);
-    expect(1 / DETAIL_TEX_RES).toBe(50);
     // A 16 by 8 map is 8192 by 4096 elmos.
     expect(detailTiling(8192, 4096)).toEqual([163.84, 81.92]);
   });

@@ -10,10 +10,10 @@
  */
 
 import * as THREE from "three";
-
 import { allyPaletteColor } from "@/lib/allyPalette";
 import { createHeatmapLayer } from "@/lib/heatmapLayer";
 import type { MapScene3D } from "@/lib/mapScene";
+import { channels } from "@/lib/teamColor";
 import { worldToScene } from "@/placement/scene";
 import type { BoxSelection, ShapeRef } from "../../boxEdits";
 import type { MapPoint, StartBox } from "../../mapDoc";
@@ -109,11 +109,6 @@ export function fillShape(
     }
   }
 }
-
-const channels = (hex: string): [number, number, number] => {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
-};
 
 export function createBoxLayer(deps: BoxLayerDeps): BoxLayer {
   const { handle, worldWidth, worldHeight } = deps;

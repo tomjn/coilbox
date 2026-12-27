@@ -74,11 +74,6 @@ export function strengthOf(text: string): number {
   return Number.isFinite(n) && n >= 0 ? n : Number.NaN;
 }
 
-/** `splats.texScales` for a tile `tileSize` elmos across. */
-export function tileScale(tileSize: number): number {
-  return 1 / tileSize;
-}
-
 type Four = [number, number, number, number];
 
 /** What the preview tiles and weighs by, a value that does not read taking the
@@ -88,8 +83,8 @@ export function splatChannels({ layers }: GroundDetail): {
   texMults: Four;
 } {
   return {
-    texScales: layers.map((l) =>
-      tileScale(tileSizeOf(l.tileSize) || DEFAULT_TILE_SIZE),
+    texScales: layers.map(
+      (l) => 1 / (tileSizeOf(l.tileSize) || DEFAULT_TILE_SIZE),
     ) as Four,
     texMults: layers.map((l) => {
       const n = strengthOf(l.strength);

@@ -29,11 +29,6 @@ export interface LogLine {
 
 export type CompressionType = 1 | 2 | 3 | 4;
 
-/**
- * A `mapcompile` request. One field per CLI flag. `outDir` is NOT a CLI flag —
- * it is the spawn working directory, kept separate because `-o` must be a bare
- * suffix (mapcompile bakes `<suffix>.smt` into the `.smf`).
- */
 export type HeightFilter =
   | "nearest"
   | "bilinear"
@@ -41,6 +36,11 @@ export type HeightFilter =
   | "median"
   | "flat";
 
+/**
+ * A `mapcompile` request. One field per CLI flag. `outDir` is NOT a CLI flag —
+ * it is the spawn working directory, kept separate because `-o` must be a bare
+ * suffix (mapcompile bakes `<suffix>.smt` into the `.smf`).
+ */
 export interface CompileOpts {
   maintexture: string; // -t (required)
   outSuffix: string; // -o (required, bare basename)

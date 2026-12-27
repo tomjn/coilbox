@@ -17,6 +17,8 @@
  * and written back, so a file saved by a newer coilbox is not damaged.
  */
 
+import { isRecord } from "@/lib/isRecord";
+
 import { MAP_OPTION_TYPES, type MapOption } from "./bindings";
 import { BLEND_WIDTHS, type BlendWidth } from "./tileBlend";
 
@@ -158,9 +160,7 @@ export interface MapDoc {
   features: MapFeature[];
   /**
    * What the Compile page writes from this file. Most keys are switches. A key
-   * with more than two ways is text: `features` is one of `FeaturesOutput`. Later
-   * tickets add keys, such as one for the start boxes Lua and one for the metal
-   * Lua.
+   * with more than two ways is text: `features` is one of `FeaturesOutput`.
    */
   outputs: Record<string, boolean | string>;
   /** The picture stamped on the texture at each geothermal vent with no marks
@@ -300,10 +300,6 @@ class BadField extends Error {}
 const fail = (path: string, want: string): never => {
   throw new BadField(`${path} must be ${want}`);
 };
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
 
 function record(v: unknown, path: string): Record<string, unknown> {
   return isRecord(v) ? v : fail(path, "an object");

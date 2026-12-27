@@ -4,19 +4,16 @@ import { mcHeightField, mcImageInfo } from "./bindings";
 import type { HeightWords } from "./heightGrid";
 
 /**
- * A process-lifetime cache for `mcImageInfo`. The Rust command re-decodes and
- * re-thumbnails the source image on every call — slow for a large texture — and
- * the preview components run it in mount effects, so without this every
- * navigation regenerated the same thumbnail from scratch.
+ * A process-lifetime cache for `mcImageInfo`, which saves the preview
+ * components a round trip each time they mount.
  *
  * Keyed by `path|max`, it caches the in-flight promise (so concurrent callers —
  * e.g. the asset preview and the 3D preview — share one decode) and its result
  * for the rest of the session. Failures are evicted so they can be retried, and so
  * is an answer whose file has gone, because the cache is swept and can be cleared.
  *
- * In-memory only, saving the round trip rather than the decode: the Rust side
- * keeps the thumbnail itself on disk. Use `invalidateImage` when a file at a
- * known path has been rewritten.
+ * In-memory only: the Rust side keeps the thumbnail itself on disk. Use
+ * `invalidateImage` when a file at a known path has been rewritten.
  *
  * `thumb` here is a `src` either way. The command names a cache file the webview
  * loads over the asset protocol, and only inlines the picture where it had
