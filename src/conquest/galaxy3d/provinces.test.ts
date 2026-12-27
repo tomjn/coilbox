@@ -133,6 +133,42 @@ describe("createProvinceIndex", () => {
   });
 });
 
+describe("an outline of thousands of points (#7058)", () => {
+  // A star of 4000 points, so a line across it crosses the edge many times.
+  const long: Ring = Array.from({ length: 4000 }, (_, k) => {
+    const a = (k / 4000) * Math.PI * 2;
+    const r = 60 + 30 * Math.sin(a * 41) + (k % 2) * 3;
+    return [100 + r * Math.cos(a), 100 + r * Math.sin(a)];
+  });
+
+  it("says the same as a walk of the whole outline", () => {
+    const index = createProvinceIndex([{ outline: [long] }]);
+    for (let y = 0; y <= 200; y += 2.5) {
+      for (let x = 0; x <= 200; x += 2.5) {
+        expect(index.contains(0, x, y)).toBe(pointInRing(long, x, y));
+      }
+    }
+    // Level with a point of the outline, where an edge starts or ends.
+    for (const [x, y] of long) {
+      expect(index.contains(0, x - 1, y)).toBe(pointInRing(long, x - 1, y));
+    }
+  });
+
+  it("reads a small part of the outline for each place asked about", () => {
+    let reads = 0;
+    const counted = new Proxy(long, {
+      get(ring, key, self) {
+        if (typeof key === "string" && /^\d+$/.test(key)) reads++;
+        return Reflect.get(ring, key, self);
+      },
+    });
+    const index = createProvinceIndex([{ outline: [counted] }]);
+    reads = 0;
+    for (let y = 10; y < 190; y++) index.contains(0, 100, y);
+    expect(reads / 180).toBeLessThan(long.length / 4);
+  });
+});
+
 describe("provinceIndexFor", () => {
   const terrain = { image: "x", width: 100, height: 100 };
   const withOutline = [{ outline: [square(0, 0, 10)] }];

@@ -52,22 +52,64 @@ function ringArea2(ring: Ring): number {
   return sum;
 }
 
+/** Whether the edge that ends at point `i` of the ring passes east of (x, y). */
+function edgeIsEast(ring: Ring, i: number, x: number, y: number): boolean {
+  const [xi, yi] = ring[i];
+  const [xj, yj] = ring[i === 0 ? ring.length - 1 : i - 1];
+  return yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+}
+
 /** Even-odd test: is the point inside the ring. */
 export function pointInRing(ring: Ring, x: number, y: number): boolean {
   let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i];
-    const [xj, yj] = ring[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
-      inside = !inside;
-    }
+  for (let i = 0; i < ring.length; i++) {
+    if (edgeIsEast(ring, i, x, y)) inside = !inside;
   }
   return inside;
+}
+
+/**
+ * {@link pointInRing} for a ring that is asked about many times. The ring's
+ * edges are sorted into level bands, so a point is tested against the edges in
+ * its own band and not the whole outline, which can be thousands of points.
+ */
+function ringTester(ring: Ring): (x: number, y: number) => boolean {
+  let top = Number.POSITIVE_INFINITY;
+  let bottom = Number.NEGATIVE_INFINITY;
+  for (const [, y] of ring) {
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  // The square root keeps the lists short when every edge spans every band.
+  const bands: number[][] = Array.from(
+    { length: Math.ceil(Math.sqrt(ring.length)) },
+    () => [],
+  );
+  const bandOf = (y: number) =>
+    Math.min(
+      bands.length - 1,
+      Math.floor(((y - top) / (bottom - top || 1)) * bands.length),
+    );
+  ring.forEach(([, y], i) => {
+    const before = ring[i === 0 ? ring.length - 1 : i - 1][1];
+    const last = bandOf(Math.max(y, before));
+    for (let b = bandOf(Math.min(y, before)); b <= last; b++) bands[b].push(i);
+  });
+  return (x, y) => {
+    if (y < top || y > bottom) return false;
+    let inside = false;
+    for (const i of bands[bandOf(y)]) {
+      if (edgeIsEast(ring, i, x, y)) inside = !inside;
+    }
+    return inside;
+  };
 }
 
 interface IndexedProvince {
   node: number;
   rings: Ring[];
+  /** One for each ring: is a point inside it. */
+  inRing: ((x: number, y: number) => boolean)[];
   area: number;
   minX: number;
   maxX: number;
@@ -101,6 +143,7 @@ export function createProvinceIndex(nodes: OutlineNode[]): ProvinceIndex {
     const p: IndexedProvince = {
       node,
       rings,
+      inRing: rings.map(ringTester),
       area: 0,
       minX: Number.POSITIVE_INFINITY,
       maxX: Number.NEGATIVE_INFINITY,
@@ -125,7 +168,7 @@ export function createProvinceIndex(nodes: OutlineNode[]): ProvinceIndex {
     x <= p.maxX &&
     y >= p.minY &&
     y <= p.maxY &&
-    p.rings.some((ring) => pointInRing(ring, x, y));
+    p.inRing.some((test) => test(x, y));
   return {
     nodes: [...byNode.keys()],
     has: (nodeIndex) => byNode.has(nodeIndex),
