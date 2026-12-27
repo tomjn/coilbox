@@ -65,8 +65,10 @@ export function usePointToolState({
   const { worldWidth, worldHeight } = rule;
   const overlays = doc.overlays ?? NO_OVERLAYS;
   const [pickedOverlay, setPickedOverlay] = useState(0);
+  // With its overlay's key, because an undo can put another overlay at its index.
   const [picked, setPicked] = useState<{
     overlay: number;
+    key: string;
     point: number;
   } | null>(null);
   const [adding, setAddingOn] = useState(false);
@@ -82,7 +84,10 @@ export function usePointToolState({
   const current = overlay === null ? undefined : overlays[overlay];
   const points = current?.points ?? NO_POINTS;
   const point =
-    picked && picked.overlay === overlay && picked.point < points.length
+    picked &&
+    picked.overlay === overlay &&
+    picked.key === current?.key &&
+    picked.point < points.length
       ? picked.point
       : null;
 
@@ -96,12 +101,15 @@ export function usePointToolState({
     setPicked(null);
     setAddingOn(false);
   }, []);
-  const selectPoint = (index: number | null) =>
+  const selectPoint = (index: number | null) => {
+    const to = at.current;
+    const key = to === null ? undefined : overlays[to]?.key;
     setPicked(
-      index === null || at.current === null
+      index === null || to === null || key === undefined
         ? null
-        : { overlay: at.current, point: index },
+        : { overlay: to, key, point: index },
     );
+  };
   const pickPoint = (index: number) => {
     selectPoint(index);
     const to = overlays[at.current ?? -1]?.points[index];
@@ -115,12 +123,14 @@ export function usePointToolState({
     selectOverlay(0);
     setNextValues({});
   }, [selectOverlay]);
-  const carryOver = (from: string | undefined, to: string) =>
+  const carryOver = (from: string | undefined, to: string) => {
+    setPicked((now) => (now && now.key === from ? { ...now, key: to } : now));
     setNextValues(({ [to]: _, ...rest }) => {
       if (from === undefined || rest[from] === undefined) return rest;
       const { [from]: value, ...others } = rest;
       return { ...others, [to]: value };
     });
+  };
   // A half typed key does not wait for the tool to be chosen again.
   useEffect(() => {
     if (!active) setAddingOn(false);

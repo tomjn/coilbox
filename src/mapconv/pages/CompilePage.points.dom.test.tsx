@@ -363,6 +363,33 @@ describe("editing points on the map", () => {
   });
 });
 
+describe("an undo that changes which overlay is selected", () => {
+  const selection = () =>
+    panel().queryByRole("button", { name: "Clear selection" });
+
+  it("drops the selected point, so Delete takes nothing", async () => {
+    await setup(TWO);
+    fireEvent.click(panel().getByRole("button", { name: "Delete overlay" }));
+    click(768, 256);
+    expect(selection()).toBeTruthy();
+    fireEvent.click(undo());
+    expect(selection()).toBeNull();
+    key("Delete");
+    await saved(START);
+  });
+
+  it("keeps the point selected through a rename", async () => {
+    await setup(TWO);
+    click(256, 256);
+    const field = panel().getByRole("textbox", { name: "Key" });
+    fireEvent.change(field, { target: { value: "tar" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(selection()).toBeTruthy();
+    // Waited for, so that the save does not land in the next test.
+    await waitFor(() => expect(m.written).toContain("tar"), { timeout: 3000 });
+  });
+});
+
 describe("with no overlay", () => {
   it("makes nothing of a click, and asks for a key", async () => {
     await setup();
