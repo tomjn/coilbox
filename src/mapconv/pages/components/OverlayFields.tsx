@@ -114,6 +114,7 @@ export function OverlayFields({
     folder,
     outDir,
     replaceFile,
+    noteFile,
     writeBusy,
     writeError,
   } = usePointTool();
@@ -138,6 +139,7 @@ export function OverlayFields({
           points={overlay.points.length}
           onTake={(key, replaced) => {
             carryOver(overlay.key, key);
+            if (replaced?.own) noteFile(key, "replaced");
             change(renameOverlay(doc, index, key));
             // With no point there is nothing to write yet, and the yes is not
             // kept: the button below asks again.
@@ -148,6 +150,7 @@ export function OverlayFields({
             if (!used.overlay) return;
             const read = overlayFromFile(key, used.overlay, overlay.color);
             carryOver(overlay.key, key);
+            noteFile(key, "taken");
             change(takeOverlay(doc, index, read));
             selectOverlay(index);
           }}

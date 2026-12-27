@@ -55,6 +55,9 @@ export interface PointToolContext extends PointToolState {
   /** Write this overlay over the file of the author's that has its key. Only for
    *  a yes that was just given. */
   replaceFile: (overlay: PointOverlay) => Promise<void>;
+  /** Call when an overlay takes the key of a file that is there: its points
+   *  were taken in, or it is to be replaced at a later write. */
+  noteFile: (key: string, how: "taken" | "replaced") => void;
   /** Whether nothing may be written into the folder now. */
   writeBusy: boolean;
   /** Why the last write of the overlays failed. */
@@ -69,6 +72,7 @@ const NONE: PointToolContext = {
   folder: "",
   outDir: "",
   replaceFile: async () => {},
+  noteFile: () => {},
   writeBusy: false,
   writeError: null,
   overlay: null,

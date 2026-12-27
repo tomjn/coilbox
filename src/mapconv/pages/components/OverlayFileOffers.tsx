@@ -42,7 +42,7 @@ function Offer({ file, onUse }: { file: OverlayFile; onUse: () => void }) {
 /** The overlay files in the map's folder that the project does not use. */
 export function OverlayFileOffers({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
-  const { files, selectOverlay, carryOver } = usePointTool();
+  const { files, selectOverlay, carryOver, noteFile } = usePointTool();
   const overlays = doc.overlays ?? [];
   const unused = unusedFiles(files ?? [], overlays, doc.removedOverlays ?? []);
   if (unused.length === 0) return null;
@@ -58,6 +58,7 @@ export function OverlayFileOffers({ doc, change }: MapToolPanelProps) {
           onUse={() => {
             if (!file.overlay) return;
             const color = newOverlayColour(overlays);
+            noteFile(file.key, "taken");
             change(
               addOverlay(doc, overlayFromFile(file.key, file.overlay, color)),
             );

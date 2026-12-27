@@ -19,6 +19,19 @@ import { LONGEST_KEY } from "./overlayEdits";
 import { kindOf } from "./pointKinds";
 import { normalRot } from "./symmetry";
 
+/** What has happened to the overlay files since the page opened, for one project
+ *  and folder, which `place` names. */
+export const newOverlayMemory = (place: string) => ({
+  place,
+  /** The keys written, for undo: an overlay it takes back is not in the
+   *  project's list of removed keys. */
+  keys: new Set<string>(),
+  /** The keys of files whose points were taken in. */
+  taken: new Set<string>(),
+  /** The keys of files the author chose to replace, which no write has yet. */
+  claimed: new Set<string>(),
+});
+
 /** The overlays as `mcWriteOverlays` takes them, with the feature of each point's
  *  kind in place of the kind. */
 export const overlaysToWrite = (

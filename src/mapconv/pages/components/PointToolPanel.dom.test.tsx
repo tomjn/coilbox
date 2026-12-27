@@ -72,6 +72,7 @@ function Panel({
     filesError: null,
     outDir: "",
     replaceFile: async () => {},
+    noteFile: () => {},
     writeBusy: false,
     writeError: null,
     ...state,

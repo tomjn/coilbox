@@ -12,7 +12,7 @@ import { ListRow } from "./ToolButtons";
 /** The map's overlays, and the way to make one. */
 export function OverlayList({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
-  const { overlay, selectOverlay, adding, setAdding, carryOver } =
+  const { overlay, selectOverlay, adding, setAdding, carryOver, noteFile } =
     usePointTool();
   const overlays = doc.overlays ?? [];
   const add = (overlay: PointOverlay) => {
@@ -46,16 +46,18 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
         <OverlayKeyField
           others={overlays.map((one) => one.key)}
           removed={doc.removedOverlays ?? []}
-          onTake={(key) =>
+          onTake={(key, replaced) => {
+            if (replaced?.own) noteFile(key, "replaced");
             add({
               key,
               color: newOverlayColour(overlays),
               kinds: [],
               points: [],
-            })
-          }
+            });
+          }}
           onUse={(key, file) => {
             if (!file.overlay) return;
+            noteFile(key, "taken");
             add(overlayFromFile(key, file.overlay, newOverlayColour(overlays)));
           }}
         />

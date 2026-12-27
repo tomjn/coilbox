@@ -752,6 +752,66 @@ describe("a file that the project does not use (issue #7245)", () => {
     });
   }
 
+  const rename = async (to: string) => {
+    fireEvent.change(keyField(), { target: { value: to } });
+    await act(async () => {
+      fireEvent.keyDown(keyField(), { key: "Enter" });
+    });
+  };
+  const savedKeys = (want: string[]) =>
+    waitFor(() => expect(keys()).toEqual(want), { timeout: 3000 });
+
+  it("does not remove a taken in file when the taking is undone", async () => {
+    m.files = [oilFile(true)];
+    await setup();
+    await press("Use its points");
+    await compile();
+    await press("Undo");
+    await savedKeys([]);
+    await compile();
+    expect(lastWrite()).toMatchObject({ overlays: [], removed: [] });
+  });
+
+  it("removes a taken in file when its overlay is deleted", async () => {
+    m.files = [oilFile(true)];
+    await setup();
+    await press("Use its points");
+    await compile();
+    await press("Delete overlay");
+    await savedKeys([]);
+    await compile();
+    expect(lastWrite().removed).toEqual(["oil"]);
+  });
+
+  for (const [how, giveUp, left] of [
+    ["renamed back", () => rename("tar"), ["tar"]],
+    ["deleted", () => press("Delete overlay"), []],
+  ] as const) {
+    it(`removes no claimed file when the overlay is ${how} unwritten`, async () => {
+      m.files = [oilFile(true)];
+      await setup({ overlays: [overlay("tar", 256)] });
+      await rename("oil");
+      await press("Replace the file");
+      await giveUp();
+      await savedKeys([...left]);
+      expect(doc().removedOverlays ?? []).not.toContain("oil");
+      await compile();
+      expect(lastWrite().removed).not.toContain("oil");
+    });
+  }
+
+  it("removes a claimed file's overlay once a write has replaced it", async () => {
+    m.files = [oilFile(true)];
+    await setup({ overlays: [overlay("tar", 256)] });
+    await rename("oil");
+    await press("Replace the file");
+    await compile();
+    await rename("tar");
+    await savedKeys(["tar"]);
+    await compile();
+    expect(lastWrite().removed).toContain("oil");
+  });
+
   it("offers no replace in the question while a compile runs", async () => {
     m.files = [oilFile(false)];
     let finish = () => {};
