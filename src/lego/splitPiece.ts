@@ -66,31 +66,20 @@ function halves(
 
 /**
  * The document with every piece whose join would now put it somewhere else
- * freed where it stands. Null when one of them would change shape, because a
- * free piece takes its parent's scale and a joined one does not. That needs a
- * parent scaled unevenly and a turned join.
+ * freed where it stands.
  */
 export function freeMovedJoins(
   project: LegoProject,
   pack: LoadedPack,
-): LegoProject | null {
+): LegoProject {
   const placed = resolveConnections(project, pack).project;
-  const moved = project.pieces.filter((before, index) => {
-    const after = placed.pieces[index];
-    return !(
-      same(before.position, after.position) &&
+  return placed.pieces.reduce((next, after, index) => {
+    const before = project.pieces[index];
+    return same(before.position, after.position) &&
       same(before.rotation, after.rotation)
-    );
-  });
-  const freed = moved.reduce(
-    (next, { id }) => disconnectPiece(next, id),
-    project,
-  );
-  return moved.every(({ id }) =>
-    framesAgree(worldMatrix(freed, id), worldMatrix(project, id)),
-  )
-    ? freed
-    : null;
+      ? next
+      : disconnectPiece(next, before.id);
+  }, project);
 }
 
 /**
@@ -127,12 +116,17 @@ export function splitPiece(
     ),
   };
 
-  return (
-    freeMovedJoins(split, pack) ?? {
-      ...split,
-      pieces: split.pieces.map((other) =>
-        other.id === pieceId ? { ...other, meshBox: piece.meshBox } : other,
-      ),
-    }
+  const freed = freeMovedJoins(split, pack);
+  // A free piece takes its parent's scale and a joined one does not, so one with
+  // a turned join and a parent scaled unevenly can change shape when it is freed.
+  const held = split.pieces.every(({ id }) =>
+    framesAgree(worldMatrix(freed, id), worldMatrix(split, id)),
   );
+  if (held) return freed;
+  return {
+    ...split,
+    pieces: split.pieces.map((other) =>
+      other.id === pieceId ? { ...other, meshBox: piece.meshBox } : other,
+    ),
+  };
 }
