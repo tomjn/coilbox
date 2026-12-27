@@ -63,17 +63,18 @@ export function showSelection(
     state.selectOverlays.push(overlay);
   }
 
-  state.selectOutlines.forEach((helper, index) => {
-    const group = groups[index];
-    if (group) helper.setFromObject(group);
-    helper.visible = group !== undefined;
-  });
   state.selectOverlays.forEach((overlay, index) => {
     const group = groups[index];
     // `showOverlay` adds the wash to the piece's own group, which takes it off
     // whichever group had it before.
     if (group) showOverlay(overlay, group);
     else hideOverlay(overlay);
+  });
+  // After the washes, which hang off the piece and are measured with it.
+  state.selectOutlines.forEach((helper, index) => {
+    const group = groups[index];
+    if (group) helper.setFromObject(group);
+    helper.visible = group !== undefined;
   });
 }
 
@@ -141,9 +142,9 @@ export function applyHoverVisual(state: SceneState) {
       ? state.groups.get(id)
       : undefined;
   if (group) {
+    showOverlay(state.hoverOverlay, group);
     state.hoverOutline.setFromObject(group);
     state.hoverOutline.visible = true;
-    showOverlay(state.hoverOverlay, group);
   } else {
     state.hoverOutline.visible = false;
     hideOverlay(state.hoverOverlay);

@@ -48,8 +48,11 @@ export function showOverlay(overlay: THREE.Mesh, group: THREE.Group) {
   overlay.visible = true;
 }
 
+/** Hide a wash and take it off its piece, where a box round the piece would
+ *  still measure it. */
 export function hideOverlay(overlay: THREE.Mesh) {
   overlay.visible = false;
+  overlay.removeFromParent();
 }
 
 /** Where a piece box was built, set when it is made: the piece's own place in
