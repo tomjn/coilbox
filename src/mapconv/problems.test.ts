@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Inspection, SeaPaint } from "./bindings";
-import { emptyMapDoc, type MapDoc } from "./mapDoc";
+import { emptyMapDoc, type MapDoc, type PointOverlay } from "./mapDoc";
 import { cutOffStarts, heightsOf, type MoveClassSpec } from "./playability";
 import { effectiveStarts, findProblems, type ProblemInputs } from "./problems";
 
@@ -553,5 +553,117 @@ describe("cutOffStarts", () => {
     expect(
       cutOffStarts({ heights: ground(true), classes: [tank, ship], starts }),
     ).toEqual({ cutOff: [{ start: 1, classes: ["tank"] }] });
+  });
+});
+
+describe("point overlays (issue #7246)", () => {
+  const overlay = (over: Partial<PointOverlay> = {}): PointOverlay => ({
+    key: "oil",
+    color: "#38bdf8",
+    kinds: [{ id: "a", feature: "Seep" }],
+    points: [{ x: 100, z: 100, rot: 0, kind: "a" }],
+    ...over,
+  });
+  const file = (key: string, own = true) => ({
+    key,
+    own,
+    overlay: null,
+    error: null,
+  });
+  const found = (overlays: PointOverlay[], over: Partial<ProblemInputs> = {}) =>
+    findProblems(
+      good({
+        doc: doc({ overlays }),
+        featureNames: new Set(["seep"]),
+        overlayFiles: [],
+        ...over,
+      }),
+    );
+  const show = { tool: "points", overlay: 0, point: 0 };
+
+  it("finds nothing wrong with sound overlays", () => {
+    expect(
+      found([overlay(), overlay({ key: "gas" })], {
+        overlayFiles: [file("oil"), file("gas")],
+      }),
+    ).toEqual([]);
+  });
+
+  it("makes a key that is not allowed an error", () => {
+    expect(found([overlay({ key: "Oil", name: "Crude" })])).toEqual([
+      {
+        level: "error",
+        text: "The key of the point overlay Crude (Oil) is not allowed, so its file cannot be written.",
+        where: show,
+      },
+    ]);
+  });
+
+  it("makes a key of two overlays an error, and says which one", () => {
+    expect(found([overlay(), overlay({ points: [] })])).toEqual([
+      {
+        level: "error",
+        text: "The point overlay oil (number 2 in the list) has the same key as one above it, so its file cannot be written.",
+        where: { tool: "points", overlay: 1 },
+      },
+    ]);
+  });
+
+  it("counts the points off the map, and shows the first", () => {
+    const at = (x: number) => ({ x, z: 100, rot: 0 });
+    expect(found([overlay({ points: [at(100), at(-1), at(2000)] })])).toEqual([
+      {
+        level: "warning",
+        text: "2 points of the point overlay oil are outside the map.",
+        where: { tool: "points", overlay: 0, point: 1 },
+      },
+    ]);
+  });
+
+  it("warns once of a feature that is not there, unless that is not known", () => {
+    const point = { x: 100, z: 100, rot: 0, kind: "a" };
+    const overlays = [overlay({ points: [point, point] })];
+    expect(found(overlays, { featureNames: new Set() })).toEqual([
+      {
+        level: "warning",
+        text: "The point overlay oil uses the feature Seep, which neither the chosen game nor the map has.",
+        where: show,
+      },
+    ]);
+    expect(found(overlays, { featureNames: null })).toEqual([]);
+  });
+
+  it("names the overlay whose picture is missing, and not the Metal tool", () => {
+    const kinds = [{ id: "a", picture: "pool.png" }];
+    expect(found([overlay({ kinds })])).toEqual([
+      {
+        level: "warning",
+        text: "The point overlay oil uses the picture pool.png, which the project does not have.",
+        where: show,
+      },
+    ]);
+  });
+
+  it("says when a file of the author's is in the way", () => {
+    expect(found([overlay()], { overlayFiles: [file("Oil", false)] })).toEqual([
+      {
+        level: "warning",
+        text: "The point overlay oil is not written, because mapconfig/overlays/Oil.lua was not written by coilbox.",
+        where: show,
+      },
+    ]);
+  });
+
+  it("lists a file that no overlay uses, unless the next write removes it", () => {
+    const overlayFiles = [file("old")];
+    expect(found([], { overlayFiles })).toEqual([
+      {
+        level: "warning",
+        text: "No point overlay of the project uses mapconfig/overlays/old.lua, which would go out with the map.",
+        where: { tool: "points" },
+      },
+    ]);
+    const removed = doc({ removedOverlays: ["old"] });
+    expect(found([], { overlayFiles, doc: removed })).toEqual([]);
   });
 });

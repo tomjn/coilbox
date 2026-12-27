@@ -943,6 +943,11 @@ msgstr "{0, plural, one {# placed order names a unit that moves} other {# placed
 msgid "{0, plural, one {# player} other {# players}}"
 msgstr "{0, plural, one {# player} other {# players}}"
 
+#. placeholder {0}: off.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# point of the point overlay {label} is outside the map.} other {# points of the point overlay {label} are outside the map.}}"
+msgstr "{0, plural, one {# point of the point overlay {label} is outside the map.} other {# points of the point overlay {label} are outside the map.}}"
+
 #. placeholder {0}: built.preludeFixes.length
 #: src/content/pages/components/CompatMode.tsx
 msgid "{0, plural, one {# prelude function} other {# prelude functions}}"
@@ -3668,6 +3673,10 @@ msgstr "{label} ({key})"
 #: src/scenario/pages/components/registries.ts
 msgid "{label} (locked)"
 msgstr "{label} (locked)"
+
+#: src/mapconv/problems.ts
+msgid "{label} (number {number} in the list)"
+msgstr "{label} (number {number} in the list)"
 
 #: src/lego/pages/components/TransformFields.tsx
 msgid "{label} {axisLetter}"
@@ -11656,6 +11665,10 @@ msgstr "As a copy"
 msgid "As generated"
 msgstr "As generated"
 
+#: src/lego/pivot.ts
+msgid "As imported"
+msgstr "As imported"
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 msgid "as it dies"
 msgstr "as it dies"
@@ -18154,6 +18167,7 @@ msgstr "Currently: {currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "Cursor at {spot}, ground height {ground}."
 
+#: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
 #: src/profile/SettingsSection.tsx
@@ -32070,6 +32084,10 @@ msgstr "No players match \"{query}\"."
 msgid "No playthroughs."
 msgstr "No playthroughs."
 
+#: src/mapconv/problems.ts
+msgid "No point overlay of the project uses {file}, which would go out with the map."
+msgstr "No point overlay of the project uses {file}, which would go out with the map."
+
 #: src/scenario/pages/components/GroupControls.tsx
 msgid "no points yet"
 msgstr "no points yet"
@@ -33862,6 +33880,10 @@ msgstr "number"
 #: src/mapconv/pages/components/OtherSettings.tsx
 msgid "Number"
 msgstr "Number"
+
+#: src/mapconv/problems.ts
+msgid "number {number} in the list"
+msgstr "number {number} in the list"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "Numbers, comma separated. Call-ins that aim take radians, as the engine hands them."
@@ -47428,6 +47450,10 @@ msgstr "The instructions those bytes hold."
 msgid "The join form opens filled in. Nothing connects until you press Join in it."
 msgstr "The join form opens filled in. Nothing connects until you press Join in it."
 
+#: src/mapconv/problems.ts
+msgid "The key of the point overlay {label} is not allowed, so its file cannot be written."
+msgstr "The key of the point overlay {label} is not allowed, so its file cannot be written."
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "The keys work while focus is in the map or the timeline."
 msgstr "The keys work while focus is in the map or the timeline."
@@ -48190,6 +48216,22 @@ msgstr "The playback took too long and was stopped."
 #: src/conquest/mapEditor/FactionForm.tsx
 msgid "The player can pick this faction"
 msgstr "The player can pick this faction"
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} has the same key as one above it, so its file cannot be written."
+msgstr "The point overlay {label} has the same key as one above it, so its file cannot be written."
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} was not written by coilbox."
+msgstr "The point overlay {label} is not written, because {file} was not written by coilbox."
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} uses the feature {feature}, which neither the chosen game nor the map has."
+msgstr "The point overlay {label} uses the feature {feature}, which neither the chosen game nor the map has."
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
+msgstr "The point overlay {label} uses the picture {picture}, which the project does not have."
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."

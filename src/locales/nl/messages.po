@@ -1147,6 +1147,11 @@ msgstr "{0, plural, one {# geplaatste order noemt een eenheid die beweegt} other
 msgid "{0, plural, one {# player} other {# players}}"
 msgstr "{0, plural, one {# speler} other {# spelers}}"
 
+#. placeholder {0}: off.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# point of the point overlay {label} is outside the map.} other {# points of the point overlay {label} are outside the map.}}"
+msgstr ""
+
 #. placeholder {0}: built.preludeFixes.length
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
@@ -4502,6 +4507,10 @@ msgstr "{label} ({key})"
 #, fuzzy
 msgid "{label} (locked)"
 msgstr "{label} (vergrendeld)"
+
+#: src/mapconv/problems.ts
+msgid "{label} (number {number} in the list)"
+msgstr ""
 
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -14434,6 +14443,10 @@ msgstr "Als kopie"
 msgid "As generated"
 msgstr "Zoals gegenereerd"
 
+#: src/lego/pivot.ts
+msgid "As imported"
+msgstr ""
+
 #: src/workshop/pages/components/WeaponSlotsPanel.tsx
 #, fuzzy
 msgid "as it dies"
@@ -22415,6 +22428,7 @@ msgstr "Nu: {currentEmail}"
 msgid "Cursor at {spot}, ground height {ground}."
 msgstr "Cursor op {spot}, grondhoogte {ground}."
 
+#: src/lego/pivot.ts
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/battles/zerokBattle.ts
 #: src/profile/SettingsSection.tsx
@@ -39554,6 +39568,10 @@ msgstr "Geen spelers die passen bij “{query}”."
 msgid "No playthroughs."
 msgstr "Geen speelrondes."
 
+#: src/mapconv/problems.ts
+msgid "No point overlay of the project uses {file}, which would go out with the map."
+msgstr ""
+
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
 msgid "no points yet"
@@ -41775,6 +41793,10 @@ msgstr "getal"
 #, fuzzy
 msgid "Number"
 msgstr "Getal"
+
+#: src/mapconv/problems.ts
+msgid "number {number} in the list"
+msgstr ""
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -58504,6 +58526,10 @@ msgstr "De instructies die die bytes bevatten."
 msgid "The join form opens filled in. Nothing connects until you press Join in it."
 msgstr "Het deelnameformulier opent ingevuld. Er wordt niets verbonden tot je daarin op Meedoen drukt."
 
+#: src/mapconv/problems.ts
+msgid "The key of the point overlay {label} is not allowed, so its file cannot be written."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "The keys work while focus is in the map or the timeline."
@@ -59452,6 +59478,22 @@ msgstr "Het afspelen duurde te lang en is gestopt."
 #, fuzzy
 msgid "The player can pick this faction"
 msgstr "De speler kan deze factie kiezen"
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} has the same key as one above it, so its file cannot be written."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} was not written by coilbox."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} uses the feature {feature}, which neither the chosen game nor the map has."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
