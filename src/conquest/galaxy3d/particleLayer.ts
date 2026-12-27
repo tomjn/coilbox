@@ -35,8 +35,10 @@ interface EmitterLook {
    * Which side of the shore its particles are seen on. Those kept to the land
    * are gone before the shore, and those kept to the sea reach a little past
    * it. Both sides without this, and on a map with no shore all of it is land.
+   * `low` is for a map with no shore. Its particles thin out where the ground
+   * rises to them, wherever that is.
    */
-  keepTo?: "land" | "sea";
+  keepTo?: "land" | "sea" | "low";
 }
 
 /**
@@ -171,8 +173,11 @@ const VARIATION = 0.25;
 /** Over the land's own lines and fills, under the marks drawn on a location. */
 const ORDER = 1;
 
-/** What {@link EmitterLook.keepTo} is to the shader: the side the shore's sign is on. */
-const SIDES = { land: 1, sea: -1 } as const;
+/**
+ * What {@link EmitterLook.keepTo} is to the shader: the side the shore's sign is
+ * on, or -2 to go by the ground alone.
+ */
+const SIDES = { land: 1, sea: -1, low: -2 } as const;
 
 /** The fade of an emitter with none, further off than any camera goes. */
 const NO_FADE = [1e6, 2e6] as const;
@@ -214,7 +219,7 @@ attribute vec3 aColorEnd;
 attribute vec3 aLook;
 // 0 to face the camera, how many times longer than wide to lie along the wind,
 // or -1 to lie flat. Then 1 to follow the ground, and the side of the shore it
-// keeps to: 1 for land, -1 for sea, or 0.
+// keeps to: 1 for land, -1 for sea, -2 for low ground, or 0.
 attribute vec3 aLie;
 // A gust's length and width, or 0 for none, and how far it moves in a second.
 attribute vec3 aGust;
@@ -364,11 +369,13 @@ varying vec4 vPlace;
 // Thins a particle out towards the shore it keeps to one side of. One over land
 // is gone before the shore, because a low camera sees it against what is behind
 // it, and near the shore that is the sea. One over the sea reaches a little
-// past the shore, and thins out where the ground rises to it.
+// past the shore, and thins out where the ground rises to it. One over low
+// ground only does the last.
 float shoreFade() {
   vec2 ground = groundAt(vPlace.xz);
   if (vPlace.w > 0.0) return smoothstep(1.0, 6.0, ground.y);
-  return smoothstep(-3.0, 1.0, -ground.y) * smoothstep(0.0, 1.0, vPlace.y - ground.x);
+  float clear = smoothstep(0.0, 1.0, vPlace.y - ground.x);
+  return vPlace.w < -1.5 ? clear : clear * smoothstep(-3.0, 1.0, -ground.y);
 }
 
 void main() {

@@ -956,6 +956,47 @@ describe("GalaxyView with particles over a land map", () => {
     expect(h.particles[0].count).toBe(snowflakes + 8);
   });
 
+  describe("on a hand-made map", () => {
+    const named = (weather?: PlanetId) => ({
+      terrain: { ...galaxy.terrain, weather } as GalaxyDoc["terrain"],
+    });
+    const particles = (planet: PlanetId) =>
+      WEATHER[planet].emitters.reduce((n, e) => n + e.count, 0);
+
+    it.each(["ice", "volcanic", "desert", "red"] as const)(
+      "fills the air with %s weather when the map names it",
+      async (planet) => {
+        await open({}, named(planet));
+        expect(h.particles[0].count).toBe(particles(planet));
+        expect(h.cloudShadows).toHaveLength(0);
+      },
+    );
+
+    it("lays mist when the map names acid", async () => {
+      await open({}, named("acid"));
+      expect(h.particles[0].count).toBeGreaterThan(0);
+    });
+
+    it("builds the shadows of clouds when the map names temperate", async () => {
+      await open({}, named("temperate"));
+      expect(h.cloudShadows).toHaveLength(1);
+    });
+
+    it.each([undefined, "moon"] as const)(
+      "has no weather when the map names %s",
+      async (weather) => {
+        await open({}, named(weather));
+        expect(h.particles[0].count).toBe(0);
+        expect(h.cloudShadows).toHaveLength(0);
+      },
+    );
+
+    it("leaves a generated map the weather of its planet", async () => {
+      await open({}, named("volcanic"), { terrainPixels: landOn("ice") });
+      expect(h.particles[0].count).toBe(snowflakes);
+    });
+  });
+
   describe("on a Temperate map", () => {
     const temperate = { terrainPixels: landOn("temperate") };
 

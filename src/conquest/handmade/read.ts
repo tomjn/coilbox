@@ -612,6 +612,7 @@ export function readHandmadeMap(input: HandmadeMapInput): HandmadeMapResult {
             height: manifest.size.height,
             heightScale: manifest.heightScale,
             projection: manifest.projection,
+            weather: manifest.weather,
           },
           linkKinds,
           blockedBorders:

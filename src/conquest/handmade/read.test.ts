@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { linkKind, parseGalaxyJson } from "../model";
+import { PLANETS } from "../planets";
 import {
   memoryTraceCache,
   type TraceCache,
@@ -1096,6 +1097,41 @@ describe("a surround", () => {
   it("leaves the map's real errors as errors", () => {
     const errors = errorsOf(withSurround({ picture: { width: 1, height: 1 } }));
     expect(only(errors, "size-mismatch")).toHaveLength(1);
+  });
+});
+
+describe("the weather", () => {
+  const withWeather = (value: unknown) =>
+    manifestWith((m) => {
+      (m as unknown as Record<string, unknown>).weather = value;
+    });
+
+  it("is none when the key is left out", () => {
+    expect(readSample().terrain?.weather).toBeUndefined();
+  });
+
+  it.each(PLANETS)(
+    "puts %s on the terrain and changes nothing else",
+    (value) => {
+      const plain = readSample();
+      const result = readHandmadeMap(sample({ manifest: withWeather(value) }));
+      if (!result.ok) throw new Error("expected the map to read");
+      expect(result.doc).toEqual({
+        ...plain,
+        terrain: { ...plain.terrain, weather: value },
+      });
+    },
+  );
+
+  it("refuses any other value and lists the ones it takes", () => {
+    for (const bad of ["snow", "Ice", "", 1, true, null, {}]) {
+      const errors = errorsOf(sample({ manifest: withWeather(bad) }));
+      const found = only(errors, "manifest-field");
+      expect(found.map((e) => e.path)).toEqual(["weather"]);
+      expect(found[0].message).toBe(
+        "map.json: weather must be one of: temperate, desert, ice, red, moon, volcanic, acid.",
+      );
+    }
   });
 });
 

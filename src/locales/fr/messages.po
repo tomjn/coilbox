@@ -5139,6 +5139,10 @@ msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no prov
 msgstr "{MANIFEST_FILE} : {where} doit être vide ou omis. Une carte stellaire n’a pas de provinces, indiquez donc ses étoiles dans locations."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be one of: {allowed}."
+msgstr "{MANIFEST_FILE} : {where} doit être l’une de ces valeurs : {allowed}."
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be text and cannot be empty."
 msgstr "{MANIFEST_FILE} : {where} doit être du texte et ne peut pas être vide."

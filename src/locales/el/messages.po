@@ -5140,6 +5140,10 @@ msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no prov
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι κενό ή να λείπει. Ένας αστρικός χάρτης δεν έχει επαρχίες, οπότε βάλτε τα αστέρια του στο locations."
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be one of: {allowed}."
+msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι ένα από: {allowed}."
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be text and cannot be empty."
 msgstr "{MANIFEST_FILE}: το {where} πρέπει να είναι κείμενο και δεν μπορεί να είναι κενό."

@@ -1507,7 +1507,10 @@ export function GalaxyView({
     const lively =
       effects && !reduceMotion && !performanceMode ? surface : undefined;
     const wind = mapWind(galaxy.id);
-    const planetWeather = weatherFor(terrainBiomes?.planet);
+    // A hand-made map has no planet, and may name the weather of one.
+    const planetWeather = weatherFor(
+      terrainBiomes?.planet ?? galaxy.terrain?.weather,
+    );
     const cloudShadows =
       lively && planetWeather.cloudShadows
         ? buildCloudShadowLayer(

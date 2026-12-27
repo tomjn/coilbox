@@ -4176,6 +4176,10 @@ msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no prov
 msgstr ""
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be one of: {allowed}."
+msgstr ""
+
+#: src/conquest/handmade/manifest.ts
 msgid "{MANIFEST_FILE}: {where} must be text and cannot be empty."
 msgstr ""
 
