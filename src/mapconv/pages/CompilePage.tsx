@@ -369,6 +369,12 @@ import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
 import { useTileToolState } from "./components/useTileToolState";
 import { WorldSelect } from "./components/WorldSelect";
 
+/** Where the outcome of writing or removing one kept file is shown. */
+interface KeptFileSetters<T> {
+  setFile: (file: T | null) => void;
+  setError: (error: string | null) => void;
+}
+
 /** How many type names the Features chip's tooltip lists before it counts the
  *  rest. */
 const MAX_TYPE_NAMES = 10;
@@ -1121,17 +1127,11 @@ export default function CompilePage() {
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
-      if (featureWay === "lua") await writeFeatureLua(outDir);
-      // Only a project that has chosen a way can have Lua to take away.
-      else if (mapDoc.doc.outputs.features !== undefined)
-        await removeFeatureLua(outDir);
-      if (writesLayout) await writeMetalLayout(outDir);
-      else if (mapDoc.doc.outputs.metalLayout !== undefined)
-        await removeMetalLayout(outDir);
-      if (writesBoxes) await writeStartBoxes(outDir);
-      else if (mapDoc.doc.outputs.startBoxes !== undefined)
-        await removeStartBoxes(outDir);
-      if (writesOptions) await writeMapOptions(outDir);
+      // A compile carries on past a file that failed, which shows its own error.
+      for (const file of keptFiles()) {
+        if (file.wanted) await file.write(outDir);
+        else if (file.asked !== undefined) await file.remove?.(outDir);
+      }
       const compiled = {
         smfPath: res.smfPath,
         outDir,
@@ -1175,144 +1175,151 @@ export default function CompilePage() {
     }
   }
 
-  /** Writes the placed features as Lua. Resolves to whether it ran. */
-  async function writeFeatureLua(dir: string): Promise<boolean> {
-    // The archive on disk holds the old list, so it is packaged again.
+  /** Writes one of the files coilbox keeps in the map's folder, and shows how
+   *  it went. Resolves to whether it ran. */
+  async function writeKeptFile<T>(
+    shows: KeptFileSetters<T> & { setWriting: (writing: boolean) => void },
+    write: () => Promise<T>,
+  ): Promise<boolean> {
+    // The archive on disk holds the old file, so it is packaged again.
     clearPackage();
-    setWritingPlacer(true);
-    setPlacer(null);
-    setPlacerError(null);
+    shows.setWriting(true);
+    shows.setFile(null);
+    shows.setError(null);
     try {
-      setPlacer(
-        await mcWriteFeaturePlacer({
-          outDir: dir,
-          features: mapDoc.doc.features,
-        }),
-      );
+      shows.setFile(await write());
       return true;
     } catch (e) {
-      setPlacerError(errorText(e));
+      shows.setError(errorText(e));
       return false;
     } finally {
-      setWritingPlacer(false);
+      shows.setWriting(false);
       filesChanged();
     }
   }
 
-  /** Takes away the Lua coilbox wrote for the features. */
-  async function removeFeatureLua(dir: string) {
-    setPlacer(null);
-    setPlacerError(null);
+  /** Takes away one of those files, where coilbox wrote it. */
+  async function removeKeptFile<T>(
+    shows: KeptFileSetters<T>,
+    remove: () => Promise<{ removed: string[] }>,
+  ) {
+    shows.setFile(null);
+    shows.setError(null);
     try {
-      const done = await mcRemoveFeaturePlacer({ outDir: dir });
+      const done = await remove();
       if (done.removed.length > 0) {
         clearPackage();
         filesChanged();
       }
     } catch (e) {
-      setPlacerError(errorText(e));
+      shows.setError(errorText(e));
     }
   }
 
-  /** Writes the placed spots as the layout file. Resolves to whether it ran. */
-  async function writeMetalLayout(dir: string): Promise<boolean> {
-    clearPackage();
-    setWritingLayout(true);
-    setLayoutFile(null);
-    setLayoutFileError(null);
-    try {
-      setLayoutFile(
-        await mcWriteMetalLayout({
-          outDir: dir,
-          spots: mapDoc.doc.metalSpots,
-        }),
-      );
-      return true;
-    } catch (e) {
-      setLayoutFileError(errorText(e));
-      return false;
-    } finally {
-      setWritingLayout(false);
-      filesChanged();
-    }
+  function writeFeatureLua(dir: string) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingPlacer,
+        setFile: setPlacer,
+        setError: setPlacerError,
+      },
+      () =>
+        mcWriteFeaturePlacer({ outDir: dir, features: mapDoc.doc.features }),
+    );
   }
 
-  /** Takes away the metal layout file coilbox wrote. */
-  async function removeMetalLayout(dir: string) {
-    setLayoutFile(null);
-    setLayoutFileError(null);
-    try {
-      const done = await mcRemoveMetalLayout({ outDir: dir });
-      if (done.removed.length > 0) {
-        clearPackage();
-        filesChanged();
-      }
-    } catch (e) {
-      setLayoutFileError(errorText(e));
-    }
+  function removeFeatureLua(dir: string) {
+    return removeKeptFile(
+      { setFile: setPlacer, setError: setPlacerError },
+      () => mcRemoveFeaturePlacer({ outDir: dir }),
+    );
   }
 
-  /** Writes the drawn start boxes. Resolves to whether it ran. */
-  async function writeStartBoxes(dir: string): Promise<boolean> {
-    clearPackage();
-    setWritingBoxes(true);
-    setBoxFile(null);
-    setBoxError(null);
-    try {
-      setBoxFile(
-        await mcWriteStartBoxes({
-          outDir: dir,
-          boxes: mapDoc.doc.startBoxes,
-        }),
-      );
-      return true;
-    } catch (e) {
-      setBoxError(errorText(e));
-      return false;
-    } finally {
-      setWritingBoxes(false);
-      filesChanged();
-    }
+  function writeMetalLayout(dir: string) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingLayout,
+        setFile: setLayoutFile,
+        setError: setLayoutFileError,
+      },
+      () => mcWriteMetalLayout({ outDir: dir, spots: mapDoc.doc.metalSpots }),
+    );
   }
 
-  /** Takes away the start box file coilbox wrote. */
-  async function removeStartBoxes(dir: string) {
-    setBoxFile(null);
-    setBoxError(null);
-    try {
-      const done = await mcRemoveStartBoxes({ outDir: dir });
-      if (done.removed.length > 0) {
-        clearPackage();
-        filesChanged();
-      }
-    } catch (e) {
-      setBoxError(errorText(e));
-    }
+  function removeMetalLayout(dir: string) {
+    return removeKeptFile(
+      { setFile: setLayoutFile, setError: setLayoutFileError },
+      () => mcRemoveMetalLayout({ outDir: dir }),
+    );
   }
 
-  /** Writes the map's options. Resolves to whether it ran. With `takeOver`, a
-   *  file coilbox did not write is replaced. */
-  async function writeMapOptions(
+  function writeStartBoxes(dir: string) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingBoxes,
+        setFile: setBoxFile,
+        setError: setBoxError,
+      },
+      () => mcWriteStartBoxes({ outDir: dir, boxes: mapDoc.doc.startBoxes }),
+    );
+  }
+
+  function removeStartBoxes(dir: string) {
+    return removeKeptFile({ setFile: setBoxFile, setError: setBoxError }, () =>
+      mcRemoveStartBoxes({ outDir: dir }),
+    );
+  }
+
+  /** With `takeOver`, a file coilbox did not write is replaced. */
+  function writeMapOptions(
     dir: string,
     options = mapDoc.doc.mapOptions ?? [],
     takeOver = false,
-  ): Promise<boolean> {
-    clearPackage();
-    setWritingOptions(true);
-    setOptionsFile(null);
-    setOptionsError(null);
-    try {
-      setOptionsFile(
-        await mcWriteMapOptions({ outDir: dir, options, takeOver }),
-      );
-      return true;
-    } catch (e) {
-      setOptionsError(errorText(e));
-      return false;
-    } finally {
-      setWritingOptions(false);
-      filesChanged();
-    }
+  ) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingOptions,
+        setFile: setOptionsFile,
+        setError: setOptionsError,
+      },
+      () => mcWriteMapOptions({ outDir: dir, options, takeOver }),
+    );
+  }
+
+  /** The kept files, in the order they are written. `asked` is what the project
+   *  says about the file, so only a project that has chosen can have one to take
+   *  away. */
+  function keptFiles() {
+    const { outputs } = mapDoc.doc;
+    return [
+      {
+        wanted: featureWay === "lua",
+        asked: outputs.features,
+        write: writeFeatureLua,
+        remove: removeFeatureLua,
+      },
+      {
+        wanted: writesLayout,
+        asked: outputs.metalLayout,
+        write: writeMetalLayout,
+        remove: removeMetalLayout,
+      },
+      {
+        wanted: writesBoxes,
+        asked: outputs.startBoxes,
+        write: writeStartBoxes,
+        remove: removeStartBoxes,
+      },
+      { wanted: writesOptions, write: writeMapOptions },
+    ];
+  }
+
+  /** Writes every kept file the project wants, stopping at the first that
+   *  fails. Resolves to whether they all ran. */
+  async function writeKeptFiles(dir: string): Promise<boolean> {
+    for (const file of keptFiles())
+      if (file.wanted && !(await file.write(dir))) return false;
+    return true;
   }
 
   /**
@@ -1598,13 +1605,9 @@ export default function CompilePage() {
     clearPackage();
     setPackaging(true);
     try {
-      // The list is written again, so features moved since the compile are
+      // The files are written again, so features moved since the compile are
       // packaged where they are now.
-      if (featureWay === "lua" && !(await writeFeatureLua(result.outDir)))
-        return;
-      if (writesLayout && !(await writeMetalLayout(result.outDir))) return;
-      if (writesBoxes && !(await writeStartBoxes(result.outDir))) return;
-      if (writesOptions && !(await writeMapOptions(result.outDir))) return;
+      if (!(await writeKeptFiles(result.outDir))) return;
       if (!mapinfoResult && !(await writeMapinfo())) return;
       await packArchive(result);
     } catch (e) {
@@ -1628,10 +1631,7 @@ export default function CompilePage() {
   /** Test play's Write step: every file coilbox keeps in the map's folder. */
   async function writeForTest(compiled: Compiled): Promise<boolean> {
     const { outDir: dir } = compiled;
-    if (featureWay === "lua" && !(await writeFeatureLua(dir))) return false;
-    if (writesLayout && !(await writeMetalLayout(dir))) return false;
-    if (writesBoxes && !(await writeStartBoxes(dir))) return false;
-    if (writesOptions && !(await writeMapOptions(dir))) return false;
+    if (!(await writeKeptFiles(dir))) return false;
     return writeMapinfo(compiled);
   }
 
