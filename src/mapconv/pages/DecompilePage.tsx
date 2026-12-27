@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { Channel } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { open } from "@tauri-apps/plugin-dialog";
+import { ask, open } from "@tauri-apps/plugin-dialog";
 import {
   AlertCircle,
   CheckCircle2,
@@ -276,12 +276,16 @@ export default function DecompilePage() {
     !listing &&
     (!isFolder || outputFolder !== "");
 
-  /** Decompile one map, record it as a project and return its result. */
+  /**
+   * Decompile one map, record it as a project and return its result. Null if
+   * its files are there from before and are not to be replaced.
+   */
   async function decompile(
     input: string,
     runId: string,
     output: string | undefined,
-  ): Promise<Result> {
+    overwrite = false,
+  ): Promise<Result | null> {
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
     const res = await mcDecompile({
@@ -290,8 +294,18 @@ export default function DecompilePage() {
       mips,
       take,
       outputFolder: output,
+      overwrite,
       onLog,
     });
+    if (res.needsOverwrite) {
+      const existing = res.directory;
+      const yes = await ask(t`${existing} already exists.\nOverwrite it?`, {
+        title: t`Replace what is already there?`,
+        kind: "warning",
+      });
+      if (!yes || stopRef.current) return null;
+      return decompile(input, runId, output, true);
+    }
     // Best-effort mapinfo.lua read for metadata + preview appearance hints.
     const appearance = await mcReadMapinfo({ path: res.directory }).catch(
       () => null,
@@ -336,7 +350,7 @@ export default function DecompilePage() {
       update(path, { status: "running" });
       try {
         const done = await decompile(path, crypto.randomUUID(), outputFolder);
-        update(path, { status: "done", result: done });
+        update(path, { status: "done", result: done ?? undefined });
       } catch (e) {
         update(path, { status: "failed", error: errorText(e) });
       }
@@ -344,6 +358,7 @@ export default function DecompilePage() {
   }
 
   async function run() {
+    const before = result;
     setRunning(true);
     setResult(null);
     setRunError(null);
@@ -356,7 +371,7 @@ export default function DecompilePage() {
         setRows([]);
         const runId = crypto.randomUUID();
         runIdRef.current = runId;
-        setResult(await decompile(inputPath, runId, undefined));
+        setResult((await decompile(inputPath, runId, undefined)) ?? before);
       }
       if (cfg.rememberDirs) setCfg({ ...cfg, lastSmfDir: dirname(inputPath) });
     } catch (e) {
