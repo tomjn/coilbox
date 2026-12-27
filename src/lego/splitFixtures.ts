@@ -1,4 +1,7 @@
-/** Made up meshes and units for the tests of splitting a piece (#7280). */
+/** Made up meshes and units for the tests of splitting a piece (#7280) and of
+ *  merging pieces (#7281). */
+
+import * as THREE from "three";
 
 import type { NewMesh } from "./meshGroups";
 import { type LegoPiece, type LegoProject, newProject } from "./model";
@@ -8,6 +11,7 @@ import {
   type RawGeometry,
   rawGeometryOf,
 } from "./rawGeometry";
+import { bakedPieces } from "./s3oBuild";
 import type { Vec3 } from "./snapping";
 
 /** The four corners of each face of a box, going round it from outside. */
@@ -110,4 +114,33 @@ export function unitOf(pieces: LegoPiece[]): LegoProject {
     now: "2026-12-27T00:00:00Z",
   });
   return { ...base, pieces: [...base.pieces, ...pieces] };
+}
+
+export function pieceOf(project: LegoProject, id: string): LegoPiece {
+  return project.pieces.find((piece) => piece.id === id) as LegoPiece;
+}
+
+/** Every triangle an export of the unit would hold, in the unit's space. */
+export function exported(project: LegoProject, raw: RawGeometry): string[] {
+  const { pieces } = bakedPieces(project, NO_PARTS, raw);
+  const origin = (id: string | null): THREE.Vector3 =>
+    id === null
+      ? new THREE.Vector3()
+      : origin(pieceOf(project, id).parentId).add(
+          new THREE.Vector3(...(pieces.get(id)?.offset ?? [0, 0, 0])),
+        );
+  const out: string[] = [];
+  for (const [id, { vertices, indices }] of pieces) {
+    const at = origin(id);
+    const corners = indices.map((index) => {
+      const { pos, normal, uv } = vertices[index];
+      const placed = at.clone().add(new THREE.Vector3(...pos));
+      return [...placed.toArray(), ...normal, ...uv]
+        .map((value) => (Math.round(value * 1e4) / 1e4 + 0).toFixed(4))
+        .join(",");
+    });
+    for (let t = 0; t < corners.length; t += 3)
+      out.push(corners.slice(t, t + 3).join(" "));
+  }
+  return out.sort();
 }

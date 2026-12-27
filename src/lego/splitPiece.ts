@@ -7,7 +7,7 @@
  * does the document undo goes back to.
  */
 
-import { disconnectPiece, resolveConnections, same } from "./connectors";
+import { freeMovedJoins } from "./connectors";
 import {
   type LegoPiece,
   type LegoProject,
@@ -95,13 +95,5 @@ export function splitPiece(
         : [other],
     ),
   };
-
-  const placed = resolveConnections(split, pack).project;
-  return placed.pieces.reduce((next, after, index) => {
-    const before = split.pieces[index];
-    return same(before.position, after.position) &&
-      same(before.rotation, after.rotation)
-      ? next
-      : disconnectPiece(next, before.id);
-  }, split);
+  return freeMovedJoins(split, pack);
 }

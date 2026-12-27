@@ -1073,6 +1073,25 @@ export function disconnectPiece(
   };
 }
 
+/**
+ * The document with every piece whose join would now put it somewhere else
+ * freed where it stands. For an edit that changes the box round a mesh, which
+ * its joins sit on, and must move nothing (#7280, #7281).
+ */
+export function freeMovedJoins(
+  project: LegoProject,
+  pack: LoadedPack,
+): LegoProject {
+  const placed = resolveConnections(project, pack).project;
+  return placed.pieces.reduce((next, after, index) => {
+    const before = project.pieces[index];
+    return same(before.position, after.position) &&
+      same(before.rotation, after.rotation)
+      ? next
+      : disconnectPiece(next, before.id);
+  }, project);
+}
+
 /** A local matrix as the three fields the document stores. */
 export function transformOf(
   local: THREE.Matrix4,
