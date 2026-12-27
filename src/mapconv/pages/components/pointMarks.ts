@@ -1,0 +1,124 @@
+/**
+ * The markers of a set of points on the Compile page's 3D view: a disc on the
+ * ground at each, and a ring round it that follows the terrain. The rings are
+ * laid in elmos, as a scenario zone's outline is (`zonesLayer.ts`). The
+ * outlines ignore depth, so a ring behind a ridge can still be found.
+ */
+
+import * as THREE from "three";
+
+import type { MapScene3D } from "@/lib/mapScene";
+import { worldToScene } from "@/placement/scene";
+import type { MapPoint } from "../../mapDoc";
+import { markDisc, markLine, piecesOf } from "./markLine";
+
+/** How far a marker sits above the ground, in elmos. Enough to clear the
+ *  terrain the shader draws, which the ring only samples. */
+const LIFT_ELMOS = 6;
+
+/** The disc's radius in elmos. Wide enough to see at the zoom the whole map
+ *  is framed at, where a point is a few pixels across. */
+const DISC_ELMOS = 56;
+
+/** Corners of each ring. A ring of 500 elmos has one every 8 elmos or so. */
+const RING_SEGMENTS = 64;
+
+/** How much larger the selected point's disc is drawn. */
+const SELECTED_SCALE = 1.5;
+
+export interface PointMarks {
+  handle: MapScene3D;
+  /** What the markers are hung on. */
+  root: THREE.Object3D;
+  points: MapPoint[];
+  /** The map's size in elmos. */
+  worldWidth: number;
+  worldHeight: number;
+  /** The map's ground height in elmos at an engine position. */
+  groundAt: (pos: MapPoint) => number;
+  colour: THREE.ColorRepresentation;
+  selectedColour: THREE.ColorRepresentation;
+  /** In elmos. */
+  ringRadius: number;
+  /** Whether a point that is neither selected nor a copy has a ring. */
+  plainRings: boolean;
+  /** The index of the point drawn highlighted, if any. */
+  selected: number | null;
+  /** The indexes of its mirrored copies. */
+  copies: readonly number[];
+}
+
+/** Draw them on `root`. Answers with a disc for each point, in the order they
+ *  were given, and what frees everything made once it is off `root`. */
+export function drawPointMarks(marks: PointMarks) {
+  const { handle, root, points, selected, copies, groundAt } = marks;
+  const discs: THREE.Object3D[] = [];
+  const owned: (() => void)[] = [];
+  const free = () => {
+    for (const one of owned) one();
+  };
+  if (points.length === 0) return { discs, free };
+
+  /** The places round a point, in elmos from it. */
+  const ringOf = (point: MapPoint, base: number) =>
+    Array.from({ length: RING_SEGMENTS + 1 }, (_, i) => {
+      const angle = (i / RING_SEGMENTS) * Math.PI * 2;
+      const dx = Math.cos(angle) * marks.ringRadius;
+      const dz = Math.sin(angle) * marks.ringRadius;
+      const ground = groundAt({ x: point.x + dx, z: point.z + dz });
+      return [dx, ground - base + LIFT_ELMOS, dz];
+    });
+
+  const plain = markDisc(DISC_ELMOS, marks.colour, 24);
+  const chosen = markDisc(
+    DISC_ELMOS * SELECTED_SCALE,
+    marks.selectedColour,
+    24,
+  );
+  owned.push(plain.dispose, chosen.dispose);
+  // The rings of all that look alike are one line, or 200 points would take 400.
+  const rings: Record<"spot" | "copy", number[]> = { spot: [], copy: [] };
+  for (const [i, point] of points.entries()) {
+    const base = groundAt({ x: point.x, z: point.z });
+    const at = worldToScene(
+      point,
+      marks.worldWidth,
+      marks.worldHeight,
+      handle.scale,
+    );
+    const group = new THREE.Group();
+    group.position.set(at.x, base * handle.scale, at.z);
+    // Built in elmos, so the whole marker takes the scene's elmo scale.
+    group.scale.setScalar(handle.scale);
+    root.add(group);
+    const disc = (i === selected ? chosen : plain).make();
+    disc.position.y = LIFT_ELMOS;
+    group.add(disc);
+    discs.push(disc);
+
+    const copy = copies.includes(i);
+    if (i !== selected && !copy && !marks.plainRings) continue;
+    const ring = ringOf(point, base);
+    if (i === selected) {
+      // In the group, so that it goes with the disc in a drag.
+      const line = markLine(handle, "selected", piecesOf(ring), { elmo: 1 });
+      group.add(line.object);
+      owned.push(line.free);
+      continue;
+    }
+    const placed = ring.map(([x, y, z]) => [
+      at.x + x * handle.scale,
+      (base + y) * handle.scale,
+      at.z + z * handle.scale,
+    ]);
+    const pieces = rings[copy ? "copy" : "spot"];
+    for (const piece of piecesOf(placed)) pieces.push(piece);
+  }
+  for (const mark of ["spot", "copy"] as const) {
+    if (rings[mark].length === 0) continue;
+    const line = markLine(handle, mark, rings[mark]);
+    root.add(line.object);
+    owned.push(line.free);
+  }
+  return { discs, free };
+}

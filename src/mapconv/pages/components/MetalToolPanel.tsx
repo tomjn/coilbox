@@ -3,7 +3,12 @@ import { Button } from "@picoframe/frame";
 import { useId, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { type MetalSpot, marksOf, metalImageOutput } from "../../mapDoc";
+import {
+  type MapPoint,
+  type MetalSpot,
+  marksOf,
+  metalImageOutput,
+} from "../../mapDoc";
 import {
   deleteSpot,
   evenOut,
@@ -20,7 +25,9 @@ import { parseNumber as parse } from "./CommitField";
 import { MarkField } from "./MarkField";
 import type { MapToolPanelProps } from "./mapTools";
 import { useMetalTool } from "./metalToolContext";
-import { DeleteButton, ListRow, PutDownButton } from "./ToolButtons";
+import { PlacedList } from "./PlacedList";
+import { PlaceFields, round } from "./PlaceFields";
+import { DeleteButton, PutDownButton } from "./ToolButtons";
 import { ToolField } from "./ToolField";
 import { ToolPart } from "./ToolPart";
 
@@ -89,9 +96,8 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
     }
   };
 
-  const commitAxis = (axis: "x" | "z") => (n: number) => {
-    if (!spot || selected === null || n === spot[axis]) return;
-    const to = { x: spot.x, z: spot.z, [axis]: n };
+  const moveTo = (to: MapPoint) => {
+    if (selected === null) return;
     const edit = moveSpot(spots, selected, to, rule);
     setSpots(edit.spots);
     select(edit.selected);
@@ -104,7 +110,6 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
       ? evenOut(spots, evenPercent)
       : spots;
   const changes = evened.some((s, i) => s.metal !== spots[i].metal);
-  const round = (n: number) => String(Math.round(n * 100) / 100);
 
   const amountField = (
     <ToolField
@@ -155,24 +160,19 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
       {layoutError && (
         <p className="break-words text-xs text-destructive">{layoutError}</p>
       )}
-      {spots.length > 0 && (
-        <ul aria-label={t`Metal spots`} className="max-h-48 overflow-auto">
-          {spots.map((s, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: spots have no id, and the list is replaced as a whole on every change
-            <li key={i}>
-              <ListRow
-                on={i === selected}
-                onClick={() => {
-                  select(i);
-                  focusOn(i);
-                }}
-              >
-                {t`${i + 1}. X ${round(s.x)}, Z ${round(s.z)}, metal ${round(s.metal)}`}
-              </ListRow>
-            </li>
-          ))}
-        </ul>
-      )}
+      <PlacedList
+        label={t`Metal spots`}
+        items={spots}
+        selected={selected}
+        onPick={(i) => {
+          select(i);
+          focusOn(i);
+        }}
+      >
+        {(s, i) =>
+          t`${i + 1}. X ${round(s.x)}, Z ${round(s.z)}, metal ${round(s.metal)}`
+        }
+      </PlacedList>
       {spot && selected !== null ? (
         <ToolPart
           name={t`Spot ${selected + 1}`}
@@ -184,16 +184,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
           }
         >
           <div className="flex flex-wrap gap-1">
-            <ToolField
-              label={t`X`}
-              value={round(spot.x)}
-              onCommit={commitAxis("x")}
-            />
-            <ToolField
-              label={t`Z`}
-              value={round(spot.z)}
-              onCommit={commitAxis("z")}
-            />
+            <PlaceFields at={spot} onMove={moveTo} />
             {amountField}
           </div>
           {markField}
