@@ -36,7 +36,7 @@ describe("fireEmitters", () => {
     expect(wisp.pos).toEqual([50, 60]);
     expect(wisp.blend).toBe("alpha");
     expect(wisp.count).toBeLessThan(smoke.count);
-    expect(wisp.opacity).toBeLessThan(smoke.opacity);
+    expect(wisp.size[1]).toBeLessThan(smoke.size[1]);
   });
 
   it("draws nothing over a location in the fog", () => {

@@ -58,7 +58,7 @@ const LOOKS: Record<Unrest, readonly Omit<PointEmitter, "pos">[]> = {
       spread: 0.3,
       size: [0.5, 1.8],
       color: ["#7b7b80", "#a8a8ad"],
-      opacity: 0.45,
+      opacity: 0.6,
       zoom: ZOOM,
       front: FRONT,
     },
