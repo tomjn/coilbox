@@ -12666,7 +12666,7 @@ msgstr "Geavanceerd"
 #: src/content/engineSettingText.ts
 #, fuzzy
 msgid "Advanced map shading"
-msgstr "Geavanceerde kaartschaduw"
+msgstr "Geavanceerde kaartbelichting"
 
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
