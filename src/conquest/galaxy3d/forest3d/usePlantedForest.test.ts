@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sendable } from "./usePlantedForest";
+import { sendable } from "../landWork";
 
 describe("sendable", () => {
   it("keeps an array hidden from enumeration through a worker message", () => {

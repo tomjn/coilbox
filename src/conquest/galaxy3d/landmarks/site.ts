@@ -83,22 +83,24 @@ export function pickSite(
   const { x, z } = best;
   const y = h(x, z);
   const facing = toward ? Math.atan2(-(toward[1] - z), toward[0] - x) : 0;
+  const spot = { x, y, z, scale, facing };
+  return { ...spot, ground: groundUnder(surface, spot) };
+}
+
+/** {@link LandmarkSite.ground} for a landmark that stands at `site`. */
+export function groundUnder(
+  surface: Pick<TerrainSurface, "groundHeightAtWorld">,
+  { x, y, z, scale, facing }: Omit<LandmarkSite, "ground">,
+): LandmarkSite["ground"] {
   const cos = Math.cos(facing);
   const sin = Math.sin(facing);
-  return {
-    x,
-    y,
-    z,
-    scale,
-    facing,
-    // A turn of `facing` about y sends local (lx, lz) to
-    // (lx cos + lz sin, -lx sin + lz cos).
-    ground: (lx, lz) =>
-      (h(
-        x + (lx * cos + lz * sin) * scale,
-        z + (-lx * sin + lz * cos) * scale,
-      ) -
-        y) /
-      scale,
-  };
+  // A turn of `facing` about y sends local (lx, lz) to
+  // (lx cos + lz sin, -lx sin + lz cos).
+  return (lx, lz) =>
+    (surface.groundHeightAtWorld(
+      x + (lx * cos + lz * sin) * scale,
+      z + (-lx * sin + lz * cos) * scale,
+    ) -
+      y) /
+    scale;
 }
