@@ -665,6 +665,35 @@ describe("GalaxyView with particles over a land map", () => {
     expect(draw(200)).toBe(200);
   });
 
+  it("draws the emitters it is given, and new ones on the same scene", async () => {
+    h.terrainBuilds.mockReturnValue({ prepare: () => false });
+    const land = { ...galaxy, models: undefined };
+    const view = (emitters: ParticleEmitter[]) => (
+      <GalaxyView
+        galaxy={land}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={terrainPixels}
+        emitters={emitters}
+        display={{
+          reduceMotion: false,
+          effects: true,
+          performanceMode: false,
+        }}
+      />
+    );
+    const { rerender } = render(view([smoke]));
+    await act(async () => {});
+    expect(h.particles).toHaveLength(1);
+    expect(h.particles[0].count).toBe(4);
+
+    rerender(view([smoke, { ...smoke, pos: [80, 80] }]));
+    expect(h.particles[0].count).toBe(8);
+    rerender(view([]));
+    expect(h.particles[0].count).toBe(0);
+    expect(h.terrainBuilds).toHaveBeenCalledTimes(1);
+  });
+
   it.each([
     ["with effects off", { effects: false }],
     ["with reduce motion on", { reduceMotion: true }],
