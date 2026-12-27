@@ -50,9 +50,39 @@ describe("WEATHER", () => {
       Math.min(...snow.map((e) => e.fall)),
     );
   });
+
+  it("blows dust low over Desert and Red in gusts", () => {
+    for (const planet of ["desert", "red"] as const) {
+      const { emitters } = WEATHER[planet];
+      expect(emitters).toHaveLength(2);
+      for (const dust of emitters) {
+        expect(dust.low).toBe(true);
+        expect(dust.streak).toBeGreaterThan(5);
+        // The close and the wide box show one gust in one place.
+        expect(dust.gusts).toEqual(emitters[0].gusts);
+        expect(dust.drift).toBe(emitters[0].drift);
+      }
+    }
+    expect(WEATHER.desert.emitters.map((e) => e.keepTo)).toEqual([
+      "land",
+      "land",
+    ]);
+  });
+
+  it("makes Red's dust sparser and paler than Desert's", () => {
+    WEATHER.red.emitters.forEach((red, i) => {
+      const desert = WEATHER.desert.emitters[i];
+      expect(red.count).toBeLessThan(desert.count);
+      expect(red.opacity).toBeLessThan(desert.opacity);
+      const [r, d] = [red, desert].map(
+        (e) => new THREE.Color(e.color).getHSL({ h: 0, s: 0, l: 0 }).l,
+      );
+      expect(r).toBeGreaterThan(d);
+    });
+  });
 });
 
-describe("weatherEmitters on a generated Volcanic map", () => {
+describe("weatherEmitters on a generated map", () => {
   let id: string;
   let surface: TerrainSurface;
   let extension: TerrainExtension;
@@ -124,6 +154,43 @@ describe("weatherEmitters on a generated Volcanic map", () => {
         (Math.floor(y) + margin) * shore.width + Math.floor(x) + margin;
       expect(shore.distance[at]).toBeLessThan(0);
     }
+  });
+
+  it("builds dust on Desert and Red and mist on Acid, and no other's", () => {
+    const planets = ["desert", "red", "acid", "ice", "volcanic"] as const;
+    const looks = planets.map((planet) => ({
+      planet,
+      // Places aside, what each emitter looks like.
+      seen: new Set(
+        on(planet, extension).map((e) =>
+          JSON.stringify({ ...e, pos: undefined }),
+        ),
+      ),
+    }));
+    for (const { planet, seen } of looks) {
+      expect(seen.size).toBeGreaterThan(0);
+      for (const other of looks)
+        if (other.planet !== planet)
+          for (const look of seen) expect(other.seen).not.toContain(look);
+    }
+    expect(on("desert", extension)).toEqual(WEATHER.desert.emitters);
+    expect(on("red", extension)).toEqual(WEATHER.red.emitters);
+  });
+
+  it("lays mist flat on the acid, thickest near the shore", () => {
+    const mist = on("acid", extension) as PointEmitter[];
+    for (const patch of mist) {
+      expect(patch.kind).toBe("point");
+      expect(patch.keepTo).toBe("sea");
+      expect(patch.flat).toBeGreaterThan(0);
+    }
+    const [near, far] = WEATHER.acid.offShore ?? [];
+    expect(near.within).toBeLessThan(far.within);
+    expect(near.places * near.count * near.opacity).toBeGreaterThan(
+      far.places * far.count * far.opacity,
+    );
+    expect(mist.length).toBeGreaterThan(near.places);
+    expect(on("acid", undefined)).toEqual([]);
   });
 
   it("puts the embers in the same places every time", () => {
