@@ -235,7 +235,7 @@ Match map gives the map the light, sky and water that the tiles were made for. I
 
 #### Cut a tile
 
-Cut a tile makes a tile from the map you have open. Select it, then drag a square on the map. A panel opens with the piece:
+Cut a tile makes a tile from the map you have open. To make and share a whole set, read [Make a tile set](make-a-tile-set.md). Select Cut a tile, then drag a square on the map. A panel opens with the piece:
 
 - Tile set is the set it goes in, or New set.
 - World is the kind of land, such as Temperate.

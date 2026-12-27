@@ -209,10 +209,6 @@ export default defineConfig({
               link: "/developers/make-a-map",
             },
             {
-              text: "Build a map from terrain tiles",
-              link: "/developers/map-from-tiles",
-            },
-            {
               text: "Turn a Total Annihilation map into a Recoil map",
               link: "/developers/import-ta-map",
             },
@@ -220,8 +216,19 @@ export default defineConfig({
               text: "Coming from PyMapConv",
               link: "/developers/from-pymapconv",
             },
+          ],
+        },
+        {
+          text: "Terrain tiles",
+          items: [
             {
-              text: "Coilbox's own terrain tiles",
+              text: "Build a map from terrain tiles",
+              link: "/developers/map-from-tiles",
+            },
+            { text: "Make a tile set", link: "/developers/make-a-tile-set" },
+            { text: "Terrain tile format", link: "/reference/terrain-tiles" },
+            {
+              text: "Change the tiles that ship with coilbox",
               link: "/developers/own-terrain-tiles",
             },
           ],

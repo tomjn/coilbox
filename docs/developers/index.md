@@ -32,10 +32,15 @@ Most of the tools here are hidden until you turn them on under Tools in Settings
 
 - [Compile and decompile maps](mapping-tools.md). What each part of Mapping tools is for: the 3D view, its tools and layers, the settings panel, the action bar, and taking an existing map apart.
 - [Make a map from start to finish](make-a-map.md). Follow one small map from a new project through metal, start boxes and features to a test match and the hub.
-- [Build a map from terrain tiles](map-from-tiles.md). Place squares of ready made ground on a blank map, add a coast and high ground, and play a match on it.
 - [Turn a Total Annihilation map into a Recoil map](import-ta-map.md). Start a project from a map in your own copy of Total Annihilation or TA: Kingdoms, and see what comes across and what does not.
 - [Coming from PyMapConv](from-pymapconv.md). Where each PyMapConv option and helper script is in coilbox, and which have no match.
-- [Coilbox's own terrain tiles](own-terrain-tiles.md). Change a piece of the temperate set that a script draws, or add one, and make the set again.
+
+## Terrain tiles
+
+- [Build a map from terrain tiles](map-from-tiles.md). Place squares of ready made ground on a blank map, add a coast and high ground, and play a match on it.
+- [Make a tile set](make-a-tile-set.md). Cut tiles out of a map or out of ground you painted, and share them as one zip.
+- [Terrain tile format](../reference/terrain-tiles.md). The files in a tile set, for writing one with a program or by hand.
+- [Change the tiles that ship with coilbox](own-terrain-tiles.md). For people working on the coilbox code: change a piece of the temperate set that a script draws, or add one.
 
 ## Units
 
