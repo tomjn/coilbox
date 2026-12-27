@@ -42,7 +42,7 @@ const DRIFT = 1.5;
  * What the darkest part of a shadow leaves of the red, green and blue behind
  * it. The shader can brighten by twice at the most, so none goes under 0.5.
  */
-const SHADE = [0.56, 0.6, 0.68] as const;
+const SHADE = [0.8, 0.82, 0.855] as const;
 
 /** Texels along each side of the picture of the shadows. */
 export const PICTURE_SIZE = 512;
