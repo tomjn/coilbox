@@ -48,11 +48,36 @@ export function showOverlay(overlay: THREE.Mesh, group: THREE.Group) {
   overlay.visible = true;
 }
 
-/** Hide a wash and take it off its piece, where a box round the piece would
- *  still measure it. */
 export function hideOverlay(overlay: THREE.Mesh) {
   overlay.visible = false;
-  overlay.removeFromParent();
+}
+
+const FITTED = new THREE.Box3();
+const FITTED_CUBE = new THREE.Mesh(new THREE.BoxGeometry());
+
+/**
+ * Fit a box to a piece and everything hanging off it.
+ *
+ * Only the pieces' own meshes count. The washes, snap points and join faces
+ * hang off the piece too, and after an edit they stand where they were until
+ * they are drawn again.
+ */
+export function fitPieceBox(helper: THREE.BoxHelper, group: THREE.Group) {
+  group.updateWorldMatrix(true, true);
+  FITTED.makeEmpty();
+  group.traverse((child) => {
+    if (child instanceof THREE.Mesh && child.userData.pieceId) {
+      FITTED.expandByObject(child);
+    }
+  });
+  // An empty piece has no faces, so its box is the point it stands on.
+  if (FITTED.isEmpty()) {
+    FITTED.expandByPoint(group.getWorldPosition(new THREE.Vector3()));
+  }
+  // The helper only takes an object, so it gets a cube the size of the box.
+  FITTED.getCenter(FITTED_CUBE.position);
+  FITTED.getSize(FITTED_CUBE.scale);
+  helper.setFromObject(FITTED_CUBE);
 }
 
 /** Where a piece box was built, set when it is made: the piece's own place in
@@ -70,13 +95,14 @@ export function boxOrigin(box: THREE.Object3D): THREE.Vector3 | undefined {
 export function refreshSelection(state: SceneState) {
   state.root.updateMatrixWorld(true);
   state.selectedGroups.forEach((group, index) => {
-    state.selectOutlines[index]?.setFromObject(group);
+    const helper = state.selectOutlines[index];
+    if (helper) fitPieceBox(helper, group);
     const wash = state.selectOverlays[index];
     if (wash) showOverlay(wash, group);
   });
   const hovered = state.hoveredId ? state.groups.get(state.hoveredId) : null;
   if (hovered && state.hoverOutline.visible) {
-    state.hoverOutline.setFromObject(hovered);
+    fitPieceBox(state.hoverOutline, hovered);
     showOverlay(state.hoverOverlay, hovered);
   }
 }

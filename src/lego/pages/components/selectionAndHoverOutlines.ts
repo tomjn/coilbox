@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 import { isEffectivelyHidden, type LegoProject } from "../../model";
 import { ORIGIN_COLOUR } from "./ModelViewport";
-import { hideOverlay, showOverlay } from "./overlayFollow";
+import { fitPieceBox, hideOverlay, showOverlay } from "./overlayFollow";
 import type { SceneState } from "./sceneState";
 
 /**
@@ -63,6 +63,11 @@ export function showSelection(
     state.selectOverlays.push(overlay);
   }
 
+  state.selectOutlines.forEach((helper, index) => {
+    const group = groups[index];
+    if (group) fitPieceBox(helper, group);
+    helper.visible = group !== undefined;
+  });
   state.selectOverlays.forEach((overlay, index) => {
     const group = groups[index];
     // `showOverlay` adds the wash to the piece's own group, which takes it off
@@ -70,18 +75,13 @@ export function showSelection(
     if (group) showOverlay(overlay, group);
     else hideOverlay(overlay);
   });
-  // After the washes, which hang off the piece and are measured with it.
-  state.selectOutlines.forEach((helper, index) => {
-    const group = groups[index];
-    if (group) helper.setFromObject(group);
-    helper.visible = group !== undefined;
-  });
 }
 
 /** Keep the boxes on the pieces while a drag moves them. */
 export function refreshSelectionOutlines(state: SceneState) {
   state.selectedGroups.forEach((group, index) => {
-    state.selectOutlines[index]?.setFromObject(group);
+    const helper = state.selectOutlines[index];
+    if (helper) fitPieceBox(helper, group);
   });
 }
 
@@ -142,9 +142,9 @@ export function applyHoverVisual(state: SceneState) {
       ? state.groups.get(id)
       : undefined;
   if (group) {
-    showOverlay(state.hoverOverlay, group);
-    state.hoverOutline.setFromObject(group);
+    fitPieceBox(state.hoverOutline, group);
     state.hoverOutline.visible = true;
+    showOverlay(state.hoverOverlay, group);
   } else {
     state.hoverOutline.visible = false;
     hideOverlay(state.hoverOverlay);

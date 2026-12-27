@@ -16,12 +16,16 @@ const project = {
 
 /** A leg and the foot under it, each a cube 2 wide, the foot 5 below. */
 function scene() {
-  const cube = () => new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2));
+  const cube = (pieceId: string) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2));
+    mesh.userData.pieceId = pieceId;
+    return mesh;
+  };
   const leg = new THREE.Group();
   const foot = new THREE.Group();
-  const legMesh = cube();
+  const legMesh = cube("leg");
   leg.add(legMesh, foot);
-  foot.add(cube());
+  foot.add(cube("foot"));
   foot.position.set(0, -5, 0);
   const root = new THREE.Group();
   root.add(leg);
@@ -59,7 +63,7 @@ function scene() {
     legMesh.position.x -= x;
     foot.position.x -= x;
   };
-  return { state, select, hover, movePoint };
+  return { state, leg, select, hover, movePoint };
 }
 
 function bounds(helper: THREE.BoxHelper) {
@@ -99,6 +103,34 @@ describe("the box round a piece whose turning point moves", () => {
     movePoint(3);
     select(["leg"]);
     expect(bounds(state.selectOutlines[0])).toEqual(LEG_AND_FOOT);
+  });
+
+  it("leaves out a mark that has not been drawn again yet", () => {
+    const { state, leg, select, movePoint } = scene();
+    // A join face or a snap point stands on the piece's own surface.
+    leg.add(
+      new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(1, 1, 1),
+          new THREE.Vector3(1, -1, 1),
+        ]),
+      ),
+    );
+    select(["leg"]);
+    movePoint(3);
+    select(["leg"]);
+    expect(bounds(state.selectOutlines[0])).toEqual(LEG_AND_FOOT);
+  });
+
+  it("is a point on an empty piece", () => {
+    const { state, leg, select } = scene();
+    leg.clear();
+    leg.position.set(4, 5, 6);
+    select(["leg"]);
+    expect(bounds(state.selectOutlines[0])).toEqual([
+      [4, 5, 6],
+      [4, 5, 6],
+    ]);
   });
 
   it("still fits the hovered piece", () => {
