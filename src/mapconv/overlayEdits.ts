@@ -42,6 +42,30 @@ export function keyProblem(
   return others.includes(key) ? "used" : null;
 }
 
+/** The colours a new overlay is given. None is the metal marker's yellow. */
+export const OVERLAY_COLOURS = [
+  "#38bdf8",
+  "#f472b6",
+  "#4ade80",
+  "#fb923c",
+  "#a78bfa",
+  "#f87171",
+] as const;
+
+/** The first colour that no overlay has. With all taken they go round again. */
+export function newOverlayColour(overlays: readonly PointOverlay[]): string {
+  const taken = new Set(overlays.map((one) => one.color.toLowerCase()));
+  return (
+    OVERLAY_COLOURS.find((colour) => !taken.has(colour)) ??
+    OVERLAY_COLOURS[overlays.length % OVERLAY_COLOURS.length]
+  );
+}
+
+/** Whether each of these that is given is a number that can be saved. JSON writes
+ *  any other as null, and the project then does not open. */
+const finite = (...numbers: (number | undefined)[]) =>
+  numbers.every((n) => n === undefined || Number.isFinite(n));
+
 /** The document with `overlays`, with `old` listed as removed unless an overlay
  *  still has it or it was never allowed, and `used` taken off the list. */
 function withKeys(
@@ -158,6 +182,7 @@ export function placePoint(
   { rot, value, kind }: Pick<OverlayPoint, "rot" | "value" | "kind">,
   rule: MirrorRule,
 ): PointEdit {
+  if (!finite(at.x, at.z, rot, value)) return { doc, selected: null };
   const placed: OverlayPoint = {
     x: at.x,
     z: at.z,
@@ -197,6 +222,7 @@ export function movePoint(
   to: MapPoint,
   rule: MirrorRule,
 ): PointEdit {
+  if (!finite(to.x, to.z)) return { doc, selected: point };
   const { x, z } = clampToMap(to, rule.worldWidth, rule.worldHeight);
   return changePoint(doc, index, point, { x, z }, rule);
 }
@@ -209,6 +235,7 @@ export function turnPoint(
   rot: number,
   rule: MirrorRule,
 ): PointEdit {
+  if (!finite(rot)) return { doc, selected: point };
   return changePoint(doc, index, point, { rot: normalRot(rot) }, rule);
 }
 
@@ -230,7 +257,7 @@ export function setPointValue(
   value: number | undefined,
 ): MapDoc {
   const overlay = overlaysOf(doc)[index];
-  if (!overlay?.points[point]) return doc;
+  if (!overlay?.points[point] || !finite(value)) return doc;
   const points = overlay.points.map((one, i) => {
     if (i !== point) return one;
     const next = { ...one, value };
