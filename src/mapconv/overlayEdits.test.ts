@@ -98,6 +98,17 @@ describe("overlays and their removed keys", () => {
     expect(renameOverlay(two, 0, "gas")).not.toHaveProperty("removedOverlays");
   });
 
+  it.each(["../Oil", "Oil", "con"])(
+    "does not list %s, which no file was written for",
+    (key) => {
+      const held = { ...emptyMapDoc(), overlays: [overlay(key)] };
+      expect(deleteOverlay(held, 0)).not.toHaveProperty("removedOverlays");
+      expect(renameOverlay(held, 0, "gas")).not.toHaveProperty(
+        "removedOverlays",
+      );
+    },
+  );
+
   it("answers the same document for an edit that cannot be done", () => {
     const d = doc("oil", "gas");
     expect(addOverlay(d, overlay("oil"))).toBe(d);

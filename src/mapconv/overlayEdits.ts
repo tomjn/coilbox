@@ -43,7 +43,7 @@ export function keyProblem(
 }
 
 /** The document with `overlays`, with `old` listed as removed unless an overlay
- *  still has it, and `used` taken off the list. */
+ *  still has it or it was never allowed, and `used` taken off the list. */
 function withKeys(
   doc: MapDoc,
   overlays: PointOverlay[],
@@ -51,7 +51,12 @@ function withKeys(
   used?: string,
 ): MapDoc {
   const removed = new Set(doc.removedOverlays);
-  if (old !== undefined && !overlays.some((one) => one.key === old))
+  // No file is written for a key that was never allowed.
+  if (
+    old !== undefined &&
+    !keyProblem(old, []) &&
+    !overlays.some((one) => one.key === old)
+  )
     removed.add(old);
   if (used !== undefined) removed.delete(used);
   const next: MapDoc = { ...doc, overlays, removedOverlays: [...removed] };
