@@ -8300,6 +8300,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr "{triangleCount} triangles, {vertexCount} sommets."
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 #, fuzzy
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr "{triangles, plural, one {# triangle} other {# triangles}}"
@@ -18781,6 +18782,10 @@ msgstr "Cliquez sur une face pour placer l’élément composé. {faceKey} face 
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr "Cliquez sur une face pour placer l’élément. {faceKey} face suivante, {twistKey} pivoter, Escape pour arrêter"
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Click on each piece"
@@ -22008,6 +22013,10 @@ msgstr "Impossible d’enregistrer les emplacements de métal et les évents de 
 #, fuzzy
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr "Impossible d’enregistrer les emplacements de métal, les évents et les éléments de décor de la carte."
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -29431,6 +29440,10 @@ msgstr "groupe"
 msgid "Group"
 msgstr "Groupe"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
+msgstr ""
+
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
 msgid "Group {position}"
@@ -33637,6 +33650,10 @@ msgid "Leave the measure tool ({measureKey})"
 msgstr "Quitter l’outil de mesure ({measureKey})"
 
 #: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr ""
+
+#: src/lego/shortcuts.ts
 msgid "Leave the turning point tool"
 msgstr ""
 
@@ -35034,6 +35051,10 @@ msgstr "Faire suivre le jeu à {rowLabel}"
 #, fuzzy
 msgid "Make a map feature from a model file."
 msgstr "Créez un élément de décor à partir d’un fichier de modèle."
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr ""
 
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
@@ -54183,6 +54204,10 @@ msgstr "Forme d’atténuation de l’éclaboussure"
 msgid "Split new players"
 msgstr "Répartir les nouveaux joueurs"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
+msgstr ""
+
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -62149,6 +62174,10 @@ msgstr "Cette pièce n’indique pas de quel jeu elle vient."
 #, fuzzy
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr "Ce morceau a des trous dans son sol. La tuile y sera pleine."
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr ""
 
 #: src/lego/unitGame.ts
 #, fuzzy

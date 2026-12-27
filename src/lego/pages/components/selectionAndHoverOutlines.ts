@@ -72,7 +72,10 @@ export function showSelection(
     const group = groups[index];
     // `showOverlay` adds the wash to the piece's own group, which takes it off
     // whichever group had it before.
-    if (group) showOverlay(overlay, group);
+    // The split tool colours its piece itself.
+    const split = state.splitTool?.pieceId;
+    if (group && group !== (split && state.groups.get(split)))
+      showOverlay(overlay, group);
     else hideOverlay(overlay);
   });
 }

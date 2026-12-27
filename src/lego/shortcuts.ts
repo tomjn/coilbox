@@ -88,6 +88,14 @@ export const SHORTCUTS: Shortcut[] = [
     combos: [{ key: "Escape" }],
   },
   {
+    id: "split-stop",
+    group: "Transform",
+    get description() {
+      return t`Leave the split tool`;
+    },
+    combos: [{ key: "Escape" }],
+  },
+  {
     id: "translate",
     group: "Transform",
     get description() {

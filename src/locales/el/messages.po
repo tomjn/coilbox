@@ -8301,6 +8301,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr "{triangleCount} τρίγωνα, {vertexCount} κορυφές."
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 #, fuzzy
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr "{triangles, plural, one {# τρίγωνο} other {# τρίγωνα}}"
@@ -18784,6 +18785,10 @@ msgstr "Κάντε κλικ σε μια όψη για να τοποθετήσε�
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr "Κάντε κλικ σε μια όψη για να τοποθετήσετε το εξάρτημα. {faceKey} επόμενη όψη, {twistKey} περιστροφή, Escape για διακοπή"
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Click on each piece"
@@ -22012,6 +22017,10 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση των σημείω
 #, fuzzy
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr "Δεν ήταν δυνατή η αποθήκευση των σημείων μετάλλου, των ατμίδων και των αντικειμένων του χάρτη."
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -29439,6 +29448,10 @@ msgstr "ομάδα μονάδων"
 msgid "Group"
 msgstr "Ομάδα μονάδων"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
+msgstr ""
+
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
 msgid "Group {position}"
@@ -33647,6 +33660,10 @@ msgid "Leave the measure tool ({measureKey})"
 msgstr "Έξοδος από το εργαλείο μέτρησης ({measureKey})"
 
 #: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr ""
+
+#: src/lego/shortcuts.ts
 msgid "Leave the turning point tool"
 msgstr ""
 
@@ -35045,6 +35062,10 @@ msgstr "{rowLabel}: τιμή του παιχνιδιού"
 #, fuzzy
 msgid "Make a map feature from a model file."
 msgstr "Φτιάξτε ένα αντικείμενο χάρτη από ένα αρχείο μοντέλου."
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr ""
 
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
@@ -54212,6 +54233,10 @@ msgstr "Σχήμα μείωσης πιτσιλίσματος"
 msgid "Split new players"
 msgstr "Μοίρασμα νέων παικτών"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
+msgstr ""
+
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -62180,6 +62205,10 @@ msgstr "Αυτό το τμήμα δεν λέει από ποιο παιχνίδ�
 #, fuzzy
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr "Αυτό το κομμάτι έχει τρύπες στο έδαφός του. Εκεί το πλακίδιο θα είναι συμπαγές."
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr ""
 
 #: src/lego/unitGame.ts
 #, fuzzy

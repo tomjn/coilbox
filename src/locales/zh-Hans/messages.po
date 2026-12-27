@@ -8300,6 +8300,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr "{triangleCount} 个三角形，{vertexCount} 个顶点。"
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 #, fuzzy
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr "{triangles, plural, other {# 个三角形}}"
@@ -18781,6 +18782,10 @@ msgstr "点击一个面放置组合零件。{faceKey} 下一个面，{twistKey} 
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr "点击一个面放置零件。{faceKey} 下一个面，{twistKey} 扭转，Escape 停止"
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Click on each piece"
@@ -22008,6 +22013,10 @@ msgstr "无法保存地图的金属点和地热口。"
 #, fuzzy
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr "无法保存地图的金属点、地热口和地图物体。"
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -29431,6 +29440,10 @@ msgstr "组"
 msgid "Group"
 msgstr "组"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
+msgstr ""
+
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
 msgid "Group {position}"
@@ -33637,6 +33650,10 @@ msgid "Leave the measure tool ({measureKey})"
 msgstr "退出测量工具（{measureKey}）"
 
 #: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr ""
+
+#: src/lego/shortcuts.ts
 msgid "Leave the turning point tool"
 msgstr ""
 
@@ -35034,6 +35051,10 @@ msgstr "让 {rowLabel} 跟随游戏"
 #, fuzzy
 msgid "Make a map feature from a model file."
 msgstr "用模型文件制作地图物体。"
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr ""
 
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
@@ -54183,6 +54204,10 @@ msgstr "溅射衰减形状"
 msgid "Split new players"
 msgstr "分散新玩家"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
+msgstr ""
+
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -62150,6 +62175,10 @@ msgstr "此部件没有说明它来自哪款游戏。"
 #, fuzzy
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr "这一块的地面有孔洞。图块在这些位置会是实心的。"
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr ""
 
 #: src/lego/unitGame.ts
 #, fuzzy

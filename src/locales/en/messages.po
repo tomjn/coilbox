@@ -6717,6 +6717,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr "{triangleCount} triangles, {vertexCount} vertices."
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr "{triangles, plural, one {# triangle} other {# triangles}}"
 
@@ -15208,6 +15209,10 @@ msgstr "Click a face to place the compound part. {faceKey} next face, {twistKey}
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
+msgstr "Click a group to pick it. Escape to stop"
+
 #: src/lego/pages/components/CollisionPanel.tsx
 msgid "Click on each piece"
 msgstr "Click on each piece"
@@ -17830,6 +17835,10 @@ msgstr "Couldn't save the map's metal spots and vents."
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr "Couldn't save the map's metal spots, vents and features."
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr "Couldn't split the piece"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -23872,6 +23881,10 @@ msgstr "group"
 msgid "Group"
 msgstr "Group"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
+msgstr "Group {number}"
+
 #: src/scenario/pages/components/groups.ts
 msgid "Group {position}"
 msgstr "Group {position}"
@@ -27283,6 +27296,10 @@ msgid "Leave the measure tool ({measureKey})"
 msgstr "Leave the measure tool ({measureKey})"
 
 #: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr "Leave the split tool"
+
+#: src/lego/shortcuts.ts
 msgid "Leave the turning point tool"
 msgstr "Leave the turning point tool"
 
@@ -28414,6 +28431,10 @@ msgstr "Make {rowLabel} follow the game"
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 msgid "Make a map feature from a model file."
 msgstr "Make a map feature from a model file."
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr "Make a new piece"
 
 #: src/lego/pages/components/VariantMenu.tsx
 msgid "Make a variant"
@@ -43971,6 +43992,10 @@ msgstr "Splash falloff shape"
 msgid "Split new players"
 msgstr "Split new players"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
+msgstr "Split piece"
+
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 msgid "Spot {0}"
@@ -50389,6 +50414,10 @@ msgstr "This piece does not say which game it is from."
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr "This piece has holes in its ground. The tile will be solid there."
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr "This piece is all one group."
 
 #: src/lego/unitGame.ts
 msgid "This piece is from {pieceGame}. This unit is for {unitGameName}."

@@ -19,11 +19,7 @@ import type { RawMesh } from "./rawGeometry";
 import type { Vec3 } from "./snapping";
 
 function middleOf({ min, max }: RawMesh["bbox"]): Vec3 {
-  return [
-    (min[0] + max[0]) / 2,
-    (min[1] + max[1]) / 2,
-    (min[2] + max[2]) / 2,
-  ];
+  return [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
 }
 
 /** The half that stays, and the new piece hanging off it. */

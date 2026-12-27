@@ -83,10 +83,17 @@ describe("the groups of a mesh", () => {
   });
 
   it("finds thousands of groups in a large mesh", () => {
-    const boxes = Array.from({ length: 8000 }, (_, n): Box => ({
-      at: [(n % 20) * 4, (Math.floor(n / 20) % 20) * 4, Math.floor(n / 400) * 4],
-      half: 1,
-    }));
+    const boxes = Array.from(
+      { length: 8000 },
+      (_, n): Box => ({
+        at: [
+          (n % 20) * 4,
+          (Math.floor(n / 20) % 20) * 4,
+          Math.floor(n / 400) * 4,
+        ],
+        half: 1,
+      }),
+    );
     const raw = geometryOf([boxesMesh("m", boxes)]);
     const mesh = raw.byId.get("m");
     if (!mesh) throw new Error("no mesh");

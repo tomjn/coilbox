@@ -8300,6 +8300,7 @@ msgid "{triangleCount} triangles, {vertexCount} vertices."
 msgstr "{triangleCount} trianglar, {vertexCount} hörn."
 
 #: src/content/pages/components/UnitModelPanel.tsx
+#: src/lego/pages/components/SplitPiece.tsx
 #, fuzzy
 msgid "{triangles, plural, one {# triangle} other {# triangles}}"
 msgstr "{triangles, plural, one {# triangel} other {# trianglar}}"
@@ -18783,6 +18784,10 @@ msgstr "Klicka på en yta för att placera den sammansatta komponenten. {faceKey
 msgid "Click a face to place the part. {faceKey} next face, {twistKey} twist, Escape to stop"
 msgstr "Klicka på en yta för att placera komponenten. {faceKey} nästa yta, {twistKey} vrid, Escape för att sluta"
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Click a group to pick it. Escape to stop"
+msgstr ""
+
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
 msgid "Click on each piece"
@@ -22011,6 +22016,10 @@ msgstr "Kunde inte spara kartans metallplatser och geotermiska källor."
 #, fuzzy
 msgid "Couldn't save the map's metal spots, vents and features."
 msgstr "Kunde inte spara kartans metallplatser, geotermiska källor och kartobjekt."
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't split the piece"
+msgstr ""
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #: src/uberstress/pages/HistoryPage.tsx
@@ -29438,6 +29447,10 @@ msgstr "grupp"
 msgid "Group"
 msgstr "Grupp"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Group {number}"
+msgstr ""
+
 #: src/scenario/pages/components/groups.ts
 #, fuzzy
 msgid "Group {position}"
@@ -33646,6 +33659,10 @@ msgid "Leave the measure tool ({measureKey})"
 msgstr "Lämna mätverktyget ({measureKey})"
 
 #: src/lego/shortcuts.ts
+msgid "Leave the split tool"
+msgstr ""
+
+#: src/lego/shortcuts.ts
 msgid "Leave the turning point tool"
 msgstr ""
 
@@ -35044,6 +35061,10 @@ msgstr "Låt {rowLabel} följa spelet"
 #, fuzzy
 msgid "Make a map feature from a model file."
 msgstr "Gör ett kartobjekt från en modellfil."
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Make a new piece"
+msgstr ""
 
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
@@ -54211,6 +54232,10 @@ msgstr "Form på träffområdets avtagning"
 msgid "Split new players"
 msgstr "Dela upp nya spelare"
 
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "Split piece"
+msgstr ""
+
 #. placeholder {0}: selected + 1
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -62178,6 +62203,10 @@ msgstr "Den här delen säger inte vilket spel den kommer från."
 #, fuzzy
 msgid "This piece has holes in its ground. The tile will be solid there."
 msgstr "Den här biten har hål i marken. Plattan blir hel där."
+
+#: src/lego/pages/components/SplitPiece.tsx
+msgid "This piece is all one group."
+msgstr ""
 
 #: src/lego/unitGame.ts
 #, fuzzy

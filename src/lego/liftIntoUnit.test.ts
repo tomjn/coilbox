@@ -2,7 +2,12 @@ import { gunzipSync, gzipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { legoGeometryUrl } from "../lib/assetUrl";
-import { addMeshes, liftIntoUnit, pasteIntoUnit, trimLiftedMeshes } from "./liftIntoUnit";
+import {
+  addMeshes,
+  liftIntoUnit,
+  pasteIntoUnit,
+  trimLiftedMeshes,
+} from "./liftIntoUnit";
 import { type LegoProject, newProject } from "./model";
 import {
   encodeRawGeometry,
