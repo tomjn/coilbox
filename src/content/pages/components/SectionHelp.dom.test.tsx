@@ -21,12 +21,12 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const trigger = () => screen.getByRole("button", { name: "About Players" });
+const trigger = () => screen.getByRole("button", { name: "About players" });
 
 describe("SectionHelp", () => {
   it("is a real button with a name, and shows nothing until it is opened", () => {
     render(
-      <SectionHelp section="Players">
+      <SectionHelp about="About players">
         <p>A long explanation.</p>
       </SectionHelp>,
     );
@@ -38,19 +38,19 @@ describe("SectionHelp", () => {
 
   it("opens on click and puts the content in a named dialog", () => {
     render(
-      <SectionHelp section="Players">
+      <SectionHelp about="About players">
         <p>A long explanation.</p>
       </SectionHelp>,
     );
     fireEvent.click(trigger());
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("A long explanation.")).toBeTruthy();
-    expect(screen.getByRole("dialog", { name: "About Players" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "About players" })).toBeTruthy();
   });
 
   it("closes on Escape and gives focus back to the button", async () => {
     render(
-      <SectionHelp section="Players">
+      <SectionHelp about="About players">
         <p>A long explanation.</p>
       </SectionHelp>,
     );
@@ -66,7 +66,7 @@ describe("SectionHelp", () => {
 
   it("puts the source line first and the docs link last", () => {
     render(
-      <SectionHelp section="Players" source="trailer" detail="Every 15 s.">
+      <SectionHelp about="About players" source="trailer" detail="Every 15 s.">
         <p>Middle.</p>
       </SectionHelp>,
     );

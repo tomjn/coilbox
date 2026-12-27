@@ -161,12 +161,10 @@ describe("in another language", () => {
   it("gives the help button a wholly translated name", async () => {
     i18n.loadAndActivate({
       locale: "de",
-      messages: { [msg`the advantage`.id]: "Übersetzt" },
+      messages: { [msg`About the advantage`.id]: "Übersetzt" },
     });
     STATS = advantageFile();
     await mount();
-    expect(
-      screen.getByRole("button", { name: "About Übersetzt" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Übersetzt" })).toBeTruthy();
   });
 });

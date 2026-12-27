@@ -493,13 +493,13 @@ export function DeepLinkHandler({ children }: { children: React.ReactNode }) {
   // set for a fetch-URL import so the dialog says where the content came from.
   const buildImportPending = useCallback(
     (plan: ImportPlan, host?: string, hubItemId?: string): Pending => {
-      const planPhrase = containerKindPhrase(plan.phrase);
+      const phrase = containerKindPhrase(plan.phrase);
       return {
         title: t`Import from a link`,
         lines: [
           host
-            ? t`Import ${planPhrase} downloaded from ${host}?`
-            : t`Import ${planPhrase} shared with you?`,
+            ? t`This is ${phrase}, downloaded from ${host}. Import it?`
+            : t`This is ${phrase}, shared with you. Import it?`,
           plan.detail ??
             t`It opens in the importer, which resolves any missing content before saving.`,
         ],

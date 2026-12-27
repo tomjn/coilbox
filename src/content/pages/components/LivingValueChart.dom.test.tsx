@@ -291,12 +291,12 @@ describe("in another language", () => {
   it("gives the help button a wholly translated name", () => {
     i18n.loadAndActivate({
       locale: "de",
-      messages: { [msg`the value of living units by kind`.id]: "Übersetzt" },
+      messages: {
+        [msg`About the value of living units by kind`.id]: "Übersetzt",
+      },
     });
     show();
-    expect(
-      screen.getByRole("button", { name: "About Übersetzt" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Übersetzt" })).toBeTruthy();
   });
 
   it("translates the note about an older logger", async () => {

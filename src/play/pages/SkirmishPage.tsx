@@ -1386,9 +1386,7 @@ export default function SkirmishPage() {
         <NoEngineNotice targetLoading={targetLoading} refresh={refreshTarget} />
       )}
 
-      {scan.error && (
-        <ScanFailed noun={t`games and maps`} reason={scan.error} />
-      )}
+      {scan.error && <ScanFailed what="both" reason={scan.error} />}
 
       {dependencyBlock && <DependencyBlocked reason={dependencyBlock} />}
 

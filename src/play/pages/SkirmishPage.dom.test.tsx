@@ -116,7 +116,7 @@ describe("SkirmishPage when the content scan failed", () => {
     renderPage();
 
     expect(
-      screen.getByText(/The scan failed, so no games and maps are listed/),
+      screen.getByText(/The scan failed, so no games or maps are listed/),
     ).toBeTruthy();
     expect(
       screen.getByText(new RegExp(`unitsync said: ${REASON}`)),

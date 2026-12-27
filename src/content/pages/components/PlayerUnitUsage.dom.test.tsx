@@ -310,13 +310,11 @@ describe("the help beside the units ordered table", () => {
   it("has a wholly translated name in another language", () => {
     i18n.loadAndActivate({
       locale: "de",
-      messages: { [msg`units ordered`.id]: "Übersetzt" },
+      messages: { [msg`About units ordered`.id]: "Übersetzt" },
     });
     REPLAYS = [replay("a", 2, 5)];
     listsFor = () => NAMED;
     show([record("a", 1, true)]);
-    expect(
-      screen.getByRole("button", { name: "About Übersetzt" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Übersetzt" })).toBeTruthy();
   });
 });

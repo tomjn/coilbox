@@ -176,7 +176,7 @@ export function GamePickerGrid({
           ))}
           {filtered.length === 0 && scanError && (
             <div className="col-span-2">
-              <ScanFailed noun={t`games`} reason={scanError} />
+              <ScanFailed what="games" reason={scanError} />
             </div>
           )}
           {filtered.length === 0 && !scanError && (

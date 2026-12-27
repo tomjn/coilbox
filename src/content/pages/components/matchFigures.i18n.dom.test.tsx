@@ -51,15 +51,13 @@ const translate = (id: string) =>
 
 describe("the help button's name", () => {
   it("is translated for the match statistics", () => {
-    translate(msg`match statistics`.id);
+    translate(msg`About match statistics`.id);
     render(<MatchStatsSection info={info(0)} replayPath="/a" part="chart" />);
-    expect(
-      screen.getByRole("button", { name: "About Übersetzt" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Übersetzt" })).toBeTruthy();
   });
 
   it("is translated for the match figures", () => {
-    translate(msg`match figures`.id);
+    translate(msg`About match figures`.id);
     render(
       <PlayerMatchFigures
         records={[]}
@@ -68,9 +66,7 @@ describe("the help button's name", () => {
         metrics={[]}
       />,
     );
-    expect(
-      screen.getByRole("button", { name: "About Übersetzt" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Übersetzt" })).toBeTruthy();
   });
 });
 

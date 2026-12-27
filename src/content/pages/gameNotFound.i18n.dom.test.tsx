@@ -3,13 +3,13 @@
  * The three unit pages of a game that is not installed: the notice names the
  * game with the translated word, not the English one.
  */
-import { msg } from "@lingui/core/macro";
 import { PersistentStoreProvider } from "@picoframe/frame";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n";
 import { memorySettingsStorage } from "@/lib/storedSetting";
+import { messages as german } from "@/locales/de/messages.po";
 
 vi.mock("../config", async (original) => ({
   ...(await original<typeof import("../config")>()),
@@ -41,7 +41,7 @@ describe("a game that is not in the scan", () => {
     (_name, Page) => {
       i18n.loadAndActivate({
         locale: "de",
-        messages: { [msg`game`.id]: "Spiel" },
+        messages: german,
       });
       render(
         <PersistentStoreProvider storage={memorySettingsStorage()}>
@@ -55,9 +55,7 @@ describe("a game that is not in the scan", () => {
           </MemoryRouter>
         </PersistentStoreProvider>,
       );
-      expect(screen.getByText(/isn't in the current scan/).textContent).toMatch(
-        /^This Spiel isn't in/,
-      );
+      expect(screen.getByText(/^Dieses Spiel ist nicht/)).toBeTruthy();
     },
   );
 });

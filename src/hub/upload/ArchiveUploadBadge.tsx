@@ -14,7 +14,8 @@ import {
   type ArchiveUploadState,
   cancelArchiveUpload,
 } from "../archiveUploads";
-import { followArchiveUploads, labelOf, useArchiveUploads } from "./store";
+import { uploadTitle } from "./messages";
+import { followArchiveUploads, nameOf, useArchiveUploads } from "./store";
 
 /**
  * topbar.right slot: the map and game archives being uploaded to the hub, and the
@@ -65,7 +66,7 @@ export default function ArchiveUploadBadge() {
 /** One upload: what it is doing, how far it has got, and the button that stops it. */
 function ArchiveUploadRow({ upload }: { upload: ArchiveUploadState }) {
   const { t } = useLingui();
-  const name = labelOf(upload);
+  const title = uploadTitle(nameOf(upload));
   const percent =
     upload.size > 0
       ? Math.min(100, Math.round((upload.sent / upload.size) * 100))
@@ -74,20 +75,21 @@ function ArchiveUploadRow({ upload }: { upload: ArchiveUploadState }) {
   const size = formatBytes(upload.size);
   const doing =
     upload.phase === "reserving"
-      ? t`Coilbox is asking the hub where to send ${name}.`
+      ? t`Coilbox is asking the hub where to send it.`
       : upload.phase === "waiting"
-        ? t`The mirror has all of ${name}. Waiting for the hub to list it.`
-        : t`Coilbox is uploading ${name} to the hub's mirror.`;
+        ? t`The mirror has the whole file. Waiting for the hub to list it.`
+        : t`Coilbox is uploading it to the hub's mirror.`;
 
   return (
     <div className="space-y-2">
+      <p className="text-sm font-medium">{title}</p>
       <p className="text-sm">{doing}</p>
       {upload.phase === "sending" && (
         <>
           <Progress
             value={percent}
             className="h-1.5 bg-muted"
-            aria-label={t`${name} progress`}
+            aria-label={title}
           />
           <p className="text-xs tabular-nums text-muted-foreground">
             {t`${sent} of ${size} sent`}

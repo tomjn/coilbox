@@ -62,7 +62,7 @@ export async function sendStoredAnalysis(
 export async function startStoredTrack(
   hubUrl: string,
   gameId: string,
-  label: string,
+  mapName: string,
   grant?: string,
 ): Promise<ArchiveUploadState | null> {
   const { track } = await contentReplayTrackUploadFacts({ gameId });
@@ -75,7 +75,7 @@ export async function startStoredTrack(
     track.recorderVersion,
     grant,
   );
-  rememberUpload(upload, { kind: "track", label, gameId });
+  rememberUpload(upload, { kind: "track", label: mapName, gameId });
   return upload;
 }
 

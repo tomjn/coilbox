@@ -202,7 +202,7 @@ export default function MatchupPage() {
           <h1 className="text-lg font-semibold">
             {me && other ? t`${me} vs ${other}` : t`Matchup`}
           </h1>
-          <SectionHelp section={t`the matchup`}>
+          <SectionHelp about={t`About the matchup`}>
             <p>
               <Trans>
                 A matchup is the games where you were on opposing teams, from

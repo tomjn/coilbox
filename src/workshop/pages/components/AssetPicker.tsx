@@ -16,7 +16,7 @@
  * wide enough to hold the list and the preview side by side: choosing a model
  * by name alone is most of the problem this is meant to solve.
  */
-import { plural } from "@lingui/core/macro";
+import { plural, select } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
 import { FileQuestion, Search, X } from "lucide-react";
@@ -82,7 +82,7 @@ function Preview({
   dataDir?: string;
 }) {
   const { t } = useLingui();
-  const noun = field.kind.noun;
+  const kind = field.kind.id;
   const isModel = field.kind.id === "model";
   const { model, loading: modelLoading } = useUnitsyncUnitModel(
     enginePath,
@@ -101,7 +101,11 @@ function Preview({
     return (
       <Note>
         <FileQuestion className="size-5" />
-        <Trans>Pick a {noun} to see it.</Trans>
+        {select(kind, {
+          model: "Pick a model to see it.",
+          script: "Pick a script to see it.",
+          other: "Pick a picture to see it.",
+        })}
       </Note>
     );
 
@@ -255,7 +259,7 @@ export function AssetPicker({
     return held ? [held, ...rows.slice(0, ROW_CAP - 1)] : rows;
   }, [matched, selected]);
 
-  const noun = field.kind.noun;
+  const kind = field.kind.id;
   const kindId = field.kind.id;
   const searchLabel =
     kindId === "model"
@@ -285,9 +289,11 @@ export function AssetPicker({
           <div className="flex items-center gap-2 border-b border-border/60 px-5 py-4">
             <div className="flex min-w-0 flex-1 flex-col">
               <DialogPrimitive.Title className="truncate text-base font-semibold">
-                <Trans>
-                  Choose a {noun} for {label}
-                </Trans>
+                {select(kind, {
+                  model: `Choose a model for ${label}`,
+                  script: `Choose a script for ${label}`,
+                  other: `Choose a picture for ${label}`,
+                })}
               </DialogPrimitive.Title>
               <DialogPrimitive.Description className="truncate text-xs text-muted-foreground">
                 {field.root === ""
@@ -354,7 +360,11 @@ export function AssetPicker({
                   disabled={!selected}
                   onClick={() => selected && take(selected)}
                 >
-                  <Trans>Use this {noun}</Trans>
+                  {select(kind, {
+                    model: "Use this model",
+                    script: "Use this script",
+                    other: "Use this picture",
+                  })}
                 </Button>
               </div>
             </div>

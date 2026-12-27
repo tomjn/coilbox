@@ -27,7 +27,7 @@ function prettyKey(key: string): string {
     case "duration":
       return t`Hold time`;
     case "ramp":
-      return t`Ramp`;
+      return t({ message: "Ramp", context: "load test" });
     default:
       return key.replace(/_/g, " ");
   }
