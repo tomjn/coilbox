@@ -11,7 +11,6 @@
 
 import { useSetting } from "@picoframe/frame";
 import { useEffect, useMemo, useState } from "react";
-
 import type { GameItem, UnitModelResult } from "@/content/bindings";
 import { useUnitsyncScan } from "@/content/config";
 import { withoutGeneratedGames } from "@/lib/generatedGames";
@@ -32,9 +31,10 @@ import {
   type CustomFeatures,
   mcReadFeatures,
 } from "./bindings";
-import { normalRot, withGeoVent } from "./featureEdits";
+import { withGeoVent } from "./featureEdits";
 import { readCustomFeatures } from "./featureModels";
 import type { MapFeature } from "./mapDoc";
+import { normalRot } from "./symmetry";
 
 /** The setting that holds the game the features are drawn from. */
 export const FEATURE_GAME_SETTING = "mapconv.featureGame";

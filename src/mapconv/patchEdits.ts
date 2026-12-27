@@ -7,10 +7,9 @@
  * by where they are and how they lie, as `tileEdits.ts` finds those of a tile.
  */
 
-import { normalRot } from "./featureEdits";
 import type { MapDoc, MapPatch, MapPoint } from "./mapDoc";
 import { clearCopies } from "./placedCopies";
-import { copyFolds, type Symmetry } from "./symmetry";
+import { copyFolds, normalRot, type Symmetry } from "./symmetry";
 import { SYMMETRY_WAYS, type TileWay } from "./tileTurn";
 
 /** How far in from its edges a new patch fades, in elmos. As the joins of tiles. */

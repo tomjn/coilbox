@@ -13,31 +13,24 @@
 import { renderHook } from "@testing-library/react";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { MetalSpot } from "../../mapDoc";
+import {
+  pixel,
+  pointer,
+  SCALE,
+  topDownView,
+  WORLD,
+} from "./gestures.testhelper";
 import type { MetalLayer } from "./metalLayer";
 import {
   type MetalSpotEditing,
   useMetalSpotEditing,
 } from "./useMetalSpotEditing";
 
-const WORLD = 1024;
-const SCALE = 0.01;
-const SIZE = 100;
-
 function scene(spots: MetalSpot[]) {
-  const dom = document.createElement("canvas");
-  document.body.appendChild(dom);
-  dom.getBoundingClientRect = () =>
-    ({ left: 0, top: 0, width: SIZE, height: SIZE }) as DOMRect;
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
-  camera.up.set(0, 0, -1);
-  camera.position.set(0, 10, 0);
-  camera.lookAt(0, 0, 0);
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld(true);
+  const { dom, camera } = topDownView();
   const root = new THREE.Group();
   const groups = spots.map((spot) => {
     const group = new THREE.Group();
@@ -64,23 +57,6 @@ function scene(spots: MetalSpot[]) {
   } as unknown as MetalLayer;
   return { dom, handle, layer, controls, groups };
 }
-
-/** A pointer event at a pixel of the canvas. */
-function pointer(type: string, x: number, y: number) {
-  return new PointerEvent(type, {
-    clientX: x,
-    clientY: y,
-    button: 0,
-    pointerId: 1,
-    bubbles: true,
-    cancelable: true,
-  });
-}
-
-/** The pixel where a map position lies, from the camera set up above. */
-const pixel = (elmos: number) =>
-  SIZE / 2 +
-  ((elmos - WORLD / 2) * SCALE * (SIZE / 2)) / (10 * Math.tan(Math.PI / 8));
 
 let spots: MetalSpot[];
 let calls: {

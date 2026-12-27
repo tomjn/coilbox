@@ -14,10 +14,12 @@
  * arithmetic, so it tests without a scene.
  */
 
+import { clampToMap } from "@/placement/pointer";
 import { GRID } from "@/startbox/geometry";
 import { pointInPolygon } from "@/startbox/polygon";
+import type { MapStartBox } from "./bindings";
 import type { MapPoint, StartBox } from "./mapDoc";
-import { clampToWorld, type MirrorRule } from "./metalEdits";
+import type { MirrorRule } from "./metalEdits";
 import { copyFolds } from "./symmetry";
 
 /** A shape needs this many corners to hold any ground. */
@@ -53,12 +55,12 @@ export interface BoxEdit {
   selected: BoxSelection;
 }
 
-const near = (a: MapPoint, b: MapPoint) =>
+export const near = (a: MapPoint, b: MapPoint) =>
   Math.abs(a.x - b.x) <= SAME_PLACE && Math.abs(a.z - b.z) <= SAME_PLACE;
 
 /** A position held on the map, in whole elmos. */
 export function onMap(at: MapPoint, rule: MirrorRule): MapPoint {
-  const held = clampToWorld(at, rule.worldWidth, rule.worldHeight);
+  const held = clampToMap(at, rule.worldWidth, rule.worldHeight);
   return { x: Math.round(held.x), z: Math.round(held.z) };
 }
 
@@ -127,7 +129,7 @@ export function sideNames(
 }
 
 /** Whether two shapes have the same corners, in any order. */
-function sameShape(a: MapPoint[], b: MapPoint[]): boolean {
+export function sameShape(a: MapPoint[], b: MapPoint[]): boolean {
   return (
     a.length === b.length && a.every((c) => b.some((other) => near(c, other)))
   );
@@ -524,14 +526,7 @@ export function deleteStartPoint(
 
 /** The boxes of a map's own file, as the document keeps them. A shape with too
  *  few corners to hold any ground is left out, as is a box left with none. */
-export function fromMapBoxes(
-  boxes: {
-    nameLong: string | null;
-    nameShort: string | null;
-    startPoints: [number, number][];
-    boxes: [number, number][][];
-  }[],
-): StartBox[] {
+export function fromMapBoxes(boxes: Omit<MapStartBox, "id">[]): StartBox[] {
   const point = ([x, z]: [number, number]) => ({ x, z });
   return boxes
     .map((b) => ({

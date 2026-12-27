@@ -5,11 +5,11 @@
  */
 
 import type { Extension } from "./bindings";
-import { sideNames } from "./boxEdits";
+import { near, sameShape, sideNames } from "./boxEdits";
 import { type ExtendedCopy, extended, extendedSymmetry } from "./extendSides";
 import type { MapDoc, MapPoint, StartBox } from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
-import { middle, near, sameShape } from "./mirrorPlaced";
+import { middle } from "./mirrorPlaced";
 import { foldedPatch } from "./patchEdits";
 import { copiedArea, copiedThing } from "./placedCopies";
 import {

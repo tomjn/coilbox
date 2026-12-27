@@ -12,8 +12,9 @@ import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import { isClick } from "@/placement/pointer";
-import { nudgeFor, type ScreenPoint, turnFor } from "../../featureEdits";
+import { NUDGE, type ScreenPoint, turnFor } from "../../featureEdits";
 import type { MapPatch, MapPoint } from "../../mapDoc";
+import { nudgeFor } from "../../metalEdits";
 import { patchAt } from "../../patchEdits";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
@@ -160,7 +161,7 @@ export function usePatchEditing(opts: PatchEditing): void {
       const { selected, onDelete, onMove, onTurn } = latest.current;
       if (selected === null || press) return;
       const turn = turnFor(event.key);
-      const step = nudgeFor(event.key);
+      const step = nudgeFor(event.key, NUDGE);
       // A feature's degrees go the other way round, and the keys turn both the same way.
       if (turn !== null) asPress(event, () => onTurn(-turn));
       else if (event.key === "Delete" || event.key === "Backspace") onDelete();

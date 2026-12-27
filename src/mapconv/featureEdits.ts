@@ -19,10 +19,11 @@
  */
 
 import type { FeatureType } from "@/content/bindings";
+import { clampToMap } from "@/placement/pointer";
 import type { MapFeature, MapPoint, Mark } from "./mapDoc";
-import { clampToWorld, type MirrorRule } from "./metalEdits";
+import { type MirrorRule, near, SAME_PLACE } from "./metalEdits";
 import { copyWays, turnedCopy } from "./placedCopies";
-import { mirroredFeature, mirroredMarks } from "./symmetry";
+import { mirroredFeature, mirroredMarks, normalRot } from "./symmetry";
 
 /** How far an arrow key moves the selection, in elmos: the heightmap's spacing. */
 export const NUDGE = 8;
@@ -45,18 +46,10 @@ export function plainVents(features: readonly MapFeature[]): MapFeature[] {
   return features.filter((f) => isVent(f.name) && !f.marks);
 }
 
-/** How far apart, in elmos, two positions can be and still be the same place. */
-const SAME_PLACE = 0.5;
-
 /** A new list of features, and which of them the edit leaves selected. */
 export interface FeatureEdit {
   features: MapFeature[];
   selected: number[];
-}
-
-/** An angle in degrees from 0 up to 360. */
-export function normalRot(rot: number): number {
-  return ((rot % 360) + 360) % 360;
 }
 
 /** An angle chosen at random, in whole degrees. `random` is `Math.random`'s
@@ -66,9 +59,6 @@ export function randomRot(random: () => number = Math.random): number {
 }
 
 const sameType = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-
-const near = (a: MapPoint, b: MapPoint) =>
-  Math.abs(a.x - b.x) <= SAME_PLACE && Math.abs(a.z - b.z) <= SAME_PLACE;
 
 /** Where `feature`'s copies go: none with the switch off. */
 function copiesOf(feature: MapFeature, rule: MirrorRule) {
@@ -206,7 +196,7 @@ export function placeFeature(
   placing: { name: string; at: MapPoint; rot: number; marks?: Mark[] },
   rule: MirrorRule,
 ): FeatureEdit {
-  const at = clampToWorld(placing.at, rule.worldWidth, rule.worldHeight);
+  const at = clampToMap(placing.at, rule.worldWidth, rule.worldHeight);
   const placed: MapFeature = {
     name: placing.name,
     x: at.x,
@@ -454,23 +444,6 @@ export function nearestWithin(
     }
   });
   return best;
-}
-
-/** Which way an arrow key moves the selection, in elmos, or null for any other
- *  key. */
-export function nudgeFor(key: string): MapPoint | null {
-  switch (key) {
-    case "ArrowLeft":
-      return { x: -NUDGE, z: 0 };
-    case "ArrowRight":
-      return { x: NUDGE, z: 0 };
-    case "ArrowUp":
-      return { x: 0, z: -NUDGE };
-    case "ArrowDown":
-      return { x: 0, z: NUDGE };
-    default:
-      return null;
-  }
 }
 
 /** How far a key turns a feature, in degrees, or null for any other key. */

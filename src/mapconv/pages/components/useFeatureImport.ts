@@ -7,6 +7,7 @@
 
 import { useRef, useState } from "react";
 
+import { errorText } from "../../../lib/helpers";
 import {
   type FeatureImportSource,
   mcImportFeatures,
@@ -60,8 +61,6 @@ interface Outcome {
   error: string | null;
   report: FeatureImportReport | null;
 }
-
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function useFeatureImport({
   project,
@@ -135,7 +134,7 @@ export function useFeatureImport({
         },
       });
     } catch (e) {
-      setOutcome({ folder, error: message(e), report: null });
+      setOutcome({ folder, error: errorText(e), report: null });
     } finally {
       setBusy(false);
     }
@@ -159,7 +158,7 @@ export function useFeatureImport({
         report: { ...report, grassSaved: true },
       });
     } catch (e) {
-      setOutcome({ folder, error: message(e), report });
+      setOutcome({ folder, error: errorText(e), report });
     } finally {
       project.filesChanged();
       setBusy(false);
