@@ -210,12 +210,11 @@ describe("mirrorDoc under every kind", () => {
         expect(made.overlays?.[0].points).toEqual([
           ...kept(points),
           ...kept(points).flatMap((one) =>
-            mirroredFeature(
-              { name: "", ...one },
-              symmetry,
-              1024,
-              1024,
-            ).map(({ x, z, rot }) => ({ x, z, rot })),
+            mirroredFeature(one, symmetry, 1024, 1024).map(({ x, z, rot }) => ({
+              x,
+              z,
+              rot,
+            })),
           ),
         ]);
         expect(made.groundMarks).toEqual([
