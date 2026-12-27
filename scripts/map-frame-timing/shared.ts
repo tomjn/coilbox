@@ -2,12 +2,51 @@
 // map the query asks for, and set the camera on it.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { ParticleEmitter } from "@/conquest/galaxy3d/particleLayer";
 import { layoutStrategicMap } from "@/conquest/galaxy3d/terrain";
 import { generatedTerrainPixels, generateMap } from "@/conquest/mapStyle";
 import type { GalaxyDoc } from "@/conquest/model";
 import type { PlanetId } from "@/conquest/planets";
+import type { Unrest } from "@/conquest/unrest";
 
-/** The map for `skin`, `planet`, `seed`, `nodes` and `globe` in the query. */
+/** The capital, for the close pose, then the locations nearest the middle. */
+function shownLocations(
+  galaxy: GalaxyDoc,
+  capital: GalaxyDoc["nodes"][number] | undefined,
+) {
+  const middle = [0, 1].map(
+    (axis) =>
+      galaxy.nodes.reduce((sum, n) => sum + n.pos[axis], 0) /
+      galaxy.nodes.length,
+  );
+  const away = (pos: readonly number[]) =>
+    Math.hypot(pos[0] - middle[0], pos[1] - middle[1]);
+  const rest = galaxy.nodes
+    .filter((n) => n !== capital)
+    .sort((a, b) => away(a.pos) - away(b.pos));
+  return capital ? [capital, ...rest] : rest;
+}
+
+const testEmitter = (n: GalaxyDoc["nodes"][number]): ParticleEmitter => ({
+  kind: "point",
+  pos: [n.pos[0], n.pos[1]],
+  sprite: "puff",
+  blend: "alpha",
+  count: 40,
+  life: 4,
+  rise: 7,
+  drift: 3,
+  spread: 0.8,
+  size: [1.2, 3],
+  color: ["#ff7a1a", "#6b6b6b"],
+  opacity: 0.85,
+});
+
+/**
+ * The map for `skin`, `planet`, `seed`, `nodes` and `globe` in the query, with
+ * the test emitters and fires that `emitters`, `burning` and `smouldering` ask
+ * for.
+ */
 export function queryMap(q: URLSearchParams) {
   const skin = (q.get("skin") ?? "territories") as "territories" | "cities";
   const planet = (q.get("planet") ?? "temperate") as PlanetId;
@@ -46,7 +85,26 @@ export function queryMap(q: URLSearchParams) {
       ),
     )
     .getCenter(new THREE.Vector3());
-  return { galaxy, terrainPixels, owners, capital, middle, genMs, pixelsMs };
+  const locations = shownLocations(galaxy, capital);
+  const burning = Number(q.get("burning") ?? 0);
+  const smouldering = Number(q.get("smouldering") ?? 0);
+  return {
+    galaxy,
+    terrainPixels,
+    owners,
+    capital,
+    middle,
+    genMs,
+    pixelsMs,
+    emitters: locations
+      .slice(0, Number(q.get("emitters") ?? 0))
+      .map(testEmitter),
+    unrest: new Map<string, Unrest>(
+      locations
+        .slice(0, burning + smouldering)
+        .map((n, i) => [n.id, i < burning ? "burning" : "smouldering"]),
+    ),
+  };
 }
 
 // The view keeps its controls to itself, so they are caught on their first

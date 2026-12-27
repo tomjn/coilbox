@@ -3,6 +3,7 @@
 // See README.md. Query:
 //   probe.html?skin=territories|cities&planet=temperate|desert|ice|...
 //             &seed=N&nodes=N&globe=1&perf=1&towns=1
+//             &effects=1&emitters=N&burning=N&smouldering=N
 import "@/index.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -24,9 +25,20 @@ const q = new URLSearchParams(location.search);
 const performanceMode = q.get("perf") === "1";
 // Also time each pose over both spots with the 3D towns hidden.
 const townCost = q.get("towns") === "1";
+// Turn the effects on, and also time each pose with them hidden.
+const effectCost = q.get("effects") === "1";
 
-const { galaxy, terrainPixels, owners, capital, middle, genMs, pixelsMs } =
-  queryMap(q);
+const {
+  galaxy,
+  terrainPixels,
+  owners,
+  capital,
+  middle,
+  genMs,
+  pixelsMs,
+  emitters,
+  unrest,
+} = queryMap(q);
 
 /* ------------------------------ instrumentation --------------------------- */
 
@@ -139,18 +151,11 @@ function still(n: number, batches: number) {
   return { best: r2(Math.min(...all)), all: all.map(r2) };
 }
 
-// As `still`, with the 3D towns shown and then hidden batch by
-// batch, so both see the same machine. Their cost is the difference.
-function paired(n: number, batches: number) {
-  if (!scene) throw new Error("not ready");
-  const meshes: THREE.Object3D[] = [];
-  scene.traverse((o) => {
-    if (o.name === "town-models") meshes.push(o);
-  });
-  // A map or mode with nothing to hide would read as towns that cost nothing.
-  if (meshes.length === 0) throw new Error("no 3D towns to hide");
+// As `still`, with some of the scene shown and then hidden batch by batch, so
+// both see the same machine. Its cost is the difference.
+function paired(parts: THREE.Object3D[], n: number, batches: number) {
   const show = (on: boolean) => {
-    for (const m of meshes) m.visible = on;
+    for (const p of parts) p.visible = on;
   };
   const whole: number[] = [];
   const hidden: number[] = [];
@@ -161,13 +166,43 @@ function paired(n: number, batches: number) {
     hidden.push(still(n, 1).best);
   }
   show(true);
-  const best = Math.min(...whole);
-  const hiddenBest = Math.min(...hidden);
+  return { best: Math.min(...whole), hiddenBest: Math.min(...hidden) };
+}
+
+function named(...names: string[]) {
+  if (!scene) throw new Error("not ready");
+  const found: THREE.Object3D[] = [];
+  scene.traverse((o) => {
+    if (names.includes(o.name)) found.push(o);
+  });
+  return found;
+}
+
+function pairedTowns(n: number, batches: number) {
+  const meshes = named("town-models");
+  // A map or mode with nothing to hide would read as towns that cost nothing.
+  if (meshes.length === 0) throw new Error("no 3D towns to hide");
+  const { best, hiddenBest } = paired(meshes, n, batches);
   return {
     best,
     hiddenBest,
     townMs: r2(best - hiddenBest),
     meshes: meshes.length,
+  };
+}
+
+function pairedEffects(n: number, batches: number) {
+  const layers = named("map-particles", "map-cloud-shadows");
+  if (layers.length === 0) throw new Error("no effects to hide");
+  // The view hides the particles that have faded away at this distance. They
+  // cost a player nothing, so they stay hidden here.
+  const drawn = layers.filter((o) => o.visible);
+  const { best, hiddenBest } = paired(drawn, n, batches);
+  return {
+    best,
+    hiddenBest,
+    effectMs: r2(best - hiddenBest),
+    drawn: drawn.map((o) => o.name),
   };
 }
 
@@ -216,6 +251,7 @@ const api = {
         maxPolar: r2(controls.maxPolarAngle),
       },
       perf: performanceMode,
+      effects: effectCost,
     };
   },
   // The steady frame at each pose: best of `batches` batches of `n` renders.
@@ -226,7 +262,7 @@ const api = {
         for (const name of Object.keys(POSES) as PoseName[]) {
           const at = pose(name, over);
           await sleep(100);
-          out[`${name}@${over}`] = { ...paired(n, batches), ...at };
+          out[`${name}@${over}`] = { ...pairedTowns(n, batches), ...at };
         }
       }
       return out;
@@ -234,7 +270,10 @@ const api = {
     for (const name of Object.keys(POSES) as PoseName[]) {
       const at = pose(name);
       await sleep(100);
-      out[name] = { ...still(n, batches), ...at };
+      out[name] = {
+        ...(effectCost ? pairedEffects(n, batches) : still(n, batches)),
+        ...at,
+      };
     }
     return out;
   },
@@ -296,7 +335,9 @@ function Probe() {
         owners={owners}
         playerFactionId={galaxy.playerFactionId ?? "player"}
         terrainPixels={terrainPixels}
-        display={{ performanceMode }}
+        emitters={emitters}
+        unrest={unrest}
+        display={{ performanceMode, effects: effectCost }}
         className="h-full w-full"
         {...props}
       />
