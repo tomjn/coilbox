@@ -23,6 +23,7 @@ import { attachWheelRelease } from "../../lib/wheelRelease";
 import { groundHit } from "../../mapconv/pages/components/wheelGate";
 import type { GalaxyDoc, Incursion, NodeStar } from "../model";
 import { planetOf } from "../planets";
+import type { Unrest } from "../unrest";
 import {
   createAdaptiveResolution,
   createDisplayClock,
@@ -35,6 +36,7 @@ import { buildCueLayer } from "./cueLayer";
 import { buildEndMarkerLayer } from "./endMarkerLayer";
 import { terminalApron } from "./ferries";
 import { buildFerryLayer } from "./ferryLayer";
+import { fireEmitters } from "./fires";
 import { createFocus } from "./focus";
 import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
@@ -227,6 +229,12 @@ interface GalaxyViewProps {
   playerFactionId: string;
   selectedId?: string | null;
   incursion?: Incursion;
+  /**
+   * The locations that burn or smoulder, from `unrestOf`. Read on a terrain
+   * map only, where fire and smoke stand over each one the player can see.
+   * They are particles, so they show when {@link emitters} do.
+   */
+  unrest?: ReadonlyMap<string, Unrest>;
   /**
    * Particle emitters drawn over a terrain map beside its planet's weather, in
    * the order given for those at one place. Neither is drawn with effects off,
@@ -685,6 +693,7 @@ export function GalaxyView({
   playerFactionId,
   selectedId,
   incursion,
+  unrest,
   emitters,
   attackableIds,
   onSelect,
@@ -729,6 +738,7 @@ export function GalaxyView({
   const ownersRef = useRef(owners);
   const selectedRef = useRef<string | null | undefined>(selectedId);
   const incursionRef = useRef(incursion);
+  const unrestRef = useRef(unrest);
   const emittersRef = useRef(emitters);
   const applyEmittersRef = useRef<(() => void) | null>(null);
   const attackableRef = useRef<Set<string> | undefined>(attackableIds);
@@ -1506,6 +1516,7 @@ export function GalaxyView({
     applyEmittersRef.current = () => {
       particles?.setEmitters([
         ...weather.emitters,
+        ...fireEmitters(galaxy.nodes, unrestRef.current, visibleRef.current),
         ...(emittersRef.current ?? []),
       ]);
     };
@@ -2804,11 +2815,15 @@ export function GalaxyView({
     renderRef.current?.();
   }, [selectedId, incursion]);
 
+  // The fog hides fire and smoke, so a change to it draws them again. The
+  // effect above has already put the new fog in `visibleRef`.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useEffect(() => {
+    unrestRef.current = unrest;
     emittersRef.current = emitters;
     applyEmittersRef.current?.();
     renderRef.current?.();
-  }, [emitters]);
+  }, [visibleIds, unrest, emitters]);
 
   useEffect(() => {
     focusRef.current = focusNodeId;

@@ -479,7 +479,8 @@ function GalaxyScreen({
     stateFor,
     saveFor: writeState,
   } = useConquestState();
-  const state = stateFor(galaxy);
+  // Read once for each change, because the map is drawn again from a new state.
+  const state = useMemo(() => stateFor(galaxy), [stateFor, galaxy]);
   // The operation's picture: one when the map opens without one, and another
   // each time the conquest or the map changes. Nothing is taken until the saved
   // conquest has loaded, or the first look would be at a conquest that is not
@@ -533,6 +534,7 @@ function GalaxyScreen({
     playerFactionId,
     owners,
     visibleIds,
+    unrest,
     themedGalaxy,
     terrain,
     modelSources,
@@ -672,6 +674,7 @@ function GalaxyScreen({
           playerFactionId={playerFactionId}
           selectedId={selectedId}
           incursion={primaryIncursion}
+          unrest={unrest}
           attackableIds={attackable}
           onSelect={(id) => {
             setSelectedId(id);
