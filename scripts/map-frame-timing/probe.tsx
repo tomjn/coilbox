@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import * as THREE from "three";
 import { GalaxyView } from "@/conquest/galaxy3d/GalaxyView";
 import { loadLocale } from "@/i18n";
+import { registeredCanvases } from "@/lib/renderStats";
 import {
   findSpots,
   POSES,
@@ -134,17 +135,20 @@ function recordTownShadowBytes(root: THREE.Scene) {
 
 // `n` renders of the whole scene queued back to back and one wait at the end,
 // so CPU and GPU overlap as they do in a running view. Best of `batches`.
-function still(n: number, batches: number) {
+// `draw` stands in for the scene's own render.
+function still(n: number, batches: number, draw?: () => void) {
   if (!renderer || !scene || !camera) throw new Error("not ready");
+  const [gl3, s, c] = [renderer, scene, camera];
+  const frame = draw ?? (() => origRender.call(gl3, s, c));
   const gl = renderer.getContext();
   const one = new Uint8Array(4);
   const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
-  for (let i = 0; i < 10; i++) origRender.call(renderer, scene, camera);
+  for (let i = 0; i < 10; i++) frame();
   sync();
   const all: number[] = [];
   for (let b = 0; b < batches; b++) {
     const t0 = performance.now();
-    for (let i = 0; i < n; i++) origRender.call(renderer, scene, camera);
+    for (let i = 0; i < n; i++) frame();
     sync();
     all.push((performance.now() - t0) / n);
   }
@@ -153,20 +157,32 @@ function still(n: number, batches: number) {
 
 // As `still`, with some of the scene shown and then hidden batch by batch, so
 // both see the same machine. Its cost is the difference.
-function paired(parts: THREE.Object3D[], n: number, batches: number) {
+// `other` is a third way to draw the shown scene, which takes its turn too.
+function paired(
+  parts: THREE.Object3D[],
+  n: number,
+  batches: number,
+  other?: () => void,
+) {
   const show = (on: boolean) => {
     for (const p of parts) p.visible = on;
   };
   const whole: number[] = [];
   const hidden: number[] = [];
+  const others: number[] = [];
   for (let b = 0; b < batches; b++) {
     show(true);
     whole.push(still(n, 1).best);
+    if (other) others.push(still(n, 1, other).best);
     show(false);
     hidden.push(still(n, 1).best);
   }
   show(true);
-  return { best: Math.min(...whole), hiddenBest: Math.min(...hidden) };
+  return {
+    best: Math.min(...whole),
+    hiddenBest: Math.min(...hidden),
+    otherBest: other && Math.min(...others),
+  };
 }
 
 function named(...names: string[]) {
@@ -191,16 +207,46 @@ function pairedTowns(n: number, batches: number) {
   };
 }
 
+// The frame that takes the picture of the still map, which is the first after
+// anything else has changed. Best of `tries`.
+function pictureFrame(tries: number) {
+  const [view] = registeredCanvases();
+  if (!view?.renderEffects) return undefined;
+  const gl = view.renderer.getContext();
+  const one = new Uint8Array(4);
+  const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < tries; i++) {
+    view.render();
+    sync();
+    const t0 = performance.now();
+    view.renderEffects();
+    sync();
+    best = Math.min(best, performance.now() - t0);
+  }
+  return r2(best);
+}
+
 function pairedEffects(n: number, batches: number) {
   const layers = named("map-particles", "map-cloud-shadows");
   if (layers.length === 0) throw new Error("no effects to hide");
   // The view hides the particles that have faded away at this distance. They
   // cost a player nothing, so they stay hidden here.
   const drawn = layers.filter((o) => o.visible);
-  const { best, hiddenBest } = paired(drawn, n, batches);
+  // Absent from the commits before the still map was reused (issue #5961).
+  const [view] = registeredCanvases();
+  const { best, hiddenBest, otherBest } = paired(
+    drawn,
+    n,
+    batches,
+    drawn.length > 0 ? view?.renderEffects : undefined,
+  );
   return {
     best,
     hiddenBest,
+    // A frame in which only the effects moved, as the view draws it.
+    onlyEffectsMs: otherBest,
+    pictureMs: drawn.length > 0 ? pictureFrame(batches) : undefined,
     effectMs: r2(best - hiddenBest),
     drawn: drawn.map((o) => o.name),
   };

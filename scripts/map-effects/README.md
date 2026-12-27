@@ -47,3 +47,15 @@ You need `agent-browser` on `PATH`.
 | `--out` | Another folder for the PNGs. |
 
 The page sets `window.__mapReady` once the map has finished building and the particles have run for 3 seconds, and `shoot.mjs` waits for that.
+
+## Check the saved picture
+
+While only effects move, the view draws them over a saved picture of the rest of the map (`src/conquest/galaxy3d/stillMap.ts`). `compare.mjs` checks that a player cannot tell. At each pose it draws one moment in full and from the picture, and prints the largest difference in any channel out of 255 and how many pixels differ by more than 0, 1, 2, 8 and 32. `held` is the result to read. `fullAgain` compares two full draws and should be 0.
+
+```sh
+node scripts/map-effects/compare.mjs --planet volcanic --port 1479 --query "burning=5"
+```
+
+It takes the options of `shoot.mjs` apart from `--poses`, and saves both draws and their difference, eight times brighter, as PNGs.
+
+Expect most differences to be 1 from rounding. A few pixels differ by more where an effect passes right behind the outline of something solid, because the picture has one depth for each pixel.

@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import * as THREE from "three";
 import { GalaxyView } from "@/conquest/galaxy3d/GalaxyView";
 import { loadLocale } from "@/i18n";
+import { registeredCanvases } from "@/lib/renderStats";
 import {
   findSpots,
   POSES,
@@ -87,8 +88,72 @@ async function open(focus: (nodeId: string) => void) {
   };
 }
 
-// shoot.mjs waits for one of these.
-const page = window as unknown as { __mapReady?: string; __mapError?: string };
+/**
+ * Draws one moment twice, in full and from the saved picture of the still map,
+ * and says how the two differ. See compare.mjs. All in one task, so no effect
+ * moves between the draws.
+ */
+function compare(name: PoseName) {
+  const [view] = registeredCanvases();
+  if (!view?.renderEffects) throw new Error("the view saves no picture");
+  const gl = view.renderer.getContext();
+  const { width, height } = view.renderer.domElement;
+  const read = (draw: () => void) => {
+    draw();
+    const rgba = new Uint8Array(width * height * 4);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    return rgba;
+  };
+  pose(name);
+  const full = read(view.render);
+  const again = read(view.render);
+  const first = read(view.renderEffects);
+  const held = read(view.renderEffects);
+  const shown = new Uint8ClampedArray(full.length);
+  const against = (other: Uint8Array, keep = false) => {
+    const over = { 0: 0, 1: 0, 2: 0, 8: 0, 32: 0 };
+    let largest = 0;
+    for (let i = 0; i < full.length; i += 4) {
+      let off = 0;
+      for (let k = 0; k < 4; k++)
+        off = Math.max(off, Math.abs(full[i + k] - other[i + k]));
+      largest = Math.max(largest, off);
+      for (const step of [0, 1, 2, 8, 32] as const)
+        if (off > step) over[step]++;
+      if (keep) shown.set([off * 8, off * 8, off * 8, 255], i);
+    }
+    return { largest, over };
+  };
+  /** The rows come back from the bottom up. */
+  const png = (rgba: Uint8Array | Uint8ClampedArray) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const image = new ImageData(width, height);
+    for (let y = 0; y < height; y++)
+      image.data.set(
+        rgba.subarray((height - 1 - y) * width * 4, (height - y) * width * 4),
+        y * width * 4,
+      );
+    canvas.getContext("2d")?.putImageData(image, 0, 0);
+    return canvas.toDataURL("image/png").split(",")[1];
+  };
+  return {
+    pixels: width * height,
+    fullAgain: against(again),
+    first: against(first),
+    held: against(held, true),
+    pictures: { full: png(full), held: png(held), difference: png(shown) },
+  };
+}
+
+// shoot.mjs waits for one of these, and compare.mjs then calls the last.
+const page = window as unknown as {
+  __mapReady?: string;
+  __mapError?: string;
+  __compare: typeof compare;
+};
+page.__compare = compare;
 
 function View() {
   const [focusNodeId, setFocusNodeId] = useState<string | null>(null);

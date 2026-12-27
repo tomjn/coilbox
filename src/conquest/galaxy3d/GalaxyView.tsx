@@ -1598,8 +1598,8 @@ export function GalaxyView({
       "position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;";
     container.appendChild(labelRenderer.domElement);
 
-    // What is under the effects, drawn once while only they move. The haze and
-    // anything else that moves by itself goes on this list.
+    // What is under the effects is drawn once while only they move. Anything
+    // else drawn on the land that moves by itself belongs on this list.
     const moving = [cloudShadows?.object, particles?.object].filter(
       (object) => object !== undefined,
     );
