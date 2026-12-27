@@ -10695,7 +10695,7 @@ msgstr "Een wachtrij hoort bij de basis en niet bij de opstelling, dus die wordt
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
 msgid "A rapid repository lists games and their versions. The Rapid repositories page in Library browses and downloads from the ones here, and game updates are looked up in them."
-msgstr "Een rapid-repository bevat spellen en hun versies. De pagina Rapid-repository’s in Bibliotheek doorzoekt en downloadt uit de repository’s die hier staan, en updates van spellen worden erin opgezocht."
+msgstr "Een Rapid-repository bevat spellen en hun versies. De pagina Rapid-repository’s in Bibliotheek doorzoekt en downloadt uit de repository’s die hier staan, en updates van spellen worden erin opgezocht."
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
 #, fuzzy
@@ -11426,7 +11426,7 @@ msgstr "Over verhoudingen"
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About rapid repositories"
-msgstr "Over rapid-repository’s"
+msgstr "Over Rapid-repository’s"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -39560,7 +39560,7 @@ msgstr "Geen Rapid-repository’s ingesteld. Voeg er een toe in <0>instellingen 
 #: src/downloads/pages/SettingsSection.tsx
 #, fuzzy
 msgid "No rapid repositories."
-msgstr "Geen rapid-repository’s."
+msgstr "Geen Rapid-repository’s."
 
 #: src/content/pages/components/MatchStatsTable.tsx
 #, fuzzy
@@ -68196,7 +68196,7 @@ msgstr "Het eenheidsscript schrijven"
 #: src/mapconv/pages/components/BoxToolPanel.tsx
 #, fuzzy
 msgid "Write the Zero-K start box file"
-msgstr "Het Zero-K-bestand met startgebieden schrijven"
+msgstr "Zero-K-startgebieden schrijven"
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
