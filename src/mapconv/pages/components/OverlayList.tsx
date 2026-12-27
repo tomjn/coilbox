@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import type { PointOverlay } from "../../mapDoc";
 import { addOverlay, newOverlayColour } from "../../overlayEdits";
 import { overlayTakenIn } from "../../overlayFiles";
-import { freeKeys } from "../../overlayRecords";
+import { fileAskedAbout } from "../../overlayPlan";
 import type { MapToolPanelProps } from "./mapTools";
 import { OverlayKeyField } from "./OverlayKeyField";
 import { usePointTool } from "./pointToolContext";
@@ -20,8 +20,7 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
     setAdding,
     carryOver,
     files,
-    records,
-    noteFile,
+    projectId,
   } = usePointTool();
   const overlays = doc.overlays ?? [];
   const add = (overlay: PointOverlay) => {
@@ -54,22 +53,21 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
       {adding ? (
         <OverlayKeyField
           others={overlays.map((one) => one.key)}
-          free={freeKeys(files ?? [], records)}
+          asks={(key) => fileAskedAbout(doc, files ?? [], projectId, key)}
           onTake={(key, replaced) => {
-            if (replaced?.own) noteFile(replaced);
+            const over = replaced?.digest ?? undefined;
             add({
+              id: crypto.randomUUID(),
               key,
               color: newOverlayColour(overlays),
               kinds: [],
               points: [],
+              ...(over !== undefined && { over }),
             });
           }}
           onUse={(key, file) => {
             if (!file.overlay) return;
-            const color = newOverlayColour(overlays);
-            const taken = overlayTakenIn(key, file.overlay, color);
-            noteFile(file, taken.fileId);
-            add(taken);
+            add(overlayTakenIn(key, file, newOverlayColour(overlays)));
           }}
         />
       ) : (

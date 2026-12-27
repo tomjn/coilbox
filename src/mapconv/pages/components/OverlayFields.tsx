@@ -10,10 +10,11 @@ import {
   changeOverlay,
   keyProblem,
   renameOverlay,
+  replaceFile,
   takeOverlay,
 } from "../../overlayEdits";
-import { overlayTakenIn } from "../../overlayFiles";
-import { fileInWay, freeKeys } from "../../overlayRecords";
+import { isWaiting, overlayTakenIn, whyLeft } from "../../overlayFiles";
+import { fileAskedAbout, planOverlays } from "../../overlayPlan";
 import { useCommitDraft } from "./CommitField";
 import type { MapToolPanelProps } from "./mapTools";
 import { OverlayKeyField } from "./OverlayKeyField";
@@ -109,17 +110,13 @@ export function OverlayFields({
   const { t } = useLingui();
   const {
     files,
-    records,
+    projectId,
     nextValue,
     setNextValue,
     carryOver,
     selectOverlay,
     folder,
     outDir,
-    replaceFile,
-    noteFile,
-    writeBusy,
-    writeError,
   } = usePointTool();
   const descriptionId = useId();
   const set = (next: Parameters<typeof changeOverlay>[2]) =>
@@ -128,13 +125,16 @@ export function OverlayFields({
     value: overlay.description ?? "",
     onCommit: (text) => set({ description: text }),
   });
-  const inWay = files && fileInWay(overlay, files, records);
+  const found = files ?? [];
+  const inWay = planOverlays(doc, found, projectId).inWay.get(index);
+  const why = inWay && whyLeft(inWay, found);
+  const agreeTo = why === "stuck" ? undefined : inWay?.digest;
+  const waiting = inWay && isWaiting(overlay, inWay);
   const file = inWay ? `${inWay.key}.lua` : "";
   const use = (key: string, used: OverlayFile) => {
     if (!used.overlay) return;
-    const read = overlayTakenIn(key, used.overlay, overlay.color);
     carryOver(overlay.key, key);
-    noteFile(used, read.fileId);
+    const read = overlayTakenIn(key, used, overlay.color);
     change(takeOverlay(doc, index, read));
     selectOverlay(index);
   };
@@ -146,16 +146,12 @@ export function OverlayFields({
           others={(doc.overlays ?? [])
             .filter((_, i) => i !== index)
             .map((one) => one.key)}
-          free={freeKeys(files ?? [], records, overlay.fileId)}
+          asks={(key) => fileAskedAbout(doc, found, projectId, key, index)}
           points={overlay.points.length}
           onTake={(key, replaced) => {
             carryOver(overlay.key, key);
-            if (replaced?.own) noteFile(replaced);
-            change(renameOverlay(doc, index, key));
-            // With no point there is nothing to write yet, and the yes is not
-            // kept: the button below asks again.
-            if (replaced && !replaced.own && overlay.points.length > 0)
-              void replaceFile({ ...overlay, key }, replaced);
+            const over = replaced?.digest ?? undefined;
+            change(renameOverlay(doc, index, key, over));
           }}
           onUse={use}
         />
@@ -200,32 +196,45 @@ export function OverlayFields({
           onEmpty={() => setNextValue(undefined)}
         />
       </div>
-      {inWay && (
+      {waiting && (
+        <p className="break-words text-xs text-muted-foreground">
+          <Trans>{file} is replaced once this overlay has a point.</Trans>
+        </p>
+      )}
+      {inWay && !waiting && (
         <div className="space-y-1.5">
           <p className="break-words text-xs text-destructive">
-            {inWay.own ? (
+            {why === "stuck" ? (
+              <Trans>
+                {file} in this map cannot be replaced from here. Move or delete
+                it.
+              </Trans>
+            ) : why === "notOurs" ? (
               <Trans>
                 {file} in this map is not from this project. Changes made here
                 do not reach the game while that file is there.
               </Trans>
             ) : (
               <Trans>
-                {file} in this map was not written by coilbox. Changes made here
-                do not reach the game while that file is there.
+                {file} in this map was written or changed outside coilbox.
+                Changes made here do not reach the game while that file is
+                there.
               </Trans>
             )}
           </p>
-          {inWay.own && inWay.overlay && !keyProblem(overlay.key, []) && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 px-2"
-              onClick={() => use(overlay.key, inWay)}
-            >
-              <Trans>Use its points</Trans>
-            </Button>
-          )}
-          {!keyProblem(overlay.key, []) && (
+          {why === "notOurs" &&
+            inWay.overlay &&
+            !keyProblem(overlay.key, []) && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 px-2"
+                onClick={() => use(overlay.key, inWay)}
+              >
+                <Trans>Use its points</Trans>
+              </Button>
+            )}
+          {agreeTo && !keyProblem(overlay.key, []) && (
             <ConfirmPopover
               // A question about one file is not an answer about another.
               key={`${folder}|${outDir}|${file}`}
@@ -233,23 +242,20 @@ export function OverlayFields({
                 size: "sm",
                 variant: "outline",
                 className: "h-7 px-2",
-                disabled: writeBusy || overlay.points.length === 0,
+                disabled: overlay.points.length === 0,
               }}
               heading={t`Replace ${file}?`}
               description={
-                inWay.own
-                  ? t`The points in the file will be lost.`
-                  : t`Any other fields and any Lua in the file will be lost.`
+                inWay.stamp
+                  ? t`The points in the file will be lost when the overlays are next written.`
+                  : t`Its points and any other Lua in the file will be lost when the overlays are next written.`
               }
               confirmLabel={t`Replace`}
               busyLabel={t`Replacing…`}
-              onConfirm={() => replaceFile(overlay, inWay)}
+              onConfirm={() => change(replaceFile(doc, index, agreeTo))}
             >
               <Trans>Replace the file</Trans>
             </ConfirmPopover>
-          )}
-          {writeError && (
-            <p className="break-words text-xs text-destructive">{writeError}</p>
           )}
         </div>
       )}

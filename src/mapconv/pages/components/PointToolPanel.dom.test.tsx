@@ -19,8 +19,8 @@ import {
   type PointKind,
   type PointOverlay,
 } from "../../mapDoc";
+import { overlayFile } from "../../overlayDisk.testhelper";
 import { LONGEST_KEY } from "../../overlayEdits";
-import { type FileRecord, holds } from "../../overlayRecords";
 import { MirrorProvider } from "../../useMirror";
 import { PointToolPanel } from "./PointToolPanel";
 import { type PointToolContext, PointToolProvider } from "./pointToolContext";
@@ -33,17 +33,13 @@ const overlay = (over: Partial<PointOverlay> = {}): PointOverlay => ({
   ...over,
 });
 
-const file = (key: string, own = false): OverlayFile => ({
-  key,
-  own,
-  overlay: null,
-  error: null,
-});
-
-const record = (key: string): FileRecord => ({
-  ...{ project: "", outDir: "", key },
-  holds: holds(file(key, true)),
-});
+/** A file of this project's overlay with that key, of another project, or of nobody's. */
+const file = (key: string, project: string | null = null): OverlayFile =>
+  overlayFile(
+    key,
+    { points: [{ x: 5, z: 6 }] },
+    project ? { project, overlay: key } : null,
+  );
 
 let doc: MapDoc;
 const changes = vi.fn();
@@ -80,11 +76,7 @@ function Panel({
     files: [],
     filesError: null,
     outDir: "",
-    records: [],
-    replaceFile: async () => {},
-    noteFile: () => {},
-    writeBusy: false,
-    writeError: null,
+    projectId: "p",
     ...state,
   };
   return (
@@ -160,7 +152,11 @@ describe("the key field", () => {
   });
 
   it("takes back a key whose file coilbox wrote for this project", () => {
-    show([overlay()], { files: [file("tar", true)], records: [record("tar")] });
+    show(
+      [overlay()],
+      { files: [file("tar", "p")] },
+      { deletedOverlays: ["tar"] },
+    );
     type("Key", "tar");
     enter("Key");
     expect(keys()).toEqual(["tar"]);
@@ -194,7 +190,10 @@ describe("a new overlay", () => {
     expect(changes).not.toHaveBeenCalled();
     enter("Key");
     expect(doc.overlays).toEqual([
-      { key: "oil", color: "#38bdf8", kinds: [], points: [] },
+      {
+        ...{ id: expect.any(String), key: "oil", color: "#38bdf8" },
+        ...{ kinds: [], points: [] },
+      },
     ]);
   });
 });
@@ -253,40 +252,72 @@ describe("the selected overlay", () => {
     show([overlay()], { files: [file("oil")] });
     expect(
       screen.getByText(
-        "oil.lua in this map was not written by coilbox. Changes made here do not reach the game while that file is there.",
+        "oil.lua in this map was written or changed outside coilbox. Changes made here do not reach the game while that file is there.",
       ),
     ).toBeTruthy();
   });
 
   it("says nothing of coilbox's own file", () => {
-    show([overlay()], { files: [file("oil", true)], records: [record("oil")] });
+    show([overlay()], { files: [file("oil", "p")] });
     expect(screen.queryByText(/do not reach the game/)).toBeNull();
   });
 
   it("offers the points of a file that is not this project's, or to replace it", async () => {
-    const points = [{ x: 5, z: 6 }];
-    const theirs = { ...file("oil", true), overlay: { points } };
-    const noteFile = vi.fn();
-    const replaceFile = vi.fn(async () => {});
-    show([overlay()], { files: [theirs], noteFile, replaceFile });
-    expect(
-      screen.getByText(
-        "oil.lua in this map is not from this project. Changes made here do not reach the game while that file is there.",
-      ),
-    ).toBeTruthy();
+    const theirs = file("oil", "q");
+    show([overlay()], { files: [theirs] });
+    const text =
+      "oil.lua in this map is not from this project. Changes made here do not reach the game while that file is there.";
+    expect(screen.getByText(text)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Replace the file" }));
     expect(
-      screen.getByText("The points in the file will be lost."),
+      screen.getByText(
+        "The points in the file will be lost when the overlays are next written.",
+      ),
     ).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Replace" }));
     });
-    expect(replaceFile).toHaveBeenCalledWith(overlay(), theirs);
+    expect(doc.overlays).toEqual([overlay({ over: theirs.digest ?? "" })]);
+    expect(screen.queryByText(text)).toBeNull();
+
+    cleanup();
+    show([overlay()], { files: [theirs] });
     fireEvent.click(screen.getByRole("button", { name: "Use its points" }));
     expect(doc.overlays).toMatchObject([
-      { key: "oil", points: [{ x: 5, z: 6, rot: 0 }] },
+      { key: "oil", from: theirs.digest, points: [{ x: 5, z: 6, rot: 0 }] },
     ]);
-    expect(noteFile).toHaveBeenCalledWith(theirs, doc.overlays?.[0].fileId);
+    expect(screen.queryByText(text)).toBeNull();
+  });
+
+  it("says that an agreed file waits for a point", () => {
+    const theirs = file("oil", "q");
+    show([overlay({ points: [], over: theirs.digest ?? "" })], {
+      files: [theirs],
+    });
+    expect(
+      screen.getByText("oil.lua is replaced once this overlay has a point."),
+    ).toBeTruthy();
+    expect(screen.queryByText(/do not reach the game/)).toBeNull();
+  });
+
+  it("only names a file that cannot be replaced from here", async () => {
+    const files = [file("oil", "p"), file("Oil", "q")];
+    show([overlay(), overlay({ key: "gas" })], { files });
+    expect(
+      screen.getByText(
+        "oil.lua in this map cannot be replaced from here. Move or delete it.",
+      ),
+    ).toBeTruthy();
+    const replace = { name: "Replace the file" };
+    expect(screen.queryByRole("button", replace)).toBeNull();
+
+    cleanup();
+    show([overlay({ key: "gas" })], { files });
+    type("Key", "oil");
+    enter("Key");
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", replace).disabled,
+    ).toBe(true);
   });
 
   it("lists the value of a point, under its name, only when there is one", () => {

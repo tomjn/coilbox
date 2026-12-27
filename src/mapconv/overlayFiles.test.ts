@@ -1,66 +1,50 @@
 import { describe, expect, it } from "vitest";
 
-import type { OverlayFile, OverlayFileContents } from "./bindings";
+import type { OverlayFileContents } from "./bindings";
 import { emptyMapDoc, parseMapDoc, serializeMapDoc } from "./mapDoc";
+import { overlayFile } from "./overlayDisk.testhelper";
+import { GOOD_ID } from "./overlayEdits";
 import {
-  fileTaking,
   overlayFromFile,
   overlaysToWrite,
-  unusedFiles,
+  overlayTakenIn,
+  whyLeft,
 } from "./overlayFiles";
 
 it("writes no feature for a kind with only a picture", () => {
-  const [written] = overlaysToWrite([
-    {
-      key: "oil",
-      color: "#000000",
-      kinds: [{ id: "a", picture: "stain" }],
-      points: [{ x: 1, z: 2, rot: 0, kind: "a" }],
-    },
-  ]);
+  const overlay = {
+    key: "oil",
+    color: "#000000",
+    kinds: [{ id: "a", picture: "stain" }],
+    points: [{ x: 1, z: 2, rot: 0, kind: "a" }],
+  };
+  const [written] = overlaysToWrite([{ overlay, replaces: "f" }]);
+  expect(written).toMatchObject({ id: "oil", key: "oil", replaces: "f" });
   expect(JSON.parse(JSON.stringify(written.points))).toEqual([
     { x: 1, z: 2, rot: 0 },
   ]);
 });
 
-const file = (key: string, own: boolean, error: string | null = null) =>
-  ({ key, own, overlay: null, error }) satisfies OverlayFile;
+describe("a file that is left", () => {
+  const theirs = overlayFile("oil", null, { project: "q", overlay: "a" });
+  const authors = overlayFile("Oil", null);
 
-describe("fileTaking", () => {
-  it("takes no key that has no file", () => {
-    expect(fileTaking("oil", [file("gas", false)], [])).toBeUndefined();
+  it("says why", () => {
+    expect(whyLeft(theirs, [theirs])).toBe("notOurs");
+    expect(whyLeft(authors, [authors])).toBe("author");
+    expect(whyLeft(theirs, [theirs, authors])).toBe("stuck");
+    const link = { ...authors, digest: null };
+    expect(whyLeft(link, [link])).toBe("stuck");
   });
 
-  it("takes the key of an author's file, removed or not", () => {
-    const oil = file("oil", false);
-    expect(fileTaking("oil", [oil], [])).toBe(oil);
-    expect(fileTaking("oil", [oil], ["oil"])).toBe(oil);
-  });
-
-  it("takes the key of coilbox's file unless this project removed it", () => {
-    const oil = file("oil", true);
-    expect(fileTaking("oil", [oil], [])).toBe(oil);
-    expect(fileTaking("oil", [oil], ["oil"])).toBeUndefined();
-  });
-
-  it("takes a key in another case, and a file that did not run", () => {
-    const oil = file("Oil", false, "bad");
-    expect(fileTaking("oil", [oil], [])).toBe(oil);
-    expect(fileTaking("oil", [file("Oil", true)], ["OIL"])).toBeUndefined();
-  });
-});
-
-describe("unusedFiles", () => {
-  const overlay = overlayFromFile("oil", { points: [] }, "#000000");
-
-  it("leaves out the file of an overlay, in any case", () => {
-    const files = [file("Oil", false), file("oil", true), file("gas", true)];
-    expect(unusedFiles(files, [overlay], [])).toEqual([files[2]]);
-  });
-
-  it("leaves out coilbox's file for a removed key, and no author's", () => {
-    const files = [file("gas", true), file("tar", false)];
-    expect(unusedFiles(files, [], ["gas", "tar"])).toEqual([files[1]]);
+  it("gives its digest with its points only when coilbox wrote it", () => {
+    const [one, other] = [theirs, authors].map((file) =>
+      overlayTakenIn("oil", file, "#000000"),
+    );
+    expect(one).toMatchObject({ key: "oil", from: theirs.digest });
+    expect(other).not.toHaveProperty("from");
+    expect(one.id).toMatch(GOOD_ID);
+    expect(one.id).not.toBe(other.id);
   });
 });
 

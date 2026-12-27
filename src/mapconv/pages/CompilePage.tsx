@@ -112,7 +112,6 @@ import {
   mcWriteSkybox,
   mcWriteSplats,
   mcWriteStartBoxes,
-  type OverlayFile,
   type SeaFloor,
 } from "../bindings";
 import {
@@ -174,7 +173,6 @@ import {
   marksOf,
   metalImageOutput,
   type PlacedTile,
-  type PointOverlay,
   placedMarks,
   type TileLook,
 } from "../mapDoc";
@@ -206,20 +204,14 @@ import { mirrorDoc, mirrorStartRows, rowPoint } from "../mirrorPlaced";
 import { useNoFog } from "../noFog";
 import { outputFolderProblems } from "../outputFolder";
 import {
+  isWaiting,
   type LeftOverlay,
   overlaysToWrite,
+  removedText,
   skippedText,
+  whyLeft,
 } from "../overlayFiles";
-import {
-  afterWrite,
-  type FileRecord,
-  holds,
-  planWrite,
-  recordsOf,
-  useOverlayRecords,
-  type WritePlan,
-  withNote,
-} from "../overlayRecords";
+import { planOverlays, withoutUsedAnswers } from "../overlayPlan";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
@@ -666,10 +658,10 @@ export default function CompilePage() {
   const [writingOverlays, setWritingOverlays] = useState(false);
   const [overlayFiles, setOverlayFiles] = useState<{
     written: string[];
+    removed: string[];
     skipped: LeftOverlay[];
   } | null>(null);
   const [overlaysError, setOverlaysError] = useState<string | null>(null);
-  const [overlayRecords, changeOverlayRecords] = useOverlayRecords();
   const [packaging, setPackaging] = useState(false);
   const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
     "mapconv.packageFormat",
@@ -1125,6 +1117,9 @@ export default function CompilePage() {
       filesChanged();
       return null;
     }
+    // Saved now, so that the overlays are still written if the author leaves the page
+    // during a first compile. If this fails, the write says so.
+    if (hasOverlays) void mapDoc.keepProjectId().catch(() => {});
     const runId = crypto.randomUUID();
     runIdRef.current = runId;
     const onLog = new Channel<LogLine>();
@@ -1329,23 +1324,11 @@ export default function CompilePage() {
     );
   }
 
-  /** An overlay has been given the key of a file that is there. The overlay with
-   *  `fileId` has its points, or without, the author agreed to have it replaced. */
-  function noteOverlayFile(file: OverlayFile, fileId?: string) {
-    const place = { project: docFolder, outDir };
-    changeOverlayRecords((records) => withNote(records, place, file, fileId));
-  }
-
-  /** Reads the overlay files in `dir`, writes what `plan` makes of them, and records
-   *  what is there then. */
-  function putOverlays(
-    dir: string,
-    plan: (
-      files: OverlayFile[],
-      records: FileRecord[],
-    ) => Partial<WritePlan> & Pick<WritePlan, "overlays">,
-  ) {
-    const place = { project: docFolder, outDir: dir };
+  /** Writes the point overlays, and takes away the files of those that were renamed or
+   *  deleted. `overlayPlan.ts` has the rules. */
+  function writeOverlays(dir: string) {
+    const { doc, projectId, keepProjectId, amend } = mapDoc;
+    const overlays = doc.overlays ?? [];
     return writeKeptFile(
       {
         setWriting: setWritingOverlays,
@@ -1353,58 +1336,38 @@ export default function CompilePage() {
         setError: setOverlaysError,
       },
       async () => {
+        // Asked for before the plan: the document here can be older than the id.
+        const id = overlays.length > 0 ? await keepProjectId() : projectId;
         const { files: before } = await mcReadOverlays({ outDir: dir });
-        const {
-          overlays,
-          removed = [],
-          takeOver = [],
-          left = [],
-        } = plan(before, recordsOf(overlayRecords.current, place));
-        const record = async (written: string[]) => {
-          const { files } = await mcReadOverlays({ outDir: dir });
-          changeOverlayRecords((records) =>
-            afterWrite(records, place, overlays, before, files, written),
-          );
-          pointTool.setFiles(dir, files);
+        const plan = planOverlays(doc, before, id);
+        /** What is there now is shown, and an answer that was used up is dropped. */
+        const readAgain = async () => {
+          const { files: after } = await mcReadOverlays({ outDir: dir });
+          pointTool.setFiles(dir, after);
+          amend((now) => withoutUsedAnswers(now, before, after));
         };
+        let done: Awaited<ReturnType<typeof mcWriteOverlays>>;
         try {
-          const done = await mcWriteOverlays({
+          done = await mcWriteOverlays({
             outDir: dir,
-            overlays: overlaysToWrite(overlays),
-            removed,
-            takeOver,
+            project: id ?? "",
+            overlays: overlaysToWrite(plan.write),
+            removed: plan.remove,
           });
-          await record(done.written);
-          return { ...done, skipped: [...left, ...done.skipped] };
         } catch (e) {
           // A write that failed can have written some of them.
-          await record([]).catch(() => {});
+          await readAgain().catch(() => {});
           throw e;
         }
+        await readAgain();
+        const left = [...plan.inWay].flatMap(([index, file]): LeftOverlay[] =>
+          isWaiting(overlays[index], file)
+            ? []
+            : [{ key: overlays[index].key, why: whyLeft(file, before) }],
+        );
+        return { ...done, skipped: [...left, ...done.skipped] };
       },
     );
-  }
-
-  /** Writes the point overlays, and takes away the files of those that are gone.
-   *  `overlayRecords.ts` has the rules. */
-  function writeOverlays(dir: string) {
-    const { doc } = mapDoc;
-    return putOverlays(dir, (files, records) => planWrite(doc, files, records));
-  }
-
-  /** Replaces `file`, which has this overlay's key, and writes no other. The yes was
-   *  for the file as it was shown, so one that has changed since is left. */
-  async function replaceOverlayFile(overlay: PointOverlay, file: OverlayFile) {
-    await putOverlays(outDir, (files) => {
-      const now = files.find((one) => one.key === file.key);
-      if (now && holds(now) !== holds(file)) {
-        const name = `${file.key}.lua`;
-        throw new Error(
-          t`${name} has changed since you were asked, so it was not replaced.`,
-        );
-      }
-      return { overlays: [overlay], takeOver: [overlay.key] };
-    });
   }
 
   /** The kept files, in the order they are written. `asked` is what the project
@@ -1437,7 +1400,7 @@ export default function CompilePage() {
           hasOverlays ||
           (mapDoc.ready &&
             docFolder !== "" &&
-            overlayRecords.current.some((one) => one.project === docFolder)),
+            (mapDoc.doc.deletedOverlays?.length ?? 0) > 0),
         write: writeOverlays,
       },
     ];
@@ -3349,11 +3312,6 @@ export default function CompilePage() {
     focusOn: (point) => focusOn(point),
     onNeedKey: settings.openForTool,
   });
-  const allRecords = overlayRecords.current;
-  const recordsHere = useMemo(
-    () => recordsOf(allRecords, { project: docFolder, outDir }),
-    [allRecords, docFolder, outDir],
-  );
   const lastLook = lookSettings(mapDoc.doc.tileLook?.settings);
   // Whose sea floor it is says what to take out where nothing was kept.
   const { tileLook } = mapDoc.doc;
@@ -3726,7 +3684,7 @@ export default function CompilePage() {
     crossed,
     paint: seaPaint(look),
     overlayFiles: mapDoc.ready ? pointTool.files : null,
-    overlayRecords: recordsHere,
+    projectId: mapDoc.projectId,
     featureNames,
     outDir,
     outSuffix: outSuffix.trim(),
@@ -3846,6 +3804,7 @@ export default function CompilePage() {
     />
   );
 
+  const removedOverlays = removedText(overlayFiles?.removed ?? []);
   const overlaysFailure =
     overlaysError ?? skippedText(overlayFiles?.skipped ?? []);
   // Why a file of coilbox's own in the map's folder was not written or taken away.
@@ -4226,11 +4185,7 @@ export default function CompilePage() {
                           gameName: features.gameName,
                           folder: docFolder,
                           outDir,
-                          records: recordsHere,
-                          replaceFile: replaceOverlayFile,
-                          noteFile: noteOverlayFile,
-                          writeBusy: running || writingOverlays || packaging,
-                          writeError: overlaysError,
+                          projectId: mapDoc.projectId,
                         }}
                       >
                         <BoxToolProvider value={boxTool}>
@@ -4915,6 +4870,11 @@ export default function CompilePage() {
                       {overlayFiles && overlayFiles.written.length > 0 && (
                         <p className="mt-2 text-sm">
                           <Trans>Wrote the point overlays</Trans>
+                        </p>
+                      )}
+                      {removedOverlays && (
+                        <p className="mt-2 break-words text-sm">
+                          {removedOverlays}
                         </p>
                       )}
                       <DrawerError

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
 import type { OverlayFile } from "../../bindings";
 import { keyProblem } from "../../overlayEdits";
-import { fileTaking } from "../../overlayFiles";
+import { canReplace } from "../../overlayPlan";
 import { OverlayFileQuestion } from "./OverlayFileQuestion";
 import { usePointTool } from "./pointToolContext";
 import { useKeyProblemText } from "./useKeyProblemText";
@@ -19,7 +19,7 @@ import { useKeyProblemText } from "./useKeyProblemText";
 export function OverlayKeyField({
   current,
   others,
-  free,
+  asks,
   points = 0,
   onTake,
   onUse,
@@ -27,24 +27,17 @@ export function OverlayKeyField({
   current?: string;
   /** The keys of the other overlays. */
   others: string[];
-  /** The keys whose files are this project's to replace. */
-  free: string[];
+  /** The file that is in the way of the overlay with this key. */
+  asks: (key: string) => OverlayFile | undefined;
   /** How many points the overlay has. */
   points?: number;
-  /** With `replaced`, the author chose to replace that file. */
+  /** With `replaced`, the author agreed to have that file replaced. */
   onTake: (key: string, replaced?: OverlayFile) => void;
   /** The author chose the points of this file, under the key typed. */
   onUse: (key: string, file: OverlayFile) => void;
 }) {
-  const {
-    files,
-    filesError,
-    askedForKey,
-    setAdding,
-    folder,
-    outDir,
-    writeBusy,
-  } = usePointTool();
+  const { files, filesError, askedForKey, setAdding, folder, outDir } =
+    usePointTool();
   // With the folders it was asked about, so that a yes is for no other.
   const [asked, setAsked] = useState<string | null>(null);
   const place = `${folder}|${outDir}`;
@@ -61,9 +54,9 @@ export function OverlayKeyField({
 
   const changed = draft !== (current ?? "");
   const form = keyProblem(draft, others);
-  const taken = files && fileTaking(draft, files, free);
+  const taken = files && !form && asks(draft);
   const canTake = changed && !form && !!files;
-  const asking = taken && !form && asked === place ? taken : null;
+  const asking = taken && asked === place ? taken : null;
   // An empty field of a new overlay has nothing to be told yet.
   const why =
     !changed || !form || (isNew && draft === "") ? null : problemText(form);
@@ -115,7 +108,7 @@ export function OverlayKeyField({
         <OverlayFileQuestion
           file={asking}
           points={points}
-          busy={writeBusy}
+          fixed={!canReplace(asking, files ?? [])}
           onCancel={() => {
             setAsked(null);
             if (!isNew) setDraft(current);

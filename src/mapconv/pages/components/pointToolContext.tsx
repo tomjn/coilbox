@@ -11,8 +11,6 @@ import { createContext, useContext } from "react";
 import type { FeatureModelSource } from "@/lib/mapFeatures/featurePictures";
 import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import type { OverlayFile } from "../../bindings";
-import type { PointOverlay } from "../../mapDoc";
-import type { FileRecord } from "../../overlayRecords";
 
 export interface PointToolState {
   /** The index of the selected overlay. Null only when there is none. */
@@ -53,18 +51,8 @@ export interface PointToolContext extends PointToolState {
   folder: string;
   /** The folder the map compiles into, which `files` were read from. */
   outDir: string;
-  /** What is known of the files there. */
-  records: FileRecord[];
-  /** Write this overlay over `file`, which has its key. Only for a yes that was
-   *  just given to that file as it is here. */
-  replaceFile: (overlay: PointOverlay, file: OverlayFile) => Promise<void>;
-  /** Call when an overlay takes the key of `file`. With `fileId`, that overlay took
-   *  its points in. Without, the author agreed to have it replaced at a later write. */
-  noteFile: (file: OverlayFile, fileId?: string) => void;
-  /** Whether nothing may be written into the folder now. */
-  writeBusy: boolean;
-  /** Why the last write of the overlays failed. */
-  writeError: string | null;
+  /** What the files there call this project, if it has written any. */
+  projectId: string | undefined;
 }
 
 const NONE: PointToolContext = {
@@ -74,11 +62,7 @@ const NONE: PointToolContext = {
   gameName: "",
   folder: "",
   outDir: "",
-  records: [],
-  replaceFile: async () => {},
-  noteFile: () => {},
-  writeBusy: false,
-  writeError: null,
+  projectId: undefined,
   overlay: null,
   selectOverlay: () => {},
   point: null,

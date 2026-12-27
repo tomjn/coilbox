@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Inspection, SeaPaint } from "./bindings";
 import { emptyMapDoc, type MapDoc, type PointOverlay } from "./mapDoc";
-import { holds } from "./overlayRecords";
+import { overlayFile } from "./overlayDisk.testhelper";
 import { cutOffStarts, heightsOf, type MoveClassSpec } from "./playability";
 import { effectiveStarts, findProblems, type ProblemInputs } from "./problems";
 
@@ -565,22 +565,16 @@ describe("point overlays (issue #7246)", () => {
     points: [{ x: 100, z: 100, rot: 0, kind: "a" }],
     ...over,
   });
-  const file = (key: string, own = true) => ({
-    key,
-    own,
-    overlay: null,
-    error: null,
-  });
-  const record = (key: string) => ({
-    ...{ project: "/p", outDir: "/m", key },
-    holds: holds(file(key)),
-  });
+  /** A file of this project's overlay with that key, or of nobody's. */
+  const file = (key: string, project: string | null = "p") =>
+    overlayFile(key, null, project ? { project, overlay: key } : null);
   const found = (overlays: PointOverlay[], over: Partial<ProblemInputs> = {}) =>
     findProblems(
       good({
         doc: doc({ overlays }),
         featureNames: new Set(["seep"]),
         overlayFiles: [],
+        projectId: "p",
         ...over,
       }),
     );
@@ -590,7 +584,6 @@ describe("point overlays (issue #7246)", () => {
     expect(
       found([overlay(), overlay({ key: "gas" })], {
         overlayFiles: [file("oil"), file("gas")],
-        overlayRecords: [record("oil"), record("gas")],
       }),
     ).toEqual([]);
   });
@@ -651,23 +644,40 @@ describe("point overlays (issue #7246)", () => {
   });
 
   it("says when a file of the author's is in the way", () => {
-    expect(found([overlay()], { overlayFiles: [file("Oil", false)] })).toEqual([
+    expect(found([overlay()], { overlayFiles: [file("Oil", null)] })).toEqual([
       {
         level: "warning",
-        text: "The point overlay oil is not written, because mapconfig/overlays/Oil.lua was not written by coilbox.",
+        text: "The point overlay oil is not written, because mapconfig/overlays/Oil.lua was written or changed outside coilbox.",
         where: show,
       },
     ]);
   });
 
   it("says when a file of another project is in the way", () => {
-    expect(found([overlay()], { overlayFiles: [file("oil")] })).toEqual([
+    expect(found([overlay()], { overlayFiles: [file("oil", "q")] })).toEqual([
       {
         level: "warning",
         text: "The point overlay oil is not written, because mapconfig/overlays/oil.lua is not from this project.",
         where: show,
       },
     ]);
+  });
+
+  it("says when the file cannot be replaced from here", () => {
+    const overlayFiles = [file("Oil"), file("oil")];
+    expect(found([overlay()], { overlayFiles })).toEqual([
+      {
+        level: "warning",
+        text: "The point overlay oil is not written, because mapconfig/overlays/Oil.lua cannot be replaced from here.",
+        where: show,
+      },
+    ]);
+  });
+
+  it("says nothing of a file that waits for the overlay to have a point", () => {
+    const theirs = file("oil", "q");
+    const empty = overlay({ points: [], over: theirs.digest ?? "" });
+    expect(found([empty], { overlayFiles: [theirs] })).toEqual([]);
   });
 
   it("lists a file that no overlay uses, unless the next write removes it", () => {
@@ -679,7 +689,7 @@ describe("point overlays (issue #7246)", () => {
         where: { tool: "points" },
       },
     ]);
-    const overlayRecords = [record("old")];
-    expect(found([], { overlayFiles, overlayRecords })).toEqual([]);
+    const deleted = doc({ deletedOverlays: ["old"] });
+    expect(found([], { overlayFiles, doc: deleted })).toEqual([]);
   });
 });

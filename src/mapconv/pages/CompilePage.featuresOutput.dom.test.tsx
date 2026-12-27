@@ -22,7 +22,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OverlayFile } from "../bindings";
 import type { MapFeature } from "../mapDoc";
-import { holds } from "../overlayRecords";
+import { overlayFile } from "../overlayDisk.testhelper";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -456,8 +456,11 @@ describe("the point overlays", () => {
     expect(m.overlays).toEqual([
       {
         outDir: "/m",
+        project: expect.any(String),
         overlays: [
           {
+            id: "oil",
+            replaces: null,
             key: "oil",
             name: "Oil",
             points: [
@@ -467,7 +470,6 @@ describe("the point overlays", () => {
           },
         ],
         removed: [],
-        takeOver: [],
       },
     ]);
     expect(m.written).toEqual([]);
@@ -502,16 +504,16 @@ describe("the point overlays", () => {
   });
 
   it("have their files taken away when the last one is deleted", async () => {
-    const file = { key: "oil", own: true, overlay: null, error: null };
+    const file = overlayFile("oil", null, { project: "p", overlay: "a" });
     m.overlayFiles = [file];
-    // As the settings have it after a restart.
-    m.settings["mapconv.overlayRecords"] = [
-      { project: "/m", outDir: "/m", key: "oil", holds: holds(file) },
-    ];
-    await setup({});
+    await setup({ projectId: "p", deletedOverlays: ["a"] });
     compile();
     await waitFor(() => expect(m.overlays).toHaveLength(1));
-    expect(m.overlays[0]).toMatchObject({ overlays: [], removed: ["oil"] });
+    expect(m.overlays[0]).toMatchObject({
+      project: "p",
+      overlays: [],
+      removed: [{ key: "oil", digest: file.digest }],
+    });
   });
 
   it("are left out of a project that never had any", async () => {
@@ -524,7 +526,7 @@ describe("the point overlays", () => {
 
   it("say which were not written, and why", async () => {
     m.skipped = [
-      { index: 0, key: "oil", why: "author" },
+      { index: 0, key: "oil", why: "changed" },
       { index: 1, key: "../up", why: "badKey" },
       { index: 2, key: "gas", why: "repeated" },
     ];
