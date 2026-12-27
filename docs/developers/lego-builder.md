@@ -79,6 +79,19 @@ The buttons down the left of the 3D view act on the selected piece: duplicate, p
 
 Copy and paste go through the system clipboard, so they cross windows. Copy a leg in one unit, paste it into another. Anything on the clipboard that is not a piece is rejected with a reason. A pasted piece whose part is not in any installed pack still pastes: the names, the hierarchy and the transforms are real work, so they are kept and the missing geometry is reported rather than dropped.
 
+### Look at the texture
+
+For a unit opened from a model, **Show the texture** at the top of the Texture tab puts the texture, flat, where the 3D view was, with the model's triangles drawn over it. The triangles of the selected piece stand out, and hidden pieces are left out. It is for looking only. Close it with **Close**, `Escape` or anything that needs the 3D view.
+
+| Channel | What it shows |
+| --- | --- |
+| Colour | Red, green and blue of the first texture. |
+| Team colour | Alpha of the first texture, as grey. White is all team colour. |
+| Glow | Red of the second texture, as grey. |
+| Reflectivity | Green of the second texture, as grey. |
+
+The wheel and a pinch zoom, and a drag pans. It opens on the picture itself. `0`, a double click or **Show everything** also takes in triangles that fall outside the picture, which are drawn over a dimmed repeat of it, as the engine repeats the texture there.
+
 ## Joins
 
 A join holds a part to a face of the piece it hangs off. Move, turn or resize that piece and the part stays on its face.

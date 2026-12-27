@@ -53,9 +53,19 @@ interface Props {
   unitName: string;
   /** An ordinary document edit, so undo takes a built texture back. */
   onChange: (change: Partial<LegoImported>) => void;
+  /** Whether the flat view of the texture is open (#7282). */
+  viewing: boolean;
+  /** Opens that view, or closes it. */
+  onView: () => void;
 }
 
-export function TextureBuilderPanel({ imported, unitName, onChange }: Props) {
+export function TextureBuilderPanel({
+  imported,
+  unitName,
+  onChange,
+  viewing,
+  onView,
+}: Props) {
   const { t } = useLingui();
   const [colour, setColour] = useState<string | null>(null);
   const [mask, setMask] = useState<string | null>(null);
@@ -145,6 +155,15 @@ export function TextureBuilderPanel({ imported, unitName, onChange }: Props) {
   const builtShading = built.shading ?? "";
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 py-3">
+      <Button
+        size="sm"
+        variant={viewing ? "default" : "outline"}
+        aria-pressed={viewing}
+        className="shrink-0 self-start"
+        onClick={onView}
+      >
+        <Trans>Show the texture</Trans>
+      </Button>
       {files.offers.length > 0 || files.problem ? (
         <div className="flex flex-col gap-2">
           <TextureFileOffers imported={imported} files={files} />
