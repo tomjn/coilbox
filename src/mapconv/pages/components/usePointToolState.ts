@@ -25,12 +25,15 @@ import { usePointLayer } from "./usePointLayer";
 const NO_OVERLAYS: PointOverlay[] = [];
 const NO_POINTS: PointOverlay["points"] = [];
 const NO_COPIES: number[] = [];
+const NO_FILES: OverlayFile[] = [];
 
 interface FolderRead {
+  /** The folder this is the answer for. */
+  dir: string;
   files: OverlayFile[] | null;
   error: string | null;
 }
-const UNREAD: FolderRead = { files: null, error: null };
+const UNREAD: FolderRead = { dir: "", files: null, error: null };
 
 export function usePointToolState({
   active,
@@ -139,26 +142,25 @@ export function usePointToolState({
   // Read only while the tool is on, so that nothing else waits for it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
   useEffect(() => {
-    setRead(UNREAD);
-    if (!active) return;
-    if (!outDir) {
-      setRead({ files: [], error: null });
-      return;
-    }
+    if (!active || !outDir) return;
     let live = true;
     Promise.resolve()
       .then(() => mcReadOverlays({ outDir }))
       .then((r) => {
-        if (live) setRead({ files: r.files, error: null });
+        if (live) setRead({ dir: outDir, files: r.files, error: null });
       })
       .catch((e: unknown) => {
-        if (live) setRead({ files: null, error: errorText(e) });
+        if (live) setRead({ dir: outDir, files: null, error: errorText(e) });
       });
     return () => {
       live = false;
     };
   }, [active, outDir, filesVersion]);
 
+  // With no folder yet there is nothing that a write could replace. The answer
+  // for the same folder stands while it is read again.
+  const answer = read.dir === outDir ? read : UNREAD;
+  const files = outDir ? answer.files : NO_FILES;
   const copies = useMemo(
     () =>
       point === null
@@ -239,8 +241,8 @@ export function usePointToolState({
         value === undefined ? rest : { ...rest, [current.key]: value },
       );
     },
-    files: read.files,
-    filesError: read.error,
+    files,
+    filesError: answer.error,
     reset,
   };
 }

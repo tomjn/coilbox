@@ -90,6 +90,11 @@ export function OverlayKeyField({
           {why}
         </p>
       )}
+      {!files && !filesError && (
+        <p className="text-xs text-muted-foreground">
+          <Trans>Reading the map's folder…</Trans>
+        </p>
+      )}
       {filesError && (
         <p className="break-words text-xs text-destructive">{filesError}</p>
       )}

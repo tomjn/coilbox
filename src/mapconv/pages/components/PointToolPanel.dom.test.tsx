@@ -32,7 +32,9 @@ const changes = vi.fn();
 function Panel({
   start,
   state,
+  size,
 }: {
+  size: number;
   start: MapDoc;
   state: Partial<PointToolState>;
 }) {
@@ -56,7 +58,7 @@ function Panel({
     ...state,
   };
   return (
-    <MirrorProvider symmetry="none" worldWidth={1024} worldHeight={1024}>
+    <MirrorProvider symmetry="none" worldWidth={size} worldHeight={size}>
       <PointToolProvider value={value}>
         <PointToolPanel
           doc={held}
@@ -74,10 +76,15 @@ const show = (
   overlays: PointOverlay[],
   state: Partial<PointToolState> = {},
   extra: Partial<MapDoc> = {},
+  size = 1024,
 ) =>
   render(
     <PersistentStoreProvider storage={memoryStorage()}>
-      <Panel start={{ ...emptyMapDoc(), overlays, ...extra }} state={state} />
+      <Panel
+        start={{ ...emptyMapDoc(), overlays, ...extra }}
+        state={state}
+        size={size}
+      />
     </PersistentStoreProvider>,
   );
 
@@ -130,6 +137,11 @@ describe("the key field", () => {
     type("Key", "tar");
     enter("Key");
     expect(keys()).toEqual(["tar"]);
+  });
+
+  it("says that the folder is being read while there is no answer", () => {
+    show([overlay()], { files: null });
+    expect(screen.getByText("Reading the map's folder…")).toBeTruthy();
   });
 
   it("refuses a new key while the folder is not read", () => {

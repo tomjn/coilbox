@@ -46793,6 +46793,10 @@ msgstr "正在读取地图。"
 msgid "Reading the map…"
 msgstr "正在读取地图…"
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Reading the map's folder…"
+msgstr ""
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
 msgid "Reading the map's trees and rocks…"

@@ -77,3 +77,19 @@ describe("the value of the next point", () => {
     expect(hook.result.current.nextValue).toBeUndefined();
   });
 });
+
+describe("the read of the map's folder", () => {
+  const files = [{ key: "gas", own: false, overlay: null, error: null }];
+
+  it("keeps the last answer while the same folder is read again", async () => {
+    const hook = tool(docOf("oil"));
+    m.read.mockResolvedValue({ files });
+    await act(async () => hook.rerender({ doc: docOf(), filesVersion: 1 }));
+    m.read.mockReturnValue(new Promise(() => {}));
+    await act(async () => hook.rerender({ doc: docOf(), filesVersion: 2 }));
+    expect(hook.result.current.files).toEqual(files);
+    // Another folder has no answer yet.
+    await act(async () => hook.rerender({ doc: docOf(), outDir: "/n" }));
+    expect(hook.result.current.files).toBeNull();
+  });
+});

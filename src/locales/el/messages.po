@@ -46811,6 +46811,10 @@ msgstr "Ανάγνωση του χάρτη."
 msgid "Reading the map…"
 msgstr "Ανάγνωση του χάρτη…"
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Reading the map's folder…"
+msgstr ""
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
 msgid "Reading the map's trees and rocks…"

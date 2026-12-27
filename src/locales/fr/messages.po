@@ -46793,6 +46793,10 @@ msgstr "Lecture de la carte."
 msgid "Reading the map…"
 msgstr "Lecture de la carte…"
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Reading the map's folder…"
+msgstr ""
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #, fuzzy
 msgid "Reading the map's trees and rocks…"

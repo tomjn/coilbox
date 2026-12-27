@@ -37938,6 +37938,10 @@ msgstr "Reading the map."
 msgid "Reading the map…"
 msgstr "Reading the map…"
 
+#: src/mapconv/pages/components/OverlayKeyField.tsx
+msgid "Reading the map's folder…"
+msgstr "Reading the map's folder…"
+
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 msgid "Reading the map's trees and rocks…"
 msgstr "Reading the map's trees and rocks…"
