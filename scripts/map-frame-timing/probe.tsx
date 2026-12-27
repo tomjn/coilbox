@@ -25,7 +25,8 @@ const performanceMode = q.get("perf") === "1";
 // Also time each pose over both spots with the 3D towns hidden.
 const townCost = q.get("towns") === "1";
 
-const { galaxy, terrainPixels, owners, capital, genMs, pixelsMs } = queryMap(q);
+const { galaxy, terrainPixels, owners, capital, middle, genMs, pixelsMs } =
+  queryMap(q);
 
 /* ------------------------------ instrumentation --------------------------- */
 
@@ -176,7 +177,7 @@ const api = {
   settle() {
     const set = (window as unknown as { probeSet: (p: object) => void })
       .probeSet;
-    return findSpots(capital?.id, (id) => set({ focusNodeId: id }));
+    return findSpots(middle, capital?.id, (id) => set({ focusNodeId: id }));
   },
   info() {
     const gl = renderer?.getContext() as WebGL2RenderingContext | undefined;

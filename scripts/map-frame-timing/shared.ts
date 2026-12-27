@@ -2,6 +2,7 @@
 // map the query asks for, and set the camera on it.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { layoutStrategicMap } from "@/conquest/galaxy3d/terrain";
 import { generatedTerrainPixels, generateMap } from "@/conquest/mapStyle";
 import type { GalaxyDoc } from "@/conquest/model";
 import type { PlanetId } from "@/conquest/planets";
@@ -36,7 +37,16 @@ export function queryMap(q: URLSearchParams) {
   const capital = galaxy.nodes.find(
     (n) => n.kind === "capital" && n.owner === galaxy.playerFactionId,
   );
-  return { galaxy, terrainPixels, owners, capital, genMs, pixelsMs };
+  // Halfway across the locations, in world units. The view opens its camera
+  // on the player's own territory, which is not this.
+  const middle = new THREE.Box3()
+    .setFromPoints(
+      [...layoutStrategicMap(galaxy).positions.values()].map(
+        ([x, , z]) => new THREE.Vector3(x, 0, z),
+      ),
+    )
+    .getCenter(new THREE.Vector3());
+  return { galaxy, terrainPixels, owners, capital, middle, genMs, pixelsMs };
 }
 
 // The view keeps its controls to itself, so they are caught on their first
@@ -66,15 +76,18 @@ export type PoseName = keyof typeof POSES;
 let spots: { centre: THREE.Vector3; capital: THREE.Vector3 } | undefined;
 
 /**
- * Point the camera at the capital and remember where, for the close pose.
- * `focus` sets the view's `focusNodeId`.
+ * Remember the two places the poses look at: the `middle` of the map, and the
+ * capital, found by pointing the camera at it. `focus` sets the view's
+ * `focusNodeId`.
  */
 export async function findSpots(
+  middle: THREE.Vector3,
   capitalId: string | undefined,
   focus: (nodeId: string) => void,
 ) {
   if (!controls) throw new Error("not ready");
-  const centre = controls.target.clone();
+  // The view puts the target on the ground, so its height here does not matter.
+  const centre = middle.clone();
   if (capitalId) {
     focus(capitalId);
     await sleep(3000);

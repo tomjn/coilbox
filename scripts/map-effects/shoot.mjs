@@ -13,22 +13,21 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-// The pose's name on the command line and in the file, and the page's.
-const POSES = { far: "far", close: "close", tilted: "tilt" };
+const POSES = ["far", "close", "tilted"];
 
 const { values } = parseArgs({
   options: {
     label: { type: "string", default: "run" },
     planet: { type: "string", default: "temperate" },
     port: { type: "string", default: "1479" },
-    poses: { type: "string", default: Object.keys(POSES).join(",") },
+    poses: { type: "string", default: POSES.join(",") },
     query: { type: "string", default: "" },
     out: { type: "string", default: "docs/reports/map-effects" },
   },
 });
 const poses = values.poses.split(",");
 for (const name of poses) {
-  if (!POSES[name]) throw new Error(`unknown pose ${name}`);
+  if (!POSES.includes(name)) throw new Error(`unknown pose ${name}`);
 }
 mkdirSync(values.out, { recursive: true });
 
@@ -46,7 +45,7 @@ try {
   for (const name of poses) {
     const query = new URLSearchParams(values.query);
     query.set("planet", values.planet);
-    query.set("pose", POSES[name]);
+    query.set("pose", name);
     query.set("_", String(Date.now()));
     ab(
       "open",

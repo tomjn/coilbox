@@ -21,11 +21,13 @@ import {
 const PARTICLE_SECONDS = 3;
 
 const q = new URLSearchParams(location.search);
-const poseName = (q.get("pose") ?? "far") as PoseName;
+const asked = q.get("pose") ?? "far";
+// The third pose is `tilt` in the code map-frame-timing shares.
+const poseName = (asked === "tilted" ? "tilt" : asked) as PoseName;
 const performanceMode = q.get("perf") === "1";
 const emitterCount = Number(q.get("emitters") ?? 0);
 
-const { galaxy, terrainPixels, owners, capital } = queryMap(q);
+const { galaxy, terrainPixels, owners, capital, middle } = queryMap(q);
 
 /** The capital, for the close pose, then the locations nearest the middle. */
 function testEmitters(count: number): ParticleEmitter[] {
@@ -74,7 +76,7 @@ async function until(done: () => boolean) {
 }
 
 async function open(focus: (nodeId: string) => void) {
-  if (!(poseName in POSES)) throw new Error(`unknown pose ${poseName}`);
+  if (!(poseName in POSES)) throw new Error(`unknown pose ${asked}`);
   // The view has finished building when its loading screen has gone.
   await until(
     () => !!viewControls() && !document.querySelector('[role="status"]'),
@@ -89,7 +91,7 @@ async function open(focus: (nodeId: string) => void) {
     last = at;
     return performance.now() - since > 1000;
   });
-  await findSpots(capital?.id, focus);
+  const spots = await findSpots(middle, capital?.id, focus);
   const at = pose(poseName);
   // With no particles to run, the page's clock stands in for theirs.
   const still = performanceMode || emitters.length === 0;
@@ -98,7 +100,16 @@ async function open(focus: (nodeId: string) => void) {
   await until(() => clock() > 0);
   const from = clock();
   await until(() => clock() - from >= PARTICLE_SECONDS);
-  return { pose: poseName, ...at, particles: particles?.count ?? 0 };
+  const target = viewControls()
+    ?.target.toArray()
+    .map((v) => Math.round(v * 100) / 100);
+  return {
+    pose: asked,
+    ...at,
+    target,
+    spots,
+    particles: particles?.count ?? 0,
+  };
 }
 
 // shoot.mjs waits for one of these.

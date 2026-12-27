@@ -8,7 +8,7 @@ Shows the fire, smoke and weather on a generated land map from a fixed camera, s
 
 | Key | What it does |
 | --- | --- |
-| `pose` | `far` (default), `close` or `tilt`. The camera opens there with no intro. |
+| `pose` | `far` (default), `close` or `tilted`. The camera opens there with no intro. |
 | `emitters` | A number. That many locations get a plain test emitter: the player's capital, then those nearest the middle of the map. |
 | `skin` | `territories` (default) or `cities`. |
 | `planet` | `temperate` (default), `desert`, `ice` and so on. |
