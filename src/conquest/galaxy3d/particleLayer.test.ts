@@ -154,6 +154,16 @@ describe("buildParticleLayer", () => {
     expect([0, 1, 2].map((i) => read("aFront", i)[0])).toEqual([2, 0, 0]);
   });
 
+  it("tells the shader how much each emitter flickers", () => {
+    const { layer, read } = build();
+    layer.setEmitters([
+      smoke([10, 10], { count: 1, flicker: 0.75 }),
+      smoke([10, 10], { count: 1 }),
+      snow({ count: 1 }),
+    ]);
+    expect([0, 1, 2].map((i) => read("aFlicker", i)[0])).toEqual([0.75, 0, 0]);
+  });
+
   it("draws the emitters far to near as the camera moves", () => {
     const { layer, starts } = build();
     const west = smoke([0, 0], { count: 2 });

@@ -65,6 +65,11 @@ export interface PointEmitter extends EmitterLook {
    * default.
    */
   front?: number;
+  /**
+   * How far a particle's brightness drops as it flickers, from 0 to 1. Each
+   * flickers out of step with the rest. 0, the default, is steady.
+   */
+  flicker?: number;
 }
 
 /**
@@ -156,6 +161,7 @@ attribute vec2 aFade;
 // The power of the camera's distance it grows by.
 attribute float aZoom;
 attribute float aFront;
+attribute float aFlicker;
 // Width at the start and at the end, and the angle it is turned to.
 attribute vec3 aSize;
 attribute vec3 aColorStart;
@@ -223,6 +229,9 @@ void main() {
     ? airFade(-view.z)
     : smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.5, 1.0, age));
   fade *= 1.0 - smoothstep(aFade.x, aFade.y, uDistance);
+  // Two waves whose rates share no beat, so no flicker repeats to the eye.
+  float beat = aMotion.x * 97.0;
+  fade *= 1.0 - aFlicker * (0.5 + 0.25 * sin(uTime * 17.0 + beat) + 0.25 * sin(uTime * 29.0 + beat * 1.7));
   vColor = vec4(mix(aColorStart, aColorEnd, age), aLook.x * fade);
   vUv = vec2((aLook.y + position.x * 0.5 + 0.5) / ${PARTICLE_CELLS.toFixed(1)}, position.y * 0.5 + 0.5);
   vAdd = aLook.z;
@@ -260,6 +269,7 @@ const ATTRIBUTES = [
   ["aFade", 2],
   ["aZoom", 1],
   ["aFront", 1],
+  ["aFlicker", 1],
 ] as const;
 const STRIDE = ATTRIBUTES.reduce((sum, [, size]) => sum + size, 0);
 
@@ -347,6 +357,7 @@ export function buildParticleLayer(
     box: readonly [number, number],
     zoom = 0,
     front = 0,
+    flicker = 0,
   ) => [
     emitter.opacity,
     PARTICLE_SPRITES[emitter.sprite],
@@ -355,6 +366,7 @@ export function buildParticleLayer(
     ...(emitter.fade ?? NO_FADE),
     zoom,
     front,
+    flicker,
   ];
   const pointBlock = (emitter: PointEmitter): Block => {
     const { count, life, rise, drift, spread, size } = emitter;
@@ -363,7 +375,8 @@ export function buildParticleLayer(
     const random = mulberry32(hashString(emitter.pos.join(" ")));
     const vary = () => 1 + (random() * 2 - 1) * VARIATION;
     const colors = emitter.color.flatMap((c) => color.set(c).toArray());
-    const looks = look(emitter, [0, 0], emitter.zoom, emitter.front);
+    const { zoom, front, flicker } = emitter;
+    const looks = look(emitter, [0, 0], zoom, front, flicker);
     const data = new Float32Array(count * STRIDE);
     for (let i = 0; i < count; i++) {
       const angle = random() * Math.PI * 2;
