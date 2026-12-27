@@ -6009,6 +6009,10 @@ msgstr "{name} não traz texto de licença."
 msgid "{name} details"
 msgstr "Detalhes de {name}"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "{name} has no alpha channel, so it marks no team colour."
+msgstr ""
+
 #: src/lego/skeletonScanRead.ts
 #, fuzzy
 msgid "{name} has no model coilbox can read."
@@ -6168,6 +6172,10 @@ msgstr "{name} foi importada, mas ainda não foi lançada."
 #, fuzzy
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} foi importado, mas não indica jogo nem mapa, então ainda não há nada para jogar."
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "{name} was not found."
+msgstr ""
 
 #: src/multiplayer/ConnectionSession.tsx
 #, fuzzy
@@ -17951,6 +17959,7 @@ msgstr "Trocando mapa…"
 msgid "channel"
 msgstr "canal"
 
+#: src/lego/pages/components/TextureView.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/uberstress/pages/RunPage.tsx
@@ -19060,6 +19069,7 @@ msgstr "Raio de camuflagem"
 #: src/lego/pages/components/SwapModuleDrawer.tsx
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -19148,6 +19158,10 @@ msgstr "Fechar o resultado da partida"
 #, fuzzy
 msgid "Close the open panel, then open this link again."
 msgstr "Feche o painel aberto e abra este link de novo."
+
+#: src/lego/shortcuts.ts
+msgid "Close the texture view"
+msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -19334,6 +19348,7 @@ msgid "Coilbox can read the minimap, terrain, metal and ground types out of ever
 msgstr "O Coilbox pode ler o minimapa, o terreno, o metal e os tipos de solo de todos os mapas deste computador e enviá-los ao hub, para que um mapa que alguém esteja vendo lá tenha imagem e terreno em vez de um desenho do nome. Ele pergunta antes ao hub o que ele já tem, então um mapa já coberto por outra pessoa custa uma só pergunta."
 
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/lego/pages/components/TextureView.tsx
 #, fuzzy
 msgid "Coilbox cannot draw a preview of this texture."
 msgstr "O coilbox não consegue desenhar uma prévia desta textura."
@@ -20217,6 +20232,7 @@ msgstr "Colossal"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -29212,6 +29228,10 @@ msgstr "As variáveis globais persistem entre execuções por repetição — ca
 #, fuzzy
 msgid "Globe"
 msgstr "Globo"
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "Glow"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -43152,6 +43172,10 @@ msgstr "Duração da abertura em minutos"
 msgid "Opening the connection"
 msgstr "Abrindo a conexão"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Opening the texture."
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Opening the unit."
@@ -47587,6 +47611,10 @@ msgstr "Reflexiva"
 #, fuzzy
 msgid "Reflective and refractive"
 msgstr "Reflexiva e refrativa"
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "Reflectivity"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -52819,6 +52847,10 @@ msgstr "Mostrar todas as faixas"
 msgid "Show every replay again"
 msgstr "Mostrar todos os replays de novo"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Show everything"
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Show file"
 msgstr "Mostrar arquivo"
@@ -53027,6 +53059,10 @@ msgstr "Mostrar as configurações"
 #, fuzzy
 msgid "Show the side panel"
 msgstr "Mostrar o painel lateral"
+
+#: src/lego/pages/components/TextureBuilderPanel.tsx
+msgid "Show the texture"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -56086,6 +56122,10 @@ msgstr "Equipe {team} Z"
 msgid "Team 1 is the team with the lower number in the match, so the team record does not say which slot or which side of the map is stronger."
 msgstr "A equipe 1 é a equipe com o número menor na partida, então o histórico das equipes não diz qual slot ou qual lado do mapa é mais forte."
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Team colour"
+msgstr ""
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
 msgid "Team count"
@@ -56317,6 +56357,7 @@ msgstr "Texto da fala {n}"
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
@@ -62991,6 +63032,14 @@ msgstr "Esta unidade não tem parte chamada \"{name}\". A engine não carrega um
 msgid "This unit has no root piece."
 msgstr "Esta unidade não tem parte raiz."
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "This unit has no second texture."
+msgstr ""
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "This unit has no texture."
+msgstr ""
+
 #: src/lego/variant.ts
 #, fuzzy
 msgid "This unit has no weapon compound part to change."
@@ -69589,12 +69638,14 @@ msgstr "Zoom"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/lego/pages/components/TextureView.tsx
 #, fuzzy
 msgid "Zoom in"
 msgstr "Aumentar zoom"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/lego/pages/components/TextureView.tsx
 #, fuzzy
 msgid "Zoom out"
 msgstr "Diminuir zoom"

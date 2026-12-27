@@ -6008,6 +6008,10 @@ msgstr "{name} 没有附带许可证文本。"
 msgid "{name} details"
 msgstr "{name} 详情"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "{name} has no alpha channel, so it marks no team colour."
+msgstr ""
+
 #: src/lego/skeletonScanRead.ts
 #, fuzzy
 msgid "{name} has no model coilbox can read."
@@ -6167,6 +6171,10 @@ msgstr "{name} 已导入，但尚未发布。"
 #, fuzzy
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} 已导入，但它没有指定游戏和地图，因此暂时无法游玩。"
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "{name} was not found."
+msgstr ""
 
 #: src/multiplayer/ConnectionSession.tsx
 #, fuzzy
@@ -17949,6 +17957,7 @@ msgstr "正在更换地图…"
 msgid "channel"
 msgstr "频道"
 
+#: src/lego/pages/components/TextureView.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/uberstress/pages/RunPage.tsx
@@ -19057,6 +19066,7 @@ msgstr "隐形半径"
 #: src/lego/pages/components/SwapModuleDrawer.tsx
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -19145,6 +19155,10 @@ msgstr "关闭对局结果"
 #, fuzzy
 msgid "Close the open panel, then open this link again."
 msgstr "请关闭已打开的面板，然后再次打开此链接。"
+
+#: src/lego/shortcuts.ts
+msgid "Close the texture view"
+msgstr ""
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -19331,6 +19345,7 @@ msgid "Coilbox can read the minimap, terrain, metal and ground types out of ever
 msgstr "Coilbox 可以读取这台电脑上每张地图的小地图、地形、金属和地面类型，并发送到中心，这样中心上有人查看的地图就会有图片和地形，而不只是一幅写着名称的图。它会先询问中心已有哪些内容，所以别人已经覆盖的地图只需一次询问。"
 
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/lego/pages/components/TextureView.tsx
 #, fuzzy
 msgid "Coilbox cannot draw a preview of this texture."
 msgstr "Coilbox 无法绘制此纹理的预览。"
@@ -20213,6 +20228,7 @@ msgstr "超巨型"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
 #: src/workshop/explosionGenerators.ts
 #, fuzzy
@@ -29204,6 +29220,10 @@ msgstr "全局变量通过重放在多次运行之间保留——每次“运行
 #, fuzzy
 msgid "Globe"
 msgstr "球形地图"
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "Glow"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -43137,6 +43157,10 @@ msgstr "开局时长（分钟）"
 msgid "Opening the connection"
 msgstr "正在打开连接"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Opening the texture."
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "Opening the unit."
@@ -47569,6 +47593,10 @@ msgstr "反射"
 #, fuzzy
 msgid "Reflective and refractive"
 msgstr "反射与折射"
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "Reflectivity"
+msgstr ""
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -52796,6 +52824,10 @@ msgstr "显示所有通道"
 msgid "Show every replay again"
 msgstr "重新显示所有回放"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Show everything"
+msgstr ""
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Show file"
 msgstr "显示文件"
@@ -53004,6 +53036,10 @@ msgstr "显示设置"
 #, fuzzy
 msgid "Show the side panel"
 msgstr "显示侧面板"
+
+#: src/lego/pages/components/TextureBuilderPanel.tsx
+msgid "Show the texture"
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -56057,6 +56093,10 @@ msgstr "队伍 {team} Z"
 msgid "Team 1 is the team with the lower number in the match, so the team record does not say which slot or which side of the map is stronger."
 msgstr "队伍 1 是对局中编号较小的队伍，所以队伍战绩不能说明哪个位置或地图的哪一侧更强。"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Team colour"
+msgstr ""
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
 msgid "Team count"
@@ -56288,6 +56328,7 @@ msgstr "第 {n} 行的文本"
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
@@ -62961,6 +63002,14 @@ msgstr "此单位没有名为 \"{name}\" 的部件。如果脚本引用了模型
 msgid "This unit has no root piece."
 msgstr "此单位没有根部件。"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "This unit has no second texture."
+msgstr ""
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "This unit has no texture."
+msgstr ""
+
 #: src/lego/variant.ts
 #, fuzzy
 msgid "This unit has no weapon compound part to change."
@@ -69558,12 +69607,14 @@ msgstr "缩放"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/lego/pages/components/TextureView.tsx
 #, fuzzy
 msgid "Zoom in"
 msgstr "放大"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/lego/pages/components/TextureView.tsx
 #, fuzzy
 msgid "Zoom out"
 msgstr "缩小"

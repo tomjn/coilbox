@@ -81,12 +81,16 @@ export function onMapButtons(target: EventTarget | null): boolean {
  *
  * `ratio` is the map's width over its height. The box may have another shape
  * (#5721), which the view follows as the box is resized. `maxZoom` is the
- * closest zoom, {@link MAX_ZOOM} unless given.
+ * closest zoom, {@link MAX_ZOOM} unless given. `wheelAtOnce` has the wheel
+ * zoom before any press, for a box nothing scrolls past.
  */
 export function useMapZoom(
   groundRef: RefObject<HTMLElement | null>,
   ratio: number,
-  { maxZoom = MAX_ZOOM }: { maxZoom?: number } = {},
+  {
+    maxZoom = MAX_ZOOM,
+    wheelAtOnce = false,
+  }: { maxZoom?: number; wheelAtOnce?: boolean } = {},
 ): MapZoomControls {
   const [view, setViewState] = useState<MapZoom>(WHOLE_MAP);
   const viewRef = useRef(view);
@@ -127,7 +131,7 @@ export function useMapZoom(
         y: (clientY - box.top) / (box.height || 1),
       };
     };
-    let armed = false;
+    let armed = wheelAtOnce;
     let gesturing = false;
     const onWheel = (event: WheelEvent) => {
       if (!armed && !event.ctrlKey) return;
@@ -254,7 +258,7 @@ export function useMapZoom(
       setView(wholeMap(viewRef.current.aspect));
     };
     const onLeave = () => {
-      armed = false;
+      armed = wheelAtOnce;
     };
 
     ground.addEventListener("wheel", onWheel, { passive: false });
@@ -281,7 +285,7 @@ export function useMapZoom(
       ground.removeEventListener("click", onClick, { capture: true });
       ground.removeEventListener("dblclick", onDoubleClick);
     };
-  }, [groundRef, maxZoom, setView]);
+  }, [groundRef, maxZoom, wheelAtOnce, setView]);
 
   const zoomIn = useCallback(
     () => setView(zoomAbout(viewRef.current, 0.5, 0.5, KEY_ZOOM_STEP, maxZoom)),

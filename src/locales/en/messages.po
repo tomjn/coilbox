@@ -4882,6 +4882,10 @@ msgstr "{name} comes with no licence text."
 msgid "{name} details"
 msgstr "{name} details"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "{name} has no alpha channel, so it marks no team colour."
+msgstr "{name} has no alpha channel, so it marks no team colour."
+
 #: src/lego/skeletonScanRead.ts
 msgid "{name} has no model coilbox can read."
 msgstr "{name} has no model coilbox can read."
@@ -5009,6 +5013,10 @@ msgstr "{name} was imported, but it is not released yet."
 #: src/campaign/pages/CampaignsPage.tsx
 msgid "{name} was imported, but it names no game and map, so there is nothing to play yet."
 msgstr "{name} was imported, but it names no game and map, so there is nothing to play yet."
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "{name} was not found."
+msgstr "{name} was not found."
 
 #: src/multiplayer/ConnectionSession.tsx
 msgid "{name} went offline"
@@ -14535,6 +14543,7 @@ msgstr "Changing map…"
 msgid "channel"
 msgstr "channel"
 
+#: src/lego/pages/components/TextureView.tsx
 #: src/multiplayer/admin/ChannelsSection.tsx
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/uberstress/pages/RunPage.tsx
@@ -15447,6 +15456,7 @@ msgstr "Cloak radius"
 #: src/lego/pages/components/SwapModuleDrawer.tsx
 #: src/lego/pages/components/SwapPartDrawer.tsx
 #: src/lego/pages/components/TestDrawer.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/lobby-servers/PasswordRecoveryForm.tsx
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -15522,6 +15532,10 @@ msgstr "Close the match result"
 #: src/skins/SkinsSettings.tsx
 msgid "Close the open panel, then open this link again."
 msgstr "Close the open panel, then open this link again."
+
+#: src/lego/shortcuts.ts
+msgid "Close the texture view"
+msgstr "Close the texture view"
 
 #: src/multiplayer/battle/BattleRoomHeader.tsx
 #: src/multiplayer/RelayIndicator.tsx
@@ -15673,6 +15687,7 @@ msgid "Coilbox can read the minimap, terrain, metal and ground types out of ever
 msgstr "Coilbox can read the minimap, terrain, metal and ground types out of every map on this computer and send them to the hub, so a map somebody is looking at there has a picture and terrain rather than a drawing of its name. It asks the hub what it already has first, so a map somebody else has covered costs one question."
 
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/lego/pages/components/TextureView.tsx
 msgid "Coilbox cannot draw a preview of this texture."
 msgstr "Coilbox cannot draw a preview of this texture."
 
@@ -16384,6 +16399,7 @@ msgstr "Colossal"
 #: src/campaign/pages/components/CampaignCast.tsx
 #: src/conquest/mapEditor/FactionForm.tsx
 #: src/lego/pages/components/GeneratorStyleSection.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/mapconv/pages/components/OverlayFields.tsx
 #: src/workshop/explosionGenerators.ts
 msgid "Colour"
@@ -23701,6 +23717,10 @@ msgstr "Globals persist across runs via replay — each Run re-executes the whol
 #: src/conquest/pages/components/mapShapeOptions.ts
 msgid "Globe"
 msgstr "Globe"
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "Glow"
+msgstr "Glow"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 msgid "Glow (greyscale, optional)"
@@ -35002,6 +35022,10 @@ msgstr "Opening length in minutes"
 msgid "Opening the connection"
 msgstr "Opening the connection"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Opening the texture."
+msgstr "Opening the texture."
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "Opening the unit."
 msgstr "Opening the unit."
@@ -38609,6 +38633,10 @@ msgstr "Reflective"
 #: src/content/engineSettingText.ts
 msgid "Reflective and refractive"
 msgstr "Reflective and refractive"
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "Reflectivity"
+msgstr "Reflectivity"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 msgid "Reflectivity (greyscale, optional)"
@@ -42863,6 +42891,10 @@ msgstr "Show every lane"
 msgid "Show every replay again"
 msgstr "Show every replay again"
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Show everything"
+msgstr "Show everything"
+
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 msgid "Show file"
 msgstr "Show file"
@@ -43032,6 +43064,10 @@ msgstr "Show the settings"
 #: src/lego/pages/BuilderPage.tsx
 msgid "Show the side panel"
 msgstr "Show the side panel"
+
+#: src/lego/pages/components/TextureBuilderPanel.tsx
+msgid "Show the texture"
+msgstr "Show the texture"
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Show the timeline"
@@ -45510,6 +45546,10 @@ msgstr "Team {team} Z"
 msgid "Team 1 is the team with the lower number in the match, so the team record does not say which slot or which side of the map is stronger."
 msgstr "Team 1 is the team with the lower number in the match, so the team record does not say which slot or which side of the map is stronger."
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "Team colour"
+msgstr "Team colour"
+
 #: src/multiplayer/pages/BattleRoomPage.tsx
 msgid "Team count"
 msgstr "Team count"
@@ -45699,6 +45739,7 @@ msgstr "Text of line {n}"
 #: src/lego/pages/components/ExportDrawer.tsx
 #: src/lego/pages/components/ImportResult.tsx
 #: src/lego/pages/components/TexturePicker.tsx
+#: src/lego/pages/components/TextureView.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 #: src/workshop/explosionGenerators.ts
@@ -51071,6 +51112,14 @@ msgstr "This unit has no piece called \"{name}\". The engine fails to load a scr
 msgid "This unit has no root piece."
 msgstr "This unit has no root piece."
 
+#: src/lego/pages/components/TextureView.tsx
+msgid "This unit has no second texture."
+msgstr "This unit has no second texture."
+
+#: src/lego/pages/components/TextureView.tsx
+msgid "This unit has no texture."
+msgstr "This unit has no texture."
+
 #: src/lego/variant.ts
 msgid "This unit has no weapon compound part to change."
 msgstr "This unit has no weapon compound part to change."
@@ -56426,10 +56475,12 @@ msgstr "Zoom"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/lego/pages/components/TextureView.tsx
 msgid "Zoom in"
 msgstr "Zoom in"
 
 #: src/conquest/mapEditor/MapStage.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/lego/pages/components/TextureView.tsx
 msgid "Zoom out"
 msgstr "Zoom out"

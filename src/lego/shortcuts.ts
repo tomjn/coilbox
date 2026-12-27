@@ -88,6 +88,14 @@ export const SHORTCUTS: Shortcut[] = [
     combos: [{ key: "Escape" }],
   },
   {
+    id: "texture-stop",
+    group: "Transform",
+    get description() {
+      return t`Close the texture view`;
+    },
+    combos: [{ key: "Escape" }],
+  },
+  {
     id: "split-stop",
     group: "Transform",
     get description() {
