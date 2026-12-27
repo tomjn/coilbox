@@ -1151,6 +1151,8 @@ describe("the split tool (#7280)", () => {
     expect(viewSplit?.groups.triangles).toEqual([24, 12]);
     fireEvent.click(row(/Group 2 12 triangles/));
     expect([...(viewSplit?.picked ?? [])]).toEqual([1]);
+    expect(row(/Group 2/).querySelector("svg")).not.toBeNull();
+    expect(row(/Group 1/).querySelector("svg")).toBeNull();
     act(() => viewSplit?.onToggle(0));
     expect(row(/Group 1 24 triangles/).getAttribute("aria-pressed")).toBe(
       "true",
