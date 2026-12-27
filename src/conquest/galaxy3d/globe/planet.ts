@@ -409,6 +409,9 @@ export function buildAtmosphere(
   disposables.push(geometry, material);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = "globe-atmosphere";
+  // Behind the land past the map's edge, which writes depth where it has faded
+  // away. See terrainMesh.ts.
+  mesh.renderOrder = -6;
   mesh.position.copy(planetCentre(radius));
   mesh.raycast = () => {};
   scene.add(mesh);

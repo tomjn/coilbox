@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { GalaxyDoc } from "../model";
 import { NEUTRAL } from "../model";
 import type { MapItemState } from "./cityLayer";
+import { UNDER_SHADOWS } from "./cloudShadowLayer";
 import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import {
   BORDER_TOLERANCE_FRACTION,
@@ -131,6 +132,8 @@ export function buildProvinceLayer(
   townTops?: ReadonlyMap<number, number>,
   /** The planet's radius on a globe. See globe/bend.ts. */
   radius: THREE.IUniform<number> = FLAT_RADIUS,
+  /** The nodes a landmark stands on, which covers a star on the ground. */
+  landmarks?: ReadonlySet<number>,
 ): ProvinceLayer | undefined {
   const index = provinceIndexFor(galaxy);
   if (!index) return undefined;
@@ -249,7 +252,8 @@ export function buildProvinceLayer(
         star.quaternion.copy(camera.quaternion).multiply(STAND_UP);
         star.updateMatrixWorld();
       };
-    star.renderOrder = -1;
+    // The ground round a landmark is drawn over the star under it.
+    star.renderOrder = landmarks?.has(i) ? UNDER_SHADOWS - 0.01 : -1;
     star.raycast = () => {};
     scene.add(star);
     capitals.set(i, star);

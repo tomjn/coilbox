@@ -13,6 +13,7 @@
 import * as THREE from "three";
 import type { GalaxyDoc } from "../../model";
 import type { PlanetId } from "../../planets";
+import { UNDER_SHADOWS } from "../cloudShadowLayer";
 import { bendObject, FLAT_RADIUS } from "../globe/bend";
 import { TERRAIN_SUN, type TerrainSurface } from "../terrain";
 import type { TownStyle } from "../townLayer";
@@ -186,13 +187,16 @@ export function buildLandmarkLayer(
       group.add(mesh);
       materials.push(material);
       disposables.push(geometry, material);
+      return mesh;
     };
     add(solid, landmarkMaterial({ globe }));
-    if (model.soft)
-      add(
-        partGeometry(model.soft),
-        landmarkMaterial({ transparent: true, globe }),
-      );
+    if (model.soft) {
+      const soft = landmarkMaterial({ transparent: true, globe });
+      // It is drawn before the cloud shadows, so before the borders too, and
+      // has to hide the ones behind it.
+      soft.depthWrite = true;
+      add(partGeometry(model.soft), soft).renderOrder = UNDER_SHADOWS;
+    }
     if (model.glow) add(partGeometry(model.glow), glowMaterial(radius));
     bendObject(group, radius);
     scene.add(group);

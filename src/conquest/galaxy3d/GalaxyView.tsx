@@ -32,6 +32,7 @@ import { buildBackdrop, buildLandBackdrop } from "./backdrop";
 import { bodyLabel, type VoidBody } from "./bodies";
 import { encodePicture, isUniform, nextTask, uprightOpaque } from "./capture";
 import { buildCityLayer } from "./cityLayer";
+import { buildCloudShadowLayer } from "./cloudShadowLayer";
 import { buildCueLayer } from "./cueLayer";
 import { buildEndMarkerLayer } from "./endMarkerLayer";
 import { terminalApron } from "./ferries";
@@ -1275,6 +1276,21 @@ export function GalaxyView({
 
     /* ----------------------------- play layer ------------------------------ */
 
+    // A capital is a landmark, which stands a little off its location, or
+    // a town, which stands on it.
+    const footprints = new Map([
+      ...(surface
+        ? [...(townModels?.rings ?? [])].map(([i, radius]) => {
+            const [x, z] = surface.mapToWorldXZ(
+              galaxy.nodes[i].pos[0],
+              galaxy.nodes[i].pos[1],
+            );
+            return [i, { radius, x, z }] as const;
+          })
+        : []),
+      ...(landmarks?.rings ?? []),
+    ]);
+
     const {
       trimmedSeg,
       setLanePair,
@@ -1334,20 +1350,7 @@ export function GalaxyView({
       burstRef,
       applyBurstRef,
       surface,
-      // A capital is a landmark, which stands a little off its location, or
-      // a town, which stands on it.
-      new Map([
-        ...(surface
-          ? [...(townModels?.rings ?? [])].map(([i, radius]) => {
-              const [x, z] = surface.mapToWorldXZ(
-                galaxy.nodes[i].pos[0],
-                galaxy.nodes[i].pos[1],
-              );
-              return [i, { radius, x, z }] as const;
-            })
-          : []),
-        ...(landmarks?.rings ?? []),
-      ]),
+      footprints,
       globe.radius,
     );
 
@@ -1408,6 +1411,7 @@ export function GalaxyView({
           dimOf,
           townModels?.tops,
           globe.radius,
+          landmarks?.nodes,
         )
       : undefined;
 
@@ -1499,28 +1503,43 @@ export function GalaxyView({
           )
         : undefined;
 
-    // Fire, smoke and weather over a terrain map. See particleLayer.ts.
-    const particles =
-      surface && effects && !reduceMotion && !performanceMode
-        ? buildParticleLayer(
+    // The land when it shows effects that move by themselves.
+    const lively =
+      effects && !reduceMotion && !performanceMode ? surface : undefined;
+    const wind = mapWind(galaxy.id);
+    const planetWeather = weatherFor(terrainBiomes?.planet);
+    const cloudShadows =
+      lively && planetWeather.cloudShadows
+        ? buildCloudShadowLayer(
             scene,
             disposables,
-            surface,
-            mapWind(galaxy.id),
+            lively,
+            galaxy.id,
+            wind,
             uTime,
+            [...footprints].map(([i, footprint]) => ({
+              ...footprint,
+              top: landmarks?.tops.get(i) ?? townModels?.tops.get(i) ?? 0,
+            })),
             globe.radius,
             map.extension,
           )
         : undefined;
-    const weather =
-      surface && particles
-        ? weatherEmitters(
-            weatherFor(terrainBiomes?.planet),
-            galaxy.id,
-            surface,
-            map.extension,
-          )
-        : [];
+    // Fire, smoke and weather over a terrain map. See particleLayer.ts.
+    const particles = lively
+      ? buildParticleLayer(
+          scene,
+          disposables,
+          lively,
+          wind,
+          uTime,
+          globe.radius,
+          map.extension,
+        )
+      : undefined;
+    const weather = lively
+      ? weatherEmitters(planetWeather, galaxy.id, lively, map.extension)
+      : [];
     // Everything the layer draws is joined here.
     applyEmittersRef.current = () => {
       particles?.setEmitters([
@@ -1803,6 +1822,7 @@ export function GalaxyView({
       landSky?.position.copy(drawing.position);
       particles?.sortFor(drawing.position);
       particles?.follow(aim, from.position.distanceTo(aim));
+      cloudShadows?.follow(from.position);
     };
     const render = () => {
       if (!renderer || !labelRenderer) return;
@@ -2648,7 +2668,7 @@ export function GalaxyView({
           combatFlashes: visibility.isFlashing(),
           routeChevrons:
             flowEnabled && chevrons.some((chev) => chev.mesh.visible),
-          ambient: !!particles?.object.visible,
+          ambient: !!cloudShadows || !!particles?.object.visible,
           effects,
           reducedResolution: resolution.reduced(),
         });

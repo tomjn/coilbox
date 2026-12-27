@@ -14,6 +14,8 @@ export interface Weather {
   emitters: readonly AirEmitter[];
   /** What rises off the sea, near its shore. */
   offShore?: readonly OffShoreEmitter[];
+  /** The shadows of drifting clouds cross the map. See cloudShadowLayer.ts. */
+  cloudShadows?: true;
 }
 
 /**
@@ -245,7 +247,8 @@ const SEA_MIST: readonly OffShoreEmitter[] = [
 
 /** Every planet has an entry, so a new one has to choose its weather. */
 export const WEATHER: Record<PlanetId, Weather> = {
-  temperate: NO_WEATHER,
+  // Rain would hide the map.
+  temperate: { emitters: [], cloudShadows: true },
   desert: { emitters: SAND },
   ice: { emitters: SNOW },
   red: { emitters: RED_HAZE },

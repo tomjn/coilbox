@@ -6,6 +6,7 @@ import {
   markerZoom,
   POLE_RADII,
 } from "./cityLayer";
+import { OVER_SHADOWS } from "./cloudShadowLayer";
 import { endMarkersToDraw, type RunEnd } from "./endMarkers";
 import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import type { PlacedModelsLayer } from "./placedModelsLayer";
@@ -109,7 +110,10 @@ export function buildEndMarkerLayer(
     8,
   );
   poleGeo.translate(0, POLE_HEIGHT / 2, 0);
-  const poleMat = new THREE.MeshBasicMaterial({ color: POLE_COLOR });
+  const poleMat = new THREE.MeshBasicMaterial({
+    color: POLE_COLOR,
+    transparent: true,
+  });
   // A flat triangle flying east from the top of the pole.
   const pennantGeo = new THREE.BufferGeometry();
   const drop = HEAD_REACH * PENNANT_HEIGHT;
@@ -140,6 +144,7 @@ export function buildEndMarkerLayer(
     const headMat = new THREE.MeshBasicMaterial({
       color: ownerColor(galaxy.nodes[marker.nodeIndex].owner),
       side: THREE.DoubleSide,
+      transparent: true,
     });
     disposables.push(headMat);
     const group = new THREE.Group();
@@ -150,6 +155,7 @@ export function buildEndMarkerLayer(
       marker.end === "start" ? pennantGeo : diamondGeo,
       headMat,
     );
+    for (const part of [pole, head]) part.renderOrder = OVER_SHADOWS;
     // The location under the marker is what the pointer picks.
     pole.raycast = () => {};
     head.raycast = () => {};
