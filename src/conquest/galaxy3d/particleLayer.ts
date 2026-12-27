@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { hashString, mulberry32 } from "../rng";
 import { createBend, FLAT_RADIUS, GLOBE_BEND_GLSL } from "./globe/bend";
-import type { TerrainSurface } from "./terrain";
+import { GALAXY_MIN_DISTANCE, type TerrainSurface } from "./terrain";
 import { PARTICLE_CELLS, PARTICLE_SPRITES, particleAtlas } from "./textures";
 
 /**
@@ -50,6 +50,21 @@ export interface PointEmitter extends EmitterLook {
   /** How wide a particle is. */
   size: readonly [number, number];
   color: readonly [THREE.ColorRepresentation, THREE.ColorRepresentation];
+  /**
+   * How much the emitter grows as the camera pulls back, so it can be seen
+   * from far off: its height, drift and particles go up as the camera's
+   * distance to this power. 0, the default, keeps them the size they are in
+   * the world, and 1 would keep them the same size on screen. Every length
+   * here is as seen from {@link GALAXY_MIN_DISTANCE}.
+   */
+  zoom?: number;
+  /**
+   * How much nearer the camera a particle is taken to be when the scene might
+   * hide it, for an emitter that stands inside a building which would cut its
+   * particles off along a line. Half a particle's width is the least, and the
+   * default.
+   */
+  front?: number;
 }
 
 /**
@@ -138,6 +153,9 @@ attribute vec4 aMotion;
 // The width and height of the box of air it is in, or 0 for a point emitter.
 attribute vec2 aBox;
 attribute vec2 aFade;
+// The power of the camera's distance it grows by.
+attribute float aZoom;
+attribute float aFront;
 // Width at the start and at the end, and the angle it is turned to.
 attribute vec3 aSize;
 attribute vec3 aColorStart;
@@ -163,13 +181,13 @@ vec3 inBox() {
 
 // Where the particle's middle is in the world, "age" of the way through its
 // life. Up is bent with the rest, so on a globe it is away from the centre.
-vec3 particleWorld(float age) {
+vec3 particleWorld(float age, float zoom) {
   vec3 world = aStart;
   if (aBox.x > 0.0) {
     world = boxCorner() + inBox();
   } else {
-    world.y += aMotion.z * age;
-    world.xz += uWind * aMotion.w * age * age;
+    world.y += aMotion.z * age * zoom;
+    world.xz += uWind * aMotion.w * age * age * zoom;
   }
   return globeBend((modelMatrix * vec4(world, 1.0)).xyz);
 }
@@ -186,17 +204,19 @@ float airFade(float depth) {
 
 void main() {
   float age = fract(uTime / aMotion.y + aMotion.x);
-  vec4 view = viewMatrix * vec4(particleWorld(age), 1.0);
-  float halfSize = 0.5 * mix(aSize.x, aSize.y, age);
+  float zoom = pow(uDistance / ${GALAXY_MIN_DISTANCE.toFixed(1)}, aZoom);
+  vec4 view = viewMatrix * vec4(particleWorld(age, zoom), 1.0);
+  float halfSize = 0.5 * mix(aSize.x, aSize.y, age) * zoom;
   float c = cos(aSize.z);
   float s = sin(aSize.z);
   view.xy += mat2(c, s, -s, c) * position.xy * halfSize;
   gl_Position = projectionMatrix * view;
 
   // The quad is flat, and the ground would cut a straight line across one that
-  // stands on it. Its depth is taken from half its width nearer the camera, and
-  // never more than half the way there.
-  vec4 nearer = projectionMatrix * vec4(view.xy, min(view.z + halfSize, view.z * 0.5), 1.0);
+  // stands on it. Its depth is taken from half its width or more nearer the
+  // camera, and never more than half the way there.
+  float front = max(halfSize, aFront);
+  vec4 nearer = projectionMatrix * vec4(view.xy, min(view.z + front, view.z * 0.5), 1.0);
   gl_Position.z = nearer.z / nearer.w * gl_Position.w;
 
   float fade = aBox.x > 0.0
@@ -238,6 +258,8 @@ const ATTRIBUTES = [
   ["aLook", 3],
   ["aBox", 2],
   ["aFade", 2],
+  ["aZoom", 1],
+  ["aFront", 1],
 ] as const;
 const STRIDE = ATTRIBUTES.reduce((sum, [, size]) => sum + size, 0);
 
@@ -319,13 +341,20 @@ export function buildParticleLayer(
   disposables.push(atlas, material, { dispose: () => geometry.dispose() });
 
   const color = new THREE.Color();
-  /** How an emitter's particles are drawn, as `aLook`, `aBox` and `aFade`. */
-  const look = (emitter: ParticleEmitter, box: readonly [number, number]) => [
+  /** The attributes from `aLook` on, which an emitter's particles share. */
+  const look = (
+    emitter: ParticleEmitter,
+    box: readonly [number, number],
+    zoom = 0,
+    front = 0,
+  ) => [
     emitter.opacity,
     PARTICLE_SPRITES[emitter.sprite],
     emitter.blend === "add" ? 1 : 0,
     ...box,
     ...(emitter.fade ?? NO_FADE),
+    zoom,
+    front,
   ];
   const pointBlock = (emitter: PointEmitter): Block => {
     const { count, life, rise, drift, spread, size } = emitter;
@@ -334,7 +363,7 @@ export function buildParticleLayer(
     const random = mulberry32(hashString(emitter.pos.join(" ")));
     const vary = () => 1 + (random() * 2 - 1) * VARIATION;
     const colors = emitter.color.flatMap((c) => color.set(c).toArray());
-    const looks = look(emitter, [0, 0]);
+    const looks = look(emitter, [0, 0], emitter.zoom, emitter.front);
     const data = new Float32Array(count * STRIDE);
     for (let i = 0; i < count; i++) {
       const angle = random() * Math.PI * 2;
