@@ -73,6 +73,42 @@ export interface MapFeature extends MapPoint {
   tileFeature?: number;
 }
 
+/**
+ * A named set of points on a map that a game can use as it likes, such as its
+ * oil spots (`overlayEdits.ts`).
+ */
+export interface PointOverlay {
+  /** Becomes a file name. The parser takes any text: see `keyProblem`. */
+  key: string;
+  name?: string;
+  description?: string;
+  color: string;
+  /** What the value is called, such as "Barrels". */
+  valueName?: string;
+  kinds: PointKind[];
+  points: OverlayPoint[];
+}
+
+/** What a point can look like: a feature, a picture on the ground, or both. */
+export interface PointKind {
+  id: string;
+  feature?: string;
+  /** A name in the document's `markPictures`. */
+  picture?: string;
+  /** The lowest value this kind is for. Blank is below every number. */
+  from?: number;
+}
+
+export interface OverlayPoint extends MapPoint {
+  /** Degrees, as placed features have. */
+  rot: number;
+  value?: number;
+  /** The id of its kind. */
+  kind?: string;
+  /** The author chose the kind by hand, or chose None when `kind` is absent. */
+  chosen?: true;
+}
+
 /** A terrain tile placed on the map. `x` and `z` are its north west corner, each a
  *  multiple of 128. It can be off the map, because a tile can hang over the edge. */
 export interface PlacedTile extends MapPoint {
@@ -183,6 +219,11 @@ export interface MapDoc {
   /** The map's options, written as `mapoptions.lua`. Absent until edited, and
    *  nothing is written. */
   mapOptions?: MapOption[];
+  /** The point overlays. Absent with none. */
+  overlays?: PointOverlay[];
+  /** The keys that no overlay has any more, whose files are out of date. Absent
+   *  with none. */
+  removedOverlays?: string[];
   /** Any field this version does not know, kept for the next save. */
   [unknown: string]: unknown;
 }
@@ -403,6 +444,52 @@ function numbers<K extends string>(
   for (const key of keys)
     if (raw[key] !== undefined) out[key] = number(raw[key], `${path}.${key}`);
   return out;
+}
+
+/** Those of the text fields `keys` that are written. */
+function texts<K extends string>(
+  raw: Record<string, unknown>,
+  path: string,
+  ...keys: K[]
+): { [key in K]?: string } {
+  const out: { [key in K]?: string } = {};
+  for (const key of keys)
+    if (raw[key] !== undefined) out[key] = text(raw[key], `${path}.${key}`);
+  return out;
+}
+
+function pointKind(v: unknown, path: string): PointKind {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    id: text(raw.id, `${path}.id`),
+    ...texts(raw, path, "feature", "picture"),
+    ...numbers(raw, path, "from"),
+  };
+}
+
+function overlayPoint(v: unknown, path: string): OverlayPoint {
+  const raw = record(v, path);
+  if (raw.chosen !== undefined && raw.chosen !== true)
+    fail(`${path}.chosen`, "true or left out");
+  return {
+    ...point(raw, path),
+    rot: number(raw.rot, `${path}.rot`),
+    ...numbers(raw, path, "value"),
+    ...texts(raw, path, "kind"),
+  };
+}
+
+function overlay(v: unknown, path: string): PointOverlay {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    key: text(raw.key, `${path}.key`),
+    ...texts(raw, path, "name", "description", "valueName"),
+    color: text(raw.color, `${path}.color`),
+    kinds: each(raw.kinds, `${path}.kinds`, pointKind),
+    points: each(raw.points, `${path}.points`, overlayPoint),
+  };
 }
 
 function feature(v: unknown, path: string): MapFeature {
@@ -648,6 +735,18 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.tileBlend === undefined
           ? {}
           : { tileBlend: tileBlend(top.tileBlend, "tileBlend") }),
+        ...(top.overlays === undefined
+          ? {}
+          : { overlays: each(top.overlays, "overlays", overlay) }),
+        ...(top.removedOverlays === undefined
+          ? {}
+          : {
+              removedOverlays: each(
+                top.removedOverlays,
+                "removedOverlays",
+                text,
+              ),
+            }),
       },
     };
   } catch (e) {

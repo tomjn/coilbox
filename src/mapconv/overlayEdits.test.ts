@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  emptyHistory,
+  recordEdit,
+  undoEdit,
+} from "@/lib/scenarioEditing/history";
+
+import { emptyMapDoc, type MapDoc, type PointOverlay } from "./mapDoc";
+import type { MirrorRule } from "./metalEdits";
+import {
+  addOverlay,
+  changeOverlay,
+  deleteOverlay,
+  deletePoint,
+  keyProblem,
+  movePoint,
+  placePoint,
+  renameOverlay,
+  setPointValue,
+  turnPoint,
+} from "./overlayEdits";
+import { SYMMETRIES, type Symmetry } from "./symmetry";
+
+const overlay = (key: string): PointOverlay => ({
+  key,
+  color: "#000000",
+  kinds: [],
+  points: [],
+});
+
+const doc = (...keys: string[]): MapDoc =>
+  keys.reduce((d, key) => addOverlay(d, overlay(key)), emptyMapDoc());
+
+const rule = (symmetry: Symmetry, on = true): MirrorRule => ({
+  symmetry,
+  worldWidth: 1024,
+  worldHeight: 1024,
+  on,
+});
+
+const points = (d: MapDoc, index = 0) => d.overlays?.[index].points ?? [];
+
+/** Each point as its place and angle. */
+const lie = (d: MapDoc) => points(d).map((p) => [p.x, p.z, p.rot]);
+
+const what = { rot: 30, value: 5, kind: "well" };
+
+describe("keyProblem", () => {
+  it.each(["oil", "oil_2", "a", "com10", "console"])("allows %s", (key) => {
+    expect(keyProblem(key, ["gas"])).toBeNull();
+  });
+
+  it.each([
+    ["", "form"],
+    ["Oil", "form"],
+    ["2oil", "form"],
+    ["_oil", "form"],
+    ["oil-spot", "form"],
+    ["oil spot", "form"],
+    ["../oil", "form"],
+    ["con", "reserved"],
+    ["lpt1", "reserved"],
+    ["gas", "used"],
+  ])("refuses '%s'", (key, problem) => {
+    expect(keyProblem(key, ["gas"])).toBe(problem);
+  });
+});
+
+describe("overlays and their removed keys", () => {
+  it("lists the old key of a rename and takes it off on a new overlay", () => {
+    const renamed = renameOverlay(doc("oil"), 0, "gas");
+    expect(renamed.overlays?.[0].key).toBe("gas");
+    expect(renamed.removedOverlays).toEqual(["oil"]);
+    const again = addOverlay(renamed, overlay("oil"));
+    expect(again).not.toHaveProperty("removedOverlays");
+  });
+
+  it("takes a key off the list on a rename back to it", () => {
+    const back = renameOverlay(renameOverlay(doc("oil"), 0, "gas"), 0, "oil");
+    expect(back.removedOverlays).toEqual(["gas"]);
+  });
+
+  it("lists a deleted key once, and drops the last overlay's field", () => {
+    const gone = deleteOverlay(doc("oil"), 0);
+    expect(gone).not.toHaveProperty("overlays");
+    expect(gone.removedOverlays).toEqual(["oil"]);
+    const twice = deleteOverlay(addOverlay(gone, overlay("oil")), 0);
+    expect(twice.removedOverlays).toEqual(["oil"]);
+  });
+
+  it("does not list a key another overlay still has", () => {
+    const two = {
+      ...emptyMapDoc(),
+      overlays: [overlay("oil"), overlay("oil")],
+    };
+    expect(deleteOverlay(two, 0)).not.toHaveProperty("removedOverlays");
+    expect(renameOverlay(two, 0, "gas")).not.toHaveProperty("removedOverlays");
+  });
+
+  it("answers the same document for an edit that cannot be done", () => {
+    const d = doc("oil", "gas");
+    expect(addOverlay(d, overlay("oil"))).toBe(d);
+    expect(renameOverlay(d, 0, "gas")).toBe(d);
+    expect(renameOverlay(d, 0, "oil")).toBe(d);
+    expect(renameOverlay(d, 0, "CON")).toBe(d);
+    expect(deleteOverlay(d, 2)).toBe(d);
+  });
+
+  it("changes the texts, and removes one that is emptied", () => {
+    const named = changeOverlay(doc("oil"), 0, {
+      name: "Oil",
+      valueName: "Barrels",
+      color: "#ffffff",
+    });
+    expect(named.overlays?.[0]).toMatchObject({
+      name: "Oil",
+      valueName: "Barrels",
+      color: "#ffffff",
+    });
+    const emptied = changeOverlay(named, 0, { name: "" });
+    expect(emptied.overlays?.[0]).not.toHaveProperty("name");
+    expect(emptied).not.toHaveProperty("removedOverlays");
+  });
+
+  it.each([
+    ["rename", (d: MapDoc) => renameOverlay(d, 0, "gas")],
+    ["delete", (d: MapDoc) => deleteOverlay(d, 0)],
+  ])("takes back a %s and its removed key in one undo", (_, edit) => {
+    const before = doc("oil");
+    const after = edit(before);
+    const history = recordEdit<MapDoc>(emptyHistory, before, after);
+    expect(undoEdit(history, after)?.document).toEqual(before);
+    expect(before).not.toHaveProperty("removedOverlays");
+  });
+});
+
+describe("points", () => {
+  const at = { x: 100, z: 200 };
+  const place = (symmetry: Symmetry, d = doc("oil"), where = at) =>
+    placePoint(d, 0, where, what, rule(symmetry));
+
+  const placed: Record<Symmetry, number[][]> = {
+    none: [],
+    eastWest: [[924, 200, 330]],
+    northSouth: [[100, 824, 150]],
+    bothMirrors: [
+      [924, 200, 330],
+      [100, 824, 150],
+      [924, 824, 210],
+    ],
+    diagonal: [[200, 100, 60]],
+    otherDiagonal: [[824, 924, 240]],
+    centre: [[924, 824, 210]],
+    quarterTurn: [
+      [824, 100, 300],
+      [924, 824, 210],
+      [200, 924, 120],
+    ],
+  };
+
+  it.each(SYMMETRIES)("places, moves and deletes with %s", (symmetry) => {
+    const first = place(symmetry);
+    expect(first.selected).toBe(0);
+    expect(lie(first.doc)).toEqual([[100, 200, 30], ...placed[symmetry]]);
+    for (const p of points(first.doc))
+      expect(p).toMatchObject({ value: 5, kind: "well" });
+
+    const moved = movePoint(first.doc, 0, 0, { x: 300, z: 50 }, rule(symmetry));
+    expect(lie(moved.doc)).toEqual(
+      lie(place(symmetry, doc("oil"), { x: 300, z: 50 }).doc),
+    );
+
+    const gone = deletePoint(moved.doc, 0, 0, rule(symmetry));
+    expect(points(gone.doc)).toEqual([]);
+    expect(gone.selected).toBeNull();
+  });
+
+  it("gives and takes a copy as a point leaves and reaches an axis", () => {
+    const on = place("eastWest", doc("oil"), { x: 512, z: 200 }).doc;
+    expect(points(on)).toHaveLength(1);
+    const off = movePoint(on, 0, 0, at, rule("eastWest")).doc;
+    expect(points(off)).toHaveLength(2);
+    expect(points(off)[1]).toMatchObject({
+      x: 924,
+      rot: 330,
+      value: 5,
+      kind: "well",
+    });
+    const back = movePoint(off, 0, 0, { x: 512, z: 200 }, rule("eastWest"));
+    expect(points(back.doc)).toEqual(points(on));
+  });
+
+  const own = () => {
+    const d = place("eastWest").doc;
+    const [a, b] = points(d);
+    const overlays = [
+      {
+        ...overlay("oil"),
+        points: [a, { ...b, value: 9, kind: "seep", chosen: true as const }],
+      },
+    ];
+    return { ...d, overlays };
+  };
+  const kept = { value: 9, kind: "seep", chosen: true };
+
+  it("keeps a copy's own value and kind when its original moves or turns", () => {
+    const moved = movePoint(own(), 0, 0, { x: 50, z: 60 }, rule("eastWest"));
+    expect(points(moved.doc)[1]).toMatchObject({ x: 974, z: 60, ...kept });
+    const turned = turnPoint(own(), 0, 0, 100, rule("eastWest"));
+    expect(points(turned.doc)[1]).toMatchObject(kept);
+    expect(lie(turned.doc)).toEqual([
+      [100, 200, 100],
+      [924, 200, 260],
+    ]);
+    expect(turned.selected).toBe(0);
+  });
+
+  it("leaves the copy alone when a value is set or cleared", () => {
+    const set = setPointValue(own(), 0, 0, 7);
+    expect(points(set).map((p) => p.value)).toEqual([7, 9]);
+    const cleared = setPointValue(set, 0, 0, undefined);
+    expect(points(cleared)[0]).not.toHaveProperty("value");
+    expect(points(cleared)[1].value).toBe(9);
+  });
+
+  it("holds a moved point on the map", () => {
+    const d = place("none").doc;
+    const moved = movePoint(d, 0, 0, { x: -5, z: 9000 }, rule("none"));
+    expect(lie(moved.doc)).toEqual([[0, 1024, 30]]);
+  });
+
+  it("mirrors nothing with Mirror what I place off", () => {
+    const off = rule("eastWest", false);
+    const d = placePoint(doc("oil"), 0, at, what, off).doc;
+    expect(points(d)).toHaveLength(1);
+    const both = place("eastWest").doc;
+    expect(lie(movePoint(both, 0, 0, { x: 50, z: 60 }, off).doc)[1]).toEqual([
+      924, 200, 330,
+    ]);
+    expect(points(deletePoint(both, 0, 0, off).doc)).toHaveLength(1);
+  });
+
+  it("does not let a point of another overlay stand in a copy's place", () => {
+    const there = placePoint(
+      doc("oil", "gas"),
+      1,
+      { x: 924, z: 200 },
+      what,
+      rule("none"),
+    ).doc;
+    const d = place("eastWest", there).doc;
+    expect(points(d)).toHaveLength(2);
+    expect(points(deletePoint(d, 0, 0, rule("eastWest")).doc, 1)).toEqual(
+      points(there, 1),
+    );
+  });
+
+  it("answers the same document for a point that is not there", () => {
+    const d = place("none").doc;
+    expect(movePoint(d, 0, 4, at, rule("none")).doc).toBe(d);
+    expect(turnPoint(d, 1, 0, 4, rule("none")).doc).toBe(d);
+    expect(setPointValue(d, 0, 4, 1)).toBe(d);
+  });
+});
