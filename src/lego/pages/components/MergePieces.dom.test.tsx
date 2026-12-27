@@ -69,6 +69,25 @@ describe("merging the pieces of a set", () => {
     expect(onMerge).toHaveBeenCalledWith(["hull", "gun", "panel"], "gun");
   });
 
+  it("names what starts to move with the piece that stays", () => {
+    const wheeled: LegoProject = {
+      ...unit,
+      pieces: [
+        ...unit.pieces,
+        meshPiece(RAW, "wheel", "m", { parentId: "panel" }),
+      ],
+      poses: [{ id: "p", name: "Aim", pieces: { hull: { turn: [0, 1, 0] } } }],
+    };
+    show(["panel", "hull"], wheeled);
+    expect(screen.getByRole("status").textContent).toBe(
+      "These now move with hull: wheel",
+    );
+    choose("panel");
+    expect(screen.getByRole("status").textContent).toBe(
+      "These pieces go, and are in use:hull: pose Aim",
+    );
+  });
+
   it("offers no choice when the root is one of them", () => {
     const rooted = {
       ...unit,

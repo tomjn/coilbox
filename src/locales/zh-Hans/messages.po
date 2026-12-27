@@ -61045,6 +61045,10 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr "这些对局的布局并不都相同，所以这里不按队伍划分位置，某个位置的战绩也没有考虑其所在队伍。在上方选择一种布局即可划分。"
 
 #: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
 msgid "These pieces go, and are in use:"
 msgstr ""
 

@@ -61046,6 +61046,10 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr "Te mecze nie mają jednego układu, więc pozycje nie są tu dzielone według drużyn, a bilans pozycji nie uwzględnia drużyny, w której była. Wybierz układ powyżej, aby je podzielić."
 
 #: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
 msgid "These pieces go, and are in use:"
 msgstr ""
 

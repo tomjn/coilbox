@@ -49529,6 +49529,10 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 
 #: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr "These now move with {keptName}: {moving}"
+
+#: src/lego/pages/components/MergePieces.tsx
 msgid "These pieces go, and are in use:"
 msgstr "These pieces go, and are in use:"
 

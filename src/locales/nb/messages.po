@@ -61074,6 +61074,10 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr "Disse kampene har ikke alle samme oppstilling, så posisjoner deles ikke etter lag her, og resultatet for en posisjon er ikke korrigert for laget den var på. Velg en oppstilling over for å dele dem."
 
 #: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
 msgid "These pieces go, and are in use:"
 msgstr ""
 

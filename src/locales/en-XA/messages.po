@@ -49528,6 +49528,10 @@ msgid "These matches are not all one arrangement, so positions are not split by 
 msgstr ""
 
 #: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
 msgid "These pieces go, and are in use:"
 msgstr ""
 
