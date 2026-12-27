@@ -85,6 +85,10 @@ pub fn read_model(file: &Path) -> Result<(Metafile, Model), String> {
             "{path} is {size} bytes, which is far larger than any unit model"
         ));
     }
+    // Assimp has nothing to say about one, and repeats what it said last.
+    if size == 0 {
+        return Err(could_not("the file is empty".to_string()));
+    }
     let bytes = std::fs::read(file).map_err(|e| could_not(e.to_string()))?;
     let extension = crate::model_extension(file);
     if is_disk_only(file) {
@@ -178,6 +182,17 @@ mod tests {
             file.set_len(crate::MAX_MODEL_BYTES + 1).expect("set_len");
             let error = read_model(&path).expect_err(name);
             assert!(error.contains("far larger than any unit model"), "{error}");
+        }
+    }
+
+    #[test]
+    fn an_empty_file_is_said_to_be_empty() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        for name in ["empty.fbx", "empty.stl", "empty.dae"] {
+            let path = dir.path().join(name);
+            std::fs::write(&path, "").expect("write");
+            let error = read_model(&path).expect_err(name);
+            assert!(error.ends_with("the file is empty"), "{error}");
         }
     }
 
