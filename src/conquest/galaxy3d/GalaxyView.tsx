@@ -42,7 +42,12 @@ import { createFocus } from "./focus";
 import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
 import { usePlantedForest } from "./forest3d/usePlantedForest";
-import { createFrameScheduler, refreshesUntilNext } from "./frameDemand";
+import {
+  createFrameScheduler,
+  type FrameActivity,
+  onlyAmbient,
+  refreshesUntilNext,
+} from "./frameDemand";
 import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera, tiltHolder } from "./globe/camera";
@@ -88,6 +93,7 @@ import { buildPlayLayer } from "./playLayer";
 import { buildProvinceLayer } from "./provinceLayer";
 import { reliefPixels } from "./relief";
 import { createSelection } from "./selection";
+import { createStillMap } from "./stillMap";
 import {
   cameraFloorAt,
   clampPanToSheet,
@@ -1255,6 +1261,8 @@ export function GalaxyView({
       if (sources === attachedSources) return;
       attachedSources = sources;
       for (const d of placedDisposables) d.dispose();
+      // The old scenery goes now, and the new may take a while to arrive.
+      renderRef.current?.();
       placedDisposables = [];
       const layer = buildPlacedModels(
         scene,
@@ -1590,6 +1598,16 @@ export function GalaxyView({
       "position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;";
     container.appendChild(labelRenderer.domElement);
 
+    // What is under the effects is drawn once while only they move. Anything
+    // else drawn on the land that moves by itself belongs on this list.
+    const moving = [cloudShadows?.object, particles?.object].filter(
+      (object) => object !== undefined,
+    );
+    const stillMap =
+      moving.length > 0
+        ? createStillMap(scene, disposables, renderer, moving)
+        : undefined;
+
     // Centre the view on the player's own territory (the previewed faction
     // during setup), so switching faction recentres on that faction's worlds
     // rather than always framing the whole galaxy from the origin.
@@ -1827,8 +1845,18 @@ export function GalaxyView({
       particles?.follow(aim, from.position.distanceTo(aim));
       cloudShadows?.follow(from.position);
     };
-    const render = () => {
+    /**
+     * Draw the map. `onlyEffectsMoved` says nothing but the effects has changed
+     * since the last draw, so the rest can come from a picture of it.
+     */
+    const render = (onlyEffectsMoved = false) => {
       if (!renderer || !labelRenderer) return;
+      if (!onlyEffectsMoved) {
+        stillMap?.drop();
+      } else if (stillMap?.isHeld()) {
+        stillMap.draw(drawingCamera);
+        return;
+      }
       const aim = controls?.target ?? focus;
       tendScene(renderer, camera, aim, renderer.domElement.height);
       // One tile of the ground's bake a frame, until it is done.
@@ -1837,7 +1865,11 @@ export function GalaxyView({
       reportBake();
       aimDrawingCamera(drawingCamera, camera, aim);
       bendMarks(cssMarks, globe.radius.value, drawingCamera.position);
-      renderer.render(scene, drawingCamera);
+      if (onlyEffectsMoved && !baking && stillMap?.take(drawingCamera)) {
+        stillMap.draw(drawingCamera);
+      } else {
+        renderer.render(scene, drawingCamera);
+      }
       declutter?.();
       labelRenderer.render(scene, drawingCamera);
     };
@@ -1873,7 +1905,7 @@ export function GalaxyView({
     // request for the same frame. The animation loop below replaces
     // `drawFrame` when motion is allowed. Under reduce-motion a frame only
     // draws, and asks for one more after drawing below full resolution.
-    let drawFrame = (waited: number): number => {
+    let drawFrame = (waited: number, _asked: boolean): number => {
       adaptResolution(waited);
       render();
       return resolution.reduced() ? 1 : 0;
@@ -1881,7 +1913,7 @@ export function GalaxyView({
     // The display's interval is measured whenever the map comes to rest, or to
     // where only effects move, which on a Temperate map is as still as it gets.
     const frames = createFrameScheduler(
-      (waited) => drawFrame(waited),
+      (waited, asked) => drawFrame(waited, asked),
       requestAnimationFrame,
       cancelAnimationFrame,
       () => performance.now(),
@@ -1892,6 +1924,9 @@ export function GalaxyView({
       frames.request();
     };
     renderRef.current = requestRender;
+    // A restored context has lost the still map's picture, so ask for a full
+    // frame. three's own listener was added first, so the renderer is ready.
+    renderer.domElement.addEventListener("webglcontextrestored", requestRender);
     // Nothing draws until the scene's shaders are compiled, which the driver
     // does off the main thread where it can (KHR_parallel_shader_compile).
     let compiling = true;
@@ -2484,7 +2519,7 @@ export function GalaxyView({
     // map always has something moving. Under reduce-motion the scene draws
     // on demand and stays perfectly still.
     if (!reduceMotion) {
-      drawFrame = (waited: number): number => {
+      drawFrame = (waited: number, asked: boolean): number => {
         // The clock the eases started on, not the frame's own timestamp,
         // which can sit a little before a start taken in the same frame.
         const now = performance.now();
@@ -2658,9 +2693,8 @@ export function GalaxyView({
           cameraMoved = controls?.update() ?? false;
         }
         adaptResolution(waited);
-        render();
         const selectedIdx = selection.getIndex();
-        return refreshesUntilNext({
+        const activity = (): FrameActivity => ({
           alwaysMoving: !surface,
           intro: introActive,
           focusEase: cameraFocus.isAnimating(),
@@ -2676,6 +2710,9 @@ export function GalaxyView({
           effects,
           reducedResolution: resolution.reduced(),
         });
+        render(!asked && onlyAmbient(activity()));
+        // Again, because the draw shows or hides the particles.
+        return refreshesUntilNext(activity());
       };
       requestRender();
     }
@@ -2717,7 +2754,8 @@ export function GalaxyView({
     // so it joins the list of 3D views here.
     const unregisterStats = registerCanvas3D({
       renderer,
-      render,
+      render: () => render(),
+      renderEffects: stillMap && (() => render(true)),
       host: container,
     });
 
@@ -2738,6 +2776,10 @@ export function GalaxyView({
       renderer?.domElement.removeEventListener("pointermove", onPointerMove);
       renderer?.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer?.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer?.domElement.removeEventListener(
+        "webglcontextrestored",
+        requestRender,
+      );
       detachWheel();
       controls?.dispose();
       for (const label of labelObjects) label.removeFromParent();
