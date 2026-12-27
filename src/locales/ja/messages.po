@@ -1079,6 +1079,11 @@ msgstr "{0, plural, other {# 件の命令はマップ外に置かれていたた
 msgid "{0, plural, one {# orphaned blob} other {# orphaned blobs}}"
 msgstr "{0, plural, other {孤立した blob # 個}}"
 
+#. placeholder {0}: lost.overlayPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# overlay point} other {# overlay points}}"
+msgstr "{0, plural, other {オーバーレイの点 # 個}}"
+
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy

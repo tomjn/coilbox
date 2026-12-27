@@ -16,6 +16,7 @@ import { clampToMap } from "@/placement/pointer";
 
 import type { MapDoc, MapPoint, OverlayPoint, PointOverlay } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
+import { UNMARKED } from "./placedCopies";
 import {
   changeThing,
   deleteThing,
@@ -42,7 +43,7 @@ export function keyProblem(
 }
 
 /** The document with `overlays`, with `old` listed as removed unless an overlay
- *  still has it, and `used` taken off the list. */
+ *  still has it or it was never allowed, and `used` taken off the list. */
 function withKeys(
   doc: MapDoc,
   overlays: PointOverlay[],
@@ -50,7 +51,12 @@ function withKeys(
   used?: string,
 ): MapDoc {
   const removed = new Set(doc.removedOverlays);
-  if (old !== undefined && !overlays.some((one) => one.key === old))
+  // No file is written for a key that was never allowed.
+  if (
+    old !== undefined &&
+    !keyProblem(old, []) &&
+    !overlays.some((one) => one.key === old)
+  )
     removed.add(old);
   if (used !== undefined) removed.delete(used);
   const next: MapDoc = { ...doc, overlays, removedOverlays: [...removed] };
@@ -159,7 +165,9 @@ export function placePoint(
     ...(value !== undefined && { value }),
     ...(kind !== undefined && { kind }),
   };
-  return editPoints(doc, index, (points) => placeThing(points, placed, rule));
+  return editPoints(doc, index, (points) =>
+    placeThing<OverlayPoint>(points, placed, rule, UNMARKED),
+  );
 }
 
 /** Change where a point is or which way it faces, and its copies with it. */
@@ -171,7 +179,13 @@ function changePoint(
   rule: MirrorRule,
 ): PointEdit {
   return editPoints(doc, index, (points) =>
-    changeThing(points, point, { ...points[point], ...change }, rule),
+    changeThing<OverlayPoint>(
+      points,
+      point,
+      { ...points[point], ...change },
+      rule,
+      UNMARKED,
+    ),
   );
 }
 

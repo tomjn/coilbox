@@ -430,3 +430,33 @@ describe("the start positions", () => {
     });
   });
 });
+
+describe("the points of overlays", () => {
+  const overlay = (points: object[]) => ({
+    key: "oil",
+    color: "#000000",
+    kinds: [],
+    points: points as NonNullable<MapDoc["overlays"]>[number]["points"],
+  });
+  // A `marks` is a field that coilbox does not know.
+  const held = { rot: 90, value: 5, chosen: true as const, marks: [null] };
+
+  it("moves them, and drops and counts those cut off", () => {
+    const doc: MapDoc = {
+      ...emptyMapDoc(),
+      overlays: [
+        overlay([
+          { x: 511, z: 0, ...held },
+          { x: 600, z: 100, ...held },
+        ]),
+        overlay([{ x: 900, z: 1537, ...held }]),
+      ],
+    };
+    const { doc: next, lost } = resizeDoc(doc, CUT, library);
+    expect(lost).toEqual({ ...NOTHING_LOST, overlayPoints: 2 });
+    expect(next.overlays).toEqual([
+      overlay([{ x: 88, z: 100, ...held }]),
+      overlay([]),
+    ]);
+  });
+});

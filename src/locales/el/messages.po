@@ -1079,6 +1079,11 @@ msgstr "{0, plural, one {# εντολή τοποθετήθηκε εκτός χά
 msgid "{0, plural, one {# orphaned blob} other {# orphaned blobs}}"
 msgstr "{0, plural, one {# ορφανό blob} other {# ορφανά blobs}}"
 
+#. placeholder {0}: lost.overlayPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# overlay point} other {# overlay points}}"
+msgstr "{0, plural, one {# σημείο επικάλυψης} other {# σημεία επικάλυψης}}"
+
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy

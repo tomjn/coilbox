@@ -1079,6 +1079,11 @@ msgstr "{0, plural, one {# ordine è stato piazzato fuori dalla mappa e non vien
 msgid "{0, plural, one {# orphaned blob} other {# orphaned blobs}}"
 msgstr "{0, plural, one {# blob orfano} other {# blob orfani}}"
 
+#. placeholder {0}: lost.overlayPoints
+#: src/mapconv/pages/components/MapSizeSection.tsx
+msgid "{0, plural, one {# overlay point} other {# overlay points}}"
+msgstr "{0, plural, one {# punto di sovrapposizione} other {# punti di sovrapposizione}}"
+
 #. placeholder {0}: counts.packages
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy

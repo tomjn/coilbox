@@ -210,3 +210,51 @@ describe("mirrorDoc under every kind", () => {
     },
   );
 });
+
+describe("mirrorDoc with point overlays", () => {
+  const overlay = (key: string, points: object[]) => ({
+    key,
+    color: "#000000",
+    kinds: [],
+    points: points as NonNullable<MapDoc["overlays"]>[number]["points"],
+  });
+  const held = { value: 5, kind: "well", chosen: true as const };
+  const before: MapDoc = {
+    ...emptyMapDoc(),
+    overlays: [
+      overlay("oil", [
+        { x: 100, z: 200, rot: 30, ...held },
+        { x: 900, z: 900, rot: 0 },
+      ]),
+      // Where the copy of the first overlay's point goes.
+      overlay("gas", [
+        { x: 924, z: 200, rot: 0 },
+        { x: 10, z: 20, rot: 0 },
+      ]),
+    ],
+  };
+  const made = mirrorDoc(before, WEST, NO_TILES);
+
+  it("keeps the points of the kept side and copies them", () => {
+    expect(made.overlays?.map(({ points }) => points)).toEqual([
+      [
+        { x: 100, z: 200, rot: 30, ...held },
+        { x: 924, z: 200, rot: 330, ...held },
+      ],
+      [
+        { x: 10, z: 20, rot: 0 },
+        { x: 1014, z: 20, rot: 0 },
+      ],
+    ]);
+    expect(mirrorDoc(made, WEST, NO_TILES)).toBe(made);
+  });
+
+  it("does not read a field called marks", () => {
+    const point = { x: 100, z: 200, rot: 0, marks: [null] };
+    const doc = { ...emptyMapDoc(), overlays: [overlay("oil", [point])] };
+    expect(mirrorDoc(doc, WEST, NO_TILES).overlays?.[0].points[1]).toEqual({
+      ...point,
+      x: 924,
+    });
+  });
+});
