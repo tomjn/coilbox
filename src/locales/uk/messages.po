@@ -3448,7 +3448,7 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "{file} від {who} не збігся зі своєю контрольною сумою"
 
 #: src/mapconv/pages/components/OverlayFields.tsx
-msgid "{file} in this map was not written by coilbox, so this overlay is not written."
+msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
 msgstr ""
 
 #: src/content/caches.ts
@@ -13901,7 +13901,7 @@ msgstr "Інше посилання ще відкрите. Дайте відпо
 msgid "Another option has this key."
 msgstr "Інший параметр уже має цей ключ."
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Another overlay has this key."
 msgstr ""
 
@@ -14015,6 +14015,10 @@ msgstr "Будь-яка кількість гравців"
 #, fuzzy
 msgid "any of these hold"
 msgstr "виконується будь-яка з цих умов"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Any other fields and any Lua in the file will be lost."
+msgstr ""
 
 #: src/content/mapAggregateExport.ts
 #, fuzzy
@@ -17302,6 +17306,7 @@ msgstr "Не може пошкодити власний юніт"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
 #: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
@@ -30990,6 +30995,14 @@ msgstr "Якщо сервер розриває з’єднання, Coilbox зн
 msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
 msgstr "Якщо у вас його немає, Coilbox завантажить його із дзеркал хабу до вашої папки завантажень."
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "If you replace the file, any other fields and any Lua in it will be lost."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "If you use its points, they take the place of the points of this overlay."
+msgstr ""
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/multiplayer/pages/IgnoreSettings.tsx
 #, fuzzy
@@ -32159,6 +32172,10 @@ msgstr "Його буде видалено з папки мапи на диск�
 msgid "It is in the style list under Generate on the Models page."
 msgstr "Він у списку стилів у розділі «Згенерувати» на сторінці «Моделі»."
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "It is left as it is until this overlay has a point and you press Replace the file."
+msgstr ""
+
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
@@ -32444,6 +32461,10 @@ msgstr "Власне поле <0>builder</0> вимкнено, тож рушій
 #, fuzzy
 msgid "Its picture is fully opaque. An .s3o reads that picture's alpha as the team-colour mask, and fully opaque means every pixel of the model is painted in the player's colour, so the alpha has been written to nothing instead: the model keeps its own colours and has no team-colour markings. The .glb export drops the mask on the way out, so this is what a coilbox model that has been to Blender and back looks like. Point the model at the game's own texture on the Texture tab to get the markings back."
 msgstr "Її зображення повністю непрозоре. .s3o читає альфу цього зображення як маску кольору команди, а повна непрозорість означає, що кожен піксель моделі фарбується кольором гравця, тому альфу не записано: модель зберігає власні кольори й не має позначок кольору команди. Експорт .glb відкидає маску, тож так виглядає модель coilbox, що побувала в Blender і повернулася. Укажіть для моделі власну текстуру гри на вкладці «Текстура», щоб повернути позначки."
+
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Its points are not in this project. If you replace the file, they are lost when the overlays are next written."
+msgstr ""
 
 #: src/lego/connectors.ts
 #, fuzzy
@@ -43451,6 +43472,10 @@ msgstr "Перевірка перетину"
 msgid "overlapping another building, in red"
 msgstr "перекриває іншу будівлю, червоним"
 
+#: src/mapconv/pages/components/OverlayFileOffers.tsx
+msgid "Overlay files in this map"
+msgstr ""
+
 #: src/mapconv/pages/components/OverlayList.tsx
 msgid "Overlays"
 msgstr ""
@@ -48324,6 +48349,7 @@ msgstr "повторюється · {cooldown} с"
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/play/ChobbyPresetsView.tsx
@@ -48339,6 +48365,10 @@ msgstr "Замінити"
 #, fuzzy
 msgid "Replace {0}?"
 msgstr "Замінити {0}?"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Replace {file}?"
+msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -48374,6 +48404,11 @@ msgstr "Замінити налаштування"
 #, fuzzy
 msgid "Replace textures already there"
 msgstr "Замінити наявні текстури"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Replace the file"
+msgstr ""
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
@@ -48458,6 +48493,7 @@ msgid "Replaces the actual range in the range-dependent damage formula, when set
 msgstr "Замінює фактичну дальність у формулі шкоди, що залежить від дальності, якщо задано ненульове значення."
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #, fuzzy
 msgid "Replacing…"
 msgstr "Заміна…"
@@ -61697,14 +61733,14 @@ msgstr "Ця мапа"
 msgid "This map ({0})"
 msgstr "Ця мапа ({0})"
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "This map already has {name}"
+msgstr ""
+
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #, fuzzy
 msgid "This map already has a feature of that name."
 msgstr "Ця мапа вже має об’єкт із такою назвою."
-
-#: src/mapconv/pages/components/OverlayKeyField.tsx
-msgid "This map already has an overlay file called {file}."
-msgstr ""
 
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -65557,6 +65593,11 @@ msgstr "Скористайтеся «Створити в LAN», щоб вибр�
 msgid "Use it"
 msgstr "Використати"
 
+#: src/mapconv/pages/components/OverlayFileOffers.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Use its points"
+msgstr ""
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 #, fuzzy
 msgid "Use its script"
@@ -65577,7 +65618,7 @@ msgstr "Використати збережену таблицю"
 msgid "Use shared"
 msgstr "Використати спільне"
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
 msgstr ""
 
@@ -67754,7 +67795,7 @@ msgstr "Ширина вікна"
 msgid "Windows asks whether to allow a program the first time it opens a port. The engine asks while your game is starting, which is the worst moment to be answering questions. Answer for all of them now instead."
 msgstr "Windows питає, чи дозволити програмі, коли вона вперше відкриває порт. Рушій питає під час запуску гри – це найгірший момент для відповідей на запитання. Дайте відповідь для всіх програм зараз."
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Windows does not allow this name for a file."
 msgstr ""
 

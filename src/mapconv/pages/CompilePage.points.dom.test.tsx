@@ -31,6 +31,7 @@ const m = vi.hoisted(() => ({
   files: [] as object[],
   readError: null as string | null,
   writeOverlays: vi.fn(),
+  compiling: undefined as Promise<void> | undefined,
   handle: null as unknown,
 }));
 
@@ -58,7 +59,10 @@ vi.mock("../bindings", () => ({
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcCancel: async () => {},
-  mcCompile: async () => ({ smfPath: "/m/m.smf", outSuffix: "m" }),
+  mcCompile: async () => {
+    await m.compiling;
+    return { smfPath: "/m/m.smf", outSuffix: "m" };
+  },
   mcInstallMap: async () => ({ installed: true }),
   mcOpenPath: async () => {},
   mcPackMap: async () => ({}),
@@ -145,16 +149,24 @@ vi.mock("./components/PathField", () => ({
   PathField: ({
     label,
     value,
+    onChange,
     onInfo,
   }: {
     label: string;
     value: string;
+    onChange?: (value: string) => void;
     onInfo?: (info: { width: number; height: number }) => void;
   }) => {
     // The page learns the map's size from the texture it decodes.
     // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
     useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
-    return <input aria-label={label} value={value} readOnly />;
+    return (
+      <input
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
+      />
+    );
   },
 }));
 vi.mock("./components/useStartPositionDrag", () => ({
@@ -205,7 +217,7 @@ function scene() {
 const READY = {
   maintexture: "/m/texture.png",
   // The field says how large the texture is.
-  openSections: ["texture"],
+  openSections: ["texture", "output"],
   outDir: "/m",
   outSuffix: "m",
   advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
@@ -294,6 +306,7 @@ afterEach(() => {
   m.written = null;
   m.files = [];
   m.readError = null;
+  m.compiling = undefined;
   m.writeOverlays.mockReset();
 });
 
@@ -411,15 +424,12 @@ describe("with no overlay", () => {
     expect(rail().getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("refuses the key of a file in the folder, and makes an overlay of another", async () => {
+  it("asks about the key of a file in the folder, and takes another as it is", async () => {
     m.files = [{ key: "oil", own: false, overlay: null, error: null }];
     await setup();
     fireEvent.click(panel().getByRole("button", { name: "Add overlay" }));
     const field = panel().getByRole("textbox", { name: "Key" });
     fireEvent.change(field, { target: { value: "oil" } });
-    expect(
-      panel().getByText("This map already has an overlay file called oil.lua."),
-    ).toBeTruthy();
     fireEvent.change(field, { target: { value: "gas" } });
     fireEvent.keyDown(field, { key: "Enter" });
     click(512, 640);
@@ -550,5 +560,330 @@ describe("the layer switch", () => {
     await setup(TWO);
     expect(chip().getAttribute("aria-pressed")).toBe("true");
     expect(chip().textContent).toContain("Points 2");
+  });
+});
+
+describe("a file that the project does not use (issue #7245)", () => {
+  const contents = {
+    name: "Oil",
+    description: "Seeps",
+    valueName: "Barrels",
+    points: [
+      { x: 100, z: 200, value: 150, feature: "seep", heading: 16384 },
+      { x: 300, z: 400 },
+    ],
+  };
+  const oilFile = (own: boolean) => ({
+    key: "oil",
+    own,
+    overlay: contents,
+    error: null,
+  });
+  const offers = () =>
+    panel().queryByRole("list", { name: "Overlay files in this map" });
+  const press = (name: string, within_ = screen) =>
+    act(async () => {
+      fireEvent.click(within_.getByRole("button", { name }));
+    });
+  const compile = () =>
+    act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
+    });
+  const lastWrite = () => m.writeOverlays.mock.lastCall?.[0];
+  const sent = {
+    key: "oil",
+    name: "Oil",
+    description: "Seeps",
+    valueName: "Barrels",
+    points: [
+      { x: 100, z: 200, rot: 90, value: 150, feature: "seep" },
+      { x: 300, z: 400, rot: 0 },
+    ],
+  };
+  const doc = () => JSON.parse(m.written ?? "{}") as MapDoc;
+  const keys = () => (doc().overlays ?? []).map((one) => one.key);
+
+  it("takes a file of coilbox's in, and writes the same points", async () => {
+    m.files = [oilFile(true)];
+    await setup();
+    expect(m.written).toBeNull();
+    await press("Use its points");
+    expect(offers()).toBeNull();
+    await compile();
+    expect(JSON.parse(JSON.stringify(lastWrite()))).toMatchObject({
+      overlays: [sent],
+      takeOver: [],
+    });
+    await press("Undo");
+    await waitFor(() => expect(keys()).toEqual([]), { timeout: 3000 });
+    expect(undo().disabled).toBe(true);
+  });
+
+  it("takes an author's file in, and does not change it at a write", async () => {
+    m.files = [oilFile(false)];
+    await setup();
+    await press("Use its points");
+    expect(
+      panel().getByText(/Changes made here do not reach the game/),
+    ).toBeTruthy();
+    expect(m.writeOverlays).not.toHaveBeenCalled();
+    await compile();
+    expect(lastWrite().takeOver).toEqual([]);
+    await waitFor(() => expect(keys()).toEqual(["oil"]), { timeout: 3000 });
+  });
+
+  it("names a file that did not run, and one whose name is no key", async () => {
+    m.files = [
+      { key: "gas", own: false, overlay: null, error: "gas.lua: bad" },
+      { ...oilFile(false), key: "Tar" },
+    ];
+    await setup();
+    expect(panel().getByText("gas.lua: bad")).toBeTruthy();
+    expect(panel().getByText("Tar.lua")).toBeTruthy();
+    expect(panel().getByText(/^Use small letters/)).toBeTruthy();
+    expect(
+      panel().queryByRole("button", { name: "Use its points" }),
+    ).toBeNull();
+  });
+
+  it("replaces only when the button's question is answered with yes", async () => {
+    m.files = [oilFile(false)];
+    await setup({ overlays: [overlay("oil", 256), overlay("gas", 768)] });
+    for (const no of [
+      () => press("Cancel"),
+      async () => {
+        fireEvent.keyDown(screen.getByRole("button", { name: "Cancel" }), {
+          key: "Escape",
+        });
+      },
+    ]) {
+      await press("Replace the file");
+      expect(
+        screen.getByText(
+          "Any other fields and any Lua in the file will be lost.",
+        ),
+      ).toBeTruthy();
+      await no();
+      expect(screen.queryByRole("button", { name: "Replace" })).toBeNull();
+    }
+    expect(m.writeOverlays).not.toHaveBeenCalled();
+    await press("Replace the file");
+    await press("Replace");
+    expect(m.writeOverlays).toHaveBeenCalledTimes(1);
+    expect(lastWrite()).toMatchObject({ takeOver: ["oil"], removed: [] });
+    expect(lastWrite().overlays.map((one: { key: string }) => one.key)).toEqual(
+      ["oil"],
+    );
+    // The yes was for that write alone.
+    await compile();
+    expect(lastWrite().takeOver).toEqual([]);
+  });
+
+  const typeKey = async (field: HTMLElement, leave: boolean) => {
+    fireEvent.change(field, { target: { value: "oil" } });
+    await act(async () => {
+      if (leave) fireEvent.blur(field);
+      else fireEvent.keyDown(field, { key: "Enter" });
+    });
+  };
+  const dialog = () => screen.queryByRole("dialog");
+  const keyField = () =>
+    panel().getByRole<HTMLInputElement>("textbox", { name: "Key" });
+
+  for (const own of [true, false]) {
+    const whose = own ? "coilbox's" : "the author's";
+
+    it(`asks on a new overlay for ${whose} file`, async () => {
+      m.files = [oilFile(own)];
+      await setup();
+      await press("Add overlay");
+      await typeKey(keyField(), false);
+      expect(dialog()).toBeTruthy();
+      await press("Cancel");
+      expect(dialog()).toBeNull();
+      expect(m.written).toBeNull();
+
+      await typeKey(keyField(), false);
+      await press("Use its points");
+      await waitFor(() => expect(keys()).toEqual(["oil"]), { timeout: 3000 });
+      expect(doc().overlays?.[0].points).toHaveLength(2);
+      await press("Undo");
+      await waitFor(() => expect(keys()).toEqual([]), { timeout: 3000 });
+      expect(undo().disabled).toBe(true);
+      expect(m.writeOverlays).not.toHaveBeenCalled();
+    });
+
+    it(`keeps no yes from a new overlay with no points, over ${whose} file`, async () => {
+      m.files = [oilFile(own)];
+      await setup();
+      await press("Add overlay");
+      await typeKey(keyField(), false);
+      await press("Replace the file");
+      await waitFor(() => expect(keys()).toEqual(["oil"]), { timeout: 3000 });
+      expect(doc().overlays?.[0].points).toEqual([]);
+      click(512, 640);
+      expect(m.writeOverlays).not.toHaveBeenCalled();
+      await compile();
+      expect(lastWrite().takeOver).toEqual([]);
+      await waitFor(() => expect(doc().overlays?.[0].points).toHaveLength(1), {
+        timeout: 3000,
+      });
+    });
+
+    it(`asks on a rename to ${whose} file`, async () => {
+      m.files = [oilFile(own)];
+      await setup({ overlays: [overlay("tar", 256)] });
+      for (const leave of [false, true]) {
+        await typeKey(keyField(), leave);
+        expect(dialog()).toBeTruthy();
+        await press("Cancel");
+        expect(keyField().value).toBe("tar");
+      }
+      expect(undo().disabled).toBe(true);
+
+      await typeKey(keyField(), true);
+      await press("Use its points");
+      await waitFor(() => expect(keys()).toEqual(["oil"]), { timeout: 3000 });
+      expect(doc().overlays?.[0].points).toHaveLength(2);
+      expect(m.writeOverlays).not.toHaveBeenCalled();
+      await press("Undo");
+      await waitFor(() => expect(keys()).toEqual(["tar"]), { timeout: 3000 });
+      expect(undo().disabled).toBe(true);
+
+      await typeKey(keyField(), false);
+      await press("Replace the file");
+      await waitFor(() => expect(keys()).toEqual(["oil"]), { timeout: 3000 });
+      expect(doc().overlays?.[0].points).toHaveLength(1);
+      // An author's file is written at once, and coilbox's at the next write.
+      if (own) expect(m.writeOverlays).not.toHaveBeenCalled();
+      else expect(lastWrite()).toMatchObject({ takeOver: ["oil"] });
+    });
+  }
+
+  const rename = async (to: string) => {
+    fireEvent.change(keyField(), { target: { value: to } });
+    await act(async () => {
+      fireEvent.keyDown(keyField(), { key: "Enter" });
+    });
+  };
+  const savedKeys = (want: string[]) =>
+    waitFor(() => expect(keys()).toEqual(want), { timeout: 3000 });
+
+  it("does not remove a taken in file when the taking is undone", async () => {
+    m.files = [oilFile(true)];
+    await setup();
+    await press("Use its points");
+    await compile();
+    await press("Undo");
+    await savedKeys([]);
+    await compile();
+    expect(lastWrite()).toMatchObject({ overlays: [], removed: [] });
+  });
+
+  it("removes a taken in file when its overlay is deleted", async () => {
+    m.files = [oilFile(true)];
+    await setup();
+    await press("Use its points");
+    await compile();
+    await press("Delete overlay");
+    await savedKeys([]);
+    await compile();
+    expect(lastWrite().removed).toEqual(["oil"]);
+  });
+
+  for (const [how, giveUp, left] of [
+    ["renamed back", () => rename("tar"), ["tar"]],
+    ["deleted", () => press("Delete overlay"), []],
+  ] as const) {
+    it(`removes no claimed file when the overlay is ${how} unwritten`, async () => {
+      m.files = [oilFile(true)];
+      await setup({ overlays: [overlay("tar", 256)] });
+      await rename("oil");
+      await press("Replace the file");
+      await giveUp();
+      await savedKeys([...left]);
+      expect(doc().removedOverlays ?? []).not.toContain("oil");
+      await compile();
+      expect(lastWrite().removed).not.toContain("oil");
+    });
+  }
+
+  it("removes a claimed file's overlay once a write has replaced it", async () => {
+    m.files = [oilFile(true)];
+    await setup({ overlays: [overlay("tar", 256)] });
+    await rename("oil");
+    await press("Replace the file");
+    await compile();
+    await rename("tar");
+    await savedKeys(["tar"]);
+    await compile();
+    expect(lastWrite().removed).toContain("oil");
+  });
+
+  const writeTo = async (dir: string) => {
+    fireEvent.change(screen.getByLabelText("Output folder"), {
+      target: { value: dir },
+    });
+    await act(async () => {});
+  };
+  const undoAll = async () => {
+    for (let step = 0; step < 10 && !undo().disabled; step++)
+      await press("Undo");
+  };
+
+  it("remembers a taken in file while another folder is written", async () => {
+    m.files = [oilFile(true)];
+    await setup();
+    await press("Use its points");
+    await compile();
+    await writeTo("/b");
+    await compile();
+    await writeTo("/m");
+    await compile();
+    await undoAll();
+    await savedKeys([]);
+    await compile();
+    expect(lastWrite()).toMatchObject({ outDir: "/m", removed: [] });
+  });
+
+  it("holds a claim while another folder is written", async () => {
+    m.files = [oilFile(true)];
+    await setup({ overlays: [overlay("tar", 256)] });
+    await rename("oil");
+    await press("Replace the file");
+    await writeTo("/b");
+    await compile();
+    await rename("tar");
+    await savedKeys(["tar"]);
+    expect(doc().removedOverlays ?? []).not.toContain("oil");
+    // What was written to the other folder is still taken away from it.
+    await compile();
+    expect(lastWrite()).toMatchObject({ outDir: "/b" });
+    expect(lastWrite().removed).toContain("oil");
+    await writeTo("/m");
+    await compile();
+    expect(lastWrite()).toMatchObject({ outDir: "/m" });
+    expect(lastWrite().removed).not.toContain("oil");
+  });
+
+  it("offers no replace in the question while a compile runs", async () => {
+    m.files = [oilFile(false)];
+    let finish = () => {};
+    m.compiling = new Promise<void>((done) => {
+      finish = done;
+    });
+    await setup({ overlays: [overlay("tar", 256)] });
+    await compile();
+    fireEvent.change(keyField(), { target: { value: "oil" } });
+    await act(async () => {
+      fireEvent.keyDown(keyField(), { key: "Enter" });
+    });
+    const replace = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Replace the file",
+    });
+    expect(replace.disabled).toBe(true);
+    await act(async () => finish());
+    expect(replace.disabled).toBe(false);
+    await press("Cancel");
   });
 });

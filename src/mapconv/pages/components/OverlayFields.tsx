@@ -1,11 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Input } from "@picoframe/frame";
 import { useEffect, useId, useRef, useState } from "react";
+import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { PointOverlay } from "../../mapDoc";
-import { changeOverlay, renameOverlay } from "../../overlayEdits";
-import { authorsFile } from "../../overlayFiles";
+import {
+  changeOverlay,
+  keyProblem,
+  renameOverlay,
+  takeOverlay,
+} from "../../overlayEdits";
+import { authorsFile, overlayFromFile } from "../../overlayFiles";
 import { useCommitDraft } from "./CommitField";
 import type { MapToolPanelProps } from "./mapTools";
 import { OverlayKeyField } from "./OverlayKeyField";
@@ -99,7 +105,19 @@ export function OverlayFields({
   overlay,
 }: MapToolPanelProps & { index: number; overlay: PointOverlay }) {
   const { t } = useLingui();
-  const { files, nextValue, setNextValue, carryOver } = usePointTool();
+  const {
+    files,
+    nextValue,
+    setNextValue,
+    carryOver,
+    selectOverlay,
+    folder,
+    outDir,
+    replaceFile,
+    noteFile,
+    writeBusy,
+    writeError,
+  } = usePointTool();
   const descriptionId = useId();
   const set = (next: Parameters<typeof changeOverlay>[2]) =>
     change(changeOverlay(doc, index, next));
@@ -118,9 +136,23 @@ export function OverlayFields({
             .filter((_, i) => i !== index)
             .map((one) => one.key)}
           removed={doc.removedOverlays ?? []}
-          onTake={(key) => {
+          points={overlay.points.length}
+          onTake={(key, replaced) => {
             carryOver(overlay.key, key);
+            if (replaced?.own) noteFile(key, "replaced");
             change(renameOverlay(doc, index, key));
+            // With no point there is nothing to write yet, and the yes is not
+            // kept: the button below asks again.
+            if (replaced && !replaced.own && overlay.points.length > 0)
+              void replaceFile({ ...overlay, key });
+          }}
+          onUse={(key, used) => {
+            if (!used.overlay) return;
+            const read = overlayFromFile(key, used.overlay, overlay.color);
+            carryOver(overlay.key, key);
+            noteFile(key, "taken");
+            change(takeOverlay(doc, index, read));
+            selectOverlay(index);
           }}
         />
         <TextField
@@ -165,12 +197,36 @@ export function OverlayFields({
         />
       </div>
       {inWay && (
-        <p className="break-words text-xs text-destructive">
-          <Trans>
-            {file} in this map was not written by coilbox, so this overlay is
-            not written.
-          </Trans>
-        </p>
+        <div className="space-y-1.5">
+          <p className="break-words text-xs text-destructive">
+            <Trans>
+              {file} in this map was not written by coilbox. Changes made here
+              do not reach the game while that file is there.
+            </Trans>
+          </p>
+          {!keyProblem(overlay.key, []) && (
+            <ConfirmPopover
+              // A question about one file is not an answer about another.
+              key={`${folder}|${outDir}|${file}`}
+              triggerProps={{
+                size: "sm",
+                variant: "outline",
+                className: "h-7 px-2",
+                disabled: writeBusy || overlay.points.length === 0,
+              }}
+              heading={t`Replace ${file}?`}
+              description={t`Any other fields and any Lua in the file will be lost.`}
+              confirmLabel={t`Replace`}
+              busyLabel={t`Replacing…`}
+              onConfirm={() => replaceFile(overlay)}
+            >
+              <Trans>Replace the file</Trans>
+            </ConfirmPopover>
+          )}
+          {writeError && (
+            <p className="break-words text-xs text-destructive">{writeError}</p>
+          )}
+        </div>
       )}
     </>
   );

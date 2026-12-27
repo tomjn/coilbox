@@ -3448,7 +3448,7 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "{file} von {who} stimmte nicht mit der Prüfsumme überein"
 
 #: src/mapconv/pages/components/OverlayFields.tsx
-msgid "{file} in this map was not written by coilbox, so this overlay is not written."
+msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
 msgstr ""
 
 #: src/content/caches.ts
@@ -13901,7 +13901,7 @@ msgstr "Ein anderer Link ist noch offen. Beantworten oder schließen Sie ihn und
 msgid "Another option has this key."
 msgstr "Eine andere Option hat diesen Schlüssel."
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Another overlay has this key."
 msgstr ""
 
@@ -14015,6 +14015,10 @@ msgstr "Beliebig viele Spieler"
 #, fuzzy
 msgid "any of these hold"
 msgstr "eine davon gilt"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Any other fields and any Lua in the file will be lost."
+msgstr ""
 
 #: src/content/mapAggregateExport.ts
 #, fuzzy
@@ -17302,6 +17306,7 @@ msgstr "Kann der eigenen Einheit nicht schaden"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
 #: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
@@ -30990,6 +30995,14 @@ msgstr "Trennt der Server die Verbindung, meldet sich Coilbox erneut an und trit
 msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
 msgstr "Wenn Sie sie nicht haben, lädt Coilbox sie von den Mirrors des Hubs in Ihren Download-Ordner herunter."
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "If you replace the file, any other fields and any Lua in it will be lost."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "If you use its points, they take the place of the points of this overlay."
+msgstr ""
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/multiplayer/pages/IgnoreSettings.tsx
 #, fuzzy
@@ -32159,6 +32172,10 @@ msgstr "Sie wird aus dem Ordner der Karte auf der Festplatte gelöscht."
 msgid "It is in the style list under Generate on the Models page."
 msgstr "Es steht in der Stilliste unter Generieren auf der Seite Modelle."
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "It is left as it is until this overlay has a point and you press Replace the file."
+msgstr ""
+
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
@@ -32444,6 +32461,10 @@ msgstr "Sein eigenes Feld <0>builder</0> ist aus, daher gibt die Engine ihm kein
 #, fuzzy
 msgid "Its picture is fully opaque. An .s3o reads that picture's alpha as the team-colour mask, and fully opaque means every pixel of the model is painted in the player's colour, so the alpha has been written to nothing instead: the model keeps its own colours and has no team-colour markings. The .glb export drops the mask on the way out, so this is what a coilbox model that has been to Blender and back looks like. Point the model at the game's own texture on the Texture tab to get the markings back."
 msgstr "Sein Bild ist voll deckend. Eine .s3o liest das Alpha dieses Bilds als Teamfarben-Maske, und voll deckend heißt, dass jedes Pixel des Modells in Spielerfarbe gemalt wird. Daher wurde das Alpha auf nichts gesetzt: Das Modell behält seine eigenen Farben und hat keine Teamfarben-Markierungen. Der .glb-Export verwirft die Maske, daher sieht so ein coilbox-Modell aus, das in Blender und zurück war. Verweisen Sie das Modell im Texturen-Tab auf die eigene Textur des Spiels, um die Markierungen zurückzubekommen."
+
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Its points are not in this project. If you replace the file, they are lost when the overlays are next written."
+msgstr ""
 
 #: src/lego/connectors.ts
 #, fuzzy
@@ -43451,6 +43472,10 @@ msgstr "Überschneidungsprüfung"
 msgid "overlapping another building, in red"
 msgstr "überlappt ein anderes Gebäude, in Rot"
 
+#: src/mapconv/pages/components/OverlayFileOffers.tsx
+msgid "Overlay files in this map"
+msgstr ""
+
 #: src/mapconv/pages/components/OverlayList.tsx
 msgid "Overlays"
 msgstr ""
@@ -48324,6 +48349,7 @@ msgstr "wiederholt · {cooldown} s"
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/play/ChobbyPresetsView.tsx
@@ -48339,6 +48365,10 @@ msgstr "Ersetzen"
 #, fuzzy
 msgid "Replace {0}?"
 msgstr "{0} ersetzen?"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Replace {file}?"
+msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -48374,6 +48404,11 @@ msgstr "Einrichtung ersetzen"
 #, fuzzy
 msgid "Replace textures already there"
 msgstr "Vorhandene Texturen ersetzen"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Replace the file"
+msgstr ""
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
@@ -48458,6 +48493,7 @@ msgid "Replaces the actual range in the range-dependent damage formula, when set
 msgstr "Ersetzt die tatsächliche Reichweite in der reichweitenabhängigen Schadensformel, wenn ungleich null."
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #, fuzzy
 msgid "Replacing…"
 msgstr "Wird ersetzt…"
@@ -61697,14 +61733,14 @@ msgstr "Diese Karte"
 msgid "This map ({0})"
 msgstr "Diese Karte ({0})"
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "This map already has {name}"
+msgstr ""
+
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #, fuzzy
 msgid "This map already has a feature of that name."
 msgstr "Diese Karte hat bereits ein Kartenobjekt mit diesem Namen."
-
-#: src/mapconv/pages/components/OverlayKeyField.tsx
-msgid "This map already has an overlay file called {file}."
-msgstr ""
 
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -65557,6 +65593,11 @@ msgstr "Nutzen Sie „Im LAN hosten“, um einen Namen zu wählen."
 msgid "Use it"
 msgstr "Verwenden"
 
+#: src/mapconv/pages/components/OverlayFileOffers.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Use its points"
+msgstr ""
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 #, fuzzy
 msgid "Use its script"
@@ -65577,7 +65618,7 @@ msgstr "Gespeicherte Tabelle verwenden"
 msgid "Use shared"
 msgstr "Gemeinsame verwenden"
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
 msgstr ""
 
@@ -67754,7 +67795,7 @@ msgstr "Fensterbreite"
 msgid "Windows asks whether to allow a program the first time it opens a port. The engine asks while your game is starting, which is the worst moment to be answering questions. Answer for all of them now instead."
 msgstr "Windows fragt beim ersten Öffnen eines Ports, ob ein Programm zugelassen werden soll. Die Engine fragt beim Spielstart, dem schlechtesten Moment für Fragen. Beantworten Sie sie jetzt für alle."
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Windows does not allow this name for a file."
 msgstr ""
 
