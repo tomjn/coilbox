@@ -68,7 +68,11 @@ export function usePointToolState({
   focusOn: (point: MapPoint) => void;
   /** A click that needs an overlay first, so the panel has to be seen. */
   onNeedKey: () => void;
-}): PointToolState & { reset: () => void } {
+}): PointToolState & {
+  reset: () => void;
+  /** Take these as the files in `dir`, which were just read. */
+  setFiles: (dir: string, files: OverlayFile[]) => void;
+} {
   const { worldWidth, worldHeight } = rule;
   const overlays = doc.overlays ?? NO_OVERLAYS;
   const [pickedOverlay, setPickedOverlay] = useState(0);
@@ -160,6 +164,10 @@ export function usePointToolState({
       live = false;
     };
   }, [active, ready, outDir, filesVersion]);
+
+  const setFiles = useCallback((dir: string, files: OverlayFile[]) => {
+    setRead((now) => (now.dir === dir ? { dir, files, error: null } : now));
+  }, []);
 
   // With no folder yet there is nothing that a write could replace. The answer
   // for the same folder stands while it is read again.
@@ -260,5 +268,6 @@ export function usePointToolState({
     files,
     filesError: answer.error,
     reset,
+    setFiles,
   };
 }

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onBeforeExit } from "@/lib/beforeExit";
 import { errorText } from "@/lib/helpers";
@@ -16,6 +17,7 @@ import {
   parseMapDoc,
   serializeMapDoc,
 } from "./mapDoc";
+import { GOOD_ID } from "./overlayEdits";
 
 /** How long after the last change the file is written, the delay the Compile
  *  draft saves after. */
@@ -31,6 +33,11 @@ interface State {
   status: Status;
   doc: MapDoc;
   history: EditHistory<MapDoc>;
+  /** The folder the document was read from. */
+  folder?: string;
+  /** `projectId` in the file. It is kept beside the document, so that undo does not
+   *  take it away. */
+  projectId?: string;
   /** The folder was not there, which is not the same as one with no file yet. */
   missing?: boolean;
 }
@@ -41,6 +48,15 @@ const LOADING: State = { ...NONE, status: "loading" };
 
 export interface UseMapDoc {
   doc: MapDoc;
+  /** What the files that the project writes call it. Undefined until
+   *  `keepProjectId`. */
+  projectId: string | undefined;
+  /** The project's id, which is made if it has none, once the file has it. Rejects when
+   *  it cannot be saved. */
+  keepProjectId: () => Promise<string>;
+  /** Change the document with no step for undo. Does nothing once the page has gone or
+   *  another folder is open. */
+  amend: (change: (doc: MapDoc) => MapDoc) => void;
   /** Whether the file has been read and can be changed. */
   ready: boolean;
   /** Whether the file is still being read. False once the read has finished,
@@ -90,22 +106,38 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
   // Writes go one after another, so an older document cannot land last.
   const writes = useRef<Promise<unknown>>(Promise.resolve());
 
+  // The ids that each folder's file has. Read by what goes on after the page has gone.
+  const keptIds = useRef(new Map<string, string>());
+
   const commit = useCallback((next: State) => {
     latest.current = next;
     setState(next);
   }, []);
 
-  const flush = useCallback((folder: string) => {
+  /** Writes the file after those that are waiting. */
+  const save = useCallback((folder: string): Promise<unknown> => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
-    if (!dirty.current) return;
     dirty.current = false;
-    const text = serializeMapDoc(latest.current.doc);
-    writes.current = writes.current
-      .then(() => mcWriteMapDoc({ folder, text }))
+    const { doc, projectId } = latest.current;
+    const text = serializeMapDoc(
+      projectId === undefined ? doc : { ...doc, projectId },
+    );
+    const saved = writes.current.then(() => mcWriteMapDoc({ folder, text }));
+    writes.current = saved
       .then(() => setError(null))
       .catch((e) => setError(errorText(e)));
+    return saved;
   }, []);
+
+  const flush = useCallback(
+    (folder: string) => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = null;
+      if (dirty.current) void save(folder);
+    },
+    [save],
+  );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `reads` is the trigger to read again
   useEffect(() => {
@@ -123,7 +155,15 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
         }
         const parsed = parseMapDoc(text);
         if ("doc" in parsed) {
-          commit({ status: "ready", doc: parsed.doc, history: emptyHistory });
+          const { projectId: id, ...doc } = parsed.doc;
+          const projectId =
+            typeof id === "string" && GOOD_ID.test(id) ? id : undefined;
+          if (projectId === undefined) keptIds.current.delete(folderPath);
+          else keptIds.current.set(folderPath, projectId);
+          commit({
+            ...{ status: "ready", doc, history: emptyHistory },
+            ...{ folder: folderPath, projectId },
+          });
         } else {
           commit({ ...NONE, status: "blocked" });
           setError(parsed.error);
@@ -164,19 +204,52 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
       // An edit that says what the document already says is not a step.
       if (recorded === now.history) return false;
       const history = goesOn ? now.history : recorded;
-      commit({ status: "ready", doc: next, history });
+      commit({ ...now, doc: next, history });
       saveSoon();
       return true;
     },
     [commit, saveSoon],
   );
 
+  const amend = useCallback(
+    (change: (doc: MapDoc) => MapDoc) => {
+      const now = latest.current;
+      if (gone.current || now.status !== "ready" || now.folder !== folderPath)
+        return;
+      const doc = change(now.doc);
+      if (doc === now.doc) return;
+      commit({ ...now, doc });
+      saveSoon();
+    },
+    [folderPath, commit, saveSoon],
+  );
+
+  const keepProjectId = useCallback(async () => {
+    const kept = folderPath && keptIds.current.get(folderPath);
+    if (kept) return kept;
+    const now = latest.current;
+    if (
+      !folderPath ||
+      gone.current ||
+      now.status !== "ready" ||
+      now.folder !== folderPath
+    )
+      throw new Error(
+        t`The project's file is not open, so the overlays were not written.`,
+      );
+    const projectId = now.projectId ?? crypto.randomUUID();
+    if (projectId !== now.projectId) commit({ ...now, projectId });
+    await save(folderPath);
+    keptIds.current.set(folderPath, projectId);
+    return projectId;
+  }, [folderPath, commit, save]);
+
   const undo = useCallback(() => {
     const now = latest.current;
     if (gone.current || now.status !== "ready") return;
     const step = undoEdit(now.history, now.doc);
     if (!step) return;
-    commit({ status: "ready", doc: step.document, history: step.history });
+    commit({ ...now, doc: step.document, history: step.history });
     saveSoon();
   }, [commit, saveSoon]);
 
@@ -185,13 +258,16 @@ export function useMapDoc(folderPath: string | undefined): UseMapDoc {
     if (gone.current || now.status !== "ready") return;
     const step = redoEdit(now.history, now.doc);
     if (!step) return;
-    commit({ status: "ready", doc: step.document, history: step.history });
+    commit({ ...now, doc: step.document, history: step.history });
     saveSoon();
   }, [commit, saveSoon]);
 
   const ready = state.status === "ready";
   return {
     doc: state.doc,
+    projectId: state.projectId,
+    keepProjectId,
+    amend,
     ready,
     loading: state.status === "loading",
     missing: state.missing === true,

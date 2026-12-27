@@ -3461,7 +3461,19 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "来自 {who} 的 {file} 与其校验和不匹配"
 
 #: src/mapconv/pages/components/OverlayFields.tsx
-msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
+msgid "{file} in this map cannot be replaced from here. Move or delete it."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map is not from this project. Changes made here do not reach the game while that file is there."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map was written or changed outside coilbox. Changes made here do not reach the game while that file is there."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} is replaced once this overlay has a point."
 msgstr ""
 
 #: src/content/caches.ts
@@ -14081,10 +14093,6 @@ msgstr "任意玩家人数"
 #, fuzzy
 msgid "any of these hold"
 msgstr "以下条件任一满足"
-
-#: src/mapconv/pages/components/OverlayFields.tsx
-msgid "Any other fields and any Lua in the file will be lost."
-msgstr ""
 
 #: src/content/mapAggregateExport.ts
 #, fuzzy
@@ -31109,7 +31117,7 @@ msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into y
 msgstr "如果你没有它，Coilbox 会从中心的镜像站下载到你的下载文件夹。"
 
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
-msgid "If you replace the file, any other fields and any Lua in it will be lost."
+msgid "If you replace the file, its points and any other Lua in it are lost when the overlays are next written."
 msgstr ""
 
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
@@ -32289,10 +32297,6 @@ msgstr "它会从磁盘上的地图文件夹中删除。"
 msgid "It is in the style list under Generate on the Models page."
 msgstr "它位于“模型”页面“生成”下的风格列表中。"
 
-#: src/mapconv/pages/components/OverlayFileQuestion.tsx
-msgid "It is left as it is until this overlay has a point and you press Replace the file."
-msgstr ""
-
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
@@ -32578,6 +32582,10 @@ msgstr "它自身的 <0>builder</0> 字段为关，因此引擎不会给它这�
 #, fuzzy
 msgid "Its picture is fully opaque. An .s3o reads that picture's alpha as the team-colour mask, and fully opaque means every pixel of the model is painted in the player's colour, so the alpha has been written to nothing instead: the model keeps its own colours and has no team-colour markings. The .glb export drops the mask on the way out, so this is what a coilbox model that has been to Blender and back looks like. Point the model at the game's own texture on the Texture tab to get the markings back."
 msgstr "它的图片完全不透明。.s3o 会把该图片的 alpha 通道读作队伍颜色遮罩，完全不透明意味着模型的每个像素都会涂成玩家的颜色，因此 alpha 已改为不写入任何内容：模型保留自身颜色，没有队伍颜色标记。.glb 导出时会丢掉遮罩，所以去过 Blender 再回来的 coilbox 模型就是这样。在纹理标签页中让模型指向游戏自身的纹理，即可恢复标记。"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Its points and any other Lua in the file will be lost when the overlays are next written."
+msgstr ""
 
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 msgid "Its points are not in this project. If you replace the file, they are lost when the overlays are next written."
@@ -48301,6 +48309,7 @@ msgstr "已移除 {removedLabels}，现在没有部件使用它。"
 msgid "Removed {what} ({size})."
 msgstr "已移除 {what}（{size}）。"
 
+#: src/mapconv/overlayFiles.ts
 #: src/scenario/pages/components/selection.ts
 #, fuzzy
 msgid "Removed {what}."
@@ -57569,6 +57578,10 @@ msgstr "该文件使用 {imagesUsed} 张纹理着色，而 Spring 单位只有�
 msgid "The file pickers open in the folders you used last time. Turning this off forgets them."
 msgstr "文件选择器会打开你上次使用的文件夹。关闭此项会清除这些记录。"
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "The file stays until this overlay has a point."
+msgstr ""
+
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The file that reached the hub was not the one Coilbox described. You can send it again."
@@ -59507,7 +59520,19 @@ msgid "The output folder {outDir} is not there, so the map is not compiled. Conn
 msgstr "输出文件夹 {outDir} 不存在，因此未编译地图。请连接其所在的驱动器，或选择其他文件夹。"
 
 #: src/mapconv/overlayFiles.ts
-msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
+msgid "The overlay {key} was not written. {file} cannot be replaced from here. Move or delete it."
+msgstr ""
+
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} changed while the overlays were being written. Compile again."
+msgstr ""
+
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool."
+msgstr ""
+
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} was written or changed outside coilbox, so it is left as it is. Use its points or replace it in the Points tool."
 msgstr ""
 
 #: src/mapconv/overlayFiles.ts
@@ -59630,7 +59655,15 @@ msgid "The point overlay {label} has the same key as one above it, so its file c
 msgstr ""
 
 #: src/mapconv/problems.ts
-msgid "The point overlay {label} is not written, because {file} was not written by coilbox."
+msgid "The point overlay {label} is not written, because {file} cannot be replaced from here."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} is not from this project."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} was written or changed outside coilbox."
 msgstr ""
 
 #: src/mapconv/problems.ts
@@ -59645,6 +59678,10 @@ msgstr ""
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "此部件旋转所围绕的点，也是其子级悬挂的位置。腿应该设在顶端，而不是中间。"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "The points in the file will be lost when the overlays are next written."
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -59681,6 +59718,10 @@ msgstr "项目中没有某个所选图块的副本，因此其大小未知。"
 #, fuzzy
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 msgstr "项目中没有来自 {set} 的图块 {tile} 的副本。请将其删除或重新放置。"
+
+#: src/mapconv/useMapDoc.ts
+msgid "The project's file is not open, so the overlays were not written."
+msgstr ""
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -65859,6 +65900,7 @@ msgstr "使用“创建局域网房间”来选择名称。"
 msgid "Use it"
 msgstr "使用"
 
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/OverlayFileOffers.tsx
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 msgid "Use its points"
