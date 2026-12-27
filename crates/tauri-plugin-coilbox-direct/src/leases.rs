@@ -129,7 +129,7 @@ impl Leases {
         let mut problem = None;
         for lease in self.held.iter().filter(|l| l.is_one_of(&wanted)) {
             if let Err(e) = lease.ports.renew().await {
-                problem = Some(e);
+                problem = Some(e.said());
                 break;
             }
         }
@@ -162,20 +162,22 @@ impl Leases {
         let mut opened = None;
         if problem.is_none() {
             let mut mine = Vec::new();
+            let mut by = None;
             for lease in self.held.iter_mut().filter(|l| l.is_one_of(&wanted)) {
                 if !lease.owners.contains(&form) {
                     lease.owners.push(form.clone());
                 }
-                if let Some(now) = lease.ports.mapped().await {
-                    lease.mapped = now;
+                if let Some(now) = lease.ports.now().await {
+                    lease.mapped = now.mapped;
+                    by.get_or_insert((now.method, now.router_ip));
                 }
-                mine.push(lease);
+                mine.push(lease.mapped.clone());
             }
-            if let Some(first) = mine.first() {
+            if let Some((method, router_ip)) = by {
                 opened = Some(Opened {
-                    method: first.ports.method,
-                    router_ip: first.ports.router_ip,
-                    ports: mine.iter().map(|l| l.mapped.clone()).collect(),
+                    method,
+                    router_ip,
+                    ports: mine,
                 });
             }
         } else {
@@ -316,6 +318,7 @@ mod tests {
             port,
             transport,
             description: "Coilbox".to_string(),
+            outside: None,
         }
     }
     fn room() -> Vec<PortRequest> {
