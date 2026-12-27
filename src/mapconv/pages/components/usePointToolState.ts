@@ -150,11 +150,12 @@ export function usePointToolState({
     [points, point, rule],
   );
   const layer = usePointLayer({
-    handle,
+    // Built only while there is something to draw on the view or to pick up.
+    handle: shown || active ? handle : null,
     worldWidth,
     worldHeight,
     groundAt,
-    overlays: shown || active ? overlays : NO_OVERLAYS,
+    overlays,
     active: active ? overlay : null,
     selected: active ? point : null,
     copies: active ? copies : NO_COPIES,
