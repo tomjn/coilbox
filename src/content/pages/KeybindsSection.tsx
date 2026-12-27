@@ -334,7 +334,7 @@ export default function KeybindsSection() {
         >
           {file.data?.path ?? t`No config file yet`}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             size="sm"
