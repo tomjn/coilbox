@@ -10,23 +10,24 @@ import { t } from "@lingui/core/macro";
 import type { OverlayFile, OverlayToWrite, SkippedOverlay } from "./bindings";
 import type { PointOverlay } from "./mapDoc";
 import { LONGEST_KEY } from "./overlayEdits";
+import { kindOf } from "./pointKinds";
 
 /** The overlays as `mcWriteOverlays` takes them, with the feature of each point's
  *  kind in place of the kind. */
 export const overlaysToWrite = (
   overlays: readonly PointOverlay[],
 ): OverlayToWrite[] =>
-  overlays.map(({ key, name, description, valueName, kinds, points }) => ({
-    key,
-    name,
-    description,
-    valueName,
-    points: points.map(({ x, z, rot, value, kind }) => ({
-      x,
-      z,
-      rot,
-      value,
-      feature: kinds.find((one) => one.id === kind)?.feature,
+  overlays.map((overlay) => ({
+    key: overlay.key,
+    name: overlay.name,
+    description: overlay.description,
+    valueName: overlay.valueName,
+    points: overlay.points.map((point) => ({
+      x: point.x,
+      z: point.z,
+      rot: point.rot,
+      value: point.value,
+      feature: kindOf(overlay, point)?.feature,
     })),
   }));
 

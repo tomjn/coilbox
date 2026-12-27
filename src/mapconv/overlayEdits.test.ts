@@ -9,15 +9,21 @@ import {
 import { emptyMapDoc, type MapDoc, type PointOverlay } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import {
+  addKind,
   addOverlay,
+  changeKind,
   changeOverlay,
+  choosePointKind,
+  deleteKind,
   deleteOverlay,
   deletePoint,
   keyProblem,
   movePoint,
   newOverlayColour,
   OVERLAY_COLOURS,
+  pickAgain,
   placePoint,
+  renameKindFeature,
   renameOverlay,
   setPointValue,
   turnPoint,
@@ -384,5 +390,127 @@ describe("the colour of a new overlay", () => {
   it("goes round again when all are taken", () => {
     expect(taken([...OVERLAY_COLOURS])).toBe(OVERLAY_COLOURS[0]);
     expect(taken([...OVERLAY_COLOURS, "#000000"])).toBe(OVERLAY_COLOURS[1]);
+  });
+});
+
+describe("the kinds of points", () => {
+  const first = () => 0;
+  const last = () => 0.9999;
+  const OFF = rule("centre", false);
+  const MIRROR = rule("centre");
+
+  /** An overlay with kinds `a` and `b` from 0, and `big` from 100. */
+  const withKinds = (...points: PointOverlay["points"]): MapDoc => ({
+    ...emptyMapDoc(),
+    overlays: [
+      {
+        ...overlay("oil"),
+        kinds: [
+          { id: "a", from: 0 },
+          { id: "b", from: 0 },
+          { id: "big", from: 100 },
+        ],
+        points,
+      },
+    ],
+  });
+  const at = (x: number, z: number, more: object = {}) => ({
+    x,
+    z,
+    rot: 0,
+    ...more,
+  });
+  const kinds = (d: MapDoc) => points(d).map((p) => p.kind);
+
+  it("keeps a kind that a new value still allows, and changes one it does not", () => {
+    const d = withKinds(
+      at(100, 100, { value: 5, kind: "b" }),
+      at(924, 924, { value: 5, kind: "b" }),
+    );
+    expect(kinds(setPointValue(d, 0, 0, 50, first))).toEqual(["b", "b"]);
+    // The copy keeps its own value, so it keeps its kind.
+    expect(kinds(setPointValue(d, 0, 0, 150, first))).toEqual(["big", "b"]);
+  });
+
+  it("leaves a kind chosen by hand, and None, through every change", () => {
+    let d = withKinds(at(100, 100, { value: 5 }), at(300, 100, { value: 5 }));
+    d = choosePointKind(d, 0, 0, "big", first);
+    d = choosePointKind(d, 0, 1, null, first);
+    d = setPointValue(d, 0, 0, 1, first);
+    d = setPointValue(d, 0, 1, 500, first);
+    d = changeKind(d, 0, "big", { from: 900 }, OFF, first);
+    d = pickAgain(d, 0, OFF, first);
+    expect(points(d).map((p) => [p.kind, p.chosen])).toEqual([
+      ["big", true],
+      [undefined, true],
+    ]);
+    d = choosePointKind(d, 0, 0, undefined, first);
+    expect(points(d)[0]).toEqual(at(100, 100, { value: 1, kind: "a" }));
+  });
+
+  it("puts a point back on Automatic when its kind is deleted", () => {
+    let d = withKinds(at(100, 100, { value: 5 }));
+    d = choosePointKind(d, 0, 0, "big", first);
+    d = deleteKind(d, 0, "big", OFF, last);
+    expect(points(d)).toEqual([at(100, 100, { value: 5, kind: "b" })]);
+  });
+
+  it("picks one kind for a point and its copy, where the copy's value allows it", () => {
+    const d = withKinds(
+      at(100, 100, { value: 5, kind: "a" }),
+      at(924, 924, { value: 5, kind: "a" }),
+      at(200, 300, { value: 5, kind: "a" }),
+      at(824, 724, { value: 500, kind: "big" }),
+    );
+    // Each call to the random source would give the other of `a` and `b`.
+    let turn = 0;
+    const turns = () => (turn++ % 2 === 0 ? 0.9 : 0);
+    expect(kinds(pickAgain(d, 0, MIRROR, turns))).toEqual([
+      "b",
+      "b",
+      "a",
+      "big",
+    ]);
+    turn = 0;
+    expect(kinds(pickAgain(d, 0, OFF, turns))).toEqual(["b", "a", "b", "big"]);
+  });
+
+  it("gives the first kind to every point, and no new one for a second kind or feature", () => {
+    const empty: MapDoc = {
+      ...emptyMapDoc(),
+      overlays: [{ ...overlay("oil"), points: [at(1, 1), at(2, 2)] }],
+    };
+    const one = addKind(empty, 0, OFF, first);
+    const id = one.overlays?.[0].kinds[0].id;
+    expect(kinds(one)).toEqual([id, id]);
+    const two = addKind(one, 0, OFF, last);
+    expect(points(two)).toBe(points(one));
+    const named = changeKind(two, 0, id as string, { feature: "seep" }, OFF);
+    expect(points(named)).toBe(points(one));
+  });
+
+  it("picks again when a From changes what is allowed", () => {
+    const d = withKinds(at(100, 100, { value: 50, kind: "a" }));
+    const next = changeKind(d, 0, "big", { from: 10 }, OFF, first);
+    expect(kinds(next)).toEqual(["big"]);
+    expect(changeKind(d, 0, "big", { from: Number.NaN }, OFF)).toBe(d);
+  });
+
+  it("renames a feature in the kinds of every overlay, whatever the case", () => {
+    const one = (key: string, feature: string): PointOverlay => ({
+      ...overlay(key),
+      kinds: [{ id: key, feature }],
+    });
+    const d: MapDoc = {
+      ...emptyMapDoc(),
+      overlays: [one("oil", "Seep"), one("gas", "seep"), one("tar", "pit")],
+    };
+    const next = renameKindFeature(d, "seep", "well");
+    expect(next.overlays?.map((o) => o.kinds[0].feature)).toEqual([
+      "well",
+      "well",
+      "pit",
+    ]);
+    expect(renameKindFeature(d, "rock", "well")).toBe(d);
   });
 });

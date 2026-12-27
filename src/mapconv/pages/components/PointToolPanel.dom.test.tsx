@@ -10,7 +10,11 @@ import { emptyMapDoc, type MapDoc, type PointOverlay } from "../../mapDoc";
 import { LONGEST_KEY } from "../../overlayEdits";
 import { MirrorProvider } from "../../useMirror";
 import { PointToolPanel } from "./PointToolPanel";
-import { PointToolProvider, type PointToolState } from "./pointToolContext";
+import {
+  type PointToolContext,
+  PointToolProvider,
+  type PointToolState,
+} from "./pointToolContext";
 
 const overlay = (over: Partial<PointOverlay> = {}): PointOverlay => ({
   key: "oil",
@@ -42,7 +46,11 @@ function Panel({
   const [held, setHeld] = useState(start);
   const [adding, setAdding] = useState(state.adding ?? false);
   doc = held;
-  const value: PointToolState = {
+  const value: PointToolContext = {
+    types: [],
+    typesLoading: false,
+    source: null,
+    gameName: "",
     overlay: held.overlays?.length ? 0 : null,
     selectOverlay: () => {},
     point: null,

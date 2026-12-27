@@ -24,6 +24,7 @@ import {
   marksOf,
 } from "../../mapDoc";
 import { type MirrorRule, withMarks } from "../../metalEdits";
+import { renameKindFeature } from "../../overlayEdits";
 import { normalRot } from "../../symmetry";
 import { useMirror } from "../../useMirror";
 import { useImageFilters } from "./AdvancedOptions";
@@ -358,13 +359,13 @@ function OwnFeatures({ doc, change }: MapToolPanelProps) {
           onClose={() => setEditing(null)}
           onSaved={(name) => {
             // Placed features follow a rename.
-            if (editing && name !== editing)
-              change({
-                ...doc,
-                features: doc.features.map((f) =>
-                  f.name.toLowerCase() === editing ? { ...f, name } : f,
-                ),
-              });
+            if (editing && name !== editing) {
+              const features = doc.features.map((f) =>
+                f.name.toLowerCase() === editing ? { ...f, name } : f,
+              );
+              // The kinds of the overlays follow it too.
+              change(renameKindFeature({ ...doc, features }, editing, name));
+            }
             tool.choose(name);
             filesChanged();
           }}

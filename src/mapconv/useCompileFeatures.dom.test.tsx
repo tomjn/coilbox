@@ -7,6 +7,7 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FeatureType, UnitModelResult } from "@/content/bindings";
+import { joinSets } from "./joinSets";
 import {
   chooseFeatureGame,
   docFeatureSpots,
@@ -306,5 +307,77 @@ describe("useCompileFeatures", () => {
     await waitFor(() => expect(result.current.errors).toHaveLength(1));
     expect(result.current.errors[0]).toContain("no such folder");
     expect(result.current.placed).toHaveLength(1);
+  });
+});
+
+describe("what stands on the points", () => {
+  const rock = { name: "Rock", x: 1, z: 2, rot: 90 };
+  const palm = { name: "palm", x: 3, z: 4, rot: 0 };
+
+  function runPoints(on: boolean) {
+    const docFeatures = [{ name: "tree", x: 0, z: 0, rot: 0 }];
+    return renderHook(
+      (pointFeatures: (typeof rock)[]) =>
+        useCompileFeatures({
+          folder: "/proj",
+          featuresFile: "",
+          docFeatures,
+          refresh: 0,
+          on,
+          pointFeatures,
+        }),
+      { initialProps: [rock] },
+    );
+  }
+
+  const defs = () => {
+    m.read.mockResolvedValue({ features: [], errors: [] });
+    m.defs.features = [
+      type("tree", "tree.s3o"),
+      type("rock", "rock.s3o"),
+      type("palm", "palm.s3o"),
+    ];
+    m.models.mockResolvedValue(new Map([["rock.s3o", tree]]));
+  };
+
+  it("has a set of its own, apart from what the project places", async () => {
+    defs();
+    const { result } = runPoints(false);
+    await waitFor(() => expect(result.current.pointSet).not.toBeNull());
+    expect(result.current.pointSet?.placed.map((f) => f.type)).toEqual([
+      "rock",
+    ]);
+    expect(result.current.placed.map((f) => f.type)).toEqual(["tree"]);
+    expect(result.current.set).toBeNull();
+    expect(result.current.unmodelled).toEqual([]);
+  });
+
+  it("leaves the placed set as it is while a point's new model is read", async () => {
+    defs();
+    const { result, rerender } = runPoints(true);
+    await waitFor(() => expect(result.current.pointSet).not.toBeNull());
+    await waitFor(() => expect(result.current.set).not.toBeNull());
+    const { set } = result.current;
+    m.models.mockReturnValue(new Promise(() => {}));
+    rerender([palm]);
+    expect(result.current.pointSet).toBeNull();
+    expect(result.current.set).toBe(set);
+  });
+
+  it("joins the two sets, and gives one alone as it is", () => {
+    const one = (name: string) => ({
+      placed: [spot(name)],
+      types: new Map([[name, type(name)]]),
+      models: new Map([[name, tree]]),
+    });
+    const a = one("a");
+    const b = one("b");
+    expect(joinSets(a, null)).toBe(a);
+    expect(joinSets(null, b)).toBe(b);
+    expect(joinSets(null, undefined)).toBeNull();
+    const both = joinSets(a, b);
+    expect(both?.placed.map((f) => f.type)).toEqual(["a", "b"]);
+    expect([...(both?.types.keys() ?? [])]).toEqual(["a", "b"]);
+    expect([...(both?.models.keys() ?? [])]).toEqual(["a", "b"]);
   });
 });

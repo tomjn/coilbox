@@ -1,13 +1,17 @@
 import { useLingui } from "@lingui/react/macro";
-import type { MapPoint, PointOverlay } from "../../mapDoc";
+import { Field } from "@/components/Field";
+import { OptionSelect } from "@/components/OptionSelect";
+import type { MapPoint, PointKind, PointOverlay } from "../../mapDoc";
 import type { MirrorRule } from "../../metalEdits";
 import {
+  choosePointKind,
   deletePoint,
   movePoint,
   type PointEdit,
   setPointValue,
   turnPoint,
 } from "../../overlayEdits";
+import { kindOf } from "../../pointKinds";
 import { useMirror } from "../../useMirror";
 import type { MapToolPanelProps } from "./mapTools";
 import { PlaceFields, round } from "./PlaceFields";
@@ -16,7 +20,12 @@ import { DeleteButton, PutDownButton } from "./ToolButtons";
 import { ToolField } from "./ToolField";
 import { ToolPart } from "./ToolPart";
 
-/** The selected point: where it is, its value and which way it faces. */
+const AUTOMATIC = "automatic";
+const NONE = "none";
+/** Apart from the two above, whatever a kind's id is. */
+const optionOf = (id: string) => `kind:${id}`;
+
+/** The selected point: where it is, its value, which way it faces and its kind. */
 export function PointFields({
   doc,
   change,
@@ -36,6 +45,14 @@ export function PointFields({
   };
   const setValue = (value: number | undefined) =>
     change(setPointValue(doc, index, point, value));
+  const nameOf = (kind: PointKind, i: number) => {
+    const name = kind.feature || t`Kind ${i + 1}`;
+    return kind.from === undefined ? name : t`${name}, from ${kind.from}`;
+  };
+  const has = kindOf(overlay, one);
+  const auto = !one.chosen || (one.kind !== undefined && !has);
+  const picked =
+    auto && has ? nameOf(has, overlay.kinds.indexOf(has)) : undefined;
   return (
     <ToolPart
       name={t`Point ${point + 1}`}
@@ -68,6 +85,34 @@ export function PointFields({
           onCommit={(rot) => edit(turnPoint(doc, index, point, rot, rule))}
         />
       </div>
+      {overlay.kinds.length > 0 && (
+        <Field label={t`Kind`}>
+          <OptionSelect
+            ariaLabel={t`Kind`}
+            size="sm"
+            value={auto ? AUTOMATIC : has ? optionOf(has.id) : NONE}
+            onValueChange={(value) => {
+              const id =
+                value === AUTOMATIC
+                  ? undefined
+                  : (overlay.kinds.find((k) => optionOf(k.id) === value)?.id ??
+                    null);
+              change(choosePointKind(doc, index, point, id));
+            }}
+            options={[
+              {
+                value: AUTOMATIC,
+                label: picked ? t`Automatic (${picked})` : t`Automatic`,
+              },
+              { value: NONE, label: t`None` },
+              ...overlay.kinds.map((kind, i) => ({
+                value: optionOf(kind.id),
+                label: nameOf(kind, i),
+              })),
+            ]}
+          />
+        </Field>
+      )}
       <div className="flex justify-end">
         <DeleteButton
           onClick={() => edit(deletePoint(doc, index, point, rule))}

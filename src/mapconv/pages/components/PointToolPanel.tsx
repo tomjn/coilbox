@@ -7,6 +7,7 @@ import { OverlayList } from "./OverlayList";
 import { PlacedList } from "./PlacedList";
 import { round } from "./PlaceFields";
 import { PointFields } from "./PointFields";
+import { PointKinds } from "./PointKinds";
 import { usePointTool } from "./pointToolContext";
 import { ToolButton } from "./ToolButtons";
 import { ToolPart } from "./ToolPart";
@@ -46,6 +47,12 @@ export function PointToolPanel({ doc, change }: MapToolPanelProps) {
               overlay={overlay}
             />
           </ToolPart>
+          <PointKinds
+            doc={doc}
+            change={change}
+            index={index}
+            overlay={overlay}
+          />
           <PlacedList
             label={t`Points`}
             items={overlay.points}

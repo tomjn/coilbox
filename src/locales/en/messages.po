@@ -5006,6 +5006,11 @@ msgstr "{name}, {whose}"
 msgid "{name}, corner {0}"
 msgstr "{name}, corner {0}"
 
+#. placeholder {0}: kind.from
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "{name}, from {0}"
+msgstr "{name}, from {0}"
+
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "{name}, from {place}"
 msgstr "{name}, from {place}"
@@ -10040,6 +10045,10 @@ msgstr "Add item"
 msgid "Add its zip file again to get it back."
 msgstr "Add its zip file again to get it back."
 
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Add kind"
+msgstr "Add kind"
+
 #: src/campaign/pages/components/ScriptEditor.tsx
 msgid "Add line"
 msgstr "Add line"
@@ -11936,10 +11945,15 @@ msgid "Autohost vote"
 msgstr "Autohost vote"
 
 #: src/conquest/mapEditor/LocationPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/multiplayer/battles/HostBattleForm.tsx
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Automatic"
 msgstr "Automatic"
+
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Automatic ({picked})"
+msgstr "Automatic ({picked})"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 msgid "Automatic backup"
@@ -15126,6 +15140,11 @@ msgstr "Clear record"
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "Clear selection"
 msgstr "Clear selection"
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Clear the feature of kind {0}"
+msgstr "Clear the feature of kind {0}"
 
 #: src/content/pages/ReplaysPage.tsx
 msgid "Clear the map filter"
@@ -18753,6 +18772,11 @@ msgstr "Delete engine {version}"
 #: src/content/pages/components/DeleteEngineButton.tsx
 msgid "Delete engine {version}?"
 msgstr "Delete engine {version}?"
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Delete kind {0}"
+msgstr "Delete kind {0}"
 
 #: src/operations/pages/components/OperationActions.tsx
 msgid "Delete map"
@@ -22762,6 +22786,11 @@ msgid "from"
 msgstr "from"
 
 #: src/skins/SkinInstallDrawer.tsx
+msgid "From"
+msgstr "From"
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgctxt "lowest value"
 msgid "From"
 msgstr "From"
 
@@ -26794,9 +26823,15 @@ msgstr "Kills"
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/Inventory.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 msgid "Kind"
 msgstr "Kind"
+
+#. placeholder {0}: i + 1
+#: src/mapconv/pages/components/PointFields.tsx
+msgid "Kind {0}"
+msgstr "Kind {0}"
 
 #: src/content/pages/components/ReplayEventList.tsx
 msgid "Kind of event"
@@ -26809,6 +26844,10 @@ msgstr "Kind of unit the Passable layer shows"
 #: src/hub/pages/BrowsePage.tsx
 msgid "Kind: {kindLabel}"
 msgstr "Kind: {kindLabel}"
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Kinds"
+msgstr "Kinds"
 
 #: src/content/pages/components/LivingValueChart.tsx
 msgid "Kinds of unit"
@@ -32704,6 +32743,7 @@ msgstr "none"
 #: src/lego/pages/components/ScanSkeletons.tsx
 #: src/lego/pages/components/StatsSection.tsx
 #: src/mapconv/pages/components/MarkField.tsx
+#: src/mapconv/pages/components/PointFields.tsx
 #: src/mapconv/pages/components/TaSceneryFields.tsx
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 #: src/mapconv/pages/components/WorldSelect.tsx
@@ -35855,6 +35895,10 @@ msgstr "Pick a variable for {label}"
 msgid "Pick a weapon"
 msgstr "Pick a weapon"
 
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Pick again"
+msgstr "Pick again"
+
 #: src/content/pages/StorageSection.tsx
 msgid "Pick an age or tick a box to choose replays, then delete them in one go. Each filter narrows the choice further. Coilbox shows the total before anything is deleted."
 msgstr "Pick an age or tick a box to choose replays, then delete them in one go. Each filter narrows the choice further. Coilbox shows the total before anything is deleted."
@@ -36054,6 +36098,10 @@ msgstr "Place {name} on a connector. Alt adds it to the selected piece"
 #: src/scenario/pages/components/useMapKeyboard.ts
 msgid "Placed at {spot}."
 msgstr "Placed at {spot}."
+
+#: src/mapconv/pages/components/PointKinds.tsx
+msgid "Placed by the game"
+msgstr "Placed by the game"
 
 #: src/scenario/triggerTypes.ts
 #: src/scenario/validate.ts
