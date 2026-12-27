@@ -42,7 +42,7 @@ import { createFocus } from "./focus";
 import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
 import { usePlantedForest } from "./forest3d/usePlantedForest";
-import { createFrameScheduler, needsAnotherFrame } from "./frameDemand";
+import { createFrameScheduler, refreshesUntilNext } from "./frameDemand";
 import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera, tiltHolder } from "./globe/camera";
@@ -1873,12 +1873,13 @@ export function GalaxyView({
     // request for the same frame. The animation loop below replaces
     // `drawFrame` when motion is allowed. Under reduce-motion a frame only
     // draws, and asks for one more after drawing below full resolution.
-    let drawFrame = (waited: number): boolean => {
+    let drawFrame = (waited: number): number => {
       adaptResolution(waited);
       render();
-      return resolution.reduced();
+      return resolution.reduced() ? 1 : 0;
     };
-    // The display's interval is measured whenever the map comes to rest.
+    // The display's interval is measured whenever the map comes to rest, or to
+    // where only effects move, which on a Temperate map is as still as it gets.
     const frames = createFrameScheduler(
       (waited) => drawFrame(waited),
       requestAnimationFrame,
@@ -2483,7 +2484,7 @@ export function GalaxyView({
     // map always has something moving. Under reduce-motion the scene draws
     // on demand and stays perfectly still.
     if (!reduceMotion) {
-      drawFrame = (waited: number): boolean => {
+      drawFrame = (waited: number): number => {
         // The clock the eases started on, not the frame's own timestamp,
         // which can sit a little before a start taken in the same frame.
         const now = performance.now();
@@ -2659,7 +2660,7 @@ export function GalaxyView({
         adaptResolution(waited);
         render();
         const selectedIdx = selection.getIndex();
-        return needsAnotherFrame({
+        return refreshesUntilNext({
           alwaysMoving: !surface,
           intro: introActive,
           focusEase: cameraFocus.isAnimating(),
