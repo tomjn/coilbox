@@ -146,21 +146,26 @@ async fn direct_start_room(
 ///
 /// Stopping a room a joiner is sitting in has to reach them in words. A socket
 /// that simply goes quiet leaves them looking at a battle that no longer exists.
+///
+/// With `playing` the room's game is still running, so the game's port stays
+/// open for it (issue #7097). `gamePort` in the answer says whether one did.
 #[tauri::command]
 async fn direct_stop_room(
     active: State<'_, ActiveRoom>,
     ports: State<'_, ActivePorts>,
     reason: Option<String>,
+    playing: Option<bool>,
 ) -> Result<CliResult, ()> {
     let room = active.0.lock().await.take();
     Ok(match room {
         Some(room) => {
             room.stop(reason.as_deref().unwrap_or(DEFAULT_STOP_REASON))
                 .await;
-            ports.0.lock().await.release(&Owner::Room).await;
-            CliResult::ok(json!({ "stopped": true }))
+            let mut ports = ports.0.lock().await;
+            ports.room_stopped(playing.unwrap_or(false)).await;
+            CliResult::ok(json!({ "stopped": true, "gamePort": ports.has_any(&Owner::Game) }))
         }
-        None => CliResult::ok(json!({ "stopped": false })),
+        None => CliResult::ok(json!({ "stopped": false, "gamePort": false })),
     })
 }
 
@@ -555,7 +560,7 @@ mod tests {
             .await
             .expect("no error to give");
             assert_eq!(held[0].lock().await.is_some(), running);
-            direct_stop_room(app.state(), app.state(), None)
+            direct_stop_room(app.state(), app.state(), None, None)
                 .await
                 .expect("no error to give");
             assert!(held[0].lock().await.is_none());

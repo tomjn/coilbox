@@ -33,7 +33,7 @@ function next<T>(step: () => Promise<T>): Promise<T> {
 interface KeptPorts {
   /** The battle hosted on a lobby server may have ports open. */
   battle: boolean;
-  /** So may the game of the battle before it. */
+  /** So may the game of the battle before it, or of a room that was stopped. */
   game: boolean;
   /** Forms that were hosting a battle when the window reloaded. */
   hosting: string[];
@@ -60,6 +60,16 @@ export function useKeptPorts(): KeptPorts {
 let hostedRun: boolean | null = null;
 export function noteHostedRun(running: boolean | null): void {
   hostedRun = running;
+}
+/** Not known counts as running, because a port closed too soon can cost players
+ *  their game and one closed later costs nothing. */
+export function hostedGameMayRun(): boolean {
+  return hostedRun !== false;
+}
+
+/** A stopped room left the port of its game open, to close when that ends. */
+export function gamePortLeft(): void {
+  keep({ game: true });
 }
 
 /** Forms that are hosting, each until that has ended. Their ports are left alone
@@ -122,7 +132,7 @@ export async function hostFromForm<T>(
       const answer = await host();
       // The last battle can have been left with its game still running, whose
       // players come in through its port.
-      const mayRun = to === "battle" && hostedRun !== false;
+      const mayRun = to === "battle" && hostedGameMayRun();
       void handPortsOver(form, to, mayRun ? "keepForGame" : "close");
       return answer;
     } catch (e) {

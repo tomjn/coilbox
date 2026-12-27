@@ -60,7 +60,7 @@ export function battleMayNeedPorts(connections: Connections): boolean {
  * `hostedRun` is whether the game of a battle this client hosts is running, or
  * null while that is not known. Its players come in through the port, so it
  * stays open until the game has ended too, even once another battle has taken
- * its place.
+ * its place or the room it was started from has been stopped.
  */
 export function BattlePortsKeeper({
   hostedRun,

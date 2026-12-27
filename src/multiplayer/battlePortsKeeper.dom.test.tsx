@@ -46,6 +46,15 @@ vi.mock("../direct/reachability", async (importOriginal) => ({
   }),
 }));
 
+vi.mock("../direct/bindings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../direct/bindings")>()),
+  directStopRoom: async ({ playing }: { playing?: boolean | null }) => {
+    if (router.owners.delete("room") && playing) router.owners.add("game");
+    return { stopped: true, gamePort: router.owners.has("game") };
+  },
+  directRoomStatus: async () => ({ room: null }),
+}));
+
 const lobby = vi.hoisted(() => ({
   store: { connections: {} as Connections, reattaching: false },
   /** What the connection itself holds, which the interface can be behind. */
@@ -62,6 +71,7 @@ import {
   closeGamePorts,
   hostFromForm,
 } from "../direct/portLoan";
+import { stopHostedRoom } from "../direct/stopRoom";
 import { BattlePortsKeeper } from "./BattlePortsKeeper";
 
 const KEY = "alice@lobby:8200";
@@ -227,6 +237,40 @@ describe("the port of a battle left while its game runs", () => {
     await act(() => hostFromForm("b", "battle", async () => {}));
     await settle();
     expect([...router.owners]).toEqual(["battle"]);
+  });
+});
+
+describe("the game's port of a room stopped while its game runs", () => {
+  const stop = async () => {
+    await act(() => stopHostedRoom("alice", async () => {}));
+    await settle();
+  };
+
+  it("stays open until the game ends", async () => {
+    await show({}, true);
+    router.owners.add("room");
+    await stop();
+    expect([...router.owners]).toEqual(["game"]);
+    // The host presses the button on the other page as well.
+    await stop();
+    expect([...router.owners]).toEqual(["game"]);
+    await show({}, false);
+    expect(router.owners.size).toBe(0);
+  });
+
+  it("closes with the room when no game is running", async () => {
+    await show({}, false);
+    router.owners.add("room");
+    await stop();
+    expect(router.owners.size).toBe(0);
+  });
+
+  it("closes after a reload once the game is known to be over", async () => {
+    router.owners.add("game");
+    await show({}, null);
+    expect([...router.owners]).toEqual(["game"]);
+    await show({}, false);
+    expect(router.owners.size).toBe(0);
   });
 });
 
