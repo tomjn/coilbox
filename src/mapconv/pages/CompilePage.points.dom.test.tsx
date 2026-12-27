@@ -149,16 +149,24 @@ vi.mock("./components/PathField", () => ({
   PathField: ({
     label,
     value,
+    onChange,
     onInfo,
   }: {
     label: string;
     value: string;
+    onChange?: (value: string) => void;
     onInfo?: (info: { width: number; height: number }) => void;
   }) => {
     // The page learns the map's size from the texture it decodes.
     // biome-ignore lint/correctness/useExhaustiveDependencies: once on mount
     useEffect(() => onInfo?.({ width: 1024, height: 1024 }), []);
-    return <input aria-label={label} value={value} readOnly />;
+    return (
+      <input
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
+      />
+    );
   },
 }));
 vi.mock("./components/useStartPositionDrag", () => ({
@@ -209,7 +217,7 @@ function scene() {
 const READY = {
   maintexture: "/m/texture.png",
   // The field says how large the texture is.
-  openSections: ["texture"],
+  openSections: ["texture", "output"],
   outDir: "/m",
   outSuffix: "m",
   advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
@@ -810,6 +818,52 @@ describe("a file that the project does not use (issue #7245)", () => {
     await savedKeys(["tar"]);
     await compile();
     expect(lastWrite().removed).toContain("oil");
+  });
+
+  const writeTo = async (dir: string) => {
+    fireEvent.change(screen.getByLabelText("Output folder"), {
+      target: { value: dir },
+    });
+    await act(async () => {});
+  };
+  const undoAll = async () => {
+    for (let step = 0; step < 10 && !undo().disabled; step++)
+      await press("Undo");
+  };
+
+  it("remembers a taken in file while another folder is written", async () => {
+    m.files = [oilFile(true)];
+    await setup();
+    await press("Use its points");
+    await compile();
+    await writeTo("/b");
+    await compile();
+    await writeTo("/m");
+    await compile();
+    await undoAll();
+    await savedKeys([]);
+    await compile();
+    expect(lastWrite()).toMatchObject({ outDir: "/m", removed: [] });
+  });
+
+  it("holds a claim while another folder is written", async () => {
+    m.files = [oilFile(true)];
+    await setup({ overlays: [overlay("tar", 256)] });
+    await rename("oil");
+    await press("Replace the file");
+    await writeTo("/b");
+    await compile();
+    await rename("tar");
+    await savedKeys(["tar"]);
+    expect(doc().removedOverlays ?? []).not.toContain("oil");
+    // What was written to the other folder is still taken away from it.
+    await compile();
+    expect(lastWrite()).toMatchObject({ outDir: "/b" });
+    expect(lastWrite().removed).toContain("oil");
+    await writeTo("/m");
+    await compile();
+    expect(lastWrite()).toMatchObject({ outDir: "/m" });
+    expect(lastWrite().removed).not.toContain("oil");
   });
 
   it("offers no replace in the question while a compile runs", async () => {

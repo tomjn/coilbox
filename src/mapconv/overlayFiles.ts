@@ -20,9 +20,8 @@ import { kindOf } from "./pointKinds";
 import { normalRot } from "./symmetry";
 
 /** What has happened to the overlay files since the page opened, for one project
- *  and folder, which `place` names. */
-export const newOverlayMemory = (place: string) => ({
-  place,
+ *  and folder. */
+export const newOverlayMemory = () => ({
   /** The keys written, for undo: an overlay it takes back is not in the
    *  project's list of removed keys. */
   keys: new Set<string>(),

@@ -657,7 +657,10 @@ export default function CompilePage() {
     ReturnType<typeof mcWriteOverlays>
   > | null>(null);
   const [overlaysError, setOverlaysError] = useState<string | null>(null);
-  const overlayMemory = useRef(newOverlayMemory(""));
+  // One for each project and folder, so that another folder forgets none.
+  const overlayMemories = useRef(
+    new Map<string, ReturnType<typeof newOverlayMemory>>(),
+  );
   const [packaging, setPackaging] = useState(false);
   const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
     "mapconv.packageFormat",
@@ -1317,13 +1320,12 @@ export default function CompilePage() {
     );
   }
 
-  /** Writes the point overlays, and takes away the files of those that are gone. */
   /** What has happened to the overlay files of one project and folder. */
   function overlayMemoryOf(dir: string) {
     const place = `${docFolder}|${dir}`;
-    if (overlayMemory.current.place !== place)
-      overlayMemory.current = newOverlayMemory(place);
-    return overlayMemory.current;
+    const memory = overlayMemories.current.get(place) ?? newOverlayMemory();
+    overlayMemories.current.set(place, memory);
+    return memory;
   }
 
   /** An overlay has been given the key of a file that was there: its points were
@@ -1335,6 +1337,7 @@ export default function CompilePage() {
     drop.delete(key);
   }
 
+  /** Writes the point overlays, and takes away the files of those that are gone. */
   function writeOverlays(dir: string) {
     const { overlays = [], removedOverlays = [] } = mapDoc.doc;
     const { keys, taken, claimed } = overlayMemoryOf(dir);
@@ -1419,7 +1422,9 @@ export default function CompilePage() {
           (mapDoc.ready &&
             docFolder !== "" &&
             (mapDoc.doc.removedOverlays !== undefined ||
-              overlayMemory.current.keys.size > 0)),
+              [...overlayMemories.current.values()].some(
+                (memory) => memory.keys.size > 0,
+              ))),
         write: writeOverlays,
       },
     ];
@@ -2348,11 +2353,13 @@ export default function CompilePage() {
   function changeDoc(next: MapDoc) {
     // A claimed file that no write has replaced is not this project's to remove,
     // so its key is not listed as removed when the overlay gives it up.
-    const { place, claimed } = overlayMemory.current;
-    const kept =
-      place === `${docFolder}|${outDir}`
-        ? withoutRemovedOverlays(next, claimed)
-        : next;
+    // The claim can be in another folder than the one that is the output now.
+    const claimed = new Set(
+      [...overlayMemories.current]
+        .filter(([place]) => place.startsWith(`${docFolder}|`))
+        .flatMap(([, memory]) => [...memory.claimed]),
+    );
+    const kept = withoutRemovedOverlays(next, claimed);
     changeTiles(withAuthorsFeatures(mapDoc.doc, kept));
   }
   // A step from another map or folder would change this one.
