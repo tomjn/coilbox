@@ -9493,7 +9493,7 @@ msgstr ""
 msgid "About the Open Annihilation program"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "About the pivot point"
 msgstr ""
 
@@ -19866,6 +19866,14 @@ msgstr ""
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr ""
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Drag the point, type it, or put it on a vertex."
+msgstr ""
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Drag to add features. Shift drag removes them."
 msgstr ""
@@ -27291,6 +27299,10 @@ msgstr ""
 msgid "Leave the measure tool ({measureKey})"
 msgstr ""
 
+#: src/lego/shortcuts.ts
+msgid "Leave the turning point tool"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Leave this empty to use venv/bin/python3 in the uberserver folder."
 msgstr ""
@@ -29966,6 +29978,10 @@ msgstr ""
 
 #: src/lego/shortcuts.ts
 msgid "Move the selection"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Move the turning point"
 msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
@@ -36141,7 +36157,7 @@ msgstr ""
 msgid "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "Pivot point"
 msgstr ""
 
@@ -48267,7 +48283,7 @@ msgstr ""
 msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr ""
 
@@ -51936,11 +51952,15 @@ msgstr ""
 msgid "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 msgstr ""
 
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Turning point"
+msgstr ""
+
 #: src/lego/drive.ts
 msgid "Turning right"
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "Turns about"
 msgstr ""
 

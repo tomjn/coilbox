@@ -19,11 +19,14 @@ export function useGizmoMode(
   showAimPoint: boolean,
   uniformScale: boolean,
   posing = false,
+  editingPivot = false,
 ) {
   useEffect(() => {
     const state = sceneRef.current;
     if (!state) return;
-    state.gizmo.setMode(gizmoMode(mode, editingVolume, showAimPoint, posing));
+    state.gizmo.setMode(
+      gizmoMode(mode, editingVolume, showAimPoint, posing, editingPivot),
+    );
     // Scale on a volume is the face plates rather than the gizmo, so the mode
     // decides which of the two is on screen.
     attachGizmo(
@@ -34,7 +37,7 @@ export function useGizmoMode(
     );
     showCollisionHandles(state);
     state.render();
-  }, [sceneRef, mode, editingVolume, showAimPoint, posing]);
+  }, [sceneRef, mode, editingVolume, showAimPoint, posing, editingPivot]);
 
   useEffect(() => {
     const state = sceneRef.current;

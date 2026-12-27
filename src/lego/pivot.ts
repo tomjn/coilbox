@@ -15,13 +15,15 @@
 import { t } from "@lingui/core/macro";
 import * as THREE from "three";
 
+import { pieceOwnBox } from "./connectors";
 import {
   childrenOf,
   type LegoPiece,
   type LegoProject,
   pieceById,
 } from "./model";
-import type { LegoPartInfo } from "./pack";
+import type { LegoPartInfo, LoadedPack } from "./pack";
+import { ringMembers } from "./ringSet";
 import type { Vec3 } from "./snapping";
 
 export interface PivotChoice {
@@ -227,4 +229,43 @@ export function setPivot(
       };
     }),
   };
+}
+
+/** Whether two pieces draw the same geometry, so one point means one place on
+ *  both. */
+function drawsTheSame(pack: LoadedPack, a: LegoPiece, b: LegoPiece): boolean {
+  if (a.partId !== b.partId || a.meshId !== b.meshId) return false;
+  if (!a.shape && !b.shape) return true;
+  return (
+    JSON.stringify(pieceOwnBox(pack, a)) ===
+    JSON.stringify(pieceOwnBox(pack, b))
+  );
+}
+
+/**
+ * The pieces that take the same turning point as this one while symmetry holds:
+ * the piece, its twin and the rest of its ring, each once.
+ */
+export function pivotPartners(
+  project: LegoProject,
+  pack: LoadedPack,
+  pieceId: string,
+): string[] {
+  const piece = pieceById(project, pieceId);
+  if (!piece) return [];
+  const others = [piece.twin, ...(ringMembers(project.pieces, pieceId) ?? [])];
+  const partners = others.filter((id): id is string => {
+    const other = id ? pieceById(project, id) : undefined;
+    return other !== undefined && drawsTheSame(pack, piece, other);
+  });
+  return [...new Set([pieceId, ...partners])];
+}
+
+/** `setPivot` for each of the pieces, to the same point in its own space. */
+export function setPivots(
+  project: LegoProject,
+  pieceIds: string[],
+  pivot: Vec3,
+): LegoProject {
+  return pieceIds.reduce((next, id) => setPivot(next, id, pivot), project);
 }

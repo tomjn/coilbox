@@ -258,6 +258,18 @@ export interface SceneState {
   /** The dot on the unit's aim point. Built with the scene and moved, since it
    *  is one point wherever it is and there is nothing to rebuild. */
   aimMark: THREE.Points;
+  /** The piece the turning point tool is on, or null while it is off. */
+  editPivotId: string | null;
+  /** The turning point's marker, which the move handles hold while the tool is
+   *  on. */
+  pivotMark: THREE.Points;
+  /** Where the marker was last put, so a drag that moved nothing makes no
+   *  edit. */
+  pivotFrom: Vec3 | null;
+  /** A dragged or clicked turning point, in the piece's own space. */
+  onPivotChangeRef: {
+    current: ((pieceId: string, pivot: Vec3) => void) | undefined;
+  };
   /** Each weapon's range and arc while their toggle is on, in `overlay`.
    *  Rebuilt whenever a weapon or a piece changes. */
   weaponReach: THREE.Group | null;

@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 
+import { withConnections } from "./connectors";
+import { followMirror } from "./mirror";
 import {
   type LegoPiece,
   type LegoProject,
   newProject,
   pieceById,
 } from "./model";
-import type { LegoPartInfo } from "./pack";
-import { currentPivot, pivotChoices, pivotMenu, setPivot } from "./pivot";
+import type { LegoPartInfo, LoadedPack } from "./pack";
+import {
+  currentPivot,
+  pivotChoices,
+  pivotMenu,
+  pivotPartners,
+  setPivot,
+  setPivots,
+} from "./pivot";
 import { worldMatrix } from "./reparent";
 
 /** A part two metres tall, centred on its own middle as the pack leaves them. */
@@ -233,5 +242,68 @@ describe("pivotMenu", () => {
     for (const id of ["leg", "foot"]) {
       expect(geometryAt(back, id)).toEqual(geometryAt(doc, id));
     }
+  });
+});
+
+const PACK = { byId: new Map([["part", PART]]) } as unknown as LoadedPack;
+
+describe("pivotPartners", () => {
+  it("gives a piece and its twin", () => {
+    const doc = project([{ twin: "piece1" }, { twin: "piece0" }]);
+    expect(pivotPartners(doc, PACK, "piece0")).toEqual(["piece0", "piece1"]);
+  });
+
+  it("gives every member of a ring once", () => {
+    const doc = project(
+      [1, 2, 0].map((next) => ({ ring: { next: `piece${next}`, count: 3 } })),
+    );
+    expect(pivotPartners(doc, PACK, "piece0")).toEqual([
+      "piece0",
+      "piece1",
+      "piece2",
+    ]);
+  });
+
+  it("leaves out a twin that draws another part", () => {
+    const doc = project([
+      { twin: "piece1" },
+      { twin: "piece0", partId: "other" },
+    ]);
+    expect(pivotPartners(doc, PACK, "piece0")).toEqual(["piece0"]);
+  });
+});
+
+describe("setPivots", () => {
+  it("puts a mirrored pair's points where each other's reflections are", () => {
+    const doc = project([
+      { position: [3, 0, 0], twin: "piece1" },
+      { position: [-3, 0, 0], scale: [-1, 1, 1], twin: "piece0" },
+    ]);
+    const next = setPivots(doc, ["piece0", "piece1"], [1, 0, 0]);
+
+    expect(pieceById(next, "piece0")?.position).toEqual([4, 0, 0]);
+    expect(pieceById(next, "piece1")?.position).toEqual([-4, 0, 0]);
+    for (const id of ["piece0", "piece1"]) {
+      expect(geometryAt(next, id)).toEqual(geometryAt(doc, id));
+    }
+    // Through JSON, which has no negative zero.
+    const plain = (value: LegoProject) => JSON.parse(JSON.stringify(value));
+    expect(plain(followMirror(next, "piece0", "piece1"))).toEqual(plain(next));
+  });
+
+  it("leaves a joined piece where it is, still joined", () => {
+    const connection = { connector: "-y", to: "+y" };
+    // Seated: two parts four tall, end to end.
+    const joined = project([
+      {},
+      { parentId: "piece0", connection, position: [0, 4, 0] },
+    ]);
+    const next = withConnections(
+      (doc: LegoProject) => setPivot(doc, "piece1", [1, -2, 0]),
+      PACK,
+    )(joined);
+
+    expect(pieceById(next, "piece1")?.connection).toEqual(connection);
+    expect(geometryAt(next, "piece1")).toEqual(geometryAt(joined, "piece1"));
   });
 });

@@ -247,15 +247,28 @@ export function hitInPart(
   if (!hit || !pieceId || !group || !piece) return null;
 
   group.updateWorldMatrix(true, false);
-  const local = hit.point
+  return {
+    pieceId,
+    position: inPieceSpace(group, piece, hit.point),
+    facing: clickedFacing(hit, group),
+  };
+}
+
+/**
+ * A world point in a piece's own space, the one anchors, connectors and pivots
+ * are written in. The group's world matrix has to be up to date. A piece with a
+ * scale of 0 has no way back, and the numbers come out as NaN.
+ */
+export function inPieceSpace(
+  group: THREE.Object3D,
+  piece: Pick<LegoPiece, "pivot">,
+  world: THREE.Vector3,
+): Vec3 {
+  const local = world
     .clone()
     .applyMatrix4(new THREE.Matrix4().copy(group.matrixWorld).invert());
   const pivot = piece.pivot ?? [0, 0, 0];
-  return {
-    pieceId,
-    position: [local.x + pivot[0], local.y + pivot[1], local.z + pivot[2]],
-    facing: clickedFacing(hit, group),
-  };
+  return [local.x + pivot[0], local.y + pivot[1], local.z + pivot[2]];
 }
 
 /**

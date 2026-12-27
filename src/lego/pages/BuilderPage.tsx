@@ -143,6 +143,7 @@ import {
 } from "../mirror";
 import {
   descendantIds,
+  isEffectivelyHidden,
   type LegoCompiledScript,
   type LegoImported,
   type LegoMount,
@@ -201,7 +202,7 @@ import {
 } from "../panels";
 import { attachToBone } from "../partOnBone";
 import { buildPieceCollisionScript } from "../pieceCollisionScript";
-import { pivotMenu, setPivot } from "../pivot";
+import { pivotMenu, pivotPartners, setPivots } from "../pivot";
 import { attachToFreeFace, type FaceTarget, placePart } from "../placePart";
 import {
   deletePose,
@@ -324,6 +325,7 @@ import { TextureBuilderPanel } from "./components/TextureBuilderPanel";
 import type { TileDrag } from "./components/TileGrid";
 import { TimelineTab } from "./components/TimelineTab";
 import { TransformFields } from "./components/TransformFields";
+import { TurningPoint } from "./components/TurningPoint";
 import { UnitCard } from "./components/UnitCard";
 import { UnitGamePicker } from "./components/UnitGamePicker";
 import { useBuiltUnitDef } from "./components/useBuiltUnitDef";
@@ -750,6 +752,9 @@ function Builder({ id }: { id: string | undefined }) {
   const [placingAnchor, setPlacingAnchor] = useState(false);
   /** The part chosen in the strip, waiting for a face to be clicked. */
   const [placingPart, setPlacingPart] = useState<Placing | null>(null);
+  /** The piece the turning point tool is on (#7278), or null while it is off.
+   *  An id rather than a switch, so selecting another piece ends it. */
+  const [pivotToolId, setPivotTool] = useState<string | null>(null);
   /**
    * Symmetry mode: a piece added now gets a mirrored twin the first time it is
    * put somewhere off the centre line, and the twin then follows it for as long
@@ -1909,7 +1914,16 @@ function Builder({ id }: { id: string | undefined }) {
   }
 
   function movePivot(pieceId: string, pivot: [number, number, number]) {
-    edit((project) => setPivot(project, pieceId, pivot));
+    if (!pack) return;
+    edit(
+      (project) =>
+        setPivots(
+          project,
+          symmetry.on ? pivotPartners(project, pack, pieceId) : [pieceId],
+          pivot,
+        ),
+      { alone: true },
+    );
   }
 
   // Placing is one anchor at a time: the click is aimed at a spot, and staying
@@ -2501,6 +2515,24 @@ function Builder({ id }: { id: string | undefined }) {
   const selectedBox = selected ? pieceOwnBox(pack, selected) : undefined;
   const turnsAbout =
     selected && selectedBox ? pivotMenu({ bbox: selectedBox }, selected) : null;
+  // The turning point tool is on only while all of this holds, and once one
+  // part fails it is forgotten, so it does not come back by itself.
+  const pivotPieceId =
+    turnsAbout &&
+    pivotToolId !== null &&
+    selectedIds.length === 1 &&
+    selectedIds[0] === pivotToolId &&
+    selected?.id === pivotToolId &&
+    !isEffectivelyHidden(draft, pivotToolId) &&
+    asideOpen &&
+    aside === "pieces" &&
+    !playing &&
+    !posing &&
+    !placingPart &&
+    !placingAnchor
+      ? pivotToolId
+      : null;
+  if (pivotToolId !== null && pivotPieceId === null) setPivotTool(null);
   // Whether "whole model" flip, mirror and recalculate normals have anything
   // to reach: an imported unit with every geometry piece deleted has none,
   // same as a unit built out of parts.
@@ -3148,6 +3180,11 @@ function Builder({ id }: { id: string | undefined }) {
                   // describing.
                   showAimPoint: asideOpen && aside === "aim",
                   onAimChange: setAimPoint,
+                }}
+                pivotTool={{
+                  pieceId: pivotPieceId,
+                  onChange: movePivot,
+                  onStop: () => setPivotTool(null),
                 }}
                 guides={{ onEdit: edit }}
                 packResize={
@@ -4240,50 +4277,22 @@ function Builder({ id }: { id: string | undefined }) {
                             ) : null}
 
                             {turnsAbout ? (
-                              <div className="mt-2">
-                                <div className="flex items-center gap-1">
-                                  <span className="text-xs text-muted-foreground">
-                                    <Trans>Turns about</Trans>
-                                  </span>
-                                  <HelpPopover label={t`About the pivot point`}>
-                                    <p>
-                                      <Trans>
-                                        The point this piece turns about, and
-                                        that its children hang from. A leg wants
-                                        its top, not its middle.
-                                      </Trans>
-                                    </p>
-                                  </HelpPopover>
-                                </div>
-                                <Select
-                                  value={turnsAbout.value}
-                                  onValueChange={(id) => {
-                                    const choice = turnsAbout.choices.find(
-                                      (option) => option.id === id,
-                                    );
-                                    if (choice)
-                                      movePivot(selected.id, choice.position);
-                                  }}
-                                >
-                                  <SelectTrigger
-                                    size="sm"
-                                    className="mt-1 w-full"
-                                    aria-label={t`Pivot point`}
-                                  >
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {turnsAbout.choices.map((choice) => (
-                                      <SelectItem
-                                        key={choice.id}
-                                        value={choice.id}
-                                      >
-                                        {choice.label}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
+                              <TurningPoint
+                                menu={turnsAbout}
+                                pivot={selected.pivot ?? [0, 0, 0]}
+                                moving={pivotPieceId === selected.id}
+                                disabled={playing || posing}
+                                onMovingChange={(moving) => {
+                                  if (moving) {
+                                    setPlacingAnchor(false);
+                                    setPlacingPart(null);
+                                  }
+                                  setPivotTool(moving ? selected.id : null);
+                                }}
+                                onChange={(pivot) =>
+                                  movePivot(selected.id, pivot)
+                                }
+                              />
                             ) : null}
 
                             <AnchorList

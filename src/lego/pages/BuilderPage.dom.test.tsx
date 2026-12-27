@@ -1051,6 +1051,55 @@ describe("the Turns about menu (#7276)", () => {
   });
 });
 
+describe("the turning point fields (#7278)", () => {
+  const LEG = {
+    id: "leg",
+    name: "leg",
+    parentId: "base",
+    partId: null,
+    meshId: "leg",
+    meshBox: { min: [-1, -4, -1], max: [1, 0, 1] },
+    position: [0, 0, 0],
+    rotation: [0, 0, 0],
+    scale: [1, 1, 1],
+  };
+
+  it("makes one edit of a typed number", async () => {
+    const base = unit({ imported: { source: "/tmp/unit.s3o" } });
+    const project = {
+      ...base,
+      pieces: [...base.pieces, LEG],
+    } as LegoProject;
+    show(project, "leg");
+
+    const field = await screen.findByLabelText("Turning point Y");
+    fireEvent.change(field, { target: { value: "-3" } });
+    fireEvent.blur(field);
+
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    expect(edit).toHaveBeenCalledTimes(1);
+    expect(edit.mock.calls[0][1]).toEqual({ alone: true });
+    const next = edit.mock.calls[0][0](project) as LegoProject;
+    expect(next.pieces.find((p) => p.id === "leg")?.pivot).toEqual([0, -3, 0]);
+  });
+
+  it("offers no button for an empty piece", async () => {
+    const base = unit();
+    const empty = {
+      ...LEG,
+      id: "flare",
+      meshId: undefined,
+      meshBox: undefined,
+    };
+    show({ ...base, pieces: [...base.pieces, empty] } as LegoProject, "flare");
+
+    await screen.findByRole("button", { name: "Script" });
+    expect(
+      screen.queryByRole("button", { name: "Move the turning point" }),
+    ).toBeNull();
+  });
+});
+
 describe("the smoothing angle (#6828)", () => {
   async function field() {
     const base = unit({ imported: { source: "/tmp/unit.s3o" } });

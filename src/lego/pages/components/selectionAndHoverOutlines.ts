@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 import { isEffectivelyHidden, type LegoProject } from "../../model";
 import { ORIGIN_COLOUR } from "./ModelViewport";
-import { hideOverlay, showOverlay } from "./overlayFollow";
+import { fitPieceBox, hideOverlay, showOverlay } from "./overlayFollow";
 import type { SceneState } from "./sceneState";
 
 /**
@@ -65,7 +65,7 @@ export function showSelection(
 
   state.selectOutlines.forEach((helper, index) => {
     const group = groups[index];
-    if (group) helper.setFromObject(group);
+    if (group) fitPieceBox(helper, group);
     helper.visible = group !== undefined;
   });
   state.selectOverlays.forEach((overlay, index) => {
@@ -80,7 +80,8 @@ export function showSelection(
 /** Keep the boxes on the pieces while a drag moves them. */
 export function refreshSelectionOutlines(state: SceneState) {
   state.selectedGroups.forEach((group, index) => {
-    state.selectOutlines[index]?.setFromObject(group);
+    const helper = state.selectOutlines[index];
+    if (helper) fitPieceBox(helper, group);
   });
 }
 
@@ -141,7 +142,7 @@ export function applyHoverVisual(state: SceneState) {
       ? state.groups.get(id)
       : undefined;
   if (group) {
-    state.hoverOutline.setFromObject(group);
+    fitPieceBox(state.hoverOutline, group);
     state.hoverOutline.visible = true;
     showOverlay(state.hoverOverlay, group);
   } else {
