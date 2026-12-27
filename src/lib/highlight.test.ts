@@ -10,6 +10,9 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const options = {
   themes: { light: "github-light", dark: "github-dark" },
   defaultColor: "light",
+  // Shiki leaves the rest of a line plain after half a second, which a busy
+  // computer needs for the first line of a language.
+  tokenizeTimeLimit: 0,
 } as const;
 
 /** Enough of each language for its grammar to colour something. */
