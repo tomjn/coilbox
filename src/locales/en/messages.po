@@ -2403,6 +2403,10 @@ msgstr "{count, plural, one {Game filter matches # installed game} other {Game f
 msgid "{count, plural, one {Imported # preset from Chobby} other {Imported # presets from Chobby}}"
 msgstr "{count, plural, one {Imported # preset from Chobby} other {Imported # presets from Chobby}}"
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "{count, plural, one {Merge # piece} other {Merge # pieces}}"
+msgstr "{count, plural, one {Merge # piece} other {Merge # pieces}}"
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "{count, plural, one {Pasted, but # piece isn't in this pack and won't show geometry until reassigned.} other {Pasted, but # pieces aren't in this pack and won't show geometry until reassigned.}}"
 msgstr "{count, plural, one {Pasted, but # piece isn't in this pack and won't show geometry until reassigned.} other {Pasted, but # pieces aren't in this pack and won't show geometry until reassigned.}}"
@@ -2938,6 +2942,10 @@ msgstr "{first}, and {second}"
 #: src/lego/pages/components/ReferencePicker.tsx
 msgid "{firstError} Showing the solar collector."
 msgstr "{firstError} Showing the solar collector."
+
+#: src/lego/mergePieces.ts
+msgid "{firstPiece} is from {firstGame} and {otherPiece} is from {otherGame}."
+msgstr "{firstPiece} is from {firstGame} and {otherPiece} is from {otherGame}."
 
 #: src/placement/preview.ts
 msgid "{firstWords} and {secondFar} {secondWay}"
@@ -3923,6 +3931,10 @@ msgstr "{loadingScreenName} loading screen"
 #: src/lego/locks.ts
 msgid "{loadoutName} of {projectName}"
 msgstr "{loadoutName} of {projectName}"
+
+#: src/lego/mergePieces.ts
+msgid "{loadoutPiece} is only in this loadout and {sharedPiece} is in all of them."
+msgstr "{loadoutPiece} is only in this loadout and {sharedPiece} is in all of them."
 
 #: src/uberstress/pages/RunPage.tsx
 msgid "{logLineCount, plural, one {# line} other {# lines}}"
@@ -5540,6 +5552,10 @@ msgstr "{pieceName} has no texture recorded from the model it came from, so it c
 msgid "{pieceName} is {roleName}"
 msgstr "{pieceName} is {roleName}"
 
+#: src/lego/mergePieces.ts
+msgid "{pieceName} is hidden. Show it first."
+msgstr "{pieceName} is hidden. Show it first."
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 msgid "{pieceName} is not in this model."
 msgstr "{pieceName} is not in this model."
@@ -5551,6 +5567,10 @@ msgstr "{pieceName} is on the box the engine measures round its vertices, {measu
 #: src/lego/pages/components/PieceCollisionFields.tsx
 msgid "{pieceName} is selected, so the viewport's handles are on its box and it is drawn wide to stand out from the rest. Size needs the scale tool: those handles are plates on the box's six faces. Deselect to put them back on the unit's volume."
 msgstr "{pieceName} is selected, so the viewport's handles are on its box and it is drawn wide to stand out from the rest. Size needs the scale tool: those handles are plates on the box's six faces. Deselect to put them back on the unit's volume."
+
+#: src/lego/mergePieces.ts
+msgid "{pieceName} would change shape. Merge into another piece instead."
+msgstr "{pieceName} would change shape. Merge into another piece instead."
 
 #: src/content/pages/components/ReplayRoster.tsx
 msgid "{pixels} pixels of mouse travel"
@@ -8147,6 +8167,10 @@ msgstr "A coilbox remix — rewritten to run on a local build. Doesn't count tow
 msgid "A collection"
 msgstr "A collection"
 
+#: src/lego/pieceUses.ts
+msgid "a collision shape"
+msgstr "a collision shape"
+
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "A collision volume has no rotation"
 msgstr "A collision volume has no rotation"
@@ -8580,6 +8604,10 @@ msgstr "A model holds piece names, the tree they hang in and where each one sits
 #: src/hub/upload/messages.ts
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
 msgstr "A moderator took this match down from the hub, so it cannot be sent again."
+
+#: src/lego/pieceUses.ts
+msgid "a mount point"
+msgstr "a mount point"
 
 #: src/content/unitFieldNotes.ts
 msgid "A multiplier on how much target picking favours whatever the weapon is already aimed at."
@@ -9088,6 +9116,10 @@ msgstr "A watched game cannot be resumed."
 #: src/lego/animPresets.ts
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
 msgstr "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
+
+#: src/lego/pieceUses.ts
+msgid "a weapon"
+msgstr "a weapon"
 
 #: src/workshop/weaponSlots.ts
 msgid "A weapon definition {unitName} carries and no slot mounts. {named} A change here reaches no other unit."
@@ -9709,6 +9741,10 @@ msgstr "Acting as {username} on {serverName}."
 #: src/scenario/validate.ts
 msgid "Action"
 msgstr "Action"
+
+#: src/lego/pieceUses.ts
+msgid "action {actionName}"
+msgstr "action {actionName}"
 
 #: src/lego/pages/components/TimelineTab.tsx
 msgid "Action name"
@@ -11135,6 +11171,10 @@ msgstr "Analysis paused"
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "Analysis refused"
 msgstr "Analysis refused"
+
+#: src/lego/pieceUses.ts
+msgid "anchors"
+msgstr "anchors"
 
 #: src/lego/pages/components/ViewKey.tsx
 msgid "Anchors"
@@ -17814,6 +17854,10 @@ msgstr "Couldn't locate this map's archive on disk."
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
 msgstr "Couldn't make land of this size. There may not be enough memory. {reason}"
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't merge the pieces"
+msgstr "Couldn't merge the pieces"
 
 #: src/content/pages/MapDetailPage.tsx
 msgid "Couldn't open this map in mapconv."
@@ -29271,6 +29315,10 @@ msgstr "Menu"
 msgid "Merge"
 msgstr "Merge"
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "Merge into"
+msgstr "Merge into"
+
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "Merge the runtime folders"
 msgstr "Merge the runtime folders"
@@ -36790,6 +36838,10 @@ msgstr "Ports run from 1 to 65535."
 msgid "Ports to forward"
 msgstr "Ports to forward"
 
+#: src/lego/pieceUses.ts
+msgid "pose {poseName}"
+msgstr "pose {poseName}"
+
 #: src/lego/pages/components/PosesPopover.tsx
 msgid "Pose name"
 msgstr "Pose name"
@@ -40172,6 +40224,10 @@ msgstr "Rocks, trees and wrecks standing on the map from the start."
 #: src/lego/pages/BuilderPage.tsx
 msgid "Role"
 msgstr "Role"
+
+#: src/lego/pieceUses.ts
+msgid "role {roleName}"
+msgstr "role {roleName}"
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 msgid "Roles replaced"
@@ -48690,6 +48746,10 @@ msgstr "The scenario's game"
 msgid "The screen you were on hit an unexpected error. Reloading usually clears it. If this keeps happening, copy the details below and report it so it can be fixed."
 msgstr "The screen you were on hit an unexpected error. Reloading usually clears it. If this keeps happening, copy the details below and report it so it can be fixed."
 
+#: src/lego/pieceUses.ts
+msgid "the script"
+msgstr "the script"
+
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "The script could not be run: {failure}"
 msgstr "The script could not be run: {failure}"
@@ -48846,6 +48906,10 @@ msgstr "the sine of the pitch angle, so 0.45 is 27 degrees"
 #: src/lego/banking.ts
 msgid "the sine of the roll angle, so 0.8 is 53 degrees"
 msgstr "the sine of the roll angle, so 0.8 is 53 degrees"
+
+#: src/lego/pieceUses.ts
+msgid "the skeleton"
+msgstr "the skeleton"
 
 #: src/lego/pages/components/TestDrawer.tsx
 msgid "The skeleton overlay could not be set up, so the match starts without it: {skeletonProblem}"
@@ -49083,6 +49147,10 @@ msgstr "the unit {name}"
 #: src/content/unitFieldNotes.ts
 msgid "The unit blows itself up when an enemy comes inside its trigger distance."
 msgstr "The unit blows itself up when an enemy comes inside its trigger distance."
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "The unit changed while the pieces were being merged. Try again."
+msgstr "The unit changed while the pieces were being merged. Try again."
 
 #: src/lego/sandboxReload.ts
 msgid "The unit definition and the model changed."
@@ -49477,6 +49545,10 @@ msgstr "These come with the game and play as the game itself. They are listed un
 msgid "These costs come from a different build and may be wrong."
 msgstr "These costs come from a different build and may be wrong."
 
+#: src/lego/mergePieces.ts
+msgid "These draw with different textures: {list}."
+msgstr "These draw with different textures: {list}."
+
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
 msgstr "These files have been edited. Updating replaces the changes. A backup keeps them."
@@ -49496,6 +49568,14 @@ msgstr "These loadouts are the same."
 #: src/content/pages/components/MapRecords.tsx
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
 msgstr "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
+
+#: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr "These now move with {keptName}: {moving}"
+
+#: src/lego/pages/components/MergePieces.tsx
+msgid "These pieces go, and are in use:"
+msgstr "These pieces go, and are in use:"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 msgid "These scripts are not changed. Look for places on the map in them."
@@ -51927,6 +52007,10 @@ msgstr "Turn everything selected that turns a quarter turn. A group and a zone d
 #: src/lego/pages/components/JointLimitFields.tsx
 msgid "Turn from"
 msgstr "Turn from"
+
+#: src/lego/pieceUses.ts
+msgid "turn limits"
+msgstr "turn limits"
 
 #: src/uberstress/pages/RunPage.tsx
 msgid "Turn off if you pre-seeded accounts with the Seed SQL button."

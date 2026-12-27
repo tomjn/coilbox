@@ -47,6 +47,18 @@ The new piece hangs off the one it came from and nothing moves. It turns about i
 
 Triangles that share a corner position count as joined. A piece that is all one group says so, and has to be cut in a modelling program such as Blender.
 
+**Merge imported pieces.** A hull that came in as thirty panels can be one piece. Select the pieces and press **Merge pieces**, which says how many it will take. Nothing moves, and it is one undo step. The piece in the **Merge into** menu keeps its name, its parent and its turning point. That is the piece you selected last until you choose another, or the root when it is one of them, because a unit cannot lose its root. Parts, generated shapes and empty pieces in the selection stay as they are.
+
+Whatever hung off a merged piece hangs off the one that is left, in every loadout. Something joined to a face is detached where it stands if that face has moved. The other pieces go, so the panel lists the ones in use by the script, a pose, an action or a role, and those with settings of their own such as a weapon. It finds a script's pieces by their name here and by their name in the model file, but only where the script writes the name in a `piece(...)` call. It also lists the pieces that will now move with the merged one, because a script, a pose or an action moves the piece they hang from. If the pieces came from different compound parts, those compound parts can no longer be updated in this unit.
+
+The panel says why when pieces cannot be merged:
+
+- They draw with different textures. A model has one pair of textures.
+- They come from different games. A merged piece can still only be used in the game its pieces came from.
+- One is hidden, or one is only in this loadout and another is in all of them.
+
+A merge also stops when a piece hanging off one of them would change shape. That happens when it is turned and would go under a piece scaled by different amounts on each axis. Merge into another piece instead.
+
 **Add empty pieces** with the `+` above the piece tree. An empty piece has no geometry. It carries other pieces, and it is how flares, aim points and emit points are made. Empty pieces are real pieces in the exported model, not an editor convenience.
 
 **Hide a piece** with the eye button on its row in the tree, to get it out of the way while you work on what is behind it. Hiding is editor-only: a hidden piece is still exported.

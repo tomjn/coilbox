@@ -7,7 +7,7 @@
  * does the document undo goes back to.
  */
 
-import { disconnectPiece, resolveConnections, same } from "./connectors";
+import { freeMovedJoins } from "./connectors";
 import {
   type LegoPiece,
   type LegoProject,
@@ -16,7 +16,7 @@ import {
 } from "./model";
 import type { LoadedPack } from "./pack";
 import type { RawMesh } from "./rawGeometry";
-import { framesAgree, worldMatrix } from "./reparent";
+import { samePlace, worldMatrix } from "./reparent";
 import type { Vec3 } from "./snapping";
 
 function middleOf({ min, max }: RawMesh["bbox"]): Vec3 {
@@ -65,24 +65,6 @@ function halves(
 }
 
 /**
- * The document with every piece whose join would now put it somewhere else
- * freed where it stands.
- */
-export function freeMovedJoins(
-  project: LegoProject,
-  pack: LoadedPack,
-): LegoProject {
-  const placed = resolveConnections(project, pack).project;
-  return placed.pieces.reduce((next, after, index) => {
-    const before = project.pieces[index];
-    return same(before.position, after.position) &&
-      same(before.rotation, after.rotation)
-      ? next
-      : disconnectPiece(next, before.id);
-  }, project);
-}
-
-/**
  * The document with `pieceId` split into the two meshes. Nothing moves.
  *
  * A join sits on the box round a mesh, and the box of the half that stays may
@@ -120,7 +102,7 @@ export function splitPiece(
   // A free piece takes its parent's scale and a joined one does not, so one with
   // a turned join and a parent scaled unevenly can change shape when it is freed.
   const held = split.pieces.every(({ id }) =>
-    framesAgree(worldMatrix(freed, id), worldMatrix(split, id)),
+    samePlace(worldMatrix(freed, id), worldMatrix(split, id)),
   );
   if (held) return freed;
   return {

@@ -2403,6 +2403,10 @@ msgstr ""
 msgid "{count, plural, one {Imported # preset from Chobby} other {Imported # presets from Chobby}}"
 msgstr ""
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "{count, plural, one {Merge # piece} other {Merge # pieces}}"
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "{count, plural, one {Pasted, but # piece isn't in this pack and won't show geometry until reassigned.} other {Pasted, but # pieces aren't in this pack and won't show geometry until reassigned.}}"
 msgstr ""
@@ -2936,6 +2940,10 @@ msgstr ""
 
 #: src/lego/pages/components/ReferencePicker.tsx
 msgid "{firstError} Showing the solar collector."
+msgstr ""
+
+#: src/lego/mergePieces.ts
+msgid "{firstPiece} is from {firstGame} and {otherPiece} is from {otherGame}."
 msgstr ""
 
 #: src/placement/preview.ts
@@ -3921,6 +3929,10 @@ msgstr ""
 
 #: src/lego/locks.ts
 msgid "{loadoutName} of {projectName}"
+msgstr ""
+
+#: src/lego/mergePieces.ts
+msgid "{loadoutPiece} is only in this loadout and {sharedPiece} is in all of them."
 msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx
@@ -5539,6 +5551,10 @@ msgstr ""
 msgid "{pieceName} is {roleName}"
 msgstr ""
 
+#: src/lego/mergePieces.ts
+msgid "{pieceName} is hidden. Show it first."
+msgstr ""
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 msgid "{pieceName} is not in this model."
 msgstr ""
@@ -5549,6 +5565,10 @@ msgstr ""
 
 #: src/lego/pages/components/PieceCollisionFields.tsx
 msgid "{pieceName} is selected, so the viewport's handles are on its box and it is drawn wide to stand out from the rest. Size needs the scale tool: those handles are plates on the box's six faces. Deselect to put them back on the unit's volume."
+msgstr ""
+
+#: src/lego/mergePieces.ts
+msgid "{pieceName} would change shape. Merge into another piece instead."
 msgstr ""
 
 #: src/content/pages/components/ReplayRoster.tsx
@@ -8146,6 +8166,10 @@ msgstr ""
 msgid "A collection"
 msgstr ""
 
+#: src/lego/pieceUses.ts
+msgid "a collision shape"
+msgstr ""
+
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "A collision volume has no rotation"
 msgstr ""
@@ -8578,6 +8602,10 @@ msgstr ""
 
 #: src/hub/upload/messages.ts
 msgid "A moderator took this match down from the hub, so it cannot be sent again."
+msgstr ""
+
+#: src/lego/pieceUses.ts
+msgid "a mount point"
 msgstr ""
 
 #: src/content/unitFieldNotes.ts
@@ -9086,6 +9114,10 @@ msgstr ""
 
 #: src/lego/animPresets.ts
 msgid "A wave of steps from the rear to the front along each side. Half the time on the ground is the tripod on six legs, more is slower and steadier. Needs a thigh and a shin on each leg."
+msgstr ""
+
+#: src/lego/pieceUses.ts
+msgid "a weapon"
 msgstr ""
 
 #: src/workshop/weaponSlots.ts
@@ -9707,6 +9739,10 @@ msgstr ""
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/scenario/validate.ts
 msgid "Action"
+msgstr ""
+
+#: src/lego/pieceUses.ts
+msgid "action {actionName}"
 msgstr ""
 
 #: src/lego/pages/components/TimelineTab.tsx
@@ -11133,6 +11169,10 @@ msgstr ""
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 msgid "Analysis refused"
+msgstr ""
+
+#: src/lego/pieceUses.ts
+msgid "anchors"
 msgstr ""
 
 #: src/lego/pages/components/ViewKey.tsx
@@ -17812,6 +17852,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
 msgid "Couldn't make land of this size. There may not be enough memory. {reason}"
+msgstr ""
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "Couldn't merge the pieces"
 msgstr ""
 
 #: src/content/pages/MapDetailPage.tsx
@@ -29270,6 +29314,10 @@ msgstr ""
 msgid "Merge"
 msgstr ""
 
+#: src/lego/pages/components/MergePieces.tsx
+msgid "Merge into"
+msgstr ""
+
 #: src/content/pages/components/MissionRuntimeSection.tsx
 msgid "Merge the runtime folders"
 msgstr ""
@@ -36789,6 +36837,10 @@ msgstr ""
 msgid "Ports to forward"
 msgstr ""
 
+#: src/lego/pieceUses.ts
+msgid "pose {poseName}"
+msgstr ""
+
 #: src/lego/pages/components/PosesPopover.tsx
 msgid "Pose name"
 msgstr ""
@@ -40170,6 +40222,10 @@ msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 msgid "Role"
+msgstr ""
+
+#: src/lego/pieceUses.ts
+msgid "role {roleName}"
 msgstr ""
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
@@ -48689,6 +48745,10 @@ msgstr ""
 msgid "The screen you were on hit an unexpected error. Reloading usually clears it. If this keeps happening, copy the details below and report it so it can be fixed."
 msgstr ""
 
+#: src/lego/pieceUses.ts
+msgid "the script"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 msgid "The script could not be run: {failure}"
 msgstr ""
@@ -48844,6 +48904,10 @@ msgstr ""
 
 #: src/lego/banking.ts
 msgid "the sine of the roll angle, so 0.8 is 53 degrees"
+msgstr ""
+
+#: src/lego/pieceUses.ts
+msgid "the skeleton"
 msgstr ""
 
 #: src/lego/pages/components/TestDrawer.tsx
@@ -49081,6 +49145,10 @@ msgstr ""
 
 #: src/content/unitFieldNotes.ts
 msgid "The unit blows itself up when an enemy comes inside its trigger distance."
+msgstr ""
+
+#: src/lego/pages/BuilderPage.tsx
+msgid "The unit changed while the pieces were being merged. Try again."
 msgstr ""
 
 #: src/lego/sandboxReload.ts
@@ -49476,6 +49544,10 @@ msgstr ""
 msgid "These costs come from a different build and may be wrong."
 msgstr ""
 
+#: src/lego/mergePieces.ts
+msgid "These draw with different textures: {list}."
+msgstr ""
+
 #: src/widgets/pages/WidgetUpdate.tsx
 msgid "These files have been edited. Updating replaces the changes. A backup keeps them."
 msgstr ""
@@ -49494,6 +49566,14 @@ msgstr ""
 
 #: src/content/pages/components/MapRecords.tsx
 msgid "These matches are not all one arrangement, so positions are not split by team here, and a position's record is not controlled for the team it was on. Choose an arrangement above to split them."
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
+msgid "These now move with {keptName}: {moving}"
+msgstr ""
+
+#: src/lego/pages/components/MergePieces.tsx
+msgid "These pieces go, and are in use:"
 msgstr ""
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -51925,6 +52005,10 @@ msgstr ""
 
 #: src/lego/pages/components/JointLimitFields.tsx
 msgid "Turn from"
+msgstr ""
+
+#: src/lego/pieceUses.ts
+msgid "turn limits"
 msgstr ""
 
 #: src/uberstress/pages/RunPage.tsx

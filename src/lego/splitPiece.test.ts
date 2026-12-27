@@ -1,4 +1,3 @@
-import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
 import { resolveConnections } from "./connectors";
@@ -11,12 +10,13 @@ import {
   type RawMesh,
 } from "./rawGeometry";
 import { framesAgree, worldMatrix } from "./reparent";
-import { bakedPieces } from "./s3oBuild";
 import {
   boxesMesh,
+  exported,
   geometryOf,
   meshPiece,
   NO_PARTS,
+  pieceOf,
   unitOf,
 } from "./splitFixtures";
 import { splitPiece } from "./splitPiece";
@@ -47,35 +47,6 @@ function split(
     project: splitPiece(project, NO_PARTS, "hull", "m", meshes, "new"),
     raw,
   };
-}
-
-function pieceOf(project: LegoProject, id: string): LegoPiece {
-  return project.pieces.find((piece) => piece.id === id) as LegoPiece;
-}
-
-/** Every triangle an export of the unit would hold, in the unit's space. */
-function exported(project: LegoProject, raw: RawGeometry): string[] {
-  const { pieces } = bakedPieces(project, NO_PARTS, raw);
-  const origin = (id: string | null): THREE.Vector3 =>
-    id === null
-      ? new THREE.Vector3()
-      : origin(pieceOf(project, id).parentId).add(
-          new THREE.Vector3(...(pieces.get(id)?.offset ?? [0, 0, 0])),
-        );
-  const out: string[] = [];
-  for (const [id, { vertices, indices }] of pieces) {
-    const at = origin(id);
-    const corners = indices.map((index) => {
-      const { pos, normal, uv } = vertices[index];
-      const placed = at.clone().add(new THREE.Vector3(...pos));
-      return [...placed.toArray(), ...normal, ...uv]
-        .map((value) => (Math.round(value * 1e4) / 1e4 + 0).toFixed(4))
-        .join(",");
-    });
-    for (let t = 0; t < corners.length; t += 3)
-      out.push(corners.slice(t, t + 3).join(" "));
-  }
-  return out.sort();
 }
 
 const BEFORE = geometryOf([MESH]);
