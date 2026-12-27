@@ -1,14 +1,19 @@
 //! A map's point overlays in `mapconfig/overlays/<key>.lua`, for a gadget in the
 //! game to read.
 //!
-//! A written file starts with `placer::MARKER`. One without it is the author's: it
-//! is never removed, and is only replaced when its key is asked for. A marked file
-//! can also belong to a map that was decompiled into the folder, so the folder is
-//! never cleared. Only the files of keys the project names are touched.
+//! A written file starts with `placer::MARKER`. Its second line names the project and
+//! the overlay it is from, with a digest of the rest, so a file that anybody has changed
+//! since is told from one that is as coilbox wrote it ([`Stamp`]).
 //!
-//! A project can come from a stranger and a key becomes a path, so every key is
-//! checked here, whatever the page has checked. A bad one is passed over and does
-//! not fail the write, or the project could not be compiled.
+//! The page decides which files are replaced and removed (`overlayPlan.ts`), and names
+//! each by the digest of the file it read. The writer looks at the file again and leaves
+//! it if it has another digest. New files are written before old ones are removed, so a
+//! write that fails loses nothing.
+//!
+//! A project can come from a stranger. A key becomes a path and an id goes into a Lua
+//! comment, so both are checked here, whatever the page has checked. An overlay with a
+//! bad one is passed over and does not fail the write, or the project could not be
+//! compiled.
 
 use std::collections::HashSet;
 use std::fs::File;
@@ -22,10 +27,9 @@ use serde_json::Value;
 
 use crate::features::heading;
 use crate::metal_layout::entries;
-use crate::placer::{
-    is_ours, on_disk, quoted, read_text, remove_ours, write_ours, Placement, MARKER,
-};
+use crate::placer::{on_disk, quoted, MARKER};
 use crate::project_files;
+use crate::tile_look;
 
 /// Where the files live under a map's root.
 const FOLDER: &str = "mapconfig/overlays";
@@ -38,11 +42,22 @@ const RESERVED: [&str; 4] = ["con", "prn", "aux", "nul"];
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Overlay {
+    /// Names the overlay, whatever its key.
+    pub id: String,
     pub key: String,
     pub name: Option<String>,
     pub description: Option<String>,
     pub value_name: Option<String>,
     pub points: Vec<Point>,
+    /// The digest of the file it may replace, or `None` where the page found none.
+    pub replaces: Option<String>,
+}
+
+/// A file to take away, if it still has this digest.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Removal {
+    pub key: String,
+    pub digest: String,
 }
 
 /// A place in elmos. `rot` is the document's degrees.
@@ -63,8 +78,10 @@ pub enum Why {
     BadKey,
     /// An earlier overlay has the key.
     Repeated,
-    /// The file there is the author's.
-    Author,
+    /// The id cannot go into the file, see [`good_id`].
+    BadId,
+    /// The file there is not the one that the page read.
+    Changed,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -102,6 +119,12 @@ fn good_key(key: &str) -> bool {
         && !RESERVED.contains(&key)
 }
 
+/// Whether `id` can go into a file's second line. A uuid can, and so can a key.
+fn good_id(id: &str) -> bool {
+    let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-';
+    (1..=LONGEST_KEY).contains(&id.len()) && id.chars().all(plain)
+}
+
 fn file_of(key: &str) -> String {
     format!("{FOLDER}/{key}.lua")
 }
@@ -133,7 +156,7 @@ fn row(point: &Point) -> String {
     row + " },\n"
 }
 
-/// The text of an overlay's file.
+/// What an overlay's file returns, after its two comment lines.
 fn lua(overlay: &Overlay, points: &[&Point]) -> String {
     let fields: String = [
         ("key", Some(quoted(&overlay.key))),
@@ -145,29 +168,120 @@ fn lua(overlay: &Overlay, points: &[&Point]) -> String {
     .filter_map(|(name, value)| Some(format!("\t{name} = {},\n", value?)))
     .collect();
     let rows: String = points.iter().map(|p| row(p)).collect();
-    format!("{MARKER}\nreturn {{\n{fields}\tpoints = {{\n{rows}\t}},\n}}\n")
+    format!("return {{\n{fields}\tpoints = {{\n{rows}\t}},\n}}\n")
 }
 
-/// Write `overlays` under `root`. The files coilbox wrote for an overlay with no
-/// points, and for a key in `removed` that no overlay has, are removed. An author's
-/// file is only replaced when its key is in `take_over`.
+/// `bytes` with the line ends that git may change put back.
+fn plain(bytes: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(bytes.len());
+    for (i, &byte) in bytes.iter().enumerate() {
+        if byte != b'\r' || bytes.get(i + 1) != Some(&b'\n') {
+            out.push(byte);
+        }
+    }
+    out
+}
+
+/// The digest of a whole file, by which the page names it.
+fn digest_of(bytes: &[u8]) -> String {
+    tile_look::hash(&plain(bytes))
+}
+
+/// The digest in a file's second line. It covers the ids and the file's name too, so a
+/// copy under another name does not pass as coilbox's.
+fn seal(project: &str, overlay: &str, key: &str, body: &str) -> String {
+    let key = key.to_ascii_lowercase();
+    tile_look::hash(format!("{key}\n{project}\n{overlay}\n{body}").as_bytes())
+}
+
+/// The text of a file: `body` under its two comment lines.
+fn stamped(project: &str, overlay: &str, key: &str, body: &str) -> String {
+    let digest = seal(project, overlay, key, body);
+    format!("{MARKER}\n-- project={project} overlay={overlay} digest={digest}\n{body}")
+}
+
+/// Which overlay of which project a file is from.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Stamp {
+    pub project: String,
+    pub overlay: String,
+}
+
+/// The stamp of the file named `key`, if it is as coilbox wrote it. `text` has been
+/// through [`plain`].
+fn stamp_of(key: &str, text: &[u8]) -> Option<Stamp> {
+    let (first, rest) = std::str::from_utf8(text).ok()?.split_once('\n')?;
+    let (second, body) = rest.split_once('\n')?;
+    let ids = second.strip_prefix("-- project=")?;
+    let (project, rest) = ids.split_once(" overlay=")?;
+    let (overlay, digest) = rest.split_once(" digest=")?;
+    let fits = first == MARKER
+        && good_id(project)
+        && good_id(overlay)
+        && digest == seal(project, overlay, key, body);
+    fits.then(|| Stamp {
+        project: project.to_string(),
+        overlay: overlay.to_string(),
+    })
+}
+
+/// The bytes of the file at `path`. `None` for a link, for anything else that is not a
+/// file, and for a file of more than `most` bytes, none of which are read.
+fn bytes_of(path: &Path, most: usize) -> std::io::Result<Option<Vec<u8>>> {
+    let there = path.symlink_metadata()?;
+    if !there.is_file() || there.len() > most as u64 {
+        return Ok(None);
+    }
+    let mut bytes = Vec::new();
+    // It can have grown since.
+    File::open(path)?
+        .take(most as u64 + 1)
+        .read_to_end(&mut bytes)?;
+    Ok((bytes.len() <= most).then_some(bytes))
+}
+
+/// What is at an overlay's place.
+enum There {
+    Nothing,
+    /// A file, by its digest.
+    File(String),
+    /// Something that is never replaced.
+    Other,
+}
+
+fn there(path: &Path) -> Result<There, String> {
+    match bytes_of(path, MOST.size) {
+        Ok(Some(bytes)) => Ok(There::File(digest_of(&bytes))),
+        Ok(None) => Ok(There::Other),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(There::Nothing),
+        Err(e) => Err(format!("could not read {}: {e}", path.display())),
+    }
+}
+
+/// Write `overlays` of the project with the id `project` under `root`, and then remove
+/// the files of `removed` that no overlay has. A file is only replaced or removed while
+/// it has the digest that was sent for it. If a file could not be written, or has
+/// changed, none is removed.
+///
+/// An overlay with no point that can be written is left out, and its file is left. The
+/// page asks for that file to be removed.
 pub fn write(
     root: &Path,
+    project: &str,
     overlays: &[Overlay],
-    removed: &[String],
-    take_over: &[String],
+    removed: &[Removal],
 ) -> Result<Written, String> {
     let mut out = Written::default();
-    let mut files = Placement::default();
     let mut taken = HashSet::new();
     let mut wanted = Vec::new();
-    let mut gone = Vec::new();
     for (index, overlay) in overlays.iter().enumerate() {
         let key = overlay.key.as_str();
         let why = if !good_key(key) {
             Some(Why::BadKey)
         } else if !taken.insert(key) {
             Some(Why::Repeated)
+        } else if !good_id(&overlay.id) {
+            Some(Why::BadId)
         } else {
             None
         };
@@ -177,43 +291,67 @@ pub fn write(
             continue;
         }
         let points = points_of(overlay);
-        if points.is_empty() {
-            gone.push(key);
-        } else {
-            wanted.push((index, key, lua(overlay, &points)));
+        if !points.is_empty() {
+            wanted.push((index, overlay, lua(overlay, &points)));
         }
     }
-    gone.extend(
-        removed
-            .iter()
-            .map(String::as_str)
-            .filter(|key| good_key(key) && !taken.contains(key)),
-    );
-    clear(root, &gone, &mut files)?;
-    if !wanted.is_empty() {
-        refuse_linked_folder(root)?;
-        coilbox_portable::refuse_read_only(root)?;
+    let gone: Vec<&Removal> = removed
+        .iter()
+        .filter(|one| good_key(&one.key) && !taken.contains(one.key.as_str()))
+        .collect();
+    if wanted.is_empty() && gone.is_empty() {
+        return Ok(out);
     }
-    for (index, key, text) in wanted {
+    refuse_linked_folder(root)?;
+    coilbox_portable::refuse_read_only(root)?;
+    if !wanted.is_empty() && !good_id(project) {
+        return Err(format!(
+            "The project's id {project:?} is not allowed, so the overlays are not written."
+        ));
+    }
+
+    // New files first, so that a full disk is met before any file is replaced.
+    wanted.sort_by_key(|(_, overlay, _)| overlay.replaces.is_some());
+    let mut changed = false;
+    for (index, overlay, body) in wanted {
+        let key = overlay.key.as_str();
         let rel = file_of(key);
-        if take_over.iter().any(|one| one == key) {
-            project_files::write(root, &on_disk(root, &rel), text)?;
-            files.written.push(rel);
-            continue;
-        }
-        let before = files.written.len();
-        write_ours(root, &rel, &text, &mut files)?;
-        if files.written.len() == before {
+        let path = on_disk(root, &rel);
+        let fits = match there(&path)? {
+            There::Nothing => true,
+            There::File(digest) => overlay.replaces.as_ref() == Some(&digest),
+            There::Other => false,
+        };
+        if !fits {
+            changed = true;
             out.skipped.push(Skipped {
                 index,
                 key: key.to_string(),
-                why: Why::Author,
+                why: Why::Changed,
             });
+            continue;
         }
+        project_files::write(root, &path, stamped(project, &overlay.id, key, &body))?;
+        out.written.push(rel);
     }
     out.skipped.sort_by_key(|one| one.index);
-    out.written = files.written;
-    out.removed = files.removed;
+    if changed {
+        return Ok(out);
+    }
+
+    for one in gone {
+        let rel = file_of(&one.key);
+        let path = on_disk(root, &rel);
+        if matches!(there(&path)?, There::File(digest) if digest == one.digest) {
+            project_files::remove(root, &path)?;
+            out.removed.push(rel);
+        }
+    }
+    if !out.removed.is_empty() {
+        for rel in [FOLDER, "mapconfig"] {
+            project_files::remove_empty_folder(root, &on_disk(root, rel));
+        }
+    }
     Ok(out)
 }
 
@@ -230,31 +368,16 @@ fn refuse_linked_folder(root: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Remove the files of `keys` that coilbox wrote, and the folders that leaves empty.
-fn clear(root: &Path, keys: &[&str], out: &mut Placement) -> Result<(), String> {
-    for key in keys {
-        let rel = file_of(key);
-        if read_text(&on_disk(root, &rel))?.is_some_and(|text| is_ours(&text)) {
-            refuse_linked_folder(root)?;
-            coilbox_portable::refuse_read_only(root)?;
-            remove_ours(root, &rel, out)?;
-        }
-    }
-    if !out.removed.is_empty() {
-        for rel in [FOLDER, "mapconfig"] {
-            project_files::remove_empty_folder(root, &on_disk(root, rel));
-        }
-    }
-    Ok(())
-}
-
 /// A file in the folder.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Found {
     /// The file's name without `.lua`.
     pub key: String,
-    /// Whether coilbox wrote it.
-    pub own: bool,
+    /// The digest of the whole file. `None` for one that is not replaced or removed: a
+    /// link, one that is too large and one that could not be read.
+    pub digest: Option<String>,
+    /// Where it is from, if it is as coilbox wrote it.
+    pub stamp: Option<Stamp>,
     /// What it returns, or `None` when it did not run.
     pub overlay: Option<Contents>,
     pub error: Option<String>,
@@ -343,16 +466,27 @@ fn read_within(root: &Path, most: Most) -> Result<Vec<Found>, String> {
             continue;
         };
         let rel = format!("{FOLDER}/{name}");
-        let (own, mut ran) = match is_marked(root, path) {
-            Ok(own) if found.len() >= most.files => {
-                let files = most.files;
+        let bytes = project_files::refuse_way_out(root, path).and_then(|()| {
+            bytes_of(path, most.size).map_err(|e| format!("could not read {}: {e}", path.display()))
+        });
+        // A file that is not run for a limit has its digest too, or a project with many
+        // overlays could not write its own.
+        let (digest, stamp, mut ran) = match bytes {
+            Ok(bytes) => {
+                let text = bytes.map(|bytes| plain(&bytes));
+                let ran = if found.len() >= most.files {
+                    let files = most.files;
+                    Err(format!("{rel} was not run, only the first {files} are"))
+                } else {
+                    contents(root, &rel, ends, most.time)
+                };
                 (
-                    own,
-                    Err(format!("{rel} was not run, only the first {files} are")),
+                    text.as_deref().map(tile_look::hash),
+                    text.as_deref().and_then(|text| stamp_of(key, text)),
+                    ran,
                 )
             }
-            Ok(own) => (own, contents(root, &rel, ends, most.time)),
-            Err(e) => (false, Err(e)),
+            Err(e) => (None, None, Err(e)),
         };
         let size = match &ran {
             Ok(contents) => serde_json::to_vec(contents).map_or(usize::MAX, |json| json.len()),
@@ -373,29 +507,13 @@ fn read_within(root: &Path, most: Most) -> Result<Vec<Found>, String> {
         };
         found.push(Found {
             key: key.to_string(),
-            own,
+            digest,
+            stamp,
             overlay,
             error,
         });
     }
     Ok(found)
-}
-
-/// Whether coilbox wrote the file at `path`, which is refused if a link takes it out of
-/// `root`.
-fn is_marked(root: &Path, path: &Path) -> Result<bool, String> {
-    project_files::refuse_way_out(root, path)?;
-    File::open(path)
-        .and_then(starts_marked)
-        .map_err(|e| format!("could not read {}: {e}", path.display()))
-}
-
-/// Whether the first line is coilbox's. Only the start is read, which is longer than
-/// that line.
-fn starts_marked(file: impl Read) -> std::io::Result<bool> {
-    let mut start = Vec::new();
-    file.take(4 * MARKER.len() as u64).read_to_end(&mut start)?;
-    Ok(is_ours(&String::from_utf8_lossy(&start)))
 }
 
 /// Run the file at `rel` in a VM of its own, so that one which uses up the limits
@@ -459,6 +577,7 @@ mod tests {
 
     fn overlay(key: &str, points: Vec<Point>) -> Overlay {
         Overlay {
+            id: key.into(),
             key: key.into(),
             points,
             ..Overlay::default()
@@ -474,8 +593,45 @@ mod tests {
         fs::read_to_string(root.join(file_of(key))).ok()
     }
 
-    fn keys(keys: &[&str]) -> Vec<String> {
-        keys.iter().map(|key| key.to_string()).collect()
+    /// The digest of a file that is there.
+    fn digest(root: &Path, key: &str) -> String {
+        digest_of(&fs::read(root.join(file_of(key))).unwrap())
+    }
+
+    /// The overlay with the digest of the file it replaces.
+    fn over(root: &Path, overlay: Overlay) -> Overlay {
+        let replaces = Some(digest(root, &overlay.key));
+        Overlay {
+            replaces,
+            ..overlay
+        }
+    }
+
+    fn removal(key: &str, digest: &str) -> Removal {
+        Removal {
+            key: key.into(),
+            digest: digest.into(),
+        }
+    }
+
+    /// The files of these keys as they are, to be removed.
+    fn remove(root: &Path, keys: &[&str]) -> Vec<Removal> {
+        keys.iter()
+            .map(|key| removal(key, &digest(root, key)))
+            .collect()
+    }
+
+    fn point() -> Vec<Point> {
+        vec![at(1.0, 2.0)]
+    }
+
+    fn whys(out: &Written) -> Vec<Why> {
+        out.skipped.iter().map(|one| one.why).collect()
+    }
+
+    fn found(root: &Path, key: &str) -> Found {
+        let files = read(root).unwrap();
+        files.into_iter().find(|one| one.key == key).unwrap()
     }
 
     #[test]
@@ -500,11 +656,10 @@ mod tests {
                 ],
             )
         };
-        let out = write(&root, &[oil], &[], &[]).unwrap();
+        let out = write(&root, "p-1", &[oil], &[]).unwrap();
         assert_eq!(out.written, ["mapconfig/overlays/oil.lua"]);
         assert!(out.skipped.is_empty());
-        let expected = [
-            MARKER,
+        let body = [
             "return {",
             "\tkey = \"oil\",",
             "\tname = \"Oil\",",
@@ -517,7 +672,13 @@ mod tests {
             "}",
             "",
         ];
-        assert_eq!(on(&root, "oil").unwrap(), expected.join("\n"));
+        let body = body.join("\n");
+        let whole = tile_look::hash(format!("oil\np-1\noil\n{body}").as_bytes());
+        let second = format!("-- project=p-1 overlay=oil digest={whole}");
+        assert_eq!(
+            on(&root, "oil").unwrap(),
+            [MARKER, &second, &body].join("\n")
+        );
     }
 
     #[test]
@@ -533,7 +694,9 @@ mod tests {
         };
         assert_eq!(
             lua(&named, &points_of(&named)),
-            format!("{MARKER}\nreturn {{\n\tkey = \"oil\",\n\tpoints = {{\n\t\t{{ x = 0, z = 5 }},\n\t}},\n}}\n")
+            format!(
+                "return {{\n\tkey = \"oil\",\n\tpoints = {{\n\t\t{{ x = 0, z = 5 }},\n\t}},\n}}\n"
+            )
         );
     }
 
@@ -561,10 +724,14 @@ mod tests {
                 value_name: some(),
                 ..overlay("oil", vec![point])
             };
-            write(&root, &[one], &[], &[]).unwrap();
+            let one = match on(&root, "oil") {
+                Some(_) => over(&root, one),
+                None => one,
+            };
+            write(&root, "p", &[one], &[]).unwrap();
             let found = read(&root).unwrap().remove(0);
             assert_eq!(found.error, None, "{bad:?}");
-            assert!(found.own);
+            assert!(found.stamp.is_some(), "{bad:?}");
             assert_eq!(
                 found.overlay,
                 Some(Contents {
@@ -593,7 +760,7 @@ mod tests {
             ..at(1.0, 2.0)
         };
         let points = vec![at(f64::NAN, 1.0), at(1.0, f64::NEG_INFINITY), infinite];
-        write(&root, &[overlay("oil", points)], &[], &[]).unwrap();
+        write(&root, "p", &[overlay("oil", points)], &[]).unwrap();
         let text = on(&root, "oil").unwrap();
         assert!(
             text.contains(
@@ -601,74 +768,188 @@ mod tests {
             ),
             "{text}"
         );
-        // With none left there is nothing to write.
-        let none = overlay("oil", vec![at(f64::NAN, 1.0)]);
-        let out = write(&root, &[none], &[], &[]).unwrap();
-        assert_eq!(out.removed, ["mapconfig/overlays/oil.lua"]);
+        // With none left there is nothing to write, and the file is the page's to remove.
+        let none = over(&root, overlay("oil", vec![at(f64::NAN, 1.0)]));
+        let out = write(&root, "p", &[none], &[]).unwrap();
+        assert_eq!(out, Written::default());
+        assert_eq!(on(&root, "oil").unwrap(), text);
     }
 
     #[test]
-    fn no_points_a_renamed_key_and_a_deleted_overlay_leave_no_file() {
+    fn a_renamed_key_and_a_deleted_overlay_leave_no_file() {
         let root = temp_dir("overlays");
-        let point = || vec![at(1.0, 2.0)];
-        let first = ["empty", "old", "deleted"].map(|key| overlay(key, point()));
-        write(&root, &first, &[], &[]).unwrap();
-        let next = [overlay("empty", vec![]), overlay("new", point())];
-        let out = write(&root, &next, &keys(&["old", "deleted"]), &[]).unwrap();
-        assert_eq!(out.removed, ["empty", "old", "deleted"].map(file_of));
+        let first = ["old", "deleted"].map(|key| overlay(key, point()));
+        write(&root, "p", &first, &[]).unwrap();
+        let gone = remove(&root, &["old", "deleted"]);
+        let out = write(&root, "p", &[overlay("new", point())], &gone).unwrap();
+        assert_eq!(out.removed, ["old", "deleted"].map(file_of));
         assert_eq!(out.written, [file_of("new")]);
         assert_eq!(fs::read_dir(root.join(FOLDER)).unwrap().count(), 1);
 
-        write(&root, &[], &keys(&["new"]), &[]).unwrap();
+        write(&root, "p", &[], &remove(&root, &["new"])).unwrap();
         assert!(!root.join("mapconfig").exists());
     }
 
     #[test]
     fn the_file_of_a_removed_key_that_an_overlay_has_stays() {
         let root = temp_dir("overlays");
-        let oil = [overlay("oil", vec![at(1.0, 2.0)])];
-        let out = write(&root, &oil, &keys(&["oil"]), &[]).unwrap();
+        write(&root, "p", &[overlay("oil", point())], &[]).unwrap();
+        let oil = [over(&root, overlay("oil", point()))];
+        let out = write(&root, "p", &oil, &remove(&root, &["oil"])).unwrap();
         assert!(out.removed.is_empty());
         assert!(on(&root, "oil").is_some());
     }
 
     #[test]
-    fn an_author_s_file_is_left_alone_and_replaced_only_when_asked() {
+    fn a_file_is_replaced_only_by_its_digest() {
         let root = temp_dir("overlays");
         let own = "return { points = { { x = 9, z = 9 } } }";
-        put(&root, "oil", own);
-        put(&root, "gas", own);
-        let both = ["oil", "gas"].map(|key| overlay(key, vec![at(1.0, 2.0)]));
-        let out = write(&root, &both, &[], &keys(&["gas"])).unwrap();
+        for key in ["oil", "gas", "tar", "old"] {
+            put(&root, key, own);
+        }
+        let overlays = [
+            overlay("oil", point()),
+            over(&root, overlay("gas", point())),
+            Overlay {
+                replaces: Some(digest_of(b"another")),
+                ..overlay("tar", point())
+            },
+        ];
+        // Nothing is removed when a file is not as the page read it.
+        let out = write(&root, "p", &overlays, &remove(&root, &["old"])).unwrap();
         assert_eq!(out.written, [file_of("gas")]);
-        assert_eq!(
-            out.skipped,
-            [Skipped {
-                index: 0,
-                key: "oil".into(),
-                why: Why::Author
-            }]
-        );
-        assert_eq!(on(&root, "oil").unwrap(), own);
+        assert!(out.removed.is_empty());
+        let left = |index, key: &str| Skipped {
+            index,
+            key: key.into(),
+            why: Why::Changed,
+        };
+        assert_eq!(out.skipped, [left(0, "oil"), left(2, "tar")]);
+        for key in ["oil", "tar", "old"] {
+            assert_eq!(on(&root, key).unwrap(), own);
+        }
         assert!(on(&root, "gas").unwrap().starts_with(MARKER));
-
-        // It is never removed, also when it could be written over.
-        let empty = [overlay("oil", vec![])];
-        write(&root, &empty, &[], &keys(&["oil"])).unwrap();
-        write(&root, &[], &keys(&["oil"]), &keys(&["oil"])).unwrap();
-        assert_eq!(on(&root, "oil").unwrap(), own);
     }
 
     #[test]
-    fn coilbox_s_file_for_a_key_the_project_never_had_is_left_alone() {
+    fn a_file_that_is_to_be_replaced_can_be_gone() {
         let root = temp_dir("overlays");
-        let text = format!("{MARKER}\nreturn {{}}\n");
-        put(&root, "gas", &text);
-        let oil = [overlay("oil", vec![at(1.0, 2.0)])];
-        write(&root, &oil, &keys(&["old"]), &[]).unwrap();
-        write(&root, &[], &keys(&["oil"]), &[]).unwrap();
-        assert_eq!(on(&root, "gas").unwrap(), text);
-        assert_eq!(on(&root, "oil"), None);
+        put(&root, "oil", "return {}");
+        let oil = over(&root, overlay("oil", point()));
+        fs::remove_file(root.join(file_of("oil"))).unwrap();
+        let out = write(&root, "p", &[oil], &[]).unwrap();
+        assert_eq!(out.written, [file_of("oil")]);
+    }
+
+    #[test]
+    fn a_file_is_removed_only_by_its_digest() {
+        let root = temp_dir("overlays");
+        put(&root, "oil", "return {}");
+        put(&root, "gas", "return {}");
+        let gone = [
+            removal("oil", &digest_of(b"another")),
+            removal("gas", &digest(&root, "gas")),
+            removal("tar", &digest_of(b"none")),
+        ];
+        let out = write(&root, "p", &[], &gone).unwrap();
+        assert_eq!(out.removed, [file_of("gas")]);
+        assert_eq!(on(&root, "oil").unwrap(), "return {}");
+    }
+
+    #[test]
+    fn a_write_that_does_not_work_removes_nothing() {
+        let root = temp_dir("overlays");
+        write(&root, "p", &[overlay("oil", point())], &[]).unwrap();
+        // A folder where the new file goes.
+        fs::create_dir(root.join(file_of("gas"))).unwrap();
+        let gone = remove(&root, &["oil"]);
+        let out = write(&root, "p", &[overlay("gas", point())], &gone).unwrap();
+        assert_eq!(whys(&out), [Why::Changed]);
+        assert!(on(&root, "oil").is_some());
+    }
+
+    #[test]
+    fn a_written_file_says_where_it_is_from() {
+        let root = temp_dir("overlays");
+        let oil = Overlay {
+            id: "o-1".into(),
+            ..overlay("oil", point())
+        };
+        write(&root, "p-1", &[oil], &[]).unwrap();
+        let first = found(&root, "oil");
+        let stamp = Stamp {
+            project: "p-1".into(),
+            overlay: "o-1".into(),
+        };
+        assert_eq!(first.stamp, Some(stamp.clone()));
+        assert_eq!(first.digest, Some(digest(&root, "oil")));
+
+        // Git can change the line ends.
+        let text = on(&root, "oil").unwrap();
+        put(&root, "oil", &text.replace('\n', "\r\n"));
+        let windows = found(&root, "oil");
+        assert_eq!(windows.stamp, Some(stamp));
+        assert_eq!(windows.digest, first.digest);
+    }
+
+    #[test]
+    fn a_changed_file_has_no_stamp() {
+        let root = temp_dir("overlays");
+        write(&root, "p", &[overlay("oil", point())], &[]).unwrap();
+        let text = on(&root, "oil").unwrap();
+        let whole = found(&root, "oil").digest;
+        let second = text.lines().nth(1).unwrap();
+        for other in [
+            text.replace("x = 1", "x = 3"),
+            format!("{text}-- mine\n"),
+            text.replace(&format!("{second}\n"), ""),
+            text.trim_end().to_string(),
+            text.replace("project=p", "project=q"),
+            text.replace("overlay=oil", "overlay=gas"),
+            format!("\n{text}"),
+        ] {
+            assert_ne!(other, text);
+            put(&root, "oil", &other);
+            let file = found(&root, "oil");
+            assert_eq!(file.stamp, None, "{other}");
+            assert!(file.digest.is_some() && file.digest != whole, "{other}");
+        }
+        // A copy that somebody made.
+        put(&root, "oil_old", &text);
+        let copy = found(&root, "oil_old");
+        assert_eq!(copy.stamp, None);
+        assert_eq!(copy.digest, whole);
+    }
+
+    #[test]
+    fn two_files_that_do_not_run_have_their_own_digests() {
+        let root = temp_dir("overlays");
+        put(&root, "gas", "return {");
+        put(&root, "oil", "return { ");
+        let [gas, oil] = ["gas", "oil"].map(|key| found(&root, key));
+        assert!(gas.overlay.is_none() && oil.overlay.is_none());
+        assert!(gas.digest.is_some() && oil.digest.is_some());
+        assert_ne!(gas.digest, oil.digest);
+    }
+
+    #[test]
+    fn a_bad_id_does_not_reach_a_file() {
+        let root = temp_dir("overlays");
+        let long = "a".repeat(215);
+        for bad in ["", "a\nb", "a b", "A", long.as_str()] {
+            let oil = Overlay {
+                id: bad.into(),
+                ..overlay("oil", point())
+            };
+            let out = write(&root, "p", &[oil], &[]).unwrap();
+            assert_eq!(whys(&out), [Why::BadId], "{bad:?}");
+            let sound = [overlay("oil", point())];
+            assert!(write(&root, bad, &sound, &[]).is_err(), "{bad:?}");
+        }
+        assert!(!root.join("mapconfig").exists());
+        for good in ["a", "_", "0d9b-4f", &long[..214]] {
+            assert!(good_id(good), "{good}");
+        }
     }
 
     const BAD: [&str; 20] = [
@@ -712,12 +993,16 @@ mod tests {
         let partial = format!(".{longest}.lua.{}.{}.tmp", u32::MAX, u64::MAX);
         assert_eq!(partial.len(), 255);
         let both = [&longest, &longer].map(|key| overlay(key, vec![at(1.0, 2.0)]));
-        let out = write(&root, &both, std::slice::from_ref(&longer), &[]).unwrap();
+        let out = write(&root, "p", &both, &[removal(&longer, "")]).unwrap();
         assert_eq!(out.written, [file_of(&longest)]);
         assert_eq!(out.skipped.len(), 1);
         assert_eq!(out.skipped[0].why, Why::BadKey);
         // One that no file name can hold does not fail the write either.
-        write(&root, &[], &["a".repeat(300), longest], &[]).unwrap();
+        let gone = [
+            removal(&"a".repeat(300), ""),
+            removal(&longest, &digest(&root, &longest)),
+        ];
+        write(&root, "p", &[], &gone).unwrap();
         assert!(!root.join("mapconfig").exists());
     }
 
@@ -738,9 +1023,16 @@ mod tests {
             .collect();
         overlays.push(overlay("oil", vec![at(3.0, 4.0)]));
         overlays.push(overlay("oil", vec![at(5.0, 6.0)]));
-        let mut removed = keys(&BAD);
-        removed.push("../../../outside".into());
-        let out = write(&map, &overlays, &removed, &keys(&BAD)).unwrap();
+        for one in &mut overlays {
+            one.replaces = Some(digest_of(mark.as_bytes()));
+        }
+        let mut removed = BAD.to_vec();
+        removed.push("../../../outside");
+        let removed: Vec<_> = removed
+            .iter()
+            .map(|key| removal(key, &digest_of(mark.as_bytes())))
+            .collect();
+        let out = write(&map, "p", &overlays, &removed).unwrap();
         assert_eq!(out.written, [file_of("oil")]);
         assert!(out.removed.is_empty());
         let skipped: Vec<_> = out
@@ -769,7 +1061,7 @@ mod tests {
             feature: Some("seep".into()),
             ..at(1.0, 2.0)
         };
-        write(&root, &[overlay("oil", vec![seep])], &[], &[]).unwrap();
+        write(&root, "p", &[overlay("oil", vec![seep])], &[]).unwrap();
         assert!(!root.join("LuaGaia").exists());
         assert!(!root.join(crate::placer::SET).exists());
     }
@@ -795,7 +1087,7 @@ mod tests {
             assert!(bad.error.as_ref().unwrap().contains(&file_of(&bad.key)));
         }
         assert_eq!(found[3].error, None);
-        assert!(!found[3].own);
+        assert_eq!(found[3].stamp, None);
         assert_eq!(
             serde_json::to_value(&found[3].overlay).unwrap(),
             serde_json::json!({ "points": [{ "x": 16.0, "z": 1.0 }] })
@@ -818,7 +1110,7 @@ mod tests {
                 ..overlay(&format!("oil_{n}"), (0..500).map(point).collect())
             })
             .collect();
-        write(root, &overlays, &[], &[]).unwrap();
+        write(root, "p", &overlays, &[]).unwrap();
     }
 
     #[test]
@@ -845,11 +1137,16 @@ mod tests {
     #[test]
     fn files_over_the_number_are_named_and_not_run() {
         let root = temp_dir("overlays");
-        for key in ["a", "b", "c"] {
-            put(&root, key, &format!("{MARKER}\nreturn {{}}"));
-        }
+        let all = ["a", "b", "c"].map(|key| overlay(key, point()));
+        write(&root, "p", &all, &[]).unwrap();
         let most = Most { files: 2, ..MOST };
-        assert!(read_within(&root, most).unwrap().iter().all(|f| f.own));
+        // The digest and the stamp are those of a file that was run.
+        let known = |most| -> Vec<_> {
+            let files = read_within(&root, most).unwrap();
+            files.into_iter().map(|f| (f.digest, f.stamp)).collect()
+        };
+        assert!(known(most).iter().all(|(_, stamp)| stamp.is_some()));
+        assert_eq!(known(most), known(MOST));
         let found = errors(&root, most);
         assert_eq!((&found[0].1, &found[1].1), (&None, &None));
         assert!(found[2].1.as_ref().unwrap().contains("only the first 2"));
@@ -886,15 +1183,15 @@ mod tests {
     }
 
     #[test]
-    fn only_the_start_of_a_file_is_read_for_the_marker() {
-        let marked = |start: &str, then: u8| {
-            // A reader that never ends.
-            starts_marked(start.as_bytes().chain(std::io::repeat(then))).unwrap()
-        };
-        assert!(marked(&format!("{MARKER}\r\n"), b'a'));
-        assert!(marked(&format!("\u{feff}{MARKER}\n"), b'a'));
-        assert!(!marked(MARKER, b'a'));
-        assert!(!marked("", b'a'));
+    fn a_file_that_is_too_large_has_no_digest() {
+        let root = temp_dir("overlays");
+        put(&root, "oil", "return {}");
+        let path = root.join(file_of("oil"));
+        assert!(bytes_of(&path, 9).unwrap().is_some());
+        assert_eq!(bytes_of(&path, 8).unwrap(), None);
+        let small = Most { size: 8, ..MOST };
+        let file = read_within(&root, small).unwrap().remove(0);
+        assert_eq!((file.digest, file.stamp), (None, None));
     }
 
     #[cfg(unix)]
@@ -906,12 +1203,12 @@ mod tests {
         fs::create_dir(root.join("mapconfig")).unwrap();
         fs::write(root.join(layout), &text).unwrap();
         std::os::unix::fs::symlink(root.join("mapconfig"), root.join(FOLDER)).unwrap();
-        let key = keys(&["map_metal_layout"]);
-        let removal = write(&root, &[], &key, &[]).unwrap_err();
-        assert!(removal.contains("is a link"), "{removal}");
-        let one = [overlay("map_metal_layout", vec![at(1.0, 2.0)])];
-        for take_over in [&[][..], &key[..]] {
-            assert!(write(&root, &one, &[], take_over).is_err());
+        let key = "map_metal_layout";
+        let error = write(&root, "p", &[], &remove(&root, &[key])).unwrap_err();
+        assert!(error.contains("is a link"), "{error}");
+        let new = overlay(key, point());
+        for one in [new.clone(), over(&root, new)] {
+            assert!(write(&root, "p", &[one], &[]).is_err());
         }
         assert_eq!(fs::read_to_string(root.join(layout)).unwrap(), text);
     }
@@ -926,7 +1223,9 @@ mod tests {
         outside.link(&root, &[&file_of("oil")]);
         let found = read(&root).unwrap();
         assert_eq!(found[0].error, None);
-        assert_eq!((found[1].key.as_str(), found[1].own), ("oil", false));
+        assert!(found[0].digest.is_some());
+        assert_eq!(found[1].key, "oil");
+        assert_eq!((&found[1].digest, &found[1].stamp), (&None, &None));
         assert_eq!(found[1].overlay, None);
         assert!(found[1].error.as_ref().unwrap().contains("leads out"));
 
@@ -937,21 +1236,42 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn links_are_replaced_and_nothing_is_done_in_a_linked_folder() {
+    fn a_link_is_left_and_nothing_is_done_in_a_linked_folder() {
         use crate::project_files::links::Outside;
         let root = temp_dir("overlays");
-        let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
-        let oil = [overlay("oil", vec![at(1.0, 2.0)])];
+        let text = format!("{MARKER}\nreturn {{}}\n");
+        let outside = Outside::holding(&text);
         let file = file_of("oil");
-        for take_over in [vec![], keys(&["oil"])] {
-            outside.link(&root, &[&file]);
-            write(&root, &oil, &[], &take_over).unwrap();
-            outside.is_replaced(&root, &[&file]);
+        outside.link(&root, &[&file]);
+        let theirs = digest_of(text.as_bytes());
+        let new = overlay("oil", point());
+        let both = [
+            new.clone(),
+            Overlay {
+                replaces: Some(theirs.clone()),
+                ..new
+            },
+        ];
+        for oil in &both {
+            let out = write(&root, "p", std::slice::from_ref(oil), &[]).unwrap();
+            assert_eq!(whys(&out), [Why::Changed]);
         }
+        let gone = [removal("oil", &theirs)];
+        assert_eq!(write(&root, "p", &[], &gone).unwrap(), Written::default());
+        assert!(project_files::is_link(&root.join(&file)));
+
+        // Also one to a file of the map's own, which has no digest.
+        put(&root, "gas", &text);
+        fs::remove_file(root.join(&file)).unwrap();
+        std::os::unix::fs::symlink(root.join(file_of("gas")), root.join(&file)).unwrap();
+        assert_eq!(found(&root, "oil").digest, None);
+
         fs::remove_dir_all(root.join(FOLDER)).unwrap();
         outside.link_folder(&root, FOLDER);
-        assert!(write(&root, &oil, &[], &[]).is_err());
-        assert!(write(&root, &oil, &[], &keys(&["oil"])).is_err());
+        for oil in &both {
+            assert!(write(&root, "p", std::slice::from_ref(oil), &[]).is_err());
+        }
+        assert!(write(&root, "p", &[], &gone).is_err());
         outside.is_untouched();
     }
 }
