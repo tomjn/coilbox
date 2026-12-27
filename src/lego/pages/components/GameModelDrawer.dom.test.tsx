@@ -4,10 +4,10 @@
  * #3423), so the game list must show the failure and not say no games are
  * installed.
  */
-import { msg } from "@lingui/core/macro";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { i18n } from "@/i18n";
+import { messages as german } from "@/locales/de/messages.po";
 import { GameList } from "./GameModelDrawer";
 
 afterEach(() => {
@@ -41,7 +41,7 @@ describe("GameList in another language", () => {
   it("translates the noun of a failed scan", () => {
     i18n.loadAndActivate({
       locale: "de",
-      messages: { [msg`games`.id]: "Spiele" },
+      messages: german,
     });
     render(
       <GameList
@@ -52,7 +52,7 @@ describe("GameList in another language", () => {
       />,
     );
     expect(
-      screen.getByText("The scan failed, so no Spiele are listed"),
+      screen.getByText(/Scan ist fehlgeschlagen.*keine Spiele/),
     ).toBeTruthy();
   });
 });

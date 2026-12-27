@@ -526,7 +526,7 @@ export function HostBattleForm({
       ) : (
         <>
           {!oaChosen && content.scanError && (
-            <ScanFailed noun={t`games or maps`} reason={content.scanError} />
+            <ScanFailed what="both" reason={content.scanError} />
           )}
 
           {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the control (implicit label association) */}

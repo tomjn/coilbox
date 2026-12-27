@@ -216,7 +216,7 @@ export default function KeybindsSection() {
           </SettingRow>
         </SettingList>
 
-        {scan.error ? <ScanFailed noun={t`games`} reason={scan.error} /> : null}
+        {scan.error ? <ScanFailed what="games" reason={scan.error} /> : null}
         {file.error ? <ErrorBanner message={file.error} /> : null}
         {saveError ? <ErrorBanner message={saveError} /> : null}
 

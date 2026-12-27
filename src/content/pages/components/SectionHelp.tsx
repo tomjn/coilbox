@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { CircleHelp } from "lucide-react";
@@ -29,19 +29,18 @@ import {
  * explains the sources is always last.
  */
 export function SectionHelp({
-  section,
+  about,
   source,
   detail,
   children,
 }: {
-  /** What the help is about, for the button's name: "About <section>". */
-  section: string;
+  /** The button's name, as a whole sentence: "About the players". Not put
+   *  together here, because the words after "About" change with the language. */
+  about: string;
   source?: ReplaySource;
   detail?: string;
   children?: ReactNode;
 }) {
-  const { t } = useLingui();
-  const aboutSection = t`About ${section}`;
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -49,14 +48,14 @@ export function SectionHelp({
           variant="ghost"
           size="icon"
           className="size-6 shrink-0 text-muted-foreground"
-          aria-label={aboutSection}
+          aria-label={about}
         >
           <CircleHelp className="size-3.5" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        aria-label={aboutSection}
+        aria-label={about}
         className="flex max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] flex-col gap-2 overflow-y-auto p-3 text-xs"
       >
         {source && (

@@ -196,7 +196,7 @@ export default function BlueprintsPage() {
 
       {error && <ErrorBanner message={error} />}
 
-      {scan.error && <ScanFailed noun={t`games`} reason={scan.error} />}
+      {scan.error && <ScanFailed what="games" reason={scan.error} />}
 
       {(games.length > 1 || switchGame) && (
         <div className="flex items-center gap-4">

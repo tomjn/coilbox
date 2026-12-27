@@ -201,7 +201,7 @@ export default function GameUnitPage() {
       />
     );
   if (!data || loading) return <DetailLoading backTo="/library/games" />;
-  if (!game) return <NotFound backTo="/library/games" label={t`game`} />;
+  if (!game) return <NotFound backTo="/library/games" what="game" />;
 
   const unitsBackTo = `/library/games/${encodeURIComponent(game.name)}/units`;
   // Somebody pressing this has picked a unit, not a project, and the workshop

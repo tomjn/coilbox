@@ -6,10 +6,10 @@
  * could not start, so the page says that and not that the game is absent.
  */
 
-import { msg } from "@lingui/core/macro";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { i18n } from "@/i18n";
+import { messages as german } from "@/locales/de/messages.po";
 import { GameMissingState } from "./states";
 
 afterEach(() => {
@@ -44,11 +44,11 @@ describe("GameMissingState in another language", () => {
   it("translates the noun in the heading", () => {
     i18n.loadAndActivate({
       locale: "de",
-      messages: { [msg`games`.id]: "Spiele" },
+      messages: german,
     });
     render(<GameMissingState initFailure="no space left" label="Foo" />);
     expect(
-      screen.getByText("The scan failed, so no Spiele are listed"),
+      screen.getByText(/Scan ist fehlgeschlagen.*keine Spiele/),
     ).toBeTruthy();
   });
 });

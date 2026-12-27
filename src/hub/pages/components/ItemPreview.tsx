@@ -1,11 +1,11 @@
 import type { MessageDescriptor } from "@lingui/core";
-import { msg, t } from "@lingui/core/macro";
+import { msg, select, t } from "@lingui/core/macro";
+import { useLingui as useLocale } from "@lingui/react";
 import { Plural, useLingui } from "@lingui/react/macro";
 import { useMemo } from "react";
 import { countLine } from "@/blueprint/countLine";
 import { LayoutPlan } from "@/blueprint/LayoutPlan";
 import { useBuildingRoles } from "@/blueprint/useBuildingRoles";
-import { locationNoun } from "@/conquest/mapStyle";
 import type { RunNodeType } from "@/runlite/model";
 import { useHeldUnitPictures } from "../../assets/useUnitPictures";
 import type {
@@ -220,9 +220,9 @@ export function Galaxy({
     faction === null ? UNCLAIMED : (shape.factionColors[faction] ?? UNCLAIMED);
   const held = shape.systems.filter((s) => s.faction !== null).length;
   const { land } = shape;
-  const noun = locationNoun(shape.skin).many;
+  const style = shape.skin ?? "galaxy";
   const routeIds = new Set(route?.steps.map((step) => step.id));
-  const { t } = useLingui();
+  useLocale();
   const systemCount = shape.systems.length;
   const laneCount = shape.lanes.length;
   const routeCount = route?.steps.length ?? 0;
@@ -238,8 +238,14 @@ export function Galaxy({
         role="img"
         aria-label={
           route
-            ? t`A route of ${routeCount} ${noun} across a map of ${systemCount}, on land and sea, from the start to the boss`
-            : t`${systemCount} ${noun} on a map of land and sea, ${held} of them held at the start`
+            ? select(style, {
+                cities: `A route of ${routeCount} cities across a map of ${systemCount}, on land and sea, from the start to the boss`,
+                other: `A route of ${routeCount} provinces across a map of ${systemCount}, on land and sea, from the start to the boss`,
+              })
+            : select(style, {
+                cities: `${systemCount} cities on a map of land and sea, ${held} of them held at the start`,
+                other: `${systemCount} provinces on a map of land and sea, ${held} of them held at the start`,
+              })
         }
       >
         <rect width={100} height={100} rx={2} fill={SEA} />
@@ -346,7 +352,10 @@ export function Galaxy({
       viewBox="0 0 100 100"
       className={className}
       role="img"
-      aria-label={t`${systemCount} ${noun} joined by ${laneCount} jump lanes, ${held} of them held at the start`}
+      aria-label={select(style, {
+        galaxy: `${systemCount} systems joined by ${laneCount} jump lanes, ${held} of them held at the start`,
+        other: `${systemCount} locations joined by ${laneCount} jump lanes, ${held} of them held at the start`,
+      })}
     >
       <defs>
         {/* Each node is a star, so it glows. The blurred copies go under the

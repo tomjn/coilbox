@@ -1418,7 +1418,7 @@ export function RunSetupPanel({
       )}
       {regenError && <ErrorBanner message={regenError} />}
       {canRegenerate && scanError && (
-        <ScanFailed noun={t`maps`} reason={scanError} />
+        <ScanFailed what="maps" reason={scanError} />
       )}
       <Button
         disabled={busy || regenBusy}

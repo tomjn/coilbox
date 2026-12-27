@@ -4,7 +4,11 @@ import type {
   ArchiveUploadOutcome,
   StatsAnswer,
 } from "../archiveUploads";
-import { describeUploadEnd, type UploadEnding } from "../upload/messages";
+import {
+  describeUploadEnd,
+  type UploadEnding,
+  type UploadName,
+} from "../upload/messages";
 
 /** The words for how sending a match's analysis or track went (issue #5495). */
 
@@ -101,27 +105,37 @@ export function statsWorthAnotherTry(
   return answer.code !== "not_found" && answer.code !== "not_listed";
 }
 
+const NO_LINKS = { listed: null, game: null };
+
+/** The title when a match's track did not go. */
+export function trackNotSent(mapName: string): string {
+  return t`The track of the match on ${mapName} was not sent`;
+}
+
 /** What to tell a player when a track upload ends. */
 export function describeTrackEnd(
   outcome: ArchiveUploadOutcome,
-  label: string,
+  upload: UploadName,
   heldAlready: boolean,
 ): UploadEnding {
-  if (outcome.kind === "listed") {
-    return heldAlready
-      ? {
-          level: "info",
-          title: t`The hub already has a track of ${label}`,
-          body: t`Nothing was uploaded.`,
-          retry: false,
-        }
-      : {
-          level: "success",
-          title: t`The track of ${label} is on the hub`,
-          retry: false,
-        };
+  const { name } = upload;
+  if (outcome.kind === "listed" && heldAlready) {
+    return {
+      level: "info",
+      title:
+        upload.kind === "track"
+          ? t`The hub already has a track of the match on ${name}`
+          : t`The hub already has a track of this match`,
+      body: t`Nothing was uploaded.`,
+      retry: false,
+    };
   }
-  const notSent = t`The track of ${label} was not sent`;
+  if (outcome.kind === "listed") {
+    const { title } = describeUploadEnd(outcome, upload, NO_LINKS);
+    return { level: "success", title, retry: false };
+  }
+  const notSent =
+    upload.kind === "track" ? trackNotSent(name) : t`The track was not sent`;
   if (outcome.kind === "stopped") {
     switch (outcome.code) {
       case "no_analysis":
@@ -169,10 +183,7 @@ export function describeTrackEnd(
         };
     }
   }
-  return describeUploadEnd(outcome, t`The track of ${label}`, {
-    listed: null,
-    game: null,
-  });
+  return describeUploadEnd(outcome, upload, NO_LINKS);
 }
 
 /** Whether a track send that ended this way is worth another try later. */

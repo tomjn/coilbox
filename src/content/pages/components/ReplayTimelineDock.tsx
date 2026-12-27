@@ -314,11 +314,20 @@ function groupWords(range: MatchRange, group: MarkGroup): string {
     case "kills":
       return n === 1
         ? t`Unit destroyed, ${when}`
-        : t`${n} units destroyed from ${when}`;
+        : plural(n, {
+            one: `# unit destroyed from ${when}`,
+            other: `# units destroyed from ${when}`,
+          });
     case "chat": {
       if (n === 1 && text) {
         const kind = chatKindLabel(group.kind);
         return t`${kind}, ${when}: ${text}`;
+      }
+      if (group.before) {
+        return plural(n, {
+          one: "# chat line from before the game",
+          other: "# chat lines from before the game",
+        });
       }
       return plural(n, {
         one: `# chat line from ${when}`,
@@ -326,8 +335,12 @@ function groupWords(range: MatchRange, group: MarkGroup): string {
       });
     }
     case "players":
-      return n === 1 && text
-        ? t`${text}, ${when}`
+      if (n === 1 && text) return t`${text}, ${when}`;
+      return group.before
+        ? plural(n, {
+            one: "# player event from before the game",
+            other: "# player events from before the game",
+          })
         : plural(n, {
             one: `# player event from ${when}`,
             other: `# player events from ${when}`,

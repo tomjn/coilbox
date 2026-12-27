@@ -24,7 +24,7 @@ import {
 import { startManualSend } from "../manualSend/run";
 import { gamePageUrl, type HubState } from "../manualSend/status";
 import { sendMapFactsFirst } from "./bulkMaps";
-import { describeUploadEnd } from "./messages";
+import { describeUploadEnd, notUploadedTitle } from "./messages";
 import {
   rememberUpload,
   type UploadSubject,
@@ -199,7 +199,7 @@ export function UploadToHubButton({
       setOpen(false);
     } catch (e) {
       void notify({
-        title: t`${label} was not uploaded`,
+        title: notUploadedTitle({ kind: target.kind, name: label }),
         body: describeError(e),
         level: "error",
       });
@@ -236,7 +236,11 @@ export function UploadToHubButton({
       </p>
     );
   } else if (ending) {
-    const said = describeUploadEnd(ending, label, links);
+    const said = describeUploadEnd(
+      ending,
+      { kind: target.kind, name: label },
+      links,
+    );
     const { link } = said;
     body = (
       <>

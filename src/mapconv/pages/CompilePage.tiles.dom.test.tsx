@@ -549,8 +549,11 @@ describe("the tray", () => {
 
   it("shows and finds coilbox's own tiles by German names, and stores the same", async () => {
     // Only these, so the rest of the page can be found by its English words.
-    const words = ["Level ground", "Cliff, straight", "Temperate"];
-    const ids = words.map((word) => generateMessageId(word));
+    const ids = [
+      generateMessageId("Level ground"),
+      generateMessageId("Cliff, straight"),
+      generateMessageId("Temperate", "tile set"),
+    ];
     i18n.loadAndActivate({
       locale: "de",
       messages: Object.fromEntries(ids.map((id) => [id, german[id]])),

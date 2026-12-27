@@ -544,7 +544,7 @@ export default function CampaignEditPage() {
       </div>
     );
   }
-  if (!campaign) return <NotFound backTo={BACK} label={t`campaign`} />;
+  if (!campaign) return <NotFound backTo={BACK} what="campaign" />;
 
   const missionCount = campaign.missions.length;
   const locations = campaignLocations(campaign, map);

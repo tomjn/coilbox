@@ -431,7 +431,6 @@ function ScenarioEditor({ id }: { id: string | undefined }) {
     return (
       <NotFound
         backTo={BACK}
-        label={t`scenario`}
         message={t`That scenario isn't here any more. It may have been deleted.`}
       />
     );

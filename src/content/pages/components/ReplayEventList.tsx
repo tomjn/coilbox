@@ -619,7 +619,7 @@ export function ReplayEventList({
           <Trans>Events and chat</Trans>
         </h2>
         <SectionHelp
-          section={t`the events and chat`}
+          about={t`About the events and chat`}
           source={analysed ? "log" : "stream"}
         >
           {analysed && (

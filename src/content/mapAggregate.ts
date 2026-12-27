@@ -13,7 +13,7 @@
  */
 
 import { i18n, type MessageDescriptor } from "@lingui/core";
-import { msg, plural, t } from "@lingui/core/macro";
+import { msg, plural, select, t } from "@lingui/core/macro";
 import { formatFixed, formatNumber } from "@/lib/format";
 import {
   buildHeatFieldFromCounts,
@@ -742,24 +742,6 @@ export function aggregateLayer(
   return out;
 }
 
-const NOUN_ONE: Record<HeatLayerId, MessageDescriptor> = {
-  buildings: msg`order to place a building`,
-  defence: msg`order to place a defence`,
-  economy: msg`order to place an economy building`,
-  orders: msg`order`,
-  deaths: msg`death`,
-  damage: msg`point of damage`,
-};
-
-const NOUN_MANY: Record<HeatLayerId, MessageDescriptor> = {
-  buildings: msg`orders to place a building`,
-  defence: msg`orders to place a defence`,
-  economy: msg`orders to place an economy building`,
-  orders: msg`orders`,
-  deaths: msg`deaths`,
-  damage: msg`points of damage`,
-};
-
 export const LAYER_LABEL = lazyLabels<HeatLayerId>({
   buildings: msg`Building density`,
   defence: msg`Defences`,
@@ -783,14 +765,49 @@ export const matchCount = (n: number) => {
 };
 
 /** How many events a layer holds, in its own noun: "172 orders to place a
- *  building". */
-export function layerEvents(layer: HeatLayerId, events: number): string {
-  const count = formatNumber(events);
-  const one = i18n._(NOUN_ONE[layer]);
-  const many = i18n._(NOUN_MANY[layer]);
-  return plural(events, {
-    one: `${count} ${one}`,
-    other: `${count} ${many}`,
+ *  building". `count` is `events` as it is written. */
+export function layerEvents(
+  layer: HeatLayerId,
+  events: number,
+  count = formatNumber(events),
+): string {
+  return select(layer, {
+    buildings: plural(events, {
+      one: `${count} order to place a building`,
+      other: `${count} orders to place a building`,
+    }),
+    defence: plural(events, {
+      one: `${count} order to place a defence`,
+      other: `${count} orders to place a defence`,
+    }),
+    economy: plural(events, {
+      one: `${count} order to place an economy building`,
+      other: `${count} orders to place an economy building`,
+    }),
+    orders: plural(events, {
+      one: `${count} order`,
+      other: `${count} orders`,
+    }),
+    deaths: plural(events, {
+      one: `${count} death`,
+      other: `${count} deaths`,
+    }),
+    other: plural(events, {
+      one: `${count} point of damage`,
+      other: `${count} points of damage`,
+    }),
+  });
+}
+
+/** A share of what a layer holds for one match: "50% of a match's orders". */
+function layerShare(layer: HeatLayerId, share: string): string {
+  return select(layer, {
+    buildings: `${share} of a match's orders to place a building`,
+    defence: `${share} of a match's orders to place a defence`,
+    economy: `${share} of a match's orders to place an economy building`,
+    orders: `${share} of a match's orders`,
+    deaths: `${share} of a match's deaths`,
+    other: `${share} of a match's points of damage`,
   });
 }
 
@@ -812,28 +829,26 @@ export function layerLegend(
 ): string {
   const { field, contributing } = aggregate;
   if (!field) return "";
-  const one = i18n._(NOUN_ONE[layer]);
-  const many = i18n._(NOUN_MANY[layer]);
   const radius = formatNumber(Math.round(field.radius));
   const reach = t`${radius} elmos`;
   const windowed = window.kind !== "whole";
   const when = windowLabel(window);
-  const matches = matchCount(contributing);
-  const over = t`across ${matches}`;
+  const matches = formatNumber(contributing);
+  const over = plural(contributing, {
+    one: `across ${matches} match`,
+    other: `across ${matches} matches`,
+  });
   if (normalise === "share") {
-    const share = percent(aggregate.atPeak ?? 0);
+    const share = layerShare(layer, percent(aggregate.atPeak ?? 0));
     return windowed
-      ? t`on average ${share} of a match's ${many} in ${when} within ${reach} of one spot, ${over}`
-      : t`on average ${share} of a match's ${many} within ${reach} of one spot, ${over}`;
+      ? t`on average ${share} in ${when} within ${reach} of one spot, ${over}`
+      : t`on average ${share} within ${reach} of one spot, ${over}`;
   }
   if (normalise === "rate") {
     const rate = aggregate.atPeak ?? 0;
     const shown =
       rate < 10 ? formatFixed(rate, 1) : formatNumber(Math.round(rate));
-    const amount = plural(rate, {
-      one: `${shown} ${one}`,
-      other: `${shown} ${many}`,
-    });
+    const amount = layerEvents(layer, rate, shown);
     return windowed
       ? t`on average ${amount} a minute in ${when} within ${reach} of one spot, ${over}`
       : t`on average ${amount} a minute within ${reach} of one spot, ${over}`;

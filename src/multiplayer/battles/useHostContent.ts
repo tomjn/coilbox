@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { select } from "@lingui/core/macro";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   useUnitsyncGameInfo,
@@ -158,12 +158,24 @@ export function hashFailureMessage(
   status: string,
   firstError?: string,
 ): string {
-  const kindName = kind === "game" ? t`game` : t`map`;
   if (status === "unsyncable")
     return firstError
-      ? t`Couldn't hash the ${kindName}: ${firstError}`
-      : t`Couldn't hash the ${kindName}, so it may be missing a dependency or be unreadable.`;
+      ? select(kind, {
+          game: `Couldn't hash the game: ${firstError}`,
+          other: `Couldn't hash the map: ${firstError}`,
+        })
+      : select(kind, {
+          game: "Couldn't hash the game, so it may be missing a dependency or be unreadable.",
+          other:
+            "Couldn't hash the map, so it may be missing a dependency or be unreadable.",
+        });
   return firstError
-    ? t`Failed to read the ${kindName}: ${firstError}`
-    : t`Failed to read the ${kindName}.`;
+    ? select(kind, {
+        game: `Failed to read the game: ${firstError}`,
+        other: `Failed to read the map: ${firstError}`,
+      })
+    : select(kind, {
+        game: "Failed to read the game.",
+        other: "Failed to read the map.",
+      });
 }
