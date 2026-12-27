@@ -872,6 +872,49 @@ describe("GalaxyView with particles over a land map", () => {
     expect(draw(50)).toBe(50);
   });
 
+  describe("on a Volcanic map", () => {
+    const ash = WEATHER.volcanic.emitters.reduce((n, e) => n + e.count, 0);
+    /** A 64 pixel map with a round island in the middle of its lava. */
+    const withShore = (planet: PlanetId) => {
+      const width = 64;
+      const distance = Float32Array.from(
+        { length: width * width },
+        (_, i) =>
+          16 - Math.hypot((i % width) - 31.5, Math.floor(i / width) - 31.5),
+      );
+      const image = {
+        data: new Uint8ClampedArray(width * width * 4),
+        width,
+        height: width,
+      };
+      const heights = {
+        data: new Float32Array(width * width),
+        width,
+        height: width,
+      };
+      const shore = { distance, depth: distance, width, height: width };
+      return {
+        ...landOn(planet),
+        extension: { image, heights, margin: 0, shore },
+      };
+    };
+
+    it("drops ash and raises embers off the lava", async () => {
+      await open({}, {}, { terrainPixels: withShore("volcanic") });
+      expect(h.particles[0].count).toBeGreaterThan(ash);
+    });
+
+    it("only snows on an Ice map of the same land", async () => {
+      await open({}, {}, { terrainPixels: withShore("ice") });
+      expect(h.particles[0].count).toBe(snowflakes);
+    });
+
+    it("drops ash alone where the map knows no shore", async () => {
+      await open({}, {}, { terrainPixels: landOn("volcanic") });
+      expect(h.particles[0].count).toBe(ash);
+    });
+  });
+
   it("draws the emitters it is given beside the weather", async () => {
     await open(
       {},

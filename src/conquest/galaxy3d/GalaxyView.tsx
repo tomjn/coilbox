@@ -115,7 +115,7 @@ import {
 } from "./towns3d/townModelLayer";
 import { openTownGrid, townClearings } from "./towns3d/townPlan";
 import { createVisibility } from "./visibility";
-import { weatherFor } from "./weather";
+import { weatherEmitters, weatherFor } from "./weather";
 
 /**
  * The 3D strategic map: a tilted look-down over the galactic plane. The
@@ -1511,11 +1511,19 @@ export function GalaxyView({
             globe.radius,
           )
         : undefined;
-    const weather = weatherFor(terrainBiomes?.planet);
+    const weather =
+      surface && particles
+        ? weatherEmitters(
+            weatherFor(terrainBiomes?.planet),
+            galaxy.id,
+            surface,
+            map.extension,
+          )
+        : [];
     // Everything the layer draws is joined here.
     applyEmittersRef.current = () => {
       particles?.setEmitters([
-        ...weather.emitters,
+        ...weather,
         ...fireEmitters(galaxy.nodes, unrestRef.current, visibleRef.current),
         ...(emittersRef.current ?? []),
       ]);
