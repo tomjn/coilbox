@@ -11,7 +11,6 @@ import { createContext, useContext } from "react";
 import type { FeatureModelSource } from "@/lib/mapFeatures/featurePictures";
 import type { PickerFeature } from "@/scenario/pages/components/featureChoices";
 import type { OverlayFile } from "../../bindings";
-import type { PointOverlay } from "../../mapDoc";
 
 export interface PointToolState {
   /** The index of the selected overlay. Null only when there is none. */
@@ -52,16 +51,8 @@ export interface PointToolContext extends PointToolState {
   folder: string;
   /** The folder the map compiles into, which `files` were read from. */
   outDir: string;
-  /** Write this overlay over the file of the author's that has its key. Only for
-   *  a yes that was just given. */
-  replaceFile: (overlay: PointOverlay) => Promise<void>;
-  /** Call when an overlay takes the key of a file that is there: its points
-   *  were taken in, or it is to be replaced at a later write. */
-  noteFile: (key: string, how: "taken" | "replaced") => void;
-  /** Whether nothing may be written into the folder now. */
-  writeBusy: boolean;
-  /** Why the last write of the overlays failed. */
-  writeError: string | null;
+  /** What the files there call this project, if it has written any. */
+  projectId: string | undefined;
 }
 
 const NONE: PointToolContext = {
@@ -71,10 +62,7 @@ const NONE: PointToolContext = {
   gameName: "",
   folder: "",
   outDir: "",
-  replaceFile: async () => {},
-  noteFile: () => {},
-  writeBusy: false,
-  writeError: null,
+  projectId: undefined,
   overlay: null,
   selectOverlay: () => {},
   point: null,

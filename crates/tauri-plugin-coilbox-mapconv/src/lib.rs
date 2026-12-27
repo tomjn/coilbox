@@ -2203,7 +2203,8 @@ async fn mc_write_map_options(
 }
 
 /// `mc_read_overlays` runs the files in `mapconfig/overlays` under the root of the
-/// map that compiles into `out_dir`, and returns `{ files }` (`overlays::Found`).
+/// map that compiles into `out_dir`, and returns `{ files }` (`overlays::Found`), each
+/// with its digest and, if it is as coilbox wrote it, the project and overlay it is from.
 #[tauri::command]
 async fn mc_read_overlays(out_dir: String) -> CliResult {
     blocking_json(move || {
@@ -2214,22 +2215,22 @@ async fn mc_read_overlays(out_dir: String) -> CliResult {
 }
 
 /// `mc_write_overlays` writes each overlay as `mapconfig/overlays/<key>.lua` under
-/// the map's root, and removes the files coilbox wrote for overlays with no points
-/// and for the keys in `removed`. A file coilbox did not write is only replaced when
-/// its key is in `take_over`. The answer names the overlays that were not written.
+/// the map's root, and then removes the files in `removed`. A file that is there is only
+/// replaced or removed while it has the digest sent for it. `project` is the id that the
+/// files name as theirs. The answer names the overlays that were not written.
 #[tauri::command]
 async fn mc_write_overlays(
     out_dir: String,
+    project: String,
     overlays: Vec<overlays::Overlay>,
-    removed: Vec<String>,
-    take_over: Vec<String>,
+    removed: Vec<overlays::Removal>,
 ) -> CliResult {
     blocking_json(move || {
         overlays::write(
             archive::archive_root(Path::new(&out_dir)),
+            &project,
             &overlays,
             &removed,
-            &take_over,
         )
     })
     .await

@@ -1,12 +1,13 @@
 /**
  * What is sent to write the point overlays into the map, what is said about those
- * that were not written (issue #7239), and the rules on the files that are in the
- * map's folder (issue #7240). The engine and most disks ignore case, so keys are
- * compared in small letters. A file that the project does not use can be taken
- * into it (issue #7245).
+ * that were not written (issue #7239), and the overlay that a file describes, for a
+ * file whose points are taken into the project (issue #7245). Which files a write may
+ * replace is in `overlayPlan.ts`.
  */
 
 import { t } from "@lingui/core/macro";
+
+import { formatList } from "@/lib/format";
 
 import type {
   OverlayFile,
@@ -15,28 +16,36 @@ import type {
   SkippedOverlay,
 } from "./bindings";
 import type { OverlayPoint, PointKind, PointOverlay } from "./mapDoc";
-import { LONGEST_KEY } from "./overlayEdits";
+import { LONGEST_KEY, overlayId } from "./overlayEdits";
+import { canReplace, type OverlayPlan } from "./overlayPlan";
 import { kindOf } from "./pointKinds";
 import { normalRot } from "./symmetry";
 
-/** What has happened to the overlay files since the page opened, for one project
- *  and folder. */
-export const newOverlayMemory = () => ({
-  /** The keys written, for undo: an overlay it takes back is not in the
-   *  project's list of removed keys. */
-  keys: new Set<string>(),
-  /** The keys of files whose points were taken in. */
-  taken: new Set<string>(),
-  /** The keys of files the author chose to replace, which no write has yet. */
-  claimed: new Set<string>(),
-});
+/** An overlay that was not written, by the page's choice or by the writer's. */
+export type LeftOverlay = Pick<SkippedOverlay, "key"> & {
+  why: SkippedOverlay["why"] | ReturnType<typeof whyLeft>;
+};
 
-/** The overlays as `mcWriteOverlays` takes them, with the feature of each point's
+/** Why a file that is in the way of an overlay is left: it cannot be replaced from
+ *  here, it is from elsewhere, or it is not as coilbox wrote it. */
+export const whyLeft = (file: OverlayFile, files: readonly OverlayFile[]) =>
+  !canReplace(file, files) ? "stuck" : file.stamp ? "notOurs" : "author";
+
+/** Whether the author agreed to have `overlay` replace `file`, which waits until it has
+ *  a point. */
+export const isWaiting = (overlay: PointOverlay, file: OverlayFile) =>
+  overlay.points.length === 0 &&
+  overlay.over !== undefined &&
+  overlay.over === file.digest;
+
+/** The overlays of a plan as `mcWriteOverlays` takes them, with the feature of each point's
  *  kind in place of the kind. */
 export const overlaysToWrite = (
-  overlays: readonly PointOverlay[],
+  write: OverlayPlan["write"],
 ): OverlayToWrite[] =>
-  overlays.map((overlay) => ({
+  write.map(({ overlay, replaces }) => ({
+    id: overlayId(overlay),
+    replaces,
     key: overlay.key,
     name: overlay.name,
     description: overlay.description,
@@ -50,62 +59,34 @@ export const overlaysToWrite = (
     })),
   }));
 
-function whyText({ key, why }: SkippedOverlay): string {
+function whyText({ key, why }: LeftOverlay): string {
   const file = `mapconfig/overlays/${key}.lua`;
   switch (why) {
     case "author":
-      return t`The overlay ${key} was not written. ${file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay.`;
+      return t`The overlay ${key} was not written. ${file} was written or changed outside coilbox, so it is left as it is. Use its points or replace it in the Points tool.`;
+    case "stuck":
+      return t`The overlay ${key} was not written. ${file} cannot be replaced from here. Move or delete it.`;
+    case "changed":
+      return t`The overlay ${key} was not written. ${file} changed while the overlays were being written. Compile again.`;
+    case "notOurs":
+      return t`The overlay ${key} was not written. ${file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool.`;
     case "repeated":
       return t`A second overlay with the key ${key} was not written. Each overlay needs a key of its own.`;
+    // The page sends the key for an id that is not allowed.
+    case "badId":
     case "badKey":
       return t`The overlay with the key "${key}" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores, ${LONGEST_KEY} characters at most. Names that Windows keeps for itself, such as con and aux, cannot be used.`;
   }
 }
 
 /** Why some overlays were not written, or null when all were. */
-export const skippedText = (skipped: readonly SkippedOverlay[]) =>
+export const skippedText = (skipped: readonly LeftOverlay[]) =>
   skipped.length === 0 ? null : skipped.map(whyText).join(" ");
 
-const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-
-/**
- * The file that stops an overlay from taking `key`, because the next write could
- * replace it. A file is this project's to replace when coilbox wrote it and the
- * key is one of `removed`.
- */
-export function fileTaking(
-  key: string,
-  files: readonly OverlayFile[],
-  removed: readonly string[],
-): OverlayFile | undefined {
-  return files.find(
-    (file) =>
-      same(file.key, key) &&
-      !(file.own && removed.some((old) => same(old, key))),
-  );
-}
-
-/** The file of the author's where the overlay with `key` would be written. */
-export function authorsFile(
-  key: string,
-  files: readonly OverlayFile[],
-): OverlayFile | undefined {
-  return files.find((file) => !file.own && same(file.key, key));
-}
-
-/** The files that no overlay of the project is written to, and whose points can
- *  be taken in. A file of coilbox's own for a key in `removed` is about to be
- *  removed, so it is not one. */
-export function unusedFiles(
-  files: readonly OverlayFile[],
-  overlays: readonly PointOverlay[],
-  removed: readonly string[],
-): OverlayFile[] {
-  return files.filter(
-    (file) =>
-      !overlays.some((one) => same(one.key, file.key)) &&
-      fileTaking(file.key, [file], removed),
-  );
+/** Names the files that a write took away, or null for none. */
+export function removedText(removed: readonly string[]) {
+  const what = formatList([...removed], "conjunction");
+  return removed.length === 0 ? null : t`Removed ${what}.`;
 }
 
 const textOf = (v: unknown) => (typeof v === "string" && v ? v : undefined);
@@ -167,3 +148,16 @@ export function overlayFromFile(
     points,
   };
 }
+
+/** The overlay that a file describes, with an id of its own, for points that are taken
+ *  into the project. A file that is not as coilbox wrote it can hold Lua that is not
+ *  taken in, so replacing that one needs its own yes. */
+export const overlayTakenIn = (
+  key: string,
+  { digest, stamp, overlay }: OverlayFile,
+  color: string,
+): PointOverlay => ({
+  ...overlayFromFile(key, overlay ?? { points: [] }, color),
+  id: crypto.randomUUID(),
+  ...(stamp && digest !== null && { from: digest }),
+});
