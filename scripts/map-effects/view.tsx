@@ -63,7 +63,12 @@ const emitters = testEmitters(emitterCount);
 let particles: { seconds: number; count: number } | undefined;
 THREE.Scene.prototype.onBeforeRender = function (this: THREE.Scene) {
   const mesh = this.getObjectByName("map-particles") as THREE.Mesh | undefined;
-  if (!mesh?.visible) return;
+  if (!mesh) return;
+  // Weather that has faded away at this distance is not drawn.
+  if (!mesh.visible) {
+    particles = undefined;
+    return;
+  }
   particles = {
     seconds: (mesh.material as THREE.ShaderMaterial).uniforms.uTime.value,
     count: (mesh.geometry as THREE.InstancedBufferGeometry).instanceCount,

@@ -13,16 +13,20 @@ import {
   type MeshBasicMaterial,
   type PerspectiveCamera,
   type Scene,
+  type ShaderMaterial,
   Sprite,
   Vector3,
 } from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setViewsHeld } from "../../lib/viewHold";
 import type { GalaxyDoc } from "../model";
+import type { PlanetId } from "../planets";
 import type { GalaxyCapture, GalaxyDisplay } from "./GalaxyView";
 import type { ParticleEmitter, ParticleLayer } from "./particleLayer";
 import type { PlacedModelSources } from "./placedModelLoaders";
 import type { TerrainSurface } from "./terrain";
+import { WEATHER } from "./weather";
 
 const h = vi.hoisted(() => ({
   terrainBuilds: vi.fn(),
@@ -603,6 +607,7 @@ describe("GalaxyView with particles over a land map", () => {
   async function open(
     display: Partial<GalaxyDisplay> = {},
     doc: Partial<GalaxyDoc> = {},
+    props: Partial<ComponentProps<typeof GalaxyView>> = {},
   ) {
     h.terrainBuilds.mockReturnValue({ prepare: () => false });
     const queued: (() => void)[] = [];
@@ -624,6 +629,7 @@ describe("GalaxyView with particles over a land map", () => {
           performanceMode: false,
           ...display,
         }}
+        {...props}
       />,
     );
     await act(async () => {});
@@ -707,6 +713,70 @@ describe("GalaxyView with particles over a land map", () => {
   it("builds no layer on a Galaxy map", async () => {
     await open({}, { terrain: undefined });
     expect(h.particles).toHaveLength(0);
+  });
+
+  /** The land of a generated map on this planet. */
+  const landOn = (planet: PlanetId) => {
+    const weights = new Uint8Array(16);
+    return {
+      color,
+      biomes: { a: weights, b: weights, width: 2, height: 2, planet },
+    };
+  };
+  const snowflakes = WEATHER.ice.emitters.reduce((n, e) => n + e.count, 0);
+
+  it("fills the air with snow on an Ice map, wherever the camera looks", async () => {
+    // The view keeps its controls to itself, so catch them as they move.
+    const target = vi.spyOn(OrbitControls.prototype, "update");
+    const draw = await open({}, {}, { terrainPixels: landOn("ice") });
+    draw(200);
+    const [layer] = h.particles;
+    expect(layer.count).toBe(snowflakes);
+    const { uAim } = (layer.object.material as ShaderMaterial).uniforms;
+    const controls = target.mock.contexts[0] as OrbitControls;
+    for (const x of [-10, 10]) {
+      controls.target.x = x;
+      controls.update();
+      draw(1);
+      expect(uAim.value.x).toBeCloseTo(x, 5);
+      expect(layer.count).toBe(snowflakes);
+    }
+    expect(h.particles).toHaveLength(1);
+  });
+
+  it("stops drawing an Ice map once its snow has faded away", async () => {
+    const moved = vi.spyOn(OrbitControls.prototype, "update");
+    const draw = await open({}, {}, { terrainPixels: landOn("ice") });
+    draw(200);
+    const controls = moved.mock.contexts[0] as OrbitControls;
+    const lookFrom = (distance: number) => {
+      controls.object.position.copy(controls.target);
+      controls.object.position.y += distance;
+      controls.update();
+    };
+    lookFrom(200);
+    draw(200);
+    expect(draw(50)).toBe(0);
+    lookFrom(40);
+    expect(draw(50)).toBe(50);
+  });
+
+  it("draws the emitters it is given beside the weather", async () => {
+    await open(
+      {},
+      {},
+      { terrainPixels: landOn("ice"), emitters: [smoke, smoke] },
+    );
+    expect(h.particles[0].count).toBe(snowflakes + 8);
+  });
+
+  it.each([
+    ["a Temperate map", landOn("temperate")],
+    ["a map with no planet", terrainPixels],
+  ])("has no weather on %s", async (_, land) => {
+    await open({}, {}, { terrainPixels: land });
+    expect(h.particles).toHaveLength(1);
+    expect(h.particles[0].count).toBe(0);
   });
 });
 

@@ -32,7 +32,7 @@ export interface FrameActivity {
   combatFlashes: boolean;
   /** A run's travelling chevrons are showing the way to its choices. */
   routeChevrons: boolean;
-  /** The particle layer has something to draw. See particleLayer.ts. */
+  /** The particle layer shows something at this zoom. See particleLayer.ts. */
   ambient: boolean;
   /**
    * Effects are on. The selection pulse, the flashes, the chevrons and the
