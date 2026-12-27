@@ -12473,6 +12473,7 @@ msgstr "Προσθήκη στόχου"
 msgid "Add option"
 msgstr "Προσθήκη επιλογής"
 
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #, fuzzy
 msgid "Add picture"
@@ -43537,6 +43538,10 @@ msgstr "Σελίδα {current} από {lastPage}"
 msgid "Paint the sea floor"
 msgstr "Βάψιμο του βυθού"
 
+#: src/mapconv/pages/components/MarkField.tsx
+msgid "Painted into the map's texture. Shows in every game."
+msgstr ""
+
 #: src/conquest/galaxy3d/GalaxyView.tsx
 #, fuzzy
 msgid "Painting the ground…"
@@ -51069,6 +51074,7 @@ msgstr "Επιλογή χάρτη ύψους"
 msgid "Select a map"
 msgstr "Επιλέξτε χάρτη"
 
+#: src/mapconv/pages/components/MarkField.tsx
 #: src/mapconv/pages/components/usePatchToolState.ts
 #, fuzzy
 msgid "Select a picture"

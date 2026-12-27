@@ -19,6 +19,7 @@ import {
 import {
   type FeaturesOutput,
   featuresOutput,
+  type MapDoc,
   type MapFeature,
   marksOf,
 } from "../../mapDoc";
@@ -103,10 +104,15 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
   const ofOnlyType = onlyType ? featuresOfType(features, onlyType).length : 0;
 
   const ventMarks = one ? one.marks : marksOf(doc, tool.newMark);
-  const chooseMark = (name: string | null) => {
+  const chooseMark = (name: string | null, from: MapDoc) => {
     tool.setNewMark(name);
-    if (!one) return;
-    setFeatures(withMarks(features, selected[0], marksOf(doc, name)));
+    if (!one) {
+      // A picture that was added is listed with no vent to hold it.
+      if (from !== doc) change(from);
+      return;
+    }
+    const marked = withMarks(features, selected[0], marksOf(from, name));
+    change({ ...from, features: marked });
     tool.select(selected);
   };
 
@@ -126,6 +132,7 @@ export function FeatureToolPanel({ doc, change }: MapToolPanelProps) {
       folder={tool.custom.folder}
       marks={ventMarks ?? []}
       none={doc.ventMark ? t`Vent mark` : undefined}
+      change={change}
       onChoose={chooseMark}
     />
   );

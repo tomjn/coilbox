@@ -124,10 +124,16 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
       doc={doc}
       folder={folder}
       marks={(spot ? spot.marks : marksOf(doc, newMark)) ?? []}
-      onChoose={(name) => {
+      change={change}
+      onChoose={(name, from) => {
         setNewMark(name);
         if (spot && selected !== null)
-          setSpots(withMarks(spots, selected, marksOf(doc, name)));
+          change({
+            ...from,
+            metalSpots: withMarks(spots, selected, marksOf(from, name)),
+          });
+        // A picture that was added is listed with no spot to hold it.
+        else if (from !== doc) change(from);
       }}
     />
   );
