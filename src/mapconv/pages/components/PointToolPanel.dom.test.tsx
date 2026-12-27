@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { OverlayFile } from "../../bindings";
 import { emptyMapDoc, type MapDoc, type PointOverlay } from "../../mapDoc";
+import { LONGEST_KEY } from "../../overlayEdits";
 import { MirrorProvider } from "../../useMirror";
 import { PointToolPanel } from "./PointToolPanel";
 import { PointToolProvider, type PointToolState } from "./pointToolContext";
@@ -102,8 +103,11 @@ afterEach(() => {
 });
 
 describe("the key field", () => {
+  const form = `Use small letters, digits and _, start with a letter, and use at most ${LONGEST_KEY} characters.`;
+
   it.each([
-    ["Oil", "Use small letters, digits and _, and start with a letter."],
+    ["Oil", form],
+    ["a".repeat(LONGEST_KEY + 1), form],
     ["con", "Windows does not allow this name for a file."],
     ["gas", "Another overlay has this key."],
     ["ore", "This map already has an overlay file called ore.lua."],

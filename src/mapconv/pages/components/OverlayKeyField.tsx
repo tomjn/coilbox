@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
 import { useEffect, useId, useRef, useState } from "react";
 import { Label } from "@/components/ui/label";
-import { keyProblem } from "../../overlayEdits";
+import { keyProblem, LONGEST_KEY } from "../../overlayEdits";
 import { fileTaking } from "../../overlayFiles";
 import { usePointTool } from "./pointToolContext";
 
@@ -48,7 +48,7 @@ export function OverlayKeyField({
       ? // An empty field of a new overlay has nothing to be told yet.
         isNew && draft === ""
         ? null
-        : t`Use small letters, digits and _, and start with a letter.`
+        : t`Use small letters, digits and _, start with a letter, and use at most ${LONGEST_KEY} characters.`
       : form === "reserved"
         ? t`Windows does not allow this name for a file.`
         : form === "used"

@@ -53102,8 +53102,8 @@ msgid "Use shared"
 msgstr "Use shared"
 
 #: src/mapconv/pages/components/OverlayKeyField.tsx
-msgid "Use small letters, digits and _, and start with a letter."
-msgstr "Use small letters, digits and _, and start with a letter."
+msgid "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
+msgstr "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 msgid "Use suggestions"
