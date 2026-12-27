@@ -178,4 +178,69 @@ describe("createDocumentStore", () => {
       expect(store.getForWrite()).toEqual(["a"]);
     });
   });
+
+  describe("save (issue #7041)", () => {
+    /** A loaded store, and a write of each save that the test ends itself. */
+    async function loaded() {
+      const store = createDocumentStore<string>(async () => "read", "");
+      await store.refresh();
+      const ends: { ok: () => void; fail: () => void }[] = [];
+      const save = (value: string) =>
+        store.save(
+          value,
+          () =>
+            new Promise<void>((resolve, reject) => {
+              ends.push({ ok: resolve, fail: () => reject(new Error(value)) });
+            }),
+        );
+      const end = async (n: number, how: "ok" | "fail") => {
+        await vi.waitFor(() => expect(ends.length).toBeGreaterThan(n));
+        ends[n][how]();
+      };
+      return { store, save, end, writes: () => ends.length };
+    }
+
+    it("shows the value before it is written", async () => {
+      const { store, save, end } = await loaded();
+      const saving = save("a");
+      expect(store.getCached()).toBe("a");
+      await end(0, "ok");
+      await saving;
+      expect(store.getCached()).toBe("a");
+    });
+
+    it("goes back to the last value written when a write fails", async () => {
+      const { store, save, end } = await loaded();
+      const first = save("a");
+      await end(0, "ok");
+      await first;
+      const second = save("b");
+      await Promise.all([expect(second).rejects.toThrow("b"), end(1, "fail")]);
+      expect(store.getCached()).toBe("a");
+    });
+
+    it("keeps a later save when the one before it fails", async () => {
+      const { store, save, end, writes } = await loaded();
+      const first = save("a");
+      const second = save("b");
+      const third = save("c");
+      await end(0, "ok");
+      await first;
+      expect(writes()).toBeLessThan(3);
+      await Promise.all([expect(second).rejects.toThrow("b"), end(1, "fail")]);
+      expect(store.getCached()).toBe("c");
+      await end(2, "ok");
+      await third;
+      expect(store.getCached()).toBe("c");
+    });
+
+    it("goes back past every failed save, to what is on disk", async () => {
+      const { store, save, end } = await loaded();
+      const first = save("a");
+      const second = save("b");
+      await Promise.all([expect(first).rejects.toThrow("a"), end(0, "fail")]);
+      await Promise.all([expect(second).rejects.toThrow("b"), end(1, "fail")]);
+      expect(store.getCached()).toBe("read");
+    });
+  });
 });

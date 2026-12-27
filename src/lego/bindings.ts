@@ -80,7 +80,8 @@ export type LegoKind = "project" | "compound";
 /**
  * Every saved unit and compound, in one call because the overview shows both.
  * `unread` names the files that could not be read, as `projects/<id>.json`, or
- * as `projects` when the folder is there and could not be.
+ * as `projects` when the folder is there and could not be. `root` is the full
+ * path of the folder those names are in.
  */
 export const legoList = defineCommand<
   Record<string, never>,
@@ -88,6 +89,7 @@ export const legoList = defineCommand<
     projects: LegoStoredItem[];
     compounds: LegoStoredItem[];
     unread: string[];
+    root: string;
   }
 >("coilbox-lego", "lego_list");
 

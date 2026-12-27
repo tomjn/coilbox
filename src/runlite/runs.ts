@@ -58,15 +58,17 @@ export function getCachedRun(id: string): RogueliteRun | undefined {
 /** Call `onChange` whenever the runs change. Returns the unsubscribe. */
 export const subscribeRuns = store.subscribe;
 
-/** Write the keyed collection back and push it to every mounted consumer. */
+/** Write the keyed collection back and push it to every mounted consumer. A
+ *  write that fails shows what is on disk again (issue #7041). */
 async function persist(next: Record<string, RogueliteRun>): Promise<void> {
-  store.publish(next);
-  await runliteStateSave({
-    json: JSON.stringify({
-      schemaVersion: 1,
-      runs: { ...unreadable, ...next },
+  await store.save(next, () =>
+    runliteStateSave({
+      json: JSON.stringify({
+        schemaVersion: 1,
+        runs: { ...unreadable, ...next },
+      }),
     }),
-  });
+  );
 }
 
 export function useRuns() {

@@ -31,6 +31,11 @@ export interface DocumentStore<T> {
    *  for a write path that updates the cache itself rather than re-reading it
    *  (e.g. an optimistic save into a keyed document). */
   publish(value: T): T;
+  /** Publish `value` at once, so a second save can build on it, then `write` it
+   *  after the writes already asked for. When the write fails, what was last
+   *  read or written is published again, unless something else has been
+   *  published since, and the error is passed on. */
+  save(value: T, write: () => Promise<unknown>): Promise<void>;
   /** Synchronous read of the last known value, for non-React callers, or
    *  `null` before anything has loaded this session. */
   getCached(): T | null;
@@ -67,6 +72,9 @@ export function createDocumentStore<T>(
   let cache: T | null = null;
   // Why the last load failed, while no load has succeeded since.
   let failure: string | null = null;
+  // The last value read or saved, which is what a failed save goes back to.
+  let stored: T | null = null;
+  let lastWrite: Promise<unknown> = Promise.resolve();
   const listeners = new Set<(value: T) => void>();
 
   function publish(value: T): T {
@@ -76,13 +84,31 @@ export function createDocumentStore<T>(
     return value;
   }
 
+  function publishRead(value: T): T {
+    stored = value;
+    return publish(value);
+  }
+
+  async function save(value: T, write: () => Promise<unknown>): Promise<void> {
+    publish(value);
+    const written = lastWrite.then(write, write);
+    lastWrite = written;
+    try {
+      await written;
+      stored = value;
+    } catch (e) {
+      if (cache === value && stored !== null) publish(stored);
+      throw e;
+    }
+  }
+
   function describe(e: unknown): string {
     return describeError(e);
   }
 
   async function refresh(): Promise<T> {
     try {
-      return publish(await fetch());
+      return publishRead(await fetch());
     } catch (e) {
       failure = describe(e);
       throw e;
@@ -113,7 +139,7 @@ export function createDocumentStore<T>(
       fetch()
         .then((loaded) => {
           if (!cancelled) {
-            publish(loaded);
+            publishRead(loaded);
             setError(null);
           }
         })
@@ -158,5 +184,13 @@ export function createDocumentStore<T>(
     };
   }
 
-  return { useStore, refresh, publish, getCached, getForWrite, subscribe };
+  return {
+    useStore,
+    refresh,
+    publish,
+    save,
+    getCached,
+    getForWrite,
+    subscribe,
+  };
 }

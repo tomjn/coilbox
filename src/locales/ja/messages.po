@@ -1638,6 +1638,18 @@ msgstr "{0, plural, other {何も書き込まれませんでした。# 件の変
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, other {このゲームで使える AI がないボット # 体をスキップしました。}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, other {勢力のロゴ # 個を送信できませんでした。}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, other {マップアイコン # 個を送信できませんでした。}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy
@@ -21612,6 +21624,7 @@ msgstr "{picked} を読み込めませんでした：{reason}"
 msgid "Could not read {ref}"
 msgstr "{ref} を読み込めませんでした"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21631,11 +21644,6 @@ msgstr "{stateGameName} を読み込めませんでした：{stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "{gameName} から {unit} のスクリプトを読み込めませんでした：{reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "{unreadFiles} を読み込めませんでした"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52545,6 +52553,7 @@ msgstr "フレームレートを表示"
 msgid "Show free faces"
 msgstr "空いている面を表示"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

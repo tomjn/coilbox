@@ -1355,6 +1355,16 @@ msgstr ""
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr ""
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr ""
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr ""
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 msgid "{0, plural, one {Removed # track, freeing {freed}} other {Removed # tracks, freeing {freed}}}"
@@ -17494,6 +17504,7 @@ msgstr ""
 msgid "Could not read {ref}"
 msgstr ""
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 msgid "Could not read {reference}"
 msgstr ""
@@ -17508,10 +17519,6 @@ msgstr ""
 
 #: src/lego/adoptGameScript.ts
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
-msgstr ""
-
-#: src/lego/pages/ProjectsPage.tsx
-msgid "Could not read {unreadFiles}"
 msgstr ""
 
 #: src/content/modelFile.ts
@@ -42603,6 +42610,7 @@ msgstr ""
 msgid "Show free faces"
 msgstr ""
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

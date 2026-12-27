@@ -1638,6 +1638,18 @@ msgstr "{0, plural, other {未写入任何内容。# 处更改无法写入游戏
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, other {# 个机器人在此游戏中没有可用的 AI，已跳过。}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, other {# 个阵营徽标未发送。}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, other {# 个地图图标未发送。}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy
@@ -21612,6 +21624,7 @@ msgstr "无法读取 {picked}：{reason}"
 msgid "Could not read {ref}"
 msgstr "无法读取 {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21631,11 +21644,6 @@ msgstr "无法读取 {stateGameName}：{stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "无法从 {gameName} 读取 {unit} 的脚本：{reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "无法读取 {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52545,6 +52553,7 @@ msgstr "显示帧率"
 msgid "Show free faces"
 msgstr "显示空闲的面"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx

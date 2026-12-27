@@ -1,6 +1,7 @@
 import type { FactionLogosResult } from "@/content/bindings";
 import { unitsyncFactionLogos } from "@/content/bindings";
 import type { GameFaction } from "../games/facts";
+import { type NotHeld, notHeld } from "../uploadOutcomes";
 import { type AssetKey, assetsTheHubWants } from "./have";
 import { type AssetUpload, uploadAssetsToHub } from "./upload";
 
@@ -46,6 +47,8 @@ export interface FactionLogoPass {
   found: number;
   /** Logos the hub took. */
   written: number;
+  /** Logos that were sent and the hub does not hold. */
+  notHeld: NotHeld;
   /** The names of the factions the game ships no logo for, in the facts' order. */
   unshipped: string[];
   /** Anything the worker or the upload said that is worth showing. */
@@ -123,6 +126,7 @@ export async function sendFactionLogos(
   const none: FactionLogoPass = {
     found: 0,
     written: 0,
+    notHeld: { count: 0, why: null },
     unshipped: [],
     errors: [],
   };
@@ -149,11 +153,17 @@ export async function sendFactionLogos(
     (_, at) => (answers[at]?.status ?? "missing") !== "have",
   );
   if (sending.length === 0)
-    return { found: extracted.length, written: 0, unshipped, errors };
+    return { ...none, found: extracted.length, unshipped, errors };
 
   const run = await tools.upload(target.hubUrl, sending, {
     startedBy: "user",
     opId: crypto.randomUUID(),
   });
-  return { found: extracted.length, written: run.written, unshipped, errors };
+  return {
+    found: extracted.length,
+    written: run.written,
+    notHeld: notHeld(sending.length, run),
+    unshipped,
+    errors,
+  };
 }

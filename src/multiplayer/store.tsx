@@ -2176,13 +2176,21 @@ export function MultiplayerProvider({
         return;
       }
       const st = rt.state;
-      if (st?.currentBattle != null) {
-        const battle = st.battles[String(st.currentBattle)];
-        const me = st.myUsername ? battle?.members[st.myUsername] : undefined;
+      const battle =
+        st?.currentBattle != null
+          ? st.battles[String(st.currentBattle)]
+          : undefined;
+      if (st?.currentBattle != null && battle) {
+        const me = st.myUsername ? battle.members[st.myUsername] : undefined;
         rt.rejoinBattle = {
           id: st.currentBattle,
           scriptPassword: me?.scriptPassword ?? null,
           key: joinKeyFor(serverKey, st.currentBattle),
+          battle: {
+            host: battle.host,
+            title: battle.title,
+            tachyonId: battle.tachyonId,
+          },
         };
       } else {
         rt.rejoinBattle = null;

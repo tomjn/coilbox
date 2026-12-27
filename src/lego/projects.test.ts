@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./bindings", () => ({
   legoDelete: vi.fn().mockResolvedValue(undefined),
-  legoList: vi
-    .fn()
-    .mockResolvedValue({ projects: [], compounds: [], unread: [] }),
+  legoList: vi.fn().mockResolvedValue({
+    projects: [],
+    compounds: [],
+    unread: [],
+    root: "/data/lego",
+  }),
   legoPictureSave: vi.fn(),
   legoSave: vi.fn().mockResolvedValue(undefined),
   legoThumbSave: vi.fn(),
@@ -91,6 +94,7 @@ describe("saves of one unit that overlap (#6715)", () => {
         projects: disk ? [{ id: "walker", json: disk }] : [],
         compounds: [],
         unread: [],
+        root: "/data/lego",
       };
       return new Promise((resolve) => reads.push(() => resolve(found)));
     });
@@ -103,6 +107,7 @@ describe("saves of one unit that overlap (#6715)", () => {
       projects: [],
       compounds: [],
       unread: [],
+      root: "/data/lego",
     });
   });
 
@@ -182,6 +187,7 @@ describe("a folder that cannot be read after a write (#7029)", () => {
       projects: [{ id: "walker", json: JSON.stringify(walker) }],
       compounds: [],
       unread: [],
+      root: "/data/lego",
     });
     await refreshProjects();
     vi.mocked(legoList).mockRejectedValue(new Error("could not read"));
@@ -191,6 +197,7 @@ describe("a folder that cannot be read after a write (#7029)", () => {
       projects: [],
       compounds: [],
       unread: [],
+      root: "/data/lego",
     });
   });
 
@@ -216,6 +223,7 @@ describe("a list with one folder that could not be read (#7029)", () => {
       projects: [],
       compounds: [],
       unread: [],
+      root: "/data/lego",
       ...found,
     });
   beforeEach(async () => {
@@ -250,7 +258,12 @@ describe("a list with one folder that could not be read (#7029)", () => {
       () =>
         new Promise((resolve) =>
           reads.push(() =>
-            resolve({ projects: [], compounds: [], unread: ["projects"] }),
+            resolve({
+              projects: [],
+              compounds: [],
+              unread: ["projects"],
+              root: "/data/lego",
+            }),
           ),
         ),
     );

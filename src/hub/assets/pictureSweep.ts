@@ -202,9 +202,9 @@ export interface GamePictures {
    *  from {@link written} because the hub counts them against their own hourly
    *  allowance. */
   logos?: number;
-  /** Why some factions got no logo, one sentence each: the game ships none for
-   *  them, or reading or sending them failed. Left off when every faction got
-   *  one or there was nothing to say. */
+  /** Why some factions got no logo or some map icons did not go: the game ships
+   *  none for a faction, or reading or sending them failed. Left off when there
+   *  was nothing to say. */
   logoNotes?: string[];
   /** Map icons the hub took (issue #5636). Left off when there were none, and
    *  kept apart from {@link written} because they are not unit pictures. */
@@ -678,6 +678,13 @@ async function sendLogos(
       { logos: tools.factionLogos, ask: tools.ask, upload: tools.upload },
     );
     const notes = [...pass.errors];
+    if (pass.notHeld.count > 0) {
+      const said = plural(pass.notHeld.count, {
+        one: "One faction logo was not sent.",
+        other: "# faction logos were not sent.",
+      });
+      notes.push([said, pass.notHeld.why].filter(Boolean).join(" "));
+    }
     let iconsWritten = 0;
     if (icons && iconFacts) {
       try {
@@ -686,6 +693,13 @@ async function sendLogos(
           upload: tools.upload,
         });
         iconsWritten = sent.written;
+        if (sent.notHeld.count > 0) {
+          const said = plural(sent.notHeld.count, {
+            one: "One map icon was not sent.",
+            other: "# map icons were not sent.",
+          });
+          notes.push([said, sent.notHeld.why].filter(Boolean).join(" "));
+        }
       } catch (e) {
         notes.push(t`Map icons were not sent. ${describeError(e)}`);
       }

@@ -1638,6 +1638,18 @@ msgstr "{0, plural, one {No se escribió nada. # cambio no se puede escribir en 
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, one {Un bot no tenía IA disponible en este juego y se omitió.} other {# bots no tenían IA disponible en este juego y se omitieron.}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, one {No se envió un logotipo de facción.} other {No se enviaron # logotipos de facción.}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, one {No se envió un icono de mapa.} other {No se enviaron # iconos de mapa.}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy
@@ -21612,6 +21624,7 @@ msgstr "No se pudo leer {picked}: {reason}"
 msgid "Could not read {ref}"
 msgstr "No se pudo leer {ref}"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/profile/refs.ts
 #, fuzzy
 msgid "Could not read {reference}"
@@ -21631,11 +21644,6 @@ msgstr "No se pudo leer {stateGameName}: {stateMessage}"
 #, fuzzy
 msgid "Could not read {unit}'s script from {gameName}: {reason}"
 msgstr "No se pudo leer el script de {unit} desde {gameName}: {reason}"
-
-#: src/lego/pages/ProjectsPage.tsx
-#, fuzzy
-msgid "Could not read {unreadFiles}"
-msgstr "No se pudo leer {unreadFiles}"
 
 #: src/content/modelFile.ts
 #, fuzzy
@@ -52545,6 +52553,7 @@ msgstr "Mostrar frames por segundo"
 msgid "Show free faces"
 msgstr "Mostrar caras libres"
 
+#: src/lego/pages/ProjectsPage.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/DecompilePage.tsx
