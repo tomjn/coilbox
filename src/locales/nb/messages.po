@@ -40847,6 +40847,11 @@ msgstr "Ikke lagret: {saveError}"
 
 #: src/components/SaveStatus.tsx
 #, fuzzy
+msgid "Not saved. Closing coilbox could lose the change."
+msgstr "Ikke lagret. Hvis du lukker coilbox, kan du miste endringen."
+
+#: src/components/SaveStatus.tsx
+#, fuzzy
 msgid "Not saved. Leaving this page loses the change."
 msgstr "Ikke lagret. Hvis du forlater denne siden, mister du endringen."
 

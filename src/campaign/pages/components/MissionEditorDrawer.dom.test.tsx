@@ -1144,7 +1144,7 @@ describe("a refused save", () => {
 
     await screen.findByText("disk full");
     expect(
-      screen.getByText("Not saved. Leaving this page loses the change."),
+      screen.getByText("Not saved. Closing coilbox could lose the change."),
     ).toBeTruthy();
     expect(screen.getByLabelText("Subtitle")).toHaveProperty(
       "value",

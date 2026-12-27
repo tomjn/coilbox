@@ -557,6 +557,7 @@ export default function CampaignEditPage() {
         <div className="flex flex-wrap items-center gap-3">
           <SaveStatus
             state={view.save}
+            kept
             onRetry={() => retryCampaign(campaign.id)}
           />
           {/* A campaign with no missions has no row to click in the play list

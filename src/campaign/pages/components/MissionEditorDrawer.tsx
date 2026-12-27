@@ -864,7 +864,7 @@ export function MissionEditorDrawer({
           <p className="text-xs text-muted-foreground">
             <Trans>Changes save as you make them.</Trans>
           </p>
-          <SaveStatus state={save} onRetry={() => void persist(mission)} />
+          <SaveStatus kept state={save} onRetry={() => void persist(mission)} />
         </div>
         {/* The mission row's own two lines, kept on screen whatever is shut
             below (issue #2261). Three of the four groups start collapsed, and

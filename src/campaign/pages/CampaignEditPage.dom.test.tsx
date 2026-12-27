@@ -723,7 +723,7 @@ describe("duplicating a campaign mission", () => {
 });
 
 const SAVED = /^Saved \d{1,2}:\d{2}/;
-const NOT_SAVED = "Not saved. Leaving this page loses the change.";
+const NOT_SAVED = "Not saved. Closing coilbox could lose the change.";
 const REFUSED = "the campaign folder is read-only";
 
 /** The title box, which edits as it is typed in and writes on blur. */

@@ -51,8 +51,11 @@ function savedTime(at: Date): string {
 export function SaveStatus({
   state,
   onRetry,
+  kept = false,
 }: {
   state: SaveState;
+  /** Whether the change outlives the page, as a campaign's does. */
+  kept?: boolean;
   /** Ask for the failed write again, with the document as it stands. */
   onRetry: () => void;
 }) {
@@ -66,7 +69,11 @@ export function SaveStatus({
       >
         <TriangleAlert className="size-3.5 shrink-0" />
         <span>
-          <Trans>Not saved. Leaving this page loses the change.</Trans>
+          {kept ? (
+            <Trans>Not saved. Closing coilbox could lose the change.</Trans>
+          ) : (
+            <Trans>Not saved. Leaving this page loses the change.</Trans>
+          )}
         </span>
         <Button type="button" size="sm" variant="outline" onClick={onRetry}>
           <Trans>Retry</Trans>
