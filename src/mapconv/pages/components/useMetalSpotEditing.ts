@@ -64,7 +64,6 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
     let drag: {
       pointer: number;
       index: number;
-      disc: THREE.Object3D;
       from: MapPoint;
       to: MapPoint;
       travelled: boolean;
@@ -94,13 +93,15 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
       return cast(event, handle, raycaster, w, h, groundAt);
     };
 
-    /** Move a disc's marker over `at`, keeping the height it was drawn at. */
+    /** Stand a spot's marker on the ground at `at`. It is looked up each time,
+     *  because a press that selects a spot has the layer draw new discs. */
     const putDisc = (index: number, at: MapPoint) => {
       const group = layer.discs()[index]?.parent;
       if (!group) return;
-      const { worldWidth: w, worldHeight: h } = latest.current;
+      const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
       const scene = worldToScene(at, w, h, handle.scale);
-      group.position.set(scene.x, group.position.y, scene.z);
+      const height = groundAt?.(at) ?? 0;
+      group.position.set(scene.x, height * handle.scale, scene.z);
       handle.render();
     };
 
@@ -120,7 +121,6 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
       drag = {
         pointer: event.pointerId,
         index,
-        disc: layer.discs()[index],
         from: { x: spot.x, z: spot.z },
         to: { x: spot.x, z: spot.z },
         travelled: false,
@@ -147,10 +147,7 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
       const at = groundUnder(event, pointerOnGroundOrEdge);
       if (!at) return;
       const { worldWidth: w, worldHeight: h } = latest.current;
-      const ground = latest.current.groundAt ?? (() => 0);
       const to = snapToCell(at, w, h);
-      const group = drag.disc.parent;
-      if (group) group.position.y = ground(to) * handle.scale;
       putDisc(drag.index, to);
       drag.to = to;
     };
@@ -194,10 +191,8 @@ export function useMetalSpotEditing(opts: MetalSpotEditing): void {
     const stop = () => {
       press = null;
       if (!drag) return;
-      const { pointer, index, disc, from } = drag;
+      const { pointer, index, from } = drag;
       drag = null;
-      const height = latest.current.groundAt?.(from) ?? 0;
-      disc.parent?.position.setY(height * handle.scale);
       handle.controls.enabled = true;
       if (dom.hasPointerCapture?.(pointer)) dom.releasePointerCapture(pointer);
       dom.style.cursor = "crosshair";

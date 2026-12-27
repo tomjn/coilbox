@@ -413,4 +413,20 @@ describe("a drag of a drawn spot", () => {
     );
   });
 
+  it("keeps the marker on the ground when the press is what selects it", () => {
+    // Rises to the east, so the height changes along the drag.
+    const hill = (at: MapPoint) => at.x / 4;
+    const { dom, layer, draw } = drawn(null, hill);
+    dom.dispatchEvent(pointer("pointerdown", onSpot(), onSpot()));
+    // The page draws the layer again for the new selection, after the press.
+    draw(0);
+    dom.dispatchEvent(pointer("pointermove", onSpot() + 30, onSpot()));
+    const marker = layer.discs()[0].parent;
+    if (!marker) throw new Error("no marker");
+    const x = marker.position.x / SCALE + WORLD / 2;
+    expect(x).toBeGreaterThan(256);
+    expect(marker.position.y).toBeCloseTo(
+      hill({ x: Math.round(x), z: 256 }) * SCALE,
+    );
+  });
 });
