@@ -1638,6 +1638,18 @@ msgstr "{0, plural, one {Inget skrevs. # ändring kan inte skrivas till spelets 
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, one {En bot hade ingen AI tillgänglig i det här spelet och hoppades över.} other {# bottar hade ingen AI tillgänglig i det här spelet och hoppades över.}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, one {En fraktionslogotyp skickades inte.} other {# fraktionslogotyper skickades inte.}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, one {En kartikon skickades inte.} other {# kartikoner skickades inte.}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy

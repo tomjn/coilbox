@@ -1638,6 +1638,18 @@ msgstr "{0, plural, other {未写入任何内容。# 处更改无法写入游戏
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, other {# 个机器人在此游戏中没有可用的 AI，已跳过。}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, other {# 个阵营徽标未发送。}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, other {# 个地图图标未发送。}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy

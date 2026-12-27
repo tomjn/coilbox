@@ -1638,6 +1638,18 @@ msgstr "{0, plural, one {Er is niets geschreven. # wijziging kan niet in de best
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, one {Eén bot had geen AI beschikbaar in dit spel en is overgeslagen.} other {# bots hadden geen AI beschikbaar in dit spel en zijn overgeslagen.}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, one {Eén factielogo is niet verstuurd.} other {# factielogo’s zijn niet verstuurd.}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, one {Eén kaarticoon is niet verstuurd.} other {# kaarticonen zijn niet verstuurd.}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy

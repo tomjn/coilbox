@@ -1638,6 +1638,18 @@ msgstr "{0, plural, one {Нічого не записано. # зміну не �
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, one {Для # бота в цій грі немає ШІ, тому його пропущено.} few {Для # ботів у цій грі немає ШІ, тому їх пропущено.} many {Для # ботів у цій грі немає ШІ, тому їх пропущено.} other {Для # бота в цій грі немає ШІ, тому їх пропущено.}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, one {# логотип фракції не надіслано.} few {# логотипи фракцій не надіслано.} many {# логотипів фракцій не надіслано.} other {# логотипа фракцій не надіслано.}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, one {# іконку мапи не надіслано.} few {# іконки мап не надіслано.} many {# іконок мап не надіслано.} other {# іконки мапи не надіслано.}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy

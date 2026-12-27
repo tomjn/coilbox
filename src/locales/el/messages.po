@@ -1638,6 +1638,18 @@ msgstr "{0, plural, one {Δεν γράφτηκε τίποτα. # αλλαγή δ
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, one {Ένα bot δεν είχε διαθέσιμο AI σε αυτό το παιχνίδι και παραλείφθηκε.} other {# bots δεν είχαν διαθέσιμο AI σε αυτό το παιχνίδι και παραλείφθηκαν.}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, one {Ένα λογότυπο φατρίας δεν στάλθηκε.} other {# λογότυπα φατριών δεν στάλθηκαν.}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, one {Ένα εικονίδιο χάρτη δεν στάλθηκε.} other {# εικονίδια χάρτη δεν στάλθηκαν.}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy

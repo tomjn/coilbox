@@ -1638,6 +1638,18 @@ msgstr "{0, plural, one {Rien n’a été écrit. # modification ne peut pas êt
 msgid "{0, plural, one {One bot had no AI available in this game and was skipped.} other {# bots had no AI available in this game and were skipped.}}"
 msgstr "{0, plural, one {Un bot n’avait aucune IA disponible dans ce jeu et a été ignoré.} other {# bots n’avaient aucune IA disponible dans ce jeu et ont été ignorés.}}"
 
+#. placeholder {0}: pass.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One faction logo was not sent.} other {# faction logos were not sent.}}"
+msgstr "{0, plural, one {# logo de faction n’a pas été envoyé.} other {# logos de faction n’ont pas été envoyés.}}"
+
+#. placeholder {0}: sent.notHeld.count
+#: src/hub/assets/pictureSweep.ts
+#, fuzzy
+msgid "{0, plural, one {One map icon was not sent.} other {# map icons were not sent.}}"
+msgstr "{0, plural, one {# icône de carte n’a pas été envoyée.} other {# icônes de cartes n’ont pas été envoyées.}}"
+
 #. placeholder {0}: cleared.removed
 #: src/content/pages/components/ReplayTracksStorage.tsx
 #, fuzzy

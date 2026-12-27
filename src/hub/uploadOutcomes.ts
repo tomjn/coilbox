@@ -131,6 +131,25 @@ export function whyNotHeld(run: {
   );
 }
 
+/** How many pictures of a run the hub does not hold, and why when somebody
+ *  said. */
+export interface NotHeld {
+  count: number;
+  why: string | null;
+}
+
+/** `sent` is how many pictures the run was given, because a run that never
+ *  started has no outcomes to count. */
+export function notHeld(
+  sent: number,
+  run: { outcomes: AssetOutcome[]; error: string | null },
+): NotHeld {
+  return {
+    count: sent - run.outcomes.filter(hubHolds).length,
+    why: whyNotHeld(run),
+  };
+}
+
 /** What was true of the whole run, as against what was true of one picture in
  *  it. Both fields are things only the run knows. */
 export interface UploadRun {
