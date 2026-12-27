@@ -135,6 +135,7 @@ import {
   placeConnectorHint,
   showSeat,
   showTargetAnchors,
+  vertexSnapHint,
 } from "./anchorsAndSnapping";
 import { disposeBaked } from "./bakedPlayback";
 import { disposeBalance } from "./balanceLayer";
@@ -834,6 +835,8 @@ export function ModelViewport({
   const [snapped, setSnapped] = useState(false);
   /** The name of the anchor a drag seated against, when it had one. */
   const [snappedTo, setSnappedTo] = useState<string | null>(null);
+  /** The piece whose vertex a drag or the measure tool is on. */
+  const [vertexOf, setVertexOf] = useState<string | null>(null);
   /** The part unit a move is stepping in, while one is. */
   const [steppedBy, setSteppedBy] = useState<string | null>(null);
   const [slidBy, setSlidBy] = useState<string | null>(null);
@@ -1568,6 +1571,7 @@ export function ModelViewport({
         render,
         framed: false,
         snapping: true,
+        vertexSnap: false,
         onSnapChange: () => {},
         projectRef,
         packRef,
@@ -1638,8 +1642,11 @@ export function ModelViewport({
         const dragged = gizmo.object;
         if (dragged === state.collision) commitCollision(state);
         else if (dragged === state.aimMark) commitAim(state);
-        else if (dragged === state.pivotMark) commitPivot(state);
-        else if (dragged === groupPivot) commitGroup(state);
+        else if (dragged === state.pivotMark) {
+          // `commitPivot` does not say the drag is over.
+          state.onSnapChange(false);
+          commitPivot(state);
+        } else if (dragged === groupPivot) commitGroup(state);
         else if (dragged && dragged === handleBox(state))
           commitPieceCollision(state);
         else commitGizmo(state);
@@ -2084,6 +2091,7 @@ export function ModelViewport({
     selectedIdsRef,
     setSnapped,
     setSnappedTo,
+    setVertexOf,
     setSteppedBy,
     setSlidBy,
     setMode,
@@ -2185,6 +2193,7 @@ export function ModelViewport({
 
   // What the line at the foot of the view says about the gesture in progress.
   function hintText(): string {
+    if (vertexOf !== null) return vertexSnapHint(vertexOf);
     if (measure.active) {
       const stopKey = shortcutLabel("measure-stop");
       return t`Click two points to measure, or drag an end to move it. ${stopKey} to leave`;

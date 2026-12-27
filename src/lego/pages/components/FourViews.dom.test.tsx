@@ -43,6 +43,7 @@ function Shortcuts({
     selectedIdsRef,
     setSnapped: vi.fn(),
     setSnappedTo: vi.fn(),
+    setVertexOf: vi.fn(),
     setSteppedBy: vi.fn(),
     setSlidBy: vi.fn(),
     setMode,

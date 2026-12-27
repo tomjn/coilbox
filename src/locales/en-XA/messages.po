@@ -24586,6 +24586,10 @@ msgid "Hold time"
 msgstr ""
 
 #: src/lego/shortcuts.ts
+msgid "Hold while dragging or measuring to snap to vertices"
+msgstr ""
+
+#: src/lego/shortcuts.ts
 msgid "Hold while dragging to place freely, with no step or snap. A joined part is detached"
 msgstr ""
 
@@ -43758,6 +43762,10 @@ msgstr ""
 
 #: src/lego/resizePackBlock.ts
 msgid "Snapped to {elmos} elmos, {units} units"
+msgstr ""
+
+#: src/lego/pages/components/anchorsAndSnapping.ts
+msgid "Snapped to a vertex of {piece}. Hold Alt to place freely"
 msgstr ""
 
 #: src/lego/pages/components/ModelViewport.tsx
