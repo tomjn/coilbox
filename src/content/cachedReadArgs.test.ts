@@ -90,6 +90,20 @@ describe("a cached read carries what the scan knows", () => {
     ]);
   });
 
+  // An edit in a loose folder changes the games on top of it (issue #7218).
+  it("sends the loose folders a game depends on", async () => {
+    const found = scan();
+    found.games[0].dependencyFolders = ["/games/Base.sdd"];
+    rememberScanHints("/data", "/engine", found);
+    const gameArchive = "SplinterFaction_0.1.86.sdz";
+    await unitsyncGameInfo({ ...target, gameArchive });
+    await unitsyncUnitDataset({ ...target, gameArchive });
+    expect(sent.map((s) => s.args.dependencyFolders)).toEqual([
+      ["/games/Base.sdd"],
+      ["/games/Base.sdd"],
+    ]);
+  });
+
   it("sends a game's archive path with its unit dataset read", async () => {
     await unitsyncUnitDataset({
       ...target,

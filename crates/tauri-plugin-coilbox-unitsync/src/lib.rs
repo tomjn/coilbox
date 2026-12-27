@@ -1173,12 +1173,14 @@ async fn unitsync_game_info<R: Runtime>(
     data_dir: String,
     game_archive: String,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     if let Some(hit) = answered(
         "game info",
         info_cache_dir(&app)
             .zip(archive_path.as_deref())
-            .and_then(|(dir, path)| cached::game_info(&dir, Path::new(path))),
+            .and_then(|(dir, path)| cached::game_info(&dir, Path::new(path), &folders)),
     ) {
         return hit;
     }
@@ -1330,14 +1332,16 @@ async fn unitsync_unit_dataset<R: Runtime>(
     data_dir: String,
     game_archive: String,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
     match_setup: Option<MatchSetup>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     if let Some(hit) = answered(
         "unit dataset",
         info_cache_dir(&app).zip(archive_path.as_deref()).and_then(
             |(dir, path)| match &match_setup {
-                Some(setup) => cached::match_unit_list(&dir, Path::new(path), setup),
-                None => cached::unit_dataset(&dir, Path::new(path)),
+                Some(setup) => cached::match_unit_list(&dir, Path::new(path), &folders, setup),
+                None => cached::unit_dataset(&dir, Path::new(path), &folders),
             },
         ),
     ) {

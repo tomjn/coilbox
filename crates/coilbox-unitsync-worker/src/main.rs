@@ -2427,6 +2427,7 @@ fn collect_games(us: &Unitsync, maps: &[MapItem]) -> Vec<GameItem> {
     // One pass reads every game, a second works out each game's missing
     // dependencies once the whole installed set is known.
     let mut read = Vec::with_capacity(count.max(0) as usize);
+    let folders = infocache::loose_folders(us);
     for i in 0..count {
         let primary_name = us.mod_archive(i).unwrap_or_default();
         let info = us.mod_info(i);
@@ -2445,11 +2446,12 @@ fn collect_games(us: &Unitsync, maps: &[MapItem]) -> Vec<GameItem> {
             .into_iter()
             .filter(|a| a != &primary_name && a != &name)
             .collect();
+        let loose = infocache::dependency_folders(&folders, &primary_name, &reported);
 
         // Drain after the accessors above, so any queued diagnostics attach to
         // this game.
         let warnings = drain_attributed(us);
-        read.push((name, primary_archive, reported, info, warnings));
+        read.push((name, primary_archive, reported, loose, info, warnings));
     }
 
     let installed: HashSet<String> = read
@@ -2460,9 +2462,10 @@ fn collect_games(us: &Unitsync, maps: &[MapItem]) -> Vec<GameItem> {
 
     read.into_iter()
         .map(
-            |(name, primary_archive, reported, info, warnings)| GameItem {
+            |(name, primary_archive, reported, dependency_folders, info, warnings)| GameItem {
                 missing_dependencies: missing_dependencies(&reported, &installed),
                 dependency_archives: reported.into_iter().map(|a| archive(us, a)).collect(),
+                dependency_folders,
                 name,
                 primary_archive,
                 info,
@@ -2568,6 +2571,7 @@ mod tests {
                 size: None,
             },
             dependency_archives: Vec::new(),
+            dependency_folders: Vec::new(),
             missing_dependencies: names(&["zero-k v1.7.6.4"]),
             info: Default::default(),
             warnings: Vec::new(),

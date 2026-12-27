@@ -238,6 +238,17 @@ pub fn folder_archives() -> Vec<String> {
     with(|s| s.folders.clone()).unwrap_or_default()
 }
 
+/// [`folder_archives`], looked up now by a worker that runs once, which keeps no
+/// session to read them from.
+pub fn found_folders(us: &Unitsync) -> Vec<String> {
+    if serving() {
+        return folder_archives();
+    }
+    us.data_dirs()
+        .map(|dirs| walk(&dirs, &scanned_roots(us)).folders)
+        .unwrap_or_default()
+}
+
 /// How long each mount a request ran took, in milliseconds.
 pub fn take_mounts() -> Vec<u64> {
     with(|s| std::mem::take(&mut s.mounts)).unwrap_or_default()
