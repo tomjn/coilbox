@@ -1509,6 +1509,7 @@ export function GalaxyView({
             mapWind(galaxy.id),
             uTime,
             globe.radius,
+            map.extension,
           )
         : undefined;
     const weather =
