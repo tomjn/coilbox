@@ -1645,6 +1645,10 @@ msgstr "{absentCount, plural, one {# a unit this game has not got} other {# unit
 msgid "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 msgstr "{absentCount, plural, one {Building {absentList} is marked in violet.} other {Buildings {absentList} are marked in violet.}}"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{across} × {along} squares"
+msgstr "{across} × {along} squares"
+
 #: src/home/zones/Continue.tsx
 msgid "{action}: {runTitle}"
 msgstr "{action}: {runTitle}"
@@ -7425,6 +7429,10 @@ msgstr "{who}: removed by the game's own script at {when}"
 #: src/workshop/customParamConsumers.ts
 msgid "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
 msgstr "{wholeTableFiles, plural, one {# file reads the whole customParams table, so a gadget may still use it without naming it.} other {# files read the whole customParams table, so a gadget may still use it without naming it.}}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "{width} × {height} × {length} elmos"
+msgstr "{width} × {height} × {length} elmos"
 
 #: src/mapconv/pages/components/TaImport.tsx
 msgid "{width} by {height}"
@@ -14235,6 +14243,10 @@ msgstr "Category: {names}."
 #: src/lego/scriptMarks.ts
 msgid "CEG {index}"
 msgstr "CEG {index}"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Centimetres"
+msgstr "Centimetres"
 
 #: src/conquest/pages/components/StartPositionSelect.tsx
 msgid "Centre"
@@ -22516,6 +22528,7 @@ msgstr "Food"
 #: src/content/pages/GameUnitPage.tsx
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/GamePanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/problems.ts
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "Footprint"
@@ -25588,6 +25601,10 @@ msgstr "In-game colours"
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 msgid "In-game time"
 msgstr "In-game time"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Inches"
+msgstr "Inches"
 
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Include features"
@@ -29361,6 +29378,10 @@ msgstr "Metal upkeep (old name)"
 msgid "Metal used"
 msgstr "Metal used"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Metres"
+msgstr "Metres"
+
 #: src/content/pages/components/ReplayMetricLane.tsx
 msgid "Metric in the timeline: {name}"
 msgstr "Metric in the timeline: {name}"
@@ -29384,6 +29405,10 @@ msgstr "Milestones"
 #: src/content/matchStats.ts
 msgid "Military"
 msgstr "Military"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Millimetres"
+msgstr "Millimetres"
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 msgid "Min height"
@@ -40787,6 +40812,10 @@ msgstr "Saving"
 msgid "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 msgstr "Saving a file somewhere else is fine, because no game reads it. Close the game to write into a game's own file."
 
+#: src/lego/pages/components/ImportDrawer.tsx
+msgid "Saving the model."
+msgstr "Saving the model."
+
 #: src/campaign/pages/components/LaunchingPanel.tsx
 msgid "Saving the result"
 msgstr "Saving the result"
@@ -40818,6 +40847,7 @@ msgid "Say which side it is, so {def} is remembered"
 msgstr "Say which side it is, so {def} is remembered"
 
 #: src/conquest/mapEditor/ModelPanel.tsx
+#: src/lego/pages/components/ImportOptions.tsx
 #: src/lego/pages/components/ModelViewport.tsx
 #: src/lego/pages/components/TransformFields.tsx
 msgid "Scale"
@@ -43249,6 +43279,10 @@ msgstr "Sinks and tilts the body into the wreck the unit leaves when it dies. Ex
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Sit on the ground"
 msgstr "Sit on the ground"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Sit on the ground and centre"
+msgstr "Sit on the ground and centre"
 
 #: src/lego/pages/components/ModelViewport.tsx
 msgid "Sit on the ground: the unit is already on it"
@@ -52895,6 +52929,10 @@ msgstr "Unwatched"
 msgid "Up"
 msgstr "Up"
 
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Up in the file"
+msgstr "Up in the file"
+
 #: src/content/stats.ts
 msgid "Up to 30 minutes"
 msgstr "Up to 30 minutes"
@@ -54900,6 +54938,10 @@ msgstr "Width of the slope"
 #: src/mapconv/pages/components/TileCutDrawer.tsx
 msgid "Width to level"
 msgstr "Width to level"
+
+#: src/lego/pages/components/ImportOptions.tsx
+msgid "Width, height, length"
+msgstr "Width, height, length"
 
 #: src/content/unitFieldNotes.ts
 msgid "Will not chase"

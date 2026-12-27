@@ -13,7 +13,8 @@
  * picker was a click in front of the picker and nothing else.
  *
  * What a read turns into, and how it is reported, is `ImportResult.tsx` and is
- * the same for both.
+ * the same for both. Only here is a model offered a different scale or up
+ * direction ({@link ImportOptions}): one out of a game is already right.
  */
 
 import { i18n } from "@lingui/core";
@@ -23,11 +24,21 @@ import { Button } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { describeError } from "@/i18n/uiError";
 
 import { BUILDER_MODEL_EXTS } from "../../archiveOpen";
+import {
+  AS_READ,
+  changesNothing,
+  correctImport,
+  type ImportTransform,
+  importDefaults,
+  transformedSize,
+} from "../../importTransform";
 import type { LegoProject } from "../../model";
+import { loadRawGeometry, type RawGeometry } from "../../rawGeometry";
+import { ImportOptions } from "./ImportOptions";
 import {
   ImportResult,
   type ImportStage,
@@ -47,11 +58,23 @@ export function ImportDrawer({ open: isOpen, onOpenChange, onOpened }: Props) {
   const { t } = useLingui();
   const [stage, setStage] = useState<ImportStage>({ state: "idle" });
 
+  const [transform, setTransform] = useState<ImportTransform>(AS_READ);
+  /** The meshes of an imported model, for saying how big it is. */
+  const [meshes, setMeshes] = useState<RawGeometry | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  /** Counts openings, so a write that outlives its drawer opens nothing. */
+  const opening = useRef(0);
+
   // Opening is the ask, so the picker goes up straight away. Closing forgets
   // the last read, so opening again starts from nothing rather than showing
   // the file before it.
   useEffect(() => {
+    opening.current += 1;
     setStage({ state: "idle" });
+    setMeshes(null);
+    setSaving(false);
+    setProblem(null);
     if (!isOpen) return;
 
     let live = true;
@@ -80,7 +103,9 @@ export function ImportDrawer({ open: isOpen, onOpenChange, onOpened }: Props) {
       setStage({ state: "reading" });
       try {
         const read = await readModel({ path: picked, own: true });
-        if (live) setStage(read);
+        if (!live) return;
+        setTransform(importDefaults(picked));
+        setStage(read);
       } catch (error) {
         if (!live) return;
         setStage({
@@ -94,9 +119,44 @@ export function ImportDrawer({ open: isOpen, onOpenChange, onOpened }: Props) {
     };
   }, [isOpen, onOpenChange]);
 
-  function accept() {
+  const imported = stage.state === "imported" ? stage.imported.project : null;
+  const importedId = imported?.id;
+
+  useEffect(() => {
+    if (!importedId) return;
+    let live = true;
+    loadRawGeometry(importedId).then(
+      (raw) => {
+        if (live) setMeshes(raw);
+      },
+      (error: unknown) => {
+        if (live) setProblem(describeError(error));
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [importedId]);
+
+  async function accept() {
     const project = stageProject(stage);
-    if (project) onOpened(project);
+    if (!project) return;
+    // Recovered units are coilbox's own, so nothing about them is corrected.
+    if (stage.state !== "imported" || changesNothing(transform)) {
+      onOpened(project);
+      return;
+    }
+    const mine = opening.current;
+    setSaving(true);
+    setProblem(null);
+    try {
+      const corrected = await correctImport(project, transform);
+      if (opening.current === mine) onOpened(corrected);
+    } catch (error) {
+      if (opening.current !== mine) return;
+      setProblem(describeError(error));
+      setSaving(false);
+    }
   }
 
   return (
@@ -129,8 +189,23 @@ export function ImportDrawer({ open: isOpen, onOpenChange, onOpened }: Props) {
                     : current,
                 )
               }
-              onAccept={accept}
-            />
+              onAccept={() => void accept()}
+              pending={saving ? t`Saving the model.` : null}
+            >
+              {imported ? (
+                <ImportOptions
+                  key={imported.id}
+                  value={transform}
+                  onChange={setTransform}
+                  size={
+                    meshes ? transformedSize(imported, meshes, transform) : null
+                  }
+                />
+              ) : null}
+              {problem ? (
+                <p className="text-xs text-destructive">{problem}</p>
+              ) : null}
+            </ImportResult>
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

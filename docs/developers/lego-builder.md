@@ -790,6 +790,18 @@ The numbers are the ones the next export would write. A field changed by hand in
 
 The unit's file in the game, `units/<unit>.lua`, is the only place a built unit's stats are kept. The builder writes the fields the build decides: the worth table's totals, movement, the builder keys, the weapon slots and the rest listed under [What export writes](#what-export-writes). Unit tweaks can change any field, including those. Once a change from Unit tweaks is written into the file, export treats that field as set by hand and stops updating it.
 
+## Opening a model file
+
+A model picked off disk can be corrected before it opens, because modelling tools do not agree on how long a unit is or which way is up. The drawer offers:
+
+- **Scale.** The number of elmos in one of the file's units, with shortcuts for metres (8), centimetres (0.08), millimetres (0.008) and inches (0.2032). A metre is 8 elmos, the engine's own figure.
+- **Up in the file.** Y or Z. Z turns the model a quarter turn about x.
+- **Sit on the ground and centre.** Puts the lowest point on the ground and the middle of the model on the origin, by moving the root piece.
+
+The drawer shows the model's size in elmos and its footprint in squares of 16 elmos. The defaults open the file as it was read.
+
+The correction is worked into the vertices and piece positions, so every piece opens with a scale of 1 and no rotation. The model's radius, height and middle point follow it. An `.s3o` coilbox exported, and a model opened out of a game, have no options.
+
 ## Opening a unit from a game
 
 A model opened out of an installed game arrives as geometry with a modeller's names on it. Nothing in a model says which piece is the turret, so coilbox goes and asks the unit's own script, which is the thing that turns the turret.
