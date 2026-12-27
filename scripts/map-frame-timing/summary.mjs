@@ -36,6 +36,8 @@ const cell = (rs, map, pose) => {
   return {
     ms: Math.min(...mine.map((r) => r.frames[pose].best)),
     without: Math.min(...mine.map((r) => r.frames[pose].hiddenBest ?? 0)),
+    // Absent where no effect is drawn, and from older runs.
+    only: Math.min(...mine.map((r) => r.frames[pose].onlyEffectsMs ?? NaN)),
     runs: mine.length,
     lo: Math.min(...loads),
     hi: Math.max(...loads),
@@ -54,7 +56,10 @@ const townCell = (rs, map, pose) => {
 if (effectRuns) {
   console.log(
     names
-      .map((n) => `${n}: view | without effects ms | with ms | effects ms`)
+      .map(
+        (n) =>
+          `${n}: view | without effects ms | with ms | effects ms | only effects moving ms`,
+      )
       .join(" | "),
   );
   for (const map of maps) {
@@ -63,8 +68,8 @@ if (effectRuns) {
       if (!cells.some(Boolean)) continue;
       const line = cells.map((c) =>
         c
-          ? `${c.without.toFixed(2)} | ${c.ms.toFixed(2)} | ${(c.ms - c.without).toFixed(2)}`
-          : "- | - | -",
+          ? `${c.without.toFixed(2)} | ${c.ms.toFixed(2)} | ${(c.ms - c.without).toFixed(2)} | ${Number.isNaN(c.only) ? "-" : c.only.toFixed(2)}`
+          : "- | - | - | -",
       );
       console.log(`${map} ${pose} | ${line.join(" | ")}`);
     }

@@ -107,6 +107,19 @@ function withKeys(
   return next;
 }
 
+/** The document with `keys` taken off the list of removed keys, or itself. */
+export function withoutRemovedOverlays(
+  doc: MapDoc,
+  keys: ReadonlySet<string>,
+): MapDoc {
+  const old = doc.removedOverlays ?? [];
+  const removed = old.filter((key) => !keys.has(key));
+  if (removed.length === old.length) return doc;
+  const next: MapDoc = { ...doc, removedOverlays: removed };
+  if (removed.length === 0) delete next.removedOverlays;
+  return next;
+}
+
 const overlaysOf = (doc: MapDoc) => doc.overlays ?? [];
 
 export function addOverlay(doc: MapDoc, overlay: PointOverlay): MapDoc {
@@ -128,6 +141,28 @@ export function renameOverlay(doc: MapDoc, index: number, key: string): MapDoc {
     overlays.map((one, i) => (i === index ? { ...one, key } : one)),
     old.key,
     key,
+  );
+}
+
+/** Put `overlay`, as read from a file, in place of the one at `index`, which
+ *  keeps its colour. Its old key is listed as a rename's is. */
+export function takeOverlay(
+  doc: MapDoc,
+  index: number,
+  overlay: PointOverlay,
+): MapDoc {
+  const overlays = overlaysOf(doc);
+  const old = overlays[index];
+  if (!old) return doc;
+  const others = overlays.filter((_, i) => i !== index).map((one) => one.key);
+  if (keyProblem(overlay.key, others)) return doc;
+  return withKeys(
+    doc,
+    overlays.map((one, i) =>
+      i === index ? { ...overlay, color: old.color } : one,
+    ),
+    old.key,
+    overlay.key,
   );
 }
 

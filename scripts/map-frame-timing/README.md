@@ -98,7 +98,45 @@ Measured on 27 December 2026 for #5955, on a MacBook Pro with an M1 Pro. Each ce
 
 The effects are cheap. The most they add is 1.27 ms. Read a difference under 0.25 ms as noise, because one round of a pose with nothing to hide came out 0.25 ms apart.
 
-What costs is that every frame an effect asks for draws the whole map again. Temperate, Ice, Cities and Acid take more than the 16.7 ms budget at the far and tilted poses with or without effects. So while only effects move, `EFFECT_FRAME_REFRESHES` in `src/conquest/galaxy3d/frameDemand.ts` draws one frame for every three refreshes, which is 20 a second on a 60 Hz display. At the tilted pose on Temperate that is 32 ms of drawing in every 50 ms. Ice takes about 50 ms there, so it keeps the graphics card busy even at a third.
+What costs is that every frame an effect asks for draws the whole map again. Temperate, Ice, Cities and Acid take more than the 16.7 ms budget at the far and tilted poses with or without effects. So while only effects move, `EFFECT_FRAME_REFRESHES` in `src/conquest/galaxy3d/frameDemand.ts` draws one frame for every three refreshes, which is 20 a second on a 60 Hz display. At the tilted pose on Temperate that was 32 ms of drawing in every 50 ms until #5961, below.
+
+## A frame in which only effects move
+
+While only effects move, the view draws them over a saved picture of the rest of the map (`src/conquest/galaxy3d/stillMap.ts`). `--effects` times that frame too, in turn with the other two. It also times the frame that takes the picture, which is the first one after anything else has changed.
+
+Measured on 27 December 2026 for #5961, on a MacBook Pro with an M1 Pro. Each cell is the best of three rounds. The 1 minute load average was 1.5 to 5.9 as each page load started. Before is the whole map with its effects, which is what such a frame drew until then.
+
+| Map | Pose | Before, ms | After, ms | Frame that takes the picture, ms |
+| --- | --- | --- | --- | --- |
+| Temperate | far | 25.55 | 1.36 | 38.30 |
+| Temperate | close | 6.63 | 1.28 | 18.90 |
+| Temperate | tilted | 31.52 | 1.22 | 40.80 |
+| Desert | far | no effects drawn | | |
+| Desert | close | 6.35 | 1.29 | 9.60 |
+| Desert | tilted | 10.81 | 1.28 | 14.50 |
+| Ice | far | no effects drawn | | |
+| Ice | close | 4.04 | 0.65 | 8.50 |
+| Ice | tilted | 49.48 | 0.74 | 33.20 |
+| Red planet | far | no effects drawn | | |
+| Red planet | close | 4.34 | 0.72 | 7.60 |
+| Red planet | tilted | 8.13 | 0.74 | 11.80 |
+| Cities, Temperate | far | 27.45 | 1.36 | 40.10 |
+| Cities, Temperate | close | 4.83 | 1.29 | 15.40 |
+| Cities, Temperate | tilted | 32.83 | 1.24 | 41.60 |
+| Volcanic | far | no effects drawn | | |
+| Volcanic | close | 5.55 | 0.58 | 9.20 |
+| Volcanic | tilted | 17.49 | 0.60 | 17.00 |
+| Acid | far | 22.15 | 1.27 | 21.30 |
+| Acid | close | 6.28 | 1.53 | 10.20 |
+| Acid | tilted | 25.99 | 0.62 | 21.50 |
+| Moon, 5 test emitters | far | 8.81 | 0.54 | 12.40 |
+| Moon, 5 test emitters | close | 4.22 | 0.59 | 7.80 |
+| Moon, 5 test emitters | tilted | 10.04 | 0.56 | 12.80 |
+| Moon, 5 burning and 5 smouldering | far | 8.96 | 0.69 | 12.50 |
+| Moon, 5 burning and 5 smouldering | close | 4.34 | 0.67 | 7.80 |
+| Moon, 5 burning and 5 smouldering | tilted | 10.19 | 0.68 | 12.90 |
+
+The picture takes longest on a Temperate map, which needs two: one of everything, and one with the borders and badges in black, because the cloud shadows go between them and the ground.
 
 ## The towns' share
 

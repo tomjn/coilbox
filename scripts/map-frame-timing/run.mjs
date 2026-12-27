@@ -110,7 +110,7 @@ for (const name of maps) {
       `${name} run ${run}: ${Object.entries(result.frames)
         .map(
           ([p, f]) =>
-            `${p} ${f.best}${towns ? ` (towns ${f.townMs})` : ""}${effects ? ` (effects ${f.effectMs})` : ""}`,
+            `${p} ${f.best}${towns ? ` (towns ${f.townMs})` : ""}${effects ? ` (effects ${f.effectMs}, only effects moving ${f.onlyEffectsMs ?? "-"})` : ""}`,
         )
         .join(
           ", ",

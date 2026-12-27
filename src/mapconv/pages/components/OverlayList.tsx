@@ -1,7 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Plus } from "lucide-react";
+import type { PointOverlay } from "../../mapDoc";
 import { addOverlay, newOverlayColour } from "../../overlayEdits";
+import { overlayFromFile } from "../../overlayFiles";
 import type { MapToolPanelProps } from "./mapTools";
 import { OverlayKeyField } from "./OverlayKeyField";
 import { usePointTool } from "./pointToolContext";
@@ -10,9 +12,14 @@ import { ListRow } from "./ToolButtons";
 /** The map's overlays, and the way to make one. */
 export function OverlayList({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
-  const { overlay, selectOverlay, adding, setAdding, carryOver } =
+  const { overlay, selectOverlay, adding, setAdding, carryOver, noteFile } =
     usePointTool();
   const overlays = doc.overlays ?? [];
+  const add = (overlay: PointOverlay) => {
+    change(addOverlay(doc, overlay));
+    carryOver(undefined, overlay.key);
+    selectOverlay(overlays.length);
+  };
   return (
     <div className="space-y-1.5">
       {overlays.length > 0 && (
@@ -39,17 +46,19 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
         <OverlayKeyField
           others={overlays.map((one) => one.key)}
           removed={doc.removedOverlays ?? []}
-          onTake={(key) => {
-            change(
-              addOverlay(doc, {
-                key,
-                color: newOverlayColour(overlays),
-                kinds: [],
-                points: [],
-              }),
-            );
-            carryOver(undefined, key);
-            selectOverlay(overlays.length);
+          onTake={(key, replaced) => {
+            if (replaced?.own) noteFile(key, "replaced");
+            add({
+              key,
+              color: newOverlayColour(overlays),
+              kinds: [],
+              points: [],
+            });
+          }}
+          onUse={(key, file) => {
+            if (!file.overlay) return;
+            noteFile(key, "taken");
+            add(overlayFromFile(key, file.overlay, newOverlayColour(overlays)));
           }}
         />
       ) : (

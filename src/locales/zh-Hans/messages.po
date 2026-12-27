@@ -1147,6 +1147,11 @@ msgstr "{0, plural, other {# 个放置命令指定了会移动的单位}}"
 msgid "{0, plural, one {# player} other {# players}}"
 msgstr "{0, plural, other {# 名玩家}}"
 
+#. placeholder {0}: off.length
+#: src/mapconv/problems.ts
+msgid "{0, plural, one {# point of the point overlay {label} is outside the map.} other {# points of the point overlay {label} are outside the map.}}"
+msgstr ""
+
 #. placeholder {0}: built.preludeFixes.length
 #: src/content/pages/components/CompatMode.tsx
 #, fuzzy
@@ -3448,7 +3453,7 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "来自 {who} 的 {file} 与其校验和不匹配"
 
 #: src/mapconv/pages/components/OverlayFields.tsx
-msgid "{file} in this map was not written by coilbox, so this overlay is not written."
+msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
 msgstr ""
 
 #: src/content/caches.ts
@@ -4501,6 +4506,10 @@ msgstr "{label}（{key}）"
 #, fuzzy
 msgid "{label} (locked)"
 msgstr "{label}（已锁定）"
+
+#: src/mapconv/problems.ts
+msgid "{label} (number {number} in the list)"
+msgstr ""
 
 #: src/lego/pages/components/TransformFields.tsx
 #, fuzzy
@@ -13901,7 +13910,7 @@ msgstr "另一个链接仍未处理。请答复或关闭它，然后重新打开
 msgid "Another option has this key."
 msgstr "另一个选项已使用此键。"
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Another overlay has this key."
 msgstr ""
 
@@ -14015,6 +14024,10 @@ msgstr "任意玩家人数"
 #, fuzzy
 msgid "any of these hold"
 msgstr "以下条件任一满足"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Any other fields and any Lua in the file will be lost."
+msgstr ""
 
 #: src/content/mapAggregateExport.ts
 #, fuzzy
@@ -17306,6 +17319,7 @@ msgstr "不会伤害自己的单位"
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
 #: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
@@ -30995,6 +31009,14 @@ msgstr "如果服务器断开连接，Coilbox 会重新登录，并重新加入�
 msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
 msgstr "如果你没有它，Coilbox 会从中心的镜像站下载到你的下载文件夹。"
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "If you replace the file, any other fields and any Lua in it will be lost."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "If you use its points, they take the place of the points of this overlay."
+msgstr ""
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/multiplayer/pages/IgnoreSettings.tsx
 #, fuzzy
@@ -32164,6 +32186,10 @@ msgstr "它会从磁盘上的地图文件夹中删除。"
 msgid "It is in the style list under Generate on the Models page."
 msgstr "它位于“模型”页面“生成”下的风格列表中。"
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "It is left as it is until this overlay has a point and you press Replace the file."
+msgstr ""
+
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
 msgid "It is locked, so you were not moved. You join if it is unlocked."
@@ -32449,6 +32475,10 @@ msgstr "它自身的 <0>builder</0> 字段为关，因此引擎不会给它这�
 #, fuzzy
 msgid "Its picture is fully opaque. An .s3o reads that picture's alpha as the team-colour mask, and fully opaque means every pixel of the model is painted in the player's colour, so the alpha has been written to nothing instead: the model keeps its own colours and has no team-colour markings. The .glb export drops the mask on the way out, so this is what a coilbox model that has been to Blender and back looks like. Point the model at the game's own texture on the Texture tab to get the markings back."
 msgstr "它的图片完全不透明。.s3o 会把该图片的 alpha 通道读作队伍颜色遮罩，完全不透明意味着模型的每个像素都会涂成玩家的颜色，因此 alpha 已改为不写入任何内容：模型保留自身颜色，没有队伍颜色标记。.glb 导出时会丢掉遮罩，所以去过 Blender 再回来的 coilbox 模型就是这样。在纹理标签页中让模型指向游戏自身的纹理，即可恢复标记。"
+
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Its points are not in this project. If you replace the file, they are lost when the overlays are next written."
+msgstr ""
 
 #: src/lego/connectors.ts
 #, fuzzy
@@ -39526,6 +39556,10 @@ msgstr "没有与“{query}”匹配的玩家。"
 msgid "No playthroughs."
 msgstr "没有游玩进度。"
 
+#: src/mapconv/problems.ts
+msgid "No point overlay of the project uses {file}, which would go out with the map."
+msgstr ""
+
 #: src/scenario/pages/components/GroupControls.tsx
 #, fuzzy
 msgid "no points yet"
@@ -41746,6 +41780,10 @@ msgstr "数字"
 msgid "Number"
 msgstr "数字"
 
+#: src/mapconv/problems.ts
+msgid "number {number} in the list"
+msgstr ""
+
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Numbers, comma separated. Call-ins that aim take radians, as the engine hands them."
@@ -43455,6 +43493,10 @@ msgstr "重叠检查"
 #, fuzzy
 msgid "overlapping another building, in red"
 msgstr "与其他建筑重叠（红色）"
+
+#: src/mapconv/pages/components/OverlayFileOffers.tsx
+msgid "Overlay files in this map"
+msgstr ""
 
 #: src/mapconv/pages/components/OverlayList.tsx
 msgid "Overlays"
@@ -48329,6 +48371,7 @@ msgstr "重复 · {cooldown} 秒"
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/play/ChobbyPresetsView.tsx
@@ -48344,6 +48387,10 @@ msgstr "替换"
 #, fuzzy
 msgid "Replace {0}?"
 msgstr "替换 {0}？"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Replace {file}?"
+msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -48379,6 +48426,11 @@ msgstr "替换设置"
 #, fuzzy
 msgid "Replace textures already there"
 msgstr "替换已有的纹理"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Replace the file"
+msgstr ""
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
@@ -48463,6 +48515,7 @@ msgid "Replaces the actual range in the range-dependent damage formula, when set
 msgstr "设为非零值时，替换随射程变化的伤害公式中的实际射程。"
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #, fuzzy
 msgid "Replacing…"
 msgstr "正在替换…"
@@ -58444,6 +58497,10 @@ msgstr "这些字节包含的指令。"
 msgid "The join form opens filled in. Nothing connects until you press Join in it."
 msgstr "加入表单会自动填好并打开。在你按下其中的“加入”之前不会建立任何连接。"
 
+#: src/mapconv/problems.ts
+msgid "The key of the point overlay {label} is not allowed, so its file cannot be written."
+msgstr ""
+
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "The keys work while focus is in the map or the timeline."
@@ -59392,6 +59449,22 @@ msgstr "回放耗时过长，已被停止。"
 #, fuzzy
 msgid "The player can pick this faction"
 msgstr "玩家可以选择此阵营"
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} has the same key as one above it, so its file cannot be written."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} was not written by coilbox."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} uses the feature {feature}, which neither the chosen game nor the map has."
+msgstr ""
+
+#: src/mapconv/problems.ts
+msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
+msgstr ""
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -61703,14 +61776,14 @@ msgstr "此地图"
 msgid "This map ({0})"
 msgstr "此地图（{0}）"
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "This map already has {name}"
+msgstr ""
+
 #: src/mapconv/pages/components/CustomFeatureDrawer.tsx
 #, fuzzy
 msgid "This map already has a feature of that name."
 msgstr "此地图中已有同名的地图物体。"
-
-#: src/mapconv/pages/components/OverlayKeyField.tsx
-msgid "This map already has an overlay file called {file}."
-msgstr ""
 
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -65563,6 +65636,11 @@ msgstr "使用“创建局域网房间”来选择名称。"
 msgid "Use it"
 msgstr "使用"
 
+#: src/mapconv/pages/components/OverlayFileOffers.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Use its points"
+msgstr ""
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 #, fuzzy
 msgid "Use its script"
@@ -65583,7 +65661,7 @@ msgstr "使用已保存的表"
 msgid "Use shared"
 msgstr "使用共享的"
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
 msgstr ""
 
@@ -67760,7 +67838,7 @@ msgstr "窗口宽度"
 msgid "Windows asks whether to allow a program the first time it opens a port. The engine asks while your game is starting, which is the worst moment to be answering questions. Answer for all of them now instead."
 msgstr "程序第一次打开端口时，Windows 会询问是否允许。引擎会在你的游戏启动时询问，这正是最不适合回答问题的时候。现在就一次性为它们全部作答吧。"
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Windows does not allow this name for a file."
 msgstr ""
 

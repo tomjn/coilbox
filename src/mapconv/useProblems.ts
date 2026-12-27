@@ -38,6 +38,8 @@ export function useProblems({
   looks,
   crossed,
   paint,
+  overlayFiles,
+  featureNames,
   outDir,
   outSuffix,
   folder,
@@ -60,6 +62,8 @@ export function useProblems({
   | "looks"
   | "crossed"
   | "paint"
+  | "overlayFiles"
+  | "featureNames"
 > & {
   /** The features file the compile will take, empty for none. */
   featuresFile: string;
@@ -205,6 +209,8 @@ export function useProblems({
           crossed,
           paint: paintKey === undefined ? undefined : JSON.parse(paintKey),
           cutOff,
+          overlayFiles,
+          featureNames,
         }),
       );
     }, PROBLEMS_DELAY_MS);
@@ -228,6 +234,8 @@ export function useProblems({
     crossed,
     paintKey,
     cutOff,
+    overlayFiles,
+    featureNames,
   ]);
   return problems;
 }

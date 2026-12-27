@@ -3,6 +3,7 @@ import { Trash2 } from "lucide-react";
 import { deleteOverlay } from "../../overlayEdits";
 import type { MapToolPanelProps } from "./mapTools";
 import { OverlayFields } from "./OverlayFields";
+import { OverlayFileOffers } from "./OverlayFileOffers";
 import { OverlayList } from "./OverlayList";
 import { PlacedList } from "./PlacedList";
 import { round } from "./PlaceFields";
@@ -22,6 +23,7 @@ export function PointToolPanel({ doc, change }: MapToolPanelProps) {
   return (
     <div className="space-y-2">
       <OverlayList doc={doc} change={change} />
+      <OverlayFileOffers doc={doc} change={change} />
       {index !== null && overlay && (
         <>
           <ToolPart

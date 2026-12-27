@@ -65,6 +65,8 @@ export interface Registered {
   renderer: THREE.WebGLRenderer;
   /** Draw one frame of this view. */
   render: () => void;
+  /** Draw one frame in which only effects moved, where the view has a cheaper one. */
+  renderEffects?: () => void;
   /** The element the canvas fills, where the frame rate label goes. */
   host: HTMLElement;
 }

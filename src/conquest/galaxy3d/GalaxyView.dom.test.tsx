@@ -9,14 +9,17 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { type ComponentProps, createRef, type RefObject } from "react";
 import {
   AdditiveBlending,
+  BoxGeometry,
   Color,
   type InterleavedBufferAttribute,
-  type MeshBasicMaterial,
+  Mesh,
+  MeshBasicMaterial,
   type PerspectiveCamera,
   type Scene,
   type ShaderMaterial,
   Sprite,
   Vector3,
+  type WebGLRenderTarget,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -50,7 +53,11 @@ const h = vi.hoisted(() => ({
     target: { width: number; height: number } | null;
     at: { x: number; y: number; z: number };
     selected: unknown;
+    /** The layers the camera saw. 1 is an ordinary draw. */
+    layers: number;
   }[],
+  /** What the game has for each model asked for. */
+  gameModels: new Map<string, unknown>(),
   /** Holds the shaders' compile until it is let go. */
   compiling: undefined as Promise<void> | undefined,
   /** The selection the scene was given, read at each draw. */
@@ -79,7 +86,19 @@ vi.mock("three", async (orig) => {
     }
     number = h.made++;
     getContext() {
-      return { isContextLost: () => h.taken.has(this.number) };
+      return {
+        isContextLost: () => h.taken.has(this.number),
+        getParameter: () => 4,
+      };
+    }
+    initRenderTarget() {}
+    copyTextureToTexture() {}
+    size = [1, 1];
+    getDrawingBufferSize(into: { set(x: number, y: number): unknown }) {
+      return into.set(
+        this.size[0] * this.pixelRatio,
+        this.size[1] * this.pixelRatio,
+      );
     }
     domElement = document.createElement("canvas");
     setClearColor() {}
@@ -90,10 +109,11 @@ vi.mock("three", async (orig) => {
     setPixelRatio(ratio: number) {
       this.pixelRatio = ratio;
     }
-    setSize() {
+    setSize(...size: [number, number]) {
+      this.size = size;
       h.sizes++;
     }
-    capabilities = { maxTextureSize: 2048 };
+    capabilities = { maxTextureSize: 2048, maxSamples: 4 };
     getClearColor(into: unknown) {
       return into;
     }
@@ -103,7 +123,10 @@ vi.mock("three", async (orig) => {
     target: { width: number; height: number } | null = null;
     render(
       scene: unknown,
-      camera?: { position: { clone(): { x: number; y: number; z: number } } },
+      camera?: {
+        position: { clone(): { x: number; y: number; z: number } };
+        layers: { mask: number };
+      },
     ) {
       h.onRender?.(this.target, scene);
       h.camera = camera;
@@ -113,6 +136,7 @@ vi.mock("three", async (orig) => {
           target: this.target,
           at: camera.position.clone(),
           selected: h.selectedRef?.current,
+          layers: camera.layers.mask,
         });
       }
     }
@@ -208,7 +232,7 @@ vi.mock("./placedModelLoaders", () => ({
   placedModelLoaders: () => ({
     game: async (names: string[]) => {
       h.gameRead(names);
-      return new Map();
+      return h.gameModels;
     },
     file: async () => {
       throw new Error("no file");
@@ -234,6 +258,7 @@ beforeEach(() => {
   h.made = 0;
   h.cameras.length = 0;
   h.draws.length = 0;
+  h.gameModels = new Map();
   h.compiling = undefined;
   h.selectedRef = undefined;
   h.fill = undefined;
@@ -1119,6 +1144,249 @@ describe("GalaxyView with particles over a land map", () => {
     await open({}, {}, { terrainPixels: land });
     expect(h.particles).toHaveLength(1);
     expect(h.particles[0].count).toBe(0);
+  });
+});
+
+describe("GalaxyView with only effects moving", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const weights = new Uint8Array(16);
+  const temperate = {
+    color,
+    biomes: {
+      a: weights,
+      b: weights,
+      width: 2,
+      height: 2,
+      planet: "temperate",
+    },
+  } as ComponentProps<typeof GalaxyView>["terrainPixels"];
+  const land = { ...galaxy, models: undefined };
+  const sources = (gameArchive: string): PlacedModelSources => ({
+    game: { enginePath: "/e", dataDir: "/d", gameArchive },
+  });
+
+  /**
+   * How the map was drawn: all of it to the screen, some of it into a picture,
+   * or the effects over the picture.
+   */
+  const kindOf = ({ target, layers }: (typeof h.draws)[number]) => {
+    if (target) return "picture";
+    return layers === 1 ? "full" : "effects";
+  };
+
+  /** Opens a Temperate map, whose cloud shadows never stop. */
+  async function open(first: Partial<ComponentProps<typeof GalaxyView>> = {}) {
+    h.terrainBuilds.mockReturnValue({ prepare: () => false });
+    const queued: { id: number; cb: () => void }[] = [];
+    let id = 0;
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+      queued.push({ id: ++id, cb });
+      return id;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (cancelled: number) => {
+      const at = queued.findIndex((frame) => frame.id === cancelled);
+      if (at >= 0) queued.splice(at, 1);
+    });
+    const observed: (() => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class extends FakeResizeObserver {
+        constructor(changed: () => void) {
+          super();
+          observed.push(changed);
+        }
+      },
+    );
+    const moved = vi.spyOn(OrbitControls.prototype, "update");
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => (clock += 100));
+    const picture = createRef<GalaxyCapture>();
+    const view = (more: Partial<ComponentProps<typeof GalaxyView>> = {}) => (
+      <GalaxyView
+        galaxy={land}
+        captureRef={picture}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={temperate}
+        display={display}
+        {...first}
+        {...more}
+      />
+    );
+    const shown = render(view());
+    await act(async () => {});
+    /** The draws of the next `frames` frames due. */
+    const next = (frames: number) => {
+      const before = h.draws.length;
+      act(() => {
+        for (let i = 0; i < frames * EFFECT_FRAME_REFRESHES; i++)
+          queued.shift()?.cb();
+      });
+      return h.draws.slice(before).map(kindOf);
+    };
+    // Past the ease in on the opened map.
+    next(100);
+    return {
+      next,
+      picture,
+      unmount: shown.unmount,
+      canvas: shown.container.querySelector("canvas") as HTMLCanvasElement,
+      controls: moved.mock.contexts[0] as OrbitControls,
+      resize: () => observed.forEach((changed) => void changed()),
+      change: async (more: Partial<ComponentProps<typeof GalaxyView>>) => {
+        await act(async () => shown.rerender(view(more)));
+      },
+    };
+  }
+  const display: GalaxyDisplay = {
+    reduceMotion: false,
+    effects: true,
+    performanceMode: false,
+  };
+  type Opened = Awaited<ReturnType<typeof open>>;
+
+  it("draws the still map once, then only the effects over it", async () => {
+    const { next } = await open();
+    const drawn = h.draws.map(kindOf);
+    const last = drawn.lastIndexOf("full");
+    expect(last).toBeGreaterThan(-1);
+    // One picture of the whole, and what the marks in black take.
+    expect(drawn.slice(last + 1, last + 5)).toEqual([
+      ...["picture", "picture", "picture"],
+      "effects",
+    ]);
+    expect(new Set(drawn.slice(last + 5))).toEqual(new Set(["effects"]));
+    expect(next(4)).toEqual(["effects", "effects", "effects", "effects"]);
+  });
+
+  it.each<[string, (map: Opened) => unknown]>([
+    [
+      "the camera moves",
+      ({ controls }) => {
+        controls.object.position.x += 1;
+        controls.update();
+      },
+    ],
+    [
+      "the pointer finds a location",
+      ({ canvas }) => {
+        vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(
+          new DOMRect(0, 0, 100, 100),
+        );
+        const found = () => canvas.style.cursor === "pointer";
+        for (let i = 0; i < 100 * 100 && !found(); i++)
+          canvas.dispatchEvent(
+            new PointerEvent("pointermove", {
+              clientX: i % 100,
+              clientY: Math.floor(i / 100),
+            }),
+          );
+        expect(found()).toBe(true);
+      },
+    ],
+    ["a location is selected", ({ change }) => change({ selectedId: "n1" })],
+    ["an owner changes", ({ change }) => change({ owners: { n1: "b" } })],
+    ["a burst plays", ({ change }) => change({ burstNodeId: "n1" })],
+    ["the view changes size", ({ resize }) => resize()],
+    [
+      "a picture of the map is taken",
+      async ({ picture }) => {
+        await act(async () => void (await picture.current?.capture(64, 36)));
+      },
+    ],
+  ])("draws all of the map again when %s", async (_, change) => {
+    const map = await open();
+    expect(map.next(1)).toEqual(["effects"]);
+    const before = h.draws.length;
+    await change(map);
+    map.next(1);
+    const drawn = h.draws.slice(before).filter((d) => !d.target);
+    expect(kindOf(drawn[0])).toBe("full");
+    // It settles back to the picture.
+    map.next(30);
+    expect(map.next(1)).toEqual(["effects"]);
+  });
+
+  it("draws all of the map again as scenery goes, and as it arrives", async () => {
+    const map = await open({
+      galaxy: { ...galaxy },
+      modelSources: sources("a.sdz"),
+    });
+    expect(map.next(1)).toEqual(["effects"]);
+    // The next game has no such model, so nothing arrives to ask for a frame.
+    await map.change({ modelSources: sources("b.sdz") });
+    expect(map.next(1)[0]).toBe("full");
+    map.next(10);
+    expect(map.next(1)).toEqual(["effects"]);
+
+    const object = new Mesh(new BoxGeometry(), new MeshBasicMaterial());
+    let arrive = () => {};
+    const waiting = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    h.gameModels = waiting.then(
+      () => new Map([["pinetree", { object, dispose: () => {} }]]),
+    ) as never;
+    await map.change({ modelSources: sources("c.sdz") });
+    map.next(10);
+    expect(map.next(1)).toEqual(["effects"]);
+    await act(async () => arrive());
+    expect(map.next(1)[0]).toBe("full");
+  });
+
+  const restore = ({ canvas }: Opened) =>
+    act(() => void canvas.dispatchEvent(new Event("webglcontextrestored")));
+
+  it("draws all of the map again when the context is restored", async () => {
+    const map = await open();
+    expect(map.next(1)).toEqual(["effects"]);
+    restore(map);
+    expect(map.next(1)[0]).toBe("full");
+    map.unmount();
+    map.next(5);
+    restore(map);
+    expect(map.next(5)).toEqual([]);
+  });
+
+  it("draws all of the map first when paused as the context came back", async () => {
+    const map = await open();
+    await map.change({ paused: true });
+    restore(map);
+    expect(map.next(5)).toEqual([]);
+    await map.change({ paused: false });
+    expect(map.next(1)[0]).toBe("full");
+  });
+
+  it("takes the picture again when the pixel ratio changes", async () => {
+    const { next } = await open();
+    vi.stubGlobal("devicePixelRatio", 2);
+    expect(next(2)).toEqual([
+      ...["picture", "picture", "picture"],
+      ...["effects", "effects"],
+    ]);
+  });
+
+  it.each([
+    ["with effects off", { effects: false }],
+    ["with reduce motion on", { reduceMotion: true }],
+    ["in performance mode", { performanceMode: true }],
+  ])("takes no picture %s", async (_, more) => {
+    await open({ display: { ...display, ...more } });
+    expect(new Set(h.draws.map(kindOf))).toEqual(new Set(["full"]));
+  });
+
+  it("frees the picture as the view closes, and keeps the renderer", async () => {
+    const { unmount } = await open();
+    const target = h.draws.find((d) => d.target)?.target as WebGLRenderTarget;
+    const gone = vi.fn();
+    target.addEventListener("dispose", gone);
+    unmount();
+    expect(gone).toHaveBeenCalledTimes(1);
+    expect(h.lost).not.toHaveBeenCalled();
+    h.draws.length = 0;
+    await open();
+    expect(h.rendererOptions).toHaveLength(1);
   });
 });
 
