@@ -425,7 +425,7 @@ export function terrainNormalPixels(
           ? 0
           : ((data[y1 * width + x] - data[y0 * width + x]) * toWorld) /
             ((y1 - y0) * stepZ);
-      const length = Math.hypot(slopeX, 1, slopeZ);
+      const length = Math.sqrt(slopeX * slopeX + 1 + slopeZ * slopeZ);
       const o = (y * width + x) * 4;
       out[o] = byte(-slopeX / length);
       out[o + 1] = byte(1 / length);
