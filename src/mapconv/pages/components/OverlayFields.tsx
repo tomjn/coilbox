@@ -11,6 +11,7 @@ import type { MapToolPanelProps } from "./mapTools";
 import { OverlayKeyField } from "./OverlayKeyField";
 import { usePointTool } from "./pointToolContext";
 import { ToolField } from "./ToolField";
+import { asStep } from "./toolKeys";
 
 /** A short text of an overlay, saved on Enter or when the field is left. */
 function TextField({
@@ -34,8 +35,11 @@ function TextField({
   );
 }
 
-/** The overlay's colour. A picker sends an event for each colour it passes over,
- *  so the swatch follows those and the document changes once, on `change`. */
+/** Counts the uses of the colour picker, so that no two are joined. */
+let pickers = 0;
+
+/** The overlay's colour. WebKit sends `change` for each colour that is passed
+ *  over, so all from one use of the picker are one undo step. */
 function ColourSwatch({
   value,
   onCommit,
@@ -51,12 +55,23 @@ function ColourSwatch({
   const input = useRef<HTMLInputElement>(null);
   const commit = useRef(onCommit);
   commit.current = onCommit;
+  // A use of the picker starts with a press on the swatch.
+  const use = useRef(0);
   useEffect(() => {
     const element = input.current;
     if (!element) return;
-    const done = () => commit.current(element.value);
+    const start = () => {
+      use.current = ++pickers;
+    };
+    const done = () =>
+      asStep(`colour ${use.current}`, () => commit.current(element.value));
+    start();
+    element.addEventListener("click", start);
     element.addEventListener("change", done);
-    return () => element.removeEventListener("change", done);
+    return () => {
+      element.removeEventListener("click", start);
+      element.removeEventListener("change", done);
+    };
   }, []);
   return (
     <div className="min-w-0 space-y-1">

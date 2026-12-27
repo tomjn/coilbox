@@ -376,6 +376,27 @@ describe("with no overlay", () => {
   });
 });
 
+describe("the colour picker", () => {
+  const colour = () => screen.getByLabelText<HTMLInputElement>("Colour");
+  const pick = (value: string) =>
+    fireEvent.change(colour(), { target: { value } });
+
+  it("makes one undo step of each use, however many colours it sends", async () => {
+    await setup(TWO);
+    fireEvent.click(colour());
+    for (const value of ["#111111", "#222222", "#333333"]) pick(value);
+    fireEvent.click(colour());
+    pick("#444444");
+    pick("#555555");
+    expect(colour().value).toBe("#555555");
+    fireEvent.click(undo());
+    expect(colour().value).toBe("#333333");
+    fireEvent.click(undo());
+    expect(colour().value).toBe("#38bdf8");
+    expect(undo().disabled).toBe(true);
+  });
+});
+
 describe("compiling after an undo", () => {
   const compile = () =>
     act(async () => {
