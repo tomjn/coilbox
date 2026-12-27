@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { GalaxyDoc, GalaxyNode } from "../../model";
 import { createWinBurst } from "../burst";
 import { buildCityLayer } from "../cityLayer";
+import { buildCloudShadowLayer, OVER_SHADOWS } from "../cloudShadowLayer";
 import { buildCueLayer } from "../cueLayer";
 import { buildEndMarkerLayer } from "../endMarkerLayer";
 import { buildFerryLayer } from "../ferryLayer";
@@ -253,6 +254,18 @@ const layers: Record<string, (scene: THREE.Scene, radius: Radius) => void> = {
   particles: (scene, radius) => {
     buildParticleLayer(scene, [], surface, [1, 0], { value: 0 }, radius);
   },
+  "cloud shadows": (scene, radius) => {
+    buildCloudShadowLayer(
+      scene,
+      [],
+      surface,
+      "shores",
+      [1, 0],
+      { value: 0 },
+      [],
+      radius,
+    );
+  },
   "win burst": (scene, radius) => {
     createWinBurst(scene, [], positions, { current: null }, false, radius);
   },
@@ -306,6 +319,23 @@ describe("globe bend on the marker and line layers", () => {
         expect(radiusOf(material)?.value).toBe(0);
       }
     });
+  }
+});
+
+it("draws badges and end markers after the cloud shadows", () => {
+  for (const name of ["city markers", "start and goal markers"]) {
+    const scene = new THREE.Scene();
+    layers[name](scene, { value: 0 });
+    let parts = 0;
+    scene.traverse((object) => {
+      if (!(object as THREE.Mesh).material) return;
+      parts++;
+      expect(object.renderOrder).toBe(OVER_SHADOWS);
+    });
+    expect(parts).toBeGreaterThan(0);
+    // three.js draws every solid material before the shadows, whatever its order.
+    for (const material of materialsOf(scene))
+      expect(material.transparent).toBe(true);
   }
 });
 

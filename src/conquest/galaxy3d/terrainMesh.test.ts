@@ -766,6 +766,8 @@ describe("the baked ground detail", () => {
         expect(past.uniforms.uTerrainClear.value).toBe(1);
         expect((ring.material as THREE.Material).transparent).toBe(true);
         expect((ring.material as THREE.Material).depthWrite).toBe(true);
+        // Under the cloud shadows, which darken what is already drawn.
+        expect(ring.renderOrder).toBeLessThan(-4);
         // The sheet stays opaque, and the bake keeps every texel.
         expect((sheet.mesh.material as THREE.Material).transparent).toBe(false);
         if (sheet.bake) {
