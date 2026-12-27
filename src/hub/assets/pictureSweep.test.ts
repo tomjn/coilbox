@@ -231,7 +231,11 @@ function watcher(
             asset.keyed_on === "icon" ? asset.icon_type : "",
           ),
         );
-        return { outcomes: [], written: assets.length, error: null };
+        return {
+          outcomes: assets.map(() => outcome("uploaded")),
+          written: assets.length,
+          error: null,
+        };
       }
       watch.picsSent.push(
         assets.map((asset) =>
@@ -288,6 +292,14 @@ function watcher(
 
   return watch;
 }
+
+/** What became of one picture, and what the hub said about it. */
+const outcome = (result: AssetUploadResult, said: string | null = null) => ({
+  result,
+  status: null,
+  said,
+  verdict: null,
+});
 
 const run = (watch: Watch) =>
   sweepGamePictures(TARGET, (p) => watch.progress.push(p), watch.tools);
@@ -578,6 +590,42 @@ describe("a sweep over the installed games", () => {
       const report = await run(watch);
       expect(seen.uploaded).toEqual([]);
       expect(report.games[0].logos).toBeUndefined();
+    });
+
+    it("says how many logos the hub did not take, and why (#7102)", async () => {
+      const watch = watcher();
+      withLogos(watch);
+      const upload = watch.tools.upload;
+      watch.tools.upload = async (hubUrl, assets, options) =>
+        assets[0].keyed_on === "faction"
+          ? {
+              outcomes: [
+                outcome("uploaded"),
+                outcome("refused", "Cortex is not square."),
+              ],
+              written: 1,
+              error: null,
+            }
+          : upload(hubUrl, assets, options);
+      const report = await run(watch);
+      expect(report.games[0].logos).toBe(1);
+      expect(report.games[0].logoNotes).toEqual([
+        "One faction logo was not sent. Cortex is not square.",
+      ]);
+    });
+
+    it("says why no logo went when the upload never started (#7102)", async () => {
+      const watch = watcher();
+      withLogos(watch);
+      const upload = watch.tools.upload;
+      watch.tools.upload = async (hubUrl, assets, options) =>
+        assets[0].keyed_on === "faction"
+          ? { outcomes: [], written: 0, error: "No sign-in." }
+          : upload(hubUrl, assets, options);
+      const report = await run(watch);
+      expect(report.games[0].logoNotes).toEqual([
+        "2 faction logos were not sent. No sign-in.",
+      ]);
     });
 
     it("counts logos in what it tells the person", async () => {
@@ -1014,6 +1062,20 @@ describe("a game's map icons (#5636)", () => {
     ]);
     expect(report.games[0].icons).toBe(1);
     expect(pictureSweepSummary(report)).toContain("Sent one map icon.");
+  });
+
+  it("says how many icons the hub did not take, and why (#7102)", async () => {
+    const watch = watcher({ dataset: () => roster(2), icons: readIcons() });
+    const upload = watch.tools.upload;
+    watch.tools.upload = async (hubUrl, assets, options) =>
+      assets[0].keyed_on === "icon"
+        ? { outcomes: [], written: 0, error: "No sign-in." }
+        : upload(hubUrl, assets, options);
+    const report = await run(watch);
+    expect(report.games[0].icons).toBeUndefined();
+    expect(report.games[0].logoNotes?.join("\n")).toMatch(
+      /map icons were not sent\. No sign-in\.$/,
+    );
   });
 
   it("sends no icon types or pictures for a read with errors, and still sends the game", async () => {

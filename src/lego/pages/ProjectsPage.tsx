@@ -56,6 +56,7 @@ import { ImportDrawer } from "./components/ImportDrawer";
 import { NewUnitPopover } from "./components/NewUnitPopover";
 import { RosterDrawer } from "./components/RosterDrawer";
 import { ScanSkeletons } from "./components/ScanSkeletons";
+import { ShowMe } from "./components/ShowMe";
 import { useTestGame } from "./components/useTestGame";
 import { openNewProject } from "./openNewProject";
 
@@ -149,8 +150,7 @@ interface Renaming {
  */
 export default function ProjectsPage() {
   const { t } = useLingui();
-  const { projects, unread, loading, error } = useLegoProjects();
-  const unreadFiles = unread.map((file) => `lego/${file}`).join(", ");
+  const { projects, unread, root, loading, error } = useLegoProjects();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [renaming, setRenamingState] = useState<Renaming | null>(null);
@@ -582,11 +582,22 @@ export default function ProjectsPage() {
           <Trans>Could not read your saved models: {error}</Trans>
         </p>
       ) : null}
-      {unreadFiles ? (
-        <p className="border-b border-border px-6 py-3 text-sm text-muted-foreground">
-          <Trans>Could not read {unreadFiles}</Trans>
-        </p>
-      ) : null}
+      {unread.map((file) => {
+        const reference = `lego/${file}`;
+        return (
+          <div
+            key={file}
+            className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-3 text-sm text-muted-foreground"
+          >
+            <p>
+              <Trans>Could not read {reference}</Trans>
+            </p>
+            <ShowMe path={`${root}/${file}`}>
+              <Trans>Show in folder</Trans>
+            </ShowMe>
+          </div>
+        );
+      })}
 
       {loading ? (
         <p className="px-6 py-10 text-center text-sm text-muted-foreground">

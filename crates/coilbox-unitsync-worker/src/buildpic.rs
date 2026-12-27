@@ -571,6 +571,8 @@ fn cache_covers_assets(display: &UnitDisplay, asset_dir: Option<&Path>) -> bool 
             let path = Path::new(&asset.path);
             path.parent() == Some(dir) && path.exists()
         }
+        // About the disk that day, not the picture (#7083).
+        (None, Some(BuildpicSkip::NotWritten)) => false,
         (None, Some(_)) => true,
         (None, None) => false,
     }
@@ -720,6 +722,18 @@ mod tests {
             ..Default::default()
         };
         assert!(cache_covers_assets(&skipped, Some(&dir)));
+    }
+
+    /// The disk had no room, which says nothing about the picture (#7083).
+    #[test]
+    fn a_picture_that_could_not_be_saved_is_made_again() {
+        let dir = asset_dir("not-written");
+        let record = UnitDisplay {
+            asset_skipped: Some(BuildpicSkip::NotWritten),
+            ..Default::default()
+        };
+        assert!(!cache_covers_assets(&record, Some(&dir)));
+        assert!(cache_covers_assets(&record, None));
     }
 
     #[test]

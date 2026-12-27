@@ -146,23 +146,22 @@ fn read_json_dir(dir: &Path) -> Listing {
 /// the overview shows both and a second round trip buys nothing. `unread` names
 /// the files left out because they could not be read, as `projects/<id>.json`,
 /// or as `projects` when the folder could not be. The other folder is still
-/// answered.
+/// answered. `root` is the folder those names are in, for showing one.
 #[tauri::command]
 async fn lego_list<R: Runtime>(app: AppHandle<R>) -> CliResult {
-    let projects = match kind_dir(&app, "project") {
-        Ok(dir) => read_json_dir(&dir),
+    let root = match lego_dir(&app) {
+        Ok(dir) => dir,
         Err(e) => return CliResult::err(e),
     };
-    let compounds = match kind_dir(&app, "compound") {
-        Ok(dir) => read_json_dir(&dir),
-        Err(e) => return CliResult::err(e),
-    };
+    let projects = read_json_dir(&root.join("projects"));
+    let compounds = read_json_dir(&root.join("compounds"));
     let mut unread = projects.left_out("projects");
     unread.extend(compounds.left_out("compounds"));
     CliResult::ok(json!({
         "projects": projects.items,
         "compounds": compounds.items,
         "unread": unread,
+        "root": root,
     }))
 }
 
@@ -263,7 +262,9 @@ async fn lego_thumb_save<R: Runtime>(app: AppHandle<R>, id: String, png: Vec<u8>
 /// the file manager.
 #[tauri::command]
 async fn lego_open_path(path: String) -> CliResult {
-    let target = PathBuf::from(&path);
+    // Rebuilt from its parts, because Explorer cannot select a file whose path
+    // mixes the two kinds of slash.
+    let target: PathBuf = Path::new(&path).components().collect();
     if !target.exists() {
         return CliResult::err(format!("path does not exist: {path}"));
     }
