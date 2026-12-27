@@ -23602,6 +23602,7 @@ msgstr "エンジンからの非同期の警告"
 msgid "Detach"
 msgstr "切り離す"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54204,6 +54205,7 @@ msgstr "範囲ダメージの減衰形状"
 msgid "Split new players"
 msgstr "新規プレイヤーを分散"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

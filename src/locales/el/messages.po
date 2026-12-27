@@ -23606,6 +23606,7 @@ msgstr "Προειδοποιήσεις αποσυγχρονισμού από τ�
 msgid "Detach"
 msgstr "Αποσύνδεση"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54233,6 +54234,7 @@ msgstr "Σχήμα μείωσης πιτσιλίσματος"
 msgid "Split new players"
 msgstr "Μοίρασμα νέων παικτών"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

@@ -23606,6 +23606,7 @@ msgstr "Desync-waarschuwingen van de engine"
 msgid "Detach"
 msgstr "Loskoppelen"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54233,6 +54234,7 @@ msgstr "Afnamevorm van de spetter"
 msgid "Split new players"
 msgstr "Nieuwe spelers spreiden"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

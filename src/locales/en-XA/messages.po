@@ -19132,6 +19132,7 @@ msgstr ""
 msgid "Detach"
 msgstr ""
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 msgid "Detached: {detached}"
 msgstr ""
@@ -43991,6 +43992,7 @@ msgstr ""
 msgid "Split new players"
 msgstr ""
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

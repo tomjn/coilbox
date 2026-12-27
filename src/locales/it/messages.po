@@ -23606,6 +23606,7 @@ msgstr "Avvisi di desincronizzazione dal motore"
 msgid "Detach"
 msgstr "Scollega"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54233,6 +54234,7 @@ msgstr "Forma dell’attenuazione degli schizzi"
 msgid "Split new players"
 msgstr "Dividi i nuovi giocatori"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

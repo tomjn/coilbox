@@ -23606,6 +23606,7 @@ msgstr "Avisos de dessincronização da engine"
 msgid "Detach"
 msgstr "Desanexar"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54233,6 +54234,7 @@ msgstr "Forma da redução do respingo"
 msgid "Split new players"
 msgstr "Dividir novatos"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

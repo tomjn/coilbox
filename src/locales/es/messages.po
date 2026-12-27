@@ -23602,6 +23602,7 @@ msgstr "Advertencias de desincronización del motor"
 msgid "Detach"
 msgstr "Separar"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54204,6 +54205,7 @@ msgstr "Forma de atenuación de la salpicadura"
 msgid "Split new players"
 msgstr "Repartir a los jugadores nuevos"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

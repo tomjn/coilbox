@@ -23602,6 +23602,7 @@ msgstr "Ostrzeżenia silnika o rozsynchronizowaniu"
 msgid "Detach"
 msgstr "Odłącz"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54206,6 +54207,7 @@ msgstr "Kształt spadku rozbryzgu"
 msgid "Split new players"
 msgstr "Rozdziel nowych graczy"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

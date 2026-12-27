@@ -23602,6 +23602,7 @@ msgstr "Desync-Warnungen der Engine"
 msgid "Detach"
 msgstr "Lösen"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54204,6 +54205,7 @@ msgstr "Abfallform der Splashwirkung"
 msgid "Split new players"
 msgstr "Neue Spieler aufteilen"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

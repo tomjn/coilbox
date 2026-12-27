@@ -23606,6 +23606,7 @@ msgstr "Advarsler om desynkronisering fra motoren"
 msgid "Detach"
 msgstr "Løsne"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54233,6 +54234,7 @@ msgstr "Form på sprutens avtakning"
 msgid "Split new players"
 msgstr "Fordel nye spillere"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

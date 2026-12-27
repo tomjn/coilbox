@@ -23605,6 +23605,7 @@ msgstr "Desynkvarningar från motorn"
 msgid "Detach"
 msgstr "Koppla loss"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 #, fuzzy
 msgid "Detached: {detached}"
@@ -54232,6 +54233,7 @@ msgstr "Form på träffområdets avtagning"
 msgid "Split new players"
 msgstr "Dela upp nya spelare"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr ""

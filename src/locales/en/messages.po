@@ -19133,6 +19133,7 @@ msgstr "Desync warnings from the engine"
 msgid "Detach"
 msgstr "Detach"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SetPanel.tsx
 msgid "Detached: {detached}"
 msgstr "Detached: {detached}"
@@ -43992,6 +43993,7 @@ msgstr "Splash falloff shape"
 msgid "Split new players"
 msgstr "Split new players"
 
+#: src/lego/pages/BuilderPage.tsx
 #: src/lego/pages/components/SplitPiece.tsx
 msgid "Split piece"
 msgstr "Split piece"
