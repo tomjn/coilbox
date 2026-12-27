@@ -8,6 +8,7 @@ import {
   type MirrorAction,
   mirrorReducer,
 } from "./mirror";
+import type { BattleIdentity } from "./sameBattle";
 
 /**
  * The account's details as `mpGetUserInfo` answers them, merged from the three
@@ -288,6 +289,8 @@ export interface ConnectionRuntime {
     scriptPassword: string | null;
     /** The key the join used, from `battleKeys.ts`, or null for no password. */
     key: string | null;
+    /** What `isSameBattle` tells it apart by. */
+    battle: BattleIdentity;
   } | null;
   /** Bumped to invalidate a running reconnect loop. */
   reconnectGen: number;

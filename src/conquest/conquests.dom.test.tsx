@@ -85,6 +85,55 @@ describe("conquest run state", () => {
   });
 });
 
+describe("a conquest that could not be saved (issue #7041)", () => {
+  const onTurn = (turn: number) => ({
+    seed: 1,
+    turn,
+    playerFactionId: "player",
+    owners: {},
+    incursions: [],
+    status: "active" as const,
+    history: [],
+    updatedAt: "t",
+  });
+  const load1 = async () => {
+    hoisted.stateLoad.mockResolvedValue({
+      json: JSON.stringify({ schemaVersion: 1, conquests: { g1: onTurn(1) } }),
+    });
+    const get = await load();
+    await waitFor(() => expect(get().loading).toBe(false));
+    return get;
+  };
+
+  it("shows the conquest as it is on disk, and passes the error on", async () => {
+    const get = await load1();
+    hoisted.stateSave.mockRejectedValueOnce(new Error("disk full"));
+    await act(async () => {
+      await expect(get().saveFor("g1", onTurn(2))).rejects.toThrow("disk full");
+    });
+    expect(get().file.conquests.g1.turn).toBe(1);
+  });
+
+  it("keeps the good saves on both sides of a failed one", async () => {
+    const get = await load1();
+    hoisted.stateSave
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("disk full"));
+    await act(async () => {
+      const saves = [2, 3, 4].map((turn) => get().saveFor("g1", onTurn(turn)));
+      const ends = await Promise.allSettled(saves);
+      expect(ends.map((e) => e.status)).toEqual([
+        "fulfilled",
+        "rejected",
+        "fulfilled",
+      ]);
+    });
+    expect(get().file.conquests.g1.turn).toBe(4);
+    const last = hoisted.stateSave.mock.calls.at(-1)?.[0].json;
+    expect(JSON.parse(last).conquests.g1.turn).toBe(4);
+  });
+});
+
 // Issue #4518. Abandoning or starting again removes the conquest's units first.
 describe("a conquest carrying units from the unit builder", () => {
   const saved = (units: boolean) => ({

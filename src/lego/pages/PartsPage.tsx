@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorBanner } from "@/content/pages/components/states";
-
+import { changeCompound } from "../changeCompound";
 import { useInventoryView } from "../inventory";
 import { withLabels } from "../moduleFilter";
 import { type LoadedPack, loadPack } from "../pack";
@@ -112,13 +112,13 @@ export default function PartsPage() {
               compounds={compounds}
               onDeleteModule={(id) => void deleteCompound(id)}
               onRenameModule={(compound, name) =>
-                void saveCompound({ ...compound, name })
+                void changeCompound(compound, (now) => ({ ...now, name }))
               }
               onCopyModule={saveCompound}
               onSaveModuleFile={moduleFiles.saveFile}
               onShareModule={shareModule}
               onLabelsModule={(compound, labels) =>
-                void saveCompound(withLabels(compound, labels))
+                void changeCompound(compound, (now) => withLabels(now, labels))
               }
               scrollRoot={scrollRef}
               escapeAnywhere
