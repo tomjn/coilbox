@@ -3037,11 +3037,21 @@ fn write_info_maps(directory: &Path, mapfile: &str) -> Result<(), String> {
 /// Runs `mapdecompile` on a `.smf` in its folder.
 type Sidecar<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
 
+/// How a decompile that did not fail ended.
+#[derive(Debug, PartialEq)]
+enum Decompiled {
+    /// The folder written to and the name of the `.smf` read.
+    Done(PathBuf, String),
+    /// Nothing was written, because this folder is there and may hold edits.
+    NeedsOverwrite(PathBuf),
+}
+
 /// Decompile `input`. `sidecar` runs `mapdecompile` for the ground picture and
-/// is `None` for the choices that leave it out. Returns the folder written to
-/// and the `.smf` read. A folder made for this map is removed if it fails. A
-/// cancel leaves every file as it was before, as does a failure except that the
-/// map unpacked from an archive is kept.
+/// is `None` for the choices that leave it out. An archive that was unpacked
+/// before writes over that copy only with `overwrite`. A folder made for this
+/// map is removed if it fails. A cancel leaves every file as it was before, as
+/// does a failure except that the map unpacked from an archive is kept.
+#[allow(clippy::too_many_arguments)]
 fn decompile_map(
     input: &Path,
     output: Option<&Path>,
@@ -3050,7 +3060,8 @@ fn decompile_map(
     sidecar: Option<Sidecar>,
     cancel: &Cancel,
     mips: bool,
-) -> Result<(PathBuf, String), String> {
+    overwrite: bool,
+) -> Result<Decompiled, String> {
     let into = output.map(|o| own_folder(o, input)).transpose()?;
     let from_archive = is_archive(input);
     let _running = match &into {
@@ -3059,6 +3070,15 @@ fn decompile_map(
         None if input.is_dir() => Running::claim(input, true),
         None => Running::claim(input.parent().unwrap_or(input), false),
     }?;
+    cancel.check()?;
+    let unasked = || {
+        let copy = edit_folder(input);
+        (into.is_none() && from_archive && !overwrite && copy.is_dir()).then_some(copy)
+    };
+    if let Some(copy) = unasked() {
+        project_files::refuse_linked_root(&copy)?;
+        return Ok(Decompiled::NeedsOverwrite(copy));
+    }
     let prepared = prepare_decompile(input, into.as_deref(), take, mips, log, cancel);
     let done = prepared.and_then(|(dir, mapfile, aside)| {
         cancel.check()?;
@@ -3079,8 +3099,12 @@ fn decompile_map(
         // The last look. A cancel after it finds the decompile done.
         cancel.check()?;
         let Some(folder) = aside else {
-            return written.map(|()| (dir.clone(), mapfile.clone()));
+            return written.map(|()| Decompiled::Done(dir, mapfile));
         };
+        // Something else may have put the copy there since.
+        if let Some(copy) = unasked() {
+            return written.map(|()| Decompiled::NeedsOverwrite(copy));
+        }
         let placed = folder.placed(&dir);
         // The author does not know the folder that `mapdecompile` ran in.
         let written = written.map_err(|e| {
@@ -3094,8 +3118,7 @@ fn decompile_map(
             (Err(e), Err(put)) => return Err(format!("{e}. {put}")),
             (written, put) => written.and(put)?,
         }
-        let dir = placed;
-        Ok((dir, mapfile.clone()))
+        Ok(Decompiled::Done(placed, mapfile))
     });
     if let (Err(_), Some(into)) = (&done, &into) {
         let _ = std::fs::remove_dir_all(into);
@@ -3113,6 +3136,7 @@ fn decompile_output(directory: &Path, mapfile: &str, code: i32) -> serde_json::V
         .ok()
         .map(|b| format!("data:image/png;base64,{}", base64_encode(&b)));
     json!({
+        "needsOverwrite": false,
         "directory": directory.to_string_lossy(),
         "smfPath": smf_path.to_string_lossy(),
         "exitCode": code,
@@ -3136,7 +3160,9 @@ async fn mc_list_maps(folder: String) -> CliResult {
 /// writes the images there. `take` other than everything reads the `.smf` here
 /// instead. `output_folder` puts the map in a folder of its own there. Resolves
 /// with the output directory, the `.smf` it read, the parsed SMF header, and the
-/// extracted minimap as a data URL.
+/// extracted minimap as a data URL. An archive that was unpacked before resolves
+/// with `needsOverwrite: true` and that folder instead, and writes nothing,
+/// until it is called with `overwrite`.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn mc_decompile<R: Runtime>(
@@ -3148,6 +3174,7 @@ async fn mc_decompile<R: Runtime>(
     mips: bool,
     take: Option<Take>,
     output_folder: Option<String>,
+    overwrite: Option<bool>,
     on_log: Channel<LogLine>,
 ) -> Result<CliResult, ()> {
     let take = take.unwrap_or_default();
@@ -3204,13 +3231,20 @@ async fn mc_decompile<R: Runtime>(
             sidecar,
             &cancel,
             mips,
+            overwrite.unwrap_or(false),
         )
     })
     .await;
     flags.lock().unwrap().remove(&id);
 
     Ok(match result {
-        Ok(Ok((directory, mapfile))) => CliResult::ok(decompile_output(&directory, &mapfile, 0)),
+        Ok(Ok(Decompiled::Done(directory, mapfile))) => {
+            CliResult::ok(decompile_output(&directory, &mapfile, 0))
+        }
+        Ok(Ok(Decompiled::NeedsOverwrite(folder))) => CliResult::ok(json!({
+            "needsOverwrite": true,
+            "directory": folder.to_string_lossy(),
+        })),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("decompile task failed: {e}")),
     })
@@ -5110,6 +5144,22 @@ mod tests {
         copy
     }
 
+    /// Decompiles for somebody who has agreed to replace a copy from before.
+    fn decompile_map(
+        input: &Path,
+        output: Option<&Path>,
+        take: Take,
+        log: &dyn Fn(String),
+        sidecar: Option<Sidecar>,
+        cancel: &Cancel,
+        mips: bool,
+    ) -> Result<(PathBuf, String), String> {
+        match super::decompile_map(input, output, take, log, sidecar, cancel, mips, true)? {
+            Decompiled::Done(dir, mapfile) => Ok((dir, mapfile)),
+            Decompiled::NeedsOverwrite(folder) => panic!("asked about {}", folder.display()),
+        }
+    }
+
     fn press(cancel: &Cancel) {
         cancel.0.store(true, Ordering::SeqCst);
     }
@@ -5179,6 +5229,92 @@ mod tests {
                 let _ = std::fs::remove_dir_all(&dir);
             }
         }
+    }
+
+    /// #7085.
+    #[test]
+    fn decompiling_an_archive_again_asks_before_it_writes_over_the_copy() {
+        for format in FORMATS {
+            for take in [Take::NoTexture, Take::Minimap, Take::Everything] {
+                let dir = temp_dir(&format!("decompile-asks-{}", format.extension()));
+                let input = packed_map(&dir, format);
+                let copy = edited_copy(&dir);
+                let before = contents(&dir);
+                let texture = |dir: &Path, _: &str| {
+                    std::fs::write(dir.join("texture.png"), "whole").unwrap();
+                    Ok(())
+                };
+                let run = (take == Take::Everything).then_some(&texture as Sidecar);
+                let go = Cancel::default();
+                let decompile = |overwrite| {
+                    super::decompile_map(&input, None, take, &|_| {}, run, &go, false, overwrite)
+                        .unwrap()
+                };
+                assert_eq!(decompile(false), Decompiled::NeedsOverwrite(copy.clone()));
+                assert_eq!(contents(&dir), before);
+                assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
+
+                let done = Decompiled::Done(copy.join("maps"), "coast.smf".into());
+                assert_eq!(decompile(true), done);
+                let now = contents(&copy);
+                assert_ne!(now[Path::new("mapinfo.lua")], b"-- my edit\nreturn {}\n");
+                assert_eq!(now[Path::new("maps/notes.txt")], b"mine");
+                let _ = std::fs::remove_dir_all(&dir);
+            }
+        }
+    }
+
+    #[test]
+    fn the_first_decompile_of_an_archive_does_not_ask() {
+        let dir = temp_dir("decompile-first");
+        let input = packed_map(&dir, archive::Format::Sdz);
+        let go = Cancel::default();
+        let done = super::decompile_map(
+            &input,
+            None,
+            Take::Minimap,
+            &|_| {},
+            None,
+            &go,
+            false,
+            false,
+        );
+        let maps = dir.join("coast-edit.sdd/maps");
+        assert_eq!(
+            done.unwrap(),
+            Decompiled::Done(maps.clone(), "coast.smf".into())
+        );
+        assert!(maps.join("minimap.png").is_file());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The folder was put there by something else while the decompile ran.
+    #[test]
+    fn a_copy_that_appears_during_a_decompile_is_asked_about() {
+        let dir = temp_dir("decompile-appears");
+        let input = packed_map(&dir, archive::Format::Sdz);
+        let go = Cancel::default();
+        for fails in [false, true] {
+            let run = |_: &Path, _: &str| {
+                edited_copy(&dir);
+                match fails {
+                    true => Err("no tiles".to_string()),
+                    false => Ok(()),
+                }
+            };
+            let take = Take::Everything;
+            let done =
+                super::decompile_map(&input, None, take, &|_| {}, Some(&run), &go, false, false);
+            let copy = dir.join("coast-edit.sdd");
+            match fails {
+                true => assert_eq!(done.unwrap_err(), "no tiles"),
+                false => assert_eq!(done.unwrap(), Decompiled::NeedsOverwrite(copy.clone())),
+            }
+            assert_eq!(contents(&copy).len(), 3);
+            assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
+            std::fs::remove_dir_all(&copy).unwrap();
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A map in its own folder, with files of the author's at names a decompile writes.

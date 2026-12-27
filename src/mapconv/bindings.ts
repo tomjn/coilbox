@@ -1574,6 +1574,11 @@ export const mcListMaps = defineCommand<{ folder: string }, { maps: string[] }>(
   "mc_list_maps",
 );
 
+/**
+ * An archive is unpacked into a folder beside it. If that is there from before,
+ * nothing is written and the answer is `needsOverwrite: true` with the folder,
+ * unless `overwrite` is set.
+ */
 export const mcDecompile = defineCommand<
   {
     inputPath: string;
@@ -1584,16 +1589,19 @@ export const mcDecompile = defineCommand<
     take?: DecompileTake;
     /** Put the map in a folder of its own, named after it, in this one. */
     outputFolder?: string;
+    overwrite?: boolean;
     onLog: Channel<LogLine>;
   },
-  {
-    directory: string;
-    /** The `.smf` that was read: the input, or the one inside its archive. */
-    smfPath: string;
-    exitCode: number;
-    mapInfo?: MapInfo | null;
-    minimap?: string | null;
-  }
+  | { needsOverwrite: true; directory: string }
+  | {
+      needsOverwrite: false;
+      directory: string;
+      /** The `.smf` that was read: the input, or the one inside its archive. */
+      smfPath: string;
+      exitCode: number;
+      mapInfo?: MapInfo | null;
+      minimap?: string | null;
+    }
 >("coilbox-mapconv", "mc_decompile");
 
 export const mcCancel = defineCommand<
