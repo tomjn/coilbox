@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 /** The Points tool's panel (issue #7240), over a real document. */
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -13,13 +19,10 @@ import {
   type PointOverlay,
 } from "../../mapDoc";
 import { LONGEST_KEY } from "../../overlayEdits";
+import { type FileRecord, holds } from "../../overlayRecords";
 import { MirrorProvider } from "../../useMirror";
 import { PointToolPanel } from "./PointToolPanel";
-import {
-  type PointToolContext,
-  PointToolProvider,
-  type PointToolState,
-} from "./pointToolContext";
+import { type PointToolContext, PointToolProvider } from "./pointToolContext";
 
 const overlay = (over: Partial<PointOverlay> = {}): PointOverlay => ({
   key: "oil",
@@ -36,6 +39,11 @@ const file = (key: string, own = false): OverlayFile => ({
   error: null,
 });
 
+const record = (key: string): FileRecord => ({
+  ...{ project: "", outDir: "", key },
+  holds: holds(file(key, true)),
+});
+
 let doc: MapDoc;
 const changes = vi.fn();
 
@@ -46,7 +54,7 @@ function Panel({
 }: {
   size: number;
   start: MapDoc;
-  state: Partial<PointToolState>;
+  state: Partial<PointToolContext>;
 }) {
   const [held, setHeld] = useState(start);
   const [adding, setAdding] = useState(state.adding ?? false);
@@ -71,6 +79,7 @@ function Panel({
     files: [],
     filesError: null,
     outDir: "",
+    records: [],
     replaceFile: async () => {},
     noteFile: () => {},
     writeBusy: false,
@@ -94,7 +103,7 @@ function Panel({
 
 const show = (
   overlays: PointOverlay[],
-  state: Partial<PointToolState> = {},
+  state: Partial<PointToolContext> = {},
   extra: Partial<MapDoc> = {},
   size = 1024,
 ) =>
@@ -141,21 +150,16 @@ describe("the key field", () => {
     expect(changes).not.toHaveBeenCalled();
   });
 
-  it("renames on leaving the field, and lists the old key as removed", () => {
+  it("renames on leaving the field", () => {
     show([overlay()]);
     type("Key", "tar");
     fireEvent.blur(field("Key"));
     expect(keys()).toEqual(["tar"]);
-    expect(doc.removedOverlays).toEqual(["oil"]);
     expect(changes).toHaveBeenCalledTimes(1);
   });
 
   it("takes back a key whose file coilbox wrote for this project", () => {
-    show(
-      [overlay()],
-      { files: [file("tar", true)] },
-      { removedOverlays: ["tar"] },
-    );
+    show([overlay()], { files: [file("tar", true)], records: [record("tar")] });
     type("Key", "tar");
     enter("Key");
     expect(keys()).toEqual(["tar"]);
@@ -241,8 +245,34 @@ describe("the selected overlay", () => {
   });
 
   it("says nothing of coilbox's own file", () => {
-    show([overlay()], { files: [file("oil", true)] });
-    expect(screen.queryByText(/was not written by coilbox/)).toBeNull();
+    show([overlay()], { files: [file("oil", true)], records: [record("oil")] });
+    expect(screen.queryByText(/do not reach the game/)).toBeNull();
+  });
+
+  it("offers the points of a file that is not this project's, or to replace it", async () => {
+    const points = [{ x: 5, z: 6 }];
+    const theirs = { ...file("oil", true), overlay: { points } };
+    const noteFile = vi.fn();
+    const replaceFile = vi.fn(async () => {});
+    show([overlay()], { files: [theirs], noteFile, replaceFile });
+    expect(
+      screen.getByText(
+        "oil.lua in this map is not from this project. Changes made here do not reach the game while that file is there.",
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Replace the file" }));
+    expect(
+      screen.getByText("The points in the file will be lost."),
+    ).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Replace" }));
+    });
+    expect(replaceFile).toHaveBeenCalledWith(overlay(), theirs);
+    fireEvent.click(screen.getByRole("button", { name: "Use its points" }));
+    expect(doc.overlays).toMatchObject([
+      { key: "oil", points: [{ x: 5, z: 6, rot: 0 }] },
+    ]);
+    expect(noteFile).toHaveBeenCalledWith(theirs, doc.overlays?.[0].fileId);
   });
 
   it("lists the value of a point, under its name, only when there is one", () => {

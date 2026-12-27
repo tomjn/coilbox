@@ -3,7 +3,8 @@ import { Button } from "@picoframe/frame";
 import { Plus } from "lucide-react";
 import type { PointOverlay } from "../../mapDoc";
 import { addOverlay, newOverlayColour } from "../../overlayEdits";
-import { overlayFromFile } from "../../overlayFiles";
+import { overlayTakenIn } from "../../overlayFiles";
+import { freeKeys } from "../../overlayRecords";
 import type { MapToolPanelProps } from "./mapTools";
 import { OverlayKeyField } from "./OverlayKeyField";
 import { usePointTool } from "./pointToolContext";
@@ -12,8 +13,16 @@ import { ListRow } from "./ToolButtons";
 /** The map's overlays, and the way to make one. */
 export function OverlayList({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
-  const { overlay, selectOverlay, adding, setAdding, carryOver, noteFile } =
-    usePointTool();
+  const {
+    overlay,
+    selectOverlay,
+    adding,
+    setAdding,
+    carryOver,
+    files,
+    records,
+    noteFile,
+  } = usePointTool();
   const overlays = doc.overlays ?? [];
   const add = (overlay: PointOverlay) => {
     change(addOverlay(doc, overlay));
@@ -45,9 +54,9 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
       {adding ? (
         <OverlayKeyField
           others={overlays.map((one) => one.key)}
-          removed={doc.removedOverlays ?? []}
+          free={freeKeys(files ?? [], records)}
           onTake={(key, replaced) => {
-            if (replaced?.own) noteFile(key, "replaced");
+            if (replaced?.own) noteFile(replaced);
             add({
               key,
               color: newOverlayColour(overlays),
@@ -57,8 +66,10 @@ export function OverlayList({ doc, change }: MapToolPanelProps) {
           }}
           onUse={(key, file) => {
             if (!file.overlay) return;
-            noteFile(key, "taken");
-            add(overlayFromFile(key, file.overlay, newOverlayColour(overlays)));
+            const color = newOverlayColour(overlays);
+            const taken = overlayTakenIn(key, file.overlay, color);
+            noteFile(file, taken.fileId);
+            add(taken);
           }}
         />
       ) : (

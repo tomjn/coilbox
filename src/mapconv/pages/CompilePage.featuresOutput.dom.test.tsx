@@ -20,7 +20,9 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { OverlayFile } from "../bindings";
 import type { MapFeature } from "../mapDoc";
+import { holds } from "../overlayRecords";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -36,6 +38,7 @@ const m = vi.hoisted(() => ({
   removed: [] as string[],
   kept: null as string | null,
   overlays: [] as unknown[],
+  overlayFiles: [] as OverlayFile[],
   skipped: [] as unknown[],
   reads: 0,
 }));
@@ -88,6 +91,7 @@ vi.mock("../bindings", () => ({
     m.removed.push(outDir);
     return { written: [], removed: [], kept: null };
   },
+  mcReadOverlays: async () => ({ files: m.overlayFiles }),
   mcWriteOverlays: async (args: unknown) => {
     m.overlays.push(args);
     return {
@@ -268,6 +272,7 @@ afterEach(() => {
   m.removed = [];
   m.kept = null;
   m.overlays = [];
+  m.overlayFiles = [];
   m.skipped = [];
   m.writeError = null;
   m.reads = 0;
@@ -445,7 +450,7 @@ describe("the point overlays", () => {
   };
 
   it("are written with their features, which nothing else places", async () => {
-    await setup({ overlays: [oil], removedOverlays: ["gas"] });
+    await setup({ overlays: [oil] });
     compile();
     await waitFor(() => expect(m.overlays).toHaveLength(1));
     expect(m.overlays).toEqual([
@@ -461,8 +466,7 @@ describe("the point overlays", () => {
             ],
           },
         ],
-        // The writer leaves the file of a key that an overlay has.
-        removed: ["gas", "oil"],
+        removed: [],
         takeOver: [],
       },
     ]);
@@ -498,7 +502,13 @@ describe("the point overlays", () => {
   });
 
   it("have their files taken away when the last one is deleted", async () => {
-    await setup({ removedOverlays: ["oil"] });
+    const file = { key: "oil", own: true, overlay: null, error: null };
+    m.overlayFiles = [file];
+    // As the settings have it after a restart.
+    m.settings["mapconv.overlayRecords"] = [
+      { project: "/m", outDir: "/m", key: "oil", holds: holds(file) },
+    ];
+    await setup({});
     compile();
     await waitFor(() => expect(m.overlays).toHaveLength(1));
     expect(m.overlays[0]).toMatchObject({ overlays: [], removed: ["oil"] });

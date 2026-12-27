@@ -3453,6 +3453,10 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "{who} からの {file} がチェックサムと一致しませんでした"
 
 #: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map is not from this project. Changes made here do not reach the game while that file is there."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFields.tsx
 msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
 msgstr ""
 
@@ -5991,6 +5995,10 @@ msgstr "{name} にはライセンス文が付属していません。"
 #, fuzzy
 msgid "{name} details"
 msgstr "{name} の詳細"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "{name} has changed since you were asked, so it was not replaced."
+msgstr ""
 
 #: src/lego/skeletonScanRead.ts
 #, fuzzy
@@ -59327,6 +59335,10 @@ msgid "The output folder {outDir} is not there, so the map is not compiled. Conn
 msgstr "出力フォルダー {outDir} がないため、マップをコンパイルしていません。ドライブを接続するか、別のフォルダーを選択してください。"
 
 #: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool."
+msgstr ""
+
+#: src/mapconv/overlayFiles.ts
 msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
 msgstr ""
 
@@ -59450,6 +59462,10 @@ msgid "The point overlay {label} has the same key as one above it, so its file c
 msgstr ""
 
 #: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} is not from this project."
+msgstr ""
+
+#: src/mapconv/problems.ts
 msgid "The point overlay {label} is not written, because {file} was not written by coilbox."
 msgstr ""
 
@@ -59465,6 +59481,10 @@ msgstr ""
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "このピースが回転する中心で、子ピースがぶら下がる点です。脚では中央ではなく上端にします。"
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "The points in the file will be lost."
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -65631,6 +65651,7 @@ msgstr "名前を選ぶには「LAN でルームを作成」を使ってくだ�
 msgid "Use it"
 msgstr "これを使う"
 
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/OverlayFileOffers.tsx
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 msgid "Use its points"

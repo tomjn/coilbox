@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { OverlayFile, OverlayFileContents } from "./bindings";
 import { emptyMapDoc, parseMapDoc, serializeMapDoc } from "./mapDoc";
 import {
-  authorsFile,
   fileTaking,
   overlayFromFile,
   overlaysToWrite,
@@ -48,14 +47,6 @@ describe("fileTaking", () => {
     const oil = file("Oil", false, "bad");
     expect(fileTaking("oil", [oil], [])).toBe(oil);
     expect(fileTaking("oil", [file("Oil", true)], ["OIL"])).toBeUndefined();
-  });
-});
-
-describe("authorsFile", () => {
-  it("is the author's file of that key, and never coilbox's", () => {
-    const oil = file("Oil", false);
-    expect(authorsFile("oil", [oil])).toBe(oil);
-    expect(authorsFile("oil", [file("oil", true)])).toBeUndefined();
   });
 });
 

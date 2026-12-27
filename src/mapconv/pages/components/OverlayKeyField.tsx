@@ -19,7 +19,7 @@ import { useKeyProblemText } from "./useKeyProblemText";
 export function OverlayKeyField({
   current,
   others,
-  removed,
+  free,
   points = 0,
   onTake,
   onUse,
@@ -28,7 +28,7 @@ export function OverlayKeyField({
   /** The keys of the other overlays. */
   others: string[];
   /** The keys whose files are this project's to replace. */
-  removed: string[];
+  free: string[];
   /** How many points the overlay has. */
   points?: number;
   /** With `replaced`, the author chose to replace that file. */
@@ -61,7 +61,7 @@ export function OverlayKeyField({
 
   const changed = draft !== (current ?? "");
   const form = keyProblem(draft, others);
-  const taken = files && fileTaking(draft, files, removed);
+  const taken = files && fileTaking(draft, files, free);
   const canTake = changed && !form && !!files;
   const asking = taken && !form && asked === place ? taken : null;
   // An empty field of a new overlay has nothing to be told yet.

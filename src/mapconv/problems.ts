@@ -24,7 +24,8 @@ import {
 } from "./mapDoc";
 import type { UnfitSpot } from "./metalImage";
 import { keyProblem } from "./overlayEdits";
-import { authorsFile, unusedFiles } from "./overlayFiles";
+import { unusedFiles } from "./overlayFiles";
+import { type FileRecord, fileInWay, keysToRemove } from "./overlayRecords";
 import { largestSide, patchesOf } from "./patchEdits";
 import type { CutOff, Heights } from "./playability";
 import { kindOf } from "./pointKinds";
@@ -130,6 +131,8 @@ export interface ProblemInputs {
   cutOff: CutOff[];
   /** The overlay files in the map's folder, or null while they have not been read. */
   overlayFiles?: OverlayFile[] | null;
+  /** What is known of those files. */
+  overlayRecords?: FileRecord[];
   /** The features that the chosen game and the map have, in small letters, or null
    *  while that is not known. */
   featureNames?: ReadonlySet<string> | null;
@@ -688,6 +691,7 @@ function overlayProblems({
   doc,
   texture,
   overlayFiles,
+  overlayRecords = [],
   featureNames,
 }: ProblemInputs): Problem[] {
   const overlays = doc.overlays ?? [];
@@ -716,12 +720,16 @@ function overlayProblems({
             : t`The key of the point overlay ${label} is not allowed, so its file cannot be written.`,
         where: show(),
       });
-    const theirs = wrong ? undefined : authorsFile(key, overlayFiles ?? []);
+    const theirs = wrong
+      ? undefined
+      : fileInWay(overlay, overlayFiles ?? [], overlayRecords);
     if (theirs) {
       const file = `mapconfig/overlays/${theirs.key}.lua`;
       out.push({
         level: "warning",
-        text: t`The point overlay ${label} is not written, because ${file} was not written by coilbox.`,
+        text: theirs.own
+          ? t`The point overlay ${label} is not written, because ${file} is not from this project.`
+          : t`The point overlay ${label} is not written, because ${file} was not written by coilbox.`,
         where: show(),
       });
     }
@@ -771,8 +779,9 @@ function overlayProblems({
     });
   });
 
-  const removed = doc.removedOverlays ?? [];
-  for (const { key } of unusedFiles(overlayFiles ?? [], overlays, removed)) {
+  const files = overlayFiles ?? [];
+  const removed = keysToRemove(doc, files, overlayRecords);
+  for (const { key } of unusedFiles(files, overlays, removed)) {
     const file = `mapconfig/overlays/${key}.lua`;
     out.push({
       level: "warning",

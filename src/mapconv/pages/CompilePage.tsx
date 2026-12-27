@@ -95,6 +95,7 @@ import {
   mcReadMapinfoForm,
   mcReadMapinfoSettings,
   mcReadMetalLayout,
+  mcReadOverlays,
   mcReadSkybox,
   mcReadTeams,
   mcRemoveFeaturePlacer,
@@ -111,6 +112,7 @@ import {
   mcWriteSkybox,
   mcWriteSplats,
   mcWriteStartBoxes,
+  type OverlayFile,
   type SeaFloor,
 } from "../bindings";
 import {
@@ -203,12 +205,21 @@ import { makeMinimap } from "../minimapRender";
 import { mirrorDoc, mirrorStartRows, rowPoint } from "../mirrorPlaced";
 import { useNoFog } from "../noFog";
 import { outputFolderProblems } from "../outputFolder";
-import { withoutRemovedOverlays } from "../overlayEdits";
 import {
-  newOverlayMemory,
+  type LeftOverlay,
   overlaysToWrite,
   skippedText,
 } from "../overlayFiles";
+import {
+  afterWrite,
+  type FileRecord,
+  holds,
+  planWrite,
+  recordsOf,
+  useOverlayRecords,
+  type WritePlan,
+  withNote,
+} from "../overlayRecords";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
 import { pointFeatures } from "../pointKinds";
@@ -653,14 +664,12 @@ export default function CompilePage() {
   );
   const [optionsError, setOptionsError] = useState<string | null>(null);
   const [writingOverlays, setWritingOverlays] = useState(false);
-  const [overlayFiles, setOverlayFiles] = useState<Awaited<
-    ReturnType<typeof mcWriteOverlays>
-  > | null>(null);
+  const [overlayFiles, setOverlayFiles] = useState<{
+    written: string[];
+    skipped: LeftOverlay[];
+  } | null>(null);
   const [overlaysError, setOverlaysError] = useState<string | null>(null);
-  // One for each project and folder, so that another folder forgets none.
-  const overlayMemories = useRef(
-    new Map<string, ReturnType<typeof newOverlayMemory>>(),
-  );
+  const [overlayRecords, changeOverlayRecords] = useOverlayRecords();
   const [packaging, setPackaging] = useState(false);
   const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
     "mapconv.packageFormat",
@@ -1320,36 +1329,23 @@ export default function CompilePage() {
     );
   }
 
-  /** What has happened to the overlay files of one project and folder. */
-  function overlayMemoryOf(dir: string) {
-    const place = `${docFolder}|${dir}`;
-    const memory = overlayMemories.current.get(place) ?? newOverlayMemory();
-    overlayMemories.current.set(place, memory);
-    return memory;
+  /** An overlay has been given the key of a file that is there. The overlay with
+   *  `fileId` has its points, or without, the author agreed to have it replaced. */
+  function noteOverlayFile(file: OverlayFile, fileId?: string) {
+    const place = { project: docFolder, outDir };
+    changeOverlayRecords((records) => withNote(records, place, file, fileId));
   }
 
-  /** An overlay has been given the key of a file that was there: its points were
-   *  `taken` in, or the author chose to have it `replaced` at a later write. */
-  function noteOverlayFile(key: string, how: "taken" | "replaced") {
-    const { taken, claimed } = overlayMemoryOf(outDir);
-    const [add, drop] = how === "taken" ? [taken, claimed] : [claimed, taken];
-    add.add(key);
-    drop.delete(key);
-  }
-
-  /** Writes the point overlays, and takes away the files of those that are gone. */
-  function writeOverlays(dir: string) {
-    const { overlays = [], removedOverlays = [] } = mapDoc.doc;
-    const { keys, taken, claimed } = overlayMemoryOf(dir);
-    for (const { key } of overlays) keys.add(key);
-    // The file of a key whose points were taken in was not made here, so only
-    // taking its overlay away removes it. A claimed one is not yet replaced.
-    const removed = [
-      ...new Set([
-        ...removedOverlays,
-        ...[...keys].filter((key) => !taken.has(key)),
-      ]),
-    ].filter((key) => !claimed.has(key));
+  /** Reads the overlay files in `dir`, writes what `plan` makes of them, and records
+   *  what is there then. */
+  function putOverlays(
+    dir: string,
+    plan: (
+      files: OverlayFile[],
+      records: FileRecord[],
+    ) => Partial<WritePlan> & Pick<WritePlan, "overlays">,
+  ) {
+    const place = { project: docFolder, outDir: dir };
     return writeKeptFile(
       {
         setWriting: setWritingOverlays,
@@ -1357,38 +1353,58 @@ export default function CompilePage() {
         setError: setOverlaysError,
       },
       async () => {
-        const done = await mcWriteOverlays({
-          outDir: dir,
-          overlays: overlaysToWrite(overlays),
-          removed,
-          takeOver: [],
-        });
-        for (const { key } of overlays) claimed.delete(key);
-        return done;
+        const { files: before } = await mcReadOverlays({ outDir: dir });
+        const {
+          overlays,
+          removed = [],
+          takeOver = [],
+          left = [],
+        } = plan(before, recordsOf(overlayRecords.current, place));
+        const record = async (written: string[]) => {
+          const { files } = await mcReadOverlays({ outDir: dir });
+          changeOverlayRecords((records) =>
+            afterWrite(records, place, overlays, before, files, written),
+          );
+          pointTool.setFiles(dir, files);
+        };
+        try {
+          const done = await mcWriteOverlays({
+            outDir: dir,
+            overlays: overlaysToWrite(overlays),
+            removed,
+            takeOver,
+          });
+          await record(done.written);
+          return { ...done, skipped: [...left, ...done.skipped] };
+        } catch (e) {
+          // A write that failed can have written some of them.
+          await record([]).catch(() => {});
+          throw e;
+        }
       },
     );
   }
 
-  /** Replaces the file of the author's that has this overlay's key, and writes
-   *  no other. The yes is not kept, so no later write can replace a file. */
-  async function replaceOverlayFile(overlay: PointOverlay) {
-    const { keys, taken } = overlayMemoryOf(outDir);
-    keys.add(overlay.key);
-    taken.delete(overlay.key);
-    await writeKeptFile(
-      {
-        setWriting: setWritingOverlays,
-        setFile: setOverlayFiles,
-        setError: setOverlaysError,
-      },
-      () =>
-        mcWriteOverlays({
-          outDir,
-          overlays: overlaysToWrite([overlay]),
-          removed: [],
-          takeOver: [overlay.key],
-        }),
-    );
+  /** Writes the point overlays, and takes away the files of those that are gone.
+   *  `overlayRecords.ts` has the rules. */
+  function writeOverlays(dir: string) {
+    const { doc } = mapDoc;
+    return putOverlays(dir, (files, records) => planWrite(doc, files, records));
+  }
+
+  /** Replaces `file`, which has this overlay's key, and writes no other. The yes was
+   *  for the file as it was shown, so one that has changed since is left. */
+  async function replaceOverlayFile(overlay: PointOverlay, file: OverlayFile) {
+    await putOverlays(outDir, (files) => {
+      const now = files.find((one) => one.key === file.key);
+      if (now && holds(now) !== holds(file)) {
+        const name = `${file.key}.lua`;
+        throw new Error(
+          t`${name} has changed since you were asked, so it was not replaced.`,
+        );
+      }
+      return { overlays: [overlay], takeOver: [overlay.key] };
+    });
   }
 
   /** The kept files, in the order they are written. `asked` is what the project
@@ -1421,10 +1437,7 @@ export default function CompilePage() {
           hasOverlays ||
           (mapDoc.ready &&
             docFolder !== "" &&
-            (mapDoc.doc.removedOverlays !== undefined ||
-              [...overlayMemories.current.values()].some(
-                (memory) => memory.keys.size > 0,
-              ))),
+            overlayRecords.current.some((one) => one.project === docFolder)),
         write: writeOverlays,
       },
     ];
@@ -2351,16 +2364,7 @@ export default function CompilePage() {
     };
   }
   function changeDoc(next: MapDoc) {
-    // A claimed file that no write has replaced is not this project's to remove,
-    // so its key is not listed as removed when the overlay gives it up.
-    // The claim can be in another folder than the one that is the output now.
-    const claimed = new Set(
-      [...overlayMemories.current]
-        .filter(([place]) => place.startsWith(`${docFolder}|`))
-        .flatMap(([, memory]) => [...memory.claimed]),
-    );
-    const kept = withoutRemovedOverlays(next, claimed);
-    changeTiles(withAuthorsFeatures(mapDoc.doc, kept));
+    changeTiles(withAuthorsFeatures(mapDoc.doc, next));
   }
   // A step from another map or folder would change this one.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -3345,6 +3349,11 @@ export default function CompilePage() {
     focusOn: (point) => focusOn(point),
     onNeedKey: settings.openForTool,
   });
+  const allRecords = overlayRecords.current;
+  const recordsHere = useMemo(
+    () => recordsOf(allRecords, { project: docFolder, outDir }),
+    [allRecords, docFolder, outDir],
+  );
   const lastLook = lookSettings(mapDoc.doc.tileLook?.settings);
   // Whose sea floor it is says what to take out where nothing was kept.
   const { tileLook } = mapDoc.doc;
@@ -3717,6 +3726,7 @@ export default function CompilePage() {
     crossed,
     paint: seaPaint(look),
     overlayFiles: mapDoc.ready ? pointTool.files : null,
+    overlayRecords: recordsHere,
     featureNames,
     outDir,
     outSuffix: outSuffix.trim(),
@@ -4216,6 +4226,7 @@ export default function CompilePage() {
                           gameName: features.gameName,
                           folder: docFolder,
                           outDir,
+                          records: recordsHere,
                           replaceFile: replaceOverlayFile,
                           noteFile: noteOverlayFile,
                           writeBusy: running || writingOverlays || packaging,

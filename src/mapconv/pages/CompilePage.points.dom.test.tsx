@@ -20,6 +20,7 @@ import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { MapDoc } from "../mapDoc";
+import { overlayDisk } from "../overlayDisk.testhelper";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -28,7 +29,8 @@ const m = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
   docText: null as string | null,
   written: null as string | null,
-  files: [] as object[],
+  /** The overlay files of each folder. */
+  disk: null as unknown as ReturnType<typeof overlayDisk>,
   readError: null as string | null,
   writeOverlays: vi.fn(),
   compiling: undefined as Promise<void> | undefined,
@@ -74,13 +76,13 @@ vi.mock("../bindings", () => ({
   },
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcReadStartBoxes: async () => ({ boxes: null }),
-  mcReadOverlays: async () => {
+  mcReadOverlays: async ({ outDir }: { outDir: string }) => {
     if (m.readError) throw new Error(m.readError);
-    return { files: m.files };
+    return { files: m.disk.read(outDir) };
   },
-  mcWriteOverlays: async (args: unknown) => {
+  mcWriteOverlays: async (args: Parameters<typeof m.disk.write>[0]) => {
     m.writeOverlays(args);
-    return { written: [], removed: [], skipped: [] };
+    return m.disk.write(args);
   },
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -172,6 +174,8 @@ vi.mock("./components/PathField", () => ({
 vi.mock("./components/useStartPositionDrag", () => ({
   useStartPositionDrag: () => {},
 }));
+
+m.disk = overlayDisk();
 
 const WORLD = 1024;
 const SCALE = 0.01;
@@ -310,7 +314,7 @@ afterEach(() => {
   document.body.innerHTML = "";
   m.settings = {};
   m.written = null;
-  m.files = [];
+  m.disk.clear();
   m.readError = null;
   m.compiling = undefined;
   m.writeOverlays.mockReset();
@@ -431,7 +435,7 @@ describe("with no overlay", () => {
   });
 
   it("asks about the key of a file in the folder, and takes another as it is", async () => {
-    m.files = [{ key: "oil", own: false, overlay: null, error: null }];
+    m.disk.set("/m", [{ key: "oil", own: false, overlay: null, error: null }]);
     await setup();
     fireEvent.click(panel().getByRole("button", { name: "Add overlay" }));
     const field = panel().getByRole("textbox", { name: "Key" });
@@ -494,12 +498,16 @@ describe("compiling after an undo", () => {
     const field = panel().getByRole("textbox", { name: "Key" });
     fireEvent.change(field, { target: { value: "oil" } });
     fireEvent.keyDown(field, { key: "Enter" });
+    click(512, 640);
+    await saved([[[512, 640, undefined]]]);
     await compile();
     expect(m.writeOverlays).toHaveBeenLastCalledWith(
-      expect.objectContaining({ removed: ["oil"] }),
+      expect.objectContaining({ removed: [] }),
     );
     expect(m.writeOverlays.mock.lastCall?.[0].overlays).toHaveLength(1);
     fireEvent.click(undo());
+    fireEvent.click(undo());
+    await saved([]);
     await compile();
     expect(m.writeOverlays).toHaveBeenLastCalledWith(
       expect.objectContaining({ overlays: [], removed: ["oil"] }),
@@ -610,7 +618,7 @@ describe("a file that the project does not use (issue #7245)", () => {
   const keys = () => (doc().overlays ?? []).map((one) => one.key);
 
   it("takes a file of coilbox's in, and writes the same points", async () => {
-    m.files = [oilFile(true)];
+    m.disk.set("/m", [oilFile(true)]);
     await setup();
     expect(m.written).toBeNull();
     await press("Use its points");
@@ -626,7 +634,7 @@ describe("a file that the project does not use (issue #7245)", () => {
   });
 
   it("takes an author's file in, and does not change it at a write", async () => {
-    m.files = [oilFile(false)];
+    m.disk.set("/m", [oilFile(false)]);
     await setup();
     await press("Use its points");
     expect(
@@ -639,10 +647,10 @@ describe("a file that the project does not use (issue #7245)", () => {
   });
 
   it("names a file that did not run, and one whose name is no key", async () => {
-    m.files = [
+    m.disk.set("/m", [
       { key: "gas", own: false, overlay: null, error: "gas.lua: bad" },
       { ...oilFile(false), key: "Tar" },
-    ];
+    ]);
     await setup();
     expect(panel().getByText("gas.lua: bad")).toBeTruthy();
     expect(panel().getByText("Tar.lua")).toBeTruthy();
@@ -653,7 +661,7 @@ describe("a file that the project does not use (issue #7245)", () => {
   });
 
   it("replaces only when the button's question is answered with yes", async () => {
-    m.files = [oilFile(false)];
+    m.disk.set("/m", [oilFile(false)]);
     await setup({ overlays: [overlay("oil", 256), overlay("gas", 768)] });
     for (const no of [
       () => press("Cancel"),
@@ -700,7 +708,7 @@ describe("a file that the project does not use (issue #7245)", () => {
     const whose = own ? "coilbox's" : "the author's";
 
     it(`asks on a new overlay for ${whose} file`, async () => {
-      m.files = [oilFile(own)];
+      m.disk.set("/m", [oilFile(own)]);
       await setup();
       await press("Add overlay");
       await typeKey(keyField(), false);
@@ -720,7 +728,7 @@ describe("a file that the project does not use (issue #7245)", () => {
     });
 
     it(`keeps no yes from a new overlay with no points, over ${whose} file`, async () => {
-      m.files = [oilFile(own)];
+      m.disk.set("/m", [oilFile(own)]);
       await setup();
       await press("Add overlay");
       await typeKey(keyField(), false);
@@ -737,7 +745,7 @@ describe("a file that the project does not use (issue #7245)", () => {
     });
 
     it(`asks on a rename to ${whose} file`, async () => {
-      m.files = [oilFile(own)];
+      m.disk.set("/m", [oilFile(own)]);
       await setup({ overlays: [overlay("tar", 256)] });
       for (const leave of [false, true]) {
         await typeKey(keyField(), leave);
@@ -776,7 +784,7 @@ describe("a file that the project does not use (issue #7245)", () => {
     waitFor(() => expect(keys()).toEqual(want), { timeout: 3000 });
 
   it("does not remove a taken in file when the taking is undone", async () => {
-    m.files = [oilFile(true)];
+    m.disk.set("/m", [oilFile(true)]);
     await setup();
     await press("Use its points");
     await compile();
@@ -787,7 +795,7 @@ describe("a file that the project does not use (issue #7245)", () => {
   });
 
   it("removes a taken in file when its overlay is deleted", async () => {
-    m.files = [oilFile(true)];
+    m.disk.set("/m", [oilFile(true)]);
     await setup();
     await press("Use its points");
     await compile();
@@ -802,20 +810,19 @@ describe("a file that the project does not use (issue #7245)", () => {
     ["deleted", () => press("Delete overlay"), []],
   ] as const) {
     it(`removes no claimed file when the overlay is ${how} unwritten`, async () => {
-      m.files = [oilFile(true)];
+      m.disk.set("/m", [oilFile(true)]);
       await setup({ overlays: [overlay("tar", 256)] });
       await rename("oil");
       await press("Replace the file");
       await giveUp();
       await savedKeys([...left]);
-      expect(doc().removedOverlays ?? []).not.toContain("oil");
       await compile();
       expect(lastWrite().removed).not.toContain("oil");
     });
   }
 
   it("removes a claimed file's overlay once a write has replaced it", async () => {
-    m.files = [oilFile(true)];
+    m.disk.set("/m", [oilFile(true)]);
     await setup({ overlays: [overlay("tar", 256)] });
     await rename("oil");
     await press("Replace the file");
@@ -838,7 +845,7 @@ describe("a file that the project does not use (issue #7245)", () => {
   };
 
   it("remembers a taken in file while another folder is written", async () => {
-    m.files = [oilFile(true)];
+    m.disk.set("/m", [oilFile(true)]);
     await setup();
     await press("Use its points");
     await compile();
@@ -853,7 +860,7 @@ describe("a file that the project does not use (issue #7245)", () => {
   });
 
   it("holds a claim while another folder is written", async () => {
-    m.files = [oilFile(true)];
+    m.disk.set("/m", [oilFile(true)]);
     await setup({ overlays: [overlay("tar", 256)] });
     await rename("oil");
     await press("Replace the file");
@@ -861,7 +868,6 @@ describe("a file that the project does not use (issue #7245)", () => {
     await compile();
     await rename("tar");
     await savedKeys(["tar"]);
-    expect(doc().removedOverlays ?? []).not.toContain("oil");
     // What was written to the other folder is still taken away from it.
     await compile();
     expect(lastWrite()).toMatchObject({ outDir: "/b" });
@@ -872,8 +878,147 @@ describe("a file that the project does not use (issue #7245)", () => {
     expect(lastWrite().removed).not.toContain("oil");
   });
 
+  const pointsIn = (dir: string) =>
+    Object.fromEntries(
+      m.disk
+        .read(dir)
+        .map((file) => [file.key, file.overlay?.points.map(({ x }) => x)]),
+    );
+  /** Closes the page and opens it again, with what it saved. */
+  const reopen = async () => {
+    cleanup();
+    await act(async () => {});
+    await setup(doc());
+  };
+  const inTheWay = /oil\.lua in this map is not from this project/;
+
+  it("leaves another project's file when the folder changes (issue #7271)", async () => {
+    m.disk.set("/b", [oilFile(true)]);
+    await setup({ overlays: [overlay("oil", 256)] });
+    await compile();
+    expect(pointsIn("/m")).toEqual({ oil: [256] });
+    expect(panel().queryByText(inTheWay)).toBeNull();
+    await writeTo("/b");
+    expect(panel().getByText(inTheWay)).toBeTruthy();
+    await compile();
+    expect(pointsIn("/b")).toEqual({ oil: [100, 300] });
+    expect(
+      screen.getByText(/The overlay oil was not written.*not from this/),
+    ).toBeTruthy();
+
+    // The question that an author's file has.
+    await press("Replace the file");
+    await press("Replace");
+    expect(pointsIn("/b")).toEqual({ oil: [256] });
+    expect(panel().queryByText(inTheWay)).toBeNull();
+    await compile();
+    expect(lastWrite()).toMatchObject({ outDir: "/b", takeOver: [] });
+    expect(lastWrite().overlays).toHaveLength(1);
+  });
+
+  it("leaves it for a project that has deleted its own (issue #7271)", async () => {
+    m.disk.set("/b", [oilFile(true)]);
+    await setup({ overlays: [overlay("oil", 256)] });
+    await compile();
+    await press("Delete overlay");
+    await savedKeys([]);
+    await writeTo("/b");
+    await compile();
+    expect(pointsIn("/b")).toEqual({ oil: [100, 300] });
+    expect(offers()).toBeTruthy();
+  });
+
+  it("takes the points of a file that the new folder has (issue #7271)", async () => {
+    m.disk.set("/b", [oilFile(true)]);
+    await setup({ overlays: [overlay("oil", 256)] });
+    await writeTo("/b");
+    await press("Use its points");
+    expect(panel().queryByText(inTheWay)).toBeNull();
+    await compile();
+    expect(pointsIn("/b")).toEqual({ oil: [100, 300] });
+    await press("Undo");
+    await savedKeys(["oil"]);
+    expect(panel().getByText(inTheWay)).toBeTruthy();
+  });
+
+  it("writes over its own file after it is opened again (issue #7271)", async () => {
+    await setup({ overlays: [overlay("oil", 256)] });
+    click(512, 640);
+    await waitFor(() => expect(doc().overlays?.[0].points).toHaveLength(2), {
+      timeout: 3000,
+    });
+    await compile();
+    await reopen();
+    expect(panel().queryByText(inTheWay)).toBeNull();
+    click(640, 768);
+    await waitFor(() => expect(doc().overlays?.[0].points).toHaveLength(3), {
+      timeout: 3000,
+    });
+    await compile();
+    expect(pointsIn("/m")).toEqual({ oil: [256, 512, 640] });
+    await press("Delete overlay");
+    await savedKeys([]);
+    await reopen();
+    await compile();
+    expect(pointsIn("/m")).toEqual({});
+  });
+
+  /** A file taken in, renamed and written. */
+  const renamed = async () => {
+    m.disk.set("/m", [oilFile(true)]);
+    await setup();
+    await press("Use its points");
+    await rename("gas");
+    await compile();
+    expect(pointsIn("/m")).toEqual({ gas: [100, 300] });
+  };
+
+  it("keeps the points when a rename and the taking are undone (issue #7275)", async () => {
+    await renamed();
+    await press("Undo");
+    await press("Undo");
+    await savedKeys([]);
+    await compile();
+    expect(pointsIn("/m")).toEqual({ gas: [100, 300] });
+    expect(within(offers() as HTMLElement).getByText("gas.lua")).toBeTruthy();
+  });
+
+  it("goes back to the first file when the rename is undone (issue #7275)", async () => {
+    await renamed();
+    await press("Undo");
+    await savedKeys(["oil"]);
+    await compile();
+    expect(pointsIn("/m")).toEqual({ oil: [100, 300] });
+  });
+
+  it("removes the renamed file when its overlay is deleted (issue #7275)", async () => {
+    await renamed();
+    await press("Delete overlay");
+    await savedKeys([]);
+    await compile();
+    expect(pointsIn("/m")).toEqual({});
+  });
+
+  it("leaves an author's file that changed after the question", async () => {
+    m.disk.set("/m", [oilFile(false)]);
+    await setup({ overlays: [overlay("oil", 256)] });
+    await press("Replace the file");
+    const changed = { points: [{ x: 9, z: 9 }] };
+    m.disk.set("/m", [{ ...oilFile(false), overlay: changed }]);
+    await press("Replace");
+    expect(m.writeOverlays).not.toHaveBeenCalled();
+    expect(pointsIn("/m")).toEqual({ oil: [9] });
+    expect(
+      panel().getByText(/oil\.lua has changed since you were asked/),
+    ).toBeTruthy();
+    // What is there now is asked about next.
+    await press("Replace the file");
+    await press("Replace");
+    expect(pointsIn("/m")).toEqual({ oil: [256] });
+  });
+
   it("offers no replace in the question while a compile runs", async () => {
-    m.files = [oilFile(false)];
+    m.disk.set("/m", [oilFile(false)]);
     let finish = () => {};
     m.compiling = new Promise<void>((done) => {
       finish = done;
@@ -935,7 +1080,7 @@ describe("the problems list (issue #7246)", () => {
   });
 
   it("lists a file that the project does not use with the tool off", async () => {
-    m.files = [{ key: "old", own: true, overlay: null, error: null }];
+    m.disk.set("/m", [{ key: "old", own: true, overlay: null, error: null }]);
     m.draft = READY;
     m.handle = scene().handle;
     render(

@@ -1,9 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Input } from "@picoframe/frame";
+import { Button, Input } from "@picoframe/frame";
 import { useEffect, useId, useRef, useState } from "react";
 import { ConfirmPopover } from "@/components/ConfirmPopover";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { OverlayFile } from "../../bindings";
 import type { PointOverlay } from "../../mapDoc";
 import {
   changeOverlay,
@@ -11,7 +12,8 @@ import {
   renameOverlay,
   takeOverlay,
 } from "../../overlayEdits";
-import { authorsFile, overlayFromFile } from "../../overlayFiles";
+import { overlayTakenIn } from "../../overlayFiles";
+import { fileInWay, freeKeys } from "../../overlayRecords";
 import { useCommitDraft } from "./CommitField";
 import type { MapToolPanelProps } from "./mapTools";
 import { OverlayKeyField } from "./OverlayKeyField";
@@ -107,6 +109,7 @@ export function OverlayFields({
   const { t } = useLingui();
   const {
     files,
+    records,
     nextValue,
     setNextValue,
     carryOver,
@@ -125,8 +128,16 @@ export function OverlayFields({
     value: overlay.description ?? "",
     onCommit: (text) => set({ description: text }),
   });
-  const inWay = files && authorsFile(overlay.key, files);
+  const inWay = files && fileInWay(overlay, files, records);
   const file = inWay ? `${inWay.key}.lua` : "";
+  const use = (key: string, used: OverlayFile) => {
+    if (!used.overlay) return;
+    const read = overlayTakenIn(key, used.overlay, overlay.color);
+    carryOver(overlay.key, key);
+    noteFile(used, read.fileId);
+    change(takeOverlay(doc, index, read));
+    selectOverlay(index);
+  };
   return (
     <>
       <div className="grid grid-cols-2 items-start gap-1.5">
@@ -135,25 +146,18 @@ export function OverlayFields({
           others={(doc.overlays ?? [])
             .filter((_, i) => i !== index)
             .map((one) => one.key)}
-          removed={doc.removedOverlays ?? []}
+          free={freeKeys(files ?? [], records, overlay.fileId)}
           points={overlay.points.length}
           onTake={(key, replaced) => {
             carryOver(overlay.key, key);
-            if (replaced?.own) noteFile(key, "replaced");
+            if (replaced?.own) noteFile(replaced);
             change(renameOverlay(doc, index, key));
             // With no point there is nothing to write yet, and the yes is not
             // kept: the button below asks again.
             if (replaced && !replaced.own && overlay.points.length > 0)
-              void replaceFile({ ...overlay, key });
+              void replaceFile({ ...overlay, key }, replaced);
           }}
-          onUse={(key, used) => {
-            if (!used.overlay) return;
-            const read = overlayFromFile(key, used.overlay, overlay.color);
-            carryOver(overlay.key, key);
-            noteFile(key, "taken");
-            change(takeOverlay(doc, index, read));
-            selectOverlay(index);
-          }}
+          onUse={use}
         />
         <TextField
           label={t`Name`}
@@ -199,11 +203,28 @@ export function OverlayFields({
       {inWay && (
         <div className="space-y-1.5">
           <p className="break-words text-xs text-destructive">
-            <Trans>
-              {file} in this map was not written by coilbox. Changes made here
-              do not reach the game while that file is there.
-            </Trans>
+            {inWay.own ? (
+              <Trans>
+                {file} in this map is not from this project. Changes made here
+                do not reach the game while that file is there.
+              </Trans>
+            ) : (
+              <Trans>
+                {file} in this map was not written by coilbox. Changes made here
+                do not reach the game while that file is there.
+              </Trans>
+            )}
           </p>
+          {inWay.own && inWay.overlay && !keyProblem(overlay.key, []) && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 px-2"
+              onClick={() => use(overlay.key, inWay)}
+            >
+              <Trans>Use its points</Trans>
+            </Button>
+          )}
           {!keyProblem(overlay.key, []) && (
             <ConfirmPopover
               // A question about one file is not an answer about another.
@@ -215,10 +236,14 @@ export function OverlayFields({
                 disabled: writeBusy || overlay.points.length === 0,
               }}
               heading={t`Replace ${file}?`}
-              description={t`Any other fields and any Lua in the file will be lost.`}
+              description={
+                inWay.own
+                  ? t`The points in the file will be lost.`
+                  : t`Any other fields and any Lua in the file will be lost.`
+              }
               confirmLabel={t`Replace`}
               busyLabel={t`Replacing…`}
-              onConfirm={() => replaceFile(overlay)}
+              onConfirm={() => replaceFile(overlay, inWay)}
             >
               <Trans>Replace the file</Trans>
             </ConfirmPopover>

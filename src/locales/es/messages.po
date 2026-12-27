@@ -3453,6 +3453,10 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "{file} de {who} no coincidió con su suma de comprobación"
 
 #: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map is not from this project. Changes made here do not reach the game while that file is there."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFields.tsx
 msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
 msgstr ""
 
@@ -5991,6 +5995,10 @@ msgstr "{name} no incluye ningún texto de licencia."
 #, fuzzy
 msgid "{name} details"
 msgstr "Detalles de {name}"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "{name} has changed since you were asked, so it was not replaced."
+msgstr ""
 
 #: src/lego/skeletonScanRead.ts
 #, fuzzy
@@ -59326,6 +59334,10 @@ msgid "The output folder {outDir} is not there, so the map is not compiled. Conn
 msgstr "La carpeta de salida {outDir} no está ahí, así que el mapa no se compila. Conecta su unidad o elige otra carpeta."
 
 #: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool."
+msgstr ""
+
+#: src/mapconv/overlayFiles.ts
 msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
 msgstr ""
 
@@ -59449,6 +59461,10 @@ msgid "The point overlay {label} has the same key as one above it, so its file c
 msgstr ""
 
 #: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} is not from this project."
+msgstr ""
+
+#: src/mapconv/problems.ts
 msgid "The point overlay {label} is not written, because {file} was not written by coilbox."
 msgstr ""
 
@@ -59464,6 +59480,10 @@ msgstr ""
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "El punto sobre el que gira esta parte y del que cuelgan sus hijos. Una pierna lo quiere en su parte superior, no en el centro."
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "The points in the file will be lost."
+msgstr ""
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -65630,6 +65650,7 @@ msgstr "Usa Alojar en LAN para elegir un nombre."
 msgid "Use it"
 msgstr "Usarlo"
 
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/OverlayFileOffers.tsx
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 msgid "Use its points"

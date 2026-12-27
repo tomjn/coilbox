@@ -2827,6 +2827,10 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "{file} from {who} did not match its checksum"
 
 #: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map is not from this project. Changes made here do not reach the game while that file is there."
+msgstr "{file} in this map is not from this project. Changes made here do not reach the game while that file is there."
+
+#: src/mapconv/pages/components/OverlayFields.tsx
 msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
 msgstr "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
 
@@ -4865,6 +4869,10 @@ msgstr "{name} comes with no licence text."
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "{name} details"
 msgstr "{name} details"
+
+#: src/mapconv/pages/CompilePage.tsx
+msgid "{name} has changed since you were asked, so it was not replaced."
+msgstr "{name} has changed since you were asked, so it was not replaced."
 
 #: src/lego/skeletonScanRead.ts
 msgid "{name} has no model coilbox can read."
@@ -48116,6 +48124,10 @@ msgid "The output folder {outDir} is not there, so the map is not compiled. Conn
 msgstr "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
 
 #: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool."
+msgstr "The overlay {key} was not written. {file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool."
+
+#: src/mapconv/overlayFiles.ts
 msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
 msgstr "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
 
@@ -48217,6 +48229,10 @@ msgid "The point overlay {label} has the same key as one above it, so its file c
 msgstr "The point overlay {label} has the same key as one above it, so its file cannot be written."
 
 #: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} is not from this project."
+msgstr "The point overlay {label} is not written, because {file} is not from this project."
+
+#: src/mapconv/problems.ts
 msgid "The point overlay {label} is not written, because {file} was not written by coilbox."
 msgstr "The point overlay {label} is not written, because {file} was not written by coilbox."
 
@@ -48231,6 +48247,10 @@ msgstr "The point overlay {label} uses the picture {picture}, which the project 
 #: src/lego/pages/BuilderPage.tsx
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "The points in the file will be lost."
+msgstr "The points in the file will be lost."
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "The portrait this line shows"
@@ -53206,6 +53226,7 @@ msgstr "Use Host on LAN to pick a name."
 msgid "Use it"
 msgstr "Use it"
 
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/OverlayFileOffers.tsx
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 msgid "Use its points"

@@ -6,10 +6,9 @@
  * file changed by hand can hold a key twice. An edit that cannot be done answers
  * the same document.
  *
- * Renaming or deleting an overlay puts its old key in `removedOverlays` in the
- * same edit, so that the file written for it can be removed. Points follow
- * "Mirror what I place" as metal spots do, and the points of one overlay never
- * touch those of another.
+ * Which files are removed for a renamed or deleted overlay is in
+ * `overlayRecords.ts`. Points follow "Mirror what I place" as metal spots do, and
+ * the points of one overlay never touch those of another.
  *
  * A point's kind is picked here and saved (issue #7241), so the view, the file
  * and every player agree. It is part of the edit that causes it, so undo takes it
@@ -84,39 +83,17 @@ export function newOverlayColour(overlays: readonly PointOverlay[]): string {
 const finite = (...numbers: (number | undefined)[]) =>
   numbers.every((n) => n === undefined || Number.isFinite(n));
 
-/** The document with `overlays`, with `old` listed as removed unless an overlay
- *  still has it or it was never allowed, and `used` taken off the list. */
-function withKeys(
+/** The document with `overlays`. The id of `gone`, which is no longer one of them, is
+ *  listed as deleted. */
+function withOverlays(
   doc: MapDoc,
   overlays: PointOverlay[],
-  old?: string,
-  used?: string,
+  gone?: PointOverlay,
 ): MapDoc {
-  const removed = new Set(doc.removedOverlays);
-  // No file is written for a key that was never allowed.
-  if (
-    old !== undefined &&
-    !keyProblem(old, []) &&
-    !overlays.some((one) => one.key === old)
-  )
-    removed.add(old);
-  if (used !== undefined) removed.delete(used);
-  const next: MapDoc = { ...doc, overlays, removedOverlays: [...removed] };
+  const next: MapDoc = { ...doc, overlays };
   if (overlays.length === 0) delete next.overlays;
-  if (removed.size === 0) delete next.removedOverlays;
-  return next;
-}
-
-/** The document with `keys` taken off the list of removed keys, or itself. */
-export function withoutRemovedOverlays(
-  doc: MapDoc,
-  keys: ReadonlySet<string>,
-): MapDoc {
-  const old = doc.removedOverlays ?? [];
-  const removed = old.filter((key) => !keys.has(key));
-  if (removed.length === old.length) return doc;
-  const next: MapDoc = { ...doc, removedOverlays: removed };
-  if (removed.length === 0) delete next.removedOverlays;
+  if (gone?.fileId !== undefined)
+    next.deletedFileIds = [...(doc.deletedFileIds ?? []), gone.fileId];
   return next;
 }
 
@@ -127,7 +104,7 @@ export function addOverlay(doc: MapDoc, overlay: PointOverlay): MapDoc {
   const keys = overlays.map((one) => one.key);
   return keyProblem(overlay.key, keys)
     ? doc
-    : withKeys(doc, [...overlays, overlay], undefined, overlay.key);
+    : withOverlays(doc, [...overlays, overlay]);
 }
 
 export function renameOverlay(doc: MapDoc, index: number, key: string): MapDoc {
@@ -136,16 +113,14 @@ export function renameOverlay(doc: MapDoc, index: number, key: string): MapDoc {
   if (!old || old.key === key) return doc;
   const others = overlays.filter((_, i) => i !== index).map((one) => one.key);
   if (keyProblem(key, others)) return doc;
-  return withKeys(
+  return withOverlays(
     doc,
     overlays.map((one, i) => (i === index ? { ...one, key } : one)),
-    old.key,
-    key,
   );
 }
 
 /** Put `overlay`, as read from a file, in place of the one at `index`, which
- *  keeps its colour. Its old key is listed as a rename's is. */
+ *  keeps its colour. The old one is deleted. */
 export function takeOverlay(
   doc: MapDoc,
   index: number,
@@ -156,13 +131,12 @@ export function takeOverlay(
   if (!old) return doc;
   const others = overlays.filter((_, i) => i !== index).map((one) => one.key);
   if (keyProblem(overlay.key, others)) return doc;
-  return withKeys(
+  return withOverlays(
     doc,
     overlays.map((one, i) =>
       i === index ? { ...overlay, color: old.color } : one,
     ),
-    old.key,
-    overlay.key,
+    old,
   );
 }
 
@@ -187,10 +161,10 @@ export function deleteOverlay(doc: MapDoc, index: number): MapDoc {
   const overlays = overlaysOf(doc);
   const old = overlays[index];
   if (!old) return doc;
-  return withKeys(
+  return withOverlays(
     doc,
     overlays.filter((_, i) => i !== index),
-    old.key,
+    old,
   );
 }
 

@@ -84,6 +84,9 @@ export interface PointOverlay {
   name?: string;
   description?: string;
   color: string;
+  /** Names the overlay, whatever its key, when its points were taken in from a file
+   *  of the map (`overlayRecords.ts`). */
+  fileId?: string;
   /** What the value is called, such as "Barrels". */
   valueName?: string;
   kinds: PointKind[];
@@ -222,9 +225,8 @@ export interface MapDoc {
   mapOptions?: MapOption[];
   /** The point overlays. Absent with none. */
   overlays?: PointOverlay[];
-  /** The keys that no overlay has any more, whose files are out of date. Absent
-   *  with none. */
-  removedOverlays?: string[];
+  /** The `fileId` of each overlay that was deleted. Absent with none. */
+  deletedFileIds?: string[];
   /** Any field this version does not know, kept for the next save. */
   [unknown: string]: unknown;
 }
@@ -500,7 +502,7 @@ function overlay(v: unknown, path: string): PointOverlay {
   return {
     ...raw,
     key: text(raw.key, `${path}.key`),
-    ...texts(raw, path, "name", "description", "valueName"),
+    ...texts(raw, path, "name", "description", "valueName", "fileId"),
     color: text(raw.color, `${path}.color`),
     kinds: each(raw.kinds, `${path}.kinds`, pointKind),
     points: each(raw.points, `${path}.points`, overlayPoint),
@@ -753,14 +755,10 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.overlays === undefined
           ? {}
           : { overlays: each(top.overlays, "overlays", overlay) }),
-        ...(top.removedOverlays === undefined
+        ...(top.deletedFileIds === undefined
           ? {}
           : {
-              removedOverlays: each(
-                top.removedOverlays,
-                "removedOverlays",
-                text,
-              ),
+              deletedFileIds: each(top.deletedFileIds, "deletedFileIds", text),
             }),
       },
     };

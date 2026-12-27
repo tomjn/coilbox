@@ -19,17 +19,12 @@ import { LONGEST_KEY } from "./overlayEdits";
 import { kindOf } from "./pointKinds";
 import { normalRot } from "./symmetry";
 
-/** What has happened to the overlay files since the page opened, for one project
- *  and folder. */
-export const newOverlayMemory = () => ({
-  /** The keys written, for undo: an overlay it takes back is not in the
-   *  project's list of removed keys. */
-  keys: new Set<string>(),
-  /** The keys of files whose points were taken in. */
-  taken: new Set<string>(),
-  /** The keys of files the author chose to replace, which no write has yet. */
-  claimed: new Set<string>(),
-});
+/** An overlay that was not written, by the page's choice or by the writer's. */
+export type LeftOverlay = Pick<SkippedOverlay, "key"> & {
+  /** `notOurs`: coilbox wrote the file that is there, but not for this project
+   *  (`overlayRecords.ts`). */
+  why: SkippedOverlay["why"] | "notOurs";
+};
 
 /** The overlays as `mcWriteOverlays` takes them, with the feature of each point's
  *  kind in place of the kind. */
@@ -50,11 +45,13 @@ export const overlaysToWrite = (
     })),
   }));
 
-function whyText({ key, why }: SkippedOverlay): string {
+function whyText({ key, why }: LeftOverlay): string {
   const file = `mapconfig/overlays/${key}.lua`;
   switch (why) {
     case "author":
       return t`The overlay ${key} was not written. ${file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay.`;
+    case "notOurs":
+      return t`The overlay ${key} was not written. ${file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool.`;
     case "repeated":
       return t`A second overlay with the key ${key} was not written. Each overlay needs a key of its own.`;
     case "badKey":
@@ -63,7 +60,7 @@ function whyText({ key, why }: SkippedOverlay): string {
 }
 
 /** Why some overlays were not written, or null when all were. */
-export const skippedText = (skipped: readonly SkippedOverlay[]) =>
+export const skippedText = (skipped: readonly LeftOverlay[]) =>
   skipped.length === 0 ? null : skipped.map(whyText).join(" ");
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -71,26 +68,17 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 /**
  * The file that stops an overlay from taking `key`, because the next write could
  * replace it. A file is this project's to replace when coilbox wrote it and the
- * key is one of `removed`.
+ * key is one of `free`.
  */
 export function fileTaking(
   key: string,
   files: readonly OverlayFile[],
-  removed: readonly string[],
+  free: readonly string[],
 ): OverlayFile | undefined {
   return files.find(
     (file) =>
-      same(file.key, key) &&
-      !(file.own && removed.some((old) => same(old, key))),
+      same(file.key, key) && !(file.own && free.some((one) => same(one, key))),
   );
-}
-
-/** The file of the author's where the overlay with `key` would be written. */
-export function authorsFile(
-  key: string,
-  files: readonly OverlayFile[],
-): OverlayFile | undefined {
-  return files.find((file) => !file.own && same(file.key, key));
 }
 
 /** The files that no overlay of the project is written to, and whose points can
@@ -167,3 +155,9 @@ export function overlayFromFile(
     points,
   };
 }
+
+/** The overlay that a file describes, with an id of its own, for points that are
+ *  taken into the project. */
+export const overlayTakenIn = (
+  ...from: Parameters<typeof overlayFromFile>
+) => ({ ...overlayFromFile(...from), fileId: crypto.randomUUID() });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Inspection, SeaPaint } from "./bindings";
 import { emptyMapDoc, type MapDoc, type PointOverlay } from "./mapDoc";
+import { holds } from "./overlayRecords";
 import { cutOffStarts, heightsOf, type MoveClassSpec } from "./playability";
 import { effectiveStarts, findProblems, type ProblemInputs } from "./problems";
 
@@ -570,6 +571,10 @@ describe("point overlays (issue #7246)", () => {
     overlay: null,
     error: null,
   });
+  const record = (key: string) => ({
+    ...{ project: "/p", outDir: "/m", key },
+    holds: holds(file(key)),
+  });
   const found = (overlays: PointOverlay[], over: Partial<ProblemInputs> = {}) =>
     findProblems(
       good({
@@ -585,6 +590,7 @@ describe("point overlays (issue #7246)", () => {
     expect(
       found([overlay(), overlay({ key: "gas" })], {
         overlayFiles: [file("oil"), file("gas")],
+        overlayRecords: [record("oil"), record("gas")],
       }),
     ).toEqual([]);
   });
@@ -654,6 +660,16 @@ describe("point overlays (issue #7246)", () => {
     ]);
   });
 
+  it("says when a file of another project is in the way", () => {
+    expect(found([overlay()], { overlayFiles: [file("oil")] })).toEqual([
+      {
+        level: "warning",
+        text: "The point overlay oil is not written, because mapconfig/overlays/oil.lua is not from this project.",
+        where: show,
+      },
+    ]);
+  });
+
   it("lists a file that no overlay uses, unless the next write removes it", () => {
     const overlayFiles = [file("old")];
     expect(found([], { overlayFiles })).toEqual([
@@ -663,7 +679,7 @@ describe("point overlays (issue #7246)", () => {
         where: { tool: "points" },
       },
     ]);
-    const removed = doc({ removedOverlays: ["old"] });
-    expect(found([], { overlayFiles, doc: removed })).toEqual([]);
+    const overlayRecords = [record("old")];
+    expect(found([], { overlayFiles, overlayRecords })).toEqual([]);
   });
 });
