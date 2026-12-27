@@ -468,6 +468,17 @@ describe("the point overlays", () => {
     ]);
     expect(m.written).toEqual([]);
     expect(m.placed).toEqual([]);
+    // A compile that worked closes the Output drawer, so it is opened after the run.
+    const write = screen.getByRole<HTMLButtonElement>("button", {
+      name: /^Write$/,
+    });
+    await waitFor(() => expect(write.disabled).toBe(false));
+    await act(async () => {});
+    const drawer = document.querySelector(
+      '[aria-controls="compile-output"]',
+    ) as HTMLElement;
+    expect(drawer.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(drawer);
     expect(await screen.findByText("Wrote the point overlays")).toBeTruthy();
   });
 
