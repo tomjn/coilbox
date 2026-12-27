@@ -10,7 +10,7 @@ import {
   Swords,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Switch } from "@/components/ui/switch";
 import { FactionLogo } from "@/factions/FactionLogo";
@@ -235,8 +235,11 @@ function HandmadeGalaxy({
         .filter((nodeId) => !run.battles[nodeId])
         .join("\0")
     : "";
+  // A refused save puts the same conquest back, so it is tried once for each.
+  const triedFor = useRef<ConquestState | null>(null);
   useEffect(() => {
-    if (!saved || !run || drawn === "") return;
+    if (!saved || !run || drawn === "" || triedFor.current === saved) return;
+    triedFor.current = saved;
     // A refused save changes nothing: the battles still apply on this visit.
     saveFor(id, { ...saved, handmade: { ...run, battles } }).catch(() => {});
   }, [id, saved, run, battles, drawn, saveFor]);
