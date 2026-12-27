@@ -11,8 +11,10 @@
 //! not fail the write, or the project could not be compiled.
 
 use std::collections::HashSet;
-use std::io::ErrorKind;
+use std::fs::File;
+use std::io::{ErrorKind, Read};
 use std::path::Path;
+use std::time::{Duration, Instant};
 
 use coilbox_springlua::SpringLua;
 use serde::{Deserialize, Serialize};
@@ -81,6 +83,11 @@ pub struct Written {
     pub skipped: Vec<Skipped>,
 }
 
+/// The longest key whose file can be written. A file name can have 255 bytes. `.lua`
+/// takes 4, and `coilbox_portable::new_beside`, which names the file while it is
+/// written, adds up to 37: 7 of its own, a process id of 10 digits and a count of 20.
+const LONGEST_KEY: usize = 255 - 4 - 37;
+
 /// The rule of `keyProblem` in `overlayEdits.ts`.
 fn good_key(key: &str) -> bool {
     let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_';
@@ -90,6 +97,7 @@ fn good_key(key: &str) -> bool {
         .is_some_and(|n| matches!(n.as_bytes(), [b'1'..=b'9']));
     key.starts_with(|c: char| c.is_ascii_lowercase())
         && key.chars().all(plain)
+        && key.len() <= LONGEST_KEY
         && !port
         && !RESERVED.contains(&key)
 }
@@ -183,6 +191,7 @@ pub fn write(
     );
     clear(root, &gone, &mut files)?;
     if !wanted.is_empty() {
+        refuse_linked_folder(root)?;
         coilbox_portable::refuse_read_only(root)?;
     }
     for (index, key, text) in wanted {
@@ -208,11 +217,25 @@ pub fn write(
     Ok(out)
 }
 
+/// Refuse a link at the overlays' folder, also one to another folder of the map, whose
+/// files are not overlays.
+fn refuse_linked_folder(root: &Path) -> Result<(), String> {
+    let folder = on_disk(root, FOLDER);
+    if project_files::is_link(&folder) {
+        return Err(format!(
+            "{} is a link, so the overlays are not written. Replace it with a folder.",
+            folder.display()
+        ));
+    }
+    Ok(())
+}
+
 /// Remove the files of `keys` that coilbox wrote, and the folders that leaves empty.
 fn clear(root: &Path, keys: &[&str], out: &mut Placement) -> Result<(), String> {
     for key in keys {
         let rel = file_of(key);
         if read_text(&on_disk(root, &rel))?.is_some_and(|text| is_ours(&text)) {
+            refuse_linked_folder(root)?;
             coilbox_portable::refuse_read_only(root)?;
             remove_ours(root, &rel, out)?;
         }
@@ -264,9 +287,32 @@ pub struct FoundPoint {
     pub heading: Option<f64>,
 }
 
+/// What one read of the folder may take, whatever is in it.
+#[derive(Clone, Copy)]
+struct Most {
+    /// How many files are run.
+    files: usize,
+    time: Duration,
+    /// The bytes of JSON that the files' contents and errors come to.
+    size: usize,
+}
+
+/// 20 files of 500 points, more than a map is likely to have, took 0.17 seconds in a
+/// debug build and came to 827,691 bytes. This is 10 times the files, and 59 times the
+/// time and 20 times the bytes, so that 200 files of that size fit too.
+const MOST: Most = Most {
+    files: 200,
+    time: Duration::from_secs(10),
+    size: 16 << 20,
+};
+
 /// The overlay files under `root`, by name. A map with no such folder has none, and a
-/// file that does not run has its own error.
+/// file that does not run, or that is left out for a limit, has its own error.
 pub fn read(root: &Path) -> Result<Vec<Found>, String> {
+    read_within(root, MOST)
+}
+
+fn read_within(root: &Path, most: Most) -> Result<Vec<Found>, String> {
     let folder = on_disk(root, FOLDER);
     let could_not = |e| format!("could not read {}: {e}", folder.display());
     let listed = match std::fs::read_dir(&folder) {
@@ -274,27 +320,53 @@ pub fn read(root: &Path) -> Result<Vec<Found>, String> {
         Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
         Err(e) => return Err(could_not(e)),
     };
-    let mut found = Vec::new();
+    project_files::refuse_way_out(root, &folder)?;
+    let mut paths = Vec::new();
     for entry in listed {
         let path = entry.map_err(could_not)?.path();
         let is_lua = path
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("lua"));
-        if !is_lua || !path.is_file() {
-            continue;
+        if is_lua && path.is_file() {
+            paths.push(path);
         }
+    }
+    paths.sort();
+
+    let ends = Instant::now() + most.time;
+    let mut size_left = most.size;
+    let mut found: Vec<Found> = Vec::new();
+    for path in &paths {
         let stem = path.file_stem().and_then(|stem| stem.to_str());
         let name = path.file_name().and_then(|name| name.to_str());
         let Some((key, name)) = stem.zip(name) else {
             continue;
         };
-        let (own, ran) = match read_text(&path) {
-            Ok(text) => (
-                text.is_some_and(|text| is_ours(&text)),
-                contents(root, &format!("{FOLDER}/{name}")),
-            ),
+        let rel = format!("{FOLDER}/{name}");
+        let (own, mut ran) = match is_marked(root, path) {
+            Ok(own) if found.len() >= most.files => {
+                let files = most.files;
+                (
+                    own,
+                    Err(format!("{rel} was not run, only the first {files} are")),
+                )
+            }
+            Ok(own) => (own, contents(root, &rel, ends, most.time)),
             Err(e) => (false, Err(e)),
         };
+        let size = match &ran {
+            Ok(contents) => serde_json::to_vec(contents).map_or(usize::MAX, |json| json.len()),
+            Err(e) => e.len(),
+        };
+        match size_left.checked_sub(size) {
+            Some(left) => size_left = left,
+            None => {
+                let size = most.size;
+                ran = Err(format!(
+                    "{rel} was left out, all the files can hold {size} bytes between them"
+                ));
+            }
+        }
         let (overlay, error) = match ran {
             Ok(overlay) => (Some(overlay), None),
             Err(e) => (None, Some(e)),
@@ -306,17 +378,46 @@ pub fn read(root: &Path) -> Result<Vec<Found>, String> {
             error,
         });
     }
-    found.sort_by(|a, b| a.key.cmp(&b.key));
     Ok(found)
 }
 
+/// Whether coilbox wrote the file at `path`, which is refused if a link takes it out of
+/// `root`.
+fn is_marked(root: &Path, path: &Path) -> Result<bool, String> {
+    project_files::refuse_way_out(root, path)?;
+    File::open(path)
+        .and_then(starts_marked)
+        .map_err(|e| format!("could not read {}: {e}", path.display()))
+}
+
+/// Whether the first line is coilbox's. Only the start is read, which is longer than
+/// that line.
+fn starts_marked(file: impl Read) -> std::io::Result<bool> {
+    let mut start = Vec::new();
+    file.take(4 * MARKER.len() as u64).read_to_end(&mut start)?;
+    Ok(is_ours(&String::from_utf8_lossy(&start)))
+}
+
 /// Run the file at `rel` in a VM of its own, so that one which uses up the limits
-/// does not stop the next.
-fn contents(root: &Path, rel: &str) -> Result<Contents, String> {
+/// does not stop the next. The time is that of all the files, which ends at `ends`.
+fn contents(root: &Path, rel: &str, ends: Instant, time: Duration) -> Result<Contents, String> {
+    let too_late = || {
+        let time = time.as_secs();
+        format!("{rel} was left out, running the files took more than {time} seconds")
+    };
+    let left = ends.saturating_duration_since(Instant::now());
+    if left.is_zero() {
+        return Err(too_late());
+    }
     let lua = SpringLua::new(root).map_err(|e| format!("could not start the Lua VM: {e}"))?;
-    let value = lua
-        .include_value(rel)
-        .map_err(|e| format!("could not run {rel}: {e}"))?;
+    lua.set_time_limit(left);
+    let value = lua.include_value(rel).map_err(|e| {
+        if Instant::now() >= ends {
+            too_late()
+        } else {
+            format!("could not run {rel}: {e}")
+        }
+    })?;
     if !value.is_object() && !value.is_array() {
         return Err(format!("{rel} does not return a table"));
     }
@@ -604,6 +705,23 @@ mod tests {
     }
 
     #[test]
+    fn a_key_can_be_as_long_as_its_file_can_be_written() {
+        let root = temp_dir("overlays");
+        let [longest, longer] = [214, 215].map(|length| "a".repeat(length));
+        // What the file is called while it is written, at its longest.
+        let partial = format!(".{longest}.lua.{}.{}.tmp", u32::MAX, u64::MAX);
+        assert_eq!(partial.len(), 255);
+        let both = [&longest, &longer].map(|key| overlay(key, vec![at(1.0, 2.0)]));
+        let out = write(&root, &both, std::slice::from_ref(&longer), &[]).unwrap();
+        assert_eq!(out.written, [file_of(&longest)]);
+        assert_eq!(out.skipped.len(), 1);
+        assert_eq!(out.skipped[0].why, Why::BadKey);
+        // One that no file name can hold does not fail the write either.
+        write(&root, &[], &["a".repeat(300), longest], &[]).unwrap();
+        assert!(!root.join("mapconfig").exists());
+    }
+
+    #[test]
     fn overlays_with_bad_and_repeated_keys_are_passed_over_and_named() {
         let root = temp_dir("overlays");
         let map = root.join("map");
@@ -682,6 +800,139 @@ mod tests {
             serde_json::to_value(&found[3].overlay).unwrap(),
             serde_json::json!({ "points": [{ "x": 16.0, "z": 1.0 }] })
         );
+    }
+
+    /// 20 files of 500 points with every field.
+    fn real_sized(root: &Path) {
+        let point = |i: usize| Point {
+            rot: 90.0,
+            value: Some(i as f64 + 0.5),
+            feature: Some("oilseep_medium".into()),
+            ..at(8.0 * i as f64, 8192.0)
+        };
+        let overlays: Vec<_> = (0..20)
+            .map(|n| Overlay {
+                name: Some("Oil".into()),
+                description: Some("Build derricks here".into()),
+                value_name: Some("Barrels".into()),
+                ..overlay(&format!("oil_{n}"), (0..500).map(point).collect())
+            })
+            .collect();
+        write(root, &overlays, &[], &[]).unwrap();
+    }
+
+    #[test]
+    fn a_real_sized_folder_is_within_the_limits() {
+        let root = temp_dir("overlays");
+        real_sized(&root);
+        let found = read(&root).unwrap();
+        assert_eq!(found.len(), 20);
+        for file in found {
+            assert_eq!(file.error, None);
+            assert_eq!(file.overlay.unwrap().points.len(), 500);
+        }
+    }
+
+    /// The error of each file of a read held to `most`, by key.
+    fn errors(root: &Path, most: Most) -> Vec<(String, Option<String>)> {
+        let found = read_within(root, most).unwrap();
+        assert!(found
+            .iter()
+            .all(|f| f.overlay.is_some() != f.error.is_some()));
+        found.into_iter().map(|f| (f.key, f.error)).collect()
+    }
+
+    #[test]
+    fn files_over_the_number_are_named_and_not_run() {
+        let root = temp_dir("overlays");
+        for key in ["a", "b", "c"] {
+            put(&root, key, &format!("{MARKER}\nreturn {{}}"));
+        }
+        let most = Most { files: 2, ..MOST };
+        assert!(read_within(&root, most).unwrap().iter().all(|f| f.own));
+        let found = errors(&root, most);
+        assert_eq!((&found[0].1, &found[1].1), (&None, &None));
+        assert!(found[2].1.as_ref().unwrap().contains("only the first 2"));
+    }
+
+    #[test]
+    fn the_files_share_one_time_limit() {
+        let root = temp_dir("overlays");
+        put(&root, "a", "return {}");
+        put(&root, "b", "while true do end");
+        put(&root, "c", "return {}");
+        let time = Duration::from_millis(50);
+        let found = errors(&root, Most { time, ..MOST });
+        for (_, error) in &found[1..] {
+            assert!(error.as_ref().unwrap().contains("running the files took"));
+        }
+    }
+
+    #[test]
+    fn the_files_share_one_size_limit() {
+        let root = temp_dir("overlays");
+        let text = "return { name = string.rep('a', 600) }";
+        for key in ["a", "b"] {
+            put(&root, key, text);
+        }
+        // An error counts too.
+        put(&root, "c", "error(string.rep('a', 600))");
+        put(&root, "d", "return {}");
+        let found = errors(&root, Most { size: 1000, ..MOST });
+        assert_eq!((&found[0].1, &found[3].1), (&None, &None));
+        for (_, error) in &found[1..3] {
+            assert!(error.as_ref().unwrap().contains("1000 bytes"));
+        }
+    }
+
+    #[test]
+    fn only_the_start_of_a_file_is_read_for_the_marker() {
+        let marked = |start: &str, then: u8| {
+            // A reader that never ends.
+            starts_marked(start.as_bytes().chain(std::io::repeat(then))).unwrap()
+        };
+        assert!(marked(&format!("{MARKER}\r\n"), b'a'));
+        assert!(marked(&format!("\u{feff}{MARKER}\n"), b'a'));
+        assert!(!marked(MARKER, b'a'));
+        assert!(!marked("", b'a'));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_folder_is_refused_also_when_it_stays_in_the_map() {
+        let root = temp_dir("overlays");
+        let layout = crate::metal_layout::LAYOUT_FILE;
+        let text = format!("{MARKER}\nreturn {{}}\n");
+        fs::create_dir(root.join("mapconfig")).unwrap();
+        fs::write(root.join(layout), &text).unwrap();
+        std::os::unix::fs::symlink(root.join("mapconfig"), root.join(FOLDER)).unwrap();
+        let key = keys(&["map_metal_layout"]);
+        let removal = write(&root, &[], &key, &[]).unwrap_err();
+        assert!(removal.contains("is a link"), "{removal}");
+        let one = [overlay("map_metal_layout", vec![at(1.0, 2.0)])];
+        for take_over in [&[][..], &key[..]] {
+            assert!(write(&root, &one, &[], take_over).is_err());
+        }
+        assert_eq!(fs::read_to_string(root.join(layout)).unwrap(), text);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_or_folder_outside_the_map_is_not_run() {
+        use crate::project_files::links::Outside;
+        let root = temp_dir("overlays");
+        let outside = Outside::holding(&format!("{MARKER}\nreturn {{}}\n"));
+        put(&root, "gas", "return {}");
+        outside.link(&root, &[&file_of("oil")]);
+        let found = read(&root).unwrap();
+        assert_eq!(found[0].error, None);
+        assert_eq!((found[1].key.as_str(), found[1].own), ("oil", false));
+        assert_eq!(found[1].overlay, None);
+        assert!(found[1].error.as_ref().unwrap().contains("leads out"));
+
+        fs::remove_dir_all(root.join(FOLDER)).unwrap();
+        outside.link_folder(&root, FOLDER);
+        assert!(read(&root).unwrap_err().contains("leads out"));
     }
 
     #[cfg(unix)]
