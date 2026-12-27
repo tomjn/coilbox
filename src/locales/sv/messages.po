@@ -2005,8 +2005,8 @@ msgstr "{actionName} och {other} rör båda {pieces}."
 
 #: src/lego/actions.ts
 #, fuzzy
-msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}, so the engine takes the shorter way round. Add a key between them."
-msgstr "{actionName}: {pieceName} roterar kring {axisName} ett halvt varv eller mer mellan bildruta {from} och {to}, så motorn tar den kortare vägen. Lägg till en nyckelbild mellan dem."
+msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart."
+msgstr "{actionName}: {pieceName} roterar kring {axisName} ett halvt varv eller mer mellan bildruta {from} och {to}. Det är för få bildrutor, så motorn tar den kortare vägen. Sätt nyckelbilderna längre isär."
 
 #: src/lego/actions.ts
 #, fuzzy

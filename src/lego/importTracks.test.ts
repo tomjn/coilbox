@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { action, track, tracked, trackUnits, unit } from "./actionFixtures";
-import { emitActions, normaliseTracks, withTracks } from "./actions";
+import {
+  action,
+  FULL_CIRCLE,
+  longTurns,
+  track,
+  tracked,
+  trackUnits,
+  unit,
+} from "./actionFixtures";
+import { emitActions, normaliseTracks, STEP_MARK, withTracks } from "./actions";
 import { importScript, readActions } from "./importScript";
 import { buildLuaScript } from "./luaScript";
 import type { LegoAction, LegoProject } from "./model";
@@ -112,6 +120,93 @@ describe("reading back what the builder writes for tracks", () => {
       expect(buildLuaScript(result.project)).toBe(lua);
     });
   }
+});
+
+describe("reading back a turn written as steps (#7277)", () => {
+  const turns = longTurns();
+  const armX = (keys: [number, number][]) =>
+    tracked([track("arm", "turn", 0, keys)], { loop: false, trigger: "Shot1" });
+  const units: Record<string, LegoProject> = {
+    dish: turns.dish,
+    dishFromOne: turns.dishFromOne,
+    lapLoop: turns.lapLoop,
+    wrapOver: turns.wrapOver,
+    wrapInLead: turns.wrapInLead,
+    twoCircles: turns.twoCircles,
+    threeChannels: turns.threeChannels,
+    keysWhereStepsWouldBe: armX([
+      [10, 2.0944],
+      [20, 4.1888],
+      [30, FULL_CIRCLE],
+    ]),
+    twoCirclesOfKeys: armX([
+      [30, FULL_CIRCLE],
+      [60, 2 * FULL_CIRCLE],
+    ]),
+  };
+
+  it.each(Object.entries(units))("gives %s back", (_, project) => {
+    const original = project.actions?.[0] as LegoAction;
+    const lua = buildLuaScript(project);
+
+    const result = importScript(bare(project), lua, { newId: ids() });
+
+    expect(result.as).toBe("actions");
+    expect(buildLuaScript(result.project)).toBe(lua);
+    expect(tracksOfRead(project, readBack(project).read)).toEqual(
+      normaliseTracks(original.tracks ?? [], original.loop),
+    );
+  });
+
+  const over = tracked(
+    [
+      track("arm", "turn", 0, [
+        [0, 0],
+        [30, 4],
+      ]),
+    ],
+    { loop: false, trigger: "Shot1" },
+  );
+
+  it("reads each step as a key when the marks are gone", () => {
+    const lua = buildLuaScript(over).replaceAll(` ${STEP_MARK}`, "");
+
+    const read = readActions(lua, bare(over), ids());
+
+    expect(read?.actions[0].keys.map((k) => k.seconds)).toEqual([0.5, 0.5]);
+    expect(read?.poses.map((p) => p.pieces.arm.turn?.[0])).toEqual([2, 4]);
+  });
+
+  it("reads each step as a key when the numbers were changed", () => {
+    const lua = buildLuaScript(turns.threeChannels)
+      .replace("Turn(arm, x_axis, 2, 4)", "Turn(arm, x_axis, 1, 2)")
+      .replace("Turn(arm, x_axis, 4, 4)", "Turn(arm, x_axis, 4, 6)");
+
+    const read = readActions(lua, bare(turns.threeChannels), ids());
+
+    expect(read?.actions[0].tracks?.[0]).toEqual(
+      track("arm", "turn", 0, [
+        [15, 1],
+        [30, 4],
+      ]),
+    );
+  });
+
+  it("keeps one call for a long turn as the unit's own", () => {
+    const lua = [
+      'local arm = piece("arm")',
+      "local function nod()",
+      "  Turn(arm, x_axis, 4, 4)",
+      "end",
+      "function script.Shot1()",
+      "  StartThread(nod)",
+      "end",
+    ].join("\n");
+
+    const result = importScript(bare(unit()), lua, { newId: ids() });
+
+    expect(result.as).toBe("script");
+  });
 });
 
 describe("reading a hand written script with pieces on different frames", () => {

@@ -4,7 +4,9 @@ import {
   ARM_Z,
   action,
   FPS,
+  FULL_CIRCLE,
   HATCH_Y,
+  longTurns,
   piece,
   poseUnits,
   run,
@@ -21,8 +23,11 @@ import {
   bakeAction,
   emitActions,
   normaliseTracks,
+  type PlanCall,
   planAction,
+  STEP_MARK,
   shortestTurn,
+  turnSteps,
   unitBlends,
   withTracks,
 } from "./actions";
@@ -281,48 +286,48 @@ describe("planAction", () => {
   });
 });
 
-describe("a plan against the framework under luajit", () => {
-  const WATCH = [ARM_X, ARM_Z, HATCH_Y];
+const WATCH = [ARM_X, ARM_Z, HATCH_Y];
 
-  /** Each fixture's piece values on every frame, from the script and from the
-   *  bake, to four places. */
-  function matches(project: LegoProject, callin: string) {
-    const a = project.actions?.[0] as LegoAction;
-    const timeline = bakeAction(a, project);
-    expect(timeline.frames.length).toBeGreaterThan(0);
-    const lua = buildLuaScript(project);
-    const rows = run(
-      lua,
-      [{ frame: 0, callin }],
-      timeline.frames.length + 2 * FPS,
-      WATCH,
-    );
-    const index = (id: string) => project.pieces.findIndex((p) => p.id === id);
-    const at = (frame: number) => [
-      timeline.frames[frame][index("arm") * 6 + 3],
-      timeline.frames[frame][index("arm") * 6 + 5],
-      timeline.frames[frame][index("hatch") * 6 + 1],
-    ];
-    timeline.frames.forEach((_, frame) => {
-      at(frame).forEach((got, i) => {
-        expect(got, `frame ${frame} of ${WATCH[i].piece}`).toBeCloseTo(
-          rows[frame][i],
-          4,
-        );
-      });
+/** Each fixture's piece values on every frame, from the script and from the
+ *  bake, to four places. */
+function matches(project: LegoProject, callin: string) {
+  const a = project.actions?.[0] as LegoAction;
+  const timeline = bakeAction(a, project);
+  expect(timeline.frames.length).toBeGreaterThan(0);
+  const lua = buildLuaScript(project);
+  const rows = run(
+    lua,
+    [{ frame: 0, callin }],
+    timeline.frames.length + 2 * FPS,
+    WATCH,
+  );
+  const index = (id: string) => project.pieces.findIndex((p) => p.id === id);
+  const at = (frame: number) => [
+    timeline.frames[frame][index("arm") * 6 + 3],
+    timeline.frames[frame][index("arm") * 6 + 5],
+    timeline.frames[frame][index("hatch") * 6 + 1],
+  ];
+  timeline.frames.forEach((_, frame) => {
+    at(frame).forEach((got, i) => {
+      expect(got, `frame ${frame} of ${WATCH[i].piece}`).toBeCloseTo(
+        rows[frame][i],
+        4,
+      );
     });
-    // A one shot action stays where it ended.
-    if (!a.loop) {
-      const last = rows[timeline.frames.length - 1];
-      for (const row of rows.slice(timeline.frames.length)) {
-        row.forEach((value, i) => {
-          expect(value).toBeCloseTo(last[i], 4);
-        });
-      }
+  });
+  // A one shot action stays where it ended.
+  if (!a.loop) {
+    const last = rows[timeline.frames.length - 1];
+    for (const row of rows.slice(timeline.frames.length)) {
+      row.forEach((value, i) => {
+        expect(value).toBeCloseTo(last[i], 4);
+      });
     }
-    return { timeline, rows };
   }
+  return { timeline, rows };
+}
 
+describe("a plan against the framework under luajit", () => {
   const { staggered, loopOffsets, frameZero } = trackUnits();
 
   it("writes the same script from the normalised tracks", () => {
@@ -379,6 +384,23 @@ describe("a plan against the framework under luajit", () => {
   });
 });
 
+describe("turnSteps", () => {
+  it.each([
+    [4, 30, [15, 30]],
+    [4, 2, [1, 2]],
+    [Math.PI, 1, null],
+    [3.13, 30, [30]],
+    [3.1316, 30, [15, 30]],
+    [FULL_CIRCLE, 3, null],
+    [FULL_CIRCLE, 4, [1, 2, 3, 4]],
+    [FULL_CIRCLE, 0, [0]],
+    [-FULL_CIRCLE, 30, [8, 15, 23, 30]],
+    [2 * FULL_CIRCLE, 60, [9, 17, 26, 34, 43, 51, 60]],
+  ])("cuts a turn of %s over %s frames", (delta, frames, ends) => {
+    expect(turnSteps(delta, frames)).toEqual(ends);
+  });
+});
+
 describe("a turn of half a circle or more", () => {
   const over = tracked(
     [
@@ -389,14 +411,25 @@ describe("a turn of half a circle or more", () => {
     ],
     { loop: false },
   );
+  const tooFast = tracked(
+    [
+      track("arm", "turn", 0, [
+        [10, 1],
+        [12, 1 + FULL_CIRCLE],
+      ]),
+    ],
+    { loop: false, trigger: "Shot1" },
+  );
+  const armX = (project: LegoProject) =>
+    project.pieces.findIndex((p) => p.id === "arm") * 6 + 3;
+  const bake = (project: LegoProject) =>
+    bakeAction(project.actions?.[0] as LegoAction, project);
 
-  it("takes the shorter way round as the engine does", () => {
-    // Over half a circle goes the negative way, so the arm heads below zero.
-    const timeline = bakeAction(over.actions?.[0] as LegoAction, over);
-    const arm = over.pieces.findIndex((p) => p.id === "arm") * 6 + 3;
-    expect(timeline.frames[5][arm]).toBeLessThan(0);
-    // And it arrives where it was told to, a turn round.
-    expect(timeline.frames.at(-1)?.[arm]).toBeCloseTo(4, 6);
+  it("goes the way the keys say", () => {
+    const values = bake(over).frames.map((frame) => frame[armX(over)]);
+    expect(values[5]).toBeCloseTo(0.8, 6);
+    expect(values.at(-1)).toBeCloseTo(4, 6);
+    expect(values).toEqual([...values].sort((a, b) => a - b));
   });
 
   it("goes the negative way for exactly half a circle, from either side", () => {
@@ -405,42 +438,35 @@ describe("a turn of half a circle or more", () => {
     expect(shortestTurn(Math.PI - 0.01)).toBeGreaterThan(0);
   });
 
-  it("is raised in the problems, with the action, piece, axis and frames", () => {
-    expect(actionProblems(over).map((p) => p.message)).toEqual([
-      "Plant: arm turns on x by half a circle or more between frames 0 and 30, so the engine takes the shorter way round. Add a key between them.",
+  it("is raised in the problems when there are too few frames", () => {
+    expect(actionProblems(tooFast).map((p) => p.message)).toEqual([
+      "Plant: arm turns on x by half a circle or more between frames 10 and 12. That is too few frames, so the engine takes the shorter way round. Put the keys further apart.",
     ]);
+    expect(emitActions(tooFast, (p) => p.name).functions).toContain(
+      "  Turn(arm, x_axis, 7.2832, 94.248)",
+    );
   });
 
   it("names the frames the ruler shows when the action blends in (#6825)", () => {
     const blended = {
-      ...over,
-      actions: over.actions?.map((a) => ({ ...a, blendIn: 0.5 })),
+      ...tooFast,
+      actions: tooFast.actions?.map((a) => ({ ...a, blendIn: 0.5 })),
     };
     expect(actionProblems(blended)[0].message).toContain(
-      "between frames 15 and 45",
-    );
-    // A turn from rest starts with the action, wherever its first key moved to.
-    const fromRest = tracked([track("arm", "turn", 0, [[30, 4]])], {
-      loop: false,
-      blendIn: 0.5,
-    });
-    expect(actionProblems(fromRest)[0].message).toContain(
-      "between frames 0 and 15",
+      "between frames 15 and 17",
     );
   });
 
-  it("is raised at half a circle, and not just under it", () => {
-    const half = tracked([track("arm", "turn", 2, [[30, Math.PI]])], {
-      loop: false,
-    });
-    expect(actionProblems(half)).toHaveLength(1);
-    const under = tracked([track("arm", "turn", 2, [[30, Math.PI - 1e-4]])], {
-      loop: false,
-    });
-    expect(actionProblems(under)).toEqual([]);
+  it("is not raised when there is time for the steps", () => {
+    for (const value of [Math.PI, Math.PI - 1e-4, 4]) {
+      const half = tracked([track("arm", "turn", 2, [[30, value]])], {
+        loop: false,
+      });
+      expect(actionProblems(half)).toEqual([]);
+    }
   });
 
-  it("is raised for the wrap of a loop and for a move of any size", () => {
+  it("is not raised for a loop's wrap with time, or for a move of any size", () => {
     const wrap = tracked([
       track("arm", "turn", 0, [
         [10, 0],
@@ -448,25 +474,183 @@ describe("a turn of half a circle or more", () => {
         [40, 0.1],
       ]),
     ]);
-    // 0 to 2 and 2 to 0.1 are under half a circle. 0.1 back to 0 is too.
     expect(actionProblems(wrap)).toEqual([]);
     const big = tracked([track("hatch", "move", 1, [[30, 40]])], {
       loop: false,
     });
     expect(actionProblems(big)).toEqual([]);
-    const lap = tracked([
-      track("arm", "turn", 0, [
-        [10, -2],
-        [20, 2],
-      ]),
-    ]);
-    // 4 radians between the keys, and again from the last key round to the first.
-    expect(actionProblems(lap)).toHaveLength(2);
+    expect(actionProblems(longTurns().lapLoop)).toEqual([]);
   });
 
-  it("still writes the script, as the engine will play it", () => {
-    const lines = emitActions(over, (p) => p.name).functions;
-    expect(lines).toContain("  Turn(arm, x_axis, 4, 4)");
+  /** The calls and sleeps of the unit's thread, and of its lap alone. */
+  const lines = (project: LegoProject) =>
+    emitActions(project, (p) => p.name)
+      .functions.map((line) => line.trim())
+      .filter((line) => /^(Turn|Move|Sleep)\(/.test(line));
+  const m = (line: string) => `${line} ${STEP_MARK}`;
+
+  it("writes a long turn as steps", () => {
+    expect(lines(over)).toEqual([
+      m("Turn(arm, x_axis, 2, 4)"),
+      "Sleep(495)",
+      "Turn(arm, x_axis, 4, 4)",
+    ]);
+  });
+
+  it.each([
+    ["halfCircle", ""],
+    ["halfCircleBack", "-"],
+  ] as const)("writes the two half circles of %s", (name, sign) => {
+    const to = (value: string) => `Turn(arm, x_axis, ${value}, 3.1416)`;
+    expect(lines(longTurns()[name])).toEqual([
+      m(to(`${sign}1.5708`)),
+      "Sleep(495)",
+      to(`${sign}3.1416`),
+      "Sleep(495)",
+      m(to(`${sign}1.5708`)),
+      "Sleep(495)",
+      to("0"),
+    ]);
+  });
+
+  it("writes more steps for two full circles", () => {
+    const calls = lines(longTurns().twoCircles).filter((l) =>
+      l.startsWith("Turn"),
+    );
+    const to = (value: number, speed: number) =>
+      `Turn(arm, x_axis, ${value}, ${speed})`;
+    expect(calls).toEqual([
+      m(to(1.885, 6.2833)),
+      m(to(3.5605, 6.2831)),
+      m(to(5.4454, 6.283)),
+      m(to(7.121, 6.2835)),
+      m(to(9.0059, 6.283)),
+      m(to(10.6814, 6.2831)),
+      to(12.5664, 6.2833),
+    ]);
+  });
+
+  it("cuts each axis on its own", () => {
+    expect(lines(longTurns().threeChannels)).toEqual([
+      m("Turn(arm, x_axis, 2, 4)"),
+      m("Turn(arm, z_axis, -1.75, 7.5)"),
+      "Move(hatch, y_axis, 3, 3)",
+      "Sleep(231)",
+      m("Turn(arm, z_axis, -3.25, 7.5)"),
+      "Sleep(198)",
+      "Turn(arm, z_axis, -5, 7.5)",
+      "Sleep(66)",
+      "Turn(arm, x_axis, 4, 4)",
+    ]);
+  });
+
+  it("turns a looping dish right round", () => {
+    const { dish } = longTurns();
+    const script = emitActions(dish, (p) => p.name).functions.join("\n");
+    expect(script).toContain(
+      [
+        "    Turn(arm, x_axis, 0)",
+        m("    Turn(arm, x_axis, 1.6755, 6.2831)"),
+        "    Sleep(264)",
+        m("    Turn(arm, x_axis, 3.1416, 6.2833)"),
+        "    Sleep(231)",
+        m("    Turn(arm, x_axis, 4.8171, 6.2831)"),
+        "    Sleep(264)",
+        "    Turn(arm, x_axis, 6.2832, 6.2833)",
+        "    Sleep(231)",
+      ].join("\n"),
+    );
+    const { frames } = bake(dish);
+    expect(frames).toHaveLength(60);
+    for (const [frame, value] of [
+      [0, 0.209],
+      [14, 3.142],
+      [29, 6.283],
+      [30, 0.209],
+    ]) {
+      expect(frames[frame][armX(dish)]).toBeCloseTo(value, 3);
+    }
+    expect(actionProblems(dish)).toEqual([]);
+  });
+
+  it("leaves a step that starts after the lap's end to the next lap", () => {
+    const { wrapOver } = longTurns();
+    const plan = planAction(wrapOver.actions?.[0] as LegoAction, wrapOver);
+    const arm = (calls: PlanCall[]) =>
+      calls
+        .filter((c) => c.piece === "arm")
+        .map((c) => [c.frame, c.dest, c.speed, c.step ?? false]);
+    expect(arm(plan?.lead ?? []).at(-1)).toEqual([30, 0, 4, true]);
+    expect(arm(plan?.lap ?? [])).toContainEqual([5, -2, 4, false]);
+    expect(arm(plan?.lap ?? [])).toContainEqual([30, 0, 4, true]);
+  });
+
+  describe("under luajit and in the engine's numbers", () => {
+    const turns = longTurns();
+
+    it.each([
+      "dish",
+      "halfCircle",
+      "halfCircleBack",
+      "twoCircles",
+      "threeChannels",
+      "wrapOver",
+    ] as const)("matches for %s", (name) => {
+      matches(turns[name], turns[name].actions?.[0].trigger ?? "");
+    });
+
+    it("matches for a dish that blends in", () => {
+      const a = turns.dish.actions?.[0] as LegoAction;
+      matches(
+        { ...turns.dish, actions: [{ ...a, blendIn: 0.5 }] },
+        "StartMoving",
+      );
+    });
+
+    it.each(["dish", "halfCircle", "halfCircleBack"] as const)(
+      "turns %s as TurnToward does in 32-bit floats",
+      (name) => {
+        const project = turns[name];
+        const plan = planAction(project.actions?.[0] as LegoAction, project);
+        const f = Math.fround;
+        const round4 = (v: number) => Math.round(v * 1e4) / 1e4;
+        const pi = f(Math.PI);
+        const tau = f(2 * pi);
+        const wrap = (v: number) => f(f(f(v % tau) + tau) % tau);
+        const calls = [
+          ...(plan?.lead ?? []),
+          ...(plan?.lap ?? []).map((c) => ({
+            ...c,
+            frame: c.frame + (plan?.leadFrames ?? 0),
+          })),
+        ];
+        let at = 0;
+        let moving: { dest: number; step: number } | null = null;
+        bake(project).frames.forEach((values, frame) => {
+          for (const call of calls.filter((c) => c.frame === frame)) {
+            const dest = wrap(f(round4(call.dest)));
+            if (call.speed === undefined) {
+              at = dest;
+              moving = null;
+            } else {
+              moving = { dest, step: f(f(round4(call.speed)) / 30) };
+            }
+          }
+          if (moving) {
+            const sum = f(f(moving.dest - at) + f(3 * pi));
+            const way = f(f(sum % tau) - pi);
+            if (Math.abs(way) <= moving.step) {
+              at = moving.dest;
+              moving = null;
+            } else {
+              at = wrap(f(at + f(Math.sign(way) * moving.step)));
+            }
+          }
+          const off = shortestTurn(values[armX(project)] - at);
+          expect(Math.abs(off), `frame ${frame}`).toBeLessThan(0.002);
+        });
+      },
+    );
   });
 });
 

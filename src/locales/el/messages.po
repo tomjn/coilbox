@@ -2006,8 +2006,8 @@ msgstr "Οι δράσεις {actionName} και {other} μετακινούν κ�
 
 #: src/lego/actions.ts
 #, fuzzy
-msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}, so the engine takes the shorter way round. Add a key between them."
-msgstr "{actionName}: το {pieceName} περιστρέφεται στον άξονα {axisName} κατά μισό κύκλο ή περισσότερο ανάμεσα στα καρέ {from} και {to}, οπότε η μηχανή παίρνει τον συντομότερο δρόμο. Προσθέστε ένα καρέ-κλειδί ανάμεσά τους."
+msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart."
+msgstr "{actionName}: το {pieceName} περιστρέφεται στον άξονα {axisName} κατά μισό κύκλο ή περισσότερο ανάμεσα στα καρέ {from} και {to}. Αυτά είναι πολύ λίγα καρέ, οπότε η μηχανή παίρνει τον συντομότερο δρόμο. Απομακρύνετε περισσότερο τα καρέ-κλειδιά."
 
 #: src/lego/actions.ts
 #, fuzzy

@@ -1663,7 +1663,7 @@ msgid "{actionName} and {other} both move {pieces}."
 msgstr ""
 
 #: src/lego/actions.ts
-msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}, so the engine takes the shorter way round. Add a key between them."
+msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart."
 msgstr ""
 
 #: src/lego/actions.ts
