@@ -16,6 +16,7 @@ import {
 } from "./model";
 import type { LoadedPack } from "./pack";
 import type { RawMesh } from "./rawGeometry";
+import { framesAgree, worldMatrix } from "./reparent";
 import type { Vec3 } from "./snapping";
 
 function middleOf({ min, max }: RawMesh["bbox"]): Vec3 {
@@ -68,7 +69,9 @@ function halves(
  *
  * A join sits on the box round a mesh, and the box of the half that stays may
  * be smaller. A piece whose join would now put it somewhere else is freed where
- * it stands.
+ * it stands. When no free transform holds it there, which takes a parent scaled
+ * unevenly and a turned join, the half that stays keeps the old box instead and
+ * every join stays as it was.
  *
  * The document comes back as it was when the piece has gone or draws another
  * mesh now, because the meshes were cut from the one it had.
@@ -97,11 +100,25 @@ export function splitPiece(
   };
 
   const placed = resolveConnections(split, pack).project;
-  return placed.pieces.reduce((next, after, index) => {
-    const before = split.pieces[index];
-    return same(before.position, after.position) &&
+  const moved = split.pieces.filter((before, index) => {
+    const after = placed.pieces[index];
+    return !(
+      same(before.position, after.position) &&
       same(before.rotation, after.rotation)
-      ? next
-      : disconnectPiece(next, before.id);
-  }, split);
+    );
+  });
+  const freed = moved.reduce(
+    (next, { id }) => disconnectPiece(next, id),
+    split,
+  );
+  const held = moved.every(({ id }) =>
+    framesAgree(worldMatrix(freed, id), worldMatrix(project, id)),
+  );
+  if (held) return freed;
+  return {
+    ...split,
+    pieces: split.pieces.map((other) =>
+      other.id === pieceId ? { ...other, meshBox: piece.meshBox } : other,
+    ),
+  };
 }

@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 
+import { resolveConnections } from "./connectors";
 import { emptyDocument, reduceDocument } from "./document";
 import { cutGroups } from "./meshGroups";
 import type { LegoPiece, LegoProject } from "./model";
 import type { RawGeometry, RawMesh } from "./rawGeometry";
-import { worldMatrix } from "./reparent";
+import { framesAgree, worldMatrix } from "./reparent";
 import { bakedPieces } from "./s3oBuild";
 import {
   boxesMesh,
@@ -193,6 +194,32 @@ describe("splitting a piece", () => {
     const { connection: _join, ...freed } = pieceOf(unit, "hat");
     expect(pieceOf(project, "hat")).toEqual(freed);
     expect(pieceOf(project, "foot")).toEqual(pieceOf(unit, "foot"));
+  });
+
+  it("keeps a join, and the old box it sits on, when no free transform holds it", () => {
+    const raw = geometryOf([boxesMesh("cube", [{ at: [0, 0, 0], half: 1 }])]);
+    const { project: unit } = resolveConnections(
+      unitOf([
+        hull({ scale: [3, 1, 1] }),
+        meshPiece(raw, "hat", "cube", {
+          parentId: "hull",
+          scale: [1, 2, 3],
+          connection: { connector: "-y", to: "+y", twist: 0.5 },
+        }),
+      ]),
+      NO_PARTS,
+    );
+    const { project } = split(unit);
+    expect(pieceOf(project, "hat")).toEqual(pieceOf(unit, "hat"));
+    expect(pieceOf(project, "hull").meshBox).toEqual(
+      pieceOf(unit, "hull").meshBox,
+    );
+    expect(pieceOf(project, "hull").meshId).toBe("rest");
+    // The next edit works every join out again.
+    const next = resolveConnections(project, NO_PARTS).project;
+    expect(
+      framesAgree(worldMatrix(next, "hat"), worldMatrix(unit, "hat")),
+    ).toBe(true);
   });
 
   it("changes nothing when the piece has gone or draws another mesh now", () => {
