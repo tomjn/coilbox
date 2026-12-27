@@ -13,7 +13,7 @@
  */
 
 import { useDrawer } from "@picoframe/frame";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router";
 
 export function CloseDrawerOnNavigate({ children }: { children: ReactNode }) {
@@ -24,11 +24,34 @@ export function CloseDrawerOnNavigate({ children }: { children: ReactNode }) {
   // A move to a different path, and nothing else. `close` is stable, so opening
   // a drawer cannot re-run this and close what was just opened, and the first
   // render closes nothing.
-  useEffect(() => {
+  //
+  // A layout effect, so it comes before the new page's effects, one of which may
+  // open a drawer of its own (issue #7089).
+  useLayoutEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
     close();
   }, [pathname, close]);
 
   return children;
+}
+
+/** The arrivals that have opened their drawer, by `location.key`. Kept outside
+ *  the page, because going back to it brings the old key with the old request. */
+const opened = new Set<string>();
+
+/**
+ * Open a drawer because the player was sent to this page for it, once. The
+ * request is held in router state, so it is still there when the page is drawn
+ * afresh or gone back to, and neither is asking again.
+ */
+export function useOpenOnArrival(asked: boolean, open: () => void): void {
+  const { key } = useLocation();
+  const latest = useRef(open);
+  latest.current = open;
+  useEffect(() => {
+    if (!asked || opened.has(key)) return;
+    opened.add(key);
+    latest.current();
+  }, [asked, key]);
 }
