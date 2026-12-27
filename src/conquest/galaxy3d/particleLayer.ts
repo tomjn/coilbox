@@ -1,14 +1,17 @@
 import * as THREE from "three";
 import { hashString, mulberry32 } from "../rng";
 import { createBend, FLAT_RADIUS, GLOBE_BEND_GLSL } from "./globe/bend";
+import { particleGround } from "./particleGround";
 import { GALAXY_MIN_DISTANCE, type TerrainSurface } from "./terrain";
+import type { TerrainExtension } from "./terrainMesh";
 import { PARTICLE_CELLS, PARTICLE_SPRITES, particleAtlas } from "./textures";
 
 /**
  * The particles over a terrain map, which its fire, smoke and weather are
  * drawn with. It takes a list of emitters and draws nothing without one.
  *
- * Every particle is a quad turned to face the camera, in one instanced draw.
+ * Every particle is a quad, in one instanced draw. It is turned to face the
+ * camera unless its emitter lays it along the wind or flat over the ground.
  * The vertex shader works out where each is from its own numbers and the
  * time, so nothing is moved in JavaScript. The scene's depth hides a particle
  * behind a hill, and particles write no depth of their own.
@@ -28,6 +31,12 @@ interface EmitterLook {
    * fades away as the camera pulls back. It shows from anywhere without this.
    */
   fade?: readonly [number, number];
+  /**
+   * Which side of the shore its particles are seen on. Those kept to the land
+   * are gone before the shore, and those kept to the sea reach a little past
+   * it. Both sides without this, and on a map with no shore all of it is land.
+   */
+  keepTo?: "land" | "sea";
 }
 
 /**
@@ -70,6 +79,13 @@ export interface PointEmitter extends EmitterLook {
    * flickers out of step with the rest. 0, the default, is steady.
    */
   flicker?: number;
+  /**
+   * Lays each particle flat, this far over the ground its emitter stands on,
+   * in place of turning it to the camera. For a wide patch, which would cut
+   * into the ground if it faced a tilted camera. One that keeps to the sea
+   * thins out where the ground rises to meet it.
+   */
+  flat?: number;
 }
 
 /**
@@ -93,6 +109,20 @@ export interface AirEmitter extends EmitterLook {
   /** The narrowest particle and the widest. */
   size: readonly [number, number];
   color: THREE.ColorRepresentation;
+  /**
+   * Draws each particle as a streak along the wind, this many times longer than
+   * it is wide. It follows the ground if the box does.
+   */
+  streak?: number;
+  /** Stands the box on the ground, up hill and down, and not on sea level. */
+  low?: boolean;
+  /**
+   * Shows the particles only where a gust is. This is about how long and how
+   * wide a gust is, and the gap to the next is of the same order. Gusts move
+   * with the wind at `drift`, and are at the same places for every emitter with
+   * the same gusts and drift.
+   */
+  gusts?: readonly [number, number];
 }
 
 export type ParticleEmitter = PointEmitter | AirEmitter;
@@ -141,11 +171,25 @@ const VARIATION = 0.25;
 /** Over the land's own lines and fills, under the marks drawn on a location. */
 const ORDER = 1;
 
+/** What {@link EmitterLook.keepTo} is to the shader: the side the shore's sign is on. */
+const SIDES = { land: 1, sea: -1 } as const;
+
 /** The fade of an emitter with none, further off than any camera goes. */
 const NO_FADE = [1e6, 2e6] as const;
 
+/** Both shaders read the ground. See particleGround.ts. */
+const GROUND_GLSL = /* glsl */ `
+uniform sampler2D uGround;
+uniform vec4 uGroundRect;
+
+vec2 groundAt(vec2 at) {
+  return texture2D(uGround, (at - uGroundRect.xy) / uGroundRect.zw).xy;
+}
+`;
+
 const VERTEX = /* glsl */ `
 ${GLOBE_BEND_GLSL}
+${GROUND_GLSL}
 uniform float uTime;
 uniform vec2 uWind;
 // The point the camera looks at, on the flat map, and how far off it is.
@@ -168,9 +212,17 @@ attribute vec3 aColorStart;
 attribute vec3 aColorEnd;
 // Opacity, cell of the atlas, and 1 to add light or 0 to cover.
 attribute vec3 aLook;
+// 0 to face the camera, how many times longer than wide to lie along the wind,
+// or -1 to lie flat. Then 1 to follow the ground, and the side of the shore it
+// keeps to: 1 for land, -1 for sea, or 0.
+attribute vec3 aLie;
+// A gust's length and width, or 0 for none, and how far it moves in a second.
+attribute vec3 aGust;
 varying vec4 vColor;
 varying vec2 vUv;
 varying float vAdd;
+// Where this corner is on the flat map, and the side of the shore it keeps to.
+varying vec4 vPlace;
 
 // The corner of the box, which stands on sea level round the aim.
 vec3 boxCorner() {
@@ -185,9 +237,9 @@ vec3 inBox() {
   return mod(world - boxCorner(), aBox.xyx);
 }
 
-// Where the particle's middle is in the world, "age" of the way through its
-// life. Up is bent with the rest, so on a globe it is away from the centre.
-vec3 particleWorld(float age, float zoom) {
+// Where the particle's middle is on the flat map, "age" of the way through its
+// life.
+vec3 particlePlace(float age, float zoom) {
   vec3 world = aStart;
   if (aBox.x > 0.0) {
     world = boxCorner() + inBox();
@@ -195,38 +247,97 @@ vec3 particleWorld(float age, float zoom) {
     world.y += aMotion.z * age * zoom;
     world.xz += uWind * aMotion.w * age * age * zoom;
   }
-  return globeBend((modelMatrix * vec4(world, 1.0)).xyz);
+  return world;
+}
+
+// The height of the ground a particle follows.
+float groundUnder(vec3 place) {
+  return aLie.y > 0.0 ? groundAt(place.xz).x : 0.0;
+}
+
+// A place on the flat map as the camera sees it. Up is bent with the rest, so
+// on a globe it is away from the centre.
+vec3 inView(vec3 place) {
+  place.y += groundUnder(place);
+  return (viewMatrix * vec4(globeBend((modelMatrix * vec4(place, 1.0)).xyz), 1.0)).xyz;
+}
+
+// Noise from 0 to 1, a cell to a unit.
+float corner(vec2 cell) {
+  return fract(sin(dot(mod(cell, 289.0), vec2(127.1, 311.7))) * 43758.5453);
+}
+float noise(vec2 at) {
+  vec2 cell = floor(at);
+  vec2 in01 = smoothstep(0.0, 1.0, at - cell);
+  return mix(
+    mix(corner(cell), corner(cell + vec2(1.0, 0.0)), in01.x),
+    mix(corner(cell + vec2(0.0, 1.0)), corner(cell + vec2(1.0, 1.0)), in01.x),
+    in01.y);
+}
+
+// How strong the gust at a place on the flat map is, 0 between gusts.
+float gustAt(vec2 place) {
+  vec2 at = vec2(dot(place, uWind) - aGust.z * uTime, dot(place, vec2(-uWind.y, uWind.x)));
+  return smoothstep(0.55, 0.75, noise(at / aGust.xy));
 }
 
 // An air particle fades out at the box's sides and top, where it wraps, and
-// close to the camera, where one would cover the map.
+// close to the camera, where one would cover the map. One low over the ground
+// only comes near the camera where the ground does, so it shows from nearer.
 float airFade(float depth) {
   vec3 at = inBox();
   float side = length(at.xz / aBox.x - 0.5);
   return (1.0 - smoothstep(0.35, 0.5, side))
     * (1.0 - smoothstep(0.8, 1.0, at.y / aBox.y))
-    * smoothstep(0.25, 0.6, depth / uDistance);
+    * (aLie.y > 0.0
+      ? smoothstep(0.1, 0.3, depth / uDistance)
+      : smoothstep(0.25, 0.6, depth / uDistance));
 }
 
 void main() {
   float age = fract(uTime / aMotion.y + aMotion.x);
   float zoom = pow(uDistance / ${GALAXY_MIN_DISTANCE.toFixed(1)}, aZoom);
-  vec4 view = viewMatrix * vec4(particleWorld(age, zoom), 1.0);
+  vec3 place = particlePlace(age, zoom);
   float halfSize = 0.5 * mix(aSize.x, aSize.y, age) * zoom;
   float c = cos(aSize.z);
   float s = sin(aSize.z);
-  view.xy += mat2(c, s, -s, c) * position.xy * halfSize;
+  vec2 turned = mat2(c, s, -s, c) * position.xy * halfSize;
+  float middle = inView(place).z;
+  vec4 view = vec4(0.0, 0.0, 0.0, 1.0);
+  if (aLie.x > 0.0) {
+    // Each end stands on its own ground, and the width is across the line
+    // between them as it is seen, so a streak is as wide from any side. It is
+    // raised over ground that swells between its ends, which would cut it.
+    vec3 reach = vec3(uWind.x, 0.0, uWind.y) * halfSize * aLie.x;
+    place.y += max(0.0, groundUnder(place) - 0.5 * (groundUnder(place - reach) + groundUnder(place + reach)));
+    vec3 tail = inView(place - reach);
+    vec3 head = inView(place + reach);
+    view.xyz = position.x < 0.0 ? tail : head;
+    view.xyz += normalize(cross(head - tail, view.xyz)) * position.y * halfSize;
+    place += reach * position.x;
+  } else if (aLie.x < 0.0) {
+    // North is up the quad, so its face is to the sky.
+    place.xz += vec2(turned.x, -turned.y);
+    view.xyz = inView(place);
+  } else {
+    view.xyz = inView(place);
+    view.xy += turned;
+  }
   gl_Position = projectionMatrix * view;
+  vPlace = vec4(place, aLie.z);
 
   // The quad is flat, and the ground would cut a straight line across one that
   // stands on it. Its depth is taken from half its width or more nearer the
-  // camera, and never more than half the way there.
-  float front = max(halfSize, aFront);
+  // camera, and never more than half the way there. One that lies flat does not
+  // stand in the ground, and would show through the hills before it.
+  // A streak can still graze the ground anywhere along it, so it goes by a tenth
+  // of its length.
+  float front = aLie.x < 0.0 ? aFront : max(halfSize * max(1.0, 0.1 * aLie.x), aFront);
   vec4 nearer = projectionMatrix * vec4(view.xy, min(view.z + front, view.z * 0.5), 1.0);
   gl_Position.z = nearer.z / nearer.w * gl_Position.w;
 
   float fade = aBox.x > 0.0
-    ? airFade(-view.z)
+    ? airFade(-middle) * (aGust.x > 0.0 ? gustAt(place.xz) : 1.0)
     : smoothstep(0.0, 0.15, age) * (1.0 - smoothstep(0.5, 1.0, age));
   fade *= 1.0 - smoothstep(aFade.x, aFade.y, uDistance);
   // Two waves whose rates share no beat, so no flicker repeats to the eye.
@@ -243,13 +354,26 @@ void main() {
  * modes: with an alpha of 0 the colour is only added to what is behind.
  */
 const FRAGMENT = /* glsl */ `
+${GROUND_GLSL}
 uniform sampler2D uAtlas;
 varying vec4 vColor;
 varying vec2 vUv;
 varying float vAdd;
+varying vec4 vPlace;
+
+// Thins a particle out towards the shore it keeps to one side of. One over land
+// is gone before the shore, because a low camera sees it against what is behind
+// it, and near the shore that is the sea. One over the sea reaches a little
+// past the shore, and thins out where the ground rises to it.
+float shoreFade() {
+  vec2 ground = groundAt(vPlace.xz);
+  if (vPlace.w > 0.0) return smoothstep(1.0, 6.0, ground.y);
+  return smoothstep(-3.0, 1.0, -ground.y) * smoothstep(0.0, 1.0, vPlace.y - ground.x);
+}
 
 void main() {
   gl_FragColor = texture2D(uAtlas, vUv) * vColor;
+  if (vPlace.w != 0.0) gl_FragColor.a *= shoreFade();
   if (gl_FragColor.a < 0.002) discard;
   #include <colorspace_fragment>
   gl_FragColor.rgb *= gl_FragColor.a;
@@ -270,6 +394,8 @@ const ATTRIBUTES = [
   ["aZoom", 1],
   ["aFront", 1],
   ["aFlicker", 1],
+  ["aLie", 3],
+  ["aGust", 3],
 ] as const;
 const STRIDE = ATTRIBUTES.reduce((sum, [, size]) => sum + size, 0);
 
@@ -313,17 +439,29 @@ function quads(count: number): {
 export function buildParticleLayer(
   scene: THREE.Scene,
   disposables: { dispose(): void }[],
-  surface: Pick<TerrainSurface, "mapToWorldXZ" | "groundHeightAtWorld">,
+  surface: TerrainSurface,
   /** Which way every particle is carried. See {@link mapWind}. */
   wind: readonly [number, number],
   /** Seconds, moved on by the view. */
   uTime: THREE.IUniform<number>,
   /** The planet's radius on a globe. See globe/bend.ts. */
   radius: THREE.IUniform<number> = FLAT_RADIUS,
+  /** The land past the map's edge, and its shore. */
+  extension?: Pick<TerrainExtension, "heights" | "margin" | "shore">,
 ): ParticleLayer {
   const atlas = particleAtlas(CELL);
   const uAim = { value: new THREE.Vector3() };
   const uDistance = { value: 1 };
+  const uGround: THREE.IUniform<THREE.Texture | null> = { value: null };
+  const uGroundRect = { value: new THREE.Vector4(0, 0, 1, 1) };
+  /** Most maps have nothing that reads the ground, so it waits until one does. */
+  const readGround = () => {
+    if (uGround.value) return;
+    const { texture, rect } = particleGround(surface, extension);
+    uGround.value = texture;
+    uGroundRect.value.copy(rect);
+    disposables.push(texture);
+  };
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -333,6 +471,8 @@ export function buildParticleLayer(
       uAim,
       uDistance,
       uAtlas: { value: atlas },
+      uGround,
+      uGroundRect,
       uGlobeRadius: radius,
     },
     transparent: true,
@@ -352,22 +492,24 @@ export function buildParticleLayer(
 
   const color = new THREE.Color();
   /** The attributes from `aLook` on, which an emitter's particles share. */
-  const look = (
-    emitter: ParticleEmitter,
-    box: readonly [number, number],
-    zoom = 0,
-    front = 0,
-    flicker = 0,
-  ) => [
-    emitter.opacity,
-    PARTICLE_SPRITES[emitter.sprite],
-    emitter.blend === "add" ? 1 : 0,
-    ...box,
-    ...(emitter.fade ?? NO_FADE),
-    zoom,
-    front,
-    flicker,
-  ];
+  const look = (emitter: ParticleEmitter) => {
+    const point = emitter.kind === "point" ? emitter : undefined;
+    const air = emitter.kind === "air" ? emitter : undefined;
+    return [
+      emitter.opacity,
+      PARTICLE_SPRITES[emitter.sprite],
+      emitter.blend === "add" ? 1 : 0,
+      ...(air?.box ?? [0, 0]),
+      ...(emitter.fade ?? NO_FADE),
+      point?.zoom ?? 0,
+      point?.front ?? 0,
+      point?.flicker ?? 0,
+      point?.flat !== undefined ? -1 : (air?.streak ?? 0),
+      air?.low ? 1 : 0,
+      emitter.keepTo ? SIDES[emitter.keepTo] : 0,
+      ...(air?.gusts ? [...air.gusts, air.drift] : [0, 0, 0]),
+    ];
+  };
   const pointBlock = (emitter: PointEmitter): Block => {
     const { count, life, rise, drift, spread, size } = emitter;
     const [x, z] = surface.mapToWorldXZ(emitter.pos[0], emitter.pos[1]);
@@ -375,8 +517,8 @@ export function buildParticleLayer(
     const random = mulberry32(hashString(emitter.pos.join(" ")));
     const vary = () => 1 + (random() * 2 - 1) * VARIATION;
     const colors = emitter.color.flatMap((c) => color.set(c).toArray());
-    const { zoom, front, flicker } = emitter;
-    const looks = look(emitter, [0, 0], zoom, front, flicker);
+    const looks = look(emitter);
+    const lift = emitter.flat ?? 0;
     const data = new Float32Array(count * STRIDE);
     for (let i = 0; i < count; i++) {
       const angle = random() * Math.PI * 2;
@@ -386,7 +528,7 @@ export function buildParticleLayer(
       const wide = vary();
       data.set(
         [
-          ...[px, surface.groundHeightAtWorld(px, pz), pz],
+          ...[px, surface.groundHeightAtWorld(px, pz) + lift, pz],
           ...[(i + random()) / count, life * vary(), rise * vary(), drift],
           ...[size[0] * wide, size[1] * wide, random() * Math.PI * 2],
           ...colors,
@@ -405,7 +547,7 @@ export function buildParticleLayer(
     const random = mulberry32(hashString(JSON.stringify(emitter)));
     const vary = () => 1 + (random() * 2 - 1) * VARIATION;
     const rgb = color.set(emitter.color).toArray();
-    const looks = look(emitter, box);
+    const looks = look(emitter);
     const data = new Float32Array(count * STRIDE);
     for (let i = 0; i < count; i++) {
       const wide = size[0] + (size[1] - size[0]) * random();
@@ -451,6 +593,8 @@ export function buildParticleLayer(
       return geometry.instanceCount;
     },
     setEmitters: (emitters) => {
+      if (emitters.some((e) => e.keepTo || (e.kind === "air" && e.low)))
+        readGround();
       blocks = emitters.filter((e) => e.kind === "point").map(pointBlock);
       air = emitters.filter((e) => e.kind === "air").map(airData);
       goneBy = Math.max(0, ...emitters.map((e) => (e.fade ?? NO_FADE)[1]));

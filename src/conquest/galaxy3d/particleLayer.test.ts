@@ -164,6 +164,55 @@ describe("buildParticleLayer", () => {
     expect([0, 1, 2].map((i) => read("aFlicker", i)[0])).toEqual([0.75, 0, 0]);
   });
 
+  it("tells the shader how each particle lies and which side it keeps to", () => {
+    const { layer, read } = build();
+    layer.setEmitters([
+      smoke([10, 10], { count: 1, flat: 2, keepTo: "sea" }),
+      smoke([10, 10], { count: 1 }),
+      snow({
+        count: 1,
+        streak: 12,
+        low: true,
+        keepTo: "land",
+        gusts: [30, 20],
+        drift: 7,
+      }),
+      snow({ count: 1 }),
+    ]);
+    expect([0, 1, 2, 3].map((i) => read("aLie", i))).toEqual([
+      [-1, 0, -1],
+      [0, 0, 0],
+      [12, 1, 1],
+      [0, 0, 0],
+    ]);
+    expect([0, 1, 2, 3].map((i) => read("aGust", i))).toEqual([
+      [0, 0, 0],
+      [0, 0, 0],
+      [30, 20, 7],
+      [0, 0, 0],
+    ]);
+  });
+
+  it("raises a flat particle over the ground it stands on", () => {
+    const { layer, starts } = build();
+    layer.setEmitters([smoke([25, 50], { flat: 2 })]);
+    for (const [, y] of starts()) expect(y).toBeCloseTo(22, 4);
+  });
+
+  it("reads the ground only once something needs it, and gives it back", () => {
+    const { layer, disposables } = build();
+    const { uGround } = (layer.object.material as THREE.ShaderMaterial)
+      .uniforms;
+    layer.setEmitters([snow(), smoke([10, 10])]);
+    expect(uGround.value).toBeNull();
+    layer.setEmitters([snow({ low: true })]);
+    const ground = uGround.value;
+    expect(ground).toBeInstanceOf(THREE.DataTexture);
+    layer.setEmitters([smoke([10, 10], { keepTo: "sea" })]);
+    expect(uGround.value).toBe(ground);
+    expect(disposables).toContain(ground);
+  });
+
   it("draws the emitters far to near as the camera moves", () => {
     const { layer, starts } = build();
     const west = smoke([0, 0], { count: 2 });

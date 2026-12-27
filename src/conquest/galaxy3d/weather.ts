@@ -1,4 +1,4 @@
-import type { PlanetId } from "../planets";
+import { type PlanetId, planetOf, type Rgb } from "../planets";
 import { offShorePlaces } from "./offShore";
 import type {
   AirEmitter,
@@ -119,16 +119,140 @@ const EMBERS: OffShoreEmitter = {
   fade: [60, 95],
 };
 
+/** One of a planet's colours, `white` of the way to white. */
+function paled(color: Rgb, white: number): string {
+  const [r, g, b] = color.map((c) => Math.round(c + (255 - c) * white));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+/** The colour of one of a planet's kinds of ground. */
+function groundColour(planet: PlanetId, name: string): Rgb {
+  const biome = planetOf(planet).biomes.find((b) => b.name === name);
+  if (!biome) throw new Error(`${planet} has no ${name}`);
+  return biome.colour;
+}
+
+/**
+ * Streaks low over the ground, seen only in gusts. The two boxes of a planet
+ * share their gusts, so the wide one takes over from the small one with each
+ * gust where it was.
+ */
+const DUST = {
+  kind: "air",
+  sprite: "soft",
+  blend: "alpha",
+  fall: 0,
+  low: true,
+} as const;
+
+/** It stays off the sea, which is water. */
+const DESERT_DUST = {
+  ...DUST,
+  color: paled(groundColour("desert", "beach"), 0.15),
+  drift: 7,
+  gusts: [26, 18],
+  keepTo: "land",
+} as const;
+
+const SAND: readonly AirEmitter[] = [
+  {
+    ...DESERT_DUST,
+    box: [48, 1.2],
+    count: 1400,
+    size: [0.25, 0.7],
+    streak: 14,
+    opacity: 0.5,
+    fade: [30, 50],
+  },
+  {
+    ...DESERT_DUST,
+    box: [150, 1.2],
+    count: 3000,
+    size: [0.5, 1.2],
+    streak: 12,
+    opacity: 0.5,
+    fade: [70, 105],
+  },
+];
+
+/** The air is thin, so there is less of it. It crosses the dry sea beds. */
+const RED_DUST = {
+  ...DUST,
+  color: paled(groundColour("red", "pale dunes"), 0.45),
+  drift: 9,
+  gusts: [22, 14],
+} as const;
+
+const RED_HAZE: readonly AirEmitter[] = [
+  {
+    ...RED_DUST,
+    box: [48, 1.2],
+    count: 600,
+    size: [0.2, 0.5],
+    streak: 18,
+    opacity: 0.4,
+    fade: [30, 50],
+  },
+  {
+    ...RED_DUST,
+    box: [150, 1.2],
+    count: 1300,
+    size: [0.4, 0.9],
+    streak: 16,
+    opacity: 0.4,
+    fade: [70, 105],
+  },
+];
+
+const MIST = {
+  kind: "point",
+  sprite: "puff",
+  blend: "alpha",
+  rise: 0.4,
+  size: [9, 14],
+  color: [
+    paled(planetOf("acid").sea.shallow, 0.6),
+    paled(planetOf("acid").sea.shallow, 0.6),
+  ],
+  flat: 1.4,
+  keepTo: "sea",
+  fade: [150, 200],
+} as const;
+
+/** Thickest near the shore, with a little further out. */
+const SEA_MIST: readonly OffShoreEmitter[] = [
+  {
+    ...MIST,
+    places: 45,
+    within: 6,
+    count: 5,
+    life: 22,
+    drift: 5,
+    spread: 1.5,
+    opacity: 0.3,
+  },
+  {
+    ...MIST,
+    places: 25,
+    within: 20,
+    count: 4,
+    life: 26,
+    drift: 7,
+    spread: 4,
+    opacity: 0.22,
+  },
+];
+
 /** Every planet has an entry, so a new one has to choose its weather. */
 export const WEATHER: Record<PlanetId, Weather> = {
   temperate: NO_WEATHER,
-  desert: NO_WEATHER,
+  desert: { emitters: SAND },
   ice: { emitters: SNOW },
-  red: NO_WEATHER,
+  red: { emitters: RED_HAZE },
   // None for good. The Moon has no air.
   moon: NO_WEATHER,
   volcanic: { emitters: ASH, offShore: [EMBERS] },
-  acid: NO_WEATHER,
+  acid: { emitters: [], offShore: SEA_MIST },
 };
 
 /** The weather of a map on `planet`. A map with no planet has none. */

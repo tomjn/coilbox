@@ -909,6 +909,21 @@ describe("GalaxyView with particles over a land map", () => {
       expect(h.particles[0].count).toBe(snowflakes);
     });
 
+    it.each(["desert", "red"] as const)(
+      "blows only dust on a %s map of the same land",
+      async (planet) => {
+        await open({}, {}, { terrainPixels: withShore(planet) });
+        expect(h.particles[0].count).toBe(
+          WEATHER[planet].emitters.reduce((n, e) => n + e.count, 0),
+        );
+      },
+    );
+
+    it("lays mist on the sea of an Acid map of the same land", async () => {
+      await open({}, {}, { terrainPixels: withShore("acid") });
+      expect(h.particles[0].count).toBeGreaterThan(0);
+    });
+
     it("drops ash alone where the map knows no shore", async () => {
       await open({}, {}, { terrainPixels: landOn("volcanic") });
       expect(h.particles[0].count).toBe(ash);
