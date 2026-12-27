@@ -161,7 +161,7 @@ const SAND: readonly AirEmitter[] = [
     count: 1400,
     size: [0.25, 0.7],
     streak: 14,
-    opacity: 0.6,
+    opacity: 0.5,
     fade: [30, 50],
   },
   {
@@ -170,7 +170,7 @@ const SAND: readonly AirEmitter[] = [
     count: 3000,
     size: [0.5, 1.2],
     streak: 12,
-    opacity: 0.7,
+    opacity: 0.5,
     fade: [70, 105],
   },
 ];
@@ -199,7 +199,7 @@ const RED_HAZE: readonly AirEmitter[] = [
     count: 1300,
     size: [0.4, 0.9],
     streak: 16,
-    opacity: 0.45,
+    opacity: 0.4,
     fade: [70, 105],
   },
 ];
