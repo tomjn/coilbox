@@ -28,7 +28,7 @@ function snapChanges() {
   } as unknown as SceneState;
   const setSteppedBy = vi.fn();
   const setSlidBy = vi.fn();
-  renderHook(() =>
+  const { rerender } = renderHook(() =>
     useModelShortcuts(
       { current: state },
       {
@@ -48,7 +48,7 @@ function snapChanges() {
       },
     ),
   );
-  return { state, setSteppedBy, setSlidBy };
+  return { state, setSteppedBy, setSlidBy, rerender };
 }
 
 it("writes the step and the slide's offsets the way the language does", () => {
@@ -85,6 +85,14 @@ describe("holding V for vertices", () => {
     const { state } = snapChanges();
     press("keydown", { key: "v" });
     expect(state.vertexSnap).toBe(true);
+    press("keyup", { key: "v" });
+    expect(state.vertexSnap).toBe(false);
+  });
+
+  it("is let go after a render, as a drag makes one with each move", () => {
+    const { state, rerender } = snapChanges();
+    press("keydown", { key: "v" });
+    rerender();
     press("keyup", { key: "v" });
     expect(state.vertexSnap).toBe(false);
   });

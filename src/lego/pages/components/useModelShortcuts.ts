@@ -62,6 +62,10 @@ export function useModelShortcuts(
   }: ModelShortcutsDeps,
 ) {
   const altHeld = useRef(false);
+  /** The vertex key while it is held, by where it is on the keyboard: with Alt
+   *  held, macOS gives another character for the same key. A ref, because a drag
+   *  renders on each move and that sets the listeners up again. */
+  const vertexCode = useRef<string | null>(null);
   const enabled = useRef(snapEnabled);
   /** Brings the scene's snapping into line with the menu and the Alt key. */
   const applySnapping = useRef(() => {});
@@ -110,11 +114,8 @@ export function useModelShortcuts(
   // Alt is held rather than toggled: letting go of snapping is a deliberate act
   // for the one piece that has to sit off the grid.
   useEffect(() => {
-    // The vertex key is let go by where it is on the keyboard: with Alt held,
-    // macOS gives another character for the same key.
-    let vertexCode: string | null = null;
     const holdVertex = (code: string | null) => {
-      vertexCode = code;
+      vertexCode.current = code;
       const state = sceneRef.current;
       const held = code !== null;
       if (!state || state.vertexSnap === held) return;
@@ -156,7 +157,7 @@ export function useModelShortcuts(
     };
     const up = (event: KeyboardEvent) => {
       if (!isShortcut("snap-hold", event)) setAlt(false);
-      if (event.code === vertexCode) release();
+      if (event.code === vertexCode.current) release();
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
