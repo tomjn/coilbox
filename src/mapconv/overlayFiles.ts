@@ -102,7 +102,8 @@ const numberOf = (v: unknown) =>
 
 /** A file's 16 bit heading in degrees, rounded as `featuresFromSpots` rounds. */
 const degrees = (heading: number) =>
-  Math.round(normalRot((heading * 360) / 65536) * 1000) / 1000;
+  // The remainder first, because a huge heading times 360 is Infinity.
+  Math.round(normalRot(((heading % 65536) * 360) / 65536) * 1000) / 1000;
 
 /**
  * The overlay that a file describes. The file can come from a stranger, so only

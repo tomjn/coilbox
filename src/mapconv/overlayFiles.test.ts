@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { OverlayFile, OverlayFileContents } from "./bindings";
+import { emptyMapDoc, parseMapDoc, serializeMapDoc } from "./mapDoc";
 import {
   authorsFile,
   fileTaking,
@@ -86,6 +87,22 @@ describe("overlayFromFile", () => {
     const read = overlayFromFile("oil", { points }, "#000000");
     expect(read.points.map((one) => heading(one.rot))).toEqual(
       points.map((one) => one.heading),
+    );
+  });
+
+  it("takes numbers of any size, which save and load", () => {
+    const huge = Number.MAX_VALUE;
+    const points = [
+      { x: huge, z: -huge, value: huge, heading: 1e307 },
+      { x: -0, z: 5e-324, value: -0, feature: "a", heading: -huge },
+    ];
+    const read = overlayFromFile("oil", { points }, "#000000");
+    for (const { rot } of read.points) expect(rot).toBeGreaterThanOrEqual(0);
+    const saved = serializeMapDoc({ ...emptyMapDoc(), overlays: [read] });
+    const loaded = parseMapDoc(saved);
+    expect(loaded).not.toHaveProperty("error");
+    expect("doc" in loaded && loaded.doc.overlays).toEqual(
+      JSON.parse(JSON.stringify([read])),
     );
   });
 
