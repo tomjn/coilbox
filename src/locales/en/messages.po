@@ -2831,12 +2831,20 @@ msgid "{file} from {who} did not match its checksum"
 msgstr "{file} from {who} did not match its checksum"
 
 #: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} in this map cannot be replaced from here. Move or delete it."
+msgstr "{file} in this map cannot be replaced from here. Move or delete it."
+
+#: src/mapconv/pages/components/OverlayFields.tsx
 msgid "{file} in this map is not from this project. Changes made here do not reach the game while that file is there."
 msgstr "{file} in this map is not from this project. Changes made here do not reach the game while that file is there."
 
 #: src/mapconv/pages/components/OverlayFields.tsx
-msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
-msgstr "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
+msgid "{file} in this map was written or changed outside coilbox. Changes made here do not reach the game while that file is there."
+msgstr "{file} in this map was written or changed outside coilbox. Changes made here do not reach the game while that file is there."
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "{file} is replaced once this overlay has a point."
+msgstr "{file} is replaced once this overlay has a point."
 
 #: src/content/caches.ts
 msgid "{fileCount, plural, one {Can clear # file ({size}).} other {Can clear # files ({size}).}}"
@@ -4873,10 +4881,6 @@ msgstr "{name} comes with no licence text."
 #: src/lego/pages/components/DetailPanel.tsx
 msgid "{name} details"
 msgstr "{name} details"
-
-#: src/mapconv/pages/CompilePage.tsx
-msgid "{name} has changed since you were asked, so it was not replaced."
-msgstr "{name} has changed since you were asked, so it was not replaced."
 
 #: src/lego/skeletonScanRead.ts
 msgid "{name} has no model coilbox can read."
@@ -11343,10 +11347,6 @@ msgstr "Any number of players"
 #: src/scenario/pages/components/TriggerPanel.tsx
 msgid "any of these hold"
 msgstr "any of these hold"
-
-#: src/mapconv/pages/components/OverlayFields.tsx
-msgid "Any other fields and any Lua in the file will be lost."
-msgstr "Any other fields and any Lua in the file will be lost."
 
 #: src/content/mapAggregateExport.ts
 msgid "any sides"
@@ -25188,8 +25188,8 @@ msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into y
 msgstr "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
 
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
-msgid "If you replace the file, any other fields and any Lua in it will be lost."
-msgstr "If you replace the file, any other fields and any Lua in it will be lost."
+msgid "If you replace the file, its points and any other Lua in it are lost when the overlays are next written."
+msgstr "If you replace the file, its points and any other Lua in it are lost when the overlays are next written."
 
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 msgid "If you use its points, they take the place of the points of this overlay."
@@ -26154,10 +26154,6 @@ msgstr "It is deleted from the map's folder on disk."
 msgid "It is in the style list under Generate on the Models page."
 msgstr "It is in the style list under Generate on the Models page."
 
-#: src/mapconv/pages/components/OverlayFileQuestion.tsx
-msgid "It is left as it is until this overlay has a point and you press Replace the file."
-msgstr "It is left as it is until this overlay has a point and you press Replace the file."
-
 #: src/multiplayer/follow/FollowIndicator.tsx
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr "It is locked, so you were not moved. You join if it is unlocked."
@@ -26387,6 +26383,10 @@ msgstr "Its own <0>builder</0> field is off, so the engine gives it none of thes
 #: src/lego/pages/components/ImportResult.tsx
 msgid "Its picture is fully opaque. An .s3o reads that picture's alpha as the team-colour mask, and fully opaque means every pixel of the model is painted in the player's colour, so the alpha has been written to nothing instead: the model keeps its own colours and has no team-colour markings. The .glb export drops the mask on the way out, so this is what a coilbox model that has been to Blender and back looks like. Point the model at the game's own texture on the Texture tab to get the markings back."
 msgstr "Its picture is fully opaque. An .s3o reads that picture's alpha as the team-colour mask, and fully opaque means every pixel of the model is painted in the player's colour, so the alpha has been written to nothing instead: the model keeps its own colours and has no team-colour markings. The .glb export drops the mask on the way out, so this is what a coilbox model that has been to Blender and back looks like. Point the model at the game's own texture on the Texture tab to get the markings back."
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Its points and any other Lua in the file will be lost when the overlays are next written."
+msgstr "Its points and any other Lua in the file will be lost when the overlays are next written."
 
 #: src/mapconv/pages/components/OverlayFileQuestion.tsx
 msgid "Its points are not in this project. If you replace the file, they are lost when the overlays are next written."
@@ -39142,6 +39142,7 @@ msgstr "Removed {removedLabels}, no piece uses it now."
 msgid "Removed {what} ({size})."
 msgstr "Removed {what} ({size})."
 
+#: src/mapconv/overlayFiles.ts
 #: src/scenario/pages/components/selection.ts
 msgid "Removed {what}."
 msgstr "Removed {what}."
@@ -46650,6 +46651,10 @@ msgstr "The file paints with {imagesUsed} textures where a Spring unit has one, 
 msgid "The file pickers open in the folders you used last time. Turning this off forgets them."
 msgstr "The file pickers open in the folders you used last time. Turning this off forgets them."
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "The file stays until this overlay has a point."
+msgstr "The file stays until this overlay has a point."
+
 #: src/hub/upload/messages.ts
 msgid "The file that reached the hub was not the one Coilbox described. You can send it again."
 msgstr "The file that reached the hub was not the one Coilbox described. You can send it again."
@@ -48207,12 +48212,20 @@ msgid "The output folder {outDir} is not there, so the map is not compiled. Conn
 msgstr "The output folder {outDir} is not there, so the map is not compiled. Connect its drive, or choose another folder."
 
 #: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} cannot be replaced from here. Move or delete it."
+msgstr "The overlay {key} was not written. {file} cannot be replaced from here. Move or delete it."
+
+#: src/mapconv/overlayFiles.ts
+msgid "The overlay {key} was not written. {file} changed while the overlays were being written. Compile again."
+msgstr "The overlay {key} was not written. {file} changed while the overlays were being written. Compile again."
+
+#: src/mapconv/overlayFiles.ts
 msgid "The overlay {key} was not written. {file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool."
 msgstr "The overlay {key} was not written. {file} is not from this project, so it is left as it is. Use its points or replace it in the Points tool."
 
 #: src/mapconv/overlayFiles.ts
-msgid "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
-msgstr "The overlay {key} was not written. {file} was not written by coilbox, so it is left as it is. Move or delete it to write the overlay."
+msgid "The overlay {key} was not written. {file} was written or changed outside coilbox, so it is left as it is. Use its points or replace it in the Points tool."
+msgstr "The overlay {key} was not written. {file} was written or changed outside coilbox, so it is left as it is. Use its points or replace it in the Points tool."
 
 #: src/mapconv/overlayFiles.ts
 msgid "The overlay with the key \"{key}\" was not written. A key starts with a letter from a to z and has only lower case letters, numbers and underscores, {LONGEST_KEY} characters at most. Names that Windows keeps for itself, such as con and aux, cannot be used."
@@ -48312,12 +48325,16 @@ msgid "The point overlay {label} has the same key as one above it, so its file c
 msgstr "The point overlay {label} has the same key as one above it, so its file cannot be written."
 
 #: src/mapconv/problems.ts
+msgid "The point overlay {label} is not written, because {file} cannot be replaced from here."
+msgstr "The point overlay {label} is not written, because {file} cannot be replaced from here."
+
+#: src/mapconv/problems.ts
 msgid "The point overlay {label} is not written, because {file} is not from this project."
 msgstr "The point overlay {label} is not written, because {file} is not from this project."
 
 #: src/mapconv/problems.ts
-msgid "The point overlay {label} is not written, because {file} was not written by coilbox."
-msgstr "The point overlay {label} is not written, because {file} was not written by coilbox."
+msgid "The point overlay {label} is not written, because {file} was written or changed outside coilbox."
+msgstr "The point overlay {label} is not written, because {file} was written or changed outside coilbox."
 
 #: src/mapconv/problems.ts
 msgid "The point overlay {label} uses the feature {feature}, which neither the chosen game nor the map has."
@@ -48332,8 +48349,8 @@ msgid "The point this piece turns about, and that its children hang from. A leg 
 msgstr "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 
 #: src/mapconv/pages/components/OverlayFields.tsx
-msgid "The points in the file will be lost."
-msgstr "The points in the file will be lost."
+msgid "The points in the file will be lost when the overlays are next written."
+msgstr "The points in the file will be lost when the overlays are next written."
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 msgid "The portrait this line shows"
@@ -48363,6 +48380,10 @@ msgstr "The project has no copy of a selected tile, so its size is not known."
 #: src/mapconv/useProjectTiles.ts
 msgid "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
 msgstr "The project has no copy of the tile {tile} from {set}. Delete it or place it again."
+
+#: src/mapconv/useMapDoc.ts
+msgid "The project's file is not open, so the overlays were not written."
+msgstr "The project's file is not open, so the overlays were not written."
 
 #: src/mapconv/pages/CompilePage.tsx
 msgid "The project's folder {docFolder} is not there, so what you placed on the map cannot be read. It may have been moved, or be on a drive that is not connected."
