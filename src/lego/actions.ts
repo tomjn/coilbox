@@ -444,6 +444,9 @@ export interface PlanCall {
   dest: number;
   /** Radians or elmos a second. Absent puts the piece there at once. */
   speed?: number;
+  /** Set on a call that goes part of the way to a key, because the whole turn
+   *  is half a circle or more (`turnSteps`). */
+  step?: true;
   /** Set on the call that blends in: the seconds to take from wherever the
    *  piece is, so its speed is not known until it plays. */
   blend?: number;
@@ -472,6 +475,14 @@ export interface ActionPlan {
   /** The channels that make a call, in the order they are first called, with
    *  no blend. A blend out sends these home. */
   moved: { piece: string; kind: "turn" | "move"; axis: 0 | 1 | 2 }[];
+  /** The turns of half a circle or more that have too few frames to be cut into
+   *  steps, on the frames they are played on. */
+  tooFast: {
+    piece: LegoPiece;
+    axis: 0 | 1 | 2;
+    start: number;
+    arrive: number;
+  }[];
 }
 
 /** A stretch of one channel from one value to another. */
@@ -481,6 +492,8 @@ interface Segment {
   arrive: number;
   from: number;
   dest: number;
+  /** Set on a segment that ends part of the way to a key. */
+  step?: true;
 }
 
 /**
@@ -523,6 +536,60 @@ export function shortestTurn(delta: number): number {
   return ((((delta + 3 * Math.PI) % tau) + tau) % tau) - Math.PI;
 }
 
+/**
+ * A turn this long or longer is cut into steps. It is half a circle less 0.01,
+ * because the script rounds to four places: two keys half a circle apart can
+ * come out just under it, and a speed that rounds down leaves a piece up to
+ * 0.00005 radians a second behind.
+ */
+const HALF_TURN = Math.PI - 0.01;
+
+/** The farthest one step goes: a third of a circle, so rounding never brings a
+ *  step near the half where the engine turns the other way. */
+const LONGEST_STEP = (2 * Math.PI) / 3;
+
+/**
+ * The whole frames each step of a turn ends on, counted from its start. One
+ * entry for a turn that needs no steps, and null for one that needs them and
+ * has too few frames.
+ */
+export function turnSteps(delta: number, frames: number): number[] | null {
+  const far = Math.abs(delta);
+  if (far < HALF_TURN || frames <= 0) return [frames];
+  const most = Math.floor((LONGEST_STEP * frames) / far);
+  if (most < 1) return null;
+  const count = Math.ceil(frames / most);
+  return Array.from({ length: count }, (_, i) =>
+    Math.round((frames * (i + 1)) / count),
+  );
+}
+
+/** A segment as the calls that make it: itself, or for a long turn its steps.
+ *  Null for a long turn with too few frames. */
+function stepsOf(segment: Segment): Segment[] | null {
+  if (segment.channel.kind !== "turn") return [segment];
+  const { start, arrive, from, dest } = segment;
+  const frames = arrive - start;
+  const ends = turnSteps(dest - from, frames);
+  if (!ends) return null;
+  const steps: Segment[] = [];
+  let at = { frame: start, value: from };
+  ends.forEach((end, i) => {
+    const last = i === ends.length - 1;
+    const value = last ? dest : round4(from + ((dest - from) * end) / frames);
+    steps.push({
+      channel: segment.channel,
+      start: at.frame,
+      arrive: start + end,
+      from: at.value,
+      dest: value,
+      ...(last ? {} : { step: true }),
+    });
+    at = { frame: start + end, value };
+  });
+  return steps;
+}
+
 /** The call a segment makes, or null when its value does not change. */
 function callOf(segment: Segment, frame: number): PlanCall | null {
   if (segment.dest === segment.from) return null;
@@ -537,6 +604,7 @@ function callOf(segment: Segment, frame: number): PlanCall | null {
     ...(frames > 0
       ? { speed: Math.abs(segment.dest - segment.from) / (frames / FPS) }
       : {}),
+    ...(segment.step ? { step: true } : {}),
   };
 }
 
@@ -615,6 +683,7 @@ export function planAction(
     const shift = blendFrames === null ? 0 : blendFrames - first;
     const lead: Placed[] = [];
     const lap: Placed[] = [];
+    const tooFast: ActionPlan["tooFast"] = [];
     const add = (
       into: Placed[],
       segment: Segment,
@@ -630,31 +699,43 @@ export function planAction(
         });
       }
     };
+    /** The steps of a segment. One that cannot be cut is noted and stays whole. */
+    const cut = (segment: Segment, moveBy = 0): Segment[] => {
+      const steps = stepsOf(segment);
+      if (steps) return steps;
+      tooFast.push({
+        piece: segment.channel.piece,
+        axis: segment.channel.axis,
+        start: segment.start + moveBy,
+        arrive: segment.arrive + moveBy,
+      });
+      return [segment];
+    };
     for (const channel of channels) {
       const parts = segmentsOf(channel, looping, length);
       const head = channel.keys[0];
       if (blendFrames === null) {
-        add(lead, parts.first, 0);
+        for (const step of cut(parts.first)) add(lead, step, step.start);
       } else if (head.frame > first) {
         const reached = round4((head.value * first) / head.frame);
-        add(
-          lead,
-          { ...parts.first, start: first, from: reached },
-          first,
-          shift,
-        );
+        const rest = { ...parts.first, start: first, from: reached };
+        for (const step of cut(rest, shift)) add(lead, step, step.start, shift);
       }
       for (const segment of parts.between) {
-        add(lead, segment, segment.start, shift);
-        if (looping) add(lap, segment, segment.start);
+        for (const step of cut(segment, shift)) {
+          add(lead, step, step.start, shift);
+          if (looping) add(lap, step, step.start);
+        }
       }
-      const { wrap } = parts;
-      if (wrap) {
-        if (wrap.start < length) add(lead, wrap, wrap.start, shift);
-        add(lap, wrap, wrap.start % length || 0);
+      if (parts.wrap) {
+        // A step that starts after the lap's end is made by the next lap.
+        for (const step of cut(parts.wrap, shift)) {
+          if (step.start < length) add(lead, step, step.start, shift);
+          add(lap, step, step.start % length || 0);
+        }
       }
     }
-    return { lead: ordered(lead), lap: ordered(lap), shift };
+    return { lead: ordered(lead), lap: ordered(lap), shift, tooFast };
   };
 
   const plain = build(null);
@@ -669,7 +750,7 @@ export function planAction(
   }
 
   const { blendIn } = blendOf(action, project);
-  let { lead, lap } = plain;
+  let { lead, lap, tooFast } = plain;
   let leadFrames = length;
   if (blendIn > 0) {
     const blendFrames = framesOf(blendIn);
@@ -702,6 +783,7 @@ export function planAction(
     }
     lead = [...ordered(blends), ...built.lead];
     lap = built.lap;
+    tooFast = built.tooFast;
     leadFrames = length + built.shift;
   }
 
@@ -729,6 +811,7 @@ export function planAction(
     looping,
     frames: looping ? leadFrames + length : settled,
     moved,
+    tooFast,
   };
 }
 
@@ -841,6 +924,10 @@ export interface ActionEmit {
   own: string[];
 }
 
+/** What ends the line of a call that goes part of the way to a key, so the
+ *  script reader can tell it from a key (`importScript.ts`). */
+export const STEP_MARK = "-- on the way to the next key";
+
 function slug(name: string): string {
   return name.replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "");
 }
@@ -871,8 +958,9 @@ function planLines(
     } else if (call.speed === undefined) {
       lines.push(`${indent}${callName(call.kind, tracked)}(${target})`);
     } else {
+      const mark = call.step ? ` ${STEP_MARK}` : "";
       lines.push(
-        `${indent}${callName(call.kind, tracked)}(${target}, ${lua(call.speed)})`,
+        `${indent}${callName(call.kind, tracked)}(${target}, ${lua(call.speed)})${mark}`,
       );
     }
   }
@@ -1268,43 +1356,23 @@ export function unitBlends(project: LegoProject): boolean {
   });
 }
 
-/** The turns of an action that go half a circle or more between two keys. The
- *  engine takes the shorter way round, which is not the way the keys say, so the
- *  game maker is asked to add a key between them. The script is still written
- *  as the engine will play it. `shift` is the action's `actionShift`, so the
- *  frames are the ones on the ruler. */
-function turnProblems(
-  action: LegoAction,
-  channels: Channel[],
-  keyFrames: Set<number>,
-  shift: number,
-): Problem[] {
-  const found: Problem[] = [];
-  const looping = action.loop && keyFrames.size > 1;
-  const length = Math.max(0, ...keyFrames);
+/** The turns of an action that go half a circle or more in too few frames to be
+ *  cut into steps. The script makes one call for each, and the engine takes the
+ *  shorter way round. The frames are the ones on the ruler. */
+function turnProblems(action: LegoAction, project: LegoProject): Problem[] {
   const actionName = action.name;
-  for (const channel of channels) {
-    if (channel.kind !== "turn") continue;
-    const parts = segmentsOf(channel, looping, length);
-    const segments = [parts.first, ...parts.between, parts.wrap];
-    for (const segment of segments) {
-      if (!segment || Math.abs(segment.dest - segment.from) < Math.PI) continue;
-      const pieceName = channel.piece.name;
-      const axisName = ["x", "y", "z"][channel.axis];
-      // The way from rest starts with the action, wherever its first key is.
-      const from = segment === parts.first ? 0 : segment.start + shift;
-      const to = segment.arrive + shift;
-      found.push(
-        problem(
-          "actions",
-          "warning",
-          t`${actionName}: ${pieceName} turns on ${axisName} by half a circle or more between frames ${from} and ${to}, so the engine takes the shorter way round. Add a key between them.`,
-          [channel.piece.id],
-        ),
-      );
-    }
-  }
-  return found;
+  return (planAction(action, project)?.tooFast ?? []).map((turn) => {
+    const pieceName = turn.piece.name;
+    const axisName = ["x", "y", "z"][turn.axis];
+    const from = turn.start;
+    const to = turn.arrive;
+    return problem(
+      "actions",
+      "warning",
+      t`${actionName}: ${pieceName} turns on ${axisName} by half a circle or more between frames ${from} and ${to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart.`,
+      [turn.piece.id],
+    );
+  });
 }
 
 /** What is wrong with each action, for the problems list. */
@@ -1363,14 +1431,7 @@ export function actionProblems(project: LegoProject): Problem[] {
         ),
       );
     }
-    found.push(
-      ...turnProblems(
-        action,
-        channels,
-        keyFrames,
-        actionShift(action, project),
-      ),
-    );
+    found.push(...turnProblems(action, project));
   }
   // Two actions that share a piece are one finding, told from the one listed
   // first.

@@ -2001,8 +2001,8 @@ msgstr "{actionName} と {other} はどちらも {pieces} を動かします。"
 
 #: src/lego/actions.ts
 #, fuzzy
-msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}, so the engine takes the shorter way round. Add a key between them."
-msgstr "{actionName}：{pieceName} はフレーム {from} から {to} の間に {axisName} 軸まわりで半周以上回転するため、エンジンは短い方の向きで回ります。その間にキーフレームを追加してください。"
+msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart."
+msgstr "{actionName}：{pieceName} はフレーム {from} から {to} の間に {axisName} 軸まわりで半周以上回転します。フレーム数が少なすぎるため、エンジンは短い方の向きで回ります。キーフレームの間隔を広げてください。"
 
 #: src/lego/actions.ts
 #, fuzzy

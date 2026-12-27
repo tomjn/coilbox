@@ -2001,8 +2001,8 @@ msgstr "{actionName} y {other} mueven ambos {pieces}."
 
 #: src/lego/actions.ts
 #, fuzzy
-msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}, so the engine takes the shorter way round. Add a key between them."
-msgstr "{actionName}: {pieceName} gira en {axisName} media vuelta o más entre los fotogramas {from} y {to}, así que el motor toma el camino más corto. Añade un fotograma clave entre ambos."
+msgid "{actionName}: {pieceName} turns on {axisName} by half a circle or more between frames {from} and {to}. That is too few frames, so the engine takes the shorter way round. Put the keys further apart."
+msgstr "{actionName}: {pieceName} gira en {axisName} media vuelta o más entre los fotogramas {from} y {to}. Son muy pocos fotogramas, así que el motor toma el camino más corto. Separa más los fotogramas clave."
 
 #: src/lego/actions.ts
 #, fuzzy

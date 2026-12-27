@@ -24,8 +24,10 @@ import {
   framesOf,
   type PlanCall,
   planAction,
+  STEP_MARK,
   STOP_CALLIN,
   triggerProblem,
+  turnSteps,
   unitBlends,
 } from "./actions";
 import { pieceNameLiterals, renameScriptPieces } from "./luaPieces";
@@ -151,6 +153,8 @@ interface MoveCall {
   speed: number | null;
   /** The seconds a blend takes, which is also what makes the call one. */
   blend: number | null;
+  /** The line says the call goes part of the way to a key. */
+  step: boolean;
 }
 
 /**
@@ -158,7 +162,9 @@ interface MoveCall {
  * every call through the helpers, and one that does not has none of them, so a
  * line of the wrong kind is no call: that script is not what the builder wrote.
  */
-function readCall(line: string, blending: boolean): MoveCall | null {
+function readCall(marked: string, blending: boolean): MoveCall | null {
+  const step = marked.endsWith(STEP_MARK);
+  const line = step ? marked.slice(0, -STEP_MARK.length).trim() : marked;
   const move = MOVE_LINE.exec(line);
   if (move) {
     if ((move[1] !== undefined) !== blending) return null;
@@ -169,6 +175,7 @@ function readCall(line: string, blending: boolean): MoveCall | null {
       value: Number(move[5]),
       speed: move[6] === undefined ? null : Number(move[6]),
       blend: null,
+      step,
     };
   }
   const blend = blending ? BLEND_LINE.exec(line) : null;
@@ -180,6 +187,7 @@ function readCall(line: string, blending: boolean): MoveCall | null {
     value: Number(blend[4]),
     speed: null,
     blend: Number(blend[5]),
+    step,
   };
 }
 
@@ -295,7 +303,11 @@ function readTopLevel(lua: string): {
   for (const raw of lua.split("\n")) {
     const code = codeOf(raw);
     if (code === null) return null;
-    if (code !== "") lines.push(code);
+    if (code === "") continue;
+    // The one comment that says something the calls do not.
+    lines.push(
+      raw.trimEnd().endsWith(STEP_MARK) ? `${code} ${STEP_MARK}` : code,
+    );
   }
   const helpers = helpersAt(lines);
   const blending = helpers >= 0;
@@ -364,7 +376,8 @@ function playSegments(segments: Segment[], state: State): number[] | null {
   const seconds: number[] = [];
   for (const segment of segments) {
     const seen = new Set<string>();
-    const deltas: { distance: number; speed: number | null }[] = [];
+    const deltas: { turn: boolean; distance: number; speed: number | null }[] =
+      [];
     for (const move of segment.moves) {
       const key = `${move.piece}:${move.kind}:${move.axis}`;
       if (seen.has(key)) return null;
@@ -377,6 +390,7 @@ function playSegments(segments: Segment[], state: State): number[] | null {
       values[move.kind][move.axis] = round4(move.value);
       state.set(move.piece, values);
       deltas.push({
+        turn: move.kind === "turn",
         distance: Math.abs(round4(move.value) - was),
         speed: move.speed,
       });
@@ -407,6 +421,10 @@ function playSegments(segments: Segment[], state: State): number[] | null {
       }
       if (d.speed === null) return null;
       if (round4(d.speed) !== round4(d.distance / (frames / FPS))) return null;
+      // One call for a turn the builder would cut into steps goes the other way
+      // round, so it is not this key.
+      if (d.turn && (turnSteps(d.distance, frames)?.length ?? 1) > 1)
+        return null;
     }
     seconds.push(frames / FPS);
   }
@@ -497,6 +515,8 @@ interface Made {
   speed: number | null;
   /** The seconds of a blend in, on the call that makes it. */
   blend: number | null;
+  /** The call goes part of the way to a key. */
+  step: boolean;
 }
 
 /** A channel's keys so far: one piece, `turn` or `move`, and an axis. */
@@ -504,7 +524,8 @@ interface Channel {
   piece: string;
   kind: "turn" | "move";
   axis: 0 | 1 | 2;
-  keys: { frame: number; value: number }[];
+  /** `step` is set on the end of a step, which is not a key of its own. */
+  keys: { frame: number; value: number; step?: true }[];
 }
 
 /**
@@ -586,6 +607,7 @@ function tracksOf(
       dest: round4(move.value),
       speed: move.speed === null ? null : round4(move.speed),
       blend: move.blend === null ? null : round4(move.blend),
+      step: move.step,
     };
   };
 
@@ -656,9 +678,24 @@ function tracksOf(
       a.axis - b.axis,
   );
   const lastOf = (channel: Channel) => channel.keys[channel.keys.length - 1];
+  for (const channel of sorted) {
+    channel.keys = channel.keys.filter((key) => !key.step);
+    if (channel.keys.length === 0) return null;
+  }
 
   if (looping) {
     for (const channel of sorted) {
+      // A lap that starts by putting the channel at rest has a key there on
+      // frame 0, which the lead does not show because it starts at rest.
+      const jump = lap.find(
+        (call) =>
+          channelId(call) === channelId(channel) &&
+          call.frame === 0 &&
+          call.speed === null,
+      );
+      if (jump?.dest === 0 && channel.keys[0].frame > 0) {
+        channel.keys.unshift({ frame: 0, value: 0 });
+      }
       const last = lastOf(channel);
       const wrapped = last.frame > lapFrames;
       const [head, next] = wrapped ? channel.keys.slice(0, -1) : channel.keys;
@@ -667,12 +704,9 @@ function tracksOf(
         // with the key the blend goes to, which is not one of its own: the lap
         // goes back to the key after it. The wrap is in the lead unless the
         // channel ends on the lap's last frame, and the lap always has it.
-        const wrap = lap.find(
-          (call) =>
-            channelId(call) === channelId(channel) &&
-            call.frame === last.frame % lapFrames,
-        );
-        const goesTo = wrapped ? last.value : (wrap?.dest ?? last.value);
+        const goesTo = wrapped
+          ? last.value
+          : (wrapDest(lap, channel, last.frame % lapFrames) ?? last.value);
         if (goesTo !== head.value && goesTo === next.value) {
           channel.keys.shift();
         }
@@ -721,6 +755,35 @@ function tracksOf(
   if (!sameCalls(lead, plan.lead)) return null;
   if (looping && !sameCalls(lap, plan.lap)) return null;
   return action;
+}
+
+/** Where the call a lap makes on `channel` on `frame` ends up, following its
+ *  steps, which can go on into the next lap. */
+function wrapDest(lap: Made[], channel: Channel, frame: number): number | null {
+  const own = lap
+    .filter((call) => channelId(call) === channelId(channel))
+    .sort((a, b) => a.frame - b.frame);
+  const from = own.findIndex((call) => call.frame === frame);
+  if (from < 0) return null;
+  const onward = [...own.slice(from), ...own.slice(0, from)];
+  return onward.find((call) => !call.step)?.dest ?? null;
+}
+
+/** The thread with its marks gone, so every step reads as a key. */
+function withoutMarks(thread: Thread): Thread {
+  const plain = (segments: Segment[]) =>
+    segments.map((segment) => ({
+      ...segment,
+      moves: segment.moves.map((move) => ({ ...move, step: false })),
+    }));
+  return { ...thread, lead: plain(thread.lead), loop: plain(thread.loop) };
+}
+
+/** Whether the script marks any of the thread's calls as a step. */
+function hasSteps(thread: Thread): boolean {
+  return [...thread.lead, ...thread.loop].some((segment) =>
+    segment.moves.some((move) => move.step),
+  );
 }
 
 /** A channel's id in the map of channels. */
@@ -777,7 +840,11 @@ function keyCall(
     else if (last && last.frame < at) {
       channel.keys.push({ frame: at, value: was });
     }
-    channel.keys.push({ frame: at + frames, value: call.dest });
+    channel.keys.push({
+      frame: at + frames,
+      value: call.dest,
+      ...(call.step ? { step: true } : {}),
+    });
   }
   channels.set(id, channel);
   return true;
@@ -876,8 +943,16 @@ export function readActions(
     if (triggerProblem(project, trigger)) return null;
     // A unit that blends has no actions of poses to read: the blend takes the
     // place of the first key's time, so each is read as tracks.
-    const keys = blending ? null : keysOf(thread);
-    const wide = keys ? null : tracksOf(thread, pieceIds, project, trigger);
+    // Nor has a thread with steps, which are only told from keys as tracks. If
+    // its steps are not where the builder puts them, each is read as a key.
+    const stepped = hasSteps(thread);
+    const keys = blending || stepped ? null : keysOf(thread);
+    const wide = keys
+      ? null
+      : (tracksOf(thread, pieceIds, project, trigger) ??
+        (stepped
+          ? tracksOf(withoutMarks(thread), pieceIds, project, trigger)
+          : null));
     if (!keys && !wide) return null;
     const looping = keys?.loop ?? wide?.loop ?? false;
     const stopCallin = STOP_CALLIN[trigger] ?? `${trigger}Stop`;
