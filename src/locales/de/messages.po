@@ -10,7 +10,7 @@ msgstr ""
 #: src/content/mapImage.ts
 #, fuzzy
 msgid " in {window}"
-msgstr " in {window}"
+msgstr " ({window})"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -288,7 +288,7 @@ msgstr "„{name}“ wird aus Ihrer Bibliothek entfernt. Ein Szenario, das berei
 #: src/blueprint/bar.ts
 #, fuzzy
 msgid "\"{name}\" has no buildings, and a game's blueprints file holds buildings and nothing about the ground, so there is nothing of it to write."
-msgstr "„{name}“ hat keine Gebäude, und die Blueprint-Datei eines Spiels enthält Gebäude und nichts über das Gelände, daher gibt es nichts zu schreiben."
+msgstr "„{name}“ hat keine Gebäude, und die Bauplandatei eines Spiels enthält Gebäude und nichts über das Gelände, daher gibt es nichts zu schreiben."
 
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
@@ -552,7 +552,7 @@ msgstr "{0, plural, one {{changeCount} von # Einheit ändert sich} other {{chang
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{0, plural, one {{contributing} of {available} has anything on this layer in {when}.} other {{contributing} of {available} have anything on this layer in {when}.}}"
-msgstr "{0, plural, one {{contributing} von {available} hat in {when} etwas auf dieser Ebene.} other {{contributing} von {available} haben in {when} etwas auf dieser Ebene.}}"
+msgstr "{0, plural, one {{contributing} von {available} hat ({when}) etwas auf dieser Ebene.} other {{contributing} von {available} haben ({when}) etwas auf dieser Ebene.}}"
 
 #. placeholder {0}: rest.length
 #: src/home/zones/Greeting.tsx
@@ -1697,13 +1697,13 @@ msgstr "{0, plural, one {Die # Partie auf dieser Karte in Ihrer Bibliothek ist i
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "{0, plural, one {the first # minute} other {the first # minutes}}"
-msgstr "{0, plural, one {der ersten # Minute} other {den ersten # Minuten}}"
+msgstr "{0, plural, one {die erste # Minute} other {die ersten # Minuten}}"
 
 #. placeholder {0}: window.minutes
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "{0, plural, one {the last # minute} other {the last # minutes}}"
-msgstr "{0, plural, one {der letzten # Minute} other {den letzten # Minuten}}"
+msgstr "{0, plural, one {die letzte # Minute} other {die letzten # Minuten}}"
 
 #. placeholder {0}: rest.length
 #: src/runlite/handmadeMap.ts
@@ -2332,7 +2332,7 @@ msgstr "{boxes, plural, one {# Startbereich} other {# Startbereiche}}"
 #: src/content/replayStartAreas.ts
 #, fuzzy
 msgid "{boxTeam} start box"
-msgstr "Startbox {boxTeam}"
+msgstr "Startbereich {boxTeam}"
 
 #: src/lego/buildList.ts
 #, fuzzy
@@ -2716,9 +2716,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {# Kartenobjekt würde hinzugefügt.} other {# Kartenobjekte würden hinzugefügt.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# Spiel} other {# Spiele}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3275,7 +3276,7 @@ msgstr "{errors, plural, one {# {command}-Versuch ist fehlgeschlagen, daher blie
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{events} in {when}, from {fromMatches}."
-msgstr "{events} in {when}, aus {fromMatches}."
+msgstr "{events} ({when}), aus {fromMatches}."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -3993,9 +3994,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# Partie} other {# Partien}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# Spiel} other {# Spiele}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -7419,7 +7421,7 @@ msgstr "{severeCount, plural, one {# Prüfung} other {# Prüfungen}}"
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "{shadingMap} is the shading map, which the engine reads as glow in red and shine in green. It is kept with the unit and written back out by the export, though nothing here draws it."
-msgstr "{shadingMap} ist die Shading-Map, die die Engine als Leuchten im Rot- und Glanz im Grünkanal liest. Sie wird mit der Einheit aufbewahrt und beim Export wieder geschrieben, auch wenn hier nichts sie zeichnet."
+msgstr "{shadingMap} ist die Schattierungskarte, die die Engine als Leuchten im Rot- und Glanz im Grünkanal liest. Sie wird mit der Einheit aufbewahrt und beim Export wieder geschrieben, auch wenn hier nichts sie zeichnet."
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
@@ -9849,7 +9851,7 @@ msgstr "8 Samples"
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "A .glb has one picture where an .s3o has two. The second is the shading map, holding glow in red, shine in green and in alpha the cut-out that decides whether a pixel is drawn at all, and it is not in this file. The model opens without one."
-msgstr "Eine .glb hat ein Bild, wo eine .s3o zwei hat. Das zweite ist die Shading-Map mit Leuchten im Rot-, Glanz im Grün- und im Alphakanal der Ausschnittmaske, die entscheidet, ob ein Pixel überhaupt gezeichnet wird. Sie ist nicht in dieser Datei. Das Modell öffnet sich ohne sie."
+msgstr "Eine .glb hat ein Bild, wo eine .s3o zwei hat. Das zweite ist die Schattierungskarte mit Leuchten im Rot-, Glanz im Grün- und im Alphakanal der Ausschnittmaske, die entscheidet, ob ein Pixel überhaupt gezeichnet wird. Sie ist nicht in dieser Datei. Das Modell öffnet sich ohne sie."
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -10185,7 +10187,7 @@ msgstr "eine andere Größe als die Karte dieser Seite, daher ausgelassen"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
-msgstr "Ein Punkt zeigt, wo der Start eines Spielers vor dem Spiel festgelegt wurde. Die Engine kann einen Start in seine Startbox verschieben, daher kann der Kommandant ein kleines Stück entfernt erschienen sein."
+msgstr "Ein Punkt zeigt, wo der Start eines Spielers vor dem Spiel festgelegt wurde. Die Engine kann einen Start in seinen Startbereich verschieben, daher kann der Kommandant ein kleines Stück entfernt erschienen sein."
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -11756,7 +11758,7 @@ msgstr "Über den Python-Pfad"
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the ramp"
-msgstr "Über die Rampe"
+msgstr "Über den Anlauf"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -14058,7 +14060,7 @@ msgstr "Wer dies unter Szenarien → Importieren einfügt, erhält diese Mission
 #: src/workshop/pages/components/ShareProjectForm.tsx
 #, fuzzy
 msgid "Anyone who pastes this into Unit tweaks → Import gets this project, opened against the game it names."
-msgstr "Wer dies unter Einheiten-Anpassungen → Importieren einfügt, erhält dieses Projekt, geöffnet für das genannte Spiel."
+msgstr "Wer dies unter Anpassungen → Importieren einfügt, erhält dieses Projekt, geöffnet für das genannte Spiel."
 
 #: src/content/pages/components/states.tsx
 #, fuzzy
@@ -16546,7 +16548,7 @@ msgstr "Baureichweite ist eine Kugel"
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
 msgid "Build shading map"
-msgstr "Shading-Map erstellen"
+msgstr "Schattierungskarte erstellen"
 
 #: src/lego/unitValueControls.ts
 #, fuzzy
@@ -17656,7 +17658,7 @@ msgstr "Explosion ändern"
 #: src/lego/pages/components/StatsSection.tsx
 #, fuzzy
 msgid "Change in Unit tweaks"
-msgstr "In Einheiten-Anpassungen ändern"
+msgstr "In Anpassungen ändern"
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -18343,7 +18345,7 @@ msgstr "Reflexionskarte wählen"
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
 msgid "Choose a shading map"
-msgstr "Shading-Map wählen"
+msgstr "Schattierungskarte wählen"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -19221,7 +19223,7 @@ msgstr "Coilbox kann die Karten auf diesem Computer lesen und dem Hub sagen, was
 #: src/hub/pages/components/MapPicturesControl.tsx
 #, fuzzy
 msgid "Coilbox can read the minimap, terrain, metal and ground types out of every map on this computer and send them to the hub, so a map somebody is looking at there has a picture and terrain rather than a drawing of its name. It asks the hub what it already has first, so a map somebody else has covered costs one question."
-msgstr "Coilbox kann Minimap, Gelände, Metall und Bodentypen aus jeder Karte auf diesem Computer lesen und an den Hub senden, damit eine Karte, die dort jemand ansieht, ein Bild und Gelände hat statt einer Zeichnung ihres Namens. Es fragt zuerst den Hub, was er schon hat, daher kostet eine Karte, die jemand anderes abgedeckt hat, nur eine Anfrage."
+msgstr "Coilbox kann Minikarte, Gelände, Metall und Bodentypen aus jeder Karte auf diesem Computer lesen und an den Hub senden, damit eine Karte, die dort jemand ansieht, ein Bild und Gelände hat statt einer Zeichnung ihres Namens. Es fragt zuerst den Hub, was er schon hat, daher kostet eine Karte, die jemand anderes abgedeckt hat, nur eine Anfrage."
 
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
@@ -25047,7 +25049,7 @@ msgstr "Direkt bearbeiten"
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy
 msgid "Edit in Unit tweaks"
-msgstr "In Einheiten-Anpassungen bearbeiten"
+msgstr "In Anpassungen bearbeiten"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -30023,7 +30025,7 @@ msgstr "Hervorhebungswörter"
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
 msgid "Highlights"
-msgstr "Höhepunkte"
+msgstr "Wichtigstes"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -31098,7 +31100,7 @@ msgstr "{name} importieren"
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
 msgid "Import {phrase}"
-msgstr "{phrase} importieren"
+msgstr "Importieren: {phrase}"
 
 #: src/mapconv/pages/ProjectsPage.tsx
 #, fuzzy
@@ -32146,7 +32148,7 @@ msgstr "es ist nur ab {atLeast} und nur bis {atMost} vorhanden, also bei keiner 
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "It is saved to Unit tweaks and opened, which needs Unit tools turned on in Settings."
-msgstr "Es wird unter Einheiten-Tweaks gespeichert und geöffnet, wofür in den Einstellungen die Einheitenwerkzeuge aktiviert sein müssen."
+msgstr "Es wird unter Anpassungen gespeichert und geöffnet, wofür in den Einstellungen die Einheitenwerkzeuge aktiviert sein müssen."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -34764,9 +34766,10 @@ msgid "Lost"
 msgstr "Verloren"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Verloren"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -36815,7 +36818,7 @@ msgstr "Bewegungsbefehle"
 #: src/content/pages/components/GatherReplaysButton.tsx
 #, fuzzy
 msgid "Move replays out of the engine folders into your content folder"
-msgstr "Wiederholungen aus den Engine-Ordnern in Ihren Inhalte-Ordner verschieben"
+msgstr "Wiederholungen aus den Engine-Ordnern in Ihren Inhaltsordner verschieben"
 
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
@@ -38427,27 +38430,27 @@ msgstr "Noch keine Konsolenausgabe."
 #: src/profile/health.ts
 #, fuzzy
 msgid "No content folder is portable — nothing would ship with the package. Tick Portable on the bundled folder."
-msgstr "Kein Inhalte-Ordner ist portabel – mit dem Paket würde nichts ausgeliefert. Haken Sie „Portabel“ beim mitgelieferten Ordner an."
+msgstr "Kein Inhaltsordner ist portabel – mit dem Paket würde nichts ausgeliefert. Haken Sie „Portabel“ beim mitgelieferten Ordner an."
 
 #: src/content/pages/EngineProfilesSection.tsx
 #, fuzzy
 msgid "No content folder selected, so there is nothing to save a copy of yet."
-msgstr "Kein Inhalte-Ordner ausgewählt, also gibt es noch nichts, wovon eine Kopie gespeichert werden kann."
+msgstr "Kein Inhaltsordner ausgewählt, also gibt es noch nichts, wovon eine Kopie gespeichert werden kann."
 
 #: src/profile/health.ts
 #, fuzzy
 msgid "No content folders are configured to scan."
-msgstr "Es sind keine Inhalte-Ordner zum Scannen eingerichtet."
+msgstr "Es sind keine Inhaltsordner zum Scannen eingerichtet."
 
 #: src/profile/health.ts
 #, fuzzy
 msgid "No content folders configured"
-msgstr "Keine Inhalte-Ordner eingerichtet"
+msgstr "Keine Inhaltsordner eingerichtet"
 
 #: src/content/pages/FoldersSection.tsx
 #, fuzzy
 msgid "No content folders found yet. Rescan to detect standard locations, or add one manually."
-msgstr "Noch keine Inhalte-Ordner gefunden. Scannen Sie neu, um die üblichen Orte zu finden, oder fügen Sie einen von Hand hinzu."
+msgstr "Noch keine Inhaltsordner gefunden. Scannen Sie neu, um die üblichen Orte zu finden, oder fügen Sie einen von Hand hinzu."
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -38508,7 +38511,7 @@ msgstr "Keine Domains gesperrt."
 #: src/downloads/pages/components/EngineInstaller.tsx
 #, fuzzy
 msgid "No download destination set — choose a content folder in <0>Content folders settings</0> to enable engine downloads."
-msgstr "Kein Download-Ziel festgelegt – wählen Sie einen Inhalte-Ordner in den <0>Einstellungen für Inhalte-Ordner</0>, um Engine-Downloads zu aktivieren."
+msgstr "Kein Download-Ziel festgelegt – wählen Sie einen Inhaltsordner in den <0>Einstellungen für Inhaltsordner</0>, um Engine-Downloads zu aktivieren."
 
 #: src/content/pages/components/SetupCard.tsx
 #, fuzzy
@@ -38582,12 +38585,12 @@ msgstr "Keine Engine gefunden"
 #: src/play/pages/components/NoEngineNotice.tsx
 #, fuzzy
 msgid "No engine found. Add a content folder with an engine in <0>Settings → Content folders</0> first."
-msgstr "Keine Engine gefunden. Fügen Sie zuerst unter <0>Einstellungen → Inhalte-Ordner</0> einen Inhalte-Ordner mit einer Engine hinzu."
+msgstr "Keine Engine gefunden. Fügen Sie zuerst unter <0>Einstellungen → Inhaltsordner</0> einen Inhaltsordner mit einer Engine hinzu."
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
 msgid "No engine found. Add a content folder with an engine in <0>Settings → Content Folders</0> first."
-msgstr "Keine Engine gefunden. Fügen Sie zuerst unter <0>Einstellungen → Inhalte-Ordner</0> einen Inhalte-Ordner mit einer Engine hinzu."
+msgstr "Keine Engine gefunden. Fügen Sie zuerst unter <0>Einstellungen → Inhaltsordner</0> einen Inhaltsordner mit einer Engine hinzu."
 
 #: src/content/pages/components/SetupCard.tsx
 #: src/onboarding/useBackgroundDownloads.ts
@@ -38660,7 +38663,7 @@ msgstr "Keine Engine ausgewählt, also gibt es nichts, womit dieses Modell geles
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
 msgid "No engine is selected, so this battle cannot start. Add a content folder with an engine in Settings, Content folders."
-msgstr "Keine Engine ausgewählt, also kann diese Partie nicht starten. Fügen Sie unter Einstellungen, Inhalte-Ordner einen Inhalte-Ordner mit einer Engine hinzu."
+msgstr "Keine Engine ausgewählt, also kann diese Partie nicht starten. Fügen Sie unter Einstellungen, Inhaltsordner einen Inhaltsordner mit einer Engine hinzu."
 
 #: src/play/pages/components/CrashDrawer.tsx
 #, fuzzy
@@ -38680,13 +38683,13 @@ msgstr "Keine Engine ausgewählt."
 #: src/content/pages/EnginesSection.tsx
 #, fuzzy
 msgid "No engines found in your content folders."
-msgstr "In Ihren Inhalte-Ordnern wurden keine Engines gefunden."
+msgstr "In Ihren Inhaltsordnern wurden keine Engines gefunden."
 
 #: src/content/pages/components/BrowserToolbar.tsx
 #: src/content/pages/KeybindsSection.tsx
 #, fuzzy
 msgid "No engines found in your content folders. Add a folder in <0>Content folders</0> or install one from <1>Engines</1>."
-msgstr "In Ihren Inhalte-Ordnern wurden keine Engines gefunden. Fügen Sie einen Ordner unter <0>Inhalte-Ordner</0> hinzu oder installieren Sie eine unter <1>Engines</1>."
+msgstr "In Ihren Inhaltsordnern wurden keine Engines gefunden. Fügen Sie einen Ordner unter <0>Inhaltsordner</0> hinzu oder installieren Sie eine unter <1>Engines</1>."
 
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
@@ -39760,7 +39763,7 @@ msgstr "Noch keine Spielstände"
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
 msgid "No saved keymaps for this content folder yet."
-msgstr "Noch keine gespeicherten Tastenbelegungen für diesen Inhalte-Ordner."
+msgstr "Noch keine gespeicherten Tastenbelegungen für diesen Inhaltsordner."
 
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
@@ -40399,7 +40402,7 @@ msgstr "Keine der Wiederholungen in diesem Satz ist in Ihrer Bibliothek."
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "None of these matches has anything on this layer in {when}."
-msgstr "Keine dieser Partien hat etwas auf dieser Ebene in {when}."
+msgstr "Keine dieser Partien hat etwas auf dieser Ebene ({when})."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -41175,12 +41178,12 @@ msgstr "Es wurde noch nicht nach Spielen gescannt. Öffnen Sie Inhalte > Spiele,
 #: src/profile/health.ts
 #, fuzzy
 msgid "Nothing has scanned the content folders for games yet, so there is nothing to match the filter against. Install an engine, or open Content > Games and let the scan finish, then re-run this."
-msgstr "Die Inhalte-Ordner wurden noch nicht nach Spielen gescannt, also gibt es nichts, worauf der Filter passen könnte. Installieren Sie eine Engine oder öffnen Sie Inhalte > Spiele, lassen Sie den Scan durchlaufen und führen Sie dies dann erneut aus."
+msgstr "Die Inhaltsordner wurden noch nicht nach Spielen gescannt, also gibt es nichts, worauf der Filter passen könnte. Installieren Sie eine Engine oder öffnen Sie Inhalte > Spiele, lassen Sie den Scan durchlaufen und führen Sie dies dann erneut aus."
 
 #: src/profile/health.ts
 #, fuzzy
 msgid "Nothing has scanned the content folders yet. Let the scan finish, then re-run this."
-msgstr "Die Inhalte-Ordner wurden noch nicht gescannt. Lassen Sie den Scan durchlaufen und führen Sie dies dann erneut aus."
+msgstr "Die Inhaltsordner wurden noch nicht gescannt. Lassen Sie den Scan durchlaufen und führen Sie dies dann erneut aus."
 
 #: src/workshop/pages/components/DecodeTweakSetDrawer.tsx
 #, fuzzy
@@ -41974,7 +41977,7 @@ msgstr "Auf einer Stufe, die nächste wird gebaut"
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "on average {amount} a minute in {when} within {reach} of one spot, {over}"
-msgstr "im Schnitt {amount} pro Minute in {when} im Umkreis von {reach} um einen Punkt, {over}"
+msgstr "im Schnitt {amount} pro Minute ({when}) im Umkreis von {reach} um einen Punkt, {over}"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -42740,7 +42743,7 @@ msgstr "Ordner {version} öffnen"
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "Open the battle list."
-msgstr "Partienliste öffnen."
+msgstr "Partieliste öffnen."
 
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
@@ -44483,7 +44486,7 @@ msgstr "Platziert eine Basis, die durch einen Auslöser erscheint: zuerst ihre G
 #: src/widgets/pages/CoilboxWidgets.tsx
 #, fuzzy
 msgid "Places a blueprint from your library in game and saves one back."
-msgstr "Platziert einen Blueprint aus Ihrer Bibliothek im Spiel und speichert einen zurück."
+msgstr "Platziert einen Bauplan aus Ihrer Bibliothek im Spiel und speichert einen zurück."
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -44798,9 +44801,10 @@ msgid "Played"
 msgstr "Gespielt"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Gespielt"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -51030,7 +51034,7 @@ msgstr ".sdd-Kartenordner wählen"
 #: src/content/pages/components/DownloadFolders.tsx
 #, fuzzy
 msgid "Select a content folder…"
-msgstr "Inhalte-Ordner wählen…"
+msgstr "Inhaltsordner wählen…"
 
 #: src/multiplayer/pages/ChatLogPage.tsx
 #, fuzzy
@@ -51177,7 +51181,7 @@ msgstr "Das Open-Annihilation-Programm auswählen"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Wählen Sie nach dem nächsten Kompilieren „Splats schreiben“, sonst wird das Bodendetail auf die neue Größe gestreckt."
+msgstr "Wählen Sie nach dem nächsten Kompilieren „Bodendetails schreiben“, sonst wird das Bodendetail auf die neue Größe gestreckt."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -51673,28 +51677,28 @@ msgstr "Setzen"
 #: src/content/pages/components/MissingContentNotice.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders settings</0> first."
-msgstr "Legen Sie zuerst in den <0>Einstellungen für Inhalte-Ordner</0> einen Download-Ordner fest."
+msgstr "Legen Sie zuerst in den <0>Einstellungen für Inhaltsordner</0> einen Download-Ordner fest."
 
 #: src/content/pages/components/SuggestionsList.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders settings</0> to enable downloads."
-msgstr "Legen Sie in den <0>Einstellungen für Inhalte-Ordner</0> einen Download-Ordner fest, um Downloads zu aktivieren."
+msgstr "Legen Sie in den <0>Einstellungen für Inhaltsordner</0> einen Download-Ordner fest, um Downloads zu aktivieren."
 
 #: src/home/zones/SuggestedMap.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders settings</0> to install it."
-msgstr "Legen Sie in den <0>Einstellungen für Inhalte-Ordner</0> einen Download-Ordner fest, um sie zu installieren."
+msgstr "Legen Sie in den <0>Einstellungen für Inhaltsordner</0> einen Download-Ordner fest, um sie zu installieren."
 
 #: src/content/pages/components/HubGamePreview.tsx
 #: src/content/pages/GamesPage.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install games."
-msgstr "Legen Sie unter <0>Inhalte-Ordner</0> einen Download-Ordner fest, um Spiele zu installieren."
+msgstr "Legen Sie unter <0>Inhaltsordner</0> einen Download-Ordner fest, um Spiele zu installieren."
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
 msgid "Set a download folder in <0>Content folders</0> to install maps."
-msgstr "Legen Sie unter <0>Inhalte-Ordner</0> einen Download-Ordner fest, um Karten zu installieren."
+msgstr "Legen Sie unter <0>Inhaltsordner</0> einen Download-Ordner fest, um Karten zu installieren."
 
 #: src/game-updates/pages/GameUpdatesSection.tsx
 #, fuzzy
@@ -51704,7 +51708,7 @@ msgstr "Legen Sie unter <0>Inhaltsordner</0> einen Download-Ordner fest, um Upda
 #: src/multiplayer/battle/BattleEngineCard.tsx
 #, fuzzy
 msgid "Set a download folder in Content folders settings to download it."
-msgstr "Legen Sie in den Einstellungen für Inhalte-Ordner einen Download-Ordner fest, um sie herunterzuladen."
+msgstr "Legen Sie in den Einstellungen für Inhaltsordner einen Download-Ordner fest, um sie herunterzuladen."
 
 #: src/content/pages/components/SuggestionsList.tsx
 msgid "Set a download folder in Content folders settings to enable downloads."
@@ -51714,7 +51718,7 @@ msgstr "Legen Sie in den Einstellungen für Inhaltsordner einen Download-Ordner 
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #, fuzzy
 msgid "Set a download folder in Content folders settings to enable this."
-msgstr "Legen Sie in den Einstellungen für Inhalte-Ordner einen Download-Ordner fest, um dies zu aktivieren."
+msgstr "Legen Sie in den Einstellungen für Inhaltsordner einen Download-Ordner fest, um dies zu aktivieren."
 
 #: src/content/pages/components/MapNotInstalled.tsx
 #: src/multiplayer/chat/ChatMapCard.tsx
@@ -51770,7 +51774,7 @@ msgstr "Kanalthema festlegen"
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy
 msgid "Set it in Unit tweaks"
-msgstr "In Einheiten-Anpassungen festlegen"
+msgstr "In Anpassungen festlegen"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -54329,7 +54333,7 @@ msgstr "Daraus ein Projekt beginnen"
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Start a project under Unit tweaks to edit a game's units."
-msgstr "Beginnen Sie unter Einheiten-Anpassungen ein Projekt, um die Einheiten eines Spiels zu bearbeiten."
+msgstr "Beginnen Sie unter Anpassungen ein Projekt, um die Einheiten eines Spiels zu bearbeiten."
 
 #: src/home/groupDescription.ts
 msgid "Start a skirmish, run a campaign, or pick up an operation."
@@ -54371,7 +54375,7 @@ msgstr "Startbereiche"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Start boxes and dots are drawn under the units, so they never hide one."
-msgstr "Startboxen und Punkte werden unter den Einheiten gezeichnet, verdecken also nie eine."
+msgstr "Startbereiche und Punkte werden unter den Einheiten gezeichnet, verdecken also nie eine."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
@@ -55857,9 +55861,10 @@ msgid "Temperate"
 msgstr "Gemäßigt"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Gemäßigt"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56278,7 +56283,7 @@ msgstr "Diese Vorlage ist nicht mehr hier. Sie wurde eventuell gelöscht."
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "That project is not on this machine. Pick one under Unit tweaks."
-msgstr "Dieses Projekt ist nicht auf diesem Rechner. Wählen Sie eines unter Einheiten-Anpassungen."
+msgstr "Dieses Projekt ist nicht auf diesem Rechner. Wählen Sie eines unter Anpassungen."
 
 #: src/direct/lan.ts
 #, fuzzy
@@ -57555,7 +57560,7 @@ msgstr "Das Spiel wurde abgebrochen."
 #: src/campaign/pages/components/UnitRestrictions.tsx
 #, fuzzy
 msgid "The game wasn't found in the scanned content of the current play target — it may live in a different content folder or still need installing."
-msgstr "Das Spiel wurde in den gescannten Inhalten des aktuellen Spielziels nicht gefunden – es liegt eventuell in einem anderen Inhalte-Ordner oder muss noch installiert werden."
+msgstr "Das Spiel wurde in den gescannten Inhalten des aktuellen Spielziels nicht gefunden – es liegt eventuell in einem anderen Inhaltsordner oder muss noch installiert werden."
 
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
@@ -59885,7 +59890,7 @@ msgstr "Die Einstellungen haben sich geändert, nachdem Coilbox sie gelesen hat,
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
 msgid "The shading map file has changed."
-msgstr "Die Shading-Map-Datei hat sich geändert."
+msgstr "Die Datei der Schattierungskarte hat sich geändert."
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -62824,7 +62829,7 @@ msgstr "Dieser Kriegspfad wurde auf <0>{pinnedName}</0> begonnen, das nicht inst
 #: src/lego/playerLimit.ts
 #, fuzzy
 msgid "This warpath's units belong to {side}, so you can build little or nothing on another faction."
-msgstr "Die Einheiten dieses Warpaths gehören zu {side}, daher können Sie bei einer anderen Fraktion wenig bis nichts bauen."
+msgstr "Die Einheiten dieses Kriegspfads gehören zu {side}, daher können Sie bei einer anderen Fraktion wenig bis nichts bauen."
 
 #: src/deeplink/readImport.ts
 #, fuzzy
@@ -63098,7 +63103,7 @@ msgstr "Bis Minute"
 #: src/content/pages/components/SetupCard.tsx
 #, fuzzy
 msgid "To play, Coilbox needs a content folder and a game engine."
-msgstr "Zum Spielen braucht Coilbox einen Inhalte-Ordner und eine Engine."
+msgstr "Zum Spielen braucht Coilbox einen Inhaltsordner und eine Engine."
 
 #: src/content/replayEventList.ts
 #, fuzzy
@@ -64477,7 +64482,7 @@ msgstr "Einheitenmodelle"
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Unit models, Lego parts and unit tweaks"
-msgstr "Einheitenmodelle, Lego-Teile und Einheiten-Tweaks"
+msgstr "Einheitenmodelle, Lego-Teile und Anpassungen"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -64589,7 +64594,7 @@ msgstr "Einheiten-Anpassungsprojekte"
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Unit tweaks"
-msgstr "Einheiten-Anpassungen"
+msgstr "Anpassungen"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -67112,7 +67117,7 @@ msgstr "Wo der Boden wie Metall glänzt. Weiß glänzt am stärksten, Schwarz ga
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "where the most matches were at their own busiest in {when}, {over}. Each match is scaled to its busiest spot, so this is not a count"
-msgstr "wo die meisten Partien in {when} am aktivsten waren, {over}. Jede Partie ist auf ihre aktivste Stelle skaliert, das ist also keine Zählung"
+msgstr "wo die meisten Partien ({when}) am aktivsten waren, {over}. Jede Partie ist auf ihre aktivste Stelle skaliert, das ist also keine Zählung"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -67799,9 +67804,10 @@ msgid "Won"
 msgstr "Gewonnen"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Gewonnen"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -68001,8 +68007,9 @@ msgid "Write features Lua"
 msgstr "Lua für Kartenobjekte schreiben"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Splats schreiben"
+msgstr "Bodendetails schreiben"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
@@ -68791,7 +68798,7 @@ msgstr "Ihre Änderung geht beim Schließen von Coilbox verloren, und alles, was
 #: src/deeplink/readImport.ts
 #, fuzzy
 msgid "Your clipboard holds {phrase}."
-msgstr "Ihre Zwischenablage enthält {phrase}."
+msgstr "Ihre Zwischenablage enthält: {phrase}."
 
 #: src/deeplink/readImport.ts
 #, fuzzy
@@ -68818,7 +68825,7 @@ msgstr "Ihr Eroberungsfortschritt konnte nicht gelesen werden. Nichts wurde geä
 #: src/content/pages/components/SetupCard.tsx
 #, fuzzy
 msgid "Your content folder <0>{0}</0> is missing. Recreate it to continue, or add a different folder from the <1>Content folders</1> page."
-msgstr "Ihr Inhalte-Ordner <0>{0}</0> fehlt. Legen Sie ihn neu an, um fortzufahren, oder fügen Sie auf der Seite <1>Inhalte-Ordner</1> einen anderen Ordner hinzu."
+msgstr "Ihr Inhaltsordner <0>{0}</0> fehlt. Legen Sie ihn neu an, um fortzufahren, oder fügen Sie auf der Seite <1>Inhaltsordner</1> einen anderen Ordner hinzu."
 
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
@@ -68955,7 +68962,7 @@ msgstr "Ihre Bilanz auf dieser Karte"
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
 msgid "Your record, built from the replays in your content folders. Fully offline — no server, no account."
-msgstr "Ihre Bilanz, aus den Wiederholungen in Ihren Inhalte-Ordnern. Komplett offline – kein Server, kein Konto."
+msgstr "Ihre Bilanz, aus den Wiederholungen in Ihren Inhaltsordnern. Komplett offline – kein Server, kein Konto."
 
 #: src/direct/HostRoomForm.tsx
 #, fuzzy

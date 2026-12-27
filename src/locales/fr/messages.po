@@ -10,7 +10,7 @@ msgstr ""
 #: src/content/mapImage.ts
 #, fuzzy
 msgid " in {window}"
-msgstr " dans {window}"
+msgstr " ({window})"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -552,7 +552,7 @@ msgstr "{0, plural, one {{changeCount} sur # unité changent} other {{changeCoun
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{0, plural, one {{contributing} of {available} has anything on this layer in {when}.} other {{contributing} of {available} have anything on this layer in {when}.}}"
-msgstr "{0, plural, one {{contributing} sur {available} a quelque chose sur ce calque dans {when}.} other {{contributing} sur {available} ont quelque chose sur ce calque dans {when}.}}"
+msgstr "{0, plural, one {{contributing} sur {available} a quelque chose sur ce calque ({when}).} other {{contributing} sur {available} ont quelque chose sur ce calque ({when}).}}"
 
 #. placeholder {0}: rest.length
 #: src/home/zones/Greeting.tsx
@@ -2716,9 +2716,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {# élément de décor serait ajouté.} other {# éléments de décor seraient ajoutés.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# jeu} other {# jeux}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3275,7 +3276,7 @@ msgstr "{errors, plural, one {# tentative {command} a échoué, les connexions n
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{events} in {when}, from {fromMatches}."
-msgstr "{events} dans {when}, sur {fromMatches}."
+msgstr "{events} ({when}), sur {fromMatches}."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -3993,9 +3994,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# partie} other {# parties}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# jeu} other {# jeux}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -11311,7 +11313,7 @@ msgstr "Environ {ms} ms jusqu’au relais."
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "About {subject}"
-msgstr "À propos de {subject}"
+msgstr "À propos de « {subject} »"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -14058,7 +14060,7 @@ msgstr "Toute personne qui colle ceci dans Scénarios → Importer obtient cette
 #: src/workshop/pages/components/ShareProjectForm.tsx
 #, fuzzy
 msgid "Anyone who pastes this into Unit tweaks → Import gets this project, opened against the game it names."
-msgstr "Toute personne qui colle ceci dans Ajustements d’unités → Importer obtient ce projet, ouvert sur le jeu qu’il nomme."
+msgstr "Toute personne qui colle ceci dans Ajustements → Importer obtient ce projet, ouvert sur le jeu qu’il nomme."
 
 #: src/content/pages/components/states.tsx
 #, fuzzy
@@ -15008,7 +15010,7 @@ msgstr "Retour au pack"
 #: src/placement/PlacementSurface.tsx
 #, fuzzy
 msgid "Back to the page (Esc)"
-msgstr "Retour à la page (Esc)"
+msgstr "Retour à la page (Échap)"
 
 #: src/workshop/pages/components/ProjectDetailsDrawer.tsx
 #, fuzzy
@@ -15128,7 +15130,7 @@ msgstr "Équilibrage"
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "Balance check"
-msgstr "Contrôle d'équilibre"
+msgstr "Contrôle d’équilibre"
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -17656,7 +17658,7 @@ msgstr "Changer l’explosion"
 #: src/lego/pages/components/StatsSection.tsx
 #, fuzzy
 msgid "Change in Unit tweaks"
-msgstr "Modifier dans Ajustements d’unités"
+msgstr "Modifier dans Ajustements"
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -18830,17 +18832,17 @@ msgstr "Cliquez sur le modèle pour le placer"
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Click the model to put a {axisName} line there. Escape to stop"
-msgstr "Cliquez sur le modèle pour y placer une ligne {axisName}. Escape pour arrêter"
+msgstr "Cliquez sur le modèle pour y placer une ligne {axisName}. Échap pour arrêter"
 
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Click the model to put a {axisName} plane there. Escape to stop"
-msgstr "Cliquez sur le modèle pour y placer un plan {axisName}. Escape pour arrêter"
+msgstr "Cliquez sur le modèle pour y placer un plan {axisName}. Échap pour arrêter"
 
 #: src/lego/pages/components/anchorsAndSnapping.ts
 #, fuzzy
 msgid "Click the model to put a connector there. Escape to stop"
-msgstr "Cliquez sur le modèle pour y placer un connecteur. Escape pour arrêter"
+msgstr "Cliquez sur le modèle pour y placer un connecteur. Échap pour arrêter"
 
 #: src/lego/pages/components/MeasureReadout.tsx
 #, fuzzy
@@ -19970,7 +19972,7 @@ msgstr "Replier la barre latérale la masque entièrement au lieu d’afficher u
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Collect salvage"
-msgstr "Récupérer le butin"
+msgstr "Collecter la récupération"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -25047,7 +25049,7 @@ msgstr "Modifier sur place"
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy
 msgid "Edit in Unit tweaks"
-msgstr "Modifier dans Ajustements d’unités"
+msgstr "Modifier dans Ajustements"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -27645,7 +27647,7 @@ msgstr "Suivre le système"
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "Follow the driving unit"
-msgstr "Suivre l'unité qui roule"
+msgstr "Suivre l’unité qui roule"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -27730,7 +27732,7 @@ msgstr "Empreinte et placement"
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "Footprint check"
-msgstr "Contrôle de l'empreinte"
+msgstr "Contrôle de l’empreinte"
 
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #, fuzzy
@@ -28337,7 +28339,7 @@ msgstr "Frontière complète (par défaut)"
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Full motion"
-msgstr "Animations complètes"
+msgstr "Tout animer"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
@@ -31540,7 +31542,7 @@ msgstr "Mer intérieure"
 #: src/content/index.ts
 #, fuzzy
 msgid "Input and camera"
-msgstr "Commandes et caméra"
+msgstr "Contrôles et caméra"
 
 #: src/multiplayer/chat/ChatPane.tsx
 #, fuzzy
@@ -32131,7 +32133,7 @@ msgstr "Elle est verrouillée, vous n’avez donc pas été déplacé. Vous rejo
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "It is no longer installed."
-msgstr "Il n'est plus installé."
+msgstr "Il n’est plus installé."
 
 #: src/lego/connectors.ts
 #, fuzzy
@@ -32146,7 +32148,7 @@ msgstr "il n’est présent qu’à partir de {atLeast} et seulement jusqu’à 
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "It is saved to Unit tweaks and opened, which needs Unit tools turned on in Settings."
-msgstr "Il est enregistré dans les ajustements d’unités puis ouvert, ce qui demande d’activer les outils d’unités dans les Paramètres."
+msgstr "Il est enregistré dans Ajustements puis ouvert, ce qui demande d’activer les outils d’unités dans les Paramètres."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -33529,7 +33531,7 @@ msgstr "Quitter la pose"
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "Leave the barrel and similar out of the footprint"
-msgstr "Exclure le canon et similaires de l'empreinte"
+msgstr "Exclure le canon et similaires de l’empreinte"
 
 #: src/runlite/pages/components/NodeOverlays.tsx
 #, fuzzy
@@ -33745,7 +33747,7 @@ msgstr "La longueur doit être supérieure à 0."
 #: src/scenario/pages/components/ScenarioMapBars.tsx
 #, fuzzy
 msgid "Let go of all of it (Esc)"
-msgstr "Tout relâcher (Esc)"
+msgstr "Tout relâcher (Échap)"
 
 #: src/multiplayer/battles/HostZerokBattlePopover.tsx
 #, fuzzy
@@ -34761,12 +34763,13 @@ msgstr "perdues"
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
 msgid "Lost"
-msgstr "Perdu"
+msgstr "Défaite"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Perdues"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -35192,7 +35195,7 @@ msgstr "Infos de la carte"
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
 msgid "Map keys. Full stop and comma step through what is on the map, including a path's points, which follow the group they belong to. Arrow keys move what is selected one build square north, south, east or west. Hold Shift for ten squares, Alt for one elmo. With nothing selected the arrows move the view's cursor instead. R turns, Shift R turns the other way. Delete removes. T turns everything selected as one shape instead, so a base swings round its own middle rather than each building spinning where it stands, and Shift T swings it the other way. S toggles resize mode on a selected zone: arrows then change its size instead of its position, in the same steps. North and east make it bigger, south and west make it smaller. Enter acts at the cursor: it answers whatever the map is waiting for, or places what the current mode places. Escape lets go of the selection. More than one thing can be selected at once, and then every one of those keys acts on all of it. Full stop and comma replace the selection rather than growing it. A steps to the next thing and adds it to what is already selected, Shift A steps to the previous thing and adds it the same way; landing on something already selected takes it back out. Contents' Shift with Enter on a row adds that row the same way. P reads how many of the buildings on the map cannot be built where they stand. Question mark reads this out again."
-msgstr "Touches de la carte. Le point et la virgule parcourent ce qui est sur la carte, y compris les points d’un chemin, qui suivent le groupe auquel ils appartiennent. Les flèches déplacent la sélection d’une case de construction vers le nord, le sud, l’est ou l’ouest. Maintenez Shift pour dix cases, Alt pour un elmo. Sans sélection, les flèches déplacent plutôt le curseur de la vue. R fait tourner, Shift R dans l’autre sens. Delete supprime. T fait tourner toute la sélection comme une seule forme, une base pivote donc autour de son centre au lieu que chaque bâtiment tourne sur place, et Shift T la fait pivoter dans l’autre sens. S active le mode redimensionnement sur une zone sélectionnée : les flèches changent alors sa taille au lieu de sa position, par les mêmes pas. Nord et est l’agrandissent, sud et ouest la réduisent. Enter agit au curseur : il répond à ce que la carte attend, ou place ce que le mode actuel place. Escape relâche la sélection. Plusieurs éléments peuvent être sélectionnés à la fois, et chacune de ces touches agit alors sur l’ensemble. Le point et la virgule remplacent la sélection au lieu de l’agrandir. A passe à l’élément suivant et l’ajoute à la sélection, Shift A passe au précédent et l’ajoute de même ; tomber sur un élément déjà sélectionné le retire. Dans Contenu, Shift avec Enter sur une ligne l’ajoute de même. P indique combien de bâtiments de la carte ne peuvent pas être construits à leur emplacement. Le point d’interrogation relit ce texte."
+msgstr "Touches de la carte. Le point et la virgule parcourent ce qui est sur la carte, y compris les points d’un chemin, qui suivent le groupe auquel ils appartiennent. Les flèches déplacent la sélection d’une case de construction vers le nord, le sud, l’est ou l’ouest. Maintenez Shift pour dix cases, Alt pour un elmo. Sans sélection, les flèches déplacent plutôt le curseur de la vue. R fait tourner, Shift R dans l’autre sens. Delete supprime. T fait tourner toute la sélection comme une seule forme, une base pivote donc autour de son centre au lieu que chaque bâtiment tourne sur place, et Shift T la fait pivoter dans l’autre sens. S active le mode redimensionnement sur une zone sélectionnée : les flèches changent alors sa taille au lieu de sa position, par les mêmes pas. Nord et est l’agrandissent, sud et ouest la réduisent. Enter agit au curseur : il répond à ce que la carte attend, ou place ce que le mode actuel place. Échap relâche la sélection. Plusieurs éléments peuvent être sélectionnés à la fois, et chacune de ces touches agit alors sur l’ensemble. Le point et la virgule remplacent la sélection au lieu de l’agrandir. A passe à l’élément suivant et l’ajoute à la sélection, Shift A passe au précédent et l’ajoute de même ; tomber sur un élément déjà sélectionné le retire. Dans Contenu, Shift avec Enter sur une ligne l’ajoute de même. P indique combien de bâtiments de la carte ne peuvent pas être construits à leur emplacement. Le point d’interrogation relit ce texte."
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -36244,7 +36247,7 @@ msgstr "Vent minimum"
 #: src/lego/pages/components/AxisCompass.tsx
 #, fuzzy
 msgid "Minus X: look at the other side with no perspective"
-msgstr "Moins X : regarder l'autre côté sans perspective"
+msgstr "Moins X : regarder l’autre côté sans perspective"
 
 #: src/lego/pages/components/AxisCompass.tsx
 #, fuzzy
@@ -36254,7 +36257,7 @@ msgstr "Moins Y : regarder le dessous sans perspective"
 #: src/lego/pages/components/AxisCompass.tsx
 #, fuzzy
 msgid "Minus Z: look at the back with no perspective"
-msgstr "Moins Z : regarder l'arrière sans perspective"
+msgstr "Moins Z : regarder l’arrière sans perspective"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -38155,12 +38158,12 @@ msgstr "aucune classe {standsIn}"
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "no {what} called \"{value}\""
-msgstr "aucun {what} nommé « {value} »"
+msgstr "{what} : rien ne s’appelle « {value} »"
 
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "no {what} given"
-msgstr "aucun {what} indiqué"
+msgstr "{what} : rien d’indiqué"
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
@@ -40399,7 +40402,7 @@ msgstr "Aucune des rediffusions de cet ensemble n’est dans votre bibliothèque
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "None of these matches has anything on this layer in {when}."
-msgstr "Aucune de ces parties n’a quoi que ce soit sur ce calque en {when}."
+msgstr "Aucune de ces parties n’a quoi que ce soit sur ce calque ({when})."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -41974,7 +41977,7 @@ msgstr "Sur une étape, construction de la suivante"
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "on average {amount} a minute in {when} within {reach} of one spot, {over}"
-msgstr "en moyenne {amount} par minute en {when} dans un rayon de {reach} autour d’un point, {over}"
+msgstr "en moyenne {amount} par minute ({when}) dans un rayon de {reach} autour d’un point, {over}"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -44798,9 +44801,10 @@ msgid "Played"
 msgstr "Jouées"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Jouée"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -45354,7 +45358,7 @@ msgstr "Appuyez sur S’inscrire pour créer le compte."
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
 msgid "Press the keys you want. Escape binds Escape, so use Cancel to back out."
-msgstr "Appuyez sur les touches voulues. Escape associe Escape, utilisez donc Annuler pour revenir."
+msgstr "Appuyez sur les touches voulues. Échap associe Échap, utilisez donc Annuler pour revenir."
 
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
@@ -51177,7 +51181,7 @@ msgstr "Sélectionner le programme Open Annihilation"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Sélectionnez Écrire les splats après la prochaine compilation, sinon le détail du sol est étiré sur la nouvelle taille."
+msgstr "Sélectionnez Écrire le détail du sol après la prochaine compilation, sinon le détail du sol est étiré sur la nouvelle taille."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -51770,7 +51774,7 @@ msgstr "Définir le sujet du canal"
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy
 msgid "Set it in Unit tweaks"
-msgstr "Le définir dans Ajustements d’unités"
+msgstr "Le définir dans Ajustements"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -54329,7 +54333,7 @@ msgstr "Créer un projet à partir de ceci"
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Start a project under Unit tweaks to edit a game's units."
-msgstr "Créez un projet dans Ajustements d’unités pour modifier les unités d’un jeu."
+msgstr "Créez un projet dans Ajustements pour modifier les unités d’un jeu."
 
 #: src/home/groupDescription.ts
 msgid "Start a skirmish, run a campaign, or pick up an operation."
@@ -55857,9 +55861,10 @@ msgid "Temperate"
 msgstr "Tempéré"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Tempéré"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56278,7 +56283,7 @@ msgstr "Ce préréglage n’existe plus ici. Il a peut-être été supprimé."
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "That project is not on this machine. Pick one under Unit tweaks."
-msgstr "Ce projet n’est pas sur cette machine. Choisissez-en un dans Ajustements d’unités."
+msgstr "Ce projet n’est pas sur cette machine. Choisissez-en un dans Ajustements."
 
 #: src/direct/lan.ts
 #, fuzzy
@@ -62824,7 +62829,7 @@ msgstr "Ce sentier de la guerre a été commencé sur <0>{pinnedName}</0>, qui n
 #: src/lego/playerLimit.ts
 #, fuzzy
 msgid "This warpath's units belong to {side}, so you can build little or nothing on another faction."
-msgstr "Les unités de ce warpath appartiennent à {side}, vous pouvez donc construire peu ou rien chez une autre faction."
+msgstr "Les unités de ce sentier de la guerre appartiennent à {side}, vous pouvez donc construire peu ou rien chez une autre faction."
 
 #: src/deeplink/readImport.ts
 #, fuzzy
@@ -64589,7 +64594,7 @@ msgstr "Projets d’ajustement d’unités"
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Unit tweaks"
-msgstr "Ajustements d’unités"
+msgstr "Ajustements"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -67112,7 +67117,7 @@ msgstr "Où le sol brille comme du métal. Le blanc brille le plus, et le noir n
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "where the most matches were at their own busiest in {when}, {over}. Each match is scaled to its busiest spot, so this is not a count"
-msgstr "là où le plus de parties étaient à leur pic d’activité en {when}, {over}. Chaque partie est mise à l’échelle de son point le plus actif, ce n’est donc pas un décompte"
+msgstr "là où le plus de parties étaient à leur pic d’activité ({when}), {over}. Chaque partie est mise à l’échelle de son point le plus actif, ce n’est donc pas un décompte"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -67796,12 +67801,13 @@ msgstr "Sans {names} : {baseX}x{baseZ}."
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "Won"
-msgstr "Gagnées"
+msgstr "Victoire"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Gagnées"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67816,7 +67822,7 @@ msgstr "A gagné toutes les récompenses"
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Won in battles (more for elites and bosses) and collected at salvage caches. Spend it at depots on unit unlocks, perks, and repairs."
-msgstr "Gagné en combat (davantage pour les élites et les boss) et récupéré dans les caches de butin. À dépenser dans les dépôts pour débloquer des unités, des bonus et des réparations."
+msgstr "Gagné en combat (davantage pour les élites et les boss) et récupéré dans les caches de récupération. À dépenser dans les dépôts pour débloquer des unités, des bonus et des réparations."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -68001,8 +68007,9 @@ msgid "Write features Lua"
 msgstr "Écrire le Lua du décor"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Écrire les splats"
+msgstr "Écrire le détail du sol"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx

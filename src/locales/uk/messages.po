@@ -2332,7 +2332,7 @@ msgstr "{boxes, plural, one {# стартова зона} few {# стартов�
 #: src/content/replayStartAreas.ts
 #, fuzzy
 msgid "{boxTeam} start box"
-msgstr "Зона старту {boxTeam}"
+msgstr "Стартова зона {boxTeam}"
 
 #: src/lego/buildList.ts
 #, fuzzy
@@ -2716,9 +2716,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {Буде додано # об’єкт.} few {Буде додано # об’єкти.} many {Буде додано # об’єктів.} other {Буде додано # об’єкта.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# гра} few {# гри} many {# ігор} other {# гри}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3413,7 +3414,7 @@ msgstr "{figure}: у повторі записано {recorded}, відтвор�
 #: src/hub/upload/UploadToHubButton.tsx
 #, fuzzy
 msgid "{file} ({size}) will be public. Anyone can download it from the hub's mirrors."
-msgstr "{file} ({size}) стане публічним. Будь-хто зможе завантажити його із дзеркал хаба."
+msgstr "{file} ({size}) стане публічним. Будь-хто зможе завантажити його із дзеркал хабу."
 
 #: src/downloads/failureReason.ts
 #, fuzzy
@@ -3993,9 +3994,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# гра} few {# гри} many {# ігор} other {# гри}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# гра} few {# гри} many {# ігор} other {# гри}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -9476,7 +9478,7 @@ msgstr "+{reward} брухту"
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "+{salvage} salvage"
-msgstr "+{salvage} вторсировини"
+msgstr "+{salvage} брухту"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -14503,14 +14505,14 @@ msgstr "Прохання зупинитися…"
 #: src/hub/pages/components/MapPicturesControl.tsx
 #, fuzzy
 msgid "Asking the hub about {done} of {total}"
-msgstr "Запит до хаба: {done} з {total}"
+msgstr "Запит до хабу: {done} з {total}"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #: src/hub/pages/components/MapCatalogControl.tsx
 #: src/hub/pages/components/MapPicturesControl.tsx
 #, fuzzy
 msgid "Asking the hub about your maps"
-msgstr "Запит до хаба про ваші мапи"
+msgstr "Запит до хабу про ваші мапи"
 
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
@@ -19748,7 +19750,7 @@ msgstr "Coilbox збирає копію {baseName} у режимі сумісн�
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "Coilbox is making pictures of {subject}'s units for the hub."
-msgstr "Coilbox створює зображення юнітів {subject} для хаба."
+msgstr "Coilbox створює зображення юнітів {subject} для хабу."
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -19970,7 +19972,7 @@ msgstr "Згортання бічної панелі повністю ховає
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Collect salvage"
-msgstr "Збирати вторсировину"
+msgstr "Збирати брухт"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -21522,12 +21524,12 @@ msgstr "Не вдалося дістатися до хоста."
 #: src/hub/maps/lookup.ts
 #, fuzzy
 msgid "Could not reach the hub at {host}."
-msgstr "Не вдалося дістатися до хаба за адресою {host}."
+msgstr "Не вдалося дістатися до хабу за адресою {host}."
 
 #: src/hub/api.ts
 #, fuzzy
 msgid "Could not reach the hub at {host}. Check your connection."
-msgstr "Не вдалося дістатися до хаба за адресою {host}. Перевірте з’єднання."
+msgstr "Не вдалося дістатися до хабу за адресою {host}. Перевірте з’єднання."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -27645,7 +27647,7 @@ msgstr "Як у системі"
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "Follow the driving unit"
-msgstr "Стежити за одиницею, що їде"
+msgstr "Стежити за юнітом, що їде"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -28072,7 +28074,7 @@ msgstr "Звідки"
 #: src/blueprint/library.ts
 #, fuzzy
 msgid "From {author} on the hub"
-msgstr "Автор: {author}, з хаба"
+msgstr "Автор: {author}, з хабу"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -28237,7 +28239,7 @@ msgstr "З гри"
 #: src/blueprint/library.ts
 #, fuzzy
 msgid "From the hub"
-msgstr "З хаба"
+msgstr "З хабу"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -34761,12 +34763,13 @@ msgstr "втрачені"
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
 msgid "Lost"
-msgstr "Втрачено"
+msgstr "Поразка"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Втрачено"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -40786,7 +40789,7 @@ msgstr "Не зараз"
 #: src/content/libraryMaps.ts
 #, fuzzy
 msgid "not on any mirror"
-msgstr "немає на жодному дзеркалі"
+msgstr "немає на дзеркалах"
 
 #: src/content/pages/components/GameCard.tsx
 #, fuzzy
@@ -43232,7 +43235,7 @@ msgstr "Інші елементи залишаються на місці."
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "Other players can now download it from the hub's mirrors."
-msgstr "Інші гравці тепер можуть завантажити її із дзеркал хаба."
+msgstr "Інші гравці тепер можуть завантажити її із дзеркал хабу."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -44798,9 +44801,10 @@ msgid "Played"
 msgstr "Зіграно"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Зіграно"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -51177,7 +51181,7 @@ msgstr "Виберіть програму Open Annihilation"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Після наступної компіляції виберіть «Записати спалахи», інакше деталі ґрунту буде розтягнуто на новий розмір."
+msgstr "Після наступної компіляції виберіть «Записати деталізацію ґрунту», інакше деталі ґрунту буде розтягнуто на новий розмір."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -54216,7 +54220,7 @@ msgstr "Поставити поряд зі збіркою"
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
 msgid "Stand-in unit"
-msgstr "Замінна одиниця"
+msgstr "Замінний юніт"
 
 #: src/campaign/pages/components/ScenarioWall.tsx
 #: src/campaign/pages/components/StandaloneCard.tsx
@@ -55857,9 +55861,10 @@ msgid "Temperate"
 msgstr "Помірна"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Помірний"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -60711,7 +60716,7 @@ msgstr "Ці файли змінено. Оновлення замінить зм
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
 msgid "These files will be public. Anyone can download them from the hub's mirrors."
-msgstr "Ці файли стануть публічними. Будь-хто зможе завантажити їх із дзеркал хаба."
+msgstr "Ці файли стануть публічними. Будь-хто зможе завантажити їх із дзеркал хабу."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -62824,7 +62829,7 @@ msgstr "Цей похід Шляхом війни почато на <0>{pinnedNa
 #: src/lego/playerLimit.ts
 #, fuzzy
 msgid "This warpath's units belong to {side}, so you can build little or nothing on another faction."
-msgstr "Юніти цього warpath належать до {side}, тож на іншій фракції можна збудувати мало або й нічого."
+msgstr "Юніти цього походу Шляхом війни належать до {side}, тож на іншій фракції можна збудувати мало або й нічого."
 
 #: src/deeplink/readImport.ts
 #, fuzzy
@@ -63499,7 +63504,7 @@ msgstr "Спроба {at} з {game} на рушії {engine}, триваліст
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
 msgid "Tried so far, and none reproduced the match: {triedList}."
-msgstr "Уже спробовано, і жоден не повторив матч: {triedList}."
+msgstr "Уже спробувано, і жоден не повторив матч: {triedList}."
 
 #: src/multiplayer/battle/AutohostControls.tsx
 #, fuzzy
@@ -67796,12 +67801,13 @@ msgstr "Без урахування {names}: {baseX}x{baseZ}."
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "Won"
-msgstr "Виграно"
+msgstr "Перемога"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Виграно"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67816,7 +67822,7 @@ msgstr "Усі відзнаки"
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Won in battles (more for elites and bosses) and collected at salvage caches. Spend it at depots on unit unlocks, perks, and repairs."
-msgstr "Здобувається в боях (більше за еліту й босів) і збирається в сховищах вторсировини. Витрачайте на депо: розблокування юнітів, перки й ремонт."
+msgstr "Здобувається в боях (більше за еліту й босів) і збирається в сховищах брухту. Витрачайте на депо: розблокування юнітів, перки й ремонт."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -68001,8 +68007,9 @@ msgid "Write features Lua"
 msgstr "Записати Lua об’єктів"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Записати спалахи"
+msgstr "Записати деталізацію ґрунту"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx

@@ -1089,7 +1089,7 @@ msgstr "{0, plural, one {# paket} other {# paket}}"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "{0, plural, one {# pair of spots is closer together than the extractor radius, {radius} elmos:} other {# pairs of spots are closer together than the extractor radius, {radius} elmos:}}"
-msgstr "{0, plural, one {# par av platser ligger närmare varandra än utvinnarens radie, {radius} elmos:} other {# par av platser ligger närmare varandra än utvinnarens radie, {radius} elmos:}}"
+msgstr "{0, plural, one {# par av platser ligger närmare varandra än utvinnarens radie, {radius} elmo:} other {# par av platser ligger närmare varandra än utvinnarens radie, {radius} elmo:}}"
 
 #. placeholder {0}: s.incompletes
 #: src/content/rapidPool.ts
@@ -1225,7 +1225,7 @@ msgstr "{0, plural, one {# källa} other {# källor}}"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
-msgstr "{0, plural, one {# plats har metall längre från sin mitt än utvinnarens radie. Den bredaste når {widest} elmos.} other {# platser har metall längre från sin mitt än utvinnarens radie. Den bredaste når {widest} elmos.}}"
+msgstr "{0, plural, one {# plats har metall längre från sin mitt än utvinnarens radie. Den bredaste når {widest} elmo.} other {# platser har metall längre från sin mitt än utvinnarens radie. Den bredaste når {widest} elmo.}}"
 
 #. placeholder {0}: lost.boxesCut
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -1767,13 +1767,15 @@ msgstr "{0, select, galaxy {{count} system} theatre {{count} platser} cities {{c
 
 #. placeholder {0}: asset.kind.id
 #: src/workshop/pages/components/UnitFieldRow.tsx
+#, fuzzy
 msgid "{0, select, model {{archiveLabel} has no model at this path.} script {{archiveLabel} has no script at this path.} other {{archiveLabel} has no picture at this path.}}"
-msgstr ""
+msgstr "{0, select, model {{archiveLabel} har ingen modell på den här sökvägen.} script {{archiveLabel} har inget skript på den här sökvägen.} other {{archiveLabel} har ingen bild på den här sökvägen.}}"
 
 #. placeholder {0}: asset.kind.id
 #: src/workshop/pages/components/UnitFieldRow.tsx
+#, fuzzy
 msgid "{0, select, model {Choose a model from {archiveLabel}} script {Choose a script from {archiveLabel}} other {Choose a picture from {archiveLabel}}}"
-msgstr ""
+msgstr "{0, select, model {Välj en modell från {archiveLabel}} script {Välj ett skript från {archiveLabel}} other {Välj en bild från {archiveLabel}}}"
 
 #. placeholder {0}: suggestion.result
 #: src/play/pages/components/ParticipantsTable.tsx
@@ -2065,7 +2067,7 @@ msgstr "{already, plural, one {Lägg tillbaka den} other {Lägg tillbaka dem}}"
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "{amount} elmos"
-msgstr "{amount} elmos"
+msgstr "{amount} elmo"
 
 #: src/lego/loadoutFamily.ts
 #, fuzzy
@@ -2128,12 +2130,14 @@ msgid "{armorMoves, plural, one {# unit moved to a different armour class} other
 msgstr "{armorMoves, plural, one {# enhet flyttad till en annan pansarklass} other {# enheter flyttade till en annan pansarklass}}"
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "{assets, plural, one {One picture for {game} was not sent.} other {# pictures for {game} were not sent.}}"
-msgstr ""
+msgstr "{assets, plural, one {En bild för {game} skickades inte.} other {# bilder för {game} skickades inte.}}"
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "{assets, plural, one {One picture was not sent.} other {# pictures were not sent.}}"
-msgstr ""
+msgstr "{assets, plural, one {En bild skickades inte.} other {# bilder skickades inte.}}"
 
 #: src/content/pages/components/UnitModelPanel.tsx
 #, fuzzy
@@ -2586,8 +2590,9 @@ msgid "{connectorLabel}: empty"
 msgstr "{connectorLabel}: tom"
 
 #: src/content/mapAggregate.ts
+#, fuzzy
 msgid "{contributing, plural, one {across {matches} match} other {across {matches} matches}}"
-msgstr ""
+msgstr "{contributing, plural, one {över {matches} match} other {över {matches} matcher}}"
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -2711,9 +2716,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {# kartobjekt skulle läggas till.} other {# kartobjekt skulle läggas till.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# spel} other {# spel}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3466,8 +3472,9 @@ msgid "{filename} is not what the hub says it is. The hub has been told. The fil
 msgstr "{filename} är inte det hubben säger att den är. Hubben har underrättats. Filen förblir installerad."
 
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "{filename} was not sent"
-msgstr ""
+msgstr "{filename} skickades inte"
 
 #: src/deeplink/replayFiles.ts
 #, fuzzy
@@ -3987,9 +3994,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# match} other {# matcher}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# spel} other {# spel}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -4342,12 +4350,12 @@ msgstr "{killCount}, {killedMetal} metall förstörd"
 #: src/container/names.ts
 #, fuzzy
 msgid "{kind, select, campaign {a campaign for {game}} coilbox_campaign {a coilbox campaign for {game}} preset {a preset for {game}} challenge {a challenge for {game}} conquest_challenge {a conquest challenge for {game}} warpath_challenge {a warpath challenge for {game}} setup_pack {a setup pack for {game}} scenario {a scenario for {game}} keymap {a keymap for {game}} blueprint {a blueprint for {game}} mod_project {a unit tweak project for {game}} module {a unit builder compound part for {game}} other {an import for {game}}}"
-msgstr "{kind, select, campaign {en kampanj för {game}} coilbox_campaign {en coilbox-kampanj för {game}} preset {en förinställning för {game}} challenge {en utmaning för {game}} conquest_challenge {en erövringsutmaning för {game}} warpath_challenge {en Krigsstigen-utmaning för {game}} setup_pack {ett unstallationspaket för {game}} scenario {ett scenario för {game}} keymap {en tangentuppsättning för {game}} blueprint {en ritning för {game}} mod_project {ett enhetsjusteringsprojekt för {game}} module {en sammansatt komponent för enhetsbyggaren för {game}} other {en import för {game}}}"
+msgstr "{kind, select, campaign {en kampanj för {game}} coilbox_campaign {en coilbox-kampanj för {game}} preset {en förinställning för {game}} challenge {en utmaning för {game}} conquest_challenge {en erövringsutmaning för {game}} warpath_challenge {en Krigsstigen-utmaning för {game}} setup_pack {ett installationspaket för {game}} scenario {ett scenario för {game}} keymap {en tangentuppsättning för {game}} blueprint {en ritning för {game}} mod_project {ett enhetsjusteringsprojekt för {game}} module {en sammansatt komponent för enhetsbyggaren för {game}} other {en import för {game}}}"
 
 #: src/container/names.ts
 #, fuzzy
 msgid "{kind, select, campaign {a campaign} coilbox_campaign {a coilbox campaign} preset {a preset} challenge {a challenge} conquest_challenge {a conquest challenge} warpath_challenge {a warpath challenge} setup_pack {a setup pack} scenario {a scenario} keymap {a keymap} blueprint {a blueprint} mod_project {a unit tweak project} module {a unit builder compound part} other {an import}}"
-msgstr "{kind, select, campaign {en kampanj} coilbox_campaign {en coilbox-kampanj} preset {en förinställning} challenge {en utmaning} conquest_challenge {en erövringsutmaning} warpath_challenge {en Krigsstigen-utmaning} setup_pack {ett unstallationspaket} scenario {ett scenario} keymap {en tangentuppsättning} blueprint {en ritning} mod_project {ett enhetsjusteringsprojekt} module {en sammansatt komponent för enhetsbyggaren} other {en import}}"
+msgstr "{kind, select, campaign {en kampanj} coilbox_campaign {en coilbox-kampanj} preset {en förinställning} challenge {en utmaning} conquest_challenge {en erövringsutmaning} warpath_challenge {en Krigsstigen-utmaning} setup_pack {ett installationspaket} scenario {ett scenario} keymap {en tangentuppsättning} blueprint {en ritning} mod_project {ett enhetsjusteringsprojekt} module {en sammansatt komponent för enhetsbyggaren} other {en import}}"
 
 #: src/hub/publish.ts
 #, fuzzy
@@ -4355,68 +4363,84 @@ msgid "{kind, select, campaign {The hub does not carry campaigns yet.} keymap {T
 msgstr "{kind, select, campaign {Hubben har inga kampanjer än.} keymap {Hubben har inga tangentuppsättningar än.} other {Hubben har inte den här typen av fil än.}}"
 
 #: src/hub/manualSend/run.ts
+#, fuzzy
 msgid "{kind, select, game {{label} was not sent to the hub} other {{label} was not sent to the hub}}"
-msgstr ""
+msgstr "{kind, select, game {Spelet {label} skickades inte till hubben} other {Kartan {label} skickades inte till hubben}}"
 
 #: src/content/pages/components/ResolveContentDrawer.tsx
+#, fuzzy
 msgid "{kind, select, game {Coilbox has no download for this game.} map {Coilbox has no download for this map.} other {Coilbox has no download for this engine.}} Add it in <0>Content > Games</0>, then try again."
-msgstr ""
+msgstr "{kind, select, game {Coilbox har ingen nedladdning för det här spelet. Lägg till det} map {Coilbox har ingen nedladdning för den här kartan. Lägg till den} other {Coilbox har ingen nedladdning för den här motorn. Lägg till den}} under <0>Innehåll > Spel</0> och försök sedan igen."
 
 #: src/multiplayer/battles/useHostContent.ts
+#, fuzzy
 msgid "{kind, select, game {Couldn't hash the game, so it may be missing a dependency or be unreadable.} other {Couldn't hash the map, so it may be missing a dependency or be unreadable.}}"
-msgstr ""
+msgstr "{kind, select, game {Kunde inte beräkna hash för spelet, så det kanske saknar ett beroende eller inte går att läsa.} other {Kunde inte beräkna hash för kartan, så den kanske saknar ett beroende eller inte går att läsa.}}"
 
 #: src/multiplayer/battles/useHostContent.ts
+#, fuzzy
 msgid "{kind, select, game {Couldn't hash the game: {firstError}} other {Couldn't hash the map: {firstError}}}"
-msgstr ""
+msgstr "{kind, select, game {Kunde inte beräkna hash för spelet: {firstError}} other {Kunde inte beräkna hash för kartan: {firstError}}}"
 
 #: src/multiplayer/battles/useHostContent.ts
+#, fuzzy
 msgid "{kind, select, game {Failed to read the game: {firstError}} other {Failed to read the map: {firstError}}}"
-msgstr ""
+msgstr "{kind, select, game {Kunde inte läsa spelet: {firstError}} other {Kunde inte läsa kartan: {firstError}}}"
 
 #: src/multiplayer/battles/useHostContent.ts
+#, fuzzy
 msgid "{kind, select, game {Failed to read the game.} other {Failed to read the map.}}"
-msgstr ""
+msgstr "{kind, select, game {Kunde inte läsa spelet.} other {Kunde inte läsa kartan.}}"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{kind, select, map {{name} is on the hub} game {{name} is on the hub} replay {The replay on {name} is on the hub} track {The track of the match on {name} is on the hub} other {{name} is on the hub}}"
-msgstr ""
+msgstr "{kind, select, map {Kartan {name} finns på hubben} game {Spelet {name} finns på hubben} replay {Reprisen på {name} finns på hubben} track {Spåret av matchen på {name} finns på hubben} other {{name} finns på hubben}}"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{kind, select, map {{name} was not uploaded} game {{name} was not uploaded} replay {The replay on {name} was not uploaded} track {The track of the match on {name} was not uploaded} other {{name} was not uploaded}}"
-msgstr ""
+msgstr "{kind, select, map {Kartan {name} laddades inte upp} game {Spelet {name} laddades inte upp} replay {Reprisen på {name} laddades inte upp} track {Spåret av matchen på {name} laddades inte upp} other {{name} laddades inte upp}}"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{kind, select, map {{name} was refused} game {{name} was refused} replay {The replay on {name} was refused} track {The track of the match on {name} was refused} other {{name} was refused}}"
-msgstr ""
+msgstr "{kind, select, map {Kartan {name} nekades} game {Spelet {name} nekades} replay {Reprisen på {name} nekades} track {Spåret av matchen på {name} nekades} other {{name} nekades}}"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{kind, select, map {{name} was removed from the hub} game {{name} was removed from the hub} replay {The replay on {name} was removed from the hub} track {The track of the match on {name} was removed from the hub} other {{name} was removed from the hub}}"
-msgstr ""
+msgstr "{kind, select, map {Kartan {name} togs bort från hubben} game {Spelet {name} togs bort från hubben} replay {Reprisen på {name} togs bort från hubben} track {Spåret av matchen på {name} togs bort från hubben} other {{name} togs bort från hubben}}"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{kind, select, map {{name}} game {{name}} replay {The replay on {name}} track {The track of the match on {name}} other {{name}}}"
-msgstr ""
+msgstr "{kind, select, map {{name}} game {{name}} replay {Reprisen på {name}} track {Spåret av matchen på {name}} other {{name}}}"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{kind, select, map {Stopped uploading {name}} game {Stopped uploading {name}} replay {Stopped uploading the replay on {name}} track {Stopped uploading the track of the match on {name}} other {Stopped uploading {name}}}"
-msgstr ""
+msgstr "{kind, select, map {Slutade ladda upp kartan {name}} game {Slutade ladda upp spelet {name}} replay {Slutade ladda upp reprisen på {name}} track {Slutade ladda upp spåret av matchen på {name}} other {Slutade ladda upp {name}}}"
 
 #: src/hub/upload/messages.ts
+#, fuzzy
 msgid "{kind, select, map {The hub already has {name}} game {The hub already has {name}} replay {The hub already has the replay on {name}} track {The hub already has the track of the match on {name}} other {The hub already has {name}}}"
-msgstr ""
+msgstr "{kind, select, map {Hubben har redan kartan {name}} game {Hubben har redan spelet {name}} replay {Hubben har redan reprisen på {name}} track {Hubben har redan spåret av matchen på {name}} other {Hubben har redan {name}}}"
 
 #: src/workshop/pages/components/AssetPicker.tsx
+#, fuzzy
 msgid "{kind, select, model {Choose a model for {label}} script {Choose a script for {label}} other {Choose a picture for {label}}}"
-msgstr ""
+msgstr "{kind, select, model {Välj en modell för {label}} script {Välj ett skript för {label}} other {Välj en bild för {label}}}"
 
 #: src/workshop/pages/components/AssetPicker.tsx
+#, fuzzy
 msgid "{kind, select, model {Pick a model to see it.} script {Pick a script to see it.} other {Pick a picture to see it.}}"
-msgstr ""
+msgstr "{kind, select, model {Välj en modell för att se den.} script {Välj ett skript för att se det.} other {Välj en bild för att se den.}}"
 
 #: src/workshop/pages/components/AssetPicker.tsx
+#, fuzzy
 msgid "{kind, select, model {Use this model} script {Use this script} other {Use this picture}}"
-msgstr ""
+msgstr "{kind, select, model {Använd den här modellen} script {Använd det här skriptet} other {Använd den här bilden}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
 #, fuzzy
@@ -4501,7 +4525,7 @@ msgstr "{label} för {piece}, bildruta {frame}, {degrees} grader"
 #: src/lego/timelineModel.ts
 #, fuzzy
 msgid "{label} of {piece}, frame {frame}, {elmos} elmos"
-msgstr "{label} för {piece}, bildruta {frame}, {elmos} elmos"
+msgstr "{label} för {piece}, bildruta {frame}, {elmos} elmo"
 
 #: src/sound/LevelRow.tsx
 #, fuzzy
@@ -4594,12 +4618,14 @@ msgid "{LARGE_STEP_SECONDS, plural, one {Forward # second} other {Forward # seco
 msgstr "{LARGE_STEP_SECONDS, plural, one {Framåt # sekund} other {Framåt # sekunder}}"
 
 #: src/content/mapAggregate.ts
+#, fuzzy
 msgid "{layer, select, buildings {{events, plural, one {{count} order to place a building} other {{count} orders to place a building}}} defence {{events, plural, one {{count} order to place a defence} other {{count} orders to place a defence}}} economy {{events, plural, one {{count} order to place an economy building} other {{count} orders to place an economy building}}} orders {{events, plural, one {{count} order} other {{count} orders}}} deaths {{events, plural, one {{count} death} other {{count} deaths}}} other {{events, plural, one {{count} point of damage} other {{count} points of damage}}}}"
-msgstr ""
+msgstr "{layer, select, buildings {{events, plural, one {{count} order att placera en byggnad} other {{count} order att placera en byggnad}}} defence {{events, plural, one {{count} order att placera ett försvar} other {{count} order att placera ett försvar}}} economy {{events, plural, one {{count} order att placera en ekonomibyggnad} other {{count} order att placera en ekonomibyggnad}}} orders {{events, plural, one {{count} order} other {{count} order}}} deaths {{events, plural, one {{count} förlust} other {{count} förluster}}} other {{events, plural, one {{count} skadepoäng} other {{count} skadepoäng}}}}"
 
 #: src/content/mapAggregate.ts
+#, fuzzy
 msgid "{layer, select, buildings {{share} of a match's orders to place a building} defence {{share} of a match's orders to place a defence} economy {{share} of a match's orders to place an economy building} orders {{share} of a match's orders} deaths {{share} of a match's deaths} other {{share} of a match's points of damage}}"
-msgstr ""
+msgstr "{layer, select, buildings {{share} av en matchs order att placera en byggnad} defence {{share} av en matchs order att placera ett försvar} economy {{share} av en matchs order att placera en ekonomibyggnad} orders {{share} av en matchs order} deaths {{share} av en matchs förluster} other {{share} av en matchs skadepoäng}}"
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -5763,8 +5789,9 @@ msgid "{n, plural, one {# chat line from {when}} other {# chat lines from {when}
 msgstr "{n, plural, one {# chattrad från {when}} other {# chattrader från {when}}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "{n, plural, one {# chat line from before the game} other {# chat lines from before the game}}"
-msgstr ""
+msgstr "{n, plural, one {# chattrad från före spelet} other {# chattrader från före spelet}}"
 
 #: src/workshop/pages/components/LuaTableValue.tsx
 #, fuzzy
@@ -5815,8 +5842,9 @@ msgid "{n, plural, one {# player event from {when}} other {# player events from 
 msgstr "{n, plural, one {# spelarhändelse från {when}} other {# spelarhändelser från {when}}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "{n, plural, one {# player event from before the game} other {# player events from before the game}}"
-msgstr ""
+msgstr "{n, plural, one {# spelarhändelse från före spelet} other {# spelarhändelser från före spelet}}"
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -5834,8 +5862,9 @@ msgid "{n, plural, one {# scenario} other {# scenarios}}"
 msgstr "{n, plural, one {# scenario} other {# scenarier}}"
 
 #: src/content/pages/components/ReplayTimelineDock.tsx
+#, fuzzy
 msgid "{n, plural, one {# unit destroyed from {when}} other {# units destroyed from {when}}}"
-msgstr ""
+msgstr "{n, plural, one {# enhet förstörd från {when}} other {# enheter förstörda från {when}}}"
 
 #: src/hub/removePlan.ts
 #, fuzzy
@@ -7021,7 +7050,7 @@ msgstr "{queuedCount, plural, one {# i kö} other {# i kö}}"
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "{radius} elmos"
-msgstr "{radius} elmos"
+msgstr "{radius} elmo"
 
 #: src/content/pages/components/CommandRateChart.tsx
 #, fuzzy
@@ -7089,12 +7118,14 @@ msgid "{refusedCount, plural, one {Coilbox will not send it again: the same byte
 msgstr "{refusedCount, plural, one {Coilbox skickar den inte igen: samma byte får samma svar.} other {Coilbox skickar dem inte igen: samma byte får samma svar.}}"
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "{refusedCount, plural, one {The hub refused a picture because this copy of coilbox makes them the way an older hub took them. Update coilbox and it will go.} other {The hub refused all # pictures because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.}}"
-msgstr ""
+msgstr "{refusedCount, plural, one {Hubben avvisade en bild eftersom den här kopian av coilbox gör den så som en äldre hubb tog emot dem. Uppdatera coilbox så går den igenom.} other {Hubben avvisade alla # bilder eftersom den här kopian av coilbox gör dem så som en äldre hubb tog emot dem. Uppdatera coilbox så går de igenom.}}"
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "{refusedCount, plural, one {The hub refused a picture for {game} because this copy of coilbox makes them the way an older hub took them. Update coilbox and it will go.} other {The hub refused all # pictures for {game} because this copy of coilbox makes them the way an older hub took them. Update coilbox and they will go.}}"
-msgstr ""
+msgstr "{refusedCount, plural, one {Hubben avvisade en bild för {game} eftersom den här kopian av coilbox gör den så som en äldre hubb tog emot dem. Uppdatera coilbox så går den igenom.} other {Hubben avvisade alla # bilder för {game} eftersom den här kopian av coilbox gör dem så som en äldre hubb tog emot dem. Uppdatera coilbox så går de igenom.}}"
 
 #: src/hub/uploadOutcomes.ts
 #, fuzzy
@@ -7778,12 +7809,14 @@ msgid "{streak, plural, one {# win} other {# wins}}"
 msgstr "{streak, plural, one {# vinst} other {# vinster}}"
 
 #: src/hub/pages/components/ItemPreview.tsx
+#, fuzzy
 msgid "{style, select, cities {{systemCount} cities on a map of land and sea, {held} of them held at the start} other {{systemCount} provinces on a map of land and sea, {held} of them held at the start}}"
-msgstr ""
+msgstr "{style, select, cities {{systemCount} städer på en karta med land och hav, varav {held} hålls vid start} other {{systemCount} provinser på en karta med land och hav, varav {held} hålls vid start}}"
 
 #: src/hub/pages/components/ItemPreview.tsx
+#, fuzzy
 msgid "{style, select, cities {A route of {routeCount} cities across a map of {systemCount}, on land and sea, from the start to the boss} other {A route of {routeCount} provinces across a map of {systemCount}, on land and sea, from the start to the boss}}"
-msgstr ""
+msgstr "{style, select, cities {En rutt med {routeCount} städer över en karta med {systemCount}, på land och hav, från start till boss} other {En rutt med {routeCount} provinser över en karta med {systemCount}, på land och hav, från start till boss}}"
 
 #: src/conquest/pages/components/conquestFacts.ts
 #, fuzzy
@@ -7796,8 +7829,9 @@ msgid "{style, select, galaxy {{count, plural, one {Capped at # named system.} o
 msgstr "{style, select, galaxy {{count, plural, one {Begränsat till # namngivet system.} other {Begränsat till # namngivna system.}}} theatre {{count, plural, one {Begränsat till # namngiven plats.} other {Begränsat till # namngivna platser.}}} cities {{count, plural, one {Begränsat till # namngiven stad.} other {Begränsat till # namngivna städer.}}} territories {{count, plural, one {Begränsat till # namngiven provins.} other {Begränsat till # namngivna provinser.}}} other {{count, plural, one {Begränsat till # namngiven plats.} other {Begränsat till # namngivna platser.}}}}"
 
 #: src/hub/pages/components/ItemPreview.tsx
+#, fuzzy
 msgid "{style, select, galaxy {{systemCount} systems joined by {laneCount} jump lanes, {held} of them held at the start} other {{systemCount} locations joined by {laneCount} jump lanes, {held} of them held at the start}}"
-msgstr ""
+msgstr "{style, select, galaxy {{systemCount} system förbundna av {laneCount} hoppleder, varav {held} hålls vid start} other {{systemCount} platser förbundna av {laneCount} hoppleder, varav {held} hålls vid start}}"
 
 #: src/conquest/setup/useConquestSetup.tsx
 #, fuzzy
@@ -7835,8 +7869,9 @@ msgid "{style, select, galaxy {systems} theatre {locations} cities {cities} terr
 msgstr "{style, select, galaxy {system} theatre {platser} cities {städer} territories {provinser} other {platser}}"
 
 #: src/content/pages/components/states.tsx
+#, fuzzy
 msgid "{subject, select, campaign {This campaign isn't in the current scan. Go back and Scan the engine.} game {This game isn't in the current scan. Go back and Scan the engine.} archive {This archive isn't in the current scan. Go back and Scan the engine.} other {This replay isn't in the current scan. Go back and Scan the engine.}}"
-msgstr ""
+msgstr "{subject, select, campaign {Den här kampanjen finns inte i den aktuella skanningen. Gå tillbaka och skanna motorn.} game {Det här spelet finns inte i den aktuella skanningen. Gå tillbaka och skanna motorn.} archive {Det här arkivet finns inte i den aktuella skanningen. Gå tillbaka och skanna motorn.} other {Den här reprisen finns inte i den aktuella skanningen. Gå tillbaka och skanna motorn.}}"
 
 #: src/multiplayer/battle/VotePanel.tsx
 #, fuzzy
@@ -8713,12 +8748,14 @@ msgid "{untouched, plural, one {# has nothing in {chosenSide} to be said in, so 
 msgstr "{untouched, plural, one {# har inget i {chosenSide} att överföras till, så den förblir precis som den är.} other {# har inget i {chosenSide} att överföras till, så de förblir precis som de är.}}"
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "{untried, plural, one {One more picture for {game} was not tried.} other {# more pictures for {game} were not tried.}}"
-msgstr ""
+msgstr "{untried, plural, one {Ytterligare en bild för {game} provades inte.} other {Ytterligare # bilder för {game} provades inte.}}"
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "{untried, plural, one {One more picture was not tried.} other {# more pictures were not tried.}}"
-msgstr ""
+msgstr "{untried, plural, one {Ytterligare en bild provades inte.} other {Ytterligare # bilder provades inte.}}"
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -8920,12 +8957,14 @@ msgid "{weapons, plural, one {# library weapon} other {# library weapons}}"
 msgstr "{weapons, plural, one {# biblioteksvapen} other {# biblioteksvapen}}"
 
 #: src/content/pages/components/states.tsx
+#, fuzzy
 msgid "{what, select, game {{count, plural, one {unitsync reported # warning for this game} other {unitsync reported # warnings for this game}}} other {{count, plural, one {unitsync reported # warning for this map} other {unitsync reported # warnings for this map}}}}"
-msgstr ""
+msgstr "{what, select, game {{count, plural, one {unitsync rapporterade # varning för det här spelet} other {unitsync rapporterade # varningar för det här spelet}}} other {{count, plural, one {unitsync rapporterade # varning för den här kartan} other {unitsync rapporterade # varningar för den här kartan}}}}"
 
 #: src/content/pages/components/states.tsx
+#, fuzzy
 msgid "{what, select, games {The scan failed, so no games are listed} maps {The scan failed, so no maps are listed} other {The scan failed, so no games or maps are listed}}"
-msgstr ""
+msgstr "{what, select, games {Skanningen misslyckades, så inga spel listas} maps {Skanningen misslyckades, så inga kartor listas} other {Skanningen misslyckades, så inga spel eller kartor listas}}"
 
 #: src/workshop/deathExplosions.ts
 #, fuzzy
@@ -9439,7 +9478,7 @@ msgstr "+{reward} skrot"
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "+{salvage} salvage"
-msgstr "+{salvage} bärgning"
+msgstr "+{salvage} skrot"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -9968,7 +10007,7 @@ msgstr "Ett kampanjuppdrag spelar det här scenariot. Uppdraget fortsätter att 
 #: src/container/names.ts
 #, fuzzy
 msgid "a campaign, a preset, a challenge, a setup pack, a scenario, a keymap, a blueprint, a unit tweak project or a unit builder compound part"
-msgstr "en kampanj, en förinställning, en utmaning, ett unstallationspaket, ett scenario, en tangentuppsättning, en ritning, ett enhetsjusteringsprojekt eller en sammansatt komponent för enhetsbyggaren"
+msgstr "en kampanj, en förinställning, en utmaning, ett installationspaket, ett scenario, en tangentuppsättning, en ritning, ett enhetsjusteringsprojekt eller en sammansatt komponent för enhetsbyggaren"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -10528,7 +10567,7 @@ msgstr "En match utan registrerat resultat räknas varken som vinst eller förlu
 #: src/content/pages/MatchupPage.tsx
 #, fuzzy
 msgid "A matchup is the games where you were on opposing teams, from the replays in your content folders."
-msgstr "Ett inbördes möte är matcherna där ni var i motsatta lag, från reprisena i dina innehållsmappar."
+msgstr "Ett inbördes möte är matcherna där ni var i motsatta lag, från repriserna i dina innehållsmappar."
 
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
@@ -10900,7 +10939,7 @@ msgstr "En uppsättning grupperar repriser. Att lägga till eller ta bort här �
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
 msgid "A set is a named group of replays, such as a tournament or a night of games. Deleting a set never deletes the replays in it. To delete replays, use the replay's own page."
-msgstr "En uppsättning är en namngiven grupp repriser, till exempel en turnering eller en spelkväll. Att ta bort en uppsättning tar aldrig bort reprisena i den. Använd reprisens egen sida för att ta bort repriser."
+msgstr "En uppsättning är en namngiven grupp repriser, till exempel en turnering eller en spelkväll. Att ta bort en uppsättning tar aldrig bort repriserna i den. Använd reprisens egen sida för att ta bort repriser."
 
 #: src/widgets/widgetSettings.ts
 #, fuzzy
@@ -11287,8 +11326,9 @@ msgid "About ambient effects"
 msgstr "Om bakgrundseffekter"
 
 #: src/content/pages/components/ReplayAwards.tsx
+#, fuzzy
 msgid "About awards"
-msgstr ""
+msgstr "Om utmärkelserna"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
@@ -11306,8 +11346,9 @@ msgid "About bench mode"
 msgstr "Om bench-läget"
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
+#, fuzzy
 msgid "About build orders"
-msgstr ""
+msgstr "Om byggorder"
 
 #: src/content/pages/StorageSection.tsx
 #, fuzzy
@@ -11335,8 +11376,9 @@ msgid "About Coilbox"
 msgstr "Om Coilbox"
 
 #: src/content/pages/components/CommandRateChart.tsx
+#, fuzzy
 msgid "About commands per minute"
-msgstr ""
+msgstr "Om kommandon per minut"
 
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
@@ -11414,8 +11456,9 @@ msgid "About hosting your own server"
 msgstr "Om att driva en egen server"
 
 #: src/content/pages/components/MapAggregate.tsx
+#, fuzzy
 msgid "About how this map is played"
-msgstr ""
+msgstr "Om hur den här kartan spelas"
 
 #: src/multiplayer/pages/IgnoreSettings.tsx
 #, fuzzy
@@ -11453,12 +11496,14 @@ msgid "About looking for Zero-K"
 msgstr "Om att leta efter Zero-K"
 
 #: src/content/pages/components/PlayerMatchFigures.tsx
+#, fuzzy
 msgid "About match figures"
-msgstr ""
+msgstr "Om matchvärdena"
 
 #: src/content/pages/components/MatchStatsSection.tsx
+#, fuzzy
 msgid "About match statistics"
-msgstr ""
+msgstr "Om matchstatistiken"
 
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
@@ -11606,12 +11651,14 @@ msgid "About sounds"
 msgstr "Om ljud"
 
 #: src/content/pages/components/ReplayMap3D.tsx
+#, fuzzy
 msgid "About the 3D map"
-msgstr ""
+msgstr "Om 3D-kartan"
 
 #: src/content/pages/components/AdvantageChart.tsx
+#, fuzzy
 msgid "About the advantage"
-msgstr ""
+msgstr "Om övertaget"
 
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
@@ -11619,8 +11666,9 @@ msgid "About the aim point"
 msgstr "Om siktpunkten"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
+#, fuzzy
 msgid "About the analysis and recording"
-msgstr ""
+msgstr "Om analysen och inspelningen"
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -11643,8 +11691,9 @@ msgid "About the engine log"
 msgstr "Om motorloggen"
 
 #: src/content/pages/components/ReplayEventList.tsx
+#, fuzzy
 msgid "About the events and chat"
-msgstr ""
+msgstr "Om händelserna och chatten"
 
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -11657,8 +11706,9 @@ msgid "About the hub address"
 msgstr "Om hubbens adress"
 
 #: src/content/pages/components/ReplayMapHeat.tsx
+#, fuzzy
 msgid "About the map"
-msgstr ""
+msgstr "Om kartan"
 
 #: src/mapconv/pages/SettingsSection.tsx
 #, fuzzy
@@ -11671,8 +11721,9 @@ msgid "About the master volume"
 msgstr "Om huvudvolymen"
 
 #: src/content/pages/MatchupPage.tsx
+#, fuzzy
 msgid "About the matchup"
-msgstr ""
+msgstr "Om det inbördes mötet"
 
 #: src/sound/MusicSource.tsx
 #, fuzzy
@@ -11695,8 +11746,9 @@ msgid "About the pivot point"
 msgstr "Om pivotpunkten"
 
 #: src/content/pages/components/ReplayRoster.tsx
+#, fuzzy
 msgid "About the players"
-msgstr ""
+msgstr "Om spelarna"
 
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
@@ -11706,11 +11758,12 @@ msgstr "Om sökvägen till Python"
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the ramp"
-msgstr "Om rampen"
+msgstr "Om upptrappningen"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
+#, fuzzy
 msgid "About the recorded match"
-msgstr ""
+msgstr "Om den inspelade matchen"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -11728,8 +11781,9 @@ msgid "About the timeline"
 msgstr "Om tidslinjen"
 
 #: src/content/pages/components/LivingValueChart.tsx
+#, fuzzy
 msgid "About the value of living units by kind"
-msgstr ""
+msgstr "Om värdet av levande enheter per typ"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -11742,8 +11796,9 @@ msgid "About unit values"
 msgstr "Om enhetsvärden"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgid "About units ordered"
-msgstr ""
+msgstr "Om beordrade enheter"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -12733,7 +12788,7 @@ msgstr "Lägger till ett tal, eller en annan variabels värde, till en variabel.
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Adds a random vector, up to this fraction of the target's speed, to the predicted position each second. At 0.5 and a target moving 50 elmo/s, the error can be up to 25 elmos."
-msgstr "Lägger till en slumpvektor, upp till den här andelen av målets hastighet, till den förutsagda positionen varje sekund. Vid 0,5 och ett mål som rör sig 50 elmo/s kan felet bli upp till 25 elmos."
+msgstr "Lägger till en slumpvektor, upp till den här andelen av målets hastighet, till den förutsagda positionen varje sekund. Vid 0,5 och ett mål som rör sig 50 elmo/s kan felet bli upp till 25 elmo."
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -16775,7 +16830,7 @@ msgstr "byggd från kompatibilitetsversion {built}, nu {now}"
 #: src/content/pages/PlayerDossierPage.tsx
 #, fuzzy
 msgid "Built from the replays in your content folders. Fully offline — no server, no account."
-msgstr "Byggd från reprisena i dina innehållsmappar. Helt offline – ingen server, inget konto."
+msgstr "Byggd från repriserna i dina innehållsmappar. Helt offline – ingen server, inget konto."
 
 #: src/lego/pages/components/Inventory.tsx
 #, fuzzy
@@ -19656,12 +19711,14 @@ msgid "Coilbox has not read this game's units. Nothing here has been checked aga
 msgstr "Coilbox har inte läst det här spelets enheter. Inget här har kontrollerats mot marken, så varje ruta är streckad i stället för ren."
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "Coilbox has stopped sending pictures for {game}."
-msgstr ""
+msgstr "Coilbox har slutat skicka bilder för {game}."
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "Coilbox has stopped sending pictures."
-msgstr ""
+msgstr "Coilbox har slutat skicka bilder."
 
 #: src/downloads/pages/SettingsSection.tsx
 #: src/hub/index.tsx
@@ -19684,8 +19741,9 @@ msgid "Coilbox ignores these settings in skin.json:"
 msgstr "Coilbox ignorerar de här inställningarna i skin.json:"
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
+#, fuzzy
 msgid "Coilbox is asking the hub where to send it."
-msgstr ""
+msgstr "Coilbox frågar hubben vart filen ska skickas."
 
 #: src/multiplayer/battle/compatBattle.ts
 #, fuzzy
@@ -19733,8 +19791,9 @@ msgid "Coilbox is still scanning your content, so the game starts with the widge
 msgstr "Coilbox skannar fortfarande ditt innehåll, så spelet startar med de widgets som det senast hade."
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
+#, fuzzy
 msgid "Coilbox is uploading it to the hub's mirror."
-msgstr ""
+msgstr "Coilbox laddar upp filen till hubbens spegel."
 
 #: src/multiplayer/invite/InviteLinkHost.tsx
 #, fuzzy
@@ -19916,7 +19975,7 @@ msgstr "När sidofältet fälls ihop döljs det helt i stället för att visa en
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Collect salvage"
-msgstr "Samla bärgning"
+msgstr "Samla skrot"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -26001,7 +26060,7 @@ msgstr "Varje enhet som förstördes räknas, oavsett vad som förstörde den."
 #: src/content/pages/components/ReplayBaseCrops.tsx
 #, fuzzy
 msgid "Every view is {sideText} elmos across, the same for every player, and is centred on that player's start unless the start is near the edge of the map. The bar at the bottom left of a view is {barText} elmos. A mark is one order to place a building, in its player's colour, and the dot with a white edge is the player's start. An order that was cancelled or never carried out is drawn like any other. Under each view is how many buildings that player ordered, and how many of those fall outside the view."
-msgstr "Varje vy är {sideText} elmos bred, lika för alla spelare, och är centrerad på spelarens start om inte starten ligger nära kartans kant. Stapeln nere till vänster i en vy är {barText} elmos. Ett märke är en order att placera en byggnad, i spelarens färg, och pricken med vit kant är spelarens start. En order som avbröts eller aldrig utfördes ritas som alla andra. Under varje vy står hur många byggnader spelaren beordrade och hur många av dem som hamnar utanför vyn."
+msgstr "Varje vy är {sideText} elmo bred, lika för alla spelare, och är centrerad på spelarens start om inte starten ligger nära kartans kant. Stapeln nere till vänster i en vy är {barText} elmo. Ett märke är en order att placera en byggnad, i spelarens färg, och pricken med vit kant är spelarens start. En order som avbröts eller aldrig utfördes ritas som alla andra. Under varje vy står hur många byggnader spelaren beordrade och hur många av dem som hamnar utanför vyn."
 
 #: src/multiplayer/battles/HostBattleForm.tsx
 #, fuzzy
@@ -27664,7 +27723,7 @@ msgstr "Fotavtryck"
 #: src/lego/footprint.ts
 #, fuzzy
 msgid "Footprint {nowX}x{nowZ} steps, {elmosX} by {elmosZ} elmos."
-msgstr "Fotavtryck {nowX}x{nowZ} steg, {elmosX} gånger {elmosZ} elmos."
+msgstr "Fotavtryck {nowX}x{nowZ} steg, {elmosX} gånger {elmosZ} elmo."
 
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #, fuzzy
@@ -28099,7 +28158,7 @@ msgstr "Från ett scenario"
 #: src/blueprint/library.ts
 #, fuzzy
 msgid "From a setup pack"
-msgstr "Från ett unstallationspaket"
+msgstr "Från ett installationspaket"
 
 #: src/blueprint/library.ts
 #, fuzzy
@@ -28221,7 +28280,7 @@ msgstr "Från reprisen"
 #: src/blueprint/library.ts
 #, fuzzy
 msgid "From the setup pack {title}"
-msgstr "Från unstallationspaketet {title}"
+msgstr "Från installationspaketet {title}"
 
 #: src/sound/MusicSource.tsx
 #, fuzzy
@@ -29218,9 +29277,10 @@ msgid "Ground detail"
 msgstr "Markdetaljer"
 
 #: src/content/engineSettingText.ts
+#, fuzzy
 msgctxt "engine setting"
 msgid "Ground detail"
-msgstr ""
+msgstr "Markdetaljer"
 
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
@@ -29962,12 +30022,12 @@ msgstr "Markera i diagrammet"
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
 msgid "Highlight word"
-msgstr "Markera ord"
+msgstr "Markeringsord"
 
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
 msgid "Highlight words"
-msgstr "Markera ord"
+msgstr "Markeringsord"
 
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
@@ -31087,7 +31147,7 @@ msgstr "Importera ett scenario"
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
 msgid "Import a setup pack"
-msgstr "Importera ett unstallationspaket"
+msgstr "Importera ett installationspaket"
 
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
@@ -31262,12 +31322,12 @@ msgstr "Importerad förinställning"
 #: src/blueprint/library.ts
 #, fuzzy
 msgid "Imported with a setup pack."
-msgstr "Importerad med ett unstallationspaket."
+msgstr "Importerad med ett installationspaket."
 
 #: src/blueprint/library.ts
 #, fuzzy
 msgid "Imported with the setup pack \"{title}\"."
-msgstr "Importerad med unstallationspaketet ”{title}”."
+msgstr "Importerad med installationspaketet ”{title}”."
 
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
@@ -32864,7 +32924,7 @@ msgstr "Nyckelbildens värde i grader"
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Key value in elmos"
-msgstr "Nyckelbildens värde i elmos"
+msgstr "Nyckelbildens värde i elmo"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
@@ -34328,8 +34388,9 @@ msgid "Location"
 msgstr "Plats"
 
 #: src/conquest/mapEditor/newMap.ts
+#, fuzzy
 msgid "Location {n}"
-msgstr ""
+msgstr "Plats {n}"
 
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
@@ -34647,7 +34708,7 @@ msgstr "Slår upp den här datorns adresser…"
 #: src/lego/balance.ts
 #, fuzzy
 msgid "Looks as if it would tip: the weight centre is {distance} elmos outside the feet."
-msgstr "Ser ut som om den skulle välta: tyngdpunkten ligger {distance} elmos utanför fötterna."
+msgstr "Ser ut som om den skulle välta: tyngdpunkten ligger {distance} elmo utanför fötterna."
 
 #: src/campaign/pages/components/MediaPlayer.tsx
 #: src/lego/pages/components/TimelineTab.tsx
@@ -34712,12 +34773,13 @@ msgstr "förlorade"
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
 msgid "Lost"
-msgstr "Förlorade"
+msgstr "Förlust"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Förlorade"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -37012,12 +37074,12 @@ msgstr "multipelsystem, {names}"
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Multiplied by 8 elmos to give the distance from the centre to each edge, so 4 draws a mark 64 elmos across."
-msgstr "Multipliceras med 8 elmos för att ge avståndet från mitten till varje kant, så 4 ritar ett märke som är 64 elmos brett."
+msgstr "Multipliceras med 8 elmo för att ge avståndet från mitten till varje kant, så 4 ritar ett märke som är 64 elmo brett."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Multiplied by 8 elmos to give the distance from the centre to each edge."
-msgstr "Multipliceras med 8 elmos för att ge avståndet från mitten till varje kant."
+msgstr "Multipliceras med 8 elmo för att ge avståndet från mitten till varje kant."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -37480,7 +37542,7 @@ msgstr "Närmaste multipel av…"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "Nearest spots, in elmos"
-msgstr "Närmaste platser, i elmos"
+msgstr "Närmaste platser, i elmo"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -40049,7 +40111,7 @@ msgstr "ingen justeringsplats kvar som kan hålla den"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "No two spots are closer together than the extractor radius, {radius} elmos."
-msgstr "Inga två platser ligger närmare varandra än utvinnarens radie, {radius} elmos."
+msgstr "Inga två platser ligger närmare varandra än utvinnarens radie, {radius} elmo."
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -40346,7 +40408,7 @@ msgstr "Ingen av linjerna i diagrammet ovan gav order av den här typen."
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
 msgid "None of the replays in this set are in your library."
-msgstr "Ingen av reprisena i den här uppsättningen finns i ditt bibliotek."
+msgstr "Ingen av repriserna i den här uppsättningen finns i ditt bibliotek."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -40366,7 +40428,7 @@ msgstr "Ingen av de här matcherna har två lag, så det finns inget lag 1 och l
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "None of these replays recorded a start position."
-msgstr "Ingen av de här reprisena registrerade en startposition."
+msgstr "Ingen av de här repriserna registrerade en startposition."
 
 #: src/scenario/pages/components/selection.ts
 #, fuzzy
@@ -41936,12 +41998,14 @@ msgid "on average {amount} a minute within {reach} of one spot, {over}"
 msgstr "i genomsnitt {amount} per minut inom {reach} från en plats, {over}"
 
 #: src/content/mapAggregate.ts
+#, fuzzy
 msgid "on average {share} in {when} within {reach} of one spot, {over}"
-msgstr ""
+msgstr "i genomsnitt {share} under {when} inom {reach} från en plats, {over}"
 
 #: src/content/mapAggregate.ts
+#, fuzzy
 msgid "on average {share} within {reach} of one spot, {over}"
-msgstr ""
+msgstr "i genomsnitt {share} inom {reach} från en plats, {over}"
 
 #: src/scenario/pages/components/mapKeyboard.ts
 #, fuzzy
@@ -42053,7 +42117,7 @@ msgstr "Högst ett: en plan lägger till ett torn, en pipa och en mynningsflamma
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "One build square is 16 elmos."
-msgstr "En byggruta är 16 elmos."
+msgstr "En byggruta är 16 elmo."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -42665,7 +42729,7 @@ msgstr "Öppet hav"
 #: src/home/continue.ts
 #, fuzzy
 msgid "Open setup"
-msgstr "Öppna inställningar"
+msgstr "Ställ in skärmytslingen"
 
 #: src/hub/preview.ts
 #, fuzzy
@@ -44752,9 +44816,10 @@ msgid "Played"
 msgstr "Spelade"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Spelad"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -46082,9 +46147,10 @@ msgstr "När du höjer versionen ändras namnet som motorn känner kartan under.
 #: src/uberstress/pages/components/ReportDetail.tsx
 #: src/uberstress/pages/RunPage.tsx
 #: src/uberstress/pages/SettingsSection.tsx
+#, fuzzy
 msgctxt "load test"
 msgid "Ramp"
-msgstr ""
+msgstr "Upptrappning"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -49041,17 +49107,17 @@ msgstr "Backhastighet (gammalt namn)"
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Reverse speed {reverseValue} elmos/s, from Movement."
-msgstr "Backhastighet {reverseValue} elmos/s, från Rörelse."
+msgstr "Backhastighet {reverseValue} elmo/s, från Rörelse."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Reverse speed {reverseValue} elmos/s, from the game's definition."
-msgstr "Backhastighet {reverseValue} elmos/s, från spelets definition."
+msgstr "Backhastighet {reverseValue} elmo/s, från spelets definition."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Reverse speed {reverseValue} elmos/s, none set, so it never reverses."
-msgstr "Backhastighet {reverseValue} elmos/s, ingen angiven, så den backar aldrig."
+msgstr "Backhastighet {reverseValue} elmo/s, ingen angiven, så den backar aldrig."
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -51136,7 +51202,7 @@ msgstr "Välj Open Annihilation-programmet"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Välj Skriv splats efter nästa kompilering, annars sträcks markdetaljerna ut över den nya storleken."
+msgstr "Välj Skriv markdetaljer efter nästa kompilering, annars sträcks markdetaljerna ut över den nya storleken."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -51929,12 +51995,12 @@ msgstr "Installationsguide"
 #: src/container/names.ts
 #, fuzzy
 msgid "setup pack"
-msgstr "unstallationspaket"
+msgstr "installationspaket"
 
 #: src/hub/api.ts
 #, fuzzy
 msgid "Setup pack"
-msgstr "Unstallationspaket"
+msgstr "Installationspaket"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -51944,12 +52010,12 @@ msgstr "Installationspaketet har importerats"
 #: src/container/names.ts
 #, fuzzy
 msgid "setup packs"
-msgstr "unstallationspaket"
+msgstr "installationspaket"
 
 #: src/hub/api.ts
 #, fuzzy
 msgid "Setup packs"
-msgstr "Unstallationspaket"
+msgstr "Installationspaket"
 
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
@@ -52055,7 +52121,7 @@ msgstr "Dela ett paket"
 #: src/hub/pages/components/ShareMenu.tsx
 #, fuzzy
 msgid "Share a setup pack"
-msgstr "Dela ett unstallationspaket"
+msgstr "Dela ett installationspaket"
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
@@ -53583,7 +53649,7 @@ msgstr "En del innehåll som förinställningen behöver är inte installerat. L
 #: src/content/pages/components/GatherReplaysButton.tsx
 #, fuzzy
 msgid "Some engines record into their own folder, so deleting that engine deletes those replays. This moves them into the demos folder alongside the rest."
-msgstr "Vissa motorer spelar in i sin egen mapp, så om du tar bort den motorn tas också de reprisena bort. Det här flyttar dem till demos-mappen tillsammans med resten."
+msgstr "Vissa motorer spelar in i sin egen mapp, så om du tar bort den motorn tas också de repriserna bort. Det här flyttar dem till demos-mappen tillsammans med resten."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -53903,17 +53969,17 @@ msgstr "Hastighet (gammalt namn)"
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Speed {speedValue} elmos/s, from Movement."
-msgstr "Hastighet {speedValue} elmos/s, från Rörelse."
+msgstr "Hastighet {speedValue} elmo/s, från Rörelse."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Speed {speedValue} elmos/s, from the game's definition."
-msgstr "Hastighet {speedValue} elmos/s, från spelets definition."
+msgstr "Hastighet {speedValue} elmo/s, från spelets definition."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "Speed {speedValue} elmos/s, the preview's own."
-msgstr "Hastighet {speedValue} elmos/s, förhandsvisningens egen."
+msgstr "Hastighet {speedValue} elmo/s, förhandsvisningens egen."
 
 #: src/lego/pages/components/MovementSection.tsx
 #, fuzzy
@@ -54849,7 +54915,7 @@ msgstr "steg"
 #: src/lego/footprint.ts
 #, fuzzy
 msgid "Sticks out of its {forceX}x{forceZ} footprint by {by} elmos on {axis}."
-msgstr "Sticker ut ur sitt fotavtryck på {forceX}x{forceZ} med {by} elmos längs {axis}."
+msgstr "Sticker ut ur sitt fotavtryck på {forceX}x{forceZ} med {by} elmo längs {axis}."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -55824,9 +55890,10 @@ msgid "Temperate"
 msgstr "Tempererad"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Tempererad"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56037,7 +56104,7 @@ msgstr "Adressen svarade, men det är ingen coilbox-hubb. Kontrollera hubbens ad
 #: src/play/followedPacks.ts
 #, fuzzy
 msgid "That address did not return a setup pack."
-msgstr "Adressen returnerade inget unstallationspaket."
+msgstr "Adressen returnerade inget installationspaket."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -56086,16 +56153,19 @@ msgid "That challenge code is for a different game mode."
 msgstr "Utmaningskoden är för ett annat spelläge."
 
 #: src/blueprint/pages/components/ImportBlueprintForm.tsx
+#, fuzzy
 msgid "That code is {phrase}, not a blueprint."
-msgstr ""
+msgstr "Koden är {phrase}, inte en ritning."
 
 #: src/scenario/pages/components/ImportScenarioForm.tsx
+#, fuzzy
 msgid "That code is {phrase}, not a scenario."
-msgstr ""
+msgstr "Koden är {phrase}, inte ett scenario."
 
 #: src/packs/pages/components/ImportPackForm.tsx
+#, fuzzy
 msgid "That code is {phrase}, not a setup pack."
-msgstr ""
+msgstr "Koden är {phrase}, inte ett installationspaket."
 
 #: src/packs/envelope.ts
 #, fuzzy
@@ -56115,7 +56185,7 @@ msgstr "Det ser inte ut som ett installationspaket från coilbox."
 #: src/i18n/uiError.ts
 #, fuzzy
 msgid "That file is too large to be a setup pack."
-msgstr "Filen är för stor för att vara ett unstallationspaket."
+msgstr "Filen är för stor för att vara ett installationspaket."
 
 #: src/blueprint/transfer.ts
 #, fuzzy
@@ -56382,8 +56452,9 @@ msgid "The analysis did not reproduce the match."
 msgstr "Analysen återskapade inte matchen."
 
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "The analysis of the match on {mapName} was not sent"
-msgstr ""
+msgstr "Analysen av matchen på {mapName} skickades inte"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -57822,12 +57893,14 @@ msgid "The hub already has a picture of every unit in your games."
 msgstr "Hubben har redan en bild av varje enhet i dina spel."
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub already has a track of the match on {name}"
-msgstr ""
+msgstr "Hubben har redan ett spår av matchen på {name}"
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The hub already has a track of this match"
-msgstr ""
+msgstr "Hubben har redan ett spår av den här matchen"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -58134,8 +58207,9 @@ msgid "The hub refused these factions, so they have no logo: {names}."
 msgstr "Hubben avvisade dessa fraktioner, så de har ingen logotyp: {names}."
 
 #: src/hub/pages/ItemPage.tsx
+#, fuzzy
 msgid "The hub says this is {listed}, but what it sent is {sent}."
-msgstr ""
+msgstr "Hubben säger att det här är {listed}, men det den skickade är {sent}."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -58213,12 +58287,14 @@ msgid "The hub would not take any just now."
 msgstr "Hubben tog inte emot några just nu."
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "The hub would not take any more pictures for {game} just now."
-msgstr ""
+msgstr "Hubben tog inte emot fler bilder för {game} just nu."
 
 #: src/hub/uploadOutcomes.ts
+#, fuzzy
 msgid "The hub would not take any more pictures just now."
-msgstr ""
+msgstr "Hubben tog inte emot fler bilder just nu."
 
 #: src/hub/manualSend/run.ts
 #, fuzzy
@@ -58259,12 +58335,12 @@ msgstr "Bilden"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "The in-world height (in elmos) that pure black in the heightmap maps to — the map's lowest point. Below 0 is underwater."
-msgstr "Höjden i världen (i elmos) som helt svart i höjdkartan motsvarar — kartans lägsta punkt. Under 0 är under vatten."
+msgstr "Höjden i världen (i elmo) som helt svart i höjdkartan motsvarar — kartans lägsta punkt. Under 0 är under vatten."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "The in-world height (in elmos) that pure white maps to — the map's highest point. The gap between min and max sets how steep the terrain is."
-msgstr "Höjden i världen (i elmos) som helt vitt motsvarar — kartans högsta punkt. Skillnaden mellan min. och max. avgör hur brant terrängen är."
+msgstr "Höjden i världen (i elmo) som helt vitt motsvarar — kartans högsta punkt. Skillnaden mellan min. och max. avgör hur brant terrängen är."
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy
@@ -58477,7 +58553,7 @@ msgstr "Översiktsbilden med låg upplösning som spelare ser i lobbyn och som m
 #: src/lego/balance.ts
 #, fuzzy
 msgid "The lowest foot or wheel is {height} elmos above the ground."
-msgstr "Den lägsta foten eller hjulet är {height} elmos ovanför marken."
+msgstr "Den lägsta foten eller hjulet är {height} elmo ovanför marken."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58531,8 +58607,9 @@ msgid "The map could not be regenerated. {reason}"
 msgstr "Kartan kunde inte genereras på nytt. {reason}"
 
 #: src/runlite/setup/WarpathSetupFields.tsx
+#, fuzzy
 msgid "The map decides how long this warpath is. {skin, select, cities {This length crosses a map of {landLocationCount} cities.} other {This length crosses a map of {landLocationCount} provinces.}}"
-msgstr ""
+msgstr "Kartan avgör hur lång den här Krigsstigen-räden är. {skin, select, cities {Den här längden korsar en karta med {landLocationCount} städer.} other {Den här längden korsar en karta med {landLocationCount} provinser.}}"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -58752,8 +58829,9 @@ msgid "The match is already running"
 msgstr "Matchen pågår redan"
 
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "The match stats of the match on {mapName} were not sent"
-msgstr ""
+msgstr "Statistiken för matchen på {mapName} skickades inte"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -58843,8 +58921,9 @@ msgid "the mirror"
 msgstr "spegeln"
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
+#, fuzzy
 msgid "The mirror has the whole file. Waiting for the hub to list it."
-msgstr ""
+msgstr "Spegeln har hela filen. Väntar på att hubben ska lista den."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -59453,8 +59532,9 @@ msgstr "Reprisen angav ingen period, så motorns standard används."
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #: src/hub/replaySend/runner.ts
+#, fuzzy
 msgid "The replay on {mapName} was not sent"
-msgstr ""
+msgstr "Reprisen på {mapName} skickades inte"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -60102,8 +60182,9 @@ msgid "the track in this replay's place is for another game"
 msgstr "spåret på den här reprisens plats är för ett annat spel"
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The track of the match on {mapName} was not sent"
-msgstr ""
+msgstr "Spåret av matchen på {mapName} skickades inte"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -60116,8 +60197,9 @@ msgid "the track was made by recorder version {recorderVersion} and this is {cur
 msgstr "spåret gjordes av inspelarversion {recorderVersion} och det här är {current}"
 
 #: src/hub/replayExtras/messages.ts
+#, fuzzy
 msgid "The track was not sent"
-msgstr ""
+msgstr "Spåret skickades inte"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -60308,12 +60390,12 @@ msgstr "Enheten kastar ut ett lockbete varje gång en robot kommer mot den."
 #: src/lego/generateChecked.ts
 #, fuzzy
 msgid "The unit's lowest point is {distance} elmos above the ground."
-msgstr "Enhetens lägsta punkt ligger {distance} elmos över marken."
+msgstr "Enhetens lägsta punkt ligger {distance} elmo över marken."
 
 #: src/lego/generateChecked.ts
 #, fuzzy
 msgid "The unit's lowest point is {distance} elmos below the ground."
-msgstr "Enhetens lägsta punkt ligger {distance} elmos under marken."
+msgstr "Enhetens lägsta punkt ligger {distance} elmo under marken."
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
@@ -61053,12 +61135,14 @@ msgstr "Den här sammansatta komponenten skapades av en nyare version av coilbox
 
 #. placeholder {0}: offer.candidates.length
 #: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
 msgid "This conquest does not say which game it was started on, and {0, plural, one {# installed game} other {# installed games}} could be it. Pick the one to play it on. The conquest remembers your answer."
-msgstr ""
+msgstr "Den här erövringen säger inte vilket spel den startades på, och {0, plural, one {# installerat spel} other {# installerade spel}} kan vara det. Välj det du vill spela den på. Erövringen kommer ihåg ditt svar."
 
 #: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
 msgid "This conquest is on <0>{currentName}</0>. <1>{newerName}</1> is now installed. Move the conquest to it?"
-msgstr ""
+msgstr "Den här erövringen körs på <0>{currentName}</0>. <1>{newerName}</1> är nu installerat. Flytta erövringen dit?"
 
 #: src/conquest/run.ts
 #, fuzzy
@@ -61066,8 +61150,9 @@ msgid "This conquest is over, so the battle was not counted."
 msgstr "Den här erövringen är över, så striden räknades inte."
 
 #: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
 msgid "This conquest was started on <0>{pinnedName}</0>, which is not installed. Another version of that game is installed. Continue on <1>{newerName}</1>?"
-msgstr ""
+msgstr "Den här erövringen startades på <0>{pinnedName}</0>, som inte är installerat. En annan version av det spelet är installerad. Fortsätt på <1>{newerName}</1>?"
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -61381,12 +61466,14 @@ msgid "This is {campaignPhrase}. Campaigns import from a file: turn on Mission b
 msgstr "Det här är {campaignPhrase}. Kampanjer importeras från en fil: aktivera Uppdragsbyggare i Inställningar och använd sedan Kampanjbyggaren och dess knapp Importera."
 
 #: src/deeplink/DeepLinkHandler.tsx
+#, fuzzy
 msgid "This is {phrase}, downloaded from {host}. Import it?"
-msgstr ""
+msgstr "Det här är {phrase}, hämtat från {host}. Importera?"
 
 #: src/deeplink/DeepLinkHandler.tsx
+#, fuzzy
 msgid "This is {phrase}, shared with you. Import it?"
-msgstr ""
+msgstr "Det här är {phrase}, delat med dig. Importera?"
 
 #: src/deeplink/pages/ImportSection.tsx
 #, fuzzy
@@ -62735,8 +62822,9 @@ msgstr "den här Krigsstigen-räden"
 
 #. placeholder {0}: offer.candidates.length
 #: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
 msgid "This warpath does not say which game it was started on, and {0, plural, one {# installed game} other {# installed games}} could be it. Pick the one to play it on. The warpath remembers your answer."
-msgstr ""
+msgstr "Den här Krigsstigen-räden säger inte vilket spel den startades på, och {0, plural, one {# installerat spel} other {# installerade spel}} kan vara det. Välj det du vill spela den på. Räden kommer ihåg ditt svar."
 
 #: src/runlite/runlite-run.ts
 #, fuzzy
@@ -62749,8 +62837,9 @@ msgid "This warpath is drawn in columns until the map is back as it was, and it 
 msgstr "Den här Krigsstigen-räden ritas i kolumner tills kartan är tillbaka som den var, och den kan fortfarande spelas."
 
 #: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
 msgid "This warpath is on <0>{currentName}</0>. <1>{newerName}</1> is now installed. Move the warpath to it?"
-msgstr ""
+msgstr "Den här Krigsstigen-räden körs på <0>{currentName}</0>. <1>{newerName}</1> är nu installerat. Flytta räden dit?"
 
 #: src/runlite/pages/components/RunContentNotice.tsx
 #, fuzzy
@@ -62763,8 +62852,9 @@ msgid "This warpath needs the game <0>{name}</0>, which is not installed."
 msgstr "Den här Krigsstigen-räden behöver spelet <0>{name}</0>, som inte är installerat."
 
 #: src/play/pages/components/GameChoiceOffer.tsx
+#, fuzzy
 msgid "This warpath was started on <0>{pinnedName}</0>, which is not installed. Another version of that game is installed. Continue on <1>{newerName}</1>?"
-msgstr ""
+msgstr "Den här Krigsstigen-räden startades på <0>{pinnedName}</0>, som inte är installerat. En annan version av det spelet är installerad. Fortsätt på <1>{newerName}</1>?"
 
 #: src/lego/playerLimit.ts
 #, fuzzy
@@ -63931,7 +64021,7 @@ msgstr "Två sidor"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "two spots are {distance} elmos apart, at {ax}, {az} and {bx}, {bz}"
-msgstr "två platser ligger {distance} elmos från varandra, vid {ax}, {az} och {bx}, {bz}"
+msgstr "två platser ligger {distance} elmo från varandra, vid {ax}, {az} och {bx}, {bz}"
 
 #: src/lego/proposePlan.ts
 #, fuzzy
@@ -66497,12 +66587,12 @@ msgstr "Kil"
 #: src/lego/balance.ts
 #, fuzzy
 msgid "Weight centre is {distance} elmos inside the feet."
-msgstr "Tyngdpunkten ligger {distance} elmos innanför fötterna."
+msgstr "Tyngdpunkten ligger {distance} elmo innanför fötterna."
 
 #: src/lego/balance.ts
 #, fuzzy
 msgid "Weight centre is {distance} elmos outside the feet."
-msgstr "Tyngdpunkten ligger {distance} elmos utanför fötterna."
+msgstr "Tyngdpunkten ligger {distance} elmo utanför fötterna."
 
 #: src/home/zones/Greeting.tsx
 #, fuzzy
@@ -67741,12 +67831,13 @@ msgstr "Utan {names}: {baseX}x{baseZ}."
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "Won"
-msgstr "Vunna"
+msgstr "Vinst"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Vunna"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67761,7 +67852,7 @@ msgstr "Vann alla utmärkelser"
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Won in battles (more for elites and bosses) and collected at salvage caches. Spend it at depots on unit unlocks, perks, and repairs."
-msgstr "Vinns i strider (mer för elitenheter och bossar) och samlas in vid bärgningsförråd. Spendera det vid depåer på enhetsupplåsningar, förmåner och reparationer."
+msgstr "Vinns i strider (mer för elitenheter och bossar) och samlas in vid skrotförråd. Spendera det vid depåer på enhetsupplåsningar, förmåner och reparationer."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -67946,8 +68037,9 @@ msgid "Write features Lua"
 msgstr "Skriv Lua för kartobjekt"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Skriv splats"
+msgstr "Skriv markdetaljer"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
@@ -68484,12 +68576,14 @@ msgid "You do not have {missingGame}"
 msgstr "Du har inte {missingGame}"
 
 #: src/runlite/pages/components/ImportChallengeForm.tsx
+#, fuzzy
 msgid "You do not have every map this challenge names. Those encounters say which map they should have used."
-msgstr ""
+msgstr "Du har inte alla kartor som utmaningen nämner. Mötena som berörs anger vilken karta de skulle ha använt."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
+#, fuzzy
 msgid "You do not have every map this challenge names. Those locations say which map they should have used."
-msgstr ""
+msgstr "Du har inte alla kartor som utmaningen nämner. Platserna som berörs anger vilken karta de skulle ha använt."
 
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -68899,7 +68993,7 @@ msgstr "Dina resultat på den här kartan"
 #: src/content/pages/StatsPage.tsx
 #, fuzzy
 msgid "Your record, built from the replays in your content folders. Fully offline — no server, no account."
-msgstr "Dina resultat, byggda från reprisena i dina innehållsmappar. Helt offline – ingen server, inget konto."
+msgstr "Dina resultat, byggda från repriserna i dina innehållsmappar. Helt offline – ingen server, inget konto."
 
 #: src/direct/HostRoomForm.tsx
 #, fuzzy

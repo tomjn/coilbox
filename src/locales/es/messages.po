@@ -10,7 +10,7 @@ msgstr ""
 #: src/content/mapImage.ts
 #, fuzzy
 msgid " in {window}"
-msgstr " en {window}"
+msgstr " ({window})"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -552,7 +552,7 @@ msgstr "{0, plural, one {{changeCount} de # unidad cambia} other {{changeCount} 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{0, plural, one {{contributing} of {available} has anything on this layer in {when}.} other {{contributing} of {available} have anything on this layer in {when}.}}"
-msgstr "{0, plural, one {{contributing} de {available} tiene algo en esta capa en {when}.} other {{contributing} de {available} tienen algo en esta capa en {when}.}}"
+msgstr "{0, plural, one {{contributing} de {available} tiene algo en esta capa ({when}).} other {{contributing} de {available} tienen algo en esta capa ({when}).}}"
 
 #. placeholder {0}: rest.length
 #: src/home/zones/Greeting.tsx
@@ -1357,7 +1357,7 @@ msgstr "{0, plural, one {# unidad seleccionada} other {# unidades seleccionadas}
 #: src/campaign/pages/components/BriefingFacts.tsx
 #, fuzzy
 msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
-msgstr "{0, plural, one {# unidad no disponible} other {# unidades no disponibles}}"
+msgstr "{0, plural, one {# unidad retenida} other {# unidades retenidas}}"
 
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
@@ -2716,9 +2716,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {Se añadiría # objeto del mapa.} other {Se añadirían # objetos del mapa.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# juego} other {# juegos}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3275,7 +3276,7 @@ msgstr "{errors, plural, one {# intento de {command} falló, así que las conexi
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{events} in {when}, from {fromMatches}."
-msgstr "{events} en {when}, de {fromMatches}."
+msgstr "{events} ({when}), de {fromMatches}."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -3993,9 +3994,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# partida} other {# partidas}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# juego} other {# juegos}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -9476,7 +9478,7 @@ msgstr "+{reward} de chatarra"
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "+{salvage} salvage"
-msgstr "+{salvage} de recuperación"
+msgstr "+{salvage} de chatarra"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -11311,7 +11313,7 @@ msgstr "Unos {ms} ms hasta el relé."
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "About {subject}"
-msgstr "Acerca de {subject}"
+msgstr "Acerca de “{subject}”"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -11756,7 +11758,7 @@ msgstr "Acerca de la ruta de Python"
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the ramp"
-msgstr "Acerca de la rampa"
+msgstr "Acerca de la rampa de carga"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -14058,7 +14060,7 @@ msgstr "Quien pegue esto en Escenarios → Importar recibe esta misión, sus cli
 #: src/workshop/pages/components/ShareProjectForm.tsx
 #, fuzzy
 msgid "Anyone who pastes this into Unit tweaks → Import gets this project, opened against the game it names."
-msgstr "Quien pegue esto en Ajustes de unidades → Importar recibe este proyecto, abierto con el juego que nombra."
+msgstr "Quien pegue esto en Ajustar unidades → Importar recibe este proyecto, abierto con el juego que nombra."
 
 #: src/content/pages/components/states.tsx
 #, fuzzy
@@ -17656,7 +17658,7 @@ msgstr "Cambiar explosión"
 #: src/lego/pages/components/StatsSection.tsx
 #, fuzzy
 msgid "Change in Unit tweaks"
-msgstr "Cambiar en Ajustes de unidades"
+msgstr "Cambiar en Ajustar unidades"
 
 #: src/workshop/pages/components/UnitFieldRow.tsx
 #, fuzzy
@@ -19970,7 +19972,7 @@ msgstr "Contraer la barra lateral la oculta por completo en lugar de mostrar una
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Collect salvage"
-msgstr "Recoger recuperación"
+msgstr "Recoger chatarra"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -25047,7 +25049,7 @@ msgstr "Editar directamente"
 #: src/content/pages/GameUnitPage.tsx
 #, fuzzy
 msgid "Edit in Unit tweaks"
-msgstr "Editar en Ajustes de unidades"
+msgstr "Editar en Ajustar unidades"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -25791,7 +25793,7 @@ msgstr "Errores"
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
-msgstr "Estimado a partir de la rampa y la duración; las métricas en directo aparecen cuando la ejecución está en marcha."
+msgstr "Estimado a partir de la rampa de carga y la duración; las métricas en directo aparecen cuando la ejecución está en marcha."
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -28337,7 +28339,7 @@ msgstr "Frontera completa (predeterminado)"
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Full motion"
-msgstr "Movimiento completo"
+msgstr "Con movimiento"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
@@ -32146,7 +32148,7 @@ msgstr "solo aparece desde {atLeast} y solo hasta {atMost}, que no es ninguna di
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "It is saved to Unit tweaks and opened, which needs Unit tools turned on in Settings."
-msgstr "Se guarda en Ajustes de unidades y se abre, lo que requiere activar las herramientas de unidades en Ajustes."
+msgstr "Se guarda en Ajustar unidades y se abre, lo que requiere activar las herramientas de unidades en Ajustes."
 
 #: src/lego/pages/components/CollisionPanel.tsx
 #, fuzzy
@@ -34761,12 +34763,13 @@ msgstr "perdidas"
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
 msgid "Lost"
-msgstr "Perdidas"
+msgstr "Derrota"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Perdidas"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -40399,7 +40402,7 @@ msgstr "Ninguna de las repeticiones de este conjunto está en tu biblioteca."
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "None of these matches has anything on this layer in {when}."
-msgstr "Ninguna de estas partidas tiene nada en esta capa en {when}."
+msgstr "Ninguna de estas partidas tiene nada en esta capa ({when})."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -41974,7 +41977,7 @@ msgstr "En un paso, construyendo el siguiente"
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "on average {amount} a minute in {when} within {reach} of one spot, {over}"
-msgstr "de media {amount} por minuto en {when} a menos de {reach} de un punto, {over}"
+msgstr "de media {amount} por minuto ({when}) a menos de {reach} de un punto, {over}"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -42693,7 +42696,7 @@ msgstr "Abre o suelta un .bos para compilarlo, o un .cob para leerlo."
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "Open Player stats"
-msgstr "Abrir estadísticas de jugador"
+msgstr "Abrir Estadísticas"
 
 #: src/direct/ReachablePorts.tsx
 #, fuzzy
@@ -44798,9 +44801,10 @@ msgid "Played"
 msgstr "Jugadas"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Jugada"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -44904,7 +44908,7 @@ msgstr "Jugador o bando"
 #: src/multiplayer/index.tsx
 #, fuzzy
 msgid "Player stats"
-msgstr "Estadísticas de jugador"
+msgstr "Estadísticas"
 
 #: src/multiplayer/battle/RoomWidgetsWarning.tsx
 #, fuzzy
@@ -50930,7 +50934,7 @@ msgstr "Ver el enfrentamiento por mapa, facción y duración de la partida"
 #: src/career/pages/CareerPage.tsx
 #, fuzzy
 msgid "See them all on Player stats"
-msgstr "Verlos todos en Estadísticas de jugador"
+msgstr "Verlos todos en Estadísticas"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #: src/conquest/setup/ConquestSetupFields.tsx
@@ -51177,7 +51181,7 @@ msgstr "Selecciona el programa Open Annihilation"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Selecciona Escribir splats después de la próxima compilación, o el detalle del suelo se estirará sobre el tamaño nuevo."
+msgstr "Selecciona Escribir detalle del suelo después de la próxima compilación, o el detalle del suelo se estirará sobre el tamaño nuevo."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -51770,7 +51774,7 @@ msgstr "Cambiar el tema del canal"
 #: src/lego/pages/components/BuilderReport.tsx
 #, fuzzy
 msgid "Set it in Unit tweaks"
-msgstr "Ajústalo en Ajustes de unidades"
+msgstr "Ajústalo en Ajustar unidades"
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #, fuzzy
@@ -54329,7 +54333,7 @@ msgstr "Empezar un proyecto a partir de esto"
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Start a project under Unit tweaks to edit a game's units."
-msgstr "Empieza un proyecto en Ajustes de unidades para editar las unidades de un juego."
+msgstr "Empieza un proyecto en Ajustar unidades para editar las unidades de un juego."
 
 #: src/home/groupDescription.ts
 msgid "Start a skirmish, run a campaign, or pick up an operation."
@@ -55857,9 +55861,10 @@ msgid "Temperate"
 msgstr "Templado"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Templado"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56278,7 +56283,7 @@ msgstr "Esa plantilla ya no está aquí. Puede que se haya eliminado."
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "That project is not on this machine. Pick one under Unit tweaks."
-msgstr "Ese proyecto no está en este equipo. Elige uno en Ajustes de unidades."
+msgstr "Ese proyecto no está en este equipo. Elige uno en Ajustar unidades."
 
 #: src/direct/lan.ts
 #, fuzzy
@@ -62824,7 +62829,7 @@ msgstr "Esta senda de guerra se empezó en <0>{pinnedName}</0>, que no está ins
 #: src/lego/playerLimit.ts
 #, fuzzy
 msgid "This warpath's units belong to {side}, so you can build little or nothing on another faction."
-msgstr "Las unidades de este warpath pertenecen a {side}, así que puedes construir poco o nada de otra facción."
+msgstr "Las unidades de esta senda de guerra pertenecen a {side}, así que puedes construir poco o nada de otra facción."
 
 #: src/deeplink/readImport.ts
 #, fuzzy
@@ -64589,7 +64594,7 @@ msgstr "Proyectos de ajustes de unidades"
 #: src/workshop/pages/UnitPage.tsx
 #, fuzzy
 msgid "Unit tweaks"
-msgstr "Ajustes de unidades"
+msgstr "Ajustar unidades"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -67112,7 +67117,7 @@ msgstr "Dónde brilla el suelo como el metal. El blanco es lo que más brilla y 
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "where the most matches were at their own busiest in {when}, {over}. Each match is scaled to its busiest spot, so this is not a count"
-msgstr "donde más partidas estaban en su momento de más actividad en {when}, {over}. Cada partida se escala a su punto de más actividad, así que esto no es un recuento"
+msgstr "donde más partidas estaban en su momento de más actividad ({when}), {over}. Cada partida se escala a su punto de más actividad, así que esto no es un recuento"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -67774,7 +67779,7 @@ msgstr "Retirar la invitación a {name}"
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
 #, fuzzy
 msgid "Withheld units"
-msgstr "Unidades no disponibles"
+msgstr "Unidades retenidas"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
@@ -67796,12 +67801,13 @@ msgstr "Sin {names}: {baseX}x{baseZ}."
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "Won"
-msgstr "Ganadas"
+msgstr "Victoria"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Ganadas"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67816,7 +67822,7 @@ msgstr "Ganó todas las distinciones"
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Won in battles (more for elites and bosses) and collected at salvage caches. Spend it at depots on unit unlocks, perks, and repairs."
-msgstr "Se gana en combates (más con élites y jefes) y se recoge en alijos de recuperación. Gástala en depósitos en desbloqueos de unidades, ventajas y reparaciones."
+msgstr "Se gana en combates (más con élites y jefes) y se recoge en alijos de chatarra. Gástala en depósitos en desbloqueos de unidades, ventajas y reparaciones."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -68001,8 +68007,9 @@ msgid "Write features Lua"
 msgstr "Escribir el Lua de los objetos"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Escribir splats"
+msgstr "Escribir detalle del suelo"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx

@@ -10,7 +10,7 @@ msgstr ""
 #: src/content/mapImage.ts
 #, fuzzy
 msgid " in {window}"
-msgstr " in {window}"
+msgstr " ({window})"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -552,7 +552,7 @@ msgstr "{0, plural, one {{changeCount} di # unità cambia} other {{changeCount} 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{0, plural, one {{contributing} of {available} has anything on this layer in {when}.} other {{contributing} of {available} have anything on this layer in {when}.}}"
-msgstr "{0, plural, one {{contributing} di {available} ha qualcosa su questo livello in {when}.} other {{contributing} di {available} hanno qualcosa su questo livello in {when}.}}"
+msgstr "{0, plural, one {{contributing} di {available} ha qualcosa su questo livello ({when}).} other {{contributing} di {available} hanno qualcosa su questo livello ({when}).}}"
 
 #. placeholder {0}: rest.length
 #: src/home/zones/Greeting.tsx
@@ -2717,9 +2717,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {Verrebbe aggiunto # oggetto.} other {Verrebbero aggiunti # oggetti.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# gioco} other {# giochi}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3276,7 +3277,7 @@ msgstr "{errors, plural, one {# tentativo di {command} non è riuscito, quindi l
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{events} in {when}, from {fromMatches}."
-msgstr "{events} in {when}, da {fromMatches}."
+msgstr "{events} ({when}), da {fromMatches}."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -3994,9 +3995,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# partita} other {# partite}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# gioco} other {# giochi}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -9477,7 +9479,7 @@ msgstr "+{reward} rottami"
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "+{salvage} salvage"
-msgstr "+{salvage} recuperi"
+msgstr "+{salvage} rottami"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -11312,7 +11314,7 @@ msgstr "Circa {ms} ms fino all’inoltro."
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
 msgid "About {subject}"
-msgstr "Informazioni su {subject}"
+msgstr "Informazioni su «{subject}»"
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -11757,7 +11759,7 @@ msgstr "Informazioni sul percorso di Python"
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the ramp"
-msgstr "Informazioni sulla rampa"
+msgstr "Informazioni sulla rampa di carico"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -17008,7 +17010,7 @@ msgstr "Chiama per nome una funzione che il gioco ha già."
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Camera"
-msgstr "Camera"
+msgstr "Telecamera"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
 #, fuzzy
@@ -17028,7 +17030,7 @@ msgstr "Modalità della telecamera, scorrimento ai bordi e mouse."
 #: src/lego/pages/components/ShortcutSheet.tsx
 #, fuzzy
 msgid "Camera navigation"
-msgstr "Navigazione della camera"
+msgstr "Navigazione della telecamera"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -19974,7 +19976,7 @@ msgstr "Comprimere la barra laterale la nasconde del tutto invece di mostrare un
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Collect salvage"
-msgstr "Raccogli recuperi"
+msgstr "Raccogli rottami"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -25797,7 +25799,7 @@ msgstr "Errori"
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
-msgstr "Stima da ramp + durata. Le metriche dal vivo compaiono quando l’esecuzione è in corso."
+msgstr "Stima da rampa di carico e durata. Le metriche dal vivo compaiono quando l’esecuzione è in corso."
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -28344,7 +28346,7 @@ msgstr "Frontiera completa (predefinito)"
 #: src/general/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Full motion"
-msgstr "Animazioni complete"
+msgstr "Con animazioni"
 
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
@@ -34775,9 +34777,10 @@ msgid "Lost"
 msgstr "Sconfitta"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Perse"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -40411,7 +40414,7 @@ msgstr "Nessuno dei replay di questo set è nella tua libreria."
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "None of these matches has anything on this layer in {when}."
-msgstr "Nessuna di queste partite ha qualcosa su questo livello in {when}."
+msgstr "Nessuna di queste partite ha qualcosa su questo livello ({when})."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -41988,7 +41991,7 @@ msgstr "Su un gradino, costruzione del successivo"
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "on average {amount} a minute in {when} within {reach} of one spot, {over}"
-msgstr "in media {amount} al minuto in {when} entro {reach} da un punto, {over}"
+msgstr "in media {amount} al minuto ({when}) entro {reach} da un punto, {over}"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -44814,9 +44817,10 @@ msgid "Played"
 msgstr "Giocate"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Giocata"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -51199,7 +51203,7 @@ msgstr "Seleziona il programma Open Annihilation"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Seleziona Scrivi gli splat dopo la prossima compilazione, o il dettaglio del terreno viene allungato sulle nuove dimensioni."
+msgstr "Seleziona Scrivi il dettaglio del terreno dopo la prossima compilazione, o il dettaglio del terreno viene allungato sulle nuove dimensioni."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -55887,9 +55891,10 @@ msgid "Temperate"
 msgstr "Temperato"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Temperato"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -67143,7 +67148,7 @@ msgstr "Dove il terreno brilla come metallo. Il bianco brilla di più, e il nero
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "where the most matches were at their own busiest in {when}, {over}. Each match is scaled to its busiest spot, so this is not a count"
-msgstr "dove la maggior parte delle partite era al proprio picco di attività in {when}, {over}. Ogni partita è scalata sul suo punto più attivo, quindi non è un conteggio"
+msgstr "dove la maggior parte delle partite era al proprio picco di attività ({when}), {over}. Ogni partita è scalata sul suo punto più attivo, quindi non è un conteggio"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -67827,12 +67832,13 @@ msgstr "Senza {names}: {baseX}x{baseZ}."
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "Won"
-msgstr "Vinte"
+msgstr "Vittoria"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Vinte"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67847,7 +67853,7 @@ msgstr "Ha vinto tutti i riconoscimenti"
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Won in battles (more for elites and bosses) and collected at salvage caches. Spend it at depots on unit unlocks, perks, and repairs."
-msgstr "Si vince nelle battaglie (di più con élite e boss) e si raccoglie nei depositi di recuperi. Si spende nei depositi per sblocchi di unità, vantaggi e riparazioni."
+msgstr "Si vince nelle battaglie (di più con élite e boss) e si raccoglie nei depositi di rottami. Si spende nei depositi per sblocchi di unità, vantaggi e riparazioni."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -68032,8 +68038,9 @@ msgid "Write features Lua"
 msgstr "Scrivi il Lua degli oggetti"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Scrivi gli splat"
+msgstr "Scrivi il dettaglio del terreno"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx

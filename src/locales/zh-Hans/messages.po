@@ -552,7 +552,7 @@ msgstr "{0, plural, other {# 个单位中有 {changeCount} 个会更改}}"
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{0, plural, one {{contributing} of {available} has anything on this layer in {when}.} other {{contributing} of {available} have anything on this layer in {when}.}}"
-msgstr "{0, plural, other {{available} 个中有 {contributing} 个在 {when} 期间于此图层上有内容。}}"
+msgstr "{0, plural, other {{available} 个中有 {contributing} 个{when}内于此图层上有内容。}}"
 
 #. placeholder {0}: rest.length
 #: src/home/zones/Greeting.tsx
@@ -2332,7 +2332,7 @@ msgstr "{boxes, plural, other {# 个区域}}"
 #: src/content/replayStartAreas.ts
 #, fuzzy
 msgid "{boxTeam} start box"
-msgstr "{boxTeam} 出生区"
+msgstr "{boxTeam} 出生区域"
 
 #: src/lego/buildList.ts
 #, fuzzy
@@ -2716,9 +2716,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, other {将添加 # 个地图物体。}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, other {# 款游戏}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3993,9 +3994,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, other {# 场对局}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, other {# 款游戏}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -10185,7 +10187,7 @@ msgstr "与此页面的地图大小不同，因此已排除"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
-msgstr "圆点是玩家在游戏开始前设定的出生位置。引擎可能会把出生点移入其出生区，因此指挥官出现的位置可能稍有偏差。"
+msgstr "圆点是玩家在游戏开始前设定的出生位置。引擎可能会把出生点移入其出生区域，因此指挥官出现的位置可能稍有偏差。"
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -10530,7 +10532,7 @@ msgstr "地图需要同时有起点和终点，或者两者都没有。"
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "A map with this name is already installed. The engine caches archives by name, so a changed map under an unchanged name can confuse it. Package it under a new name with a version suffix, such as {0}_v2, to keep both."
-msgstr "已安装同名地图。引擎按名称缓存压缩包，因此同名但内容已变的地图可能让引擎混淆。请用带版本后缀的新名称打包，例如 {0}_v2，以便两者并存。"
+msgstr "已安装同名地图。引擎按名称缓存归档，因此同名但内容已变的地图可能让引擎混淆。请用带版本后缀的新名称打包，例如 {0}_v2，以便两者并存。"
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -14256,7 +14258,7 @@ msgstr "归档（{archiveCount}）"
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Archives and Rapid"
-msgstr "压缩包与 Rapid"
+msgstr "归档与 Rapid"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -30023,7 +30025,7 @@ msgstr "高亮词"
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
 msgid "Highlights"
-msgstr "精彩时刻"
+msgstr "主要事件"
 
 #: src/mapconv/ownTiles/names.ts
 #, fuzzy
@@ -34764,9 +34766,10 @@ msgid "Lost"
 msgstr "失败"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "损失"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -39608,7 +39611,7 @@ msgstr "未找到 {repo} 的发行版归档。"
 #: src/downloads/hubFileDownload.ts
 #, fuzzy
 msgid "no release archives"
-msgstr "没有发布压缩包"
+msgstr "没有发布归档"
 
 #: src/downloads/hubFileDownload.ts
 #, fuzzy
@@ -44798,9 +44801,10 @@ msgid "Played"
 msgstr "游玩"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "游玩时间"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -51177,7 +51181,7 @@ msgstr "选择 Open Annihilation 程序"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "下次编译后请选择“写入贴图层”，否则地面细节会被拉伸到新的大小。"
+msgstr "下次编译后请选择“写入地面细节”，否则地面细节会被拉伸到新的大小。"
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -54332,8 +54336,9 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "请在“单位调整”下新建项目以编辑游戏的单位。"
 
 #: src/home/groupDescription.ts
+#, fuzzy
 msgid "Start a skirmish, run a campaign, or pick up an operation."
-msgstr "开始遭遇战、进行战役，或继续一项操作。"
+msgstr "开始遭遇战、进行战役，或继续一项作战行动。"
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -54371,7 +54376,7 @@ msgstr "出生区域"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Start boxes and dots are drawn under the units, so they never hide one."
-msgstr "出生区和圆点绘制在单位下方，因此不会遮住任何单位。"
+msgstr "出生区域和圆点绘制在单位下方，因此不会遮住任何单位。"
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
@@ -55857,9 +55862,10 @@ msgid "Temperate"
 msgstr "温带"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "温带"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56445,7 +56451,7 @@ msgstr "无法运行动画：{failure}"
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "The archive explorer and Rapid repositories"
-msgstr "压缩包浏览器和 Rapid 仓库"
+msgstr "归档浏览器和 Rapid 仓库"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy
@@ -57017,7 +57023,7 @@ msgstr "只有当地图加载其 gadget 处理程序时，引擎才会运行地�
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "The engine sees it on its next archive scan. Press Rescan on the <0>Maps page</0>."
-msgstr "引擎会在下次扫描压缩包时发现它。请在<0>地图页面</0>点击“重新扫描”。"
+msgstr "引擎会在下次扫描归档时发现它。请在<0>地图页面</0>点击“重新扫描”。"
 
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #, fuzzy
@@ -57871,12 +57877,12 @@ msgstr "中心已有此对局的录制轨道"
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has an archive with the same name and version."
-msgstr "中心上已有同名同版本的压缩包。"
+msgstr "中心上已有同名同版本的归档。"
 
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has this archive."
-msgstr "中心上已有此压缩包。"
+msgstr "中心上已有此归档。"
 
 #: src/hub/assets/pictures.ts
 #, fuzzy
@@ -62824,7 +62830,7 @@ msgstr "此征途是在 <0>{pinnedName}</0> 上开始的，该版本未安装。
 #: src/lego/playerLimit.ts
 #, fuzzy
 msgid "This warpath's units belong to {side}, so you can build little or nothing on another faction."
-msgstr "此战争之路的单位属于 {side}，因此在其他阵营上几乎无法建造任何东西。"
+msgstr "此征途的单位属于 {side}，因此在其他阵营上几乎无法建造任何东西。"
 
 #: src/deeplink/readImport.ts
 #, fuzzy
@@ -67796,12 +67802,13 @@ msgstr "不含 {names}：{baseX}x{baseZ}。"
 #: src/multiplayer/DebriefingDrawer.tsx
 #, fuzzy
 msgid "Won"
-msgstr "获胜"
+msgstr "胜利"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "获胜"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -68001,8 +68008,9 @@ msgid "Write features Lua"
 msgstr "写入地图物体 Lua"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "写入贴图层"
+msgstr "写入地面细节"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx

@@ -2333,7 +2333,7 @@ msgstr "{boxes, plural, one {# område} other {# områder}}"
 #: src/content/replayStartAreas.ts
 #, fuzzy
 msgid "{boxTeam} start box"
-msgstr "Startboks for {boxTeam}"
+msgstr "Startområde for {boxTeam}"
 
 #: src/lego/buildList.ts
 #, fuzzy
@@ -2523,7 +2523,7 @@ msgstr "{clicks} museklikk"
 #: src/scenario/transfer.ts
 #, fuzzy
 msgid "{clips, plural, one {Its # dialogue clip travels inside the export, which is most of that.} other {Its # dialogue clips travel inside the export, which is most of that.}}"
-msgstr "{clips, plural, one {Det # replikkklippet følger med i eksporten, og det er det meste av dette.} other {De # replikkklippene følger med i eksporten, og det er det meste av dette.}}"
+msgstr "{clips, plural, one {Det # replikklippet følger med i eksporten, og det er det meste av dette.} other {De # replikklippene følger med i eksporten, og det er det meste av dette.}}"
 
 #: src/blueprint/useWidgetFiles.ts
 #, fuzzy
@@ -2709,7 +2709,7 @@ msgstr "{count, plural, one {# diagnosemelding} other {# diagnosemeldinger}}"
 #: src/scenario/pages/components/ShareScenarioForm.tsx
 #, fuzzy
 msgid "{count, plural, one {# dialogue clip could not be read, so it is not in this share:} other {# dialogue clips could not be read, so they are not in this share:}}"
-msgstr "{count, plural, one {# replikkklipp kunne ikke leses, så det er ikke med i denne delingen:} other {# replikkklipp kunne ikke leses, så de er ikke med i denne delingen:}}"
+msgstr "{count, plural, one {# replikklipp kunne ikke leses, så det er ikke med i denne delingen:} other {# replikklipp kunne ikke leses, så de er ikke med i denne delingen:}}"
 
 #: src/mapconv/pages/components/ImageScatterFields.tsx
 #, fuzzy
@@ -2717,9 +2717,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {# kartobjekt ville bli lagt til.} other {# kartobjekter ville bli lagt til.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# spill} other {# spill}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3414,7 +3415,7 @@ msgstr "{figure}: reprisen registrerte {recorded}, avspillingen ga {observed}."
 #: src/hub/upload/UploadToHubButton.tsx
 #, fuzzy
 msgid "{file} ({size}) will be public. Anyone can download it from the hub's mirrors."
-msgstr "{file} ({size}) blir offentlig. Hvem som helst kan laste den ned fra hubbens speil."
+msgstr "{file} ({size}) blir offentlig. Hvem som helst kan laste den ned fra hubens speil."
 
 #: src/downloads/failureReason.ts
 #, fuzzy
@@ -3464,12 +3465,12 @@ msgstr "{fileName} er ikke et .sdz- eller .sd7-arkiv."
 #: src/downloads/hubMismatch.ts
 #, fuzzy
 msgid "{filename} is not what the hub says it is. Coilbox could not tell the hub. The file stays installed."
-msgstr "{filename} er ikke det hubben sier den er. Coilbox kunne ikke gi hubben beskjed. Filen forblir installert."
+msgstr "{filename} er ikke det huben sier den er. Coilbox kunne ikke gi huben beskjed. Filen forblir installert."
 
 #: src/downloads/hubMismatch.ts
 #, fuzzy
 msgid "{filename} is not what the hub says it is. The hub has been told. The file stays installed."
-msgstr "{filename} er ikke det hubben sier den er. Hubben har fått beskjed. Filen forblir installert."
+msgstr "{filename} er ikke det huben sier den er. Huben har fått beskjed. Filen forblir installert."
 
 #: src/hub/replaySend/runner.ts
 #, fuzzy
@@ -3994,9 +3995,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# kamp} other {# kamper}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# spill} other {# spill}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -4509,12 +4511,12 @@ msgstr "{label} for {unitName}, nå {text}. {before}"
 #: src/hub/upload/UploadToHubButton.tsx
 #, fuzzy
 msgid "{label} is installed as an unpacked folder. The hub takes one .sd7 or .sdz file, so it cannot be uploaded."
-msgstr "{label} er installert som en utpakket mappe. Hubben tar én .sd7- eller .sdz-fil, så den kan ikke lastes opp."
+msgstr "{label} er installert som en utpakket mappe. Huben tar én .sd7- eller .sdz-fil, så den kan ikke lastes opp."
 
 #: src/hub/upload/UploadToHubButton.tsx
 #, fuzzy
 msgid "{label} is installed through rapid. The hub takes one .sd7 or .sdz file, so it cannot be uploaded."
-msgstr "{label} er installert via rapid. Hubben tar én .sd7- eller .sdz-fil, så den kan ikke lastes opp."
+msgstr "{label} er installert via rapid. Huben tar én .sd7- eller .sdz-fil, så den kan ikke lastes opp."
 
 #: src/lego/timelineModel.ts
 #, fuzzy
@@ -9477,7 +9479,7 @@ msgstr "+{reward} skrap"
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "+{salvage} salvage"
-msgstr "+{salvage} berging"
+msgstr "+{salvage} skrap"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -10186,7 +10188,7 @@ msgstr "en annen størrelse enn kartet på denne siden, så den er utelatt"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
-msgstr "En prikk er der en spillers start ble satt før spillet. Motoren kan flytte en start inn i startboksen, så kommandøren kan ha dukket opp et stykke unna."
+msgstr "En prikk er der en spillers start ble satt før spillet. Motoren kan flytte en start inn i startområdet, så kommandøren kan ha dukket opp et stykke unna."
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -10576,7 +10578,7 @@ msgstr "En melding som nevner deg eller et uthevingsord, får en ramme i chatten
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "A mirror already has a file with this name that the hub has not listed, so the hub cannot list this one."
-msgstr "Et speil har allerede en fil med dette navnet som hubben ikke har listet, så hubben kan ikke liste denne."
+msgstr "Et speil har allerede en fil med dette navnet som huben ikke har listet, så huben kan ikke liste denne."
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -11757,7 +11759,7 @@ msgstr "Om Python-banen"
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the ramp"
-msgstr "Om rampen"
+msgstr "Om opptrappingen"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -14054,7 +14056,7 @@ msgstr "Alle som limer inn dette i Importer oppsettspakke, får spillene og kart
 #: src/scenario/pages/components/ShareScenarioForm.tsx
 #, fuzzy
 msgid "Anyone who pastes this into Scenarios → Import gets this mission, its dialogue clips and an offer to download the game and map it is played on."
-msgstr "Alle som limer inn dette i Scenarioer → Importer, får dette oppdraget, replikkklippene og et tilbud om å laste ned spillet og kartet det spilles på."
+msgstr "Alle som limer inn dette i Scenarioer → Importer, får dette oppdraget, replikklippene og et tilbud om å laste ned spillet og kartet det spilles på."
 
 #: src/workshop/pages/components/ShareProjectForm.tsx
 #, fuzzy
@@ -19224,7 +19226,7 @@ msgstr "Coilbox kan lese kartene på denne datamaskinen og fortelle huben hva so
 #: src/hub/pages/components/MapPicturesControl.tsx
 #, fuzzy
 msgid "Coilbox can read the minimap, terrain, metal and ground types out of every map on this computer and send them to the hub, so a map somebody is looking at there has a picture and terrain rather than a drawing of its name. It asks the hub what it already has first, so a map somebody else has covered costs one question."
-msgstr "Coilbox kan lese ut minikartet, terrenget, metallet og grunntypene fra hvert kart på denne datamaskinen og sende dem til hubben, slik at et kart noen ser på der har et bilde og terreng i stedet for en tegning av navnet. Den spør hubben først hva den allerede har, så et kart som noen andre har dekket koster ett spørsmål."
+msgstr "Coilbox kan lese ut minikartet, terrenget, metallet og grunntypene fra hvert kart på denne datamaskinen og sende dem til huben, slik at et kart noen ser på der har et bilde og terreng i stedet for en tegning av navnet. Den spør huben først hva den allerede har, så et kart som noen andre har dekket koster ett spørsmål."
 
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
@@ -19349,7 +19351,7 @@ msgstr "Coilbox fant ikke filen for dette kartet."
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "Coilbox could not keep a connection to the hub or its mirror. Check your connection and upload it again to carry on."
-msgstr "Coilbox klarte ikke å holde en tilkobling til hubben eller speilet. Sjekk tilkoblingen og last opp på nytt for å fortsette."
+msgstr "Coilbox klarte ikke å holde en tilkobling til huben eller speilet. Sjekk tilkoblingen og last opp på nytt for å fortsette."
 
 #: src/multiplayer/battles/joinBattle.ts
 #, fuzzy
@@ -19752,7 +19754,7 @@ msgstr "Coilbox bygger kompatibilitetskopien av {baseName} (compat {version}) so
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "Coilbox is making pictures of {subject}'s units for the hub."
-msgstr "Coilbox lager bilder av enhetene til {subject} for hubben."
+msgstr "Coilbox lager bilder av enhetene til {subject} for huben."
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
@@ -19767,17 +19769,17 @@ msgstr "Coilbox er utdatert"
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "Coilbox is reading {subject} to send to the hub."
-msgstr "Coilbox leser {subject} for å sende til hubben."
+msgstr "Coilbox leser {subject} for å sende til huben."
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "Coilbox is sending {subject} to the hub."
-msgstr "Coilbox sender {subject} til hubben."
+msgstr "Coilbox sender {subject} til huben."
 
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "Coilbox is sending {subject}'s pictures to the hub."
-msgstr "Coilbox sender bildene til {subject} til hubben."
+msgstr "Coilbox sender bildene til {subject} til huben."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -19974,7 +19976,7 @@ msgstr "Når sidepanelet foldes sammen, skjules det helt i stedet for å vise en
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Collect salvage"
-msgstr "Samle berging"
+msgstr "Samle skrap"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -23086,12 +23088,12 @@ msgstr "Slette {username}?"
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 #, fuzzy
 msgid "Delete <0>{name}</0> and its dialogue clips? This can't be undone."
-msgstr "Slette <0>{name}</0> og replikkklippene? Dette kan ikke angres."
+msgstr "Slette <0>{name}</0> og replikklippene? Dette kan ikke angres."
 
 #: src/scenario/pages/components/ScenarioRowMenu.tsx
 #, fuzzy
 msgid "Delete <0>{name}</0>? A campaign mission uses it, so its dialogue clips stay behind for that mission. This can't be undone."
-msgstr "Slette <0>{name}</0>? Et kampanjeoppdrag bruker det, så replikkklippene blir igjen for det oppdraget. Dette kan ikke angres."
+msgstr "Slette <0>{name}</0>? Et kampanjeoppdrag bruker det, så replikklippene blir igjen for det oppdraget. Dette kan ikke angres."
 
 #: src/campaign/pages/components/CampaignRowMenu.tsx
 #, fuzzy
@@ -25797,7 +25799,7 @@ msgstr "Feil"
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Estimated from ramp + duration; live metrics appear once the run is under way."
-msgstr "Anslått ut fra opptrapping + varighet. Live-måleverdier vises når kjøringen er i gang."
+msgstr "Anslått ut fra opptrapping og varighet. Live-måleverdier vises når kjøringen er i gang."
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -27082,7 +27084,7 @@ msgstr "Finn det under Nedlastinger"
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
 msgid "Find maps the hub is missing"
-msgstr "Finn kart som hubben mangler"
+msgstr "Finn kart som huben mangler"
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -28796,7 +28798,7 @@ msgstr "Samle repriser"
 #: src/scenario/pages/components/ShareScenarioForm.tsx
 #, fuzzy
 msgid "Gathering the scenario and its dialogue clips…"
-msgstr "Samler scenarioet og replikkklippene…"
+msgstr "Samler scenarioet og replikklippene…"
 
 #: src/general/index.ts
 #: src/general/pages/LicencesPage.tsx
@@ -30021,12 +30023,12 @@ msgstr "Uthev i diagrammet"
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
 msgid "Highlight word"
-msgstr "Uthev ord"
+msgstr "Uthevingsord"
 
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
 msgid "Highlight words"
-msgstr "Uthev ord"
+msgstr "Uthevingsord"
 
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
@@ -34666,7 +34668,7 @@ msgstr "Ser etter den…"
 #: src/scenario/pages/components/ReclaimClipsForm.tsx
 #, fuzzy
 msgid "Looking for leftover dialogue clips..."
-msgstr "Ser etter etterlatte replikkklipp..."
+msgstr "Ser etter etterlatte replikklipp..."
 
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
@@ -34775,9 +34777,10 @@ msgid "Lost"
 msgstr "Tapt"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Tapt"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -41020,7 +41023,7 @@ msgstr "ikke prøvd"
 #: src/downloads/hubMismatch.ts
 #, fuzzy
 msgid "Not what the hub says it is"
-msgstr "Ikke det hubben sier den er"
+msgstr "Ikke det huben sier den er"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -42030,7 +42033,7 @@ msgstr "På radar, utenfor synsvidde"
 #: src/mapconv/pages/components/PublishButton.tsx
 #, fuzzy
 msgid "On the hub"
-msgstr "På hubben"
+msgstr "På huben"
 
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -42351,7 +42354,7 @@ msgstr "Bare de første {scanned} elementene på huben ble lest, så det kan væ
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "Only the game's owner can upload it. You can ask to own it on the game's page on the hub."
-msgstr "Bare eieren av spillet kan laste det opp. Du kan be om å få eie det på spillets side på hubben."
+msgstr "Bare eieren av spillet kan laste det opp. Du kan be om å få eie det på spillets side på huben."
 
 #: src/multiplayer/battles/OaPorts.tsx
 #, fuzzy
@@ -42791,7 +42794,7 @@ msgstr "Åpne spillet «{id}»."
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "Open the game on the hub"
-msgstr "Åpne spillet på hubben"
+msgstr "Åpne spillet på huben"
 
 #: src/onboarding/pages/HubPage.tsx
 #, fuzzy
@@ -43248,7 +43251,7 @@ msgstr "Andre deler blir der de er."
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "Other players can now download it from the hub's mirrors."
-msgstr "Andre spillere kan nå laste det ned fra hubbens speil."
+msgstr "Andre spillere kan nå laste det ned fra hubens speil."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -44814,9 +44817,10 @@ msgid "Played"
 msgstr "Spilt"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Spilt"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -51199,7 +51203,7 @@ msgstr "Velg Open Annihilation-programmet"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Velg «Skriv splats» etter neste kompilering, ellers strekkes bakkedetaljene over den nye størrelsen."
+msgstr "Velg «Skriv bakkedetaljer» etter neste kompilering, ellers strekkes bakkedetaljene over den nye størrelsen."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -51407,7 +51411,7 @@ msgstr "Sende til alle spillere?"
 #: src/widgets/pages/ShowWidgetOnHub.tsx
 #, fuzzy
 msgid "Send to hub"
-msgstr "Send til hubben"
+msgstr "Send til huben"
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 #, fuzzy
@@ -51490,7 +51494,7 @@ msgstr "Sender detaljene om kartet til huben…"
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "Sending to hub"
-msgstr "Sender til hubben"
+msgstr "Sender til huben"
 
 #: src/content/pages/components/SendReplayToHub.tsx
 #, fuzzy
@@ -51500,7 +51504,7 @@ msgstr "Sender til huben…"
 #: src/hub/assets/UploadRunBadge.tsx
 #, fuzzy
 msgid "Sending to the hub. Open to stop."
-msgstr "Sender til hubben. Åpne for å stoppe."
+msgstr "Sender til huben. Åpne for å stoppe."
 
 #: src/content/pages/components/SendReplayExtrasToHub.tsx
 #, fuzzy
@@ -51555,12 +51559,12 @@ msgstr "Sendt"
 #: src/hub/manualSend/run.ts
 #, fuzzy
 msgid "Sent {label} to the hub"
-msgstr "Sendte {label} til hubben"
+msgstr "Sendte {label} til huben"
 
 #: src/hub/manualSend/run.ts
 #, fuzzy
 msgid "Sent part of {label} to the hub"
-msgstr "Sendte en del av {label} til hubben"
+msgstr "Sendte en del av {label} til huben"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #, fuzzy
@@ -52638,7 +52642,7 @@ msgstr "Vis varsler"
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "Show on hub"
-msgstr "Vis på hubben"
+msgstr "Vis på huben"
 
 #. placeholder {0}: row.info?.name || fileName(row.path)
 #: src/widgets/pages/WidgetsPage.tsx
@@ -53701,7 +53705,7 @@ msgstr "En annen som var med i kampen, sender den akkurat nå. Prøv igjen sener
 #: src/sound/events.ts
 #, fuzzy
 msgid "Someone says your name, or one of your highlight words, in chat or a private message."
-msgstr "Noen sier navnet ditt, eller et av markeringsordene dine, i chatten eller i en privat melding."
+msgstr "Noen sier navnet ditt, eller et av uthevingsordene dine, i chatten eller i en privat melding."
 
 #: src/content/pages/components/ReplaySelectedUnit.tsx
 #, fuzzy
@@ -54400,7 +54404,7 @@ msgstr "Startområder"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Start boxes and dots are drawn under the units, so they never hide one."
-msgstr "Startbokser og prikker tegnes under enhetene, så de skjuler aldri noen."
+msgstr "Startområder og prikker tegnes under enhetene, så de skjuler aldri noen."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
@@ -55887,9 +55891,10 @@ msgid "Temperate"
 msgstr "Temperert"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Temperert"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56425,7 +56430,7 @@ msgstr "Adressene serveren gir spillere for kampene de er vert for."
 #: src/lego/pages/components/AimPointPanel.tsx
 #, fuzzy
 msgid "The aim point is not where shots come from. Shots leave from a weapon's barrel and muzzle flare pieces, which you set up in the Weapons section of the Game tab."
-msgstr "Sikktepunktet er ikke stedet skuddene kommer fra. Skuddene går ut fra en våpen sine løp- og snutebluss-deler, som du setter opp i Våpen-delen i Spill-fanen."
+msgstr "Siktepunktet er ikke stedet skuddene kommer fra. Skuddene går ut fra en våpen sine løp- og snutebluss-deler, som du setter opp i Våpen-delen i Spill-fanen."
 
 #: src/mapconv/pages/components/TestPlayButton.tsx
 #, fuzzy
@@ -56475,7 +56480,7 @@ msgstr "Animasjonen kunne ikke kjøres: {failure}"
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "The archive explorer and Rapid repositories"
-msgstr "Arkivutforskeren og Rapid-arkiver"
+msgstr "Arkivutforskeren og Rapid-repoer"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy
@@ -57866,12 +57871,12 @@ msgstr "Huben har allerede {mapName}"
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has a file with exactly the same contents."
-msgstr "Hubben har allerede en fil med nøyaktig samme innhold."
+msgstr "Huben har allerede en fil med nøyaktig samme innhold."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has a file with the same name."
-msgstr "Hubben har allerede en fil med samme navn."
+msgstr "Huben har allerede en fil med samme navn."
 
 #: src/hub/maps/pictureSweep.ts
 #, fuzzy
@@ -57901,12 +57906,12 @@ msgstr "Huben har allerede et spor av denne kampen"
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has an archive with the same name and version."
-msgstr "Hubben har allerede et arkiv med samme navn og versjon."
+msgstr "Huben har allerede et arkiv med samme navn og versjon."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has this archive."
-msgstr "Hubben har allerede dette arkivet."
+msgstr "Huben har allerede dette arkivet."
 
 #: src/hub/assets/pictures.ts
 #, fuzzy
@@ -57986,7 +57991,7 @@ msgstr "Huben godtok ikke innloggingen din. Logg inn igjen og prøv én gang til
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub did not accept your sign-in. Sign in again, then upload it again."
-msgstr "Hubben godtok ikke innloggingen din. Logg inn på nytt og last den opp igjen."
+msgstr "Huben godtok ikke innloggingen din. Logg inn på nytt og last den opp igjen."
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -58006,12 +58011,12 @@ msgstr "Huben har ingen reprise av denne kampen."
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub does not know this game yet. Send it to the hub first, then upload the file."
-msgstr "Hubben kjenner ikke dette spillet ennå. Send det til hubben først, og last så opp filen."
+msgstr "Huben kjenner ikke dette spillet ennå. Send det til huben først, og last så opp filen."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub does not know this map yet. Send it to the hub first, then upload the file."
-msgstr "Hubben kjenner ikke dette kartet ennå. Send det til hubben først, og last så opp filen."
+msgstr "Huben kjenner ikke dette kartet ennå. Send det til huben først, og last så opp filen."
 
 #: src/hub/replayExtras/messages.ts
 #, fuzzy
@@ -58051,7 +58056,7 @@ msgstr "Huben oppga ingen adresse for innholdet i det elementet."
 #: src/hub/upload/bulkMaps.ts
 #, fuzzy
 msgid "The hub has a different map under this name, so your copy may not match other players'."
-msgstr "Hubben har et annet kart under dette navnet, så kopien din stemmer kanskje ikke med de andre spillernes."
+msgstr "Huben har et annet kart under dette navnet, så kopien din stemmer kanskje ikke med de andre spillernes."
 
 #: src/hub/api.ts
 #, fuzzy
@@ -58121,7 +58126,7 @@ msgstr "Huben beholder det eldre sporet av denne kampen, fordi den ikke kan erst
 #: src/hub/upload/UploadToHubButton.tsx
 #, fuzzy
 msgid "The hub keeps the name of your account, privately."
-msgstr "Hubben beholder navnet på kontoen din, privat."
+msgstr "Huben beholder navnet på kontoen din, privat."
 
 #: src/content/pages/components/HubGamePreview.tsx
 #, fuzzy
@@ -58200,7 +58205,7 @@ msgstr "Huben avviste bildeoppslaget (HTTP {status})."
 #: src/hub/assets/pictureSweep.ts
 #, fuzzy
 msgid "The hub refused these factions, so they have no logo: {names}."
-msgstr "Hubben avviste disse fraksjonene, så de har ingen logo: {names}."
+msgstr "Huben avviste disse fraksjonene, så de har ingen logo: {names}."
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -58295,12 +58300,12 @@ msgstr "Huben tok ikke imot flere bilder akkurat nå."
 #: src/hub/manualSend/run.ts
 #, fuzzy
 msgid "The hub would not take it."
-msgstr "Hubben tok ikke imot den."
+msgstr "Huben tok ikke imot den."
 
 #: src/hub/upload/bulkMaps.ts
 #, fuzzy
 msgid "The hub would not take this map's facts."
-msgstr "Hubben tok ikke imot opplysningene om dette kartet."
+msgstr "Huben tok ikke imot opplysningene om dette kartet."
 
 #: src/hub/assets/pictures.ts
 #: src/hub/maps/lookup.ts
@@ -60551,7 +60556,7 @@ msgstr "Krigsteater"
 #: src/conquest/mapStyle.ts
 #, fuzzy
 msgid "Theatre (flat chart)"
-msgstr "Teater (flatt kart)"
+msgstr "Krigsteater (flatt kart)"
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -60741,7 +60746,7 @@ msgstr "Disse filene er redigert. En oppdatering erstatter endringene. En sikker
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
 msgid "These files will be public. Anyone can download them from the hub's mirrors."
-msgstr "Disse filene blir offentlige. Hvem som helst kan laste dem ned fra hubbens speil."
+msgstr "Disse filene blir offentlige. Hvem som helst kan laste dem ned fra hubens speil."
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
@@ -65354,7 +65359,7 @@ msgstr "Last opp {count, plural, one {# kart} other {# kart}} ({size})"
 #: src/hub/upload/UploadToHubButton.tsx
 #, fuzzy
 msgid "Upload {label} to the hub?"
-msgstr "Laste opp {label} til hubben?"
+msgstr "Laste opp {label} til huben?"
 
 #: src/downloads/pages/components/EngineUpload.tsx
 #, fuzzy
@@ -65374,12 +65379,12 @@ msgstr "Last opp en til"
 #: src/hub/upload/UploadToHubButton.tsx
 #, fuzzy
 msgid "Upload to hub"
-msgstr "Last opp til hubben"
+msgstr "Last opp til huben"
 
 #: src/hub/upload/bulkMaps.ts
 #, fuzzy
 msgid "Uploaded {listed} of {total, plural, one {# map} other {# maps}} to the hub"
-msgstr "Lastet opp {listed} av {total, plural, one {# kart} other {# kart}} til hubben"
+msgstr "Lastet opp {listed} av {total, plural, one {# kart} other {# kart}} til huben"
 
 #: src/hub/pages/components/MapArchivesControl.tsx
 #, fuzzy
@@ -65394,12 +65399,12 @@ msgstr "Laster opp {sent} av {size}…"
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
 msgid "Uploading to hub"
-msgstr "Laster opp til hubben"
+msgstr "Laster opp til huben"
 
 #: src/hub/upload/ArchiveUploadBadge.tsx
 #, fuzzy
 msgid "Uploading to the hub. Open to stop."
-msgstr "Laster opp til hubben. Åpne for å stoppe."
+msgstr "Laster opp til huben. Åpne for å stoppe."
 
 #: src/hub/upload/UploadToHubButton.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -66719,7 +66724,7 @@ msgstr "Hva hver tast gjør, på et tastatur du kan klikke på."
 #: src/hub/manualSend/run.ts
 #, fuzzy
 msgid "What had already gone stays on the hub."
-msgstr "Det som allerede er sendt, blir liggende på hubben."
+msgstr "Det som allerede er sendt, blir liggende på huben."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -67830,9 +67835,10 @@ msgid "Won"
 msgstr "Vunnet"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Vunnet"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67847,7 +67853,7 @@ msgstr "Vant alle utmerkelsene"
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Won in battles (more for elites and bosses) and collected at salvage caches. Spend it at depots on unit unlocks, perks, and repairs."
-msgstr "Vinnes i kamper (mer for eliteenheter og bosser) og samles ved bergingslagre. Bruk det ved depoter på opplåsing av enheter, fordeler og reparasjoner."
+msgstr "Vinnes i kamper (mer for eliteenheter og bosser) og samles ved skraplagre. Bruk det ved depoter på opplåsing av enheter, fordeler og reparasjoner."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -68032,8 +68038,9 @@ msgid "Write features Lua"
 msgstr "Skriv Lua for kartobjekter"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Skriv splats"
+msgstr "Skriv bakkedetaljer"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx

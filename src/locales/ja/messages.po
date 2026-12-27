@@ -2332,7 +2332,7 @@ msgstr "{boxes, plural, other {# 個のエリア}}"
 #: src/content/replayStartAreas.ts
 #, fuzzy
 msgid "{boxTeam} start box"
-msgstr "{boxTeam} のスタートボックス"
+msgstr "{boxTeam} の開始エリア"
 
 #: src/lego/buildList.ts
 #, fuzzy
@@ -2542,7 +2542,7 @@ msgstr "開始からボスまで {columns} 地点、全 {nodeCount} ノード、
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "{commands, plural, one {# command withheld} other {# commands withheld}}"
-msgstr "{commands, plural, other {# 個のコマンドを保留}}"
+msgstr "{commands, plural, other {# 個のコマンドを使用不可}}"
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #, fuzzy
@@ -2716,9 +2716,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, other {# 個のマップオブジェクトが追加されます。}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, other {# 個のゲーム}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3993,9 +3994,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, other {# 試合}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, other {# 個のゲーム}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -8578,7 +8580,7 @@ msgstr "{units, plural, other {# 体のユニットを無効化}}"
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "{units, plural, one {# unit withheld} other {# units withheld}}"
-msgstr "{units, plural, other {# 体のユニットを保留}}"
+msgstr "{units, plural, other {# 体のユニットを使用不可}}"
 
 #: src/hub/games/factsSweep.ts
 #, fuzzy
@@ -10185,7 +10187,7 @@ msgstr "このページのマップと大きさが異なるため除外"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
-msgstr "点は、ゲーム開始前にプレイヤーのスタートが設定された位置です。エンジンはスタートをスタートボックス内に動かすことがあるため、コマンダーは少しずれた場所に現れることがあります。"
+msgstr "点は、ゲーム開始前にプレイヤーのスタートが設定された位置です。エンジンはスタートを開始エリア内に動かすことがあるため、コマンダーは少しずれた場所に現れることがあります。"
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -13560,7 +13562,7 @@ msgstr "エモートは複数行にできません"
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "An engine command name, as the engine spells it: <0>selfd</0> is self destruct. An order the mission's own Lua gives is exempt, so withholding one never stops the scenario driving its own units."
-msgstr "エンジンでのコマンド名です。<0>selfd</0> は自爆です。ミッション自身の Lua が出す命令は対象外なので、保留してもシナリオが自身のユニットを動かすのを妨げることはありません。"
+msgstr "エンジンでのコマンド名です。<0>selfd</0> は自爆です。ミッション自身の Lua が出す命令は対象外なので、使用不可にしてもシナリオが自身のユニットを動かすのを妨げることはありません。"
 
 #: src/content/pages/components/SetupCard.tsx
 #, fuzzy
@@ -20231,7 +20233,7 @@ msgstr "コマンドの制限"
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Command to withhold"
-msgstr "保留するコマンド"
+msgstr "使用不可にするコマンド"
 
 #: src/content/pages/components/BuildTreeDrawer.tsx
 #, fuzzy
@@ -20252,7 +20254,7 @@ msgstr "1 分あたりのコマンド数をエクスポートしました。"
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Commands withheld"
-msgstr "保留中のコマンド"
+msgstr "使用不可のコマンド"
 
 #: src/workshop/randomMod.ts
 #, fuzzy
@@ -34764,9 +34766,10 @@ msgid "Lost"
 msgstr "敗北"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "損失"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -44798,9 +44801,10 @@ msgid "Played"
 msgstr "プレイ"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "プレイ日時"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -51177,7 +51181,7 @@ msgstr "Open Annihilation のプログラムを選択"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "次のコンパイルの後に「スプラットを書き込む」を押してください。押さないと、地面のディテールが新しいサイズに引き伸ばされます。"
+msgstr "次のコンパイルの後に「地面のディテールを書き込む」を押してください。押さないと、地面のディテールが新しいサイズに引き伸ばされます。"
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -54332,8 +54336,9 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "ゲームのユニットを編集するには、ユニット調整でプロジェクトを開始してください。"
 
 #: src/home/groupDescription.ts
+#, fuzzy
 msgid "Start a skirmish, run a campaign, or pick up an operation."
-msgstr "スカーミッシュを始めるか、キャンペーンを進めるか、操作を再開できます。"
+msgstr "スカーミッシュを始めるか、キャンペーンを進めるか、作戦を再開できます。"
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -54371,7 +54376,7 @@ msgstr "開始エリア"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Start boxes and dots are drawn under the units, so they never hide one."
-msgstr "スタートボックスと点はユニットの下に描かれるため、ユニットを隠すことはありません。"
+msgstr "開始エリアと点はユニットの下に描かれるため、ユニットを隠すことはありません。"
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
@@ -55857,9 +55862,10 @@ msgid "Temperate"
 msgstr "温帯"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "温帯"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -57956,7 +57962,7 @@ msgstr "ハブがログインを受け付けませんでした。再度ログイ
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub did not accept your sign-in. Sign in again, then upload it again."
-msgstr "ハブがサインインを受け付けませんでした。もう一度サインインしてから、アップロードし直してください。"
+msgstr "ハブがログインを受け付けませんでした。もう一度ログインしてから、アップロードし直してください。"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -63153,7 +63159,7 @@ msgstr "\"{def}\" を建設可能リストから外しました。"
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Took \"{name}\" off the withheld list."
-msgstr "\"{name}\" を保留リストから外しました。"
+msgstr "\"{name}\" を使用不可リストから外しました。"
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/general/pages/SettingsSection.tsx
@@ -67779,7 +67785,7 @@ msgstr "使用不可のユニット"
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
-msgstr "保留"
+msgstr "使用不可にする"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -67799,9 +67805,10 @@ msgid "Won"
 msgstr "勝利"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "勝利"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -68001,8 +68008,9 @@ msgid "Write features Lua"
 msgstr "マップオブジェクトの Lua を書き込む"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "スプラットを書き込む"
+msgstr "地面のディテールを書き込む"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
@@ -68221,7 +68229,7 @@ msgstr "{path} を書き込みました。読み込むには Coilbox を再起�
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "Wrote {splatCount} ground detail files to <0>{splatFolder}</0>"
-msgstr "スプラットのファイル {splatCount} 個を <0>{splatFolder}</0> に書き込みました"
+msgstr "地面のディテールのファイル {splatCount} 個を <0>{splatFolder}</0> に書き込みました"
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy

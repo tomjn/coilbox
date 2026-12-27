@@ -121,7 +121,7 @@ msgstr "“{baseId}” geeft een stap van {baseUnit} op, en dat is geen positief
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
 msgid "\"{copyName}\" had nothing this folder can use, so nothing changed."
-msgstr "\"{copyName}\" had niets dat deze map kan gebruiken, dus er is niets veranderd."
+msgstr "“{copyName}” had niets dat deze map kan gebruiken, dus er is niets veranderd."
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
@@ -132,27 +132,27 @@ msgstr "Je mag “{copyName}” zelf aanpassen."
 #: src/profile/health.ts
 #, fuzzy
 msgid "\"{defaultLocale}\" is neither a bundled language nor a pack under .coilbox/locales/, so players start in the system language."
-msgstr "\"{defaultLocale}\" is geen meegeleverde taal en ook geen taalpakket onder .coilbox/locales/, dus spelers beginnen in de systeemtaal."
+msgstr "“{defaultLocale}” is geen meegeleverde taal en ook geen taalpakket onder .coilbox/locales/, dus spelers beginnen in de systeemtaal."
 
 #: src/conquest/handmade/library.ts
 #, fuzzy
 msgid "\"{file}\" could not be opened as an image. Save it again as a PNG."
-msgstr "\"{file}\" kan niet als afbeelding worden geopend. Sla het opnieuw op als PNG."
+msgstr "“{file}” kan niet als afbeelding worden geopend. Sla het opnieuw op als PNG."
 
 #: src/conquest/handmade/archive.ts
 #, fuzzy
 msgid "\"{file}\" is in the game archive, but it could not be read. {detail}"
-msgstr "\"{file}\" staat in het spelarchief, maar kan niet worden gelezen. {detail}"
+msgstr "“{file}” staat in het spelarchief, maar kan niet worden gelezen. {detail}"
 
 #: src/conquest/handmade/archive.ts
 #, fuzzy
 msgid "\"{file}\" is in the game archive, but it could not be read. {details}"
-msgstr "\"{file}\" staat in het spelarchief, maar kan niet worden gelezen. {details}"
+msgstr "“{file}” staat in het spelarchief, maar kan niet worden gelezen. {details}"
 
 #: src/conquest/handmade/archive.ts
 #, fuzzy
 msgid "\"{file}\" is in the game archive, but it is larger than 256 MB, the most coilbox reads from a game archive for one file."
-msgstr "\"{file}\" staat in het spelarchief, maar is groter dan 256 MB, het maximum dat coilbox per bestand uit een spelarchief leest."
+msgstr "“{file}” staat in het spelarchief, maar is groter dan 256 MB, het maximum dat coilbox per bestand uit een spelarchief leest."
 
 #: src/conquest/handmade/manifest.ts
 #, fuzzy
@@ -172,22 +172,22 @@ msgstr "\"{folder}\" brengt onderdelen én een atlas mee. Een atlaspakket geeft 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" calls itself \"{id}\", which is the base pack's own id."
-msgstr "\"{folder}\" noemt zichzelf \"{id}\", en dat is de id van het basispakket zelf."
+msgstr "“{folder}” noemt zichzelf “{id}”, en dat is de id van het basispakket zelf."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" extends \"{extended}\", and the installed base pack is \"{baseId}\"."
-msgstr "\"{folder}\" breidt \"{extended}\" uit, en het geïnstalleerde basispakket is \"{baseId}\"."
+msgstr "“{folder}” breidt “{extended}” uit, en het geïnstalleerde basispakket is “{baseId}”."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" has no pack id."
-msgstr "\"{folder}\" heeft geen pakket-id."
+msgstr "“{folder}” heeft geen pakket-id."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" names its own texture, \"{own}\", rather than the base pack's \"{baseTexture}\". A unit samples one texture, so a pack with its own atlas cannot be mixed into another."
-msgstr "\"{folder}\" noemt een eigen textuur, \"{own}\", in plaats van \"{baseTexture}\" van het basispakket. Een eenheid gebruikt één textuur, dus een pakket met een eigen atlas kan niet met een ander worden gemengd."
+msgstr "“{folder}” noemt een eigen textuur, “{own}”, in plaats van “{baseTexture}” van het basispakket. Een eenheid gebruikt één textuur, dus een pakket met een eigen atlas kan niet met een ander worden gemengd."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -202,17 +202,17 @@ msgstr "\"{folder}\" noemt geen textuur, dus er is geen atlas om te gebruiken. E
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" reskins \"{reskinned}\", and the installed base pack is \"{baseId}\"."
-msgstr "\"{folder}\" geeft \"{reskinned}\" een nieuw uiterlijk, en het geïnstalleerde basispakket is \"{baseId}\"."
+msgstr "“{folder}” geeft “{reskinned}” een nieuw uiterlijk, en het geïnstalleerde basispakket is “{baseId}”."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" ships its atlas as \"{tex1}\", which is what \"{owner}\" already calls its own. Two atlases in one game folder need different file names."
-msgstr "\"{folder}\" levert zijn atlas als \"{tex1}\", en zo heet de atlas van \"{owner}\" al. Twee atlassen in één spelmap hebben verschillende bestandsnamen nodig."
+msgstr "“{folder}” levert zijn atlas als “{tex1}”, en zo heet de atlas van “{owner}” al. Twee atlassen in één spelmap hebben verschillende bestandsnamen nodig."
 
 #: src/lego/pack.ts
 #, fuzzy
 msgid "\"{folder}\" uses pack schema {schema}, and this build understands {supported}."
-msgstr "\"{folder}\" gebruikt pakketschema {schema}, en deze versie begrijpt {supported}."
+msgstr "“{folder}” gebruikt pakketschema {schema}, en deze versie begrijpt {supported}."
 
 #: src/campaign/pages/components/ArchiveMediaImportButton.tsx
 #, fuzzy
@@ -227,7 +227,7 @@ msgstr "“{id}” is al de naam van een actor of een ander gebouw, en een trigg
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "\"{id}\" already names an actor, a group or a building, and a trigger naming it would reach only one of them."
-msgstr "\"{id}\" is al de naam van een actor, een groep of een gebouw, en een trigger met die naam zou er maar één van bereiken."
+msgstr "“{id}” is al de naam van een actor, een groep of een gebouw, en een trigger met die naam zou er maar één van bereiken."
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -242,7 +242,7 @@ msgstr "“{importedName}” zit in dit scenario en is nog niet geplaatst. Zet h
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
 msgid "\"{importedTitle}\" is imported and listed on Operations."
-msgstr "\"{importedTitle}\" is geïmporteerd en staat bij Operaties."
+msgstr "“{importedTitle}” is geïmporteerd en staat bij Operaties."
 
 #: src/blueprint/pages/BlueprintsPage.tsx
 #, fuzzy
@@ -262,17 +262,17 @@ msgstr "“{label}” stapt verder dan de benen reiken, dus de voeten glijden."
 #: src/operations/pages/components/MapsNotListed.tsx
 #, fuzzy
 msgid "\"{mapsDir}/{folder}\" in {game}"
-msgstr "\"{mapsDir}/{folder}\" in {game}"
+msgstr "“{mapsDir}/{folder}” in {game}"
 
 #: src/workshop/searchQuery.ts
 #, fuzzy
 msgid "\"{name} {op}\" needs a number, not \"{given}\"."
-msgstr "\"{name} {op}\" heeft een getal nodig, niet \"{given}\"."
+msgstr "“{name} {op}” heeft een getal nodig, niet “{given}”."
 
 #: src/workshop/searchQuery.ts
 #, fuzzy
 msgid "\"{name} {op}\" needs a value after it."
-msgstr "\"{name} {op}\" heeft er een waarde achter nodig."
+msgstr "“{name} {op}” heeft er een waarde achter nodig."
 
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #: src/play/pages/SkirmishPage.tsx
@@ -298,7 +298,7 @@ msgstr "“{name}” staat in je bibliotheek."
 #: src/workshop/searchQuery.ts
 #, fuzzy
 msgid "\"{op}\" needs a field name before it."
-msgstr "\"{op}\" heeft er een veldnaam voor nodig."
+msgstr "“{op}” heeft er een veldnaam voor nodig."
 
 #: src/lego/skeletonChecks.ts
 #, fuzzy
@@ -418,22 +418,22 @@ msgstr "“{stripName}” is getekend als driehoeksstrip, en coilbox schrijft al
 #: src/conquest/pages/components/MapExport.tsx
 #, fuzzy
 msgid "\"{title}\" cannot be exported until these problems are fixed."
-msgstr "\"{title}\" kan pas geëxporteerd worden als deze problemen zijn opgelost."
+msgstr "“{title}” kan pas geëxporteerd worden als deze problemen zijn opgelost."
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
 msgid "\"{title}\" was not deleted. {reason}"
-msgstr "\"{title}\" is niet verwijderd. {reason}"
+msgstr "“{title}” is niet verwijderd. {reason}"
 
 #: src/conquest/pages/components/MapExport.tsx
 #, fuzzy
 msgid "\"{title}\" was not exported."
-msgstr "\"{title}\" is niet geëxporteerd."
+msgstr "“{title}” is niet geëxporteerd."
 
 #: src/operations/pages/components/OperationActions.tsx
 #, fuzzy
 msgid "\"{title}\" was not removed. {reason}"
-msgstr "\"{title}\" is niet weggehaald. {reason}"
+msgstr "“{title}” is niet weggehaald. {reason}"
 
 #: src/play/pages/components/SaveAsPresetButton.tsx
 #, fuzzy
@@ -1089,7 +1089,7 @@ msgstr "{0, plural, one {# pakket} other {# pakketten}}"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "{0, plural, one {# pair of spots is closer together than the extractor radius, {radius} elmos:} other {# pairs of spots are closer together than the extractor radius, {radius} elmos:}}"
-msgstr "{0, plural, one {# paar plekken ligt dichter bij elkaar dan de extractorradius, {radius} elmos:} other {# paren plekken liggen dichter bij elkaar dan de extractorradius, {radius} elmos:}}"
+msgstr "{0, plural, one {# paar plekken ligt dichter bij elkaar dan de extractorradius, {radius} elmo:} other {# paren plekken liggen dichter bij elkaar dan de extractorradius, {radius} elmo:}}"
 
 #. placeholder {0}: s.incompletes
 #: src/content/rapidPool.ts
@@ -1225,7 +1225,7 @@ msgstr "{0, plural, one {# bron} other {# bronnen}}"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "{0, plural, one {# spot has metal farther than the extractor radius from its centre. The widest reaches {widest} elmos.} other {# spots have metal farther than the extractor radius from their centre. The widest reaches {widest} elmos.}}"
-msgstr "{0, plural, one {# plek heeft metaal dat verder dan de extractorradius van het midden ligt. De breedste reikt tot {widest} elmos.} other {# plekken hebben metaal dat verder dan de extractorradius van hun midden ligt. De breedste reikt tot {widest} elmos.}}"
+msgstr "{0, plural, one {# plek heeft metaal dat verder dan de extractorradius van het midden ligt. De breedste reikt tot {widest} elmo.} other {# plekken hebben metaal dat verder dan de extractorradius van hun midden ligt. De breedste reikt tot {widest} elmo.}}"
 
 #. placeholder {0}: lost.boxesCut
 #: src/mapconv/pages/components/MapSizeSection.tsx
@@ -1818,7 +1818,7 @@ msgstr "{0} heeft een stemming gestart: {1}"
 #: src/downloads/downloadGame.ts
 #, fuzzy
 msgid "{0} does not list \"{gameName}\"."
-msgstr "\"{gameName}\" staat niet in de lijst van {0}."
+msgstr "“{gameName}” staat niet in de lijst van {0}."
 
 #. placeholder {0}: Math.round(distance)
 #. placeholder {0}: Math.round(rise) || 0
@@ -2333,7 +2333,7 @@ msgstr "{boxes, plural, one {# gebied} other {# gebieden}}"
 #: src/content/replayStartAreas.ts
 #, fuzzy
 msgid "{boxTeam} start box"
-msgstr "Startvak van {boxTeam}"
+msgstr "Startgebied van {boxTeam}"
 
 #: src/lego/buildList.ts
 #, fuzzy
@@ -2717,9 +2717,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {# kaartobject zou toegevoegd worden.} other {# kaartobjecten zouden toegevoegd worden.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# spel} other {# spellen}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -2776,7 +2777,7 @@ msgstr "{count, plural, one {# onderdeel van deze eenheid gebruikt een ouder sam
 #: src/lego/model.ts
 #, fuzzy
 msgid "{count, plural, one {# piece is called \"{name}\".} other {# pieces are called \"{name}\".}}"
-msgstr "{count, plural, one {# deel heet \"{name}\".} other {# delen heten \"{name}\".}}"
+msgstr "{count, plural, one {# deel heet “{name}”.} other {# delen heten “{name}”.}}"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -2798,7 +2799,7 @@ msgstr "{count, plural, one {# probleem met {unit}.} other {# problemen met {uni
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "{count, plural, one {# save} other {# saves}}"
-msgstr "{count, plural, one {# opgeslagen spel} other {# opgeslagen spellen}}"
+msgstr "{count, plural, one {# spelstand} other {# spelstanden}}"
 
 #: src/content/pages/components/ReplayAnalysisSection.tsx
 #, fuzzy
@@ -2869,12 +2870,12 @@ msgstr "{count, plural, one {coilbox kon de eenheden van {game} niet lezen, dus 
 #: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #, fuzzy
 msgid "{count, plural, one {Delete # save} other {Delete # saves}}"
-msgstr "{count, plural, one {# opgeslagen spel verwijderen} other {# opgeslagen spellen verwijderen}}"
+msgstr "{count, plural, one {# spelstand verwijderen} other {# spelstanden verwijderen}}"
 
 #: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #, fuzzy
 msgid "{count, plural, one {Delete this save? This can't be undone.} other {Delete all # saves? This can't be undone.}}"
-msgstr "{count, plural, one {Dit opgeslagen spel verwijderen? Dit kan niet ongedaan worden gemaakt.} other {Alle # opgeslagen spellen verwijderen? Dit kan niet ongedaan worden gemaakt.}}"
+msgstr "{count, plural, one {Deze spelstand verwijderen? Dit kan niet ongedaan worden gemaakt.} other {Alle # spelstanden verwijderen? Dit kan niet ongedaan worden gemaakt.}}"
 
 #: src/multiplayer/battles/BattleRow.tsx
 #, fuzzy
@@ -3803,7 +3804,7 @@ msgstr "{gameName} heeft geen AI. Zet Zonder AI rondkijken aan."
 #: src/campaign/pages/components/MissionEditorDrawer.tsx
 #, fuzzy
 msgid "{gameName} has no model for \"{unitDef}\". The briefing will show this slot's image instead."
-msgstr "{gameName} heeft geen model voor \"{unitDef}\". De briefing toont in plaats daarvan de afbeelding van dit slot."
+msgstr "{gameName} heeft geen model voor “{unitDef}”. De briefing toont in plaats daarvan de afbeelding van dit slot."
 
 #: src/play/PresetTweaksView.tsx
 #, fuzzy
@@ -3994,9 +3995,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# spel} other {# spellen}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# spel} other {# spellen}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -4524,7 +4526,7 @@ msgstr "{label} van {piece}, frame {frame}, {degrees} graden"
 #: src/lego/timelineModel.ts
 #, fuzzy
 msgid "{label} of {piece}, frame {frame}, {elmos} elmos"
-msgstr "{label} van {piece}, frame {frame}, {elmos} elmos"
+msgstr "{label} van {piece}, frame {frame}, {elmos} elmo"
 
 #: src/sound/LevelRow.tsx
 #, fuzzy
@@ -6025,7 +6027,7 @@ msgstr "{name} is al geïnstalleerd"
 #: src/content/pages/components/DeleteArchiveButton.tsx
 #, fuzzy
 msgid "{name} is deleted from disk and you would have to download it again. Replays and saves that need it stop working."
-msgstr "{name} wordt van de schijf verwijderd en je zou het opnieuw moeten downloaden. Replays en opgeslagen spellen die het nodig hebben, werken dan niet meer."
+msgstr "{name} wordt van de schijf verwijderd en je zou het opnieuw moeten downloaden. Replays en spelstanden die het nodig hebben, werken dan niet meer."
 
 #: src/multiplayer/follow/FollowIndicator.tsx
 #, fuzzy
@@ -7174,7 +7176,7 @@ msgstr "{replayCount, plural, one {Kies een filter. Deze map heeft # replay.} ot
 #: src/downloads/downloadGame.ts
 #, fuzzy
 msgid "{repo} has no release matching \"{gameName}\" in its latest {releaseCount} release(s) (newest: {newest})"
-msgstr "{repo} heeft geen release die overeenkomt met \"{gameName}\" in zijn laatste {releaseCount} release(s) (nieuwste: {newest})"
+msgstr "{repo} heeft geen release die overeenkomt met “{gameName}” in zijn laatste {releaseCount} release(s) (nieuwste: {newest})"
 
 #: src/i18n/uiError.ts
 #, fuzzy
@@ -7420,7 +7422,7 @@ msgstr "{severeCount, plural, one {# controle} other {# controles}}"
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "{shadingMap} is the shading map, which the engine reads as glow in red and shine in green. It is kept with the unit and written back out by the export, though nothing here draws it."
-msgstr "{shadingMap} is de shadingmap, die de engine leest als gloed in rood en glans in groen. Hij blijft bij de eenheid en wordt bij de export weer weggeschreven, al tekent niets hier hem."
+msgstr "{shadingMap} is de schaduwkaart, die de engine leest als gloed in rood en glans in groen. Hij blijft bij de eenheid en wordt bij de export weer weggeschreven, al tekent niets hier hem."
 
 #: src/multiplayer/battles/CreateLobbyPopover.tsx
 #, fuzzy
@@ -9477,7 +9479,7 @@ msgstr "+{reward} schroot"
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "+{salvage} salvage"
-msgstr "+{salvage} bergingsbuit"
+msgstr "+{salvage} schroot"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -9850,7 +9852,7 @@ msgstr "8 samples"
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "A .glb has one picture where an .s3o has two. The second is the shading map, holding glow in red, shine in green and in alpha the cut-out that decides whether a pixel is drawn at all, and it is not in this file. The model opens without one."
-msgstr "Een .glb heeft één afbeelding waar een .s3o er twee heeft. De tweede is de shadingmap, met gloed in rood, glans in groen en in alfa de uitsnede die bepaalt of een pixel überhaupt wordt getekend, en die zit niet in dit bestand. Het model opent zonder."
+msgstr "Een .glb heeft één afbeelding waar een .s3o er twee heeft. De tweede is de schaduwkaart, met gloed in rood, glans in groen en in alfa de uitsnede die bepaalt of een pixel überhaupt wordt getekend, en die zit niet in dit bestand. Het model opent zonder."
 
 #: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
@@ -10076,7 +10078,7 @@ msgstr "Een bouweenheid die de ene kant op reikt, stopt en dan de andere kant op
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
 msgid "A copy called \"{trimmed}\" already exists. Replace it?"
-msgstr "Er bestaat al een kopie met de naam \"{trimmed}\". Vervangen?"
+msgstr "Er bestaat al een kopie met de naam “{trimmed}”. Vervangen?"
 
 #: src/deeplink/replayFiles.ts
 #, fuzzy
@@ -10186,7 +10188,7 @@ msgstr "een andere grootte dan de kaart van deze pagina, dus weggelaten"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "A dot is where a player's start was set before the game. The engine can move a start into its start box, so the commander may have appeared a short way off."
-msgstr "Een stip is waar de start van een speler vóór het spel was ingesteld. De engine kan een start naar zijn startvak verplaatsen, dus de commander kan een stukje verderop zijn verschenen."
+msgstr "Een stip is waar de start van een speler vóór het spel was ingesteld. De engine kan een start naar zijn startgebied verplaatsen, dus de commander kan een stukje verderop zijn verschenen."
 
 #: src/content/pages/components/ReplayMapRail.tsx
 #, fuzzy
@@ -10480,7 +10482,7 @@ msgstr "Een lijst die uit een losse spelmap is gelezen, is wat de map die dag be
 #: src/uberstress/index.ts
 #, fuzzy
 msgid "A load tester for uberserver lobby servers."
-msgstr "Een belastingstester voor uberserver-lobbyservers."
+msgstr "Een belastingtester voor uberserver-lobbyservers."
 
 #: src/lego/upgradeChain.ts
 #, fuzzy
@@ -10515,7 +10517,7 @@ msgstr "Er wordt al ingelogd op {where} als {who}. Wacht tot dat klaar is."
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
 msgid "A map called \"{existingTitle}\" is already installed, and the campaign carries a different version of it. Replace it with the one in the campaign?"
-msgstr "Er is al een kaart met de naam \"{existingTitle}\" geïnstalleerd, en de campagne bevat een andere versie ervan. Vervangen door die uit de campagne?"
+msgstr "Er is al een kaart met de naam “{existingTitle}” geïnstalleerd, en de campagne bevat een andere versie ervan. Vervangen door die uit de campagne?"
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
 #, fuzzy
@@ -11194,7 +11196,7 @@ msgstr "een Oorlogspad-tocht"
 #: src/conquest/mapEditor/problemWording.ts
 #, fuzzy
 msgid "A Warpath run cannot get from the start \"{start}\" to the goal \"{goal}\". Join them with the Link tool."
-msgstr "Een Oorlogspad-tocht kan niet van de start \"{start}\" naar het doel \"{goal}\" komen. Verbind ze met het gereedschap Verbinding."
+msgstr "Een Oorlogspad-tocht kan niet van de start “{start}” naar het doel “{goal}” komen. Verbind ze met het gereedschap Verbinding."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -11757,7 +11759,7 @@ msgstr "Over het Python-pad"
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the ramp"
-msgstr "Over de helling"
+msgstr "Over de opbouw"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -13969,7 +13971,7 @@ msgstr "Elk spel"
 #: src/sound/events.ts
 #, fuzzy
 msgid "Any launch of your own: a skirmish, a battle, a campaign mission, a saved game or a replay."
-msgstr "Alles wat je zelf start: een schermutseling, een gevecht, een campagnemissie, een opgeslagen spel of een replay."
+msgstr "Alles wat je zelf start: een schermutseling, een gevecht, een campagnemissie, een spelstand of een replay."
 
 #: src/content/replayMatchFigures.ts
 #, fuzzy
@@ -15748,7 +15750,7 @@ msgstr "Tussen twee minuten"
 #: src/downloads/downloadGame.ts
 #, fuzzy
 msgid "Beyond All Reason does not list \"{gameName}\"."
-msgstr "\"{gameName}\" staat niet in de lijst van Beyond All Reason."
+msgstr "“{gameName}” staat niet in de lijst van Beyond All Reason."
 
 #: src/blueprint/pages/components/ArrivingPack.tsx
 #, fuzzy
@@ -16547,7 +16549,7 @@ msgstr "Bouwbereik is een bol"
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
 msgid "Build shading map"
-msgstr "Shadingmap bouwen"
+msgstr "Schaduwkaart bouwen"
 
 #: src/lego/unitValueControls.ts
 #, fuzzy
@@ -16891,7 +16893,7 @@ msgstr "Meegeleverde inhoud: {summary}"
 #: src/operations/pages/components/MapsNotListed.tsx
 #, fuzzy
 msgid "Bundled map folder \"{folder}\""
-msgstr "Meegeleverde kaartmap \"{folder}\""
+msgstr "Meegeleverde kaartmap “{folder}”"
 
 #: src/content/pages/components/FolderRow.tsx
 #, fuzzy
@@ -18089,7 +18091,7 @@ msgstr "Controleren wat kan worden verwijderd..."
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Checking what this save needs."
-msgstr "Controleren wat dit opgeslagen spel nodig heeft."
+msgstr "Controleren wat deze spelstand nodig heeft."
 
 #: src/hub/pages/components/AccountControl.tsx
 #, fuzzy
@@ -18345,7 +18347,7 @@ msgstr "Kies een reflectiekaart"
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
 msgid "Choose a shading map"
-msgstr "Kies een shadingmap"
+msgstr "Kies een schaduwkaart"
 
 #: src/lego/pages/components/TextureBuilderPanel.tsx
 #, fuzzy
@@ -19974,7 +19976,7 @@ msgstr "Inklappen verbergt de zijbalk helemaal in plaats van een balk met pictog
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Collect salvage"
-msgstr "Berging verzamelen"
+msgstr "Schroot verzamelen"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -21381,7 +21383,7 @@ msgstr "Kan de back-ups niet tellen: {0}"
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Could not delete \"{name}\": {reason}"
-msgstr "Kan \"{name}\" niet verwijderen: {reason}"
+msgstr "Kan “{name}” niet verwijderen: {reason}"
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -21811,7 +21813,7 @@ msgstr "Kan de vermeldingen niet verwijderen: {line}"
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "Could not rename \"{name}\": {reason}"
-msgstr "Kan de naam van \"{name}\" niet wijzigen: {reason}"
+msgstr "Kan de naam van “{name}” niet wijzigen: {reason}"
 
 #: src/lego/moduleFileIo.ts
 #, fuzzy
@@ -22513,12 +22515,12 @@ msgstr "Schade komt uit het afspelen van een wedstrijd, en dat start je vanaf de
 #: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
 msgid "Damage dealt"
-msgstr "Toegebrachte schade"
+msgstr "Gedane schade"
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
 msgid "Damage dealt is every hit on a unit that took health off it, added up where the unit stood, or where its attacker stood. A hit larger than the health its target had left counts for what was left. Paralysis and healing are not counted. Every player's damage is on it, whoever is highlighted, and it is drawn in the deaths layer's colours, so only one of the two shows at a time."
-msgstr "Toegebrachte schade is elke treffer op een eenheid die er levenspunten afhaalde, opgeteld waar de eenheid stond of waar haar aanvaller stond. Een treffer groter dan de resterende levenspunten van het doel telt voor wat er over was. Verlamming en genezing tellen niet. De schade van elke speler staat erop, wie er ook gemarkeerd is, en ze wordt getekend in de kleuren van de verlieslaag, dus maar een van beide is tegelijk zichtbaar."
+msgstr "Gedane schade is elke treffer op een eenheid die er levenspunten afhaalde, opgeteld waar de eenheid stond of waar haar aanvaller stond. Een treffer groter dan de resterende levenspunten van het doel telt voor wat er over was. Verlamming en genezing tellen niet. De schade van elke speler staat erop, wie er ook gemarkeerd is, en ze wordt getekend in de kleuren van de verlieslaag, dus maar een van beide is tegelijk zichtbaar."
 
 #: src/workshop/weaponSlots.ts
 #, fuzzy
@@ -23186,12 +23188,12 @@ msgstr "Opgeslagen indeling {number} verwijderen"
 #: src/play/pages/components/saves/EarlierSavesDrawer.tsx
 #, fuzzy
 msgid "Delete savegame {filename}"
-msgstr "Opgeslagen spel {filename} verwijderen"
+msgstr "Spelstand {filename} verwijderen"
 
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete savegame {saveFilename}"
-msgstr "Opgeslagen spel {saveFilename} verwijderen"
+msgstr "Spelstand {saveFilename} verwijderen"
 
 #: src/content/pages/components/ReplaySetsManager.tsx
 #, fuzzy
@@ -23303,7 +23305,7 @@ msgstr "Deze replay verwijderen?"
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Delete this savegame? This can't be undone."
-msgstr "Dit opgeslagen spel verwijderen? Dit kan niet ongedaan worden gemaakt."
+msgstr "Deze spelstand verwijderen? Dit kan niet ongedaan worden gemaakt."
 
 #: src/content/pages/components/DeleteArchiveButton.tsx
 #, fuzzy
@@ -24237,7 +24239,7 @@ msgstr "Downloaden wat dit spel nodig heeft"
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Download what this save needs"
-msgstr "Downloaden wat dit opgeslagen spel nodig heeft"
+msgstr "Downloaden wat deze spelstand nodig heeft"
 
 #: src/profile/health.ts
 #, fuzzy
@@ -26416,17 +26418,17 @@ msgstr "{0, plural, one {# bestand} other {# bestanden}} geëxporteerd naar <0>{
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because a file of the map could not be read."
-msgstr "{campaignTitle} geëxporteerd zonder de kaart \"{mapTitle}\", omdat een bestand van de kaart niet gelezen kon worden."
+msgstr "{campaignTitle} geëxporteerd zonder de kaart “{mapTitle}”, omdat een bestand van de kaart niet gelezen kon worden."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map has more files or is larger than Import map takes."
-msgstr "{campaignTitle} geëxporteerd zonder de kaart \"{mapTitle}\", omdat de kaart meer bestanden heeft of groter is dan Kaart importeren aankan."
+msgstr "{campaignTitle} geëxporteerd zonder de kaart “{mapTitle}”, omdat de kaart meer bestanden heeft of groter is dan Kaart importeren aankan."
 
 #: src/campaign/pages/CampaignBuilderPage.tsx
 #, fuzzy
 msgid "Exported {campaignTitle} without its map \"{mapTitle}\", because the map reader refuses it. Open the map in the map editor to see why."
-msgstr "{campaignTitle} geëxporteerd zonder de kaart \"{mapTitle}\", omdat de kaartlezer hem weigert. Open de kaart in de kaarteditor om te zien waarom."
+msgstr "{campaignTitle} geëxporteerd zonder de kaart “{mapTitle}”, omdat de kaartlezer hem weigert. Open de kaart in de kaarteditor om te zien waarom."
 
 #: src/lego/footprint.ts
 #, fuzzy
@@ -29262,7 +29264,7 @@ msgstr "Grond"
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Ground ambient"
-msgstr "Grondomgevingslicht"
+msgstr "Omgevingslicht van grond"
 
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #: src/mapconv/pages/components/NewProjectDrawer.tsx
@@ -30021,12 +30023,12 @@ msgstr "Markeren in de grafiek"
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
 msgid "Highlight word"
-msgstr "Woord markeren"
+msgstr "Markeerwoord"
 
 #: src/multiplayer/pages/HighlightsSettings.tsx
 #, fuzzy
 msgid "Highlight words"
-msgstr "Woorden markeren"
+msgstr "Markeerwoorden"
 
 #: src/content/pages/components/ReplayEventList.tsx
 #, fuzzy
@@ -30279,7 +30281,7 @@ msgstr "home: `zones` wordt genegeerd, verwacht een array, kreeg {got}"
 #: src/home/config.ts
 #, fuzzy
 msgid "home: ignoring a repeated \"{kind}\" zone"
-msgstr "home: een herhaalde zone \"{kind}\" wordt genegeerd"
+msgstr "home: een herhaalde zone “{kind}” wordt genegeerd"
 
 #: src/home/config.ts
 #, fuzzy
@@ -30304,7 +30306,7 @@ msgstr "home: art voor {tool} wordt genegeerd, verwacht een bestandsverwijzing @
 #: src/home/config.ts
 #, fuzzy
 msgid "home: ignoring unknown layout {shown}, using \"{defaultLayout}\". This build ships: {shipped}"
-msgstr "home: onbekende indeling {shown} wordt genegeerd, \"{defaultLayout}\" wordt gebruikt. Deze build levert: {shipped}"
+msgstr "home: onbekende indeling {shown} wordt genegeerd, “{defaultLayout}” wordt gebruikt. Deze build levert: {shipped}"
 
 #: src/home/config.ts
 #, fuzzy
@@ -31644,7 +31646,7 @@ msgstr "Installeer een engine om een voorbeeld van deze kaart te zien."
 #: src/play/pages/components/saves/SaveStage.tsx
 #, fuzzy
 msgid "Install an engine to resume savegames."
-msgstr "Installeer een engine om opgeslagen spellen te hervatten."
+msgstr "Installeer een engine om spelstanden te hervatten."
 
 #: src/content/pages/components/useWatchTarget.ts
 #, fuzzy
@@ -32923,7 +32925,7 @@ msgstr "Keyframewaarde in graden"
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
 msgid "Key value in elmos"
-msgstr "Keyframewaarde in elmos"
+msgstr "Keyframewaarde in elmo"
 
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
@@ -34775,9 +34777,10 @@ msgid "Lost"
 msgstr "Verloren"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Verloren"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -35181,7 +35184,7 @@ msgstr "Kaartbestanden"
 #: src/operations/pages/components/MapsNotListed.tsx
 #, fuzzy
 msgid "Map folder \"{folder}\""
-msgstr "Kaartmap \"{folder}\""
+msgstr "Kaartmap “{folder}”"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -37540,7 +37543,7 @@ msgstr "Dichtstbijzijnde veelvoud van…"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "Nearest spots, in elmos"
-msgstr "Dichtstbijzijnde plekken, in elmos"
+msgstr "Dichtstbijzijnde plekken, in elmo"
 
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
 #, fuzzy
@@ -38167,7 +38170,7 @@ msgstr "geen {standsIn}-klasse"
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "no {what} called \"{value}\""
-msgstr "geen {what} met de naam \"{value}\""
+msgstr "geen {what} met de naam “{value}”"
 
 #: src/scenario/validate.ts
 #, fuzzy
@@ -38187,7 +38190,7 @@ msgstr "Geen 1v1-kaarten."
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "No account named \"{username}\"."
-msgstr "Geen account met de naam \"{username}\"."
+msgstr "Geen account met de naam “{username}”."
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy
@@ -38304,7 +38307,7 @@ msgstr "Geen bonus"
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "No bridged account named \"{username}\"."
-msgstr "Geen gekoppeld account met de naam \"{username}\"."
+msgstr "Geen gekoppeld account met de naam “{username}”."
 
 #: src/campaign/pages/components/missionEditorGroups.ts
 #, fuzzy
@@ -38379,7 +38382,7 @@ msgstr "Geen categorie. Geen enkel wapen kan op deze eenheid richten."
 #: src/conquest/pages/components/ConquestShare.tsx
 #, fuzzy
 msgid "No challenge code can be made, because the map \"{mapTitle}\" could not be read."
-msgstr "Er kan geen uitdagingscode gemaakt worden, omdat de kaart \"{mapTitle}\" niet gelezen kon worden."
+msgstr "Er kan geen uitdagingscode gemaakt worden, omdat de kaart “{mapTitle}” niet gelezen kon worden."
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -38551,7 +38554,7 @@ msgstr "Geen schrijfmap voor downloads ingesteld"
 #: src/downloads/pages/ActivityPage.tsx
 #, fuzzy
 msgid "No downloads match \"{query}\"."
-msgstr "Geen downloads die passen bij \"{query}\"."
+msgstr "Geen downloads die passen bij “{query}”."
 
 #: src/content/pages/components/DuplicateContent.tsx
 #, fuzzy
@@ -38561,7 +38564,7 @@ msgstr "Geen duplicaten gevonden."
 #: src/multiplayer/chat/EmojiPicker.tsx
 #, fuzzy
 msgid "No emoji match \"{query}\"."
-msgstr "Geen emoji die passen bij \"{query}\"."
+msgstr "Geen emoji die passen bij “{query}”."
 
 #: src/multiplayer/battle/contentBlock.ts
 #, fuzzy
@@ -38734,7 +38737,7 @@ msgstr "Nog geen favorieten."
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "no feature type called \"{def}\" in {game} or on its map"
-msgstr "geen kaartobjecttype met de naam \"{def}\" in {game} of op de kaart ervan"
+msgstr "geen kaartobjecttype met de naam “{def}” in {game} of op de kaart ervan"
 
 #: src/scenario/pages/components/FeaturePicker.tsx
 #, fuzzy
@@ -38946,12 +38949,12 @@ msgstr "Geen gegenereerd spel en geen nieuwe scan: de start neemt de wijzigingen
 #: src/downloads/gameRepos.ts
 #, fuzzy
 msgid "No GitHub repo declared for source \"{sourceKey}\"."
-msgstr "Geen GitHub-repository opgegeven voor bron \"{sourceKey}\"."
+msgstr "Geen GitHub-repository opgegeven voor bron “{sourceKey}”."
 
 #: src/conquest/handmade/library.ts
 #, fuzzy
 msgid "No hand-made map with the id \"{id}\" is installed, and no installed game carries one. A game update may have removed it."
-msgstr "Er is geen handgemaakte kaart met de id \"{id}\" geïnstalleerd, en geen geïnstalleerd spel bevat er een. Misschien heeft een spelupdate hem verwijderd."
+msgstr "Er is geen handgemaakte kaart met de id “{id}” geïnstalleerd, en geen geïnstalleerd spel bevat er een. Misschien heeft een spelupdate hem verwijderd."
 
 #: src/campaign/pages/components/HandmadeMapPicker.tsx
 #, fuzzy
@@ -38982,12 +38985,12 @@ msgstr "Geen afbeeldingsbestanden gevonden in het archief van dit spel."
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #, fuzzy
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be edited."
-msgstr "Geen geïmporteerde kaart heeft de id \"{id}\". Alleen een kaart die je hebt gemaakt of geïmporteerd, kan bewerkt worden."
+msgstr "Geen geïmporteerde kaart heeft de id “{id}”. Alleen een kaart die je hebt gemaakt of geïmporteerd, kan bewerkt worden."
 
 #: src/conquest/handmade/library.ts
 #, fuzzy
 msgid "No imported map has the id \"{id}\". Only a map you made or imported can be exported."
-msgstr "Geen geïmporteerde kaart heeft de id \"{id}\". Alleen een kaart die je hebt gemaakt of geïmporteerd, kan geëxporteerd worden."
+msgstr "Geen geïmporteerde kaart heeft de id “{id}”. Alleen een kaart die je hebt gemaakt of geïmporteerd, kan geëxporteerd worden."
 
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
@@ -39161,7 +39164,7 @@ msgstr "Geen kaarten geïnstalleerd."
 #: src/play/pages/components/MapPickerGrid.tsx
 #, fuzzy
 msgid "No maps match \"{query}\"."
-msgstr "Geen kaarten die passen bij \"{query}\"."
+msgstr "Geen kaarten die passen bij “{query}”."
 
 #: src/content/pages/MapsPage.tsx
 #, fuzzy
@@ -39289,7 +39292,7 @@ msgstr "Geen modellen hier."
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "No models match \"{searchTerm}\"."
-msgstr "Geen modellen die passen bij \"{searchTerm}\"."
+msgstr "Geen modellen die passen bij “{searchTerm}”."
 
 #: src/lego/pages/ProjectsPage.tsx
 #, fuzzy
@@ -39475,7 +39478,7 @@ msgstr "Nog geen speler om mee te vergelijken."
 #: src/content/pages/components/PlayerPicker.tsx
 #, fuzzy
 msgid "No players match \"{query}\"."
-msgstr "Geen spelers die passen bij \"{query}\"."
+msgstr "Geen spelers die passen bij “{query}”."
 
 #: src/campaign/pages/components/PlaythroughsDrawer.tsx
 #, fuzzy
@@ -39579,7 +39582,7 @@ msgstr "Nog geen projecten voor {gameName}"
 #: src/workshop/pages/ProjectsPage.tsx
 #, fuzzy
 msgid "No projects match \"{0}\"."
-msgstr "Geen projecten die passen bij \"{0}\"."
+msgstr "Geen projecten die passen bij “{0}”."
 
 #: src/downloads/pages/components/RapidBrowser.tsx
 #, fuzzy
@@ -39752,7 +39755,7 @@ msgstr "Geen testruns die aan de filters voldoen."
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "No runs yet. Run a load test to populate history."
-msgstr "Nog geen testruns. Voer een belastingstest uit om de geschiedenis te vullen."
+msgstr "Nog geen testruns. Voer een belastingtest uit om de geschiedenis te vullen."
 
 #: src/packs/pages/components/ExportPackForm.tsx
 #, fuzzy
@@ -39767,7 +39770,7 @@ msgstr "Nog geen opgeslagen kopieën voor deze inhoudsmap."
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "No saved games yet"
-msgstr "Nog geen opgeslagen spellen"
+msgstr "Nog geen spelstanden"
 
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
@@ -39947,12 +39950,12 @@ msgstr "Geen enkele bron kan dit spel ophalen."
 #: src/downloads/downloadGame.ts
 #, fuzzy
 msgid "No source could provide \"{gameName}\". {errors}"
-msgstr "Geen enkele bron kon \"{gameName}\" leveren. {errors}"
+msgstr "Geen enkele bron kon “{gameName}” leveren. {errors}"
 
 #: src/downloads/downloadMap.ts
 #, fuzzy
 msgid "No source could provide \"{mapName}\". {errors}"
-msgstr "Geen enkele bron kon \"{mapName}\" leveren. {errors}"
+msgstr "Geen enkele bron kon “{mapName}” leveren. {errors}"
 
 #: src/content/pages/components/GameVersionsTab.tsx
 #, fuzzy
@@ -40109,7 +40112,7 @@ msgstr "geen aanpassingsslot meer over om het te bevatten"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "No two spots are closer together than the extractor radius, {radius} elmos."
-msgstr "Geen twee plekken liggen dichter bij elkaar dan de extractorradius, {radius} elmos."
+msgstr "Geen twee plekken liggen dichter bij elkaar dan de extractorradius, {radius} elmo."
 
 #: src/content/pages/components/UnitPicker.tsx
 #, fuzzy
@@ -40144,13 +40147,13 @@ msgstr "Geen eenhedenlimiet"
 #: src/workshop/pages/components/UnitList.tsx
 #, fuzzy
 msgid "No unit matches \"\"."
-msgstr "Geen eenheid die past bij \"\"."
+msgstr "Geen eenheid die past bij “”."
 
 #: src/workshop/pages/components/UnitList.tsx
 #: src/workshop/pages/components/UnitReferenceView.tsx
 #, fuzzy
 msgid "No unit matches \"{needle}\"."
-msgstr "Geen eenheid die past bij \"{needle}\"."
+msgstr "Geen eenheid die past bij “{needle}”."
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #, fuzzy
@@ -40165,7 +40168,7 @@ msgstr "Geen eenheid die bij dit filter past."
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "no unit type called \"{def}\" in {game}"
-msgstr "geen eenheidstype met de naam \"{def}\" in {game}"
+msgstr "geen eenheidstype met de naam “{def}” in {game}"
 
 #: src/content/pages/GameUnitsPage.tsx
 #, fuzzy
@@ -40180,7 +40183,7 @@ msgstr "Geen eenheden in het gebied."
 #: src/content/pages/GameUnitsPage.tsx
 #, fuzzy
 msgid "No units match \"{trimmedQuery}\"."
-msgstr "Geen eenheden die passen bij \"{trimmedQuery}\"."
+msgstr "Geen eenheden die passen bij “{trimmedQuery}”."
 
 #: src/campaign/pages/components/CampaignUnits.tsx
 #: src/content/pages/components/BuildTreeDrawer.tsx
@@ -40386,7 +40389,7 @@ msgstr "Geen genoemd, dus het opent zonder textuur"
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "None of {0}'s widgets match \"{query}\"."
-msgstr "Geen van de widgets van {0} komt overeen met \"{query}\"."
+msgstr "Geen van de widgets van {0} komt overeen met “{query}”."
 
 #: src/content/pages/components/ReplayEventLayers.tsx
 #, fuzzy
@@ -40441,7 +40444,7 @@ msgstr "Geen van de facties van dit spel leidt naar een starteenheid in de selec
 #: src/widgets/pages/WidgetsPage.tsx
 #, fuzzy
 msgid "None of your widgets match \"{query}\"."
-msgstr "Geen van je widgets komt overeen met \"{query}\"."
+msgstr "Geen van je widgets komt overeen met “{query}”."
 
 #: src/content/pages/components/ReplayBaseCrops.tsx
 #, fuzzy
@@ -41080,7 +41083,7 @@ msgstr "Nog niets gebouwd."
 #: src/scenario/validate.ts
 #, fuzzy
 msgid "nothing called \"{target}\" for an order to aim at"
-msgstr "niets met de naam \"{target}\" om een order op te richten"
+msgstr "niets met de naam “{target}” om een order op te richten"
 
 #: src/runlite/unitLimit.ts
 #, fuzzy
@@ -42786,7 +42789,7 @@ msgstr "De map openen"
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "Open the game \"{id}\"."
-msgstr "Het spel \"{id}\" openen."
+msgstr "Het spel “{id}” openen."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
@@ -42827,7 +42830,7 @@ msgstr "De kaart openen"
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "Open the map \"{id}\"."
-msgstr "De kaart \"{id}\" openen."
+msgstr "De kaart “{id}” openen."
 
 #: src/content/pages/components/StaleRemixNotice.tsx
 #, fuzzy
@@ -42847,7 +42850,7 @@ msgstr "Open het paneel met de actie <0>coilbox_blueprints</0>: wijs er een toet
 #: src/deeplink/actions.ts
 #, fuzzy
 msgid "Open the replay \"{id}\"."
-msgstr "De replay \"{id}\" openen."
+msgstr "De replay “{id}” openen."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -42923,12 +42926,12 @@ msgstr "Opening"
 #: src/deeplink/parse.ts
 #, fuzzy
 msgid "Opening \"{screen}\" needs an id."
-msgstr "Voor het openen van \"{screen}\" is een id nodig."
+msgstr "Voor het openen van “{screen}” is een id nodig."
 
 #: src/deeplink/build.ts
 #, fuzzy
 msgid "Opening \"{screenName}\" needs an id."
-msgstr "Voor het openen van \"{screenName}\" is een id nodig."
+msgstr "Voor het openen van “{screenName}” is een id nodig."
 
 #: src/content/pages/components/ReplayBuildOrders.tsx
 #, fuzzy
@@ -43684,7 +43687,7 @@ msgstr "Onderdelenpakket"
 #: src/lego/pack.ts
 #, fuzzy
 msgid "parts pack \"{packId}\" is inconsistent: the manifest describes {described} bytes of geometry but {file} holds {held}. Reload, and rebuild the pack if it persists."
-msgstr "onderdelenpakket \"{packId}\" is inconsistent: het manifest beschrijft {described} bytes geometrie, maar {file} bevat er {held}. Laad opnieuw, en bouw het pakket opnieuw als het probleem blijft."
+msgstr "onderdelenpakket “{packId}” is inconsistent: het manifest beschrijft {described} bytes geometrie, maar {file} bevat er {held}. Laad opnieuw, en bouw het pakket opnieuw als het probleem blijft."
 
 #: src/lego/index.ts
 #, fuzzy
@@ -43806,7 +43809,7 @@ msgstr "Eerdere privéberichten en kanaalgesprekken die op dit apparaat zijn opg
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
 msgid "Past load-test reports, newest first. Select a run to see its latency breakdown."
-msgstr "Eerdere rapporten van belastingstests, nieuwste eerst. Kies een testrun om de verdeling van de latentie te zien."
+msgstr "Eerdere rapporten van belastingtests, nieuwste eerst. Kies een testrun om de verdeling van de latentie te zien."
 
 #: src/lego/pages/components/ProportionsPanel.tsx
 #, fuzzy
@@ -44814,9 +44817,10 @@ msgid "Played"
 msgstr "Gespeeld"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Gespeeld"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -45017,7 +45021,7 @@ msgstr "De wedstrijd spelen…"
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Playing with \"{projectName}\""
-msgstr "Spelen met \"{projectName}\""
+msgstr "Spelen met “{projectName}”"
 
 #: src/scenario/triggerTypes.ts
 #, fuzzy
@@ -45220,7 +45224,7 @@ msgstr "pre-release"
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
 msgid "Pre-seed accounts so a load test can run with registration off."
-msgstr "Accounts vooraf aanmaken, zodat een belastingstest kan draaien met registratie uit."
+msgstr "Accounts vooraf aanmaken, zodat een belastingtest kan draaien met registratie uit."
 
 #: src/content/pages/components/EngineRow.tsx
 #: src/content/pages/StorageSection.tsx
@@ -48025,7 +48029,7 @@ msgstr "verwijderd"
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "Removed \"{name}\" from Chobby"
-msgstr "\"{name}\" uit Chobby verwijderd"
+msgstr "“{name}” uit Chobby verwijderd"
 
 #: src/content/pages/components/MissionRuntimeSection.tsx
 #, fuzzy
@@ -48355,7 +48359,7 @@ msgstr "vervangen"
 #: src/scenario/pages/components/BlueprintPanel.tsx
 #, fuzzy
 msgid "Replaced \"{layoutName}\" in {dest}."
-msgstr "\"{layoutName}\" vervangen in {dest}."
+msgstr "“{layoutName}” vervangen in {dest}."
 
 #. placeholder {0}: installResult.path
 #: src/mapconv/pages/CompilePage.tsx
@@ -48897,7 +48901,7 @@ msgstr "Originelen herstellen"
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
 msgid "Restored \"{copyName}\"."
-msgstr "\"{copyName}\" hersteld."
+msgstr "“{copyName}” hersteld."
 
 #: src/content/pages/components/Convert3doDrawer.tsx
 #, fuzzy
@@ -49780,7 +49784,7 @@ msgstr "Bestand uit archief opslaan"
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "Save games"
-msgstr "Opgeslagen spellen"
+msgstr "Spelstanden"
 
 #: src/lego/pages/components/ExportDrawer.tsx
 #, fuzzy
@@ -49929,7 +49933,7 @@ msgstr "Opgeslagen"
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "Saved \"{copyName}\" to your presets."
-msgstr "\"{copyName}\" opgeslagen in je voorinstellingen."
+msgstr "“{copyName}” opgeslagen in je voorinstellingen."
 
 #: src/lego/pages/components/VariantMenu.tsx
 #, fuzzy
@@ -49940,7 +49944,7 @@ msgstr "“{name}” naast deze eenheid opgeslagen."
 #: src/content/pages/components/KeymapsPanel.tsx
 #, fuzzy
 msgid "Saved \"{trimmed}\"."
-msgstr "\"{trimmed}\" opgeslagen."
+msgstr "“{trimmed}” opgeslagen."
 
 #. placeholder {0}: i + 1
 #: src/startbox/StartBoxPresetsPopover.tsx
@@ -50007,12 +50011,12 @@ msgstr "In het spel vanaf de grond opgeslagen met de coilbox-widget."
 #: src/home/continue.ts
 #, fuzzy
 msgid "Saved game"
-msgstr "Opgeslagen spel"
+msgstr "Spelstand"
 
 #: src/play/pages/components/saves/SaveShelf.tsx
 #, fuzzy
 msgid "Saved games"
-msgstr "Opgeslagen spellen"
+msgstr "Spelstanden"
 
 #: src/lego/pages/components/BuildMenuSection.tsx
 #, fuzzy
@@ -50062,7 +50066,7 @@ msgstr "Opgeslagen uit een scenario."
 #: src/blueprint/library.ts
 #, fuzzy
 msgid "Saved out of the scenario \"{scenarioName}\"."
-msgstr "Opgeslagen uit het scenario \"{scenarioName}\"."
+msgstr "Opgeslagen uit het scenario “{scenarioName}”."
 
 #: src/lego/pages/components/AnimationPanel.tsx
 #, fuzzy
@@ -50108,12 +50112,12 @@ msgstr "Opgeslagen. Het bestand zoals het was, staat in {saved}."
 #: src/play/PlayProvider.tsx
 #, fuzzy
 msgid "Savegame"
-msgstr "Opgeslagen spel"
+msgstr "Spelstand"
 
 #: src/content/storageLabels.ts
 #, fuzzy
 msgid "Saves"
-msgstr "Opgeslagen spellen"
+msgstr "Spelstanden"
 
 #: src/content/pages/components/MatchStatsImageButton.tsx
 #, fuzzy
@@ -50128,7 +50132,7 @@ msgstr "Slaat de kaart op met deze laag erop, de legenda, en eronder de kaart, r
 #: src/content/pages/components/ConfigProfilesPanel.tsx
 #, fuzzy
 msgid "Saves your current config as \"Automatic backup\" just before a restore overwrites it, replacing the last one."
-msgstr "Slaat je huidige configuratie op als \"Automatische back-up\" vlak voordat herstellen haar overschrijft. De vorige wordt vervangen."
+msgstr "Slaat je huidige configuratie op als “Automatische back-up” vlak voordat herstellen haar overschrijft. De vorige wordt vervangen."
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/content/pages/components/FilePreview.tsx
@@ -50587,7 +50591,7 @@ msgstr "Gewijzigde eenheden zoeken"
 #: src/workshop/pages/components/ChangesPanel.tsx
 #, fuzzy
 msgid "Search changed units, or \"hp > 3000\""
-msgstr "Gewijzigde eenheden zoeken, of \"hp > 3000\""
+msgstr "Gewijzigde eenheden zoeken, of “hp > 3000”"
 
 #: src/lego/pages/components/SwapModuleDrawer.tsx
 #, fuzzy
@@ -51199,7 +51203,7 @@ msgstr "Kies het programma Open Annihilation"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Kies na het volgende compileren Splats schrijven, anders wordt het gronddetail uitgerekt over de nieuwe grootte."
+msgstr "Kies na het volgende compileren Gronddetail schrijven, anders wordt het gronddetail uitgerekt over de nieuwe grootte."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -53586,7 +53590,7 @@ msgstr "Maakt gekartelde randen glad. Kost veel bij een hoog aantal samples."
 #: src/lego/pages/components/ModelViewport.tsx
 #, fuzzy
 msgid "Snapped to \"{snappedTo}\". Hold Alt to place freely"
-msgstr "Uitgelijnd op \"{snappedTo}\". Houd Alt ingedrukt om vrij te plaatsen"
+msgstr "Uitgelijnd op “{snappedTo}”. Houd Alt ingedrukt om vrij te plaatsen"
 
 #: src/lego/resizePackBlock.ts
 #, fuzzy
@@ -53666,7 +53670,7 @@ msgstr "Sommige kaarten konden niet opgesomd worden."
 #: src/multiplayer/pages/BattleRoomPage.tsx
 #, fuzzy
 msgid "Some of \"{presetName}\" did not take"
-msgstr "Een deel van \"{presetName}\" is niet overgenomen"
+msgstr "Een deel van “{presetName}” is niet overgenomen"
 
 #: src/lego/pages/components/ModuleUpdateBanner.tsx
 #, fuzzy
@@ -54400,7 +54404,7 @@ msgstr "Startgebieden"
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
 msgid "Start boxes and dots are drawn under the units, so they never hide one."
-msgstr "Startvakken en stippen worden onder de eenheden getekend, dus ze verbergen er nooit een."
+msgstr "Startgebieden en stippen worden onder de eenheden getekend, dus ze verbergen er nooit een."
 
 #: src/content/pages/components/ReplayMapHeat.tsx
 #, fuzzy
@@ -54840,7 +54844,7 @@ msgstr "Toestanden"
 #: src/lego/pack.ts
 #, fuzzy
 msgid "states \"roundPanels\" that are not a list, so shapes cannot show them."
-msgstr "vermeldt \"roundPanels\" die geen lijst zijn, dus vormen kunnen ze niet tonen."
+msgstr "vermeldt “roundPanels” die geen lijst zijn, dus vormen kunnen ze niet tonen."
 
 #: src/lego/pack.ts
 #, fuzzy
@@ -55887,9 +55891,10 @@ msgid "Temperate"
 msgstr "Gematigd"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Gematigd"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56126,7 +56131,7 @@ msgstr "Dat blauwdrukbestand is beschadigd of onvolledig."
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
 #, fuzzy
 msgid "That blueprint is now \"{savedName}\"."
-msgstr "Die blauwdruk heet nu \"{savedName}\"."
+msgstr "Die blauwdruk heet nu “{savedName}”."
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #, fuzzy
@@ -56395,7 +56400,7 @@ msgstr "Dat is een coilbox-bestand, maar geen scenario."
 #: src/home/config.ts
 #, fuzzy
 msgid "the \"{kind}\" zone"
-msgstr "de zone \"{kind}\""
+msgstr "de zone “{kind}”"
 
 #: src/content/pages/components/LivingValueChart.tsx
 #, fuzzy
@@ -56576,12 +56581,12 @@ msgstr "De kopie van {name} in de campagne kon niet opgeslagen worden: {reason}"
 #: src/campaign/carriedMap.ts
 #, fuzzy
 msgid "The campaign's map \"{title}\" was not installed, because the map reader refuses it: {reasons}"
-msgstr "De kaart \"{title}\" van de campagne is niet geïnstalleerd, omdat de kaartlezer hem weigert: {reasons}"
+msgstr "De kaart “{title}” van de campagne is niet geïnstalleerd, omdat de kaartlezer hem weigert: {reasons}"
 
 #: src/campaign/carriedMap.ts
 #, fuzzy
 msgid "The campaign's map \"{title}\" was not installed. {reason}"
-msgstr "De kaart \"{title}\" van de campagne is niet geïnstalleerd. {reason}"
+msgstr "De kaart “{title}” van de campagne is niet geïnstalleerd. {reason}"
 
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
@@ -57027,7 +57032,7 @@ msgstr "De engine logt alleen een waarschuwing en negeert deze sleutel."
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "The engine only logs a warning and ignores this key. Set weaponType to \"Shield\" instead."
-msgstr "De engine logt alleen een waarschuwing en negeert deze sleutel. Zet in plaats daarvan weaponType op \"Shield\"."
+msgstr "De engine logt alleen een waarschuwing en negeert deze sleutel. Zet in plaats daarvan weaponType op “Shield”."
 
 #: src/lego/unitCheck.ts
 #, fuzzy
@@ -57077,7 +57082,7 @@ msgstr "De engine stopte met code {code} voordat de controle klaar was."
 #: src/play/pages/SavegamesPage.tsx
 #, fuzzy
 msgid "The engine this save needs is not installed in the folder the save is in."
-msgstr "De engine die dit opgeslagen spel nodig heeft, is niet geïnstalleerd in de map waar het staat."
+msgstr "De engine die deze spelstand nodig heeft, is niet geïnstalleerd in de map waar hij staat."
 
 #: src/content/pages/components/KeyBindingEditor.tsx
 #, fuzzy
@@ -57309,7 +57314,7 @@ msgstr "Het eerste teken is de vorm en het laatste de as. Wordt alleen gelezen a
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #, fuzzy
 msgid "The first time it runs, the panel opens on its own so you can see it is there. If it never appears, press F11 in game and check \"Coilbox blueprints\" is enabled: which widgets start enabled is the game's choice, kept in a file of its own that coilbox does not edit."
-msgstr "De eerste keer dat hij draait, opent het paneel vanzelf, zodat je ziet dat het er is. Verschijnt het nooit, druk dan in het spel op F11 en controleer of \"Coilbox blueprints\" aan staat. Welke widgets aan beginnen, kiest het spel zelf, in een eigen bestand dat coilbox niet bewerkt."
+msgstr "De eerste keer dat hij draait, opent het paneel vanzelf, zodat je ziet dat het er is. Verschijnt het nooit, druk dan in het spel op F11 en controleer of “Coilbox blueprints” aan staat. Welke widgets aan beginnen, kiest het spel zelf, in een eigen bestand dat coilbox niet bewerkt."
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -57376,7 +57381,7 @@ msgstr "Het spel \"{carriedBy}\" bevat een kaart met de id \"{mapId}\", en een k
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The game {carriedBy} no longer carries the map \"{savedTitle}\". A game update may have removed it."
-msgstr "Het spel {carriedBy} bevat de kaart \"{savedTitle}\" niet meer. Misschien heeft een spelupdate hem verwijderd."
+msgstr "Het spel {carriedBy} bevat de kaart “{savedTitle}” niet meer. Misschien heeft een spelupdate hem verwijderd."
 
 #: src/operations/pages/components/OperationStage.tsx
 #, fuzzy
@@ -57680,7 +57685,7 @@ msgstr "de index van het geometriebestand is niet leesbaar"
 #: src/runlite/mapRun.ts
 #, fuzzy
 msgid "The goal \"{goal}\" cannot be reached from the start \"{start}\"."
-msgstr "Het doel \"{goal}\" kan niet bereikt worden vanaf de start \"{start}\"."
+msgstr "Het doel “{goal}” kan niet bereikt worden vanaf de start “{start}”."
 
 #. placeholder {0}: grass.error
 #: src/mapconv/pages/components/useGroundMapSwitches.tsx
@@ -57711,22 +57716,22 @@ msgstr "De grond onder het gebouw wordt geëgaliseerd als het neergezet wordt. A
 #: src/runlite/handmadeMap.ts
 #, fuzzy
 msgid "The hand-made map \"{id}\" could not be read."
-msgstr "De handgemaakte kaart \"{id}\" kon niet gelezen worden."
+msgstr "De handgemaakte kaart “{id}” kon niet gelezen worden."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "The hand-made map \"{mapTitle}\" has changed since this warpath began, and the run no longer fits it."
-msgstr "De handgemaakte kaart \"{mapTitle}\" is veranderd sinds dit Oorlogspad begon, en de tocht past er niet meer bij."
+msgstr "De handgemaakte kaart “{mapTitle}” is veranderd sinds dit Oorlogspad begon, en de tocht past er niet meer bij."
 
 #: src/runlite/handmadeMap.ts
 #, fuzzy
 msgid "The hand-made map \"{mapTitle}\" has no Warpath start and goal, so it can only be played in Conquest."
-msgstr "De handgemaakte kaart \"{mapTitle}\" heeft geen start en doel voor Oorlogspad, dus hij kan alleen in Verovering gespeeld worden."
+msgstr "De handgemaakte kaart “{mapTitle}” heeft geen start en doel voor Oorlogspad, dus hij kan alleen in Verovering gespeeld worden."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
 #, fuzzy
 msgid "The hand-made map \"{mapTitle}\" has the id \"{mapId}\", which another map in your list already uses, so it cannot be opened. Delete that map on Operations, then import this code again."
-msgstr "De handgemaakte kaart \"{mapTitle}\" heeft de id \"{mapId}\", die een andere kaart in je lijst al gebruikt, dus hij kan niet geopend worden. Verwijder die kaart bij Operaties en importeer deze code daarna opnieuw."
+msgstr "De handgemaakte kaart “{mapTitle}” heeft de id “{mapId}”, die een andere kaart in je lijst al gebruikt, dus hij kan niet geopend worden. Verwijder die kaart bij Operaties en importeer deze code daarna opnieuw."
 
 #: src/operations/pages/NewOperationPage.tsx
 #, fuzzy
@@ -58331,12 +58336,12 @@ msgstr "De afbeelding"
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "The in-world height (in elmos) that pure black in the heightmap maps to — the map's lowest point. Below 0 is underwater."
-msgstr "De hoogte in de wereld (in elmos) waarop puur zwart in de hoogtekaart uitkomt: het laagste punt van de kaart. Onder 0 is onder water."
+msgstr "De hoogte in de wereld (in elmo) waarop puur zwart in de hoogtekaart uitkomt: het laagste punt van de kaart. Onder 0 is onder water."
 
 #: src/mapconv/pages/components/AdvancedOptions.tsx
 #, fuzzy
 msgid "The in-world height (in elmos) that pure white maps to — the map's highest point. The gap between min and max sets how steep the terrain is."
-msgstr "De hoogte in de wereld (in elmos) waarop puur wit uitkomt: het hoogste punt van de kaart. Het verschil tussen min. en max. bepaalt hoe steil het terrein is."
+msgstr "De hoogte in de wereld (in elmo) waarop puur wit uitkomt: het hoogste punt van de kaart. Het verschil tussen min. en max. bepaalt hoe steil het terrein is."
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy
@@ -58438,7 +58443,7 @@ msgstr "De poten hangen niet allemaal aan één deel, dus het lichaam laten we a
 #: src/lego/walkFit.ts
 #, fuzzy
 msgid "The legs do not hang down from their joints, so \"{label}\" cannot keep the feet planted."
-msgstr "De benen hangen niet omlaag vanaf hun gewrichten, dus \"{label}\" kan de voeten niet op de grond houden."
+msgstr "De benen hangen niet omlaag vanaf hun gewrichten, dus “{label}” kan de voeten niet op de grond houden."
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
@@ -58519,7 +58524,7 @@ msgstr "De lobby wilde er geen nieuwe uitgeven. Het spel gaat door, maar als de 
 #: src/conquest/mapEditor/problemWording.ts
 #, fuzzy
 msgid "The location \"{name}\" cannot be reached from the rest of the map. Join it to another location with the Link tool."
-msgstr "De locatie \"{name}\" is niet bereikbaar vanaf de rest van de kaart. Verbind haar met een andere locatie met het gereedschap Verbinding."
+msgstr "De locatie “{name}” is niet bereikbaar vanaf de rest van de kaart. Verbind haar met een andere locatie met het gereedschap Verbinding."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -58570,12 +58575,12 @@ msgstr "De kaart"
 #: src/conquest/pages/GalaxyPage.tsx
 #, fuzzy
 msgid "The map \"{savedTitle}\" is no longer installed."
-msgstr "De kaart \"{savedTitle}\" is niet meer geïnstalleerd."
+msgstr "De kaart “{savedTitle}” is niet meer geïnstalleerd."
 
 #: src/campaign/pages/components/CampaignMapStage.tsx
 #, fuzzy
 msgid "The map \"{title}\" could not be loaded."
-msgstr "De kaart \"{title}\" kon niet geladen worden."
+msgstr "De kaart “{title}” kon niet geladen worden."
 
 #: src/scenario/pages/ScenarioEditPage.tsx
 #, fuzzy
@@ -58635,7 +58640,7 @@ msgstr "De kaart heeft lava, dus er zijn een hoogtekaart, een Min. hoogte en een
 #: src/runlite/mapRun.ts
 #, fuzzy
 msgid "The map has no location \"{id}\"."
-msgstr "De kaart heeft geen locatie \"{id}\"."
+msgstr "De kaart heeft geen locatie “{id}”."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -58722,7 +58727,7 @@ msgstr "De kaart is veranderd terwijl de bestanden werden geschreven, dus hij he
 #: src/conquest/handmade/library.ts
 #, fuzzy
 msgid "The map was installed as \"{id}\" but could not be read back, and taking it out again failed. Remove it on Operations. {detail}"
-msgstr "De kaart is geïnstalleerd als \"{id}\", maar kon niet teruggelezen worden, en hem weer weghalen is mislukt. Verwijder hem bij Operaties. {detail}"
+msgstr "De kaart is geïnstalleerd als “{id}”, maar kon niet teruggelezen worden, en hem weer weghalen is mislukt. Verwijder hem bij Operaties. {detail}"
 
 #: src/conquest/pages/components/ImportMapForm.tsx
 #, fuzzy
@@ -59175,7 +59180,7 @@ msgstr "Wat past eerst"
 #: src/campaign/pages/components/MissionRemoveButton.tsx
 #, fuzzy
 msgid "the only copy of the scenario \"{scenarioName}\", which is no longer in the scenario builder"
-msgstr "de enige kopie van het scenario \"{scenarioName}\", dat niet meer in de scenario-editor staat"
+msgstr "de enige kopie van het scenario “{scenarioName}”, dat niet meer in de scenario-editor staat"
 
 #: src/campaign/pages/components/CampaignBriefings.tsx
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
@@ -59404,12 +59409,12 @@ msgstr "De provincie {who} is niet bereikbaar vanaf de rest van de kaart. Niets 
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The province image \"{file}\" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge."
-msgstr "De provinciekaart \"{file}\" heeft te veel kleine stukjes of rafelige randen om door coilbox gelezen te worden. Schilder elke provincie als één groter gebied met een eenvoudigere rand."
+msgstr "De provinciekaart “{file}” heeft te veel kleine stukjes of rafelige randen om door coilbox gelezen te worden. Schilder elke provincie als één groter gebied met een eenvoudigere rand."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The province image \"{provincesFile}\" is {provincesWidth} by {provincesHeight} pixels and the map picture \"{pictureFile}\" is {pictureWidth} by {pictureHeight}. They must be the same size."
-msgstr "De provinciekaart \"{provincesFile}\" is {provincesWidth} bij {provincesHeight} pixels en de kaartafbeelding \"{pictureFile}\" is {pictureWidth} bij {pictureHeight}. Ze moeten even groot zijn."
+msgstr "De provinciekaart “{provincesFile}” is {provincesWidth} bij {provincesHeight} pixels en de kaartafbeelding “{pictureFile}” is {pictureWidth} bij {pictureHeight}. Ze moeten even groot zijn."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -59555,12 +59560,12 @@ msgstr "De nieuwe scan kon niet lezen wat er geïnstalleerd is."
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "The rest of \"{presetName}\" was loaded onto {gameName}."
-msgstr "De rest van \"{presetName}\" is geladen met {gameName}."
+msgstr "De rest van “{presetName}” is geladen met {gameName}."
 
 #: src/play/pages/SkirmishPage.tsx
 #, fuzzy
 msgid "The rest of \"{presetName}\" was loaded onto {gameName}. Install the game to load it whole."
-msgstr "De rest van \"{presetName}\" is op {gameName} geladen. Installeer het spel om alles te laden."
+msgstr "De rest van “{presetName}” is op {gameName} geladen. Installeer het spel om alles te laden."
 
 #: src/multiplayer/battle/hostSteps.ts
 #, fuzzy
@@ -59645,7 +59650,7 @@ msgstr "Hetzelfde idee voor radar. Standaard de zichthoogte."
 #: src/workshop/pages/components/RandomModDrawer.tsx
 #, fuzzy
 msgid "The same predicate language the unit search box takes, e.g. \"cost < 500\"."
-msgstr "Dezelfde zoektaal als het zoekvak voor eenheden, bijv. \"cost < 500\"."
+msgstr "Dezelfde zoektaal als het zoekvak voor eenheden, bijv. “cost < 500”."
 
 #: src/conquest/setup/ConquestSetupFields.tsx
 #, fuzzy
@@ -59700,7 +59705,7 @@ msgstr "De scan is geannuleerd."
 #: src/play/useBattleRun.ts
 #, fuzzy
 msgid "The scenario \"{scenarioName}\" was made for {scenarioGame}, which is a different game from {installedName}. It cannot be played here."
-msgstr "Het scenario \"{scenarioName}\" is gemaakt voor {scenarioGame}, een ander spel dan {installedName}. Het kan hier niet gespeeld worden."
+msgstr "Het scenario “{scenarioName}” is gemaakt voor {scenarioGame}, een ander spel dan {installedName}. Het kan hier niet gespeeld worden."
 
 #: src/general/FeatureToggles.tsx
 #, fuzzy
@@ -59710,22 +59715,22 @@ msgstr "De scenario- en campagnebouwers"
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The scenario file \"{file}\" for \"{name}\" cannot be used. {why}"
-msgstr "Het scenariobestand \"{file}\" voor \"{name}\" kan niet gebruikt worden. {why}"
+msgstr "Het scenariobestand “{file}” voor “{name}” kan niet gebruikt worden. {why}"
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The scenario file \"{file}\" for \"{name}\" cannot be used. It has no game and map yet. Set it up in the scenario builder and export it again."
-msgstr "Het scenariobestand \"{file}\" voor \"{name}\" kan niet gebruikt worden. Het heeft nog geen spel en kaart. Zet het op in de scenario-editor en exporteer het opnieuw."
+msgstr "Het scenariobestand “{file}” voor “{name}” kan niet gebruikt worden. Het heeft nog geen spel en kaart. Zet het op in de scenario-editor en exporteer het opnieuw."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The scenario file \"{file}\" for \"{name}\" cannot be used. The file could not be read."
-msgstr "Het scenariobestand \"{file}\" voor \"{name}\" kan niet gebruikt worden. Het bestand kon niet gelezen worden."
+msgstr "Het scenariobestand “{file}” voor “{name}” kan niet gebruikt worden. Het bestand kon niet gelezen worden."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The scenario file \"{file}\" for \"{name}\" is for the game \"{scenarioGame}\", and this map is for \"{mapGame}\". A location can only play a scenario made for the map's game."
-msgstr "Het scenariobestand \"{file}\" voor \"{name}\" is voor het spel \"{scenarioGame}\", en deze kaart is voor \"{mapGame}\". Een locatie kan alleen een scenario spelen dat voor het spel van de kaart gemaakt is."
+msgstr "Het scenariobestand “{file}” voor “{name}” is voor het spel “{scenarioGame}”, en deze kaart is voor “{mapGame}”. Een locatie kan alleen een scenario spelen dat voor het spel van de kaart gemaakt is."
 
 #: src/campaign/pages/components/StaleScenarioBadge.tsx
 #, fuzzy
@@ -60000,7 +60005,7 @@ msgstr "de spool is versie {found}, en deze coilbox leest versie {VERSION}"
 #: src/conquest/mapEditor/problemWording.ts
 #, fuzzy
 msgid "The star \"{name}\" cannot be reached from the rest of the map. Join it to another star with the Link tool."
-msgstr "De ster \"{name}\" is niet bereikbaar vanaf de rest van de kaart. Verbind hem met een andere ster met het gereedschap Verbinding."
+msgstr "De ster “{name}” is niet bereikbaar vanaf de rest van de kaart. Verbind hem met een andere ster met het gereedschap Verbinding."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
@@ -60020,7 +60025,7 @@ msgstr "De sterren veranderen nooit. De seed bepaalt de facties, waar je vijande
 #: src/runlite/mapRun.ts
 #, fuzzy
 msgid "The start and the goal are both \"{place}\". They must be different locations."
-msgstr "De start en het doel zijn allebei \"{place}\". Het moeten verschillende locaties zijn."
+msgstr "De start en het doel zijn allebei “{place}”. Het moeten verschillende locaties zijn."
 
 #: src/mapconv/problems.ts
 #, fuzzy
@@ -60055,22 +60060,22 @@ msgstr "De steilste grond die de eenheid beklimt. Begrensd tot 89."
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The surround file \"{file}\" could not be opened as an image."
-msgstr "Het randbestand \"{file}\" kon niet als afbeelding geopend worden."
+msgstr "Het randbestand “{file}” kon niet als afbeelding geopend worden."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The surround file \"{file}\" is not in the map folder."
-msgstr "Het randbestand \"{file}\" staat niet in de kaartmap."
+msgstr "Het randbestand “{file}” staat niet in de kaartmap."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The surround heightmap \"{file}\" is {wideWidth} by {wideHeight} pixels and the heightmap \"{mapHeightmap}\" is {mapWidth} by {mapHeight}. The surround must add the same whole number of pixels to all four sides."
-msgstr "De randhoogtekaart \"{file}\" is {wideWidth} bij {wideHeight} pixels en de hoogtekaart \"{mapHeightmap}\" is {mapWidth} bij {mapHeight}. De rand moet aan alle vier de zijden hetzelfde gehele aantal pixels toevoegen."
+msgstr "De randhoogtekaart “{file}” is {wideWidth} bij {wideHeight} pixels en de hoogtekaart “{mapHeightmap}” is {mapWidth} bij {mapHeight}. De rand moet aan alle vier de zijden hetzelfde gehele aantal pixels toevoegen."
 
 #: src/conquest/handmade/read.ts
 #, fuzzy
 msgid "The surround picture \"{file}\" is {wideWidth} by {wideHeight} pixels. It must be {wantWidth} by {wantHeight} to reach as far as the surround heightmap."
-msgstr "De randafbeelding \"{file}\" is {wideWidth} bij {wideHeight} pixels. Hij moet {wantWidth} bij {wantHeight} zijn om net zo ver te reiken als de randhoogtekaart."
+msgstr "De randafbeelding “{file}” is {wideWidth} bij {wideHeight} pixels. Hij moet {wantWidth} bij {wantHeight} zijn om net zo ver te reiken als de randhoogtekaart."
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -60090,7 +60095,7 @@ msgstr "De testmutator brengt {conditionCount} voorwaarden en {actionCount} acti
 #: src/lego/pages/components/TexturePicker.tsx
 #, fuzzy
 msgid "The texture file has changed."
-msgstr "Het texturebestand is gewijzigd."
+msgstr "Het textuurbestand is gewijzigd."
 
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
@@ -60386,12 +60391,12 @@ msgstr "De eenheid werpt een lokmiddel uit telkens als er een raket op haar afko
 #: src/lego/generateChecked.ts
 #, fuzzy
 msgid "The unit's lowest point is {distance} elmos above the ground."
-msgstr "Het laagste punt van de eenheid ligt {distance} elmos boven de grond."
+msgstr "Het laagste punt van de eenheid ligt {distance} elmo boven de grond."
 
 #: src/lego/generateChecked.ts
 #, fuzzy
 msgid "The unit's lowest point is {distance} elmos below the ground."
-msgstr "Het laagste punt van de eenheid ligt {distance} elmos onder de grond."
+msgstr "Het laagste punt van de eenheid ligt {distance} elmo onder de grond."
 
 #: src/lego/pages/components/FitPlanDrawer.tsx
 #, fuzzy
@@ -61027,7 +61032,7 @@ msgstr "Deze uitdagingscode is gemaakt met een nieuwere versie van coilbox."
 #: src/runlite/handmadeMap.ts
 #, fuzzy
 msgid "This challenge is a Warpath run on the hand-made map \"{mapTitle}\", and the copy installed here has no Warpath start and goal, so the challenge was not started."
-msgstr "Deze uitdaging is een Oorlogspad-tocht op de handgemaakte kaart \"{mapTitle}\", en de kopie die hier geïnstalleerd is, heeft geen start en doel voor Oorlogspad, dus de uitdaging is niet gestart."
+msgstr "Deze uitdaging is een Oorlogspad-tocht op de handgemaakte kaart “{mapTitle}”, en de kopie die hier geïnstalleerd is, heeft geen start en doel voor Oorlogspad, dus de uitdaging is niet gestart."
 
 #: src/operations/pages/components/ImportForm.tsx
 #, fuzzy
@@ -61067,12 +61072,12 @@ msgstr "Deze uitdagingslink is voor een onbekende spelmodus."
 #: src/runlite/pages/components/ImportChallengeForm.tsx
 #, fuzzy
 msgid "This challenge needs \"{gameShortname}\", which isn't installed. Install it from Content → Games, then try again."
-msgstr "Deze uitdaging heeft \"{gameShortname}\" nodig, dat niet geïnstalleerd is. Installeer het via Inhoud → Spellen en probeer het opnieuw."
+msgstr "Deze uitdaging heeft “{gameShortname}” nodig, dat niet geïnstalleerd is. Installeer het via Inhoud → Spellen en probeer het opnieuw."
 
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
 #, fuzzy
 msgid "This challenge needs \"{shortname}\", which isn't installed. Install it from Content → Games, then try again."
-msgstr "Deze uitdaging heeft \"{shortname}\" nodig, dat niet geïnstalleerd is. Installeer het via Inhoud → Spellen en probeer het opnieuw."
+msgstr "Deze uitdaging heeft “{shortname}” nodig, dat niet geïnstalleerd is. Installeer het via Inhoud → Spellen en probeer het opnieuw."
 
 #: src/runlite/challenge.ts
 #, fuzzy
@@ -61683,7 +61688,7 @@ msgstr "Deze kaart heeft geen water: niets erop ligt onder de waterlijn, en de l
 #: src/operations/pages/components/MapsNotListed.tsx
 #, fuzzy
 msgid "This map has the id \"{mapId}\", which a map in the list above already uses, so the map is not listed. Change the id in its map.json and import it again."
-msgstr "Deze kaart heeft de id \"{mapId}\", die al door een kaart in de lijst hierboven gebruikt wordt, dus de kaart wordt niet getoond. Wijzig de id in de map.json en importeer hem opnieuw."
+msgstr "Deze kaart heeft de id “{mapId}”, die al door een kaart in de lijst hierboven gebruikt wordt, dus de kaart wordt niet getoond. Wijzig de id in de map.json en importeer hem opnieuw."
 
 #: src/content/pages/components/MapNotInstalled.tsx
 #, fuzzy
@@ -62647,7 +62652,7 @@ msgstr "Deze eenheid heeft geen onderdelen, dus er is niets om op te tellen."
 #: src/lego/pages/components/ScriptTab.tsx
 #, fuzzy
 msgid "This unit has no piece called \"{name}\". The engine fails to load a script that names a piece the model does not have."
-msgstr "Deze eenheid heeft geen deel met de naam \"{name}\". De engine laadt geen script dat een deel noemt dat het model niet heeft."
+msgstr "Deze eenheid heeft geen deel met de naam “{name}”. De engine laadt geen script dat een deel noemt dat het model niet heeft."
 
 #: src/lego/mutator.ts
 #: src/lego/pages/components/ExportDrawer.tsx
@@ -62705,7 +62710,7 @@ msgstr "Deze eenheid draait haar eigen script en heeft dus geen acties om te ton
 #: src/lego/pack.ts
 #, fuzzy
 msgid "This unit was built against the \"{builtAgainst}\" pack, and that pack is not installed."
-msgstr "Deze eenheid is gebouwd tegen het pakket \"{builtAgainst}\", en dat pakket is niet geïnstalleerd."
+msgstr "Deze eenheid is gebouwd tegen het pakket “{builtAgainst}”, en dat pakket is niet geïnstalleerd."
 
 #: src/lego/styleFromUnit.ts
 #, fuzzy
@@ -62721,7 +62726,7 @@ msgstr "Deze eenheid is niet gegenereerd."
 #: src/lego/pack.ts
 #, fuzzy
 msgid "This unit's atlas, \"{texture}\", is not installed, so it is drawn with \"{drawnWith}\" instead. An export still names its own."
-msgstr "De atlas van deze eenheid, \"{texture}\", is niet geïnstalleerd, dus ze wordt in plaats daarvan met \"{drawnWith}\" getekend. Een export noemt nog steeds de eigen atlas."
+msgstr "De atlas van deze eenheid, “{texture}”, is niet geïnstalleerd, dus ze wordt in plaats daarvan met “{drawnWith}” getekend. Een export noemt nog steeds de eigen atlas."
 
 #: src/workshop/pages/components/UnitFieldGroups.tsx
 #, fuzzy
@@ -63179,12 +63184,12 @@ msgstr "Te lang om als <0>coilbox://</0>-link te delen. Kopieer de code zelf, of
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Took \"{def}\" off the buildable list."
-msgstr "\"{def}\" van de bouwbare lijst gehaald."
+msgstr "“{def}” van de bouwbare lijst gehaald."
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Took \"{name}\" off the withheld list."
-msgstr "\"{name}\" van de achtergehouden lijst gehaald."
+msgstr "“{name}” van de achtergehouden lijst gehaald."
 
 #: src/conquest/mapEditor/MapEditorPage.tsx
 #: src/general/pages/SettingsSection.tsx
@@ -64017,7 +64022,7 @@ msgstr "Twee kanten"
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy
 msgid "two spots are {distance} elmos apart, at {ax}, {az} and {bx}, {bz}"
-msgstr "twee plekken liggen {distance} elmos uit elkaar, op {ax}, {az} en {bx}, {bz}"
+msgstr "twee plekken liggen {distance} elmo uit elkaar, op {ax}, {az} en {bx}, {bz}"
 
 #: src/lego/proposePlan.ts
 #, fuzzy
@@ -64245,7 +64250,7 @@ msgstr "{name} niet meer declareren"
 #: src/scenario/pages/components/VarPanel.tsx
 #, fuzzy
 msgid "Undeclared variable \"{name}\"."
-msgstr "Niet-gedeclareerde variabele \"{name}\"."
+msgstr "Niet-gedeclareerde variabele “{name}”."
 
 #: src/content/pages/components/BulkDeleteReplaysPanel.tsx
 #, fuzzy
@@ -64361,7 +64366,7 @@ msgstr "Niet meer volgen"
 #: src/play/FollowedPacksView.tsx
 #, fuzzy
 msgid "Unfollow \"{title}\"? Its presets go. Copies you saved stay."
-msgstr "\"{title}\" niet meer volgen? De voorinstellingen ervan verdwijnen. Kopieën die je hebt opgeslagen, blijven."
+msgstr "“{title}” niet meer volgen? De voorinstellingen ervan verdwijnen. Kopieën die je hebt opgeslagen, blijven."
 
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #, fuzzy
@@ -64776,7 +64781,7 @@ msgstr "Gemaakte eenheden"
 #: src/workshop/randomMod.ts
 #, fuzzy
 msgid "units matching \"{query}\""
-msgstr "eenheden die passen bij \"{query}\""
+msgstr "eenheden die passen bij “{query}”"
 
 #: src/content/pages/components/ReplayArmies.tsx
 #, fuzzy
@@ -64875,7 +64880,7 @@ msgstr "Onbekend"
 #: src/deeplink/parse.ts
 #, fuzzy
 msgid "Unknown action \"{shownAction}\"."
-msgstr "Onbekende actie \"{shownAction}\"."
+msgstr "Onbekende actie “{shownAction}”."
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -64885,7 +64890,7 @@ msgstr "onbekend kaartobject"
 #: src/workshop/searchQuery.ts
 #, fuzzy
 msgid "Unknown field \"{identifier}\". Try hp, speed, cost, metal, energy, buildtime, los, or a unit field's own name."
-msgstr "Onbekend veld \"{identifier}\". Probeer hp, speed, cost, metal, energy, buildtime, los, of de eigen naam van een eenheidsveld."
+msgstr "Onbekend veld “{identifier}”. Probeer hp, speed, cost, metal, energy, buildtime, los, of de eigen naam van een eenheidsveld."
 
 #: src/content/pages/ReplaysPage.tsx
 #, fuzzy
@@ -64895,7 +64900,7 @@ msgstr "Onbekend"
 #: src/deeplink/parse.ts
 #, fuzzy
 msgid "Unknown screen \"{screen}\"."
-msgstr "Onbekend scherm \"{screen}\"."
+msgstr "Onbekend scherm “{screen}”."
 
 #: src/lobby-servers/pages/SettingsSection.tsx
 #: src/multiplayer/LobbyStatusButton.tsx
@@ -65254,7 +65259,7 @@ msgstr "Bijwerken naar nieuwste: {title}"
 #: src/campaign/pages/components/MissionScenarioUpdateButton.tsx
 #, fuzzy
 msgid "Update to the latest \"{liveName}\"?"
-msgstr "Bijwerken naar de nieuwste \"{liveName}\"?"
+msgstr "Bijwerken naar de nieuwste “{liveName}”?"
 
 #: src/blueprint/pages/components/WidgetPanel.tsx
 #: src/widgets/pages/CoilboxWidgets.tsx
@@ -65430,7 +65435,7 @@ msgstr "Gebruiken"
 #: src/scenario/pages/components/SetupPanel.tsx
 #, fuzzy
 msgid "Use \"{presetName}\""
-msgstr "\"{presetName}\" gebruiken"
+msgstr "“{presetName}” gebruiken"
 
 #: src/multiplayer/battles/GameVersionNotice.tsx
 #, fuzzy
@@ -67830,9 +67835,10 @@ msgid "Won"
 msgstr "Gewonnen"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Gewonnen"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67847,7 +67853,7 @@ msgstr "Elke onderscheiding gewonnen"
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Won in battles (more for elites and bosses) and collected at salvage caches. Spend it at depots on unit unlocks, perks, and repairs."
-msgstr "Gewonnen in gevechten (meer bij elites en bazen) en verzameld bij bergingsdepots. Besteed het bij depots aan eenheidsontgrendelingen, voordelen en reparaties."
+msgstr "Gewonnen in gevechten (meer bij elites en bazen) en verzameld bij schrootdepots. Besteed het bij depots aan eenheidsontgrendelingen, voordelen en reparaties."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -68032,8 +68038,9 @@ msgid "Write features Lua"
 msgstr "Lua voor kaartobjecten schrijven"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Splats schrijven"
+msgstr "Gronddetail schrijven"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
@@ -68059,7 +68066,7 @@ msgstr "mapinfo.lua schrijven"
 #: src/profile/health.ts
 #, fuzzy
 msgid "Write root \"{writeRootPath}\" is outside the package (\"{appDir}\"). Downloads and release updates would land there, not with the package. Point the write root at a folder under the package."
-msgstr "Schrijfmap \"{writeRootPath}\" ligt buiten het pakket (\"{appDir}\"). Downloads en release-updates zouden daar terechtkomen, niet bij het pakket. Laat de schrijfmap naar een map binnen het pakket wijzen."
+msgstr "Schrijfmap “{writeRootPath}” ligt buiten het pakket (“{appDir}”). Downloads en release-updates zouden daar terechtkomen, niet bij het pakket. Laat de schrijfmap naar een map binnen het pakket wijzen."
 
 #: src/lego/pages/components/WriteSkeletons.tsx
 #, fuzzy
@@ -68236,7 +68243,7 @@ msgstr "Geschreven:"
 #: src/play/ChobbyPresetsView.tsx
 #, fuzzy
 msgid "Wrote \"{name}\" to Chobby"
-msgstr "\"{name}\" naar Chobby geschreven"
+msgstr "“{name}” naar Chobby geschreven"
 
 #. placeholder {0}: result.groups.length
 #: src/content/pages/components/Convert3doDrawer.tsx
@@ -68448,7 +68455,7 @@ msgstr "Je volgt dat pakket al."
 #: src/conquest/pages/components/ConquestImportChallengeForm.tsx
 #, fuzzy
 msgid "You already have a conquest on the hand-made map \"{mapTitle}\", and a map holds one conquest at a time. Abandon that conquest on Operations, then import this code again."
-msgstr "Je hebt al een Verovering op de handgemaakte kaart \"{mapTitle}\", en op een kaart past maar één Verovering tegelijk. Geef die Verovering op bij Operaties en importeer deze code daarna opnieuw."
+msgstr "Je hebt al een Verovering op de handgemaakte kaart “{mapTitle}”, en op een kaart past maar één Verovering tegelijk. Geef die Verovering op bij Operaties en importeer deze code daarna opnieuw."
 
 #: src/lobby-servers/AddAccountForm.tsx
 #: src/lobby-servers/pages/SettingsSection.tsx

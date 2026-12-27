@@ -10,7 +10,7 @@ msgstr ""
 #: src/content/mapImage.ts
 #, fuzzy
 msgid " in {window}"
-msgstr " κατά {window}"
+msgstr " ({window})"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -552,7 +552,7 @@ msgstr "{0, plural, one {Αλλάζει {changeCount} από # μονάδα} oth
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{0, plural, one {{contributing} of {available} has anything on this layer in {when}.} other {{contributing} of {available} have anything on this layer in {when}.}}"
-msgstr "{0, plural, one {{contributing} από {available} έχει κάτι σε αυτό το επίπεδο κατά {when}.} other {{contributing} από {available} έχουν κάτι σε αυτό το επίπεδο κατά {when}.}}"
+msgstr "{0, plural, one {{contributing} από {available} έχει κάτι σε αυτό το επίπεδο ({when}).} other {{contributing} από {available} έχουν κάτι σε αυτό το επίπεδο ({when}).}}"
 
 #. placeholder {0}: rest.length
 #: src/home/zones/Greeting.tsx
@@ -1357,7 +1357,7 @@ msgstr "{0, plural, one {# μονάδα επιλεγμένη} other {# μονά�
 #: src/campaign/pages/components/BriefingFacts.tsx
 #, fuzzy
 msgid "{0, plural, one {# unit withheld} other {# units withheld}}"
-msgstr "{0, plural, one {# μονάδα δεν διατίθεται} other {# μονάδες δεν διατίθενται}}"
+msgstr "{0, plural, one {# μονάδα αποκλεισμένη} other {# μονάδες αποκλεισμένες}}"
 
 #. placeholder {0}: menu.length
 #. placeholder {1}: off.length
@@ -2717,9 +2717,10 @@ msgid "{count, plural, one {# feature would be added.} other {# features would b
 msgstr "{count, plural, one {Θα προστεθεί # αντικείμενο.} other {Θα προστεθούν # αντικείμενα.}}"
 
 #: src/content/pages/components/FolderRow.tsx
+#, fuzzy
 msgctxt "installed games"
 msgid "{count, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{count, plural, one {# παιχνίδι} other {# παιχνίδια}}"
 
 #: src/scenario/pages/components/DialoguePanel.tsx
 #, fuzzy
@@ -3276,7 +3277,7 @@ msgstr "{errors, plural, one {# προσπάθεια {command} απέτυχε, �
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{events} in {when}, from {fromMatches}."
-msgstr "{events} κατά {when}, από {fromMatches}."
+msgstr "{events} ({when}), από {fromMatches}."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -3994,9 +3995,10 @@ msgid "{games, plural, one {# game} other {# games}}"
 msgstr "{games, plural, one {# παιχνίδι} other {# παιχνίδια}}"
 
 #: src/profile/health.ts
+#, fuzzy
 msgctxt "installed games"
 msgid "{games, plural, one {# game} other {# games}}"
-msgstr ""
+msgstr "{games, plural, one {# παιχνίδι} other {# παιχνίδια}}"
 
 #: src/packs/pages/components/ImportPackForm.tsx
 #, fuzzy
@@ -9477,7 +9479,7 @@ msgstr "+{reward} λάφυρα"
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
 msgid "+{salvage} salvage"
-msgstr "+{salvage} ανάκτηση"
+msgstr "+{salvage} λάφυρα"
 
 #: src/runlite/generate.ts
 #, fuzzy
@@ -11757,7 +11759,7 @@ msgstr "Σχετικά με τη διαδρομή της Python"
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "About the ramp"
-msgstr "Σχετικά με τη σταδιακή αύξηση"
+msgstr "Σχετικά με την κλιμάκωση"
 
 #: src/content/pages/components/ReplayMapUnits.tsx
 #, fuzzy
@@ -14257,7 +14259,7 @@ msgstr "Αρχειοθήκες ({archiveCount})"
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Archives and Rapid"
-msgstr "Αρχεία και Rapid"
+msgstr "Αρχειοθήκες και Rapid"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -19974,7 +19976,7 @@ msgstr "Η σύμπτυξη της πλαϊνής στήλης την κρύβε
 #: src/runlite/galaxyAdapter.ts
 #, fuzzy
 msgid "Collect salvage"
-msgstr "Συλλογή ανακτήσιμων υλικών"
+msgstr "Συλλογή λαφύρων"
 
 #: src/workshop/pages/components/CollectionsPanel.tsx
 #: src/workshop/pages/components/RandomModDrawer.tsx
@@ -33030,7 +33032,7 @@ msgstr "Σπρώχνει την κάννη πίσω κατά μήκος του �
 #: src/content/replayEventList.ts
 #, fuzzy
 msgid "Kill"
-msgstr "Εξουδετέρωση"
+msgstr "Εξόντωση"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
 #, fuzzy
@@ -34772,12 +34774,13 @@ msgstr "χαμένες"
 #: src/content/pages/components/ReplayRoster.tsx
 #, fuzzy
 msgid "Lost"
-msgstr "Ηττήθηκε"
+msgstr "Ήττα"
 
 #: src/content/pages/components/ReplayUnitStats.tsx
+#, fuzzy
 msgctxt "units lost"
 msgid "Lost"
-msgstr ""
+msgstr "Απώλειες"
 
 #: src/challenge/record.ts
 #, fuzzy
@@ -35301,7 +35304,7 @@ msgstr "Σημείο στον χάρτη"
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "Map projects, compiling and decompiling maps"
-msgstr "Έργα χαρτών, μεταγλώττιση και αποσυμπίληση χαρτών"
+msgstr "Έργα χαρτών, μεταγλώττιση και απομεταγλώττιση χαρτών"
 
 #: src/campaign/pages/components/MissionNeedsPanel.tsx
 #, fuzzy
@@ -39620,7 +39623,7 @@ msgstr "Δεν βρέθηκε αρχειοθήκη έκδοσης για το {r
 #: src/downloads/hubFileDownload.ts
 #, fuzzy
 msgid "no release archives"
-msgstr "δεν υπάρχουν αρχεία έκδοσης"
+msgstr "δεν υπάρχουν αρχειοθήκες έκδοσης"
 
 #: src/downloads/hubFileDownload.ts
 #, fuzzy
@@ -40411,7 +40414,7 @@ msgstr "Καμία από τις επαναλήψεις αυτού του συν
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "None of these matches has anything on this layer in {when}."
-msgstr "Κανένας από αυτούς τους αγώνες δεν έχει τίποτα σε αυτό το επίπεδο στο {when}."
+msgstr "Κανένας από αυτούς τους αγώνες δεν έχει τίποτα σε αυτό το επίπεδο ({when})."
 
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
@@ -41988,7 +41991,7 @@ msgstr "Σε ένα βήμα, κατασκευάζει το επόμενο"
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "on average {amount} a minute in {when} within {reach} of one spot, {over}"
-msgstr "κατά μέσο όρο {amount} ανά λεπτό στο {when} σε απόσταση {reach} από ένα σημείο, {over}"
+msgstr "κατά μέσο όρο {amount} ανά λεπτό ({when}) σε απόσταση {reach} από ένα σημείο, {over}"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -44811,12 +44814,13 @@ msgstr "Ταχύτητα αναπαραγωγής"
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
 msgid "Played"
-msgstr "Παίχτηκε"
+msgstr "Παίχτηκαν"
 
 #: src/content/pages/ReplayDetailPage.tsx
+#, fuzzy
 msgctxt "date of a match"
 msgid "Played"
-msgstr ""
+msgstr "Παίχτηκε"
 
 #: src/scenario/pages/components/ScenarioTestDrawer.tsx
 #, fuzzy
@@ -51199,7 +51203,7 @@ msgstr "Επιλέξτε το πρόγραμμα Open Annihilation"
 #: src/mapconv/pages/components/MapSizeSection.tsx
 #, fuzzy
 msgid "Select Write ground detail after the next compile, or the ground detail is stretched over the new size."
-msgstr "Επιλέξτε Εγγραφή splats μετά την επόμενη μεταγλώττιση, αλλιώς η λεπτομέρεια εδάφους απλώνεται στο νέο μέγεθος."
+msgstr "Επιλέξτε Εγγραφή λεπτομέρειας εδάφους μετά την επόμενη μεταγλώττιση, αλλιώς η λεπτομέρεια εδάφους απλώνεται στο νέο μέγεθος."
 
 #: src/content/pages/components/UnitPicker.tsx
 #: src/scenario/pages/components/ContentsList.tsx
@@ -54361,8 +54365,9 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "Ξεκινήστε ένα έργο στις Τροποποιήσεις μονάδων για να επεξεργαστείτε τις μονάδες ενός παιχνιδιού."
 
 #: src/home/groupDescription.ts
+#, fuzzy
 msgid "Start a skirmish, run a campaign, or pick up an operation."
-msgstr "Ξεκινήστε μια αψιμαχία, παίξτε μια εκστρατεία ή συνεχίστε μια πράξη."
+msgstr "Ξεκινήστε μια αψιμαχία, παίξτε μια εκστρατεία ή συνεχίστε μια επιχείρηση."
 
 #: src/runlite/pages/RunPage.tsx
 #, fuzzy
@@ -55887,9 +55892,10 @@ msgid "Temperate"
 msgstr "Εύκρατος"
 
 #: src/mapconv/ownTiles/names.ts
+#, fuzzy
 msgctxt "tile set"
 msgid "Temperate"
-msgstr ""
+msgstr "Εύκρατο"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
@@ -56475,7 +56481,7 @@ msgstr "Δεν ήταν δυνατή η εκτέλεση της κίνησης: 
 #: src/general/FeatureToggles.tsx
 #, fuzzy
 msgid "The archive explorer and Rapid repositories"
-msgstr "Ο εξερευνητής αρχείων και τα αποθετήρια Rapid"
+msgstr "Ο εξερευνητής αρχειοθηκών και τα αποθετήρια Rapid"
 
 #: src/conquest/pages/components/BattleOverlay.tsx
 #, fuzzy
@@ -57047,7 +57053,7 @@ msgstr "Η μηχανή εκτελεί τα gadgets ενός χάρτη μόνο
 #: src/mapconv/pages/CompilePage.tsx
 #, fuzzy
 msgid "The engine sees it on its next archive scan. Press Rescan on the <0>Maps page</0>."
-msgstr "Η μηχανή τον βλέπει στην επόμενη σάρωση αρχείων. Πατήστε Επανασάρωση στη <0>σελίδα Χάρτες</0>."
+msgstr "Η μηχανή τον βλέπει στην επόμενη σάρωση αρχειοθηκών. Πατήστε Επανασάρωση στη <0>σελίδα Χάρτες</0>."
 
 #: src/content/pages/components/ResolveContentDrawer.tsx
 #, fuzzy
@@ -57901,12 +57907,12 @@ msgstr "Το hub έχει ήδη ίχνος αυτού του αγώνα"
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has an archive with the same name and version."
-msgstr "Το hub έχει ήδη αρχείο με το ίδιο όνομα και την ίδια έκδοση."
+msgstr "Το hub έχει ήδη αρχειοθήκη με το ίδιο όνομα και την ίδια έκδοση."
 
 #: src/hub/upload/messages.ts
 #, fuzzy
 msgid "The hub already has this archive."
-msgstr "Το hub έχει ήδη αυτό το αρχείο."
+msgstr "Το hub έχει ήδη αυτή την αρχειοθήκη."
 
 #: src/hub/assets/pictures.ts
 #, fuzzy
@@ -61459,7 +61465,7 @@ msgstr "Αυτό το URL εισαγωγής δεν είναι έγκυρο."
 #: src/deeplink/readImport.ts
 #, fuzzy
 msgid "This is {campaignPhrase}. Campaigns import from a file: turn on Mission builders in Settings, then use Campaign builder and its Import button."
-msgstr "Αυτό είναι {campaignPhrase}. Οι καμπάνιες εισάγονται από αρχείο: ενεργοποιήστε τα Εργαλεία δημιουργίας αποστολών στις Ρυθμίσεις και μετά χρησιμοποιήστε τον Δημιουργό καμπάνιας και το κουμπί Εισαγωγή του."
+msgstr "Αυτό είναι {campaignPhrase}. Οι εκστρατείες εισάγονται από αρχείο: ενεργοποιήστε τα Εργαλεία δημιουργίας αποστολών στις Ρυθμίσεις και μετά χρησιμοποιήστε τον Δημιουργό εκστρατείας και το κουμπί Εισαγωγή του."
 
 #: src/deeplink/DeepLinkHandler.tsx
 #, fuzzy
@@ -67143,7 +67149,7 @@ msgstr "Πού γυαλίζει το έδαφος σαν μέταλλο. Το λ
 #: src/content/mapAggregate.ts
 #, fuzzy
 msgid "where the most matches were at their own busiest in {when}, {over}. Each match is scaled to its busiest spot, so this is not a count"
-msgstr "όπου οι περισσότεροι αγώνες είχαν τη μεγαλύτερη δραστηριότητά τους στο {when}, {over}. Κάθε αγώνας κλιμακώνεται στο πιο πολυσύχναστο σημείο του, οπότε αυτό δεν είναι μέτρηση"
+msgstr "όπου οι περισσότεροι αγώνες είχαν τη μεγαλύτερη δραστηριότητά τους ({when}), {over}. Κάθε αγώνας κλιμακώνεται στο πιο πολυσύχναστο σημείο του, οπότε αυτό δεν είναι μέτρηση"
 
 #: src/content/mapAggregate.ts
 #, fuzzy
@@ -67805,12 +67811,12 @@ msgstr "Ανάκληση της πρόσκλησης προς {name}"
 #: src/campaign/pages/components/MissionBriefingSettings.tsx
 #, fuzzy
 msgid "Withheld units"
-msgstr "Μονάδες που δεν διατίθενται"
+msgstr "Αποκλεισμένες μονάδες"
 
 #: src/scenario/pages/components/RestrictionPanel.tsx
 #, fuzzy
 msgid "Withhold"
-msgstr "Απόκρυψη"
+msgstr "Αποκλεισμός"
 
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
@@ -67830,9 +67836,10 @@ msgid "Won"
 msgstr "Νίκη"
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
+#, fuzzy
 msgctxt "games won"
 msgid "Won"
-msgstr ""
+msgstr "Νίκες"
 
 #: src/content/pages/components/MapRecords.tsx
 #, fuzzy
@@ -67847,7 +67854,7 @@ msgstr "Κέρδισε όλες τις διακρίσεις"
 #: src/runlite/pages/components/RunHud.tsx
 #, fuzzy
 msgid "Won in battles (more for elites and bosses) and collected at salvage caches. Spend it at depots on unit unlocks, perks, and repairs."
-msgstr "Κερδίζεται σε μάχες (περισσότερο για ελίτ και αρχηγούς) και συλλέγεται σε αποθήκες ανάκτησης. Ξοδέψτε το σε αποθήκες για ξεκλειδώματα μονάδων, πλεονεκτήματα και επισκευές."
+msgstr "Κερδίζεται σε μάχες (περισσότερο για ελίτ και αρχηγούς) και συλλέγεται σε κρύπτες λαφύρων. Ξοδέψτε το σε αποθήκες για ξεκλειδώματα μονάδων, πλεονεκτήματα και επισκευές."
 
 #: src/content/pages/components/PlayerUnitUsage.tsx
 #, fuzzy
@@ -68032,8 +68039,9 @@ msgid "Write features Lua"
 msgstr "Εγγραφή Lua αντικειμένων"
 
 #: src/mapconv/pages/CompilePage.tsx
+#, fuzzy
 msgid "Write ground detail"
-msgstr "Εγγραφή splats"
+msgstr "Εγγραφή λεπτομέρειας εδάφους"
 
 #: src/blueprint/pages/components/WritePackForm.tsx
 #: src/scenario/pages/components/BlueprintPanel.tsx
