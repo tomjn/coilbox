@@ -122,33 +122,16 @@ Coilbox compiles the map, installs it and starts a match. Send a tank up the ram
 
 [Make a map from start to finish](make-a-map.md) goes on from here, with the sky and sun, trees and rocks, and how to publish the map.
 
-## Cut a tile from a map
+## Make your own tiles
 
-You can make a tile from a square of any map project, such as this one or generated land.
-
-1. With the Tiles tool on, select Cut a tile, the button with the scissors.
-2. Drag a square on the map, from one corner to the other. A panel opens with the piece in 3D.
-3. Type a Name. Under Tile set, choose New set and type a name for it, or pick a set you cut into before.
-4. Select Save tile.
-
-![The Cut a tile panel with a hill in it, named Rocky hill, for a new set named My tiles.](/screenshots/map-from-tiles/08-cut-a-tile.jpg)
-
-The tile is now in the list, in its own set. To share the set, select the button with three dots beside its name, then Save set as a zip. The other person adds the zip with Add tile set, in the same menu.
-
-## Make tiles that fit
-
-- Keep the edges level. The Cut a tile panel says Edges level when they are. If they are not, turn on Level the edges.
-- If the edges cannot be level, as on a coast, cut each tile where the ground has the same shape as at the edge of the others.
-- Give all level ground in a set the same Base height.
-- Turn on Light painted into the picture only if the picture has shadows in it. Coilbox then warns you when a tile is turned so that its shadows fall the wrong way.
-- Keep a tile that you fill a map with plain. The eye finds anything that stands out, on every copy.
+You can cut a tile out of any map project, or paint the ground yourself, and share the tiles as a set. [Make a tile set](make-a-tile-set.md) shows how.
 
 ## Where to get more tiles
 
 - Your own copy of Total Annihilation. Select the button with three dots, then Make tiles from Total Annihilation.
 - A pack of terrain sections that somebody made for that game. The same panel takes one, under Terrain sections. It needs your copy of the game too.
 - A zip that somebody shared. Select Add tile set.
-- Any map project, with Cut a tile.
+- Any map project, with [Cut a tile](make-a-tile-set.md#cut-a-tile-from-a-map).
 
 Tiles from Total Annihilation contain Cavedog's art, and so does a map made with them. So do a tile cut from an imported map, and a zip of such tiles. If you publish the map or share the zip, you share that art too.
 

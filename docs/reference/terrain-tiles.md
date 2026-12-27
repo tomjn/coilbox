@@ -2,7 +2,7 @@
 
 A terrain tile is a square or oblong piece of ground, with heights and a picture, that a map can be built from. Tiles are kept in tile sets. The format is not tied to one game, so anyone can make a set.
 
-In coilbox, sets are added, made and placed with the Tiles tool on a map project's page. Cut a tile makes a tile from a square of the map you have open, and Save set as a zip gives you a file to share. This page is the format of the files. To use the tiles, read [Build a map from terrain tiles](../developers/map-from-tiles.md).
+This page is the format of the files. You need it only to write a set with a program or by hand. To make a set in coilbox, read [Make a tile set](../developers/make-a-tile-set.md). To use the tiles, read [Build a map from terrain tiles](../developers/map-from-tiles.md).
 
 ## Layout
 
