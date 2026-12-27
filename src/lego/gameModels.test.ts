@@ -129,6 +129,19 @@ describe("gameModelRows", () => {
     expect(unresolvedUnits).toBe(0);
   });
 
+  it("lists no .fbx or .stl, which no game can draw (#7284)", () => {
+    const { rows } = gameModelRows({
+      files: ["fbx", "stl"].map((ext) => ({
+        path: `objects3d/tank.${ext}`,
+        size: 1,
+      })),
+      units: [],
+      projects: [],
+      archive: "Game.sdd",
+    });
+    expect(rows).toEqual([]);
+  });
+
   /**
    * A `.gltf` is drawn by the engine and cannot be opened here. Counting it as
    * a model the archive does not hold sends somebody looking for a file that is

@@ -2134,6 +2134,10 @@ msgstr "{analysedUnnamedGames} analizadas antes de que el grabador guardara la l
 msgid "{angle} render of this unit"
 msgstr "Vista {angle} de esta unidad"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{animations, plural, one {# left out} other {# left out}}"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "{apart} of {pairs} pairs not connected"
@@ -8498,6 +8502,10 @@ msgstr "{unit} está equipada con {key}, que ya no está en la biblioteca de arm
 msgid "{unit} loaded and ran for {seconds} seconds with no errors. How it looks is not checked."
 msgstr "{unit} se cargó y funcionó durante {seconds} segundos sin errores. Su aspecto no se comprueba."
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unit} m"
+msgstr ""
+
 #: src/lego/adoptGameScript.ts
 #, fuzzy
 msgid "{unit} names {declared} as its script, and {gameName} has no such file."
@@ -8673,6 +8681,10 @@ msgstr "{unknownShapes, plural, one {# parte es una forma que esta versión de c
 #, fuzzy
 msgid "{unlocks} unlock, {perks} perk"
 msgstr "Desbloqueos: {unlocks}, ventajas: {perks}"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unmapped, plural, one {# piece has no texture mapping, so a texture cannot be drawn on it properly.} other {# pieces have no texture mapping, so a texture cannot be drawn on them properly.}}"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -13902,6 +13914,10 @@ msgstr "Papel en la animación"
 #, fuzzy
 msgid "Animation tools"
 msgstr "Herramientas de animación"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Animations"
+msgstr ""
 
 #: src/direct/room.ts
 #, fuzzy
@@ -32442,6 +32458,10 @@ msgid "It was not made here: {problem}"
 msgstr "No se hizo aquí: {problem}"
 
 #: src/lego/pages/components/ImportResult.tsx
+msgid "It was not made here: coilbox has never written a file in this format, so it cannot be a unit coming home as parts."
+msgstr ""
+
+#: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "It was not made here: This is a .3do, the older model format. Coilbox has never written one, so it cannot be a model coming home, and it has been converted instead."
 msgstr "No se hizo aquí: es un .3do, el formato de modelo antiguo. Coilbox nunca ha escrito uno, así que no puede ser un modelo que vuelve, y se ha convertido en su lugar."
@@ -40284,6 +40304,10 @@ msgstr "sin texto, así que el panel de objetivos muestra una línea en blanco"
 #, fuzzy
 msgid "no text, so the radio panel opens on an empty message"
 msgstr "sin texto, así que el panel de radio se abre con un mensaje vacío"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "No texture mapping, so it opens untextured"
+msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -57512,6 +57536,10 @@ msgstr "El archivo no contiene JSON."
 msgid "The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it."
 msgstr "El archivo tenía varios objetos en su nivel superior y un modelo de Spring tiene exactamente una parte raíz, así que se ha añadido una raíz que los contiene. Renómbrala como deba llamarla el script de la unidad."
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "The file has pictures stored inside it, and coilbox does not take them out. Save the texture as a file beside the model and open the model again."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 #, fuzzy
 msgid "The file in the map's folder is overwritten."
@@ -64855,6 +64883,10 @@ msgstr "Difuso de las unidades"
 #, fuzzy
 msgid "Unit drawing"
 msgstr "Dibujo de unidades"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Unit in the file"
+msgstr ""
 
 #: src/campaign/slots.ts
 #, fuzzy
