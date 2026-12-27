@@ -29,6 +29,7 @@ const m = vi.hoisted(() => ({
   docText: null as string | null,
   written: null as string | null,
   files: [] as object[],
+  writeOverlays: vi.fn(),
   handle: null as unknown,
 }));
 
@@ -69,6 +70,10 @@ vi.mock("../bindings", () => ({
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcReadStartBoxes: async () => ({ boxes: null }),
   mcReadOverlays: async () => ({ files: m.files }),
+  mcWriteOverlays: async (args: unknown) => {
+    m.writeOverlays(args);
+    return { written: [], removed: [], skipped: [] };
+  },
 }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
@@ -284,6 +289,7 @@ afterEach(() => {
   m.settings = {};
   m.written = null;
   m.files = [];
+  m.writeOverlays.mockReset();
 });
 
 describe("editing points on the map", () => {
@@ -367,6 +373,32 @@ describe("with no overlay", () => {
     fireEvent.keyDown(field, { key: "Enter" });
     click(512, 640);
     await saved([[[512, 640, undefined]]]);
+  });
+});
+
+describe("compiling after an undo", () => {
+  const compile = () =>
+    act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
+    });
+
+  it("sends the key of an overlay that was added and undone as removed", async () => {
+    await setup();
+    fireEvent.click(panel().getByRole("button", { name: "Add overlay" }));
+    const field = panel().getByRole("textbox", { name: "Key" });
+    fireEvent.change(field, { target: { value: "oil" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    await compile();
+    expect(m.writeOverlays).toHaveBeenLastCalledWith(
+      expect.objectContaining({ removed: ["oil"] }),
+    );
+    expect(m.writeOverlays.mock.lastCall?.[0].overlays).toHaveLength(1);
+    fireEvent.click(undo());
+    await compile();
+    expect(m.writeOverlays).toHaveBeenLastCalledWith(
+      expect.objectContaining({ overlays: [], removed: ["oil"] }),
+    );
+    expect(m.writeOverlays).toHaveBeenCalledTimes(2);
   });
 });
 
