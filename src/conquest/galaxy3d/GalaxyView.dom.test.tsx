@@ -26,6 +26,7 @@ import type { PlanetId } from "../planets";
 import type { Unrest } from "../unrest";
 import type { CloudShadowLayer } from "./cloudShadowLayer";
 import { fireEmitters } from "./fires";
+import { EFFECT_FRAME_REFRESHES } from "./frameDemand";
 import type { GalaxyCapture, GalaxyDisplay } from "./GalaxyView";
 import type { ParticleEmitter, ParticleLayer } from "./particleLayer";
 import type { PlacedModelSources } from "./placedModelLoaders";
@@ -688,7 +689,8 @@ describe("GalaxyView with particles over a land map", () => {
   it("keeps drawing while there is an emitter", async () => {
     const draw = await open();
     h.particles[0].setEmitters([smoke]);
-    expect(draw(200)).toBe(200);
+    draw(200);
+    expect(draw(EFFECT_FRAME_REFRESHES * 50)).toBe(50);
   });
 
   it("draws the emitters it is given, and new ones on the same scene", async () => {
@@ -886,7 +888,8 @@ describe("GalaxyView with particles over a land map", () => {
     draw(200);
     expect(draw(50)).toBe(0);
     lookFrom(40);
-    expect(draw(50)).toBe(50);
+    draw(200);
+    expect(draw(EFFECT_FRAME_REFRESHES * 50)).toBe(50);
   });
 
   describe("on a Volcanic map", () => {
@@ -1018,8 +1021,84 @@ describe("GalaxyView with particles over a land map", () => {
         controls.object.position.y += distance;
         controls.update();
         draw(200);
-        expect(draw(50)).toBe(50);
+        expect(draw(EFFECT_FRAME_REFRESHES * 50)).toBe(50);
       }
+    });
+
+    describe("on a display that refreshes 60 times a second", () => {
+      const refresh = 1000 / 60;
+
+      /** Opens the map, and answers how to run its frames and pan it. */
+      async function openTimed() {
+        const prepare = vi.fn((_: { pixelRatio: number }) => false);
+        const moved = vi.spyOn(OrbitControls.prototype, "update");
+        h.terrainBuilds.mockReturnValue({ prepare });
+        let clock = 0;
+        let handle = 0;
+        const queued = new Map<number, (time: number) => void>();
+        vi.spyOn(performance, "now").mockImplementation(() => clock);
+        vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
+          queued.set(++handle, cb);
+          return handle;
+        });
+        vi.stubGlobal("cancelAnimationFrame", (n: number) => queued.delete(n));
+        render(
+          <GalaxyView
+            galaxy={{ ...galaxy, models: undefined }}
+            playerFactionId="a"
+            owners={{}}
+            display={{ reduceMotion: false, effects: true }}
+            {...temperate}
+          />,
+        );
+        await act(async () => {});
+        const controls = moved.mock.contexts[0] as OrbitControls;
+        /** Run `count` refreshes, each `ms` after the last. */
+        const run = (count: number, ms = refresh) => {
+          for (let i = 0; i < count; i++) {
+            clock += ms;
+            const due = [...queued.values()];
+            queued.clear();
+            act(() => {
+              for (const cb of due) cb(clock);
+            });
+          }
+        };
+        const pan = (count: number, ms = refresh) => {
+          for (let i = 0; i < count; i++) {
+            controls.object.position.x += i % 2 ? 1 : -1;
+            controls.update();
+            run(1, ms);
+          }
+        };
+        const ratio = () => prepare.mock.lastCall?.[0].pixelRatio;
+        // Past the ease in on the opened map.
+        run(400);
+        return { run, pan, ratio };
+      }
+
+      it("lowers the resolution while a pan's frames run long", async () => {
+        const { run, pan, ratio } = await openTimed();
+        expect(ratio()).toBe(1);
+        pan(10, refresh * 3);
+        expect(ratio()).toBeLessThan(1);
+        run(10);
+        expect(ratio()).toBe(1);
+      });
+
+      it("keeps the resolution while only the shadows move, and as a pan starts", async () => {
+        const { run, pan, ratio } = await openTimed();
+        const ratios = new Set<number | undefined>();
+        for (let i = 0; i < 20; i++) {
+          run(1);
+          ratios.add(ratio());
+        }
+        for (let i = 0; i < 20; i++) {
+          pan(1);
+          ratios.add(ratio());
+        }
+        expect([...ratios]).toEqual([1]);
+      });
     });
 
     it.each([
