@@ -38,6 +38,7 @@ function tool(doc: MapDoc) {
   return renderHook(
     (props: Props) =>
       usePointToolState({
+        ready: true,
         active: true,
         shown: true,
         handle: null,

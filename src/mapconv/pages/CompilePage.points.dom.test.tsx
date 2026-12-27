@@ -201,7 +201,13 @@ function scene() {
       getSize: (v: THREE.Vector2) => v.set(SIZE, SIZE),
     },
     camera,
-    controls: { enabled: true },
+    controls: {
+      enabled: true,
+      target: new THREE.Vector3(),
+      minDistance: 0,
+      maxDistance: 1000,
+      update: () => {},
+    },
     scale: SCALE,
     planeWidth: WORLD * SCALE,
     planeDepth: WORLD * SCALE,
@@ -885,5 +891,66 @@ describe("a file that the project does not use (issue #7245)", () => {
     await act(async () => finish());
     expect(replace.disabled).toBe(false);
     await press("Cancel");
+  });
+});
+
+describe("the problems list (issue #7246)", () => {
+  it("selects the overlay and the point, and turns the camera to it", async () => {
+    const gas = {
+      ...overlay("gas", 768),
+      points: [
+        { x: 768, z: 256, rot: 0 },
+        { x: 2048, z: 512, rot: 0 },
+      ],
+    };
+    await setup({ overlays: [overlay("oil", 256), gas] });
+    // Another tool, so that Show has to open this one.
+    key("Escape");
+    fireEvent.click(
+      await screen.findByRole(
+        "button",
+        { name: /^Problems/ },
+        { timeout: 3000 },
+      ),
+    );
+    const list = within(screen.getByRole("dialog", { name: "Problems" }));
+    const text = "1 point of the point overlay gas is outside the map.";
+    const line = (await list.findByText(text, {}, { timeout: 3000 })).closest(
+      "li",
+    ) as HTMLElement;
+    await act(async () => {
+      fireEvent.click(within(line).getByRole("button", { name: /^Show / }));
+    });
+
+    expect(rail().getAttribute("aria-pressed")).toBe("true");
+    expect(
+      panel().getByRole<HTMLInputElement>("textbox", { name: "Key" }).value,
+    ).toBe("gas");
+    expect(
+      panel().getByRole("button", { name: "Clear selection" }),
+    ).toBeTruthy();
+    const { target } = (m.handle as MapScene3D).controls;
+    expect(target.x).toBeCloseTo((2048 - WORLD / 2) * SCALE);
+    expect(target.z).toBeCloseTo((512 - WORLD / 2) * SCALE);
+  });
+
+  it("lists a file that the project does not use with the tool off", async () => {
+    m.files = [{ key: "old", own: true, overlay: null, error: null }];
+    m.draft = READY;
+    m.handle = scene().handle;
+    render(
+      <MemoryRouter>
+        <CompilePage />
+      </MemoryRouter>,
+    );
+    fireEvent.click(
+      await screen.findByRole(
+        "button",
+        { name: /^Problems/ },
+        { timeout: 3000 },
+      ),
+    );
+    const text = /uses mapconfig\/overlays\/old\.lua/;
+    expect(await screen.findByText(text, {}, { timeout: 3000 })).toBeTruthy();
   });
 });
