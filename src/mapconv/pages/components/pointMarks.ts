@@ -2,7 +2,8 @@
  * The markers of a set of points on the Compile page's 3D view: a disc on the
  * ground at each, and a ring round it that follows the terrain. The rings are
  * laid in elmos, as a scenario zone's outline is (`zonesLayer.ts`). The
- * outlines ignore depth, so a ring behind a ridge can still be found.
+ * outlines ignore depth, so a ring behind a ridge can still be found. A point
+ * with a model on it has a ring in place of its disc (issue #7286).
  */
 
 import * as THREE from "three";
@@ -40,6 +41,8 @@ export interface PointMarks {
   selectedColour: THREE.ColorRepresentation;
   /** In elmos. */
   ringRadius: number;
+  /** The indexes of the points with a model on them. */
+  withModel?: ReadonlySet<number>;
   /** Whether a point that is neither selected nor a copy has a ring. */
   plainRings: boolean;
   /** The index of the point drawn highlighted, if any. */
@@ -49,7 +52,8 @@ export interface PointMarks {
 }
 
 /** Draw them on `root`. Answers with a disc for each point, in the order they
- *  were given, and what frees everything made once it is off `root`. */
+ *  were given, and what frees everything made once it is off `root`. The disc of
+ *  a point with a model can be picked but is not drawn. */
 export function drawPointMarks(marks: PointMarks) {
   const { handle, root, points, selected, copies, groundAt } = marks;
   const discs: THREE.Object3D[] = [];
@@ -60,11 +64,11 @@ export function drawPointMarks(marks: PointMarks) {
   if (points.length === 0) return { discs, free };
 
   /** The places round a point, in elmos from it. */
-  const ringOf = (point: MapPoint, base: number) =>
+  const ringOf = (point: MapPoint, base: number, radius: number) =>
     Array.from({ length: RING_SEGMENTS + 1 }, (_, i) => {
       const angle = (i / RING_SEGMENTS) * Math.PI * 2;
-      const dx = Math.cos(angle) * marks.ringRadius;
-      const dz = Math.sin(angle) * marks.ringRadius;
+      const dx = Math.cos(angle) * radius;
+      const dz = Math.sin(angle) * radius;
       const ground = groundAt({ x: point.x + dx, z: point.z + dz });
       return [dx, ground - base + LIFT_ELMOS, dz];
     });
@@ -75,9 +79,17 @@ export function drawPointMarks(marks: PointMarks) {
     marks.selectedColour,
     24,
   );
-  owned.push(plain.dispose, chosen.dispose);
+  const unseen = new THREE.MeshBasicMaterial({
+    side: THREE.DoubleSide,
+    visible: false,
+  });
+  owned.push(plain.dispose, chosen.dispose, () => unseen.dispose());
   // The rings of all that look alike are one line, or 200 points would take 400.
-  const rings: Record<"spot" | "copy", number[]> = { spot: [], copy: [] };
+  const rings: Record<"modelPoint" | "spot" | "copy", number[]> = {
+    modelPoint: [],
+    spot: [],
+    copy: [],
+  };
   for (const [i, point] of points.entries()) {
     const base = groundAt({ x: point.x, z: point.z });
     const at = worldToScene(
@@ -96,27 +108,43 @@ export function drawPointMarks(marks: PointMarks) {
     group.add(disc);
     discs.push(disc);
 
-    const copy = copies.includes(i);
-    if (i !== selected && !copy && !marks.plainRings) continue;
-    const ring = ringOf(point, base);
-    if (i === selected) {
-      // In the group, so that it goes with the disc in a drag.
-      const line = markLine(handle, "selected", piecesOf(ring), { elmo: 1 });
-      group.add(line.object);
-      owned.push(line.free);
-      continue;
+    const drawRing = (
+      mark: "modelPoint" | "spot" | "copy" | "selected",
+      radius: number,
+    ) => {
+      const ring = ringOf(point, base, radius);
+      if (i === selected) {
+        // In the group, so that it goes with the disc in a drag.
+        const line = markLine(handle, mark, piecesOf(ring), {
+          elmo: 1,
+          colour: marks.selectedColour,
+        });
+        group.add(line.object);
+        owned.push(line.free);
+      } else if (mark !== "selected") {
+        const placed = ring.map(([x, y, z]) => [
+          at.x + x * handle.scale,
+          (base + y) * handle.scale,
+          at.z + z * handle.scale,
+        ]);
+        for (const piece of piecesOf(placed)) rings[mark].push(piece);
+      }
+    };
+    if (marks.withModel?.has(i)) {
+      disc.material = unseen;
+      drawRing(
+        "modelPoint",
+        DISC_ELMOS * (i === selected ? SELECTED_SCALE : 1),
+      );
     }
-    const placed = ring.map(([x, y, z]) => [
-      at.x + x * handle.scale,
-      (base + y) * handle.scale,
-      at.z + z * handle.scale,
-    ]);
-    const pieces = rings[copy ? "copy" : "spot"];
-    for (const piece of piecesOf(placed)) pieces.push(piece);
+    const copy = copies.includes(i);
+    if (i === selected) drawRing("selected", marks.ringRadius);
+    else if (copy || marks.plainRings)
+      drawRing(copy ? "copy" : "spot", marks.ringRadius);
   }
-  for (const mark of ["spot", "copy"] as const) {
+  for (const mark of ["modelPoint", "spot", "copy"] as const) {
     if (rings[mark].length === 0) continue;
-    const line = markLine(handle, mark, rings[mark]);
+    const line = markLine(handle, mark, rings[mark], { colour: marks.colour });
     root.add(line.object);
     owned.push(line.free);
   }

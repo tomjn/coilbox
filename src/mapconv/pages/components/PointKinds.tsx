@@ -50,7 +50,11 @@ export function PointKinds({
           from = doc,
         ) => change(changeKind(from, index, kind.id, next, rule));
         return (
-          <div key={kind.id} className="space-y-1.5">
+          <fieldset
+            key={kind.id}
+            className="min-w-0 space-y-1.5 rounded-md border border-border p-2"
+          >
+            <legend className="sr-only">{t`Kind ${i + 1}`}</legend>
             <div className="flex items-center gap-1">
               {/* With a feature picked the button shares a row with its clear one. */}
               <div className="min-w-0 flex-1 [&>span]:flex [&>span]:w-full">
@@ -95,7 +99,7 @@ export function PointKinds({
                 onEmpty={() => set({ from: undefined })}
               />
             </div>
-          </div>
+          </fieldset>
         );
       })}
       <div className="flex flex-wrap gap-1.5">

@@ -26,12 +26,19 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BIPED, projectFromPlan } from "../bodyPlans";
+import { resolveConnections } from "../connectors";
 import type { NewMesh } from "../meshGroups";
 import { type LegoProject, newProject } from "../model";
 import type { RawGeometry } from "../rawGeometry";
 import { rerollPart } from "../rerollPart";
 import { type ShapeKind, type ShapeSwatch, setShapeSwatches } from "../shapes";
-import { boxesMesh, geometryOf, meshPiece, unitOf } from "../splitFixtures";
+import {
+  boxesMesh,
+  geometryOf,
+  meshPiece,
+  NO_PARTS,
+  unitOf,
+} from "../splitFixtures";
 import { holdTextures } from "../textureStore";
 import type { LegoDocumentSession } from "../useLegoDocument";
 import type { SplitTool } from "./components/useSplitTool";
@@ -1144,6 +1151,8 @@ describe("the split tool (#7280)", () => {
     expect(viewSplit?.groups.triangles).toEqual([24, 12]);
     fireEvent.click(row(/Group 2 12 triangles/));
     expect([...(viewSplit?.picked ?? [])]).toEqual([1]);
+    expect(row(/Group 2/).querySelector("svg")).not.toBeNull();
+    expect(row(/Group 1/).querySelector("svg")).toBeNull();
     act(() => viewSplit?.onToggle(0));
     expect(row(/Group 1 24 triangles/).getAttribute("aria-pressed")).toBe(
       "true",
@@ -1182,6 +1191,36 @@ describe("the split tool (#7280)", () => {
       "hull2",
     ]);
     expect(doc.current.select).toHaveBeenCalledWith(next.pieces[2].id);
+  });
+
+  it("names the pieces a split lets go of", async () => {
+    await open();
+    expect(notice).not.toHaveBeenCalled();
+    cleanup();
+    // The large group is the top of the hull's box, and the hat sits on it.
+    const { project } = resolveConnections(
+      unitOf([
+        meshPiece(loadedRaw as RawGeometry, "hull", "m"),
+        meshPiece(loadedRaw as RawGeometry, "hat", "m", {
+          parentId: "hull",
+          connection: { connector: "-y", to: "+y" },
+        }),
+      ]),
+      NO_PARTS,
+    );
+    show(project, "hull");
+    fireEvent.click(await screen.findByRole("button", { name: "Split piece" }));
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) =>
+      geometryOf([MESH, ...meshes]),
+    );
+    fireEvent.click(row(/Group 1/));
+    fireEvent.click(make());
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      level: "info",
+      body: "Detached: hat",
+    });
   });
 
   it("changes nothing when the write fails, and says so", async () => {

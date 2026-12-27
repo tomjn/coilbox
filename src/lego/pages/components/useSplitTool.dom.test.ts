@@ -129,6 +129,11 @@ describe("the split tool in the view", () => {
     expect(box.visible).toBe(false);
   });
 
+  it("colours triangles that face away, as the model draws them", () => {
+    const { layer } = setUp();
+    expect((layer().material as THREE.Material).side).toBe(THREE.DoubleSide);
+  });
+
   it("takes it all away again when it ends", () => {
     const { state, view, layer } = setUp();
     view.rerender({ now: null });
