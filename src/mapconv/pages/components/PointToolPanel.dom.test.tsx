@@ -213,6 +213,12 @@ describe("the selected overlay", () => {
     expect(screen.getByText("2. X 3, Z 4")).toBeTruthy();
   });
 
+  it("has X and Z off while the map's size is not known", () => {
+    show([overlay()], { point: 0 }, {}, 0);
+    expect([field("X").disabled, field("Z").disabled]).toEqual([true, true]);
+    expect(field("Angle").disabled).toBe(false);
+  });
+
   it("clears the value of a point whose field is emptied", () => {
     show([overlay()], { point: 0 });
     type("Value", "");
