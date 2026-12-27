@@ -16,6 +16,7 @@ import { clampToMap } from "@/placement/pointer";
 
 import type { MapDoc, MapPoint, OverlayPoint, PointOverlay } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
+import { UNMARKED } from "./placedCopies";
 import {
   changeThing,
   deleteThing,
@@ -159,7 +160,9 @@ export function placePoint(
     ...(value !== undefined && { value }),
     ...(kind !== undefined && { kind }),
   };
-  return editPoints(doc, index, (points) => placeThing(points, placed, rule));
+  return editPoints(doc, index, (points) =>
+    placeThing<OverlayPoint>(points, placed, rule, UNMARKED),
+  );
 }
 
 /** Change where a point is or which way it faces, and its copies with it. */
@@ -171,7 +174,13 @@ function changePoint(
   rule: MirrorRule,
 ): PointEdit {
   return editPoints(doc, index, (points) =>
-    changeThing(points, point, { ...points[point], ...change }, rule),
+    changeThing<OverlayPoint>(
+      points,
+      point,
+      { ...points[point], ...change },
+      rule,
+      UNMARKED,
+    ),
   );
 }
 
