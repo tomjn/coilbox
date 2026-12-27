@@ -9486,7 +9486,7 @@ msgstr "About the notification sound"
 msgid "About the Open Annihilation program"
 msgstr "About the Open Annihilation program"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "About the pivot point"
 msgstr "About the pivot point"
 
@@ -19855,6 +19855,14 @@ msgstr "Drag the change to move it, or a corner to reshape it. Click a side to a
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+msgstr "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Drag the point, type it, or put it on a vertex."
+msgstr "Drag the point, type it, or put it on a vertex."
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 msgid "Drag to add features. Shift drag removes them."
 msgstr "Drag to add features. Shift drag removes them."
@@ -27274,6 +27282,10 @@ msgstr "Leave the measure tool"
 msgid "Leave the measure tool ({measureKey})"
 msgstr "Leave the measure tool ({measureKey})"
 
+#: src/lego/shortcuts.ts
+msgid "Leave the turning point tool"
+msgstr "Leave the turning point tool"
+
 #: src/uberstress/pages/SettingsSection.tsx
 msgid "Leave this empty to use venv/bin/python3 in the uberserver folder."
 msgstr "Leave this empty to use venv/bin/python3 in the uberserver folder."
@@ -29942,6 +29954,10 @@ msgstr "Move spawn up"
 #: src/lego/shortcuts.ts
 msgid "Move the selection"
 msgstr "Move the selection"
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Move the turning point"
+msgstr "Move the turning point"
 
 #: src/scenario/pages/components/BaseControls.tsx
 msgid "Move the whole base"
@@ -36116,7 +36132,7 @@ msgstr "pitch speed per elmo a frame of flying speed"
 msgid "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 msgstr "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "Pivot point"
 msgstr "Pivot point"
 
@@ -48233,7 +48249,7 @@ msgstr "The point overlay {label} uses the feature {feature}, which neither the 
 msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
 msgstr "The point overlay {label} uses the picture {picture}, which the project does not have."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 
@@ -51902,11 +51918,15 @@ msgstr "turned three quarters of a turn, the way the game places it"
 msgid "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 msgstr "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Turning point"
+msgstr "Turning point"
+
 #: src/lego/drive.ts
 msgid "Turning right"
 msgstr "Turning right"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 msgid "Turns about"
 msgstr "Turns about"
 

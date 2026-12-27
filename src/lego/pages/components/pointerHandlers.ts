@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { nearestCorner } from "../../meshVertices";
 import type { Vec3 } from "../../snapping";
 import { measurePoint, placeAnchor } from "./anchorsAndSnapping";
 import {
@@ -42,6 +43,32 @@ import { activeViewBounds, aimFromPointer } from "./viewLayout";
 /** How far, in CSS pixels, the pointer may travel between press and release
  *  and still be a click. */
 const CLICK_TRAVEL = 4;
+
+/**
+ * With the turning point tool on, put the point on the vertex nearest to a
+ * click on its piece. False for a click anywhere else, which selects as usual.
+ */
+function putPivotOnVertex(
+  state: SceneState,
+  raycaster: THREE.Raycaster,
+  front: THREE.Intersection | undefined,
+): boolean {
+  const pieceId = state.editPivotId;
+  if (!pieceId || pieceIdOf(front?.object ?? null) !== pieceId) return false;
+  // The first of the piece's hits that is on a triangle: a line has no corners.
+  const hit = raycaster
+    .intersectObject(state.root, true)
+    .find((other) => other.face && pieceIdOf(other.object) === pieceId);
+  if (hit?.face) {
+    const mesh = hit.object as THREE.Mesh;
+    const point = mesh.worldToLocal(hit.point.clone());
+    state.onPivotChangeRef.current?.(
+      pieceId,
+      nearestCorner(mesh.geometry, hit.face, point),
+    );
+  }
+  return true;
+}
 
 export function attachPointerHandlers(state: SceneState): () => void {
   const { renderer } = state;
@@ -225,6 +252,8 @@ export function attachPointerHandlers(state: SceneState): () => void {
       pickGuide(hit ? ([hit.point.x, hit.point.y, hit.point.z] as Vec3) : null);
       return;
     }
+    const additive = event.shiftKey || event.metaKey || event.ctrlKey;
+    if (!additive && putPivotOnVertex(state, raycaster, hit)) return;
     if (state.placingAnchorRef.current) {
       placeAnchor(state, hit);
       return;
@@ -241,10 +270,7 @@ export function attachPointerHandlers(state: SceneState): () => void {
       if (at) pick(at);
       return;
     }
-    state.onSelectRef.current(
-      pieceIdOf(hit?.object ?? null),
-      event.shiftKey || event.metaKey || event.ctrlKey,
-    );
+    state.onSelectRef.current(pieceIdOf(hit?.object ?? null), additive);
   };
   renderer.domElement.addEventListener("pointerdown", onPointerDown);
   renderer.domElement.addEventListener("pointerup", onPointerUp);

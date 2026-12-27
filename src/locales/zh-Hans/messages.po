@@ -11753,7 +11753,7 @@ msgstr "关于通知音"
 msgid "About the Open Annihilation program"
 msgstr "关于 Open Annihilation 程序"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "About the pivot point"
 msgstr "关于枢轴点"
@@ -24485,6 +24485,14 @@ msgstr "拖动改动可移动它，拖动角点可调整形状。点击边可添
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "拖动地图以移动视角。点击某物将其选中，再拖动以移动它。右键拖动可旋转相机。"
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Drag the point, type it, or put it on a vertex."
+msgstr ""
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Drag to add features. Shift drag removes them."
@@ -33628,6 +33636,10 @@ msgstr "退出测量工具"
 msgid "Leave the measure tool ({measureKey})"
 msgstr "退出测量工具（{measureKey}）"
 
+#: src/lego/shortcuts.ts
+msgid "Leave the turning point tool"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Leave this empty to use venv/bin/python3 in the uberserver folder."
@@ -36912,6 +36924,10 @@ msgstr "上移生成项"
 #, fuzzy
 msgid "Move the selection"
 msgstr "移动所选对象"
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Move the turning point"
+msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -44533,7 +44549,7 @@ msgstr "飞行速度每帧每 elmo 对应的俯仰速度"
 msgid "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 msgstr "单位加速时让主体后仰，制动时前倾，幅度与力度成正比，然后缓缓回正。"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Pivot point"
 msgstr "枢轴点"
@@ -59466,7 +59482,7 @@ msgstr ""
 msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "此部件旋转所围绕的点，也是其子级悬挂的位置。腿应该设在顶端，而不是中间。"
@@ -64028,12 +64044,16 @@ msgstr "按游戏的放置方式旋转了 270 度"
 msgid "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 msgstr "旋转后它会立在轮廓标出的格子上。它的长宽互换，所以会移动半个建造格。"
 
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Turning point"
+msgstr ""
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Turning right"
 msgstr "右转"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Turns about"
 msgstr "旋转中心"

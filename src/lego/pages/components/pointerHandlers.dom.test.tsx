@@ -323,6 +323,43 @@ describe("a hidden piece in front of a visible one (#6753)", () => {
     dispose();
     expect((hovered.mock.calls[0][0] as MeasureEnd).at[1]).toBeCloseTo(3);
   });
+
+  describe("a click with the turning point tool on (#7278)", () => {
+    /** The slab of the stack above, alone in front, seen from straight above. */
+    function click(toolOn: string | null, held: { shiftKey?: boolean } = {}) {
+      const canvas = document.createElement("canvas");
+      const scene = stacked(canvas, true);
+      const changed = vi.fn();
+      scene.editPivotId = toolOn;
+      scene.onPivotChangeRef = { current: changed };
+      const dispose = attachPointerHandlers(scene);
+      const at = { clientX: 53, clientY: 53, button: 0, pointerId: 1, ...held };
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+      canvas.dispatchEvent(new PointerEvent("pointerup", at));
+      dispose();
+      return { changed, selected: scene.onSelectRef.current };
+    }
+
+    it("puts the point on the nearest corner of its piece and selects nothing", () => {
+      const { changed, selected } = click("slab");
+      const [[pieceId, at]] = changed.mock.calls;
+      expect(pieceId).toBe("slab");
+      expect(at[0]).toBeCloseTo(5);
+      expect(at[1]).toBeCloseTo(0);
+      expect(Math.abs(at[2])).toBeCloseTo(5);
+      expect(selected).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["on another piece", "lid", {}],
+      ["with Shift held", "slab", { shiftKey: true }],
+      ["with the tool off", null, {}],
+    ])("selects as usual %s", (_, toolOn, held) => {
+      const { changed, selected } = click(toolOn, held);
+      expect(selected).toHaveBeenCalledWith("slab", "shiftKey" in held);
+      expect(changed).not.toHaveBeenCalled();
+    });
+  });
 });
 
 describe("a click while measuring", () => {

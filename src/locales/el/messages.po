@@ -11754,7 +11754,7 @@ msgstr "Σχετικά με τον ήχο ειδοποίησης"
 msgid "About the Open Annihilation program"
 msgstr "Σχετικά με το πρόγραμμα Open Annihilation"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "About the pivot point"
 msgstr "Σχετικά με το σημείο περιστροφής"
@@ -24490,6 +24490,14 @@ msgstr "Σύρετε την αλλαγή για να τη μετακινήσετ
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "Σύρετε τον χάρτη για να μετακινήσετε την προβολή. Κάντε κλικ σε κάτι για να το επιλέξετε και σύρετέ το για να το μετακινήσετε. Με δεξί σύρσιμο περιστρέφεται η κάμερα."
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Drag the point, type it, or put it on a vertex."
+msgstr ""
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Drag to add features. Shift drag removes them."
@@ -33638,6 +33646,10 @@ msgstr "Έξοδος από το εργαλείο μέτρησης"
 msgid "Leave the measure tool ({measureKey})"
 msgstr "Έξοδος από το εργαλείο μέτρησης ({measureKey})"
 
+#: src/lego/shortcuts.ts
+msgid "Leave the turning point tool"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Leave this empty to use venv/bin/python3 in the uberserver folder."
@@ -36924,6 +36936,10 @@ msgstr "Μετακίνηση εμφάνισης πάνω"
 #, fuzzy
 msgid "Move the selection"
 msgstr "Μετακίνηση της επιλογής"
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Move the turning point"
+msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -44549,7 +44565,7 @@ msgstr "ταχύτητα πρόνευσης ανά elmo ανά καρέ ταχύ
 msgid "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 msgstr "Γέρνει το σκάφος πίσω καθώς η μονάδα επιταχύνει και μπροστά καθώς φρενάρει, ανάλογα με την ένταση, και το επαναφέρει ομαλά σε οριζόντια θέση."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Pivot point"
 msgstr "Σημείο περιστροφής"
@@ -59496,7 +59512,7 @@ msgstr ""
 msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "Το σημείο γύρω από το οποίο περιστρέφεται αυτό το τμήμα και από το οποίο κρέμονται τα θυγατρικά του. Ένα πόδι χρειάζεται την κορυφή του, όχι τη μέση του."
@@ -64059,12 +64075,16 @@ msgstr "περιστραμμένο κατά τρία τέταρτα, όπως τ
 msgid "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 msgstr "Η περιστροφή το τοποθετεί στα τετράγωνα με περίγραμμα. Οι πλευρές του αντιστρέφονται, οπότε μετακινείται κατά μισό τετράγωνο κατασκευής."
 
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Turning point"
+msgstr ""
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Turning right"
 msgstr "Στροφή δεξιά"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Turns about"
 msgstr "Περιστρέφεται γύρω από"

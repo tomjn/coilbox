@@ -11753,7 +11753,7 @@ msgstr "Acerca del sonido de notificación"
 msgid "About the Open Annihilation program"
 msgstr "Acerca del programa Open Annihilation"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "About the pivot point"
 msgstr "Acerca del punto de pivote"
@@ -24485,6 +24485,14 @@ msgstr "Arrastra el cambio para moverlo, o una esquina para remodelarlo. Haz cli
 msgid "Drag the map to move the view. Click something to select it, and drag it to move it. Right-drag turns the camera."
 msgstr "Arrastra el mapa para mover la vista. Haz clic en algo para seleccionarlo y arrástralo para moverlo. Arrastrar con el botón derecho gira la cámara."
 
+#: src/lego/pages/components/ModelViewport.tsx
+msgid "Drag the point, or click the piece to put it on a vertex. Escape to stop"
+msgstr ""
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Drag the point, type it, or put it on a vertex."
+msgstr ""
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Drag to add features. Shift drag removes them."
@@ -33628,6 +33636,10 @@ msgstr "Salir de la herramienta de medir"
 msgid "Leave the measure tool ({measureKey})"
 msgstr "Salir de la herramienta de medir ({measureKey})"
 
+#: src/lego/shortcuts.ts
+msgid "Leave the turning point tool"
+msgstr ""
+
 #: src/uberstress/pages/SettingsSection.tsx
 #, fuzzy
 msgid "Leave this empty to use venv/bin/python3 in the uberserver folder."
@@ -36912,6 +36924,10 @@ msgstr "Subir punto de aparición"
 #, fuzzy
 msgid "Move the selection"
 msgstr "Mover la selección"
+
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Move the turning point"
+msgstr ""
 
 #: src/scenario/pages/components/BaseControls.tsx
 #, fuzzy
@@ -44533,7 +44549,7 @@ msgstr "velocidad de cabeceo por elmo por frame de velocidad de vuelo"
 msgid "Pitches the body back as the unit speeds up and forward as it brakes, in proportion to how hard, and eases it level again."
 msgstr "Inclina el cuerpo hacia atrás cuando la unidad acelera y hacia delante cuando frena, en proporción a la intensidad, y luego lo vuelve a nivelar suavemente."
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Pivot point"
 msgstr "Punto de pivote"
@@ -59465,7 +59481,7 @@ msgstr ""
 msgid "The point overlay {label} uses the picture {picture}, which the project does not have."
 msgstr ""
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "The point this piece turns about, and that its children hang from. A leg wants its top, not its middle."
 msgstr "El punto sobre el que gira esta parte y del que cuelgan sus hijos. Una pierna lo quiere en su parte superior, no en el centro."
@@ -64027,12 +64043,16 @@ msgstr "girado tres cuartos de vuelta, como lo coloca el juego"
 msgid "Turning it stands it on the outlined squares. Its sides swap, so it moves half a build square."
 msgstr "Al girarlo se coloca en las casillas marcadas. Sus lados se intercambian, así que se mueve media casilla de construcción."
 
+#: src/lego/pages/components/TurningPoint.tsx
+msgid "Turning point"
+msgstr ""
+
 #: src/lego/drive.ts
 #, fuzzy
 msgid "Turning right"
 msgstr "Girando a la derecha"
 
-#: src/lego/pages/BuilderPage.tsx
+#: src/lego/pages/components/TurningPoint.tsx
 #, fuzzy
 msgid "Turns about"
 msgstr "Gira alrededor de"
