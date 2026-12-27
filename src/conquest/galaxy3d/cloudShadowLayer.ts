@@ -21,16 +21,20 @@ const TOP_LIFT = 0.3;
 const SEGMENTS = 160;
 
 /**
- * After the land past a globe map's edge (see terrainMesh.ts) and before the
- * province fills, which are the first thing drawn on the land.
+ * After what covers the ground, which is shaded: the land past a globe map's
+ * edge, the province fills, a town's streets and the ground round a landmark.
+ * Before the lines and marks, which are not: the home ring is at -2.3 and the
+ * borders at -2.
  */
-const ORDER = -4;
+const ORDER = -2.36;
+/** The `renderOrder` of a see-through part of a landmark, to be shaded. */
+export const UNDER_SHADOWS = -2.38;
 /**
  * The `renderOrder` of a solid marker, which has to be drawn after the shadows
  * to stay out of them. three.js draws solid things first of all, so its
  * material is marked `transparent` too.
  */
-export const OVER_SHADOWS = -3.5;
+export const OVER_SHADOWS = -2.34;
 
 /** How far the wind carries a shadow in a second. */
 const DRIFT = 1.5;
@@ -157,7 +161,12 @@ void main() {
     * (1.0 - smoothstep(0.0, uHaze, length(past)));
   if (shadow < 0.004) discard;
   vec3 left = mix(vec3(1.0), uShade, shadow);
-  gl_FragColor = gl_FrontFacing ? vec4(left, 0.0) : vec4(1.0 / left - 1.0, 1.0);
+  // three.js turns the faces round for a back side, so gl_FrontFacing is no use.
+#ifdef BACK
+  gl_FragColor = vec4(1.0 / left - 1.0, 1.0);
+#else
+  gl_FragColor = vec4(left, 0.0);
+#endif
 }
 `;
 
@@ -337,58 +346,67 @@ export function buildCloudShadowLayer(
   const texture = shadowTexture(period, hashString(`${mapId}-clouds`));
   const ground = smoothGround(width, depth, groundAt);
   const uRaise = { value: 1 };
-  const material = new THREE.ShaderMaterial({
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
-    uniforms: {
-      uTime,
-      uRaise,
-      uShadows: { value: texture },
-      uGround: { value: ground.texture },
-      uSpan: { value: new THREE.Vector2(width, depth) },
-      uLevel: { value: ground.level },
-      uSlope: { value: ground.slope },
-      uPeriod: { value: period },
-      uDrift: { value: new THREE.Vector2(...wind).multiplyScalar(DRIFT) },
-      uShade: { value: new THREE.Vector3(...SHADE) },
-      uFrame: {
-        value: new THREE.Vector4(
-          worldWidth / 2,
-          worldDepth / 2,
-          worldWidth,
-          worldDepth,
-        ),
-      },
-      // As far as the haze in terrainMesh.ts goes.
-      uHaze: {
-        value: Math.max(
-          1e-3,
-          Math.min(
-            (wide?.reachX ?? 0) / worldWidth,
-            (wide?.reachZ ?? 0) / worldDepth,
-          ),
-        ),
-      },
-      uGlobeRadius: radius,
+  const uniforms = {
+    uTime,
+    uRaise,
+    uShadows: { value: texture },
+    uGround: { value: ground.texture },
+    uSpan: { value: new THREE.Vector2(width, depth) },
+    uLevel: { value: ground.level },
+    uSlope: { value: ground.slope },
+    uPeriod: { value: period },
+    uDrift: { value: new THREE.Vector2(...wind).multiplyScalar(DRIFT) },
+    uShade: { value: new THREE.Vector3(...SHADE) },
+    uFrame: {
+      value: new THREE.Vector4(
+        worldWidth / 2,
+        worldDepth / 2,
+        worldWidth,
+        worldDepth,
+      ),
     },
-    side: THREE.DoubleSide,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.CustomBlending,
-    blendSrc: THREE.DstColorFactor,
-    blendDst: THREE.SrcAlphaFactor,
-    // The page shows through the canvas, so its alpha is left as it is.
-    blendSrcAlpha: THREE.ZeroFactor,
-    blendDstAlpha: THREE.OneFactor,
+    // As far as the haze in terrainMesh.ts goes.
+    uHaze: {
+      value: Math.max(
+        1e-3,
+        Math.min(
+          (wide?.reachX ?? 0) / worldWidth,
+          (wide?.reachZ ?? 0) / worldDepth,
+        ),
+      ),
+    },
+    uGlobeRadius: radius,
+  };
+  const facing = (side: THREE.Side) =>
+    new THREE.ShaderMaterial({
+      vertexShader: VERTEX,
+      fragmentShader: FRAGMENT,
+      uniforms,
+      defines: side === THREE.BackSide ? { BACK: "" } : {},
+      side,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.DstColorFactor,
+      blendDst: THREE.SrcAlphaFactor,
+      // The page shows through the canvas, so its alpha is left as it is.
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
+    });
+  // Every front is drawn before any back. A back drawn first would brighten
+  // past white, and the screen cannot hold that for the front to darken again.
+  const materials = [facing(THREE.FrontSide), facing(THREE.BackSide)];
+  materials.forEach((_, i) => {
+    geometry.addGroup(0, Number.POSITIVE_INFINITY, i);
   });
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new THREE.Mesh(geometry, materials);
   mesh.name = "map-cloud-shadows";
   mesh.renderOrder = ORDER;
   mesh.raycast = () => {};
   // The shader bends the mesh, so three.js cannot tell where it is.
   mesh.frustumCulled = false;
   scene.add(mesh);
-  disposables.push(geometry, material, texture, ground.texture);
+  disposables.push(geometry, ...materials, texture, ground.texture);
 
   return {
     object: mesh,

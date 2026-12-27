@@ -1411,6 +1411,7 @@ export function GalaxyView({
           dimOf,
           townModels?.tops,
           globe.radius,
+          landmarks?.nodes,
         )
       : undefined;
 

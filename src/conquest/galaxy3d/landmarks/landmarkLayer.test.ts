@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GalaxyDoc } from "../../model";
 import { NEUTRAL } from "../../model";
 import type { PlanetId } from "../../planets";
+import { UNDER_SHADOWS } from "../cloudShadowLayer";
 import { radiiOf } from "../globe/radiusProbe";
 import {
   createTerrainSurface,
@@ -135,6 +136,21 @@ describe("buildLandmarkLayer", () => {
       if (o instanceof THREE.Mesh) expect(o.frustumCulled).toBe(false);
     });
     for (const r of radiiOf(build(0.5, identities).scene)) expect(r).toBe(0);
+  });
+
+  it("draws a see-through part before the cloud shadows, hiding what is behind", () => {
+    const { scene } = build();
+    // Its colours carry the opacity its edges fade by.
+    const soft: THREE.Mesh[] = [];
+    scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || !(o.parent instanceof THREE.Group))
+        return;
+      if (o.geometry.getAttribute("color")?.itemSize === 4) soft.push(o);
+    });
+    expect(soft).toHaveLength(1);
+    expect(soft[0].renderOrder).toBe(UNDER_SHADOWS);
+    expect((soft[0].material as THREE.Material).transparent).toBe(true);
+    expect((soft[0].material as THREE.Material).depthWrite).toBe(true);
   });
 
   it("goes grey under fog, and ignores a location with no landmark", () => {

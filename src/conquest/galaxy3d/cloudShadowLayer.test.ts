@@ -8,6 +8,7 @@ import {
   PICTURE_SIZE,
   SHEET_LIFT,
   type Standing,
+  UNDER_SHADOWS,
 } from "./cloudShadowLayer";
 import { mapWind } from "./particleLayer";
 import { createTerrainSurface, type HeightGrid } from "./terrain";
@@ -122,7 +123,8 @@ describe("buildCloudShadowLayer", () => {
       radius,
       extension,
     );
-    const { uniforms } = layer.object.material as THREE.ShaderMaterial;
+    const [front] = layer.object.material as THREE.ShaderMaterial[];
+    const { uniforms } = front;
     return { scene, disposables, uTime, radius, layer, uniforms };
   };
   /** Each vertex on the flat map, at its height with the towns cleared. */
@@ -179,15 +181,42 @@ describe("buildCloudShadowLayer", () => {
     expect(uniforms.uTime).toBe(uTime);
   });
 
-  it("draws before the fills and the markers, and leaves the depth alone", () => {
+  it("draws over what covers the ground, under the lines and markers", () => {
     const { object } = build().layer;
-    const material = object.material as THREE.Material;
-    // The province fills are at -3.
-    expect(object.renderOrder).toBeLessThan(OVER_SHADOWS);
-    expect(OVER_SHADOWS).toBeLessThan(-3);
-    expect(material.transparent).toBe(true);
-    expect(material.depthTest).toBe(true);
-    expect(material.depthWrite).toBe(false);
+    const materials = object.material as THREE.Material[];
+    // The province fills are at -3, a town's streets at -2.45 and a
+    // landmark's shadow at -2.4. The home ring is at -2.3.
+    const orders = [
+      -2.4,
+      UNDER_SHADOWS,
+      object.renderOrder,
+      OVER_SHADOWS,
+      -2.3,
+    ];
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+    expect(new Set(orders).size).toBe(orders.length);
+    for (const material of materials) {
+      expect(material.transparent).toBe(true);
+      expect(material.depthTest).toBe(true);
+      expect(material.depthWrite).toBe(false);
+    }
+  });
+
+  it("draws every front before any back", () => {
+    const { geometry, material } = build().layer.object;
+    const sides = geometry.groups.map(
+      ({ materialIndex = 0 }) => (material as THREE.Material[])[materialIndex],
+    );
+    expect(sides.map((m) => m.side)).toEqual([THREE.FrontSide, THREE.BackSide]);
+    // Only a back undoes the shade.
+    expect(sides.map((m) => "BACK" in (m.defines ?? {}))).toEqual([
+      false,
+      true,
+    ]);
+    for (const { start, count } of geometry.groups) {
+      expect(start).toBe(0);
+      expect(count).toBeGreaterThanOrEqual(geometry.getIndex()?.count ?? 0);
+    }
   });
 
   it("comes down over a town for a camera that is lower than its roofs", () => {
@@ -218,10 +247,17 @@ describe("buildCloudShadowLayer", () => {
         () => gone.push(what),
       );
     watch("mesh", layer.object.geometry as never);
-    watch("material", layer.object.material as never);
+    for (const side of layer.object.material as THREE.Material[])
+      watch("material", side as never);
     watch("shadows", uniforms.uShadows.value);
     watch("ground", uniforms.uGround.value);
     for (const d of disposables) d.dispose();
-    expect(gone.sort()).toEqual(["ground", "material", "mesh", "shadows"]);
+    expect(gone.sort()).toEqual([
+      "ground",
+      "material",
+      "material",
+      "mesh",
+      "shadows",
+    ]);
   });
 });
