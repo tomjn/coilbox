@@ -1178,10 +1178,15 @@ describe("GalaxyView with only effects moving", () => {
   /** Opens a Temperate map, whose cloud shadows never stop. */
   async function open(first: Partial<ComponentProps<typeof GalaxyView>> = {}) {
     h.terrainBuilds.mockReturnValue({ prepare: () => false });
-    const queued: (() => void)[] = [];
+    const queued: { id: number; cb: () => void }[] = [];
+    let id = 0;
     vi.stubGlobal("requestAnimationFrame", (cb: () => void) => {
-      queued.push(cb);
-      return queued.length;
+      queued.push({ id: ++id, cb });
+      return id;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (cancelled: number) => {
+      const at = queued.findIndex((frame) => frame.id === cancelled);
+      if (at >= 0) queued.splice(at, 1);
     });
     const observed: (() => void)[] = [];
     vi.stubGlobal(
@@ -1216,7 +1221,7 @@ describe("GalaxyView with only effects moving", () => {
       const before = h.draws.length;
       act(() => {
         for (let i = 0; i < frames * EFFECT_FRAME_REFRESHES; i++)
-          queued.shift()?.();
+          queued.shift()?.cb();
       });
       return h.draws.slice(before).map(kindOf);
     };
@@ -1327,6 +1332,29 @@ describe("GalaxyView with only effects moving", () => {
     map.next(10);
     expect(map.next(1)).toEqual(["effects"]);
     await act(async () => arrive());
+    expect(map.next(1)[0]).toBe("full");
+  });
+
+  const restore = ({ canvas }: Opened) =>
+    act(() => void canvas.dispatchEvent(new Event("webglcontextrestored")));
+
+  it("draws all of the map again when the context is restored", async () => {
+    const map = await open();
+    expect(map.next(1)).toEqual(["effects"]);
+    restore(map);
+    expect(map.next(1)[0]).toBe("full");
+    map.unmount();
+    map.next(5);
+    restore(map);
+    expect(map.next(5)).toEqual([]);
+  });
+
+  it("draws all of the map first when paused as the context came back", async () => {
+    const map = await open();
+    await map.change({ paused: true });
+    restore(map);
+    expect(map.next(5)).toEqual([]);
+    await map.change({ paused: false });
     expect(map.next(1)[0]).toBe("full");
   });
 

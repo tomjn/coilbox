@@ -27,7 +27,10 @@ class FakeRenderer {
   setRenderTarget = (target: THREE.WebGLRenderTarget | null) => {
     this.target = target;
   };
-  initRenderTarget = () => {};
+  initialised: THREE.WebGLRenderTarget[] = [];
+  initRenderTarget = (target: THREE.WebGLRenderTarget) => {
+    this.initialised.push(target);
+  };
   copyTextureToTexture = (from: THREE.Texture, to: THREE.Texture) => {
     this.copies.push([from, to]);
   };
@@ -138,6 +141,15 @@ describe("createStillMap", () => {
     expect(renderer.copies).toEqual([
       [whole.target?.texture, still.uniforms.uPicture.value],
     ]);
+  });
+
+  it("sets the marks' target up again for each picture, as a restore needs", () => {
+    const { still, renderer, camera } = setUp();
+    still.take(camera);
+    still.take(camera);
+    const [first, second] = renderer.initialised;
+    expect(renderer.initialised).toHaveLength(2);
+    expect(second).toBe(first);
   });
 
   it("draws the marks' picture between the shadows and the particles", () => {

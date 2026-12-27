@@ -1924,6 +1924,9 @@ export function GalaxyView({
       frames.request();
     };
     renderRef.current = requestRender;
+    // A restored context has lost the still map's picture, so ask for a full
+    // frame. three's own listener was added first, so the renderer is ready.
+    renderer.domElement.addEventListener("webglcontextrestored", requestRender);
     // Nothing draws until the scene's shaders are compiled, which the driver
     // does off the main thread where it can (KHR_parallel_shader_compile).
     let compiling = true;
@@ -2773,6 +2776,10 @@ export function GalaxyView({
       renderer?.domElement.removeEventListener("pointermove", onPointerMove);
       renderer?.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer?.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer?.domElement.removeEventListener(
+        "webglcontextrestored",
+        requestRender,
+      );
       detachWheel();
       controls?.dispose();
       for (const label of labelObjects) label.removeFromParent();

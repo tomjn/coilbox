@@ -329,10 +329,10 @@ export function createStillMap(
         renderer.setRenderTarget(target);
         drawLayers(camera, UNDER_LAYER, MARKS_LAYER);
         if (marks.size > 0) {
-          if (!whole) {
-            whole = makeTarget({ depthBuffer: false });
-            renderer.initRenderTarget(whole);
-          }
+          whole ??= makeTarget({ depthBuffer: false });
+          // Every time, because a restored context has forgotten it. It costs
+          // nothing while three still knows the target.
+          renderer.initRenderTarget(whole);
           renderer.copyTextureToTexture(target.texture, whole.texture);
           renderer.setRenderTarget(target);
           drawLayers(camera, UNDER_LAYER);
