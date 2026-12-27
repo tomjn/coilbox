@@ -47,6 +47,8 @@ export interface PointToolContext extends PointToolState {
   source: FeatureModelSource | null;
   /** The game the types come from. */
   gameName: string;
+  /** The project's folder, which holds the pictures of the kinds. */
+  folder: string;
 }
 
 const NONE: PointToolContext = {
@@ -54,6 +56,7 @@ const NONE: PointToolContext = {
   typesLoading: false,
   source: null,
   gameName: "",
+  folder: "",
   overlay: null,
   selectOverlay: () => {},
   point: null,

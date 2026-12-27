@@ -6,7 +6,12 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { OverlayFile } from "../../bindings";
-import { emptyMapDoc, type MapDoc, type PointOverlay } from "../../mapDoc";
+import {
+  emptyMapDoc,
+  type MapDoc,
+  type PointKind,
+  type PointOverlay,
+} from "../../mapDoc";
 import { LONGEST_KEY } from "../../overlayEdits";
 import { MirrorProvider } from "../../useMirror";
 import { PointToolPanel } from "./PointToolPanel";
@@ -51,6 +56,7 @@ function Panel({
     typesLoading: false,
     source: null,
     gameName: "",
+    folder: "",
     overlay: held.overlays?.length ? 0 : null,
     selectOverlay: () => {},
     point: null,
@@ -181,6 +187,30 @@ describe("a new overlay", () => {
     expect(doc.overlays).toEqual([
       { key: "oil", color: "#38bdf8", kinds: [], points: [] },
     ]);
+  });
+});
+
+describe("the kinds", () => {
+  const painted = "Painted into the map's texture. Shows in every game.";
+  const kinds = (kind: Partial<PointKind>) =>
+    show(
+      [overlay({ kinds: [{ id: "a", ...kind }] })],
+      {},
+      { markPictures: { stain: "marks/stain.png" } },
+    );
+
+  it("says both what the game places and what is painted", () => {
+    kinds({ feature: "derrick", picture: "stain" });
+    expect(screen.getByText("Placed by the game")).toBeTruthy();
+    expect(screen.getByText(painted)).toBeTruthy();
+  });
+
+  it("says nothing of a picture while a kind has none", () => {
+    kinds({ feature: "derrick" });
+    expect(
+      screen.getByRole("combobox", { name: "Mark on the ground" }),
+    ).toBeTruthy();
+    expect(screen.queryByText(painted)).toBeNull();
   });
 });
 

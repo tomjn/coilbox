@@ -338,7 +338,8 @@ function picked(
     : { ...overlay, points: next };
 }
 
-/** A new kind, with no feature and a blank From. */
+/** A new kind, with no feature and the lowest From the others have, so that no
+ *  point loses its kind to it. */
 export function addKind(
   doc: MapDoc,
   index: number,
@@ -347,7 +348,12 @@ export function addKind(
 ): MapDoc {
   const old = overlaysOf(doc)[index];
   if (!old) return doc;
-  const kinds = [...old.kinds, { id: crypto.randomUUID() }];
+  const froms = old.kinds.flatMap((kind) => kind.from ?? []);
+  const blank = froms.length === 0 || froms.length < old.kinds.length;
+  const kinds = [
+    ...old.kinds,
+    { id: crypto.randomUUID(), ...(!blank && { from: Math.min(...froms) }) },
+  ];
   return withOverlay(
     doc,
     index,
@@ -355,13 +361,13 @@ export function addKind(
   );
 }
 
-/** The kind `id` with `change`. An empty feature or From is taken away. Only a
- *  change of From picks for points again. */
+/** The kind `id` with `change`. An empty feature, picture or From is taken away.
+ *  Only a change of From picks for points again. */
 export function changeKind(
   doc: MapDoc,
   index: number,
   id: string,
-  change: Partial<Pick<PointKind, "feature" | "from">>,
+  change: Partial<Pick<PointKind, "feature" | "picture" | "from">>,
   rule: MirrorRule,
   random: () => number = Math.random,
 ): MapDoc {
@@ -370,8 +376,14 @@ export function changeKind(
   if (!old || !kind || !finite(change.from)) return doc;
   const next = { ...kind, ...change };
   if (!next.feature) delete next.feature;
+  if (!next.picture) delete next.picture;
   if (next.from === undefined) delete next.from;
-  if (next.feature === kind.feature && next.from === kind.from) return doc;
+  if (
+    next.feature === kind.feature &&
+    next.picture === kind.picture &&
+    next.from === kind.from
+  )
+    return doc;
   const overlay = {
     ...old,
     kinds: old.kinds.map((one) => (one === kind ? next : one)),

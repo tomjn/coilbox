@@ -4120,6 +4120,7 @@ export default function CompilePage() {
                           typesLoading: features.typesLoading,
                           source: features.source,
                           gameName: features.gameName,
+                          folder: docFolder,
                         }}
                       >
                         <BoxToolProvider value={boxTool}>

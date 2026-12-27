@@ -489,6 +489,43 @@ describe("the kinds of points", () => {
     expect(points(named)).toBe(points(one));
   });
 
+  it("chooses a picture for a kind that has a feature, and takes it away", () => {
+    const d = withKinds(at(100, 100, { value: 50, kind: "a" }));
+    const seep = changeKind(d, 0, "a", { feature: "seep" }, OFF);
+    const both = changeKind(seep, 0, "a", { picture: "stain" }, OFF);
+    expect(both.overlays?.[0].kinds[0]).toEqual({
+      id: "a",
+      from: 0,
+      feature: "seep",
+      picture: "stain",
+    });
+    expect(changeKind(both, 0, "a", { picture: undefined }, OFF)).toEqual(seep);
+  });
+
+  it("adds a kind from the lowest From, so no point moves to it", () => {
+    const d: MapDoc = {
+      ...emptyMapDoc(),
+      overlays: [
+        {
+          ...overlay("oil"),
+          kinds: [
+            { id: "low", from: 100 },
+            { id: "lowest", from: 0 },
+          ],
+          points: [
+            at(1, 1, { kind: "lowest" }),
+            at(2, 2, { value: -5, kind: "lowest" }),
+          ],
+        },
+      ],
+    };
+    const next = addKind(d, 0, OFF, last);
+    expect(next.overlays?.[0].kinds[2].from).toBe(0);
+    expect(points(next)).toBe(points(d));
+    const blank = changeKind(d, 0, "low", { from: undefined }, OFF, first);
+    expect(addKind(blank, 0, OFF).overlays?.[0].kinds[2].from).toBeUndefined();
+  });
+
   it("picks again when a From changes what is allowed", () => {
     const d = withKinds(at(100, 100, { value: 50, kind: "a" }));
     const next = changeKind(d, 0, "big", { from: 10 }, OFF, first);

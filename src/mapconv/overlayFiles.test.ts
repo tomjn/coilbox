@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import type { OverlayFile } from "./bindings";
-import { authorsFile, fileTaking } from "./overlayFiles";
+import { authorsFile, fileTaking, overlaysToWrite } from "./overlayFiles";
+
+it("writes no feature for a kind with only a picture", () => {
+  const [written] = overlaysToWrite([
+    {
+      key: "oil",
+      color: "#000000",
+      kinds: [{ id: "a", picture: "stain" }],
+      points: [{ x: 1, z: 2, rot: 0, kind: "a" }],
+    },
+  ]);
+  expect(JSON.parse(JSON.stringify(written.points))).toEqual([
+    { x: 1, z: 2, rot: 0 },
+  ]);
+});
 
 const file = (key: string, own: boolean, error: string | null = null) =>
   ({ key, own, overlay: null, error }) satisfies OverlayFile;
