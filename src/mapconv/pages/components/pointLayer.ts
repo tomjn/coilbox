@@ -9,6 +9,7 @@ import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import { labelTexture } from "@/scenario/pages/components/startsLayer";
 import type { MapPoint, PointOverlay } from "../../mapDoc";
+import { kindOf } from "../../pointKinds";
 import { drawPointMarks } from "./pointMarks";
 
 /** What the markers are drawn under, so they can be found as one thing. */
@@ -88,6 +89,11 @@ export function createPointLayer(deps: PointLayerDeps): PointLayer {
       clear();
       for (const [i, overlay] of overlays.entries()) {
         const on = i === active;
+        const withModel = new Set(
+          overlay.points.flatMap((point, n) =>
+            kindOf(overlay, point)?.feature ? [n] : [],
+          ),
+        );
         const drawn = drawPointMarks({
           handle,
           root,
@@ -98,6 +104,7 @@ export function createPointLayer(deps: PointLayerDeps): PointLayer {
           colour: overlay.color,
           selectedColour: overlay.color,
           ringRadius: RING_ELMOS,
+          withModel,
           plainRings: false,
           selected: on ? selected : null,
           copies: on ? copies : [],

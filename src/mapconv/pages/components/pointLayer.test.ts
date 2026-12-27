@@ -97,6 +97,61 @@ describe("the points layer", () => {
     expect(labels()).toEqual([]);
   });
 
+  describe("on a point with a model", () => {
+    /** The first point has a tree on it, and the second a kind with no feature. */
+    const wells: PointOverlay = {
+      ...overlay("oil", "#ff0000", 150),
+      kinds: [{ id: "tree", feature: "treetype11" }, { id: "bare" }],
+      points: [
+        { x: 100, z: 100, rot: 0, kind: "tree" },
+        { x: 500, z: 500, rot: 0, kind: "bare" },
+      ],
+    };
+    const drawn = (mesh: THREE.Object3D) =>
+      ((mesh as THREE.Mesh).material as THREE.Material).visible;
+    const rings = (handle: MapScene3D) => {
+      const found: THREE.Object3D[] = [];
+      handle.scene.traverse((one) => {
+        if (one.name === "mark-modelPoint") found.push(one);
+      });
+      return found;
+    };
+    const inOverlayColour = (ring: THREE.Object3D) =>
+      ring.children.some(
+        (line) =>
+          (
+            (line as THREE.Mesh).material as THREE.MeshBasicMaterial
+          ).color.getHexString() === "ff0000",
+      );
+
+    it("draws a ring in the overlay's colour and no disc", () => {
+      const { handle, made } = layer();
+      for (const selected of [null, 0]) {
+        made.draw([wells], 0, selected);
+        expect(made.discs().map(drawn)).toEqual([false, true]);
+        expect(rings(handle)).toHaveLength(1);
+        expect(inOverlayColour(rings(handle)[0])).toBe(true);
+      }
+    });
+
+    it("moves the ring with the selected point", () => {
+      const { handle, made } = layer();
+      made.draw([wells], 0, 0);
+      expect(rings(handle)[0].parent).toBe(made.discs()[0].parent);
+    });
+
+    it("can be picked in the middle of its ring", () => {
+      const { handle, made } = layer();
+      made.draw([wells], 0);
+      handle.scene.updateMatrixWorld(true);
+      const [disc] = made.discs();
+      const above = disc.getWorldPosition(new THREE.Vector3());
+      above.y += 10;
+      const ray = new THREE.Raycaster(above, new THREE.Vector3(0, -1, 0));
+      expect(ray.intersectObjects(made.discs(), false)[0]?.object).toBe(disc);
+    });
+  });
+
   it("frees everything it made", () => {
     const { handle, made, meshes, labels } = layer();
     made.draw(TWO, 0, 0, [1]);
