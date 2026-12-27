@@ -20,7 +20,9 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { OverlayFile } from "../bindings";
 import type { MapFeature } from "../mapDoc";
+import { overlayFile } from "../overlayDisk.testhelper";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -36,6 +38,7 @@ const m = vi.hoisted(() => ({
   removed: [] as string[],
   kept: null as string | null,
   overlays: [] as unknown[],
+  overlayFiles: [] as OverlayFile[],
   skipped: [] as unknown[],
   reads: 0,
 }));
@@ -88,6 +91,7 @@ vi.mock("../bindings", () => ({
     m.removed.push(outDir);
     return { written: [], removed: [], kept: null };
   },
+  mcReadOverlays: async () => ({ files: m.overlayFiles }),
   mcWriteOverlays: async (args: unknown) => {
     m.overlays.push(args);
     return {
@@ -268,6 +272,7 @@ afterEach(() => {
   m.removed = [];
   m.kept = null;
   m.overlays = [];
+  m.overlayFiles = [];
   m.skipped = [];
   m.writeError = null;
   m.reads = 0;
@@ -445,14 +450,17 @@ describe("the point overlays", () => {
   };
 
   it("are written with their features, which nothing else places", async () => {
-    await setup({ overlays: [oil], removedOverlays: ["gas"] });
+    await setup({ overlays: [oil] });
     compile();
     await waitFor(() => expect(m.overlays).toHaveLength(1));
     expect(m.overlays).toEqual([
       {
         outDir: "/m",
+        project: expect.any(String),
         overlays: [
           {
+            id: "oil",
+            replaces: null,
             key: "oil",
             name: "Oil",
             points: [
@@ -461,9 +469,7 @@ describe("the point overlays", () => {
             ],
           },
         ],
-        // The writer leaves the file of a key that an overlay has.
-        removed: ["gas", "oil"],
-        takeOver: [],
+        removed: [],
       },
     ]);
     expect(m.written).toEqual([]);
@@ -498,10 +504,16 @@ describe("the point overlays", () => {
   });
 
   it("have their files taken away when the last one is deleted", async () => {
-    await setup({ removedOverlays: ["oil"] });
+    const file = overlayFile("oil", null, { project: "p", overlay: "a" });
+    m.overlayFiles = [file];
+    await setup({ projectId: "p", deletedOverlays: ["a"] });
     compile();
     await waitFor(() => expect(m.overlays).toHaveLength(1));
-    expect(m.overlays[0]).toMatchObject({ overlays: [], removed: ["oil"] });
+    expect(m.overlays[0]).toMatchObject({
+      project: "p",
+      overlays: [],
+      removed: [{ key: "oil", digest: file.digest }],
+    });
   });
 
   it("are left out of a project that never had any", async () => {
@@ -514,7 +526,7 @@ describe("the point overlays", () => {
 
   it("say which were not written, and why", async () => {
     m.skipped = [
-      { index: 0, key: "oil", why: "author" },
+      { index: 0, key: "oil", why: "changed" },
       { index: 1, key: "../up", why: "badKey" },
       { index: 2, key: "gas", why: "repeated" },
     ];

@@ -8,6 +8,7 @@ import {
 import { formatNumber } from "../../measure";
 import { isShortcut } from "../../shortcuts";
 import { isTyping } from "../../useEditShortcuts";
+import { clearMeasureVertex } from "./anchorsAndSnapping";
 import { focusSelection, showView } from "./cameraFraming";
 import { type DrawMode, nextDrawMode } from "./drawMode";
 import { attachGizmo } from "./gizmoCommit";
@@ -19,6 +20,7 @@ export interface ModelShortcutsDeps {
   selectedIdsRef: RefObject<string[]>;
   setSnapped: Dispatch<SetStateAction<boolean>>;
   setSnappedTo: Dispatch<SetStateAction<string | null>>;
+  setVertexOf: Dispatch<SetStateAction<string | null>>;
   setSteppedBy: Dispatch<SetStateAction<string | null>>;
   setSlidBy: Dispatch<SetStateAction<string | null>>;
   setMode: Dispatch<SetStateAction<GizmoMode>>;
@@ -47,6 +49,7 @@ export function useModelShortcuts(
     selectedIdsRef,
     setSnapped,
     setSnappedTo,
+    setVertexOf,
     setSteppedBy,
     setSlidBy,
     setMode,
@@ -59,6 +62,10 @@ export function useModelShortcuts(
   }: ModelShortcutsDeps,
 ) {
   const altHeld = useRef(false);
+  /** The vertex key while it is held, by where it is on the keyboard: with Alt
+   *  held, macOS gives another character for the same key. A ref, because a drag
+   *  renders on each move and that sets the listeners up again. */
+  const vertexCode = useRef<string | null>(null);
   const enabled = useRef(snapEnabled);
   /** Brings the scene's snapping into line with the menu and the Alt key. */
   const applySnapping = useRef(() => {});
@@ -86,26 +93,50 @@ export function useModelShortcuts(
   useEffect(() => {
     const state = sceneRef.current;
     if (!state) return;
-    state.onSnapChange = (on, anchorName, step, slide) => {
+    state.onSnapChange = (on, anchorName, step, slide, vertexOf) => {
       setSnapped(on);
       setSnappedTo(anchorName ?? null);
+      setVertexOf(vertexOf ?? null);
       setSteppedBy(step == null ? null : formatNumber(step));
       // A string, so a drag that has not changed the offset is not a re-render.
       // A dot, because many languages write a comma inside a number.
       setSlidBy(slide ? slide.map(formatNumber).join(" · ") : null);
     };
-  }, [sceneRef, setSnapped, setSnappedTo, setSteppedBy, setSlidBy]);
+  }, [
+    sceneRef,
+    setSnapped,
+    setSnappedTo,
+    setVertexOf,
+    setSteppedBy,
+    setSlidBy,
+  ]);
 
   // Alt is held rather than toggled: letting go of snapping is a deliberate act
   // for the one piece that has to sit off the grid.
   useEffect(() => {
+    const holdVertex = (code: string | null) => {
+      vertexCode.current = code;
+      const state = sceneRef.current;
+      const held = code !== null;
+      if (!state || state.vertexSnap === held) return;
+      state.vertexSnap = held;
+      // Mid-drag the change counts from the next move of the pointer, as Alt's.
+      if (held || state.dragging) return;
+      if (state.targetAnchors) state.targetAnchors.visible = true;
+      clearMeasureVertex(state);
+      state.render();
+    };
+    const release = () => holdVertex(null);
     const setAlt = (held: boolean) => {
       altHeld.current = held;
       applySnapping.current();
     };
     const down = (event: KeyboardEvent) => {
+      // macOS sends no key up for a letter while Cmd is down.
+      if (event.metaKey) release();
       if (isTyping(event.target)) return;
       if (isShortcut("snap-hold", event)) setAlt(true);
+      if (isShortcut("vertex-hold", event)) holdVertex(event.code);
       if (isShortcut("snapping", event)) toggleSnapping();
       if (isShortcut("translate", event)) setMode("translate");
       if (isShortcut("rotate", event)) setMode("rotate");
@@ -126,10 +157,13 @@ export function useModelShortcuts(
     };
     const up = (event: KeyboardEvent) => {
       if (!isShortcut("snap-hold", event)) setAlt(false);
+      if (event.code === vertexCode.current) release();
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
+    window.addEventListener("blur", release);
     return () => {
+      window.removeEventListener("blur", release);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };

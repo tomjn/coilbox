@@ -17,15 +17,19 @@ import {
   deleteKind,
   deleteOverlay,
   deletePoint,
+  GOOD_ID,
   keyProblem,
   movePoint,
   newOverlayColour,
   OVERLAY_COLOURS,
+  overlayId,
   pickAgain,
   placePoint,
   renameKindFeature,
   renameOverlay,
+  replaceFile,
   setPointValue,
+  takeOverlay,
   turnPoint,
 } from "./overlayEdits";
 import { SYMMETRIES, type Symmetry } from "./symmetry";
@@ -80,47 +84,56 @@ describe("keyProblem", () => {
   });
 });
 
-describe("overlays and their removed keys", () => {
-  it("lists the old key of a rename and takes it off on a new overlay", () => {
+describe("the ids of overlays", () => {
+  const known = { ...overlay("oil"), id: "a", from: "f", over: "o" };
+  const held = { ...emptyMapDoc(), overlays: [known] };
+
+  it("stay through a rename, which ends a yes and can hold a new one", () => {
+    const { over: _, ...rest } = known;
+    const renamed = renameOverlay(held, 0, "gas");
+    expect(renamed.overlays).toEqual([{ ...rest, key: "gas" }]);
+    expect(renamed).not.toHaveProperty("deletedOverlays");
+    expect(renameOverlay(held, 0, "gas", "n").overlays?.[0].over).toBe("n");
+  });
+
+  it("are the key as it was saved for an overlay that has none", () => {
+    expect(overlayId(overlay("oil"))).toBe("oil");
+    expect(overlayId({ ...overlay("oil"), id: "a b" })).toBe("oil");
     const renamed = renameOverlay(doc("oil"), 0, "gas");
-    expect(renamed.overlays?.[0].key).toBe("gas");
-    expect(renamed.removedOverlays).toEqual(["oil"]);
-    const again = addOverlay(renamed, overlay("oil"));
-    expect(again).not.toHaveProperty("removedOverlays");
+    expect(renamed.overlays?.[0]).toMatchObject({ key: "gas", id: "oil" });
   });
 
-  it("takes a key off the list on a rename back to it", () => {
-    const back = renameOverlay(renameOverlay(doc("oil"), 0, "gas"), 0, "oil");
-    expect(back.removedOverlays).toEqual(["gas"]);
-  });
-
-  it("lists a deleted key once, and drops the last overlay's field", () => {
-    const gone = deleteOverlay(doc("oil"), 0);
+  it("are listed when their overlay is deleted or replaced", () => {
+    const gone = deleteOverlay(held, 0);
     expect(gone).not.toHaveProperty("overlays");
-    expect(gone.removedOverlays).toEqual(["oil"]);
-    const twice = deleteOverlay(addOverlay(gone, overlay("oil")), 0);
-    expect(twice.removedOverlays).toEqual(["oil"]);
+    expect(gone.deletedOverlays).toEqual(["a", "f"]);
+    expect(deleteOverlay(doc("oil"), 0).deletedOverlays).toEqual(["oil"]);
+    const other = takeOverlay(held, 0, { ...overlay("gas"), id: "b" });
+    expect(other.overlays?.[0].id).toBe("b");
+    expect(other.deletedOverlays).toEqual(["a", "f"]);
+    expect(deleteOverlay(other, 0).deletedOverlays).toEqual(["a", "f", "b"]);
   });
 
-  it("does not list a key another overlay still has", () => {
-    const two = {
-      ...emptyMapDoc(),
-      overlays: [overlay("oil"), overlay("oil")],
-    };
-    expect(deleteOverlay(two, 0)).not.toHaveProperty("removedOverlays");
-    expect(renameOverlay(two, 0, "gas")).not.toHaveProperty("removedOverlays");
+  it("have a yes put beside them", () => {
+    expect(replaceFile(held, 0, "n").overlays?.[0]).toEqual({
+      ...known,
+      over: "n",
+    });
+    expect(replaceFile(held, 1, "n")).toBe(held);
   });
 
-  it.each(["../Oil", "Oil", "con"])(
-    "does not list %s, which no file was written for",
-    (key) => {
-      const held = { ...emptyMapDoc(), overlays: [overlay(key)] };
-      expect(deleteOverlay(held, 0)).not.toHaveProperty("removedOverlays");
-      expect(renameOverlay(held, 0, "gas")).not.toHaveProperty(
-        "removedOverlays",
-      );
-    },
-  );
+  it.each([
+    ["a", true],
+    ["0d9b-4f_", true],
+    ["a".repeat(214), true],
+    ["a".repeat(215), false],
+    ["", false],
+    ["A", false],
+    ["a b", false],
+    ["a\n", false],
+  ])("can be %j: %s", (id, good) => {
+    expect(GOOD_ID.test(id)).toBe(good);
+  });
 
   it("answers the same document for an edit that cannot be done", () => {
     const d = doc("oil", "gas");
@@ -144,18 +157,19 @@ describe("overlays and their removed keys", () => {
     });
     const emptied = changeOverlay(named, 0, { name: "" });
     expect(emptied.overlays?.[0]).not.toHaveProperty("name");
-    expect(emptied).not.toHaveProperty("removedOverlays");
   });
 
   it.each([
     ["rename", (d: MapDoc) => renameOverlay(d, 0, "gas")],
     ["delete", (d: MapDoc) => deleteOverlay(d, 0)],
-  ])("takes back a %s and its removed key in one undo", (_, edit) => {
-    const before = doc("oil");
+  ])("takes back a %s and its listed id in one undo", (_, edit) => {
+    const before = {
+      ...emptyMapDoc(),
+      overlays: [{ ...overlay("oil"), id: "a" }],
+    };
     const after = edit(before);
     const history = recordEdit<MapDoc>(emptyHistory, before, after);
     expect(undoEdit(history, after)?.document).toEqual(before);
-    expect(before).not.toHaveProperty("removedOverlays");
   });
 });
 

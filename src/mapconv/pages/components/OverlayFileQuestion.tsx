@@ -14,7 +14,7 @@ import type { OverlayFile } from "../../bindings";
 export function OverlayFileQuestion({
   file,
   points,
-  busy,
+  fixed,
   onCancel,
   onUse,
   onReplace,
@@ -22,8 +22,8 @@ export function OverlayFileQuestion({
   file: OverlayFile;
   /** How many points the overlay has. */
   points: number;
-  /** Whether a write is running, which could remove the new file. */
-  busy: boolean;
+  /** Whether the file cannot be replaced from here. */
+  fixed: boolean;
   onCancel: () => void;
   onUse: () => void;
   onReplace: () => void;
@@ -41,7 +41,7 @@ export function OverlayFileQuestion({
         <DialogHeader>
           <DialogTitle>{t`This map already has ${name}`}</DialogTitle>
           <DialogDescription className="space-y-1 break-words">
-            {file.own ? (
+            {file.stamp ? (
               <span className="block">
                 <Trans>
                   Its points are not in this project. If you replace the file,
@@ -51,17 +51,14 @@ export function OverlayFileQuestion({
             ) : (
               <span className="block">
                 <Trans>
-                  If you replace the file, any other fields and any Lua in it
-                  will be lost.
+                  If you replace the file, its points and any other Lua in it
+                  are lost when the overlays are next written.
                 </Trans>
               </span>
             )}
-            {!file.own && points === 0 && (
+            {points === 0 && (
               <span className="block">
-                <Trans>
-                  It is left as it is until this overlay has a point and you
-                  press Replace the file.
-                </Trans>
+                <Trans>The file stays until this overlay has a point.</Trans>
               </span>
             )}
             {points > 0 && file.overlay && (
@@ -84,7 +81,7 @@ export function OverlayFileQuestion({
           <Button disabled={!file.overlay} onClick={onUse}>
             <Trans>Use its points</Trans>
           </Button>
-          <Button variant="destructive" disabled={busy} onClick={onReplace}>
+          <Button variant="destructive" disabled={fixed} onClick={onReplace}>
             <Trans>Replace the file</Trans>
           </Button>
         </DialogFooter>

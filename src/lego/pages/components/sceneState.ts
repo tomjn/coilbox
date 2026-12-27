@@ -385,6 +385,9 @@ export interface SceneState {
    *  so each one gets its own opening frame. */
   framed: boolean;
   snapping: boolean;
+  /** Whether the vertex key is held, so drags and the measure tool snap to
+   *  vertices and to nothing else. */
+  vertexSnap: boolean;
   /** Both plain values rather than one object: this fires on every frame of a
    *  drag, and an object would be a fresh identity each time and a re-render
    *  with it. */
@@ -393,6 +396,8 @@ export interface SceneState {
     anchorName?: string,
     moveStep?: number,
     slide?: [number, number],
+    /** The piece whose vertex was taken. */
+    vertexOf?: string,
   ) => void;
   /** Read during a drag, so the helpers see the current document, not the one
    *  the scene was built with. */

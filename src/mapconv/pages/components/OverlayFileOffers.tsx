@@ -3,7 +3,8 @@ import { Button } from "@picoframe/frame";
 import { useId } from "react";
 import type { OverlayFile } from "../../bindings";
 import { addOverlay, keyProblem, newOverlayColour } from "../../overlayEdits";
-import { overlayFromFile, unusedFiles } from "../../overlayFiles";
+import { overlayTakenIn } from "../../overlayFiles";
+import { unusedFiles } from "../../overlayPlan";
 import type { MapToolPanelProps } from "./mapTools";
 import { usePointTool } from "./pointToolContext";
 import { useKeyProblemText } from "./useKeyProblemText";
@@ -42,9 +43,9 @@ function Offer({ file, onUse }: { file: OverlayFile; onUse: () => void }) {
 /** The overlay files in the map's folder that the project does not use. */
 export function OverlayFileOffers({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
-  const { files, selectOverlay, carryOver, noteFile } = usePointTool();
+  const { files, projectId, selectOverlay, carryOver } = usePointTool();
   const overlays = doc.overlays ?? [];
-  const unused = unusedFiles(files ?? [], overlays, doc.removedOverlays ?? []);
+  const unused = unusedFiles(doc, files ?? [], projectId);
   if (unused.length === 0) return null;
   return (
     <ul
@@ -58,10 +59,7 @@ export function OverlayFileOffers({ doc, change }: MapToolPanelProps) {
           onUse={() => {
             if (!file.overlay) return;
             const color = newOverlayColour(overlays);
-            noteFile(file.key, "taken");
-            change(
-              addOverlay(doc, overlayFromFile(file.key, file.overlay, color)),
-            );
+            change(addOverlay(doc, overlayTakenIn(file.key, file, color)));
             carryOver(undefined, file.key);
             selectOverlay(overlays.length);
           }}

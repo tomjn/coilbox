@@ -24,7 +24,8 @@ import {
 } from "./mapDoc";
 import type { UnfitSpot } from "./metalImage";
 import { keyProblem } from "./overlayEdits";
-import { authorsFile, unusedFiles } from "./overlayFiles";
+import { isWaiting, whyLeft } from "./overlayFiles";
+import { planOverlays, unusedFiles } from "./overlayPlan";
 import { largestSide, patchesOf } from "./patchEdits";
 import type { CutOff, Heights } from "./playability";
 import { kindOf } from "./pointKinds";
@@ -130,6 +131,8 @@ export interface ProblemInputs {
   cutOff: CutOff[];
   /** The overlay files in the map's folder, or null while they have not been read. */
   overlayFiles?: OverlayFile[] | null;
+  /** What those files call this project, if it has written any. */
+  projectId?: string;
   /** The features that the chosen game and the map have, in small letters, or null
    *  while that is not known. */
   featureNames?: ReadonlySet<string> | null;
@@ -688,10 +691,13 @@ function overlayProblems({
   doc,
   texture,
   overlayFiles,
+  projectId,
   featureNames,
 }: ProblemInputs): Problem[] {
   const overlays = doc.overlays ?? [];
   const labels = overlayLabels(overlays);
+  const files = overlayFiles ?? [];
+  const { inWay } = planOverlays(doc, files, projectId);
   const out: Problem[] = [];
   const onlyPoints = new Set(missingMarkPictures(doc));
   for (const picture of missingMarkPictures({ ...doc, overlays: [] }))
@@ -716,12 +722,17 @@ function overlayProblems({
             : t`The key of the point overlay ${label} is not allowed, so its file cannot be written.`,
         where: show(),
       });
-    const theirs = wrong ? undefined : authorsFile(key, overlayFiles ?? []);
-    if (theirs) {
+    const theirs = inWay.get(index);
+    if (theirs && !isWaiting(overlay, theirs)) {
       const file = `mapconfig/overlays/${theirs.key}.lua`;
+      const texts = {
+        stuck: t`The point overlay ${label} is not written, because ${file} cannot be replaced from here.`,
+        notOurs: t`The point overlay ${label} is not written, because ${file} is not from this project.`,
+        author: t`The point overlay ${label} is not written, because ${file} was written or changed outside coilbox.`,
+      };
       out.push({
         level: "warning",
-        text: t`The point overlay ${label} is not written, because ${file} was not written by coilbox.`,
+        text: texts[whyLeft(theirs, files)],
         where: show(),
       });
     }
@@ -771,8 +782,7 @@ function overlayProblems({
     });
   });
 
-  const removed = doc.removedOverlays ?? [];
-  for (const { key } of unusedFiles(overlayFiles ?? [], overlays, removed)) {
+  for (const { key } of unusedFiles(doc, files, projectId)) {
     const file = `mapconfig/overlays/${key}.lua`;
     out.push({
       level: "warning",

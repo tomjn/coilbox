@@ -1,7 +1,11 @@
 import * as THREE from "three";
 import { nearestCorner } from "../../meshVertices";
 import type { Vec3 } from "../../snapping";
-import { measurePoint, placeAnchor } from "./anchorsAndSnapping";
+import {
+  clearMeasureVertex,
+  measurePoint,
+  placeAnchor,
+} from "./anchorsAndSnapping";
 import {
   beginFaceDrag,
   endFaceDrag,
@@ -218,7 +222,10 @@ export function attachPointerHandlers(state: SceneState): () => void {
     state.dragging = false;
     if (renderer.domElement.hasPointerCapture(event.pointerId))
       renderer.domElement.releasePointerCapture(event.pointerId);
-    if (held.moved) return true;
+    if (held.moved) {
+      clearMeasureVertex(state);
+      return true;
+    }
     const clicked = state.measure.measurements.find((m) => m.id === held.id);
     if (clicked) state.measure.onPick?.(clicked[held.end]);
     return true;
@@ -359,7 +366,11 @@ export function attachPointerHandlers(state: SceneState): () => void {
   };
   const onPointerLeave = () => {
     hoverAt = null;
-    if (state.measure.active) state.measure.onHover?.(null);
+    if (state.measure.active) {
+      clearMeasureVertex(state);
+      state.measure.onHover?.(null);
+      state.render();
+    }
     state.splitTool?.hover.set(null);
     if (!state.dragging) setHoveredAndNotify(state, null);
   };

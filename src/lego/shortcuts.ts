@@ -137,6 +137,14 @@ export const SHORTCUTS: Shortcut[] = [
     matches: (event) => event.altKey,
   },
   {
+    id: "vertex-hold",
+    group: "Transform",
+    get description() {
+      return t`Hold while dragging or measuring to snap to vertices`;
+    },
+    combos: [{ key: "v", mod: false, shift: false }],
+  },
+  {
     id: "symmetry",
     group: "Transform",
     get description() {

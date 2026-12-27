@@ -1,13 +1,20 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import * as THREE from "three";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { GuideLine, GuidePlane } from "../../guides";
 import { type LegoPiece, type LegoProject, newProject } from "../../model";
 import type { LegoPartInfo, LoadedPack } from "../../pack";
-import { applySnap, placeConnectorHint } from "./anchorsAndSnapping";
+import { lookupOf } from "../../vertexLookup";
+import {
+  applySnap,
+  placeConnectorHint,
+  vertexSnapHint,
+} from "./anchorsAndSnapping";
 import type { SceneState } from "./sceneState";
+
+vi.mock("../../vertexLookup", { spy: true });
 
 type Vec3 = [number, number, number];
 
@@ -103,6 +110,8 @@ function drag(
     packRef: { current: pack },
     rawRef: { current: null },
     snapping: true,
+    vertexSnap: false,
+    measure: {},
     guidePlanes,
     guideLines,
     seat: null,
@@ -368,6 +377,167 @@ describe("applySnap on a joined piece", () => {
     applySnap(state);
 
     expect(state.slide).toBeNull();
+  });
+});
+
+/** The scene of `drag`, with each part's box drawn as its mesh and V held. */
+function vertexDrag(
+  leg: Partial<LegoPiece>,
+  extra: LegoPiece[] = [],
+  meshes: Record<string, THREE.BufferGeometry> = {},
+) {
+  const made = drag(leg);
+  const { state } = made;
+  state.projectRef.current.pieces.push(...extra);
+  for (const p of state.projectRef.current.pieces) {
+    let group = state.groups.get(p.id);
+    if (!group) {
+      group = new THREE.Group();
+      group.position.set(...p.position);
+      state.groups.set(p.id, group);
+    }
+    const box = pack.byId.get(p.partId ?? "")?.bbox;
+    const geometry =
+      meshes[p.id] ??
+      (box &&
+        new THREE.BoxGeometry(
+          box.max[0] - box.min[0],
+          box.max[1] - box.min[1],
+          box.max[2] - box.min[2],
+        ));
+    if (!geometry) continue;
+    const mesh = new THREE.Mesh(geometry);
+    mesh.userData.pieceId = p.id;
+    group.add(mesh);
+  }
+  state.vertexSnap = true;
+  return made;
+}
+
+const at = (object: THREE.Object3D) =>
+  object.position.toArray().map((n) => Number(n.toFixed(5)));
+
+describe("applySnap with the vertex key held", () => {
+  it("goes to a real edge of a sloped shape and joins nothing", () => {
+    // A triangle whose tip is nowhere on its box's corners or face middles.
+    const slope = new THREE.BufferGeometry().setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 0.6, 0.8, 0], 3),
+    );
+    const { state, dragged, changes } = vertexDrag(
+      { position: [0.9, 1.82, 0.27] },
+      [],
+      { hull: slope },
+    );
+
+    applySnap(state);
+
+    // The leg's bottom corner, (-0.25, -1, -0.25), is on the tip.
+    expect(at(dragged)).toEqual([0.85, 1.8, 0.25]);
+    expect(state.seat).toBeNull();
+    expect(changes.at(-1)?.[4]).toBe("hull");
+  });
+
+  it("saves no join where the faces would have made one", () => {
+    const { state } = vertexDrag({ position: [0, 1.52, 0] });
+
+    applySnap(state);
+
+    expect(state.seat).toBeNull();
+  });
+
+  it("leaves a piece with nothing in reach where the drag put it", () => {
+    const { state, dragged, changes } = vertexDrag({ position: [0, 6.3, 0] });
+
+    applySnap(state);
+
+    expect(dragged.position.y).toBe(6.3);
+    expect(changes.at(-1)).toEqual([false]);
+  });
+
+  it("gives way to snapping being off", () => {
+    const { state, dragged } = vertexDrag({ position: [0.8, 1.52, 1.8] });
+    state.snapping = false;
+
+    applySnap(state);
+
+    expect(at(dragged)).toEqual([0.8, 1.52, 1.8]);
+  });
+
+  it("does nothing for a joined piece, which goes on sliding", () => {
+    const { state } = vertexDrag({
+      parentId: "hull",
+      position: [0.6, 3, 0.3],
+      connection: { connector: "-y", to: "+y" },
+    });
+
+    applySnap(state);
+
+    expect(state.slide).toEqual([0.5, 0.25]);
+  });
+
+  it("takes no vertex of a hidden piece or of a child of the dragged one", () => {
+    const { state, dragged } = vertexDrag({ position: [0, 6, 0] }, [
+      piece("hidden", "leg", { position: [0.55, 6, 0], hidden: true }),
+      piece("child", "leg", { parentId: "leg", position: [-0.55, 6, 0] }),
+    ]);
+
+    applySnap(state);
+
+    expect(at(dragged)).toEqual([0, 6, 0]);
+  });
+
+  it("puts an empty piece on a vertex by its origin", () => {
+    const { state, dragged } = vertexDrag({
+      partId: null,
+      position: [1.05, 0.55, 2.02],
+    });
+
+    applySnap(state);
+
+    expect(at(dragged)).toEqual([1, 0.5, 2]);
+  });
+
+  it("builds no lookup without the key", () => {
+    const { state } = vertexDrag({ position: [0, 1.52, 0] });
+    state.vertexSnap = false;
+    vi.mocked(lookupOf).mockClear();
+
+    applySnap(state);
+
+    expect(lookupOf).not.toHaveBeenCalled();
+  });
+});
+
+describe("applySnap on the turning point", () => {
+  function marker(position: Vec3, held: boolean) {
+    const made = vertexDrag({ position: [0, 6, 0] });
+    const mark = new THREE.Object3D();
+    mark.position.set(...position);
+    Object.assign(made.state, {
+      pivotMark: mark,
+      gizmo: { object: mark, getMode: () => "translate" },
+      vertexSnap: held,
+    });
+    applySnap(made.state);
+    return at(mark);
+  }
+
+  it("goes to a vertex of its own piece or of another", () => {
+    expect(marker([0.3, 5.05, 0.3], true)).toEqual([0.25, 5, 0.25]);
+    expect(marker([1.05, 0.55, 2.02], true)).toEqual([1, 0.5, 2]);
+  });
+
+  it("goes nowhere without the key", () => {
+    expect(marker([1.05, 0.55, 2.02], false)).toEqual([1.05, 0.55, 2.02]);
+  });
+});
+
+describe("vertexSnapHint", () => {
+  it("names the piece", () => {
+    expect(vertexSnapHint("hull")).toBe(
+      "Snapped to a vertex of hull. Hold Alt to place freely",
+    );
   });
 });
 

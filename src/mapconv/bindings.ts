@@ -1972,8 +1972,12 @@ export interface OverlayFileContents {
 export interface OverlayFile {
   /** The file's name without `.lua`. */
   key: string;
-  /** The first line is coilbox's. */
-  own: boolean;
+  /** The digest of the whole file, or null for one that cannot be replaced or
+   *  removed: a link, or one that is too large or could not be read. */
+  digest: string | null;
+  /** The ids of the project and the overlay it is from, or null when it is not as
+   *  coilbox wrote it. */
+  stamp: { project: string; overlay: string } | null;
   /** What the file returns, or null when it did not run. */
   overlay: OverlayFileContents | null;
   /** Why it did not run, or null. */
@@ -1989,6 +1993,8 @@ export const mcReadOverlays = defineCommand<
 
 /** An overlay for `mcWriteOverlays`. `rot` is the document's degrees. */
 export interface OverlayToWrite {
+  /** Names the overlay, whatever its key. */
+  id: string;
   key: string;
   name?: string;
   description?: string;
@@ -2000,6 +2006,8 @@ export interface OverlayToWrite {
     value?: number;
     feature?: string;
   }[];
+  /** The digest of the file it may replace, or null when there was none. */
+  replaces: string | null;
 }
 
 /** An overlay that was not written. */
@@ -2007,24 +2015,24 @@ export interface SkippedOverlay {
   /** Its place in the list that was sent, as two can have one key. */
   index: number;
   key: string;
-  /** The key cannot be a file name, an earlier overlay has it, or coilbox did not
-   *  write the file that is there. */
-  why: "badKey" | "repeated" | "author";
+  /** The key cannot be a file name, the id cannot go into a file, an earlier overlay
+   *  has the key, or the file that is there does not have the digest that was sent. */
+  why: "badKey" | "badId" | "repeated" | "changed";
 }
 
 /**
- * Write each overlay as `mapconfig/overlays/<key>.lua` under the map's root, and
- * remove the files coilbox wrote for overlays with no points and for the keys in
- * `removed` that no overlay has. A file coilbox did not write is only replaced when
- * its key is in `takeOver`, and never removed. `written` and `removed` are paths
- * under the map's root.
+ * Write each overlay as `mapconfig/overlays/<key>.lua` under the map's root, naming
+ * `project`, and then remove the files in `removed`. A file is only replaced or
+ * removed while it has the digest sent for it. If a file has changed, none is removed.
+ * An overlay with no points is left out. `written` and `removed` are paths under the
+ * map's root.
  */
 export const mcWriteOverlays = defineCommand<
   {
     outDir: string;
+    project: string;
     overlays: OverlayToWrite[];
-    removed: string[];
-    takeOver: string[];
+    removed: { key: string; digest: string }[];
   },
   { written: string[]; removed: string[]; skipped: SkippedOverlay[] }
 >("coilbox-mapconv", "mc_write_overlays");
