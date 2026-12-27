@@ -21,8 +21,9 @@
 import type { FeatureType } from "@/content/bindings";
 import { clampToMap } from "@/placement/pointer";
 import type { MapFeature, MapPoint, Mark } from "./mapDoc";
-import { type MirrorRule, near, SAME_PLACE } from "./metalEdits";
+import type { MirrorRule } from "./metalEdits";
 import { copyWays, turnedCopy } from "./placedCopies";
+import { near, SAME_PLACE } from "./placedEdits";
 import { mirroredFeature, mirroredMarks, normalRot } from "./symmetry";
 
 /** How far an arrow key moves the selection, in elmos: the heightmap's spacing. */
