@@ -5,6 +5,7 @@ import {
   type FrameSample,
   LOWEST_PIXEL_RATIO,
 } from "./adaptiveResolution";
+import { EFFECT_FRAME_REFRESHES } from "./frameDemand";
 
 // A 60 Hz display.
 const interval = 1000 / 60;
@@ -170,6 +171,23 @@ describe("createDisplayClock", () => {
     clock.measure();
     f.tick(0, 16.7, 32, 35, 50);
     expect(clock.interval()).toBeCloseTo(15, 6);
+  });
+
+  it("is not moved by slow effect frames drawn while it measures", () => {
+    const refresh = 1000 / 60;
+    // Whichever refresh the effects are drawn at, the one after comes late.
+    for (let first = 0; first < EFFECT_FRAME_REFRESHES; first++) {
+      const f = fakeFrames();
+      const clock = createDisplayClock(f.schedule, f.unschedule);
+      clock.measure();
+      let time = 0;
+      for (let i = 0; i < 5; i++) {
+        f.tick(time);
+        const drew = i % EFFECT_FRAME_REFRESHES === first;
+        time += drew ? refresh * 3 : refresh;
+      }
+      expect(clock.interval()).toBeCloseTo(refresh, 6);
+    }
   });
 
   it("keeps the last measurement when one is cancelled", () => {

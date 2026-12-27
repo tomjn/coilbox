@@ -7,8 +7,9 @@
 //
 // Options: --label (names the output), --runs (page loads per map),
 // --port (the vite dev server's), --perf (performance mode), --towns (time
-// the towns' share at all six views, see README.md), --maps (comma
-// list from the table below), --out (default docs/reports/map-frame-timing),
+// the towns' share at all six views, see README.md), --effects (turn the
+// effects on and time their share, see README.md), --maps (comma list from
+// the table below), --out (default docs/reports/map-frame-timing),
 // --max-load (do not start a run at or above this 1 minute load average,
 // default 6) and --max-wait (seconds to wait for it to fall, default 240).
 import { execFileSync } from "node:child_process";
@@ -21,6 +22,15 @@ const MAPS = {
   ice: "skin=territories&planet=ice",
   red: "skin=territories&planet=red",
   cities: "skin=cities&nodes=30",
+};
+// With --effects, every planet that has some weather, then the test emitters
+// and the fires on the Moon, which has none.
+const EFFECT_MAPS = {
+  ...MAPS,
+  volcanic: "skin=territories&planet=volcanic",
+  acid: "skin=territories&planet=acid",
+  emitters: "skin=territories&planet=moon&emitters=5",
+  fires: "skin=territories&planet=moon&burning=5&smouldering=5",
 };
 
 const args = Object.fromEntries(
@@ -37,6 +47,9 @@ const runs = Number(args.runs ?? 3);
 const port = args.port ?? "1479";
 const perf = args.perf === "1";
 const towns = args.towns === "1";
+const effects = args.effects === "1";
+if (towns && effects) throw new Error("give --towns or --effects, not both");
+const table = effects ? EFFECT_MAPS : MAPS;
 const maxLoad = Number(args["max-load"] ?? 6);
 const maxWaitMs = Number(args["max-wait"] ?? 240) * 1000;
 for (const [option, value] of Object.entries({ runs, maxLoad, maxWaitMs })) {
@@ -44,11 +57,11 @@ for (const [option, value] of Object.entries({ runs, maxLoad, maxWaitMs })) {
     throw new Error(`${option} must be a number of at least 0, got ${value}`);
   }
 }
-const maps = (args.maps ?? Object.keys(MAPS).join(",")).split(",");
+const maps = (args.maps ?? Object.keys(table).join(",")).split(",");
 const out = args.out ?? "docs/reports/map-frame-timing";
 const session = `map-frame-timing-${label}`;
 mkdirSync(out, { recursive: true });
-const jsonl = `${out}/${label}${perf ? "-perf" : ""}${towns ? "-towns" : ""}.jsonl`;
+const jsonl = `${out}/${label}${perf ? "-perf" : ""}${towns ? "-towns" : ""}${effects ? "-effects" : ""}.jsonl`;
 
 const ab = (...a) =>
   execFileSync("agent-browser", a, {
@@ -62,7 +75,7 @@ const ab = (...a) =>
 ab("set", "viewport", "1285", "1003", "2");
 
 for (const name of maps) {
-  if (!MAPS[name]) throw new Error(`unknown map ${name}`);
+  if (!table[name]) throw new Error(`unknown map ${name}`);
   for (let run = 1; run <= runs; run++) {
     // The 1 minute average lags the machine, so give it a bounded time to
     // fall before giving up.
@@ -78,7 +91,7 @@ for (const name of maps) {
       ab("close");
       process.exit(2);
     }
-    const url = `http://localhost:${port}/scripts/map-frame-timing/probe.html?${MAPS[name]}${perf ? "&perf=1" : ""}${towns ? "&towns=1" : ""}&_=${Date.now()}`;
+    const url = `http://localhost:${port}/scripts/map-frame-timing/probe.html?${table[name]}${perf ? "&perf=1" : ""}${towns ? "&towns=1" : ""}${effects ? "&effects=1" : ""}&_=${Date.now()}`;
     ab("open", url);
     ab("wait", "--fn", "window.probeGo !== undefined");
     ab("eval", "window.probeGo(); 1");
@@ -95,7 +108,10 @@ for (const name of maps) {
     appendFileSync(jsonl, `${JSON.stringify(result)}\n`);
     console.error(
       `${name} run ${run}: ${Object.entries(result.frames)
-        .map(([p, f]) => `${p} ${f.best}${towns ? ` (towns ${f.townMs})` : ""}`)
+        .map(
+          ([p, f]) =>
+            `${p} ${f.best}${towns ? ` (towns ${f.townMs})` : ""}${effects ? ` (effects ${f.effectMs})` : ""}`,
+        )
         .join(
           ", ",
         )} ms, load ${loadBefore.toFixed(2)} to ${result.loadAfter.toFixed(2)}`,
