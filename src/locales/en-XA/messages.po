@@ -2821,7 +2821,7 @@ msgid "{file} from {who} did not match its checksum"
 msgstr ""
 
 #: src/mapconv/pages/components/OverlayFields.tsx
-msgid "{file} in this map was not written by coilbox, so this overlay is not written."
+msgid "{file} in this map was not written by coilbox. Changes made here do not reach the game while that file is there."
 msgstr ""
 
 #: src/content/caches.ts
@@ -11224,7 +11224,7 @@ msgstr ""
 msgid "Another option has this key."
 msgstr ""
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Another overlay has this key."
 msgstr ""
 
@@ -11315,6 +11315,10 @@ msgstr ""
 
 #: src/scenario/pages/components/TriggerPanel.tsx
 msgid "any of these hold"
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Any other fields and any Lua in the file will be lost."
 msgstr ""
 
 #: src/content/mapAggregateExport.ts
@@ -13991,6 +13995,7 @@ msgstr ""
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 #: src/mapconv/pages/components/MapSizeSection.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
 #: src/mapconv/pages/components/OverlayKeyField.tsx
 #: src/mapconv/pages/components/PublishButton.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
@@ -25124,6 +25129,14 @@ msgstr ""
 msgid "If you do not have it, Coilbox downloads it from the hub's mirrors into your download folder."
 msgstr ""
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "If you replace the file, any other fields and any Lua in it will be lost."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "If you use its points, they take the place of the points of this overlay."
+msgstr ""
+
 #: src/multiplayer/chat/MemberActionsMenu.tsx
 #: src/multiplayer/pages/IgnoreSettings.tsx
 msgid "Ignore"
@@ -26079,6 +26092,10 @@ msgstr ""
 msgid "It is in the style list under Generate on the Models page."
 msgstr ""
 
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "It is left as it is until this overlay has a point and you press Replace the file."
+msgstr ""
+
 #: src/multiplayer/follow/FollowIndicator.tsx
 msgid "It is locked, so you were not moved. You join if it is unlocked."
 msgstr ""
@@ -26307,6 +26324,10 @@ msgstr ""
 
 #: src/lego/pages/components/ImportResult.tsx
 msgid "Its picture is fully opaque. An .s3o reads that picture's alpha as the team-colour mask, and fully opaque means every pixel of the model is painted in the player's colour, so the alpha has been written to nothing instead: the model keeps its own colours and has no team-colour markings. The .glb export drops the mask on the way out, so this is what a coilbox model that has been to Blender and back looks like. Point the model at the game's own texture on the Texture tab to get the markings back."
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Its points are not in this project. If you replace the file, they are lost when the overlays are next written."
 msgstr ""
 
 #: src/lego/connectors.ts
@@ -35227,6 +35248,10 @@ msgstr ""
 msgid "overlapping another building, in red"
 msgstr ""
 
+#: src/mapconv/pages/components/OverlayFileOffers.tsx
+msgid "Overlay files in this map"
+msgstr ""
+
 #: src/mapconv/pages/components/OverlayList.tsx
 msgid "Overlays"
 msgstr ""
@@ -39197,6 +39222,7 @@ msgstr ""
 #: src/lego/pages/components/ScriptTab.tsx
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #: src/play/ChobbyPresetsView.tsx
@@ -39209,6 +39235,10 @@ msgstr ""
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "Replace {0}?"
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+msgid "Replace {file}?"
 msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
@@ -39237,6 +39267,11 @@ msgstr ""
 
 #: src/lego/pages/components/ExportDrawer.tsx
 msgid "Replace textures already there"
+msgstr ""
+
+#: src/mapconv/pages/components/OverlayFields.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Replace the file"
 msgstr ""
 
 #: src/conquest/pages/components/ReplaceMapQuestion.tsx
@@ -39306,6 +39341,7 @@ msgid "Replaces the actual range in the range-dependent damage formula, when set
 msgstr ""
 
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
+#: src/mapconv/pages/components/OverlayFields.tsx
 msgid "Replacing…"
 msgstr ""
 
@@ -50006,12 +50042,12 @@ msgstr ""
 msgid "This map ({0})"
 msgstr ""
 
-#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
-msgid "This map already has a feature of that name."
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "This map already has {name}"
 msgstr ""
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
-msgid "This map already has an overlay file called {file}."
+#: src/mapconv/pages/components/CustomFeatureDrawer.tsx
+msgid "This map already has a feature of that name."
 msgstr ""
 
 #: src/mapconv/pages/components/PublishButton.tsx
@@ -53132,6 +53168,11 @@ msgstr ""
 msgid "Use it"
 msgstr ""
 
+#: src/mapconv/pages/components/OverlayFileOffers.tsx
+#: src/mapconv/pages/components/OverlayFileQuestion.tsx
+msgid "Use its points"
+msgstr ""
+
 #: src/lego/pages/components/GameUnitBrowser.tsx
 msgid "Use its script"
 msgstr ""
@@ -53148,7 +53189,7 @@ msgstr ""
 msgid "Use shared"
 msgstr ""
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Use small letters, digits and _, start with a letter, and use at most {LONGEST_KEY} characters."
 msgstr ""
 
@@ -54913,7 +54954,7 @@ msgstr ""
 msgid "Windows asks whether to allow a program the first time it opens a port. The engine asks while your game is starting, which is the worst moment to be answering questions. Answer for all of them now instead."
 msgstr ""
 
-#: src/mapconv/pages/components/OverlayKeyField.tsx
+#: src/mapconv/pages/components/useKeyProblemText.ts
 msgid "Windows does not allow this name for a file."
 msgstr ""
 
