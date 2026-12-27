@@ -2596,13 +2596,17 @@ export default function CompilePage() {
     () => (pointsOn ? pointFeatures(mapDoc.doc.overlays ?? []) : []),
     [pointsOn, mapDoc.doc.overlays],
   );
+  // The problems list says when one of these is in no game.
+  const kindFeatures = (mapDoc.doc.overlays ?? []).some((overlay) =>
+    overlay.kinds.some((kind) => kind.feature),
+  );
   const features = useCompileFeatures({
     folder: docFolder || undefined,
     featuresFile: advanced.features.trim(),
     docFeatures: mapDoc.doc.features,
     refresh: pickId,
     on: layersOn.has("features") || minimapFeatures,
-    picking: tool.id === "features" || tool.id === "points",
+    picking: tool.id === "features" || tool.id === "points" || kindFeatures,
     filesVersion: filesVersion + library.brought,
     pointFeatures: onPoints,
   });
@@ -3329,6 +3333,7 @@ export default function CompilePage() {
   );
   const pointTool = usePointToolState({
     active: tool.id === "points" && mapDoc.ready,
+    ready: mapDoc.ready,
     shown: layersOn.has("points") && pointCount > 0,
     handle: sceneHandle,
     groundAt,
@@ -3664,6 +3669,23 @@ export default function CompilePage() {
     terrainRows: mapinfo.terrainRows,
     on: layersOn,
   });
+  // Nothing is said of a feature until a game's have been read.
+  const featureNames = useMemo(
+    () =>
+      kindFeatures &&
+      features.gameName &&
+      !features.typesLoading &&
+      features.gameNames.length > 0
+        ? new Set(features.types.map((type) => type.name.toLowerCase()))
+        : null,
+    [
+      kindFeatures,
+      features.gameName,
+      features.typesLoading,
+      features.gameNames,
+      features.types,
+    ],
+  );
   const problems = useProblems({
     form: {
       name: mapinfo.name,
@@ -3694,6 +3716,8 @@ export default function CompilePage() {
     looks: lookMismatch,
     crossed,
     paint: seaPaint(look),
+    overlayFiles: mapDoc.ready ? pointTool.files : null,
+    featureNames,
     outDir,
     outSuffix: outSuffix.trim(),
     folder: docFolder,
@@ -3734,6 +3758,11 @@ export default function CompilePage() {
     if (where.tool) chooseTool(where.tool);
     if (where.section) setSectionOpen(where.section, true);
     if (where.tool || where.section) settings.openToShow();
+    if (where.overlay !== undefined) {
+      pointTool.selectOverlay(where.overlay);
+      // Selects the point and turns the camera to it.
+      if (where.point !== undefined) pointTool.pickPoint(where.point);
+    }
     const tile = tiles?.find((one) => one.id === where.tile);
     if (tile) {
       selectTiles([tile.id]);

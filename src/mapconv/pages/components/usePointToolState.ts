@@ -38,6 +38,7 @@ const UNREAD: FolderRead = { dir: "", files: null, error: null };
 
 export function usePointToolState({
   active,
+  ready,
   shown,
   handle,
   groundAt,
@@ -51,6 +52,8 @@ export function usePointToolState({
 }: {
   /** The Points tool is on and the document has been read. */
   active: boolean;
+  /** The document has been read. */
+  ready: boolean;
   /** The Points layer is on. */
   shown: boolean;
   handle: MapScene3D | null;
@@ -140,10 +143,10 @@ export function usePointToolState({
     if (!active) setAddingOn(false);
   }, [active]);
 
-  // Read only while the tool is on, so that nothing else waits for it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: filesVersion is the trigger to read again
+  // Read with the tool off too, for the problems list.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: active and filesVersion are triggers to read again
   useEffect(() => {
-    if (!active || !outDir) return;
+    if (!ready || !outDir) return;
     let live = true;
     Promise.resolve()
       .then(() => mcReadOverlays({ outDir }))
@@ -156,7 +159,7 @@ export function usePointToolState({
     return () => {
       live = false;
     };
-  }, [active, outDir, filesVersion]);
+  }, [active, ready, outDir, filesVersion]);
 
   // With no folder yet there is nothing that a write could replace. The answer
   // for the same folder stands while it is read again.

@@ -11,7 +11,7 @@
 import { plural, t } from "@lingui/core/macro";
 import { buildMapReport } from "@/content/mapCompatReport";
 import { formatList } from "@/lib/format";
-import type { Inspection, SeaPaint } from "./bindings";
+import type { Inspection, OverlayFile, SeaPaint } from "./bindings";
 import type { SectionKey } from "./compileSections";
 import { otherPaint } from "./engineSea";
 import { tooLargeText, tooLargeToCompile } from "./groundSize";
@@ -20,10 +20,14 @@ import {
   type MapPoint,
   type MetalSpot,
   missingMarkPictures,
+  type PointOverlay,
 } from "./mapDoc";
 import type { UnfitSpot } from "./metalImage";
+import { keyProblem } from "./overlayEdits";
+import { authorsFile, unusedFiles } from "./overlayFiles";
 import { largestSide, patchesOf } from "./patchEdits";
 import type { CutOff, Heights } from "./playability";
+import { kindOf } from "./pointKinds";
 import type { Join } from "./tileFit";
 import type { LookMismatch } from "./tileLook";
 import type { PatchFault } from "./usePatchArt";
@@ -48,7 +52,11 @@ export interface ProblemPlace {
   /** The panel section to open. */
   section?: ProblemSection;
   /** The map tool to pick up. */
-  tool?: "metal" | "features" | "startBoxes" | "tiles" | "patches";
+  tool?: "metal" | "features" | "startBoxes" | "tiles" | "patches" | "points";
+  /** The point overlay to select, by its place in the list. */
+  overlay?: number;
+  /** The point of that overlay to select and turn the camera to. */
+  point?: number;
   /** The placed terrain tile to select. */
   tile?: string;
   /** The patch to select. */
@@ -120,6 +128,11 @@ export interface ProblemInputs {
   /** The starts some of the game's units cannot leave or reach, indexing
    *  {@link placedStarts}. */
   cutOff: CutOff[];
+  /** The overlay files in the map's folder, or null while they have not been read. */
+  overlayFiles?: OverlayFile[] | null;
+  /** The features that the chosen game and the map have, in small letters, or null
+   *  while that is not known. */
+  featureNames?: ReadonlySet<string> | null;
 }
 
 /**
@@ -408,7 +421,8 @@ function placeProblems(inputs: ProblemInputs): Problem[] {
       where: { tool: "features", at: strays[0] },
     });
   }
-  for (const picture of missingMarkPictures(doc)) {
+  // Those that only the points use are listed by overlay.
+  for (const picture of missingMarkPictures({ ...doc, overlays: [] })) {
     out.push({
       level: "warning",
       text: t`A mark on the ground uses the picture ${picture}, which the project does not have.`,
@@ -654,6 +668,121 @@ function lookProblems({
   return out;
 }
 
+/** How a line names each overlay. Two can have the same name and key, so those
+ *  are told apart by their place in the list. */
+function overlayLabels(overlays: readonly PointOverlay[]): string[] {
+  const labels = overlays.map(({ name, key }) =>
+    name ? `${name} (${key})` : key,
+  );
+  return labels.map((label, i) => {
+    const number = i + 1;
+    if (!label) return t`number ${number} in the list`;
+    return labels.indexOf(label) === labels.lastIndexOf(label)
+      ? label
+      : t`${label} (number ${number} in the list)`;
+  });
+}
+
+/** What is wrong with the point overlays and their files (issue #7246). */
+function overlayProblems({
+  doc,
+  texture,
+  overlayFiles,
+  featureNames,
+}: ProblemInputs): Problem[] {
+  const overlays = doc.overlays ?? [];
+  const labels = overlayLabels(overlays);
+  const out: Problem[] = [];
+  const onlyPoints = new Set(missingMarkPictures(doc));
+  for (const picture of missingMarkPictures({ ...doc, overlays: [] }))
+    onlyPoints.delete(picture);
+
+  overlays.forEach((overlay, index) => {
+    const label = labels[index];
+    const { key, points } = overlay;
+    const show = (point = 0): ProblemPlace => ({
+      tool: "points",
+      overlay: index,
+      ...(point < points.length && { point }),
+    });
+    const above = overlays.slice(0, index).map((one) => one.key);
+    const wrong = keyProblem(key, above);
+    if (wrong)
+      out.push({
+        level: "error",
+        text:
+          wrong === "used"
+            ? t`The point overlay ${label} has the same key as one above it, so its file cannot be written.`
+            : t`The key of the point overlay ${label} is not allowed, so its file cannot be written.`,
+        where: show(),
+      });
+    const theirs = wrong ? undefined : authorsFile(key, overlayFiles ?? []);
+    if (theirs) {
+      const file = `mapconfig/overlays/${theirs.key}.lua`;
+      out.push({
+        level: "warning",
+        text: t`The point overlay ${label} is not written, because ${file} was not written by coilbox.`,
+        where: show(),
+      });
+    }
+
+    if (texture) {
+      const off = points.flatMap((p, i) =>
+        p.x < 0 || p.z < 0 || p.x > texture.width || p.z > texture.height
+          ? [i]
+          : [],
+      );
+      if (off.length > 0)
+        out.push({
+          level: "warning",
+          text: plural(off.length, {
+            one: `# point of the point overlay ${label} is outside the map.`,
+            other: `# points of the point overlay ${label} are outside the map.`,
+          }),
+          where: show(off[0]),
+        });
+    }
+
+    const features = new Set<string>();
+    const pictures = new Set<string>();
+    points.forEach((point, i) => {
+      const { feature, picture } = kindOf(overlay, point) ?? {};
+      if (
+        feature &&
+        featureNames &&
+        !featureNames.has(feature.toLowerCase()) &&
+        !features.has(feature)
+      ) {
+        features.add(feature);
+        out.push({
+          level: "warning",
+          text: t`The point overlay ${label} uses the feature ${feature}, which neither the chosen game nor the map has.`,
+          where: show(i),
+        });
+      }
+      if (picture && onlyPoints.has(picture) && !pictures.has(picture)) {
+        pictures.add(picture);
+        out.push({
+          level: "warning",
+          text: t`The point overlay ${label} uses the picture ${picture}, which the project does not have.`,
+          where: show(i),
+        });
+      }
+    });
+  });
+
+  const removed = doc.removedOverlays ?? [];
+  for (const { key } of unusedFiles(overlayFiles ?? [], overlays, removed)) {
+    const file = `mapconfig/overlays/${key}.lua`;
+    out.push({
+      level: "warning",
+      text: t`No point overlay of the project uses ${file}, which would go out with the map.`,
+      where: { tool: "points" },
+    });
+  }
+  return out;
+}
+
 /** Everything wrong with the map, errors first. */
 export function findProblems(inputs: ProblemInputs): Problem[] {
   const all = [
@@ -665,6 +794,7 @@ export function findProblems(inputs: ProblemInputs): Problem[] {
     ...sizeProblems(inputs),
     ...settingProblems(inputs),
     ...placeProblems(inputs),
+    ...overlayProblems(inputs),
     ...fileProblems(inputs),
   ];
   return [
