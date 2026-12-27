@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { useGameUnits } from "@/content/useGameUnits";
 import { FeaturePickerButton } from "@/scenario/pages/components/FeaturePicker";
 import { isVent } from "../../featureEdits";
-import type { PointOverlay } from "../../mapDoc";
+import { marksOf, type PointOverlay } from "../../mapDoc";
 import type { MirrorRule } from "../../metalEdits";
 import {
   addKind,
@@ -15,6 +15,7 @@ import {
   pickAgain,
 } from "../../overlayEdits";
 import { useMirror } from "../../useMirror";
+import { MarkField } from "./MarkField";
 import type { MapToolPanelProps } from "./mapTools";
 import { usePointTool } from "./pointToolContext";
 import { ToolButton } from "./ToolButtons";
@@ -22,7 +23,7 @@ import { ToolField } from "./ToolField";
 import { ToolPart } from "./ToolPart";
 
 /** The kinds of the selected overlay: the feature of each and the value it is
- *  for (issue #7241). */
+ *  for (issue #7241), and its picture on the ground (issue #7243). */
 export function PointKinds({
   doc,
   change,
@@ -30,7 +31,7 @@ export function PointKinds({
   overlay,
 }: MapToolPanelProps & { index: number; overlay: PointOverlay }) {
   const { t } = useLingui();
-  const { types, typesLoading, source, gameName } = usePointTool();
+  const { types, typesLoading, source, gameName, folder } = usePointTool();
   const { symmetry, worldWidth, worldHeight, mirror } = useMirror();
   const rule: MirrorRule = { symmetry, worldWidth, worldHeight, on: mirror };
   const { units } = useGameUnits(gameName);
@@ -44,8 +45,10 @@ export function PointKinds({
   return (
     <ToolPart name={t`Kinds`} end={null}>
       {overlay.kinds.map((kind, i) => {
-        const set = (next: { feature?: string; from?: number }) =>
-          change(changeKind(doc, index, kind.id, next, rule));
+        const set = (
+          next: { feature?: string; picture?: string; from?: number },
+          from = doc,
+        ) => change(changeKind(from, index, kind.id, next, rule));
         return (
           <div key={kind.id} className="space-y-1.5">
             <div className="flex items-center gap-1">
@@ -75,6 +78,15 @@ export function PointKinds({
                 {t`Placed by the game`}
               </p>
             )}
+            <MarkField
+              doc={doc}
+              folder={folder}
+              marks={marksOf(doc, kind.picture ?? null) ?? []}
+              change={change}
+              onChoose={(name, from) =>
+                set({ picture: name ?? undefined }, from)
+              }
+            />
             <div className="flex">
               <ToolField
                 label={t({ message: "From", context: "lowest value" })}

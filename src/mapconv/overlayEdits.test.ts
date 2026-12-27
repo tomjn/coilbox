@@ -489,6 +489,18 @@ describe("the kinds of points", () => {
     expect(points(named)).toBe(points(one));
   });
 
+  it("chooses a picture for a kind that has a feature, and takes it away", () => {
+    const d = withKinds(at(100, 100, { value: 50, kind: "a" }));
+    const seep = changeKind(d, 0, "a", { feature: "seep" }, OFF);
+    const both = changeKind(seep, 0, "a", { picture: "stain" }, OFF);
+    expect(both.overlays?.[0].kinds[0]).toEqual({
+      id: "a",
+      feature: "seep",
+      picture: "stain",
+    });
+    expect(changeKind(both, 0, "a", { picture: undefined }, OFF)).toEqual(seep);
+  });
+
   it("picks again when a From changes what is allowed", () => {
     const d = withKinds(at(100, 100, { value: 50, kind: "a" }));
     const next = changeKind(d, 0, "big", { from: 10 }, OFF, first);

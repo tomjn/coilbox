@@ -20,6 +20,7 @@
 import { isRecord } from "@/lib/isRecord";
 
 import { MAP_OPTION_TYPES, type MapOption } from "./bindings";
+import { kindOf } from "./pointKinds";
 import { BLEND_WIDTHS, type BlendWidth } from "./tileBlend";
 
 /** The file's name inside the project folder. */
@@ -273,7 +274,20 @@ function markOwners(doc: MapDoc): (MapPoint & { marks?: Mark[] })[] {
   );
 }
 
-/** Every mark at its place on the map, in the order they are drawn. */
+/** The picture of each point's kind, those further north first. */
+const pointMarks = (doc: MapDoc): Mark[] =>
+  (doc.overlays ?? [])
+    .flatMap((overlay) =>
+      overlay.points.flatMap((point) => {
+        const picture = kindOf(overlay, point)?.picture;
+        const { x, z } = point;
+        return picture ? [{ picture, x, z }] : [];
+      }),
+    )
+    .sort((a, b) => a.z - b.z || a.x - b.x);
+
+/** Every mark at its place on the map, in the order they are drawn: those of the
+ *  overlays' points over those of spots and vents. */
 function allMarks(doc: MapDoc): Mark[] {
   return [
     ...(doc.groundMarks ?? []),
@@ -284,6 +298,7 @@ function allMarks(doc: MapDoc): Mark[] {
         z: owner.z + mark.z,
       })),
     ),
+    ...pointMarks(doc),
   ];
 }
 

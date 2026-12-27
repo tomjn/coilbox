@@ -9,6 +9,57 @@ import {
   placedMarks,
   serializeMapDoc,
 } from "./mapDoc";
+import { choosePointKind, movePoint } from "./overlayEdits";
+
+describe("the pictures of points", () => {
+  const made: MapDoc = {
+    ...emptyMapDoc(),
+    metalSpots: [
+      { x: 90, z: 90, metal: 1, marks: [{ picture: "ore", x: 0, z: 0 }] },
+    ],
+    overlays: [
+      {
+        key: "oil",
+        color: "#000000",
+        kinds: [
+          { id: "small", picture: "drip" },
+          { id: "large", picture: "pool" },
+          { id: "bare", feature: "derrick" },
+        ],
+        points: [
+          { x: 50, z: 60, rot: 0, kind: "large" },
+          { x: 10, z: 20, rot: 0, kind: "small" },
+          { x: 1, z: 1, rot: 0, kind: "bare" },
+          { x: 2, z: 2, rot: 0 },
+        ],
+      },
+    ],
+    markPictures: { ore: "ore.png", drip: "drip.png", pool: "pool.png" },
+  };
+  const rule = {
+    symmetry: "none",
+    worldWidth: 512,
+    worldHeight: 512,
+    on: false,
+  } as const;
+
+  it("are stamped at their points, over those of spots", () => {
+    expect(placedMarks(made)).toEqual([
+      { picture: "ore.png", x: 90, z: 90 },
+      { picture: "drip.png", x: 10, z: 20 },
+      { picture: "pool.png", x: 50, z: 60 },
+    ]);
+  });
+
+  it("follow a point that moves or changes its kind", () => {
+    const moved = movePoint(made, 0, 0, { x: 70, z: 80 }, rule).doc;
+    expect(placedMarks(choosePointKind(moved, 0, 0, "small"))).toContainEqual({
+      picture: "drip.png",
+      x: 70,
+      z: 80,
+    });
+  });
+});
 
 const FULL: MapDoc = {
   version: 1,

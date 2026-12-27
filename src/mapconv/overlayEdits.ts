@@ -355,13 +355,13 @@ export function addKind(
   );
 }
 
-/** The kind `id` with `change`. An empty feature or From is taken away. Only a
- *  change of From picks for points again. */
+/** The kind `id` with `change`. An empty feature, picture or From is taken away.
+ *  Only a change of From picks for points again. */
 export function changeKind(
   doc: MapDoc,
   index: number,
   id: string,
-  change: Partial<Pick<PointKind, "feature" | "from">>,
+  change: Partial<Pick<PointKind, "feature" | "picture" | "from">>,
   rule: MirrorRule,
   random: () => number = Math.random,
 ): MapDoc {
@@ -370,8 +370,14 @@ export function changeKind(
   if (!old || !kind || !finite(change.from)) return doc;
   const next = { ...kind, ...change };
   if (!next.feature) delete next.feature;
+  if (!next.picture) delete next.picture;
   if (next.from === undefined) delete next.from;
-  if (next.feature === kind.feature && next.from === kind.from) return doc;
+  if (
+    next.feature === kind.feature &&
+    next.picture === kind.picture &&
+    next.from === kind.from
+  )
+    return doc;
   const overlay = {
     ...old,
     kinds: old.kinds.map((one) => (one === kind ? next : one)),
