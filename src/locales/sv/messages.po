@@ -3294,6 +3294,7 @@ msgid "{excludedSlaved, plural, one {# slaved weapon} other {# slaved weapons}}"
 msgstr "{excludedSlaved, plural, one {# slavvapen} other {# slavvapen}}"
 
 #: src/animation/pages/CobPage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 #, fuzzy
 msgid "{existing} already exists.\n"
 "Overwrite it?"
@@ -48335,6 +48336,7 @@ msgstr "Ersätta det här skriptet?"
 msgid "Replace this unit's table with the saved one"
 msgstr "Ersätt den här enhetens tabell med den sparade"
 
+#: src/mapconv/pages/DecompilePage.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 #, fuzzy
 msgid "Replace what is already there?"

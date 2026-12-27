@@ -49,12 +49,8 @@ import {
   hostingRouteSummary,
   recordHostingRoute,
 } from "./hostingRoute";
-import { ReachablePorts } from "./ReachablePorts";
-import {
-  type DirectReachability,
-  ownPublicAddress,
-  roomPorts,
-} from "./reachability";
+import { OpenPortsToggle } from "./ReachablePorts";
+import { ownPublicAddress, roomPorts } from "./reachability";
 import {
   DEFAULT_ROOM_MAX_PLAYERS,
   DEFAULT_ROOM_PORT,
@@ -66,6 +62,7 @@ import {
 import { draftToRoomSeed, roomSeedSummary } from "./roomSeed";
 import { roomBattleArgs } from "./startRoomArgs";
 import { usePortsUntilHosted } from "./usePortsUntilHosted";
+import { useReachablePorts } from "./useReachablePorts";
 
 /** Everything the page needs to start a room and open the host's battle in it. */
 export interface StartRoomArgs {
@@ -190,12 +187,14 @@ export function HostRoomForm({
   const [approveJoins, setApproveJoins] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // What the router and the internet said, handed up by ReachablePorts below.
-  const [reachability, setReachability] = useState<DirectReachability | null>(
-    null,
-  );
-
   const { form, holdingPorts } = usePortsUntilHosted("room");
+  const portProblem = roomPortProblem(port);
+  // Asked for here rather than in the toggle below, which is gone while a map or
+  // a game is being chosen. The ports stay open meanwhile (issue #7090).
+  const [openPorts, setOpenPorts] = useState(false);
+  const ports = portProblem ? null : roomPorts(Number(port), hostPort);
+  const net = useReachablePorts(form, openPorts ? ports : null);
+  const reachability = net.report;
 
   // A room is its own lobby server, so there is no server to have a relay and
   // the ladder from issue #2020 ends at the port mapping. That is not a
@@ -215,7 +214,6 @@ export function HostRoomForm({
 
   const trimmedName = name.trim();
   const nameProblem = playerNameProblem(name);
-  const portProblem = roomPortProblem(port);
   const passwordProblem = roomPasswordProblem(password);
   const canStart =
     content.ready &&
@@ -485,11 +483,12 @@ export function HostRoomForm({
         </span>
       </label>
 
-      <ReachablePorts
-        form={form}
-        ports={portProblem ? null : roomPorts(Number(port), DEFAULT_HOST_PORT)}
+      <OpenPortsToggle
+        ticked={openPorts}
+        onTicked={setOpenPorts}
+        net={net}
+        ports={ports}
         help={t`Asks your router to forward the room's port and the game's port ${hostPort} so people outside this network can join. Both, because opening only the room's gets everybody in and then fails at launch.`}
-        onReport={setReachability}
       />
 
       <p className="text-xs text-muted-foreground">

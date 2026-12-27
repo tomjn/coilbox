@@ -17,6 +17,7 @@ vi.mock("@/components/OptionSelect", () => ({
 
 vi.mock("../../direct/ReachablePorts", () => ({
   ReachablePorts: () => null,
+  OpenPortsToggle: () => null,
 }));
 
 vi.mock("./useHostContent", () => ({

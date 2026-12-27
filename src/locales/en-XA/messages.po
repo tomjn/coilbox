@@ -2696,6 +2696,7 @@ msgid "{excludedSlaved, plural, one {# slaved weapon} other {# slaved weapons}}"
 msgstr ""
 
 #: src/animation/pages/CobPage.tsx
+#: src/mapconv/pages/DecompilePage.tsx
 msgid "{existing} already exists.\n"
 "Overwrite it?"
 msgstr ""
@@ -39170,6 +39171,7 @@ msgstr ""
 msgid "Replace this unit's table with the saved one"
 msgstr ""
 
+#: src/mapconv/pages/DecompilePage.tsx
 #: src/widgets/pages/AddWidgetDrawer.tsx
 msgid "Replace what is already there?"
 msgstr ""

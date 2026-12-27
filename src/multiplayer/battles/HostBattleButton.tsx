@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, useDrawer } from "@picoframe/frame";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useOpenOnArrival } from "@/general/drawer";
 import { nextDrawerKey } from "@/general/drawerKey";
 import { HostBattleForm, type OpenBattleArgs } from "./HostBattleForm";
 
@@ -91,13 +92,8 @@ export function HostBattleButton({
       ),
     });
 
-  // Once, on arrival, the way the popover used to start open. Reopening
-  // whenever a prop changed would put the form back over a page the host had
-  // already closed it on.
-  const openOnArrival = useRef(open);
-  useEffect(() => {
-    if (autoOpen) openOnArrival.current();
-  }, [autoOpen]);
+  // Not while the button itself is off, which is a player in a battle already.
+  useOpenOnArrival(!!autoOpen && !disabled, open);
 
   return (
     <Button
