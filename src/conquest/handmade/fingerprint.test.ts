@@ -201,6 +201,12 @@ describe("what leaves a hand-made map's fingerprint alone", () => {
       },
     ],
     [
+      "the weather",
+      (m) => {
+        m.weather = "ice";
+      },
+    ],
+    [
       "the towns switch",
       (m) => {
         m.towns = !m.towns;

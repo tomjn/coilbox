@@ -5139,6 +5139,10 @@ msgid "{MANIFEST_FILE}: {where} must be empty or left out. A starmap has no prov
 msgstr "{MANIFEST_FILE}：{where} 必须为空或省略。星图没有省份，因此请在 locations 中列出其恒星。"
 
 #: src/conquest/handmade/manifest.ts
+msgid "{MANIFEST_FILE}: {where} must be one of: {allowed}."
+msgstr "{MANIFEST_FILE}：{where} 必须是以下之一：{allowed}。"
+
+#: src/conquest/handmade/manifest.ts
 #, fuzzy
 msgid "{MANIFEST_FILE}: {where} must be text and cannot be empty."
 msgstr "{MANIFEST_FILE}：{where} 必须是文本，且不能为空。"

@@ -28,8 +28,8 @@ import type { GalaxyDoc, GalaxyNode, NodeBattleSpec } from "../model";
  * - a scenario's file name, its own name and description, its dates and its
  *   dialogue clips
  * - a faction's name and colour, and the faction picked by default
- * - the map picture, the heightmap and its scale, the map's size in map units
- *   and the placed models
+ * - the map picture, the heightmap and its scale, the map's size in map units,
+ *   its weather and the placed models
  * - where a marker sits (`anchor` and `pos`)
  * - a star's `spectral` list, which only changes how the star looks
  * - the colour a province is painted in

@@ -11,7 +11,7 @@ import type { MapRunKind } from "../runlite/mapRun";
 import type { Scenario } from "../scenario/model";
 import { expandRevealed } from "./fog";
 import { type PlacedModel, parsePlacedModels } from "./placedModels";
-import { isPlanetId, type PlanetId } from "./planets";
+import { isPlanetId, PLANETS, type PlanetId } from "./planets";
 import { MAX_NODE_COUNT } from "./size";
 import { readStartPosition, type StartPosition } from "./startPosition";
 import { isLandLayout, type LandLayout } from "./terrainGen";
@@ -265,6 +265,12 @@ export interface GalaxyDoc {
     heightScale?: number;
     /** How the land is drawn. Absent is flat, and any other value is refused. */
     projection?: "flat" | "globe";
+    /**
+     * The planet whose weather a hand-made map shows, which is all it takes
+     * from that planet. Absent is no weather, and a value that is not a planet
+     * is refused. A generated map's weather comes from its own planet.
+     */
+    weather?: PlanetId;
   };
   /** Undirected. Every pair must also be in `links`. A link with no entry has no stated kind. */
   linkKinds?: [string, string, LinkKind][];
@@ -701,13 +707,17 @@ function parseTerrain(
     return "terrain is not an object";
   }
   const t = value as Record<string, unknown>;
-  const { projection } = t;
+  const { projection, weather } = t;
   if (
     projection !== undefined &&
     projection !== "flat" &&
     projection !== "globe"
   ) {
     return `terrain projection ${JSON.stringify(projection)} is not supported, only "flat" and "globe" are`;
+  }
+  if (weather !== undefined && !isPlanetId(weather)) {
+    const planets = PLANETS.map((p) => JSON.stringify(p)).join(", ");
+    return `terrain weather ${JSON.stringify(weather)} is not supported, only ${planets} are`;
   }
   if (typeof t.image !== "string" || t.image === "") {
     return "terrain has no image";
@@ -726,6 +736,7 @@ function parseTerrain(
     height: t.height,
     heightScale: isPositive(t.heightScale) ? t.heightScale : undefined,
     projection,
+    weather,
   };
 }
 

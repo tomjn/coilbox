@@ -315,6 +315,25 @@ describe("parseGalaxyJson map fields", () => {
     );
   });
 
+  it("keeps the weather through a save and a load", () => {
+    const doc = landMap();
+    const raw = { ...doc, terrain: { ...doc.terrain, weather: "ice" } };
+    const once = parseGalaxyJson(JSON.stringify(raw));
+    expect(once?.terrain?.weather).toBe("ice");
+    expect(parseGalaxyJson(JSON.stringify(once))).toEqual(once);
+    expect(
+      parseGalaxyJson(JSON.stringify(doc))?.terrain?.weather,
+    ).toBeUndefined();
+  });
+
+  it("refuses weather that is not a planet's", () => {
+    const doc = landMap();
+    const raw = { ...doc, terrain: { ...doc.terrain, weather: "snow" } };
+    expect(refusal(raw)).toBe(
+      'terrain weather "snow" is not supported, only "temperate", "desert", "ice", "red", "moon", "volcanic", "acid" are',
+    );
+  });
+
   it("keeps a globe projection", () => {
     const doc = landMap();
     const raw = { ...doc, terrain: { ...doc.terrain, projection: "globe" } };

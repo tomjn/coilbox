@@ -165,6 +165,7 @@ describe("a starmap that breaks the rules", () => {
     ["roads", [["helios", "cinder"]]],
     ["blockedBorders", [["helios", "cinder"]]],
     ["heightScale", 120],
+    ["weather", "ice"],
     ["towns", true],
     ["background", "#ffffff"],
     ["regions", []],
