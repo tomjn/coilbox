@@ -108,6 +108,28 @@ describe("apronPicture", () => {
   });
 });
 
+describe("apronPicture on a picture with rows and columns (#7058)", () => {
+  it("takes every pixel from the nearest one on the picture", () => {
+    const [width, height, margin] = [7, 5, 3];
+    const data = Uint8ClampedArray.from(
+      { length: width * height * 4 },
+      (_, i) => (i * 37) % 256,
+    );
+    const wide = apronPicture({ data, width, height }, width, height, margin);
+    for (let y = 0; y < wide.height; y++) {
+      for (let x = 0; x < wide.width; x++) {
+        const cx = Math.min(width - 1, Math.max(0, x - margin));
+        const cy = Math.min(height - 1, Math.max(0, y - margin));
+        const from = (cy * width + cx) * 4;
+        const at = (y * wide.width + x) * 4;
+        expect([...wide.data.slice(at, at + 4)], `${x}, ${y}`).toEqual([
+          ...data.slice(from, from + 4),
+        ]);
+      }
+    }
+  });
+});
+
 describe("flatGrid", () => {
   it("follows the sheet's shape with 64 pixels along the longer side", () => {
     expect(flatGrid(90, 60)).toMatchObject({ width: 64, height: 43 });

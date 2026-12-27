@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { at, Builder, box, seeded } from "./kit";
+import { at, Builder, box, noise3, seeded } from "./kit";
 
 describe("landmark kit", () => {
   it("merges parts and keeps their colour, kind and tag", () => {
@@ -83,6 +83,23 @@ describe("landmark kit", () => {
     const a = seeded(7);
     const b = seeded(7);
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+  });
+});
+
+describe("noise3", () => {
+  it("gives a place the same value whichever places were asked about before", () => {
+    // More cells than are kept, so most lose their place to another and are
+    // worked out again. Both sides of zero.
+    const places = Array.from({ length: 20000 }, (_, i) => {
+      const t = i * 1.37;
+      return [(t % 61) - 30, (t % 47) - 23, (t % 53) - 26] as const;
+    });
+    const forwards = places.map((p) => noise3(...p));
+    const backwards = [...places].reverse().map((p) => noise3(...p));
+    expect(backwards.reverse()).toEqual(forwards);
+    // At a cell's corner the value is that corner's own hash.
+    const s = Math.sin(3 * 127.1 - 2 * 311.7 + 5 * 74.7) * 43758.5453;
+    expect(noise3(3, -2, 5)).toBe(s - Math.floor(s));
   });
 });
 
