@@ -65,13 +65,41 @@ function halves(
 }
 
 /**
+ * The document with every piece whose join would now put it somewhere else
+ * freed where it stands. Null when one of them would change shape, because a
+ * free piece takes its parent's scale and a joined one does not. That needs a
+ * parent scaled unevenly and a turned join.
+ */
+export function freeMovedJoins(
+  project: LegoProject,
+  pack: LoadedPack,
+): LegoProject | null {
+  const placed = resolveConnections(project, pack).project;
+  const moved = project.pieces.filter((before, index) => {
+    const after = placed.pieces[index];
+    return !(
+      same(before.position, after.position) &&
+      same(before.rotation, after.rotation)
+    );
+  });
+  const freed = moved.reduce(
+    (next, { id }) => disconnectPiece(next, id),
+    project,
+  );
+  return moved.every(({ id }) =>
+    framesAgree(worldMatrix(freed, id), worldMatrix(project, id)),
+  )
+    ? freed
+    : null;
+}
+
+/**
  * The document with `pieceId` split into the two meshes. Nothing moves.
  *
  * A join sits on the box round a mesh, and the box of the half that stays may
  * be smaller. A piece whose join would now put it somewhere else is freed where
- * it stands. When no free transform holds it there, which takes a parent scaled
- * unevenly and a turned join, the half that stays keeps the old box instead and
- * every join stays as it was.
+ * it stands. When it cannot be, the half that stays keeps the old box instead,
+ * and every join stays as it was.
  *
  * The document comes back as it was when the piece has gone or draws another
  * mesh now, because the meshes were cut from the one it had.
@@ -99,26 +127,12 @@ export function splitPiece(
     ),
   };
 
-  const placed = resolveConnections(split, pack).project;
-  const moved = split.pieces.filter((before, index) => {
-    const after = placed.pieces[index];
-    return !(
-      same(before.position, after.position) &&
-      same(before.rotation, after.rotation)
-    );
-  });
-  const freed = moved.reduce(
-    (next, { id }) => disconnectPiece(next, id),
-    split,
+  return (
+    freeMovedJoins(split, pack) ?? {
+      ...split,
+      pieces: split.pieces.map((other) =>
+        other.id === pieceId ? { ...other, meshBox: piece.meshBox } : other,
+      ),
+    }
   );
-  const held = moved.every(({ id }) =>
-    framesAgree(worldMatrix(freed, id), worldMatrix(project, id)),
-  );
-  if (held) return freed;
-  return {
-    ...split,
-    pieces: split.pieces.map((other) =>
-      other.id === pieceId ? { ...other, meshBox: piece.meshBox } : other,
-    ),
-  };
 }

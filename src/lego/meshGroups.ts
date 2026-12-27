@@ -7,8 +7,8 @@
  * because a mesh repeats a vertex wherever its normal or texture position
  * changes. `meshVolume` in `balance.ts` matches them the same way.
  *
- * A triangle with two corners at one position joins nothing. Triangle strips
- * leave these behind, and they often run from one part of a model to another.
+ * A triangle with two corners at one position joins nothing. A triangle strip
+ * can use one to get from one part of a model to the next.
  */
 
 import { SAME_POSITION } from "./balance";
