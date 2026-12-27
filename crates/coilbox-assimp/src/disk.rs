@@ -30,6 +30,27 @@ const STL_PIECE: &str = "base";
 /// geometric offset into the piece and moves everything hanging from it.
 const HELPER: &str = "_$AssimpFbx$_";
 
+/// The most a model may hold.
+#[derive(Clone, Copy)]
+struct Most {
+    /// Bytes its vertices and triangles take in an `.s3o`, counting a mesh once
+    /// for each piece that draws it.
+    bytes: usize,
+    /// Pieces from the root to the deepest one, counting both.
+    levels: usize,
+}
+
+/// An `.s3o` of the largest size coilbox opens, and as deep as
+/// `coilbox_s3o::read` goes, so that a unit can be read back from its export.
+const MOST: Most = Most {
+    bytes: 64 * 1024 * 1024,
+    levels: 64,
+};
+
+/// Bytes an `.s3o` takes for one vertex and for one triangle.
+const VERTEX_BYTES: usize = 32;
+const TRIANGLE_BYTES: usize = 12;
+
 /// The two transforms of an `.fbx` node that its [`Flat::local`] does not hold.
 pub(crate) struct FbxNode {
     /// Applied to the node's own geometry and to nothing hanging from it.
@@ -44,6 +65,10 @@ pub(crate) struct FbxNode {
 /// because the unit and axes it states are applied. An `.stl` states
 /// neither and comes back as it is written, in one piece.
 pub fn read_from_disk(bytes: &[u8], hint: &str) -> Result<Model, String> {
+    read_within(bytes, hint, MOST)
+}
+
+fn read_within(bytes: &[u8], hint: &str, most: Most) -> Result<Model, String> {
     let scene = Importer::new()
         .import_from_memory_with(bytes, Some(hint), |builder| {
             // Everything is kept, so that what is left behind can be counted
@@ -62,34 +87,56 @@ pub fn read_from_disk(bytes: &[u8], hint: &str) -> Result<Model, String> {
         ..Notes::default()
     };
     let mut tree = Tree::default();
-    let piece = if hint.eq_ignore_ascii_case("stl") {
+    let above = if hint.eq_ignore_ascii_case("stl") {
         if root.name() != "<STL_BINARY>" && !ends_its_solid(bytes) {
             return Err("the file stops before the end of the model".to_string());
         }
         // One child for each solid, and none of them moved.
         let meshes = (0..scene.num_meshes()).collect();
         tree.add(STL_PIECE, IDENTITY, meshes, None, None);
-        tree.draw(&scene, &IDENTITY, &mut notes)
+        IDENTITY
     } else {
         // The scene's own node holds the file's unit and axes. It is no piece
         // of the model unless several pieces need something to hang from.
         let scene_node = in_centimetres(&mat4_of(&root.transformation()), &scene);
         let top: Vec<Node> = root.children().collect();
         if let ([only], 0) = (top.as_slice(), root.num_meshes()) {
-            tree.add_fbx(only.clone(), None);
-            tree.draw(&scene, &scene_node, &mut notes)
+            tree.add_fbx(only.clone(), None, most.levels)?;
+            scene_node
         } else {
             notes.invented_root = top.len() > 1;
             let meshes = root.mesh_indices().collect();
             let index = tree.add(&root.name(), scene_node, meshes, None, None);
             for node in top {
-                tree.add_fbx(node, Some(index));
+                tree.add_fbx(node, Some(index), most.levels - 1)?;
             }
-            tree.draw(&scene, &IDENTITY, &mut notes)
+            IDENTITY
         }
     };
+    if tree.bytes(&scene).is_none_or(|bytes| bytes > most.bytes) {
+        return Err("the model is larger than a unit can be".to_string());
+    }
+    let piece = tree.draw(&scene, &above, &mut notes);
     let texture = colour_texture(&scene);
-    Ok(sized(piece, &Metafile::default(), notes, texture))
+    let model = sized(piece, &Metafile::default(), notes, texture);
+    if !is_finite(&model) {
+        return Err("the model has a number in it that is not finite".to_string());
+    }
+    Ok(model)
+}
+
+/// Whether every number a unit is made from is an ordinary one. The size is
+/// checked too, since it can overflow when nothing it is measured from does.
+fn is_finite(model: &Model) -> bool {
+    fn piece_is(piece: &Piece) -> bool {
+        let ordinary = |numbers: &[f32]| numbers.iter().all(|n| n.is_finite());
+        let mut vertices = piece.meshes.iter().flat_map(|mesh| &mesh.vertices);
+        ordinary(&piece.offset)
+            && vertices.all(|v| ordinary(&v.pos) && ordinary(&v.normal) && ordinary(&v.uv))
+            && piece.children.iter().all(piece_is)
+    }
+    let mut size = [model.radius, model.height].into_iter().chain(model.mid);
+    size.all(f32::is_finite) && piece_is(&model.root)
 }
 
 /// Whether a text `.stl` has its last line. Assimp opens one cut short between
@@ -110,6 +157,7 @@ fn in_centimetres(node: &Mat4, scene: &Scene) -> Mat4 {
         .metadata()
         .ok()
         .and_then(|data| data.get_f32("UnitScaleFactor"))
+        .filter(|factor| factor.is_finite() && *factor > 0.0)
         .unwrap_or(1.0);
     let length = (node[0][0].powi(2) + node[1][0].powi(2) + node[2][0].powi(2)).sqrt();
     let mut out = *node;
@@ -160,8 +208,12 @@ impl Tree {
     }
 
     /// Add a model and everything hanging from it, folding the helper nodes
-    /// Assimp wrote for it back into the one piece.
-    fn add_fbx(&mut self, node: Node, parent: Option<usize>) {
+    /// Assimp wrote for it back into the one piece. `levels` is how many levels
+    /// of pieces there is still room for.
+    fn add_fbx(&mut self, node: Node, parent: Option<usize>, levels: usize) -> Result<(), String> {
+        if levels == 0 {
+            return Err("the model has more levels of pieces than a unit can have".to_string());
+        }
         let mut node = node;
         let mut local = IDENTITY;
         let mut geometry = IDENTITY;
@@ -204,8 +256,22 @@ impl Tree {
             node = next;
         }
         for child in node.children() {
-            self.add_fbx(child, Some(index));
+            self.add_fbx(child, Some(index), levels - 1)?;
         }
+        Ok(())
+    }
+
+    /// The bytes of the pieces' vertices and triangles in an `.s3o`, or `None`
+    /// for more than can be counted.
+    fn bytes(&self, scene: &Scene) -> Option<usize> {
+        let meshes = self.flat.iter().flat_map(|piece| &piece.meshes);
+        meshes
+            .filter_map(|&index| scene.mesh(index))
+            .try_fold(0usize, |total, mesh| {
+                let vertices = mesh.num_vertices().checked_mul(VERTEX_BYTES)?;
+                let triangles = mesh.num_faces().checked_mul(TRIANGLE_BYTES)?;
+                total.checked_add(vertices)?.checked_add(triangles)
+            })
     }
 
     fn draw(&self, scene: &Scene, above: &Mat4, notes: &mut Notes) -> Piece {
@@ -248,4 +314,98 @@ fn colour_texture(scene: &Scene) -> Option<String> {
         })
         .and_then(|path| path.rsplit(['/', '\\']).next().map(str::to_string))
         .filter(|name| !name.is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TANK: &str = include_str!("../tests/fixtures/tank.fbx");
+
+    fn within(text: &str, most: Most) -> Result<Model, String> {
+        read_within(text.as_bytes(), "fbx", most)
+    }
+
+    /// The tank with one line changed, which has to be there to change.
+    fn tank_with(from: &str, to: &str) -> Result<Model, String> {
+        assert!(TANK.contains(from), "{from}");
+        within(&TANK.replace(from, to), MOST)
+    }
+
+    fn triangles(piece: &Piece) -> usize {
+        let own: usize = piece.meshes.iter().map(|m| m.indices.len() / 3).sum();
+        own + piece.children.iter().map(triangles).sum::<usize>()
+    }
+
+    fn vertices(piece: &Piece) -> usize {
+        let own: usize = piece.meshes.iter().map(|m| m.vertices.len()).sum();
+        own + piece.children.iter().map(vertices).sum::<usize>()
+    }
+
+    /// The turret draws the base's mesh as well as its own.
+    #[test]
+    fn a_mesh_two_pieces_draw_counts_twice_towards_the_size() {
+        let base = "\tC: \"OO\",101,201\n";
+        let own = "\tC: \"OO\",102,202\n";
+        let text = TANK.replace(own, "\tC: \"OO\",101,202\n");
+        assert!(text != TANK && text.contains(base));
+        let model = within(&text, MOST).expect("both pieces draw it");
+        assert_eq!(triangles(&model.root), 36);
+        assert_eq!(triangles(&model.root.children[0]), 24);
+
+        let bytes = vertices(&model.root) * 32 + 36 * 12;
+        assert_eq!(within(&text, Most { bytes, ..MOST }), Ok(model));
+        let bytes = bytes - 1;
+        assert!(within(&text, Most { bytes, ..MOST }).is_err());
+    }
+
+    #[test]
+    fn a_tree_deeper_than_a_unit_can_be_is_refused() {
+        assert!(within(TANK, Most { levels: 4, ..MOST }).is_ok());
+        assert!(within(TANK, Most { levels: 3, ..MOST }).is_err());
+
+        // With two pieces at the top, the root that holds them is a level too.
+        let text = TANK.replace("\tC: \"OO\",202,201\n", "\tC: \"OO\",202,0\n");
+        assert!(within(&text, Most { levels: 4, ..MOST }).is_ok());
+        assert!(within(&text, Most { levels: 3, ..MOST }).is_err());
+    }
+
+    #[test]
+    fn a_number_that_is_not_finite_is_refused() {
+        let turret_at = |x: &str| tank_with("\"A\",0,100,0", &format!("\"A\",{x},100,0"));
+        // The second is finite, and the square of it is not.
+        for x in ["1e39", "1e30"] {
+            assert!(turret_at(x).is_err(), "{x}");
+        }
+        // Assimp passes over this one, and the turret keeps its parent's place.
+        let model = turret_at("nan").expect("no such number is left");
+        assert_eq!(model.root.children[0].offset, [0.0; 3]);
+    }
+
+    #[test]
+    fn a_unit_that_is_no_length_counts_as_centimetres() {
+        let line = r#""UnitScaleFactor", "double", "Number", "",1"#;
+        for unit in ["-1", "nan", "inf"] {
+            let to = line.replace(",1", &format!(",{unit}"));
+            assert_eq!(tank_with(line, &to), within(TANK, MOST), "{unit}");
+        }
+    }
+
+    /// A loose edge has no face to take a normal from.
+    #[test]
+    fn a_loose_edge_does_not_stop_a_model_from_opening() {
+        let corners = "a: 1,5,7,-4,";
+        let to = "a: 0,-2,1,5,7,-4,";
+        let text = TANK
+            .replacen(corners, to, 1)
+            .replacen("PolygonVertexIndex: *24", "PolygonVertexIndex: *26", 1)
+            .replacen(
+                "UVIndex: *24 {\n\t\t\t\ta: ",
+                "UVIndex: *26 {\n\t\t\t\ta: 0,1,",
+                1,
+            );
+        let model = within(&text, MOST).expect("the faces are whole");
+        assert_eq!(triangles(&model.root), 36);
+        assert_eq!(model.notes.dropped_faces, 1);
+    }
 }
