@@ -68,7 +68,8 @@ pub fn dependency_folders(
 }
 
 /// The stamp of a game's archive and of every loose folder it depends on, which
-/// is what its details and its units are read from (issue #7218). A changed
+/// is what everything but its faction logos is read from (issues #7218 and #7222).
+/// Those come out of its own archive alone. A changed
 /// packed dependency is still missed, as the note at the top says.
 pub(crate) fn game_stamp(us: &Unitsync, game_archive: &str) -> Option<ArchiveStamp> {
     let stamp = archive_stamp(us, game_archive)?;
@@ -224,14 +225,14 @@ fn map_identity(
 }
 
 /// Cache identity for a skirmish AI list: the engine library's file identity,
-/// because the native AIs ship with the engine, plus the game archive's when a
+/// because the native AIs ship with the engine, plus the [`game_stamp`] when a
 /// game is given, because its Lua AIs and its `validais.lua` ship with the
 /// game. `None` when the game is named but its archive will not resolve, so a
 /// list read against the wrong archive is never remembered.
 pub fn skirmish_key(us: &Unitsync, lib: &Path, game_archive: Option<&str>) -> Option<String> {
     let engine = ArchiveStamp::of(lib)?;
     let game = match game_archive.filter(|g| !g.is_empty()) {
-        Some(g) => Some(archive_stamp(us, g)?),
+        Some(g) => Some(game_stamp(us, g)?),
         None => None,
     };
     Some(cachekey::skirmish_key(&engine, game.as_ref()))
@@ -415,6 +416,8 @@ mod tests {
         let us = Unitsync::stub();
         us.init(false, 0);
 
+        let lib = content.join("libunitsync.dylib");
+        std::fs::write(&lib, b"a library").expect("library");
         let keys = |game: &str| {
             let identity = content_identity(&us, game, "184d458a");
             [
@@ -423,6 +426,9 @@ mod tests {
                 unitdefs_key(game, &identity),
                 custom_params_key(game, &identity),
                 feature_defs_key(game, &identity, None),
+                skirmish_key(&us, &lib, Some(game)).expect("a key"),
+                cachekey::buildpic_key(&game_stamp(&us, game).expect("a stamp")),
+                crate::unitmodel::cache_key_base(&us, game, None).expect("a key"),
             ]
         };
         let on_top = ["Mut.sdd", World::GAME];
@@ -610,8 +616,10 @@ mod tests {
         write(&cache, &skirmish_key(&us, &lib, None).expect("a key"), &out);
 
         let game = content.join(World::GAME);
-        assert!(coilbox_unitsync_worker::cached::skirmish_ais(&cache, &lib, Some(&game)).is_some());
-        assert!(coilbox_unitsync_worker::cached::skirmish_ais(&cache, &lib, None).is_some());
+        assert!(
+            coilbox_unitsync_worker::cached::skirmish_ais(&cache, &lib, Some(&game), &[]).is_some()
+        );
+        assert!(coilbox_unitsync_worker::cached::skirmish_ais(&cache, &lib, None, &[]).is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

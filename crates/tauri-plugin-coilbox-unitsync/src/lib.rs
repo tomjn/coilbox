@@ -1217,14 +1217,18 @@ async fn unitsync_unit_buildpics<R: Runtime>(
     units: Vec<String>,
     assets: Option<bool>,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     // An asset run wants files only a worker writes, so it never reads the cache.
     if assets != Some(true) {
         if let Some(hit) = answered(
             "unit buildpics",
             buildpic_cache_dir(&app)
                 .zip(archive_path.as_deref())
-                .and_then(|(dir, path)| cached::unit_buildpics(&dir, Path::new(path), &units))
+                .and_then(|(dir, path)| {
+                    cached::unit_buildpics(&dir, Path::new(path), &folders, &units)
+                })
                 .and_then(|out| serde_json::to_value(out).ok()),
         ) {
             return hit;
@@ -1478,8 +1482,10 @@ async fn unitsync_unit_icons<R: Runtime>(
     data_dir: String,
     game_archive: String,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
     assets: Option<bool>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     let cache_dir = buildpic_cache_dir(&app);
     let asset_dir = match assets {
         Some(true) => match hub_asset_dir(&app) {
@@ -1501,7 +1507,7 @@ async fn unitsync_unit_icons<R: Runtime>(
                 cache_dir
                     .as_deref()
                     .zip(archive_path.as_deref())
-                    .and_then(|(dir, path)| cached::unit_icons(dir, Path::new(path)))
+                    .and_then(|(dir, path)| cached::unit_icons(dir, Path::new(path), &folders))
                     .and_then(|out| serde_json::to_value(out).ok()),
             )
         })
@@ -1630,12 +1636,14 @@ async fn unitsync_unit_models<R: Runtime>(
     game_archive: String,
     objects: Vec<String>,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     if let Some(hit) = answered(
         "unit models",
         model_texture_dir(&app)
             .zip(archive_path.as_deref())
-            .and_then(|(dir, path)| cached::unit_models(&dir, Path::new(path), &objects))
+            .and_then(|(dir, path)| cached::unit_models(&dir, Path::new(path), &folders, &objects))
             .and_then(|out| serde_json::to_value(out).ok()),
     ) {
         return hit;
@@ -2259,7 +2267,9 @@ async fn unitsync_skirmish_ais<R: Runtime>(
     data_dir: String,
     game_archive: Option<String>,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     let (bin, libpath, engine_dir) = match prepare(&engine_path) {
         Ok(v) => v,
         Err(e) => return CliResult::err(e),
@@ -2273,7 +2283,7 @@ async fn unitsync_skirmish_ais<R: Runtime>(
         if let Some(hit) = answered(
             "skirmish ais",
             info_cache_dir(&app).and_then(|dir| {
-                cached::skirmish_ais(&dir, &libpath, game_path.filter(|_| game_named))
+                cached::skirmish_ais(&dir, &libpath, game_path.filter(|_| game_named), &folders)
             }),
         ) {
             return hit;

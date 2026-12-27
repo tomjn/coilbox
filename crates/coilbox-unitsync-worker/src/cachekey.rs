@@ -184,7 +184,7 @@ pub struct ArchiveStamp {
     size: u64,
     mtime: u64,
     entries: u64,
-    folders: u64,
+    folders: Vec<ArchiveStamp>,
 }
 
 impl ArchiveStamp {
@@ -197,7 +197,7 @@ impl ArchiveStamp {
             size,
             mtime,
             entries: 0,
-            folders: 0,
+            folders: Vec::new(),
         }
     }
 
@@ -215,17 +215,21 @@ impl ArchiveStamp {
     /// it depends on (#7218). Unchanged when there are none. `None` when one of
     /// them cannot be read.
     pub fn with_folders<P: AsRef<Path>>(mut self, folders: &[P]) -> Option<Self> {
-        if folders.is_empty() {
-            return Some(self);
-        }
         let mut paths: Vec<&Path> = folders.iter().map(AsRef::as_ref).collect();
         paths.sort_unstable();
-        let mut h = DefaultHasher::new();
-        for path in paths {
-            stamp_hash(None, None, &Self::of(path)?).hash(&mut h);
-        }
-        self.folders = h.finish();
+        self.folders = paths.into_iter().map(Self::of).collect::<Option<_>>()?;
         Some(self)
+    }
+
+    /// This stamp for the game's own archive only.
+    pub fn alone(mut self) -> Self {
+        self.folders.clear();
+        self
+    }
+
+    /// The loose folders [`with_folders`](Self::with_folders) measured.
+    pub fn folders(&self) -> &[ArchiveStamp] {
+        &self.folders
     }
 
     pub fn path(&self) -> &Path {
@@ -265,8 +269,12 @@ fn stamp_hash(salt: Option<u32>, kind: Option<&str>, stamp: &ArchiveStamp) -> St
         stamp.entries.hash(&mut h);
     }
     // Left out for a game with no loose folder among its dependencies.
-    if stamp.folders != 0 {
-        stamp.folders.hash(&mut h);
+    if !stamp.folders.is_empty() {
+        let mut folders = DefaultHasher::new();
+        for folder in &stamp.folders {
+            stamp_hash(None, None, folder).hash(&mut folders);
+        }
+        folders.finish().hash(&mut h);
     }
     format!("{:016x}", h.finish())
 }
@@ -282,7 +290,7 @@ fn info_key(stamp: &ArchiveStamp, kind: &str) -> String {
 /// all files, whose checksum does move with them, so the keys are the ones
 /// already on disk.
 pub fn folder_key(stamp: &ArchiveStamp) -> Option<String> {
-    (stamp.entries > 0 || stamp.folders != 0).then(|| info_key(stamp, KIND_FOLDER))
+    (stamp.entries > 0 || !stamp.folders.is_empty()).then(|| info_key(stamp, KIND_FOLDER))
 }
 
 /// A game's info blob.
