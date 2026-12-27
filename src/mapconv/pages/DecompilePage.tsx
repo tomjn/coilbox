@@ -24,11 +24,12 @@ import {
 import { useLocation, useNavigate } from "react-router";
 import { CheckField, Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
+import { RunLog } from "@/components/RunLog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { useClaimFileDrop } from "@/lib/fileDropClaim";
-import { basename, errorText } from "@/lib/helpers";
+import { basename, dirname, errorText, joinPath } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { versionLabel } from "@/lib/utils";
 import {
@@ -74,20 +75,7 @@ import {
 // filters (handled by the separate folder button), but it can be dragged in.
 const ACCEPTS = /\.(smf|sdz|sd7|sdd)$/i;
 
-/** The parent dir of a native path (handles both / and \ separators). */
-function dirname(p: string): string {
-  const i = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
-  return i >= 0 ? p.slice(0, i) : "";
-}
-
-/** Join a directory and filename using the directory's native separator. */
-function joinPath(dir: string, name: string): string {
-  const sep = dir.includes("\\") ? "\\" : "/";
-  return `${dir}${sep}${name}`;
-}
-
 /** The decompile result panel's data (shared with the persisted draft). */
-type Result = DecompileResult;
 
 /** Extract source images from a `.smf`, or a `.sdz`/`.sd7` archive. */
 export default function DecompilePage() {
@@ -127,7 +115,9 @@ export default function DecompilePage() {
   const stopRef = useRef(false);
   const [running, setRunning] = useState(false);
   const [logLines, setLogLines] = useState<LogLine[]>([]);
-  const [result, setResult] = useState<Result | null>(() => draft.result);
+  const [result, setResult] = useState<DecompileResult | null>(
+    () => draft.result,
+  );
   const detailSrc = useFolderDetailTexture(result?.directory);
   const splats = useFolderSplats(result?.directory);
   const [runError, setRunError] = useState<string | null>(null);
@@ -285,7 +275,7 @@ export default function DecompilePage() {
     runId: string,
     output: string | undefined,
     overwrite = false,
-  ): Promise<Result | null> {
+  ): Promise<DecompileResult | null> {
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
     const res = await mcDecompile({
@@ -382,22 +372,9 @@ export default function DecompilePage() {
     }
   }
 
-  async function browseFolder() {
+  async function browseDirectory(title: string) {
     const picked = await open({
-      title: t`Select a .sdd map folder`,
-      directory: true,
-      multiple: false,
-      defaultPath: cfg.lastSmfDir,
-    });
-    if (typeof picked === "string") {
-      setInputPath(picked);
-      setRunError(null);
-    }
-  }
-
-  async function browseMaps() {
-    const picked = await open({
-      title: t`Select a folder of maps`,
+      title,
       directory: true,
       multiple: false,
       defaultPath: cfg.lastSmfDir,
@@ -524,7 +501,7 @@ export default function DecompilePage() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={browseFolder}
+              onClick={() => browseDirectory(t`Select a .sdd map folder`)}
               disabled={running}
             >
               <FolderInput /> <Trans>Pick a .sdd folder…</Trans>
@@ -533,7 +510,7 @@ export default function DecompilePage() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={browseMaps}
+              onClick={() => browseDirectory(t`Select a folder of maps`)}
               disabled={running}
             >
               <FolderInput /> <Trans>Pick a folder of maps…</Trans>
@@ -748,31 +725,12 @@ export default function DecompilePage() {
                 </Alert>
               )}
               <div className="min-h-40 flex-1 overflow-auto bg-card/20 p-4">
-                {logLines.length === 0 ? (
-                  <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-                    <PackageOpen size={26} className="opacity-30" />
-                    <p>
-                      <Trans>Decompile output streams here.</Trans>
-                    </p>
-                  </div>
-                ) : (
-                  <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
-                    {logLines.map((l, i) => (
-                      <div
-                        // biome-ignore lint/suspicious/noArrayIndexKey: log lines are append-only; index is a stable key
-                        key={i}
-                        className={
-                          l.stream === "err"
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-foreground/90"
-                        }
-                      >
-                        {l.line}
-                      </div>
-                    ))}
-                    <div ref={logEndRef} />
-                  </pre>
-                )}
+                <RunLog
+                  lines={logLines}
+                  endRef={logEndRef}
+                  icon={PackageOpen}
+                  message={<Trans>Decompile output streams here.</Trans>}
+                />
               </div>
             </div>
           </div>

@@ -25,6 +25,7 @@ import {
 import { type MirrorRule, withMarks } from "../../metalEdits";
 import { normalRot } from "../../symmetry";
 import { useMirror } from "../../useMirror";
+import { useImageFilters } from "./AdvancedOptions";
 import { CustomFeatureDrawer } from "./CustomFeatureDrawer";
 import { useFeatureTool } from "./featureToolContext";
 import { ImageScatterFields } from "./ImageScatterFields";
@@ -373,6 +374,7 @@ function OwnFeatures({ doc, change }: MapToolPanelProps) {
  */
 function VentMarkField({ doc, change }: MapToolPanelProps) {
   const { t } = useLingui();
+  const imageFilters = useImageFilters();
   const { picture, error } = useFeatureTool().ventMark;
   const large = picture && picture.width + picture.height > 1000;
   return (
@@ -382,12 +384,7 @@ function VentMarkField({ doc, change }: MapToolPanelProps) {
         value={doc.ventMark ?? ""}
         onChange={(path) => change({ ...doc, ventMark: path || undefined })}
         preview
-        filters={[
-          {
-            name: t`Images`,
-            extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
-          },
-        ]}
+        filters={imageFilters}
       />
       {error && (
         <p role="alert" className="break-words text-sm text-destructive">

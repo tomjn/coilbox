@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { clamp } from "./clamp";
-import { basename, errorText, sleep } from "./helpers";
+import { basename, dirname, errorText, joinPath, sleep } from "./helpers";
 
 describe("clamp", () => {
   it("passes a value already inside the range through unchanged", () => {
@@ -72,6 +72,34 @@ describe("basename", () => {
 
   it("returns an empty string for an empty input", () => {
     expect(basename("")).toBe("");
+  });
+});
+
+describe("dirname", () => {
+  it("returns the parent of a forward-slash path", () => {
+    expect(dirname("/a/b/c.txt")).toBe("/a/b");
+  });
+
+  it("returns the parent of a backslash path", () => {
+    expect(dirname("C:\\a\\b\\c.txt")).toBe("C:\\a\\b");
+  });
+
+  it("returns an empty string when there is no separator", () => {
+    expect(dirname("c.txt")).toBe("");
+  });
+});
+
+describe("joinPath", () => {
+  it("joins with a forward slash", () => {
+    expect(joinPath("/a/b", "c.txt")).toBe("/a/b/c.txt");
+  });
+
+  it("joins with a backslash when the directory uses one", () => {
+    expect(joinPath("C:\\a", "c.txt")).toBe("C:\\a\\c.txt");
+  });
+
+  it("joins with a forward slash when the directory has no separator", () => {
+    expect(joinPath("a", "c.txt")).toBe("a/c.txt");
   });
 });
 
