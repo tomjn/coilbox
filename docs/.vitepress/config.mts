@@ -346,6 +346,7 @@ export default defineConfig({
               text: "Terrain tile format",
               link: "/reference/terrain-tiles",
             },
+            { text: "Point overlays", link: "/reference/point-overlays" },
           ],
         },
       ],
