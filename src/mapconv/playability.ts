@@ -19,6 +19,7 @@
 
 import { slopeTolerance } from "@/blueprint/buildable";
 import {
+  DEFAULT_MAX_SLOPE,
   field,
   flag,
   type MoveKind,
@@ -49,6 +50,20 @@ export function heightsOf(
   const out = { width: grid.width, height: grid.height, minHeight, maxHeight };
   Object.defineProperty(out, "words", { value: grid.words, enumerable: false });
   return out as Heights;
+}
+
+/**
+ * A plain copy of {@link Heights} to post to a worker. `words` is kept out of
+ * key enumeration, and a worker message copies enumerable keys only.
+ */
+export function sentHeights(heights: Heights): Heights {
+  return {
+    words: heights.words,
+    width: heights.width,
+    height: heights.height,
+    minHeight: heights.minHeight,
+    maxHeight: heights.maxHeight,
+  };
 }
 
 /** One movement class, with what the engine's passability test reads off it. */
@@ -666,15 +681,6 @@ export function buildableShare(
   return { buildable: positions ? fine / positions : 0, positions };
 }
 
-/** `MoveDef`'s defaults when a class sets no `maxSlope`
- *  (`MoveDefHandler.cpp`: 60 for a tank or kbot, 15 for a hover). */
-const DEFAULT_SLOPE: Record<MoveKind, number | null> = {
-  tank: 60,
-  kbot: 60,
-  hover: 15,
-  ship: null,
-};
-
 /** `MoveDef::GetDefaultMaxWaterDepth` and `GetDefaultMinWaterDepth`. */
 const DEFAULT_MAX_WATER_DEPTH = 1e6;
 const DEFAULT_MIN_WATER_DEPTH = -1e6;
@@ -693,7 +699,7 @@ export function moveClassSpecs(moveDefs: unknown[]): MoveClassSpec[] {
     const name = field(def, "name");
     if (typeof name !== "string" || name.trim() === "") continue;
     const kind = moveDefKind(def);
-    const fallbackSlope = DEFAULT_SLOPE[kind];
+    const fallbackSlope = DEFAULT_MAX_SLOPE[kind];
     out.push({
       name: name.trim(),
       kind,
