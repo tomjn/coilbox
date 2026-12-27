@@ -29,6 +29,7 @@ const m = vi.hoisted(() => ({
   docText: null as string | null,
   written: null as string | null,
   files: [] as object[],
+  readError: null as string | null,
   writeOverlays: vi.fn(),
   handle: null as unknown,
 }));
@@ -69,7 +70,10 @@ vi.mock("../bindings", () => ({
   },
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcReadStartBoxes: async () => ({ boxes: null }),
-  mcReadOverlays: async () => ({ files: m.files }),
+  mcReadOverlays: async () => {
+    if (m.readError) throw new Error(m.readError);
+    return { files: m.files };
+  },
   mcWriteOverlays: async (args: unknown) => {
     m.writeOverlays(args);
     return { written: [], removed: [], skipped: [] };
@@ -289,6 +293,7 @@ afterEach(() => {
   m.settings = {};
   m.written = null;
   m.files = [];
+  m.readError = null;
   m.writeOverlays.mockReset();
 });
 
@@ -441,6 +446,24 @@ describe("the colour picker", () => {
     expect(colour().value).toBe("#38bdf8");
     expect(undo().disabled).toBe(true);
   });
+
+  // The macOS colour panel stays open while the author works.
+  it("starts a new step after other work, with no new press on the swatch", async () => {
+    await setup(TWO);
+    fireEvent.click(colour());
+    pick("#111111");
+    click(512, 640);
+    pick("#222222");
+    fireEvent.click(undo());
+    expect(colour().value).toBe("#111111");
+    await saved(oil([256, 256], [512, 640]));
+    fireEvent.click(undo());
+    expect(colour().value).toBe("#111111");
+    await saved(START);
+    fireEvent.click(undo());
+    expect(colour().value).toBe("#38bdf8");
+    expect(undo().disabled).toBe(true);
+  });
 });
 
 describe("compiling after an undo", () => {
@@ -466,6 +489,48 @@ describe("compiling after an undo", () => {
       expect.objectContaining({ overlays: [], removed: ["oil"] }),
     );
     expect(m.writeOverlays).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a folder that cannot be read", () => {
+  const why = "mapconfig/overlays is a link out of the map";
+  const type = (field: HTMLElement, value: string) => {
+    fireEvent.change(field, { target: { value } });
+    fireEvent.keyDown(field, { key: "Enter" });
+  };
+
+  it("says why, and takes no new key and no rename until a read works", async () => {
+    m.readError = why;
+    await setup(TWO);
+    expect(panel().getByText(why)).toBeTruthy();
+    const rename = panel().getByRole<HTMLInputElement>("textbox", {
+      name: "Key",
+    });
+    type(rename, "tar");
+    fireEvent.blur(rename);
+    expect(rename.value).toBe("oil");
+
+    fireEvent.click(panel().getByRole("button", { name: "Add overlay" }));
+    const added = () =>
+      panel()
+        .getAllByRole<HTMLInputElement>("textbox", { name: "Key" })
+        .find((field) => field.value !== "oil") as HTMLInputElement;
+    type(added(), "ore");
+    expect(
+      panel().getByRole<HTMLButtonElement>("button", { name: "Add" }).disabled,
+    ).toBe(true);
+    expect(panel().queryByRole("button", { name: /ore/ })).toBeNull();
+    expect(m.written ?? "").not.toMatch(/"(tar|ore)"/);
+
+    // Coming back to the window reads the folder again.
+    m.readError = null;
+    await act(async () => {
+      fireEvent.focus(window);
+    });
+    expect(panel().queryByText(why)).toBeNull();
+    fireEvent.keyDown(added(), { key: "Enter" });
+    expect(panel().getByRole("button", { name: /ore/ })).toBeTruthy();
+    await waitFor(() => expect(m.written).toContain("ore"), { timeout: 3000 });
   });
 });
 
