@@ -799,7 +799,7 @@ pub(crate) fn resolve_for_match(
     cache_dir: Option<&Path>,
 ) -> UnitDatasetOutput {
     let mut errors = us.drain_errors();
-    let stamp = infocache::archive_stamp(us, game_archive);
+    let stamp = infocache::game_stamp(us, game_archive);
     let cache = cache_dir.zip(stamp.as_ref());
 
     let kept = |setup: &MatchSetup| {
@@ -2274,7 +2274,7 @@ mod tests {
                 files,
                 "the second read wrote to the cache, so it was not answered from it"
             );
-            let stamp = infocache::archive_stamp(&us, &archive).expect("the archive's stamp");
+            let stamp = infocache::game_stamp(&us, &archive).expect("the archive's stamp");
             let key = cachekey::match_list_key(&stamp, &reduced.canonical());
             let entry: MatchListEntry<Value> =
                 infocache::read(&cache, &key).expect("an entry for the setup");

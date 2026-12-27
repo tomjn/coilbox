@@ -6,7 +6,7 @@ import { readStoredSettingIfInstalled } from "../lib/storedSetting";
 import type { LaunchEvent, LaunchOutcome } from "../play/bindings";
 import type { ContentPrefs } from "./config";
 import type { Award, AwardId } from "./matchStatsAwards";
-import { gameArchivePath, gameRefs, mapHint, mapRefs } from "./scanHints";
+import { gameArchivePath, gameHint, gameRefs, mapHint, mapRefs } from "./scanHints";
 import type { UnitCategory } from "./unitCategory";
 
 /**
@@ -3456,6 +3456,8 @@ export interface GameItem {
   primaryArchive: Archive;
   /** Archives the game depends on (its primary archive excluded). */
   dependencyArchives: Archive[];
+  /** The full paths of the loose folders among them. Absent when there are none. */
+  dependencyFolders?: string[];
   /**
    * Dependencies no installed archive satisfies, as the engine names them
    * (lower-cased). Empty when everything resolves. Absent in a scan from a
@@ -3488,12 +3490,15 @@ export interface UnitEntry {
  * full path, and it is what lets the plugin answer from the cache without starting
  * a worker (issue #3714). Callers leave it out. It is filled in from the content
  * scan, and a game the scan has not placed is read by a worker as it always was.
+ * `dependencyFolders` are the loose folders the game depends on, from the same
+ * scan, because an edit in one of them changes the answer (issue #7218).
  */
 type GameReadArgs = {
   enginePath: string;
   dataDir: string;
   gameArchive: string;
   archivePath?: string;
+  dependencyFolders?: string[];
 };
 
 /** What a read of a map takes. `archivePath` and `fileName` are what the map's
@@ -3527,12 +3532,8 @@ type SkirmishAisArgs = {
 
 function withGameArchivePath<T extends GameReadArgs>(args: T): T {
   if (args.archivePath !== undefined) return args;
-  const archivePath = gameArchivePath(
-    args.dataDir,
-    args.enginePath,
-    args.gameArchive,
-  );
-  return archivePath === undefined ? args : { ...args, archivePath };
+  const hint = gameHint(args.dataDir, args.enginePath, args.gameArchive);
+  return hint === undefined ? args : { ...args, ...hint };
 }
 
 function withMapHint<T extends MapReadArgs>(args: T): T {

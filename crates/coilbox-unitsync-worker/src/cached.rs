@@ -41,15 +41,16 @@ pub fn info_blob(dir: &Path, key: &str) -> Option<Value> {
 }
 
 /// A game's info (its sides, unit count and sync checksum). `archive` is the
-/// game's primary archive, as a path.
-pub fn game_info(dir: &Path, archive: &Path) -> Option<Value> {
-    let stamp = ArchiveStamp::of(archive)?;
+/// game's primary archive, as a path, and `folders` the loose folders it depends
+/// on, as the scan reported them.
+pub fn game_info(dir: &Path, archive: &Path, folders: &[String]) -> Option<Value> {
+    let stamp = ArchiveStamp::of(archive)?.with_folders(folders)?;
     info_blob(dir, &cachekey::game_key(&stamp))
 }
 
-/// A game's unit dataset.
-pub fn unit_dataset(dir: &Path, archive: &Path) -> Option<Value> {
-    let stamp = ArchiveStamp::of(archive)?;
+/// A game's unit dataset, for the same `archive` and `folders` as [`game_info`].
+pub fn unit_dataset(dir: &Path, archive: &Path, folders: &[String]) -> Option<Value> {
+    let stamp = ArchiveStamp::of(archive)?.with_folders(folders)?;
     info_blob(dir, &cachekey::dataset_key(&stamp))
 }
 
@@ -61,8 +62,17 @@ pub fn unit_dataset(dir: &Path, archive: &Path) -> Option<Value> {
 /// nothing: it is then the empty setup's list, which every such replay of the
 /// game shares, and which is the game's own unit dataset unless the engine
 /// refuses one of its definitions.
-pub fn match_unit_list(dir: &Path, archive: &Path, setup: &MatchSetup) -> Option<Value> {
-    match_unit_list_at(dir, &ArchiveStamp::of(archive)?, setup)
+pub fn match_unit_list(
+    dir: &Path,
+    archive: &Path,
+    folders: &[String],
+    setup: &MatchSetup,
+) -> Option<Value> {
+    match_unit_list_at(
+        dir,
+        &ArchiveStamp::of(archive)?.with_folders(folders)?,
+        setup,
+    )
 }
 
 /// [`match_unit_list`] for a stamp already in hand, which is how the worker
@@ -1048,9 +1058,12 @@ mod tests {
             r#"{"sides":[],"checksum":"ab"}"#,
         );
 
-        let hit = game_info(&dir, &archive).expect("a hit");
+        let hit = game_info(&dir, &archive, &[]).expect("a hit");
         assert_eq!(hit["checksum"], "ab");
-        assert!(unit_dataset(&dir, &archive).is_none(), "another namespace");
+        assert!(
+            unit_dataset(&dir, &archive, &[]).is_none(),
+            "another namespace"
+        );
     }
 
     #[test]
@@ -1060,16 +1073,16 @@ mod tests {
         std::fs::write(&archive, b"a game").expect("archive");
         let stamp = ArchiveStamp::of(&archive).expect("stamp");
         write_blob(&dir, &cachekey::game_key(&stamp), r#"{"checksum":"old"}"#);
-        assert!(game_info(&dir, &archive).is_some());
+        assert!(game_info(&dir, &archive, &[]).is_some());
 
         std::fs::write(&archive, b"a longer game archive").expect("rewrite");
-        assert!(game_info(&dir, &archive).is_none());
+        assert!(game_info(&dir, &archive, &[]).is_none());
     }
 
     #[test]
     fn a_missing_archive_has_no_answer() {
         let dir = temp_dir("missing");
-        assert!(game_info(&dir, &dir.join("gone.sdz")).is_none());
+        assert!(game_info(&dir, &dir.join("gone.sdz"), &[]).is_none());
     }
 
     #[test]

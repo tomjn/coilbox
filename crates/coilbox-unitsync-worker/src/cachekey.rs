@@ -184,6 +184,7 @@ pub struct ArchiveStamp {
     size: u64,
     mtime: u64,
     entries: u64,
+    folders: u64,
 }
 
 impl ArchiveStamp {
@@ -196,6 +197,7 @@ impl ArchiveStamp {
             size,
             mtime,
             entries: 0,
+            folders: 0,
         }
     }
 
@@ -207,6 +209,23 @@ impl ArchiveStamp {
             entries: source.entries,
             ..Self::new(path, source.size, source.mtime)
         })
+    }
+
+    /// This stamp for a game that also reads out of `folders`, the loose folders
+    /// it depends on (#7218). Unchanged when there are none. `None` when one of
+    /// them cannot be read.
+    pub fn with_folders<P: AsRef<Path>>(mut self, folders: &[P]) -> Option<Self> {
+        if folders.is_empty() {
+            return Some(self);
+        }
+        let mut paths: Vec<&Path> = folders.iter().map(AsRef::as_ref).collect();
+        paths.sort_unstable();
+        let mut h = DefaultHasher::new();
+        for path in paths {
+            stamp_hash(None, None, &Self::of(path)?).hash(&mut h);
+        }
+        self.folders = h.finish();
+        Some(self)
     }
 
     pub fn path(&self) -> &Path {
@@ -245,6 +264,10 @@ fn stamp_hash(salt: Option<u32>, kind: Option<&str>, stamp: &ArchiveStamp) -> St
     if stamp.entries > 0 {
         stamp.entries.hash(&mut h);
     }
+    // Left out for a game with no loose folder among its dependencies.
+    if stamp.folders != 0 {
+        stamp.folders.hash(&mut h);
+    }
     format!("{:016x}", h.finish())
 }
 
@@ -253,12 +276,13 @@ fn info_key(stamp: &ArchiveStamp, kind: &str) -> String {
     stamp_hash(Some(INFO_CACHE_VERSION), Some(kind), stamp)
 }
 
-/// What is inside an archive that is a loose folder, for the keys made of the
+/// What is inside the loose folders a game is read from, for the keys made of the
 /// engine's checksum. The engine works a folder's checksum out again only when
-/// the folder itself or its `modinfo.lua` changes (#7069). `None` for a file,
-/// whose checksum does move with it, so its keys are the ones already on disk.
+/// the folder itself or its `modinfo.lua` changes (#7069). `None` when they are
+/// all files, whose checksum does move with them, so the keys are the ones
+/// already on disk.
 pub fn folder_key(stamp: &ArchiveStamp) -> Option<String> {
-    (stamp.entries > 0).then(|| info_key(stamp, KIND_FOLDER))
+    (stamp.entries > 0 || stamp.folders != 0).then(|| info_key(stamp, KIND_FOLDER))
 }
 
 /// A game's info blob.
