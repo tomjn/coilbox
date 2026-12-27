@@ -342,7 +342,7 @@ A campaign can have a map. The player then sees the map as the campaign's page, 
 
 The map is either generated from a few settings, or a [hand-made map](hand-made-maps.md). Choose it in the **Map** section of the campaign editor, between **Units** and **Missions**.
 
-![The Map section of the campaign editor. It has the Map style and Shape pictures, the Map size steps, the Reroll and Remove map buttons, and a generated map with the five missions placed and listed beside it. Below the map, the Location name field renames the selected location.](/screenshots/campaign-builder-map.png)
+![The Map section of the campaign editor. It has the Map style and Shape pictures, the Map size steps, the Reroll and Remove map buttons, and a generated map with the five missions placed and listed beside it.](/screenshots/campaign-builder-map.png)
 
 ### Give a campaign a generated map
 

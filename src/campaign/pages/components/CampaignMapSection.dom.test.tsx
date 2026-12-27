@@ -13,7 +13,11 @@ import {
 } from "@testing-library/react";
 import { type ReactElement, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { chosenValueOf, valuesOf } from "@/components/pictureChoiceTestkit";
+import {
+  choose,
+  chosenValueOf,
+  valuesOf,
+} from "@/components/pictureChoiceTestkit";
 import type { Campaign } from "../../model";
 import { CampaignMapSection } from "./CampaignMapSection";
 
@@ -171,11 +175,6 @@ describe("CampaignMapSection", () => {
 
   describe("a generated map's pictures", () => {
     const group = (name: string) => screen.getByRole("radiogroup", { name });
-    const pick = (name: string, value: string) => {
-      const radio = group(name).querySelector(`[value="${value}"]`);
-      if (!radio) throw new Error(`no ${value} under ${name}`);
-      fireEvent.click(radio);
-    };
     const saved = {
       source: "generated",
       style: "territories",
@@ -224,7 +223,7 @@ describe("CampaignMapSection", () => {
         missions: [],
         map: { source: saved },
       });
-      pick("Shape", "archipelago");
+      choose(group("Shape"), "archipelago");
       await waitFor(() =>
         expect(seen.campaign.map?.source).toEqual({
           ...saved,
@@ -240,7 +239,7 @@ describe("CampaignMapSection", () => {
         missions: [mission("m1", "Test Game 1.0", "loc-a")],
         map: { source: saved },
       });
-      pick("Map size", "28");
+      choose(group("Map size"), "28");
       expect(await screen.findByText("Change the map?")).toBeTruthy();
       expect(seen.campaign.map?.source).toEqual(saved);
       fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -251,7 +250,7 @@ describe("CampaignMapSection", () => {
         expect(document.activeElement?.getAttribute("value")).toBe("28"),
       );
 
-      pick("Map size", "28");
+      choose(group("Map size"), "28");
       fireEvent.click(
         await screen.findByRole("button", { name: "Change map" }),
       );
