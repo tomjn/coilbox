@@ -88,6 +88,43 @@ describe("WEATHER", () => {
   });
 });
 
+describe("Acid's mist on a map that knows no shore", () => {
+  const land = (groundHeightAtWorld: TerrainSurface["groundHeightAtWorld"]) =>
+    ({
+      width: 200,
+      height: 100,
+      worldWidth: 120,
+      worldDepth: 60,
+      groundHeightAtWorld,
+    }) as TerrainSurface;
+  const mistOn = (surface: TerrainSurface) =>
+    weatherEmitters(WEATHER.acid, "m", surface, undefined) as PointEmitter[];
+
+  it("lies over a flat map from side to side, inside its edges", () => {
+    const mist = mistOn(land(() => 0));
+    const xs = mist.map((e) => e.pos[0]);
+    const ys = mist.map((e) => e.pos[1]);
+    expect(Math.min(...xs, ...ys)).toBeGreaterThan(0);
+    expect(Math.min(...xs)).toBeLessThan(40);
+    expect(Math.max(...xs)).toBeGreaterThan(160);
+    expect(Math.max(...xs)).toBeLessThan(200);
+    expect(Math.max(...ys)).toBeLessThan(100);
+    expect(mist.every((e) => e.keepTo === "low")).toBe(true);
+  });
+
+  it("keeps to the lowest ground", () => {
+    // The left half is at 0 and the right half climbs.
+    const mist = mistOn(land((x) => Math.max(0, x)));
+    expect(mist.length).toBeGreaterThan(10);
+    for (const { pos } of mist) expect(pos[0]).toBeLessThanOrEqual(100);
+  });
+
+  it("is in the same places every time", () => {
+    const surface = land(() => 0);
+    expect(mistOn(surface)).toEqual(mistOn(surface));
+  });
+});
+
 describe("weatherEmitters on a generated map", () => {
   let id: string;
   let surface: TerrainSurface;
@@ -196,7 +233,6 @@ describe("weatherEmitters on a generated map", () => {
       far.places * far.count * far.opacity,
     );
     expect(mist.length).toBeGreaterThan(near.places);
-    expect(on("acid", undefined)).toEqual([]);
   });
 
   it("puts the embers in the same places every time", () => {

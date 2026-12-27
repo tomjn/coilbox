@@ -63,19 +63,72 @@ export function offShorePlaces(
       if (off >= near && off <= far) sea.push(y * across + x);
     }
   }
-  if (!sea.length) return [];
+  return spreadOut(`${mapId}:off-shore`, count, sea.length, (i) => [
+    (((sea[i] % across) + 0.5) / across) * surface.width,
+    ((Math.floor(sea[i] / across) + 0.5) / down) * surface.height,
+  ]);
+}
 
-  const random = mulberry32(hashString(`${mapId}:off-shore`));
+/** Steps along a map's longer side at which its lowest ground is looked for. */
+const LOW_STEPS = 96;
+
+/** How much of a map counts as its lowest ground. */
+const LOW_SHARE = 0.25;
+
+/**
+ * Places on the lowest quarter of a map's ground, in map units as a node's
+ * `pos`, for a map that knows no shore. That is its sea where the heightmap has
+ * one, and anywhere on a flat map. The same map always gives the same ones.
+ */
+export function lowPlaces(
+  mapId: string,
+  surface: Pick<
+    TerrainSurface,
+    "width" | "height" | "worldWidth" | "worldDepth" | "groundHeightAtWorld"
+  >,
+  /** `clear` is how far each place is from the map's edge, in world units. */
+  { count, clear }: Pick<OffShoreBand, "count" | "clear">,
+): [number, number][] {
+  const { worldWidth, worldDepth } = surface;
+  const step = Math.max(worldWidth, worldDepth) / LOW_STEPS;
+  const ground: { x: number; z: number; height: number }[] = [];
+  for (let z = clear; z <= worldDepth - clear; z += step) {
+    for (let x = clear; x <= worldWidth - clear; x += step) {
+      const height = surface.groundHeightAtWorld(
+        x - worldWidth / 2,
+        z - worldDepth / 2,
+      );
+      ground.push({ x, z, height });
+    }
+  }
+  if (!ground.length) return [];
+  const heights = ground.map((g) => g.height).sort((a, b) => a - b);
+  const most = heights[Math.floor((heights.length - 1) * LOW_SHARE)];
+  const low = ground.filter((g) => g.height <= most);
+  return spreadOut(`${mapId}:low`, count, low.length, (i) => [
+    (low[i].x / worldWidth) * surface.width,
+    (low[i].z / worldDepth) * surface.height,
+  ]);
+}
+
+/**
+ * Up to `count` of the `choices` places that `placeOf` gives, spread out rather
+ * than bunched. The same `seed` always picks the same ones.
+ */
+function spreadOut(
+  seed: string,
+  count: number,
+  choices: number,
+  placeOf: (choice: number) => [number, number],
+): [number, number][] {
+  if (!choices) return [];
+  const random = mulberry32(hashString(seed));
   const places: [number, number][] = [];
   while (places.length < count) {
     let best: [number, number] | undefined;
     let room = -1;
     for (let i = 0; i < TRIES; i++) {
-      const o = sea[Math.floor(random() * sea.length)];
-      const at: [number, number] = [
-        (((o % across) + 0.5) / across) * surface.width,
-        ((Math.floor(o / across) + 0.5) / down) * surface.height,
-      ];
+      const at = placeOf(Math.floor(random() * choices));
       const nearest = Math.min(
         ...places.map(([x, y]) => Math.hypot(x - at[0], y - at[1])),
       );
@@ -84,7 +137,7 @@ export function offShorePlaces(
         room = nearest;
       }
     }
-    // A sea too small for them all is full once a place comes up twice.
+    // Too few choices for them all are used up once a place comes up twice.
     if (!best || room === 0) break;
     places.push(best);
   }

@@ -1,5 +1,5 @@
 import { type PlanetId, planetOf, type Rgb } from "../planets";
-import { offShorePlaces } from "./offShore";
+import { lowPlaces, offShorePlaces } from "./offShore";
 import type {
   AirEmitter,
   ParticleEmitter,
@@ -14,6 +14,11 @@ export interface Weather {
   emitters: readonly AirEmitter[];
   /** What rises off the sea, near its shore. */
   offShore?: readonly OffShoreEmitter[];
+  /**
+   * What rises off the lowest ground in place of `offShore`, on a map that does
+   * not know where its shore is. Only a generated map does.
+   */
+  onLowGround?: readonly LowGroundEmitter[];
   /** The shadows of drifting clouds cross the map. See cloudShadowLayer.ts. */
   cloudShadows?: true;
 }
@@ -26,6 +31,9 @@ export interface OffShoreEmitter extends Omit<PointEmitter, "pos"> {
   places: number;
   within: number;
 }
+
+/** One emitter to stand at `places` places on a map's lowest ground. */
+export type LowGroundEmitter = Omit<OffShoreEmitter, "within">;
 
 export const NO_WEATHER: Weather = { emitters: [] };
 
@@ -245,6 +253,20 @@ const SEA_MIST: readonly OffShoreEmitter[] = [
   },
 ];
 
+/** Wider and fainter than {@link SEA_MIST}, with no shore to gather at. */
+const LOW_MIST: readonly LowGroundEmitter[] = [
+  {
+    ...MIST,
+    keepTo: "low",
+    places: 60,
+    count: 5,
+    life: 24,
+    drift: 6,
+    spread: 3,
+    opacity: 0.26,
+  },
+];
+
 /** Every planet has an entry, so a new one has to choose its weather. */
 export const WEATHER: Record<PlanetId, Weather> = {
   // Rain would hide the map.
@@ -255,17 +277,20 @@ export const WEATHER: Record<PlanetId, Weather> = {
   // None for good. The Moon has no air.
   moon: NO_WEATHER,
   volcanic: { emitters: ASH, offShore: [EMBERS] },
-  acid: { emitters: [], offShore: SEA_MIST },
+  acid: { emitters: [], offShore: SEA_MIST, onLowGround: LOW_MIST },
 };
 
-/** The weather of a map on `planet`. A map with no planet has none. */
+/**
+ * The weather of a generated map on `planet`, or of a hand-made map that names
+ * it. A map with neither has none.
+ */
 export function weatherFor(planet: PlanetId | undefined): Weather {
   return planet ? WEATHER[planet] : NO_WEATHER;
 }
 
 /**
  * The emitters that draw `weather` on one map. A map whose `extension` has no
- * shore gets nothing off its sea.
+ * shore gets what the weather has for low ground, and nothing off its sea.
  */
 export function weatherEmitters(
   weather: Weather,
@@ -273,7 +298,7 @@ export function weatherEmitters(
   surface: TerrainSurface,
   extension: Pick<TerrainExtension, "margin" | "shore"> | undefined,
 ): ParticleEmitter[] {
-  const offShore = weather.offShore ?? [];
+  const { offShore = [], onLowGround = [] } = weather;
   return [
     ...weather.emitters,
     ...offShore.flatMap(({ places, within, ...emitter }) =>
@@ -282,6 +307,11 @@ export function weatherEmitters(
         clear: emitter.spread,
         within,
       }).map((pos): PointEmitter => ({ ...emitter, pos })),
+    ),
+    ...(extension?.shore ? [] : onLowGround).flatMap(({ places, ...emitter }) =>
+      lowPlaces(mapId, surface, { count: places, clear: emitter.spread }).map(
+        (pos): PointEmitter => ({ ...emitter, pos }),
+      ),
     ),
   ];
 }
