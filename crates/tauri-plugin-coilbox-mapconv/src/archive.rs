@@ -95,7 +95,7 @@ pub fn extract_archive(archive: &Path, dest: &Path, cancel: &Cancel) -> Result<(
                 project_files::make_folder(dest, path.parent().unwrap_or(dest))
                     .and_then(|()| project_files::clear_links([path.clone()]))
                     .map_err(|e| sevenz_rust2::Error::Other(e.into()))?;
-                sevenz_rust2::default_entry_extract_fn(entry, reader, path)
+                sevenz_rust2::default_entry_extract_fn(&dated(entry), reader, path)
             })
             .map_err(|e| format!("failed to extract sd7: {e}"))
         }
@@ -104,6 +104,21 @@ pub fn extract_archive(archive: &Path, dest: &Path, cancel: &Cancel) -> Result<(
     // Rather than the read error that a cancel ends in.
     cancel.check()?;
     done
+}
+
+/// `entry` with now for the dates the archive does not hold. 7-Zip reads a date
+/// that is not there as 1601, and sets it on the unpacked file.
+fn dated(entry: &sevenz_rust2::ArchiveEntry) -> sevenz_rust2::ArchiveEntry {
+    let mut entry = entry.clone();
+    if let Ok(now) = sevenz_rust2::NtTime::try_from(std::time::SystemTime::now()) {
+        if !entry.has_last_modified_date {
+            entry.last_modified_date = now;
+        }
+        if !entry.has_access_date {
+            entry.access_date = now;
+        }
+    }
+    entry
 }
 
 /// The files in `archive`, by their paths in it. None if it cannot be read, which
@@ -1507,6 +1522,24 @@ mod tests {
                 .ends_with("maps/mymap.smf"),
             "found {smf:?}"
         );
+    }
+
+    /// [`pack_map`] writes no dates, and 7-Zip reads a date that is not there
+    /// as 1601.
+    #[test]
+    fn a_file_without_a_date_is_dated_when_it_is_unpacked() {
+        let base = crate::test_dir::temp_dir("sd7-undated");
+        let sd7 = base.join("undated.sd7");
+        let mut writer = sevenz_rust2::ArchiveWriter::create(&sd7).unwrap();
+        let entry = sevenz_rust2::ArchiveEntry::new_file("maps/a.smf");
+        writer.push_archive_entry(entry, Some(&b"x"[..])).unwrap();
+        writer.finish().unwrap();
+
+        let started = std::time::SystemTime::now() - std::time::Duration::from_secs(60);
+        let dest = base.join("out");
+        extract_archive(&sd7, &dest, &Cancel::default()).unwrap();
+        let smf = std::fs::metadata(dest.join("maps/a.smf")).unwrap();
+        assert!(smf.modified().unwrap() > started, "{:?}", smf.modified());
     }
 
     #[test]
