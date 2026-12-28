@@ -29447,6 +29447,7 @@ msgstr "Nur Raster"
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -36098,6 +36099,11 @@ msgstr "Vielleicht geändert"
 #, fuzzy
 msgid "Measure"
 msgstr "Messen"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Measure and Sun"
+msgstr "Messen und Sonne"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -61264,6 +61270,11 @@ msgstr "Sie können diesem Raum beitreten und chatten. Sie können das Spiel nic
 #, fuzzy
 msgid "Thigh swing"
 msgstr "Oberschenkelschwung"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Things on the ground"
+msgstr "Dinge auf dem Boden"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
