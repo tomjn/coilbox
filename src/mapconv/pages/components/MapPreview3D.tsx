@@ -1,7 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { cn } from "@picoframe/frame";
+import { Button, cn } from "@picoframe/frame";
 import {
+  ArrowDownToDot,
   CloudOff,
+  Focus,
   ImageOff,
   Loader2,
   Maximize2,
@@ -19,6 +21,12 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DDSLoader } from "three/addons/loaders/DDSLoader.js";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { SplatChannels } from "@/content/bindings";
 import {
   createFeaturesLayer,
@@ -551,6 +559,55 @@ function useStandingLayer(
   }, [layer, visible]);
 }
 
+/** The buttons that move the view, beside the full screen button and of its size. */
+function ViewButtons({
+  above,
+  onToggleAbove,
+  onShowWhole,
+}: {
+  above: boolean;
+  onToggleAbove: () => void;
+  onShowWhole: () => void;
+}) {
+  const { t } = useLingui();
+  const whole = t`Show the whole map`;
+  const fromAbove = t`Look from above`;
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            size="icon"
+            variant="outline"
+            className="size-8.25 bg-card/80 backdrop-blur"
+            onClick={onShowWhole}
+            // The tooltip is out of a screen reader's reach.
+            aria-label={whole}
+          >
+            <Focus className="size-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{whole}</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            size="icon"
+            variant={above ? "default" : "outline"}
+            className={cn("size-8.25", !above && "bg-card/80 backdrop-blur")}
+            onClick={onToggleAbove}
+            aria-label={fromAbove}
+            aria-pressed={above}
+          >
+            <ArrowDownToDot className="size-4" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">{fromAbove}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 /**
  * A small 3D terrain preview: the heightmap drives vertex displacement and the
  * diffuse texture is draped over it. Vertical scale is physically correct — it
@@ -743,7 +800,8 @@ export function MapPreview3D({
    *  screen. */
   keepExpanded?: boolean;
   /** Start with the whole map in view, and keep it so while the view changes size,
-   * until the author moves the view. */
+   * until the author moves the view. With `chrome`, this also offers the buttons that show
+   * the whole map again and look at it from above. */
   wholeMap?: boolean;
   /** Handed the built scene so a view can add its own content to the map and
    * retune the camera. Called with null when that scene is torn down, which is
@@ -2251,7 +2309,7 @@ uniform vec2 wPlane;`,
     return (pos: { x: number; z: number }) =>
       groundHeight(field, pos.x, pos.z, worldWidth, worldHeight, min, max);
   }, [groundOn, worldWidth, worldHeight]);
-  useWholeMapView({
+  const view = useWholeMapView({
     handle: wholeMap && stage ? stage.handle : null,
     worldWidth,
     worldHeight,
@@ -2363,14 +2421,23 @@ uniform vec2 wPlane;`,
       <div ref={containerRef} className="absolute inset-0" />
 
       {chrome && stage && (
-        <button
-          type="button"
-          onClick={() => setExpanded((e) => !e)}
-          aria-label={expanded ? t`Exit fullscreen` : t`Fullscreen preview`}
-          className="absolute left-2 top-2 flex items-center justify-center rounded-md border border-border bg-card/80 p-2 text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
-        >
-          {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-        </button>
+        <div className="absolute left-2 top-2 flex gap-1">
+          <button
+            type="button"
+            onClick={() => setExpanded((e) => !e)}
+            aria-label={expanded ? t`Exit fullscreen` : t`Fullscreen preview`}
+            className="flex items-center justify-center rounded-md border border-border bg-card/80 p-2 text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
+          >
+            {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          </button>
+          {wholeMap && (
+            <ViewButtons
+              above={view.above}
+              onToggleAbove={view.toggleAbove}
+              onShowWhole={view.showWhole}
+            />
+          )}
+        </div>
       )}
 
       {!stage && (

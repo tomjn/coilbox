@@ -34878,6 +34878,11 @@ msgstr "Procurar o log de novo"
 msgid "Look for Zero-K on Steam"
 msgstr "Procurar o Zero-K no Steam"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Look from above"
+msgstr "Ver de cima"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Look up"
@@ -53161,6 +53166,7 @@ msgstr "Mostrar as vistas de cima, de frente e de lado ao lado da vista em persp
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/mapconv/pages/components/MapPreview3D.tsx
 #, fuzzy
 msgid "Show the whole map"
 msgstr "Mostrar o mapa inteiro"
