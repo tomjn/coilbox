@@ -4921,6 +4921,14 @@ msgstr ""
 msgid "{name} has pieces from {ownName}, so it cannot play in {gameName}."
 msgstr ""
 
+#: src/mapconv/pages/components/useOverLimitText.ts
+msgid "{name} has too many different features."
+msgstr ""
+
+#: src/mapconv/pages/components/useOverLimitText.ts
+msgid "{name} has too many points."
+msgstr ""
+
 #: src/lego/movement.ts
 msgid "{name} is a ship class, which has no maxSlope."
 msgstr ""

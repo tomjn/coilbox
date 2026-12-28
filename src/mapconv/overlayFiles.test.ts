@@ -5,6 +5,9 @@ import { emptyMapDoc, parseMapDoc, serializeMapDoc } from "./mapDoc";
 import { overlayFile } from "./overlayDisk.testhelper";
 import { GOOD_ID } from "./overlayEdits";
 import {
+  MOST_FEATURES,
+  MOST_POINTS,
+  overLimit,
   overlayFromFile,
   overlaysToWrite,
   overlayTakenIn,
@@ -122,5 +125,32 @@ describe("overlayFromFile", () => {
       kinds: [],
       points: [{ x: 1, z: 2, rot: 0 }],
     });
+  });
+});
+
+describe("overLimit", () => {
+  const points = (count: number, features = 0) =>
+    Array.from({ length: count }, (_, i) => ({
+      x: i,
+      z: 0,
+      feature: features ? `f${i % features}` : undefined,
+    }));
+
+  it("takes a file at the limit of points, and not one over it", () => {
+    expect(overLimit({ points: points(MOST_POINTS) })).toBeUndefined();
+    expect(overLimit({ points: points(MOST_POINTS + 1) })).toBe("points");
+  });
+
+  it("takes a file at the limit of features, and not one over it", () => {
+    const at = points(MOST_FEATURES * 2, MOST_FEATURES);
+    expect(overLimit({ points: at })).toBeUndefined();
+    const over = points(MOST_FEATURES + 1, MOST_FEATURES + 1);
+    expect(overLimit({ points: over })).toBe("features");
+  });
+
+  it("does not count what is not taken in", () => {
+    const noPlace = { x: Number.NaN, z: 0, feature: "extra" };
+    const full = points(MOST_POINTS, MOST_FEATURES);
+    expect(overLimit({ points: [...full, noPlace] })).toBeUndefined();
   });
 });

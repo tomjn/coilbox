@@ -8,15 +8,18 @@ import { unusedFiles } from "../../overlayPlan";
 import type { MapToolPanelProps } from "./mapTools";
 import { usePointTool } from "./pointToolContext";
 import { useKeyProblemText } from "./useKeyProblemText";
+import { useOverLimitText } from "./useOverLimitText";
 
 function Offer({ file, onUse }: { file: OverlayFile; onUse: () => void }) {
   const { t } = useLingui();
   const problemText = useKeyProblemText();
+  const overLimitText = useOverLimitText();
   const id = useId();
   // No overlay has its key, so "used" cannot come up.
   const problem = keyProblem(file.key, []);
   const name = `${file.key}.lua`;
-  const why = file.error ?? (problem && problemText(problem));
+  const why =
+    file.error ?? (problem ? problemText(problem) : overLimitText(file));
   return (
     <li className="space-y-1">
       <div className="flex items-center gap-2">

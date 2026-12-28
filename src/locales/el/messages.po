@@ -6054,6 +6054,16 @@ msgstr "Το {name} έχει μόνο μεταγλωττισμένο script, χ�
 msgid "{name} has pieces from {ownName}, so it cannot play in {gameName}."
 msgstr "Το {name} έχει τμήματα από το {ownName}, οπότε δεν μπορεί να παίξει στο {gameName}."
 
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many different features."
+msgstr "Το {name} έχει πάρα πολλά διαφορετικά features."
+
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many points."
+msgstr "Το {name} έχει πάρα πολλά σημεία."
+
 #: src/lego/movement.ts
 #, fuzzy
 msgid "{name} is a ship class, which has no maxSlope."

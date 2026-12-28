@@ -6053,6 +6053,16 @@ msgstr "{name} 只有编译后的脚本，没有可读取的源码。"
 msgid "{name} has pieces from {ownName}, so it cannot play in {gameName}."
 msgstr "{name} 含有来自 {ownName} 的部件，因此无法在 {gameName} 中运行。"
 
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many different features."
+msgstr "{name} 中的不同地物过多。"
+
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many points."
+msgstr "{name} 中的点过多。"
+
 #: src/lego/movement.ts
 #, fuzzy
 msgid "{name} is a ship class, which has no maxSlope."

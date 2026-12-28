@@ -98,17 +98,9 @@ const degrees = (heading: number) =>
   // The remainder first, because a huge heading times 360 is Infinity.
   Math.round(normalRot(((heading % 65536) * 360) / 65536) * 1000) / 1000;
 
-/**
- * The overlay that a file describes. The file can come from a stranger, so only
- * the fields named here are taken. Each different feature becomes a kind with no
- * From, and each point keeps its own, or None, as chosen by hand.
- */
-export function overlayFromFile(
-  key: string,
-  contents: OverlayFileContents,
-  color: string,
-): PointOverlay {
-  const found = contents.points.flatMap((point) => {
+/** The points of a file that are taken in, which are those with a place. */
+const placed = (contents: OverlayFileContents) =>
+  contents.points.flatMap((point) => {
     const x = numberOf(point.x);
     const z = numberOf(point.z);
     if (x === undefined || z === undefined) return [];
@@ -120,6 +112,33 @@ export function overlayFromFile(
       feature: textOf(point.feature),
     };
   });
+
+/** The most points, and different features, that a file can have and be taken in.
+ *  With more the Points tool takes about a second or longer to open (issue #7270). */
+export const MOST_POINTS = 3000;
+export const MOST_FEATURES = 32;
+
+/** Which of the limits a file is over, if any. */
+export function overLimit(
+  contents: OverlayFileContents,
+): "points" | "features" | undefined {
+  const found = placed(contents);
+  if (found.length > MOST_POINTS) return "points";
+  const features = new Set(found.flatMap(({ feature }) => feature ?? []));
+  return features.size > MOST_FEATURES ? "features" : undefined;
+}
+
+/**
+ * The overlay that a file describes. The file can come from a stranger, so only
+ * the fields named here are taken. Each different feature becomes a kind with no
+ * From, and each point keeps its own, or None, as chosen by hand.
+ */
+export function overlayFromFile(
+  key: string,
+  contents: OverlayFileContents,
+  color: string,
+): PointOverlay {
+  const found = placed(contents);
   const kinds = new Map<string, PointKind>();
   for (const { feature } of found)
     if (feature && !kinds.has(feature))

@@ -6054,6 +6054,16 @@ msgstr "{name} tem apenas um script compilado, sem código-fonte para ler."
 msgid "{name} has pieces from {ownName}, so it cannot play in {gameName}."
 msgstr "{name} tem partes de {ownName}, então não pode funcionar em {gameName}."
 
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many different features."
+msgstr "{name} tem features diferentes demais."
+
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many points."
+msgstr "{name} tem pontos demais."
+
 #: src/lego/movement.ts
 #, fuzzy
 msgid "{name} is a ship class, which has no maxSlope."

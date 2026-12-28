@@ -21,6 +21,7 @@ import {
 } from "../../mapDoc";
 import { overlayFile } from "../../overlayDisk.testhelper";
 import { LONGEST_KEY } from "../../overlayEdits";
+import { MOST_FEATURES, MOST_POINTS } from "../../overlayFiles";
 import { MirrorProvider } from "../../useMirror";
 import { PointToolPanel } from "./PointToolPanel";
 import { type PointToolContext, PointToolProvider } from "./pointToolContext";
@@ -345,5 +346,52 @@ describe("the selected overlay", () => {
     type("Value", "");
     enter("Value");
     expect(doc.overlays?.[0].points[0]).toEqual({ x: 10, z: 20, rot: 0 });
+  });
+});
+
+describe.each([
+  ["points", MOST_POINTS + 1, 1, "oil.lua has too many points."],
+  [
+    "features",
+    MOST_FEATURES + 1,
+    MOST_FEATURES + 1,
+    "oil.lua has too many different features.",
+  ],
+])("a file with too many %s", (_, count, features, why) => {
+  const big = overlayFile(
+    "oil",
+    {
+      points: Array.from({ length: count }, (_, i) => ({
+        x: i,
+        z: 0,
+        feature: `f${i % features}`,
+      })),
+    },
+    { project: "q", overlay: "oil" },
+  );
+  const use = { name: "Use its points" };
+
+  it("is offered with the reason and no way to take it in", () => {
+    show([], { files: [big] });
+    expect(screen.getByText(why)).toBeTruthy();
+    expect(screen.queryByRole("button", use)).toBeNull();
+  });
+
+  it("is asked about with the reason, and cannot be taken in", () => {
+    show([overlay({ key: "gas" })], { files: [big] });
+    type("Key", "oil");
+    enter("Key");
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText(why)).toBeTruthy();
+    expect(dialog.getByRole<HTMLButtonElement>("button", use).disabled).toBe(
+      true,
+    );
+    expect(dialog.queryByText(/take the place of the points/)).toBeNull();
+  });
+
+  it("cannot be taken in from an overlay that it is in the way of", () => {
+    show([overlay()], { files: [big] });
+    expect(screen.getByText(why)).toBeTruthy();
+    expect(screen.queryByRole("button", use)).toBeNull();
   });
 });
