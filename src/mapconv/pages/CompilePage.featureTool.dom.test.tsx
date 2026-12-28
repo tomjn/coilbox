@@ -34,7 +34,8 @@ type Editing = {
   selected: number[];
   placing: boolean;
   onSelect: (indices: number[]) => void;
-  onPlace: (at: { x: number; z: number }) => void;
+  onPlace: (at: { x: number; z: number }, rot?: number) => void;
+  onHold: (held: { at: { x: number; z: number }; rot: number } | null) => void;
   onMove: (by: { x: number; z: number }, indices: number[]) => void;
   onDelete: () => void;
   onTurn: (degrees: number) => void;
@@ -57,6 +58,9 @@ const m = vi.hoisted(() => ({
   hook: vi.fn(),
   editing: null as null | Editing,
   brush: null as null | Brush,
+  preview: vi.fn(),
+  rings: vi.fn(),
+  markedVents: [] as MapFeature[],
   save: vi.fn(),
   importFeatures: vi.fn(),
   writeGrass: vi.fn(),
@@ -193,7 +197,16 @@ vi.mock("./components/useScatterBrush", () => ({
   },
 }));
 vi.mock("./components/useFeatureSelectionLayer", () => ({
-  useFeatureSelectionLayer: () => ({ preview: () => {} }),
+  useFeatureSelectionLayer: () => ({ preview: m.rings }),
+}));
+vi.mock("./components/useFeaturePreview", () => ({
+  useFeaturePreview: () => m.preview,
+}));
+vi.mock("./components/useVentMark", () => ({
+  useVentMark: ({ doc }: { doc: { features: MapFeature[] } }) => {
+    m.markedVents = doc.features;
+    return { picture: null, error: null };
+  },
 }));
 vi.mock("./components/mapDetailTexture", () => ({
   useFolderDetailTexture: () => undefined,
@@ -302,6 +315,8 @@ afterEach(() => {
   m.brush = null;
   m.fromFiles = [];
   m.hook.mockReset();
+  m.preview.mockReset();
+  m.rings.mockReset();
   m.save.mockReset();
 });
 
@@ -468,6 +483,49 @@ describe("placing", () => {
     expect(m.editing?.features.map((f) => f.rot)).toEqual([90, 180]);
   });
 
+  it("takes the angle of a drag, also with Random angle on, as one step", async () => {
+    await setup();
+    chooseFeatures();
+    await pick("rock");
+    fireEvent.click(panel().getByRole("switch", { name: "Random angle" }));
+    const at = { x: 256, z: 512 };
+    act(() => m.editing?.onHold({ at, rot: 70 }));
+    act(() => m.editing?.onHold({ at, rot: 75 }));
+    expect(m.preview).toHaveBeenLastCalledWith([rock(256, 512, 75)]);
+    expect(m.editing?.features).toEqual([]);
+    act(() => {
+      m.editing?.onHold(null);
+      m.editing?.onPlace(at, 75);
+    });
+    expect(m.preview).toHaveBeenLastCalledWith(null);
+    expect(m.rings).toHaveBeenLastCalledWith(null);
+    expect(m.editing?.features).toEqual([rock(256, 512, 75)]);
+    // The next one faces the same way.
+    fireEvent.click(panel().getByRole("switch", { name: "Random angle" }));
+    expect(panel().getByRole("textbox", { name: "Angle" })).toHaveProperty(
+      "value",
+      "75",
+    );
+    act(() => m.editing?.onPlace({ x: 300, z: 512 }));
+    expect(m.editing?.features[1].rot).toBe(75);
+    fireEvent.click(undo());
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual([]);
+    expect((undo() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("shows the mark of a vent while a drag turns it", async () => {
+    await setup();
+    chooseFeatures();
+    await pick("GeoVent");
+    act(() => m.editing?.onHold({ at: { x: 256, z: 512 }, rot: 70 }));
+    expect(m.markedVents).toEqual([
+      { name: "GeoVent", x: 256, z: 512, rot: 70 },
+    ]);
+    act(() => m.editing?.onHold(null));
+    expect(m.markedVents).toEqual([]);
+  });
+
   it("undoes a placement and puts it back on redo", async () => {
     await setup();
     chooseFeatures();
@@ -630,6 +688,30 @@ describe("with a symmetry and the mirror on", () => {
     act(() => m.editing?.onDelete());
     expect(m.editing?.features).toEqual([]);
   });
+
+  it.each([
+    "eastWest",
+    "bothMirrors",
+    "quarterTurn",
+    // The copies of this one that leave the map are left out.
+    "ring7",
+  ])(
+    "shows the copies of a drag as they are placed, for %s",
+    async (symmetry) => {
+      await setup({ doc: { symmetry } });
+      chooseFeatures();
+      await pick("rock");
+      const at = { x: 60, z: 150 };
+      act(() => m.editing?.onHold({ at, rot: 75 }));
+      const shown = m.preview.mock.lastCall?.[0];
+      expect(shown.length).toBeGreaterThan(1);
+    expect(shown.length).toBeLessThan(7);
+      expect(m.rings.mock.lastCall?.[0].copies).toHaveLength(shown.length - 1);
+      act(() => m.editing?.onHold(null));
+      act(() => m.editing?.onPlace(at, 75));
+      expect(m.editing?.features).toEqual(shown);
+    },
+  );
 
   it("leaves the copy alone with the switch off", async () => {
     // The switch is a saved setting, so it is set as the frame would hold it.
