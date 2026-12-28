@@ -89,6 +89,7 @@ vi.mock("@/content/config", () => ({
     selected: { enginePath: "/engine", rootPath: "/data" },
   }),
   useUnitsyncScan: () => SCAN,
+  useUnitsyncUnitDataset: () => ({ dataset: null }),
   useUnitsyncGameHeaders: () => ({ headers: new Map() }),
 }));
 const SCAN = vi.hoisted(() => ({

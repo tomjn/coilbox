@@ -318,6 +318,7 @@ import { tooManyUnits } from "./components/MapSize";
 import { MapSizeSection } from "./components/MapSizeSection";
 import { MapToolRail } from "./components/MapToolRail";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
+import { MetalTotal } from "./components/MetalTotal";
 import {
   useFolderDetailTexture,
   useFolderSplats,
@@ -370,6 +371,7 @@ import { TileToolProvider } from "./components/tileToolContext";
 import { escapeCloses, pressNow } from "./components/toolKeys";
 import { useBoxToolState } from "./components/useBoxToolState";
 import { useExtendPreview } from "./components/useExtendPreview";
+import { useExtractorChoice } from "./components/useExtractorChoice";
 import { useFeatureToolState } from "./components/useFeatureToolState";
 import { useGroundMapSwitches } from "./components/useGroundMapSwitches";
 import { useGroundPreview } from "./components/useGroundPreview";
@@ -3629,6 +3631,10 @@ export default function CompilePage() {
   if (!viewHeightsPending) viewHeights.current = sourceHeights.heights;
   const [measureGame, setMeasureGame] = useState("");
   const gameChoice = { name: measureGame, onChange: setMeasureGame };
+  const extractor = useExtractorChoice(
+    gameChoice,
+    tool.id === "metal" || openSections.includes("metal"),
+  );
   const terrainSwitches = useTerrainLayerSwitches({
     handle: sceneHandle,
     heights: sourceHeights.heights,
@@ -3958,6 +3964,7 @@ export default function CompilePage() {
           newMark,
           setNewMark,
           focusOn: focusOnSpot,
+          extractor,
         }}
       >
         <div className="@container flex h-full flex-col">
@@ -4345,6 +4352,7 @@ export default function CompilePage() {
                         onChange={setMapinfo}
                         disabled={running}
                       />
+                      <MetalTotal spots={mapDoc.doc.metalSpots} />
                       {(metalPath || metalFromSpots) && (
                         <PlayabilityPanel
                           part="metal"

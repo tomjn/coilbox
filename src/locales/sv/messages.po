@@ -541,6 +541,12 @@ msgstr "{ \"id\": \"…\" }, eller lämna tomt"
 msgid "{0, plural, one {(and # more)} other {(and # more)}}"
 msgstr "{0, plural, one {(och # till)} other {(och # till)}}"
 
+#. placeholder {0}: spots.length
+#: src/mapconv/pages/components/MetalTotal.tsx
+#, fuzzy
+msgid "{0, plural, one {{amount} metal in # spot} other {{amount} metal in # spots}}"
+msgstr "{0, plural, one {{amount} metall på # plats} other {{amount} metall på # platser}}"
+
 #. placeholder {0}: preview.length
 #. placeholder {0}: rangeRows.length
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -1885,6 +1891,13 @@ msgstr "{0} i extra kopior"
 #, fuzzy
 msgid "{0} loads none of your widgets."
 msgstr "{0} läser inte in någon av dina widgets."
+
+#. placeholder {0}: incomeText(incomeOf(total, chosen.extractsMetal))
+#. placeholder {1}: chosen.name
+#: src/mapconv/pages/components/MetalTotal.tsx
+#, fuzzy
+msgid "{0} metal a second from all of them with {1}"
+msgstr "{0} metall i sekunden från alla tillsammans med {1}"
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: lines.length
@@ -4239,6 +4252,12 @@ msgstr "{icons, plural, one {Skickade en kartikon.} other {Skickade # kartikoner
 #, fuzzy
 msgid "{ids} won"
 msgstr "{ids} vann"
+
+#. placeholder {0}: chosen.name
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "{income} metal a second with {0}"
+msgstr "{income} metall i sekunden med {0}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -10997,6 +11016,11 @@ msgstr "En rad som redan har ett fast tal förblir fast, eftersom det talet inte
 #, fuzzy
 msgid "A search query"
 msgstr "En sökfråga"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "a second"
+msgstr "i sekunden"
 
 #: src/mapconv/overlayFiles.ts
 msgid "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
@@ -21850,7 +21874,9 @@ msgstr "Kunde inte läsa spelets bitmappar, så effekter ritas som en enkel rund
 msgid "Could not read the game's bitmaps, so effects are drawn as a plain round sprite: {reason}"
 msgstr "Kunde inte läsa spelets bitmappar, så effekter ritas som en enkel rund sprite: {reason}"
 
+#. placeholder {0}: choice.error
 #. placeholder {0}: defs.error
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Could not read the game's units: {0}"
@@ -26704,6 +26730,11 @@ msgstr "Packar upp…"
 msgid "Extraction depth"
 msgstr "Utvinningsdjup"
 
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Extractor"
+msgstr "Utvinnare"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Extractor radius"
@@ -28854,6 +28885,11 @@ msgstr "Spelversion"
 #, fuzzy
 msgid "Game whose bindings to show"
 msgstr "Spel vars kopplingar ska visas"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Game whose extractors to use"
+msgstr "Spelet vars utvinnare används"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31733,6 +31769,7 @@ msgstr "Ta med mitt bästa resultat som text"
 msgid "Includes all imported Lua, which can change any unit."
 msgstr "Innehåller all importerad Lua, som kan ändra vilken enhet som helst."
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Income"
@@ -31742,6 +31779,11 @@ msgstr "Inkomst"
 #, fuzzy
 msgid "Income energy for {who}"
 msgstr "Energiinkomst för {who}"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Income is before any bonus from the game."
+msgstr "Inkomsten är före eventuella bonusar från spelet."
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -39089,6 +39131,7 @@ msgstr "inget spel"
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
 #: src/lego/pages/ProjectsPage.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -46962,6 +47005,7 @@ msgid "Reading games"
 msgstr "Läser spel"
 
 #: src/content/pages/KeybindsSection.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Reading games..."
@@ -47254,6 +47298,11 @@ msgstr "Läser enhetsnamn…"
 #, fuzzy
 msgid "Reading units"
 msgstr "Läser enheter"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Reading units..."
+msgstr "Läser enheter..."
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy

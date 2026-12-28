@@ -541,6 +541,12 @@ msgstr "{ \"id\": \"…\" }, ou laisser vide"
 msgid "{0, plural, one {(and # more)} other {(and # more)}}"
 msgstr "{0, plural, one {(et # autre)} other {(et # autres)}}"
 
+#. placeholder {0}: spots.length
+#: src/mapconv/pages/components/MetalTotal.tsx
+#, fuzzy
+msgid "{0, plural, one {{amount} metal in # spot} other {{amount} metal in # spots}}"
+msgstr "{0, plural, one {{amount} de métal sur # emplacement} other {{amount} de métal sur # emplacements}}"
+
 #. placeholder {0}: preview.length
 #. placeholder {0}: rangeRows.length
 #: src/workshop/pages/components/ReferenceBulkEdit.tsx
@@ -1885,6 +1891,13 @@ msgstr "{0} en copies supplémentaires"
 #, fuzzy
 msgid "{0} loads none of your widgets."
 msgstr "{0} ne charge aucun de vos widgets."
+
+#. placeholder {0}: incomeText(incomeOf(total, chosen.extractsMetal))
+#. placeholder {1}: chosen.name
+#: src/mapconv/pages/components/MetalTotal.tsx
+#, fuzzy
+msgid "{0} metal a second from all of them with {1}"
+msgstr "{0} de métal par seconde sur l'ensemble avec {1}"
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: lines.length
@@ -4239,6 +4252,12 @@ msgstr "{icons, plural, one {Une icône de carte envoyée.} other {# icônes de 
 #, fuzzy
 msgid "{ids} won"
 msgstr "{ids} a gagné"
+
+#. placeholder {0}: chosen.name
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "{income} metal a second with {0}"
+msgstr "{income} de métal par seconde avec {0}"
 
 #: src/play/presetParts.ts
 #, fuzzy
@@ -10997,6 +11016,11 @@ msgstr "Une ligne déjà à un nombre fixe reste fixe, car ce nombre ne suit pas
 #, fuzzy
 msgid "A search query"
 msgstr "Une requête de recherche"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "a second"
+msgstr "par seconde"
 
 #: src/mapconv/overlayFiles.ts
 msgid "A second overlay with the key {key} was not written. Each overlay needs a key of its own."
@@ -21850,7 +21874,9 @@ msgstr "Impossible de lire les bitmaps du jeu, les effets sont donc dessinés co
 msgid "Could not read the game's bitmaps, so effects are drawn as a plain round sprite: {reason}"
 msgstr "Impossible de lire les bitmaps du jeu, les effets sont donc dessinés comme un simple sprite rond : {reason}"
 
+#. placeholder {0}: choice.error
 #. placeholder {0}: defs.error
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Could not read the game's units: {0}"
@@ -26704,6 +26730,11 @@ msgstr "Extraction…"
 msgid "Extraction depth"
 msgstr "Profondeur d’extraction"
 
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Extractor"
+msgstr "Extracteur"
+
 #: src/mapconv/pages/components/MapinfoOptions.tsx
 #, fuzzy
 msgid "Extractor radius"
@@ -28854,6 +28885,11 @@ msgstr "Version du jeu"
 #, fuzzy
 msgid "Game whose bindings to show"
 msgstr "Jeu dont afficher les raccourcis"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Game whose extractors to use"
+msgstr "Jeu dont les extracteurs sont utilisés"
 
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
@@ -31733,6 +31769,7 @@ msgstr "Inclure mon meilleur résultat en texte"
 msgid "Includes all imported Lua, which can change any unit."
 msgstr "Inclut tout le Lua importé, qui peut modifier n’importe quelle unité."
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
 msgid "Income"
@@ -31742,6 +31779,11 @@ msgstr "Revenus"
 #, fuzzy
 msgid "Income energy for {who}"
 msgstr "Revenus en énergie pour {who}"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Income is before any bonus from the game."
+msgstr "Les revenus sont donnés avant tout bonus du jeu."
 
 #: src/scenario/pages/components/StartConditions.tsx
 #, fuzzy
@@ -39089,6 +39131,7 @@ msgstr "aucun jeu"
 #: src/campaign/pages/components/PresetPickerDrawer.tsx
 #: src/lego/pages/components/UnitGamePicker.tsx
 #: src/lego/pages/ProjectsPage.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #: src/play/pages/components/GameOptionsPanel.tsx
 #: src/scenario/pages/components/SetupPanel.tsx
@@ -46962,6 +47005,7 @@ msgid "Reading games"
 msgstr "Lecture des jeux"
 
 #: src/content/pages/KeybindsSection.tsx
+#: src/mapconv/pages/components/ExtractorFields.tsx
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "Reading games..."
@@ -47254,6 +47298,11 @@ msgstr "Lecture des noms d’unités…"
 #, fuzzy
 msgid "Reading units"
 msgstr "Lecture des unités"
+
+#: src/mapconv/pages/components/ExtractorFields.tsx
+#, fuzzy
+msgid "Reading units..."
+msgstr "Lecture des unités…"
 
 #: src/hub/pages/ItemPage.tsx
 #, fuzzy

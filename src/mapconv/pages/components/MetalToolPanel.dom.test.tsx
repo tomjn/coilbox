@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { emptyMapDoc, type MapDoc, type MetalSpot } from "../../mapDoc";
+import type { ExtractorChoice } from "./useExtractorChoice";
 import { MetalToolPanel } from "./MetalToolPanel";
 
 const m = vi.hoisted(() => ({
@@ -15,6 +16,9 @@ const m = vi.hoisted(() => ({
   setNewMark: vi.fn(),
   changes: vi.fn(),
   focusOn: vi.fn(),
+  extractor: null as ExtractorChoice | null,
+  amount: "",
+  setAmount: vi.fn(),
 }));
 
 vi.mock("../../useMirror", () => ({
@@ -30,7 +34,9 @@ vi.mock("./metalToolContext", () => ({
     selected: m.selected,
     select: m.select,
     focusOn: m.focusOn,
-    amount: "",
+    amount: m.amount,
+    setAmount: m.setAmount,
+    extractor: m.extractor,
     starts: [],
     measured: [],
     layout: [],
@@ -41,11 +47,20 @@ vi.mock("./metalToolContext", () => ({
   }),
 }));
 
+vi.mock("@/content/config", () => ({
+  useUnitsyncGameHeaders: () => ({ headers: new Map() }),
+}));
+vi.mock("@/play/pages/components/GamePickerButton", () => ({
+  GamePickerField: () => null,
+}));
+
 afterEach(() => {
   cleanup();
   m.authorSpots = [];
   m.selected = null;
   m.newMark = null;
+  m.extractor = null;
+  m.amount = "";
   vi.clearAllMocks();
 });
 
@@ -196,4 +211,85 @@ it("is off with no spots", () => {
   m.newMark = "ore";
   render(<Marked spots={[]} />);
   expect(forAll().disabled).toBe(true);
+});
+
+const mex = { id: "mex", name: "Metal Extractor", extractsMetal: 0.001 };
+const moho = { id: "moho", name: "Moho Mine", extractsMetal: 0.004 };
+
+const withExtractor = (chosen: typeof mex | null): ExtractorChoice => ({
+  gameName: "Game 1",
+  chooseGame: () => {},
+  games: [],
+  enginePath: "/engine",
+  rootPath: "/data",
+  scanning: false,
+  scanError: null,
+  reading: false,
+  error: null,
+  extractors: chosen ? [mex, moho] : [],
+  chosen,
+  choose: () => {},
+});
+
+const field = (name: string) =>
+  screen.getByRole("textbox", { name }) as HTMLInputElement;
+const enter = (name: string, text: string) => {
+  fireEvent.change(field(name), { target: { value: text } });
+  fireEvent.keyDown(field(name), { key: "Enter" });
+};
+const oneSpot = [{ x: 16, z: 32, metal: 2.7 }];
+
+it("says what the selected spot earns with the chosen extractor", () => {
+  m.selected = 0;
+  m.extractor = withExtractor(mex);
+  render(<Marked spots={oneSpot} />);
+  expect(
+    screen.getByText("2.7 metal a second with Metal Extractor"),
+  ).toBeTruthy();
+  expect(field("Income").value).toBe("2.7");
+});
+
+it("follows another extractor", () => {
+  m.selected = 0;
+  m.extractor = withExtractor(moho);
+  render(<Marked spots={oneSpot} />);
+  expect(screen.getByText("10.8 metal a second with Moho Mine")).toBeTruthy();
+});
+
+it("sets the amount from a typed income, as one step of undo", () => {
+  m.selected = 0;
+  m.extractor = withExtractor(moho);
+  render(<Marked spots={oneSpot} />);
+  enter("Income", "8");
+  expect(m.spots[0].metal).toBe(2);
+  expect(m.changes).toHaveBeenCalledTimes(1);
+  expect(m.setAmount).toHaveBeenCalledWith("2");
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(m.spots).toEqual(oneSpot);
+});
+
+it("shows the income of an amount typed after that", () => {
+  m.selected = 0;
+  m.extractor = withExtractor(moho);
+  render(<Marked spots={oneSpot} />);
+  enter("Income", "8");
+  enter("Metal", "0.0006");
+  expect(field("Income").value).toBe("0.0024");
+});
+
+it("sets the amount of the next spot from a typed income", () => {
+  m.extractor = withExtractor(moho);
+  render(<Marked spots={[]} />);
+  expect(field("Income").value).toBe("");
+  enter("Income", "8");
+  expect(m.setAmount).toHaveBeenCalledWith("2");
+  expect(m.changes).not.toHaveBeenCalled();
+});
+
+it("shows amounts alone for a game with no extractor", () => {
+  m.selected = 0;
+  m.extractor = withExtractor(null);
+  render(<Marked spots={oneSpot} />);
+  expect(screen.queryByRole("textbox", { name: "Income" })).toBeNull();
+  expect(screen.queryByText(/a second/)).toBeNull();
 });
