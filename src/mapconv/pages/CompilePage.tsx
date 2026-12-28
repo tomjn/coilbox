@@ -1491,12 +1491,9 @@ export default function CompilePage() {
     // from the project's own.
     const seed = mapinfoSeed;
     if (!seed || seed === home) return;
-    Promise.resolve()
-      .then(() =>
-        mcFileStamps({
-          paths: [`${seed}/mapinfo.lua`, `${dirname(seed)}/mapinfo.lua`],
-        }),
-      )
+    mcFileStamps({
+      paths: [`${seed}/mapinfo.lua`, `${dirname(seed)}/mapinfo.lua`],
+    })
       .then(({ stamps }) => {
         if (stamps.every((stamp) => stamp === null))
           setMapinfoSeed((now) => (now === seed ? null : now));
@@ -2414,8 +2411,7 @@ export default function CompilePage() {
   useEffect(() => {
     if (!outDir) return;
     let live = true;
-    Promise.resolve()
-      .then(() => readFolderInfo(outDir, seedFrom))
+    readFolderInfo(outDir, seedFrom)
       .then((r) => {
         if (!live) return;
         setFolderInfo(r.form);
@@ -2441,14 +2437,11 @@ export default function CompilePage() {
     setOtherFile({ settings: [], read: false, error: null });
     if (!outDir) return;
     let live = true;
-    Promise.resolve()
-      .then(() =>
-        mcReadMapinfoSettings({
-          dir: outDir,
-          seedFrom,
-          paths: LOOKUP_PATHS,
-        }),
-      )
+    mcReadMapinfoSettings({
+      dir: outDir,
+      seedFrom,
+      paths: LOOKUP_PATHS,
+    })
       .then((r) => {
         if (live)
           setOtherFile({ settings: r.settings, read: true, error: null });
