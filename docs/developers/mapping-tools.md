@@ -60,7 +60,7 @@ Select Create project. The map opens on the Compile page. In Map info, the Name 
 
 A blank map or generated land comes with a heightmap made for the heights you chose, and an imported map comes with one made for its own heights, so Disable height clamping is on. A heightmap of your own starts with a Min height of 0 and a Max height of 400, and you can change both under Terrain. Generated land also writes the ground detail textures after its first compile.
 
-The project folder holds `coilbox-map.json`. It keeps what you place on the map: metal spots, start boxes, features and map options. It travels with the folder, so copy the whole folder to move a project to another computer.
+The project folder holds `coilbox-map.json`. It keeps what you place on the map: metal spots, points, start boxes, features and map options. It travels with the folder, so copy the whole folder to move a project to another computer.
 
 ## The Compile page
 
@@ -96,16 +96,17 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 - Tiles builds the ground from ready made squares. See [Tiles](#tiles).
 - Patches puts your own pictures on parts of the ground. See [Patches](#patches).
 - Metal places, moves and deletes metal spots. See [Metal](#metal).
+- Points places spots that a game can use as it likes, such as oil wells. See [Points](#points).
 - Features places, scatters and imports trees, rocks and other features. See [Features](#features).
 - Start boxes draws the areas each team starts in. See [Start boxes](#start-boxes).
 - Measure gives the distance, height difference and average slope between two points you click.
 - Sun sets the light direction. Drag left or right to turn the sun around the map, and up or down to raise or lower it. You can also type a Direction and Height in degrees.
 
-Tiles, Patches, Metal, Features and Start boxes work alike:
+Tiles, Patches, Metal, Points, Features and Start boxes work alike:
 
 - A thick white line is round what is selected, and a thin green line shows what a click would place. A dashed line is a mirrored copy of either. A start box keeps its team's colour, and the white line beside it is thicker when it is selected.
 - Press Escape once to put down what you are placing, or to drop what is selected. Press it again to leave the tool. If you put a tile or a feature down, the one you placed last is selected, and the next Escape still leaves the tool. If you change that one first, the next Escape drops it.
-- The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot or a start box, and 8 for a patch or a feature. A key you hold down is one step for undo.
+- The arrow keys move what is selected. A press is 128 elmos for a tile, 16 for a metal spot, a point or a start box, and 8 for a patch or a feature. A key you hold down is one step for undo.
 - Delete on the keyboard, or the Delete button in the panel, removes what is selected.
 - The cross beside a name in the panel does what Escape does there.
 
@@ -125,7 +126,7 @@ To change the height of the ground too, select the patch and then Add heightmap.
 
 If a patch goes above Max height or below Min height, Compile makes the map's range wider and leaves your fields as they are. The rest of the ground stays as high as it was. Compile writes the heights to `coilbox-patches-height.png`.
 
-The panel lists the patches with the top one first. The arrows beside a patch move it up or down. Every patch lies over every terrain tile, and marks at metal spots and vents are drawn over the patches.
+The panel lists the patches with the top one first. The arrows beside a patch move it up or down. Every patch lies over every terrain tile, and marks at metal spots, vents and points are drawn over the patches.
 
 On a map imported from Total Annihilation the picture on the sea floor is painted for the map's water. Coilbox paints a patch for it too, so it looks like your picture on both sides of the shore. A very bright picture in deep water comes out darker, because the floor cannot be brighter than white. Where a patch with a heightmap raises or lowers a painted sea floor, your own ground keeps the paint of its old depth. You can see that where the patch fades out.
 
@@ -141,12 +142,108 @@ The panel lists every spot. Metal sets the amount of the selected spot, and of t
 
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
-Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project, which a map imported from Total Annihilation brings with it. A project with no pictures does not show the list. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change.
+Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change.
 
 Under Write the spots as:
 
 - Metal map image draws the spots into the metal map the compile uses, `coilbox-metal.png`. It turns on when you place the first spot. Your own metal map is not changed.
 - Zero-K layout file writes the spots as `mapconfig/map_metal_layout.lua`, the file Zero-K reads its metal from.
+
+### Points
+
+The Points tool places spots that mean something to one game. The engine knows about metal and geothermal vents. A game can have more than that, such as oil that players build derricks on. The tool lets you say where on your map those spots are.
+
+Points are kept in overlays. An overlay is a named set of points of one sort, such as all the oil on the map. A map can have several.
+
+Nothing happens at a point until the game does something with it. A game has to be made to read your overlay, and every other game ignores it. So ask the people who make the game, or read its documentation, for three things:
+
+- The key it looks for, such as `oil`.
+- What a point's value means, such as barrels of oil.
+- Which features it has for the points, if any.
+
+If you make the game too, [Point overlays](../reference/point-overlays.md) says how it reads the points.
+
+![The Points tool with two overlays on the map, Oil in orange and Gas in blue. An oil point with a rock on it is selected, and its value of 150 stands beside it. The panel on the right has the overlays, the fields of Oil, its one kind and its points in Barrels.](/screenshots/mapping-points.jpg)
+
+#### Make an overlay and place points
+
+1. Select the Points tool, then Add overlay.
+2. Type the Key and select Add. The key has to be the one the game looks for. It can have small letters, digits and `_`, and it starts with a letter.
+3. Fill in the other fields if you want to. Name is what the list shows in place of the key. Description is a note on what the overlay is for. Colour is the colour of its points on the stage. Value name is what the values count, such as Barrels, and the panel then uses that word in place of Value.
+4. If the points need a value, type it in Next value. Each new point gets that value until you change it. Leave it empty for points with no value.
+5. Click the ground to place a point. Drag a point to move it.
+
+Select a point on the stage or in the list to change it. You can type its X, Z and value, and its Angle, which is the way its feature faces. The value of the selected point is shown beside it on the stage.
+
+You can only select the points of the overlay that is chosen in the list. Choose another overlay to work on its points. The bin beside the overlay's name deletes the overlay and all its points.
+
+A point is drawn as a disc in the colour of its overlay. A point with a feature has a ring in place of the disc, so that you can see the feature.
+
+#### Put something on the points
+
+A point can have a feature, such as an oil seep, and a picture on the ground, such as a stain. You set these up as kinds, and each point gets one of the kinds of its overlay. With several kinds the points do not all look the same.
+
+1. Under Kinds, select Add kind.
+2. Select Pick a feature, or choose a picture under Mark on the ground. A kind can have both. Add picture adds a picture of your own.
+3. Add more kinds if you want variety.
+
+The two do not reach the game in the same way:
+
+- A picture is painted into the map's texture when you compile. It shows in every game.
+- A feature is put there by the game. The stage shows it, but a match has it only if the game reads the overlay and creates its features. The panel says Placed by the game under it.
+
+The list has the features of one game, and those you added to the map yourself. Once the map has a feature, or a point with one, the game picker at the end of the layer switches changes the game. Vents are not in the list. Place those with the Features tool.
+
+Each point is on Automatic at first, and coilbox picks its kind:
+
+- With From empty in every kind, the pick is random.
+- To pick by value, type the lowest value for each kind in From. With kinds from 0, 100 and 300, a point of 150 gets the one from 100.
+- Kinds with the same From share those points at random.
+- A point with no value, or with one below every From, gets a kind with the lowest From.
+
+The pick is saved with the map, so all players see the same. If you change a point's value, it gets another kind only when the old one no longer fits. Pick again makes a new pick for every point on Automatic.
+
+To choose for one point, select it and change its Kind. None leaves the point with no feature and no picture, as with the oil points of 40 and 60 barrels in the picture above. The point keeps your choice until you set it back to Automatic, or delete the kind.
+
+#### The overlay files
+
+Compile, Package and Test play write each overlay into the map as a file of its own, `mapconfig/overlays/<key>.lua`. After a compile, you can also write them alone, with Write point overlays under Write. An overlay with no points has no file.
+
+If you delete an overlay, or change its key, the next compile removes its old file. That is only so for a file that coilbox wrote and nobody has changed since. Any other file stays, and the panel lists it.
+
+#### Use the overlay files that a map already has
+
+A map that you decompile, or that somebody made by hand, can have overlay files already. The Points tool lists those that your project does not use, under the overlays. Nothing changes until you select Use its points.
+
+Use its points makes an overlay with the file's points, values, angles, name and description. Each feature in the file becomes a kind, and each point keeps its own. The pictures on the ground do not come with them, because they are part of the map's texture. A file that coilbox cannot use has the reason beside it in place of the button.
+
+A file with more than 3,000 points, or with more than 32 different features, cannot be taken in. The panel then says that it has too many points or too many different features, and the file stays as it is. Points that you place yourself have no limit.
+
+Coilbox does not replace a file without asking if:
+
+- it was written by hand
+- it was changed outside coilbox since coilbox wrote it
+- it belongs to another project, and you have not taken in its points.
+
+If you give an overlay the key of such a file, coilbox says that the map already has it, and you choose:
+
+- Use its points takes the points into the overlay. If the overlay has points already, those of the file take their place.
+- Replace the file keeps your own points. The next compile replaces the file, and what was in it is lost.
+- Cancel leaves the overlay and the file as they were.
+
+After you take in a file that coilbox wrote for another project, the next compile replaces it. Nothing is lost, because its points are in your project.
+
+A file that was written by hand, or changed outside coilbox, stays as it is after you take it in. While it is there, changes you make in coilbox do not reach the game, and the panel says so. Select Replace the file when you are happy with the points. Any other Lua in the file is lost then, so keep a copy if you need it.
+
+Undo takes back Replace the file until the next compile. After that the old file is gone.
+
+#### Problems with points
+
+The list of problems in the action bar covers points too, and Show takes you to each one.
+
+- A key that is not allowed, or that two overlays have, is an error. That overlay cannot be written, and you cannot package the map until you change the key.
+- The others are warnings: an overlay that is not written because of a file that is there, points outside the map, a feature that neither the chosen game nor the map has, and a picture that is missing.
+- An overlay file that your project does not use is a warning as well, because it goes out with the map. Take in its points, or delete the file.
 
 ### Features
 
@@ -247,7 +344,7 @@ Cut a tile makes a tile from the map you have open. To make and share a whole se
 
 For Sea, choose the kind that the ground shows, and Compile paints the tile for the water of each map you place it on. Choose None for your own bare ground, which was not painted for the water. The tile then keeps the colours that Compile writes there, and looks as that ground would in the water of the other map. If a tile or a patch with a painted sea is in the same square, it stays painted for the map you cut it from.
 
-A tile has no metal spots.
+A tile has no metal spots and no points.
 
 ### Layers
 
@@ -255,6 +352,7 @@ The layer switches colour the ground to show what the map holds. Each one shows 
 
 - Metal shows where the metal is and marks each spot with a ring at the extractor's reach.
 - Features shows the features the project places.
+- Points shows the points of every overlay, with their features. It turns on when you select the Points tool.
 - Slope colours the ground from flat to steep.
 - Passable shows where one kind of unit cannot go. Pick the kind of unit beside it.
 - Type map shows the terrain type of each part of the map.
@@ -303,7 +401,7 @@ Select the question mark beside a field to read what it does. Many also have Lea
 
 ### Make the map larger or smaller
 
-Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: terrain tiles, patches, metal spots, start positions, start boxes, features and marks.
+Map size in the panel adds ground at any side of a map that you have already worked on, or cuts ground off. Everything on the map stays where it is on the ground: terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks.
 
 1. Open Map size.
 2. Under Map size units to add, type how much to add at West, East, North or South. One unit is 512 elmos. Type a minus to cut ground off, such as -2. The panel gives the new size, and the stage draws a line round it and colours the ground that goes red. If part of the new map is out of view, the view moves back to show all of it. Clear the numbers to get your own view back. The width and the height must each be an even number of units.
@@ -324,20 +422,20 @@ Some things cannot be moved. The panel lists them before you select Apply:
 - The minimap. Its field is emptied, and Compile draws one from the ground.
 - A `map_metal_layout.lua`, `map_startboxes.lua` or feature placer list that you wrote yourself. Take what is in it into the project with the Metal, Start boxes or Features tool first, and delete the file.
 - Pictures over the whole map that only `mapinfo.lua` names.
-- Other scripts in the map, because coilbox cannot tell whether they hold places.
+- Other scripts in the map, because coilbox cannot tell whether they hold places. An overlay file that you wrote yourself is one of these. Take in its points with the [Points](#points) tool first, and select Replace the file.
 - Ground detail that coilbox wrote. Select Write ground detail after you compile.
 
 Terrain tiles do not grow. If you covered the map with Fill, use Fill again to cover the new ground. That lays all the filled ground again, on the old part of the map too, so it can look different there. Tiles that you placed yourself stay.
 
 ### Extend the map with a copy of itself
 
-Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, the metal, type and grass maps, terrain tiles, patches, metal spots, start positions, start boxes, features and marks. Your map stays as it is in one part of the new map.
+Map size can fill the new ground with the map that is already there. You can build one half or one quarter of a map and get the rest from it. A copy takes the ground, the heights, the metal, type and grass maps, terrain tiles, patches, metal spots, points, start positions, start boxes, features and marks. Each overlay is copied by itself. Your map stays as it is in one part of the new map.
 
 1. Open Map size and set New ground to Copy of the map.
 2. Under West or east, choose the Side that a copy goes on, or No copy. Do the same under North or south. With a copy both ways the new map has four parts. The one in the corner lies the one copy's way after the other's.
 3. For each copy, choose How the copy lies. Mirrored has the same heights as your map where the two meet. Half turn and Repeated as it is can have other heights there, which makes a cliff. With no gap, the stage draws a line along the places where the heights differ. It is dotted and yellow where they are more than 4 elmos apart, and unbroken and pink where they are more than 16 apart. The panel counts those places, each 128 elmos long.
 4. For each copy, set the Gap between it and your map, in map size units. It is 0 or an even number. With 0 they lie side by side. With 2 or more, the ground in the gap slopes from one edge to the other, in height and in colour. Its metal, type and grass are those that the nearer edge has most of.
-5. Look at the copies on the stage. They show the ground, the heights, the water, the terrain tiles and the patches. Metal spots, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
+5. Look at the copies on the stage. They show the ground, the heights, the water, the terrain tiles and the patches. Metal spots, points, start positions, features and marks are added when you select Apply. The ground of a gap is grey until then.
 6. Select Apply.
 
 One undo takes all of it back. As with other changes of size, your own files are not changed, and you have to compile the map again.
@@ -362,7 +460,7 @@ The panel tells you about these before you select Apply:
 - A tile that coilbox cannot read, and whose size it does not know, has no copy in a part that is mirrored or turned.
 - Light and shadow painted into the ground fall the wrong way on a mirrored or turned copy. That is so for maps and tiles from Total Annihilation.
 
-With a gap of 0, a metal spot, feature, mark or start position on the edge itself is not doubled. What is off the map is not copied.
+With a gap of 0, a metal spot, point, feature, mark or start position on the edge itself is not doubled. What is off the map is not copied.
 
 Where two tiles that do not fit meet at the old edge, the ground there can change. Compile blends a join between tiles, but not where it touches ground without a tile, and the new ground is that. It changes only as far from the old edge as joins are blended. The same happens at the new edge when you cut the map along such a join, because one of the two tiles is gone.
 
@@ -370,11 +468,11 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
-With Mirror what I place on, the Metal, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
+With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
-Terrain tiles and patches go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. One that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles and the patches as they will be. The features, metal spots and start positions move when you select Keep. One undo takes all of it back.
+Terrain tiles and patches go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. One that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles and the patches as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
 
 ### The action bar
 
@@ -383,7 +481,7 @@ The action bar runs the steps that turn the project into a map players can use. 
 - The run state at the left says whether the map is compiled, and when. Select it to open the output drawer, which shows the compiler's messages and what each step wrote. Compile opens the drawer too, and shuts it again when it worked, unless you had it open.
 - The number beside the warning triangle counts the problems with the map. Select it to list them. Show takes you to each one. A warning lets you carry on. An error turns off Package, Publish and Test play until you fix it.
 - Compile builds the `.smf` and `.smt` in the output folder. It is off while the main texture, the output folder or the output name is missing. Its tooltip says which, and Show in the list of problems takes you there. It also writes the two lobby pictures beside them, `<name>.jpg` and a small `<name>.png`.
-- Write writes the map's other files into its folder: `mapinfo.lua`, a sky, the ground detail textures, and the features Lua, Zero-K layout file, start boxes and map options when you have chosen them.
+- Write writes the map's other files into its folder: `mapinfo.lua`, a sky, the ground detail textures, and the features Lua, Zero-K layout file, start boxes and map options when you have chosen them, and the point overlays when the map has any.
 - Package puts the map into an archive in its output folder, named after the output name. The arrow beside it opens a menu with the package format, Publish, Install and Show in folder. The format is `.sd7` unless you pick `.sdz`. An `.sd7` is smaller and takes longer to write.
 - Publish sends the packaged map to the hub. It shows what will be sent and what the hub already has before anything is sent. You need to be signed in to the hub.
 - Install copies the package into your maps folder, so games can load it.
@@ -415,7 +513,7 @@ Files that are there already are replaced only when the decompile has finished. 
 When it finishes, a 3D view of the map appears on the right. Under it, the page shows where the images went, the map's name, version, description and author, its minimap, a playability panel and the decompiler's output. The map's settings are shown read only, in the same sections as the Compile page.
 
 - Show in folder opens the folder with the images.
-- Recompile opens the map on the Compile page, with its images and its `mapinfo.lua` settings filled in. Check Output name before you compile.
+- Recompile opens the map on the Compile page, with its images and its `mapinfo.lua` settings filled in. Check Output name before you compile. If the map has point overlays, take them into the project with the [Points](#use-the-overlay-files-that-a-map-already-has) tool.
 
 You can also start from a map you already have. Open Library > Maps, select the map, then select Decompile. Create from existing map on Mapping projects does the same.
 
