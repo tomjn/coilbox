@@ -2,9 +2,8 @@ import { defineCommand } from "@picoframe/plugin-sdk";
 import type { ScriptEvent } from "../lego/scriptPlayback";
 
 /**
- * Typed bindings to `plugin:coilbox-anim|*` (the BOS/COB Rust crate). A port of
- * BARScriptCompiler; see the crate's PORTING.md. Provides COB disassembly and
- * byte-exact BOS→COB compilation (matching the reference's `--nopcpp` mode).
+ * Typed bindings to `plugin:coilbox-anim|*` (the BOS/COB Rust crate): COB
+ * disassembly and decompilation, BOS→COB compilation and BOS→Lua conversion.
  */
 
 /** One field both disassembly commands answer with: the listing text, plus

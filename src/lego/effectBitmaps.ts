@@ -203,13 +203,32 @@ export interface EffectBitmaps {
   note: string | null;
 }
 
-/** Names a list of missing bitmaps, or null when nothing is missing. */
-export function missingNote(missing: string[]): string | null {
-  if (missing.length === 0) return null;
-  const head = missing.slice(0, -1).join(", ");
-  const last = missing[missing.length - 1];
-  const list = missing.length === 1 ? last : t`${head} and ${last}`;
-  return t`The game has no ${list}, so those are drawn as a plain round sprite.`;
+function listed(names: string[]): string {
+  const head = names.slice(0, -1).join(", ");
+  const last = names[names.length - 1];
+  return names.length === 1 ? last : t`${head} and ${last}`;
+}
+
+/** Names the bitmaps the game does not have and the ones it has that coilbox
+ *  could not read, or null when every one loaded. */
+export function missingNote(
+  missing: string[],
+  unread: string[] = [],
+): string | null {
+  const notes: string[] = [];
+  if (missing.length > 0) {
+    const list = listed(missing);
+    notes.push(
+      t`The game has no ${list}, so those are drawn as a plain round sprite.`,
+    );
+  }
+  if (unread.length > 0) {
+    const list = listed(unread);
+    notes.push(
+      t`Coilbox could not read ${list}, so those are drawn as a plain round sprite.`,
+    );
+  }
+  return notes.length > 0 ? notes.join(" ") : null;
 }
 
 /** Plain English names for the keys `RESOURCES_LUA` can report with no file,
@@ -375,6 +394,8 @@ export async function loadEffectBitmaps(
   }
 
   const missing: string[] = [];
+  // In the game, but not something coilbox could turn into a picture.
+  const unread: string[] = [];
   const entries: AtlasEntry[] = [];
   for (const bitmap of bitmaps) {
     if (!bitmap.file || !bitmap.present) {
@@ -408,7 +429,10 @@ export async function loadEffectBitmaps(
             break;
           }
         }
-        if (!found) throw new Error(extracted.errors.join(". "));
+        if (!found) {
+          missing.push(missingName(bitmap));
+          continue;
+        }
       }
       const png = await legoBitmapPng({ path: dest });
       entries.push({
@@ -418,7 +442,7 @@ export async function loadEffectBitmaps(
         height: png.height,
       });
     } catch {
-      missing.push(missingName(bitmap));
+      unread.push(missingName(bitmap));
     }
   }
 
@@ -428,18 +452,18 @@ export async function loadEffectBitmaps(
   ).fill(null);
 
   if (entries.length === 0) {
-    return { atlas: null, note: missingNote(missing) };
+    return { atlas: null, note: missingNote(missing, unread) };
   }
 
   const { texture, packed, failed } = await atlasBuilder.build(entries);
   for (const slot of failed) {
     const bitmap = bitmaps.find((entry) => slotOf(entry.key) === slot);
-    if (bitmap) missing.push(missingName(bitmap));
+    if (bitmap) unread.push(missingName(bitmap));
   }
 
   if (packed.rects.length === 0) {
     texture.dispose();
-    return { atlas: null, note: missingNote(missing) };
+    return { atlas: null, note: missingNote(missing, unread) };
   }
 
   for (const rect of packed.rects) {
@@ -453,6 +477,6 @@ export async function loadEffectBitmaps(
 
   return {
     atlas: { texture, rects, smokeCount },
-    note: missingNote(missing),
+    note: missingNote(missing, unread),
   };
 }

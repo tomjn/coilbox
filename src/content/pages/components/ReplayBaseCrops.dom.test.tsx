@@ -6,6 +6,7 @@
  * the DOM. Nothing is painted, so what is asserted is the style values, the
  * text and the emphasis state.
  */
+import { msg } from "@lingui/core/macro";
 import {
   act,
   cleanup,
@@ -16,6 +17,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
 import type {
   BuildOrder,
   DemoBuildOrders,
@@ -219,6 +221,7 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
   resetReplayBuildOrders();
   localStorage.clear();
   ordersRead.mockClear();
@@ -641,5 +644,22 @@ describe("pointing at a player", () => {
     expect(picture.getAttribute("aria-label")).toBe("Base of Alice");
     act(() => picture.focus());
     expect(document.activeElement).toBe(picture);
+  });
+});
+
+describe("in another language", () => {
+  it("translates the key of shapes", async () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`Factory`.id]: "Fabrik" },
+    });
+    ORDERS = PLACED;
+    GAMES = [game("Some Game 1.0")];
+    DATASET = { units: UNITS };
+    show();
+    await open();
+    const key = within(await screen.findByTestId("base-picture-key"));
+    expect(key.getByText("Fabrik")).toBeTruthy();
+    expect(key.queryByText("Factory")).toBeNull();
   });
 });

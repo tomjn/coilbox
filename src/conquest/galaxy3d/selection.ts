@@ -7,9 +7,10 @@ import type { WorldPos } from "./layout";
  * Selection: enlarges and brightens the selected node's own ownership ring
  * (no second ring), pulses its colour while the animation loop runs, and
  * positions the incursion marker above whichever node the incursion targets.
- * `styleRing` comes in from owners.ts so reverting the previously selected
- * ring uses the same plain-ownership styling owners.ts applies to every
- * other ring, rather than a second copy of that logic.
+ * `styleRing` comes in from owners.ts so the selected ring starts from, and
+ * the previously selected ring reverts to, the same plain-ownership styling
+ * owners.ts applies to every other ring, rather than a second copy of that
+ * logic.
  */
 
 export interface Selection {
@@ -50,6 +51,8 @@ export function createSelection(
     }
     sel.idx = idx;
     if (idx >= 0) {
+      // From the owner's plain style, so brightening again adds no more white.
+      styleRing(idx);
       ownerRings[idx]?.scale.setScalar(1.3);
       // Static brighten covers the no-animation paths. The loop overrides
       // it with a colour pulse while motion is on.

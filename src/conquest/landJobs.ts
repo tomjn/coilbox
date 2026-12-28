@@ -1,7 +1,10 @@
+import { workerJobs } from "@/lib/workerJobs";
 import type { ConquestChallengeSettings } from "./challenge";
 import type { ForestPlantInput } from "./galaxy3d/forest3d/plant";
+import type { LandmarkModelInput } from "./galaxy3d/landmarks/models";
 import type { TerrainPixels } from "./galaxy3d/terrainLoad";
 import type { GenerateOptions } from "./generate";
+import type { TraceInput } from "./handmade/trace";
 import {
   eachTypedArray,
   type LandJob,
@@ -14,46 +17,31 @@ import type { GalaxyDoc } from "./model";
 import { generatedLandKey } from "./territories";
 
 /**
- * Map generation off the main thread. Each call posts a job to one worker and
- * resolves with its result, so the page keeps drawing while land is built.
+ * Map generation off the main thread. Each call posts a job to a worker and
+ * resolves with its result, so the page keeps drawing while land is built. A
+ * worker does one job at a time, in the order they came.
  * Where there is no `Worker`, which is the test runner, the job runs here.
  */
 
-interface Waiting {
-  resolve: (result: never) => void;
-  reject: (err: Error) => void;
+/** One worker, made when it is first needed, and the jobs it was given. */
+function newLane() {
+  return workerJobs(
+    () =>
+      new Worker(new URL("./landJob.worker.ts", import.meta.url), {
+        type: "module",
+      }),
+  );
 }
 
-let worker: Worker | undefined;
-let lastId = 0;
-const waiting = new Map<number, Waiting>();
-
-function landWorker(): Worker {
-  if (worker) return worker;
-  const made = new Worker(new URL("./landJob.worker.ts", import.meta.url), {
-    type: "module",
-  });
-  made.onmessage = (
-    event: MessageEvent<{ id: number; result?: unknown; error?: string }>,
-  ) => {
-    const { id, result, error } = event.data;
-    const job = waiting.get(id);
-    if (!job) return;
-    waiting.delete(id);
-    if (error !== undefined) job.reject(new Error(error));
-    else job.resolve(result as never);
-  };
-  // The worker itself failed, so nothing it was asked for will come back.
-  made.onerror = (event) => {
-    const err = new Error(event.message || "the map worker stopped");
-    for (const job of waiting.values()) job.reject(err);
-    waiting.clear();
-    made.terminate();
-    worker = undefined;
-  };
-  worker = made;
-  return made;
-}
+const landLane = newLane();
+/**
+ * Traces have a worker of their own. Operations plants the forests of maps it
+ * has no picture of in the background, which was seen to hold the worker for
+ * over 30 seconds, and a hand-made map somebody opens must not wait for that.
+ */
+const traceLane = newLane();
+/** Landmarks too, for the same reason: every map somebody opens waits for them. */
+const landmarkLane = newLane();
 
 /**
  * Take the typed arrays in a job's result out of key enumeration. A result
@@ -71,15 +59,12 @@ function hideTypedArrays<T>(result: T): T {
 
 function run<K extends LandJob["kind"]>(
   job: Extract<LandJob, { kind: K }>,
+  lane = landLane,
 ): Promise<LandJobResults[K]> {
   const done =
     typeof Worker === "undefined"
       ? Promise.resolve().then(() => runLandJob(job) as LandJobResults[K])
-      : new Promise<LandJobResults[K]>((resolve, reject) => {
-          const id = ++lastId;
-          waiting.set(id, { resolve, reject });
-          landWorker().postMessage({ id, job });
-        });
+      : lane<LandJobResults[K]>(job);
   return done.then(hideTypedArrays);
 }
 
@@ -109,6 +94,14 @@ export const challengeGalaxyOffThread = (
 /** {@link plantMapForest}, off the main thread. */
 export const plantForestOffThread = (input: ForestPlantInput) =>
   run({ kind: "forest", input });
+
+/** {@link buildLandmarkModels}, off the main thread. */
+export const landmarkModelsOffThread = (input: LandmarkModelInput) =>
+  run({ kind: "landmarks", input }, landmarkLane);
+
+/** {@link traceWithinLimit}, off the main thread. */
+export const traceOffThread = (input: TraceInput) =>
+  run({ kind: "trace", input }, traceLane);
 
 let lastPixels:
   | { key: string; pixels: Promise<TerrainPixels | undefined> }

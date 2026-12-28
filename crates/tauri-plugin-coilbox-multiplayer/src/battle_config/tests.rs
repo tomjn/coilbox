@@ -1,5 +1,9 @@
 use coilbox_lobby_protocol::{Battle, BattleStatus, Bot, MemberStatus, StartRect};
 
+use coilbox_lobby_protocol::server::{parse_client_line, Outbound, PeerId, RoomConfig, RoomState};
+use coilbox_lobby_protocol::{command, parse_line, password_hash, reduce};
+use tauri_plugin_coilbox_play::script::generate_script;
+
 use super::*;
 use crate::hosting::tests::{a_relay, RELAYED_ENGINE_PORT};
 
@@ -209,7 +213,7 @@ fn hosted_state() -> LobbyState {
 
 #[test]
 fn host_config_is_host_and_binds_hostport() {
-    let cfg = battle_to_host_config(&hosted_state(), None).unwrap();
+    let cfg = battle_to_host_config(&hosted_state(), None, false).unwrap();
     assert_eq!(cfg["isHost"], true);
     assert_eq!(cfg["hostIp"], "0.0.0.0");
     assert_eq!(cfg["hostPort"], 8452);
@@ -244,7 +248,7 @@ fn relayed_state() -> LobbyState {
 /// host would then be relaying a battle their own engine is not in.
 #[test]
 fn a_relayed_host_binds_its_own_engine_port_and_not_the_relays() {
-    let cfg = battle_to_host_config(&relayed_state(), Some(&a_relay())).unwrap();
+    let cfg = battle_to_host_config(&relayed_state(), Some(&a_relay()), false).unwrap();
     assert_eq!(cfg["hostPort"], RELAYED_ENGINE_PORT);
     assert_ne!(
         cfg["hostPort"], 30001,
@@ -258,7 +262,7 @@ fn a_relayed_host_binds_its_own_engine_port_and_not_the_relays() {
 /// nothing to do with the lobby all along.
 #[test]
 fn the_same_battle_without_a_relay_still_binds_the_port_the_lobby_named() {
-    let cfg = battle_to_host_config(&relayed_state(), None).unwrap();
+    let cfg = battle_to_host_config(&relayed_state(), None, false).unwrap();
     assert_eq!(cfg["hostPort"], 30001);
     assert_eq!(cfg["hostIp"], "0.0.0.0");
 }
@@ -267,7 +271,7 @@ fn the_same_battle_without_a_relay_still_binds_the_port_the_lobby_named() {
 /// that is the only address a relayed engine can usefully be listening at.
 #[test]
 fn a_relayed_host_listens_where_the_relay_agent_sends() {
-    let cfg = battle_to_host_config(&relayed_state(), Some(&a_relay())).unwrap();
+    let cfg = battle_to_host_config(&relayed_state(), Some(&a_relay()), false).unwrap();
     assert_eq!(cfg["hostIp"], "127.0.0.1");
 }
 
@@ -277,7 +281,7 @@ fn a_relayed_host_listens_where_the_relay_agent_sends() {
 /// relaying in general.
 #[test]
 fn a_relayed_host_says_in_its_script_why_loopback_is_deliberate() {
-    let cfg = battle_to_host_config(&relayed_state(), Some(&a_relay())).unwrap();
+    let cfg = battle_to_host_config(&relayed_state(), Some(&a_relay()), false).unwrap();
     let note = cfg["hostLoopbackReason"]
         .as_str()
         .expect("a relayed host explains its loopback bind");
@@ -285,7 +289,7 @@ fn a_relayed_host_says_in_its_script_why_loopback_is_deliberate() {
 
     // And a host that is not relayed says nothing, because for them the
     // engine's warning would be true.
-    let direct = battle_to_host_config(&hosted_state(), None).unwrap();
+    let direct = battle_to_host_config(&hosted_state(), None, false).unwrap();
     assert!(direct.get("hostLoopbackReason").is_none());
 }
 
@@ -304,18 +308,18 @@ fn a_relayed_host_says_in_its_script_why_loopback_is_deliberate() {
 /// for one battle with the verdict for another.
 #[test]
 fn a_host_config_says_whether_that_battle_is_going_through_a_relay() {
-    let relayed = host_config_answer(&relayed_state(), Some(&a_relay())).unwrap();
+    let relayed = host_config_answer(&relayed_state(), Some(&a_relay()), false).unwrap();
     assert_eq!(relayed["relayed"], true);
     assert_eq!(relayed["config"]["hostIp"], "127.0.0.1");
 
-    let direct = host_config_answer(&hosted_state(), None).unwrap();
+    let direct = host_config_answer(&hosted_state(), None, false).unwrap();
     assert_eq!(direct["relayed"], false);
     assert_eq!(direct["config"]["hostIp"], "0.0.0.0");
 }
 
 #[test]
 fn host_config_renumbers_teams_and_allies_contiguously() {
-    let cfg = battle_to_host_config(&hosted_state(), None).unwrap();
+    let cfg = battle_to_host_config(&hosted_state(), None, false).unwrap();
 
     // Wire teams {2,3,7} -> positions {0,1,2}; wire allies {5,9} -> {0,1}.
     let teams = cfg["teams"].as_array().unwrap();
@@ -346,7 +350,7 @@ fn host_config_renumbers_teams_and_allies_contiguously() {
 /// never get placed. `me` hosts but is player 1 here, which is the whole point.
 #[test]
 fn host_config_points_ai_host_at_the_owning_player() {
-    let cfg = battle_to_host_config(&hosted_state(), None).unwrap();
+    let cfg = battle_to_host_config(&hosted_state(), None, false).unwrap();
     let players = cfg["players"].as_array().unwrap();
     assert_eq!(players[0]["name"], "ally", "the host does not sort first");
     assert_eq!(players[1]["name"], "me");
@@ -357,7 +361,7 @@ fn host_config_points_ai_host_at_the_owning_player() {
 
 #[test]
 fn host_config_leads_an_ai_only_team_with_the_ai_host() {
-    let cfg = battle_to_host_config(&hosted_state(), None).unwrap();
+    let cfg = battle_to_host_config(&hosted_state(), None, false).unwrap();
     let teams = cfg["teams"].as_array().unwrap();
     // Team pos 0 holds only BARb, owned by `me` -> player 1.
     assert_eq!(teams[0]["teamLeader"], 1);
@@ -365,7 +369,7 @@ fn host_config_leads_an_ai_only_team_with_the_ai_host() {
 
 #[test]
 fn host_config_leads_human_teams_with_their_own_player() {
-    let cfg = battle_to_host_config(&hosted_state(), None).unwrap();
+    let cfg = battle_to_host_config(&hosted_state(), None, false).unwrap();
     let teams = cfg["teams"].as_array().unwrap();
     // pos 1 is `me` (player 1); pos 2 is `ally` (player 0).
     assert_eq!(teams[1]["teamLeader"], 1);
@@ -380,7 +384,7 @@ fn host_config_falls_back_to_us_for_an_orphaned_bot() {
     let battle = state.battles.get_mut(&9).unwrap();
     battle.bots.get_mut("BARb").unwrap().owner = "departed".into();
 
-    let cfg = battle_to_host_config(&state, None).unwrap();
+    let cfg = battle_to_host_config(&state, None, false).unwrap();
     assert_eq!(cfg["ais"][0]["host"], 1, "falls back to us, not player 0");
     assert_eq!(cfg["teams"][0]["teamLeader"], 1);
 }
@@ -393,7 +397,7 @@ fn host_config_points_a_guests_bot_at_the_guest() {
     let battle = state.battles.get_mut(&9).unwrap();
     battle.bots.get_mut("BARb").unwrap().owner = "ally".into();
 
-    let cfg = battle_to_host_config(&state, None).unwrap();
+    let cfg = battle_to_host_config(&state, None, false).unwrap();
     assert_eq!(cfg["ais"][0]["host"], 0);
     assert_eq!(cfg["teams"][0]["teamLeader"], 0);
 }
@@ -402,7 +406,7 @@ fn host_config_points_a_guests_bot_at_the_guest() {
 /// throws "invalid AI.Host" / "Team N has invalid leader" and the script dies.
 #[test]
 fn host_config_player_references_are_all_in_range() {
-    let cfg = battle_to_host_config(&hosted_state(), None).unwrap();
+    let cfg = battle_to_host_config(&hosted_state(), None, false).unwrap();
     let n = cfg["players"].as_array().unwrap().len();
     for team in cfg["teams"].as_array().unwrap() {
         assert!(team["teamLeader"].as_u64().unwrap() < n as u64);
@@ -414,7 +418,7 @@ fn host_config_player_references_are_all_in_range() {
 
 #[test]
 fn host_config_converts_start_rects_to_unit_grid() {
-    let cfg = battle_to_host_config(&hosted_state(), None).unwrap();
+    let cfg = battle_to_host_config(&hosted_state(), None, false).unwrap();
     // Ally 5 -> index 0: rect (l0,t0,r100,b200) -> [top,left,bottom,right] in 0..1.
     let rect = &cfg["allyTeams"][0]["startRect"];
     assert_eq!(rect[0], 0.0); // top
@@ -426,12 +430,12 @@ fn host_config_converts_start_rects_to_unit_grid() {
 #[test]
 fn host_config_errors_when_not_the_host() {
     // The join fixture is founded by "hoster", not us.
-    assert!(battle_to_host_config(&joined_state(), None).is_err());
+    assert!(battle_to_host_config(&joined_state(), None, false).is_err());
 }
 
 #[test]
 fn host_config_includes_unit_restrictions() {
-    let cfg = battle_to_host_config(&hosted_state(), None).unwrap();
+    let cfg = battle_to_host_config(&hosted_state(), None, false).unwrap();
     // Both restricted units surface as a name -> limit map the play crate
     // renders into the [RESTRICT] block.
     assert_eq!(cfg["restrictedUnits"]["armcom"], 0);
@@ -454,4 +458,269 @@ fn split_script_tags_pairs_restrict_indices() {
     assert_eq!(restricted.len(), 2);
     assert_eq!(restricted["armcom"], 0);
     assert_eq!(restricted["corak"], 5);
+}
+
+/// A direct room with the lobby state each client folds out of the lines the
+/// room sends it, and nothing else. A client keeps no note of the script
+/// password it sent with its join, and none has since 1.9.0.
+pub(super) struct Direct {
+    room: RoomState,
+    clients: BTreeMap<PeerId, LobbyState>,
+}
+
+pub(super) const HOST: PeerId = 1;
+
+impl Direct {
+    /// A room `alice` hosts, with her as a player.
+    pub(super) fn hosted(game: &str, map: &str, port: u16) -> Direct {
+        let mut direct = Direct {
+            room: RoomState::new(RoomConfig {
+                host: "alice".into(),
+                host_key_hash: password_hash("key"),
+                ip: "127.0.0.1".into(),
+                approve_joins: false,
+            }),
+            clients: BTreeMap::new(),
+        };
+        direct.log_in(HOST, "alice");
+        direct.send(
+            HOST,
+            &command::open_battle(
+                0, 0, "*", port, 16, -1, 0, -1, "spring", "1", map, "Room", game,
+            ),
+        );
+        let seat = BattleStatus {
+            mode: true,
+            ..Default::default()
+        };
+        direct.send(HOST, &command::my_battle_status(seat, 255));
+        direct
+    }
+
+    pub(super) fn log_in(&mut self, peer: PeerId, name: &str) {
+        self.clients.insert(peer, LobbyState::new());
+        let greeting = self.room.connect(peer);
+        self.deliver(greeting);
+        let hash = password_hash("key");
+        self.send(
+            peer,
+            &command::login(name, &hash, "127.0.0.1", "Coilbox", "1", &["u", "sp"]),
+        );
+    }
+
+    pub(super) fn drop_connection(&mut self, peer: PeerId) {
+        self.clients.remove(&peer);
+        let out = self.room.disconnect(peer);
+        self.deliver(out);
+    }
+
+    pub(super) fn send(&mut self, peer: PeerId, line: &str) {
+        let out = self.room.apply(peer, parse_client_line(line));
+        self.deliver(out);
+    }
+
+    fn deliver(&mut self, out: Vec<Outbound>) {
+        for sent in &out {
+            for (peer, state) in &mut self.clients {
+                if let Some(line) = sent.line_for(*peer) {
+                    reduce(state, parse_line(line));
+                }
+            }
+        }
+    }
+
+    /// What the host's coilbox launches with.
+    pub(super) fn host_config(&self) -> Value {
+        battle_to_host_config(&self.clients[&HOST], None, true).unwrap()
+    }
+
+    /// What a guest's coilbox launches with.
+    pub(super) fn guest_config(&self, peer: PeerId) -> Value {
+        battle_to_config(&self.clients[&peer]).unwrap()
+    }
+}
+
+fn player<'a>(config: &'a Value, name: &str) -> &'a Value {
+    let players = config["players"].as_array().unwrap();
+    players.iter().find(|p| p["name"] == name).unwrap()
+}
+
+/// Both scripts come from what the room sent, and the engine lets the guest in
+/// only if they agree.
+#[test]
+fn a_guest_sends_the_password_the_hosts_script_has_for_them() {
+    let mut direct = Direct::hosted("A game", "A map", 8452);
+    direct.log_in(2, "bob");
+    direct.send(2, "JOINBATTLE 1 * 0f8fad5b-d9cb-469f-a165-70867728950e");
+    direct.log_in(3, "carol");
+    direct.send(3, "JOINBATTLE 1 * hers");
+
+    let host = direct.host_config();
+    for (peer, name) in [(2, "bob"), (3, "carol")] {
+        let guest = direct.guest_config(peer);
+        assert!(guest["myPasswd"].is_string(), "{name} has one: {guest}");
+        assert_eq!(guest["myPasswd"], player(&host, name)["password"], "{name}");
+    }
+    assert_ne!(
+        player(&host, "bob")["password"],
+        player(&host, "carol")["password"]
+    );
+    assert!(player(&host, "alice")["password"].is_null());
+
+    // A guest's own config holds nobody's password but theirs.
+    let guest = direct.guest_config(2).to_string();
+    assert!(!guest.contains("hers"), "{guest}");
+    assert_eq!(guest.matches("0f8fad5b").count(), 1, "{guest}");
+}
+
+/// The host's engine is still running with the script it was started with, and
+/// the guest's coilbox has restarted and makes a new password.
+#[test]
+fn a_guest_who_comes_back_sends_what_the_running_game_has_for_them() {
+    let mut direct = Direct::hosted("A game", "A map", 8452);
+    direct.log_in(2, "bob");
+    direct.send(2, "JOINBATTLE 1 * first");
+    let running = direct.host_config();
+
+    direct.drop_connection(2);
+    direct.log_in(3, "bob");
+    direct.send(3, "JOINBATTLE 1 * second");
+    assert_eq!(
+        direct.guest_config(3)["myPasswd"],
+        player(&running, "bob")["password"]
+    );
+}
+
+/// No password on either side, which the engine takes as open.
+#[test]
+fn a_guest_without_a_password_has_none_in_the_hosts_script() {
+    let mut direct = Direct::hosted("A game", "A map", 8452);
+    direct.log_in(2, "bob");
+    direct.send(2, "JOINBATTLE 1");
+    assert!(player(&direct.host_config(), "bob")["password"].is_null());
+    assert!(direct.guest_config(2)["myPasswd"].is_null());
+    let script = generate_script(&serde_json::from_value(direct.host_config()).unwrap()).unwrap();
+    assert!(!script.contains("Password"), "{script}");
+}
+
+/// A battle on a lobby server, with the lobby state each client folds out of
+/// the lines uberserver sends it (`protocol/Battle.py`, `joinBattle`). It passes
+/// on the script password a player sent to them and to the host, and to nobody
+/// else.
+pub(super) struct Lobby {
+    clients: BTreeMap<String, LobbyState>,
+}
+
+impl Lobby {
+    /// A battle `alice` hosts, with her as a player.
+    pub(super) fn hosted(game: &str, map: &str, port: u16) -> Lobby {
+        let mut lobby = Lobby {
+            clients: BTreeMap::new(),
+        };
+        let opened = format!(
+            "BATTLEOPENED 9 0 0 alice 127.0.0.1 {port} 8 0 0 -1 spring\t1\t{map}\tRoom\t{game}"
+        );
+        for name in ["alice", "bob", "carol"] {
+            lobby.clients.insert(name.into(), LobbyState::new());
+            lobby.tell(name, &format!("ACCEPTED {name}"));
+            lobby.tell(name, &opened);
+        }
+        lobby.tell("alice", "OPENBATTLE 9");
+        lobby.seats("alice");
+        lobby
+    }
+
+    fn tell(&mut self, name: &str, line: &str) {
+        reduce(self.clients.get_mut(name).unwrap(), parse_line(line));
+    }
+
+    fn tell_all(&mut self, line: &str) {
+        for state in self.clients.values_mut() {
+            reduce(state, parse_line(line));
+        }
+    }
+
+    /// Everybody plays for themselves.
+    fn seats(&mut self, name: &str) {
+        let team = self.clients.keys().position(|n| n == name).unwrap() as u8;
+        let seat = BattleStatus {
+            mode: true,
+            team_id: team,
+            ally: team,
+            ..Default::default()
+        };
+        self.tell_all(&format!("CLIENTBATTLESTATUS {name} {} 255", seat.to_int()));
+    }
+
+    pub(super) fn joins(&mut self, name: &str, password: Option<&str>) {
+        self.tell(name, "JOINBATTLE 9 0");
+        for client in ["alice", "bob", "carol"] {
+            let told = password.filter(|_| client == "alice" || client == name);
+            let told = told.map(|p| format!(" {p}")).unwrap_or_default();
+            self.tell(client, &format!("JOINEDBATTLE 9 {name}{told}"));
+        }
+        self.seats(name);
+    }
+
+    pub(super) fn leaves(&mut self, name: &str) {
+        self.tell_all(&format!("LEFTBATTLE 9 {name}"));
+    }
+
+    /// The lobby state of the host's coilbox.
+    pub(super) fn host(&self) -> &LobbyState {
+        &self.clients["alice"]
+    }
+
+    /// What the host's coilbox launches with.
+    pub(super) fn host_config(&self) -> Value {
+        battle_to_host_config(self.host(), None, false).unwrap()
+    }
+
+    /// What a guest's coilbox launches with.
+    pub(super) fn guest_config(&self, name: &str) -> Value {
+        battle_to_config(&self.clients[name]).unwrap()
+    }
+}
+
+#[test]
+fn a_battle_on_a_lobby_server_gives_both_sides_the_same_password() {
+    let mut lobby = Lobby::hosted("A game", "A map", 8452);
+    lobby.joins("bob", Some("0f8fad5b-d9cb-469f-a165-70867728950e"));
+    lobby.joins("carol", Some("hers"));
+    let host = lobby.host_config();
+    for name in ["bob", "carol"] {
+        let guest = lobby.guest_config(name);
+        assert!(guest["myPasswd"].is_string(), "{name} has one: {guest}");
+        assert_eq!(guest["myPasswd"], player(&host, name)["password"], "{name}");
+        assert!(guest["passwordsNeedConsole"].is_null());
+    }
+    assert!(player(&host, "alice")["password"].is_null());
+    assert_eq!(host["passwordsNeedConsole"], true);
+}
+
+/// The host's own never goes in, nor one a start script cannot hold.
+#[test]
+fn a_battle_on_a_lobby_server_leaves_out_what_the_script_cannot_use() {
+    let mut lobby = Lobby::hosted("A game", "A map", 8452);
+    lobby.tell("alice", "JOINEDBATTLE 9 alice own");
+    lobby.joins("bob", Some("a;b"));
+    lobby.joins("carol", None);
+    let host = lobby.host_config();
+    for name in ["alice", "bob", "carol"] {
+        assert!(player(&host, name)["password"].is_null(), "{name}");
+    }
+    // Nothing in the script can change, so the launch needs nothing extra.
+    assert!(host["passwordsNeedConsole"].is_null());
+}
+
+/// The room keeps a returning player's password the same, so the running game
+/// never has to be told.
+#[test]
+fn a_direct_rooms_game_does_not_have_to_be_told_anything() {
+    let mut direct = Direct::hosted("A game", "A map", 8452);
+    direct.log_in(2, "bob");
+    direct.send(2, "JOINBATTLE 1 * sent");
+    let config = direct.host_config();
+    assert_eq!(player(&config, "bob")["password"], "sent");
+    assert!(config["passwordsNeedConsole"].is_null());
 }

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useMemo } from "react";
 import type { UnitsOwner } from "../campaign/units";
 import type { NodeScenario } from "../conquest/model";
@@ -18,7 +19,8 @@ import { PLAYER_NAME, useBattleRun } from "../play/useBattleRun";
 import { battleRestrictions } from "./build";
 import { withGameChoice } from "./gameChoice";
 import type { RogueliteRun, RunNode } from "./model";
-import { resolveBattle } from "./progress";
+import { isResolved, resolveBattle } from "./progress";
+import { getCachedRun } from "./runs";
 import { synthesizeEncounter } from "./synthesize";
 import { limitReadiness } from "./unitLimit";
 
@@ -142,15 +144,29 @@ export function useRunEncounter(
       if (!node) {
         throw new Error("resolveOutcome called before node was ready");
       }
-      return resolveBattle(run, node.id, outcome);
+      // The run as it is now. A battle takes a while, and the player can have
+      // moved on or abandoned the run since it began.
+      const saved = runId ? getCachedRun(runId) : run;
+      const next = saved && resolveBattle(saved, node.id, outcome);
+      if (!next || next === saved) {
+        throw new Error(
+          t`This warpath has moved on, so the battle was not counted.`,
+        );
+      }
+      return next;
     },
-    [run, node],
+    [run, runId, node],
   );
 
   const persist = useCallback(
     (next: RogueliteRun) => Promise.resolve(onResolved(next)),
     [onResolved],
   );
+
+  const storedWith = useCallback((): RogueliteRun | undefined => {
+    const saved = runId ? getCachedRun(runId) : undefined;
+    return saved && node && isResolved(saved, node.id) ? saved : undefined;
+  }, [runId, node]);
 
   // The player's answer about which game the run uses is saved on the run.
   const onGameChoice = useCallback(
@@ -190,6 +206,7 @@ export function useRunEncounter(
     snapshot,
     resolveOutcome,
     persist,
+    storedWith,
     provenance,
     scenario,
     scenarioDifficulty,

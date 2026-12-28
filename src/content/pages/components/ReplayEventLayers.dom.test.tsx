@@ -42,11 +42,13 @@ vi.mock("../../bindings", async (original) => ({
   contentDemoBuildOrders: async () => ORDERS,
   contentReplayAnalysisEvents: async (args: { kinds?: string[] }) => {
     eventsRead(args);
+    const events = EVENTS.filter(
+      (e) => !args.kinds || args.kinds.includes(e.kind as string),
+    );
     return {
       total: EVENTS.length,
-      events: EVENTS.filter(
-        (e) => !args.kinds || args.kinds.includes(e.kind as string),
-      ),
+      events,
+      positions: events.map((e) => EVENTS.indexOf(e)),
     };
   },
 }));

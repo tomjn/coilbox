@@ -174,6 +174,11 @@ describe("comboLabel", () => {
     ]);
   });
 
+  it("names the space bar (#6829)", () => {
+    expect(comboLabel({ key: " ", mod: false }, true)).toBe("Space");
+    expect(comboLabel({ key: " ", mod: true }, true)).toBe("Cmd Space");
+  });
+
   it("leaves a named key as it is", () => {
     const del = SHORTCUTS.find((s) => s.id === "delete");
     if (!del) throw new Error("delete shortcut missing");

@@ -718,7 +718,7 @@ function ModuleBody({
       <Actions>
         {onPlace ? (
           <Button size="sm" onClick={() => onPlace(module)}>
-            <Plus size={14} /> <Trans>Place</Trans>
+            <Plus size={14} /> <Trans context="put in place">Place</Trans>
           </Button>
         ) : null}
         {builtIn ? (

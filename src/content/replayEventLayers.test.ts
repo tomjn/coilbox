@@ -26,6 +26,8 @@ const {
 const { readReplayEvents, resetReplayEventReadsForTests } = await import(
   "./replayEventRead"
 );
+const { KILLED_BY_SCRIPT_WEAPON, START_UNIT_KINDS, startUnitTracks } =
+  await import("./replayStartUnits");
 const { buildMarks, mapFraction } = await import("./replayMapLayers");
 const { countInRange, filterByFrame, windowPoints, windowRange } = await import(
   "./replayTimeWindow"
@@ -364,12 +366,72 @@ describe("reading the events", () => {
   beforeEach(() => {
     resetReplayEventReadsForTests();
     asked.mockReset();
-    asked.mockImplementation(async (args: { kinds?: string[] }) => ({
-      total: 0,
-      events: [death({ frame: 1 }), finished({ frame: 2 })].filter(
-        (e) => !args.kinds || args.kinds.includes(e.kind),
-      ),
-    }));
+    logged([death({ frame: 1 }), finished({ frame: 2 })]);
+  });
+
+  /** Make the command answer from a log of these lines, in this order. */
+  const logged = (log: { kind: string }[]) =>
+    asked.mockImplementation(async (args: { kinds?: string[] }) => {
+      const kept = log
+        .map((event, position) => ({ event, position }))
+        .filter(({ event }) => !args.kinds || args.kinds.includes(event.kind));
+      return {
+        total: kept.length,
+        events: kept.map((k) => k.event),
+        positions: kept.map((k) => k.position),
+      };
+    });
+
+  const unit = (kind: string, over: Record<string, unknown>) => ({
+    kind,
+    frame: 0,
+    unit: 7,
+    team: 0,
+    x: 0,
+    z: 0,
+    ...over,
+  });
+
+  it("returns several kinds in the order the logger wrote them", async () => {
+    const log = [
+      unit("unit_created", { startUnit: true }),
+      unit("start_unit_position", { frame: 60, x: 100 }),
+      unit("start_unit_position", { frame: 120, x: 100, z: 100 }),
+      unit("unit_destroyed", { frame: 150, x: 120, z: 100, attackerTeam: 1 }),
+    ];
+    logged(log);
+    const events = await readReplayEvents("g", 1, START_UNIT_KINDS);
+    expect(events).toEqual(log);
+    const [track] = startUnitTracks(events);
+    expect(track.points).toHaveLength(4);
+  });
+
+  it("keeps that order when some of the kinds were read before", async () => {
+    const log = [
+      unit("unit_created", { startUnit: true }),
+      unit("start_unit_position", { frame: 60, x: 100 }),
+      unit("unit_destroyed", { frame: 150, x: 120, z: 100, attackerTeam: 1 }),
+    ];
+    logged(log);
+    await readReplayEvents("g", 1, ["unit_destroyed"]);
+    expect(await readReplayEvents("g", 1, START_UNIT_KINDS)).toEqual(log);
+  });
+
+  it("follows a starting unit through an upgrade written on one frame", async () => {
+    logged([
+      unit("unit_created", { startUnit: true }),
+      unit("unit_destroyed", { frame: 90, weapon: KILLED_BY_SCRIPT_WEAPON }),
+      unit("start_unit_replaced", { frame: 90, by: 8 }),
+      unit("unit_created", { frame: 90, unit: 8, startUnit: true }),
+      unit("start_unit_position", { frame: 120, unit: 8, x: 200 }),
+      unit("unit_destroyed", { frame: 200, unit: 8, x: 300, attackerTeam: 1 }),
+    ]);
+    const tracks = startUnitTracks(
+      await readReplayEvents("g", 1, START_UNIT_KINDS),
+    );
+    expect(tracks).toHaveLength(1);
+    expect(tracks[0].upgrades).toHaveLength(1);
+    expect(tracks[0].end).toMatchObject({ frame: 200, cause: "destroyed" });
   });
 
   it("asks the command for only the kinds a layer draws", async () => {

@@ -73,6 +73,8 @@ pub struct TokenResponse {
 pub async fn post_token(request: TokenRequest<'_>) -> Result<TokenResponse, AuthError> {
     let client = coilbox_http::builder()
         .timeout(HTTP_TIMEOUT)
+        // Holds for every redirect too.
+        .https_only(request.endpoint.starts_with("https://"))
         .build()
         .map_err(|e| AuthError::Http(e.to_string()))?;
     let mut post = client.post(request.endpoint);

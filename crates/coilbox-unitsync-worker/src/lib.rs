@@ -1635,7 +1635,7 @@ impl UnitDatasetArgs {
 }
 
 /// `--unit-defs`: read every key `game` declares for every unit, disk-cached
-/// under `cache_dir` on the game's sync checksum (issue #1269).
+/// under `cache_dir` on what the game holds (issue #1269).
 ///
 /// Same two fields as [`UnitDatasetArgs`] and deliberately a separate mode
 /// rather than a flag on it. The two answer different questions, cost different
@@ -1686,8 +1686,8 @@ impl UnitDefsArgs {
 }
 
 /// `--feature-defs`: read every feature type the engine would load for `game`,
-/// and for `game` on `map` when one is named, disk-cached under `cache_dir` on the
-/// game's sync checksum and the map's identity (issue #5836).
+/// and for `game` on `map` when one is named, disk-cached under `cache_dir` on
+/// what the game holds and the map's identity (issue #5836).
 ///
 /// A mode of its own rather than part of `--unit-defs`: it answers a short list
 /// where that one answers every key of every unit, and it is the only read that
@@ -1857,7 +1857,7 @@ impl DefsProbeArgs {
 }
 
 /// `--custom-params`: index which of `game`'s own Lua files name each custom
-/// parameter, disk-cached under `cache_dir` on the game's sync checksum (issue
+/// parameter, disk-cached under `cache_dir` on what the game holds (issue
 /// #2661).
 ///
 /// The same two fields `--unit-defs` takes, and a separate mode for the same

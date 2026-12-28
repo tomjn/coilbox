@@ -37,6 +37,7 @@ import {
 } from "../multiplayer/battles/HostBattleForm";
 import { HostCompatChoice } from "../multiplayer/battles/HostCompatChoice";
 import { hostEngineVersion } from "../multiplayer/battles/hostEngineVersion";
+import { MaxPlayersInput } from "../multiplayer/battles/MaxPlayersInput";
 import { leaveAndLabel } from "../multiplayer/battles/oneBattle";
 import { useHostCompat } from "../multiplayer/battles/useHostCompat";
 import {
@@ -48,12 +49,8 @@ import {
   hostingRouteSummary,
   recordHostingRoute,
 } from "./hostingRoute";
-import { ReachablePorts } from "./ReachablePorts";
-import {
-  type DirectReachability,
-  ownPublicAddress,
-  roomPorts,
-} from "./reachability";
+import { OpenPortsToggle } from "./ReachablePorts";
+import { ownPublicAddress, roomPorts } from "./reachability";
 import {
   DEFAULT_ROOM_MAX_PLAYERS,
   DEFAULT_ROOM_PORT,
@@ -64,6 +61,8 @@ import {
 } from "./room";
 import { draftToRoomSeed, roomSeedSummary } from "./roomSeed";
 import { roomBattleArgs } from "./startRoomArgs";
+import { usePortsUntilHosted } from "./usePortsUntilHosted";
+import { useReachablePorts } from "./useReachablePorts";
 
 /** Everything the page needs to start a room and open the host's battle in it. */
 export interface StartRoomArgs {
@@ -99,11 +98,13 @@ function SeedNote({
   enginePath,
   dataDir,
   archive,
+  maxPlayers,
 }: {
   draft: SkirmishDraft;
   enginePath?: string;
   dataDir?: string;
   archive?: string;
+  maxPlayers: number;
 }) {
   // The game's own AI list, so the note can say which bots the game cannot run,
   // as the battle room will find out for itself. Until it has loaded every bot
@@ -111,7 +112,9 @@ function SeedNote({
   const { ais, loaded } = useSkirmishAis(enginePath, dataDir, archive);
   return (
     <p className="text-xs text-muted-foreground">
-      {roomSeedSummary(draftToRoomSeed({ draft, ais: loaded ? ais : null }))}
+      {roomSeedSummary(
+        draftToRoomSeed({ draft, ais: loaded ? ais : null, maxPlayers }),
+      )}
     </p>
   );
 }
@@ -184,10 +187,14 @@ export function HostRoomForm({
   const [approveJoins, setApproveJoins] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // What the router and the internet said, handed up by ReachablePorts below.
-  const [reachability, setReachability] = useState<DirectReachability | null>(
-    null,
-  );
+  const { form, holdingPorts } = usePortsUntilHosted("room");
+  const portProblem = roomPortProblem(port);
+  // Asked for here rather than in the toggle below, which is gone while a map or
+  // a game is being chosen. The ports stay open meanwhile (issue #7090).
+  const [openPorts, setOpenPorts] = useState(false);
+  const ports = portProblem ? null : roomPorts(Number(port), hostPort);
+  const net = useReachablePorts(form, openPorts ? ports : null);
+  const reachability = net.report;
 
   // A room is its own lobby server, so there is no server to have a relay and
   // the ladder from issue #2020 ends at the port mapping. That is not a
@@ -207,7 +214,6 @@ export function HostRoomForm({
 
   const trimmedName = name.trim();
   const nameProblem = playerNameProblem(name);
-  const portProblem = roomPortProblem(port);
   const passwordProblem = roomPasswordProblem(password);
   const canStart =
     content.ready &&
@@ -224,29 +230,32 @@ export function HostRoomForm({
     setStarting(true);
     setError(null);
     try {
-      const version = await hostEngineVersion(content.target);
-      const serverKey = await onStart({
-        host: trimmedName,
-        port: Number(port),
-        advertise,
-        approveJoins,
-        // The panel above already measured this and already tells this host
-        // they are directly reachable. Handing it to the room is what makes
-        // that true of the game as well as the room (issue #2130).
-        publicAddress: ownPublicAddress(reachability),
-        battle: roomBattleArgs({
-          password,
-          maxPlayers,
-          title,
+      const { target } = content;
+      const serverKey = await holdingPorts(async () => {
+        const version = await hostEngineVersion(target);
+        return onStart({
           host: trimmedName,
-          route,
-          version,
-          gameName: compat.battleGame?.name ?? content.gameName,
-          mapName: content.mapName,
-          modhash: compat.battleGame?.modhash ?? content.modhash,
-          maphash: content.maphash,
-        }),
-        draft,
+          port: Number(port),
+          advertise,
+          approveJoins,
+          // The panel above already measured this and already tells this host
+          // they are directly reachable. Handing it to the room is what makes
+          // that true of the game as well as the room (issue #2130).
+          publicAddress: ownPublicAddress(reachability),
+          battle: roomBattleArgs({
+            password,
+            maxPlayers,
+            title,
+            host: trimmedName,
+            route,
+            version,
+            gameName: compat.battleGame?.name ?? content.gameName,
+            mapName: content.mapName,
+            modhash: compat.battleGame?.modhash ?? content.modhash,
+            maphash: content.maphash,
+          }),
+          draft,
+        });
       });
       // Against the room's own connection, whose key only exists once the room
       // is up. A room that fails to start is taken down, so it leaves no battle
@@ -417,17 +426,7 @@ export function HostRoomForm({
           <span className="font-medium">
             <Trans>Max players</Trans>
           </span>
-          <Input
-            type="number"
-            min={2}
-            max={32}
-            value={maxPlayers}
-            onChange={(e) =>
-              setMaxPlayers(
-                Math.max(2, Math.min(32, Number(e.target.value) || 2)),
-              )
-            }
-          />
+          <MaxPlayersInput value={maxPlayers} onChange={setMaxPlayers} />
         </label>
         {/* biome-ignore lint/a11y/noLabelWithoutControl: wraps the control (implicit label association) */}
         <label className="flex flex-1 flex-col gap-1 text-sm">
@@ -484,10 +483,12 @@ export function HostRoomForm({
         </span>
       </label>
 
-      <ReachablePorts
-        ports={portProblem ? null : roomPorts(Number(port), DEFAULT_HOST_PORT)}
+      <OpenPortsToggle
+        ticked={openPorts}
+        onTicked={setOpenPorts}
+        net={net}
+        ports={ports}
         help={t`Asks your router to forward the room's port and the game's port ${hostPort} so people outside this network can join. Both, because opening only the room's gets everybody in and then fails at launch.`}
-        onReport={setReachability}
       />
 
       <p className="text-xs text-muted-foreground">
@@ -566,6 +567,7 @@ export function HostRoomForm({
             content.games.find((g) => g.name === content.gameName)
               ?.primaryArchive.name
           }
+          maxPlayers={maxPlayers}
         />
       )}
 

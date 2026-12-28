@@ -51,6 +51,7 @@ vi.mock("../../bindings", async () => {
 });
 
 const { Convert3doDrawer } = await import("./Convert3doDrawer");
+const { contentOpenPath } = await import("../../bindings");
 
 const RESULT: Convert3doResult = {
   outDir: "/out",
@@ -118,6 +119,18 @@ describe("Convert3doDrawer", () => {
     const button = screen.getByRole("button", { name: /convert models/i });
     expect(button.hasAttribute("disabled")).toBe(true);
     expect(convert).not.toHaveBeenCalled();
+  });
+
+  it("opens the finished folder and keeps the next one that was picked", async () => {
+    await runIt();
+    openDialog.mockResolvedValue("/other");
+    fireEvent.click(screen.getByRole("button", { name: /choose folder/i }));
+    await waitFor(() => screen.getByText("/other"));
+
+    fireEvent.click(screen.getByRole("button", { name: /open folder/i }));
+
+    expect(contentOpenPath).toHaveBeenCalledWith({ path: "/out" });
+    expect(screen.getByText("/other")).toBeTruthy();
   });
 
   it("sends the picked folder and an id it can cancel by", async () => {

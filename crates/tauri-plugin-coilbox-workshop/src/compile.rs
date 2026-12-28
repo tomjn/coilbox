@@ -245,19 +245,19 @@ pub fn compile_with_base_copies(project: &ModProject, base_copies: &[String]) ->
     // unit's health has to run before the one unit they then typed a number
     // into, or their number gets scaled too.
     //
-    // Only a block the decoder proved is a Lua chunk. The other kind never
-    // parsed, and writing it into a file would break the whole file rather
-    // than just itself.
+    // Only a block that is whole Lua by itself. Writing any other into a file
+    // would break the whole file rather than just itself.
     let (carried_lua, unparsed_lua): (Vec<_>, Vec<_>) = project
         .read_only_lua
         .iter()
-        .partition(|block| block.compiles_verbatim());
-    for block in &carried_lua {
+        .zip(project.whole_lua())
+        .partition(|(_, whole)| *whole);
+    for (block, _) in &carried_lua {
         chunks.push(Chunk {
             form: LuaForm::Block,
             title: block.title.clone(),
             reason: "Carried from a decoded import as it stands. Coilbox never runs it, and cannot edit it either, so it is written out the way it arrived.".to_string(),
-            lua: block.lua.clone(),
+            lua: carried_block(&block.lua),
             unit: None,
         });
     }
@@ -531,14 +531,14 @@ pub fn compile_with_base_copies(project: &ModProject, base_copies: &[String]) ->
             if count == 1 { "It is" } else { "They are" },
             unparsed_lua
                 .iter()
-                .map(|block| block.title.as_str())
+                .map(|(block, _)| block.title.as_str())
                 .collect::<Vec<_>>()
                 .join(", "),
         ));
     }
 
     let mut files = Vec::new();
-    if !edits.is_empty() || !copied.is_empty() {
+    if !edits.is_empty() || !copied.is_empty() || !carried_lua.is_empty() {
         files.push(CompiledFile {
             path: "modinfo.lua".to_string(),
             contents: modinfo(project),
@@ -644,6 +644,16 @@ pub fn compile_with_base_copies(project: &ModProject, base_copies: &[String]) ->
         notes,
         tweakdefs,
     }
+}
+
+/// Imported Lua as one block of its own (issue #6784).
+///
+/// The function is there for a `return` in the import, which would otherwise
+/// end the whole file or slot and leave out every change after it. It takes
+/// `...` because the import was a chunk, where `...` is allowed. The last line
+/// of the import may be a comment, so `end` starts a new one.
+fn carried_block(lua: &str) -> String {
+    format!("do\n(function(...)\n{lua}\nend)()\nend")
 }
 
 /// A copy's definition as it will be read: the definition it was made with,
@@ -3416,6 +3426,20 @@ mod tests {
         assert!(post.contents.contains("d.health = 2"));
     }
 
+    /// Issue #6784. A project made from an imported program has no edits of its
+    /// own, and its archive still has to say what it is and what it needs.
+    #[test]
+    fn a_project_with_only_carried_lua_still_gets_its_modinfo() {
+        let mut project = project(json!({}));
+        project.read_only_lua = vec![carried("tweakdefs", "local a = 1", "block")];
+        let out = compile(&project);
+        assert!(out.files.iter().any(|f| f.path == "modinfo.lua"));
+        assert!(out.files.iter().any(|f| f.path == POST_FILE));
+
+        project.read_only_lua = vec![carried("tweakdefs", "{{{", "unrecognised")];
+        assert!(compile(&project).files.is_empty());
+    }
+
     /// Run order is the reason it is compiled first. A program that scales
     /// every unit has to run before the one unit the user then typed a number
     /// into, or their number gets scaled too.
@@ -3449,6 +3473,26 @@ mod tests {
             .any(|n| n.contains("left out of the output") && n.contains("tweakdefs9")));
         for compiled in &out.files {
             assert!(!compiled.contents.contains("not lua at all"));
+        }
+    }
+
+    /// Each import has to be whole Lua by itself, whatever the project file says
+    /// about it. The good one beside it still compiles.
+    #[test]
+    fn an_import_that_is_not_whole_by_itself_is_left_out_and_said_so() {
+        for part in ["local x =", "for _ in pairs({}) do", "x = [["] {
+            let mut project = project(json!({ "disabled": ["armflash"] }));
+            project.read_only_lua = vec![
+                carried("tweakdefs9", part, "block"),
+                carried("tweakdefs", "local whole = 1", "block"),
+            ];
+            let out = compile(&project);
+            let titles: Vec<&str> = out.chunks.iter().map(|c| c.title.as_str()).collect();
+            assert_eq!(titles, ["tweakdefs", "1 unit switched off"], "{part}");
+            assert!(out
+                .notes
+                .iter()
+                .any(|n| n.contains("left out of the output") && n.contains("tweakdefs9")));
         }
     }
 

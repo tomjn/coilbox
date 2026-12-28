@@ -25,6 +25,7 @@ vi.mock("./bindings", () => ({
       projects: [...units].map(([id, json]) => ({ id, json })),
       compounds: [],
       unread,
+      root: "/data/lego",
     };
   },
   legoSave: async ({ id, json }: { id: string; json: string }) => {

@@ -146,23 +146,22 @@ fn read_json_dir(dir: &Path) -> Listing {
 /// the overview shows both and a second round trip buys nothing. `unread` names
 /// the files left out because they could not be read, as `projects/<id>.json`,
 /// or as `projects` when the folder could not be. The other folder is still
-/// answered.
+/// answered. `root` is the folder those names are in, for showing one.
 #[tauri::command]
 async fn lego_list<R: Runtime>(app: AppHandle<R>) -> CliResult {
-    let projects = match kind_dir(&app, "project") {
-        Ok(dir) => read_json_dir(&dir),
+    let root = match lego_dir(&app) {
+        Ok(dir) => dir,
         Err(e) => return CliResult::err(e),
     };
-    let compounds = match kind_dir(&app, "compound") {
-        Ok(dir) => read_json_dir(&dir),
-        Err(e) => return CliResult::err(e),
-    };
+    let projects = read_json_dir(&root.join("projects"));
+    let compounds = read_json_dir(&root.join("compounds"));
     let mut unread = projects.left_out("projects");
     unread.extend(compounds.left_out("compounds"));
     CliResult::ok(json!({
         "projects": projects.items,
         "compounds": compounds.items,
         "unread": unread,
+        "root": root,
     }))
 }
 
@@ -263,7 +262,9 @@ async fn lego_thumb_save<R: Runtime>(app: AppHandle<R>, id: String, png: Vec<u8>
 /// the file manager.
 #[tauri::command]
 async fn lego_open_path(path: String) -> CliResult {
-    let target = PathBuf::from(&path);
+    // Rebuilt from its parts, because Explorer cannot select a file whose path
+    // mixes the two kinds of slash.
+    let target: PathBuf = Path::new(&path).components().collect();
     if !target.exists() {
         return CliResult::err(format!("path does not exist: {path}"));
     }
@@ -279,7 +280,7 @@ async fn lego_open_path(path: String) -> CliResult {
 /// drawer's "Show me" did nothing at all.
 #[cfg(target_os = "macos")]
 fn reveal_command(target: &Path) -> Command {
-    let mut open = Command::new("open");
+    let mut open = coilbox_proc::system_opener();
     if target.is_file() {
         open.arg("-R");
     }
@@ -290,7 +291,7 @@ fn reveal_command(target: &Path) -> Command {
 #[cfg(target_os = "windows")]
 fn reveal_command(target: &Path) -> Command {
     use std::os::windows::process::CommandExt;
-    let mut explorer = Command::new("explorer");
+    let mut explorer = coilbox_proc::system_opener();
     if target.is_file() {
         // Explorer reads `/select,` and the quoted path as one argument, which
         // the standard quoting would split at the comma.
@@ -309,7 +310,7 @@ fn reveal_command(target: &Path) -> Command {
         Some(parent) if target.is_file() => parent,
         _ => target,
     };
-    let mut open = Command::new("xdg-open");
+    let mut open = coilbox_proc::system_opener();
     open.arg(folder);
     open
 }
@@ -1381,18 +1382,9 @@ fn model_extension(path: &std::path::Path) -> String {
 /// none because the guess was wrong costs the unit its picture.
 #[tauri::command]
 async fn lego_read_dae(path: String) -> CliResult {
-    let file = PathBuf::from(&path);
-    let bytes = match std::fs::read(&file) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let meta = match assimp::read_metafile(&file) {
-        Ok(meta) => meta,
+    let (meta, model) = match assimp::read_model(Path::new(&path), false) {
+        Ok(read) => read,
         Err(e) => return CliResult::err(e),
-    };
-    let model = match coilbox_assimp::read_with(&bytes, &model_extension(&file), &meta) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
     };
     let mut names = assimp::named_textures(&meta);
     if let Some(from_material) = model.material_texture {
@@ -1404,52 +1396,33 @@ async fn lego_read_dae(path: String) -> CliResult {
 }
 
 /// `lego_import_dae` imports one of the formats the engine loads through
-/// Assimp, as raw geometry.
+/// Assimp, or an `.fbx` or `.stl` picked off disk, as raw geometry.
 ///
 /// Its own command rather than a branch inside `lego_import_s3o` for the same
 /// reason a `.3do` has one: opening it is a conversion. What it converts is
 /// smaller though, because the reader already produces triangles with a normal
 /// and a coordinate per vertex, and a piece tree carrying only translations.
 ///
-/// The texture comes from the Lua file beside the model where there is one, and
-/// from the model's own material where there is not. That is the engine's own
-/// order of preference, with the metafile winning, and it matters because
-/// Collada names no texture in the model at all.
+/// The texture comes from the Lua file beside the model where it names one. For
+/// an `.fbx`, and for a file of the game maker's `own`, it otherwise comes from
+/// the model's material. A game's own model gets none from there, because the
+/// engine drops the materials.
 #[tauri::command]
-async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String) -> CliResult {
+async fn lego_import_dae<R: Runtime>(
+    app: AppHandle<R>,
+    path: String,
+    id: String,
+    own: Option<bool>,
+) -> CliResult {
     if !valid_id(&id) {
         return CliResult::err(format!("invalid id: {id}"));
     }
     let file = PathBuf::from(&path);
-    let size = match std::fs::metadata(&file) {
-        Ok(meta) => meta.len(),
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    if size > MAX_MODEL_BYTES {
-        return CliResult::err(format!(
-            "{path} is {size} bytes, which is far larger than any unit model"
-        ));
-    }
-    let bytes = match std::fs::read(&file) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let meta = match assimp::read_metafile(&file) {
-        Ok(meta) => meta,
+    let (meta, model) = match assimp::read_model(&file, own.unwrap_or(false)) {
+        Ok(read) => read,
         Err(e) => return CliResult::err(e),
     };
-    let model = match coilbox_assimp::read_with(&bytes, &model_extension(&file), &meta) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let tex1 = if meta.tex1.trim().is_empty() {
-        model.material_texture.clone().unwrap_or_default()
-    } else {
-        meta.tex1.trim().to_string()
-    };
-    let tex2 = meta.tex2.trim().to_string();
-
-    let converted = assimp::to_s3o(&model, &tex1, &tex2);
+    let (converted, textures) = assimp::paint(&file, &meta, &model);
     let imported = match import::import(&converted) {
         Ok(imported) => imported,
         Err(e) => return CliResult::err(e),
@@ -1478,8 +1451,8 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         "height": converted.height,
         "mid": converted.mid,
         "root": imported.root,
-        "texture": import_colour_texture(&store, &file, &tex1, &meta),
-        "texture2": import_texture(&store, &file, &tex2),
+        "texture": import_colour_texture(&store, &file, &converted.texture1, &meta),
+        "texture2": import_texture(&store, &file, &converted.texture2),
         "meshes": imported.meshes,
         "vertices": imported.vertices,
         "triangles": imported.triangles,
@@ -1489,7 +1462,12 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         // reader so this can say it rather than lose it quietly.
         "transformed": model.notes.transformed,
         "droppedFaces": model.notes.dropped_faces,
-        "imagesUsed": model.notes.materials,
+        "imagesUsed": textures,
+        "unmapped": model.notes.unmapped,
+        "animations": model.notes.animations,
+        "embeddedTextures": model.notes.embedded_textures,
+        "inventedRoot": model.notes.invented_root,
+        "unit": model.unit,
     });
     match serde_json::to_value(out) {
         Ok(value) => CliResult::ok(value),
@@ -4284,6 +4262,34 @@ mod glb_picture {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The variables belong to a whole process, so the check runs in one of its
+    /// own, started with an AppImage's environment.
+    #[cfg(unix)]
+    #[test]
+    fn the_file_manager_does_not_get_the_appimages_libraries() {
+        const APPDIR: &str = "/tmp/.mount_CoilbxAb12";
+        if std::env::var_os("APPIMAGE").is_none() {
+            let out = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "tests::the_file_manager_does_not_get_the_appimages_libraries",
+                    "--exact",
+                ])
+                .env("APPIMAGE", "/opt/coilbox.AppImage")
+                .env("APPDIR", APPDIR)
+                .env("LD_LIBRARY_PATH", format!("{APPDIR}/usr/lib"))
+                .env("XDG_DATA_DIRS", format!("{APPDIR}/usr/share:/usr/share"))
+                .output()
+                .unwrap();
+            let said = String::from_utf8_lossy(&out.stdout);
+            assert!(out.status.success() && said.contains("1 passed"), "{said}");
+            return;
+        }
+        let command = reveal_command(Path::new("/home/al/lego"));
+        let given = |key: &str| command.get_envs().find(|(k, _)| *k == key).map(|(_, v)| v);
+        assert_eq!(given("LD_LIBRARY_PATH"), Some(None));
+        assert_eq!(given("XDG_DATA_DIRS"), Some(Some("/usr/share".as_ref())));
+    }
 
     /// A game folder holding an Assimp model and the one texture it names, two
     /// pixels wide with a different alpha in each.

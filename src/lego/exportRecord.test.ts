@@ -244,4 +244,19 @@ describe("a receipt per folder", () => {
     ]);
     expect(renamed.exportedElsewhere.map((r) => r.dir)).toEqual([SF]);
   });
+
+  it("keeps an old name in each folder it was left in (#6751)", () => {
+    let project = recordExport({}, next(), [defFile(BA)]);
+    project = recordExport(project, next({ dir: SF }), [defFile(SF)]);
+    project = recordExport(project, next({ unitName: "skyfort2" }), []);
+    project = recordExport(
+      project,
+      next({ dir: SF, unitName: "skyfort2" }),
+      [],
+    );
+    expect(project.staleExports.map((e) => [e.dir, e.unitName])).toEqual([
+      [BA, "skyfort"],
+      [SF, "skyfort"],
+    ]);
+  });
 });

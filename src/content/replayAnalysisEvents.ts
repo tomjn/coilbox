@@ -7,6 +7,7 @@
  */
 
 import { t } from "@lingui/core/macro";
+import { formatList } from "@/lib/format";
 import type {
   DemoInfo,
   ReplayEventCounts,
@@ -86,7 +87,9 @@ export function playerLabels(
   };
   for (const p of info.players) if (!p.spectator) add(p.team, p.name);
   for (const ai of info.ais) add(ai.team, ai.name);
-  return new Map([...names].map(([team, list]) => [team, list.join(" and ")]));
+  return new Map(
+    [...names].map(([team, list]) => [team, formatList(list, "conjunction")]),
+  );
 }
 
 function numberField(event: LogEvent, name: string): number | undefined {

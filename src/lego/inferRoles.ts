@@ -23,7 +23,7 @@
  */
 
 import { legoProbeScript, legoRunScript } from "./bindings";
-import { findLegs, type LegProposal, legRoles } from "./legChains";
+import { findLegs, type LegProposal, legRoles, turnedBy } from "./legChains";
 import type { LegoProject } from "./model";
 import { pieceRest } from "./pieceRest";
 import { CREATED, PREVIEW_FRAMES, type ScriptEvent } from "./scriptPlayback";
@@ -274,7 +274,7 @@ function turnedPieces(timeline: {
     for (const axis of [0, 1, 2] as const) {
       // Six numbers per piece: three offsets then three rotations.
       const at = index * 6 + 3 + axis;
-      if (Math.abs((last[at] ?? 0) - (first[at] ?? 0)) >= MOVED_ROTATION) {
+      if (turnedBy(first[at] ?? 0, last[at] ?? 0) >= MOVED_ROTATION) {
         out.push({ pieceName, axis });
       }
     }

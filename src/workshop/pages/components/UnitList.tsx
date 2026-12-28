@@ -68,6 +68,10 @@ import type { UnitDerivedStats } from "../../derivedStats";
 import { type DisabledUnits, isUnitDisabled } from "../../disabled";
 import { resolvedDef, type UnitOverrides } from "../../overrides";
 import {
+  type RelativeEdits,
+  unitRulesWithoutNumber,
+} from "../../relativeEdits";
+import {
   evaluateUnitQuery,
   parseUnitQuery,
   queryNeedsDerivedFields,
@@ -98,24 +102,46 @@ const ROW_HEIGHT = 48;
  */
 const OVERSCAN = 8;
 
+/** The project's edits that a unit's row counts in one number. */
+interface CountedEdits {
+  overrides: UnitOverrides;
+  text: UnitTextEdits;
+  equipped: EquippedWeapons;
+  armorMoves: Record<string, string> | undefined;
+  relative: RelativeEdits | undefined;
+}
+
 /**
- * Whether a unit carries any edit its row marks with a chip: a changed field
- * or text, a changed build menu, a switched-off state, or being one of the
- * project's own added or copied units. The "Changed" filter (issue #3109)
- * reads exactly these signals, computed once here so the filter and the
- * chips it is filtering by can never disagree with each other.
+ * How many changes a unit's row counts: changed fields and text, library
+ * weapons fitted to its slots, a move to another armour class, and changes
+ * that follow the game and come out at the game's own number (issue #7129).
+ */
+function countedEdits(key: string, edits: CountedEdits): number {
+  return (
+    Object.keys(edits.overrides[key] ?? {}).length +
+    unitTextCount(edits.text, key) +
+    Object.keys(edits.equipped[key] ?? {}).length +
+    (edits.armorMoves?.[key] ? 1 : 0) +
+    unitRulesWithoutNumber(edits, key)
+  );
+}
+
+/**
+ * Whether a unit carries any edit its row marks with a chip: one that
+ * {@link countedEdits} counts, a changed build menu, a switched-off state, or
+ * being one of the project's own added or copied units. The "Changed" filter (issue #3109) reads exactly these signals,
+ * computed once here so the filter and the chips it is filtering by can never
+ * disagree with each other.
  */
 function unitHasEdits(
   key: string,
-  overrides: UnitOverrides,
-  text: UnitTextEdits,
+  counted: CountedEdits,
   clones: UnitClones,
   menus: BuildMenus,
   disabled: DisabledUnits,
 ): boolean {
   return (
-    Object.keys(overrides[key] ?? {}).length > 0 ||
-    unitTextCount(text, key) > 0 ||
+    countedEdits(key, counted) > 0 ||
     unitIsAdded(clones, key) ||
     (menus[key]?.length ?? 0) > 0 ||
     isUnitDisabled(disabled, key)
@@ -138,6 +164,8 @@ export function UnitList({
   weaponDefs,
   library,
   equipped,
+  armorMoves,
+  relative,
   restrictTo,
   markerOf,
   onSelect,
@@ -174,6 +202,11 @@ export function UnitList({
   library: WeaponLibrary;
   /** The project's equipped weapons, keyed by unit then slot. */
   equipped: EquippedWeapons;
+  /** The class each unit the project moved is now in, keyed by unit (issue
+   *  #2645). */
+  armorMoves: Record<string, string> | undefined;
+  /** The project's changes that follow the game (issue #3174). */
+  relative: RelativeEdits | undefined;
   /** Scope the list to a collection's units (issue #2654), on top of the
    *  search box below rather than instead of it. `undefined` for every unit,
    *  which is the whole game the same way it always was. */
@@ -203,16 +236,23 @@ export function UnitList({
   // Every faction the scoped units answer for, so the picker never offers one
   // that would empty the list. Alphabetical, the same order the reference
   // table's own faction filter uses (issue #3110), and empty for a one-sided
-  // game the same way `factionOf` already answers nothing for one.
+  // game the same way `factionOf` already answers nothing for one. The picked
+  // one stays among them when the units change under it, so there is always a
+  // way to clear the filter that is hiding them (issue #6851).
   const factions = useMemo(() => {
     const seen = new Set<string>();
     for (const [key] of scoped) {
       const faction = factionOf(key);
       if (faction) seen.add(faction);
     }
+    if (factionFilter !== ALL_FACTIONS) seen.add(factionFilter);
     return [...seen].sort((a, b) => a.localeCompare(b));
-  }, [scoped, factionOf]);
+  }, [scoped, factionOf, factionFilter]);
 
+  const counted = useMemo(
+    () => ({ overrides, text, equipped, armorMoves, relative }),
+    [overrides, text, equipped, armorMoves, relative],
+  );
   const all = useMemo(
     () =>
       scoped
@@ -222,8 +262,7 @@ export function UnitList({
         )
         .filter(
           ([key]) =>
-            !changedOnly ||
-            unitHasEdits(key, overrides, text, clones, menus, disabled),
+            !changedOnly || unitHasEdits(key, counted, clones, menus, disabled),
         )
         .map(([key, def]) => ({ key, label: nameOf(key, def), def }))
         .sort((a, b) => a.label.localeCompare(b.label)),
@@ -233,8 +272,7 @@ export function UnitList({
       factionFilter,
       factionOf,
       changedOnly,
-      overrides,
-      text,
+      counted,
       clones,
       menus,
       disabled,
@@ -497,9 +535,7 @@ export function UnitList({
             >
               {rows.slice(start, end).map((u, i) => {
                 const row = start + i;
-                const edits =
-                  Object.keys(overrides[u.key] ?? {}).length +
-                  unitTextCount(text, u.key);
+                const fields = countedEdits(u.key, counted);
                 const clone = clones[u.key];
                 const menuEdits = menus[u.key]?.length ?? 0;
                 const off = isUnitDisabled(disabled, u.key);
@@ -619,15 +655,15 @@ export function UnitList({
                             <Trans>menu</Trans>
                           </span>
                         )}
-                        {edits > 0 && (
+                        {fields > 0 && (
                           <span
                             className="rounded-full bg-primary/15 px-1.5 text-[10px] font-medium text-primary"
-                            title={plural(edits, {
-                              one: "# field changed",
-                              other: "# fields changed",
+                            title={plural(fields, {
+                              one: "# change",
+                              other: "# changes",
                             })}
                           >
-                            {edits}
+                            {fields}
                           </span>
                         )}
                         {marker && (

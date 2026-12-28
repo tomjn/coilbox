@@ -70,6 +70,7 @@ vi.mock("../bindings", () => ({
     m.saved.push(text);
   },
   mcReadMetalLayout: async () => ({ spots: [] }),
+  mcReadOverlays: async () => ({ files: [] }),
   mcPackageList: async () => ({ files: [], missing: [] }),
   mcListTileSets: async () => ({ sets: [] }),
   mcProjectTiles: async () => ({ sets: [m.set] }),
@@ -255,6 +256,15 @@ const DOC = {
     { name: "rock", x: 924, z: 560, rot: 0 },
   ],
   startBoxes: [box(128, "West"), box(768, "East")],
+  overlays: [
+    {
+      ...{ key: "oil", color: "#38bdf8", kinds: [] },
+      points: [
+        { x: 400, z: 896, rot: 0 },
+        { x: 624, z: 896, rot: 0 },
+      ],
+    },
+  ],
 };
 
 interface Tool {
@@ -279,6 +289,10 @@ const TOOLS: Tool[] = [
   {
     ...{ name: "Metal", at: { x: 160, z: 160 }, step: 16 },
     places: (doc) => xs(doc.metalSpots),
+  },
+  {
+    ...{ name: "Points", at: { x: 400, z: 896 }, step: 16 },
+    places: (doc) => xs(doc.overlays?.[0].points),
   },
   {
     ...{ name: "Features", at: { x: 100, z: 560 }, step: 8 },

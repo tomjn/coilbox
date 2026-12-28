@@ -65,12 +65,11 @@ const svg = computed(() => {
 });
 
 /**
- * Anything this small in a drawing is a star. The conquest drawing scatters 46
- * circles of radius 0.6 to 1.9 as its starfield, and its galaxy core, at
- * radius 7, is the thing this number exists to leave out. Picking them by size
- * rather than by their position in the markup means nothing here has to know
- * how `bundledArt.ts` groups its shapes, so a change to the drawing cannot
- * quietly start animating the wrong thing.
+ * Anything this small in a drawing is a star. The operations drawing scatters 40
+ * circles of radius 0.6 to 1.9 as its starfield. Picking them by size rather
+ * than by their position in the markup means nothing here has to know how
+ * `bundledArt.ts` groups its shapes, so a change to the drawing cannot quietly
+ * start animating the wrong thing.
  */
 const STAR_RADIUS = 2;
 
@@ -80,7 +79,7 @@ const host = ref<HTMLElement>();
  * Sets each star going on its own clock.
  *
  * A CSS-only stagger would have to come from `nth-child` buckets, which repeat
- * often enough across 46 circles to be visible as a pattern. Two coprime
+ * often enough across 40 circles to be visible as a pattern. Two coprime
  * strides over the index give every star a different pairing of delay and
  * period instead, so the field never falls into step, and it stays the same on
  * every load rather than shuffling between renders.

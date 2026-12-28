@@ -43,7 +43,7 @@ describe("nodeBodyLabel", () => {
       "pulsar",
     );
     expect(nodeBodyLabel(idOfExotic("gasgiant"), false, undefined)).toBe(
-      "ringed gas giant",
+      "gas giant",
     );
   });
 

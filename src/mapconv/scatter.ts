@@ -17,7 +17,7 @@
  * scene. Positions are in elmos from the map's north west corner.
  */
 
-import { mulberry32, type Rng } from "@/conquest/rng";
+import { mulberry32, pick, shuffled } from "@/conquest/rng";
 import { randomRot } from "./featureEdits";
 import type { MapFeature, MapPoint } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
@@ -65,7 +65,6 @@ export function needsHeights(settings: ScatterSettings): boolean {
 
 /** One drag of the brush. */
 export interface Stroke {
-  seed: number;
   /** Whether the drag removes features in place of adding them. */
   erase: boolean;
   /** The features added so far, in the order they were placed. */
@@ -179,15 +178,6 @@ function placeIndex(spacing: number) {
   };
 }
 
-/** Put a list in a random order. */
-function shuffle<T>(list: T[], random: Rng): T[] {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
-
 function filler(
   features: MapFeature[],
   added: MapFeature[],
@@ -215,9 +205,7 @@ function filler(
         return false;
       places.push(copy);
     }
-    const name =
-      settings.types[Math.floor(random() * settings.types.length)] ??
-      settings.types[0];
+    const name = pick(random, settings.types);
     const rot = randomRot(random);
     const turned = mirror.on
       ? mirroredFeature({ ...at, rot }, mirror.symmetry, w, h)
@@ -253,7 +241,7 @@ function filler(
         if (!done.has(row * 100_000 + col)) cells.push([col, row]);
       }
     }
-    for (const [col, row] of shuffle(cells, random)) {
+    for (const [col, row] of shuffled(random, cells)) {
       const x = col * size;
       const z = row * size;
       // The brush's sweep is convex, so a cell with its corners inside is
@@ -328,7 +316,6 @@ export function scatterStroke(
     : filler(features, added, options);
   let last: MapPoint | null = null;
   return {
-    seed: options.seed,
     erase: options.erase,
     added,
     removed,

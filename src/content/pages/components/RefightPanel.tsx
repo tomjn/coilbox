@@ -147,7 +147,7 @@ function RefightForm({
         <h3 className="text-sm font-medium">
           <Trans>Refight</Trans>
         </h3>
-        <ScanFailed noun={t`games or maps`} reason={scanFailure} />
+        <ScanFailed what="both" reason={scanFailure} />
       </div>
     );
   }

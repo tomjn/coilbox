@@ -342,7 +342,7 @@ export default function MapsPage() {
       {error && !scanFailure && !unchecked && <ErrorBanner message={error} />}
       {result?.errors?.length ? <Diagnostics errors={result.errors} /> : null}
       {scanFailure && records.length > 0 && scanned.length === 0 && (
-        <ScanFailed noun={t`maps`} reason={scanFailure} />
+        <ScanFailed what="maps" reason={scanFailure} />
       )}
 
       {targets.length === 0 ? null : busy && !unchecked ? (
@@ -350,7 +350,7 @@ export default function MapsPage() {
       ) : cancelled && records.length === 0 ? (
         <EmptyState label={t`Scan cancelled. Press Rescan to load maps.`} />
       ) : records.length === 0 && scanFailure ? (
-        <ScanFailed noun={t`maps`} reason={scanFailure} />
+        <ScanFailed what="maps" reason={scanFailure} />
       ) : records.length === 0 ? (
         !library.cataloguesRead ? (
           <SkeletonList grid />

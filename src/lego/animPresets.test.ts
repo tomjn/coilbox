@@ -623,6 +623,17 @@ describe("restAngleWarnings", () => {
     expect(warnings[0]).toContain("0°");
   });
 
+  it("covers landing gear and rudders (#6825)", () => {
+    const gear = { role: "gear", rotation: [rad(37), 0, 0] as const };
+    const rudder = { role: "rudder", rotation: [0, rad(37), 0] as const };
+    expect(
+      restAngleWarnings({ ...gear, rotation: [...gear.rotation] }),
+    ).toEqual([expect.stringContaining("37.0")]);
+    expect(
+      restAngleWarnings({ ...rudder, rotation: [...rudder.rotation] }),
+    ).toEqual([expect.stringContaining("37.0")]);
+  });
+
   it("checks the axis the role actually turns about, not just x", () => {
     // A turret turns about y, so a dirty x rotation is not its business.
     expect(

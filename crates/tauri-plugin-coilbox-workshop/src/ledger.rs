@@ -193,8 +193,8 @@ fn categorize(project: &ModProject) -> Vec<(PositionKey, LuaForm)> {
     let edits = &project.edits;
     let mut positions = Vec::new();
 
-    for (index, block) in project.read_only_lua.iter().enumerate() {
-        if block.compiles_verbatim() {
+    for (index, whole) in project.whole_lua().into_iter().enumerate() {
+        if whole {
             positions.push((PositionKey::Carried(index), LuaForm::Block));
         }
     }
@@ -985,5 +985,23 @@ mod tests {
         let (slot, miss) = slot_fields(None, false);
         assert!(slot.is_none());
         assert_eq!(miss, Some(TweakSlotMiss::Unresolved));
+    }
+
+    /// The ledger counts the same imports the compiler writes, or every change
+    /// after one that was left out would be shown in the wrong slot.
+    #[test]
+    fn an_import_that_is_not_whole_by_itself_has_no_place_in_the_ledger() {
+        let project: ModProject = serde_json::from_value(serde_json::json!({
+            "gameName": "g",
+            "readOnlyLua": [
+                { "title": "a", "lua": "local x =", "note": "", "form": "block" },
+                { "title": "b", "lua": "local x = 1", "note": "", "form": "block" },
+            ],
+        }))
+        .expect("parse");
+        assert_eq!(
+            categorize(&project).len(),
+            crate::compile::compile(&project).chunks.len()
+        );
     }
 }

@@ -185,6 +185,15 @@ const MESSAGES: Record<string, (params: Params) => MessageDescriptor> = {
   "content.hub_track.not_playable": () =>
     msg`The hub's track is not a playable track of this match, so it was not kept.`,
 
+  "content.match_stats.no_analysis": () =>
+    msg`This replay has no stored analysis.`,
+  "content.match_stats.diverged": () =>
+    msg`The analysis did not reproduce the match.`,
+  "content.match_stats.no_track": () => msg`This replay has no current track.`,
+  "content.match_stats.no_unit_list": () =>
+    msg`The engine's list of unit definitions for this analysis is not kept.`,
+  "content.match_stats.no_events": () => msg`This replay has no stored events.`,
+
   "hub.endpoint.not_a_hub": () =>
     msg`That address answered, but it is not a coilbox hub.`,
   "hub.endpoint.stopped_answering": () =>

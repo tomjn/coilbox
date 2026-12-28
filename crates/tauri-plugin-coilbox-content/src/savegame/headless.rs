@@ -17,7 +17,7 @@
 //! `metal_factions-v2.58.sdz`, and `COILBOX_SAVE_MAP` the map's, by default
 //! `Tumult.sd7`.
 
-use crate::demo::fixture_match::{self, root, FixtureGame, Played, Setup};
+use crate::demo::fixture_match::{self, FixtureGame, Played, Setup};
 use std::path::{Path, PathBuf};
 
 fn var(name: &str) -> Option<String> {
@@ -27,48 +27,6 @@ fn var(name: &str) -> Option<String> {
 /// The fixture files.
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/save-games")
-}
-
-/// Points the harness at the newest `spring-headless` installed, for the
-/// platform `scripts/mission-engine.sh` names, unless one is named already.
-fn use_newest_engine() {
-    if var("COILBOX_SPRING_HEADLESS").is_some() {
-        return;
-    }
-    let data_dir = var("COILBOX_SPRING_DATA").map_or_else(
-        || PathBuf::from(var("HOME").expect("HOME")).join(".spring"),
-        PathBuf::from,
-    );
-    let pins = std::fs::read_to_string(root().join("scripts/mission-engine.sh"))
-        .expect("scripts/mission-engine.sh");
-    let platform = pins
-        .lines()
-        .find_map(|l| l.strip_prefix("ENGINE_PLATFORM=\""))
-        .and_then(|rest| rest.strip_suffix('"'))
-        .expect("no ENGINE_PLATFORM in scripts/mission-engine.sh");
-    let folder = data_dir.join("engine").join(platform);
-    let mut found: Vec<(Vec<u32>, PathBuf)> = std::fs::read_dir(&folder)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|entry| {
-            let version = entry
-                .file_name()
-                .to_string_lossy()
-                .split('.')
-                .map(|part| part.parse().ok())
-                .collect::<Option<Vec<u32>>>()?;
-            let engine = entry.path().join("spring-headless");
-            engine.is_file().then_some((version, engine))
-        })
-        .collect();
-    found.sort();
-    let (_, engine) = found
-        .pop()
-        .unwrap_or_else(|| panic!("no engine with spring-headless in {}", folder.display()));
-    // Each test runs in a process of its own under nextest, so nothing else
-    // reads the environment while this is written.
-    std::env::set_var("COILBOX_SPRING_HEADLESS", engine);
 }
 
 /// The game frame a log line was written on, from the engine's
@@ -217,6 +175,7 @@ fn plays_on(setup: &Setup, archive: &str, map: &str, sides: (&str, &str), slsf_d
                 "coilbox_save_fixture.lua".into(),
             )],
             files: &[],
+            map: None,
             script: Some(&fixtures.join("start-script.tdf")),
             script_words: &[("@SIDE0@", sides.0), ("@SIDE1@", sides.1)],
             known: None,
@@ -336,8 +295,7 @@ fn plays_on(setup: &Setup, archive: &str, map: &str, sides: (&str, &str), slsf_d
 #[test]
 #[ignore = "needs spring-headless, Splinter Faction, Metal Factions, the map Tumult, luajit and a built unitsync worker"]
 fn a_headless_match_saves_and_resumes() {
-    use_newest_engine();
-    let setup = Setup::find();
+    let setup = Setup::find_newest();
     let sf = var("COILBOX_SAVE_SF").unwrap_or_else(|| setup.newest_splinter_faction());
     let mf = var("COILBOX_SAVE_MF").unwrap_or_else(|| "metal_factions-v2.58.sdz".into());
     let map = var("COILBOX_SAVE_MAP").unwrap_or_else(|| "Tumult.sd7".into());

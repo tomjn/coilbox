@@ -26,6 +26,7 @@ import {
   heightsOf,
   moveClassSpecs,
   type Playability,
+  sentHeights,
   type Way,
   type WayEnd,
 } from "../../playability";
@@ -141,16 +142,8 @@ export function PlayabilityPanel({
     if (!heights || !specs || metalWaiting) return;
     const abort = new AbortController();
     setMeasuring(true);
-    // A fresh object, because a caller's grid keeps `words` out of key
-    // enumeration and a worker message copies enumerable keys only.
     const job = {
-      heights: {
-        words: heights.words,
-        width: heights.width,
-        height: heights.height,
-        minHeight: heights.minHeight,
-        maxHeight: heights.maxHeight,
-      },
+      heights: sentHeights(heights),
       ...specs,
       starts: startList,
       ...(metalGrid ? { metal: { grid: metalGrid, extractorRadius } } : {}),

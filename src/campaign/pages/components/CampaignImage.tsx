@@ -4,7 +4,9 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { ImageIcon, Milestone, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { lowerMidSentence } from "@/i18n/midSentence";
 import { describeError } from "@/i18n/uiError";
+import { useReduceMotion } from "../../../general/display";
 import { IMAGE_EXTS, mediaKind, VIDEO_EXTS } from "../../../lib/assetUrl";
 import { playableMediaUrl } from "../../../lib/mediaStream";
 import {
@@ -30,7 +32,8 @@ import {
  * A video ref renders as a looping muted `<video>`. Pass `controls` to swap in the
  * full {@link CampaignVideo} inline player (pause/play + mute/unmute overlay,
  * honouring `playback`) — used at runtime for the side graphic and campaign
- * background. Left off, it stays a silent decorative loop (icon / editor previews).
+ * background. Left off, it stays a silent decorative loop (icon / editor previews),
+ * which with reduced motion waits and shows the browser's own controls.
  */
 export function CampaignImage({
   campaignId,
@@ -58,6 +61,7 @@ export function CampaignImage({
   videoVariant?: "inline" | "background";
 }) {
   const src = useCampaignImage(campaignId, image);
+  const reduceMotion = useReduceMotion();
   if (!src) return <>{fallback}</>;
   // A side graphic / background can be a video, not just a still image.
   if (mediaKind(src) === "video") {
@@ -78,7 +82,9 @@ export function CampaignImage({
         src={playableMediaUrl(src)}
         aria-label={alt || undefined}
         className={className}
-        autoPlay
+        autoPlay={!reduceMotion}
+        // Nothing else here could start it.
+        controls={reduceMotion}
         loop
         muted
         playsInline
@@ -169,7 +175,7 @@ export function CampaignImageField({
   const { t } = useLingui();
   const [error, setError] = useState<string | null>(null);
 
-  const labelLower = label.toLowerCase();
+  const labelLower = lowerMidSentence(label);
 
   const pick = async () => {
     setError(null);

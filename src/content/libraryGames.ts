@@ -4,6 +4,7 @@ import { stripVersion } from "../career/games";
 import { dlRepos, dlVersions } from "../downloads/bindings";
 import type { EnqueueInput } from "../downloads/DownloadQueueProvider";
 import { downloadKey, hostOf } from "../downloads/downloadHistory";
+import type { MirroredArchive } from "../downloads/downloadHubGame";
 import {
   type GamePrefsStore,
   pinnedSource,
@@ -285,9 +286,19 @@ export function pinnedHubDownloads(
   return [...first, ...downloads.filter((d) => !first.includes(d))];
 }
 
+/** A mirror's archive as the last source of a hub game's download. */
+function mirroredArchive(s: LibrarySource): MirroredArchive | undefined {
+  const urls = s.mirrors?.length ? s.mirrors : s.url ? [s.url] : [];
+  if (urls.length === 0) return undefined;
+  return { source: s.kind, urls, filename: s.filename };
+}
+
 /**
  * The queue request that installs a game: the hub's sources in the hub's
- * order with the player's pinned source first. When the hub names none, it is
+ * order with the player's pinned source first, then the best mirror archive. A
+ * player who pinned a source gets no mirror archive after it, and one who pinned
+ * springfiles gets its archive alone. The mirror is left out for a game on disk,
+ * where its best archive may be older than the player's. When the hub names none, it is
  * the game's stable rapid build or the best mirror archive, whichever is newer,
  * and the mirror archive when both are the same version. Throws with the reason
  * when nothing can be fetched.
@@ -298,15 +309,20 @@ export async function installRequest(
   prefs: GamePrefsStore = readGamePrefs(),
 ): Promise<EnqueueInput> {
   const pin = pinnedSource(prefs, ...gameKeys(g));
+  const source = bestSource(g);
   if (g.hub && g.hub.downloads.length > 0) {
+    if (pin?.source === "springfiles" && source?.kind === "springfiles") {
+      const pinned = sourceRequest(source, g.title, writePath);
+      if (pinned) return pinned;
+    }
     return hubGameDownloadRequest(
       pinnedHubDownloads(g.hub.downloads, pin),
       `${writePath}/games`,
       g.title,
       g.hub.shortname,
+      source && !pin && !isOnDisk(g) ? mirroredArchive(source) : undefined,
     );
   }
-  const source = bestSource(g);
   const tag =
     !pin || pin.source === "rapid" ? await newerStableTag(g, source) : null;
   if (tag) {

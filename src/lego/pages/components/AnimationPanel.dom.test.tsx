@@ -1472,6 +1472,32 @@ describe("settings for one copy of a module (#4315)", () => {
     );
     expect(period().getAttribute("aria-valuenow")).toBe("9");
   });
+
+  it("previews only the picked copy, the first time too (#6827)", async () => {
+    const door = (id: string, instance: string, name: string) => ({
+      ...arm(id, instance, name),
+      role: "door" as const,
+      module: { id: "door", instance },
+    });
+    const value = project({
+      pieces: [door("d1", "i1", "door"), door("d2", "i2", "door2")],
+      animations: [{ presetId: "open.close", params: {} }],
+    });
+    runLua.mockResolvedValue(timeline());
+    runLua.mockClear();
+    show(value);
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Doors: copy" }), {
+      key: "ArrowDown",
+    });
+    fireEvent.click(await screen.findByRole("option", { name: "Copy 2" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Preview Doors on its own" }),
+    );
+    await waitFor(() => expect(runLua).toHaveBeenCalled());
+    expect(runLua.mock.calls[0][0].script).toBe(
+      unitScript(soloProject(value, "open.close", "i2")),
+    );
+  });
 });
 
 describe("converting a preset to an action (#4512)", () => {

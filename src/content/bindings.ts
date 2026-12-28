@@ -6,7 +6,13 @@ import { readStoredSettingIfInstalled } from "../lib/storedSetting";
 import type { LaunchEvent, LaunchOutcome } from "../play/bindings";
 import type { ContentPrefs } from "./config";
 import type { Award, AwardId } from "./matchStatsAwards";
-import { gameArchivePath, gameRefs, mapHint, mapRefs } from "./scanHints";
+import {
+  gameArchivePath,
+  gameHint,
+  gameRefs,
+  mapHint,
+  mapRefs,
+} from "./scanHints";
 import type { UnitCategory } from "./unitCategory";
 
 /**
@@ -1806,12 +1812,13 @@ export const contentReplayAnalysis = defineCommand<
 /**
  * A match's stored events, in the order the logger wrote them. `kinds` keeps
  * only lines of those kinds. `offset` and `limit` take a window of what was
- * kept, and `total` is how many lines matched in all. A match can hold tens
- * of thousands of lines, so ask for the kinds a view draws.
+ * kept, and `total` is how many lines matched in all. `positions` says where
+ * each of `events` is in the whole log. A match can hold tens of thousands of
+ * lines, so ask for the kinds a view draws.
  */
 export const contentReplayAnalysisEvents = defineCommand<
   { gameId: string; kinds?: string[]; offset?: number; limit?: number },
-  { events: ReplayLogLine[]; total: number }
+  { events: ReplayLogLine[]; positions: number[]; total: number }
 >("coilbox-content", "content_replay_analysis_events");
 
 /**
@@ -3295,7 +3302,13 @@ export const contentBlueprintDelete = defineCommand<
 
 /** The in game widgets coilbox ships, by the name the commands take
  *  (issues #1419 and #5180). */
-export type CoilboxWidget = "blueprints" | "skeleton" | "xray" | "save";
+export const COILBOX_WIDGETS = [
+  "blueprints",
+  "skeleton",
+  "xray",
+  "save",
+] as const;
+export type CoilboxWidget = (typeof COILBOX_WIDGETS)[number];
 
 /** What of one of coilbox's in game widgets is installed under a content root,
  *  against what this coilbox ships (issue #1419). */
@@ -3449,6 +3462,8 @@ export interface GameItem {
   primaryArchive: Archive;
   /** Archives the game depends on (its primary archive excluded). */
   dependencyArchives: Archive[];
+  /** The full paths of the loose folders among them. Absent when there are none. */
+  dependencyFolders?: string[];
   /**
    * Dependencies no installed archive satisfies, as the engine names them
    * (lower-cased). Empty when everything resolves. Absent in a scan from a
@@ -3481,12 +3496,15 @@ export interface UnitEntry {
  * full path, and it is what lets the plugin answer from the cache without starting
  * a worker (issue #3714). Callers leave it out. It is filled in from the content
  * scan, and a game the scan has not placed is read by a worker as it always was.
+ * `dependencyFolders` are the loose folders the game depends on, from the same
+ * scan, because an edit in one of them changes the answer (issue #7218).
  */
 type GameReadArgs = {
   enginePath: string;
   dataDir: string;
   gameArchive: string;
   archivePath?: string;
+  dependencyFolders?: string[];
 };
 
 /** What a read of a map takes. `archivePath` and `fileName` are what the map's
@@ -3520,12 +3538,8 @@ type SkirmishAisArgs = {
 
 function withGameArchivePath<T extends GameReadArgs>(args: T): T {
   if (args.archivePath !== undefined) return args;
-  const archivePath = gameArchivePath(
-    args.dataDir,
-    args.enginePath,
-    args.gameArchive,
-  );
-  return archivePath === undefined ? args : { ...args, archivePath };
+  const hint = gameHint(args.dataDir, args.enginePath, args.gameArchive);
+  return hint === undefined ? args : { ...args, ...hint };
 }
 
 function withMapHint<T extends MapReadArgs>(args: T): T {
@@ -4203,13 +4217,13 @@ export interface UnitModelGroup {
    *  palette entry could not be resolved to a real colour either. */
   texture?: string;
   /** x, y, z per vertex. */
-  positions: number[];
+  positions: number[] | Float32Array;
   /** x, y, z per vertex. */
-  normals: number[];
+  normals: number[] | Float32Array;
   /** u, v per vertex. */
-  uvs: number[];
+  uvs: number[] | Float32Array;
   /** Three indices per triangle, into this batch's own vertices. */
-  indices: number[];
+  indices: number[] | Uint32Array;
 }
 
 /** One piece of the model tree. A piece with no groups is hierarchy only. */
@@ -4604,6 +4618,8 @@ export const unitsyncRememberRender = defineCommand<
     modelDigest: string;
     sourceArchive: string;
     rendererVersion: number;
+    footprintX: number;
+    footprintZ: number;
     width: number;
     height: number;
   },
@@ -4627,6 +4643,10 @@ export interface LocalRender {
   modelDigest: string;
   sourceArchive: string;
   rendererVersion: number;
+  /** The footprint it was framed on, in build squares. Absent on a render written
+   *  down before this was kept (issue #6769). */
+  footprintX?: number;
+  footprintZ?: number;
   width: number;
   height: number;
 }
@@ -5434,6 +5454,9 @@ export interface ArchiveFileResult {
   size: number;
   /** True when the member was a previewable type but exceeded the size cap. */
   truncated: boolean;
+  /** Why the member could not be read. Absent when it was. `errors` holds it
+   *  too, beside anything else the engine reported. */
+  failure?: string;
   errors: string[];
 }
 

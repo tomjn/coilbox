@@ -2185,6 +2185,7 @@ test("city map", async () => {
     else throw new Error(`no model for prop ${name}`);
   }
   tool?.close();
+  mkdirSync(`${BAKE_CACHE}../shard-logs/`, { recursive: true });
   writeFileSync(
     `${BAKE_CACHE}../shard-logs/phases-${SHARD ? SHARD[0] : "main"}.txt`,
     `${phases.line()}\n`,

@@ -114,7 +114,11 @@ fn a_cut_feature_is_in_the_map_that_its_tile_is_placed_on() {
     assert_eq!(names[1], "rock");
     assert_eq!(names[0], names[2]);
     // It is seen before the map is compiled, and not as the author's own.
-    let seen = custom_features::read(&project, &temp_dir("tile-features-cache"));
+    let seen = custom_features::read(
+        &project,
+        &temp_dir("tile-features-cache"),
+        &temp_dir("thumbs"),
+    );
     assert!(seen.errors.is_empty(), "{:?}", seen.errors);
     assert_eq!(seen.features.len(), 1);
     assert_eq!(seen.features[0].name, names[0]);
@@ -133,7 +137,11 @@ fn a_cut_feature_is_in_the_map_that_its_tile_is_placed_on() {
     let packed: Vec<_> = packed.into_iter().map(|one| one.archive_path).collect();
     assert_eq!(packed.len(), 4, "{packed:?}");
     // The form does not offer to change it.
-    let seen = custom_features::read(&project, &temp_dir("tile-features-cache"));
+    let seen = custom_features::read(
+        &project,
+        &temp_dir("tile-features-cache"),
+        &temp_dir("thumbs"),
+    );
     assert!(!seen.features[0].owned);
 
     // A tile that is cut from this map brings it too, compiled or not.
@@ -521,7 +529,11 @@ fn nothing_of_it(project: &Path) {
     let before = files(project);
     compile(project, &["oak".into(), "armcom_dead".into()]).unwrap();
     assert_eq!(files(project), before);
-    let seen = custom_features::read(project, &temp_dir("tile-features-cache"));
+    let seen = custom_features::read(
+        project,
+        &temp_dir("tile-features-cache"),
+        &temp_dir("thumbs"),
+    );
     assert!(seen.features.is_empty());
 }
 
@@ -657,10 +669,10 @@ fn the_view_and_a_cut_have_the_files_that_were_counted() {
     let own = project.join(".tiles/trees");
     let cache = temp_dir("tile-features-cache");
     let seen = || {
-        let seen = custom_features::read(&project, &cache);
+        let seen = custom_features::read(&project, &cache, &cache);
         assert!(seen.errors.is_empty(), "{:?}", seen.errors);
         assert_eq!(seen.features[0].name, names[0]);
-        json!(seen.models)
+        json!([seen.models, seen.points])
     };
     let copied = || {
         let names = names.iter().map(String::as_str);
@@ -668,7 +680,7 @@ fn the_view_and_a_cut_have_the_files_that_were_counted() {
     };
     let before = (seen(), copied());
     assert_eq!(before.1.files.len(), 3);
-    assert_eq!(before.0.as_object().unwrap().len(), 1);
+    assert_eq!(before.0[0].as_object().unwrap().len(), 1);
 
     for path in files(&own).iter().filter(|path| path.contains('/')) {
         let other = if path.ends_with(".s3o") {

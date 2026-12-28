@@ -1173,12 +1173,14 @@ async fn unitsync_game_info<R: Runtime>(
     data_dir: String,
     game_archive: String,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     if let Some(hit) = answered(
         "game info",
         info_cache_dir(&app)
             .zip(archive_path.as_deref())
-            .and_then(|(dir, path)| cached::game_info(&dir, Path::new(path))),
+            .and_then(|(dir, path)| cached::game_info(&dir, Path::new(path), &folders)),
     ) {
         return hit;
     }
@@ -1207,6 +1209,7 @@ async fn unitsync_game_info<R: Runtime>(
 /// Off by default: only the blueprint backfill wants it (issue #1636), and the
 /// pages that draw icons would be paying for a WebP encode nobody sends.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn unitsync_unit_buildpics<R: Runtime>(
     app: AppHandle<R>,
     engine_path: String,
@@ -1215,14 +1218,18 @@ async fn unitsync_unit_buildpics<R: Runtime>(
     units: Vec<String>,
     assets: Option<bool>,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     // An asset run wants files only a worker writes, so it never reads the cache.
     if assets != Some(true) {
         if let Some(hit) = answered(
             "unit buildpics",
             buildpic_cache_dir(&app)
                 .zip(archive_path.as_deref())
-                .and_then(|(dir, path)| cached::unit_buildpics(&dir, Path::new(path), &units))
+                .and_then(|(dir, path)| {
+                    cached::unit_buildpics(&dir, Path::new(path), &folders, &units)
+                })
                 .and_then(|out| serde_json::to_value(out).ok()),
         ) {
             return hit;
@@ -1265,6 +1272,7 @@ async fn unitsync_unit_buildpics<R: Runtime>(
 /// (issue #4387). Such a run reads and writes no cache, since the file is what it
 /// is asked for, and the entries carry no PNG.
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 async fn unitsync_faction_logos<R: Runtime>(
     app: AppHandle<R>,
     engine_path: String,
@@ -1273,13 +1281,17 @@ async fn unitsync_faction_logos<R: Runtime>(
     sides: Vec<String>,
     assets: Option<bool>,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     if assets != Some(true) {
         if let Some(hit) = answered(
             "faction logos",
             faction_logo_cache_dir(&app)
                 .zip(archive_path.as_deref())
-                .and_then(|(dir, path)| cached::faction_logos(&dir, Path::new(path), &sides))
+                .and_then(|(dir, path)| {
+                    cached::faction_logos(&dir, Path::new(path), &folders, &sides)
+                })
                 .and_then(|out| serde_json::to_value(out).ok()),
         ) {
             return hit;
@@ -1330,14 +1342,16 @@ async fn unitsync_unit_dataset<R: Runtime>(
     data_dir: String,
     game_archive: String,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
     match_setup: Option<MatchSetup>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     if let Some(hit) = answered(
         "unit dataset",
         info_cache_dir(&app).zip(archive_path.as_deref()).and_then(
             |(dir, path)| match &match_setup {
-                Some(setup) => cached::match_unit_list(&dir, Path::new(path), setup),
-                None => cached::unit_dataset(&dir, Path::new(path)),
+                Some(setup) => cached::match_unit_list(&dir, Path::new(path), &folders, setup),
+                None => cached::unit_dataset(&dir, Path::new(path), &folders),
             },
         ),
     ) {
@@ -1474,8 +1488,10 @@ async fn unitsync_unit_icons<R: Runtime>(
     data_dir: String,
     game_archive: String,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
     assets: Option<bool>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     let cache_dir = buildpic_cache_dir(&app);
     let asset_dir = match assets {
         Some(true) => match hub_asset_dir(&app) {
@@ -1497,7 +1513,7 @@ async fn unitsync_unit_icons<R: Runtime>(
                 cache_dir
                     .as_deref()
                     .zip(archive_path.as_deref())
-                    .and_then(|(dir, path)| cached::unit_icons(dir, Path::new(path)))
+                    .and_then(|(dir, path)| cached::unit_icons(dir, Path::new(path), &folders))
                     .and_then(|out| serde_json::to_value(out).ok()),
             )
         })
@@ -1626,12 +1642,14 @@ async fn unitsync_unit_models<R: Runtime>(
     game_archive: String,
     objects: Vec<String>,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     if let Some(hit) = answered(
         "unit models",
         model_texture_dir(&app)
             .zip(archive_path.as_deref())
-            .and_then(|(dir, path)| cached::unit_models(&dir, Path::new(path), &objects))
+            .and_then(|(dir, path)| cached::unit_models(&dir, Path::new(path), &folders, &objects))
             .and_then(|out| serde_json::to_value(out).ok()),
     ) {
         return hit;
@@ -1861,6 +1879,8 @@ async fn unitsync_remember_render<R: Runtime>(
     model_digest: String,
     source_archive: String,
     renderer_version: u32,
+    footprint_x: u32,
+    footprint_z: u32,
     width: u32,
     height: u32,
 ) -> CliResult {
@@ -1892,6 +1912,8 @@ async fn unitsync_remember_render<R: Runtime>(
         model_digest,
         source_archive,
         renderer_version,
+        footprint_x: Some(footprint_x),
+        footprint_z: Some(footprint_z),
         width,
         height,
     };
@@ -2251,7 +2273,9 @@ async fn unitsync_skirmish_ais<R: Runtime>(
     data_dir: String,
     game_archive: Option<String>,
     archive_path: Option<String>,
+    dependency_folders: Option<Vec<String>>,
 ) -> CliResult {
+    let folders = dependency_folders.unwrap_or_default();
     let (bin, libpath, engine_dir) = match prepare(&engine_path) {
         Ok(v) => v,
         Err(e) => return CliResult::err(e),
@@ -2265,7 +2289,7 @@ async fn unitsync_skirmish_ais<R: Runtime>(
         if let Some(hit) = answered(
             "skirmish ais",
             info_cache_dir(&app).and_then(|dir| {
-                cached::skirmish_ais(&dir, &libpath, game_path.filter(|_| game_named))
+                cached::skirmish_ais(&dir, &libpath, game_path.filter(|_| game_named), &folders)
             }),
         ) {
             return hit;

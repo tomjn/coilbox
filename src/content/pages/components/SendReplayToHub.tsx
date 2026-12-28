@@ -180,7 +180,7 @@ export function SendReplayToHub({
     );
   }
   const gameId = info.gameId;
-  const label = t`The replay on ${info.mapName}`;
+  const { mapName } = info;
 
   if (running) {
     return (
@@ -277,11 +277,11 @@ export function SendReplayToHub({
         grant,
         lobbyServer,
       );
-      rememberUpload(state, { kind: "replay", label, gameId });
+      rememberUpload(state, { kind: "replay", label: mapName, gameId });
       setOpen(false);
     } catch (e) {
       void notify({
-        title: t`${label} was not sent`,
+        title: t`The replay on ${mapName} was not sent`,
         body: describeError(e),
         level: "error",
       });
@@ -297,7 +297,11 @@ export function SendReplayToHub({
 
   let body: ReactNode;
   if (ending) {
-    const said = describeUploadEnd(ending, label, { listed: null, game: null });
+    const said = describeUploadEnd(
+      ending,
+      { kind: "replay", name: mapName },
+      { listed: null, game: null },
+    );
     body = (
       <>
         <p className="font-medium">{said.title}</p>

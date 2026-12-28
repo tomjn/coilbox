@@ -22,6 +22,8 @@ import { UpdaterProvider, useUpdater } from "./UpdaterProvider";
 
 /** The halves of the fake update, held open so a test can drive them. */
 interface Driver {
+  /** How many times the update was asked to download. */
+  downloads: number;
   emit: (event: unknown) => void;
   finishDownload: () => void;
   failDownload: (message: string) => void;
@@ -36,6 +38,7 @@ function fakeUpdate() {
     body: "",
     download: (onEvent: (e: unknown) => void) =>
       new Promise<void>((resolve, reject) => {
+        driver.downloads += 1;
         driver.emit = onEvent;
         driver.finishDownload = resolve;
         driver.failDownload = (m) => reject(new Error(m));
@@ -131,6 +134,7 @@ const indicator = () => screen.queryByText(/downloading/);
 
 beforeEach(() => {
   driver = {
+    downloads: 0,
     emit: () => {},
     finishDownload: () => {},
     failDownload: () => {},
@@ -157,6 +161,21 @@ describe("coilbox downloading its own update", () => {
     // Two pills about one transfer is the clutter the indicator exists to
     // avoid, so the update pill steps aside while the indicator has it.
     expect(screen.queryByText("Update available")).toBeNull();
+  });
+
+  it("shows from the first press, before the server answers", async () => {
+    await startInstall();
+    expect(indicator()?.textContent).toContain("1 downloading");
+  });
+
+  it("downloads once however often install is pressed", async () => {
+    await startInstall();
+    // Twice in one go, so the second press comes before the page redraws.
+    await act(async () => {
+      screen.getByText("install").click();
+      screen.getByText("install").click();
+    });
+    expect(driver.downloads).toBe(1);
   });
 
   it("hands back to the update pill once the transfer is over", async () => {
@@ -210,5 +229,12 @@ describe("coilbox downloading its own update", () => {
     await waitFor(() => expect(indicator()).toBeNull());
     // Still offerable: the update did not go away just because the transfer did.
     expect(screen.queryByText("Update available")).not.toBeNull();
+
+    // Pressing install again starts it over.
+    await act(async () => {
+      screen.getByText("install").click();
+    });
+    expect(driver.downloads).toBe(2);
+    expect(indicator()).not.toBeNull();
   });
 });

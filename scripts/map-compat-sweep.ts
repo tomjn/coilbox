@@ -17,11 +17,12 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import {
-  buildMapReport,
-  MAPINFO_ENTRIES_LUA,
-  parseMapInfoEntries,
-} from "../src/content/mapCompatReport";
+import { loadSrc } from "./loadSrc";
+
+const { buildMapReport, MAPINFO_ENTRIES_LUA, parseMapInfoEntries } =
+  await loadSrc<typeof import("../src/content/mapCompatReport")>(
+    "src/content/mapCompatReport.ts",
+  );
 
 const [mapsDir, scratch] = process.argv.slice(2);
 if (!mapsDir || !scratch) {

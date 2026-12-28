@@ -106,18 +106,19 @@ export function useGameArt(
 ): (CampaignArt & { onError: () => void }) | undefined {
   const banner = useGameBanner(game);
   const themeColor = useThemeColor();
-  const [broken, setBroken] = useState(false);
+  // The banner that did not load, so another game's is still tried.
+  const [broken, setBroken] = useState<string | null>(null);
   const generated = {
     from: "generated" as const,
     url: proceduralCardArt(`game:${game}`, themeColor, "dark"),
     video: false,
   };
-  const useBanner = banner && !broken;
+  const useBanner = banner && banner !== broken;
   const art = useBanner
     ? { from: "banner" as const, url: banner, video: false }
     : banner === undefined
       ? undefined
       : generated;
-  const onError = useCallback(() => setBroken(true), []);
+  const onError = useCallback(() => setBroken(banner ?? null), [banner]);
   return art && { ...art, onError };
 }

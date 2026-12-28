@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { announce, flashTaskbar } from "@/sound/context";
 import { playEvent } from "@/sound/play";
 
@@ -18,7 +19,7 @@ import { playEvent } from "@/sound/play";
 export function triggerMentionCue(from: string) {
   playEvent("mention");
   flashTaskbar("mentionCue");
-  announce(`${from} mentioned you`);
+  announce(t`${from} mentioned you`);
 }
 
 // Dev-only hook so the cue can be exercised from devtools / tauri-mcp `execute_js`

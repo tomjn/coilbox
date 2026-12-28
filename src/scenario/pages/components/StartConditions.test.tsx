@@ -81,6 +81,48 @@ describe("amount field names", () => {
   });
 });
 
+function EditHarness({ metal, writes }: { metal: number; writes: () => void }) {
+  const [document, setDocument] = useState<Scenario>(() => ({
+    ...withParticipant("player", "You"),
+    teams: { player: { resources: { metal } } },
+  }));
+  return (
+    <>
+      <StartConditions
+        scenario={document}
+        issues={[]}
+        onChange={(next) => {
+          writes();
+          setDocument(next);
+        }}
+      />
+      <output>{document.teams.player.resources?.metal}</output>
+    </>
+  );
+}
+
+/** The box is held to the same whole number the document stores, so what it
+ *  shows after it is left is what was saved (issue #6841). */
+describe("an amount the document rounds or limits", () => {
+  it.each([
+    [2, "2.4", "2", 0],
+    [0, "-5", "0", 0],
+    [2, "7.6", "8", 1],
+  ])("from %d, typing %s shows %s", (metal, typed, shown, count) => {
+    const writes = vi.fn();
+    render(<EditHarness metal={metal} writes={writes} />);
+    open();
+    const box = screen.getByLabelText("Bank metal for You") as HTMLInputElement;
+
+    fireEvent.change(box, { target: { value: typed } });
+    fireEvent.blur(box);
+
+    expect(box.value).toBe(shown);
+    expect(screen.getByRole("status").textContent).toBe(shown);
+    expect(writes).toHaveBeenCalledTimes(count);
+  });
+});
+
 /**
  * A team's start units naming a def the game has not got (issue #2346). The
  * issue comes from the real validator (`missionProblemsIn`), not a hand-built

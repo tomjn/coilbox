@@ -4,7 +4,13 @@
  * reason and say nothing was changed, not "No active warpath", which reads as if
  * the run were gone.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -14,6 +20,9 @@ const h = vi.hoisted(() => ({
   units: null as unknown[] | null,
   picture: vi.fn(),
   handle: { capture: vi.fn() },
+  save: vi.fn(),
+  /** What the stand-in note calls once the named map is installed. */
+  restore: undefined as (() => Promise<void>) | undefined,
 }));
 
 vi.mock("@picoframe/frame", async (orig) => ({
@@ -84,8 +93,18 @@ vi.mock("../runs", () => ({
     loading: false,
     error: h.error,
     refresh: vi.fn(),
-    save: vi.fn(),
+    save: h.save,
   }),
+  getCachedRun: () => h.run ?? undefined,
+}));
+vi.mock("../../content/pages/components/ReplayHistoryList", () => ({
+  ReplayHistoryList: () => null,
+}));
+vi.mock("../../challenge/SubstitutedMapNote", () => ({
+  SubstitutedMapNote: ({ onRestore }: { onRestore: () => Promise<void> }) => {
+    h.restore ??= onRestore;
+    return null;
+  },
 }));
 
 import { generateRun } from "../generate";
@@ -144,6 +163,67 @@ describe("RunPage with an active run", () => {
     expect(screen.getByText("Veteran")).toBeTruthy();
     expect(screen.getByText("A2")).toBeTruthy();
     expect(screen.getByRole("img", { name: "Difficulty 3 of 5" })).toBeTruthy();
+  });
+});
+
+describe("RunPage with an encounter on a stand-in map", () => {
+  const standIn = () => {
+    const run = generateRun({
+      seed: 777,
+      length: "standard",
+      difficulty: 3,
+      ascension: 0,
+      game: { shortname: "ba" },
+      factionId: "player",
+      side: "ARM",
+      skin: "galaxy",
+      maps: [{ name: "Small", size: 64 }],
+      now: "2026-07-18T00:00:00.000Z",
+    });
+    const at = run.nodes.findIndex((n) => n.battle);
+    const nodes = run.nodes.map((n, i) =>
+      i === at && n.battle
+        ? { ...n, battle: { ...n.battle, mapSubstitutedFrom: "Named" } }
+        : n,
+    );
+    return { run: { ...run, nodes }, id: nodes[at].id };
+  };
+  const open = (id: string) => {
+    h.restore = undefined;
+    h.save.mockReset();
+    return render(
+      <MemoryRouter initialEntries={[`/warpath/r1?node=${id}`]}>
+        <Routes>
+          <Route path="/warpath/:runId" element={<RunPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  };
+
+  it("puts the named map on the run as it is when the download ends", async () => {
+    const { run, id } = standIn();
+    h.run = run;
+    const view = open(id);
+    // More of the run is played, and the page is left.
+    h.run = { ...run, progress: { ...run.progress, salvage: 999 } };
+    view.unmount();
+    await act(async () => h.restore?.());
+    expect(h.save).toHaveBeenCalledTimes(1);
+    const next = h.save.mock.calls[0][0];
+    expect(next.progress.salvage).toBe(999);
+    expect(
+      next.nodes.find((n: { id: string }) => n.id === id).battle.mapName,
+    ).toBe("Named");
+  });
+
+  it("does not bring back a run that was abandoned", async () => {
+    const { run, id } = standIn();
+    h.run = run;
+    open(id).unmount();
+    h.run = null;
+    expect(h.restore).toBeDefined();
+    await act(async () => h.restore?.());
+    expect(h.save).not.toHaveBeenCalled();
   });
 });
 

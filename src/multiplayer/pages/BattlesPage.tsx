@@ -667,6 +667,7 @@ function BattlesPage() {
     try {
       ({ port } = await directStartRoom({
         host: args.host,
+        hostKey: crypto.randomUUID(),
         port: args.port,
         advertise: args.advertise,
         approveJoins: args.approveJoins,

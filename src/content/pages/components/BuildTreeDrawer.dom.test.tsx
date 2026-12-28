@@ -7,20 +7,48 @@
  * then shows that unit's stats.
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createElement } from "react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import { createElement, type ReactNode, useSyncExternalStore } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UnitDatasetEntry } from "../../bindings";
 
+const motion = vi.hoisted(() => ({ reduce: false, fitView: vi.fn() }));
+/** The size React Flow last measured for the tree view, set with `measure`. */
+const view = vi.hoisted(() => ({
+  size: { width: 900, height: 600 },
+  changed: new Set<() => void>(),
+}));
+vi.mock("@/general/display", () => ({
+  useReduceMotion: () => motion.reduce,
+}));
 vi.mock("@xyflow/react", () => ({
   ReactFlow: (props: {
-    nodes: { id: string; data: { label: string } }[];
+    nodes: {
+      id: string;
+      data: { label: string };
+      style?: { transition?: string };
+    }[];
+    children?: ReactNode;
     onNodeClick?: (e: unknown, node: { id: string }) => void;
     onPaneClick?: () => void;
+    onPointerDownCapture?: () => void;
+    onWheelCapture?: () => void;
+    onClickCapture?: () => void;
   }) =>
     createElement(
       "div",
-      { "data-testid": "flow" },
+      {
+        "data-testid": "flow",
+        onPointerDownCapture: props.onPointerDownCapture,
+        onWheelCapture: props.onWheelCapture,
+        onClickCapture: props.onClickCapture,
+      },
       createElement("button", {
         type: "button",
         "data-testid": "pane",
@@ -33,11 +61,13 @@ vi.mock("@xyflow/react", () => ({
             key: n.id,
             type: "button",
             "data-node-id": n.id,
+            "data-transition": n.style?.transition,
             onClick: () => props.onNodeClick?.({}, n),
           },
           n.data.label,
         ),
       ),
+      props.children,
     ),
   Background: () => null,
   Controls: () => null,
@@ -45,7 +75,15 @@ vi.mock("@xyflow/react", () => ({
   Handle: () => null,
   MarkerType: { ArrowClosed: "arrowclosed" },
   Position: { Top: "top", Bottom: "bottom" },
-  useReactFlow: () => ({ fitView: () => {} }),
+  useReactFlow: () => ({ fitView: motion.fitView }),
+  useViewportStore: (select: (state: typeof view.size) => unknown) =>
+    useSyncExternalStore(
+      (changed) => {
+        view.changed.add(changed);
+        return () => view.changed.delete(changed);
+      },
+      () => select(view.size),
+    ),
 }));
 vi.mock("@xyflow/react/dist/style.css", () => ({}));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -113,10 +151,104 @@ function renderDrawer() {
 
 const nodeButton = (id: string) =>
   document.querySelector(`[data-node-id="${id}"]`) as HTMLElement;
+const measure = (width: number) =>
+  act(() => {
+    view.size = { width, height: 600 };
+    for (const changed of view.changed) changed();
+  });
+/** Waits for the fit that follows a click, then forgets it. */
+const fitted = async () => {
+  await vi.waitFor(() => expect(motion.fitView).toHaveBeenCalled());
+  motion.fitView.mockClear();
+};
 const panel = () => document.querySelector("aside");
 const search = () => screen.getByRole("combobox");
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  motion.reduce = false;
+  motion.fitView.mockClear();
+  view.size = { width: 900, height: 600 };
+});
+
+describe("framing the units when the panel changes the tree view's size", () => {
+  async function clickLab() {
+    renderDrawer();
+    await fitted();
+    fireEvent.click(nodeButton("armlab"));
+    await fitted();
+  }
+  const framed = () =>
+    motion.fitView.mock.lastCall?.[0].nodes?.map((n: { id: string }) => n.id);
+
+  it("frames the clicked unit and its neighbours again once the panel has opened", async () => {
+    await clickLab();
+    measure(600);
+    expect(motion.fitView).toHaveBeenCalledTimes(1);
+    expect(framed().sort()).toEqual(["armcom", "armlab", "armpw"]);
+  });
+
+  it("frames the whole tree again once the panel has closed", async () => {
+    await clickLab();
+    measure(600);
+    motion.fitView.mockClear();
+    fireEvent.click(screen.getByTestId("pane"));
+    await fitted();
+    measure(900);
+    expect(motion.fitView).toHaveBeenCalledTimes(1);
+    expect(framed()).toBeUndefined();
+  });
+
+  it.each([
+    ["dragged", (el: HTMLElement) => fireEvent.pointerDown(el)],
+    ["scrolled", (el: HTMLElement) => fireEvent.wheel(el)],
+    // A button of the tree view, pressed with the keyboard.
+    ["zoomed", (el: HTMLElement) => fireEvent.click(el)],
+  ])("leaves a view the player has %s where it is", async (_, move) => {
+    await clickLab();
+    move(screen.getByTestId("flow"));
+    measure(600);
+    expect(motion.fitView).not.toHaveBeenCalled();
+  });
+
+  it("leaves the view alone when only the window changes size", async () => {
+    await clickLab();
+    measure(600);
+    motion.fitView.mockClear();
+    measure(700);
+    expect(motion.fitView).not.toHaveBeenCalled();
+  });
+});
+
+describe("reduced motion", () => {
+  const css = () => document.querySelector("body style")?.textContent ?? "";
+
+  it("snaps to the focus when coilbox's setting asks for less motion", async () => {
+    motion.reduce = true;
+    renderDrawer();
+    fireEvent.click(nodeButton("armlab"));
+    expect(nodeButton("armlab").dataset.transition).toBe(
+      "transform 0ms ease, opacity 0ms",
+    );
+    expect(css()).not.toContain("transition");
+    await vi.waitFor(() => expect(motion.fitView).toHaveBeenCalled());
+    expect(motion.fitView.mock.lastCall?.[0]).toMatchObject({ duration: 0 });
+  });
+
+  it("slides to the focus otherwise, whatever the system asks for", async () => {
+    renderDrawer();
+    fireEvent.click(nodeButton("armlab"));
+    expect(nodeButton("armlab").dataset.transition).toBe(
+      "transform 360ms ease, opacity 360ms",
+    );
+    // An inline transition replaces a rule for the same node, so there is none.
+    expect(css()).not.toContain("react-flow__node");
+    // The setting already takes the system's preference into account.
+    expect(css()).not.toContain("prefers-reduced-motion");
+    await vi.waitFor(() => expect(motion.fitView).toHaveBeenCalled());
+    expect(motion.fitView.mock.lastCall?.[0]).toMatchObject({ duration: 400 });
+  });
+});
 
 describe("the focus panel", () => {
   it("is closed until a unit is clicked", () => {

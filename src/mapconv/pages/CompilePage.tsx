@@ -25,6 +25,7 @@ import {
   ListChecks,
   Loader2,
   MapPin,
+  MapPinned,
   Mountain,
   Package,
   PackageCheck,
@@ -50,6 +51,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
+import { RunLog } from "@/components/RunLog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -64,7 +66,7 @@ import { useMoreBelow } from "@/lego/pages/components/useMoreBelow";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { onBeforeExit } from "@/lib/beforeExit";
 import { formatList, formatTime } from "@/lib/format";
-import { basename, errorText } from "@/lib/helpers";
+import { basename, dirname, errorText } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { settingsWritten } from "@/lib/storedSetting";
 import { useClientSize } from "@/lib/useClientSize";
@@ -93,6 +95,7 @@ import {
   mcReadMapinfoForm,
   mcReadMapinfoSettings,
   mcReadMetalLayout,
+  mcReadOverlays,
   mcReadSkybox,
   mcReadTeams,
   mcRemoveFeaturePlacer,
@@ -105,6 +108,7 @@ import {
   mcWriteMapOptions,
   mcWriteMetalLayout,
   mcWriteMinimap,
+  mcWriteOverlays,
   mcWriteSkybox,
   mcWriteSplats,
   mcWriteStartBoxes,
@@ -158,6 +162,7 @@ import {
 import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
+import { refreshImages, useImageVersion } from "../imageFiles";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -195,11 +200,21 @@ import { useImageMetalGrid } from "../metalGrid";
 import { drawMetalImage, metalCells, type UnfitSpot } from "../metalImage";
 import { ENGINE_EXTRACTOR_RADIUS, findSpots, METAL_CELL } from "../metalSpots";
 import { makeMinimap } from "../minimapRender";
-import { mirrorDoc, mirrorStartRows } from "../mirrorPlaced";
+import { mirrorDoc, mirrorStartRows, rowPoint } from "../mirrorPlaced";
 import { useNoFog } from "../noFog";
 import { outputFolderProblems } from "../outputFolder";
+import {
+  isWaiting,
+  type LeftOverlay,
+  overlaysToWrite,
+  removedText,
+  skippedText,
+  whyLeft,
+} from "../overlayFiles";
+import { planOverlays, withoutUsedAnswers } from "../overlayPlan";
 import { hasPatchHeights, patchesOf, raisePatches } from "../patchEdits";
 import { type Heights, heightsOf } from "../playability";
+import { pointFeatures } from "../pointKinds";
 import { type Problem, type ProblemPlace, unfitSpotText } from "../problems";
 import { homeOf } from "../projectHome";
 import { useProjectMapinfo } from "../projectMapinfo";
@@ -276,6 +291,7 @@ import {
   MinimapField,
   MipTextureOptions,
   SourceMapsOptions,
+  useImageFilters,
 } from "./components/AdvancedOptions";
 import { BarLabel, BarTip } from "./components/BarTip";
 import { BoxToolProvider } from "./components/boxToolContext";
@@ -323,6 +339,7 @@ import {
   PublishStatus,
 } from "./components/PublishButton";
 import { PatchToolProvider } from "./components/patchToolContext";
+import { PointToolProvider } from "./components/pointToolContext";
 import {
   clampPanel,
   clampRow,
@@ -334,6 +351,10 @@ import {
   OUTPUT_HEIGHT,
   PANEL_WIDTH,
 } from "./components/previewLayout";
+import {
+  ProjectPicturesProvider,
+  useProjectPictures,
+} from "./components/projectPictures";
 import { SeaFloorSwitch } from "./components/SeaFloorSwitch";
 import { type HeightPair, SeaLevelControl } from "./components/SeaLevelControl";
 import { Section } from "./components/Section";
@@ -357,6 +378,7 @@ import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useNewMapView } from "./components/useNewMapView";
 import { usePatchToolState } from "./components/usePatchToolState";
+import { usePointToolState } from "./components/usePointToolState";
 import { useSettingsPanel } from "./components/useSettingsPanel";
 import { useSizeOutline } from "./components/useSizeOutline";
 import { useStartPositionDrag } from "./components/useStartPositionDrag";
@@ -368,10 +390,16 @@ import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
 import { useTileToolState } from "./components/useTileToolState";
 import { WorldSelect } from "./components/WorldSelect";
 
-/** The parent dir of a native path (handles both / and \ separators). */
-function dirname(p: string): string {
-  const i = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
-  return i >= 0 ? p.slice(0, i) : "";
+/** Where the outcome of writing or removing one kept file is shown. */
+interface KeptFileSetters<T> {
+  setFile: (file: T | null) => void;
+  setError: (error: string | null) => void;
+}
+
+/** Why one action in the Output drawer failed. */
+function DrawerError({ message }: { message: string | null | undefined }) {
+  if (!message) return null;
+  return <p className="mt-2 break-words text-sm text-destructive">{message}</p>;
 }
 
 /** How many type names the Features chip's tooltip lists before it counts the
@@ -458,7 +486,7 @@ const TEST_STEP_RUNNING = {
 const TEST_STEP_NAME = {
   compile: msg`Compile`,
   write: msg`Write`,
-  package: msg`Package`,
+  package: msg({ message: "Package", context: "package a map" }),
   install: msg`Install`,
   scan: msg`Scan`,
   launch: msg`Start the match`,
@@ -473,12 +501,7 @@ function numOr(s: string, fallback: number): number {
 /** Build a `.smf`/`.smt` from source images via the `mapcompile` sidecar. */
 export default function CompilePage() {
   const { t } = useLingui();
-  const TEXTURE_FILTERS = [
-    {
-      name: t`Images`,
-      extensions: ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"],
-    },
-  ];
+  const TEXTURE_FILTERS = useImageFilters();
   const [cfg, setCfg] = useMapconvConfig();
   const [draft, setDraft] = useCompileDraft();
   const { projects, upsertProject } = useMapProjects();
@@ -632,6 +655,13 @@ export default function CompilePage() {
     null,
   );
   const [optionsError, setOptionsError] = useState<string | null>(null);
+  const [writingOverlays, setWritingOverlays] = useState(false);
+  const [overlayFiles, setOverlayFiles] = useState<{
+    written: string[];
+    removed: string[];
+    skipped: LeftOverlay[];
+  } | null>(null);
+  const [overlaysError, setOverlaysError] = useState<string | null>(null);
   const [packaging, setPackaging] = useState(false);
   const [packageFormat, setPackageFormat] = useSetting<PackageFormat>(
     "mapconv.packageFormat",
@@ -981,7 +1011,11 @@ export default function CompilePage() {
    *  came with a tile. */
   function placedNames() {
     if (!docFolder) return undefined;
-    const names = new Set(mapDoc.doc.features.map(({ name }) => name));
+    // Those on the overlays' points too, which the game puts on the map.
+    const { features, overlays = [] } = mapDoc.doc;
+    const names = new Set(
+      [...features, ...pointFeatures(overlays)].map(({ name }) => name),
+    );
     return { folder: docFolder, names: [...names].sort() };
   }
 
@@ -1061,6 +1095,8 @@ export default function CompilePage() {
     setBoxError(null);
     setOptionsFile(null);
     setOptionsError(null);
+    setOverlayFiles(null);
+    setOverlaysError(null);
     setLayoutFile(null);
     setLayoutFileError(null);
     clearPackage();
@@ -1081,11 +1117,16 @@ export default function CompilePage() {
       filesChanged();
       return null;
     }
+    // Saved now, so that the overlays are still written if the author leaves the page
+    // during a first compile. If this fails, the write says so.
+    if (hasOverlays) void mapDoc.keepProjectId().catch(() => {});
     const runId = crypto.randomUUID();
     runIdRef.current = runId;
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
     try {
+      // A picture changed since it was read is read again for the view and the checks.
+      await refreshImages();
       const opts = buildOpts();
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
@@ -1126,17 +1167,11 @@ export default function CompilePage() {
       // The rows are filled before the result shows, so Write mapinfo.lua is
       // never pressed while they still describe an earlier folder.
       await loadTeams(outDir);
-      if (featureWay === "lua") await writeFeatureLua(outDir);
-      // Only a project that has chosen a way can have Lua to take away.
-      else if (mapDoc.doc.outputs.features !== undefined)
-        await removeFeatureLua(outDir);
-      if (writesLayout) await writeMetalLayout(outDir);
-      else if (mapDoc.doc.outputs.metalLayout !== undefined)
-        await removeMetalLayout(outDir);
-      if (writesBoxes) await writeStartBoxes(outDir);
-      else if (mapDoc.doc.outputs.startBoxes !== undefined)
-        await removeStartBoxes(outDir);
-      if (writesOptions) await writeMapOptions(outDir);
+      // A compile carries on past a file that failed, which shows its own error.
+      for (const file of keptFiles()) {
+        if (file.wanted) await file.write(outDir);
+        else if (file.asked !== undefined) await file.remove?.(outDir);
+      }
       const compiled = {
         smfPath: res.smfPath,
         outDir,
@@ -1180,144 +1215,205 @@ export default function CompilePage() {
     }
   }
 
-  /** Writes the placed features as Lua. Resolves to whether it ran. */
-  async function writeFeatureLua(dir: string): Promise<boolean> {
-    // The archive on disk holds the old list, so it is packaged again.
+  /** Writes one of the files coilbox keeps in the map's folder, and shows how
+   *  it went. Resolves to whether it ran. */
+  async function writeKeptFile<T>(
+    shows: KeptFileSetters<T> & { setWriting: (writing: boolean) => void },
+    write: () => Promise<T>,
+  ): Promise<boolean> {
+    // The archive on disk holds the old file, so it is packaged again.
     clearPackage();
-    setWritingPlacer(true);
-    setPlacer(null);
-    setPlacerError(null);
+    shows.setWriting(true);
+    shows.setFile(null);
+    shows.setError(null);
     try {
-      setPlacer(
-        await mcWriteFeaturePlacer({
-          outDir: dir,
-          features: mapDoc.doc.features,
-        }),
-      );
+      shows.setFile(await write());
       return true;
     } catch (e) {
-      setPlacerError(errorText(e));
+      shows.setError(errorText(e));
       return false;
     } finally {
-      setWritingPlacer(false);
+      shows.setWriting(false);
       filesChanged();
     }
   }
 
-  /** Takes away the Lua coilbox wrote for the features. */
-  async function removeFeatureLua(dir: string) {
-    setPlacer(null);
-    setPlacerError(null);
+  /** Takes away one of those files, where coilbox wrote it. */
+  async function removeKeptFile<T>(
+    shows: KeptFileSetters<T>,
+    remove: () => Promise<{ removed: string[] }>,
+  ) {
+    shows.setFile(null);
+    shows.setError(null);
     try {
-      const done = await mcRemoveFeaturePlacer({ outDir: dir });
+      const done = await remove();
       if (done.removed.length > 0) {
         clearPackage();
         filesChanged();
       }
     } catch (e) {
-      setPlacerError(errorText(e));
+      shows.setError(errorText(e));
     }
   }
 
-  /** Writes the placed spots as the layout file. Resolves to whether it ran. */
-  async function writeMetalLayout(dir: string): Promise<boolean> {
-    clearPackage();
-    setWritingLayout(true);
-    setLayoutFile(null);
-    setLayoutFileError(null);
-    try {
-      setLayoutFile(
-        await mcWriteMetalLayout({
-          outDir: dir,
-          spots: mapDoc.doc.metalSpots,
-        }),
-      );
-      return true;
-    } catch (e) {
-      setLayoutFileError(errorText(e));
-      return false;
-    } finally {
-      setWritingLayout(false);
-      filesChanged();
-    }
+  function writeFeatureLua(dir: string) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingPlacer,
+        setFile: setPlacer,
+        setError: setPlacerError,
+      },
+      () =>
+        mcWriteFeaturePlacer({ outDir: dir, features: mapDoc.doc.features }),
+    );
   }
 
-  /** Takes away the metal layout file coilbox wrote. */
-  async function removeMetalLayout(dir: string) {
-    setLayoutFile(null);
-    setLayoutFileError(null);
-    try {
-      const done = await mcRemoveMetalLayout({ outDir: dir });
-      if (done.removed.length > 0) {
-        clearPackage();
-        filesChanged();
-      }
-    } catch (e) {
-      setLayoutFileError(errorText(e));
-    }
+  function removeFeatureLua(dir: string) {
+    return removeKeptFile(
+      { setFile: setPlacer, setError: setPlacerError },
+      () => mcRemoveFeaturePlacer({ outDir: dir }),
+    );
   }
 
-  /** Writes the drawn start boxes. Resolves to whether it ran. */
-  async function writeStartBoxes(dir: string): Promise<boolean> {
-    clearPackage();
-    setWritingBoxes(true);
-    setBoxFile(null);
-    setBoxError(null);
-    try {
-      setBoxFile(
-        await mcWriteStartBoxes({
-          outDir: dir,
-          boxes: mapDoc.doc.startBoxes,
-        }),
-      );
-      return true;
-    } catch (e) {
-      setBoxError(errorText(e));
-      return false;
-    } finally {
-      setWritingBoxes(false);
-      filesChanged();
-    }
+  function writeMetalLayout(dir: string) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingLayout,
+        setFile: setLayoutFile,
+        setError: setLayoutFileError,
+      },
+      () => mcWriteMetalLayout({ outDir: dir, spots: mapDoc.doc.metalSpots }),
+    );
   }
 
-  /** Takes away the start box file coilbox wrote. */
-  async function removeStartBoxes(dir: string) {
-    setBoxFile(null);
-    setBoxError(null);
-    try {
-      const done = await mcRemoveStartBoxes({ outDir: dir });
-      if (done.removed.length > 0) {
-        clearPackage();
-        filesChanged();
-      }
-    } catch (e) {
-      setBoxError(errorText(e));
-    }
+  function removeMetalLayout(dir: string) {
+    return removeKeptFile(
+      { setFile: setLayoutFile, setError: setLayoutFileError },
+      () => mcRemoveMetalLayout({ outDir: dir }),
+    );
   }
 
-  /** Writes the map's options. Resolves to whether it ran. With `takeOver`, a
-   *  file coilbox did not write is replaced. */
-  async function writeMapOptions(
+  function writeStartBoxes(dir: string) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingBoxes,
+        setFile: setBoxFile,
+        setError: setBoxError,
+      },
+      () => mcWriteStartBoxes({ outDir: dir, boxes: mapDoc.doc.startBoxes }),
+    );
+  }
+
+  function removeStartBoxes(dir: string) {
+    return removeKeptFile({ setFile: setBoxFile, setError: setBoxError }, () =>
+      mcRemoveStartBoxes({ outDir: dir }),
+    );
+  }
+
+  /** With `takeOver`, a file coilbox did not write is replaced. */
+  function writeMapOptions(
     dir: string,
     options = mapDoc.doc.mapOptions ?? [],
     takeOver = false,
-  ): Promise<boolean> {
-    clearPackage();
-    setWritingOptions(true);
-    setOptionsFile(null);
-    setOptionsError(null);
-    try {
-      setOptionsFile(
-        await mcWriteMapOptions({ outDir: dir, options, takeOver }),
-      );
-      return true;
-    } catch (e) {
-      setOptionsError(errorText(e));
-      return false;
-    } finally {
-      setWritingOptions(false);
-      filesChanged();
-    }
+  ) {
+    return writeKeptFile(
+      {
+        setWriting: setWritingOptions,
+        setFile: setOptionsFile,
+        setError: setOptionsError,
+      },
+      () => mcWriteMapOptions({ outDir: dir, options, takeOver }),
+    );
+  }
+
+  /** Writes the point overlays, and takes away the files of those that were renamed or
+   *  deleted. `overlayPlan.ts` has the rules. */
+  function writeOverlays(dir: string) {
+    const { doc, projectId, keepProjectId, amend } = mapDoc;
+    const overlays = doc.overlays ?? [];
+    return writeKeptFile(
+      {
+        setWriting: setWritingOverlays,
+        setFile: setOverlayFiles,
+        setError: setOverlaysError,
+      },
+      async () => {
+        // Asked for before the plan: the document here can be older than the id.
+        const id = overlays.length > 0 ? await keepProjectId() : projectId;
+        const { files: before } = await mcReadOverlays({ outDir: dir });
+        const plan = planOverlays(doc, before, id);
+        /** What is there now is shown, and an answer that was used up is dropped. */
+        const readAgain = async () => {
+          const { files: after } = await mcReadOverlays({ outDir: dir });
+          pointTool.setFiles(dir, after);
+          amend((now) => withoutUsedAnswers(now, before, after));
+        };
+        let done: Awaited<ReturnType<typeof mcWriteOverlays>>;
+        try {
+          done = await mcWriteOverlays({
+            outDir: dir,
+            project: id ?? "",
+            overlays: overlaysToWrite(plan.write),
+            removed: plan.remove,
+          });
+        } catch (e) {
+          // A write that failed can have written some of them.
+          await readAgain().catch(() => {});
+          throw e;
+        }
+        await readAgain();
+        const left = [...plan.inWay].flatMap(([index, file]): LeftOverlay[] =>
+          isWaiting(overlays[index], file)
+            ? []
+            : [{ key: overlays[index].key, why: whyLeft(file, before) }],
+        );
+        return { ...done, skipped: [...left, ...done.skipped] };
+      },
+    );
+  }
+
+  /** The kept files, in the order they are written. `asked` is what the project
+   *  says about the file, so only a project that has chosen can have one to take
+   *  away. */
+  function keptFiles() {
+    const { outputs } = mapDoc.doc;
+    return [
+      {
+        wanted: featureWay === "lua",
+        asked: outputs.features,
+        write: writeFeatureLua,
+        remove: removeFeatureLua,
+      },
+      {
+        wanted: writesLayout,
+        asked: outputs.metalLayout,
+        write: writeMetalLayout,
+        remove: removeMetalLayout,
+      },
+      {
+        wanted: writesBoxes,
+        asked: outputs.startBoxes,
+        write: writeStartBoxes,
+        remove: removeStartBoxes,
+      },
+      { wanted: writesOptions, write: writeMapOptions },
+      {
+        wanted:
+          hasOverlays ||
+          (mapDoc.ready &&
+            docFolder !== "" &&
+            (mapDoc.doc.deletedOverlays?.length ?? 0) > 0),
+        write: writeOverlays,
+      },
+    ];
+  }
+
+  /** Writes every kept file the project wants, stopping at the first that
+   *  fails. Resolves to whether they all ran. */
+  async function writeKeptFiles(dir: string): Promise<boolean> {
+    for (const file of keptFiles())
+      if (file.wanted && !(await file.write(dir))) return false;
+    return true;
   }
 
   /**
@@ -1603,13 +1699,9 @@ export default function CompilePage() {
     clearPackage();
     setPackaging(true);
     try {
-      // The list is written again, so features moved since the compile are
+      // The files are written again, so features moved since the compile are
       // packaged where they are now.
-      if (featureWay === "lua" && !(await writeFeatureLua(result.outDir)))
-        return;
-      if (writesLayout && !(await writeMetalLayout(result.outDir))) return;
-      if (writesBoxes && !(await writeStartBoxes(result.outDir))) return;
-      if (writesOptions && !(await writeMapOptions(result.outDir))) return;
+      if (!(await writeKeptFiles(result.outDir))) return;
       if (!mapinfoResult && !(await writeMapinfo())) return;
       await packArchive(result);
     } catch (e) {
@@ -1633,10 +1725,7 @@ export default function CompilePage() {
   /** Test play's Write step: every file coilbox keeps in the map's folder. */
   async function writeForTest(compiled: Compiled): Promise<boolean> {
     const { outDir: dir } = compiled;
-    if (featureWay === "lua" && !(await writeFeatureLua(dir))) return false;
-    if (writesLayout && !(await writeMetalLayout(dir))) return false;
-    if (writesBoxes && !(await writeStartBoxes(dir))) return false;
-    if (writesOptions && !(await writeMapOptions(dir))) return false;
+    if (!(await writeKeptFiles(dir))) return false;
     return writeMapinfo(compiled);
   }
 
@@ -1897,8 +1986,6 @@ export default function CompilePage() {
     void pickTexture(`${dir}${sep}texture.png`, true);
     if (st?.openProject) openMapinfo(dir);
     else void loadMapinfo(dir);
-    // run once on mount for the incoming navigation state
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const showPreview = maintexture !== "";
@@ -1949,7 +2036,8 @@ export default function CompilePage() {
   // Read here as well as by the texture field, which is not there while its
   // section is shut, as it is at first.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the size again when the same file is picked twice
+  const textureVersion = useImageVersion(maintexture);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pickId and textureVersion read the size again for the same path
   useEffect(() => {
     setUnreadTexture(null);
     if (!maintexture) return;
@@ -1971,7 +2059,7 @@ export default function CompilePage() {
     return () => {
       live = false;
     };
-  }, [maintexture, pickId]);
+  }, [maintexture, pickId, textureVersion]);
   // A texture that cannot be read does not hold Compile back, which then says
   // why it cannot draw the metal map.
   const readingTexture =
@@ -2104,6 +2192,7 @@ export default function CompilePage() {
     writingBoxes ||
     writingOptions ||
     writingLayout ||
+    writingOverlays ||
     packaging ||
     installing ||
     testing ||
@@ -2135,10 +2224,12 @@ export default function CompilePage() {
   }, [docFolder, featureWay]);
   const writesBoxes =
     mapDoc.ready && docFolder !== "" && mapDoc.doc.outputs.startBoxes === true;
-  // Switching the start box file off takes coilbox's away at once, as choosing
-  // another way for the features does.
   const writesOptions =
     mapDoc.ready && docFolder !== "" && mapDoc.doc.mapOptions !== undefined;
+  const hasOverlays =
+    mapDoc.ready && docFolder !== "" && (mapDoc.doc.overlays?.length ?? 0) > 0;
+  // Switching the start box file off takes coilbox's away at once, as choosing
+  // another way for the features does.
   const lastBoxes = useRef({ folder: docFolder, on: writesBoxes });
   // biome-ignore lint/correctness/useExhaustiveDependencies: the switch is the trigger
   useEffect(() => {
@@ -2255,16 +2346,7 @@ export default function CompilePage() {
     null,
   );
   const startRows = mapinfo.startRows;
-  const starts = useMemo(
-    () =>
-      (startRows ?? []).map((row) => {
-        if (row.x.trim() === "" || row.z.trim() === "") return null;
-        const x = Number(row.x);
-        const z = Number(row.z);
-        return Number.isFinite(x) && Number.isFinite(z) ? { x, z } : null;
-      }),
-    [startRows],
-  );
+  const starts = useMemo(() => (startRows ?? []).map(rowPoint), [startRows]);
   useStartPositionDrag({
     handle: sceneHandle,
     starts,
@@ -2383,6 +2465,17 @@ export default function CompilePage() {
   const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.
   const fileKnown = fileRead || fileError !== null;
+  // A picture can be saved again in another program (issue #7288).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: docFolder and pickId look when a project is opened, and filesChanged only counts up
+  useEffect(() => {
+    const look = () =>
+      void refreshImages().then((changed) => {
+        if (changed) filesChanged();
+      });
+    look();
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
+  }, [docFolder, pickId]);
   // The author can mend the file in another program.
   // biome-ignore lint/correctness/useExhaustiveDependencies: filesChanged only counts up
   useEffect(() => {
@@ -2458,6 +2551,8 @@ export default function CompilePage() {
     if (id === "metal") setLayer("metal", true);
     // The Features tool works on what the Features layer shows.
     if (id === "features") setLayer("features", true);
+    // The Points tool works on what the Points layer shows.
+    if (id === "points") setLayer("points", true);
   }
   const metalWhyNot =
     !metalFromSpots && !metalPath
@@ -2477,14 +2572,29 @@ export default function CompilePage() {
     "mapconv.compile.minimapFeatures",
     false,
   );
+  const pointsOn = layersOn.has("points");
+  const standing = useMemo(
+    () => (pointsOn ? pointFeatures(mapDoc.doc.overlays ?? []) : []),
+    [pointsOn, mapDoc.doc.overlays],
+  );
+  // The list before stands until a point's place, angle or model changes, so an
+  // edit of anything else in an overlay builds nothing on the view again.
+  const standingSig = useMemo(() => JSON.stringify(standing), [standing]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `standingSig` says the list changed
+  const onPoints = useMemo(() => standing, [standingSig]);
+  // The problems list says when one of these is in no game.
+  const kindFeatures = (mapDoc.doc.overlays ?? []).some((overlay) =>
+    overlay.kinds.some((kind) => kind.feature),
+  );
   const features = useCompileFeatures({
     folder: docFolder || undefined,
     featuresFile: advanced.features.trim(),
     docFeatures: mapDoc.doc.features,
     refresh: pickId,
     on: layersOn.has("features") || minimapFeatures,
-    picking: tool.id === "features",
+    picking: tool.id === "features" || tool.id === "points" || kindFeatures,
     filesVersion: filesVersion + library.brought,
+    pointFeatures: onPoints,
   });
   const featuresWhyNot = features.loading
     ? t`Reading the features…`
@@ -2659,8 +2769,16 @@ export default function CompilePage() {
     worldHeight: textureInfo?.height ?? 0,
     seaColour: seaFloor?.colour,
   });
+  // The pictures the author adds, for patches and for marks on the ground.
+  const pictures = useProjectPictures({
+    folder: docFolder,
+    ready: mapDoc.ready,
+    width: textureInfo?.width ?? 0,
+    height: textureInfo?.height ?? 0,
+  });
   // The author's own pictures on part of the ground, under the Patches tool.
   const patchTool = usePatchToolState({
+    addPicture: pictures.add,
     active: tool.id === "patches" && mapDoc.ready,
     ready: mapDoc.ready,
     handle: sceneHandle,
@@ -2698,6 +2816,10 @@ export default function CompilePage() {
     raised && !authorHeights.error
       ? { heights: raisedStill, error: null, words: raisedStill?.words }
       : authorHeights;
+  // The Sea level control is given words and a range of the same ground. With words from
+  // before it sat still, its limits are wrong, and a key press jumps to one.
+  const seaWords =
+    raised && !authorHeights.error ? raisedNow?.words : authorHeights.words;
   const tileFile = useTileHeightFile({
     folder: docFolder,
     tiles,
@@ -3110,7 +3232,6 @@ export default function CompilePage() {
     [starts],
   );
 
-  // Placing, moving, selecting and removing features under the Features tool.
   const measureTool = useMeasureTool({
     handle: sceneHandle,
     active: tool.id === "measure",
@@ -3138,6 +3259,7 @@ export default function CompilePage() {
       history.push({ undo: () => place(from), redo: () => place(to) });
     },
   });
+  // Placing, moving, selecting and removing features under the Features tool.
   const featureTool = useFeatureToolState({
     active: tool.id === "features" && mapDoc.ready,
     handle: sceneHandle,
@@ -3184,6 +3306,25 @@ export default function CompilePage() {
       set(to);
       history.push({ undo: () => set(from), redo: () => set(to) });
     },
+  });
+  // Overlays and their points, under the Points tool.
+  const pointCount = (mapDoc.doc.overlays ?? []).reduce(
+    (sum, one) => sum + one.points.length,
+    0,
+  );
+  const pointTool = usePointToolState({
+    active: tool.id === "points" && mapDoc.ready,
+    ready: mapDoc.ready,
+    shown: layersOn.has("points") && pointCount > 0,
+    handle: sceneHandle,
+    groundAt,
+    doc: mapDoc.doc,
+    change: changeDoc,
+    rule: mirrorRule,
+    outDir,
+    filesVersion,
+    focusOn: (point) => focusOn(point),
+    onNeedKey: settings.openForTool,
   });
   const lastLook = lookSettings(mapDoc.doc.tileLook?.settings);
   // Whose sea floor it is says what to take out where nothing was kept.
@@ -3372,6 +3513,9 @@ export default function CompilePage() {
   // A selection or a half drawn box from another project has no place here.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
   useEffect(() => resetBoxes(), [docFolder, pickId, resetBoxes]);
+  const resetPoints = pointTool.reset;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
+  useEffect(() => resetPoints(), [docFolder, pickId, resetPoints]);
   const selectFeatures = featureTool.select;
   // A selection from another project would point at features that are not there.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the folder and the picked texture are the triggers
@@ -3506,6 +3650,23 @@ export default function CompilePage() {
     terrainRows: mapinfo.terrainRows,
     on: layersOn,
   });
+  // Nothing is said of a feature until a game's have been read.
+  const featureNames = useMemo(
+    () =>
+      kindFeatures &&
+      features.gameName &&
+      !features.typesLoading &&
+      features.gameNames.length > 0
+        ? new Set(features.types.map((type) => type.name.toLowerCase()))
+        : null,
+    [
+      kindFeatures,
+      features.gameName,
+      features.typesLoading,
+      features.gameNames,
+      features.types,
+    ],
+  );
   const problems = useProblems({
     form: {
       name: mapinfo.name,
@@ -3536,6 +3697,9 @@ export default function CompilePage() {
     looks: lookMismatch,
     crossed,
     paint: seaPaint(look),
+    overlayFiles: mapDoc.ready ? pointTool.files : null,
+    projectId: mapDoc.projectId,
+    featureNames,
     outDir,
     outSuffix: outSuffix.trim(),
     folder: docFolder,
@@ -3576,6 +3740,11 @@ export default function CompilePage() {
     if (where.tool) chooseTool(where.tool);
     if (where.section) setSectionOpen(where.section, true);
     if (where.tool || where.section) settings.openToShow();
+    if (where.overlay !== undefined) {
+      pointTool.selectOverlay(where.overlay);
+      // Selects the point and turns the camera to it.
+      if (where.point !== undefined) pointTool.pickPoint(where.point);
+    }
     const tile = tiles?.find((one) => one.id === where.tile);
     if (tile) {
       selectTiles([tile.id]);
@@ -3649,6 +3818,17 @@ export default function CompilePage() {
     />
   );
 
+  const removedOverlays = removedText(overlayFiles?.removed ?? []);
+  const overlaysFailure =
+    overlaysError ?? skippedText(overlayFiles?.skipped ?? []);
+  // Why a file of coilbox's own in the map's folder was not written or taken away.
+  const fileErrors = [
+    ["features", placerError ?? placer?.kept],
+    ["layout", layoutFileError ?? layoutFile?.kept],
+    ["boxes", boxError ?? boxFile?.kept],
+    ["overlays", overlaysFailure],
+  ].filter(([, message]) => message);
+
   // A failed action shows its error in the output drawer.
   const failure =
     runError ??
@@ -3664,7 +3844,8 @@ export default function CompilePage() {
     boxError ??
     boxFile?.kept ??
     optionsError ??
-    optionsFile?.kept;
+    optionsFile?.kept ??
+    overlaysFailure;
   useEffect(() => {
     if (failure) setOutputOpen(true);
   }, [failure]);
@@ -3704,7 +3885,8 @@ export default function CompilePage() {
     writingPlacer ||
     writingBoxes ||
     writingOptions ||
-    writingLayout;
+    writingLayout ||
+    writingOverlays;
   const testFailure =
     test.state === "failed"
       ? t`Test play stopped at ${i18n._(TEST_STEP_NAME[test.step])}.`
@@ -3792,7 +3974,7 @@ export default function CompilePage() {
               <AlertDescription>
                 <p>
                   <Trans>
-                    The <code>mapcompile</code> sidecar was not found. Bundle
+                    The <code>mapcompile</code> was not found. Bundle
                     SpringMapConvNG or set{" "}
                     <code>MAPCONV_MAPCOMPILE_SIDECAR</code>.
                   </Trans>
@@ -3854,13 +4036,23 @@ export default function CompilePage() {
                             unavailable: featuresWhyNot,
                             note: <FeatureNote features={features} />,
                           },
+                          {
+                            id: "points",
+                            label: t`Points`,
+                            icon: MapPin,
+                            count: pointCount || undefined,
+                            unavailable: pointCount
+                              ? undefined
+                              : t`This project has no points.`,
+                          },
                           ...terrainSwitches,
                           ...groundMapSwitches,
                         ]}
                         on={layersOn}
                         onToggle={(id, on) => setLayer(id as LayerId, on)}
                         end={
-                          featuresShown && features.games.length > 0
+                          (featuresShown || onPoints.length > 0) &&
+                          features.games.length > 0
                             ? {
                                 key: features.gameName,
                                 draw: (textHidden) => (
@@ -3933,6 +4125,7 @@ export default function CompilePage() {
                         switchesRef={viewSwitches}
                         onGround={(reader) => setGroundAt(() => reader)}
                         features={featuresShown ? features.set : null}
+                        pointFeatures={features.pointSet}
                         featurePosts
                         featureSwitch={false}
                         water={water}
@@ -3998,22 +4191,37 @@ export default function CompilePage() {
                     >
                       {/* The rail shows which tool is on. */}
                       <h2 className="sr-only">{tool.label}</h2>
-                      <BoxToolProvider value={boxTool}>
-                        <FeatureToolProvider value={featureTool}>
-                          <MeasureToolProvider value={measureTool}>
-                            <SunToolProvider value={sunTool}>
-                              <TileToolProvider value={tileTool}>
-                                <PatchToolProvider value={patchTool.tool}>
-                                  <tool.panel
-                                    doc={mapDoc.doc}
-                                    change={changeDoc}
-                                  />
-                                </PatchToolProvider>
-                              </TileToolProvider>
-                            </SunToolProvider>
-                          </MeasureToolProvider>
-                        </FeatureToolProvider>
-                      </BoxToolProvider>
+                      <PointToolProvider
+                        value={{
+                          ...pointTool,
+                          types: features.types,
+                          typesLoading: features.typesLoading,
+                          source: features.source,
+                          gameName: features.gameName,
+                          folder: docFolder,
+                          outDir,
+                          projectId: mapDoc.projectId,
+                        }}
+                      >
+                        <BoxToolProvider value={boxTool}>
+                          <FeatureToolProvider value={featureTool}>
+                            <MeasureToolProvider value={measureTool}>
+                              <SunToolProvider value={sunTool}>
+                                <TileToolProvider value={tileTool}>
+                                  <PatchToolProvider value={patchTool.tool}>
+                                    <ProjectPicturesProvider value={pictures}>
+                                      <tool.panel
+                                        doc={mapDoc.doc}
+                                        change={changeDoc}
+                                      />
+                                    </ProjectPicturesProvider>
+                                  </PatchToolProvider>
+                                </TileToolProvider>
+                              </SunToolProvider>
+                            </MeasureToolProvider>
+                          </FeatureToolProvider>
+                        </BoxToolProvider>
+                      </PointToolProvider>
                     </div>
                   )}
                   <Section
@@ -4103,9 +4311,9 @@ export default function CompilePage() {
                       />
                       {/* It writes both heights, which a heightmap picked later
                           would then keep. */}
-                      {advanced.heightmap.trim() && sourceHeights.words && (
+                      {advanced.heightmap.trim() && seaWords && (
                         <SeaLevelControl
-                          words={sourceHeights.words}
+                          words={seaWords}
                           heights={viewRange}
                           preview={seaPreview}
                           onPreview={(next) =>
@@ -4288,12 +4496,7 @@ export default function CompilePage() {
                         game={gameChoice}
                         smfPath={result.smfPath}
                         outDir={result.outDir}
-                        starts={(mapinfo.startRows ?? [])
-                          .filter((p) => p.x.trim() !== "" && p.z.trim() !== "")
-                          .map((p) => ({ x: Number(p.x), z: Number(p.z) }))
-                          .filter(
-                            (p) => Number.isFinite(p.x) && Number.isFinite(p.z),
-                          )}
+                        starts={placedStarts}
                       />
                     ) : advanced.heightmap.trim() ? (
                       <PlayabilityPanel
@@ -4594,16 +4797,8 @@ export default function CompilePage() {
                           )}
                         </p>
                       )}
-                      {packError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {packError}
-                        </p>
-                      )}
-                      {installError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {installError}
-                        </p>
-                      )}
+                      <DrawerError message={packError} />
+                      <DrawerError message={installError} />
                       {mapinfoResult && (
                         <p className="mt-2 break-all text-sm">
                           {mapinfoResult.created ? (
@@ -4672,19 +4867,9 @@ export default function CompilePage() {
                           <Trans>Wrote the features as Lua</Trans>
                         </p>
                       )}
-                      {(placerError ?? placer?.kept) && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {placerError ?? placer?.kept}
-                        </p>
-                      )}
                       {layoutFile && layoutFile.written.length > 0 && (
                         <p className="mt-2 text-sm">
                           <Trans>Wrote the Zero-K layout file</Trans>
-                        </p>
-                      )}
-                      {(layoutFileError ?? layoutFile?.kept) && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {layoutFileError ?? layoutFile?.kept}
                         </p>
                       )}
                       {boxFile && boxFile.written.length > 0 && (
@@ -4692,36 +4877,40 @@ export default function CompilePage() {
                           <Trans>Wrote the start boxes</Trans>
                         </p>
                       )}
-                      {(boxError ?? boxFile?.kept) && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {boxError ?? boxFile?.kept}
-                        </p>
-                      )}
                       {optionsFile && optionsFile.written.length > 0 && (
                         <p className="mt-2 text-sm">
                           <Trans>Wrote the map options</Trans>
                         </p>
                       )}
-                      {(optionsError ?? optionsFile?.kept) && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {optionsError ?? optionsFile?.kept}
+                      {overlayFiles && overlayFiles.written.length > 0 && (
+                        <p className="mt-2 text-sm">
+                          <Trans>Wrote the point overlays</Trans>
                         </p>
                       )}
-                      {splatError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {splatError}
+                      {removedOverlays && (
+                        <p className="mt-2 break-words text-sm">
+                          {removedOverlays}
                         </p>
                       )}
-                      {skyError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {skyError}
+                      <DrawerError
+                        message={optionsError ?? optionsFile?.kept}
+                      />
+                      <DrawerError message={splatError} />
+                      <DrawerError message={skyError} />
+                      <DrawerError message={mapinfoError} />
+                    </div>
+                  )}
+                  {/* A file can fail to go without any compile. */}
+                  {fileErrors.length > 0 && (
+                    <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
+                      {fileErrors.map(([file, message]) => (
+                        <p
+                          key={file}
+                          className="break-words text-sm text-destructive"
+                        >
+                          {message}
                         </p>
-                      )}
-                      {mapinfoError && (
-                        <p className="mt-2 break-words text-sm text-destructive">
-                          {mapinfoError}
-                        </p>
-                      )}
+                      ))}
                     </div>
                   )}
                   {test.state === "failed" && (
@@ -4772,31 +4961,12 @@ export default function CompilePage() {
                     </div>
                   )}
                   <div className="min-h-0 flex-1 overflow-auto bg-card/20 p-4">
-                    {logLines.length === 0 ? (
-                      <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-                        <Hammer size={26} className="opacity-30" />
-                        <p>
-                          <Trans>Compile output streams here.</Trans>
-                        </p>
-                      </div>
-                    ) : (
-                      <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
-                        {logLines.map((l, i) => (
-                          <div
-                            // biome-ignore lint/suspicious/noArrayIndexKey: log lines are append-only; index is a stable key
-                            key={i}
-                            className={
-                              l.stream === "err"
-                                ? "text-amber-600 dark:text-amber-400"
-                                : "text-foreground/90"
-                            }
-                          >
-                            {l.line}
-                          </div>
-                        ))}
-                        <div ref={logEndRef} />
-                      </pre>
-                    )}
+                    <RunLog
+                      lines={logLines}
+                      endRef={logEndRef}
+                      icon={Hammer}
+                      message={<Trans>Compile output streams here.</Trans>}
+                    />
                   </div>
                 </div>
               </div>
@@ -5029,6 +5199,20 @@ export default function CompilePage() {
                       <ListChecks /> <Trans>Write map options</Trans>
                     </Button>
                   )}
+                  {hasOverlays && result && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="justify-start"
+                      onClick={() => {
+                        setWriteMenuOpen(false);
+                        void writeOverlays(result.outDir);
+                      }}
+                      disabled={writingOverlays || packaging}
+                    >
+                      <MapPinned /> <Trans>Write point overlays</Trans>
+                    </Button>
+                  )}
                 </PopoverContent>
               </Popover>
             </div>
@@ -5047,7 +5231,8 @@ export default function CompilePage() {
                   tip={
                     releaseBlocked
                       ? t`Fix the errors in the problems list to package the map.`
-                      : (!result && compileWhyNot) || t`Package`
+                      : (!result && compileWhyNot) ||
+                        t({ message: "Package", context: "package a map" })
                   }
                 >
                   <Button
@@ -5068,6 +5253,7 @@ export default function CompilePage() {
                       writingBoxes ||
                       writingOptions ||
                       writingLayout ||
+                      writingOverlays ||
                       installing
                     }
                   >
@@ -5077,7 +5263,7 @@ export default function CompilePage() {
                       <Package />
                     )}{" "}
                     <BarLabel>
-                      <Trans>Package</Trans>
+                      <Trans context="package a map">Package</Trans>
                     </BarLabel>
                   </Button>
                 </BarTip>

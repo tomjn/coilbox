@@ -6,7 +6,7 @@
  * are checked against the originals here.
  */
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Side, UnitDatasetEntry } from "../bindings";
 import { buildEdgeMap, focusNeighbours } from "../buildTree";
 import { searchUnits } from "../buildTreeSearch";
@@ -14,6 +14,7 @@ import { layoutFocusTree } from "../pages/components/buildTreeLayout";
 import { buildExportInput } from "./buildInput";
 import { buildExportArtifact } from "./index";
 import { TREE_JS } from "./runtime";
+import { NODE_H, NODE_W } from "./types";
 
 const units: UnitDatasetEntry[] = [
   {
@@ -77,6 +78,11 @@ for (const target of [document, window] as EventTarget[]) {
 
 /** Put the exported page in the DOM and run its script. */
 function load(): void {
+  loadWith(() => {});
+}
+
+/** The same, with a change to the page before its script runs. */
+function loadWith(change: (body: HTMLElement) => void): void {
   const out = buildExportArtifact(
     buildExportInput({
       gameName: "Test Game",
@@ -90,6 +96,7 @@ function load(): void {
   if (out.format !== "html") throw new Error("expected html");
   const body = /<body>([\s\S]*?)<script>/.exec(out.html)?.[1] ?? "";
   document.body.innerHTML = body;
+  change(document.body);
   new Function(TREE_JS)();
 }
 
@@ -121,6 +128,7 @@ const detail = () =>
   document.querySelector(".faction.active .detail") as HTMLElement;
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.innerHTML = "";
   for (const [target, type, listener] of added.splice(0))
     target.removeEventListener(type, listener);
@@ -369,5 +377,212 @@ describe("search", () => {
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
     expect(detail().hidden).toBe(true);
+  });
+});
+
+describe("the pointer and the scene", () => {
+  const scene = () =>
+    document.querySelector(".faction.active svg.scene") as SVGSVGElement;
+  const viewBox = () =>
+    (scene().getAttribute("viewBox") ?? "").split(" ").map(Number);
+
+  /** Load the page with the Arm scene resized to `w` by `h` and shown in a
+   * `boxW` by `boxH` area. */
+  function loadSized(w: number, h: number, boxW: number, boxH: number): void {
+    loadWith((body) => {
+      const svg = body.querySelector(".faction.active svg.scene") as Element;
+      svg.setAttribute("data-w", String(w));
+      svg.setAttribute("data-h", String(h));
+    });
+    scene().getBoundingClientRect = () => new DOMRect(0, 0, boxW, boxH);
+    scene().setPointerCapture = () => {};
+    scene().releasePointerCapture = () => {};
+  }
+
+  function dragBy(dx: number, dy: number): void {
+    const at = (type: string, x: number, y: number) =>
+      scene().dispatchEvent(
+        new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }),
+      );
+    at("pointerdown", 300, 300);
+    at("pointermove", 300 + dx, 300 + dy);
+    at("pointerup", 300 + dx, 300 + dy);
+  }
+
+  /** The scene point drawn at a point of the page, by the browser's own rule:
+   * one scale for both directions, with the drawing in the middle. */
+  function sceneAt(x: number, y: number, boxW: number, boxH: number) {
+    const [vx, vy, vw, vh] = viewBox();
+    const scale = Math.min(boxW / vw, boxH / vh);
+    return {
+      x: vx + (x - (boxW - vw * scale) / 2) / scale,
+      y: vy + (y - (boxH - vh * scale) / 2) / scale,
+    };
+  }
+
+  it("keeps a wide tree under the pointer in both directions of a drag", () => {
+    loadSized(6000, 1500, 1200, 700);
+    dragBy(100, 100);
+    // 1200 pixels show 6000 units, so 100 pixels are 500 units both ways.
+    expect(viewBox()[0]).toBeCloseTo(-500);
+    expect(viewBox()[1]).toBeCloseTo(-500);
+  });
+
+  it("keeps a tall tree under the pointer in both directions of a drag", () => {
+    loadSized(1000, 3500, 1200, 700);
+    dragBy(100, 100);
+    expect(viewBox()[0]).toBeCloseTo(-500);
+    expect(viewBox()[1]).toBeCloseTo(-500);
+  });
+
+  it.each([
+    [6000, 1500],
+    [1000, 3500],
+  ])("zooms a %i by %i tree around the pointer", (w, h) => {
+    loadSized(w, h, 1200, 700);
+    const before = sceneAt(900, 200, 1200, 700);
+    wheelAt(900, 200, -1);
+    expect(viewBox()[2]).toBeCloseTo(w * 0.9);
+    const after = sceneAt(900, 200, 1200, 700);
+    expect(after.x).toBeCloseTo(before.x);
+    expect(after.y).toBeCloseTo(before.y);
+  });
+
+  function wheelAt(x: number, y: number, deltaY: number): void {
+    // Passed on as a MouseEvent, because happy-dom's WheelEvent drops the point.
+    const wheel = new MouseEvent("wheel", {
+      bubbles: true,
+      cancelable: true,
+      clientX: x,
+      clientY: y,
+    });
+    Object.defineProperty(wheel, "deltaY", { value: deltaY });
+    scene().dispatchEvent(wheel);
+  }
+
+  /** How large the page draws the scene, in pixels for each scene unit. */
+  function scaleIn(boxW: number, boxH: number): number {
+    const [, , vw, vh] = viewBox();
+    return Math.min(boxW / vw, boxH / vh);
+  }
+
+  /** The room the units on show take, with the margin round them. */
+  function focusSize(): { w: number; h: number } {
+    const at = visibleIds().map((id) => translateOf(node(id)));
+    const xs = at.map((p) => p.x);
+    const ys = at.map((p) => p.y);
+    return {
+      w: Math.max(...xs) - Math.min(...xs) + NODE_W + 80,
+      h: Math.max(...ys) - Math.min(...ys) + NODE_H + 80,
+    };
+  }
+
+  it.each([
+    [6000, 1000, 1200, 700],
+    [6000, 1000, 1200, 300],
+    [60000, 1000, 1200, 700],
+    [100, 1500, 1200, 300],
+    [1000, 6000, 200, 700],
+  ])(
+    "fills the area with a unit of a %i by %i tree and its neighbours, on %i by %i",
+    (w, h, boxW, boxH) => {
+      loadSized(w, h, boxW, boxH);
+      click(node("armlab"));
+      const size = focusSize();
+      expect(scaleIn(boxW, boxH)).toBeCloseTo(
+        Math.min(1, boxW / size.w, boxH / size.h),
+      );
+    },
+  );
+
+  it.each([
+    [6000, 1000],
+    [60000, 1000],
+    [100, 1500],
+  ])(
+    "zooms on from a focused unit of a %i by %i tree without a jump",
+    (w, h) => {
+      for (const [deltaY, factor] of [
+        [-1, 1 / 0.9],
+        [1, 1 / 1.1],
+      ]) {
+        loadSized(w, h, 1200, 700);
+        click(node("armlab"));
+        const before = sceneAt(900, 200, 1200, 700);
+        const scale = scaleIn(1200, 700);
+        wheelAt(900, 200, deltaY);
+        const zoomed = scaleIn(1200, 700) / scale;
+        // One step, or no change at all at the end of the range.
+        if (Math.abs(zoomed - 1) > 1e-6) expect(zoomed).toBeCloseTo(factor);
+        const after = sceneAt(900, 200, 1200, 700);
+        expect(after.x).toBeCloseTo(before.x);
+        expect(after.y).toBeCloseTo(before.y);
+      }
+    },
+  );
+
+  it("centres on the unit clicked in the minimap of a very wide tree", () => {
+    loadSized(6000, 1000, 1200, 700);
+    const mini = document.querySelector(".faction.active .minimap") as Element;
+    mini.getBoundingClientRect = () => new DOMRect(0, 0, 180, 60);
+    // The drawing is 180 by 30, with 15 empty pixels above and below it.
+    mini.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: 90, clientY: 15 }),
+    );
+    const [x, y, vw, vh] = viewBox();
+    expect(x + vw / 2).toBeCloseTo(3000);
+    expect(y + vh / 2).toBeCloseTo(0);
+  });
+});
+
+describe("unit names", () => {
+  /** Give the page a font whose characters are all 5 wide, so 17 fit a line. */
+  function stubFont(): void {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      measureText: (text: string) => ({ width: [...text].length * 5 }),
+    } as never);
+  }
+
+  function linesFor(label: string): string[] {
+    stubFont();
+    loadWith((body) => {
+      const lab = body.querySelector('.node[data-id="armlab"]') as Element;
+      lab.setAttribute("aria-label", label);
+      (lab.querySelector(".label") as Element).textContent = label;
+    });
+    const text = node("armlab").querySelector(".label") as Element;
+    const spans = [...text.querySelectorAll("tspan")];
+    // Both lines hang from the middle of the box.
+    for (const span of spans)
+      expect(span.getAttribute("x")).toBe(text.getAttribute("x"));
+    expect(node("armlab").getAttribute("aria-label")).toBe(label);
+    return spans.length > 0
+      ? spans.map((s) => s.textContent ?? "")
+      : [text.textContent ?? ""];
+  }
+
+  it("leaves a name that fits on one line", () => {
+    expect(linesFor("Construction Bot")).toEqual(["Construction Bot"]);
+  });
+
+  it("wraps a long name onto a second line", () => {
+    expect(linesFor("Heavy Construction Bot")).toEqual([
+      "Heavy",
+      "Construction Bot",
+    ]);
+  });
+
+  it("shortens a second line that does not fit either", () => {
+    expect(linesFor("Advanced Construction Aircraft")).toEqual([
+      "Advanced",
+      "Construction Air\u2026",
+    ]);
+  });
+
+  it("breaks a name that has no spaces", () => {
+    expect(linesFor("armadvancedconstructor")).toEqual([
+      "armadvancedconstr",
+      "uctor",
+    ]);
   });
 });

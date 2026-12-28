@@ -28,6 +28,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 import type { LocalRender, UnitDatasetEntry } from "@/content/bindings";
+import type { AssetUploadResult } from "../uploadOutcomes";
 import {
   BACKFILL_ANGLES,
   type BackfillTarget,
@@ -45,8 +46,12 @@ import {
   stopUploadRun,
   uploadRunStopping,
 } from "./runningUploads";
-import type { AssetUpload, AssetUploadProgress } from "./upload";
-import { renderVariant } from "./vocabulary";
+import type {
+  AssetUpload,
+  AssetUploadProgress,
+  AssetUploadRun,
+} from "./upload";
+import { PLAN_ANGLE, renderVariant } from "./vocabulary";
 
 /**
  * Beyond All Reason's roster after #1663, which is the number this file exists
@@ -63,6 +68,9 @@ const BAR_UNITS = 564;
  * below are arithmetic on it for the same reason.
  */
 const ANGLES = BACKFILL_ANGLES.length;
+
+/** The variant of the picture from straight above. */
+const PLAN = renderVariant(PLAN_ANGLE);
 
 /** What one unit costs in pictures: a build pic and a render at each angle. */
 const PICTURES_PER_UNIT = 1 + ANGLES;
@@ -135,7 +143,7 @@ interface Spy {
  *  varies: what the hub already has, and which units ship a build pic. */
 function spy(
   options: {
-    hubHas?: (unit: string) => boolean;
+    hubHas?: (unit: string, sourceHash: string) => boolean;
     shipsBuildpic?: (unit: string) => boolean;
     modelless?: (unit: string) => boolean;
     /** Run before each draw, given how many have been drawn already. Where a
@@ -149,6 +157,8 @@ function spy(
     /** How many of the set the fake hub took, when the run was stopped partway.
      *  Defaults to all of them. */
     takes?: (assets: AssetUpload[]) => number;
+    /** What the fake hub answers about each picture. Defaults to no answers. */
+    outcome?: (asset: AssetUpload) => AssetUploadResult;
     /** What this machine already drew, by unit name and variant. Defaults to
      *  nothing, which is a machine that has never rendered anything
      *  (issue #1724). */
@@ -216,7 +226,9 @@ function spy(
       state.asked.push(keys);
       return keys.map((key): HaveResult => {
         const status: HaveStatus =
-          key.keyed_on === "unit" && hubHas(key.unit_name) ? "have" : "missing";
+          key.keyed_on === "unit" && hubHas(key.unit_name, key.source_hash)
+            ? "have"
+            : "missing";
         return { ...key, status } as HaveResult;
       });
     },
@@ -344,7 +356,19 @@ function spy(
       state.uploadOpIds.push(given.opId);
       state.uploadReported.push(Boolean(given.onProgress));
       await options.whileSending?.(given.onProgress ?? (() => {}));
-      return { outcomes: [], written: takes(assets), error: null };
+      const { outcome } = options;
+      return {
+        outcomes: outcome
+          ? assets.map((asset) => ({
+              result: outcome(asset),
+              status: null,
+              said: null,
+              verdict: null,
+            }))
+          : [],
+        written: takes(assets),
+        error: null,
+      };
     },
   };
 
@@ -803,13 +827,18 @@ describe("a render this machine already drew (issue #1724)", () => {
 
   /**
    * The check that keeps a stale picture out. The key was worked out against the
-   * archive a moment ago, so a game update is a different `sourceHash` and the old
-   * picture must not go up under the new identity.
+   * archive a moment ago, so a changed model is a different `modelDigest` and the
+   * old picture must not go up under the new identity.
    */
   it("is drawn again when the game has moved under it", async () => {
     const watch = spy({
       alreadyDrawn: (unit, variant) =>
-        drawn(unit, variant, { sourceHash: "render-src-old" }),
+        drawn(unit, variant, {
+          sourceHash: "render-src-old",
+          modelDigest: "model-old",
+          footprintX: 2,
+          footprintZ: 3,
+        }),
     });
     await backfillBlueprintUnits(TARGET, unitsOf(4), 100, watch.tools);
 
@@ -828,24 +857,28 @@ describe("a render this machine already drew (issue #1724)", () => {
     const watch = spy();
     await backfillBlueprintUnits(TARGET, unitsOf(3), 100, watch.tools);
 
-    // One lookup per angle, since the index answers for one variant at a time.
-    expect(watch.heldAsks).toHaveLength(ANGLES);
-    expect(watch.heldAsks.map((ask) => ask.variant)).toEqual(
-      BACKFILL_ANGLES.map(renderVariant),
-    );
+    // The plan's own lookup before the hub is asked (issue #6769), then one per
+    // angle, since the index answers for one variant at a time.
+    expect(watch.heldAsks.map((ask) => ask.variant)).toEqual([
+      PLAN,
+      ...BACKFILL_ANGLES.map(renderVariant),
+    ]);
     for (const ask of watch.heldAsks) {
       expect(ask.sourceArchive).toBe("Beyond All Reason test-1");
       expect(ask.units).toEqual(["unit0", "unit1", "unit2"]);
     }
   });
 
-  /** Only the units something is going to be done about. A layout the hub already
-   *  holds every render of asks this nothing either. */
-  it("is not looked for at all when the hub holds every render", async () => {
+  /** The plan is looked up for every unit, because its real name is needed to ask
+   *  the hub. After that, only the units something is going to be done about. */
+  it("is looked for only to name the plans when the hub holds every render", async () => {
     const watch = spy({ hubHas: () => true });
     await backfillBlueprintUnits(TARGET, unitsOf(5), 100, watch.tools);
 
-    for (const ask of watch.heldAsks) expect(ask.units).toEqual([]);
+    const [naming, ...rest] = watch.heldAsks;
+    expect(naming.variant).toBe(PLAN);
+    expect(naming.units).toHaveLength(5);
+    for (const ask of rest) expect(ask.units).toEqual([]);
     expect(watch.draws).toBe(0);
   });
 
@@ -898,6 +931,135 @@ describe("a render this machine already drew (issue #1724)", () => {
     expect(watch.remembered.map((r) => r.unit)).toEqual(
       Array.from({ length: 3 }, (_, at) => `unit${Math.floor(at / ANGLES)}`),
     );
+  });
+});
+
+describe("a unit whose model reaches past its footprint (issue #6769)", () => {
+  /** A 3 by 2 unit. The keys call names its plan at one square of space round it,
+   *  and this machine drew it with two, which is 252 by 216. */
+  const WIDE: BackfillUnit[] = [
+    { name: "wide", objectName: "wide.s3o", footprintX: 3, footprintZ: 2 },
+  ];
+  const GUESSED = "render-src-wide-top";
+  const DRAWN = "render-src-wide-top-252x216";
+
+  const heldPlan = (patch: Partial<LocalRender> = {}): LocalRender => ({
+    game: "bar",
+    unit: "wide",
+    variant: PLAN,
+    file: "wide-top.webp",
+    path: "/cache/hub/wide-top.webp",
+    mime: "image/webp",
+    encodeProfile: "webp-q80-512",
+    sourceHash: DRAWN,
+    modelDigest: "model-wide",
+    sourceArchive: "Beyond All Reason test-1",
+    rendererVersion: 1,
+    footprintX: 3,
+    footprintZ: 2,
+    width: 252,
+    height: 216,
+    ...patch,
+  });
+
+  /** A machine holding only this plan, and a hub holding the other angles. */
+  const holding = (
+    render: LocalRender,
+    hubHasPlan: (sourceHash: string) => boolean = () => false,
+  ) =>
+    spy({
+      alreadyDrawn: (_unit, variant) => (variant === PLAN ? render : undefined),
+      hubHas: (_unit, hash) =>
+        hash.startsWith(GUESSED) ? hubHasPlan(hash) : true,
+    });
+
+  const run = (watch: Spy, archive = TARGET.archive) =>
+    backfillBlueprintUnits(
+      { ...TARGET, archive, buildpics: false },
+      WIDE,
+      100,
+      watch.tools,
+    );
+
+  /** The hash the hub was asked about for the plan. */
+  const askedPlan = (watch: Spy) =>
+    watch.asked[0].find((key) => "variant" in key && key.variant === PLAN)
+      ?.source_hash;
+
+  it("is asked about by the size it was drawn at, and left alone when the hub has it", async () => {
+    const watch = holding(heldPlan(), (hash) => hash === DRAWN);
+    const report = await run(watch);
+
+    expect(askedPlan(watch)).toBe(DRAWN);
+    expect(watch.draws).toBe(0);
+    expect(watch.uploads).toEqual([]);
+    expect(report.held).toHaveLength(ANGLES);
+  });
+
+  it("is sent from this machine's copy when the hub does not have it", async () => {
+    const watch = holding(heldPlan());
+    await run(watch);
+
+    expect(watch.draws).toBe(0);
+    expect(watch.uploads).toHaveLength(1);
+    expect(watch.uploads[0]).toHaveLength(1);
+    expect(watch.uploads[0][0]).toMatchObject({
+      source_hash: DRAWN,
+      path: "/cache/hub/wide-top.webp",
+    });
+  });
+
+  it.each([
+    ["another model", { modelDigest: "model-old" }],
+    // The unit page draws at 1 by 1 when it does not know the footprint.
+    ["another footprint", { footprintX: 1, footprintZ: 1 }],
+    ["an unknown footprint", { footprintX: undefined, footprintZ: undefined }],
+  ])("is drawn when the copy here is of %s", async (_what, patch) => {
+    const watch = holding(heldPlan(patch));
+    await run(watch);
+
+    expect(askedPlan(watch)).toBe(GUESSED);
+    expect(watch.drawnAngles).toEqual([PLAN_ANGLE]);
+  });
+
+  it("is reused without a footprint when the guessed name was right", async () => {
+    const watch = holding(
+      heldPlan({
+        sourceHash: GUESSED,
+        footprintX: undefined,
+        footprintZ: undefined,
+      }),
+    );
+    await run(watch);
+
+    expect(watch.draws).toBe(0);
+    expect(watch.uploads[0][0].source_hash).toBe(GUESSED);
+  });
+
+  it("keeps the worker's names for the other angles", async () => {
+    const watch = spy({
+      alreadyDrawn: (_unit, variant) =>
+        heldPlan({ variant, sourceHash: `other-${variant}` }),
+    });
+    await run(watch);
+
+    expect(watch.asked[0].map((key) => key.source_hash)).toEqual(
+      BACKFILL_ANGLES.map((angle) =>
+        angle === PLAN_ANGLE ? `other-${PLAN}` : `render-src-wide-${angle}`,
+      ),
+    );
+    expect(watch.drawnAngles).toEqual(
+      BACKFILL_ANGLES.filter((angle) => angle !== PLAN_ANGLE),
+    );
+  });
+
+  it("is not drawn again in a loose folder, which asks the hub nothing", async () => {
+    const watch = holding(heldPlan());
+    await run(watch, "SplinterFaction.sdd");
+
+    expect(watch.asked).toEqual([]);
+    expect(watch.uploads).toEqual([]);
+    expect(watch.drawnAngles).not.toContain(PLAN_ANGLE);
   });
 });
 
@@ -1367,6 +1529,135 @@ describe("a run that only has build pics to send (issue #1768)", () => {
     expect(midway?.done).toBe(5);
     expect(midway?.sent).toBe(5);
     expect(readRunningUploads()).toEqual([]);
+  });
+});
+
+/** Issue #6721: a caller counting what the hub has reads it from here. */
+describe("the pictures the hub holds after a run", () => {
+  const ids = (unit: string) =>
+    BACKFILL_ANGLES.map((angle) => `${unit}\n${renderVariant(angle)}`);
+  const renders = { ...TARGET, buildpics: false };
+
+  it("lists what the hub took and what it already had, and nothing it refused", async () => {
+    const [first, second, third, fourth] = BACKFILL_ANGLES.map(renderVariant);
+    const results: Record<string, AssetUploadResult> = {
+      [first]: "uploaded",
+      [second]: "replaced",
+      [third]: "already_had",
+      [fourth]: "refused",
+    };
+    const watch = spy({ outcome: (asset) => results[asset.variant] });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(1),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual(ids("unit0").slice(0, 3));
+  });
+
+  /** Somebody else can send a unit between the caller's survey and this run's
+   *  own question, and then it is not work and not missing either. */
+  it("lists a picture that reached the hub before this run asked", async () => {
+    const watch = spy({
+      hubHas: (unit) => unit === "unit0",
+      outcome: () => "refused",
+    });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(2),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual(ids("unit0"));
+  });
+
+  it("lists nothing it drew when it was stopped before sending", async () => {
+    const watch = spy({
+      beforeDraw: async (drawn) => {
+        if (drawn === 2) await stopUploadRun(readRunningUploads()[0].opId);
+      },
+    });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(2),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual([]);
+  });
+
+  it("lists only what had gone when it was stopped while sending", async () => {
+    let answered = 0;
+    const watch = spy({
+      takes: () => 1,
+      outcome: () => (answered++ === 0 ? "uploaded" : "not_attempted"),
+      whileSending: async () => {
+        await stopUploadRun(readRunningUploads()[0].opId);
+      },
+    });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(2),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual(ids("unit0").slice(0, 1));
+  });
+
+  it("lists nothing when the upload never started", async () => {
+    const watch = spy({ takes: () => 0 });
+    const report = await backfillBlueprintUnits(
+      renders,
+      unitsOf(2),
+      100,
+      watch.tools,
+    );
+
+    expect(report.held).toEqual([]);
+  });
+});
+
+/** Issue #7071: a send of one game reads why its renders did not go here. */
+describe("why a run left pictures behind", () => {
+  const why = async (
+    answer: (assets: AssetUpload[]) => AssetUploadRun,
+    affordable = 100,
+  ) => {
+    const watch = spy();
+    watch.tools.upload = async (_hubUrl, assets) => answer(assets);
+    const report = await backfillBlueprintUnits(
+      { ...TARGET, buildpics: false },
+      unitsOf(2),
+      affordable,
+      watch.tools,
+    );
+    return report.stopped;
+  };
+  const refusing = (assets: AssetUpload[]): AssetUploadRun => ({
+    outcomes: assets.map(() => ({
+      result: "refused",
+      status: 422,
+      said: "Not square.",
+      verdict: "terminal",
+    })),
+    written: 0,
+    error: null,
+  });
+
+  it("says why the upload never started", async () => {
+    expect(await why(() => ({ outcomes: [], written: 0, error: "no" }))).toBe(
+      "no",
+    );
+  });
+
+  it("says what the hub said, also when the hour ran out", async () => {
+    expect(await why(refusing)).toBe("Not square.");
+    expect(await why(refusing, 1)).toBe("Not square.");
   });
 });
 

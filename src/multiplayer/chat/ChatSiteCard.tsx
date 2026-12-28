@@ -189,7 +189,7 @@ export function ChatLinkCard({
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{site}</span>
           <span className="block truncate text-muted-foreground text-xs">
-            {url}
+            <bdi dir="ltr">{url}</bdi>
           </span>
         </span>
         <ExternalLink className="size-3.5 shrink-0 opacity-60" aria-hidden />

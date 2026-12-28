@@ -100,6 +100,12 @@ describe("resolveStart", () => {
     );
   });
 
+  it("takes the bundled copy when a local one shares its id", () => {
+    const local = campaign("c1", "local", [mission("draft", "Draft")]);
+    const r = resolveStart({ campaign: "c1" }, [local, campaign("c1")]);
+    expect(r.status === "ok" && r.mission.id).toBe("m1");
+  });
+
   it("reports a mission the campaign does not have", () => {
     expect(issue({ campaign: "c1", mission: "m9" }, [campaign("c1")])).toBe(
       "start mission 'm9' is not in campaign 'Basic Training'",

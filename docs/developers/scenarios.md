@@ -55,7 +55,7 @@ Campaign missions have the same setting. A mission made from a scenario starts w
 
 ### Set the game and map
 
-A new scenario has no game and no map, and the editor cannot draw anything until it does. Press **Set up from preset** and pick a saved singleplayer preset. That copies the whole setup in: game, map, participants, start position type and mod options.
+A new scenario has no game and no map, and the editor cannot draw anything until it does. Press **Set up from preset** and pick a saved singleplayer preset. That copies the whole setup in: game, map, participants, start position type, start boxes, map options, mod options and restrictions.
 
 So the fastest start is to go to **Play > Singleplayer** first, configure the game, map, teams and AI you want, and save it as a preset. Picking a preset again later, with **Change setup**, replaces the setup and clears the per-team settings, because those are keyed to the participants the old preset had.
 
@@ -97,7 +97,7 @@ Rotation is the **Turn** button at the foot of the mode rail, which turns a quar
 
 Both act on everything selected, and the bar along the top says what that is.
 
-There is no Save button and no undo. Every change is written to disk as you make it. Text fields commit when you leave them or press Enter, sliders when you let go, and a drag when you release it.
+There is no Save button. Every change is written to disk as you make it, and undo and redo step through them one at a time, the scenario's name and description included. Text fields commit when you leave them or press Enter, sliders when you let go, and a drag when you release it.
 
 ## What you can place
 
@@ -384,7 +384,7 @@ If the game has no LuaUI, or the player has switched the mission widget off, the
 
 ## Restrictions
 
-**Building** is either anything the game allows, only a list of units, or everything but a list. **Commands withheld** is a list of engine command names the mission takes away, named the way the engine names them, so self destruct is `selfd`.
+**Building** is either anything the game allows, only a list of units, or everything but a list. **Commands withheld** is a list of engine command names the mission takes away, named the way the engine names them, so self destruct is `selfd`. Withholding `move` also takes away a game's own move order, the one a right click gives in Zero-K and in newer Balanced Annihilation builds. If the game's gadget handler does not tell gadgets who gave an order, the runtime cannot tell the player's orders from the mission's. A withheld command is then refused to both, and the log says so.
 
 **A restriction binds every team the scenario declares, not the player.** The format names no team, so binding the player alone would be a rule you never wrote, and it would leave you no way to restrict an enemy at all. `unlock_unit` is the other end of it: to make a rule that applies to the player only, write the restriction and then unlock the unit for everyone else.
 
@@ -414,7 +414,7 @@ In the saved scenario and the compiled mission this is `persistentVars`, a list 
 
 ## Test and play
 
-**Test in game** is in the Setup card at the top of the editor. It compiles the scenario, writes it where the game will look for it, **reads it back out and checks every reference resolves**, and only then starts the engine. A zone name a trigger points at that no longer exists stops there rather than playing as a trigger that never fires.
+**Test in game** is in the Setup card at the top of the editor. It compiles the scenario, writes it where the game will look for it, **reads it back out and checks every reference resolves**, and only then starts the engine. A zone name a trigger points at that no longer exists stops there rather than playing as a trigger that never fires. So does a feature that neither the game nor the map has. A player who starts the same scenario from **Play > Campaigns** is not stopped by a missing feature, and plays without it.
 
 If anything fails to resolve, nothing launches and every problem is listed at once, each located in editor terms, for example `Trigger "The gates open" (trigger-3), action 1, group`.
 
@@ -507,12 +507,11 @@ Importing it takes nothing but coilbox. Open Settings, then **Library > Import**
 
 Playing it needs the game it was written for. That machine also needs, in this order:
 
-1. **A loose Splinter Faction**, cloned into your Spring data folder as `games/SplinterFaction.sdd`. A packaged `.sd7` or `.sdz` cannot be written into, so it cannot take the runtime. The mission names its game `SplinterFaction $VERSION`, which is the archive name a loose checkout reports. A copy reporting a different name is a different game as far as the launch is concerned.
+1. **A loose Splinter Faction, 0.2.26 or newer**, cloned into your Spring data folder as `games/SplinterFaction.sdd`. Older versions name some of the mission's units differently, and run their own start and ending over the top of it. A packaged `.sd7` or `.sdz` cannot be written into, so it cannot take the runtime. The mission names its game `SplinterFaction $VERSION`, which is the archive name a loose checkout reports. A copy reporting a different name is a different game as far as the launch is concerned.
 2. **The mission runtime installed into it.** Follow [adding the runtime to your game](mission-runtime.md#adding-the-runtime-to-your-game) with Splinter Faction.
-3. **The three adoption guards.** They are not upstream in Splinter Faction yet, so this repo keeps them as `scripts/sf-proof/splinterfaction-guards.patch`. Without them the game's own end conditions end the mission early, and its faction picker and start-spot picker run over the top of a mission that is already playing. See [running the proof yourself](mission-runtime.md#running-the-proof-yourself).
-4. **The map `AcidicQuarry 5.17`** in `maps/`. A scenario's zones are map coordinates, so this mission plays on that map and no other.
+3. **The map `AcidicQuarry 5.17`** in `maps/`. A scenario's zones are map coordinates, so this mission plays on that map and no other.
 
-With all four the mission is on the **Standalone scenarios** card under **Play > Campaigns**, with a **Play** button, and **Test in game** in the editor runs the same pipeline.
+With all three the mission is on the **Standalone scenarios** card under **Play > Campaigns**, with a **Play** button, and **Test in game** in the editor runs the same pipeline.
 
 The export is built from `src/scenario/fixtures/jericho.json` by `bun scripts/build-jericho-export.mjs`, and `src/scenario/example.test.ts` fails if the two ever drift apart.
 

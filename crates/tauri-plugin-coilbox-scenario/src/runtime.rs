@@ -11,7 +11,8 @@
 //! Only a loose game can be written to. A packaged `.sd7`/`.sdz` is read-only,
 //! and gets the test mutator instead (issue #754).
 
-use coilbox_springlua::{resolve_case, SpringLua};
+use coilbox_springlua::{resolve_case, stays_inside, SpringLua};
+use std::collections::HashSet;
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Runtime};
@@ -110,6 +111,8 @@ fn vendored_files(root: &Path) -> Vec<PathBuf> {
     files
 }
 
+/// The files under `dir`, which may be a link. A linked folder in it is not gone
+/// into, because what is there is in another place as well or not the game's.
 fn walk(dir: &Path, rel: &Path, files: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
@@ -121,10 +124,10 @@ fn walk(dir: &Path, rel: &Path, files: &mut Vec<PathBuf>) {
         }
         let path = entry.path();
         let child = rel.join(&name);
-        if path.is_dir() {
-            walk(&path, &child, files);
-        } else {
+        if !path.is_dir() {
             files.push(child);
+        } else if !path.is_symlink() {
+            walk(&path, &child, files);
         }
     }
 }
@@ -155,6 +158,56 @@ fn runtime_owned(key: &str) -> bool {
             .is_some_and(|name| name.starts_with("coilbox_"))
 }
 
+/// Refuse a `path` in the game at `root` that a link leads out of the game.
+pub fn refuse_way_out(root: &Path, path: &Path) -> Result<(), String> {
+    if stays_inside(root, path) {
+        return Ok(());
+    }
+    Err(format!(
+        "a link leads {} out of the game's folder. Replace the link with what it leads to",
+        path.display()
+    ))
+}
+
+/// Where in `root` an install puts each of `files`, once the trees spelled as in
+/// `gone` are no longer there. With none gone it is what [`resolve_case`] gives.
+fn places(root: &Path, files: &[PathBuf], gone: &[OsString]) -> Vec<PathBuf> {
+    let spelled = |tree: &OsStr| {
+        let wanted = tree.to_string_lossy().to_lowercase();
+        let left: Vec<OsString> = std::fs::read_dir(root)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|entry| entry.file_name())
+            .filter(|name| name.to_string_lossy().to_lowercase() == wanted)
+            .filter(|name| !gone.contains(name))
+            .collect();
+        match left.first() {
+            Some(first) if !left.iter().any(|name| name == tree) => first.clone(),
+            _ => tree.to_os_string(),
+        }
+    };
+    files
+        .iter()
+        .map(|rel| {
+            let mut parts = rel.iter();
+            let tree = parts.next().unwrap_or_default();
+            resolve_case(&root.join(spelled(tree)), parts.as_path())
+        })
+        .collect()
+}
+
+/// Refuse an install that a link would lead out of `root`, given where it puts
+/// the runtime's files.
+fn refuse_places(root: &Path, places: &[PathBuf]) -> Result<(), String> {
+    let notice = resolve_case(root, Path::new(NOTICE_DIR));
+    let notices = NOTICE_FILES.map(|(name, _)| notice.join(name));
+    places
+        .iter()
+        .chain(&notices)
+        .try_for_each(|path| refuse_way_out(root, path))
+}
+
 /// Copy the vendored trees from `src` into the game at `dest`, then drop what an
 /// older install left behind. Returns the files written, relative to `dest`.
 ///
@@ -165,6 +218,10 @@ fn runtime_owned(key: &str) -> bool {
 /// Every destination is spelled the way `dest` already spells it, so a game's
 /// own `LuaRules/` takes the runtime rather than a second `luarules/` growing
 /// beside it on a case-sensitive filesystem (issue #798).
+///
+/// Nothing is written or removed when a link leads any of the places it writes
+/// to out of `dest`. What it has written is never removed as an older install's,
+/// whatever other name a link gives it.
 pub fn install(src: &Path, dest: &Path) -> Result<Vec<String>, String> {
     let files = vendored_files(src);
     if files.is_empty() {
@@ -173,49 +230,65 @@ pub fn install(src: &Path, dest: &Path) -> Result<Vec<String>, String> {
             src.display()
         ));
     }
-    let mut written = Vec::new();
-    for rel in &files {
-        let to = resolve_case(dest, rel);
+    let written: Vec<String> = files.iter().map(|rel| key(rel)).collect();
+    let places = places(dest, &files, &[]);
+    refuse_places(dest, &places)?;
+    let stale: Vec<PathBuf> = vendored_files(dest)
+        .into_iter()
+        .filter(|rel| {
+            let key = key(rel);
+            runtime_owned(&key) && !written.contains(&key)
+        })
+        .map(|rel| dest.join(rel))
+        .collect();
+    for (rel, to) in files.iter().zip(&places) {
         if let Some(parent) = to.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
         }
-        std::fs::copy(src.join(rel), &to)
+        std::fs::copy(src.join(rel), to)
             .map_err(|e| format!("could not write {}: {e}", to.display()))?;
-        written.push(key(rel));
     }
-    for rel in vendored_files(dest) {
-        let key = key(&rel);
-        if runtime_owned(&key) && !written.contains(&key) {
-            let stale = dest.join(&rel);
-            std::fs::remove_file(&stale)
-                .map_err(|e| format!("could not remove {}: {e}", stale.display()))?;
-        }
+    let ours: HashSet<PathBuf> = places
+        .iter()
+        .filter_map(|to| to.canonicalize().ok())
+        .collect();
+    for path in stale.iter().filter(|path| !is_one_of(path, &ours)) {
+        std::fs::remove_file(path)
+            .map_err(|e| format!("could not remove {}: {e}", path.display()))?;
     }
-    install_notice(dest)?;
+    install_notice(&resolve_case(dest, Path::new(NOTICE_DIR)), &ours)?;
     Ok(written)
 }
 
-/// Write the licence notice into `dest`, and drop any file an older notice left
-/// in the folder. Not part of the list [`install`] returns, which is the runtime's
+/// Whether `path` really is one of `places`, which have no links left in them.
+fn is_one_of(path: &Path, places: &HashSet<PathBuf>) -> bool {
+    path.canonicalize().is_ok_and(|real| places.contains(&real))
+}
+
+/// Write the licence notice into `dir`, and drop any file an older notice left
+/// in the folder. One that is a link is another folder of the game's, so nothing
+/// is dropped there, and neither is one of `ours`, the runtime's files. Not part of the list [`install`] returns, which is the runtime's
 /// files.
 ///
 /// Every game that takes the runtime takes this, the generated test games
 /// included: the install is one call, and a copy in a folder that never leaves
 /// the machine does no harm.
-fn install_notice(dest: &Path) -> Result<(), String> {
-    let dir = resolve_case(dest, Path::new(NOTICE_DIR));
-    std::fs::create_dir_all(&dir)
-        .map_err(|e| format!("could not create {}: {e}", dir.display()))?;
+fn install_notice(dir: &Path, ours: &HashSet<PathBuf>) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
     for (name, bytes) in NOTICE_FILES {
         let to = dir.join(name);
         std::fs::write(&to, bytes).map_err(|e| format!("could not write {}: {e}", to.display()))?;
     }
-    if let Ok(entries) = std::fs::read_dir(&dir) {
+    if dir.is_symlink() {
+        return Ok(());
+    }
+    if let Ok(entries) = std::fs::read_dir(dir) {
         for entry in entries.flatten() {
             let name = entry.file_name();
             let path = entry.path();
-            if path.is_file() && !NOTICE_FILES.iter().any(|(own, _)| OsStr::new(own) == name) {
+            let own = NOTICE_FILES.iter().any(|(own, _)| OsStr::new(own) == name);
+            if path.is_file() && !own && !is_one_of(&path, ours) {
                 std::fs::remove_file(&path)
                     .map_err(|e| format!("could not remove {}: {e}", path.display()))?;
             }
@@ -225,7 +298,7 @@ fn install_notice(dest: &Path) -> Result<(), String> {
 }
 
 /// Every directory in `root` that is a spelling of the vendored tree `tree`,
-/// sorted.
+/// sorted. One that a link leads out of `root` is not the game's, and is left out.
 ///
 /// Usually one, and on Windows and macOS never more than one. A Linux game that
 /// coilbox installed into before issue #798 has two: the `LuaRules/` the game
@@ -236,9 +309,9 @@ fn spellings_of(root: &Path, tree: &str) -> Vec<OsString> {
     };
     let mut found: Vec<OsString> = entries
         .flatten()
-        .filter(|e| e.path().is_dir())
+        .filter(|e| e.file_name().to_string_lossy().to_lowercase() == tree)
+        .filter(|e| e.path().is_dir() && stays_inside(root, &e.path()))
         .map(|e| e.file_name())
-        .filter(|name| name.to_string_lossy().to_lowercase() == tree)
         .collect();
     found.sort();
     found
@@ -327,13 +400,13 @@ fn losing_trees(root: &Path, shipped: &[String]) -> Vec<OsString> {
 /// Remove `dir` and everything under it that is now empty, deepest first.
 ///
 /// `remove_dir` refuses a directory with anything in it, so a tree still holding
-/// the game's own files stays and only the folders coilbox emptied go.
+/// the game's own files stays and only the folders coilbox emptied go. A linked
+/// folder is not gone into.
 fn prune_empty_dirs(dir: &Path) {
     if let Ok(entries) = std::fs::read_dir(dir) {
         for entry in entries.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                prune_empty_dirs(&path);
+            if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                prune_empty_dirs(&entry.path());
             }
         }
     }
@@ -350,7 +423,8 @@ fn prune_empty_dirs(dir: &Path) {
 ///
 /// This is the one place coilbox removes a file from a folder it did not
 /// necessarily write, which is why it is an explicit act rather than something
-/// an install does on its way past.
+/// an install does on its way past. Nothing is removed when the install would be
+/// refused.
 pub fn consolidate(src: &Path, root: &Path, apply: bool) -> Result<Vec<String>, String> {
     let found = duplicates(src, root);
     let removed: Vec<String> = found
@@ -362,9 +436,26 @@ pub fn consolidate(src: &Path, root: &Path, apply: bool) -> Result<Vec<String>, 
     }
     // Read before anything is removed, because emptying a tree is what changes
     // the answer, and the folders to drop are the ones that lost the file.
-    let shipped: Vec<String> = vendored_files(src).iter().map(|rel| key(rel)).collect();
-    let losers = losing_trees(root, &shipped);
-    for rel in &found {
+    let shipped = vendored_files(src);
+    let keys: Vec<String> = shipped.iter().map(|rel| key(rel)).collect();
+    let losers = losing_trees(root, &keys);
+    move_into_one(src, root, &shipped, &found, &losers)?;
+    Ok(removed)
+}
+
+/// Remove the files in `found` and the trees in `losers`, then install again. A
+/// tree that still holds something of the game's stays, so the install is checked
+/// both with and without them first.
+fn move_into_one(
+    src: &Path,
+    root: &Path,
+    shipped: &[PathBuf],
+    found: &[PathBuf],
+    losers: &[OsString],
+) -> Result<(), String> {
+    refuse_places(root, &places(root, shipped, losers))?;
+    refuse_places(root, &places(root, shipped, &[]))?;
+    for rel in found {
         let path = root.join(rel);
         std::fs::remove_file(&path)
             .map_err(|e| format!("could not remove {}: {e}", path.display()))?;
@@ -372,8 +463,7 @@ pub fn consolidate(src: &Path, root: &Path, apply: bool) -> Result<Vec<String>, 
     for spelling in losers {
         prune_empty_dirs(&root.join(spelling));
     }
-    install(src, root)?;
-    Ok(removed)
+    install(src, root).map(|_| ())
 }
 
 /// Unwrap Lua's `[string "name"]:` chunk markers.
@@ -525,6 +615,198 @@ mod tests {
     #[test]
     fn no_runtime_beside_the_binary_is_no_runtime() {
         assert_eq!(bundled_runtime_dir(Path::new("/app"), |_| false), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_install_writes_and_removes_in_the_game_only() {
+        use std::os::unix::fs::symlink;
+        let src = source_tree();
+        // A tree, a folder in one, a file and the notice.
+        for name in [
+            "luaui",
+            "luarules/gadgets",
+            "missions/runtime.lua",
+            NOTICE_DIR,
+        ] {
+            let tmp = tempfile::tempdir().expect("tempdir");
+            let (game, other) = (tmp.path().join("game"), tmp.path().join("other"));
+            std::fs::create_dir_all(&other).expect("mkdir");
+            std::fs::write(other.join("coilbox_old.lua"), "other").expect("write");
+            let link = game.join(name);
+            std::fs::create_dir_all(link.parent().unwrap()).expect("mkdir");
+            let to = if name.ends_with(".lua") {
+                other.join("coilbox_old.lua")
+            } else {
+                other.clone()
+            };
+            symlink(to, &link).expect("link");
+
+            let said = install(src.path(), &game).expect_err(name);
+            assert!(said.contains("out of the game's folder"), "{name}: {said}");
+            let left: Vec<_> = std::fs::read_dir(&other).unwrap().flatten().collect();
+            assert_eq!(left.len(), 1, "{name}");
+            let text = std::fs::read_to_string(other.join("coilbox_old.lua")).unwrap();
+            assert_eq!(text, "other", "{name}");
+            assert!(!game.join("luaui/widgets").exists(), "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_install_keeps_what_it_wrote_whatever_links_lead_there() {
+        use std::os::unix::fs::symlink;
+        let src = source_tree();
+        for (link, to) in [
+            ("luarules/again", "gadgets"),
+            ("luarules/up", "."),
+            ("luaui/top", ".."),
+            (
+                "luarules/gadgets/coilbox_same.lua",
+                "coilbox_mission_runtime.lua",
+            ),
+        ] {
+            let game = tempfile::tempdir().expect("tempdir");
+            install(src.path(), game.path()).expect("first");
+            symlink(to, game.path().join(link)).expect("link");
+            std::fs::write(game.path().join("luarules/coilbox_old.lua"), "").expect("write");
+
+            let written = install(src.path(), game.path()).expect(link);
+            for rel in &written {
+                assert!(game.path().join(rel).is_file(), "{link}: {rel}");
+            }
+            assert!(!game.path().join("luarules/coilbox_old.lua").exists());
+        }
+        // Links in place of where the runtime goes.
+        for (link, real) in [
+            ("luarules/mission_runtime", "luarules/coilbox_store"),
+            ("luarules/gadgets", NOTICE_DIR),
+            (NOTICE_DIR, "luarules/gadgets"),
+        ] {
+            let game = tempfile::tempdir().expect("tempdir");
+            let (link, real) = (game.path().join(link), game.path().join(real));
+            std::fs::create_dir_all(&real).expect("mkdir");
+            std::fs::create_dir_all(link.parent().unwrap()).expect("mkdir");
+            symlink(&real, &link).expect("link");
+            for _ in 0..2 {
+                for rel in install(src.path(), game.path()).expect("install") {
+                    assert!(
+                        game.path().join(&rel).is_file(),
+                        "{}: {rel}",
+                        link.display()
+                    );
+                }
+            }
+        }
+    }
+
+    /// Each of the links doubles the folders at every level, so going into them
+    /// would not end.
+    #[cfg(unix)]
+    #[test]
+    fn two_links_to_the_folder_above_do_not_hold_up_an_install() {
+        use std::os::unix::fs::symlink;
+        let src = source_tree();
+        let game = tempfile::tempdir().expect("tempdir");
+        install(src.path(), game.path()).expect("first");
+        symlink(".", game.path().join("luarules/a")).expect("link");
+        symlink("..", game.path().join("luarules/b")).expect("link");
+
+        install(src.path(), game.path()).expect("second");
+        assert_eq!(vendored_files(game.path()), vendored_files(src.path()));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_folder_the_install_does_not_use_is_left_alone() {
+        let src = source_tree();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let (game, other) = (tmp.path().join("game"), tmp.path().join("other"));
+        std::fs::create_dir_all(game.join("luarules")).expect("mkdir");
+        std::fs::create_dir_all(&other).expect("mkdir");
+        std::fs::write(other.join("coilbox_old.lua"), "other").expect("write");
+        std::os::unix::fs::symlink(&other, game.join("luarules/more")).expect("link");
+
+        install(src.path(), &game).expect("install");
+        assert!(game.join("luarules/more/coilbox_old.lua").is_file());
+    }
+
+    /// The places are worked out for a tree that is still there, so this means the
+    /// same where two spellings of one folder cannot exist.
+    #[test]
+    fn the_places_are_those_left_when_a_tree_has_gone() {
+        let game = tempfile::tempdir().expect("tempdir");
+        std::fs::create_dir_all(game.path().join("LuaRules/Gadgets")).expect("mkdir");
+        let files = [PathBuf::from("luarules/gadgets/x.lua")];
+
+        assert_eq!(
+            places(game.path(), &files, &[]),
+            [game.path().join("LuaRules/Gadgets/x.lua")]
+        );
+        let gone = places(game.path(), &files, &["LuaRules".into()]);
+        assert!(gone[0].starts_with(game.path().join("luarules")));
+        if std::fs::create_dir(game.path().join("luarules")).is_ok() {
+            assert_eq!(
+                places(game.path(), &files, &["luarules".into()]),
+                [game.path().join("LuaRules/Gadgets/x.lua")]
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_refused_move_into_one_tree_removes_nothing() {
+        let src = source_tree();
+        let shipped = vendored_files(src.path());
+        for linked in ["LuaUI", "missions", NOTICE_DIR] {
+            let tmp = tempfile::tempdir().expect("tempdir");
+            let (game, other) = (tmp.path().join("game"), tmp.path().join("other"));
+            let old = PathBuf::from("luarules/gadgets/coilbox_mission_runtime.lua");
+            std::fs::create_dir_all(game.join("luarules/gadgets")).expect("mkdir");
+            std::fs::create_dir_all(&other).expect("mkdir");
+            std::fs::write(game.join(&old), "-- old").expect("write");
+            std::os::unix::fs::symlink(&other, game.join(linked)).expect("link");
+
+            let found = [old.clone()];
+            let said = move_into_one(src.path(), &game, &shipped, &found, &["luarules".into()])
+                .expect_err(linked);
+            assert!(
+                said.contains("out of the game's folder"),
+                "{linked}: {said}"
+            );
+            assert!(game.join(&old).is_file(), "{linked}");
+        }
+    }
+
+    /// The same through [`consolidate`], where two spellings can exist.
+    #[cfg(unix)]
+    #[test]
+    fn a_refused_consolidation_removes_nothing() {
+        let Some(game) = game_with_two_spellings() else {
+            return;
+        };
+        let src = source_tree();
+        let other = tempfile::tempdir().expect("tempdir");
+        std::os::unix::fs::symlink(other.path(), game.path().join("LuaUI")).expect("link");
+        let before = duplicates(src.path(), game.path());
+
+        assert!(consolidate(src.path(), game.path(), true).is_err());
+        assert_eq!(duplicates(src.path(), game.path()), before);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_install_goes_through_links_that_stay_in_the_game() {
+        let src = source_tree();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let (game, linked) = (tmp.path().join("game"), tmp.path().join("linked"));
+        std::fs::create_dir_all(game.join("lua/ui")).expect("mkdir");
+        std::os::unix::fs::symlink("lua/ui", game.join("LuaUI")).expect("link");
+        std::os::unix::fs::symlink(&game, &linked).expect("link");
+
+        install(src.path(), &linked).expect("install");
+        assert!(game.join("lua/ui/widgets/coilbox_objectives.lua").is_file());
+        assert_eq!(read_marker(&linked).expect("marker")["version"], 1);
     }
 
     #[test]

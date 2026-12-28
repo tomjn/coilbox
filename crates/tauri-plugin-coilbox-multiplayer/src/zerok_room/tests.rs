@@ -71,7 +71,7 @@ fn a_join_puts_us_in_the_room_with_its_whole_roster() {
     assert_eq!(
         replies(&state, &actions),
         vec![
-            r#"UpdateUserBattleStatus {"AllyNumber":0,"IsSpectator":true,"Name":"someone","Sync":2}"#
+            r#"UpdateUserBattleStatus {"Name":"someone","AllyNumber":0,"IsSpectator":true,"Sync":2}"#
         ]
     );
 }
@@ -96,7 +96,7 @@ fn a_seat_asked_for_before_the_join_is_sent_when_the_join_lands() {
     assert_eq!(
         replies(&state, &actions),
         vec![
-            r#"UpdateUserBattleStatus {"AllyNumber":1,"IsSpectator":false,"Name":"someone","Sync":1}"#
+            r#"UpdateUserBattleStatus {"Name":"someone","AllyNumber":1,"IsSpectator":false,"Sync":1}"#
         ]
     );
 }
@@ -501,14 +501,11 @@ fn a_join_names_the_battle_and_leaves_an_empty_password_out() {
 /// campaign and hands out its rooms itself.
 #[test]
 fn the_battle_modes_are_the_ones_a_person_may_open_a_room_in() {
-    assert_eq!(autohost_mode("custom"), Some(types::AutohostMode::None));
-    assert_eq!(autohost_mode("teams"), Some(types::AutohostMode::Teams));
-    assert_eq!(autohost_mode("1v1"), Some(types::AutohostMode::Game1v1));
-    assert_eq!(autohost_mode("ffa"), Some(types::AutohostMode::GameFFA));
-    assert_eq!(
-        autohost_mode("coop"),
-        Some(types::AutohostMode::GameChickens)
-    );
+    assert_eq!(autohost_mode("custom"), Some(types::BattleMode::Custom));
+    assert_eq!(autohost_mode("teams"), Some(types::BattleMode::Teams));
+    assert_eq!(autohost_mode("1v1"), Some(types::BattleMode::OneVsOne));
+    assert_eq!(autohost_mode("ffa"), Some(types::BattleMode::FreeForAll));
+    assert_eq!(autohost_mode("coop"), Some(types::BattleMode::Coop));
     assert_eq!(autohost_mode("planetwars"), None);
     assert_eq!(autohost_mode(""), None);
 }
@@ -527,13 +524,13 @@ fn opening_a_room_asks_for_a_title_a_map_a_size_and_a_mode() {
             &[RoomAction::Open {
                 title: "someone's game".into(),
                 map: Some("Comet Catcher Remake 1.8".into()),
-                mode: types::AutohostMode::None,
+                mode: types::BattleMode::Custom,
                 max_players: 8,
                 password: Some("hunter2".into()),
             }]
         ),
         vec![
-            r#"OpenBattle {"Header":{"Map":"Comet Catcher Remake 1.8","MaxPlayers":8,"Mode":0,"Password":"hunter2","Title":"someone's game"}}"#
+            r#"OpenBattle {"Header":{"Title":"someone's game","Mode":0,"Password":"hunter2","Map":"Comet Catcher Remake 1.8","MaxPlayers":8}}"#
         ]
     );
 }
@@ -550,12 +547,12 @@ fn opening_a_room_without_a_password_or_a_map_leaves_both_out() {
             &[RoomAction::Open {
                 title: "someone's game".into(),
                 map: None,
-                mode: types::AutohostMode::Teams,
+                mode: types::BattleMode::Teams,
                 max_players: 16,
                 password: Some(String::new()),
             }]
         ),
-        vec![r#"OpenBattle {"Header":{"MaxPlayers":16,"Mode":6,"Title":"someone's game"}}"#]
+        vec![r#"OpenBattle {"Header":{"Title":"someone's game","Mode":6,"MaxPlayers":16}}"#]
     );
 }
 
@@ -572,14 +569,14 @@ fn opening_a_room_leaves_the_one_we_are_already_in() {
             &[RoomAction::Open {
                 title: "someone's game".into(),
                 map: None,
-                mode: types::AutohostMode::None,
+                mode: types::BattleMode::Custom,
                 max_players: 8,
                 password: None,
             }]
         ),
         vec![
             r#"LeaveBattle {"BattleID":42}"#,
-            r#"OpenBattle {"Header":{"MaxPlayers":8,"Mode":0,"Title":"someone's game"}}"#,
+            r#"OpenBattle {"Header":{"Title":"someone's game","Mode":0,"MaxPlayers":8}}"#,
         ]
     );
 }
@@ -616,7 +613,7 @@ fn every_status_carries_our_name_and_the_sync_flag() {
     assert_eq!(
         sent,
         vec![
-            r#"UpdateUserBattleStatus {"AllyNumber":3,"IsSpectator":false,"Name":"someone","Sync":1}"#
+            r#"UpdateUserBattleStatus {"Name":"someone","AllyNumber":3,"IsSpectator":false,"Sync":1}"#
         ]
     );
 }
@@ -643,7 +640,7 @@ fn seating_a_bot_names_it_and_says_who_owns_it() {
             }]
         ),
         vec![
-            r#"UpdateBotStatus {"AiLib":"CAI","AllyNumber":1,"Name":"CAI (1)","Owner":"someone"}"#
+            r#"UpdateBotStatus {"Name":"CAI (1)","AiLib":"CAI","AllyNumber":1,"Owner":"someone"}"#
         ]
     );
 }
@@ -689,7 +686,7 @@ fn a_room_command_goes_out_as_battle_chat() {
                 text: "!start".into()
             }]
         ),
-        vec![r#"Say {"IsEmote":false,"Place":1,"Ring":false,"Text":"!start"}"#]
+        vec![r#"Say {"Place":1,"Text":"!start","IsEmote":false,"Ring":false}"#]
     );
 }
 

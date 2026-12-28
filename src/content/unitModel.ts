@@ -136,8 +136,8 @@ export interface BuiltModel {
  * that. A `.3do` face can also name a Total Annihilation palette entry rather
  * than a texture, which is why `UNTEXTURED` exists above.
  */
-function modelTexture(file: string): THREE.Texture {
-  return springTexture(unitModelTextureUrl(file));
+function modelTexture(file: string, format: string): THREE.Texture {
+  return springTexture(unitModelTextureUrl(file), format === "3do");
 }
 
 /** Whether the loader has finished with this texture, either way. */
@@ -208,7 +208,7 @@ export function prepareTextureAtlas(
 async function buildTextureAtlas(
   files: string[],
 ): Promise<UnitTextureAtlas | null> {
-  const loaded = files.map(modelTexture);
+  const loaded = files.map((file) => modelTexture(file, "3do"));
   await whenSettled(loaded);
 
   // A texture the loader gave up on has no pixels to pack, so it keeps the
@@ -371,7 +371,7 @@ export function buildModel(
     const file = texture?.file;
     const hex = paletteHex(texture);
     const material = new THREE.MeshStandardMaterial({
-      map: file ? modelTexture(file) : null,
+      map: file ? modelTexture(file, model.format) : null,
       color: file
         ? 0xffffff
         : (hex ?? (texture?.teamColour ? teamColour : UNTEXTURED)),
@@ -389,7 +389,9 @@ export function buildModel(
       // pair for the whole model. A model that names no second texture, or
       // whose second texture is not in the archive, draws whole.
       const mask = model.texture2?.file;
-      if (mask) cutOutHiddenPixels(material, modelTexture(mask));
+      if (mask) {
+        cutOutHiddenPixels(material, modelTexture(mask, model.format));
+      }
     }
     materials.set(key, material);
     return material;
@@ -419,7 +421,11 @@ export function buildModel(
           2,
         ),
       );
-      geometry.setIndex(group.indices);
+      geometry.setIndex(
+        Array.isArray(group.indices)
+          ? group.indices
+          : new THREE.BufferAttribute(group.indices, 1),
+      );
       geometries.push(geometry);
       node.add(new THREE.Mesh(geometry, materialFor(group.texture)));
     }

@@ -23,6 +23,7 @@ import { attachWheelRelease } from "../../lib/wheelRelease";
 import { groundHit } from "../../mapconv/pages/components/wheelGate";
 import type { GalaxyDoc, Incursion, NodeStar } from "../model";
 import { planetOf } from "../planets";
+import type { Unrest } from "../unrest";
 import {
   createAdaptiveResolution,
   createDisplayClock,
@@ -31,15 +32,22 @@ import { buildBackdrop, buildLandBackdrop } from "./backdrop";
 import { bodyLabel, type VoidBody } from "./bodies";
 import { encodePicture, isUniform, nextTask, uprightOpaque } from "./capture";
 import { buildCityLayer } from "./cityLayer";
+import { buildCloudShadowLayer } from "./cloudShadowLayer";
 import { buildCueLayer } from "./cueLayer";
 import { buildEndMarkerLayer } from "./endMarkerLayer";
 import { terminalApron } from "./ferries";
 import { buildFerryLayer } from "./ferryLayer";
+import { fireEmitters } from "./fires";
 import { createFocus } from "./focus";
 import { buildForestLayer, type ForestLayer } from "./forest3d/forestLayer";
 import type { ForestPlantInput } from "./forest3d/plant";
-import { sendable, usePlantedForest } from "./forest3d/usePlantedForest";
-import { createFrameScheduler, needsAnotherFrame } from "./frameDemand";
+import { usePlantedForest } from "./forest3d/usePlantedForest";
+import {
+  createFrameScheduler,
+  type FrameActivity,
+  onlyOverPicture,
+  refreshesUntilNext,
+} from "./frameDemand";
 import { framingDistance, leavesRoom } from "./framing";
 import { globeRadius } from "./globe/bend";
 import { syncDrawingCamera, tiltHolder } from "./globe/camera";
@@ -47,6 +55,7 @@ import { bendMarks } from "./globe/labels";
 import { buildPlanet, type PlanetSurface, planetLook } from "./globe/planet";
 import { pointerPath, walkPointerPath } from "./globe/pointer";
 import { type GroundLayer, paintGround } from "./groundLayer";
+import { buildHeatHazeLayer } from "./heatHazeLayer";
 import {
   type LabelElement,
   type LabelInput,
@@ -61,13 +70,21 @@ import {
   type LandmarkLayer,
   landmarkNodes,
   placeLandmarks,
-  terrainColourReader,
 } from "./landmarks/landmarkLayer";
+import { landmarkModelInput } from "./landmarks/models";
+import { useLandmarkModels } from "./landmarks/useLandmarkModels";
+import { sendable } from "./landWork";
 import { hashString } from "./layout";
 import { layoutLevelledMap } from "./levelledMap";
 import { MapLoading, useMapLoadingFade } from "./MapLoading";
 import { type PlacementSurface, spaceSurface } from "./modelPlacement";
+import { nameColour, nameShadow } from "./nameStyle";
 import { createOwners } from "./owners";
+import {
+  buildParticleLayer,
+  mapWind,
+  type ParticleEmitter,
+} from "./particleLayer";
 import { pickLocation } from "./picking";
 import {
   type PlacedModelSources,
@@ -78,6 +95,7 @@ import { buildPlayLayer } from "./playLayer";
 import { buildProvinceLayer } from "./provinceLayer";
 import { reliefPixels } from "./relief";
 import { createSelection } from "./selection";
+import { createStillMap } from "./stillMap";
 import {
   cameraFloorAt,
   clampPanToSheet,
@@ -106,6 +124,7 @@ import {
 } from "./towns3d/townModelLayer";
 import { openTownGrid, townClearings } from "./towns3d/townPlan";
 import { createVisibility } from "./visibility";
+import { weatherEmitters, weatherFor } from "./weather";
 
 /**
  * The 3D strategic map: a tilted look-down over the galactic plane. The
@@ -219,6 +238,18 @@ interface GalaxyViewProps {
   playerFactionId: string;
   selectedId?: string | null;
   incursion?: Incursion;
+  /**
+   * The locations that burn or smoulder, from `unrestOf`. Read on a terrain
+   * map only, where fire and smoke stand over each one the player can see.
+   * They are particles, so they show when {@link emitters} do.
+   */
+  unrest?: ReadonlyMap<string, Unrest>;
+  /**
+   * Particle emitters drawn over a terrain map beside its planet's weather, in
+   * the order given for those at one place. Neither is drawn with effects off,
+   * reduce motion on or in performance mode. Driven live, no scene rebuild.
+   */
+  emitters?: readonly ParticleEmitter[];
   /**
    * The locations the player can attack this turn, from `attackableNodes`.
    * Read on a terrain map only, where each one is picked out. A run with
@@ -599,7 +630,7 @@ export function starSystemLabel(system: StarSystem): string {
 /**
  * Rare exotic stellar phenomena, shared across conquest and warpath so both skies
  * gain a few unusual systems. Kept sparse (a few percent) and physically-grounded
- * — a blue-white pulsar, a pulsing variable, a ringed gas giant, a dying carbon
+ * — a blue-white pulsar, a pulsing variable, a gas giant, a dying carbon
  * star. The warlord's black hole is deliberately *not* here (boss-only). Rolled
  * on an independent `-exotic` hash, so no existing star assignment shifts.
  */
@@ -617,7 +648,7 @@ function exoticLabel(exotic: ExoticClass): string {
     case "variable":
       return t`variable star`;
     case "gasgiant":
-      return t`ringed gas giant`;
+      return t`gas giant`;
     case "carbon":
       return t`carbon star`;
     case "dysonswarm":
@@ -671,6 +702,8 @@ export function GalaxyView({
   playerFactionId,
   selectedId,
   incursion,
+  unrest,
+  emitters,
   attackableIds,
   onSelect,
   visibleIds,
@@ -714,6 +747,9 @@ export function GalaxyView({
   const ownersRef = useRef(owners);
   const selectedRef = useRef<string | null | undefined>(selectedId);
   const incursionRef = useRef(incursion);
+  const unrestRef = useRef(unrest);
+  const emittersRef = useRef(emitters);
+  const applyEmittersRef = useRef<(() => void) | null>(null);
   const attackableRef = useRef<Set<string> | undefined>(attackableIds);
   const visibleRef = useRef<Set<string> | undefined>(visibleIds);
   const emphasisRef = useRef<Map<string, NodeEmphasis> | undefined>(emphasis);
@@ -899,8 +935,25 @@ export function GalaxyView({
       roads: map.plan.roads,
     };
   }, [levelled, performanceMode, terrainSpec, terrainBiomes, galaxy]);
-  const { pending: forestPending, planted: plantedForest } =
+  const { pending: forestPending, result: plantedForest } =
     usePlantedForest(forestInput);
+
+  // The landmarks' shapes, which the scene waits for as it does for the trees,
+  // because what is drawn at a location depends on how tall its landmark is.
+  const landmarkInput = useMemo(() => {
+    const surface = levelled?.map.layout.surface;
+    if (!surface || !levelled.landmarkSites?.size) return undefined;
+    return landmarkModelInput(
+      surface,
+      galaxy,
+      levelled.dressing,
+      terrainBiomes?.planet,
+      terrainColor,
+      levelled.landmarkSites,
+    );
+  }, [levelled, galaxy, terrainBiomes, terrainColor]);
+  const { pending: landmarksPending, result: landmarkModels } =
+    useLandmarkModels(landmarkInput);
   // What the ground's bake is drawn from, so a later view of the same land
   // shows it with no bake. The forest is the same object only when it was
   // planted from the same levelled land. See `KeptBake` in terrainBake.ts.
@@ -934,7 +987,8 @@ export function GalaxyView({
     [projection, terrainColor, terrainHeights],
   );
   const loading =
-    !!terrainSpec && (!levelled || forestPending || drawn.stage !== "ready");
+    !!terrainSpec &&
+    (!levelled || landmarksPending || forestPending || drawn.stage !== "ready");
   const fade = useMapLoadingFade(loading, reduceMotion);
   const coveredRef = useRef(fade.shown);
   coveredRef.current = fade.shown;
@@ -943,11 +997,12 @@ export function GalaxyView({
   const stagesDone: string[] = [];
   let stage = t`Building the land…`;
   let progress: { done: number; total: number } | undefined;
-  if (levelled) {
+  const landBuilt = levelled && !landmarksPending;
+  if (landBuilt) {
     stagesDone.push(t`Land built`);
     stage = t`Planting the forest…`;
   }
-  if (levelled && !forestPending) {
+  if (landBuilt && !forestPending) {
     if (forestInput) stagesDone.push(t`Forest planted`);
     stage = t`Compiling shaders…`;
   }
@@ -955,7 +1010,7 @@ export function GalaxyView({
     drawn.stage === "ground" || drawn.stage === "ready"
       ? drawn.total
       : undefined;
-  if (levelled && !forestPending && bakeTotal !== undefined) {
+  if (landBuilt && !forestPending && bakeTotal !== undefined) {
     stagesDone.push(t`Shaders compiled`);
     stage = t`Painting the ground…`;
     progress =
@@ -972,7 +1027,7 @@ export function GalaxyView({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    if (!levelled || forestPending) return;
+    if (!levelled || landmarksPending || forestPending) return;
     // Land shown before has its ground baked already, and nothing to wait for.
     setDrawn(hasKeptBake(bakeKeep) ? { stage: "ready" } : { stage: "shaders" });
 
@@ -987,7 +1042,7 @@ export function GalaxyView({
     const scene = new THREE.Scene();
     const uTime = { value: 0 };
 
-    const { dressing, map, landmarkSites } = levelled;
+    const { map, landmarkSites } = levelled;
     const { skin, extent, positions, bounds, surface } = map.layout;
     const nodeIds = galaxy.nodes.map((n) => n.id);
     const factionColor = new Map(
@@ -1110,11 +1165,8 @@ export function GalaxyView({
         scene,
         disposables,
         surface,
-        galaxy,
-        dressing,
-        terrainBiomes?.planet,
-        terrainColourReader(terrainColor, surface),
-        landmarkSites,
+        landmarkSites ?? new Map(),
+        landmarkModels ?? [],
         globe,
       );
       const riverEdge = map.extension
@@ -1211,6 +1263,8 @@ export function GalaxyView({
       if (sources === attachedSources) return;
       attachedSources = sources;
       for (const d of placedDisposables) d.dispose();
+      // The old scenery goes now, and the new may take a while to arrive.
+      renderRef.current?.();
       placedDisposables = [];
       const layer = buildPlacedModels(
         scene,
@@ -1231,6 +1285,21 @@ export function GalaxyView({
     attachModels(modelSourcesRef.current);
 
     /* ----------------------------- play layer ------------------------------ */
+
+    // A capital is a landmark, which stands a little off its location, or
+    // a town, which stands on it.
+    const footprints = new Map([
+      ...(surface
+        ? [...(townModels?.rings ?? [])].map(([i, radius]) => {
+            const [x, z] = surface.mapToWorldXZ(
+              galaxy.nodes[i].pos[0],
+              galaxy.nodes[i].pos[1],
+            );
+            return [i, { radius, x, z }] as const;
+          })
+        : []),
+      ...(landmarks?.rings ?? []),
+    ]);
 
     const {
       trimmedSeg,
@@ -1291,33 +1360,16 @@ export function GalaxyView({
       burstRef,
       applyBurstRef,
       surface,
-      // A capital is a landmark, which stands a little off its location, or
-      // a town, which stands on it.
-      new Map([
-        ...(surface
-          ? [...(townModels?.rings ?? [])].map(([i, radius]) => {
-              const [x, z] = surface.mapToWorldXZ(
-                galaxy.nodes[i].pos[0],
-                galaxy.nodes[i].pos[1],
-              );
-              return [i, { radius, x, z }] as const;
-            })
-          : []),
-        ...(landmarks?.rings ?? []),
-      ]),
+      footprints,
       globe.radius,
     );
 
     /* ------------------------------- labels -------------------------------- */
 
-    // Owner-tinted uppercase labels: colour carries territory at a glance, kept
-    // legible by lerping the faction colour toward white. Recoloured on capture
-    // by owners.ts's apply.
+    // Owner-tinted uppercase labels: colour carries territory at a glance.
+    // Recoloured on capture by owners.ts's apply.
     const labelCss = (owner: string | undefined): string =>
-      `#${ownerColor(owner)
-        .clone()
-        .lerp(new THREE.Color(0xffffff), 0.3)
-        .getHexString()}`;
+      nameColour(owner, ownerColor, surface !== undefined);
 
     const labelObjects: CSS2DObject[] = [];
     const iconHosts: LabelIcon[] = [];
@@ -1340,7 +1392,7 @@ export function GalaxyView({
           "pointer-events:none;font-size:10px;font-weight:600;" +
           "letter-spacing:0.14em;text-transform:uppercase;" +
           `color:${labelCss(ownersRef.current[n.id] ?? n.owner)};` +
-          "text-shadow:0 1px 4px rgba(0,0,0,0.95);transform:translateY(14px);";
+          `text-shadow:${nameShadow(surface !== undefined)};transform:translateY(14px);`;
         const label = new CSS2DObject(el);
         label.position.set(p[0], p[1] - 3.6, p[2]);
         labelObjects.push(label);
@@ -1365,6 +1417,7 @@ export function GalaxyView({
           dimOf,
           townModels?.tops,
           globe.radius,
+          landmarks?.nodes,
         )
       : undefined;
 
@@ -1456,6 +1509,67 @@ export function GalaxyView({
           )
         : undefined;
 
+    // The land when it shows effects that move by themselves.
+    const lively =
+      effects && !reduceMotion && !performanceMode ? surface : undefined;
+    const wind = mapWind(galaxy.id);
+    // A hand-made map has no planet, and may name the weather of one.
+    const planetWeather = weatherFor(
+      terrainBiomes?.planet ?? galaxy.terrain?.weather,
+    );
+    const cloudShadows =
+      lively && planetWeather.cloudShadows
+        ? buildCloudShadowLayer(
+            scene,
+            disposables,
+            lively,
+            galaxy.id,
+            wind,
+            uTime,
+            [...footprints].map(([i, footprint]) => ({
+              ...footprint,
+              top: landmarks?.tops.get(i) ?? townModels?.tops.get(i) ?? 0,
+            })),
+            globe.radius,
+            map.extension,
+          )
+        : undefined;
+    // The air over lava, which only shows over a picture of the still map.
+    const heatHaze =
+      lively && planetWeather.heatHaze
+        ? buildHeatHazeLayer(
+            scene,
+            disposables,
+            lively,
+            map.extension,
+            globe.radius,
+          )
+        : undefined;
+    // Fire, smoke and weather over a terrain map. See particleLayer.ts.
+    const particles = lively
+      ? buildParticleLayer(
+          scene,
+          disposables,
+          lively,
+          wind,
+          uTime,
+          globe.radius,
+          map.extension,
+        )
+      : undefined;
+    const weather = lively
+      ? weatherEmitters(planetWeather, galaxy.id, lively, map.extension)
+      : [];
+    // Everything the layer draws is joined here.
+    applyEmittersRef.current = () => {
+      particles?.setEmitters([
+        ...weather,
+        ...fireEmitters(galaxy.nodes, unrestRef.current, visibleRef.current),
+        ...(emittersRef.current ?? []),
+      ]);
+    };
+    applyEmittersRef.current();
+
     /* ------------------------ renderer + camera ---------------------------- */
 
     const antialias = !performanceMode;
@@ -1492,6 +1606,22 @@ export function GalaxyView({
     labelRenderer.domElement.style.cssText =
       "position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;";
     container.appendChild(labelRenderer.domElement);
+
+    // What is under the effects is drawn once while only they move. Anything
+    // else drawn on the land that moves by itself belongs on this list.
+    const moving = () =>
+      [
+        cloudShadows?.object,
+        heatHaze?.object,
+        particles?.object,
+        ...chevrons.map((chev) => chev.mesh),
+      ].filter((object) => object !== undefined);
+    // In performance mode too, which has no weather but has a run's chevrons.
+    const stillMap =
+      surface && effects && !reduceMotion
+        ? createStillMap(scene, disposables, renderer, moving)
+        : undefined;
+    if (stillMap) heatHaze?.read(stillMap.uniforms);
 
     // Centre the view on the player's own territory (the previewed faction
     // during setup), so switching faction recentres on that faction's worlds
@@ -1726,9 +1856,26 @@ export function GalaxyView({
       }
       globe.eye.value.copy(from.position);
       landSky?.position.copy(drawing.position);
+      particles?.sortFor(drawing.position);
+      particles?.follow(aim, from.position.distanceTo(aim));
+      cloudShadows?.follow(from.position);
+      heatHaze?.follow(from.position.distanceTo(aim));
     };
-    const render = () => {
+    /**
+     * Draw the map. `onlyEffectsMoved` says nothing but the effects and a
+     * run's chevrons has changed since the last draw, so the rest can come from
+     * a picture of it.
+     */
+    const render = (onlyEffectsMoved = false) => {
       if (!renderer || !labelRenderer) return;
+      if (!onlyEffectsMoved) {
+        stillMap?.drop();
+        heatHaze?.cut();
+      } else if (stillMap?.isHeld()) {
+        heatHaze?.waver(uTime.value);
+        stillMap.draw(drawingCamera);
+        return;
+      }
       const aim = controls?.target ?? focus;
       tendScene(renderer, camera, aim, renderer.domElement.height);
       // One tile of the ground's bake a frame, until it is done.
@@ -1737,7 +1884,12 @@ export function GalaxyView({
       reportBake();
       aimDrawingCamera(drawingCamera, camera, aim);
       bendMarks(cssMarks, globe.radius.value, drawingCamera.position);
-      renderer.render(scene, drawingCamera);
+      if (onlyEffectsMoved && !baking && stillMap?.take(drawingCamera)) {
+        heatHaze?.waver(uTime.value);
+        stillMap.draw(drawingCamera);
+      } else {
+        renderer.render(scene, drawingCamera);
+      }
       declutter?.();
       labelRenderer.render(scene, drawingCamera);
     };
@@ -1773,14 +1925,15 @@ export function GalaxyView({
     // request for the same frame. The animation loop below replaces
     // `drawFrame` when motion is allowed. Under reduce-motion a frame only
     // draws, and asks for one more after drawing below full resolution.
-    let drawFrame = (waited: number): boolean => {
+    let drawFrame = (waited: number, _asked: boolean): number => {
       adaptResolution(waited);
       render();
-      return resolution.reduced();
+      return resolution.reduced() ? 1 : 0;
     };
-    // The display's interval is measured whenever the map comes to rest.
+    // The display's interval is measured whenever the map comes to rest, or to
+    // where only effects move, which on a Temperate map is as still as it gets.
     const frames = createFrameScheduler(
-      (waited) => drawFrame(waited),
+      (waited, asked) => drawFrame(waited, asked),
       requestAnimationFrame,
       cancelAnimationFrame,
       () => performance.now(),
@@ -1791,6 +1944,9 @@ export function GalaxyView({
       frames.request();
     };
     renderRef.current = requestRender;
+    // A restored context has lost the still map's picture, so ask for a full
+    // frame. three's own listener was added first, so the renderer is ready.
+    renderer.domElement.addEventListener("webglcontextrestored", requestRender);
     // Nothing draws until the scene's shaders are compiled, which the driver
     // does off the main thread where it can (KHR_parallel_shader_compile).
     let compiling = true;
@@ -1851,6 +2007,8 @@ export function GalaxyView({
     const applyOwners = () => {
       labelEpoch++;
       owners.apply();
+      // `owners` leaves the selected ring alone, and it may have a new owner.
+      selection.apply();
       // On a terrain map this restyles the cities and the provinces too.
       cues?.apply();
     };
@@ -2381,7 +2539,7 @@ export function GalaxyView({
     // map always has something moving. Under reduce-motion the scene draws
     // on demand and stays perfectly still.
     if (!reduceMotion) {
-      drawFrame = (waited: number): boolean => {
+      drawFrame = (waited: number, asked: boolean): number => {
         // The clock the eases started on, not the frame's own timestamp,
         // which can sit a little before a start taken in the same frame.
         const now = performance.now();
@@ -2555,9 +2713,8 @@ export function GalaxyView({
           cameraMoved = controls?.update() ?? false;
         }
         adaptResolution(waited);
-        render();
         const selectedIdx = selection.getIndex();
-        return needsAnotherFrame({
+        const activity = (): FrameActivity => ({
           alwaysMoving: !surface,
           intro: introActive,
           focusEase: cameraFocus.isAnimating(),
@@ -2569,9 +2726,16 @@ export function GalaxyView({
           combatFlashes: visibility.isFlashing(),
           routeChevrons:
             flowEnabled && chevrons.some((chev) => chev.mesh.visible),
+          ambient:
+            !!cloudShadows ||
+            !!heatHaze?.object.visible ||
+            !!particles?.object.visible,
           effects,
           reducedResolution: resolution.reduced(),
         });
+        render(!asked && onlyOverPicture(activity()));
+        // Again, because the draw shows or hides the particles and the haze.
+        return refreshesUntilNext(activity());
       };
       requestRender();
     }
@@ -2613,7 +2777,8 @@ export function GalaxyView({
     // so it joins the list of 3D views here.
     const unregisterStats = registerCanvas3D({
       renderer,
-      render,
+      render: () => render(),
+      renderEffects: stillMap && (() => render(true)),
       host: container,
     });
 
@@ -2634,6 +2799,10 @@ export function GalaxyView({
       renderer?.domElement.removeEventListener("pointermove", onPointerMove);
       renderer?.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer?.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer?.domElement.removeEventListener(
+        "webglcontextrestored",
+        requestRender,
+      );
       detachWheel();
       controls?.dispose();
       for (const label of labelObjects) label.removeFromParent();
@@ -2657,6 +2826,7 @@ export function GalaxyView({
       applyFrameRef.current = null;
       applyBurstRef.current = null;
       attachModelsRef.current = null;
+      applyEmittersRef.current = null;
     };
   }, [
     galaxy,
@@ -2674,6 +2844,8 @@ export function GalaxyView({
     terrainColor,
     terrainBiomes,
     levelled,
+    landmarksPending,
+    landmarkModels,
     forestPending,
     plantedForest,
     bakeKeep,
@@ -2740,6 +2912,16 @@ export function GalaxyView({
     applySelectionRef.current?.();
     renderRef.current?.();
   }, [selectedId, incursion]);
+
+  // The fog hides fire and smoke, so a change to it draws them again. The
+  // effect above has already put the new fog in `visibleRef`.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
+  useEffect(() => {
+    unrestRef.current = unrest;
+    emittersRef.current = emitters;
+    applyEmittersRef.current?.();
+    renderRef.current?.();
+  }, [visibleIds, unrest, emitters]);
 
   useEffect(() => {
     focusRef.current = focusNodeId;

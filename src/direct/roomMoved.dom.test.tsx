@@ -32,6 +32,7 @@ const running = (ip: string): DirectRoomStatus => ({
   port: 8200,
   host: "alice",
   ip,
+  hostKey: "key",
   approveJoins: false,
   advertise: true,
   peers: 2,

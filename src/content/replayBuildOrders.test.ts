@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { msg } from "@lingui/core/macro";
+import { afterEach, describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import type { BuildOrder, GameItem, UnitDatasetEntry } from "./bindings";
 import {
   buildOrderSeats,
@@ -335,5 +337,17 @@ describe("slotNote", () => {
     expect(
       slotNote(order({ slot: { kind: "insertAtTag", tag: 9, after: false } })),
     ).toBe("inserted mid-queue");
+  });
+});
+
+describe("buildOrderTime in another language", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
+  it("translates the label for an order from before the game started", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`Pre-game`.id]: "Vor dem Spiel" },
+    });
+    expect(buildOrderTime(-1)).toBe("Vor dem Spiel");
   });
 });

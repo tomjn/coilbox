@@ -120,6 +120,8 @@ pub(crate) struct Limits {
     left: Cell<i64>,
     /// What to say when the instructions run out.
     too_many: &'static str,
+    /// How long one call may take.
+    time: Cell<Duration>,
     ends: Cell<Instant>,
     /// How much is kept outside the VM. See [`Limits::keep`].
     kept: Cell<usize>,
@@ -144,6 +146,7 @@ impl Limits {
             each: Cell::new(instructions),
             left: Cell::new(instructions),
             too_many,
+            time: Cell::new(TIME),
             ends: Cell::new(Instant::now() + TIME),
             kept: Cell::new(0),
             nested: Cell::new(0),
@@ -154,6 +157,10 @@ impl Limits {
     pub(crate) fn set_memory(&self, lua: &Lua, bytes: usize) -> mlua::Result<()> {
         self.memory.set(bytes);
         lua.set_memory_limit(bytes).map(|_| ())
+    }
+
+    pub(crate) fn set_time(&self, time: Duration) {
+        self.time.set(time);
     }
 
     /// The most a file read for this VM may hold, which is as much as the VM.
@@ -171,7 +178,7 @@ impl Limits {
         if self.is_hit() || lua.used_memory() > self.memory() / 2 {
             lua.gc_collect()?;
         }
-        self.ends.set(Instant::now() + TIME);
+        self.ends.set(Instant::now() + self.time.get());
         self.left.set(self.each.get());
         self.nested.set(0);
         self.hit.set(None);
@@ -207,7 +214,7 @@ impl Limits {
             Hit::Instructions => self.too_many.to_string(),
             Hit::Time => format!(
                 "it was stopped because it ran for more than {} seconds",
-                TIME.as_secs()
+                self.time.get().as_secs()
             ),
             Hit::Answer => format!(
                 "it was stopped because it returns more than {} MB",

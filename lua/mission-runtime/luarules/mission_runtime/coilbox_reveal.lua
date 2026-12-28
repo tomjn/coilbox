@@ -34,6 +34,16 @@ local M = {}
 -- action exists to avoid.
 M.MIN_RADIUS = 64
 
+-- What a spotter carries as rules params, so that a runtime `/luarules reload`
+-- loads into a running mission takes it back (issue #6844): which zone it lights
+-- for which team, and the frame it goes on, absent when it stays all mission.
+M.KEY_PARAM = "coilbox_mission_reveal"
+M.UNTIL_PARAM = "coilbox_mission_reveal_until"
+
+-- Who may read them: the spotter's own side. To anyone else they would say what
+-- the mission has shown it.
+local OWN_SIDE = { private = true }
+
 --- Where a spotter stands to cover a zone, and how far it has to see.
 --
 -- A circle is its own answer. A box is covered by the circle around its corners,
@@ -56,7 +66,8 @@ end
 -- @param hooks `spawn(placement)` puts one unit on the map and returns its unit
 --   id and `remove(unitID)` takes one off, both the gadget's, because a unit the
 --   runtime places is not a unit a team built and nothing about one should reach
---   the triggers. `def()` answers with the def to build a spotter from, which is
+--   the triggers. `keep(unitID)` is told of a spotter that was standing before a
+--   reload, so it stays invulnerable. `def()` answers with the def to build a spotter from, which is
 --   the anchor's and belongs to whichever part of the runtime owns both.
 -- @return the handle, so a game's own actions reveal an area the way this does
 function M.register(engine, state, hooks)
@@ -114,6 +125,12 @@ function M.register(engine, state, hooks)
 		end
 	end
 
+	--- Set when a spotter goes, nil for never, here and on the unit.
+	local function setEnd(unitID, expires)
+		spotters[unitID].expires = expires
+		Spring.SetUnitRulesParam(unitID, M.UNTIL_PARAM, expires, OWN_SIDE)
+	end
+
 	--- Take a spotter off the map, which ends the reveal it was lighting. The fog
 	-- closes over what it saw, and the ground it explored stays explored, the same
 	-- as when any other unit walks away.
@@ -164,7 +181,7 @@ function M.register(engine, state, hooks)
 		local key = tostring(zoneId) .. "/" .. tostring(team)
 		local already = standing[key]
 		if already then
-			spotters[already].expires = expires
+			setEnd(already, expires)
 			return true
 		end
 
@@ -188,8 +205,10 @@ function M.register(engine, state, hooks)
 		end
 
 		neuter(unitID, team, math.max(radius, M.MIN_RADIUS))
-		spotters[unitID] = { team = team, defID = def.id, key = key, expires = expires }
+		spotters[unitID] = { team = team, defID = def.id, key = key }
 		standing[key] = unitID
+		Spring.SetUnitRulesParam(unitID, M.KEY_PARAM, key, OWN_SIDE)
+		setEnd(unitID, expires)
 		return true
 	end
 
@@ -238,6 +257,31 @@ function M.register(engine, state, hooks)
 		if standing[spotter.key] == unitID then
 			standing[spotter.key] = nil
 		end
+	end
+
+	--- Take back the spotters a runtime loaded before this one put on the map. The
+	-- engine keeps their sight and hides them still, so only what this module knew
+	-- about them is missing.
+	local function resume()
+		now = Spring.GetGameFrame()
+		for _, unitID in ipairs(Spring.GetAllUnits() or {}) do
+			local key = Spring.GetUnitRulesParam(unitID, M.KEY_PARAM)
+			if key and not Spring.GetUnitIsDead(unitID) then
+				local expires = Spring.GetUnitRulesParam(unitID, M.UNTIL_PARAM)
+				spotters[unitID] = {
+					team = Spring.GetUnitTeam(unitID),
+					defID = Spring.GetUnitDefID(unitID),
+					key = key,
+					expires = expires,
+				}
+				standing[key] = unitID
+				hooks.keep(unitID)
+			end
+		end
+	end
+
+	if state.resumed then
+		resume()
 	end
 
 	-- Polled, because a reveal running out is an aggregate like every other clock

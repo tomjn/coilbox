@@ -1,10 +1,10 @@
 //! The preprocessor.
 //!
-//! It does what the compiler's does, `#include`, `#define`, `#undef` and the
-//! conditionals, plus `#if` and `#elif`, which Total Annihilation's own headers
-//! use. The difference is what happens to a `#define`. A name standing for a
-//! number, such as `#define SIG_AIM 2`, is kept as a name so the Lua can declare
-//! it once and read the same way the BOS did. Anything else, such as
+//! It does `#include`, `#define`, `#undef` and the conditionals.
+//!
+//! [`preprocess`] is for the Lua. A name standing for a number, such as
+//! `#define SIG_AIM 2`, is kept as a name so the Lua can declare it once and
+//! read the same way the BOS did. Anything else, such as
 //! `#define ANIM_VARIABLE Moving`, is pasted in where it is used, because that
 //! is the only thing it can mean. So is a macro with arguments, such as THIS's
 //! `#define TRAIL(p,width,ttl,rate)`, with each use's arguments put in place
@@ -13,7 +13,13 @@
 //! A name defined twice with different values cannot be one Lua local, so every
 //! use of it is pasted in instead. Knowing that takes a first pass over the
 //! whole script before the real one.
+//!
+//! [`preprocess_strict`] is for the compiler. It expands every name the way C
+//! does, leaves out comments and marks, and stops at the first fault where
+//! `preprocess` warns and goes on.
 
+use crate::expand::{expand, Macro, REST};
+use crate::fault::{Fault, Place, MAX_DEPTH};
 use crate::lex::{lex, Kind, Token};
 use crate::{Precedence, Warning};
 use std::collections::{HashMap, HashSet};
@@ -45,8 +51,18 @@ pub struct Output {
 
 const MAX_INCLUDE_DEPTH: usize = 16;
 const MAX_EXPANSION_DEPTH: usize = 32;
+/// How many tokens `preprocess` may paste in, all told. It stops names that
+/// double in size each time.
+const MAX_PASTED: usize = 1_000_000;
 
-/// What the compiler's preprocessor defines before the script starts.
+/// How deep includes may nest in a strict run.
+const MAX_STRICT_INCLUDE_DEPTH: usize = 100;
+/// How many files, and how many bytes of them, a strict run may include. They
+/// stop files that include others twice over, which double at each level.
+const MAX_INCLUDES: usize = 10_000;
+const MAX_INCLUDED_BYTES: usize = 16 << 20;
+
+/// What is defined before the script starts.
 const BUILTINS: [(&str, &str); 3] = [("TRUE", "1"), ("FALSE", "0"), ("UNKNOWN_UNIT_VALUE", "")];
 
 pub fn preprocess(
@@ -56,8 +72,9 @@ pub fn preprocess(
     linear: i64,
     precedence: Precedence,
 ) -> Output {
+    // Neither run is strict, so neither can stop at a fault.
     let mut first = Pre::new(resolve, None, linear, precedence);
-    first.run(source, name, 0);
+    let _ = first.run(source, name, 0);
     let stable = first
         .bodies
         .into_iter()
@@ -66,7 +83,7 @@ pub fn preprocess(
         .collect();
 
     let mut second = Pre::new(resolve, Some(stable), linear, precedence);
-    second.run(source, name, 0);
+    let _ = second.run(source, name, 0);
     Output {
         tokens: second.out,
         constants: second.constants,
@@ -77,14 +94,24 @@ pub fn preprocess(
     }
 }
 
-struct Macro {
-    body: Vec<Token>,
-    /// The parameter names of a macro with arguments, `None` for one without.
-    params: Option<Vec<String>>,
-    builtin: bool,
+/// The script's code with nothing left to expand, or the first fault, and the
+/// name of each file a token or a fault can be in.
+pub fn preprocess_strict(
+    source: &str,
+    name: &str,
+    resolve: &Resolver,
+) -> (Vec<String>, Result<Vec<Token>, Fault>) {
+    let mut pre = Pre::new(resolve, None, 65536, Precedence::Modern);
+    pre.strict = true;
+    let result = pre.run(source, name, 0);
+    (pre.files, result.map(|()| pre.out))
 }
 
 struct Cond {
+    /// Where the `#if` is.
+    place: Place,
+    /// Whether an `#else` has been read, after which only `#endif` may come.
+    ended: bool,
     parent: bool,
     taking: bool,
     done: bool,
@@ -106,6 +133,13 @@ struct Pre<'r, 'a> {
     used: HashSet<String>,
     warnings: Vec<Warning>,
     missing: Vec<String>,
+    /// Stop at a fault rather than warn, and expand names as C does.
+    strict: bool,
+    /// How many tokens names have grown into.
+    pasted: usize,
+    /// How many of `conds` were open when the current file began.
+    outer_conds: usize,
+    included_bytes: usize,
 }
 
 impl<'r, 'a> Pre<'r, 'a> {
@@ -123,6 +157,7 @@ impl<'r, 'a> Pre<'r, 'a> {
                     Macro {
                         body: lex(body, 0),
                         params: None,
+                        variadic: false,
                         builtin: true,
                     },
                 )
@@ -142,7 +177,43 @@ impl<'r, 'a> Pre<'r, 'a> {
             used: HashSet::new(),
             warnings: Vec::new(),
             missing: Vec::new(),
+            strict: false,
+            pasted: 0,
+            outer_conds: 0,
+            included_bytes: 0,
         }
+    }
+
+    /// A fault, in a strict run. Otherwise a warning, and reading goes on.
+    fn complain(
+        &mut self,
+        token: &Token,
+        file_name: &str,
+        fault: &str,
+        warning: String,
+    ) -> Result<(), Fault> {
+        if self.strict {
+            return Err(Fault::new(token.place(), fault));
+        }
+        self.warnings.push(Warning::at(
+            file_name.to_string(),
+            token.line,
+            self.is_main(file_name),
+            warning,
+        ));
+        Ok(())
+    }
+
+    /// A fault that only a strict run minds.
+    fn strictly(&self, token: &Token, fault: &str) -> Result<(), Fault> {
+        if self.strict {
+            return Err(Fault::new(token.place(), fault));
+        }
+        Ok(())
+    }
+
+    fn is_defined(&self, name: &str) -> bool {
+        self.defs.contains_key(name) || (self.strict && name == "__LINE__")
     }
 
     fn active(&self) -> bool {
@@ -155,49 +226,70 @@ impl<'r, 'a> Pre<'r, 'a> {
         self.files.first().is_some_and(|f| f == file_name)
     }
 
-    fn run(&mut self, source: &str, name: &str, depth: usize) {
+    fn run(&mut self, source: &str, name: &str, depth: usize) -> Result<(), Fault> {
         let file = self.files.len();
         self.files.push(name.to_string());
         let open = self.conds.len();
+        let outer_conds = std::mem::replace(&mut self.outer_conds, open);
         let tokens = lex(source, file);
         let mut i = 0;
         while i < tokens.len() {
             let token = tokens[i].clone();
             i += 1;
             match token.kind {
-                Kind::Directive => self.directive(&token, name, depth),
+                Kind::Directive => self.directive(&token, name, depth)?,
                 _ if !self.active() => {}
+                _ if self.strict => i += self.code(&tokens[i - 1..])? - 1,
                 Kind::Ident => i += self.expand(token, &tokens[i..], &mut Vec::new()),
                 _ => self.out.push(token),
             }
         }
         if self.conds.len() > open {
+            if self.strict {
+                let place = self.conds[open].place;
+                return Err(Fault::new(place, "this #if has no #endif"));
+            }
             self.warnings.push(Warning::unlocated(format!(
                 "{name} leaves an #if open at its end."
             )));
             self.conds.truncate(open);
         }
+        self.outer_conds = outer_conds;
+        Ok(())
     }
 
-    fn directive(&mut self, token: &Token, file_name: &str, depth: usize) {
-        let words = lex(&token.text, token.file);
-        let Some(head) = words.first() else { return };
+    /// Expands the code before the next directive, in a strict run. Returns
+    /// how many tokens that was.
+    fn code(&mut self, tokens: &[Token]) -> Result<usize, Fault> {
+        let length = tokens
+            .iter()
+            .position(|t| t.kind == Kind::Directive)
+            .unwrap_or(tokens.len());
+        let code = without_comments(&tokens[..length]);
+        self.out.extend(expand(code, &self.defs, &mut self.pasted)?);
+        Ok(length)
+    }
+
+    fn directive(&mut self, token: &Token, file_name: &str, depth: usize) -> Result<(), Fault> {
+        let mut words = lex(&token.text, token.file);
+        for word in &mut words {
+            word.line = token.line;
+        }
+        let Some(head) = words.first() else {
+            return Ok(());
+        };
         let what = head.text.to_ascii_lowercase();
         let rest = &words[1..];
+        if matches!(what.as_str(), "elif" | "else" | "endif") {
+            self.check_open(token, &what)?;
+        }
         match what.as_str() {
             "ifdef" | "ifndef" | "if" => {
                 let parent = self.active();
-                let taking = parent
-                    && match what.as_str() {
-                        "ifdef" => rest
-                            .first()
-                            .is_some_and(|t| self.defs.contains_key(&t.text)),
-                        "ifndef" => !rest
-                            .first()
-                            .is_some_and(|t| self.defs.contains_key(&t.text)),
-                        _ => self.condition(rest, file_name, token.line),
-                    };
+                let taking = parent && self.opening(token, &what, rest, file_name)?;
                 self.conds.push(Cond {
+                    place: token.place(),
+                    ended: false,
                     parent,
                     taking,
                     done: taking,
@@ -208,7 +300,7 @@ impl<'r, 'a> Pre<'r, 'a> {
                     Some(c) => c.parent && !c.done,
                     None => false,
                 };
-                let taking = decided && self.condition(rest, file_name, token.line);
+                let taking = decided && self.condition(token, rest, file_name)?;
                 if let Some(c) = self.conds.last_mut() {
                     c.taking = taking;
                     c.done |= taking;
@@ -218,6 +310,7 @@ impl<'r, 'a> Pre<'r, 'a> {
                 if let Some(c) = self.conds.last_mut() {
                     c.taking = c.parent && !c.done;
                     c.done = true;
+                    c.ended = true;
                 }
             }
             "endif" => {
@@ -231,27 +324,60 @@ impl<'r, 'a> Pre<'r, 'a> {
                 }
             }
             _ if !self.active() => {}
-            "define" => self.define(token, rest, file_name),
-            "undef" => {
-                if let Some(t) = rest.first() {
+            "define" => self.define(token, rest, file_name)?,
+            "undef" => match rest.first() {
+                Some(t) if t.kind == Kind::Ident => {
                     self.defs.remove(&t.text);
                 }
-            }
-            "include" => self.include(token, rest, file_name, depth),
-            other => self.warnings.push(Warning::at(
-                file_name.to_string(),
-                token.line,
-                self.is_main(file_name),
+                _ => self.strictly(token, "#undef gives no name")?,
+            },
+            "include" => self.include(token, rest, file_name, depth)?,
+            other => self.complain(
+                token,
+                file_name,
+                &format!("there is no directive called #{other}"),
                 format!("#{other} means nothing to the converter and was skipped."),
-            )),
+            )?,
         }
+        Ok(())
     }
 
-    fn define(&mut self, token: &Token, rest: &[Token], file_name: &str) {
-        let Some(name) = rest.first() else { return };
-        if name.kind != Kind::Ident {
-            return;
+    /// Whether an `#elif`, `#else` or `#endif` has an `#if` of its own file to
+    /// belong to.
+    fn check_open(&self, token: &Token, what: &str) -> Result<(), Fault> {
+        if self.conds.len() <= self.outer_conds {
+            return self.strictly(token, &format!("#{what} with no #if"));
         }
+        if what != "endif" && self.conds.last().is_some_and(|c| c.ended) {
+            return self.strictly(token, &format!("#{what} after an #else"));
+        }
+        Ok(())
+    }
+
+    /// Whether an `#if`, `#ifdef` or `#ifndef` keeps what follows it.
+    fn opening(
+        &mut self,
+        token: &Token,
+        what: &str,
+        rest: &[Token],
+        file_name: &str,
+    ) -> Result<bool, Fault> {
+        if what == "if" {
+            return self.condition(token, rest, file_name);
+        }
+        let name = rest.first();
+        if !name.is_some_and(|t| t.kind == Kind::Ident) {
+            self.strictly(token, &format!("#{what} gives no name"))?;
+        }
+        let defined = name.is_some_and(|t| self.is_defined(&t.text));
+        Ok(defined == (what == "ifdef"))
+    }
+
+    fn define(&mut self, token: &Token, rest: &[Token], file_name: &str) -> Result<(), Fault> {
+        let name = match rest.first() {
+            Some(t) if t.kind == Kind::Ident => t,
+            _ => return self.strictly(token, "#define gives no name"),
+        };
         // Looked for after the word `define`, which a name such as `fine` is in.
         let from = token.text.find(char::is_whitespace).unwrap_or(0);
         let after_name = token.text[from..]
@@ -260,31 +386,39 @@ impl<'r, 'a> Pre<'r, 'a> {
         // As in C, a parenthesis straight after the name, with no space, starts
         // the parameters. With a space it is the start of the body.
         let (params, body_at) = if after_name == Some('(') {
-            match parameters(&rest[1..]) {
+            match parameters(&rest[1..], self.strict) {
                 Some((params, read)) => (Some(params), 1 + read),
                 None => {
-                    self.warnings.push(Warning::at(
-                        file_name.to_string(),
-                        token.line,
-                        self.is_main(file_name),
+                    return self.complain(
+                        token,
+                        file_name,
+                        &format!("could not read the arguments {} takes", name.text),
                         format!(
                             "could not read the arguments {} takes, so it was skipped.",
                             name.text
                         ),
-                    ));
-                    return;
+                    );
                 }
             }
         } else {
             (None, 1)
         };
-        let body: Vec<Token> = rest[body_at..]
-            .iter()
-            .map(|t| Token {
-                line: token.line,
-                ..t.clone()
-            })
-            .collect();
+        let body = rest[body_at..].to_vec();
+        if self.strict {
+            let variadic = params
+                .as_ref()
+                .is_some_and(|p| p.last().is_some_and(|last| last == REST));
+            self.defs.insert(
+                name.text.clone(),
+                Macro {
+                    body,
+                    params,
+                    variadic,
+                    builtin: false,
+                },
+            );
+            return Ok(());
+        }
         let mut text = body
             .iter()
             .map(|t| t.text.as_str())
@@ -302,10 +436,11 @@ impl<'r, 'a> Pre<'r, 'a> {
             Macro {
                 body,
                 params,
+                variadic: false,
                 builtin: false,
             },
         );
-        if let Some(value) = self.constant(&name.text, &mut Vec::new()) {
+        if let Some(value) = self.constant(&name.text, &mut Vec::new(), 0) {
             let body = self.defs[&name.text].body.clone();
             self.constants
                 .entry(name.text.clone())
@@ -317,9 +452,23 @@ impl<'r, 'a> Pre<'r, 'a> {
             line: token.line,
             file: token.file,
         });
+        Ok(())
     }
 
-    fn include(&mut self, token: &Token, rest: &[Token], file_name: &str, depth: usize) {
+    fn include(
+        &mut self,
+        token: &Token,
+        rest: &[Token],
+        file_name: &str,
+        depth: usize,
+    ) -> Result<(), Fault> {
+        let expanded;
+        let rest = if self.strict && rest.first().is_some_and(|t| t.kind == Kind::Ident) {
+            expanded = expand(rest.to_vec(), &self.defs, &mut self.pasted)?;
+            &expanded[..]
+        } else {
+            rest
+        };
         let wanted = match rest.first() {
             Some(t) if t.kind == Kind::Str => t.text.clone(),
             Some(t) if t.is_sym("<") => rest[1..]
@@ -328,34 +477,44 @@ impl<'r, 'a> Pre<'r, 'a> {
                 .map(|t| t.text.as_str())
                 .collect(),
             _ => {
-                self.warnings.push(Warning::at(
-                    file_name.to_string(),
-                    token.line,
-                    self.is_main(file_name),
+                return self.complain(
+                    token,
+                    file_name,
+                    "#include names no file",
                     "#include names no file.".to_string(),
-                ));
-                return;
+                );
             }
         };
-        if depth >= MAX_INCLUDE_DEPTH {
-            self.warnings.push(Warning::at(
-                file_name.to_string(),
-                token.line,
-                self.is_main(file_name),
-                format!("includes nest deeper than {MAX_INCLUDE_DEPTH}, so {wanted} was not read."),
-            ));
-            return;
+        let max_depth = if self.strict {
+            MAX_STRICT_INCLUDE_DEPTH
+        } else {
+            MAX_INCLUDE_DEPTH
+        };
+        if depth >= max_depth {
+            return self.complain(
+                token,
+                file_name,
+                &format!("files include one another more than {max_depth} deep"),
+                format!("includes nest deeper than {max_depth}, so {wanted} was not read."),
+            );
         }
         let Some((found, text)) = (self.resolve)(&wanted, file_name) else {
-            self.warnings.push(Warning::at(
-                file_name.to_string(),
-                token.line,
-                self.is_main(file_name),
+            self.complain(
+                token,
+                file_name,
+                &format!("could not find {wanted}"),
                 format!("could not find {wanted}, so anything it defines is missing."),
-            ));
+            )?;
             self.missing.push(wanted);
-            return;
+            return Ok(());
         };
+        if self.strict {
+            self.included_bytes += text.len();
+            if self.files.len() > MAX_INCLUDES || self.included_bytes > MAX_INCLUDED_BYTES {
+                return self.strictly(token, "this script includes too much");
+            }
+            return self.run(&text, &found, depth + 1);
+        }
         // The marks carry the included file's index rather than the
         // includer's, so whoever reads them knows which file they bracket.
         let target = self.files.len();
@@ -366,8 +525,9 @@ impl<'r, 'a> Pre<'r, 'a> {
             file: target,
         };
         self.out.push(mark(Kind::IncludeStart));
-        self.run(&text, &found, depth + 1);
+        self.run(&text, &found, depth + 1)?;
         self.out.push(mark(Kind::IncludeEnd));
+        Ok(())
     }
 
     /// Paste in a macro, or keep it as a name if it is a constant.
@@ -379,15 +539,18 @@ impl<'r, 'a> Pre<'r, 'a> {
             self.out.push(token);
             return 0;
         };
-        if stack.contains(&token.text) || stack.len() > MAX_EXPANSION_DEPTH {
+        if stack.contains(&token.text)
+            || stack.len() > MAX_EXPANSION_DEPTH
+            || self.pasted > MAX_PASTED
+        {
             self.out.push(token);
             return 0;
         }
         // A constant inside `[ ]` or `< >` is pasted, since only a number may
-        // stand there, as it does once the compiler's preprocessor has run.
+        // stand there, as it does in the script that is compiled.
         if !m.builtin
             && !self.in_brackets()
-            && self.constant(&token.text, &mut Vec::new()).is_some()
+            && self.constant(&token.text, &mut Vec::new(), 0).is_some()
         {
             self.mark_used(&token.text);
             self.out.push(Token {
@@ -434,6 +597,16 @@ impl<'r, 'a> Pre<'r, 'a> {
                 ..t
             })
             .collect();
+        self.pasted += body.len();
+        if self.pasted > MAX_PASTED {
+            self.warnings.push(Warning::at(
+                self.files[token.file].clone(),
+                token.line,
+                token.file == 0,
+                "the #define names grow into too much text, so the rest are left as written."
+                    .to_string(),
+            ));
+        }
         stack.push(token.text.clone());
         let mut i = 0;
         while i < body.len() {
@@ -461,17 +634,16 @@ impl<'r, 'a> Pre<'r, 'a> {
     }
 
     fn mark_used(&mut self, name: &str) {
-        if !self.used.insert(name.to_string()) {
-            return;
-        }
-        let inner: Vec<String> = self.defs[name]
-            .body
-            .iter()
-            .filter(|t| t.kind == Kind::Ident && self.defs.get(&t.text).is_some_and(|m| !m.builtin))
-            .map(|t| t.text.clone())
-            .collect();
-        for name in inner {
-            self.mark_used(&name);
+        let mut waiting = vec![name.to_string()];
+        while let Some(name) = waiting.pop() {
+            let Some(found) = self.defs.get(&name).filter(|m| !m.builtin) else {
+                continue;
+            };
+            if !self.used.insert(name) {
+                continue;
+            }
+            let names = found.body.iter().filter(|t| t.kind == Kind::Ident);
+            waiting.extend(names.map(|t| t.text.clone()));
         }
     }
 
@@ -479,9 +651,11 @@ impl<'r, 'a> Pre<'r, 'a> {
     /// defined once, one term, and made only of numbers and other such
     /// constants. A body of more than one term, such as `1+2`, is pasted,
     /// because pasted beside a `*` it is not the value it adds up to.
-    fn constant(&self, name: &str, seen: &mut Vec<String>) -> Option<i64> {
+    ///
+    /// `depth` is how many brackets and names it is being worked out inside.
+    fn constant(&self, name: &str, seen: &mut Vec<String>, depth: usize) -> Option<i64> {
         let stable = self.stable.as_ref()?;
-        if !stable.contains(name) || seen.iter().any(|s| s == name) {
+        if !stable.contains(name) || depth >= MAX_DEPTH || seen.iter().any(|s| s == name) {
             return None;
         }
         let m = self.defs.get(name)?;
@@ -492,15 +666,19 @@ impl<'r, 'a> Pre<'r, 'a> {
         let value = Eval {
             tokens: &m.body,
             at: 0,
-            ident: &mut |n: &str| {
+            ident: &mut |n: &str, depth: usize| {
                 let builtin = self.defs.get(n).filter(|m| m.builtin);
                 match builtin {
                     Some(m) => m.body.first().and_then(|t| t.text.parse().ok()),
-                    None => self.constant(n, seen),
+                    None => self.constant(n, seen, depth),
                 }
             },
             brackets: Some(self.linear),
             precedence: self.precedence,
+            strict: false,
+            depth: depth + 1,
+            too_deep: false,
+            idle: false,
         }
         .all();
         value
@@ -508,58 +686,87 @@ impl<'r, 'a> Pre<'r, 'a> {
 
     /// An `#if` condition. Names are pasted in fully, a name nothing defines is
     /// 0, and `defined(X)` asks whether X is defined, as in C.
-    fn condition(&mut self, tokens: &[Token], file_name: &str, line: u32) -> bool {
+    fn condition(
+        &mut self,
+        directive: &Token,
+        tokens: &[Token],
+        file_name: &str,
+    ) -> Result<bool, Fault> {
         let mut flat = Vec::new();
+        let mut room = MAX_PASTED;
         let mut i = 0;
         while i < tokens.len() {
             let t = &tokens[i];
             if t.is_word("defined") {
                 let paren = tokens.get(i + 1).is_some_and(|t| t.is_sym("("));
                 let name_at = if paren { i + 2 } else { i + 1 };
-                let defined = tokens
-                    .get(name_at)
-                    .is_some_and(|t| self.defs.contains_key(&t.text));
+                let name = tokens.get(name_at).filter(|t| t.kind == Kind::Ident);
+                let closed = !paren || tokens.get(name_at + 1).is_some_and(|t| t.is_sym(")"));
+                if name.is_none() || !closed {
+                    self.strictly(directive, "defined needs one name after it")?;
+                }
+                let defined = name.is_some_and(|t| self.is_defined(&t.text));
                 flat.push(number(if defined { "1" } else { "0" }));
                 i = name_at + if paren { 2 } else { 1 };
                 continue;
             }
-            if t.kind == Kind::Ident {
-                self.paste(t, &mut flat, &mut Vec::new());
+            if t.kind == Kind::Ident && !self.strict {
+                self.paste(t, &mut flat, &mut Vec::new(), &mut room);
             } else {
                 flat.push(t.clone());
             }
             i += 1;
         }
-        let value = Eval {
+        if self.strict {
+            flat = expand(without_comments(&flat), &self.defs, &mut self.pasted)?;
+        }
+        let mut eval = Eval {
             tokens: &flat,
             at: 0,
-            ident: &mut |_| Some(0),
+            ident: &mut |_, _| Some(0),
             brackets: None,
             // The preprocessor's own arithmetic, which is C's.
             precedence: Precedence::Modern,
+            strict: self.strict,
+            depth: 0,
+            too_deep: false,
+            idle: false,
+        };
+        if let Some(value) = eval.all() {
+            return Ok(value != 0);
         }
-        .all();
-        match value {
-            Some(v) => v != 0,
-            None => {
-                self.warnings.push(Warning::at(
-                    file_name.to_string(),
-                    line,
-                    self.is_main(file_name),
-                    "could not work out an #if, so it counts as false.".to_string(),
-                ));
-                false
-            }
+        if self.strict && eval.too_deep {
+            return Err(Fault::too_deep(directive.place()));
         }
+        self.complain(
+            directive,
+            file_name,
+            "this condition makes no sense",
+            "could not work out an #if, so it counts as false.".to_string(),
+        )?;
+        Ok(false)
     }
 
-    fn paste(&self, token: &Token, out: &mut Vec<Token>, stack: &mut Vec<String>) {
+    /// Adds what a name in a condition stands for, up to `room` tokens.
+    fn paste(
+        &self,
+        token: &Token,
+        out: &mut Vec<Token>,
+        stack: &mut Vec<String>,
+        room: &mut usize,
+    ) {
         match self.defs.get(&token.text) {
-            Some(m) if m.params.is_none() && !stack.contains(&token.text) => {
+            Some(m)
+                if m.params.is_none()
+                    && *room >= m.body.len()
+                    && stack.len() <= MAX_EXPANSION_DEPTH
+                    && !stack.contains(&token.text) =>
+            {
+                *room -= m.body.len();
                 stack.push(token.text.clone());
                 for t in &m.body {
                     if t.kind == Kind::Ident {
-                        self.paste(t, out, stack);
+                        self.paste(t, out, stack, room);
                     } else {
                         out.push(t.clone());
                     }
@@ -571,9 +778,15 @@ impl<'r, 'a> Pre<'r, 'a> {
     }
 }
 
+fn without_comments(tokens: &[Token]) -> Vec<Token> {
+    let code = tokens.iter().filter(|t| !t.is_comment());
+    code.cloned().collect()
+}
+
 /// The names between the parentheses of `#define NAME(a, b)`, starting at the
-/// opening one, and how many tokens that took.
-fn parameters(tokens: &[Token]) -> Option<(Vec<String>, usize)> {
+/// opening one, and how many tokens that took. With `rest_allowed`, a `...` at
+/// the end is the name [`REST`].
+fn parameters(tokens: &[Token], rest_allowed: bool) -> Option<(Vec<String>, usize)> {
     if !tokens.first()?.is_sym("(") {
         return None;
     }
@@ -583,6 +796,15 @@ fn parameters(tokens: &[Token]) -> Option<(Vec<String>, usize)> {
     let mut params = Vec::new();
     let mut i = 1;
     loop {
+        if rest_allowed
+            && tokens[i.min(tokens.len())..]
+                .iter()
+                .take(3)
+                .all(|t| t.is_sym("."))
+        {
+            params.push(REST.to_string());
+            return tokens.get(i + 3)?.is_sym(")").then_some((params, i + 4));
+        }
         let name = tokens.get(i).filter(|t| t.kind == Kind::Ident)?;
         params.push(name.text.clone());
         let next = tokens.get(i + 1)?;
@@ -686,25 +908,33 @@ fn number(text: &str) -> Token {
     }
 }
 
-/// Arithmetic over tokens, with the compiler's precedence. Used for `#if` and
+/// Arithmetic over tokens, with BOS's precedence. Used for `#if` and
 /// for deciding whether a `#define` is a number.
 pub struct Eval<'t, 'f> {
     pub tokens: &'t [Token],
     pub at: usize,
-    /// The value of a bare name, if it has one.
-    pub ident: &'f mut dyn FnMut(&str) -> Option<i64>,
+    /// The value of a bare name, if it has one, given how deep it is used.
+    pub ident: &'f mut dyn FnMut(&str, usize) -> Option<i64>,
     /// Whether `<x>` and `[x]` are the BOS angle and distance constants, and
     /// if so what `[1]` is.
     pub brackets: Option<i64>,
     pub precedence: Precedence,
+    /// Take only whole numbers, and an operator's word only as an operator.
+    pub strict: bool,
+    /// How many brackets and signs the value being read is inside.
+    pub depth: usize,
+    /// Set when it gave up because of `depth`.
+    pub too_deep: bool,
+    /// Whether the value being read is the right of an `&&` or `||` that the
+    /// left has settled, where C lets a division by 0 pass.
+    pub idle: bool,
 }
 
 /// Binding power by operator. Higher binds tighter, and operators that bind
 /// the same are read left to right.
 ///
-/// [`Precedence::Modern`] is the compiler's table (compiler.rs `precedence`),
-/// turned upside down. [`Precedence::Scriptor`] is the five levels of
-/// Scriptor's `Compiler.cfg`: `*` and `/`, then `+` and `-`, then every
+/// [`Precedence::Modern`] is C's levels, which the compiler uses.
+/// [`Precedence::Scriptor`] is the five levels of Scriptor's `Compiler.cfg`: `*` and `/`, then `+` and `-`, then every
 /// comparison, then `&` and `|`, then `&&` and `||`. It has no `%`, `^` or
 /// `^^`, which sit with their nearest neighbours.
 pub fn binding(op: &str, precedence: Precedence) -> Option<u8> {
@@ -735,7 +965,7 @@ pub fn binding(op: &str, precedence: Precedence) -> Option<u8> {
 }
 
 impl Eval<'_, '_> {
-    fn all(mut self) -> Option<i64> {
+    fn all(&mut self) -> Option<i64> {
         let v = self.expr(0)?;
         (self.at == self.tokens.len()).then_some(v)
     }
@@ -758,28 +988,55 @@ impl Eval<'_, '_> {
             }
             let op = t.text.to_ascii_lowercase();
             self.at += 1;
+            let settled = match op.as_str() {
+                "&&" | "and" => left == 0,
+                "||" | "or" => left != 0,
+                _ => false,
+            };
+            let idle = self.idle;
+            self.idle |= self.strict && settled;
             let right = self.expr(power)?;
-            left = apply(&op, left, right)?;
+            self.idle = idle;
+            left = match apply(&op, left, right) {
+                None if self.idle => 0,
+                value => value?,
+            };
         }
         Some(left)
+    }
+
+    /// What a bracket or a sign holds, read by `read` one level deeper.
+    fn deeper(&mut self, read: impl FnOnce(&mut Self) -> Option<i64>) -> Option<i64> {
+        if self.depth >= MAX_DEPTH {
+            self.too_deep = true;
+            return None;
+        }
+        self.depth += 1;
+        let value = read(self);
+        self.depth -= 1;
+        value
     }
 
     fn term(&mut self) -> Option<i64> {
         let t = self.peek()?.clone();
         self.at += 1;
         match t.kind {
+            Kind::Number if self.strict => whole_number(&t.text),
             Kind::Number => parse_number(&t.text).map(round_constant),
-            Kind::Ident | Kind::Const if t.is_word("not") => Some((self.term()? == 0) as i64),
-            Kind::Ident | Kind::Const => (self.ident)(&t.text),
+            Kind::Ident | Kind::Const if t.is_word("not") => {
+                Some((self.deeper(Self::term)? == 0) as i64)
+            }
+            Kind::Ident if self.strict && binding(&t.text, self.precedence).is_some() => None,
+            Kind::Ident | Kind::Const => (self.ident)(&t.text, self.depth),
             Kind::Sym => match t.text.as_str() {
                 "(" => {
-                    let v = self.expr(0)?;
+                    let v = self.deeper(|inner| inner.expr(0))?;
                     self.peek()?.is_sym(")").then_some(())?;
                     self.at += 1;
                     Some(v)
                 }
-                "-" => Some(-self.term()?),
-                "!" => Some((self.term()? == 0) as i64),
+                "-" => Some(self.deeper(Self::term)?.wrapping_neg()),
+                "!" => Some((self.deeper(Self::term)? == 0) as i64),
                 "<" | "[" if self.brackets.is_some() => {
                     let close = if t.text == "<" { ">" } else { "]" };
                     let negative = self.peek()?.is_sym("-");
@@ -804,13 +1061,13 @@ impl Eval<'_, '_> {
     }
 }
 
-/// A plain number in BOS is rounded to a whole one, ties to even, as the
-/// compiler rounds it.
+/// A plain number rounded to a whole one, ties to even, for the Lua. The
+/// compiler drops the fraction instead.
 pub fn round_constant(v: f64) -> i64 {
     v.round_ties_even() as i64
 }
 
-/// `<x>` and `[x]` in the BOS's own units, truncated as the compiler truncates.
+/// `<x>` and `[x]` in the BOS's own units, truncated.
 /// `linear` is what `[1]` is, which depends on the compiler: see
 /// [`crate::linear_scale`].
 pub fn scale_constant(angle: bool, v: f64, linear: i64) -> i64 {
@@ -823,6 +1080,14 @@ pub fn parse_number(text: &str) -> Option<f64> {
         return i64::from_str_radix(hex, 16).ok().map(|v| v as f64);
     }
     text.parse().ok()
+}
+
+/// A number with no point in it, as `#if` takes them.
+fn whole_number(text: &str) -> Option<i64> {
+    match text.strip_prefix("0x").or_else(|| text.strip_prefix("0X")) {
+        Some(hex) => i64::from_str_radix(hex, 16).ok(),
+        None => text.parse().ok(),
+    }
 }
 
 /// One BOS operator over whole numbers, as the engine's COB interpreter does
@@ -978,6 +1243,77 @@ mod tests {
         );
         assert_eq!(code(&out), ["signal", "SIG", "+", "1", "*", "SIG", ";"]);
         assert!(out.used.contains("SIG"));
+    }
+
+    #[test]
+    fn neither_way_of_reading_overflows_the_stack() {
+        let many = 100_000;
+        let mut sources = Vec::new();
+        for (open, close) in [("(", ")"), ("!", ""), ("- ", ""), ("not ", "")] {
+            let deep = format!("{}1{}", open.repeat(many), close.repeat(many));
+            sources.push(format!("#define DEEP {deep}\nx = DEEP;"));
+            sources.push(format!("#if {deep}\n#endif"));
+        }
+        for source in sources {
+            read_both_ways(&source);
+        }
+    }
+
+    /// Each name uses the next, through brackets or not, and is defined before
+    /// it or after it.
+    #[test]
+    fn neither_way_of_reading_follows_names_without_end() {
+        let mut sources = Vec::new();
+        for (many, brackets) in [(100_000, 0), (1_000, 100)] {
+            let (open, close) = ("(".repeat(brackets), ")".repeat(brackets));
+            let define = |i: usize| format!("#define N{i} {open}N{}{close}\n", i + 1);
+            let up: String = (0..many).map(define).collect();
+            sources.push(format!("{up}#define N{many} 1\nx = N0;\n#if N0\n#endif"));
+        }
+        let down = (0..1_000)
+            .rev()
+            .map(|i| format!("#define N{i} N{}\n", i + 1));
+        let down: String = down.collect();
+        sources.push(format!("#define N1000 1\n{down}x = N0;"));
+        for joined in ["", "+"] {
+            let doubling = (0..90).map(|i| format!("#define N{i} N{0} {joined} N{0}\n", i + 1));
+            let doubling: String = doubling.collect();
+            sources.push(format!("{doubling}#define N90 1\nx = N0;\n#if N0\n#endif"));
+        }
+        for source in sources {
+            read_both_ways(&source);
+        }
+    }
+
+    fn read_both_ways(source: &str) {
+        run(source, &[]);
+        let _ = strict(source);
+    }
+
+    fn strict(src: &str) -> Result<Vec<String>, Fault> {
+        let (_, tokens) = preprocess_strict(src, "main.bos", &|_, _| None);
+        Ok(tokens?.into_iter().map(|t| t.text).collect())
+    }
+
+    #[test]
+    fn a_strict_run_pastes_every_name_and_leaves_no_marks() {
+        let src = "#define SIG 2 // why\n#define F(...) f(__LINE__, ## __VA_ARGS__)\nF(SIG); F()";
+        let code = strict(src).unwrap();
+        assert_eq!(code.join(" "), "f ( 3 , 2 ) ; f ( 3 )");
+    }
+
+    #[test]
+    fn a_strict_run_stops_where_the_other_warns() {
+        for src in [
+            "\n#endif",
+            "\n#else",
+            "\n#include \"no.h\"",
+            "\n#if )\n#endif",
+            "\n#what",
+        ] {
+            assert_eq!(strict(src).unwrap_err().place.line, 2, "{src}");
+            run(src, &[]);
+        }
     }
 
     #[test]

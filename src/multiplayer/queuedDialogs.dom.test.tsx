@@ -16,7 +16,13 @@
  * `useNavigate`.
  */
 
-import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,6 +39,7 @@ const wire = vi.hoisted(() => ({
   /** Per-key snapshot state, mutated mid-test to answer the batched
    * `mpSnapshot` a delta schedules. */
   states: new Map<string, unknown>(),
+  confirmAgreement: vi.fn(async () => {}),
 }));
 
 const settings = vi.hoisted(() => ({
@@ -108,6 +115,7 @@ vi.mock("./bindings", async () => ({
     state: wire.states.get(serverKey) ?? emptyState(serverKey.split("@")[0]),
   }),
   mpDisconnect: async () => ({ disconnected: true }),
+  mpConfirmAgreement: wire.confirmAgreement,
   mpActiveKeys: async () => ({ keys: wire.activeKeys }),
   mpReattach: async (args: { serverKey: string; onEvent: FakeChannel }) => {
     wire.channels.set(args.serverKey, args.onEvent);
@@ -189,6 +197,9 @@ describe("the agreement dialog with two connections", () => {
     expect(screen.getByText("Terms for A")).toBeTruthy();
     expect(screen.getByText(NAME_A)).toBeTruthy();
     expect(screen.queryByText("Terms for B")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "1234" },
+    });
 
     await act(async () => {
       screen.getByRole("button", { name: "Accept" }).click();
@@ -198,6 +209,30 @@ describe("the agreement dialog with two connections", () => {
     expect(screen.getByText("Terms for B")).toBeTruthy();
     expect(screen.getByText(NAME_B)).toBeTruthy();
     expect(screen.queryByText("Terms for A")).toBeNull();
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("");
+  });
+
+  it("leaves the first server's error behind", async () => {
+    wire.activeKeys = [KEY_A, KEY_B];
+    await mount();
+    for (const [key, agreement] of [
+      [KEY_A, "Terms for A"],
+      [KEY_B, "Terms for B"],
+    ]) {
+      await fire(key, { kind: "phase", phase: "awaitAgreement", agreement });
+    }
+
+    wire.confirmAgreement.mockRejectedValueOnce(new Error("Not connected"));
+    await act(async () => {
+      screen.getByRole("button", { name: "Accept" }).click();
+    });
+    expect(screen.getByText(/Not connected/)).toBeTruthy();
+
+    await act(async () => {
+      screen.getByRole("button", { name: "Disconnect" }).click();
+    });
+    expect(screen.getByText("Terms for B")).toBeTruthy();
+    expect(screen.queryByText(/Not connected/)).toBeNull();
   });
 });
 

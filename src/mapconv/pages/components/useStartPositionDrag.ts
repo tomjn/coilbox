@@ -2,18 +2,23 @@
  * Dragging the start positions on the Compile page's 3D preview.
  *
  * `useStartPositionMarkers` draws them. A press on a marker takes the pointer
- * from the camera, the marker follows the ground under the pointer, and the new
- * position goes to the form when the pointer is let go. One write per drag, so
- * the form's history is the drop and not every step on the way.
+ * from the camera, the marker moves with the pointer, and the new position goes to
+ * the form when the pointer is let go. One write per drag, so the form's history is
+ * the drop and not every step on the way. A click moves nothing.
  */
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import { pointerNdc } from "@/placement/pointer";
+import {
+  clampToMap,
+  isClick,
+  type PointerPos,
+  pointerNdc,
+} from "@/placement/pointer";
 import { worldToScene } from "@/placement/scene";
-import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import { pointerOnGroundOrEdge } from "./groundCast";
 import {
   type StartPos,
   useStartPositionMarkers,
@@ -44,8 +49,22 @@ export function useStartPositionDrag(opts: {
     if (!handle || !layer) return;
     const dom = handle.renderer.domElement;
     const raycaster = new THREE.Raycaster();
-    let drag: { team: number; marker: THREE.Object3D; to: StartPos } | null =
-      null;
+    let drag: {
+      team: number;
+      pointer: number;
+      /** The list the start was taken from. */
+      starts: (StartPos | null)[];
+      /** Where the start is, and where the pointer went down. */
+      from: StartPos;
+      at: PointerPos;
+      /** From the pointer to where the start is on the screen, in pixels. A marker
+       *  stands above its start, so the ground under the pointer is not the start. */
+      reach: PointerPos;
+      /** From the ground seen there to the start, which a hill can hide. */
+      behind: StartPos;
+      /** Null until the pointer has gone further than a click does. */
+      to: StartPos | null;
+    } | null = null;
 
     const aim = (event: PointerEvent) => {
       const rect = dom.getBoundingClientRect();
@@ -53,87 +72,153 @@ export function useStartPositionDrag(opts: {
       raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), handle.camera);
     };
 
-    /** The marker under the pointer and the team it stands for. */
-    const markerAt = (
-      event: PointerEvent,
-    ): { team: number; marker: THREE.Object3D } | null => {
+    /** The team whose marker is under the pointer. */
+    const teamAt = (event: PointerEvent): number | null => {
       aim(event);
       const hit = raycaster.intersectObjects(layer.root.children, true)[0];
       if (!hit) return null;
       let marker: THREE.Object3D | null = hit.object;
       while (marker && marker.parent !== layer.root) marker = marker.parent;
       if (!marker) return null;
-      const team = drawnTeams.current[layer.root.children.indexOf(marker)];
-      return team === undefined ? null : { team, marker };
+      return drawnTeams.current[layer.root.children.indexOf(marker)] ?? null;
     };
 
-    const groundUnder = (
-      event: PointerEvent,
-      cast: typeof pointerOnGround,
-    ): StartPos | null => {
+    const groundUnder = (at: PointerPos): StartPos | null => {
       const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
-      return cast(event, handle, raycaster, w, h, groundAt);
+      const event = { clientX: at.x, clientY: at.y };
+      return pointerOnGroundOrEdge(event, handle, raycaster, w, h, groundAt);
+    };
+
+    /** A position in the scene, this many elmos over the ground. */
+    const inScene = (pos: StartPos, lift: number): THREE.Vector3 => {
+      const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
+      const { x, z } = worldToScene(pos, w, h, handle.scale);
+      return new THREE.Vector3(
+        x,
+        ((groundAt?.(pos) ?? 0) + lift) * handle.scale,
+        z,
+      );
+    };
+
+    /** Where the ground at a position is on the screen. Null behind the camera. */
+    const onScreen = (pos: StartPos): PointerPos | null => {
+      const rect = dom.getBoundingClientRect();
+      const at = inScene(pos, 0).project(handle.camera);
+      if (at.z > 1) return null;
+      return {
+        x: rect.left + ((at.x + 1) / 2) * rect.width,
+        y: rect.top + ((1 - at.y) / 2) * rect.height,
+      };
+    };
+
+    /** Stand a team's marker at a position. The markers are drawn anew when the
+     *  ground is read, so it is looked up each time. */
+    const putMarker = (team: number, pos: StartPos) => {
+      const marker = layer.root.children[drawnTeams.current.indexOf(team)];
+      if (!marker) return;
+      marker.position.copy(inScene(pos, LIFT_ELMOS));
+      handle.render();
+    };
+
+    const release = () => {
+      if (!drag) return;
+      const { pointer } = drag;
+      drag = null;
+      handle.controls.enabled = true;
+      if (dom.hasPointerCapture(pointer)) dom.releasePointerCapture(pointer);
+    };
+
+    /** Whether the drag may go on. Other starts, from an undo or another map, end
+     *  it, so that it does not write an old position over them. */
+    const stillHeld = () => {
+      if (drag?.starts === latest.current.starts) return true;
+      release();
+      dom.style.cursor = "";
+      return false;
     };
 
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0 || latest.current.draggable === false) return;
-      const under = markerAt(event);
-      if (!under) return;
+      const team = teamAt(event);
+      if (team === null) return;
+      const { starts } = latest.current;
+      const from = starts[team];
+      if (!from) return;
       // The camera orbits on this button, so it stands down for the drag.
       handle.controls.enabled = false;
       dom.setPointerCapture(event.pointerId);
       dom.style.cursor = "grabbing";
-      const at = groundUnder(event, pointerOnGround);
-      // A marker stands above the ground, so the ray past it can miss the map.
-      const from = latest.current.starts[under.team] ?? { x: 0, z: 0 };
-      drag = { ...under, to: at ?? from };
+      const at = { x: event.clientX, y: event.clientY };
+      const foot = onScreen(from) ?? at;
+      const seen = groundUnder(foot) ?? from;
+      drag = {
+        team,
+        pointer: event.pointerId,
+        starts,
+        from,
+        at,
+        reach: { x: foot.x - at.x, y: foot.y - at.y },
+        behind: { x: from.x - seen.x, z: from.z - seen.z },
+        to: null,
+      };
       event.preventDefault();
     };
 
     const onMove = (event: PointerEvent) => {
       if (!drag) {
         if (latest.current.draggable === false) return;
-        dom.style.cursor = markerAt(event) ? "grab" : "";
+        dom.style.cursor = teamAt(event) === null ? "" : "grab";
         return;
       }
-      const at = groundUnder(event, pointerOnGroundOrEdge);
-      if (!at) return;
+      if (!stillHeld()) return;
+      const here = { x: event.clientX, y: event.clientY };
+      if (!drag.to && isClick(drag.at, here)) return;
+      const { team, reach, behind } = drag;
+      const seen = groundUnder({ x: here.x + reach.x, y: here.y + reach.y });
+      if (!seen) return;
       const { worldWidth: w, worldHeight: h } = latest.current;
-      const ground = latest.current.groundAt ?? (() => 0);
-      const scene = worldToScene(at, w, h, handle.scale);
-      drag.marker.position.set(
-        scene.x,
-        (ground(at) + LIFT_ELMOS) * handle.scale,
-        scene.z,
+      drag.to = clampToMap(
+        { x: seen.x + behind.x, z: seen.z + behind.z },
+        w,
+        h,
       );
-      drag.to = at;
-      handle.render();
+      putMarker(team, drag.to);
     };
 
-    const onUp = (event: PointerEvent) => {
-      if (!drag) return;
-      const { team, to } = drag;
-      drag = null;
-      handle.controls.enabled = true;
-      if (dom.hasPointerCapture(event.pointerId))
-        dom.releasePointerCapture(event.pointerId);
+    const onUp = () => {
+      if (!drag || !stillHeld()) return;
+      const { team, from, to } = drag;
+      release();
       dom.style.cursor = "grab";
-      latest.current.onMove(team, {
-        x: Math.round(to.x),
-        z: Math.round(to.z),
-      });
+      if (!to) return;
+      const at = { x: Math.round(to.x), z: Math.round(to.z) };
+      if (at.x === Math.round(from.x) && at.z === Math.round(from.z)) {
+        putMarker(team, from);
+        return;
+      }
+      latest.current.onMove(team, at);
+    };
+
+    /** The system took the pointer, so the marker goes back. */
+    const onCancel = () => {
+      if (!drag || !stillHeld()) return;
+      const { team, from } = drag;
+      release();
+      dom.style.cursor = "";
+      putMarker(team, from);
     };
 
     // Capture, so a press on a marker is seen before the camera takes it.
     dom.addEventListener("pointerdown", onDown, { capture: true });
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerup", onUp);
-    dom.addEventListener("pointercancel", onUp);
+    dom.addEventListener("pointercancel", onCancel);
     return () => {
       dom.removeEventListener("pointerdown", onDown, { capture: true });
       dom.removeEventListener("pointermove", onMove);
       dom.removeEventListener("pointerup", onUp);
-      dom.removeEventListener("pointercancel", onUp);
+      dom.removeEventListener("pointercancel", onCancel);
+      release();
       dom.style.cursor = "";
       handle.controls.enabled = true;
     };

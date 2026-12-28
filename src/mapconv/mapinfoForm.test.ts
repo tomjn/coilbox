@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { rgbToHex } from "../play/participants";
 import {
   defaultMapinfoDraft,
   fromMapinfoForm,
   hexToRgb,
   readSavedMapinfo,
-  rgbToHex,
   toMapinfoForm,
   withFormAppearance,
 } from "./mapinfoForm";

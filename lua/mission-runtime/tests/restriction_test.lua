@@ -383,6 +383,54 @@ check("and the commands beside it still are withheld",
 	mayCommand(engine, CMD.SELFD, 0) == false)
 
 --------------------------------------------------------------------------------
+-- The same command by another way in (issue #7178).
+--------------------------------------------------------------------------------
+
+-- The id Balanced Annihilation gives its own move order.
+local RAW_MOVE = 39812
+
+--- Ask with the arguments the engine passes for an order of player 0's.
+local function playerMay(engine, unitID, cmdID, params)
+	return engine.env:AllowCommand(unitID, 1, 0, cmdID, params or {}, {}, 0, 0, false, false)
+end
+
+engine = playing({ restrictions = { commands = { "attack", "move" } } })
+local mover = engine.spawn("grunt", 0)
+engine.cmdDescs[mover] = {
+	{ id = CMD.MOVE, name = "Move", action = "move" },
+	{ id = RAW_MOVE, name = "Move", action = "rawmove" },
+	{ id = 31200, name = "Jump", action = "jump" },
+}
+check("a withheld command put into the queue with CMD.INSERT is refused",
+	playerMay(engine, mover, CMD.INSERT, { 0, CMD.ATTACK, 0, 5 }) == false)
+check("and any other command put in that way is let through",
+	playerMay(engine, mover, CMD.INSERT, { 0, CMD.PATROL, 0, 5, 5, 5 }) == true)
+check("a mission that withholds move withholds the game's own move order too",
+	playerMay(engine, mover, RAW_MOVE, { 5, 5, 5 }) == false)
+check("however it is given", playerMay(engine, mover, CMD.INSERT, { 0, RAW_MOVE, 0, 5, 5, 5 }) == false)
+check("and leaves the game's other orders alone", playerMay(engine, mover, 31200, { 5, 5, 5 }) == true)
+
+engine = playing({ restrictions = { commands = { "attack" } } })
+mover = engine.spawn("grunt", 0)
+engine.cmdDescs[mover] = { { id = RAW_MOVE, name = "Move", action = "rawmove" } }
+check("a mission that does not withhold move leaves the game's own move order alone",
+	playerMay(engine, mover, RAW_MOVE, { 5, 5, 5 }) == true)
+
+--------------------------------------------------------------------------------
+-- A game whose gadget handler does not pass on everything the engine says.
+--------------------------------------------------------------------------------
+
+engine = playing({ restrictions = { commands = { "attack" } } })
+check("a handler that stops at the player still has the player's order refused",
+	engine.env:AllowCommand(1, 1, 0, CMD.ATTACK, {}, {}, 0, 0) == false)
+check("and the mission's own let through, because the engine names no player for it",
+	engine.env:AllowCommand(1, 1, 0, CMD.ATTACK, {}, {}, 0, -1) == true)
+check("with nothing to report", not logged(engine, "does not say who gave an order"))
+check("a handler that says nothing of who gave it has the order refused",
+	engine.env:AllowCommand(1, 1, 0, CMD.ATTACK, {}, {}) == false)
+check("and the mission says so", logged(engine, "does not say who gave an order"))
+
+--------------------------------------------------------------------------------
 -- A mission that restricts nothing.
 --------------------------------------------------------------------------------
 

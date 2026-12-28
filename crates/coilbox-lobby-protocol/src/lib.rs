@@ -8,7 +8,8 @@
 //!
 //! # Surface
 //! - [`parse_line`] turns a raw server line into a typed [`ServerMessage`].
-//! - [`redact_line`] takes the secrets out of a line before it is shown or kept.
+//! - [`redact_line`] takes the secrets out of a line before it is shown or kept,
+//!   and [`redact_json`] does the same for the protocols that carry JSON.
 //! - The [`command`] module builds outgoing wire lines (no trailing newline).
 //! - [`ClientStatus`] / [`BattleStatus`] pack and unpack the status bitfields.
 //! - [`password_hash`] computes the login password hash.
@@ -24,8 +25,10 @@ mod hash;
 mod login;
 mod message;
 mod redact;
+mod redact_json;
 mod reduce;
 mod ring;
+mod script_password;
 pub mod server;
 mod state;
 mod status;
@@ -38,11 +41,13 @@ pub use admin_reply::{
 pub use hash::password_hash;
 pub use login::{LoginConfig, LoginMachine, LoginMode, LoginPhase};
 pub use message::{parse_line, ServerMessage};
-pub use redact::redact_line;
+pub use redact::{redact_line, Direction};
+pub use redact_json::redact_json;
 pub use reduce::{
     begin_channel_list, push_chat, push_dm, record_outgoing_private, reduce, reduce_at, Delta,
 };
 pub use ring::{RingAnswer, RingHost};
+pub use script_password::fits_start_script;
 pub use state::{
     Battle, Bot, ChannelState, ChatKind, ChatMsg, Debriefing, DebriefingAward, DebriefingPlayer,
     DirChannel, LobbyState, MatchFound, MatchQueue, Matchmaking, MemberStatus, Party, Rating,

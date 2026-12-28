@@ -142,7 +142,7 @@ export function MapPickerGrid({
           })}
           {filtered.length === 0 && scanError && (
             <div className="col-span-3">
-              <ScanFailed noun={t`maps`} reason={scanError} />
+              <ScanFailed what="maps" reason={scanError} />
             </div>
           )}
           {filtered.length === 0 &&

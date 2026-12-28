@@ -445,6 +445,7 @@ function overrideFindings(
  */
 function cloneFindings(
   input: CompatInput,
+  known: (key: string) => boolean,
   shared: Set<string>,
 ): CompatFinding[] {
   const out: CompatFinding[] = [];
@@ -452,7 +453,7 @@ function cloneFindings(
   for (const clone of Object.values(input.edits.clones) as UnitClone[]) {
     const { key, source } = clone;
     const inGame = Object.hasOwn(input.units, clone.key);
-    if (source !== undefined && !Object.hasOwn(input.units, source))
+    if (source !== undefined && !known(source))
       out.push({
         id: `clones:${clone.key}:source`,
         store: "clones",
@@ -923,7 +924,7 @@ export function checkCompatibility(input: CompatInput): CompatReport {
 
   const findings = [
     ...overrideFindings(input, known, defOf),
-    ...cloneFindings(input, shared),
+    ...cloneFindings(input, known, shared),
     ...menuFindings(input, known),
     ...textFindings(input, known),
     ...disabledFindings(input, known),

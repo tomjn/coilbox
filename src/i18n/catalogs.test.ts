@@ -57,6 +57,43 @@ describe("camera angle Side", () => {
   });
 });
 
+/**
+ * Words that were one message for two meanings, so that a language could be right
+ * about only one of them (#7187).
+ */
+describe("a word with two meanings", () => {
+  it.each([
+    ["de", "Rock", "ground texture", "Schaukeln", "Fels"],
+    ["zh-Hans", "Rock", "ground texture", "摇晃", "岩石"],
+    ["de", "Package", "package a map", "Paket", "Verpacken"],
+    ["zh-Hans", "Ready", "release state", "准备", "已就绪"],
+    ["de", "Key", "map option", "Keyframe", "Schlüssel"],
+    ["de", "Reload", "weapon", "Neu laden", "Nachladen"],
+    ["it", "Won", "games won", "Vittoria", "Vinte"],
+    ["it", "Lost", "units lost", "Sconfitta", "Perse"],
+    ["pl", "Temperate", "tile set", "Umiarkowana", "Umiarkowany"],
+    ["pl", "Played", "date of a match", "Rozegrane", "Rozegrano"],
+  ])("in %s, %s has another for %s", (code, word, context, plain, other) => {
+    const { messages } = catalogs[`../locales/${code}/messages.po`];
+    expect(messages[generateMessageId(word)]).toEqual([plain]);
+    expect(messages[generateMessageId(word, context)]).toEqual([other]);
+  });
+});
+
+/**
+ * The question is the second line. Twelve translations stopped at the line
+ * break, so their dialog asked nothing (#7173).
+ */
+describe("the question about overwriting a .cob", () => {
+  const id = generateMessageId("{existing} already exists.\nOverwrite it?");
+
+  it.each(LOCALES)("is asked in %s", (code) => {
+    const { messages } = catalogs[`../locales/${code}/messages.po`];
+    const text = [messages[id]].flat(2).join("");
+    expect(text).toMatch(/\n.*[?？;]$/);
+  });
+});
+
 describe("English catalog", () => {
   const english = catalogs["../locales/en/messages.po"].messages;
 

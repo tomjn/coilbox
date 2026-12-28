@@ -10,7 +10,7 @@ import {
   Swords,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Switch } from "@/components/ui/switch";
 import { FactionLogo } from "@/factions/FactionLogo";
@@ -44,7 +44,13 @@ import { usePreferredTarget } from "../../play/config";
 import { resolveGameByShortname } from "../../play/installedGames";
 import { getProfile } from "../../profile/profile";
 import { conquestSave } from "../bindings";
-import { refreshGalaxies, useConquestState, useGalaxies } from "../conquests";
+import {
+  getCachedConquestState,
+  getCachedGalaxy,
+  refreshGalaxies,
+  useConquestState,
+  useGalaxies,
+} from "../conquests";
 import { factionFocusNode } from "../focusTarget";
 import { isVoidNode, type VoidBody, voidBodiesFor } from "../galaxy3d/bodies";
 import { factionSides } from "../galaxy3d/factionShape";
@@ -60,6 +66,7 @@ import {
   blankLocations,
   type HandmadeConquestOptions,
   newHandmadeConquest,
+  withNamedBattle,
 } from "../handmade/conquest";
 import {
   heldHandmadeChallenge,
@@ -228,8 +235,11 @@ function HandmadeGalaxy({
         .filter((nodeId) => !run.battles[nodeId])
         .join("\0")
     : "";
+  // A refused save puts the same conquest back, so it is tried once for each.
+  const triedFor = useRef<ConquestState | null>(null);
   useEffect(() => {
-    if (!saved || !run || drawn === "") return;
+    if (!saved || !run || drawn === "" || triedFor.current === saved) return;
+    triedFor.current = saved;
     // A refused save changes nothing: the battles still apply on this visit.
     saveFor(id, { ...saved, handmade: { ...run, battles } }).catch(() => {});
   }, [id, saved, run, battles, drawn, saveFor]);
@@ -469,7 +479,8 @@ function GalaxyScreen({
     stateFor,
     saveFor: writeState,
   } = useConquestState();
-  const state = stateFor(galaxy);
+  // Read once for each change, because the map is drawn again from a new state.
+  const state = useMemo(() => stateFor(galaxy), [stateFor, galaxy]);
   // The operation's picture: one when the map opens without one, and another
   // each time the conquest or the map changes. Nothing is taken until the saved
   // conquest has loaded, or the first look would be at a conquest that is not
@@ -523,6 +534,7 @@ function GalaxyScreen({
     playerFactionId,
     owners,
     visibleIds,
+    unrest,
     themedGalaxy,
     terrain,
     modelSources,
@@ -563,13 +575,27 @@ function GalaxyScreen({
   const [factionFocus, setFactionFocus] = useState<string | null>(null);
 
   // Put a system standing in for a challenge's map back on that map, once this
-  // install has it (issue #1834). Written to the document rather than the run
-  // state, because the map a system fights on is part of the galaxy. A bundled
-  // galaxy never carries a substitution, so the identity check keeps this from
-  // ever writing a local copy of a read-only one.
+  // install has it (issue #1834). A generated galaxy holds the choice in its
+  // document. A bundled one never carries a substitution, so the identity check
+  // keeps this from ever writing a local copy of a read-only one. A hand-made
+  // map is read from its folder on every visit, so the choice is saved with the
+  // conquest and never as a copy of the map (issue #6723). Both are read when
+  // the save happens, because a download can end many turns after the press, on
+  // a conquest or a galaxy that has changed or gone since.
   const restoreMap = async (nodeId: string) => {
-    const doc = restoreChallengeMap(galaxy, nodeId);
-    if (doc === galaxy) return;
+    if (handmade) {
+      const named = galaxy.nodes.find((n) => n.id === nodeId)?.battle
+        .mapSubstitutedFrom;
+      const saved = getCachedConquestState(galaxy.id);
+      if (!saved || !named) return;
+      const next = withNamedBattle(saved, nodeId, named);
+      if (next !== saved) await writeState(galaxy.id, next);
+      return;
+    }
+    const stored = getCachedGalaxy(galaxy.id)?.galaxy;
+    if (!stored) return;
+    const doc = restoreChallengeMap(stored, nodeId);
+    if (doc === stored) return;
     await conquestSave({ id: doc.id, json: JSON.stringify(doc) });
     await refreshGalaxies();
   };
@@ -648,6 +674,7 @@ function GalaxyScreen({
           playerFactionId={playerFactionId}
           selectedId={selectedId}
           incursion={primaryIncursion}
+          unrest={unrest}
           attackableIds={attackable}
           onSelect={(id) => {
             setSelectedId(id);
@@ -822,6 +849,8 @@ function GalaxyScreen({
               units.length > 0
                 ? await carryUnits({ scope: "conquest", id: galaxy.id }, units)
                 : [];
+            // The copy takes a while, and a conquest begun since is kept.
+            if (getCachedConquestState(galaxy.id)) return;
             await saveFor(
               galaxy.id,
               carried.length > 0 ? { ...fresh, units: carried } : fresh,
@@ -1097,6 +1126,7 @@ function SelectionPanel({
           <dd className="min-w-0 text-right">
             <span className="block truncate">{node.battle.mapName}</span>
             <SubstitutedMapNote
+              key={node.id}
               original={node.battle.mapSubstitutedFrom}
               onRestore={() => onRestoreMap(node.id)}
             />
@@ -1232,10 +1262,12 @@ export function RunSetupPanel({
     galaxy.generated?.nodeCount !== undefined &&
     galaxy.generated?.factionCount !== undefined;
   const [regenBusy, setRegenBusy] = useState(false);
+  const [regenError, setRegenError] = useState<string | null>(null);
   const regenerate = async () => {
     const maps = eligible(scan.data?.maps ?? []);
     if (maps.length === 0) return;
     setRegenBusy(true);
+    setRegenError(null);
     try {
       const doc = await regenerateOffThread(
         galaxy,
@@ -1249,11 +1281,17 @@ export function RunSetupPanel({
         Math.floor(Math.random() * 100000),
       );
       if (!doc) return;
+      // The player can have left, and begun a conquest on the map as it was or
+      // deleted it.
+      if (getCachedConquestState(doc.id) || !getCachedGalaxy(doc.id)) return;
       await conquestSave({ id: doc.id, json: JSON.stringify(doc) });
       // A different map, so the old picture shows nothing. The map page takes a
       // new one once the new map is shown.
       await discardOperationPictures(`conquest:${doc.id}`);
       await refreshGalaxies();
+    } catch (e) {
+      const reason = describeError(e);
+      setRegenError(t`The map could not be regenerated. ${reason}`);
     } finally {
       setRegenBusy(false);
     }
@@ -1384,8 +1422,9 @@ export function RunSetupPanel({
           {regenBusy ? t`Regenerating…` : t`Regenerate map`}
         </Button>
       )}
+      {regenError && <ErrorBanner message={regenError} />}
       {canRegenerate && scanError && (
-        <ScanFailed noun={t`maps`} reason={scanError} />
+        <ScanFailed what="maps" reason={scanError} />
       )}
       <Button
         disabled={busy || regenBusy}

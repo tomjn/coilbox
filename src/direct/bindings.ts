@@ -16,6 +16,9 @@ export interface DirectRoomStatus {
    *  over loopback and what a joiner has to be given. */
   port: number;
   host: string;
+  /** What this machine's own client logs in to the room with. See
+   *  {@link directStartRoom}. */
+  hostKey: string;
   /** The address a joining engine dials for the game itself. */
   ip: string;
   approveJoins: boolean;
@@ -40,6 +43,9 @@ export const directStartRoom = defineCommand<
   {
     /** The player who holds host powers, by the name their client logs in under. */
     host: string;
+    /** A secret for this run of the room, so that only the client that started it
+     *  can log in under the host's name. */
+    hostKey: string;
     /** The address announced to joiners for the game, when the host has one in
      *  mind. Omit it and the room uses this machine's address on the network it
      *  is on, re-reading it while the room runs so a VPN or a new DHCP lease
@@ -67,8 +73,16 @@ export const directStartRoom = defineCommand<
  * that silently stopped existing.
  */
 export const directStopRoom = defineCommand<
-  { reason?: string | null },
-  { stopped: boolean }
+  {
+    reason?: string | null;
+    /** The room's game may still be running, so its port stays open for it. */
+    playing?: boolean | null;
+  },
+  {
+    stopped: boolean;
+    /** The port of a game is still open, for `portLoan.ts` to close. */
+    gamePort: boolean;
+  }
 >("coilbox-direct", "direct_stop_room");
 
 /** What the room holds, or `{ room: null }` when this client is not hosting. */

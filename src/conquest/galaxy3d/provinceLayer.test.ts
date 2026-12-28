@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import type { GalaxyDoc, GalaxyNode } from "../model";
 import { NEUTRAL } from "../model";
+import { UNDER_SHADOWS } from "./cloudShadowLayer";
 import { buildProvinceLayer } from "./provinceLayer";
 import type { Ring } from "./provinces";
 import { createTerrainSurface } from "./terrain";
@@ -49,6 +50,7 @@ function build(
   galaxy: GalaxyDoc = doc(nodes),
   dims?: Record<string, number>,
   townTops?: ReadonlyMap<number, number>,
+  landmarks?: ReadonlySet<number>,
 ) {
   const scene = new THREE.Scene();
   const ownersRef = { current: {} as Record<string, string> };
@@ -63,6 +65,8 @@ function build(
     labels,
     dims && ((id) => dims[id] ?? 1),
     townTops,
+    undefined,
+    landmarks,
   );
   const fill = (id: string) =>
     (scene.getObjectByName(`province-fill:${id}`) as THREE.Mesh)
@@ -286,6 +290,16 @@ describe("buildProvinceLayer", () => {
     expect(
       low.scene.getObjectByName("province-capital:west")?.position.y,
     ).toBeCloseTo(0.15, 6);
+  });
+
+  it("draws a star under a landmark before the ground round the landmark", () => {
+    const star = (landmarks?: ReadonlySet<number>) =>
+      build(doc(nodes), undefined, undefined, landmarks).scene.getObjectByName(
+        "province-capital:west",
+      )?.renderOrder;
+    expect(star(new Set([0]))).toBeLessThan(UNDER_SHADOWS);
+    // Any other is a marker, over the cloud shadows and the borders.
+    expect(star()).toBe(-1);
   });
 
   it("turns a raised star to face the camera, top point up", () => {

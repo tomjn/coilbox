@@ -191,3 +191,124 @@ describe("useMapDoc", () => {
     expect([change(1), change(1), change(2)]).toEqual([true, false, true]);
   });
 });
+
+describe("the project's id", () => {
+  const open = async (folder = "/p") => {
+    const hook = renderHook(({ at }) => useMapDoc(at), {
+      initialProps: { at: folder },
+    });
+    await waitFor(() => expect(hook.result.current.ready).toBe(true));
+    return hook;
+  };
+  const inFile = () => JSON.parse(FILE ?? "{}").projectId;
+
+  it("is saved at once, and stays through undo, redo and opening again", async () => {
+    const { result, unmount } = await open();
+    expect(result.current.projectId).toBeUndefined();
+    act(() => void result.current.change(withSpot(1)));
+    let id = "";
+    await act(async () => {
+      id = await result.current.keepProjectId();
+    });
+    expect(inFile()).toBe(id);
+    expect(saved().metalSpots).toHaveLength(1);
+    expect(result.current.projectId).toBe(id);
+    expect(result.current.doc).not.toHaveProperty("projectId");
+    expect(await result.current.keepProjectId()).toBe(id);
+    expect(writes).toHaveBeenCalledTimes(1);
+
+    act(() => result.current.undo());
+    expect(result.current.projectId).toBe(id);
+    act(() => result.current.redo());
+    expect(result.current.projectId).toBe(id);
+    unmount();
+    await waitFor(() => expect(writes).toHaveBeenCalledTimes(2));
+    expect(inFile()).toBe(id);
+    const again = await open();
+    expect(again.result.current.projectId).toBe(id);
+  });
+
+  it("is a new one when the file has one that is not allowed", async () => {
+    for (const projectId of ["a b", "", 4]) {
+      FILE = JSON.stringify({ ...withSpot(1), projectId });
+      const { result, unmount } = await open();
+      expect(result.current.projectId).toBeUndefined();
+      expect(result.current.doc).not.toHaveProperty("projectId");
+      await act(async () => void (await result.current.keepProjectId()));
+      expect(inFile()).toMatch(/^[0-9a-f-]{36}$/);
+      unmount();
+    }
+  });
+
+  it("is refused when it cannot be saved, and saved at the next call", async () => {
+    const { result } = await open();
+    writes.mockImplementationOnce(() => {
+      throw new Error("full");
+    });
+    await act(async () => {
+      await expect(result.current.keepProjectId()).rejects.toThrow("full");
+    });
+    expect(result.current.error).toBe("full");
+    const made = result.current.projectId;
+    await act(async () => {
+      expect(await result.current.keepProjectId()).toBe(made);
+    });
+    expect(inFile()).toBe(made);
+    expect(result.current.error).toBeNull();
+  });
+
+  it("is that of the folder it was asked for, also after the page has gone", async () => {
+    const { result, rerender, unmount } = await open();
+    const first = result.current;
+    let id = "";
+    await act(async () => {
+      id = await first.keepProjectId();
+    });
+    FILE = null;
+    rerender({ at: "/q" });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.projectId).toBeUndefined();
+    expect(await first.keepProjectId()).toBe(id);
+    const second = result.current;
+    unmount();
+    expect(await first.keepProjectId()).toBe(id);
+    await expect(second.keepProjectId()).rejects.toThrow(/is not open/);
+    expect(FILE).toBeNull();
+  });
+});
+
+describe("a change with no step", () => {
+  it("is saved, and undo passes it by", async () => {
+    const { result } = renderHook(() => useMapDoc("/p"));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    vi.useFakeTimers();
+    act(() => void result.current.change(withSpot(1)));
+    act(() =>
+      result.current.amend((doc) => ({ ...doc, symmetry: "eastWest" })),
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400);
+    });
+    expect(saved()).toMatchObject({ symmetry: "eastWest" });
+    act(() => result.current.undo());
+    expect(result.current.doc.metalSpots).toEqual([]);
+    expect(result.current.canUndo).toBe(false);
+  });
+
+  it("is not made in another folder or once the page has gone", async () => {
+    const { result, rerender, unmount } = renderHook(
+      ({ at }) => useMapDoc(at),
+      { initialProps: { at: "/p" } },
+    );
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    const first = result.current.amend;
+    rerender({ at: "/q" });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    act(() => first(() => withSpot(1)));
+    expect(result.current.doc.metalSpots).toEqual([]);
+    const { amend } = result.current;
+    unmount();
+    amend(() => withSpot(1));
+    expect(writes).not.toHaveBeenCalled();
+  });
+});

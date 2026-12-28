@@ -56,7 +56,8 @@ export function SaveBackdrop({
         />
       )}
       {current && <BackdropLayer picture={current} />}
-      {leaving && <BackdropLayer picture={leaving} leaving />}
+      {/* A new layer for each picture, so each fade starts from opaque. */}
+      {leaving && <BackdropLayer key={leaving.url} picture={leaving} leaving />}
       {/* The same shading the Campaigns page has, so the stage's text stays
           legible over a light map. */}
       <div

@@ -596,6 +596,49 @@ async fn an_archive_that_changed_since_its_details_were_read_is_not_sent() {
     assert!(rig.hub.reservations().is_empty());
 }
 
+// ---------------------------------------------------- brief server errors
+
+#[tokio::test]
+async fn a_bare_server_error_from_the_hub_is_asked_again() {
+    let rig = Rig::new("hub-502", 1 << 20).with_hub(|hub| hub.stumbling(1));
+
+    let (state, _) = rig.run().await;
+
+    assert_eq!(state.outcome, Some(Outcome::Listed));
+    let asked = rig.hub.reservations();
+    assert_eq!(asked.len(), 2);
+    assert_eq!(asked[0], asked[1], "the same request again");
+    assert_eq!(rig.mirror.posts().len(), 1);
+    assert_eq!(rig.mirror.held(), ARCHIVE);
+}
+
+#[tokio::test]
+async fn a_bare_server_error_from_the_mirror_is_asked_again() {
+    for path in ["/limits.php", "/upload.php"] {
+        let rig = Rig::new("mirror-502", 1 << 20);
+        rig.mirror.with_state(|m| {
+            m.bare_502s.insert(path, 1);
+        });
+
+        let (state, _) = rig.run().await;
+
+        assert_eq!(state.outcome, Some(Outcome::Listed), "{path}");
+        assert_eq!(rig.hub.reservations().len(), 1, "{path}");
+        assert_eq!(rig.mirror.posts().len(), 1, "{path}");
+        assert_eq!(rig.mirror.held(), ARCHIVE, "{path}");
+    }
+}
+
+#[tokio::test]
+async fn a_hub_that_keeps_failing_is_asked_a_few_times_then_reported() {
+    let rig = Rig::new("hub-always-502", 4).with_hub(|hub| hub.stumbling(100));
+
+    let (state, _) = rig.run().await;
+
+    assert_eq!(stopped(&state), (Source::Hub, "http_502".into()));
+    assert_eq!(rig.hub.reservations().len() as u32, UPLOAD_ATTEMPTS);
+}
+
 // ------------------------------------------------------- mirror refusals
 
 #[tokio::test]

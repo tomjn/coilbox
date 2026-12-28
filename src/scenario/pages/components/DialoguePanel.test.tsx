@@ -36,6 +36,7 @@ import {
 } from "@/lib/scenarioEditing/history";
 import type { Scenario, ScenarioDialogue, ScenarioTrigger } from "../../model";
 import { DialoguePanel } from "./DialoguePanel";
+import { editedScenario, type ScenarioEdit } from "./edits";
 import { missionProblemsIn } from "./useMissionProblems";
 
 // The panel's delete notice has no shell here (issue #2280), the same gap
@@ -58,9 +59,28 @@ vi.mock("sonner", () => ({
   },
 }));
 
+// The clip files themselves. What is under test is which of them the panel asks
+// to have deleted, and when.
+const media = vi.hoisted(() => ({
+  remove: vi.fn(async (_scenarioId: string, _file: string) => {}),
+  import: vi.fn(async (_scenarioId: string, _src: string) => "new.png"),
+  pick: vi.fn(async (): Promise<string | null> => "/art/new.png"),
+  campaigns: vi.fn(async (): Promise<unknown[]> => []),
+}));
+vi.mock("../../storage", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("../../storage")),
+  deleteScenarioMedia: media.remove,
+  importScenarioMedia: media.import,
+}));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: media.pick }));
+vi.mock("../../../campaign/campaigns", () => ({
+  loadedCampaigns: media.campaigns,
+}));
+
 afterEach(() => {
   cleanup();
   toasted.calls.length = 0;
+  vi.clearAllMocks();
 });
 
 function line(patch: Partial<ScenarioDialogue> = {}): ScenarioDialogue {
@@ -144,14 +164,21 @@ function PanelHarness({
     setDocument(step.document);
   };
 
+  // Applied to the document as it stands and at once, as ScenarioEditPage does.
+  const apply = (edit: ScenarioEdit) => {
+    const before = documentRef.current;
+    const next = editedScenario(before, edit);
+    historyRef.current = recordEdit(historyRef.current, before, next);
+    documentRef.current = next;
+    setHistory(historyRef.current);
+    setDocument(next);
+  };
+
   return (
     <>
       <DialoguePanel
         scenario={document}
-        onChange={(next) => {
-          setHistory(recordEdit(history, document, next));
-          setDocument(next);
-        }}
+        onChange={apply}
         onUndo={stepBack}
         issues={[]}
       />
@@ -378,6 +405,168 @@ describe("duplicating a dialogue line", () => {
     undo();
 
     expect(stored().map((d) => d.id)).toEqual(["opening"]);
+  });
+});
+
+/** A promise the test settles when it wants to. */
+function held<T>() {
+  let settle: (value: T) => void = () => {};
+  const promise = new Promise<T>((resolve) => {
+    settle = resolve;
+  });
+  return { promise, settle };
+}
+
+/** Let everything already asked for finish. */
+const settled = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+/**
+ * A copied line names the same clip files as the line it was copied from (issue
+ * #6717), so a clip goes only when the last line that names it does.
+ */
+describe("a clip two lines share", () => {
+  const shared = () => [
+    line({ portrait: "face.png", audio: "voice.ogg" }),
+    line({ id: "copy", portrait: "face.png", audio: "voice.ogg" }),
+  ];
+  const press = (name: RegExp) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+
+  it("stays when one of the lines is deleted", async () => {
+    openPanel(shared());
+
+    press(/^Delete$/);
+    await settled();
+
+    expect(stored().map((d) => d.id)).toEqual(["copy"]);
+    expect(media.remove).not.toHaveBeenCalled();
+    // Nothing was lost, so the notice does not say a clip may be.
+    expect(toasted.calls[0].message).toBe(
+      'Deleted dialogue line "Control: Move out.".',
+    );
+  });
+
+  it("goes when the last line that names it is deleted", async () => {
+    openPanel(shared());
+
+    press(/^Delete$/);
+    press(/^Delete$/);
+    await settled();
+
+    expect(media.remove.mock.calls).toEqual([
+      ["s1", "face.png"],
+      ["s1", "voice.ogg"],
+    ]);
+  });
+
+  it("stays when it is removed from one of the lines", async () => {
+    openPanel(shared());
+
+    press(/^Remove the portrait/);
+    await settled();
+
+    expect(stored()[0].portrait).toBeUndefined();
+    expect(stored()[1].portrait).toBe("face.png");
+    expect(media.remove).not.toHaveBeenCalled();
+  });
+
+  // A line that has a portrait offers no import, so a replacement is an import
+  // that lands on a line an undo has given its portrait back.
+  it("stays when it is replaced on one of the lines", async () => {
+    const picked = held<string | null>();
+    media.pick.mockReturnValueOnce(picked.promise);
+    openPanel(shared());
+
+    press(/^Remove the portrait/);
+    press(/^Import an image/);
+    undo();
+    expect(stored()[0].portrait).toBe("face.png");
+    picked.settle("/art/new.png");
+    await vi.waitFor(() => expect(stored()[0].portrait).toBe("new.png"));
+    await settled();
+
+    expect(stored()[1].portrait).toBe("face.png");
+    expect(media.remove).not.toHaveBeenCalled();
+  });
+});
+
+/** The deletion waits for the campaign list and an import waits for the file
+ *  dialog, and the author can carry on editing during both. */
+describe("a clip the author goes on editing around", () => {
+  it("stays when the delete is undone before the file goes", async () => {
+    const campaigns = held<unknown[]>();
+    media.campaigns.mockReturnValueOnce(campaigns.promise);
+    openPanel([line({ portrait: "face.png" })]);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Delete$/ }));
+    undo();
+    campaigns.settle([]);
+    await settled();
+
+    expect(stored()[0].portrait).toBe("face.png");
+    expect(media.remove).not.toHaveBeenCalled();
+  });
+
+  it("goes when it was replaced and nothing else names it", async () => {
+    const campaigns = held<unknown[]>();
+    media.campaigns.mockReturnValueOnce(campaigns.promise);
+    const picked = held<string | null>();
+    media.pick.mockReturnValueOnce(picked.promise);
+    openPanel([line({ portrait: "face.png" })]);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove the portrait" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Import an image" }));
+    undo();
+    campaigns.settle([]);
+    await settled();
+    expect(media.remove).not.toHaveBeenCalled();
+
+    picked.settle("/art/new.png");
+    await vi.waitFor(() =>
+      expect(media.remove).toHaveBeenCalledWith("s1", "face.png"),
+    );
+
+    expect(stored()[0].portrait).toBe("new.png");
+  });
+
+  it("keeps an edit made while the file was being picked", async () => {
+    const picked = held<string | null>();
+    media.pick.mockReturnValueOnce(picked.promise);
+    openPanel([line()]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Import an image" }));
+    commit(textBox(), "Hold position.");
+    picked.settle("/art/new.png");
+    await vi.waitFor(() => expect(stored()[0].portrait).toBe("new.png"));
+
+    expect(stored()[0].text).toBe("Hold position.");
+  });
+
+  it("writes nothing when the author has left the editor", async () => {
+    const picked = held<string | null>();
+    media.pick.mockReturnValueOnce(picked.promise);
+    const onChange = vi.fn();
+    const { unmount } = render(
+      <DialoguePanel
+        scenario={scenario([line()])}
+        onChange={onChange}
+        onUndo={() => {}}
+        issues={[]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Dialogue/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Import an image" }));
+
+    unmount();
+    picked.settle("/art/new.png");
+    await settled();
+
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
 

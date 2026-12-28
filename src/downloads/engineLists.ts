@@ -1,3 +1,4 @@
+import { compareEngineVersions } from "../content/engineVersion";
 import { shareInFlight } from "../content/inFlight";
 import {
   dlHubEnginePlatform,
@@ -67,9 +68,18 @@ export function loadOfficialBuilds(
   return load("official", () => dlRecoilOfficialBuilds(undefined), refresh);
 }
 
-/** The springfiles engine list. Same rules as {@link loadRecoilEngines}. */
+/** The springfiles engine list, newest first. Same rules as
+ *  {@link loadRecoilEngines}. */
 export function loadSpringfilesEngines(refresh = false): Promise<Springfiles> {
-  return load("springfiles", () => dlSpringfilesEngines(undefined), refresh);
+  return load(
+    "springfiles",
+    async () => {
+      const res = await dlSpringfilesEngines(undefined);
+      res.engines.sort((a, b) => compareEngineVersions(b.version, a.version));
+      return res;
+    },
+    refresh,
+  );
 }
 
 /** The springfiles list if it is already held. */

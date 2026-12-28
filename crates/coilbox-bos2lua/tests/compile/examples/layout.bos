@@ -1,0 +1,11 @@
+piece base, arm;
+static-var a;
+Create()
+{
+	a = 3;
+	hide arm;
+}
+Killed(severity, corpse)
+{
+	return (severity);
+}

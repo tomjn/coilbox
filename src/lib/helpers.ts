@@ -15,6 +15,18 @@ export function basename(path: string): string {
   return i >= 0 ? path.slice(i + 1) : path;
 }
 
+/** The parent dir of a native path (handles both / and \ separators). */
+export function dirname(p: string): string {
+  const i = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
+  return i >= 0 ? p.slice(0, i) : "";
+}
+
+/** Join a directory and filename using the directory's native separator. */
+export function joinPath(dir: string, name: string): string {
+  const sep = dir.includes("\\") ? "\\" : "/";
+  return `${dir}${sep}${name}`;
+}
+
 /** Normalise a thrown value to a display string. */
 export function errorText(e: unknown): string {
   return describeError(e);

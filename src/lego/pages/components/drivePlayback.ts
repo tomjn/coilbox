@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { type DriveFrame, headingRadians } from "../../drive";
 import type { GroundShape } from "../../environment";
 import { onGround } from "../../standIn";
+import { levelHit } from "./levelHit";
 import type { SceneState } from "./sceneState";
 import { shiftViews } from "./viewLayout";
 
@@ -23,8 +24,6 @@ const TILT = new THREE.Quaternion();
 const FRONT = new THREE.Vector3(0, 0, 1);
 const ROLL = new THREE.Quaternion();
 const DELTA = new THREE.Vector3();
-const PLANE = new THREE.Plane(UP, 0);
-const HIT = new THREE.Vector3();
 
 /** The path line, drawn just above the ground so it does not flicker into it. */
 const PATH_LIFT = 0.5;
@@ -203,6 +202,6 @@ export function pickGround(
     const hit = raycaster.intersectObject(state.shaped, false)[0];
     return hit ? [hit.point.x, hit.point.z] : null;
   }
-  if (!raycaster.ray.intersectPlane(PLANE, HIT)) return null;
-  return [HIT.x, HIT.z];
+  const at = levelHit(raycaster.ray);
+  return at ? [at.x, at.z] : null;
 }

@@ -14,10 +14,12 @@
  * arithmetic, so it tests without a scene.
  */
 
+import { clampToMap } from "@/placement/pointer";
 import { GRID } from "@/startbox/geometry";
 import { pointInPolygon } from "@/startbox/polygon";
+import type { MapStartBox } from "./bindings";
 import type { MapPoint, StartBox } from "./mapDoc";
-import { clampToWorld, type MirrorRule } from "./metalEdits";
+import type { MirrorRule } from "./metalEdits";
 import { copyFolds } from "./symmetry";
 
 /** A shape needs this many corners to hold any ground. */
@@ -53,12 +55,12 @@ export interface BoxEdit {
   selected: BoxSelection;
 }
 
-const near = (a: MapPoint, b: MapPoint) =>
+export const near = (a: MapPoint, b: MapPoint) =>
   Math.abs(a.x - b.x) <= SAME_PLACE && Math.abs(a.z - b.z) <= SAME_PLACE;
 
 /** A position held on the map, in whole elmos. */
 export function onMap(at: MapPoint, rule: MirrorRule): MapPoint {
-  const held = clampToWorld(at, rule.worldWidth, rule.worldHeight);
+  const held = clampToMap(at, rule.worldWidth, rule.worldHeight);
   return { x: Math.round(held.x), z: Math.round(held.z) };
 }
 
@@ -127,7 +129,7 @@ export function sideNames(
 }
 
 /** Whether two shapes have the same corners, in any order. */
-function sameShape(a: MapPoint[], b: MapPoint[]): boolean {
+export function sameShape(a: MapPoint[], b: MapPoint[]): boolean {
   return (
     a.length === b.length && a.every((c) => b.some((other) => near(c, other)))
   );
@@ -384,7 +386,8 @@ export function deleteCorner(
   };
 }
 
-/** Remove a box, and each box that is a copy of all its shapes. */
+/** Remove a box, and each box that is a copy of it: one with a copy of every
+ *  shape, all made by the same fold, and nothing else. */
 export function deleteBox(
   boxes: StartBox[],
   box: number,
@@ -393,13 +396,21 @@ export function deleteBox(
   const entry = boxes[box];
   if (!entry) return { boxes, selected: null };
   const gone = new Set([box]);
-  entry.boxes.forEach((_, shape) => {
-    for (const twin of twins(boxes, { box, shape }, rule)) {
-      if (boxes[twin.box].boxes.length === entry.boxes.length) {
-        gone.add(twin.box);
-      }
-    }
-  });
+  const folds =
+    rule.on && entry.boxes.length > 0
+      ? copyFolds(rule.symmetry, rule.worldWidth, rule.worldHeight)
+      : [];
+  for (const fold of folds) {
+    const copies = entry.boxes.map((shape) => shape.map(fold));
+    const twin = boxes.findIndex(
+      ({ boxes: shapes }, i) =>
+        !gone.has(i) &&
+        shapes.length === copies.length &&
+        copies.every((copy) => shapes.some((s) => sameShape(s, copy))) &&
+        shapes.every((s) => copies.some((copy) => sameShape(s, copy))),
+    );
+    if (twin >= 0) gone.add(twin);
+  }
   return { boxes: boxes.filter((_, i) => !gone.has(i)), selected: null };
 }
 
@@ -515,14 +526,7 @@ export function deleteStartPoint(
 
 /** The boxes of a map's own file, as the document keeps them. A shape with too
  *  few corners to hold any ground is left out, as is a box left with none. */
-export function fromMapBoxes(
-  boxes: {
-    nameLong: string | null;
-    nameShort: string | null;
-    startPoints: [number, number][];
-    boxes: [number, number][][];
-  }[],
-): StartBox[] {
+export function fromMapBoxes(boxes: Omit<MapStartBox, "id">[]): StartBox[] {
   const point = ([x, z]: [number, number]) => ({ x, z });
   return boxes
     .map((b) => ({

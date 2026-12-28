@@ -333,8 +333,8 @@ fn unit_def_json(us: &Unitsync, unit_name: &str) -> Option<String> {
         .then(|| trimmed.to_string())
 }
 
-/// The member a declared script name resolves to, following the framework's own
-/// order: exact, basename, then both again as `.lua`.
+/// The member a declared script name resolves to: exact then basename as a
+/// `.lua`, then both again as the `.cob` it was declared as.
 ///
 /// Case is folded because a definition written on Windows says `ARMCOM.COB` for
 /// a member stored as `scripts/armcom.cob`, and the engine does not care.
@@ -374,18 +374,16 @@ pub(crate) fn find_bos(list: &[(String, String)], declared: &str) -> Option<Stri
     resolve(list, &[format!("{stem}.bos")])
 }
 
-/// Exact match on every candidate, then basename match on every candidate.
+/// For each candidate in turn, an exact match and then a basename match.
 ///
-/// Both passes run over the whole list before the next candidate is tried,
-/// which is the framework's order: a `.lua` two folders down still beats a
+/// Both run over the whole list before the next candidate is tried, which is
+/// the framework's order: a `.lua` two folders down still beats a
 /// `.cob` sitting exactly where the definition said.
 fn resolve(list: &[(String, String)], candidates: &[String]) -> Option<String> {
     for candidate in candidates {
         if let Some(hit) = exact(list, &format!("{SCRIPT_DIR}/{candidate}")) {
             return Some(hit);
         }
-    }
-    for candidate in candidates {
         let base = candidate.rsplit('/').next().unwrap_or(candidate);
         if let Some(hit) = list.iter().find(|(lower, _)| {
             lower.starts_with(SCRIPT_DIR) && lower.ends_with(&format!("/{base}"))
@@ -746,6 +744,17 @@ mod tests {
         assert_eq!(
             find_script(&list, "armcom.cob"),
             Some("scripts/armcom.lua".into())
+        );
+    }
+
+    /// The framework collects every `.lua` under `scripts/` and never sees the
+    /// `.cob`, so where the Lua one sits makes no difference (#6837).
+    #[test]
+    fn prefers_the_lua_in_a_subfolder_to_the_cob_where_the_def_said() {
+        let list = listing(&["scripts/armcom.cob", "scripts/arm/armcom.lua"]);
+        assert_eq!(
+            find_script(&list, "armcom.cob"),
+            Some("scripts/arm/armcom.lua".into())
         );
     }
 

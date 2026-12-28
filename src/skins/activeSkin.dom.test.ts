@@ -1,9 +1,26 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from "vitest";
-import { resolveActiveSkin, STANDARD } from "./activeSkin";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  PROFILE_FILES,
+  presentationFiles,
+  setPresentationFiles,
+  skinFiles,
+} from "../profile/fileSource";
+import type { Profile } from "../profile/profile";
+import {
+  applyActiveSkin,
+  DISTRIBUTION,
+  resolveActiveSkin,
+  STANDARD,
+} from "./activeSkin";
 import type { SkinReadInput } from "./readSkin";
 
-vi.mock("./bindings", () => ({}));
+vi.mock("./bindings", () => ({
+  skinList: async () => ({ items: [], bundled: [] }),
+  skinSettle: async () => ({}),
+  skinTrialGet: async () => ({ id: null }),
+  skinRead: async ({ id }: { id: string }) => reader().read(id),
+}));
 
 const ID = "0b9c2f0e-6c1d-4a53-9a2b-2f6f4f3c9d10";
 const OTHER = "11111111-2222-3333-4444-555555555555";
@@ -94,5 +111,38 @@ describe("resolveActiveSkin", () => {
     expect((await resolveActiveSkin(null, "42", read)).picked).toBeNull();
     expect((await resolveActiveSkin(null, "not json", read)).picked).toBeNull();
     expect(asked).toEqual([]);
+  });
+});
+
+describe("whose files applyActiveSkin shows", () => {
+  const boot = (picked: string | null, profile: Partial<Profile> = {}) =>
+    applyActiveSkin({ title: "Ironhold", ...profile } as Profile, picked);
+
+  beforeEach(() => setPresentationFiles(PROFILE_FILES));
+
+  it("is the distribution when its own look is picked", async () => {
+    const profile = await boot(stored(DISTRIBUTION));
+    expect(profile.title).toBe("Ironhold");
+    expect(presentationFiles()).toEqual(PROFILE_FILES);
+  });
+
+  it("is the distribution when its own look is picked over its default skin", async () => {
+    await boot(stored(DISTRIBUTION), { skin: ID });
+    expect(presentationFiles()).toEqual(PROFILE_FILES);
+  });
+
+  it("is the distribution when nothing is picked", async () => {
+    await boot(null);
+    expect(presentationFiles()).toEqual(PROFILE_FILES);
+  });
+
+  it("is the skin when one is picked", async () => {
+    await boot(stored(ID));
+    expect(presentationFiles()).toEqual(skinFiles(ID));
+  });
+
+  it("is the skin when the distribution starts on one", async () => {
+    await boot(null, { skin: ID });
+    expect(presentationFiles()).toEqual(skinFiles(ID));
   });
 });

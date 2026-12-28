@@ -1,4 +1,4 @@
-import { plural } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { FolderOpen, Loader2, RefreshCw, Trash2 } from "lucide-react";
@@ -14,12 +14,20 @@ import { formatDateTime } from "@/lib/format";
 import type { ContentRoot } from "../../bindings";
 import { StatusBadge } from "./StatusBadge";
 
+/** Apart from a count of games played, which is another word in some languages. */
+function installedGames(count: number): string {
+  return t({
+    message: plural(count, { one: "# game", other: "# games" }),
+    context: "installed games",
+  });
+}
+
 /** What a folder holds, as one line: "3 engines · 126 maps · …". */
 function countsLine(counts: ContentRoot["counts"]): string {
   return [
     plural(counts.engines, { one: "# engine", other: "# engines" }),
     plural(counts.maps, { one: "# map", other: "# maps" }),
-    plural(counts.games, { one: "# game", other: "# games" }),
+    installedGames(counts.games),
     plural(counts.packages, { one: "# package", other: "# packages" }),
   ].join(" · ");
 }
@@ -58,7 +66,7 @@ export function FolderRow({
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 grow basis-40">
         <p className="flex min-w-0 items-center gap-2 text-sm">
           {root.label && (
             <span className="shrink-0 font-medium">{root.label}</span>

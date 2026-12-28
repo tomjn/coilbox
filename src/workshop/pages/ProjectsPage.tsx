@@ -31,7 +31,7 @@ import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input, useDrawer, useSetting } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
-import { Plus, Search, SlidersHorizontal, Upload } from "lucide-react";
+import { Loader2, Plus, Search, SlidersHorizontal, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { OptionSelect } from "@/components/OptionSelect";
@@ -60,6 +60,7 @@ import { bindToInstalledGame } from "../importGame";
 import {
   describeEdits,
   gameGroupKey,
+  type ImportedProject,
   type ModProject,
   type NewProject,
   parseModProjectJson,
@@ -331,6 +332,18 @@ export default function ProjectsPage() {
     });
   };
 
+  // A file read before the scan has answered waits for it, as a link does.
+  const [fromFile, setFromFile] = useState<ImportedProject | null>(null);
+  const openFileRef = useRef<(imported: ImportedProject) => void>(() => {});
+  openFileRef.current = (imported) => {
+    setFromFile(null);
+    const project = createProject(bindToInstalledGame(imported, games));
+    navigate(projectPath(project.id));
+  };
+  useEffect(() => {
+    if (fromFile && scanSettled) openFileRef.current(fromFile);
+  }, [fromFile, scanSettled]);
+
   async function onImport() {
     setError(null);
     try {
@@ -346,7 +359,7 @@ export default function ProjectsPage() {
         setError(t`That is not a coilbox tweak project.`);
         return;
       }
-      navigate(projectPath(createProject(imported).id));
+      setFromFile(imported);
     } catch (e) {
       setError(describeError(e));
     }
@@ -392,8 +405,17 @@ export default function ProjectsPage() {
                 dataDir={selected?.rootPath}
                 onStarted={startFromInput}
               />
-              <Button size="sm" variant="secondary" onClick={onImport}>
-                <Upload className="mr-1 size-3.5" />
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={onImport}
+                disabled={fromFile !== null}
+              >
+                {fromFile ? (
+                  <Loader2 className="mr-1 size-3.5 animate-spin" />
+                ) : (
+                  <Upload className="mr-1 size-3.5" />
+                )}
                 <Trans>Import</Trans>
               </Button>
               <Button size="sm" onClick={() => setStarting(true)}>

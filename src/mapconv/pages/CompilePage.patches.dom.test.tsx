@@ -608,6 +608,27 @@ describe("heights", () => {
     await waitFor(() => expect(patches()?.[0]).toEqual(raised("a")));
   });
 
+  it("give the Sea level slider its limits as soon as they are on the view", async () => {
+    withHeightmap();
+    let come = () => {};
+    m.readHeights.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          come = () => done({ columns: 2, rows: 2, file: "h.bin" });
+        }),
+    );
+    m.doc = { patches: [raised("a")] };
+    await setup();
+    fireEvent.click(screen.getAllByRole("button", { name: /^Terrain/ })[0]);
+    // The ground has sat still without the patch before its heights are read.
+    const slider = await screen.findByRole("slider", { name: "Sea level" });
+    come();
+    await waitFor(() => expect(m.view.maxHeight).toBe(300));
+    fireEvent.keyDown(slider, { key: "ArrowLeft" });
+    await waitFor(() => expect(patches()).toBeDefined());
+    expect(patches()).toEqual([raised("a", { low: 1, high: 301 })]);
+  });
+
   it("are in what Compile is given and looks at", async () => {
     m.stamped = [];
     withHeightmap();

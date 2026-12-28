@@ -55,6 +55,31 @@ describe("multiLineEntries", () => {
     expect(Object.values(entries)).toEqual(["abc", "xyz"]);
   });
 
+  it("keeps a bare payload that ends in padding", () => {
+    expect(multiLineEntries("eyB4ID0gMSB9IA==\nabc\neyBhID0gMSB9Cg=")).toEqual({
+      "pasted-0": "eyB4ID0gMSB9IA==",
+      "pasted-1": "abc",
+      "pasted-2": "eyBhID0gMSB9Cg=",
+    });
+  });
+
+  it("reads an option with no value as an option, not as a payload", () => {
+    expect(
+      multiLineEntries("tweakdefs=\nTweakUnits3=\nmap_waterlevel=\nabc"),
+    ).toEqual({
+      tweakdefs: "",
+      TweakUnits3: "",
+      map_waterlevel: "",
+      "pasted-0": "abc",
+    });
+  });
+
+  it("keeps the padding on a named payload", () => {
+    expect(multiLineEntries("tweakdefs=eyB4ID0gMSB9IA==")).toEqual({
+      tweakdefs: "eyB4ID0gMSB9IA==",
+    });
+  });
+
   it("skips blank lines", () => {
     expect(multiLineEntries("\n  \nabc\n")).toEqual({ "pasted-0": "abc" });
   });

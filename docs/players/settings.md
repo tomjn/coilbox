@@ -42,6 +42,8 @@ The page shows a keyboard. Select a key to see what it does.
 4. Make your changes.
 5. Select Save to uikeys.txt.
 
+Notes you wrote in uikeys.txt after `//`, and keys you switched off that way, stay in the file when you save. A note at the end of a key's line goes with that key when you move or remove it.
+
 If uikeys.txt was changed in another program while the page was open, Save changes nothing and says so. Open the page again to see the new file.
 
 Nothing changes in the game until you save. Revert throws away the changes you have not saved.
@@ -52,6 +54,8 @@ To change a key:
 - To take one off, select Remove beside it.
 - To move everything on this key to another key, select Press a key, then press the new key or combination. Cancel stops without moving anything.
 - Reset puts the key back to what the game or engine had.
+
+To start again with every key, select Put back the game's keys at the bottom of the page. If the game has no keys of its own, the button says Put back the engine's keys. It replaces everything on the page, including any other key files your uikeys.txt loads. Select Save to uikeys.txt to keep the change, or Revert to undo it.
 
 Beside each binding it says where it came from: engine default, from the game, or you changed this. One key can have more than one action. The game runs the first one that applies.
 
@@ -149,6 +153,8 @@ Settings > General has:
 - Reduce motion, which stops background animation. Follow system uses your computer's setting.
 - Ambient effects, which turns the decorative effects on or off.
 - Performance mode, which draws 3D views at a lower quality. Turn it on for a laptop or an older computer.
+
+Conquest, Warpath and campaign maps with land have moving weather, and Conquest maps have fire and smoke too. Turning on Reduce motion, turning off Ambient effects or turning on Performance mode stops all of it. See [Turn the map's effects off](conquest.md#turn-the-map-s-effects-off).
 
 ### Tools
 

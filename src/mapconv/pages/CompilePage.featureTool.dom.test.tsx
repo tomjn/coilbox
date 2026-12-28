@@ -51,6 +51,8 @@ const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   settings: {} as Record<string, unknown>,
   docText: null as string | null,
+  open: vi.fn(),
+  add: vi.fn(),
   fromFiles: [] as MapFeature[],
   hook: vi.fn(),
   editing: null as null | Editing,
@@ -90,6 +92,11 @@ vi.mock("../bindings", () => ({
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
+  mcAddPatch: m.add,
+  mcReadVentMark: async () => {
+    throw new Error("not in this test");
+  },
+  mcCleanPatches: async () => ({ removed: [] }),
   mcReadMapDoc: async () => ({ text: m.docText }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: [] }),
@@ -105,6 +112,7 @@ vi.mock("../bindings", () => ({
     file: channel,
   }),
 }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: m.open, save: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
     onmessage = () => {};
@@ -371,6 +379,26 @@ describe("the offer to take the folder's features", () => {
     await setup();
     chooseFeatures();
     expect(panel().queryByRole("button", { name: /^Use the/ })).toBeNull();
+  });
+});
+
+describe("adding a picture for a vent's mark", () => {
+  it("copies it and chooses it for the selected vent, as one step", async () => {
+    const vent = { name: "GeoVent", x: 100, z: 100, rot: 0 };
+    await setup({ doc: { features: [vent] } });
+    chooseFeatures();
+    act(() => m.editing?.onSelect([0]));
+    m.open.mockResolvedValue("/home/me/steam.png");
+    m.add.mockResolvedValue({
+      ...{ picture: ".patches/a.png", width: 64, height: 64 },
+    });
+    const add = panel().getByRole("button", { name: "Add picture" });
+    await act(async () => void fireEvent.click(add));
+    expect(m.editing?.features).toEqual([
+      { ...vent, marks: [{ picture: "steam", x: 0, z: 0 }] },
+    ]);
+    fireEvent.click(undo());
+    expect(m.editing?.features).toEqual([vent]);
   });
 });
 

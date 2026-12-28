@@ -35,6 +35,7 @@ import { favouritesFor } from "./friends";
 import { addIgnore, ignoredFor } from "./ignore";
 import { shownBattleTitle } from "./oaHost";
 import { autoJoinsChannels, protocolForKey, syncsOnReady } from "./protocol";
+import { isSameBattle } from "./sameBattle";
 import { newScriptPassword } from "./scriptPassword";
 import { adminLevelFromOutcome, isUberserver } from "./serverAdmin";
 import { useAwayStatus } from "./useAwayStatus";
@@ -406,8 +407,9 @@ export function ConnectionSession({
     const target = runtime.rejoinBattle;
     runtime.rejoinBattle = null;
     if (!target) return;
-    const stillOpen = mirror.state?.battles[String(target.id)] != null;
-    if (!stillOpen) {
+    const open = mirror.state?.battles[String(target.id)];
+    const direct = runtime.reconnectCtx?.direct ?? false;
+    if (!open || !isSameBattle(target.battle, open, { direct, protocol })) {
       void notify({ title: t`Your battle is no longer open` });
       return;
     }
@@ -419,7 +421,7 @@ export function ConnectionSession({
       // refuses a JOINBATTLE that carries no script password at all.
       scriptPassword: target.scriptPassword ?? newScriptPassword(),
     }).catch((e) => console.warn("multiplayer: auto-rejoin battle failed", e));
-  }, [activeKey, mirror.phase, mirror.state, runtime]);
+  }, [activeKey, protocol, mirror.phase, mirror.state, runtime]);
 
   return null;
 }

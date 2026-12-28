@@ -158,7 +158,7 @@ export function ConquestImportChallengeForm({
   return (
     <SharedImportChallengeForm
       helpText={t`Paste a challenge code shared by another player to generate the identical map on your own install. A challenge made on a hand-made map needs that map installed here.`}
-      substitutedNoun={t`locations`}
+      substitutedNote={t`You do not have every map this challenge names. Those locations say which map they should have used.`}
       initialCode={initialCode}
       decode={decodeConquestImport}
       identityOf={conquestImportIdentity}

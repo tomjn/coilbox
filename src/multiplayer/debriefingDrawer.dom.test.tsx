@@ -20,6 +20,7 @@
  * router's internals.
  */
 
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   createMemoryRouter,
@@ -164,6 +165,38 @@ describe("the match result drawer", () => {
   // The case the placeholders would ruin. An unrated game arrives with a zero
   // change on every row, and Rust has already turned that into nothing, so
   // nothing is what has to reach the screen.
+  it("shows the address of the battle page beside the button that opens it", () => {
+    renderDrawer({
+      open: true,
+      report: rated(),
+      myUsername: "me",
+      onClose: () => {},
+    });
+    const url = "https://zero-k.info/Battles/Detail/1234567";
+    expect(screen.getByText(url).getAttribute("dir")).toBe("ltr");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open the battle page" }),
+    );
+    expect(openUrl).toHaveBeenCalledWith(url);
+  });
+
+  it.each([
+    "file:///Battles/Detail/1",
+    "mailto:someone@example.test",
+    "https://example.test/a page",
+    "https://example.test/\u202epage",
+  ])("offers no battle page when it is not a plain web address", (url) => {
+    renderDrawer({
+      open: true,
+      report: { ...rated(), url },
+      myUsername: "me",
+      onClose: () => {},
+    });
+    expect(
+      screen.queryByRole("button", { name: "Open the battle page" }),
+    ).toBeNull();
+  });
+
   it("shows no rating figures at all on a game that counted toward none", () => {
     const unrated = report({
       players: [player({ name: "me", ally: 0, xpChange: 40, xp: 500 })],

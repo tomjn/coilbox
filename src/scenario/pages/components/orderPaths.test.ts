@@ -104,6 +104,13 @@ describe("scenarioPaths", () => {
     expect(scenarioPaths(scenario)[0].label).toBe("Ridge patrol");
   });
 
+  it("calls a renamed trigger's path by the name it was given", () => {
+    const scenario = document();
+    scenario.triggers[0] = { ...scenario.triggers[0], name: "Ambush" };
+
+    expect(scenarioPaths(scenario)[1].label).toBe("Ambush · Give orders");
+  });
+
   it("starts both paths where the group stands", () => {
     const paths = scenarioPaths(document());
     expect(paths[0].from).toEqual({ x: 2000, z: 1000 });

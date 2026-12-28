@@ -141,6 +141,8 @@ export function ChobbyPresetsView({
   };
 
   const names = Object.keys(records ?? {});
+  // Only what is still in the file. A ticked record can have been removed.
+  const chosen = names.filter((n) => picked.has(n));
   const writing = presets.find((p) => p.id === writeId);
 
   const importPicked = () => {
@@ -148,7 +150,7 @@ export function ChobbyPresetsView({
     const taken = presets.map((p) => p.name);
     const dropped = new Set<string>();
     let count = 0;
-    for (const name of names.filter((n) => picked.has(n))) {
+    for (const name of chosen) {
       const result = chobbyRecordToDraft(records[name], {
         gameName: currentGameName,
         sides,
@@ -360,13 +362,13 @@ export function ChobbyPresetsView({
           className="w-full"
           onClick={importPicked}
           disabled={
-            disabled || picked.size === 0 || !currentGameName || !convertible
+            disabled || chosen.length === 0 || !currentGameName || !convertible
           }
         >
           <Download className="size-4" />{" "}
-          {picked.size === 0
+          {chosen.length === 0
             ? t`Import`
-            : plural(picked.size, {
+            : plural(chosen.length, {
                 one: "Import # preset",
                 other: "Import # presets",
               })}

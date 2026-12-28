@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { errorText } from "@/lib/helpers";
+import { channels } from "@/lib/teamColor";
 import { useOpenAnnihilation } from "@/multiplayer/openAnnihilation";
 import { notify } from "@/notify/notify";
 import { playOaGameFolder } from "@/play/bindings";
@@ -85,12 +86,6 @@ export interface NewProject {
 const GROUND_COLOUR = "#6f6a4f";
 
 const PICTURES = ["png", "bmp", "tga", "jpg", "jpeg", "tif", "tiff"];
-
-/** `#6f6a4f` as three channels from 0 to 255. */
-function channels(hex: string): [number, number, number] {
-  const channel = (at: number) => Number.parseInt(hex.slice(at, at + 2), 16);
-  return [channel(1), channel(3), channel(5)];
-}
 
 /**
  * A right-hand drawer that starts a new map: it asks for a name, a folder to

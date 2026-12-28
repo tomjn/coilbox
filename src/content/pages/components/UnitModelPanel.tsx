@@ -118,6 +118,9 @@ export function UnitModelPanel({
 
       {model?.root && object && (
         <HubRender
+          // Units can share a model file, so the unit is what tells one
+          // picture and its size from the next.
+          key={`${gameArchive}:${unitId}:${unit?.footprintX}x${unit?.footprintZ}`}
           enginePath={enginePath}
           dataDir={dataDir}
           gameArchive={gameArchive}

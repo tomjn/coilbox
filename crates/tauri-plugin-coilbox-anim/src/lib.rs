@@ -1,30 +1,21 @@
-//! animation plugin (Rust half). A from-scratch Rust port of
-//! `beyond-all-reason/BARScriptCompiler`: BOS↔COB tooling for Spring/Recoil unit
-//! animation scripts. ACL identifier: `coilbox-anim`. See `PORTING.md` for the
-//! byte-exact porting spec and golden-test harness.
+//! animation plugin (Rust half): BOS and COB tooling for Spring/Recoil unit
+//! animation scripts. ACL identifier: `coilbox-anim`.
 //!
 //! Implemented: `anim_cob_disasm` (disassemble a `.cob`), `anim_cob_decompile`
-//! (rebuild recompilable BOS from a `.cob`), `anim_bos2cob`
-//! (compile a `.bos` to `.cob`, byte-exact vs the Python reference), `anim_cob_run`
-//! (play a `.cob`), `anim_cob_probe` (ask a compiled script which pieces it
-//! names, without playing it) and `anim_bos2lua` (convert a `.bos` to a Lua
-//! unit script, through `coilbox-bos2lua`). See PORTING.md for the porting
-//! spec and golden-test harness.
+//! (rebuild recompilable BOS from a `.cob`), `anim_bos2cob` (compile a `.bos`
+//! to `.cob`, through `coilbox-bos2lua`), `anim_cob_run` (play a `.cob`),
+//! `anim_cob_probe` (ask a compiled script which pieces it names, without
+//! playing it) and `anim_bos2lua` (convert a `.bos` to a Lua unit script,
+//! through `coilbox-bos2lua`).
 
 #[cfg(test)]
 mod bos2lua_parity;
 mod bos_disk;
 mod cob;
 mod cobrun;
-mod compiler;
 mod decompile;
 mod disasm;
-mod fold;
-mod grammar;
 mod opcodes;
-mod parser;
-mod preprocess;
-mod tokenizer;
 
 use picoframe_core::CliResult;
 use serde_json::json;
@@ -35,26 +26,33 @@ use tauri::{
     Runtime,
 };
 
-/// Compile BOS source to COB bytes: `preprocess -> parse -> fold -> codegen`.
-/// `include_dir` resolves `#include` targets. Mirrors the reference pipeline
-/// (preprocess, constant folding on, COB version 4).
-///
-/// Runs on a dedicated large-stack thread so deeply-nested input can't overflow
-/// (and abort the process), and catches any unexpected internal panic so even a
-/// malformed script surfaces as an error rather than crashing the caller.
+/// Compile BOS source to COB bytes, as a script in the folder `include_dir`.
 pub fn compile_bos(source: &str, include_dir: &Path) -> Result<Vec<u8>, String> {
-    compile_bos_with_warnings(source, include_dir).map(|(bytes, _)| bytes)
+    compile_source(source, &include_dir.join("script.bos")).map(|(bytes, _)| bytes)
 }
 
-/// Same as [`compile_bos`], plus any warnings gathered along the way (for
-/// instance, a bare assignment sitting outside any function).
-pub fn compile_bos_with_warnings(
-    source: &str,
-    include_dir: &Path,
-) -> Result<(Vec<u8>, Vec<String>), String> {
+/// Compile the `.bos` at `script` to COB bytes, with anything its author should
+/// know, such as an assignment outside any function.
+pub fn compile_file(script: &Path) -> Result<(Vec<u8>, Vec<String>), String> {
+    compile_source(&bos_disk::read_text(script)?, script)
+}
+
+/// Compile `source` as the script at `script`, which says where its headers are
+/// and what an error calls it. No file has to be there.
+///
+/// Runs on a dedicated large-stack thread, because in a debug build the deepest
+/// source the compiler accepts needs more stack than a small thread has.
+fn compile_source(source: &str, script: &Path) -> Result<(Vec<u8>, Vec<String>), String> {
     let source = source.to_string();
-    let include_dir = include_dir.to_path_buf();
-    on_large_stack("bos2cob", move || compile_inner(&source, &include_dir))
+    let (root, name) = bos_disk::locate(script);
+    on_large_stack("bos2cob", move || {
+        let headers = bos_disk::Headers::new(root, &name);
+        let find = |wanted: &str, from: &str| headers.find(wanted, from);
+        let compiled =
+            coilbox_bos2lua::compile(&source, &name, &find).map_err(|error| error.to_string())?;
+        let warnings = compiled.warnings.iter().map(ToString::to_string).collect();
+        Ok((compiled.cob, warnings))
+    })
 }
 
 pub use decompile::Decompiled;
@@ -114,21 +112,6 @@ fn on_large_stack<T: Send + 'static>(
         .map_err(|e| format!("could not start compiler thread: {e}"))?
         .join()
         .map_err(|_| "compiler thread panicked".to_string())?
-}
-
-fn compile_inner(source: &str, include_dir: &Path) -> Result<(Vec<u8>, Vec<String>), String> {
-    let tokens = preprocess::preprocess(source, include_dir)?;
-    let mut root = parser::parse_file(tokens)?;
-    let mut warnings = parser::stray_warnings(&root);
-    fold::fold_tree(&mut root);
-    let (bytes, codegen_warnings) = compiler::Compiler::compile(&root, 4)?;
-    // One line per warning, however many statements raised it.
-    for warning in codegen_warnings {
-        if !warnings.contains(&warning) {
-            warnings.push(warning);
-        }
-    }
-    Ok((bytes, warnings))
 }
 
 /// Best-effort message from a caught panic payload.
@@ -533,12 +516,9 @@ async fn anim_bos2cob(path: String, output: Option<String>, overwrite: Option<bo
     let overwrite = overwrite.unwrap_or(false);
     let result = tauri::async_runtime::spawn_blocking(
         move || -> Result<(String, usize, bool, Vec<String>), String> {
-            let source = std::fs::read_to_string(&path)
-                .map_err(|e| format!("could not read {path}: {e}"))?;
             let src_path = Path::new(&path);
-            let include_dir = src_path.parent().unwrap_or_else(|| Path::new("."));
             // Compile first so compile errors surface regardless of the output state.
-            let (bytes, warnings) = compile_bos_with_warnings(&source, include_dir)?;
+            let (bytes, warnings) = compile_file(src_path)?;
             let out_path = output.unwrap_or_else(|| {
                 src_path
                     .with_extension("cob")

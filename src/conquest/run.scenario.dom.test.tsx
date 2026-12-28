@@ -22,7 +22,9 @@ const {
   mediaWrite,
   saveFor,
   scanGames,
+  store,
 } = vi.hoisted(() => ({
+  store: { state: undefined as unknown },
   detectBattleResult: vi.fn(),
   engineLaunch: vi.fn(),
   launchScenario: vi.fn(),
@@ -43,7 +45,10 @@ vi.mock("../content/compatSettings", () => ({
 }));
 vi.mock("../scenario/launch", () => ({ launchScenario }));
 vi.mock("../scenario/bindings", () => ({ scenarioMediaWrite: mediaWrite }));
-vi.mock("./conquests", () => ({ useConquestState: () => ({ saveFor }) }));
+vi.mock("./conquests", () => ({
+  useConquestState: () => ({ saveFor }),
+  getCachedConquestState: () => store.state,
+}));
 
 vi.mock("../content/bindings", () => ({
   contentListReplays: vi.fn(async () => ({ replays: [] })),
@@ -92,6 +97,7 @@ import { newHandmadeConquest } from "./handmade/conquest";
 import { decodePng } from "./handmade/png.testhelper";
 import { readHandmadeMap } from "./handmade/read";
 import type { ConquestState, GalaxyDoc } from "./model";
+import { advanceTurn } from "./rules";
 import { useConquestBattleRun } from "./run";
 
 // Tests run from the repo root. `import.meta.url` is not a file URL here.
@@ -150,6 +156,7 @@ function mount(
   state: ConquestState = freshState(),
   mode: "attack" | "defend" = "attack",
 ) {
+  store.state = state;
   return renderHook(() => useConquestBattleRun(galaxy, state, ironcoast, mode));
 }
 
@@ -223,6 +230,90 @@ describe("attacking a scenario location", () => {
       mode: "attack",
       outcome: "victory",
     });
+  });
+
+  it("counts the win on the conquest as it is when the battle ends", async () => {
+    const { result } = mount();
+    detectBattleResult.mockImplementation(async () => {
+      // The player ended turns while the battle ran.
+      store.state = { ...freshState(), turn: 9 };
+      return { outcome: "victory", replay: null };
+    });
+    await act(() => result.current.start());
+    await waitFor(() => expect(result.current.phase).toBe("victory"));
+    const [, saved] = saveFor.mock.calls[0] as unknown as [
+      string,
+      ConquestState,
+    ];
+    expect(saved.turn).toBe(10);
+    expect(saved.owners.ironcoast).toBe("west");
+  });
+
+  describe("when the result could not be written", () => {
+    /** Win, with the store showing the result and the write failing. */
+    async function winUnwritten() {
+      saveFor.mockImplementationOnce((async (_: string, next: unknown) => {
+        store.state = next;
+        throw new Error("disk full");
+      }) as never);
+      const { result } = mount();
+      await act(() => result.current.start());
+      expect(result.current.phase).toBe("result");
+      expect(result.current.error).toContain("disk full");
+      saveFor.mockClear();
+      return result;
+    }
+    const written = () => {
+      expect(saveFor).toHaveBeenCalledTimes(1);
+      return (saveFor.mock.calls[0] as unknown as [string, ConquestState])[1];
+    };
+    const battles = (s: ConquestState) =>
+      s.history.filter((h) => h.nodeId === "ironcoast");
+
+    it("writes the same battle on the next press, once and with one turn", async () => {
+      const result = await winUnwritten();
+      const counted = store.state as ConquestState;
+      await act(() => result.current.recordVictory());
+      expect(result.current.phase).toBe("victory");
+      expect(result.current.error).toBeNull();
+      expect(written()).toEqual(counted);
+      expect(battles(counted)).toHaveLength(1);
+      expect(counted.owners.ironcoast).toBe("west");
+    });
+
+    it("keeps what the player did in between", async () => {
+      const result = await winUnwritten();
+      const later = advanceTurn(galaxy, store.state as ConquestState);
+      store.state = later;
+      expect(battles(later)).toHaveLength(1);
+      await act(() => result.current.recordVictory());
+      expect(written()).toEqual(later);
+    });
+
+    it("counts the battle when the store never took it", async () => {
+      saveFor.mockRejectedValueOnce(new Error("still loading"));
+      const { result } = mount();
+      await act(() => result.current.start());
+      saveFor.mockClear();
+      store.state = { ...freshState(), turn: 9 };
+      await act(() => result.current.recordVictory());
+      expect(written().turn).toBe(10);
+      expect(battles(written())).toHaveLength(1);
+    });
+  });
+
+  it("does not bring back a conquest that was given up during the battle", async () => {
+    for (const since of [undefined, { ...freshState(), seed: 99 }]) {
+      const { result } = mount();
+      detectBattleResult.mockImplementation(async () => {
+        store.state = since;
+        return { outcome: "victory", replay: null };
+      });
+      await act(() => result.current.start());
+      expect(result.current.error).toMatch(/This conquest is over/);
+      expect(saveFor).not.toHaveBeenCalled();
+      cleanup();
+    }
   });
 
   it("counts a defeat as a lost battle and leaves the scenario to try again", async () => {

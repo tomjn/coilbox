@@ -317,6 +317,29 @@ describe("a layout going into a mission", () => {
     );
   });
 
+  it("checks what is installed when the mission has not picked a game", () => {
+    const arrival = blueprintArrival({
+      payload: payload({ game: { name: "Balanced Antihilation 12.34" } }),
+      taken: ["Opening solars"],
+      installed: INSTALLED,
+      into: "",
+    });
+    const said = arrival.notes.map((note) => note.text).join(" ");
+    expect(said).not.toContain("not installed");
+    expect(said).not.toContain("library");
+    expect(said).toContain("in this scenario is already called");
+  });
+
+  it("still says a game is not installed when the mission has none picked", () => {
+    const arrival = blueprintArrival({
+      payload: payload({ game: { name: "Zero-K 1.2.3" } }),
+      taken: [],
+      installed: INSTALLED,
+      into: "",
+    });
+    expect(arrival.notes[0].text).toContain("not installed here");
+  });
+
   it("works for a mission whose game is not installed here", () => {
     const arrival = blueprintArrival({
       payload: payload({ game: { name: "Zero-K 1.2.3" } }),

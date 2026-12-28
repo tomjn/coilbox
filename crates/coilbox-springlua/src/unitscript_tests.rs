@@ -245,6 +245,34 @@ fn stop_spin_with_no_deceleration_stops_dead() {
     assert_close(rot_y(&timeline, 89, "turret"), stopped);
 }
 
+/// `CUnitScript::StopSpin` looks for a spin on the axis and does nothing when
+/// there is none, so a turn goes on to its end.
+#[test]
+fn stop_spin_leaves_a_turn_alone() {
+    for call in ["StopSpin(turret, y_axis)", "StopSpin(turret, y_axis, 0.1)"] {
+        let timeline = play(
+            &format!(
+                r#"
+                local turret, barrel = piece("turret", "barrel")
+                function script.Create()
+                    Turn(turret, y_axis, 1.5, 1)
+                    Sleep(200)
+                    {call}
+                    WaitForTurn(turret, y_axis)
+                    Move(barrel, y_axis, 5)
+                end
+                "#
+            ),
+            90,
+        );
+        assert_eq!(timeline.error, None);
+        assert_close(rot_y(&timeline, 89, "turret"), 1.5);
+        let moved = |frame| pose(&timeline, frame, "barrel")[1];
+        assert_close(moved(30), 0.0);
+        assert_close(moved(89), 5.0);
+    }
+}
+
 #[test]
 fn a_turn_replaces_the_spin_on_the_same_axis() {
     let timeline = play(
@@ -2291,6 +2319,34 @@ mod world {
             "{:?}",
             timeline.warnings
         );
+    }
+
+    #[test]
+    fn what_a_script_prints_reads_as_lua_writes_it() {
+        let timeline = play(
+            r#"
+            function script.Create()
+                Spring.Echo("frame", 5, 1.5, nil, true)
+                -- Naming a value can run the script's own code, which can print too.
+                Spring.Echo(setmetatable({}, { __tostring = function()
+                    Spring.Echo("inner")
+                    return "outer"
+                end }))
+                Spring.Echo(setmetatable({}, { __tostring = function() error("no") end }))
+            end
+            "#,
+            3,
+        );
+
+        assert_eq!(timeline.error, None);
+        for said in ["frame 5 1.5 nil true", "inner", "outer", "table"] {
+            let said = format!("The script said: {said}");
+            assert!(
+                timeline.warnings.contains(&said),
+                "{said}: {:?}",
+                timeline.warnings
+            );
+        }
     }
 
     /// A script printing every frame would leave no room for anything else the

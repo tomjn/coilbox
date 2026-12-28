@@ -217,7 +217,7 @@ export function formatDuration(seconds: number): string {
     // Rounding 3m 57s up lands on 60s, which would read as "3m 60s".
     if (rest >= 60) {
       const next = mins + 1;
-      return t`${next}m`;
+      return next === 60 ? formatDuration(3600) : t`${next}m`;
     }
     return rest === 0 ? t`${mins}m` : t`${mins}m ${rest}s`;
   }

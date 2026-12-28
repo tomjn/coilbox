@@ -234,6 +234,31 @@ describe("what a script only shows by moving", () => {
 
     expect(found.proposals).toEqual([]);
   });
+
+  /** A run keeps angles from 0 up to a full turn, so a tiny turn backwards
+   *  comes back as nearly all the way round. */
+  it("ignores a piece that barely turned backwards (#6826)", async () => {
+    const barely = turned([]);
+    barely.frames[1][NAMES.indexOf("turret") * 6 + 4] = 2 * Math.PI - 0.001;
+    runScript.mockResolvedValue(barely);
+
+    const found = await inferRoles(project(), "-- script");
+
+    expect(found.proposals).toEqual([]);
+  });
+
+  it("still sees a real turn backwards (#6826)", async () => {
+    const back = turned([]);
+    back.frames[1][NAMES.indexOf("wheel1") * 6 + 3] = 2 * Math.PI - 0.5;
+    runScript.mockImplementation(
+      ({ events }: { events: { callin: string }[] }) =>
+        events.some((e) => e.callin === "StartMoving") ? back : STILL,
+    );
+
+    const found = await inferRoles(project(), "-- script");
+
+    expect(found.proposals.map((p) => p.role)).toEqual(["wheel"]);
+  });
 });
 
 describe("when the two kinds disagree", () => {

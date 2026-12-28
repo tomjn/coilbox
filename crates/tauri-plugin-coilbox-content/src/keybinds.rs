@@ -19,6 +19,9 @@ const COILBOX_HEADER: &str = "// Written by coilbox";
 const FILENAME: &str = "uikeys.txt";
 const BACKUP: &str = "uikeys.txt.bak";
 
+/// The keys outside ASCII that the engine has a name for, which it knows by UTF-8.
+const ENGINE_KEYS: [char; 10] = ['§', '¨', '²', '´', 'ß', 'ä', 'ç', 'ö', 'ù', 'ü'];
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReadResult {
@@ -48,6 +51,68 @@ struct Existing {
     encoding: Encoding,
 }
 
+/// `text` with `change` made to the key that each line binds or unbinds.
+fn change_keys(text: &str, change: impl Fn(&str) -> String) -> String {
+    let is_space = |c: char| c == ' ' || c == '\t';
+    let changed = |line: &str| {
+        let (command, rest) = line.trim_start_matches(is_space).split_once(is_space)?;
+        if !["bind", "unbind", "unbindkeyset"]
+            .iter()
+            .any(|c| command.eq_ignore_ascii_case(c))
+        {
+            return None;
+        }
+        let keys = rest.trim_start_matches(is_space);
+        let end = keys.find(|c: char| c.is_ascii_whitespace());
+        let (keys, after) = keys.split_at(end.unwrap_or(keys.len()));
+        let before = &line[..line.len() - keys.len() - after.len()];
+        Some(format!("{before}{}{after}", change(keys)))
+    };
+    text.split_inclusive('\n')
+        .map(|line| changed(line).unwrap_or_else(|| line.to_string()))
+        .collect()
+}
+
+/// `key` as a Latin-1 reader sees its UTF-8 bytes.
+fn utf8_as_latin1(key: char) -> String {
+    let mut bytes = [0; 4];
+    let bytes = key.encode_utf8(&mut bytes).bytes();
+    bytes.map(char::from).collect()
+}
+
+/// The text of a file and the encoding it is in. In a Latin-1 file the engine's
+/// own keys are UTF-8 all the same, see [`encode`].
+fn decode(bytes: &[u8]) -> (String, Encoding) {
+    let (text, encoding) = coilbox_tdf::decode(bytes);
+    let text = match encoding {
+        Encoding::Utf8 => text,
+        Encoding::Latin1 => change_keys(&text, |keys| {
+            ENGINE_KEYS.iter().fold(keys.to_string(), |keys, &key| {
+                keys.replace(&utf8_as_latin1(key), key.encode_utf8(&mut [0; 4]))
+            })
+        }),
+    };
+    (text, encoding)
+}
+
+/// The bytes of `text` in `encoding`, or `None` when it cannot hold them.
+///
+/// The engine compares bytes and has its keys in UTF-8, so in a Latin-1 file
+/// those are written in UTF-8, and all else as the player had it (#7210).
+fn encode(text: &str, encoding: Encoding) -> Option<Vec<u8>> {
+    match encoding {
+        Encoding::Utf8 => encoding.encode(text),
+        Encoding::Latin1 => encoding.encode(&change_keys(text, |keys| {
+            keys.chars()
+                .map(|c| match ENGINE_KEYS.contains(&c) {
+                    true => utf8_as_latin1(c),
+                    false => c.to_string(),
+                })
+                .collect()
+        })),
+    }
+}
+
 /// The file as it is now, or `None` when there is none.
 ///
 /// Every other failure is an error. Showing it as an empty file would have the
@@ -72,7 +137,7 @@ fn read_existing(path: &Path) -> Result<Option<Existing>, String> {
             path.display()
         ));
     }
-    let (text, encoding) = coilbox_tdf::decode(&bytes);
+    let (text, encoding) = decode(&bytes);
     Ok(Some(Existing {
         bytes,
         text,
@@ -112,7 +177,7 @@ pub fn write(config_dir: &str, text: &str, previous: Option<&str>) -> Result<Wri
     // Written in the encoding it was read in, so an accented letter in a
     // binding keeps its byte.
     let encoding = existing.as_ref().map_or(Encoding::Utf8, |old| old.encoding);
-    let bytes = encoding.encode(text).ok_or_else(|| {
+    let bytes = encode(text, encoding).ok_or_else(|| {
         format!(
             "{} is not saved as UTF-8, and these keybinds have a character it cannot hold. \
              Save the file again as UTF-8 first",
@@ -156,7 +221,7 @@ pub fn write(config_dir: &str, text: &str, previous: Option<&str>) -> Result<Wri
     }
     Ok(WriteResult {
         path: path.to_string_lossy().to_string(),
-        text: coilbox_tdf::decode(&bytes).0,
+        text: decode(&bytes).0,
         backed_up,
     })
 }
@@ -385,6 +450,37 @@ mod tests {
         std::fs::write(dir.join("uikeys.txt"), b"// caf\xe9\nbind a chat\n").unwrap();
         let res = read(dir.to_string_lossy().as_ref()).unwrap();
         assert!(res.text.contains("bind a chat"), "{:?}", res.text);
+    }
+
+    /// #7210. The engine has these keys by their UTF-8 names, whatever the file is in.
+    #[test]
+    fn a_latin1_file_gets_the_engine_s_keys_in_utf8() {
+        let dir = tmp("latin1-keys");
+        let d = dir.to_string_lossy().to_string();
+        let old = b"bind a say \xf6 \xa7 // \xa7\n";
+        std::fs::write(dir.join("uikeys.txt"), old).unwrap();
+        let previous = read(&d).unwrap().text;
+        let text = format!(
+            "{previous}bind Any+\u{a7},Any+\u{a7}  drawlabel\r\n  BIND\tAny+\u{a7} say \u{a7}\nbind \u{e9} x // \u{a7}\n// bind \u{a7} y\n"
+        );
+        let saved = write(&d, &text, Some(&previous)).unwrap();
+        let mut wanted = old.to_vec();
+        wanted.extend(b"bind Any+\xc2\xa7,Any+\xc2\xa7  drawlabel\r\n");
+        wanted.extend(b"  BIND\tAny+\xc2\xa7 say \xa7\nbind \xe9 x // \xa7\n// bind \xa7 y\n");
+        assert_eq!(std::fs::read(dir.join("uikeys.txt")).unwrap(), wanted);
+        // The page still has the key by its own name, so the next save is the same.
+        assert_eq!(saved.text, text);
+        assert_eq!(read(&d).unwrap().text, text);
+        write(&d, &text, Some(&text)).unwrap();
+        assert_eq!(std::fs::read(dir.join("uikeys.txt")).unwrap(), wanted);
+    }
+
+    #[test]
+    fn the_engine_s_keys_outside_ascii_are_the_ones_the_page_knows() {
+        let table = include_str!("../../../src/content/engineKeybinds.generated.ts");
+        let (_, names) = table.split_once("ENGINE_KEY_NAMES").unwrap();
+        let listed: Vec<char> = names.chars().filter(|c| !c.is_ascii()).collect();
+        assert_eq!(listed, ENGINE_KEYS);
     }
 
     #[test]

@@ -580,3 +580,47 @@ describe("a map that is extended both ways", () => {
     expect(notes.over).toEqual({ tiles: 1, patches: 1 });
   });
 });
+
+describe("the points of overlays on an extended map", () => {
+  const overlay = (key: string, points: object[]) => ({
+    key,
+    color: "#000000",
+    kinds: [],
+    points: points as NonNullable<MapDoc["overlays"]>[number]["points"],
+  });
+  // A `marks` is a field that coilbox does not know.
+  const held = { value: 5, kind: "well", marks: [null] };
+
+  it.each([
+    ["mirrored", [2972, 200], 330],
+    ["turned", [2972, 1848], 210],
+    ["repeated", [2148, 200], 30],
+  ] as const)("are %s to the east", (way, [x, z], rot) => {
+    const point = { x: 100, z: 200, rot: 30, ...held };
+    const doc = { ...emptyMapDoc(), overlays: [overlay("oil", [point])] };
+    expect(extend(doc, east(way, 2)).doc.overlays).toEqual([
+      overlay("oil", [point, { ...point, x, z, rot }]),
+    ]);
+  });
+
+  it("doubles no point on the edge with no gap, within one overlay", () => {
+    const doc = {
+      ...emptyMapDoc(),
+      overlays: [
+        overlay("oil", [{ x: 1024, z: 100, rot: 0 }]),
+        // Where the copy of the next one's point goes.
+        overlay("gas", [{ x: 1048, z: 300, rot: 0 }]),
+        overlay("ore", [{ x: 1000, z: 300, rot: 0 }]),
+      ],
+    };
+    const { overlays } = extend(doc, east("mirrored", 0)).doc;
+    expect(overlays?.map(({ points }) => places(points))).toEqual([
+      [[1024, 100]],
+      [[1048, 300]],
+      [
+        [1000, 300],
+        [1048, 300],
+      ],
+    ]);
+  });
+});

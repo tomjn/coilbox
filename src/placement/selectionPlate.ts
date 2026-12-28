@@ -213,7 +213,10 @@ export function createSelectionPlate(handle: MapScene3D): SelectionPlate {
     plate.group.add(new THREE.Mesh(fill, fillMaterial));
     plate.geometries.push(fill);
 
-    const inner = hexagonInset(half, plateBorder(half, MIN_BORDER_ELMOS));
+    const inner = hexagonInset(
+      half,
+      plateBorder(half, MIN_BORDER_ELMOS * handle.scale),
+    );
     if (inner) {
       const ring = shapeOf(hexagon(half));
       ring.holes.push(holeOf(inner));

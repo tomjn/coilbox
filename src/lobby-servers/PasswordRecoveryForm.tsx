@@ -6,6 +6,7 @@ import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { describeError } from "@/i18n/uiError";
 import { identifierFieldProps } from "@/lib/identifierField";
+import { isWebAddress } from "../multiplayer/linkEnd";
 import { serverKeyFor, useMultiplayer } from "../multiplayer/store";
 import { type LobbyServer, serverProtocol } from "./config";
 
@@ -60,13 +61,17 @@ export function PasswordRecoveryForm({
   // ever leaves one open (`recoverPassword`'s `codeSent` outcome), so a ref
   // tracks the latest stage/serverKey for the cleanup below to read - the
   // effect itself only runs once, on mount, and its own closure would
-  // otherwise see the stage "email" was in when it first ran.
+  // otherwise see the stage "email" was in when it first ran. When the code is
+  // sent after the unmount, `submitEmail` closes the connection.
   const stageRef = useRef(stage);
   const serverKeyRef = useRef(serverKey);
   stageRef.current = stage;
   serverKeyRef.current = serverKey;
+  const unmountedRef = useRef(false);
   useEffect(() => {
+    unmountedRef.current = false;
     return () => {
+      unmountedRef.current = true;
       if (stageRef.current === "code" && serverKeyRef.current) {
         void cancelRecovery(serverKeyRef.current);
       }
@@ -87,6 +92,10 @@ export function PasswordRecoveryForm({
     try {
       const start = await recoverPassword(server, email.trim());
       if (start.kind === "codeSent") {
+        if (unmountedRef.current) {
+          void cancelRecovery(start.serverKey);
+          return;
+        }
         setServerKey(start.serverKey);
         setStage("code");
       } else {
@@ -196,18 +205,22 @@ export function PasswordRecoveryForm({
             </Trans>
           )}
         </p>
-        <p className="break-all text-sm font-medium">{redirectUrl}</p>
+        <p className="break-all text-sm font-medium">
+          <bdi dir="ltr">{redirectUrl}</bdi>
+        </p>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" size="sm" onClick={onCancel}>
             <Trans>Close</Trans>
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => void openUrl(redirectUrl)}
-          >
-            <Trans>Open</Trans>
-          </Button>
+          {isWebAddress(redirectUrl) && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void openUrl(redirectUrl)}
+            >
+              <Trans>Open</Trans>
+            </Button>
+          )}
         </div>
       </div>
     );

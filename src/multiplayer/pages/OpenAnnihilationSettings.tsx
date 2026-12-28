@@ -148,7 +148,7 @@ export default function OpenAnnihilationSettings() {
         </SettingRow>
         {program && (
           <SettingRow label={t`Version`}>
-            <span className="select-text text-sm">
+            <span className="min-w-0 select-text break-words text-sm">
               {checking ? t`Checking…` : program.version}
             </span>
           </SettingRow>

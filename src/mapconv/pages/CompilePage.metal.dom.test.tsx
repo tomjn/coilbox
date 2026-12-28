@@ -28,6 +28,8 @@ const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   settings: {} as Record<string, unknown>,
   docText: null as string | null,
+  open: vi.fn(),
+  add: vi.fn(),
   layout: [] as { x: number; z: number; metal: number }[],
   grid: null as null | { bytes: Uint8Array; width: number; height: number },
   editing: null as null | {
@@ -76,6 +78,8 @@ vi.mock("../bindings", () => ({
   mcPackMap: async () => ({}),
   mcReadTeams: async () => ({ teams: [] }),
   mcWriteMapinfo: async () => ({}),
+  mcAddPatch: m.add,
+  mcCleanPatches: async () => ({ removed: [] }),
   mcReadMapDoc: async () => ({ text: m.docText }),
   mcWriteMapDoc: async () => {},
   mcReadMetalLayout: async () => ({ spots: m.layout }),
@@ -87,6 +91,7 @@ vi.mock("../imageCache", () => ({
   getImageInfo: async () => ({ width: 1024, height: 1024, thumb: "" }),
   invalidateImage: () => {},
 }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: m.open, save: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {
     onmessage = () => {};
@@ -651,12 +656,79 @@ describe("a spot's mark on the ground", () => {
     fireEvent.click(await screen.findByRole("option", { name }));
   };
 
-  it("is not offered to a project with no pictures", async () => {
-    await setup({ doc: { metalSpots: doc.metalSpots } });
+  const LINE = "Painted into the map's texture. Shows in every game.";
+  const bare = { metalSpots: [{ x: 16, z: 16, metal: 1 }] };
+  const addButton = () =>
+    panel().getByRole("button", { name: "Add picture" }) as HTMLButtonElement;
+  /** Pick `source` in the dialog, whose copy in the project is `picture`. */
+  async function add(source: string, picture: string) {
+    m.open.mockResolvedValueOnce(source);
+    m.add.mockResolvedValueOnce({ picture, width: 64, height: 64 });
+    await waitFor(() => expect(addButton().disabled).toBe(false));
+    await act(async () => void fireEvent.click(addButton()));
+  }
+  const names = () => {
+    fireEvent.keyDown(choice(), { key: "Enter" });
+    const all = screen.getAllByRole("option").map((o) => o.textContent);
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+    return all;
+  };
+
+  it("adds a picture to a project with none and chooses it, as one step", async () => {
+    await setup({ doc: bare });
     chooseMetal();
-    expect(
-      panel().queryByRole("combobox", { name: "Mark on the ground" }),
-    ).toBeNull();
+    act(() => m.editing?.onSelect(0));
+    expect(panel().queryByText(LINE)).toBeNull();
+    await add("/home/me/crater.png", ".patches/a.png");
+    expect(m.add).toHaveBeenLastCalledWith({
+      ...{ folder: "/m", source: "/home/me/crater.png" },
+      ...{ width: 1024, height: 1024 },
+    });
+    expect(m.editing?.spots[0].marks).toEqual([
+      { picture: "crater", x: 0, z: 0 },
+    ]);
+    expect(choice().textContent).toContain("crater");
+    expect(panel().getByText(LINE)).toBeTruthy();
+    fireEvent.click(undo());
+    expect(m.editing?.spots[0].marks).toBeUndefined();
+    expect(names()).toEqual(["None"]);
+    expect(panel().queryByText(LINE)).toBeNull();
+  });
+
+  it("chooses an added picture for the next spot placed", async () => {
+    await setup({ doc: bare });
+    chooseMetal();
+    await add("/home/me/crater.png", ".patches/a.png");
+    expect(panel().getByText(LINE)).toBeTruthy();
+    act(() => m.editing?.onPlace({ x: 512, z: 512 }));
+    expect(m.editing?.spots[1].marks).toEqual(
+      [ore(0)].map((mark) => ({
+        ...mark,
+        picture: "crater",
+      })),
+    );
+  });
+
+  it("lists one file once, and two files of one name apart", async () => {
+    await setup({ doc: bare });
+    chooseMetal();
+    await add("/a/crater.png", ".patches/a.png");
+    await add("/a/crater.png", ".patches/a.png");
+    expect(names()).toEqual(["None", "crater"]);
+    await add("/b/crater.png", ".patches/b.png");
+    expect(names()).toEqual(["None", "crater", "crater-2"]);
+    expect(choice().textContent).toContain("crater-2");
+  });
+
+  it("says why a file is refused, and lists nothing", async () => {
+    await setup({ doc: bare });
+    chooseMetal();
+    m.open.mockResolvedValueOnce("/a/notes.png");
+    m.add.mockRejectedValueOnce("could not read /a/notes.png");
+    await waitFor(() => expect(addButton().disabled).toBe(false));
+    await act(async () => void fireEvent.click(addButton()));
+    expect(panel().getByText("could not read /a/notes.png")).toBeTruthy();
+    expect(names()).toEqual(["None"]);
   });
 
   it("is chosen for the selected spot, and undone", async () => {

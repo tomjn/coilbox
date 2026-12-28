@@ -10,3 +10,4 @@ Formats and protocols that another project owns, such as the engine's model form
 - [Replay track format](replay-track-format.md). The file that records where everything was during a replay, so the replay can be played backwards.
 - [Match stats format](match-stats-format.md). The file of figures worked out from an analysed replay: what each team owned and what it was worth at every moment.
 - [Terrain tile format](terrain-tiles.md). The sets of ready made ground that maps can be built from.
+- [Point overlays](point-overlays.md). The named lists of points that a map can have, and an example gadget for a game to read them.

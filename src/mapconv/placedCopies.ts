@@ -76,21 +76,48 @@ export function turnedCopy<T extends { marks?: Mark[] }>(
   return { ...copy, marks };
 }
 
+/** A point of an overlay as a copy has it. A `marks` it carries is a field that coilbox does
+ *  not know, so it stays as it is. */
+export function copiedPoint<T extends MapPoint & { rot?: number }>(
+  point: T,
+  { at, way }: PlacedCopy,
+): T {
+  const { rot } = point;
+  return {
+    ...point,
+    ...at({ x: point.x, z: point.z }),
+    ...(rot !== undefined && { rot: headingOf(rot, way) }),
+  };
+}
+
 /** A metal spot, a feature or a mark as a copy has it. Its own marks keep their place beside
  *  it, and their pictures are not turned over. */
 export function copiedThing<
   T extends MapPoint & { rot?: number; marks?: Mark[] },
->(thing: T, { at, way }: PlacedCopy): T {
-  const { rot, marks } = thing;
+>(thing: T, copy: PlacedCopy): T {
+  const { marks } = thing;
   return {
-    ...thing,
-    ...at({ x: thing.x, z: thing.z }),
-    ...(rot !== undefined && { rot: headingOf(rot, way) }),
+    ...copiedPoint(thing, copy),
     ...(marks && {
-      marks: marks.map((mark) => ({ ...mark, ...offsetOf(mark, way) })),
+      marks: marks.map((mark) => ({ ...mark, ...offsetOf(mark, copy.way) })),
     }),
   };
 }
+
+/** How one kind of thing is copied, and how a copy of it that lay one way lies another. */
+export interface Copying<T> {
+  copied: (thing: T, copy: PlacedCopy) => T;
+  turned: (copy: T, from: TileWay, to: TileWay) => T;
+}
+
+/** What has marks of its own: metal spots and features. */
+export const MARKED = { copied: copiedThing, turned: turnedCopy };
+
+/** The points of an overlay, whose `marks` is never read. */
+export const UNMARKED = {
+  copied: copiedPoint,
+  turned: <T>(copy: T): T => copy,
+};
 
 /** An area along the map as a copy has it, such as that of a tile. */
 export function copiedArea(

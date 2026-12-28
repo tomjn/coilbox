@@ -7,7 +7,7 @@ import {
   HUD_ACCENT_INK,
 } from "../../../conquest/pages/components/hudChrome";
 import type { RogueliteRun } from "../../model";
-import { deepestColumn } from "../../progress";
+import { runDepth } from "../../progress";
 
 export function RunEndScreen({
   run,
@@ -18,11 +18,10 @@ export function RunEndScreen({
 }) {
   const { t } = useLingui();
   const won = run.progress.status === "won";
-  const depth = deepestColumn(run);
-  const maxCol = Math.max(...run.nodes.map((n) => n.col), 1);
+  const { reached, of } = runDepth(run);
   const battlesWon = run.history.filter((h) => h.outcome === "victory").length;
   const stats: [string, string][] = [
-    [t`Depth reached`, `${depth} / ${maxCol}`],
+    [t`Depth reached`, `${reached} / ${of}`],
     [t`Battles won`, `${battlesWon}`],
     [t`Units unlocked`, `${run.progress.unlockedUnits.length}`],
     [t`Perks earned`, `${run.progress.perks.length}`],

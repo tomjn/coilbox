@@ -74,6 +74,11 @@ pub struct BattleConfig {
     /// Script password the client presents to the host (client scripts only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub my_passwd: Option<String>,
+    /// Whether the [`Player::password`]s here can change while the game runs.
+    /// A lobby server gives a returning player a new one, so the script may only
+    /// carry them when coilbox can tell the running engine. Not in the script.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub passwords_need_console: bool,
     /// The locale coilbox is showing, such as `fr` or `zh-Hans`. Written as the
     /// [`LANGUAGE_OPTION`] mod option so coilbox's in-game widgets draw in it
     /// (issue #4597). See [`language_option`] for when it is left out. The
@@ -129,7 +134,25 @@ impl Default for BattleConfig {
             host_loopback_reason: None,
             host_port: None,
             my_passwd: None,
+            passwords_need_console: false,
             language: None,
+        }
+    }
+}
+
+impl BattleConfig {
+    /// Each player's script password, by name.
+    pub fn player_passwords(&self) -> BTreeMap<String, String> {
+        self.players
+            .iter()
+            .filter_map(|p| Some((p.name.clone(), p.password.clone()?)))
+            .collect()
+    }
+
+    /// Leave the players' script passwords out.
+    pub fn drop_player_passwords(&mut self) {
+        for player in &mut self.players {
+            player.password = None;
         }
     }
 }
@@ -142,6 +165,10 @@ pub struct Player {
     /// Team index this player controls; omitted from the script when spectating.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub team: Option<u32>,
+    /// What this player's own engine has to send as its [`BattleConfig::my_passwd`]
+    /// to get in. Without one the engine asks for none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password: Option<String>,
 }
 
 /// A native skirmish AI — rendered as an `[AI]` block.
@@ -261,6 +288,9 @@ pub fn generate_script(cfg: &BattleConfig) -> Result<String, String> {
                 if let Some(t) = p.team {
                     kv(s, 2, "Team", &t.to_string());
                 }
+            }
+            if let Some(password) = &p.password {
+                kv(s, 2, "Password", password);
             }
         });
     }
@@ -489,6 +519,9 @@ fn host_script_refusal(cfg: &BattleConfig) -> Option<String> {
     }
     for p in &cfg.players {
         texts.push(("player name", &p.name));
+        if let Some(password) = &p.password {
+            texts.push(("script password", password));
+        }
     }
     for a in &cfg.ais {
         texts.push(("bot name", &a.name));
@@ -574,6 +607,7 @@ mod tests {
                 name: "You".into(),
                 spectator: false,
                 team: Some(0),
+                password: None,
             }],
             ais: vec![Ai {
                 name: "AI: BARb".into(),
@@ -611,6 +645,30 @@ mod tests {
             ],
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn a_players_password_is_in_their_own_section() {
+        let guest = |name: &str, password: Option<&str>| Player {
+            name: name.into(),
+            spectator: true,
+            team: None,
+            password: password.map(Into::into),
+        };
+        let mut cfg = sample();
+        cfg.players
+            .extend([guest("bob", Some("s3cret")), guest("carol", None)]);
+        let s = generate_script(&cfg).unwrap();
+        assert!(
+            s.contains("\t\tName=bob;\n\t\tSpectator=1;\n\t\tPassword=s3cret;\n\t}"),
+            "{s}"
+        );
+        assert_eq!(s.matches("Password").count(), 1, "{s}");
+
+        cfg.players[1].password = Some("a;b".into());
+        let refused = generate_script(&cfg).unwrap_err();
+        assert!(refused.contains("script password"), "{refused}");
+        assert!(!refused.contains("a;b"), "{refused}");
     }
 
     #[test]

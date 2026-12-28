@@ -1144,7 +1144,7 @@ describe("a refused save", () => {
 
     await screen.findByText("disk full");
     expect(
-      screen.getByText("Not saved. Leaving this page loses the change."),
+      screen.getByText("Not saved. Closing coilbox could lose the change."),
     ).toBeTruthy();
     expect(screen.getByLabelText("Subtitle")).toHaveProperty(
       "value",
@@ -1329,5 +1329,28 @@ describe("the mission's status (issue #6214)", () => {
         name: /^Content.*Coming soon, no briefing/,
       }),
     ).toBeTruthy();
+  });
+});
+
+describe("the panorama's file dialog", () => {
+  it("offers only pictures the import can read (issue #6774)", async () => {
+    openDrawer(mission(), async () => {});
+    open.mockClear();
+    open.mockResolvedValueOnce("/clips/shore.mp4");
+    await pickMedia("Panorama", "Choose image or video");
+
+    const [options] = open.mock.calls[0] as unknown as [
+      { filters: { extensions: string[] }[] },
+    ];
+    expect(options.filters[0].extensions).toEqual([
+      "png",
+      "jpg",
+      "jpeg",
+      "bmp",
+      "mp4",
+      "webm",
+      "mov",
+      "ogv",
+    ]);
   });
 });

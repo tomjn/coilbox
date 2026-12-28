@@ -320,13 +320,17 @@ function buildTiles(
     else into.set(key, [t]);
   };
   for (let t = 0; t < forest.count; t++) {
-    const i = Math.min(
-      cols - 1,
+    // A tree on the edge can round to just outside it, as its place is held in
+    // 32 bits and the edge in 64.
+    const i = THREE.MathUtils.clamp(
       Math.floor((forest.x[t] - ground.minX) / TILE),
+      0,
+      cols - 1,
     );
-    const j = Math.min(
-      rows - 1,
+    const j = THREE.MathUtils.clamp(
       Math.floor((forest.z[t] - ground.minZ) / TILE),
+      0,
+      rows - 1,
     );
     const kind = forest.species[t];
     add(lists, (j * cols + i) * SPECIES.length + kind, t);

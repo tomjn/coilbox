@@ -27,7 +27,7 @@ export function ImportHoldDrawer({
 }) {
   const { t } = useLingui();
   return (
-    <DialogPrimitive.Root open onOpenChange={(o) => !o && onCancel()}>
+    <DialogPrimitive.Root open onOpenChange={(o) => !o && !busy && onCancel()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[1px]" />
         <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-50 flex w-[420px] max-w-[92vw] flex-col border-l border-border bg-background shadow-xl">
@@ -41,6 +41,7 @@ export function ImportHoldDrawer({
                 size="icon"
                 aria-label={t`Close`}
                 onClick={onCancel}
+                disabled={busy}
               >
                 <X className="size-4" />
               </Button>
@@ -68,7 +69,7 @@ export function ImportHoldDrawer({
             {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-border/60 px-5 py-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border/60 px-5 py-4">
             <Button variant="outline" onClick={onCancel} disabled={busy}>
               <Trans>Cancel</Trans>
             </Button>

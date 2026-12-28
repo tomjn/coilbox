@@ -9,7 +9,13 @@
  * chose a unit, not a project, and losing it is the one answer that would be
  * worse than what was there before.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import {
   MemoryRouter,
   Route,
@@ -67,23 +73,32 @@ let mockScanGames: (typeof GAME)[] = [GAME, GAME_2];
 // Set to a reason to stand in a scan whose Init failed: the hook then returns
 // no data and the engine's reason as the error (issue #3423).
 let mockScanError: string | null = null;
+// A scan that has not answered yet.
+let mockScanning = false;
 
 vi.mock("@/content/config", () => ({
   useScanTargetSelection: () => ({ selected: SELECTED }),
   useUnitsyncGameHeaders: () => ({ headers: new Map(), loading: false }),
   useUnitsyncScan: () => ({
-    data: mockScanError ? null : { games: mockScanGames, maps: [] },
-    loading: false,
+    data:
+      mockScanError || mockScanning ? null : { games: mockScanGames, maps: [] },
+    loading: mockScanning,
     error: mockScanError,
     run: () => {},
   }),
 }));
 
-// The two file dialogs. Nothing here drives them, but importing the page pulls
-// the Tauri plugin in, which has no window to talk to under happy-dom.
+// The two file dialogs, which have no window to talk to under happy-dom. A test
+// says what was picked and what is in it.
+let mockPicked: string | null = null;
 vi.mock("@tauri-apps/plugin-dialog", () => ({
-  open: async () => null,
+  open: async () => mockPicked,
   save: async () => null,
+}));
+let mockFile = "";
+vi.mock("@/deeplink/bindings", async () => ({
+  ...(await vi.importActual<Record<string, unknown>>("@/deeplink/bindings")),
+  importContainerFile: async () => ({ text: mockFile }),
 }));
 
 // The hub import record is its own store behind its own hook, the same way
@@ -99,9 +114,8 @@ const { default: ProjectsPage } = await import("./ProjectsPage");
 const { PersistentStoreProvider } = await import("@picoframe/frame");
 const { installSettingsStorage, memorySettingsStorage, readStoredSetting } =
   await import("@/lib/storedSetting");
-const { EMPTY_EDITS, PROJECTS_KEY, modProjectCode } = await import(
-  "../project"
-);
+const { EMPTY_EDITS, PROJECTS_KEY, modProjectCode, modProjectJson } =
+  await import("../project");
 const { rememberShortnames, resetShortnames } = await import(
   "@/container/shortnames"
 );
@@ -135,18 +149,20 @@ function project(fields: {
   };
 }
 
+const pageTree = (entry = "/workshop") => (
+  <PersistentStoreProvider storage={storage}>
+    <MemoryRouter initialEntries={[entry]}>
+      <Routes>
+        <Route path="/workshop" element={<ProjectsPage />} />
+        <Route path="/workshop/:id" element={<EditorProbe />} />
+      </Routes>
+    </MemoryRouter>
+  </PersistentStoreProvider>
+);
+
 function show(saved: ModProject[] = [], entry = "/workshop") {
   storage.set(PROJECTS_KEY, JSON.stringify(saved));
-  return render(
-    <PersistentStoreProvider storage={storage}>
-      <MemoryRouter initialEntries={[entry]}>
-        <Routes>
-          <Route path="/workshop" element={<ProjectsPage />} />
-          <Route path="/workshop/:id" element={<EditorProbe />} />
-        </Routes>
-      </MemoryRouter>
-    </PersistentStoreProvider>,
-  );
+  return render(pageTree(entry));
 }
 
 /** What is stored now, which is what a create or a rename has to have written. */
@@ -174,6 +190,8 @@ beforeEach(() => {
   resetShortnames();
   mockScanGames = [GAME, GAME_2];
   mockScanError = null;
+  mockScanning = false;
+  mockPicked = null;
 });
 
 afterEach(() => {
@@ -326,6 +344,55 @@ describe("ProjectsPage", () => {
    * only that the menu opens it with the right project and title. The form's
    * own routes are its own business.
    */
+  describe("importing a file", () => {
+    const pickOlder = () => {
+      mockScanGames = [
+        {
+          ...GAME,
+          name: "Test Game 1.1",
+          info: { shortname: "TG", version: "1.1" },
+        },
+      ];
+      mockPicked = "/downloads/tanks.json";
+      mockFile = modProjectJson(
+        project({
+          id: "theirs",
+          name: "Borrowed tanks",
+          gameName: "Test Game 1.0",
+          game: { name: "Test Game 1.0", shortname: "TG" },
+        }),
+      );
+    };
+    const press = () =>
+      fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    /** Issue #6788, as for a link (issue #2965). */
+    it("opens a project made against an older build on the build installed here", async () => {
+      pickOlder();
+      show();
+      press();
+      await screen.findByText(/^editor /);
+      expect(stored()).toMatchObject([
+        { name: "Borrowed tanks", gameName: "Test Game 1.1" },
+      ]);
+    });
+
+    it("waits for the installed games before it saves", async () => {
+      pickOlder();
+      mockScanning = true;
+      const page = show();
+      press();
+      const button = screen.getByRole("button", { name: "Import" });
+      await waitFor(() => expect(button).toHaveProperty("disabled", true));
+      expect(stored()).toEqual([]);
+
+      mockScanning = false;
+      page.rerender(pageTree());
+      await screen.findByText(/^editor /);
+      expect(stored()).toMatchObject([{ gameName: "Test Game 1.1" }]);
+    });
+  });
+
   it("shares a project from the card's menu", async () => {
     show([project({ id: "abc", name: "Slower tanks", gameName: GAME.name })]);
     openCardMenu("Slower tanks");

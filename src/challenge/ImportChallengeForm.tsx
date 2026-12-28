@@ -32,9 +32,8 @@ import { codeFromPaste } from "./record";
  */
 export function ImportChallengeForm<TSettings, TDoc>({
   helpText,
-  /** What a substituted map replaced, for the notify body, e.g. "systems" or
-   * "encounters" (issue #1393). */
-  substitutedNoun,
+  /** What to say when some of its maps are missing here (issue #1393). */
+  substitutedNote,
   initialCode,
   decode,
   identityOf,
@@ -47,7 +46,7 @@ export function ImportChallengeForm<TSettings, TDoc>({
   /** The challenge's identity (see `./identity.ts`), to show your own best
    * result for the code pasted in the box. */
   identityOf: (settings: TSettings) => string;
-  substitutedNoun: string;
+  substitutedNote: string;
   /** A confirmed `coilbox://` import code to prefill and run once (issue #388). */
   initialCode?: string;
   decode: (code: string) => ChallengeDecodeResult<TSettings>;
@@ -105,7 +104,7 @@ export function ImportChallengeForm<TSettings, TDoc>({
           one: "Imported with # substituted map",
           other: "Imported with # substituted maps",
         }),
-        body: t`You do not have every map this challenge names. Those ${substitutedNoun} say which map they should have used.`,
+        body: substitutedNote,
       });
     }
     onImported(id);

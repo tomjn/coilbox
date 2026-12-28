@@ -119,8 +119,16 @@ export function SetAccessAction({
       });
   };
 
+  // The username can change while the box is closed, so nothing about the last
+  // account may still be here when it opens.
+  const onOpenChange = (open: boolean) => {
+    if (!open) return;
+    request.reset();
+    setLevel("user");
+  };
+
   return (
-    <Popover>
+    <Popover onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button
           type="button"

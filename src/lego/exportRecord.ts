@@ -163,7 +163,7 @@ export function recordExport(
 
   if (previous && !sameTarget) {
     staleExports = [
-      ...staleExports.filter((stale) => stale.unitName !== previous.unitName),
+      ...forgetStale(staleExports, previous),
       {
         dir: previous.dir,
         at: previous.at,

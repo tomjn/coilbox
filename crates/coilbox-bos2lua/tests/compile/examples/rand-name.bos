@@ -1,0 +1,8 @@
+static-var rand;
+Create()
+{
+	rand = Rand( 3, 5 );
+	sleep rand * 1000;
+	if (rand<5) rand = 0;
+	rand = rand + rand(rand, 9);
+}

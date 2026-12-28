@@ -157,7 +157,7 @@ function Frame({
       <div className="flex items-center gap-1">
         <h2 className="text-sm font-medium">{t`Awards`}</h2>
         {help && (
-          <SectionHelp section={t`awards`} source={source}>
+          <SectionHelp about={t`About awards`} source={source}>
             {help}
           </SectionHelp>
         )}

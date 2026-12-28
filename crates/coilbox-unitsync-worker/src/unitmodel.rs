@@ -120,12 +120,18 @@ impl ModelArchive {
 ///
 /// Close each with [`ModelArchive::close`].
 pub(crate) fn fallback_archives(us: &Unitsync, game_archive: &str) -> Vec<ModelArchive> {
-    let mut out: Vec<ModelArchive> = dependency_files(us, game_archive)
-        .iter()
-        .filter_map(|file| ModelArchive::open(us, file))
-        .collect();
+    let mut out = dependency_archives(us, game_archive);
     out.extend(ModelArchive::open(us, BASE_CONTENT_ARCHIVE));
     out
+}
+
+/// [`fallback_archives`] without base content, for what base content has none of:
+/// build pictures and faction logos.
+pub(crate) fn dependency_archives(us: &Unitsync, game_archive: &str) -> Vec<ModelArchive> {
+    dependency_files(us, game_archive)
+        .iter()
+        .filter_map(|file| ModelArchive::open(us, file))
+        .collect()
 }
 
 /// The files of a game's dependencies that live where games do, in the
@@ -1338,10 +1344,22 @@ fn resolve_texture(
         return;
     };
     let _ = std::fs::create_dir_all(dir);
-    let payload = to_webview_format(ext, &bytes, format == "s3o");
+    let payload = to_webview_format(ext, &bytes, keeps_alpha(format));
     if std::fs::write(&dest, payload.as_deref().unwrap_or(&bytes)).is_ok() {
         tex.file = file;
     }
+}
+
+/// Whether a texture of a model in this format keeps its alpha channel when it
+/// is written again as a PNG.
+///
+/// An `.s3o` and every format read through Assimp keep the team-colour mask in
+/// the first texture's alpha, and in the second's which pixels are drawn, so
+/// dropping it paints the unit wrong. A `.3do` keeps reflectivity there, which
+/// the engine moves into the second texture's green and coilbox does not draw at
+/// all, so it goes.
+fn keeps_alpha(format: &str) -> bool {
+    format != "3do"
 }
 
 /// Record where `model` was written, so [`read_entry`] finds it. Skipped for a
@@ -1409,11 +1427,8 @@ fn read_cached_model(cache_dir: &Path, base: &str, object: &str) -> Option<UnitM
 /// worker's own addition: no game ships a model texture in one, but the archive
 /// preview reads build pics through here and every legacy game's are `.pcx`.
 ///
-/// `keep_alpha` is whether the model is an `.s3o`, and it decides whether the
-/// alpha channel survives. An `.s3o`'s first texture keeps the team-colour mask
-/// there, so dropping it paints the whole unit in the player's colour. A `.3do`
-/// keeps reflectivity there, which the engine moves into the second texture's
-/// green and coilbox does not draw at all, so it goes.
+/// `keep_alpha` is whether the alpha channel survives, which [`keeps_alpha`]
+/// answers for a model's format.
 ///
 /// Everything else passes through. `.dds` above all, because decoding a shared
 /// 8192 square atlas would cost 256 MiB for one texture and the webview can
@@ -1501,7 +1516,7 @@ pub(crate) fn find_member(list: &[(String, String)], target_lc: &str) -> Option<
 
 // ---------------------------------------------------------------- cache
 
-/// Cheap, stable per-game cache identity (path + size + mtime + version salt).
+/// Cheap, stable per-game cache identity (the game's stamp + version salt).
 /// Mirrors `factionlogo::cache_key_base`.
 ///
 /// With a `cache_dir`, also writes the key's source record there (see
@@ -1512,37 +1527,56 @@ pub(crate) fn cache_key_base(
     archive_name: &str,
     cache_dir: Option<&Path>,
 ) -> Option<String> {
-    let stamp = crate::infocache::archive_stamp(us, archive_name)?;
+    let stamp = crate::infocache::game_stamp(us, archive_name)?;
     let key = cachekey::model_key(&stamp);
     if let Some(cache_dir) = cache_dir {
-        record_source(cache_dir, &key, stamp.path(), stamp.size(), stamp.mtime());
+        record_source(cache_dir, &key, &stamp);
     }
     Some(key)
 }
 
 /// Write `v<CACHE_VERSION>-<key>.source` into the cache dir: the archive path,
-/// size and mtime the key was worked out from, as JSON (issue #1921).
+/// size, mtime and entry count the key was worked out from, as JSON (issue #1921).
 ///
-/// The key is a hash, so nothing can read those three back out of a file name.
+/// The key is a hash, so nothing can read those four back out of a file name.
 /// The record lets `tauri-plugin-coilbox-unitsync`'s startup sweep
 /// (`modelcache.rs`) check them against the file system without unitsync: once
 /// the archive is deleted, or replaced by a new version, the record no longer
 /// matches and every file under the key goes. A key with no record is deleted
 /// too, so a failed write here costs a re-extract rather than a leak.
 ///
+/// The loose folders the game depends on are recorded as `dependencies`, in the
+/// same fields, because an edit in one of them changes the key too (issue #7222).
+/// Files saved before they were part of the key are under a key that is never
+/// asked for again while the game has any. That key's record is deleted, and the
+/// sweep then takes its files.
+///
 /// Skipped when the record is already there, since every file under one key
 /// shares it.
-pub(crate) fn record_source(cache_dir: &Path, key: &str, archive: &Path, size: u64, mtime: u64) {
-    let dest = cache_dir.join(format!("v{CACHE_VERSION}-{key}.source"));
+pub(crate) fn record_source(cache_dir: &Path, key: &str, stamp: &cachekey::ArchiveStamp) {
+    let file = |key: &str| cache_dir.join(format!("v{CACHE_VERSION}-{key}.source"));
+    let dest = file(key);
     if dest.is_file() {
         return;
     }
     // A path that is not UTF-8 cannot go into JSON, and gets no record. Its
     // files are then swept on every launch and re-extracted on demand.
-    let Some(archive) = archive.to_str() else {
+    let source = |stamp: &cachekey::ArchiveStamp| {
+        Some(serde_json::json!({
+            "path": stamp.path().to_str()?,
+            "size": stamp.size(),
+            "mtime": stamp.mtime(),
+            "entries": stamp.entries(),
+        }))
+    };
+    let folders: Option<Vec<_>> = stamp.folders().iter().map(source).collect();
+    let (Some(mut record), Some(folders)) = (source(stamp), folders) else {
         return;
     };
-    let record = serde_json::json!({ "path": archive, "size": size, "mtime": mtime });
+    if !folders.is_empty() {
+        record["dependencies"] = folders.into();
+        let _ = std::fs::remove_file(file(&cachekey::model_key(&stamp.clone().alone())));
+    }
     let _ = std::fs::create_dir_all(cache_dir);
     let _ = std::fs::write(dest, record.to_string());
 }
@@ -2117,7 +2151,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("coilbox-source-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
 
-        record_source(&dir, "abcd", Path::new("/games/ba.sdz"), 42, 1700000000);
+        let stamp = cachekey::ArchiveStamp::new("/games/ba.sdz", 42, 1700000000);
+        record_source(&dir, "abcd", &stamp);
 
         let raw = std::fs::read_to_string(dir.join(format!("v{CACHE_VERSION}-abcd.source")))
             .expect("the record was written");
@@ -2125,7 +2160,48 @@ mod tests {
         assert_eq!(back["path"], "/games/ba.sdz");
         assert_eq!(back["size"], 42);
         assert_eq!(back["mtime"], 1700000000);
+        assert_eq!(back["entries"], 0);
+        assert!(back.get("dependencies").is_none());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #7222: the sweep needs the loose folders a key was worked out from,
+    /// and the files saved without them have to stop looking current.
+    #[test]
+    fn a_source_record_names_loose_dependencies_and_retires_the_key_without_them() {
+        let dir = std::env::temp_dir().join(format!("coilbox-source-dep-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let loose = dir.join("Base.sdd");
+        std::fs::create_dir_all(&loose).unwrap();
+        std::fs::write(loose.join("a.lua"), b"return").unwrap();
+
+        let alone = cachekey::ArchiveStamp::new("/games/mut.sdz", 42, 1700000000);
+        let old_key = cachekey::model_key(&alone);
+        let cache = dir.join("cache");
+        record_source(&cache, &old_key, &alone);
+        let record = |key: &str| cache.join(format!("v{CACHE_VERSION}-{key}.source"));
+        assert!(record(&old_key).is_file());
+
+        let stamp = alone.with_folders(&[&loose]).unwrap();
+        let key = cachekey::model_key(&stamp);
+        record_source(&cache, &key, &stamp);
+        let raw = std::fs::read_to_string(record(&key)).expect("the record was written");
+        let back: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(back["path"], "/games/mut.sdz");
+        assert_eq!(back["dependencies"][0]["path"], loose.to_str().unwrap());
+        assert_eq!(back["dependencies"][0]["entries"], 1);
+        assert!(!record(&old_key).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Issue #6837: a model read through Assimp carries its team-colour mask in
+    /// the first texture's alpha, as an `.s3o` does, and lost it.
+    #[test]
+    fn every_format_but_3do_keeps_its_texture_s_alpha() {
+        for format in ["s3o", "dae", "obj"] {
+            assert!(keeps_alpha(format), "{format}");
+        }
+        assert!(!keeps_alpha("3do"));
     }
 
     /// A transcoded texture is named for what it was written as, not what it

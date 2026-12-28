@@ -57,6 +57,10 @@ export function apronHeights(grid: HeightGrid, margin: number): HeightGrid {
     const gy = y - margin;
     const cy = Math.min(height - 1, Math.max(0, gy));
     for (let x = 0; x < across; x++) {
+      if (cy === gy && x === margin) {
+        out.set(data.subarray(cy * width, (cy + 1) * width), y * across + x);
+        x += width;
+      }
       const gx = x - margin;
       const cx = Math.min(width - 1, Math.max(0, gx));
       const edge = data[cy * width + cx];
@@ -104,13 +108,19 @@ export function apronPicture(
   const across = width + 2 * mx;
   const down = height + 2 * my;
   const out = new Uint8ClampedArray(across * down * 4);
-  for (let y = 0; y < down; y++) {
-    const cy = Math.min(height - 1, Math.max(0, y - my));
-    for (let x = 0; x < across; x++) {
-      const cx = Math.min(width - 1, Math.max(0, x - mx));
-      const from = (cy * width + cx) * 4;
-      out.set(data.subarray(from, from + 4), (y * across + x) * 4);
-    }
+  // Whole rows at a time, because a large picture has millions of pixels.
+  const pixels = new Uint32Array(out.buffer);
+  for (let y = 0; y < height; y++) {
+    const row = (y + my) * across;
+    const end = row + mx + width;
+    out.set(data.subarray(y * width * 4, (y + 1) * width * 4), (row + mx) * 4);
+    pixels.fill(pixels[row + mx], row, row + mx);
+    pixels.fill(pixels[end - 1], end, row + across);
+  }
+  const lastRow = (my + height - 1) * across;
+  for (let y = 0; y < my; y++) {
+    pixels.copyWithin(y * across, my * across, (my + 1) * across);
+    pixels.copyWithin(lastRow + (y + 1) * across, lastRow, lastRow + across);
   }
   return { data: out, width: across, height: down };
 }

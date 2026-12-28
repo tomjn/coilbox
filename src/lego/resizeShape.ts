@@ -18,9 +18,11 @@
  * sizes both.
  */
 
+import { t } from "@lingui/core/macro";
 import * as THREE from "three";
 
 import { resolveConnections } from "./connectors";
+import { formatNumber } from "./measure";
 import type { LegoPiece, LegoProject } from "./model";
 import type { LoadedPack } from "./pack";
 import { type Axis, turnAndScale } from "./resizePackBlock";
@@ -263,12 +265,10 @@ export function resizeShapeFace(
   };
 }
 
-function shown(value: number): number {
-  return Number(value.toFixed(2));
-}
-
 /** What to tell the game maker mid-drag: the size the drag has landed on, in
  *  elmos and in part units. */
 export function shapeReadout(size: number, unit: number): string {
-  return `${shown(size)} elmos, ${shown(size / unit)} units`;
+  const elmos = formatNumber(size);
+  const units = formatNumber(size / unit);
+  return t`${elmos} elmos, ${units} units`;
 }

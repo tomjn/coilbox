@@ -181,6 +181,7 @@ function ConquestMap({
       owners={view.owners}
       playerFactionId={view.playerFactionId}
       visibleIds={view.visibleIds}
+      unrest={view.unrest}
       spaceMaps={view.spaceMaps}
       focusBiasX={state ? 0 : 0.13}
       // The picture draws its own frame, so the view draws none.

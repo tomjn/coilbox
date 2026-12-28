@@ -84,8 +84,8 @@ export function editorShortcuts(): EditorShortcut[] {
   return [
     { description: t`Test in game`, keys: `${mod} Enter` },
     {
-      description: t`Switch mode: Select, Zones, Actors, Groups, Bases, Blueprints`,
-      keys: "1 – 6",
+      description: t`Switch mode: Pan, Select, Zones, Actors, Groups, Bases, Blueprints, Features`,
+      keys: "1 – 8",
     },
     {
       description: t`Duplicate the selected placement, or the trigger you are editing`,

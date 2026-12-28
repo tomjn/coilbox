@@ -103,6 +103,29 @@ describe("drawing a step with a tool", () => {
     expect(refused).toBe("wall");
     expect(state.points).toHaveLength(1);
   });
+
+  it("takes a smaller rectangle straight after refusing one that is too large", () => {
+    const big = run([
+      pick("area"),
+      {
+        type: "rectangle",
+        corners: [
+          { x: 0, z: 0 },
+          { x: 2400, z: 0 },
+          { x: 2400, z: 64 },
+          { x: 0, z: 64 },
+        ],
+      },
+    ]);
+    expect(big.refused).toBe("area");
+    expect(big.state).toMatchObject({ tool: "area", points: [] });
+    const small = run(
+      [{ type: "rectangle", corners: [...square, { x: 0, z: 64 }] }],
+      big.state,
+    );
+    expect(small.refused).toBeNull();
+    expect(small.steps).toHaveLength(1);
+  });
 });
 
 describe("finishing and cancelling", () => {

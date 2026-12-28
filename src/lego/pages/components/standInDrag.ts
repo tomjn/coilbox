@@ -9,13 +9,11 @@
 
 import * as THREE from "three";
 import { NOSE_REACH, onGround, STAND_IN_MID_Y } from "../../standIn";
+import { levelHit } from "./levelHit";
 import type { SceneState } from "./sceneState";
 
 const CENTRE = new THREE.Vector3();
 const SPHERE = new THREE.Sphere();
-const PLANE = new THREE.Plane();
-const UP = new THREE.Vector3(0, 1, 0);
-const HIT = new THREE.Vector3();
 
 /**
  * Start a drag when the ray passes through the stand-in, and say whether it
@@ -46,9 +44,9 @@ export function grabStandIn(
 export function moveStandIn(state: SceneState, raycaster: THREE.Raycaster) {
   const drag = state.standInDrag;
   if (!drag) return;
-  PLANE.set(UP, -drag.y);
-  if (!raycaster.ray.intersectPlane(PLANE, HIT)) return;
-  state.standIn.position.set(...onGround(state.groundShape, [HIT.x, 0, HIT.z]));
+  const at = levelHit(raycaster.ray, drag.y);
+  if (!at) return;
+  state.standIn.position.set(...onGround(state.groundShape, [at.x, 0, at.z]));
   state.render();
 }
 

@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { effectiveTeams, type Participant } from "@/play/participants";
 import {
+  afterMatch,
   isMapVote,
   isSetVote,
   type VoteState,
@@ -104,7 +105,8 @@ export function settingAnswer(
 ): { took: true } | { took: false; holds: string } | null {
   const want = String(value);
   for (const line of lines) {
-    const changed = /Global setting changed by .*\((\w+)=([^)]*)\)/i.exec(line);
+    const by = afterMatch(line, /Global setting changed by /i);
+    const changed = by && /^.*\((\w+)=([^()]*)\)/.exec(by);
     if (changed && changed[1].toLowerCase() === setting.toLowerCase())
       return changed[2] === want
         ? { took: true }

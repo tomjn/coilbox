@@ -437,7 +437,7 @@ export function ReplayMap3D({
       rail={
         <>
           <MapHelp
-            section={t`the 3D map`}
+            about={t`About the 3D map`}
             source="stream"
             detail={t`The terrain comes from the map's own height data.`}
           >

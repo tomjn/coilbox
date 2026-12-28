@@ -381,7 +381,7 @@ export async function renderUnit(
  * stops. `readyToCapture` is the unit builder's own check, and it reads what a
  * texture has off the texture rather than off the loader for the same reason.
  */
-async function waitForTextures(
+export async function waitForTextures(
   unit: THREE.Object3D,
   timeoutMs: number,
 ): Promise<void> {

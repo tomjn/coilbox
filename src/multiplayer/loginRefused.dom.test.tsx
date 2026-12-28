@@ -248,7 +248,7 @@ describe("a login started from the popover, refused for its password", () => {
   });
 
   it("raises a notification on Zero-K", async () => {
-    refuse(ZEROK_KEY, "events-then-reject", "invalid password");
+    refuse(ZEROK_KEY, "events-then-reject", "wrong password");
     await mount();
 
     await act(async () => {
@@ -379,7 +379,7 @@ describe("a login refused for a reason that is not the password", () => {
   });
 
   it("does the same when the denial arrives after the connect resolved", async () => {
-    refuse(ZEROK_KEY, "later", "banned, too many connection attempts");
+    refuse(ZEROK_KEY, "later", "banned for connecting too many times");
     await mount();
 
     await act(async () => {
@@ -565,7 +565,7 @@ describe("a dropped connection", () => {
 
 describe("several logins", () => {
   it("names the one that was refused", async () => {
-    refuse(ZEROK_KEY, "events-then-reject", "invalid password");
+    refuse(ZEROK_KEY, "events-then-reject", "wrong password");
     await mount();
 
     await act(async () => {

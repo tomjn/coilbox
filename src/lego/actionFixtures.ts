@@ -113,7 +113,7 @@ local threads = {}
 local current = nil
 function anim(kind, p, axis)
   local key = kind .. ":" .. p .. ":" .. axis
-  anims[key] = anims[key] or { at = 0, dest = 0, speed = 0 }
+  anims[key] = anims[key] or { at = 0, dest = 0, speed = 0, turn = kind == "turn" }
   return anims[key]
 end
 local function head(a, dest, speed)
@@ -169,8 +169,11 @@ for f = 0, ${frames - 1} do
   for _, a in pairs(anims) do
     if a.speed > 0 then
       local step = a.speed / 30
-      if math.abs(a.dest - a.at) <= step then a.at = a.dest
-      elseif a.dest > a.at then a.at = a.at + step
+      local way = a.dest - a.at
+      -- A turn takes the shorter way round (\`UnitScript.cpp:142\`).
+      if a.turn then way = (way + 3 * math.pi) % (2 * math.pi) - math.pi end
+      if math.abs(way) <= step then a.at = a.dest
+      elseif way > 0 then a.at = a.at + step
       else a.at = a.at - step end
     end
   end
@@ -334,5 +337,72 @@ export function trackUnits(): Record<
       loop: false,
       trigger: "Shot1",
     }),
+  };
+}
+
+/** One full circle, to the four places the script is written to. */
+export const FULL_CIRCLE = 6.2832;
+
+/** Units with turns of half a circle or more, which the plan writes as steps
+ *  (#7277). */
+export function longTurns() {
+  const oneShot = { loop: false, trigger: "Shot1" };
+  const arm = (keys: [number, number][]) => track("arm", "turn", 0, keys);
+  const wrapOver = (hatchLast: number) =>
+    tracked([
+      arm([
+        [20, -2],
+        [30, 2],
+      ]),
+      track("hatch", "move", 1, [
+        [10, 1],
+        [hatchLast, 3],
+      ]),
+    ]);
+  const dishFrom = (from: number) =>
+    tracked([
+      arm([
+        [0, from],
+        [30, from + FULL_CIRCLE],
+      ]),
+    ]);
+  return {
+    dish: dishFrom(0),
+    dishFromOne: dishFrom(1),
+    halfCircle: tracked(
+      [
+        arm([
+          [30, Math.PI],
+          [60, 0],
+        ]),
+      ],
+      oneShot,
+    ),
+    halfCircleBack: tracked(
+      [
+        arm([
+          [30, -Math.PI],
+          [60, 0],
+        ]),
+      ],
+      oneShot,
+    ),
+    twoCircles: tracked([arm([[60, 2 * FULL_CIRCLE]])], oneShot),
+    threeChannels: tracked(
+      [
+        arm([[30, 4]]),
+        track("arm", "turn", 2, [[20, -5]]),
+        track("hatch", "move", 1, [[30, 3]]),
+      ],
+      oneShot,
+    ),
+    lapLoop: tracked([
+      arm([
+        [10, -2],
+        [20, 2],
+      ]),
+    ]),
+    wrapOver: wrapOver(40),
+    wrapInLead: wrapOver(60),
   };
 }

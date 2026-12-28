@@ -9,25 +9,27 @@ import { msg, select } from "@lingui/core/macro";
 import { I18nProvider } from "@lingui/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { sizeOptions } from "../../unlocks";
+import { locationCount } from "../../mapStyle";
+import type { MapSkin } from "../../model";
 import { ThreatLevelSelect } from "./ThreatLevelSelect";
 
 const n = 0;
-const many = "systems";
+const skin = undefined as MapSkin | undefined;
+const count = 0;
 
 function fixtureCatalog() {
   return {
     [msg`Threat level`.id]: "Fixture threat level",
     [msg`Level ${n}`.id]: "Fixture level {n}",
-    // The id of a select message, built the way `sizeOptions` builds it.
-    [msg`${select(many, {
-      systems: "Small (12 systems)",
-      locations: "Small (12 locations)",
-      cities: "Small (12 cities)",
-      provinces: "Small (12 provinces)",
-      other: `Small (12 ${many})`,
+    // The id of a select message, built the way `locationCount` builds it.
+    [msg`${select(skin ?? "galaxy", {
+      galaxy: `${count} systems`,
+      theatre: `${count} locations`,
+      cities: `${count} cities`,
+      territories: `${count} provinces`,
+      other: `${count} locations`,
     })}`.id]:
-      "{many, select, provinces {Fixture 12 provinces} other {Fixture 12 {many}}}",
+      "{0, select, territories {Fixture {count} provinces} other {Fixture {count} cities}}",
   };
 }
 
@@ -70,7 +72,7 @@ describe("the conquest setup's text", () => {
 
   it("words a size by the map style's own noun", () => {
     i18n.loadAndActivate({ locale: "fr", messages: fixtureCatalog() });
-    expect(sizeOptions(0, "provinces")[0].label).toBe("Fixture 12 provinces");
-    expect(sizeOptions(0, "cities")[0].label).toBe("Fixture 12 cities");
+    expect(locationCount("territories", 12)).toBe("Fixture 12 provinces");
+    expect(locationCount("cities", 12)).toBe("Fixture 12 cities");
   });
 });

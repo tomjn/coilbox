@@ -89,7 +89,8 @@ export function resolveStart(
     };
   }
   const campaignId = start.campaign;
-  const found = campaigns.find((c) => c.campaign.id === campaignId);
+  const named = campaigns.filter((c) => c.campaign.id === campaignId);
+  const found = named.find((c) => c.source === "bundled") ?? named[0];
   if (!found) {
     return {
       status: "problem",

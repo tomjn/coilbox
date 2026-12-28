@@ -888,6 +888,57 @@ describe("launchScenario", () => {
   });
 
   /**
+   * Issue #6842. Every route reads the mission back in its own way, and each
+   * has to check the features the caller read. A launch that passes none, which
+   * is a player's, starts without the feature.
+   */
+  describe("a mission placing a feature the game does not have", () => {
+    const features = [{ name: "rock" }, { name: "tree" }];
+    const mission = {
+      schemaVersion: 1,
+      game: "Splinter Faction test",
+      teams: { you: { team: 0 } },
+      features: [
+        { id: "f1", featureDef: "Rock", pos: { x: 1, z: 1 } },
+        { id: "f2", featureDef: "obelisk", pos: { x: 1, z: 1 } },
+      ],
+    };
+    const drifted = archived(SHIPPED_LUA);
+    const matching = archived(compileScenario(build()));
+
+    it.each([
+      ["written into the game", LOOSE, undefined, matching],
+      ["played through the mutator", PACKAGED, undefined, matching],
+      ["shipped by the game", PACKAGED_AT, SHIPPED, matching],
+      ["shipped and out of step", PACKAGED_AT, SHIPPED, drifted],
+      ["shipped and written again", LOOSE, SHIPPED_LOOSE, drifted],
+    ])("is refused when it is %s", async (_route, base, origin, file) => {
+      readMissionMock.mockResolvedValue({ mission });
+      evalMissionMock.mockResolvedValue({ mission });
+      gameMissionFileMock.mockResolvedValue(file);
+
+      const result = await run(build(), [base], { origin, features });
+
+      expect(launch).not.toHaveBeenCalled();
+      expect(!result.ok && result.issues.map((i) => i.path)).toEqual([
+        'features["f2"].featureDef',
+      ]);
+      expect(!result.ok && result.message).toContain(
+        'no feature type called "obelisk"',
+      );
+    });
+
+    it("plays for a caller that did not read the features", async () => {
+      readMissionMock.mockResolvedValue({ mission });
+
+      const result = await run(build(), [LOOSE], { reader: "player" });
+
+      expect(result.ok).toBe(true);
+      expect(launch).toHaveBeenCalled();
+    });
+  });
+
+  /**
    * Issue #853. A blank objective is a mission that plays, so it is carried out
    * with the result rather than being a reason to refuse the launch.
    */

@@ -28,6 +28,8 @@ const localAsks: LocalAsk[] = [];
 const remembered: { game: string; unit: string; variant: string }[] = [];
 const drawnAngles: string[] = [];
 const encodedAngles: string[] = [];
+/** What a draw waits for, so a test can change something in the middle of one. */
+let holdDraw: Promise<void> | undefined;
 let encodeSkips = false;
 const keyAsks: { units: { unit: string }[] }[] = [];
 const encodeSources: { modelDigest?: string; sourceArchive?: string }[] = [];
@@ -62,6 +64,7 @@ vi.mock("@/hub/assets/renderTop", () => ({
   RENDER_VERSION: 3,
   renderUnit: async (angle: string) => {
     drawnAngles.push(angle);
+    await holdDraw;
     return { width: 2, height: 2, rgba: new Uint8Array(2 * 2 * 4), frame: {} };
   },
 }));
@@ -150,6 +153,7 @@ const FIXTURE_MODEL: UnitModelResult = {
 
 beforeEach(() => {
   held = [];
+  holdDraw = undefined;
   localAsks.length = 0;
   remembered.length = 0;
   drawnAngles.length = 0;
@@ -408,5 +412,63 @@ describe("useUnitRenders", () => {
     );
     expect(localAsks).toHaveLength(0);
     expect(remembered).toHaveLength(0);
+  });
+
+  /** The hook for a unit whose model is `objects3d/thing.s3o`. */
+  function renderFor(initial: { unit: string; footprint: number }) {
+    return renderHook(
+      ({ unit, footprint }: { unit: string; footprint: number }) =>
+        useUnitRenders(
+          "/engine",
+          "/data",
+          "test.sdz",
+          "TG",
+          unit,
+          "objects3d/thing.s3o",
+          footprint,
+          footprint,
+          FIXTURE_MODEL,
+        ),
+      { initialProps: initial },
+    );
+  }
+
+  it("draws every angle for a second unit with the same model, once each", async () => {
+    const { result, rerender } = renderFor({ unit: "armcom", footprint: 1 });
+    const allReady = () => {
+      for (const r of Object.values(result.current)) {
+        expect(r.status).toBe("ready");
+      }
+    };
+    await waitFor(allReady);
+    drawnAngles.length = 0;
+    remembered.length = 0;
+
+    rerender({ unit: "armcom2", footprint: 1 });
+    expect(result.current.top.status).toBe("checking");
+
+    await waitFor(allReady);
+    expect(drawnAngles).toEqual([...RENDER_ANGLES]);
+    expect(remembered.map((r) => r.unit)).toEqual(
+      RENDER_ANGLES.map(() => "armcom2"),
+    );
+  });
+
+  it("finishes every angle when the footprint changes in the middle of a draw", async () => {
+    let release = () => {};
+    holdDraw = new Promise((resolve) => {
+      release = resolve;
+    });
+    const { result, rerender } = renderFor({ unit: "armcom", footprint: 1 });
+    await waitFor(() => expect(drawnAngles).toHaveLength(1));
+
+    rerender({ unit: "armcom", footprint: 2 });
+    release();
+
+    await waitFor(() => {
+      for (const r of Object.values(result.current)) {
+        expect(r.status).toBe("ready");
+      }
+    });
   });
 });

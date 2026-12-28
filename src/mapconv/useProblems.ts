@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useUnitDefs } from "@/workshop/config";
 import { type Inspection, mcInspectProject, mcPackageList } from "./bindings";
 import { usePlayabilityGame } from "./pages/components/usePlayabilityGame";
-import { type CutOff, moveClassSpecs } from "./playability";
+import { type CutOff, moveClassSpecs, sentHeights } from "./playability";
 import { reachOffThread } from "./playabilityJobs";
 import {
   effectiveStarts,
@@ -38,6 +38,9 @@ export function useProblems({
   looks,
   crossed,
   paint,
+  overlayFiles,
+  projectId,
+  featureNames,
   outDir,
   outSuffix,
   folder,
@@ -60,6 +63,9 @@ export function useProblems({
   | "looks"
   | "crossed"
   | "paint"
+  | "overlayFiles"
+  | "projectId"
+  | "featureNames"
 > & {
   /** The features file the compile will take, empty for none. */
   featuresFile: string;
@@ -158,15 +164,7 @@ export function useProblems({
       );
       reachOffThread(
         {
-          // A fresh object, as a grid keeps `words` out of key enumeration and
-          // a worker message copies enumerable keys only.
-          heights: {
-            words: heights.words,
-            width: heights.width,
-            height: heights.height,
-            minHeight: heights.minHeight,
-            maxHeight: heights.maxHeight,
-          },
+          heights: sentHeights(heights),
           classes,
           starts,
         },
@@ -213,6 +211,9 @@ export function useProblems({
           crossed,
           paint: paintKey === undefined ? undefined : JSON.parse(paintKey),
           cutOff,
+          overlayFiles,
+          projectId,
+          featureNames,
         }),
       );
     }, PROBLEMS_DELAY_MS);
@@ -236,6 +237,9 @@ export function useProblems({
     crossed,
     paintKey,
     cutOff,
+    overlayFiles,
+    projectId,
+    featureNames,
   ]);
   return problems;
 }

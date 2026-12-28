@@ -330,16 +330,23 @@ export function MarkdownPage({ page }: { page: ProfilePage }) {
 }
 
 /**
- * Build a frame route per page. Each route's `lazy` resolves immediately to a
+ * Build a frame route per page, and one for a page's file name address where it has
+ * both. Those come last, so a page's own address always wins. Each route's `lazy` resolves immediately to a
  * component bound (via closure) to its already-loaded page — there's nothing to fetch
  * on navigation, but the frame's API is lazy, so we hand back a resolved promise.
  */
 export function buildPageRoutes(pages: ProfilePage[]): FrameRoute[] {
-  return pages.map((page) => ({
-    path: page.route,
+  const routeTo = (path: string, page: ProfilePage): FrameRoute => ({
+    path,
     crumb: page.title,
     lazy: async () => ({ default: () => <MarkdownPage page={page} /> }),
-  }));
+  });
+  return [
+    ...pages.map((page) => routeTo(page.route, page)),
+    ...pages.flatMap((page) =>
+      page.fileRoute === undefined ? [] : [routeTo(page.fileRoute, page)],
+    ),
+  ];
 }
 
 /**

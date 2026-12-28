@@ -16,6 +16,7 @@ tauri = { version = "2" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 picoframe-core = "0.6.0"
+coilbox-proc = { path = "../coilbox-proc" }
 coilbox-portable = { path = "../coilbox-portable" }
 coilbox-s3o = { path = "../coilbox-s3o" }
 # The older model format, which most of an older game's roster is drawn with.

@@ -1,7 +1,7 @@
 import { useLingui as useLocale } from "@lingui/react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, useDrawer } from "@picoframe/frame";
-import { useEffect, useRef } from "react";
+import { useOpenOnArrival } from "@/general/drawer";
 import { nextDrawerKey } from "@/general/drawerKey";
 import type { SkirmishDraft } from "@/play/drafts";
 import type { DirectRoomStatus } from "./bindings";
@@ -202,17 +202,8 @@ function HostRoomDrawerButton({
         />
       ),
     });
-  // A setup sent here from the Singleplayer page opens the form on arrival, once.
-  // Held in a ref so the drawer is not opened again by a re-render, and so a
-  // form already closed stays closed.
-  const openOnArrival = useRef(openForm);
-  openOnArrival.current = openForm;
-  const arrived = useRef(false);
-  useEffect(() => {
-    if (!draft || arrived.current) return;
-    arrived.current = true;
-    openOnArrival.current();
-  }, [draft]);
+  // A setup sent here from the Singleplayer page.
+  useOpenOnArrival(!!draft, openForm);
   return (
     // Deliberately not disabled while blocked: a button that does nothing and
     // says nothing is the failure this milestone is about. The drawer opens and

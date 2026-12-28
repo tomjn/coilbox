@@ -55,7 +55,7 @@ export function useLuaTokens(
     setTokens(null);
     let cancelled = false;
     const timer = setTimeout(() => {
-      import("shiki")
+      import("@/lib/highlight")
         .then(({ codeToTokens }) =>
           codeToTokens(code, { lang: LANG, theme: THEME }),
         )

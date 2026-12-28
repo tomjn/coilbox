@@ -65,5 +65,17 @@ export function asPress(event: KeyboardEvent, run: () => void): void {
   }
 }
 
-/** The key press that a change is made by, or undefined for any other change. */
+/** Runs a change that joins the others of the same `step` in a row into one step
+ *  for undo. */
+export function asStep(step: string, run: () => void): void {
+  going = step;
+  try {
+    run();
+  } finally {
+    going = undefined;
+  }
+}
+
+/** The key press or other step that a change is part of, or undefined for a change
+ *  that is a step of its own. */
 export const pressNow = (): string | undefined => going;

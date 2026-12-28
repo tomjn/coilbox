@@ -20,6 +20,7 @@
  * Radix's own combobox behaviour.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -233,6 +234,19 @@ it("shows the truncated-hub notice beside the item count rather than below the g
   expect(notice.parentElement).toBe(count.parentElement);
 });
 
+it("asks for the list once on opening, not again for an empty search box", async () => {
+  vi.useFakeTimers();
+  try {
+    const callsBefore = loadBrowsePage.mock.calls.length;
+    renderPage();
+    // Past the wait after the last keystroke, whatever its length.
+    await act(() => vi.runAllTimersAsync());
+    expect(loadBrowsePage.mock.calls.length).toBe(callsBefore + 1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("sends sort when a sort other than the default is chosen", async () => {
   mockResult = {
     items: [item("1", "First")],
@@ -335,7 +349,8 @@ it("keeps All in the kind toolbar and never pressed alongside a kind", async () 
 
   callsBefore = loadBrowsePage.mock.calls.length;
   fireEvent.click(all);
-  await new Promise((r) => setTimeout(r, 50));
+  // A change of filters is asked for within the click, so there is nothing to
+  // wait for.
   expect(loadBrowsePage.mock.calls.length).toBe(callsBefore);
   expect(all.getAttribute("aria-pressed")).toBe("true");
 });
@@ -391,4 +406,44 @@ it("removing one filter token leaves the others in place", async () => {
   const filters = await nextFilters(callsBefore);
 
   expect(filters?.author).toEqual(["Bob"]);
+});
+
+it("says whether a tag or author chip narrows, widens or clears the filter", async () => {
+  mockResult = {
+    items: [
+      item("1", "First", { author_name: "Alice", tags: ["x"] }),
+      item("2", "Second", { author_name: "Bob", tags: ["y"] }),
+    ],
+    total: 2,
+    page: 1,
+    lastPage: 1,
+    truncated: null,
+  };
+  renderPage();
+  await screen.findByText("First");
+
+  /** What a chip's tooltip says, read by giving the chip the focus. */
+  const tooltip = async (chip: string) => {
+    const button = screen.getByRole("button", { name: chip });
+    fireEvent.focus(button);
+    const text = (await screen.findByRole("tooltip")).textContent;
+    fireEvent.blur(button);
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    return text;
+  };
+
+  expect(await tooltip("#x")).toBe("Show only #x");
+  expect(await tooltip("by Alice")).toBe("Show only Alice");
+
+  let callsBefore = loadBrowsePage.mock.calls.length;
+  fireEvent.click(screen.getByRole("button", { name: "#x" }));
+  await nextFilters(callsBefore);
+  callsBefore = loadBrowsePage.mock.calls.length;
+  fireEvent.click(screen.getByRole("button", { name: "by Alice" }));
+  await nextFilters(callsBefore);
+
+  expect(await tooltip("#y")).toBe("Also show #y");
+  expect(await tooltip("#x")).toBe("Stop filtering by #x");
+  expect(await tooltip("by Bob")).toBe("Also show Bob");
+  expect(await tooltip("by Alice")).toBe("Stop filtering by Alice");
 });

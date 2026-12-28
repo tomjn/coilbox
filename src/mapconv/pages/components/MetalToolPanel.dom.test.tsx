@@ -9,6 +9,8 @@ const m = vi.hoisted(() => ({
   authorSpots: [] as MetalSpot[],
   /** What the document holds. */
   spots: [] as MetalSpot[],
+  select: vi.fn(),
+  focusOn: vi.fn(),
 }));
 
 vi.mock("../../useMirror", () => ({
@@ -22,7 +24,8 @@ vi.mock("../../useMirror", () => ({
 vi.mock("./metalToolContext", () => ({
   useMetalTool: () => ({
     selected: null,
-    select: () => {},
+    select: m.select,
+    focusOn: m.focusOn,
     amount: "",
     starts: [],
     measured: [],
@@ -69,4 +72,19 @@ it("keeps the marks at the same places when the author's spots are used", () => 
     { x: 300, z: 400, metal: 3 },
   ]);
   expect(offer()).toBeNull();
+});
+
+it("selects the spot pressed in the list and turns the camera to it", () => {
+  m.authorSpots = [];
+  render(
+    <Panel
+      spots={[
+        { x: 16, z: 32, metal: 1 },
+        { x: 48, z: 64, metal: 2 },
+      ]}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^2\. X 48/ }));
+  expect(m.select).toHaveBeenCalledWith(1);
+  expect(m.focusOn).toHaveBeenCalledWith(1);
 });

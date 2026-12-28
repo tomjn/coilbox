@@ -46,7 +46,18 @@ function inRange(value: number, range: { min: number; max: number }): boolean {
   return Number.isInteger(value) && value >= range.min && value <= range.max;
 }
 
+/** A typed count as a whole number inside `range`. Pure. */
+export function clampCount(
+  raw: string,
+  range: { min: number; max: number },
+): number {
+  const typed = Math.trunc(Number(raw)) || range.min;
+  return Math.max(range.min, Math.min(range.max, typed));
+}
+
 /** How the shape of a lobby reads, such as "8v8" or "4v4v4". Pure. */
 export function shapeLabel(allyTeams: number, playersPerTeam: number): string {
-  return Array(Math.max(allyTeams, 0)).fill(playersPerTeam).join("v");
+  return Array(Math.max(Math.floor(allyTeams), 0))
+    .fill(playersPerTeam)
+    .join("v");
 }

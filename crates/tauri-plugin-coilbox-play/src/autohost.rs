@@ -1,5 +1,6 @@
-//! Coilbox's end of the engine's autohost interface, so the unit builder's
-//! sandbox can reload a running game's Lua (issue #3346).
+//! Coilbox's end of the engine's autohost interface. The unit builder's sandbox
+//! reloads a running game's Lua through it (issue #3346), and a game hosted on a
+//! lobby server hears a returning player's new script password through it.
 //!
 //! The engine does not listen. Coilbox binds a UDP socket on loopback, the
 //! engine reads its port from `AutohostPort`, and when the game's server starts
@@ -8,9 +9,10 @@
 //! engine source this follows and the test it was proved in.
 
 use coilbox_ui_error::UiError;
+use std::collections::{BTreeMap, BTreeSet};
 use std::net::{SocketAddr, UdpSocket};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 /// Codes for the refusals a player reads (issue #4596). The frontend's message
@@ -42,8 +44,15 @@ struct State {
     engine: Option<SocketAddr>,
     /// Whether the game has started, which `/luarules reload` needs.
     playing: bool,
-    /// Lua messages a player sent since the last reload asked.
+    /// How many callers are waiting for a Lua message.
+    asking: usize,
+    /// Lua messages a player sent since the last reload asked. Kept only while
+    /// somebody waits for one, because a game can send them all match long.
     lua: Vec<String>,
+    /// The script password of each player whose engine is asked for one.
+    passwords: BTreeMap<String, String>,
+    /// The players whose password changed before the engine said anything.
+    unsent: BTreeSet<String>,
 }
 
 /// One running game's autohost connection.
@@ -56,12 +65,16 @@ pub struct Autohost {
 
 impl Autohost {
     /// Bind a loopback port the operating system picks, and start reading it.
-    pub fn bind() -> std::io::Result<Arc<Self>> {
+    /// `passwords` are the players' in the game's start script, by name.
+    pub fn bind(passwords: BTreeMap<String, String>) -> std::io::Result<Arc<Self>> {
         let socket = UdpSocket::bind(("127.0.0.1", 0))?;
         socket.set_read_timeout(Some(READ_POLL))?;
         let host = Arc::new(Self {
             socket,
-            state: Mutex::default(),
+            state: Mutex::new(State {
+                passwords,
+                ..State::default()
+            }),
             changed: Condvar::new(),
             closed: AtomicBool::new(false),
         });
@@ -80,6 +93,11 @@ impl Autohost {
         self.changed.notify_all();
     }
 
+    /// Whether the game this was opened for is over.
+    pub fn is_closed(&self) -> bool {
+        self.closed.load(Ordering::SeqCst)
+    }
+
     fn read(&self) {
         let mut buf = [0u8; 65536];
         while !self.closed.load(Ordering::SeqCst) {
@@ -95,10 +113,15 @@ impl Autohost {
                 SERVER_STARTED => state.playing = false,
                 SERVER_STARTPLAYING => state.playing = true,
                 SERVER_QUIT => state.playing = false,
-                GAME_LUAMSG if len > LUAMSG_TEXT => state
+                GAME_LUAMSG if len > LUAMSG_TEXT && state.asking > 0 => state
                     .lua
                     .push(String::from_utf8_lossy(&buf[LUAMSG_TEXT..len]).into_owned()),
                 _ => {}
+            }
+            for name in std::mem::take(&mut state.unsent) {
+                if let Err(e) = self.send_password(from, &name, &state.passwords[&name]) {
+                    eprintln!("play: {e}");
+                }
             }
             drop(state);
             self.changed.notify_all();
@@ -110,6 +133,41 @@ impl Autohost {
             .send_to(command.as_bytes(), to)
             .map(|_| ())
             .map_err(|e| format!("could not send {command} to the game: {e}"))
+    }
+
+    fn send_password(&self, to: SocketAddr, name: &str, password: &str) -> Result<(), String> {
+        self.socket
+            .send_to(format!("/adduser {name} {password}").as_bytes(), to)
+            .map(|_| ())
+            .map_err(|e| format!("could not tell the game {name} is back: {e}"))
+    }
+
+    /// Give the running game a player's new script password. Before the engine
+    /// has said anything the newest one waits, and goes out when it does.
+    ///
+    /// Answers whether there was anything to tell. A player whose engine is not
+    /// asked for a password gets in without one, and the engine would add a name
+    /// it does not know as another spectator, so neither is sent.
+    pub fn set_password(&self, name: &str, password: &str) -> Result<bool, String> {
+        // The engine splits the command at white space.
+        let one_word = |text: &str| {
+            !text.is_empty() && !text.contains(|c: char| c.is_whitespace() || c.is_control())
+        };
+        if !one_word(name) || !one_word(password) {
+            return Err("a player's name and password have to be one word each".into());
+        }
+        let mut state = self.state.lock().unwrap();
+        match state.passwords.get_mut(name) {
+            Some(held) if held != password => *held = password.to_string(),
+            _ => return Ok(false),
+        }
+        match state.engine {
+            Some(engine) => self.send_password(engine, name, password)?,
+            None => {
+                state.unsent.insert(name.to_string());
+            }
+        }
+        Ok(true)
     }
 
     /// Send `/luarules <message>`, which reaches every synced gadget's
@@ -137,24 +195,46 @@ impl Autohost {
             return Err(UiError::new(NOT_STARTED, "The game has not started yet.").into());
         }
         state.lua.clear();
+        state.asking += 1;
+        let (mut state, answer) = self.wait_for_lua(state, engine, message, reply, wait);
+        state.asking -= 1;
+        if state.asking == 0 {
+            state.lua = Vec::new();
+        }
+        answer
+    }
+
+    /// Send the message and wait for its reply, with [`State::asking`] counting
+    /// this caller.
+    fn wait_for_lua<'a>(
+        &'a self,
+        mut state: MutexGuard<'a, State>,
+        engine: SocketAddr,
+        message: &str,
+        reply: &str,
+        wait: Duration,
+    ) -> (MutexGuard<'a, State>, Result<(String, Duration), String>) {
         let started = Instant::now();
-        self.send(engine, &format!("/luarules {message}"))?;
+        if let Err(e) = self.send(engine, &format!("/luarules {message}")) {
+            return (state, Err(e));
+        }
         let deadline = started + wait;
         loop {
             if let Some(answer) = state.lua.iter().find(|m| m.starts_with(reply)) {
-                return Ok((answer.clone(), started.elapsed()));
+                let answer = answer.clone();
+                return (state, Ok((answer, started.elapsed())));
             }
             let now = Instant::now();
             if now >= deadline || self.closed.load(Ordering::SeqCst) {
                 let seconds = wait.as_secs();
-                return Err(UiError::new(
+                let error = UiError::new(
                     NO_ANSWER,
                     format!(
                         "The game did not answer within {seconds} seconds. Its infolog says why."
                     ),
                 )
-                .param("seconds", seconds)
-                .into());
+                .param("seconds", seconds);
+                return (state, Err(error.into()));
             }
             state = self.changed.wait_timeout(state, deadline - now).unwrap().0;
         }
@@ -220,7 +300,7 @@ mod tests {
 
     #[test]
     fn a_message_goes_to_lua_rules_and_the_reply_comes_back() {
-        let host = Autohost::bind().expect("bind");
+        let host = Autohost::bind(BTreeMap::new()).expect("bind");
         let engine = Engine::connect(&host);
         engine.started_playing();
         until_playing(&host);
@@ -246,7 +326,7 @@ mod tests {
 
     #[test]
     fn a_message_before_the_engine_has_connected_is_refused() {
-        let host = Autohost::bind().expect("bind");
+        let host = Autohost::bind(BTreeMap::new()).expect("bind");
         let err = host
             .ask_lua_rules(ASK, REPLY, Duration::from_secs(1))
             .expect_err("refused");
@@ -256,7 +336,7 @@ mod tests {
 
     #[test]
     fn a_message_before_the_game_has_started_is_refused() {
-        let host = Autohost::bind().expect("bind");
+        let host = Autohost::bind(BTreeMap::new()).expect("bind");
         let engine = Engine::connect(&host);
         engine.say(&[SERVER_STARTED]);
         {
@@ -277,7 +357,7 @@ mod tests {
     /// in the engine's console, and that is not what was asked for.
     #[test]
     fn a_message_that_is_not_one_line_is_refused() {
-        let host = Autohost::bind().expect("bind");
+        let host = Autohost::bind(BTreeMap::new()).expect("bind");
         for bad in ["", "reload\n/quitforce"] {
             let err = host
                 .ask_lua_rules(bad, REPLY, Duration::from_secs(1))
@@ -287,21 +367,107 @@ mod tests {
         host.close();
     }
 
+    /// A game can send Lua messages all match long.
+    #[test]
+    fn a_lua_message_is_kept_only_while_somebody_waits_for_one() {
+        let host = Autohost::bind(BTreeMap::new()).expect("bind");
+        let engine = Engine::connect(&host);
+        engine.lua("a game talking to itself");
+        // Read after the message above, so that one has been read too.
+        engine.started_playing();
+        until_playing(&host);
+        assert!(host.state.lock().unwrap().lua.is_empty());
+
+        let answering = std::thread::spawn(move || {
+            engine.heard();
+            engine.lua("coilbox_sandbox:loaded");
+            engine
+        });
+        host.ask_lua_rules(ASK, REPLY, Duration::from_secs(5))
+            .expect("answered");
+        answering.join().unwrap();
+        assert!(host.state.lock().unwrap().lua.is_empty());
+        host.close();
+    }
+
+    fn passwords(of: &[(&str, &str)]) -> BTreeMap<String, String> {
+        of.iter()
+            .map(|(name, password)| (name.to_string(), password.to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn a_new_password_goes_to_the_running_game() {
+        let host = Autohost::bind(passwords(&[("bob", "first")])).expect("bind");
+        let engine = Engine::connect(&host);
+        engine.started_playing();
+        until_playing(&host);
+        assert_eq!(host.set_password("bob", "second"), Ok(true));
+        assert_eq!(engine.heard(), "/adduser bob second");
+        // The game already has this one.
+        assert_eq!(host.set_password("bob", "second"), Ok(false));
+        assert_eq!(host.set_password("bob", "third"), Ok(true));
+        assert_eq!(engine.heard(), "/adduser bob third");
+        host.close();
+    }
+
+    #[test]
+    fn a_new_password_waits_until_the_game_is_there_and_only_the_newest_goes() {
+        let host = Autohost::bind(passwords(&[("bob", "a"), ("carol", "a")])).expect("bind");
+        for (name, password) in [("bob", "b"), ("carol", "b"), ("bob", "c")] {
+            assert_eq!(host.set_password(name, password), Ok(true));
+        }
+        let engine = Engine::connect(&host);
+        engine.started_playing();
+        assert_eq!(engine.heard(), "/adduser bob c");
+        assert_eq!(engine.heard(), "/adduser carol b");
+        until_playing(&host);
+        assert_eq!(host.set_password("bob", "d"), Ok(true));
+        assert_eq!(engine.heard(), "/adduser bob d", "nothing was sent twice");
+        host.close();
+    }
+
+    #[test]
+    fn a_player_the_script_asks_for_no_password_is_left_alone() {
+        let host = Autohost::bind(passwords(&[("bob", "a")])).expect("bind");
+        let engine = Engine::connect(&host);
+        engine.started_playing();
+        until_playing(&host);
+        assert_eq!(host.set_password("carol", "b"), Ok(false));
+        assert_eq!(host.set_password("bob", "b"), Ok(true));
+        assert_eq!(engine.heard(), "/adduser bob b", "and nothing before it");
+        host.close();
+    }
+
+    #[test]
+    fn a_name_or_password_that_is_not_one_word_is_refused() {
+        let host = Autohost::bind(passwords(&[("bob", "a"), ("bob x", "a")])).expect("bind");
+        for (name, password) in [
+            ("bob x", "b"),
+            ("bob", "b 0"),
+            ("bob", "b\n"),
+            ("bob", "b\0"),
+            ("bob", ""),
+            ("", "b"),
+        ] {
+            assert!(
+                host.set_password(name, password).is_err(),
+                "{name:?} {password:?}"
+            );
+        }
+        assert!(host.state.lock().unwrap().unsent.is_empty());
+        host.close();
+    }
+
     /// A reply that came before this message went out, or no reply at all,
     /// must not read as this one having been answered.
     #[test]
     fn only_a_reply_after_the_message_counts() {
-        let host = Autohost::bind().expect("bind");
+        let host = Autohost::bind(BTreeMap::new()).expect("bind");
         let engine = Engine::connect(&host);
-        engine.started_playing();
+        // Read before the start of the match, so by then it has come and gone.
         engine.lua("coilbox_sandbox:loaded");
-        {
-            let state = host.state.lock().unwrap();
-            let _ = host
-                .changed
-                .wait_timeout_while(state, Duration::from_secs(5), |s| s.lua.is_empty())
-                .unwrap();
-        }
+        engine.started_playing();
         until_playing(&host);
 
         let err = host

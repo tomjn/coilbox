@@ -90,18 +90,23 @@ pub fn to_txt(beacon: &Beacon) -> Vec<(String, String)> {
     ]
 }
 
-/// One TXT entry, with the value cut to what the 255 byte limit leaves for it.
+/// One TXT entry, with the value cut to fit.
+fn entry(key: &str, value: &str) -> (String, String) {
+    (key.to_string(), cut(key, value).to_string())
+}
+
+/// `value` cut to what the 255 byte limit leaves for it under `key`.
 ///
 /// On a character boundary, so a truncated title is still a string somebody can
 /// read rather than broken UTF-8 that the whole record would be thrown out for.
-fn entry(key: &str, value: &str) -> (String, String) {
+pub(crate) fn cut<'a>(key: &str, value: &'a str) -> &'a str {
     // The key, the `=`, and then whatever is left.
     let room = MAX_TXT_ENTRY.saturating_sub(key.len() + 1);
     let mut end = value.len().min(room);
     while end > 0 && !value.is_char_boundary(end) {
         end -= 1;
     }
-    (key.to_string(), value[..end].to_string())
+    &value[..end]
 }
 
 /// Read a room back out of a TXT record, or `None` if it is not one this build
@@ -123,7 +128,7 @@ pub fn from_txt(props: &HashMap<String, String>, port: u16) -> Option<Beacon> {
     // throwing the room away.
     let text = |key: &str| props.get(key).cloned().unwrap_or_default();
     let number = |key: &str| props.get(key).and_then(|v| v.parse().ok()).unwrap_or(0);
-    Some(Beacon {
+    let beacon = Beacon {
         id: id.clone(),
         title: text("title"),
         host: text("host"),
@@ -133,7 +138,8 @@ pub fn from_txt(props: &HashMap<String, String>, port: u16) -> Option<Beacon> {
         max_players: number("maxplayers"),
         port,
         passworded: props.get("passworded").is_some_and(|v| v == "1"),
-    })
+    };
+    beacon.readable()
 }
 
 /// The name a room is listed under in a service browser.

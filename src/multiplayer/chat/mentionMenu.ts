@@ -26,7 +26,9 @@ export function mentionQuery(
   value: string,
   cursor: number,
 ): MentionQuery | null {
-  const run = new RegExp(`[${NICK}]*$`).exec(value.slice(0, cursor));
+  const run = new RegExp(`(?<![${NICK}])[${NICK}]*$`).exec(
+    value.slice(0, cursor),
+  );
   const query = run?.[0] ?? "";
   const at = cursor - query.length - 1;
   if (value[at] !== "@") return null;

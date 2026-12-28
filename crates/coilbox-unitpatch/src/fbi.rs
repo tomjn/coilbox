@@ -556,12 +556,8 @@ pub fn add_to_build_menu(source: &str, builder: &str, unit: &str) -> Result<Patc
             file: None,
         });
     };
-    let count = (1..)
-        .take_while(|n| section.contains_key(&format!("canbuild{n}")))
-        .count();
-    for n in 1..=count {
-        let key = format!("canbuild{n}");
-        if let Ok(Some(pair)) = doc.lookup(&["CANBUILD", builder, &key]) {
+    for key in section.keys().filter(|key| is_menu_key(key)) {
+        if let Ok(Some(pair)) = doc.lookup(&["CANBUILD", builder, key]) {
             if pair.value.trim().eq_ignore_ascii_case(unit) {
                 return Ok(Patched {
                     text: source.to_string(),
@@ -572,6 +568,9 @@ pub fn add_to_build_menu(source: &str, builder: &str, unit: &str) -> Result<Patc
             }
         }
     }
+    let count = (1..)
+        .take_while(|n| section.contains_key(&format!("canbuild{n}")))
+        .count();
     let key = format!("canbuild{}", count + 1);
     let change = coilbox_tdf::set(source, &["CANBUILD", builder, &key], unit)
         .map_err(|e| menu_refusal(e, builder))?;
@@ -581,6 +580,13 @@ pub fn add_to_build_menu(source: &str, builder: &str, unit: &str) -> Result<Patc
         location: Location::of(source, change.start, change.end),
         file: None,
     })
+}
+
+/// Whether `key`, in lower case, is one `parse_fbi.lua` reads a build menu
+/// entry from: `canbuild` and a number.
+fn is_menu_key(key: &str) -> bool {
+    key.strip_prefix("canbuild")
+        .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
 }
 
 /// A `coilbox_tdf` refusal from [`add_to_build_menu`], said in terms of
@@ -768,6 +774,32 @@ mod tests {
 
         assert!(!patched.changed);
         assert_eq!(patched.text, SIDEDATA);
+    }
+
+    #[test]
+    fn a_unit_after_a_gap_in_the_menu_is_not_added_twice() {
+        for held in ["canbuild3=armdfly2;", "CanBuild3 = ARMDFLY2 ;"] {
+            let source = format!(
+                "[CANBUILD]\n{{\n\t[armlab]\n\t{{\n\t\tcanbuild1=armpw;\n\t\t{held}\n\t}}\n}}\n"
+            );
+            let patched = add_to_build_menu(&source, "armlab", "armdfly2").unwrap();
+
+            assert!(!patched.changed, "{held}");
+            assert_eq!(patched.text, source);
+        }
+    }
+
+    #[test]
+    fn a_new_unit_takes_the_first_free_number_in_a_menu_with_a_gap() {
+        let source = "[CANBUILD]\r\n{\r\n\t[armlab]\r\n\t{\r\n\t\tcanbuild1=armpw; // caf\u{e9}\r\n\t\tcanbuild3=armrock;\r\n\t}\r\n}\r\n";
+        let patched = add_to_build_menu(source, "armlab", "armdfly2").unwrap();
+
+        assert!(patched.changed);
+        assert_eq!(patched.text.matches("canbuild2=armdfly2;").count(), 1);
+        assert_eq!(
+            patched.text.replacen("\t\tcanbuild2=armdfly2;\r\n", "", 1),
+            source
+        );
     }
 
     /// A builder with no build list yet gets a new section added under

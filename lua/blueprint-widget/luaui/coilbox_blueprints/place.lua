@@ -1279,7 +1279,7 @@ function M.substitute(resolved, standIns)
 	if not standIns then
 		return resolved, 0
 	end
-	local out, n = { buildings = {}, missing = resolved.missing, terrain = resolved.terrain }, 0
+	local out, n = { buildings = {}, missing = resolved.missing, terrain = resolved.terrain, ordered = resolved.ordered }, 0
 	for i, b in ipairs(resolved.buildings) do
 		local source = standIns[b.defID]
 		if source then

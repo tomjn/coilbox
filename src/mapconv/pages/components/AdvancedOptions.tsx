@@ -60,7 +60,7 @@ interface Props {
 }
 
 /** The file filter every image picker here shares. */
-function useImageFilters() {
+export function useImageFilters() {
   const { t } = useLingui();
   return [
     {
@@ -80,12 +80,10 @@ export function HeightmapField({
 }: Props & { defaultPath?: string; source: HeightSource }) {
   const { t } = useLingui();
   const IMAGE_FILTERS = useImageFilters();
-  const heightFilters = [
-    ...IMAGE_FILTERS.map((f) => ({
-      ...f,
-      extensions: [...f.extensions, "raw", "r16"],
-    })),
-  ];
+  const heightFilters = IMAGE_FILTERS.map((f) => ({
+    ...f,
+    extensions: [...f.extensions, "raw", "r16"],
+  }));
   const shrinking: { value: HeightFilter; label: string }[] = [
     { value: "nearest", label: t`Nearest` },
     { value: "bilinear", label: t`Bilinear` },
@@ -93,42 +91,39 @@ export function HeightmapField({
     { value: "median", label: t`Median` },
     { value: "flat", label: t`Flat steps` },
   ];
-  const field = (
-    <PathField
-      label={t`Heightmap`}
-      help={
-        <FieldHelp label={t`Heightmap`} href={WIKI.height} option="-h">
-          <p>
-            <Trans>
-              Defines the terrain elevation. A grayscale image where{" "}
-              <strong>white is the highest point and black the lowest</strong>.
-              Greys are heights in between. It should be{" "}
-              <code>(texture ÷ 8) + 1</code> pixels on each side (e.g. an 8192px
-              texture needs a 1025px heightmap).
-            </Trans>{" "}
-            <Trans>
-              A larger image is shrunk to that size. A <code>.raw</code> or{" "}
-              <code>.r16</code> file of 16 bit values, low byte first, must be
-              exactly that size.
-            </Trans>
-          </p>
-        </FieldHelp>
-      }
-      value={value.heightmap}
-      onChange={(v) => onChange({ ...value, heightmap: v })}
-      disabled={disabled}
-      filters={heightFilters}
-      defaultPath={defaultPath}
-      preview
-      // A raw file has no picture of its own, so the converted one is shown.
-      previewPath={
-        isRawHeightmap(value.heightmap) ? (source.path ?? null) : undefined
-      }
-    />
-  );
   return (
     <div className="space-y-2">
-      {field}
+      <PathField
+        label={t`Heightmap`}
+        help={
+          <FieldHelp label={t`Heightmap`} href={WIKI.height} option="-h">
+            <p>
+              <Trans>
+                Defines the terrain elevation. A grayscale image where{" "}
+                <strong>white is the highest point and black the lowest</strong>
+                . Greys are heights in between. It should be{" "}
+                <code>(texture ÷ 8) + 1</code> pixels on each side (e.g. an
+                8192px texture needs a 1025px heightmap).
+              </Trans>{" "}
+              <Trans>
+                A larger image is shrunk to that size. A <code>.raw</code> or{" "}
+                <code>.r16</code> file of 16 bit values, low byte first, must be
+                exactly that size.
+              </Trans>
+            </p>
+          </FieldHelp>
+        }
+        value={value.heightmap}
+        onChange={(v) => onChange({ ...value, heightmap: v })}
+        disabled={disabled}
+        filters={heightFilters}
+        defaultPath={defaultPath}
+        preview
+        // A raw file has no picture of its own, so the converted one is shown.
+        previewPath={
+          isRawHeightmap(value.heightmap) ? (source.path ?? null) : undefined
+        }
+      />
       {source.shrunk && (
         <Field label={t`Shrink with`}>
           <OptionSelect

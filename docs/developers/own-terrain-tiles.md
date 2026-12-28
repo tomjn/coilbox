@@ -1,6 +1,6 @@
-# Coilbox's own terrain tiles
+# Change the tiles that ship with coilbox
 
-Coilbox has a set of temperate terrain tiles of its own, for people who do not own Total Annihilation. A script draws every tile from numbers, so no picture is painted by hand. This page is for changing a tile or adding one. To use the tiles in a map, read [Build a map from terrain tiles](map-from-tiles.md). The files of a set are described in [Terrain tile format](../reference/terrain-tiles.md).
+Coilbox has a set of temperate terrain tiles of its own, for people who do not own Total Annihilation. A script draws every tile from numbers, so no picture is painted by hand. This page is for people working on the coilbox code, who want to change one of those tiles or add one. To make a set of your own, read [Make a tile set](make-a-tile-set.md). To use the tiles in a map, read [Build a map from terrain tiles](map-from-tiles.md). The files of a set are described in [Terrain tile format](../reference/terrain-tiles.md).
 
 The set is under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so anybody can use the tiles for anything and share a map made of them.
 
@@ -45,6 +45,7 @@ The code is in `src/mapconv/ownTiles/`.
 | File | What it decides |
 |---|---|
 | `pieces.ts` | Which pieces there are, their names and their bare patches |
+| `names.ts` | The names in the app's language. The set and the map projects store the English ones, so a new piece needs an entry here |
 | `shape.ts` | The heights of each kind of piece, and where its rock, ramps, worn earth and beaches are |
 | `paint.ts` | Which material each pixel is, and the colours of the materials |
 | `marks.ts` | How a blade of grass, a stone and a slab are drawn |

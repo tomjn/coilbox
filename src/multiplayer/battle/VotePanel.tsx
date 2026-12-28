@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { Check, Minus, Vote as VoteIcon, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import type { Vote, VoteChoice } from "../bindings";
 
 /**
@@ -11,8 +11,10 @@ import type { Vote, VoteChoice } from "../bindings";
  */
 function useCountdown(endsAt: number): number | null {
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
+  // A layout effect, so a new deadline is never drawn against an old `now`.
+  useLayoutEffect(() => {
     if (!endsAt) return;
+    setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [endsAt]);

@@ -235,7 +235,7 @@ export function ScanSkeletons({
   }
 
   const kind: Record<ScanOutcome, string> = {
-    full: t`Full`,
+    full: t({ message: "Full", context: "complete" }),
     partial: t`Partial`,
     none: t`None`,
   };

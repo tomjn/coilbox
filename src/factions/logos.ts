@@ -91,6 +91,7 @@ export function useFactionLogos(ctx: FactionLogoCtx): LogoMap {
     (async () => {
       // Archive: one batch call for all sides (returns each side's PNG + size).
       const archive: Record<string, { src: string; maxDim: number }> = {};
+      let archiveFailed = false;
       if (enginePath && dataDir && gameArchive) {
         try {
           const res = await unitsyncFactionLogos({
@@ -107,7 +108,9 @@ export function useFactionLogos(ctx: FactionLogoCtx): LogoMap {
             archive[e.side.toLowerCase()] = { src, maxDim: e.maxDim };
           }
         } catch {
-          // Archive layer unavailable (e.g. worker error) — fall through per side.
+          // Archive layer unavailable (e.g. worker error), so fall through per
+          // side. This mount shows what it has, and the next one reads again.
+          archiveFailed = true;
         }
       }
 
@@ -138,7 +141,7 @@ export function useFactionLogos(ctx: FactionLogoCtx): LogoMap {
         if (chosen) result[side] = chosen;
       }
 
-      logoMapCache.set(cacheKey, result);
+      if (!archiveFailed) logoMapCache.set(cacheKey, result);
       if (!cancelled) setLoaded({ key: cacheKey, map: result });
     })();
     return () => {

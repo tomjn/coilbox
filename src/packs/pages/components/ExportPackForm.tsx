@@ -212,9 +212,11 @@ export function ExportPackForm() {
           selected={selectedGames}
           onToggle={toggleGame}
           emptyMessage={
-            scan.error
-              ? t`The scan failed, so no games are listed. unitsync said: ${scanError}`
-              : t`No games installed for this engine.`
+            scan.loading
+              ? t`Reading games`
+              : scan.error
+                ? t`The scan failed, so no games are listed. unitsync said: ${scanError}`
+                : t`No games installed for this engine.`
           }
         />
       </div>
@@ -228,9 +230,11 @@ export function ExportPackForm() {
           selected={selectedMaps}
           onToggle={toggleMap}
           emptyMessage={
-            scan.error
-              ? t`The scan failed, so no maps are listed. unitsync said: ${scanError}`
-              : t`No maps installed for this engine.`
+            scan.loading
+              ? t`Reading maps`
+              : scan.error
+                ? t`The scan failed, so no maps are listed. unitsync said: ${scanError}`
+                : t`No maps installed for this engine.`
           }
         />
       </div>

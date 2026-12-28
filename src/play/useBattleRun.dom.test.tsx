@@ -203,6 +203,7 @@ function baseOpts<TResolved>(
     canStartExtra: true,
     hasDomainState: true,
     onGameChoice: async () => {},
+    storedWith: () => undefined,
     snapshot: conquestSnapshot as UseBattleRunOptions<TResolved>["snapshot"],
     provenance: { mode: "conquest" },
     ...overrides,

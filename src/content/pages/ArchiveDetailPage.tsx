@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, buttonVariants, cn, useDrawer } from "@picoframe/frame";
 import { save } from "@tauri-apps/plugin-dialog";
@@ -76,8 +77,7 @@ export default function ArchiveDetailPage() {
   const selectedSize = tree?.files.find((f) => f.path === selectedFile)?.size;
 
   if (!data || loading) return <DetailLoading backTo="/library/archives" />;
-  if (!archive)
-    return <NotFound backTo="/library/archives" label={t`archive`} />;
+  if (!archive) return <NotFound backTo="/library/archives" what="archive" />;
 
   // Dependencies: a game's own deps, or a map's other archives.
   const game = data.games.find((g) => g.primaryArchive.name === decoded);
@@ -95,7 +95,7 @@ export default function ArchiveDetailPage() {
   // The batch conversion is only worth offering for an archive that has
   // something to convert, so the listing decides rather than the archive kind:
   // a game with an all-`.s3o` roster has nothing to do here.
-  const legacyModels =
+  const models =
     tree?.files.filter((f) => /^objects3d\/.+\.3do$/i.test(f.path)).length ?? 0;
   const linked =
     archive.kind === "game" && archive.gameName
@@ -113,9 +113,13 @@ export default function ArchiveDetailPage() {
   const archiveName = archive.name;
   const openConvert = () => {
     if (!selected?.enginePath || !selected?.rootPath) return;
+    const legacyModels = plural(models, {
+      one: "# legacy model",
+      other: "# legacy models",
+    });
     drawer.open({
       title: t`Convert .3do models`,
-      description: t`Turn ${archiveName}''s ${legacyModels} legacy models into .s3o, one shared texture per folder.`,
+      description: t`Turn ${archiveName}'s ${legacyModels} into .s3o, one shared texture per folder.`,
       width: "44rem",
       content: (
         <Convert3doDrawer
@@ -123,7 +127,7 @@ export default function ArchiveDetailPage() {
           enginePath={selected.enginePath}
           dataDir={selected.rootPath}
           archive={archive.name}
-          models={legacyModels}
+          models={models}
           gameDir={isSdd(archive) ? onDiskPath : null}
         />
       ),
@@ -188,7 +192,7 @@ export default function ArchiveDetailPage() {
             {/* A game's models are one finding of its compatibility report
                 (issue #4554), which converts them too. Any other archive has
                 no report, so it keeps the drawer. */}
-            {legacyModels > 0 && archive.kind === "game" && archive.gameName ? (
+            {models > 0 && archive.kind === "game" && archive.gameName ? (
               <Link
                 to={`/library/games/${encodeURIComponent(archive.gameName)}?section=compat`}
                 className={cn(
@@ -201,7 +205,7 @@ export default function ArchiveDetailPage() {
             ) : (
               selected?.enginePath &&
               selected?.rootPath &&
-              legacyModels > 0 && (
+              models > 0 && (
                 <Button
                   size="sm"
                   variant="outline"
@@ -278,7 +282,7 @@ export default function ArchiveDetailPage() {
         </div>
         <OldConversionNotice
           gameDir={isSdd(archive) ? (onDiskPath ?? null) : null}
-          hasOriginals={legacyModels > 0}
+          hasOriginals={models > 0}
           onConvert={openConvert}
           onRestored={() => {
             if (selected?.enginePath && selected?.rootPath)

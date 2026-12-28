@@ -81,6 +81,7 @@ import {
   readReplayExtrasQueue,
 } from "./queue";
 import {
+  GIVE_UP_AFTER_MS,
   RECHECK_MS,
   RETRY_DELAYS_MS,
   runDueReplaySends,
@@ -177,6 +178,49 @@ describe("sending a match's analysis and track", () => {
     await runDueReplaySends(context({ account: "out" }));
     expect(analysed).not.toHaveBeenCalled();
     expect(readReplayExtrasQueue()).toHaveLength(1);
+  });
+
+  it("keeps an old match until the sign-in has been checked, then sends it", async () => {
+    onHub();
+    queued();
+    now += GIVE_UP_AFTER_MS + 1;
+    await runDueReplaySends(context({ account: "unknown" }));
+    expect(readReplayExtrasQueue()).toHaveLength(1);
+    expect(analysed).not.toHaveBeenCalled();
+
+    analysed.mockResolvedValueOnce(sent("kept"));
+    trackEnds({ kind: "listed" });
+    await runDueReplaySends(context());
+    expect(analysed).toHaveBeenCalledTimes(1);
+    expect(trackStarted).toHaveBeenCalledTimes(1);
+    expect(readReplayExtrasQueue()).toEqual([]);
+  });
+
+  it("sends an old match when the sign-in is found during the pass that asked too early", async () => {
+    onHub();
+    queued();
+    now += GIVE_UP_AFTER_MS + 1;
+    analysed.mockResolvedValueOnce(sent("kept"));
+    trackEnds({ kind: "listed" });
+    const early = runDueReplaySends(context({ account: "unknown" }));
+    await Promise.all([early, runDueReplaySends(context())]);
+    expect(analysed).toHaveBeenCalledTimes(1);
+    expect(readReplayExtrasQueue()).toEqual([]);
+  });
+
+  it("drops an old match once nobody is found to be signed in", async () => {
+    onHub();
+    queued();
+    now += GIVE_UP_AFTER_MS + 1;
+    await runDueReplaySends(context({ account: "out" }));
+    expect(readReplayExtrasQueue()).toEqual([]);
+  });
+
+  it("drops an old match the hub never listed", async () => {
+    queued();
+    now += GIVE_UP_AFTER_MS + 1;
+    await runDueReplaySends(context());
+    expect(readReplayExtrasQueue()).toEqual([]);
   });
 
   it("sends the analysis, asks again while the hub checks it, then sends the track", async () => {

@@ -24,6 +24,7 @@ vi.mock("@xyflow/react", () => ({
   useReactFlow: () => ({ fitView: () => {} }),
 }));
 vi.mock("@xyflow/react/dist/style.css", () => ({}));
+vi.mock("@/general/display", () => ({ useReduceMotion: () => true }));
 vi.mock("../../config", () => ({
   useUnitsyncUnitBuildpics: () => null,
 }));

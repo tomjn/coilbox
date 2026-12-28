@@ -1,0 +1,242 @@
+; FBX 7.4.0 project file
+; Written by hand for coilbox's tests. A tank 5 metres long, in centimetres.
+; Its base has a geometric offset, its barrel has a pivot of its own and is
+; pitched, its muzzle holds no geometry and its turret has an animation.
+
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7400
+	Creator: "coilbox test model"
+}
+GlobalSettings:  {
+	Version: 1000
+	Properties70:  {
+		P: "UpAxis", "int", "Integer", "",1
+		P: "UpAxisSign", "int", "Integer", "",1
+		P: "FrontAxis", "int", "Integer", "",2
+		P: "FrontAxisSign", "int", "Integer", "",1
+		P: "CoordAxis", "int", "Integer", "",0
+		P: "CoordAxisSign", "int", "Integer", "",1
+		P: "UnitScaleFactor", "double", "Number", "",1
+	}
+}
+Objects:  {
+	Geometry: 101, "Geometry::base", "Mesh" {
+		Vertices: *24 {
+			a: -150,-50,-250,-150,-50,250,-150,50,-250,-150,50,250,150,-50,-250,150,-50,250,150,50,-250,150,50,250
+		}
+		PolygonVertexIndex: *24 {
+			a: 1,5,7,-4,4,0,2,-7,5,4,6,-8,0,1,3,-3,3,7,6,-3,0,4,5,-2
+		}
+		GeometryVersion: 124
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UVMap"
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "IndexToDirect"
+			UV: *8 {
+				a: 0,0,1,0,1,1,0,1
+			}
+			UVIndex: *24 {
+				a: 0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+		}
+	}
+	Geometry: 102, "Geometry::turret", "Mesh" {
+		Vertices: *24 {
+			a: -80,0,-100,-80,0,90,-80,60,-100,-80,60,90,80,0,-100,80,0,90,80,60,-100,80,60,90
+		}
+		PolygonVertexIndex: *24 {
+			a: 1,5,7,-4,4,0,2,-7,5,4,6,-8,0,1,3,-3,3,7,6,-3,0,4,5,-2
+		}
+		GeometryVersion: 124
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UVMap"
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "IndexToDirect"
+			UV: *8 {
+				a: 0,0,1,0,1,1,0,1
+			}
+			UVIndex: *24 {
+				a: 0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+		}
+	}
+	Geometry: 103, "Geometry::barrel", "Mesh" {
+		Vertices: *24 {
+			a: -10,20,90,-10,20,300,-10,40,90,-10,40,300,10,20,90,10,20,300,10,40,90,10,40,300
+		}
+		PolygonVertexIndex: *24 {
+			a: 1,5,7,-4,4,0,2,-7,5,4,6,-8,0,1,3,-3,3,7,6,-3,0,4,5,-2
+		}
+		GeometryVersion: 124
+		LayerElementUV: 0 {
+			Version: 101
+			Name: "UVMap"
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "IndexToDirect"
+			UV: *8 {
+				a: 0,0,1,0,1,1,0,1
+			}
+			UVIndex: *24 {
+				a: 0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+		}
+	}
+	Model: 201, "Model::base", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "GeometricTranslation", "Vector3D", "Vector", "",0,50,0
+		}
+	}
+	Model: 202, "Model::turret", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,100,0
+		}
+	}
+	Model: 203, "Model::barrel", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "RotationPivot", "Vector3D", "Vector", "",0,30,90
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",-90,0,0
+		}
+	}
+	Model: 204, "Model::muzzle", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,30,300
+		}
+	}
+	Material: 301, "Material::skin", "" {
+		Version: 102
+		ShadingModel: "phong"
+		MultiLayer: 0
+		Properties70:  {
+			P: "DiffuseColor", "Color", "", "A",1,1,1
+		}
+	}
+	Texture: 401, "Texture::skin", "" {
+		Type: "TextureVideoClip"
+		Version: 202
+		TextureName: "Texture::skin"
+		Media: "Video::skin"
+		FileName: "C:\work\textures\corners.png"
+		RelativeFilename: "..\textures\corners.png"
+	}
+	Video: 402, "Video::skin", "Clip" {
+		Type: "Clip"
+		FileName: "C:\work\textures\corners.png"
+		RelativeFilename: "..\textures\corners.png"
+	}
+	AnimationStack: 501, "AnimStack::turn", "" {
+		Properties70:  {
+			P: "LocalStop", "KTime", "Time", "",46186158000
+		}
+	}
+	AnimationLayer: 502, "AnimLayer::turn", "" {
+	}
+	AnimationCurveNode: 503, "AnimCurveNode::R", "" {
+		Properties70:  {
+			P: "d|Y", "Number", "", "A",0
+		}
+	}
+	AnimationCurve: 504, "AnimCurve::", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *2 {
+			a: 0,46186158000
+		}
+		KeyValueFloat: *2 {
+			a: 0,90
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,0,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 2
+		}
+	}
+}
+Connections:  {
+	C: "OO",201,0
+	C: "OO",202,201
+	C: "OO",203,202
+	C: "OO",204,203
+	C: "OO",101,201
+	C: "OO",102,202
+	C: "OO",103,203
+	C: "OO",301,201
+	C: "OO",301,202
+	C: "OO",301,203
+	C: "OP",401,301, "DiffuseColor"
+	C: "OO",402,401
+	C: "OO",502,501
+	C: "OO",503,502
+	C: "OP",503,202, "Lcl Rotation"
+	C: "OP",504,503, "d|Y"
+}

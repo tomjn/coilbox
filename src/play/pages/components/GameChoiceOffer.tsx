@@ -1,4 +1,4 @@
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import type { ReactNode } from "react";
 import type { GameOffer } from "../../installedGames";
@@ -18,7 +18,7 @@ export function GameChoiceOffer({
   onDecline,
 }: {
   offer: GameOffer;
-  /** What the player is playing, as the sentence names it. */
+  /** What the player is playing. */
   noun: "warpath" | "conquest";
   busy: boolean;
   note?: ReactNode;
@@ -27,8 +27,6 @@ export function GameChoiceOffer({
   /** Stay on the current version, and do not offer this newer one again. */
   onDecline: (declinedName: string) => void;
 }) {
-  const { t } = useLingui();
-  const nounText = noun === "warpath" ? t`warpath` : t`conquest`;
   const pinnedName = offer.kind === "continue" ? offer.pinnedName : "";
   const currentName = offer.kind === "upgrade" ? offer.current.name : "";
   const newerName = offer.kind === "choose" ? "" : offer.newer.name;
@@ -37,16 +35,29 @@ export function GameChoiceOffer({
       {offer.kind === "choose" && (
         <>
           <p>
-            <Trans>
-              This {nounText} does not say which game it was started on, and{" "}
-              <Plural
-                value={offer.candidates.length}
-                one="# installed game"
-                other="# installed games"
-              />{" "}
-              could be it. Pick the one to play it on. The {nounText} remembers
-              your answer.
-            </Trans>
+            {noun === "warpath" ? (
+              <Trans>
+                This warpath does not say which game it was started on, and{" "}
+                <Plural
+                  value={offer.candidates.length}
+                  one="# installed game"
+                  other="# installed games"
+                />{" "}
+                could be it. Pick the one to play it on. The warpath remembers
+                your answer.
+              </Trans>
+            ) : (
+              <Trans>
+                This conquest does not say which game it was started on, and{" "}
+                <Plural
+                  value={offer.candidates.length}
+                  one="# installed game"
+                  other="# installed games"
+                />{" "}
+                could be it. Pick the one to play it on. The conquest remembers
+                your answer.
+              </Trans>
+            )}
           </p>
           <div className="flex flex-col gap-2">
             {offer.candidates.map((g) => (
@@ -65,12 +76,21 @@ export function GameChoiceOffer({
       {offer.kind === "continue" && (
         <>
           <p>
-            <Trans>
-              This {nounText} was started on{" "}
-              <span className="font-medium">{pinnedName}</span>, which is not
-              installed. Another version of that game is installed. Continue on{" "}
-              <span className="font-medium">{newerName}</span>?
-            </Trans>
+            {noun === "warpath" ? (
+              <Trans>
+                This warpath was started on{" "}
+                <span className="font-medium">{pinnedName}</span>, which is not
+                installed. Another version of that game is installed. Continue
+                on <span className="font-medium">{newerName}</span>?
+              </Trans>
+            ) : (
+              <Trans>
+                This conquest was started on{" "}
+                <span className="font-medium">{pinnedName}</span>, which is not
+                installed. Another version of that game is installed. Continue
+                on <span className="font-medium">{newerName}</span>?
+              </Trans>
+            )}
           </p>
           <Button disabled={busy} onClick={() => onChoose(offer.newer.name)}>
             <Trans>Continue on {newerName}</Trans>
@@ -80,12 +100,21 @@ export function GameChoiceOffer({
       {offer.kind === "upgrade" && (
         <>
           <p>
-            <Trans>
-              This {nounText} is on{" "}
-              <span className="font-medium">{currentName}</span>.{" "}
-              <span className="font-medium">{newerName}</span> is now installed.
-              Move the {nounText} to it?
-            </Trans>
+            {noun === "warpath" ? (
+              <Trans>
+                This warpath is on{" "}
+                <span className="font-medium">{currentName}</span>.{" "}
+                <span className="font-medium">{newerName}</span> is now
+                installed. Move the warpath to it?
+              </Trans>
+            ) : (
+              <Trans>
+                This conquest is on{" "}
+                <span className="font-medium">{currentName}</span>.{" "}
+                <span className="font-medium">{newerName}</span> is now
+                installed. Move the conquest to it?
+              </Trans>
+            )}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button disabled={busy} onClick={() => onChoose(offer.newer.name)}>

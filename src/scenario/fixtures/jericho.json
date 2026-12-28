@@ -116,7 +116,7 @@
           "count": 3
         },
         {
-          "def": "fedengineer",
+          "def": "fedengineer_up1",
           "count": 1
         }
       ],
@@ -233,7 +233,7 @@
           "facing": 0
         },
         {
-          "def": "fusionpowerplant",
+          "def": "lozfusionpowerplant",
           "offset": {
             "x": 427,
             "z": -44
@@ -249,7 +249,7 @@
           "facing": 0
         },
         {
-          "def": "mediumstorage",
+          "def": "lozmediumstorage",
           "offset": {
             "x": 150,
             "z": 523

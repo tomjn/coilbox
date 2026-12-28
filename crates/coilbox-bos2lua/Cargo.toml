@@ -1,7 +1,7 @@
 [package]
 name = "coilbox-bos2lua"
 version = "0.0.0"
-description = "Converts BOS unit scripts to Lua unit scripts, keeping their comments."
+description = "Converts BOS unit scripts to Lua unit scripts, keeping their comments, and compiles them to COB."
 edition = "2021"
 license = "MIT"
 

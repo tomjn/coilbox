@@ -1,9 +1,9 @@
 //! Decompile a `.cob` to BOS and compile that back: the bytes must match. The
-//! golden fixtures come from the Python reference and `roundtrip.bos` is
+//! scripts are the compiler's own examples, and `roundtrip.bos`, which is
 //! written for the shapes that are awkward to rebuild.
 
 use std::path::Path;
-use tauri_plugin_coilbox_anim::{compile_bos, decompile_cob};
+use tauri_plugin_coilbox_anim::{compile_bos, compile_file, decompile_cob};
 
 fn fixtures() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
@@ -29,11 +29,20 @@ fn assert_round_trip(name: &str, cob: &[u8]) -> String {
 }
 
 #[test]
-fn golden_fixtures_round_trip() {
-    for name in ["min", "features", "folds", "anims"] {
-        let cob = std::fs::read(fixtures().join(format!("{name}.cob"))).expect("read cob");
-        assert_round_trip(name, &cob);
+fn the_compiler_s_examples_round_trip() {
+    let examples =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../coilbox-bos2lua/tests/compile/examples");
+    let mut scripts = 0;
+    for entry in std::fs::read_dir(&examples).expect("read examples") {
+        let path = entry.expect("read entry").path();
+        if path.extension().is_some_and(|e| e == "bos") {
+            let name = path.display().to_string();
+            let (cob, _) = compile_file(&path).unwrap_or_else(|e| panic!("compile {name}: {e}"));
+            assert_round_trip(&name, &cob);
+            scripts += 1;
+        }
     }
+    assert!(scripts > 0, "no scripts in {}", examples.display());
 }
 
 #[test]
@@ -108,8 +117,7 @@ fn start_building_reads_as_bos() {
 /// compile, rather than a guess that compiles into different behaviour.
 #[test]
 fn unwritable_script_fails_to_recompile() {
-    // `compiler.rs` writes `PLAY_SOUND` without its operand, so build the
-    // script by hand: PUSH_CONSTANT 1, PLAY_SOUND 0, PUSH_CONSTANT 0, RETURN.
+    // The compiler refuses `play-sound`, so build the script by hand: PUSH_CONSTANT 1, PLAY_SOUND 0, PUSH_CONSTANT 0, RETURN.
     let words: [u32; 7] = [0x10021001, 1, 0x10072000, 0, 0x10021001, 0, 0x10065000];
     let mut code = Vec::new();
     for w in words {
@@ -206,7 +214,7 @@ fn compiler_signature_after_a_script_is_not_code() {
     assert_eq!(&again[44..56], &code[..12], "the code itself is unchanged");
 }
 
-/// A COB v4 file with one script, laid out the way `cob::encode` does it.
+/// A COB v4 file with one script.
 fn cob_with_one_script(name: &str, code: &[u8], pieces: &[&str]) -> Vec<u8> {
     let words = code.len() as u32 / 4;
     let off_code = 44u32;

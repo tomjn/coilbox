@@ -48,15 +48,20 @@ export function Section({
           {thumbs.map((path) => (
             <AssetThumb key={path} path={path} />
           ))}
-          {swatches.map((c, i) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: two fields can hold the same colour
-              key={i}
-              title={c}
-              className="size-4 shrink-0 rounded-sm border border-border"
-              style={{ backgroundColor: c }}
-            />
-          ))}
+          {swatches.length > 0 && (
+            // One strip, so that ten colours leave the title its line.
+            <span className="flex h-4 shrink-0 overflow-hidden rounded-sm border border-border">
+              {swatches.map((c, i) => (
+                <span
+                  // biome-ignore lint/suspicious/noArrayIndexKey: two fields can hold the same colour
+                  key={i}
+                  title={c}
+                  className="w-2"
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </span>
+          )}
         </>
       }
     >

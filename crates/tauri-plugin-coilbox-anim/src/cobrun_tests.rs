@@ -33,19 +33,7 @@ fn op(name: &str) -> u32 {
 
 /// Assemble a COB from scripts of raw instruction words.
 fn build(scripts: &[(&str, Vec<u32>)], pieces: &[&str], statics: usize) -> Vec<u8> {
-    let names: Vec<String> = scripts.iter().map(|(n, _)| (*n).to_string()).collect();
-    let code: HashMap<String, Vec<u8>> = scripts
-        .iter()
-        .map(|(name, words)| {
-            (
-                (*name).to_string(),
-                words.iter().flat_map(|w| w.to_le_bytes()).collect(),
-            )
-        })
-        .collect();
-    let pieces: Vec<String> = pieces.iter().map(|p| (*p).to_string()).collect();
-    let statics: Vec<String> = (0..statics).map(|i| format!("var{i}")).collect();
-    cob::encode(&names, &code, &pieces, &statics, 4)
+    cob::file_of(scripts, pieces, statics as u32)
 }
 
 /// A COB whose only script is `Create`, over the standard three pieces.

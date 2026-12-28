@@ -23,10 +23,11 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ArchiveFileResult, ArchiveTreeResult } from "../bindings";
 
+const openDrawer = vi.fn();
 // Drawers live on the app frame, which is not mounted here.
 vi.mock("@picoframe/frame", async () => ({
   ...(await vi.importActual<Record<string, unknown>>("@picoframe/frame")),
-  useDrawer: () => ({ open: () => {}, close: () => {}, isOpen: false }),
+  useDrawer: () => ({ open: openDrawer, close: () => {}, isOpen: false }),
 }));
 
 const SELECTED = {
@@ -166,5 +167,11 @@ describe("ArchiveDetailPage's Convert models", () => {
     const convert = screen.getByText("Convert models");
     expect(convert.closest("a")).toBeNull();
     expect(convert.closest("button")).not.toBeNull();
+    fireEvent.click(convert);
+    expect(openDrawer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: expect.stringContaining("1 legacy model into"),
+      }),
+    );
   });
 });

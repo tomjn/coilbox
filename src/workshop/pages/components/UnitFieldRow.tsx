@@ -36,7 +36,7 @@
  * value typed here too, so the number typed is not always the number the game
  * loads. `PostProcessedNote` below draws that.
  */
-import { t as coreT } from "@lingui/core/macro";
+import { t as coreT, select } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn, Input } from "@picoframe/frame";
 import {
@@ -538,10 +538,13 @@ export function UnitFieldRow({
   // the point the game refuses to load the unit. A field with nothing written in
   // it has no path to be wrong about, so it says nothing.
   const archiveLabel = assets?.archiveLabel;
-  const noun = asset?.kind.noun;
   const missing =
     asset && assets && pointsAt && pointsAt.member === undefined
-      ? t`${archiveLabel} has no ${noun} at this path.`
+      ? select(asset.kind.id, {
+          model: `${archiveLabel} has no model at this path.`,
+          script: `${archiveLabel} has no script at this path.`,
+          other: `${archiveLabel} has no picture at this path.`,
+        })
       : undefined;
 
   const input = (
@@ -715,7 +718,11 @@ export function UnitFieldRow({
               className="h-8 shrink-0 gap-1.5"
               disabled={readOnly}
               onClick={() => setPicking(true)}
-              title={t`Choose a ${noun} from ${archiveLabel}`}
+              title={select(asset.kind.id, {
+                model: `Choose a model from ${archiveLabel}`,
+                script: `Choose a script from ${archiveLabel}`,
+                other: `Choose a picture from ${archiveLabel}`,
+              })}
               aria-label={t`Browse for ${rowLabel}`}
             >
               <FolderOpen className="size-3.5" />

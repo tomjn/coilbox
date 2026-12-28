@@ -456,7 +456,7 @@ function AnalysisBody({
         <h2 className="text-sm font-medium">
           <Trans>Analysis and recording</Trans>
         </h2>
-        <SectionHelp section={t`the analysis and recording`}>
+        <SectionHelp about={t`About the analysis and recording`}>
           <AnalysisHelp
             canRun={!hidden}
             canDownload={hubTrack.offered}

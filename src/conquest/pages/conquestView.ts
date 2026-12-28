@@ -37,6 +37,7 @@ import { drawsAsGalaxy } from "../mapStyle";
 import type { ConquestState, GalaxyDoc } from "../model";
 import { readThreatLevel } from "../threat";
 import { unlockedLevel } from "../unlocks";
+import { unrestOf } from "../unrest";
 import { useGeneratedTerrainPixels } from "../useGeneratedTerrainPixels";
 import { useConquestUnlocks } from "../useUnlocks";
 
@@ -93,6 +94,8 @@ export function useConquestViewProps(
     return withinJumps(galaxy, owned, FOG_RANGE);
   }, [galaxy, state, owners, playerFactionId]);
 
+  const unrest = useMemo(() => state && unrestOf(state), [state]);
+
   // Give each space galaxy its own backdrop palette (varied nebula and
   // starfield tints) unless its theme already sets one, so a fresh galaxy reads
   // as its own place instead of the single restrained default. Only the render
@@ -131,6 +134,7 @@ export function useConquestViewProps(
     playerFactionId,
     owners,
     visibleIds,
+    unrest,
     themedGalaxy,
     terrain,
     modelSources,

@@ -123,7 +123,8 @@ export const subscribeConquestState = stateStore.subscribe;
 /**
  * Persist one galaxy's run state (or remove it with `undefined`), updating the
  * shared cache and pushing it to every consumer so the map re-renders at once.
- * Builds on the latest cache, so two quick saves don't clobber each other.
+ * Builds on the latest cache, so two quick saves don't clobber each other. A
+ * save that fails shows what is on disk again (issue #7041).
  */
 async function saveConquestState(
   galaxyId: string,
@@ -147,8 +148,9 @@ async function saveConquestState(
     delete conquests[galaxyId];
   }
   const next: ConquestStateFile = { schemaVersion: 1, conquests };
-  stateStore.publish(next);
-  await conquestStateSave({ json: JSON.stringify(next) });
+  await stateStore.save(next, () =>
+    conquestStateSave({ json: JSON.stringify(next) }),
+  );
 }
 
 /**

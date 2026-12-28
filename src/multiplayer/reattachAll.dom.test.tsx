@@ -7,6 +7,10 @@
  * to adopt only `keys[0]` from `mpActiveKeys`, so a second connection open in
  * Rust had nothing on screen able to use it or close it (issue #2842).
  *
+ * The second half is about what such a connection does when it drops (issue
+ * #6834). No connect ran in this window, so nothing has recorded how to open it
+ * again.
+ *
  * The shared mock pieces are in `lobbyStoreMocks.testhelper.ts`.
  */
 
@@ -20,6 +24,10 @@ const wire = vi.hoisted(() => ({
   closed: [] as string[],
   /** Keys `mp_active_keys` answers with at boot, set per test. */
   activeKeys: [] as string[],
+  /** Every connect that was opened, as `key host password`. */
+  opened: [] as string[],
+  /** What `notify` was given, as `title` or `title: body`. */
+  notified: [] as string[],
 }));
 
 // The settings store, as much of it as the provider reads: a value per key
@@ -32,6 +40,11 @@ const settings = vi.hoisted(() => ({
     accounts: [] as { id: string; serverId: string; username: string }[],
   },
   autoConnect: false,
+  autoRejoin: true,
+  roomKey: "",
+  servers: { servers: [] as LobbyServer[] },
+  /** Sets a value the way settings that load late do, by key. */
+  arrive: new Map<string, (value: unknown) => void>(),
 }));
 
 vi.mock("@tauri-apps/api/core", async () =>
@@ -46,14 +59,23 @@ vi.mock("@picoframe/frame", async () => {
         "lobbyServers.lastLogin": settings.lastLogin,
         "lobbyServers.accounts": settings.accounts,
         "multiplayer.autoConnect": settings.autoConnect,
+        "multiplayer.autoRejoin": settings.autoRejoin,
+        "multiplayer.roomKey": settings.roomKey,
+        "lobbyServers.servers": settings.servers,
       };
       const seed = key in preset ? (preset[key] as T) : initial;
-      return react.useState<T>(seed);
+      const [value, setValue] = react.useState<T>(seed);
+      settings.arrive.set(key, setValue as (value: unknown) => void);
+      return [value, setValue] as const;
     },
   };
 });
 
-vi.mock("../notify/notify", () => ({ notify: async () => {} }));
+vi.mock("../notify/notify", () => ({
+  notify: async ({ title, body }: { title: string; body?: string }) => {
+    wire.notified.push(body ? `${title}: ${body}` : title);
+  },
+}));
 vi.mock("./ringEffect", () => ({ triggerRing: () => {} }));
 vi.mock("./ingameCue", () => ({ triggerIngameCue: () => {} }));
 vi.mock("./chat/mentionCue", () => ({ triggerMentionCue: () => {} }));
@@ -68,7 +90,13 @@ vi.mock("./VerificationCodeDialog", () => ({
 
 vi.mock("./bindings", async () => ({
   ...(await import("./lobbyStoreMocks.testhelper")).inertBindings(),
-  mpConnect: async (args: { serverKey: string; onEvent: FakeChannel }) => {
+  mpConnect: async (args: {
+    serverKey: string;
+    host: string;
+    password: string;
+    onEvent: FakeChannel;
+  }) => {
+    wire.opened.push(`${args.serverKey} ${args.host} ${args.password}`);
     wire.channels.set(args.serverKey, args.onEvent);
     return { connected: true };
   },
@@ -88,6 +116,19 @@ vi.mock("../lobby-servers/bindings", async () =>
   (await import("./lobbyStoreMocks.testhelper")).lobbyServerBindings(),
 );
 
+// The room this machine hosts, which the provider reads the host's key off.
+vi.mock("../direct/bindings", () => ({
+  directRoomStatus: async () => ({
+    room: { host: "AF", port: 8200, hostKey: "room key" },
+  }),
+}));
+
+import {
+  installSettingsStorage,
+  memorySettingsStorage,
+} from "../lib/storedSetting";
+import type { LobbyServer } from "../lobby-servers/config";
+import type { LobbyEvent } from "./bindings";
 import {
   emptyLobbyState,
   type FakeChannel,
@@ -119,16 +160,24 @@ async function mount() {
 }
 
 beforeEach(() => {
+  installSettingsStorage(memorySettingsStorage());
   wire.channels.clear();
   wire.closed.length = 0;
   wire.activeKeys = [];
   settings.lastLogin = null;
   settings.accounts = { accounts: [] };
   settings.autoConnect = false;
+  settings.autoRejoin = true;
+  settings.roomKey = "";
+  settings.servers = { servers: [] };
+  settings.arrive.clear();
+  wire.opened.length = 0;
+  wire.notified.length = 0;
 });
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe("reattach every open connection on reload", () => {
@@ -191,5 +240,173 @@ describe("reattach every open connection on reload", () => {
     expect(wire.closed).toEqual([KEY_A, KEY_B]);
     expect(connB).toBeNull();
     expect(Object.keys(store.connections)).toEqual([]);
+  });
+});
+
+describe("a reattached connection that drops (issue #6834)", () => {
+  const RECONNECTING = "Connection lost — reconnecting…";
+  const OWN_ROOM = "AF@127.0.0.1:8200";
+  const THEIR_ROOM = "AF@192.168.1.45:8200";
+
+  const fire = (serverKey: string, ev: LobbyEvent) =>
+    act(async () => {
+      wire.channels.get(serverKey)?.onmessage?.(ev);
+    });
+  const drop = (serverKey: string, reason: string | null = null) =>
+    fire(serverKey, { kind: "disconnected", reason });
+  const wait = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+
+  /** A reloaded window that has picked `serverKey` up again, logged in. */
+  async function reloadedWith(serverKey: string) {
+    wire.activeKeys = [serverKey];
+    await mount();
+    await fire(serverKey, { kind: "phase", phase: "ready", agreement: null });
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+
+  it("says so and logs in again as the same account", async () => {
+    await reloadedWith(KEY_B);
+    await drop(KEY_B, "connection reset");
+    expect(wire.notified).toEqual([RECONNECTING]);
+
+    await wait(120_000);
+
+    expect(wire.opened).toEqual([`${KEY_B} lobby.recoilengine.org hunter2`]);
+    expect(connB?.live).toBe(true);
+    expect(wire.notified).toEqual([RECONNECTING, "Reconnected to multiplayer"]);
+  });
+
+  it("stays quiet with auto-rejoin off", async () => {
+    settings.autoRejoin = false;
+    await reloadedWith(KEY_B);
+    await drop(KEY_B, "connection reset");
+    await wait(120_000);
+
+    expect(wire.opened).toEqual([]);
+    expect(wire.notified).toEqual([]);
+  });
+
+  it("gets a host back into their own room with its key", async () => {
+    settings.roomKey = OWN_ROOM;
+    await reloadedWith(OWN_ROOM);
+    await drop(OWN_ROOM);
+    await wait(1500);
+
+    expect(wire.opened).toEqual([`${OWN_ROOM} 127.0.0.1 room key`]);
+    expect(store.connections[OWN_ROOM]).toMatchObject({
+      live: true,
+      direct: true,
+    });
+  });
+
+  it("goes back to somebody else's room as a guest", async () => {
+    settings.roomKey = THEIR_ROOM;
+    await reloadedWith(THEIR_ROOM);
+    await drop(THEIR_ROOM);
+    await wait(1500);
+
+    expect(wire.opened).toEqual([`${THEIR_ROOM} 192.168.1.45 *`]);
+    expect(store.connections[THEIR_ROOM].direct).toBe(true);
+  });
+
+  it("says why a room ended and does not dial it again", async () => {
+    settings.roomKey = THEIR_ROOM;
+    await reloadedWith(THEIR_ROOM);
+    await drop(THEIR_ROOM, "Bob closed this room");
+    await wait(120_000);
+
+    expect(wire.opened).toEqual([]);
+    expect(wire.notified).toEqual([
+      "Disconnected from the room: Bob closed this room",
+    ]);
+  });
+
+  it("knows a room whose saved key loads after the reattach", async () => {
+    // A saved server at the room's address, which must not be taken for it.
+    settings.servers = {
+      servers: [
+        {
+          id: "local",
+          name: "Local",
+          host: "127.0.0.1",
+          port: 8200,
+          tls: false,
+          allowSelfSigned: false,
+        },
+      ],
+    };
+    await reloadedWith(OWN_ROOM);
+    await act(async () => {
+      settings.arrive.get("multiplayer.roomKey")?.(OWN_ROOM);
+    });
+
+    await expect(
+      store.connectDirect(8200, "AF", "192.168.1.45"),
+    ).rejects.toThrow(/You are in a room already/);
+
+    await drop(OWN_ROOM);
+    await wait(1500);
+    expect(wire.opened).toEqual([`${OWN_ROOM} 127.0.0.1 room key`]);
+    expect(store.connections[OWN_ROOM].direct).toBe(true);
+  });
+
+  it("says the connection was lost when its server is no longer listed", async () => {
+    await reloadedWith("AF@gone.example:8200");
+    await drop("AF@gone.example:8200", "connection reset");
+    await wait(120_000);
+
+    expect(wire.opened).toEqual([]);
+    expect(wire.notified).toEqual(["Connection lost"]);
+  });
+
+  it("logs in under the key that dropped when the server is spelled another way", async () => {
+    settings.servers = {
+      servers: [
+        {
+          id: "six",
+          name: "Six",
+          host: "[::1]",
+          port: 8300,
+          tls: false,
+          allowSelfSigned: false,
+        },
+      ],
+    };
+    await reloadedWith("AF@::1:8300");
+    await drop("AF@::1:8300", "connection reset");
+    await wait(1500);
+
+    expect(wire.opened).toEqual(["AF@::1:8300 ::1 hunter2"]);
+    expect(Object.keys(store.connections)).toEqual(["AF@::1:8300"]);
+  });
+
+  it("says nothing and dials nothing after a log out", async () => {
+    await reloadedWith(KEY_B);
+    await act(async () => {
+      await store.disconnect(KEY_B);
+    });
+    await drop(KEY_B);
+    await wait(120_000);
+
+    expect(wire.opened).toEqual([]);
+    expect(wire.notified).toEqual([]);
+  });
+
+  it("stops trying once the player logs out while a retry waits", async () => {
+    await reloadedWith(KEY_B);
+    await drop(KEY_B, "connection reset");
+    await act(async () => {
+      await store.disconnect(KEY_B);
+    });
+    await wait(120_000);
+
+    expect(wire.opened).toEqual([]);
+    expect(store.connections[KEY_B]).toBeUndefined();
   });
 });

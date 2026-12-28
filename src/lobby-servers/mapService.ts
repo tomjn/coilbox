@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { type HubLobbyServer, readMapServiceUrl } from "../hub/api";
 import { matchHubLobbyServer, useHubLobbyServers } from "../hub/lobbyServers";
-import { BUILTIN_SERVERS, type LobbyServer, useCustomServers } from "./config";
+import { allServers, type LobbyServer, useCustomServers } from "./config";
 import { serverForKey } from "./sameServer";
 
 /*
@@ -48,11 +48,7 @@ export function useMapServiceUrl(serverKey: string | null): string | null {
   const hubServers = useHubLobbyServers();
   return useMemo(
     () =>
-      mapServiceUrlForKey(
-        serverKey,
-        [...BUILTIN_SERVERS, ...customCfg.servers],
-        hubServers,
-      ),
+      mapServiceUrlForKey(serverKey, allServers(customCfg.servers), hubServers),
     [serverKey, customCfg.servers, hubServers],
   );
 }

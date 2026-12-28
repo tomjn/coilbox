@@ -77,7 +77,13 @@ function tools(options: {
     },
     upload: async (_hubUrl, assets) => {
       calls.sent.push(assets);
-      return { outcomes: [], written: assets.length, error: null };
+      const outcomes = assets.map(() => ({
+        result: "uploaded" as const,
+        status: 201,
+        said: null,
+        verdict: null,
+      }));
+      return { outcomes, written: assets.length, error: null };
     },
   };
   return { fake, calls };
@@ -177,7 +183,13 @@ describe("sendFactionLogos", () => {
         one.keyed_on === "faction" ? one.faction_key : "",
       ),
     ).toEqual(["cortex"]);
-    expect(pass).toEqual({ found: 2, written: 1, unshipped: [], errors: [] });
+    expect(pass).toEqual({
+      found: 2,
+      written: 1,
+      notHeld: { count: 0, why: null },
+      unshipped: [],
+      errors: [],
+    });
   });
 
   it("sends nothing when the hub holds every logo", async () => {
@@ -190,6 +202,7 @@ describe("sendFactionLogos", () => {
     expect(pass).toEqual({
       found: 1,
       written: 0,
+      notHeld: { count: 0, why: null },
       unshipped: ["Cortex"],
       errors: [],
     });
@@ -199,7 +212,13 @@ describe("sendFactionLogos", () => {
     const { fake, calls } = tools({ logos: [logo("Armada")] });
     const pass = await sendFactionLogos(TARGET, "bar", [], fake);
     expect(calls).toEqual({ read: [], asked: [], sent: [] });
-    expect(pass).toEqual({ found: 0, written: 0, unshipped: [], errors: [] });
+    expect(pass).toEqual({
+      found: 0,
+      written: 0,
+      notHeld: { count: 0, why: null },
+      unshipped: [],
+      errors: [],
+    });
   });
 
   it("asks nothing when the game ships no emblems, and names the factions", async () => {

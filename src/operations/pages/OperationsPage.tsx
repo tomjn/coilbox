@@ -251,7 +251,7 @@ export default function OperationsPage() {
             onReady={refreshGames}
           />
           {state === "unreadable" && scanFailure && (
-            <ScanFailed noun={t`games`} reason={scanFailure} />
+            <ScanFailed what="games" reason={scanFailure} />
           )}
           {state === "unreadable" && <Diagnostics errors={scanErrors} />}
         </div>

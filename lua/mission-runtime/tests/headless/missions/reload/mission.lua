@@ -5,6 +5,10 @@
 -- lose. An invulnerable actor, an ordinary one, a var, two objectives and a
 -- trigger that fires once and settles one of them. The human on team 0 gets the
 -- runtime's anchor.
+--
+-- It also has a player's factory with one icon greyed, unlocked long after the
+-- reload, and two reveals: one that ends after the reload and one with no end
+-- (issue #6844).
 return {
 	schemaVersion = 1,
 	runtimeVersion = 1,
@@ -16,7 +20,10 @@ return {
 		enemy = { team = 1, noCommander = true },
 		player = { team = 0 },
 	},
-	zones = {},
+	zones = {
+		{ id = "brief", shape = "circle", center = { x = 1000, z = 3200 }, radius = 200 },
+		{ id = "lasting", shape = "circle", center = { x = 3200, z = 1000 }, radius = 200 },
+	},
 	actors = {
 		{
 			id = "hero",
@@ -33,10 +40,18 @@ return {
 			pos = { x = 2200, z = 2000 },
 			facing = 0,
 		},
+		{
+			id = "factory",
+			unitDef = "corlab",
+			team = "player",
+			pos = { x = 2000, z = 2200 },
+			facing = 0,
+			state = { invulnerable = true },
+		},
 	},
 	groups = {},
 	prefabs = {},
-	restrictions = {},
+	restrictions = { buildable = { mode = "deny", units = { "corak" } } },
 	vars = { counter = 5 },
 	triggers = {
 		{
@@ -52,6 +67,22 @@ return {
 			actions = {
 				{ type = "add_var", params = { name = "counter", value = 1 } },
 				{ type = "complete_objective", params = { objective = "first" } },
+				{ type = "reveal_area", params = { zone = "brief", team = "player", seconds = 10 } },
+				{ type = "reveal_area", params = { zone = "lasting", team = "player" } },
+			},
+		},
+		{
+			id = "unlock",
+			enabled = true,
+			["repeat"] = false,
+			conditions = {
+				op = "all",
+				conditions = {
+					{ type = "time_elapsed", params = { seconds = 12 } },
+				},
+			},
+			actions = {
+				{ type = "unlock_unit", params = { unitDef = "corak", team = "player" } },
 			},
 		},
 	},

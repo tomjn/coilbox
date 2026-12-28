@@ -124,6 +124,37 @@ fn exclusive_config_in(
     Some(dir.join("springsettings.cfg"))
 }
 
+/// The folders an engine in `engine_dir` reads settings from when it is not told
+/// one file, whichever of them exist. `datadir` is the `SPRING_DATADIR` it gets.
+///
+/// The folder it saves into is among them, and its settings win over the others'.
+pub fn settings_dirs(
+    portable: bool,
+    engine_dir: &Path,
+    content_root: &Path,
+    datadir: &str,
+) -> Vec<PathBuf> {
+    let told = super::write_dir_env(portable, content_root).map(|(_, dir)| PathBuf::from(dir));
+    let mut dirs: Vec<PathBuf> = told.into_iter().collect();
+    dirs.extend(own_dirs(&EngineEnv::current(), portable, engine_dir));
+    // Where `AddShareDirs` and `AddEtcDirs` look.
+    dirs.push(engine_dir.to_path_buf());
+    if cfg!(unix) && !portable {
+        dirs.push(PathBuf::from("/etc/spring"));
+        let listed = std::fs::read_to_string("/etc/spring/datadir").unwrap_or_default();
+        dirs.extend(listed.lines().flat_map(split_dirs));
+    }
+    dirs.extend(split_dirs(datadir));
+    dirs
+}
+
+/// The folders in a list like `SPRING_DATADIR`.
+fn split_dirs(list: &str) -> impl Iterator<Item = PathBuf> + '_ {
+    list.split(DATADIR_SEP)
+        .filter(|dir| !dir.is_empty())
+        .map(PathBuf::from)
+}
+
 /// The folder an engine in `engine_dir` saves into when coilbox names none:
 /// the first it can write to, in the order of `DataDirLocater::LocateDataDirs`.
 /// `content_root` is the first of coilbox's `SPRING_DATADIR`, which the engine
@@ -134,12 +165,18 @@ fn predicted_write_dir(
     engine_dir: &Path,
     content_root: &Path,
 ) -> PathBuf {
+    own_dirs(env, portable, engine_dir)
+        .into_iter()
+        .find(|dir| is_usable(dir))
+        .unwrap_or_else(|| content_root.to_path_buf())
+}
+
+/// The folders an engine uses before the ones in `SPRING_DATADIR`.
+fn own_dirs(env: &EngineEnv, portable: bool, engine_dir: &Path) -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = env
         .write_dir
         .iter()
-        .flat_map(|list| list.split(DATADIR_SEP))
-        .filter(|dir| !dir.is_empty())
-        .map(PathBuf::from)
+        .flat_map(|list| split_dirs(list))
         .collect();
     // A portable coilbox isolates the engine to its own folder.
     let isolated = match (&env.isolated, portable) {
@@ -157,9 +194,7 @@ fn predicted_write_dir(
             dirs.extend(env.home_dirs.iter().cloned());
         }
     }
-    dirs.into_iter()
-        .find(|dir| is_usable(dir))
-        .unwrap_or_else(|| content_root.to_path_buf())
+    dirs
 }
 
 /// The engine's `IsPortableMode`: a settings file beside the binaries, in a

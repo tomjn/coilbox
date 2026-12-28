@@ -54,8 +54,10 @@ export interface RoomSeed {
 export function draftToRoomSeed(opts: {
   draft: SkirmishDraft;
   ais?: { shortName: string }[] | null;
+  /** The room's Max players, which counts the host. */
+  maxPlayers?: number;
 }): RoomSeed {
-  const { draft, ais } = opts;
+  const { draft, ais, maxPlayers = DEFAULT_ROOM_MAX_PLAYERS } = opts;
   const { teamIndexById } = effectiveTeams(draft.participants);
   const taken = new Set<string>();
   const bots: RoomSeedBot[] = [];
@@ -84,8 +86,8 @@ export function draftToRoomSeed(opts: {
   return {
     gameName: draft.gameName,
     mapName: draft.mapName,
-    maxPlayers: DEFAULT_ROOM_MAX_PLAYERS,
-    openHumanSlots: DEFAULT_ROOM_MAX_PLAYERS - 1,
+    maxPlayers,
+    openHumanSlots: maxPlayers - 1,
     bots,
     skippedBots,
   };

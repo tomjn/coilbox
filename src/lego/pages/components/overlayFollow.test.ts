@@ -22,7 +22,9 @@ function scene() {
   ] as const) {
     const group = new THREE.Group();
     group.position.set(at[0], at[1], at[2]);
-    group.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2)));
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2));
+    mesh.userData.pieceId = id;
+    group.add(mesh);
     (id === "arm" ? groups.get("body") : undefined)?.add(group);
     if (id === "body") root.add(group);
     groups.set(id, group);

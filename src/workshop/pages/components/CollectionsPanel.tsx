@@ -134,6 +134,7 @@ export function CollectionsPanel({
   const [name, setName] = useState("");
   const [newParent, setNewParent] = useState("");
   const [selected, setSelected] = useState<string | undefined>();
+  const [typedRule, setTypedRule] = useState({ id: "", text: "" });
   const [search, setSearch] = useState("");
   const [importProjectId, setImportProjectId] = useState("");
   const [importCollectionId, setImportCollectionId] = useState("");
@@ -153,6 +154,14 @@ export function CollectionsPanel({
     ? collectionUnits(collections, active.id, live)
     : undefined;
   const activeName = active?.name ?? "";
+  // The project keeps a rule without the spaces around it, so the box shows
+  // the text as typed for as long as the two say the same thing. An undo or
+  // another collection makes them differ, and then the stored rule shows.
+  const storedRule = active?.rule ?? "";
+  const shownRule =
+    typedRule.id === active?.id && typedRule.text.trim() === storedRule
+      ? typedRule.text
+      : storedRule;
   const ruleResult = active?.rule ? parseUnitQuery(active.rule) : undefined;
 
   const allUnits = useMemo(
@@ -347,8 +356,11 @@ export function CollectionsPanel({
             </h3>
             <Field label={t`Rule (optional)`}>
               <Input
-                value={active.rule ?? ""}
-                onChange={(e) => onSetRule(active.id, e.target.value)}
+                value={shownRule}
+                onChange={(e) => {
+                  setTypedRule({ id: active.id, text: e.target.value });
+                  onSetRule(active.id, e.target.value);
+                }}
                 placeholder={t`e.g. cost < 200`}
                 className="h-8 font-mono text-xs"
                 autoComplete="off"

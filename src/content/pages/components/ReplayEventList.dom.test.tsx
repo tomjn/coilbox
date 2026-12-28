@@ -220,7 +220,8 @@ beforeEach(() => {
     const events = a.kinds
       ? EVENTS.filter((e) => a.kinds?.includes(e.kind))
       : EVENTS;
-    return { events, total: events.length };
+    const positions = events.map((e) => EVENTS.indexOf(e));
+    return { events, positions, total: events.length };
   });
   write.mockReset();
   save.mockReset();
@@ -742,6 +743,7 @@ describe("another replay", () => {
     await act(async () =>
       finishB({
         events: [{ kind: "unit_destroyed", frame: 30, def: 2 }],
+        positions: [0],
         total: 1,
       }),
     );
@@ -761,12 +763,19 @@ describe("another replay", () => {
     );
     read.mockResolvedValueOnce({
       events: [{ kind: "unit_destroyed", frame: 30, def: 2 }],
+      positions: [0],
       total: 1,
     });
     const view = show();
     view.again({ info: info({ gameId: "game-b" }), path: B });
     await screen.findByText("Unit 2 destroyed");
-    await act(async () => finishA({ events: EVENTS, total: EVENTS.length }));
+    await act(async () =>
+      finishA({
+        events: EVENTS,
+        positions: EVENTS.map((_, i) => i),
+        total: EVENTS.length,
+      }),
+    );
     expect(screen.queryByText(/destroyed by/)).toBeNull();
     expect(screen.getByText("Unit 2 destroyed")).toBeTruthy();
   });

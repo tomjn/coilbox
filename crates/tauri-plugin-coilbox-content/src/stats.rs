@@ -314,7 +314,8 @@ fn unchanged(existing: &StatRecord, entry: &DemoFileEntry) -> bool {
 /// map/players/game either way (with `winners_known = false` when neither path
 /// could answer). A file that fails to decode is skipped and
 /// counted in `failed`, never aborting the pass. Records are keyed by filename, so
-/// re-ingesting the same library is idempotent. Records whose file has been
+/// re-ingesting the same library is idempotent. Of several copies of one replay,
+/// the first that decodes is the one recorded and the rest are not read. Records whose file has been
 /// deleted are dropped at the end of the pass, see [`remove_deleted`].
 ///
 /// Each record carries the `schema_version` it was decoded under. A record behind
@@ -341,18 +342,25 @@ pub fn ingest(roots: &[PathBuf], engine_dir: &Path, store: &mut StatsStore) -> I
     let mut summary = IngestSummary::default();
     // Every file name the walk saw, whether or not it decoded.
     let mut seen: HashSet<String> = HashSet::new();
+    // The file names whose record this pass has settled.
+    let mut settled: HashSet<String> = HashSet::new();
     for root in roots {
         for entry in demo::demo_file_entries(root) {
             seen.insert(entry.filename.clone());
+            if settled.contains(&entry.filename) {
+                continue;
+            }
             if let Some(&i) = index.get(&entry.filename) {
                 if !force_reingest && unchanged(&store.records[i], &entry) {
                     summary.skipped += 1;
+                    settled.insert(entry.filename);
                     continue;
                 }
                 match demo::demo_info_for_stats(engine_dir, &entry.path) {
                     Ok((info, totals)) => {
                         store.records[i] = record_from(&entry, info, totals);
                         summary.updated += 1;
+                        settled.insert(entry.filename);
                     }
                     Err(_) => summary.failed += 1,
                 }
@@ -362,6 +370,7 @@ pub fn ingest(roots: &[PathBuf], engine_dir: &Path, store: &mut StatsStore) -> I
                         index.insert(entry.filename.clone(), store.records.len());
                         store.records.push(record_from(&entry, info, totals));
                         summary.added += 1;
+                        settled.insert(entry.filename);
                     }
                     Err(_) => summary.failed += 1,
                 }
@@ -1278,6 +1287,60 @@ mod tests {
 
         assert_eq!(summary.removed, 0);
         assert_eq!(filenames(&store), ["a.sdfz"]);
+
+        let _ = std::fs::remove_dir_all(&one);
+        let _ = std::fs::remove_dir_all(&two);
+    }
+
+    /// Set when a replay under `<dir>/demos/` was last changed.
+    fn set_modified(dir: &Path, name: &str, secs: u64) {
+        std::fs::File::options()
+            .write(true)
+            .open(dir.join("demos").join(name))
+            .unwrap()
+            .set_modified(UNIX_EPOCH + std::time::Duration::from_secs(secs))
+            .unwrap();
+    }
+
+    #[test]
+    fn ingest_reads_one_of_two_copies_of_a_replay_and_then_neither() {
+        let one = fresh_dir("coilbox_stats_copies_one");
+        let two = fresh_dir("coilbox_stats_copies_two");
+        for (dir, secs) in [(&one, 1_000), (&two, 2_000)] {
+            write_test_demo(dir, "a.sdfz");
+            set_modified(dir, "a.sdfz", secs);
+        }
+        let roots = [one.clone(), two.clone()];
+        let mut store = StatsStore::default();
+
+        let first = ingest(&roots, Path::new(NO_ENGINE), &mut store);
+        assert_eq!((first.added, first.updated), (1, 0));
+        let second = ingest(&roots, Path::new(NO_ENGINE), &mut store);
+        assert_eq!((second.added, second.updated), (0, 0));
+        assert_eq!(filenames(&store), ["a.sdfz"]);
+        assert!(Path::new(&store.records[0].path).starts_with(&one));
+
+        let _ = std::fs::remove_dir_all(&one);
+        let _ = std::fs::remove_dir_all(&two);
+    }
+
+    #[test]
+    fn ingest_reads_the_second_copy_of_a_replay_whose_first_copy_is_broken() {
+        let one = fresh_dir("coilbox_stats_broken_copy_one");
+        let two = fresh_dir("coilbox_stats_broken_copy_two");
+        write_test_demo(&one, "a.sdfz");
+        std::fs::write(one.join("demos").join("a.sdfz"), b"not a replay").unwrap();
+        write_test_demo(&two, "a.sdfz");
+        let mut store = StatsStore::default();
+
+        let summary = ingest(
+            &[one.clone(), two.clone()],
+            Path::new(NO_ENGINE),
+            &mut store,
+        );
+
+        assert_eq!((summary.failed, summary.added), (1, 1));
+        assert!(Path::new(&store.records[0].path).starts_with(&two));
 
         let _ = std::fs::remove_dir_all(&one);
         let _ = std::fs::remove_dir_all(&two);

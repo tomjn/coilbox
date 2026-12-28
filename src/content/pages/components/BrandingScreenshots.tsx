@@ -1,6 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { BrandingScreenshot } from "../../branding";
 import { useBrandingImage } from "../../branding";
 
@@ -10,14 +16,18 @@ function Thumb({
   onOpen,
 }: {
   shot: BrandingScreenshot;
-  onOpen: (dataUrl: string, caption?: string) => void;
+  onOpen: (
+    dataUrl: string,
+    caption: string | undefined,
+    thumb: HTMLElement,
+  ) => void;
 }) {
   const dataUrl = useBrandingImage(shot.urls, true);
   if (!dataUrl) return null;
   return (
     <button
       type="button"
-      onClick={() => onOpen(dataUrl, shot.caption)}
+      onClick={(e) => onOpen(dataUrl, shot.caption, e.currentTarget)}
       className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-md border border-border/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
     >
       <img
@@ -42,6 +52,8 @@ export function BrandingScreenshots({
   const [open, setOpen] = useState<{ url: string; caption?: string } | null>(
     null,
   );
+  // What gets the focus back when the lightbox closes.
+  const opener = useRef<HTMLElement | null>(null);
   if (shots.length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
@@ -53,37 +65,46 @@ export function BrandingScreenshots({
           <Thumb
             key={s.urls[0] ?? i}
             shot={s}
-            onOpen={(url, caption) => setOpen({ url, caption })}
+            onOpen={(url, caption, thumb) => {
+              opener.current = thumb;
+              setOpen({ url, caption });
+            }}
           />
         ))}
       </div>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/80 p-8"
-          onClick={() => setOpen(null)}
-          onKeyDown={(e) => e.key === "Escape" && setOpen(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={open.caption ?? t`Screenshot`}
-        >
-          <button
-            type="button"
-            className="absolute right-4 top-4 rounded bg-white/10 p-2 text-white hover:bg-white/20"
+      <Dialog open={open !== null} onOpenChange={() => setOpen(null)}>
+        {open && (
+          <DialogContent
+            showCloseButton={false}
+            aria-describedby={undefined}
+            className="inset-0 flex max-w-none translate-x-0 translate-y-0 flex-col items-center justify-center gap-3 rounded-none border-0 bg-black/60 p-8 sm:max-w-none"
             onClick={() => setOpen(null)}
-            aria-label={t`Close`}
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              opener.current?.focus();
+            }}
           >
-            <X className="size-5" />
-          </button>
-          <img
-            src={open.url}
-            alt={open.caption ?? ""}
-            className="max-h-[80vh] max-w-[90vw] rounded-lg object-contain"
-          />
-          {open.caption && (
-            <p className="text-sm text-white/90">{open.caption}</p>
-          )}
-        </div>
-      )}
+            <DialogClose
+              className="absolute right-4 top-4 rounded bg-white/10 p-2 text-white hover:bg-white/20"
+              aria-label={t`Close`}
+            >
+              <X className="size-5" />
+            </DialogClose>
+            <img
+              src={open.url}
+              alt={open.caption ?? ""}
+              className="max-h-[80vh] max-w-[90vw] rounded-lg object-contain"
+            />
+            <DialogTitle
+              className={
+                open.caption ? "text-sm font-normal text-white/90" : "sr-only"
+              }
+            >
+              {open.caption ?? t`Screenshot`}
+            </DialogTitle>
+          </DialogContent>
+        )}
+      </Dialog>
     </section>
   );
 }

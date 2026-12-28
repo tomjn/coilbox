@@ -26,6 +26,7 @@ import { t } from "@lingui/core/macro";
 import * as THREE from "three";
 
 import { resolveConnections } from "./connectors";
+import { formatNumber } from "./measure";
 import type { LegoPiece, LegoProject } from "./model";
 import type { LegoPartInfo, LoadedPack } from "./pack";
 import { currentPivot, pivotChoices } from "./pivot";
@@ -281,10 +282,6 @@ export function resizePackBlock(
   };
 }
 
-function shown(value: number): number {
-  return Number(value.toFixed(2));
-}
-
 /**
  * What to tell the game maker mid-drag: the size the pack part has, in elmos
  * and in part units, or that the pack has no part at the size asked for.
@@ -299,8 +296,8 @@ export function resizeReadout(
   if (choices.length < 2) return t`No other size in the pack on this axis`;
   const chosen = nearestSize(choices, wanted);
   if (!chosen) return t`No other size in the pack on this axis`;
-  const elmos = shown(chosen.size);
-  const units = shown(chosen.size / unit);
+  const elmos = formatNumber(chosen.size);
+  const units = formatNumber(chosen.size / unit);
   if (wanted > choices[choices.length - 1].size + SIZE_TOLERANCE) {
     return t`No longer part in the pack. Longest is ${elmos} elmos, ${units} units`;
   }

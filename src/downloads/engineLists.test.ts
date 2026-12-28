@@ -53,6 +53,25 @@ describe("the engine list cache", () => {
     expect(heldSpringfilesEngines()).toBe(springfiles);
   });
 
+  it("puts the newest springfiles engine first", async () => {
+    const engines = [
+      "99.0",
+      "104.0",
+      "106.0.1-99-gdd1e4ed develop",
+      "106.0.1-237-gabc develop",
+      "2025.01.6",
+    ].map((version) => ({ name: "spring", version, filename: "", size: 0 }));
+    dlSpringfilesEngines.mockResolvedValue({ ...springfiles, engines });
+    const res = await loadSpringfilesEngines();
+    expect(res.engines.map((e) => e.version)).toEqual([
+      "2025.01.6",
+      "106.0.1-237-gabc develop",
+      "106.0.1-99-gdd1e4ed develop",
+      "104.0",
+      "99.0",
+    ]);
+  });
+
   it("does not remember a failure", async () => {
     dlRecoilEngines.mockRejectedValueOnce(new Error("offline"));
     await expect(loadRecoilEngines()).rejects.toThrow("offline");

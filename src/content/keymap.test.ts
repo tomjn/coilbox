@@ -5,6 +5,8 @@ import {
   fromSaved,
   type Keymap,
   keymapText,
+  putBack,
+  rebindKeys,
   removeBinding,
   resetKeys,
   resolveKeymap,
@@ -61,6 +63,26 @@ describe("resolveKeymap", () => {
     expect(keymapText(km)).toContain("toggleoverview");
     // Reset still offers what the game has.
     expect(km.baseline.map((b) => b.action)).toContain("gameonly");
+  });
+
+  it("shows the engine's defaults that keydefaults adds again", () => {
+    const km = resolveKeymap({ userText: "unbindall\nkeydefaults\n" });
+    expect(sourceOf("Any+tab", "toggleoverview", km)).toBe("engine");
+    expect(km.state.fakeMeta).toBe("space");
+    expect(keymapText(km)).not.toContain("keydefaults");
+  });
+
+  it("takes off a default that keydefaults added", () => {
+    const text = "unbindall\nkeydefaults\nunbind Any+tab toggleoverview\n";
+    const byHand = resolveKeymap({ userText: text });
+    expect(sourceOf("Any+tab", "toggleoverview", byHand)).toBeUndefined();
+    const onPage = removeBinding(
+      resolveKeymap({ userText: "unbindall\nkeydefaults\n" }),
+      "Any+tab",
+      "toggleoverview",
+    );
+    const again = resolveKeymap({ userText: keymapText(onPage) });
+    expect(sourceOf("Any+tab", "toggleoverview", again)).toBeUndefined();
   });
 
   it("counts an empty file as the player's", () => {
@@ -207,6 +229,71 @@ describe("a file that loads another", () => {
     const all = lines(fromSaved(toSaved(base), base));
     expect(all.indexOf("bind q one")).toBeGreaterThan(
       all.indexOf("keyload mine.txt"),
+    );
+  });
+});
+
+describe("the notes in a player's file", () => {
+  const userText = [
+    "unbindall",
+    "// camera",
+    "bind a attack // for the left hand",
+    "//bind b stop",
+    "bind c move",
+    "",
+  ].join("\n");
+  const km = resolveKeymap({ userText });
+  /** The written lines from the first of the player's on, without padding. */
+  const tail = (k: Keymap) => {
+    const all = keymapText(k)
+      .trim()
+      .split("\n")
+      .map((l) => l.replace(/ {2,}/g, " "));
+    return all.slice(all.indexOf("bind enter chat") + 1);
+  };
+
+  it("moves both notes with a binding that gets another key", () => {
+    expect(tail(rebindKeys(km, "a", "q"))).toEqual([
+      "//bind b stop",
+      "bind c move",
+      "// camera",
+      "bind q attack // for the left hand",
+    ]);
+  });
+
+  it("drops only the note on the line of a binding that is removed", () => {
+    const removed = removeBinding(km, "a", "attack");
+    expect(tail(removed)).toEqual([
+      "// camera",
+      "//bind b stop",
+      "bind c move",
+    ]);
+    // Adding it again brings its notes back.
+    expect(tail(addBinding(removed, "a", "attack"))).toEqual([
+      "//bind b stop",
+      "bind c move",
+      "// camera",
+      "bind a attack // for the left hand",
+    ]);
+  });
+
+  it("keeps a note whose line and every line after it are gone", () => {
+    const none = removeBinding(removeBinding(km, "a", "attack"), "c", "move");
+    expect(tail(none)).toEqual(["", "// camera", "//bind b stop"]);
+  });
+
+  it("keeps them when the game's keys are put back or a preset is applied", () => {
+    const gameText = "// the game's\nunbindall\nbind c move // theirs\n";
+    const game = resolveKeymap({ gameText });
+    const wanted = ["// camera", "//bind b stop", "bind c move"];
+    expect(tail(putBack(km, game))).toEqual(wanted);
+    expect(tail(fromSaved(toSaved(game), km))).toEqual(wanted);
+  });
+
+  it("does not take over the notes of the game's file", () => {
+    const gameText = "// the game's\nbind c move // theirs\n";
+    expect(keymapText(resolveKeymap({ gameText }))).not.toMatch(
+      /the game's|theirs/,
     );
   });
 });

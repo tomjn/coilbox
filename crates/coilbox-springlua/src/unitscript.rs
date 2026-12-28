@@ -2460,15 +2460,19 @@ fn install_echo(lua: &Lua, sim: &Rc<RefCell<Sim>>, spring: &Table) -> mlua::Resu
 
     let state = Rc::clone(sim);
     let echo = lua.create_function(move |_, args: MultiValue| {
-        let mut sim = state.borrow_mut();
-        sim.printed += 1;
-        match sim.printed.cmp(&MAX_PRINTS) {
+        let (printed, limits) = {
+            let mut sim = state.borrow_mut();
+            sim.printed += 1;
+            (sim.printed, Rc::clone(&sim.limits))
+        };
+        match printed.cmp(&MAX_PRINTS) {
             std::cmp::Ordering::Greater => {}
-            std::cmp::Ordering::Equal => sim
+            std::cmp::Ordering::Equal => state
+                .borrow_mut()
                 .model
                 .note("The script printed more than this and the rest was dropped.".to_string()),
             std::cmp::Ordering::Less => {
-                let mut copied = Copied::new(&sim.limits);
+                let mut copied = Copied::new(&limits);
                 let mut line = Vec::new();
                 for value in &args {
                     line.push(match value {
@@ -2476,11 +2480,25 @@ fn install_echo(lua: &Lua, sim: &Rc<RefCell<Sim>>, spring: &Table) -> mlua::Resu
                             copied.add(text.as_bytes().len())?;
                             text.to_string_lossy()
                         }
-                        other => format!("{other:?}"),
+                        // A table can have a `__tostring` of its own, which
+                        // may call back in here, so the run is not borrowed.
+                        other => match other.to_string() {
+                            Ok(text) => {
+                                copied.add(text.len())?;
+                                text
+                            }
+                            Err(error) => {
+                                limits.caught(&error)?;
+                                other.type_name().to_string()
+                            }
+                        },
                     });
                 }
                 let text = line.join(" ");
-                sim.model.note(format!("The script said: {text}"));
+                state
+                    .borrow_mut()
+                    .model
+                    .note(format!("The script said: {text}"));
             }
         }
         Ok(())

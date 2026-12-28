@@ -50,6 +50,7 @@ import {
   type Amount,
   type AmountField,
   addStartUnit,
+  clampAmount,
   clampStartCount,
   MAX_START_UNITS,
   removeStartUnit,
@@ -422,8 +423,10 @@ function AmountBox({
       if (value !== undefined) onCommit(null);
       return;
     }
-    const next = Number(trimmed);
-    if (!Number.isFinite(next)) return setText(stored);
+    const typed = Number(trimmed);
+    if (!Number.isFinite(typed)) return setText(stored);
+    const next = clampAmount(typed);
+    setText(String(next));
     if (next !== value) onCommit(next);
   };
 

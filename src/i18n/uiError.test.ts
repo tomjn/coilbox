@@ -222,6 +222,37 @@ const CASES: {
     translated: ["pas un import (fixture)"],
   },
   {
+    code: "content.match_stats.no_analysis",
+    params: {},
+    english: "This replay has no stored analysis.",
+    translated: ["aucune analyse (fixture)"],
+  },
+  {
+    code: "content.match_stats.diverged",
+    params: {},
+    english: "The analysis did not reproduce the match.",
+    translated: ["pas la même partie (fixture)"],
+  },
+  {
+    code: "content.match_stats.no_track",
+    params: {},
+    english: "This replay has no current track.",
+    translated: ["aucune piste (fixture)"],
+  },
+  {
+    code: "content.match_stats.no_unit_list",
+    params: {},
+    english:
+      "The engine's list of unit definitions for this analysis is not kept.",
+    translated: ["aucune liste (fixture)"],
+  },
+  {
+    code: "content.match_stats.no_events",
+    params: {},
+    english: "This replay has no stored events.",
+    translated: ["aucun événement (fixture)"],
+  },
+  {
     code: "hub.endpoint.not_a_hub",
     params: {},
     english: "That address answered, but it is not a coilbox hub.",

@@ -31,6 +31,16 @@ export type VoteState = "none" | "open" | "passed" | "failed";
  */
 export const AUTOHOST_VOTE_MS = 45_000;
 
+/**
+ * What follows the first `start` in `line`, or null. The rest is then read with
+ * a pattern anchored to its beginning, because one pattern for both would try
+ * every `start` in the line against the whole of what follows it.
+ */
+export function afterMatch(line: string, start: RegExp): string | null {
+  const m = start.exec(line);
+  return m && line.slice(m.index + m[0].length);
+}
+
 /** Where a vote stands, from what the host said since the command was sent.
  *  `isCommand` picks out the vote on the command that was sent, so another
  *  player's vote on something else is not taken for it. */
@@ -40,12 +50,14 @@ export function voteStateOf(
 ): VoteState {
   let state: VoteState = "none";
   for (const line of lines) {
-    const called = /called a vote for command "(.*)" \[!vote y/i.exec(line);
+    const asked = afterMatch(line, /called a vote for command "/i);
+    const called = asked && /^(.*)" \[!vote y/i.exec(asked);
     if (called) {
       if (isCommand(called[1])) state = "open";
       continue;
     }
-    const ended = /Vote for command "(.*)" (passed|failed)\b/i.exec(line);
+    const result = afterMatch(line, /Vote for command "/i);
+    const ended = result && /^(.*)" (passed|failed)\b/i.exec(result);
     if (ended) {
       if (isCommand(ended[1]))
         state = ended[2].toLowerCase() === "passed" ? "passed" : "failed";

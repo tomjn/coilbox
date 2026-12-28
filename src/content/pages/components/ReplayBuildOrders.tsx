@@ -544,7 +544,7 @@ export function ReplayBuildOrders({
         <h2 className="text-sm font-medium">
           <Trans>Build orders</Trans>
         </h2>
-        <SectionHelp section={t`build orders`} source="stream">
+        <SectionHelp about={t`About build orders`} source="stream">
           {seats.length > 0 && (
             <>
               <p>

@@ -827,10 +827,18 @@ fn bare_const(e: &Expr) -> Option<(&str, bool)> {
 /// The functions nothing can reach, lower-cased. What can be reached starts
 /// from the call-ins and from every function in the script's own file, since
 /// a gadget may call one of those by name. A `lua_` function is never one of
-/// them: `call-script` on it goes to LuaRules and never runs its body.
+/// them: `call-script` on it goes to LuaRules and never runs its body. `Go` is
+/// reached when there is a `SetSpeed`, whose adapter calls it as the engine
+/// does.
 fn unreachable(funcs: &[(&Func, usize)], infos: &HashMap<String, FuncInfo>) -> HashSet<String> {
     let mut edges: HashMap<String, Vec<String>> = HashMap::new();
     let mut reached: Vec<String> = Vec::new();
+    if infos
+        .values()
+        .any(|info| matches!(info.role, Some(Role::Special(Special::SetSpeed))))
+    {
+        reached.push("go".into());
+    }
     for (f, file) in funcs {
         let lower = f.name.to_lowercase();
         let callees = edges.entry(lower.clone()).or_default();
@@ -3754,7 +3762,11 @@ impl<'p, 'a> Writer<'p, 'a> {
                     t,
                 );
             }
-            StmtKind::Var(_) | StmtKind::Ignored | StmtKind::Define(_) | StmtKind::Empty => {
+            StmtKind::Var(_)
+            | StmtKind::Ignored
+            | StmtKind::Hint(..)
+            | StmtKind::Define(_)
+            | StmtKind::Empty => {
                 if let Some(c) = t {
                     self.comments(std::slice::from_ref(c));
                 }

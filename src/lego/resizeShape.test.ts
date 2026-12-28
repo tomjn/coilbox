@@ -1,5 +1,7 @@
+import { i18n } from "@lingui/core";
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
+import { messages as de } from "@/locales/de/messages.po";
 
 import type { LegoConnector } from "./connectors";
 import { type LegoPiece, type LegoProject, newProject } from "./model";
@@ -314,5 +316,11 @@ describe("landSize", () => {
 describe("shapeReadout", () => {
   it("gives elmos and part units", () => {
     expect(shapeReadout(1.5, 0.25)).toBe("1.5 elmos, 6 units");
+  });
+
+  it("follows the app language", () => {
+    i18n.loadAndActivate({ locale: "de", messages: de });
+    onTestFinished(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+    expect(shapeReadout(1.25, 0.25)).toBe("1,25 Elmos, 5 Rastereinheiten");
   });
 });

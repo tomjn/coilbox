@@ -14,6 +14,7 @@ import { usePreferredTarget } from "@/play/config";
 import type { mpCreateLobby } from "../bindings";
 import {
   ALLY_TEAM_RANGE,
+  clampCount,
   newLobbyProblem,
   PLAYERS_PER_TEAM_RANGE,
   shapeLabel,
@@ -193,7 +194,7 @@ export function CreateLobbyPopover({
                     max={ALLY_TEAM_RANGE.max}
                     value={allyTeams}
                     onChange={(e) =>
-                      setAllyTeams(clamp(e.target.value, ALLY_TEAM_RANGE))
+                      setAllyTeams(clampCount(e.target.value, ALLY_TEAM_RANGE))
                     }
                   />
                 </label>
@@ -209,7 +210,7 @@ export function CreateLobbyPopover({
                     value={playersPerTeam}
                     onChange={(e) =>
                       setPlayersPerTeam(
-                        clamp(e.target.value, PLAYERS_PER_TEAM_RANGE),
+                        clampCount(e.target.value, PLAYERS_PER_TEAM_RANGE),
                       )
                     }
                   />
@@ -254,9 +255,4 @@ export function CreateLobbyPopover({
       </PopoverContent>
     </Popover>
   );
-}
-
-/** A typed number held inside `range`, so the field cannot leave it. */
-function clamp(raw: string, range: { min: number; max: number }): number {
-  return Math.max(range.min, Math.min(range.max, Number(raw) || range.min));
 }

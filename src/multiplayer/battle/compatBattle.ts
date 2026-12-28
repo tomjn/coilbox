@@ -132,7 +132,7 @@ export function compatLaunchBlock(
     case "building": {
       const { baseName, version } = state;
       return {
-        short: t`Building`,
+        short: t({ message: "Building", context: "in progress" }),
         reason: t`Coilbox is building the compatibility mode copy of ${baseName} (compat ${version}) that this battle uses. It can start for you once that finishes.`,
       };
     }

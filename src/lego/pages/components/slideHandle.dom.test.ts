@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import { type LegoPiece, type LegoProject, newProject } from "../../model";
 import type { LegoPartInfo, LoadedPack } from "../../pack";
+import { attachGizmo } from "./gizmoCommit";
 import type { SceneState } from "./sceneState";
 import { attachPiece, draggedGroup } from "./slideHandle";
 
@@ -178,5 +179,57 @@ describe("attachPiece", () => {
     const turning = sceneFor(true, "rotate");
     attachPiece(turning.state, turnedHull(), "leg", turning.leg);
     expect(turning.state.gizmo.object).toBe(turning.leg);
+  });
+});
+
+describe("the handles of something else while a joined piece is selected", () => {
+  function shown(use: Partial<SceneState>) {
+    const project = turnedHull();
+    const { state } = sceneFor(true, "translate");
+    Object.assign(state, {
+      selectedIdsRef: { current: ["leg"] },
+      placingAnchorRef: { current: false },
+      projectRef: { current: project },
+      packHandles: new THREE.Group(),
+      packPreview: new THREE.Object3D(),
+      pieceCollisionBoxes: new Map(),
+    });
+    attachGizmo(state, project, ["leg"], false);
+    expect(state.gizmo.showZ).toBe(false);
+
+    Object.assign(state, use);
+    attachGizmo(state, project, ["leg"], false);
+    const { gizmo } = state;
+    return {
+      object: gizmo.object,
+      axes: [gizmo.showX, gizmo.showY, gizmo.showZ],
+      planes: [gizmo.showXY, gizmo.showYZ, gizmo.showXZ],
+    };
+  }
+  const mark = new THREE.Points();
+
+  it.each<[string, Partial<SceneState>]>([
+    ["turning point", { editPivotId: "leg", pivotMark: mark }],
+    [
+      "aim point",
+      {
+        editAim: true,
+        aimMark: mark,
+        onAimChangeRef: { current: () => {} },
+      },
+    ],
+    [
+      "collision volume",
+      {
+        editCollision: true,
+        collision: mark as unknown as SceneState["collision"],
+      },
+    ],
+  ])("gives the %s all three axes", (_, use) => {
+    expect(shown(use)).toEqual({
+      object: mark,
+      axes: [true, true, true],
+      planes: [true, true, true],
+    });
   });
 });

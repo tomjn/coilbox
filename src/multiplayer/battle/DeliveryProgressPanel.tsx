@@ -25,9 +25,10 @@ function SlotRow({ entry }: { entry: SlotProgress }) {
     confirmed: t`set`,
     failed: t`did not land`,
     skipped: t`not sent`,
+    replaced: t`replaced by a newer change`,
   };
   const bad = entry.state === "failed";
-  const grey = entry.state === "skipped" || entry.state === "waiting";
+  const grey = ["skipped", "waiting", "replaced"].includes(entry.state);
   return (
     <li className="flex items-baseline justify-between gap-3 text-xs">
       <code className="shrink-0">{entry.slot.name}</code>

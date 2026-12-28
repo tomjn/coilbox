@@ -116,10 +116,7 @@ fn mismatch(what: &str, room: &str, sent: Option<&str>) -> Option<String> {
 /// No password goes out. The server only reads one from somebody who is not in
 /// the room, and coilbox only asks from inside it.
 pub(crate) fn request(battle_id: i32) -> types::RequestConnectSpring {
-    types::RequestConnectSpring {
-        battle_id,
-        password: None,
-    }
+    types::RequestConnectSpring { battle_id }
 }
 
 #[cfg(test)]

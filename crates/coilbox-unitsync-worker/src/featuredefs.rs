@@ -141,14 +141,17 @@ pub(crate) fn resolve(
     };
 
     let checksum = crate::dataset::primary_mod_checksum(us, game_archive);
+    let content = checksum
+        .as_deref()
+        .map(|c| infocache::content_identity(us, game_archive, c));
     let map_identity = map.map(|name| infocache::map_key(us, name));
     // A named map with no identity has no cache entry, rather than one shared
     // with the read of the game alone.
-    let key = match (checksum.as_deref(), &map_identity) {
-        (Some(checksum), None) => Some(infocache::feature_defs_key(game_archive, checksum, None)),
-        (Some(checksum), Some(Some(identity))) => Some(infocache::feature_defs_key(
+    let key = match (content.as_deref(), &map_identity) {
+        (Some(content), None) => Some(infocache::feature_defs_key(game_archive, content, None)),
+        (Some(content), Some(Some(identity))) => Some(infocache::feature_defs_key(
             game_archive,
-            checksum,
+            content,
             Some(identity),
         )),
         _ => None,

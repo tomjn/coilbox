@@ -10,8 +10,7 @@
 //!
 //! Everything anybody says travels as `Say`, in both directions. `Place` is what
 //! decides whether it is a channel, a battle room, a direct message or a server
-//! notice, and it comes from upstream's own enum rather than being invented
-//! here.
+//! notice.
 //!
 //! The server relays our own `Say` back to us, private ones included, so nothing
 //! is recorded locally when it goes out. Doing that as well would double every
@@ -177,7 +176,7 @@ fn said(state: &mut LobbyState, say: &types::Say, now_ms: u64) -> Vec<Delta> {
         }
         // A private message is echoed to both parties, so the thread is named
         // after whichever end is not us.
-        SayPlace::User => {
+        SayPlace::Person => {
             let Some(peer) = peer_of(state, say) else {
                 return vec![];
             };
@@ -194,10 +193,10 @@ fn said(state: &mut LobbyState, say: &types::Say, now_ms: u64) -> Vec<Delta> {
                 },
             )
         }
-        // All three render as battle chat. `BattlePrivate` is the server talking
-        // to one person in the room and `Game` is a line relayed out of a
+        // All three render as battle chat. `BattleWhisper` is the server talking
+        // to one person in the room and `Match` is a line relayed out of a
         // running match, and both belong beside the room's own conversation.
-        SayPlace::Battle | SayPlace::BattlePrivate | SayPlace::Game => {
+        SayPlace::Battle | SayPlace::BattleWhisper | SayPlace::Match => {
             let Some(id) = state.current_battle else {
                 return vec![];
             };
@@ -217,9 +216,9 @@ fn said(state: &mut LobbyState, say: &types::Say, now_ms: u64) -> Vec<Delta> {
         }
         // Not chat. A mute, a ban or an announcement, which upstream's own
         // client shows in a box rather than scrolling past.
-        SayPlace::MessageBox => vec![Delta::ServerMessage { text, boxed: true }],
-        // A place added upstream since the pinned commit. The line is already in
-        // the protocol console, which is as much as can be done with it.
+        SayPlace::Notice => vec![Delta::ServerMessage { text, boxed: true }],
+        // A place coilbox does not know. The line is already in the protocol
+        // console, which is as much as can be done with it.
         SayPlace::Other(_) => vec![],
     }
 }
@@ -441,7 +440,7 @@ pub(crate) fn build(
         ChatAction::Say { place, emote, text } => {
             let (place, target) = match place {
                 Place::Channel(channel) => (SayPlace::Channel, Some(channel.clone())),
-                Place::Peer(peer) => (SayPlace::User, Some(peer.clone())),
+                Place::Peer(peer) => (SayPlace::Person, Some(peer.clone())),
                 Place::Battle if state.current_battle.is_some() => (SayPlace::Battle, None),
                 Place::Battle => return Ok(vec![]),
             };
@@ -470,9 +469,6 @@ pub(crate) fn build(
         ChatAction::Relation { username, relation } => vec![line(&types::SetAccountRelation {
             relation: *relation,
             target_name: Some(username.clone()),
-            // The Steam id is the other way to name an account, and coilbox
-            // knows people by name.
-            steam_id: None,
         })?],
     })
 }

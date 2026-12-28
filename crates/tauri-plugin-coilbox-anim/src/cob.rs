@@ -1,10 +1,7 @@
-//! COB container read side (`decode`) plus the compile-side writer (`encode`).
-//! The 11-field little-endian header and section layout mirror `cob_file.py`.
+//! Reads a `.cob` file. The compiler in `coilbox-bos2lua` writes them.
 
-use std::collections::HashMap;
-
-/// The 11 `u32` header fields, in `COB_HEADER_FIELDS` order.
-// `unknown2`/`off_names` are parsed for completeness; read by the writer/round-trip.
+/// The 11 `u32` header fields, in the order the file has them.
+// `unknown2` and `off_names` are here for completeness.
 #[allow(dead_code)]
 #[derive(Debug, Clone)]
 pub struct CobHeader {
@@ -63,9 +60,6 @@ impl CobHeader {
 
 /// A COB decoded into its scripts (name + code words) and piece names — enough
 /// for the disassembler.
-// `code`/`offsets` are read by the interpreter. The disassembly integration
-// test compiles this module on its own, without it, where they look dead.
-#[allow(dead_code)]
 pub struct DecodedCob {
     pub header: CobHeader,
     pub pieces: Vec<String>,
@@ -143,109 +137,59 @@ pub fn decode(buf: &[u8]) -> Result<DecodedCob, String> {
     })
 }
 
-/// Serialize a compiled program to COB bytes — a port of `cob_file.COB`
-/// (cob_file.py L23-97). Layout: `[header 44B][all fn code, in function_names
-/// order][code-offset array][script-name-offset array][piece-name-offset array]
-/// [fn name strings NUL-term][piece name strings NUL-term]`. All `<L` LE.
-pub fn encode(
-    function_names: &[String],
-    functions_code: &HashMap<String, Vec<u8>>,
-    piece_names: &[String],
-    static_vars: &[String],
-    cob_version: u32,
-) -> Vec<u8> {
-    let total_script_len: u32 = functions_code.values().map(|c| c.len() as u32 / 4).sum();
-
-    let mut content: Vec<u8> = Vec::new();
-    let mut offset: u32 = HEADER_WORDS as u32 * 4; // 44
-
-    let off_script_code = offset;
-
-    // Function code, concatenated in declared order, with per-script word offsets.
-    let mut code_offsets: Vec<u32> = Vec::new();
-    let mut code_offset: u32 = 0;
-    for name in function_names {
-        let code = &functions_code[name];
-        content.extend_from_slice(code);
-        code_offsets.push(code_offset);
-        code_offset += code.len() as u32 / 4;
-        offset += code.len() as u32;
+/// A `.cob` file holding `scripts`, each a name and its words, for tests.
+#[cfg(test)]
+pub(crate) fn file_of(scripts: &[(&str, Vec<u32>)], pieces: &[&str], statics: u32) -> Vec<u8> {
+    let code: Vec<u32> = scripts
+        .iter()
+        .flat_map(|(_, words)| words.clone())
+        .collect();
+    let mut starts = Vec::new();
+    let mut start = 0;
+    for (_, words) in scripts {
+        starts.push(start);
+        start += words.len() as u32;
     }
 
-    let off_script_code_index = offset;
-    for v in &code_offsets {
-        content.extend_from_slice(&v.to_le_bytes());
+    let code_at = HEADER_WORDS as u32 * 4;
+    let starts_at = code_at + code.len() as u32 * 4;
+    let script_names_at = starts_at + scripts.len() as u32 * 4;
+    let piece_names_at = script_names_at + scripts.len() as u32 * 4;
+    let names_at = piece_names_at + pieces.len() as u32 * 4;
+
+    let mut name_offsets = Vec::new();
+    let mut names = Vec::new();
+    for name in scripts.iter().map(|(name, _)| name).chain(pieces) {
+        name_offsets.push(names_at + names.len() as u32);
+        names.extend_from_slice(name.as_bytes());
+        names.push(0);
     }
-    offset += code_offsets.len() as u32 * 4;
-
-    // Reserve space for the two name-offset arrays (written below).
-    let off_script_name_offset = offset;
-    offset += function_names.len() as u32 * 4;
-    let off_piece_name_offset = offset;
-    offset += piece_names.len() as u32 * 4;
-
-    let off_names = offset;
-
-    // Name strings (NUL-terminated) and their absolute byte offsets.
-    let write_strings = |names: &[String], start: u32| -> (Vec<u32>, Vec<u8>) {
-        let mut offsets = Vec::new();
-        let mut bytes = Vec::new();
-        let mut o = start;
-        for s in names {
-            offsets.push(o);
-            bytes.extend_from_slice(s.as_bytes());
-            bytes.push(0);
-            o += s.len() as u32 + 1;
-        }
-        (offsets, bytes)
-    };
-    let (script_name_offsets, script_name_content) = write_strings(function_names, off_names);
-    let strings_after_scripts = off_names + script_name_content.len() as u32;
-    let (piece_name_offsets, piece_name_content) =
-        write_strings(piece_names, strings_after_scripts);
-
-    // Append the two name-offset arrays (right after the code-offset array).
-    for v in &script_name_offsets {
-        content.extend_from_slice(&v.to_le_bytes());
-    }
-    for v in &piece_name_offsets {
-        content.extend_from_slice(&v.to_le_bytes());
-    }
-
-    // Prepend the header, then append the name strings.
-    let header: [u32; HEADER_WORDS] = [
-        cob_version,
-        function_names.len() as u32,
-        piece_names.len() as u32,
-        total_script_len,
-        static_vars.len() as u32,
-        0, // Unknown_2
-        off_script_code_index,
-        off_script_name_offset,
-        off_piece_name_offset,
-        off_script_code,
-        off_names,
+    let header = [
+        4,
+        scripts.len() as u32,
+        pieces.len() as u32,
+        code.len() as u32,
+        statics,
+        0,
+        starts_at,
+        script_names_at,
+        piece_names_at,
+        code_at,
+        names_at,
     ];
-    let mut out: Vec<u8> = Vec::with_capacity(44 + content.len());
-    for v in header {
-        out.extend_from_slice(&v.to_le_bytes());
-    }
-    out.extend_from_slice(&content);
-    out.extend_from_slice(&script_name_content);
-    out.extend_from_slice(&piece_name_content);
-    out
+    let words = [&header[..], &code, &starts, &name_offsets].concat();
+    let mut file: Vec<u8> = words.into_iter().flat_map(u32::to_le_bytes).collect();
+    file.extend(names);
+    file
 }
 
 /// A TA:K file made out of a TA one, for tests.
 ///
-/// `encode` writes TA's eleven-word header with the code straight after it.
-/// TA:K's header is two words longer, so `bytes` must come from an `encode`
+/// `file_of` writes TA's eleven-word header with the code straight after it.
+/// TA:K's header is two words longer, so `bytes` must come from a `file_of`
 /// whose first script is two words of padding. Those two words become the
 /// sound table's offset and count, and the table goes on the end.
-// Unused where the disassembly integration test compiles this module on its
-// own, as `DecodedCob`'s fields are.
 #[cfg(test)]
-#[allow(dead_code)]
 pub(crate) fn ta_kingdoms(mut bytes: Vec<u8>, sounds: &[&str]) -> Vec<u8> {
     let table = bytes.len() as u32;
     let mut name_at = table + 4 * sounds.len() as u32;
@@ -269,44 +213,30 @@ pub(crate) fn ta_kingdoms(mut bytes: Vec<u8>, sounds: &[&str]) -> Vec<u8> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn encodes_like_reference_cob_file() {
-        let mut code = HashMap::new();
-        code.insert("Create".to_string(), (4u8..12).collect::<Vec<u8>>());
-        code.insert("Killed".to_string(), vec![0xAA, 0xBB, 0xCC, 0xDD]);
-        let out = encode(
-            &["Create".to_string(), "Killed".to_string()],
-            &code,
-            &["base".to_string(), "turret".to_string()],
-            &["foo".to_string()],
-            4,
-        );
-        let expected = "0400000002000000020000000300000001000000000000003800000040000000480000002c000000500000000405060708090a0baabbccdd000000000200000050000000570000005e00000063000000437265617465004b696c6c656400626173650074757272657400";
-        assert_eq!(hex::encode(&out), expected);
-    }
-
-    // Minimal local hex encoder to avoid a dependency in tests.
-    mod hex {
-        pub fn encode(bytes: &[u8]) -> String {
-            let mut s = String::with_capacity(bytes.len() * 2);
-            for b in bytes {
-                s.push_str(&format!("{b:02x}"));
-            }
-            s
-        }
-    }
-
     fn padded() -> Vec<u8> {
-        let mut code = HashMap::new();
-        code.insert("Pad".to_string(), vec![0u8; 8]);
-        code.insert("Create".to_string(), vec![0u8; 4]);
-        encode(
-            &["Pad".to_string(), "Create".to_string()],
-            &code,
-            &["base".to_string()],
-            &[],
-            4,
-        )
+        file_of(&[("Pad", vec![0, 0]), ("Create", vec![0])], &["base"], 0)
+    }
+
+    #[test]
+    fn reads_a_file_back() {
+        let file = file_of(
+            &[("Create", vec![1, 2]), ("Killed", vec![3])],
+            &["base", "turret"],
+            5,
+        );
+        let decoded = decode(&file).unwrap();
+        assert_eq!(decoded.pieces, ["base", "turret"]);
+        assert_eq!(
+            decoded.scripts,
+            [
+                ("Create".to_string(), vec![1, 2]),
+                ("Killed".to_string(), vec![3])
+            ]
+        );
+        assert_eq!(decoded.code, [1, 2, 3]);
+        assert_eq!(decoded.offsets, [0, 2]);
+        assert_eq!(decoded.header.version, 4);
+        assert_eq!(decoded.header.num_static_vars, 5);
     }
 
     /// `CobFile.cpp:174-190`: a TA:K script names its sounds in a table.

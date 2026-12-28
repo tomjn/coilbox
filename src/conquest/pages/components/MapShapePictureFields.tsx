@@ -13,9 +13,9 @@ import {
 
 /**
  * A generated map's style, planet, world, shape and size, or radius for real
- * stars, each chosen by picture (issue #6370). It offers what
- * {@link MapShapeFields} offers and passes back the same patches, so a choice
- * here makes the map the same choice from the list made. It holds no state.
+ * stars, each chosen by picture (issue #6370). It holds no state. `onChange` is
+ * given only the field that was changed, so a choice the style does not offer
+ * now is still there if the style goes back.
  */
 export function MapShapePictureFields({
   value,

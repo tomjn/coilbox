@@ -521,12 +521,33 @@ describe("where the panel says the viewport's handles are", () => {
   });
 
   /** The fields still open on a piece with nothing selected, the first in the
-   *  tree, so the way back onto a box is to select that one. */
+   *  tree. That is the root, which never takes the handles, so the panel names
+   *  a piece that does. */
   it("on the unit's volume while nothing is selected, and how to move them", () => {
     render(panel(unit({ pieceCollision: true }), null));
     expect(
-      screen.getByText(/Nothing is selected.*Select base to move them/),
+      screen.getByText(/Nothing is selected.*Select hull to move them/),
     ).toBeTruthy();
+  });
+
+  it("on the unit's volume while the root is selected (#6828)", () => {
+    render(panel(unit({ pieceCollision: true }), "base"));
+    expect(
+      screen.getByText(/base is the root piece.*on the unit's volume/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/handles are on its box/)).toBeNull();
+  });
+
+  it("on the unit's volume of a unit that is only a root (#6828)", () => {
+    const project = unit({ pieceCollision: true });
+    const alone = { ...project, pieces: project.pieces.slice(0, 1) };
+    for (const selected of ["base", null]) {
+      render(panel(alone, selected));
+      expect(
+        screen.getByText("The viewport's handles are on the unit's volume."),
+      ).toBeTruthy();
+      cleanup();
+    }
   });
 
   /** A piece nothing hits draws no box, so there is nothing for the handles to

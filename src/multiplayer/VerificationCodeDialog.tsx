@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -29,17 +29,8 @@ import { serverNameFor, useMultiplayer, useProtocolServers } from "./store";
  * prompt does not read as the same one still open.
  */
 export function VerificationCodeDialog() {
-  const {
-    pendingAgreement,
-    submitAgreementCode,
-    cancelAgreement,
-    connections,
-  } = useMultiplayer();
-  const { t } = useLingui();
+  const { pendingAgreement, connections } = useMultiplayer();
   const servers = useProtocolServers();
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const open = pendingAgreement != null;
   // The field stays either way, so a server whose agreement is worded
   // differently can still be given a code. It is only required when asked for.
@@ -48,35 +39,6 @@ export function VerificationCodeDialog() {
     pendingAgreement && Object.keys(connections).length > 1
       ? serverNameFor(pendingAgreement.serverKey, servers)
       : null;
-
-  // Fresh field/error each time a new prompt appears.
-  useEffect(() => {
-    if (open) {
-      setCode("");
-      setError(null);
-    }
-  }, [open]);
-
-  const submit = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      await submitAgreementCode(code.trim());
-    } catch (e) {
-      setError(describeError(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const disconnect = async () => {
-    setBusy(true);
-    try {
-      await cancelAgreement();
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Dialog open={open}>
@@ -118,44 +80,82 @@ export function VerificationCodeDialog() {
             </pre>
           </div>
         ) : null}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submit();
-          }}
-          className="flex flex-col gap-3"
-        >
-          <Input
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder={
-              wantsCode
-                ? t`Verification code`
-                : t`Verification code, if you were sent one`
-            }
-            autoFocus
-            disabled={busy}
-            {...identifierFieldProps}
-          />
-          {error && <p className="text-xs text-destructive">{error}</p>}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={disconnect}
-              disabled={busy}
-            >
-              <Trans>Disconnect</Trans>
-            </Button>
-            <Button
-              type="submit"
-              disabled={busy || (wantsCode && code.trim() === "")}
-            >
-              {wantsCode ? <Trans>Confirm</Trans> : <Trans>Accept</Trans>}
-            </Button>
-          </DialogFooter>
-        </form>
+        <AgreementForm
+          key={pendingAgreement?.serverKey}
+          wantsCode={wantsCode}
+        />
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The field and buttons. Keyed by server, so nothing typed or refused for one
+ * server is there when the prompt moves on to the next (issue #6831). */
+function AgreementForm({ wantsCode }: { wantsCode: boolean }) {
+  const { submitAgreementCode, cancelAgreement } = useMultiplayer();
+  const { t } = useLingui();
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await submitAgreementCode(code.trim());
+    } catch (e) {
+      setError(describeError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disconnect = async () => {
+    setBusy(true);
+    try {
+      await cancelAgreement();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+      className="flex flex-col gap-3"
+    >
+      <Input
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        placeholder={
+          wantsCode
+            ? t`Verification code`
+            : t`Verification code, if you were sent one`
+        }
+        autoFocus
+        disabled={busy}
+        {...identifierFieldProps}
+      />
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      <DialogFooter>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={disconnect}
+          disabled={busy}
+        >
+          <Trans>Disconnect</Trans>
+        </Button>
+        <Button
+          type="submit"
+          disabled={busy || (wantsCode && code.trim() === "")}
+        >
+          {wantsCode ? <Trans>Confirm</Trans> : <Trans>Accept</Trans>}
+        </Button>
+      </DialogFooter>
+    </form>
   );
 }

@@ -180,7 +180,7 @@ export default function ItemPage() {
         );
         const sent = containerKindPhrase(result.plan.phrase);
         notes.push(
-          t`The hub lists this as ${listed}, but what it sent is ${sent}.`,
+          t`The hub says this is ${listed}, but what it sent is ${sent}.`,
         );
       }
       const container = asContainer(decodeContainerText(result.text));

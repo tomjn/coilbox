@@ -267,8 +267,8 @@ export async function applyActiveSkin(
     storedShowAll === "true" && skinsOffered(active.problem !== null);
   const profile = combineProfile(distribution, active.picked, showAll);
   setCombinedProfile(profile);
-  if (active.id !== null && typeof active.picked === "object")
-    setPresentationFiles(skinFiles(active.id));
+  const skinId = activeSkinId();
+  if (skinId !== null) setPresentationFiles(skinFiles(skinId));
   return profile;
 }
 

@@ -8,6 +8,7 @@ import {
   type PlacedModel,
   parsePlacedModels,
 } from "../placedModels";
+import { isPlanetId, PLANETS, type PlanetId } from "../planets";
 import type { HandmadeMapError } from "./errors";
 
 /**
@@ -153,8 +154,8 @@ export interface MapManifest {
    * `land` or `space`. Leave it out for `land`. A starmap lists its stars in
    * `locations`, joins them with `lanes`, and has no `files` and no provinces.
    * It cannot use the keys that belong to land: `crossings`, `roads`,
-   * `blockedBorders`, `heightScale`, `towns`, `background` and `regions`.
-   * Every other key works as it does on a land map.
+   * `blockedBorders`, `heightScale`, `weather`, `towns`, `background` and
+   * `regions`. Every other key works as it does on a land map.
    */
   kind?: MapKind;
   title: string;
@@ -194,6 +195,12 @@ export interface MapManifest {
    * use a surround.
    */
   projection?: "flat" | "globe";
+  /**
+   * The planet whose weather to draw over the land. `moon` has none, and so
+   * does a map that leaves this out. This only changes how the map looks, and
+   * the picture, the sea and the towns stay as they are.
+   */
+  weather?: PlanetId;
   /**
    * `#rrggbb` of a colour that belongs to no province, for an image editor
    * that cannot save transparency. Transparent pixels never belong to one.
@@ -552,6 +559,7 @@ export function parseManifest(text: string): {
     "roads",
     "blockedBorders",
     "heightScale",
+    "weather",
     "towns",
     "background",
     "regions",
@@ -607,6 +615,17 @@ export function parseManifest(text: string): {
     field(
       "projection",
       (where) => t`${MANIFEST_FILE}: ${where} must be "flat" or "globe".`,
+    );
+  }
+
+  let weather: PlanetId | undefined;
+  if (isPlanetId(d.weather)) {
+    weather = d.weather;
+  } else if (!space && d.weather !== undefined) {
+    const allowed = PLANETS.join(", ");
+    field(
+      "weather",
+      (where) => t`${MANIFEST_FILE}: ${where} must be one of: ${allowed}.`,
     );
   }
 
@@ -1368,6 +1387,7 @@ export function parseManifest(text: string): {
       files,
       heightScale,
       projection,
+      weather,
       background,
       towns,
       regions,
@@ -1552,6 +1572,7 @@ export function manifestToJson(manifest: ResolvedManifest): string {
     files: Object.keys(m.files).length === 0 ? undefined : filesToJson(m.files),
     heightScale: m.heightScale,
     projection: m.projection,
+    weather: m.weather,
     background: m.background,
     towns: m.towns,
     regions: m.regions && inOrder(m.regions, ["mode", "reach"]),

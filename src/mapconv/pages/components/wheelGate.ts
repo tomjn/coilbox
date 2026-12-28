@@ -1,25 +1,7 @@
 /**
- * Whether a wheel event over a 3D map preview should reach the page underneath
- * rather than being taken for a zoom (issue #2317).
- *
- * `MapPreview3D` copies `ModelViewport`'s trick of releasing the wheel when a
- * raycast at the pointer hits nothing, so scrolling past open sky reaches the
- * page rather than zooming into it. On the unit page that is most of the
- * canvas, so it is most of the fix. On a scenario map it is not: measured on
- * "Silence the Jericho" in the running app (`window.devicePixelRatio`-scaled
- * canvas readback, classifying pixels against the flat sky colour sampled off
- * the map), the sky share was 76.9% at the scenario's opening framed shot, 38.2%
- * at a normal working zoom, and 0.0% zoomed in far enough to place a unit
- * precisely.
- *
- * The hit alone decides it (issue #2331): terrain under the cursor zooms, a
- * miss scrolls the page, with no click needed first. At the zoom someone
- * actually works at the map fills the view, so scrolling past it needs the
- * pointer off the map rather than a way to arm and disarm the wheel.
+ * The hit tests behind the wheel gates. Content under the pointer zooms and a
+ * miss scrolls the page, with no click needed first (issue #2331).
  */
-export function releaseWheel(hit: boolean): boolean {
-  return !hit;
-}
 
 /**
  * Approximate stand-in for "is the pointer over the map" (issue #2326).
@@ -36,16 +18,6 @@ export function releaseWheel(hit: boolean): boolean {
  * the ray with a single horizontal plane at the map's mid height and checks
  * the point lands inside the map's footprint. Constant time, no allocation,
  * no scene traversal.
- *
- * Two situations never divide against a near-zero denominator or trust a
- * negative distance:
- * - A ray parallel to the plane (looking dead level, `direction.y` ~ 0) never
- *   crosses it, so this reports a miss, same as sky.
- * - A crossing behind the camera (`t < 0`) is not what is on screen, so this
- *   also reports a miss.
- *
- * A shallow-angle ray that crosses the plane outside the map's bounds, sky
- * beyond the horizon, reports a miss the same way, by the bounds check below.
  */
 export function groundHit(
   origin: Vec3Like,

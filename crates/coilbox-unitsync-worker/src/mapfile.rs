@@ -30,6 +30,7 @@
 
 use crate::ffi::{MapinfoValues, Unitsync};
 use crate::smf::{self, SmfHeader};
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Seek};
 use std::path::Path;
 
@@ -131,22 +132,29 @@ fn members(mut source: impl Read + Seek, wanted: &[&str]) -> Result<Vec<Option<V
     let password = sevenz_rust2::Password::empty();
     let archive = sevenz_rust2::Archive::read(&mut source, &password).map_err(|e| e.to_string())?;
 
-    let mut blocks: Vec<usize> = archive
-        .files
-        .iter()
-        .enumerate()
-        .filter(|(_, file)| wanted.contains(&normalise(file.name())))
-        .filter_map(|(at, _)| archive.stream_map.file_block_index[at])
-        .collect();
-    blocks.sort_unstable();
-    blocks.dedup();
+    // Which of the wanted names each block holds a file of. A set, because an
+    // archive can hold one name twice and only the first is used.
+    let mut blocks: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
+    for (at, file) in archive.files.iter().enumerate() {
+        let name = normalise(file.name());
+        if let (Some(one), Some(block)) = (
+            wanted.iter().position(|one| *one == name),
+            archive.stream_map.file_block_index[at],
+        ) {
+            blocks.entry(block).or_default().insert(one);
+        }
+    }
 
-    for block in blocks {
+    for (block, mut left) in blocks {
+        left.retain(|&at| found[at].is_none());
+        if left.is_empty() {
+            continue;
+        }
         sevenz_rust2::BlockDecoder::new(1, block, &archive, &password, &mut source)
             .for_each_entries(&mut |entry, data| {
                 let name = normalise(entry.name());
                 match wanted.iter().position(|one| *one == name) {
-                    Some(at) if found[at].is_none() => {
+                    Some(at) if left.remove(&at) => {
                         let mut bytes = Vec::new();
                         data.read_to_end(&mut bytes)?;
                         found[at] = Some(bytes);
@@ -158,7 +166,7 @@ fn members(mut source: impl Read + Seek, wanted: &[&str]) -> Result<Vec<Option<V
                     }
                 }
                 // Stop once nothing this block holds is still wanted.
-                Ok(found.iter().any(Option::is_none))
+                Ok(!left.is_empty())
             })
             .map_err(|e| e.to_string())?;
     }
@@ -187,9 +195,14 @@ mod tests {
 
     /// A solid `.sd7` holding `entries` in order.
     fn sd7(entries: &[(&str, &[u8])]) -> Vec<u8> {
+        sd7_blocks(&[entries])
+    }
+
+    /// A `.sd7` with a block for each of `blocks`.
+    fn sd7_blocks(blocks: &[&[(&str, &[u8])]]) -> Vec<u8> {
         let mut out = Cursor::new(Vec::new());
-        {
-            let mut writer = sevenz_rust2::ArchiveWriter::new(&mut out).unwrap();
+        let mut writer = sevenz_rust2::ArchiveWriter::new(&mut out).unwrap();
+        for entries in blocks {
             let files: Vec<_> = entries
                 .iter()
                 .map(|(name, _)| sevenz_rust2::ArchiveEntry::new_file(name))
@@ -199,8 +212,8 @@ mod tests {
                 .map(|(_, body)| Cursor::new(body.to_vec()).into())
                 .collect();
             writer.push_archive_entries(files, readers).unwrap();
-            writer.finish().unwrap();
         }
+        writer.finish().unwrap();
         out.into_inner()
     }
 
@@ -222,6 +235,95 @@ mod tests {
         let found = members(Cursor::new(archive), &["maps/thing.smf", "mapinfo.lua"]).unwrap();
         assert_eq!(found[0].as_deref(), Some(&b"smf bytes"[..]));
         assert_eq!(found[1], None);
+    }
+
+    /// Counts the bytes read through it.
+    struct Counted<'a>(Cursor<Vec<u8>>, &'a std::cell::Cell<usize>);
+
+    impl Read for Counted<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            let n = self.0.read(buf)?;
+            self.1.set(self.1.get() + n);
+            Ok(n)
+        }
+    }
+
+    impl Seek for Counted<'_> {
+        fn seek(&mut self, to: std::io::SeekFrom) -> std::io::Result<u64> {
+            self.0.seek(to)
+        }
+    }
+
+    /// [`members`] with how many bytes of the archive it read.
+    fn counted(archive: Vec<u8>, wanted: &[&str]) -> (Vec<Option<Vec<u8>>>, usize) {
+        let read = std::cell::Cell::new(0);
+        let found = members(Counted(Cursor::new(archive), &read), wanted).unwrap();
+        (found, read.get())
+    }
+
+    /// Tiles that do not compress, so the archive is about as large as they are.
+    fn tiles() -> Vec<u8> {
+        let mut state = 1u32;
+        (0..1024 * 1024)
+            .map(|_| {
+                state ^= state << 13;
+                state ^= state >> 17;
+                state ^= state << 5;
+                state as u8
+            })
+            .collect()
+    }
+
+    /// An older map has a `.smd` and no `mapinfo.lua`, so the search for one must
+    /// not go on to the end of the tiles (issue #6838).
+    #[test]
+    fn a_missing_member_does_not_decode_the_rest_of_the_block() {
+        let archive = sd7(&[
+            ("maps/thing.smf", b"smf bytes"),
+            ("maps/thing.smd", b"[MAP]{}"),
+            ("maps/thing.smt", &tiles()),
+        ]);
+        let size = archive.len();
+        let (found, read) = counted(archive, &["maps/thing.smf", "mapinfo.lua"]);
+        assert_eq!(found, [Some(b"smf bytes".to_vec()), None]);
+        assert!(read < size / 2, "read {read} of {size} bytes");
+    }
+
+    /// Each block stops at the last wanted file it holds, not at the last one
+    /// that is still wanted somewhere.
+    #[test]
+    fn members_in_different_blocks_are_each_read_as_far_as_they_go() {
+        let tiles = tiles();
+        let archive = sd7_blocks(&[
+            &[("maps/thing.smf", b"smf bytes"), ("maps/thing.smt", &tiles)],
+            &[("mapinfo.lua", b"return {}"), ("maps/other.smt", &tiles)],
+        ]);
+        let size = archive.len();
+        let (found, read) = counted(archive, &["maps/thing.smf", "mapinfo.lua"]);
+        assert_eq!(
+            found,
+            [Some(b"smf bytes".to_vec()), Some(b"return {}".to_vec())]
+        );
+        assert!(read < size / 2, "read {read} of {size} bytes");
+    }
+
+    /// Only the first of two files with one name counts, so the second neither
+    /// keeps the block going nor ends it before the other wanted file.
+    #[test]
+    fn a_name_held_twice_is_one_member() {
+        let archive = sd7(&[
+            ("maps/thing.smf", b"first"),
+            ("maps/Thing.smf", b"second"),
+            ("mapinfo.lua", b"return {}"),
+            ("maps/thing.smt", &tiles()),
+        ]);
+        let size = archive.len();
+        let (found, read) = counted(archive, &["maps/thing.smf", "mapinfo.lua"]);
+        assert_eq!(
+            found,
+            [Some(b"first".to_vec()), Some(b"return {}".to_vec())]
+        );
+        assert!(read < size / 2, "read {read} of {size} bytes");
     }
 
     #[test]

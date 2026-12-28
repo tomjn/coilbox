@@ -1,0 +1,6 @@
+piece base, arm;
+static-var a;
+Create()
+{
+	var a;
+}

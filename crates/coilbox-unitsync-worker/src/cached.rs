@@ -18,10 +18,10 @@
 use crate::cachekey::{self, ArchiveStamp};
 use crate::matchsetup::{MatchFacts, MatchListEntry, MatchSetup};
 use crate::model::{
-    ArchiveFileEntry, ArchiveTreeOutput, FactionLogoEntry, FactionLogosOutput, GameHeaderItem,
-    GameHeadersOutput, HeightWindow, HeightmapOutput, MapAppearance, MapMeta, MapMetaOutput,
-    MapSkyboxOutput, MinimapOutput, StartPos, Thumbnail, ThumbnailsOutput, UnitBuildpicsOutput,
-    UnitDisplay, UnitIconsOutput, UnitModelFile, UnitModelsOutput,
+    ArchiveFileEntry, ArchiveTreeOutput, BuildpicSkip, FactionLogoEntry, FactionLogosOutput,
+    GameHeaderItem, GameHeadersOutput, HeightWindow, HeightmapOutput, MapAppearance, MapMeta,
+    MapMetaOutput, MapSkyboxOutput, MinimapOutput, StartPos, Thumbnail, ThumbnailsOutput,
+    UnitBuildpicsOutput, UnitDisplay, UnitIconsOutput, UnitModelFile, UnitModelsOutput,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -41,15 +41,16 @@ pub fn info_blob(dir: &Path, key: &str) -> Option<Value> {
 }
 
 /// A game's info (its sides, unit count and sync checksum). `archive` is the
-/// game's primary archive, as a path.
-pub fn game_info(dir: &Path, archive: &Path) -> Option<Value> {
-    let stamp = ArchiveStamp::of(archive)?;
+/// game's primary archive, as a path, and `folders` the loose folders it depends
+/// on, as the scan reported them.
+pub fn game_info(dir: &Path, archive: &Path, folders: &[String]) -> Option<Value> {
+    let stamp = ArchiveStamp::of(archive)?.with_folders(folders)?;
     info_blob(dir, &cachekey::game_key(&stamp))
 }
 
-/// A game's unit dataset.
-pub fn unit_dataset(dir: &Path, archive: &Path) -> Option<Value> {
-    let stamp = ArchiveStamp::of(archive)?;
+/// A game's unit dataset, for the same `archive` and `folders` as [`game_info`].
+pub fn unit_dataset(dir: &Path, archive: &Path, folders: &[String]) -> Option<Value> {
+    let stamp = ArchiveStamp::of(archive)?.with_folders(folders)?;
     info_blob(dir, &cachekey::dataset_key(&stamp))
 }
 
@@ -61,8 +62,17 @@ pub fn unit_dataset(dir: &Path, archive: &Path) -> Option<Value> {
 /// nothing: it is then the empty setup's list, which every such replay of the
 /// game shares, and which is the game's own unit dataset unless the engine
 /// refuses one of its definitions.
-pub fn match_unit_list(dir: &Path, archive: &Path, setup: &MatchSetup) -> Option<Value> {
-    match_unit_list_at(dir, &ArchiveStamp::of(archive)?, setup)
+pub fn match_unit_list(
+    dir: &Path,
+    archive: &Path,
+    folders: &[String],
+    setup: &MatchSetup,
+) -> Option<Value> {
+    match_unit_list_at(
+        dir,
+        &ArchiveStamp::of(archive)?.with_folders(folders)?,
+        setup,
+    )
 }
 
 /// [`match_unit_list`] for a stamp already in hand, which is how the worker
@@ -113,10 +123,15 @@ pub fn map_info(
 /// The skirmish AIs available against an engine and, when one is named, a game.
 /// `game` is that game's archive. The caller has no answer to look for when a
 /// game is named and its archive is not known.
-pub fn skirmish_ais(dir: &Path, engine_lib: &Path, game: Option<&Path>) -> Option<Value> {
+pub fn skirmish_ais(
+    dir: &Path,
+    engine_lib: &Path,
+    game: Option<&Path>,
+    folders: &[String],
+) -> Option<Value> {
     let engine = ArchiveStamp::of(engine_lib)?;
     let game = match game {
-        Some(path) => Some(ArchiveStamp::of(path)?),
+        Some(path) => Some(ArchiveStamp::of(path)?.with_folders(folders)?),
         None => None,
     };
     info_blob(dir, &cachekey::skirmish_key(&engine, game.as_ref()))
@@ -227,9 +242,10 @@ pub fn cache_file_name(base: &str, member: &str, source_ext: &str) -> String {
 pub fn unit_models(
     dir: &Path,
     game_archive: &Path,
+    folders: &[String],
     objects: &[String],
 ) -> Option<UnitModelsOutput> {
-    let base = cachekey::model_key(&ArchiveStamp::of(game_archive)?);
+    let base = cachekey::model_key(&ArchiveStamp::of(game_archive)?.with_folders(folders)?);
     let mut models = BTreeMap::new();
     for object in objects {
         let entry = read_model_entry(dir, &base, object)?;
@@ -259,13 +275,27 @@ pub fn unit_stem(base: &str, unit: &str) -> String {
     format!("{base}_{safe}")
 }
 
+/// A unit's build icon record as it is on disk.
+#[derive(Serialize, Deserialize)]
+pub struct BuildpicRecord<D> {
+    #[serde(flatten)]
+    pub display: D,
+    /// Whether the games this one depends on were looked in too. A record from
+    /// before they were has no such field, and its "no picture" is asked again
+    /// (issue #7224).
+    #[serde(default)]
+    pub looked_below: bool,
+}
+
 /// A unit's cached build icon record. `Some(display)` = resolved (the display may
 /// be empty, i.e. "resolved to nothing", still a hit that skips the mount). `None`
 /// = cache miss. Present but unparseable files are treated as misses.
 pub fn read_buildpic_record(dir: &Path, base: &str, unit: &str) -> Option<UnitDisplay> {
     let path = dir.join(format!("{}.json", unit_stem(base, unit)));
     let raw = std::fs::read_to_string(path).ok()?;
-    serde_json::from_str(&raw).ok()
+    let record: BuildpicRecord<UnitDisplay> = serde_json::from_str(&raw).ok()?;
+    let none_found = record.display.icon_skipped == Some(BuildpicSkip::NoSource);
+    (record.looked_below || !none_found).then_some(record.display)
 }
 
 /// Whether the icon file a cached record names is still on disk. A cache clean
@@ -286,9 +316,10 @@ pub fn icon_file_present(display: &UnitDisplay, dir: &Path) -> bool {
 pub fn unit_buildpics(
     dir: &Path,
     game_archive: &Path,
+    folders: &[String],
     units: &[String],
 ) -> Option<UnitBuildpicsOutput> {
-    let base = cachekey::buildpic_key(&ArchiveStamp::of(game_archive)?);
+    let base = cachekey::buildpic_key(&ArchiveStamp::of(game_archive)?.with_folders(folders)?);
     let mut resolved = BTreeMap::new();
     for unit in units {
         let display = read_buildpic_record(dir, &base, unit)?;
@@ -331,8 +362,8 @@ pub fn read_unit_icons(dir: &Path, base: &str) -> Option<UnitIconsOutput> {
 
 /// The icon types of `game_archive` when the worker has already resolved them,
 /// as it would answer them. `None` sends the caller to a worker.
-pub fn unit_icons(dir: &Path, game_archive: &Path) -> Option<UnitIconsOutput> {
-    let base = cachekey::unit_icons_key(&ArchiveStamp::of(game_archive)?);
+pub fn unit_icons(dir: &Path, game_archive: &Path, folders: &[String]) -> Option<UnitIconsOutput> {
+    let base = cachekey::unit_icons_key(&ArchiveStamp::of(game_archive)?.with_folders(folders)?);
     read_unit_icons(dir, &base)
 }
 
@@ -349,6 +380,10 @@ pub struct CachedLogo {
     #[serde(default)]
     pub data_uri: Option<String>,
     pub max_dim: u32,
+    /// Whether the games this one depends on were looked in too, as in
+    /// [`BuildpicRecord`].
+    #[serde(default)]
+    pub looked_below: bool,
 }
 
 /// Per-side cache file stem: `<gamekey>_<sanitized-side>`.
@@ -370,7 +405,9 @@ pub fn logo_file_name(base: &str, side: &str) -> String {
 pub fn read_logo_record(dir: &Path, base: &str, side: &str) -> Option<CachedLogo> {
     let path = dir.join(format!("{}.json", side_stem(base, side)));
     let raw = std::fs::read_to_string(path).ok()?;
-    serde_json::from_str(&raw).ok()
+    let cached: CachedLogo = serde_json::from_str(&raw).ok()?;
+    let found = cached.file.is_some() || cached.data_uri.is_some();
+    (cached.looked_below || found).then_some(cached)
 }
 
 /// Whether the PNG a cached record names is still on disk. A cache clean removes
@@ -403,9 +440,10 @@ pub fn push_logo(out: &mut Vec<FactionLogoEntry>, side: &str, cached: CachedLogo
 pub fn faction_logos(
     dir: &Path,
     game_archive: &Path,
+    folders: &[String],
     sides: &[String],
 ) -> Option<FactionLogosOutput> {
-    let base = cachekey::faction_logo_key(&ArchiveStamp::of(game_archive)?);
+    let base = cachekey::faction_logo_key(&ArchiveStamp::of(game_archive)?.with_folders(folders)?);
     let mut logos = Vec::new();
     for side in sides {
         let cached = read_logo_record(dir, &base, side)?;
@@ -872,7 +910,8 @@ pub const SKYBOX_VERSION: u32 = 1;
 /// bytes of every file in it, `entries` the number of files and folders, and
 /// `mtime` the latest modified time of any of them, folders included, so an
 /// edit, an addition, a removal and a rename each change one of the three. The
-/// walk does not follow links.
+/// walk does not follow links, and skips names that start with a dot, as the
+/// engine does.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Source {
     pub path: String,
@@ -896,6 +935,9 @@ fn seconds(md: &std::fs::Metadata) -> u64 {
 fn walk(dir: &Path, source: &mut Source) -> Option<()> {
     for entry in std::fs::read_dir(dir).ok()? {
         let entry = entry.ok()?;
+        if entry.file_name().as_encoded_bytes().starts_with(b".") {
+            continue;
+        }
         let md = entry.metadata().ok()?;
         source.entries += 1;
         source.mtime = source.mtime.max(seconds(&md));
@@ -1044,9 +1086,12 @@ mod tests {
             r#"{"sides":[],"checksum":"ab"}"#,
         );
 
-        let hit = game_info(&dir, &archive).expect("a hit");
+        let hit = game_info(&dir, &archive, &[]).expect("a hit");
         assert_eq!(hit["checksum"], "ab");
-        assert!(unit_dataset(&dir, &archive).is_none(), "another namespace");
+        assert!(
+            unit_dataset(&dir, &archive, &[]).is_none(),
+            "another namespace"
+        );
     }
 
     #[test]
@@ -1056,16 +1101,16 @@ mod tests {
         std::fs::write(&archive, b"a game").expect("archive");
         let stamp = ArchiveStamp::of(&archive).expect("stamp");
         write_blob(&dir, &cachekey::game_key(&stamp), r#"{"checksum":"old"}"#);
-        assert!(game_info(&dir, &archive).is_some());
+        assert!(game_info(&dir, &archive, &[]).is_some());
 
         std::fs::write(&archive, b"a longer game archive").expect("rewrite");
-        assert!(game_info(&dir, &archive).is_none());
+        assert!(game_info(&dir, &archive, &[]).is_none());
     }
 
     #[test]
     fn a_missing_archive_has_no_answer() {
         let dir = temp_dir("missing");
-        assert!(game_info(&dir, &dir.join("gone.sdz")).is_none());
+        assert!(game_info(&dir, &dir.join("gone.sdz"), &[]).is_none());
     }
 
     #[test]
@@ -1120,14 +1165,14 @@ mod tests {
         );
 
         assert_eq!(
-            skirmish_ais(&dir, &lib, None).unwrap()["ais"],
+            skirmish_ais(&dir, &lib, None, &[]).unwrap()["ais"],
             serde_json::json!([])
         );
         assert_eq!(
-            skirmish_ais(&dir, &lib, Some(&game)).unwrap()["ais"][0]["shortName"],
+            skirmish_ais(&dir, &lib, Some(&game), &[]).unwrap()["ais"][0]["shortName"],
             "x"
         );
-        assert!(skirmish_ais(&dir, &lib, Some(&dir.join("gone.sdz"))).is_none());
+        assert!(skirmish_ais(&dir, &lib, Some(&dir.join("gone.sdz")), &[]).is_none());
     }
 
     // ---- batch reads over a named list (issue #3736)

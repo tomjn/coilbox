@@ -19,14 +19,16 @@ interface Launched {
 }
 const launched: Launched[] = [];
 
-const { playCancel, playStatus, mpRelayTraffic } = vi.hoisted(() => ({
-  playCancel: vi.fn(async () => ({ cancelled: true })),
-  playStatus: vi.fn(async () => ({ runs: [] as string[] })),
-  mpRelayTraffic: vi.fn(async () => ({
-    relaying: false,
-    bytesPerSecond: null as number | null,
-  })),
-}));
+const { playCancel, playStatus, mpRelayTraffic, mpFollowHostedGame } =
+  vi.hoisted(() => ({
+    mpFollowHostedGame: vi.fn(async () => ({ following: true })),
+    playCancel: vi.fn(async () => ({ cancelled: true })),
+    playStatus: vi.fn(async () => ({ runs: [] as string[] })),
+    mpRelayTraffic: vi.fn(async () => ({
+      relaying: false,
+      bytesPerSecond: null as number | null,
+    })),
+  }));
 
 vi.mock("@/play/bindings", () => ({
   playCancel,
@@ -49,7 +51,10 @@ vi.mock("@/play/bindings", () => ({
       }),
   ),
 }));
-vi.mock("@/multiplayer/bindings", () => ({ mpRelayTraffic }));
+vi.mock("@/multiplayer/bindings", () => ({
+  mpFollowHostedGame,
+  mpRelayTraffic,
+}));
 vi.mock("@/content/contentState", () => ({
   refreshContentState: vi.fn(async () => {
     throw new Error("not read in these tests");
@@ -188,6 +193,25 @@ it("gets the run back after a reload", async () => {
   });
   expect(play.relayed).toBe(true);
   expect(mpRelayTraffic).not.toHaveBeenCalled();
+});
+
+it("follows a hosted battle's game again after a reload", async () => {
+  for (const hosted of [true, false]) {
+    const battle = { serverKey: "alice@bar:8200", id: 7, hosted };
+    const run = await reloadDuring({ about: { battle } });
+    playStatus.mockResolvedValue({ runs: [run.args.runId] });
+    expect(mpFollowHostedGame).not.toHaveBeenCalled();
+
+    await draw();
+
+    await waitFor(() => expect(play.running).toBe(true));
+    expect(mpFollowHostedGame.mock.calls).toEqual(
+      hosted ? [[{ serverKey: "alice@bar:8200", runId: run.args.runId }]] : [],
+    );
+    cleanup();
+    playStatus.mockResolvedValue({ runs: [] });
+    mpFollowHostedGame.mockClear();
+  }
 });
 
 it("takes nothing from another run's record, and asks the relay", async () => {

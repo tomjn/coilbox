@@ -233,6 +233,19 @@ header:has(> [data-slot="topbar-center"]) {
   min-width: 0;
 }
 
+/* The cards on a settings page that lists other pages stay inside the window,
+   and their text wraps (#7199). picoframe's grid has no column of its own, so
+   the column is as wide as the longest description on one line.
+   `src/general/settingsCards.test.ts` checks these selectors still match the
+   markup picoframe ships. */
+ul:has(> li > a.group[href^="#/settings/"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+li > a.group[href^="#/settings/"] .truncate {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 html,
 body,
 #root {

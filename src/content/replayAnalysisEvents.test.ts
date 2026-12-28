@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import type {
   DemoInfo,
   ReplayEventCounts,
@@ -304,5 +305,15 @@ describe("download", () => {
     expect(eventsFileName(named, "ABC123")).toBe(
       "green-haven-v2-2026-10-10-abc123-events.jsonl",
     );
+  });
+});
+
+describe("playerLabels in another language", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
+  it("joins the players of a shared team as that language does", () => {
+    expect(playerLabels(info).get(1)).toBe("Bob and Carol");
+    i18n.loadAndActivate({ locale: "de", messages: {} });
+    expect(playerLabels(info).get(1)).toBe("Bob und Carol");
   });
 });

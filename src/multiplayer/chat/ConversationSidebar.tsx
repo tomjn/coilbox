@@ -250,7 +250,7 @@ function ConnectionGroup({
       )}
 
       {currentBattle && battleChannel && (
-        <Section title={t`Battle`}>
+        <Section title={t({ message: "Battle", context: "lobby" })}>
           <ul className="flex flex-col gap-0.5 px-2">
             {(() => {
               const desc: ConversationDescriptor = {

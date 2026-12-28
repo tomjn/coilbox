@@ -113,6 +113,8 @@ export function UpdaterProvider({ children }: { children: ReactNode }) {
   const notifiedVersion = useRef<string | null>(null);
   const [progress, setProgress] = useState<DownloadPhase>({ status: "idle" });
   const [installed, setInstalled] = useState(false);
+  // A ref, since a second press can come before the first one has rendered.
+  const installRunning = useRef(false);
   const { report, reported } = useDownloadQueue();
   const download = reported.find((r) => r.id === APP_UPDATE_ID) ?? null;
 
@@ -141,31 +143,37 @@ export function UpdaterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const runInstall = useCallback(async () => {
-    if (!update) return;
+    if (!update || installRunning.current) return;
+    installRunning.current = true;
     setInstallError(null);
+    const onProgress = (phase: DownloadPhase) => {
+      setProgress(phase);
+      // The topbar download indicator is meant to be the one place on screen
+      // that says something is downloading, so the app's own update reports
+      // there too rather than growing a second widget. It is not enqueued:
+      // the queue is serial to stop two content downloads writing the same
+      // folder, and an app update waiting behind a map helps nobody.
+      report(
+        APP_UPDATE_ID,
+        phase.status === "downloading"
+          ? {
+              label: `Coilbox ${update.version}`,
+              progress: asDownloadProgress(phase),
+            }
+          : null,
+      );
+    };
     try {
-      await installUpdate(update, (phase) => {
-        setProgress(phase);
-        // The topbar download indicator is meant to be the one place on screen
-        // that says something is downloading, so the app's own update reports
-        // there too rather than growing a second widget. It is not enqueued:
-        // the queue is serial to stop two content downloads writing the same
-        // folder, and an app update waiting behind a map helps nobody.
-        report(
-          APP_UPDATE_ID,
-          phase.status === "downloading"
-            ? {
-                label: `Coilbox ${update.version}`,
-                progress: asDownloadProgress(phase),
-              }
-            : null,
-        );
-      });
+      // The first event comes only once the server answers, and the press
+      // should show before that.
+      onProgress({ status: "downloading", downloaded: 0 });
+      await installUpdate(update, onProgress);
       setInstalled(true);
     } catch (e) {
       setInstallError(describeError(e));
       setProgress({ status: "idle" });
     } finally {
+      installRunning.current = false;
       // However it ended, nothing is transferring now. A failed or abandoned
       // update must not leave a row in the indicator counting up forever.
       report(APP_UPDATE_ID, null);

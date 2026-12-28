@@ -30,7 +30,9 @@
 //! # Recovering
 //!
 //! - A request that never arrives or comes back with a 5xx is sent again, up to
-//!   [`UPLOAD_ATTEMPTS`] times in a row, with a growing wait.
+//!   [`UPLOAD_ATTEMPTS`] times in a row, with a growing wait. Before the first
+//!   chunk that leaves out a 5xx that names its reason, such as `no_mirror` or
+//!   `uploads_disabled`, which is an answer and ends the upload.
 //! - `bad_offset` is how a lost response is recovered. The mirror says how many
 //!   bytes it really holds and the next chunk starts there.
 //! - `expired` means the token's first-chunk window passed. The hub is asked for
@@ -486,6 +488,14 @@ struct Reservation {
 struct Raw {
     status: u16,
     body: Value,
+}
+
+impl Raw {
+    /// A 5xx with neither the hub's `reason` nor the `error` both sides send, so
+    /// it says nothing about the upload and the same request may well go through.
+    fn is_bare_server_error(&self) -> bool {
+        self.status >= 500 && self.body.get("reason").is_none() && self.body.get("error").is_none()
+    }
 }
 
 /// Send one archive and wait for the hub to list it.
@@ -1286,8 +1296,8 @@ async fn send_once(
     })
 }
 
-/// [`send_once`], tried again while the request never comes back, up to
-/// [`UPLOAD_ATTEMPTS`] times.
+/// [`send_once`], tried again while the request never comes back or comes back
+/// with a server error that names no reason, up to [`UPLOAD_ATTEMPTS`] times.
 async fn send_with_retries(
     env: &Env<'_>,
     source: Source,
@@ -1298,7 +1308,8 @@ async fn send_with_retries(
     let mut attempt = 1;
     loop {
         match send_once(url, &build).await {
-            Ok(raw) => return Ok(raw),
+            Ok(raw) if attempt >= UPLOAD_ATTEMPTS || !raw.is_bare_server_error() => return Ok(raw),
+            Ok(_) => {}
             Err(said) if attempt >= UPLOAD_ATTEMPTS => {
                 return Err(Stop::new(source, "unreachable", said))
             }

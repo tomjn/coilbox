@@ -91,6 +91,9 @@ pub struct Project {
     /// `UnitModelResult` in the frontend. A model that will not read is left
     /// out.
     pub models: BTreeMap<String, Model>,
+    /// The file in the thumbnail cache with the points and triangles of `models`, laid out
+    /// as [`Points`] has them. None without models.
+    pub points: Option<String>,
     pub errors: Vec<String>,
 }
 
@@ -122,10 +125,59 @@ struct Piece {
 struct Group {
     #[serde(skip_serializing_if = "Option::is_none")]
     texture: Option<String>,
-    positions: Vec<f32>,
-    normals: Vec<f32>,
-    uvs: Vec<f32>,
-    indices: Vec<u32>,
+    /// Where it starts in [`Points`], in bytes.
+    at: usize,
+    vertices: usize,
+    /// Three to a triangle.
+    indices: usize,
+}
+
+/// The points and triangles of every [`Group`], one after the other. As JSON they take many
+/// times their size in memory (#6709). A group is x, y and z of each vertex, then of each
+/// normal, then u and v of each vertex, then the indices. All are 4 bytes, low byte first.
+#[derive(Default)]
+struct Points(Vec<u8>);
+
+impl Points {
+    fn add(
+        &mut self,
+        texture: Option<String>,
+        vertices: usize,
+        numbers: impl Iterator<Item = f32>,
+        indices: &[u32],
+    ) -> Group {
+        let at = self.0.len();
+        for number in numbers {
+            // A stranger's model can have any bits here, and nothing can draw these.
+            let number = if number.is_finite() { number } else { 0.0 };
+            self.0.extend(number.to_le_bytes());
+        }
+        debug_assert_eq!(self.0.len() - at, vertices * 8 * 4);
+        self.0.extend(indices.iter().flat_map(|i| i.to_le_bytes()));
+        Group {
+            texture,
+            at,
+            vertices,
+            indices: indices.len(),
+        }
+    }
+
+    /// Puts them in the folder `cache`, and answers the name of the file. It is made from the
+    /// content, because the webview keeps what it has loaded by a name.
+    fn save(&self, cache: &Path) -> Result<String, String> {
+        let mut hash = DefaultHasher::new();
+        self.0.hash(&mut hash);
+        let name = format!("{:016x}-models.bin", hash.finish());
+        let file = cache.join(&name);
+        if coilbox_thumb_cache::holds_len(&file, self.0.len() as u64) {
+            coilbox_thumb_cache::touch(&file);
+        } else {
+            coilbox_thumb_cache::write_whole(&file, &self.0)
+                .map_err(|e| format!("could not write the models to the cache: {e}"))?;
+        }
+        crate::sweep_cache(cache, &[&name]);
+        Ok(name)
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -545,7 +597,13 @@ const TILE_FORMATS: [&str; 6] = ["dds", "tga", "png", "bmp", "jpg", "jpeg"];
 /// A `.3do` with the textures the map itself holds: tiles, `teamtex.txt` and
 /// `palette.pal` under `unittextures/tatex/`. The game's atlas is not read, so a
 /// tile the map lacks is drawn untextured.
-fn read_3do(root: &Path, cache: &Path, path: &Path, object: &str) -> Result<Model, String> {
+fn read_3do(
+    root: &Path,
+    cache: &Path,
+    path: &Path,
+    object: &str,
+    points: &mut Points,
+) -> Result<Model, String> {
     let could_not = |e: &dyn std::fmt::Display| format!("could not read {}: {e}", path.display());
     let bytes = std::fs::read(path).map_err(|e| could_not(&e))?;
     let model = coilbox_3do::read(&bytes).map_err(|e| could_not(&e))?;
@@ -602,25 +660,27 @@ fn read_3do(root: &Path, cache: &Path, path: &Path, object: &str) -> Result<Mode
         })
         .collect();
 
-    fn piece_of(from: coilbox_3do_convert::FlatPiece, named: &dyn Fn(String) -> String) -> Piece {
+    fn piece_of(
+        from: coilbox_3do_convert::FlatPiece,
+        named: &dyn Fn(String) -> String,
+        points: &mut Points,
+    ) -> Piece {
         Piece {
             name: from.name,
             offset: from.offset,
             groups: from
                 .batches
                 .into_iter()
-                .map(|b| Group {
-                    texture: b.texture.map(named),
-                    positions: b.positions,
-                    normals: b.normals,
-                    uvs: b.uvs,
-                    indices: b.indices,
+                .map(|b| {
+                    let vertices = b.positions.len() / 3;
+                    let numbers = b.positions.into_iter().chain(b.normals).chain(b.uvs);
+                    points.add(b.texture.map(named), vertices, numbers, &b.indices)
                 })
                 .collect(),
             children: from
                 .children
                 .into_iter()
-                .map(|c| piece_of(c, named))
+                .map(|c| piece_of(c, named, points))
                 .collect(),
         }
     }
@@ -631,7 +691,7 @@ fn read_3do(root: &Path, cache: &Path, path: &Path, object: &str) -> Result<Mode
         radius: model.radius,
         height: model.height,
         mid: model.mid,
-        root: piece_of(flat.root, &named),
+        root: piece_of(flat.root, &named, points),
         textures,
         texture2: None,
         palette_faces: flat.palette_faces,
@@ -639,23 +699,26 @@ fn read_3do(root: &Path, cache: &Path, path: &Path, object: &str) -> Result<Mode
     })
 }
 
-fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>) -> Piece {
+fn piece(from: &coilbox_s3o::Piece, texture: Option<&str>, points: &mut Points) -> Piece {
     let indices = from.triangles();
     let mut groups = Vec::new();
     if !indices.is_empty() {
-        groups.push(Group {
-            texture: texture.map(str::to_string),
-            positions: from.vertices.iter().flat_map(|v| v.pos).collect(),
-            normals: from.vertices.iter().flat_map(|v| v.normal).collect(),
-            uvs: from.vertices.iter().flat_map(|v| v.uv).collect(),
-            indices,
-        });
+        let vertices = &from.vertices;
+        let numbers = vertices.iter().flat_map(|v| v.pos);
+        let numbers = numbers.chain(vertices.iter().flat_map(|v| v.normal));
+        let numbers = numbers.chain(vertices.iter().flat_map(|v| v.uv));
+        let texture = texture.map(str::to_string);
+        groups.push(points.add(texture, vertices.len(), numbers, &indices));
     }
     Piece {
         name: from.name.clone(),
         offset: from.offset,
         groups,
-        children: from.children.iter().map(|c| piece(c, texture)).collect(),
+        children: from
+            .children
+            .iter()
+            .map(|c| piece(c, texture, points))
+            .collect(),
     }
 }
 
@@ -665,6 +728,7 @@ fn drawn(
     object: &str,
     model: &coilbox_s3o::Model,
     find: impl Fn(&str) -> Option<Texture>,
+    points: &mut Points,
 ) -> Model {
     let texture = (!model.texture1.is_empty()).then_some(model.texture1.as_str());
     Model {
@@ -673,7 +737,7 @@ fn drawn(
         radius: model.radius,
         height: model.height,
         mid: model.mid,
-        root: piece(&model.root, texture),
+        root: piece(&model.root, texture, points),
         textures: texture.and_then(&find).into_iter().collect(),
         texture2: find(&model.texture2),
         palette_faces: 0,
@@ -682,8 +746,9 @@ fn drawn(
 }
 
 /// The definitions under the root of the map in the folder `project`, those that came with
-/// its terrain tiles, and their models, with the textures copied into `cache`.
-pub fn read(project: &Path, cache: &Path) -> Project {
+/// its terrain tiles, and their models, with the textures copied into `cache` and the points
+/// into the thumbnail cache `thumbs`.
+pub fn read(project: &Path, cache: &Path, thumbs: &Path) -> Project {
     let root = archive_root(project);
     let (mut features, mut errors) = definitions(root);
     let own = features.len();
@@ -697,6 +762,7 @@ pub fn read(project: &Path, cache: &Path) -> Project {
     features.extend(theirs.filter(|f| !names.contains(&f.name)));
     let files = tiles.files;
     let mut models = BTreeMap::new();
+    let mut points = Points::default();
     for (at, feature) in features.iter().enumerate() {
         let Some(object) = &feature.object else {
             continue;
@@ -717,7 +783,7 @@ pub fn read(project: &Path, cache: &Path) -> Project {
             };
             match parse_model(bytes) {
                 Ok(model) => {
-                    models.insert(object.clone(), drawn(object, &model, find));
+                    models.insert(object.clone(), drawn(object, &model, find, &mut points));
                 }
                 Err(e) => errors.push(format!("could not read {object}: {e}")),
             }
@@ -727,7 +793,7 @@ pub fn read(project: &Path, cache: &Path) -> Project {
             continue;
         };
         if extension(&path.to_string_lossy()) == "3do" {
-            match read_3do(root, cache, &path, object) {
+            match read_3do(root, cache, &path, object, &mut points) {
                 Ok(model) => {
                     models.insert(object.clone(), model);
                 }
@@ -743,11 +809,18 @@ pub fn read(project: &Path, cache: &Path) -> Project {
             }
         };
         let find = |name: &str| cached_texture(root, cache, name);
-        models.insert(object.clone(), drawn(object, &model, find));
+        models.insert(object.clone(), drawn(object, &model, find, &mut points));
     }
+    let points = (!models.is_empty()).then(|| points.save(thumbs));
+    let points = points.transpose().unwrap_or_else(|e| {
+        errors.push(e);
+        models.clear();
+        None
+    });
     Project {
         features,
         models,
+        points,
         errors,
     }
 }
@@ -1017,13 +1090,38 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
     }
     let lua_name = format!("{name}.lua");
     let features = folder_in(root, "features");
-    let lua_target = find_in(&features, &lua_name);
-    if let Some(path) = &lua_target {
-        let ours = edited.is_some_and(|d| d.file.to_lowercase() == format!("features/{lua_name}"));
-        if !ours {
-            return Err(format!("{} already exists.", path.display()));
+    // `Definition::file` always spells the folder `features`, whatever is on disk.
+    let old_file =
+        edited.map(|d| features.join(d.file.strip_prefix("features/").unwrap_or(&d.file)));
+    if let Some(d) = edited {
+        // The whole file is written anew, so another feature in it would go.
+        if let Some(other) = others.iter().find(|o| o.file == d.file) {
+            return Err(format!(
+                "{} also defines {}, so {} is not edited. Move one of them to a file of its own.",
+                d.file, other.name, d.name
+            ));
         }
     }
+    let lua_target = match (&old_file, edited) {
+        (Some(old), Some(d)) if d.name == name => old.clone(),
+        _ => {
+            let taken = |path: &PathBuf| {
+                path.file_name()
+                    .is_some_and(|n| n.to_string_lossy().to_lowercase() == lua_name)
+            };
+            let there = std::fs::read_dir(&features).into_iter().flatten().flatten();
+            if let Some(path) = there
+                .map(|e| e.path())
+                .find(|path| taken(path) && Some(path) != old_file.as_ref())
+            {
+                return Err(format!("{} already exists.", path.display()));
+            }
+            old_file
+                .clone()
+                .filter(|old| old.parent() == Some(&features) && taken(old))
+                .unwrap_or_else(|| features.join(&lua_name))
+        }
+    };
 
     let used = used_by_others(root, &others);
     let replaceable = |file: &str| edited.is_some() && !used.contains(&file.to_lowercase());
@@ -1094,15 +1192,15 @@ pub fn save(root: &Path, r: &Request, game_names: &[String]) -> Result<String, S
         keys.custom.remove(BY_GAME);
     }
     writes.push(Write {
-        target: lua_target.unwrap_or_else(|| features.join(&lua_name)),
+        target: lua_target.clone(),
         bytes: lua_file(r, &object, &keys).into_bytes(),
     });
     for write in &writes {
         project_files::write(root, &write.target, &write.bytes)?;
     }
     // A rename leaves the old file behind, defining the old name.
-    if let Some(old) = edited.filter(|d| d.name != name) {
-        project_files::remove(root, &root.join(&old.file))?;
+    if let Some(old) = old_file.filter(|old| *old != lua_target) {
+        project_files::remove(root, &old)?;
     }
     Ok(name)
 }
@@ -1205,7 +1303,7 @@ mod tests {
         ] {
             assert!(map.join(file).is_file(), "{file}");
         }
-        let project = read(&map, &dir.join("cache"));
+        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"));
         assert!(project.errors.is_empty(), "{:?}", project.errors);
         assert_eq!(
             project.features,
@@ -1230,6 +1328,66 @@ mod tests {
         let file = &model.textures[0].file;
         assert!(dir.join("cache").join(file).is_file(), "{file}");
         assert!(model.texture2.is_some());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The page reads the file by these places, so they are spelled out here.
+    #[test]
+    fn the_points_of_the_models_are_in_one_file_of_the_cache() {
+        let dir = dir("points");
+        let (map, thumbs) = (dir.join("map"), dir.join("thumbs"));
+        let request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        let mut model = read_model(Path::new(&request.model)).unwrap();
+        let at = |n: f32| coilbox_s3o::Vertex {
+            pos: [n, n + 0.1, n + 0.2],
+            normal: [n + 0.3, n + 0.4, n + 0.5],
+            uv: [n + 0.5, f32::NAN],
+        };
+        model.root.vertices = (0..4u8).map(|n| at(n.into())).collect();
+        model.root.indices = vec![0, 1, 2, 2, 1, 3];
+        put(
+            map.join("objects3d/slab.s3o"),
+            &coilbox_s3o::write(&model).unwrap(),
+        );
+        put(
+            map.join("features/slab.tdf"),
+            b"[slab]\n{\n object=slab.s3o;\n}\n",
+        );
+
+        let project = read(&map, &dir.join("cache"), &thumbs);
+        assert!(project.errors.is_empty(), "{:?}", project.errors);
+        let name = project.points.unwrap();
+        let bytes = std::fs::read(thumbs.join(&name)).unwrap();
+        let group = &project.models["slab.s3o"].root.groups[0];
+        // After the rock, which has three vertices and one triangle.
+        assert_eq!((group.at, group.vertices, group.indices), (108, 4, 6));
+        assert_eq!(bytes.len(), 108 + 4 * 32 + 6 * 4);
+        let words = bytes[108..].as_chunks::<4>().0;
+        let numbers = words[..32].iter().map(|b| f32::from_le_bytes(*b));
+        let numbers: Vec<f32> = numbers.collect();
+        let vertices = &model.root.vertices;
+        let places: Vec<f32> = vertices.iter().flat_map(|v| v.pos).collect();
+        let normals: Vec<f32> = vertices.iter().flat_map(|v| v.normal).collect();
+        assert_eq!(numbers[..12], places);
+        assert_eq!(numbers[12..24], normals);
+        assert_eq!(numbers[24..], [0.5, 0.0, 1.5, 0.0, 2.5, 0.0, 3.5, 0.0]);
+        let indices = words[32..].iter().map(|b| u32::from_le_bytes(*b));
+        assert_eq!(indices.collect::<Vec<_>>(), model.root.indices);
+
+        // The same models are the same file, and one that was cut short is written again.
+        std::fs::write(thumbs.join(&name), &bytes[..50]).unwrap();
+        let again = read(&map, &dir.join("cache"), &thumbs);
+        assert_eq!(again.points.as_ref(), Some(&name));
+        assert_eq!(std::fs::read(thumbs.join(&name)).unwrap(), bytes);
+        assert_eq!(std::fs::read_dir(&thumbs).unwrap().count(), 1);
+
+        // Without a cache the features are still there.
+        let blocked = dir.join("file");
+        put(blocked.clone(), b"");
+        let bare = read(&map, &dir.join("cache"), &blocked);
+        assert_eq!((bare.features.len(), bare.models.len()), (2, 0));
+        assert_eq!((bare.points, bare.errors.len()), (None, 1));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1308,6 +1466,145 @@ mod tests {
     }
 
     #[test]
+    fn a_feature_is_renamed_in_a_folder_spelled_with_a_capital() {
+        let dir = dir("capital");
+        let map = dir.join("map");
+        std::fs::create_dir_all(map.join("Features")).unwrap();
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        // A file keeps its own spelling too.
+        std::fs::rename(
+            map.join("Features/my_rock.lua"),
+            map.join("Features/My_Rock.lua"),
+        )
+        .unwrap();
+        request.replaces = Some("my_rock".into());
+        request.name = "old_stone".into();
+        save(&map, &request, &[]).unwrap();
+        let files: Vec<_> = std::fs::read_dir(map.join("Features"))
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert_eq!(files, ["old_stone.lua"]);
+        let (all, errors) = definitions(&map);
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].name, "old_stone");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The names of the features in the map, and the files under `features/`.
+    fn held(map: &Path) -> (Vec<String>, Vec<String>) {
+        let (all, errors) = definitions(map);
+        assert!(errors.is_empty(), "{errors:?}");
+        let folder = map.join("features");
+        let files = files_under(&folder, "lua");
+        let files = files.iter().map(|p| p.strip_prefix(&folder).unwrap());
+        (
+            all.into_iter().map(|d| d.name).collect(),
+            files.map(|p| p.to_string_lossy().into_owned()).collect(),
+        )
+    }
+
+    #[test]
+    fn no_rename_loses_a_feature() {
+        // The file the feature is in, its new name, and the file it ends in.
+        for (tag, file, to, ends) in [
+            ("own-file", "stone.lua", "stone", "stone.lua"),
+            ("own-file-capitals", "Stone.lua", "STONE", "Stone.lua"),
+            ("capitals", "my_rock.lua", "MY_ROCK", "my_rock.lua"),
+            ("capitals-file", "My_Rock.lua", "my_rock", "My_Rock.lua"),
+            ("same-name", "other.lua", "my_rock", "other.lua"),
+            ("subfolder", "sub/stone.lua", "stone", "stone.lua"),
+        ] {
+            let dir = dir(&format!("rename-{tag}"));
+            let map = dir.join("map");
+            let mut request = source(&dir);
+            save(&map, &request, &[]).unwrap();
+            std::fs::create_dir_all(map.join("features/sub")).unwrap();
+            std::fs::rename(
+                map.join("features/my_rock.lua"),
+                map.join("features").join(file),
+            )
+            .unwrap();
+            request.replaces = Some("my_rock".into());
+            request.name = to.into();
+            request.metal = 25.0;
+            save(&map, &request, &[]).unwrap();
+            let wanted = (vec![to.to_lowercase()], vec![ends.to_string()]);
+            assert_eq!(held(&map), wanted, "{tag}");
+            assert_eq!(definitions(&map).0[0].metal, 25.0, "{tag}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    #[test]
+    fn a_rename_onto_another_features_file_is_refused() {
+        for taken in ["stone.lua", "Stone.lua"] {
+            let dir = dir(&format!("rename-taken-{taken}"));
+            let map = dir.join("map");
+            let mut request = source(&dir);
+            save(&map, &request, &[]).unwrap();
+            let theirs = "return { pebble = { object = 'x.s3o' } }";
+            std::fs::write(map.join("features").join(taken), theirs).unwrap();
+            let before = held(&map);
+            request.replaces = Some("my_rock".into());
+            request.name = "stone".into();
+            assert!(save(&map, &request, &[]).is_err(), "{taken}");
+            assert_eq!(held(&map), before, "{taken}");
+            request.name = "pebble".into();
+            assert!(save(&map, &request, &[]).is_err(), "{taken}");
+            assert_eq!(held(&map), before, "{taken}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    /// Only a disk that tells case apart can hold both files.
+    #[test]
+    fn a_rename_does_not_take_the_file_spelled_like_its_own() {
+        let dir = dir("rename-twins");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        let folder = map.join("features");
+        std::fs::rename(folder.join("my_rock.lua"), folder.join("Stone.lua")).unwrap();
+        if !folder.join("stone.lua").exists() {
+            std::fs::write(
+                folder.join("stone.lua"),
+                "return { pebble = { object = 'x.s3o' } }",
+            )
+            .unwrap();
+            let before = held(&map);
+            request.replaces = Some("my_rock".into());
+            request.name = "stone".into();
+            assert!(save(&map, &request, &[]).is_err());
+            assert_eq!(held(&map), before);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_file_with_a_second_feature_in_it_is_not_written_over() {
+        let dir = dir("rename-two");
+        let map = dir.join("map");
+        let mut request = source(&dir);
+        save(&map, &request, &[]).unwrap();
+        let file = map.join("features/my_rock.lua");
+        let two = format!(
+            "{MARKER}\nreturn {{ my_rock = {{ object = 'rock.s3o' }}, pebble = {{ object = 'rock.s3o' }} }}\n"
+        );
+        std::fs::write(&file, &two).unwrap();
+        request.replaces = Some("my_rock".into());
+        for name in ["stone", "my_rock"] {
+            request.name = name.into();
+            let error = save(&map, &request, &[]).unwrap_err();
+            assert!(error.contains("pebble"), "{error}");
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), two);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn a_definition_coilbox_did_not_write_is_listed_and_not_edited() {
         let dir = dir("theirs");
         let map = dir.join("map");
@@ -1345,7 +1642,7 @@ mod tests {
         )
         .unwrap();
 
-        let project = read(&map.join("maps"), &dir.join("cache"));
+        let project = read(&map.join("maps"), &dir.join("cache"), &dir.join("thumbs"));
 
         assert!(project.errors.is_empty(), "{:?}", project.errors);
         let [one, two] = &project.features[..] else {
@@ -1418,11 +1715,11 @@ mod tests {
             b"[stump]\n{\n object=stump.3do;\n}\n",
         );
 
-        let bare = read(&map, &dir.join("cache"));
+        let bare = read(&map, &dir.join("cache"), &dir.join("thumbs"));
         assert!(bare.errors.is_empty(), "{:?}", bare.errors);
         let model = &bare.models["stump.3do"];
         assert_eq!(model.format, "3do");
-        assert_eq!(model.root.groups[0].indices.len(), 3);
+        assert_eq!(model.root.groups[0].indices, 3);
         assert_eq!(model.textures[0].file, "", "drawn untextured");
 
         let tile = map.join("unittextures/tatex/bark00.png");
@@ -1430,7 +1727,7 @@ mod tests {
         image::RgbaImage::from_pixel(4, 4, image::Rgba([1, 2, 3, 0]))
             .save(tile)
             .unwrap();
-        let textured = read(&map, &dir.join("cache"));
+        let textured = read(&map, &dir.join("cache"), &dir.join("thumbs"));
         let file = &textured.models["stump.3do"].textures[0].file;
         assert!(dir.join("cache").join(file).is_file(), "{file}");
         let _ = std::fs::remove_dir_all(&dir);
@@ -1445,9 +1742,12 @@ mod tests {
             map.join("features/plain.tdf"),
             b"[plain]\n{\n object=rock;\n}\n",
         );
-        assert_eq!(read(&map, &dir.join("cache")).models["rock"].format, "s3o");
+        assert_eq!(
+            read(&map, &dir.join("cache"), &dir.join("thumbs")).models["rock"].format,
+            "s3o"
+        );
         put(map.join("objects3d/rock.3do"), &a_3do());
-        let project = read(&map, &dir.join("cache"));
+        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"));
         assert_eq!(project.models["rock"].format, "3do");
         assert_eq!(project.models["rock.s3o"].format, "s3o");
         let _ = std::fs::remove_dir_all(&dir);
@@ -1461,7 +1761,7 @@ mod tests {
             map.join("features/grass.tdf"),
             b"[grass]\n{\n seqname=grass1;\n}\n",
         );
-        let project = read(&map, &dir.join("cache"));
+        let project = read(&map, &dir.join("cache"), &dir.join("thumbs"));
         assert_eq!(project.features[0].object, None);
         assert!(project.models.is_empty());
         let _ = std::fs::remove_dir_all(&dir);

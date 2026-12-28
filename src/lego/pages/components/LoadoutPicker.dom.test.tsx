@@ -81,6 +81,26 @@ describe("LoadoutPicker", () => {
     );
   });
 
+  it("keeps a part's name as written when it locks a unit without loadouts (#6823)", () => {
+    const { loadouts: _loadouts, activeLoadout: _active, ...alone } = TWO;
+    render(
+      <LoadoutPicker
+        project={{
+          ...alone,
+          pieces: TWO.pieces.map((p) =>
+            p.id === "gun" ? { ...p, module: { id: "m1", instance: "i" } } : p,
+          ),
+          lockedModules: ["m1"],
+        }}
+        selectedId={null}
+        onEdit={vi.fn()}
+        moduleNames={new Map([["m1", "SAM Mk II"]])}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Loadouts" }));
+    expect(screen.getByText(/is locked by SAM Mk II$/)).toBeTruthy();
+  });
+
   it("says a loadout is locked, and by which module", () => {
     const held = {
       ...TWO,

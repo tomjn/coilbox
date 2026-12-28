@@ -238,7 +238,7 @@ These need the files edited by hand, as the [hand-made maps guide](hand-made-map
 - paint regions by hand
 - shape the terrain. The height image is made outside coilbox.
 - set a location's battle map or scenario
-- add a surround, or draw the map on a globe
+- add a surround, draw the map on a globe, or give it weather
 - edit a bundled map or a map a game carries
 
 ## When a map changes

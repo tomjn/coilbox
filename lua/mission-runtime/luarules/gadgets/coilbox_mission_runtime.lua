@@ -191,6 +191,12 @@ if not RESTRICTIONS then
 	return false
 end
 
+local ORDERS, ordersError = includeTable("luarules/mission_runtime/coilbox_orders.lua")
+if not ORDERS then
+	log("error", ordersError)
+	return false
+end
+
 local EXTENSIONS, extensionsError = includeTable("luarules/mission_runtime/coilbox_extensions.lua")
 if not EXTENSIONS then
 	log("error", extensionsError)
@@ -335,7 +341,7 @@ local TRIGGER_LATCHED_PREFIX = "coilbox_mission_trigger_latched_"
 -- or a clock the runtime holds in its own variables and the engine holds no copy
 -- of, so there is nothing to read it back from.
 local NOT_KEPT = "which units are in a group and what a group was ordered to do, "
-	.. "which reveals are lit, how long a zone has been held, how many units a team has "
+	.. "how long a zone has been held, how many units a team has "
 	.. "built or captured since the mission began, which units have been attacked, "
 	.. "what a player has selected or ordered, and which held lines of dialogue are on screen"
 
@@ -1021,6 +1027,9 @@ if gadgetHandler:IsSyncedCode() then
 				Spring.DestroyUnit(unitID, false, true)
 				placing = false
 			end,
+			keep = function(unitID)
+				invulnerable[unitID] = true
+			end,
 			def = GAMEOVER.inertDef,
 		})
 		published.reveal = reveal
@@ -1118,8 +1127,8 @@ if gadgetHandler:IsSyncedCode() then
 			log("warning", string.format(
 				"mission %s was reloaded into a running game at frame %d. Kept: actors, "
 					.. "invulnerable units, anchors, variables, objectives, which triggers have fired, "
-					.. "which latched conditions have held, what teams are paid and what has been "
-					.. "unlocked. Not kept: %s",
+					.. "which latched conditions have held, what teams are paid, what has been "
+					.. "unlocked, which build icons are greyed and which areas are revealed. Not kept: %s",
 				MISSION_ID, Spring.GetGameFrame(), NOT_KEPT))
 		end
 
@@ -1189,18 +1198,28 @@ if gadgetHandler:IsSyncedCode() then
 		end
 	end
 
-	if RESTRICTED.commands and #RESTRICTED.commands > 0 then
-		--- Withhold a command the mission took away.
+	local WITHHOLDS = RESTRICTED.commands and #RESTRICTED.commands > 0
+	local HEARS_ORDERS = PLAYER_ACTIONS.uses(MISSION, "command_given")
+	local orders = ORDERS.new(function(...)
+		triggers:report(...)
+	end)
+
+	if WITHHOLDS or HEARS_ORDERS then
+		--- Withhold a command the mission took away, and note who is ordering for
+		-- UnitCommand below.
 		--
 		-- A command synced Lua gave is let through. A restriction is what the
 		-- player may not do, and the runtime ordering its own groups about is the
 		-- mission itself: a mission that withheld `attack` and then could not order
 		-- its raiders to attack would be restricting its author.
-		function gadget:AllowCommand(_, _, unitTeam, cmdID, _, _, _, _, _, fromLua)
-			if fromLua then
+		function gadget:AllowCommand(unitID, _, unitTeam, cmdID, cmdParams, _, _, playerID, _, fromLua)
+			if HEARS_ORDERS then
+				orders.asked(unitID, cmdID, playerID)
+			end
+			if not WITHHOLDS or orders.fromLua(playerID, fromLua) then
 				return true
 			end
-			return restrictions.allowsCommand(cmdID, unitTeam)
+			return restrictions.allowsCommand(orders.means(unitID, cmdID, cmdParams), unitTeam)
 		end
 	end
 
@@ -1236,10 +1255,13 @@ if gadgetHandler:IsSyncedCode() then
 	-- above are: UnitCommand runs for every order every unit accepts, and
 	-- RecvLuaMsg for every message any gadget or widget in the game sends.
 
-	if PLAYER_ACTIONS.uses(MISSION, "command_given") then
+	if HEARS_ORDERS then
 		--- A unit accepted an order. The engine calls this in synced code on every
 		-- machine, after AllowCommand, with the player the order came from.
-		function gadget:UnitCommand(unitID, unitDefID, unitTeam, cmdID, _, _, _, playerID, _, fromLua)
+		function gadget:UnitCommand(unitID, unitDefID, unitTeam, cmdID, cmdParams, _, _, playerID, _, fromLua)
+			playerID = orders.giver(unitID, cmdID, playerID)
+			fromLua = orders.fromLua(playerID, fromLua)
+			cmdID = orders.means(unitID, cmdID, cmdParams)
 			if playerHooks.command(unitTeam, cmdID, playerID, fromLua) then
 				raise("command_given", {
 					unitID = unitID,

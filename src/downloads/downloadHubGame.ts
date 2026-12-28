@@ -3,6 +3,7 @@ import type { HubGameDownload } from "../hub/api";
 import { BAR_RAPID_MASTER } from "./barRapid";
 import { dlDownloadRaw } from "./bindings";
 import type { DownloadAttempt } from "./downloadHistory";
+import { downloadFromMirrors } from "./downloadMirrors";
 import { withDownloadNotify } from "./downloadNotify";
 import { fetchHubFile } from "./hubFileDownload";
 import { type ProgressSink, progressChannel } from "./progressChannel";
@@ -15,6 +16,13 @@ import {
 } from "./sourceWalk";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** One archive of the game that a mirror lists, and every address it has. */
+export interface MirroredArchive {
+  source: SourceStep["source"];
+  urls: string[];
+  filename: string;
+}
 
 /**
  * Fetch a hub game from its download sources in the order the hub gave them,
@@ -33,11 +41,15 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
  * its `sha256` when it has one. `github` has its release archives looked up
  * first: a repository with none, or with none matching `asset`, fails that
  * source rather than installing some other release (issue #2859).
+ *
+ * `mirrored` is tried last, once every source the hub gave has failed (issue
+ * #7023).
  */
 async function downloadHubGameImpl(opts: {
   label: string;
   downloads: readonly HubGameDownload[];
   destDir: string;
+  mirrored?: MirroredArchive;
   /** Pass a stable id to make the active download cancellable via dlCancel. */
   opId?: string;
   onProgress: ProgressSink;
@@ -45,7 +57,7 @@ async function downloadHubGameImpl(opts: {
   /** Told which source each attempt is on as it starts. */
   onSource?: (step: SourceStep) => void;
 }): Promise<void> {
-  const { label, downloads, destDir, opId, onProgress } = opts;
+  const { label, downloads, destDir, mirrored, opId, onProgress } = opts;
   const log = new AttemptLog(opts.onAttempt, opts.onSource);
 
   for (const dl of downloads) {
@@ -82,6 +94,21 @@ async function downloadHubGameImpl(opts: {
       if (isCancel(e)) throw new SourceWalkError(msg(e), null);
       log.fail(e);
     }
+  }
+
+  if (
+    mirrored &&
+    (await downloadFromMirrors({
+      ...mirrored,
+      destDir,
+      opId,
+      onProgress,
+      log,
+      afterSource: null,
+    }))
+  ) {
+    log.ok();
+    return;
   }
 
   const errors = log.errors.join("; ");

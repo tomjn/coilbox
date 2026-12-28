@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use coilbox_springlua::SpringLua;
+use coilbox_springlua::{resolve_case, SpringLua};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -65,7 +65,7 @@ fn spot(entry: &Value) -> Option<LayoutSpot> {
 /// not run is an error.
 pub fn read(folder: &Path) -> Result<Vec<LayoutSpot>, String> {
     let folder = archive_root(folder);
-    if !folder.join(LAYOUT_FILE).is_file() {
+    if !resolve_case(folder, Path::new(LAYOUT_FILE)).is_file() {
         return Ok(Vec::new());
     }
     let lua = SpringLua::new(folder).map_err(|e| format!("could not start the Lua VM: {e}"))?;
@@ -200,6 +200,20 @@ mod tests {
         let maps = dir.join("maps");
         std::fs::create_dir_all(&maps).unwrap();
         assert_eq!(read(&maps).unwrap(), vec![placed(1.0, 2.0, 3.0)]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_layout_spelled_with_capitals_is_read() {
+        let dir = project("capitals", None);
+        std::fs::remove_dir(dir.join("mapconfig")).unwrap();
+        std::fs::create_dir(dir.join("MapConfig")).unwrap();
+        std::fs::write(
+            dir.join("MapConfig/Map_Metal_Layout.lua"),
+            "return { spots = { { x = 1, z = 2, metal = 3 } } }",
+        )
+        .unwrap();
+        assert_eq!(read(&dir).unwrap(), [placed(1.0, 2.0, 3.0)]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

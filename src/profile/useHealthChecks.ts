@@ -1,4 +1,3 @@
-import { t } from "@lingui/core/macro";
 import { useEffect, useMemo, useState } from "react";
 import { plugins } from "../app.plugins";
 import { campaignList } from "../campaign/bindings";
@@ -27,6 +26,7 @@ import { parseStoredScenario } from "../scenario/storage";
 import { skinList } from "../skins/bindings";
 import { describeBundled } from "../skins/describe";
 import { installedGameNames } from "./authoring";
+import { describeCampaignFailure } from "./campaignFailure";
 import {
   type CampaignFailure,
   deriveHealthChecks,
@@ -36,7 +36,6 @@ import {
   type ScenarioFailure,
 } from "./health";
 import { HIDEABLE_NAV_IDS } from "./hidden";
-import { describeJsonError } from "./jsonError";
 import { linkIconNames } from "./links";
 import { resolveOnlyOwnMaps } from "./onlyOwnMaps";
 import {
@@ -54,27 +53,6 @@ import {
   type StartResolution,
   type StartScenario,
 } from "./start";
-
-/** The campaign's own `name`, or a placeholder when the JSON can't be read. */
-function campaignName(json: string): string {
-  try {
-    const o = JSON.parse(json) as { name?: unknown };
-    if (typeof o?.name === "string" && o.name.trim()) return o.name;
-  } catch {
-    // Unparseable — the syntax error (below) is the useful part.
-  }
-  return t`(unnamed)`;
-}
-
-/** Why a campaign was rejected: a located JSON syntax error, or a schema mismatch. */
-function campaignError(json: string): string {
-  try {
-    JSON.parse(json);
-  } catch (e) {
-    return describeJsonError(json, e).message;
-  }
-  return t`valid JSON but does not match the campaign schema`;
-}
 
 /**
  * What the profile's `home` key resolved to, or null when it has no `home` key.
@@ -188,8 +166,7 @@ export function useHealthChecks(): { checks: HealthCheck[]; loading: boolean } {
             }
             out.push({
               source: item.source,
-              name: campaignName(item.json),
-              error: campaignError(item.json),
+              ...describeCampaignFailure(item.json),
             });
           }
           return out;

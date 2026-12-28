@@ -332,7 +332,7 @@ describe("sending a replay's analysis and track from its page", () => {
     expect(trackStarted).toHaveBeenCalledWith(
       HUB,
       GAME_ID,
-      "the match on Tabula",
+      "Tabula",
       "grant-1",
     );
   });
@@ -377,7 +377,7 @@ describe("sending a replay's analysis and track from its page", () => {
             said: "said",
           },
         }),
-        { kind: "track", label: "the match on Tabula", gameId: GAME_ID },
+        { kind: "track", label: "Tabula", gameId: GAME_ID },
       ),
     );
     fireEvent.click(button(/Track not sent/));
@@ -393,7 +393,7 @@ describe("sending a replay's analysis and track from its page", () => {
     act(() =>
       rememberUpload(trackUpload({ phase: "waiting" }), {
         kind: "track",
-        label: "the match on Tabula",
+        label: "Tabula",
         gameId: GAME_ID,
       }),
     );
@@ -401,7 +401,7 @@ describe("sending a replay's analysis and track from its page", () => {
     act(() =>
       rememberUpload(
         trackUpload({ phase: "done", outcome: { kind: "listed" } }),
-        { kind: "track", label: "the match on Tabula", gameId: GAME_ID },
+        { kind: "track", label: "Tabula", gameId: GAME_ID },
       ),
     );
     await waitFor(() => expect(button(/Send match stats/)).toBeTruthy());
@@ -423,7 +423,7 @@ describe("sending a replay's analysis and track from its page", () => {
             said: "said",
           },
         }),
-        { kind: "track", label: "the match on Tabula", gameId: GAME_ID },
+        { kind: "track", label: "Tabula", gameId: GAME_ID },
       ),
     );
     fireEvent.click(button(/Track not sent/));

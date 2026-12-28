@@ -1,6 +1,6 @@
 # Translate coilbox
 
-Coilbox shows its text in English, French, German, Spanish, Polish, Ukrainian, Japanese and Simplified Chinese. Every string a player reads in the app lives in one catalog file per language, and you translate by editing that file and sending a pull request.
+Coilbox shows its text in 14 languages: English, French, German, Spanish, Polish, Ukrainian, Brazilian Portuguese, Norwegian Bokmål, Swedish, Greek, Dutch, Italian, Japanese and Simplified Chinese. Every string a player reads in the app lives in one catalog file per language, and you translate by editing that file and sending a pull request.
 
 This page is for translators and for anyone adding a language. It covers where the catalogs are, how to edit an entry without breaking it, how to refresh and check them, how to add a language, and which words stay in English.
 
@@ -9,7 +9,7 @@ This page is for translators and for anyone adding a language. It covers where t
 Each language has one file, `src/locales/<code>/messages.po`, in the [coilbox repository](https://github.com/tomjn/coilbox):
 
 - `src/locales/en/messages.po` is the English source. You never edit it by hand.
-- `src/locales/fr/messages.po`, `de`, `es`, `pl`, `uk`, `ja` and `zh-Hans` are the translations.
+- `src/locales/fr/messages.po`, `de`, `es`, `pl`, `uk`, `pt-BR`, `nb`, `sv`, `el`, `nl`, `it`, `ja` and `zh-Hans` are the translations.
 - `src/locales/en-XA/messages.po` is the [pseudo-locale](#find-untranslated-text-with-the-pseudo-locale). It is generated, so leave it alone.
 
 The files use the gettext `.po` format, and coilbox reads them through [Lingui](https://lingui.dev). Any `.po` editor opens them:

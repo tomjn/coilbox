@@ -1,5 +1,6 @@
 import { i18n, type MessageDescriptor } from "@lingui/core";
 import { msg, plural, t } from "@lingui/core/macro";
+import { lowerFirstMidSentence } from "@/i18n/midSentence";
 import { describeError } from "@/i18n/uiError";
 import { scenarioEvalMission, scenarioReadMission } from "./bindings";
 import { missionPath } from "./compile";
@@ -936,8 +937,6 @@ function pathParts(path: string): PathPart[] | null {
   return parts.length > 0 ? parts : null;
 }
 
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-
 /**
  * What the author calls each id, keyed by the compiled list that holds it.
  *
@@ -1048,7 +1047,7 @@ export function issueLocation(
   }
   const [first, ...rest] = said;
   if (!first) return null;
-  return [first, ...rest.map(lowerFirst)].join(", ");
+  return [first, ...rest.map(lowerFirstMidSentence)].join(", ");
 }
 
 /**
@@ -1103,6 +1102,7 @@ export async function validateCompiledMission(
   scenarioId: string,
   map?: MapExtent,
   units?: { name: string }[],
+  features?: { name: string }[],
 ): Promise<MissionIssue[]> {
   const path = missionPath(scenarioId);
   let mission: unknown;
@@ -1112,7 +1112,7 @@ export async function validateCompiledMission(
     const message = describeError(err);
     return [{ path, message }];
   }
-  return validateMission(mission, map, units);
+  return validateMission(mission, map, units, features);
 }
 
 /**
@@ -1128,6 +1128,7 @@ export async function validateCompiledMissionText(
   missionLua: string,
   map?: MapExtent,
   units?: { name: string }[],
+  features?: { name: string }[],
 ): Promise<MissionIssue[]> {
   let mission: unknown;
   try {
@@ -1136,5 +1137,5 @@ export async function validateCompiledMissionText(
     const message = describeError(err);
     return [{ path: "mission.lua", message }];
   }
-  return validateMission(mission, map, units);
+  return validateMission(mission, map, units, features);
 }

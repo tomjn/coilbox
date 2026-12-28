@@ -178,4 +178,23 @@ describe("the licence notice in the app bundle", () => {
       'Rename "$INSTDIR\\coilbox-licence" "$INSTDIR\\.coilbox\\resources\\coilbox-licence"',
     );
   });
+
+  it("has every Lua folder moved by the Windows installer", () => {
+    const hooks = readFileSync(
+      join(REPO, "src-tauri", "nsis-hooks.nsh"),
+      "utf8",
+    ).replaceAll("\r\n", "\n");
+    const folders = Object.entries(resources)
+      .filter(([source]) => /^\.\.\/lua\/[a-z-]+$/.test(source))
+      .map(([, folder]) => folder);
+    expect(folders).toContain("xray-widget");
+    // Cleared first, because Rename does nothing when the folder is there.
+    const forgotten = folders.filter(
+      (folder) =>
+        !hooks.includes(
+          `  RMDir /r "$INSTDIR\\.coilbox\\resources\\${folder}"\n  Rename "$INSTDIR\\${folder}" "$INSTDIR\\.coilbox\\resources\\${folder}"\n`,
+        ),
+    );
+    expect(forgotten).toEqual([]);
+  });
 });

@@ -37,7 +37,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { describeError } from "@/i18n/uiError";
 import { playableMediaUrl } from "@/lib/mediaStream";
@@ -49,6 +49,7 @@ import { dialogueClipUrl, readDialogueClip } from "../../scenarioMedia";
 import { deleteScenarioMedia, importScenarioMedia } from "../../storage";
 import type { MissionIssue } from "../../validate";
 import { notifyDeleted } from "./deleteNotice";
+import { editedScenario, type ScenarioEdit } from "./edits";
 import { EditorPanel, FieldProblem, TextField } from "./panels";
 import {
   addDialogue,
@@ -70,9 +71,18 @@ const FILTER_EXTENSIONS = {
   audio: ["ogg", "wav", "mp3"],
 };
 
+/** Whether any line of the document names this clip. A duplicated line names the
+ *  same files as the line it was copied from. */
+function clipIsNamed(scenario: Scenario, file: string): boolean {
+  return scenario.dialogue.some((line) => dialogueMedia(line).includes(file));
+}
+
 /**
- * Drop a clip the line no longer names, unless a campaign mission still names it
- * (issue #871).
+ * Drop a clip a line no longer names, unless another line (issue #6717) or a
+ * campaign mission (issue #871) still names it.
+ *
+ * The lines are read from `current` once the campaigns have loaded, because an
+ * undo in between can put the reference back.
  *
  * The editor owns the scenario document, but not the missions that snapshotted
  * it, and such a mission loads its portraits and voices by file name out of this
@@ -81,14 +91,16 @@ const FILTER_EXTENSIONS = {
  * campaign list is read at delete time rather than through `useCampaigns`,
  * because a cold cache would read as "no campaigns" and delete the file.
  */
-async function dropClip(scenarioId: string, file: string): Promise<void> {
+async function dropClip(current: () => Scenario, file: string): Promise<void> {
   const campaigns = await loadedCampaigns();
+  const scenario = current();
+  if (clipIsNamed(scenario, file)) return;
   const attached = clipIsAttached(
     campaigns.map((c) => c.campaign),
-    scenarioId,
+    scenario.id,
     file,
   );
-  if (!attached) await deleteScenarioMedia(scenarioId, file);
+  if (!attached) await deleteScenarioMedia(scenario.id, file);
 }
 
 export function DialoguePanel({
@@ -98,7 +110,8 @@ export function DialoguePanel({
   issues,
 }: {
   scenario: Scenario;
-  onChange: (next: Scenario) => void;
+  /** Applies an edit to the document as it stands, at once. */
+  onChange: (edit: ScenarioEdit) => void;
   /** The page's own step back, the same one Cmd+Z and the map toolbar call.
    *  Handed to a delete's undo notice so that button does exactly what the
    *  shortcut does rather than a second way of getting there (issue #2280,
@@ -112,6 +125,26 @@ export function DialoguePanel({
 }) {
   const { t } = useLingui();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The document as it stands, for work that finishes after an await.
+  const latest = useRef(scenario);
+  latest.current = scenario;
+  const current = useCallback(() => latest.current, []);
+  // An import can finish after the author has left the editor. It writes nothing
+  // then, because the document it would write is no longer the newest one.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const change = (edit: ScenarioEdit) => {
+    if (!mounted.current) return;
+    onChange((doc) => {
+      latest.current = editedScenario(doc, edit);
+      return latest.current;
+    });
+  };
   const selected =
     scenario.dialogue.find((d) => d.id === selectedId) ??
     scenario.dialogue[0] ??
@@ -120,7 +153,7 @@ export function DialoguePanel({
   const count = scenario.dialogue.length;
   const create = () => {
     const id = nextDialogueId(scenario);
-    onChange(addDialogue(scenario, id));
+    change(addDialogue(scenario, id));
     setSelectedId(id);
   };
 
@@ -173,7 +206,8 @@ export function DialoguePanel({
               key={selected.id}
               line={selected}
               scenario={scenario}
-              onChange={onChange}
+              current={current}
+              onChange={change}
               onSelect={setSelectedId}
               onUndo={onUndo}
               issues={issues}
@@ -239,6 +273,7 @@ function dialogueLabel(line: ScenarioDialogue): string {
 function DialogueForm({
   line,
   scenario,
+  current,
   onChange,
   onSelect,
   onUndo,
@@ -246,7 +281,9 @@ function DialogueForm({
 }: {
   line: ScenarioDialogue;
   scenario: Scenario;
-  onChange: (next: Scenario) => void;
+  /** The document as it stands, for reading after an await. */
+  current: () => Scenario;
+  onChange: (edit: ScenarioEdit) => void;
   onSelect: (id: string | null) => void;
   onUndo: () => void;
   issues: MissionIssue[];
@@ -276,9 +313,9 @@ function DialogueForm({
   };
 
   /** Copy a file the author picked into the scenario's media folder, and drop
-   *  whatever the line held before, so a replaced clip is not left on disk. A
-   *  clip a campaign mission still names is kept, because that mission plays it
-   *  by name out of this same store (issue #871). */
+   *  whatever the line held before, so a replaced clip is not left on disk. The
+   *  author can edit while the file dialog is open, so both what the line held
+   *  and what it is written into come from the document as it stands. */
   const importMedia = async (field: "portrait" | "audio") => {
     setError(null);
     try {
@@ -293,9 +330,11 @@ function DialogueForm({
       });
       if (typeof src !== "string") return;
       const file = await importScenarioMedia(scenario.id, src);
-      const previous = line[field];
-      edit({ [field]: file });
-      if (previous) await dropClip(scenario.id, previous);
+      const previous = current().dialogue.find((d) => d.id === line.id)?.[
+        field
+      ];
+      onChange((doc) => editDialogue(doc, line.id, { [field]: file }));
+      if (previous) await dropClip(current, previous);
     } catch (e) {
       setError(describeError(e));
     }
@@ -306,7 +345,7 @@ function DialogueForm({
     edit({ [field]: undefined });
     if (file) {
       try {
-        await dropClip(scenario.id, file);
+        await dropClip(current, file);
       } catch {
         // The reference is gone either way, so a clip left on disk is not worth
         // stopping the author over.
@@ -342,11 +381,14 @@ function DialogueForm({
           variant="ghost"
           className="h-7 gap-1.5 px-2 text-xs text-destructive hover:text-destructive"
           onClick={() => {
-            const clips = dialogueMedia(line);
-            onChange(removeDialogue(scenario, line.id));
+            const next = removeDialogue(scenario, line.id);
+            const clips = dialogueMedia(line).filter(
+              (file) => !clipIsNamed(next, file),
+            );
+            onChange(next);
             onSelect(null);
             for (const file of clips) {
-              void dropClip(scenario.id, file).catch(() => {});
+              void dropClip(current, file).catch(() => {});
             }
             // Undo puts the line straight back, id, words and clip
             // references included: it is one more step in the same history

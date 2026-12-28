@@ -3,13 +3,16 @@
  * rather than to fit, so it was wider than the unit under it by a long way and
  * covered the ground and the squares around it.
  *
- * The drawing is three.js and is not tested. The shape and the sizing are, and
- * they are the whole complaint.
+ * The shape and the sizing are the whole complaint. Of the drawing, only the
+ * border is tested: that it is there, and that it is thin.
  */
 
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import type { MapScene3D } from "@/lib/mapScene";
 
 import {
+  createSelectionPlate,
   hexagon,
   hexagonInset,
   MIN_PLATE_ELMOS,
@@ -99,5 +102,44 @@ describe("hexagonInset", () => {
    *  and a hole bigger than its shape is a hole three cannot triangulate. */
   it("says nothing when the border would take the whole plate", () => {
     expect(hexagonInset({ x: 4, z: 2 }, 2)).toBeNull();
+  });
+});
+
+describe("the plate drawn under a unit", () => {
+  /** A 4096 elmo map is 100 scene units across. */
+  const scale = 100 / 4096;
+
+  /** The plate's fill and border for a box this many elmos wide. */
+  function plateFor(elmos: number) {
+    const scene = new THREE.Scene();
+    const plate = createSelectionPlate({
+      scene,
+      scale,
+    } as unknown as MapScene3D);
+    const side = elmos * scale;
+    plate.show([new THREE.Mesh(new THREE.BoxGeometry(side, side, side))]);
+    const meshes: THREE.Mesh[] = [];
+    scene.traverse((one) => {
+      if (one instanceof THREE.Mesh) meshes.push(one);
+    });
+    return meshes;
+  }
+
+  it("has a border under a small unit", () => {
+    expect(plateFor(40)).toHaveLength(2);
+  });
+
+  it("has a thin border under a large one", () => {
+    const [, border] = plateFor(200);
+    // The two points at one end of the long axis are the border's width apart.
+    const at = border.geometry.getAttribute("position");
+    const tips = new Set<number>();
+    for (let i = 0; i < at.count; i++) {
+      if (Math.abs(at.getZ(i)) < 1e-6 && at.getX(i) > 0)
+        tips.add(at.getX(i) / scale);
+    }
+    const [outer, inner] = [...tips].sort((a, b) => b - a);
+    expect(outer - inner).toBeGreaterThan(0);
+    expect(outer - inner).toBeLessThan(10);
   });
 });

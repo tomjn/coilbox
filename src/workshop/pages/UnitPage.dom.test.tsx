@@ -298,7 +298,7 @@ const { PersistentStoreProvider } = await import("@picoframe/frame");
 const { installSettingsStorage, memorySettingsStorage } = await import(
   "@/lib/storedSetting"
 );
-const { PROJECTS_KEY } = await import("../project");
+const { EMPTY_EDITS, PROJECTS_KEY } = await import("../project");
 const { CHECKPOINTS_KEY, AUTOSAVE_INTERVAL_MS } = await import(
   "../checkpoints"
 );
@@ -1228,9 +1228,7 @@ describe("UnitPage", () => {
       const row = screen
         .getAllByRole("button")
         .find((b) => b.textContent?.includes("armaak"));
-      expect(
-        within(row as HTMLElement).getByTitle("1 field changed"),
-      ).toBeTruthy();
+      expect(within(row as HTMLElement).getByTitle("1 change")).toBeTruthy();
 
       fireEvent.click(screen.getByText(/Reset 1 change/));
       expect(nameBox().value).toBe("Archangel");
@@ -1332,9 +1330,7 @@ describe("UnitPage", () => {
     const row = screen
       .getAllByRole("button")
       .find((b) => b.textContent?.includes("armcom"));
-    expect(
-      within(row as HTMLElement).getByTitle("1 field changed"),
-    ).toBeTruthy();
+    expect(within(row as HTMLElement).getByTitle("1 change")).toBeTruthy();
   });
 
   /**
@@ -1693,6 +1689,122 @@ describe("UnitPage", () => {
       expect(screen.queryByText(/unit added/)).toBeNull();
       expect(screen.getByText("Pick a unit to see its fields.")).toBeTruthy();
     });
+
+    /** Press Delete in the header, then Delete in the confirmation. */
+    const deleteCopy = async () => {
+      fireEvent.click(screen.getByRole("button", { name: /^Delete$/ }));
+      const popover = await waitFor(() => {
+        const found = document.querySelector('[data-slot="popover-content"]');
+        if (!found) throw new Error("no delete confirmation");
+        return found as HTMLElement;
+      });
+      const words = popover.textContent;
+      fireEvent.click(within(popover).getByRole("button", { name: "Delete" }));
+      return words;
+    };
+
+    /** Issue #6852. */
+    it("says Undo brings a deleted copy back, and it does", async () => {
+      show();
+      await copy("armcom4", "Overlord");
+      expect(await deleteCopy()).toContain("Undo puts it back.");
+      await waitFor(() => expect(listRow("armcom4")).toBeUndefined());
+      fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+      await waitFor(() => expect(listRow("armcom4")).toBeTruthy());
+    });
+
+    /** Issue #6789. */
+    it.each([
+      ["a new name", "armlab2", false],
+      ["the name of the unit it replaces", "armlab", true],
+    ])(
+      "takes the build menu and armour class of a copy under %s with it",
+      async (_, key, replacesGameUnit) => {
+        const project = {
+          id: "2f0f5a2e-0000-4000-8000-000000006789",
+          name: "TEST deleted copy",
+          gameName: GAME.name,
+          authoredChecksum: "abc",
+          edits: {
+            ...EMPTY_EDITS,
+            clones: {
+              [key]: { key, source: "armlab", replacesGameUnit, def: ARMLAB },
+            },
+            menus: {
+              [key]: [{ op: "add", unit: "armcom" }],
+              armcom: [{ op: "add", unit: "armlab" }],
+            },
+            armorClasses: {
+              base: { walls: ["armwall"] },
+              moves: { [key]: "walls", armcom: "walls" },
+            },
+          },
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        };
+        storage.set(PROJECTS_KEY, JSON.stringify([project]));
+        show(
+          { armcom: ARMCOM, armlab: ARMLAB },
+          `/workshop/${project.id}?unit=${key}`,
+        );
+        const edits = () =>
+          readStoredSetting<ModProject[]>(PROJECTS_KEY, [])[0].edits;
+        const before = edits();
+
+        await deleteCopy();
+
+        await waitFor(() => expect(edits().clones).toEqual({}));
+        // Another unit's changes stay.
+        expect(edits().menus).toEqual({
+          armcom: [{ op: "add", unit: "armlab" }],
+        });
+        expect(edits().armorClasses?.moves).toEqual({ armcom: "walls" });
+        expect(
+          screen.getByText(
+            "1 build menu edit, 1 unit moved to a different armour class",
+          ),
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+        expect(edits()).toEqual(before);
+      },
+    );
+  });
+
+  /** Issue #6854. */
+  it.each([
+    [
+      "an armour class",
+      { armorClasses: { base: {}, moves: { armcom: "walls" } } },
+      "1 unit moved to a different armour class",
+    ],
+    [
+      "an explosion effect",
+      {
+        explosionGenerators: {
+          boom: { key: "boom", spawns: [], useDefaultExplosions: true },
+        },
+      },
+      "1 explosion effect",
+    ],
+    [
+      "a collection",
+      { collections: { c1: { id: "c1", name: "Bots", units: ["armcom"] } } },
+      "1 collection",
+    ],
+  ])("lists %s in the header when it is the only change", (_, only, words) => {
+    const project = {
+      id: "2f0f5a2e-0000-4000-8000-000000006854",
+      name: "TEST one change",
+      gameName: GAME.name,
+      authoredChecksum: "abc",
+      edits: { ...EMPTY_EDITS, ...only },
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    storage.set(PROJECTS_KEY, JSON.stringify([project]));
+    show(undefined, `/workshop/${project.id}?unit=armcom`);
+    expect(screen.getByText(words)).toBeTruthy();
   });
 
   /**
@@ -2787,6 +2899,136 @@ describe("UnitPage", () => {
       expect(
         document.getElementById("field-weapondefs.rocket.range"),
       ).not.toBeNull();
+    });
+
+    /** Issue #6794. The palette names the field by the unit's own weapon, and
+     *  the slot shows the library weapon in its place. */
+    it("puts the cursor in the library weapon's field for a link to the one it replaced", () => {
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+        () => {},
+      );
+      const saved: ModProject = {
+        id: "p1",
+        name: "Longer lasers",
+        gameName: GAME.name,
+        edits: {
+          ...EMPTY_EDITS,
+          weapons: {
+            heavy: {
+              key: "heavy",
+              source: "gunner_laser",
+              def: { Range: 700 },
+            },
+          },
+          equipped: { gunner: { "0": "heavy" } },
+        },
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      };
+      storage.set(PROJECTS_KEY, JSON.stringify([saved]));
+      show(
+        { gunner: GUNNER },
+        "/workshop/p1?unit=gunner&field=weapondefs.laser.range",
+        [{ name: "gunner", fullName: "Gunner" }],
+      );
+      expect(
+        document.getElementById("field-weapondefs.laser.range"),
+      ).toBeNull();
+      const range = screen.getByLabelText("Range") as HTMLInputElement;
+      expect(range.value).toBe("700");
+      expect(document.activeElement).toBe(range);
+
+      type(range, "800");
+      expect(
+        readStoredSetting<ModProject[]>(PROJECTS_KEY, [])[0]?.edits.weapons
+          ?.heavy.changes,
+      ).toEqual({ Range: 800 });
+    });
+
+    /** A saved project open on the gunner, which the palette needs. */
+    const openProject = () => {
+      const saved: ModProject = {
+        id: "p1",
+        name: "Gunners",
+        gameName: GAME.name,
+        edits: EMPTY_EDITS,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      };
+      storage.set(PROJECTS_KEY, JSON.stringify([saved]));
+      mockWeaponDefs = { sharedgun: { name: "Shared Gun", range: 450 } };
+      show(
+        { gunner: { ...GUNNER, health: 900, metalCost: 100 } },
+        "/workshop/p1?unit=gunner",
+        [{ name: "gunner", fullName: "Gunner" }],
+      );
+    };
+    /** Choose a field in the palette, by what is typed and the row it finds. */
+    const jumpTo = (query: string, row: RegExp) => {
+      fireEvent.keyDown(window, { key: "k", metaKey: true });
+      const dialog = screen.getByRole("dialog");
+      fireEvent.change(within(dialog).getByPlaceholderText(/Jump to a unit/), {
+        target: { value: query },
+      });
+      fireEvent.click(within(dialog).getAllByText(row)[0]);
+    };
+    const openTab = () =>
+      screen.getByRole("tab", { selected: true }).textContent;
+
+    /** Issue #7146. */
+    it("puts the cursor in a field the palette found on another tab", async () => {
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+        () => {},
+      );
+      openProject();
+      jumpTo("gunner weapondefs.rocket.range", /range/i);
+      expect(openTab()).toMatch(/^Weapons/);
+      const range = screen.getByLabelText("Range");
+      expect(range).toHaveProperty("value", "600");
+      expect(document.activeElement).toBe(range);
+      // The closing palette gives the focus back a moment later.
+      await new Promise((done) => setTimeout(done, 0));
+      expect(document.activeElement).toBe(range);
+
+      jumpTo("gunner health", /health/i);
+      expect(openTab()).toBe("Fields");
+      expect(document.activeElement).toBe(healthBox());
+
+      // An edit elsewhere on the page leaves the cursor where it is.
+      const cost = screen.getByLabelText("Metal cost") as HTMLInputElement;
+      cost.focus();
+      type(cost, "200");
+      expect(document.activeElement).toBe(cost);
+      jumpTo("gunner health", /health/i);
+      expect(document.activeElement).toBe(healthBox());
+    });
+
+    it("leaves the cursor alone when the tab is opened by hand after a link", () => {
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+        () => {},
+      );
+      openGunner("&field=weapondefs.rocket.range");
+      fireEvent.mouseDown(screen.getByRole("tab", { name: "Fields" }));
+      (document.activeElement as HTMLElement | null)?.blur();
+      openWeapons();
+      expect(document.activeElement).not.toBe(
+        document.querySelector("#field-weapondefs\\.rocket\\.range input"),
+      );
+    });
+
+    /** Issue #7145. */
+    it("opens the slot of a shared weapon the palette found", () => {
+      const scrolled: string[] = [];
+      vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+        function (this: Element) {
+          scrolled.push(this.id);
+        },
+      );
+      openProject();
+      jumpTo("gunner sharedgun.range", /range/i);
+      expect(openTab()).toMatch(/^Weapons/);
+      expect(screen.getByText("Weapon 3 mount")).toBeTruthy();
+      expect(scrolled).toContain("field-WeaponDefs.sharedgun.range");
     });
 
     /** The same link followed from the Checks section, which is a page of

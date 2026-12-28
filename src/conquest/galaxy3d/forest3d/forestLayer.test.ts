@@ -17,6 +17,7 @@ import {
   FOREST_NAME,
   type TreeLevel,
 } from "./forestLayer";
+import { plantForest } from "./placement";
 import { plantMapForest } from "./plant";
 
 const SIDE = 41;
@@ -288,5 +289,56 @@ describe("buildForestLayer", () => {
       false,
     );
     expect([...drawnFrom(layer, meshes, at * 1.5).levels]).toEqual(["distant"]);
+  });
+
+  // The low edge of a real map of 40 locations and of 24, with a seed that
+  // plants a tree which rounds to just outside it.
+  it.each([
+    [-113.91840120204407, 7279],
+    [-113.91840120204407, 1130],
+    [-96.37569072773988, 364],
+  ])("draws a tree that rounds to outside the low edge %d", (low, seed) => {
+    const bounds = { minX: low, maxX: low + 6, minZ: low, maxZ: low + 0.35 };
+    const forest = plantForest(
+      {
+        ...bounds,
+        height: () => 1,
+        seaLevel: 0.1,
+        maxHeight: 10,
+        cover: (_x, _z, out) => {
+          out.fill(0);
+          out[0] = 1;
+        },
+      },
+      seed,
+      [-0.5, 0.7, -0.5],
+    );
+    expect(forest.z.some((z) => z < low)).toBe(true);
+    const scene = new THREE.Scene();
+    buildForestLayer(
+      scene,
+      [],
+      createTerrainSurface(SPEC, EXTENT, flat(SIDE)),
+      {
+        image: {
+          data: new Uint8Array(WIDE * WIDE * 4),
+          width: WIDE,
+          height: WIDE,
+        },
+        heights: flat(WIDE),
+        margin: MARGIN,
+      },
+      "acid",
+      {
+        forest,
+        bounds,
+        haze: 0.1,
+        cover: { data: new Uint8Array(8), width: 2, height: 2 },
+      },
+    );
+    const drawn = scene.children
+      .filter((m) => m.name === FOREST_NAME && m.userData.level === "near")
+      .reduce((sum, m) => sum + m.userData.trees, 0);
+    expect(drawn).toBe(forest.count);
   });
 });

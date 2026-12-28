@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { describe, expect, it, vi } from "vitest";
 
 const readMissionMock = vi.fn();
@@ -1062,6 +1064,20 @@ describe("validateCompiledMissionText", () => {
 });
 
 describe("issueLocation", () => {
+  it("keeps the capital of a German noun", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [msg`Condition`.id]: "Bedingung" },
+    });
+    try {
+      expect(issueLocation('triggers["open"].conditions[2]')).toBe(
+        'Trigger "open", Bedingung 3',
+      );
+    } finally {
+      i18n.loadAndActivate({ locale: "en", messages: {} });
+    }
+  });
+
   it("names a registry entry by the id the author gave it", () => {
     expect(issueLocation('actors["boss"].team')).toBe('Actor "boss", team');
   });

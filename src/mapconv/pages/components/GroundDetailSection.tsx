@@ -42,7 +42,7 @@ export function GroundDetailSection({
 }) {
   const { t } = useLingui();
   const options: { value: LayerTexture; label: string }[] = [
-    { value: "rock", label: t`Rock` },
+    { value: "rock", label: t({ message: "Rock", context: "ground texture" }) },
     { value: "pebbles", label: t`Pebbles` },
     { value: "ground", label: t`Ground` },
     { value: "shore", label: t`Shore` },

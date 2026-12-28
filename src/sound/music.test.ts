@@ -23,7 +23,9 @@ vi.mock("@/lib/assetUrl", () => ({
 /** Stands in for the one `HTMLAudioElement` the module builds. */
 class FakeAudio {
   static last: FakeAudio | null = null;
-  src = "";
+  /** Every address the element was given. Each one loads the media afresh. */
+  loads: string[] = [];
+  currentTime = 0;
   volume = 1;
   preload = "";
   paused = true;
@@ -31,6 +33,13 @@ class FakeAudio {
   listeners = new Map<string, () => void>();
   constructor() {
     FakeAudio.last = this;
+  }
+  get src() {
+    return this.loads.at(-1) ?? "";
+  }
+  set src(url: string) {
+    this.loads.push(url);
+    this.currentTime = 0;
   }
   addEventListener(name: string, fn: () => void) {
     this.listeners.set(name, fn);
@@ -264,6 +273,81 @@ describe("background music", () => {
     el?.listeners.get("error")?.();
     await flush();
     expect(el?.src).toBe("coilbox://localhost/portable/sounds/b.ogg");
+  });
+
+  describe("coming back to a paused track", () => {
+    /** Music that has been playing for a minute. */
+    async function aMinuteIn() {
+      const music = await load();
+      music.setMusicWanted(true);
+      await flush();
+      const el = FakeAudio.last;
+      if (!el) throw new Error("no audio element");
+      el.currentTime = 60;
+      return { music, el };
+    }
+
+    it.each([
+      [
+        "leaving the window",
+        (music: typeof import("./music"), away: boolean) =>
+          music.setMusicSuspended("unfocused", away),
+      ],
+      [
+        "playing a game",
+        (music: typeof import("./music"), away: boolean) =>
+          music.setMusicSuspended("game", away),
+      ],
+      [
+        "pressing pause",
+        (music: typeof import("./music"), away: boolean) =>
+          music.setMusicWanted(!away),
+      ],
+      [
+        "muting",
+        (music: typeof import("./music"), away: boolean) =>
+          music.setMusicLevel(1, away),
+      ],
+    ])("carries on from where it stopped after %s", async (_what, set) => {
+      const { music, el } = await aMinuteIn();
+
+      set(music, true);
+      await flush();
+      expect(el.paused).toBe(true);
+      set(music, false);
+      await flush();
+
+      expect(el.paused).toBe(false);
+      expect(el.volume).toBe(1);
+      expect(el.currentTime).toBe(60);
+      expect(el.loads).toHaveLength(1);
+    });
+
+    it("starts the new list's track when the list changed while it was paused", async () => {
+      const { music, el } = await aMinuteIn();
+
+      music.setMusicSuspended("unfocused", true);
+      music.setTracks([{ kind: "portable", path: "sounds/c.ogg" }]);
+      music.setMusicSuspended("unfocused", false);
+      await flush();
+
+      expect(el.src).toBe("coilbox://localhost/portable/sounds/c.ogg");
+      expect(el.currentTime).toBe(0);
+    });
+
+    it("loads a track again after it failed", async () => {
+      // An element that has failed never plays again without a new load.
+      profileSound.mockReturnValue({ tracks: ["sounds/a.ogg"] });
+      const { music, el } = await aMinuteIn();
+      el.paused = true;
+      el.listeners.get("error")?.();
+
+      music.setMusicSuspended("unfocused", true);
+      music.setMusicSuspended("unfocused", false);
+      await flush();
+
+      expect(el.loads).toHaveLength(2);
+    });
   });
 
   describe("attempt marker", () => {

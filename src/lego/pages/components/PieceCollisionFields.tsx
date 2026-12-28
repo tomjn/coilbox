@@ -158,7 +158,21 @@ export function PieceCollisionFields({
   const measuredSize = t`${sizeX} by ${sizeY} by ${sizeZ}`;
   const includeLine = pieceCollisionInclude(project.unitName);
   const scriptPath = `scripts/${pieceCollisionScriptPath(project.unitName)}`;
+  const handlesOnPiece = collisionHandlePieceId(project, selectedId) !== null;
+  /** A piece the handles would move to if it were selected, never the root. */
+  const candidate = pieces.find(
+    (piece) => piece.id !== project.rootPieceId && byId.get(piece.id)?.hit,
+  );
   const changedNames = overridden.map((piece) => piece.name).join(", ");
+
+  /** Where the handles are while no piece has them. `rootName` is the root's
+   *  name when it is what is selected. */
+  function handlesOnUnit(rootName: string | null, pieceName?: string): string {
+    if (!pieceName) return t`The viewport's handles are on the unit's volume.`;
+    return rootName
+      ? t`${rootName} is the root piece, so the viewport's handles are on the unit's volume. Select another piece to move them onto its box.`
+      : t`Nothing is selected, so the viewport's handles are on the unit's volume. Select ${pieceName} to move them onto its box.`;
+  }
 
   /** Write a volume onto the piece, keeping whether it is hit. */
   function setVolume(next: {
@@ -228,8 +242,8 @@ export function PieceCollisionFields({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        {!selectedId
-          ? t`Nothing is selected, so the viewport's handles are on the unit's volume. Select ${pieceName} to move them onto its box.`
+        {!handlesOnPiece
+          ? handlesOnUnit(selectedId ? pieceName : null, candidate?.name)
           : hit
             ? t`${pieceName} is selected, so the viewport's handles are on its box and it is drawn wide to stand out from the rest. Size needs the scale tool: those handles are plates on the box's six faces. Deselect to put them back on the unit's volume.`
             : t`Nothing hits ${pieceName}, so it has no box on screen and the viewport's handles stay on the unit's volume.`}

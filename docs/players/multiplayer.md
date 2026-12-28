@@ -142,7 +142,7 @@ Select Leave at the top of the room. You go back to the Battles page.
 
 Some servers ask for less. A server that runs the game itself only needs a title, a mode, a map, a player limit and an optional password. On a server with matchmaking, the button is Create a lobby instead.
 
-While the form is open, coilbox asks your router to open the game's port so players can reach you. A line at the bottom says whether that worked. If it did not, players outside your network may not be able to join.
+While the form is open, coilbox asks your router to open the game's port so players can reach you. A line at the bottom says whether that worked. If it did not, players outside your network may not be able to join. The port closes again when you close the form without hosting, or when the battle and its game are over.
 
 When the battle is up, you are in its room as the host.
 
@@ -153,7 +153,7 @@ As the host, you can change things nobody else can:
 - Change map, under the minimap.
 - Start positions: Fixed (map), Choose in-game (start boxes) or Random. With start boxes, draw a box for each ally on the minimap, the same way as in a [singleplayer battle](singleplayer.md#choose-start-positions).
 - Every option under Battle options, including Unit restrictions. Reset puts a tab back to the game's defaults.
-- Locked, at the top of the room, which stops anybody else joining.
+- Locked, at the top of the room, which stops anybody else joining. In a direct room, a player whose connection dropped can still come back.
 - The menu at the end of a player's row, with Force spectate, Ring and Kick.
 
 To end the battle, select Close, then Close battle. Everybody is removed and the battle leaves the list.

@@ -1,6 +1,7 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { lowerMidSentence } from "@/i18n/midSentence";
 import type { ActivitySeries } from "../../replayTimeWindow";
 
 /** What the window is about. Orders have a time they were given, and events
@@ -26,7 +27,7 @@ export function TimeWindowHelp({
   subject: WindowSubject;
 }) {
   const { i18n } = useLingui();
-  const activityLabel = activity?.label.toLowerCase();
+  const activityLabel = activity && lowerMidSentence(activity.label);
   return (
     <p>
       {i18n._(SUBJECT_NOTE[subject])}{" "}

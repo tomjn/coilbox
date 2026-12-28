@@ -302,7 +302,7 @@ export function BattleLaunchGate({
           </Trans>
         </p>
       ) : scanFailure ? (
-        <ScanFailed noun={t`games or maps`} reason={scanFailure} />
+        <ScanFailed what="both" reason={scanFailure} />
       ) : missing ? (
         <MissingContentGate
           missing={missing}

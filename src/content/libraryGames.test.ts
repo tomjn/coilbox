@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SpringFile } from "../downloads/bindings";
+import type { HubGameDownload } from "../hub/api";
 import { LIBRARY_GAMES_INPUT } from "./fixtures/libraryGames";
 import { buildLibrary, type LibraryGame } from "./library";
 import {
@@ -137,6 +138,7 @@ describe("a hub game with no hub download (issue #7017)", () => {
     title: string,
     archives: SpringFile[],
     installed?: string,
+    downloads: HubGameDownload[] = [],
   ): LibraryGame => {
     const { games } = buildLibrary({
       ...LIBRARY_GAMES_INPUT,
@@ -158,7 +160,7 @@ describe("a hub game with no hub download (issue #7017)", () => {
           ...LIBRARY_GAMES_INPUT.hubGames?.[0],
           shortname,
           title,
-          downloads: [],
+          downloads,
         } as NonNullable<typeof LIBRARY_GAMES_INPUT.hubGames>[number],
       ],
       catalogues: [{ source: "springfiles", kind: "game", entries: archives }],
@@ -295,6 +297,66 @@ describe("a hub game with no hub download (issue #7017)", () => {
     });
   });
 
+  describe("after the hub's own downloads (issue #7023)", () => {
+    const tag: HubGameDownload = { kind: "rapid", value: "ca:stable" };
+    const ca = (installed?: string) =>
+      listed(
+        "CA",
+        "Complete Annihilation",
+        [
+          archive("Complete Annihilation test-3987", 41000000),
+          archive("Complete Annihilation test-3990 - Fun Mod", 1000000),
+        ],
+        installed,
+        [tag],
+      );
+    const pinned = (
+      g: LibraryGame,
+      source: "rapid" | "springfiles",
+    ): Parameters<typeof installRequest>[2] => ({
+      [gamePrefKey(g)]: { pin: { source, mirror: null } },
+    });
+
+    it("has the best mirror release to try last", async () => {
+      expect(await installRequest(ca(), "/data", {})).toEqual({
+        kind: "hubGame",
+        label: "Complete Annihilation",
+        args: {
+          downloads: [tag],
+          destDir: "/data/games",
+          shortname: "CA",
+          mirrored: {
+            source: "springfiles",
+            urls: ["https://files.example/41000000.sdz"],
+            filename: "complete_annihilation_test-3987.sdz",
+          },
+        },
+      });
+    });
+
+    it("keeps to the source the player pinned", async () => {
+      const g = ca();
+      const hub = await installRequest(g, "/data", pinned(g, "rapid"));
+      expect(hub).toMatchObject({ args: { downloads: [tag] } });
+      expect(hub).not.toHaveProperty("args.mirrored.urls");
+      expect(
+        await installRequest(g, "/data", pinned(g, "springfiles")),
+      ).toMatchObject({
+        kind: "game",
+        args: {
+          gameName: "Complete Annihilation test-3987",
+          writePath: "/data",
+        },
+      });
+    });
+
+    it("has none for a game on disk, which may be newer than the mirror's", async () => {
+      expect(
+        await installRequest(ca("test-9999"), "/data", {}),
+      ).not.toHaveProperty("args.mirrored.urls");
+    });
+  });
+
   it("does not offer a patch as an update", () => {
     expect(listed("ZK", "Zero-K", zeroK, "v1.2.10.0").update).toBeUndefined();
     expect(
@@ -314,6 +376,7 @@ describe("download requests", () => {
         downloads: mf.hub?.downloads,
         destDir: "/data/games",
         shortname: "MF",
+        mirrored: expect.objectContaining({ source: "springfiles" }),
       },
     });
   });

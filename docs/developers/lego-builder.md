@@ -27,6 +27,7 @@ Go to **Units** and press **New unit**. **Blank** gives you an empty unit with o
 - A joined part slides along the face it is joined to and stays joined. It moves in steps of the part unit, counted from where it rests.
 - A free part moves in steps of the part unit, measured on its parent's axes, so the Position fields read round numbers. It snaps to the corners, face centres and middles of nearby pieces. Snap one of its faces onto a face that points back at it and the two are joined, and the part now hangs off the piece it joined.
 - Hold `Alt` while you drag to place a part freely, with no step and no snap. A joined part dragged with `Alt` is detached and stays where you drop it.
+- Hold `V` while you drag to snap vertex to vertex instead. The nearest pair wins, one vertex of the piece you drag and one of any other, and the view names that piece. With no vertex in reach the piece moves freely. A piece with no part offers its origin. A vertex has no direction, so nothing is joined, and a joined part goes on sliding on its face. `Alt` and switching snapping off win over `V`.
 
 The part unit is set by the pack, and is 0.25 for the bundled one. See [part unit](../reference/lego-parts-pack.md#part-unit). Turning steps by 15 degrees, and `Alt` turns that off too. A part from an imported model has no move step. The view names what a drag has snapped to, or the step it is moving in, while you do it.
 
@@ -38,8 +39,26 @@ The opposite face stays where it is, unless the part is joined, in which case it
 
 - **Name.** Lower case and unique, because a unit script addresses pieces by name.
 - **Hangs off.** Which piece carries it. Dragging a row onto another in the tree does the same thing. Changing it detaches a joined part, which stays where it is.
-- **Turns about.** Where the piece's origin sits inside its part: middle, top, bottom, left, right, front or back. This is the point the piece turns about and the point its children hang from. A leg wants its top, not its middle.
+- **Turns about.** Where the piece's origin sits inside its part: middle, top, bottom, left, right, front or back. A piece of an imported model can also go back to the point it was imported with, under **As imported**, when that is none of the seven. The menu says **Custom** when the point is none of these. This is the point the piece turns about and the point its children hang from. A leg wants its top, not its middle. The button beside the menu puts the move handles on the point. Drag it, or click the piece to put it on the nearest vertex. The piece and everything hanging off it stay still. The three fields under the menu are the same point in the piece's own space, where 0, 0, 0 is the middle of a part or the point an imported piece came with. With symmetry on, a twin or a ring gets the same point. Saved poses and actions turn the piece about the new point.
 - **Role.** What the piece is, so the animation presets know what to move.
+
+**Split an imported piece.** A model made elsewhere often arrives as one piece, so its turret cannot turn. Select the piece and press **Split piece**. The view gives each group of triangles that is not joined to the rest a colour of its own, and a list beside it has them with the largest first. Pick groups by clicking them in the view or in the list, and click again to let one go. Point at a row in the list to see a box round its group. **Make a new piece** turns the picked groups into one new piece, as one undo step. At least one group has to stay behind.
+
+The new piece hangs off the one it came from and nothing moves. It turns about its own middle, so put its [turning point](#build-a-unit) on the real joint next. The old piece keeps its name, its role and its children. Both keep their texture fixes, and a piece from a game can still only be used in that game. Something joined to a face of the old piece is detached where it stands if that face has moved. A duplicate of the piece does not change.
+
+Triangles that share a corner position count as joined. A piece that is all one group says so, and has to be cut in a modelling program such as Blender.
+
+**Merge imported pieces.** A hull that came in as thirty panels can be one piece. Select the pieces and press **Merge pieces**, which says how many it will take. Nothing moves, and it is one undo step. The piece in the **Merge into** menu keeps its name, its parent and its turning point. That is the piece you selected last until you choose another, or the root when it is one of them, because a unit cannot lose its root. Parts, generated shapes and empty pieces in the selection stay as they are.
+
+Whatever hung off a merged piece hangs off the one that is left, in every loadout. Something joined to a face is detached where it stands if that face has moved. The other pieces go, so the panel lists the ones in use by the script, a pose, an action or a role, and those with settings of their own such as a weapon. It finds a script's pieces by their name here and by their name in the model file, but only where the script writes the name in a `piece(...)` call. It also lists the pieces that will now move with the merged one, because a script, a pose or an action moves the piece they hang from. If the pieces came from different compound parts, those compound parts can no longer be updated in this unit.
+
+The panel says why when pieces cannot be merged:
+
+- They draw with different textures. A model has one pair of textures.
+- They come from different games. A merged piece can still only be used in the game its pieces came from.
+- One is hidden, or one is only in this loadout and another is in all of them.
+
+A merge also stops when a piece hanging off one of them would change shape. That happens when it is turned and would go under a piece scaled by different amounts on each axis. Merge into another piece instead.
 
 **Add empty pieces** with the `+` above the piece tree. An empty piece has no geometry. It carries other pieces, and it is how flares, aim points and emit points are made. Empty pieces are real pieces in the exported model, not an editor convenience.
 
@@ -60,6 +79,19 @@ The ones worth learning first are `G`, `R` and `S` for the three gizmo modes, `F
 The buttons down the left of the 3D view act on the selected piece: duplicate, paste, [save as a compound part](#save-a-compound-part), delete. They are in the view rather than the sidebar because that is where the piece is.
 
 Copy and paste go through the system clipboard, so they cross windows. Copy a leg in one unit, paste it into another. Anything on the clipboard that is not a piece is rejected with a reason. A pasted piece whose part is not in any installed pack still pastes: the names, the hierarchy and the transforms are real work, so they are kept and the missing geometry is reported rather than dropped.
+
+### Look at the texture
+
+For a unit opened from a model, **Show the texture** at the top of the Texture tab puts the texture, flat, where the 3D view was, with the model's triangles drawn over it. The triangles of the selected piece stand out, and hidden pieces are left out. It is for looking only. Close it with **Close**, `Escape` or anything that needs the 3D view.
+
+| Channel | What it shows |
+| --- | --- |
+| Colour | Red, green and blue of the first texture. |
+| Team colour | Alpha of the first texture, as grey. White is all team colour. |
+| Glow | Red of the second texture, as grey. |
+| Reflectivity | Green of the second texture, as grey. |
+
+The wheel and a pinch zoom, and a drag pans. It opens on the picture itself. `0`, a double click or **Show everything** also takes in triangles that fall outside the picture, which are drawn over a dimmed repeat of it, as the engine repeats the texture there.
 
 ## Joins
 
@@ -269,7 +301,7 @@ Each loadout has its own presets, generated or hand written script, unit definit
 
 ### Exporting loadouts
 
-A unit with loadouts exports each loadout as a unit of its own ([issue #3282](https://github.com/tomjn/coilbox/issues/3282)). The export drawer lists the loadouts with the unit name each will get, and a choice of **This loadout** or **All loadouts**. A unit without loadouts exports exactly as before.
+A unit with loadouts exports each loadout as a unit of its own ([issue #3282](https://github.com/tomjn/coilbox/issues/3282)). The export drawer lists the loadouts with the unit name each will get, and a choice of **This loadout** or **All loadouts**. After **All loadouts**, anything that failed for a unit, such as its build picture, is listed under that unit. A unit without loadouts exports exactly as before.
 
 The default unit name is the unit name and the loadout name joined by an underscore, lower case, with letters, digits and underscores only: **Light** on `armpw` is `armpw_light`. You can type a different name for any loadout in the drawer. Names are unique among the loadouts. A name that is already taken gets the smallest number after it, so a second `armpw_light` becomes `armpw_light2`.
 
@@ -305,7 +337,7 @@ The **ground** is marked in elmos: fine lines every elmo near the origin, heavie
 
 The **reference unit**, the sun button in the bottom right, stands a real unit beside yours at its real size: Beyond All Reason's Armada solar collector, 43 elmos across and 29 tall. Anyone who plays these games has built hundreds of them. Its geometry is baked into coilbox rather than read out of an installed game, so it is there whatever you have installed. The same button can stand one of an installed game's units there instead, and that is the unit [the stats panel](#the-stats-panel) compares yours with. Attribution and licence are in `src/lego/reference/LICENCE.txt`.
 
-The **measure tool**, the ruler button in the bottom right or `L`, reads a distance out. Click one point on the model or the ground and then another. The viewport draws the line and lists the distance and the offset along x, y and z. A point snaps to the same anchors and guides a drag does, and holding Alt places it freely. Measurements stay until you press Clear. They are not saved with the unit or exported. `Escape` leaves the tool.
+The **measure tool**, the ruler button in the bottom right or `L`, reads a distance out. Click one point on the model or the ground and then another. The viewport draws the line and lists the distance and the offset along x, y and z. A point snaps to the same anchors and guides a drag does, and holding Alt places it freely. Hold `V` to snap to the nearest vertex of any piece instead, which also works while you drag the [turning point](#build-a-unit). Measurements stay until you press Clear. They are not saved with the unit or exported. `Escape` leaves the tool.
 
 While you drag a piece, a readout shows how far it has moved on each axis and its size. The Pieces panel shows the selected piece's size under its position, rotation and scale.
 
@@ -402,7 +434,7 @@ A pose stores only the pieces you changed. For each piece it holds a turn in rad
 
 ### Actions
 
-An action is a motion made of saved poses in time. In the **Animation** panel, press **New action** beside **Actions**, or **Edit keys** on an action in the list. The **Timeline** tab opens in the strip under the model, beside **Inventory** and **Script**. A unit opened whole from a game has no Inventory and keeps Timeline and Script. The settings button in the tab's header holds the action's name, the call-in that starts it (`Create`, `StartMoving`, `StopMoving`, `Activate`, `Deactivate`, `StartBuilding`, `StopBuilding`, a `Shot` call-in, or a function of its own name) and its blend in and out. The first key's time is from rest, or from the last key when the action loops.
+An action is a motion made of saved poses in time. In the **Animation** panel, press **New action** beside **Actions**, or **Edit keys** on an action in the list. The **Timeline** tab opens in the strip under the model, beside **Inventory** and **Script**. A unit opened whole from a game has no Inventory and keeps Timeline and Script. The settings button in the tab's header holds the action's name, the call-in that starts it (`Create`, `StartMoving`, `StopMoving`, `Activate`, `Deactivate`, `StartBuilding`, `StopBuilding`, a `Shot` call-in, or a function of its own name) and its blend in and out. Two actions cannot define the same function, and a looping one also defines its name with `Stop` after it. The later of the two is an error in the problems list and is left out of the script. The first key's time is from rest, or from the last key when the action loops.
 
 #### The Timeline tab
 
@@ -461,7 +493,7 @@ An action holds either pose keys or tracks, never both. A track is one channel, 
 
 For an action made of poses this writes the script it always wrote, except that two keys in a row that write no calls share one `Sleep`, and a looping action that cannot loop ends with a `Sleep` as before.
 
-`bakeAction` plays the plan from rest, one frame at a time, as the engine and the Rust script runtime move a piece: at a constant speed, with a turn taking the shorter way round. The engine's step is `fmod(dest - cur + 3π, 2π) - π` (`UnitScript.cpp:142`), so a turn of more than half a circle between two keys goes the other way round, and exactly half goes the negative way (`shortestTurn`). The problems list names such a turn with its action, piece, axis and frames, and asks for a key between them. The script is still written as the engine will play it. The bake and the printed script agree on every frame to four places, which `actionTracks.test.ts` checks under luajit.
+`bakeAction` plays the plan from rest, one frame at a time, as the engine and the Rust script runtime move a piece: at a constant speed, with a turn taking the shorter way round. The engine's step is `fmod(dest - cur + 3π, 2π) - π` (`UnitScript.cpp:142`), so one call for half a circle or more can go the other way round. `planAction` cuts such a turn into steps of at most a third of a circle (`turnSteps`), each ending on a whole frame, so the piece goes the way its keys say. The keys stay as they are. This covers the way from rest and the wrap of a loop as well. In the script each step but the last ends with the comment `-- on the way to the next key`. A turn with less than one frame for each third of a circle is written as one call, and the problems list says it has too few frames. The bake and the printed script agree on every frame to four places, which `actionTracks.test.ts` checks under luajit.
 
 `normaliseTracks` drops keys that start no change and end no change, such as a repeat of the previous value at the end of an action that does not loop. The script does not write them, so a reader cannot bring them back. It keeps a key on the first frame, which a blend uses, and for a looping action a key on the last, which sets the lap.
 
@@ -539,7 +571,7 @@ A simple script becomes actions, which you can then edit like any other. See [Ac
 - For a looping thread started by `StartMoving`, `Activate`, `StartBuilding` or a function of its own, a stop call-in (`StopMoving`, `Deactivate`, `StopBuilding` or the function's name with `Stop` after it) that calls a `local function` of a `Signal` followed by `Turn` or `Move` calls back to 0.
 - Any other call-in either empty or exactly what the builder writes for it, such as `Killed` exploding the root piece. A call-in left empty gets the builder's version.
 
-A script the builder wrote from actions reads back to the same actions, and those write the same script again. The exception is a one shot action that blends in, which reads back with its first key on the frame the blend ends on, so its frames can differ from the original while its script does not. For tracks, "the same" means `normaliseTracks` of them, because the script has no calls for a key that starts no change and ends none. An action of one key is the old shape and so is read back as a pose key, which has the same track. Two things can change in a hand written script that fits. A stop sends pieces back to rest at the builder's speed, and a loop with no lead in reaches its first key from rest in that key's time, where the script took the loop's speed.
+A script the builder wrote from actions reads back to the same actions, and those write the same script again. The exception is a one shot action that blends in, which reads back with its first key on the frame the blend ends on, so its frames can differ from the original while its script does not. For tracks, "the same" means `normaliseTracks` of them, because the script has no calls for a key that starts no change and ends none. An action of one key is the old shape and so is read back as a pose key, which has the same track. Two things can change in a hand written script that fits. A stop sends pieces back to rest at the builder's speed, and a loop with no lead in reaches its first key from rest in that key's time, where the script took the loop's speed. The comment on a step is how the reader knows it is not a key. Take the comments out and each step reads as a key, with the same motion. An action of poses with such a turn reads back as tracks. A script with one call for half a circle or more stays the unit's own, because the game turns it the shorter way.
 
 **Discard this script and use the presets** gives it back. The stored text goes and the unit is generated from its presets again. Undo brings the text back if that was a mistake, so copy it first if you want to keep it past this session. The case worth knowing about: a unit whose script was taken over and then emptied animates nothing and no preset can reach it, and this is the only way out short of editing files on disk.
 
@@ -790,6 +822,46 @@ The numbers are the ones the next export would write. A field changed by hand in
 
 The unit's file in the game, `units/<unit>.lua`, is the only place a built unit's stats are kept. The builder writes the fields the build decides: the worth table's totals, movement, the builder keys, the weapon slots and the rest listed under [What export writes](#what-export-writes). Unit tweaks can change any field, including those. Once a change from Unit tweaks is written into the file, export treats that field as set by hand and stops updating it.
 
+## Opening a model file
+
+**Open a model** takes a file from disk in any of these formats: `.s3o`, `.3do`, `.glb`, `.dae`, `.obj`, `.3ds`, `.lwo`, `.blend`, `.fbx` and `.stl`. The engine cannot load the last two, so coilbox reads them only from disk and never offers one from inside a game. Whatever the format, the export writes an `.s3o`.
+
+### What an .fbx keeps
+
+- Every object is a piece, with its own name, hanging from the object it hung from in the file. When several objects are at the top level, a root piece called `RootNode` is added to hold them.
+- A piece's origin is the object's pivot, so a barrel with its pivot at the breech turns about the breech.
+- A geometric offset, which 3ds Max uses to move a mesh without moving its object, moves that piece and nothing hanging from it.
+- The model is in centimetres with y up, whatever unit and axes the file states.
+- The texture is the first one a material in use gives for its colour. The file names a path on the machine that made it, so coilbox looks for the file name in the places it looks for any model's texture.
+
+Animations are left out, and the drawer says how many. So are textures stored inside the file. The drawer names the texture that is missing, and saving it as a file beside the model lets coilbox find it. A Lua file beside the model is not read, because that file is for the engine.
+
+`read_from_disk` in `crates/coilbox-assimp/src/disk.rs` reads both formats through Assimp. Assimp writes an object's pivot and offsets as extra nodes with `_$AssimpFbx$_` in the name, and the reader folds them back into the piece. Turning Assimp's `IMPORT_FBX_PRESERVE_PIVOTS` off removes those nodes, but it also gives the geometric offset to every child and puts the origin of a piece with a pivot in the wrong place. The version of Assimp coilbox builds does not apply the unit the file states, so the reader does.
+
+### The texture of a .dae, .3ds, .lwo or .blend
+
+A Lua file beside the model can name the texture, as it does for the engine, and that one is used. Otherwise a model picked off disk takes the first texture a material in use gives for its colour, found by file name. When the materials name more than one, the drawer says so. A picture packed into a `.blend` is not taken out, and the drawer says the file has pictures inside it.
+
+A model in a game's folder, or opened from a game, is shown as the game draws it, so only the Lua file is used. The engine drops a model's materials when it loads it. An `.obj` names its textures in a separate `.mtl` file, which coilbox does not read.
+
+### What an .stl keeps
+
+An `.stl` holds only triangles. It opens as one piece called `base`, with every solid in the file joined into it, and the drawer says it has no texture mapping. A text `.stl` with no `endsolid` line at the end has been cut short and is refused.
+
+### Correcting the size and direction
+
+A model picked off disk can be corrected before it opens, because modelling tools do not agree on how long a unit is or which way is up. The drawer offers:
+
+- **Scale.** The number of elmos in one of the file's units, with shortcuts for metres (8), centimetres (0.08), millimetres (0.008) and inches (0.2032). A metre is 8 elmos, the engine's own figure.
+- **Up in the file.** Y or Z. Z turns the model a quarter turn about x.
+- **Sit on the ground and centre.** Puts the lowest point on the ground and the middle of the model on the origin, by moving the root piece.
+
+The drawer shows the model's size in elmos and its footprint in squares of 16 elmos. The defaults open the file as it was read, except that an `.fbx` starts at centimetres and an `.stl` starts with z up, because printing tools stand a model on z.
+
+A `.dae` can state how long its unit is. The drawer shows it as **Unit in the file**, and the scale still starts at 1.
+
+The correction is worked into the vertices and piece positions, so every piece opens with a scale of 1 and no rotation. The model's radius, height and middle point follow it. An `.s3o` coilbox exported, and a model opened out of a game, have no options.
+
 ## Opening a unit from a game
 
 A model opened out of an installed game arrives as geometry with a modeller's names on it. Nothing in a model says which piece is the turret, so coilbox goes and asks the unit's own script, which is the thing that turns the turret.
@@ -898,7 +970,7 @@ The drawer says which of the two is about to happen before you press the button,
 
 Every file above is named after the unit, so renaming the unit and exporting again writes a second set rather than moving the first. The old files stay where they are and the game reads them as another unit, which it will happily put on a build menu and spawn. If you renamed the model too, the old unit is broken as well: the engine drops a definition whose `objectname` no longer resolves, so it is in the game folder but never in the game.
 
-Export does not delete anything. The game folder is yours and two units under two names is occasionally what somebody wanted. What it does is tell you: the export drawer lists what is still there under the old name, with a button that removes it.
+Export does not delete anything. The game folder is yours and two units under two names is occasionally what somebody wanted. What it does is tell you: the export drawer lists what is still there under the old name, with a button that removes it. It keeps one list for each game folder. A folder that cannot be read, such as one on a drive that is not plugged in, is left out until it can be read again.
 
 The button only offers files coilbox can prove it wrote, by checking each one against the digest recorded when it was written. A file you edited after exporting, and a file the game shipped under the same name, are both named and both left where they are. Delete those yourself if you want them gone.
 
@@ -940,7 +1012,7 @@ Those boxes start as a reading, because nothing declares them. No `.s3o` piece c
 
 **Change one piece's box** at the bottom of the panel does it anyway. Pick a piece, and it opens on the box the engine measured for it. Change a number and that piece is yours: a different shape, a different size, a different place, or out of the hit test entirely so nothing stops there.
 
-Selecting a piece while this panel is open moves the viewport's move and size handles onto that piece's box and draws it wide so it can be picked out of the crowd. There is one set of handles, so the unit's volume gives them up and dims while a piece has them. Deselect to put them back. A piece nothing hits draws no box, so the handles stay on the volume.
+Selecting a piece while this panel is open moves the viewport's move and size handles onto that piece's box and draws it wide so it can be picked out of the crowd. There is one set of handles, so the unit's volume gives them up and dims while a piece has them. Deselect to put them back. Selecting the root leaves the handles on the volume, because opening a unit selects it. A piece nothing hits draws no box, so the handles stay on the volume.
 
 Anything set here is written on export, as Lua, to `scripts/coilbox/<unit>_collision.lua` inside the game you export to. That file is coilbox's own and is rewritten every time, which is the whole reason it is a file of its own: `scripts/<unit>.lua` beside it, the animation script from [The script behind the presets](#the-script-behind-the-presets), is left alone once you edit it, so collision code inside it would be frozen at whatever it held when you took it over. The generated animation script pulls the collision file in with one `include` line. A script you took over before setting any of this has no such line and an export will never add one, so the panel says which line to add. **Show the file this writes** prints the Lua the next export would produce, so it can be read without going and finding it in the game folder.
 

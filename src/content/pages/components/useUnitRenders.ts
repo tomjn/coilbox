@@ -122,11 +122,16 @@ export function useUnitRenders(
   const [renders, setRenders] = useState<Record<string, AngleRender>>(
     initialRenders(),
   );
-  // Which angles the cache read already found (or the draw pass has already
-  // claimed), so the draw effect below knows what is left without racing the
+  // Which angles the cache read already found or the draw pass has finished, so
+  // the draw effect below knows what is left without racing the
   // cache read that runs alongside it.
   const settled = useRef<Set<string>>(new Set());
-  const [cacheChecked, setCacheChecked] = useState(false);
+  // The unit the cache read has finished for. Held as the unit rather than a
+  // flag, so in the render where the unit changes the last unit's read does not
+  // count for the new one.
+  const [checkedFor, setCheckedFor] = useState<string | null>(null);
+  const unitKey = `${gameArchive}::${unitId}`;
+  const cacheChecked = checkedFor === unitKey;
   // What the missing angles are named after, asked for once per unit.
   const keys = useRef<Promise<UnitRenderKeysResult | null> | null>(null);
 
@@ -136,7 +141,7 @@ export function useUnitRenders(
   useEffect(() => {
     settled.current = new Set();
     keys.current = null;
-    setCacheChecked(false);
+    setCheckedFor(null);
     setRenders(initialRenders());
   }, [unitId, gameArchive]);
 
@@ -150,7 +155,7 @@ export function useUnitRenders(
           t`This unit's definition names no model, so there is nothing to render.`,
         ),
       );
-      setCacheChecked(true);
+      setCheckedFor(unitKey);
       return;
     }
     let cancelled = false;
@@ -197,7 +202,7 @@ export function useUnitRenders(
           ],
         }).catch(() => null);
       }
-      setCacheChecked(true);
+      setCheckedFor(unitKey);
     })();
     return () => {
       cancelled = true;
@@ -209,6 +214,7 @@ export function useUnitRenders(
     gameName,
     gameShortname,
     unitId,
+    unitKey,
     object,
   ]);
 
@@ -227,10 +233,6 @@ export function useUnitRenders(
       return;
     const toDraw = RENDER_ANGLES.filter((angle) => !settled.current.has(angle));
     if (toDraw.length === 0) return;
-    // Claimed before the first await, so a second run of this effect (a
-    // dependency changing while a draw is in flight) does not draw the same
-    // angle twice.
-    for (const angle of toDraw) settled.current.add(angle);
     let cancelled = false;
     void (async () => {
       for (const angle of toDraw) {
@@ -240,6 +242,9 @@ export function useUnitRenders(
           [angle]: { angle, status: "drawing" },
         }));
         await drawOne(angle);
+        // Settled only once it is on screen. A run cancelled part way leaves
+        // the rest for the run that replaced it.
+        if (!cancelled) settled.current.add(angle);
       }
     })();
 

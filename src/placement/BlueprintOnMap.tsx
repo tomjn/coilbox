@@ -186,6 +186,8 @@ export function BlueprintOnMap({
     footprints: reliefRects,
     enabled: terrainOn !== false,
     selected: null,
+    watching: false,
+    reduceMotion: false,
   });
   const ground = useMemo(
     () => ({
@@ -406,6 +408,9 @@ export function BlueprintOnMap({
             engine coilbox is using.
           </Trans>
         </p>
+        {assets.error && (
+          <p className="mt-1 font-mono text-xs opacity-70">{assets.error}</p>
+        )}
         <Link
           to="/library/maps"
           className="mt-1 inline-block underline underline-offset-2 hover:text-foreground"

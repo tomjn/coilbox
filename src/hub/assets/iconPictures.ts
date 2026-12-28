@@ -1,4 +1,5 @@
 import type { UnitIconsResult } from "@/content/bindings";
+import { type NotHeld, notHeld } from "../uploadOutcomes";
 import { type AssetKey, assetsTheHubWants } from "./have";
 import { type AssetUpload, uploadAssetsToHub } from "./upload";
 
@@ -40,6 +41,8 @@ export interface IconPicturePass {
   found: number;
   /** Icon pictures the hub took. */
   written: number;
+  /** Icon pictures that were sent and the hub does not hold. */
+  notHeld: NotHeld;
 }
 
 /** A map icon upload, narrowed from the union. */
@@ -99,17 +102,26 @@ export async function sendIconPictures(
   tools: IconPictureTools = liveIconPictureTools,
 ): Promise<IconPicturePass> {
   const extracted = iconUploads(shortname, icons);
-  if (extracted.length === 0) return { found: 0, written: 0 };
+  const none: IconPicturePass = {
+    found: extracted.length,
+    written: 0,
+    notHeld: { count: 0, why: null },
+  };
+  if (extracted.length === 0) return none;
 
   const answers = await tools.ask(hubUrl, extracted.map(keyOf));
   const sending = extracted.filter(
     (_, at) => (answers[at]?.status ?? "missing") !== "have",
   );
-  if (sending.length === 0) return { found: extracted.length, written: 0 };
+  if (sending.length === 0) return none;
 
   const run = await tools.upload(hubUrl, sending, {
     startedBy: "user",
     opId: crypto.randomUUID(),
   });
-  return { found: extracted.length, written: run.written };
+  return {
+    found: extracted.length,
+    written: run.written,
+    notHeld: notHeld(sending.length, run),
+  };
 }

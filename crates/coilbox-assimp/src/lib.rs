@@ -1,5 +1,6 @@
 //! Reader for the five model formats Spring/Recoil loads through Assimp:
-//! `.dae`, `.obj`, `.3ds`, `.lwo` and `.blend`.
+//! `.dae`, `.obj`, `.3ds`, `.lwo` and `.blend`. [`read_from_disk`] reads two
+//! more that the engine does not load, `.fbx` and `.stl`.
 //!
 //! Read only, like [`coilbox_3do`](https://docs.rs/coilbox-3do). The caller
 //! passes bytes and an extension hint rather than a path, because a game's
@@ -19,19 +20,22 @@
 //! straight: 24 of flove's 27 models turned out to carry a rotation, so this is
 //! the common case rather than an exotic one.
 
+use asset_importer::material::Material;
 use asset_importer::node::Node;
 use asset_importer::postprocess::PostProcessSteps;
 use asset_importer::{Importer, Matrix4x4, Scene, TextureType};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
+mod disk;
 mod metafile;
+pub use disk::{read_from_disk, DISK_EXTENSIONS};
 pub use metafile::Metafile;
 
 /// The extensions the engine hands to Assimp, from `CheckAssimpWhitelist` in
 /// `rts/Rendering/Models/IModelParser.cpp`. Assimp itself reads many more and
 /// the engine refuses every one of them, so a game cannot ship an `.fbx` and
-/// expect it to load.
+/// expect it to load. The two coilbox reads off disk are [`DISK_EXTENSIONS`].
 pub const EXTENSIONS: [&str; 5] = ["3ds", "dae", "lwo", "obj", "blend"];
 
 /// What `RemoveComponent` throws away, matching the engine's
@@ -39,11 +43,14 @@ pub const EXTENSIONS: [&str; 5] = ["3ds", "dae", "lwo", "obj", "blend"];
 /// The values are `aiComponent_*` from Assimp's `config.h`, which are the same
 /// in the 4.0.1 the engine vendors and the 6.0.5 we build against.
 ///
-/// Materials being in that list is not a mistake, and does not stop
-/// [`material_texture`](Model::material_texture) working: the flag discards
-/// embedded texture pixels and material objects, while the texture *name*
-/// property this reads survives on the material Assimp hands back.
-const REMOVE_COMPONENTS: i32 = 0x40 | 0x80 | 0x100 | 0x200 | 0x800;
+/// With the materials gone no texture name is left, in the engine or here, so
+/// [`read_own`] keeps them.
+const REMOVE_COMPONENTS: i32 = 0x40 | TEXTURES | 0x100 | 0x200 | MATERIALS;
+
+/// The two of [`REMOVE_COMPONENTS`] that say what a model is painted with.
+/// Textures are the pictures stored inside a file.
+const TEXTURES: i32 = 0x80;
+const MATERIALS: i32 = 0x800;
 
 /// One drawable batch: an indexed triangle list sharing a single texture.
 ///
@@ -101,10 +108,23 @@ pub struct Notes {
     /// Distinct materials the file's meshes paint with. A Spring unit has one
     /// texture, so anything above one means only the first can be used.
     pub materials: usize,
+    /// Different colour textures those materials name. Only [`read_own`] and
+    /// [`read_from_disk`] count them.
+    pub textures: usize,
     /// Pieces the metafile gave a parent that does not exist, or a chain of
     /// parents that never reaches the root. The engine logs these and leaves
     /// them out of the model, so they are left out here too.
     pub orphaned: usize,
+    /// Pieces with geometry that says nothing about where a texture goes on it.
+    pub unmapped: usize,
+    /// Animations left behind. Only [`read_from_disk`] counts them.
+    pub animations: usize,
+    /// Pictures stored inside the file, which are not taken out. Only
+    /// [`read_own`] and [`read_from_disk`] count them.
+    pub embedded_textures: usize,
+    /// Whether the file has several pieces at its top level, so its own scene
+    /// node was kept as the root that holds them. Only [`read_from_disk`] says.
+    pub invented_root: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -120,16 +140,16 @@ pub struct Model {
     /// The bounding box, as measured or as the metafile overrides it.
     pub mins: [f32; 3],
     pub maxs: [f32; 3],
-    /// The texture the file's own material names, if it names one.
-    ///
-    /// A `.dae` carries no Spring texture binding, so this is often the only
-    /// clue in the file itself. It is the lowest priority of the three sources
-    /// the engine consults, and the caller applies the other two: the Lua
-    /// metafile beside the model, and a search by model name.
+    /// The file name of the colour texture the file's own materials name. Only
+    /// [`read_own`] and [`read_from_disk`] give one, because the engine draws
+    /// none of its formats with it.
     pub material_texture: Option<String>,
     /// Whether the engine inverts the alpha of `tex1` for this model, which is
     /// where the team colour mask is. From the metafile, true by default.
     pub invert_team_colour: bool,
+    /// How many metres long the file says its unit is, if it is a `.dae` that
+    /// says. The model is not scaled by it.
+    pub unit: Option<f32>,
     pub notes: Notes,
     pub root: Piece,
 }
@@ -148,6 +168,27 @@ pub fn read(bytes: &[u8], hint: &str) -> Result<Model, String> {
 /// `fliptextures`. The texture names and `invertteamcolor` are left to the
 /// caller, which is the one that loads textures.
 pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, String> {
+    read_engine_format(bytes, hint, meta, false)
+}
+
+/// Read a model the game maker picked off disk as [`read_with`] does, and keep
+/// what it says it is painted with. A game's own model is read without this,
+/// because the engine drops the materials.
+pub fn read_own(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, String> {
+    read_engine_format(bytes, hint, meta, true)
+}
+
+fn read_engine_format(
+    bytes: &[u8],
+    hint: &str,
+    meta: &Metafile,
+    keep_materials: bool,
+) -> Result<Model, String> {
+    let removed = if keep_materials {
+        REMOVE_COMPONENTS & !(MATERIALS | TEXTURES)
+    } else {
+        REMOVE_COMPONENTS
+    };
     let mut owned;
     let bytes = if meta.node_names_from_ids {
         owned = bytes.to_vec();
@@ -161,7 +202,7 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
             builder
                 .with_post_process(import_flags())
                 // The key is `AI_CONFIG_PP_RVC_FLAGS` from Assimp's `config.h`.
-                .with_property_int("PP_RVC_FLAGS", REMOVE_COMPONENTS)
+                .with_property_int("PP_RVC_FLAGS", removed)
                 // A Collada file states the size of its own unit, and Assimp
                 // multiplies the root node's transform by it. The engine keeps that
                 // scale on the root piece alone: it never lets a parent's scale into
@@ -184,6 +225,13 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
         materials: distinct_materials(&scene),
         ..Notes::default()
     };
+    let mut texture = None;
+    if keep_materials {
+        let textures = disk::colour_textures(&scene);
+        notes.textures = disk::different(&textures);
+        notes.embedded_textures = scene.num_textures();
+        texture = textures.into_iter().next();
+    }
     let mut flat = Vec::new();
     let mut done = HashSet::new();
     let mut by_name = HashMap::new();
@@ -199,7 +247,19 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
         flip_v: meta.flip_textures,
     };
     let piece = draw.piece(0, &IDENTITY, [0.0; 3], &mut notes);
+    let unit = if hint.eq_ignore_ascii_case("dae") {
+        metafile::collada_unit(bytes)
+    } else {
+        None
+    };
+    Ok(Model {
+        unit,
+        ..sized(piece, meta, notes, texture)
+    })
+}
 
+/// The finished model, with the bounds the metafile gives or else measured.
+fn sized(piece: Piece, meta: &Metafile, notes: Notes, material_texture: Option<String>) -> Model {
     // `CalculateModelProperties` in `ModelUtils.cpp`: `mins` and `maxs` replace
     // the measured box first, and the radius, height and middle are worked out
     // from whichever box won unless the file gives them too.
@@ -207,7 +267,7 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
     let mins = meta.mins.unwrap_or(measured_mins);
     let maxs = meta.maxs.unwrap_or(measured_maxs);
     let span = [maxs[0] - mins[0], maxs[1] - mins[1], maxs[2] - mins[2]];
-    Ok(Model {
+    Model {
         radius: meta
             .radius
             .unwrap_or((span[0] * span[0] + span[1] * span[1] + span[2] * span[2]).sqrt() * 0.5),
@@ -219,11 +279,12 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
         ]),
         mins,
         maxs,
-        material_texture: material_texture(&scene),
+        material_texture,
         invert_team_colour: meta.invert_team_colour,
+        unit: None,
         notes,
         root: piece,
-    })
+    }
 }
 
 /// How many materials the file's meshes paint with between them.
@@ -301,6 +362,22 @@ fn linear_part(m: &Mat4) -> [f32; 9] {
     ]
 }
 
+/// Row major, so the translation is the fourth column.
+fn translation_part(m: &Mat4) -> [f32; 3] {
+    [m[0][3], m[1][3], m[2][3]]
+}
+
+fn minus(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+/// Where a transform puts a point.
+fn point(m: &Mat4, v: [f32; 3]) -> [f32; 3] {
+    let turned = apply(&linear_part(m), v);
+    let moved = translation_part(m);
+    [0, 1, 2].map(|axis| turned[axis] + moved[axis])
+}
+
 fn apply(m: &[f32; 9], v: [f32; 3]) -> [f32; 3] {
     [
         m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
@@ -314,29 +391,37 @@ fn determinant(m: &[f32; 9]) -> f32 {
         + m[2] * (m[3] * m[7] - m[4] * m[6])
 }
 
-/// The matrix a normal goes through, which is the inverse transpose of the one
-/// a position goes through, because a non-uniform scale skews a normal if the
-/// position's matrix is applied to it directly.
+/// The matrix a normal goes through, up to its length: the inverse transpose of
+/// the one a position goes through, because a non-uniform scale skews a normal
+/// if the position's matrix is applied to it directly.
 ///
-/// This is the cofactor matrix over the determinant, which is the inverse
-/// transpose in one step. A node scaled flat to nothing has no inverse, and its
-/// normals are left alone rather than turned into infinities.
+/// This is the cofactor matrix with the determinant's sign, which points a
+/// normal the same way as the inverse transpose. Every caller normalises the
+/// result, so nothing is divided by the determinant, which is tiny for an
+/// ordinary small scale. Dividing by the largest number first keeps the products
+/// in range at any scale. A node scaled flat to nothing has no inverse, and its
+/// normals go through the matrix as they are rather than turning into infinities.
 fn inverse_transpose(m: &[f32; 9]) -> [f32; 9] {
-    let det = determinant(m);
-    if det.abs() < f32::EPSILON {
+    let largest = m.iter().fold(0.0f32, |most, n| most.max(n.abs()));
+    if largest == 0.0 {
         return *m;
     }
-    let inv = 1.0 / det;
+    let m = m.map(|n| n / largest);
+    let det = determinant(&m);
+    if det == 0.0 {
+        return m;
+    }
+    let sign = det.signum();
     [
-        (m[4] * m[8] - m[5] * m[7]) * inv,
-        -(m[3] * m[8] - m[5] * m[6]) * inv,
-        (m[3] * m[7] - m[4] * m[6]) * inv,
-        -(m[1] * m[8] - m[2] * m[7]) * inv,
-        (m[0] * m[8] - m[2] * m[6]) * inv,
-        -(m[0] * m[7] - m[1] * m[6]) * inv,
-        (m[1] * m[5] - m[2] * m[4]) * inv,
-        -(m[0] * m[5] - m[2] * m[3]) * inv,
-        (m[0] * m[4] - m[1] * m[3]) * inv,
+        (m[4] * m[8] - m[5] * m[7]) * sign,
+        -(m[3] * m[8] - m[5] * m[6]) * sign,
+        (m[3] * m[7] - m[4] * m[6]) * sign,
+        -(m[1] * m[8] - m[2] * m[7]) * sign,
+        (m[0] * m[8] - m[2] * m[6]) * sign,
+        -(m[0] * m[7] - m[1] * m[6]) * sign,
+        (m[1] * m[5] - m[2] * m[4]) * sign,
+        -(m[0] * m[5] - m[2] * m[3]) * sign,
+        (m[0] * m[4] - m[1] * m[3]) * sign,
     ]
 }
 
@@ -428,6 +513,8 @@ struct Flat {
     meshes: Vec<usize>,
     /// The name of the piece it hangs from. `None` only for the root.
     parent: Option<String>,
+    /// Set for an `.fbx` node, which can hold more than one transform.
+    fbx: Option<disk::FbxNode>,
 }
 
 /// Where a node's parent is, for working out which piece it hangs from.
@@ -476,6 +563,7 @@ fn flatten(
         local: piece_transform(&mat4_of(&node.transformation()), table, s3o_turn),
         meshes: node.mesh_indices().collect(),
         parent: parent_name,
+        fbx: None,
     });
 
     for child in node.children() {
@@ -664,9 +752,15 @@ impl Draw<'_> {
     ) -> Piece {
         let flat = &self.flat[index];
         let world = multiply(parent_world, &flat.local);
-        // Row major, so the translation is the fourth column.
-        let translation = [world[0][3], world[1][3], world[2][3]];
-        let linear = linear_part(&world);
+        let mut translation = translation_part(&world);
+        let mut linear = linear_part(&world);
+        let mut shift = [0.0; 3];
+        if let Some(fbx) = &flat.fbx {
+            let drawn = multiply(&world, &fbx.geometry);
+            translation = point(parent_world, fbx.origin);
+            linear = linear_part(&drawn);
+            shift = minus(translation_part(&drawn), translation);
+        }
         if linear != IDENTITY_LINEAR {
             notes.transformed += 1;
         }
@@ -675,11 +769,20 @@ impl Draw<'_> {
         // meshes and then the children each take their turn with `notes`
         // instead of two closures reaching for it at once.
         let mut meshes = Vec::new();
+        let mut unmapped = false;
         for &mesh in &flat.meshes {
             if let Some(mesh) = self.scene.mesh(mesh) {
-                meshes.push(mesh_of(&mesh, &linear, self.flip_v, notes));
+                let mut built = mesh_of(&mesh, &linear, self.flip_v, notes);
+                if shift != [0.0; 3] {
+                    for v in &mut built.vertices {
+                        v.pos = [0, 1, 2].map(|axis| v.pos[axis] + shift[axis]);
+                    }
+                }
+                unmapped |= !built.indices.is_empty() && !mesh.has_texture_coords(0);
+                meshes.push(built);
             }
         }
+        notes.unmapped += usize::from(unmapped);
         let mut children = Vec::new();
         for &child in &self.children[index] {
             children.push(self.piece(child, &world, translation, notes));
@@ -690,11 +793,7 @@ impl Draw<'_> {
             // Both translations are in model space, so their difference is
             // where this piece sits relative to its parent, with the parent's
             // own rotation already accounted for.
-            offset: [
-                translation[0] - parent_translation[0],
-                translation[1] - parent_translation[1],
-                translation[2] - parent_translation[2],
-            ],
+            offset: minus(translation, parent_translation),
             meshes,
             children,
         }
@@ -734,26 +833,17 @@ fn bounds(piece: &Piece, parent: [f32; 3]) -> ([f32; 3], [f32; 3]) {
     (mins, maxs)
 }
 
-/// The texture the first material names, probing the same three slots the
-/// engine probes in `FindTextures`, in the same order. Later wins, so diffuse
-/// beats the other two, exactly as the engine's overwriting does.
-fn material_texture(scene: &Scene) -> Option<String> {
-    let material = scene.material(0)?;
+/// The last texture a material names in one slot.
+fn texture_in(material: &Material, slot: TextureType) -> Option<String> {
     let mut found = None;
-    for want in [
-        TextureType::Specular,
-        TextureType::Unknown,
-        TextureType::Diffuse,
-    ] {
-        for p in material.properties() {
-            if p.semantic() != Some(want) || p.key_str() != "$tex.file" {
-                continue;
-            }
-            if let Some(s) = p.string_ref() {
-                let cleaned = clean_texture_path(&s.as_str());
-                if !cleaned.is_empty() {
-                    found = Some(cleaned);
-                }
+    for p in material.properties() {
+        if p.semantic() != Some(slot) || p.key_str() != "$tex.file" {
+            continue;
+        }
+        if let Some(s) = p.string_ref() {
+            let cleaned = clean_texture_path(&s.as_str());
+            if !cleaned.is_empty() {
+                found = Some(cleaned);
             }
         }
     }
@@ -774,6 +864,44 @@ mod tests {
     fn a_relative_path_loses_blenders_marker() {
         assert_eq!(clean_texture_path("//../tex.png"), "/tex.png");
         assert_eq!(clean_texture_path("tex.png"), "tex.png");
+    }
+
+    /// The size of the scale says nothing about which way a normal leans
+    /// (#6824).
+    #[test]
+    fn a_very_small_or_large_uneven_scale_turns_a_normal_as_an_ordinary_one_does() {
+        let length: f32 = (0.25f32 + 1.0).sqrt();
+        for size in [1e-12, 1e-6, 0.002, 1.0, 1e6, 1e12] {
+            for x in [2.0f32, -2.0] {
+                let scale = [x * size, 0.0, 0.0, 0.0, size, 0.0, 0.0, 0.0, x.abs() * size];
+                let normal = normalise(apply(&inverse_transpose(&scale), [1.0, 1.0, 0.0]));
+                let want = [x.signum() * 0.5 / length, 1.0 / length];
+                assert!(
+                    (normal[0] - want[0]).abs() < 1e-6 && (normal[1] - want[1]).abs() < 1e-6,
+                    "at {size}, {x}: {normal:?}"
+                );
+            }
+        }
+    }
+
+    /// The nine numbers sit in the matrix by row, so a turned one tells a
+    /// normal's axes apart where a plain scale cannot.
+    #[test]
+    fn a_small_turned_scale_keeps_a_normal_square_to_its_face() {
+        // A quarter turn about z after a stretch along x, at a thousandth.
+        let m = [0.0, -0.001, 0.0, 0.004, 0.0, 0.0, 0.0, 0.0, 0.001];
+        let along = apply(&m, [1.0, -1.0, 0.0]);
+        let normal = normalise(apply(&inverse_transpose(&m), [1.0, 1.0, 0.0]));
+        let dot: f32 = along.iter().zip(normal).map(|(a, b)| a * b).sum();
+        assert!(dot.abs() < 1e-7, "{normal:?}");
+    }
+
+    #[test]
+    fn a_flat_scale_leaves_a_normal_finite() {
+        for flat in [[1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [0.0; 9]] {
+            let normal = normalise(apply(&inverse_transpose(&flat), [1.0, 1.0, 0.0]));
+            assert!(normal.iter().all(|n| n.is_finite()));
+        }
     }
 
     #[test]

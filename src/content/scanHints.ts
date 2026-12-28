@@ -16,14 +16,21 @@ import type { GameRef, MapRef, ScanResult } from "./bindings";
  */
 
 interface TargetHints {
-  /** Primary archive file name to its full path. */
-  games: Map<string, string>;
+  /** Primary archive file name to what the game's key is made from. */
+  games: Map<string, GameHint>;
   /** Map name to what its key is made from. */
   maps: Map<string, MapHint>;
   /** Every game of the scan in order, or undefined when one cannot be named. */
   gameRefs: GameRef[] | undefined;
   /** Every map of the scan in order, or undefined when one cannot be named. */
   mapRefs: MapRef[] | undefined;
+}
+
+export interface GameHint {
+  /** The primary archive's full path. */
+  archivePath: string;
+  /** The loose folders the game depends on, when there are any. */
+  dependencyFolders?: string[];
 }
 
 export interface MapHint {
@@ -46,10 +53,14 @@ export function rememberScanHints(
   enginePath: string,
   scan: ScanResult,
 ): void {
-  const games = new Map<string, string>();
-  for (const game of scan.games) {
-    const { name, path } = game.primaryArchive;
-    if (path) games.set(name, path);
+  const games = new Map<string, GameHint>();
+  for (const { primaryArchive, dependencyFolders } of scan.games) {
+    const { name, path } = primaryArchive;
+    if (!path) continue;
+    games.set(name, {
+      archivePath: path,
+      ...(dependencyFolders?.length && { dependencyFolders }),
+    });
   }
   const maps = new Map<string, MapHint>();
   const mapRefs: MapRef[] = [];
@@ -94,13 +105,22 @@ export function forgetScanHints(dataDir?: string, enginePath?: string): void {
   hints.delete(targetKey(dataDir, enginePath));
 }
 
+/** What a game's cache key is made from, when the scan of this target placed it. */
+export function gameHint(
+  dataDir: string,
+  enginePath: string,
+  archiveName: string,
+): GameHint | undefined {
+  return hints.get(targetKey(dataDir, enginePath))?.games.get(archiveName);
+}
+
 /** A game's primary archive path, when the scan of this target placed it. */
 export function gameArchivePath(
   dataDir: string,
   enginePath: string,
   archiveName: string,
 ): string | undefined {
-  return hints.get(targetKey(dataDir, enginePath))?.games.get(archiveName);
+  return gameHint(dataDir, enginePath, archiveName)?.archivePath;
 }
 
 /** What a map's cache key is made from, when the scan of this target listed it. */

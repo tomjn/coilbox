@@ -79,6 +79,7 @@ import { releaseSkeleton } from "../bodyPlans";
 import { budgetProblem, budgetStanding, unitCost } from "../budget";
 import { addBuildArm, builderKind, pickArmParts } from "../buildArm";
 import { pictureIsStale } from "../buildPicture";
+import { changeCompound } from "../changeCompound";
 import {
   parseClipboardPiece,
   pastedForUnit,
@@ -117,7 +118,13 @@ import { importScript, importSummary } from "../importScript";
 import { inferRoles, type RoleFindings } from "../inferRoles";
 import { useInventoryView } from "../inventory";
 import { withLimits } from "../jointLimits";
-import { liftIntoUnit, pasteIntoUnit, saveModuleMeshes } from "../liftIntoUnit";
+import {
+  addMeshes,
+  clearUnusedMeshes,
+  liftIntoUnit,
+  pasteIntoUnit,
+  saveModuleMeshes,
+} from "../liftIntoUnit";
 import {
   holdsMeshes,
   liftCredit,
@@ -132,7 +139,9 @@ import {
   setLoadoutUnitName,
 } from "../loadouts";
 import { fitToSteps } from "../measure";
+import { mergePieces } from "../mergePieces";
 import { canFixMesh, DEFAULT_SMOOTHING_ANGLE_DEG } from "../meshFix";
+import { cutGroups, meshGroups } from "../meshGroups";
 import {
   canMirror,
   mirrorCopy,
@@ -142,6 +151,7 @@ import {
 } from "../mirror";
 import {
   descendantIds,
+  isEffectivelyHidden,
   type LegoCompiledScript,
   type LegoImported,
   type LegoMount,
@@ -200,7 +210,7 @@ import {
 } from "../panels";
 import { attachToBone } from "../partOnBone";
 import { buildPieceCollisionScript } from "../pieceCollisionScript";
-import { currentPivot, pivotChoices, setPivot } from "../pivot";
+import { pivotMenu, pivotPartners, setPivots } from "../pivot";
 import { attachToFreeFace, type FaceTarget, placePart } from "../placePart";
 import {
   deletePose,
@@ -216,6 +226,7 @@ import {
 import { type Problem, type ProblemSource, problem } from "../problems";
 import {
   deleteCompound,
+  documentsBeingSaved,
   saveCompound,
   useLegoCompounds,
   useLegoProjects,
@@ -224,6 +235,7 @@ import {
 import { type PlanProposal, proposePlan } from "../proposePlan";
 import { rawGeometryProblems } from "../rawGeometry";
 import { parentOptions, reparentPiece } from "../reparent";
+import { repeatableIds } from "../repeatableIds";
 import {
   editedPieces,
   keptByItself,
@@ -250,6 +262,7 @@ import { skeletonProblems } from "../skeletonChecks";
 import { applyProportions, resetToPlan } from "../skeletonEdit";
 import { applyTarget } from "../skeletonSize";
 import type { Vec3 } from "../snapping";
+import { splitPiece } from "../splitPiece";
 import { starterModules } from "../starterModules";
 import {
   refusalMessage,
@@ -314,14 +327,18 @@ import { SaveModelPopover } from "./components/SaveModelPopover";
 import { ScriptTab } from "./components/ScriptTab";
 import { SetPanel } from "./components/SetPanel";
 import { ShapeFields } from "./components/ShapeFields";
+import { SmoothingAngleField } from "./components/SmoothingAngleField";
+import { SplitPiece } from "./components/SplitPiece";
 import { StripResizer } from "./components/StripResizer";
 import { SwapModuleDrawer } from "./components/SwapModuleDrawer";
 import { SwapPartDrawer } from "./components/SwapPartDrawer";
 import { TestDrawer } from "./components/TestDrawer";
 import { TextureBuilderPanel } from "./components/TextureBuilderPanel";
+import { TextureView } from "./components/TextureView";
 import type { TileDrag } from "./components/TileGrid";
 import { TimelineTab } from "./components/TimelineTab";
 import { TransformFields } from "./components/TransformFields";
+import { TurningPoint } from "./components/TurningPoint";
 import { UnitCard } from "./components/UnitCard";
 import { UnitGamePicker } from "./components/UnitGamePicker";
 import { useBuiltUnitDef } from "./components/useBuiltUnitDef";
@@ -333,6 +350,9 @@ import { openNewProject } from "./openNewProject";
 
 /** Radix needs a non-empty value, so "no role" gets one of its own. */
 const NO_ROLE = "none";
+
+/** No group picked with the split tool. */
+const NO_GROUPS: ReadonlySet<number> = new Set();
 
 /** Makes a generator style from the unit. Disabled, with the reason as its
  *  tooltip, on a unit it cannot be made from. */
@@ -410,7 +430,10 @@ function Builder({ id }: { id: string | undefined }) {
     value: number;
   } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: clears on selection
-  useEffect(() => setJoinNotice(null), [selectedId]);
+  useEffect(() => {
+    setJoinNotice(null);
+    setSwapNote(null);
+  }, [selectedId]);
   const detailsScrollRef = useScrollTopOnChange<HTMLDivElement>(
     selectedId ?? "",
   );
@@ -509,6 +532,22 @@ function Builder({ id }: { id: string | undefined }) {
   useEffect(() => {
     if (raw && draft) fill((project) => withMeshBoxes(project, raw));
   }, [raw, draft, fill]);
+  // The shapes nothing uses any more go once the unit is open (#7302). Once
+  // for each opening, since undo needs the ones a later edit leaves behind.
+  const { documents } = doc;
+  const { readSince, held, adopt } = geometry;
+  const unitId = draft?.id;
+  const cleared = useRef(false);
+  useEffect(() => {
+    if (readSince === null || !unitId || cleared.current) return;
+    cleared.current = true;
+    void clearUnusedMeshes(unitId, {
+      since: readSince,
+      documents: () => [...documents(), ...documentsBeingSaved(unitId)],
+      held,
+      adopt,
+    });
+  }, [readSince, unitId, documents, held, adopt]);
   const effectBitmaps = useEffectBitmaps(draft);
   // A unit imported whole has no parts and no atlas, so the parts library, the
   // compound library and the atlas picker are all hidden for it. Its UVs point
@@ -745,6 +784,24 @@ function Builder({ id }: { id: string | undefined }) {
   const [placingAnchor, setPlacingAnchor] = useState(false);
   /** The part chosen in the strip, waiting for a face to be clicked. */
   const [placingPart, setPlacingPart] = useState<Placing | null>(null);
+  /** The piece the turning point tool is on (#7278), or null while it is off.
+   *  An id rather than a switch, so selecting another piece ends it. */
+  const [pivotToolId, setPivotTool] = useState<string | null>(null);
+  /** The piece the split tool is on (#7280), the mesh it is about and the groups
+   *  picked, or null while it is off. */
+  const [splitting, setSplitting] = useState<{
+    pieceId: string;
+    meshId: string;
+    picked: ReadonlySet<number>;
+  } | null>(null);
+  /** Whether the flat view of the texture stands in place of the 3D view
+   *  (#7282). */
+  const [textureOpen, setTextureOpen] = useState(false);
+  /** While the meshes of a split are being written. */
+  const [writingSplit, setWritingSplit] = useState(false);
+  /** While the mesh of a merge is being written. */
+  const [writingMerge, setWritingMerge] = useState(false);
+  const [groupHover] = useState(createHoverStore);
   /**
    * Symmetry mode: a piece added now gets a mirrored twin the first time it is
    * put somewhere off the centre line, and the twin then follows it for as long
@@ -1076,11 +1133,12 @@ function Builder({ id }: { id: string | undefined }) {
         void notify({ title: t`Mount point`, body: refused, level: "warning" });
         return false;
       }
-      const inserted = placeModule(base, module, pack, target, waiting, () =>
-        crypto.randomUUID(),
-      );
+      const ids = repeatableIds();
+      const put = (project: LegoProject) =>
+        placeModule(project, module, pack, target, waiting, ids());
+      const inserted = put(base);
       if (!inserted) return false;
-      edit(() => inserted.project);
+      edit((project) => put(project)?.project ?? project);
       doc.selectMany(inserted.rootPieceIds);
       for (const pieceId of inserted.rootPieceIds)
         queueTwin(pieceId, inserted.presets.held);
@@ -1152,11 +1210,12 @@ function Builder({ id }: { id: string | undefined }) {
     position: Vec3,
     base: LegoProject,
   ): boolean {
-    const inserted = placeModuleAt(base, module, parentId, position, () =>
-      crypto.randomUUID(),
-    );
+    const ids = repeatableIds();
+    const put = (project: LegoProject) =>
+      placeModuleAt(project, module, parentId, position, ids());
+    const inserted = put(base);
     if (!inserted) return false;
-    edit(() => inserted.project);
+    edit((project) => put(project)?.project ?? project);
     doc.selectMany(inserted.rootPieceIds);
     for (const pieceId of inserted.rootPieceIds)
       queueTwin(pieceId, inserted.presets.held);
@@ -1841,16 +1900,14 @@ function Builder({ id }: { id: string | undefined }) {
       void notify({ title, body: refused, level: "warning" });
       return;
     }
-    const result = swapModule(
-      project,
-      pack,
-      pieceId,
-      module,
-      () => crypto.randomUUID(),
-      { symmetry: symmetry.on },
-    );
+    const ids = repeatableIds();
+    const put = (into: LegoProject) =>
+      swapModule(into, pack, pieceId, module, ids(), {
+        symmetry: symmetry.on,
+      });
+    const result = put(project);
     if (!result) return;
-    docRef.current.edit(() => result.project);
+    docRef.current.edit((current) => put(current)?.project ?? current);
     docRef.current.selectMany(result.rootPieceIds);
     const said = moduleSwapNotes(result, result.broken.length > 0);
     if (said.length > 0)
@@ -1904,7 +1961,136 @@ function Builder({ id }: { id: string | undefined }) {
   }
 
   function movePivot(pieceId: string, pivot: [number, number, number]) {
-    edit((project) => setPivot(project, pieceId, pivot));
+    if (!pack) return;
+    edit(
+      (project) =>
+        setPivots(
+          project,
+          symmetry.on ? pivotPartners(project, pack, pieceId) : [pieceId],
+          pivot,
+        ),
+      { alone: true },
+    );
+  }
+
+  /** Pick a group of the split tool's piece, or let go of one. */
+  function toggleGroup(group: number) {
+    if (writingSplit) return;
+    setSplitting((was) => {
+      if (!was) return was;
+      const picked = new Set(was.picked);
+      if (!picked.delete(group)) picked.add(group);
+      return { ...was, picked };
+    });
+  }
+
+  /**
+   * Make the picked groups a new piece. The two meshes are written before the
+   * document changes, so a write that fails leaves everything as it was.
+   */
+  async function splitPicked() {
+    if (!splitting || !draft || !raw || !pack || writingSplit) return;
+    const unitId = draft.id;
+    const { pieceId, meshId, picked } = splitting;
+    const cut = cutGroups(raw, meshId, picked, {
+      rest: crypto.randomUUID(),
+      cut: crypto.randomUUID(),
+    });
+    if (!cut) return;
+    setWritingSplit(true);
+    try {
+      const written = await addMeshes(unitId, [cut.rest, cut.cut]);
+      const rest = written.byId.get(cut.rest.id);
+      const made = written.byId.get(cut.cut.id);
+      const now = docRef.current;
+      if (!rest || !made || now.project?.id !== unitId) return;
+      geometry.adopt(written);
+      // The piece may have been changed while the file was written.
+      if (pieceById(now.project, pieceId)?.meshId !== meshId) return;
+      const newId = crypto.randomUUID();
+      const meshes = { rest, cut: made };
+      now.edit(
+        (project) => splitPiece(project, pack, pieceId, meshId, meshes, newId),
+        { alone: true },
+      );
+      if (now.selectedId === pieceId) now.select(newId);
+      const next = splitPiece(
+        now.project,
+        pack,
+        pieceId,
+        meshId,
+        meshes,
+        newId,
+      );
+      const detached = now.project.pieces
+        .filter((p) => p.connection && !pieceById(next, p.id)?.connection)
+        .map((p) => p.name)
+        .join(", ");
+      if (detached) {
+        void notify({
+          title: t`Split piece`,
+          body: t`Detached: ${detached}`,
+          level: "info",
+        });
+      }
+    } catch (error) {
+      void notify({
+        title: t`Couldn't split the piece`,
+        body: describeError(error),
+        level: "error",
+      });
+    } finally {
+      setWritingSplit(false);
+    }
+  }
+
+  /**
+   * Make the pieces one, which keeps the name of `keptId`. The mesh is written
+   * before the document changes, as a split does it.
+   */
+  async function merge(pieceIds: string[], keptId: string) {
+    if (!draft || !raw || !pack || writingMerge) return;
+    const failed = (body: string) =>
+      void notify({
+        title: t`Couldn't merge the pieces`,
+        body,
+        level: "error",
+      });
+    const made = mergePieces(
+      draft,
+      pack,
+      raw,
+      pieceIds,
+      keptId,
+      crypto.randomUUID(),
+    );
+    if ("refused" in made) {
+      failed(made.refused);
+      return;
+    }
+    setWritingMerge(true);
+    try {
+      const written = await addMeshes(draft.id, [made.mesh]);
+      const now = docRef.current;
+      if (now.project?.id !== draft.id) return;
+      geometry.adopt(written);
+      // Every piece's place is worked into the mesh, so it is only right for the
+      // document it was made from.
+      if (now.project !== draft) {
+        failed(
+          t`The unit changed while the pieces were being merged. Try again.`,
+        );
+        return;
+      }
+      now.edit((project) => (project === draft ? made.project : project), {
+        alone: true,
+      });
+      now.select(keptId);
+    } catch (error) {
+      failed(describeError(error));
+    } finally {
+      setWritingMerge(false);
+    }
   }
 
   // Placing is one anchor at a time: the click is aimed at a spot, and staying
@@ -2009,9 +2195,16 @@ function Builder({ id }: { id: string | undefined }) {
       });
     }
 
-    const inserted = doc.insert(pasted, selectedId ?? draft.rootPieceId);
+    // Read off the document, because the paste may have waited for a change to
+    // the unit's file, such as a split, that then made an edit.
+    const now = docRef.current;
+    if (!now.project) return;
+    const inserted = now.insert(
+      pasted,
+      now.selectedId ?? now.project.rootPieceId,
+    );
     if (inserted.rootPieceIds.length === 0) return;
-    doc.selectMany(inserted.rootPieceIds);
+    now.selectMany(inserted.rootPieceIds);
     for (const pieceId of inserted.rootPieceIds)
       queueTwin(pieceId, inserted.held);
   }
@@ -2494,7 +2687,58 @@ function Builder({ id }: { id: string | undefined }) {
   // What the pivot choices are measured from: the part's box, a shape's, or for
   // a lifted piece the box of its mesh.
   const selectedBox = selected ? pieceOwnBox(pack, selected) : undefined;
-  const pivotBox = selectedBox ? { bbox: selectedBox } : null;
+  const turnsAbout =
+    selected && selectedBox ? pivotMenu({ bbox: selectedBox }, selected) : null;
+  // A tool that takes clicks on the selected piece is on only while all of this
+  // holds, and once one part fails it is forgotten, so it does not come back by
+  // itself.
+  const canHaveTool = (pieceId: string) =>
+    selectedIds.length === 1 &&
+    selectedIds[0] === pieceId &&
+    selected?.id === pieceId &&
+    !isEffectivelyHidden(draft, pieceId) &&
+    asideOpen &&
+    aside === "pieces" &&
+    !playing &&
+    !posing &&
+    !placingPart &&
+    !placingAnchor;
+  const pivotPieceId =
+    turnsAbout && pivotToolId !== null && canHaveTool(pivotToolId)
+      ? pivotToolId
+      : null;
+  if (pivotToolId !== null && pivotPieceId === null) setPivotTool(null);
+  const splitGroups =
+    splitting &&
+    raw &&
+    canHaveTool(splitting.pieceId) &&
+    selected?.meshId === splitting.meshId
+      ? meshGroups(raw, splitting.meshId)
+      : null;
+  if (splitting && !splitGroups) setSplitting(null);
+  // The texture view ends for anything that needs the 3D view.
+  const showTexture =
+    textureOpen &&
+    imported !== null &&
+    (aside === "texture" || aside === "pieces") &&
+    !playing &&
+    !posing &&
+    !placingPart &&
+    !placingAnchor &&
+    pivotPieceId === null &&
+    splitting === null;
+  if (textureOpen && !showTexture) setTextureOpen(false);
+  function openTexture() {
+    stopPlayback();
+    setPosingMode(false);
+    setPlacingPart(null);
+    setPlacingAnchor(false);
+    setPivotTool(null);
+    setSplitting(null);
+    // The Timeline tab holds the unit in a pose, which needs the 3D view.
+    if (strip === "timeline") setStrip("script");
+    setTextureOpen(true);
+  }
   // Whether "whole model" flip, mirror and recalculate normals have anything
   // to reach: an imported unit with every geometry piece deleted has none,
   // same as a unit built out of parts.
@@ -2635,7 +2879,7 @@ function Builder({ id }: { id: string | undefined }) {
             <div
               className={cn(
                 "relative min-h-0 flex-1",
-                stripOpen && stripFull && "hidden",
+                (showTexture || (stripOpen && stripFull)) && "hidden",
               )}
             >
               <ModelViewport
@@ -3143,6 +3387,23 @@ function Builder({ id }: { id: string | undefined }) {
                   showAimPoint: asideOpen && aside === "aim",
                   onAimChange: setAimPoint,
                 }}
+                pivotTool={{
+                  pieceId: pivotPieceId,
+                  onChange: movePivot,
+                  onStop: () => setPivotTool(null),
+                }}
+                splitTool={
+                  splitting && splitGroups && splitGroups.triangles.length > 1
+                    ? {
+                        pieceId: splitting.pieceId,
+                        groups: splitGroups,
+                        picked: splitting.picked,
+                        hover: groupHover,
+                        onToggle: toggleGroup,
+                        onStop: () => setSplitting(null),
+                      }
+                    : null
+                }
                 guides={{ onEdit: edit }}
                 packResize={
                   imported
@@ -3151,6 +3412,23 @@ function Builder({ id }: { id: string | undefined }) {
                 }
               />
             </div>
+
+            {showTexture && imported ? (
+              <div
+                className={cn(
+                  "relative min-h-0 flex-1",
+                  stripOpen && stripFull && "hidden",
+                )}
+              >
+                <TextureView
+                  imported={imported}
+                  project={draft}
+                  raw={raw}
+                  selectedIds={selectedIds}
+                  onClose={() => setTextureOpen(false)}
+                />
+              </div>
+            ) : null}
 
             {/* Parts and Compounds are hidden for an imported unit, which has no
               parts to reach for: its UVs point onto its own texture rather than
@@ -3371,13 +3649,18 @@ function Builder({ id }: { id: string | undefined }) {
                         void deleteCompound(compoundId)
                       }
                       onRenameModule={(compound, name) =>
-                        void saveCompound({ ...compound, name })
+                        void changeCompound(compound, (now) => ({
+                          ...now,
+                          name,
+                        }))
                       }
                       onCopyModule={saveCompound}
                       onSaveModuleFile={moduleFiles.saveFile}
                       onShareModule={shareModule}
                       onLabelsModule={(compound, labels) =>
-                        void saveCompound(withLabels(compound, labels))
+                        void changeCompound(compound, (now) =>
+                          withLabels(now, labels),
+                        )
                       }
                       gameUnits={
                         <GameUnitBrowser
@@ -3494,6 +3777,10 @@ function Builder({ id }: { id: string | undefined }) {
                   imported={imported}
                   unitName={draft.unitName}
                   onChange={changeTextures}
+                  viewing={showTexture}
+                  onView={() =>
+                    showTexture ? setTextureOpen(false) : openTexture()
+                  }
                 />
               ) : aside === "skeleton" && skeletonPlan ? (
                 <ProportionsPanel
@@ -3745,6 +4032,18 @@ function Builder({ id }: { id: string | undefined }) {
                         }
                         onDistribute={(axis) =>
                           arrangeSet({ kind: "distribute", axis })
+                        }
+                        merging={
+                          pack && raw
+                            ? {
+                                pack,
+                                raw,
+                                disabled: playing || posing,
+                                busy: writingMerge,
+                                onMerge: (pieceIds, keptId) =>
+                                  void merge(pieceIds, keptId),
+                              }
+                            : undefined
                         }
                       />
                     ) : selected ? (
@@ -4016,30 +4315,10 @@ function Builder({ id }: { id: string | undefined }) {
                                     <Trans>Fix</Trans>
                                   </Button>
                                 </div>
-                                <div className="mt-1.5 flex items-center gap-2">
-                                  <label
-                                    htmlFor="lego-normals-angle"
-                                    className="text-xs text-muted-foreground"
-                                  >
-                                    <Trans>Smoothing angle</Trans>
-                                  </label>
-                                  <Input
-                                    id="lego-normals-angle"
-                                    inputMode="decimal"
-                                    value={String(normalsAngle)}
-                                    onChange={(event) => {
-                                      const value = Number(event.target.value);
-                                      if (Number.isFinite(value))
-                                        setNormalsAngle(value);
-                                    }}
-                                    className="h-6 w-16 text-right"
-                                  />
-                                  <span className="text-xs text-muted-foreground">
-                                    <Trans>
-                                      degrees, for the next recalculation
-                                    </Trans>
-                                  </span>
-                                </div>
+                                <SmoothingAngleField
+                                  value={normalsAngle}
+                                  onCommit={setNormalsAngle}
+                                />
                               </div>
                             ) : null}
 
@@ -4248,54 +4527,52 @@ function Builder({ id }: { id: string | undefined }) {
                               </div>
                             ) : null}
 
-                            {pivotBox ? (
-                              <div className="mt-2">
-                                <div className="flex items-center gap-1">
-                                  <span className="text-xs text-muted-foreground">
-                                    <Trans>Turns about</Trans>
-                                  </span>
-                                  <HelpPopover label={t`About the pivot point`}>
-                                    <p>
-                                      <Trans>
-                                        The point this piece turns about, and
-                                        that its children hang from. A leg wants
-                                        its top, not its middle.
-                                      </Trans>
-                                    </p>
-                                  </HelpPopover>
-                                </div>
-                                <Select
-                                  value={
-                                    currentPivot(pivotBox, selected.pivot) ??
-                                    "middle"
+                            {turnsAbout ? (
+                              <TurningPoint
+                                menu={turnsAbout}
+                                pivot={selected.pivot ?? [0, 0, 0]}
+                                moving={pivotPieceId === selected.id}
+                                disabled={playing || posing}
+                                onMovingChange={(moving) => {
+                                  if (moving) {
+                                    setPlacingAnchor(false);
+                                    setPlacingPart(null);
+                                    setSplitting(null);
                                   }
-                                  onValueChange={(id) => {
-                                    const choice = pivotChoices(pivotBox).find(
-                                      (option) => option.id === id,
-                                    );
-                                    if (choice)
-                                      movePivot(selected.id, choice.position);
-                                  }}
-                                >
-                                  <SelectTrigger
-                                    size="sm"
-                                    className="mt-1 w-full"
-                                    aria-label={t`Pivot point`}
-                                  >
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {pivotChoices(pivotBox).map((choice) => (
-                                      <SelectItem
-                                        key={choice.id}
-                                        value={choice.id}
-                                      >
-                                        {choice.label}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
+                                  setPivotTool(moving ? selected.id : null);
+                                }}
+                                onChange={(pivot) =>
+                                  movePivot(selected.id, pivot)
+                                }
+                              />
+                            ) : null}
+
+                            {selected.meshId &&
+                            raw?.byId.has(selected.meshId) ? (
+                              <SplitPiece
+                                triangles={splitGroups?.triangles ?? null}
+                                picked={splitting?.picked ?? NO_GROUPS}
+                                hover={groupHover}
+                                disabled={playing || posing}
+                                busy={writingSplit}
+                                onActiveChange={(active) => {
+                                  groupHover.set(null);
+                                  if (!active || !selected.meshId) {
+                                    setSplitting(null);
+                                    return;
+                                  }
+                                  setPlacingAnchor(false);
+                                  setPlacingPart(null);
+                                  setPivotTool(null);
+                                  setSplitting({
+                                    pieceId: selected.id,
+                                    meshId: selected.meshId,
+                                    picked: NO_GROUPS,
+                                  });
+                                }}
+                                onToggle={toggleGroup}
+                                onSplit={() => void splitPicked()}
+                              />
                             ) : null}
 
                             <AnchorList

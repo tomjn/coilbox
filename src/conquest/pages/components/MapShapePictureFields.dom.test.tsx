@@ -1,9 +1,7 @@
 // @vitest-environment happy-dom
 /**
  * The map's style, planet, world, shape and size, chosen by picture (issue
- * #6370). Each control offers what its dropdown offers, in `MapShapeFields`,
- * and passes back the same patch, so choosing by picture makes the map that
- * choosing from the list made.
+ * #6370). New operation and the campaign builder draw these (issue #6995).
  */
 import {
   cleanup,
@@ -23,31 +21,8 @@ import {
 import type { MapSkin } from "../../model";
 import { PLANETS } from "../../planets";
 import { RADIUS_CHOICES } from "../../realstars";
-import { MapShapeFields } from "./MapShapeFields";
 import { MapShapePictureFields } from "./MapShapePictureFields";
 import type { MapShapeValue } from "./mapShapeOptions";
-
-// The registry select opens a popover, which is more than the comparison with
-// the dropdowns needs. A native one takes the same props.
-vi.mock("@/components/OptionSelect", () => ({
-  OptionSelect: ({
-    value,
-    onValueChange,
-    options,
-  }: {
-    value: string;
-    onValueChange: (v: string) => void;
-    options: { value: string; label: string; disabled?: boolean }[];
-  }) => (
-    <select value={value} onChange={(e) => onValueChange(e.target.value)}>
-      {options.map((o) => (
-        <option key={o.value} value={o.value} disabled={o.disabled}>
-          {o.label}
-        </option>
-      ))}
-    </select>
-  ),
-}));
 
 afterEach(cleanup);
 
@@ -233,7 +208,7 @@ describe("MapShapePictureFields: what each control offers", () => {
     ).toBeTruthy();
   });
 
-  it("shows a size that is locked as the default, as the dropdown does", () => {
+  it("shows a size that is locked as the default", () => {
     draw({ style: "galaxy", nodeCount: 120 });
     expect(chosenValueOf(group("Map size"))).toBe("18");
     cleanup();
@@ -242,69 +217,69 @@ describe("MapShapePictureFields: what each control offers", () => {
   });
 });
 
-describe("MapShapePictureFields: the same values as the dropdowns", () => {
-  /** What each control offers, top to bottom, and what it shows as chosen. */
-  const offeredBy = (
-    Fields: typeof MapShapePictureFields | typeof MapShapeFields,
-    value: MapShapeValue,
-    ceiling: number,
-  ) => {
-    render(<Fields value={value} onChange={() => {}} ceiling={ceiling} />);
-    const controls = [
-      ...document.querySelectorAll<HTMLElement>("[role=radiogroup], select"),
-    ];
-    const read = controls.map((c) => ({
-      values: valuesOf(c),
-      chosen: chosenValueOf(c),
-    }));
-    cleanup();
-    return read;
+describe("MapShapePictureFields: every value on offer", () => {
+  const PLAIN = [
+    "random",
+    "scatter",
+    "spiral",
+    "clusters",
+    "ring",
+    "loop",
+    "line",
+    "grid",
+  ];
+  const LAND = [
+    "random",
+    "continent",
+    "coast",
+    "continents",
+    "archipelago",
+    "inlandsea",
+    "landlocked",
+  ];
+  // Nobody can cross these two planets' seas, so the land is one piece.
+  const ONE_LAND = ["random", "continent", "coast", "inlandsea", "landlocked"];
+  const SIZES = ["12", "18", "28", "40", "56", "80", "120"];
+
+  const shapesOf = (style: MapSkin, planet: MapShapeValue["planet"]) => {
+    if (style === "galaxy") return [...PLAIN, "realstars"];
+    if (style === "theatre") return PLAIN;
+    return planet === "volcanic" || planet === "acid" ? ONE_LAND : LAND;
   };
 
-  const planets: (MapShapeValue["planet"] | undefined)[] = [
-    undefined,
-    ...PLANETS,
-  ];
-
   for (const style of STYLES) {
-    for (const planet of planets) {
+    const land = style === "cities" || style === "territories";
+    for (const planet of [undefined, ...PLANETS]) {
       for (const ceiling of [0, 3]) {
         it(`${style} on ${planet ?? "Surprise me"}, level ${ceiling}`, () => {
-          const value: MapShapeValue = { style, nodeCount: 28, planet };
-          expect(offeredBy(MapShapePictureFields, value, ceiling)).toEqual(
-            offeredBy(MapShapeFields, value, ceiling),
-          );
+          draw({ style, nodeCount: 28, planet }, { ceiling });
+          const drawn = screen
+            .getAllByRole("radiogroup")
+            .map((g) => ({ chosen: chosenValueOf(g), values: valuesOf(g) }));
+          const landOnly = [
+            { chosen: planet ?? "random", values: ["random", ...PLANETS] },
+            { chosen: "flat", values: ["flat", "globe"] },
+          ];
+          expect(drawn).toEqual([
+            { chosen: style, values: STYLES },
+            ...(land ? landOnly : []),
+            { chosen: "random", values: shapesOf(style, planet) },
+            { chosen: "28", values: ceiling === 3 ? [...SIZES, "160"] : SIZES },
+          ]);
         });
       }
     }
   }
 
-  it("real stars, with the radius", () => {
-    const value: MapShapeValue = {
-      style: "galaxy",
-      nodeCount: 18,
-      layout: "realstars",
-      radiusLy: 14,
-    };
-    expect(offeredBy(MapShapePictureFields, value, 0)).toEqual(
-      offeredBy(MapShapeFields, value, 0),
-    );
-  });
-
-  it("a size and a shape that are not offered, shown as the default", () => {
-    const value: MapShapeValue = {
-      style: "theatre",
-      nodeCount: 120,
-      layout: "realstars",
-    };
-    expect(offeredBy(MapShapePictureFields, value, 0)).toEqual(
-      offeredBy(MapShapeFields, value, 0),
-    );
+  it("shows a size and a shape that are not offered as the default", () => {
+    draw({ style: "theatre", nodeCount: 120, layout: "realstars" });
+    expect(chosenValueOf(group("Shape"))).toBe("random");
+    expect(chosenValueOf(group("Map size"))).toBe("18");
   });
 });
 
 describe("MapShapePictureFields: choosing", () => {
-  it("passes back the same patch a dropdown does, one field at a time", () => {
+  it("passes back only the field that was changed", () => {
     const { onChange } = draw({ style: "cities", nodeCount: 18 });
     press("Map style", "territories");
     press("Planet", "moon");

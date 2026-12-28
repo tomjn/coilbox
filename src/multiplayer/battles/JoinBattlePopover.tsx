@@ -6,7 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { BATTLE_PASSWORD_REFUSAL, battleKeyFor } from "@/deeplink/parse";
+import { battleKeyFor, battlePasswordRefusal } from "@/deeplink/parse";
 import type { LobbyProtocol } from "@/lobby-servers/config";
 import { leaveAndLabel } from "./oneBattle";
 
@@ -73,7 +73,7 @@ export function JoinBattlePopover({
             // #3410). Zero-K sends it as JSON and takes any password.
             const sent = needsPassword ? battleKeyFor(protocol, key) : key;
             if (sent === null) {
-              setRefusal(BATTLE_PASSWORD_REFUSAL);
+              setRefusal(battlePasswordRefusal());
               return;
             }
             onSubmit(sent);

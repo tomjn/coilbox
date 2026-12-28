@@ -32,7 +32,7 @@ use std::time::Duration;
 use coilbox_lobby_protocol::server::{
     line, parse_client_line, ClientCommand, Outbound, PeerId, RoomConfig, RoomState,
 };
-use coilbox_lobby_protocol::Battle;
+use coilbox_lobby_protocol::{password_hash, Battle};
 use futures_util::{SinkExt, StreamExt};
 use serde::Serialize;
 use tokio::net::{TcpListener, TcpStream};
@@ -70,8 +70,12 @@ pub type Addresses = Arc<dyn Fn() -> Vec<Ipv4Addr> + Send + Sync>;
 #[derive(Clone, Debug)]
 pub struct RoomOptions {
     /// The player who holds host powers. Their client connects over loopback
-    /// like anybody else, so the name is the only thing that marks them out.
+    /// like anybody else, so the name and [`RoomOptions::host_key`] are what mark
+    /// them out.
     pub host: String,
+    /// The key the host's own client logs in with, in the password slot. Made
+    /// new for each room by the caller.
+    pub host_key: String,
     /// The address a joining engine dials, announced in `BATTLEOPENED`, when the
     /// host has one in mind. The mapped public address behind a router, or
     /// anything else the room cannot work out for itself.
@@ -110,6 +114,10 @@ pub struct RoomStatus {
     /// dials over loopback and what a joiner has to be given.
     pub port: u16,
     pub host: String,
+    /// See [`RoomOptions::host_key`]. Here so the host's own client can log in
+    /// again after its connection breaks or its window reloads. This status is
+    /// only ever read on the host's machine.
+    pub host_key: String,
     pub ip: String,
     pub approve_joins: bool,
     /// Whether this room is announcing itself on the local network.
@@ -340,6 +348,7 @@ impl Room {
 
         let state = RoomState::new(RoomConfig {
             host: options.host.clone(),
+            host_key_hash: password_hash(&options.host_key),
             ip,
             approve_joins: options.approve_joins,
         });
@@ -782,6 +791,7 @@ fn status_of(state: &RoomState, options: &RoomOptions, port: u16, peers: usize) 
     RoomStatus {
         port,
         host: options.host.clone(),
+        host_key: options.host_key.clone(),
         // Off the room and not off the options: a room that works its own
         // address out has moved since, and this is what the host's own screen
         // reads.

@@ -103,6 +103,38 @@ describe("FitPlanDrawer", () => {
     expect(row(/^Front left thigh/).textContent).toContain("Unmatched");
   });
 
+  describe("once the highlighted bone has left the plan (#6826)", () => {
+    /** Wheels, with the turret row highlighted and then taken away. */
+    function gunTakenAway(before: (select: (id: string) => void) => void) {
+      const shown = show();
+      fireEvent.click(screen.getByRole("button", { name: /Wheels/ }));
+      before(shown.select);
+      fireEvent.click(screen.getByLabelText("Gun"));
+      fireEvent.click(row(/^Turret/));
+      fireEvent.click(screen.getByLabelText("Gun"));
+      expect(screen.queryByRole("button", { name: /^Turret/ })).toBeNull();
+      return shown;
+    }
+    const pressed = () => screen.getAllByRole("button", { pressed: true });
+
+    it("keeps a matched piece on its bone when it is selected again", () => {
+      const { select } = gunTakenAway((pick) => pick("lthigh"));
+      const matched = row(/lthigh$/);
+      select(null);
+      select("lthigh");
+      expect(row(/lthigh$/)).toBe(matched);
+    });
+
+    it("gives a new piece to the bone it highlights instead", () => {
+      const { select } = gunTakenAway(() => {});
+      expect(pressed()).toHaveLength(1);
+      const bone = pressed()[0];
+      expect(bone.textContent).toContain("Unmatched");
+      select("lthigh");
+      expect(bone.textContent).toContain("lthigh");
+    });
+  });
+
   it("offers a suggestion and takes it only when confirmed", () => {
     show();
     fireEvent.click(screen.getByRole("button", { name: /Two legs/ }));

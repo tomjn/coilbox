@@ -5,17 +5,10 @@ import {
   groundReads,
   readSavedGroundDetail,
   splatChannels,
-  tileScale,
   tileSizeOf,
 } from "./groundDetail";
 
 describe("tile size to splats.texScales", () => {
-  it("is one over the elmos a tile covers", () => {
-    expect(tileScale(100)).toBe(0.01);
-    expect(tileScale(50)).toBe(0.02);
-    expect(tileScale(400)).toBe(0.0025);
-  });
-
   it("takes 100 elmos for an empty field and refuses nothing or less", () => {
     expect(tileSizeOf("")).toBe(100);
     expect(tileSizeOf("0")).toBeNaN();

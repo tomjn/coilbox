@@ -176,6 +176,8 @@ interface Props {
 /** What is still in the game folder under one name the unit no longer uses. */
 interface Leftover {
   stale: StaleExport;
+  /** True when the folder could not be read, so what is in it is not known. */
+  unread: boolean;
   /** Files still exactly as coilbox wrote them, so it can offer to remove them. */
   ours: string[];
   /** Files under that name that coilbox did not write, or no longer recognises. */
@@ -185,8 +187,8 @@ interface Leftover {
 /** One loadout's line in the answer to exporting every loadout. */
 interface BatchLine {
   unitName: string;
-  /** Null when it went through. */
-  problem: string | null;
+  /** What was written, or why the unit was not. */
+  outcome: Done | { state: "failed"; message: string };
 }
 
 type Result =
@@ -431,6 +433,55 @@ function FieldChanges({
   );
 }
 
+/** The parts of an export that failed when the unit itself was written. */
+function ExportWarnings({ done }: { done: Done }) {
+  const donePictureProblem = done.pictureProblem;
+  const doneLockedProblem = done.lockedProblem;
+  const doneSkeletonProblem = done.skeletonProblem;
+  const doneBlenderProblem = done.blenderProblem;
+  return (
+    <>
+      {done.weaponsMissing.map((line) => (
+        <p key={line} className="text-destructive">
+          <Trans>Weapon left out: {line}</Trans>
+        </p>
+      ))}
+      {donePictureProblem ? (
+        <p className="text-destructive">
+          <Trans>
+            The unit is exported, but the build picture is not:{" "}
+            {donePictureProblem}
+          </Trans>
+        </p>
+      ) : null}
+      {doneLockedProblem ? (
+        <p className="text-destructive">
+          <Trans>
+            The unit is exported, but the list of locked units is not:{" "}
+            {doneLockedProblem}
+          </Trans>
+        </p>
+      ) : null}
+      {doneSkeletonProblem ? (
+        <p className="text-destructive">
+          <Trans>
+            The unit is exported, but its skeleton file is not:{" "}
+            {doneSkeletonProblem}
+          </Trans>
+        </p>
+      ) : null}
+      {doneBlenderProblem ? (
+        <p className="text-destructive">
+          <Trans>
+            The unit is exported, but the Blender files are not:{" "}
+            {doneBlenderProblem}
+          </Trans>
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * What a unit's textures come to on export: imported pictures, a sheet made
  * from mixed parts, or the atlas its parts share. Asked of each unit written,
@@ -568,7 +619,7 @@ export function ExportDrawer({
   // opens and again after each export (issue #2680). Null until the first look,
   // so an empty list means "nothing left behind" rather than "not asked yet".
   const [leftovers, setLeftovers] = useState<Leftover[] | null>(null);
-  const [clearing, setClearing] = useState<string | null>(null);
+  const [clearing, setClearing] = useState<StaleExport | null>(null);
 
   const staleExports = project.staleExports;
   useEffect(() => {
@@ -589,12 +640,17 @@ export function ExportDrawer({
               digests: digestsOf(entry.files),
               dryRun: true,
             });
-            return { stale: entry, ours: seen.ours, kept: seen.kept };
+            return {
+              stale: entry,
+              unread: false,
+              ours: seen.ours,
+              kept: seen.kept,
+            };
           } catch {
             // A folder that has moved, or one this build cannot read. Nothing
-            // to offer and nothing to say, so it drops out of the list rather
-            // than becoming an error the user cannot act on.
-            return { stale: entry, ours: [], kept: [] };
+            // to offer, so it is not shown. The project keeps the name, because
+            // the folder can come back with the files still in it.
+            return { stale: entry, unread: true, ours: [], kept: [] };
           }
         }),
       );
@@ -605,7 +661,11 @@ export function ExportDrawer({
       setLeftovers(left);
       // A name whose files are gone, deleted by hand or by an earlier run, has
       // nothing left to say, so the project stops carrying it.
-      if (left.length < found.length) onStale(left.map((entry) => entry.stale));
+      const remembered = found.filter(
+        (entry) => entry.unread || left.includes(entry),
+      );
+      if (remembered.length < found.length)
+        onStale(remembered.map((entry) => entry.stale));
     })();
     return () => {
       live = false;
@@ -685,7 +745,7 @@ export function ExportDrawer({
   }
 
   async function clearStale(entry: Leftover) {
-    setClearing(entry.stale.unitName);
+    setClearing(entry.stale);
     try {
       const gone = await legoExportStale({
         dir: entry.stale.dir,
@@ -696,7 +756,7 @@ export function ExportDrawer({
       const left = (leftovers ?? []).flatMap((other) =>
         other.stale === entry.stale
           ? gone.kept.length > 0
-            ? [{ stale: other.stale, ours: [], kept: gone.kept }]
+            ? [{ ...other, ours: [], kept: gone.kept }]
             : []
           : [other],
       );
@@ -743,10 +803,6 @@ export function ExportDrawer({
   const sheetTexture1 = sheetNames.texture1;
   const sheetTexture2 = sheetNames.texture2;
   const done = result.state === "done" ? result : null;
-  const donePictureProblem = done?.pictureProblem ?? "";
-  const doneLockedProblem = done?.lockedProblem ?? "";
-  const doneSkeletonProblem = done?.skeletonProblem ?? "";
-  const doneBlenderProblem = done?.blenderProblem ?? "";
   const texturesKept = done?.texturesKept.join(", ") ?? "";
   const texturesKeptCount = done?.texturesKept.length ?? 0;
   const scaledSizes =
@@ -1173,12 +1229,14 @@ export function ExportDrawer({
     const lines: BatchLine[] = [];
     for (const target of targets) {
       try {
-        await exportOne(target);
-        lines.push({ unitName: target.unit.unitName, problem: null });
+        lines.push({
+          unitName: target.unit.unitName,
+          outcome: await exportOne(target),
+        });
       } catch (error) {
         lines.push({
           unitName: target.unit.unitName,
-          problem: describeError(error),
+          outcome: { state: "failed", message: describeError(error) },
         });
       }
     }
@@ -1739,7 +1797,7 @@ export function ExportDrawer({
                             disabled={clearing !== null}
                             onClick={() => void clearStale(entry)}
                           >
-                            {clearing === staleName
+                            {clearing === entry.stale
                               ? t`Removing`
                               : plural(oursCount, {
                                   one: "Remove the # file",
@@ -1797,16 +1855,26 @@ export function ExportDrawer({
             {batch ? (
               <ul className="flex flex-col gap-1 text-xs">
                 {batch.map((line) => {
-                  const { problem } = line;
+                  const { outcome } = line;
                   const lineName = line.unitName;
+                  if (outcome.state === "failed") {
+                    const problem = outcome.message;
+                    return (
+                      <li key={lineName} className="text-destructive">
+                        {t`${lineName} was not written: ${problem}`}
+                      </li>
+                    );
+                  }
                   return (
-                    <li
-                      key={lineName}
-                      className={problem ? "text-destructive" : undefined}
-                    >
-                      {problem
-                        ? t`${lineName} was not written: ${problem}`
-                        : t`${lineName} written`}
+                    <li key={lineName} className="flex flex-col gap-1">
+                      <span>{t`${lineName} written`}</span>
+                      <FieldChanges
+                        changes={outcome.unitDefFields.filter(
+                          (field) => field.change === "refused",
+                        )}
+                        built={outcome.built}
+                      />
+                      <ExportWarnings done={outcome} />
                     </li>
                   );
                 })}
@@ -1917,11 +1985,6 @@ export function ExportDrawer({
                     {written}
                   </code>
                 ))}
-                {result.weaponsMissing.map((line) => (
-                  <p key={line} className="text-destructive">
-                    <Trans>Weapon left out: {line}</Trans>
-                  </p>
-                ))}
                 {result.language ? (
                   <code className="break-all">{result.language}</code>
                 ) : null}
@@ -1933,14 +1996,6 @@ export function ExportDrawer({
                     <Trans>
                       A build picture was already there that coilbox did not
                       write, and has been left alone.
-                    </Trans>
-                  </p>
-                ) : null}
-                {result.pictureProblem ? (
-                  <p className="text-destructive">
-                    <Trans>
-                      The unit is exported, but the build picture is not:{" "}
-                      {donePictureProblem}
                     </Trans>
                   </p>
                 ) : null}
@@ -1973,27 +2028,11 @@ export function ExportDrawer({
                     ))}
                   </p>
                 ) : null}
-                {result.lockedProblem ? (
-                  <p className="text-destructive">
-                    <Trans>
-                      The unit is exported, but the list of locked units is not:{" "}
-                      {doneLockedProblem}
-                    </Trans>
-                  </p>
-                ) : null}
                 {result.skeletonFiles.map((path) => (
                   <code key={path} className="break-all">
                     {path}
                   </code>
                 ))}
-                {result.skeletonProblem ? (
-                  <p className="text-destructive">
-                    <Trans>
-                      The unit is exported, but its skeleton file is not:{" "}
-                      {doneSkeletonProblem}
-                    </Trans>
-                  </p>
-                ) : null}
                 {result.glb ? (
                   <code className="break-all">{result.glb}</code>
                 ) : null}
@@ -2017,14 +2056,7 @@ export function ExportDrawer({
                     </Trans>
                   </p>
                 ) : null}
-                {result.blenderProblem ? (
-                  <p className="text-destructive">
-                    <Trans>
-                      The unit is exported, but the Blender files are not:{" "}
-                      {doneBlenderProblem}
-                    </Trans>
-                  </p>
-                ) : null}
+                <ExportWarnings done={result} />
                 <ShowMe path={result.model} />
               </div>
             ) : null}

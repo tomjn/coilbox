@@ -214,13 +214,14 @@ pub fn minify_lua(source: &str) -> String {
         }
         if c == '-' && chars.get(i + 1) == Some(&'-') {
             // A long comment runs to its matching bracket, across as many
-            // lines as it likes. A plain one ends at the first newline.
+            // lines as it likes. A plain one ends at the first
+            // line feed or carriage return.
             if let Some(level) = long_bracket_level(&chars, i + 2) {
                 let body = i + 2 + level + 2;
                 i = long_bracket_close(&chars, body, level).unwrap_or(chars.len());
             } else {
                 i += 2;
-                while i < chars.len() && chars[i] != '\n' {
+                while i < chars.len() && chars[i] != '\n' && chars[i] != '\r' {
                     i += 1;
                 }
             }
@@ -611,6 +612,13 @@ mod tests {
     fn minify_drops_a_long_comment_whole() {
         let minified = minify_lua("do --[[ a comment\nacross lines ]] x = 1 end");
         assert_eq!(minified, "do x = 1 end");
+    }
+
+    /// Issue #7046. Lua ends a plain comment at a lone carriage return too.
+    #[test]
+    fn minify_ends_a_comment_at_a_carriage_return() {
+        assert_eq!(minify_lua("a = 1 -- one\rb = 2"), "a = 1 b = 2");
+        assert_eq!(minify_lua("a = 1 -- one\r\nb = 2"), "a = 1 b = 2");
     }
 
     /// An index is not a string. `a[b[1]]` must survive as itself, while

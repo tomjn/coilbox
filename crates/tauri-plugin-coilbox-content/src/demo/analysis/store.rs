@@ -459,6 +459,9 @@ pub fn list(dir: &Path) -> Vec<StoredAnalysis> {
 pub struct EventPage {
     /// The lines asked for, each as the logger wrote it.
     pub events: Vec<serde_json::Value>,
+    /// Where each of `events` is in the whole log, counting from 0, so a caller
+    /// that reads kinds apart can put them in the logger's order.
+    pub positions: Vec<usize>,
     /// How many lines matched `kinds` in the whole file, so a caller knows
     /// whether there is more.
     pub total: usize,
@@ -482,10 +485,11 @@ pub fn read_events(
         lines_of(&path).map_err(|e| format!("no analysis is stored for this replay: {e}"))?;
     let mut page = EventPage {
         events: Vec::new(),
+        positions: Vec::new(),
         total: 0,
     };
     // The first line is the provenance.
-    for line in lines.skip(1) {
+    for (position, line) in lines.skip(1).enumerate() {
         let line = line.map_err(|e| format!("could not read the stored analysis: {e}"))?;
         let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) else {
             continue;
@@ -496,6 +500,7 @@ pub fn read_events(
         }
         if page.total >= offset && limit.is_none_or(|limit| page.events.len() < limit) {
             page.events.push(value);
+            page.positions.push(position);
         }
         page.total += 1;
     }
@@ -582,7 +587,8 @@ pub(crate) async fn content_replay_analysis<R: Runtime>(
 
 /// `content_replay_analysis_events`: a match's stored events, in the order the
 /// logger wrote them. `kinds` keeps only those kinds. `offset` and `limit` take
-/// a window, and `total` in the answer is how many lines matched in all.
+/// a window. In the answer, `total` is how many lines matched in all and
+/// `positions` is where each line is in the whole log.
 #[tauri::command]
 pub(crate) async fn content_replay_analysis_events<R: Runtime>(
     app: AppHandle<R>,
@@ -600,7 +606,11 @@ pub(crate) async fn content_replay_analysis_events<R: Runtime>(
     })
     .await;
     match page {
-        Ok(Ok(page)) => CliResult::ok(json!({ "events": page.events, "total": page.total })),
+        Ok(Ok(page)) => CliResult::ok(json!({
+            "events": page.events,
+            "positions": page.positions,
+            "total": page.total,
+        })),
         Ok(Err(e)) => CliResult::err(e),
         Err(e) => CliResult::err(format!("replay analysis events task failed: {e}")),
     }
@@ -963,11 +973,20 @@ pub(super) mod tests {
 
         let both = read_events(dir.path(), ID, Some(&units), 0, None).unwrap();
         assert_eq!(both.total, 11);
+        // Each line says where it is in the whole log, so kinds read apart can
+        // be put back in order.
+        let log = read_events(dir.path(), ID, None, 0, None).unwrap();
+        assert_eq!(log.positions, (0..25).collect::<Vec<_>>());
+        assert_eq!(both.positions.len(), 11);
+        for (event, &at) in both.events.iter().zip(&both.positions) {
+            assert_eq!(event, &log.events[at]);
+        }
 
         let window = read_events(dir.path(), ID, Some(&destroyed), 1, Some(2)).unwrap();
         assert_eq!((window.total, window.events.len()), (4, 2));
         assert_eq!(window.events[0], all.events[1]);
         assert_eq!(window.events[1], all.events[2]);
+        assert_eq!(window.positions, all.positions[1..3]);
 
         let past = read_events(dir.path(), ID, None, 100, Some(5)).unwrap();
         assert_eq!((past.total, past.events.len()), (25, 0));

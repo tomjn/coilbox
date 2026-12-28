@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import { Channel } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { open } from "@tauri-apps/plugin-dialog";
+import { ask, open } from "@tauri-apps/plugin-dialog";
 import {
   AlertCircle,
   CheckCircle2,
@@ -24,11 +24,12 @@ import {
 import { useLocation, useNavigate } from "react-router";
 import { CheckField, Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
+import { RunLog } from "@/components/RunLog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { StripResizer } from "@/lego/pages/components/StripResizer";
 import { usePanelHeight, usePanelWidth } from "@/lego/panels";
 import { useClaimFileDrop } from "@/lib/fileDropClaim";
-import { basename, errorText } from "@/lib/helpers";
+import { basename, dirname, errorText, joinPath } from "@/lib/helpers";
 import type { MapScene3D } from "@/lib/mapScene";
 import { versionLabel } from "@/lib/utils";
 import {
@@ -74,21 +75,6 @@ import {
 // filters (handled by the separate folder button), but it can be dragged in.
 const ACCEPTS = /\.(smf|sdz|sd7|sdd)$/i;
 
-/** The parent dir of a native path (handles both / and \ separators). */
-function dirname(p: string): string {
-  const i = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
-  return i >= 0 ? p.slice(0, i) : "";
-}
-
-/** Join a directory and filename using the directory's native separator. */
-function joinPath(dir: string, name: string): string {
-  const sep = dir.includes("\\") ? "\\" : "/";
-  return `${dir}${sep}${name}`;
-}
-
-/** The decompile result panel's data (shared with the persisted draft). */
-type Result = DecompileResult;
-
 /** Extract source images from a `.smf`, or a `.sdz`/`.sd7` archive. */
 export default function DecompilePage() {
   const { t } = useLingui();
@@ -127,7 +113,9 @@ export default function DecompilePage() {
   const stopRef = useRef(false);
   const [running, setRunning] = useState(false);
   const [logLines, setLogLines] = useState<LogLine[]>([]);
-  const [result, setResult] = useState<Result | null>(() => draft.result);
+  const [result, setResult] = useState<DecompileResult | null>(
+    () => draft.result,
+  );
   const detailSrc = useFolderDetailTexture(result?.directory);
   const splats = useFolderSplats(result?.directory);
   const [runError, setRunError] = useState<string | null>(null);
@@ -180,14 +168,18 @@ export default function DecompilePage() {
         if (current) setListed({ folder: inputPath, maps });
       },
       (e) => {
-        if (current) setRunError(errorText(e));
+        if (!current) return;
+        setListed({ folder: inputPath, maps: [] });
+        setRunError(errorText(e));
       },
     );
     return () => {
       current = false;
     };
   }, [inputPath]);
-  const folderMaps = listed.folder === inputPath ? listed.maps : [];
+  // Until then a folder of maps looks like one map.
+  const listing = listed.folder !== inputPath;
+  const folderMaps = listing ? [] : listed.maps;
   const isFolder = folderMaps.length > 0;
 
   // Native file drop (Tauri exposes real paths; HTML5 drag-drop can't in a webview).
@@ -267,14 +259,21 @@ export default function DecompilePage() {
   }, [unread]);
 
   const canRun =
-    !running && inputPath !== "" && (!isFolder || outputFolder !== "");
+    !running &&
+    inputPath !== "" &&
+    !listing &&
+    (!isFolder || outputFolder !== "");
 
-  /** Decompile one map, record it as a project and return its result. */
+  /**
+   * Decompile one map, record it as a project and return its result. Null if
+   * its files are there from before and are not to be replaced.
+   */
   async function decompile(
     input: string,
     runId: string,
     output: string | undefined,
-  ): Promise<Result> {
+    overwrite = false,
+  ): Promise<DecompileResult | null> {
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
     const res = await mcDecompile({
@@ -283,8 +282,18 @@ export default function DecompilePage() {
       mips,
       take,
       outputFolder: output,
+      overwrite,
       onLog,
     });
+    if (res.needsOverwrite) {
+      const existing = res.directory;
+      const yes = await ask(t`${existing} already exists.\nOverwrite it?`, {
+        title: t`Replace what is already there?`,
+        kind: "warning",
+      });
+      if (!yes || stopRef.current) return null;
+      return decompile(input, runId, output, true);
+    }
     // Best-effort mapinfo.lua read for metadata + preview appearance hints.
     const appearance = await mcReadMapinfo({ path: res.directory }).catch(
       () => null,
@@ -329,7 +338,7 @@ export default function DecompilePage() {
       update(path, { status: "running" });
       try {
         const done = await decompile(path, crypto.randomUUID(), outputFolder);
-        update(path, { status: "done", result: done });
+        update(path, { status: "done", result: done ?? undefined });
       } catch (e) {
         update(path, { status: "failed", error: errorText(e) });
       }
@@ -337,6 +346,7 @@ export default function DecompilePage() {
   }
 
   async function run() {
+    const before = result;
     setRunning(true);
     setResult(null);
     setRunError(null);
@@ -349,7 +359,7 @@ export default function DecompilePage() {
         setRows([]);
         const runId = crypto.randomUUID();
         runIdRef.current = runId;
-        setResult(await decompile(inputPath, runId, undefined));
+        setResult((await decompile(inputPath, runId, undefined)) ?? before);
       }
       if (cfg.rememberDirs) setCfg({ ...cfg, lastSmfDir: dirname(inputPath) });
     } catch (e) {
@@ -360,22 +370,9 @@ export default function DecompilePage() {
     }
   }
 
-  async function browseFolder() {
+  async function browseDirectory(title: string) {
     const picked = await open({
-      title: t`Select a .sdd map folder`,
-      directory: true,
-      multiple: false,
-      defaultPath: cfg.lastSmfDir,
-    });
-    if (typeof picked === "string") {
-      setInputPath(picked);
-      setRunError(null);
-    }
-  }
-
-  async function browseMaps() {
-    const picked = await open({
-      title: t`Select a folder of maps`,
+      title,
       directory: true,
       multiple: false,
       defaultPath: cfg.lastSmfDir,
@@ -466,7 +463,7 @@ export default function DecompilePage() {
           <AlertDescription>
             <p>
               <Trans>
-                The <code>mapdecompile</code> sidecar was not found. Bundle
+                The <code>mapdecompile</code> was not found. Bundle
                 SpringMapConvNG or set <code>MAPCONV_MAPDECOMPILE_SIDECAR</code>
                 .
               </Trans>
@@ -502,7 +499,7 @@ export default function DecompilePage() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={browseFolder}
+              onClick={() => browseDirectory(t`Select a .sdd map folder`)}
               disabled={running}
             >
               <FolderInput /> <Trans>Pick a .sdd folder…</Trans>
@@ -511,7 +508,7 @@ export default function DecompilePage() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={browseMaps}
+              onClick={() => browseDirectory(t`Select a folder of maps`)}
               disabled={running}
             >
               <FolderInput /> <Trans>Pick a folder of maps…</Trans>
@@ -726,31 +723,12 @@ export default function DecompilePage() {
                 </Alert>
               )}
               <div className="min-h-40 flex-1 overflow-auto bg-card/20 p-4">
-                {logLines.length === 0 ? (
-                  <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-                    <PackageOpen size={26} className="opacity-30" />
-                    <p>
-                      <Trans>Decompile output streams here.</Trans>
-                    </p>
-                  </div>
-                ) : (
-                  <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
-                    {logLines.map((l, i) => (
-                      <div
-                        // biome-ignore lint/suspicious/noArrayIndexKey: log lines are append-only; index is a stable key
-                        key={i}
-                        className={
-                          l.stream === "err"
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-foreground/90"
-                        }
-                      >
-                        {l.line}
-                      </div>
-                    ))}
-                    <div ref={logEndRef} />
-                  </pre>
-                )}
+                <RunLog
+                  lines={logLines}
+                  endRef={logEndRef}
+                  icon={PackageOpen}
+                  message={<Trans>Decompile output streams here.</Trans>}
+                />
               </div>
             </div>
           </div>

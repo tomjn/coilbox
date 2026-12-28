@@ -319,6 +319,29 @@ describe("copies, where there is no safe automatic answer", () => {
     expect(found.fix).toBeUndefined();
   });
 
+  it("says nothing about a copy of one of the project's own copies (issue #6852)", () => {
+    const edits: GameEdits = {
+      ...EMPTY_EDITS,
+      clones: {
+        armcom2: {
+          key: "armcom2",
+          source: "armcom",
+          replacesGameUnit: false,
+          def: {},
+        },
+        armcom3: {
+          key: "armcom3",
+          source: "armcom2",
+          replacesGameUnit: false,
+          def: {},
+        },
+      },
+    };
+    expect(check(edits, { units: { armcom: {} } }).findings).toEqual([]);
+    // The unit the game did drop is still reported, and only once.
+    expect(ids(check(edits))).toEqual(["clones:armcom2:source"]);
+  });
+
   it("reports a copy the game has since grown a unit of its own name for", () => {
     const report = check(clone(), { units: { armcom: {}, supercom: {} } });
     const found = report.findings.find(

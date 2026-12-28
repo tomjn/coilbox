@@ -61,7 +61,10 @@ vi.mock("./hostEngineVersion", async (importOriginal) => ({
 vi.mock("@/components/OptionSelect", () => ({
   OptionSelect: ({ value }: { value: string }) => <span>{value}</span>,
 }));
-vi.mock("../../direct/ReachablePorts", () => ({ ReachablePorts: () => null }));
+vi.mock("../../direct/ReachablePorts", () => ({
+  ReachablePorts: () => null,
+  OpenPortsToggle: () => null,
+}));
 vi.mock("../../direct/bindings", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/bindings")>()),
   directVpnRoute: vi.fn(async () => ({ vpn: null })),

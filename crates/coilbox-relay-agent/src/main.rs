@@ -489,6 +489,10 @@ impl RelayLink for Transport {
 /// loop, so a request is never half done because the control channel decided to
 /// stop.
 ///
+/// A relay that fails while a request is being served drops this part way
+/// through. `requests` still has that request in hand, so it is served again on
+/// the next relay and answered with what happened there.
+///
 /// The queue is where a request waits when there is no relay, since this is not
 /// running then. That is the right place for it to wait. Answering "no" while
 /// the agent is a second away from rebuilding a relay would tell coilbox the
@@ -499,7 +503,7 @@ async fn serve<R: RelayLink>(
     relay: &R,
     allowlist: &Allowlist,
     requests: &mut Requests,
-    reporter: &Reporter,
+    reporter: &Arc<Reporter>,
 ) -> Infallible {
     loop {
         let Some(request) = requests.next().await else {
@@ -512,7 +516,13 @@ async fn serve<R: RelayLink>(
         match request {
             Request::AllowPeer { id, ip } => {
                 let done = allowlist::allow(relay, allowlist, ip).await;
-                control::answer(reporter, id, done).await;
+                // In a task of its own, so the relay failing from here on can
+                // neither lose the answer nor have it given twice.
+                requests.settled();
+                let reporter = Arc::clone(reporter);
+                let answering =
+                    tokio::spawn(async move { control::answer(&reporter, id, done).await });
+                let _ = answering.await;
             }
             // None of these ever arrives here. `control` answers them in the
             // reading task, because none of them needs a relay and waiting for
@@ -525,7 +535,7 @@ async fn serve<R: RelayLink>(
             Request::WatchEngine { .. }
             | Request::Stop { .. }
             | Request::BattleOver { .. }
-            | Request::RenewCredential { .. } => {}
+            | Request::RenewCredential { .. } => requests.settled(),
         }
     }
 }
@@ -543,7 +553,7 @@ async fn carry<R: RelayLink>(
     agent: &mut Agent,
     allowlist: &Allowlist,
     requests: &mut Requests,
-    reporter: &Reporter,
+    reporter: &Arc<Reporter>,
 ) -> std::io::Result<()> {
     allowlist::let_everybody_through(relay, allowlist).await;
     tokio::select! {
@@ -576,7 +586,7 @@ async fn relay_until_it_gives_up(
     allowlist: &Allowlist,
     open: &OpenRelay<Transport>,
     requests: &mut Requests,
-    reporter: &Reporter,
+    reporter: &Arc<Reporter>,
 ) -> ExitCode {
     let engine = SocketAddr::from((Ipv4Addr::LOCALHOST, args.engine_port));
     // Outside the loop, and that is the whole point of it being here. Every
@@ -995,6 +1005,138 @@ mod tests {
             allowlist.everybody(),
             vec![joiner(4)],
             "a served address has to survive the next rebuild"
+        );
+    }
+
+    /// A relay that fails as soon as it has been asked to let somebody through.
+    #[derive(Default)]
+    struct FailsWhenAsked {
+        asked: tokio::sync::Notify,
+        /// Whether the server accepts the address before the relay fails.
+        accepts: bool,
+    }
+
+    impl RelayLink for FailsWhenAsked {
+        async fn recv_from(&self, _buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
+            self.asked.notified().await;
+            Err(io::Error::other("the relay went away"))
+        }
+
+        async fn send_to(&self, buf: &[u8], _peer: SocketAddr) -> io::Result<usize> {
+            self.asked.notify_one();
+            if !self.accepts {
+                std::future::pending::<()>().await;
+            }
+            Ok(buf.len())
+        }
+    }
+
+    /// Issue #6815. The relay fails while its server is still thinking about an
+    /// address, and the host hears what the next relay did with it.
+    #[tokio::test]
+    async fn a_request_the_relay_failed_on_is_answered_once_by_the_next_one() {
+        let Wired {
+            mut agent,
+            allowlist,
+            mut requests,
+            reporter,
+            mut to_agent,
+            mut from_agent,
+        } = Wired::new();
+        ask(
+            &mut to_agent,
+            "{\"type\":\"allowPeer\",\"id\":4,\"ip\":\"198.51.100.4\"}",
+        )
+        .await;
+        let failing = FailsWhenAsked::default();
+        tokio::time::timeout(
+            PATIENCE,
+            carry(&failing, &mut agent, &allowlist, &mut requests, &reporter),
+        )
+        .await
+        .expect("the relay failed, so carry ends")
+        .expect_err("the relay failed");
+
+        let rebuilt = Recorded::default();
+        let answers = tokio::select! {
+            _ = carry(&rebuilt, &mut agent, &allowlist, &mut requests, &reporter) => {
+                panic!("carry returned, so the relay it was handed failed")
+            }
+            answers = async {
+                let first = hears(&mut from_agent).await;
+                // A second answer to the first request would be heard before
+                // the answer to this one.
+                ask(&mut to_agent, "{\"type\":\"allowPeer\",\"id\":5,\"ip\":\"198.51.100.5\"}").await;
+                [first, hears(&mut from_agent).await]
+            } => answers,
+        };
+
+        assert_eq!(
+            answers,
+            [
+                "{\"type\":\"done\",\"id\":4}",
+                "{\"type\":\"done\",\"id\":5}"
+            ]
+        );
+    }
+
+    /// The relay fails while the answer is waiting for coilbox to read what was
+    /// said before it. The answer still goes out whole, and only once.
+    #[tokio::test]
+    async fn an_answer_on_its_way_out_survives_the_relay_failing() {
+        let Wired {
+            mut agent,
+            allowlist,
+            mut requests,
+            reporter,
+            mut to_agent,
+            mut from_agent,
+        } = Wired::new();
+        // One line that leaves a few bytes free in the 4096 byte pipe.
+        let empty = coilbox_relay_protocol::to_line(&Event::RelayDown {
+            reason: String::new(),
+        });
+        reporter
+            .say(Event::RelayDown {
+                reason: "x".repeat(4090 - empty.len()),
+            })
+            .await;
+        ask(
+            &mut to_agent,
+            "{\"type\":\"allowPeer\",\"id\":4,\"ip\":\"198.51.100.4\"}",
+        )
+        .await;
+        let failing = FailsWhenAsked {
+            accepts: true,
+            ..FailsWhenAsked::default()
+        };
+        tokio::time::timeout(
+            PATIENCE,
+            carry(&failing, &mut agent, &allowlist, &mut requests, &reporter),
+        )
+        .await
+        .expect("the relay failed, so carry ends")
+        .expect_err("the relay failed");
+
+        let rebuilt = Recorded::default();
+        let answers = tokio::select! {
+            _ = carry(&rebuilt, &mut agent, &allowlist, &mut requests, &reporter) => {
+                panic!("carry returned, so the relay it was handed failed")
+            }
+            answers = async {
+                hears(&mut from_agent).await;
+                let first = hears(&mut from_agent).await;
+                ask(&mut to_agent, "{\"type\":\"allowPeer\",\"id\":5,\"ip\":\"198.51.100.5\"}").await;
+                [first, hears(&mut from_agent).await]
+            } => answers,
+        };
+
+        assert_eq!(
+            answers,
+            [
+                "{\"type\":\"done\",\"id\":4}",
+                "{\"type\":\"done\",\"id\":5}"
+            ]
         );
     }
 

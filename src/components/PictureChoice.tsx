@@ -16,6 +16,8 @@ export interface PictureOption<V extends string> {
   disabled?: boolean;
   /** Words only a screen reader needs, such as a size's number of locations. */
   hidden?: string;
+  /** Two columns wide, for a label too long for one. */
+  wide?: boolean;
 }
 
 /**
@@ -42,8 +44,9 @@ export function PictureChoice<V extends string>({
   value: V;
   onValueChange: (value: V) => void;
   options: readonly PictureOption<V>[];
-  /** The grid's column count. Without it the tiles wrap at their own width. */
-  columns?: number;
+  /** The most columns. Four become two where the names do not fit in four.
+   *  Without it the tiles wrap at their own width. */
+  columns?: 2 | 4;
   /** A row of words, with each description said under the row. */
   compact?: boolean;
   /** The smaller, grey legend the warpath's other fields have. */
@@ -51,8 +54,12 @@ export function PictureChoice<V extends string>({
 }) {
   const id = useId();
   const noteId = (v: string) => `${id}-note-${v}`;
+  // A name such as "Kriegsschauplatz" needs a wider tile than most do.
+  const longWord = options.some((o) =>
+    o.label.split(/\s/).some((word) => word.length > 11),
+  );
   return (
-    <div className="flex flex-col gap-1.5 text-sm">
+    <div className="@container flex flex-col gap-1.5 text-sm">
       <div className="flex items-baseline justify-between gap-2">
         <span
           id={id}
@@ -72,17 +79,17 @@ export function PictureChoice<V extends string>({
         value={value}
         onValueChange={(v) => onValueChange(v as V)}
         className={cn(
-          "gap-2",
+          // WebKit keeps an auto row at the old height of a wide tile when the
+          // width changes, so its second line hung out below.
+          "auto-rows-min gap-2",
           columns === undefined &&
             (compact
               ? "flex flex-wrap"
-              : "grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))]"),
+              : "grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))]"),
+          columns && "grid-cols-2",
+          columns === 4 &&
+            (longWord ? "@[28rem]:grid-cols-4" : "@[22.5rem]:grid-cols-4"),
         )}
-        style={
-          columns === undefined
-            ? undefined
-            : { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }
-        }
       >
         {options.map((o) => (
           <PictureTile
@@ -119,14 +126,15 @@ function PictureTile<V extends string>({
   compact?: boolean;
   noteId: string;
 }) {
-  const { picture, label, description, disabled, hidden } = option;
+  const { picture, label, description, disabled, hidden, wide } = option;
   const itemId = useId();
   return (
     <label
       htmlFor={itemId}
       className={cn(
-        "group relative flex min-h-8 min-w-8 cursor-pointer flex-col items-center gap-1 rounded-md border border-border/60 bg-background/50 p-1.5 text-center text-xs hover:border-foreground/50",
+        "group relative flex min-h-8 min-w-8 cursor-pointer flex-col items-center gap-1 rounded-md border border-border/60 bg-background/50 px-0.5 py-1.5 text-center text-xs hover:border-foreground/50",
         compact && "flex-row justify-center px-2.5 py-1",
+        wide && "col-span-2",
         // The chosen tile, and the one the keyboard is on.
         "has-[[data-state=checked]]:border-foreground has-[[data-state=checked]]:bg-background/85 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
         "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[:disabled]:hover:border-border/60",
@@ -162,7 +170,10 @@ function PictureTile<V extends string>({
         />
       )}
       <span
-        className={cn("font-medium leading-tight", compact && "capitalize")}
+        className={cn(
+          "max-w-full font-medium leading-tight [overflow-wrap:anywhere]",
+          compact && "capitalize",
+        )}
       >
         {label}
       </span>

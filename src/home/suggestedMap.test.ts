@@ -67,7 +67,11 @@ import {
   MAPS_ENOUGH,
 } from "../content/pages/components/getStartedCandidates";
 import type { EnqueueInput } from "../downloads/DownloadQueueProvider";
-import { ART_BAND_CLASS, ART_CARD_CLASS } from "./cardShell";
+import {
+  ART_BAND_CLASS,
+  ART_CARD_CLASS,
+  GROUP_HEADING_CLASS,
+} from "./cardShell";
 import * as suggested from "./suggestedMap";
 import SuggestedMapZone, { SuggestedMapCard } from "./zones/SuggestedMap";
 
@@ -1057,6 +1061,7 @@ describe("the card in the Downloads group", () => {
     const html = render({});
     expect(html).toContain("Suggested map");
     expect(html).toContain('aria-labelledby="suggested-map-heading"');
+    expect(html).toContain(GROUP_HEADING_CLASS);
   });
 
   it("takes the tool card's width, so the row is four of one size", () => {

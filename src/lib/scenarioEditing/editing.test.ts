@@ -573,6 +573,43 @@ describe("duplicatePlacement", () => {
     expect(made.key).toBe(`base:${copy.id}#0`);
   });
 
+  it("keeps a base's dormant, difficulty and build order settings (issue #6772)", () => {
+    const [base] = document().bases;
+    const [layout] = document().blueprints;
+    const doc: Scenario = {
+      ...document(),
+      bases: [
+        {
+          ...base,
+          dormant: true,
+          difficulty: { atLeast: "normal", atMost: "hard" },
+        },
+      ],
+      blueprints: [{ ...layout, ordered: true }],
+    };
+    const made = duplicatePlacement(doc, "base:b1#0");
+    if (!made) throw new Error("expected a copy");
+    const copy = made.scenario.bases[1];
+    expect(copy.dormant).toBe(true);
+    expect(copy.difficulty).toEqual({ atLeast: "normal", atMost: "hard" });
+    expect(
+      made.scenario.blueprints.find((b) => b.id === copy.blueprint)?.ordered,
+    ).toBe(true);
+    // The original and its layout are as they were, and the copy made no
+    // layout beyond its own.
+    expect(made.scenario.bases[0]).toEqual(doc.bases[0]);
+    expect(made.scenario.blueprints).toHaveLength(2);
+    expect(made.scenario.blueprints[0]).toEqual(doc.blueprints[0]);
+  });
+
+  it("adds none of those settings to a copy of a base without them", () => {
+    const made = duplicatePlacement(document(), "base:b1#0");
+    const copy = made?.scenario.bases[1];
+    expect(copy).not.toHaveProperty("dormant");
+    expect(copy).not.toHaveProperty("difficulty");
+    expect(made?.scenario.blueprints[1]).not.toHaveProperty("ordered");
+  });
+
   it("deletes a base made of terrain steps alone, and keeps its layout (issue #4829)", () => {
     const wall = {
       kind: "raise" as const,

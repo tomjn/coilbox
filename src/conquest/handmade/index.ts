@@ -2,6 +2,7 @@ export {
   memoryTraceCache,
   TRACE_VERSION,
   type TraceCache,
+  traceCached,
   traceCacheKey,
 } from "./cache";
 export {

@@ -31,6 +31,7 @@ import {
   StatCard,
 } from "../../../conquest/pages/components/hudChrome";
 import type { RogueliteRun } from "../../model";
+import { runDepth } from "../../progress";
 
 /** Difficulty tier -> flavour word for the trailing badge. */
 function difficultyWord(difficulty: number): string {
@@ -96,16 +97,7 @@ export function RunHud({
 }) {
   const { t } = useLingui();
   const p = run.progress;
-  // The warlord's column, since a side trip can lie further from the start.
-  const maxCol = Math.max(
-    run.nodes.find((n) => n.type === "boss")?.col ??
-      Math.max(...run.nodes.map((n) => n.col)),
-    1,
-  );
-  const depth = Math.max(
-    ...run.nodes.filter((n) => p.visited.includes(n.id)).map((n) => n.col),
-    0,
-  );
+  const { reached: depth, of: maxCol } = runDepth(run);
   const hullPct = Math.round((p.hull / p.maxHull) * 100);
   const hull = hullStatus(hullPct);
 
@@ -150,13 +142,16 @@ export function RunHud({
       <StatCard
         grow={false}
         icon={<Layers className="size-3.5 text-amber-400" aria-hidden />}
-        label={t`Depth`}
+        label={t({ message: "Depth", context: "progress in a Warpath run" })}
         meta={`${depth} / ${maxCol}`}
         value={t`Sector ${sectorNumeral}`}
         accent="amber"
         action={
           <HelpDot
-            label={t`Depth`}
+            label={t({
+              message: "Depth",
+              context: "progress in a Warpath run",
+            })}
             help={t`How far you've crossed the map. Reach and beat the warlord at the far end to win the warpath.`}
           />
         }

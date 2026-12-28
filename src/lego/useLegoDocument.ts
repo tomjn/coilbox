@@ -34,6 +34,7 @@ import {
   saveThumbnail,
   useLegoProjects,
 } from "./projects";
+import { repeatableIds } from "./repeatableIds";
 import { holdTextures } from "./textureStore";
 import type { Capture } from "./thumbnail";
 
@@ -77,6 +78,8 @@ export interface LegoDocumentSession {
   undo: () => void;
   redo: () => void;
   save: () => void;
+  /** The document and every step undo and redo can go to, as they are now. */
+  documents: () => LegoProject[];
   /** Copies the given pieces and everything under them into a self-contained
    *  document, ready to serialize onto the system clipboard. Null when none of
    *  them are in the document, same as everything else keyed by piece id. */
@@ -199,14 +202,11 @@ export function useLegoDocument(
   // Undo and redo can bring back a texture no saved unit names (#6749).
   const stateRef = useRef(state);
   stateRef.current = state;
-  useEffect(
-    () =>
-      holdTextures(() => {
-        const { project, past, future } = stateRef.current;
-        return project ? [project, ...past, ...future] : [];
-      }),
-    [],
-  );
+  const documents = useCallback(() => {
+    const { project, past, future } = stateRef.current;
+    return project ? [project, ...past, ...future] : [];
+  }, []);
+  useEffect(() => holdTextures(documents), [documents]);
 
   // Write shortly after the last edit rather than on every one, so a drag is
   // not a hundred disk writes but navigating away never loses work. Leaving the
@@ -288,19 +288,27 @@ export function useLegoDocument(
   ): { rootPieceIds: string[]; held: HeldPreset[] } {
     if (!project || liftedModuleRefusal(project, cutting))
       return { rootPieceIds: [], held: [] };
-    const inserted = insertModule(
-      project,
-      cutting,
-      parentId,
-      () => crypto.randomUUID(),
-      packRef.current,
-      undefined,
-      asModule,
-    );
+    const ids = repeatableIds();
+    const put = (into: LegoProject) =>
+      insertModule(
+        into,
+        cutting,
+        parentId,
+        ids(),
+        packRef.current,
+        undefined,
+        asModule,
+      );
+    const inserted = put(project);
     // One edit however many roots the cutting has, so a paste of several pieces
     // takes one undo step. A module dropped in while there are loadouts goes
     // into the loadout on screen.
-    edit(() => claimForLoadout(inserted.project, inserted.rootPieceIds));
+    //
+    // Worked out again inside the edit, because one made a moment ago, such as
+    // a split a paste waited for, is not in `project` until the page draws it.
+    edit((current) =>
+      claimForLoadout(put(current).project, inserted.rootPieceIds),
+    );
     const said = describePresets(inserted.presets);
     if (said)
       void notify({
@@ -333,6 +341,7 @@ export function useLegoDocument(
     save: () => {
       if (project) void persist(project);
     },
+    documents,
     lift,
     insert,
     duplicate: (pieceIds) => {

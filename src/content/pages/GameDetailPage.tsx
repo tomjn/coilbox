@@ -572,7 +572,7 @@ export default function GameDetailPage() {
             <MissingDependencyBanner notes={missingDependencyNotes(game)} />
           )}
           {game.warnings?.length ? (
-            <WarningBanner warnings={game.warnings} noun={t`game`} />
+            <WarningBanner warnings={game.warnings} what="game" />
           ) : null}
 
           {(gameInfoLoading ||

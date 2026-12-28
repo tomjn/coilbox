@@ -73,11 +73,13 @@ function StepHarness({
   params,
   list = "actions",
   issues = [],
+  vars = {},
 }: {
   type: string;
   params: Params;
   list?: StepList;
   issues?: MissionIssue[];
+  vars?: Scenario["vars"];
 }) {
   const [document, setDocument] = useState<Params>(params);
   const [history, setHistory] = useState<EditHistory<Params>>(emptyHistory);
@@ -92,7 +94,7 @@ function StepHarness({
       <StepRow
         step={{ type, params: document }}
         at={{ triggerId: "t1", list, index: 0 }}
-        scenario={scenario()}
+        scenario={{ ...scenario(), vars }}
         extensions={NO_EXTENSIONS}
         unsupported={undefined}
         units={[]}
@@ -340,5 +342,65 @@ describe("the steps a lesson pauses and waits with", () => {
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
+  });
+});
+
+/** An amount is two controls, and each has to say which parameter it sets
+ *  (issue #6841). */
+describe("a trigger step's amount", () => {
+  const names = () =>
+    screen
+      .getAllByRole("combobox")
+      .map((box) => box.getAttribute("aria-label"));
+
+  it("names the number or variable choice, and the variable, by the parameter", () => {
+    render(
+      <StepHarness
+        type="give_resources"
+        params={{ team: "p0", metal: { var: "bounty" } }}
+        vars={{ bounty: 5 }}
+      />,
+    );
+
+    expect(names()).toContain("Give resources metal");
+    expect(names()).toContain("Give resources metal, number or variable");
+  });
+
+  it("names the choice when the amount is a plain number", () => {
+    render(
+      <StepHarness
+        type="give_resources"
+        params={{ team: "p0", metal: 100 }}
+        vars={{ bounty: 5 }}
+      />,
+    );
+
+    expect(names()).toContain("Give resources metal, number or variable");
+    expect(
+      screen.getByRole("spinbutton", { name: "Give resources metal" }),
+    ).toBeTruthy();
+  });
+
+  it("marks a variable the validator has flagged, and says why", () => {
+    render(
+      <StepHarness
+        type="give_resources"
+        params={{ team: "p0", metal: { var: "gone" } }}
+        issues={[
+          {
+            path: 'triggers["t1"].actions[0].params.metal.var',
+            message: "There is no variable called gone.",
+          },
+        ]}
+      />,
+    );
+
+    const picker = screen.getByRole("combobox", {
+      name: "Give resources metal",
+    });
+    expect(picker.getAttribute("aria-invalid")).toBe("true");
+    expect(picker.getAttribute("aria-describedby")).toBe(
+      screen.getByText("There is no variable called gone.").id,
+    );
   });
 });

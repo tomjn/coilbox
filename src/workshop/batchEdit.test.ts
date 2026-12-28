@@ -46,6 +46,14 @@ describe("applyBatchRounding", () => {
     expect(applyBatchRounding(48, { kind: "nearest", step: 5 })).toBe(50);
   });
 
+  it("drops floating point noise from a decimal step (issue #6854)", () => {
+    // 12 * 0.1 is 1.2000000000000002 in a double.
+    const step = { kind: "nearest", step: 0.1 } as const;
+    expect(applyBatchRounding(1.2, step)).toBe(1.2);
+    expect(applyBatchRounding(0.3, step)).toBe(0.3);
+    expect(applyBatchRounding(-0.72, step)).toBe(-0.7);
+  });
+
   it("leaves the value alone for a non-positive step", () => {
     expect(applyBatchRounding(47, { kind: "nearest", step: 0 })).toBe(47);
     expect(applyBatchRounding(47, { kind: "nearest", step: -5 })).toBe(47);
@@ -161,6 +169,18 @@ describe("computeBatchRows", () => {
       { kind: "none" },
     );
     expect(rows[0]).toMatchObject({ before: 900, after: 900, changed: false });
+  });
+
+  it("marks a value already on a decimal step unchanged (issue #6854)", () => {
+    const rows = computeBatchRows(
+      ["armcom"],
+      ["speed"],
+      { armcom: { speed: 1.2 } },
+      {},
+      { kind: "multiply", factor: 1 },
+      { kind: "nearest", step: 0.1 },
+    );
+    expect(rows[0]).toMatchObject({ before: 1.2, after: 1.2, changed: false });
   });
 });
 

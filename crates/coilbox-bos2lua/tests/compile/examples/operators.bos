@@ -1,0 +1,17 @@
+static-var a, b, c;
+Create()
+{
+	c = b && a || b;
+	c = a || b && c;
+	c = a xor b OR c;
+	c = b & 1 == 1;
+	c = a | b ^ c & 3;
+	c = !a == b;
+	c = not (a == b);
+	c = 10 - b - 3;
+	c = a - (b - c);
+	c = a * b + c / 2 % 7;
+	c = a < b != a >= c;
+	c = a <= b And a > c;
+	c = rand(1, a);
+}

@@ -4,6 +4,7 @@ import type {
   DetailNormals,
   MapFeaturesResult,
   SplatChannels,
+  UnitModelPiece,
   UnitModelResult,
 } from "@/content/bindings";
 import type { groundChoices } from "./groundDetail";
@@ -28,11 +29,6 @@ export interface LogLine {
 
 export type CompressionType = 1 | 2 | 3 | 4;
 
-/**
- * A `mapcompile` request. One field per CLI flag. `outDir` is NOT a CLI flag —
- * it is the spawn working directory, kept separate because `-o` must be a bare
- * suffix (mapcompile bakes `<suffix>.smt` into the `.smf`).
- */
 export type HeightFilter =
   | "nearest"
   | "bilinear"
@@ -40,6 +36,11 @@ export type HeightFilter =
   | "median"
   | "flat";
 
+/**
+ * A `mapcompile` request. One field per CLI flag. `outDir` is NOT a CLI flag —
+ * it is the spawn working directory, kept separate because `-o` must be a bare
+ * suffix (mapcompile bakes `<suffix>.smt` into the `.smf`).
+ */
 export interface CompileOpts {
   maintexture: string; // -t (required)
   outSuffix: string; // -o (required, bare basename)
@@ -1421,9 +1422,32 @@ export interface FeatureModelInfo {
   found2?: string | null;
 }
 
+/** A batch of a model whose points and triangles are in the cache. */
+export interface StoredGroup {
+  texture?: string;
+  /** Where it starts in the file, in bytes. */
+  at: number;
+  vertices: number;
+  /** Three to a triangle. */
+  indices: number;
+}
+
+export interface StoredPiece
+  extends Omit<UnitModelPiece, "groups" | "children"> {
+  groups: StoredGroup[];
+  children: StoredPiece[];
+}
+
+export interface StoredFeatures extends Omit<CustomFeatures, "models"> {
+  models: Record<string, Omit<UnitModelResult, "root"> & { root: StoredPiece }>;
+  /** The file with the points, for `mapconvThumbUrl`. Null without models. */
+  points: string | null;
+}
+
+/** Use `readCustomFeatures`, which loads the points too. */
 export const mcReadCustomFeatures = defineCommand<
   { folder: string },
-  CustomFeatures
+  StoredFeatures
 >("coilbox-mapconv", "mc_read_custom_features");
 
 export const mcInspectFeatureModel = defineCommand<
@@ -1550,6 +1574,11 @@ export const mcListMaps = defineCommand<{ folder: string }, { maps: string[] }>(
   "mc_list_maps",
 );
 
+/**
+ * An archive is unpacked into a folder beside it. If that is there from before,
+ * nothing is written and the answer is `needsOverwrite: true` with the folder,
+ * unless `overwrite` is set.
+ */
 export const mcDecompile = defineCommand<
   {
     inputPath: string;
@@ -1560,16 +1589,19 @@ export const mcDecompile = defineCommand<
     take?: DecompileTake;
     /** Put the map in a folder of its own, named after it, in this one. */
     outputFolder?: string;
+    overwrite?: boolean;
     onLog: Channel<LogLine>;
   },
-  {
-    directory: string;
-    /** The `.smf` that was read: the input, or the one inside its archive. */
-    smfPath: string;
-    exitCode: number;
-    mapInfo?: MapInfo | null;
-    minimap?: string | null;
-  }
+  | { needsOverwrite: true; directory: string }
+  | {
+      needsOverwrite: false;
+      directory: string;
+      /** The `.smf` that was read: the input, or the one inside its archive. */
+      smfPath: string;
+      exitCode: number;
+      mapInfo?: MapInfo | null;
+      minimap?: string | null;
+    }
 >("coilbox-mapconv", "mc_decompile");
 
 export const mcCancel = defineCommand<
@@ -1921,3 +1953,87 @@ export const mcWriteMapOptions = defineCommand<
   { outDir: string; options: MapOption[]; takeOver: boolean },
   FeaturePlacerResult
 >("coilbox-mapconv", "mc_write_map_options");
+
+/** What an overlay file holds. `heading` is the engine's 16 bit angle. */
+export interface OverlayFileContents {
+  name?: string;
+  description?: string;
+  valueName?: string;
+  points: {
+    x: number;
+    z: number;
+    value?: number;
+    feature?: string;
+    heading?: number;
+  }[];
+}
+
+/** A file in the map's `mapconfig/overlays`. */
+export interface OverlayFile {
+  /** The file's name without `.lua`. */
+  key: string;
+  /** The digest of the whole file, or null for one that cannot be replaced or
+   *  removed: a folder, a link, or a file that is too large or could not be read. */
+  digest: string | null;
+  /** The ids of the project and the overlay it is from, or null when it is not as
+   *  coilbox wrote it. */
+  stamp: { project: string; overlay: string } | null;
+  /** What the file returns, or null when it did not run. */
+  overlay: OverlayFileContents | null;
+  /** Why it did not run, or null. */
+  error: string | null;
+}
+
+/** Run the overlay files of the map that compiles into `outDir`. A folder that is
+ *  not there gives no files. */
+export const mcReadOverlays = defineCommand<
+  { outDir: string },
+  { files: OverlayFile[] }
+>("coilbox-mapconv", "mc_read_overlays");
+
+/** An overlay for `mcWriteOverlays`. `rot` is the document's degrees. */
+export interface OverlayToWrite {
+  /** Names the overlay, whatever its key. */
+  id: string;
+  key: string;
+  name?: string;
+  description?: string;
+  valueName?: string;
+  points: {
+    x: number;
+    z: number;
+    rot: number;
+    value?: number;
+    feature?: string;
+  }[];
+  /** The digest of the file it may replace, or null when there was none. */
+  replaces: string | null;
+}
+
+/** An overlay that was not written. */
+export interface SkippedOverlay {
+  /** Its place in the list that was sent, as two can have one key. */
+  index: number;
+  key: string;
+  /** The key cannot be a file name, the id cannot go into a file, an earlier overlay
+   *  has the key, the file that is there does not have the digest that was sent, or
+   *  what is there is never replaced. */
+  why: "badKey" | "badId" | "repeated" | "changed" | "stuck";
+}
+
+/**
+ * Write each overlay as `mapconfig/overlays/<key>.lua` under the map's root, naming
+ * `project`, and then remove the files in `removed`. A file is only replaced or
+ * removed while it has the digest sent for it. If a file has changed, none is removed.
+ * An overlay with no points is left out. `written` and `removed` are paths under the
+ * map's root.
+ */
+export const mcWriteOverlays = defineCommand<
+  {
+    outDir: string;
+    project: string;
+    overlays: OverlayToWrite[];
+    removed: { key: string; digest: string }[];
+  },
+  { written: string[]; removed: string[]; skipped: SkippedOverlay[] }
+>("coilbox-mapconv", "mc_write_overlays");

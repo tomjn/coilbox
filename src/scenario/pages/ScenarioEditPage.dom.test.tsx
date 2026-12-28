@@ -17,7 +17,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { Link, MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { RowFocus } from "./components/problemTargets";
 
@@ -167,6 +167,7 @@ vi.mock("./components/VarPanel", () => ({
 }));
 
 import { newScenario } from "../create";
+import type { Scenario } from "../model";
 import type { LoadedScenario } from "../storage";
 import ScenarioEditPage from "./ScenarioEditPage";
 
@@ -681,5 +682,209 @@ describe("the release status (issue #6214)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Test in game" }));
 
     expect(opened.map((o) => o.title)).toEqual(["Test Beachhead in game"]);
+  });
+});
+
+/**
+ * The name and description are edits like any other (issue #6775): one step in
+ * the history each time a box is left, and nothing that lands in between puts
+ * the text back.
+ */
+describe("the name and description", () => {
+  const nameBox = () =>
+    screen.getByLabelText<HTMLInputElement>("Scenario name");
+  const descriptionBox = () =>
+    screen.getByLabelText<HTMLTextAreaElement>("Scenario description");
+  const status = () => screen.getByRole("combobox", { name: /Status/ });
+
+  function type(box: HTMLElement, value: string) {
+    fireEvent.change(box, { target: { value } });
+    fireEvent.blur(box);
+  }
+  function makeDraft() {
+    fireEvent.click(status());
+    fireEvent.click(screen.getByRole("option", { name: "Draft" }));
+  }
+  const undo = () => fireEvent.keyDown(window, { key: "z", metaKey: true });
+  const redo = () =>
+    fireEvent.keyDown(window, { key: "z", metaKey: true, shiftKey: true });
+  const lastSaved = () =>
+    saveEditedScenario.mock.calls.at(-1)?.[1] as Scenario | undefined;
+  const flush = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+  /** Hold every write until the test lets it finish. */
+  function holdWrites() {
+    const waiting: (() => void)[] = [];
+    saveEditedScenario.mockImplementation(
+      (_loaded: unknown, document: unknown) =>
+        new Promise((resolve) => waiting.push(() => resolve(document))),
+    );
+    return {
+      waiting,
+      release: async () => {
+        for (const finish of waiting.splice(0)) finish();
+        await flush();
+      },
+    };
+  }
+  afterEach(() => {
+    saveEditedScenario.mockImplementation(
+      async (_loaded, document) => document,
+    );
+  });
+
+  it("undoes a rename without the edit before it", async () => {
+    edit(local);
+    makeDraft();
+    type(nameBox(), "Bridgehead");
+    await flush();
+
+    undo();
+    await flush();
+    expect(nameBox().value).toBe("Beachhead");
+    expect(status().textContent).toBe("Draft");
+    expect(lastSaved()).toMatchObject({
+      name: "Beachhead",
+      release: { status: "draft" },
+    });
+
+    redo();
+    await flush();
+    expect(nameBox().value).toBe("Bridgehead");
+    expect(lastSaved()?.name).toBe("Bridgehead");
+  });
+
+  it("makes the name and the description a step each", async () => {
+    edit(local);
+    type(nameBox(), "Bridgehead");
+    type(descriptionBox(), "Hold it.");
+    await flush();
+
+    undo();
+    expect(descriptionBox().value).toBe("");
+    expect(nameBox().value).toBe("Bridgehead");
+    undo();
+    expect(nameBox().value).toBe("Beachhead");
+  });
+
+  it("adds no step for a box left as it was, and keeps the redo", async () => {
+    edit(local);
+    type(nameBox(), "Bridgehead");
+    undo();
+    fireEvent.blur(nameBox());
+    await flush();
+
+    redo();
+    expect(nameBox().value).toBe("Bridgehead");
+  });
+
+  it("keeps what is being typed when an earlier save lands", async () => {
+    const writes = holdWrites();
+    edit(local);
+    makeDraft();
+    await flush();
+    fireEvent.change(nameBox(), { target: { value: "Bridgehead" } });
+
+    await writes.release();
+    expect(nameBox().value).toBe("Bridgehead");
+
+    fireEvent.blur(nameBox());
+    await flush();
+    await writes.release();
+    expect(lastSaved()).toMatchObject({
+      name: "Bridgehead",
+      release: { status: "draft" },
+    });
+  });
+
+  /** The two scenarios on one route, with a way from one to the other. */
+  function editWithLink(to: LoadedScenario) {
+    useScenarios.mockReturnValue({
+      scenarios: [local, to],
+      loading: false,
+      error: null,
+      refresh: async () => {},
+    });
+    render(
+      <MemoryRouter initialEntries={["/scenario-builder/beachhead"]}>
+        <Link to={`/scenario-builder/${to.scenario.id}`}>Other</Link>
+        <Routes>
+          <Route path="/scenario-builder/:id" element={<ScenarioEditPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it("shows the scenario switched to when the rename lands after the switch", async () => {
+    const writes = holdWrites();
+    editWithLink(inGame);
+    type(nameBox(), "Bridgehead");
+    await flush();
+    type(descriptionBox(), "Hold it.");
+
+    fireEvent.click(screen.getByText("Other"));
+    expect(nameBox().value).toBe("Landing");
+    await writes.release();
+    await writes.release();
+
+    expect(nameBox().value).toBe("Landing");
+    // Both writes went where the renamed scenario lives, the queued one too.
+    expect(saveEditedScenario.mock.calls).toEqual([
+      [local, expect.objectContaining({ id: "beachhead", name: "Bridgehead" })],
+      [
+        local,
+        expect.objectContaining({ id: "beachhead", description: "Hold it." }),
+      ],
+    ]);
+  });
+
+  it("shows the rename to an author who came back before it landed", async () => {
+    const writes = holdWrites();
+    const list = (scenarios: LoadedScenario[]) =>
+      useScenarios.mockReturnValue({
+        scenarios,
+        loading: false,
+        error: null,
+        refresh: async () => {},
+      });
+    list([local, inGame]);
+    const page = () => (
+      <MemoryRouter initialEntries={["/scenario-builder/beachhead"]}>
+        <Link to="/scenario-builder/landing">Other</Link>
+        <Link to="/scenario-builder/beachhead">Back</Link>
+        <Routes>
+          <Route path="/scenario-builder/:id" element={<ScenarioEditPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    const { rerender } = render(page());
+    type(nameBox(), "Bridgehead");
+    await flush();
+
+    fireEvent.click(screen.getByText("Other"));
+    fireEvent.click(screen.getByText("Back"));
+    await writes.release();
+    list([
+      { ...local, scenario: { ...local.scenario, name: "Bridgehead" } },
+      inGame,
+    ]);
+    rerender(page());
+
+    expect(nameBox().value).toBe("Bridgehead");
+  });
+
+  it("does not carry half typed text into a scenario of the same name", () => {
+    editWithLink({
+      ...local,
+      scenario: { ...local.scenario, id: "second-beachhead" },
+    });
+    fireEvent.change(nameBox(), { target: { value: "Bridgehead" } });
+
+    fireEvent.click(screen.getByText("Other"));
+
+    expect(nameBox().value).toBe("Beachhead");
   });
 });

@@ -160,7 +160,7 @@ export function atlasPlace(
 }
 
 /** `uvs` rewritten from the tile's own coordinates into the sheet's. */
-export function placeUvs(uvs: number[], place: AtlasPlace): number[] {
+export function placeUvs(uvs: ArrayLike<number>, place: AtlasPlace): number[] {
   const moved = new Array<number>(uvs.length);
   for (let i = 0; i < uvs.length; i += 2) {
     moved[i] = place.u + uvs[i] * place.du;

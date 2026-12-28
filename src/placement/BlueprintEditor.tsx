@@ -58,6 +58,7 @@ import { useReduceMotion } from "@/general/display";
 import type { MapScene3D } from "@/lib/mapScene";
 import {
   addBuilding,
+  type BuildingsFrom,
   buildingUnits,
   moveBuilding,
   renameBlueprint,
@@ -179,8 +180,10 @@ export function BlueprintEditor({
    *  and its build grid come out of. */
   gameName: string;
   /** The layout after an edit. Called once per edit, with the whole layout,
-   *  because a blueprint is small and whoever owns it decides where it goes. */
-  onChange: (blueprint: BaseBlueprint) => void;
+   *  because a blueprint is small and whoever owns it decides where it goes.
+   *  `from` is where each building was before, for an owner that keeps
+   *  something about each one. */
+  onChange: (blueprint: BaseBlueprint, from?: BuildingsFrom) => void;
   /**
    * Who holds the way back from an edit (issue #1442).
    *
@@ -291,17 +294,20 @@ export function BlueprintEditor({
   const steps = sequence;
   const playing = playback && steps.length > 0 ? playback : null;
 
+  // Only the step matters here, not whether it is paused: a new set of steps
+  // would cut short the ground still easing to the last one (issue #6855).
+  const reachedStep = playing ? playing.step : null;
   const { undrawn, unbuilt } = useMemo(() => {
-    if (!playing) return { undrawn: null, unbuilt: undefined };
+    if (reachedStep === null) return { undrawn: null, unbuilt: undefined };
     const buildings = new Set<string>();
     const ground = new Set<number>();
-    for (let at = playing.step; at < steps.length; at++) {
+    for (let at = reachedStep; at < steps.length; at++) {
       const entry = steps[at];
       if (entry.kind === "step") ground.add(entry.index);
       else buildings.add(placementKey("base", BLUEPRINT_BASE_ID, entry.index));
     }
     return { undrawn: buildings, unbuilt: ground };
-  }, [playing, steps]);
+  }, [reachedStep, steps]);
 
   const total = steps.length;
   /** What one place in the build order is called on the playback bar. */
@@ -373,6 +379,8 @@ export function BlueprintEditor({
     footprints: reliefInputs,
     enabled: terrainOn,
     selected: unbuilt ? null : pickedStepOf(selected, terrain.length),
+    // A step being drawn follows the pointer at once, even in a playback.
+    watching: playing !== null && !drafting,
     reduceMotion,
   });
   const ground = useMemo(
@@ -850,7 +858,7 @@ export function BlueprintEditor({
  * count says plainly that it is not. How many buildings the layout has is the
  * page's to say, so it is only counted here while they are still being drawn.
  */
-function DrawnNote({
+export function DrawnNote({
   gameName,
   gameMissing,
   missing,
@@ -871,12 +879,14 @@ function DrawnNote({
     ? gameName
       ? t`${gameName} is not installed, so nothing can be drawn with its models.`
       : t`This blueprint's game is not installed, so nothing can be drawn with its models.`
-    : missing.length > 0
-      ? plural(missingCount, {
-          one: `# unit type not in ${gameName}, drawn as boxes: ${missingList}`,
-          other: `# unit types not in ${gameName}, drawn as boxes: ${missingList}`,
-        })
-      : null;
+    : missing.length === 0
+      ? null
+      : !gameName
+        ? t`This blueprint names no game, so its buildings are drawn as boxes.`
+        : plural(missingCount, {
+            one: `# unit type not in ${gameName}, drawn as boxes: ${missingList}`,
+            other: `# unit types not in ${gameName}, drawn as boxes: ${missingList}`,
+          });
 
   return (
     // The corner is the surface's, which stacks this above the view controls.

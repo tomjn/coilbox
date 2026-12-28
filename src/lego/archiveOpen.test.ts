@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  BUILDER_MODEL_EXTS,
   builderOpenUrl,
+  DISK_MODEL_EXTS,
   modelName,
   openableInBuilder,
   openRequest,
@@ -21,6 +23,15 @@ describe("openableInBuilder", () => {
   it("is not anything else", () => {
     expect(openableInBuilder("unittextures/armcom.dds")).toBe(false);
   });
+
+  it.each(["fbx", "stl", "glb"])(
+    "is not a .%s, which only a file off disk can be (#7284)",
+    (ext) => {
+      expect(DISK_MODEL_EXTS).toContain(ext);
+      expect(BUILDER_MODEL_EXTS).not.toContain(ext);
+      expect(openableInBuilder(`objects3d/tank.${ext}`)).toBe(false);
+    },
+  );
 });
 
 describe("builderOpenUrl", () => {
@@ -86,4 +97,11 @@ describe("modelName", () => {
   it("strips a .3do extension too", () => {
     expect(modelName("objects3d/armcom.3do")).toBe("armcom");
   });
+
+  it.each(["dae", "obj", "3ds", "lwo", "blend"])(
+    "strips a .%s extension too (#6824)",
+    (ext) => {
+      expect(modelName(`objects3d/tank.${ext}`)).toBe("tank");
+    },
+  );
 });

@@ -9,7 +9,7 @@
  */
 
 import type { MirrorKeep } from "./bindings";
-import { sideNames } from "./boxEdits";
+import { near, sameShape, sideNames } from "./boxEdits";
 import type {
   MapDoc,
   MapFeature,
@@ -24,6 +24,7 @@ import { foldedPatch, overlap as patchesOverlap } from "./patchEdits";
 import {
   clearCopies,
   copiedArea,
+  copiedPoint,
   copiedThing,
   type PlacedCopy,
   symmetryCopies,
@@ -256,14 +257,7 @@ function mirroredList<T extends MapPoint>(
   return [...kept, ...kept.flatMap(copies)];
 }
 
-/** Whether two places are one, within an elmo. */
-export const near = (a: MapPoint, b: MapPoint) =>
-  Math.abs(a.x - b.x) <= 1 && Math.abs(a.z - b.z) <= 1;
-
 const whole = (p: MapPoint) => ({ x: Math.round(p.x), z: Math.round(p.z) });
-
-export const sameShape = (a: MapPoint[], b: MapPoint[]) =>
-  a.length === b.length && a.every((c) => b.some((o) => near(c, o)));
 
 export const middle = (shape: MapPoint[]) => ({
   x: shape.reduce((sum, c) => sum + c.x, 0) / shape.length,
@@ -347,6 +341,11 @@ export function mirrorDoc(
     placesOf(thing, copies, (one) => one.at(thing)).map(({ fold }) =>
       copiedThing(thing, fold),
     );
+  // As `copy`, for a point of an overlay, whose `marks` is not read.
+  const copyPoint = <T extends MapPoint & { rot?: number }>(point: T): T[] =>
+    placesOf(point, copies, (one) => one.at(point)).map(({ fold }) =>
+      copiedPoint(point, fold),
+    );
   const placed = doc.tiles ?? [];
   const { tiles, copies: tileCopies } = mirroredTiles(
     placed,
@@ -383,6 +382,13 @@ export function mirrorDoc(
     ...(doc.groundMarks && {
       groundMarks: mirroredList(doc.groundMarks, rule, copy),
     }),
+    // Each overlay by itself, so that no point of one stands in the place of another's.
+    ...(doc.overlays && {
+      overlays: doc.overlays.map((overlay) => ({
+        ...overlay,
+        points: mirroredList(overlay.points, rule, copyPoint),
+      })),
+    }),
     startBoxes: mirroredBoxes(doc.startBoxes, rule),
     ...(doc.patches && { patches: mirroredPatches(doc.patches, rule) }),
   };
@@ -397,7 +403,8 @@ export function mirrorDoc(
 
 type StartRow = { x: string; z: string };
 
-const rowPoint = (row: StartRow): MapPoint | null => {
+/** Where a start position row puts its team, or null for a row not filled in. */
+export const rowPoint = (row: StartRow): MapPoint | null => {
   if (row.x.trim() === "" || row.z.trim() === "") return null;
   const p = { x: Number(row.x), z: Number(row.z) };
   return Number.isFinite(p.x) && Number.isFinite(p.z) ? p : null;

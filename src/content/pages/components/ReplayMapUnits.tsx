@@ -970,6 +970,7 @@ function UnitsView({
     });
     if (!found) return;
     setPointed(null);
+    setWreck(null);
     setKeyed(found);
     // A unit outside the zoomed view is brought to its middle.
     const at = toBox(view, found.x / mapX, found.z / mapZ);
@@ -1190,7 +1191,7 @@ function UnitsView({
       }
       rail={
         <>
-          <MapHelp section={tr`the recorded match`}>
+          <MapHelp about={tr`About the recorded match`}>
             <Legend
               boxes={on.startBoxes && startAreas.areas.length > 0}
               dots={dots.length > 0}
@@ -1257,7 +1258,7 @@ function UnitsView({
               <Trans>Bars</Trans>
             </RailSwitch>
             <RailSwitch value="rings">
-              <Trans>Rings</Trans>
+              <Trans context="ranges on a map">Rings</Trans>
             </RailSwitch>
             <RailSwitch value="shields">
               <Trans>Shields</Trans>

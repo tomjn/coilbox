@@ -7,7 +7,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { directClosePorts } from "../../direct/reachability";
+import { givePortsBack } from "../../direct/portLoan";
 import { OA_PORTS, type OaPortKind, type OaPortRange } from "../oaHost";
 
 /** A range as a router's settings page takes it. A single port stands alone. */
@@ -34,11 +34,11 @@ export function portRangeLabel(range: OaPortRange): string {
  * A Recoil port opened before the host switched engine is handed back when this
  * mounts, since the panel it came from is gone and so is the battle it was for.
  */
-export function OaPorts() {
+export function OaPorts({ form }: { form: string }) {
   const { t } = useLingui();
   useEffect(() => {
-    directClosePorts({}).catch(() => {});
-  }, []);
+    void givePortsBack(form);
+  }, [form]);
 
   const meaning: Record<OaPortKind, string> = {
     discovery: t`Session discovery`,

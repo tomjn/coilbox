@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { useDrawer } from "@picoframe/frame";
-import { useEffect, useRef } from "react";
+import { useOpenOnArrival } from "@/general/drawer";
 import { nextDrawerKey } from "@/general/drawerKey";
 import { type JoinRoomArgs, JoinRoomForm } from "./JoinRoomForm";
 
@@ -39,16 +39,9 @@ export function LinkedRoomJoin({
 }) {
   const drawer = useDrawer();
   const { t } = useLingui();
-  // One drawer per link followed. Without this, every re-render of the page
-  // reopens the form over whatever the person moved on to, because the link is
-  // held in router state and outlives the arrival.
-  const opened = useRef<string | null>(null);
 
-  useEffect(() => {
+  useOpenOnArrival(!!target, () => {
     if (!target) return;
-    const key = `${target.address}:${target.port}`;
-    if (opened.current === key) return;
-    opened.current = key;
     drawer.open({
       title: t`Join by address`,
       width: "30rem",
@@ -71,7 +64,7 @@ export function LinkedRoomJoin({
         />
       ),
     });
-  }, [target, drawer, t, defaultName, blocked, leaves, onJoin]);
+  });
 
   return null;
 }

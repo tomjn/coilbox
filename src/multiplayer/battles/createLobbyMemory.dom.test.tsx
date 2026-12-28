@@ -100,3 +100,18 @@ describe("remembering the last map created", () => {
     expect(second[0].mapName).toBe("DeltaSiegeDry");
   });
 });
+
+describe("typing a fraction for the size", () => {
+  it("rounds it down and keeps the form working", () => {
+    stubScan(["Zed Map"]);
+    const created = popover();
+    fireEvent.change(screen.getByLabelText("Sides"), {
+      target: { value: "3.5" },
+    });
+    fireEvent.change(screen.getByLabelText("Players each"), {
+      target: { value: "4.5" },
+    });
+    createLobby();
+    expect(created[0]).toMatchObject({ allyTeams: 3, playersPerTeam: 4 });
+  });
+});

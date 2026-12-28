@@ -65,10 +65,12 @@ import {
   deleteKeys,
   earliestMove,
   FPS,
+  freeFunctionName,
   isHookTrigger,
   type KeyRef,
   keyFromPose,
   moveKeys,
+  nameClashProblem,
   poseChanges,
   renameAction,
   STOP_CALLIN,
@@ -502,7 +504,9 @@ function ActionTimeline({
             onClick={togglePlay}
           >
             {showsPlaying ? <Pause size={14} /> : <Play size={14} />}
-            {showsPlaying ? t`Pause` : t`Play`}
+            {showsPlaying
+              ? t`Pause`
+              : t({ message: "Play", context: "play back" })}
           </Button>
           <div className="flex items-center gap-2">
             <Label htmlFor="timeline-loop" className="text-xs font-medium">
@@ -618,6 +622,21 @@ function Rows({
     });
   }, []);
   const [drag, setDrag] = useState<Drag | null>(null);
+  // The tab makes these anew each time it draws, and it draws on every frame of
+  // a run. The rows get one set that calls the latest.
+  const latest = useRef({ ...editing, onSeek, onPick });
+  latest.current = { ...editing, onSeek, onPick };
+  const steady = useMemo<typeof latest.current>(
+    () => ({
+      onMove: (...args) => latest.current.onMove(...args),
+      onRemove: (...args) => latest.current.onRemove(...args),
+      earliest: (keys) => latest.current.earliest(keys),
+      moveBlocked: (keys, by) => latest.current.moveBlocked(keys, by),
+      onSeek: (frame) => latest.current.onSeek(frame),
+      onPick: (key) => latest.current.onPick(key),
+    }),
+    [],
+  );
   const frameCount = view.end + 1;
   const frame = Math.round(playhead);
 
@@ -638,12 +657,10 @@ function Rows({
             view={view}
             open={open}
             frameCount={frameCount}
-            onSeek={onSeek}
             picked={picked}
-            onPick={onPick}
             drag={drag}
             onDrag={setDrag}
-            {...editing}
+            {...steady}
           />
           <div
             aria-hidden
@@ -1153,7 +1170,10 @@ function SettingsPopover({
 
   const hooks = actionHooks(project);
   const isOwn = !isHookTrigger(project, action.trigger);
-  const ownProblem = isOwn ? triggerProblem(project, action.trigger) : null;
+  const ownProblem = isOwn
+    ? (triggerProblem(project, action.trigger) ??
+      nameClashProblem(project, action))
+    : null;
   const blend = blendOf(action, project);
 
   function commitName() {
@@ -1215,7 +1235,11 @@ function SettingsPopover({
                 return;
               }
               // Keeps what was typed, or offers a name that is free.
-              const free = own.trim() === "" ? "RunAction" : own.trim();
+              const free = freeFunctionName(
+                project,
+                action,
+                own.trim() === "" ? "RunAction" : own.trim(),
+              );
               setOwn(free);
               onEdit((p) => setActionTrigger(p, action.id, free));
             }}

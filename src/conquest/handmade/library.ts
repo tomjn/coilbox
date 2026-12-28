@@ -27,7 +27,12 @@ import {
   createArchiveReader,
 } from "./archive";
 import { saveListings } from "./archiveCache";
-import { latestTraceCache, memoryTraceCache } from "./cache";
+import {
+  latestTraceCache,
+  memoryTraceCache,
+  type TraceCache,
+  traceCached,
+} from "./cache";
 import { decodeRgba, imageSize } from "./decode";
 import type { HandmadeMapError } from "./errors";
 import { gltfModels, mapExportNames } from "./exportNames";
@@ -47,6 +52,7 @@ import {
   missingFileMessage,
   readHandmadeMap,
   readHandmadeMapParts,
+  traceInputOf,
 } from "./read";
 
 /**
@@ -472,6 +478,20 @@ async function missingModelFiles(
   return errors;
 }
 
+/** What the reader takes, with the province image traced off the main thread. */
+async function withTrace(
+  { manifest, input }: { manifest: ResolvedManifest; input: HandmadeMapInput },
+  cache: TraceCache,
+): Promise<HandmadeMapInput> {
+  if (!input.provinces) return input;
+  const traced = await traceCached(
+    input.manifest,
+    traceInputOf(manifest, input.provinces),
+    cache,
+  );
+  return { ...input, traced };
+}
+
 /** Decode a folder's images and run the reader on it. */
 async function readFolder(
   manifestText: string,
@@ -479,7 +499,7 @@ async function readFolder(
 ): Promise<HandmadeMapResult> {
   const decoded = await decodeFolder(manifestText, urlFor);
   if (!decoded.ok) return decoded;
-  const read = readHandmadeMap({ ...decoded.input, cache: traces });
+  const read = readHandmadeMap(await withTrace(decoded, traces));
   const modelErrors = await missingModelFiles(decoded.manifest, urlFor);
   if (modelErrors.length === 0) return read;
   return {
@@ -706,10 +726,7 @@ export async function loadHandmadeMapForEditing(
       errors: manifest ? [...errors, ...decoded.errors] : decoded.errors,
     };
   }
-  const parts = readHandmadeMapParts({
-    ...decoded.input,
-    cache: editingTraces,
-  });
+  const parts = readHandmadeMapParts(await withTrace(decoded, editingTraces));
   parts.errors.push(...(await missingModelFiles(decoded.manifest, urlFor)));
   return { parts };
 }

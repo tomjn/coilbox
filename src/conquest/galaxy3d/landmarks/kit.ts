@@ -77,22 +77,62 @@ const hash3 = (x: number, y: number, z: number) => {
   return s - Math.floor(s);
 };
 
+/** Cells of {@link noise3} whose corners are kept. A power of two. */
+const KEPT_CELLS = 4096;
+/** Each kept cell's x, y and z, then the hash at its eight corners. */
+const CELL_SIZE = 11;
+const cells = new Float64Array(KEPT_CELLS * CELL_SIZE).fill(Number.NaN);
+
+/**
+ * Where in {@link cells} a cell's corners are. A landmark has tens of
+ * thousands of vertices in a few hundred cells, and hashing the corners again
+ * for each vertex was half the time a landmark took to build.
+ */
+function cornersOf(xi: number, yi: number, zi: number): number {
+  const slot =
+    (Math.imul(xi, 73856093) ^
+      Math.imul(yi, 19349663) ^
+      Math.imul(zi, 83492791)) &
+    (KEPT_CELLS - 1);
+  const at = slot * CELL_SIZE;
+  if (cells[at] !== xi || cells[at + 1] !== yi || cells[at + 2] !== zi) {
+    cells[at] = xi;
+    cells[at + 1] = yi;
+    cells[at + 2] = zi;
+    for (let k = 0; k < 8; k++) {
+      cells[at + 3 + k] = hash3(
+        xi + (k & 1),
+        yi + ((k >> 1) & 1),
+        zi + (k >> 2),
+      );
+    }
+  }
+  return at + 3;
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => t * t * (3 - 2 * t);
+
 /** Value noise, 0 to 1. */
 export function noise3(x: number, y: number, z: number): number {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
   const zi = Math.floor(z);
-  const f = (t: number) => t * t * (3 - 2 * t);
-  const u = f(x - xi);
-  const v = f(y - yi);
-  const w = f(z - zi);
-  const l = (a: number, b: number, t: number) => a + (b - a) * t;
-  const c = (dx: number, dy: number, dz: number) =>
-    hash3(xi + dx, yi + dy, zi + dz);
-  return l(
-    l(l(c(0, 0, 0), c(1, 0, 0), u), l(c(0, 1, 0), c(1, 1, 0), u), v),
-    l(l(c(0, 0, 1), c(1, 0, 1), u), l(c(0, 1, 1), c(1, 1, 1), u), v),
-    w,
+  const u = ease(x - xi);
+  const v = ease(y - yi);
+  const c = cornersOf(xi, yi, zi);
+  return lerp(
+    lerp(
+      lerp(cells[c], cells[c + 1], u),
+      lerp(cells[c + 2], cells[c + 3], u),
+      v,
+    ),
+    lerp(
+      lerp(cells[c + 4], cells[c + 5], u),
+      lerp(cells[c + 6], cells[c + 7], u),
+      v,
+    ),
+    ease(z - zi),
   );
 }
 

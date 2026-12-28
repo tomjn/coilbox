@@ -63,6 +63,14 @@ function show(value: number | undefined): string {
   return value === undefined ? "" : String(Number(value.toFixed(3)));
 }
 
+/** The angle a field holds. The field shows `value` rounded, so text that still
+ *  reads as it did is `value` itself. */
+function read(text: string, value: number | undefined): number {
+  return value !== undefined && text === show(value)
+    ? value
+    : Number.parseFloat(text);
+}
+
 function RangeRow({
   label,
   fromLabel,
@@ -87,8 +95,8 @@ function RangeRow({
     setTo(show(range?.max));
   }, [range?.min, range?.max]);
 
-  const low = Number.parseFloat(from);
-  const high = Number.parseFloat(to);
+  const low = read(from, range?.min);
+  const high = read(to, range?.max);
   const blank = from.trim() === "" && to.trim() === "";
   const valid = Number.isFinite(low) && Number.isFinite(high) && low < high;
 

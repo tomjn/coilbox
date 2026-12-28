@@ -47,6 +47,12 @@ export const MUSIC_ATTEMPTING_KEY = "sound.music.attempting";
 let element: HTMLAudioElement | null = null;
 let queue: Track[] = [];
 let index = 0;
+/**
+ * The queue entry the element holds, or null when it holds none that can carry
+ * on. A paused track is resumed only while this is still the current entry,
+ * because setting `src` again starts it from the beginning.
+ */
+let loaded: Track | null = null;
 /** Resolves an archive track to a playable URL. Set by whoever owns unitsync. */
 let archiveResolver: ((path: string) => Promise<string | null>) | null = null;
 /** The blob URL currently playing, released when it is replaced. */
@@ -90,11 +96,13 @@ function ensureElement(): HTMLAudioElement | null {
   // One track at a time, advancing on its own. `loop` would pin the first track
   // forever when a profile ships several.
   element.addEventListener("ended", () => {
+    loaded = null;
     index = (index + 1) % Math.max(1, queue.length);
     void playCurrent();
   });
   // A track that will not load should not take the rest of the list with it.
   element.addEventListener("error", () => {
+    loaded = null;
     if (queue.length < 2) return;
     index = (index + 1) % queue.length;
     void playCurrent();
@@ -229,6 +237,7 @@ async function playCurrent(): Promise<void> {
     return;
   }
   el.src = playableMediaUrl(url);
+  loaded = track;
   el.volume = level;
   let played = false;
   try {
@@ -240,6 +249,17 @@ async function playCurrent(): Promise<void> {
   }
   if (marked) markAttemptOver(played);
   if (token !== loadToken || !shouldPlay()) el.pause();
+}
+
+/** Carry on with the track the element already holds, from where it stopped. */
+async function resume(el: HTMLAudioElement): Promise<void> {
+  el.volume = level;
+  try {
+    await el.play();
+  } catch {
+    // Refused or interrupted, as in `playCurrent`. The next call tries again.
+  }
+  if (!shouldPlay()) el.pause();
 }
 
 /** Load the tracks the profile or skin ships. Safe to call when there are none. */
@@ -267,6 +287,7 @@ export function initMusic(): void {
 export function setTracks(tracks: Track[], shuffle = false): void {
   queue = buildQueue(tracks, shuffle);
   index = 0;
+  loaded = null;
   // Anything still loading belongs to the list being replaced. Retiring the
   // token here is what stops the previous game's track arriving late and
   // playing over the one the player just chose.
@@ -341,7 +362,13 @@ function shouldPlay(): boolean {
 function apply(): void {
   const el = element;
   if (shouldPlay()) {
-    if (!el || el.paused) void playCurrent();
+    // Until a first `play()` has resolved, every attempt goes through
+    // `playCurrent`, which guards against one that hangs.
+    if (el?.paused && attemptProven && loaded && loaded === queue[index]) {
+      void resume(el);
+    } else if (!el || el.paused) {
+      void playCurrent();
+    }
     return;
   }
   el?.pause();

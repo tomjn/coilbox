@@ -72,6 +72,8 @@ permissions = [
   "allow-mc-read-start-boxes",
   "allow-mc-read-map-options",
   "allow-mc-write-map-options",
+  "allow-mc-read-overlays",
+  "allow-mc-write-overlays",
   "allow-mc-file-stamps",
   "allow-mc-write-start-boxes",
   "allow-mc-remove-start-boxes",

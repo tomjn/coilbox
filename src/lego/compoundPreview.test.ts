@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildCompoundHolder } from "./compoundPreview";
 import { type LegoPiece, type LegoProject, newProject } from "./model";
 import { seatPieceMesh } from "./pivot";
+import { worldMatrix } from "./reparent";
 
 /** A two by two by two block, standing in for whatever part is asked for. */
 function brick(): THREE.BufferGeometry {
@@ -111,6 +112,44 @@ describe("buildCompoundHolder", () => {
 
     expect(inAssembly(holder, "left").toArray()).toEqual([0, 0, 0]);
     expect(inAssembly(holder, "right").toArray()).toEqual([4, 0, 0]);
+  });
+
+  it("draws a piece joined to a stretched one at its own size (#6830)", () => {
+    const project = compound([
+      { name: "root" },
+      { name: "wide", scale: [2, 1, 1], rotation: [0, 0.5, 0] },
+      {
+        name: "joined",
+        parentId: "wide",
+        position: [1, 0, 0],
+        connection: { connector: "left", to: "right" },
+      },
+      { name: "loose", parentId: "wide", position: [0, 1, 0] },
+    ]);
+    const holder = holderFor(project);
+    holder.updateMatrixWorld(true);
+    const assembly = holder.children[0].children[0];
+    const out = assembly.matrixWorld.clone().invert();
+
+    for (const id of ["wide", "joined", "loose"]) {
+      const drawn = out
+        .clone()
+        .multiply(meshFor(holder, id).parent?.matrixWorld as THREE.Matrix4);
+      const built = worldMatrix(project, id).toArray();
+      drawn.toArray().forEach((value, i) => {
+        expect(value).toBeCloseTo(built[i]);
+      });
+    }
+  });
+
+  it("fits the whole module to its tile, about the middle", () => {
+    const holder = holderFor(
+      compound([{ name: "left" }, { name: "right", position: [8, 0, 0] }]),
+    );
+    holder.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(holder);
+    expect(box.getSize(new THREE.Vector3()).x).toBeCloseTo(100);
+    expect(box.getCenter(new THREE.Vector3()).x).toBeCloseTo(0);
   });
 
   it("asks for each piece's geometry by the piece, so a lifted mesh draws too", () => {

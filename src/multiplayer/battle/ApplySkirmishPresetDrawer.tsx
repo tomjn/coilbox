@@ -18,7 +18,7 @@ import { usePresetFitFacts } from "@/play/usePresetFitFacts";
 import { type OptionScope, rawOptionEntries } from "./battleOptions";
 import { hexToI32 } from "./config";
 import { DeliveryProgressPanel } from "./DeliveryProgressPanel";
-import type { TweakDelivery } from "./useTweakDelivery";
+import { presetOrigin, type TweakDelivery } from "./useTweakDelivery";
 
 /** The values a room holds for one scope, by bare option key. */
 function optionEntries(
@@ -167,6 +167,13 @@ export function ApplySkirmishPresetDrawer({
   );
   const maphash = hexToI32(mapInfo.info?.checksum);
 
+  // Only what was applied from here, and only for the preset on show.
+  const tweakProgress = selfHost ? undefined : delivery?.progress.tweaks;
+  const presetProgress =
+    selfHost || !viewing
+      ? undefined
+      : delivery?.progress[presetOrigin(viewing.id)];
+
   const close = () => {
     setViewing(null);
     setTweaksOpen(false);
@@ -227,9 +234,9 @@ export function ApplySkirmishPresetDrawer({
                 if (selfHost) close();
               }}
               progress={
-                !selfHost && delivery?.progress ? (
+                tweakProgress ? (
                   <DeliveryProgressPanel
-                    progress={delivery.progress}
+                    progress={tweakProgress}
                     retryHint={t`Applying again sends only the slots that did not land.`}
                   />
                 ) : null
@@ -267,9 +274,9 @@ export function ApplySkirmishPresetDrawer({
                 if (selfHost) close();
               }}
               progress={
-                !selfHost && delivery?.progress ? (
+                presetProgress ? (
                   <DeliveryProgressPanel
-                    progress={delivery.progress}
+                    progress={presetProgress}
                     retryHint={t`Applying again sends only the options that did not land.`}
                   />
                 ) : null

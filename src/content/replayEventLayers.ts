@@ -238,13 +238,6 @@ export function outdatedNote(): string {
   return t`This analysis was recorded by an older logger and may lack newer kinds of event.`;
 }
 
-/**
- * The English source of {@link outdatedNote}, for a caller that reads it as a
- * constant. Use `outdatedNote()` to show it.
- */
-export const OUTDATED_NOTE =
-  "This analysis was recorded by an older logger and may lack newer kinds of event.";
-
 /** The subject of the window's readout, from which layers are on. */
 export function windowSubject(
   ordersOn: boolean,

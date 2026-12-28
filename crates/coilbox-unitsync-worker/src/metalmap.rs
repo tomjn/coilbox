@@ -17,7 +17,9 @@
 
 use crate::ffi::Unitsync;
 use crate::mapfile::MapFile;
-use crate::minimap::{map_cache_key, rendered_image, sweep_pictures, RenderedImage, PNG_MIME};
+use crate::minimap::{
+    cached_dims, dims_file, map_cache_key, rendered_image, sweep_pictures, RenderedImage, PNG_MIME,
+};
 use crate::model::{MapOverlayAsset, MapOverlaySkip, MetalmapOutput};
 use image::{DynamicImage, GrayImage, ImageBuffer, ImageFormat, Rgba};
 use std::io::Cursor;
@@ -99,7 +101,7 @@ fn encode_asset(
     source_archive: &str,
 ) -> Result<MapOverlayAsset, MapOverlaySkip> {
     use crate::assetencode::{
-        encode_variant, ext_for_mime, map_source_hash, sha256_hex, EncodeError, EXTRACTED_ORIGIN,
+        encode_variant, map_source_hash, store_asset, EncodeError, EXTRACTED_ORIGIN,
     };
 
     let grid = GrayImage::from_raw(w, h, raw.to_vec()).ok_or(MapOverlaySkip::EncodeFailed)?;
@@ -110,13 +112,7 @@ fn encode_asset(
         },
     )?;
 
-    let hash = sha256_hex(&encoded.bytes);
-    let path = asset_dir.join(format!("{hash}.{}", ext_for_mime(&encoded.mime)));
-    std::fs::create_dir_all(asset_dir).map_err(|_| MapOverlaySkip::NotWritten)?;
-    // Same content, same name, so a file already there is already this asset.
-    if !path.exists() {
-        std::fs::write(&path, &encoded.bytes).map_err(|_| MapOverlaySkip::NotWritten)?;
-    }
+    let (path, hash) = store_asset(asset_dir, &encoded).map_err(|_| MapOverlaySkip::NotWritten)?;
 
     Ok(MapOverlayAsset {
         variant: METAL_OVERLAY_VARIANT.to_string(),
@@ -207,26 +203,39 @@ pub fn render(
             }
         }
     };
+    render_with(&us, map_name, max_side, cache_dir, asset_dir)
+}
+
+/// [`render`] against a library that is already loaded, which is the seam the
+/// tests use to count what a hit asks unitsync for.
+fn render_with(
+    us: &Unitsync,
+    map_name: &str,
+    max_side: u32,
+    cache_dir: Option<&Path>,
+    asset_dir: Option<&Path>,
+) -> MetalmapOutput {
     us.init(false, 0);
     let _ = us.drain_errors();
 
-    let cache = cache_file(
-        cache_dir,
-        map_cache_key(&us, None, map_name).as_deref(),
-        max_side,
-    );
+    let key = map_cache_key(us, None, map_name);
+    let cache = cache_file(cache_dir, key.as_deref(), max_side);
 
     // Read once, and only if something below needs it. See `crate::mapfile`.
     let fast = std::cell::OnceCell::new();
-    let map_file = || fast.get_or_init(|| MapFile::read(&us, map_name)).as_ref();
-    let dims = map_file()
-        .map(MapFile::metal_size)
-        .or_else(|| us.map_dimensions(map_name));
+    let map_file = || fast.get_or_init(|| MapFile::read(us, map_name)).as_ref();
+    // The map's proportions, which the minimap already keeps, are this grid's
+    // size. Reading them off a large solid archive takes seconds.
+    let dims = cached_dims(dims_file(cache_dir, key.as_deref()), || {
+        map_file()
+            .map(MapFile::metal_size)
+            .or_else(|| us.map_dimensions(map_name))
+    });
     // The density read, done once and shared. Only an asset run needs it up
     // front: the display path reads it inside the cache miss below, so a map
     // whose PNG is already cached still costs nothing when nobody wants an asset.
     let raw = match (asset_dir, dims) {
-        (Some(_), Some((w, h))) => read_metal(&us, map_file(), map_name, w, h),
+        (Some(_), Some((w, h))) => read_metal(us, map_file(), map_name, w, h),
         _ => None,
     };
 
@@ -236,7 +245,7 @@ pub fn render(
             dir,
             dims,
             raw.as_deref(),
-            &crate::archive::archive_name_for_map(&us, map_name),
+            &crate::archive::archive_name_for_map(us, map_name),
         ),
     };
 
@@ -247,7 +256,7 @@ pub fn render(
             coilbox_thumb_cache::cached_at(cache.clone(), || match raw.as_deref() {
                 Some(raw) => metalmap_png(raw, w, h, max_side),
                 None => {
-                    let raw = read_metal(&us, map_file(), map_name, w, h)
+                    let raw = read_metal(us, map_file(), map_name, w, h)
                         .ok_or_else(|| "failed to read metal infomap".to_string())?;
                     metalmap_png(&raw, w, h, max_side)
                 }
@@ -473,5 +482,57 @@ mod tests {
     fn the_picture_sweep_covers_what_this_writes() {
         let file = cache_file(Some(Path::new("/cache")), Some("abc"), 512).expect("cache file");
         assert!(crate::minimap::is_swept_picture(&file));
+    }
+
+    // ---- a saved overlay is served without the map (issue #6838)
+
+    use crate::ffi::stub::{calls, install, World};
+
+    fn stub_session(tag: &str) -> (Unitsync, PathBuf) {
+        let dir =
+            std::env::temp_dir().join(format!("coilbox-metal-pic-{}-{tag}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut world = World::with_map(&dir.join("maps"));
+        world.metal = density(64, 48);
+        install(world);
+        (Unitsync::stub(), dir.join("cache"))
+    }
+
+    fn reads() -> [usize; 2] {
+        [calls("GetInfoMapSize"), calls("GetInfoMap")]
+    }
+
+    fn json(out: &MetalmapOutput) -> serde_json::Value {
+        serde_json::to_value(out).unwrap()
+    }
+
+    #[test]
+    fn a_saved_metal_overlay_does_not_read_the_map() {
+        let (us, cache) = stub_session("hit");
+        let first = render_with(&us, World::MAP, 512, Some(&cache), None);
+        assert!(first.file.is_some(), "{:?}", first.errors);
+        assert_eq!((first.width, first.height), (Some(64), Some(48)));
+        assert_eq!(reads(), [1, 1]);
+
+        let second = render_with(&us, World::MAP, 512, Some(&cache), None);
+        assert_eq!(reads(), [1, 1], "a hit read the map again");
+        assert_eq!(json(&first), json(&second));
+        let _ = std::fs::remove_dir_all(cache.parent().unwrap());
+    }
+
+    #[test]
+    fn a_changed_archive_is_read_again() {
+        let (us, cache) = stub_session("changed");
+        render_with(&us, World::MAP, 512, Some(&cache), None);
+        let archive = cache
+            .parent()
+            .unwrap()
+            .join("maps")
+            .join(World::MAP_ARCHIVE);
+        std::fs::write(&archive, b"a map archive, now a different size").expect("rewrite");
+
+        render_with(&us, World::MAP, 512, Some(&cache), None);
+        assert_eq!(reads(), [2, 2]);
+        let _ = std::fs::remove_dir_all(cache.parent().unwrap());
     }
 }

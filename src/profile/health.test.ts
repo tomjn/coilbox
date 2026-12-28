@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { i18n } from "@lingui/core";
+import { afterEach, describe, expect, it } from "vitest";
 import type { Campaign } from "../campaign/model";
 import type { BundleReport } from "../content/bindings";
 import type { Scenario } from "../scenario/model";
@@ -519,6 +520,27 @@ describe("deriveHealthChecks", () => {
   });
 
   describe("bundle", () => {
+    afterEach(() => {
+      i18n.loadAndActivate({ locale: "en", messages: {} });
+    });
+
+    it.each([
+      ["en", "Duck and Pond"],
+      ["de", "Duck und Pond"],
+    ])("joins the start's missing game and map in %s", (locale, names) => {
+      i18n.loadAndActivate({ locale, messages: {} });
+      const c = byId(
+        {
+          ...base(),
+          bundle: bundle(),
+          start: SCENARIO_START,
+          startMissing: ["Duck", "Pond"],
+        },
+        "bundleStart",
+      );
+      expect(c.hint).toContain(names);
+    });
+
     it("adds no row, and no start row, for a distribution without a bundle", () => {
       const i = { ...base(), start: SCENARIO_START, startMissing: ["Duck"] };
       expect(maybeById(i, "bundle")).toBeUndefined();

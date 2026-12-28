@@ -12,6 +12,7 @@
  */
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -29,6 +30,7 @@ import { ExportDrawer } from "./ExportDrawer";
 const legoGameLanguage = vi.fn();
 const legoExport = vi.fn();
 const legoExportPicture = vi.fn();
+const legoExportStale = vi.fn();
 const legoReadTextFile = vi.fn();
 const legoAtlasPng = vi.fn();
 const legoTextureSizes = vi.fn();
@@ -81,12 +83,7 @@ vi.mock("../../bindings", () => ({
   legoExportGlb: vi.fn(),
   legoExportObj: vi.fn(),
   legoExportPicture: (args: unknown) => legoExportPicture(args),
-  legoExportStale: vi.fn().mockResolvedValue({
-    ours: [],
-    kept: [],
-    missing: [],
-    dryRun: true,
-  }),
+  legoExportStale: (args: unknown) => legoExportStale(args),
   legoGameLanguage: (args: { dir: string }) => legoGameLanguage(args),
   legoOpenPath: vi.fn(),
   legoReadTextFile: (args: unknown) => legoReadTextFile(args),
@@ -149,6 +146,7 @@ function show(
   onAdopt = vi.fn(),
   onRememberLoadout = vi.fn(),
   onLoadoutUnitName = vi.fn(),
+  onStale = vi.fn(),
 ) {
   return render(
     <ExportDrawer
@@ -158,7 +156,7 @@ function show(
       pack={pack}
       raw={raw}
       onRemember={onRemember}
-      onStale={vi.fn()}
+      onStale={onStale}
       onAdopt={onAdopt}
       onRememberLoadout={onRememberLoadout}
       onAdoptLoadout={vi.fn()}
@@ -172,6 +170,13 @@ beforeEach(() => {
   legoGameLanguage.mockReset();
   legoExport.mockReset();
   legoExportPicture.mockReset();
+  legoExportStale.mockReset();
+  legoExportStale.mockResolvedValue({
+    ours: [],
+    kept: [],
+    missing: [],
+    dryRun: true,
+  });
   legoReadTextFile.mockReset();
   legoReadTextFile.mockRejectedValue(new Error("no such file"));
   legoAtlasPng.mockReset();
@@ -937,6 +942,49 @@ describe("a unit with loadouts (issue #3282)", () => {
     expect(await screen.findByText("skyfort_heavy written")).toBeTruthy();
   });
 
+  it("says which files of a loadout failed when every loadout is written (#6750)", async () => {
+    legoExportPicture.mockImplementation(async ({ unitName }) => {
+      if (unitName === "skyfort_heavy") throw new Error("disk full");
+      return { path: `/game/${unitName}.png`, kept: false, owned: [] };
+    });
+    const base = twoLoadouts();
+    await open({
+      ...base,
+      pieces: base.pieces.map((piece) => ({
+        ...piece,
+        role: "turret",
+        weapon: {
+          fires: { from: "library", projectId: "w1", key: "laser_copy" },
+        },
+      })),
+      picture: {
+        size: 320,
+        background: null,
+        view: "right" as const,
+        takenAt: "2026-10-16T00:00:00Z",
+        fingerprint: "f",
+      },
+    });
+    legoExport.mockResolvedValue(
+      exportResult({
+        unitDefFields: [
+          { path: "maxthisunit", change: "refused", message: "not a number" },
+        ],
+      }),
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "All loadouts" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+
+    const heavy = (await screen.findByText("skyfort_heavy written")).closest(
+      "li",
+    );
+    const first = screen.getByText("skyfort_loadout_1 written").closest("li");
+    expect(heavy?.textContent).toContain("build picture is not: disk full");
+    expect(first?.textContent).not.toContain("disk full");
+    expect(first?.textContent).toContain("Weapon left out: laser_copy");
+    expect(first?.textContent).toContain("maxthisunit: not a number");
+  });
+
   it("names the units from the drawer", async () => {
     const onLoadoutUnitName = vi.fn();
     legoGameLanguage.mockResolvedValue({ texts: {} });
@@ -1107,5 +1155,71 @@ describe("the skeleton widget's file (issue #5181)", () => {
       ),
     ).toBeTruthy();
     expect(disk.get(FILE)).toBe("{ broken");
+  });
+});
+
+describe("files a rename left behind", () => {
+  const left = (dir: string, unitName: string) => ({
+    dir,
+    at: "",
+    unitName,
+    files: [{ path: `${dir}/units/${unitName}.lua`, sha256: "s" }],
+  });
+  const gone = { ours: [], kept: [], missing: [], dryRun: true };
+
+  async function open(staleExports: ReturnType<typeof left>[]) {
+    legoGameLanguage.mockResolvedValue({ texts: {} });
+    const onStale = vi.fn();
+    show(
+      { ...project, staleExports } as typeof project,
+      vi.fn(),
+      null,
+      vi.fn(),
+      vi.fn(),
+      vi.fn(),
+      onStale,
+    );
+    await screen.findByText(/goes into the definition/);
+    await waitFor(() =>
+      expect(legoExportStale).toHaveBeenCalledTimes(staleExports.length),
+    );
+    await act(async () => {});
+    return onStale;
+  }
+
+  it("are remembered while their folder cannot be read (#6830)", async () => {
+    legoExportStale.mockRejectedValue(new Error("not a folder"));
+    const onStale = await open([left("/away", "old")]);
+    expect(onStale).not.toHaveBeenCalled();
+    expect(screen.queryByText("Left behind by a rename")).toBeNull();
+  });
+
+  it("are forgotten once the folder no longer holds them", async () => {
+    legoExportStale.mockResolvedValue(gone);
+    const onStale = await open([left("/games/some.sdd", "old")]);
+    expect(onStale).toHaveBeenCalledWith([]);
+  });
+
+  it("are remembered in a folder that cannot be read when another one is clear (#6830)", async () => {
+    legoExportStale.mockImplementation(async ({ dir }) => {
+      if (dir === "/away") throw new Error("not a folder");
+      return gone;
+    });
+    const away = left("/away", "old");
+    const onStale = await open([away, left("/games/some.sdd", "old")]);
+    expect(onStale).toHaveBeenCalledWith([away]);
+  });
+
+  it("can be removed from one of two games that hold the same old name (#6751)", async () => {
+    legoExportStale.mockImplementation(({ dir, dryRun }) =>
+      dryRun
+        ? Promise.resolve({ ...gone, ours: [`${dir}/units/old.lua`] })
+        : new Promise(() => {}),
+    );
+    await open([left("/games/a.sdd", "old"), left("/games/b.sdd", "old")]);
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Remove the 1 file" })[0],
+    );
+    expect(screen.getAllByRole("button", { name: "Removing" })).toHaveLength(1);
   });
 });

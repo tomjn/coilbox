@@ -118,6 +118,7 @@ export function MemberList({
             setStored(next);
           } else setDragging(next);
         }}
+        onUnchanged={() => setDragging(null)}
       />
       <div className="flex items-center justify-between gap-2 border-b border-border py-1.5 pr-2 pl-4 text-sm font-semibold">
         <Trans>Members ({memberCount})</Trans>

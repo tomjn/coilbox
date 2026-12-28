@@ -269,7 +269,7 @@ export function BattleRoomHeader({
                         openUrl(part.url as string).catch(() => {});
                       }}
                     >
-                      {part.text}
+                      <bdi dir="ltr">{part.text}</bdi>
                     </a>
                   ) : (
                     // biome-ignore lint/suspicious/noArrayIndexKey: parts are derived fresh from the title on every render and never reorder

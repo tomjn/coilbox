@@ -532,7 +532,7 @@ export default function LobbyServersSettings() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1">
             <h2 className="text-sm font-semibold">
               <Trans>Servers</Trans>
@@ -1330,9 +1330,9 @@ function DiscoverServers({
           return (
             <li
               key={hub.slug}
-              className="flex items-start gap-3 px-4 py-2.5 text-sm"
+              className="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-2.5 text-sm"
             >
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex min-w-0 grow basis-40 flex-col gap-0.5">
                 <div className="flex items-center gap-2">
                   <LobbyServerIcon
                     url={hubIconUrl(hub.icon, hubUrl, assetCdnBase())}
@@ -1659,6 +1659,9 @@ function CustomServerForm({
   const [status, setStatus] = useState<SaveStatus>(
     added ? { kind: "saved", text: t`Server added` } : IDLE,
   );
+  // Set while the Port field holds something that is not a port, which is not
+  // saved. The server keeps the port it had.
+  const [badPort, setBadPort] = useState(false);
   const serverName = s.name || s.host || t`server`;
   const removeLabel = t`Remove ${serverName}`;
   return (
@@ -1685,6 +1688,11 @@ function CustomServerForm({
         <ServerFields
           server={s}
           onChange={(patch) => {
+            if (patch.port !== undefined) {
+              const valid = validPort(patch.port);
+              setBadPort(!valid);
+              if (!valid) return;
+            }
             onChange(patch);
             setStatus(savedStatus);
           }}
@@ -1700,7 +1708,14 @@ function CustomServerForm({
           </Button>
         </div>
       </div>
-      <EditFooter status={status} onDone={onDone} />
+      <EditFooter
+        status={
+          badPort
+            ? { kind: "error", text: t`Enter a port from 1 to 65535.` }
+            : status
+        }
+        onDone={onDone}
+      />
     </>
   );
 }
@@ -1714,6 +1729,8 @@ function ServerFields({
   onChange: (patch: Partial<LobbyServer>) => void;
 }) {
   const { t } = useLingui();
+  // The text as typed, so an emptied field stays empty rather than showing 0.
+  const [port, setPort] = useState(String(s.port));
   return (
     <>
       <Field label={t`Name`}>
@@ -1724,7 +1741,10 @@ function ServerFields({
         />
       </Field>
       <div className="grid grid-cols-3 gap-2">
-        <Field label={t`Host`} className="col-span-2">
+        <Field
+          label={t({ message: "Host", context: "server address" })}
+          className="col-span-2"
+        >
           <Input
             value={s.host}
             onChange={(e) => onChange({ host: e.target.value })}
@@ -1738,8 +1758,11 @@ function ServerFields({
             type="number"
             min={1}
             max={65535}
-            value={s.port}
-            onChange={(e) => onChange({ port: Number(e.target.value) })}
+            value={port}
+            onChange={(e) => {
+              setPort(e.target.value);
+              onChange({ port: Number(e.target.value) });
+            }}
           />
         </Field>
       </div>

@@ -6,6 +6,7 @@
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -180,6 +181,11 @@ vi.mock("./components/mapDetailTexture", () => ({
 vi.mock("./components/AssetPreview", () => ({ AssetThumb: () => null }));
 vi.mock("./components/PathField", () => ({ PathField: () => null }));
 
+// The longest wait here took 0.25 seconds on a free machine and 0.88 at macOS's background
+// priority, where the slowest of the Compile page's tests took 5.3. Testing Library gives
+// up after 1. This is what the page's other tests use.
+configure({ asyncUtilTimeout: 15_000 });
+
 afterEach(cleanup);
 
 describe("the Compile page's Metal and Playability sections", () => {
@@ -198,12 +204,13 @@ describe("the Compile page's Metal and Playability sections", () => {
     expect(screen.queryByRole("columnheader", { name: "Building" })).toBeNull();
 
     // Compile waits for the map document to be read.
-    await waitFor(() => {
+    await waitFor(() =>
       expect(
-        (screen.getByRole("button", { name: /^Compile$/ }) as HTMLButtonElement)
-          .disabled,
-      ).toBe(false);
-    });
+        screen
+          .getByRole("button", { name: /^Compile$/ })
+          .getAttribute("aria-disabled"),
+      ).toBeNull(),
+    );
     fireEvent.click(screen.getByRole("button", { name: /^Compile$/ }));
     expect(await screen.findByRole("cell", { name: "mex" })).toBeTruthy();
     expect(

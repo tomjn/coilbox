@@ -96,3 +96,31 @@ describe("renameScriptPieces", () => {
     );
   });
 });
+
+describe("comments (#6825)", () => {
+  const missing = (lua: string) => missingPieces(lua, ["hull"]);
+
+  it("skips a piece named in a commented line or block", () => {
+    expect(missing('-- local gun = piece("gun")')).toEqual([]);
+    expect(missing('--[[\nlocal gun = piece("gun")\n]]')).toEqual([]);
+    expect(missing('--[==[ ]] piece("gun") ]==] piece("tail")')).toEqual([
+      "tail",
+    ]);
+  });
+
+  it("reads on after two dashes inside a string", () => {
+    for (const text of ['"a -- b"', "'a -- b'", "[[a -- b]]", '"\\" -- b"']) {
+      expect(missing(`Spring.Echo(${text}) local g = piece("gun")`)).toEqual([
+        "gun",
+      ]);
+    }
+  });
+
+  it("keeps the places of the names after a comment", () => {
+    const lua = '-- piece("gun")\nlocal gun = piece("gun")';
+    expect(lineNamingPiece(lua, "gun")).toBe(2);
+    expect(renameScriptPieces(lua, { gun: "cannon" })).toBe(
+      '-- piece("gun")\nlocal gun = piece("cannon")',
+    );
+  });
+});

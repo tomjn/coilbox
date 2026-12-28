@@ -54,18 +54,15 @@ const OPENED: DirectReachability = {
 
 // Stands in for the panel that asks the router. Buttons rather than a report on
 // mount, so the answer arrives at a moment the test chooses. It also says
-// whether the form asked for the check without a checkbox, and whether it asked
-// for any ports at all.
+// whether the form asked for any ports at all.
 vi.mock("../../direct/ReachablePorts", () => ({
   ReachablePorts: ({
     onReport,
     onCheckingChange,
-    always,
     ports,
   }: {
     onReport?: (report: DirectReachability | null) => void;
     onCheckingChange?: (checking: boolean) => void;
-    always?: boolean;
     ports: unknown[] | null;
   }) => (
     <>
@@ -96,7 +93,6 @@ vi.mock("../../direct/ReachablePorts", () => ({
       >
         Pretend the router opened the port
       </button>
-      <span>{always ? "Checks the router" : "Asks before checking"}</span>
       <span>{ports === null ? "No ports asked for" : "Ports asked for"}</span>
     </>
   ),
@@ -105,10 +101,13 @@ vi.mock("../../direct/ReachablePorts", () => ({
 // Handing the port back is a call to the router, so it is counted here rather
 // than made.
 const closePorts = vi.hoisted(() => vi.fn(async () => ({ closed: true })));
+const handOver = vi.hoisted(() => vi.fn(async () => ({})));
 
 vi.mock("../../direct/reachability", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../direct/reachability")>()),
   directClosePorts: closePorts,
+  directHandOverPorts: handOver,
+  directFormHosting: vi.fn(async () => ({})),
 }));
 
 vi.mock("./useHostContent", () => ({
@@ -178,6 +177,7 @@ beforeEach(() => {
   // one's starting point.
   localStorage.clear();
   closePorts.mockClear();
+  handOver.mockClear();
 });
 
 describe("the relay choice in the hosting form", () => {
@@ -277,7 +277,7 @@ describe("the relay choice in the hosting form", () => {
 describe("the router check in the hosting form", () => {
   it("checks the router without asking", () => {
     form();
-    expect(screen.getByText("Checks the router")).toBeTruthy();
+    expect(screen.getByText("Ports asked for")).toBeTruthy();
   });
 
   // Until the router answers there is nothing to pick a route with, so Host
@@ -295,10 +295,14 @@ describe("the router check in the hosting form", () => {
     expect(ready.hasAttribute("disabled")).toBe(false);
   });
 
-  it("hands the port back when the form closes without a battle", () => {
+  it("hands the port back when the form closes without a battle", async () => {
     form();
     cleanup();
-    expect(closePorts).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(closePorts).toHaveBeenCalledTimes(1));
+    expect(closePorts).toHaveBeenCalledWith({
+      owner: { form: expect.any(String) },
+    });
+    expect(handOver).not.toHaveBeenCalled();
   });
 
   // Waits for the attempt to finish, not only for the battle to be sent, because
@@ -309,6 +313,11 @@ describe("the router check in the hosting form", () => {
     await vi.waitFor(() => expect(opened).toHaveLength(1));
     await vi.waitFor(() => expect(screen.queryByText("Hosting…")).toBeNull());
     cleanup();
+    await vi.waitFor(() =>
+      expect(handOver).toHaveBeenCalledWith(
+        expect.objectContaining({ to: "battle" }),
+      ),
+    );
     expect(closePorts).not.toHaveBeenCalled();
   });
 });

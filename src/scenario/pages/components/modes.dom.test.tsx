@@ -22,6 +22,7 @@ import { newScenario } from "../../create";
 import type { Point, Scenario, ScenarioZone } from "../../model";
 import { EDITOR_MODES } from "./modes";
 import type { PathSource } from "./orderPaths";
+import { editorShortcuts } from "./shortcuts";
 
 afterEach(cleanup);
 
@@ -325,5 +326,20 @@ describe("Select mode's marquee", () => {
 
     // The last one wins, and the four before it never reached React.
     expect(latest().draftZones?.[0]).toMatchObject({ max: { x: 500, z: 500 } });
+  });
+});
+
+/** The number keys open the modes by their place on the rail, so the list of
+ *  shortcuts has to name them in that order and count them all (issue #6841). */
+describe("the switch mode row of the shortcut list", () => {
+  it("names every mode in the order the number keys open them", () => {
+    const row = editorShortcuts().find((shortcut) =>
+      shortcut.description.startsWith("Switch mode:"),
+    );
+
+    const modes = EDITOR_MODES.map((mode) => mode.label);
+    expect(modes[0]).toBe("Pan");
+    expect(row?.description).toBe(`Switch mode: ${modes.join(", ")}`);
+    expect(row?.keys).toBe(`1 – ${modes.length}`);
   });
 });

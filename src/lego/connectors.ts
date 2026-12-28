@@ -636,7 +636,8 @@ export function editJoined(
           ? t`Detached: turned off its face.`
           : t`Detached: moved and turned off its face.`,
   });
-  if (!parent) return freed("moved");
+  const typed = moved && turned ? "both" : turned ? "turned" : "moved";
+  if (!parent) return freed(typed);
 
   const turnedProject = withPiece(next);
   const twist = turned
@@ -665,7 +666,7 @@ export function editJoined(
       change.position,
       0,
     );
-    if (!slid) return freed("moved");
+    if (!slid) return freed(typed);
     offset = slid.offset.map((n) => (Math.abs(n) > NONE ? n : 0)) as [
       number,
       number,
@@ -679,7 +680,7 @@ export function editJoined(
     joinWith(),
     parentScaleOf(project, parent.id),
   );
-  if (!placed) return freed("moved");
+  if (!placed) return freed(typed);
   const turnOk =
     !turned ||
     (change.rotation !== undefined &&
@@ -1070,6 +1071,25 @@ export function disconnectPiece(
         : p,
     ),
   };
+}
+
+/**
+ * The document with every piece whose join would now put it somewhere else
+ * freed where it stands. For an edit that changes the box round a mesh, which
+ * its joins sit on, and must move nothing (#7280, #7281).
+ */
+export function freeMovedJoins(
+  project: LegoProject,
+  pack: LoadedPack,
+): LegoProject {
+  const placed = resolveConnections(project, pack).project;
+  return placed.pieces.reduce((next, after, index) => {
+    const before = project.pieces[index];
+    return same(before.position, after.position) &&
+      same(before.rotation, after.rotation)
+      ? next
+      : disconnectPiece(next, before.id);
+  }, project);
 }
 
 /** A local matrix as the three fields the document stores. */

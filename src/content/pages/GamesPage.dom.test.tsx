@@ -243,6 +243,8 @@ describe("Games page", () => {
         ],
         destDir: "/data/games",
         shortname: "MF",
+        // For when they all fail (issue #7023).
+        mirrored: expect.objectContaining({ source: "springfiles" }),
       },
     });
   });

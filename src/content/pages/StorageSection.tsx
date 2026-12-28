@@ -135,7 +135,8 @@ export default function StorageSection() {
 
   const refreshing = Object.values(sizes).some((s) => s.status === "loading");
 
-  /** Bumped by Refresh and by a delete, so the duplicate report reads again. */
+  /** Bumped by Refresh and by a delete, so the duplicate report and the
+   *  replay unit lists are read again. */
   const [reportVersion, setReportVersion] = useState(0);
 
   const refresh = () => {
@@ -200,7 +201,7 @@ export default function StorageSection() {
             </Trans>
           </p>
         </div>
-        <AppDataSection />
+        <AppDataSection version={reportVersion} />
       </div>
     );
   }
@@ -340,7 +341,7 @@ export default function StorageSection() {
           onOpen={openPath}
         />
 
-        <AppDataSection />
+        <AppDataSection version={reportVersion} />
       </div>
     </TooltipProvider>
   );
@@ -370,8 +371,11 @@ function RootGroup({
   );
 }
 
-/** What coilbox itself keeps: caches, replay tracks and replay unit lists. */
-function AppDataSection() {
+/**
+ * What coilbox itself keeps: caches, replay tracks and replay unit lists.
+ * `version` changes when Refresh is pressed or something is deleted.
+ */
+function AppDataSection({ version }: { version: number }) {
   const { t } = useLingui();
   return (
     <section className="flex flex-col gap-3">
@@ -395,7 +399,7 @@ function AppDataSection() {
           <ReclaimCachesButton />
         </SettingRow>
         <ReplayTracksStorage />
-        <ReplayUnitLists />
+        <ReplayUnitLists version={version} />
       </SettingList>
     </section>
   );
@@ -407,7 +411,7 @@ function AppDataSection() {
  * updated or removed, so there is nothing here to clear. A list goes when the
  * last replay that uses it is deleted.
  */
-function ReplayUnitLists() {
+function ReplayUnitLists({ version }: { version: number }) {
   const { t } = useLingui();
   const [usage, setUsage] = useState<{
     sets: number;
@@ -415,6 +419,7 @@ function ReplayUnitLists() {
     bytes: number;
   } | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the refresh signal
   useEffect(() => {
     let live = true;
     contentUnitDefSetsUsage(undefined)
@@ -426,7 +431,7 @@ function ReplayUnitLists() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [version]);
 
   if (!usage) return null;
   const lists = plural(usage.sets, { one: "# list", other: "# lists" });

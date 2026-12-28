@@ -648,15 +648,15 @@ impl Model {
         });
     }
 
-    /// Wind a spin down, or stop it dead when there is no deceleration.
+    /// Wind a spin down, or stop it dead when there is no deceleration. A turn
+    /// on the axis is not a spin, so it carries on (`UnitScript.cpp:486-501`).
     pub fn stop_spin(&mut self, piece: usize, axis: usize, decel: f64) {
-        let decel = decel.abs();
-        let current = match self.pieces[piece].rotate[axis] {
-            Some(Rotate::Spin { speed, .. }) => speed,
-            _ => 0.0,
+        let Some(Rotate::Spin { speed, .. }) = self.pieces[piece].rotate[axis] else {
+            return;
         };
+        let decel = decel.abs();
         self.pieces[piece].rotate[axis] = (decel > 0.0).then_some(Rotate::Spin {
-            speed: current,
+            speed,
             target: 0.0,
             accel: decel,
         });

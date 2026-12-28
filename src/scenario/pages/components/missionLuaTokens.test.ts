@@ -3,14 +3,14 @@
  * The debounce and the mismatch guard around shiki are the two things worth
  * a test here: shiki itself is somebody else's library, and this hook's job
  * is just to not call it too often and not trust a stale or malformed
- * result. `import("shiki")` is mocked so these tests do not pay for shiki's
+ * result. `@/lib/highlight` is mocked so these tests do not pay for shiki's
  * real wasm grammar just to check the wiring around it.
  */
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const codeToTokens = vi.fn();
-vi.mock("shiki", () => ({
+vi.mock("@/lib/highlight", () => ({
   codeToTokens: (...args: unknown[]) => codeToTokens(...args),
 }));
 

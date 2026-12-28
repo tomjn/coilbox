@@ -6,13 +6,14 @@
  * the Compile page drags the markers with `useStartPositionDrag`.
  */
 
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import {
   createStartsLayer,
   type StartsLayer,
 } from "@/scenario/pages/components/startsLayer";
+import { useSceneLayer } from "./useSceneLayer";
 
 /** An engine position in elmos, from the map's north-west corner. */
 export interface StartPos {
@@ -33,25 +34,12 @@ export function useStartPositionMarkers(opts: {
   drawnTeams: RefObject<number[]>;
 } {
   const { handle, starts, worldWidth, worldHeight, groundAt } = opts;
-  const ground = useRef(groundAt);
-  ground.current = groundAt;
-
-  const [layer, setLayer] = useState<StartsLayer | null>(null);
-  useEffect(() => {
-    if (!handle || worldWidth <= 0 || worldHeight <= 0) return;
-    const built = createStartsLayer({
-      handle,
-      worldWidth,
-      worldHeight,
-      groundAt: (pos) => ground.current?.(pos) ?? 0,
-    });
-    setLayer(built);
-    return () => {
-      built.dispose();
-      setLayer(null);
-      handle.render();
-    };
-  }, [handle, worldWidth, worldHeight]);
+  const layer = useSceneLayer(createStartsLayer, {
+    handle,
+    worldWidth,
+    worldHeight,
+    groundAt,
+  });
 
   const drawnTeams = useRef<number[]>([]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `groundAt` is not read here, it is the signal that the ground the markers stand on has arrived

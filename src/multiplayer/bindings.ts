@@ -1690,7 +1690,12 @@ export const mpBuildBattleConfig = defineCommand<
  * the same battle (issue #2099).
  */
 export const mpBuildHostConfig = defineCommand<
-  { serverKey: string },
+  {
+    serverKey: string;
+    /** Whether the battle is in a direct room, where the config carries each
+     *  player's script password. */
+    direct: boolean;
+  },
   { config: BattleConfig; relayed: boolean }
 >("coilbox-multiplayer", "mp_build_host_config");
 
@@ -1950,3 +1955,16 @@ export const mpWatchEngine = defineCommand<
   { serverKey: string; runId: string },
   { watching: boolean }
 >("coilbox-multiplayer", "mp_watch_engine");
+
+/**
+ * Tie the game just launched to the lobby connection its battle is on, so a
+ * player who joins the battle again while it runs can get back into the game.
+ *
+ * Only for a battle this coilbox hosts on a lobby server. A direct room needs
+ * nothing said. `following` is false when the game lets everybody back in as it
+ * is.
+ */
+export const mpFollowHostedGame = defineCommand<
+  { serverKey: string; runId: string },
+  { following: boolean }
+>("coilbox-multiplayer", "mp_follow_hosted_game");

@@ -87,11 +87,11 @@ export function MountPointList({
             <Input
               key={mount.accepts.join(",")}
               defaultValue={mount.accepts.join(", ")}
-              onBlur={(event) =>
-                onChange(mount.connector, {
-                  accepts: parseCategories(event.target.value),
-                })
-              }
+              onBlur={(event) => {
+                const accepts = parseCategories(event.target.value);
+                if (accepts.join() !== mount.accepts.join())
+                  onChange(mount.connector, { accepts });
+              }}
               placeholder={t`Categories, comma separated`}
               aria-label={t`Categories ${mountName} takes`}
               className="mt-1 h-7 text-xs"

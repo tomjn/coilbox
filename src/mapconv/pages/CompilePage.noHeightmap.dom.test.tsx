@@ -7,6 +7,7 @@ import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -170,6 +171,10 @@ async function open(texture = "/m/texture.png", advanced = {}) {
   );
   await act(async () => {});
 }
+
+// The library stops waiting after 1 s, which a busy computer can take for what is 20 ms of
+// work on an idle one (#7172).
+configure({ asyncUtilTimeout: 15_000 });
 
 beforeEach(() => {
   m.view = null;

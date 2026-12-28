@@ -153,6 +153,24 @@ describe("the metal layer", () => {
     expect(rings(handle, "copy")).toEqual([]);
   });
 
+  it("draws a plain disc yellow and the selected one white", () => {
+    const { handle } = scene();
+    const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
+    const g = grid();
+    layer.draw(g, findSpots(g), 100, 1);
+    // The rim is merged in first, so the last corner has the disc's colour.
+    const colours = layer.discs().map((disc) => {
+      const at = (disc as THREE.Mesh).geometry.attributes.color;
+      const last = at.count - 1;
+      return new THREE.Color(
+        at.getX(last),
+        at.getY(last),
+        at.getZ(last),
+      ).getHex();
+    });
+    expect(colours).toEqual([0xfef08a, 0xffffff]);
+  });
+
   it("gives one disc for each spot, in the order the spots were given", () => {
     const { handle } = scene();
     const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });

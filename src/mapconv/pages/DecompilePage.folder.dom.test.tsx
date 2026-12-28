@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 /** Decompiling a folder of maps: the result list and Cancel (issue #6094). */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -15,6 +16,7 @@ const m = vi.hoisted(() => ({
   decompile: vi.fn(),
   cancel: vi.fn(async () => {}),
   upsert: vi.fn(),
+  listMaps: vi.fn(),
   setDraft: () => {},
 }));
 
@@ -24,9 +26,7 @@ vi.mock("../bindings", () => ({
   mcReadMapinfoForm: async () => ({ form: null }),
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcCancel: m.cancel,
-  mcListMaps: async () => ({
-    maps: ["/in/a.sd7", "/in/b.sdz", "/in/c.smf"],
-  }),
+  mcListMaps: m.listMaps,
   mcDecompile: m.decompile,
   mcOpenPath: async () => {},
 }));
@@ -66,33 +66,55 @@ const written = (name: string) => ({
   exitCode: 0,
 });
 
-async function start() {
+const FOLDER = { maps: ["/in/a.sd7", "/in/b.sdz", "/in/c.smf"] };
+
+const show = () =>
   render(
     <MemoryRouter>
       <DecompilePage />
     </MemoryRouter>,
   );
-  // The output folder field shows once the folder has been listed.
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: /^Decompile$/ })).toHaveProperty(
-      "disabled",
-      false,
-    ),
-  );
-  await new Promise((r) => setTimeout(r));
-  fireEvent.click(screen.getByRole("button", { name: /^Decompile$/ }));
+const decompileButton = () =>
+  screen.getByRole("button", { name: /^Decompile$/ }) as HTMLButtonElement;
+
+async function start() {
+  show();
+  await waitFor(() => expect(decompileButton().disabled).toBe(false));
+  fireEvent.click(decompileButton());
 }
 
 const summary = () => screen.getByRole("status").textContent;
 
 beforeEach(() => {
   m.decompile.mockReset();
+  m.listMaps.mockReset().mockResolvedValue(FOLDER);
   m.cancel.mockClear();
   m.upsert.mockClear();
 });
 afterEach(cleanup);
 
 describe("Decompiling a folder of maps", () => {
+  it("waits until it is known whether the folder holds maps (issue #7125)", async () => {
+    let answer: (listing: typeof FOLDER) => void = () => {};
+    m.listMaps.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    show();
+    expect(decompileButton().disabled).toBe(true);
+
+    await act(async () => answer(FOLDER));
+    expect(decompileButton().disabled).toBe(false);
+  });
+
+  it("does not wait for a folder that could not be read", async () => {
+    m.listMaps.mockRejectedValue(new Error("no such folder"));
+    show();
+    await screen.findByText("no such folder");
+    expect(decompileButton().disabled).toBe(false);
+  });
+
   it("lists each map's result, carries on past a failure and adds projects", async () => {
     m.decompile
       .mockResolvedValueOnce(written("a"))

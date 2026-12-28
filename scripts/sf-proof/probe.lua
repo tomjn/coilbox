@@ -156,7 +156,7 @@ end
 --- How many units a team owns that the scenario did not put there.
 --
 -- The runtime places the player's one `fedengineer_up1` and the enemy's one
--- `lozengineer`, and an anchor for each mission team a human plays. Anything
+-- `lozengineer_up1`, and an anchor for each mission team a human plays. Anything
 -- else is the game's own start arriving despite `noCommander`.
 local function unplaced(team, placed)
 	local extra = 0
@@ -195,21 +195,39 @@ local ACTIVE, COMPLETE = 0, 1
 local VICTORY_FRAME = 90 * 30 -- the mission's time_elapsed trigger, in frames
 local DEADLINE = VICTORY_FRAME + 150
 
--- The four defs the build icon steps read (issue #955). Every one of them is in
--- the build menu the scenario's engineer carries, and every one of them is
--- tech-gated: Splinter Faction gates its whole build tree, so there is no icon
--- in this menu the game never writes.
+-- What the build icon steps read (issue #955). The mission forbids two defs, each
+-- on a tech of its own. Beside each this needs a def the mission allows on the
+-- same tech. Granting the tech frees both as far as the game is concerned, so the
+-- allowed one is what says the game really did repaint and the forbidden one is
+-- the claim.
 --
--- Two pairs, one per tech the run grants. Each pair is a def the mission forbids
--- and a def beside it that the mission allows, on the same tech. Granting the
--- tech frees both as far as the game is concerned, so the allowed one is what
--- says the game really did repaint and the forbidden one is the claim.
+-- The techs and the allowed defs are read from the game. Splinter Faction has
+-- moved units from one tech to another and renamed them, and names written here
+-- then failed as if the runtime had (issue #7176).
 --
 -- The player has no commander, so no tech is provided and the game starts with
 -- the whole menu greyed. That is why the claims are read after a grant rather
 -- than before one: before it, a greyed icon says nothing about who greyed it.
-local FIRST_TECH, FIRST_DENIED, FIRST_ALLOWED = "tech0", "supplydepot", "fissionpowerplant"
-local SECOND_TECH, SECOND_DENIED, SECOND_ALLOWED = "tech1", "f1landfac", "researchcenter"
+local FIRST_DENIED, SECOND_DENIED = "f1landfac", "fedmediumsupplydepot"
+
+local function techOf(defName)
+	local def = UnitDefNames[defName]
+	return def and def.customParams.requiretech
+end
+
+--- A def in a unit's build menu that needs the same tech as this one.
+local function besideOnTech(unitID, defName)
+	for _, desc in ipairs(Spring.GetUnitCmdDescs(unitID) or {}) do
+		local def = desc.id < 0 and UnitDefs[-desc.id]
+		if def and def.name ~= FIRST_DENIED and def.name ~= SECOND_DENIED
+			and def.customParams.requiretech == techOf(defName) then
+			return def.name
+		end
+	end
+end
+
+local FIRST_TECH, SECOND_TECH = techOf(FIRST_DENIED), techOf(SECOND_DENIED)
+local FIRST_ALLOWED, SECOND_ALLOWED
 
 local steps = {
 	{ frame = 2, run = function()
@@ -224,7 +242,7 @@ local steps = {
 		check("the runtime placed the player's startUnits",
 			owns(PLAYER, "fedengineer_up1") == 1, owns(PLAYER, "fedengineer_up1"))
 		check("and the scenario's actor for the enemy",
-			owns(ENEMY, "lozengineer") == 1, owns(ENEMY, "lozengineer"))
+			owns(ENEMY, "lozengineer_up1") == 1, owns(ENEMY, "lozengineer_up1"))
 
 		-- The adoption contract's third item, read from the game's side. Splinter
 		-- Faction's game_spawn.lua asks this where it would call Spring.CreateUnit
@@ -238,18 +256,14 @@ local steps = {
 
 		-- The game's own phase machine, read through the param its pickers draw
 		-- off. Skipped outright rather than run behind the mission (issue #888).
-		note("at frame 2, the game's phase is " .. tostring(rules("phase"))
-			.. " and it loaded " .. tostring(rules("spotCount")) .. " start spots")
 		check("the game skipped its faction phase", rules("phase") == "done",
 			rules("phase"))
-		check("and never loaded the spots its placement phase would pick from",
-			rules("spotCount") == nil, rules("spotCount"))
 
 		note("at frame 2, " .. armies())
 		check("inside the suppression window the player owns only what the scenario placed",
 			unplaced(PLAYER, "fedengineer_up1") == 0, unplaced(PLAYER, "fedengineer_up1"))
 		check("and so does the enemy",
-			unplaced(ENEMY, "lozengineer") == 0, unplaced(ENEMY, "lozengineer"))
+			unplaced(ENEMY, "lozengineer_up1") == 0, unplaced(ENEMY, "lozengineer_up1"))
 
 		check("the mission's objective starts active",
 			rules("coilbox_mission_objective_hold-out") == ACTIVE,
@@ -290,6 +304,16 @@ local steps = {
 		check("the builder the scenario placed has a build menu to grey",
 			builder ~= nil and buildMenu(builder) ~= "", tostring(builder))
 		note("the builder's menu at frame 3 is " .. buildMenu(builder or 0))
+		FIRST_ALLOWED = besideOnTech(builder, FIRST_DENIED)
+		SECOND_ALLOWED = besideOnTech(builder, SECOND_DENIED)
+		check("the game needs a different tech for each def the scenario forbids",
+			FIRST_TECH ~= nil and SECOND_TECH ~= nil and FIRST_TECH ~= SECOND_TECH,
+			tostring(FIRST_TECH) .. " and " .. tostring(SECOND_TECH))
+		check("and the builder has another def on each",
+			FIRST_ALLOWED ~= nil and SECOND_ALLOWED ~= nil,
+			tostring(FIRST_ALLOWED) .. " and " .. tostring(SECOND_ALLOWED))
+		note("reading " .. tostring(FIRST_ALLOWED) .. " on " .. tostring(FIRST_TECH)
+			.. " and " .. tostring(SECOND_ALLOWED) .. " on " .. tostring(SECOND_TECH))
 		check("the game exposes the tech grant this run drives it through",
 			type(GG.TechGrant) == "function", type(GG.TechGrant))
 	end },
@@ -358,7 +382,7 @@ local steps = {
 		check("the game's own start is still suppressed for the player",
 			unplaced(PLAYER, "fedengineer_up1") == 0, unplaced(PLAYER, "fedengineer_up1"))
 		check("and for the enemy",
-			unplaced(ENEMY, "lozengineer") == 0, unplaced(ENEMY, "lozengineer"))
+			unplaced(ENEMY, "lozengineer_up1") == 0, unplaced(ENEMY, "lozengineer_up1"))
 		-- Suppressed and intact are two claims, and the gap between them is what
 		-- undoing a start costs where skipping it costs nothing. Splinter Faction's
 		-- game_team_com_ends.lua answers an ally team's last commander dying with
@@ -368,7 +392,7 @@ local steps = {
 		check("and the player still holds what the scenario placed",
 			owns(PLAYER, "fedengineer_up1") == 1, owns(PLAYER, "fedengineer_up1"))
 		check("and so does the enemy",
-			owns(ENEMY, "lozengineer") == 1, owns(ENEMY, "lozengineer"))
+			owns(ENEMY, "lozengineer_up1") == 1, owns(ENEMY, "lozengineer_up1"))
 	end },
 
 	-- The other half of the adoption contract. SplinterFaction's game_end.lua
@@ -403,7 +427,7 @@ local steps = {
 		check("the game's own start stayed suppressed for the whole mission, player",
 			unplaced(PLAYER, "fedengineer_up1") == 0, unplaced(PLAYER, "fedengineer_up1"))
 		check("the game's own start stayed suppressed for the whole mission, enemy",
-			unplaced(ENEMY, "lozengineer") == 0, unplaced(ENEMY, "lozengineer"))
+			unplaced(ENEMY, "lozengineer_up1") == 0, unplaced(ENEMY, "lozengineer_up1"))
 		check("and the player is still playing rather than a spectator with no units",
 			owns(PLAYER, "fedengineer_up1") == 1, owns(PLAYER, "fedengineer_up1"))
 

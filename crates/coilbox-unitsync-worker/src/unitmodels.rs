@@ -502,9 +502,13 @@ mod tests {
         let fresh = resolve(&us, World::GAME, &objects, &cache);
         assert_eq!(fresh.models.len(), 2, "{:?}", fresh.skipped);
 
-        let answered =
-            coilbox_unitsync_worker::cached::unit_models(&cache, &archive_of(&cache), &objects)
-                .expect("a hit");
+        let answered = coilbox_unitsync_worker::cached::unit_models(
+            &cache,
+            &archive_of(&cache),
+            &[],
+            &objects,
+        )
+        .expect("a hit");
         assert_eq!(
             serde_json::to_value(&fresh).unwrap(),
             serde_json::to_value(&answered).unwrap()
@@ -516,10 +520,13 @@ mod tests {
         let (us, cache) = stub_session("plugin-partial");
         resolve(&us, World::GAME, &["armcom".to_string()], &cache);
         let asked = vec!["armcom".to_string(), "corcom".to_string()];
-        assert!(
-            coilbox_unitsync_worker::cached::unit_models(&cache, &archive_of(&cache), &asked)
-                .is_none()
-        );
+        assert!(coilbox_unitsync_worker::cached::unit_models(
+            &cache,
+            &archive_of(&cache),
+            &[],
+            &asked
+        )
+        .is_none());
     }
 
     #[test]
@@ -528,10 +535,14 @@ mod tests {
         let objects = vec!["armcom".to_string()];
         resolve(&us, World::GAME, &objects, &cache);
         let archive = archive_of(&cache);
-        assert!(coilbox_unitsync_worker::cached::unit_models(&cache, &archive, &objects).is_some());
+        assert!(
+            coilbox_unitsync_worker::cached::unit_models(&cache, &archive, &[], &objects).is_some()
+        );
 
         std::fs::write(&archive, b"a game archive, now a different size").expect("rewrite");
-        assert!(coilbox_unitsync_worker::cached::unit_models(&cache, &archive, &objects).is_none());
+        assert!(
+            coilbox_unitsync_worker::cached::unit_models(&cache, &archive, &[], &objects).is_none()
+        );
     }
 
     #[test]
@@ -550,6 +561,7 @@ mod tests {
         assert!(coilbox_unitsync_worker::cached::unit_models(
             &cache,
             &archive_of(&cache),
+            &[],
             &objects
         )
         .is_none());

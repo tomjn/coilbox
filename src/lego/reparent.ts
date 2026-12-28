@@ -159,6 +159,19 @@ export function framesAgree(a: THREE.Matrix4, b: THREE.Matrix4): boolean {
   );
 }
 
+/** Whether two places are the same but for rounding. Far tighter than
+ *  `framesAgree`, because the point is that nothing moves at all. */
+export function samePlace(a: THREE.Matrix4, b: THREE.Matrix4): boolean {
+  const near = (from: number, to: number, least: number) => {
+    const was = a.elements.slice(from, to);
+    const size = Math.max(least, ...was.map(Math.abs));
+    return was.every(
+      (value, i) => Math.abs(value - b.elements[from + i]) <= size * 1e-6,
+    );
+  };
+  return near(0, 12, 0) && near(12, 16, 1);
+}
+
 /**
  * Whether a piece can hang off that parent.
  *

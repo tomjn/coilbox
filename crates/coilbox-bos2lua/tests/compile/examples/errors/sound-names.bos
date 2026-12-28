@@ -1,0 +1,7 @@
+piece base, arm;
+static-var a;
+sound boom;
+Create()
+{
+	a = 1;
+}

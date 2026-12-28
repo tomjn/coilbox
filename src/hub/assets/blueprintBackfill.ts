@@ -116,8 +116,10 @@ import { isSddName } from "@/content/format";
 import { readCachedModel } from "@/content/modelFile";
 import { toBase64 } from "@/lib/base64";
 import {
+  hubHolds,
   reportAssetUploadStopped,
   type UploadInitiator,
+  whyNotHeld,
 } from "../uploadOutcomes";
 import { type AssetKey, assetsTheHubWants, type HaveResult } from "./have";
 import { localRenders, rememberLocalRender } from "./localRenders";
@@ -129,7 +131,12 @@ import {
   uploadRunStopping,
 } from "./runningUploads";
 import { type AssetUpload, uploadAssetsToHub } from "./upload";
-import { RENDER_ANGLES, RENDER_VERSION, renderVariant } from "./vocabulary";
+import {
+  PLAN_ANGLE,
+  RENDER_ANGLES,
+  RENDER_VERSION,
+  renderVariant,
+} from "./vocabulary";
 
 /**
  * Every angle the vocabulary lists, which is four (issue #1951).
@@ -265,7 +272,15 @@ export interface BackfillReport {
   offered: number;
   /** Rows the hub now holds these bytes for. */
   written: number;
-  /** Why the run did less than the whole blueprint, when it did. */
+  /**
+   * The pictures this run knows the hub holds, as `picturesWanted` spells them:
+   * the renders it already had when asked, and whatever it took or already had
+   * of what was sent. A refused picture is not here, and neither is one a stop
+   * got to first.
+   */
+  held: string[];
+  /** Why the run did less than the whole blueprint, when it did. What the hub
+   *  said comes before the hour running out. */
   stopped?: string;
 }
 
@@ -326,6 +341,7 @@ export async function backfillBlueprintUnits(
     rendered: 0,
     offered: 0,
     written: 0,
+    held: [],
   };
   if (units.length === 0) return nothing;
   const game = target.game;
@@ -366,17 +382,22 @@ export async function backfillBlueprintUnits(
 
   // One mount, and the answer is what every angle's render will be called rather
   // than a render. Nothing has been drawn at this point and nothing needs to be.
-  const keyed = await tools.renderKeys({
-    ...archive,
-    angles: [...BACKFILL_ANGLES],
-    rendererVersion: RENDER_VERSION,
-    units: working.map((unit) => ({
-      unit: unit.name,
-      object: unit.objectName,
-      footprintX: unit.footprintX,
-      footprintZ: unit.footprintZ,
-    })),
-  });
+  const keyed = await namePlansAsDrawn(
+    target.game,
+    working,
+    await tools.renderKeys({
+      ...archive,
+      angles: [...BACKFILL_ANGLES],
+      rendererVersion: RENDER_VERSION,
+      units: working.map((unit) => ({
+        unit: unit.name,
+        object: unit.objectName,
+        footprintX: unit.footprintX,
+        footprintZ: unit.footprintZ,
+      })),
+    }),
+    tools.held,
+  );
 
   const keys = renderKeysToAsk(target.game, working, keyed);
   // Nothing to ask about a picture that is not going anywhere, and a have check
@@ -384,11 +405,15 @@ export async function backfillBlueprintUnits(
   // folder wants every picture it minted a key for: what the hub holds has no
   // bearing on what this machine still has to draw for itself.
   const asked = loose ? 0 : keys.length;
+  const answers = loose ? [] : await tools.ask(target.hubUrl, keys);
   const wanted = new Set(
-    loose
-      ? keys.map(pictureId)
-      : picturesWanted(keys, await tools.ask(target.hubUrl, keys)),
+    loose ? keys.map(pictureId) : picturesWanted(keys, answers),
   );
+  // A short answer cannot be lined up with the keys, so it says nothing.
+  const hubHad =
+    answers.length === keys.length
+      ? keys.map(pictureId).filter((id) => !wanted.has(id))
+      : [];
 
   // Extracted rather than drawn, so this costs a mount and an encode and nothing
   // the community shares. The upload's own have check is what stops the ones the
@@ -547,6 +572,7 @@ export async function backfillBlueprintUnits(
         rendered,
         offered: assets.length,
         written: 0,
+        held: hubHad,
         stopped: STOPPED_BY_HAND,
       };
     }
@@ -561,6 +587,8 @@ export async function backfillBlueprintUnits(
     // layout (issue #1690), and a run somebody pressed a button for is shown to
     // them, because they are waiting on it (issue #1952).
     let written = 0;
+    let taken: string[] = [];
+    let refused: string | null = null;
     let stoppedSending = false;
     if (assets.length) {
       updateUploadRun(opId, {
@@ -594,6 +622,10 @@ export async function backfillBlueprintUnits(
         },
       });
       written = run.written;
+      taken = assets
+        .filter((_, at) => hubHolds(run.outcomes[at]))
+        .map(pictureId);
+      refused = whyNotHeld(run);
       // Read after the run rather than before, because the flag can go up while
       // the upload is in flight and what the report needs is the count that
       // actually reached the hub.
@@ -608,10 +640,11 @@ export async function backfillBlueprintUnits(
       rendered,
       offered: assets.length,
       written,
+      held: [...hubHad, ...taken],
       ...(stoppedSending
         ? { stopped: STOPPED_BY_HAND }
-        : stopped
-          ? { stopped }
+        : refused || stopped
+          ? { stopped: refused ?? stopped }
           : {}),
     };
   } finally {
@@ -627,7 +660,7 @@ export async function backfillBlueprintUnits(
  * hold one: a unit name comes out of a unitdef and a variant is `render:` and a
  * word from the vocabulary.
  */
-function pictureId(key: AssetKey): string {
+export function pictureId(key: AssetKey): string {
   return key.keyed_on === "unit" ? `${key.unit_name}\n${key.variant}` : "";
 }
 
@@ -637,6 +670,58 @@ interface Picture {
   angle: string;
   /** `render:<angle>`, carried alongside so it is worked out once. */
   variant: string;
+}
+
+/**
+ * The keys, with each plan named by the size this machine really drew it at
+ * (issue #6769).
+ *
+ * The worker names a plan as if one square of space round the footprint were
+ * enough. A model that reaches further is drawn larger, and the size is part of
+ * the `sourceHash`, so that name is not the one the picture was sent under. The
+ * reach is not known until the unit is drawn, so the right name comes from the
+ * record of the last draw, if it was of the same model on the same footprint.
+ *
+ * Only the plan, because every other angle has one fixed size. A record with no
+ * footprint is from before they were written down, and changes nothing here.
+ */
+export async function namePlansAsDrawn(
+  game: string,
+  units: readonly BackfillUnit[],
+  keyed: UnitRenderKeysResult,
+  held: BackfillTools["held"],
+): Promise<UnitRenderKeysResult> {
+  const variant = renderVariant(PLAN_ANGLE);
+  const named = units.filter((unit) => keyed.keys[unit.name]?.[variant]);
+  const renders = await held(
+    game,
+    variant,
+    RENDER_VERSION,
+    named.map((unit) => unit.name),
+    keyed.sourceArchive,
+  );
+  const keys = { ...keyed.keys };
+  for (const unit of named) {
+    const key = keys[unit.name][variant];
+    const render = renders.get(unit.name.toLowerCase());
+    if (
+      render?.modelDigest !== key.modelDigest ||
+      render.footprintX !== unit.footprintX ||
+      render.footprintZ !== unit.footprintZ
+    ) {
+      continue;
+    }
+    keys[unit.name] = {
+      ...keys[unit.name],
+      [variant]: {
+        ...key,
+        sourceHash: render.sourceHash,
+        widthPx: render.width,
+        heightPx: render.height,
+      },
+    };
+  }
+  return { ...keyed, keys };
 }
 
 /**

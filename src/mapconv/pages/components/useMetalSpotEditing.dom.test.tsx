@@ -13,31 +13,24 @@
 import { renderHook } from "@testing-library/react";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
-import type { MetalSpot } from "../../mapDoc";
-import type { MetalLayer } from "./metalLayer";
+import type { MapPoint, MetalSpot } from "../../mapDoc";
+import {
+  pixel,
+  pointer,
+  SCALE,
+  topDownView,
+  WORLD,
+} from "./gestures.testhelper";
+import { createMetalLayer, type MetalLayer } from "./metalLayer";
 import {
   type MetalSpotEditing,
   useMetalSpotEditing,
 } from "./useMetalSpotEditing";
 
-const WORLD = 1024;
-const SCALE = 0.01;
-const SIZE = 100;
-
 function scene(spots: MetalSpot[]) {
-  const dom = document.createElement("canvas");
-  document.body.appendChild(dom);
-  dom.getBoundingClientRect = () =>
-    ({ left: 0, top: 0, width: SIZE, height: SIZE }) as DOMRect;
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
-  camera.up.set(0, 0, -1);
-  camera.position.set(0, 10, 0);
-  camera.lookAt(0, 0, 0);
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld(true);
+  const { dom, camera } = topDownView();
   const root = new THREE.Group();
   const groups = spots.map((spot) => {
     const group = new THREE.Group();
@@ -65,23 +58,6 @@ function scene(spots: MetalSpot[]) {
   return { dom, handle, layer, controls, groups };
 }
 
-/** A pointer event at a pixel of the canvas. */
-function pointer(type: string, x: number, y: number) {
-  return new PointerEvent(type, {
-    clientX: x,
-    clientY: y,
-    button: 0,
-    pointerId: 1,
-    bubbles: true,
-    cancelable: true,
-  });
-}
-
-/** The pixel where a map position lies, from the camera set up above. */
-const pixel = (elmos: number) =>
-  SIZE / 2 +
-  ((elmos - WORLD / 2) * SCALE * (SIZE / 2)) / (10 * Math.tan(Math.PI / 8));
-
 let spots: MetalSpot[];
 let calls: {
   onSelect: ReturnType<typeof vi.fn>;
@@ -94,33 +70,32 @@ let calls: {
 
 function mount(opts: Partial<MetalSpotEditing> = {}) {
   const s = scene(spots);
+  const props: MetalSpotEditing = {
+    handle: s.handle,
+    layer: s.layer,
+    active: true,
+    worldWidth: WORLD,
+    worldHeight: WORLD,
+    groundAt: null,
+    spots,
+    selected: null,
+    amount: 3,
+    ...(calls as unknown as Pick<
+      MetalSpotEditing,
+      | "onSelect"
+      | "onPlace"
+      | "onMove"
+      | "onDelete"
+      | "onNeedAmount"
+      | "onEscape"
+    >),
+    ...opts,
+  };
   const hook = renderHook(
-    (props: MetalSpotEditing) => useMetalSpotEditing(props),
-    {
-      initialProps: {
-        handle: s.handle,
-        layer: s.layer,
-        active: true,
-        worldWidth: WORLD,
-        worldHeight: WORLD,
-        groundAt: null,
-        spots,
-        selected: null,
-        amount: 3,
-        ...(calls as unknown as Pick<
-          MetalSpotEditing,
-          | "onSelect"
-          | "onPlace"
-          | "onMove"
-          | "onDelete"
-          | "onNeedAmount"
-          | "onEscape"
-        >),
-        ...opts,
-      },
-    },
+    (next: MetalSpotEditing) => useMetalSpotEditing(next),
+    { initialProps: props },
   );
-  return { ...s, hook };
+  return { ...s, hook, props };
 }
 
 beforeEach(() => {
@@ -179,6 +154,26 @@ describe("a click on the ground", () => {
     expect(calls.onPlace).not.toHaveBeenCalled();
   });
 
+  it("is not made by the right button", () => {
+    const { dom } = mount();
+    for (const at of [50, pixel(256)]) {
+      for (const type of ["pointerdown", "pointerup"]) {
+        dom.dispatchEvent(
+          new PointerEvent(type, {
+            clientX: at,
+            clientY: at,
+            button: 2,
+            pointerId: 1,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      }
+    }
+    expect(calls.onPlace).not.toHaveBeenCalled();
+    expect(calls.onSelect).not.toHaveBeenCalled();
+  });
+
   it("does nothing when the tool is off", () => {
     const { dom } = mount({ active: false });
     dom.dispatchEvent(pointer("pointerdown", 50, 50));
@@ -219,6 +214,22 @@ describe("a press on a spot", () => {
     expect(to.x % 16).toBe(0);
     expect(to.z % 16).toBe(0);
     expect(to.x).toBeGreaterThan(256);
+  });
+
+  it("is held on the map's edge by a drag past it", () => {
+    const { dom } = mount();
+    dom.dispatchEvent(pointer("pointerdown", onSpot(), onSpot()));
+    dom.dispatchEvent(pointer("pointermove", 200, onSpot()));
+    dom.dispatchEvent(pointer("pointerup", 200, onSpot()));
+    expect(calls.onMove.mock.calls).toEqual([[0, { x: WORLD, z: 256 }]]);
+  });
+
+  it("gives the camera back when the tool is turned off in a drag", () => {
+    const { dom, controls, hook, props } = mount();
+    dom.dispatchEvent(pointer("pointerdown", onSpot(), onSpot()));
+    expect(controls.enabled).toBe(false);
+    hook.rerender({ ...props, active: false });
+    expect(controls.enabled).toBe(true);
   });
 
   it("puts the disc back when dropped where it began", () => {
@@ -318,6 +329,23 @@ describe("the keyboard", () => {
     expect(calls.onMove).not.toHaveBeenCalled();
   });
 
+  it("leaves Ctrl and Cmd with an arrow or Delete alone", () => {
+    mount({ selected: 0 });
+    for (const held of [{ ctrlKey: true }, { metaKey: true }]) {
+      for (const name of ["ArrowLeft", "Delete", "Backspace"]) {
+        const event = new KeyboardEvent("keydown", {
+          key: name,
+          cancelable: true,
+          ...held,
+        });
+        window.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    }
+    expect(calls.onDelete).not.toHaveBeenCalled();
+    expect(calls.onMove).not.toHaveBeenCalled();
+  });
+
   it("is not heard when the tool is off", () => {
     mount({ selected: 0, active: false });
     key("Delete");
@@ -325,4 +353,105 @@ describe("the keyboard", () => {
     expect(calls.onDelete).not.toHaveBeenCalled();
     expect(calls.onMove).not.toHaveBeenCalled();
   });
+});
+
+/** The hook over the real layer, which draws `spots` with `selected` marked. */
+function drawn(selected: number | null, groundAt = (_: MapPoint) => 0) {
+  const { dom, camera } = topDownView();
+  const handle = {
+    scene: new THREE.Scene(),
+    renderer: {
+      domElement: dom,
+      getSize: (into: THREE.Vector2) => into.set(100, 100),
+    },
+    camera,
+    controls: { enabled: true },
+    scale: SCALE,
+    render: vi.fn(),
+  } as unknown as MapScene3D;
+  const layer = createMetalLayer({
+    handle,
+    worldWidth: WORLD,
+    worldHeight: WORLD,
+    groundAt,
+  });
+  const draw = (chosen: number | null) => {
+    layer.draw(null, spots, 100, chosen);
+    handle.scene.updateMatrixWorld(true);
+  };
+  draw(selected);
+  renderHook(() =>
+    useMetalSpotEditing({
+      ...(calls as unknown as MetalSpotEditing),
+      handle,
+      layer,
+      active: true,
+      worldWidth: WORLD,
+      worldHeight: WORLD,
+      groundAt,
+      spots,
+      selected,
+      amount: 3,
+    }),
+  );
+  return { dom, handle, layer, draw };
+}
+
+describe("a drag of a drawn spot", () => {
+  const onSpot = () => pixel(256);
+
+  it("takes the selected spot's ring with it", () => {
+    const { dom, handle, layer } = drawn(0);
+    const ring = layer.discs()[0].parent?.getObjectByName("mark-selected");
+    if (!ring) throw new Error("no ring");
+    const from = ring.getWorldPosition(new THREE.Vector3());
+    dom.dispatchEvent(pointer("pointerdown", onSpot(), onSpot()));
+    dom.dispatchEvent(pointer("pointermove", onSpot() + 30, onSpot()));
+    handle.scene.updateMatrixWorld(true);
+    expect(ring.getWorldPosition(new THREE.Vector3()).x).toBeGreaterThan(
+      from.x,
+    );
+  });
+
+  it("keeps the marker on the ground when the press is what selects it", () => {
+    // Rises to the east, so the height changes along the drag.
+    const hill = (at: MapPoint) => at.x / 4;
+    const { dom, layer, draw } = drawn(null, hill);
+    dom.dispatchEvent(pointer("pointerdown", onSpot(), onSpot()));
+    // The page draws the layer again for the new selection, after the press.
+    draw(0);
+    dom.dispatchEvent(pointer("pointermove", onSpot() + 30, onSpot()));
+    const marker = layer.discs()[0].parent;
+    if (!marker) throw new Error("no marker");
+    const x = marker.position.x / SCALE + WORLD / 2;
+    expect(x).toBeGreaterThan(256);
+    expect(marker.position.y).toBeCloseTo(
+      hill({ x: Math.round(x), z: 256 }) * SCALE,
+    );
+  });
+
+  it.each(["Escape", "a cancelled drag", "a drop where it began"])(
+    "puts the marker back at its height after %s",
+    (how) => {
+      // Gentle, so the pixel of the spot is still on its own 16 elmo cell.
+      const hill = (at: MapPoint) => at.x / 16;
+      const { dom, layer } = drawn(0, hill);
+      const marker = layer.discs()[0].parent;
+      if (!marker) throw new Error("no marker");
+      const height = hill(spots[0]) * SCALE;
+      dom.dispatchEvent(pointer("pointerdown", onSpot(), onSpot()));
+      dom.dispatchEvent(pointer("pointermove", onSpot() + 30, onSpot()));
+      expect(marker.position.y).toBeGreaterThan(height);
+      if (how === "Escape") {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      } else if (how === "a cancelled drag") {
+        dom.dispatchEvent(pointer("pointercancel", onSpot() + 30, onSpot()));
+      } else {
+        dom.dispatchEvent(pointer("pointermove", onSpot(), onSpot()));
+        dom.dispatchEvent(pointer("pointerup", onSpot(), onSpot()));
+      }
+      expect(calls.onMove).not.toHaveBeenCalled();
+      expect(marker.position.y).toBeCloseTo(height, 4);
+    },
+  );
 });

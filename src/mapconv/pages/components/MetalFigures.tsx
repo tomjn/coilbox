@@ -74,7 +74,7 @@ export function MetalFigures({
       </p>
       {metal.nearest.length > 0 && (
         <FiguresByWidth
-          label={t`Start`}
+          label={t({ message: "Start", context: "starting place" })}
           blocks={metal.nearest.map((row) => {
             const number = row.start + 1;
             return {
@@ -89,7 +89,9 @@ export function MetalFigures({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t`Start`}</TableHead>
+                <TableHead>
+                  {t({ message: "Start", context: "starting place" })}
+                </TableHead>
                 <TableHead>{t`Nearest spots, in elmos`}</TableHead>
               </TableRow>
             </TableHeader>
@@ -147,7 +149,7 @@ export function MetalFigures({
         })}
       </p>
       <FiguresByWidth
-        label={t`Mirror`}
+        label={t({ message: "Mirror", context: "kind of mirroring" })}
         blocks={metal.mirrors.map((m) => ({
           key: m.mirror,
           name: mirrorName[m.mirror],
@@ -161,7 +163,9 @@ export function MetalFigures({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t`Mirror`}</TableHead>
+              <TableHead>
+                {t({ message: "Mirror", context: "kind of mirroring" })}
+              </TableHead>
               <TableHead className="text-right">
                 {t`Starts, largest gap`}
               </TableHead>

@@ -30,12 +30,8 @@ import {
 } from "../../content/resolveContent";
 import { useGamePresetParam } from "../../content/useGamePresetParam";
 import { usePreferredTarget } from "../../play/config";
-import {
-  campaignDelete,
-  campaignExport,
-  campaignImport,
-  campaignSave,
-} from "../bindings";
+import { campaignExport, campaignImport, campaignSave } from "../bindings";
+import { deleteCampaign, settledCampaign } from "../campaignDocuments";
 import {
   refreshCampaigns,
   useCampaignProgress,
@@ -327,7 +323,7 @@ export default function CampaignBuilderPage() {
   const remove = async (id: string) => {
     // First, so a folder that cannot be removed leaves the campaign to retry.
     if (target) await removeUnitsGame(id, target.dataDir);
-    await campaignDelete({ id });
+    await deleteCampaign(id);
     await refreshCampaigns();
   };
 
@@ -353,7 +349,7 @@ export default function CampaignBuilderPage() {
         campaigns.map((c) => c.campaign.title),
       );
       const { campaign: copy, droppedMedia } = await duplicateCampaign(
-        campaign,
+        await settledCampaign(campaign),
         title,
       );
       await campaignSave({ id: copy.id, json: JSON.stringify(copy) });

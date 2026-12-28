@@ -603,7 +603,6 @@ export function ReplayEventList({
     [range, names, unitName, labels],
   );
 
-  const total = formatNumber(rows.length);
   const matching = formatNumber(visible.length);
   const filterNames: Record<RowFilter, string> = {
     highlights: t`Highlights`,
@@ -620,7 +619,7 @@ export function ReplayEventList({
           <Trans>Events and chat</Trans>
         </h2>
         <SectionHelp
-          section={t`the events and chat`}
+          about={t`About the events and chat`}
           source={analysed ? "log" : "stream"}
         >
           {analysed && (
@@ -715,7 +714,10 @@ export function ReplayEventList({
           ? t`Reading events…`
           : visible.length === rows.length
             ? plural(rows.length, { one: "# entry.", other: "# entries." })
-            : t`${matching} of ${total} entries match.`}
+            : plural(rows.length, {
+                one: `${matching} of # entry matches.`,
+                other: `${matching} of # entries match.`,
+              })}
       </p>
       {visible.length === 0 ? (
         !chat.loading &&

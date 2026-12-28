@@ -837,6 +837,10 @@ pub struct GameItem {
     pub primary_archive: Archive,
     /// Archives the game depends on (its primary archive excluded).
     pub dependency_archives: Vec<Archive>,
+    /// The paths of the loose folders among them, which the plugin needs to find
+    /// a saved read of the game (issue #7218).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub dependency_folders: Vec<String>,
     /// Dependencies no installed archive satisfies, as the engine names them.
     /// Always present, empty when everything resolves, so a missing key means an
     /// older worker rather than a healthy game.
@@ -1928,6 +1932,10 @@ pub struct ArchiveFileOutput {
     pub size: u64,
     /// True when the member exceeded the preview cap and was not rendered.
     pub truncated: bool,
+    /// Why the member could not be read. Absent when it was. `errors` holds it
+    /// too, beside anything else the engine reported in the session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failure: Option<String>,
     pub errors: Vec<String>,
 }
 

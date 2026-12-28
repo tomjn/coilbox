@@ -280,28 +280,36 @@ fn determinant(m: &[f32; 9]) -> f32 {
         + m[6] * (m[1] * m[5] - m[4] * m[2])
 }
 
-/// The matrix a normal goes through, which is the inverse transpose of the one
-/// a position goes through. A singular matrix has no inverse, and a node scaled
-/// flat to nothing is the only way to get one, so its normals are left as they
-/// are rather than turned into infinities.
+/// The matrix a normal goes through, up to its length: the inverse transpose of
+/// the one a position goes through.
+///
+/// This is the cofactor matrix with the determinant's sign, which points a
+/// normal the same way as the inverse transpose. Every caller normalises the
+/// result, so nothing is divided by the determinant, which is tiny for an
+/// ordinary small scale. Dividing by the largest number first keeps the products
+/// in range at any scale. A node scaled flat to nothing has no inverse, and its
+/// normals go through the matrix as they are rather than turning into infinities.
 fn inverse_transpose(m: &[f32; 9]) -> [f32; 9] {
-    let det = determinant(m);
-    if det.abs() < f32::EPSILON {
+    let largest = m.iter().fold(0.0f32, |most, n| most.max(n.abs()));
+    if largest == 0.0 {
         return *m;
     }
-    let inv = 1.0 / det;
-    // The adjugate, transposed back, is the inverse transpose in one step: this
-    // is the cofactor matrix scaled by 1/det.
+    let m = m.map(|n| n / largest);
+    let det = determinant(&m);
+    if det == 0.0 {
+        return m;
+    }
+    let sign = det.signum();
     [
-        (m[4] * m[8] - m[5] * m[7]) * inv,
-        (m[5] * m[6] - m[3] * m[8]) * inv,
-        (m[3] * m[7] - m[4] * m[6]) * inv,
-        (m[2] * m[7] - m[1] * m[8]) * inv,
-        (m[0] * m[8] - m[2] * m[6]) * inv,
-        (m[1] * m[6] - m[0] * m[7]) * inv,
-        (m[1] * m[5] - m[2] * m[4]) * inv,
-        (m[2] * m[3] - m[0] * m[5]) * inv,
-        (m[0] * m[4] - m[1] * m[3]) * inv,
+        (m[4] * m[8] - m[5] * m[7]) * sign,
+        (m[5] * m[6] - m[3] * m[8]) * sign,
+        (m[3] * m[7] - m[4] * m[6]) * sign,
+        (m[2] * m[7] - m[1] * m[8]) * sign,
+        (m[0] * m[8] - m[2] * m[6]) * sign,
+        (m[1] * m[6] - m[0] * m[7]) * sign,
+        (m[1] * m[5] - m[2] * m[4]) * sign,
+        (m[2] * m[3] - m[0] * m[5]) * sign,
+        (m[0] * m[4] - m[1] * m[3]) * sign,
     ]
 }
 
@@ -738,6 +746,50 @@ mod tests {
             let length: f32 = (0.25f32 + 1.0).sqrt();
             assert!((vertex(&blob, 0, 3) - 0.5 / length).abs() < 1e-6);
             assert!((vertex(&blob, 0, 4) - 1.0 / length).abs() < 1e-6);
+        }
+
+        /// The size of the scale says nothing about which way a normal leans.
+        /// A unit conversion of 0.001 has a determinant of a billionth, and it
+        /// has an inverse all the same (#6824).
+        #[test]
+        fn a_very_small_or_large_uneven_scale_lights_as_an_ordinary_one_does() {
+            for size in [1e-12, 1e-6, 0.002, 1.0, 1e6, 1e12] {
+                for x in [2.0, -2.0] {
+                    let mut mesh = mesh();
+                    mesh.normals = vec![[1.0, 1.0, 0.0]; 3];
+                    let out = import_glb(&model(node(
+                        "body",
+                        scale_and_move([x * size, size, x.abs() * size], [0.0; 3]),
+                        Some(mesh),
+                    )))
+                    .expect("import");
+                    let blob = inflate(&out.blob);
+
+                    let length: f32 = (0.25f32 + 1.0).sqrt();
+                    let normal = [vertex(&blob, 0, 3), vertex(&blob, 0, 4)];
+                    let want = [x.signum() * 0.5 / length, 1.0 / length];
+                    assert!(
+                        (normal[0] - want[0]).abs() < 1e-6 && (normal[1] - want[1]).abs() < 1e-6,
+                        "at {size}, {x}: {normal:?}"
+                    );
+                }
+            }
+        }
+
+        /// A node squashed flat has no inverse, and its normals must not come
+        /// out as numbers that are not numbers.
+        #[test]
+        fn a_flat_scale_leaves_a_normal_finite() {
+            for scale in [[1.0, 0.0, 1.0], [0.0; 3]] {
+                let out = import_glb(&model(node(
+                    "body",
+                    scale_and_move(scale, [0.0; 3]),
+                    Some(mesh()),
+                )))
+                .expect("import");
+                let blob = inflate(&out.blob);
+                assert!((3..6).all(|at| vertex(&blob, 0, at).is_finite()));
+            }
         }
 
         /// A mesh under an untransformed node is copied rather than recomputed,

@@ -118,6 +118,65 @@ describe("buildProfilePages", () => {
     expect(page.route).toBe("pages/docs/intro");
   });
 
+  it("uses a path, title and group that are only numbers", () => {
+    const [page] = buildProfilePages([
+      file(
+        "pages/history.md",
+        "---\ntitle: 1944\npath: 2026\ngroup: 2025\n---\n",
+      ),
+    ]);
+    expect(page).toMatchObject({
+      route: "pages/2026",
+      title: "1944",
+      group: "2025",
+    });
+  });
+
+  it("keeps a number as the author typed it", () => {
+    const [page] = buildProfilePages([
+      file("pages/agent.md", "---\ntitle: 1.10\npath: 007\ngroup: 1e3\n---\n"),
+    ]);
+    expect(page).toMatchObject({
+      route: "pages/007",
+      title: "1.10",
+      group: "1e3",
+    });
+  });
+
+  it("still answers at the file name's address when the path is a number", () => {
+    const [page] = buildProfilePages([
+      file("pages/history.md", "---\npath: 2026\n---\n"),
+    ]);
+    expect(page.fileRoute).toBe("pages/history");
+    expect(buildPageNav([page])[0].items.map((i) => i.to)).toEqual([
+      "/pages/2026",
+    ]);
+  });
+
+  it("gives the file name's address to the page that names it", () => {
+    const pages = buildProfilePages([
+      file("pages/history.md", "---\npath: 2026\n---\n"),
+      file("pages/other.md", "---\npath: history\n---\n"),
+    ]);
+    expect(pages.map((p) => [p.route, p.fileRoute])).toEqual([
+      ["pages/2026", undefined],
+      ["pages/history", undefined],
+    ]);
+  });
+
+  it("keeps the file name's address for a number that cannot be one, or is taken", () => {
+    const pages = buildProfilePages([
+      file("pages/a.md", "---\npath: 1.5\n---\n"),
+      file("pages/b.md", "---\npath: 2026\n---\n"),
+      file("pages/2026.md", ""),
+    ]);
+    expect(pages.map((p) => p.route)).toEqual([
+      "pages/a",
+      "pages/b",
+      "pages/2026",
+    ]);
+  });
+
   it("drops invalid and duplicate slugs", () => {
     const pages = buildProfilePages([
       file("pages/a.md", "---\npath: bad path!\n---\n"),

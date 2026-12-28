@@ -9,7 +9,8 @@
 //!
 //! Security: all paths resolve under `root`; any `..` component is rejected.
 //! This is the boundary that keeps untrusted (downloaded) map Lua inside the
-//! working folder.
+//! working folder. A link is followed when it leads to a place in `root` (see
+//! [`Root`]).
 
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
@@ -40,6 +41,51 @@ pub(crate) const MODES: &[(&str, &str)] = &[
     ("ZIP_ONLY", "Mmeb"),
 ];
 
+/// The folder a `VFS` reads. It may be a link, or be under one.
+struct Root {
+    path: PathBuf,
+    /// Where it really is, or `None` when it is not on disk.
+    real: Option<PathBuf>,
+}
+
+impl Root {
+    fn new(path: &Path) -> Self {
+        Self {
+            path: path.to_path_buf(),
+            real: path.canonicalize().ok(),
+        }
+    }
+
+    /// Whether `real`, which has no links left in it, is in this folder.
+    fn holds(&self, real: &Path) -> bool {
+        self.real
+            .as_ref()
+            .is_some_and(|home| real.starts_with(home))
+    }
+
+    /// Whether no link takes `path`, which starts with this folder's, out of
+    /// it. The part that is on disk decides for a path that is not there yet.
+    /// A link that leads to nothing counts as leading out.
+    fn keeps(&self, path: &Path) -> bool {
+        for at in path.ancestors().take_while(|at| at.starts_with(&self.path)) {
+            match at.canonicalize() {
+                Ok(real) => return self.holds(&real),
+                Err(_) if at.is_symlink() => return false,
+                Err(_) => {}
+            }
+        }
+        true
+    }
+}
+
+/// Whether `path`, which starts with `root`, is a place in `root` once the
+/// links in it are followed. `root` itself may be a link. A caller that writes
+/// to what [`resolve_case`] gives asks this first. A link that leads to nothing
+/// is not such a place.
+pub fn stays_inside(root: &Path, path: &Path) -> bool {
+    Root::new(root).keeps(path)
+}
+
 /// Install the `VFS` global into `lua`, rooted at `root`.
 ///
 /// `files` holds text to read in place of what is on disk, keyed by the path
@@ -52,13 +98,14 @@ pub fn install(
     files: Arc<BTreeMap<PathBuf, String>>,
     limits: &Rc<Limits>,
 ) -> mlua::Result<()> {
+    let root = Rc::new(Root::new(root));
     let vfs = lua.create_table()?;
     for (k, v) in MODES {
         vfs.set(*k, *v)?;
     }
 
     // VFS.Include(name, env?, mode?) -> evaluate the file, return its result.
-    let r = root.to_path_buf();
+    let r = Rc::clone(&root);
     let f = files.clone();
     let held = Rc::clone(limits);
     vfs.set(
@@ -78,7 +125,7 @@ pub fn install(
     )?;
 
     // VFS.LoadFile(name, mode?) -> file contents as a string, or nil.
-    let r = root.to_path_buf();
+    let r = Rc::clone(&root);
     let f = files.clone();
     let held = Rc::clone(limits);
     vfs.set(
@@ -91,7 +138,7 @@ pub fn install(
     )?;
 
     // VFS.FileExists(name, mode?) -> bool.
-    let r = root.to_path_buf();
+    let r = Rc::clone(&root);
     let held = Rc::clone(limits);
     vfs.set(
         "FileExists",
@@ -103,7 +150,7 @@ pub fn install(
     )?;
 
     // VFS.DirList(dir, pattern?, mode?, recursive?) -> array of file paths.
-    let r = root.to_path_buf();
+    let r = Rc::clone(&root);
     let held = Rc::clone(limits);
     vfs.set(
         "DirList",
@@ -118,7 +165,7 @@ pub fn install(
     )?;
 
     // VFS.SubDirs(dir, pattern?, mode?, recursive?) -> array of directory paths.
-    let r = root.to_path_buf();
+    let r = Rc::clone(&root);
     let held = Rc::clone(limits);
     vfs.set(
         "SubDirs",
@@ -210,9 +257,10 @@ fn escape_err(who: &str, name: &str) -> mlua::Error {
 /// those from the end of a name. A
 /// leading `/` is treated as root-relative (Spring paths are VFS-relative, not
 /// absolute filesystem paths). Each segment is spelled the way the directory
-/// above it spells it, per [`resolve_case`].
-fn resolve(root: &Path, rel: &str) -> Option<PathBuf> {
-    let mut p = root.to_path_buf();
+/// above it spells it, per [`resolve_case`]. The path keeps that spelling, links
+/// and all, and is `None` when a link in it leads out of `root`.
+fn resolve(root: &Root, rel: &str) -> Option<PathBuf> {
+    let mut p = root.path.clone();
     for seg in rel.split(['/', '\\']) {
         match seg {
             "" | "." => continue,
@@ -223,7 +271,7 @@ fn resolve(root: &Path, rel: &str) -> Option<PathBuf> {
             }
         }
     }
-    Some(p)
+    root.keeps(&p).then_some(p)
 }
 
 /// The entry in `dir` that `name` names, ignoring case.
@@ -308,8 +356,11 @@ enum Kind {
 /// The pattern is matched against the whole of that name, as
 /// `InsertVFSFiles` matches it against `f`, so a recursive `DirList` matches
 /// `gadgets/unit_ai.lua` and a `SubDirs` matches `gadgets/` with its slash on.
+///
+/// A link that leads out of `root` or to nothing is left out. One that leads to
+/// a folder the listing is already in is not gone into again.
 fn list(
-    root: &Path,
+    root: &Root,
     dir: &str,
     pattern: Option<&str>,
     recursive: bool,
@@ -324,7 +375,16 @@ fn list(
     // the whole tree even when the call is not recursive.
     let deep = recursive || matches!(kind, Kind::Dir);
     let mut index = Vec::new();
-    walk(&base, &base, deep, limits, &mut index)?;
+    let real = base.canonicalize().unwrap_or_else(|_| base.clone());
+    walk(
+        root,
+        &base,
+        &base,
+        &mut vec![real],
+        deep,
+        limits,
+        &mut index,
+    )?;
 
     let mut out: Vec<String> = index
         .into_iter()
@@ -364,10 +424,13 @@ fn dir_prefix(dir: &str) -> String {
 
 /// The files under `base`, named relative to it and lower-cased: the part of
 /// the engine's index this call can see. `deep` is false only when nothing
-/// below the top level can change the answer.
+/// below the top level can change the answer. `within` is where `dir` and each
+/// folder it was reached through really are, with `dir` last.
 fn walk(
+    root: &Root,
     base: &Path,
     dir: &Path,
+    within: &mut Vec<PathBuf>,
     deep: bool,
     limits: &Limits,
     out: &mut Vec<String>,
@@ -379,9 +442,20 @@ fn walk(
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_dir() {
-            if deep {
-                walk(base, &path, deep, limits, out)?;
+        let link = entry.file_type().is_ok_and(|kind| kind.is_symlink());
+        let real = if link {
+            match path.canonicalize() {
+                Ok(real) if root.holds(&real) => real,
+                _ => continue,
+            }
+        } else {
+            within[within.len() - 1].join(entry.file_name())
+        };
+        if real.is_dir() {
+            if deep && !within.contains(&real) {
+                within.push(real);
+                walk(root, base, &path, within, deep, limits, out)?;
+                within.pop();
             }
             continue;
         }
@@ -436,7 +510,12 @@ mod tests {
         recursive: bool,
         kind: Kind,
     ) -> Vec<String> {
-        super::list(root, dir, pattern, recursive, kind, &Limits::default()).unwrap()
+        let root = Root::new(root);
+        super::list(&root, dir, pattern, recursive, kind, &Limits::default()).unwrap()
+    }
+
+    fn resolve(root: &Path, rel: &str) -> Option<PathBuf> {
+        super::resolve(&Root::new(root), rel)
     }
 
     #[test]
@@ -458,7 +537,8 @@ mod tests {
     #[test]
     fn listing_folders_stops_at_a_limit() {
         let limits = Limits::default();
-        let list = |limits: &Limits| super::list(&fixtures(), "", None, true, Kind::File, limits);
+        let root = Root::new(&fixtures());
+        let list = |limits: &Limits| super::list(&root, "", None, true, Kind::File, limits);
         assert!(!list(&limits).unwrap().is_empty());
         limits.keep(limits.memory()).unwrap_err();
         list(&limits).unwrap_err();

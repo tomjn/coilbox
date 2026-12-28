@@ -57,10 +57,10 @@ describe("the Settings nav group", () => {
     expect(onSidebar, "would duplicate the footer gear").toEqual([]);
   });
 
-  it("adds no routes, so the group cannot drift from docs/reference/routes.md", () => {
-    // `routesDoc.test.ts` checks `path`, not `to`. If this group ever grows a
-    // route it has to be documented, and this is the reminder.
-    const general = all.find((p) => p.id === "general");
-    expect(general?.routes ?? []).toEqual([]);
+  it("links to settings pages, so the group cannot drift from docs/reference/routes.md", () => {
+    // `routesDoc.test.ts` checks `path`, not `to`. A link from here to a route
+    // would have to be documented, and this is the reminder.
+    const links = group("settings").items.map((i) => i.to);
+    expect(links.filter((to) => !to?.startsWith("/settings"))).toEqual([]);
   });
 });

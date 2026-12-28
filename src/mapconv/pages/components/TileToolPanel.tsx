@@ -39,6 +39,7 @@ import {
   mcRemoveTileSet,
   type TileInfo,
 } from "../../bindings";
+import { setName, tileName } from "../../ownTiles/names";
 import { BLEND_WIDTHS, DEFAULT_BLEND } from "../../tileBlend";
 import { canCutInto } from "../../tileCut";
 import {
@@ -334,7 +335,9 @@ function Tray({
   const [problem, setProblem] = useState<string | null>(null);
   const adding = useAddSet(setPicked);
   const theirs = sets.find(({ id }) => id === adding.asking?.id);
-  const existing = theirs?.set?.name ?? adding.asking?.id ?? "";
+  const existing = adding.asking
+    ? setName(adding.asking.id, theirs?.set?.name)
+    : "";
   async function saveZip(id: string) {
     setProblem(null);
     try {
@@ -360,7 +363,10 @@ function Tray({
   }
 
   const options = [
-    ...sets.map(({ id, set }) => ({ value: id, label: set?.name ?? id })),
+    ...sets.map(({ id, set }) => ({
+      value: id,
+      label: setName(id, set?.name),
+    })),
     ...(inProject.length > 0
       ? [{ value: IN_PROJECT, label: t`In this project` }]
       : []),
@@ -396,8 +402,8 @@ function Tray({
   const ofSize = sizes.includes(size) ? size : ANY;
   const wantedName = query.trim().toLowerCase();
   const found = tiles.filter(
-    ({ tile }) =>
-      tile.name.toLowerCase().includes(wantedName) &&
+    ({ set, tile }) =>
+      tileName(set, tile.name).toLowerCase().includes(wantedName) &&
       (ofSize === ANY || sizeText(tile) === ofSize),
   );
   const licences = [
@@ -443,7 +449,7 @@ function Tray({
             set={
               set && {
                 id: set.id,
-                name: set.set?.name ?? set.id,
+                name: setName(set.id, set.set?.name),
                 tiles: tiles.length,
                 // One that cannot be read cannot be saved.
                 canSave: !!set.set && (set.bundled || canCutInto(set.id)),
@@ -912,12 +918,13 @@ function TrayTile({
 }) {
   const { folder } = useTileTool();
   const { set, tile, own } = one;
+  const name = tileName(set, tile.name);
   return (
     <li className="min-w-0 p-1">
       <button
         type="button"
         aria-pressed={on}
-        title={tile.name}
+        title={name}
         onClick={() => onPick(one)}
         className={cn(
           "flex size-full flex-col items-center overflow-hidden rounded-md border px-0.5 pb-1 text-center transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring",
@@ -927,7 +934,7 @@ function TrayTile({
         <TilePicture folder={own ? folder : undefined} set={set} tile={tile} />
         {/* All of it, because names can differ only in the number at their end. */}
         <span className="line-clamp-3 w-full shrink-0 break-words text-[11px] leading-tight">
-          {tile.name}
+          {name}
         </span>
       </button>
     </li>
@@ -976,13 +983,13 @@ function Chosen() {
   const { t } = useLingui();
   const { chosen, choose, way, turnChosen } = useTileTool();
   if (!chosen) return null;
-  const { tile } = chosen;
+  const { set, tile } = chosen;
   const light = wrongLight(tile, way)
     ? t`The light painted in this tile now comes from the wrong side.`
     : null;
   return (
     <ToolPart
-      name={tile.name}
+      name={tileName(set, tile.name)}
       size={sizeText(sides(tile, way))}
       light={light}
       end={

@@ -39,6 +39,14 @@ const wire = vi.hoisted(() => ({
   state: null as unknown,
   /** Makes every connect attempt fail, so a reconnect loop runs out. */
   connectFails: false,
+  /** What a failing connect is refused with. */
+  failure: new Error("connection refused"),
+  /** How many connects were tried. */
+  dials: 0,
+  /** Holds back the next answer to whether a Tachyon login is signed in. */
+  signInGate: null as Promise<void> | null,
+  signedIn: true,
+  failureEndsSignIn: false,
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({
@@ -77,7 +85,7 @@ vi.mock("./VerificationCodeDialog", () => ({
 
 const BATTLE_ID = 7;
 
-const lobbyState = (inBattle: boolean): LobbyState =>
+const lobbyState = (inBattle: boolean, battle?: Partial<Battle>): LobbyState =>
   ({
     myUsername: "AF",
     compflags: [],
@@ -88,7 +96,11 @@ const lobbyState = (inBattle: boolean): LobbyState =>
       ? {
           [String(BATTLE_ID)]: {
             id: BATTLE_ID,
+            tachyonId: null,
+            host: "Host",
+            title: "Evening game",
             members: { AF: { scriptPassword: "echoed" } },
+            ...battle,
           },
         }
       : {},
@@ -105,7 +117,11 @@ const lobbyState = (inBattle: boolean): LobbyState =>
 
 vi.mock("./bindings", () => {
   const open = async (args: { serverKey: string; onEvent: FakeChannel }) => {
-    if (wire.connectFails) throw new Error("connection refused");
+    wire.dials++;
+    if (wire.connectFails) {
+      if (wire.failureEndsSignIn) wire.signedIn = false;
+      throw wire.failure;
+    }
     wire.channels.set(args.serverKey, args.onEvent);
     return { connected: true };
   };
@@ -132,7 +148,12 @@ vi.mock("./bindings", () => {
     mpRegister: async () => ({}),
     mpRegisterZerok: async () => ({}),
     mpSetStatus: async () => ({}),
-    mpTachyonSignedIn: async () => ({ signedIn: true }),
+    mpTachyonSignedIn: async () => {
+      const gate = wire.signInGate;
+      wire.signInGate = null;
+      if (gate) await gate;
+      return { signedIn: wire.signedIn };
+    },
     mpTachyonSignIn: async () => ({}),
   };
 });
@@ -145,12 +166,15 @@ import { joinKeyFor } from "./battleKeys";
 import { joinBattle } from "./battles/joinBattle";
 import { MultiplayerProvider, useMultiplayer } from "./store";
 
-const BAR = (() => {
-  const server = BUILTIN_SERVERS.find((s) => s.id === "bar-ssl");
-  if (!server) throw new Error("no built-in bar-ssl server");
+const builtin = (id: string) => {
+  const server = BUILTIN_SERVERS.find((s) => s.id === id);
+  if (!server) throw new Error(`no built-in ${id} server`);
   return server;
-})();
+};
+const BAR = builtin("bar-ssl");
 const BAR_KEY = "AF_@server4.beyondallreason.info:8200";
+const TACHYON = builtin("bar-tachyon");
+const TACHYON_KEY = "AF_@server4.beyondallreason.info:443";
 const SECRET_KEY = "sesame-open-up";
 
 let store: ReturnType<typeof useMultiplayer>;
@@ -168,11 +192,15 @@ async function fire(serverKey: string, ev: LobbyEvent) {
   });
 }
 
-const ready = () =>
-  fire(BAR_KEY, { kind: "phase", phase: "ready", agreement: null });
+const ready = (serverKey = BAR_KEY) =>
+  fire(serverKey, { kind: "phase", phase: "ready", agreement: null });
 
 /** Logged in to BAR and sitting in battle 7, joined with `key` if given. */
-async function inBattleJoinedWith(key: string | undefined) {
+async function inBattleJoinedWith(
+  key: string | undefined,
+  server = BAR,
+  serverKey = BAR_KEY,
+) {
   wire.state = lobbyState(true);
   render(
     <MultiplayerProvider>
@@ -181,12 +209,12 @@ async function inBattleJoinedWith(key: string | undefined) {
   );
   await act(async () => {});
   await act(async () => {
-    await store.connect(BAR, "AF_");
+    await store.connect(server, "AF_");
   });
-  await ready();
+  await ready(serverKey);
   await act(async () => {
     await joinBattle({
-      serverKey: BAR_KEY,
+      serverKey,
       battle: { id: BATTLE_ID, engine: "spring" } as unknown as Battle,
       key,
       leaveOther: async () => {},
@@ -216,6 +244,11 @@ beforeEach(() => {
   wire.notified.length = 0;
   wire.joinCalls.length = 0;
   wire.connectFails = false;
+  wire.failure = new Error("connection refused");
+  wire.dials = 0;
+  wire.signInGate = null;
+  wire.signedIn = true;
+  wire.failureEndsSignIn = false;
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   logged = [];
   for (const level of ["log", "info", "warn", "error", "debug"] as const) {
@@ -326,6 +359,24 @@ describe("auto-rejoin after a dropped connection", () => {
     expect(joinKeyFor(BAR_KEY, BATTLE_ID)).toBeNull();
   });
 
+  it("goes back to the battle when Reconnect all replaces a waiting retry", async () => {
+    await inBattleJoinedWith(SECRET_KEY);
+    await fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+
+    await act(async () => {
+      await store.reconnectAll([
+        {
+          account: { id: "a", serverId: BAR.id, username: "AF_" },
+          server: BAR,
+        },
+      ]);
+    });
+    await ready();
+
+    expect(wire.joinCalls).toHaveLength(1);
+    expect(lastJoin()).toMatchObject({ id: BATTLE_ID, key: SECRET_KEY });
+  });
+
   it("keeps the key while a reconnect is still pending", async () => {
     await inBattleJoinedWith(SECRET_KEY);
 
@@ -343,5 +394,226 @@ describe("auto-rejoin after a dropped connection", () => {
     });
 
     expect(joinKeyFor(BAR_KEY, BATTLE_ID)).toBeNull();
+  });
+});
+
+/** A battle id is used again, so the id alone is not enough (issue #7065). */
+describe("another battle with the id of the one the player left", () => {
+  const CLOSED = "Your battle is no longer open";
+  const titles = () => wire.notified.map((n) => n.title);
+
+  it("is not joined, and the player is told theirs has closed", async () => {
+    await inBattleJoinedWith(undefined);
+
+    wire.state = lobbyState(true, { host: "Stranger", title: "Other game" });
+    await dropAndReconnect();
+
+    expect(wire.joinCalls).toHaveLength(0);
+    expect(titles()).toContain(CLOSED);
+  });
+
+  it("is told apart from the player's own under a new title", async () => {
+    await inBattleJoinedWith(undefined);
+
+    wire.state = lobbyState(true, { title: "Late game" });
+    await dropAndReconnect();
+
+    expect(wire.joinCalls).toHaveLength(1);
+    expect(titles()).not.toContain(CLOSED);
+  });
+
+  const ROOM_KEY = "AF@192.168.1.45:8200";
+
+  /** In a room's battle, dropped with no reason, and connected to `after`. */
+  async function roomComesBackAs(after: Partial<Battle>) {
+    wire.state = lobbyState(true);
+    render(
+      <MultiplayerProvider>
+        <Probe />
+      </MultiplayerProvider>,
+    );
+    await act(async () => {});
+    await act(async () => {
+      await store.connectDirect(8200, "AF", "192.168.1.45");
+    });
+    await ready(ROOM_KEY);
+    wire.joinCalls.length = 0;
+
+    wire.state = lobbyState(true, after);
+    await fire(ROOM_KEY, { kind: "disconnected", reason: null });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    await ready(ROOM_KEY);
+  }
+
+  it("is not joined in a direct room when only the title differs", async () => {
+    await roomComesBackAs({ title: "Other game" });
+
+    expect(wire.dials).toBe(2);
+    expect(wire.joinCalls).toHaveLength(0);
+    expect(titles()).toContain(CLOSED);
+  });
+
+  it("does not stop a rejoin of the same direct room", async () => {
+    await roomComesBackAs({});
+
+    expect(wire.joinCalls).toHaveLength(1);
+    expect(titles()).not.toContain(CLOSED);
+  });
+});
+
+/** What keeps a hosted battle's router port open through a drop (issue #6765). */
+describe("whether a connection is being opened again", () => {
+  const reconnecting = () => store.connections[BAR_KEY]?.reconnecting;
+  const drop = () =>
+    fire(BAR_KEY, { kind: "disconnected", reason: "connection reset" });
+
+  it("is so from the drop until the connection is back", async () => {
+    await inBattleJoinedWith(undefined);
+    expect(reconnecting()).toBe(false);
+    await drop();
+    expect(reconnecting()).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(reconnecting()).toBe(false);
+  });
+
+  it("ends when the retries run out", async () => {
+    await inBattleJoinedWith(undefined);
+    wire.connectFails = true;
+    await drop();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(reconnecting()).toBe(true);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+    });
+    expect(reconnecting()).toBe(false);
+  });
+
+  it("holds while Reconnect all takes the place of a retry", async () => {
+    await inBattleJoinedWith(undefined);
+    wire.connectFails = true;
+    await drop();
+    const target = {
+      account: { id: "a", serverId: BAR.id, username: "AF_" },
+      server: BAR,
+    };
+    await act(() => store.reconnectAll([target]));
+    expect(reconnecting()).toBe(true);
+    wire.connectFails = false;
+    await act(() => store.reconnectAll([target]));
+    expect(reconnecting()).toBe(false);
+  });
+});
+
+describe("Reconnect all while a dropped login is retrying (issue #6762)", () => {
+  const press = (server = BAR) =>
+    act(async () => {
+      await store.reconnectAll([
+        {
+          account: { id: "a", serverId: server.id, username: "AF_" },
+          server,
+        },
+      ]);
+    });
+  const wait = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  const dropped = (serverKey = BAR_KEY) =>
+    fire(serverKey, { kind: "disconnected", reason: "connection reset" });
+
+  it.each([1, 2])(
+    "keeps retrying and goes back to the battle after %i failed presses",
+    async (presses) => {
+      await inBattleJoinedWith(SECRET_KEY);
+      wire.connectFails = true;
+      await dropped();
+      for (let i = 0; i < presses; i++) await press();
+      expect(wire.dials).toBe(1 + presses);
+
+      wire.connectFails = false;
+      await wait(120_000);
+      await ready();
+
+      // One retry, so no older loop is still running beside it.
+      expect(wire.dials).toBe(2 + presses);
+      expect(store.connections[BAR_KEY].live).toBe(true);
+      expect(wire.joinCalls).toHaveLength(1);
+      expect(lastJoin()).toMatchObject({ id: BATTLE_ID, key: SECRET_KEY });
+    },
+  );
+
+  it("stops retrying when the press is refused the login", async () => {
+    await inBattleJoinedWith(SECRET_KEY);
+    await dropped();
+    wire.connectFails = true;
+    wire.failure = new Error(
+      JSON.stringify({
+        code: "multiplayer.login.refused",
+        params: {},
+        fallback: "the server refused the login",
+      }),
+    );
+    await press();
+    await wait(120_000);
+
+    expect(wire.dials).toBe(2);
+    expect(joinKeyFor(BAR_KEY, BATTLE_ID)).toBeNull();
+  });
+
+  it("stops retrying when the player logs out after a failed press", async () => {
+    await inBattleJoinedWith(SECRET_KEY);
+    wire.connectFails = true;
+    await dropped();
+    await press();
+    await act(async () => {
+      await store.disconnect(BAR_KEY);
+    });
+    await wait(120_000);
+
+    expect(wire.dials).toBe(2);
+    expect(store.connections[BAR_KEY]).toBeUndefined();
+  });
+
+  it("goes back to the battle when pressed between a failed Tachyon try and the next", async () => {
+    await inBattleJoinedWith(SECRET_KEY, TACHYON, TACHYON_KEY);
+    wire.connectFails = true;
+    let answer = () => {};
+    wire.signInGate = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await dropped(TACHYON_KEY);
+    await wait(1500);
+    expect(wire.dials).toBe(2);
+
+    // The retry has failed and is asking about the sign-in, so none is waiting.
+    wire.connectFails = false;
+    await press(TACHYON);
+    await act(async () => answer());
+    await ready(TACHYON_KEY);
+    await wait(120_000);
+
+    expect(wire.dials).toBe(3);
+    expect(wire.joinCalls).toHaveLength(1);
+    expect(lastJoin()).toMatchObject({ id: BATTLE_ID, key: SECRET_KEY });
+  });
+
+  it("stops retrying when a failed press finds the Tachyon sign-in is gone", async () => {
+    await inBattleJoinedWith(SECRET_KEY, TACHYON, TACHYON_KEY);
+    wire.connectFails = true;
+    await dropped(TACHYON_KEY);
+    // The server drops the sign-in during the connect, so the check before the
+    // connect still finds it.
+    wire.failureEndsSignIn = true;
+    await press(TACHYON);
+    await wait(120_000);
+
+    expect(wire.dials).toBe(2);
+    expect(wire.notified.at(-1)?.title).toBe("Signed out of multiplayer");
   });
 });

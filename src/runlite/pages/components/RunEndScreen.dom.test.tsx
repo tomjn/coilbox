@@ -46,6 +46,33 @@ describe("the warpath end screen", () => {
     );
   });
 
+  it("shows a won run at full depth when a side trip past the warlord was left", () => {
+    const boss = run.nodes.find((n) => n.type === "boss");
+    if (!boss) throw new Error("a run has a warlord");
+    render(
+      <MemoryRouter>
+        <RunEndScreen
+          run={{
+            ...run,
+            nodes: [
+              ...run.nodes,
+              { id: "far", type: "battle", col: boss.col + 3, row: 1 },
+            ],
+            progress: {
+              ...run.progress,
+              status: "won",
+              visited: run.nodes.map((n) => n.id),
+            },
+          }}
+          onClear={() => {}}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Depth reached").nextSibling?.textContent).toBe(
+      `${boss.col} / ${boss.col}`,
+    );
+  });
+
   it("shows hull remaining after a loss", () => {
     renderEnd("lost", 0, 80);
     expect(screen.getByText("Hull remaining").nextSibling?.textContent).toBe(

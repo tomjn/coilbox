@@ -11,14 +11,12 @@
  * given the ray under the pointer. It runs on every wheel tick, so it must not
  * traverse the scene or test triangles (issue #2326 measured that at 341ms per
  * event on a map). `groundHit` and `boxHit` in `wheelGate.ts` are the usual
- * choices. `releaseWheel` there makes the decision.
+ * choices.
  *
  * The raycaster, pointer and ray are made once, so a tick allocates nothing.
  */
 
 import * as THREE from "three";
-
-import { releaseWheel } from "@/mapconv/pages/components/wheelGate";
 
 /**
  * @param host The element the canvas sits in.
@@ -44,7 +42,7 @@ export function attachWheelRelease(
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera());
-    if (releaseWheel(isOver(raycaster.ray))) event.stopPropagation();
+    if (!isOver(raycaster.ray)) event.stopPropagation();
   };
   host.addEventListener("wheel", onWheel, { capture: true, passive: true });
   return () => host.removeEventListener("wheel", onWheel, { capture: true });

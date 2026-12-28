@@ -348,10 +348,15 @@ export function renameBlueprint(
  * the layout itself. A base with nothing in it draws nothing and can never be
  * selected again, so it would be a thing the document held and the author could
  * not reach. One with terrain steps left stays (issues #4790, #4829).
+ *
+ * `from` says where each building was before the edit, so every base keeps its
+ * ids and queues on the right buildings (issue #6771). Left out, no building
+ * changed place.
  */
 export function replaceBlueprint(
   scenario: Scenario,
   layout: BaseBlueprint,
+  from?: BuildingsFrom,
 ): Scenario {
   if (!scenario.blueprints.some((b) => b.id === layout.id)) return scenario;
   if (layout.buildings.length === 0) {
@@ -367,6 +372,11 @@ export function replaceBlueprint(
       layout.id,
       () => layout,
     ),
+    bases: from
+      ? scenario.bases.map((base) =>
+          base.blueprint === layout.id ? withRolesFrom(base, from) : base,
+        )
+      : scenario.bases,
   };
 }
 
@@ -601,12 +611,13 @@ export function removeBuilding(
   if (!layout.buildings[index]) return scenario;
   if (layout.buildings.length === 1) return removeBase(scenario, id);
 
-  const next = editBaseLayout(scenario, id, how, (buildings) =>
-    buildings.filter((_, i) => i !== index),
+  const from = [...layout.buildings.keys()].filter((i) => i !== index);
+  return editBaseLayout(
+    carryRoles(scenario, id, how, from),
+    id,
+    how,
+    (buildings) => buildings.filter((_, i) => i !== index),
   );
-  return editBase(next, id, {
-    buildings: base.buildings.filter((_, i) => i !== index),
-  });
 }
 
 /**
@@ -618,8 +629,7 @@ export function removeBuilding(
  *
  * The base's own list moves with it, because the two are read by position and a
  * building's id, queue and repeat belong to that building rather than to third
- * place in the base. The list is filled out to the layout's length first, as it
- * is allowed to stop short, and trimmed after, as it is read back trimmed.
+ * place in the base.
  */
 export function moveBuilding(
   scenario: Scenario,
@@ -634,15 +644,68 @@ export function moveBuilding(
     : undefined;
   if (!base || !layout) return scenario;
 
-  const roles = base.buildings.slice();
-  while (roles.length < layout.buildings.length) roles.push({});
-  const moved = movedInList(roles, index, delta);
-  if (moved === roles) return scenario;
+  const places = [...layout.buildings.keys()];
+  const from = movedInList(places, index, delta);
+  if (from === places) return scenario;
 
-  const next = editBaseLayout(scenario, id, how, (buildings) =>
-    movedInList(buildings, index, delta),
+  return editBaseLayout(
+    carryRoles(scenario, id, how, from),
+    id,
+    how,
+    (buildings) => movedInList(buildings, index, delta),
   );
-  return editBase(next, id, { buildings: trimmedRoles(moved) });
+}
+
+/** Where each building of an edited layout was before the edit, by position.
+ *  Undefined for a building the edit added. */
+export type BuildingsFrom = readonly (number | undefined)[];
+
+/** A base with its own list following its layout's buildings to their new
+ *  places, or the same base when nothing it says changed place. */
+function withRolesFrom(base: ScenarioBase, from: BuildingsFrom): ScenarioBase {
+  const was = base.buildings;
+  if (was.every((_, i) => from[i] === i)) return base;
+  const buildings = from.map((at) => (at === undefined ? {} : (was[at] ?? {})));
+  return { ...base, buildings: trimmedRoles(buildings) };
+}
+
+/**
+ * The document with every base a layout edit reaches carrying its ids and
+ * queues along with the buildings (issue #6771).
+ *
+ * Call this before the layout edit, while the bases sharing the layout are
+ * still the bases sharing it.
+ */
+function carryRoles(
+  scenario: Scenario,
+  id: string,
+  how: LayoutEdit,
+  from: BuildingsFrom,
+): Scenario {
+  const reached = basesEdited(scenario, id, how);
+  return {
+    ...scenario,
+    bases: scenario.bases.map((base) =>
+      reached.has(base.id) ? withRolesFrom(base, from) : base,
+    ),
+  };
+}
+
+/** The bases an edit made through one of them changes, as {@link LayoutEdit}
+ *  says. */
+function basesEdited(
+  scenario: Scenario,
+  id: string,
+  how: LayoutEdit,
+): Set<string> {
+  const base = scenario.bases.find((entry) => entry.id === id);
+  return new Set(
+    how === "shared"
+      ? scenario.bases
+          .filter((entry) => entry.blueprint === base?.blueprint)
+          .map((entry) => entry.id)
+      : [id],
+  );
 }
 
 /** A base's own list with the empty entries on the end dropped, which is how it
@@ -725,13 +788,7 @@ export function substituteQueues(
 ): Scenario {
   const base = scenario.bases.find((entry) => entry.id === id);
   if (!base || Object.keys(plan).length === 0) return scenario;
-  const converting = new Set(
-    how === "shared"
-      ? scenario.bases
-          .filter((entry) => entry.blueprint === base.blueprint)
-          .map((entry) => entry.id)
-      : [id],
-  );
+  const converting = basesEdited(scenario, id, how);
 
   let changed = false;
   const bases = scenario.bases.map((entry) => {

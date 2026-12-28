@@ -1,9 +1,10 @@
-//! Tokens for the converter.
+//! Tokens, for the converter and the compiler.
 //!
-//! The compiler's tokenizer throws comments away, which is right for a compiler
-//! and wrong here: the Lua keeps every comment the BOS had. So this one keeps
-//! them, with the line each token started on and whether a comment had a line
-//! to itself or trailed code.
+//! The Lua keeps every comment the BOS had, so comments are tokens too, with
+//! the line each started on and whether it had a line to itself or trailed
+//! code. The compiler leaves them out later.
+
+use crate::fault::Place;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -43,9 +44,16 @@ impl Token {
         self.kind == Kind::Sym && self.text == s
     }
 
-    /// Keywords are matched regardless of case, as the compiler matches them.
+    /// Keywords are matched regardless of case.
     pub fn is_word(&self, w: &str) -> bool {
         self.kind == Kind::Ident && self.text.eq_ignore_ascii_case(w)
+    }
+
+    pub fn place(&self) -> Place {
+        Place {
+            file: self.file,
+            line: self.line,
+        }
     }
 
     pub fn is_comment(&self) -> bool {
@@ -63,6 +71,9 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
     let mut line = 1u32;
     // Whether anything but whitespace has been seen on the current line.
     let mut line_used = false;
+    // The same, but a block comment does not count, so a `#` after one is
+    // still first on its line.
+    let mut code_on_line = false;
 
     let push = |out: &mut Vec<Token>, kind: Kind, text: String, line: u32| {
         out.push(Token {
@@ -78,6 +89,7 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
         if c == '\n' {
             line += 1;
             line_used = false;
+            code_on_line = false;
             i += 1;
             continue;
         }
@@ -127,7 +139,7 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
             continue;
         }
 
-        if c == '#' && !line_used {
+        if c == '#' && !code_on_line {
             // A directive runs to the end of the line, and on past it when the
             // line ends in a backslash. A comment on it is its own token, after
             // the directive, so a `#define` keeps its explanation.
@@ -138,16 +150,22 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
             while j < n {
                 let d = chars[j];
                 if d == '\n' {
-                    let continued = text.trim_end().ends_with('\\');
-                    if continued {
-                        let trimmed = text.trim_end().trim_end_matches('\\').to_string();
-                        text = trimmed;
+                    let so_far = text.trim_end();
+                    if so_far.ends_with('\\') {
+                        let kept = so_far.trim_end_matches('\\').len();
+                        text.truncate(kept);
                         text.push(' ');
                         line += 1;
                         j += 1;
                         continue;
                     }
                     break;
+                }
+                // A `//` between quotes is part of a file's name.
+                if let Some(end) = closing_quote(&chars, j) {
+                    text.extend(&chars[j..=end]);
+                    j = end + 1;
+                    continue;
                 }
                 if d == '/' && chars.get(j + 1) == Some(&'/') {
                     let mut k = j + 2;
@@ -162,6 +180,7 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
                 if d == '/' && chars.get(j + 1) == Some(&'*') {
                     let (body, end, lines) = block_comment(&chars, j);
                     comments.push((true, body, line));
+                    text.push(' ');
                     line += lines;
                     j = end;
                     continue;
@@ -189,11 +208,13 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
                 );
             }
             line_used = true;
+            code_on_line = true;
             i = j;
             continue;
         }
 
         line_used = true;
+        code_on_line = true;
 
         if c == '"' {
             let mut j = i + 1;
@@ -206,7 +227,8 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
                 chars[i + 1..j.min(n)].iter().collect(),
                 line,
             );
-            i = (j + 1).min(n);
+            // A line end is left for the next turn, which counts it.
+            i = if chars.get(j) == Some(&'"') { j + 1 } else { j };
             continue;
         }
 
@@ -242,7 +264,9 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
         // Scriptor's operator table also spells `>` as `>?`, `>=` as `>=?`, and
         // `&` as `?`.
         let scriptor = |at: usize| chars.get(at) == Some(&'?');
-        if PAIRS.contains(&pair.as_str()) {
+        // In `<90>==a` the `>` closes an angle, and the operator is `==`.
+        let closes_angle = pair == ">=" && chars.get(i + 2) == Some(&'=');
+        if PAIRS.contains(&pair.as_str()) && !closes_angle {
             i += if pair == ">=" && scriptor(i + 2) {
                 3
             } else {
@@ -260,6 +284,17 @@ pub fn lex(src: &str, file: usize) -> Vec<Token> {
         i += len;
     }
     out
+}
+
+/// Where the quote at `start` is closed, if there is one and it is closed on
+/// the same line.
+fn closing_quote(chars: &[char], start: usize) -> Option<usize> {
+    if chars[start] != '"' {
+        return None;
+    }
+    let after = &chars[start + 1..];
+    let end = after.iter().position(|c| matches!(c, '"' | '\n'))?;
+    (after[end] == '"').then_some(start + 1 + end)
 }
 
 /// A `/* */` comment starting at `start`: its body, the index after it, and how
@@ -345,6 +380,34 @@ mod tests {
         let toks = kinds("#define A 1 + \\\n 2\npiece p;");
         assert_eq!(toks[0], (Kind::Directive, "define A 1 +   2".into()));
         assert_eq!(lex("#define A 1 + \\\n 2\npiece p;", 0)[1].line, 3);
+    }
+
+    #[test]
+    fn a_comment_before_a_directive_does_not_hide_it() {
+        assert_eq!(
+            kinds("/* a */ #endif")[1],
+            (Kind::Directive, "endif".into())
+        );
+        assert_eq!(kinds("a /* b */ #c")[2], (Kind::Sym, "#".into()));
+    }
+
+    #[test]
+    fn a_comment_in_a_directive_parts_words_but_not_a_file_name() {
+        assert_eq!(kinds("#define/**/A 1")[0].1, "define A 1");
+        assert_eq!(kinds("#include \"a//b.h\" // c")[0].1, "include \"a//b.h\"");
+    }
+
+    #[test]
+    fn an_unclosed_quote_ends_with_its_line() {
+        let toks = lex("a \"b\n#endif", 0);
+        assert_eq!(toks[2].kind, Kind::Directive);
+        assert_eq!(toks[2].line, 2);
+    }
+
+    #[test]
+    fn an_angle_can_be_compared_with_no_space_after_it() {
+        let toks: Vec<String> = kinds("<90>==a").into_iter().map(|(_, t)| t).collect();
+        assert_eq!(toks, ["<", "90", ">", "==", "a"]);
     }
 
     #[test]

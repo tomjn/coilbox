@@ -1,4 +1,8 @@
-import { type ConfigOption, contentWidgetStatus } from "@/content/bindings";
+import {
+  COILBOX_WIDGETS,
+  type ConfigOption,
+  contentWidgetStatus,
+} from "@/content/bindings";
 import { sameOptionValue } from "./modOptions";
 
 /**
@@ -17,7 +21,7 @@ export async function coilboxWidgetInstalled(
   rootPath: string,
 ): Promise<boolean> {
   const installed = await Promise.all(
-    (["blueprints", "skeleton", "xray"] as const).map((widget) =>
+    COILBOX_WIDGETS.map((widget) =>
       contentWidgetStatus({ rootPath, widget }).then(
         (s) => s.installed,
         () => false,

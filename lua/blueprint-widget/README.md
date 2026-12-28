@@ -25,7 +25,7 @@ Coilbox installs `luaui/` into the content root as `LuaUI/` when you press the b
 - the panel counts what the plans hold, and offers to build them all with whatever is selected, or to dismiss them
 - Save as blueprint, shown while units are selected, writes the selected buildings to a spool file that coilbox collects into the library next time it runs, with the ground changed under and round them as raise steps (issue #4798)
 - Capture, shown while nothing is selected, waits for a rectangle dragged on the map, with the capture cursor and the team's buildings in it outlined, and writes those buildings the same way, or the ground changed inside it when there are none
-- in a match with terraform, a Terrain switch beside them decides whether a save takes the ground. Without terraform there is no switch and no ground is taken
+- in a match with terraform, which is one where any of the team's builders can terraform whatever is selected, a Terrain switch beside them decides whether a save takes the ground. A save by key asks again, since the panel may never have been open. Without terraform there is no switch and no ground is taken
 
 BAR's own `LuaUI/Config/blueprints.json` is read too, so a BAR player sees the layouts they already have. It is never written.
 
@@ -55,7 +55,7 @@ luaui/coilbox_blueprints/pending_terraform.lua  Zero-K terraform orders held unt
 tests/                                    luajit suites
 ```
 
-Every module under `coilbox_blueprints/` takes the engine tables it reads as arguments through a `use()` call, so the tests hand it a stub. The widget file is the only one that touches `gl`, and it is the only one the tests cannot run.
+Every module under `coilbox_blueprints/` takes the engine tables it reads as arguments through a `use()` call, so the tests hand it a stub. The widget file is the only one that touches `gl`. `tests/save_terrain_test.lua` loads it with a `gl` that draws nothing.
 
 ## Drawing
 

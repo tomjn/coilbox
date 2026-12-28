@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { lowerMidSentence } from "@/i18n/midSentence";
 
 /**
  * A day to filter by, as YYYY-MM-DD, or "" for no day. Webviews draw an empty
@@ -31,7 +32,7 @@ export function DateFilter({
     if (value) setChoosing(false);
   }, [value]);
 
-  const lowerLabel = label.toLowerCase();
+  const lowerLabel = lowerMidSentence(label);
   const showInput = value !== "" || choosing;
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs after each swap between the two controls
   useEffect(() => {

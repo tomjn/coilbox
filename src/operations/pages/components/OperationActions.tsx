@@ -147,7 +147,7 @@ function ConquestActions({
         ) : active ? (
           <Trans>Continue</Trans>
         ) : (
-          <Trans>View</Trans>
+          <Trans context="look at a run">View</Trans>
         )}
       </LinkButton>
       {shareable && (
@@ -240,7 +240,11 @@ function WarpathActions({
   return (
     <>
       <LinkButton to={`/operations/warpath/${encodeURIComponent(id)}`} primary>
-        {status === "active" ? <Trans>Continue</Trans> : <Trans>View</Trans>}
+        {status === "active" ? (
+          <Trans>Continue</Trans>
+        ) : (
+          <Trans context="look at a run">View</Trans>
+        )}
       </LinkButton>
       <Button
         {...SECONDARY}
@@ -309,7 +313,7 @@ function MapActions({
             ) : active ? (
               <Trans>Continue</Trans>
             ) : (
-              <Trans>View</Trans>
+              <Trans context="look at a run">View</Trans>
             )}
           </LinkButton>
         ) : (

@@ -549,7 +549,10 @@ export default function RunPage() {
                 className="font-mono text-xs"
               />
             </Field>
-            <Field label={t`Ramp`} hint={t`e.g. 10s`}>
+            <Field
+              label={t({ message: "Ramp", context: "load test" })}
+              hint={t`e.g. 10s`}
+            >
               <Input
                 value={ramp}
                 onChange={(e) => setRamp(e.target.value)}

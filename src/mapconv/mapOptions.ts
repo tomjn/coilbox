@@ -3,6 +3,7 @@
 
 import type { ConfigOption } from "@/content/bindings";
 import type { MapOption, MapOptionType } from "./bindings";
+import { finite } from "./mapinfoSettings";
 
 /** Lower case letters, numbers and underscores, as a typed key is kept. */
 export const cleanKey = (text: string) =>
@@ -94,11 +95,6 @@ export function withoutOption(
     );
 }
 
-const numberOf = (text: string) =>
-  text.trim() === "" || !Number.isFinite(Number(text))
-    ? undefined
-    : Number(text);
-
 /** The options as unitsync would report them to a lobby. */
 export function toConfigOptions(options: MapOption[]): ConfigOption[] {
   const seen = new Set<string>();
@@ -116,9 +112,9 @@ export function toConfigOptions(options: MapOption[]): ConfigOption[] {
           : o.type === "list" && !o.items.some((i) => i.key === o.def)
             ? o.items[0]?.key
             : o.def,
-      numberMin: numberOf(o.min),
-      numberMax: numberOf(o.max),
-      numberStep: numberOf(o.step),
+      numberMin: finite(o.min),
+      numberMax: finite(o.max),
+      numberStep: finite(o.step),
       listItems:
         o.type === "list"
           ? o.items.map((i) => ({ key: i.key, name: i.name || i.key }))

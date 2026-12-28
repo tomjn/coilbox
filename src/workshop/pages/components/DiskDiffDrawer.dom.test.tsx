@@ -211,7 +211,9 @@ describe("the disk diff drawer", () => {
       },
     ];
     draw(vi.fn(), true);
-    const undo = await screen.findByRole("button", { name: "Undo" });
+    // Before the changes are read there is nothing to undo, which holds them off too.
+    await screen.findByText("units/armcom.lua");
+    const undo = screen.getByRole("button", { name: "Undo" });
     expect(undo.hasAttribute("disabled")).toBe(true);
     expect(
       screen.getByRole("button", { name: "Accept" }).hasAttribute("disabled"),

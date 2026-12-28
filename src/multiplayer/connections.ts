@@ -8,6 +8,7 @@ import {
   type MirrorAction,
   mirrorReducer,
 } from "./mirror";
+import type { BattleIdentity } from "./sameBattle";
 
 /**
  * The account's details as `mpGetUserInfo` answers them, merged from the three
@@ -39,6 +40,9 @@ export interface ConnectionState {
    * `activeKey` is one of them.
    */
   live: boolean;
+  /** Whether it dropped and is being opened again, until that works or gives
+   *  up. */
+  reconnecting: boolean;
   mirror: LobbyMirror;
   /**
    * The agreement text the connection is parked on, which may be empty, or
@@ -188,6 +192,7 @@ export function newConnection(
   return {
     serverKey,
     live: false,
+    reconnecting: false,
     mirror: initialMirror,
     agreement: null,
     accountInfo: null,
@@ -284,10 +289,14 @@ export interface ConnectionRuntime {
     scriptPassword: string | null;
     /** The key the join used, from `battleKeys.ts`, or null for no password. */
     key: string | null;
+    /** What `isSameBattle` tells it apart by. */
+    battle: BattleIdentity;
   } | null;
   /** Bumped to invalidate a running reconnect loop. */
   reconnectGen: number;
   reconnectAttempt: number;
+  /** A reconnect loop is trying or waiting to, and has not given up. */
+  reconnecting: boolean;
   reconnectTimer: number | null;
   /** The latest snapshot, for the event handler and the drop path. */
   state: LobbyState | null;
@@ -316,6 +325,7 @@ export function newRuntime(): ConnectionRuntime {
     rejoinBattle: null,
     reconnectGen: 0,
     reconnectAttempt: 0,
+    reconnecting: false,
     reconnectTimer: null,
     state: null,
     pendingJoins: new Set(),

@@ -97,6 +97,12 @@ function laneQuadGeometry(
 }
 
 /**
+ * The `renderOrder` of a run's chevrons on a land map: over the heat haze, which
+ * replaces what is under it, and under the particles.
+ */
+const LAND_CHEVRON_ORDER = 0.95;
+
+/**
  * A light-filament texture for the lane quads: a gaussian profile across the
  * width (no hard edge at any zoom) rolled off smoothly at both ends.
  * `sigma` is the gaussian width as a fraction of the quad's height, small
@@ -350,6 +356,8 @@ export function buildPlayLayer(
         blending: THREE.AdditiveBlending,
       });
       const mesh = new THREE.Mesh(chevGeo, mat);
+      mesh.name = "route-chevron";
+      if (surface) mesh.renderOrder = LAND_CHEVRON_ORDER;
       mesh.raycast = () => {};
       mesh.visible = false;
       bendObject(mesh, globeRadius);
@@ -1476,12 +1484,12 @@ export function buildPlayLayer(
   };
 
   /**
-   * Build a full-replacement exotic body (pulsar or ringed gas giant) in the
+   * Build a full-replacement exotic body (pulsar or gas giant) in the
    * star / corona / spike slots. The pulsar is a tiny blue-white core with
    * bright beamed spikes and a fast twinkle, the gas giant a warm banded globe
-   * with a flat ring quad that foreshortens into an ellipse. Variable and carbon
-   * stars stay ordinary stars (handled in the normal branch) so they keep the
-   * corona/binary machinery. Returns `true` when it builds.
+   * with a haze and no planetary ring. Variable and carbon stars stay ordinary
+   * stars (handled in the normal branch) so they keep the corona/binary
+   * machinery. Returns `true` when it builds.
    */
   const buildExoticBody = (
     i: number,

@@ -14,22 +14,40 @@
  */
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
+import { gzipSync } from "fflate";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BIPED, projectFromPlan } from "../bodyPlans";
+import { serializeClipboardPiece } from "../clipboard";
+import { resolveConnections } from "../connectors";
+import type { NewMesh } from "../meshGroups";
 import { type LegoProject, newProject } from "../model";
-import type { RawGeometry } from "../rawGeometry";
+import { moduleStamp } from "../moduleUpdates";
+import type { FaceTarget } from "../placePart";
+import { encodeRawGeometry, type RawGeometry } from "../rawGeometry";
 import { rerollPart } from "../rerollPart";
 import { type ShapeKind, type ShapeSwatch, setShapeSwatches } from "../shapes";
+import {
+  boxesMesh,
+  geometryOf,
+  meshPiece,
+  NO_PARTS,
+  unitOf,
+} from "../splitFixtures";
 import { holdTextures } from "../textureStore";
 import type { LegoDocumentSession } from "../useLegoDocument";
+import type { DragView } from "./components/placeByFace";
+import type { GridItem, TileDrag } from "./components/TileGrid";
+import type { SplitTool } from "./components/useSplitTool";
 
 const doc: { current: LegoDocumentSession } = { current: null as never };
 
@@ -54,20 +72,34 @@ vi.mock("../bindings", async (importOriginal) => ({
 /** The units on disk, which is what a prune of the texture store reads. */
 let savedUnits: LegoProject[] = [];
 
-// Reads both textures off disk. Its one control stands for a finished pick.
+// Reads both textures off disk. One control stands for a finished pick, and
+// one for the button that shows the texture.
 vi.mock("./components/TextureBuilderPanel", () => ({
   TextureBuilderPanel: ({
     onChange,
+    onView,
   }: {
     onChange: (change: { texture: { key: string; name: string } }) => void;
+    onView: () => void;
   }) => (
-    <button
-      type="button"
-      onClick={() => onChange({ texture: { key: "c.dds", name: "skin.dds" } })}
-    >
-      Pick c
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          onChange({ texture: { key: "c.dds", name: "skin.dds" } })
+        }
+      >
+        Pick c
+      </button>
+      <button type="button" onClick={onView}>
+        Show the texture
+      </button>
+    </>
   ),
+}));
+// Draws with WebGL.
+vi.mock("./components/TextureView", () => ({
+  TextureView: () => <p>The texture, flat</p>,
 }));
 
 vi.mock("../useLegoDocument", () => ({
@@ -75,7 +107,8 @@ vi.mock("../useLegoDocument", () => ({
 }));
 
 vi.mock("../projects", () => ({
-  useModules: () => [],
+  useModules: () => modules,
+  documentsBeingSaved: () => pendingSaves,
   useLegoCompounds: () => ({ compounds: [], loading: false }),
   useLegoProjects: () => ({ projects: [] }),
   savedUnitsAndModules: async () => savedUnits,
@@ -91,6 +124,10 @@ vi.mock("../pack", async () => {
     projectPackProblems: () => [],
   };
 });
+
+/** The compound parts there are, and the saves of the unit still to finish. */
+let modules: LegoProject[] = [];
+let pendingSaves: LegoProject[] = [];
 
 /** What the parts library read answers with, swapped per test: the wait, the
  *  failure and the success all take different paths through the guard. */
@@ -122,8 +159,30 @@ vi.mock("../useRawGeometry", () => ({
     loading: false,
     error: null,
     missingTextures: [],
+    readSince,
+    held: () => loadedRaw,
+    adopt,
   }),
 }));
+/** What the hook says of a finished read of the shapes, swapped per test. */
+let readSince: number | null = null;
+const adopt = vi.fn();
+const addMeshes = vi.fn();
+const clearUnusedMeshes = vi.fn(async (..._args: unknown[]) => {});
+vi.mock("../liftIntoUnit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../liftIntoUnit")>()),
+  addMeshes: (...args: unknown[]) => addMeshes(...args),
+  clearUnusedMeshes: (...args: unknown[]) => clearUnusedMeshes(...args),
+}));
+
+/** What the view was last told of the split tool. */
+let viewSplit: SplitTool | null | undefined;
+/** What it was last given to place a part or a module by. */
+let placement: ViewPlacement | undefined;
+interface ViewPlacement {
+  onPlace: (target: FaceTarget | null) => void;
+  dragView: { current: unknown };
+}
 
 // Draws its `chrome`, which is the toolbar over the view, in one view or in
 // four as a test sets.
@@ -131,9 +190,17 @@ const layout = { banded: false };
 vi.mock("./components/ModelViewport", () => ({
   ModelViewport: ({
     chrome,
+    splitTool,
+    partPlacement,
   }: {
     chrome?: (banded: boolean, corner: React.ReactNode) => React.ReactNode;
-  }) => chrome?.(layout.banded, null),
+    splitTool?: SplitTool | null;
+    partPlacement?: ViewPlacement;
+  }) => {
+    viewSplit = splitTool;
+    placement = partPlacement;
+    return chrome?.(layout.banded, null);
+  },
 }));
 
 // Reads the app's own settings store for its target engine, which nothing
@@ -150,9 +217,16 @@ vi.mock("./components/TileGrid", () => ({
     sections,
     onPick,
     selectedKey,
+    drag,
   }: {
+    drag?: TileDrag;
     sections: {
-      items: { kind: string; shape?: ShapeKind; part?: { id: string } }[];
+      items: {
+        kind: string;
+        shape?: ShapeKind;
+        part?: { id: string };
+        module?: LegoProject;
+      }[];
     }[];
     onPick?: (
       item: { kind: string; shape?: ShapeKind; part?: { id: string } },
@@ -184,7 +258,21 @@ vi.mock("./components/TileGrid", () => ({
                     {`Pick the ${item.part.id} part`}
                   </button>,
                 ]
-              : [],
+              : item.kind === "module" && item.module
+                ? [
+                    <button
+                      key={item.module.id}
+                      type="button"
+                      onClick={() => onPick?.(item, false)}
+                      onDoubleClick={() => {
+                        drag?.start(item as GridItem);
+                        drag?.end(0, 0);
+                      }}
+                    >
+                      {`Pick the ${item.module.name} module`}
+                    </button>,
+                  ]
+                : [],
         )}
     </section>
   ),
@@ -279,6 +367,7 @@ function session(
     duplicate: () => [],
     onCapture: vi.fn(),
     capture: vi.fn(() => null),
+    documents: () => [project],
   };
 }
 
@@ -298,6 +387,9 @@ beforeEach(() => {
   localStorage.clear();
   packLoad = loadedPack();
   loadedRaw = null;
+  readSince = null;
+  modules = [];
+  pendingSaves = [];
 });
 
 afterEach(() => {
@@ -1010,6 +1102,711 @@ describe("the reroll action for a selected piece", () => {
     await screen.findByRole("button", { name: "Script" });
     expect(screen.queryByRole("button", { name: "Reroll part" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Reroll module" })).toBeNull();
+  });
+});
+
+describe("the Turns about menu (#7276)", () => {
+  it("says Custom for a point of its own, and can pick Middle from there", async () => {
+    const base = unit({ imported: { source: "/tmp/unit.s3o" } });
+    const project = {
+      ...base,
+      pieces: [
+        ...base.pieces,
+        {
+          id: "leg",
+          name: "leg",
+          parentId: "base",
+          partId: null,
+          meshId: "leg",
+          meshBox: { min: [-1, -4, -1], max: [1, 0, 1] },
+          pivot: [0, -1, 0],
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+        },
+      ],
+    } as LegoProject;
+    show(project, "leg");
+
+    const menu = await screen.findByRole("combobox", { name: "Pivot point" });
+    expect(menu.textContent).toBe("Custom");
+
+    fireEvent.keyDown(menu, { key: "Enter" });
+    fireEvent.keyDown(screen.getByRole("option", { name: "Middle" }), {
+      key: "Enter",
+    });
+
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    const next = edit.mock.lastCall?.[0](project) as LegoProject;
+    expect(next.pieces.find((p) => p.id === "leg")?.pivot).toEqual([0, -2, 0]);
+  });
+});
+
+describe("the turning point fields (#7278)", () => {
+  const LEG = {
+    id: "leg",
+    name: "leg",
+    parentId: "base",
+    partId: null,
+    meshId: "leg",
+    meshBox: { min: [-1, -4, -1], max: [1, 0, 1] },
+    position: [0, 0, 0],
+    rotation: [0, 0, 0],
+    scale: [1, 1, 1],
+  };
+
+  it("makes one edit of a typed number", async () => {
+    const base = unit({ imported: { source: "/tmp/unit.s3o" } });
+    const project = {
+      ...base,
+      pieces: [...base.pieces, LEG],
+    } as LegoProject;
+    show(project, "leg");
+
+    const field = await screen.findByLabelText("Turning point Y");
+    fireEvent.change(field, { target: { value: "-3" } });
+    fireEvent.blur(field);
+
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    expect(edit).toHaveBeenCalledTimes(1);
+    expect(edit.mock.calls[0][1]).toEqual({ alone: true });
+    const next = edit.mock.calls[0][0](project) as LegoProject;
+    expect(next.pieces.find((p) => p.id === "leg")?.pivot).toEqual([0, -3, 0]);
+  });
+
+  it("offers no button for an empty piece", async () => {
+    const base = unit();
+    const empty = {
+      ...LEG,
+      id: "flare",
+      meshId: undefined,
+      meshBox: undefined,
+    };
+    show({ ...base, pieces: [...base.pieces, empty] } as LegoProject, "flare");
+
+    await screen.findByRole("button", { name: "Script" });
+    expect(
+      screen.queryByRole("button", { name: "Move the turning point" }),
+    ).toBeNull();
+  });
+});
+
+describe("the split tool (#7280)", () => {
+  const MESH = boxesMesh("m", [
+    { at: [5, 0, 0], half: 1 },
+    { at: [0, 0, 0], half: 1 },
+    { at: [2, 2, 2], half: 1 },
+  ]);
+
+  async function open(mesh = MESH) {
+    addMeshes.mockReset();
+    adopt.mockReset();
+    notice.mockReset();
+    loadedRaw = geometryOf([mesh]);
+    const project = unitOf([meshPiece(loadedRaw, "hull", "m")]);
+    show(project, "hull");
+    fireEvent.click(await screen.findByRole("button", { name: "Split piece" }));
+    return project;
+  }
+  const row = (name: RegExp) => screen.getByRole("button", { name });
+  const make = () => screen.getByRole("button", { name: "Make a new piece" });
+
+  it("picks the same group from the list and from the view", async () => {
+    await open();
+    expect(viewSplit?.groups.triangles).toEqual([24, 12]);
+    fireEvent.click(row(/Group 2 12 triangles/));
+    expect([...(viewSplit?.picked ?? [])]).toEqual([1]);
+    expect(row(/Group 2/).querySelector("svg")).not.toBeNull();
+    expect(row(/Group 1/).querySelector("svg")).toBeNull();
+    act(() => viewSplit?.onToggle(0));
+    expect(row(/Group 1 24 triangles/).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    act(() => viewSplit?.onToggle(1));
+    expect(row(/Group 2/).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("needs a group picked and one left behind", async () => {
+    await open();
+    expect(make()).toHaveProperty("disabled", true);
+    fireEvent.click(row(/Group 1/));
+    expect(make()).toHaveProperty("disabled", false);
+    fireEvent.click(row(/Group 2/));
+    expect(make()).toHaveProperty("disabled", true);
+  });
+
+  it("writes the meshes, then makes one edit and selects the new piece", async () => {
+    const project = await open();
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) => {
+      expect(edit).not.toHaveBeenCalled();
+      return geometryOf([MESH, ...meshes]);
+    });
+    fireEvent.click(row(/Group 2/));
+    fireEvent.click(make());
+
+    await waitFor(() => expect(edit).toHaveBeenCalledTimes(1));
+    expect(addMeshes.mock.calls[0][0]).toBe("unit");
+    expect(adopt).toHaveBeenCalledTimes(1);
+    expect(edit.mock.calls[0][1]).toEqual({ alone: true });
+    const next = edit.mock.calls[0][0](project) as LegoProject;
+    expect(next.pieces.map((piece) => piece.name)).toEqual([
+      "base",
+      "hull",
+      "hull2",
+    ]);
+    expect(doc.current.select).toHaveBeenCalledWith(next.pieces[2].id);
+  });
+
+  it("names the pieces a split lets go of", async () => {
+    await open();
+    expect(notice).not.toHaveBeenCalled();
+    cleanup();
+    // The large group is the top of the hull's box, and the hat sits on it.
+    const { project } = resolveConnections(
+      unitOf([
+        meshPiece(loadedRaw as RawGeometry, "hull", "m"),
+        meshPiece(loadedRaw as RawGeometry, "hat", "m", {
+          parentId: "hull",
+          connection: { connector: "-y", to: "+y" },
+        }),
+      ]),
+      NO_PARTS,
+    );
+    show(project, "hull");
+    fireEvent.click(await screen.findByRole("button", { name: "Split piece" }));
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) =>
+      geometryOf([MESH, ...meshes]),
+    );
+    fireEvent.click(row(/Group 1/));
+    fireEvent.click(make());
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      level: "info",
+      body: "Detached: hat",
+    });
+  });
+
+  it("changes nothing when the write fails, and says so", async () => {
+    await open();
+    addMeshes.mockRejectedValue(new Error("disk full"));
+    fireEvent.click(row(/Group 2/));
+    fireEvent.click(make());
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      level: "error",
+      body: expect.stringContaining("disk full"),
+    });
+    expect(doc.current.edit).not.toHaveBeenCalled();
+    expect(adopt).not.toHaveBeenCalled();
+    // The pick is still there to try again.
+    await waitFor(() => expect(make()).toHaveProperty("disabled", false));
+  });
+
+  it("says when a piece is all one group, and takes no clicks", async () => {
+    await open(boxesMesh("m", [{ at: [0, 0, 0], half: 1 }]));
+    expect(screen.getByText("This piece is all one group.")).toBeTruthy();
+    expect(viewSplit).toBeNull();
+  });
+
+  it("goes off when the turning point tool comes on", async () => {
+    await open();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Move the turning point" }),
+    );
+    expect(viewSplit).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Split piece" }));
+    expect(viewSplit).not.toBeNull();
+    expect(
+      screen
+        .getByRole("button", { name: "Move the turning point" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+});
+
+describe("the texture view (#7282)", () => {
+  const imported = { source: "/tmp/unit.s3o" };
+  const view = () => screen.queryByText("The texture, flat");
+  const press = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  const withMesh = () => {
+    loadedRaw = geometryOf([boxesMesh("m", [{ at: [0, 0, 0], half: 1 }])]);
+    return unit({
+      imported,
+      pieces: [...unit().pieces, meshPiece(loadedRaw, "hull", "m")],
+    });
+  };
+
+  async function open(project = unit({ imported })) {
+    show(project, "hull");
+    fireEvent.click(await screen.findByRole("button", { name: "Texture" }));
+    press("Show the texture");
+    expect(view()).not.toBeNull();
+  }
+
+  it("opens from the Texture tab and stays on the Pieces tab", async () => {
+    await open();
+    press("Pieces");
+    expect(view()).not.toBeNull();
+  });
+
+  it("closes on the Collision tab", async () => {
+    await open();
+    press("Collision");
+    expect(view()).toBeNull();
+    press("Texture");
+    expect(view()).toBeNull();
+  });
+
+  it("closes when the turning point tool or the split tool comes on", async () => {
+    for (const tool of ["Move the turning point", "Split piece"]) {
+      await open(withMesh());
+      press("Pieces");
+      press(tool);
+      expect(view()).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("opens while the Timeline tab plays, and leaves that tab", async () => {
+    const actions = [
+      {
+        id: "a",
+        name: "Spin",
+        trigger: "Activate" as const,
+        loop: true,
+        keys: [],
+        tracks: [
+          {
+            piece: unit().rootPieceId,
+            kind: "turn" as const,
+            axis: 1 as const,
+            keys: [
+              { frame: 0, value: 0 },
+              { frame: 30, value: 1 },
+            ],
+          },
+        ],
+      },
+    ];
+    show(unit({ imported, actions }));
+    fireEvent.click(await screen.findByRole("button", { name: "Texture" }));
+    press("Timeline");
+    press("Play");
+    press("Show the texture");
+    expect(view()).not.toBeNull();
+    expect(
+      screen
+        .getByRole("button", { name: "Timeline" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+  });
+
+  it("leaves the 3D view mounted", async () => {
+    show(unit({ imported }));
+    const before = await screen.findByTestId("unit-card");
+    press("Texture");
+    press("Show the texture");
+    press("Show the texture");
+    expect(screen.getByTestId("unit-card")).toBe(before);
+  });
+
+  it("closes when an undo takes the imported model away", async () => {
+    await open();
+    doc.current = session(unit());
+    press("Pieces");
+    expect(view()).toBeNull();
+  });
+});
+
+describe("merging pieces (#7281)", () => {
+  const MESHES = [
+    boxesMesh("a", [{ at: [0, 0, 0], half: 1 }]),
+    boxesMesh("b", [{ at: [5, 0, 0], half: 1 }]),
+  ];
+
+  async function open() {
+    addMeshes.mockReset();
+    adopt.mockReset();
+    notice.mockReset();
+    loadedRaw = geometryOf(MESHES);
+    const project = unitOf([
+      meshPiece(loadedRaw, "hull", "a"),
+      meshPiece(loadedRaw, "panel", "b"),
+    ]);
+    doc.current = {
+      ...session(project, "panel"),
+      selectedIds: ["hull", "panel"],
+    };
+    render(
+      <MemoryRouter initialEntries={["/lego/p"]}>
+        <Routes>
+          <Route path="/lego/:id" element={<BuilderPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    return {
+      project,
+      button: await screen.findByRole("button", { name: "Merge 2 pieces" }),
+    };
+  }
+
+  it("writes the mesh, then makes one edit and selects the piece", async () => {
+    const { project, button } = await open();
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) => {
+      expect(edit).not.toHaveBeenCalled();
+      return geometryOf([...MESHES, ...meshes]);
+    });
+    fireEvent.click(button);
+
+    await waitFor(() => expect(edit).toHaveBeenCalledTimes(1));
+    expect(addMeshes.mock.calls[0][0]).toBe("unit");
+    expect(adopt).toHaveBeenCalledTimes(1);
+    expect(edit.mock.calls[0][1]).toEqual({ alone: true });
+    const next = edit.mock.calls[0][0](project) as LegoProject;
+    expect(next.pieces.map((piece) => piece.name)).toEqual(["base", "panel"]);
+    expect(next.pieces[1].meshId).toBe(addMeshes.mock.calls[0][1][0].id);
+    expect(doc.current.select).toHaveBeenCalledWith("panel");
+  });
+
+  it("changes nothing when the write fails, and says so", async () => {
+    const { button } = await open();
+    addMeshes.mockRejectedValue(new Error("disk full"));
+    fireEvent.click(button);
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      level: "error",
+      body: expect.stringContaining("disk full"),
+    });
+    expect(doc.current.edit).not.toHaveBeenCalled();
+    expect(adopt).not.toHaveBeenCalled();
+    await waitFor(() => expect(button).toHaveProperty("disabled", false));
+  });
+
+  it("changes nothing when the unit changed during the write", async () => {
+    const { project, button } = await open();
+    const edit = doc.current.edit;
+    addMeshes.mockImplementation(async (_id: string, meshes: NewMesh[]) => {
+      doc.current.project = { ...project };
+      return geometryOf([...MESHES, ...meshes]);
+    });
+    fireEvent.click(button);
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(edit).not.toHaveBeenCalled();
+  });
+});
+
+describe("clearing out unused shapes (#7302)", () => {
+  const MESH = boxesMesh("m", [{ at: [0, 0, 0], half: 1 }]);
+  const page = () => (
+    <MemoryRouter initialEntries={["/lego/unit"]}>
+      <Routes>
+        <Route path="/lego/:id" element={<BuilderPage />} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+  beforeEach(() => {
+    clearUnusedMeshes.mockClear();
+  });
+
+  it("is asked for once, when the shapes have been read", async () => {
+    loadedRaw = geometryOf([MESH]);
+    const project = unitOf([meshPiece(loadedRaw, "hull", "m")]);
+    doc.current = session(project);
+    const saving = { ...project, name: "on its way to disk" };
+    pendingSaves = [saving];
+    const { rerender } = render(page());
+    await screen.findByRole("button", { name: "Script" });
+    expect(clearUnusedMeshes).not.toHaveBeenCalled();
+
+    readSince = 3;
+    rerender(page());
+    expect(clearUnusedMeshes).toHaveBeenCalledTimes(1);
+    const [unitId, options] = clearUnusedMeshes.mock.calls[0] as [
+      string,
+      { since: number; documents: () => LegoProject[] },
+    ];
+    expect(unitId).toBe("unit");
+    expect(options.since).toBe(3);
+    expect(options.documents()).toEqual([project, saving]);
+
+    doc.current = session({ ...project, name: "edited" });
+    readSince = 4;
+    rerender(page());
+    expect(clearUnusedMeshes).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not asked for in a unit of parts", async () => {
+    show(unit());
+    await screen.findByRole("button", { name: "Script" });
+    expect(clearUnusedMeshes).not.toHaveBeenCalled();
+  });
+
+  it("says why a paste of a shape that is gone did nothing", async () => {
+    notice.mockReset();
+    // The builder can still show shapes that the file no longer has.
+    loadedRaw = geometryOf([MESH, { ...MESH, id: "gone" }]);
+    vi.stubGlobal("fetch", async () => {
+      return new Response(gzipSync(encodeRawGeometry(geometryOf([MESH]))));
+    });
+    const project = unitOf([meshPiece(loadedRaw, "hull", "m")]);
+    const readText = vi
+      .spyOn(navigator.clipboard, "readText")
+      .mockResolvedValue(
+        serializeClipboardPiece(
+          unitOf([meshPiece(loadedRaw, "old", "gone")]),
+          "unit",
+        ),
+      );
+    show(project, "hull");
+    await screen.findByRole("button", { name: "Script" });
+    const insert = vi.spyOn(doc.current, "insert");
+    fireEvent.keyDown(window, { key: "v", ctrlKey: true, metaKey: true });
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      title: "Couldn't paste",
+      body: "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them.",
+    });
+    expect(insert).not.toHaveBeenCalled();
+    readText.mockRestore();
+    vi.unstubAllGlobals();
+  });
+});
+
+/** An edit can be waiting for the page to draw it, such as a split's, so each of
+ *  these has to work from the document the edit is given. */
+describe("a module put into a unit that has just been edited (#7302)", () => {
+  const block = {
+    id: "block",
+    name: "block",
+    shape: "block",
+    shapeId: "block",
+    category: "grey",
+    colourway: "grey",
+    material: "",
+    tags: [],
+    sourceNames: [],
+    packId: "lego",
+    bbox: { min: [-1, -1, -1], max: [1, 1, 1] },
+    pivot: [0, 0, 0],
+  };
+  const hull = {
+    ...unit().pieces[0],
+    id: "hull",
+    name: "hull",
+    parentId: "base",
+    partId: "block",
+  };
+  const turret: LegoProject = {
+    ...unit(),
+    id: "mod",
+    name: "turret",
+    rootPieceId: "gun",
+    pieces: [{ ...hull, id: "gun", name: "gun", parentId: null }],
+    mount: { piece: "gun", connector: "-y" },
+  };
+
+  beforeEach(() => {
+    modules = [turret];
+    packLoad = loadedPack([block]).then((pack) => ({
+      ...pack,
+      byId: new Map([[block.id, block]]),
+    }));
+  });
+
+  /** The names after the one edit made, on the unit with a piece added since. */
+  function afterAnotherEdit(project: LegoProject) {
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    expect(edit).toHaveBeenCalledTimes(1);
+    const next = edit.mock.calls[0][0]({
+      ...project,
+      pieces: [...project.pieces, { ...hull, id: "half", name: "half" }],
+    }) as LegoProject;
+    const [selected] = (doc.current.selectMany as ReturnType<typeof vi.fn>).mock
+      .calls[0];
+    expect(next.pieces.find((p) => p.id === selected[0])?.name).toBe("gun");
+    return next.pieces.map((piece) => piece.name).sort();
+  }
+  const tile = () =>
+    screen.findByRole("button", { name: "Pick the turret module" });
+
+  it("keeps the edit when placed on a face", async () => {
+    const project = unit({ pieces: [...unit().pieces, hull] });
+    show(project);
+    fireEvent.click(await tile());
+    act(() => placement?.onPlace({ parentId: "hull", to: "+y" } as FaceTarget));
+    expect(afterAnotherEdit(project)).toEqual(["base", "gun", "half", "hull"]);
+  });
+
+  it("keeps the edit when dropped on the ground", async () => {
+    const project = unit({ pieces: [...unit().pieces, hull] });
+    show(project);
+    const button = await tile();
+    const view: DragView = {
+      aim: () => {},
+      clear: () => {},
+      resolve: () => ({
+        kind: "ground",
+        parentId: "base",
+        position: [4, 0, 0],
+      }),
+    };
+    if (placement) placement.dragView.current = view;
+    fireEvent.doubleClick(button);
+    expect(afterAnotherEdit(project)).toEqual(["base", "gun", "half", "hull"]);
+  });
+
+  it("keeps the edit when it takes another's place", async () => {
+    const module = { id: "mod", instance: "i", rev: "old" };
+    expect(moduleStamp(turret)).not.toBe(module.rev);
+    const old = { ...hull, id: "old", name: "old", module };
+    const project = unit({ pieces: [...unit().pieces, old] });
+    show(project);
+    fireEvent.click(await screen.findByRole("button", { name: "Update" }));
+    expect(afterAnotherEdit(project)).toEqual(["base", "gun", "half"]);
+  });
+});
+
+describe("the smoothing angle (#6828)", () => {
+  async function field() {
+    const base = unit({ imported: { source: "/tmp/unit.s3o" } });
+    const project = {
+      ...base,
+      pieces: [
+        ...base.pieces,
+        {
+          id: "hull",
+          name: "hull",
+          parentId: "base",
+          partId: null,
+          meshId: "hull",
+          position: [0, 0, 0],
+          rotation: [0, 0, 0],
+          scale: [1, 1, 1],
+        },
+      ],
+    } as LegoProject;
+    show(project, "hull");
+    const input = (await screen.findByLabelText(
+      "Smoothing angle",
+    )) as HTMLInputElement;
+    /** Recalculate, and answer the angle the piece was given. */
+    const recalculated = () => {
+      const label = screen.getByText("Recalc normals");
+      const fix = label.nextElementSibling as HTMLElement;
+      fireEvent.click(fix);
+      const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+      const next = edit.mock.lastCall?.[0](project) as LegoProject;
+      return next.pieces.find((p) => p.id === "hull")?.normalsAngle;
+    };
+    return { input, recalculated };
+  }
+
+  const type = (input: HTMLInputElement, value: string) =>
+    fireEvent.change(input, { target: { value } });
+
+  it("takes a decimal", async () => {
+    const { input, recalculated } = await field();
+    type(input, "");
+    expect(input.value).toBe("");
+    type(input, "22.");
+    expect(input.value).toBe("22.");
+    type(input, "22.5");
+    fireEvent.blur(input);
+    expect(input.value).toBe("22.5");
+    expect(recalculated()).toBe(22.5);
+  });
+
+  it("stays from 0 to 180, and goes back when it is not a number", async () => {
+    const { input, recalculated } = await field();
+    for (const [typed, kept] of [
+      ["225", 180],
+      ["-5", 0],
+      ["40", 40],
+      ["", 40],
+      ["abc", 40],
+    ] as const) {
+      type(input, typed);
+      fireEvent.blur(input);
+      expect(input.value).toBe(String(kept));
+      expect(recalculated()).toBe(kept);
+    }
+  });
+});
+
+describe("the note a part swap leaves (#6828)", () => {
+  const beam = (id: string, half: number) => ({
+    id,
+    name: id,
+    shape: "beam",
+    shapeId: id,
+    category: "grey",
+    colourway: "grey",
+    material: "",
+    tags: ["beam"],
+    sourceNames: [],
+    packId: "lego",
+    bbox: { min: [-half, -half, -half], max: [half, half, half] },
+    pivot: [0, 0, 0],
+  });
+
+  it("goes when another piece is selected", async () => {
+    const parts = [beam("large", 2), beam("small", 0.5)];
+    packLoad = loadedPack(parts).then((pack) => ({
+      ...(pack as object),
+      byId: new Map(parts.map((part) => [part.id, part])),
+    }));
+    const base = unit();
+    const strut = (id: string, over: object = {}) => ({
+      id,
+      name: id,
+      parentId: "base",
+      partId: "large",
+      position: [0, 0, 0],
+      rotation: [0, 0, 0],
+      scale: [1, 1, 1],
+      ...over,
+    });
+    const project = {
+      ...base,
+      pieces: [
+        ...base.pieces,
+        strut("one", {
+          customAnchors: [
+            { id: "a", name: "tip", position: [1.5, 0, 0], facing: [1, 0, 0] },
+          ],
+        }),
+        strut("two"),
+      ],
+    } as unknown as LegoProject;
+    const page = () => (
+      <MemoryRouter initialEntries={["/lego/p"]}>
+        <Routes>
+          <Route path="/lego/:id" element={<BuilderPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    doc.current = session(project, "one");
+    const view = render(page());
+    fireEvent.click(await screen.findByRole("button", { name: "Change part" }));
+    const picker = await screen.findByRole("dialog");
+    fireEvent.click(
+      within(picker).getByRole("button", { name: "Pick the small part" }),
+    );
+    expect(await screen.findByText(/Dropped an anchor/)).toBeTruthy();
+
+    doc.current = { ...doc.current, selectedId: "two", selectedIds: ["two"] };
+    view.rerender(page());
+    expect(screen.getByRole("button", { name: "Change part" })).toBeTruthy();
+    expect(screen.queryByText(/Dropped an anchor/)).toBeNull();
   });
 });
 

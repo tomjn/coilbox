@@ -369,10 +369,11 @@ export async function runBulkUpload(
     if (outcome.kind === "listed") setItem(at, { status: "listed" });
     else if (outcome.kind === "cancelled") setItem(at, { status: "stopped" });
     else {
-      const said = describeUploadEnd(outcome, one.mapName, {
-        listed: null,
-        game: null,
-      });
+      const said = describeUploadEnd(
+        outcome,
+        { kind: "map", name: one.mapName },
+        { listed: null, game: null },
+      );
       setItem(at, {
         status: "failed",
         said: said.body ? `${said.title} ${said.body}` : said.title,

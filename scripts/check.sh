@@ -49,6 +49,9 @@ cargo_lane() {
   # compiles nothing while no doc comment holds one.
   run_check cargo-nextest cargo nextest run --workspace
   run_check cargo-doctest bun scripts/doctests.mjs
+  # Every crate on all three platforms needs a licence text for the page that
+  # lists them (#7152).
+  run_check crate-licences bun scripts/licences/check.mjs
 }
 
 # Fail when a translatable string was added, changed or removed without
@@ -83,12 +86,15 @@ js_lane() {
 # --no-renames lists a moved file under its old path as well. With no changes,
 # or no origin/main to compare with, the Rust checks run.
 rust_affected() {
-  local base changed
+  local base changed verdict
   base="$(git merge-base origin/main HEAD)" || return 0
   changed="$(git diff --name-only --no-renames "$base" &&
     git ls-files --others --exclude-standard)" || return 0
   [ -n "$changed" ] || return 0
-  ! scripts/ci-changes.sh <<<"$changed" | grep -qx 'rust=false'
+  # Not piped: grep -q exits at the first match, and the SIGPIPE that can give
+  # the script would fail the pipeline and read as "Rust affected" (#7251).
+  verdict="$(scripts/ci-changes.sh <<<"$changed")" || return 0
+  ! grep -qx 'rust=false' <<<"$verdict"
 }
 
 if rust_affected; then

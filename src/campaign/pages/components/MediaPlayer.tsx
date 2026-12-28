@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { Switch } from "@/components/ui/switch";
+import { useReduceMotion } from "../../../general/display";
 import { playableMediaUrl } from "../../../lib/mediaStream";
 import type { MediaPlayback } from "../../model";
 
@@ -61,19 +62,6 @@ export function resolvePlayback(
     muted: p?.muted ?? d.muted,
     scroll: p?.scroll ?? d.scroll,
   };
-}
-
-/** Live `prefers-reduced-motion: reduce` state, for gating decorative autoplay. */
-function usePrefersReducedMotion(): boolean {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduce(mq.matches);
-    const onChange = () => setReduce(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduce;
 }
 
 /**
@@ -176,8 +164,8 @@ function MediaControlsCluster({
  * A controllable campaign video. `variant="background"` fills its container
  * (`object-cover`) and marks the video decorative (`aria-hidden`) while keeping the
  * control cluster reachable; `variant="inline"` sizes to content (`object-contain`)
- * and labels the video itself. Autoplay is suppressed under reduced motion (manual
- * play still works).
+ * and labels the video itself. Autoplay is suppressed when the Reduce motion
+ * setting says so (manual play still works).
  */
 export function CampaignVideo({
   src,
@@ -196,7 +184,7 @@ export function CampaignVideo({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const resolved = resolvePlayback(playback, defaults);
-  const reduce = usePrefersReducedMotion();
+  const reduce = useReduceMotion();
   const { playing, muted, togglePlay, toggleMute } = useMediaControls(
     ref,
     resolved.muted,

@@ -55,6 +55,9 @@ function renderPalette(
       units={UNITS}
       overrides={{}}
       weaponDefs={{}}
+      library={{}}
+      equipped={{}}
+      clones={{}}
       nameOf={nameOf}
       currentUnitKey="armcom"
       onRequestTest={onRequestTest}
@@ -110,6 +113,58 @@ describe("CommandPalette", () => {
     type("zeus");
     fireEvent.click(screen.getByText("Zeus"));
     expect(navigate).toHaveBeenCalledWith("/workshop/p1?unit=armzeus");
+  });
+
+  /** Issue #6851. */
+  describe("searching by a unit's numbers", () => {
+    const laser = (damage: number) => ({
+      weaponType: "Cannon",
+      reloadTime: 1,
+      damage: { default: damage },
+    });
+    const units: Defs = {
+      armzeus: {
+        metalCost: 500,
+        weapons: [{ name: "armzeus_zeuslaser" }],
+        weapondefs: { zeuslaser: laser(25) },
+      },
+      armcom: { metalCost: 1200 },
+    };
+
+    it("uses the project's edit rather than the game's number", () => {
+      renderPalette({ units, overrides: { armzeus: { metalCost: 100 } } });
+      type("cost < 200");
+      expect(screen.getByText("Zeus")).toBeTruthy();
+      expect(screen.queryByText("Commander")).toBeNull();
+      type("cost = 500");
+      expect(screen.queryByText("Zeus")).toBeNull();
+    });
+
+    it("finds a unit by its DPS", () => {
+      renderPalette({ units });
+      type("dps > 20");
+      expect(screen.getByText("Zeus")).toBeTruthy();
+      expect(screen.queryByText("Commander")).toBeNull();
+    });
+
+    it("counts a library weapon fitted to a copy's slot", () => {
+      renderPalette({
+        units: { ...units, zeus2: units.armzeus },
+        clones: {
+          zeus2: {
+            key: "zeus2",
+            source: "armzeus",
+            replacesGameUnit: false,
+            def: units.armzeus,
+          },
+        },
+        library: { big: { key: "big", source: "big", def: laser(200) } },
+        equipped: { zeus2: { "0": "big" } },
+      });
+      type("dps > 100");
+      expect(screen.getByText("zeus2")).toBeTruthy();
+      expect(screen.queryByText("Zeus")).toBeNull();
+    });
   });
 
   it("runs the Test action rather than navigating", () => {

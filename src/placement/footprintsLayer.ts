@@ -711,7 +711,12 @@ export function createFootprintsLayer(
         if (leaveMs() <= 0) drop(square);
         else {
           square.gone = now;
-          square.pulsing = null;
+          // It stops breathing, and fades from the strength it stopped at.
+          if (square.pulsing) {
+            const { material } = square.pulsing;
+            square.fading.push({ material, full: material.opacity });
+            square.pulsing = null;
+          }
           leaving.push(square);
         }
       }

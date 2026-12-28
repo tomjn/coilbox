@@ -97,6 +97,24 @@ describe("passability", () => {
     expect(c.ways[1].width).not.toBeNull();
   });
 
+  it("counts only the ground a class's footprint fits on", () => {
+    // Low ground of 2 by 2 cells, with steep ground on every side of it.
+    const pocket = heights(16, (x, z) =>
+      x >= 6 && x <= 10 && z >= 6 && z <= 10 ? 0 : (x % 2) * 200,
+    );
+    const r = measurePlayability({
+      heights: pocket,
+      classes: [
+        { ...kbot(30), footprint: 2 },
+        { ...kbot(30), footprint: 3 },
+      ],
+      buildings: [],
+      starts: [],
+    });
+    expect(r.classes[0].largest).toBe(4 / 64);
+    expect(r.classes.map((c) => c.areas)).toEqual([1, 0]);
+  });
+
   it("measures the gap in the cliff as the narrowest point", () => {
     // Corners 8..19 are low, which leaves cells 4..8 clear of the ridge's
     // faces: five cells, 80 elmos.

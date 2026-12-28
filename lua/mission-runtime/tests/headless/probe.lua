@@ -126,6 +126,14 @@ if not gadgetHandler:IsSyncedCode() then
 		end
 	end
 
+	--- The same order put at the front of the unit's queue with CMD.INSERT, which
+	-- is how a player's own widget slips one in before the others.
+	local function playerInsert(unitID, cmdID, ...)
+		if not Spring.GiveOrderToUnit(unitID, CMD.INSERT, { 0, cmdID, 0, ... }, CMD.OPT_ALT) then
+			Spring.Echo("HARNESS fail the unsynced half was refused an insert for unit " .. tostring(unitID))
+		end
+	end
+
 	--- The widget half, on the first frame the run reaches.
 	function gadget:GameFrame()
 		if proving ~= nil then
@@ -258,6 +266,8 @@ if not gadgetHandler:IsSyncedCode() then
 			Spring.Quit()
 		elseif message == "coilbox_harness_player_order" then
 			playerOrder(...)
+		elseif message == "coilbox_harness_player_insert" then
+			playerInsert(...)
 		elseif message == "coilbox_harness_reload" then
 			-- Cheats were switched on in Initialize. A full reload, the way a game
 			-- maker types it, and it takes this gadget with everything else.
@@ -434,6 +444,22 @@ local function queueText(queue)
 		names[i] = (id < 0 and UnitDefs[-id] and UnitDefs[-id].name) or tostring(id)
 	end
 	return "[" .. table.concat(names, ", ") .. "]"
+end
+
+--- The id a right click on the ground gives a unit. Zero-K and
+-- newer Balanced Annihilation builds have a move order of their own beside the
+-- engine's, and turn the engine's into it, so either may be in a queue.
+local function gameMove(unitID)
+	for _, desc in ipairs(Spring.GetUnitCmdDescs(unitID) or {}) do
+		if desc.action == "rawmove" then
+			return desc.id
+		end
+	end
+	return CMD.MOVE
+end
+
+local function isMove(unitID, order)
+	return order ~= nil and (order.id == CMD.MOVE or order.id == gameMove(unitID))
 end
 
 --------------------------------------------------------------------------------
@@ -1119,7 +1145,7 @@ plans.siege = {
 		{ frame = 660, run = function()
 			local orders = Spring.GetUnitCommands(siegeOrdered, -1)
 			check("a command the mission withholds never reaches a unit the player orders",
-				#orders == 1 and orders[1].id == CMD.MOVE, queueText(orders))
+				#orders == 1 and isMove(siegeOrdered, orders[1]), queueText(orders))
 			Spring.GiveOrderToUnit(siegeOrdered, CMD.ATTACK, { state().units.warlord }, 0)
 		end },
 		{ frame = 665, run = function()
@@ -1314,8 +1340,9 @@ plans.drill = {
 			check("and the order that answered one trigger does not answer the one it armed",
 				armed("order-again") == true and objectiveIs("again") == ACTIVE, objectiveIs("again"))
 			local x, _, z = Spring.GetUnitPosition(state().units.engineer)
-			SendToUnsynced("coilbox_harness_player_order", state().units.engineer, CMD.MOVE,
-				x + 60, Spring.GetGroundHeight(x + 60, z), z)
+			-- The game's own move this time, which is what a right click gives.
+			SendToUnsynced("coilbox_harness_player_order", state().units.engineer,
+				gameMove(state().units.engineer), x + 60, Spring.GetGroundHeight(x + 60, z), z)
 		end },
 		{ frame = 190, run = function()
 			check("a second move order does", objectiveIs("again") == COMPLETE, objectiveIs("again"))
@@ -1409,10 +1436,28 @@ local function checkSurvives(name, unitID)
 	check(name, not hurt(unitID))
 end
 
+-- The middles of the mission's two revealed zones: one lit for ten seconds, one
+-- for good.
+local BRIEF, LASTING = { x = 1000, z = 3200 }, { x = 3200, z = 1000 }
+
+--- Whether the player can see a place, asked of the engine's own sight map.
+local function lit(place)
+	return Spring.IsPosInLos(place.x, Spring.GetGroundHeight(place.x, place.z), place.z, 0)
+end
+
+--- What one team can read of a unit's rules param, by the engine's own rules on
+-- who may.
+local function readAs(team, unitID, name)
+	local value = CallAsTeam(team, Spring.GetUnitRulesParam, unitID, name)
+	return value
+end
+
 plans.reload = {
 	deadline = 400,
 	steps = {
 		{ frame = 5, run = function()
+			check("neither area is in sight before it is revealed", not lit(BRIEF) and not lit(LASTING),
+				tostring(lit(BRIEF)) .. "/" .. tostring(lit(LASTING)))
 			check("the invulnerable actor is on the map and cannot be killed",
 				state().units.hero ~= nil)
 		end },
@@ -1429,6 +1474,30 @@ plans.reload = {
 				end
 			end
 			check("the human's team has an anchor", anchor ~= nil)
+			check("both revealed areas are in sight", lit(BRIEF) and lit(LASTING),
+				tostring(lit(BRIEF)) .. "/" .. tostring(lit(LASTING)))
+			local factory = mission.units.factory
+			check("the factory's icon for the denied def is greyed", iconGreyed(factory, "corak") == true,
+				buildMenu(factory))
+			local greyed = "coilbox_mission_greyed_" .. UnitDefNames.corak.id
+			-- Set rather than waited for, because whether an enemy has a view of the
+			-- factory depends on the map. The engine reads who may see a param from it.
+			Spring.SetUnitLosMask(factory, 1, { los = true })
+			Spring.SetUnitLosState(factory, 1, { los = true })
+			local seen = Spring.GetUnitLosState(factory, 1) or {}
+			check("the enemy sees the factory", seen.los == true, tostring(seen.los))
+			check("and cannot read from it what the mission withholds, though its own side can",
+				readAs(1, factory, greyed) == nil and readAs(0, factory, greyed) == 1,
+				tostring(readAs(1, factory, greyed)) .. "/" .. tostring(readAs(0, factory, greyed)))
+			local spotters, leaks = 0, 0
+			for _, unitID in ipairs(Spring.GetTeamUnits(0) or {}) do
+				if mission.reveal.isSpotter(unitID) then
+					spotters = spotters + (readAs(0, unitID, "coilbox_mission_reveal") and 1 or 0)
+					leaks = leaks + (readAs(1, unitID, "coilbox_mission_reveal") and 1 or 0)
+						+ (readAs(1, unitID, "coilbox_mission_reveal_until") and 1 or 0)
+				end
+			end
+			check("nor what was revealed to it", spotters == 2 and leaks == 0, spotters .. "/" .. leaks)
 			Spring.SetGameRulesParam(HARNESS_HERO, mission.units.hero)
 			Spring.SetGameRulesParam(HARNESS_GRUNT, mission.units.grunt)
 			Spring.SetGameRulesParam(HARNESS_ANCHOR, anchor or -1)
@@ -1442,10 +1511,12 @@ plans.reload = {
 
 -- The probe loaded again, in the game the first one left. Frames are counted
 -- from the one it loaded on, because the reload lands wherever the game is by
--- the time the command arrives.
+-- the time the command arrives. The reload is asked for on frame 60, the timed
+-- reveal ends ten seconds after a trigger at one second, near frame 330, and the
+-- unlock is at twelve, frame 360. So 320 frames on is past both.
 plans.reloaded = {
 	relative = true,
-	deadline = 100,
+	deadline = 330,
 	steps = {
 		{ frame = 10, run = function()
 			local mission = state()
@@ -1471,6 +1542,19 @@ plans.reloaded = {
 				objectiveIs("first") == COMPLETE, objectiveIs("first"))
 			check("and one that was open stays open", objectiveIs("second") == ACTIVE)
 			check("a trigger that had fired is still spent", not armed("tally"), tostring(armed("tally")))
+			check("the reload landed before the timed reveal ends", Spring.GetGameFrame() < 300,
+				Spring.GetGameFrame())
+			check("both revealed areas are still in sight", lit(BRIEF) and lit(LASTING),
+				tostring(lit(BRIEF)) .. "/" .. tostring(lit(LASTING)))
+			check("the factory's icon is still greyed", iconGreyed(mission.units.factory, "corak") == true,
+				buildMenu(mission.units.factory))
+			check("the units lighting them are still left out of the team's count",
+				mission.reveal.spotterCount(0) == 2, mission.reveal.spotterCount(0))
+			for _, unitID in ipairs(Spring.GetTeamUnits(0) or {}) do
+				if Spring.GetUnitRulesParam(unitID, "coilbox_mission_reveal") then
+					checkSurvives("a unit lighting an area still survives a hit", unitID)
+				end
+			end
 		end },
 		{ frame = 60, run = function()
 			check("and did not fire again", rules("coilbox_mission_var_counter") == 6,
@@ -1478,6 +1562,15 @@ plans.reloaded = {
 			check("an actor that is killed after the reload is dead to the mission",
 				rules("coilbox_mission_actor_grunt") == 0 and state().units.grunt == nil,
 				tostring(rules("coilbox_mission_actor_grunt")))
+		end },
+		{ frame = 320, run = function()
+			check("an unlock after the reload frees the icon greyed before it",
+				not armed("unlock") and iconGreyed(state().units.factory, "corak") == false,
+				tostring(armed("unlock")) .. " " .. buildMenu(state().units.factory))
+			check("the timed reveal ended on time after the reload", not lit(BRIEF))
+			check("the reveal with no end is still in sight", lit(LASTING) == true)
+			check("and only its unit is left", state().reveal.spotterCount(0) == 1,
+				state().reveal.spotterCount(0))
 		end },
 	},
 }
@@ -1816,6 +1909,62 @@ plans.upgrade = {
 		end },
 	},
 }
+
+-- A mission that takes `attack` and `move` from the player (issue #7178), and
+-- every way a player has of giving them. The fight order is not withheld, so it
+-- is what says the player could order the unit at all.
+local function soldierOrders()
+	return Spring.GetUnitCommands(state().units.soldier, -1)
+end
+
+--- One order of the player's at a point beside the soldier, and what its queue
+-- should hold thirty frames later.
+local function withheldStep(frame, message, order, name, id)
+	return { frame = frame, run = function()
+		local soldier = state().units.soldier
+		local x, _, z = Spring.GetUnitPosition(soldier)
+		SendToUnsynced(message, soldier, id and id(soldier) or order,
+			x + 300, Spring.GetGroundHeight(x + 300, z), z)
+	end }, { frame = frame + 30, run = function()
+		check(name, #soldierOrders() == 0, queueText(soldierOrders()))
+		-- Or an order that got through would fail every check after this one too.
+		Spring.GiveOrderToUnit(state().units.soldier, CMD.STOP, {}, 0)
+	end }
+end
+
+plans.withheld = { deadline = 330, steps = {
+	{ frame = 5, run = function()
+		local raider = state().groups.units("raiders")[1]
+		local orders = raider and Spring.GetUnitCommands(raider, -1) or {}
+		check("the mission's own group keeps an order the player may not give",
+			#orders == 1 and isMove(raider, orders[1]), queueText(orders))
+	end },
+} }
+
+local function withhold(...)
+	for _, step in ipairs({ withheldStep(...) }) do
+		table.insert(plans.withheld.steps, step)
+	end
+end
+
+withhold(10, "coilbox_harness_player_order", CMD.MOVE, "a withheld move never reaches the unit")
+withhold(50, "coilbox_harness_player_order", nil,
+	"nor does the move a right click gives in this game", gameMove)
+withhold(90, "coilbox_harness_player_order", CMD.ATTACK, "nor a withheld attack")
+withhold(130, "coilbox_harness_player_insert", CMD.ATTACK, "nor one put in with CMD.INSERT")
+withhold(170, "coilbox_harness_player_insert", nil, "nor a move put in that way", gameMove)
+
+table.insert(plans.withheld.steps, { frame = 220, run = function()
+	local soldier = state().units.soldier
+	local x, _, z = Spring.GetUnitPosition(soldier)
+	SendToUnsynced("coilbox_harness_player_insert", soldier, CMD.FIGHT,
+		x + 1500, Spring.GetGroundHeight(x + 1500, z), z)
+end })
+table.insert(plans.withheld.steps, { frame = 250, run = function()
+	local orders = soldierOrders()
+	check("while an order the mission leaves alone does, put in the same way",
+		orders[1] ~= nil and orders[1].id == CMD.FIGHT, queueText(orders))
+end })
 
 -- No mission at all: the modoption gate. The runtime is a file in the game
 -- whatever happens, so what has to be proved is that a normal game never gets a

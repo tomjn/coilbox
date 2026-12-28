@@ -25,7 +25,7 @@ return {
   actors = {
     {
       id = "watchpost",
-      unitDef = "lozengineer",
+      unitDef = "lozengineer_up1",
       team = "enemy",
       pos = { x = 1400, z = 1400 },
       facing = 0,
@@ -36,7 +36,7 @@ return {
   restrictions = {
     buildable = {
       mode = "deny",
-      units = { "supplydepot", "f1landfac" },
+      units = { "f1landfac", "fedmediumsupplydepot" },
     },
   },
   vars = {},

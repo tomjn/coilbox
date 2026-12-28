@@ -277,7 +277,37 @@ pub fn apply_payload(staging: &Path, target: &Path) -> std::io::Result<()> {
             }
         }
     }
-    copy_over(staging, target)
+    copy_over(staging, target)?;
+    // Up to 1.41.0 the installer left the x-ray widget beside coilbox.exe (issue
+    // #6847). Only tidying, so a file that will not go does not fail the update.
+    let shipped = staging.join(".coilbox/resources/xray-widget");
+    if shipped.is_dir() {
+        let _ = remove_stray_copy(&shipped, &target.join("xray-widget"));
+    }
+    Ok(())
+}
+
+/// Delete the files under `stray` that `shipped` also has, by name, and then any
+/// folder that leaves empty. A file coilbox does not ship stays, and so does the
+/// folder it is in.
+fn remove_stray_copy(shipped: &Path, stray: &Path) -> std::io::Result<()> {
+    // A link is somebody's own arrangement, and what it leads to is not ours.
+    if !std::fs::symlink_metadata(stray).is_ok_and(|m| m.is_dir()) {
+        return Ok(());
+    }
+    for entry in std::fs::read_dir(shipped)? {
+        let entry = entry?;
+        let old = stray.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            remove_stray_copy(&entry.path(), &old)?;
+        } else if old.is_file() {
+            std::fs::remove_file(&old)?;
+        }
+    }
+    if std::fs::read_dir(stray)?.next().is_none() {
+        std::fs::remove_dir(stray)?;
+    }
+    Ok(())
 }
 
 /// Recursively copy `from` into `to`, overwriting files and creating folders.
@@ -452,6 +482,44 @@ mod tests {
 
         assert_eq!(read(&target.join(".coilbox/mapconv/mapcompile.exe")), "new");
         assert!(!target.join(".coilbox/mapconv/dropped.dll").exists());
+    }
+
+    /// The x-ray widget used to sit beside coilbox.exe. An update takes that copy
+    /// away and leaves anything coilbox did not put there.
+    #[test]
+    fn apply_removes_the_stray_xray_widget_and_nothing_else() {
+        const FILES: [&str; 2] = ["README.md", "luaui/widgets/coilbox_xray.lua"];
+        let tmp = tempfile::tempdir().unwrap();
+        let staging = tmp.path().join("staging");
+        let tidy = tmp.path().join("tidy");
+        let mixed = tmp.path().join("mixed");
+        for file in FILES {
+            write(
+                &staging.join(".coilbox/resources/xray-widget").join(file),
+                "new",
+            );
+            write(&tidy.join("xray-widget").join(file), "old");
+            write(&mixed.join("xray-widget").join(file), "old");
+        }
+        write(&tidy.join("games/mine.sdz"), "mine");
+        write(&mixed.join("xray-widget/luaui/widgets/mine.lua"), "mine");
+
+        apply_payload(&staging, &tidy).unwrap();
+        apply_payload(&staging, &mixed).unwrap();
+
+        assert!(!tidy.join("xray-widget").exists());
+        assert_eq!(read(&tidy.join("games/mine.sdz")), "mine");
+        assert_eq!(
+            read(&mixed.join("xray-widget/luaui/widgets/mine.lua")),
+            "mine"
+        );
+        for file in FILES {
+            assert!(!mixed.join("xray-widget").join(file).exists());
+            assert_eq!(
+                read(&tidy.join(".coilbox/resources/xray-widget").join(file)),
+                "new"
+            );
+        }
     }
 
     /// A release that stops shipping one of those folders should leave the

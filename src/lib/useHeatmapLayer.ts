@@ -16,14 +16,10 @@ import { createHeatmapLayer, type HeatmapLayer } from "./heatmapLayer";
 import type { HeatKind } from "./heatRamp";
 import type { MapScene3D } from "./mapScene";
 
-export function useHeatmapLayer(
+/** An empty heatmap layer on the scene, disposed with it. */
+export function useHeatmapSceneLayer(
   handle: MapScene3D | null,
-  field: HeatField | null,
-  /** Whose ramp the layer is drawn in. */
-  kind: HeatKind,
-  /** Fraction of the peak below which nothing is drawn. See `heatRamp.ts`. */
-  threshold?: number,
-): void {
+): HeatmapLayer | null {
   const [layer, setLayer] = useState<HeatmapLayer | null>(null);
   useEffect(() => {
     if (!handle) return;
@@ -35,7 +31,18 @@ export function useHeatmapLayer(
       handle.render();
     };
   }, [handle]);
+  return layer;
+}
 
+export function useHeatmapLayer(
+  handle: MapScene3D | null,
+  field: HeatField | null,
+  /** Whose ramp the layer is drawn in. */
+  kind: HeatKind,
+  /** Fraction of the peak below which nothing is drawn. See `heatRamp.ts`. */
+  threshold?: number,
+): void {
+  const layer = useHeatmapSceneLayer(handle);
   useEffect(() => {
     layer?.draw(
       field,

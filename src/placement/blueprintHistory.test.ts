@@ -15,7 +15,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { BaseBlueprint } from "@/blueprint/model";
-import { renameBlueprint } from "@/lib/scenarioEditing/bases";
+import {
+  addBuilding,
+  editBaseLayout,
+  moveBuilding,
+  renameBlueprint,
+  replaceBlueprint,
+} from "@/lib/scenarioEditing/bases";
 import {
   movePlacement,
   removePlacement,
@@ -27,7 +33,8 @@ import {
   redoEdit,
   undoEdit,
 } from "@/lib/scenarioEditing/history";
-import type { Scenario } from "@/scenario/model";
+import { newScenario } from "@/scenario/create";
+import { baseBuildings, type Scenario } from "@/scenario/model";
 import { BLUEPRINT_BASE_ID } from "./blueprintDocument";
 import { applyLayoutEdit } from "./blueprintHistory";
 import { placementKey } from "./placements";
@@ -199,5 +206,108 @@ describe("undo in the blueprint editor", () => {
     expect(editing.layout.buildings[0].offset).toEqual({ x: -64, z: 0 });
     editing.undo();
     expect(editing.layout).toEqual(layout());
+  });
+});
+
+/**
+ * Issue #6771. A mission's bases keep ids and queues by position, so whoever
+ * owns the layout has to be told where each building was before the edit.
+ */
+describe("where each building was before an edit", () => {
+  const twins = (): BaseBlueprint => ({
+    id: "bp1",
+    name: "Twins",
+    buildings: [
+      { def: "armsolar", offset: { x: 0, z: 0 }, facing: 0 },
+      { def: "armsolar", offset: { x: 0, z: 0 }, facing: 0 },
+      { def: "armlab", offset: { x: 128, z: 0 }, facing: 0 },
+    ],
+  });
+  const edited = (edit: (doc: Scenario) => Scenario) =>
+    applyLayoutEdit(twins(), emptyHistory, GAME, edit);
+
+  it("tells two identical buildings apart", () => {
+    expect(edited((doc) => removePlacement(doc, at(0))).from).toEqual([1, 2]);
+    expect(edited((doc) => removePlacement(doc, at(1))).from).toEqual([0, 2]);
+  });
+
+  it("follows a move in the build order and a new building", () => {
+    expect(
+      edited((doc) => moveBuilding(doc, BLUEPRINT_BASE_ID, 2, -1)).from,
+    ).toEqual([0, 2, 1]);
+    expect(
+      edited((doc) =>
+        addBuilding(doc, BLUEPRINT_BASE_ID, {
+          def: "armwin",
+          offset: { x: 64, z: 64 },
+          facing: 0,
+        }),
+      ).from,
+    ).toEqual([0, 1, 2, undefined]);
+  });
+
+  it("stays put for a turn, a drag and a conversion", () => {
+    expect(edited((doc) => turnPlacement(doc, at(0), 1)).from).toEqual([
+      0, 1, 2,
+    ]);
+    expect(
+      edited((doc) => movePlacement(doc, at(0), { x: 16, z: 0 })).from,
+    ).toEqual([0, 1, 2]);
+    expect(
+      edited((doc) =>
+        editBaseLayout(doc, BLUEPRINT_BASE_ID, "own", (buildings) =>
+          buildings.map((b) => ({ ...b, def: `cor${b.def}` })),
+        ),
+      ).from,
+    ).toEqual([0, 1, 2]);
+  });
+
+  it("is empty once the last building goes", () => {
+    const one = { ...twins(), buildings: twins().buildings.slice(0, 1) };
+    const applied = applyLayoutEdit(one, emptyHistory, GAME, (doc) =>
+      removePlacement(doc, at(0)),
+    );
+    expect(applied.layout.buildings).toEqual([]);
+    expect(applied.from).toEqual([]);
+  });
+
+  it("leaves no trace in the layout or the history", () => {
+    const applied = edited((doc) => removePlacement(doc, at(0)));
+    expect(applied.layout).toEqual({
+      ...twins(),
+      buildings: twins().buildings.slice(1),
+    });
+    expect(applied.history.past).toEqual([twins()]);
+  });
+
+  it("keeps each base's queue on its factory, whatever the edit", () => {
+    const base = (id: string) => ({
+      id,
+      blueprint: "bp1",
+      team: "p1",
+      origin: { x: 0, z: 0 },
+      buildings: [{}, { id: `${id}-solar` }, { id: `${id}-lab`, queue: [id] }],
+    });
+    const doc: Scenario = {
+      ...newScenario("test"),
+      blueprints: [twins()],
+      bases: [base("b1"), base("b2")],
+    };
+    const edits: ((doc: Scenario) => Scenario)[] = [
+      (d) => removePlacement(d, at(0)),
+      (d) => moveBuilding(d, BLUEPRINT_BASE_ID, 2, -1),
+      (d) => moveBuilding(d, BLUEPRINT_BASE_ID, 0, 1),
+    ];
+    for (const edit of edits) {
+      const { layout, from } = edited(edit);
+      const next = replaceBlueprint(doc, layout, from);
+      for (const placed of next.bases) {
+        const lab = baseBuildings(next.blueprints, placed).find(
+          (b) => b.def === "armlab",
+        );
+        expect(lab?.id).toBe(`${placed.id}-lab`);
+        expect(lab?.queue).toEqual([placed.id]);
+      }
+    }
   });
 });

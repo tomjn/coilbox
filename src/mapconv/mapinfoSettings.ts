@@ -130,22 +130,25 @@ export function addKey(key: string): OtherEdit | undefined {
   };
 }
 
+/** The text as a finite number, or `undefined` when it is blank or not one. */
+export function finite(s: string): number | undefined {
+  if (s.trim() === "") return undefined;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : undefined;
+}
+
 /** The value typed, or `undefined` while it does not read. */
 function typed(edit: OtherEdit): SettingValue | undefined {
   const { kind, raw } = edit;
-  const number = (s: string) => {
-    const n = Number(s);
-    return s.trim() !== "" && Number.isFinite(n) ? n : undefined;
-  };
   if (Array.isArray(raw)) {
-    const parts = raw.map(number);
+    const parts = raw.map(finite);
     return parts.every((p) => p !== undefined)
       ? (parts as number[])
       : undefined;
   }
   if (raw === null) return undefined;
   if (kind === "bool") return raw === "true";
-  return kind === "number" ? number(raw) : raw;
+  return kind === "number" ? finite(raw) : raw;
 }
 
 /** The changes to send. A value that does not read yet is left out. */

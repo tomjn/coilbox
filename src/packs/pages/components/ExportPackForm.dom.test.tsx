@@ -54,6 +54,14 @@ describe("ExportPackForm", () => {
     expect(screen.queryByText(/installed for this engine/)).toBeNull();
   });
 
+  it("says it is reading, not that nothing is installed, during the scan", () => {
+    scan.current = { data: null, error: null, loading: true };
+    render(<ExportPackForm />);
+    expect(screen.getByText("Reading games")).toBeTruthy();
+    expect(screen.getByText("Reading maps")).toBeTruthy();
+    expect(screen.queryByText(/installed for this engine/)).toBeNull();
+  });
+
   it("still says nothing is installed when the scan answered empty", () => {
     scan.current = {
       data: { games: [], maps: [] },

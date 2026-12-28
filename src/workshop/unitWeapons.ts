@@ -8,13 +8,19 @@
  * the same way, rather than the table showing an equipped weapon's own
  * unequipped numbers while the editor shows the one actually firing.
  */
+import type { UnitClones } from "./clones";
 import {
   type UnitDerivedStats,
   type UnitEconomyInput,
   unitDerivedStats,
   type WeaponInput,
 } from "./derivedStats";
-import { libraryWeaponDef, type WeaponLibrary } from "./weaponLibrary";
+import { resolvedDef, type UnitOverrides } from "./overrides";
+import {
+  type EquippedWeapons,
+  libraryWeaponDef,
+  type WeaponLibrary,
+} from "./weaponLibrary";
 import { type WeaponSlot, weaponSlots } from "./weaponSlots";
 
 /** A weapon slot's own `slaveTo` field, the unit's own weapon mount, which
@@ -92,4 +98,42 @@ export function unitEffectiveDerivedStats(
     unitEquipped,
   );
   return unitDerivedStats(unit, weapons);
+}
+
+/**
+ * Ask for any unit's derived numbers as the project has it now, for a search
+ * over many units. Each unit is worked out the first time it is asked for and
+ * kept, so make a new lookup when one of these stores changes.
+ */
+export function derivedStatsLookup({
+  units,
+  overrides,
+  weaponDefs,
+  library,
+  equipped,
+  clones,
+}: {
+  /** The game's units with the project's own among them. */
+  units: Record<string, Record<string, unknown>>;
+  overrides: UnitOverrides;
+  weaponDefs: Record<string, Record<string, unknown>>;
+  library: WeaponLibrary;
+  equipped: EquippedWeapons;
+  clones: UnitClones;
+}): (key: string) => UnitDerivedStats {
+  const known = new Map<string, UnitDerivedStats>();
+  return (key) => {
+    const cached = known.get(key);
+    if (cached) return cached;
+    const source = clones[key]?.source;
+    const stats = unitEffectiveDerivedStats(
+      { def: resolvedDef(units[key], overrides[key]) },
+      weaponDefs,
+      source ? [key, source] : [key],
+      library,
+      equipped[key],
+    );
+    known.set(key, stats);
+    return stats;
+  };
 }

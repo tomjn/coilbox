@@ -288,6 +288,7 @@ describe("ReplayEventList events", () => {
     }) as unknown as StoredReplayAnalysis;
   const killAt = (frame: number) => ({
     events: [{ kind: "unit_destroyed", frame, def: 1 }],
+    positions: [0],
     total: 1,
   });
   const infoFor = (gameId: string) =>

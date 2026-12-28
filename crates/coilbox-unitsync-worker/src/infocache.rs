@@ -1,15 +1,17 @@
 //! Disk cache for the lazy game/map *info* blobs (sides, options, and the sync
 //! checksum). Keyed on cheap file identity (the item's own archive path + size +
 //! mtime), exactly like the minimap and game-header caches — so building a key
-//! needs only `Init`, and a cache hit skips the expensive `AddAllArchives` +
+//! needs only `Init` (and, for a loose folder, a walk of it), and a cache hit skips the expensive `AddAllArchives` +
 //! whole-archive checksum hash that dominates these calls.
 //!
 //! Only a read that answered is written, so a failure is not remembered and a
-//! retry genuinely re-runs it. `dataset::worth_caching` decides what counts.
+//! retry genuinely re-runs it. `dataset::worth_caching` and
+//! `game::worth_caching` decide what counts.
 //!
 //! Keying on the item's own archive shares the header/minimap caches' limitation:
 //! a changed *dependency* archive won't invalidate the entry (its own file
-//! identity is unchanged). A rescan / new archive version busts it; bump
+//! identity is unchanged). A game's loose dependencies are measured, see
+//! [`game_stamp`]. A rescan / new archive version busts it; bump
 //! `INFO_CACHE_VERSION` when the cached struct shape changes.
 
 use crate::ffi::Unitsync;
@@ -27,23 +29,88 @@ pub(crate) fn archive_stamp(us: &Unitsync, archive: &str) -> Option<ArchiveStamp
     ArchiveStamp::of(&Path::new(&dir).join(archive))
 }
 
-/// Cache identity for a game's info blob: its primary archive's path + size +
-/// mtime. `None` (archive doesn't resolve or stat fails) disables caching.
-pub fn game_key(us: &Unitsync, game_archive: &str) -> Option<String> {
-    Some(cachekey::game_key(&archive_stamp(us, game_archive)?))
+/// A loose folder the archive scanner found.
+pub struct LooseFolder {
+    file: String,
+    /// The versioned name the engine lists it by among a game's archives.
+    name: String,
+    path: String,
 }
 
-/// Cache identity for a game's reusable unit-dataset blob: its primary archive's
-/// path + size + mtime, in the `unitdataset` namespace (distinct from `game`, so
+/// Every loose folder the archive scanner found that has a name and a path.
+pub fn loose_folders(us: &Unitsync) -> Vec<LooseFolder> {
+    crate::session::found_folders(us)
+        .into_iter()
+        .filter_map(|file| {
+            let name = us.map_archives(&file).into_iter().next()?;
+            let path = Path::new(&us.archive_path(&file)?).join(&file);
+            Some(LooseFolder {
+                name,
+                path: path.to_string_lossy().into_owned(),
+                file,
+            })
+        })
+        .collect()
+}
+
+/// The paths of those of `folders` that the game with archive `game_archive` and
+/// archive set `set` depends on.
+pub fn dependency_folders(
+    folders: &[LooseFolder],
+    game_archive: &str,
+    set: &[String],
+) -> Vec<String> {
+    folders
+        .iter()
+        .filter(|f| f.file != game_archive && set.contains(&f.name))
+        .map(|f| f.path.clone())
+        .collect()
+}
+
+/// The stamp of a game's archive and of every loose folder it depends on, which
+/// is what everything about it is read from (issues #7218, #7222 and #7224). A changed
+/// packed dependency is still missed, as the note at the top says.
+pub(crate) fn game_stamp(us: &Unitsync, game_archive: &str) -> Option<ArchiveStamp> {
+    let stamp = archive_stamp(us, game_archive)?;
+    let set = (0..us.mod_count())
+        .find(|&i| us.mod_archive(i).as_deref() == Some(game_archive))
+        .map(|i| us.mod_archives(i))
+        .unwrap_or_default();
+    // Its own archive alone, so there is no folder to look for.
+    if set.len() < 2 {
+        return Some(stamp);
+    }
+    stamp.with_folders(&dependency_folders(&loose_folders(us), game_archive, &set))
+}
+
+/// Cache identity for a game's info blob: its [`game_stamp`]. `None` (archive
+/// doesn't resolve or stat fails) disables caching.
+pub fn game_key(us: &Unitsync, game_archive: &str) -> Option<String> {
+    Some(cachekey::game_key(&game_stamp(us, game_archive)?))
+}
+
+/// Cache identity for a game's reusable unit-dataset blob: its [`game_stamp`],
+/// in the `unitdataset` namespace (distinct from `game`, so
 /// the dataset and game-info blobs for the same archive never collide).
 pub fn dataset_key(us: &Unitsync, game_archive: &str) -> Option<String> {
-    Some(cachekey::dataset_key(&archive_stamp(us, game_archive)?))
+    Some(cachekey::dataset_key(&game_stamp(us, game_archive)?))
 }
 
-/// Cache identity for a game's full unit definitions: the game's sync checksum,
+/// The identity of everything a game's definitions are read from: its sync
+/// checksum, and what is inside each loose folder among its archives, because the
+/// engine keeps the old checksum when a file in a subfolder is edited (issues
+/// #7069 and #7218).
+pub fn content_identity(us: &Unitsync, game_archive: &str, checksum: &str) -> String {
+    match game_stamp(us, game_archive).and_then(|stamp| cachekey::folder_key(&stamp)) {
+        Some(folder) => format!("{checksum}|{folder}"),
+        None => checksum.to_string(),
+    }
+}
+
+/// Cache identity for a game's full unit definitions: its [`content_identity`],
 /// in the `unitdefs` namespace (issue #1269).
 ///
-/// The one key here that is not file identity, and deliberately so. A full def
+/// The one key here that is not file identity alone, and deliberately so. A full def
 /// read walks the game's whole dependency chain, so a changed dependency
 /// changes the answer while the primary archive's size and mtime sit still, and
 /// file identity would keep handing back the old defs for ever. The sync
@@ -53,41 +120,41 @@ pub fn dataset_key(us: &Unitsync, game_archive: &str) -> Option<String> {
 /// The caller has no key at all when the checksum is unknown, which is the
 /// right outcome: nothing is remembered rather than something remembered under
 /// an identity that cannot change.
-pub fn unitdefs_key(game_archive: &str, checksum: &str) -> String {
-    checksum_key(game_archive, checksum, "unitdefs", 'u')
+pub fn unitdefs_key(game_archive: &str, identity: &str) -> String {
+    checksum_key(game_archive, identity, "unitdefs", 'u')
 }
 
-/// Cache identity for a game's custom parameter consumer index: the game's sync
-/// checksum, in the `customparams` namespace (issue #2661).
+/// Cache identity for a game's custom parameter consumer index: its
+/// [`content_identity`], in the `customparams` namespace (issue #2661).
 ///
 /// Keyed like the unit defs above and for the same reason. The scan reads every
 /// Lua file the game's archive set mounts, so a changed dependency changes the
 /// answer while the primary archive's size and mtime sit still.
-pub fn custom_params_key(game_archive: &str, checksum: &str) -> String {
-    checksum_key(game_archive, checksum, "customparams", 'c')
+pub fn custom_params_key(game_archive: &str, identity: &str) -> String {
+    checksum_key(game_archive, identity, "customparams", 'c')
 }
 
 /// Cache identity for the feature types a game defines, with the map's when the
-/// read names one: the game's sync checksum and the map's own identity (from
+/// read names one: the game's [`content_identity`] and the map's own identity (from
 /// [`map_key`]), in the `featuredefs` namespace (issue #5836).
 ///
 /// Keyed like the unit defs and for the same reason, since a unit's corpse comes
 /// out of the unit defs and a changed dependency changes it. The map is part of
 /// the key because its `features/` folder adds to the answer.
-pub fn feature_defs_key(game_archive: &str, checksum: &str, map_identity: Option<&str>) -> String {
-    let identity = format!("{checksum}|{}", map_identity.unwrap_or(""));
+pub fn feature_defs_key(game_archive: &str, content: &str, map_identity: Option<&str>) -> String {
+    let identity = format!("{content}|{}", map_identity.unwrap_or(""));
     checksum_key(game_archive, &identity, "featuredefs", 'f')
 }
 
 /// The shared body of the checksum-keyed identities above: the cache version,
-/// the namespace, the archive and the checksum, behind a one-letter prefix that
+/// the namespace, the archive and its identity, behind a one-letter prefix that
 /// keeps them apart from the file-identity keys.
-fn checksum_key(game_archive: &str, checksum: &str, kind: &str, prefix: char) -> String {
+fn checksum_key(game_archive: &str, identity: &str, kind: &str, prefix: char) -> String {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     INFO_CACHE_VERSION.hash(&mut h);
     kind.hash(&mut h);
     game_archive.hash(&mut h);
-    checksum.hash(&mut h);
+    identity.hash(&mut h);
     format!("{prefix}{:016x}", h.finish())
 }
 
@@ -157,14 +224,14 @@ fn map_identity(
 }
 
 /// Cache identity for a skirmish AI list: the engine library's file identity,
-/// because the native AIs ship with the engine, plus the game archive's when a
+/// because the native AIs ship with the engine, plus the [`game_stamp`] when a
 /// game is given, because its Lua AIs and its `validais.lua` ship with the
 /// game. `None` when the game is named but its archive will not resolve, so a
 /// list read against the wrong archive is never remembered.
 pub fn skirmish_key(us: &Unitsync, lib: &Path, game_archive: Option<&str>) -> Option<String> {
     let engine = ArchiveStamp::of(lib)?;
     let game = match game_archive.filter(|g| !g.is_empty()) {
-        Some(g) => Some(archive_stamp(us, g)?),
+        Some(g) => Some(game_stamp(us, g)?),
         None => None,
     };
     Some(cachekey::skirmish_key(&engine, game.as_ref()))
@@ -279,6 +346,134 @@ mod tests {
         assert_ne!(game, unitdefs_key("BAR.sdd", "deadbeef"));
     }
 
+    /// Issue #7069: the engine gives the same checksum after a unit file in a
+    /// loose game is edited.
+    #[test]
+    fn an_edit_inside_a_loose_game_moves_every_checksum_key() {
+        use crate::ffi::stub::{install, World};
+
+        let content = temp_dir("loose-game");
+        let mut world = World::with_game(&content);
+        world.archives.push("Loose.sdd".into());
+        install(world);
+        let us = Unitsync::stub();
+        us.init(false, 0);
+        let unit = content.join("Loose.sdd/units/x.lua");
+        std::fs::create_dir_all(unit.parent().unwrap()).expect("units folder");
+        std::fs::write(&unit, "return { x = { maxVelocity = 1 } }").expect("unit");
+
+        let keys = || {
+            let identity = content_identity(&us, "Loose.sdd", "534330c8");
+            [
+                unitdefs_key("Loose.sdd", &identity),
+                custom_params_key("Loose.sdd", &identity),
+                feature_defs_key("Loose.sdd", &identity, None),
+            ]
+        };
+        let before = keys();
+        assert_eq!(before, keys(), "an unchanged folder keeps its keys");
+        std::fs::write(&unit, "return { x = { maxVelocity = 1.75 } }").expect("edit");
+        for (old, new) in before.iter().zip(keys()) {
+            assert_ne!(*old, new);
+        }
+
+        assert_eq!(
+            content_identity(&us, World::GAME, "534330c8"),
+            "534330c8",
+            "a packed game keeps the entries it has"
+        );
+        let _ = std::fs::remove_dir_all(&content);
+    }
+
+    /// Issue #7218: a game's units and details come out of the games it depends
+    /// on too, and neither its own archive nor the checksum moves with them.
+    #[test]
+    fn an_edit_in_a_loose_dependency_moves_the_keys_of_the_game_on_top() {
+        use crate::ffi::stub::{install, World};
+        use coilbox_unitsync_worker::cached;
+
+        let content = temp_dir("loose-dependency");
+        let cache = content.join("cache");
+        let games = content.join("games");
+        let mut world = World::with_game(&games);
+        for loose in ["Base.sdd", "Mut.sdd", "Other.sdd"] {
+            std::fs::create_dir_all(games.join(loose).join("units")).expect("folder");
+            world.archives.push(loose.into());
+        }
+        let names = |list: &[&str]| list.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+        world.games = vec![
+            ("Base.sdd".into(), names(&["Base 1"])),
+            ("Mut.sdd".into(), names(&["Mut 1", "Base 1"])),
+            ("Other.sdd".into(), names(&["Other 1"])),
+            (World::GAME.into(), names(&["Stub 1", "Base 1"])),
+            ("packed.sdz".into(), names(&["Packed 1", "Stub 1"])),
+        ];
+        world.archives.push("packed.sdz".into());
+        std::fs::write(games.join("packed.sdz"), b"packed").expect("archive");
+        world.data_dirs = vec![content.clone()];
+        install(world);
+        let us = Unitsync::stub();
+        us.init(false, 0);
+
+        let lib = content.join("libunitsync.dylib");
+        std::fs::write(&lib, b"a library").expect("library");
+        let keys = |game: &str| {
+            let identity = content_identity(&us, game, "184d458a");
+            [
+                game_key(&us, game).expect("a key"),
+                dataset_key(&us, game).expect("a key"),
+                unitdefs_key(game, &identity),
+                custom_params_key(game, &identity),
+                feature_defs_key(game, &identity, None),
+                skirmish_key(&us, &lib, Some(game)).expect("a key"),
+                cachekey::buildpic_key(&game_stamp(&us, game).expect("a stamp")),
+                crate::unitmodel::cache_key_base(&us, game, None).expect("a key"),
+            ]
+        };
+        let on_top = ["Mut.sdd", World::GAME];
+        let before = on_top.map(keys);
+        assert_eq!(before, on_top.map(keys), "unchanged folders keep the keys");
+        let packed = keys("packed.sdz");
+
+        // The plugin finds the worker's entry with the folders the scan named.
+        let folders = dependency_folders(&loose_folders(&us), World::GAME, &names(&["Base 1"]));
+        assert_eq!(folders, [games.join("Base.sdd").to_string_lossy()]);
+        write(
+            &cache,
+            &before[1][0],
+            &serde_json::json!({ "read": "details" }),
+        );
+        write(
+            &cache,
+            &before[1][1],
+            &serde_json::json!({ "read": "units" }),
+        );
+        let archive = games.join(World::GAME);
+        assert!(cached::game_info(&cache, &archive, &folders).is_some());
+        assert!(cached::unit_dataset(&cache, &archive, &folders).is_some());
+
+        std::fs::write(games.join("Other.sdd/units/y.lua"), "return {}").expect("edit");
+        assert_eq!(before, on_top.map(keys), "another folder is not read");
+        std::fs::write(games.join("Base.sdd/units/x.lua"), "return {}").expect("edit");
+        for (old, new) in before.iter().zip(on_top.map(keys)) {
+            for (old, new) in old.iter().zip(new) {
+                assert_ne!(*old, new);
+            }
+        }
+        assert!(cached::game_info(&cache, &archive, &folders).is_none());
+        assert!(cached::unit_dataset(&cache, &archive, &folders).is_none());
+
+        assert_eq!(packed, keys("packed.sdz"));
+        let own = ArchiveStamp::of(&games.join("packed.sdz")).expect("a stamp");
+        assert_eq!(
+            packed[0],
+            cachekey::game_key(&own),
+            "a packed game on packed ones keeps the entries it has"
+        );
+        assert_eq!(content_identity(&us, "packed.sdz", "184d458a"), "184d458a");
+        let _ = std::fs::remove_dir_all(&content);
+    }
+
     fn temp_dir(tag: &str) -> std::path::PathBuf {
         let dir =
             std::env::temp_dir().join(format!("coilbox-infocache-{}-{tag}", std::process::id()));
@@ -321,11 +516,11 @@ mod tests {
 
         let archive = content.join(World::GAME);
         assert_eq!(
-            coilbox_unitsync_worker::cached::game_info(&cache, &archive),
+            coilbox_unitsync_worker::cached::game_info(&cache, &archive, &[]),
             Some(serde_json::to_value(&info).unwrap())
         );
         assert_eq!(
-            coilbox_unitsync_worker::cached::unit_dataset(&cache, &archive),
+            coilbox_unitsync_worker::cached::unit_dataset(&cache, &archive, &[]),
             Some(serde_json::to_value(&dataset).unwrap())
         );
         let _ = std::fs::remove_dir_all(&dir);
@@ -420,8 +615,10 @@ mod tests {
         write(&cache, &skirmish_key(&us, &lib, None).expect("a key"), &out);
 
         let game = content.join(World::GAME);
-        assert!(coilbox_unitsync_worker::cached::skirmish_ais(&cache, &lib, Some(&game)).is_some());
-        assert!(coilbox_unitsync_worker::cached::skirmish_ais(&cache, &lib, None).is_some());
+        assert!(
+            coilbox_unitsync_worker::cached::skirmish_ais(&cache, &lib, Some(&game), &[]).is_some()
+        );
+        assert!(coilbox_unitsync_worker::cached::skirmish_ais(&cache, &lib, None, &[]).is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

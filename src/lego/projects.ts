@@ -33,6 +33,8 @@ interface LegoStore {
   /** The files that hold a document coilbox could not read, as
    *  `projects/<id>.json`, or `projects` when it could not read the folder. */
   unread: string[];
+  /** The full path of the folder the names in `unread` are in. */
+  root: string;
 }
 
 const newestFirst = (a: LegoProject, b: LegoProject) =>
@@ -40,7 +42,7 @@ const newestFirst = (a: LegoProject, b: LegoProject) =>
 
 /** Read and parse every stored document, naming any that will not load. */
 async function readStore(): Promise<LegoStore> {
-  const { projects, compounds, unread } = await legoList({});
+  const { projects, compounds, unread, root } = await legoList({});
   const unparsed: string[] = [];
   const parse = (folder: string, items: { id: string; json: string }[]) => {
     const loaded: LegoProject[] = [];
@@ -60,6 +62,7 @@ async function readStore(): Promise<LegoStore> {
     projects: parse("projects", projects),
     compounds: parse("compounds", compounds),
     unread: [...unread, ...unparsed],
+    root,
   };
 }
 
@@ -80,6 +83,7 @@ function withLastListed(found: LegoStore): LegoStore {
     projects: kept("projects"),
     compounds: kept("compounds"),
     unread: found.unread,
+    root: found.root,
   };
 }
 
@@ -103,6 +107,7 @@ const store = createDocumentStore<LegoStore>(fetchStore, {
   projects: [],
   compounds: [],
   unread: [],
+  root: "",
 });
 
 /** Re-read from disk and push the result to every mounted hook. */
@@ -131,7 +136,12 @@ const beingSaved = new Set<LegoProject>();
  * when the shared list is up to date with it.
  */
 export function documentBeingSaved(id: string): LegoProject | undefined {
-  return [...beingSaved].filter((document) => document.id === id).at(-1);
+  return documentsBeingSaved(id).at(-1);
+}
+
+/** Every version of a document whose save has not finished, oldest first. */
+export function documentsBeingSaved(id: string): LegoProject[] {
+  return [...beingSaved].filter((document) => document.id === id);
 }
 
 const LIST_OF = { project: "projects", compound: "compounds" } as const;
@@ -382,6 +392,7 @@ export function useLegoProjects() {
   return {
     projects: data.projects,
     unread: data.unread.filter((file) => file !== "projects"),
+    root: data.root,
     loading,
     error: error ?? (folderUnread ? "lego/projects" : null),
   };

@@ -50,6 +50,7 @@ const PRESET = vi.hoisted(() => ({
   mapName: "Far Map",
   startPosType: 0,
   modOptionValues: { maxunits: "8000", bogus: "1" },
+  mapOptionValues: { wind: "high" },
 }));
 
 vi.mock("@picoframe/frame", async (importOriginal) => {
@@ -58,8 +59,20 @@ vi.mock("@picoframe/frame", async (importOriginal) => {
     ...(await importOriginal<object>()),
     usePersistentValue: <T,>(_key: string, initial: T) =>
       react.useState<T>(initial),
-    useSetting: <T,>(key: string, initial: T) =>
-      react.useState<T>((world.stored[key] as T) ?? initial),
+    // Kept in `world.stored`, so a setup survives the page being left.
+    useSetting: <T,>(key: string, initial: T) => {
+      const [value, setValue] = react.useState<T>(
+        (world.stored[key] as T) ?? initial,
+      );
+      const set = react.useCallback(
+        (next: T) => {
+          world.stored[key] = next;
+          setValue(next);
+        },
+        [key],
+      );
+      return [value, set];
+    },
   };
 });
 
@@ -182,8 +195,22 @@ vi.mock("./components/GameSelectCard", () => ({
   ),
 }));
 vi.mock("./components/MapCard", () => ({
-  MapCard: ({ map }: { map?: { name: string } | null }) => (
-    <div data-testid="map">{map?.name ?? "none"}</div>
+  MapCard: ({
+    map,
+    onSelectMap,
+  }: {
+    map?: { name: string } | null;
+    onSelectMap: (name: string) => void;
+  }) => (
+    <>
+      <div data-testid="map">{map?.name ?? "none"}</div>
+      <button type="button" onClick={() => onSelectMap("Map A")}>
+        Pick Map A
+      </button>
+      <button type="button" onClick={() => onSelectMap("Far Map")}>
+        Pick Far Map
+      </button>
+    </>
   ),
 }));
 vi.mock("./components/GameOptionsPanel", () => ({
@@ -376,6 +403,61 @@ describe("loading a saved preset", () => {
     expect(world.notices.map((n) => n.title)).toEqual([
       "You do not have Game 3.0",
     ]);
+  });
+});
+
+describe("a loaded preset's map options", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    world.scan = scanOf(["Game 1.0", "Game 3.0"], ["Map A", "Far Map"]);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** The map options in the saved setup, once the page has written it. */
+  const saved = () => {
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    return (
+      world.stored["play.skirmish"] as {
+        mapOptionValues?: Record<string, string>;
+      }
+    ).mapOptionValues;
+  };
+
+  it("are still in the setup after leaving the page and coming back", () => {
+    const { unmount } = render(tree());
+    load();
+    expect(saved()).toEqual(PRESET.mapOptionValues);
+
+    unmount();
+    render(tree());
+    expect(shown("map")).toBe("Far Map");
+    expect(saved()).toEqual(PRESET.mapOptionValues);
+  });
+
+  it("go when the player picks another map, and stay when they pick the same one", () => {
+    render(tree());
+    load();
+    fireEvent.click(screen.getByText("Pick Far Map"));
+    expect(saved()).toEqual(PRESET.mapOptionValues);
+
+    fireEvent.click(screen.getByText("Pick Map A"));
+    expect(saved()).toBeUndefined();
+  });
+
+  it("go when the map is no longer installed and another takes its place", () => {
+    const { unmount } = render(tree());
+    load();
+    saved();
+    unmount();
+
+    world.scan = scanOf(["Game 1.0", "Game 3.0"], ["Map A"]);
+    render(tree());
+    expect(shown("map")).toBe("Map A");
+    expect(saved()).toBeUndefined();
   });
 });
 

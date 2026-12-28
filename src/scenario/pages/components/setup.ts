@@ -145,6 +145,11 @@ export function moveScenarioPoints(
         : { ...zone, center: move(zone.center) },
     ),
     actors: scenario.actors.map((a) => ({ ...a, pos: move(a.pos) })),
+    ...(scenario.features
+      ? {
+          features: scenario.features.map((f) => ({ ...f, pos: move(f.pos) })),
+        }
+      : {}),
     groups: scenario.groups.map((g) => ({
       ...g,
       pos: move(g.pos),
@@ -225,7 +230,8 @@ export function scenarioPoints(scenario: Scenario): Point[] {
 /** What changing the map costs: how much of the document is pinned to a
  *  coordinate, and how much of it the new map has no room for. */
 export interface MapCost {
-  /** Entries that stand somewhere: zones, actors, groups and bases. */
+  /** Entries that stand somewhere: zones, actors, features, groups and
+   *  bases. */
   placed: number;
   /** Coordinates that fall outside the new map, where the engine clamps them
    *  onto the edge. Zero when the new map's size is unknown. */
@@ -236,6 +242,7 @@ export function mapCost(scenario: Scenario, extent: MapExtent | null): MapCost {
   const placed =
     scenario.zones.length +
     scenario.actors.length +
+    (scenario.features?.length ?? 0) +
     scenario.groups.length +
     scenario.bases.length;
   if (!extent) return { placed, offMap: 0 };
@@ -487,6 +494,11 @@ export function applyPresetSetup(
     mapName: preset.mapName,
     startPosType: preset.startPosType,
     modOptionValues: preset.modOptionValues,
+    ...(preset.startRects ? { startRects: preset.startRects } : {}),
+    ...(preset.mapOptionValues
+      ? { mapOptionValues: preset.mapOptionValues }
+      : {}),
+    ...(preset.restrictions ? { restrictions: preset.restrictions } : {}),
   });
   const incoming = setup.participants;
   if (incoming.length === 0) return { ...scenario, setup };

@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 
-import { describe, expect, it, vi } from "vitest";
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./store", () => ({
   serverNameFor: (serverKey: string) => serverKey.split("@")[1],
@@ -17,6 +19,20 @@ describe("sanitizeKey", () => {
 });
 
 describe("accountLabel", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
+  it("reads in the chosen language", () => {
+    const user = "";
+    const server = "";
+    i18n.loadAndActivate({
+      locale: "fr",
+      messages: { [msg`${user} on ${server}`.id]: "Fixture {server}: {user}" },
+    });
+    expect(accountLabel("bob_lobby.example_8200", [])).toBe(
+      "Fixture lobby.example:8200: bob",
+    );
+  });
+
   it("keeps underscores that belong to the username", () => {
     expect(accountLabel("my_name_lobby.example_8200", [])).toBe(
       "my_name on lobby.example:8200",

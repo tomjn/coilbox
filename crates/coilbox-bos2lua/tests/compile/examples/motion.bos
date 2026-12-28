@@ -1,0 +1,16 @@
+piece base, arm;
+static-var a, b;
+Go()
+{
+	turn arm to y-axis a speed b;
+	turn arm to x-axis <90> speed <45>;
+	turn base to z-axis <-90> NOW;
+	move arm to z-axis [2] speed [1];
+	move arm to y-axis [-1.25] now;
+	spin arm around x-axis speed a accelerate b;
+	spin arm around x-axis speed <10>;
+	stop-spin arm around z-axis decelerate b;
+	stop-spin arm around z-axis;
+	wait-for-turn arm around y-axis;
+	wait - for - move arm along z - axis;
+}

@@ -1,0 +1,30 @@
+static-var a;
+// Reaching the end always returns 0, also after an if that returns.
+Falls()
+{
+	if (a)
+	{
+		return (1);
+	}
+}
+Either()
+{
+	if (a) return (1);
+	else return (2);
+}
+Returns()
+{
+	a = 1;
+	return;
+}
+Nothing()
+{
+}
+Loops()
+{
+	while (1)
+	{
+		sleep 10;
+		if (a) return (a);
+	}
+}

@@ -29,7 +29,7 @@ import {
 } from "./bindings";
 import { downloadGameAnySource } from "./downloadGame";
 import { type DownloadAttempt, recordDownload } from "./downloadHistory";
-import { downloadHubGame } from "./downloadHubGame";
+import { downloadHubGame, type MirroredArchive } from "./downloadHubGame";
 import { downloadMapAnySource } from "./downloadMap";
 import {
   addSample,
@@ -106,6 +106,8 @@ export type EnqueueInput = (
         destDir: string;
         /** The hub's shortname for the game, for the download count. */
         shortname?: string;
+        /** Fetched from when none of `downloads` delivers. */
+        mirrored?: MirroredArchive;
       };
     }
   | {

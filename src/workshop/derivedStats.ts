@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { flag } from "./moveClasses";
 
 /**
  * Derived combat and economy numbers for a unit (issue #2644): DPS, alpha
@@ -117,7 +118,7 @@ function boolField(
 ): boolean {
   if (!def) return false;
   const key = findKey(def, name.toLowerCase());
-  return key !== undefined && def[key] === true;
+  return key !== undefined && flag(def[key]);
 }
 
 /** The weapon's `damage` table, whichever case each key came in. */

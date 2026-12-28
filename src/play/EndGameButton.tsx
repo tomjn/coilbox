@@ -50,6 +50,10 @@ export default function EndGameButton() {
   const { running, starting, relayed, cancel } = usePlay();
   const relaying = useRelayCarrying(running && relayed);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  // The question is about one game, so it ends with it.
+  useEffect(() => {
+    if (!relaying) setConfirmEnd(false);
+  }, [relaying]);
   if (!running && !starting) return null;
   const label = starting ? t`Cancel launch` : t`End game`;
   const button = (

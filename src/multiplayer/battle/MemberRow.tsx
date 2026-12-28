@@ -572,7 +572,7 @@ export function MemberActionsMenu({
                 {control.onRing && (
                   <MenuItem
                     icon={<BellRing className="size-4" />}
-                    label={t`Ring`}
+                    label={t({ message: "Ring", context: "alert a player" })}
                     onClick={() => {
                       close();
                       control.onRing?.();

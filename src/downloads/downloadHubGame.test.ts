@@ -269,6 +269,71 @@ describe("downloadHubGame", () => {
     expect(checkHubDownload).not.toHaveBeenCalled();
   });
 
+  describe("with a mirror's archive to fall back on (issue #7023)", () => {
+    const tag: HubGameDownload = { kind: "rapid", value: "ca:stable" };
+    const go = (attempts: DownloadAttempt[] = []) =>
+      downloadHubGame({
+        label: "Complete Annihilation",
+        downloads: [tag],
+        destDir: DEST,
+        mirrored: {
+          source: "springfiles",
+          urls: ["https://a.example/ca.sdz", "https://b.example/ca.sdz"],
+          filename: "ca.sdz",
+        },
+        onProgress: () => {},
+        onAttempt: (a) => attempts.push(a),
+      });
+
+    it("fetches it from each mirror in turn once the hub's downloads have failed", async () => {
+      dlDownloadRaw.mockRejectedValueOnce(new Error("no such tag"));
+      dlDownloadFileRaw
+        .mockRejectedValueOnce(new Error("connection reset"))
+        .mockResolvedValueOnce({ path: "/data/games/ca.sdz" });
+      const attempts: DownloadAttempt[] = [];
+
+      await go(attempts);
+
+      expect(dlDownloadFileRaw).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          url: "https://b.example/ca.sdz",
+          destDir: DEST,
+          filename: "ca.sdz",
+        }),
+      );
+      expect(attempts.map((a) => [a.source, a.mirror, a.outcome])).toEqual([
+        ["rapid", null, "failed"],
+        ["springfiles", "a.example", "failed"],
+        ["springfiles", "b.example", "ok"],
+      ]);
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(notify.mock.calls[0][0].level).toBe("success");
+    });
+
+    it("leaves it alone when a hub download works or the player cancels it", async () => {
+      dlDownloadRaw.mockResolvedValueOnce({});
+      await go();
+      dlDownloadRaw.mockRejectedValueOnce(new Error("Download cancelled."));
+      await expect(go()).rejects.toBeInstanceOf(SourceWalkError);
+      expect(dlDownloadFileRaw).not.toHaveBeenCalled();
+    });
+
+    it("stops when the player cancels at a mirror", async () => {
+      dlDownloadRaw.mockRejectedValueOnce(new Error("no such tag"));
+      dlDownloadFileRaw.mockRejectedValueOnce(new Error("Download cancelled."));
+      await expect(go()).rejects.toThrow(/cancelled/);
+      expect(dlDownloadFileRaw).toHaveBeenCalledTimes(1);
+      expect(notify).not.toHaveBeenCalled();
+    });
+
+    it("names the hub's failure and the mirrors' when nothing works", async () => {
+      dlDownloadRaw.mockRejectedValueOnce(new Error("no such tag"));
+      dlDownloadFileRaw.mockRejectedValue(new Error("connection reset"));
+      await expect(go()).rejects.toThrow(/ca:stable: .*; springfiles: /);
+      dlDownloadFileRaw.mockReset();
+    });
+  });
+
   it("stops the walk when the player cancels", async () => {
     dlDownloadFileRaw.mockRejectedValueOnce(new Error("Download cancelled."));
 

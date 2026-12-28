@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { select, t } from "@lingui/core/macro";
 import type { ArchiveUploadOutcome } from "../archiveUploads";
 
 /** What to tell a player when an archive upload ends. */
@@ -13,6 +13,29 @@ export interface UploadEnding {
   /** Whether the game or map has to be sent to the hub, as the send control
    *  does, before the file can be uploaded. */
   sendFirst?: boolean;
+}
+
+/**
+ * What an upload is called. Each title is worded for each kind, because in many
+ * languages the verb has to agree with what was sent.
+ */
+export interface UploadName {
+  /** `file` is an upload nobody named, known by its file name. */
+  kind: "map" | "game" | "replay" | "track" | "file";
+  /** The map's or the game's name. For a replay or a track, the name of the map
+   *  the match was on. For a file, its file name. */
+  name: string;
+}
+
+/** What an upload is called, on its own: "The replay on Tabula". */
+export function uploadTitle({ kind, name }: UploadName): string {
+  return select(kind, {
+    map: `${name}`,
+    game: `${name}`,
+    replay: `The replay on ${name}`,
+    track: `The track of the match on ${name}`,
+    other: `${name}`,
+  });
 }
 
 /** Where the message can point a player, by what it is about. */
@@ -33,14 +56,22 @@ export interface UploadLinks {
  */
 export function describeUploadEnd(
   outcome: ArchiveUploadOutcome,
-  label: string,
+  upload: UploadName,
   links: UploadLinks,
   heldAlready = false,
 ): UploadEnding {
+  const { kind, name } = upload;
+  const hubHasIt = select(kind, {
+    map: `The hub already has ${name}`,
+    game: `The hub already has ${name}`,
+    replay: `The hub already has the replay on ${name}`,
+    track: `The hub already has the track of the match on ${name}`,
+    other: `The hub already has ${name}`,
+  });
   if (outcome.kind === "listed" && heldAlready) {
     return {
       level: "info",
-      title: t`The hub already has ${label}`,
+      title: hubHasIt,
       body: t`Nothing was uploaded. The hub has you down as having sent it too.`,
       link: links.listed
         ? { url: links.listed, label: t`Show on hub` }
@@ -51,7 +82,13 @@ export function describeUploadEnd(
   if (outcome.kind === "listed") {
     return {
       level: "success",
-      title: t`${label} is on the hub`,
+      title: select(kind, {
+        map: `${name} is on the hub`,
+        game: `${name} is on the hub`,
+        replay: `The replay on ${name} is on the hub`,
+        track: `The track of the match on ${name} is on the hub`,
+        other: `${name} is on the hub`,
+      }),
       body: t`Other players can now download it from the hub's mirrors.`,
       link: links.listed
         ? { url: links.listed, label: t`Show on hub` }
@@ -62,18 +99,30 @@ export function describeUploadEnd(
   if (outcome.kind === "cancelled") {
     return {
       level: "info",
-      title: t`Stopped uploading ${label}`,
+      title: select(kind, {
+        map: `Stopped uploading ${name}`,
+        game: `Stopped uploading ${name}`,
+        replay: `Stopped uploading the replay on ${name}`,
+        track: `Stopped uploading the track of the match on ${name}`,
+        other: `Stopped uploading ${name}`,
+      }),
       body: t`The mirror keeps what it received, so uploading it again carries on from there.`,
       retry: true,
     };
   }
 
-  const notUploaded = t`${label} was not uploaded`;
+  const notUploaded = notUploadedTitle(upload);
   if (outcome.source === "hub" && outcome.code.startsWith("refused_")) {
     const reason = outcome.code.slice("refused_".length);
     return {
       level: "error",
-      title: t`${label} was refused`,
+      title: select(kind, {
+        map: `${name} was refused`,
+        game: `${name} was refused`,
+        replay: `The replay on ${name} was refused`,
+        track: `The track of the match on ${name} was refused`,
+        other: `${name} was refused`,
+      }),
       body: describeReplayRefusal(reason) ?? outcome.said,
       // Every other reason is about the file or what was read from it, so the
       // same send would be refused again.
@@ -96,7 +145,7 @@ export function describeUploadEnd(
               : t`The hub already has this archive.`;
       return {
         level: "info",
-        title: t`The hub already has ${label}`,
+        title: hubHasIt,
         body,
         link,
         retry: false,
@@ -145,7 +194,13 @@ export function describeUploadEnd(
     case "replay_removed":
       return {
         level: "error",
-        title: t`${label} was removed from the hub`,
+        title: select(kind, {
+          map: `${name} was removed from the hub`,
+          game: `${name} was removed from the hub`,
+          replay: `The replay on ${name} was removed from the hub`,
+          track: `The track of the match on ${name} was removed from the hub`,
+          other: `${name} was removed from the hub`,
+        }),
         body: t`A moderator took this match down from the hub, so it cannot be sent again.`,
         retry: false,
       };
@@ -241,6 +296,17 @@ export function describeUploadEnd(
         retry: false,
       };
   }
+}
+
+/** The title for an upload that did not go. */
+export function notUploadedTitle({ kind, name }: UploadName): string {
+  return select(kind, {
+    map: `${name} was not uploaded`,
+    game: `${name} was not uploaded`,
+    replay: `The replay on ${name} was not uploaded`,
+    track: `The track of the match on ${name} was not uploaded`,
+    other: `${name} was not uploaded`,
+  });
 }
 
 /** The words for why the hub's check refused a replay, or nothing for a reason a

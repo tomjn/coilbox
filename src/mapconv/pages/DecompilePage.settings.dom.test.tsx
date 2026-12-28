@@ -104,9 +104,14 @@ function setup(draft: DecompileDraft) {
   );
 }
 
-const decompile = () => {
+const decompile = async () => {
   setup({ inputPath: "/maps/coast.sd7", result: null });
-  fireEvent.click(screen.getByRole("button", { name: /^Decompile$/ }));
+  const button = screen.getByRole<HTMLButtonElement>("button", {
+    name: /^Decompile$/,
+  });
+  // The page asks first whether the input is a folder of maps.
+  await waitFor(() => expect(button.disabled).toBe(false));
+  fireEvent.click(button);
 };
 
 /** Each section's title in page order. */
@@ -131,7 +136,7 @@ afterEach(() => {
 
 describe("Decompile page settings", () => {
   it("shows the Compile page's sections after a decompile", async () => {
-    decompile();
+    await decompile();
     await screen.findByRole("heading", { name: "Map info" });
     expect(headings()).toEqual([
       "Map info",
@@ -147,7 +152,7 @@ describe("Decompile page settings", () => {
   });
 
   it("fills the fields from mapinfo.lua and lets none of them be edited", async () => {
-    decompile();
+    await decompile();
     for (const name of [
       /^Terrain$/,
       /^Map info/,
@@ -185,7 +190,7 @@ describe("Decompile page settings", () => {
     m.readForm.mockResolvedValue({
       form: { ...FORM, fogStart: 10, fogEnd: 11 },
     });
-    decompile();
+    await decompile();
     await openSection(/^Sky and light/);
     const noFog = screen.getByRole<HTMLInputElement>("checkbox", {
       name: "No fog",
@@ -197,7 +202,7 @@ describe("Decompile page settings", () => {
   });
 
   it("puts the height range and size in the Terrain section", async () => {
-    decompile();
+    await decompile();
     await openSection(/^Terrain$/);
     expect(screen.getByText("512 × 256 squares")).toBeTruthy();
     expect(screen.getByText("4096 × 2048 elmos")).toBeTruthy();
@@ -206,7 +211,7 @@ describe("Decompile page settings", () => {
   });
 
   it("gives the preview's markers the start positions the section shows", async () => {
-    decompile();
+    await decompile();
     await screen.findByRole("heading", { name: "Start positions" });
     expect(m.markers).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -219,7 +224,7 @@ describe("Decompile page settings", () => {
 
   it("shows only the Terrain section for a map with no mapinfo.lua", async () => {
     m.readForm.mockResolvedValue({ form: null });
-    decompile();
+    await decompile();
     await openSection(/^Terrain$/);
     expect(headings()).toEqual(["Terrain"]);
     expect(screen.getByText("512 × 256 squares")).toBeTruthy();
@@ -228,13 +233,13 @@ describe("Decompile page settings", () => {
 
   it("says when mapinfo.lua cannot be read", async () => {
     m.readForm.mockRejectedValue(new Error("mapinfo.lua: syntax error"));
-    decompile();
+    await decompile();
     expect(await screen.findByText(/mapinfo\.lua: syntax error/)).toBeTruthy();
     expect(headings()).toEqual(["Terrain"]);
   });
 
   it("saves what it read in the decompile draft", async () => {
-    decompile();
+    await decompile();
     await waitFor(() =>
       expect(m.saved).toHaveBeenLastCalledWith(
         expect.objectContaining({
@@ -278,12 +283,12 @@ describe("Decompile page playability", () => {
     JSON.parse((await screen.findByTestId("playability")).textContent ?? "");
 
   it("shows the panel for the .smf and start positions after a decompile", async () => {
-    decompile();
+    await decompile();
     expect(await props()).toEqual(shown);
   });
 
   it("saves the .smf path in the decompile draft", async () => {
-    decompile();
+    await decompile();
     await waitFor(() =>
       expect(m.saved).toHaveBeenLastCalledWith(
         expect.objectContaining({

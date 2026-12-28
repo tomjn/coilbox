@@ -40,6 +40,8 @@ export function OaMapChoice({
     };
   }, [path]);
 
+  const loading = maps === null && !error;
+
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: wraps the control (implicit label association)
     <label className="flex flex-col gap-1 text-sm">
@@ -47,8 +49,12 @@ export function OaMapChoice({
         <Trans>Map</Trans>
       </span>
       <OptionSelect
-        value={value || UNPICKED}
-        onValueChange={(v) => onChange(v === UNPICKED ? "" : v)}
+        value={loading ? "" : value || UNPICKED}
+        onValueChange={(v) => {
+          // The select reports "" by itself when its list changes, which is
+          // nobody's pick.
+          if (v) onChange(v === UNPICKED ? "" : v);
+        }}
         options={[
           { value: UNPICKED, label: OA_UNPICKED_MAP },
           ...(maps ?? []).map((m) => ({
@@ -56,7 +62,7 @@ export function OaMapChoice({
             label: m.shownName,
           })),
         ]}
-        placeholder={maps === null && !error ? t`Reading maps…` : undefined}
+        placeholder={loading ? t`Reading maps…` : undefined}
         size="sm"
       />
       {error && (

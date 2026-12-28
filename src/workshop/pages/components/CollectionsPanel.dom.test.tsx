@@ -5,7 +5,13 @@
  * functions in `collections.ts` rather than mocked, so a create-then-nest
  * flow proves the whole round trip the way a person would drive it.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { UnitClones } from "../../clones";
 import {
@@ -126,6 +132,11 @@ function draw(
     get collections() {
       return current;
     },
+    /** Change the project from outside the panel. */
+    setCollections(next: Collections) {
+      current = next;
+      rerender();
+    },
   };
 }
 
@@ -145,6 +156,49 @@ describe("creating a collection", () => {
     const view = draw();
     fireEvent.click(screen.getByRole("button", { name: /create/i }));
     expect(Object.keys(view.collections)).toHaveLength(0);
+  });
+});
+
+/** Issue #6791. */
+describe("typing a rule", () => {
+  const ruleBox = () => screen.getByLabelText(/^Rule/) as HTMLInputElement;
+  const typeOut = (text: string) => {
+    for (const character of text)
+      fireEvent.change(ruleBox(), {
+        target: { value: ruleBox().value + character },
+      });
+  };
+
+  it("keeps every space as it is typed", () => {
+    const { collections, id } = createCollection({}, "Bots");
+    const view = draw(collections);
+    fireEvent.click(screen.getByRole("button", { name: /^bots/i }));
+    typeOut("a or b ");
+    expect(ruleBox().value).toBe("a or b ");
+    expect(view.collections[id].rule).toBe("a or b");
+  });
+
+  it("shows each collection's own rule when another one is picked", () => {
+    const bots = createCollection({}, "Bots");
+    const tanks = createCollection(bots.collections, "Tanks");
+    draw(setCollectionRule(tanks.collections, tanks.id, "cost < 200"));
+    fireEvent.click(screen.getByRole("button", { name: /^bots/i }));
+    typeOut("hp > 3 ");
+    fireEvent.click(screen.getByRole("button", { name: /^tanks/i }));
+    expect(ruleBox().value).toBe("cost < 200");
+    fireEvent.click(screen.getByRole("button", { name: /^bots/i }));
+    expect(ruleBox().value.trim()).toBe("hp > 3");
+  });
+
+  it("follows a rule changed somewhere else, as undo does", () => {
+    const { collections, id } = createCollection({}, "Bots");
+    const view = draw(collections);
+    fireEvent.click(screen.getByRole("button", { name: /^bots/i }));
+    typeOut("hp > 3 ");
+    act(() =>
+      view.setCollections(setCollectionRule(collections, id, "hp > 1")),
+    );
+    expect(ruleBox().value).toBe("hp > 1");
   });
 });
 

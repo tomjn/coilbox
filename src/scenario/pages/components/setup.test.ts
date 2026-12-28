@@ -56,6 +56,14 @@ function populated(): Scenario {
         facing: 2,
       },
     ],
+    features: [
+      {
+        id: "rock",
+        featureDef: "rock1",
+        pos: { x: 6144, z: 2048 },
+        heading: 1,
+      },
+    ],
     groups: [
       {
         id: "patrol",
@@ -178,7 +186,7 @@ describe("a map's extent", () => {
 
 describe("what changing the map costs", () => {
   it("counts everything that stands somewhere", () => {
-    expect(mapCost(populated(), null).placed).toBe(6);
+    expect(mapCost(populated(), null).placed).toBe(7);
   });
 
   it("counts nothing off a map big enough to hold it", () => {
@@ -187,9 +195,9 @@ describe("what changing the map costs", () => {
 
   it("counts what a smaller map has no room for", () => {
     // Everything at or beyond 4096: the ring zone's centre, the villain, the
-    // patrol and its waypoint, the outpost and its building, the map marker and
+    // rock, the patrol and its waypoint, the outpost and its building, the map marker and
     // the ordered waypoint.
-    expect(mapCost(populated(), { x: 4096, z: 4096 }).offMap).toBe(8);
+    expect(mapCost(populated(), { x: 4096, z: 4096 }).offMap).toBe(9);
   });
 
   it("reports nothing off the map when the new map's size is unknown", () => {
@@ -224,6 +232,22 @@ describe("rescaling onto a different map", () => {
       min: { x: 512, z: 512 },
       max: { x: 1024, z: 1024 },
     });
+  });
+
+  it("moves placed features, and nothing else about them (#6776)", () => {
+    expect(scaled.features).toEqual([
+      {
+        id: "rock",
+        featureDef: "rock1",
+        pos: { x: 3072, z: 1024 },
+        heading: 1,
+      },
+    ]);
+  });
+
+  it("adds no feature list to a scenario without one", () => {
+    const { features: _none, ...rest } = populated();
+    expect(scaleScenarioToMap(rest, from, to)).not.toHaveProperty("features");
   });
 
   it("leaves a base's own layout alone", () => {
@@ -401,6 +425,34 @@ describe("setting up from a preset", () => {
     expect(next.setup.mapName).toBe("Preset Map");
     expect(next.setup.startPosType).toBe(2);
     expect(next.setup.modOptionValues).toEqual({ deathmode: "killall" });
+  });
+
+  it("takes the start boxes, map options and restrictions (#6777)", () => {
+    const incoming = {
+      ...preset(),
+      startRects: { "0": { left: 0, top: 0, right: 40, bottom: 200 } },
+      mapOptionValues: { dry: "1" },
+      restrictions: { disabledUnits: ["armcom"], advantage: 0.1 },
+    };
+    const { setup } = applyPresetSetup(populated(), incoming);
+    expect(setup.startRects).toEqual(incoming.startRects);
+    expect(setup.startRects).not.toBe(incoming.startRects);
+    expect(setup.mapOptionValues).toEqual(incoming.mapOptionValues);
+    expect(setup.mapOptionValues).not.toBe(incoming.mapOptionValues);
+    expect(setup.restrictions).toEqual(incoming.restrictions);
+    expect(setup.restrictions).not.toBe(incoming.restrictions);
+  });
+
+  it("takes nothing that is the preset's own, and adds no empty fields", () => {
+    const named = {
+      ...preset(),
+      id: "preset-1",
+      name: "Saved",
+      createdAt: "2026-01-01",
+    };
+    expect(
+      Object.keys(applyPresetSetup(populated(), named).setup).sort(),
+    ).toEqual(Object.keys(preset()).sort());
   });
 
   it("hands everything over in list order", () => {

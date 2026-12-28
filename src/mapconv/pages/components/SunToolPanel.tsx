@@ -3,6 +3,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { createContext, useContext } from "react";
 
+import { normalRot } from "../../symmetry";
 import { ToolField } from "./ToolField";
 import type { SunState } from "./useSunTool";
 
@@ -18,9 +19,7 @@ export function SunToolPanel() {
   const { angles, set } = useContext(SunContext);
   const field = (name: keyof typeof angles, value: number) => {
     const next =
-      name === "height"
-        ? Math.max(0, Math.min(90, value))
-        : ((value % 360) + 360) % 360;
+      name === "height" ? Math.max(0, Math.min(90, value)) : normalRot(value);
     set({ ...angles, [name]: next });
   };
   return (

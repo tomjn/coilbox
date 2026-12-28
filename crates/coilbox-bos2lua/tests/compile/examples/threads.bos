@@ -1,0 +1,15 @@
+static-var a;
+lua_Mark(x) { return (0); }
+Create()
+{
+	start-script Worker(a, 7);
+	call-script Worker(1);
+	call-script lua_Mark(a, 2 + 3);
+	signal 2;
+	set-signal-mask 2 | 4;
+	sleep 100;
+}
+Worker(p, q)
+{
+	a = p;
+}

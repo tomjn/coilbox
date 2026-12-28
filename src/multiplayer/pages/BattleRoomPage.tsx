@@ -68,6 +68,7 @@ import { useBattleLaunch } from "../battle/useBattleLaunch";
 import { useBattleRoom } from "../battle/useBattleRoom";
 import { useBattleRoomKey } from "../battle/useBattleRoomKey";
 import { useRejoinRequest } from "../battle/useRejoinRequest";
+import { presetOrigin } from "../battle/useTweakDelivery";
 import { VotePanel } from "../battle/VotePanel";
 import { useNoteActions } from "../notes";
 import { isOaBattle } from "../oaHost";
@@ -253,7 +254,7 @@ function BattleRoomPage() {
       colorHex: seed.self.colorHex,
       spectator: seed.self.spectator,
     });
-    room.applyOptionTags(seed.scriptTags);
+    room.applyOptionTags(seed.scriptTags, "host");
     // The draft carries the boxes the setup was actually holding, so hosting it
     // opens the room on the layout you were looking at. This used to reach for
     // whatever was last saved against the map, which is a different layout
@@ -369,7 +370,8 @@ function BattleRoomPage() {
       },
       mapName: preset.mapName,
       runHostSteps: room.runHostSteps,
-      applyOptionTags: room.applyOptionTags,
+      prepareOptionTags: (kept) =>
+        room.prepareOptionTags(kept, presetOrigin(preset.id)),
       // The preset's own boxes, the ones saved with it, rather than whatever was
       // last saved against the map.
       afterOptions: () => {
@@ -822,7 +824,7 @@ function BattleRoomPage() {
                   const tags: Record<string, string> = {};
                   for (const [key, value] of Object.entries(slots))
                     tags[`game/modoptions/${key}`] = value;
-                  void room.applyOptionTags(tags);
+                  void room.applyOptionTags(tags, "tweaks");
                 }}
                 selfHost={room.selfHost}
                 delivery={room.presetDelivery}
@@ -837,6 +839,7 @@ function BattleRoomPage() {
                     me: room.me,
                     sides: room.sides,
                     ais: skirmishAis,
+                    serverAssignsSeat: room.serverAssignsSeat,
                   });
                   if (!draft) {
                     notify({

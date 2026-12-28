@@ -432,6 +432,39 @@ mod tests {
         assert!(report.passes.is_empty());
     }
 
+    fn carrying(lua: &[&str]) -> ModProject {
+        let mut project = project(json!({}));
+        project.read_only_lua = lua
+            .iter()
+            .map(|lua| crate::model::ReadOnlyLuaBlock {
+                title: "tweakdefs".to_string(),
+                lua: lua.to_string(),
+                note: "Decoded as a program, not data.".to_string(),
+                form: Some("block".to_string()),
+            })
+            .collect();
+        project
+    }
+
+    /// Issue #6784. The decoder only proves that an import is Lua, so it can be
+    /// a bare loop, one line, or end in a comment.
+    #[test]
+    fn an_imported_program_of_any_shape_has_no_blockers() {
+        let bare = "for _, def in pairs(UnitDefs) do def.health = def.health * 2 end";
+        let one_line = "do for _, def in pairs(UnitDefs) do def.health = 1 end end";
+        let ends_in_a_comment = "local x = 1 -- the end";
+        for blocks in [
+            vec![bare],
+            vec![one_line],
+            vec![ends_in_a_comment],
+            vec![bare, one_line, ends_in_a_comment],
+        ] {
+            let project = carrying(&blocks);
+            let report = preflight(&project, &crate::compile::compile(&project));
+            assert_eq!(report.blockers, Vec::<String>::new(), "{blocks:?}");
+        }
+    }
+
     #[test]
     fn a_field_change_passes_every_check_that_applies_to_it() {
         let (_, _, report) = run(json!({

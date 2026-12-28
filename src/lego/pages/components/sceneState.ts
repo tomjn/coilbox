@@ -41,6 +41,7 @@ import { onGround } from "../../standIn";
 import type { CollisionFaceDrag } from "./collisionHandles";
 import type { DrawLayer, DrawMode } from "./drawMode";
 import type { EffectsLayer } from "./effectsLayer";
+import type { HoverStore } from "./hoverStore";
 import type { MeasureScene } from "./measureLayer";
 import type { PackFaceDrag } from "./packHandles";
 import type { Placing } from "./placeByFace";
@@ -236,6 +237,11 @@ export interface SceneState {
       | undefined;
   };
   /**
+   * Whether a script run has the pieces, playing or paused. Nothing gets
+   * handles meanwhile, because the next frame overwrites whatever a drag does.
+   */
+  playing: boolean;
+  /**
    * Whether the gizmo is posing pieces (#3355). The groups are then baked and
    * in the engine's rotation order, and a finished drag goes to `onPoseRef`
    * as a change from rest instead of to the document as a new place.
@@ -253,6 +259,26 @@ export interface SceneState {
   /** The dot on the unit's aim point. Built with the scene and moved, since it
    *  is one point wherever it is and there is nothing to rebuild. */
   aimMark: THREE.Points;
+  /** The piece the turning point tool is on, or null while it is off. */
+  editPivotId: string | null;
+  /** The turning point's marker, which the move handles hold while the tool is
+   *  on. */
+  pivotMark: THREE.Points;
+  /** Where the marker was last put, so a drag that moved nothing makes no
+   *  edit. */
+  pivotFrom: Vec3 | null;
+  /** A dragged or clicked turning point, in the piece's own space. */
+  onPivotChangeRef: {
+    current: ((pieceId: string, pivot: Vec3) => void) | undefined;
+  };
+  /** The split tool while it is on (#7280): the piece, the group each triangle
+   *  of its mesh is in, and what a click and the pointer do. */
+  splitTool: {
+    pieceId: string;
+    groupOf: Uint32Array;
+    hover: HoverStore;
+    onToggle: (group: number) => void;
+  } | null;
   /** Each weapon's range and arc while their toggle is on, in `overlay`.
    *  Rebuilt whenever a weapon or a piece changes. */
   weaponReach: THREE.Group | null;
@@ -359,6 +385,9 @@ export interface SceneState {
    *  so each one gets its own opening frame. */
   framed: boolean;
   snapping: boolean;
+  /** Whether the vertex key is held, so drags and the measure tool snap to
+   *  vertices and to nothing else. */
+  vertexSnap: boolean;
   /** Both plain values rather than one object: this fires on every frame of a
    *  drag, and an object would be a fresh identity each time and a re-render
    *  with it. */
@@ -367,6 +396,8 @@ export interface SceneState {
     anchorName?: string,
     moveStep?: number,
     slide?: [number, number],
+    /** The piece whose vertex was taken. */
+    vertexOf?: string,
   ) => void;
   /** Read during a drag, so the helpers see the current document, not the one
    *  the scene was built with. */

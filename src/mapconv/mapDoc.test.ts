@@ -9,6 +9,57 @@ import {
   placedMarks,
   serializeMapDoc,
 } from "./mapDoc";
+import { choosePointKind, movePoint } from "./overlayEdits";
+
+describe("the pictures of points", () => {
+  const made: MapDoc = {
+    ...emptyMapDoc(),
+    metalSpots: [
+      { x: 90, z: 90, metal: 1, marks: [{ picture: "ore", x: 0, z: 0 }] },
+    ],
+    overlays: [
+      {
+        key: "oil",
+        color: "#000000",
+        kinds: [
+          { id: "small", picture: "drip" },
+          { id: "large", picture: "pool" },
+          { id: "bare", feature: "derrick" },
+        ],
+        points: [
+          { x: 50, z: 60, rot: 0, kind: "large" },
+          { x: 10, z: 20, rot: 0, kind: "small" },
+          { x: 1, z: 1, rot: 0, kind: "bare" },
+          { x: 2, z: 2, rot: 0 },
+        ],
+      },
+    ],
+    markPictures: { ore: "ore.png", drip: "drip.png", pool: "pool.png" },
+  };
+  const rule = {
+    symmetry: "none",
+    worldWidth: 512,
+    worldHeight: 512,
+    on: false,
+  } as const;
+
+  it("are stamped at their points, over those of spots", () => {
+    expect(placedMarks(made)).toEqual([
+      { picture: "ore.png", x: 90, z: 90 },
+      { picture: "drip.png", x: 10, z: 20 },
+      { picture: "pool.png", x: 50, z: 60 },
+    ]);
+  });
+
+  it("follow a point that moves or changes its kind", () => {
+    const moved = movePoint(made, 0, 0, { x: 70, z: 80 }, rule).doc;
+    expect(placedMarks(choosePointKind(moved, 0, 0, "small"))).toContainEqual({
+      picture: "drip.png",
+      x: 70,
+      z: 80,
+    });
+  });
+});
 
 const FULL: MapDoc = {
   version: 1,
@@ -302,5 +353,70 @@ describe("marks", () => {
       [1, 20],
       [9, 50],
     ]);
+  });
+});
+
+describe("point overlays", () => {
+  const point = { x: 10, z: 20, rot: 90, value: 5, kind: "well", extra: 1 };
+  const overlay = {
+    key: "oil",
+    name: "Oil",
+    description: "Where derricks go",
+    color: "#222222",
+    valueName: "Barrels",
+    kinds: [
+      { id: "well", feature: "derrick", picture: "stain", from: 2, extra: [1] },
+    ],
+    points: [point, { x: 1, z: 2, rot: 0, chosen: true }],
+    extra: { a: true },
+  };
+  const read = (more: object) => parseMapDoc(JSON.stringify(more));
+
+  it("reads what it saves, with the fields it does not know", () => {
+    const more = {
+      overlays: [{ ...overlay, id: "a", from: "f", over: "o" }],
+      deletedOverlays: ["b"],
+    };
+    const parsed = read(more) as { doc: MapDoc };
+    expect(parsed.doc).toMatchObject(more);
+    expect(parseMapDoc(serializeMapDoc(parsed.doc))).toEqual(parsed);
+  });
+
+  it("saves neither field for a project with no overlays", () => {
+    const saved = serializeMapDoc((read({}) as { doc: MapDoc }).doc);
+    expect(saved).toBe(serializeMapDoc(emptyMapDoc()));
+    expect(saved).not.toMatch(/overlays/i);
+  });
+
+  it("names a bad field", () => {
+    const bad = (patch: object) =>
+      read({ overlays: [{ ...overlay, ...patch }] });
+    expect(bad({ points: [point, { ...point, value: "5" }] })).toEqual({
+      error: "overlays[0].points[1].value must be a number",
+    });
+    expect(bad({ points: [{ ...point, chosen: false }] })).toEqual({
+      error: "overlays[0].points[0].chosen must be true or left out",
+    });
+    expect(bad({ kinds: [{ id: "a", from: "1" }] })).toEqual({
+      error: "overlays[0].kinds[0].from must be a number",
+    });
+    expect(bad({ color: undefined })).toEqual({
+      error: "overlays[0].color must be text",
+    });
+    for (const field of ["id", "from", "over"])
+      expect(bad({ [field]: 1 })).toEqual({
+        error: `overlays[0].${field} must be text`,
+      });
+    expect(read({ deletedOverlays: [1] })).toEqual({
+      error: "deletedOverlays[0] must be text",
+    });
+  });
+
+  it("opens a key that is not allowed or used twice", () => {
+    const overlays = [
+      { ...overlay, key: "../Oil" },
+      { ...overlay, key: "../Oil" },
+    ];
+    expect(read({ overlays })).toMatchObject({ doc: { overlays } });
   });
 });

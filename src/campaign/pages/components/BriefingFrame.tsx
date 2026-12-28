@@ -51,7 +51,6 @@ export function BriefingFrame({
   onWatchCutscene?: () => void;
   children: ReactNode;
 }) {
-  const { t } = useLingui();
   const busy = run.launching || run.running;
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -76,7 +75,7 @@ export function BriefingFrame({
             </AlertDescription>
           </Alert>
         )}
-        {run.scanError && <ScanFailed noun={t`games`} reason={run.scanError} />}
+        {run.scanError && <ScanFailed what="games" reason={run.scanError} />}
         {run.dependencyBlock && (
           <DependencyBlocked reason={run.dependencyBlock} />
         )}

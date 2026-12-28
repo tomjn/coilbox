@@ -109,6 +109,13 @@ function LostNotice({ lost }: { lost: Lost }) {
       plural(lost.groundMarks, { one: "# mark", other: "# marks" }),
     ],
     [
+      lost.overlayPoints,
+      plural(lost.overlayPoints, {
+        one: "# overlay point",
+        other: "# overlay points",
+      }),
+    ],
+    [
       lost.startPositions,
       plural(lost.startPositions, {
         one: "# start position",

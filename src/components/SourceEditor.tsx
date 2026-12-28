@@ -162,6 +162,12 @@ export const SourceEditor = memo(function SourceEditor({
     follow();
   }, [lines, matches, width, follow]);
 
+  // The dimming layer starts at the top when it appears.
+  const dimmed = !!dimmedLines && dimmedLines.size > 0;
+  useLayoutEffect(() => {
+    if (dimmed) follow();
+  }, [dimmed, follow]);
+
   // The active match is brought to the middle of the box.
   useEffect(() => {
     const box = boxRef.current;
@@ -283,7 +289,7 @@ export const SourceEditor = memo(function SourceEditor({
           readOnly={readOnly}
           className={`${LAYOUT} ${numbered ? "pl-0" : "pl-3"} h-full min-h-0 resize-none rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent md:text-xs`}
         />
-        {dimmedLines && dimmedLines.size > 0 && (
+        {dimmed && (
           <div
             ref={dimRef}
             aria-hidden="true"

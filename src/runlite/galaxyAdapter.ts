@@ -479,7 +479,11 @@ export function mapRunToGalaxyDoc(
     rules: undefined,
     factions: [
       ...runFactions(),
-      { id: TAKEN_FACTION, name: t`Taken`, color: TYPE_COLOR.start },
+      {
+        id: TAKEN_FACTION,
+        name: t({ message: "Taken", context: "captured" }),
+        color: TYPE_COLOR.start,
+      },
     ],
     nodes: shown.nodes.map((place) => {
       const n = nodeAt.get(place.id);

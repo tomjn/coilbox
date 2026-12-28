@@ -205,7 +205,7 @@ export function CompatMode({
                   <Plural value={total} one="# model" other="# models" />
                 </Trans>
               ) : (
-                <Trans>Building</Trans>
+                <Trans context="in progress">Building</Trans>
               )}
             </span>
           )}

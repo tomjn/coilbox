@@ -37,6 +37,7 @@ import { primeScan, useUnitsyncScan } from "@/content/config";
 import { loadReplays } from "@/content/replayList";
 import { useGameUnits } from "@/content/useGameUnits";
 import { describeError } from "@/i18n/uiError";
+import { useGameFeatures } from "@/lib/mapFeatures/useGameFeatures";
 import { playInfolog } from "@/play/bindings";
 import { resolveCompatTarget } from "@/play/compatTarget";
 import { usePreferredTarget } from "@/play/config";
@@ -185,6 +186,15 @@ export function ScenarioTestDrawer({
   // A read that has not answered leaves the list empty, which the validator says
   // it could not check rather than passing over.
   const gameUnits = useGameUnits(scenario.setup.gameName);
+  // The game's and the map's feature types, so an author's test is refused over
+  // a feature they do not have, as the editor's problems list says (issue
+  // #6842). A player's launch is not, so nothing is read for one.
+  const checkFeatures = testing && (scenario.features?.length ?? 0) > 0;
+  const gameFeatures = useGameFeatures(
+    scenario.setup.gameName,
+    scenario.setup.mapName,
+    checkFeatures,
+  );
   const play = usePlay();
   const reader: ScenarioReader = testing ? "author" : "player";
   const { route, reason, available } = useScenarioGate(
@@ -225,7 +235,11 @@ export function ScenarioTestDrawer({
   // Launching on a scan that has not answered would hand `launchScenario` an
   // empty game list, and it would refuse with "that game is not installed" over
   // a game that is. So the read is waited for rather than blocked on.
-  const waiting = targetLoading || (!!target && !scan.data && !scan.error);
+  // The features are waited for too, or a quick press would skip their check.
+  const waiting =
+    targetLoading ||
+    (!!target && !scan.data && !scan.error) ||
+    (checkFeatures && gameFeatures.loading);
 
   const scanError = scan.error;
   const blocker = scanError
@@ -302,6 +316,7 @@ export function ScenarioTestDrawer({
         games: scan.data?.games ?? [],
         map: mapExtent,
         units: gameUnits.units,
+        features: checkFeatures ? gameFeatures.features : undefined,
         // Left out for a scenario that does not vary by it, so its start script
         // is the one it has always been.
         difficulty: varies ? difficulty : undefined,

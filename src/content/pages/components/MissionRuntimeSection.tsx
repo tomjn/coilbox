@@ -1,4 +1,5 @@
 import { plural, t } from "@lingui/core/macro";
+import { useLingui as useLocale } from "@lingui/react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
 import {
@@ -488,7 +489,10 @@ function DuplicateFolders({
       const result = await scenarioRuntimeConsolidate({ root, apply: true });
       const removedCount = result.files.length;
       void notify({
-        title: t`Merged the runtime folders, ${removedCount} duplicate files removed.`,
+        title: plural(removedCount, {
+          one: "Merged the runtime folders, # duplicate file removed.",
+          other: "Merged the runtime folders, # duplicate files removed.",
+        }),
         level: "success",
       });
       setOpen(false);
@@ -669,7 +673,7 @@ function PackagedOffer({
  * ships there itself. Nothing here is a player's to maintain.
  */
 export function MissionRuntimeSection({ game }: { game: GameItem }) {
-  const { t } = useLingui();
+  useLocale();
   const archive = game.primaryArchive;
   const root = archive.path;
   const generated = isGeneratedGame(archive.name);
@@ -716,7 +720,10 @@ export function MissionRuntimeSection({ game }: { game: GameItem }) {
       const installedVersion = result.installed.version;
       const fileCount = result.files.length;
       void notify({
-        title: t`Mission runtime version ${installedVersion} installed, ${fileCount} files.`,
+        title: plural(fileCount, {
+          one: `Mission runtime version ${installedVersion} installed, # file.`,
+          other: `Mission runtime version ${installedVersion} installed, # files.`,
+        }),
         level: "success",
       });
       // An install can leave the game with a second spelling of a tree it did

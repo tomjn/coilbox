@@ -19,11 +19,12 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseScenario } from "../src/scenario/model.ts";
-import {
-  encodeScenarioExport,
-  scenarioMediaFiles,
-} from "../src/scenario/transfer.ts";
+import { loadSrc } from "./loadSrc.ts";
+
+const { parseScenario } = await loadSrc("src/scenario/model.ts");
+const { encodeScenarioExport, scenarioMediaFiles } = await loadSrc(
+  "src/scenario/transfer.ts",
+);
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FIXTURE = join(ROOT, "src/scenario/fixtures/jericho.json");

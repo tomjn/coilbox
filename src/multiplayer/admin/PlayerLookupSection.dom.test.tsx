@@ -25,7 +25,13 @@
  * reads and shows the reply it gets back.
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, useSearchParams } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -144,6 +150,17 @@ function lookUp(name: string) {
  * carrying `reply`. */
 function answered(reply: AdminReply): AdminOutcome {
   return { outcome: "answered", reply };
+}
+
+/** Make the next command wait until the returned function answers it. */
+function holdReply() {
+  let settle: (outcome: AdminOutcome) => void = () => {};
+  mpAdminCommand.mockReturnValueOnce(
+    new Promise((resolve) => {
+      settle = resolve;
+    }),
+  );
+  return (outcome: AdminOutcome) => act(async () => settle(outcome));
 }
 
 describe("looking up each account kind", () => {
@@ -406,6 +423,73 @@ describe("the bot flag toggle", () => {
     );
   });
 
+  it("keeps the confirmation while the account reloads, and after", async () => {
+    mpAdminCommand.mockResolvedValueOnce(accountReply(false));
+    draw();
+    lookUp("Alice");
+    await screen.findByText(/Online \(session 7\)/);
+
+    mpAdminCommand.mockResolvedValueOnce(
+      answered({ shape: "botMode", username: "Alice", bot: true }),
+    );
+    const answer = holdReply();
+    fireEvent.click(screen.getByRole("switch"));
+
+    await screen.findByText("Bot flag for Alice is now on.");
+    expect(mpAdminCommand).toHaveBeenCalledTimes(3);
+    await answer(accountReply(true));
+    expect(screen.getByText("Bot flag for Alice is now on.")).toBeTruthy();
+    expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe(
+      "true",
+    );
+
+    // Another account starts from nothing.
+    const answerBob = holdReply();
+    lookUp("Bob");
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByText("Bot flag for Alice is now on.")).toBeNull();
+    await answerBob(
+      answered({
+        shape: "userInfo",
+        info: { kind: "missing", username: "Bob" },
+      }),
+    );
+    expect(screen.getByText(/No account named "Bob"/)).toBeTruthy();
+  });
+
+  it("does not show one account's confirmation on another", async () => {
+    mpAdminCommand.mockResolvedValueOnce(accountReply(false));
+    draw();
+    lookUp("Alice");
+    await screen.findByText(/Online \(session 7\)/);
+
+    // Alice's change is still on its way when Bob's account is opened.
+    const answerAlice = holdReply();
+    fireEvent.click(screen.getByRole("switch"));
+    const bob = accountReply(false);
+    if (
+      bob.outcome === "answered" &&
+      bob.reply.shape === "userInfo" &&
+      bob.reply.info.kind === "account"
+    ) {
+      bob.reply.info.username = "Bob";
+    }
+    mpAdminCommand.mockResolvedValueOnce(bob);
+    lookUp("Bob");
+    await screen.findByRole("heading", { name: "Bob" });
+    mpAdminCommand.mockResolvedValueOnce(
+      answered({ shape: "kick", username: "Bob", kicked: true }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Kick" }));
+    await screen.findByText("Kicked Bob from the server.");
+
+    holdReply();
+    await answerAlice(
+      answered({ shape: "botMode", username: "Alice", bot: true }),
+    );
+    expect(screen.queryByText("Kicked Bob from the server.")).toBeNull();
+  });
+
   it("turns the flag off", async () => {
     mpAdminCommand.mockResolvedValueOnce(accountReply(true));
     draw();
@@ -620,6 +704,26 @@ describe("the access level action", () => {
     lookUp("Alice");
     await screen.findByText(/Online \(session 7\)/);
     expect(screen.getByRole("button", { name: "Change access…" })).toBeTruthy();
+  });
+
+  it("keeps Done on screen while the account reloads, and after", async () => {
+    wire.adminLevel = "admin";
+    mpAdminCommand
+      .mockResolvedValueOnce(answered(accountReply("Alice", "user")))
+      .mockResolvedValueOnce(
+        answered({ shape: "setAccess", success: true, message: "" }),
+      );
+    const answer = holdReply();
+    draw();
+    lookUp("Alice");
+    await screen.findByText(/Online \(session 7\)/);
+    fireEvent.click(screen.getByRole("button", { name: "Change access" }));
+
+    await screen.findByText("Done.");
+    expect(mpAdminCommand).toHaveBeenCalledTimes(3);
+    await answer(answered(accountReply("Alice", "mod")));
+    expect(screen.getByText("Done.")).toBeTruthy();
+    expect(screen.getByText("mod")).toBeTruthy();
   });
 
   it("re-runs the lookup after a successful change", async () => {

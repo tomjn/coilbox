@@ -18,6 +18,7 @@ import {
   describeStatsStop,
   describeTrackEnd,
   statsWorthAnotherTry,
+  trackNotSent,
 } from "@/hub/replayExtras/messages";
 import {
   analysisPassed,
@@ -154,7 +155,7 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
   }, [shown, statsChecking, gameId, hubUrl]);
 
   if (!shown || !gameId) return null;
-  const label = t`the match on ${info.mapName}`;
+  const { mapName } = info;
 
   const icons = (text: string, done = false) => (
     <>
@@ -192,11 +193,11 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
     setBusy(true);
     try {
       const upload = await granted("track", gameId, (grant) =>
-        startStoredTrack(hubUrl, gameId, label, grant),
+        startStoredTrack(hubUrl, gameId, mapName, grant),
       );
       if (!upload) {
         void notify({
-          title: t`The track of ${label} was not sent`,
+          title: trackNotSent(mapName),
           body: t`This match has no track to send.`,
           level: "error",
         });
@@ -204,7 +205,7 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
       setOpen(false);
     } catch (e) {
       void notify({
-        title: t`The track of ${label} was not sent`,
+        title: trackNotSent(mapName),
         body: describeError(e),
         level: "error",
       });
@@ -353,7 +354,11 @@ export function SendReplayExtrasToHub({ info }: { info: DemoInfo }) {
     );
   }
   if (ending && ending.kind !== "cancelled") {
-    const said = describeTrackEnd(ending, label, upload?.heldAlready ?? false);
+    const said = describeTrackEnd(
+      ending,
+      { kind: "track", name: mapName },
+      upload?.heldAlready ?? false,
+    );
     return panel(
       t`Track not sent`,
       <>

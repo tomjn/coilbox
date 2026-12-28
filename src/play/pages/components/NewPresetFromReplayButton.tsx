@@ -181,9 +181,7 @@ function ReplayPickerForm({
         </div>
       )}
 
-      {ready && scanFailure && (
-        <ScanFailed noun={t`games or maps`} reason={scanFailure} />
-      )}
+      {ready && scanFailure && <ScanFailed what="both" reason={scanFailure} />}
 
       {ready && (missingGame || missingMap) && (
         <p className="text-xs text-destructive">

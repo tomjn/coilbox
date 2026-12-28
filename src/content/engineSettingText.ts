@@ -21,7 +21,10 @@ export const ENGINE_SETTING_LABEL: Record<string, MessageDescriptor> = {
   VSync: msg`VSync`,
   Shadows: msg`Shadows`,
   ShadowMapSize: msg`Shadow detail`,
-  GroundDetail: msg`Ground detail`,
+  GroundDetail: msg({
+    message: "Ground detail",
+    context: "engine setting",
+  }),
   MaxParticles: msg`Max particles`,
   MaxNanoParticles: msg`Max nano particles`,
   Water: msg`Water rendering`,
@@ -71,7 +74,7 @@ export const ENGINE_SETTING_OPTION: Record<
   Shadows: {
     "-1": msg`Off, and not loaded`,
     "0": msg`Off`,
-    "1": msg`Full`,
+    "1": msg({ message: "Full", context: "complete" }),
     "2": msg`Fast, skipping terrain`,
   },
   ShadowMapSize: {

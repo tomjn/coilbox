@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
+import { i18n } from "@lingui/core";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { messages as german } from "../locales/de/messages.po";
 import type { MatchStats, ReplayAnalysisQueue } from "./bindings";
 
 /** The file the next stats call answers with, told apart by `version`. */
@@ -23,6 +25,15 @@ vi.mock("./bindings", async (original) => ({
   ...(await original<typeof import("./bindings")>()),
   contentReplayMatchStats: async (args: { gameId: string }) => {
     statsRead(args);
+    if (args.gameId === "untracked") {
+      const error = {
+        code: "content.match_stats.no_track",
+        params: {},
+        fallback: "This replay has no current track.",
+      };
+      const message = JSON.stringify(error);
+      return { stats: null, unavailable: { reason: "noTrack", message } };
+    }
     return {
       stats: { version: FILE } as unknown as MatchStats,
       unavailable: null,
@@ -58,6 +69,20 @@ afterEach(cleanup);
 describe("useMatchStatsFile", () => {
   const version = (stats: MatchStats | null) =>
     (stats as unknown as { version: string } | null)?.version;
+
+  it("says in the app's language why there is no file (#7187)", async () => {
+    i18n.loadAndActivate({ locale: "de", messages: german });
+    try {
+      const { result } = renderHook(() => useMatchStatsFile("untracked"));
+      await waitFor(() =>
+        expect(result.current.unavailable?.message).toBe(
+          "Diese Wiederholung hat keine aktuelle Spur.",
+        ),
+      );
+    } finally {
+      i18n.loadAndActivate({ locale: "en", messages: {} });
+    }
+  });
 
   it("reads the new file in every mounted reader once a run finishes (#5710)", async () => {
     const { result } = renderHook(() => {

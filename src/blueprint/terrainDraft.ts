@@ -109,12 +109,14 @@ const unchanged = (state: DraftState): DraftResult => ({
   refused: null,
 });
 
-/** Make the step from these points, which puts the tool down. */
+/** Make the step from these points, which puts the tool down. A step that is
+ *  refused leaves the draft as it was, so a rectangle that is too large keeps
+ *  none of its corners and the next drag starts a new one. */
 function made(state: DraftState, points: Point[]): DraftResult {
   if (!state.tool) return unchanged(state);
   const step = draftStep(state.tool, points, state.settings);
   const refused = stepRefusal(step);
-  if (refused) return { state: { ...state, points }, step: null, refused };
+  if (refused) return { state, step: null, refused };
   return { state: { ...NO_DRAFT, settings: state.settings }, step, refused };
 }
 

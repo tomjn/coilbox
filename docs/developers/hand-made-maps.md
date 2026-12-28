@@ -70,6 +70,8 @@ A separate piece of a province smaller than 9 pixels is treated as a slip. The r
 
 The largest piece of a province is always kept, however small. A province that is one tiny island still reads.
 
+The reader refuses an image that has so many small pieces or ragged edges that it would take too long to read. The limit counts work and not time, so a map that opens on your machine opens on every machine. A drawn map is far below it: one of 4096 by 4096 pixels with 160 provinces and every border roughened by 3 pixels used about a third. The limit is `workLimit` in `src/conquest/handmade/trace.ts`.
+
 ### A province in two pieces
 
 A province can be painted in more than one piece, such as a mainland and an island. Paint every piece in the same colour.
@@ -201,6 +203,7 @@ This is the sample's `map.json`.
 | `background` | colour | No | `#rrggbb` of a colour that belongs to no province. No default. |
 | `towns` | true or false | No | Whether coilbox paints towns on the map. Defaults to false. See [Towns](#towns). |
 | `projection` | text | No | `flat` or `globe`. Defaults to `flat`. See [Make a map for a globe](#make-a-map-for-a-globe). |
+| `weather` | text | No | The planet whose weather coilbox draws over the map, such as `ice` for snow. Land maps only. No weather by default. See [Weather](#weather). |
 | `regions` | object | No | Has coilbox paint the province image from the provinces' anchors. Land maps only. See [Automatic regions](#automatic-regions). |
 | `factions` | list | Yes | At least one faction. See [Factions](#factions). |
 | `playerFaction` | text | No | The id of the faction picked by default. It must be a faction the player can pick. Defaults to the first one the player can pick. |
@@ -559,6 +562,38 @@ Set `towns` to `true` to turn both on together.
 
 `towns` only changes how the map looks. It does not change the fingerprint, so a challenge code works the same with it on or off. The sample sets it to `true`.
 
+## Weather
+
+Set `weather` to the name of a planet and coilbox draws that planet's weather over your map. A map you make has none by default.
+
+```json
+"weather": "ice"
+```
+
+| Value | What the player sees |
+| --- | --- |
+| `temperate` | The shadows of drifting clouds cross the land and the sea. |
+| `desert` | Gusts of sand blow low over the ground. |
+| `ice` | Snow falls. |
+| `red` | Gusts of pale dust blow low over the ground. There is less of it than on `desert`. |
+| `moon` | No weather, because the Moon has no air. It is the same as leaving `weather` out. |
+| `volcanic` | Ash falls. |
+| `acid` | Patches of pale green mist lie over the lowest quarter of the map. Without a heightmap they can lie anywhere on it. |
+
+`weather` does not change your picture, the sea or the towns. To make a snowy map, paint the snow in your picture as well.
+
+Coilbox cannot tell land from sea on a map you make, so three values look different from the same planet on a generated map.
+
+- `desert` sand also blows over the sea in your picture. On a generated map it stays on land.
+- `volcanic` has no heat haze. On a generated map the air wavers over the lava.
+- `acid` mist goes by height. On a generated map it lies on the sea, near the shore. If your map has sea, make it black in the heightmap so that the mist gathers there.
+
+Cloud shadows show at every zoom. Snow, ash, sand and dust show when the player zooms in, and fade away as they zoom out so that they do not hide the map. Mist fades away only near the furthest zoom. A player sees no weather with Performance mode on, Ambient effects off or Reduce motion on.
+
+Fire and smoke over a location that is being fought over need no key. They show on every land map.
+
+`weather` changes only how the map looks. It does not change the fingerprint, so a challenge code works whatever the weather is.
+
 ## Placing models
 
 The `models` list stands models on the land as scenery. A model is not a location, cannot be selected and has no effect on the rules. Each entry is an object.
@@ -669,7 +704,7 @@ These do not change it.
 
 - The map's `title` and `description`, and a location's `name` and `blurb`.
 - A faction's `name` and `color`, and `playerFaction`.
-- The picture, the heightmap, the surround, `heightScale`, `size`, `towns`, `projection` and the placed models.
+- The picture, the heightmap, the surround, `heightScale`, `size`, `towns`, `projection`, `weather` and the placed models.
 - Where a marker sits, from `anchor` or `pos`. With [automatic regions](#automatic-regions) an anchor also shapes the regions, so moving one changes the version when it changes which regions touch.
 - A star's `star`.
 - The colour a province is painted in, and how the images are compressed.
@@ -738,6 +773,7 @@ Each of these follows `map.json:` and the key. A province or point location is n
 | A faction's `aggression` | `must be a number from 0 to 1.` | Give a number from 0 to 1. |
 | `towns`, a faction's `playable`, a location's `capital` | `must be true or false.` | Write `true` or `false` without quotes. |
 | `projection` | `must be "flat" or "globe".` | Write `"flat"` or `"globe"`, or remove the key. |
+| `weather` | `must be one of: temperate, desert, ice, red, moon, volcanic, acid.` | Use one of the names the message lists, in lower case, or remove the key. |
 | `playerFaction` | `"ID" is not the id of a faction the player can pick.` | Use the id of a faction that is not `"playable": false`. |
 | `provinces` | `must be a list of provinces.` | Add `provinces` as a list, inside `[` and `]`. |
 | `provinces` | `is empty, and the map needs at least one location.` | Add a province or a point location. |
@@ -774,7 +810,7 @@ Each of these follows `map.json:` and the key. A province or point location is n
 | A model's `scale` | `must be a number above 0.` | Give a number above 0. |
 | An entry in `models` | `is not a model the map can place.` | Check each key of the entry. |
 | `kind` | `must be "land" or "space".` | Write `"land"` or `"space"`, or remove the key. |
-| On a starmap: `crossings`, `roads`, `blockedBorders`, `heightScale`, `towns`, `background`, `regions`, `files.picture`, `files.provinces`, `files.heightmap`, `files.surround` | `is for a land map. This map is a starmap, so remove it.` | Remove the key. Join stars with `lanes`. |
+| On a starmap: `crossings`, `roads`, `blockedBorders`, `heightScale`, `weather`, `towns`, `background`, `regions`, `files.picture`, `files.provinces`, `files.heightmap`, `files.surround` | `is for a land map. This map is a starmap, so remove it.` | Remove the key. Join stars with `lanes`. |
 | On a land map: `lanes`, a location's `star` | `is for a starmap. This map is a land map, so remove it, or set "kind" to "space".` | Remove the key, or make the map a starmap. |
 | `files`, on a starmap | `must be an object.` | Write `files` as an object, or remove it. |
 | `provinces`, on a starmap | `must be empty or left out. A starmap has no provinces, so list its stars in locations.` | Move each entry to `locations` with a `pos`. |
@@ -796,7 +832,8 @@ Each of these follows `map.json:` and the key. A province or point location is n
 | `map.json names the heightmap "FILE", but the folder has no file with that name.` | The file in `files.heightmap` is not in the folder. | Check the file name, or remove `heightmap` from `files`. |
 | `"FILE" could not be opened as an image. Save it again as a PNG.` | The province image, the map picture or the heightmap is not an image coilbox can open. | Save it again as a PNG. |
 | `The province image "FILE" is W by H pixels and the map picture "FILE" is W by H. They must be the same size.` | The two images differ in size. | Resize one to match the other. Turn smoothing off when you resize the province image. |
-| `The province image has the colour COLOUR at pixel X, Y (counted from the top left), but map.json lists no province with that colour. Add a province for it, or repaint the area.` | A patch of a colour that no province lists. The pixel is inside the patch. Each separate patch is reported once. | Go to that pixel in your image editor. Repaint the patch, or add a province with that colour. |
+| `The province image has the colour COLOUR at pixel X, Y (counted from the top left), but map.json lists no province with that colour. Add a province for it, or repaint the area.` | A patch of a colour that no province lists. The pixel is inside the patch. Each separate patch is reported once, up to 1000 patches. | Go to that pixel in your image editor. Repaint the patch, or add a province with that colour. |
+| `The province image "FILE" has too many small pieces or ragged edges for coilbox to read. Paint each province as one larger area with a plainer edge.` | The image takes more work to read than the limit. See [Stray pixels](#stray-pixels). | Paint over the small pieces, or draw the borders with a harder brush. |
 | `The province "NAME" (COLOUR) is listed in map.json, but its colour is not painted anywhere on the province image. Check the colour matches exactly.` | No pixel has that province's colour. | Pick the colour from the image and copy its value into `map.json`. |
 | `map.json blocks the border between "NAME" (COLOUR) and "NAME" (COLOUR), but they do not touch on the province image.` | A blocked border is listed between two provinces that are not neighbours. A point location is shown by its name alone. | Remove the pair, or repaint so the two provinces share an edge. |
 | `The province "NAME" (COLOUR) cannot be reached from the rest of the map. Nothing touches it. Add a crossing or a road in map.json, or paint it so it touches a neighbour.` | The province has no link to any other location. | Add a crossing or a road, or repaint it. |

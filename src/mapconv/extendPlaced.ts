@@ -5,13 +5,13 @@
  */
 
 import type { Extension } from "./bindings";
-import { sideNames } from "./boxEdits";
+import { near, sameShape, sideNames } from "./boxEdits";
 import { type ExtendedCopy, extended, extendedSymmetry } from "./extendSides";
 import type { MapDoc, MapPoint, StartBox } from "./mapDoc";
 import type { MapinfoDraft } from "./mapinfoForm";
-import { middle, near, sameShape } from "./mirrorPlaced";
+import { middle } from "./mirrorPlaced";
 import { foldedPatch } from "./patchEdits";
-import { copiedArea, copiedThing } from "./placedCopies";
+import { copiedArea, copiedPoint, copiedThing } from "./placedCopies";
 import {
   isOn,
   type Resized,
@@ -177,6 +177,13 @@ export function extendDoc(
         copiedThing,
         (a, b) => a.picture === b.picture,
       ),
+    }),
+    // Each overlay by itself, so that no point of one stands in the place of another's.
+    ...(moved.overlays && {
+      overlays: moved.overlays.map((overlay) => ({
+        ...overlay,
+        points: withCopies(overlay.points, copiedPoint),
+      })),
     }),
     startBoxes: withCopiedBoxes(moved.startBoxes),
     ...(patches.length > 0 && {

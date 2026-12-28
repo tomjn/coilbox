@@ -146,6 +146,9 @@ export interface ArrivalInput {
    * game, so the question is a different one: a layout for another game is
    * wrong for this mission even when the machine has both installed, and "not
    * installed here" would be false about it.
+   *
+   * Empty is a mission that has no game yet. The layout is then checked against
+   * what is installed, as it is for the library.
    */
   into?: string;
 }
@@ -171,7 +174,7 @@ export function blueprintArrival(input: ArrivalInput): BlueprintArrival {
   const { payload, taken, installed, unreadable, known, into } = input;
   const game = arrivingGame(
     payload.game,
-    into === undefined ? installed : missionGame(into, installed),
+    into ? missionGame(into, installed) : installed,
     unreadable,
   );
   const notes: ArrivalNote[] = [];
@@ -237,7 +240,7 @@ export function blueprintArrival(input: ArrivalInput): BlueprintArrival {
   // are its own. That is the difference that matters for a layout from another
   // game: the library can only say you have not got it, and a mission can say
   // which of its buildings will not be there.
-  if (into ? into !== "" : gameToCheckAgainst(game) !== "") {
+  if (into === undefined ? gameToCheckAgainst(game) !== "" : into !== "") {
     const missing = unknownUnitsWarning(unknown, payload.buildings.length);
     if (missing) {
       notes.unshift({ tone: "warn", text: missing });
@@ -254,9 +257,10 @@ export function blueprintArrival(input: ArrivalInput): BlueprintArrival {
   if (wasCalled) {
     notes.push({
       tone: "note",
-      text: into
-        ? t`A blueprint in this scenario is already called "${wasCalled}", so this one is kept as "${name}".`
-        : t`A blueprint in your library is already called "${wasCalled}", so this one is kept as "${name}".`,
+      text:
+        into !== undefined
+          ? t`A blueprint in this scenario is already called "${wasCalled}", so this one is kept as "${name}".`
+          : t`A blueprint in your library is already called "${wasCalled}", so this one is kept as "${name}".`,
     });
   }
 

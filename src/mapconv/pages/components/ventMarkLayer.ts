@@ -128,8 +128,6 @@ export function createVentMarkLayer({
     texture.generateMipmaps = true;
     texture.needsUpdate = true;
     const material = base.clone();
-    // The terrain owns this one, so it is shared and not copied.
-    material.uniforms.relief.value = base.uniforms.relief.value;
     material.uniforms.mark.value = texture;
     textures.push(texture);
     materials.push(material);

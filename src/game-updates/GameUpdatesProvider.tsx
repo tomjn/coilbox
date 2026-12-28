@@ -102,7 +102,10 @@ export function GameUpdatesProvider({ children }: { children: ReactNode }) {
   const [checkError, setCheckError] = useState<string | null>(null);
   const [installError, setInstallError] = useState<string | null>(null);
   const [installing, setInstalling] = useState(false);
-  const [installed, setInstalled] = useState(false);
+  // The tag of the release installed this session, so that one published later
+  // does not read as installed too.
+  const [installedTag, setInstalledTag] = useState<string | null>(null);
+  const installed = installedTag !== null && installedTag === release?.tag;
   const [profileUpdated, setProfileUpdated] = useState(false);
   const [currentFile, setCurrentFile] = useState<string | null>(null);
   // The queue item for the file being fetched right now, so the settings page's
@@ -204,7 +207,7 @@ export function GameUpdatesProvider({ children }: { children: ReactNode }) {
   const install = useCallback(async () => {
     if (!release || !writePath) return;
     setInstalling(true);
-    setInstalled(false);
+    setInstalledTag(null);
     setInstallError(null);
     try {
       // Download every game archive we don't already have into <writeRoot>/games.
@@ -230,7 +233,7 @@ export function GameUpdatesProvider({ children }: { children: ReactNode }) {
       if (selected) {
         await primeScan(selected.enginePath, writePath, true).catch(() => {});
       }
-      setInstalled(true);
+      setInstalledTag(release.tag);
     } catch (e) {
       setInstallError(describeError(e));
     } finally {

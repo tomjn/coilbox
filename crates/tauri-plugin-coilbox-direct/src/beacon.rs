@@ -38,8 +38,10 @@ use std::collections::HashMap;
 use std::net::Ipv4Addr;
 use std::time::{Duration, Instant};
 
+use coilbox_lobby_protocol::server::without_unseen_characters;
 use serde::{Deserialize, Serialize};
 
+use crate::mdns;
 use crate::room::RoomStatus;
 
 /// The payload generation. See the module docs: additive changes leave this
@@ -129,6 +131,32 @@ impl Beacon {
             passworded: battle.passworded,
         })
     }
+
+    /// The room as it is listed, or `None` when one of its names has nothing in
+    /// it to read. Both announcements are read through this.
+    ///
+    /// Characters that show nothing are left out rather than costing the room
+    /// its place, because ordinary rooms have them: a title with a keycap emoji
+    /// in it, or a direction mark from a Hebrew keyboard. A name is cut where the
+    /// DNS-SD record has to cut it, so a room reads the same whichever
+    /// announcement got through.
+    pub(crate) fn readable(mut self) -> Option<Beacon> {
+        for (key, name) in [
+            ("title", &mut self.title),
+            ("host", &mut self.host),
+            ("game", &mut self.game),
+            ("map", &mut self.map),
+        ] {
+            if name.is_empty() {
+                continue;
+            }
+            *name = without_unseen_characters(mdns::cut(key, name));
+            if name.trim().is_empty() {
+                return None;
+            }
+        }
+        Some(self)
+    }
 }
 
 /// Put a beacon on the wire.
@@ -151,24 +179,16 @@ pub fn decode(datagram: &[u8]) -> Option<Beacon> {
     if version.parse::<u32>().ok()? != BEACON_VERSION {
         return None;
     }
-    serde_json::from_str(json).ok()
+    serde_json::from_str::<Beacon>(json).ok()?.readable()
 }
 
-/// How long an mDNS record keeps a room in the list without being heard again.
+/// How many rooms are kept at once.
 ///
-/// The two announcements do not tick at the same rate and cannot share an
-/// expiry. A beacon is resent every two seconds, so silence for seven means the
-/// room is gone. A DNS-SD record is sent once and cached by everybody who heard
-/// it, and its host only re-announces when something about the room changes, so
-/// silence means nothing at all.
-///
-/// What ends an mDNS record early is the responder saying so: a room that stops
-/// sends a goodbye and leaves every list at once. This is the backstop for when
-/// no goodbye arrives, at the 120 second TTL mdns-sd puts on the SRV and address
-/// records plus slack. A host whose machine is killed rather than quit can sit in
-/// the list that long on the mDNS side, which is DNS-SD's own behaviour and not
-/// something this can shorten: joining them then fails at connect.
-pub const MDNS_EXPIRY: Duration = Duration::from_secs(150);
+/// One for each machine a /24 has addresses for, which is the network a home
+/// router hands out: 256 addresses less the network's own and the broadcast one.
+/// A coilbox hosts one room at a time. A record can last as long as its sender
+/// asks for, so without a limit the list only grows.
+pub const MAX_ROOMS: usize = 254;
 
 /// Which announcement a room was heard through.
 ///
@@ -227,9 +247,8 @@ pub struct Directory {
 
 /// One room, as each announcement last described it.
 ///
-/// Two slots rather than one, because the two announcements expire on different
-/// clocks and a room carried by only one of them is still a room. See
-/// [`MDNS_EXPIRY`].
+/// Two slots rather than one, because the two announcements end in different ways
+/// and a room carried by only one of them is still a room. See [`Heard::expire`].
 #[derive(Default)]
 struct Heard {
     beacon: Option<Told>,
@@ -244,17 +263,17 @@ struct Told {
 }
 
 impl Heard {
-    /// Drop whichever announcements have gone quiet for longer than their own
-    /// expiry allows.
+    /// Drop the beacon once it has been quiet for [`BEACON_EXPIRY`].
+    ///
+    /// The mDNS half has no limit here. A DNS-SD record is announced again only
+    /// when something about the room changes, and mdns-sd says nothing when it
+    /// refreshes one that has not, so silence does not mean the room is gone.
+    /// mdns-sd keeps the record's own time limit, and [`Directory::forget`] is
+    /// called when that runs out or the room says goodbye.
     fn expire(&mut self, now: Instant) {
         if let Some(told) = &self.beacon {
             if now.saturating_duration_since(told.at) >= BEACON_EXPIRY {
                 self.beacon = None;
-            }
-        }
-        if let Some(told) = &self.mdns {
-            if now.saturating_duration_since(told.at) >= MDNS_EXPIRY {
-                self.mdns = None;
             }
         }
     }
@@ -297,7 +316,16 @@ impl Directory {
     ///
     /// The last address heard on a given source wins, which is the interface
     /// that most recently proved it can reach us.
-    pub fn record(&mut self, source: Source, beacon: Beacon, address: String, at: Instant) {
+    ///
+    /// Answers whether the room was taken in. Only a new one, with
+    /// [`MAX_ROOMS`] listed already, is not.
+    pub fn record(&mut self, source: Source, beacon: Beacon, address: String, at: Instant) -> bool {
+        if self.seen.len() >= MAX_ROOMS && !self.seen.contains_key(&beacon.id) {
+            self.drop_ended(at);
+            if self.seen.len() >= MAX_ROOMS {
+                return false;
+            }
+        }
         let heard = self.seen.entry(beacon.id.clone()).or_default();
         let told = Some(Told {
             beacon,
@@ -308,13 +336,22 @@ impl Directory {
             Source::Beacon => heard.beacon = told,
             Source::Mdns => heard.mdns = told,
         }
+        true
+    }
+
+    /// Drop the rooms neither announcement carries any more.
+    fn drop_ended(&mut self, now: Instant) {
+        self.seen.retain(|_, heard| {
+            heard.expire(now);
+            heard.best().is_some()
+        });
     }
 
     /// Drop one source's record of a room, because that source says it is gone.
     ///
-    /// This is what a DNS-SD goodbye means, and it is the only thing that takes
-    /// an mDNS record out of the list promptly. A room still carried by the
-    /// beacon stays listed.
+    /// This is what a DNS-SD goodbye or a record running out means, and it is the
+    /// only thing that takes an mDNS record out of the list. A room still carried
+    /// by the beacon stays listed.
     pub fn forget(&mut self, source: Source, id: &str) {
         let Some(heard) = self.seen.get_mut(id) else {
             return;
@@ -325,16 +362,21 @@ impl Directory {
         }
     }
 
-    /// The rooms still alive at `now`, dropping the ones both announcements have
-    /// gone quiet on.
+    /// Drop every mDNS record, because nothing is listening for their end any
+    /// more. Rooms still carried by the beacon stay listed.
+    pub fn forget_mdns(&mut self) {
+        for heard in self.seen.values_mut() {
+            heard.mdns = None;
+        }
+    }
+
+    /// The rooms still alive at `now`, dropping the ones neither announcement
+    /// carries any more.
     ///
     /// Sorted by title so a list on screen does not reshuffle itself every time
     /// an announcement lands.
     pub fn list(&mut self, now: Instant, own_id: Option<&str>) -> Vec<LanRoom> {
-        self.seen.retain(|_, heard| {
-            heard.expire(now);
-            heard.best().is_some()
-        });
+        self.drop_ended(now);
         let mut rooms: Vec<LanRoom> = self
             .seen
             .values()
@@ -449,6 +491,95 @@ mod tests {
         assert_eq!(decode(b"coilbox-room/1"), None);
         assert_eq!(decode(b"coilbox-room/1 not json"), None);
         assert_eq!(decode(&[0xff, 0xfe, 0x00]), None);
+    }
+
+    /// Read `room` as each of the two announcements carries it.
+    fn both_ways(room: &Beacon) -> [Option<Beacon>; 2] {
+        let props = crate::mdns::to_txt(room).into_iter().collect();
+        [
+            decode(encode(room).as_bytes()),
+            crate::mdns::from_txt(&props, room.port),
+        ]
+    }
+
+    #[test]
+    fn a_room_is_listed_by_names_that_can_be_read_in_full() {
+        let marked = Beacon {
+            title: "Tom's\u{202e} room\u{200b}".to_string(),
+            host: "\u{2066}tom".to_string(),
+            game: "Beyond All Reason\n test-1234".to_string(),
+            map: "Red\u{ad} Comet Remake 1.8".to_string(),
+            ..beacon()
+        };
+        assert_eq!(both_ways(&marked), [Some(beacon()), Some(beacon())]);
+    }
+
+    /// Titles are typed in every language, and with emoji.
+    #[test]
+    fn an_ordinary_room_keeps_its_name() {
+        for title in [
+            "חדר של תום",
+            "علی\u{200c}رضا",
+            "❤\u{fe0f}\u{200d}🔥 room",
+            "👨\u{200d}👩\u{200d}👧",
+        ] {
+            let room = Beacon {
+                title: title.to_string(),
+                ..beacon()
+            };
+            assert_eq!(both_ways(&room), [Some(room.clone()), Some(room.clone())]);
+        }
+        // The mark after an ASCII digit goes and the digit stays.
+        let room = Beacon {
+            title: "1\u{fe0f}\u{20e3} v 1".to_string(),
+            ..beacon()
+        };
+        for heard in both_ways(&room) {
+            assert_eq!(heard.expect("a room").title, "1\u{20e3} v 1");
+        }
+    }
+
+    #[test]
+    fn a_room_with_nothing_to_read_in_a_name_is_not_listed() {
+        let blank = "\u{200b} \u{3164}".to_string();
+        for room in [
+            Beacon {
+                title: blank.clone(),
+                ..beacon()
+            },
+            Beacon {
+                host: blank.clone(),
+                ..beacon()
+            },
+            Beacon {
+                game: blank.clone(),
+                ..beacon()
+            },
+            Beacon {
+                map: blank.clone(),
+                ..beacon()
+            },
+        ] {
+            assert_eq!(both_ways(&room), [None, None]);
+        }
+    }
+
+    /// Both announcements carry one room, so both give it the same names.
+    #[test]
+    fn a_long_name_is_cut_at_the_same_place_in_both_announcements() {
+        let long = Beacon {
+            title: "é".repeat(200),
+            host: "h".repeat(300),
+            game: "g".repeat(300),
+            map: format!("{}\u{200d}👧", "👨".repeat(62)),
+            ..beacon()
+        };
+        let [beacon, mdns] = both_ways(&long);
+        assert_eq!(beacon, mdns);
+        let heard = beacon.expect("a room");
+        assert_eq!(heard.title, "é".repeat(124));
+        assert_eq!(heard.host.len(), 250);
+        assert_eq!(heard.map, "👨".repeat(62), "no joiner is left at the end");
     }
 
     #[test]
@@ -570,10 +701,55 @@ mod tests {
         assert_eq!(rooms[0].players, 5);
         assert_eq!(rooms[0].sources, vec![Source::Mdns]);
 
-        // The two announcements do not share an expiry: seven seconds of
-        // silence means nothing to a record that is only re-sent when it
-        // changes.
-        assert!(dir.list(start + MDNS_EXPIRY, None).is_empty());
+        // Silence means nothing to a record that is only re-sent when it
+        // changes, however long it lasts. Only being told ends it.
+        for quiet in [150, 3600] {
+            let rooms = dir.list(start + Duration::from_secs(quiet), None);
+            assert_eq!(rooms.len(), 1, "gone after {quiet} seconds");
+        }
+        dir.forget(Source::Mdns, "abc123");
+        assert!(dir.list(start + Duration::from_secs(3600), None).is_empty());
+    }
+
+    /// The beacon going quiet costs a room only the beacon.
+    #[test]
+    fn a_room_heard_both_ways_stays_on_mdns_when_its_beacons_stop() {
+        let mut dir = Directory::default();
+        let start = Instant::now();
+        dir.record(Source::Beacon, beacon(), "192.168.0.5".to_string(), start);
+        dir.record(Source::Mdns, beacon(), "192.168.0.5".to_string(), start);
+
+        let rooms = dir.list(start + Duration::from_secs(3600), None);
+        assert_eq!(rooms.len(), 1);
+        assert_eq!(rooms[0].sources, vec![Source::Mdns]);
+    }
+
+    /// Rooms already listed still update when the list is full, and a room that
+    /// has gone quiet does not hold a place.
+    #[test]
+    fn a_full_list_still_updates_the_rooms_in_it() {
+        let numbered = |n: usize| Beacon {
+            id: format!("id{n}"),
+            ..beacon()
+        };
+        let mut dir = Directory::default();
+        let start = Instant::now();
+        let address = || "192.168.0.5".to_string();
+        for n in 0..=MAX_ROOMS {
+            dir.record(Source::Beacon, numbered(n), address(), start);
+        }
+        let mut changed = numbered(0);
+        changed.players = 7;
+        dir.record(Source::Beacon, changed, address(), start);
+        let rooms = dir.list(start, None);
+        assert_eq!(rooms.len(), MAX_ROOMS);
+        assert!(rooms
+            .iter()
+            .any(|room| room.id == "id0" && room.players == 7));
+
+        let later = start + BEACON_EXPIRY;
+        dir.record(Source::Beacon, numbered(MAX_ROOMS), address(), later);
+        assert_eq!(dir.list(later, None).len(), 1);
     }
 
     /// A goodbye packet is what makes a room leave the list at once rather than

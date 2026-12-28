@@ -5,12 +5,13 @@
  * handed back so the Metal tool can find the discs to pick.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 
 import type { MapScene3D } from "@/lib/mapScene";
 import type { MapPoint } from "../../mapDoc";
 import type { MetalGrid } from "../../metalSpots";
 import { createMetalLayer, type MetalLayer } from "./metalLayer";
+import { useSceneLayer } from "./useSceneLayer";
 import type { StartPos } from "./useStartPositionMarkers";
 
 const NO_COPIES: readonly number[] = [];
@@ -36,25 +37,12 @@ export function useMetalLayer(opts: {
     selected = null,
     copies = NO_COPIES,
   } = opts;
-  const ground = useRef(groundAt);
-  ground.current = groundAt;
-
-  const [layer, setLayer] = useState<MetalLayer | null>(null);
-  useEffect(() => {
-    if (!handle || worldWidth <= 0 || worldHeight <= 0) return;
-    const built = createMetalLayer({
-      handle,
-      worldWidth,
-      worldHeight,
-      groundAt: (pos) => ground.current?.(pos) ?? 0,
-    });
-    setLayer(built);
-    return () => {
-      built.dispose();
-      setLayer(null);
-      handle.render();
-    };
-  }, [handle, worldWidth, worldHeight]);
+  const layer = useSceneLayer(createMetalLayer, {
+    handle,
+    worldWidth,
+    worldHeight,
+    groundAt,
+  });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `groundAt` is not read here, it is the signal that the ground the markers stand on has arrived
   useEffect(() => {

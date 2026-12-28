@@ -1081,13 +1081,15 @@ function parseOverrides(value: unknown): UnitOverrides {
 /**
  * Read the added units out of untrusted JSON.
  *
- * A `source` is required, which is what keeps a unit built in the lego builder
- * out of a project (issue #2651). That unit is a real `units/<name>.lua` file
- * in the game folder, read off the folder each time rather than held anywhere,
- * so it has an `origin` and no `source`. The page never writes one into the
- * project's own store, and requiring a `source` here means a file that somehow
- * carries one loads without it rather than pinning a stale copy of a definition
- * the game already owns.
+ * An `origin` with no `source` marks a unit built in the lego builder, which
+ * stays out of a project (issue #2651). That unit is a real `units/<name>.lua`
+ * file in the game folder, read off the folder each time rather than held
+ * anywhere. The page never writes one into the project's own store, so a file
+ * that somehow carries one loads without it rather than pinning a stale copy of
+ * a definition the game already owns.
+ *
+ * A unit with neither came from a decoded tweak set (`planProjectFromDecoded`)
+ * and is kept (issue #6786).
  */
 function parseClones(value: unknown): UnitClones {
   const source = asRecord(value);
@@ -1097,11 +1099,14 @@ function parseClones(value: unknown): UnitClones {
     const clone = asRecord(raw);
     const def = asRecord(clone?.def);
     if (!clone || !def) continue;
-    if (typeof clone.source !== "string") continue;
+    const { source: copiedFrom } = clone;
+    if (copiedFrom === undefined) {
+      if (clone.origin !== undefined) continue;
+    } else if (typeof copiedFrom !== "string") continue;
     const beforePost = parsePostChange(clone.beforePost);
     const parsed: UnitClone = {
       key,
-      source: clone.source,
+      ...(copiedFrom === undefined ? {} : { source: copiedFrom }),
       replacesGameUnit: clone.replacesGameUnit === true,
       def,
       ...(beforePost ? { beforePost } : {}),

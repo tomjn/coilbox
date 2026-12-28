@@ -75,6 +75,10 @@ vi.mock("@/content/compatSettings", () => ({
   useCompatSettings: () => [{}],
 }));
 vi.mock("@/play/compatTarget", () => ({ resolveCompatTarget }));
+const { useGameFeatures } = vi.hoisted(() => ({
+  useGameFeatures: vi.fn(),
+}));
+vi.mock("@/lib/mapFeatures/useGameFeatures", () => ({ useGameFeatures }));
 vi.mock("@/content/useGameUnits", () => ({
   useGameUnits: () => ({ units: [], archive: null }),
 }));
@@ -150,6 +154,7 @@ beforeEach(() => {
   scanState.error = null;
   scanState.games = [];
   resolveCompatTarget.mockResolvedValue({ kind: "off" });
+  useGameFeatures.mockReturnValue({ features: [], loading: false });
   clean();
   contentListReplays.mockResolvedValue({ replays: [{ path: "/old.sdfz" }] });
   detectBattleResult.mockResolvedValue({ outcome: "ambiguous", replay: null });
@@ -231,6 +236,71 @@ describe("the engine log after a scenario test run", () => {
     ).toBeTruthy();
     expect(playInfolog).not.toHaveBeenCalled();
     expect(screen.queryByText(REFUSED)).toBeNull();
+  });
+});
+
+/**
+ * Issue #6842. An author's test is refused over a feature the game does not
+ * have, so the launch is handed the game's features. A player's is not.
+ */
+describe("the features a launch is checked against", () => {
+  const features = [{ name: "rock" }];
+  function withFeature(): Scenario {
+    return {
+      ...newScenario("Demo"),
+      features: [
+        { id: "f1", featureDef: "obelisk", pos: { x: 1, z: 1 }, heading: 0 },
+      ],
+    };
+  }
+  /** The read as the hook answers it: nothing unless it was asked for. */
+  function reads(loading: boolean) {
+    useGameFeatures.mockImplementation(
+      (_game: string, _map: string, enabled: boolean) =>
+        enabled && !loading
+          ? { features, loading: false }
+          : { features: [], loading: enabled && loading },
+    );
+  }
+
+  it("are the game's own when an author tests", async () => {
+    reads(false);
+    render(<ScenarioTestDrawer scenario={withFeature()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Test in game" }));
+
+    await vi.waitFor(() => expect(launchScenario).toHaveBeenCalled());
+    expect(launchScenario.mock.calls[0][0].features).toEqual(features);
+  });
+
+  it("are waited for, so a quick press is not a launch without the check", () => {
+    reads(true);
+    const { rerender } = render(
+      <ScenarioTestDrawer scenario={withFeature()} />,
+    );
+    const button = () => screen.getByRole<HTMLButtonElement>("button");
+    expect(button().disabled).toBe(true);
+
+    reads(false);
+    rerender(<ScenarioTestDrawer scenario={withFeature()} />);
+    expect(button().disabled).toBe(false);
+  });
+
+  it("are left out for a player, and never waited for", async () => {
+    reads(true);
+    render(<ScenarioTestDrawer scenario={withFeature()} mode="play" />);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+
+    await vi.waitFor(() => expect(launchScenario).toHaveBeenCalled());
+    expect(launchScenario.mock.calls[0][0].features).toBeUndefined();
+  });
+
+  it("are not read for a scenario that places none", async () => {
+    reads(true);
+    render(<ScenarioTestDrawer scenario={newScenario("Demo")} />);
+    fireEvent.click(screen.getByRole("button", { name: "Test in game" }));
+
+    await vi.waitFor(() => expect(launchScenario).toHaveBeenCalled());
+    expect(launchScenario.mock.calls[0][0].features).toBeUndefined();
   });
 });
 

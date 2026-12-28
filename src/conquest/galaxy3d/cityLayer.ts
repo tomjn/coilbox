@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { GalaxyDoc } from "../model";
 import { NEUTRAL } from "../model";
+import { OVER_SHADOWS } from "./cloudShadowLayer";
 import { factionSides } from "./factionShape";
 import { bendObject, FLAT_RADIUS } from "./globe/bend";
 import type { GroundLayer, RoadStyle } from "./groundLayer";
@@ -474,8 +475,10 @@ export function buildCityLayer(
   galaxy.nodes.forEach((n, i) => {
     if (n.outline) return;
     const [x, groundY, z] = surface.mapToWorld(n.pos[0], n.pos[1]);
-    const mats = [0, 1, 2, 3, 4].map(() => new THREE.MeshBasicMaterial());
-    const poleMat = new THREE.MeshBasicMaterial();
+    const mats = [0, 1, 2, 3, 4].map(
+      () => new THREE.MeshBasicMaterial({ transparent: true }),
+    );
+    const poleMat = new THREE.MeshBasicMaterial({ transparent: true });
     disposables.push(...mats, poleMat);
     const group = new THREE.Group();
     group.name = `city-marker:${n.id}`;
@@ -484,6 +487,7 @@ export function buildCityLayer(
     pole.raycast = () => {};
     const badge = new THREE.Mesh(badgeGeoFor(0), mats);
     badge.raycast = () => {};
+    for (const part of [pole, badge]) part.renderOrder = OVER_SHADOWS;
     // The badge turns to face the camera each time it is drawn.
     group.add(pole, badge);
     bendObject(pole, radius);

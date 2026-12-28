@@ -1,0 +1,7 @@
+#define ADD(x, y) x + y
+piece base, arm;
+static-var a;
+Create()
+{
+	a = ADD(1);
+}

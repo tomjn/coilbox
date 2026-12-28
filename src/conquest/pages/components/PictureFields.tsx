@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Globe, Map as MapIcon } from "lucide-react";
 import { PictureChoice, type PictureOption } from "@/components/PictureChoice";
 import { isMapWorld, type MapWorld } from "../../generateChoices";
-import { locationCount, locationNounKey } from "../../mapStyle";
+import { locationCount } from "../../mapStyle";
 import type { MapSkin } from "../../model";
 import { isPlanetId, PLANETS, type PlanetId, planetOf } from "../../planets";
 import { RADIUS_CHOICES, systemCountWithin } from "../../realstars";
@@ -21,9 +21,8 @@ import theatreTile from "./styleTiles/theatre.jpg";
 
 /**
  * The five controls that decide what a generated map looks like, each as a row
- * of pictures. Each offers what its dropdown offered, with the same values, so
- * choosing by picture makes the map choosing from the list did. They hold no
- * state, and a caller passes the choice and what to do with a change.
+ * of pictures. They hold no state, and a caller passes the choice and what to do
+ * with a change.
  */
 
 /**
@@ -41,7 +40,7 @@ const STYLE_TILES: Record<MapSkin, string> = {
   territories: territoriesTile,
 };
 
-/** The short name a style's tile carries. The list's own is longer. */
+/** The short name a style's tile carries. */
 const styleName = (style: MapSkin) => {
   switch (style) {
     case "galaxy":
@@ -187,6 +186,7 @@ export function ShapeChoice({
       value: o.value,
       label: o.label,
       picture: <ShapeSilhouette shape={o.value} />,
+      wide: o.value === "realstars",
     }),
   );
   return (
@@ -212,10 +212,7 @@ export function SizeChoice({
   value: number;
   onChange: (nodeCount: number) => void;
 }) {
-  const options: PictureOption<string>[] = sizeOptions(
-    ceiling,
-    locationNounKey(style),
-  ).map((o) => ({
+  const options: PictureOption<string>[] = sizeOptions(ceiling).map((o) => ({
     value: o.value,
     label: sizeName(Number(o.value)),
     hidden: locationCount(style, Number(o.value)),
@@ -247,7 +244,7 @@ export function RadiusChoice({
     return {
       value: o.value,
       label: t`${ly} ly`,
-      // The list's own wording, which says light years and the count.
+      // Says light years in full, and the count.
       hidden: o.label,
     };
   });

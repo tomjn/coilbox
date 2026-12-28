@@ -142,7 +142,7 @@ export function ScatterFields({
   const { t } = useLingui();
   const { scatter, setScatter, types, typesLoading, source } = useFeatureTool();
 
-  /** Commit a distance in elmos, ignoring anything below the least spacing. */
+  /** Commit a distance in elmos, raised to the least spacing when below it. */
   const distance = (key: "radius" | "spacing") => (n: number) =>
     setScatter({ [key]: Math.max(MIN_SPACING, n) });
 

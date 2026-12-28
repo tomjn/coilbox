@@ -132,9 +132,10 @@ import {
   applySnap,
   clearAnchors,
   forceUniformScale,
-  PLACE_CONNECTOR_HINT,
+  placeConnectorHint,
   showSeat,
   showTargetAnchors,
+  vertexSnapHint,
 } from "./anchorsAndSnapping";
 import { disposeBaked } from "./bakedPlayback";
 import { disposeBalance } from "./balanceLayer";
@@ -181,6 +182,7 @@ import {
   commitAim,
   commitGizmo,
   commitGroup,
+  commitPivot,
   dragGroup,
   pieceIdOf,
   snapPoseDrag,
@@ -247,10 +249,13 @@ import { useModelSceneSync } from "./useModelSceneSync";
 import { useModelSelection } from "./useModelSelection";
 import { useModelShortcuts } from "./useModelShortcuts";
 import { useOverlap } from "./useOverlap";
+import { usePivotTool } from "./usePivotTool";
 import { usePoseMode } from "./usePoseMode";
 import { useProportionHandles } from "./useProportionHandles";
 import { useScriptFrameStepping } from "./useScriptFrameStepping";
 import { useSkeleton } from "./useSkeleton";
+import { type SplitTool, useSplitTool } from "./useSplitTool";
+import { useStandInHold } from "./useStandInHold";
 import { useWeaponReach } from "./useWeaponReach";
 import { ViewKey } from "./ViewKey";
 import { ViewportBar } from "./ViewportBar";
@@ -688,6 +693,16 @@ interface Props {
      */
     onAimChange?: (mid: [number, number, number]) => void;
   };
+  /** The turning point tool (#7278). Absent leaves it off. */
+  pivotTool?: {
+    /** The piece the tool is on, or null while it is off. */
+    pieceId: string | null;
+    /** A dragged or clicked point, in the piece's own space. One edit. */
+    onChange: (pieceId: string, pivot: [number, number, number]) => void;
+    onStop: () => void;
+  };
+  /** The split tool (#7280), or null while it is off. */
+  splitTool?: SplitTool | null;
   /** The skeleton's proportions, while their panel is open (issue #3253).
    *  Absent leaves the handles off. */
   proportions?: {
@@ -741,6 +756,8 @@ export function ModelViewport({
   collisionEditing,
   posing,
   aimPoint,
+  pivotTool,
+  splitTool = null,
   proportions,
   guides,
   packResize,
@@ -794,6 +811,8 @@ export function ModelViewport({
     onPieceCollisionVolumeChange,
   } = collisionEditing;
   const { showAimPoint = false, onAimChange } = aimPoint;
+  const pivotPieceId = pivotTool?.pieceId ?? null;
+  const onPivotChange = pivotTool?.onChange;
   // Playing a script and posing both own the groups, so playing wins.
   const posingOn = (posing?.on ?? false) && !playing;
   const poseOffsets = posing?.offsets ?? NO_OFFSETS;
@@ -816,8 +835,10 @@ export function ModelViewport({
   const [snapped, setSnapped] = useState(false);
   /** The name of the anchor a drag seated against, when it had one. */
   const [snappedTo, setSnappedTo] = useState<string | null>(null);
+  /** The piece whose vertex a drag or the measure tool is on. */
+  const [vertexOf, setVertexOf] = useState<string | null>(null);
   /** The part unit a move is stepping in, while one is. */
-  const [steppedBy, setSteppedBy] = useState<number | null>(null);
+  const [steppedBy, setSteppedBy] = useState<string | null>(null);
   const [slidBy, setSlidBy] = useState<string | null>(null);
   /** What a pack block face drag says about the size it is on. */
   const [resizeNote, setResizeNote] = useState<string | null>(null);
@@ -979,6 +1000,8 @@ export function ModelViewport({
   onPieceVolumeChangeRef.current = onPieceCollisionVolumeChange;
   const onAimChangeRef = useRef(onAimChange);
   onAimChangeRef.current = onAimChange;
+  const onPivotChangeRef = useRef(onPivotChange);
+  onPivotChangeRef.current = onPivotChange;
   const onPoseRef = useRef(onPose);
   onPoseRef.current = onPose;
   const onPackResizeRef = useRef(onPackResize);
@@ -1202,6 +1225,15 @@ export function ModelViewport({
       aimMark.renderOrder = 5;
       aimMark.visible = false;
       overlay.add(aimMark);
+      const pivotMaterial = dotMaterial(
+        AIM_DOT,
+        renderer.getPixelRatio(),
+        false,
+      );
+      const pivotMark = points([0, 0, 0], null, pivotMaterial);
+      pivotMark.renderOrder = 5;
+      pivotMark.visible = false;
+      overlay.add(pivotMark);
 
       const root = new THREE.Group();
       scene.add(root);
@@ -1492,11 +1524,17 @@ export function ModelViewport({
         pieceCollisionBoxes: new Map(),
         editPieceId: null,
         onPieceVolumeChangeRef,
+        playing: false,
         posing: false,
         onPoseRef,
         editAim: false,
         onAimChangeRef,
         aimMark,
+        editPivotId: null,
+        pivotMark,
+        pivotFrom: null,
+        onPivotChangeRef,
+        splitTool: null,
         weaponReach: null,
         jointLimits: null,
         balance: null,
@@ -1533,6 +1571,7 @@ export function ModelViewport({
         render,
         framed: false,
         snapping: true,
+        vertexSnap: false,
         onSnapChange: () => {},
         projectRef,
         packRef,
@@ -1603,7 +1642,11 @@ export function ModelViewport({
         const dragged = gizmo.object;
         if (dragged === state.collision) commitCollision(state);
         else if (dragged === state.aimMark) commitAim(state);
-        else if (dragged === groupPivot) commitGroup(state);
+        else if (dragged === state.pivotMark) {
+          // `commitPivot` does not say the drag is over.
+          state.onSnapChange(false);
+          commitPivot(state);
+        } else if (dragged === groupPivot) commitGroup(state);
         else if (dragged && dragged === handleBox(state))
           commitPieceCollision(state);
         else commitGizmo(state);
@@ -1752,6 +1795,8 @@ export function ModelViewport({
           pieceEditMaterial.dispose();
           state.aimMark.geometry.dispose();
           aimMaterial.dispose();
+          state.pivotMark.geometry.dispose();
+          pivotMaterial.dispose();
           if (state.weaponReach) disposeWeaponReach(state.weaponReach);
           if (state.jointLimits) disposeJointLimits(state.jointLimits);
           if (state.balance) disposeBalance(state.balance);
@@ -1946,6 +1991,27 @@ export function ModelViewport({
     showAimPoint,
     uniformScale,
     posingOn,
+    pivotPieceId !== null,
+  );
+  const otherClicks = {
+    measuring: measure.active,
+    stopMeasuring: () => measure.setActive(false),
+    pickingGuide: pickingGuide !== null,
+    stopPickingGuide: () => setPickingGuide(null),
+  };
+  usePivotTool(sceneRef, reduceMotion, {
+    pieceId: pivotPieceId,
+    project,
+    onStop: () => pivotTool?.onStop(),
+    ...otherClicks,
+  });
+  useSplitTool(
+    sceneRef,
+    reduceMotion,
+    splitTool,
+    project,
+    selectedIds,
+    otherClicks,
   );
   usePoseMode(
     sceneRef,
@@ -1991,12 +2057,7 @@ export function ModelViewport({
     drawDrivePath(state, drivePathPoints, ground.shape, ownPath);
     state.render();
   }, [drivePathPoints, ground.shape, ownPath]);
-  // A stand-in let go after a drag waits where it was put for the track that
-  // puts it there, which is the next placement the panel sends.
-  useEffect(() => {
-    const state = sceneRef.current;
-    if (state && standIn) state.standInHeld = false;
-  }, [standIn]);
+  useStandInHold(sceneRef, standIn);
   useEffectsAtlas(sceneRef, effectsAtlas, reduceMotion);
 
   // The toggle only ever hides the stand-in mesh itself: the track and nano
@@ -2010,7 +2071,6 @@ export function ModelViewport({
   useScriptFrameStepping(sceneRef, {
     playing,
     reduceMotion,
-    selectedIds,
     scriptPaused,
     scriptTimeline,
     scriptFrame,
@@ -2031,6 +2091,7 @@ export function ModelViewport({
     selectedIdsRef,
     setSnapped,
     setSnappedTo,
+    setVertexOf,
     setSteppedBy,
     setSlidBy,
     setMode,
@@ -2132,6 +2193,7 @@ export function ModelViewport({
 
   // What the line at the foot of the view says about the gesture in progress.
   function hintText(): string {
+    if (vertexOf !== null) return vertexSnapHint(vertexOf);
     if (measure.active) {
       const stopKey = shortcutLabel("measure-stop");
       return t`Click two points to measure, or drag an end to move it. ${stopKey} to leave`;
@@ -2142,7 +2204,11 @@ export function ModelViewport({
         ? t`Click the model to put a ${axisName} line there. Escape to stop`
         : t`Click the model to put a ${axisName} plane there. Escape to stop`;
     }
-    if (placingAnchor) return PLACE_CONNECTOR_HINT;
+    if (pivotPieceId !== null) {
+      return t`Drag the point, or click the piece to put it on a vertex. Escape to stop`;
+    }
+    if (splitTool) return t`Click a group to pick it. Escape to stop`;
+    if (placingAnchor) return placeConnectorHint();
     if (placingPart) {
       const faceKey = shortcutLabel("place-face");
       const twistKey = shortcutLabel("place-twist");
@@ -2183,7 +2249,7 @@ export function ModelViewport({
           sit over (#5414): that view is drawn in what the bands leave. */}
       <div
         ref={containerRef}
-        className={`absolute inset-0 ${placingAnchor || placingPart || pickingGuide || measure.active ? "cursor-crosshair" : ""}`}
+        className={`absolute inset-0 ${placingAnchor || placingPart || pickingGuide || measure.active || pivotPieceId !== null || splitTool ? "cursor-crosshair" : ""}`}
         style={
           crowded && !fourViews
             ? { top: bands.top, bottom: bands.bottom, left: bands.left }
@@ -2263,7 +2329,8 @@ export function ModelViewport({
                     // A collision volume is measured along the model's own axes and
                     // has nothing to turn, so the handles for it are move and scale.
                     // The aim point is a point: move is all it has.
-                    const off = showAimPoint
+                    const moveOnly = showAimPoint || pivotPieceId !== null;
+                    const off = moveOnly
                       ? id !== "translate"
                       : editingVolume && id === "rotate";
                     return (
@@ -2283,7 +2350,7 @@ export function ModelViewport({
                           </TipButton>
                         </TooltipTrigger>
                         <TooltipContent side="right">
-                          {!off
+                          {!off || pivotPieceId !== null
                             ? t`${label} (${key})`
                             : showAimPoint
                               ? t`An aim point is one point, so it only moves`

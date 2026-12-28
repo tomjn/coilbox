@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { describeError } from "@/i18n/uiError";
 import { campaignDelete, campaignSave } from "./bindings";
+import { deleteCampaign, saveCampaign } from "./campaignDocuments";
 import { refreshCampaigns } from "./campaigns";
 import { materializeCampaignImages, type UnstoredFile } from "./images";
 import { type Campaign, type ProgressFile, UNIT_FILE } from "./model";
@@ -187,6 +188,8 @@ async function removeOld(
   replace: ReplaceOptions,
 ): Promise<string | undefined> {
   const title = old.title;
+  // A change to the old copy that could not be written counts as one below.
+  const saved = await saveCampaign(old.id);
   let stored: Awaited<ReturnType<typeof refreshCampaigns>>;
   try {
     stored = await refreshCampaigns();
@@ -204,7 +207,7 @@ async function removeOld(
   const now = stored.find(
     (l) => l.source === "local" && l.campaign.id === old.id,
   )?.campaign;
-  if (now && JSON.stringify(now) !== JSON.stringify(old)) {
+  if (!saved || (now && JSON.stringify(now) !== JSON.stringify(old))) {
     return t`The new copy of ${title} is saved with your progress. The old copy was kept because it changed while the file was being imported.`;
   }
   if (replace.launching()) {
@@ -217,7 +220,7 @@ async function removeOld(
     // Units game first, so a folder that cannot be removed leaves the campaign
     // to retry, as deleting one does.
     if (replace.dataDir) await removeUnitsGame(old.id, replace.dataDir);
-    await campaignDelete({ id: old.id });
+    await deleteCampaign(old.id);
   } catch (e) {
     const reason = describeError(e);
     return t`The new copy of ${title} is saved with your progress. The old copy could not be removed (${reason}). You can delete it from the list.`;

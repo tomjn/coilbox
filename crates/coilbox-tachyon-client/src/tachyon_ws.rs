@@ -21,6 +21,7 @@
 //! those closes are hard disconnects rather than rejected messages. So the send
 //! path carries its own limiter and every close surfaces its code and body.
 
+use std::net::IpAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -132,8 +133,9 @@ impl std::fmt::Display for WsError {
 /// Watches every text frame crossing a socket, for the protocol console. The
 /// first argument is the direction, `"in"` or `"out"`, and the second the frame.
 ///
-/// Frames are safe to show. The bearer token is presented as an HTTP header on
-/// the upgrade and never appears in one.
+/// The bearer token is presented as an HTTP header on the upgrade and never
+/// appears in a frame. A match's password does, so a watcher that shows frames
+/// puts them through `coilbox_lobby_protocol::redact_json` first.
 pub type WireTap = Box<dyn Fn(&str, &str) + Send + Sync>;
 
 /// A live Tachyon WebSocket.
@@ -367,8 +369,8 @@ impl Endpoint {
 }
 
 /// Whether a host names this machine. Expects an IPv6 address without brackets.
-fn is_loopback(host: &str) -> bool {
-    host == "localhost" || host == "::1" || host.starts_with("127.")
+pub(crate) fn is_loopback(host: &str) -> bool {
+    host == "localhost" || host.parse::<IpAddr>().is_ok_and(|ip| ip.is_loopback())
 }
 
 /// Turn a failed upgrade into the split a user can act on. An HTTP response means
@@ -483,6 +485,14 @@ mod tests {
     #[test]
     fn ipv6_non_loopback_is_still_refused_over_ws() {
         assert!(Endpoint::parse("ws://[2001:db8::1]:4000/").is_err());
+    }
+
+    #[test]
+    fn ws_is_allowed_for_loopback_addresses_only() {
+        assert!(Endpoint::parse("ws://127.0.0.1:1/").is_ok());
+        assert!(Endpoint::parse("ws://127.8.9.10:1/").is_ok());
+        assert!(Endpoint::parse("ws://127.example.com/").is_err());
+        assert!(Endpoint::parse("ws://127.0.0.1.example.com/").is_err());
     }
 
     #[test]

@@ -27,11 +27,23 @@ const PIECE_CALL =
   /\bpiece\s*(?:\(([^)]*)\)|("[^"]+"|'[^']+'|\[\[[^\]]+\]\]))/g;
 const STRING_LITERAL = /"([^"]+)"|'([^']+)'|\[\[([^\]]+)\]\]/g;
 
+/** A comment, or a string that could hold what looks like one. */
+const COMMENT_OR_STRING =
+  /--\[(=*)\[[\s\S]*?(?:\]\1\]|$)|--[^\n]*|\[(=*)\[[\s\S]*?(?:\]\2\]|$)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?/g;
+
+/** The script with its comments as spaces, so every other character keeps its
+ *  place. */
+function blankComments(lua: string): string {
+  return lua.replace(COMMENT_OR_STRING, (text) =>
+    text.startsWith("--") ? text.replace(/[^\n]/g, " ") : text,
+  );
+}
+
 /** Every piece name a script's `piece(...)` calls name, in order, with its
- *  place in the text so it can be rewritten. */
+ *  place in the text so it can be rewritten. A commented call names nothing. */
 export function pieceNameLiterals(lua: string): PieceNameLiteral[] {
   const found: PieceNameLiteral[] = [];
-  for (const call of lua.matchAll(PIECE_CALL)) {
+  for (const call of blankComments(lua).matchAll(PIECE_CALL)) {
     const args = call[1] ?? call[2];
     const argsAt = call.index + call[0].indexOf(args);
     for (const literal of args.matchAll(STRING_LITERAL)) {

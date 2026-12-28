@@ -36,9 +36,15 @@ import {
   UnitGameProvider,
   UnitPickerButton,
 } from "../../../content/pages/components/UnitPicker";
-import { mediaKind, refIsVideo } from "../../../lib/assetUrl";
+import {
+  IMAGE_EXTS,
+  mediaKind,
+  refIsVideo,
+  VIDEO_EXTS,
+} from "../../../lib/assetUrl";
 import { campaignImageImport, campaignMediaImport } from "../../bindings";
 import { captionsWillNotShow, layoutFallsBack } from "../../briefing";
+import { saveFailure, useCampaignDocument } from "../../campaignDocuments";
 import { withLocation } from "../../map/change";
 import { campaignLocations } from "../../map/locations";
 import { useCampaignMap } from "../../map/useCampaignMap";
@@ -493,7 +499,7 @@ function Group({
  * the stored document, which had never named an import Apply had not committed
  * yet (issues #2210 and #2231). Saving on change closes that gap. The stored
  * document names an import the moment it is made, so replacing one, emptying
- * the slot, or reverting the lot all go through the page's own `persistMedia`,
+ * the slot, or reverting the lot all go through the campaign's owner,
  * which deletes what the document stops naming once the write has landed. The
  * files the mission named when the drawer opened are the exception. Revert can
  * put them back, so `onHold` keeps them until the drawer closes (issue #6716).
@@ -506,7 +512,7 @@ export function MissionEditorDrawer({
   mission: initial,
   scenarios = [],
   builtUnits,
-  campaign,
+  campaign: openedWith,
   onSave,
   onSaveCast,
   onHold,
@@ -566,6 +572,8 @@ export function MissionEditorDrawer({
   const [mission, setMission] = useState<CampaignMission>(initial);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
   const [error, setError] = useState<string | null>(null);
+  // As it is now, because the drawer can outlive a change made elsewhere.
+  const campaign = useCampaignDocument(campaignId)?.campaign ?? openedWith;
   const map = useCampaignMap(campaign ?? null);
   const locations = campaign ? campaignLocations(campaign, map) : null;
   // The mission this was last seeded from, the mission as it stands, and the
@@ -583,8 +591,7 @@ export function MissionEditorDrawer({
   const writeCast = useRef(onSaveCast);
   writeCast.current = onSaveCast;
   // Speakers a caption import added, whose write has not landed. The cast the
-  // script editors list is the campaign's and these: the `campaign` handed in
-  // was fixed when the drawer opened, so it never learns of an import's.
+  // script editors list is the campaign's and these.
   const [addedCast, setAddedCast] = useState<CastMember[]>([]);
   const owedCast = useRef<CastMember[]>([]);
   const cast = [
@@ -636,6 +643,9 @@ export function MissionEditorDrawer({
     setSave({ kind: "saving" });
     try {
       await send(next);
+      // The campaign's owner keeps a refused change rather than throwing.
+      const refused = saveFailure(campaignId);
+      if (refused !== undefined) throw new Error(refused);
       setError(null);
       setSave({ kind: "saved", at: new Date() });
     } catch (e) {
@@ -774,17 +784,7 @@ export function MissionEditorDrawer({
         filters: [
           {
             name: t`Image or video`,
-            extensions: [
-              "png",
-              "jpg",
-              "jpeg",
-              "webp",
-              "bmp",
-              "mp4",
-              "webm",
-              "mov",
-              "ogv",
-            ],
+            extensions: [...IMAGE_EXTS, ...VIDEO_EXTS],
           },
         ],
       });
@@ -864,7 +864,7 @@ export function MissionEditorDrawer({
           <p className="text-xs text-muted-foreground">
             <Trans>Changes save as you make them.</Trans>
           </p>
-          <SaveStatus state={save} onRetry={() => void persist(mission)} />
+          <SaveStatus kept state={save} onRetry={() => void persist(mission)} />
         </div>
         {/* The mission row's own two lines, kept on screen whatever is shut
             below (issue #2261). Three of the four groups start collapsed, and

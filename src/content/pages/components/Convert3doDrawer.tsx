@@ -206,7 +206,6 @@ export function Convert3doDrawer({
       {result && (
         <Report
           result={result}
-          onOpen={setOutDir}
           gameDir={gameDir}
           enginePath={enginePath}
           dataDir={dataDir}
@@ -220,14 +219,12 @@ export function Convert3doDrawer({
 /** What the run did, and everything it could not do properly. */
 function Report({
   result,
-  onOpen,
   gameDir,
   enginePath,
   dataDir,
   archive,
 }: {
   result: Convert3doResult;
-  onOpen: (dir: string) => void;
   gameDir: string | null;
   enginePath: string;
   dataDir: string;
@@ -258,7 +255,6 @@ function Report({
           size="sm"
           className="gap-1.5"
           onClick={() => {
-            onOpen(result.outDir);
             contentOpenPath({ path: result.outDir }).catch(() => {});
           }}
         >

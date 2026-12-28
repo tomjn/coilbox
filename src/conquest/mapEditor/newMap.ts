@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { hslToHex } from "@/lib/teamColor";
 import type { MapKind, ResolvedManifest } from "../handmade/manifest";
 import { slugifyName } from "../handmade/manifest";
@@ -52,8 +53,11 @@ export function mapSize(
 /** The faction every new map starts with. */
 const PLAYER_FACTION = "player";
 
-/** The one location every new map starts with. */
-const FIRST_LOCATION = { id: "loc-1", name: "Location 1" };
+/** The name a new location gets, in the app's language when it is made. The map
+ * keeps it from then on, and its author can change it. */
+export function newLocationName(n: number): string {
+  return t`Location ${n}`;
+}
 
 /**
  * The colour of province number `n` in its regions image: hue `n` times 137.5
@@ -110,7 +114,7 @@ export function startingManifest(map: StartingMap): ResolvedManifest {
     factions: [
       {
         id: PLAYER_FACTION,
-        name: "Player",
+        name: t`Player`,
         color: FACTION_COLORS[0],
         playable: true,
       },
@@ -123,7 +127,12 @@ export function startingManifest(map: StartingMap): ResolvedManifest {
     roads: [],
     models: [],
   };
-  const first = { ...FIRST_LOCATION, owner: PLAYER_FACTION, capital: true };
+  const first = {
+    id: "loc-1",
+    name: newLocationName(1),
+    owner: PLAYER_FACTION,
+    capital: true,
+  };
   if (map.kind === "space") {
     return { ...base, locations: [{ ...first, pos: middle }] };
   }

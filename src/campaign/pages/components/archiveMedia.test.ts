@@ -47,6 +47,12 @@ describe("filterArchiveFilesByType", () => {
     );
   });
 
+  it("leaves out a WebP, which the import cannot read (issue #6774)", () => {
+    expect(
+      filterArchiveFilesByType([entry("unitpics/commander.webp")], "image"),
+    ).toEqual([]);
+  });
+
   it("keeps only audio extensions for the audio type", () => {
     expect(filterArchiveFilesByType(files, "audio").map((f) => f.path)).toEqual(
       ["sounds/voice.ogg", "sounds/explosion.wav"],

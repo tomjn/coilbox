@@ -372,7 +372,8 @@ pub(crate) fn resolve(
     let checksum = crate::dataset::primary_mod_checksum(us, game_archive);
     let key = checksum
         .as_deref()
-        .map(|c| infocache::unitdefs_key(game_archive, c));
+        .map(|c| infocache::content_identity(us, game_archive, c))
+        .map(|identity| infocache::unitdefs_key(game_archive, &identity));
     let cache = cache_dir.zip(key.as_deref());
     if let Some((dir, key)) = cache {
         if let Some(hit) = infocache::read::<UnitDefsOutput>(dir, key) {

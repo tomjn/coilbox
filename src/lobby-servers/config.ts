@@ -11,8 +11,8 @@ import { hostIdentity } from "./sameServer";
  * The wire protocol a lobby server speaks. See `docs/internal/tachyon-protocol.md`.
  *
  * `zerok` is Zero-K's own line protocol, which is neither of the other two: a
- * command name and a JSON object over plain TCP, defined by C# classes rather
- * than by a published schema. See `crates/coilbox-zerok-protocol`.
+ * command name and a JSON object over plain TCP, with no published schema. The
+ * messages coilbox uses are listed in `crates/coilbox-zerok-protocol`.
  */
 export type LobbyProtocol = "tasserver" | "tachyon" | "zerok";
 

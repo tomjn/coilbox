@@ -22,6 +22,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { SplatChannels } from "@/content/bindings";
 import {
   createFeaturesLayer,
+  type FeatureGround,
+  type FeaturesLayer,
   type MapFeatureSet,
 } from "@/lib/mapFeatures/featuresLayer";
 import type { MapScene3D } from "@/lib/mapScene";
@@ -52,6 +54,7 @@ import {
 } from "../../heightGrid";
 import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
+import { useImageVersion } from "../../imageFiles";
 import { type LiveHeights, useLiveHeights } from "../../liveHeights";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { clearOfFog } from "../../noFog";
@@ -80,12 +83,11 @@ import { placeSunLight, SUN_MARK_NAME } from "./sunMark";
 import { type ExpandBounds, useExpandedFrame } from "./useExpandedFrame";
 import { useGroundArt } from "./useGroundArt";
 import { type SeaFloorStage, useSeaFloorLayer } from "./useSeaFloorLayer";
+import { type KeepTexture, useTextures } from "./useTextures";
 import { useWholeMapView } from "./useWholeMapView";
 import { waterRipples } from "./waterRipples";
 import { WheelCoalescer } from "./wheelCoalescer";
-import { groundHit, releaseWheel } from "./wheelGate";
-
-export type { HeightWords };
+import { groundHit } from "./wheelGate";
 
 type Rgb = [number, number, number];
 
@@ -139,7 +141,6 @@ function makeProceduralCloud(): THREE.Texture {
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    ctx.clearRect(0, 0, size, size);
     // A faint continuous base so the gaps between blobs read as thinner overcast
     // rather than clear holes (which looked like confetti on glass).
     ctx.fillStyle = "rgba(255,255,255,0.1)";
@@ -268,8 +269,7 @@ function generatedSkyTexture(appearance?: MapAppearance | null): THREE.Texture {
  * that would not read as words. */
 const HEIGHT_MAX = 1024;
 const TEXTURE_MAX = 2048;
-/** Plane subdivisions. ~524k tris — still cheap, and the ≤1024px heightmap is the
- * real detail bound, so more segments wouldn't show. */
+/** Plane subdivisions. ~524k tris, still cheap. */
 const SEGMENTS = 512;
 /** Samples a height grid is decimated to on each axis before it becomes a
  * texture. The mesh has this many vertices a side, so horizontal detail past it
@@ -311,7 +311,6 @@ type Stage = {
   handle: MapScene3D & {
     terrain: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   };
-  renderer: THREE.WebGLRenderer;
   /** Lift the ground by a height texture whose 0 and 1 are `min` and `max`
    *  in engine heights, or lay it flat again with null. */
   setRelief: (
@@ -372,6 +371,19 @@ type NormalSplatTextures = Omit<SplatTextures, "detail"> & {
   normals: THREE.Texture[];
   alpha: boolean;
 };
+
+/** Weights, patterns and normals are data, which the engine uses as stored. */
+async function loadData(
+  keep: KeepTexture,
+  src: string,
+  wrap: THREE.Wrapping,
+): Promise<THREE.Texture> {
+  const tex = keep(await new THREE.TextureLoader().loadAsync(src));
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = wrap;
+  tex.wrapT = wrap;
+  return tex;
+}
 
 /** The texture the engine makes when one will not load (`CBitmap::AllocDummy`
  *  and `CreateSplatDetailTextures`): one pixel of `rgba`, read as data. */
@@ -486,15 +498,65 @@ function tileSeaTexture(art: GroundArt | null): THREE.DataTexture {
   return texture;
 }
 
+/** A layer of the things that stand on the ground, built from `set`. Shown or
+ *  hidden by `visible` without being built again. */
+function useStandingLayer(
+  {
+    stage,
+    ground,
+    posts,
+    worldWidth,
+    worldHeight,
+  }: {
+    stage: { handle: MapScene3D } | null;
+    ground: {
+      field: FeatureGround["field"];
+      min: number;
+      max: number;
+    } | null;
+    posts: boolean;
+    worldWidth: number;
+    worldHeight: number;
+  },
+  set: MapFeatureSet | null | undefined,
+  visible: boolean,
+) {
+  const visibleRef = useRef(visible);
+  visibleRef.current = visible;
+  const [layer, setLayer] = useState<FeaturesLayer | null>(null);
+  useEffect(() => {
+    if (!stage || !ground || !set) return;
+    const built = createFeaturesLayer(
+      stage.handle,
+      {
+        field: ground.field,
+        minHeight: ground.min,
+        maxHeight: ground.max,
+        worldWidth,
+        worldHeight,
+      },
+      { posts },
+    );
+    built.root.visible = visibleRef.current;
+    void built.draw(set);
+    setLayer(built);
+    return () => {
+      built.dispose();
+      setLayer(null);
+      stage.handle.render();
+    };
+  }, [stage, ground, set, posts, worldWidth, worldHeight]);
+  useEffect(() => {
+    layer?.setVisible(visible);
+  }, [layer, visible]);
+}
+
 /**
  * A small 3D terrain preview: the heightmap drives vertex displacement and the
  * diffuse texture is draped over it. Vertical scale is physically correct — it
  * comes from the same `minHeight`/`maxHeight` the compile uses, so a flat height
  * range renders as flat terrain (no exaggeration). Optional flat water plane at
  * world height 0 and a wireframe toggle. Orbit/zoom via the mouse.
- *
- * Both maps are fetched through `mc_image_info` (downscaled server-side to a
- * data URL), so even an 8192² source stays light.
  */
 export function MapPreview3D({
   heightmapPath,
@@ -538,6 +600,7 @@ export function MapPreview3D({
   switchesRef,
   onGround,
   features,
+  pointFeatures,
   featurePosts = false,
   featureSwitch = true,
 }: {
@@ -706,6 +769,12 @@ export function MapPreview3D({
    */
   features?: MapFeatureSet | null;
   /**
+   * What stands on the points of the map's overlays. It is a layer apart from
+   * `features`, so a change to one does not build the other again, and the
+   * Features switch leaves it alone.
+   */
+  pointFeatures?: MapFeatureSet | null;
+  /**
    * Draw a feature with no model, such as a geothermal vent, as a small post
    * rather than as nothing, so a view of a map being made shows everything the
    * map places.
@@ -739,19 +808,12 @@ export function MapPreview3D({
   // the map has arrived. The relief, the colour and the skybox are put on it
   // as each lands.
   const [stage, setStage] = useState<Stage | null>(null);
-  // The relief and colour the stage is drawing now, so the view knows when the
-  // map is whole.
-  // Each held as the stage it is on, so a rebuilt stage starts with neither.
-  const [reliefOnStage, setReliefOnStage] = useState<Stage | null>(null);
+  // The stage that has a colour on it. It keeps the one it has while the first terrain
+  // tiles are drawn on it.
   const [colourOnStage, setColourOnStage] = useState<Stage | null>(null);
-  const reliefOn = !!stage && reliefOnStage === stage;
-  const colourOn = !!stage && colourOnStage === stage;
   // Apart, because the heights can come after the texture has failed.
   const [heightsFailed, setHeightsFailed] = useState(false);
   const [textureFailed, setTextureFailed] = useState(false);
-  // Why the map's own skybox is not the sky, when it declared one (issue #1650).
-  // Null both for a map that declared none and for one whose skybox is on screen.
-  const [skyProblem, setSkyProblem] = useState<SkyboxProblem | null>(null);
   const [ownWater, setWater] = useState(true);
   const water = waterChoice ?? ownWater;
   const [wireframe, setWireframe] = useState(false);
@@ -807,6 +869,9 @@ export function MapPreview3D({
     skyboxSrc,
   ]);
 
+  const heightsVersion = useImageVersion(heightmapPath);
+  const textureVersion = useImageVersion(texturePath);
+
   // The mapconv flow hands over file paths, which are read here. The content
   // flow hands over data URLs and words, which need nothing more. Relief and
   // colour are read separately, so each goes on the map as soon as it lands
@@ -815,6 +880,7 @@ export function MapPreview3D({
   // The relief comes off the heightmap's own 16 bit words rather than a picture
   // of them, because the picture would arrive eight bits deep and band the
   // author's own terrain before they compiled it (issue #1730).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version is the trigger to read again
   useEffect(() => {
     setPathWords(null);
     setPathPicture(null);
@@ -846,7 +912,8 @@ export function MapPreview3D({
     return () => {
       cancelled = true;
     };
-  }, [heightmapPath, heightSrc, heightWords]);
+  }, [heightmapPath, heightSrc, heightWords, heightsVersion]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version is the trigger to read again
   useEffect(() => {
     setPathTexture(null);
     setTextureFailed(false);
@@ -863,7 +930,7 @@ export function MapPreview3D({
     return () => {
       cancelled = true;
     };
-  }, [texturePath, textureSrc, forceWireframe]);
+  }, [texturePath, textureSrc, forceWireframe, textureVersion]);
 
   // What the relief and the colour come from, once each is known. The words
   // win over every picture.
@@ -1474,39 +1541,18 @@ uniform vec2 wPlane;`,
         renderRef.current = render;
         controls.addEventListener("change", render);
 
-        // A wheel over open sky lets the page scroll under the view rather than
-        // zooming into it, the way `ModelViewport` does it for the unit page:
-        // OrbitControls listens for `wheel` on the canvas itself and always
-        // calls `preventDefault`, so the only way to let the page have the
-        // event is to stop it reaching the canvas first. A capture-phase
-        // listener on `host` runs before that.
+        // Terrain under the pointer zooms and a miss scrolls the page, with no
+        // click needed first (issue #2331). OrbitControls listens for `wheel`
+        // on the canvas and always calls `preventDefault`, so a capture-phase
+        // listener on `host` is what can stop an event reaching it. `groundHit`
+        // in `wheelGate.ts` decides the hit. Skipped entirely when a wheel
+        // could never zoom anyway, so a preview with `enableZoom={false}` pays
+        // nothing for a gate it does not need.
         //
-        // A hit alone decides it (issue #2331): terrain under the cursor
-        // zooms, a miss scrolls, no click needed first. At a normal working
-        // zoom the map is behind nearly every pixel (`wheelGate.ts` has the
-        // measurement), so scrolling past it needs the pointer off the map
-        // rather than a click. Skipped entirely when a wheel could never zoom
-        // anyway, so a spinning preview with `enableZoom={false}` pays nothing
-        // for a gate it doesn't need.
-        //
-        // "Hit" is approximate rather than a raycast against the actual
-        // displaced terrain (`groundHit` in `wheelGate.ts`, issue #2326):
-        // nobody can tell whether a release happened one pixel inside the
-        // map's edge or one pixel outside, so the ray is tested against a flat
-        // plane at the map's mid height and the map's own XZ bounds instead of
-        // 524,288 triangles with no BVH.
-        //
-        // A hit is coalesced rather than passed straight to OrbitControls
-        // (issue #2341): a trackpad delivers wheel events faster than the
-        // display can show frames, and OrbitControls redraws the whole scene
-        // synchronously on every one it sees. The real event is swallowed
-        // here and its delta folded into `WheelCoalescer`. Once a frame, the
-        // accumulated total replays as a single synthesised `wheel` event
-        // dispatched at the canvas, so OrbitControls still does exactly what
-        // it always did, just asked to do it once per frame rather than once
-        // per event. `synthetic` tells this same listener to let that
-        // replayed event straight through rather than gating and folding it
-        // again, since it re-enters at `host` on the way down to the canvas.
+        // A hit is held and replayed once a frame as one synthesised event
+        // (issue #2341, see `WheelCoalescer`). `synthetic` lets that replay
+        // straight through rather than gating and folding it again, since it
+        // re-enters at `host` on the way down to the canvas.
         if (interactive && enableZoom) {
           const raycaster = new THREE.Raycaster();
           const pointer = new THREE.Vector2();
@@ -1544,7 +1590,7 @@ uniform vec2 wPlane;`,
               covered.x,
               covered.z,
             );
-            if (releaseWheel(hit)) {
+            if (!hit) {
               event.stopPropagation();
               return;
             }
@@ -1571,10 +1617,8 @@ uniform vec2 wPlane;`,
           };
         }
 
-        // Animated water ripples. The scene otherwise renders on demand (orbit /
-        // resize / toggle); this is the only continuous loop, and it runs only
-        // while the water is visible so a dry map or a hidden plane stays idle.
-        // Skipped under `prefers-reduced-motion`, which leaves the water still.
+        // Animated water ripples. Skipped under `prefers-reduced-motion`, which
+        // leaves the water still.
         const rippleWater = waterRipples(waterGeo);
         // One continuous loop drives both the ripples and the auto-orbit; it idles
         // (renders nothing) whenever neither is active, so a static, dry, non-spinning
@@ -1810,7 +1854,6 @@ uniform vec2 wPlane;`,
             cover,
             sun,
           },
-          renderer,
           setRelief,
           moveRelief,
           reflect,
@@ -1877,8 +1920,9 @@ uniform vec2 wPlane;`,
       reduceMotion,
     ],
     // Nothing to build until the map has a size, so no renderer is made for
-    // the steps before that.
-    worldWidth > 0 && worldHeight > 0,
+    // the steps before that. Nor while a failed read shows words in place of
+    // the canvas's element, which is a new one when the read works again.
+    worldWidth > 0 && worldHeight > 0 && !heightsFailed && !textureFailed,
   );
 
   // Which squares show a tile. Before the relief and the colour, which draw the frame.
@@ -1933,44 +1977,45 @@ uniform vec2 wPlane;`,
     },
     [worldWidth, worldHeight],
   );
+  const pictured = useTextures(
+    async (keep) => {
+      if (!heightPicture) return null;
+      const tex = keep(
+        await new THREE.TextureLoader().loadAsync(heightPicture),
+      );
+      tex.colorSpace = THREE.NoColorSpace;
+      return { tex, field: pictureField(tex.image) };
+    },
+    [heightPicture],
+    () => setHeightsFailed(true),
+  );
+  const reliefOn = !!stage && !!(gridSize || pictured);
   useEffect(() => {
     const grid = gridRef.current;
-    if (!stage || (!gridSize && !heightPicture)) return;
-    let cancelled = false;
-    let tex: THREE.Texture | undefined;
-    const lay = (loaded: THREE.Texture, field: HeightField | null) => {
-      tex = loaded;
-      if (cancelled) return loaded.dispose();
-      loaded.colorSpace = THREE.NoColorSpace;
-      laidRef.current = { stage, tex: loaded, field, grid };
+    if (!stage || (!gridSize && !pictured)) return;
+    let own: THREE.Texture | undefined;
+    const lay = (tex: THREE.Texture, field: HeightField | null) => {
+      laidRef.current = { stage, tex, field, grid };
       layRelief();
-      setReliefOnStage(stage);
       setGround(field ? { stage, field, ...rangeRef.current } : null);
     };
     if (grid) {
       const decimated = decimateHeights(grid, GRID_MAX);
-      lay(heightWordsTexture(decimated, stage.renderer), {
+      own = heightWordsTexture(decimated, stage.handle.renderer);
+      lay(own, {
         width: decimated.width,
         height: decimated.height,
         samples: northUpSamples(decimated),
       });
-    } else if (heightPicture)
-      new THREE.TextureLoader()
-        .loadAsync(heightPicture)
-        .then((loaded) => lay(loaded, pictureField(loaded.image)))
-        .catch(() => {
-          if (!cancelled) setHeightsFailed(true);
-        });
+    } else if (pictured) lay(pictured.tex, pictured.field);
     return () => {
-      cancelled = true;
       laidRef.current = null;
-      setReliefOnStage((on) => (on === stage ? null : on));
       setGround((on) => (on?.stage === stage ? null : on));
       stage.setRelief(null);
       stage.handle.ground = undefined;
-      tex?.dispose();
+      own?.dispose();
     };
-  }, [stage, gridSize, heightPicture, layRelief]);
+  }, [stage, gridSize, pictured, layRelief]);
   // New words or a new range moves the ground and water at once. What stands on the ground
   // is built again only once the range sits still, so a drag stays smooth.
   useEffect(() => {
@@ -2001,15 +2046,20 @@ uniform vec2 wPlane;`,
   }, [grid, reliefMin, reliefMax, layRelief]);
 
   // The colour, onto the stage as soon as it is here, with any terrain tiles on it.
-  const [picture, setPicture] = useState<{
-    stage: Stage;
-    tex: THREE.Texture;
-  } | null>(null);
-  const colourTex = useGroundArt(
-    picture && picture.stage === stage ? picture.tex : null,
-    groundArt,
-    () => stage?.handle.render(),
+  const picture = useTextures(
+    async (keep) => {
+      if (!colourSrc) return null;
+      const tex = keep(await new THREE.TextureLoader().loadAsync(colourSrc));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    },
+    [colourSrc],
+    () => setTextureFailed(true),
   );
+  const colourTex = useGroundArt(picture, groundArt, () =>
+    stage?.handle.render(),
+  );
+  const colourOn = !!stage && (!!colourTex || colourOnStage === stage);
   useEffect(() => {
     if (!stage || !colourTex) return;
     stage.setColour(colourTex);
@@ -2023,28 +2073,12 @@ uniform vec2 wPlane;`,
     return () => clearTimeout(timer);
   }, [stage, groundArt, grid]);
   useEffect(() => {
-    if (!stage || !colourSrc) return;
-    let cancelled = false;
-    let tex: THREE.Texture | undefined;
-    new THREE.TextureLoader()
-      .loadAsync(colourSrc)
-      .then((loaded) => {
-        tex = loaded;
-        if (cancelled) return loaded.dispose();
-        loaded.colorSpace = THREE.SRGBColorSpace;
-        setPicture({ stage, tex: loaded });
-      })
-      .catch(() => {
-        if (!cancelled) setTextureFailed(true);
-      });
+    if (!stage || !picture) return;
     return () => {
-      cancelled = true;
-      setPicture(null);
       setColourOnStage((on) => (on === stage ? null : on));
       stage.setColour(null);
-      tex?.dispose();
     };
-  }, [stage, colourSrc]);
+  }, [stage, picture]);
 
   // The detail texture over the colour, tiled to break up its blur up close:
   // the one the engine would draw, else a grain of the preview's own when
@@ -2052,32 +2086,30 @@ uniform vec2 wPlane;`,
   // map's splats are still being read, so the grain does not change under the
   // viewer.
   const splatsKnown = splats !== undefined;
-  useEffect(() => {
-    if (!stage || detailSrc === undefined || !splatsKnown) return;
-    let cancelled = false;
-    let tex: THREE.Texture | undefined;
-    const lay = (loaded: THREE.Texture) => {
-      tex = loaded;
-      if (cancelled) return loaded.dispose();
-      loaded.colorSpace = THREE.NoColorSpace;
-      stage.setDetail(loaded);
-    };
-    if (detailSrc === null) lay(makeProceduralDetail());
-    else
-      new THREE.TextureLoader()
+  const detail = useTextures(
+    (keep) => {
+      if (detailSrc === undefined || !splatsKnown) return null;
+      const lay = (tex: THREE.Texture) => {
+        tex.colorSpace = THREE.NoColorSpace;
+        return keep(tex);
+      };
+      if (detailSrc === null) return lay(makeProceduralDetail());
+      return new THREE.TextureLoader()
         .loadAsync(detailSrc)
-        .then((loaded) => {
-          loaded.wrapS = THREE.RepeatWrapping;
-          loaded.wrapT = THREE.RepeatWrapping;
-          lay(loaded);
+        .then((tex) => {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          return lay(tex);
         })
         .catch(() => lay(makeProceduralDetail()));
-    return () => {
-      cancelled = true;
-      stage.setDetail(null);
-      tex?.dispose();
-    };
-  }, [stage, detailSrc, splatsKnown]);
+    },
+    [detailSrc, splatsKnown],
+  );
+  useEffect(() => {
+    if (!stage || !detail) return;
+    stage.setDetail(detail);
+    return () => stage.setDetail(null);
+  }, [stage, detail]);
 
   // The map's splats in place of the detail texture, and its detail normal
   // texture, once their textures have loaded. Colour splats need both of
@@ -2097,99 +2129,86 @@ uniform vec2 wPlane;`,
   useEffect(() => {
     if (stage && channels) stage.setSplatChannels(channels);
   }, [stage, channels]);
-  useEffect(() => {
-    if (!stage) return;
-    let cancelled = false;
-    const loaded: THREE.Texture[] = [];
-    const keep = (tex: THREE.Texture) => {
-      if (cancelled) tex.dispose();
-      else loaded.push(tex);
-      return tex;
-    };
-    const load = (src: string, wrap: THREE.Wrapping) =>
-      new THREE.TextureLoader().loadAsync(src).then((tex) => {
-        keep(tex);
-        // Weights, patterns and normals are data, which the engine uses as
-        // stored.
-        tex.colorSpace = THREE.NoColorSpace;
-        tex.wrapS = wrap;
-        tex.wrapT = wrap;
-        return tex;
-      });
-    if (colour)
-      Promise.all([
-        load(colour.detailSrc, THREE.RepeatWrapping),
-        load(colour.distribution.src, THREE.ClampToEdgeWrapping),
-      ])
-        .then(([detail, distribution]) => {
-          if (cancelled) return;
-          stage.setSplats({
-            detail,
-            distribution,
-            ...(channelsRef.current as SplatChannels),
-          });
-        })
-        .catch(() => {});
-    if (normalSrcs) {
-      const standIn = (rgba: [number, number, number, number]) => () =>
-        keep(onePixel(rgba));
-      const flat = standIn([127, 127, 255, 127]);
-      const firstChannel = standIn([255, 0, 0, 0]);
-      Promise.all([
+  const colourSplats = useTextures(
+    async (keep) => {
+      if (!colour) return null;
+      const [detail, distribution] = await Promise.all([
+        loadData(keep, colour.detailSrc, THREE.RepeatWrapping),
+        loadData(keep, colour.distribution.src, THREE.ClampToEdgeWrapping),
+      ]);
+      return { detail, distribution };
+    },
+    [colour],
+  );
+  const normalSplats = useTextures(
+    async (keep) => {
+      if (!normalSrcs) return null;
+      const flat = () => keep(onePixel([127, 127, 255, 127]));
+      const firstChannel = () => keep(onePixel([255, 0, 0, 0]));
+      const [distribution, normals] = await Promise.all([
         normalWeights
-          ? load(normalWeights, THREE.ClampToEdgeWrapping).catch(firstChannel)
+          ? loadData(keep, normalWeights, THREE.ClampToEdgeWrapping).catch(
+              firstChannel,
+            )
           : firstChannel(),
         Promise.all(
           normalSrcs.map((n) =>
-            n ? load(n, THREE.RepeatWrapping).catch(flat) : flat(),
+            n ? loadData(keep, n, THREE.RepeatWrapping).catch(flat) : flat(),
           ),
         ),
-      ]).then(([distribution, textures]) => {
-        if (cancelled) return;
-        stage.setNormalSplats({
-          normals: textures,
-          distribution,
-          alpha: normalAlpha,
-          ...(channelsRef.current as SplatChannels),
-        });
-      });
-    }
-    if (detailNormalSrc)
-      load(detailNormalSrc, THREE.ClampToEdgeWrapping)
-        .then((tex) => {
-          if (!cancelled) stage.setDetailNormal(tex);
-        })
-        .catch(() => {});
-    return () => {
-      cancelled = true;
-      stage.setSplats(null);
-      stage.setNormalSplats(null);
-      stage.setDetailNormal(null);
-      for (const tex of loaded) tex.dispose();
-    };
-  }, [stage, colour, normalSrcs, normalWeights, normalAlpha, detailNormalSrc]);
+      ]);
+      return { distribution, normals };
+    },
+    [normalSrcs, normalWeights],
+  );
+  const detailNormal = useTextures(
+    (keep) =>
+      detailNormalSrc
+        ? loadData(keep, detailNormalSrc, THREE.ClampToEdgeWrapping)
+        : null,
+    [detailNormalSrc],
+  );
+  useEffect(() => {
+    if (!stage || !colourSplats) return;
+    stage.setSplats({
+      ...colourSplats,
+      ...(channelsRef.current as SplatChannels),
+    });
+    return () => stage.setSplats(null);
+  }, [stage, colourSplats]);
+  useEffect(() => {
+    if (!stage || !normalSplats) return;
+    stage.setNormalSplats({
+      ...normalSplats,
+      alpha: normalAlpha,
+      ...(channelsRef.current as SplatChannels),
+    });
+    return () => stage.setNormalSplats(null);
+  }, [stage, normalSplats, normalAlpha]);
+  useEffect(() => {
+    if (!stage || !detailNormal) return;
+    stage.setDetailNormal(detailNormal);
+    return () => stage.setDetailNormal(null);
+  }, [stage, detailNormal]);
 
   // The map's own skybox when it ships one that reads. A skybox that will not
   // read says so on the preview rather than looking the same as a map that
   // asked for no sky of its own (issue #1650).
+  const skybox = useTextures(
+    async (keep) => {
+      if (!showSky || !skyboxSrc) return null;
+      const own = await loadSkybox(skyboxSrc);
+      if (own.sky) keep(own.sky);
+      return own;
+    },
+    [showSky, skyboxSrc],
+  );
+  const skyProblem = skybox?.problem ?? null;
   useEffect(() => {
-    setSkyProblem(null);
-    if (!stage || !showSky || !skyboxSrc) return;
-    let cancelled = false;
-    let sky: THREE.Texture | undefined;
-    loadSkybox(skyboxSrc).then((own) => {
-      if (cancelled) return own.sky?.dispose();
-      setSkyProblem(own.problem ?? null);
-      if (!own.sky) return;
-      sky = own.sky;
-      stage.setSky(sky);
-    });
-    return () => {
-      cancelled = true;
-      stage.setSky(null);
-      sky?.dispose();
-    };
-  }, [stage, showSky, skyboxSrc]);
+    if (!stage || !skybox?.sky) return;
+    stage.setSky(skybox.sky);
+    return () => stage.setSky(null);
+  }, [stage, skybox]);
 
   // The sun goes onto the built scene, so moving it keeps the camera and the
   // pictures already loaded.
@@ -2213,8 +2232,6 @@ uniform vec2 wPlane;`,
       onSceneRef.current?.(null);
     };
   }, [stage, reliefOn]);
-  // The map's features, standing on the ground that is drawn. Built again
-  // when the ground or the features change, and not for a wireframe render.
   const groundOn = ground && ground.stage === stage ? ground : null;
   const seaColour = seaFloor?.colour ?? null;
   useEffect(() => {
@@ -2245,44 +2262,18 @@ uniform vec2 wPlane;`,
     onGroundRef.current(groundReader);
     return () => onGroundRef.current?.(null);
   }, [groundReader]);
-  const showFeaturesRef = useRef(showFeatures);
-  showFeaturesRef.current = showFeatures;
-  const [featuresLayer, setFeaturesLayer] = useState<ReturnType<
-    typeof createFeaturesLayer
-  > | null>(null);
-  useEffect(() => {
-    if (!stage || !groundOn || !features || forceWireframe) return;
-    const layer = createFeaturesLayer(
-      stage.handle,
-      {
-        field: groundOn.field,
-        minHeight: groundOn.min,
-        maxHeight: groundOn.max,
-        worldWidth,
-        worldHeight,
-      },
-      { posts: featurePosts },
-    );
-    layer.root.visible = showFeaturesRef.current;
-    void layer.draw(features);
-    setFeaturesLayer(layer);
-    return () => {
-      layer.dispose();
-      setFeaturesLayer(null);
-      stage.handle.render();
-    };
-  }, [
+  // The map's features, standing on the ground that is drawn, and then what
+  // stands on the overlays' points. Each layer is built again when the ground
+  // or its own set changes, and not for a wireframe render.
+  const standing = {
     stage,
-    groundOn,
-    features,
-    featurePosts,
-    forceWireframe,
+    ground: forceWireframe ? null : groundOn,
+    posts: featurePosts,
     worldWidth,
     worldHeight,
-  ]);
-  useEffect(() => {
-    featuresLayer?.setVisible(showFeatures);
-  }, [featuresLayer, showFeatures]);
+  };
+  useStandingLayer(standing, features, showFeatures);
+  useStandingLayer(standing, pointFeatures, true);
 
   // What is on its way to the ground and not there yet. A wireframe render
   // has no colour to wait for.
@@ -2294,7 +2285,7 @@ uniform vec2 wPlane;`,
   // terrain drops below it. Default the toggle off for a "dry" map (lowest point
   // at or above sea level) or one the mapinfo declares `voidWater` — a water plane
   // under entirely-above-water terrain just looks wrong. The user can still switch
-  // it back on. Resets on map change (minHeight / voidWater are the deps).
+  // it back on.
   const hasWater =
     appearance?.voidWater !== true &&
     appearance?.forceRendering !== false &&

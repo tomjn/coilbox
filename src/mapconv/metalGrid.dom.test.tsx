@@ -5,8 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const grid = vi.hoisted(() => vi.fn());
 vi.mock("./bindings", () => ({ mcImageGrid: grid }));
 
-const { readMetalGrid, useImageMetalGrid } = await import("./metalGrid");
-const { findSpots } = await import("./metalSpots");
+const { useImageMetalGrid } = await import("./metalGrid");
 
 afterEach(() => {
   grid.mockReset();
@@ -52,27 +51,6 @@ describe("useImageMetalGrid", () => {
       width: 4,
       height: 3,
     });
-  });
-
-  it("finds the same spots as the grid compiled from the same image", async () => {
-    // The `.smf`'s metal map, read the way the Decompile page reads it, holds
-    // the bytes of the image at the grid's size (the Rust test of
-    // `mc_image_grid` checks that against a real `.smf`).
-    grid.mockResolvedValue({ width: 4, height: 3, file: "image.bin" });
-    served({ "image.bin": METAL, "smfm.bin": METAL });
-    const compiled = await readMetalGrid(
-      "coilbox://localhost/mapconvthumb/smfm.bin",
-      4,
-      3,
-    );
-    const { result } = renderHook(() =>
-      useImageMetalGrid("/m/metalmap.png", 4, 3),
-    );
-    await waitFor(() => expect(result.current.grid).not.toBeNull());
-    if (!compiled || !result.current.grid) throw new Error("no grid");
-    const spots = findSpots(result.current.grid);
-    expect(spots).toHaveLength(2);
-    expect(spots).toEqual(findSpots(compiled));
   });
 
   it("does nothing without an image or a size", () => {

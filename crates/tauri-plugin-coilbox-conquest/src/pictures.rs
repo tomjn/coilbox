@@ -9,6 +9,7 @@
 //! `:` is not allowed in a Windows file name and `.` is never in an id.
 
 use coilbox_portable::valid_id;
+use image::ImageDecoder;
 use std::path::{Path, PathBuf};
 
 /// The largest picture kept. Larger ones are scaled down to fit. The same
@@ -32,12 +33,26 @@ fn picture_path(dir: &Path, key: &str) -> Result<PathBuf, String> {
     Ok(dir.join(format!("{kind}.{id}.jpg")))
 }
 
-/// Decode a picture, scale it down to fit [`MAX_WIDTH`] by [`MAX_HEIGHT`]
+/// Decode a picture, turn it upright as its EXIF orientation says, scale it down to fit [`MAX_WIDTH`] by [`MAX_HEIGHT`]
 /// keeping its shape, and encode it as JPEG. `None` when the bytes are not a
 /// picture. Copied from `reencode_image` in the campaign plugin's `images.rs`
 /// for its JPEG kinds, as neither crate depends on the other.
 fn reencode_jpeg(bytes: &[u8]) -> Option<Vec<u8>> {
-    let img = image::load_from_memory(bytes).ok()?;
+    let mut decoder = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?
+        .into_decoder()
+        .ok()?;
+    // `load_from_memory` keeps this memory bound but not the orientation.
+    let mut limits = image::Limits::default();
+    limits.reserve(decoder.total_bytes()).ok()?;
+    decoder.set_limits(limits).ok()?;
+    // A damaged note is no reason to refuse the picture.
+    let orientation = decoder
+        .orientation()
+        .unwrap_or(image::metadata::Orientation::NoTransforms);
+    let mut img = image::DynamicImage::from_decoder(decoder).ok()?;
+    img.apply_orientation(orientation);
     let img = if img.width() > MAX_WIDTH || img.height() > MAX_HEIGHT {
         img.thumbnail(MAX_WIDTH, MAX_HEIGHT)
     } else {
@@ -189,6 +204,45 @@ mod tests {
         assert_eq!((wide.width(), wide.height()), (2560, 720));
         let tall = decode(&read(tmp.path(), "conquest:tall").unwrap().unwrap());
         assert_eq!((tall.width(), tall.height()), (500, 1440));
+    }
+
+    /// A `w` by `h` JPEG, red on the left and blue on the right, with an EXIF
+    /// note that says to turn it a quarter clockwise to see it upright.
+    fn sideways_jpeg(w: u32, h: u32) -> Vec<u8> {
+        use image::ImageEncoder;
+        let img = image::RgbImage::from_fn(w, h, |x, _| {
+            image::Rgb(if x < w / 2 { [255, 0, 0] } else { [0, 0, 255] })
+        });
+        // A TIFF header and one entry: tag 0x0112 (orientation), a short, 6.
+        let exif = [
+            b'I', b'I', 42, 0, 8, 0, 0, 0, // little endian, entries at byte 8
+            1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, // the entry
+            0, 0, 0, 0, // no more
+        ];
+        let mut out = Vec::new();
+        let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 95);
+        encoder.set_exif_metadata(exif.to_vec()).unwrap();
+        encoder
+            .write_image(img.as_raw(), w, h, image::ExtendedColorType::Rgb8)
+            .unwrap();
+        out
+    }
+
+    #[test]
+    fn a_sideways_photo_is_kept_upright() {
+        let tmp = tempfile::tempdir().unwrap();
+        // 2880 by 1000 as stored, 1000 by 2880 upright.
+        let uri = format!(
+            "data:image/jpeg;base64,{}",
+            crate::maps::base64_encode(&sideways_jpeg(2880, 1000))
+        );
+        save(tmp.path(), "conquest:photo", &uri).unwrap();
+        let out = decode(&read(tmp.path(), "conquest:photo").unwrap().unwrap()).to_rgb8();
+        assert_eq!((out.width(), out.height()), (500, 1440));
+        // What was on the left is now at the top.
+        let (top, bottom) = (out.get_pixel(250, 100), out.get_pixel(250, 1340));
+        assert!(top[0] > 200 && top[2] < 50, "{top:?}");
+        assert!(bottom[2] > 200 && bottom[0] < 50, "{bottom:?}");
     }
 
     #[test]

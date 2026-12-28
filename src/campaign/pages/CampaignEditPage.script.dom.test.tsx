@@ -73,6 +73,7 @@ vi.mock("../../conquest/handmade/useHandmadeMaps", () => ({
 }));
 vi.mock("../map/CampaignMapView", () => ({ CampaignMapView: () => null }));
 
+import { resetCampaignDocuments } from "../campaignDocuments";
 import type { Campaign, CampaignMission, CastMember } from "../model";
 import CampaignEditPage from "./CampaignEditPage";
 
@@ -112,6 +113,7 @@ function saved(): Campaign {
 }
 
 beforeEach(() => {
+  resetCampaignDocuments();
   drawerOpen.mockClear();
   campaignSave.mockClear();
   localStorage.clear();

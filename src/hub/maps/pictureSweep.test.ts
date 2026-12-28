@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { generateMessageId } from "@lingui/message-utils/generateMessageId";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { MapMinimapRow, MapMinimapsResult } from "@/content/bindings";
+import { i18n } from "@/i18n";
 import type { AssetKey, HaveResult } from "../assets/have";
+import type { AssetUploadRun } from "../assets/upload";
+import type { AssetOutcome } from "../uploadOutcomes";
 import {
   MAP_PICTURES_SUBJECT,
   type MapPictureSweepProgress,
@@ -387,6 +391,71 @@ describe("a sweep over the installed maps", () => {
     expect(report.left).toBe(1);
   });
 
+  /** Issue #6797: a send of one map reads why its pictures did not go here. */
+  describe("a sweep whose pictures did not all go", () => {
+    const outcome = (patch: Partial<AssetOutcome> = {}): AssetOutcome => ({
+      result: "uploaded",
+      status: 200,
+      said: null,
+      verdict: null,
+      ...patch,
+    });
+    const sweepAnswering = (answer: AssetUploadRun, writesLeft = 80) => {
+      const watch = watcher({ library: ["Alpha", "Beta"], writesLeft });
+      watch.tools.upload = async () => answer;
+      return run(watch);
+    };
+
+    it("says why the upload never started", async () => {
+      const report = await sweepAnswering({
+        outcomes: [],
+        written: 0,
+        error: "no",
+      });
+      expect(report).toMatchObject({ sent: 0, left: 2, stopped: "no" });
+    });
+
+    it("says what the hub said about the first picture it refused", async () => {
+      const report = await sweepAnswering({
+        outcomes: [
+          outcome(),
+          outcome({ result: "refused", said: "Not square.", status: 422 }),
+        ],
+        written: 1,
+        error: null,
+      });
+      expect(report).toMatchObject({
+        sent: 1,
+        left: 1,
+        stopped: "Not square.",
+      });
+    });
+
+    it("says why the hub refused one rather than that the hour ran out", async () => {
+      const report = await sweepAnswering(
+        {
+          outcomes: [outcome({ result: "refused", said: "Not square." })],
+          written: 0,
+          error: null,
+        },
+        1,
+      );
+      expect(report.stopped).toBe("Not square.");
+    });
+
+    /** Somebody else can send the same map between the question and the
+     *  upload, and then the hub has it and nothing is left to do. */
+    it("counts a picture that reached the hub meanwhile as there", async () => {
+      const report = await sweepAnswering({
+        outcomes: [outcome(), outcome({ result: "already_had", status: null })],
+        written: 1,
+        error: null,
+      });
+      expect(report).toMatchObject({ sent: 1, left: 0 });
+      expect(report.stopped).toBeUndefined();
+    });
+  });
+
   it("keeps a layer the walk could not offer apart from the maps it skipped", async () => {
     const watch = watcher({
       skipped: [
@@ -411,6 +480,20 @@ describe("a sweep over the installed maps", () => {
 });
 
 describe("the hour's allowance", () => {
+  afterEach(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
+
+  it("says how much of it was left in the player's language", async () => {
+    const id = generateMessageId(
+      "{wantedCount, plural, one {{sendingCount} of the # map picture the hub is missing fits in this hour's allowance.} other {{sendingCount} of the # map pictures the hub is missing fit in this hour's allowance.}}",
+    );
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: { [id]: [["sendingCount"], " von ", ["wantedCount"]] },
+    });
+    const report = await run(watcher({ writesLeft: 1 }));
+    expect(report.stopped).toBe("1 von 3");
+  });
+
   it("spends it on what the hub is missing, not on the library's first maps", async () => {
     const watch = watcher({
       library: ["Alpha", "Beta", "Gamma", "Delta"],

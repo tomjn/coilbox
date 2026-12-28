@@ -81,11 +81,11 @@ export function GroundReadout({
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerleave", onLeave);
     // Zooming moves the ground under a pointer that has not moved.
-    handle.controls?.addEventListener?.("change", read);
+    handle.controls.addEventListener("change", read);
     return () => {
       dom.removeEventListener("pointermove", onMove);
       dom.removeEventListener("pointerleave", onLeave);
-      handle.controls?.removeEventListener?.("change", read);
+      handle.controls.removeEventListener("change", read);
       setReading(null);
     };
   }, [handle, groundAt, worldWidth, worldHeight]);

@@ -1,0 +1,17 @@
+// Names in another case, keywords as names, and use before the function is written.
+PIECE Base, Turn, emit;
+static-var now;
+Create()
+{
+	CALL-SCRIPT later();
+	Hide BASE;
+	turn turn to x-axis 1 now;
+	show Emit;
+	now = 1;
+}
+static-var wait;
+Later()
+{
+	Wait = NOW;
+	now = TURN;
+}

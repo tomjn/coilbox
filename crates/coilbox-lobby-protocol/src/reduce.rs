@@ -773,11 +773,16 @@ pub fn reduce_at(state: &mut LobbyState, msg: ServerMessage, now_ms: u64) -> Vec
             script_password,
         } => {
             if let Some(b) = state.battles.get_mut(&id) {
-                b.members.entry(username.clone()).or_insert(MemberStatus {
+                let member = b.members.entry(username.clone()).or_insert(MemberStatus {
                     battle_status: BattleStatus::default(),
                     team_color: 0,
-                    script_password,
+                    script_password: None,
                 });
+                // Each join brings a new one. A line without one says nothing
+                // about the one we have.
+                if script_password.is_some() {
+                    member.script_password = script_password;
+                }
             }
             vec![Delta::MemberJoined {
                 battle_id: id,
@@ -2461,6 +2466,26 @@ mod tests {
         let m = &s.battles[&4].members["bob"];
         assert_eq!(m.battle_status, bs);
         assert_eq!(m.team_color, 255);
+    }
+
+    /// A lobby client sends a new one with every join.
+    #[test]
+    fn a_member_who_joins_again_has_their_newest_script_password() {
+        let mut s = LobbyState::new();
+        reduce(
+            &mut s,
+            parse_line(
+                "BATTLEOPENED 4 0 0 alice 1.2.3.4 8452 12 0 0 -1 spring\t105\tMap\tTitle\tBAR",
+            ),
+        );
+        let mut after = |line: &str| {
+            reduce(&mut s, parse_line(line));
+            s.battles[&4].members["bob"].script_password.clone()
+        };
+        assert_eq!(after("JOINEDBATTLE 4 bob"), None);
+        assert_eq!(after("JOINEDBATTLE 4 bob one"), Some("one".into()));
+        assert_eq!(after("JOINEDBATTLE 4 bob two"), Some("two".into()));
+        assert_eq!(after("JOINEDBATTLE 4 bob"), Some("two".into()));
     }
 
     #[test]

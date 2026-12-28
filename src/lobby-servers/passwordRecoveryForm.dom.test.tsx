@@ -6,7 +6,13 @@
  * teiserver has no in-lobby recovery at all and hands back its own web page.
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { LobbyServer } from "./config";
 
@@ -100,6 +106,21 @@ it("offers the server's own page when it has no in-lobby recovery", async () => 
   fireEvent.click(screen.getByRole("button", { name: "Open" }));
   expect(openUrl).toHaveBeenCalledWith("https://example.test/reset");
 });
+
+it.each([
+  "file:///etc/reset",
+  "https://example.test/reset or not",
+  "https://example.test/\u202ereset",
+])(
+  "shows a page address it cannot open without an Open button",
+  async (url) => {
+    renderForm({ start: { kind: "redirected", url } });
+    typeInto(screen.getByLabelText("Email"), "a@b.c");
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+    expect(await screen.findByText(url)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Open" })).toBeNull();
+  },
+);
 
 /**
  * The username is the point of this screen. A user who has forgotten their
@@ -214,6 +235,23 @@ it("closes an abandoned connection left open when the form unmounts", async () =
 
   unmount();
   expect(mp.cancelRecovery).toHaveBeenCalledWith("k");
+});
+
+it("closes the connection when the code is sent after the form has closed", async () => {
+  let sent!: (start: RecoveryStart) => void;
+  mp.recoverPassword.mockReturnValue(
+    new Promise<RecoveryStart>((resolve) => {
+      sent = resolve;
+    }),
+  );
+  const { unmount } = renderForm();
+  typeInto(screen.getByLabelText("Email"), "a@b.c");
+  fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+  unmount();
+  expect(mp.cancelRecovery).not.toHaveBeenCalled();
+
+  await act(async () => sent({ kind: "codeSent", serverKey: "k" }));
+  expect(mp.cancelRecovery).toHaveBeenCalledExactlyOnceWith("k");
 });
 
 it("does not cancel a connection that was never parked awaiting a code", () => {

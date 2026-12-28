@@ -5,7 +5,7 @@ import type { HandmadeMapError } from "./errors";
 
 /**
  * What reading inside one game archive found: the hand-made map folders, the
- * `index.json` flag, and the member paths under `coilbox/maps/`. Both the
+ * text of `index.json`, and the member paths under `coilbox/maps/`. Both the
  * Conquest list and the "Generate a map" drawer are built from this record,
  * so they cannot disagree about a game.
  *
@@ -25,14 +25,17 @@ import type { HandmadeMapError } from "./errors";
  *   and every stored entry is then ignored.
  */
 export const ARCHIVE_CACHE_KEY = "conquest.archiveListings";
-export const ARCHIVE_CACHE_VERSION = 1;
+export const ARCHIVE_CACHE_VERSION = 2;
 
 /** One game's archive, as stored. The game itself is attached on the way out. */
 export interface CachedListing {
   items: { folder: string; files: string[]; manifest: string }[];
   unreadable: { folder: string; errors: HandmadeMapError[] }[];
-  /** Whether `index.json` asks for the game's own maps only. */
-  onlyOwnMaps: boolean;
+  /**
+   * The text of `index.json`, when there is one. It is parsed on each use, as a
+   * manifest is, so what is wrong with it is said in the language in use.
+   */
+  index?: string;
   /** The real path of every member under `coilbox/maps/`. */
   members: string[];
 }

@@ -17,9 +17,9 @@ import { QuitControl } from "./quit";
 import { GeneralProvider } from "./uiZoom";
 
 /**
- * The general plugin: app-wide preferences with no routes/nav of its own, just a
- * "General" settings section (frame settings page at `/settings/general`). It
- * currently owns the feature toggles; the predicates and route guard live in
+ * The general plugin: app-wide preferences in a "General" settings section
+ * (frame settings page at `/settings/general`), and the licences page it opens.
+ * It owns the feature toggles, whose predicates and route guard live in
  * `./features` and are imported by the plugins whose nav/routes they gate.
  *
  * The settings Component is imported eagerly (not lazy): the frame settings page
@@ -32,7 +32,13 @@ import { GeneralProvider } from "./uiZoom";
 const generalPlugin: FramePlugin = {
   id: "general",
   version: "0.0.0",
-  routes: [],
+  routes: [
+    {
+      path: "licences",
+      lazy: () => import("./pages/LicencesPage"),
+      crumb: lazyText(msg`Open source licences`),
+    },
+  ],
   // Settings had no way in from the welcome page and one gear in the sidebar
   // footer, which is the least visible corner of the window. The pages have
   // always been there, so this group is signposting rather than new screens.

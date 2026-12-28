@@ -110,10 +110,12 @@ function Music() {
 
   useEffect(() => {
     // "off" has to clear the list as well as stop playing, or the Music group
-    // stays in settings controlling a soundtrack the player turned off.
+    // stays in settings controlling a soundtrack the player turned off. "game"
+    // clears it too, so the last source stops while no game is picked.
+    // `GameMusic` runs after this and sets the game's own tracks.
     if (source === "profile") initMusic();
     else if (source === "nostalgia") setTracks(BUNDLED_TRACKS);
-    else if (source === "off") setTracks([]);
+    else if (source === "off" || source === "game") setTracks([]);
   }, [source]);
 
   useEffect(() => {

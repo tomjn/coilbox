@@ -190,7 +190,7 @@ function RemixForm({
             <Trans>Scanning installed games…</Trans>
           </p>
         ) : scan.error ? (
-          <ScanFailed noun={t`games`} reason={scan.error} />
+          <ScanFailed what="games" reason={scan.error} />
         ) : games.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             <Trans>No installed games found to target.</Trans>

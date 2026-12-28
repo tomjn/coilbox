@@ -2,50 +2,46 @@
 // GalaxyView on a generated land map and times one frame of the whole scene.
 // See README.md. Query:
 //   probe.html?skin=territories|cities&planet=temperate|desert|ice|...
-//             &seed=N&nodes=N&perf=1&towns=1
+//             &seed=N&nodes=N&globe=1&perf=1&towns=1
+//             &effects=1&emitters=N&burning=N&smouldering=N&run=1
 import "@/index.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GalaxyView } from "@/conquest/galaxy3d/GalaxyView";
-import { generatedTerrainPixels, generateMap } from "@/conquest/mapStyle";
-import type { GalaxyDoc } from "@/conquest/model";
-import type { PlanetId } from "@/conquest/planets";
 import { loadLocale } from "@/i18n";
+import { registeredCanvases } from "@/lib/renderStats";
+import {
+  findSpots,
+  POSES,
+  type PoseName,
+  pose,
+  queryMap,
+  r2,
+  runChevrons,
+  sleep,
+  viewControls,
+} from "./shared";
 
 const q = new URLSearchParams(location.search);
-const skin = (q.get("skin") ?? "territories") as "territories" | "cities";
-const planet = (q.get("planet") ?? "temperate") as PlanetId;
 const performanceMode = q.get("perf") === "1";
 // Also time each pose over both spots with the 3D towns hidden.
 const townCost = q.get("towns") === "1";
+// Turn the effects on, and also time each pose with them hidden.
+const effectCost = q.get("effects") === "1";
 
-const genStart = performance.now();
-const galaxy: GalaxyDoc = generateMap(
-  {
-    seed: Number(q.get("seed") ?? 54785),
-    // biome-ignore lint/suspicious/noExplicitAny: only the name is read
-    game: { name: "probe" } as any,
-    maps: ["a", "b", "c", "d", "e", "f"].map((name) => ({ name })),
-    nodeCount: Number(q.get("nodes") ?? 28),
-    factionCount: 2,
-    layout: "continents",
-    skin,
-    planet,
-  },
-  "2026-11-08T00:00:00.000Z",
-);
-const genMs = performance.now() - genStart;
-const pixelsStart = performance.now();
-const terrainPixels = generatedTerrainPixels(galaxy);
-const pixelsMs = performance.now() - pixelsStart;
-const owners = Object.fromEntries(
-  galaxy.nodes.map((n) => [n.id, n.owner ?? "neutral"]),
-);
-const capital = galaxy.nodes.find(
-  (n) => n.kind === "capital" && n.owner === galaxy.playerFactionId,
-);
+const {
+  galaxy,
+  terrainPixels,
+  owners,
+  capital,
+  middle,
+  genMs,
+  pixelsMs,
+  emitters,
+  unrest,
+  run,
+} = queryMap(q);
 
 /* ------------------------------ instrumentation --------------------------- */
 
@@ -55,8 +51,6 @@ type Bake = { cpuMs: number; syncedMs: number };
 let renderer: THREE.WebGLRenderer | undefined;
 let scene: THREE.Scene | undefined;
 let camera: THREE.Camera | undefined;
-let controls: OrbitControls | undefined;
-let spots: { centre: THREE.Vector3; capital: THREE.Vector3 } | undefined;
 let origRender: RenderFn = () => {};
 // Renders the view makes with some scene other than the map are the ground's
 // bake, one tile a frame. Each is timed to the end of its GPU work.
@@ -106,12 +100,6 @@ Object.defineProperty(THREE.WebGLRenderer.prototype, "render", {
     };
   },
 });
-const origUpdate = OrbitControls.prototype.update;
-OrbitControls.prototype.update = function (dt?: number | null) {
-  controls = this;
-  return origUpdate.call(this, dt);
-};
-
 // The bytes of shadow texture the 3D towns hold, left on `window` to read by
 // hand. The town layer bakes every shadow in its first `prepare`, which the
 // view calls on its first frames, so a few main frames are enough to find the
@@ -145,77 +133,74 @@ function recordTownShadowBytes(root: THREE.Scene) {
     bytes;
 }
 
-const r2 = (x: number) => Math.round(x * 100) / 100;
-const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
-
 /* --------------------------------- api ------------------------------------ */
-
-// Camera poses, as distance from the target and angle from vertical in radians.
-const POSES = {
-  far: { dist: 118, polar: 0.48, over: "centre" },
-  close: { dist: 25, polar: 0.48, over: "capital" },
-  tilt: { dist: 60, polar: 1.25, over: "centre" },
-} as const;
-type PoseName = keyof typeof POSES;
-
-function pose(name: PoseName, over?: "centre" | "capital") {
-  if (!controls || !camera || !spots) throw new Error("not ready");
-  const p = POSES[name];
-  const t = controls.target;
-  t.copy(spots[over ?? p.over]);
-  const off = new THREE.Vector3().setFromSphericalCoords(p.dist, p.polar, 0);
-  camera.position.copy(t).add(off);
-  controls.update();
-  // The controls clamp to their limits, so report where the camera ended up.
-  return {
-    dist: r2(camera.position.distanceTo(t)),
-    polar: r2(controls.getPolarAngle()),
-  };
-}
 
 // `n` renders of the whole scene queued back to back and one wait at the end,
 // so CPU and GPU overlap as they do in a running view. Best of `batches`.
-function still(n: number, batches: number) {
+// `draw` stands in for the scene's own render.
+function still(n: number, batches: number, draw?: () => void) {
   if (!renderer || !scene || !camera) throw new Error("not ready");
+  const [gl3, s, c] = [renderer, scene, camera];
+  const frame = draw ?? (() => origRender.call(gl3, s, c));
   const gl = renderer.getContext();
   const one = new Uint8Array(4);
   const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
-  for (let i = 0; i < 10; i++) origRender.call(renderer, scene, camera);
+  for (let i = 0; i < 10; i++) frame();
   sync();
   const all: number[] = [];
   for (let b = 0; b < batches; b++) {
     const t0 = performance.now();
-    for (let i = 0; i < n; i++) origRender.call(renderer, scene, camera);
+    for (let i = 0; i < n; i++) frame();
     sync();
     all.push((performance.now() - t0) / n);
   }
   return { best: r2(Math.min(...all)), all: all.map(r2) };
 }
 
-// As `still`, with the 3D towns shown and then hidden batch by
-// batch, so both see the same machine. Their cost is the difference.
-function paired(n: number, batches: number) {
-  if (!scene) throw new Error("not ready");
-  const meshes: THREE.Object3D[] = [];
-  scene.traverse((o) => {
-    if (o.name === "town-models") meshes.push(o);
-  });
-  // A map or mode with nothing to hide would read as towns that cost nothing.
-  if (meshes.length === 0) throw new Error("no 3D towns to hide");
+// As `still`, with some of the scene shown and then hidden batch by batch, so
+// both see the same machine. Its cost is the difference.
+// `other` is a third way to draw the shown scene, which takes its turn too.
+function paired(
+  parts: THREE.Object3D[],
+  n: number,
+  batches: number,
+  other?: () => void,
+) {
   const show = (on: boolean) => {
-    for (const m of meshes) m.visible = on;
+    for (const p of parts) p.visible = on;
   };
   const whole: number[] = [];
   const hidden: number[] = [];
+  const others: number[] = [];
   for (let b = 0; b < batches; b++) {
     show(true);
     whole.push(still(n, 1).best);
+    if (other) others.push(still(n, 1, other).best);
     show(false);
     hidden.push(still(n, 1).best);
   }
   show(true);
-  const best = Math.min(...whole);
-  const hiddenBest = Math.min(...hidden);
+  return {
+    best: Math.min(...whole),
+    hiddenBest: Math.min(...hidden),
+    otherBest: other && Math.min(...others),
+  };
+}
+
+function named(...names: string[]) {
+  if (!scene) throw new Error("not ready");
+  const found: THREE.Object3D[] = [];
+  scene.traverse((o) => {
+    if (names.includes(o.name)) found.push(o);
+  });
+  return found;
+}
+
+function pairedTowns(n: number, batches: number) {
+  const meshes = named("town-models");
+  // A map or mode with nothing to hide would read as towns that cost nothing.
+  if (meshes.length === 0) throw new Error("no 3D towns to hide");
+  const { best, hiddenBest } = paired(meshes, n, batches);
   return {
     best,
     hiddenBest,
@@ -224,30 +209,65 @@ function paired(n: number, batches: number) {
   };
 }
 
+// The frame that takes the picture of the still map, which is the first after
+// anything else has changed. Best of `tries`.
+function pictureFrame(tries: number) {
+  const [view] = registeredCanvases();
+  if (!view?.renderEffects) return undefined;
+  const gl = view.renderer.getContext();
+  const one = new Uint8Array(4);
+  const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < tries; i++) {
+    view.render();
+    sync();
+    const t0 = performance.now();
+    view.renderEffects();
+    sync();
+    best = Math.min(best, performance.now() - t0);
+  }
+  return r2(best);
+}
+
+function pairedEffects(n: number, batches: number) {
+  const layers = named("map-particles", "map-cloud-shadows");
+  if (run && scene) layers.push(...runChevrons(scene));
+  if (layers.length === 0) throw new Error("no effects to hide");
+  // The view hides the particles that have faded away at this distance. They
+  // cost a player nothing, so they stay hidden here.
+  const drawn = layers.filter((o) => o.visible);
+  // Absent from the commits before the still map was reused (issue #5961).
+  const [view] = registeredCanvases();
+  const { best, hiddenBest, otherBest } = paired(
+    drawn,
+    n,
+    batches,
+    drawn.length > 0 ? view?.renderEffects : undefined,
+  );
+  return {
+    best,
+    hiddenBest,
+    // A frame in which only the effects moved, as the view draws it.
+    onlyEffectsMs: otherBest,
+    pictureMs: drawn.length > 0 ? pictureFrame(batches) : undefined,
+    effectMs: r2(best - hiddenBest),
+    drawn: drawn.map((o) => o.name),
+  };
+}
+
 const api = {
   pose,
-  ready: () => !!(renderer && scene && camera && controls),
-  // Point the camera at the capital and remember where, for the close pose.
-  async settle() {
+  ready: () => !!(renderer && scene && camera && viewControls()),
+  settle() {
     const set = (window as unknown as { probeSet: (p: object) => void })
       .probeSet;
-    if (!controls) throw new Error("not ready");
-    const centre = controls.target.clone();
-    if (capital) {
-      set({ focusNodeId: capital.id });
-      await sleep(3000);
-    }
-    const capitalTarget = controls.target.clone();
-    spots = { centre, capital: capitalTarget };
-    return {
-      centre: centre.toArray().map(r2),
-      capital: capitalTarget.toArray().map(r2),
-    };
+    return findSpots(middle, capital?.id, (id) => set({ focusNodeId: id }));
   },
   info() {
     const gl = renderer?.getContext() as WebGL2RenderingContext | undefined;
     const dbg = gl?.getExtension("WEBGL_debug_renderer_info");
     let tris = 0;
+    const controls = viewControls();
     scene?.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh || !m.geometry) return;
@@ -280,6 +300,7 @@ const api = {
         maxPolar: r2(controls.maxPolarAngle),
       },
       perf: performanceMode,
+      effects: effectCost,
     };
   },
   // The steady frame at each pose: best of `batches` batches of `n` renders.
@@ -290,15 +311,19 @@ const api = {
         for (const name of Object.keys(POSES) as PoseName[]) {
           const at = pose(name, over);
           await sleep(100);
-          out[`${name}@${over}`] = { ...paired(n, batches), ...at };
+          out[`${name}@${over}`] = { ...pairedTowns(n, batches), ...at };
         }
       }
       return out;
     }
     for (const name of Object.keys(POSES) as PoseName[]) {
-      const at = pose(name);
+      // A run's chevrons are at the capital, which not every pose looks at.
+      const at = pose(name, run && "capital");
       await sleep(100);
-      out[name] = { ...still(n, batches), ...at };
+      out[name] = {
+        ...(effectCost ? pairedEffects(n, batches) : still(n, batches)),
+        ...at,
+      };
     }
     return out;
   },
@@ -360,7 +385,10 @@ function Probe() {
         owners={owners}
         playerFactionId={galaxy.playerFactionId ?? "player"}
         terrainPixels={terrainPixels}
-        display={{ performanceMode }}
+        emitters={emitters}
+        unrest={unrest}
+        {...run}
+        display={{ performanceMode, effects: effectCost }}
         className="h-full w-full"
         {...props}
       />

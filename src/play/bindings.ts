@@ -13,6 +13,8 @@ export interface Player {
   name: string;
   spectator: boolean;
   team?: number;
+  /** What this player's engine has to send to get in, in a hosted game. */
+  password?: string;
 }
 
 /**
@@ -91,6 +93,11 @@ export interface BattleConfig {
   hostPort?: number;
   /** Script password presented to the host (client scripts only). */
   myPasswd?: string;
+  /**
+   * The players' passwords can change while the game runs. The launch then opens
+   * a way to tell the game, or starts it without them.
+   */
+  passwordsNeedConsole?: boolean;
   /**
    * The locale coilbox is showing. Written as the `coilbox_lang` mod option so
    * the in-game widgets draw in it, unless it is English or the script is a

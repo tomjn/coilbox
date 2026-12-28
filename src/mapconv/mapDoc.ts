@@ -17,7 +17,10 @@
  * and written back, so a file saved by a newer coilbox is not damaged.
  */
 
+import { isRecord } from "@/lib/isRecord";
+
 import { MAP_OPTION_TYPES, type MapOption } from "./bindings";
+import { kindOf } from "./pointKinds";
 import { BLEND_WIDTHS, type BlendWidth } from "./tileBlend";
 
 /** The file's name inside the project folder. */
@@ -69,6 +72,48 @@ export interface MapFeature extends MapPoint {
   tile?: string;
   /** Its number among the features of that tile. */
   tileFeature?: number;
+}
+
+/**
+ * A named set of points on a map that a game can use as it likes, such as its
+ * oil spots (`overlayEdits.ts`).
+ */
+export interface PointOverlay {
+  /** Becomes a file name. The parser takes any text: see `keyProblem`. */
+  key: string;
+  name?: string;
+  description?: string;
+  color: string;
+  /** Names the overlay in its file, whatever its key: see `overlayId`. */
+  id?: string;
+  /** The digest of the file its points were taken from (`overlayPlan.ts`). */
+  from?: string;
+  /** The digest of the file that the author agreed to have it replace. */
+  over?: string;
+  /** What the value is called, such as "Barrels". */
+  valueName?: string;
+  kinds: PointKind[];
+  points: OverlayPoint[];
+}
+
+/** What a point can look like: a feature, a picture on the ground, or both. */
+export interface PointKind {
+  id: string;
+  feature?: string;
+  /** A name in the document's `markPictures`. */
+  picture?: string;
+  /** The lowest value this kind is for. Blank is below every number. */
+  from?: number;
+}
+
+export interface OverlayPoint extends MapPoint {
+  /** Degrees, as placed features have. */
+  rot: number;
+  value?: number;
+  /** The id of its kind. */
+  kind?: string;
+  /** The author chose the kind by hand, or chose None when `kind` is absent. */
+  chosen?: true;
 }
 
 /** A terrain tile placed on the map. `x` and `z` are its north west corner, each a
@@ -158,9 +203,7 @@ export interface MapDoc {
   features: MapFeature[];
   /**
    * What the Compile page writes from this file. Most keys are switches. A key
-   * with more than two ways is text: `features` is one of `FeaturesOutput`. Later
-   * tickets add keys, such as one for the start boxes Lua and one for the metal
-   * Lua.
+   * with more than two ways is text: `features` is one of `FeaturesOutput`.
    */
   outputs: Record<string, boolean | string>;
   /** The picture stamped on the texture at each geothermal vent with no marks
@@ -183,6 +226,10 @@ export interface MapDoc {
   /** The map's options, written as `mapoptions.lua`. Absent until edited, and
    *  nothing is written. */
   mapOptions?: MapOption[];
+  /** The point overlays. Absent with none. */
+  overlays?: PointOverlay[];
+  /** The id of each overlay that was deleted, and its `from`. Absent with none. */
+  deletedOverlays?: string[];
   /** Any field this version does not know, kept for the next save. */
   [unknown: string]: unknown;
 }
@@ -232,7 +279,20 @@ function markOwners(doc: MapDoc): (MapPoint & { marks?: Mark[] })[] {
   );
 }
 
-/** Every mark at its place on the map, in the order they are drawn. */
+/** The picture of each point's kind, those further north first. */
+const pointMarks = (doc: MapDoc): Mark[] =>
+  (doc.overlays ?? [])
+    .flatMap((overlay) =>
+      overlay.points.flatMap((point) => {
+        const picture = kindOf(overlay, point)?.picture;
+        const { x, z } = point;
+        return picture ? [{ picture, x, z }] : [];
+      }),
+    )
+    .sort((a, b) => a.z - b.z || a.x - b.x);
+
+/** Every mark at its place on the map, in the order they are drawn: those of the
+ *  overlays' points over those of spots and vents. */
 function allMarks(doc: MapDoc): Mark[] {
   return [
     ...(doc.groundMarks ?? []),
@@ -243,6 +303,7 @@ function allMarks(doc: MapDoc): Mark[] {
         z: owner.z + mark.z,
       })),
     ),
+    ...pointMarks(doc),
   ];
 }
 
@@ -300,10 +361,6 @@ class BadField extends Error {}
 const fail = (path: string, want: string): never => {
   throw new BadField(`${path} must be ${want}`);
 };
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
 
 function record(v: unknown, path: string): Record<string, unknown> {
   return isRecord(v) ? v : fail(path, "an object");
@@ -407,6 +464,61 @@ function numbers<K extends string>(
   for (const key of keys)
     if (raw[key] !== undefined) out[key] = number(raw[key], `${path}.${key}`);
   return out;
+}
+
+/** Those of the text fields `keys` that are written. */
+function texts<K extends string>(
+  raw: Record<string, unknown>,
+  path: string,
+  ...keys: K[]
+): { [key in K]?: string } {
+  const out: { [key in K]?: string } = {};
+  for (const key of keys)
+    if (raw[key] !== undefined) out[key] = text(raw[key], `${path}.${key}`);
+  return out;
+}
+
+function pointKind(v: unknown, path: string): PointKind {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    id: text(raw.id, `${path}.id`),
+    ...texts(raw, path, "feature", "picture"),
+    ...numbers(raw, path, "from"),
+  };
+}
+
+function overlayPoint(v: unknown, path: string): OverlayPoint {
+  const raw = record(v, path);
+  if (raw.chosen !== undefined && raw.chosen !== true)
+    fail(`${path}.chosen`, "true or left out");
+  return {
+    ...point(raw, path),
+    rot: number(raw.rot, `${path}.rot`),
+    ...numbers(raw, path, "value"),
+    ...texts(raw, path, "kind"),
+  };
+}
+
+function overlay(v: unknown, path: string): PointOverlay {
+  const raw = record(v, path);
+  return {
+    ...raw,
+    key: text(raw.key, `${path}.key`),
+    ...texts(
+      raw,
+      path,
+      "name",
+      "description",
+      "valueName",
+      "id",
+      "from",
+      "over",
+    ),
+    color: text(raw.color, `${path}.color`),
+    kinds: each(raw.kinds, `${path}.kinds`, pointKind),
+    points: each(raw.points, `${path}.points`, overlayPoint),
+  };
 }
 
 function feature(v: unknown, path: string): MapFeature {
@@ -652,6 +764,18 @@ export function parseMapDoc(source: string | null): MapDocParse {
         ...(top.tileBlend === undefined
           ? {}
           : { tileBlend: tileBlend(top.tileBlend, "tileBlend") }),
+        ...(top.overlays === undefined
+          ? {}
+          : { overlays: each(top.overlays, "overlays", overlay) }),
+        ...(top.deletedOverlays === undefined
+          ? {}
+          : {
+              deletedOverlays: each(
+                top.deletedOverlays,
+                "deletedOverlays",
+                text,
+              ),
+            }),
       },
     };
   } catch (e) {

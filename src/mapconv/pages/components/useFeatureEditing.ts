@@ -31,12 +31,13 @@ import { worldToScene } from "@/placement/scene";
 import {
   boxSelect,
   clampMove,
+  NUDGE,
   nearestWithin,
-  nudgeFor,
   type ScreenPoint,
   turnFor,
 } from "../../featureEdits";
 import type { MapFeature, MapPoint } from "../../mapDoc";
+import { nudgeFor } from "../../metalEdits";
 import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
 import { RUBBER_BAND } from "./markLine";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
@@ -307,7 +308,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
         latest.current.onDelete();
         return;
       }
-      const step = nudgeFor(event.key);
+      const step = nudgeFor(event.key, NUDGE);
       if (!step) return;
       event.preventDefault();
       asPress(event, () => latest.current.onMove(step, selected));

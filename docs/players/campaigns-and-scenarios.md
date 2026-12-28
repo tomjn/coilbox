@@ -95,6 +95,8 @@ Each mission sits on a place on the map. A line on the map follows the route fro
 
 To open a mission, select its place on the map or its row in the list. The camera moves in on the place, then the briefing opens. Back on the briefing returns you to the map. A locked place or row does nothing.
 
+If the map has land, it can show a planet's weather, such as snow or drifting cloud shadows. It is only for show. You can [turn it off](conquest.md#turn-the-map-s-effects-off).
+
 Two missions can share a place. Selecting it opens the first released one there you have not completed. A mission the author has not put on the map is only in the list.
 
 If the campaign uses a map you do not have, the page shows the list as usual, with a note naming the map. Import the map on [Operations](operations.md#import) and it appears. You can play the campaign without it.

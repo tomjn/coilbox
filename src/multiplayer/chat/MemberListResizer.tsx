@@ -32,6 +32,8 @@ interface Props {
    * drag out of storage until it is done.
    */
   onChange: (width: number, final: boolean) => void;
+  /** A drag ended at the width it began on, so there is nothing to store. */
+  onUnchanged: () => void;
   /** The id of the list this resizes, for `aria-controls`. */
   controls: string;
 }
@@ -40,6 +42,7 @@ export function MemberListResizer({
   width,
   available,
   onChange,
+  onUnchanged,
   controls,
 }: Props) {
   const { t } = useLingui();
@@ -47,6 +50,15 @@ export function MemberListResizer({
   // tracks the pointer instead of accumulating rounding from each move.
   const start = useRef<{ x: number; width: number } | null>(null);
   const latest = useRef(width);
+  // The width drawn can be narrower than the one stored, so a press that moves
+  // nothing must not store it.
+  const endDrag = () => {
+    if (!start.current) return;
+    const moved = latest.current !== start.current.width;
+    start.current = null;
+    if (moved) onChange(latest.current, true);
+    else onUnchanged();
+  };
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: an <hr> is void, so it can carry neither the grip nor the drag
@@ -77,15 +89,10 @@ export function MemberListResizer({
       }}
       onPointerUp={(event) => {
         if (!start.current) return;
-        start.current = null;
         event.currentTarget.releasePointerCapture(event.pointerId);
-        onChange(latest.current, true);
+        endDrag();
       }}
-      onPointerCancel={() => {
-        if (!start.current) return;
-        start.current = null;
-        onChange(latest.current, true);
-      }}
+      onPointerCancel={endDrag}
       onDoubleClick={() => onChange(resetWidth(available), true)}
       onKeyDown={(event) => {
         const next = stepWidth(width, event.key, available);

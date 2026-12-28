@@ -4,7 +4,13 @@
  * because there are no games, and the page has to say that the scan failed
  * rather than leave a dead picker.
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SavedKeymap } from "../keymap";
@@ -16,7 +22,11 @@ const h = vi.hoisted(() => ({
   offered: [] as { name: string }[],
   file: { data: null as unknown, error: null as string | null },
   code: null as string | null,
+  findingFile: false,
+  configDir: undefined as string | undefined,
   gameFileLoading: false,
+  gameFile: null as unknown,
+  write: vi.fn(async (_: string) => null),
 }));
 
 vi.mock("../config", () => ({
@@ -28,11 +38,17 @@ vi.mock("../config", () => ({
     loading: false,
     refresh: vi.fn(),
   }),
-  useUnitsyncEngineConfig: () => ({ data: null }),
+  useUnitsyncEngineConfig: () => ({ data: null, loading: h.findingFile }),
   useUnitsyncScan: () => ({ ...h.scan, run: vi.fn() }),
   useUnitsyncGameHeaders: () => ({ headers: {} }),
-  useUnitsyncArchiveFile: () => ({ data: null, loading: h.gameFileLoading }),
-  useKeybinds: () => ({ ...h.file, write: vi.fn() }),
+  useUnitsyncArchiveFile: () => ({
+    data: h.gameFile,
+    loading: h.gameFileLoading,
+  }),
+  useKeybinds: (configDir?: string) => {
+    h.configDir = configDir;
+    return { ...h.file, write: h.write };
+  },
 }));
 vi.mock("../../deeplink/useImportParam", () => ({
   useImportParam: () => ({ code: h.code }),
@@ -50,7 +66,19 @@ vi.mock("./components/BrowserToolbar", () => ({
   BrowserToolbar: () => null,
 }));
 vi.mock("./components/KeyboardMap", () => ({ KeyboardMap: () => null }));
-vi.mock("./components/BindingList", () => ({ BindingList: () => null }));
+vi.mock("./components/BindingList", () => ({
+  BindingList: ({
+    keymap,
+  }: {
+    keymap: { bindings: { keys: string; action: string }[] };
+  }) => (
+    <ul aria-label="bindings">
+      {keymap.bindings.map((b) => (
+        <li key={`${b.keys} ${b.action}`}>{`${b.keys} ${b.action}`}</li>
+      ))}
+    </ul>
+  ),
+}));
 vi.mock("./components/KeyBindingEditor", () => ({
   KeyBindingEditor: () => null,
 }));
@@ -134,6 +162,16 @@ describe("KeybindsSection saving", () => {
     expect(save().disabled).toBe(true);
   });
 
+  it("reads no file until the engine has said where it keeps it", () => {
+    h.findingFile = true;
+    renderSection();
+    expect(h.configDir).toBeUndefined();
+    cleanup();
+    h.findingFile = false;
+    renderSection();
+    expect(h.configDir).toBe("/data");
+  });
+
   it("stays off when the file could not be read", () => {
     h.code = "a-code";
     h.file = { data: null, error: "could not read uikeys.txt" };
@@ -180,5 +218,114 @@ describe("KeybindsSection saving", () => {
     };
     renderSection();
     expect(save().disabled).toBe(false);
+  });
+});
+
+describe("KeybindsSection putting back all keys", () => {
+  const button = (name: string) =>
+    screen.getByRole<HTMLButtonElement>("button", { name });
+  const save = () => button("Save to uikeys.txt");
+  const shown = () =>
+    within(screen.getByRole("list", { name: "bindings" }))
+      .getAllByRole("listitem")
+      .map((li) => li.textContent);
+
+  const missing = {
+    kind: "binary",
+    failure: "could not read member uikeys.txt",
+    errors: [],
+  };
+  const setUp = (userText: string, gameFile: unknown) => {
+    h.code = null;
+    h.write.mockClear();
+    h.scan = {
+      data: {
+        maps: [],
+        errors: [],
+        games: [
+          {
+            name: "Real Game",
+            primaryArchive: { name: "real.sdd", path: "/data/games/real.sdd" },
+            dependencyArchives: [],
+            info: {},
+          },
+        ],
+      },
+      error: null,
+      loading: false,
+    };
+    h.gameFile = gameFile;
+    h.gameFileLoading = false;
+    h.file = {
+      data: {
+        path: "/data/uikeys.txt",
+        exists: true,
+        text: userText,
+        ours: true,
+      },
+      error: null,
+    };
+  };
+  afterEach(() => {
+    h.gameFile = null;
+    h.gameFileLoading = false;
+  });
+
+  // `unbindall` leaves the engine's own "enter chat".
+  it("loads the engine's when the game has no key file, and writes nothing", () => {
+    setUp("unbindall\nkeyload extra.txt\nbind q mine\n", missing);
+    renderSection();
+    expect(shown()).toEqual(["enter chat", "q mine"]);
+    expect(save().disabled).toBe(true);
+
+    fireEvent.click(button("Put back the engine's keys"));
+    expect(shown()).toContain("Any+tab toggleoverview");
+    expect(shown()).not.toContain("q mine");
+    expect(screen.queryByText(/extra.txt/)).toBeNull();
+    expect(save().disabled).toBe(false);
+    expect(button("Put back the engine's keys").disabled).toBe(true);
+    expect(h.write).not.toHaveBeenCalled();
+
+    fireEvent.click(button("Revert"));
+    expect(shown()).toEqual(["enter chat", "q mine"]);
+    expect(save().disabled).toBe(true);
+  });
+
+  it("loads the game's when it has a key file", () => {
+    setUp("unbindall\nbind q mine\n", {
+      kind: "text",
+      text: "unbindall\nbind w theirs\n",
+      errors: [],
+    });
+    renderSection();
+    fireEvent.click(button("Put back the game's keys"));
+    expect(shown()).toEqual(["enter chat", "w theirs"]);
+    fireEvent.click(save());
+    expect(h.write.mock.calls[0][0]).toContain("w  theirs");
+    expect(h.write.mock.calls[0][0]).not.toContain("mine");
+  });
+
+  it("is off once the file holds those keys", async () => {
+    setUp("unbindall\nbind q mine\n", missing);
+    renderSection();
+    fireEvent.click(button("Put back the engine's keys"));
+    fireEvent.click(save());
+    const written = h.write.mock.calls[0][0];
+    cleanup();
+    setUp(written, missing);
+    renderSection();
+    expect(button("Put back the engine's keys").disabled).toBe(true);
+  });
+
+  it("waits until the game's own keys have been read", () => {
+    setUp("unbindall\nbind q mine\n", null);
+    h.gameFileLoading = true;
+    renderSection();
+    expect(button("Put back the engine's keys").disabled).toBe(true);
+    cleanup();
+    // A read that failed outright says nothing about the game's keys.
+    h.gameFileLoading = false;
+    renderSection();
+    expect(button("Put back the engine's keys").disabled).toBe(true);
   });
 });

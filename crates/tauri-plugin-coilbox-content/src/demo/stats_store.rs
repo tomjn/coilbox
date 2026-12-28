@@ -23,6 +23,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use coilbox_match_stats::{MatchStats, STATS_VERSION};
 use coilbox_replay::analysis::log::parse_log;
+use coilbox_ui_error::UiError;
 use picoframe_core::CliResult;
 use serde::Serialize;
 use serde_json::json;
@@ -109,7 +110,18 @@ pub enum Reason {
     Refused,
 }
 
-/// A match with no stats file, and why.
+/// Codes for the reasons a player reads. The frontend's message table in
+/// `src/i18n/uiError.ts` has an entry for each.
+pub mod codes {
+    pub const NO_ANALYSIS: &str = "content.match_stats.no_analysis";
+    pub const DIVERGED: &str = "content.match_stats.diverged";
+    pub const NO_TRACK: &str = "content.match_stats.no_track";
+    pub const NO_UNIT_LIST: &str = "content.match_stats.no_unit_list";
+    pub const NO_EVENTS: &str = "content.match_stats.no_events";
+}
+
+/// A match with no stats file, and why. `message` is a [`UiError`] in its string
+/// form, or plain text for a fault with no code.
 #[derive(Serialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Unavailable {
@@ -122,6 +134,21 @@ fn unavailable(reason: Reason, message: impl Into<String>) -> Unavailable {
         reason,
         message: message.into(),
     }
+}
+
+/// The English text, for logs.
+impl std::fmt::Display for Unavailable {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match UiError::parse(&self.message) {
+            Some(error) => error.fmt(f),
+            None => f.write_str(&self.message),
+        }
+    }
+}
+
+fn no_analysis() -> Unavailable {
+    let error = UiError::new(codes::NO_ANALYSIS, "This replay has no stored analysis.");
+    unavailable(Reason::NoAnalysis, error)
 }
 
 /// Where a stats file is made from and kept.
@@ -158,11 +185,11 @@ fn compute(folders: Folders<'_>, game_id: &str) -> Result<MatchStats, Unavailabl
     let fail = |reason| move |e: String| unavailable(reason, e);
     let analysis = store::read(folders.analyses, game_id)
         .map_err(fail(Reason::NoAnalysis))?
-        .ok_or_else(|| unavailable(Reason::NoAnalysis, "this replay has no stored analysis"))?;
+        .ok_or_else(no_analysis)?;
     if analysis.provenance.outcome == StoredOutcome::Diverged {
         return Err(unavailable(
             Reason::Diverged,
-            "the analysis did not reproduce the match",
+            UiError::new(codes::DIVERGED, "The analysis did not reproduce the match."),
         ));
     }
     if track_store::state(folders.tracks, game_id).map_err(fail(Reason::NoTrack))?
@@ -170,7 +197,7 @@ fn compute(folders: Folders<'_>, game_id: &str) -> Result<MatchStats, Unavailabl
     {
         return Err(unavailable(
             Reason::NoTrack,
-            "this replay has no current track",
+            UiError::new(codes::NO_TRACK, "This replay has no current track."),
         ));
     }
     let defs_dir = def_sets::dir_beside(folders.analyses);
@@ -187,12 +214,20 @@ fn compute(folders: Folders<'_>, game_id: &str) -> Result<MatchStats, Unavailabl
     .ok_or_else(|| {
         unavailable(
             Reason::NoUnitList,
-            "the engine's list of unit definitions for this analysis is not kept",
+            UiError::new(
+                codes::NO_UNIT_LIST,
+                "The engine's list of unit definitions for this analysis is not kept.",
+            ),
         )
     })?;
     let (logger_version, events) = store::log_for_hub(folders.analyses, game_id)
         .map_err(fail(Reason::NoAnalysis))?
-        .ok_or_else(|| unavailable(Reason::NoAnalysis, "this replay has no stored events"))?;
+        .ok_or_else(|| {
+            unavailable(
+                Reason::NoAnalysis,
+                UiError::new(codes::NO_EVENTS, "This replay has no stored events."),
+            )
+        })?;
     let path = track_store::track_path(folders.tracks, game_id).map_err(fail(Reason::NoTrack))?;
     let mut track = std::fs::File::open(&path)
         .map_err(|e| e.to_string())
@@ -220,10 +255,7 @@ pub fn ensure(folders: Folders<'_>, game_id: &str) -> Result<MatchStats, Unavail
     let analysis =
         store::read(folders.analyses, game_id).map_err(|e| unavailable(Reason::NoAnalysis, e))?;
     let Some(analysis) = analysis else {
-        return Err(unavailable(
-            Reason::NoAnalysis,
-            "this replay has no stored analysis",
-        ));
+        return Err(no_analysis());
     };
     if analysis.provenance.outcome == StoredOutcome::Diverged {
         // Removes a file made from an earlier run that reproduced the match.
@@ -374,6 +406,15 @@ pub(crate) mod tests {
     /// The lines of a match whose stats file can be made.
     pub(crate) fn match_lines() -> Vec<String> {
         lines_with(1)
+    }
+
+    /// The match has no file for this reason, with a code the page translates.
+    fn assert_refused(world: &World, reason: Reason, code: &str) {
+        let why = world.ensure().unwrap_err();
+        assert_eq!(why.reason, reason);
+        assert_eq!(UiError::parse(&why.message).expect("a UiError").code, code);
+        // The log has the sentence alone.
+        assert!(!why.to_string().contains('{'), "{why}");
     }
 
     pub(crate) fn provenance(game_id: &str, outcome: &str) -> store::Provenance {
@@ -537,7 +578,7 @@ pub(crate) mod tests {
     fn a_match_with_no_track_has_no_stats_file() {
         let world = analysed(match_lines());
         track_store::remove(&world.tracks(), ID).unwrap();
-        assert_eq!(world.ensure().unwrap_err().reason, Reason::NoTrack);
+        assert_refused(&world, Reason::NoTrack, codes::NO_TRACK);
         assert_eq!(world.on_disk(), None);
     }
 
@@ -547,7 +588,7 @@ pub(crate) mod tests {
         world.ensure().unwrap();
         store::write(&world.analyses(), &provenance(ID, "diverged"), None).unwrap();
 
-        assert_eq!(world.ensure().unwrap_err().reason, Reason::Diverged);
+        assert_refused(&world, Reason::Diverged, codes::DIVERGED);
         assert_eq!(world.on_disk(), None);
     }
 
@@ -570,11 +611,11 @@ pub(crate) mod tests {
         let world = World {
             dir: tempfile::tempdir().unwrap(),
         };
-        assert_eq!(world.ensure().unwrap_err().reason, Reason::NoAnalysis);
+        assert_refused(&world, Reason::NoAnalysis, codes::NO_ANALYSIS);
 
         let world = analysed(match_lines());
         def_sets::unlink_engine(&def_sets::dir_beside(&world.analyses()), ID).unwrap();
-        assert_eq!(world.ensure().unwrap_err().reason, Reason::NoUnitList);
+        assert_refused(&world, Reason::NoUnitList, codes::NO_UNIT_LIST);
     }
 
     #[test]

@@ -180,7 +180,7 @@ function renderNode(
             else openUrl(n.value).catch(() => {});
           }}
         >
-          {n.value}
+          <bdi dir="ltr">{n.value}</bdi>
         </a>
       );
     }

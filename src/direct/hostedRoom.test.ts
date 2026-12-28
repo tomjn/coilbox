@@ -10,6 +10,7 @@ const running = (pending: string[] = []): DirectRoomStatus => ({
   port: 8200,
   host: "alice",
   ip: "192.168.0.5",
+  hostKey: "key",
   approveJoins: true,
   advertise: true,
   peers: 2,

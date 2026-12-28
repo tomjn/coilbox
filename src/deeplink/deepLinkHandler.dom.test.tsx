@@ -108,7 +108,7 @@ const LINKS = {
   },
   import: {
     url: `coilbox://import?code=${encodeURIComponent(code)}`,
-    says: "Import a",
+    says: "shared with you. Import it?",
     confirm: "Continue",
   },
   importUrl: {

@@ -77,7 +77,7 @@
  * of every star pulsing between the same two values.
  *
  * ArtBackdrop.vue sets the per-star delay and duration, since the stagger has
- * to differ across 46 elements and nth-child buckets would repeat visibly.
+ * to differ across 40 elements and nth-child buckets would repeat visibly.
  */
 @keyframes coil-twinkle {
   0%,

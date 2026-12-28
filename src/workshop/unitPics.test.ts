@@ -101,6 +101,17 @@ describe("unitPicLookup", () => {
     ).toBeUndefined();
   });
 
+  /** The page saves an edit under the game's own spelling of the field. */
+  it("stops borrowing in a game that spells the field buildPic (issue #6852)", () => {
+    const clones = clone("myaap", "armaap", { buildPic: "ARMAAP.DDS" });
+    const overrides = { myaap: { buildPic: "unitpics/mine.dds" } };
+    const units = {
+      armaap: { buildPic: "ARMAAP.DDS" },
+      myaap: clones.myaap.def,
+    };
+    expect(look(clones, units, overrides)("myaap")).toBeUndefined();
+  });
+
   /** A unit out of the lego builder was copied from nothing, and its files are
    *  in the game folder, so the game's own read is the whole answer. */
   it("leaves a built unit to the game's own read", () => {

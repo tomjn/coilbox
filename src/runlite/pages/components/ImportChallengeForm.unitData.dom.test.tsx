@@ -160,6 +160,34 @@ describe("importing a warpath challenge", () => {
       expect(m.onImported).toHaveBeenCalledTimes(1);
     });
 
+    it("keeps the drawer open while an attempt runs, and closes it on Escape after", async () => {
+      await runImport();
+      await screen.findByText(/worker crashed/);
+
+      let fail = (_: Error) => {};
+      m.unitDataset.mockReturnValue(
+        new Promise((_, reject) => {
+          fail = reject;
+        }),
+      );
+      fireEvent.click(screen.getByText("Try again"));
+      const close = screen.getByRole("button", { name: "Close" });
+      await vi.waitFor(() =>
+        expect((close as HTMLButtonElement).disabled).toBe(true),
+      );
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+      fireEvent.click(close);
+      expect(screen.getByRole("dialog")).toBeTruthy();
+
+      // The attempt fails, and the drawer is still there to say so.
+      fail(new Error("worker crashed again"));
+      await screen.findByText(/worker crashed again/);
+      expect((close as HTMLButtonElement).disabled).toBe(false);
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(m.saveRun).not.toHaveBeenCalled();
+    });
+
     it("creates the run with no limit when the player chooses to", async () => {
       await runImport();
       await screen.findByText(/worker crashed/);

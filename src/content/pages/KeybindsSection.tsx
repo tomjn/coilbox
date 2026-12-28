@@ -20,10 +20,11 @@ import { engineConfigDir } from "../enginePaths";
 import { MODIFIER_LAYERS, type ModifierLayer } from "../keyboardLayout";
 import {
   addBinding,
-  bindingsFor,
   fromSaved,
   type Keymap,
   keymapText,
+  putBack,
+  rebindKeys,
   removeBinding,
   resetKeys,
   resolveKeymap,
@@ -57,8 +58,15 @@ export default function KeybindsSection() {
   const enginePath = selected?.enginePath;
   const rootPath = selected?.rootPath;
 
-  const { data: engineConfig } = useUnitsyncEngineConfig(enginePath, rootPath);
-  const configDir = engineConfigDir(engineConfig?.configPath) ?? rootPath;
+  const { data: engineConfig, loading: findingFile } = useUnitsyncEngineConfig(
+    enginePath,
+    rootPath,
+  );
+  // No folder until the engine has said which one it reads, so that Save cannot
+  // write to another.
+  const configDir =
+    engineConfigDir(engineConfig?.configPath) ??
+    (findingFile ? undefined : rootPath);
 
   const scan = useUnitsyncScan(enginePath, rootPath);
   const games = useMemo(
@@ -133,6 +141,15 @@ export default function KeybindsSection() {
     (file.data.exists || !(scan.loading || gameFile.loading));
   const dirty = text !== keymapText(resolved);
 
+  // What the engine binds for this game when the player has no file.
+  const original = useMemo(() => resolveKeymap({ gameText }), [gameText]);
+  const withOriginal = putBack(keymap, original);
+  // A game with no key file answers that it could not be read, so no answer at
+  // all means that its keys are not known.
+  const originalKnown =
+    file.data !== null &&
+    (game ? gameFile.data !== null : !scan.loading && games.length === 0);
+
   async function onSave() {
     setSaving(true);
     const error = await file.write(text);
@@ -184,7 +201,7 @@ export default function KeybindsSection() {
 
         <SettingList>
           <SettingRow label={t`Game`}>
-            <div className="w-72">
+            <div className="w-72 max-w-full">
               <GamePickerField
                 value={gameName}
                 onValueChange={setGameName}
@@ -201,7 +218,7 @@ export default function KeybindsSection() {
           </SettingRow>
         </SettingList>
 
-        {scan.error ? <ScanFailed noun={t`games`} reason={scan.error} /> : null}
+        {scan.error ? <ScanFailed what="games" reason={scan.error} /> : null}
         {file.error ? <ErrorBanner message={file.error} /> : null}
         {saveError ? <ErrorBanner message={saveError} /> : null}
 
@@ -268,15 +285,7 @@ export default function KeybindsSection() {
             }
             onReset={() => setKeymap((km) => resetKeys(km, selectedKeys))}
             onRebind={(nextKeys) => {
-              setKeymap((km) => {
-                const moving = bindingsFor(km, selectedKeys);
-                let next = km;
-                for (const b of moving) {
-                  next = removeBinding(next, selectedKeys, b.action);
-                  next = addBinding(next, nextKeys, b.action);
-                }
-                return next;
-              });
+              setKeymap((km) => rebindKeys(km, selectedKeys, nextKeys));
               setSelectedKeys(nextKeys);
             }}
           />
@@ -319,7 +328,7 @@ export default function KeybindsSection() {
         >
           {file.data?.path ?? t`No config file yet`}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -327,6 +336,20 @@ export default function KeybindsSection() {
             onClick={onRevert}
           >
             <Trans>Revert</Trans>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={
+              saving || !originalKnown || text === keymapText(withOriginal)
+            }
+            onClick={() => setKeymap(withOriginal)}
+          >
+            {gameText ? (
+              <Trans>Put back the game's keys</Trans>
+            ) : (
+              <Trans>Put back the engine's keys</Trans>
+            )}
           </Button>
           {/* Until everything has been read, saving would lose bindings the
               page does not show. */}

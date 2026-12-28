@@ -1,0 +1,8 @@
+piece base, arm;
+static-var unit;
+Pick()
+{
+	attach-unit unit to arm;
+	attach-unit unit to 0 - 1;
+	drop-unit unit;
+}

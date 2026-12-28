@@ -213,8 +213,9 @@ export function validBattlePassword(raw: string): boolean {
 }
 
 /** What a form says when it refuses a password `validBattlePassword` rejects. */
-export const BATTLE_PASSWORD_REFUSAL =
-  "Coilbox cannot send this password. A battle password cannot contain a space, and only letters, numbers and punctuation from the basic keyboard are allowed.";
+export function battlePasswordRefusal(): string {
+  return t`Coilbox cannot send this password. A battle password cannot contain a space, and only letters, numbers and punctuation from the basic keyboard are allowed.`;
+}
 
 /**
  * Why a typed battle or room password cannot be sent, or null when it can.
@@ -229,7 +230,7 @@ export function battlePasswordProblem(
   if (protocol === "zerok") return null;
   const password = typed.trim();
   if (password === "" || validBattlePassword(password)) return null;
-  return BATTLE_PASSWORD_REFUSAL;
+  return battlePasswordRefusal();
 }
 
 /**

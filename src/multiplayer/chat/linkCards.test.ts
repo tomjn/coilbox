@@ -189,6 +189,19 @@ it("matches a hub slug exactly and a BAR slug to the newest version", () => {
   expect(mapNameForSlug({ ...bar, slug: "nowhere" }, names)).toBeNull();
 });
 
+it("reads a link inside bold, italics and strikethrough", () => {
+  const url = "https://youtu.be/dQw4w9WgXcQ";
+  for (const marked of [`**${url}**`, `_see ${url} now_`, `~~${url}~~`]) {
+    expect(linkCardsIn(marked)).toHaveLength(1);
+  }
+});
+
+it("makes no map card from a name with characters nobody can see", () => {
+  expect(
+    linkCardsIn("https://www.beyondallreason.info/map/a%E2%80%AEb"),
+  ).toEqual([]);
+});
+
 describe("links in coloured text", () => {
   it("still gets a card", () => {
     expect(linkCardsIn("\x034https://youtu.be/dQw4w9WgXcQ")).toHaveLength(1);

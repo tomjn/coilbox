@@ -15,7 +15,7 @@ To narrow the list:
 - Type in the search box to search titles and descriptions. Press / to jump to the box.
 - Pick a game in Game or a map in Map. The lists hold the games and maps you have installed, and you can type any other name.
 - Select one or more kinds, such as Scenarios or Base blueprints. All shows every kind again.
-- Select the game, the map, the name or a tag on a card to show only things that share it.
+- Select the game, the map, the name or a tag on a card to show only things that share it. Select a second name or tag to show things with that one as well. Select one again to stop filtering by it.
 
 Each filter you set appears as a button above the cards. Select it to take that filter off, or select Clear all to take them all off.
 

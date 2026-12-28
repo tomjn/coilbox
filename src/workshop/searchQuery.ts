@@ -367,8 +367,10 @@ function findKeyCI(
 
 function fieldValue(ctx: UnitQueryContext, keys: string[]): unknown {
   for (const key of keys) {
-    if (ctx.overrides && Object.hasOwn(ctx.overrides, key)) {
-      return ctx.overrides[key];
+    // An edit is saved under the game's own spelling, which can be all lowercase.
+    if (ctx.overrides) {
+      const found = findKeyCI(ctx.overrides, key.toLowerCase());
+      if (found !== undefined) return ctx.overrides[found];
     }
     if (ctx.def) {
       const found = findKeyCI(ctx.def, key.toLowerCase());

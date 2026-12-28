@@ -77,6 +77,9 @@ local queue
 -- runs on its own through a pause only while a held line is stuck behind another.
 local clock = 0
 local debrief
+-- Whether the player has clicked the debrief away. The mission stays over, so
+-- without this the next game frame would build it again (issue #6780).
+local dismissed = false
 local myAllyTeam = 0
 local vsx, vsy = 1024, 768
 
@@ -345,7 +348,7 @@ end
 -- callin and the mirror notices first. Where it goes and how it wraps is the
 -- layout's business, so a resize after the mission ends re-wraps it too.
 local function buildDebrief()
-	if debrief then
+	if debrief or dismissed then
 		return
 	end
 
@@ -545,6 +548,7 @@ function widget:MousePress(x, y)
 			return false
 		end
 		debrief = nil
+		dismissed = true
 		rebuildScene()
 		return true
 	end

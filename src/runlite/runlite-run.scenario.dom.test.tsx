@@ -19,7 +19,11 @@ const { detectBattleResult, engineLaunch, launchScenario, unitData } =
     detectBattleResult: vi.fn(),
     engineLaunch: vi.fn(),
     launchScenario: vi.fn(),
-    unitData: { status: "ready" as "ready" | "loading" },
+    unitData: {
+      status: "ready" as "ready" | "loading",
+      /** The run as the store has it. */
+      saved: undefined as import("./model").RogueliteRun | undefined,
+    },
   }));
 
 const GAMES = [
@@ -34,6 +38,7 @@ const GAMES = [
 vi.mock("../content/compatSettings", () => ({
   useCompatSettings: () => [{}],
 }));
+vi.mock("./runs", () => ({ getCachedRun: () => unitData.saved }));
 vi.mock("../scenario/launch", () => ({ launchScenario }));
 vi.mock("../scenario/bindings", () => ({
   scenarioMediaWrite: vi.fn(async () => ({})),
@@ -165,6 +170,7 @@ function mount(withScenario = true) {
   const node = run.nodes.find((n) => n.location === "ironcoast");
   if (!node) throw new Error("the run does not cross Ironcoast");
   const onResolved = vi.fn(async (_next: RogueliteRun) => {});
+  unitData.saved = run;
   const scenario = withScenario ? runNodeScenario(map, node) : undefined;
   const hook = renderHook(() =>
     useRunEncounter(run, node, onResolved, "run-1", scenario),
@@ -211,6 +217,78 @@ describe("a fight at a scenario location on a Warpath run", () => {
     expect(next.progress.hull).toBe(run.progress.hull);
     expect(next.progress.salvage).toBeGreaterThan(run.progress.salvage);
     expect(next.history.at(-1)).toMatchObject({ outcome: "victory" });
+  });
+
+  it("counts the win on the run as it is when the battle ends", async () => {
+    const { result, run, onResolved } = mount();
+    detectBattleResult.mockImplementation(async () => {
+      unitData.saved = {
+        ...run,
+        progress: { ...run.progress, salvage: run.progress.salvage + 500 },
+      };
+      return { outcome: "victory", replay: null };
+    });
+    await act(() => result.current.start());
+    await waitFor(() => expect(result.current.phase).toBe("victory"));
+    expect(onResolved.mock.calls[0][0].progress.salvage).toBeGreaterThan(
+      run.progress.salvage + 500,
+    );
+  });
+
+  it("writes the same battle on the next press when it could not be written", async () => {
+    for (const more of [0, 70]) {
+      const { result, run, node, onResolved } = mount();
+      onResolved.mockImplementationOnce(async (next) => {
+        unitData.saved = next;
+        throw new Error("disk full");
+      });
+      await act(() => result.current.start());
+      expect(result.current.phase).toBe("result");
+      expect(result.current.error).toContain("disk full");
+      const counted = unitData.saved as RogueliteRun;
+      expect(counted.history).toHaveLength(run.history.length + 1);
+
+      // The player can have gone on with the run before the next press.
+      const now = {
+        ...counted,
+        progress: {
+          ...counted.progress,
+          salvage: counted.progress.salvage + more,
+        },
+      };
+      unitData.saved = now;
+      onResolved.mockClear();
+      await act(() => result.current.recordVictory());
+      expect(result.current.phase).toBe("victory");
+      expect(result.current.error).toBeNull();
+      expect(onResolved).toHaveBeenCalledTimes(1);
+      expect(onResolved.mock.calls[0][0]).toEqual(now);
+      expect(now.progress.visited).toContain(node.id);
+      cleanup();
+    }
+  });
+
+  it("changes nothing when the run was abandoned or moved on during the battle", async () => {
+    for (const abandoned of [true, false]) {
+      const { result, run, node, onResolved } = mount();
+      detectBattleResult.mockImplementation(async () => {
+        unitData.saved = abandoned
+          ? undefined
+          : {
+              ...run,
+              progress: {
+                ...run.progress,
+                currentNodeId: node.id,
+                visited: [...run.progress.visited, node.id],
+              },
+            };
+        return { outcome: "victory", replay: null };
+      });
+      await act(() => result.current.start());
+      expect(result.current.error).toMatch(/This warpath has moved on/);
+      expect(onResolved).not.toHaveBeenCalled();
+      cleanup();
+    }
   });
 
   it("counts a defeat as a lost battle", async () => {

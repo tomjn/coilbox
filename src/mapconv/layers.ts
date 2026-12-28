@@ -5,6 +5,7 @@ import { useMemo } from "react";
 export type LayerId =
   | "metal"
   | "features"
+  | "points"
   | "slope"
   | "passable"
   | "typemap"

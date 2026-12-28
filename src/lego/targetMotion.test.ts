@@ -154,6 +154,29 @@ describe("anchorFor", () => {
     }
   });
 
+  /** Half an approach is longer than the drop is far out, so the middle of the
+   *  path used to come out on the unit's other side (#6827). */
+  it.each([
+    ["approaching", 0],
+    ["retreating", 29],
+  ] as const)(
+    "keeps a %s target on the side it was let go close in",
+    (path, frame) => {
+      const m = motion({ path });
+      for (const put of [
+        [0, 2],
+        [-1, 0.5],
+      ] as [number, number][]) {
+        const anchor = anchorFor(m, put, frame, SCALE);
+        const [x, z] = targetAt({ ...m, anchor }, frame, SCALE).at;
+        const out = Math.hypot(x, z);
+        const reach = Math.hypot(...put);
+        expect(x / out).toBeCloseTo(put[0] / reach);
+        expect(z / out).toBeCloseTo(put[1] / reach);
+      }
+    },
+  );
+
   it("is where it was put for a target that is not moving", () => {
     expect(anchorFor(motion({ speed: 0 }), [2, 3], 99, SCALE)).toEqual([2, 3]);
   });

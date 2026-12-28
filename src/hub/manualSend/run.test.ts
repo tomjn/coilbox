@@ -180,6 +180,22 @@ describe("sending one game", () => {
     });
   });
 
+  it("says part was sent when units are missing and nobody said why", async () => {
+    const tools = kit({
+      sweepGame: vi.fn(async () => ({
+        ...gameSent,
+        games: [{ ...gameSent.games[0], covered: 1 }],
+      })),
+    });
+    await startManualSend(GAME, tools);
+
+    expect(tools.notify).toHaveBeenCalledWith({
+      title: "Sent part of Splinter Faction to the hub",
+      body: "The hub is still missing pictures of 2 units.",
+      level: "warning",
+    });
+  });
+
   it("says which factions got no logo", async () => {
     const tools = kit({
       sweepGame: vi.fn(async () => ({
@@ -297,6 +313,42 @@ describe("sending one map", () => {
     expect(tools.notify).toHaveBeenCalledWith({
       title: "Sent Tabula 3 to the hub",
       level: "success",
+    });
+  });
+
+  it("says part was sent when the hub would not take its pictures", async () => {
+    const tools = kit({
+      sweepMapPicture: vi.fn(async () => ({
+        ...mapPictureSent,
+        sent: 0,
+        left: 1,
+        stopped: "Not square.",
+      })),
+    });
+    await startManualSend(MAP, tools);
+
+    expect(tools.notify).toHaveBeenCalledExactlyOnceWith({
+      title: "Sent part of Tabula 3 to the hub",
+      body: "Not square.",
+      level: "warning",
+    });
+  });
+
+  it("says part was sent when coilbox could not make its picture", async () => {
+    const tools = kit({
+      sweepMapPicture: vi.fn(async () => ({
+        ...mapPictureSent,
+        sent: 0,
+        left: 1,
+        skipped: [{ mapName: "Tabula 3", reason: "encode-failed" as const }],
+      })),
+    });
+    await startManualSend(MAP, tools);
+
+    expect(tools.notify).toHaveBeenCalledExactlyOnceWith({
+      title: "Sent part of Tabula 3 to the hub",
+      body: "1 map was skipped: 1 whose picture coilbox could not encode.",
+      level: "warning",
     });
   });
 

@@ -80,6 +80,30 @@ export function isShortcut(id: string, event: KeyboardEvent): boolean {
 
 export const SHORTCUTS: Shortcut[] = [
   {
+    id: "pivot-stop",
+    group: "Transform",
+    get description() {
+      return t`Leave the turning point tool`;
+    },
+    combos: [{ key: "Escape" }],
+  },
+  {
+    id: "texture-stop",
+    group: "Transform",
+    get description() {
+      return t`Close the texture view`;
+    },
+    combos: [{ key: "Escape" }],
+  },
+  {
+    id: "split-stop",
+    group: "Transform",
+    get description() {
+      return t`Leave the split tool`;
+    },
+    combos: [{ key: "Escape" }],
+  },
+  {
     id: "translate",
     group: "Transform",
     get description() {
@@ -111,6 +135,14 @@ export const SHORTCUTS: Shortcut[] = [
     },
     combos: [{ key: "Alt" }],
     matches: (event) => event.altKey,
+  },
+  {
+    id: "vertex-hold",
+    group: "Transform",
+    get description() {
+      return t`Hold while dragging or measuring to snap to vertices`;
+    },
+    combos: [{ key: "v", mod: false, shift: false }],
   },
   {
     id: "symmetry",
@@ -310,8 +342,10 @@ export function isMac(): boolean {
 }
 
 /** How a key reads in the sheet: single characters upper-cased, named keys
- *  (Backspace, Delete, Alt) left as they are. */
+ *  (Backspace, Delete, Alt) left as they are. The space bar's character is a
+ *  space, so it is named. */
 function keyLabel(key: string): string {
+  if (key === " ") return t`Space`;
   return key.length === 1 ? key.toUpperCase() : key;
 }
 

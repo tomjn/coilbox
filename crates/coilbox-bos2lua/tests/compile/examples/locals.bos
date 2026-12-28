@@ -1,0 +1,45 @@
+static-var a;
+// One parameter, one local at the top, and two inside blocks.
+Branch(p)
+{
+	var x;
+	x = p;
+	if (a)
+	{
+		var y;
+		y = 2;
+		x = y;
+	}
+	var z;
+	z = 3;
+	a = x + z;
+}
+Loop()
+{
+	a = 0;
+	while (a < 3)
+	{
+		var count;
+		count = count + 1;
+		++a;
+	}
+	return (count);
+}
+// Both blocks belong to one statement, so both locals are made before it.
+Both()
+{
+	if (a)
+	{
+		var one;
+		one = 1;
+	}
+	else
+	{
+		var two;
+		two = 2;
+	}
+}
+Answer(p, q)
+{
+	q = 7;
+}

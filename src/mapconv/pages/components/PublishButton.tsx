@@ -87,7 +87,7 @@ const STEP_RUNNING: Record<PublishStepId, MessageDescriptor> = {
 const STEP_NAME: Record<PublishStepId, MessageDescriptor> = {
   compile: msg`Compile`,
   write: msg`Write`,
-  package: msg`Package`,
+  package: msg({ message: "Package", context: "package a map" }),
   install: msg`Install`,
   scan: msg`Scan`,
   facts: msg`Send the map's details`,
@@ -330,7 +330,12 @@ export function PublishPopover<Compiled>({
       const links = ended
         ? await linksFor(ended, subject)
         : { listed: null, game: null };
-      const said = describeUploadEnd(outcome, label, links, ended?.heldAlready);
+      const said = describeUploadEnd(
+        outcome,
+        { kind: "map", name: label },
+        links,
+        ended?.heldAlready,
+      );
       ending = {
         title: said.title,
         body: said.body,
@@ -368,6 +373,9 @@ export function PublishPopover<Compiled>({
     }));
 
     let step: PublishStepId = "compile";
+    // The first step begins by looking for changed source files, and publishing
+    // could be started again then.
+    onState({ state: "running", step });
     const end = await runSteps(steps, (id) => {
       step = id;
       onState({ state: "running", step: id });

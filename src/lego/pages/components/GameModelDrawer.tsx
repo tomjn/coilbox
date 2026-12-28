@@ -479,7 +479,7 @@ export function GameList({
   if (error) {
     return (
       <div className="px-5 py-4">
-        <ScanFailed noun="games" reason={error} />
+        <ScanFailed what="games" reason={error} />
       </div>
     );
   }

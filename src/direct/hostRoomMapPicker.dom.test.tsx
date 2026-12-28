@@ -24,8 +24,32 @@ vi.mock("@/components/OptionSelect", () => ({
   OptionSelect: ({ value }: { value: string }) => <span>{value}</span>,
 }));
 
-// Neither the router nor the firewall is what is being asked about.
-vi.mock("./ReachablePorts", () => ({ ReachablePorts: () => null }));
+const ROOM_PORTS = [
+  { port: 8200, externalPort: 8200, transport: "tcp" },
+  { port: 8452, externalPort: 8452, transport: "udp" },
+];
+
+// Stands in for the router.
+const router = vi.hoisted(() => ({
+  directOpenPorts: vi.fn(),
+  directClosePorts: vi.fn(async () => ({ closed: true })),
+}));
+vi.mock("./reachability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./reachability")>()),
+  ...router,
+}));
+const OPENED = {
+  method: "upnp",
+  ports: ROOM_PORTS,
+  wanted: ROOM_PORTS,
+  lanAddress: "192.168.1.45",
+  publicAddress: "203.0.113.7",
+  publicAddressIsLocal: false,
+  routerAddress: "203.0.113.7",
+  doubleNat: false,
+  confirmedPort: null,
+  problem: null,
+};
 
 const setMapName = vi.fn();
 const useHostContent = vi.hoisted(() => vi.fn());
@@ -47,7 +71,14 @@ function stubContent() {
       enginePath: "/e",
       dataDir: "/d",
     },
-    games: [{ name: "Balanced Annihilation" }],
+    games: [
+      {
+        name: "Balanced Annihilation",
+        info: {},
+        archives: [],
+        primaryArchive: { name: "ba.sd7" },
+      },
+    ],
     maps: MAPS,
     scanning: false,
     noEngine: false,
@@ -86,6 +117,8 @@ afterEach(cleanup);
 
 beforeEach(() => {
   setMapName.mockClear();
+  router.directOpenPorts.mockReset();
+  router.directOpenPorts.mockResolvedValue({ reachability: OPENED });
   stubContent();
 });
 
@@ -141,4 +174,34 @@ describe("choosing a room's map from minimaps", () => {
       "Friday night pubs",
     );
   });
+
+  // Issue #7090. The router is not asked again either way.
+  it.each([
+    ["Comet Catcher Redux", "Back to the room form"],
+    ["Comet Catcher Redux", "DeltaSiegeDry"],
+    ["Balanced Annihilation", "Back to the room form"],
+  ])(
+    "keeps the ports open from pressing %s to pressing %s",
+    async (picker, back) => {
+      form();
+      fireEvent.click(
+        screen.getByRole("checkbox", { name: /Open ports on my router/ }),
+      );
+      await screen.findByText("Players can reach you", {}, { timeout: 5000 });
+      router.directClosePorts.mockClear();
+
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(picker) }));
+      expect(screen.queryByLabelText("Room name")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(back) }));
+
+      expect(
+        screen
+          .getByRole("checkbox", { name: /Open ports on my router/ })
+          .getAttribute("aria-checked"),
+      ).toBe("true");
+      expect(screen.getByText("Players can reach you")).toBeTruthy();
+      expect(router.directClosePorts).not.toHaveBeenCalled();
+      expect(router.directOpenPorts).toHaveBeenCalledTimes(1);
+    },
+  );
 });

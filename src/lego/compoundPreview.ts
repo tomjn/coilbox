@@ -12,6 +12,7 @@ import * as THREE from "three";
 
 import { type LegoPiece, type LegoProject, orderedPieces } from "./model";
 import { seatPieceMesh } from "./pivot";
+import { worldMatrix } from "./reparent";
 
 /**
  * One compound, ready to be dropped into a cell.
@@ -36,25 +37,19 @@ export function buildCompoundHolder(
   const centred = new THREE.Group();
   holder.add(centred);
 
-  const groups = new Map<string, THREE.Group>();
   const assembly = new THREE.Group();
   centred.add(assembly);
 
-  // Depth first from the root, then any piece the walk did not reach, which is
-  // how a compound saved from a set carries its other roots. A piece's parent is
-  // always in place first either way.
+  // Each piece goes straight under the assembly, where the unit would draw it.
+  // Nested groups would hand a joined piece its parent's scale.
   for (const piece of orderedPieces(compound)) {
     const group = new THREE.Group();
     group.userData.pieceId = piece.id;
-    group.position.set(...piece.position);
-    group.rotation.set(...piece.rotation);
-    group.scale.set(...piece.scale);
-    const parent =
-      piece.id === compound.rootPieceId
-        ? assembly
-        : (groups.get(piece.parentId as string) ?? assembly);
-    parent.add(group);
-    groups.set(piece.id, group);
+    group.matrixAutoUpdate = false;
+    group.matrix.copy(worldMatrix(compound, piece.id));
+    // Without this three.js leaves the matrix out when the box is measured.
+    group.matrixWorldNeedsUpdate = true;
+    assembly.add(group);
 
     const geometry = geometryFor(piece);
     if (!geometry) continue;

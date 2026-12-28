@@ -7,6 +7,7 @@
  * `%25` (#3422).
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -16,6 +17,8 @@ import {
 import type { ReactNode } from "react";
 import { HashRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n";
+import { messages as german } from "@/locales/de/messages.po";
 import { goToAnalysisSection } from "../replayAnalysis";
 
 /** The one replay file the list holds. Set by each test before it renders. */
@@ -199,6 +202,7 @@ const { resetReplayTracksForTests, seedReplayTracksForTests } = await import(
 
 afterEach(() => {
   resetReplayTracksForTests();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
   HIDE = [];
   INFO = null;
   FAVOURITE = false;
@@ -236,6 +240,17 @@ describe("ReplayDetailPage", () => {
     FILE = "other.sdfz";
     renderAt("missing.sdfz");
     expect(screen.getByText(NOT_FOUND)).toBeTruthy();
+  });
+
+  it("names a missing replay in the app language", () => {
+    i18n.loadAndActivate({
+      locale: "de",
+      messages: german,
+    });
+    FILE = "other.sdfz";
+    renderAt("missing.sdfz");
+    expect(screen.queryByText(NOT_FOUND)).toBeNull();
+    expect(screen.getByText(/^Diese Wiederholung ist nicht/)).toBeTruthy();
   });
 
   it.each(NAMES)("opens a replay file named %j", (name) => {
@@ -346,13 +361,15 @@ describe("ReplayDetailPage", () => {
       await waitFor(() => expect(selected()).toEqual(["Summary"]));
     });
 
-    it("opens the Summary when a link in the map card's rail goes to the analysis section from another tab", async () => {
+    it("opens the Summary when a link in the map card's rail goes to the analysis section from another tab", () => {
       FILE = "a.sdfz";
       INFO = LOADED_INFO;
       renderAt("a.sdfz", "?tab=events");
       expect(selected()).toEqual(["Events and chat"]);
-      goToAnalysisSection();
-      await waitFor(() => expect(selected()).toEqual(["Summary"]));
+      // Outside `act` React draws the new tab when it next gets a turn, which on
+      // a busy machine is late.
+      act(() => goToAnalysisSection());
+      expect(selected()).toEqual(["Summary"]);
     });
 
     it("opens on the Summary for a tab that is not one", () => {

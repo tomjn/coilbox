@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./bindings", () => ({
   legoDelete: vi.fn().mockResolvedValue(undefined),
-  legoList: vi
-    .fn()
-    .mockResolvedValue({ projects: [], compounds: [], unread: [] }),
+  legoList: vi.fn().mockResolvedValue({
+    projects: [],
+    compounds: [],
+    unread: [],
+    root: "/data/lego",
+  }),
   legoPictureSave: vi.fn(),
   legoSave: vi.fn().mockResolvedValue(undefined),
   legoThumbSave: vi.fn(),
@@ -16,6 +19,7 @@ import {
   deleteCompound,
   deleteProject,
   documentBeingSaved,
+  documentsBeingSaved,
   getCachedProject,
   refreshProjects,
   saveCompound,
@@ -91,6 +95,7 @@ describe("saves of one unit that overlap (#6715)", () => {
         projects: disk ? [{ id: "walker", json: disk }] : [],
         compounds: [],
         unread: [],
+        root: "/data/lego",
       };
       return new Promise((resolve) => reads.push(() => resolve(found)));
     });
@@ -103,6 +108,7 @@ describe("saves of one unit that overlap (#6715)", () => {
       projects: [],
       compounds: [],
       unread: [],
+      root: "/data/lego",
     });
   });
 
@@ -166,6 +172,24 @@ describe("saves of one unit that overlap (#6715)", () => {
     expect(documentBeingSaved("walker")).toBeUndefined();
   });
 
+  it("all count while they are on their way, and not only the last (#7302)", async () => {
+    const disk = slowDisk();
+    const first = saveProject(named("one"));
+    const second = saveProject(named("two"));
+    const both = documentsBeingSaved("walker").map((p) => p.name);
+    const others = documentsBeingSaved("other");
+    disk.writes[0]();
+    await settle();
+    disk.writes[1]();
+    await settle();
+    for (const read of disk.reads) read();
+    await Promise.all([first, second]);
+    // Checked at the end, since a write left waiting holds up the next test.
+    expect(both).toEqual(["one", "two"]);
+    expect(others).toEqual([]);
+    expect(documentsBeingSaved("walker")).toEqual([]);
+  });
+
   it("still write the next one when one fails", async () => {
     vi.mocked(legoSave).mockRejectedValueOnce(new Error("disk full"));
     const first = saveProject(named("one"));
@@ -182,6 +206,7 @@ describe("a folder that cannot be read after a write (#7029)", () => {
       projects: [{ id: "walker", json: JSON.stringify(walker) }],
       compounds: [],
       unread: [],
+      root: "/data/lego",
     });
     await refreshProjects();
     vi.mocked(legoList).mockRejectedValue(new Error("could not read"));
@@ -191,6 +216,7 @@ describe("a folder that cannot be read after a write (#7029)", () => {
       projects: [],
       compounds: [],
       unread: [],
+      root: "/data/lego",
     });
   });
 
@@ -216,6 +242,7 @@ describe("a list with one folder that could not be read (#7029)", () => {
       projects: [],
       compounds: [],
       unread: [],
+      root: "/data/lego",
       ...found,
     });
   beforeEach(async () => {
@@ -250,7 +277,12 @@ describe("a list with one folder that could not be read (#7029)", () => {
       () =>
         new Promise((resolve) =>
           reads.push(() =>
-            resolve({ projects: [], compounds: [], unread: ["projects"] }),
+            resolve({
+              projects: [],
+              compounds: [],
+              unread: ["projects"],
+              root: "/data/lego",
+            }),
           ),
         ),
     );

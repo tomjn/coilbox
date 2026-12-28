@@ -74,7 +74,7 @@ export function decimateHeights(
         }
       }
       const flipped = height - 1 - row;
-      data[flipped * width + col] = counted ? sum / counted / 65536 : 0;
+      data[flipped * width + col] = sum / counted / 65536;
     }
   }
   return { data, width, height };

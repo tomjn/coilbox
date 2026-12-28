@@ -52,44 +52,62 @@ export const BACKDROPS: Record<string, Backdrop> = {
   // also carries more strength than the others, having no heavy rule or filled
   // block in it, only small circles and thin arcs.
   "index.md": {
-    toolId: "conquest.list",
+    toolId: "operations.list",
     strength: HERO_STRENGTH,
     twinkle: true,
   },
 
-  "presets.md": { toolId: "play.skirmish", strength: PAGE_STRENGTH },
-  "campaigns.md": { toolId: "campaign.list", strength: PAGE_STRENGTH },
-  "scenarios.md": { toolId: "scenario.builder", strength: PAGE_STRENGTH },
-  "conquest.md": { toolId: "conquest.list", strength: PAGE_STRENGTH },
-  "roguelite-run.md": { toolId: "runlite.list", strength: PAGE_STRENGTH },
-  "mission-runtime.md": { toolId: "scenario.builder", strength: PAGE_STRENGTH },
-  "map-packs.md": { toolId: "library.downloads", strength: PAGE_STRENGTH },
-  "branding-catalog.md": { toolId: "content.games", strength: PAGE_STRENGTH },
-  "distributing.md": { toolId: "library.rapid", strength: PAGE_STRENGTH },
-  "portable-mode.md": { toolId: "content.archives", strength: PAGE_STRENGTH },
-  "lobby-moderation.md": {
+  "players/presets.md": { toolId: "play.skirmish", strength: PAGE_STRENGTH },
+  "developers/campaigns.md": {
+    toolId: "campaign.list",
+    strength: PAGE_STRENGTH,
+  },
+  "developers/scenarios.md": {
+    toolId: "scenario.builder",
+    strength: PAGE_STRENGTH,
+  },
+  "players/conquest.md": { toolId: "operations.list", strength: PAGE_STRENGTH },
+  "players/warpath.md": { toolId: "operations.list", strength: PAGE_STRENGTH },
+  "developers/mission-runtime.md": {
+    toolId: "scenario.builder",
+    strength: PAGE_STRENGTH,
+  },
+  "developers/map-packs.md": {
+    toolId: "library.downloads",
+    strength: PAGE_STRENGTH,
+  },
+  "developers/branding-catalog.md": {
+    toolId: "library.games",
+    strength: PAGE_STRENGTH,
+  },
+  "developers/distributing.md": {
+    toolId: "library.rapid",
+    strength: PAGE_STRENGTH,
+  },
+  "players/portable-mode.md": {
+    toolId: "library.archives",
+    strength: PAGE_STRENGTH,
+  },
+  "staff/lobby-moderation.md": {
     toolId: "multiplayer.chat",
     strength: PAGE_STRENGTH,
   },
-  "tachyon-protocol.md": {
-    toolId: "multiplayer.lobby",
-    strength: PAGE_STRENGTH,
-  },
-  "distribution-profile.md": {
+  "developers/distribution-profile.md": {
     toolId: "content.setupPacks",
     strength: PAGE_STRENGTH,
   },
 
-  // The two model formats take the two model drawings, which is also what the
-  // pages that document building with them take. Sharing a drawing is fine:
-  // they are pages about the same subject from different angles.
-  "lego-builder.md": { toolId: "lego.units", strength: PAGE_STRENGTH },
-  "s3o-format.md": { toolId: "lego.units", strength: PAGE_STRENGTH },
-  "lego-parts-pack.md": { toolId: "lego.parts", strength: PAGE_STRENGTH },
-  "3do-format.md": { toolId: "lego.parts", strength: PAGE_STRENGTH },
+  "developers/lego-builder.md": {
+    toolId: "lego.units",
+    strength: PAGE_STRENGTH,
+  },
+  "reference/lego-parts-pack.md": {
+    toolId: "lego.parts",
+    strength: PAGE_STRENGTH,
+  },
 
-  // routes.md is deliberately absent. It documents the app's URL table, and
-  // nothing in the registry is about that.
+  // reference/routes.md is deliberately absent. It documents the app's URL
+  // table, and nothing in the registry is about that.
 };
 
 export function backdropFor(relativePath: string): Backdrop | undefined {

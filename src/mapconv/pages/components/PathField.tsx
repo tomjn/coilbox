@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Button, cn, Input } from "@picoframe/frame";
+import { Button, Input } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
 import { FolderOpen, X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -24,7 +24,6 @@ export function PathField({
   directory = false,
   filters,
   defaultPath,
-  className,
   preview = false,
   previewPath,
   onInfo,
@@ -39,7 +38,6 @@ export function PathField({
   directory?: boolean;
   filters?: { name: string; extensions: string[] }[];
   defaultPath?: string;
-  className?: string;
   /** Show a thumbnail + dimensions of the selected image. */
   preview?: boolean;
   /** The picture to preview in place of `value`, or null while there is none. */
@@ -62,7 +60,7 @@ export function PathField({
   }
 
   return (
-    <Field label={label} hint={hint} help={help} className={className}>
+    <Field label={label} hint={hint} help={help}>
       <div className="flex gap-2">
         <Input
           // Or the names of the buttons beside it would be in its own.
@@ -79,7 +77,7 @@ export function PathField({
             variant="outline"
             onClick={() => onChange("")}
             aria-label={t`Clear ${label}`}
-            className={cn("shrink-0")}
+            className="shrink-0"
           >
             <X />
           </Button>
@@ -90,7 +88,7 @@ export function PathField({
           onClick={browse}
           disabled={disabled}
           aria-label={t`Browse for ${label}`}
-          className={cn("shrink-0")}
+          className="shrink-0"
         >
           <FolderOpen /> <Trans>Browse</Trans>
         </Button>

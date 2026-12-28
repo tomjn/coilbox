@@ -549,7 +549,7 @@ export function ReplayRoster({
             <Trans>Players</Trans>
           </h2>
           <SectionHelp
-            section={t`the players`}
+            about={t`About the players`}
             source={statsOn ? "players" : "setup"}
           />
         </div>

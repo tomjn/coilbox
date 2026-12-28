@@ -13,7 +13,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use coilbox_lobby_protocol::{
     command, parse_line, record_outgoing_private, redact_line, reduce_at, ChatKind, Delta,
-    LobbyState, LoginConfig, LoginMachine, LoginPhase, RingHost, ServerMessage,
+    Direction, LobbyState, LoginConfig, LoginMachine, LoginPhase, RingHost, ServerMessage,
 };
 use coilbox_lobby_tls::AsyncReadWrite;
 use coilbox_ui_error::UiError;
@@ -280,12 +280,12 @@ pub(crate) fn emit(sink: &EventSink, ev: LobbyEvent) {
 /// the only place [`redact_line`] is applied to one. The console is what people
 /// copy into a bug report, so a relay credential shown here is a relay
 /// credential pasted into a public issue (issue #2019).
-fn console(sink: &EventSink, direction: &str, line: &str) {
+fn console(sink: &EventSink, direction: Direction, line: &str) {
     emit(
         sink,
         LobbyEvent::Console {
-            direction: direction.to_string(),
-            line: redact_line(line).into_owned(),
+            direction: direction.as_str().to_string(),
+            line: redact_line(line, direction).into_owned(),
         },
     );
 }
@@ -662,7 +662,7 @@ async fn run_loop(stream: Box<dyn AsyncReadWrite>, login_cfg: LoginConfig, ctx: 
                 Some(Ok(line)) => {
                     heard_anything = true;
                     quiet_since = tokio::time::Instant::now();
-                    console(&sink, "in", &line);
+                    console(&sink, Direction::In, &line);
                     let msg = parse_line(&line);
                     last_server_msg = match &msg {
                         ServerMessage::ServerMsg { text } => Some(text.clone()),
@@ -816,12 +816,26 @@ async fn run_loop(stream: Box<dyn AsyncReadWrite>, login_cfg: LoginConfig, ctx: 
                         _ => false,
                     };
 
+                    // Taken from the line itself, because the delta for it says
+                    // only who joined.
+                    let joined = match &msg {
+                        ServerMessage::JoinedBattle {
+                            id,
+                            username,
+                            script_password: Some(password),
+                        } => Some((*id, username.clone(), password.clone())),
+                        _ => None,
+                    };
+
                     let now = now_ms();
                     let deltas = if claimed {
                         Vec::new()
                     } else {
                         reduce_at(&mut lock_or_recover(&state), msg, now)
                     };
+                    if let Some((id, name, password)) = joined {
+                        crate::rejoin::joined(&server_key, &state, id, &name, &password);
+                    }
                     for delta in deltas {
                         if let Delta::PrivateMessage { from } = &delta {
                             let last = lock_or_recover(&state)
@@ -1033,7 +1047,7 @@ async fn run_loop(stream: Box<dyn AsyncReadWrite>, login_cfg: LoginConfig, ctx: 
         }
 
         for line in outbound {
-            console(&sink, "out", &line);
+            console(&sink, Direction::Out, &line);
             // A write failure means the socket is gone; report it and stop.
             if let Err(e) = framed.send(line).await {
                 break 'conn Some(e.to_string());
@@ -1220,7 +1234,8 @@ pub(crate) mod tests {
     /// the handshake but no use for a line the server sends unprompted.
     /// `CLIENTIP` is one of those: it arrives because somebody else joined a
     /// battle, at a moment nothing on this connection chose.
-    async fn lobby_that_says_what_it_is_told() -> (std::net::SocketAddr, UnboundedSender<String>) {
+    pub(crate) async fn lobby_that_says_what_it_is_told(
+    ) -> (std::net::SocketAddr, UnboundedSender<String>) {
         let (addr, says, _heard) = lobby_that_listens().await;
         (addr, says)
     }

@@ -70,6 +70,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("keeps the order of an address whatever the text around it", () => {
+  draw("ראה https://example.com/page עכשיו");
+  const link = screen.getByRole("link", { name: "https://example.com/page" });
+  expect(link.querySelector("bdi")?.getAttribute("dir")).toBe("ltr");
+  fireEvent.click(link);
+  expect(openUrl).toHaveBeenCalledWith("https://example.com/page");
+});
+
 it("shows a card for a YouTube link, with its thumbnail, and opens the link", () => {
   const { container } = draw(`look ${YOUTUBE}`);
   const card = container.querySelector<HTMLButtonElement>("[data-link-card]");

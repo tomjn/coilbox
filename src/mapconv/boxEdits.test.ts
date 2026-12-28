@@ -208,6 +208,44 @@ describe("editing corners", () => {
     expect(deleteBox(mirrored, 1, rule("eastWest")).boxes).toEqual([]);
     expect(deleteBox(mirrored, 1, rule()).boxes).toEqual([mirrored[0]]);
   });
+
+  it("deletes only the boxes that mirror every shape", () => {
+    const other = [p(64, 500), p(256, 500), p(256, 600), p(64, 600)];
+    const across = (shape: MapPoint[]) => shape.map((c) => p(1024 - c.x, c.z));
+    const box = (nameLong: string, ...boxes: MapPoint[][]): StartBox => ({
+      nameLong,
+      nameShort: "",
+      startPoints: [],
+      boxes,
+    });
+    const a = box("A", NW, other);
+    const partly = box("B", across(NW), [
+      p(700, 900),
+      p(800, 900),
+      p(800, 950),
+    ]);
+    const whole = box("C", across(other), across(NW));
+    const eastWest = rule("eastWest");
+    expect(deleteBox([a, partly], 0, eastWest).boxes).toEqual([partly]);
+    expect(deleteBox([a, partly, whole], 0, eastWest).boxes).toEqual([partly]);
+    expect(deleteBox([a, whole], 1, eastWest).boxes).toEqual([]);
+  });
+
+  it("keeps a box that mirrors each shape another way", () => {
+    // One shape across the middle column, the other across the middle row.
+    const other = [p(300, 200), p(400, 200), p(400, 300), p(300, 300)];
+    const boxes: StartBox[] = [
+      { ...mirrored[0], boxes: [NW, other] },
+      {
+        ...mirrored[0],
+        boxes: [
+          NW.map((c) => p(1024 - c.x, c.z)),
+          other.map((c) => p(c.x, 1024 - c.z)),
+        ],
+      },
+    ];
+    expect(deleteBox(boxes, 0, rule("bothMirrors")).boxes).toEqual([boxes[1]]);
+  });
 });
 
 describe("start points", () => {

@@ -32,7 +32,11 @@ import { describeError } from "@/i18n/uiError";
 import { basename } from "@/lib/helpers";
 import { notify } from "@/notify/notify";
 import { legoSaveS3o } from "../../bindings";
-import type { LegoImported, LegoProject } from "../../model";
+import {
+  isLooseArchive,
+  type LegoImported,
+  type LegoProject,
+} from "../../model";
 import type { LoadedPack } from "../../pack";
 import type { RawGeometry } from "../../rawGeometry";
 import { importedTextures, writableSource } from "../../rawImport";
@@ -50,6 +54,8 @@ export function SaveModelPopover({ project, imported, pack, raw }: Props) {
   const [busy, setBusy] = useState(false);
   const writable = writableSource(imported);
   const writableName = writable ? basename(writable) : "";
+  const packed =
+    imported.game !== undefined && !isLooseArchive(imported.game.archive);
 
   function build() {
     const textures = importedTextures(imported);
@@ -137,10 +143,19 @@ export function SaveModelPopover({ project, imported, pack, raw }: Props) {
           </Button>
           {!writable ? (
             <p className="text-xs text-muted-foreground">
-              <Trans>
-                This model was opened from inside a packed archive, which holds
-                no path to write back to. Save it to a chosen path instead.
-              </Trans>
+              {packed ? (
+                <Trans>
+                  This model was opened from inside a packed archive, which
+                  holds no path to write back to. Save it to a chosen path
+                  instead.
+                </Trans>
+              ) : (
+                <Trans>
+                  Coilbox saves models as <code>.s3o</code>, and this unit was
+                  imported from another format. Save it to a chosen path
+                  instead.
+                </Trans>
+              )}
             </p>
           ) : null}
           <Button

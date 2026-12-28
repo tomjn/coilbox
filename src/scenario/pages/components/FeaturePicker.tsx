@@ -91,6 +91,7 @@ export function FeaturePickerButton({
   value,
   onValueChange,
   onClear,
+  clearLabel,
   loading,
   source,
   modal,
@@ -106,6 +107,8 @@ export function FeaturePickerButton({
   onValueChange: (name: string) => void;
   /** Stop placing, shown beside the button while a type is picked. */
   onClear: () => void;
+  /** The name of that button, where clearing does not stop placing. */
+  clearLabel?: string;
   /** The types are still being read, so an empty list is not an answer. */
   loading: boolean;
   /** Where the pictures' models are read from. Null draws none. */
@@ -160,6 +163,7 @@ export function FeaturePickerButton({
   );
 
   if (!value) return button;
+  const clear = clearLabel ?? t`Stop placing ${value}`;
   return (
     <span className="inline-flex items-center gap-1">
       {button}
@@ -167,13 +171,11 @@ export function FeaturePickerButton({
         variant="ghost"
         size="sm"
         className="h-8 w-8 p-0"
-        title={t`Stop placing ${value}`}
+        title={clear}
         onClick={onClear}
       >
         <X className="size-3.5 shrink-0" aria-hidden />
-        <span className="sr-only">
-          <Trans>Stop placing {value}</Trans>
-        </span>
+        <span className="sr-only">{clear}</span>
       </Button>
     </span>
   );

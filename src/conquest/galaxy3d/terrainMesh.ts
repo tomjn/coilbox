@@ -611,7 +611,11 @@ export function buildTerrainMesh(
       pictured.push(ringMat);
     }
   }
-  if (ring && onGlobe) (ring.material as THREE.Material).transparent = true;
+  if (ring && onGlobe) {
+    (ring.material as THREE.Material).transparent = true;
+    // Before everything else that is see-through, which all lies on the land.
+    ring.renderOrder = -5;
+  }
   // Mipmaps alone blur ground seen at an angle, which is how the camera sees
   // it. Set from the GPU once the renderer is known, outside performance mode.
   let anisotropy = 1;

@@ -9,6 +9,7 @@ import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -29,6 +30,7 @@ const m = vi.hoisted(() => ({
   save: vi.fn(),
   list: vi.fn(),
   options: vi.fn(),
+  layout: vi.fn(),
   docText: null as string | null,
   draft: {} as Record<string, unknown>,
   drag: null as null | {
@@ -46,6 +48,9 @@ vi.mock("../bindings", async (importOriginal) => ({
   mcReadSkybox: async () => ({ dataUrl: null }),
   mcSuggestSources: async () => ({}),
   mcImageInfo: async () => ({ width: 1024, height: 1024 }),
+  // The heightmap is larger than the map needs. Without this the problems list gains
+  // an error of the mock's own a moment after the page opens.
+  mcConvertHeightmap: async () => ({ path: "/m/heightmap.png" }),
   mcCancel: async () => {},
   mcCompile: m.compile,
   mcInstallMap: async () => ({ installed: true }),
@@ -58,6 +63,7 @@ vi.mock("../bindings", async (importOriginal) => ({
   mcReadMetalLayout: async () => ({ spots: [] }),
   mcReadMapOptions: async () => ({ file: null }),
   mcWriteMapOptions: m.options,
+  mcWriteMetalLayout: m.layout,
   mcWriteMapDoc: async (write: { text: string }) => m.save(write.text),
 }));
 vi.mock("@tauri-apps/api/core", () => ({
@@ -166,6 +172,11 @@ const compileReady = () =>
   waitFor(() =>
     expect(button(/^Compile$/).getAttribute("aria-disabled")).toBeNull(),
   );
+
+// The longest wait here took 0.46 seconds on a free machine and 0.64 at macOS's background
+// priority, where the slowest of the Compile page's tests took 5.3. Testing Library gives
+// up after 1. This is what the page's other tests use.
+configure({ asyncUtilTimeout: 15_000 });
 
 afterEach(() => {
   cleanup();
@@ -377,15 +388,24 @@ describe("the tool rail", () => {
 
 describe("the Files section", () => {
   it("reads its list on opening and again after a compile", async () => {
-    m.list.mockResolvedValue({ files: [], missing: [], compiled: false });
+    const holds = (path: string) =>
+      m.list.mockResolvedValue({
+        files: [{ path, disk: `/m/${path}`, size: 1, removable: false }],
+        missing: [],
+        compiled: false,
+      });
+    holds("before.txt");
     setup();
     expect(m.list).not.toHaveBeenCalled();
     fireEvent.click(panel().getByRole("heading", { name: "Files" }));
-    await waitFor(() => expect(m.list).toHaveBeenCalledTimes(1));
+    // By what it shows. The problems list reads the same list when it likes, so a count
+    // of the reads says nothing about this section.
+    await panel().findByText("before.txt");
+    holds("after.txt");
     m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
     await compileReady();
     fireEvent.click(button(/^Compile$/));
-    await waitFor(() => expect(m.list).toHaveBeenCalledTimes(2));
+    await panel().findByText("after.txt");
     expect(m.list).toHaveBeenLastCalledWith({ outDir: "/m", outSuffix: "m" });
   });
 });
@@ -505,6 +525,21 @@ describe("the action bar", () => {
     fireEvent.click(button(/^Compile$/));
     await screen.findByRole("button", { name: /^Compiled at/ });
     expect(screen.getByText("disk full")).toBeTruthy();
+  });
+
+  it("does not package where the metal layout could not be written", async () => {
+    m.compile.mockResolvedValue({ smfPath: "/m/m.smf", outSuffix: "m" });
+    m.layout.mockResolvedValue({ written: [], kept: null, spots: [] });
+    m.docText = JSON.stringify({ version: 1, outputs: { metalLayout: true } });
+    setup();
+    await compileReady();
+    fireEvent.click(button(/^Compile$/));
+    await waitFor(() => expect(button(/^Package$/).disabled).toBe(false));
+    m.layout.mockRejectedValue(new Error("layout is read only"));
+    fireEvent.click(button(/^Package$/));
+    await screen.findAllByText("layout is read only");
+    await waitFor(() => expect(button(/^Package$/).disabled).toBe(false));
+    expect(m.pack).not.toHaveBeenCalled();
   });
 
   it("opens the output drawer on a failed compile, with the error", async () => {

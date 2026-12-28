@@ -158,8 +158,8 @@ export function CloneUnitButton({
 /**
  * Take one of your own units back out.
  *
- * Asks first, because a copy carries every edit made to it since and there is
- * nothing to undo it with. The game's own units have no such button: they
+ * Asks first, because a copy carries every edit made to it since. One undo
+ * brings it back with all of them. The game's own units have no such button: they
  * cannot be removed, only edited.
  */
 export function DeleteCloneButton({
@@ -176,11 +176,11 @@ export function DeleteCloneButton({
   const deletion =
     edits > 0
       ? plural(edits, {
-          one: "It goes out of the tweak altogether, along with the # change made to it since. Nothing puts it back.",
+          one: "It goes out of the tweak altogether, along with the # change made to it since. Undo puts it back.",
           other:
-            "It goes out of the tweak altogether, along with the # changes made to it since. Nothing puts it back.",
+            "It goes out of the tweak altogether, along with the # changes made to it since. Undo puts it back.",
         })
-      : coreT`It goes out of the tweak altogether. Nothing puts it back.`;
+      : coreT`It goes out of the tweak altogether. Undo puts it back.`;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>

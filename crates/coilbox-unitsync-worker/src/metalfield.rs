@@ -93,15 +93,12 @@ pub fn render(lib: &str, map_name: &str, cache_dir: Option<&Path>) -> MetalField
         // Only a miss pays for the read. A hit is still a use, and the sweep
         // below reads recency off the file, so say so.
         // A file of the wrong length is a write that did not finish.
-        if std::fs::metadata(&file).is_ok_and(|m| m.len() == u64::from(w) * u64::from(h)) {
+        if coilbox_thumb_cache::holds_len(&file, u64::from(w) * u64::from(h)) {
             coilbox_thumb_cache::touch(&file);
         } else {
             let raw = crate::metalmap::read_metal(&us, map_file(), map_name, w, h)
                 .ok_or_else(|| "failed to read metal infomap".to_string())?;
-            if let Some(dir) = file.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
-            std::fs::write(&file, raw)
+            coilbox_thumb_cache::write_whole(&file, &raw)
                 .map_err(|e| format!("failed to write the map's metal grid: {e}"))?;
         }
         // Now that this map's grid is the most recently used one, drop whatever

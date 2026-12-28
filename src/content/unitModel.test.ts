@@ -11,14 +11,16 @@ import type { UnitModelResult, UnitModelTexture } from "./bindings";
  * viewer asks for, and which materials get the team-colour patch.
  */
 const loaded: string[] = [];
+const held: (boolean | undefined)[] = [];
 const painted: THREE.Material[] = [];
 const masked: THREE.Material[] = [];
 const inversions: (boolean | undefined)[] = [];
 
 vi.mock("@/lib/springTexture", () => ({
   TEAM_COLOUR: 0x1028cc,
-  springTexture: (url: string) => {
+  springTexture: (url: string, holdEdge?: boolean) => {
     loaded.push(url);
+    held.push(holdEdge);
     return new THREE.Texture();
   },
   springTextureFailed: () => false,
@@ -86,6 +88,7 @@ function model(over: Partial<UnitModelResult> = {}): UnitModelResult {
 
 beforeEach(() => {
   loaded.length = 0;
+  held.length = 0;
   painted.length = 0;
   masked.length = 0;
   inversions.length = 0;
@@ -593,5 +596,17 @@ describe("countVertices", () => {
       ],
     };
     expect(countVertices(root)).toBe(12);
+  });
+});
+
+describe("how a model's textures wrap", () => {
+  it.each(["s3o", "dae"])("repeats those of a .%s", (format) => {
+    buildModel(model({ format }));
+    expect(held).toEqual([false, false]);
+  });
+
+  it("holds the edge of a .3do's tiles", () => {
+    buildModel(model({ format: "3do" }));
+    expect(held).toEqual([true]);
   });
 });

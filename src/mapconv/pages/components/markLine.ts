@@ -18,7 +18,7 @@ const GREEN = 0x86efac;
 
 /** One of the lines on top of each other that make a mark. */
 interface Stroke {
-  /** Null is a start box's own colour. */
+  /** Null is the own colour of a start box or an overlay. */
   colour: number | null;
   /** In pixels. */
   width: number;
@@ -87,6 +87,9 @@ export const MARKS = {
   previewCopy: { strokes: line(GREEN, 2, 4, true), dash: COPY_DASH },
   /** What a click would place, or where a drag would put it. */
   preview: { strokes: line(GREEN, 2, 4) },
+  /** A point of an overlay with a model on it, which a disc would hide. Last, as the discs
+   *  are, so that the ring of a selected point does not cover its colour. */
+  modelPoint: { strokes: besideWhite(null, 5, 7) },
 } as const satisfies Record<string, Mark>;
 
 export type MarkName = keyof typeof MARKS;
@@ -97,6 +100,8 @@ const orderOf = (name: MarkName) =>
   FIRST_ORDER + Object.keys(MARKS).indexOf(name);
 /** Over all the lines. */
 const DISC_ORDER = FIRST_ORDER + Object.keys(MARKS).length;
+/** Over the lines and the discs. */
+export const ABOVE_MARKS = DISC_ORDER + 1;
 
 const CUT_ENDS = "if ( vUv.y < - 1.0 || vUv.y > 1.0 ) discard;";
 
@@ -169,7 +174,7 @@ export interface MarkLine {
 }
 
 /** A mark, to be put in the scene. `elmo` is the length of one in the numbers of `set`, and
- *  `colour` that of a start box. */
+ *  `colour` that of a start box or an overlay. */
 export function markLine(
   handle: MapScene3D,
   name: MarkName,

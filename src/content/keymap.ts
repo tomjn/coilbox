@@ -11,10 +11,10 @@
  * with `unbindall`, so crediting whichever layer ran the `bind` would mark the
  * whole keymap as the player's work.
  */
-import { ENGINE_DEFAULT_BINDINGS } from "./engineKeybinds.generated";
 import {
   applyUikeys,
   type Binding,
+  bindDefaults,
   bindPlace,
   emptyState,
   normaliseKeys,
@@ -46,15 +46,9 @@ function key(b: Binding): string {
 
 /** Engine defaults as the engine applies them, `fakemeta space` included. */
 function engineState(): UikeysState {
-  const start = { ...emptyState(), fakeMeta: "space" };
-  return applyUikeys(
-    start,
-    ENGINE_DEFAULT_BINDINGS.map((b) => ({
-      raw: `bind ${b.keys} ${b.action}`,
-      command: "bind",
-      args: [b.keys, b.action],
-    })),
-  );
+  const state = emptyState();
+  bindDefaults(state);
+  return state;
 }
 
 /**
@@ -77,8 +71,9 @@ export function resolveKeymap(input: {
   const engine = engineState();
   const engineKeys = new Set(engine.bindings.map(key));
 
+  // The notes in the game's file are not the player's, so they stay there.
   const base = input.gameText
-    ? applyUikeys(engine, parseUikeys(input.gameText))
+    ? { ...applyUikeys(engine, parseUikeys(input.gameText)), lines: [] }
     : engine;
   const baseline: ResolvedBinding[] = base.bindings.map((b) => ({
     ...b,
@@ -179,6 +174,31 @@ export function resetKeys(keymap: Keymap, keys: string): Keymap {
   const kept = keymap.bindings.filter((b) => b.keys !== norm);
   const restored = keymap.baseline.filter((b) => b.keys === norm);
   return withBindings(keymap, [...kept, ...restored]);
+}
+
+/** Move every action on one keyset to another, with the player's notes on it. */
+export function rebindKeys(keymap: Keymap, from: string, to: string): Keymap {
+  const keys = normaliseKeys(to);
+  if (!keys) return keymap;
+  let next = keymap;
+  const moved = new Map<string, string>();
+  for (const { action } of bindingsFor(keymap, from)) {
+    next = addBinding(removeBinding(next, from, action), keys, action);
+    moved.set(bindPlace({ keys: from, action }), bindPlace({ keys, action }));
+  }
+  const lines = next.state.lines.map((l) => ({
+    ...l,
+    what: moved.get(l.what) ?? l.what,
+  }));
+  return { ...next, state: { ...next.state, lines } };
+}
+
+/** `original` in place of every binding, with the player's notes kept. */
+export function putBack(keymap: Keymap, original: Keymap): Keymap {
+  return {
+    ...original,
+    state: { ...original.state, lines: keymap.state.lines },
+  };
 }
 
 /** The file text this keymap would be written as. */

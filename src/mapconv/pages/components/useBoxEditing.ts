@@ -34,7 +34,7 @@ import {
 } from "../../boxEdits";
 import { nearestWithin, type ScreenPoint } from "../../featureEdits";
 import type { MapPoint, StartBox } from "../../mapDoc";
-import { nudgeFor } from "../../metalEdits";
+import { NUDGE, nudgeFor } from "../../metalEdits";
 import { alongEdge, LIFT_ELMOS } from "./boxLayer";
 import { pointerOnGroundOrEdge } from "./groundCast";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
@@ -362,7 +362,7 @@ export function useBoxEditing(opts: BoxEditing): void {
         return;
       }
       if (addingPoint || !selected) return;
-      const step = nudgeFor(event.key);
+      const step = nudgeFor(event.key, NUDGE);
       if (step) asPress(event, () => latest.current.onNudge(step));
       // The box is selected once a corner is gone, and a key held down would take it too.
       else if (deletes && !event.repeat) latest.current.onDelete();

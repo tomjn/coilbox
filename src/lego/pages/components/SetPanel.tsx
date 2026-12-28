@@ -23,6 +23,7 @@ import type { Axis, Edge } from "../../align";
 import { transformRoots } from "../../groupTransform";
 import { type LegoProject, pieceById } from "../../model";
 import { parentOptions } from "../../reparent";
+import { MergePieces, type Merging } from "./MergePieces";
 import { useScrollTopOnChange } from "./useScrollTopOnChange";
 
 const AXES: Axis[] = ["x", "y", "z"];
@@ -55,6 +56,7 @@ export function SetPanel({
   onReparent,
   onAlign,
   onDistribute,
+  merging,
 }: {
   project: LegoProject;
   selectedIds: string[];
@@ -63,6 +65,8 @@ export function SetPanel({
   /** Each answers the names of the joined pieces the move freed. */
   onAlign: (axis: Axis, edge: Edge) => string[];
   onDistribute: (axis: Axis) => string[];
+  /** What merging needs, absent until the parts library has loaded. */
+  merging?: Merging;
 }) {
   const { t } = useLingui();
   const [freed, setFreed] = useState<{ names: string[]; of: string } | null>(
@@ -221,6 +225,16 @@ export function SetPanel({
             </p>
           ) : null}
         </div>
+      ) : null}
+
+      {merging ? (
+        <MergePieces
+          // A choice of piece is for the selection it was made in.
+          key={selection}
+          project={project}
+          selectedIds={selectedIds}
+          {...merging}
+        />
       ) : null}
     </div>
   );

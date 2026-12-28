@@ -8,13 +8,20 @@
 //! unitsync worker both need (for JSON thumbnail entries and raw PNGs
 //! respectively), kept in one place.
 //!
+//! [`write_whole`] is how an entry reaches the disk, so what is there under an
+//! entry's name is always all of it.
+//!
 //! [`sweep`] and [`touch`] are the other half: a caller whose entries add up can
 //! bound them, least recently used first (issues #1535 and #1550). The budget
 //! covers a named set of suffixes, so one directory can hold two sets of files
 //! on two policies.
 
 use std::collections::HashSet;
+use std::ffi::OsString;
+use std::fs::File;
+use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::SystemTime;
 
 /// Return the bytes for `cache_file`, computing them with `compute` on a miss.
@@ -54,14 +61,88 @@ where
     let bytes = compute()?;
     let mut written = None;
     if let Some(file) = &cache_file {
-        if let Some(dir) = file.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        if std::fs::write(file, &bytes).is_ok() {
+        if write_whole(file, &bytes).is_ok() {
             written = Some(file.clone());
         }
     }
     Ok((bytes, written))
+}
+
+/// Put `bytes` at `path`, all of them or none, making its folder if needed.
+///
+/// They go to a new file beside `path`, which is then renamed over it. A write
+/// that fails, or a process killed during one, leaves whatever was at `path`
+/// before, and a reader never sees half a file.
+///
+/// Windows refuses the rename while a program that does not share the file for
+/// deletion has it open. That is an error, unless the file there already holds
+/// `bytes`, which is what another process that made the same entry leaves.
+///
+/// Nothing is synced to the disk. A cache entry that a power cut spoils is rare,
+/// and a sync for each picture of a library would slow every first run.
+pub fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    write_with(path, |file| file.write_all(bytes)).or_else(|e| {
+        if std::fs::read(path).is_ok_and(|held| held == bytes) {
+            Ok(())
+        } else {
+            Err(e)
+        }
+    })
+}
+
+/// Whether there is a file of `len` bytes at `path`. For an entry whose length is
+/// known, another length is a write that stopped part way, which versions before
+/// [`write_whole`] could leave.
+pub fn holds_len(path: &Path, len: u64) -> bool {
+    std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() == len)
+}
+
+/// [`write_whole`] with the writing handed in, so a test can fail it part way.
+fn write_with(
+    path: &Path,
+    write: impl FnOnce(&mut File) -> std::io::Result<()>,
+) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let (partial, mut file) = new_beside(path)?;
+    let written = write(&mut file);
+    // Windows does not rename an open file.
+    drop(file);
+    written
+        .and_then(|()| std::fs::rename(&partial, path))
+        .inspect_err(|_| {
+            let _ = std::fs::remove_file(&partial);
+        })
+}
+
+/// A new empty file beside `path`, named `.<pid>.<counter>.<name of path>`.
+///
+/// The name ends as the target's does so that [`sweep`] counts and removes one
+/// that a killed process left behind.
+fn new_beside(path: &Path) -> std::io::Result<(PathBuf, File)> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let name = path.file_name().ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "the path has no file name",
+        )
+    })?;
+    loop {
+        let mut partial_name = OsString::from(format!(
+            ".{}.{}.",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        partial_name.push(name);
+        let partial = path.with_file_name(partial_name);
+        match File::create_new(&partial) {
+            Ok(file) => return Ok((partial, file)),
+            // Left by a killed process that had this id. The next number is tried.
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e),
+        }
+    }
 }
 
 /// Delete the least recently used files in `dir` carrying any of `suffixes`,
@@ -337,5 +418,173 @@ mod tests {
         assert_eq!(err, Err("boom".to_string()));
         assert!(!file.exists());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // ---- a write is whole or not there (issue #6846)
+
+    fn names(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    /// A disk that fills after the first few bytes.
+    fn half_written(path: &Path) -> std::io::Result<()> {
+        write_with(path, |file| {
+            file.write_all(b"half of")?;
+            Err(std::io::Error::other("disk full"))
+        })
+    }
+
+    #[test]
+    fn a_write_that_fails_part_way_leaves_no_entry_and_the_next_read_computes() {
+        let dir = temp_dir("half");
+        let file = dir.join("k.png");
+        assert!(half_written(&file).is_err());
+        assert_eq!(names(&dir), [""; 0]);
+
+        let (bytes, at) = cached_at(Some(file.clone()), || Ok(b"whole".to_vec())).unwrap();
+        assert_eq!(bytes, b"whole");
+        assert_eq!(at, Some(file.clone()));
+        assert_eq!(std::fs::read(&file).unwrap(), b"whole");
+        assert_eq!(names(&dir), ["k.png"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_write_that_fails_part_way_leaves_the_earlier_file() {
+        let dir = temp_dir("half_over");
+        let file = dir.join("k.png");
+        write_whole(&file, b"earlier").unwrap();
+        assert!(half_written(&file).is_err());
+        assert_eq!(std::fs::read(&file).unwrap(), b"earlier");
+        assert_eq!(names(&dir), ["k.png"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A cache that cannot be written costs the file and never the answer. The
+    /// folder in the way stands in for a rename the system refuses.
+    #[test]
+    fn an_entry_that_cannot_be_put_in_place_still_answers() {
+        let dir = temp_dir("refused");
+        let file = dir.join("k.png");
+        std::fs::create_dir_all(file.join("inside")).unwrap();
+        assert!(write_whole(&file, b"whole").is_err());
+        let (bytes, at) = cached_at(Some(file), || Ok(b"whole".to_vec())).unwrap();
+        assert_eq!(bytes, b"whole");
+        assert_eq!(at, None);
+        assert_eq!(names(&dir), ["k.png"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Two workers can make one entry at once. The one that cannot write its own
+    /// uses the other's, as long as that is the same entry.
+    #[cfg(unix)]
+    #[test]
+    fn a_write_that_cannot_happen_is_done_when_the_file_holds_the_same_bytes() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = temp_dir("same");
+        let file = dir.join("k.png");
+        write_whole(&file, b"whole").unwrap();
+        let mode = |mode| {
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(mode)).unwrap();
+        };
+        mode(0o555);
+        // Root writes to a read only folder, so there is nothing to see as root.
+        let refused = File::create_new(dir.join("probe")).is_err();
+        let (same, other) = (write_whole(&file, b"whole"), write_whole(&file, b"other"));
+        mode(0o755);
+        if refused {
+            assert!(same.is_ok());
+            assert!(other.is_err());
+            assert_eq!(std::fs::read(&file).unwrap(), b"whole");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_file_a_killed_write_left_is_counted_and_removed_by_the_sweep() {
+        let dir = temp_dir("killed");
+        let kept = aged(&dir, "a-hf.bin", 100, 10);
+        // Never renamed and never removed, as when the process is killed.
+        let (left, mut file) = new_beside(&dir.join("b-hf.bin")).unwrap();
+        file.write_all(&[0u8; 100]).unwrap();
+        file.set_modified(SystemTime::now() - Duration::from_secs(60))
+            .unwrap();
+        drop(file);
+        assert_eq!(sweep(&dir, &["-hf.bin"], 150, &[]), 100);
+        assert!(kept.exists() && !left.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn writers_and_readers_of_one_entry_only_ever_see_a_whole_file() {
+        const SIZE: usize = 256 * 1024;
+        let dir = temp_dir("together");
+        let file = dir.join("k.png");
+        write_whole(&file, &[0; SIZE]).unwrap();
+        std::thread::scope(|scope| {
+            for n in 1..5u8 {
+                let file = &file;
+                scope.spawn(move || {
+                    for _ in 0..20 {
+                        write_whole(file, &[n; SIZE]).unwrap();
+                    }
+                });
+                scope.spawn(move || {
+                    for _ in 0..50 {
+                        let bytes = std::fs::read(file).unwrap();
+                        assert_eq!(bytes.len(), SIZE);
+                        assert!(bytes.iter().all(|b| *b == bytes[0]));
+                    }
+                });
+            }
+        });
+        assert_eq!(names(&dir), ["k.png"]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// CI runs the tests of modules with this name on Windows.
+    #[cfg(windows)]
+    mod windows_only {
+        use super::*;
+        use std::os::windows::fs::OpenOptionsExt;
+
+        /// Everything in coilbox that reads an entry opens it this way.
+        #[test]
+        fn an_entry_coilbox_is_reading_is_replaced() {
+            let dir = temp_dir("win_shared");
+            let file = dir.join("k.png");
+            write_whole(&file, b"earlier").unwrap();
+            let open = File::open(&file).unwrap();
+            write_whole(&file, b"later").unwrap();
+            drop(open);
+            assert_eq!(std::fs::read(&file).unwrap(), b"later");
+            assert_eq!(names(&dir), ["k.png"]);
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+
+        /// A program that shares the file for reading alone stops the rename.
+        #[test]
+        fn an_entry_another_program_holds_is_left_as_it_was() {
+            const FILE_SHARE_READ: u32 = 1;
+            let dir = temp_dir("win_held");
+            let file = dir.join("k.png");
+            write_whole(&file, b"whole").unwrap();
+            let open = File::options()
+                .read(true)
+                .share_mode(FILE_SHARE_READ)
+                .open(&file)
+                .unwrap();
+            assert!(write_whole(&file, b"other").is_err());
+            assert!(write_whole(&file, b"whole").is_ok());
+            drop(open);
+            assert_eq!(std::fs::read(&file).unwrap(), b"whole");
+            assert_eq!(names(&dir), ["k.png"]);
+            let _ = std::fs::remove_dir_all(&dir);
+        }
     }
 }

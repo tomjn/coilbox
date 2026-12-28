@@ -191,7 +191,10 @@ export default function BrowsePage() {
   // refetched on every keystroke.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setFilters((f) => (f.q === search ? f : { ...f, q: search, page: 1 }));
+      // An empty box is no search, which is what the page opens with.
+      setFilters((f) =>
+        (f.q ?? "") === search ? f : { ...f, q: search, page: 1 },
+      );
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [search]);
@@ -859,6 +862,10 @@ export default function BrowsePage() {
                           <FilterChip
                             label={t`by ${authorName}`}
                             filterValue={item.author_name}
+                            press={multiFilterPress(
+                              filters.author,
+                              item.author_name,
+                            )}
                             onClick={() =>
                               toggleMultiFilter("author", item.author_name)
                             }
@@ -868,6 +875,7 @@ export default function BrowsePage() {
                               key={tag}
                               label={`#${tag}`}
                               filterValue={`#${tag}`}
+                              press={multiFilterPress(filters.tag, tag)}
                               onClick={() => toggleMultiFilter("tag", tag)}
                             />
                           ))}
@@ -1016,15 +1024,32 @@ const PRESSABLE_CHIP_CLASS =
  * pill, so it never looks pressable. */
 const PLAIN_TEXT_CLASS = "text-muted-foreground";
 
-/** A card's game, map, author or tag, which replaces the current filters
- * with this value when pressed. */
+/** What pressing a chip does to its filter: show only its value, show its
+ * value as well as the ones already there, or stop filtering by it. */
+type ChipPress = "only" | "add" | "remove";
+
+/** What `toggleMultiFilter` would do with a value, given the ones the filter
+ * holds now. */
+function multiFilterPress(
+  held: readonly string[] | undefined,
+  value: string,
+): ChipPress {
+  if (!held || held.length === 0) return "only";
+  return held.includes(value) ? "remove" : "add";
+}
+
+/** A card's game, map, author or tag. Pressing a game or map replaces that
+ * filter with this value. Pressing an author or tag adds it to the filter, or
+ * removes it when it is already there, and `press` says which. */
 function FilterChip({
   label,
   filterValue,
+  press = "only",
   onClick,
 }: {
   label: string;
   filterValue: string;
+  press?: ChipPress;
   onClick: () => void;
 }) {
   return (
@@ -1043,7 +1068,13 @@ function FilterChip({
         </button>
       </TooltipTrigger>
       <TooltipContent>
-        <Trans>Show only {filterValue}</Trans>
+        {press === "remove" ? (
+          <Trans>Stop filtering by {filterValue}</Trans>
+        ) : press === "add" ? (
+          <Trans>Also show {filterValue}</Trans>
+        ) : (
+          <Trans>Show only {filterValue}</Trans>
+        )}
       </TooltipContent>
     </Tooltip>
   );

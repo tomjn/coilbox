@@ -209,10 +209,6 @@ export default defineConfig({
               link: "/developers/make-a-map",
             },
             {
-              text: "Build a map from terrain tiles",
-              link: "/developers/map-from-tiles",
-            },
-            {
               text: "Turn a Total Annihilation map into a Recoil map",
               link: "/developers/import-ta-map",
             },
@@ -220,8 +216,19 @@ export default defineConfig({
               text: "Coming from PyMapConv",
               link: "/developers/from-pymapconv",
             },
+          ],
+        },
+        {
+          text: "Terrain tiles",
+          items: [
             {
-              text: "Coilbox's own terrain tiles",
+              text: "Build a map from terrain tiles",
+              link: "/developers/map-from-tiles",
+            },
+            { text: "Make a tile set", link: "/developers/make-a-tile-set" },
+            { text: "Terrain tile format", link: "/reference/terrain-tiles" },
+            {
+              text: "Change the tiles that ship with coilbox",
               link: "/developers/own-terrain-tiles",
             },
           ],
@@ -278,6 +285,15 @@ export default defineConfig({
           ],
         },
         {
+          text: "Licences",
+          items: [
+            {
+              text: "Licences of what ships",
+              link: "/developers/licences",
+            },
+          ],
+        },
+        {
           text: "Words on screen",
           items: [
             {
@@ -330,6 +346,7 @@ export default defineConfig({
               text: "Terrain tile format",
               link: "/reference/terrain-tiles",
             },
+            { text: "Point overlays", link: "/reference/point-overlays" },
           ],
         },
       ],
@@ -337,7 +354,7 @@ export default defineConfig({
     socialLinks: [{ icon: "github", link: "https://github.com/tomjn/coilbox" }],
     footer: {
       message:
-        "MIT-licensed, and the Lua that runs in the engine is MIT or GPL-2.0-or-later. Bundles pr-downloader (GPL-2.0-or-later, © the Spring/Recoil authors).",
+        "MIT-licensed, and the Lua that runs in the engine is MIT or GPL-2.0-or-later. Bundles pr-downloader and SpringMapConvNG, both GPL-2.0-or-later.",
       copyright: "Coilbox",
     },
     search: { provider: "local" },

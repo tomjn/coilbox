@@ -374,6 +374,9 @@ describe("formatDuration", () => {
 
   it("carries a rounded-up hour rather than saying 60 minutes", () => {
     expect(formatDuration(7195)).toBe("2h");
+    expect(formatDuration(3594)).toBe("59m 50s");
+    expect(formatDuration(3595)).toBe("1h");
+    expect(formatDuration(3599)).toBe("1h");
   });
 
   it("never shows a negative duration", () => {

@@ -262,11 +262,13 @@ export function isLocalRef(url: string): boolean {
 /**
  * Media file extensions — the single source of truth for both file-dialog filters
  * and {@link mediaKind} classification (previously duplicated across the campaign
- * components). Anything not audio/video is treated as an image.
+ * components). Anything not audio/video is treated as an image, so
+ * `IMAGE_EXTS` is only what the campaign plugin can import. It has no WebP
+ * decoder.
  */
 export const AUDIO_EXTS = ["ogg", "oga", "mp3", "wav", "flac", "opus", "m4a"];
 export const VIDEO_EXTS = ["mp4", "webm", "mov", "ogv"];
-export const IMAGE_EXTS = ["png", "jpg", "jpeg", "webp", "bmp"];
+export const IMAGE_EXTS = ["png", "jpg", "jpeg", "bmp"];
 
 /** The extension of a path/URL, lowercased and without query/hash, or "". */
 function extOf(path: string): string {

@@ -61,6 +61,8 @@ export function layoutPlacement(
   records: readonly StoredBlueprint[],
   installed: readonly InstalledGameInfo[] | null,
   known: KnownUnits | undefined,
+  /** The scan failed, so a null `installed` is not "still being read". */
+  unreadable: boolean,
 ): LayoutPlacement | null {
   if (!choice) return null;
   if (choice.from === "scenario") {
@@ -81,6 +83,7 @@ export function layoutPlacement(
     payload: record.layout,
     taken: scenario.blueprints.map((b) => b.name),
     installed,
+    unreadable,
     known,
     into: scenario.setup.gameName,
   });

@@ -24,7 +24,7 @@ export default function ArchiveReplPage() {
 
   if (!data || loading) return <DetailLoading backTo={backTo} />;
   if (!archive || !selected?.enginePath || !selected?.rootPath)
-    return <NotFound backTo={backTo} label={t`archive`} />;
+    return <NotFound backTo={backTo} what="archive" />;
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-4">

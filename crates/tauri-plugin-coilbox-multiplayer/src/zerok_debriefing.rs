@@ -79,7 +79,7 @@ pub(crate) fn reduce(state: &mut LobbyState, msg: &ZerokMessage) -> Vec<Delta> {
 /// `rated` is whether the server named a rating category for the game, which is
 /// what decides whether any of the rating members mean anything. See the module
 /// docs.
-fn player(name: &str, row: &types::DebriefingUser, rated: bool) -> DebriefingPlayer {
+fn player(name: &str, row: &types::PlayerResult, rated: bool) -> DebriefingPlayer {
     DebriefingPlayer {
         name: name.to_owned(),
         ally: row.ally_number,
@@ -120,9 +120,9 @@ fn points(value: f32) -> i32 {
 
 /// The awards on a row, as key and wording.
 ///
-/// The member is untyped on the wire, because upstream declares it `object` and
-/// assigns a list of awards to it. A shape that is not that list is one award
-/// nobody sees rather than a debriefing nobody sees, so it comes back empty.
+/// The server does not promise a shape for this field, and what it sends is a
+/// list. Any other shape comes back empty, so it costs the awards and not the
+/// debriefing.
 fn awards(value: Option<&serde_json::Value>) -> Vec<DebriefingAward> {
     let Some(list) = value.and_then(serde_json::Value::as_array) else {
         return vec![];

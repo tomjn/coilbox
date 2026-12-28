@@ -78,7 +78,7 @@ export function BindingList({
           return (
             <li
               key={`${keys} ${action}`}
-              className="flex items-center gap-3 px-4 py-1"
+              className="flex flex-wrap items-center gap-x-3 px-4 py-1"
             >
               <button
                 type="button"
@@ -89,7 +89,7 @@ export function BindingList({
                 {keys}
               </button>
               <span
-                className="min-w-0 flex-1 truncate font-mono text-xs"
+                className="min-w-0 grow basis-20 truncate font-mono text-xs"
                 title={action}
               >
                 {action}

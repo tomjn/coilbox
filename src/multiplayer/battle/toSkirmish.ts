@@ -2,7 +2,7 @@ import type { Side, SkirmishAi } from "@/content/bindings";
 import type { BattleRestrictions, SkirmishDraft } from "@/play/drafts";
 import { standardAi } from "@/play/gameAi";
 import { hexToRgb, PALETTE, type Participant } from "@/play/participants";
-import type { Battle, User } from "../bindings";
+import type { Battle, BattleStatus, User } from "../bindings";
 import { MAPOPT_PREFIX, MODOPT_PREFIX } from "./battleOptions";
 import { colorIntToHex, startPosTypeOf } from "./config";
 import { disabledFromTags } from "./restrictTags";
@@ -53,8 +53,13 @@ export function battleToSkirmishDraft(opts: {
   users?: Record<string, User>;
   sides: Side[];
   ais: SkirmishAi[];
+  /** The server assigns seats and sends no team numbers (Zero-K, Tachyon), so
+   *  every member reads as team 0 and the draft is left without teams. */
+  serverAssignsSeat: boolean;
 }): SkirmishDraft {
-  const { battle, me, sides, ais } = opts;
+  const { battle, me, sides, ais, serverAssignsSeat } = opts;
+  const teamOf = (bs: BattleStatus) =>
+    serverAssignsSeat ? undefined : bs.teamId;
   const sideName = (i: number) => sides[i]?.name ?? "";
   const colorOf = (int: number) => hexToRgb(colorIntToHex(int));
   const fallbackAi = standardAi(ais);
@@ -70,6 +75,8 @@ export function battleToSkirmishDraft(opts: {
         side: sideName(self.battleStatus.side),
         color: colorOf(self.teamColor),
         allyTeam: self.battleStatus.ally,
+        // A spectator holds no team, so one who plays later gets their own.
+        team: self.battleStatus.mode ? teamOf(self.battleStatus) : undefined,
         spectator: !self.battleStatus.mode,
         handicap:
           self.battleStatus.handicap > 0
@@ -99,6 +106,7 @@ export function battleToSkirmishDraft(opts: {
       side: sideName(bs.side),
       color: colorOf(m.teamColor),
       allyTeam: bs.ally,
+      team: teamOf(bs),
       spectator: false,
       handicap: bs.handicap > 0 ? bs.handicap : undefined,
     });
@@ -114,6 +122,7 @@ export function battleToSkirmishDraft(opts: {
       side: sideName(bs.side),
       color: colorOf(b.teamColor),
       allyTeam: bs.ally,
+      team: teamOf(bs),
       spectator: false,
       handicap: bs.handicap > 0 ? bs.handicap : undefined,
     });

@@ -96,6 +96,8 @@ fn bar_keeps_each_string_quote_style() {
     let source = fixture("bar_armdfly.lua");
     let long = set(&source, "armdfly", "name", text("Dragonfly II")).unwrap();
     assert_replaced(&source, &long, "[[Dragonfly]]", "[[Dragonfly II]]");
+    let bracket = set(&source, "armdfly", "name", text("Dragonfly [II]")).unwrap();
+    assert_replaced(&source, &bracket, "[[Dragonfly]]", "\"Dragonfly [II]\"");
     let single = set(
         &source,
         "armdfly",

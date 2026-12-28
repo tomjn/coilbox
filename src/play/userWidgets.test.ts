@@ -59,18 +59,21 @@ describe("coilboxWidgetInstalled", () => {
     stale: [],
   });
 
-  it("is true when either widget is installed, read from the given root", async () => {
-    h.status.mockImplementation(async ({ widget }: { widget: string }) =>
-      status(widget === "skeleton"),
-    );
-    expect(await coilboxWidgetInstalled("/data")).toBe(true);
-    expect(h.status).toHaveBeenCalledWith({
-      rootPath: "/data",
-      widget: "blueprints",
-    });
-  });
+  it.each(["blueprints", "skeleton", "xray", "save"])(
+    "is true when %s is the only widget installed, read from the given root",
+    async (only) => {
+      h.status.mockImplementation(async ({ widget }: { widget: string }) =>
+        status(widget === only),
+      );
+      expect(await coilboxWidgetInstalled("/data")).toBe(true);
+      expect(h.status).toHaveBeenCalledWith({
+        rootPath: "/data",
+        widget: "blueprints",
+      });
+    },
+  );
 
-  it("is false when neither is installed", async () => {
+  it("is false when none is installed", async () => {
     h.status.mockImplementation(async () => status(false));
     expect(await coilboxWidgetInstalled("/data")).toBe(false);
   });

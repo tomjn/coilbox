@@ -13,19 +13,23 @@ import {
   Position,
   ReactFlow,
   useReactFlow,
+  useViewportStore,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FactionLogo } from "@/factions/FactionLogo";
 import type { FactionLogoSrc } from "@/factions/fallback";
+import { useReduceMotion } from "@/general/display";
 import type { Side, UnitDatasetEntry, UnitDisplay } from "../../bindings";
 import type { BrandingEntry } from "../../branding";
 import { buildPicMissing } from "../../buildPicMissing";
@@ -161,29 +165,8 @@ const HOVER_MS = 1500;
 const EDGE_TRANSITION_CSS = `.react-flow__edge-path{transition:stroke ${HOVER_MS}ms ease,stroke-width ${HOVER_MS}ms ease,opacity ${HOVER_MS}ms ease}`;
 /** How long the focus rearrange takes: focus-set nodes slide to their clean
  * layout and irrelevant nodes fade out over this window. React Flow positions a
- * node via a `transform` translate, so a CSS transition on `.react-flow__node`
- * animates the move; reduced-motion disables it so positions apply instantly. */
+ * node with `transform`, so the inline transition of a node names that too. */
 const FOCUS_MS = 360;
-const NODE_TRANSITION_CSS = `.react-flow__node{transition:transform ${FOCUS_MS}ms ease}@media (prefers-reduced-motion:reduce){.react-flow__node{transition:none}}`;
-/** Edge-path + node-transform transitions, injected once into the drawer. */
-const FLOW_TRANSITION_CSS = EDGE_TRANSITION_CSS + NODE_TRANSITION_CSS;
-
-/** True when the OS "reduce motion" setting is on, tracked live. */
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    if (!mq) return;
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
-}
 
 /**
  * Drawer body for a game's per-faction unit build graph. A clean spanning tree
@@ -225,7 +208,13 @@ export function BuildTreeDrawer({
   // a background click always exits to the full tree, never a previous focus.
   const [focusedUnit, setFocusedUnit] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const reduceMotion = usePrefersReducedMotion();
+  // Set when the focus panel opens or closes, so the units are framed again in
+  // the tree view's new size. A player who moves the view first keeps it.
+  const refitOnResize = useRef(false);
+  const keepView = () => {
+    refitOnResize.current = false;
+  };
+  const reduceMotion = useReduceMotion();
   const active = sides.find((s) => s.name === activeName) ?? sides[0];
 
   // Switching faction resets the view: a focus/hover from another tree is
@@ -434,6 +423,7 @@ export function BuildTreeDrawer({
           !adjacency.get(hoveredId)?.has(n.id);
         // Focus fade is quick; the slow 1.5s ease is only for hover dimming in the
         // full tree. Reduced motion drops both so state changes are instant.
+        const slideMs = reduceMotion ? 0 : FOCUS_MS;
         const fadeMs = reduceMotion ? 0 : focusSet ? FOCUS_MS : HOVER_MS;
         return {
           ...n,
@@ -451,7 +441,7 @@ export function BuildTreeDrawer({
           style: {
             opacity: inFocus ? (dimmed ? 0.18 : 1) : 0,
             pointerEvents: inFocus ? undefined : ("none" as const),
-            transition: `opacity ${fadeMs}ms`,
+            transition: `transform ${slideMs}ms ease, opacity ${fadeMs}ms`,
           },
         };
       }),
@@ -547,8 +537,10 @@ export function BuildTreeDrawer({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, non-user CSS animating React Flow edge paths + node transforms (inline transition doesn't take on either), reduced-motion aware */}
-      <style dangerouslySetInnerHTML={{ __html: FLOW_TRANSITION_CSS }} />
+      {!reduceMotion && (
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: static, non-user CSS animating React Flow edge paths (inline transition doesn't take on them)
+        <style dangerouslySetInnerHTML={{ __html: EDGE_TRANSITION_CSS }} />
+      )}
       {(sides.length > 1 || gameName) && (
         <div className="flex flex-wrap items-start justify-between gap-2">
           {sides.length > 1 ? (
@@ -630,6 +622,11 @@ export function BuildTreeDrawer({
                 // these on separate targets, so a node click never also clears.
                 onNodeClick={(_, node) => setFocusedUnit(node.id)}
                 onPaneClick={() => setFocusedUnit(null)}
+                // Dragging, scrolling, and the zoom buttons and overview map,
+                // which React Flow does not report as the player's own moves.
+                onPointerDownCapture={keepView}
+                onWheelCapture={keepView}
+                onClickCapture={keepView}
                 // Read-only view: no editing, connecting, or selecting.
                 nodesDraggable={false}
                 nodesConnectable={false}
@@ -649,6 +646,7 @@ export function BuildTreeDrawer({
                   dep={`${activeName}:${focusedUnit ?? ""}`}
                   focusIds={focusedUnit && focusSet ? [...focusSet] : null}
                   instant={reduceMotion}
+                  refitOnResize={refitOnResize}
                 />
                 <Background />
                 <Controls showInteractive={false} />
@@ -703,33 +701,49 @@ export function BuildTreeDrawer({
  * so a focus subset — or the restored full tree — lands centred and framed. When
  * focused, `focusIds` restricts the frame to the focus subset, since the other
  * nodes stay mounted (faded out) to animate. The 400ms pan runs alongside the
- * node slide; reduced motion (`instant`) snaps instead. Rendered inside ReactFlow
- * so it can reach the flow store; renders nothing.
+ * node slide; reduced motion (`instant`) snaps instead. The panel beside the
+ * tree opens and closes with the focus, which resizes the view after that first
+ * fit, so the frame is made again when the new size arrives. Rendered inside
+ * ReactFlow so it can reach the flow store; renders nothing.
  */
 function FocusRefit({
   dep,
   focusIds,
   instant,
+  refitOnResize,
 }: {
   dep: string;
   focusIds: string[] | null;
   instant: boolean;
+  refitOnResize: RefObject<boolean>;
 }) {
   const { fitView } = useReactFlow();
+  const width = useViewportStore((view) => view.width);
+  const height = useViewportStore((view) => view.height);
+  const panelOpen = focusIds != null;
+  const panelWasOpen = useRef(panelOpen);
+  const frameUnits = () =>
+    fitView({
+      padding: 0.15,
+      minZoom: 0.08,
+      maxZoom: 1,
+      duration: instant ? 0 : 400,
+      ...(focusIds ? { nodes: focusIds.map((id) => ({ id })) } : {}),
+    });
   // biome-ignore lint/correctness/useExhaustiveDependencies: refit is keyed on the focus/faction `dep` only, not on the recreated `fitView`/latest args
   useEffect(() => {
+    refitOnResize.current = panelOpen !== panelWasOpen.current;
+    panelWasOpen.current = panelOpen;
     // Defer a frame so the new node positions are committed before we frame them.
-    const raf = requestAnimationFrame(() =>
-      fitView({
-        padding: 0.15,
-        minZoom: 0.08,
-        maxZoom: 1,
-        duration: instant ? 0 : 400,
-        ...(focusIds ? { nodes: focusIds.map((id) => ({ id })) } : {}),
-      }),
-    );
+    const raf = requestAnimationFrame(frameUnits);
     return () => cancelAnimationFrame(raf);
   }, [dep]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the view's size changes and at no other time
+  useEffect(() => {
+    if (!refitOnResize.current) return;
+    refitOnResize.current = false;
+    frameUnits();
+  }, [width, height]);
   return null;
 }
 

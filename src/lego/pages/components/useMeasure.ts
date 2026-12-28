@@ -8,6 +8,7 @@ import {
 import type { MeasureEnd, Measurement } from "../../measure";
 import { isShortcut } from "../../shortcuts";
 import type { Vec3 } from "../../snapping";
+import { clearMeasureVertex } from "./anchorsAndSnapping";
 import { drawMeasurements, type MeasureLines } from "./measureLayer";
 import type { SceneState } from "./sceneState";
 
@@ -79,6 +80,10 @@ export function useMeasure(
   useEffect(() => {
     const state = sceneRef.current;
     if (!state) return;
+    if (state.measure.active && !active) {
+      clearMeasureVertex(state);
+      state.render();
+    }
     state.measure.active = active;
     state.measure.onPick = (at) => {
       const from = startRef.current;

@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Select, Trans, useLingui } from "@lingui/react/macro";
 import { Button, Input } from "@picoframe/frame";
 import { Dices, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -10,7 +10,7 @@ import { PictureChoice } from "@/components/PictureChoice";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FactionLogo } from "@/factions/FactionLogo";
-import { locationCount, locationNoun } from "../../conquest/mapStyle";
+import { locationCount } from "../../conquest/mapStyle";
 import {
   PlanetChoice,
   StyleChoice,
@@ -82,7 +82,6 @@ export function WarpathSetupFields({
     dependencyBlock,
   } = setup;
   const landLocationCount = landSizes ? landSizes[length] : 0;
-  const landLocationNoun = landSizes ? locationNoun(skin).many : "";
   return (
     <div className="flex flex-col gap-4">
       {brandingEntry?.screenshots?.length ? (
@@ -176,8 +175,12 @@ export function WarpathSetupFields({
           {landSizes && (
             <span className="text-xs text-muted-foreground">
               <Trans>
-                The map decides how long this warpath is. This length crosses a
-                map of {landLocationCount} {landLocationNoun}.
+                The map decides how long this warpath is.{" "}
+                <Select
+                  value={skin}
+                  _cities={`This length crosses a map of ${landLocationCount} cities.`}
+                  other={`This length crosses a map of ${landLocationCount} provinces.`}
+                />
               </Trans>
             </span>
           )}

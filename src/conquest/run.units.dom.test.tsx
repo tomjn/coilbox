@@ -41,6 +41,7 @@ vi.mock("../scenario/bindings", () => ({
 }));
 vi.mock("./conquests", () => ({
   useConquestState: () => ({ saveFor: vi.fn(async () => {}) }),
+  getCachedConquestState: () => undefined,
 }));
 vi.mock("../content/bindings", () => ({
   contentListReplays: vi.fn(async () => ({ replays: [] })),

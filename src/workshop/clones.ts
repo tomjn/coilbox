@@ -73,7 +73,8 @@ export interface UnitClone {
   key: string;
   /**
    * The unit it was copied from, for provenance. Absent for a unit that was
-   * not copied from one, which is every unit built in the lego builder.
+   * not copied from one: every unit built in the lego builder, and every unit
+   * read out of a decoded tweak set.
    */
   source?: string;
   /** Where the definition came from, when nothing in the game was copied. */

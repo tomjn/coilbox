@@ -1,0 +1,7 @@
+piece base, arm;
+Grow()
+{
+	scale arm to x-axis [2] speed [1];
+	scale arm to y-axis [1.5] now;
+	wait-for-scale arm along x-axis;
+}

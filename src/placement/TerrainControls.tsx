@@ -36,11 +36,11 @@ import { useFieldText } from "@/lib/useFieldText";
 export function toolName(tool: TerrainTool): string {
   switch (tool) {
     case "wall":
-      return coreT`Wall`;
+      return coreT({ message: "Wall", context: "shape of the ground" });
     case "area":
       return coreT`Area`;
     case "ramp":
-      return coreT`Ramp`;
+      return coreT({ message: "Ramp", context: "shape of the ground" });
     case "smooth":
       return coreT`Smooth`;
   }
@@ -48,7 +48,8 @@ export function toolName(tool: TerrainTool): string {
 
 /** What a step is called in the build order and beside it when selected. */
 export function stepName(step: Pick<TerrainStep, "kind" | "shape">): string {
-  if (step.kind === "ramp") return coreT`Ramp`;
+  if (step.kind === "ramp")
+    return coreT({ message: "Ramp", context: "shape of the ground" });
   if (step.kind === "smooth") return coreT`Smooth`;
   if (step.shape === "wall") {
     return step.kind === "raise" ? coreT`Raised wall` : coreT`Level wall`;

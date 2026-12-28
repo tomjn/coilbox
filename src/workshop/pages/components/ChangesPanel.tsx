@@ -43,6 +43,8 @@ import {
 } from "../../relativeEdits";
 import { projectPath } from "../../routes";
 import { evaluateUnitQuery, parseUnitQuery } from "../../searchQuery";
+import { derivedStatsLookup } from "../../unitWeapons";
+import type { EquippedWeapons, WeaponLibrary } from "../../weaponLibrary";
 import { display } from "./UnitFieldRow";
 
 export function ChangesPanel({
@@ -58,6 +60,9 @@ export function ChangesPanel({
   picOf,
   picsPending,
   factionOf,
+  weaponDefs,
+  library,
+  equipped,
   relative,
   onRevertField,
 }: {
@@ -79,6 +84,11 @@ export function ChangesPanel({
   picOf: (key: string) => UnitDisplay | undefined;
   picsPending: boolean;
   factionOf: (key: string) => string | undefined;
+  /** The game's shared weapon table, the project's weapon library and what is
+   *  fitted where, so a search can name a worked-out number such as DPS. */
+  weaponDefs: Record<string, Record<string, unknown>>;
+  library: WeaponLibrary;
+  equipped: EquippedWeapons;
   /** The project's changes that follow the game (issue #3174), so a field
    *  with a rule shows it beside the number. */
   relative?: RelativeEdits;
@@ -117,17 +127,32 @@ export function ChangesPanel({
     0,
   );
 
+  // The picked faction stays among them once its last change is gone, so there
+  // is always a way to clear the filter (issue #7129).
   const factions = useMemo(() => {
-    const seen = new Set<string>();
+    const seen = new Set<string>(faction ? [faction] : []);
     for (const u of unitLedgers) {
       const f = factionOf(u.unit);
       if (f) seen.add(f);
     }
     return [...seen].sort((a, b) => a.localeCompare(b));
-  }, [unitLedgers, factionOf]);
+  }, [unitLedgers, factionOf, faction]);
 
   const needle = query.trim();
   const parsedQuery = useMemo(() => parseUnitQuery(needle), [needle]);
+
+  const derivedOf = useMemo(
+    () =>
+      derivedStatsLookup({
+        units,
+        overrides,
+        weaponDefs,
+        library,
+        equipped,
+        clones,
+      }),
+    [units, overrides, weaponDefs, library, equipped, clones],
+  );
 
   const visible = useMemo(() => {
     if (!parsedQuery.ok) return [];
@@ -139,9 +164,19 @@ export function ChangesPanel({
         name: nameOf(u.unit, def),
         def,
         overrides: overrides[u.unit],
+        derived: () => derivedOf(u.unit),
       });
     });
-  }, [unitLedgers, parsedQuery, faction, factionOf, units, nameOf, overrides]);
+  }, [
+    unitLedgers,
+    parsedQuery,
+    faction,
+    factionOf,
+    units,
+    nameOf,
+    overrides,
+    derivedOf,
+  ]);
 
   if (!projectId)
     return (
@@ -178,7 +213,7 @@ export function ChangesPanel({
           aria-label={t`Search changed units`}
           className="h-8 max-w-xs text-xs"
         />
-        {factions.length > 1 && (
+        {(factions.length > 1 || faction) && (
           <OptionSelect
             size="sm"
             ariaLabel={t`Filter changes by faction`}

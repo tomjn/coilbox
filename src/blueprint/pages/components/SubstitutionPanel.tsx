@@ -143,7 +143,12 @@ export function SubstitutionPanel({
 
   // The side the layout is not already in, so the panel opens on the conversion
   // somebody came here for rather than on an empty form.
-  const [toSide, setToSide] = useState(() => otherSide(defs, sides, table));
+  // Settled once, when the game's sides have been read, which is after the panel
+  // is on screen. Working it out again later would change the side under somebody
+  // whose layout has just been converted.
+  const [settled, setSettled] = useState<string | null>(null);
+  const toSide = settled ?? otherSide(defs, sides, table);
+  if (settled === null && sides.length > 0) setSettled(toSide);
   /** What the person said, over what the game's naming suggested. An empty
    *  string is a def they have decided to leave alone. */
   const [chosen, setChosen] = useState<Record<string, string>>({});
@@ -194,6 +199,7 @@ export function SubstitutionPanel({
     for (const pair of substitutionPairs(plan, toSide, sides, table, said)) {
       onRemember?.(pair.fromSide, pair.fromDef, pair.toSide, pair.toDef);
     }
+    if (toSide) setSettled(toSide);
     onApply(preview.layout, plan);
   };
   const totalBuildings = layout.buildings.length;
@@ -233,7 +239,7 @@ export function SubstitutionPanel({
           <OptionSelect
             value={toSide}
             onValueChange={(side) => {
-              setToSide(side);
+              setSettled(side);
               setChosen({});
             }}
             options={sideNames.map((side) => ({

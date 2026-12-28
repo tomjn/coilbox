@@ -6,6 +6,7 @@
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -148,6 +149,11 @@ const DRAFT = {
   advanced: { ...defaultAdvanced, heightmap: "/m/heightmap.png" },
   mapinfo: { startRows: [] },
 };
+
+// The longest wait here took 0.10 seconds on a free machine and 5.3 at macOS's background
+// priority, where the slowest of the Compile page's tests took 5.3. Testing Library gives
+// up after 1. This is what the page's other tests use.
+configure({ asyncUtilTimeout: 15_000 });
 
 afterEach(() => {
   cleanup();

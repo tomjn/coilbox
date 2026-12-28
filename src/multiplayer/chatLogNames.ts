@@ -26,7 +26,8 @@ export function accountLabel(stem: string, servers: LobbyServer[]): string {
   const m = /^(.+)_([A-Za-z0-9.-]+)_(\d+)$/.exec(stem);
   if (!m) return stem;
   const [, user, host, port] = m;
-  return `${user} on ${serverNameFor(`${user}@${host}:${port}`, servers)}`;
+  const server = serverNameFor(`${user}@${host}:${port}`, servers);
+  return t`${user} on ${server}`;
 }
 
 /**

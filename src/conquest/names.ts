@@ -801,7 +801,7 @@ export function mergeConquestNames(
       branding?.placeSuffixes,
     ),
     factionNames: firstNonEmpty(profile?.factionNames, branding?.factionNames),
-    factions: profile?.factions ?? branding?.factions,
+    factions: firstNonEmpty(profile?.factions, branding?.factions),
     limitToNamed: profile?.limitToNamed ?? branding?.limitToNamed,
   };
   return Object.values(merged).some((v) => v !== undefined)

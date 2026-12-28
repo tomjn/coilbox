@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { heatAt, heatGridSize } from "@/lib/heatField";
 import type {
   MapAmountLayer,
@@ -828,6 +828,38 @@ describe("the filters", () => {
     expect(
       names(filterMatches(matches, { ...NO_FILTERS, from: "2026-06-02" })),
     ).toEqual(["teams.sdfz"]);
+  });
+
+  describe("on the days the clocks change", () => {
+    const original = process.env.TZ;
+    afterEach(() => {
+      process.env.TZ = original;
+    });
+    const until = (startTimeMs: number, to: string) =>
+      names(
+        filterMatches(
+          mapMatches(
+            [record({ filename: "one.sdfz", gameId: "a1", startTimeMs })],
+            "Some Map 1.0",
+            new Map(),
+          ).matches,
+          { ...NO_FILTERS, to },
+        ),
+      );
+
+    it("keeps the last hour of a day of 25 hours", () => {
+      process.env.TZ = "Europe/London";
+      expect(
+        until(new Date(2026, 9, 25, 23, 30).getTime(), "2026-10-25"),
+      ).toEqual(["one.sdfz"]);
+    });
+
+    it("leaves out the first hour after a day of 23 hours", () => {
+      process.env.TZ = "Europe/London";
+      expect(
+        until(new Date(2026, 2, 30, 0, 30).getTime(), "2026-03-29"),
+      ).toEqual([]);
+    });
   });
 
   it("keeps the members of a set", () => {

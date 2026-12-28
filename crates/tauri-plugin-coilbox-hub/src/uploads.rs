@@ -51,7 +51,7 @@ struct Entry {
 
 /// Every upload this run of the app has started, by op id. Finished ones stay
 /// so a page opened afterwards can still read how it ended. A new send of the
-/// same archive replaces the old entry.
+/// same archive to the same hub replaces the old entry.
 fn registry() -> &'static Mutex<HashMap<String, Entry>> {
     static REG: OnceLock<Mutex<HashMap<String, Entry>>> = OnceLock::new();
     REG.get_or_init(|| Mutex::new(HashMap::new()))
@@ -248,7 +248,9 @@ fn claim(state: &UploadState, cancel: &Arc<AtomicBool>) -> Option<UploadState> {
     }) {
         return Some(running.state.clone());
     }
-    registry.retain(|_, entry| entry.state.sha256 != state.sha256);
+    registry.retain(|_, entry| {
+        entry.state.sha256 != state.sha256 || entry.state.hub_url != state.hub_url
+    });
     registry.insert(
         state.op_id.clone(),
         Entry {

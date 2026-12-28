@@ -494,4 +494,19 @@ describe("writing the file", () => {
     );
     expect(m.removeBoxes).toHaveBeenCalledWith({ outDir: "/m" });
   });
+
+  it("says why the file could not be removed before any compile", async () => {
+    m.removeBoxes.mockImplementation(() => {
+      throw new Error("map_startboxes.lua is read-only");
+    });
+    await setup({ startBoxes: [box()], outputs: { startBoxes: true } });
+    await act(async () => {
+      fireEvent.click(
+        panel().getByRole("switch", {
+          name: "Write the Zero-K start box file",
+        }),
+      );
+    });
+    expect(screen.getByText("map_startboxes.lua is read-only")).toBeTruthy();
+  });
 });

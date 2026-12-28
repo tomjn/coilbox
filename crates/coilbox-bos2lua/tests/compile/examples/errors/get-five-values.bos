@@ -1,0 +1,6 @@
+piece base, arm;
+static-var a;
+Create()
+{
+	a = get 5(1, 2, 3, 4, 5);
+}

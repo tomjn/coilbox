@@ -8,6 +8,7 @@
  * rather than under the code.
  */
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -238,5 +239,39 @@ describe("the BOS to Lua page", () => {
     fireEvent.click(screen.getByRole("button", { name: /cob_vars\.lua/ }));
     await screen.findByText(/VFS\.Include/);
     expect(screen.getByRole("button", { name: /Copy file/ })).toBeTruthy();
+  });
+});
+
+describe("checks that answer after the text is cleared (#6825)", () => {
+  it("are not shown", async () => {
+    let answer: (value: Awaited<ReturnType<typeof animBosLint>>) => void =
+      () => {};
+    animBosLint.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    animBos2lua.mockResolvedValue({
+      lua: "",
+      warnings: [],
+      linearScale: 65536,
+      cobVars: null,
+      missingIncludes: [],
+    });
+    render(<Bos2LuaPage />);
+    const box = screen.getByRole("textbox");
+    fireEvent.change(box, { target: { value: "piece base;" } });
+    await waitFor(() => expect(animBosLint).toHaveBeenCalledTimes(1));
+    fireEvent.change(box, { target: { value: "" } });
+    await act(async () =>
+      answer({
+        diagnostics: [
+          { rule: "r", severity: "error", line: 1, message: "old problem" },
+        ],
+        error: undefined,
+      }),
+    );
+    expect(screen.queryByRole("button", { name: /1 check/ })).toBeNull();
   });
 });

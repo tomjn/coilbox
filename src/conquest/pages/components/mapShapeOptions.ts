@@ -1,6 +1,5 @@
 import { plural, t } from "@lingui/core/macro";
 import { type MapWorld, offeredOr } from "../../generateChoices";
-import { locationNounKey } from "../../mapStyle";
 import { isLandSkin, type MapSkin } from "../../model";
 import { isPlanetId, type PlanetId } from "../../planets";
 import {
@@ -112,7 +111,7 @@ export function offeredMapShape(value: MapShapeValue, ceiling: number) {
     nodeCount: Number(
       offeredOr(
         String(value.nodeCount),
-        sizeOptions(ceiling, locationNounKey(style)),
+        sizeOptions(ceiling),
         DEFAULT_NODE_COUNT,
       ),
     ),

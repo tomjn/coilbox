@@ -136,8 +136,8 @@ fn a_debriefing_with_nothing_in_it_is_not_worth_raising() {
     assert!(state.debriefing.is_none());
 }
 
-/// Awards are untyped on the wire, because upstream declares the member
-/// `object`. The key and the game's own wording are what a player reads.
+/// The server does not promise a shape for the awards. The key and the game's own
+/// wording are what a player reads.
 #[test]
 fn awards_come_through_with_the_game_s_own_wording() {
     let mut state = LobbyState::new();
@@ -152,8 +152,7 @@ fn awards_come_through_with_the_game_s_own_wording() {
     assert_eq!(row.awards[0].description, "Most damage dealt: 45123");
 }
 
-/// A shape that is not the list upstream assigns costs the awards, not the
-/// debriefing.
+/// A shape that is not a list costs the awards, not the debriefing.
 #[test]
 fn an_award_member_that_is_not_a_list_costs_only_the_awards() {
     let mut state = LobbyState::new();

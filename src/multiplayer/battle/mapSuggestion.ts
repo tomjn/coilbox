@@ -8,7 +8,7 @@ export interface MapSuggestion {
   matches: string[];
 }
 
-const MAP_COMMAND = /^!map\s+(.+)$/i;
+const MAP_COMMAND = /^!map\s+(\S.*)$/i;
 
 /**
  * Read a chat line as a `!map <name>` suggestion, and match the name against

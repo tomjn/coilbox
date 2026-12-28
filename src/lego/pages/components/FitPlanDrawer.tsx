@@ -97,7 +97,7 @@ export function FitPlanDrawer({
     from?.counts ?? {},
   );
   const [picks, setPicks] = useState<BonePicks>(from?.picks ?? {});
-  const [active, setActive] = useState<string | null>(() =>
+  const [chosen, setActive] = useState<string | null>(() =>
     plan
       ? (planBones(plan, counts).find((b) => picks[b.id] === undefined)?.id ??
         null)
@@ -108,6 +108,11 @@ export function FitPlanDrawer({
     () => (plan ? planBones(plan, counts) : []),
     [plan, counts],
   );
+  // The gun, the build arm and the counts take bones away, and the row chosen
+  // may be one of them. The first unmatched one is highlighted instead.
+  const active = bones.some((b) => b.id === chosen)
+    ? chosen
+    : (bones.find((b) => picks[b.id] === undefined)?.id ?? null);
   const suggested = useMemo(
     () => suggestPicks(project, bones),
     [project, bones],
@@ -141,19 +146,23 @@ export function FitPlanDrawer({
     if (selectedId === answered.current) return;
     answered.current = selectedId;
     if (!selectedId || !active) return;
+    // A row nobody chose does not take a piece off the bone it is matched to.
+    if (active !== chosen && bones.some((b) => picks[b.id] === selectedId)) {
+      return;
+    }
     const next = withPick(picks, active, selectedId);
     setPicks(next);
     const at = bones.findIndex((b) => b.id === active);
     const after = [...bones.slice(at + 1), ...bones.slice(0, at)];
     setActive(after.find((b) => next[b.id] === undefined)?.id ?? null);
-  }, [selectedId, active, picks, bones]);
+  }, [selectedId, active, chosen, picks, bones]);
 
-  function choose(chosen: BodyPlan) {
-    setBase(chosen);
+  function choose(next: BodyPlan) {
+    setBase(next);
     setGroups({ weapon: false, builds: false });
     setCounts({});
     setPicks({});
-    setActive(planBones(chosen, {})[0]?.id ?? null);
+    setActive(planBones(next, {})[0]?.id ?? null);
   }
 
   function highlight(boneId: string) {

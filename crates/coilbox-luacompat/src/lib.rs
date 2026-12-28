@@ -149,10 +149,12 @@ pub fn scan(source: &str, catalogue: &Catalogue) -> Vec<Hit> {
             continue;
         }
         if t.is_ident("function") {
-            // `local function Name` is a local, which the engine never calls.
+            // `local function Name` is a local, which the engine never calls,
+            // and naming it is no use of a global with that name.
             let local = i > 0 && toks[i - 1].is_ident("local");
+            let named = toks.get(i + 1).is_some_and(|t| t.kind == Kind::Ident);
             i = if local {
-                i + 1
+                i + 1 + usize::from(named)
             } else {
                 definition(&toks, i, catalogue, &mut hits)
             };
@@ -658,6 +660,11 @@ mod tests {
         assert!(global_hits("function snext(t, k) end").is_empty());
         assert!(global_hits("snext = next").is_empty());
         assert!(global_hits("local spairs = pairs").is_empty());
+        assert!(global_hits("local function spairs(t) end").is_empty());
+        assert_eq!(
+            global_hits("local function f(t) return snext(t) end").len(),
+            1
+        );
         assert!(global_hits("t.snext(x) t:spairs()").is_empty());
         assert!(global_hits("if snext == nil then end").len() == 1);
     }

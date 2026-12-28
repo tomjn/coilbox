@@ -8,6 +8,7 @@
  */
 import {
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -44,6 +45,8 @@ const m = vi.hoisted(() => ({
   /** Makes the map document's read fail. */
   docFails: false,
   docReads: 0,
+  /** Holds the read of the source files' stamps until it is released. */
+  stampGate: null as Promise<void> | null,
 }));
 
 vi.mock("@picoframe/frame", async () => {
@@ -136,10 +139,21 @@ vi.mock("@/notify/notify", () => ({ notify: async () => {} }));
 vi.mock("../bindings", () => ({
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
+  // The page reads these a moment after it opens. A read that is missing here adds an
+  // error to the problems list, which turns Publish off.
+  mcReadMapinfoForm: async () => ({ form: null }),
+  mcReadMapinfoSettings: async () => ({ settings: [] }),
+  mcImageInfo: async ({ path }: { path: string }) =>
+    path === "/m/heightmap.png"
+      ? { width: 129, height: 129 }
+      : { width: 1024, height: 1024 },
+  mcCleanPatches: async () => ({ removed: [] }),
+  mcProjectTiles: async () => ({ sets: [] }),
   mcReadSkybox: async () => ({ dataUrl: null }),
-  mcFileStamps: async ({ paths }: { paths: string[] }) => ({
-    stamps: paths.map(() => "1:2048"),
-  }),
+  mcFileStamps: async ({ paths }: { paths: string[] }) => {
+    await m.stampGate;
+    return { stamps: paths.map(() => "1:2048") };
+  },
   mcCompile: async () => {
     m.calls.push("compile");
     return { smfPath: "/m/m.smf", outSuffix: "m" };
@@ -315,6 +329,11 @@ vi.mock("@/content/bindings", async () => ({
   }),
 }));
 
+// Publishing draws the whole Compile page again at each step, which is slow. The
+// longest wait here took 0.11 seconds on a free machine and 7.4 at macOS's
+// background priority. Testing Library gives up after 1. This is four times the 7.4.
+configure({ asyncUtilTimeout: 30_000 });
+
 afterEach(() => {
   cleanup();
   forgetArchiveUploads();
@@ -328,6 +347,7 @@ afterEach(() => {
   m.docGate = null;
   m.docFails = false;
   m.docReads = 0;
+  m.stampGate = null;
 });
 
 function Shown() {
@@ -555,6 +575,23 @@ describe("Publish", () => {
     show();
     await press(await openPopover());
     await screen.findByText(/belongs to another account/);
+  });
+
+  it("cannot be started again while it looks for changed source files", async () => {
+    m.outcome = listed;
+    show();
+    const popover = await openPopover();
+    let release = () => {};
+    m.stampGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await press(popover);
+    fireEvent.click(packageOptions());
+    expect(publish().disabled).toBe(true);
+
+    release();
+    await screen.findByRole("button", { name: "Show on hub" });
+    expect(m.calls.filter((call) => call === "upload")).toHaveLength(1);
   });
 
   it("cancels the upload", async () => {

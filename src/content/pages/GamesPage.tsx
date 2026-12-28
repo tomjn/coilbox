@@ -282,7 +282,7 @@ export default function GamesPage() {
       {error && !scanFailure && !unchecked && <ErrorBanner message={error} />}
       {result?.errors?.length ? <Diagnostics errors={result.errors} /> : null}
       {scanFailure && records.length > 0 && scanned.length === 0 && (
-        <ScanFailed noun={gamesNoun} reason={scanFailure} />
+        <ScanFailed what="games" reason={scanFailure} />
       )}
 
       {targets.length === 0 ? null : busy && !unchecked ? (
@@ -290,7 +290,7 @@ export default function GamesPage() {
       ) : cancelled && records.length === 0 ? (
         <EmptyState label={t`Scan cancelled. Press Rescan to load games.`} />
       ) : records.length === 0 && scanFailure ? (
-        <ScanFailed noun={gamesNoun} reason={scanFailure} />
+        <ScanFailed what="games" reason={scanFailure} />
       ) : records.length === 0 ? (
         suggestions.length > 0 ? (
           <SuggestionsList

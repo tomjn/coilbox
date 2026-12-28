@@ -15,7 +15,7 @@ import { HostRoomForm, type StartRoomArgs } from "./HostRoomForm";
 vi.mock("@/components/OptionSelect", () => ({
   OptionSelect: ({ value }: { value: string }) => <span>{value}</span>,
 }));
-vi.mock("./ReachablePorts", () => ({ ReachablePorts: () => null }));
+vi.mock("./ReachablePorts", () => ({ OpenPortsToggle: () => null }));
 
 const MAP = "Comet Catcher Redux";
 

@@ -515,6 +515,7 @@ function AccountInfoView({
   serverKey,
   onFindIp,
   onPickName,
+  onChanged,
   ipSearch,
 }: {
   info: AdminUserInfo;
@@ -523,6 +524,8 @@ function AccountInfoView({
   onFindIp: (address: string) => void;
   /** Look up another account by name, e.g. from a `FINDIP` result. */
   onPickName: (name: string) => void;
+  /** Read this account again after changing it. */
+  onChanged: (name: string) => void;
   ipSearch: ReturnType<typeof useAdminRequest>;
 }) {
   const { t } = useLingui();
@@ -597,7 +600,7 @@ function AccountInfoView({
                 <SetAccessAction
                   username={info.username}
                   serverKey={serverKey}
-                  onChanged={() => onPickName(info.username)}
+                  onChanged={() => onChanged(info.username)}
                 />
               </AdminOnly>
               <AdminOnly>
@@ -623,7 +626,7 @@ function AccountInfoView({
               username={info.username}
               bot={info.bot}
               serverKey={serverKey}
-              onChanged={() => onPickName(info.username)}
+              onChanged={() => onChanged(info.username)}
             />
           </ToolGroup>
 
@@ -686,10 +689,13 @@ export function PlayerLookupSection({ serverKey }: { serverKey: string }) {
   const [name, setName] = useState(params.get("player") ?? "");
   const lookup = useAdminRequest(serverKey);
   const ipSearch = useAdminRequest(serverKey);
+  /** The answer to keep on screen while the same account is asked for again. */
+  const [reloading, setReloading] = useState<AdminRequestState | null>(null);
 
   const runLookup = (target: string) => {
     const trimmed = target.trim();
     if (!trimmed) return;
+    setReloading(null);
     setName(trimmed);
     setParams(
       (prev) => {
@@ -701,6 +707,13 @@ export function PlayerLookupSection({ serverKey }: { serverKey: string }) {
     );
     ipSearch.reset();
     void lookup.send("GETUSERINFO", [trimmed], "userInfo");
+  };
+
+  /** Read an account again after changing it. Its view stays drawn, because the
+   * confirmation of the change is inside it (issue #6831). */
+  const reload = (username: string) => {
+    runLookup(username);
+    setReloading(lookup.state);
   };
 
   const findIp = (address: string) => {
@@ -737,15 +750,23 @@ export function PlayerLookupSection({ serverKey }: { serverKey: string }) {
         </Button>
       </form>
 
-      <AdminRequestStatus state={lookup.state}>
+      <AdminRequestStatus
+        state={
+          lookup.state.status === "sending" && reloading
+            ? reloading
+            : lookup.state
+        }
+      >
         {(reply) =>
           reply.shape === "userInfo" ? (
             <AccountInfoView
+              key={reply.info.username}
               info={reply.info}
               serverKey={serverKey}
               ipSearch={ipSearch}
               onFindIp={findIp}
               onPickName={runLookup}
+              onChanged={reload}
             />
           ) : null
         }

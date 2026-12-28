@@ -55,6 +55,7 @@ vi.mock("./bindings", async () => ({
   mpSnapshot: async () => ({
     state: (await import("./lobbyStoreMocks.testhelper")).emptyLobbyState(),
   }),
+  mpFollowHostedGame: async () => ({ following: true }),
   mpRelayTraffic: async () => ({ relaying: false, bytesPerSecond: null }),
   mpSetStatus: async (args: { serverKey: string; ingame: boolean }) => {
     wire.statuses.push(`${args.serverKey} ${args.ingame}`);

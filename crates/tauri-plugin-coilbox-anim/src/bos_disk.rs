@@ -6,6 +6,7 @@
 //! uses. Names match regardless of case, since Total Annihilation's scripts
 //! name `EXPTYPE.H` for a file called `exptype.h`.
 
+use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -61,13 +62,70 @@ pub fn locate(bos: &Path) -> (PathBuf, String) {
 pub fn includes(source: &str, root: &Path, name: &str) -> HashMap<String, String> {
     let compiler_dirs = compiler_dirs(root);
     coilbox_bos2lua::find_includes_with(source, name, &compiler_dirs, |candidate| {
-        let path = find(root, candidate)?;
-        let text = read_text(&path).ok()?;
-        Some((slashed(path.strip_prefix(root).ok()?), text))
+        read_in(root, candidate)
     })
     .into_iter()
     .map(|found| (found.path, found.text))
     .collect()
+}
+
+/// The file at `candidate`, a normalised path under `root`, as its own path
+/// under `root` and its text.
+fn read_in(root: &Path, candidate: &str) -> Option<(String, String)> {
+    let path = find(root, candidate)?;
+    let text = read_text(&path).ok()?;
+    Some((slashed(path.strip_prefix(root).ok()?), text))
+}
+
+/// Finds the headers of a script for the compiler, one at a time, in the places
+/// [`includes`] looks.
+pub struct Headers {
+    root: PathBuf,
+    /// Whether the script is in no `scripts/` folder, so that nothing says where
+    /// its game begins.
+    loose: bool,
+    /// Listed when the first header is asked for, because the BOS the
+    /// decompiler checks has none.
+    compiler_dirs: OnceCell<Vec<String>>,
+}
+
+impl Headers {
+    /// For the script `name` under `root`, as [`locate`] gives them.
+    pub fn new(root: PathBuf, name: &str) -> Self {
+        Headers {
+            root,
+            loose: !name.contains('/'),
+            compiler_dirs: OnceCell::new(),
+        }
+    }
+
+    /// The file `wanted` names when the file `from` includes it, as its name and
+    /// its text.
+    pub fn find(&self, wanted: &str, from: &str) -> Option<(String, String)> {
+        let dirs = self.compiler_dirs.get_or_init(|| compiler_dirs(&self.root));
+        // Before the search, which has no folder above the script to look in.
+        self.above(wanted, from).or_else(|| {
+            coilbox_bos2lua::find_include(wanted, from, dirs, |candidate| {
+                read_in(&self.root, candidate)
+            })
+        })
+    }
+
+    /// The file `wanted` names from the folder of `from`, when that is out of a
+    /// loose script's own folder. A script in `units/` can include
+    /// `../common.h` with no `scripts/` folder in sight.
+    fn above(&self, wanted: &str, from: &str) -> Option<(String, String)> {
+        let wanted = wanted.replace('\\', "/");
+        let name = match from.rsplit_once('/') {
+            Some((folder, _)) => format!("{folder}/{wanted}"),
+            None => wanted,
+        };
+        if !self.loose || !name.starts_with("../") {
+            return None;
+        }
+        let text = read_text(&self.root.join(&name)).ok()?;
+        Some((name, text))
+    }
 }
 
 /// The compiler include folders directly under `root`, such as Splinter
@@ -272,6 +330,48 @@ mod tests {
                 .missing_includes
                 .is_empty());
         }
+    }
+
+    /// What the compiler finds when the script at `rel` includes `wanted`.
+    fn header(root: &Path, rel: &str, wanted: &str) -> Option<(String, String)> {
+        let (root, name) = locate(&root.join(rel));
+        Headers::new(root, &name).find(wanted, &name)
+    }
+
+    #[test]
+    fn the_compiler_finds_headers_where_the_converter_does() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = dir.path().join("game");
+        write(&game, "scripts/units/tank.bos", "");
+        write(&game, "scripts/units/Same.h", "beside");
+        write(&game, "scripts/same.h", "above");
+        write(&game, "scripts/lib/Deep.h", "deep");
+        write(&game, "Scriptor_v1/Include/sfx.h", "sfx");
+        write(dir.path(), "outside.h", "outside the game");
+        let found = |wanted| header(&game, "scripts/units/tank.bos", wanted);
+        let text = |wanted| found(wanted).map(|(_, text)| text);
+
+        assert_eq!(text("same.h").as_deref(), Some("beside"));
+        assert_eq!(text("../same.h").as_deref(), Some("above"));
+        assert_eq!(text("LIB\\deep.h").as_deref(), Some("deep"));
+        assert_eq!(text("sfx.h").as_deref(), Some("sfx"));
+        assert_eq!(found("../../../outside.h"), None);
+    }
+
+    #[test]
+    fn a_loose_script_finds_a_header_in_the_folder_above_it() {
+        let dir = tempfile::tempdir().unwrap();
+        write(dir.path(), "units/tank.bos", "");
+        write(dir.path(), "units/common.h", "beside");
+        write(dir.path(), "common.h", "above");
+        write(dir.path(), "more.h", "more");
+        let found = header(dir.path(), "units/tank.bos", "../common.h");
+        assert_eq!(found, Some(("../common.h".into(), "above".into())));
+
+        // And the header that one names, beside it.
+        let (root, name) = locate(&dir.path().join("units/tank.bos"));
+        let next = Headers::new(root, &name).find("more.h", "../common.h");
+        assert_eq!(next, Some(("../more.h".into(), "more".into())));
     }
 
     #[test]

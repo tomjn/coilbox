@@ -93,6 +93,7 @@ const COMMANDS: &[&str] = &[
     "mp_firewall_allow",
     "mp_ask_leftover_relay_to_stop",
     "mp_watch_engine",
+    "mp_follow_hosted_game",
     "mp_chat_logs",
     "mp_chat_log_open",
     "mp_move_chat_logs",
@@ -104,4 +105,16 @@ const COMMANDS: &[&str] = &[
 
 fn main() {
     tauri_plugin::Builder::new(COMMANDS).build();
+
+    // The tests link Tauri's window code, which Windows only starts in a program
+    // that asks for version 6 of the common controls. The app's own build asks
+    // for it. These reach nothing but this crate's test program.
+    if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
+        println!(
+            "cargo:rustc-link-arg=/MANIFESTDEPENDENCY:type='win32' \
+             name='Microsoft.Windows.Common-Controls' version='6.0.0.0' \
+             processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'"
+        );
+    }
 }

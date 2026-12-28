@@ -21,6 +21,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { starterScenario } from "../../create";
 import { parseScenarioJson, type Scenario } from "../../model";
 import { DialoguePanel } from "./DialoguePanel";
+import { editedScenario, type ScenarioEdit } from "./edits";
 import { ObjectivePanel } from "./ObjectivePanel";
 
 afterEach(() => {
@@ -47,7 +48,8 @@ function document(): Scenario {
 
 function Editor({ onDocument }: { onDocument: (s: Scenario) => void }) {
   const [scenario, setScenario] = useState(document);
-  const change = (next: Scenario) => {
+  const change = (edit: ScenarioEdit) => {
+    const next = editedScenario(scenario, edit);
     setScenario(next);
     onDocument(next);
   };

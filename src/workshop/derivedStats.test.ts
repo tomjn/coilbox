@@ -102,6 +102,25 @@ describe("weaponStats", () => {
     expect(stats.alphaDamage).toBeNull();
   });
 
+  /** The engine's `ParseBoolean` takes any number but zero, "1" and "true". */
+  it.each([
+    [1, true],
+    ["1", true],
+    ["true", true],
+    [0, false],
+    ["0", false],
+    [false, false],
+  ])("reads a flag of %j the way the engine does", (value, on) => {
+    const def = { weaponType: "Cannon", damage: { default: 500 } };
+    const paralyzer = weaponStats({ def: { ...def, paralyzer: value } });
+    expect(paralyzer.omitted).toBe(on ? "paralyzer" : undefined);
+    expect(paralyzer.dps).toBe(on ? null : 500);
+    const stockpile = weaponStats({ def: { ...def, stockpile: value } });
+    expect(stockpile.omitted).toBe(on ? "stockpile" : undefined);
+    const manual = weaponStats({ def: { ...def, commandfire: value } });
+    expect(manual.excludedFromSum).toBe(on ? "manual" : undefined);
+  });
+
   it("states nothing for a stockpile weapon's DPS or alpha damage", () => {
     const stats = weaponStats({
       def: {

@@ -64,7 +64,7 @@ export interface StartsLayer {
 
 /** A label as a texture, with the aspect it should be drawn at. Canvas text is
  *  the only text three.js draws without a font loader. */
-function labelTexture(
+export function labelTexture(
   text: string,
   colour: string,
 ): { texture: THREE.CanvasTexture; aspect: number } {

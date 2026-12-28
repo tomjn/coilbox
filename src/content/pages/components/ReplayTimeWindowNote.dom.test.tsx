@@ -6,9 +6,13 @@
  */
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { i18n } from "@/i18n";
 import { TimeWindowHelp } from "./ReplayTimeWindowNote";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  i18n.loadAndActivate({ locale: "en", messages: {} });
+});
 
 describe("the help", () => {
   it("says what the window filters by, and what is shaded on the lane", () => {
@@ -24,6 +28,17 @@ describe("the help", () => {
         /Behind the box on the Heat window lane, some metric per minute across all teams/,
       ),
     ).toBeTruthy();
+  });
+
+  it("keeps the capital of a German noun", () => {
+    i18n.loadAndActivate({ locale: "de", messages: {} });
+    render(
+      <TimeWindowHelp
+        activity={{ label: "Metall pro Minute", points: [] }}
+        subject="orders"
+      />,
+    );
+    expect(screen.getByText(/lane, Metall pro Minute across/)).toBeTruthy();
   });
 
   it("says so when there are no statistics to shade", () => {

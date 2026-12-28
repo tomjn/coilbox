@@ -54,6 +54,20 @@ describe("ShapeFields", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Sides").value).toBe("12");
   });
 
+  it("leaves the shape alone when a field nobody typed in is left (#7134)", () => {
+    render(
+      <ShapeFields
+        shape={{ ...tube, size: [2, 32 / 3, 2] }}
+        pack={pack}
+        onChange={onChange}
+      />,
+    );
+    const field = screen.getByLabelText<HTMLInputElement>("Length");
+    expect(field.value).toBe("10.667");
+    fireEvent.blur(field);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("has no wall for a cylinder", () => {
     render(
       <ShapeFields

@@ -7,7 +7,7 @@ import {
   Loader2,
   RefreshCw,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { OptionSelect } from "@/components/OptionSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -69,7 +69,12 @@ export function EngineInstaller() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Bumped by every load, so an answer that lands after the source changed is
+  // dropped, as in `RapidBrowser`.
+  const latest = useRef(0);
+
   const load = useCallback(async (src: Source, refresh = false) => {
+    const request = ++latest.current;
     setLoading(true);
     setError(null);
     // A refresh keeps the list on screen, so one that fails leaves it there.
@@ -86,6 +91,7 @@ export function EngineInstaller() {
       }
       if (src === "recoil") {
         const res = await loadRecoilEngines();
+        if (request !== latest.current) return;
         setPlatform(res.platform);
         setItems(
           res.releases.map((r) => ({
@@ -98,6 +104,7 @@ export function EngineInstaller() {
         );
       } else {
         const res = await loadSpringfilesEngines();
+        if (request !== latest.current) return;
         setPlatform(res.platform);
         setListsThisPlatform(res.listsThisPlatform);
         setItems(
@@ -111,9 +118,9 @@ export function EngineInstaller() {
       }
       if (failure !== undefined) setError(errorText(failure));
     } catch (e) {
-      setError(errorText(e));
+      if (request === latest.current) setError(errorText(e));
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   }, []);
 

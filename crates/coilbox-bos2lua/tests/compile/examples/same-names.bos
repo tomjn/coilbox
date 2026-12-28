@@ -1,0 +1,22 @@
+// Names that differ only in case, a function named like a piece, and a block on its own.
+piece arm, Wake;
+static-var Speed, speed, ARM, both;
+Create()
+{
+	var count;
+	Speed = 1;
+	speed = 2;
+	ARM = 3;
+	hide ARM;
+	call-script Wake();
+	if (count);
+	{
+		count = 4;
+	}
+}
+Wake()
+{
+	var BOTH;
+	both = 5;
+	show Wake;
+}

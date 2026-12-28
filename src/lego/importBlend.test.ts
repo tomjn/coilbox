@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { action, poseUnits, tracked, trackUnits, unit } from "./actionFixtures";
+import {
+  action,
+  longTurns,
+  poseUnits,
+  tracked,
+  trackUnits,
+  unit,
+} from "./actionFixtures";
 import { actionShift, framesOf } from "./actions";
 import { importScript, readActions } from "./importScript";
 import { buildLuaScript } from "./luaScript";
@@ -52,6 +59,16 @@ const UNITS: Record<string, LegoProject> = {
   loopOffsetsOut: tracked(loopOffsets, { blendIn: 0, blendOut: 0.3 }),
   loopOffsetsBoth: tracked(loopOffsets, { blendIn: 0.4, blendOut: 0.3 }),
   frameZeroBoth: tracked(frameZero, { blendIn: 0.1, blendOut: 0.5 }),
+  // Turns written as steps (#7277).
+  ...Object.fromEntries(
+    (["dish", "lapLoop", "wrapOver"] as const).map((name) => {
+      const project = longTurns()[name];
+      return [
+        `${name}Blended`,
+        tracked(firstTracks(project), { blendIn: 0.5, blendOut: 0.3 }),
+      ];
+    }),
+  ),
   // The unit's default blend, with one action that opts out of it.
   defaultAndOwn: unit({
     actionBlend: 0.4,

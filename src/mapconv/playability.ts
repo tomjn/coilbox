@@ -19,6 +19,7 @@
 
 import { slopeTolerance } from "@/blueprint/buildable";
 import {
+  DEFAULT_MAX_SLOPE,
   field,
   flag,
   type MoveKind,
@@ -51,11 +52,25 @@ export function heightsOf(
   return out as Heights;
 }
 
+/**
+ * A plain copy of {@link Heights} to post to a worker. `words` is kept out of
+ * key enumeration, and a worker message copies enumerable keys only.
+ */
+export function sentHeights(heights: Heights): Heights {
+  return {
+    words: heights.words,
+    width: heights.width,
+    height: heights.height,
+    minHeight: heights.minHeight,
+    maxHeight: heights.maxHeight,
+  };
+}
+
 /** One movement class, with what the engine's passability test reads off it. */
 export interface MoveClassSpec {
   name: string;
   kind: MoveKind;
-  /** `footprintx`, in heightmap squares. */
+  /** `footprintx`, which counts slope cells (16 elmos), as a building's does. */
   footprint: number;
   /** `maxSlope` in degrees, the kind's default filled in. Null for a ship. */
   maxSlope: number | null;
@@ -666,15 +681,6 @@ export function buildableShare(
   return { buildable: positions ? fine / positions : 0, positions };
 }
 
-/** `MoveDef`'s defaults when a class sets no `maxSlope`
- *  (`MoveDefHandler.cpp`: 60 for a tank or kbot, 15 for a hover). */
-const DEFAULT_SLOPE: Record<MoveKind, number | null> = {
-  tank: 60,
-  kbot: 60,
-  hover: 15,
-  ship: null,
-};
-
 /** `MoveDef::GetDefaultMaxWaterDepth` and `GetDefaultMinWaterDepth`. */
 const DEFAULT_MAX_WATER_DEPTH = 1e6;
 const DEFAULT_MIN_WATER_DEPTH = -1e6;
@@ -693,7 +699,7 @@ export function moveClassSpecs(moveDefs: unknown[]): MoveClassSpec[] {
     const name = field(def, "name");
     if (typeof name !== "string" || name.trim() === "") continue;
     const kind = moveDefKind(def);
-    const fallbackSlope = DEFAULT_SLOPE[kind];
+    const fallbackSlope = DEFAULT_MAX_SLOPE[kind];
     out.push({
       name: name.trim(),
       kind,
@@ -869,8 +875,9 @@ export function measurePlayability(job: PlayabilityJob): Playability {
     for (const p of measured.pass) passable += p;
     let largest = 0;
     for (const s of measured.sizes) if (s > largest) largest = s;
-    // A footprint of `n` squares covers `ceil(n / 2)` cells a side.
-    const side = Math.ceil(spec.footprint / 2);
+    // The engine makes `n` into `2n - 1` heightmap squares, which reach over `n`
+    // cells a side.
+    const side = Math.floor(spec.footprint);
     return {
       ...spec,
       passable: total ? passable / total : 0,

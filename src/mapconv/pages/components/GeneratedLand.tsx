@@ -9,6 +9,7 @@ import { layoutOptionsFor } from "@/conquest/pages/components/mapShapeOptions";
 import { PlanetSwatch } from "@/conquest/pages/components/PlanetSwatch";
 import { PLANETS, type PlanetId, planetOf } from "@/conquest/planets";
 import { type LandLayout, landLayoutsFor } from "@/conquest/terrainGen";
+import { toBase64 } from "@/lib/base64";
 import { errorText } from "@/lib/helpers";
 import {
   type BuiltLand,
@@ -66,11 +67,7 @@ export function landScale(
 /** A buffer's bytes as base64, for a command's argument. */
 export function base64(data: Uint16Array | Uint8ClampedArray): string {
   const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-  let text = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(text);
+  return toBase64(bytes);
 }
 
 export function GeneratedLandFields({

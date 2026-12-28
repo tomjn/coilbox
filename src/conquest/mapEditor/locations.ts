@@ -6,7 +6,7 @@ import type {
   ManifestProvince,
   ResolvedManifest,
 } from "../handmade/manifest";
-import { nextProvinceColor, round } from "./newMap";
+import { newLocationName, nextProvinceColor, round } from "./newMap";
 
 /**
  * The rules for placing, moving, naming and deleting locations, as pure
@@ -130,7 +130,7 @@ export function addLocation(
 ): { manifest: ResolvedManifest; id: string } {
   const n = nextLocationNumber(manifest);
   const id = `loc-${n}`;
-  const name = `Location ${n}`;
+  const name = newLocationName(n);
   const point = clampPoint(manifest, at);
   if (automatic(manifest)) {
     const color = nextProvinceColor(manifest);
