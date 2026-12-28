@@ -620,16 +620,35 @@ fn thumb_cache_key(path: &str, max: u32) -> Option<String> {
     cache_key(Path::new(path), path, max)
 }
 
+/// A file's time of change in nanoseconds from 1970, negative before it. A time
+/// after 1970 hashes and prints as the unsigned count of it does, so cache names
+/// and stamps made from one stay as they were.
+fn modified_nanos(meta: &std::fs::Metadata) -> Option<i128> {
+    let since = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH);
+    Some(match since {
+        Ok(after) => after.as_nanos() as i128,
+        Err(before) => -(before.duration().as_nanos() as i128),
+    })
+}
+
+/// The cache folder and the key `path` goes under in it, for `what` that can
+/// only be handed over as a file there.
+fn cache_slot<'a>(
+    path: &str,
+    max: u32,
+    cache_dir: Option<&'a Path>,
+    what: &str,
+) -> Result<(&'a Path, String), String> {
+    let dir = cache_dir.ok_or_else(|| format!("no cache directory to write {what} to"))?;
+    let key = thumb_cache_key(path, max).ok_or_else(|| format!("could not read {path}"))?;
+    Ok((dir, key))
+}
+
 /// [`thumb_cache_key`] of `file` with `name` in place of its path.
 fn cache_key(file: &Path, name: &str, max: u32) -> Option<String> {
     use std::hash::{Hash, Hasher};
     let meta = std::fs::metadata(file).ok()?;
-    let mtime = meta
-        .modified()
-        .ok()?
-        .duration_since(std::time::UNIX_EPOCH)
-        .ok()?
-        .as_nanos();
+    let mtime = modified_nanos(&meta)?;
     let mut h = std::collections::hash_map::DefaultHasher::new();
     name.hash(&mut h);
     max.hash(&mut h);
@@ -642,12 +661,7 @@ fn cache_key(file: &Path, name: &str, max: u32) -> Option<String> {
 /// when it cannot be looked at.
 fn file_stamp(path: impl AsRef<Path>) -> Option<String> {
     let meta = std::fs::metadata(path).ok()?;
-    let mtime = meta
-        .modified()
-        .ok()?
-        .duration_since(std::time::UNIX_EPOCH)
-        .ok()?
-        .as_nanos();
+    let mtime = modified_nanos(&meta)?;
     Some(format!("{mtime}:{}", meta.len()))
 }
 
@@ -927,9 +941,7 @@ fn height_words_cached(
     max: u32,
     cache_dir: Option<&Path>,
 ) -> Result<(u32, u32, String), String> {
-    let (dir, key) = cache_dir
-        .zip(thumb_cache_key(path, max))
-        .ok_or_else(|| "no cache directory to write the heights to".to_string())?;
+    let (dir, key) = cache_slot(path, max, cache_dir, "the heights")?;
     let name = format!("{key}-hf.bin");
     let grid = dir.join(&name);
     let dims = dir.join(format!("{key}-hf.json"));
@@ -1053,9 +1065,7 @@ fn image_grid_cached(
     cache_dir: Option<&Path>,
 ) -> Result<String, String> {
     let index = channel_index(channel)?;
-    let (dir, key) = cache_dir
-        .zip(thumb_cache_key(path, 0))
-        .ok_or_else(|| "no cache directory to write the grid to".to_string())?;
+    let (dir, key) = cache_slot(path, 0, cache_dir, "the grid")?;
     let filter = if nearest { "n" } else { "b" };
     let name = format!("{key}-g{width}x{height}{index}{filter}.bin");
     let file = dir.join(&name);
@@ -1150,9 +1160,7 @@ fn smf_heights_cached(path: &str, cache_dir: Option<&Path>) -> Result<serde_json
     // The header first, so a missing or broken map says so rather than
     // anything about the cache.
     let at = smf::locate_smf_heights(Path::new(path))?;
-    let (dir, key) = cache_dir
-        .zip(thumb_cache_key(path, 0))
-        .ok_or_else(|| "no cache directory to write the heights to".to_string())?;
+    let (dir, key) = cache_slot(path, 0, cache_dir, "the heights")?;
     let name = format!("{key}-smf.bin");
     let grid = dir.join(&name);
     // A cache file of the wrong length is a write that did not finish.
@@ -3882,6 +3890,78 @@ mod tests {
         let path = dir.join("small.smf");
         std::fs::write(&path, &b).unwrap();
         path.to_string_lossy().into_owned()
+    }
+
+    /// Set the file's time of change to `seconds` from 1970, which may be
+    /// negative.
+    fn date(path: &str, seconds: i64) {
+        let gap = std::time::Duration::from_secs(seconds.unsigned_abs());
+        let epoch = std::time::UNIX_EPOCH;
+        let time = if seconds < 0 {
+            epoch - gap
+        } else {
+            epoch + gap
+        };
+        let file = std::fs::File::options().write(true).open(path).unwrap();
+        file.set_modified(time).unwrap();
+    }
+
+    /// 1900. An archive without dates gave its files 1601, which APFS holds as
+    /// 1677.
+    const IN_1900: i64 = -2_208_988_800;
+
+    #[test]
+    fn a_map_dated_before_1970_is_cached_and_stamped() {
+        let dir = temp_dir("dated-1900");
+        let path = small_smf(&dir);
+        date(&path, IN_1900);
+        let cache = dir.join("cache");
+
+        let out = smf_heights_cached(&path, Some(&cache)).unwrap();
+        assert!(cache.join(out["file"].as_str().unwrap()).is_file());
+        assert_eq!(
+            file_stamp(&path),
+            Some(format!("{}:112", i128::from(IN_1900) * 1_000_000_000))
+        );
+
+        // The same distance the other side of 1970 is another file.
+        let before = thumb_cache_key(&path, 0);
+        date(&path, -IN_1900);
+        assert_ne!(thumb_cache_key(&path, 0), before);
+    }
+
+    /// Every copy already in a cache is found by this name.
+    #[test]
+    fn a_file_dated_after_1970_keeps_its_cache_key() {
+        use std::hash::{Hash, Hasher};
+        let dir = temp_dir("dated-2001");
+        let path = small_smf(&dir);
+        date(&path, 1_000_000_000);
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        path.as_str().hash(&mut h);
+        7u32.hash(&mut h);
+        1_000_000_000_000_000_000u128.hash(&mut h);
+        112u64.hash(&mut h);
+        assert_eq!(
+            thumb_cache_key(&path, 7),
+            Some(format!("{:016x}", h.finish()))
+        );
+        assert_eq!(
+            file_stamp(&path),
+            Some("1000000000000000000:112".to_string())
+        );
+    }
+
+    #[test]
+    fn a_file_that_is_not_there_is_not_blamed_on_the_cache() {
+        let dir = temp_dir("not-there");
+        let gone = dir.join("gone.png").to_string_lossy().into_owned();
+        for said in [
+            image_grid_cached(&gone, 2, 2, "red", false, Some(&dir)).unwrap_err(),
+            height_words_cached(&gone, 8, Some(&dir)).unwrap_err(),
+        ] {
+            assert!(said.starts_with("could not read "), "{said}");
+        }
     }
 
     /// The metal map is extra: when it cannot be cached the heights still come
