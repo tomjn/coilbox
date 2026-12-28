@@ -347,7 +347,11 @@ async function readDae(options: {
   const name = options.name ?? baseName(path);
   const unitName = normalisePieceName(options.unitName ?? name);
   const id = crypto.randomUUID();
-  const result = await legoImportDae({ path, id });
+  const result = await legoImportDae({
+    path,
+    id,
+    own: ownMeshOption(options).ownMesh !== undefined,
+  });
 
   return {
     state: "imported",

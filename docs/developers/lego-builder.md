@@ -838,6 +838,12 @@ Animations are left out, and the drawer says how many. So are textures stored in
 
 `read_from_disk` in `crates/coilbox-assimp/src/disk.rs` reads both formats through Assimp. Assimp writes an object's pivot and offsets as extra nodes with `_$AssimpFbx$_` in the name, and the reader folds them back into the piece. Turning Assimp's `IMPORT_FBX_PRESERVE_PIVOTS` off removes those nodes, but it also gives the geometric offset to every child and puts the origin of a piece with a pivot in the wrong place. The version of Assimp coilbox builds does not apply the unit the file states, so the reader does.
 
+### The texture of a .dae, .3ds, .lwo or .blend
+
+A Lua file beside the model can name the texture, as it does for the engine, and that one is used. Otherwise a model picked off disk takes the first texture a material in use gives for its colour, found by file name. When the materials name more than one, the drawer says so. A picture packed into a `.blend` is not taken out, and the drawer says the file has pictures inside it.
+
+A model in a game's folder, or opened from a game, is shown as the game draws it, so only the Lua file is used. The engine drops a model's materials when it loads it. An `.obj` names its textures in a separate `.mtl` file, which coilbox does not read.
+
 ### What an .stl keeps
 
 An `.stl` holds only triangles. It opens as one piece called `base`, with every solid in the file joined into it, and the drawer says it has no texture mapping. A text `.stl` with no `endsolid` line at the end has been cut short and is refused.

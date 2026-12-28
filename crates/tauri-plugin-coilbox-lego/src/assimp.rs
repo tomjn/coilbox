@@ -74,7 +74,10 @@ pub fn is_disk_only(model: &Path) -> bool {
 
 /// Read a model in any of the formats Assimp reads for coilbox, with the
 /// metafile beside it if the engine would look for one.
-pub fn read_model(file: &Path) -> Result<(Metafile, Model), String> {
+///
+/// `own` is for a file the game maker picked off disk that is not in a game's
+/// folder, whose materials are kept. It changes nothing for a disk only format.
+pub fn read_model(file: &Path, own: bool) -> Result<(Metafile, Model), String> {
     let path = file.display();
     let could_not = |e: String| format!("could not read {path}: {e}");
     let size = std::fs::metadata(file)
@@ -96,7 +99,12 @@ pub fn read_model(file: &Path) -> Result<(Metafile, Model), String> {
         return Ok((Metafile::default(), model));
     }
     let meta = read_metafile(file)?;
-    let model = coilbox_assimp::read_with(&bytes, &extension, &meta).map_err(could_not)?;
+    let read = if own {
+        coilbox_assimp::read_own
+    } else {
+        coilbox_assimp::read_with
+    };
+    let model = read(&bytes, &extension, &meta).map_err(could_not)?;
     Ok((meta, model))
 }
 
@@ -118,6 +126,28 @@ pub fn flip_v(piece: &mut coilbox_s3o::Piece) {
         vertex.uv[1] = 1.0 - vertex.uv[1];
     }
     piece.children.iter_mut().for_each(flip_v);
+}
+
+/// The model as it will be stored, and how many textures its materials name if
+/// one of them is the one used.
+///
+/// The Lua file's `tex1` wins over the material's texture. The reader turned
+/// each v over for a picture read from the top, so for a material's `.dds`,
+/// which is read from the bottom, it is turned back. A `.dds` a Lua file names
+/// is left as the engine draws it.
+pub fn paint(file: &Path, meta: &Metafile, model: &Model) -> (coilbox_s3o::Model, usize) {
+    let named = meta.tex1.trim();
+    let material = model
+        .material_texture
+        .as_deref()
+        .filter(|_| named.is_empty());
+    let tex1 = material.unwrap_or(named);
+    let mut converted = to_s3o(model, tex1, meta.tex2.trim());
+    if material.is_some() && meta.flip_textures && paints_with_dds(file, tex1) {
+        flip_v(&mut converted.root);
+    }
+    let textures = material.map_or(0, |_| model.notes.textures);
+    (converted, textures)
 }
 
 /// Turn a model the Assimp reader produced into the `.s3o` shape the importer
@@ -180,7 +210,7 @@ mod tests {
             let path = dir.path().join(name);
             let file = std::fs::File::create(&path).expect("create");
             file.set_len(crate::MAX_MODEL_BYTES + 1).expect("set_len");
-            let error = read_model(&path).expect_err(name);
+            let error = read_model(&path, false).expect_err(name);
             assert!(error.contains("far larger than any unit model"), "{error}");
         }
     }
@@ -191,7 +221,7 @@ mod tests {
         for name in ["empty.fbx", "empty.stl", "empty.dae"] {
             let path = dir.path().join(name);
             std::fs::write(&path, "").expect("write");
-            let error = read_model(&path).expect_err(name);
+            let error = read_model(&path, false).expect_err(name);
             assert!(error.ends_with("the file is empty"), "{error}");
         }
     }
@@ -207,7 +237,7 @@ mod tests {
             .collect();
         let path = dir.path().join("bare.fbx");
         std::fs::write(&path, bare).expect("write");
-        let (_, model) = read_model(&path).expect("read");
+        let (_, model) = read_model(&path, false).expect("read");
         let imported = crate::import::import(&to_s3o(&model, "", "")).expect("import");
         assert_eq!(imported.meshes, 0);
     }
@@ -221,7 +251,7 @@ mod tests {
         let path = dir.path().join("tank.fbx");
         std::fs::copy(fixture("tank.fbx"), &path).expect("copy");
         std::fs::write(dir.path().join("tank.lua"), "error('read')").expect("write");
-        let (meta, _) = read_model(&path).expect("read");
+        let (meta, _) = read_model(&path, false).expect("read");
         assert_eq!(meta, Metafile::default());
     }
 
@@ -281,7 +311,7 @@ mod tests {
     /// is a different colour in each quarter.
     #[test]
     fn an_fbx_is_painted_as_the_same_model_in_a_glb_is() {
-        let (_, fbx) = read_model(&fixture("tank.fbx")).expect("fbx");
+        let (_, fbx) = read_model(&fixture("tank.fbx"), false).expect("fbx");
         let bytes = std::fs::read(fixture("tank.glb")).expect("fixture");
         let glb = crate::glb::read(&bytes, &fixture("tank.glb")).expect("glb");
         let embedded = &glb.image.as_ref().expect("a picture").bytes;
@@ -312,7 +342,7 @@ mod tests {
         std::fs::write(dir.path().join("skin.dds"), b"").expect("write");
         assert!(paints_with_dds(&model, "skin.tga"));
 
-        let (_, fbx) = read_model(&fixture("tank.fbx")).expect("read");
+        let (_, fbx) = read_model(&fixture("tank.fbx"), false).expect("read");
         let mut tank = to_s3o(&fbx, "", "");
         let before = tank.root.children[0].vertices[0].uv;
         flip_v(&mut tank.root);
@@ -401,6 +431,112 @@ mod tests {
         assert_eq!(meta.tex1, "tank.png", "keys are read whatever their case");
         assert!(meta.s3o_compat);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// `cube.dae` with a material that names `picture`, and every corner of it
+    /// at v = 0.25 as the file writes it.
+    fn painted_cube(dir: &Path, picture: &str) -> PathBuf {
+        let library = format!(
+            r##"<library_images><image id="image"><init_from>{picture}</init_from></image></library_images>
+<library_effects><effect id="effect"><profile_COMMON>
+<newparam sid="surface"><surface type="2D"><init_from>image</init_from></surface></newparam>
+<newparam sid="sampler"><sampler2D><source>surface</source></sampler2D></newparam>
+<technique sid="common"><lambert><diffuse><texture texture="sampler" texcoord="UV"/></diffuse></lambert></technique>
+</profile_COMMON></effect></library_effects>
+<library_materials><material id="material"><instance_effect url="#effect"/></material></library_materials>
+<library_geometries>"##
+        );
+        let coordinates = r##"<source id="uvs"><float_array id="uvs-array" count="4">0.5 0.25 0.75 0.25</float_array>
+<technique_common><accessor source="#uvs-array" count="2" stride="2"><param name="S" type="float"/><param name="T" type="float"/></accessor></technique_common></source>
+<vertices id="box-vertices">"##;
+        let text = std::fs::read_to_string(fixture("cube.dae")).expect("fixture");
+        let start = text.find("<p>").expect("corners") + 3;
+        let end = text.find("</p>").expect("corners end");
+        let corners: Vec<String> = text[start..end]
+            .split(' ')
+            .enumerate()
+            // Assimp drops a channel whose coordinates are all the same.
+            .map(|(i, v)| format!("{v} {}", i % 2))
+            .collect();
+        let mut text = text.clone();
+        text.replace_range(start..end, &corners.join(" "));
+        let text = text
+            .replace("<library_geometries>", &library)
+            .replace(r##"<vertices id="box-vertices">"##, coordinates)
+            .replace(
+                r##"<triangles count="12">"##,
+                r##"<triangles material="paint" count="12"><input semantic="TEXCOORD" source="#uvs" offset="1"/>"##,
+            )
+            .replace(
+                r##"<instance_geometry url="#box-mesh"/>"##,
+                r##"<instance_geometry url="#box-mesh"><bind_material><technique_common><instance_material symbol="paint" target="#material"/></technique_common></bind_material></instance_geometry>"##,
+            );
+        let path = dir.join("tank.dae");
+        std::fs::write(&path, text).expect("write");
+        path
+    }
+
+    /// The texture named, the number of textures the drawer is told of and the
+    /// v of one corner.
+    fn painting(file: &Path, own: bool) -> (String, usize, f32) {
+        let (meta, model) = read_model(file, own).expect("read");
+        let (converted, textures) = paint(file, &meta, &model);
+        let mut piece = &converted.root;
+        while piece.vertices.is_empty() {
+            piece = &piece.children[0];
+        }
+        let v = piece.vertices[0].uv[1];
+        (converted.texture1, textures, v)
+    }
+
+    #[test]
+    fn a_file_of_the_game_makers_own_is_painted_as_its_material_says() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let file = painted_cube(dir.path(), "skin.png");
+        std::fs::copy(fixture("corners.png"), dir.path().join("skin.png")).expect("copy");
+        assert_eq!(painting(&file, true), ("skin.png".to_string(), 1, 0.75));
+        assert_eq!(painting(&file, false), (String::new(), 0, 0.75));
+    }
+
+    #[test]
+    fn a_lua_files_texture_wins_over_the_materials() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let file = painted_cube(dir.path(), "skin.png");
+        let lua = dir.path().join("tank.lua");
+        std::fs::write(&lua, r#"return { tex1 = "other.png" }"#).expect("write");
+        assert_eq!(painting(&file, true), ("other.png".to_string(), 0, 0.75));
+        std::fs::write(&lua, "return { fliptextures = false }").expect("write");
+        assert_eq!(painting(&file, true), ("skin.png".to_string(), 1, 0.25));
+    }
+
+    #[test]
+    fn a_picture_that_is_not_there_is_still_named() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let file = painted_cube(dir.path(), "gone.png");
+        let (meta, model) = read_model(&file, true).expect("read");
+        let (converted, _) = paint(&file, &meta, &model);
+        let texture = crate::import_colour_texture(
+            &dir.path().join("store"),
+            &file,
+            &converted.texture1,
+            &meta,
+        );
+        assert_eq!(texture.name, "gone.png");
+        assert_eq!(texture.key, None);
+    }
+
+    /// The reader turns v over for a picture read from the top, and a `.dds` is
+    /// read from the bottom. A Lua file's texture follows the engine instead.
+    #[test]
+    fn a_dds_the_material_names_is_painted_the_right_way_up() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let file = painted_cube(dir.path(), "skin.dds");
+        assert_eq!(painting(&file, true).2, 0.25);
+        let lua = dir.path().join("tank.lua");
+        std::fs::write(&lua, "return { fliptextures = false }").expect("write");
+        assert_eq!(painting(&file, true).2, 0.25);
+        std::fs::write(&lua, r#"return { tex1 = "skin.dds" }"#).expect("write");
+        assert_eq!(painting(&file, true).2, 0.75);
     }
 
     #[test]
