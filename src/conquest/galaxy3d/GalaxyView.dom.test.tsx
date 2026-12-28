@@ -1665,7 +1665,7 @@ describe("GalaxyView when the webview loses a frame", () => {
         playerFactionId="a"
         owners={{}}
         terrainPixels={terrainPixels}
-        display={{ reduceMotion: false, effects: false }}
+        display={{ reduceMotion: false, effects: true }}
       />,
     );
     await act(async () => {});
