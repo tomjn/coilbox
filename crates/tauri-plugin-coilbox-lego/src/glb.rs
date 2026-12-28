@@ -1151,7 +1151,8 @@ struct Accessor {
     count: usize,
     #[serde(rename = "type")]
     kind: String,
-    sparse: Option<serde_json::Value>,
+    /// Only whether it is there.
+    sparse: Option<serde::de::IgnoredAny>,
 }
 
 #[derive(Deserialize)]
