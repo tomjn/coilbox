@@ -608,10 +608,24 @@ export const mcGroundTextures = defineCommand<
   }
 >("coilbox-mapconv", "mc_ground_textures");
 
+/** The tiles whose own ground detail is used. */
+export interface DetailTiles {
+  /** The project's folder. */
+  folder: string;
+  /** From the bottom to the top. */
+  tiles: PlacedTile[];
+  blend: BlendWidth;
+}
+
 /** The splat distribution and detail normal map a write would make from the
  *  heightmap picture, as `data:` URLs. */
 export const mcGroundWeights = defineCommand<
-  { heightmap: string; minHeight: number; maxHeight: number },
+  {
+    heightmap: string;
+    minHeight: number;
+    maxHeight: number;
+    tiles?: DetailTiles;
+  },
   { distribution: string; detailNormals: string }
 >("coilbox-mapconv", "mc_ground_weights");
 
@@ -636,6 +650,7 @@ export const mcWriteSplats = defineCommand<
     outSuffix: string;
     texture?: string;
     choices: GroundChoices;
+    tiles?: DetailTiles;
     onProgress: Channel<GroundConverting>;
   },
   { files: string[]; mapinfoChanged: boolean }
@@ -1064,8 +1079,8 @@ export const mcRemoveTileSet = defineCommand<{ id: string }, object>(
   "mc_remove_tile_set",
 );
 
-/** The two files of a tile. */
-export type TilePart = "heights" | "picture";
+/** The files of a tile. */
+export type TilePart = "heights" | "picture" | "distribution";
 
 /** A tile of a project's copy that cannot be used. */
 export interface DamagedTile {
@@ -1135,6 +1150,8 @@ export interface TileCut {
   /** The patches over them, from the bottom to the top. */
   patches: MapPatch[];
   blend: BlendWidth;
+  /** The author's own Detail distribution for the whole map, if there is one. */
+  distribution?: string;
   /** What the map's water has the sea floor painted for. */
   paint?: SeaPaint;
   /** What the sea floor is painted as, where the author wants it painted. */

@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { mapconvThumbUrl } from "../../../lib/assetUrl";
-import { mcGroundTextures, mcGroundWeights, mcImageInfo } from "../../bindings";
+import {
+  type DetailTiles,
+  mcGroundTextures,
+  mcGroundWeights,
+  mcImageInfo,
+} from "../../bindings";
 import {
   type GroundDetail,
   groundChoices,
@@ -55,6 +60,7 @@ export function useGroundPreview(
     texture,
     outDir,
     filesVersion,
+    tiles,
   }: {
     heightmap: string | undefined;
     /** Moves when the heightmap file is rewritten. */
@@ -65,6 +71,8 @@ export function useGroundPreview(
     outDir: string;
     /** Moves when the output folder's files change. */
     filesVersion: number;
+    /** What the heightmap was made with, when it has terrain tiles. */
+    tiles?: DetailTiles;
   },
 ) {
   // Only what picks a file, so typing a tile size reads nothing again.
@@ -107,13 +115,28 @@ export function useGroundPreview(
   }, [picked, texture, outDir, filesVersion]);
 
   const on = !!ground;
+  const ownDistribution = ground?.distribution.file ?? "";
+  // The author's own distribution replaces what the tiles carry.
+  const detail = !ownDistribution && tiles?.tiles.length ? tiles : undefined;
+  const folder = detail?.folder;
+  const placed = detail?.tiles;
+  const blend = detail?.blend;
   const [weights, setWeights] = useState<Weights | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` reads a rewritten heightmap again
   useEffect(() => {
     setWeights(null);
     if (!on || !heightmap) return;
     let live = true;
-    mcGroundWeights({ heightmap, minHeight, maxHeight })
+    mcGroundWeights({
+      heightmap,
+      minHeight,
+      maxHeight,
+      ...(folder !== undefined &&
+        placed &&
+        blend !== undefined && {
+          tiles: { folder, tiles: placed, blend },
+        }),
+    })
       .then((w) => {
         if (live) setWeights(w);
       })
@@ -121,9 +144,17 @@ export function useGroundPreview(
     return () => {
       live = false;
     };
-  }, [on, heightmap, revision, minHeight, maxHeight]);
+  }, [
+    on,
+    heightmap,
+    revision,
+    minHeight,
+    maxHeight,
+    folder,
+    placed,
+    blend,
+  ]);
 
-  const ownDistribution = ground?.distribution.file ?? "";
   const ownNormals = ground?.detailNormals.file ?? "";
   const ownDistributionSrc = usePicture(ownDistribution, filesVersion);
   const ownNormalsSrc = usePicture(ownNormals, filesVersion);

@@ -15,6 +15,7 @@ import {
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaultGroundDetail } from "../groundDetail";
+import type { PlacedTile } from "../mapDoc";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import type { MapSplats } from "./components/mapDetailTexture";
@@ -24,6 +25,23 @@ const m = vi.hoisted(() => ({
   settings: {} as Record<string, unknown>,
   splats: undefined as unknown,
   writes: 0,
+  written: [] as { tiles?: unknown }[],
+  tiles: undefined as PlacedTile[] | undefined,
+  /** The project's own copy of the tile the tests place. */
+  set: {
+    id: "demo",
+    set: {
+      ...{ id: "demo", name: "Demo" },
+      tiles: [
+        {
+          ...{ id: "hill", name: "hill-01", world: "Demo" },
+          ...{ sizeX: 128, sizeZ: 128, baseHeight: 10, lowest: 0, highest: 20 },
+          ...{ features: [], source: "", licence: "" },
+        },
+      ],
+    },
+    damaged: {},
+  },
 }));
 
 vi.mock("./components/MapPreview3D", () => ({
@@ -86,7 +104,19 @@ vi.mock("../bindings", () => ({
     distribution: "data:distribution",
     detailNormals: "data:normals",
   }),
-  mcWriteSplats: async () => {
+  mcCleanPatches: async () => ({ removed: [] }),
+  mcProjectTiles: async () => ({ sets: [m.set] }),
+  mcListTileSets: async () => ({ sets: [] }),
+  mcFileStamps: async ({ paths }: { paths: string[] }) => ({
+    stamps: paths.map(() => "1"),
+  }),
+  mcWriteTileHeights: async () => ({
+    path: "/m/coilbox-tiles-view.png",
+    minHeight: 0,
+    maxHeight: 100,
+  }),
+  mcWriteSplats: async (args: { tiles?: unknown }) => {
+    m.written.push(args);
     m.writes += 1;
     return { files: [], mapinfoChanged: true };
   },
@@ -126,6 +156,28 @@ vi.mock("../drafts", async () => {
   const { useState } = await import("react");
   return { useCompileDraft: () => useState(m.draft) };
 });
+vi.mock("../useMapDoc", async () => {
+  const real =
+    await vi.importActual<typeof import("../useMapDoc")>("../useMapDoc");
+  return {
+    useMapDoc: (folder: string | undefined) => {
+      const held = real.useMapDoc(folder);
+      return m.tiles ? { ...held, doc: { ...held.doc, tiles: m.tiles } } : held;
+    },
+  };
+});
+vi.mock("../tilePictures", async (original) => ({
+  ...(await original<object>()),
+  tilePicture: async () => "data:,",
+  tileEdges: async () => null,
+  tileView: async () => ({
+    image: {},
+    relief: {
+      ...{ words: new Uint16Array(17 * 17), columns: 17 },
+      ...{ lowest: 0, highest: 1 },
+    },
+  }),
+}));
 vi.mock("../projects", () => ({
   useMapProjects: () => ({ projects: [], upsertProject: () => {} }),
 }));
@@ -200,6 +252,8 @@ afterEach(() => {
   m.settings = {};
   m.splats = undefined;
   m.writes = 0;
+  m.written = [];
+  m.tiles = undefined;
 });
 
 describe("the Ground detail section on the Compile page", () => {
@@ -267,5 +321,63 @@ describe("the Ground detail section on the Compile page", () => {
       "data:/m/dist.png",
     );
     expect(m.writes).toBe(0);
+  });
+
+  const tile = { id: "t1", set: "demo", tile: "hill", z: 0, height: 2 };
+  const own = {
+    ...defaultGroundDetail,
+    distribution: { file: "/m/dist.png", shrink: "half" },
+  };
+
+  async function compileThenWrite(draft: Record<string, unknown>) {
+    const page = () => (
+      <MemoryRouter>
+        <CompilePage />
+      </MemoryRouter>
+    );
+    m.draft = draft;
+    const { rerender } = render(page());
+    const compile = screen.getByRole("button", {
+      name: "Compile",
+    }) as HTMLButtonElement;
+    await waitFor(() =>
+      expect(compile.getAttribute("aria-disabled")).toBeNull(),
+    );
+    fireEvent.click(compile);
+    // The first write follows the compile by itself.
+    await waitFor(() => expect(m.writes).toBe(1));
+    await waitFor(() =>
+      expect(compile.getAttribute("aria-disabled")).toBeNull(),
+    );
+    return async (moved?: PlacedTile[]) => {
+      if (moved) m.tiles = moved;
+      rerender(page());
+      fireEvent.click(screen.getByRole("button", { name: "Write" }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Write ground detail" }),
+      );
+      await waitFor(() => expect(m.writes).toBe(2));
+    };
+  }
+
+  it("writes for the tiles of the compile, also after one has moved", async () => {
+    m.tiles = [{ ...tile, x: 128 }];
+    const write = await compileThenWrite({
+      ...DRAFT,
+      groundAfterCompile: "/m",
+    });
+    const compiled = { folder: "/m", tiles: m.tiles, blend: 32 };
+    expect(m.written[0].tiles).toEqual(compiled);
+    await write([{ ...tile, x: 256 }]);
+    expect(m.written[1].tiles).toEqual(compiled);
+  });
+
+  it.each([
+    ["no tiles", undefined, undefined],
+    ["a distribution of the author's", [{ ...tile, x: 128 }], own],
+  ])("sends no tiles with %s", async (_, tiles, ground) => {
+    m.tiles = tiles;
+    await compileThenWrite({ ...DRAFT, groundAfterCompile: "/m", ground });
+    expect(m.written[0].tiles).toBeUndefined();
   });
 });

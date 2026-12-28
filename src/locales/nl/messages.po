@@ -58130,6 +58130,11 @@ msgstr "De graskaart is {width} × {height}px, en dat is niet de vorm van de gro
 msgid "the ground"
 msgstr "de grond"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "Het gronddetail van de tegel {tile} uit {set} is beschadigd. Verwijder hem of plaats hem opnieuw."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60607,6 +60612,11 @@ msgstr "De textuur staat in een bestand waarmee het spel niet begon, dus start o
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "De tegel {tile} uit {set} kan niet gebruikt worden: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "Het gronddetail van de tegel {tile} uit {set} ontbreekt. Verwijder hem of plaats hem opnieuw."
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy

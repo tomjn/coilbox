@@ -58130,6 +58130,11 @@ msgstr "El mapa de hierba mide {width} × {height}px, que no es la forma de la i
 msgid "the ground"
 msgstr "el suelo"
 
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
+msgstr "El detalle del suelo de la tesela {tile} de {set} está dañado. Elimínala o vuelve a colocarla."
+
 #: src/mapconv/groundSize.ts
 #, fuzzy
 msgid "The ground picture is {width} × {height}px, which is too large to compile. It must have fewer than {most} pixels."
@@ -60607,6 +60612,11 @@ msgstr "La textura está en un archivo con el que no empezó el juego, así que 
 #, fuzzy
 msgid "The tile {tile} from {set} cannot be used: {why}"
 msgstr "La tesela {tile} de {set} no se puede usar: {why}"
+
+#: src/mapconv/useProjectTiles.ts
+#, fuzzy
+msgid "The tile {tile} from {set} is missing its ground detail. Delete it or place it again."
+msgstr "A la tesela {tile} de {set} le falta su detalle del suelo. Elimínala o vuelve a colocarla."
 
 #: src/mapconv/useProjectTiles.ts
 #, fuzzy
