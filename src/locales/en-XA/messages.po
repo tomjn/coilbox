@@ -48469,7 +48469,7 @@ msgid "The point overlay {label} has the same key as one above it, so its file c
 msgstr ""
 
 #: src/mapconv/problems.ts
-msgid "The point overlay {label} is not written, because {file} cannot be replaced from here."
+msgid "The point overlay {label} is not written, because {file} cannot be replaced from here. Move or delete it."
 msgstr ""
 
 #: src/mapconv/problems.ts

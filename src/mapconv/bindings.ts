@@ -1973,7 +1973,7 @@ export interface OverlayFile {
   /** The file's name without `.lua`. */
   key: string;
   /** The digest of the whole file, or null for one that cannot be replaced or
-   *  removed: a link, or one that is too large or could not be read. */
+   *  removed: a folder, a link, or a file that is too large or could not be read. */
   digest: string | null;
   /** The ids of the project and the overlay it is from, or null when it is not as
    *  coilbox wrote it. */
@@ -2016,8 +2016,9 @@ export interface SkippedOverlay {
   index: number;
   key: string;
   /** The key cannot be a file name, the id cannot go into a file, an earlier overlay
-   *  has the key, or the file that is there does not have the digest that was sent. */
-  why: "badKey" | "badId" | "repeated" | "changed";
+   *  has the key, the file that is there does not have the digest that was sent, or
+   *  what is there is never replaced. */
+  why: "badKey" | "badId" | "repeated" | "changed" | "stuck";
 }
 
 /**

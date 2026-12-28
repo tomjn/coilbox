@@ -93,7 +93,7 @@ export function overlayDisk() {
       if (wanted.length > 0 && !GOOD_ID.test(project))
         throw new Error("The project's id is not allowed");
 
-      let changed = false;
+      let unwritten = false;
       for (const { index, overlay } of [
         ...wanted.filter((one) => one.overlay.replaces === null),
         ...wanted.filter((one) => one.overlay.replaces !== null),
@@ -101,8 +101,9 @@ export function overlayDisk() {
         const { key, id, replaces } = overlay;
         const there = at(outDir, key);
         if (there && (there.digest === null || there.digest !== replaces)) {
-          changed = true;
-          done.skipped.push({ index, key, why: "changed" });
+          unwritten = true;
+          const why = there.digest === null ? "stuck" : "changed";
+          done.skipped.push({ index, key, why });
           continue;
         }
         if (done.written.length >= failsAfter) {
@@ -114,7 +115,7 @@ export function overlayDisk() {
         done.written.push(`mapconfig/overlays/${key}.lua`);
       }
       done.skipped.sort((a, b) => a.index - b.index);
-      if (changed) return done;
+      if (unwritten) return done;
 
       for (const { key, digest } of gone) {
         const there = at(outDir, key);

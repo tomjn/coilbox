@@ -82,6 +82,8 @@ pub enum Why {
     BadId,
     /// The file there is not the one that the page read.
     Changed,
+    /// What is there is never replaced: a folder, a link or a file that is too large.
+    Stuck,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -260,8 +262,8 @@ fn there(path: &Path) -> Result<There, String> {
 
 /// Write `overlays` of the project with the id `project` under `root`, and then remove
 /// the files of `removed` that no overlay has. A file is only replaced or removed while
-/// it has the digest that was sent for it. If a file could not be written, or has
-/// changed, none is removed.
+/// it has the digest that was sent for it. If an overlay's file could not be written,
+/// or was left as it is, none is removed.
 ///
 /// An overlay with no point that can be written is left out, and its file is left. The
 /// page asks for that file to be removed.
@@ -312,22 +314,24 @@ pub fn write(
 
     // New files first, so that a full disk is met before any file is replaced.
     wanted.sort_by_key(|(_, overlay, _)| overlay.replaces.is_some());
-    let mut changed = false;
+    let mut unwritten = false;
     for (index, overlay, body) in wanted {
         let key = overlay.key.as_str();
         let rel = file_of(key);
         let path = on_disk(root, &rel);
-        let fits = match there(&path)? {
-            There::Nothing => true,
-            There::File(digest) => overlay.replaces.as_ref() == Some(&digest),
-            There::Other => false,
+        let left = match there(&path)? {
+            There::Nothing => None,
+            There::File(digest) => {
+                (overlay.replaces.as_ref() != Some(&digest)).then_some(Why::Changed)
+            }
+            There::Other => Some(Why::Stuck),
         };
-        if !fits {
-            changed = true;
+        if let Some(why) = left {
+            unwritten = true;
             out.skipped.push(Skipped {
                 index,
                 key: key.to_string(),
-                why: Why::Changed,
+                why,
             });
             continue;
         }
@@ -335,7 +339,7 @@ pub fn write(
         out.written.push(rel);
     }
     out.skipped.sort_by_key(|one| one.index);
-    if changed {
+    if unwritten {
         return Ok(out);
     }
 
@@ -374,7 +378,7 @@ pub struct Found {
     /// The file's name without `.lua`.
     pub key: String,
     /// The digest of the whole file. `None` for one that is not replaced or removed: a
-    /// link, one that is too large and one that could not be read.
+    /// folder, a link, one that is too large and one that could not be read.
     pub digest: Option<String>,
     /// Where it is from, if it is as coilbox wrote it.
     pub stamp: Option<Stamp>,
@@ -450,7 +454,9 @@ fn read_within(root: &Path, most: Most) -> Result<Vec<Found>, String> {
         let is_lua = path
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("lua"));
-        if is_lua && path.is_file() {
+        // A folder or a broken link is listed too, or the page would take its place
+        // to be free.
+        if is_lua {
             paths.push(path);
         }
     }
@@ -472,6 +478,8 @@ fn read_within(root: &Path, most: Most) -> Result<Vec<Found>, String> {
         // A file that is not run for a limit has its digest too, or a project with many
         // overlays could not write its own.
         let (digest, stamp, mut ran) = match bytes {
+            // Not run: there is no file to run, and a pipe would never answer.
+            Ok(_) if !path.is_file() => (None, None, Err(format!("{rel} is not a file"))),
             Ok(bytes) => {
                 let text = bytes.map(|bytes| plain(&bytes));
                 let ran = if found.len() >= most.files {
@@ -912,8 +920,44 @@ mod tests {
         fs::create_dir(root.join(file_of("gas"))).unwrap();
         let gone = remove(&root, &["oil"]);
         let out = write(&root, "p", &[overlay("gas", point())], &gone).unwrap();
-        assert_eq!(whys(&out), [Why::Changed]);
+        assert_eq!(whys(&out), [Why::Stuck]);
         assert!(on(&root, "oil").is_some());
+    }
+
+    /// Lists `oil`, which is not a file, and leaves it at a write.
+    fn is_listed_and_left(root: &Path) {
+        let oil = found(root, "oil");
+        assert_eq!((oil.digest, oil.stamp, oil.overlay), (None, None, None));
+        assert_eq!(
+            oil.error.unwrap(),
+            format!("{} is not a file", file_of("oil"))
+        );
+        let out = write(root, "p", &[overlay("oil", point())], &[]).unwrap();
+        assert_eq!(whys(&out), [Why::Stuck]);
+        assert!(out.written.is_empty());
+    }
+
+    #[test]
+    fn a_folder_in_place_of_a_file_is_listed_and_left() {
+        let root = temp_dir("overlays");
+        let folder = root.join(file_of("oil"));
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("mine.txt"), "mine").unwrap();
+        is_listed_and_left(&root);
+        assert_eq!(fs::read_to_string(folder.join("mine.txt")).unwrap(), "mine");
+        assert_eq!(fs::read_dir(&folder).unwrap().count(), 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_that_leads_nowhere_is_listed_and_left() {
+        let root = temp_dir("overlays");
+        fs::create_dir_all(root.join(FOLDER)).unwrap();
+        let target = root.join("nowhere.lua");
+        std::os::unix::fs::symlink(&target, root.join(file_of("oil"))).unwrap();
+        is_listed_and_left(&root);
+        assert!(project_files::is_link(&root.join(file_of("oil"))));
+        assert!(!target.exists());
     }
 
     #[test]
@@ -1302,7 +1346,7 @@ mod tests {
         ];
         for oil in &both {
             let out = write(&root, "p", std::slice::from_ref(oil), &[]).unwrap();
-            assert_eq!(whys(&out), [Why::Changed]);
+            assert_eq!(whys(&out), [Why::Stuck]);
         }
         let gone = [removal("oil", &theirs)];
         assert_eq!(write(&root, "p", &[], &gone).unwrap(), Written::default());
