@@ -14,6 +14,7 @@ import {
   mcWriteGrassMap,
 } from "../../bindings";
 import { importedFeatures } from "../../featureImport";
+import { invalidateImage } from "../../imageCache";
 import type { MapFeature } from "../../mapDoc";
 
 /** What one import came to. */
@@ -150,6 +151,8 @@ export function useFeatureImport({
         folder,
         featureMap: report.grassFrom,
       });
+      // It may have written over the picture the Grass layer shows.
+      invalidateImage(written.path);
       if (latest.current.folder !== folder) return;
       project.setGrassMap(written.path);
       setOutcome({
