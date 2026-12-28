@@ -10,8 +10,10 @@ import { type ComponentProps, createRef, type RefObject } from "react";
 import {
   AdditiveBlending,
   BoxGeometry,
+  type BufferGeometry,
   Color,
   type InterleavedBufferAttribute,
+  type Material,
   Mesh,
   MeshBasicMaterial,
   type PerspectiveCamera,
@@ -1391,6 +1393,81 @@ describe("GalaxyView with only effects moving", () => {
   ])("takes no picture %s", async (_, more) => {
     await open({ display: { ...display, ...more } });
     expect(new Set(h.draws.map(kindOf))).toEqual(new Set(["full"]));
+  });
+
+  describe("in a Warpath run", () => {
+    /** A run with one choice, a battle, as RunMapView hands it over. */
+    const run = {
+      laneFlow: true,
+      galaxy: {
+        ...land,
+        nodes: [land.nodes[0], { ...land.nodes[1], owner: "neutral" }],
+      },
+      choiceIds: new Set(["n2"]),
+      emphasis: new Map([["n2", { flash: true }]]),
+    };
+    /** The objects called `name`, as the last draw found them. */
+    let scene: Scene;
+    const called = (name: string) => {
+      const found: Mesh<BufferGeometry, Material>[] = [];
+      scene.traverseVisible((object) => {
+        if (object.name === name) found.push(object as (typeof found)[number]);
+      });
+      return found;
+    };
+    beforeEach(() => {
+      h.onRender = (_, drawn) => {
+        scene = drawn as Scene;
+      };
+    });
+    const three = ["effects", "effects", "effects"];
+
+    it("draws the chevrons over the picture, on every refresh", async () => {
+      const { next } = await open(run);
+      expect(called("route-chevron").length).toBeGreaterThan(0);
+      // `next` counts in refreshes for the weather alone, one in three.
+      expect(EFFECT_FRAME_REFRESHES).toBe(3);
+      expect(next(1)).toEqual(three);
+      const live = h.draws[h.draws.length - 1].layers;
+      for (const { layers } of called("route-chevron")) {
+        expect(layers.mask & live).not.toBe(0);
+        // Not in the picture as well. Layer 0 is for picking.
+        expect(layers.mask & ~live).toBe(1);
+      }
+    });
+
+    it("draws the picture in performance mode too", async () => {
+      const { next } = await open({
+        ...run,
+        display: { ...display, performanceMode: true },
+      });
+      expect(called("route-chevron").length).toBeGreaterThan(0);
+      expect(next(1)).toEqual(three);
+    });
+
+    it.each([
+      ["the choices", { choiceIds: new Set<string>() }],
+      ["the battles", { emphasis: new Map() }],
+    ])("draws all of the map again when %s change", async (_, more) => {
+      const { next, change } = await open(run);
+      expect(next(1)).toEqual(three);
+      await change(more);
+      expect(next(1)[0]).toBe("full");
+      next(10);
+      expect(new Set(next(1))).toEqual(new Set(["effects"]));
+    });
+
+    it("draws the chevrons over the heat haze", async () => {
+      const { next } = await open({
+        ...run,
+        terrainPixels: withShore("volcanic"),
+      });
+      expect(next(1)).toEqual(three);
+      const haze = h.heatHazes[0].object;
+      expect(haze.visible).toBe(true);
+      for (const { renderOrder } of called("route-chevron"))
+        expect(renderOrder).toBeGreaterThan(haze.renderOrder);
+    });
   });
 
   describe("with lava", () => {

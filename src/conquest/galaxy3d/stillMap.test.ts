@@ -90,10 +90,11 @@ function setUp({ shadows = true }: { shadows?: boolean } = {}) {
     scene,
     disposables,
     renderer as unknown as THREE.WebGLRenderer,
-    effects,
+    () => effects,
   );
   return {
-    ...{ scene, add, clear, particles, renderer, camera, disposables, still },
+    ...{ scene, add, clear, effects, particles, renderer, camera },
+    ...{ disposables, still },
     dispose: () => {
       for (const d of disposables) d.dispose();
     },
@@ -232,6 +233,23 @@ describe("createStillMap", () => {
     expect(still.take(camera)).toBe(false);
     expect(still.isHeld()).toBe(false);
     expect(renderer.draws).toHaveLength(0);
+  });
+
+  it("draws an effect that came after the last picture over the next one", () => {
+    const { still, add, clear, effects, renderer, camera } = setUp();
+    still.take(camera);
+    // Drawn after the mark at 0, which so stays in the picture.
+    effects.push(add("chevron", 0.95, clear()));
+    still.drop();
+    renderer.draws.length = 0;
+    still.take(camera);
+    still.draw(camera);
+    const live = renderer.draws.pop();
+    expect(live?.seen).toContain("chevron");
+    expect(live?.seen).not.toContain("glow");
+    expect(renderer.draws[0].seen).toContain("glow");
+    for (const draw of renderer.draws)
+      expect(draw.seen).not.toContain("chevron");
   });
 
   it("holds its picture until it is dropped", () => {
