@@ -59,6 +59,15 @@ export function randomRot(random: () => number = Math.random): number {
   return Math.floor(random() * 360);
 }
 
+/** The angle, in whole degrees, that has a feature at `from` face `to`, or null
+ *  when they are the same place. */
+export function rotTowards(from: MapPoint, to: MapPoint): number | null {
+  const x = to.x - from.x;
+  const z = to.z - from.z;
+  if (x === 0 && z === 0) return null;
+  return normalRot(Math.round((Math.atan2(x, z) * 180) / Math.PI));
+}
+
 const sameType = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /** Where `feature`'s copies go: none with the switch off. */

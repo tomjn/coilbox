@@ -88,6 +88,41 @@ export function pointerOnGround(
   return null;
 }
 
+/** Which of `discs` the pointer is over, or null. */
+export function discUnder(
+  event: { clientX: number; clientY: number },
+  handle: MapScene3D,
+  raycaster: THREE.Raycaster,
+  discs: THREE.Object3D[],
+): number | null {
+  const rect = handle.renderer.domElement.getBoundingClientRect();
+  const ndc = pointerNdc({ x: event.clientX, y: event.clientY }, rect);
+  raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), handle.camera);
+  const hit = raycaster.intersectObjects(discs, false)[0];
+  const index = hit ? discs.indexOf(hit.object) : -1;
+  return index < 0 ? null : index;
+}
+
+/** Where the ray through the pointer crosses the level of `height`, in elmos, on
+ *  the map or beside it. Null for the sky. */
+export function pointerOnLevel(
+  event: { clientX: number; clientY: number },
+  handle: MapScene3D,
+  raycaster: THREE.Raycaster,
+  worldWidth: number,
+  worldHeight: number,
+  height: number,
+): MapPoint | null {
+  const rect = handle.renderer.domElement.getBoundingClientRect();
+  const ndc = pointerNdc({ x: event.clientX, y: event.clientY }, rect);
+  raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), handle.camera);
+  const at = raycaster.ray.intersectPlane(
+    new THREE.Plane(new THREE.Vector3(0, 1, 0), -height * handle.scale),
+    new THREE.Vector3(),
+  );
+  return at && sceneToWorld(at, worldWidth, worldHeight, handle.scale);
+}
+
 /** `pointerOnGround` for a gesture that may run past the edge of the map, such
  *  as a drag: a pointer beyond the map gives the nearest point on its edge,
  *  taken where the ray crosses sea level. Null for the sky. */

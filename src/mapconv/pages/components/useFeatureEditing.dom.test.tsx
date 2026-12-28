@@ -3,7 +3,7 @@
  * The Features tool's gestures on the 3D view (issue #6081): a click on the
  * ground places the chosen feature, a press on a feature selects it and picks it
  * up and the drop is one move, a drag on bare ground draws a box that selects
- * what is inside it, the keys act on the selection unless a field has focus, and
+ * what is inside it, or turns the feature in hand before it is placed, the keys act on the selection unless a field has focus, and
  * a press something else took is not a click.
  *
  * The camera and the rays are real three.js, looking straight down at a 1024 by
@@ -49,6 +49,7 @@ let features: MapFeature[];
 let calls: {
   onSelect: ReturnType<typeof vi.fn>;
   onPlace: ReturnType<typeof vi.fn>;
+  onHold: ReturnType<typeof vi.fn>;
   onMove: ReturnType<typeof vi.fn>;
   onDelete: ReturnType<typeof vi.fn>;
   onTurn: ReturnType<typeof vi.fn>;
@@ -72,6 +73,7 @@ function mount(opts: Partial<FeatureEditing> = {}) {
         FeatureEditing,
         | "onSelect"
         | "onPlace"
+        | "onHold"
         | "onMove"
         | "onDelete"
         | "onTurn"
@@ -89,6 +91,7 @@ beforeEach(() => {
   calls = {
     onSelect: vi.fn(),
     onPlace: vi.fn(),
+    onHold: vi.fn(),
     onMove: vi.fn(),
     onDelete: vi.fn(),
     onTurn: vi.fn(),
@@ -238,11 +241,11 @@ it("shows no drag any more once the tool is left in the middle of one", () => {
   expect(controls.enabled).toBe(true);
 });
 
-describe("a drag on bare ground", () => {
+describe("a drag on bare ground with nothing in hand", () => {
   const box = () => document.querySelector("[data-feature-box]");
 
   it("draws a box and selects the features inside it", () => {
-    const { dom, controls } = mount();
+    const { dom, controls } = mount({ placing: false });
     // From the top left of the map to just past the middle: the first feature
     // is inside and the other two are not.
     dom.dispatchEvent(pointer("pointerdown", 5, 5));
@@ -258,7 +261,7 @@ describe("a drag on bare ground", () => {
   });
 
   it("selects several from a wider box, whichever corner it starts at", () => {
-    const { dom } = mount();
+    const { dom } = mount({ placing: false });
     dom.dispatchEvent(pointer("pointerdown", 95, 55));
     dom.dispatchEvent(pointer("pointermove", 60, 5));
     dom.dispatchEvent(pointer("pointermove", 5, 5));
@@ -267,7 +270,7 @@ describe("a drag on bare ground", () => {
   });
 
   it("selects nothing from a box with nothing in it", () => {
-    const { dom } = mount();
+    const { dom } = mount({ placing: false });
     dom.dispatchEvent(pointer("pointerdown", 90, 90));
     dom.dispatchEvent(pointer("pointermove", 80, 80));
     dom.dispatchEvent(pointer("pointerup", 80, 80));
@@ -275,12 +278,120 @@ describe("a drag on bare ground", () => {
   });
 
   it("takes the box away when cancelled", () => {
-    const { dom } = mount();
+    const { dom } = mount({ placing: false });
     dom.dispatchEvent(pointer("pointerdown", 5, 5));
     dom.dispatchEvent(pointer("pointermove", 50, 50));
     dom.dispatchEvent(pointer("pointercancel", 50, 50));
     expect(box()).toBeNull();
     expect(calls.onSelect).not.toHaveBeenCalled();
+  });
+});
+
+describe("a drag on bare ground with a feature in hand", () => {
+  const centre = { x: 512, z: 512 };
+  /** Presses in the middle of the map and drags to each of these pixels. */
+  const dragTo = (dom: HTMLElement, ...to: [number, number][]) => {
+    dom.dispatchEvent(pointer("pointerdown", 50, 50));
+    for (const [x, y] of to) dom.dispatchEvent(pointer("pointermove", x, y));
+  };
+
+  it.each([
+    ["south", 50, 80, 0],
+    ["south east", 80, 80, 45],
+    ["east", 80, 50, 90],
+    ["north", 50, 20, 180],
+    ["west", 20, 50, 270],
+  ])("faces it %s, towards the pointer", (_, x, y, rot) => {
+    const { dom, controls } = mount();
+    dragTo(dom, [x, y]);
+    expect(controls.enabled).toBe(false);
+    expect(calls.onHold).toHaveBeenLastCalledWith({ at: centre, rot });
+    expect(calls.onPlace).not.toHaveBeenCalled();
+    dom.dispatchEvent(pointer("pointerup", x, y));
+    expect(calls.onHold).toHaveBeenLastCalledWith(null);
+    expect(calls.onPlace.mock.calls).toEqual([[centre, rot]]);
+    expect(calls.onSelect).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-feature-box]")).toBeNull();
+    expect(controls.enabled).toBe(true);
+  });
+
+  it("is a click when it moves a few pixels", () => {
+    const { dom } = mount();
+    dragTo(dom, [54, 46]);
+    dom.dispatchEvent(pointer("pointerup", 54, 46));
+    expect(calls.onHold).not.toHaveBeenCalled();
+    expect(calls.onPlace.mock.calls).toEqual([[centre, undefined]]);
+  });
+
+  it("keeps its angle when the pointer comes back to it", () => {
+    const { dom } = mount();
+    dragTo(dom, [80, 50], [51, 47], [50, 50]);
+    dom.dispatchEvent(pointer("pointerup", 50, 50));
+    expect(calls.onPlace.mock.calls).toEqual([[centre, 90]]);
+  });
+
+  it("faces a pointer that is off the map", () => {
+    const { dom } = mount();
+    // Nearly at the north edge, to a pointer above the map and as far east of it.
+    dom.dispatchEvent(pointer("pointerdown", 50, 2));
+    dom.dispatchEvent(pointer("pointermove", 70, -18));
+    expect(calls.onHold.mock.lastCall?.[0].rot).toBe(135);
+  });
+
+  it.each(["Escape", "pointercancel"])("places nothing after %s", (how) => {
+    const { dom, controls } = mount();
+    dragTo(dom, [80, 50]);
+    if (how === "Escape")
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: how, cancelable: true }),
+      );
+    else dom.dispatchEvent(pointer(how, 80, 50));
+    expect(calls.onHold).toHaveBeenLastCalledWith(null);
+    dom.dispatchEvent(pointer("pointermove", 80, 80));
+    dom.dispatchEvent(pointer("pointerup", 80, 80));
+    expect(calls.onHold).toHaveBeenCalledTimes(2);
+    expect(calls.onPlace).not.toHaveBeenCalled();
+    // The feature is still in hand.
+    expect(calls.onEscape).not.toHaveBeenCalled();
+    expect(controls.enabled).toBe(true);
+  });
+
+  it("moves a feature that the press was on", () => {
+    const { dom } = mount();
+    const at = pixel(256);
+    dom.dispatchEvent(pointer("pointerdown", at, at));
+    dom.dispatchEvent(pointer("pointermove", at + 20, at));
+    dom.dispatchEvent(pointer("pointerup", at + 20, at));
+    expect(calls.onMove).toHaveBeenCalledTimes(1);
+    expect(calls.onHold).not.toHaveBeenCalled();
+    expect(calls.onPlace).not.toHaveBeenCalled();
+  });
+
+  it("selects with a box with Shift held, also from a feature", () => {
+    const { dom } = mount();
+    const at = pixel(256);
+    for (const from of [5, at - 3]) {
+      calls.onSelect.mockClear();
+      dom.dispatchEvent(pointer("pointerdown", from, from, true));
+      dom.dispatchEvent(pointer("pointermove", 50, 50, true));
+      expect(document.querySelector("[data-feature-box]")).not.toBeNull();
+      dom.dispatchEvent(pointer("pointerup", 50, 50, true));
+      expect(calls.onSelect.mock.calls).toEqual([[[0]]]);
+    }
+    expect(calls.onMove).not.toHaveBeenCalled();
+    expect(calls.onHold).not.toHaveBeenCalled();
+    expect(calls.onPlace).not.toHaveBeenCalled();
+  });
+
+  it("takes a click with Shift held as any other click", () => {
+    const { dom } = mount();
+    const at = pixel(256);
+    dom.dispatchEvent(pointer("pointerdown", at, at, true));
+    dom.dispatchEvent(pointer("pointerup", at, at, true));
+    expect(calls.onSelect.mock.calls).toEqual([[[0]]]);
+    dom.dispatchEvent(pointer("pointerdown", 50, 50, true));
+    dom.dispatchEvent(pointer("pointerup", 50, 50, true));
+    expect(calls.onPlace.mock.calls).toEqual([[centre]]);
   });
 });
 
@@ -347,7 +458,7 @@ describe("the keyboard", () => {
     expect(calls.onPreview).toHaveBeenLastCalledWith(null);
     dom.dispatchEvent(pointer("pointerup", at + 20, at));
     expect(calls.onMove).not.toHaveBeenCalled();
-    dom.dispatchEvent(pointer("pointerdown", 5, 5));
+    dom.dispatchEvent(pointer("pointerdown", 5, 5, true));
     dom.dispatchEvent(pointer("pointermove", 50, 50));
     key("Escape");
     expect(document.querySelector("[data-feature-box]")).toBeNull();

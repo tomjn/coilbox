@@ -19,11 +19,15 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import type { MapScene3D } from "@/lib/mapScene";
-import { isClick, pointerNdc } from "@/placement/pointer";
+import { isClick } from "@/placement/pointer";
 import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
 import { NUDGE, nudgeFor, snapToCell } from "../../metalEdits";
-import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import {
+  discUnder,
+  pointerOnGround,
+  pointerOnGroundOrEdge,
+} from "./groundCast";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
 
 export interface PointEditing {
@@ -69,21 +73,9 @@ export function usePointEditing(opts: PointEditing): void {
       travelled: boolean;
     } | null = null;
 
-    const aim = (event: PointerEvent) => {
-      const rect = dom.getBoundingClientRect();
-      const ndc = pointerNdc({ x: event.clientX, y: event.clientY }, rect);
-      raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), handle.camera);
-    };
-
     /** The point under the pointer. */
-    const pointAt = (event: PointerEvent): number | null => {
-      aim(event);
-      const discs = layer.discs();
-      const hit = raycaster.intersectObjects(discs, false)[0];
-      if (!hit) return null;
-      const index = discs.indexOf(hit.object);
-      return index < 0 ? null : index;
-    };
+    const pointAt = (event: PointerEvent) =>
+      discUnder(event, handle, raycaster, layer.discs());
 
     const groundUnder = (
       event: PointerEvent,

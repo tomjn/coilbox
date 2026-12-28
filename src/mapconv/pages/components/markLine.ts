@@ -251,6 +251,9 @@ export function markLine(
   return { object, set, free };
 }
 
+/** How far a disc goes with its rim, in its own radius. */
+export const DISC_RIM = 1.25;
+
 /** What a disc on the ground is made of, flat and with a dark rim. */
 export function markDisc(
   radius: number,
@@ -259,7 +262,7 @@ export function markDisc(
 ) {
   // The rim is under the disc, because it is first in the one mesh.
   const parts = [
-    { size: radius * 1.25, colour: EDGE },
+    { size: radius * DISC_RIM, colour: EDGE },
     { size: radius, colour },
   ].map(({ size, colour }) => {
     const part = new THREE.CircleGeometry(size, segments).rotateX(-Math.PI / 2);

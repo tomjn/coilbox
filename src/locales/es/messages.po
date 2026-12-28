@@ -1945,7 +1945,7 @@ msgstr ""
 #. placeholder {0}: i + 1
 #. placeholder {1}: round(s.x)
 #. placeholder {2}: round(s.z)
-#. placeholder {3}: round(s.metal)
+#. placeholder {3}: amountText(s.metal)
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
 msgid "{0}. X {1}, Z {2}, metal {3}"
@@ -18920,8 +18920,8 @@ msgstr ""
 
 #: src/mapconv/pages/components/mapTools.tsx
 #, fuzzy
-msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
-msgstr "Haz clic en el suelo para colocar el objeto elegido. Arrastra un objeto para moverlo, o arrastra en suelo vacío para seleccionar varios."
+msgid "Click the ground to place the chosen feature, or press and drag to turn it as you place it. Drag a feature to move it. Drag on bare ground to select several, with Shift held if a feature is in hand."
+msgstr "Haz clic en el suelo para colocar el objeto elegido, o pulsa y arrastra para girarlo al colocarlo. Arrastra un objeto para moverlo. Arrastra en suelo vacío para seleccionar varios, con Mayús pulsada si estás colocando un objeto."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy

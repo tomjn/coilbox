@@ -5,11 +5,13 @@
  * The preview draws the features as instanced models, so there is nothing per
  * feature to raycast. A press is matched to a feature by where each stands on
  * screen: the nearest within a few pixels of the pointer. A click on bare ground
- * places the chosen feature. A press on a feature selects it and picks it up
- * with the rest of the selection, and the pointer moves them over the ground.
- * The move goes to `onMove` once, when the pointer is let go, so the history
+ * places the chosen feature. A press there that is dragged turns it to face the
+ * pointer, and places it when the pointer is let go. A press on a feature
+ * selects it and picks it up with the rest of the selection, and the pointer
+ * moves them over the ground. The move goes to `onMove` once, when the pointer is let go, so the history
  * holds the drop and not every step. A drag that starts on bare ground draws a
- * box and selects the features inside it. The arrow keys move the selection, `[`
+ * box and selects the features inside it. With a feature in hand that takes
+ * Shift, and can start on a feature too. The arrow keys move the selection, `[`
  * and `]` turn it and Delete or Backspace removes it, unless a field has focus.
  * Escape stops a drag, then puts down the chosen feature or drops the selection.
  *
@@ -33,12 +35,17 @@ import {
   clampMove,
   NUDGE,
   nearestWithin,
+  rotTowards,
   type ScreenPoint,
   turnFor,
 } from "../../featureEdits";
 import type { MapFeature, MapPoint } from "../../mapDoc";
 import { nudgeFor } from "../../metalEdits";
-import { pointerOnGround, pointerOnGroundOrEdge } from "./groundCast";
+import {
+  pointerOnGround,
+  pointerOnGroundOrEdge,
+  pointerOnLevel,
+} from "./groundCast";
 import { RUBBER_BAND } from "./markLine";
 import { asPress, keyTaken, onEscape } from "./toolKeys";
 
@@ -63,7 +70,11 @@ export interface FeatureEditing {
   /** Whether the pointer is the scatter brush's, which leaves only the keys. */
   brushing?: boolean;
   onSelect: (indices: number[]) => void;
-  onPlace: (at: MapPoint) => void;
+  /** Place the chosen feature, at an angle of its own if a drag turned it. */
+  onPlace: (at: MapPoint, rot?: number) => void;
+  /** The chosen feature as a drag turns it before it is placed, or null once that
+   *  is over. */
+  onHold?: (held: { at: MapPoint; rot: number } | null) => void;
   /** Move these features by this many elmos. */
   onMove: (by: MapPoint, indices: number[]) => void;
   onDelete: () => void;
@@ -96,7 +107,11 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       by: MapPoint;
       travelled: boolean;
     } | null = null;
-    let box: { travelled: boolean } | null = null;
+    /** What a press on bare ground will place, with its angle once a drag has
+     *  turned it. */
+    let held: { at: MapPoint; rot?: number } | null = null;
+    /** `over` is the feature that the press landed on. */
+    let box: { travelled: boolean; over: number | null } | null = null;
     let boxEl: HTMLDivElement | null = null;
 
     /** Where each feature stands on screen, in client pixels, or null for one
@@ -140,6 +155,27 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       return cast(event, handle, raycaster, w, h, groundAt);
     };
 
+    /** Turn the feature that is being placed to face the pointer. While the pointer
+     *  is as near the press as a click is, the feature stays as it was. */
+    const turnHeld = (event: PointerEvent) => {
+      const here = { x: event.clientX, y: event.clientY };
+      if (!held || !press || isClick(press, here)) return;
+      const { worldWidth: w, worldHeight: h, groundAt } = latest.current;
+      const level = groundAt?.(held.at) ?? 0;
+      const to =
+        groundUnder(event, pointerOnGround) ??
+        pointerOnLevel(event, handle, raycaster, w, h, level);
+      const rot = to && rotTowards(held.at, to);
+      if (rot === null || rot === held.rot) return;
+      held.rot = rot;
+      latest.current.onHold?.({ at: held.at, rot });
+    };
+    const dropHeld = () => {
+      const turned = held?.rot !== undefined;
+      held = null;
+      if (turned) latest.current.onHold?.(null);
+    };
+
     const drawBox = (from: ScreenPoint, to: ScreenPoint) => {
       if (!boxEl) {
         boxEl = document.createElement("div");
@@ -169,11 +205,16 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       // The camera orbits on this button, so it stands down for the gesture.
       handle.controls.enabled = false;
       dom.setPointerCapture?.(event.pointerId);
-      if (index === null || !grabbed) {
-        box = { travelled: false };
+      const { selected, placing } = latest.current;
+      if (placing && !event.shiftKey && !grabbed) {
+        const at = groundUnder(event, pointerOnGround);
+        held = at && { at: { x: Math.round(at.x), z: Math.round(at.z) } };
         return;
       }
-      const { selected } = latest.current;
+      if (index === null || !grabbed || (placing && event.shiftKey)) {
+        box = { travelled: false, over: index };
+        return;
+      }
       const indices = selected.includes(index) ? selected : [index];
       if (indices !== selected) latest.current.onSelect(indices);
       dom.style.cursor = "grabbing";
@@ -197,12 +238,17 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       if (!event.defaultPrevented || drag) return;
       press = null;
       box = null;
+      held = null;
       handle.controls.enabled = true;
     };
 
     const onMove = (event: PointerEvent) => {
       if (latest.current.brushing) return;
       const here = { x: event.clientX, y: event.clientY };
+      if (press && !drag && !box) {
+        turnHeld(event);
+        return;
+      }
       if (!drag && !box) {
         dom.style.cursor = featureAt(event) !== null ? "grab" : "crosshair";
         return;
@@ -252,7 +298,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
         return;
       }
       if (box) {
-        const { travelled } = box;
+        const { travelled, over } = box;
         box = null;
         removeBox();
         release(event.pointerId);
@@ -262,6 +308,10 @@ export function useFeatureEditing(opts: FeatureEditing): void {
           latest.current.onSelect(boxSelect(screenPoints(), begun, here));
           return;
         }
+        if (over !== null) {
+          latest.current.onSelect([over]);
+          return;
+        }
         const at = groundUnder(event, pointerOnGround);
         if (!at) return;
         if (latest.current.placing) {
@@ -269,6 +319,14 @@ export function useFeatureEditing(opts: FeatureEditing): void {
         } else if (latest.current.selected.length > 0) {
           latest.current.onSelect([]);
         }
+        return;
+      }
+      if (!begun) return;
+      release(event.pointerId);
+      const placed = held;
+      dropHeld();
+      if (placed && event.button === 0) {
+        latest.current.onPlace(placed.at, placed.rot);
       }
     };
 
@@ -276,6 +334,7 @@ export function useFeatureEditing(opts: FeatureEditing): void {
       press = null;
       box = null;
       removeBox();
+      dropHeld();
       if (drag) {
         drag = null;
         latest.current.onPreview?.(null);

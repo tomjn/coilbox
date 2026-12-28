@@ -144,6 +144,8 @@ The Metal tool places metal spots. Type an amount in Metal first, then click the
 
 The panel lists every spot. Metal sets the amount of the selected spot, and of the next one you place. With start positions on the map, the panel says how far the selected spot is from the nearest one. How large a spot is drawn on the stage depends on Maximum metal and Extractor radius in the Metal section. Even out sets every spot within a percentage of the middle amount to that amount, so spots that are meant to match do.
 
+The amount of the selected spot stands beside it on the stage, and so do the amounts of its mirrored copies, so you can see whether both sides of the map have the same metal. Point at any other spot to see its amount.
+
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
 Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
@@ -255,7 +257,7 @@ The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pic
 
 How to add features has three ways:
 
-- Place puts the chosen feature where you click. It stays in hand, so the next click places another one, until you press Escape or select the cross beside its name. Angle sets how it faces, and Random angle gives each new feature its own angle. Click a feature to select it, drag one to move it, or drag on bare ground to select several. That puts down the one in hand. `[` and `]` turn the feature in hand, or the selected ones, by 15 degrees.
+- Place puts the chosen feature where you click. See [Place, turn and select features](#place-turn-and-select-features).
 - Scatter fills the ground under a brush as you drag. Choose the Types to scatter, the Brush radius and the Spacing. Max slope, Keep out of water, Keep off metal and Keep off starts keep features off ground where they would get in the way. Shift drag removes the chosen types.
 - From image scatters features over the whole map from a picture you painted. Red, green and blue each place a feature you choose, with a Chance for each. Low alpha marks vents places a geothermal vent at each see-through patch. Apply adds them.
 
@@ -264,6 +266,17 @@ Import features brings in placements from other tools: a PyMapConv feature map w
 Add your own makes a feature from an `.s3o` model of your own. The map carries the model, and the picker lists it under This map.
 
 Vent mark is a small picture Compile stamps onto the ground texture under each geothermal vent, so the vent has a mark on the ground. A vent on a map imported from Total Annihilation has its own picture, and that one is used in place of Vent mark. Mark on the ground changes it for the selected vent.
+
+#### Place, turn and select features
+
+- A feature stays in hand after you place it, so the next click places another one. Press Escape or select the cross beside its name to put it down.
+- To choose the way a feature faces as you place it, press on the ground, drag towards where it should face and let go. The feature turns with the pointer, and its mirrored copies turn with it. Press Escape before you let go to place nothing. A press that moves 4 pixels or less is a click.
+- A click places the feature at Angle, or at an angle of its own with Random angle on. A drag changes Angle to the angle you gave, so with Random angle off the next click places one that faces the same way.
+- `[` and `]` turn the feature in hand, or the selected ones, by 15 degrees.
+- Click a feature to select it, or drag it to move it. That puts down the one in hand.
+- Drag on bare ground to select several. With a feature in hand, hold Shift and drag instead, from anywhere on the map. If the box has a feature in it, that puts down the one in hand.
+
+#### How features reach the game
 
 Write the features decides how the features reach the game:
 
@@ -354,7 +367,7 @@ A tile has no metal spots and no points.
 
 The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip. When there is no room for their names they are icons, and the tooltip has the name.
 
-- Metal shows where the metal is and marks each spot with a ring at the extractor's reach.
+- Metal shows where the metal is and marks each spot with a ring at the extractor's reach. Point at a spot with any tool to see its amount.
 - Features shows the features the project places.
 - Points shows the points of every overlay, with their features. It turns on when you select the Points tool.
 - Slope colours the ground from flat to steep.
