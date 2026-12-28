@@ -64,13 +64,9 @@ export function BattleOverlay({
 }) {
   const { t } = useLingui();
   const run = useConquestBattleRun(galaxy, state, node, liveMode);
-  const { mode } = run;
+  const { mode, enemyFactionId } = run;
   const drawer = useDrawer();
 
-  const enemyFactionId =
-    mode === "defend"
-      ? state.incursions.find((i) => i.nodeId === node.id)?.factionId
-      : state.owners[node.id];
   const enemyFaction = galaxy.factions.find((f) => f.id === enemyFactionId);
   const enemyCount =
     node.battle.enemyAiCount ?? difficultyTable(node.difficulty);

@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   scenarioDifficulty: undefined as string | undefined,
   mode: "attack" as "attack" | "defend",
   phase: "briefing",
+  enemyFactionId: undefined as string | undefined,
   gutter: vi.fn(),
   gate: vi.fn(),
 }));
@@ -53,6 +54,7 @@ vi.mock("../../run", () => ({
   useConquestBattleRun: () => ({
     phase: h.phase,
     mode: h.mode,
+    enemyFactionId: h.enemyFactionId,
     installedGame: { name: "Test Game 2.0" },
     ais: [],
     scenario: h.scenario,
@@ -105,6 +107,7 @@ beforeEach(() => {
   h.scenarioDifficulty = undefined;
   h.mode = "attack";
   h.phase = "briefing";
+  h.enemyFactionId = undefined;
   h.gutter.mockClear();
   h.gate.mockClear();
 });
@@ -195,5 +198,23 @@ describe("the outcome of a defence", () => {
     expect(
       screen.getByText("The incursion at Ironcoast is repelled."),
     ).toBeTruthy();
+  });
+});
+
+// The conquest passed in is the one after the battle, so the name of who was
+// fought has to come from the run.
+describe("the name offered for saving the fight", () => {
+  it("names the faction the run fought", () => {
+    h.enemyFactionId = "west";
+    show();
+    expect(h.gutter.mock.calls[0][0].defaultName).toBe(
+      "Ironcoast vs Western League",
+    );
+  });
+
+  it("says garrison when nobody held the location", () => {
+    h.enemyFactionId = "neutral";
+    show();
+    expect(h.gutter.mock.calls[0][0].defaultName).toBe("Ironcoast vs garrison");
   });
 });

@@ -50,10 +50,19 @@ export function useConquestBattleRun(
   liveMode: "attack" | "defend",
 ) {
   const { saveFor } = useConquestState();
-  // The mode the battle was started in. `liveMode` follows the conquest as it is
-  // now, and a defence turns into an attack there once its incursion is gone.
-  const [begun, setBegun] = useState<"attack" | "defend" | null>(null);
-  const mode = begun ?? liveMode;
+  // The mode the battle was started in and who it was against. Both follow the
+  // conquest as it is now until then. A won attack makes the location the
+  // player's, and a defence turns into an attack once its incursion is gone.
+  const [begun, setBegun] = useState<{
+    mode: "attack" | "defend";
+    enemyFactionId: string | undefined;
+  } | null>(null);
+  const mode = begun?.mode ?? liveMode;
+  const enemyFactionId = begun
+    ? begun.enemyFactionId
+    : mode === "defend"
+      ? state?.incursions.find((i) => i.nodeId === node?.id)?.factionId
+      : node && state?.owners[node.id];
   const scenario =
     state && node ? scenarioToPlay(state, node, mode) : undefined;
 
@@ -190,15 +199,18 @@ export function useConquestBattleRun(
   });
   const { start: startBattle } = battle;
   const start = useCallback(async () => {
-    setBegun(mode);
+    setBegun({ mode, enemyFactionId });
     await startBattle();
-  }, [mode, startBattle]);
+  }, [mode, enemyFactionId, startBattle]);
 
   return {
     ...battle,
     start,
     /** Whether this battle is an attack or a defence, fixed once it starts. */
     mode,
+    /** The faction fought, fixed with `mode`. It names no faction for a location
+     * nobody owns. */
+    enemyFactionId,
     /** The scenario this fight plays, or undefined for a skirmish. */
     scenario: scenario?.doc,
     /** The level the scenario plays at, or undefined when it has none. */
