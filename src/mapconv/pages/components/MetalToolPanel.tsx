@@ -11,6 +11,7 @@ import {
 } from "../../mapDoc";
 import {
   allHaveMarks,
+  amountText,
   deleteSpot,
   evenOut,
   keepMarks,
@@ -187,7 +188,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
         }}
       >
         {(s, i) =>
-          t`${i + 1}. X ${round(s.x)}, Z ${round(s.z)}, metal ${round(s.metal)}`
+          t`${i + 1}. X ${round(s.x)}, Z ${round(s.z)}, metal ${amountText(s.metal)}`
         }
       </PlacedList>
       {spot && selected !== null ? (
