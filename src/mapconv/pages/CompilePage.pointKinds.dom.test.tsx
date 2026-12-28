@@ -378,6 +378,17 @@ describe("the features of points", () => {
     expect(m.minimap.mock.lastCall?.[0]).toBe(m.set);
   });
 
+  it("stay the same list through an edit that moves and changes none", async () => {
+    await setup();
+    const before = m.onPoints;
+    const name = panel().getByRole("textbox", { name: "Name" });
+    fireEvent.change(name, { target: { value: "Oil seeps" } });
+    fireEvent.blur(name);
+    await act(async () => {});
+    expect(panel().getByDisplayValue("Oil seeps")).toBeTruthy();
+    expect(m.onPoints).toBe(before);
+  });
+
   it("go with the Points switch", async () => {
     await setup();
     const chip = screen

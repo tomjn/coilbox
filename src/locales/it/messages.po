@@ -26330,6 +26330,7 @@ msgid "Exact numbers. A model stores 32-bit floats where the document stores 64,
 msgstr "Valori esatti. Un modello memorizza float a 32 bit dove il documento li memorizza a 64, quindi posizioni, rotazioni e scale tornano corrette fino a circa la settima cifra."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "except unit types"
 msgstr "esclusi i tipi di unità"
 
@@ -29899,6 +29900,7 @@ msgid "Height"
 msgstr "Altezza"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "height {minHeight} → {maxHeight}"
 msgstr "altezza {minHeight} → {maxHeight}"
 
@@ -35610,6 +35612,7 @@ msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes 
 msgstr "Miniature delle mappe, testate dei giochi, icone delle unità e immagini del marchio. Coilbox le ricrea quando servono, quindi cancellarle libera solo spazio su disco."
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map tool previews"
 msgstr "Anteprime degli strumenti mappa"
 
@@ -38021,14 +38024,17 @@ msgid "Neither switch above is on, so the engine never looks at a piece's box an
 msgstr "Nessuna delle opzioni sopra è attiva, quindi il motore non guarda mai il riquadro di un pezzo e niente di tutto questo arriva a un gioco."
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon cyan"
 msgstr "Ciano neon"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon peach"
 msgstr "Pesca neon"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon purple"
 msgstr "Viola neon"
 
@@ -42662,6 +42668,7 @@ msgid "Only used when the weapon has no model."
 msgstr "Usato solo quando l’arma non ha un modello."
 
 #: src/scenario/pages/components/TriggerPanel.tsx
+#, fuzzy
 msgid "Only when it becomes true"
 msgstr "Solo quando diventa vero"
 
@@ -44357,6 +44364,7 @@ msgid "Perspective"
 msgstr "Prospettiva"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Phosphor"
 msgstr "Fosforo"
 
@@ -50443,6 +50451,7 @@ msgid "Saved with engine {version}, which is not installed."
 msgstr "Salvata con il motore {version}, che non è installato."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "Salvata con l’unità. L’esportazione la scrive nel gioco come {pictureFile}, la sua immagine nel menu di costruzione."
 
@@ -52904,6 +52913,7 @@ msgid "Show everything"
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Show file"
 msgstr "Mostra file"
 
@@ -54734,6 +54744,7 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "Crea un progetto in Ritocchi unità per modificare le unità di un gioco."
 
 #: src/home/groupDescription.ts
+#, fuzzy
 msgid "Start a skirmish, run a campaign, or pick up an operation."
 msgstr "Avvia una schermaglia, gioca una campagna, o riprendi un'operazione."
 

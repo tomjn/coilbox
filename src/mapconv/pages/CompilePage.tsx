@@ -162,7 +162,6 @@ import {
 import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
-import { joinSets } from "../joinSets";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -2559,10 +2558,15 @@ export default function CompilePage() {
     false,
   );
   const pointsOn = layersOn.has("points");
-  const onPoints = useMemo(
+  const standing = useMemo(
     () => (pointsOn ? pointFeatures(mapDoc.doc.overlays ?? []) : []),
     [pointsOn, mapDoc.doc.overlays],
   );
+  // The list before stands until a point's place, angle or model changes, so an
+  // edit of anything else in an overlay builds nothing on the view again.
+  const standingSig = useMemo(() => JSON.stringify(standing), [standing]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `standingSig` says the list changed
+  const onPoints = useMemo(() => standing, [standingSig]);
   // The problems list says when one of these is in no game.
   const kindFeatures = (mapDoc.doc.overlays ?? []).some((overlay) =>
     overlay.kinds.some((kind) => kind.feature),
@@ -2585,11 +2589,6 @@ export default function CompilePage() {
         : t`This project places no features.`
       : undefined;
   const featuresShown = layersOn.has("features") && !featuresWhyNot;
-  const shownSet = featuresShown ? features.set : null;
-  const viewFeatures = useMemo(
-    () => joinSets(shownSet, features.pointSet),
-    [shownSet, features.pointSet],
-  );
   const metalShown = layersOn.has("metal") && !metalWhyNot;
   const metalToolOn = tool.id === "metal";
   const savedSpots = mapDoc.doc.metalSpots;
@@ -4110,7 +4109,8 @@ export default function CompilePage() {
                         onScene={setSceneHandle}
                         switchesRef={viewSwitches}
                         onGround={(reader) => setGroundAt(() => reader)}
-                        features={viewFeatures}
+                        features={featuresShown ? features.set : null}
+                        pointFeatures={features.pointSet}
                         featurePosts
                         featureSwitch={false}
                         water={water}

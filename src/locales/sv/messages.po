@@ -1895,6 +1895,7 @@ msgstr "{0} av {1}"
 
 #. placeholder {0}: p.name
 #: src/content/pages/components/ReplayRoster.tsx
+#, fuzzy
 msgid "{0} on the hub"
 msgstr "{0} på hubben"
 
@@ -26329,6 +26330,7 @@ msgid "Exact numbers. A model stores 32-bit floats where the document stores 64,
 msgstr "Exakta tal. En modell lagrar 32-bitars flyttal där dokumentet lagrar 64, så positioner, rotationer och skalningar kommer tillbaka korrekta till ungefär den sjunde siffran."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "except unit types"
 msgstr "utom enhetstyper"
 
@@ -29898,6 +29900,7 @@ msgid "Height"
 msgstr "Höjd"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "height {minHeight} → {maxHeight}"
 msgstr "höjd {minHeight} → {maxHeight}"
 
@@ -35609,6 +35612,7 @@ msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes 
 msgstr "Kartminiatyrer, spelens toppbilder, enhetsikoner och varumärkesbilder. Coilbox gör dem igen när det behöver dem, så att rensa dem frigör bara diskutrymme."
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map tool previews"
 msgstr "Förhandsvisningar för kartverktyg"
 
@@ -38020,14 +38024,17 @@ msgid "Neither switch above is on, so the engine never looks at a piece's box an
 msgstr "Inget av reglagen ovan är på, så motorn tittar aldrig på en dels låda och inget av det här når ett spel."
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon cyan"
 msgstr "Neoncyan"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon peach"
 msgstr "Neonpersika"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon purple"
 msgstr "Neonlila"
 
@@ -42661,6 +42668,7 @@ msgid "Only used when the weapon has no model."
 msgstr "Används bara när vapnet inte har någon modell."
 
 #: src/scenario/pages/components/TriggerPanel.tsx
+#, fuzzy
 msgid "Only when it becomes true"
 msgstr "Bara när det blir sant"
 
@@ -44356,6 +44364,7 @@ msgid "Perspective"
 msgstr "Perspektiv"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Phosphor"
 msgstr "Fosfor"
 
@@ -50442,6 +50451,7 @@ msgid "Saved with engine {version}, which is not installed."
 msgstr "Sparat med motor {version}, som inte är installerad."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "Sparad med enheten. Exporten skriver den till spelet som {pictureFile}, bilden i byggmenyn."
 
@@ -52903,6 +52913,7 @@ msgid "Show everything"
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Show file"
 msgstr "Visa fil"
 
@@ -54733,6 +54744,7 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "Starta ett projekt under Enhetsjusteringar för att redigera ett spels enheter."
 
 #: src/home/groupDescription.ts
+#, fuzzy
 msgid "Start a skirmish, run a campaign, or pick up an operation."
 msgstr "Starta en skärmytsling, spela en kampanj eller fortsätt en operation."
 
