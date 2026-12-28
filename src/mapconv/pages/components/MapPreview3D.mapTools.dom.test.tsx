@@ -18,6 +18,7 @@ import {
 } from "@testing-library/react";
 import { useLayoutEffect, useRef } from "react";
 import {
+  type InstancedMesh,
   type Mesh,
   type MeshStandardMaterial,
   ShaderLib,
@@ -366,6 +367,86 @@ describe("the ground when its picture is replaced", () => {
     rerender(view("data:second"));
     await waitFor(() => expect(material.map).not.toBeNull());
     expect(missing(material)).toEqual([]);
+  });
+});
+
+describe("what stands on the points", () => {
+  // Types the game does not know, drawn as posts, so no model has to be read.
+  const set = (count: number) => ({
+    placed: Array.from({ length: count }, (_, i) => ({
+      type: "unknown",
+      x: 100 + i,
+      z: 100,
+      rotation: 0,
+    })),
+    types: new Map(),
+    models: new Map(),
+  });
+  const trees = set(2);
+
+  function view() {
+    let scene: MapScene3D | null = null;
+    const element = (
+      points: ReturnType<typeof set> | null,
+      features = true,
+    ) => (
+      <PersistentStoreProvider storage={memoryStorage()}>
+        <MapPreview3D
+          heightWords={HEIGHTS}
+          minHeight={-20}
+          maxHeight={300}
+          worldWidth={512}
+          worldHeight={512}
+          showSky={false}
+          showClouds={false}
+          stillWater
+          features={features ? trees : null}
+          pointFeatures={points}
+          featurePosts
+          onScene={(h) => {
+            scene = h;
+          }}
+        />
+      </PersistentStoreProvider>
+    );
+    const layers = () =>
+      (scene as MapScene3D | null)?.scene.children.filter(
+        (o) => o.name === "map-features",
+      ) ?? [];
+    const counts = () =>
+      layers().map((l) => (l.children[0] as InstancedMesh | undefined)?.count);
+    return { element, layers, counts };
+  }
+
+  it("is a layer of its own, so a change to it leaves the map's trees", async () => {
+    const { element, layers, counts } = view();
+    const { rerender } = render(element(set(1)));
+    await waitFor(() => expect(counts()).toEqual([2, 1]));
+    const [placed] = layers();
+    const tree = placed.children[0];
+
+    rerender(element(set(3)));
+    await waitFor(() => expect(counts()).toEqual([2, 3]));
+    expect(layers()[0]).toBe(placed);
+    expect(placed.children[0]).toBe(tree);
+
+    rerender(element(null));
+    expect(layers()).toEqual([placed]);
+  });
+
+  it("stays when the view's Features switch hides the map's features", async () => {
+    const { element, layers, counts } = view();
+    render(element(set(1)));
+    await waitFor(() => expect(counts()).toEqual([2, 1]));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Features" }));
+    expect(layers().map((l) => l.visible)).toEqual([false, true]);
+  });
+
+  it("is drawn with no features of the map's own", async () => {
+    const { element, counts } = view();
+    render(element(set(1), false));
+    await waitFor(() => expect(counts()).toEqual([1]));
+    expect(screen.queryByRole("checkbox", { name: "Features" })).toBeNull();
   });
 });
 

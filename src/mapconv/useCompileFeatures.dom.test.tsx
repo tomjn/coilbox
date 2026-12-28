@@ -7,7 +7,6 @@
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FeatureType, UnitModelResult } from "@/content/bindings";
-import { joinSets } from "./joinSets";
 import {
   chooseFeatureGame,
   docFeatureSpots,
@@ -362,22 +361,5 @@ describe("what stands on the points", () => {
     rerender([palm]);
     expect(result.current.pointSet).toBeNull();
     expect(result.current.set).toBe(set);
-  });
-
-  it("joins the two sets, and gives one alone as it is", () => {
-    const one = (name: string) => ({
-      placed: [spot(name)],
-      types: new Map([[name, type(name)]]),
-      models: new Map([[name, tree]]),
-    });
-    const a = one("a");
-    const b = one("b");
-    expect(joinSets(a, null)).toBe(a);
-    expect(joinSets(null, b)).toBe(b);
-    expect(joinSets(null, undefined)).toBeNull();
-    const both = joinSets(a, b);
-    expect(both?.placed.map((f) => f.type)).toEqual(["a", "b"]);
-    expect([...(both?.types.keys() ?? [])]).toEqual(["a", "b"]);
-    expect([...(both?.models.keys() ?? [])]).toEqual(["a", "b"]);
   });
 });

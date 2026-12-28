@@ -22,6 +22,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { SplatChannels } from "@/content/bindings";
 import {
   createFeaturesLayer,
+  type FeatureGround,
+  type FeaturesLayer,
   type MapFeatureSet,
 } from "@/lib/mapFeatures/featuresLayer";
 import type { MapScene3D } from "@/lib/mapScene";
@@ -495,6 +497,59 @@ function tileSeaTexture(art: GroundArt | null): THREE.DataTexture {
   return texture;
 }
 
+/** A layer of the things that stand on the ground, built from `set`. Shown or
+ *  hidden by `visible` without being built again. */
+function useStandingLayer(
+  {
+    stage,
+    ground,
+    posts,
+    worldWidth,
+    worldHeight,
+  }: {
+    stage: { handle: MapScene3D } | null;
+    ground: {
+      field: FeatureGround["field"];
+      min: number;
+      max: number;
+    } | null;
+    posts: boolean;
+    worldWidth: number;
+    worldHeight: number;
+  },
+  set: MapFeatureSet | null | undefined,
+  visible: boolean,
+) {
+  const visibleRef = useRef(visible);
+  visibleRef.current = visible;
+  const [layer, setLayer] = useState<FeaturesLayer | null>(null);
+  useEffect(() => {
+    if (!stage || !ground || !set) return;
+    const built = createFeaturesLayer(
+      stage.handle,
+      {
+        field: ground.field,
+        minHeight: ground.min,
+        maxHeight: ground.max,
+        worldWidth,
+        worldHeight,
+      },
+      { posts },
+    );
+    built.root.visible = visibleRef.current;
+    void built.draw(set);
+    setLayer(built);
+    return () => {
+      built.dispose();
+      setLayer(null);
+      stage.handle.render();
+    };
+  }, [stage, ground, set, posts, worldWidth, worldHeight]);
+  useEffect(() => {
+    layer?.setVisible(visible);
+  }, [layer, visible]);
+}
+
 /**
  * A small 3D terrain preview: the heightmap drives vertex displacement and the
  * diffuse texture is draped over it. Vertical scale is physically correct — it
@@ -544,6 +599,7 @@ export function MapPreview3D({
   switchesRef,
   onGround,
   features,
+  pointFeatures,
   featurePosts = false,
   featureSwitch = true,
 }: {
@@ -711,6 +767,12 @@ export function MapPreview3D({
    * the shape of the ground alone.
    */
   features?: MapFeatureSet | null;
+  /**
+   * What stands on the points of the map's overlays. It is a layer apart from
+   * `features`, so a change to one does not build the other again, and the
+   * Features switch leaves it alone.
+   */
+  pointFeatures?: MapFeatureSet | null;
   /**
    * Draw a feature with no model, such as a geothermal vent, as a small post
    * rather than as nothing, so a view of a map being made shows everything the
@@ -2193,46 +2255,18 @@ uniform vec2 wPlane;`,
     onGroundRef.current(groundReader);
     return () => onGroundRef.current?.(null);
   }, [groundReader]);
-  const showFeaturesRef = useRef(showFeatures);
-  showFeaturesRef.current = showFeatures;
-  const [featuresLayer, setFeaturesLayer] = useState<ReturnType<
-    typeof createFeaturesLayer
-  > | null>(null);
-  // The map's features, standing on the ground that is drawn. Built again
-  // when the ground or the features change, and not for a wireframe render.
-  useEffect(() => {
-    if (!stage || !groundOn || !features || forceWireframe) return;
-    const layer = createFeaturesLayer(
-      stage.handle,
-      {
-        field: groundOn.field,
-        minHeight: groundOn.min,
-        maxHeight: groundOn.max,
-        worldWidth,
-        worldHeight,
-      },
-      { posts: featurePosts },
-    );
-    layer.root.visible = showFeaturesRef.current;
-    void layer.draw(features);
-    setFeaturesLayer(layer);
-    return () => {
-      layer.dispose();
-      setFeaturesLayer(null);
-      stage.handle.render();
-    };
-  }, [
+  // The map's features, standing on the ground that is drawn, and then what
+  // stands on the overlays' points. Each layer is built again when the ground
+  // or its own set changes, and not for a wireframe render.
+  const standing = {
     stage,
-    groundOn,
-    features,
-    featurePosts,
-    forceWireframe,
+    ground: forceWireframe ? null : groundOn,
+    posts: featurePosts,
     worldWidth,
     worldHeight,
-  ]);
-  useEffect(() => {
-    featuresLayer?.setVisible(showFeatures);
-  }, [featuresLayer, showFeatures]);
+  };
+  useStandingLayer(standing, features, showFeatures);
+  useStandingLayer(standing, pointFeatures, true);
 
   // What is on its way to the ground and not there yet. A wireframe render
   // has no colour to wait for.
