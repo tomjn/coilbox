@@ -14,6 +14,7 @@
 
 use crate::write_scratch_file;
 use coilbox_portable::valid_id;
+use coilbox_springlua::refuse_way_out;
 use serde::Deserialize;
 use std::path::Path;
 use tauri_plugin_coilbox_scenario::runtime;
@@ -53,6 +54,7 @@ pub fn write(
     if !valid_id(&sandbox.mission_id) {
         return Err(format!("invalid mission id: {}", sandbox.mission_id));
     }
+    refuse_way_out(dir, &dir.join("missions").join(&sandbox.mission_id))?;
     // The runtime first. Its install removes every `coilbox_*` file under
     // `luarules/` it did not write, which is how a gadget dropped between
     // runtime versions goes, and the sandbox gadget is one of those names.

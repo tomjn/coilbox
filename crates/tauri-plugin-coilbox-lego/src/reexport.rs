@@ -22,6 +22,7 @@
 
 use std::path::{Path, PathBuf};
 
+use coilbox_springlua::refuse_way_out;
 use coilbox_unitpatch::{field_value, parse_path, patch, remove, same_value, Edit, Op, Value};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
@@ -112,9 +113,10 @@ pub fn write_unit_def(
     fields: Option<&[DerivedField]>,
 ) -> Result<UnitDefWrite, String> {
     let units = root.join("units");
+    let path = units.join(format!("{unit_name}.lua"));
+    refuse_way_out(root, &path)?;
     std::fs::create_dir_all(&units)
         .map_err(|e| format!("could not create {}: {e}", units.display()))?;
-    let path = units.join(format!("{unit_name}.lua"));
     let left = |kept: KeptWhole, path: PathBuf| UnitDefWrite {
         path,
         written: None,
@@ -287,7 +289,7 @@ pub fn write_script(
     known: Option<&str>,
 ) -> Result<ScriptWrite, String> {
     let target = root.join("scripts").join(format!("{unit_name}.lua"));
-    write_while_ours(target, scratch, script, known)
+    write_while_ours(root, target, scratch, script, known)
 }
 
 /// `features/coilbox/<unit>_dead.lua`, the unit's wreck (issue #3310), under
@@ -300,7 +302,7 @@ pub fn write_feature(
     feature: &str,
     known: Option<&str>,
 ) -> Result<ScriptWrite, String> {
-    write_while_ours(feature_path(root, unit_name), scratch, feature, known)
+    write_while_ours(root, feature_path(root, unit_name), scratch, feature, known)
 }
 
 /// Where a unit's wreck feature is written. In a `coilbox` folder, which the
@@ -313,13 +315,16 @@ pub fn feature_path(root: &Path, unit_name: &str) -> PathBuf {
 }
 
 /// Write `text` to `target` unless a file is there that does not hash to
-/// `known`. The scratch game is always written.
+/// `known`. The scratch game is always written. `root` is the game's folder, and
+/// a target that a link leads out of it is refused.
 fn write_while_ours(
+    root: &Path,
     target: PathBuf,
     scratch: bool,
     text: &str,
     known: Option<&str>,
 ) -> Result<ScriptWrite, String> {
+    refuse_way_out(root, &target)?;
     if let Some(folder) = target.parent() {
         std::fs::create_dir_all(folder)
             .map_err(|e| format!("could not create {}: {e}", folder.display()))?;

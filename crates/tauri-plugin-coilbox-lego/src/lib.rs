@@ -33,7 +33,7 @@ mod texture_watch;
 
 use coilbox_3do_convert as atlas3do;
 use coilbox_portable::valid_id;
-use coilbox_springlua::unitscript;
+use coilbox_springlua::{refuse_way_out, stays_inside, unitscript};
 use picoframe_core::CliResult;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -2581,6 +2581,76 @@ fn write_engine_atlas(source: &Path, target: &Path) -> Result<(), String> {
     std::fs::write(target, written).map_err(|e| format!("could not write the texture: {e}"))
 }
 
+/// What one export writes besides the model, as far as it decides which files.
+#[derive(Default)]
+struct ExportParts<'a> {
+    textures: Option<&'a ExportTextures>,
+    script: Option<&'a str>,
+    piece_collision: bool,
+    unit_def: bool,
+    /// The language the unit's words go in, when they have a file of their own.
+    language: Option<&'a str>,
+    weapons: &'a [PathBuf],
+    wreck: bool,
+}
+
+/// Every file an export may write into the game at `root`. Refused when a link
+/// leads one of them out of the game, or when a texture or a language has a name
+/// that will not do, so that nothing is written then.
+fn export_targets(
+    root: &Path,
+    unit_name: &str,
+    parts: &ExportParts,
+) -> Result<Vec<PathBuf>, String> {
+    let scripts = root.join("scripts");
+    let mut targets = vec![root.join("objects3d").join(format!("{unit_name}.s3o"))];
+    if let Some(textures) = parts.textures {
+        let into = root.join("unittextures");
+        if let Some(atlas) = &textures.atlas {
+            targets.push(atlas_target(&into, atlas)?);
+        }
+        for stored in &textures.stored {
+            targets.push(stored_texture_target(&into, &stored.write_as)?);
+        }
+    }
+    if let Some(script) = parts.script {
+        targets.push(scripts.join(format!("{unit_name}.lua")));
+        if coilbox_bos2lua::shares_values(script) {
+            targets.push(root.join(COB_VARS[0]).join(COB_VARS[1]));
+        }
+    }
+    if parts.piece_collision {
+        targets.push(
+            scripts
+                .join("coilbox")
+                .join(format!("{unit_name}_collision.lua")),
+        );
+    }
+    targets.extend_from_slice(parts.weapons);
+    if parts.wreck {
+        targets.push(wreck_model_path(root, unit_name));
+        targets.push(reexport::feature_path(root, unit_name));
+    }
+    if parts.unit_def {
+        targets.push(root.join("units").join(format!("{unit_name}.lua")));
+    }
+    if let Some(language) = parts.language {
+        if !valid_language_code(language) {
+            return Err(format!("invalid language code: {language}"));
+        }
+        targets.push(coilbox_language_file(root, language));
+    }
+    refuse_ways_out(root, &targets)?;
+    Ok(targets)
+}
+
+/// Refuse when a link leads any of `targets` out of the game at `root`.
+fn refuse_ways_out(root: &Path, targets: &[PathBuf]) -> Result<(), String> {
+    targets
+        .iter()
+        .try_for_each(|target| refuse_way_out(root, target))
+}
+
 /// `lego_export` writes a built unit into a game folder.
 ///
 /// The model goes to `objects3d/<unit>.s3o`. The atlas is shared by every unit
@@ -2651,6 +2721,18 @@ async fn lego_export<R: Runtime>(
         Ok(targets) => targets,
         Err(e) => return CliResult::err(e),
     };
+    let parts = ExportParts {
+        textures: textures.as_ref(),
+        script: script.as_deref(),
+        piece_collision: piece_collision.is_some(),
+        unit_def: unit_def.is_some(),
+        language: text.as_ref().map(|text| text.language.as_str()),
+        weapons: &weapon_targets,
+        wreck: wreck.is_some(),
+    };
+    if let Err(e) = export_targets(&root, &unit_name, &parts) {
+        return CliResult::err(e);
+    }
 
     let bytes = match model.into_s3o() {
         Ok(bytes) => bytes,
@@ -2980,13 +3062,16 @@ fn sort_stale_files(
         kept: Vec::new(),
         missing: Vec::new(),
     };
-    sort_named_files(export_paths(root, unit_name), digests, dry_run, &mut sorted)?;
+    let paths = export_paths(root, unit_name);
+    sort_named_files(root, paths, digests, dry_run, &mut sorted)?;
     sort_weapon_files(root, unit_name, digests, dry_run, &mut sorted)?;
     Ok(sorted)
 }
 
-/// Sort the files at these exact paths. See [`sort_stale_files`].
+/// Sort the files at these exact paths. One that a link leads out of the game is
+/// kept. See [`sort_stale_files`].
 fn sort_named_files(
+    root: &Path,
     paths: Vec<PathBuf>,
     digests: &[String],
     dry_run: bool,
@@ -2997,6 +3082,10 @@ fn sort_named_files(
         let display = path.to_string_lossy().to_string();
         if !path.is_file() {
             sorted.missing.push(display);
+            continue;
+        }
+        if !stays_inside(root, &path) {
+            sorted.kept.push(display);
             continue;
         }
         // A file that will not read cannot be shown to be ours, so it is left
@@ -3022,7 +3111,8 @@ fn sort_named_files(
 /// are found by prefix. `coilbox_tank_` also matches `tank_big`'s files, so a
 /// weapon file counts only when its digest is on this name's receipt. One that
 /// is not is silently passed over rather than reported as kept, because it is
-/// as likely another unit's as an edited file of this one.
+/// as likely another unit's as an edited file of this one. One that is on it and
+/// that a link leads out of the game is kept.
 fn sort_weapon_files(
     root: &Path,
     unit_name: &str,
@@ -3036,6 +3126,10 @@ fn sort_weapon_files(
             continue;
         };
         if !known.contains(hex_digest(&bytes).as_str()) {
+            continue;
+        }
+        if !stays_inside(root, &path) {
+            sorted.kept.push(path.to_string_lossy().to_string());
             continue;
         }
         if !dry_run {
@@ -3065,7 +3159,7 @@ fn sort_unit_parts(
             wreck_model_path(root, unit_name),
             reexport::feature_path(root, unit_name),
         ];
-        sort_named_files(paths, digests, false, &mut sorted)?;
+        sort_named_files(root, paths, digests, false, &mut sorted)?;
     }
     if parts.contains(&PrunePart::Weapons) {
         sort_weapon_files(root, unit_name, digests, false, &mut sorted)?;
@@ -3118,6 +3212,7 @@ fn place_picture(
 ) -> Result<PicturePlacement, String> {
     let folder = root.join("unitpics");
     let target = folder.join(format!("{unit_name}.png"));
+    refuse_way_out(root, &target)?;
     if target.exists() {
         let ours = match (known, std::fs::read(&target)) {
             (Some(known), Ok(on_disk)) => hex_digest(&on_disk) == known,
@@ -3315,6 +3410,25 @@ struct BlenderTextureRef {
     role: texture::TextureRole,
 }
 
+/// Refuse a Blender export when a link leads any of its files out of the game:
+/// `own`, the ones named after the unit, and its textures.
+fn refuse_blender_ways_out(
+    root: &Path,
+    own: &[String],
+    atlas: Option<&AtlasRef>,
+    textures: &[BlenderTextureRef],
+) -> Result<(), String> {
+    let blender = root.join("blender");
+    let mut targets: Vec<PathBuf> = own.iter().map(|name| blender.join(name)).collect();
+    if let Some(atlas) = atlas {
+        targets.push(atlas_target(&blender, atlas)?);
+    }
+    for stored in textures {
+        targets.push(stored_texture_target(&blender, &stored.write_as)?);
+    }
+    refuse_ways_out(root, &targets)
+}
+
 /// Decode stored textures and write them into a Blender export's folder.
 ///
 /// A PNG rather than the file the store holds, because that file is usually a
@@ -3379,6 +3493,11 @@ async fn lego_export_glb<R: Runtime>(
     if !root.is_absolute() || !root.is_dir() {
         return CliResult::err(format!("not a folder: {dir}"));
     }
+    let textures = textures.unwrap_or_default();
+    let own = [format!("{unit_name}.glb")];
+    if let Err(e) = refuse_blender_ways_out(&root, &own, None, &textures) {
+        return CliResult::err(e);
+    }
 
     let blender = root.join("blender");
     if let Err(e) = std::fs::create_dir_all(&blender) {
@@ -3388,7 +3507,7 @@ async fn lego_export_glb<R: Runtime>(
     if let Err(e) = std::fs::write(&target, &bytes) {
         return CliResult::err(format!("could not write {}: {e}", target.display()));
     }
-    match place_blender_textures(&app, &blender, &textures.unwrap_or_default()) {
+    match place_blender_textures(&app, &blender, &textures) {
         Ok(written) => CliResult::ok(json!({
             "path": target.to_string_lossy(),
             "textures": written,
@@ -3436,6 +3555,11 @@ async fn lego_export_obj<R: Runtime>(
     if !root.is_absolute() || !root.is_dir() {
         return CliResult::err(format!("not a folder: {dir}"));
     }
+    let textures = textures.unwrap_or_default();
+    let own = [format!("{unit_name}.obj"), format!("{unit_name}.mtl")];
+    if let Err(e) = refuse_blender_ways_out(&root, &own, atlas.as_ref(), &textures) {
+        return CliResult::err(e);
+    }
 
     let blender = root.join("blender");
     if let Err(e) = std::fs::create_dir_all(&blender) {
@@ -3467,7 +3591,7 @@ async fn lego_export_obj<R: Runtime>(
         }
     }
 
-    let written = match place_blender_textures(&app, &blender, &textures.unwrap_or_default()) {
+    let written = match place_blender_textures(&app, &blender, &textures) {
         Ok(written) => written,
         Err(e) => return CliResult::err(e),
     };
@@ -3503,6 +3627,16 @@ const SCRATCH_BUILD_LIST: &[&str] = &["download", "coilbox_build_list.tdf"];
 /// The gadget that holds a warpath's player to their unlocked units (issue #5005).
 const SCRATCH_PLAYER_LIMIT_GADGET: &[&str] = &["LuaRules", "Gadgets", "coilbox_player_limit.lua"];
 
+/// The path of one generated file in the scratch game, refused when a link leads
+/// its folder out of the game. A link in place of the file itself is replaced.
+fn scratch_file(dir: &Path, relative: &[&str]) -> Result<PathBuf, String> {
+    let target = relative
+        .iter()
+        .fold(dir.to_path_buf(), |path, part| path.join(part));
+    refuse_way_out(dir, target.parent().unwrap_or(dir))?;
+    Ok(target)
+}
+
 /// Write one generated file into the scratch game, creating its folder.
 ///
 /// Removing before writing bumps the containing folder's modification time,
@@ -3510,9 +3644,7 @@ const SCRATCH_PLAYER_LIMIT_GADGET: &[&str] = &["LuaRules", "Gadgets", "coilbox_p
 /// file in place leaves the folder looking untouched, and a change made since
 /// the last scan would never load.
 fn write_scratch_file(dir: &Path, relative: &[&str], contents: &str) -> Result<(), String> {
-    let target = relative
-        .iter()
-        .fold(dir.to_path_buf(), |path, part| path.join(part));
+    let target = scratch_file(dir, relative)?;
     if let Some(parent) = target.parent() {
         std::fs::create_dir_all(parent)
             .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
@@ -3548,6 +3680,15 @@ fn write_scratch_game(
     sandbox: Option<&sandbox::Sandbox>,
     runtime_src: Option<&Path>,
 ) -> Result<(), String> {
+    // Every folder is checked before the first file is written.
+    for relative in [
+        SCRATCH_MODINFO,
+        SCRATCH_SIDEDATA,
+        SCRATCH_GADGET,
+        SCRATCH_BUILD_LIST,
+    ] {
+        scratch_file(dir, relative)?;
+    }
     if let Some(sandbox) = sandbox {
         sandbox::write(dir, sandbox, runtime_src)?;
         // Read back through the sandbox the runtime gadget's own `VFS.Include`
@@ -3578,9 +3719,7 @@ fn write_scratch_game(
 
 /// Remove one generated file from the scratch game, if it is there.
 fn remove_scratch_file(dir: &Path, relative: &[&str]) -> Result<(), String> {
-    let target = relative
-        .iter()
-        .fold(dir.to_path_buf(), |path, part| path.join(part));
+    let target = scratch_file(dir, relative)?;
     match std::fs::remove_file(&target) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -3731,6 +3870,10 @@ fn prune_scratch_game(
         // `symlink_metadata` so a link is never followed out of the folder.
         let is_file = std::fs::symlink_metadata(&path).is_ok_and(|m| m.is_file());
         if !is_file {
+            continue;
+        }
+        if !stays_inside(&game, &path) {
+            pruned.kept.push(path.to_string_lossy().to_string());
             continue;
         }
         std::fs::remove_file(&path)
@@ -6059,5 +6202,168 @@ mod tests {
         let survey = survey_unitpics(dir.path());
         assert!(survey.png_sizes.is_empty());
         assert!(survey.other_formats.is_empty());
+    }
+
+    /// A `game.sdd` with a link at `name` to a `shared` folder beside it. A name
+    /// with an extension is a link to a file there.
+    #[cfg(unix)]
+    fn game_sharing(name: &str) -> (tempfile::TempDir, PathBuf, PathBuf) {
+        let tmp = tempfile::tempdir().unwrap();
+        let (game, shared) = (tmp.path().join("game.sdd"), tmp.path().join("shared"));
+        std::fs::create_dir_all(&shared).unwrap();
+        std::fs::write(shared.join("kept.txt"), "shared").unwrap();
+        let at = game.join(name);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        let to = if at.extension().is_some() {
+            shared.join("kept.txt")
+        } else {
+            shared.clone()
+        };
+        std::os::unix::fs::symlink(to, &at).unwrap();
+        (tmp, game, shared)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_export_stays_in_the_game() {
+        let textures: ExportTextures = serde_json::from_value(json!({
+            "atlas": { "name": "a.png", "writeAs": "coilbox_a.png" },
+            "stored": [{ "key": "b.png", "writeAs": "tank_b.png" }],
+        }))
+        .expect("textures");
+        let script = "local cobAllied = { allied = true }";
+        let all = |root: &Path| {
+            let weapons = [root.join("weapons/coilbox_tank_gun.lua")];
+            let parts = ExportParts {
+                textures: Some(&textures),
+                script: Some(script),
+                piece_collision: true,
+                unit_def: true,
+                language: Some("en"),
+                weapons: &weapons,
+                wreck: true,
+            };
+            export_targets(root, "tank", &parts)
+        };
+        for name in [
+            "objects3d",
+            "objects3d/tank.s3o",
+            "objects3d/coilbox",
+            "unittextures",
+            "unittextures/coilbox_a.png",
+            "unittextures/tank_b.png",
+            "scripts",
+            "scripts/tank.lua",
+            "scripts/coilbox",
+            "lualibs",
+            "lualibs/cob_vars.lua",
+            "weapons",
+            "features",
+            "features/coilbox",
+            "units",
+            "units/tank.lua",
+            "language",
+            "language/en/coilbox.json",
+        ] {
+            let (_tmp, game, _) = game_sharing(name);
+            let said = all(&game).expect_err(name);
+            let link = game.join(name).display().to_string();
+            assert!(said.contains(&link), "{name}: {said}");
+            assert!(said.contains("out of the game's folder"), "{name}: {said}");
+        }
+        // Links that stay in the game, in a folder that is a link itself.
+        let (tmp, game, _) = game_sharing("docs");
+        std::fs::create_dir_all(game.join("models")).unwrap();
+        std::os::unix::fs::symlink("models", game.join("objects3d")).unwrap();
+        let linked = tmp.path().join("linked.sdd");
+        std::os::unix::fs::symlink(&game, &linked).unwrap();
+        assert_eq!(all(&linked).expect("targets").len(), 11);
+        // A part that is not exported does not matter.
+        let (_tmp, game, _) = game_sharing("scripts");
+        export_targets(&game, "tank", &ExportParts::default()).expect("no script");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn each_part_of_an_export_is_written_in_the_game() {
+        let refused = |name: &str, said: String, shared: &Path| {
+            assert!(said.contains("out of the game's folder"), "{name}: {said}");
+            assert_eq!(std::fs::read_dir(shared).unwrap().count(), 1, "{name}");
+            let kept = std::fs::read_to_string(shared.join("kept.txt")).unwrap();
+            assert_eq!(kept, "shared", "{name}");
+        };
+        for name in ["units", "units/tank.lua"] {
+            let (_tmp, game, shared) = game_sharing(name);
+            let said = reexport::write_unit_def(&game, "tank", true, "return {}", None);
+            refused(name, said.unwrap_err(), &shared);
+        }
+        for name in ["scripts", "scripts/tank.lua"] {
+            let (_tmp, game, shared) = game_sharing(name);
+            let said = reexport::write_script(&game, "tank", true, "return {}", None);
+            refused(name, said.unwrap_err(), &shared);
+        }
+        for name in ["features", "features/coilbox"] {
+            let (_tmp, game, shared) = game_sharing(name);
+            let said = reexport::write_feature(&game, "tank", true, "return {}", None);
+            refused(name, said.unwrap_err(), &shared);
+        }
+        for name in ["unitpics", "unitpics/tank.png"] {
+            let (_tmp, game, shared) = game_sharing(name);
+            let known = hex_digest(b"shared");
+            let said = place_picture(&game, "tank", b"new", Some(&known));
+            refused(name, said.unwrap_err(), &shared);
+        }
+        for name in ["blender", "blender/tank.obj", "blender/skin.png"] {
+            let (_tmp, game, shared) = game_sharing(name);
+            let textures: Vec<BlenderTextureRef> = serde_json::from_value(
+                json!([{ "key": "a", "writeAs": "skin.png", "role": "colour" }]),
+            )
+            .expect("textures");
+            let own = ["tank.obj".to_string()];
+            let said = refuse_blender_ways_out(&game, &own, None, &textures);
+            refused(name, said.unwrap_err(), &shared);
+        }
+        for name in ["gamedata", "LuaRules", "LuaRules/Gadgets", "download"] {
+            let (_tmp, game, shared) = game_sharing(name);
+            let none = [None, None];
+            let said = write_scratch_game(&game, ["-", "-"], none, none, None, None, None, None);
+            refused(name, said.unwrap_err(), &shared);
+            assert!(!game.join("modinfo.lua").exists(), "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn removing_old_files_stays_in_the_game() {
+        let digests = [hex_digest(b"ours")];
+        for (name, file) in [
+            ("objects3d", "tank.s3o"),
+            ("weapons", "coilbox_tank_gun.lua"),
+        ] {
+            let (_tmp, game, shared) = game_sharing(name);
+            std::fs::write(shared.join(file), "ours").unwrap();
+            std::fs::create_dir_all(game.join("units")).unwrap();
+            std::fs::write(game.join("units/tank.lua"), "ours").unwrap();
+
+            let sorted = sort_stale_files(&game, "tank", &digests, false).expect("sorted");
+
+            assert_eq!(sorted.kept.len(), 1, "{name}");
+            assert!(sorted.kept[0].ends_with(file), "{name}");
+            assert_eq!(sorted.ours.len(), 1, "{name}");
+            assert!(!game.join("units/tank.lua").exists());
+            assert!(shared.join(file).is_file(), "{name}");
+        }
+
+        let (tmp, game, shared) = game_sharing("unittextures");
+        let folder = "coilbox-lego-test.sdd";
+        std::fs::create_dir_all(tmp.path().join("games")).unwrap();
+        let scratch = tmp.path().join("games").join(folder);
+        std::fs::rename(&game, &scratch).unwrap();
+        std::fs::write(shared.join("skin.png"), "png").unwrap();
+        let pruned =
+            prune_scratch_game(tmp.path(), folder, &[], &["skin.png".into()]).expect("pruned");
+        assert!(pruned.removed.is_empty());
+        assert_eq!(pruned.kept.len(), 1);
+        assert!(shared.join("skin.png").is_file());
     }
 }

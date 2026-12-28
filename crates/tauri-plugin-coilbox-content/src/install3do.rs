@@ -34,6 +34,7 @@ use serde::Serialize;
 use serde_json::json;
 
 use coilbox_gamebackup::key;
+use coilbox_springlua::refuse_way_out;
 
 /// What a backup file this feature wrote is named after the file it holds a
 /// copy of. Distinct from a plain `.bak` so [`undo`] only ever restores what
@@ -117,8 +118,17 @@ fn model_stems(out_dir: &Path) -> Result<Vec<String>, String> {
             out_dir.display()
         ));
     }
-    let mut out = Vec::new();
-    collect_stems(&root, &root, &mut out);
+    let mut files = Vec::new();
+    collect_files(&root, Path::new(""), &mut files)?;
+    let mut out: Vec<String> = files
+        .iter()
+        .filter(|rel| {
+            rel.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("s3o"))
+        })
+        .map(|rel| key(&rel.with_extension("")))
+        .collect();
     out.sort();
     if out.is_empty() {
         return Err(format!(
@@ -129,47 +139,37 @@ fn model_stems(out_dir: &Path) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-fn collect_stems(root: &Path, at: &Path, out: &mut Vec<String>) {
-    let Ok(entries) = std::fs::read_dir(at) else {
-        return;
-    };
-    for entry in entries.flatten() {
+/// Every file under `src` in the folder `rel` of it, by its path from `src`. A
+/// linked folder is not gone into.
+fn collect_files(src: &Path, rel: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
+    let at = src.join(rel);
+    let entries =
+        std::fs::read_dir(&at).map_err(|e| format!("could not read {}: {e}", at.display()))?;
+    for entry in entries {
+        let entry =
+            entry.map_err(|e| format!("could not read an entry under {}: {e}", at.display()))?;
         let path = entry.path();
-        if path.is_dir() {
-            collect_stems(root, &path, out);
-        } else if path
-            .extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(|e| e.eq_ignore_ascii_case("s3o"))
-        {
-            if let Ok(rel) = path.strip_prefix(root) {
-                out.push(key(&rel.with_extension("")));
-            }
+        let child = rel.join(entry.file_name());
+        if !path.is_dir() {
+            out.push(child);
+        } else if !path.is_symlink() {
+            collect_files(src, &child, out)?;
         }
     }
+    Ok(())
 }
 
-/// Recursively copy `src` into `dst`, creating `dst`, and say how many files
-/// landed.
-fn copy_tree(src: &Path, dst: &Path) -> Result<usize, String> {
-    std::fs::create_dir_all(dst).map_err(|e| format!("could not create {}: {e}", dst.display()))?;
-    let mut count = 0;
-    for entry in
-        std::fs::read_dir(src).map_err(|e| format!("could not read {}: {e}", src.display()))?
-    {
-        let entry =
-            entry.map_err(|e| format!("could not read an entry under {}: {e}", src.display()))?;
-        let from = entry.path();
-        let to = dst.join(entry.file_name());
-        if from.is_dir() {
-            count += copy_tree(&from, &to)?;
-        } else {
-            std::fs::copy(&from, &to)
-                .map_err(|e| format!("could not copy {}: {e}", from.display()))?;
-            count += 1;
+/// Copy each of `files` from `src` into the same place in `dst`.
+fn copy_files(src: &Path, dst: &Path, files: &[PathBuf]) -> Result<(), String> {
+    for rel in files {
+        let (from, to) = (src.join(rel), dst.join(rel));
+        if let Some(parent) = to.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
         }
+        std::fs::copy(&from, &to).map_err(|e| format!("could not copy {}: {e}", from.display()))?;
     }
-    Ok(count)
+    Ok(())
 }
 
 /// Where a backup of `path` goes.
@@ -228,20 +228,37 @@ fn find_file(path: &Path) -> Option<PathBuf> {
 /// Every `.lua` and `.fbi` file under `root`. Balanced Annihilation and most
 /// Recoil-era games write unit definitions as Lua tables. XTA and Basically
 /// OTA still write them in Total Annihilation's `.fbi` format (issue #2630).
-fn def_files_under(root: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    walk_defs(root, &mut out);
-    out
+///
+/// A linked folder is not gone into. One in the game is found under its real
+/// name. One under `units/` that leads out of the game is refused, because a
+/// definition there could go on naming a model that is no longer there.
+fn def_files_under(root: &Path) -> Result<Vec<PathBuf>, String> {
+    let (mut out, mut linked) = (Vec::new(), Vec::new());
+    walk_defs(root, &mut out, &mut linked);
+    let in_units = |path: &&PathBuf| {
+        path.strip_prefix(root)
+            .ok()
+            .and_then(|rel| rel.iter().next())
+            .is_some_and(|top| top.eq_ignore_ascii_case("units"))
+    };
+    for path in linked.iter().filter(in_units) {
+        refuse_way_out(root, path)?;
+    }
+    Ok(out)
 }
 
-fn walk_defs(at: &Path, out: &mut Vec<PathBuf>) {
+fn walk_defs(at: &Path, out: &mut Vec<PathBuf>, linked: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(at) else {
         return;
     };
     for entry in entries.flatten() {
         let path = entry.path();
         if path.is_dir() {
-            walk_defs(&path, out);
+            if path.is_symlink() {
+                linked.push(path);
+            } else {
+                walk_defs(&path, out, linked);
+            }
         } else if path
             .extension()
             .and_then(|e| e.to_str())
@@ -337,6 +354,39 @@ fn patch_objectnames(text: &str, stems: &BTreeSet<String>) -> Option<String> {
     changed.then_some(out)
 }
 
+/// Each unit definition in the game that names a converted model's `.3do`
+/// extension, with what it is to hold instead. Refused when a link leads one of
+/// them, or its backup, out of the game.
+fn patched_defs(
+    game_dir: &Path,
+    stems: &BTreeSet<String>,
+) -> Result<Vec<(PathBuf, Vec<u8>)>, String> {
+    let mut out = Vec::new();
+    for path in def_files_under(game_dir)? {
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
+        let fbi = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(is_fbi_ext);
+        let patched = if fbi {
+            patch_fbi_objectname(&bytes, stems)
+        } else {
+            std::str::from_utf8(&bytes)
+                .ok()
+                .and_then(|text| patch_objectnames(text, stems))
+                .map(String::into_bytes)
+        };
+        if let Some(patched) = patched {
+            refuse_way_out(game_dir, &path)?;
+            refuse_way_out(game_dir, &backup_path(&path))?;
+            out.push((path, patched));
+        }
+    }
+    Ok(out)
+}
+
 /// Install a batch `.3do` conversion's output (from `out_dir`) into the game
 /// at `game_dir`: copy the converted models and sheets in, move aside every
 /// original `.3do` they replace, and strip the extension from any unit
@@ -345,14 +395,35 @@ fn patch_objectnames(text: &str, stems: &BTreeSet<String>) -> Option<String> {
 /// Safe to run again: a model or file already backed up by an earlier run is
 /// left alone rather than re-processed, so a second install can never
 /// overwrite the backup with already-patched state.
+///
+/// Refused before anything is changed when a link leads any of the files out of
+/// the game.
 pub fn install(game_dir: &Path, out_dir: &Path) -> Result<InstallOutcome, String> {
     require_sdd(game_dir)?;
     require_in_games_dir(game_dir)?;
     let stems = model_stems(out_dir)?;
 
-    let files_copied = copy_tree(out_dir, game_dir)?;
-
     let stems_lower: BTreeSet<String> = stems.iter().map(|s| s.to_ascii_lowercase()).collect();
+    let mut files = Vec::new();
+    collect_files(out_dir, Path::new(""), &mut files)?;
+
+    for rel in &files {
+        refuse_way_out(game_dir, &game_dir.join(rel))?;
+    }
+    for stem in &stems {
+        let named = [
+            expected_original(game_dir, stem),
+            resolve_original(game_dir, stem),
+        ];
+        for path in named.iter().flatten() {
+            refuse_way_out(game_dir, path)?;
+            refuse_way_out(game_dir, &backup_path(path))?;
+        }
+    }
+    patched_defs(game_dir, &stems_lower)?;
+
+    copy_files(out_dir, game_dir, &files)?;
+    let files_copied = files.len();
 
     let mut originals_moved_aside = Vec::new();
     let mut already_installed = Vec::new();
@@ -387,25 +458,7 @@ pub fn install(game_dir: &Path, out_dir: &Path) -> Result<InstallOutcome, String
     }
 
     let mut unit_defs_patched = Vec::new();
-    for path in def_files_under(game_dir) {
-        let Ok(bytes) = std::fs::read(&path) else {
-            continue;
-        };
-        let fbi = path
-            .extension()
-            .and_then(|e| e.to_str())
-            .is_some_and(is_fbi_ext);
-        let patched = if fbi {
-            patch_fbi_objectname(&bytes, &stems_lower)
-        } else {
-            std::str::from_utf8(&bytes)
-                .ok()
-                .and_then(|text| patch_objectnames(text, &stems_lower))
-                .map(String::into_bytes)
-        };
-        let Some(patched) = patched else {
-            continue;
-        };
+    for (path, patched) in patched_defs(game_dir, &stems_lower)? {
         let backup = backup_path(&path);
         if !backup.exists() {
             std::fs::copy(&path, &backup)
@@ -878,5 +931,96 @@ mod tests {
             "undo put the old content back, which is as much a content \
              change as the install was"
         );
+    }
+
+    /// Every file and link under `at`, with what each file holds.
+    #[cfg(unix)]
+    fn listing(at: &Path) -> Vec<(PathBuf, Option<Vec<u8>>)> {
+        let mut out = Vec::new();
+        for entry in std::fs::read_dir(at).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() && !path.is_symlink() {
+                out.extend(listing(&path));
+                out.push((path, None));
+            } else {
+                let bytes = std::fs::read(&path).ok();
+                out.push((path, bytes));
+            }
+        }
+        out.sort();
+        out
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_conversion_is_installed_in_the_game_only() {
+        for (i, name) in [
+            "objects3d",
+            "unittextures",
+            "unittextures/3do",
+            "objects3d/armcom.s3o",
+            "objects3d/armcom.3do",
+            "units/armdrag.lua",
+            "units",
+            "units/more",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let (game, out) = fixture(&format!("links-{i}"));
+            let shared = game.parent().unwrap().join("shared");
+            let at = game.join(name);
+            // What the game has there is in the shared folder instead.
+            let to = shared.join(name);
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+            if at.exists() {
+                std::fs::rename(&at, &to).unwrap();
+            } else if name.ends_with(".s3o") {
+                write(&to, "shared");
+            } else {
+                std::fs::create_dir_all(&to).unwrap();
+            }
+            std::os::unix::fs::symlink(&to, &at).unwrap();
+            let before = (listing(&game), listing(&shared));
+
+            let said = install(&game, &out).expect_err(name);
+
+            assert!(said.contains("out of the game's folder"), "{name}: {said}");
+            assert!(said.contains(name), "{name}: {said}");
+            assert_eq!((listing(&game), listing(&shared)), before, "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_conversion_goes_through_links_in_the_game_and_ends() {
+        use std::os::unix::fs::symlink;
+        let (game, out) = fixture("inner-links");
+        std::fs::rename(game.join("objects3d"), game.join("models")).unwrap();
+        symlink("models", game.join("objects3d")).unwrap();
+        // A folder to skip, and two links that lead round in a circle.
+        let shared = game.parent().unwrap().join("shared");
+        write(&shared.join("a.lua"), "objectname = \"ARMDRAG.3do\"");
+        symlink(&shared, game.join("docs")).unwrap();
+        for at in [&game, &out] {
+            symlink(".", at.join("objects3d/up")).unwrap();
+            symlink("..", at.join("objects3d/top")).unwrap();
+        }
+        let linked = game.parent().unwrap().join("linked.sdd");
+        symlink(&game, &linked).unwrap();
+
+        let outcome = install(&linked, &out).expect("install");
+
+        assert_eq!(outcome.files_copied, 3);
+        assert_eq!(outcome.unit_defs_patched, ["units/armdrag.lua"]);
+        assert_eq!(outcome.originals_moved_aside.len(), 2);
+        assert!(game.join("models/armcom.s3o").is_file());
+        assert_eq!(status(&linked), 3);
+        assert_eq!(undo(&linked).expect("undo").restored.len(), 3);
+        assert!(game.join("models/armcom.3do").is_file());
+        assert!(std::fs::read_to_string(shared.join("a.lua"))
+            .unwrap()
+            .contains(".3do"));
     }
 }

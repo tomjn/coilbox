@@ -127,7 +127,7 @@ pub struct FileDiff {
 
 /// Every file under `game_dir` that carries a workshop backup or created
 /// marker (issue #2636), each with the diff between what coilbox found and
-/// what is there now.
+/// what is there now. One that a link leads out of the game is left out.
 pub fn disk_diffs(game_dir: &Path) -> Result<Vec<FileDiff>, String> {
     require_loose_game(game_dir)?;
     // An `.fbi` file from the Total Annihilation era may not be UTF-8 (issue
@@ -137,6 +137,7 @@ pub fn disk_diffs(game_dir: &Path) -> Result<Vec<FileDiff>, String> {
             .map(|bytes| coilbox_tdf::decode(&bytes).0)
             .map_err(|e| format!("could not read {}: {e}", path.display()))
     };
+    let inside = |path: &Path| coilbox_springlua::stays_inside(game_dir, path);
     let rel = |file: &Path| coilbox_gamebackup::key(file.strip_prefix(game_dir).unwrap_or(file));
 
     let mut out = Vec::new();
@@ -144,6 +145,9 @@ pub fn disk_diffs(game_dir: &Path) -> Result<Vec<FileDiff>, String> {
         let Some(file) = coilbox_gamebackup::without_suffix(&backup, MARKERS.backup) else {
             continue;
         };
+        if !inside(&backup) || !inside(&file) {
+            continue;
+        }
         let old = read(&backup)?;
         let new = read(&file)?;
         out.push(FileDiff {
@@ -156,6 +160,9 @@ pub fn disk_diffs(game_dir: &Path) -> Result<Vec<FileDiff>, String> {
         let Some(file) = coilbox_gamebackup::without_suffix(&marker, MARKERS.created) else {
             continue;
         };
+        if !inside(&file) {
+            continue;
+        }
         let new = read(&file)?;
         out.push(FileDiff {
             file: rel(&file),
@@ -301,5 +308,35 @@ mod tests {
         let game = root.path().join("elsewhere/dev.sdd");
         std::fs::create_dir_all(&game).unwrap();
         assert!(disk_diffs(&game).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_diffs_are_of_files_in_the_game() {
+        use std::os::unix::fs::symlink;
+        let (root, game) = game();
+        let shared = root.path().join("shared.lua");
+        std::fs::write(&shared, "shared").unwrap();
+        let backup = |name: &str| game.join("units").join(format!("{name}{}", MARKERS.backup));
+        let created = |name: &str| {
+            game.join("units")
+                .join(format!("{name}{}", MARKERS.created))
+        };
+        for name in ["own.lua", "old.lua"] {
+            std::fs::write(game.join("units").join(name), "new").unwrap();
+        }
+        std::fs::write(backup("own.lua"), "old").unwrap();
+        // The backup, the file it is of, and a file coilbox made.
+        symlink(&shared, backup("old.lua")).unwrap();
+        for name in ["now.lua", "made.lua"] {
+            symlink(&shared, game.join("units").join(name)).unwrap();
+        }
+        std::fs::write(backup("now.lua"), "old").unwrap();
+        std::fs::write(created("made.lua"), "").unwrap();
+
+        let diffs = disk_diffs(&game).unwrap();
+
+        let files: Vec<_> = diffs.iter().map(|d| d.file.as_str()).collect();
+        assert_eq!(files, ["units/own.lua"]);
     }
 }

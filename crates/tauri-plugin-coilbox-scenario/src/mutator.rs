@@ -11,10 +11,8 @@
 //! trail, and deleting that folder undoes everything this flow ever wrote. It is
 //! the same shape as lego's scratch game (`src/lego/scratchGame.ts`).
 
-use coilbox_springlua::resolve_case;
+use coilbox_springlua::{refuse_way_out, resolve_case, stays_inside};
 use std::path::{Path, PathBuf};
-
-use crate::runtime::refuse_way_out;
 
 /// The mutator's folder name. Fixed here rather than passed in, so this module
 /// can only ever write to coilbox's own game and never into an install.
@@ -104,14 +102,15 @@ pub fn writable_mission_dir(dir: &Path, scenario_id: &str) -> Result<PathBuf, St
 /// so this is how a player finds out what has accumulated (issue #814). Only
 /// directories are listed, which is what leaves the runtime's own
 /// `missions/runtime.lua` and the game's `missions/extensions.lua` out: they are
-/// files, and neither is a mission.
+/// files, and neither is a mission. A folder that a link leads out of the game is
+/// not listed either.
 pub fn list_missions(dir: &Path) -> Vec<String> {
     let Ok(entries) = std::fs::read_dir(missions_dir(dir)) else {
         return Vec::new();
     };
     let mut found: Vec<String> = entries
         .flatten()
-        .filter(|entry| entry.path().is_dir())
+        .filter(|entry| entry.path().is_dir() && stays_inside(dir, &entry.path()))
         .filter_map(|entry| entry.file_name().to_str().map(str::to_string))
         .filter(|name| !name.starts_with('.'))
         .collect();

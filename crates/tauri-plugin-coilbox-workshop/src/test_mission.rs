@@ -25,6 +25,7 @@
 use crate::compile::CompiledFile;
 use crate::mutator;
 use coilbox_portable::valid_id;
+use coilbox_springlua::refuse_way_out;
 use std::path::Path;
 use tauri_plugin_coilbox_scenario::runtime;
 
@@ -34,7 +35,7 @@ use tauri_plugin_coilbox_scenario::runtime;
 /// `modinfo` starts the folder afresh: it is cleared and holds that `modinfo.lua`
 /// before anything else is added. `None` adds to what is there, and refuses a
 /// folder with no `modinfo.lua` rather than leaving files in something the
-/// engine cannot launch.
+/// engine cannot launch, and a folder that a link leads the mission out of.
 pub fn write(
     dir: &Path,
     runtime_src: Option<&Path>,
@@ -62,14 +63,15 @@ pub fn write(
             }
         }
     }
+    let folder = dir.join("missions").join(mission_id);
+    let target = folder.join("mission.lua");
+    refuse_way_out(dir, &target)?;
     let mut files = match runtime_src {
         Some(src) => runtime::install(src, dir)?,
         None => Vec::new(),
     };
-    let folder = dir.join("missions").join(mission_id);
     std::fs::create_dir_all(&folder)
         .map_err(|e| format!("could not create {}: {e}", folder.display()))?;
-    let target = folder.join("mission.lua");
     std::fs::write(&target, mission)
         .map_err(|e| format!("could not write {}: {e}", target.display()))?;
     files.push(format!("missions/{mission_id}/mission.lua"));
@@ -193,5 +195,38 @@ mod tests {
         let empty = tempfile::tempdir().expect("tempdir");
         let game = game_with_compiled_files();
         assert!(write(game.path(), Some(empty.path()), "t-1", "return {}", None).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_test_mission_is_written_in_its_folder() {
+        use std::os::unix::fs::symlink;
+        let src = runtime_tree();
+        for link in ["missions", "missions/t-1", "missions/t-1/mission.lua"] {
+            let game = game_with_compiled_files();
+            let shared = tempfile::tempdir().expect("tempdir");
+            let file = shared.path().join("mission.lua");
+            std::fs::write(&file, "shared").expect("write");
+            let at = game.path().join(link);
+            std::fs::create_dir_all(at.parent().unwrap()).expect("mkdir");
+            let to = if link.ends_with(".lua") {
+                &file
+            } else {
+                shared.path()
+            };
+            symlink(to, &at).expect("link");
+
+            let said =
+                write(game.path(), Some(src.path()), "t-1", "return {}", None).expect_err(link);
+
+            assert!(said.contains("out of the game's folder"), "{link}: {said}");
+            assert!(!game.path().join("luarules").exists(), "{link}");
+            assert_eq!(
+                std::fs::read_dir(shared.path()).unwrap().count(),
+                1,
+                "{link}"
+            );
+            assert_eq!(std::fs::read_to_string(&file).expect("read"), "shared");
+        }
     }
 }

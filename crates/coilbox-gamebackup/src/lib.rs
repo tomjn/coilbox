@@ -79,7 +79,9 @@ pub fn without_suffix(marker: &Path, suffix: &str) -> Option<PathBuf> {
 
 /// Every file under `root` whose name ends in `suffix`. A `.git` folder is
 /// skipped: a game kept in git has one, nothing coilbox writes goes there, and
-/// it can hold more files than the game itself.
+/// it can hold more files than the game itself. A linked folder is not gone into:
+/// one in `root` is found under its real name. A file that is a link is listed,
+/// because the original kept aside may have been one.
 pub fn collect(root: &Path, suffix: &str) -> Vec<PathBuf> {
     let mut out = Vec::new();
     walk(root, suffix, &mut out);
@@ -96,7 +98,7 @@ fn walk(at: &Path, suffix: &str, out: &mut Vec<PathBuf>) {
         let name = entry.file_name();
         let name = name.to_string_lossy();
         if path.is_dir() {
-            if name != ".git" {
+            if name != ".git" && !path.is_symlink() {
                 walk(&path, suffix, out);
             }
         } else if name.ends_with(suffix) {
@@ -105,13 +107,21 @@ fn walk(at: &Path, suffix: &str, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// Create the file `path`, in place of a link of that name.
+fn create(path: &Path) -> std::io::Result<std::fs::File> {
+    if path.is_symlink() {
+        std::fs::remove_file(path)?;
+    }
+    std::fs::File::create(path)
+}
+
 /// Write `bytes` to `path` so that a reader sees either the old file or the
 /// new one, never half of each: write a temporary file beside it, flush it to
 /// disk, then rename it over `path`.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let temp = with_suffix(path, ".coilbox-tmp");
     let result = (|| {
-        let mut file = std::fs::File::create(&temp)?;
+        let mut file = create(&temp)?;
         file.write_all(bytes)?;
         file.sync_all()?;
         std::fs::rename(&temp, path)
@@ -177,6 +187,9 @@ impl Markers {
     /// returns to the file as it was before coilbox first touched it. A path
     /// with nothing at it gets a created marker before the file is written, so
     /// there is never a moment when coilbox's file exists unmarked.
+    ///
+    /// It does not know the game's folder, so the caller first checks that no
+    /// link leads `path` out of it.
     pub fn write(&self, path: &Path, bytes: &[u8]) -> Result<(), String> {
         let backup = with_suffix(path, self.backup);
         let created = with_suffix(path, self.created);
@@ -185,15 +198,14 @@ impl Markers {
             return write_atomic(path, bytes).map_err(|e| format!("could not write {shown}: {e}"));
         }
         if !path.exists() {
-            std::fs::write(&created, b"")
-                .map_err(|e| format!("could not mark {shown} as new: {e}"))?;
+            create(&created).map_err(|e| format!("could not mark {shown} as new: {e}"))?;
             return write_atomic(path, bytes).map_err(|e| format!("could not write {shown}: {e}"));
         }
         // The new content goes to disk before the original moves, so a
         // failure here leaves the original exactly where it was.
         let temp = with_suffix(path, ".coilbox-tmp");
         let staged = (|| {
-            let mut file = std::fs::File::create(&temp)?;
+            let mut file = create(&temp)?;
             file.write_all(bytes)?;
             file.sync_all()
         })();
@@ -413,5 +425,111 @@ mod tests {
         let packed = dir.path().join("games/dev.sdz");
         std::fs::write(&packed, "zip").unwrap();
         assert!(!is_sdd(&packed));
+    }
+
+    /// A `game` folder with a `units` folder, beside a `shared` one.
+    #[cfg(unix)]
+    fn folders() -> (tempfile::TempDir, PathBuf, PathBuf) {
+        let tmp = tempfile::tempdir().unwrap();
+        let (game, shared) = (tmp.path().join("game"), tmp.path().join("shared"));
+        std::fs::create_dir_all(game.join("units")).unwrap();
+        std::fs::create_dir_all(&shared).unwrap();
+        (tmp, game, shared)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn undo_and_accept_work_on_the_folder_only() {
+        let (_tmp, game, shared) = folders();
+        std::fs::write(shared.join("a.lua"), "original").unwrap();
+        MARKERS.write(&shared.join("a.lua"), b"changed").unwrap();
+        MARKERS.write(&shared.join("b.lua"), b"new").unwrap();
+        std::os::unix::fs::symlink(&shared, game.join("units/more")).unwrap();
+        // A link whose own name ends in the suffix is no backup either.
+        std::os::unix::fs::symlink(&shared, game.join("units/c.lua.test-backup")).unwrap();
+
+        assert!(MARKERS.status(&game).is_empty());
+        assert_eq!(MARKERS.undo(&game).unwrap(), Undone::default());
+        assert!(MARKERS.accept(&game).unwrap().is_empty());
+
+        assert_eq!(read(&shared.join("a.lua")), "changed");
+        assert_eq!(read(&shared.join("a.lua.test-backup")), "original");
+        assert_eq!(read(&shared.join("b.lua")), "new");
+        assert!(shared.join("b.lua.test-created").is_file());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_written_through_an_inner_link_is_undone_once() {
+        let (tmp, game, _) = folders();
+        std::fs::write(game.join("units/a.lua"), "original").unwrap();
+        std::os::unix::fs::symlink("units", game.join("again")).unwrap();
+        std::os::unix::fs::symlink(&game, tmp.path().join("linked")).unwrap();
+        MARKERS
+            .write(&game.join("again/a.lua"), b"changed")
+            .unwrap();
+
+        // The game's folder may be a link itself.
+        let undone = MARKERS.undo(&tmp.path().join("linked")).unwrap();
+
+        assert_eq!(undone.restored, vec!["units/a.lua"]);
+        assert_eq!(read(&game.join("units/a.lua")), "original");
+        assert!(MARKERS.status(&game).is_empty());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_backup_that_is_a_link_is_put_back() {
+        let (_tmp, game, shared) = folders();
+        std::fs::write(shared.join("a.lua"), "shared").unwrap();
+        let file = game.join("units/a.lua");
+        std::os::unix::fs::symlink(shared.join("a.lua"), &file).unwrap();
+        MARKERS.write(&file, b"changed").unwrap();
+        assert_eq!(MARKERS.status(&game).backups, 1);
+
+        MARKERS.undo(&game).unwrap();
+
+        assert!(file.is_symlink());
+        assert_eq!(read(&file), "shared");
+    }
+
+    /// Each link doubles the folders at every level, so going into them would
+    /// not end.
+    #[cfg(unix)]
+    #[test]
+    fn folders_linked_to_each_other_are_listed_once() {
+        let (_tmp, game, _) = folders();
+        std::fs::write(game.join("units/a.lua"), "original").unwrap();
+        MARKERS.write(&game.join("units/a.lua"), b"new").unwrap();
+        std::os::unix::fs::symlink(".", game.join("units/up")).unwrap();
+        std::os::unix::fs::symlink("..", game.join("units/top")).unwrap();
+
+        assert_eq!(MARKERS.status(&game).backups, 1);
+    }
+
+    /// A write makes files of its own beside `path`. A link with the name of
+    /// one is replaced, and what it leads to stays as it is.
+    #[cfg(unix)]
+    #[test]
+    fn a_write_replaces_a_link_with_the_name_of_its_own_file() {
+        let (_tmp, game, shared) = folders();
+        let kept = shared.join("kept.txt");
+        std::fs::write(&kept, "shared").unwrap();
+        let (old, new) = (game.join("units/a.lua"), game.join("units/b.lua"));
+        std::fs::write(&old, "original").unwrap();
+        for file in [&old, &new] {
+            std::os::unix::fs::symlink(&kept, with_suffix(file, ".coilbox-tmp")).unwrap();
+        }
+        std::os::unix::fs::symlink(shared.join("none"), with_suffix(&new, ".test-created"))
+            .unwrap();
+
+        MARKERS.write(&old, b"changed").unwrap();
+        MARKERS.write(&new, b"made").unwrap();
+
+        assert_eq!(read(&old), "changed");
+        assert_eq!(read(&new), "made");
+        assert_eq!(read(&kept), "shared");
+        assert!(!shared.join("none").exists());
+        assert!(!old.is_symlink() && !new.is_symlink());
     }
 }
