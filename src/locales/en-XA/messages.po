@@ -28302,6 +28302,10 @@ msgstr ""
 msgid "Look for Zero-K on Steam"
 msgstr ""
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+msgid "Look from above"
+msgstr ""
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 msgid "Look up"
 msgstr ""
@@ -43146,6 +43150,7 @@ msgstr ""
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/mapconv/pages/components/MapPreview3D.tsx
 msgid "Show the whole map"
 msgstr ""
 

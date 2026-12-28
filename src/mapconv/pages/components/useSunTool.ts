@@ -117,6 +117,8 @@ export function useSunTool({
         from: latest.current.angles,
         to: null,
       };
+      // From above, a drag would move the map.
+      controls.enabled = false;
       dom.setPointerCapture?.(event.pointerId);
       dom.style.cursor = "grabbing";
     };
@@ -137,6 +139,7 @@ export function useSunTool({
       const done = drag;
       drag = null;
       dom.style.cursor = "grab";
+      if (done) controls.enabled = true;
       if (!done?.to) return;
       const moved =
         done.to.direction !== done.from.direction ||
@@ -148,12 +151,12 @@ export function useSunTool({
       if (drag && event.pointerId === drag.pointer) end(true);
     };
     const onCancel = () => end(false);
-    dom.addEventListener("pointerdown", onDown);
+    dom.addEventListener("pointerdown", onDown, { capture: true });
     dom.addEventListener("pointermove", onMove);
     dom.addEventListener("pointerup", onUp);
     dom.addEventListener("pointercancel", onCancel);
     return () => {
-      dom.removeEventListener("pointerdown", onDown);
+      dom.removeEventListener("pointerdown", onDown, { capture: true });
       dom.removeEventListener("pointermove", onMove);
       dom.removeEventListener("pointerup", onUp);
       dom.removeEventListener("pointercancel", onCancel);
