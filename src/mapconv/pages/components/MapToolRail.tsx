@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Button } from "@picoframe/frame";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
@@ -44,6 +45,7 @@ export function MapToolRail({
               .filter((tool) => tool.group === group.id)
               .map((tool) => {
                 const on = tool.id === toolId;
+                const key = tool.hotkey;
                 return (
                   <Tooltip key={tool.id}>
                     <TooltipTrigger asChild>
@@ -55,6 +57,7 @@ export function MapToolRail({
                         // The tooltip is out of a screen reader's reach.
                         aria-label={tool.label}
                         aria-pressed={on}
+                        aria-keyshortcuts={key}
                       >
                         <tool.icon className="size-4" />
                       </Button>
@@ -62,6 +65,7 @@ export function MapToolRail({
                     <TooltipContent side="right" className="max-w-56">
                       <p className="font-medium">{tool.label}</p>
                       <p className="opacity-80">{tool.what}</p>
+                      <p className="opacity-60">{t`Key ${key}`}</p>
                     </TooltipContent>
                   </Tooltip>
                 );

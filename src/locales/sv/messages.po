@@ -33120,6 +33120,7 @@ msgstr "Nyckel"
 msgid "key (optional)"
 msgstr "nyckel (valfritt)"
 
+#: src/mapconv/pages/components/MapToolRail.tsx
 #: src/scenario/pages/components/ScenarioMapSceneChrome.tsx
 #, fuzzy
 msgid "Key {key}"

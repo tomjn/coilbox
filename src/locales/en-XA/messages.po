@@ -26877,6 +26877,7 @@ msgstr ""
 msgid "key (optional)"
 msgstr ""
 
+#: src/mapconv/pages/components/MapToolRail.tsx
 #: src/scenario/pages/components/ScenarioMapSceneChrome.tsx
 msgid "Key {key}"
 msgstr ""

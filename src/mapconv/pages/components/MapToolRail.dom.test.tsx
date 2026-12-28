@@ -35,3 +35,26 @@ it("draws the tools in named groups, in order", () => {
   ]);
   expect(screen.queryByRole("heading")).toBeNull();
 });
+
+it("says each tool's key, and no two tools share one", () => {
+  render(
+    <MapToolRail
+      tools={MAP_TOOLS}
+      toolId="select"
+      onToolChange={vi.fn()}
+      history={{
+        canUndo: false,
+        canRedo: false,
+        undo: vi.fn(),
+        redo: vi.fn(),
+      }}
+    />,
+  );
+  const keys = MAP_TOOLS.map((tool) =>
+    screen
+      .getByRole("button", { name: tool.label })
+      .getAttribute("aria-keyshortcuts"),
+  );
+  expect(keys.join("")).toBe("VTPMOFBRL");
+  expect(new Set(keys).size).toBe(MAP_TOOLS.length);
+});
