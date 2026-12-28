@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
     path: "/p/coilbox-height.png",
     stamp: "1",
   })),
+  invalidate: vi.fn(),
 }));
 
 vi.mock("../../bindings", () => ({ mcConvertHeightmap: m.convert }));
@@ -22,7 +23,7 @@ vi.mock("../../imageCache", () => ({
     const { side, eightBit } = m.images[path];
     return { width: side, height: side, thumb: "", eightBit };
   },
-  invalidateImage: () => {},
+  invalidateImage: m.invalidate,
 }));
 vi.mock("./PathField", () => ({
   PathField: ({ previewPath }: { previewPath?: string | null }) => (
@@ -33,8 +34,15 @@ vi.mock("./PathField", () => ({
 /** A 1024 elmo map, which needs a 129 sample heightmap. */
 const TEXTURE = { width: 1024, height: 1024 };
 
-function Field({ path }: { path: string }) {
-  const source = useHeightSource(path, TEXTURE, "nearest", "/p", 0, () => {});
+function Field({ path, version = 0 }: { path: string; version?: number }) {
+  const source = useHeightSource(
+    path,
+    TEXTURE,
+    "nearest",
+    "/p",
+    version,
+    () => {},
+  );
   return (
     <>
       <span data-testid="read">{source.path ?? ""}</span>
@@ -54,9 +62,29 @@ const filter = () => screen.queryByRole("combobox", { name: "Shrink with" });
 afterEach(() => {
   cleanup();
   m.convert.mockClear();
+  m.invalidate.mockClear();
 });
 
 describe("the heightmap field", () => {
+  it("drops the converted file from the cache only when it was written", async () => {
+    m.images = { "/h/big.png": { side: 1024 } };
+    const view = render(<Field path="/h/big.png" />);
+    await read("/p/coilbox-height.png");
+    expect(m.invalidate).toHaveBeenCalledTimes(1);
+
+    view.rerender(<Field path="/h/big.png" version={1} />);
+    await waitFor(() => expect(m.convert).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r));
+    expect(m.invalidate).toHaveBeenCalledTimes(1);
+
+    m.convert.mockResolvedValueOnce({
+      path: "/p/coilbox-height.png",
+      stamp: "2",
+    });
+    view.rerender(<Field path="/h/big.png" version={2} />);
+    await waitFor(() => expect(m.invalidate).toHaveBeenCalledTimes(2));
+  });
+
   it("offers a filter only for a heightmap larger than needed", async () => {
     m.images = { "/h/right.png": { side: 129 }, "/h/big.png": { side: 1024 } };
     const view = render(<Field path="/h/right.png" />);

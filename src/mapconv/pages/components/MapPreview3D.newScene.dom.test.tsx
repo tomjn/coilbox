@@ -18,12 +18,22 @@ import {
 } from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { MapAppearance } from "../../bindings";
+import { imageMoved } from "../../imageFiles";
 import { MapPreview3D } from "./MapPreview3D";
 
 const m = vi.hoisted(() => ({
   /** What the ground had on it in each frame that was drawn. */
   frames: [] as { scene: number; map: unknown; relief: unknown }[],
   scenes: 0,
+  /** What reading the texture's file gives, or null where it cannot be read. */
+  file: "data:ground" as string | null,
+}));
+vi.mock("../../bindings", () => ({
+  mcFileStamps: async () => ({ stamps: ["1"] }),
+  mcImageInfo: async () => {
+    if (m.file === null) throw new Error("half a picture");
+    return { width: 4, height: 4, thumb: m.file };
+  },
 }));
 
 vi.mock("@/lib/useCanvas3D", () => ({
@@ -31,11 +41,12 @@ vi.mock("@/lib/useCanvas3D", () => ({
     hostRef: { current: HTMLElement | null },
     build: (canvas: unknown) => { dispose(): void } | undefined,
     deps: DependencyList,
+    ready = true,
   ) => {
     // biome-ignore lint/correctness/useExhaustiveDependencies: the real hook takes the caller's list too
     useLayoutEffect(() => {
       const host = hostRef.current;
-      if (!host) return;
+      if (!host || !ready) return;
       const scene = ++m.scenes;
       const domElement = document.createElement("canvas");
       host.appendChild(domElement);
@@ -66,7 +77,7 @@ vi.mock("@/lib/useCanvas3D", () => ({
         built?.dispose();
         domElement.remove();
       };
-    }, [...deps]);
+    }, [ready, ...deps]);
   },
 }));
 // What the water mirrors is drawn by the renderer, which is not here.
@@ -97,11 +108,16 @@ const SPLATS = {
   detailNormalSrc: "data:bumps",
 } as never;
 
-const view = (fog: number, textureSrc = "data:ground") => (
+const view = (
+  fog: number,
+  textureSrc: string | undefined = "data:ground",
+  texturePath?: string,
+) => (
   <PersistentStoreProvider storage={memoryStorage()}>
     <MapPreview3D
       heightWords={HEIGHTS}
-      textureSrc={textureSrc}
+      textureSrc={texturePath ? undefined : textureSrc}
+      texturePath={texturePath}
       detailSrc="data:detail"
       splats={SPLATS}
       appearance={{ fogColor: [fog, 0, 0] } as MapAppearance}
@@ -123,6 +139,7 @@ beforeEach(() => {
   loaded = [];
   m.frames = [];
   m.scenes = 0;
+  m.file = "data:ground";
   vi.spyOn(TextureLoader.prototype, "loadAsync").mockImplementation(
     async (src) => {
       const one = { src, tex: new Texture<HTMLImageElement>(), freed: 0 };
@@ -214,4 +231,28 @@ it("frees a picture that arrives after another was asked for", async () => {
   const late = loaded.find(({ src }) => src === "data:ground");
   expect(late?.freed).toBe(1);
   expect(last()?.map).toBe(loaded.find(({ src }) => src === "data:other")?.tex);
+});
+
+const fromFile = (path: string) => view(0, undefined, path);
+const drawn = () => loaded.find(({ tex }) => tex === last()?.map)?.src;
+
+it("draws a texture that could not be read, once its file is replaced", async () => {
+  m.file = null;
+  render(fromFile("/m/broken.png"));
+  await screen.findByText("3D preview unavailable.");
+  m.file = "data:whole";
+  act(() => imageMoved("/m/broken.png"));
+  await waitFor(() => expect(drawn()).toBe("data:whole"));
+  // In a canvas that is on the page, not the one the error replaced.
+  expect(document.querySelector("canvas")).not.toBeNull();
+});
+
+it("loads a changed texture into the same scene", async () => {
+  render(fromFile("/m/changed.png"));
+  await waitFor(() => expect(drawn()).toBe("data:ground"));
+  const scenes = m.scenes;
+  m.file = "data:new";
+  act(() => imageMoved("/m/changed.png"));
+  await waitFor(() => expect(drawn()).toBe("data:new"));
+  expect(m.scenes).toBe(scenes);
 });

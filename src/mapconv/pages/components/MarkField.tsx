@@ -6,6 +6,7 @@ import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { errorText } from "@/lib/helpers";
 import { getImageInfo } from "../../imageCache";
+import { useImageVersion } from "../../imageFiles";
 import { type MapDoc, type Mark, markPath } from "../../mapDoc";
 import { useImageFilters } from "./AdvancedOptions";
 import { namePicture, usePictures } from "./projectPictures";
@@ -17,6 +18,8 @@ const optionOf = (name: string) => `picture:${name}`;
 /** A mark's picture at the size of a line of text. Its name stands beside it. */
 function MarkPicture({ path }: { path: string }) {
   const [src, setSrc] = useState<string>();
+  const version = useImageVersion(path);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the trigger to read again
   useEffect(() => {
     let live = true;
     setSrc(undefined);
@@ -29,7 +32,7 @@ function MarkPicture({ path }: { path: string }) {
     return () => {
       live = false;
     };
-  }, [path]);
+  }, [path, version]);
   return (
     <span className="flex size-6 items-center justify-center">
       {src && (

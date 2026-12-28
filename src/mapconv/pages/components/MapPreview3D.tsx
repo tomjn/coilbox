@@ -54,6 +54,7 @@ import {
 } from "../../heightGrid";
 import { HEIGHTS_DELAY_MS } from "../../heightsDelay";
 import { getHeightWords, getImageInfo } from "../../imageCache";
+import { useImageVersion } from "../../imageFiles";
 import { type LiveHeights, useLiveHeights } from "../../liveHeights";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { clearOfFog } from "../../noFog";
@@ -868,6 +869,9 @@ export function MapPreview3D({
     skyboxSrc,
   ]);
 
+  const heightsVersion = useImageVersion(heightmapPath);
+  const textureVersion = useImageVersion(texturePath);
+
   // The mapconv flow hands over file paths, which are read here. The content
   // flow hands over data URLs and words, which need nothing more. Relief and
   // colour are read separately, so each goes on the map as soon as it lands
@@ -876,6 +880,7 @@ export function MapPreview3D({
   // The relief comes off the heightmap's own 16 bit words rather than a picture
   // of them, because the picture would arrive eight bits deep and band the
   // author's own terrain before they compiled it (issue #1730).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version is the trigger to read again
   useEffect(() => {
     setPathWords(null);
     setPathPicture(null);
@@ -907,7 +912,8 @@ export function MapPreview3D({
     return () => {
       cancelled = true;
     };
-  }, [heightmapPath, heightSrc, heightWords]);
+  }, [heightmapPath, heightSrc, heightWords, heightsVersion]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the version is the trigger to read again
   useEffect(() => {
     setPathTexture(null);
     setTextureFailed(false);
@@ -924,7 +930,7 @@ export function MapPreview3D({
     return () => {
       cancelled = true;
     };
-  }, [texturePath, textureSrc, forceWireframe]);
+  }, [texturePath, textureSrc, forceWireframe, textureVersion]);
 
   // What the relief and the colour come from, once each is known. The words
   // win over every picture.
@@ -1914,8 +1920,9 @@ uniform vec2 wPlane;`,
       reduceMotion,
     ],
     // Nothing to build until the map has a size, so no renderer is made for
-    // the steps before that.
-    worldWidth > 0 && worldHeight > 0,
+    // the steps before that. Nor while a failed read shows words in place of
+    // the canvas's element, which is a new one when the read works again.
+    worldWidth > 0 && worldHeight > 0 && !heightsFailed && !textureFailed,
   );
 
   // Which squares show a tile. Before the relief and the colour, which draw the frame.

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { errorText } from "../lib/helpers";
 import { HEIGHTS_DELAY_MS } from "./heightsDelay";
 import { getHeightWords, getImageInfo } from "./imageCache";
+import { useImageVersion } from "./imageFiles";
 import { type Heights, heightsOf } from "./playability";
 
 interface Grid {
@@ -98,7 +99,8 @@ export function useSourceHeights(
     words: Grid | null;
     error: string | null;
   } | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: revision is the trigger to read again
+  const version = useImageVersion(path);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: revision and version are the triggers to read again
   useEffect(() => {
     if (!path) return;
     let cancelled = false;
@@ -116,7 +118,7 @@ export function useSourceHeights(
     return () => {
       cancelled = true;
     };
-  }, [path, revision]);
+  }, [path, revision, version]);
 
   const range = useSettled(JSON.stringify([minHeight, maxHeight, noclamp]));
   const [settledMin, settledMax, settledNoclamp] = JSON.parse(range) as [
