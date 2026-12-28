@@ -64,6 +64,8 @@ Most maps give both sides the same ground and the same metal. Set the symmetry f
 
 ![Six metal spots on the island, three on each side of the axis, each with a ring for the extractor's reach, and the list of spots in the panel.](/screenshots/make-a-map/05-metal.jpg)
 
+Some games have other spots than metal, such as oil. If the game you make the map for reads those from the map, place them with the Points tool. See [Points](mapping-tools.md#points).
+
 Drag a spot to move it, and press Delete to remove it. Even out sets spots that are close to the middle amount to that amount. Under Write the spots as, Metal map image puts the spots into the compiled map, and Zero-K layout file writes the file Zero-K reads.
 
 ## 6. Draw start boxes and set start positions

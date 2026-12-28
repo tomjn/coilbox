@@ -62,5 +62,6 @@ These have no PyMapConv option, so you may not look for them:
 
 - Place metal spots, start boxes and features on the 3D view, with symmetry.
 - Write `mapinfo.lua`, `mapoptions.lua`, start boxes and the Zero-K metal layout from the panel.
+- Place points for a game to use, such as oil wells. See [Points](mapping-tools.md#points).
 - See slope, passable ground, terrain types and grass as layers on the map.
 - Test play the map in one click, and publish it to the hub.

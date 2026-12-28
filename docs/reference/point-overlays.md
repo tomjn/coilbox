@@ -4,7 +4,7 @@ A point overlay is a named list of places on a map, for a game to use as it like
 
 The engine does nothing with an overlay. A map's points have no effect until a gadget in your game reads them. There is [an example gadget](#an-example-gadget) below that you can copy.
 
-This page is for game developers. Mapmakers place the points with the Points tool in [Mapping tools](../developers/mapping-tools.md).
+This page is for game developers. Mapmakers place the points with the Points tool in Mapping tools, and [Points](../developers/mapping-tools.md#points) tells them how.
 
 ## Where the files are
 
