@@ -11,7 +11,7 @@
 //! rectangles and hands back a model, which is what lets one sheet serve one
 //! unit or a whole folder of them without this knowing the difference.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use crate::atlas::{self, Rect};
 
@@ -252,6 +252,7 @@ fn piece(source: &coilbox_3do::Piece, state: &mut Walk) -> coilbox_s3o::Piece {
     state.vertices += vertices.len();
     state.triangles += indices.len() / 3;
 
+    let mut names = HashSet::new();
     coilbox_s3o::Piece {
         name: source.name.clone(),
         // Always triangles: the fan above has already made them, and the engine
@@ -263,9 +264,10 @@ fn piece(source: &coilbox_3do::Piece, state: &mut Walk) -> coilbox_s3o::Piece {
         children: source
             .children
             .iter()
-            .enumerate()
-            .filter_map(|(i, child)| {
-                if is_dead_duplicate(child, &source.children[..i]) {
+            .filter_map(|child| {
+                let dead = is_dead_duplicate(child, &names);
+                names.insert(child.name.as_str());
+                if dead {
                     state.dropped_pieces += 1;
                     None
                 } else {
@@ -395,7 +397,7 @@ fn rect_for(prim: &coilbox_3do::Primitive, state: &mut Walk) -> Rect {
 }
 
 /// Whether `candidate` is an inert duplicate of one of the sibling pieces
-/// that came before it in the file.
+/// that came before it in the file, which have these names.
 ///
 /// The comparison is the piece's name, not its position or vertex data. Real
 /// `.3do`s reuse identical geometry deliberately: a unit's script shows one of
@@ -429,15 +431,10 @@ fn rect_for(prim: &coilbox_3do::Primitive, state: &mut Walk) -> Rect {
 /// `ARM_T1_HOV_Constructor.3do` and its XTA equivalent, share a name with an
 /// empty, childless earlier sibling (both called `beam`, under `nanogun`) and
 /// are caught by this rule.
-pub fn is_dead_duplicate(
-    candidate: &coilbox_3do::Piece,
-    earlier_siblings: &[coilbox_3do::Piece],
-) -> bool {
+pub fn is_dead_duplicate(candidate: &coilbox_3do::Piece, earlier_siblings: &HashSet<&str>) -> bool {
     candidate.children.is_empty()
         && candidate.primitives.is_empty()
-        && earlier_siblings
-            .iter()
-            .any(|sibling| sibling.name == candidate.name)
+        && earlier_siblings.contains(candidate.name.as_str())
 }
 
 #[cfg(test)]

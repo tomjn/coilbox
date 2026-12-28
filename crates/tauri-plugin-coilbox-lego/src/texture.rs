@@ -25,7 +25,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 /// Generous next to the largest unit texture in the games checked, an 8192
 /// square DDS at 64 MiB, and small enough that a mistaken pick cannot fill the
 /// disk.
-const MAX_TEXTURE_BYTES: u64 = 128 * 1024 * 1024;
+pub const MAX_TEXTURE_BYTES: u64 = 128 * 1024 * 1024;
 
 /// Where a `.s3o` names its textures, relative to the folder the game is in.
 const TEXTURE_DIR: &str = "unittextures";

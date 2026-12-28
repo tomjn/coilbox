@@ -188,13 +188,29 @@ pub fn pack(tiles: &[Tile]) -> Result<Packed, String> {
             return Ok(draw(&order, &placed, side));
         }
         if side >= MAX_SIDE {
-            return Err(format!(
-                "{} textures do not fit on a {MAX_SIDE} pixel sheet",
-                order.len()
-            ));
+            return Err(too_many(order.len()));
         }
         side *= 2;
     }
+}
+
+/// What to say of `count` textures that the largest sheet has no room for.
+pub fn too_many(count: usize) -> String {
+    format!("{count} textures do not fit on a {MAX_SIDE} pixel sheet")
+}
+
+/// The pixels of the largest sheet.
+pub const MAX_PIXELS: u64 = MAX_SIDE as u64 * MAX_SIDE as u64;
+
+/// Takes the pixels that `image` needs on a sheet off what is `left` of one, with
+/// its border and `margin` more on each side. False when they are not there: no
+/// way to pack the images fits them all then, so there is no need to read more.
+pub fn take_room(left: &mut u64, image: &RgbaImage, margin: u32) -> bool {
+    let around = 2 * u64::from(BORDER + margin);
+    let needs = (u64::from(image.width()) + around) * (u64::from(image.height()) + around);
+    let after = left.checked_sub(needs);
+    *left = after.unwrap_or(0);
+    after.is_some()
 }
 
 /// Where each tile goes on a sheet of this size, or nothing if they do not fit.
@@ -327,6 +343,22 @@ mod tests {
 
         assert!(packed.image.width() >= 256, "{}", packed.image.width());
         assert_eq!(packed.rects.len(), 20);
+    }
+
+    /// Whatever the packer puts on one sheet has room there by the count.
+    #[test]
+    fn as_many_tiles_as_a_sheet_holds_have_room_and_no_more() {
+        let one = tile("a", 62, 10).image;
+        // With the border, 32 by 32 of them fill the largest sheet.
+        let mut left = MAX_PIXELS;
+        assert!((0..32 * 32).all(|_| take_room(&mut left, &one, 0)));
+        assert_eq!(left, 0);
+        let small = tile("b", 1, 10).image;
+        assert!(!take_room(&mut left, &small, 0));
+
+        left = 100 + 16;
+        assert!(take_room(&mut left, &small, 0) && left == 107);
+        assert!(!take_room(&mut left, &small, 4));
     }
 
     /// Two tiles overlapping would draw one unit's face with another's paint.
