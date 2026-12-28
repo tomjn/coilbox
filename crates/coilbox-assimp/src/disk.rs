@@ -86,6 +86,8 @@ fn read_within(bytes: &[u8], hint: &str, most: Most) -> Result<Model, String> {
         embedded_textures: scene.num_textures(),
         ..Notes::default()
     };
+    let textures = colour_textures(&scene);
+    notes.textures = different(&textures);
     let mut tree = Tree::default();
     let above = if hint.eq_ignore_ascii_case("stl") {
         if root.name() != "<STL_BINARY>" && !ends_its_solid(bytes) {
@@ -117,8 +119,12 @@ fn read_within(bytes: &[u8], hint: &str, most: Most) -> Result<Model, String> {
         return Err("the model is larger than a unit can be".to_string());
     }
     let piece = tree.draw(&scene, &above, &mut notes);
-    let texture = colour_texture(&scene);
-    let model = sized(piece, &Metafile::default(), notes, texture);
+    let model = sized(
+        piece,
+        &Metafile::default(),
+        notes,
+        textures.into_iter().next(),
+    );
     if !is_finite(&model) {
         return Err("the model has a number in it that is not finite".to_string());
     }
@@ -299,21 +305,40 @@ fn only_child(node: &Node) -> Option<Node> {
     (node.num_children() == 1).then(|| node.child(0)).flatten()
 }
 
-/// The colour texture of the first material a mesh paints with that has one,
-/// as a file name. The path before it is a folder on the machine that made the
-/// file.
-fn colour_texture(scene: &Scene) -> Option<String> {
+/// The colour texture of each material a mesh paints with that has one, in
+/// the materials' order, as file names. The first is the model's texture.
+pub(crate) fn colour_textures(scene: &Scene) -> Vec<String> {
     let mut used: Vec<usize> = scene.meshes().map(|m| m.material_index()).collect();
     used.sort_unstable();
     used.dedup();
     used.into_iter()
         .filter_map(|index| scene.material(index))
-        .find_map(|material| {
+        .filter_map(|material| {
             texture_in(&material, TextureType::Diffuse)
                 .or_else(|| texture_in(&material, TextureType::BaseColor))
         })
-        .and_then(|path| path.rsplit(['/', '\\']).next().map(str::to_string))
-        .filter(|name| !name.is_empty())
+        .filter_map(|path| file_name(&path))
+        .collect()
+}
+
+/// How many different names a list holds.
+pub(crate) fn different(names: &[String]) -> usize {
+    names.iter().collect::<HashSet<_>>().len()
+}
+
+/// The file name of a texture's path, since what comes before it is a folder on
+/// the machine that made the file. `None` for the names Assimp makes up in a
+/// `.blend`: `*0` for a picture packed into the file, and `Procedural,num=0,...`
+/// for a texture that is no picture.
+fn file_name(path: &str) -> Option<String> {
+    let packed = path
+        .strip_prefix('*')
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+    if packed || path.starts_with("Procedural,num=") {
+        return None;
+    }
+    let name = path.rsplit(['/', '\\']).next()?;
+    (!name.is_empty()).then(|| name.to_string())
 }
 
 #[cfg(test)]
@@ -340,6 +365,17 @@ mod tests {
     fn vertices(piece: &Piece) -> usize {
         let own: usize = piece.meshes.iter().map(|m| m.vertices.len()).sum();
         own + piece.children.iter().map(vertices).sum::<usize>()
+    }
+
+    /// A `.blend` has Assimp make up a name for a picture packed into it, and
+    /// for a texture that is worked out rather than painted.
+    #[test]
+    fn a_name_assimp_made_up_is_no_texture() {
+        for made_up in ["*0", "*12", "Procedural,num=0,type=Clouds", "", "art/"] {
+            assert_eq!(file_name(made_up), None, "{made_up}");
+        }
+        assert_eq!(file_name("a/*star.png").as_deref(), Some("*star.png"));
+        assert_eq!(file_name(r"C:\art\skin.png").as_deref(), Some("skin.png"));
     }
 
     /// The turret draws the base's mesh as well as its own.
