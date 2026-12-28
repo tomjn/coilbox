@@ -26,6 +26,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BIPED, projectFromPlan } from "../bodyPlans";
+import { serializeClipboardPiece } from "../clipboard";
 import { resolveConnections } from "../connectors";
 import type { NewMesh } from "../meshGroups";
 import { type LegoProject, newProject } from "../model";
@@ -148,14 +149,20 @@ vi.mock("../useRawGeometry", () => ({
     loading: false,
     error: null,
     missingTextures: [],
+    readSince,
+    held: () => loadedRaw,
     adopt,
   }),
 }));
+/** What the hook says of a finished read of the shapes, swapped per test. */
+let readSince: number | null = null;
 const adopt = vi.fn();
 const addMeshes = vi.fn();
+const clearUnusedMeshes = vi.fn(async (..._args: unknown[]) => {});
 vi.mock("../liftIntoUnit", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../liftIntoUnit")>()),
   addMeshes: (...args: unknown[]) => addMeshes(...args),
+  clearUnusedMeshes: (...args: unknown[]) => clearUnusedMeshes(...args),
 }));
 
 /** What the view was last told of the split tool. */
@@ -320,6 +327,7 @@ function session(
     duplicate: () => [],
     onCapture: vi.fn(),
     capture: vi.fn(() => null),
+    documents: () => [project],
   };
 }
 
@@ -339,6 +347,7 @@ beforeEach(() => {
   localStorage.clear();
   packLoad = loadedPack();
   loadedRaw = null;
+  readSince = null;
 });
 
 afterEach(() => {
@@ -1448,6 +1457,78 @@ describe("merging pieces (#7281)", () => {
 
     await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
     expect(edit).not.toHaveBeenCalled();
+  });
+});
+
+describe("clearing out unused shapes (#7302)", () => {
+  const MESH = boxesMesh("m", [{ at: [0, 0, 0], half: 1 }]);
+  const page = () => (
+    <MemoryRouter initialEntries={["/lego/unit"]}>
+      <Routes>
+        <Route path="/lego/:id" element={<BuilderPage />} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+  beforeEach(() => {
+    clearUnusedMeshes.mockClear();
+  });
+
+  it("is asked for once, when the shapes have been read", async () => {
+    loadedRaw = geometryOf([MESH]);
+    const project = unitOf([meshPiece(loadedRaw, "hull", "m")]);
+    doc.current = session(project);
+    const { rerender } = render(page());
+    await screen.findByRole("button", { name: "Script" });
+    expect(clearUnusedMeshes).not.toHaveBeenCalled();
+
+    readSince = 3;
+    rerender(page());
+    expect(clearUnusedMeshes).toHaveBeenCalledTimes(1);
+    const [unitId, options] = clearUnusedMeshes.mock.calls[0] as [
+      string,
+      { since: number; documents: () => LegoProject[] },
+    ];
+    expect(unitId).toBe("unit");
+    expect(options.since).toBe(3);
+    expect(options.documents()).toEqual([project]);
+
+    doc.current = session({ ...project, name: "edited" });
+    readSince = 4;
+    rerender(page());
+    expect(clearUnusedMeshes).toHaveBeenCalledTimes(1);
+  });
+
+  it("is not asked for in a unit of parts", async () => {
+    show(unit());
+    await screen.findByRole("button", { name: "Script" });
+    expect(clearUnusedMeshes).not.toHaveBeenCalled();
+  });
+
+  it("says why a paste of a shape that is gone did nothing", async () => {
+    notice.mockReset();
+    loadedRaw = geometryOf([MESH]);
+    const project = unitOf([meshPiece(loadedRaw, "hull", "m")]);
+    const readText = vi
+      .spyOn(navigator.clipboard, "readText")
+      .mockResolvedValue(
+        serializeClipboardPiece(
+          unitOf([meshPiece(loadedRaw, "old", "gone")]),
+          "unit",
+        ),
+      );
+    show(project, "hull");
+    await screen.findByRole("button", { name: "Script" });
+    const insert = vi.spyOn(doc.current, "insert");
+    fireEvent.keyDown(window, { key: "v", ctrlKey: true, metaKey: true });
+
+    await waitFor(() => expect(notice).toHaveBeenCalledTimes(1));
+    expect(notice.mock.calls[0][0]).toMatchObject({
+      title: "Couldn't paste",
+      body: "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them.",
+    });
+    expect(insert).not.toHaveBeenCalled();
+    readText.mockRestore();
   });
 });
 

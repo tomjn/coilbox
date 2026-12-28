@@ -324,6 +324,24 @@ describe("undo and redo", () => {
     expect(session.doc().project?.name).toBe("spider");
   });
 
+  it("gives the document with every step undo and redo can go to (#7302)", () => {
+    const session = open();
+    for (const name of ["spider", "crab"]) {
+      act(() =>
+        session
+          .doc()
+          .edit((project) => ({ ...project, name }), { alone: true }),
+      );
+    }
+    act(() => session.doc().undo());
+    expect(
+      session
+        .doc()
+        .documents()
+        .map((project) => project.name),
+    ).toEqual(["spider", "walker", "crab"]);
+  });
+
   /** An undo leaves the document not matching the disk, so it saves like an
    *  edit does rather than sitting there undone and unwritten. */
   it("writes what an undo left behind", async () => {

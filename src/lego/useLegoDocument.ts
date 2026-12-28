@@ -77,6 +77,8 @@ export interface LegoDocumentSession {
   undo: () => void;
   redo: () => void;
   save: () => void;
+  /** The document and every step undo and redo can go to, as they are now. */
+  documents: () => LegoProject[];
   /** Copies the given pieces and everything under them into a self-contained
    *  document, ready to serialize onto the system clipboard. Null when none of
    *  them are in the document, same as everything else keyed by piece id. */
@@ -199,14 +201,11 @@ export function useLegoDocument(
   // Undo and redo can bring back a texture no saved unit names (#6749).
   const stateRef = useRef(state);
   stateRef.current = state;
-  useEffect(
-    () =>
-      holdTextures(() => {
-        const { project, past, future } = stateRef.current;
-        return project ? [project, ...past, ...future] : [];
-      }),
-    [],
-  );
+  const documents = useCallback(() => {
+    const { project, past, future } = stateRef.current;
+    return project ? [project, ...past, ...future] : [];
+  }, []);
+  useEffect(() => holdTextures(documents), [documents]);
 
   // Write shortly after the last edit rather than on every one, so a drag is
   // not a hundred disk writes but navigating away never loses work. Leaving the
@@ -333,6 +332,7 @@ export function useLegoDocument(
     save: () => {
       if (project) void persist(project);
     },
+    documents,
     lift,
     insert,
     duplicate: (pieceIds) => {

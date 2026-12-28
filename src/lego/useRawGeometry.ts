@@ -3,10 +3,10 @@
  * alongside the document.
  *
  * Keyed on the unit's id rather than on the document, because the document is a
- * fresh object on every edit and the geometry never changes with it: nothing in
- * the builder edits a raw mesh. A unit of parts has no sidecar and loads nothing
- * until a piece lifted from a game goes into it, and then the builder hands
- * over the geometry it wrote (`adopt`).
+ * fresh object on every edit and the file does not change with it. What does
+ * change the file, such as a split, a merge or a module put in, hands over the
+ * geometry it wrote (`adopt`). A unit of parts has no sidecar and loads nothing
+ * until a piece lifted from a game goes into it.
  *
  * A sidecar that will not load is reported rather than swallowed. It is the
  * only copy of the unit's geometry, so a unit silently drawn as an empty
@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { describeError } from "@/i18n/uiError";
 
 import { legoTextureUrl } from "../lib/assetUrl";
+import { geometryChanges } from "./liftIntoUnit";
 import { type LegoProject, pieceTextures } from "./model";
 import {
   disposeRawGeometry,
@@ -39,6 +40,13 @@ export interface RawGeometrySession {
    * unit that has not been touched in weeks.
    */
   missingTextures: string[];
+  /**
+   * `geometryChanges` when the unit was opened, once its shapes have been read
+   * from its file. Null until then, and for shapes handed over with `adopt`.
+   */
+  readSince: number | null;
+  /** The shapes held now, which `raw` has from the next render. */
+  held: () => RawGeometry | null;
   /**
    * Take geometry just written to this unit's sidecar as the unit's own,
    * rather than reading the file back (#3259).
@@ -74,7 +82,7 @@ function namedTextures(project: LegoProject | null): string {
   return JSON.stringify([...named]);
 }
 
-type Loaded = Omit<RawGeometrySession, "missingTextures" | "adopt">;
+type Loaded = Omit<RawGeometrySession, "missingTextures" | "held" | "adopt">;
 
 export function useRawGeometry(
   project: LegoProject | null,
@@ -84,11 +92,17 @@ export function useRawGeometry(
     raw: null,
     loading: projectId !== null,
     error: null,
+    readSince: null,
   });
   const [missingTextures, setMissingTextures] = useState<string[]>([]);
   // The geometry this unit holds and whose it is, so a sidecar adopted just
   // before the first lifted piece goes in is not read back a moment later.
   const held = useRef<{ id: string; raw: RawGeometry } | null>(null);
+  const ownId = project?.id;
+  const opened = useRef<{ id: string; changes: number } | null>(null);
+  if (ownId && opened.current?.id !== ownId) {
+    opened.current = { id: ownId, changes: geometryChanges(ownId) };
+  }
   // Taken apart rather than kept as one object, because the document is a
   // fresh object on every edit and this depends only on the keys and names.
   const textures = namedTextures(project);
@@ -97,17 +111,22 @@ export function useRawGeometry(
     if (!projectId) {
       if (held.current) disposeRawGeometry(held.current.raw);
       held.current = null;
-      setState({ raw: null, loading: false, error: null });
+      setState({ raw: null, loading: false, error: null, readSince: null });
       return;
     }
     if (held.current?.id === projectId) {
-      setState({ raw: held.current.raw, loading: false, error: null });
+      setState({
+        raw: held.current.raw,
+        loading: false,
+        error: null,
+        readSince: null,
+      });
       return;
     }
     if (held.current) disposeRawGeometry(held.current.raw);
     held.current = null;
     let live = true;
-    setState({ raw: null, loading: true, error: null });
+    setState({ raw: null, loading: true, error: null, readSince: null });
     loadRawGeometry(projectId).then(
       (raw) => {
         // Geometry adopted while this was reading is newer than the file was.
@@ -116,7 +135,12 @@ export function useRawGeometry(
           return;
         }
         held.current = { id: projectId, raw };
-        setState({ raw, loading: false, error: null });
+        setState({
+          raw,
+          loading: false,
+          error: null,
+          readSince: opened.current?.changes ?? null,
+        });
       },
       (error: unknown) => {
         if (!live) return;
@@ -124,6 +148,7 @@ export function useRawGeometry(
           raw: null,
           loading: false,
           error: describeError(error),
+          readSince: null,
         });
       },
     );
@@ -141,17 +166,17 @@ export function useRawGeometry(
     [],
   );
 
-  const ownId = project?.id;
   const adopt = useCallback(
     (raw: RawGeometry) => {
       if (!ownId) return;
       if (held.current && held.current.raw !== raw)
         disposeRawGeometry(held.current.raw);
       held.current = { id: ownId, raw };
-      setState({ raw, loading: false, error: null });
+      setState({ raw, loading: false, error: null, readSince: null });
     },
     [ownId],
   );
+  const heldNow = useCallback(() => held.current?.raw ?? null, []);
 
   // Re-run whenever a key changes, which is every texture change and every
   // refresh, so a store swept out from under a unit is noticed rather than
@@ -169,7 +194,7 @@ export function useRawGeometry(
     };
   }, [textures]);
 
-  return { ...state, missingTextures, adopt };
+  return { ...state, missingTextures, held: heldNow, adopt };
 }
 
 /**

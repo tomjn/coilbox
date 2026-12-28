@@ -4,7 +4,8 @@
  * The meshes are cut and written first (`cutGroups`, `addMeshes`). This is the
  * edit of the document that follows, and the only part undo covers. Both halves
  * name new meshes, so a duplicate that shares the old mesh keeps it, and so
- * does the document undo goes back to.
+ * does the document undo goes back to. A mesh nothing names any more stays in the
+ * file until the unit is next opened (`clearUnusedMeshes`).
  */
 
 import { freeMovedJoins } from "./connectors";

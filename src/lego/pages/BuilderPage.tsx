@@ -120,6 +120,7 @@ import { useInventoryView } from "../inventory";
 import { withLimits } from "../jointLimits";
 import {
   addMeshes,
+  clearUnusedMeshes,
   liftIntoUnit,
   pasteIntoUnit,
   saveModuleMeshes,
@@ -529,6 +530,22 @@ function Builder({ id }: { id: string | undefined }) {
   useEffect(() => {
     if (raw && draft) fill((project) => withMeshBoxes(project, raw));
   }, [raw, draft, fill]);
+  // The shapes nothing uses any more go once the unit is open (#7302). Once
+  // for each opening, since undo needs the ones a later edit leaves behind.
+  const { documents } = doc;
+  const { readSince, held, adopt } = geometry;
+  const unitId = draft?.id;
+  const cleared = useRef(false);
+  useEffect(() => {
+    if (readSince === null || !unitId || cleared.current) return;
+    cleared.current = true;
+    void clearUnusedMeshes(unitId, {
+      since: readSince,
+      documents,
+      held,
+      adopt,
+    });
+  }, [readSince, unitId, documents, held, adopt]);
   const effectBitmaps = useEffectBitmaps(draft);
   // A unit imported whole has no parts and no atlas, so the parts library, the
   // compound library and the atlas picker are all hidden for it. Its UVs point
@@ -2154,6 +2171,7 @@ function Builder({ id }: { id: string | undefined }) {
         draft.id,
         result.piece.sourceUnitId,
         pasted,
+        geometry.held,
       );
       if (raw) geometry.adopt(raw);
     } catch (e) {
@@ -2176,9 +2194,16 @@ function Builder({ id }: { id: string | undefined }) {
       });
     }
 
-    const inserted = doc.insert(pasted, selectedId ?? draft.rootPieceId);
+    // Read off the document, because the paste may have waited for a change to
+    // the unit's file, such as a split, that then made an edit.
+    const now = docRef.current;
+    if (!now.project) return;
+    const inserted = now.insert(
+      pasted,
+      now.selectedId ?? now.project.rootPieceId,
+    );
     if (inserted.rootPieceIds.length === 0) return;
-    doc.selectMany(inserted.rootPieceIds);
+    now.selectMany(inserted.rootPieceIds);
     for (const pieceId of inserted.rootPieceIds)
       queueTwin(pieceId, inserted.held);
   }

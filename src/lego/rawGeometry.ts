@@ -191,8 +191,9 @@ export function encodeRawGeometry(raw: RawGeometry): Uint8Array {
  * nothing from it. `keys` maps a mesh's key in `from` to its key in the result.
  * A key the result already holds is left as it is, which makes taking in the
  * same module twice add nothing, and a key `from` does not hold is skipped.
- * Nothing is ever removed, so undoing an insert and redoing it finds the meshes
- * still there.
+ * Everything in `into` stays, so undoing an insert and redoing it finds the
+ * meshes still there. `clearUnusedMeshes` takes out the ones nothing names when
+ * the unit is next opened.
  */
 export function mergeRawGeometry(
   into: RawGeometry | null,
