@@ -144,7 +144,7 @@ The panel lists every spot. Metal sets the amount of the selected spot, and of t
 
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
-Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change.
+Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
 
 Under Write the spots as:
 

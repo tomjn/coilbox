@@ -66029,6 +66029,11 @@ msgstr "Використати типову"
 msgid "Use each piece instead"
 msgstr "Натомість використати кожен елемент"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "Use for all spots"
+msgstr "Застосувати до всіх точок"
+
 #: src/direct/QuickRoom.tsx
 #, fuzzy
 msgid "Use Host on LAN to pick a name."

@@ -53553,6 +53553,10 @@ msgstr ""
 msgid "Use each piece instead"
 msgstr ""
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use for all spots"
+msgstr ""
+
 #: src/direct/QuickRoom.tsx
 msgid "Use Host on LAN to pick a name."
 msgstr ""

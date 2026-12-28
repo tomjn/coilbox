@@ -66029,6 +66029,11 @@ msgstr "Standaard gebruiken"
 msgid "Use each piece instead"
 msgstr "In plaats daarvan elk deel gebruiken"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "Use for all spots"
+msgstr "Voor alle plekken gebruiken"
+
 #: src/direct/QuickRoom.tsx
 #, fuzzy
 msgid "Use Host on LAN to pick a name."

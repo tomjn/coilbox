@@ -66029,6 +66029,11 @@ msgstr "Bruk standard"
 msgid "Use each piece instead"
 msgstr "Bruk hver del i stedet"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "Use for all spots"
+msgstr "Bruk på alle plassene"
+
 #: src/direct/QuickRoom.tsx
 #, fuzzy
 msgid "Use Host on LAN to pick a name."
