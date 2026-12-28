@@ -7,8 +7,9 @@
 
 import type { MapPatch } from "./mapDoc";
 import { fadeShare } from "./patchArt";
-import { halfBox, turnOf } from "./patchEdits";
+import { halfBox } from "./patchEdits";
 import { type Heights, heightsOf } from "./playability";
+import { turnOf } from "./tileTurn";
 
 /** The elmos between two height samples. */
 const STEP = 8;

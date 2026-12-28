@@ -41,6 +41,10 @@ describe("the sides that a symmetry links", () => {
     }
   });
 
+  it("links opposite sides under a ring, as under a half turn", () => {
+    expect(linkedSides("ring5")).toEqual(linkedSides("centre"));
+  });
+
   it("takes the first side of each group when the link goes on", () => {
     const fields = { west: "2", east: "4", north: "6", south: "" };
     expect(linkFields(fields, "centre")).toEqual({

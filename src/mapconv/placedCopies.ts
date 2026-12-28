@@ -4,7 +4,13 @@
  */
 
 import type { MapPoint, Mark } from "./mapDoc";
-import { copyFolds, placesOf, type Symmetry } from "./symmetry";
+import {
+  copyFolds,
+  copyPlaces,
+  isRing,
+  ringWays,
+  type Symmetry,
+} from "./symmetry";
 import {
   between,
   headingOf,
@@ -22,16 +28,22 @@ export interface PlacedCopy {
   way: TileWay;
 }
 
+/** How things lie in each copy that `copyFolds` makes, in the same order. */
+const waysOf = (symmetry: Symmetry): readonly TileWay[] =>
+  isRing(symmetry) ? ringWays(symmetry) : SYMMETRY_WAYS[symmetry];
+
 /** The copies that a symmetry makes. */
 export const symmetryCopies = (
   symmetry: Symmetry,
   worldWidth: number,
   worldHeight: number,
-): PlacedCopy[] =>
-  copyFolds(symmetry, worldWidth, worldHeight).map((at, n) => ({
+): PlacedCopy[] => {
+  const ways = waysOf(symmetry);
+  return copyFolds(symmetry, worldWidth, worldHeight).map((at, n) => ({
     at,
-    way: SYMMETRY_WAYS[symmetry][n],
+    way: ways[n],
   }));
+};
 
 /**
  * The copies of a tile or a patch that lie clear of it, because one that does not would cover
@@ -59,8 +71,13 @@ export const copyWays = (
   worldWidth: number,
   worldHeight: number,
 ): TileWay[] =>
-  placesOf(at, symmetryCopies(symmetry, worldWidth, worldHeight), (copy) =>
-    copy.at(at),
+  copyPlaces(
+    at,
+    symmetryCopies(symmetry, worldWidth, worldHeight),
+    (copy) => copy.at(at),
+    symmetry,
+    worldWidth,
+    worldHeight,
   ).map(({ fold }) => fold.way);
 
 /** A copy that lay one way and now lies another, as when its original moves from one axis to
