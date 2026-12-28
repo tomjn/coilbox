@@ -547,53 +547,71 @@ async fn listen(socket: UdpSocket, rooms: Arc<Mutex<Directory>>) {
 mod tests {
     use super::*;
     use mdns_sd::ServiceInfo;
-    use tokio::sync::mpsc;
+    use std::time::Duration;
+    use tokio::sync::{mpsc, watch};
+
+    /// Only ends a test whose browse has stopped taking events. It decides no
+    /// result, so it is far longer than any run of these tests takes.
+    const HUNG: Duration = Duration::from_secs(600);
 
     /// A browse reading from a channel the test holds the other end of.
     struct Browsing {
         events: mpsc::UnboundedSender<ServiceEvent>,
         rooms: Arc<Mutex<Directory>>,
         task: JoinHandle<()>,
+        /// How many events have been sent.
+        sent: usize,
+        /// How many times the browse has asked for one.
+        asked: watch::Receiver<usize>,
     }
 
     impl Browsing {
         fn start() -> Browsing {
             let (events, rx) = mpsc::unbounded_channel();
             let rooms = Arc::new(Mutex::new(Directory::default()));
-            let stream = futures_util::stream::unfold(rx, |mut rx| async move {
-                rx.recv().await.map(|event| (event, rx))
+            let (asks, asked) = watch::channel(0);
+            let stream = futures_util::stream::unfold((rx, asks), |(mut rx, asks)| async move {
+                asks.send_modify(|asked| *asked += 1);
+                rx.recv().await.map(|event| (event, (rx, asks)))
             });
             let task = tokio::spawn(browse(stream, Arc::clone(&rooms)));
             Browsing {
                 events,
                 rooms,
                 task,
+                sent: 0,
+                asked,
             }
         }
 
+        fn send(&mut self, event: ServiceEvent) {
+            self.events.send(event).expect("the browse is running");
+            self.sent += 1;
+        }
+
         /// A service resolving, as mdns-sd reports it.
-        fn resolve(&self, name: &str, address: &str, txt: &[(String, String)]) {
+        fn resolve(&mut self, name: &str, address: &str, txt: &[(String, String)]) {
             let info =
                 ServiceInfo::new(mdns::SERVICE_TYPE, name, "host.local.", address, 8200, txt)
                     .expect("a service");
             let event = ServiceEvent::ServiceResolved(Box::new(info.as_resolved_service()));
-            self.events.send(event).expect("the browse is running");
+            self.send(event);
         }
 
-        /// The ids listed once there are `count` of them.
-        async fn listed(&self, count: usize) -> Vec<String> {
-            let ids = || -> Vec<String> {
-                let mut dir = self.rooms.lock().unwrap();
-                let rooms = dir.list(Instant::now(), None);
-                rooms.into_iter().map(|room| room.id).collect()
-            };
-            let reached = async {
-                while ids().len() != count {
-                    tokio::task::yield_now().await;
-                }
-            };
-            let _ = tokio::time::timeout(std::time::Duration::from_secs(5), reached).await;
-            ids()
+        /// The ids listed once the browse has handled every event sent to it.
+        ///
+        /// It has handled one when it asks for the next, so this waits for one
+        /// more ask than there were events.
+        async fn listed(&mut self) -> Vec<String> {
+            let sent = self.sent;
+            let handled = self.asked.wait_for(|asked| *asked > sent);
+            tokio::time::timeout(HUNG, handled)
+                .await
+                .unwrap_or_else(|_| panic!("the browse never finished its {sent} events"))
+                .expect("the browse is running");
+            let mut dir = self.rooms.lock().unwrap();
+            let rooms = dir.list(Instant::now(), None);
+            rooms.into_iter().map(|room| room.id).collect()
         }
     }
 
@@ -609,14 +627,15 @@ mod tests {
     /// when these rooms close after that, so none of them stays listed.
     #[tokio::test]
     async fn a_browse_that_ends_takes_its_rooms_with_it() {
-        let browsing = Browsing::start();
+        let mut browsing = Browsing::start();
         browsing.resolve("x", "192.168.0.5", &txt("one"));
-        assert_eq!(browsing.listed(1).await, ["one"]);
+        assert_eq!(browsing.listed().await, ["one"]);
 
         let Browsing {
             events,
             rooms,
             task,
+            ..
         } = browsing;
         drop(events);
         task.await.expect("the browse ends");
@@ -626,47 +645,41 @@ mod tests {
     /// A name that stops describing a room this can join is no longer that room.
     #[tokio::test]
     async fn a_service_that_stops_being_a_usable_room_is_taken_out() {
-        let browsing = Browsing::start();
+        let mut browsing = Browsing::start();
         browsing.resolve("x", "192.168.0.5", &txt("one"));
-        assert_eq!(browsing.listed(1).await, ["one"]);
+        assert_eq!(browsing.listed().await, ["one"]);
         browsing.resolve("x", "192.168.0.5", &[]);
-        assert!(browsing.listed(0).await.is_empty(), "no room in the record");
+        assert!(browsing.listed().await.is_empty(), "no room in the record");
 
         browsing.resolve("x", "192.168.0.5", &txt("one"));
-        assert_eq!(browsing.listed(1).await, ["one"]);
+        assert_eq!(browsing.listed().await, ["one"]);
         browsing.resolve("x", "fe80::1", &txt("one"));
-        assert!(browsing.listed(0).await.is_empty(), "no IPv4 address");
+        assert!(browsing.listed().await.is_empty(), "no IPv4 address");
     }
 
     /// A room past the limit is left out, and one that closes makes space.
     #[tokio::test]
     async fn a_full_list_takes_a_new_service_once_one_goes() {
-        let browsing = Browsing::start();
+        let mut browsing = Browsing::start();
         for n in 0..MAX_ROOMS {
             browsing.resolve(&format!("x{n}"), "192.168.0.5", &txt(&format!("id{n}")));
         }
-        assert_eq!(browsing.listed(MAX_ROOMS).await.len(), MAX_ROOMS);
+        assert_eq!(browsing.listed().await.len(), MAX_ROOMS);
         browsing.resolve("late", "192.168.0.5", &txt("late"));
         // The same service under a new id is a change, not an addition.
         browsing.resolve("x0", "192.168.0.5", &txt("again"));
         let gone = format!("x1.{}", mdns::SERVICE_TYPE);
-        browsing
-            .events
-            .send(ServiceEvent::ServiceRemoved(
-                mdns::SERVICE_TYPE.to_string(),
-                gone,
-            ))
-            .unwrap();
-        let ids = browsing.listed(MAX_ROOMS - 1).await;
+        browsing.send(ServiceEvent::ServiceRemoved(
+            mdns::SERVICE_TYPE.to_string(),
+            gone,
+        ));
+        let ids = browsing.listed().await;
         assert_eq!(ids.len(), MAX_ROOMS - 1);
         assert!(ids.contains(&"again".to_string()));
         assert!(!ids.contains(&"late".to_string()));
 
         browsing.resolve("late", "192.168.0.5", &txt("late"));
-        assert!(browsing
-            .listed(MAX_ROOMS)
-            .await
-            .contains(&"late".to_string()));
+        assert!(browsing.listed().await.contains(&"late".to_string()));
     }
 
     #[test]
