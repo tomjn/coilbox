@@ -1382,12 +1382,17 @@ fn model_extension(path: &std::path::Path) -> String {
 /// none because the guess was wrong costs the unit its picture.
 #[tauri::command]
 async fn lego_read_dae(path: String) -> CliResult {
-    let (meta, model) = match assimp::read_model(Path::new(&path), false) {
-        Ok(read) => read,
-        Err(e) => return CliResult::err(e),
+    // Not on a thread of the async runtime, since a read can take as long as the
+    // worker is given.
+    let read =
+        tauri::async_runtime::spawn_blocking(move || assimp::read_model(Path::new(&path), false));
+    let opened = match read.await {
+        Ok(Ok(opened)) => opened,
+        Ok(Err(e)) => return CliResult::err(e),
+        Err(e) => return CliResult::err(format!("reading the model failed: {e}")),
     };
-    let mut names = assimp::named_textures(&meta);
-    if let Some(from_material) = model.material_texture {
+    let mut names = assimp::named_textures(&opened.meta);
+    if let Some(from_material) = opened.summary.texture {
         if !from_material.trim().is_empty() && !names.contains(&from_material) {
             names.push(from_material);
         }
@@ -1417,42 +1422,50 @@ async fn lego_import_dae<R: Runtime>(
     if !valid_id(&id) {
         return CliResult::err(format!("invalid id: {id}"));
     }
-    let file = PathBuf::from(&path);
-    let (meta, model) = match assimp::read_model(&file, own.unwrap_or(false)) {
-        Ok(read) => read,
-        Err(e) => return CliResult::err(e),
-    };
-    let (converted, textures) = assimp::paint(&file, &meta, &model);
-    let imported = match import::import(&converted) {
-        Ok(imported) => imported,
-        Err(e) => return CliResult::err(e),
-    };
-    if imported.meshes == 0 {
-        return CliResult::err(format!(
-            "{path} has no geometry in it, so there is nothing to import."
-        ));
-    }
-
     let base = match lego_dir(&app) {
         Ok(dir) => dir,
         Err(e) => return CliResult::err(e),
     };
-    let geometry = base.join("geometry");
-    if let Err(e) = std::fs::create_dir_all(&geometry) {
-        return CliResult::err(format!("could not create the geometry folder: {e}"));
+    let own = own.unwrap_or(false);
+    let imported =
+        tauri::async_runtime::spawn_blocking(move || import_dae(&base, Path::new(&path), &id, own));
+    match imported.await {
+        Ok(Ok(value)) => CliResult::ok(value),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("reading the model failed: {e}")),
     }
-    if let Err(e) = std::fs::write(geometry.join(format!("{id}.bin.gz")), &imported.blob) {
-        return CliResult::err(format!("could not store the geometry: {e}"));
+}
+
+/// What [`lego_import_dae`] does, with `base` as the unit builder's folder.
+/// Nothing is written until the model has been read. Blocks.
+fn import_dae(base: &Path, file: &Path, id: &str, own: bool) -> Result<serde_json::Value, String> {
+    let opened = assimp::read_model(file, own)?;
+    let meta = opened.meta.clone();
+    let unit = opened.summary.unit;
+    let notes = opened.summary.notes;
+    let (converted, textures) = assimp::paint(file, opened);
+    let imported = import::import(&converted)?;
+    if imported.meshes == 0 {
+        return Err(format!(
+            "{} has no geometry in it, so there is nothing to import.",
+            file.display()
+        ));
     }
 
+    let geometry = base.join("geometry");
+    std::fs::create_dir_all(&geometry)
+        .map_err(|e| format!("could not create the geometry folder: {e}"))?;
+    std::fs::write(geometry.join(format!("{id}.bin.gz")), &imported.blob)
+        .map_err(|e| format!("could not store the geometry: {e}"))?;
+
     let store = base.join("textures");
-    let out = json!({
+    Ok(json!({
         "radius": converted.radius,
         "height": converted.height,
         "mid": converted.mid,
         "root": imported.root,
-        "texture": import_colour_texture(&store, &file, &converted.texture1, &meta),
-        "texture2": import_texture(&store, &file, &converted.texture2),
+        "texture": import_colour_texture(&store, file, &converted.texture1, &meta),
+        "texture2": import_texture(&store, file, &converted.texture2),
         "meshes": imported.meshes,
         "vertices": imported.vertices,
         "triangles": imported.triangles,
@@ -1460,19 +1473,15 @@ async fn lego_import_dae<R: Runtime>(
         "bytes": imported.blob.len(),
         // What the format can hold and a Spring model cannot, counted by the
         // reader so this can say it rather than lose it quietly.
-        "transformed": model.notes.transformed,
-        "droppedFaces": model.notes.dropped_faces,
+        "transformed": notes.transformed,
+        "droppedFaces": notes.dropped_faces,
         "imagesUsed": textures,
-        "unmapped": model.notes.unmapped,
-        "animations": model.notes.animations,
-        "embeddedTextures": model.notes.embedded_textures,
-        "inventedRoot": model.notes.invented_root,
-        "unit": model.unit,
-    });
-    match serde_json::to_value(out) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not describe {path}: {e}")),
-    }
+        "unmapped": notes.unmapped,
+        "animations": notes.animations,
+        "embeddedTextures": notes.embedded_textures,
+        "inventedRoot": notes.invented_root,
+        "unit": unit,
+    }))
 }
 
 /// `lego_import_3do` imports a `.3do`, the older model format, as raw geometry.

@@ -1,9 +1,11 @@
 //! Opening one of the model formats the engine loads through Assimp.
 //!
-//! `.dae`, `.obj`, `.3ds`, `.lwo` and `.blend`, read by `coilbox-assimp` and
-//! turned into the `.s3o` shape the rest of the importer already works in, the
-//! way `coilbox-3do-convert` does for a `.3do`. Past that point nothing knows
-//! which format a unit came in through.
+//! `.dae`, `.obj`, `.3ds`, `.lwo` and `.blend`, read by the unitsync worker and
+//! handed back as the `.s3o` the rest of the importer already works in. Past
+//! that point nothing knows which format a unit came in through.
+//!
+//! The worker reads each file in a process of its own, so a damaged one can stop
+//! that process and never coilbox (issue #7310).
 //!
 //! What makes these different from the other two is where the texture comes
 //! from. An `.s3o` names one in its header and a `.3do` names a tile per face,
@@ -13,9 +15,20 @@
 //! `.fbx` and `.stl` come through here too, for a model picked off disk. The
 //! engine loads neither, so neither has a Lua file to read.
 
-use coilbox_assimp::{Metafile, Model, DISK_EXTENSIONS};
+use coilbox_assimp::{Metafile, DISK_EXTENSIONS};
 use coilbox_springlua::SpringLua;
+use serde_json::Value;
 use std::path::{Path, PathBuf};
+use tauri_plugin_coilbox_unitsync::{read_model_blocking, ReadModel, ReadModelSummary};
+
+/// A model file as it was read, before a texture is looked for.
+#[derive(Debug)]
+pub struct Opened {
+    /// The Lua file beside the model.
+    pub meta: Metafile,
+    pub model: coilbox_s3o::Model,
+    pub summary: ReadModelSummary,
+}
 
 /// The texture names a metafile gives that are worth putting beside the model
 /// before an import goes looking, which is `tex1` and `tex2` without the blanks.
@@ -44,15 +57,15 @@ pub fn find_metafile(model: &Path) -> Option<PathBuf> {
     replaced.is_file().then_some(replaced)
 }
 
-/// Read a model's metafile.
+/// Read a model's metafile, as the table it returns. Null for none.
 ///
 /// Evaluated rather than scanned, because the file is Lua and a game is free to
 /// work a value out rather than write it down. A model with no metafile gets the
 /// engine's defaults, which is not an error: only Collada always needs one, and
 /// the other four formats can carry a texture in their own materials.
-pub fn read_metafile(model: &Path) -> Result<Metafile, String> {
+pub fn read_metafile(model: &Path) -> Result<Value, String> {
     let Some(meta) = find_metafile(model) else {
-        return Ok(Metafile::default());
+        return Ok(Value::Null);
     };
     let dir = meta.parent().unwrap_or_else(|| Path::new("."));
     let name = meta
@@ -61,10 +74,8 @@ pub fn read_metafile(model: &Path) -> Result<Metafile, String> {
         .ok_or_else(|| format!("{} has no file name", meta.display()))?;
     let lua = SpringLua::new(dir)
         .map_err(|e| format!("could not start Lua to read {}: {e}", meta.display()))?;
-    let value = lua
-        .include_value(&name)
-        .map_err(|e| format!("could not read {}: {e}", meta.display()))?;
-    Ok(Metafile::from_value(&value))
+    lua.include_value(&name)
+        .map_err(|e| format!("could not read {}: {e}", meta.display()))
 }
 
 /// Whether a model is in a format only a file picked off disk can be in.
@@ -73,11 +84,12 @@ pub fn is_disk_only(model: &Path) -> bool {
 }
 
 /// Read a model in any of the formats Assimp reads for coilbox, with the
-/// metafile beside it if the engine would look for one.
+/// metafile beside it if the engine would look for one. Blocks for as long as
+/// the worker takes.
 ///
 /// `own` is for a file the game maker picked off disk that is not in a game's
 /// folder, whose materials are kept. It changes nothing for a disk only format.
-pub fn read_model(file: &Path, own: bool) -> Result<(Metafile, Model), String> {
+pub fn read_model(file: &Path, own: bool) -> Result<Opened, String> {
     let path = file.display();
     let could_not = |e: String| format!("could not read {path}: {e}");
     let size = std::fs::metadata(file)
@@ -92,20 +104,49 @@ pub fn read_model(file: &Path, own: bool) -> Result<(Metafile, Model), String> {
     if size == 0 {
         return Err(could_not("the file is empty".to_string()));
     }
-    let bytes = std::fs::read(file).map_err(|e| could_not(e.to_string()))?;
-    let extension = crate::model_extension(file);
-    if is_disk_only(file) {
-        let model = coilbox_assimp::read_from_disk(&bytes, &extension).map_err(could_not)?;
-        return Ok((Metafile::default(), model));
-    }
-    let meta = read_metafile(file)?;
-    let read = if own {
-        coilbox_assimp::read_own
+    let metafile = if is_disk_only(file) {
+        Value::Null
     } else {
-        coilbox_assimp::read_with
+        read_metafile(file)?
     };
-    let model = read(&bytes, &extension, &meta).map_err(could_not)?;
-    Ok((meta, model))
+    let meta = Metafile::from_value(&metafile);
+    let request = ReadModel {
+        path: file.to_path_buf(),
+        format: crate::model_extension(file),
+        own,
+        metafile,
+    };
+    let (summary, s3o) = read_model_blocking(&request).map_err(could_not)?;
+    let model = model_in(&s3o).map_err(could_not)?;
+    Ok(Opened {
+        meta,
+        model,
+        summary,
+    })
+}
+
+/// The model in the worker's answer, held to the limits of any `.s3o`.
+fn model_in(s3o: &[u8]) -> Result<coilbox_s3o::Model, String> {
+    let mut left = crate::MAX_MODEL_BYTES as usize;
+    let model = coilbox_s3o::read_within(s3o, &mut left).map_err(|e| e.to_string())?;
+    let finite = |numbers: &[f32]| numbers.iter().all(|n| n.is_finite());
+    let sound = |piece: &coilbox_s3o::Piece| {
+        let mut vertices = piece.vertices.iter();
+        let mut indices = piece.indices.iter();
+        piece.primitive_type == coilbox_s3o::PrimitiveType::Triangles
+            && piece.indices.len().is_multiple_of(3)
+            && indices.all(|&i| (i as usize) < piece.vertices.len())
+            && finite(&piece.offset)
+            && vertices.all(|v| finite(&v.pos) && finite(&v.normal) && finite(&v.uv))
+    };
+    if finite(&[model.radius, model.height])
+        && finite(&model.mid)
+        && model.root.walk().into_iter().all(sound)
+    {
+        Ok(model)
+    } else {
+        Err("the model is damaged".to_string())
+    }
 }
 
 /// Whether the texture a model names is a `.dds`, going by the file found for
@@ -135,67 +176,46 @@ pub fn flip_v(piece: &mut coilbox_s3o::Piece) {
 /// each v over for a picture read from the top, so for a material's `.dds`,
 /// which is read from the bottom, it is turned back. A `.dds` a Lua file names
 /// is left as the engine draws it.
-pub fn paint(file: &Path, meta: &Metafile, model: &Model) -> (coilbox_s3o::Model, usize) {
+pub fn paint(file: &Path, opened: Opened) -> (coilbox_s3o::Model, usize) {
+    let Opened {
+        meta,
+        mut model,
+        summary,
+    } = opened;
     let named = meta.tex1.trim();
-    let material = model
-        .material_texture
-        .as_deref()
-        .filter(|_| named.is_empty());
+    let material = summary.texture.as_deref().filter(|_| named.is_empty());
     let tex1 = material.unwrap_or(named);
-    let mut converted = to_s3o(model, tex1, meta.tex2.trim());
     if material.is_some() && meta.flip_textures && paints_with_dds(file, tex1) {
-        flip_v(&mut converted.root);
+        flip_v(&mut model.root);
     }
-    let textures = material.map_or(0, |_| model.notes.textures);
-    (converted, textures)
-}
-
-/// Turn a model the Assimp reader produced into the `.s3o` shape the importer
-/// works in.
-///
-/// Close to a copy, because the reader already hands back triangles with a
-/// normal and a coordinate per vertex, and a piece tree carrying only
-/// translations. The one real difference is that a node may hold several meshes
-/// where an `.s3o` piece holds one vertex list, so a piece's meshes are
-/// concatenated and each one's indices are moved along by the vertices before
-/// it.
-pub fn to_s3o(model: &coilbox_assimp::Model, tex1: &str, tex2: &str) -> coilbox_s3o::Model {
-    coilbox_s3o::Model {
-        radius: model.radius,
-        height: model.height,
-        mid: model.mid,
-        texture1: tex1.to_string(),
-        texture2: tex2.to_string(),
-        root: piece(&model.root),
-    }
-}
-
-fn piece(from: &coilbox_assimp::Piece) -> coilbox_s3o::Piece {
-    let mut vertices: Vec<coilbox_s3o::Vertex> = Vec::new();
-    let mut indices: Vec<u32> = Vec::new();
-    for mesh in &from.meshes {
-        let base = vertices.len() as u32;
-        vertices.extend(mesh.vertices.iter().map(|v| coilbox_s3o::Vertex {
-            pos: v.pos,
-            normal: v.normal,
-            uv: v.uv,
-        }));
-        indices.extend(mesh.indices.iter().map(|i| i + base));
-    }
-    coilbox_s3o::Piece {
-        name: from.name.clone(),
-        primitive_type: coilbox_s3o::PrimitiveType::Triangles,
-        offset: from.offset,
-        vertices,
-        indices,
-        children: from.children.iter().map(piece).collect(),
-    }
+    model.texture1 = tex1.to_string();
+    model.texture2 = meta.tex2.trim().to_string();
+    let textures = material.map_or(0, |_| summary.notes.textures);
+    (model, textures)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
+    use std::sync::Once;
+
+    /// [`super::read_model`] with the worker this workspace built, which is in a
+    /// folder above the test binary's.
+    fn read_model(file: &Path, own: bool) -> Result<Opened, String> {
+        static FOUND: Once = Once::new();
+        FOUND.call_once(|| {
+            let exe = std::env::current_exe().expect("a test binary knows where it is");
+            let name = format!("coilbox-unitsync-worker{}", std::env::consts::EXE_SUFFIX);
+            let worker = exe
+                .ancestors()
+                .map(|dir| dir.join(&name))
+                .find(|path| path.is_file())
+                .expect("no worker. Build it first with `cargo build -p coilbox-unitsync-worker`");
+            std::env::set_var("UNITSYNC_WORKER", worker);
+        });
+        super::read_model(file, own)
+    }
 
     fn fixture(name: &str) -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -237,8 +257,8 @@ mod tests {
             .collect();
         let path = dir.path().join("bare.fbx");
         std::fs::write(&path, bare).expect("write");
-        let (_, model) = read_model(&path, false).expect("read");
-        let imported = crate::import::import(&to_s3o(&model, "", "")).expect("import");
+        let opened = read_model(&path, false).expect("read");
+        let imported = crate::import::import(&opened.model).expect("import");
         assert_eq!(imported.meshes, 0);
     }
 
@@ -251,8 +271,73 @@ mod tests {
         let path = dir.path().join("tank.fbx");
         std::fs::copy(fixture("tank.fbx"), &path).expect("copy");
         std::fs::write(dir.path().join("tank.lua"), "error('read')").expect("write");
-        let (meta, _) = read_model(&path, false).expect("read");
-        assert_eq!(meta, Metafile::default());
+        let opened = read_model(&path, false).expect("read");
+        assert_eq!(opened.meta, Metafile::default());
+    }
+
+    #[test]
+    fn a_file_that_is_no_model_is_refused_in_the_readers_own_words() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        for name in ["photo.dae", "photo.fbx"] {
+            let path = dir.path().join(name);
+            std::fs::copy(fixture("corners.png"), &path).expect("copy");
+            let error = read_model(&path, true).expect_err(name);
+            let start = format!("could not read {}: ", path.display());
+            assert!(
+                error.starts_with(&start) && error.len() > start.len(),
+                "{error}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_read_that_fails_leaves_no_shapes_behind() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let base = dir.path().join("lego");
+        // Finds the worker for the calls below.
+        read_model(&fixture("cube.dae"), true).expect("read");
+        let path = dir.path().join("photo.dae");
+        std::fs::copy(fixture("corners.png"), &path).expect("copy");
+        assert!(crate::import_dae(&base, &path, "unit", true).is_err());
+        assert!(!base.exists());
+
+        crate::import_dae(&base, &fixture("cube.dae"), "unit", true).expect("import");
+        assert!(base.join("geometry/unit.bin.gz").is_file());
+    }
+
+    #[test]
+    fn an_answer_that_is_no_sound_model_is_refused() {
+        let cube = read_model(&fixture("cube.dae"), true).expect("read").model;
+        let written = |change: fn(&mut coilbox_s3o::Piece)| {
+            let mut model = cube.clone();
+            let mut piece = &mut model.root;
+            while piece.vertices.is_empty() {
+                piece = &mut piece.children[0];
+            }
+            change(piece);
+            coilbox_s3o::write(&model).expect("write")
+        };
+        assert_eq!(model_in(&written(|_| ())), Ok(cube.clone()));
+        let changes: [fn(&mut coilbox_s3o::Piece); 3] = [
+            |piece| piece.offset[0] = f32::NAN,
+            |piece| piece.vertices[0].uv[1] = f32::INFINITY,
+            |piece| piece.primitive_type = coilbox_s3o::PrimitiveType::TriangleStrip,
+        ];
+        for change in changes {
+            assert!(model_in(&written(change)).is_err());
+        }
+
+        // `write` refuses an index past the end, so this one goes in the bytes.
+        let mut bytes = written(|_| ());
+        let mut pieces = cube.root.walk().into_iter();
+        let drawn = pieces.find(|p| !p.indices.is_empty()).expect("a mesh");
+        let list: Vec<u8> = drawn.indices.iter().flat_map(|i| i.to_le_bytes()).collect();
+        let at = bytes
+            .windows(list.len())
+            .position(|w| w == list)
+            .expect("the index list");
+        bytes[at..at + 4].copy_from_slice(&9999u32.to_le_bytes());
+        assert!(model_in(&bytes).is_err());
     }
 
     /// Where a corner is in the model, to the nearest hundredth, and the colour
@@ -311,7 +396,7 @@ mod tests {
     /// is a different colour in each quarter.
     #[test]
     fn an_fbx_is_painted_as_the_same_model_in_a_glb_is() {
-        let (_, fbx) = read_model(&fixture("tank.fbx"), false).expect("fbx");
+        let tank = read_model(&fixture("tank.fbx"), false).expect("fbx").model;
         let bytes = std::fs::read(fixture("tank.glb")).expect("fixture");
         let glb = crate::glb::read(&bytes, &fixture("tank.glb")).expect("glb");
         let embedded = &glb.image.as_ref().expect("a picture").bytes;
@@ -320,7 +405,6 @@ mod tests {
         let beside = coilbox_texture::decode("png", &beside).expect("decode");
 
         let mut from_fbx = BTreeSet::new();
-        let tank = to_s3o(&fbx, "corners.png", "");
         fbx_corners(&tank.root, [0.0; 3], &beside, &mut from_fbx);
         let mut from_glb = BTreeSet::new();
         let still = [
@@ -342,63 +426,11 @@ mod tests {
         std::fs::write(dir.path().join("skin.dds"), b"").expect("write");
         assert!(paints_with_dds(&model, "skin.tga"));
 
-        let (_, fbx) = read_model(&fixture("tank.fbx"), false).expect("read");
-        let mut tank = to_s3o(&fbx, "", "");
+        let mut tank = read_model(&fixture("tank.fbx"), false).expect("read").model;
         let before = tank.root.children[0].vertices[0].uv;
         flip_v(&mut tank.root);
         let after = tank.root.children[0].vertices[0].uv;
         assert_eq!(after, [before[0], 1.0 - before[1]]);
-    }
-
-    fn mesh(count: u32) -> coilbox_assimp::Mesh {
-        coilbox_assimp::Mesh {
-            vertices: (0..count)
-                .map(|i| coilbox_assimp::Vertex {
-                    pos: [i as f32, 0.0, 0.0],
-                    normal: [0.0, 1.0, 0.0],
-                    uv: [0.0, 0.0],
-                })
-                .collect(),
-            indices: (0..count).collect(),
-        }
-    }
-
-    /// The part most likely to go wrong: a second mesh's indices point into its
-    /// own vertices, and after concatenating they have to point past the first
-    /// mesh's.
-    #[test]
-    fn a_pieces_meshes_are_joined_with_their_indices_moved_along() {
-        let from = coilbox_assimp::Piece {
-            name: "base".into(),
-            offset: [0.0; 3],
-            meshes: vec![mesh(3), mesh(3)],
-            children: vec![],
-        };
-        let out = piece(&from);
-        assert_eq!(out.vertices.len(), 6);
-        assert_eq!(out.indices, vec![0, 1, 2, 3, 4, 5]);
-    }
-
-    #[test]
-    fn a_piece_tree_keeps_its_shape_and_offsets() {
-        let from = coilbox_assimp::Piece {
-            name: "trunk".into(),
-            offset: [1.0, 2.0, 3.0],
-            meshes: vec![],
-            children: vec![coilbox_assimp::Piece {
-                name: "branch".into(),
-                offset: [4.0, 5.0, 6.0],
-                meshes: vec![mesh(3)],
-                children: vec![],
-            }],
-        };
-        let out = piece(&from);
-        assert_eq!(out.name, "trunk");
-        assert_eq!(out.offset, [1.0, 2.0, 3.0]);
-        assert_eq!(out.children.len(), 1);
-        assert_eq!(out.children[0].name, "branch");
-        assert_eq!(out.children[0].offset, [4.0, 5.0, 6.0]);
-        assert_eq!(out.children[0].vertices.len(), 3);
     }
 
     #[test]
@@ -409,7 +441,7 @@ mod tests {
         std::fs::write(&model, b"not read here").expect("write");
         assert_eq!(
             read_metafile(&model).expect("no metafile is not a failure"),
-            Metafile::default()
+            Value::Null
         );
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -427,7 +459,7 @@ mod tests {
             br#"return { Tex1 = "tank.png", s3ocompat = true, pieces = { hull = { offset = { 0, 2 * 3, 0 } } } }"#,
         )
         .expect("write");
-        let meta = read_metafile(&model).expect("the metafile should run");
+        let meta = Metafile::from_value(&read_metafile(&model).expect("the metafile should run"));
         assert_eq!(meta.tex1, "tank.png", "keys are read whatever their case");
         assert!(meta.s3o_compat);
         let _ = std::fs::remove_dir_all(&dir);
@@ -479,8 +511,7 @@ mod tests {
     /// The texture named, the number of textures the drawer is told of and the
     /// v of one corner.
     fn painting(file: &Path, own: bool) -> (String, usize, f32) {
-        let (meta, model) = read_model(file, own).expect("read");
-        let (converted, textures) = paint(file, &meta, &model);
+        let (converted, textures) = paint(file, read_model(file, own).expect("read"));
         let mut piece = &converted.root;
         while piece.vertices.is_empty() {
             piece = &piece.children[0];
@@ -513,13 +544,12 @@ mod tests {
     fn a_picture_that_is_not_there_is_still_named() {
         let dir = tempfile::tempdir().expect("tempdir");
         let file = painted_cube(dir.path(), "gone.png");
-        let (meta, model) = read_model(&file, true).expect("read");
-        let (converted, _) = paint(&file, &meta, &model);
+        let (converted, _) = paint(&file, read_model(&file, true).expect("read"));
         let texture = crate::import_colour_texture(
             &dir.path().join("store"),
             &file,
             &converted.texture1,
-            &meta,
+            &Metafile::default(),
         );
         assert_eq!(texture.name, "gone.png");
         assert_eq!(texture.key, None);

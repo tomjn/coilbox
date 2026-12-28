@@ -291,7 +291,7 @@ fn spawn_piped(mut cmd: Command) -> std::io::Result<Child> {
 
 /// A token no archive could guess: 128 bits from the standard library's
 /// randomly keyed hasher, which the operating system seeds.
-fn new_token() -> String {
+pub fn new_token() -> String {
     let random = || {
         std::collections::hash_map::RandomState::new()
             .build_hasher()

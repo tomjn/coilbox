@@ -18,6 +18,9 @@ serde_json = { workspace = true }
 picoframe-core = "0.6.0"
 coilbox-proc = { path = "../coilbox-proc" }
 coilbox-portable = { path = "../coilbox-portable" }
+# Its worker reads the model formats of `coilbox-assimp` in a process of its own
+# (issue #7310).
+tauri-plugin-coilbox-unitsync = { path = "../tauri-plugin-coilbox-unitsync" }
 coilbox-s3o = { path = "../coilbox-s3o" }
 # The older model format, which most of an older game's roster is drawn with.
 coilbox-3do = { path = "../coilbox-3do" }
@@ -32,10 +35,9 @@ coilbox-springlua = { path = "../coilbox-springlua" }
 # The polyfill an export writes beside a converted script that keeps the
 # shared COB unit values the engine stopped keeping.
 coilbox-bos2lua = { path = "../coilbox-bos2lua" }
-# The five formats the engine loads through Assimp, so a game's Collada models
-# can be opened here the way a `.3do` is. Unlike the readers above it builds
-# Assimp's C++ statically, which is why the workspace pins its binding to a git
-# commit and sets a C flag for it.
+# The Lua file beside a model in one of the formats the engine loads through
+# Assimp, and which formats it does not load. Nothing here reads a model with it.
+# The unitsync worker does, in a process of its own (issue #7310).
 coilbox-assimp = { path = "../coilbox-assimp" }
 # Imported geometry ships gzipped, the same as the parts pack's blob, which the
 # frontend already inflates with fflate.
