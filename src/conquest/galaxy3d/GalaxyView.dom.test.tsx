@@ -31,7 +31,7 @@ import { PLANETS, type PlanetId } from "../planets";
 import type { Unrest } from "../unrest";
 import type { CloudShadowLayer } from "./cloudShadowLayer";
 import { fireEmitters } from "./fires";
-import { EFFECT_FRAME_REFRESHES } from "./frameDemand";
+import { EFFECT_FRAME_REFRESHES, LOST_FRAME_CHECK_MS } from "./frameDemand";
 import type { GalaxyCapture, GalaxyDisplay } from "./GalaxyView";
 import { HAZE_FADE, type HeatHazeLayer } from "./heatHazeLayer";
 import type { ParticleEmitter, ParticleLayer } from "./particleLayer";
@@ -1641,6 +1641,59 @@ describe("GalaxyView beside a panel", () => {
       expect(Math.max(...across)).toBeLessThan(width);
     },
   );
+});
+
+describe("GalaxyView when the webview loses a frame", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  /** Opens a map and loses a frame in the middle of the opening move. */
+  async function loseOne() {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    h.terrainBuilds.mockReturnValue({ prepare: () => false });
+    const queued: (() => void)[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => queued.push(cb));
+    const moved = vi.spyOn(OrbitControls.prototype, "update");
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => (clock += 20));
+    const shown = render(
+      <GalaxyView
+        galaxy={{ ...galaxy, models: undefined }}
+        playerFactionId="a"
+        owners={{}}
+        terrainPixels={terrainPixels}
+        display={{ reduceMotion: false, effects: true }}
+      />,
+    );
+    await act(async () => {});
+    const frames = (count: number) =>
+      act(() => {
+        for (let i = 0; i < count && queued.length > 0; i++) queued.shift()?.();
+      });
+    frames(5);
+    const controls = moved.mock.contexts[0] as OrbitControls;
+    expect(controls.enabled).toBe(false);
+    expect(queued).toHaveLength(1);
+    queued.length = 0;
+    return { frames, controls, unmount: shown.unmount };
+  }
+
+  it("ends the opening move with controls that work", async () => {
+    const { frames, controls } = await loseOne();
+    act(() => void vi.advanceTimersByTime(2 * LOST_FRAME_CHECK_MS));
+    frames(1000);
+    expect(controls.enabled).toBe(true);
+  });
+
+  it("leaves no timer behind when the view closes", async () => {
+    const { unmount } = await loseOne();
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 describe("GalaxyView opening on a node", () => {
