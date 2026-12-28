@@ -406,7 +406,8 @@ export function useCompileFeatures({
   );
   const read3d = { scanning, gameName, defs, types, own, ownModels };
   const set = useFeatureSet(placed, wanted, read3d);
-  // Read apart, so that a new feature on a point does not blink the placed ones.
+  // Read and drawn apart, so that a change to what stands on the points does not
+  // blink the placed features.
   const pointSet = useFeatureSet(fromPoints, pointsWanted, read3d);
   const unmodelled = useMemo(() => (set ? unmodelledTypes(set) : []), [set]);
   // A map's own definition takes the place of a game's of the same name.
