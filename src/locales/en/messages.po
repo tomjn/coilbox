@@ -3888,6 +3888,10 @@ msgstr "{leftBudget} left"
 msgid "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 msgstr "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgid "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+msgstr "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
 msgstr "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
@@ -22700,6 +22704,10 @@ msgstr "Footprints, in the switch beside the map, draws each unit as a rectangle
 msgid "for"
 msgstr "for"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgid "For {count} sides, use {kind}."
+msgstr "For {count} sides, use {kind}."
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
 msgstr "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
@@ -40217,6 +40225,7 @@ msgstr "Right drag"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/symmetryText.ts
 msgid "Ring"
 msgstr "Ring"
 
@@ -40228,6 +40237,10 @@ msgstr "Ring"
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Ring unready"
 msgstr "Ring unready"
+
+#: src/mapconv/symmetryText.ts
+msgid "Ring: {sides} sides"
+msgstr "Ring: {sides} sides"
 
 #: src/lego/pages/components/ShapeFields.tsx
 msgid "Rings"
@@ -43321,6 +43334,11 @@ msgctxt "of a shape"
 msgid "Sides"
 msgstr "Sides"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgctxt "of a symmetry"
+msgid "Sides"
+msgstr "Sides"
+
 #: src/content/pages/components/ReplaySideBars.tsx
 msgid "Sides at {time}"
 msgstr "Sides at {time}"
@@ -45705,6 +45723,10 @@ msgstr "Terrain is not deformable"
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "Terrain sections"
 msgstr "Terrain sections"
+
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgid "Terrain tiles get no copies."
+msgstr "Terrain tiles get no copies."
 
 #: src/placement/TerrainControls.tsx
 msgid "Terrain tools"

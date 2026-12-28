@@ -413,7 +413,7 @@ Map size in the panel adds ground at any side of a map that you have already wor
 
 What you have placed on ground that you cut off goes with it. The panel counts it before you select Apply, and Undo brings it back. A terrain tile or a patch stays while a part of it is on the map, and shows in full if you make the map larger again. A start box that reaches over the new edge is cut to the edge. If a team has no start left it is taken out, and the teams after it move up. Min height and Max height stay as they are, also when you cut off the highest hill.
 
-If the map has a symmetry, sides that belong together change together. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
+If the map has a symmetry, sides that belong together change together. With Ring those are west with east, and north with south. Turn off Keep the symmetry to change one alone. Apply then sets Symmetry to None, and what you have placed stays.
 
 Apply writes the ground picture, the heightmap and the map's other pictures and features file again at the new size, in `.ground/` in the project folder, and the panel's fields then name those files. Your own files are not changed. No clamp is turned on, because the new heightmap holds the map's real heights. If the new ground is higher than Max height or lower than Min height, that field changes too. Compile the map again before you package it.
 
@@ -468,9 +468,20 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 ### Symmetry
 
-Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn or Quarter turn. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
+Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
 With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles and Patches tools put a copy on the other side of everything you place, move or delete. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. With Left to right and top to bottom, one that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
+
+Ring is for a map with 3 sides, or with 5 or more, and works on a map of any shape. Type the number of Sides, from 3 to 255. The map is divided into that many equal slices round its middle, and the 3D view draws the lines between them. Each slice has a number, counted clockwise from north. When you zoom out too far for all the numbers to fit, some of them are hidden.
+
+With Mirror what I place on, what you put in one slice gets a copy in each of the others, turned to match:
+
+- A copy that would be outside the map is left out, as happens near the corners. For a start box that is when any of its corners would be outside, and for a patch when its middle would be. The panel says how many copies are left out.
+- If you move something so that a copy would leave the map, that copy goes. It comes back when you move the thing to where the copy fits again. All the copies of a metal spot, point or feature are then made again, so an amount, value or kind that you gave one of them alone is lost. Undo brings it back. A start box that comes back is the last in the list.
+- Terrain tiles turn only by quarter turns, so they get no copies in a ring. Fill the map covers the map as it does with no symmetry.
+- Make symmetric is not there for Ring.
+
+For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 

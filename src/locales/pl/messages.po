@@ -4767,6 +4767,11 @@ msgstr "pozostało: {leftBudget}"
 msgid "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 msgstr "{leftCount, plural, one {Nadal czeka jeszcze # mapa.} few {Nadal czekają jeszcze # mapy.} many {Nadal czeka jeszcze # map.} other {Nadal czeka jeszcze # mapy.}}"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+msgstr "{leftOut, plural, one {# kopia wypada poza mapą i jest pominięta.} few {# kopie wypadają poza mapą i są pominięte.} many {# kopii wypada poza mapą i jest pominiętych.} other {# kopii wypada poza mapą i jest pominiętych.}}"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
@@ -27973,6 +27978,11 @@ msgstr "Ślady, w przełączniku obok mapy, rysują każdą jednostkę jako pros
 msgid "for"
 msgstr "dla"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "For {count} sides, use {kind}."
+msgstr "Liczba stron: {count}. Użyj opcji {kind}."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
@@ -49548,6 +49558,7 @@ msgstr "Przeciągnięcie prawym"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/symmetryText.ts
 #, fuzzy
 msgid "Ring"
 msgstr "Pierścień"
@@ -49562,6 +49573,11 @@ msgstr "Ponaglij"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Ponagl niegotowych"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Ring: {sides} sides"
+msgstr "Pierścień, liczba stron: {sides}"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -53376,6 +53392,12 @@ msgctxt "of a shape"
 msgid "Sides"
 msgstr "Boki"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgctxt "of a symmetry"
+msgid "Sides"
+msgstr "Strony"
+
 #: src/content/pages/components/ReplaySideBars.tsx
 #, fuzzy
 msgid "Sides at {time}"
@@ -56318,6 +56340,11 @@ msgstr "Teren się nie odkształca"
 #, fuzzy
 msgid "Terrain sections"
 msgstr "Sekcje terenu"
+
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "Terrain tiles get no copies."
+msgstr "Kafelki terenu nie mają kopii."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
