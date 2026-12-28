@@ -825,9 +825,9 @@ export const LEGO_TEXTURE_CHANGED_EVENT = "coilbox-lego://texture-changed";
  * A stored texture as a PNG `data:` URL, decoded and scaled to fit inside 2048
  * if the game's own copy is larger.
  *
- * Only the `.glb` export asks. It embeds the picture inside the container, so
- * three.js has to have decoded it first, and the store holds the game's file
- * as it shipped: usually a compressed `.dds` no webview reads.
+ * The store holds the game's file as it shipped, usually a `.dds` no webview
+ * reads as an image. The `.glb` export embeds the decoded picture, and the
+ * Texture tab draws its small preview from it.
  */
 export const legoTexturePng = defineCommand<
   { key: string },

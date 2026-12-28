@@ -56,6 +56,7 @@ import {
 import {
   LEGO_TEXTURE_CHANGED_EVENT,
   legoTextureImport,
+  legoTexturePng,
   legoTextureWatch,
 } from "../../bindings";
 import type { LegoImported, LegoTexture } from "../../model";
@@ -310,7 +311,7 @@ export function TextureSlot({
       {texture ? (
         <>
           <TexturePreview
-            url={legoTextureUrl(texture.key)}
+            textureKey={texture.key}
             teamColour={previewTeamColour}
           />
           <code className="break-all text-xs">{texture.name}</code>
@@ -363,6 +364,10 @@ const PREVIEW_MAX = 128;
 /**
  * A texture, drawn small.
  *
+ * A browser image cannot be made from a `.dds`, so one is read through the PNG
+ * Rust decodes it to. That decode turns nothing over, so it shows the same way
+ * up as the full size view does.
+ *
  * Read through `readTexturePixels` rather than a plain `<img>` or a 2D
  * canvas's own `getImageData`, both of which hand back *premultiplied*
  * alpha: an alpha-0 pixel comes back as rgb 0, whatever colour the file
@@ -376,10 +381,10 @@ const PREVIEW_MAX = 128;
  * back of a still-transparent pixel is where premultiplication bites.
  */
 function TexturePreview({
-  url,
+  textureKey,
   teamColour,
 }: {
-  url: string;
+  textureKey: string;
   /** Whether to mix in the builder's team colour the way the 3D viewport
    *  does, or just force the image opaque (the shading map). */
   teamColour: boolean;
@@ -391,7 +396,11 @@ function TexturePreview({
   useEffect(() => {
     let live = true;
     setState("loading");
-    readTexturePixels(url)
+    const url = /\.dds$/i.test(textureKey)
+      ? legoTexturePng({ key: textureKey }).then(({ dataUrl }) => dataUrl)
+      : Promise.resolve(legoTextureUrl(textureKey));
+    url
+      .then(readTexturePixels)
       .then(({ width, height, data }) => {
         if (!live) return;
         const canvas = canvasRef.current;
@@ -425,7 +434,7 @@ function TexturePreview({
     return () => {
       live = false;
     };
-  }, [url, teamColour]);
+  }, [textureKey, teamColour]);
 
   if (state === "error")
     return (
