@@ -7,16 +7,25 @@
  * the scene is built from changes, since there is no WebGL here.
  */
 import { memoryStorage, PersistentStoreProvider } from "@picoframe/frame";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { type DependencyList, useLayoutEffect } from "react";
 import {
   type Mesh,
   type MeshStandardMaterial,
   Texture,
   TextureLoader,
+  Vector3,
   WebGLCoordinateSystem,
 } from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { MapScene3D } from "@/lib/mapScene";
 import type { MapAppearance } from "../../bindings";
 import { imageMoved } from "../../imageFiles";
 import { MapPreview3D } from "./MapPreview3D";
@@ -255,4 +264,61 @@ it("loads a changed texture into the same scene", async () => {
   act(() => imageMoved("/m/changed.png"));
   await waitFor(() => expect(drawn()).toBe("data:new"));
   expect(m.scenes).toBe(scenes);
+});
+
+const page = (fog: number, onScene: (on: MapScene3D | null) => void) => (
+  <PersistentStoreProvider storage={memoryStorage()}>
+    <MapPreview3D
+      wholeMap
+      heightWords={HEIGHTS}
+      appearance={{ fogColor: [fog, 0, 0] } as MapAppearance}
+      minHeight={-20}
+      maxHeight={300}
+      worldWidth={512}
+      worldHeight={512}
+      showSky={false}
+      stillWater
+      onScene={onScene}
+    />
+  </PersistentStoreProvider>
+);
+const button = (name: string) => screen.getByRole("button", { name });
+
+it("has the buttons that move the view on the Compile page only", async () => {
+  const { rerender } = render(view(0));
+  await screen.findByRole("button", { name: "Fullscreen preview" });
+  expect(screen.queryByRole("button", { name: "Look from above" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Show the whole map" }),
+  ).toBeNull();
+  rerender(page(0, () => {}));
+  expect(button("Show the whole map")).toBeTruthy();
+  expect(button("Look from above").getAttribute("aria-pressed")).toBe("false");
+});
+
+it("still looks from above in a new scene, and goes back from there", async () => {
+  const scenes: MapScene3D[] = [];
+  const onScene = (on: MapScene3D | null) => {
+    if (on) scenes.push(on);
+  };
+  const { rerender } = render(page(0, onScene));
+  await waitFor(() => expect(scenes).toHaveLength(1));
+  const slanted = scenes[0].camera.position.clone();
+  const down = ({ camera }: MapScene3D) =>
+    camera.getWorldDirection(new Vector3()).y;
+  expect(down(scenes[0])).toBeGreaterThan(-0.9);
+  fireEvent.click(button("Look from above"));
+  expect(button("Look from above").getAttribute("aria-pressed")).toBe("true");
+  expect(down(scenes[0])).toBeCloseTo(-1);
+  const above = scenes[0].camera.position.clone();
+  rerender(page(0.5, onScene));
+  await waitFor(() => expect(scenes.length).toBeGreaterThan(1));
+  const next = scenes.at(-1) as MapScene3D;
+  expect(next.camera).not.toBe(scenes[0].camera);
+  expect(button("Look from above").getAttribute("aria-pressed")).toBe("true");
+  expect(down(next)).toBeCloseTo(-1);
+  expect(next.camera.position.distanceTo(above)).toBeCloseTo(0);
+  fireEvent.click(button("Look from above"));
+  expect(button("Look from above").getAttribute("aria-pressed")).toBe("false");
+  expect(next.camera.position.distanceTo(slanted)).toBeCloseTo(0);
 });
