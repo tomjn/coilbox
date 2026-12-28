@@ -435,6 +435,82 @@ describe("attacking a scenario location", () => {
   });
 });
 
+describe("a battle whose incursion expires while it is open", () => {
+  const defending: ConquestState = {
+    ...freshState(),
+    owners: { ...freshState().owners, ironcoast: "west" },
+    incursions: [{ nodeId: "ironcoast", factionId: "east", expiresOnTurn: 3 }],
+  };
+  // The incursion ran out and took the location.
+  const expired: ConquestState = {
+    ...defending,
+    owners: { ...defending.owners, ironcoast: "east" },
+    incursions: [],
+  };
+  function mountDefence() {
+    store.state = defending;
+    return renderHook(
+      ({ state, mode }: { state: ConquestState; mode: "attack" | "defend" }) =>
+        useConquestBattleRun(galaxy, state, ironcoast, mode),
+      {
+        initialProps: {
+          state: defending,
+          mode: "defend" as "attack" | "defend",
+        },
+      },
+    );
+  }
+
+  it("settling a late defence by hand does not mark the scenario won", async () => {
+    // Detection is held open so the incursion can expire mid-battle.
+    let finish!: (value: unknown) => void;
+    detectBattleResult.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { result, rerender } = mountDefence();
+    act(() => {
+      void result.current.start();
+    });
+    await waitFor(() => expect(detectBattleResult).toHaveBeenCalled());
+
+    // The caller now sees no incursion, so it derives "attack" from the page.
+    store.state = expired;
+    rerender({ state: expired, mode: "attack" });
+    expect(result.current.mode).toBe("defend");
+    // The replay does not say who won, so the player is asked.
+    finish({ outcome: "ambiguous", replay: null });
+    await waitFor(() => expect(result.current.phase).toBe("result"));
+    expect(saveFor).not.toHaveBeenCalled();
+
+    // The player settles the battle as a victory by hand.
+    await act(() => result.current.recordVictory());
+    expect(saveFor).toHaveBeenCalledTimes(1);
+    const [, saved] = saveFor.mock.calls[0] as unknown as [
+      string,
+      ConquestState,
+    ];
+    expect(saved.owners.ironcoast).toBe("west");
+    expect(saved.handmade?.scenariosWon).toBeUndefined();
+    expect(saved.history.at(-1)).toMatchObject({
+      nodeId: "ironcoast",
+      mode: "defend",
+      outcome: "victory",
+    });
+  });
+
+  it("becomes an attack when the incursion expires before the battle starts", () => {
+    const { result, rerender } = mountDefence();
+    expect(result.current.mode).toBe("defend");
+    expect(result.current.scenario).toBeUndefined();
+    store.state = expired;
+    rerender({ state: expired, mode: "attack" });
+    expect(result.current.mode).toBe("attack");
+    expect(result.current.scenario?.name).toBe("Hold Ironcoast");
+  });
+});
+
 describe("the other fights at a scenario location", () => {
   it("defends it as a skirmish on the scenario's map", async () => {
     const state: ConquestState = {
