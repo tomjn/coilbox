@@ -347,6 +347,98 @@ pub fn die_with_own_parent() {
     }
 }
 
+/// Lets this process map `allowance` bytes more than it has mapped now, and no
+/// more than that. Says whether the limit was set. An allocation past it fails,
+/// which ends a process that does not handle it.
+///
+/// It counts from what is mapped now because a new process on macOS has
+/// hundreds of gigabytes of addresses mapped before it does anything, and macOS
+/// refuses a limit below that.
+pub fn limit_own_memory(allowance: u64) -> bool {
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    {
+        let Some(mapped) = mapped_bytes() else {
+            return false;
+        };
+        let mut limit = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
+        // SAFETY: `limit` is a valid place for the kernel to write to.
+        if unsafe { libc::getrlimit(libc::RLIMIT_AS, &mut limit) } != 0 {
+            return false;
+        }
+        let most = mapped.saturating_add(allowance).min(limit.rlim_max);
+        limit.rlim_cur = most;
+        limit.rlim_max = most;
+        // SAFETY: `limit` is initialised, and the kernel only reads it.
+        unsafe { libc::setrlimit(libc::RLIMIT_AS, &limit) == 0 }
+    }
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::System::JobObjects::{
+            AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
+            SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+            JOB_OBJECT_LIMIT_PROCESS_MEMORY,
+        };
+        use windows_sys::Win32::System::Threading::GetCurrentProcess;
+
+        // Windows counts the memory a process has committed, of which a new one
+        // has next to none.
+        let mut info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+        info.ProcessMemoryLimit = usize::try_from(allowance).unwrap_or(usize::MAX);
+        // SAFETY: `info` outlives the call that reads it and its size is the one
+        // given. The job's handle is left open on purpose, so that the job lasts
+        // as long as the process.
+        unsafe {
+            let job = CreateJobObjectW(core::ptr::null(), core::ptr::null());
+            !job.is_null()
+                && SetInformationJobObject(
+                    job,
+                    JobObjectExtendedLimitInformation,
+                    (&raw const info).cast(),
+                    size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+                ) != 0
+                && AssignProcessToJobObject(job, GetCurrentProcess()) != 0
+        }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
+    {
+        let _ = allowance;
+        false
+    }
+}
+
+/// The bytes of address space this process has mapped.
+#[cfg(target_os = "macos")]
+fn mapped_bytes() -> Option<u64> {
+    // SAFETY: the struct is plain numbers, for which zeroes are valid.
+    let mut info: libc::mach_task_basic_info = unsafe { std::mem::zeroed() };
+    let mut count = libc::MACH_TASK_BASIC_INFO_COUNT;
+    // SAFETY: `count` is the size of `info`, so the kernel writes within it.
+    #[expect(deprecated, reason = "libc points to a crate coilbox does not have")]
+    let answer = unsafe {
+        libc::task_info(
+            libc::mach_task_self(),
+            libc::MACH_TASK_BASIC_INFO,
+            (&raw mut info).cast(),
+            &mut count,
+        )
+    };
+    (answer == libc::KERN_SUCCESS).then_some(info.virtual_size)
+}
+
+/// The bytes of address space this process has mapped.
+#[cfg(target_os = "linux")]
+fn mapped_bytes() -> Option<u64> {
+    let statm = std::fs::read_to_string("/proc/self/statm").ok()?;
+    let pages: u64 = statm.split_whitespace().next()?.parse().ok()?;
+    // SAFETY: asks for one number and touches no memory of ours.
+    let page = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
+    pages.checked_mul(u64::try_from(page).ok()?)
+}
+
 /// Blocks until process `pid`, this process's parent, has exited.
 #[cfg(target_os = "macos")]
 fn wait_for_exit(pid: libc::pid_t) -> std::io::Result<()> {
@@ -1351,6 +1443,54 @@ mod leftover_tests {
 
         assert_eq!(command_line(pid), None);
         assert!(!kill_if_command_line_has(pid, &[""]));
+    }
+}
+
+#[cfg(test)]
+mod memory_limit_tests {
+    use super::*;
+
+    const HELPER: &str = "memory_limit_tests::asks_for_too_much";
+    const MIB: usize = 1024 * 1024;
+
+    /// Not a test. The test below starts it with `--ignored --exact`.
+    #[test]
+    #[ignore = "the process the memory limit test starts, not a test"]
+    fn asks_for_too_much() {
+        let Ok(mib) = std::env::var("MEMORY_LIMIT_HELPER") else {
+            return;
+        };
+        if !limit_own_memory(256 * MIB as u64) {
+            println!("no limit here");
+            return;
+        }
+        let mib: usize = mib.parse().unwrap();
+        // Not zeroes, so every page is written to.
+        let filled = std::hint::black_box(vec![1u8; mib * MIB]);
+        println!("filled {}", filled.len());
+    }
+
+    fn ask_for(mib: usize) -> (bool, String) {
+        let out = command(std::env::current_exe().unwrap())
+            .args([HELPER, "--exact", "--ignored", "--nocapture"])
+            .env("MEMORY_LIMIT_HELPER", mib.to_string())
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stdout).into_owned();
+        (out.status.success(), said)
+    }
+
+    #[test]
+    fn a_process_cannot_use_more_memory_than_it_allows_itself() {
+        let (ended_well, said) = ask_for(1024);
+        // An older macOS may refuse it. Linux and Windows do not.
+        if cfg!(target_os = "macos") && said.contains("no limit here") {
+            return;
+        }
+        assert!(!ended_well && !said.contains("filled"), "{said}");
+
+        let (ended_well, said) = ask_for(16);
+        assert!(ended_well && said.contains("filled"), "{said}");
     }
 }
 
