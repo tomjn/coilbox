@@ -838,6 +838,7 @@ name = "coilbox-assimp"
 version = "0.0.0"
 dependencies = [
  "asset-importer",
+ "serde",
  "serde_json",
 ]
 
@@ -1234,6 +1235,7 @@ dependencies = [
  "coilbox-compat",
  "coilbox-luacompat",
  "coilbox-map-catalog",
+ "coilbox-proc",
  "coilbox-s3o",
  "coilbox-texture",
  "coilbox-thumb-cache",
@@ -6694,6 +6696,7 @@ dependencies = [
  "tauri",
  "tauri-plugin",
  "tauri-plugin-coilbox-scenario",
+ "tauri-plugin-coilbox-unitsync",
  "tempfile",
 ]
 

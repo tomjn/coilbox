@@ -1,6 +1,8 @@
 //! Reading one of the engine's formats as a file the game maker made, which
 //! keeps the texture its materials name.
 
+#![allow(clippy::disallowed_methods)]
+
 use coilbox_assimp::{read_own, read_with, Metafile, Model};
 
 const CUBE: &str = include_str!("fixtures/cube.dae");

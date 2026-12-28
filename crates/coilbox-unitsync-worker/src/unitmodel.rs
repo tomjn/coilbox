@@ -768,6 +768,7 @@ fn build(
             Err(e) => read_error(e.to_string()),
         },
         e if coilbox_assimp::EXTENSIONS.contains(&e) => {
+            #[expect(clippy::disallowed_methods, reason = "this is the worker")]
             match coilbox_assimp::read_with(bytes, e, meta) {
                 Ok(m) => from_assimp(path, &m, e),
                 Err(e) => read_error(e),

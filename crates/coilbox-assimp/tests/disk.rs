@@ -4,6 +4,8 @@
 //! Every fixture was made for these tests, so the repo may ship it. `tank.fbx`
 //! is text, and the tests that need another file change a line of it.
 
+#![allow(clippy::disallowed_methods)]
+
 use coilbox_assimp::{read, read_from_disk, Model, Piece, DISK_EXTENSIONS, EXTENSIONS};
 
 const TANK: &str = include_str!("fixtures/tank.fbx");
