@@ -11,10 +11,10 @@
 import * as THREE from "three";
 
 import { labelPixelSize } from "@/lego/pages/components/labelSize";
-import { label } from "@/lego/pages/components/weaponReachLayer";
 import type { MapScene3D } from "@/lib/mapScene";
 import { axisOf, type Symmetry, sliceMiddles } from "../../symmetry";
-import { ABOVE_MARKS, markLine, piecesOf } from "./markLine";
+import { elmoLabel, hideLabel } from "./markLabel";
+import { markLine, piecesOf } from "./markLine";
 import type { StartPos } from "./useStartPositionMarkers";
 
 /** What the axis is drawn under, so it can be found as one thing. */
@@ -71,8 +71,7 @@ function keepApart(
     const flattened = Math.abs(camera.matrixWorld.elements[9]);
     const { width } = labelPixelSize(sprite);
     if (showsNumber(slice, sides, spacing * pixels * flattened, width)) return;
-    sprite.scale.set(0, 0, 1);
-    sprite.updateMatrixWorld(true);
+    hideLabel(sprite);
   };
 }
 
@@ -135,22 +134,12 @@ export function createSymmetryLayer(deps: SymmetryLayerDeps): SymmetryLayer {
     const spacing = 2 * nearest * Math.sin(Math.PI / middles.length);
     middles.forEach(({ x, z }, slice) => {
       const text = String(slice + 1);
-      const sprite = label(text, "#ffffff");
-      sprite.name = "slice-number";
-      sprite.userData.text = text;
-      sprite.renderOrder = ABOVE_MARKS;
+      const { object, sprite, free } = elmoLabel(handle, "slice-number", text);
       sprite.center.set(0.5, 0.5);
       keepApart(sprite, slice, middles.length, spacing * handle.scale);
-      // The place is in elmos, and the label's size is not.
-      const unscaled = new THREE.Group();
-      unscaled.position.set(...place(x, z));
-      unscaled.scale.setScalar(1 / handle.scale);
-      unscaled.add(sprite);
-      root.add(unscaled);
-      owned.push(
-        () => sprite.material.map?.dispose(),
-        () => sprite.material.dispose(),
-      );
+      object.position.set(...place(x, z));
+      root.add(object);
+      owned.push(free);
     });
   };
 
