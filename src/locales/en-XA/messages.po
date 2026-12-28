@@ -15334,7 +15334,7 @@ msgid "Click the ground to place a point. Drag a point to move it."
 msgstr ""
 
 #: src/mapconv/pages/components/mapTools.tsx
-msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
+msgid "Click the ground to place the chosen feature, or press and drag to turn it as you place it. Drag a feature to move it. Drag on bare ground to select several, with Shift held if a feature is in hand."
 msgstr ""
 
 #: src/placement/BlueprintEditor.tsx

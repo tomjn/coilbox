@@ -18920,8 +18920,8 @@ msgstr ""
 
 #: src/mapconv/pages/components/mapTools.tsx
 #, fuzzy
-msgid "Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several."
-msgstr "Klicken Sie auf den Boden, um das gewählte Kartenobjekt zu platzieren. Ziehen Sie ein Kartenobjekt, um es zu verschieben, oder ziehen Sie auf freiem Boden, um mehrere auszuwählen."
+msgid "Click the ground to place the chosen feature, or press and drag to turn it as you place it. Drag a feature to move it. Drag on bare ground to select several, with Shift held if a feature is in hand."
+msgstr "Klicken Sie auf den Boden, um das gewählte Kartenobjekt zu platzieren, oder drücken und ziehen Sie, um es beim Platzieren zu drehen. Ziehen Sie ein Kartenobjekt, um es zu verschieben. Ziehen Sie auf freiem Boden, um mehrere auszuwählen, mit gedrückter Umschalttaste, wenn Sie gerade ein Kartenobjekt platzieren."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy

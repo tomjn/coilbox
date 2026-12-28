@@ -41,6 +41,7 @@ import {
 } from "./featureToolContext";
 import { useFeatureEditing } from "./useFeatureEditing";
 import { type FeatureImportTarget, useFeatureImport } from "./useFeatureImport";
+import { useFeaturePreview } from "./useFeaturePreview";
 import {
   type FeatureRings,
   useFeatureSelectionLayer,
@@ -158,6 +159,37 @@ export function useFeatureToolState({
     setSelected(next.selected);
   };
 
+  const placeAt = (at: MapPoint, rot: number) =>
+    placeFeature(
+      features,
+      {
+        name: chosen,
+        at,
+        rot,
+        marks: isVent(chosen) ? marksOf(doc, newMark) : undefined,
+      },
+      rule,
+    );
+  const type = useMemo(
+    () =>
+      files.types.find((t) => t.name.toLowerCase() === chosen.toLowerCase()),
+    [files.types, chosen],
+  );
+  const previewFeatures = useFeaturePreview({
+    ...{ handle, worldWidth, worldHeight, groundAt, type },
+    source: files.source,
+  });
+  // The vents that a drag is turning, so that their marks show. A mark does not turn, so
+  // the first ones stand until the drag is over.
+  const [heldVents, setHeldVents] = useState(NO_VENTS);
+  const drawn = useMemo(
+    () =>
+      heldVents.length > 0
+        ? { ...doc, features: [...doc.features, ...heldVents] }
+        : doc,
+    [doc, heldVents],
+  );
+
   useFeatureEditing({
     handle,
     active,
@@ -172,19 +204,23 @@ export function useFeatureToolState({
     onSelect: (indices) => {
       if (indices.length > 0 || !inHand) select(indices);
     },
-    onPlace: (at) => {
-      const placed = placeFeature(
-        features,
-        {
-          name: chosen,
-          at,
-          rot: randomAngle ? randomRot() : angle,
-          marks: isVent(chosen) ? marksOf(doc, newMark) : undefined,
-        },
-        rule,
-      );
+    onPlace: (at, rot) => {
+      const placed = placeAt(at, rot ?? (randomAngle ? randomRot() : angle));
+      if (rot !== undefined) setAngle(rot);
       hold.current.last = placed.features[placed.selected[0]];
       edit({ features: placed.features, selected: [] });
+    },
+    onHold: (held) => {
+      const made = held
+        ? placeAt(held.at, held.rot).features.slice(features.length)
+        : null;
+      previewFeatures(made);
+      const rings = made?.map(({ x, z, rot }) => ({ x, z, facing: rot }));
+      layer.preview(
+        rings ? { features: rings.slice(0, 1), copies: rings.slice(1) } : null,
+      );
+      const vents = made && isVent(chosen) ? made : NO_VENTS;
+      setHeldVents((was) => (was.length > 0 && vents.length > 0 ? was : vents));
     },
     onMove: (by, indices) => edit(moveFeatures(features, indices, by, rule)),
     onDelete: () => edit(deleteFeatures(features, selected, rule)),
@@ -264,7 +300,7 @@ export function useFeatureToolState({
     worldWidth,
     worldHeight,
     folder: project.folder,
-    doc,
+    doc: drawn,
   });
 
   return {
@@ -304,4 +340,5 @@ export function useFeatureToolState({
   };
 }
 
+const NO_VENTS: MapFeature[] = [];
 const NO_RINGS: FeatureRings = { features: [], copies: [] };
