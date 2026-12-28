@@ -259,7 +259,7 @@ The Features tool puts trees, rocks, wrecks and geothermal vents on the map. Pic
 
 How to add features has three ways:
 
-- Place puts the chosen feature where you click. It stays in hand, so the next click places another one, until you press Escape or select the cross beside its name. Angle sets how it faces, and Random angle gives each new feature its own angle. Click a feature to select it, drag one to move it, or drag on bare ground to select several. That puts down the one in hand. `[` and `]` turn the feature in hand, or the selected ones, by 15 degrees.
+- Place puts the chosen feature where you click. See [Place, turn and select features](#place-turn-and-select-features).
 - Scatter fills the ground under a brush as you drag. Choose the Types to scatter, the Brush radius and the Spacing. Max slope, Keep out of water, Keep off metal and Keep off starts keep features off ground where they would get in the way. Shift drag removes the chosen types.
 - From image scatters features over the whole map from a picture you painted. Red, green and blue each place a feature you choose, with a Chance for each. Low alpha marks vents places a geothermal vent at each see-through patch. Apply adds them.
 
@@ -268,6 +268,17 @@ Import features brings in placements from other tools: a PyMapConv feature map w
 Add your own makes a feature from an `.s3o` model of your own. The map carries the model, and the picker lists it under This map.
 
 Vent mark is a small picture Compile stamps onto the ground texture under each geothermal vent, so the vent has a mark on the ground. A vent on a map imported from Total Annihilation has its own picture, and that one is used in place of Vent mark. Mark on the ground changes it for the selected vent.
+
+#### Place, turn and select features
+
+- A feature stays in hand after you place it, so the next click places another one. Press Escape or select the cross beside its name to put it down.
+- To choose the way a feature faces as you place it, press on the ground, drag towards where it should face and let go. The feature turns with the pointer, and its mirrored copies turn with it. Press Escape before you let go to place nothing. A press that moves 4 pixels or less is a click.
+- A click places the feature at Angle, or at an angle of its own with Random angle on. A drag changes Angle to the angle you gave, so with Random angle off the next click places one that faces the same way.
+- `[` and `]` turn the feature in hand, or the selected ones, by 15 degrees.
+- Click a feature to select it, or drag it to move it. That puts down the one in hand.
+- Drag on bare ground to select several. With a feature in hand, hold Shift and drag instead, from anywhere on the map. If the box has a feature in it, that puts down the one in hand.
+
+#### How features reach the game
 
 Write the features decides how the features reach the game:
 

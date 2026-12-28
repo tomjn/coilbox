@@ -52,6 +52,15 @@ it("tells the selection, its copies and a drag apart", () => {
   ]);
   result.current.preview(null);
   expect(middles()).toEqual(still);
+  // One that a drag turns has a line out of its ring to where it faces.
+  result.current.preview({
+    features: [{ x: 150, z: 200, facing: 90 }],
+    copies: [],
+  });
+  const turned = scene.children.at(-1)?.children[0] as THREE.Mesh;
+  const box = turned.geometry.boundingBox;
+  expect(Math.round((box?.max.x ?? 0) + 512)).toBe(210);
+  expect(Math.round((box?.min.x ?? 0) + 512)).toBe(130);
   unmount();
   expect(scene.children).toEqual([]);
 });

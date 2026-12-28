@@ -158,7 +158,7 @@ const featuresTool: MapTool = {
     return t`Features`;
   },
   get what() {
-    return t`Click the ground to place the chosen feature. Drag a feature to move it, or drag on bare ground to select several.`;
+    return t`Click the ground to place the chosen feature, or press and drag to turn it as you place it. Drag a feature to move it. Drag on bare ground to select several, with Shift held if a feature is in hand.`;
   },
   icon: TreePine,
   panel: FeatureToolPanel,
