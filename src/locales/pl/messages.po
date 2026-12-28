@@ -66001,8 +66001,8 @@ msgstr "Użyj domyślnego"
 msgid "Use each piece instead"
 msgstr "Użyj zamiast tego każdego elementu"
 
-#, fuzzy
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Use for all spots"
 msgstr "Użyj dla wszystkich punktów"
 

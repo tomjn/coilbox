@@ -66001,8 +66001,8 @@ msgstr "Bruk standard"
 msgid "Use each piece instead"
 msgstr "Bruk hver del i stedet"
 
-#, fuzzy
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Use for all spots"
 msgstr "Bruk på alle plassene"
 

@@ -66001,8 +66001,8 @@ msgstr "Використати типову"
 msgid "Use each piece instead"
 msgstr "Натомість використати кожен елемент"
 
-#, fuzzy
 #: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
 msgid "Use for all spots"
 msgstr "Застосувати до всіх точок"
 
