@@ -11,7 +11,7 @@
 //! Only a loose game can be written to. A packaged `.sd7`/`.sdz` is read-only,
 //! and gets the test mutator instead (issue #754).
 
-use coilbox_springlua::{resolve_case, SpringLua};
+use coilbox_springlua::{resolve_case, stays_inside, SpringLua};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Runtime};
@@ -155,6 +155,17 @@ fn runtime_owned(key: &str) -> bool {
             .is_some_and(|name| name.starts_with("coilbox_"))
 }
 
+/// Refuse a `path` in the game at `root` that a link leads out of the game.
+pub fn refuse_way_out(root: &Path, path: &Path) -> Result<(), String> {
+    if stays_inside(root, path) {
+        return Ok(());
+    }
+    Err(format!(
+        "a link leads {} out of the game's folder. Replace the link with what it leads to",
+        path.display()
+    ))
+}
+
 /// Copy the vendored trees from `src` into the game at `dest`, then drop what an
 /// older install left behind. Returns the files written, relative to `dest`.
 ///
@@ -165,6 +176,8 @@ fn runtime_owned(key: &str) -> bool {
 /// Every destination is spelled the way `dest` already spells it, so a game's
 /// own `LuaRules/` takes the runtime rather than a second `luarules/` growing
 /// beside it on a case-sensitive filesystem (issue #798).
+///
+/// Nothing is written or removed when a link leads any of it out of `dest`.
 pub fn install(src: &Path, dest: &Path) -> Result<Vec<String>, String> {
     let files = vendored_files(src);
     if files.is_empty() {
@@ -173,45 +186,51 @@ pub fn install(src: &Path, dest: &Path) -> Result<Vec<String>, String> {
             src.display()
         ));
     }
-    let mut written = Vec::new();
-    for rel in &files {
-        let to = resolve_case(dest, rel);
+    let written: Vec<String> = files.iter().map(|rel| key(rel)).collect();
+    let places: Vec<PathBuf> = files.iter().map(|rel| resolve_case(dest, rel)).collect();
+    let stale: Vec<PathBuf> = vendored_files(dest)
+        .into_iter()
+        .filter(|rel| {
+            let key = key(rel);
+            runtime_owned(&key) && !written.contains(&key)
+        })
+        .map(|rel| dest.join(rel))
+        .collect();
+    let notice = resolve_case(dest, Path::new(NOTICE_DIR));
+    let notices = NOTICE_FILES.map(|(name, _)| notice.join(name));
+    for path in places.iter().chain(&stale).chain(&notices) {
+        refuse_way_out(dest, path)?;
+    }
+    for (rel, to) in files.iter().zip(&places) {
         if let Some(parent) = to.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|e| format!("could not create {}: {e}", parent.display()))?;
         }
-        std::fs::copy(src.join(rel), &to)
+        std::fs::copy(src.join(rel), to)
             .map_err(|e| format!("could not write {}: {e}", to.display()))?;
-        written.push(key(rel));
     }
-    for rel in vendored_files(dest) {
-        let key = key(&rel);
-        if runtime_owned(&key) && !written.contains(&key) {
-            let stale = dest.join(&rel);
-            std::fs::remove_file(&stale)
-                .map_err(|e| format!("could not remove {}: {e}", stale.display()))?;
-        }
+    for path in &stale {
+        std::fs::remove_file(path)
+            .map_err(|e| format!("could not remove {}: {e}", path.display()))?;
     }
-    install_notice(dest)?;
+    install_notice(&notice)?;
     Ok(written)
 }
 
-/// Write the licence notice into `dest`, and drop any file an older notice left
+/// Write the licence notice into `dir`, and drop any file an older notice left
 /// in the folder. Not part of the list [`install`] returns, which is the runtime's
 /// files.
 ///
 /// Every game that takes the runtime takes this, the generated test games
 /// included: the install is one call, and a copy in a folder that never leaves
 /// the machine does no harm.
-fn install_notice(dest: &Path) -> Result<(), String> {
-    let dir = resolve_case(dest, Path::new(NOTICE_DIR));
-    std::fs::create_dir_all(&dir)
-        .map_err(|e| format!("could not create {}: {e}", dir.display()))?;
+fn install_notice(dir: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
     for (name, bytes) in NOTICE_FILES {
         let to = dir.join(name);
         std::fs::write(&to, bytes).map_err(|e| format!("could not write {}: {e}", to.display()))?;
     }
-    if let Ok(entries) = std::fs::read_dir(&dir) {
+    if let Ok(entries) = std::fs::read_dir(dir) {
         for entry in entries.flatten() {
             let name = entry.file_name();
             let path = entry.path();
@@ -327,13 +346,13 @@ fn losing_trees(root: &Path, shipped: &[String]) -> Vec<OsString> {
 /// Remove `dir` and everything under it that is now empty, deepest first.
 ///
 /// `remove_dir` refuses a directory with anything in it, so a tree still holding
-/// the game's own files stays and only the folders coilbox emptied go.
+/// the game's own files stays and only the folders coilbox emptied go. A linked
+/// folder is not gone into.
 fn prune_empty_dirs(dir: &Path) {
     if let Ok(entries) = std::fs::read_dir(dir) {
         for entry in entries.flatten() {
-            let path = entry.path();
-            if path.is_dir() {
-                prune_empty_dirs(&path);
+            if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                prune_empty_dirs(&entry.path());
             }
         }
     }
@@ -364,6 +383,13 @@ pub fn consolidate(src: &Path, root: &Path, apply: bool) -> Result<Vec<String>, 
     // the answer, and the folders to drop are the ones that lost the file.
     let shipped: Vec<String> = vendored_files(src).iter().map(|rel| key(rel)).collect();
     let losers = losing_trees(root, &shipped);
+    for path in found
+        .iter()
+        .map(Path::new)
+        .chain(losers.iter().map(Path::new))
+    {
+        refuse_way_out(root, &root.join(path))?;
+    }
     for rel in &found {
         let path = root.join(rel);
         std::fs::remove_file(&path)
@@ -525,6 +551,57 @@ mod tests {
     #[test]
     fn no_runtime_beside_the_binary_is_no_runtime() {
         assert_eq!(bundled_runtime_dir(Path::new("/app"), |_| false), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_install_writes_and_removes_in_the_game_only() {
+        use std::os::unix::fs::symlink;
+        let src = source_tree();
+        // A tree, a folder in one, a file, the notice and a file an install drops.
+        for name in [
+            "luaui",
+            "luarules/gadgets",
+            "missions/runtime.lua",
+            NOTICE_DIR,
+            "luarules/more",
+        ] {
+            let tmp = tempfile::tempdir().expect("tempdir");
+            let (game, other) = (tmp.path().join("game"), tmp.path().join("other"));
+            std::fs::create_dir_all(&other).expect("mkdir");
+            std::fs::write(other.join("coilbox_old.lua"), "other").expect("write");
+            let link = game.join(name);
+            std::fs::create_dir_all(link.parent().unwrap()).expect("mkdir");
+            let to = if name.ends_with(".lua") {
+                other.join("coilbox_old.lua")
+            } else {
+                other.clone()
+            };
+            symlink(to, &link).expect("link");
+
+            let said = install(src.path(), &game).expect_err(name);
+            assert!(said.contains("out of the game's folder"), "{name}: {said}");
+            let left: Vec<_> = std::fs::read_dir(&other).unwrap().flatten().collect();
+            assert_eq!(left.len(), 1, "{name}");
+            let text = std::fs::read_to_string(other.join("coilbox_old.lua")).unwrap();
+            assert_eq!(text, "other", "{name}");
+            assert!(!game.join("luaui/widgets").exists(), "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_install_goes_through_links_that_stay_in_the_game() {
+        let src = source_tree();
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let (game, linked) = (tmp.path().join("game"), tmp.path().join("linked"));
+        std::fs::create_dir_all(game.join("lua/ui")).expect("mkdir");
+        std::os::unix::fs::symlink("lua/ui", game.join("LuaUI")).expect("link");
+        std::os::unix::fs::symlink(&game, &linked).expect("link");
+
+        install(src.path(), &linked).expect("install");
+        assert!(game.join("lua/ui/widgets/coilbox_objectives.lua").is_file());
+        assert_eq!(read_marker(&linked).expect("marker")["version"], 1);
     }
 
     #[test]

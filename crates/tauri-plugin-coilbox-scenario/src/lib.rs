@@ -549,7 +549,7 @@ fn write_mission<R: Runtime>(
     scenario_id: &str,
     mission: &str,
 ) -> Result<(PathBuf, Vec<String>), String> {
-    let missions = mutator::mission_dir(dir, scenario_id);
+    let missions = mutator::writable_mission_dir(dir, scenario_id)?;
     mutator::write_file(&missions.join("mission.lua"), mission)?;
     let media = media_dir(app)?.join(scenario_id);
     let clips = mutator::copy_media(&media, &missions)?;
@@ -618,7 +618,7 @@ fn write_game_mission(
         return Err(format!("invalid mission folder: {folder}"));
     }
     let dir = writable_game_dir(root)?;
-    let missions = mutator::mission_dir(&dir, folder);
+    let missions = mutator::writable_mission_dir(&dir, folder)?;
     mutator::write_file(&missions.join("mission.lua"), mission)?;
     mutator::write_file(&missions.join("scenario.json"), document)?;
     let clips = match media {

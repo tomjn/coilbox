@@ -14,6 +14,8 @@
 use coilbox_springlua::resolve_case;
 use std::path::{Path, PathBuf};
 
+use crate::runtime::refuse_way_out;
+
 /// The mutator's folder name. Fixed here rather than passed in, so this module
 /// can only ever write to coilbox's own game and never into an install.
 pub const FOLDER: &str = "coilbox-mission-test.sdd";
@@ -66,6 +68,7 @@ pub fn write_file(target: &Path, contents: &str) -> Result<(), String> {
 /// which is what leaves the runtime's own `missions/runtime.lua` alone.
 pub fn prune_missions(dir: &Path, keep: &str) -> Result<(), String> {
     let missions = missions_dir(dir);
+    refuse_way_out(dir, &missions)?;
     let Ok(entries) = std::fs::read_dir(&missions) else {
         return Ok(());
     };
@@ -86,6 +89,13 @@ pub fn prune_missions(dir: &Path, keep: &str) -> Result<(), String> {
 /// Where a scenario's compiled mission and its dialogue media sit in the game.
 pub fn mission_dir(dir: &Path, scenario_id: &str) -> PathBuf {
     missions_dir(dir).join(scenario_id)
+}
+
+/// [`mission_dir`] to write in, refused when a link leads it out of the game.
+pub fn writable_mission_dir(dir: &Path, scenario_id: &str) -> Result<PathBuf, String> {
+    let mission = mission_dir(dir, scenario_id);
+    refuse_way_out(dir, &mission)?;
+    Ok(mission)
 }
 
 /// Every compiled mission folder in a game archive, sorted.
@@ -115,12 +125,13 @@ pub fn list_missions(dir: &Path) -> Vec<String> {
 /// A name that is not a folder is left where it is rather than removed, so the
 /// runtime a game vendors can never be taken out through here even if a caller
 /// asks for it by name. A folder that is already gone is not an error: the
-/// caller wanted it gone.
+/// caller wanted it gone. One that is a link goes without what it leads to.
 pub fn remove_mission(dir: &Path, scenario_id: &str) -> Result<(), String> {
     let path = mission_dir(dir, scenario_id);
     if !path.is_dir() {
         return Ok(());
     }
+    refuse_way_out(dir, &missions_dir(dir))?;
     std::fs::remove_dir_all(&path).map_err(|e| format!("could not remove {}: {e}", path.display()))
 }
 
@@ -312,6 +323,29 @@ mod tests {
             .join("mission.lua")
             .exists());
         assert!(dir.path().join("missions/runtime.lua").exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_mission_is_written_and_removed_in_the_game_only() {
+        use std::os::unix::fs::symlink;
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let (game, other) = (tmp.path().join("game"), tmp.path().join("other"));
+        std::fs::create_dir_all(game.join("missions")).expect("mkdir");
+        write_file(&other.join("demo/mission.lua"), "x").expect("write");
+        symlink(other.join("demo"), game.join("missions/demo")).expect("link");
+
+        assert!(writable_mission_dir(&game, "demo").is_err());
+        writable_mission_dir(&game, "new").expect("the game's own");
+        remove_mission(&game, "demo").expect("remove");
+        assert!(!game.join("missions/demo").exists());
+
+        std::fs::remove_dir(game.join("missions")).expect("rmdir");
+        symlink(&other, game.join("missions")).expect("link");
+        assert!(writable_mission_dir(&game, "new").is_err());
+        assert!(remove_mission(&game, "demo").is_err());
+        assert!(prune_missions(&game, "keep").is_err());
+        assert!(other.join("demo/mission.lua").exists());
     }
 
     /// The runtime marker is a file, so asking for it by name removes nothing.
