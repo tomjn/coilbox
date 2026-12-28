@@ -27,7 +27,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { describeError } from "@/i18n/uiError";
 
-import { BUILDER_MODEL_EXTS } from "../../archiveOpen";
+import { DISK_MODEL_EXTS } from "../../archiveOpen";
 import {
   AS_READ,
   changesNothing,
@@ -82,15 +82,7 @@ export function ImportDrawer({ open: isOpen, onOpenChange, onOpened }: Props) {
       const picked = await open({
         multiple: false,
         title: i18n._(msg`Choose a model`),
-        // `.glb` on the end rather than in the shared list: the builder opens
-        // one picked by hand, as the way back from Blender, but no game ships
-        // one for the engine to draw, so the game picker never offers it.
-        filters: [
-          {
-            name: i18n._(msg`Model`),
-            extensions: [...BUILDER_MODEL_EXTS, "glb"],
-          },
-        ],
+        filters: [{ name: i18n._(msg`Model`), extensions: DISK_MODEL_EXTS }],
       });
       if (!live) return;
       // Nothing was chosen, so there is nothing to report and no reason to

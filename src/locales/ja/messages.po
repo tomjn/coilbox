@@ -2134,6 +2134,10 @@ msgstr "{analysedUnnamedGames} は、レコーダーがエンジンのユニッ�
 msgid "{angle} render of this unit"
 msgstr "このユニットの {angle} のレンダー"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{animations, plural, one {# left out} other {# left out}}"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "{apart} of {pairs} pairs not connected"
@@ -8520,6 +8524,10 @@ msgstr "{unit} は {key} を装備していますが、これは武器ライブ�
 msgid "{unit} loaded and ran for {seconds} seconds with no errors. How it looks is not checked."
 msgstr "{unit} は読み込まれ、{seconds} 秒間エラーなしで動作しました。見た目は確認していません。"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unit} m"
+msgstr ""
+
 #: src/lego/adoptGameScript.ts
 #, fuzzy
 msgid "{unit} names {declared} as its script, and {gameName} has no such file."
@@ -8695,6 +8703,10 @@ msgstr "{unknownShapes, plural, other {# 個のピースは、このバージョ
 #, fuzzy
 msgid "{unlocks} unlock, {perks} perk"
 msgstr "アンロック {unlocks}、パーク {perks}"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unmapped, plural, one {# piece has no texture mapping, so a texture cannot be drawn on it properly.} other {# pieces have no texture mapping, so a texture cannot be drawn on them properly.}}"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -13924,6 +13936,10 @@ msgstr "アニメーションの役割"
 #, fuzzy
 msgid "Animation tools"
 msgstr "アニメーションツール"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Animations"
+msgstr ""
 
 #: src/direct/room.ts
 #, fuzzy
@@ -32460,6 +32476,10 @@ msgid "It was not made here: {problem}"
 msgstr "ここで作られたものではありません：{problem}"
 
 #: src/lego/pages/components/ImportResult.tsx
+msgid "It was not made here: coilbox has never written a file in this format, so it cannot be a unit coming home as parts."
+msgstr ""
+
+#: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "It was not made here: This is a .3do, the older model format. Coilbox has never written one, so it cannot be a model coming home, and it has been converted instead."
 msgstr "ここで作られたものではありません：これは古いモデル形式の .3do です。coilbox はこの形式を書き出したことがないため、戻ってきたモデルではありえず、代わりに変換されました。"
@@ -40306,6 +40326,10 @@ msgstr "テキストがないため、目標パネルに空の行が表示され
 #, fuzzy
 msgid "no text, so the radio panel opens on an empty message"
 msgstr "テキストがないため、無線パネルが空のメッセージで開きます"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "No texture mapping, so it opens untextured"
+msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -57540,6 +57564,10 @@ msgstr "ファイルに JSON が含まれていません。"
 msgid "The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it."
 msgstr "ファイルの最上位に複数のオブジェクトがあり、Spring のモデルにはルートピースがちょうど 1 つ必要なため、それらをまとめるルートを追加しました。ユニットのスクリプトで呼ぶ名前に変更してください。"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "The file has pictures stored inside it, and coilbox does not take them out. Save the texture as a file beside the model and open the model again."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 #, fuzzy
 msgid "The file in the map's folder is overwritten."
@@ -64915,6 +64943,10 @@ msgstr "ユニットの拡散光"
 #, fuzzy
 msgid "Unit drawing"
 msgstr "ユニットの描画"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Unit in the file"
+msgstr ""
 
 #: src/campaign/slots.ts
 #, fuzzy

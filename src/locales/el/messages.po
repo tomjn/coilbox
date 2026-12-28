@@ -2134,6 +2134,10 @@ msgstr "{analysedUnnamedGames} αναλύθηκαν πριν η καταγραφ
 msgid "{angle} render of this unit"
 msgstr "Απεικόνιση {angle} αυτής της μονάδας"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{animations, plural, one {# left out} other {# left out}}"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "{apart} of {pairs} pairs not connected"
@@ -8521,6 +8525,10 @@ msgstr "Το {unit} είναι εξοπλισμένο με {key}, που δεν 
 msgid "{unit} loaded and ran for {seconds} seconds with no errors. How it looks is not checked."
 msgstr "Το {unit} φορτώθηκε και εκτελέστηκε για {seconds} δευτερόλεπτα χωρίς σφάλματα. Η εμφάνισή του δεν ελέγχεται."
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unit} m"
+msgstr ""
+
 #: src/lego/adoptGameScript.ts
 #, fuzzy
 msgid "{unit} names {declared} as its script, and {gameName} has no such file."
@@ -8696,6 +8704,10 @@ msgstr "{unknownShapes, plural, one {# τμήμα είναι σχήμα που �
 #, fuzzy
 msgid "{unlocks} unlock, {perks} perk"
 msgstr "Ξεκλειδώματα: {unlocks}, πλεονεκτήματα: {perks}"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unmapped, plural, one {# piece has no texture mapping, so a texture cannot be drawn on it properly.} other {# pieces have no texture mapping, so a texture cannot be drawn on them properly.}}"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -13925,6 +13937,10 @@ msgstr "Ρόλος κίνησης"
 #, fuzzy
 msgid "Animation tools"
 msgstr "Εργαλεία κίνησης"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Animations"
+msgstr ""
 
 #: src/direct/room.ts
 #, fuzzy
@@ -32469,6 +32485,10 @@ msgid "It was not made here: {problem}"
 msgstr "Δεν φτιάχτηκε εδώ: {problem}"
 
 #: src/lego/pages/components/ImportResult.tsx
+msgid "It was not made here: coilbox has never written a file in this format, so it cannot be a unit coming home as parts."
+msgstr ""
+
+#: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "It was not made here: This is a .3do, the older model format. Coilbox has never written one, so it cannot be a model coming home, and it has been converted instead."
 msgstr "Δεν φτιάχτηκε εδώ: Αυτό είναι .3do, η παλαιότερη μορφή μοντέλου. Το Coilbox δεν έχει γράψει ποτέ τέτοιο, οπότε δεν μπορεί να είναι μοντέλο που επιστρέφει, και μετατράπηκε."
@@ -40318,6 +40338,10 @@ msgstr "χωρίς κείμενο, οπότε ο πίνακας στόχων δ�
 #, fuzzy
 msgid "no text, so the radio panel opens on an empty message"
 msgstr "χωρίς κείμενο, οπότε ο πίνακας ασυρμάτου ανοίγει με κενό μήνυμα"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "No texture mapping, so it opens untextured"
+msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -57570,6 +57594,10 @@ msgstr "Το αρχείο δεν περιέχει JSON."
 msgid "The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it."
 msgstr "Το αρχείο είχε πολλά αντικείμενα στο ανώτερο επίπεδο και ένα μοντέλο Spring έχει ακριβώς ένα ριζικό τμήμα, οπότε προστέθηκε μια ρίζα για να τα κρατά. Μετονομάστε την όπως θα την καλεί το script της μονάδας."
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "The file has pictures stored inside it, and coilbox does not take them out. Save the texture as a file beside the model and open the model again."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 #, fuzzy
 msgid "The file in the map's folder is overwritten."
@@ -64946,6 +64974,10 @@ msgstr "Διάχυτος φωτισμός μονάδων"
 #, fuzzy
 msgid "Unit drawing"
 msgstr "Σχεδίαση μονάδων"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Unit in the file"
+msgstr ""
 
 #: src/campaign/slots.ts
 #, fuzzy

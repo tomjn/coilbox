@@ -9,8 +9,11 @@
 //! from. An `.s3o` names one in its header and a `.3do` names a tile per face,
 //! while a Collada file carries no Spring texture binding at all. The engine
 //! reads a small Lua file sitting beside the model instead, and so does this.
+//!
+//! `.fbx` and `.stl` come through here too, for a model picked off disk. The
+//! engine loads neither, so neither has a Lua file to read.
 
-use coilbox_assimp::Metafile;
+use coilbox_assimp::{Metafile, Model, DISK_EXTENSIONS};
 use coilbox_springlua::SpringLua;
 use std::path::{Path, PathBuf};
 
@@ -64,6 +67,59 @@ pub fn read_metafile(model: &Path) -> Result<Metafile, String> {
     Ok(Metafile::from_value(&value))
 }
 
+/// Whether a model is in a format only a file picked off disk can be in.
+pub fn is_disk_only(model: &Path) -> bool {
+    DISK_EXTENSIONS.contains(&crate::model_extension(model).as_str())
+}
+
+/// Read a model in any of the formats Assimp reads for coilbox, with the
+/// metafile beside it if the engine would look for one.
+pub fn read_model(file: &Path) -> Result<(Metafile, Model), String> {
+    let path = file.display();
+    let could_not = |e: String| format!("could not read {path}: {e}");
+    let size = std::fs::metadata(file)
+        .map_err(|e| could_not(e.to_string()))?
+        .len();
+    if size > crate::MAX_MODEL_BYTES {
+        return Err(format!(
+            "{path} is {size} bytes, which is far larger than any unit model"
+        ));
+    }
+    // Assimp has nothing to say about one, and repeats what it said last.
+    if size == 0 {
+        return Err(could_not("the file is empty".to_string()));
+    }
+    let bytes = std::fs::read(file).map_err(|e| could_not(e.to_string()))?;
+    let extension = crate::model_extension(file);
+    if is_disk_only(file) {
+        let model = coilbox_assimp::read_from_disk(&bytes, &extension).map_err(could_not)?;
+        return Ok((Metafile::default(), model));
+    }
+    let meta = read_metafile(file)?;
+    let model = coilbox_assimp::read_with(&bytes, &extension, &meta).map_err(could_not)?;
+    Ok((meta, model))
+}
+
+/// Whether the texture a model names is a `.dds`, going by the file found for
+/// it and by the name when there is none.
+pub fn paints_with_dds(model: &Path, name: &str) -> bool {
+    let found = crate::texture::find_beside_model(model, name);
+    crate::model_extension(found.as_deref().unwrap_or(Path::new(name))) == "dds"
+}
+
+/// Count every v from the other end of the texture.
+///
+/// The engine reads a `.dds` from the bottom row and any other picture from the
+/// top, and the reader hands back an `.fbx` ready for a picture read from the
+/// top. The engine's own formats are left alone, because it flips those
+/// whatever they are painted with.
+pub fn flip_v(piece: &mut coilbox_s3o::Piece) {
+    for vertex in &mut piece.vertices {
+        vertex.uv[1] = 1.0 - vertex.uv[1];
+    }
+    piece.children.iter_mut().for_each(flip_v);
+}
+
 /// Turn a model the Assimp reader produced into the `.s3o` shape the importer
 /// works in.
 ///
@@ -109,6 +165,160 @@ fn piece(from: &coilbox_assimp::Piece) -> coilbox_s3o::Piece {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
+
+    fn fixture(name: &str) -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../coilbox-assimp/tests/fixtures")
+            .join(name)
+    }
+
+    #[test]
+    fn a_file_over_the_limit_is_refused_before_it_is_read() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        for name in ["huge.fbx", "huge.stl", "huge.dae"] {
+            let path = dir.path().join(name);
+            let file = std::fs::File::create(&path).expect("create");
+            file.set_len(crate::MAX_MODEL_BYTES + 1).expect("set_len");
+            let error = read_model(&path).expect_err(name);
+            assert!(error.contains("far larger than any unit model"), "{error}");
+        }
+    }
+
+    #[test]
+    fn an_empty_file_is_said_to_be_empty() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        for name in ["empty.fbx", "empty.stl", "empty.dae"] {
+            let path = dir.path().join(name);
+            std::fs::write(&path, "").expect("write");
+            let error = read_model(&path).expect_err(name);
+            assert!(error.ends_with("the file is empty"), "{error}");
+        }
+    }
+
+    #[test]
+    fn a_model_with_nothing_to_draw_has_no_meshes_to_import() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let text = std::fs::read_to_string(fixture("tank.fbx")).expect("fixture");
+        let bare: String = text
+            .lines()
+            .filter(|line| !line.starts_with("\tC: \"OO\",10"))
+            .map(|line| format!("{line}\n"))
+            .collect();
+        let path = dir.path().join("bare.fbx");
+        std::fs::write(&path, bare).expect("write");
+        let (_, model) = read_model(&path).expect("read");
+        let imported = crate::import::import(&to_s3o(&model, "", "")).expect("import");
+        assert_eq!(imported.meshes, 0);
+    }
+
+    /// The Lua file beside a model is the engine's, and the engine loads
+    /// neither format. One left there for a `.dae` of the same name would turn
+    /// the pieces of the wrong file.
+    #[test]
+    fn a_lua_file_beside_an_fbx_is_not_read() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("tank.fbx");
+        std::fs::copy(fixture("tank.fbx"), &path).expect("copy");
+        std::fs::write(dir.path().join("tank.lua"), "error('read')").expect("write");
+        let (meta, _) = read_model(&path).expect("read");
+        assert_eq!(meta, Metafile::default());
+    }
+
+    /// Where a corner is in the model, to the nearest hundredth, and the colour
+    /// it takes from a picture whose first row is v = 0.
+    type Corner = ([i32; 3], [u8; 4]);
+
+    fn colour(picture: &image::RgbaImage, [u, v]: [f32; 2]) -> [u8; 4] {
+        let at = |part: f32, size: u32| ((part * size as f32) as u32).min(size - 1);
+        picture
+            .get_pixel(at(u, picture.width()), at(v, picture.height()))
+            .0
+    }
+
+    fn rounded(at: [f32; 3]) -> [i32; 3] {
+        at.map(|n| (n * 100.0).round() as i32)
+    }
+
+    fn fbx_corners(
+        piece: &coilbox_s3o::Piece,
+        above: [f32; 3],
+        picture: &image::RgbaImage,
+        out: &mut BTreeSet<Corner>,
+    ) {
+        let at = [0, 1, 2].map(|i| above[i] + piece.offset[i]);
+        for v in &piece.vertices {
+            let place = rounded([0, 1, 2].map(|i| at[i] + v.pos[i]));
+            out.insert((place, colour(picture, v.uv)));
+        }
+        for child in &piece.children {
+            fbx_corners(child, at, picture, out);
+        }
+    }
+
+    fn glb_corners(
+        node: &crate::glb::Node,
+        above: &[f32; 16],
+        picture: &image::RgbaImage,
+        out: &mut BTreeSet<Corner>,
+    ) {
+        // Column major, as glTF has it.
+        let m = crate::glb::multiply(above, &node.matrix);
+        if let Some(mesh) = &node.mesh {
+            for (p, uv) in mesh.positions.iter().zip(&mesh.uvs) {
+                let place = rounded(
+                    [0, 1, 2].map(|i| m[i] * p[0] + m[i + 4] * p[1] + m[i + 8] * p[2] + m[i + 12]),
+                );
+                out.insert((place, colour(picture, *uv)));
+            }
+        }
+        for child in &node.children {
+            glb_corners(child, &m, picture, out);
+        }
+    }
+
+    /// `tank.fbx` and `tank.glb` are one model painted with one picture, which
+    /// is a different colour in each quarter.
+    #[test]
+    fn an_fbx_is_painted_as_the_same_model_in_a_glb_is() {
+        let (_, fbx) = read_model(&fixture("tank.fbx")).expect("fbx");
+        let bytes = std::fs::read(fixture("tank.glb")).expect("fixture");
+        let glb = crate::glb::read(&bytes, &fixture("tank.glb")).expect("glb");
+        let embedded = &glb.image.as_ref().expect("a picture").bytes;
+        let embedded = coilbox_texture::decode("png", embedded).expect("decode");
+        let beside = std::fs::read(fixture("corners.png")).expect("fixture");
+        let beside = coilbox_texture::decode("png", &beside).expect("decode");
+
+        let mut from_fbx = BTreeSet::new();
+        let tank = to_s3o(&fbx, "corners.png", "");
+        fbx_corners(&tank.root, [0.0; 3], &beside, &mut from_fbx);
+        let mut from_glb = BTreeSet::new();
+        let still = [
+            1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+        ];
+        glb_corners(&glb.root, &still, &embedded, &mut from_glb);
+        assert_eq!(from_fbx, from_glb);
+        let colours: BTreeSet<[u8; 4]> = from_fbx.iter().map(|(_, colour)| *colour).collect();
+        assert_eq!(colours.len(), 4);
+    }
+
+    #[test]
+    fn a_dds_is_read_from_its_other_end() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let model = dir.path().join("tank.fbx");
+        assert!(paints_with_dds(&model, "skin.dds"));
+        assert!(!paints_with_dds(&model, "skin.png"));
+        // The file found wins, and it need not have the extension named.
+        std::fs::write(dir.path().join("skin.dds"), b"").expect("write");
+        assert!(paints_with_dds(&model, "skin.tga"));
+
+        let (_, fbx) = read_model(&fixture("tank.fbx")).expect("read");
+        let mut tank = to_s3o(&fbx, "", "");
+        let before = tank.root.children[0].vertices[0].uv;
+        flip_v(&mut tank.root);
+        let after = tank.root.children[0].vertices[0].uv;
+        assert_eq!(after, [before[0], 1.0 - before[1]]);
+    }
 
     fn mesh(count: u32) -> coilbox_assimp::Mesh {
         coilbox_assimp::Mesh {

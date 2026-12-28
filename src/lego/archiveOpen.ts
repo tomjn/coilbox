@@ -34,6 +34,21 @@ export const BUILDER_MODEL_EXTS = ["s3o", "3do", ...ASSIMP_MODEL_EXTS];
  *  sends somebody hunting for a file that is sitting in the archive. */
 export const ENGINE_ONLY_MODEL_EXTS = ["gltf", "glb"];
 
+/** Two more read through Assimp, which the engine cannot load at all. Only a
+ *  file picked off disk can be one, so a game's models are never offered as
+ *  either. */
+export const DISK_ASSIMP_EXTS = ["fbx", "stl"];
+
+/** Every model format "Open a model" takes. A `.glb` is on the end rather than
+ *  in the list above for the same reason: the builder opens one picked by hand,
+ *  as the way back from Blender, and no game ships one for the engine to draw. */
+export const DISK_MODEL_EXTS = [
+  ...BUILDER_MODEL_EXTS,
+  "glb",
+  ...DISK_ASSIMP_EXTS,
+];
+
+const DISK_ASSIMP_EXT = new RegExp(`\\.(${DISK_ASSIMP_EXTS.join("|")})$`, "i");
 const BUILDER_EXT = new RegExp(`\\.(${BUILDER_MODEL_EXTS.join("|")})$`, "i");
 const ASSIMP_EXT = new RegExp(`\\.(${ASSIMP_MODEL_EXTS.join("|")})$`, "i");
 const ENGINE_ONLY_EXT = new RegExp(
@@ -57,6 +72,11 @@ export function isBuilderModel(path: string): boolean {
  *  rather than read as they stand. */
 export function isAssimpModel(path: string): boolean {
   return ASSIMP_EXT.test(path);
+}
+
+/** Whether it is one of the formats that only a file picked off disk can be. */
+export function isDiskAssimpModel(path: string): boolean {
+  return DISK_ASSIMP_EXT.test(path);
 }
 
 /** A model's file name without its extension, for a key or a label. */

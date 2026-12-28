@@ -16,6 +16,7 @@ vi.mock("./rawGeometry", async (importOriginal) => ({
 import {
   AS_READ,
   correctImport,
+  importDefaults,
   transformedSize,
   transformImport,
 } from "./importTransform";
@@ -106,6 +107,17 @@ beforeEach(() => {
   save.mockClear();
   load.mockReset();
   load.mockImplementation(async () => geometry());
+});
+
+describe("importDefaults", () => {
+  it("starts an .fbx at centimetres and an .stl at z up", () => {
+    expect(importDefaults("/x/tank.FBX")).toEqual({ ...AS_READ, scale: 0.08 });
+    expect(importDefaults("/x/tank.stl")).toEqual({ ...AS_READ, up: "z" });
+  });
+
+  it.each(["s3o", "3do", "dae", "obj", "glb"])("opens a .%s as read", (ext) => {
+    expect(importDefaults(`/x/tank.${ext}`)).toEqual(AS_READ);
+  });
 });
 
 describe("correctImport", () => {
