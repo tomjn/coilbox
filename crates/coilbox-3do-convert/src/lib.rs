@@ -19,6 +19,8 @@
 //! the finished sheet leaves as pixels, so the same code serves a model on disk
 //! and a model inside a packed game.
 
+use std::collections::HashSet;
+
 mod atlas;
 mod convert;
 mod flatten;
@@ -118,10 +120,11 @@ pub fn palette_tiles(
 /// appear.
 pub fn palette_entries(model: &coilbox_3do::Model) -> Vec<i32> {
     let mut out: Vec<i32> = Vec::new();
+    let mut held = HashSet::new();
     for piece in model.root.walk() {
         for prim in &piece.primitives {
             if let coilbox_3do::Texture::Palette(entry) = prim.texture {
-                if !out.contains(&entry) {
+                if held.insert(entry) {
                     out.push(entry);
                 }
             }
@@ -138,10 +141,11 @@ pub fn palette_entries(model: &coilbox_3do::Model) -> Vec<i32> {
 /// all.
 pub fn tile_names(model: &coilbox_3do::Model) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
+    let mut held = HashSet::new();
     for piece in model.root.walk() {
         for prim in &piece.primitives {
             if let coilbox_3do::Texture::Name(name) = &prim.texture {
-                if !out.iter().any(|held| held == name) {
+                if held.insert(name.as_str()) {
                     out.push(name.clone());
                 }
             }
@@ -375,6 +379,13 @@ mod tests {
         ]);
 
         assert_eq!(tile_names(&model), vec!["arm2", "arm1"]);
+    }
+
+    #[test]
+    fn names_every_palette_entry_once_in_the_order_it_first_appears() {
+        let model = model_with([9, 3, 9, -1, 3].map(palette_face).to_vec());
+
+        assert_eq!(palette_entries(&model), vec![9, 3, -1]);
     }
 
     /// An empty name is a name the engine resolves to `"00"`, not the format's

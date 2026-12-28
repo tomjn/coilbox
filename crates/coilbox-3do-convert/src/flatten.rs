@@ -2,7 +2,7 @@
 //! [`crate::to_s3o`] needs no sheet: each batch keeps the tile name its faces
 //! gave.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use crate::{corner_uv, palette_tile_name};
 
@@ -41,8 +41,15 @@ pub struct Flat {
 /// it, and under different textures they cannot share a vertex at all.
 pub fn flatten(model: &coilbox_3do::Model, palette: Option<&coilbox_3do::Palette>) -> Flat {
     let mut textures = Vec::new();
+    let mut held = HashSet::new();
     let mut palette_faces = 0;
-    let root = piece(&model.root, palette, &mut textures, &mut palette_faces);
+    let root = piece(
+        &model.root,
+        palette,
+        &mut textures,
+        &mut held,
+        &mut palette_faces,
+    );
     Flat {
         root,
         textures,
@@ -54,6 +61,7 @@ fn piece(
     from: &coilbox_3do::Piece,
     palette: Option<&coilbox_3do::Palette>,
     textures: &mut Vec<(String, Option<[u8; 3]>)>,
+    held: &mut HashSet<String>,
     palette_faces: &mut u32,
 ) -> FlatPiece {
     // Ordered so a piece's batches come out in a stable order, and so the
@@ -80,7 +88,8 @@ fn piece(
         };
         let key = match named {
             Some((name, colour)) => {
-                if !textures.iter().any(|(held, _)| held == &name) {
+                if !held.contains(&name) {
+                    held.insert(name.clone());
                     textures.push((name.clone(), colour));
                 }
                 Some(name)
@@ -134,7 +143,7 @@ fn piece(
         children: from
             .children
             .iter()
-            .map(|c| piece(c, palette, textures, palette_faces))
+            .map(|c| piece(c, palette, textures, held, palette_faces))
             .collect(),
     }
 }
