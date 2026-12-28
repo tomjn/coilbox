@@ -436,15 +436,32 @@ describe("attacking a scenario location", () => {
 });
 
 describe("a battle whose incursion expires while it is open", () => {
+  const defending: ConquestState = {
+    ...freshState(),
+    owners: { ...freshState().owners, ironcoast: "west" },
+    incursions: [{ nodeId: "ironcoast", factionId: "east", expiresOnTurn: 3 }],
+  };
+  // The incursion ran out and took the location.
+  const expired: ConquestState = {
+    ...defending,
+    owners: { ...defending.owners, ironcoast: "east" },
+    incursions: [],
+  };
+  function mountDefence() {
+    store.state = defending;
+    return renderHook(
+      ({ state, mode }: { state: ConquestState; mode: "attack" | "defend" }) =>
+        useConquestBattleRun(galaxy, state, ironcoast, mode),
+      {
+        initialProps: {
+          state: defending,
+          mode: "defend" as "attack" | "defend",
+        },
+      },
+    );
+  }
+
   it("settling a late defence by hand does not mark the scenario won", async () => {
-    // The defence is started while the incursion is on.
-    const defending: ConquestState = {
-      ...freshState(),
-      owners: { ...freshState().owners, ironcoast: "west" },
-      incursions: [
-        { nodeId: "ironcoast", factionId: "east", expiresOnTurn: 3 },
-      ],
-    };
     // Detection is held open so the incursion can expire mid-battle.
     let finish!: (value: unknown) => void;
     detectBattleResult.mockReturnValue(
@@ -452,19 +469,16 @@ describe("a battle whose incursion expires while it is open", () => {
         finish = resolve;
       }),
     );
-    const { result, rerender } = renderHook(
-      ({ state, mode }: { state: ConquestState; mode: "attack" | "defend" }) =>
-        useConquestBattleRun(galaxy, state, ironcoast, mode),
-      { initialProps: { state: defending, mode: "defend" as const } },
-    );
+    const { result, rerender } = mountDefence();
     act(() => {
       void result.current.start();
     });
     await waitFor(() => expect(detectBattleResult).toHaveBeenCalled());
 
     // The caller now sees no incursion, so it derives "attack" from the page.
-    const expired: ConquestState = { ...defending, incursions: [] };
+    store.state = expired;
     rerender({ state: expired, mode: "attack" });
+    expect(result.current.mode).toBe("defend");
     // The replay does not say who won, so the player is asked.
     finish({ outcome: "ambiguous", replay: null });
     await waitFor(() => expect(result.current.phase).toBe("result"));
@@ -484,6 +498,16 @@ describe("a battle whose incursion expires while it is open", () => {
       mode: "defend",
       outcome: "victory",
     });
+  });
+
+  it("becomes an attack when the incursion expires before the battle starts", () => {
+    const { result, rerender } = mountDefence();
+    expect(result.current.mode).toBe("defend");
+    expect(result.current.scenario).toBeUndefined();
+    store.state = expired;
+    rerender({ state: expired, mode: "attack" });
+    expect(result.current.mode).toBe("attack");
+    expect(result.current.scenario?.name).toBe("Hold Ironcoast");
   });
 });
 

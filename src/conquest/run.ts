@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { UnitsOwner } from "../campaign/units";
 import type { SkirmishAi } from "../content/bindings";
 import type { ReplayProvenance } from "../content/replayUserState";
@@ -50,18 +50,10 @@ export function useConquestBattleRun(
   liveMode: "attack" | "defend",
 ) {
   const { saveFor } = useConquestState();
-  // The battle is the attack or defence it was started as. The caller derives
-  // `liveMode` from the conquest as it is now, and an incursion can expire
-  // while the battle is still open, so the mode is taken once per node, when
-  // the battle first appears, and kept for as long as it stays on that node.
-  const frozen = useRef<{
-    nodeId: string | undefined;
-    mode: "attack" | "defend";
-  } | null>(null);
-  if (frozen.current === null || frozen.current.nodeId !== node?.id) {
-    frozen.current = { nodeId: node?.id, mode: liveMode };
-  }
-  const mode = frozen.current.mode;
+  // The mode the battle was started in. `liveMode` follows the conquest as it is
+  // now, and a defence turns into an attack there once its incursion is gone.
+  const [begun, setBegun] = useState<"attack" | "defend" | null>(null);
+  const mode = begun ?? liveMode;
   const scenario =
     state && node ? scenarioToPlay(state, node, mode) : undefined;
 
@@ -196,8 +188,17 @@ export function useConquestBattleRun(
     scenarioDifficulty,
     units,
   });
+  const { start: startBattle } = battle;
+  const start = useCallback(async () => {
+    setBegun(mode);
+    await startBattle();
+  }, [mode, startBattle]);
+
   return {
     ...battle,
+    start,
+    /** Whether this battle is an attack or a defence, fixed once it starts. */
+    mode,
     /** The scenario this fight plays, or undefined for a skirmish. */
     scenario: scenario?.doc,
     /** The level the scenario plays at, or undefined when it has none. */
