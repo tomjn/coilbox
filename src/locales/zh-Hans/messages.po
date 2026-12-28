@@ -2144,6 +2144,7 @@ msgid "{apart} of {pairs} pairs not connected"
 msgstr "{pairs} 对中有 {apart} 对未连通"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "{app} runs other games too. Find them in Games after setup."
 msgstr "{app} 也能运行其他游戏。设置完成后可在“游戏”中找到它们。"
 
@@ -17446,6 +17447,7 @@ msgstr "取消"
 
 #. placeholder {0}: item.label
 #: src/onboarding/DownloadsPill.tsx
+#, fuzzy
 msgid "Cancel {0}"
 msgstr "取消 {0}"
 
@@ -18643,6 +18645,7 @@ msgid "Choose where to write the .sdd"
 msgstr "选择 .sdd 的写入位置"
 
 #: src/onboarding/pages/registry.ts
+#, fuzzy
 msgid "Choose your language"
 msgstr "选择语言"
 
@@ -19631,6 +19634,7 @@ msgid "Coilbox could not read which process the relay is."
 msgstr "Coilbox 无法读取中继是哪个进程。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Coilbox could not save the password to your keychain, so the login was not added. {detail}"
 msgstr "Coilbox 无法将密码保存到你的钥匙串，因此未添加登录信息。{detail}"
 
@@ -24238,6 +24242,7 @@ msgid "Download & Install"
 msgstr "下载并安装"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "Download a game"
 msgstr "下载游戏"
 
@@ -25883,6 +25888,7 @@ msgid "Enter a port."
 msgstr "请输入端口。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Enter a username."
 msgstr "请输入用户名。"
 
@@ -26324,6 +26330,7 @@ msgid "Exact numbers. A model stores 32-bit floats where the document stores 64,
 msgstr "精确数值。模型存储的是 32 位浮点数，而文档存储的是 64 位，因此位置、旋转和缩放会精确到大约第七位有效数字。"
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "except unit types"
 msgstr "排除的单位类型"
 
@@ -26968,6 +26975,7 @@ msgid "Featured first"
 msgstr "推荐优先"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "Featured games"
 msgstr "推荐游戏"
 
@@ -28849,6 +28857,7 @@ msgstr "游戏、地图和引擎未安装"
 
 #. placeholder {0}: game.title
 #: src/onboarding/useBackgroundDownloads.ts
+#, fuzzy
 msgid "Game: {0}"
 msgstr "游戏：{0}"
 
@@ -29891,6 +29900,7 @@ msgid "Height"
 msgstr "高度"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "height {minHeight} → {maxHeight}"
 msgstr "高度 {minHeight} → {maxHeight}"
 
@@ -31361,6 +31371,7 @@ msgid "Import an image"
 msgstr "导入图片"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Import anything shared from a hub link"
 msgstr "导入通过中心链接分享的任何内容"
 
@@ -33007,6 +33018,7 @@ msgid "Keep tweak slots this preset does not set"
 msgstr "保留此预设未设置的调整槽位"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Keep your uploads under one name"
 msgstr "用同一个名称管理你的上传"
 
@@ -34744,6 +34756,7 @@ msgid "Log in to a lobby server, chat, and join battles."
 msgstr "登录大厅服务器、聊天并加入对局。"
 
 #: src/onboarding/pages/registry.ts
+#, fuzzy
 msgid "Log in to a server"
 msgstr "登录服务器"
 
@@ -35599,6 +35612,7 @@ msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes 
 msgstr "地图缩略图、游戏头信息、单位图标和品牌图片。Coilbox 会在需要时重新生成，因此清除它们只会释放磁盘空间。"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map tool previews"
 msgstr "地图工具预览"
 
@@ -35936,6 +35950,7 @@ msgid "Matches your best on {name}, {best}."
 msgstr "与你在 {name} 上的最佳成绩持平：{best}。"
 
 #: src/onboarding/pages/LanguagePage.tsx
+#, fuzzy
 msgid "Matches your system"
 msgstr "与系统一致"
 
@@ -38009,14 +38024,17 @@ msgid "Neither switch above is on, so the engine never looks at a piece's box an
 msgstr "上面的两个开关都没有开启，所以引擎从不读取部件的碰撞盒，这里的设置都不会进入游戏。"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon cyan"
 msgstr "霓虹青"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon peach"
 msgstr "霓虹桃"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon purple"
 msgstr "霓虹紫"
 
@@ -41583,10 +41601,12 @@ msgid "Nothing is on the list, so this rule does nothing."
 msgstr "列表为空，所以此规则不起作用。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Nothing is saved until you add the login."
 msgstr "在你添加登录信息之前，不会保存任何内容。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Nothing is saved until you add the login. You can choose channels to join automatically once it is added."
 msgstr "在你添加登录信息之前，不会保存任何内容。添加后，你可以选择自动加入的频道。"
 
@@ -42648,6 +42668,7 @@ msgid "Only used when the weapon has no model."
 msgstr "仅在武器没有模型时使用。"
 
 #: src/scenario/pages/components/TriggerPanel.tsx
+#, fuzzy
 msgid "Only when it becomes true"
 msgstr "仅在条件变为成立时"
 
@@ -43063,6 +43084,7 @@ msgid "Open the game on the hub"
 msgstr "在中心上打开该游戏"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Open the hub"
 msgstr "打开中心"
 
@@ -43342,6 +43364,7 @@ msgid "Optional. Shown on the project's card, and to anybody you send it to."
 msgstr "可选。显示在项目卡片上，以及你发送给的任何人。"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Optional. Zero-K keeps it against your account and does not send a code."
 msgstr "可选。Zero-K 会将其保存在你的账号中，不会发送验证码。"
 
@@ -44341,6 +44364,7 @@ msgid "Perspective"
 msgstr "透视"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Phosphor"
 msgstr "荧光"
 
@@ -45670,6 +45694,7 @@ msgid "Press on"
 msgstr "继续前进"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Press Register to create the account."
 msgstr "按“注册”以创建账号。"
 
@@ -46007,6 +46032,7 @@ msgid "Publish {label}"
 msgstr "发布 {label}"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Publish maps, scenarios and presets"
 msgstr "发布地图、场景和预设"
 
@@ -47735,6 +47761,7 @@ msgid "Registered"
 msgstr "注册时间"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Registering…"
 msgstr "正在注册…"
 
@@ -49348,6 +49375,7 @@ msgstr "重试"
 #. placeholder {0}: item.label
 #. placeholder {0}: problem.label
 #: src/onboarding/DownloadsPill.tsx
+#, fuzzy
 msgid "Retry {0}"
 msgstr "重试 {0}"
 
@@ -49827,6 +49855,7 @@ msgid "Run seed"
 msgstr "征途种子"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Run setup again"
 msgstr "重新运行设置向导"
 
@@ -50365,6 +50394,7 @@ msgid "Saved in keychain"
 msgstr "已保存在钥匙串中"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Saved in your keychain when you add the login."
 msgstr "添加登录信息时保存到你的钥匙串。"
 
@@ -50421,6 +50451,7 @@ msgid "Saved with engine {version}, which is not installed."
 msgstr "使用引擎 {version} 保存，该引擎未安装。"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "已随单位保存。导出时会以 {pictureFile} 写入游戏，作为它在建造菜单中的图片。"
 
@@ -52059,6 +52090,7 @@ msgid "Set a download folder in Content folders settings to download it."
 msgstr "在内容文件夹设置中设置下载文件夹即可下载。"
 
 #: src/content/pages/components/SuggestionsList.tsx
+#, fuzzy
 msgid "Set a download folder in Content folders settings to enable downloads."
 msgstr "在内容文件夹设置中设置下载文件夹即可启用下载。"
 
@@ -52881,6 +52913,7 @@ msgid "Show everything"
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Show file"
 msgstr "显示文件"
 
@@ -53384,6 +53417,7 @@ msgid "Sight height (old name)"
 msgstr "视野高度（旧名称）"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Sign in"
 msgstr "登录"
 
@@ -53403,6 +53437,7 @@ msgid "Sign in to publish from here. Or copy the code and finish on the hub's ow
 msgstr "登录后即可从这里发布。或者复制代码，在中心的页面上完成。"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Sign in to the hub"
 msgstr "登录中心"
 
@@ -53417,6 +53452,7 @@ msgid "Sign in to the hub to send this replay."
 msgstr "登录中心以发送此回放。"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Sign in with {name}"
 msgstr "使用 {name} 登录"
 
@@ -53668,6 +53704,7 @@ msgstr "皮肤"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Skip"
 msgstr "跳过"
 
@@ -53677,6 +53714,7 @@ msgid "Skip briefing"
 msgstr "跳过简报"
 
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Skip setup"
 msgstr "跳过设置向导"
 
@@ -54014,6 +54052,7 @@ msgid "Some parts of this unit are not tracked."
 msgstr "此单位的部分零件未被追踪。"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Some servers email a verification code to confirm your account."
 msgstr "部分服务器会通过电子邮件发送验证码来确认你的账号。"
 
@@ -54861,6 +54900,7 @@ msgid "Start other games you have installed."
 msgstr "启动您已安装的其他游戏。"
 
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Start playing"
 msgstr "开始游玩"
 
@@ -62949,6 +62989,7 @@ msgid "This server has direct messages and battle chat, but no channels."
 msgstr "此服务器有私信和对局聊天，但没有频道。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "This server has no password. Add the login, then sign in with your browser."
 msgstr "此服务器没有密码。请添加登录信息，然后通过浏览器登录。"
 
@@ -69246,6 +69287,7 @@ msgid "You're not currently in a battle. Browse open battles to join one."
 msgstr "你当前不在任何对局中。浏览开放的对局即可加入。"
 
 #: src/onboarding/pages/DonePage.tsx
+#, fuzzy
 msgid "You're ready"
 msgstr "一切就绪"
 

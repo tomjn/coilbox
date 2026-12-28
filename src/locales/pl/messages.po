@@ -2144,6 +2144,7 @@ msgid "{apart} of {pairs} pairs not connected"
 msgstr "{apart} z {pairs} par bez połączenia"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "{app} runs other games too. Find them in Games after setup."
 msgstr "{app} uruchamia też inne gry. Znajdziesz je w sekcji Gry po konfiguracji."
 
@@ -17446,6 +17447,7 @@ msgstr "Anuluj"
 
 #. placeholder {0}: item.label
 #: src/onboarding/DownloadsPill.tsx
+#, fuzzy
 msgid "Cancel {0}"
 msgstr "Anuluj: {0}"
 
@@ -18643,6 +18645,7 @@ msgid "Choose where to write the .sdd"
 msgstr "Wybierz, gdzie zapisać .sdd"
 
 #: src/onboarding/pages/registry.ts
+#, fuzzy
 msgid "Choose your language"
 msgstr "Wybierz język"
 
@@ -19631,6 +19634,7 @@ msgid "Coilbox could not read which process the relay is."
 msgstr "Coilbox nie mógł ustalić, który proces jest przekaźnikiem."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Coilbox could not save the password to your keychain, so the login was not added. {detail}"
 msgstr "Coilbox nie mógł zapisać hasła w pęku kluczy, więc dane logowania nie zostały dodane. {detail}"
 
@@ -24238,6 +24242,7 @@ msgid "Download & Install"
 msgstr "Pobierz i zainstaluj"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "Download a game"
 msgstr "Pobierz grę"
 
@@ -25883,6 +25888,7 @@ msgid "Enter a port."
 msgstr "Wpisz port."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Enter a username."
 msgstr "Wpisz nazwę użytkownika."
 
@@ -26324,6 +26330,7 @@ msgid "Exact numbers. A model stores 32-bit floats where the document stores 64,
 msgstr "Dokładne liczby. Model przechowuje liczby 32-bitowe, a dokument 64-bitowe, więc pozycje, obroty i skale wracają poprawne do mniej więcej siódmej cyfry."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "except unit types"
 msgstr "oprócz typów jednostek"
 
@@ -26968,6 +26975,7 @@ msgid "Featured first"
 msgstr "Polecane"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "Featured games"
 msgstr "Polecane gry"
 
@@ -28849,6 +28857,7 @@ msgstr "Gra, mapa i silnik niezainstalowane"
 
 #. placeholder {0}: game.title
 #: src/onboarding/useBackgroundDownloads.ts
+#, fuzzy
 msgid "Game: {0}"
 msgstr "Gra: {0}"
 
@@ -29891,6 +29900,7 @@ msgid "Height"
 msgstr "Wysokość"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "height {minHeight} → {maxHeight}"
 msgstr "wysokość {minHeight} → {maxHeight}"
 
@@ -33008,6 +33018,7 @@ msgid "Keep tweak slots this preset does not set"
 msgstr "Zachowaj sloty poprawek, których ten szablon nie ustawia"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Keep your uploads under one name"
 msgstr "Trzymaj wysłane pliki pod jedną nazwą"
 
@@ -34745,6 +34756,7 @@ msgid "Log in to a lobby server, chat, and join battles."
 msgstr "Zaloguj się do serwera lobby, czatuj i dołączaj do meczów."
 
 #: src/onboarding/pages/registry.ts
+#, fuzzy
 msgid "Log in to a server"
 msgstr "Zaloguj się do serwera"
 
@@ -35600,6 +35612,7 @@ msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes 
 msgstr "Miniatury map, nagłówki gier, ikony jednostek i grafiki marek. Coilbox tworzy je ponownie, gdy są potrzebne, więc ich usunięcie tylko zwalnia miejsce na dysku."
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map tool previews"
 msgstr "Podglądy narzędzi map"
 
@@ -35937,6 +35950,7 @@ msgid "Matches your best on {name}, {best}."
 msgstr "Wyrównuje twój najlepszy wynik w szablonie {name}, {best}."
 
 #: src/onboarding/pages/LanguagePage.tsx
+#, fuzzy
 msgid "Matches your system"
 msgstr "Zgodny z systemem"
 
@@ -38010,14 +38024,17 @@ msgid "Neither switch above is on, so the engine never looks at a piece's box an
 msgstr "Żaden z przełączników powyżej nie jest włączony, więc silnik nigdy nie patrzy na bryłę elementu i nic z tego nie trafia do gry."
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon cyan"
 msgstr "Neonowy cyjan"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon peach"
 msgstr "Neonowa brzoskwinia"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon purple"
 msgstr "Neonowy fiolet"
 
@@ -41584,10 +41601,12 @@ msgid "Nothing is on the list, so this rule does nothing."
 msgstr "Lista jest pusta, więc ta reguła nic nie robi."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Nothing is saved until you add the login."
 msgstr "Nic nie zostanie zapisane, dopóki nie dodasz danych logowania."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Nothing is saved until you add the login. You can choose channels to join automatically once it is added."
 msgstr "Nic nie zostanie zapisane, dopóki nie dodasz danych logowania. Po ich dodaniu możesz wybrać kanały, do których chcesz dołączać automatycznie."
 
@@ -42649,6 +42668,7 @@ msgid "Only used when the weapon has no model."
 msgstr "Używane tylko, gdy broń nie ma modelu."
 
 #: src/scenario/pages/components/TriggerPanel.tsx
+#, fuzzy
 msgid "Only when it becomes true"
 msgstr "Tylko gdy staje się prawdą"
 
@@ -43064,6 +43084,7 @@ msgid "Open the game on the hub"
 msgstr "Otwórz grę w hubie"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Open the hub"
 msgstr "Otwórz hub"
 
@@ -43343,6 +43364,7 @@ msgid "Optional. Shown on the project's card, and to anybody you send it to."
 msgstr "Opcjonalne. Wyświetlane na karcie projektu i każdemu, komu go wyślesz."
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Optional. Zero-K keeps it against your account and does not send a code."
 msgstr "Opcjonalne. Zero-K zapisuje go przy koncie i nie wysyła kodu."
 
@@ -44342,6 +44364,7 @@ msgid "Perspective"
 msgstr "Perspektywa"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Phosphor"
 msgstr "Luminofor"
 
@@ -45671,6 +45694,7 @@ msgid "Press on"
 msgstr "Naprzód"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Press Register to create the account."
 msgstr "Naciśnij Zarejestruj się, aby utworzyć konto."
 
@@ -46008,6 +46032,7 @@ msgid "Publish {label}"
 msgstr "Opublikuj {label}"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Publish maps, scenarios and presets"
 msgstr "Publikuj mapy, scenariusze i szablony"
 
@@ -47736,6 +47761,7 @@ msgid "Registered"
 msgstr "Zarejestrowano"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Registering…"
 msgstr "Rejestrowanie…"
 
@@ -49349,6 +49375,7 @@ msgstr "Ponów"
 #. placeholder {0}: item.label
 #. placeholder {0}: problem.label
 #: src/onboarding/DownloadsPill.tsx
+#, fuzzy
 msgid "Retry {0}"
 msgstr "Ponów: {0}"
 
@@ -49828,6 +49855,7 @@ msgid "Run seed"
 msgstr "Ziarno wyprawy"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Run setup again"
 msgstr "Uruchom konfigurację ponownie"
 
@@ -50366,6 +50394,7 @@ msgid "Saved in keychain"
 msgstr "Zapisane w pęku kluczy"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Saved in your keychain when you add the login."
 msgstr "Zapisywane w pęku kluczy po dodaniu danych logowania."
 
@@ -50422,6 +50451,7 @@ msgid "Saved with engine {version}, which is not installed."
 msgstr "Zapisano w silniku {version}, który nie jest zainstalowany."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "Zapisano z jednostką. Eksport zapisuje go w grze jako {pictureFile}, obraz w menu budowy."
 
@@ -52060,6 +52090,7 @@ msgid "Set a download folder in Content folders settings to download it."
 msgstr "Ustaw folder pobierania w ustawieniach folderów zawartości, aby go pobrać."
 
 #: src/content/pages/components/SuggestionsList.tsx
+#, fuzzy
 msgid "Set a download folder in Content folders settings to enable downloads."
 msgstr "Ustaw folder pobierania w ustawieniach folderów zawartości, aby włączyć pobieranie."
 
@@ -52882,6 +52913,7 @@ msgid "Show everything"
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Show file"
 msgstr "Pokaż plik"
 
@@ -53385,6 +53417,7 @@ msgid "Sight height (old name)"
 msgstr "Wysokość widzenia (stara nazwa)"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Sign in"
 msgstr "Zaloguj się"
 
@@ -53419,6 +53452,7 @@ msgid "Sign in to the hub to send this replay."
 msgstr "Zaloguj się do huba, aby wysłać tę powtórkę."
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Sign in with {name}"
 msgstr "Zaloguj się przez {name}"
 
@@ -53670,6 +53704,7 @@ msgstr "Skórki"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Skip"
 msgstr "Pomiń"
 
@@ -53679,6 +53714,7 @@ msgid "Skip briefing"
 msgstr "Pomiń odprawę"
 
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Skip setup"
 msgstr "Pomiń konfigurację"
 
@@ -54016,6 +54052,7 @@ msgid "Some parts of this unit are not tracked."
 msgstr "Niektóre części tej jednostki nie są śledzone."
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Some servers email a verification code to confirm your account."
 msgstr "Niektóre serwery wysyłają e-mailem kod weryfikacyjny, aby potwierdzić konto."
 
@@ -54707,6 +54744,7 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "Rozpocznij projekt w sekcji Poprawki jednostek, aby edytować jednostki gry."
 
 #: src/home/groupDescription.ts
+#, fuzzy
 msgid "Start a skirmish, run a campaign, or pick up an operation."
 msgstr "Rozpocznij potyczkę, prowadź kampanię albo kontynuuj operację."
 
@@ -54862,6 +54900,7 @@ msgid "Start other games you have installed."
 msgstr "Uruchamiaj inne zainstalowane gry."
 
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Start playing"
 msgstr "Zacznij grać"
 
@@ -62950,6 +62989,7 @@ msgid "This server has direct messages and battle chat, but no channels."
 msgstr "Ten serwer ma wiadomości prywatne i czat meczu, ale nie ma kanałów."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "This server has no password. Add the login, then sign in with your browser."
 msgstr "Ten serwer nie używa hasła. Dodaj dane logowania, a potem zaloguj się przez przeglądarkę."
 
@@ -69247,6 +69287,7 @@ msgid "You're not currently in a battle. Browse open battles to join one."
 msgstr "Nie jesteś teraz w meczu. Przeglądaj otwarte mecze, aby do któregoś dołączyć."
 
 #: src/onboarding/pages/DonePage.tsx
+#, fuzzy
 msgid "You're ready"
 msgstr "Wszystko gotowe"
 

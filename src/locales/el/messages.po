@@ -26330,6 +26330,7 @@ msgid "Exact numbers. A model stores 32-bit floats where the document stores 64,
 msgstr "Ακριβείς αριθμοί. Ένα μοντέλο αποθηκεύει αριθμούς κινητής υποδιαστολής 32 bit ενώ το έγγραφο 64, οπότε οι θέσεις, οι περιστροφές και οι κλίμακες επιστρέφουν σωστές μέχρι περίπου το έβδομο ψηφίο."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "except unit types"
 msgstr "εκτός από τύπους μονάδων"
 
@@ -29899,6 +29900,7 @@ msgid "Height"
 msgstr "Ύψος"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "height {minHeight} → {maxHeight}"
 msgstr "ύψος {minHeight} → {maxHeight}"
 
@@ -35610,6 +35612,7 @@ msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes 
 msgstr "Μικρογραφίες χαρτών, κεφαλίδες παιχνιδιών, εικονίδια μονάδων και γραφικά επωνυμίας. Το Coilbox τα δημιουργεί ξανά όταν τα χρειάζεται, οπότε η διαγραφή τους απλώς ελευθερώνει χώρο στον δίσκο."
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map tool previews"
 msgstr "Προεπισκοπήσεις εργαλείων χαρτών"
 
@@ -38021,14 +38024,17 @@ msgid "Neither switch above is on, so the engine never looks at a piece's box an
 msgstr "Κανένας από τους παραπάνω διακόπτες δεν είναι ενεργός, οπότε η μηχανή δεν εξετάζει ποτέ το πλαίσιο ενός τμήματος και τίποτα από αυτά δεν φτάνει σε παιχνίδι."
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon cyan"
 msgstr "Κυανό νέον"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon peach"
 msgstr "Ροδακινί νέον"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon purple"
 msgstr "Μωβ νέον"
 
@@ -42662,6 +42668,7 @@ msgid "Only used when the weapon has no model."
 msgstr "Χρησιμοποιείται μόνο όταν το όπλο δεν έχει μοντέλο."
 
 #: src/scenario/pages/components/TriggerPanel.tsx
+#, fuzzy
 msgid "Only when it becomes true"
 msgstr "Μόνο όταν γίνεται αληθές"
 
@@ -44357,6 +44364,7 @@ msgid "Perspective"
 msgstr "Προοπτική"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Phosphor"
 msgstr "Φώσφορος"
 
@@ -50443,6 +50451,7 @@ msgid "Saved with engine {version}, which is not installed."
 msgstr "Αποθηκεύτηκε με τη μηχανή {version}, που δεν είναι εγκατεστημένη."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "Αποθηκεύτηκε με τη μονάδα. Η εξαγωγή το γράφει στο παιχνίδι ως {pictureFile}, την εικόνα της στο μενού κατασκευής."
 
@@ -52904,6 +52913,7 @@ msgid "Show everything"
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Show file"
 msgstr "Εμφάνιση αρχείου"
 

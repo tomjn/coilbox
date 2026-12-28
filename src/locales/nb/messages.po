@@ -26330,6 +26330,7 @@ msgid "Exact numbers. A model stores 32-bit floats where the document stores 64,
 msgstr "Nøyaktige tall. En modell lagrer 32-biters flyttall der dokumentet lagrer 64, så posisjoner, rotasjoner og skaleringer kommer tilbake riktige til omtrent det sjuende sifferet."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "except unit types"
 msgstr "unntatt enhetstyper"
 
@@ -29899,6 +29900,7 @@ msgid "Height"
 msgstr "Høyde"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "height {minHeight} → {maxHeight}"
 msgstr "høyde {minHeight} → {maxHeight}"
 
@@ -35610,6 +35612,7 @@ msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes 
 msgstr "Kartminiatyrer, spillbannere, enhetsikoner og merkevarebilder. Coilbox lager dem på nytt når det trenger dem, så å tømme dem frigjør bare diskplass."
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map tool previews"
 msgstr "Forhåndsvisninger for kartverktøy"
 
@@ -38021,14 +38024,17 @@ msgid "Neither switch above is on, so the engine never looks at a piece's box an
 msgstr "Ingen av bryterne over er på, så motoren ser aldri på boksen til en del, og ingenting av dette når et spill."
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon cyan"
 msgstr "Neoncyan"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon peach"
 msgstr "Neonfersken"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon purple"
 msgstr "Neonlilla"
 
@@ -42662,6 +42668,7 @@ msgid "Only used when the weapon has no model."
 msgstr "Brukes bare når våpenet ikke har noen modell."
 
 #: src/scenario/pages/components/TriggerPanel.tsx
+#, fuzzy
 msgid "Only when it becomes true"
 msgstr "Bare når det blir sant"
 
@@ -44357,6 +44364,7 @@ msgid "Perspective"
 msgstr "Perspektiv"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Phosphor"
 msgstr "Fosfor"
 
@@ -50443,6 +50451,7 @@ msgid "Saved with engine {version}, which is not installed."
 msgstr "Lagret med motor {version}, som ikke er installert."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "Lagret med enheten. Eksporten skriver det inn i spillet som {pictureFile}, bildet i byggemenyen."
 
@@ -52904,6 +52913,7 @@ msgid "Show everything"
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Show file"
 msgstr "Vis fil"
 
@@ -54734,6 +54744,7 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "Start et prosjekt under Enhetsjusteringer for å redigere enhetene i et spill."
 
 #: src/home/groupDescription.ts
+#, fuzzy
 msgid "Start a skirmish, run a campaign, or pick up an operation."
 msgstr "Start en trefning, spill en kampanje, eller ta opp igjen en operasjon."
 
