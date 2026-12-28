@@ -94,6 +94,57 @@ describe("groupFeatures", () => {
   });
 });
 
+describe("turning what is drawn", () => {
+  const ground = {
+    groundAt: () => 30,
+    worldWidth: 1000,
+    worldHeight: 1000,
+  };
+  const facing = (layer: { root: THREE.Object3D }) =>
+    layer.root.children.flatMap((child) => {
+      const mesh = child as THREE.InstancedMesh;
+      return Array.from({ length: mesh.count }, (_, k) => {
+        const at = new THREE.Matrix4();
+        mesh.getMatrixAt(k, at);
+        const out = new THREE.Vector3(0, 0, 1).transformDirection(at);
+        const height = new THREE.Vector3().setFromMatrixPosition(at).y;
+        return [Math.round(out.x), Math.round(out.z), height];
+      });
+    });
+  const handle = () =>
+    ({
+      scene: new THREE.Scene(),
+      scale: 1,
+      render: vi.fn(),
+    }) as unknown as MapScene3D;
+
+  it("turns each feature on the ground and builds nothing again", async () => {
+    const layer = createFeaturesLayer(handle(), ground, { posts: true });
+    await layer.draw(set([placed("rock"), placed("rock", 100)]));
+    const before = [...layer.root.children];
+    expect(facing(layer)).toEqual([
+      [0, 1, 30],
+      [0, 1, 30],
+    ]);
+    layer.turn([Math.PI / 2, Math.PI]);
+    expect(facing(layer)).toEqual([
+      [1, 0, 30],
+      [0, -1, 30],
+    ]);
+    expect(layer.root.children).toEqual(before);
+    layer.dispose();
+  });
+
+  it("turns a set that is still being built", async () => {
+    const layer = createFeaturesLayer(handle(), ground, { posts: true });
+    const drawing = layer.draw(set([placed("rock")]));
+    layer.turn([Math.PI / 2]);
+    await drawing;
+    expect(facing(layer)).toEqual([[1, 0, 30]]);
+    layer.dispose();
+  });
+});
+
 describe("posts for features with no model", () => {
   const flat: FeatureGround = {
     field: FLAT_FIELD,

@@ -82,6 +82,14 @@ export interface FeatureGround {
   worldHeight: number;
 }
 
+/** The same for a caller that has the heights as a function. */
+export interface FeatureHeights {
+  /** The height of the ground in elmos. */
+  groundAt: (pos: { x: number; z: number }) => number;
+  worldWidth: number;
+  worldHeight: number;
+}
+
 /** How a map's features divide up for drawing. */
 export interface FeatureGroups {
   /** Features whose model read, by the model's `object`. */
@@ -136,7 +144,7 @@ export function groupFeatures(set: MapFeatureSet): FeatureGroups {
  */
 export function featureMatrix(
   feature: FeatureSpot,
-  ground: FeatureGround,
+  ground: FeatureGround | FeatureHeights,
   scale: number,
   out: THREE.Matrix4 = new THREE.Matrix4(),
 ): THREE.Matrix4 {
@@ -146,15 +154,18 @@ export function featureMatrix(
     ground.worldHeight,
     scale,
   );
-  const height = groundHeight(
-    ground.field,
-    feature.x,
-    feature.z,
-    ground.worldWidth,
-    ground.worldHeight,
-    ground.minHeight,
-    ground.maxHeight,
-  );
+  const height =
+    "groundAt" in ground
+      ? ground.groundAt(feature)
+      : groundHeight(
+          ground.field,
+          feature.x,
+          feature.z,
+          ground.worldWidth,
+          ground.worldHeight,
+          ground.minHeight,
+          ground.maxHeight,
+        );
   return out.compose(
     new THREE.Vector3(at.x, height * scale, at.z),
     new THREE.Quaternion().setFromAxisAngle(UP, feature.rotation),
@@ -202,13 +213,18 @@ export interface FeaturesLayer {
    * that changes the features with the time renders once for both.
    */
   setHidden: (hidden: (index: number) => boolean) => void;
+  /**
+   * Turn each feature to the rotation at its index in the set's `placed`,
+   * without building anything again. It holds for the set being drawn too.
+   */
+  turn: (rotations: readonly number[]) => void;
   dispose: () => void;
 }
 
 /** Put a map's features on a built map scene, standing on `ground`. */
 export function createFeaturesLayer(
   handle: MapScene3D,
-  ground: FeatureGround,
+  ground: FeatureGround | FeatureHeights,
   options: FeaturesLayerOptions = {},
 ): FeaturesLayer {
   const root = new THREE.Group();
@@ -232,7 +248,12 @@ export function createFeaturesLayer(
     mesh: THREE.InstancedMesh;
     owner: Uint32Array;
     shown: Float32Array;
+    /** Where the mesh is in its model. */
+    local: THREE.Matrix4;
   }[] = [];
+  /** The features of the set being drawn, and what `turn` last gave them. */
+  let spots: readonly FeatureSpot[] = [];
+  let rotations: readonly number[] | null = null;
 
   /** Put each copy where it stands, or shrink it to nothing when its feature
    *  is hidden. Only features `only` marks are touched, or all for null. */
@@ -276,6 +297,23 @@ export function createFeaturesLayer(
   const matricesOf = (features: readonly FeatureSpot[]): THREE.Matrix4[] =>
     features.map((f) => featureMatrix(f, ground, handle.scale));
 
+  /** Put each copy where the last `turn` has it. */
+  const applyTurn = () => {
+    if (!rotations) return;
+    const to = rotations;
+    const at = matricesOf(
+      spots.map((spot, i) => ({ ...spot, rotation: to[i] ?? spot.rotation })),
+    );
+    const each = new THREE.Matrix4();
+    for (const { owner, shown, local } of copies) {
+      owner.forEach((feature, k) => {
+        each.multiplyMatrices(at[feature], local).toArray(shown, k * 16);
+      });
+    }
+    place(null);
+    for (const { mesh } of copies) mesh.computeBoundingSphere();
+  };
+
   /** One `InstancedMesh` per mesh in `object`, each copy placed by `at` and
    *  belonging to the feature `owner` gives by its index. */
   const instance = (
@@ -301,6 +339,7 @@ export function createFeaturesLayer(
         mesh,
         owner,
         shown: (mesh.instanceMatrix.array as Float32Array).slice(),
+        local: node.matrixWorld.clone(),
       });
       root.add(mesh);
     });
@@ -310,6 +349,8 @@ export function createFeaturesLayer(
     generation++;
     const mine = generation;
     hiddenNow = new Uint8Array(set.placed.length);
+    spots = set.placed;
+    rotations = null;
     const indexOf = new Map(set.placed.map((f, i) => [f, i]));
     const ownersOf = (features: readonly FeatureSpot[]) =>
       Uint32Array.from(features, (f) => indexOf.get(f) ?? 0);
@@ -391,6 +432,7 @@ export function createFeaturesLayer(
       }
     }
     place(null);
+    applyTurn();
     handle.render();
     return {
       modelled,
@@ -423,6 +465,11 @@ export function createFeaturesLayer(
         any = true;
       }
       if (any) place(changed);
+    },
+    turn: (next) => {
+      rotations = next;
+      applyTurn();
+      handle.render();
     },
     dispose: () => {
       disposed = true;
