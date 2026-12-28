@@ -14,7 +14,7 @@ use coilbox_ta::{Files, Frame, Gaf, Game, Map, Palette};
 use coilbox_tdf::Node;
 use image::{Rgba, RgbaImage};
 
-use crate::custom_features::{lua_file, Keys, Request, BY_GAME, CARD, CHOICE, SOLID};
+use crate::custom_features::{lua_file, most_bytes, Keys, Request, BY_GAME, CARD, CHOICE, SOLID};
 use crate::features::MAX_NAME_BYTES;
 use crate::placer;
 use crate::ta_catalogue::{colours, describe};
@@ -62,6 +62,17 @@ const SIZES: [(u32, u32); 3] = [(4, 16), (2, 8), (1, 4)];
 /// How many parts each side of an uneven face is cut into, so that its texture
 /// is stretched as TA does it.
 const CUTS: u32 = 4;
+
+/// How many times as much an uneven face takes once it is cut, against what the
+/// reader counts for its four corners, rounded up. All the models of a map share
+/// one limit, for the models as they are read and as they become. The most a map
+/// of the game's own reads is 2,973,511 bytes, a twelfth of its part.
+const CUT_GROWTH: usize = {
+    let cuts = CUTS as usize;
+    let cut = (cuts + 1).pow(2) * coilbox_s3o::VERTEX_SIZE + cuts.pow(2) * 6 * 4;
+    let read = size_of::<coilbox_3do::Primitive>() + 4 * coilbox_3do::CORNER_BYTES;
+    cut.div_ceil(read)
+};
 
 /// What lifts the floating features to the top of the water.
 pub(crate) const FLOATING: &str = "LuaGaia/Gadgets/coilbox_ta_floating.lua";
@@ -649,6 +660,7 @@ fn convert_at<'a>(
     let mut palettes: Vec<&Palette> = Vec::new();
     let mut models: BTreeMap<Wanted, (usize, coilbox_3do::Model)> = BTreeMap::new();
     let mut frames: BTreeMap<String, Frame> = BTreeMap::new();
+    let mut left = most_bytes() / (1 + CUT_GROWTH);
     for def in defs.filter(|def| !def.object.is_empty()) {
         let (object, stone) = wanted_model(def);
         let side = sides
@@ -659,7 +671,7 @@ fn convert_at<'a>(
             .read(&format!("objects3d/{object}.3do"))
             .ok()
             .flatten()
-            .and_then(|bytes| coilbox_3do::read_two_sided(&bytes).ok());
+            .and_then(|bytes| coilbox_3do::read_two_sided_within(&bytes, &mut left).ok());
         let (Some(palette), Some(mut model)) = (palette, model) else {
             continue;
         };

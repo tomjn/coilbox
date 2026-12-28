@@ -11,13 +11,17 @@
 
 use std::path::{Path, PathBuf};
 
-use coilbox_3do::{read, read_two_sided, Error, Model, Texture, OBJECT_SIZE};
+use coilbox_3do::{
+    read, read_two_sided_within, read_within, Error, Model, Piece, Primitive, Texture,
+    CORNER_BYTES, MAX_MODEL_BYTES, OBJECT_SIZE, PRIMITIVE_SIZE,
+};
 
 /// One unit, as the file counts.
 const UNIT: i32 = 65536;
 
-#[test]
-fn reads_a_piece_tree() {
+/// A piece called "BASE" of one square face, textured "ARMTEX", with an empty
+/// piece called "Flare" under it.
+fn piece_tree() -> File3do {
     let mut file = File3do::new();
     let name = file.text("Flare");
     let flare = file.object(&Obj {
@@ -34,8 +38,12 @@ fn reads_a_piece_tree() {
         child: flare,
         ..Obj::default()
     });
+    file
+}
 
-    let model = read(&file.bytes).expect("parses");
+#[test]
+fn reads_a_piece_tree() {
+    let model = read(&piece_tree().bytes).expect("parses");
 
     // Names are lower cased, as the engine does, because unit scripts address
     // pieces by name.
@@ -69,6 +77,77 @@ fn reads_a_piece_tree() {
     assert_eq!(model.height, 0.0);
     assert_eq!(model.mid, [2.0, 0.0, -2.0]);
     assert!((model.radius - 8.0f32.sqrt()).abs() < 1e-6);
+}
+
+#[test]
+fn a_model_larger_than_its_limit_is_refused() {
+    let file = piece_tree();
+    let names = "flare".len() + "base".len() + "armtex".len();
+    let held = 2 * size_of::<Piece>() + 4 * 12 + size_of::<Primitive>() + 4 * CORNER_BYTES + names;
+    let mut left = held + 5;
+    assert_eq!(read_within(&file.bytes, &mut left), read(&file.bytes));
+    assert_eq!(left, 5);
+    left = held;
+    assert!(read_two_sided_within(&file.bytes, &mut left).is_ok());
+
+    left = held - 1;
+    assert_eq!(read_within(&file.bytes, &mut left), Err(Error::TooLarge));
+    left = held - 1;
+    assert_eq!(
+        read_two_sided_within(&file.bytes, &mut left),
+        Err(Error::TooLarge)
+    );
+}
+
+/// What one face with `corners` corners takes, on a piece with these names.
+fn taken_by(corners: u16, piece: &str, texture: &str) -> usize {
+    let mut file = File3do::new();
+    let round: Vec<[i32; 3]> = (0..corners)
+        .map(|at| [i32::from(at) * UNIT, 0, i32::from(at).pow(2) * UNIT])
+        .collect();
+    let vertices = file.vertices(&round);
+    let indices = file.indices(&(0..corners).collect::<Vec<_>>());
+    let texture = file.text(texture);
+    let primitives = file.primitives(&[Prim {
+        indices,
+        texture,
+        ..Prim::default()
+    }]);
+    let name = file.text(piece);
+    file.root(&Obj {
+        name,
+        vertices: (i32::from(corners), vertices),
+        primitives: (1, primitives),
+        ..Obj::default()
+    });
+    let mut left = 10_000;
+    read_within(&file.bytes, &mut left).expect("parses");
+    10_000 - left
+}
+
+#[test]
+fn each_part_of_a_model_is_counted() {
+    let least = taken_by(3, "a", "b");
+    assert_eq!(taken_by(8, "a", "b") - least, 5 * (12 + CORNER_BYTES));
+    assert_eq!(taken_by(3, "turret", "b") - least, 5);
+    assert_eq!(taken_by(3, "a", "armtex") - least, 5);
+}
+
+/// Else one damaged model would leave nothing for the others.
+#[test]
+fn a_wrong_count_takes_no_more_than_the_file_has() {
+    for (count, size, each) in [
+        (4, size_of::<[f32; 3]>(), 12),
+        (8, size_of::<Primitive>(), PRIMITIVE_SIZE),
+    ] {
+        let mut bytes = piece_tree().bytes;
+        bytes[count..count + 4].copy_from_slice(&i32::MAX.to_le_bytes());
+        let mut left = 100_000;
+        let error = read_within(&bytes, &mut left).expect_err("not in the file");
+        assert_ne!(error, Error::TooLarge);
+        let others = 2 * size_of::<Piece>() + bytes.len() * CORNER_BYTES;
+        assert!(left > 100_000 - others - bytes.len() / each * size);
+    }
 }
 
 #[test]
@@ -238,7 +317,8 @@ fn both_sides_of_a_plate_are_kept_when_asked_for() {
     };
     let one = read(&file.bytes).expect("parses");
     assert_eq!(textures(one), [Texture::Palette(3)]);
-    let both = read_two_sided(&file.bytes).expect("parses");
+    let mut left = MAX_MODEL_BYTES;
+    let both = read_two_sided_within(&file.bytes, &mut left).expect("parses");
     assert_eq!(textures(both), [Texture::Palette(3), Texture::Palette(2)]);
 }
 
@@ -392,17 +472,21 @@ fn parses_the_installed_games() {
 
     let mut failed = Vec::new();
     let mut checked_commander = false;
+    let (mut most_taken, mut most_smoothed) = ((0, ""), (0, ""));
     for path in &files {
+        let shown = path.to_str().unwrap_or_default();
         let bytes = std::fs::read(path).expect("reads");
         // Metal Factions 2.58 ships one model that is zero bytes long. The
         // engine will not load that either, so it is not ours to cope with.
         if bytes.is_empty() {
             continue;
         }
-        match read(&bytes) {
+        let mut left = MAX_MODEL_BYTES;
+        match read_within(&bytes, &mut left) {
             Ok(model) => {
-                let name = path.to_string_lossy();
-                if name.contains("balanced_annihilation") && name.ends_with("/armcom.3do") {
+                most_taken = most_taken.max((MAX_MODEL_BYTES - left, shown));
+                most_smoothed = most_smoothed.max((smoothed(&model), shown));
+                if shown.contains("balanced_annihilation") && shown.ends_with("/armcom.3do") {
                     // Balanced Annihilation's Arm commander, the one model this
                     // pins byte for byte.
                     assert_eq!(digest(&model), 0x70cb_4907_91f3_b0a9);
@@ -413,16 +497,31 @@ fn parses_the_installed_games() {
         }
     }
 
+    println!("{} files", files.len());
+    println!("the most bytes taken: {most_taken:?}");
+    println!("the most faces looked at to smooth one: {most_smoothed:?}");
     assert!(
         failed.is_empty(),
         "{} failed:\n{}",
         failed.len(),
         failed.join("\n")
     );
+    let from_ba = |path: &PathBuf| path.to_string_lossy().contains("balanced_annihilation");
     assert!(
-        checked_commander || files.len() < 100,
+        checked_commander || !files.iter().any(from_ba),
         "the corpus has no armcom.3do to pin"
     );
+}
+
+/// How many faces there are at each corner of each face, added up.
+fn smoothed(model: &Model) -> usize {
+    let in_piece = |piece: &Piece| -> usize {
+        let mut faces = vec![0; piece.vertices.len()];
+        let corners = || piece.primitives.iter().flat_map(|face| &face.indices);
+        corners().for_each(|&at| faces[at as usize] += 1);
+        corners().map(|&at| faces[at as usize]).sum()
+    };
+    model.root.walk().into_iter().map(in_piece).sum()
 }
 
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
