@@ -162,6 +162,7 @@ import {
 import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
+import { refreshImages, useImageVersion } from "../imageFiles";
 import { type LayerId, useCompileLayers } from "../layers";
 import {
   featuresOutput,
@@ -1124,6 +1125,8 @@ export default function CompilePage() {
     const onLog = new Channel<LogLine>();
     onLog.onmessage = (line) => setLogLines((prev) => [...prev, line]);
     try {
+      // A picture changed since it was read is read again for the view and the checks.
+      await refreshImages();
       const opts = buildOpts();
       // Read first, so an image saved during the compile is compiled again.
       compiledFrom.current = null;
@@ -2033,7 +2036,8 @@ export default function CompilePage() {
   // Read here as well as by the texture field, which is not there while its
   // section is shut, as it is at first.
   const [unreadTexture, setUnreadTexture] = useState<string | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pickId reads the size again when the same file is picked twice
+  const textureVersion = useImageVersion(maintexture);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pickId and textureVersion read the size again for the same path
   useEffect(() => {
     setUnreadTexture(null);
     if (!maintexture) return;
@@ -2055,7 +2059,7 @@ export default function CompilePage() {
     return () => {
       live = false;
     };
-  }, [maintexture, pickId]);
+  }, [maintexture, pickId, textureVersion]);
   // A texture that cannot be read does not hold Compile back, which then says
   // why it cannot draw the metal map.
   const readingTexture =
@@ -2461,6 +2465,17 @@ export default function CompilePage() {
   const fileError = otherFile.error ?? formFile.error;
   // Nothing is said of the map's settings until the file has been read, or cannot be.
   const fileKnown = fileRead || fileError !== null;
+  // A picture can be saved again in another program (issue #7288).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: docFolder and pickId look when a project is opened, and filesChanged only counts up
+  useEffect(() => {
+    const look = () =>
+      void refreshImages().then((changed) => {
+        if (changed) filesChanged();
+      });
+    look();
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
+  }, [docFolder, pickId]);
   // The author can mend the file in another program.
   // biome-ignore lint/correctness/useExhaustiveDependencies: filesChanged only counts up
   useEffect(() => {

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { errorText } from "../lib/helpers";
 import { type HeightFilter, mcConvertHeightmap } from "./bindings";
 import { getImageInfo, invalidateImage } from "./imageCache";
+import { noteImage } from "./imageFiles";
 
 export interface HeightSource {
   /** The file to read heights from, undefined while it is not known. */
@@ -50,6 +51,8 @@ async function findHeightSource(
   let eightBit = false;
   if (raw) {
     if (!sized) return { ...NONE, raw };
+    // Read by Rust alone, so no read of the cache notes it.
+    await noteImage(path);
   } else {
     let info: Awaited<ReturnType<typeof getImageInfo>>;
     try {
@@ -77,7 +80,6 @@ async function findHeightSource(
       filter,
       folder: folder || undefined,
     });
-    invalidateImage(done.path);
     return { ...NONE, ...shown, path: done.path, revision: done.stamp ?? "" };
   } catch (e) {
     return { ...NONE, ...shown, error: errorText(e) };
@@ -117,7 +119,12 @@ export function useHeightSource(
     if (!path) return;
     let cancelled = false;
     void findHeightSource(path, width, height, filter, folder).then((value) => {
-      if (value.revision && value.revision !== written.current) {
+      const wrote = value.revision && value.revision !== written.current;
+      // A converted file with no stamp may have been written.
+      const converted = value.path !== undefined && value.path !== path;
+      if (wrote || (converted && !value.revision))
+        invalidateImage(value.path as string);
+      if (wrote) {
         written.current = value.revision;
         notify.current();
       }

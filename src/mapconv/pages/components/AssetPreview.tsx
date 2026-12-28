@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { ImageOff, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getImageInfo } from "../../imageCache";
+import { useImageVersion } from "../../imageFiles";
 
 /**
  * Thumbnail + true pixel dimensions for a chosen image asset. Decodes via the
@@ -23,8 +24,9 @@ export function AssetPreview({
   } | null>(null);
   const [failed, setFailed] = useState(false);
   const { t } = useLingui();
+  const version = useImageVersion(path);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refetch on path only; onInfo is a reporting callback, not an input
+  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the trigger to read again, and onInfo is a reporting callback, not an input
   useEffect(() => {
     let cancelled = false;
     setInfo(null);
@@ -42,7 +44,7 @@ export function AssetPreview({
     return () => {
       cancelled = true;
     };
-  }, [path]);
+  }, [path, version]);
 
   if (failed) {
     return (
@@ -87,7 +89,9 @@ export function AssetPreview({
  */
 export function AssetThumb({ path }: { path: string }) {
   const [thumb, setThumb] = useState<string | null>(null);
+  const version = useImageVersion(path);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the trigger to read again
   useEffect(() => {
     let cancelled = false;
     setThumb(null);
@@ -99,7 +103,7 @@ export function AssetThumb({ path }: { path: string }) {
     return () => {
       cancelled = true;
     };
-  }, [path]);
+  }, [path, version]);
 
   if (!thumb) return null;
   return (
