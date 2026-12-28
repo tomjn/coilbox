@@ -3906,27 +3906,26 @@ mod tests {
         file.set_modified(time).unwrap();
     }
 
-    /// 1900. An archive without dates gave its files 1601, which APFS holds as
-    /// 1677.
-    const IN_1900: i64 = -2_208_988_800;
+    /// 1960. An earlier date may not be held as written: ext4 starts in 1901.
+    const IN_1960: i64 = -315_619_200;
 
     #[test]
     fn a_map_dated_before_1970_is_cached_and_stamped() {
-        let dir = temp_dir("dated-1900");
+        let dir = temp_dir("dated-1960");
         let path = small_smf(&dir);
-        date(&path, IN_1900);
+        date(&path, IN_1960);
         let cache = dir.join("cache");
 
         let out = smf_heights_cached(&path, Some(&cache)).unwrap();
         assert!(cache.join(out["file"].as_str().unwrap()).is_file());
         assert_eq!(
             file_stamp(&path),
-            Some(format!("{}:112", i128::from(IN_1900) * 1_000_000_000))
+            Some(format!("{}:112", i128::from(IN_1960) * 1_000_000_000))
         );
 
         // The same distance the other side of 1970 is another file.
         let before = thumb_cache_key(&path, 0);
-        date(&path, -IN_1900);
+        date(&path, -IN_1960);
         assert_ne!(thumb_cache_key(&path, 0), before);
     }
 
