@@ -23,7 +23,8 @@ end
 
 local MOBILE = "fedak"
 local OTHER = "lozscorpion"
-local BUILDING = "smallstorage"
+-- The first the game has. Splinter Faction 0.2.26 renamed the building.
+local BUILDINGS = { "smallstorage", "fedsmallstorage" }
 
 -- Frames. The match is longer than one 900 frame window of a track.
 local CREATE_FRAME = 10
@@ -71,7 +72,18 @@ if gadgetHandler:IsSyncedCode() then
 		elseif frame == ORDER_FRAME and walker then
 			Spring.GiveOrderToUnit(walker, CMD.MOVE, { centre.x + DISTANCE, 0, centre.z }, 0)
 		elseif frame == BUILD_START then
-			building = create(BUILDING, -SPACING, -SPACING, 0, true)
+			local name
+			for _, candidate in ipairs(BUILDINGS) do
+				if UnitDefNames[candidate] then
+					name = candidate
+					break
+				end
+			end
+			if not name then
+				Spring.Echo("PLAYBACK_FIXTURE error: the game has none of the fixture's buildings")
+				return
+			end
+			building = create(name, -SPACING, -SPACING, 0, true)
 			Spring.Echo("PLAYBACK_FIXTURE building " .. tostring(building))
 		elseif frame == SECOND_FRAME then
 			second = create(MOBILE, SPACING, -SPACING, 0)
