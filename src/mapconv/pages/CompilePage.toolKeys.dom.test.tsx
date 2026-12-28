@@ -698,3 +698,123 @@ describe("with something in hand", () => {
     );
   });
 });
+
+describe("a key for each tool", () => {
+  const picked = async (letter: string, init: object = {}) => {
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: letter,
+      ...init,
+    });
+    await act(async () => {});
+  };
+  const holdOn = (type: string, buttons: number, on: EventTarget = dom) =>
+    act(() => {
+      on.dispatchEvent(
+        new PointerEvent(type, {
+          ...{ button: 0, buttons, pointerId: 1, bubbles: true },
+        }),
+      );
+    });
+  const add = (html: string) => {
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    document.body.appendChild(host);
+    return host.firstElementChild as HTMLElement;
+  };
+
+  it("picks every tool, with Shift or Caps Lock too", async () => {
+    await setup("Select");
+    for (const [letter, name] of [
+      ["t", "Tiles"],
+      ["P", "Patches"],
+      ["m", "Metal"],
+      ["o", "Points"],
+      ["f", "Features"],
+      ["b", "Start boxes"],
+      ["r", "Measure"],
+      ["l", "Sun"],
+      ["v", "Select"],
+    ]) {
+      await picked(letter);
+      expect(isOn(name)).toBe("true");
+    }
+  });
+
+  it.each([
+    { ctrlKey: true },
+    { metaKey: true },
+    { altKey: true },
+    { repeat: true },
+  ])("leaves %o alone", async (init) => {
+    await setup("Select");
+    await picked("m", init);
+    expect(isOn("Select")).toBe("true");
+  });
+
+  it("gives the letters to a field and to a closed list", async () => {
+    await setup("Select");
+    for (const html of [
+      "<input />",
+      "<textarea></textarea>",
+      '<button role="combobox">List</button>',
+    ]) {
+      const at = add(html);
+      act(() => at.focus());
+      await picked("m");
+      expect(isOn("Select")).toBe("true");
+      at.parentElement?.remove();
+    }
+  });
+
+  it.each(["radio", "slider", "separator"])(
+    "works with the focus on a %s",
+    async (role) => {
+      await setup("Select");
+      const at = add(`<div role="${role}group"><button></button></div>`);
+      at.setAttribute("role", role === "radio" ? "radiogroup" : role);
+      act(() => (at.firstElementChild as HTMLElement).focus());
+      await picked("m");
+      expect(isOn("Metal")).toBe("true");
+    },
+  );
+
+  it.each([
+    '<div role="dialog"></div>',
+    '<div role="alertdialog"></div>',
+    '<div role="listbox"></div>',
+    '<div role="menu"></div>',
+    '<div data-slot="sidebar-popover"></div>',
+    '<div data-slot="sidebar-reveal-panel"></div>',
+  ])("does nothing while %s is open", async (html) => {
+    await setup("Select");
+    const open = add(html);
+    await picked("m");
+    expect(isOn("Select")).toBe("true");
+    open.parentElement?.remove();
+    await picked("m");
+    expect(isOn("Metal")).toBe("true");
+  });
+
+  it("works with the sidebar that is put away", async () => {
+    await setup("Select");
+    add('<div data-slot="sidebar-reveal-panel" inert></div>');
+    await picked("m");
+    expect(isOn("Metal")).toBe("true");
+  });
+
+  it.each([
+    ["pointerup", () => holdOn("pointerup", 0, window)],
+    ["pointercancel", () => holdOn("pointercancel", 0, window)],
+    ["a move with no button", () => holdOn("pointermove", 0, window)],
+    ["leaving the window", () => fireEvent.blur(window)],
+  ])("waits for a drag, which ends with %s", async (_, end) => {
+    await setup("Select");
+    holdOn("pointerdown", 1);
+    holdOn("pointermove", 1);
+    await picked("m");
+    expect(isOn("Select")).toBe("true");
+    end();
+    await picked("m");
+    expect(isOn("Metal")).toBe("true");
+  });
+});

@@ -137,6 +137,7 @@ vi.mock("./components/mapTools", async (importOriginal) => {
   const metal: MapTool = {
     id: "paint",
     group: "ground",
+    hotkey: "A",
     label: "Paint",
     what: "Paints the map.",
     icon: Pickaxe,

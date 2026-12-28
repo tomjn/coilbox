@@ -317,6 +317,7 @@ import { MapPreview3D } from "./components/MapPreview3D";
 import { tooManyUnits } from "./components/MapSize";
 import { MapSizeSection } from "./components/MapSizeSection";
 import { MapToolRail } from "./components/MapToolRail";
+import { useToolHotkeys } from "./components/useToolHotkeys";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
 import {
   useFolderDetailTexture,
@@ -3760,6 +3761,8 @@ export default function CompilePage() {
     at?.scrollIntoView?.({ block: "nearest" });
     at?.focus({ preventScroll: true });
   }, [shown]);
+
+  useToolHotkeys(MAP_TOOLS, chooseTool);
 
   const toolOn = tool.id !== SELECT_TOOL_ID;
   // biome-ignore lint/correctness/useExhaustiveDependencies: toolPutDown only sets state
