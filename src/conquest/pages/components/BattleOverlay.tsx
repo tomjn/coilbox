@@ -42,14 +42,15 @@ import { FactionDot } from "./RunSetup";
  * (the map stays live behind it, camera zoomed on the contested system) rather
  * than a separate screen. briefing → launch → checking → result, mirroring the
  * campaign mission flow; the mode is passed in (defend when the node is the
- * active incursion's target, attack otherwise). On a resolved outcome the run
- * hook advances and persists the conquest, then `onClose` returns to the map.
+ * active incursion's target, attack otherwise), and the run hook keeps it once
+ * the battle starts. On a resolved outcome the run hook advances and persists
+ * the conquest, then `onClose` returns to the map.
  */
 export function BattleOverlay({
   galaxy,
   node,
   state,
-  mode,
+  mode: liveMode,
   onRestoreMap,
   onClose,
 }: {
@@ -62,7 +63,8 @@ export function BattleOverlay({
   onClose: () => void;
 }) {
   const { t } = useLingui();
-  const run = useConquestBattleRun(galaxy, state, node, mode);
+  const run = useConquestBattleRun(galaxy, state, node, liveMode);
+  const { mode } = run;
   const drawer = useDrawer();
 
   const enemyFactionId =

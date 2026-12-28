@@ -102,6 +102,16 @@ export function refreshesUntilNext(a: FrameActivity): number {
   return onlyAmbient(a) ? EFFECT_FRAME_REFRESHES : 1;
 }
 
+/**
+ * How often to check, in milliseconds, that a frame asked for has come.
+ *
+ * It decides only how long the map stays frozen when the webview loses a frame,
+ * which is between one and two of these. Asking again for a frame that is only
+ * late does no harm at any time, because it replaces the old one and draws
+ * nothing itself.
+ */
+export const LOST_FRAME_CHECK_MS = 1000;
+
 export interface FrameScheduler {
   /**
    * Draw a frame at the display's next refresh, ahead of one that is waiting
@@ -133,6 +143,9 @@ export interface FrameScheduler {
  * that frame was asked for or the one before it left something due. So it runs
  * once as the map comes to rest, and once as it comes to where only effects
  * move.
+ *
+ * A frame the webview never runs is asked for again. Otherwise it would count
+ * as waiting for ever, and no later request would draw (issue #7314).
  */
 export function createFrameScheduler(
   frame: (waited: number, asked: boolean) => number,
@@ -153,10 +166,59 @@ export function createFrameScheduler(
   let resting = false;
   // The last frame threw.
   let failed = false;
+  // Goes up as each frame is asked for or dropped, so a dropped one that still
+  // comes is known and draws nothing.
+  let ticket = 0;
+  let watch: ReturnType<typeof setInterval> | undefined;
+  // The pending frame was already pending at the last check.
+  let overdue = false;
+  // A frame was lost, and none has come since.
+  let lost = false;
   const awaitRefresh = () => {
     if (pending !== undefined) return;
     due = runningSince ?? now();
-    pending = schedule(run);
+    overdue = false;
+    const mine = ++ticket;
+    pending = schedule(() => {
+      if (mine === ticket) run();
+    });
+    // One timer runs on across frames, rather than a new one for each.
+    watch ??= setInterval(check, LOST_FRAME_CHECK_MS);
+  };
+  const dropPending = () => {
+    if (pending === undefined) return;
+    unschedule(pending);
+    pending = undefined;
+    ticket++;
+  };
+  const stopWatch = () => {
+    clearInterval(watch);
+    watch = undefined;
+    document.removeEventListener("visibilitychange", watchWhenSeen);
+  };
+  const watchWhenSeen = () => {
+    if (document.visibilityState === "hidden") return;
+    stopWatch();
+    overdue = false;
+    watch = setInterval(check, LOST_FRAME_CHECK_MS);
+  };
+  const check = () => {
+    if (pending === undefined) {
+      stopWatch();
+    } else if (document.visibilityState === "hidden") {
+      // No frame comes to a hidden window, so none is lost.
+      stopWatch();
+      document.addEventListener("visibilitychange", watchWhenSeen);
+    } else if (!overdue) {
+      overdue = true;
+    } else {
+      if (!lost) {
+        console.warn("A frame of the map never came. Asking for another.");
+      }
+      lost = true;
+      dropPending();
+      awaitRefresh();
+    }
   };
   const request = () => {
     if (held) {
@@ -193,6 +255,7 @@ export function createFrameScheduler(
   const run = () => {
     const start = now();
     pending = undefined;
+    lost = false;
     runningSince = start;
     if (!asked && holdBack > 0) {
       holdBack--;
@@ -205,8 +268,8 @@ export function createFrameScheduler(
   return {
     request,
     cancel: () => {
-      if (pending !== undefined) unschedule(pending);
-      pending = undefined;
+      dropPending();
+      stopWatch();
       wanted = false;
       asked = false;
     },
@@ -214,11 +277,9 @@ export function createFrameScheduler(
       if (next === held) return;
       held = next;
       if (held) {
-        if (pending !== undefined) {
-          unschedule(pending);
-          pending = undefined;
-          wanted = true;
-        }
+        if (pending !== undefined) wanted = true;
+        dropPending();
+        stopWatch();
         return;
       }
       if (wanted) {

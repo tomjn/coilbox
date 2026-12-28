@@ -1,8 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createFrameScheduler,
   EFFECT_FRAME_REFRESHES,
   type FrameActivity,
+  LOST_FRAME_CHECK_MS,
   needsAnotherFrame,
   onlyAmbient,
   onlyOverPicture,
@@ -130,6 +132,13 @@ describe("refreshesUntilNext", () => {
     expect(refreshesUntilNext({ ...ambient, cameraMoved: true })).toBe(1);
     expect(refreshesUntilNext({ ...ambient, routeChevrons: true })).toBe(1);
   });
+});
+
+// The scheduler checks for a lost frame on a timer. No test waits for a real one.
+beforeEach(() => void vi.useFakeTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 /** A hand-cranked requestAnimationFrame. */
@@ -529,8 +538,6 @@ describe("createFrameScheduler with only effects moving", () => {
 });
 
 describe("createFrameScheduler when a frame throws", () => {
-  afterEach(() => vi.restoreAllMocks());
-
   /** Serves 20 refreshes to a frame that always wants the next one. */
   function drawnWith(bad: (n: number) => boolean) {
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -565,5 +572,137 @@ describe("createFrameScheduler when a frame throws", () => {
       true,
       false,
     ]);
+  });
+});
+
+describe("createFrameScheduler when a frame never comes", () => {
+  /** A map that always wants the next frame, with its first frame drawn. */
+  function movingMap() {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // Every callback is kept, so one can be lost, or come after it was dropped.
+    const callbacks: (() => void)[] = [];
+    const waits: number[] = [];
+    const s = createFrameScheduler(
+      (waited) => {
+        waits.push(waited);
+        return 1;
+      },
+      (cb) => callbacks.push(cb),
+      () => {},
+      () => Date.now(),
+    );
+    const come = (n: number) => {
+      vi.advanceTimersByTime(16);
+      callbacks[n]();
+    };
+    s.request();
+    come(0);
+    return { s, callbacks, waits, come, warned };
+  }
+  const wait = (checks: number) =>
+    vi.advanceTimersByTime(checks * LOST_FRAME_CHECK_MS);
+  const show = (state: DocumentVisibilityState) => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+
+  it("asks again, goes on, and says so", () => {
+    const map = movingMap();
+    wait(2);
+    expect(map.callbacks).toHaveLength(3);
+    expect(map.waits).toHaveLength(1);
+    map.come(2);
+    map.come(3);
+    expect(map.waits).toHaveLength(3);
+    expect(map.warned).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws for a request made after the loss", () => {
+    const map = movingMap();
+    map.s.request();
+    expect(map.callbacks).toHaveLength(2);
+    wait(2);
+    map.come(2);
+    expect(map.waits).toHaveLength(2);
+  });
+
+  it("does not count the time lost as the frame's wait", () => {
+    const map = movingMap();
+    wait(2);
+    map.callbacks[2]();
+    expect(map.waits[1]).toBeLessThan(LOST_FRAME_CHECK_MS);
+  });
+
+  it("draws nothing for the lost frame if it comes after all", () => {
+    const map = movingMap();
+    wait(2);
+    map.come(1);
+    expect(map.waits).toHaveLength(1);
+    map.come(2);
+    map.come(1);
+    expect(map.waits).toHaveLength(2);
+  });
+
+  it("goes on asking while none comes, and says so once", () => {
+    const map = movingMap();
+    wait(6);
+    expect(map.callbacks.length).toBeGreaterThan(3);
+    expect(map.warned).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps one timer across frames that come, and none at rest", () => {
+    const started = vi.spyOn(globalThis, "setInterval");
+    const frames = fakeFrames();
+    let left = 200;
+    const s = createFrameScheduler(
+      () => (--left > 0 ? 1 : 0),
+      frames.schedule,
+      frames.unschedule,
+    );
+    s.request();
+    for (let i = 0; i < 200; i++) {
+      vi.advanceTimersByTime(16);
+      frames.tick();
+    }
+    expect(left).toBe(0);
+    expect(started).toHaveBeenCalledTimes(1);
+    wait(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each<[string, (s: ReturnType<typeof movingMap>["s"]) => void]>([
+    ["a hold", (s) => s.hold(true)],
+    ["a cancel", (s) => s.cancel()],
+  ])(
+    "leaves no timer after %s, and the frame dropped draws nothing",
+    (_, stop) => {
+      const map = movingMap();
+      expect(vi.getTimerCount()).toBe(1);
+      stop(map.s);
+      expect(vi.getTimerCount()).toBe(0);
+      map.come(1);
+      expect(map.waits).toHaveLength(1);
+    },
+  );
+
+  it("stops checking while the window is hidden, and starts again after", () => {
+    const map = movingMap();
+    show("hidden");
+    wait(1);
+    expect(vi.getTimerCount()).toBe(0);
+    wait(5);
+    expect(map.callbacks).toHaveLength(2);
+    show("visible");
+    wait(2);
+    expect(map.callbacks).toHaveLength(3);
+  });
+
+  it("does not start again for a view cancelled while hidden", () => {
+    const map = movingMap();
+    show("hidden");
+    wait(1);
+    map.s.cancel();
+    show("visible");
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

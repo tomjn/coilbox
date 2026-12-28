@@ -11,6 +11,8 @@ import type { ConquestState, GalaxyDoc, GalaxyNode } from "../../model";
 const h = vi.hoisted(() => ({
   scenario: undefined as { name: string; description: string } | undefined,
   scenarioDifficulty: undefined as string | undefined,
+  mode: "attack" as "attack" | "defend",
+  phase: "briefing",
   gutter: vi.fn(),
   gate: vi.fn(),
 }));
@@ -49,7 +51,8 @@ vi.mock("./BattleOverlayParts", () => ({
 }));
 vi.mock("../../run", () => ({
   useConquestBattleRun: () => ({
-    phase: "briefing",
+    phase: h.phase,
+    mode: h.mode,
     installedGame: { name: "Test Game 2.0" },
     ais: [],
     scenario: h.scenario,
@@ -100,6 +103,8 @@ function show() {
 beforeEach(() => {
   h.scenario = undefined;
   h.scenarioDifficulty = undefined;
+  h.mode = "attack";
+  h.phase = "briefing";
   h.gutter.mockClear();
   h.gate.mockClear();
 });
@@ -167,5 +172,28 @@ describe("the briefing for a skirmish", () => {
     expect(screen.queryByText("Scenario")).toBeNull();
     expect(h.gutter.mock.calls[0][0].installedGame).toBe(true);
     expect(h.gate.mock.calls[0][0].aisAvailable).toBe(false);
+  });
+});
+
+// The page passes "attack" by then, because recording a defence clears its
+// incursion.
+describe("the outcome of a defence", () => {
+  beforeEach(() => {
+    h.mode = "defend";
+  });
+
+  it("says the location fell when the defence was lost", () => {
+    h.phase = "defeat";
+    show();
+    expect(screen.getByText("Defend Ironcoast")).toBeTruthy();
+    expect(screen.getByText("Ironcoast has fallen.")).toBeTruthy();
+  });
+
+  it("says the incursion was repelled when it was won", () => {
+    h.phase = "victory";
+    show();
+    expect(
+      screen.getByText("The incursion at Ironcoast is repelled."),
+    ).toBeTruthy();
   });
 });
