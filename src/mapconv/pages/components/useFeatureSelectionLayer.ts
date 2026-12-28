@@ -4,7 +4,8 @@
  * mirrored copies. All the rings that look alike are one line object, so
  * selecting a whole forest is few draw calls. `preview` draws more of them where
  * a drag would put the features, so the author sees where the selection will land
- * before it is saved.
+ * before it is saved, with a line out of each ring to the way it faces when a drag
+ * turns them.
  */
 
 import { useCallback, useEffect, useRef } from "react";
@@ -17,6 +18,8 @@ import { type MarkLine, type MarkName, markLine, piecesOf } from "./markLine";
 /** A ring's radius in elmos: wider than a tree's crown, so it reads on a forest. */
 const RING_ELMOS = 20;
 const RING_SEGMENTS = 20;
+/** How far out the line goes that shows the way a feature faces, in elmos. */
+const FACING_ELMOS = 60;
 /** How far a ring sits above the ground, in elmos. */
 const LIFT_ELMOS = 6;
 
@@ -26,9 +29,18 @@ export interface FeatureRings {
   copies: MapPoint[];
 }
 
+/** A place, and the angle that a line out of its ring shows, if there is to be one. */
+type RingAt = MapPoint & { facing?: number };
+
+/** Where a drag would put features and their copies. */
+export interface PreviewRings {
+  features: RingAt[];
+  copies: RingAt[];
+}
+
 export interface FeatureSelectionLayer {
   /** Draw rings where a drag would put the features too, or no more with null. */
-  preview: (rings: FeatureRings | null) => void;
+  preview: (rings: PreviewRings | null) => void;
 }
 
 export function useFeatureSelectionLayer(opts: {
@@ -41,9 +53,9 @@ export function useFeatureSelectionLayer(opts: {
   const { handle, worldWidth, worldHeight, groundAt, selected } = opts;
 
   const draw = useCallback(
-    (rings: FeatureRings, marks: Record<keyof FeatureRings, MarkName>) => {
+    (rings: PreviewRings, marks: Record<keyof FeatureRings, MarkName>) => {
       if (!handle || worldWidth <= 0 || worldHeight <= 0) return [];
-      const ring = (feature: MapPoint) => {
+      const ring = (feature: RingAt) => {
         const at = worldToScene(feature, worldWidth, worldHeight, handle.scale);
         const y = ((groundAt?.(feature) ?? 0) + LIFT_ELMOS) * handle.scale;
         const radius = RING_ELMOS * handle.scale;
@@ -55,7 +67,14 @@ export function useFeatureSelectionLayer(opts: {
             at.z + Math.sin(angle) * radius,
           ];
         });
-        return piecesOf(places);
+        if (feature.facing === undefined) return piecesOf(places);
+        const facing = (feature.facing * Math.PI) / 180;
+        const out = [RING_ELMOS, FACING_ELMOS].map((elmos) => [
+          at.x + Math.sin(facing) * elmos * handle.scale,
+          y,
+          at.z + Math.cos(facing) * elmos * handle.scale,
+        ]);
+        return [...piecesOf(places), ...piecesOf(out)];
       };
       return (["copies", "features"] as const).flatMap((which) => {
         if (rings[which].length === 0) return [];
@@ -79,7 +98,7 @@ export function useFeatureSelectionLayer(opts: {
 
   const dragged = useRef<MarkLine[]>([]);
   const preview = useCallback(
-    (rings: FeatureRings | null) => {
+    (rings: PreviewRings | null) => {
       if (!rings && dragged.current.length === 0) return;
       for (const { free } of dragged.current) free();
       dragged.current = rings
