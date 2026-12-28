@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Button } from "@picoframe/frame";
 import { open } from "@tauri-apps/plugin-dialog";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Field } from "@/components/Field";
 import { OptionSelect } from "@/components/OptionSelect";
 import { errorText } from "@/lib/helpers";
@@ -57,6 +57,7 @@ export function MarkField({
   none,
   change,
   onChoose,
+  children,
 }: {
   doc: MapDoc;
   /** The project's folder. */
@@ -68,6 +69,8 @@ export function MarkField({
   /** Null is no picture. `from` is the document to change, which has the picture
    *  where it was added just now, so that both are one step for undo. */
   onChoose: (name: string | null, from: MapDoc) => void;
+  /** Buttons that stand beside Add picture. */
+  children?: ReactNode;
 }) {
   const { t } = useLingui();
   const names = Object.keys(doc.markPictures ?? {});
@@ -155,14 +158,17 @@ export function MarkField({
           ]}
         />
       </Field>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={adding || pictures.unavailable}
-        onClick={add}
-      >
-        {t`Add picture`}
-      </Button>
+      <div className="flex flex-wrap gap-1.5">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={adding || pictures.unavailable}
+          onClick={add}
+        >
+          {t`Add picture`}
+        </Button>
+        {children}
+      </div>
       {error && <p className="break-words text-xs text-destructive">{error}</p>}
       {marks.length > 0 && (
         <p className="text-xs text-muted-foreground">

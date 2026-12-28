@@ -10,6 +10,7 @@ import {
   metalImageOutput,
 } from "../../mapDoc";
 import {
+  allHaveMarks,
   deleteSpot,
   evenOut,
   keepMarks,
@@ -18,6 +19,7 @@ import {
   nearestStart,
   sameMetal,
   setMetal,
+  withAllMarks,
   withMarks,
 } from "../../metalEdits";
 import { useMirror } from "../../useMirror";
@@ -124,11 +126,14 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
       focusSignal={askedForAmount}
     />
   );
+  const marks = spot ? spot.marks : marksOf(doc, newMark);
+  // A spot joined from several deposits has no one mark to give the others.
+  const several = (marks?.length ?? 0) > 1;
   const markField = (
     <MarkField
       doc={doc}
       folder={folder}
-      marks={(spot ? spot.marks : marksOf(doc, newMark)) ?? []}
+      marks={marks ?? []}
       change={change}
       onChoose={(name, from) => {
         setNewMark(name);
@@ -140,7 +145,19 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
         // A picture that was added is listed with no spot to hold it.
         else if (from !== doc) change(from);
       }}
-    />
+    >
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={several || allHaveMarks(spots, marks)}
+        onClick={() => {
+          setNewMark(marks?.[0].picture ?? null);
+          setSpots(withAllMarks(spots, marks));
+        }}
+      >
+        <Trans>Use for all spots</Trans>
+      </Button>
+    </MarkField>
   );
 
   return (

@@ -66002,6 +66002,11 @@ msgstr "Χρήση προεπιλογής"
 msgid "Use each piece instead"
 msgstr "Χρήση κάθε τμήματος"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "Use for all spots"
+msgstr "Χρήση σε όλα τα σημεία"
+
 #: src/direct/QuickRoom.tsx
 #, fuzzy
 msgid "Use Host on LAN to pick a name."

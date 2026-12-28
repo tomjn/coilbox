@@ -53532,6 +53532,10 @@ msgstr "Use default"
 msgid "Use each piece instead"
 msgstr "Use each piece instead"
 
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use for all spots"
+msgstr "Use for all spots"
+
 #: src/direct/QuickRoom.tsx
 msgid "Use Host on LAN to pick a name."
 msgstr "Use Host on LAN to pick a name."
