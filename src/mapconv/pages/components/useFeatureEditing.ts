@@ -6,9 +6,9 @@
  * feature to raycast. A press is matched to a feature by where each stands on
  * screen: the nearest within a few pixels of the pointer. A click on bare ground
  * places the chosen feature. A press there that is dragged turns it to face the
- * pointer, and places it when the pointer is let go. A press on a feature selects it and picks it up
- * with the rest of the selection, and the pointer moves them over the ground.
- * The move goes to `onMove` once, when the pointer is let go, so the history
+ * pointer, and places it when the pointer is let go. A press on a feature
+ * selects it and picks it up with the rest of the selection, and the pointer
+ * moves them over the ground. The move goes to `onMove` once, when the pointer is let go, so the history
  * holds the drop and not every step. A drag that starts on bare ground draws a
  * box and selects the features inside it. With a feature in hand that takes
  * Shift, and can start on a feature too. The arrow keys move the selection, `[`

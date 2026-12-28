@@ -705,7 +705,7 @@ describe("with a symmetry and the mirror on", () => {
       act(() => m.editing?.onHold({ at, rot: 75 }));
       const shown = m.preview.mock.lastCall?.[0];
       expect(shown.length).toBeGreaterThan(1);
-    expect(shown.length).toBeLessThan(7);
+      expect(shown.length).toBeLessThan(7);
       expect(m.rings.mock.lastCall?.[0].copies).toHaveLength(shown.length - 1);
       act(() => m.editing?.onHold(null));
       act(() => m.editing?.onPlace(at, 75));
