@@ -65,6 +65,9 @@ export const TOOL_GROUPS = [
 export interface MapTool {
   id: string;
   group: (typeof TOOL_GROUPS)[number]["id"];
+  /** The letter that picks the tool. S, G, A and C are kept for tools that change the
+   *  ground. */
+  hotkey: string;
   label: string;
   /** What the tool does, in one line, for the rail's tooltip. */
   what: string;
@@ -79,6 +82,7 @@ export interface MapTool {
 const selectTool: MapTool = {
   id: "select",
   group: "select",
+  hotkey: "V",
   get label() {
     return t`Select`;
   },
@@ -92,6 +96,7 @@ const selectTool: MapTool = {
 const tilesTool: MapTool = {
   id: "tiles",
   group: "ground",
+  hotkey: "T",
   get label() {
     return t`Tiles`;
   },
@@ -106,6 +111,7 @@ const tilesTool: MapTool = {
 const patchesTool: MapTool = {
   id: "patches",
   group: "ground",
+  hotkey: "P",
   get label() {
     return t`Patches`;
   },
@@ -119,6 +125,7 @@ const patchesTool: MapTool = {
 const metalTool: MapTool = {
   id: "metal",
   group: "things",
+  hotkey: "M",
   get label() {
     return t`Metal`;
   },
@@ -132,6 +139,7 @@ const metalTool: MapTool = {
 const pointsTool: MapTool = {
   id: "points",
   group: "things",
+  hotkey: "O",
   get label() {
     return t`Points`;
   },
@@ -145,6 +153,7 @@ const pointsTool: MapTool = {
 const featuresTool: MapTool = {
   id: "features",
   group: "things",
+  hotkey: "F",
   get label() {
     return t`Features`;
   },
@@ -158,6 +167,7 @@ const featuresTool: MapTool = {
 const startBoxesTool: MapTool = {
   id: "startBoxes",
   group: "things",
+  hotkey: "B",
   get label() {
     return t`Start boxes`;
   },
@@ -171,6 +181,7 @@ const startBoxesTool: MapTool = {
 const measureTool: MapTool = {
   id: "measure",
   group: "measureAndSun",
+  hotkey: "R",
   get label() {
     return t`Measure`;
   },
@@ -184,6 +195,7 @@ const measureTool: MapTool = {
 const sunTool: MapTool = {
   id: "sun",
   group: "measureAndSun",
+  hotkey: "L",
   get label() {
     return t`Sun`;
   },

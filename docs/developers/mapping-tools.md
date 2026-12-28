@@ -90,17 +90,19 @@ The numbered markers are the start positions. With the Select tool, drag a marke
 
 ### The tool rail
 
-The tool rail picks what a click or drag on the stage does. Each tool except Select opens its own panel at the top of the panel on the right. The tools are in four groups with a gap between them: Select, then the ground, then the things on it, then Measure and Sun.
+The tool rail picks what a click or drag on the stage does. Each tool except Select opens its own panel at the top of the panel on the right. The tools are in four groups with a gap between them: Select, then the ground, then the things on it, then Measure and Sun. Each tool has a key, which its tooltip shows.
 
-- Select turns the view, and lets you drag start positions.
-- Tiles builds the ground from ready made squares. See [Tiles](#tiles).
-- Patches puts your own pictures on parts of the ground. See [Patches](#patches).
-- Metal places, moves and deletes metal spots. See [Metal](#metal).
-- Points places spots that a game can use as it likes, such as oil wells. See [Points](#points).
-- Features places, scatters and imports trees, rocks and other features. See [Features](#features).
-- Start boxes draws the areas each team starts in. See [Start boxes](#start-boxes).
-- Measure gives the distance, height difference and average slope between two points you click.
-- Sun sets the light direction. Drag left or right to turn the sun around the map, and up or down to raise or lower it. You can also type a Direction and Height in degrees.
+- Select (V) turns the view, and lets you drag start positions.
+- Tiles (T) builds the ground from ready made squares. See [Tiles](#tiles).
+- Patches (P) puts your own pictures on parts of the ground. See [Patches](#patches).
+- Metal (M) places, moves and deletes metal spots. See [Metal](#metal).
+- Points (O) places spots that a game can use as it likes, such as oil wells. See [Points](#points).
+- Features (F) places, scatters and imports trees, rocks and other features. See [Features](#features).
+- Start boxes (B) draws the areas each team starts in. See [Start boxes](#start-boxes).
+- Measure (R) gives the distance, height difference and average slope between two points you click.
+- Sun (L) sets the light direction. Drag left or right to turn the sun around the map, and up or down to raise or lower it. You can also type a Direction and Height in degrees.
+
+A key does nothing while you type in a field, while a list, a menu or a drawer is open, or while a mouse button is held down on the map. It does nothing with Ctrl, Cmd or Alt held. The key is the letter that your keyboard layout types, so with a layout that has no Latin letters, such as Russian or Greek, switch to one that has them or use the buttons.
 
 Tiles, Patches, Metal, Points, Features and Start boxes work alike:
 

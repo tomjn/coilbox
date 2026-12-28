@@ -33120,6 +33120,7 @@ msgstr "Clave"
 msgid "key (optional)"
 msgstr "clave (opcional)"
 
+#: src/mapconv/pages/components/MapToolRail.tsx
 #: src/scenario/pages/components/ScenarioMapSceneChrome.tsx
 #, fuzzy
 msgid "Key {key}"

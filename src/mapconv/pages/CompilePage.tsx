@@ -388,6 +388,7 @@ import { useSunTool } from "./components/useSunTool";
 import { useSymmetryLayer } from "./components/useSymmetryLayer";
 import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
 import { useTileToolState } from "./components/useTileToolState";
+import { useToolHotkeys } from "./components/useToolHotkeys";
 import { WorldSelect } from "./components/WorldSelect";
 
 /** Where the outcome of writing or removing one kept file is shown. */
@@ -3760,6 +3761,8 @@ export default function CompilePage() {
     at?.scrollIntoView?.({ block: "nearest" });
     at?.focus({ preventScroll: true });
   }, [shown]);
+
+  useToolHotkeys(MAP_TOOLS, chooseTool);
 
   const toolOn = tool.id !== SELECT_TOOL_ID;
   // biome-ignore lint/correctness/useExhaustiveDependencies: toolPutDown only sets state
