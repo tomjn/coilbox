@@ -127,12 +127,37 @@ pub struct Model {
     pub folded: usize,
 }
 
-/// Read a `.glb`, or say what is wrong with it.
+/// The most levels of pieces, from the root to the deepest one, counting both.
+/// An `.s3o` with more could not be opened again.
+const MAX_LEVELS: usize = 64;
+
+/// What the glTF document may take once it is read, which is the size of the
+/// largest `.glb` opened. See [`document_bytes`].
+const MAX_DOCUMENT_BYTES: usize = 256 * 1024 * 1024;
+
+const TOO_LARGE: &str = "the model is larger than a unit can be";
+const TOO_DEEP: &str = "the model has more levels of pieces than a unit can have";
+
+/// Bytes an `.s3o` takes for a vertex and for a corner of a triangle.
+const VERTEX_BYTES: usize = 32;
+const INDEX_BYTES: usize = 4;
+
+/// Read a `.glb`, or say what is wrong with it. The unit it holds is refused if
+/// it is larger than the largest `.s3o` that can be opened.
 ///
 /// `path` is only used to resolve an image the file names as a neighbouring
 /// file rather than embedding, and to name an invented root.
 pub fn read(bytes: &[u8], path: &Path) -> Result<Model, String> {
+    let mut left = coilbox_s3o::MAX_MODEL_BYTES;
+    read_within(bytes, path, &mut left)
+}
+
+/// [`read`] for a model that takes up to `left` bytes, which it is taken off.
+fn read_within(bytes: &[u8], path: &Path, left: &mut usize) -> Result<Model, String> {
     let (json, bin) = split_chunks(bytes)?;
+    if document_bytes(json) > MAX_DOCUMENT_BYTES {
+        return Err(TOO_LARGE.to_string());
+    }
     let doc: Gltf = serde_json::from_slice(json)
         .map_err(|e| format!("this .glb's glTF document could not be read: {e}"))?;
     refuse_unknown_extensions(&doc)?;
@@ -141,6 +166,8 @@ pub fn read(bytes: &[u8], path: &Path) -> Result<Model, String> {
     let mut state = Read {
         doc: &doc,
         bin,
+        left,
+        levels: MAX_LEVELS,
         skipped: 0,
         converted: 0,
         flat_shaded: 0,
@@ -148,9 +175,12 @@ pub fn read(bytes: &[u8], path: &Path) -> Result<Model, String> {
         materials: BTreeSet::new(),
     };
 
+    state.take_each(roots.len(), size_of::<Node>())?;
     let (mut root, invented_root) = if let [only] = roots.as_slice() {
         (state.node(*only, &mut Vec::new())?, false)
     } else {
+        // The root that is made below is a level too.
+        state.levels -= 1;
         let mut children = Vec::with_capacity(roots.len());
         let mut seen = Vec::new();
         for index in &roots {
@@ -335,6 +365,18 @@ fn split_chunks(bytes: &[u8]) -> Result<(&[u8], &[u8]), String> {
     Ok((json, bin))
 }
 
+/// About how much a glTF document takes once it is read, from its text. Every
+/// object in one starts with a brace, and there is a comma before every other
+/// value but the first of a list. A picture written into the text has neither.
+fn document_bytes(json: &[u8]) -> usize {
+    let each = |byte: &u8| match byte {
+        b'{' => size_of::<GNode>(),
+        b',' => size_of::<serde_json::Value>(),
+        _ => 0,
+    };
+    json.iter().map(each).sum()
+}
+
 fn u32_at(bytes: &[u8], at: usize) -> u32 {
     u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]])
 }
@@ -405,6 +447,10 @@ fn scene_roots(doc: &Gltf) -> Result<Vec<usize>, String> {
 struct Read<'a> {
     doc: &'a Gltf,
     bin: &'a [u8],
+    /// Bytes the rest of the model may take.
+    left: &'a mut usize,
+    /// How many levels the file's own objects may have.
+    levels: usize,
     skipped: usize,
     converted: usize,
     flat_shaded: usize,
@@ -414,7 +460,16 @@ struct Read<'a> {
 }
 
 impl Read<'_> {
-    /// One node and everything under it.
+    /// Take `count` things of `size` bytes off what is left.
+    fn take_each(&mut self, count: usize, size: usize) -> Result<(), String> {
+        *self.left = count
+            .checked_mul(size)
+            .and_then(|bytes| self.left.checked_sub(bytes))
+            .ok_or(TOO_LARGE)?;
+        Ok(())
+    }
+
+    /// One node and everything under it. Whoever lists it has counted it.
     ///
     /// `seen` is the path from the root, which is what catches a file whose
     /// nodes parent each other in a circle. glTF forbids that, and a reader
@@ -423,8 +478,13 @@ impl Read<'_> {
         if seen.contains(&index) {
             return Err("this .glb's objects are parented in a circle".to_string());
         }
+        if seen.len() == self.levels {
+            return Err(TOO_DEEP.to_string());
+        }
         seen.push(index);
         let node = &self.doc.nodes[index];
+        self.take_each(node.children.len(), size_of::<Node>())?;
+        self.take_each(node.name.as_ref().map_or(0, String::len), 1)?;
 
         let mesh = match node.mesh {
             Some(mesh) if mesh < self.doc.meshes.len() => self.mesh(mesh)?,
@@ -467,7 +527,9 @@ impl Read<'_> {
             uvs: Vec::new(),
             indices: Vec::new(),
         };
-        for prim in &self.doc.meshes[index].primitives {
+        let primitives = &self.doc.meshes[index].primitives;
+        self.take_each(primitives.len(), size_of::<Primitive>())?;
+        for prim in primitives {
             let mode = prim.mode.unwrap_or(4);
             if !(4..=6).contains(&mode) {
                 // Points and lines. A Spring model draws triangles and nothing
@@ -483,8 +545,25 @@ impl Read<'_> {
                 self.materials.insert(material);
             }
 
+            self.take_each(self.held(*position), VERTEX_BYTES)?;
             let positions = vec3s(self.read_floats(*position, 3)?);
             let count = positions.len();
+            // Each corner of a strip or a fan can start a triangle.
+            let corners = if mode == 4 { 1 } else { 3 };
+            let listed = prim.indices.map_or(count, |accessor| self.held(accessor));
+            self.take_each(listed, corners * INDEX_BYTES)?;
+            let others = ["NORMAL", "TEXCOORD_0"].map(|name| prim.attributes.get(name));
+            if others
+                .into_iter()
+                .flatten()
+                .any(|a| self.count(*a) != count)
+            {
+                return Err(
+                    "this .glb has a mesh whose normals or texture coordinates do not match its \
+                     vertices"
+                        .to_string(),
+                );
+            }
             let indices = match prim.indices {
                 Some(accessor) => self.read_indices(accessor, count)?,
                 // No index list means the vertices are the triangles, in order.
@@ -519,13 +598,6 @@ impl Read<'_> {
                 Some(accessor) => vec2s(self.read_floats(*accessor, 2)?),
                 None => vec![[0.0, 0.0]; count],
             };
-            if normals.len() != count || uvs.len() != count {
-                return Err(
-                    "this .glb has a mesh whose normals or texture coordinates do not match its \
-                     vertices"
-                        .to_string(),
-                );
-            }
 
             let base = out.positions.len() as u32;
             out.positions.extend(positions);
@@ -538,6 +610,17 @@ impl Read<'_> {
             return Ok(None);
         }
         Ok(Some(out))
+    }
+
+    /// How many elements an accessor says it has. 0 for one the file does not
+    /// hold, which is refused where it is read.
+    fn count(&self, index: usize) -> usize {
+        self.doc.accessors.get(index).map_or(0, |a| a.count)
+    }
+
+    /// [`Read::count`], or as many as the file can hold where that is a wrong one.
+    fn held(&self, index: usize) -> usize {
+        self.count(index).min(self.bin.len())
     }
 
     /// One accessor as floats, `components` of them per element.
@@ -812,8 +895,10 @@ fn from_strip(indices: &[u32]) -> Vec<u32> {
 /// A triangle fan as a plain triangle list, around its first vertex.
 fn from_fan(indices: &[u32]) -> Vec<u32> {
     let mut out = Vec::new();
-    for window in indices[1..].windows(2) {
-        out.extend_from_slice(&[indices[0], window[0], window[1]]);
+    if let Some((first, rest)) = indices.split_first() {
+        for window in rest.windows(2) {
+            out.extend_from_slice(&[*first, window[0], window[1]]);
+        }
     }
     out
 }
@@ -850,7 +935,8 @@ fn base_colour(
     path: &Path,
     materials: &BTreeSet<usize>,
 ) -> (Option<Image>, Option<String>, usize) {
-    let mut wanted: Vec<usize> = Vec::new();
+    let mut first = None;
+    let mut wanted = BTreeSet::new();
     for material in materials {
         let Some(index) = doc
             .materials
@@ -862,11 +948,12 @@ fn base_colour(
         else {
             continue;
         };
-        if index < doc.images.len() && !wanted.contains(&index) {
-            wanted.push(index);
+        if index < doc.images.len() {
+            first.get_or_insert(index);
+            wanted.insert(index);
         }
     }
-    let Some(first) = wanted.first().copied() else {
+    let Some(first) = first else {
         return (None, None, 0);
     };
 
@@ -932,7 +1019,11 @@ fn image_bytes(doc: &Gltf, bin: &[u8], path: &Path, image: &GImage) -> Option<Ve
     if uri.starts_with("data:") {
         return None;
     }
-    std::fs::read(beside(path, uri)?).ok()
+    let file = beside(path, uri)?;
+    if std::fs::metadata(&file).ok()?.len() > crate::texture::MAX_TEXTURE_BYTES {
+        return None;
+    }
+    std::fs::read(file).ok()
 }
 
 /// A file a `.glb` points at, resolved next to the `.glb` itself.
@@ -1580,6 +1671,115 @@ pub(crate) mod tests {
     fn converts_a_triangle_strip_keeping_every_faces_winding() {
         assert_eq!(from_strip(&[0, 1, 2, 3]), vec![0, 1, 2, 1, 3, 2]);
         assert_eq!(from_fan(&[0, 1, 2, 3]), vec![0, 1, 2, 0, 2, 3]);
+    }
+
+    /// A file of `nodes` that draw one mesh, the triangle above, in this mode.
+    fn drawing(nodes: serde_json::Value, mode: u32, indices: usize) -> Vec<u8> {
+        let (bin, views, mut accessors) = triangle();
+        accessors[3]["count"] = json!(indices);
+        let doc = json!({
+            "asset": { "version": "2.0" },
+            "scenes": [{ "nodes": [0] }],
+            "nodes": nodes,
+            "meshes": [{ "primitives": [{
+                "attributes": { "POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2 },
+                "indices": 3,
+                "mode": mode,
+            }] }],
+            "accessors": accessors,
+            "bufferViews": views,
+            "buffers": [{ "byteLength": bin.len() }],
+        });
+        container(&doc, &bin)
+    }
+
+    #[test]
+    fn a_part_with_no_corners_is_left_out() {
+        assert_eq!(from_fan(&[]), Vec::<u32>::new());
+        for mode in [4, 5, 6] {
+            let bytes = drawing(json!([{ "name": "body", "mesh": 0 }]), mode, 0);
+            let model = read_bytes(&bytes).expect("read");
+            assert!(model.root.mesh.is_none(), "{mode}");
+        }
+    }
+
+    /// Every exporter writes a copied object as a second one with the same mesh.
+    #[test]
+    fn a_model_larger_than_a_unit_is_refused() {
+        let nodes = json!([
+            { "name": "left", "mesh": 0, "children": [1] },
+            { "name": "right", "mesh": 0 },
+        ]);
+        let path = Path::new("/tmp/unit.glb");
+        for (mode, corners) in [(4, 3), (5, 9), (6, 9)] {
+            let bytes = drawing(nodes.clone(), mode, 3);
+            let mesh = size_of::<Primitive>() + 3 * VERTEX_BYTES + corners * INDEX_BYTES;
+            let held = 2 * (size_of::<Node>() + mesh) + "leftright".len();
+            let mut left = held + 5;
+            read_within(&bytes, path, &mut left).expect("read");
+            assert_eq!(left, 5);
+            left = held - 1;
+            let error = read_within(&bytes, path, &mut left).expect_err("refused");
+            assert_eq!(error, "the model is larger than a unit can be");
+        }
+    }
+
+    /// A chain of `levels` objects, one under the other.
+    fn chain(levels: usize) -> Vec<serde_json::Value> {
+        let below = |at: usize| (at + 1..levels).take(1).collect::<Vec<_>>();
+        (0..levels)
+            .map(|at| json!({ "name": format!("p{at}"), "children": below(at) }))
+            .collect()
+    }
+
+    #[test]
+    fn more_levels_than_a_unit_can_have_are_refused() {
+        let refused = Some("the model has more levels of pieces than a unit can have".to_string());
+        let read_chain = |levels: usize, roots: &[usize]| {
+            let mut nodes = chain(levels);
+            nodes.push(json!({ "name": "beside" }));
+            let doc = json!({
+                "asset": { "version": "2.0" },
+                "scenes": [{ "nodes": roots }],
+                "nodes": nodes,
+            });
+            read_bytes(&container(&doc, &[])).err()
+        };
+        assert_eq!(read_chain(64, &[0]), None);
+        assert_eq!(read_chain(65, &[0]), refused);
+        // Two roots hang from one that is made for them.
+        assert_eq!(read_chain(63, &[0, 63]), None);
+        assert_eq!(read_chain(64, &[0, 64]), refused);
+    }
+
+    /// As text it is larger than anything else in the file, and is one value.
+    #[test]
+    fn a_large_picture_in_the_text_part_is_still_read() {
+        use base64::Engine;
+        let picture = vec![7u8; 3 * 1024 * 1024];
+        let encoded = base64::engine::general_purpose::STANDARD.encode(&picture);
+        let doc = json!({ "images": [{ "uri": format!("data:image/png;base64,{encoded}") }] });
+        let text = serde_json::to_vec(&doc).expect("document");
+        assert!(document_bytes(&text) < 1024);
+
+        let doc: Gltf = serde_json::from_slice(&text).expect("read");
+        let path = Path::new("/tmp/unit.glb");
+        assert_eq!(image_bytes(&doc, &[], path, &doc.images[0]), Some(picture));
+    }
+
+    #[test]
+    fn a_picture_beside_the_file_that_is_too_large_is_not_read() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let model = dir.path().join("unit.glb");
+        let doc: Gltf =
+            serde_json::from_value(json!({ "images": [{ "uri": "skin.png" }] })).expect("read");
+        let picture = std::fs::File::create(dir.path().join("skin.png")).expect("create");
+        let found = || image_bytes(&doc, &[], &model, &doc.images[0]).is_some();
+        assert!(found());
+        picture
+            .set_len(crate::texture::MAX_TEXTURE_BYTES + 1)
+            .expect("set_len");
+        assert!(!found());
     }
 
     // ------------------------------------------------------- doubled meshes
