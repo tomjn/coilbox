@@ -13,7 +13,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { unitsyncArchiveTree } from "@/content/bindings";
@@ -24,7 +24,13 @@ import { notify } from "@/notify/notify";
 import { usePreferredTarget } from "@/play/config";
 import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
 import { mcCardPicture, mcOpenPath } from "../bindings";
-import { noteImage, refreshImages, useImagesVersion } from "../imageFiles";
+import { getImageInfo } from "../imageCache";
+import {
+  imageVersion,
+  noteImage,
+  refreshImages,
+  useImagesVersion,
+} from "../imageFiles";
 import { homeOf } from "../projectHome";
 import { useKeptForm } from "../projectMapinfo";
 import { cardPictures, type MapProject, useMapProjects } from "../projects";
@@ -344,6 +350,38 @@ function StartCard({
   );
 }
 
+/** The side of the copy of a large picture that the 3D view makes, and a card takes its
+ *  picture from (`PREVIEW_SIDE` in the plugin). */
+const COPY_SIDE = 2048;
+
+let lastCopy: Promise<unknown> = Promise.resolve();
+
+/** Runs `make` after the copies asked for before it, so that one large picture is read at
+ *  a time. */
+function inTurn(make: () => Promise<unknown>): Promise<unknown> {
+  const turn = lastCopy.then(make);
+  lastCopy = turn.catch(() => {});
+  return turn;
+}
+
+/** The card's picture from the first of `paths` that has one. A card reads no large picture,
+ *  so where `changed`, a file saved again since the page opened, gives none, the 3D view's
+ *  copy of it is made first (issue #7350). Not once `wanted` is false. */
+async function readCard(
+  paths: string[],
+  changed: string | undefined,
+  wanted: () => boolean,
+) {
+  if (changed) {
+    const own = await mcCardPicture({ paths: [changed] });
+    if (own.thumbFile || own.thumb) return own;
+    await inTurn(async () => {
+      if (wanted()) await getImageInfo(changed, COPY_SIDE);
+    });
+  }
+  return mcCardPicture({ paths });
+}
+
 /** The picture of a project's map. It is asked for again each time the page opens, because a
  *  compile writes the same file again, and the command keeps the small copy. It is also asked
  *  for again when one of `paths` changes, appears or goes (issue #7348). */
@@ -358,6 +396,8 @@ function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
 
   const asked = JSON.stringify(paths);
   const version = useImagesVersion(paths);
+  // What each path's version was when this card was first read.
+  const opened = useRef<{ asked: string; versions: number[] }>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another project's picture goes at once, one for a changed file stays until the next is read
   useEffect(() => {
     setThumb(null);
@@ -367,14 +407,24 @@ function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
   useEffect(() => {
     let active = true;
     const files: string[] = JSON.parse(asked);
+    if (opened.current?.asked !== asked)
+      opened.current = { asked, versions: files.map(imageVersion) };
+    const { versions } = opened.current;
     Promise.all(files.map(noteImage))
-      .then(() => mcCardPicture({ paths: files }))
+      .then((stamps) => {
+        // The best file that is there. A change to a worse one makes no copy.
+        const best = stamps.findIndex((stamp) => stamp !== null);
+        const changed =
+          best >= 0 && imageVersion(files[best]) !== versions[best]
+            ? files[best]
+            : undefined;
+        return readCard(files, changed, () => active);
+      })
       .then((picture) => {
         if (!active) return;
         const { thumbFile, width, height } = picture;
         const src = thumbFile ? mapconvThumbUrl(thumbFile) : picture.thumb;
-        // A repainted picture too large for a card to read answers with none, so the
-        // card keeps what it had.
+        // A changed file can give none, and the card then keeps what it had.
         if (src) setThumb({ src, width, height });
         setFailed(!src);
       })
