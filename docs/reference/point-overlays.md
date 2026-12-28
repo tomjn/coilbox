@@ -62,6 +62,19 @@ Numbers in the engine's Lua are 32 bit floats, which keep about seven digits. A 
 - `VFS.Include` raises an error for a file that is not there and for one that does not run. Call it with `pcall`, so that one bad file does not stop your gadget.
 - `VFS.DirList` gives the names in small letters and sorted.
 
+## What was tested
+
+The example gadget was run in a match on engine 2026.11.08, in Metal Factions v2.58. The map had two overlays with seven points between them, and the game had an overlay file of its own. The match showed that:
+
+- with `VFS.MAP`, `VFS.DirList` gives the map's two files and not the game's. It gives their names in small letters, also for a file whose name has a capital. Without a mode it gives all three.
+- `VFS.Include` gives every field as it is in the file, and `nil` for one that is not there
+- the features stand on the ground at each point's `x` and `z`, with its `heading`, 90 frames into the match
+- a feature that two overlays name and the game does not have is reported once
+
+It did not test a loaded save or a reload of LuaRules. What this page says about those comes from the engine's source.
+
+[scripts/point-overlays-headless.sh](https://github.com/tomjn/coilbox/blob/main/scripts/point-overlays-headless.sh) plays the match again.
+
 ## An example gadget
 
 Put this file in `LuaRules/Gadgets/` in your game, not in the map. It is a synced gadget, because only synced code can create features. You can use it under the MIT licence or the GNU GPL, version 2 or later.

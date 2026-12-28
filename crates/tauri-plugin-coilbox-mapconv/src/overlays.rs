@@ -681,6 +681,56 @@ mod tests {
         );
     }
 
+    /// The match that `scripts/point-overlays-headless.sh` plays reads these files. If
+    /// this fails, write them again and play it.
+    #[test]
+    fn the_fixtures_of_the_point_overlay_match_are_what_is_written() {
+        let root = temp_dir("overlays");
+        let feature = |x, z, name: &str, rot| Point {
+            rot,
+            feature: Some(name.into()),
+            ..at(x, z)
+        };
+        let worth = |value, point| Point {
+            value: Some(value),
+            ..point
+        };
+        let oil = Overlay {
+            name: Some("Oil".into()),
+            description: Some("Where derricks stand".into()),
+            value_name: Some("Barrels".into()),
+            ..overlay(
+                "oil",
+                vec![
+                    worth(2.5, feature(2560.0, 3584.0, "treetype0", 90.0)),
+                    worth(-4.0, at(4608.0, 3328.0)),
+                    feature(4353.0, 1027.0, "treetype1", 270.0),
+                    feature(2560.0, 3840.0, "nosuchfeature", 0.0),
+                    at(5120.0, 2304.0),
+                ],
+            )
+        };
+        let gas = overlay(
+            "gas",
+            vec![
+                worth(0.125, feature(3328.0, 4864.0, "treetype0", 45.0)),
+                feature(2816.0, 3840.0, "nosuchfeature", 0.0),
+            ],
+        );
+        write(&root, "overlay-fixture", &[oil, gas], &[]).unwrap();
+        macro_rules! fixture {
+            ($name:literal) => {
+                include_str!(concat!(
+                    "../../tauri-plugin-coilbox-content/fixtures/point-overlays/map/",
+                    "mapconfig/overlays/",
+                    $name
+                ))
+            };
+        }
+        assert_eq!(on(&root, "oil").unwrap(), fixture!("oil.lua"));
+        assert_eq!(on(&root, "gas").unwrap(), fixture!("gas.lua"));
+    }
+
     #[test]
     fn what_there_is_none_of_is_left_out() {
         let point = Point {

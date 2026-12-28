@@ -34,6 +34,49 @@ pub fn root() -> PathBuf {
 /// so this is twice that: a limit for an engine that hangs, not a measured time.
 const ENGINE_LIMIT: Duration = Duration::from_secs(600);
 
+/// Points the harness at the newest `spring-headless` installed, for the
+/// platform `scripts/mission-engine.sh` names, unless one is named already.
+fn use_newest_engine() {
+    let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
+    if var("COILBOX_SPRING_HEADLESS").is_some() {
+        return;
+    }
+    let data_dir = var("COILBOX_SPRING_DATA").map_or_else(
+        || PathBuf::from(var("HOME").expect("HOME")).join(".spring"),
+        PathBuf::from,
+    );
+    let pins = std::fs::read_to_string(root().join("scripts/mission-engine.sh"))
+        .expect("scripts/mission-engine.sh");
+    let platform = pins
+        .lines()
+        .find_map(|l| l.strip_prefix("ENGINE_PLATFORM=\""))
+        .and_then(|rest| rest.strip_suffix('"'))
+        .expect("no ENGINE_PLATFORM in scripts/mission-engine.sh");
+    let folder = data_dir.join("engine").join(platform);
+    let mut found: Vec<(Vec<u32>, PathBuf)> = std::fs::read_dir(&folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let version = entry
+                .file_name()
+                .to_string_lossy()
+                .split('.')
+                .map(|part| part.parse().ok())
+                .collect::<Option<Vec<u32>>>()?;
+            let engine = entry.path().join("spring-headless");
+            engine.is_file().then_some((version, engine))
+        })
+        .collect();
+    found.sort();
+    let (_, engine) = found
+        .pop()
+        .unwrap_or_else(|| panic!("no engine with spring-headless in {}", folder.display()));
+    // Each test runs in a process of its own under nextest, so nothing else
+    // reads the environment while this is written.
+    std::env::set_var("COILBOX_SPRING_HEADLESS", engine);
+}
+
 /// The engine and the content the tests run on.
 pub struct Setup {
     /// Where `games/` and `maps/` are.
@@ -45,6 +88,12 @@ pub struct Setup {
 }
 
 impl Setup {
+    /// [`Setup::find`] on the newest engine installed.
+    pub fn find_newest() -> Setup {
+        use_newest_engine();
+        Setup::find()
+    }
+
     /// Finds the engine as `scripts/mission-engine.sh` does, and points the
     /// unitsync calls at the worker. Panics naming what is missing.
     pub fn find() -> Setup {
@@ -171,6 +220,10 @@ pub struct FixtureGame<'a> {
     pub gadgets: &'a [(PathBuf, String)],
     /// Any other files it carries: the file, and its path in the game.
     pub files: &'a [(PathBuf, &'a str)],
+    /// A map of the test's own to play on instead of the one named to [`play`],
+    /// which it can depend on: its folder under `maps/`, and its files with
+    /// their paths in it.
+    pub map: Option<(&'a str, &'a [(PathBuf, &'a str)])>,
     /// The start script, with `@GAME@` and `@MAP@` for the names the engine
     /// gives the fixture game and the map. Absent is the rewind recorder's.
     pub script: Option<&'a Path>,
@@ -214,6 +267,9 @@ impl Played {
 /// gives its exit status and its output.
 fn engine(setup: &Setup, data: &Path, write: &Path, args: &[&str], log: &Path) -> (bool, String) {
     let out = std::fs::File::create(log).unwrap();
+    // The engine rewrites every settings file it finds unless it is told one.
+    let own = write.join("springsettings.cfg");
+    let settings = (!args.contains(&"--config")).then(|| [Path::new("--config"), &own]);
     let mut child = Command::new(&setup.engine)
         .arg("--isolation")
         .arg("--isolation-dir")
@@ -221,6 +277,7 @@ fn engine(setup: &Setup, data: &Path, write: &Path, args: &[&str], log: &Path) -
         .arg("--write-dir")
         .arg(write)
         .arg("--only-local")
+        .args(settings.into_iter().flatten())
         .args(args)
         .env_remove("SPRING_DATADIR")
         .env_remove("SPRING_WRITEDIR")
@@ -278,6 +335,15 @@ fn archive_name(cache: &Path, archive: &str, modtype: u32) -> Option<String> {
         .expect("luajit");
     let name = String::from_utf8_lossy(&out.stdout).trim().to_string();
     (!name.is_empty()).then_some(name)
+}
+
+/// Copies each file to its path under `folder`.
+fn copy_into(folder: &Path, files: &[(PathBuf, &str)]) {
+    for (from, path) in files {
+        let to = folder.join(path);
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(from, to).unwrap_or_else(|e| panic!("{}: {e}", from.display()));
+    }
 }
 
 /// Plays a scripted match: links the base game and the map into a scratch
@@ -360,10 +426,9 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
         std::fs::copy(from, game.join("luarules/gadgets").join(name))
             .unwrap_or_else(|e| panic!("{}: {e}", from.display()));
     }
-    for (from, path) in fixture.files {
-        let to = game.join(path);
-        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
-        std::fs::copy(from, to).unwrap_or_else(|e| panic!("{}: {e}", from.display()));
+    copy_into(&game, fixture.files);
+    if let Some((folder, files)) = fixture.map {
+        copy_into(&data.join("maps").join(folder), files);
     }
     let mut modinfo = std::fs::read_to_string(fixture.modinfo)
         .unwrap()
@@ -375,6 +440,11 @@ pub fn play(setup: &Setup, game_archive: &str, map_archive: &str, fixture: &Fixt
     let (_, said) = discover();
     let game_name = archive_name(&cache, fixture.folder, 1)
         .unwrap_or_else(|| panic!("the engine did not recognise the fixture game:\n{said}"));
+    let map_name = match fixture.map {
+        Some((folder, _)) => archive_name(&cache, folder, 3)
+            .unwrap_or_else(|| panic!("the engine did not recognise the fixture map:\n{said}")),
+        None => map_name,
+    };
 
     let template_path = fixture.script.map_or_else(
         || root().join("lua/rewind-recorder/tests/headless/start-script.tdf"),
