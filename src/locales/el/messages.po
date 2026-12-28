@@ -29447,6 +29447,7 @@ msgstr "Μόνο πλέγμα"
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -36098,6 +36099,11 @@ msgstr "Ίσως έχει αλλάξει"
 #, fuzzy
 msgid "Measure"
 msgstr "Μέτρηση"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Measure and Sun"
+msgstr "Μέτρηση και Ήλιος"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -61264,6 +61270,11 @@ msgstr "Μπορούν να μπουν σε αυτή την αίθουσα κα�
 #, fuzzy
 msgid "Thigh swing"
 msgstr "Αιώρηση μηρού"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Things on the ground"
+msgstr "Αντικείμενα στο έδαφος"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy

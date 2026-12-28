@@ -136,6 +136,7 @@ vi.mock("./components/mapTools", async (importOriginal) => {
   const real = await importOriginal<typeof import("./components/mapTools")>();
   const metal: MapTool = {
     id: "paint",
+    group: "ground",
     label: "Paint",
     what: "Paints the map.",
     icon: Pickaxe,

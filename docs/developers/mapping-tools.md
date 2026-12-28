@@ -90,7 +90,7 @@ The numbered markers are the start positions. With the Select tool, drag a marke
 
 ### The tool rail
 
-The tool rail picks what a click or drag on the stage does. Each tool except Select opens its own panel at the top of the panel on the right.
+The tool rail picks what a click or drag on the stage does. Each tool except Select opens its own panel at the top of the panel on the right. The tools are in four groups with a gap between them: Select, then the ground, then the things on it, then Measure and Sun.
 
 - Select turns the view, and lets you drag start positions.
 - Tiles builds the ground from ready made squares. See [Tiles](#tiles).

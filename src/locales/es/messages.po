@@ -29447,6 +29447,7 @@ msgstr "Solo rejilla"
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -36098,6 +36099,11 @@ msgstr "Puede que se haya modificado"
 #, fuzzy
 msgid "Measure"
 msgstr "Medir"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Measure and Sun"
+msgstr "Medir y Sol"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -61264,6 +61270,11 @@ msgstr "Puede unirse a esta sala y chatear. No puede iniciar la partida, porque 
 #, fuzzy
 msgid "Thigh swing"
 msgstr "Balanceo del muslo"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Things on the ground"
+msgstr "Elementos sobre el suelo"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy

@@ -29447,6 +29447,7 @@ msgstr "Solo griglia"
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -36098,6 +36099,11 @@ msgstr "Potrebbe essere stata modificata"
 #, fuzzy
 msgid "Measure"
 msgstr "Misura"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Measure and Sun"
+msgstr "Misura e Sole"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -61264,6 +61270,11 @@ msgstr "Possono entrare in questa stanza e chattare. Non possono avviare la part
 #, fuzzy
 msgid "Thigh swing"
 msgstr "Oscillazione della coscia"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Things on the ground"
+msgstr "Elementi sul terreno"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
