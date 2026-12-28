@@ -60379,6 +60379,11 @@ msgstr "Карту затінення {shadingMap} не знайдено. Тут
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "Форма, у яку влучає, на яку клацає й у яку стріляє рушій. Без неї використовується сфера навколо всього юніта, а це значно більша ціль для клацання, ніж здається для довгого юніта."
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "Форм скопійованих елементів більше немає. Скопіюйте елементи ще раз з юніта, у якому вони є."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."

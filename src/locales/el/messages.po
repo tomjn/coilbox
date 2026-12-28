@@ -60379,6 +60379,11 @@ msgstr "Ο χάρτης σκίασης, {shadingMap}, δεν βρέθηκε. Η 
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "Το σχήμα που χτυπά η μηχανή, στο οποίο κάνει κλικ και βάλλει. Χωρίς αυτό χρησιμοποιεί μια σφαίρα γύρω από ολόκληρη τη μονάδα, που είναι πολύ μεγαλύτερος στόχος κλικ από όσο φαίνεται μια μακριά μονάδα."
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "Τα σχήματα των αντιγραμμένων τμημάτων δεν υπάρχουν πια. Αντιγράψτε ξανά τα τμήματα από μια μονάδα που τα έχει."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."

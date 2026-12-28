@@ -48983,6 +48983,10 @@ msgstr ""
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr ""
 
+#: src/lego/liftIntoUnit.ts
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr ""
+
 #: src/mapconv/problems.ts
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
 msgstr ""

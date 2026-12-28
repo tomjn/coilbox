@@ -48984,6 +48984,10 @@ msgstr "The shading map, {shadingMap}, was not found. The unit looks the same he
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 
+#: src/lego/liftIntoUnit.ts
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+
 #: src/mapconv/problems.ts
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
 msgstr "The shine map is {width} × {height}px, which is not the shape of the ground picture."

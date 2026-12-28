@@ -5,9 +5,12 @@ import { gzipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { legoGeometryUrl } from "../lib/assetUrl";
+import { addMeshes, geometryChanges } from "./liftIntoUnit";
 import { type LegoProject, newProject } from "./model";
 import { encodeRawGeometry, type RawGeometry } from "./rawGeometry";
 import { useRawGeometry } from "./useRawGeometry";
+
+vi.mock("./bindings", () => ({ legoGeometrySave: async () => ({}) }));
 
 function geometry(id: string): RawGeometry {
   return {
@@ -96,5 +99,38 @@ describe("useRawGeometry", () => {
     expect(result.current.raw).toBe(written);
     expect(result.current.loading).toBe(false);
     expect(reads).not.toContain(legoGeometryUrl("unit"));
+  });
+
+  it("says when the shapes came from the file, with the changes asked for when the unit opened (#7302)", async () => {
+    const opened = geometryChanges("unit");
+    const { result } = renderHook(() => useRawGeometry(mixed));
+    expect(result.current.readSince).toBeNull();
+    await addMeshes("unit", []);
+    await waitFor(() => expect(result.current.raw).not.toBeNull());
+    expect(result.current.readSince).toBe(opened);
+    expect(geometryChanges("unit")).toBe(opened + 1);
+  });
+
+  it("does not say so for geometry handed over, nor for a read that came after it", async () => {
+    const { result } = renderHook(() => useRawGeometry(mixed));
+    const written = geometry("mod/m0");
+    act(() => result.current.adopt(written));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(reads).toContain(legoGeometryUrl("unit"));
+    expect(result.current.raw).toBe(written);
+    expect(result.current.readSince).toBeNull();
+  });
+
+  it("gives the shapes held now before the next render", () => {
+    const { result } = renderHook(() => useRawGeometry(parts));
+    const { adopt, held } = result.current;
+    const written = geometry("mod/m0");
+    act(() => {
+      adopt(written);
+      expect(held()).toBe(written);
+      expect(result.current.raw).toBeNull();
+    });
   });
 });

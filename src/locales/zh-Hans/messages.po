@@ -60379,6 +60379,11 @@ msgstr "未找到着色贴图 {shadingMap}。无论有没有，单位在这里�
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "引擎判定命中、点击和射击的形状。如果没有，它会使用包围整个单位的球体，这个点击范围比细长单位看起来要大得多。"
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "所复制部件的形状已不存在。请从仍有这些形状的单位中重新复制部件。"
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."

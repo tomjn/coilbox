@@ -136,7 +136,12 @@ const beingSaved = new Set<LegoProject>();
  * when the shared list is up to date with it.
  */
 export function documentBeingSaved(id: string): LegoProject | undefined {
-  return [...beingSaved].filter((document) => document.id === id).at(-1);
+  return documentsBeingSaved(id).at(-1);
+}
+
+/** Every version of a document whose save has not finished, oldest first. */
+export function documentsBeingSaved(id: string): LegoProject[] {
+  return [...beingSaved].filter((document) => document.id === id);
 }
 
 const LIST_OF = { project: "projects", compound: "compounds" } as const;

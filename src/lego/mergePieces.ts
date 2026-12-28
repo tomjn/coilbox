@@ -4,7 +4,8 @@
  * `mergePieces` works out the new mesh and the whole edited document without
  * changing anything. The caller writes the mesh (`addMeshes`) and makes the
  * edit after. The merged piece names a new mesh, so the old ones are still in
- * the file for undo and for a duplicate that shares one.
+ * the file for undo, until the unit is next opened (`clearUnusedMeshes`), and for
+ * a duplicate that shares one.
  */
 
 import { t } from "@lingui/core/macro";

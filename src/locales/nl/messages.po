@@ -60379,6 +60379,11 @@ msgstr "De schaduwkaart, {shadingMap}, is niet gevonden. De eenheid ziet er hier
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "De vorm die de engine raakt, aanklikt en beschiet. Zonder vorm gebruikt hij een bol om de hele eenheid, en dat is een veel groter klikdoel dan een lange eenheid lijkt."
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "De vormen van de gekopieerde delen zijn er niet meer. Kopieer de delen opnieuw vanuit een eenheid die ze heeft."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
