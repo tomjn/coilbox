@@ -672,3 +672,22 @@ describe("movedCopies", () => {
     expect(both([tree(100, 200)], 50, "eastWest")).toEqual([[], []]);
   });
 });
+
+describe("features in a ring", () => {
+  it("move, turn and go with their copies", () => {
+    const ring = rule("ring3");
+    const { features } = placeFeature(
+      [],
+      { name: "treetype0", at: { x: 512, z: 300 }, rot: 0 },
+      ring,
+    );
+    expect(features.map(({ rot }) => Math.round(rot))).toEqual([0, 240, 120]);
+    const turned = turnFeatures(features, [1], 15, ring).features;
+    expect(turned.map(({ rot }) => Math.round(rot))).toEqual([15, 255, 135]);
+    const out = moveFeatures(turned, [0], { x: -512, z: -300 }, ring).features;
+    expect(out).toHaveLength(1);
+    const back = moveFeatures(out, [0], { x: 512, z: 300 }, ring).features;
+    expect(back).toHaveLength(3);
+    expect(deleteFeatures(back, [2], ring).features).toEqual([]);
+  });
+});

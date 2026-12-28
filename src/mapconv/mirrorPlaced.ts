@@ -29,7 +29,13 @@ import {
   type PlacedCopy,
   symmetryCopies,
 } from "./placedCopies";
-import { copyFolds, mirrored, placesOf, type Symmetry } from "./symmetry";
+import {
+  copyFolds,
+  isRing,
+  mirrored,
+  placesOf,
+  type Symmetry,
+} from "./symmetry";
 import {
   laid,
   newIds,
@@ -41,8 +47,10 @@ import {
 import { TILE_GRID, type TileArea } from "./tileGround";
 import { combined, wayOf } from "./tileTurn";
 
-/** The sides, halves or quarters each kind can keep, the default first. */
+/** The sides, halves or quarters each kind can keep, the default first. Make symmetric is
+ *  not there for a ring, which has none. */
 export function sidesOf(symmetry: Symmetry): readonly MirrorKeep[] {
+  if (isRing(symmetry)) return [];
   switch (symmetry) {
     case "none":
       return [];

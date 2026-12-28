@@ -420,3 +420,9 @@ describe("point overlays", () => {
     expect(read({ overlays })).toMatchObject({ doc: { overlays } });
   });
 });
+
+it("keeps the number of sides of a ring", () => {
+  const read = parseMapDoc(JSON.stringify({ ...FULL, symmetry: "ring5" }));
+  if (!("doc" in read)) throw new Error(read.error);
+  expect(JSON.parse(serializeMapDoc(read.doc)).symmetry).toBe("ring5");
+});

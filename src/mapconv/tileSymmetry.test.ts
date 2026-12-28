@@ -479,3 +479,22 @@ describe("Fill the map with a symmetry", () => {
     expect(lies(again)).toEqual(lies(plain));
   });
 });
+
+describe("a ring", () => {
+  it("gives tiles no copies, and changes nothing else about them", () => {
+    const put = (kind: Symmetry) =>
+      placeTile(
+        emptyMapDoc(),
+        { set: "demo", tile: wood, at: { x: 0, z: 0 } },
+        world(kind),
+      ).doc;
+    expect(put("ring4")).toEqual(put("none"));
+  });
+
+  it("is filled as a map with no symmetry", () => {
+    const fill = (kind: Symmetry, tile: TileInfo) =>
+      fillMap(emptyMapDoc(), { set: "demo", tiles: [tile] }, world(kind));
+    for (const tile of [level(384)[0], grass])
+      expect(fill("ring5", tile)).toEqual(fill("none", tile));
+  });
+});

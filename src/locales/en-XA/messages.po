@@ -3887,6 +3887,10 @@ msgstr ""
 msgid "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 msgstr ""
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgid "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+msgstr ""
+
 #: src/content/pages/components/MapAggregate.tsx
 msgid "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
 msgstr ""
@@ -22699,6 +22703,10 @@ msgstr ""
 msgid "for"
 msgstr ""
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgid "For {count} sides, use {kind}."
+msgstr ""
+
 #: src/lego/pages/BuilderPage.tsx
 msgid "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
 msgstr ""
@@ -40216,6 +40224,7 @@ msgstr ""
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/symmetryText.ts
 msgid "Ring"
 msgstr ""
 
@@ -40226,6 +40235,10 @@ msgstr ""
 
 #: src/multiplayer/battle/AutohostControls.tsx
 msgid "Ring unready"
+msgstr ""
+
+#: src/mapconv/symmetryText.ts
+msgid "Ring: {sides} sides"
 msgstr ""
 
 #: src/lego/pages/components/ShapeFields.tsx
@@ -43320,6 +43333,11 @@ msgctxt "of a shape"
 msgid "Sides"
 msgstr ""
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgctxt "of a symmetry"
+msgid "Sides"
+msgstr ""
+
 #: src/content/pages/components/ReplaySideBars.tsx
 msgid "Sides at {time}"
 msgstr ""
@@ -45703,6 +45721,10 @@ msgstr ""
 
 #: src/mapconv/pages/components/TileMakerDrawer.tsx
 msgid "Terrain sections"
+msgstr ""
+
+#: src/mapconv/pages/components/SymmetrySection.tsx
+msgid "Terrain tiles get no copies."
 msgstr ""
 
 #: src/placement/TerrainControls.tsx

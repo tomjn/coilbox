@@ -20,7 +20,6 @@ import {
   patchCorners,
   raisePatches,
   reorderPatch,
-  turnOf,
   turnPatch,
 } from "./patchEdits";
 import { copyFolds, SYMMETRIES } from "./symmetry";
@@ -29,6 +28,7 @@ import {
   CLOCKWISE,
   NORTH_TO_SOUTH,
   SYMMETRY_WAYS,
+  turnOf,
   UNTURNED,
   WEST_TO_EAST,
 } from "./tileTurn";
@@ -517,5 +517,44 @@ describe("patchCopies", () => {
     expect(patchCopies(doc, id, map).map(({ x }) => x)).toEqual([1548]);
     expect(patchCopies(doc, id, MAP)).toEqual([]);
     expect(patchCopies(doc, "gone", map)).toEqual([]);
+  });
+});
+
+describe("patches in a ring", () => {
+  const RING: MapSides = { width: 2048, height: 2048, symmetry: "ring5" };
+  const photo = { name: "a", picture: "a.png", width: 200, height: 100 };
+
+  it("have copies turned by equal steps, which change with them", () => {
+    const { doc, id } = addPatch(
+      emptyMapDoc(),
+      photo,
+      { x: 1000, z: 400 },
+      RING,
+    );
+    const turned = changePatch(doc, id, { angle: 30 }, RING);
+    const angles = (turned.patches ?? []).map(({ angle }) => angle);
+    [30, 102, 174, 246, 318].forEach((angle, n) => {
+      expect(angles[n]).toBeCloseTo(angle);
+    });
+    const other = turned.patches?.[2].id ?? "";
+    expect(patchCopies(turned, other, RING)).toHaveLength(4);
+    expect(deletePatch(turned, other, RING).patches).toBeUndefined();
+  });
+
+  it("have no copy with its middle off the map, and get it back", () => {
+    const at = { x: 1000, z: 400 };
+    const { doc, id } = addPatch(emptyMapDoc(), photo, at, RING);
+    const out = changePatch(doc, id, { x: 100, z: 100 }, RING);
+    expect(out.patches?.length).toBeLessThan(5);
+    for (const { x, z } of out.patches ?? []) {
+      expect(x >= 0 && x <= 2048).toBe(true);
+      expect(z >= 0 && z <= 2048).toBe(true);
+    }
+    expect(changePatch(out, id, at, RING).patches).toHaveLength(5);
+  });
+
+  it("have none over the middle of the map", () => {
+    const { doc } = addPatch(emptyMapDoc(), photo, { x: 1000, z: 1000 }, RING);
+    expect(doc.patches).toHaveLength(1);
   });
 });

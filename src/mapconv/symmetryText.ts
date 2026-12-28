@@ -2,10 +2,16 @@
 
 import { t } from "@lingui/core/macro";
 import type { MirrorKeep } from "./bindings";
-import type { Symmetry } from "./symmetry";
+import {
+  isRing,
+  type NamedSymmetry,
+  ringSides,
+  type Symmetry,
+} from "./symmetry";
 
 /** The kind's name in the Symmetry section's picker. */
 export function symmetryLabel(symmetry: Symmetry): string {
+  if (isRing(symmetry)) return t`Ring`;
   switch (symmetry) {
     case "none":
       return t`None`;
@@ -28,7 +34,9 @@ export function symmetryLabel(symmetry: Symmetry): string {
 
 /** The note at the bottom right of the stage. Empty for `none`. */
 export function symmetryNote(symmetry: Symmetry): string {
-  switch (symmetry) {
+  const sides = ringSides(symmetry);
+  if (sides !== null) return t`Ring: ${sides} sides`;
+  switch (symmetry as NamedSymmetry) {
     case "none":
       return "";
     case "eastWest":

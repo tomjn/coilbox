@@ -762,3 +762,59 @@ describe("a spot's mark on the ground", () => {
     expect(m.editing?.spots[3].marks).toEqual([ore(0)]);
   });
 });
+
+describe("with a symmetry in a ring", () => {
+  const ring = () => screen.getByRole("radio", { name: "Ring" });
+  const sides = () =>
+    screen.getByRole<HTMLInputElement>("textbox", { name: "Sides" });
+  const type = (text: string) => {
+    fireEvent.change(sides(), { target: { value: text } });
+    fireEvent.keyDown(sides(), { key: "Enter" });
+  };
+
+  it("puts a spot in every slice, with one undo", async () => {
+    await setup();
+    fireEvent.click(screen.getByRole("button", { name: "Symmetry" }));
+    await screen.findByRole("radiogroup", { name: "Symmetry" });
+    expect(screen.queryByRole("textbox", { name: "Sides" })).toBeNull();
+    fireEvent.click(ring());
+    expect(ring().getAttribute("aria-checked")).toBe("true");
+    expect(sides().value).toBe("3");
+    expect(panel().getByText("Terrain tiles get no copies.")).toBeTruthy();
+
+    type("2");
+    expect(sides().value).toBe("3");
+    expect(panel().getByText("For 2 sides, use Half turn.")).toBeTruthy();
+    type("4");
+    expect(panel().getByText("For 4 sides, use Quarter turn.")).toBeTruthy();
+    type("1000");
+    expect(sides().value).toBe("255");
+    type("5");
+    expect(sides().value).toBe("5");
+    expect(panel().queryByText(/^For/)).toBeNull();
+    expect(panel().queryByText(/outside the map/)).toBeNull();
+
+    chooseMetal();
+    act(() => m.editing?.onPlace({ x: 512, z: 200 }));
+    expect(m.editing?.spots).toHaveLength(5);
+    fireEvent.click(undo());
+    expect(m.editing?.spots).toEqual([]);
+
+    act(() => m.editing?.onPlace({ x: 16, z: 16 }));
+    const placed = m.editing?.spots.length ?? 0;
+    expect(placed).toBeLessThan(5);
+    const left = 5 - placed;
+    fireEvent.click(rail(/^Select$/));
+    expect(
+      panel().getByText(
+        left === 1
+          ? "1 copy is outside the map and left out."
+          : `${left} copies are outside the map and left out.`,
+      ),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Mirror what I place" }),
+    );
+    expect(panel().queryByText(/outside the map/)).toBeNull();
+  });
+});

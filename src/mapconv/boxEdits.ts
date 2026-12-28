@@ -20,14 +20,15 @@ import { pointInPolygon } from "@/startbox/polygon";
 import type { MapStartBox } from "./bindings";
 import type { MapPoint, StartBox } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
-import { copyFolds } from "./symmetry";
+import { copyFolds, isRing } from "./symmetry";
 
 /** A shape needs this many corners to hold any ground. */
 export const MIN_CORNERS = 3;
 
 /** How far apart, in elmos, two positions can be and still be the same place.
- *  Positions are whole elmos, so a copy of a rounded point can be one out. */
-const SAME_PLACE = 1;
+ *  Positions are whole elmos. A ring turns a rounded point, which can then be 0.71 out
+ *  along one side of the map, and the copy it is compared with is rounded by up to 0.5. */
+const SAME_PLACE = 1.5;
 
 export interface ShapeRef {
   box: number;
@@ -64,6 +65,17 @@ export function onMap(at: MapPoint, rule: MirrorRule): MapPoint {
   return { x: Math.round(held.x), z: Math.round(held.z) };
 }
 
+/** Whether a copy with these places reaches outside the map, which only a ring's can. A
+ *  copy of rounded places can be out by a rounding. */
+export const leavesMap = (places: MapPoint[], rule: MirrorRule): boolean =>
+  isRing(rule.symmetry) &&
+  places.some(
+    ({ x, z }) =>
+      Math.min(x, z) < -SAME_PLACE ||
+      x > rule.worldWidth + SAME_PLACE ||
+      z > rule.worldHeight + SAME_PLACE,
+  );
+
 /** The four corners of the rectangle dragged from `a` to `b`, or null when it
  *  has no width or no height. */
 export function rectangle(a: MapPoint, b: MapPoint): MapPoint[] | null {
@@ -80,14 +92,15 @@ export function rectangle(a: MapPoint, b: MapPoint): MapPoint[] | null {
   ];
 }
 
+const insideShape = (shape: MapPoint[], at: MapPoint): boolean =>
+  pointInPolygon(
+    [at.x, at.z],
+    shape.map((c) => [c.x, c.z] as const),
+  );
+
 /** Whether a position is inside any of a box's shapes. */
 export function insideBox(box: StartBox, at: MapPoint): boolean {
-  return box.boxes.some((shape) =>
-    pointInPolygon(
-      [at.x, at.z],
-      shape.map((c) => [c.x, c.z] as const),
-    ),
-  );
+  return box.boxes.some((shape) => insideShape(shape, at));
 }
 
 const SIDES = [
@@ -138,7 +151,8 @@ export function sameShape(a: MapPoint[], b: MapPoint[]): boolean {
 /**
  * A finished shape as a new box, with a box for each mirrored copy of it. A
  * copy that would lie on a shape already there, as the copy of a shape across
- * the axis does, is left out. Fewer than three corners changes nothing.
+ * the axis does, is left out, and so is one with a corner outside the map. Fewer than
+ * three corners changes nothing.
  */
 export function addBox(
   boxes: StartBox[],
@@ -157,6 +171,7 @@ export function addBox(
       rule.worldWidth,
       rule.worldHeight,
     )) {
+      if (leavesMap(shape.map(fold), rule)) continue;
       const copy = shape.map((c) => onMap(fold(c), rule));
       if (!next.some((b) => b.boxes.some((s) => sameShape(s, copy)))) add(copy);
     }
@@ -220,14 +235,76 @@ function withShape(
   );
 }
 
-/** Move a corner, and the same corner of each copy. */
+/** `boxes` without the copies in `gone`, which a change to the shape at `kept` took off the
+ *  map, and where that shape is then. A box left with no shape goes too. */
+function withoutShapes(
+  boxes: StartBox[],
+  gone: ShapeRef[],
+  kept: ShapeRef,
+): { boxes: StartBox[]; kept: ShapeRef } {
+  if (gone.length === 0) return { boxes, kept };
+  const isGone = (box: number, shape: number) =>
+    gone.some((one) => one.box === box && one.shape === shape);
+  const isEmpty = (box: number) =>
+    gone.some((one) => one.box === box) &&
+    boxes[box].boxes.every((_, shape) => isGone(box, shape));
+  const before = (count: number, is: (n: number) => boolean) =>
+    Array.from({ length: count }, (_, n) => n).filter(is).length;
+  return {
+    boxes: boxes
+      .map((entry, box) => ({
+        ...entry,
+        boxes: entry.boxes.filter((_, shape) => !isGone(box, shape)),
+      }))
+      .filter((_, box) => !isEmpty(box)),
+    kept: {
+      box: kept.box - before(kept.box, isEmpty),
+      shape: kept.shape - before(kept.shape, (n) => isGone(kept.box, n)),
+    },
+  };
+}
+
+/** `boxes` with the copies that a changed shape had no room for on the map and now has,
+ *  each a box of its own with the shape's start points. */
+function withReturned(
+  boxes: StartBox[],
+  was: MapPoint[],
+  { boxes: shapes, startPoints }: StartBox,
+  shape: number,
+  rule: MirrorRule,
+): StartBox[] {
+  if (!rule.on || !isRing(rule.symmetry)) return boxes;
+  const is = shapes[shape];
+  const next = [...boxes];
+  const own = startPoints.filter((p) => insideShape(is, p));
+  for (const fold of copyFolds(
+    rule.symmetry,
+    rule.worldWidth,
+    rule.worldHeight,
+  )) {
+    if (!leavesMap(was.map(fold), rule) || leavesMap(is.map(fold), rule))
+      continue;
+    const [copy, points] = [is, own].map((places) =>
+      places.map((p) => onMap(fold(p), rule)),
+    );
+    if (next.some((b) => b.boxes.some((s) => sameShape(s, copy)))) continue;
+    next.push({
+      ...sideNames(copy, next, rule),
+      startPoints: points,
+      boxes: [copy],
+    });
+  }
+  return next;
+}
+
+/** Move a corner, and the same corner of each copy. In a ring, a copy that this takes off
+ *  the map goes, and one that it brings onto the map comes. */
 export function moveCorner(
   boxes: StartBox[],
   ref: CornerRef,
   to: MapPoint,
   rule: MirrorRule,
 ): BoxEdit {
-  const selected: BoxSelection = { kind: "corner", ...ref };
   const old = boxes[ref.box]?.boxes[ref.shape]?.[ref.corner];
   if (!old) return { boxes, selected: null };
   const target = onMap(to, rule);
@@ -238,7 +315,13 @@ export function moveCorner(
       i === ref.corner ? target : c,
     ),
   );
+  const entry = next[ref.box];
+  const gone: ShapeRef[] = [];
   for (const twin of twins(boxes, ref, rule)) {
+    if (leavesMap(entry.boxes[ref.shape].map(twin.fold), rule)) {
+      gone.push(twin);
+      continue;
+    }
     const place = twin.fold(old);
     next = withShape(
       next,
@@ -248,13 +331,25 @@ export function moveCorner(
       ),
     );
   }
-  return { boxes: next, selected };
+  next = withReturned(
+    next,
+    boxes[ref.box].boxes[ref.shape],
+    entry,
+    ref.shape,
+    rule,
+  );
+  const left = withoutShapes(next, gone, ref);
+  return {
+    boxes: left.boxes,
+    selected: { kind: "corner", corner: ref.corner, ...left.kept },
+  };
 }
 
 /**
  * Move a box with its start points, held on the map as a whole so that it keeps its
  * shape at an edge, and the copies of its shapes and points with it. A copied point
- * stays where it is when the move would put it outside its own box.
+ * stays where it is when the move would put it outside its own box. In a ring, a copy that
+ * this takes off the map goes, and one that it brings onto the map comes.
  */
 export function moveBox(
   boxes: StartBox[],
@@ -284,9 +379,15 @@ export function moveBox(
         }
       : b,
   );
+  const own = next[box];
+  const gone: ShapeRef[] = [];
   entry.boxes.forEach((corners, shape) => {
     for (const twin of twins(boxes, { box, shape }, rule)) {
       if (twin.box === box) continue;
+      if (leavesMap(own.boxes[shape].map(twin.fold), rule)) {
+        gone.push(twin);
+        continue;
+      }
       const copy = boxes[twin.box].boxes[twin.shape].map((c) => {
         const from = corners.find((own) => near(c, twin.fold(own)));
         return from ? onMap(twin.fold(moved(from)), rule) : c;
@@ -297,14 +398,19 @@ export function moveBox(
   entry.startPoints.forEach((own, point) => {
     for (const twin of pointTwins(boxes, { box, point }, rule)) {
       if (twin.box === box) continue;
-      const to = onMap(twin.fold(moved(own)), rule);
-      if (insideBox(next[twin.box], to))
+      const place = twin.fold(moved(own));
+      const to = onMap(place, rule);
+      if (!leavesMap([place], rule) && insideBox(next[twin.box], to))
         next = withPoints(next, twin.box, (points) =>
           points.map((p, i) => (i === twin.point ? to : p)),
         );
     }
   });
-  return { boxes: next, selected: { kind: "box", box } };
+  entry.boxes.forEach((was, shape) => {
+    next = withReturned(next, was, own, shape, rule);
+  });
+  const left = withoutShapes(next, gone, { box, shape: 0 });
+  return { boxes: left.boxes, selected: { kind: "box", box: left.kept.box } };
 }
 
 /** Add a corner at `at` between the corner `ref.corner` and the one after it,
@@ -445,6 +551,7 @@ export function addStartPoint(
       rule.worldWidth,
       rule.worldHeight,
     )) {
+      if (leavesMap([fold(point)], rule)) continue;
       const copy = onMap(fold(point), rule);
       if (next.some((b) => b.startPoints.some((p) => near(p, copy)))) continue;
       const into = next.findIndex((b) => insideBox(b, copy));
@@ -498,7 +605,8 @@ export function moveStartPoint(
     );
   let next = set(boxes, ref, target);
   for (const twin of pointTwins(boxes, ref, rule)) {
-    next = set(next, twin, onMap(twin.fold(target), rule));
+    const place = twin.fold(target);
+    if (!leavesMap([place], rule)) next = set(next, twin, onMap(place, rule));
   }
   return { boxes: next, selected: { kind: "point", ...ref } };
 }

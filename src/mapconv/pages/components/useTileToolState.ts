@@ -11,7 +11,7 @@ import type { MapScene3D } from "@/lib/mapScene";
 import { mcCopyTile, type TileEdges, type TileInfo } from "../../bindings";
 import { fillMap } from "../../fillMap";
 import type { MapDoc, MapPoint, PlacedTile } from "../../mapDoc";
-import { copyFolds, type Symmetry } from "../../symmetry";
+import { copyFolds, isRing, type Symmetry } from "../../symmetry";
 import { DEFAULT_BLEND } from "../../tileBlend";
 import type { CutMap } from "../../tileCut";
 import {
@@ -398,7 +398,10 @@ export function useTileToolState({
       joins.flatMap((join) => join.sides.filter((side) => side.fit === fit));
     const marked = opening ? round(opening) : [];
     // Where a tile that is placed on the marked square gets its copies.
-    const copies = copyFolds(symmetry, worldWidth, worldHeight)
+    const folds = isRing(symmetry)
+      ? []
+      : copyFolds(symmetry, worldWidth, worldHeight);
+    const copies = folds
       .map((fold) =>
         marked.map(({ from, to }) => ({ from: fold(from), to: fold(to) })),
       )
