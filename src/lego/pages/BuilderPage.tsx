@@ -226,6 +226,7 @@ import {
 import { type Problem, type ProblemSource, problem } from "../problems";
 import {
   deleteCompound,
+  documentsBeingSaved,
   saveCompound,
   useLegoCompounds,
   useLegoProjects,
@@ -234,6 +235,7 @@ import {
 import { type PlanProposal, proposePlan } from "../proposePlan";
 import { rawGeometryProblems } from "../rawGeometry";
 import { parentOptions, reparentPiece } from "../reparent";
+import { repeatableIds } from "../repeatableIds";
 import {
   editedPieces,
   keptByItself,
@@ -541,7 +543,7 @@ function Builder({ id }: { id: string | undefined }) {
     cleared.current = true;
     void clearUnusedMeshes(unitId, {
       since: readSince,
-      documents,
+      documents: () => [...documents(), ...documentsBeingSaved(unitId)],
       held,
       adopt,
     });
@@ -1131,11 +1133,12 @@ function Builder({ id }: { id: string | undefined }) {
         void notify({ title: t`Mount point`, body: refused, level: "warning" });
         return false;
       }
-      const inserted = placeModule(base, module, pack, target, waiting, () =>
-        crypto.randomUUID(),
-      );
+      const ids = repeatableIds();
+      const put = (project: LegoProject) =>
+        placeModule(project, module, pack, target, waiting, ids());
+      const inserted = put(base);
       if (!inserted) return false;
-      edit(() => inserted.project);
+      edit((project) => put(project)?.project ?? project);
       doc.selectMany(inserted.rootPieceIds);
       for (const pieceId of inserted.rootPieceIds)
         queueTwin(pieceId, inserted.presets.held);
@@ -1207,11 +1210,12 @@ function Builder({ id }: { id: string | undefined }) {
     position: Vec3,
     base: LegoProject,
   ): boolean {
-    const inserted = placeModuleAt(base, module, parentId, position, () =>
-      crypto.randomUUID(),
-    );
+    const ids = repeatableIds();
+    const put = (project: LegoProject) =>
+      placeModuleAt(project, module, parentId, position, ids());
+    const inserted = put(base);
     if (!inserted) return false;
-    edit(() => inserted.project);
+    edit((project) => put(project)?.project ?? project);
     doc.selectMany(inserted.rootPieceIds);
     for (const pieceId of inserted.rootPieceIds)
       queueTwin(pieceId, inserted.presets.held);
@@ -1896,16 +1900,14 @@ function Builder({ id }: { id: string | undefined }) {
       void notify({ title, body: refused, level: "warning" });
       return;
     }
-    const result = swapModule(
-      project,
-      pack,
-      pieceId,
-      module,
-      () => crypto.randomUUID(),
-      { symmetry: symmetry.on },
-    );
+    const ids = repeatableIds();
+    const put = (into: LegoProject) =>
+      swapModule(into, pack, pieceId, module, ids(), {
+        symmetry: symmetry.on,
+      });
+    const result = put(project);
     if (!result) return;
-    docRef.current.edit(() => result.project);
+    docRef.current.edit((current) => put(current)?.project ?? current);
     docRef.current.selectMany(result.rootPieceIds);
     const said = moduleSwapNotes(result, result.broken.length > 0);
     if (said.length > 0)
@@ -2171,7 +2173,6 @@ function Builder({ id }: { id: string | undefined }) {
         draft.id,
         result.piece.sourceUnitId,
         pasted,
-        geometry.held,
       );
       if (raw) geometry.adopt(raw);
     } catch (e) {

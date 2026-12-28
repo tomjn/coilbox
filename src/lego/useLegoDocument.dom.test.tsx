@@ -342,6 +342,37 @@ describe("undo and redo", () => {
     ).toEqual(["spider", "walker", "crab"]);
   });
 
+  it("puts a cutting into the unit as an edit just made leaves it, before the page has drawn that edit (#7302)", () => {
+    const session = open();
+    const cutting = { ...walker(), id: "cut", rootPieceId: "gun" };
+    cutting.pieces = [{ ...cutting.pieces[0], id: "gun", name: "gun" }];
+    let rootPieceIds: string[] = [];
+    act(() => {
+      const stale = session.doc();
+      stale.edit(
+        (project) => ({
+          ...project,
+          pieces: [
+            ...project.pieces,
+            {
+              ...project.pieces[0],
+              id: "half",
+              name: "half",
+              parentId: "base",
+            },
+          ],
+        }),
+        { alone: true },
+      );
+      ({ rootPieceIds } = stale.insert(cutting, "base"));
+      stale.selectMany(rootPieceIds);
+    });
+    const pieces = session.doc().project?.pieces ?? [];
+    expect(pieces.map((piece) => piece.name)).toEqual(["base", "half", "gun"]);
+    expect(pieces[2].id).toBe(rootPieceIds[0]);
+    expect(session.doc().selectedIds).toEqual(rootPieceIds);
+  });
+
   /** An undo leaves the document not matching the disk, so it saves like an
    *  edit does rather than sitting there undone and unwritten. */
   it("writes what an undo left behind", async () => {

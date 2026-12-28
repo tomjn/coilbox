@@ -19,6 +19,7 @@ import {
   deleteCompound,
   deleteProject,
   documentBeingSaved,
+  documentsBeingSaved,
   getCachedProject,
   refreshProjects,
   saveCompound,
@@ -169,6 +170,24 @@ describe("saves of one unit that overlap (#6715)", () => {
     disk.reads[1]();
     await saving;
     expect(documentBeingSaved("walker")).toBeUndefined();
+  });
+
+  it("all count while they are on their way, and not only the last (#7302)", async () => {
+    const disk = slowDisk();
+    const first = saveProject(named("one"));
+    const second = saveProject(named("two"));
+    const both = documentsBeingSaved("walker").map((p) => p.name);
+    const others = documentsBeingSaved("other");
+    disk.writes[0]();
+    await settle();
+    disk.writes[1]();
+    await settle();
+    for (const read of disk.reads) read();
+    await Promise.all([first, second]);
+    // Checked at the end, since a write left waiting holds up the next test.
+    expect(both).toEqual(["one", "two"]);
+    expect(others).toEqual([]);
+    expect(documentsBeingSaved("walker")).toEqual([]);
   });
 
   it("still write the next one when one fails", async () => {

@@ -170,14 +170,12 @@ function placed(): LegoProject {
 }
 
 const GONE = /The shapes of the copied pieces are not there any more/;
-/** A builder that holds no shapes. */
-const none = () => null;
 
 describe("pasteIntoUnit", () => {
   it("copies the pasted pieces' meshes out of the unit they were copied from", async () => {
     files.set("source", geometry("mod/m0", 5));
 
-    const raw = await pasteIntoUnit("unit", "source", placed(), none);
+    const raw = await pasteIntoUnit("unit", "source", placed());
 
     expect([...(raw?.byId.keys() ?? [])]).toEqual(["mod/m0"]);
     expect((save.mock.calls[0][0] as { id: string }).id).toBe("unit");
@@ -188,15 +186,14 @@ describe("pasteIntoUnit", () => {
     files.set("source", geometry("mod/m0", 5));
     files.set("unit", geometry("other/m0", 9));
 
-    await pasteIntoUnit("unit", "source", placed(), none);
+    await pasteIntoUnit("unit", "source", placed());
 
     expect([...written().byId.keys()]).toEqual(["other/m0", "mod/m0"]);
   });
 
-  it("reads nothing when pasting into the unit it was copied from", async () => {
-    const raw = await pasteIntoUnit("unit", "unit", placed(), () =>
-      geometry("mod/m0", 5),
-    );
+  it("copies nothing when pasting into the unit it was copied from", async () => {
+    files.set("unit", geometry("mod/m0", 5));
+    const raw = await pasteIntoUnit("unit", "unit", placed());
     expect(raw).toBeNull();
     expect(save).not.toHaveBeenCalled();
   });
@@ -205,21 +202,21 @@ describe("pasteIntoUnit", () => {
     files.set("source", geometry("mod/m0", 5));
     files.set("unit", geometry("mod/m0", 5));
 
-    await pasteIntoUnit("unit", "source", placed(), none);
+    await pasteIntoUnit("unit", "source", placed());
 
     expect(save).not.toHaveBeenCalled();
   });
 
   it("needs no file for pieces of parts", async () => {
-    const raw = await pasteIntoUnit("unit", "source", base("parts"), none);
+    const raw = await pasteIntoUnit("unit", "source", base("parts"));
     expect(raw).toBeNull();
     expect(save).not.toHaveBeenCalled();
   });
 
   it("says whose meshes are missing, and writes nothing", async () => {
-    await expect(
-      pasteIntoUnit("unit", "source", placed(), none),
-    ).rejects.toThrow(/The meshes of mod could not be read/);
+    await expect(pasteIntoUnit("unit", "source", placed())).rejects.toThrow(
+      /The meshes of mod could not be read/,
+    );
     expect(save).not.toHaveBeenCalled();
   });
 
@@ -229,25 +226,15 @@ describe("pasteIntoUnit", () => {
     const two = placed();
     two.pieces.push({ ...two.pieces[0], id: "b", meshId: "gone" });
 
-    await expect(pasteIntoUnit("unit", "source", two, none)).rejects.toThrow(
-      GONE,
-    );
+    await expect(pasteIntoUnit("unit", "source", two)).rejects.toThrow(GONE);
     expect(save).not.toHaveBeenCalled();
   });
 
-  it("refuses a paste into the same unit when the mesh is gone (#7302)", async () => {
-    await expect(
-      pasteIntoUnit("unit", "unit", placed(), () => geometry("other", 1)),
-    ).rejects.toThrow(GONE);
-  });
-
-  it("looks in the file when the builder holds no shapes, as after the only imported piece is cut", async () => {
-    files.set("unit", geometry("mod/m0", 5));
-    expect(await pasteIntoUnit("unit", "unit", placed(), none)).toBeNull();
-    files.set("unit", geometry("other", 5));
-    await expect(pasteIntoUnit("unit", "unit", placed(), none)).rejects.toThrow(
-      GONE,
-    );
+  it("refuses a paste into the same unit when its file no longer has the mesh (#7302)", async () => {
+    files.set("unit", geometry("other", 1));
+    await expect(pasteIntoUnit("unit", "unit", placed())).rejects.toThrow(GONE);
+    files.clear();
+    await expect(pasteIntoUnit("unit", "unit", placed())).rejects.toThrow(GONE);
   });
 });
 
@@ -623,10 +610,21 @@ describe("clearUnusedMeshes (#7302)", () => {
 
   it("makes a paste into the same unit wait, and be refused for a mesh it took out", async () => {
     const { cleared, go } = await underWay();
-    const paste = pasteIntoUnit("unit", "unit", naming("a"), () => shown);
+    const paste = pasteIntoUnit("unit", "unit", naming("a"));
     go();
     await expect(paste).rejects.toThrow(GONE);
     await cleared;
+  });
+
+  it("does not let a paste use a mesh an earlier clearing is taking out, when the unit is opened again", async () => {
+    const { cleared, go } = await underWay();
+    // Opened again, with the shapes read before the file was written.
+    const again = clear([naming("b", "d")]);
+    const paste = pasteIntoUnit("unit", "unit", naming("a"));
+    go();
+    await expect(paste).rejects.toThrow(GONE);
+    await Promise.all([cleared, again]);
+    expect(inFile()).toEqual(["b", "d"]);
   });
 
   it("shows the file's shapes when an earlier clearing had already made it smaller", async () => {

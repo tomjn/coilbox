@@ -34,6 +34,7 @@ import {
   saveThumbnail,
   useLegoProjects,
 } from "./projects";
+import { repeatableIds } from "./repeatableIds";
 import { holdTextures } from "./textureStore";
 import type { Capture } from "./thumbnail";
 
@@ -287,19 +288,27 @@ export function useLegoDocument(
   ): { rootPieceIds: string[]; held: HeldPreset[] } {
     if (!project || liftedModuleRefusal(project, cutting))
       return { rootPieceIds: [], held: [] };
-    const inserted = insertModule(
-      project,
-      cutting,
-      parentId,
-      () => crypto.randomUUID(),
-      packRef.current,
-      undefined,
-      asModule,
-    );
+    const ids = repeatableIds();
+    const put = (into: LegoProject) =>
+      insertModule(
+        into,
+        cutting,
+        parentId,
+        ids(),
+        packRef.current,
+        undefined,
+        asModule,
+      );
+    const inserted = put(project);
     // One edit however many roots the cutting has, so a paste of several pieces
     // takes one undo step. A module dropped in while there are loadouts goes
     // into the loadout on screen.
-    edit(() => claimForLoadout(inserted.project, inserted.rootPieceIds));
+    //
+    // Worked out again inside the edit, because one made a moment ago, such as
+    // a split a paste waited for, is not in `project` until the page draws it.
+    edit((current) =>
+      claimForLoadout(put(current).project, inserted.rootPieceIds),
+    );
     const said = describePresets(inserted.presets);
     if (said)
       void notify({

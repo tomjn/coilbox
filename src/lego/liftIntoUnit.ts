@@ -228,23 +228,22 @@ export function trimLiftedMeshes(
  * The pieces keep the mesh keys they had in the unit `sourceId` they were
  * copied from, so those meshes are copied across under the same keys. Null when
  * there is nothing to copy: the pieces draw no mesh, or they were copied from
- * this unit (or by a build that did not say). `held` gives the shapes the
- * builder shows now, or null when it shows none, and the file is read then.
- * Throws, saying why, when a file cannot be read or written, or a mesh was
- * cleared out since the pieces were copied. Nothing has changed then.
+ * this unit (or by a build that did not say). The unit's file is still read
+ * then, because the builder can show shapes that a clearing has since taken out
+ * of it. Throws, saying why, when a file cannot be read or written, or a mesh
+ * was cleared out since the pieces were copied. Nothing has changed then.
  */
 export async function pasteIntoUnit(
   unitId: string,
   sourceId: string | undefined,
   pasted: LegoProject,
-  held: () => RawGeometry | null,
 ): Promise<RawGeometry | null> {
   const names = namedMeshes([pasted]);
   if (names.size === 0) return null;
   if (!sourceId || sourceId === unitId) {
     // In turn, so it waits for a clearing that is under way.
     return inTurn(unitId, async () => {
-      requireMeshes(held() ?? (await loadRawGeometryIfAny(unitId)), names);
+      requireMeshes(await loadRawGeometryIfAny(unitId), names);
       return null;
     });
   }
@@ -284,7 +283,8 @@ export function clearUnusedMeshes(
      *  file before its pieces are in the document, so a change asked for since
      *  then means the file is left alone. */
     since: number;
-    /** The document in the builder and every step of its history. */
+    /** The document in the builder, every step of its history, and the
+     *  versions of it still being saved. */
     documents: () => LegoProject[];
     /** The shapes the builder shows. */
     held: () => RawGeometry | null;

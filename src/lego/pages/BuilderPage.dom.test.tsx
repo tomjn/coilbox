@@ -22,6 +22,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { gzipSync } from "fflate";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -30,7 +31,9 @@ import { serializeClipboardPiece } from "../clipboard";
 import { resolveConnections } from "../connectors";
 import type { NewMesh } from "../meshGroups";
 import { type LegoProject, newProject } from "../model";
-import type { RawGeometry } from "../rawGeometry";
+import { moduleStamp } from "../moduleUpdates";
+import type { FaceTarget } from "../placePart";
+import { encodeRawGeometry, type RawGeometry } from "../rawGeometry";
 import { rerollPart } from "../rerollPart";
 import { type ShapeKind, type ShapeSwatch, setShapeSwatches } from "../shapes";
 import {
@@ -42,6 +45,8 @@ import {
 } from "../splitFixtures";
 import { holdTextures } from "../textureStore";
 import type { LegoDocumentSession } from "../useLegoDocument";
+import type { DragView } from "./components/placeByFace";
+import type { GridItem, TileDrag } from "./components/TileGrid";
 import type { SplitTool } from "./components/useSplitTool";
 
 const doc: { current: LegoDocumentSession } = { current: null as never };
@@ -102,7 +107,8 @@ vi.mock("../useLegoDocument", () => ({
 }));
 
 vi.mock("../projects", () => ({
-  useModules: () => [],
+  useModules: () => modules,
+  documentsBeingSaved: () => pendingSaves,
   useLegoCompounds: () => ({ compounds: [], loading: false }),
   useLegoProjects: () => ({ projects: [] }),
   savedUnitsAndModules: async () => savedUnits,
@@ -118,6 +124,10 @@ vi.mock("../pack", async () => {
     projectPackProblems: () => [],
   };
 });
+
+/** The compound parts there are, and the saves of the unit still to finish. */
+let modules: LegoProject[] = [];
+let pendingSaves: LegoProject[] = [];
 
 /** What the parts library read answers with, swapped per test: the wait, the
  *  failure and the success all take different paths through the guard. */
@@ -167,6 +177,12 @@ vi.mock("../liftIntoUnit", async (importOriginal) => ({
 
 /** What the view was last told of the split tool. */
 let viewSplit: SplitTool | null | undefined;
+/** What it was last given to place a part or a module by. */
+let placement: ViewPlacement | undefined;
+interface ViewPlacement {
+  onPlace: (target: FaceTarget | null) => void;
+  dragView: { current: unknown };
+}
 
 // Draws its `chrome`, which is the toolbar over the view, in one view or in
 // four as a test sets.
@@ -175,11 +191,14 @@ vi.mock("./components/ModelViewport", () => ({
   ModelViewport: ({
     chrome,
     splitTool,
+    partPlacement,
   }: {
     chrome?: (banded: boolean, corner: React.ReactNode) => React.ReactNode;
     splitTool?: SplitTool | null;
+    partPlacement?: ViewPlacement;
   }) => {
     viewSplit = splitTool;
+    placement = partPlacement;
     return chrome?.(layout.banded, null);
   },
 }));
@@ -198,9 +217,16 @@ vi.mock("./components/TileGrid", () => ({
     sections,
     onPick,
     selectedKey,
+    drag,
   }: {
+    drag?: TileDrag;
     sections: {
-      items: { kind: string; shape?: ShapeKind; part?: { id: string } }[];
+      items: {
+        kind: string;
+        shape?: ShapeKind;
+        part?: { id: string };
+        module?: LegoProject;
+      }[];
     }[];
     onPick?: (
       item: { kind: string; shape?: ShapeKind; part?: { id: string } },
@@ -232,7 +258,21 @@ vi.mock("./components/TileGrid", () => ({
                     {`Pick the ${item.part.id} part`}
                   </button>,
                 ]
-              : [],
+              : item.kind === "module" && item.module
+                ? [
+                    <button
+                      key={item.module.id}
+                      type="button"
+                      onClick={() => onPick?.(item, false)}
+                      onDoubleClick={() => {
+                        drag?.start(item as GridItem);
+                        drag?.end(0, 0);
+                      }}
+                    >
+                      {`Pick the ${item.module.name} module`}
+                    </button>,
+                  ]
+                : [],
         )}
     </section>
   ),
@@ -348,6 +388,8 @@ beforeEach(() => {
   packLoad = loadedPack();
   loadedRaw = null;
   readSince = null;
+  modules = [];
+  pendingSaves = [];
 });
 
 afterEach(() => {
@@ -1478,6 +1520,8 @@ describe("clearing out unused shapes (#7302)", () => {
     loadedRaw = geometryOf([MESH]);
     const project = unitOf([meshPiece(loadedRaw, "hull", "m")]);
     doc.current = session(project);
+    const saving = { ...project, name: "on its way to disk" };
+    pendingSaves = [saving];
     const { rerender } = render(page());
     await screen.findByRole("button", { name: "Script" });
     expect(clearUnusedMeshes).not.toHaveBeenCalled();
@@ -1491,7 +1535,7 @@ describe("clearing out unused shapes (#7302)", () => {
     ];
     expect(unitId).toBe("unit");
     expect(options.since).toBe(3);
-    expect(options.documents()).toEqual([project]);
+    expect(options.documents()).toEqual([project, saving]);
 
     doc.current = session({ ...project, name: "edited" });
     readSince = 4;
@@ -1507,7 +1551,11 @@ describe("clearing out unused shapes (#7302)", () => {
 
   it("says why a paste of a shape that is gone did nothing", async () => {
     notice.mockReset();
-    loadedRaw = geometryOf([MESH]);
+    // The builder can still show shapes that the file no longer has.
+    loadedRaw = geometryOf([MESH, { ...MESH, id: "gone" }]);
+    vi.stubGlobal("fetch", async () => {
+      return new Response(gzipSync(encodeRawGeometry(geometryOf([MESH]))));
+    });
     const project = unitOf([meshPiece(loadedRaw, "hull", "m")]);
     const readText = vi
       .spyOn(navigator.clipboard, "readText")
@@ -1529,6 +1577,101 @@ describe("clearing out unused shapes (#7302)", () => {
     });
     expect(insert).not.toHaveBeenCalled();
     readText.mockRestore();
+    vi.unstubAllGlobals();
+  });
+});
+
+/** An edit can be waiting for the page to draw it, such as a split's, so each of
+ *  these has to work from the document the edit is given. */
+describe("a module put into a unit that has just been edited (#7302)", () => {
+  const block = {
+    id: "block",
+    name: "block",
+    shape: "block",
+    shapeId: "block",
+    category: "grey",
+    colourway: "grey",
+    material: "",
+    tags: [],
+    sourceNames: [],
+    packId: "lego",
+    bbox: { min: [-1, -1, -1], max: [1, 1, 1] },
+    pivot: [0, 0, 0],
+  };
+  const hull = {
+    ...unit().pieces[0],
+    id: "hull",
+    name: "hull",
+    parentId: "base",
+    partId: "block",
+  };
+  const turret: LegoProject = {
+    ...unit(),
+    id: "mod",
+    name: "turret",
+    rootPieceId: "gun",
+    pieces: [{ ...hull, id: "gun", name: "gun", parentId: null }],
+    mount: { piece: "gun", connector: "-y" },
+  };
+
+  beforeEach(() => {
+    modules = [turret];
+    packLoad = loadedPack([block]).then((pack) => ({
+      ...pack,
+      byId: new Map([[block.id, block]]),
+    }));
+  });
+
+  /** The names after the one edit made, on the unit with a piece added since. */
+  function afterAnotherEdit(project: LegoProject) {
+    const edit = doc.current.edit as ReturnType<typeof vi.fn>;
+    expect(edit).toHaveBeenCalledTimes(1);
+    const next = edit.mock.calls[0][0]({
+      ...project,
+      pieces: [...project.pieces, { ...hull, id: "half", name: "half" }],
+    }) as LegoProject;
+    const [selected] = (doc.current.selectMany as ReturnType<typeof vi.fn>).mock
+      .calls[0];
+    expect(next.pieces.find((p) => p.id === selected[0])?.name).toBe("gun");
+    return next.pieces.map((piece) => piece.name).sort();
+  }
+  const tile = () =>
+    screen.findByRole("button", { name: "Pick the turret module" });
+
+  it("keeps the edit when placed on a face", async () => {
+    const project = unit({ pieces: [...unit().pieces, hull] });
+    show(project);
+    fireEvent.click(await tile());
+    act(() => placement?.onPlace({ parentId: "hull", to: "+y" } as FaceTarget));
+    expect(afterAnotherEdit(project)).toEqual(["base", "gun", "half", "hull"]);
+  });
+
+  it("keeps the edit when dropped on the ground", async () => {
+    const project = unit({ pieces: [...unit().pieces, hull] });
+    show(project);
+    const button = await tile();
+    const view: DragView = {
+      aim: () => {},
+      clear: () => {},
+      resolve: () => ({
+        kind: "ground",
+        parentId: "base",
+        position: [4, 0, 0],
+      }),
+    };
+    if (placement) placement.dragView.current = view;
+    fireEvent.doubleClick(button);
+    expect(afterAnotherEdit(project)).toEqual(["base", "gun", "half", "hull"]);
+  });
+
+  it("keeps the edit when it takes another's place", async () => {
+    const module = { id: "mod", instance: "i", rev: "old" };
+    expect(moduleStamp(turret)).not.toBe(module.rev);
+    const old = { ...hull, id: "old", name: "old", module };
+    const project = unit({ pieces: [...unit().pieces, old] });
+    show(project);
+    fireEvent.click(await screen.findByRole("button", { name: "Update" }));
+    expect(afterAnotherEdit(project)).toEqual(["base", "gun", "half"]);
   });
 });
 
