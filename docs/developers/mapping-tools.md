@@ -163,7 +163,7 @@ Nothing happens at a point until the game does something with it. A game has to 
 
 If you make the game too, [Point overlays](../reference/point-overlays.md) says how it reads the points.
 
-![The Points tool with two overlays on the map, each in its own colour. One point is selected and its value stands beside it. The panel on the right lists the overlays, the kinds and the points.](/screenshots/mapping-points.jpg)
+![The Points tool with two overlays on the map, Oil in orange and Gas in blue. An oil point with a rock on it is selected, and its value of 150 stands beside it. The panel on the right has the overlays, the fields of Oil, its one kind and its points in Barrels.](/screenshots/mapping-points.jpg)
 
 #### Make an overlay and place points
 
@@ -203,7 +203,7 @@ Each point is on Automatic at first, and coilbox picks its kind:
 
 The pick is saved with the map, so all players see the same. If you change a point's value, it gets another kind only when the old one no longer fits. Pick again makes a new pick for every point on Automatic.
 
-To choose for one point, select it and change its Kind. None leaves the point with no feature and no picture. The point keeps your choice until you set it back to Automatic, or delete the kind.
+To choose for one point, select it and change its Kind. None leaves the point with no feature and no picture, as with the oil points of 40 and 60 barrels in the picture above. The point keeps your choice until you set it back to Automatic, or delete the kind.
 
 #### The overlay files
 
@@ -216,6 +216,8 @@ If you delete an overlay, or change its key, the next compile removes its old fi
 A map that you decompile, or that somebody made by hand, can have overlay files already. The Points tool lists those that your project does not use, under the overlays. Nothing changes until you select Use its points.
 
 Use its points makes an overlay with the file's points, values, angles, name and description. Each feature in the file becomes a kind, and each point keeps its own. The pictures on the ground do not come with them, because they are part of the map's texture. A file that coilbox cannot use has the reason beside it in place of the button.
+
+A file with more than 3,000 points, or with more than 32 different features, cannot be taken in. The panel then says that it has too many points or too many different features, and the file stays as it is. Points that you place yourself have no limit.
 
 Coilbox does not replace a file without asking if:
 
