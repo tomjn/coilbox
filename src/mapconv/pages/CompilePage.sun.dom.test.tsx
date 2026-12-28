@@ -21,7 +21,7 @@ const m = vi.hoisted(() => ({
   draft: {} as Record<string, unknown>,
   writes: [] as string[],
   light: null as null | { position: { x: number; y: number; z: number } },
-  controls: { enableRotate: true },
+  controls: { enableRotate: true, enabled: true },
 }));
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
@@ -209,10 +209,13 @@ describe("the Sun tool", () => {
     expect(field(/Height/).value).toBe("45");
     // 180 pixels right is 90 degrees round, and 90 down is 45 lower.
     const release = drag(180, 90);
+    // From above, the left button moves the map.
+    expect(m.controls.enabled).toBe(false);
     expect(m.writes).toEqual(["1,1,0"]);
     expect(m.light?.position.z).toBeCloseTo(100);
     expect(m.light?.position.y).toBeCloseTo(0);
     release();
+    expect(m.controls.enabled).toBe(true);
     expect(m.writes).toEqual(["1,1,0", "0,0,1"]);
     expect(field(/Direction/).value).toBe("180");
     expect(field(/Height/).value).toBe("0");
@@ -235,8 +238,9 @@ describe("the Sun tool", () => {
 
   it("gives the view back its turning when the tool is left", () => {
     setup();
+    drag(20, 20);
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(m.controls.enableRotate).toBe(true);
+    expect(m.controls).toEqual({ enableRotate: true, enabled: true });
     expect(m.writes).toEqual(["1,1,0"]);
     expect(m.light).toBeInstanceOf(THREE.DirectionalLight);
   });
