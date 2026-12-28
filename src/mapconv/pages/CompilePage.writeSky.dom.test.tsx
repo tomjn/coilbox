@@ -43,6 +43,9 @@ vi.mock("@picoframe/frame", async () => {
   };
 });
 vi.mock("../bindings", () => ({
+  mcInspectProject: () => Promise.reject(new Error("not mocked")),
+  mcPackageList: () => Promise.reject(new Error("not mocked")),
+  mcReadMapinfoSettings: () => Promise.reject(new Error("not mocked")),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   // Only the output folder's mapinfo.lua names the sky.
   mcReadMapinfo: async ({ path }: { path: string }) => ({

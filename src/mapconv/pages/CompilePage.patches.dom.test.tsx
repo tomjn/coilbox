@@ -63,6 +63,7 @@ const m = vi.hoisted(() => ({
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", () => ({
+  mcInspectProject: () => Promise.reject(new Error("not mocked")),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadMapinfoForm: async () => ({ form: m.file }),
