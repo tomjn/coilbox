@@ -24,13 +24,14 @@ const MAPS = {
   cities: "skin=cities&nodes=30",
 };
 // With --effects, every planet that has some weather, then the test emitters
-// and the fires on the Moon, which has none.
+// and the fires on the Moon, which has none, and a Warpath run.
 const EFFECT_MAPS = {
   ...MAPS,
   volcanic: "skin=territories&planet=volcanic",
   acid: "skin=territories&planet=acid",
   emitters: "skin=territories&planet=moon&emitters=5",
   fires: "skin=territories&planet=moon&burning=5&smouldering=5",
+  run: "skin=territories&planet=temperate&run=1",
 };
 
 const args = Object.fromEntries(

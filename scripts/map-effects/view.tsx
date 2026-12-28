@@ -13,6 +13,7 @@ import {
   type PoseName,
   pose,
   queryMap,
+  runChevrons,
   sleep,
   viewControls,
 } from "../map-frame-timing/shared";
@@ -26,13 +27,25 @@ const asked = q.get("pose") ?? "far";
 const poseName = (asked === "tilted" ? "tilt" : asked) as PoseName;
 const performanceMode = q.get("perf") === "1";
 
-const { galaxy, terrainPixels, owners, capital, middle, emitters, unrest } =
-  queryMap(q);
+const {
+  galaxy,
+  terrainPixels,
+  owners,
+  capital,
+  middle,
+  emitters,
+  unrest,
+  run,
+} = queryMap(q);
+// A run's chevrons are at the capital, which not every pose looks at.
+const over = run && "capital";
 
 // The particle layer's clock at the last draw of the map, and how many
 // particles that draw had.
 let particles: { seconds: number; count: number } | undefined;
+let map: THREE.Scene | undefined;
 THREE.Scene.prototype.onBeforeRender = function (this: THREE.Scene) {
+  if (this.getObjectByName("terrain")) map = this;
   const mesh = this.getObjectByName("map-particles") as THREE.Mesh | undefined;
   if (!mesh) return;
   // Weather that has faded away at this distance is not drawn.
@@ -68,7 +81,7 @@ async function open(focus: (nodeId: string) => void) {
     return performance.now() - since > 1000;
   });
   const spots = await findSpots(middle, capital?.id, focus);
-  const at = pose(poseName);
+  const at = pose(poseName, over);
   // With no particles to run, the page's clock stands in for theirs.
   const still = performanceMode || emitters.length + unrest.size === 0;
   const clock = () =>
@@ -90,13 +103,19 @@ async function open(focus: (nodeId: string) => void) {
 
 /**
  * Draws one moment twice, in full and from the saved picture of the still map,
- * and says how the two differ. See compare.mjs. All in one task, so no effect
+ * and says how the two differ and what each took. See compare.mjs. All in one task, so no effect
  * moves between the draws.
  */
 function compare(name: PoseName) {
   const [view] = registeredCanvases();
   if (!view?.renderEffects) throw new Error("the view saves no picture");
+  if (run && map) runChevrons(map);
   const gl = view.renderer.getContext();
+  /** What the last draw to the canvas took. */
+  const cost = () => {
+    const { calls, triangles } = view.renderer.info.render;
+    return { calls, triangles };
+  };
   const { width, height } = view.renderer.domElement;
   const read = (draw: () => void) => {
     draw();
@@ -104,11 +123,13 @@ function compare(name: PoseName) {
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
     return rgba;
   };
-  pose(name);
+  pose(name, over);
   const full = read(view.render);
+  const fullCost = cost();
   const again = read(view.render);
   const first = read(view.renderEffects);
   const held = read(view.renderEffects);
+  const heldCost = cost();
   const shown = new Uint8ClampedArray(full.length);
   const against = (other: Uint8Array, keep = false) => {
     const over = { 0: 0, 1: 0, 2: 0, 8: 0, 32: 0 };
@@ -140,6 +161,8 @@ function compare(name: PoseName) {
   };
   return {
     pixels: width * height,
+    fullCost,
+    heldCost,
     fullAgain: against(again),
     first: against(first),
     held: against(held, true),
@@ -179,6 +202,7 @@ function View() {
         focusNodeId={focusNodeId}
         emitters={emitters}
         unrest={unrest}
+        {...run}
         display={{ performanceMode, reduceMotion: false, effects: true }}
         className="h-full w-full"
       />
