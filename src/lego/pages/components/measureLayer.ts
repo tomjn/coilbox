@@ -21,6 +21,7 @@ import { partUnit } from "../../pack";
 import type { Vec3 } from "../../snapping";
 import { dotMaterial, points } from "./dotsAndPoints";
 import { pieceIdOf } from "./gizmoCommit";
+import { levelHit } from "./levelHit";
 import type { SceneState } from "./sceneState";
 import { label } from "./weaponReachLayer";
 
@@ -352,10 +353,7 @@ export function groundPoint(
     const hit = raycaster.intersectObject(state.shaped, false)[0];
     return hit ? [hit.point.x, hit.point.y, hit.point.z] : null;
   }
-  const at = raycaster.ray.intersectPlane(
-    new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
-    new THREE.Vector3(),
-  );
+  const at = levelHit(raycaster.ray);
   return at ? [at.x, at.y, at.z] : null;
 }
 
