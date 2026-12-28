@@ -124,13 +124,15 @@ pub fn read_two_sided_within(buf: &[u8], left: &mut usize) -> Result<Model, Erro
 }
 
 /// What is being read of a file's faces, across all of its pieces.
-struct Faces {
+struct Faces<'a> {
     /// Keep a face that has the corners of another and faces the other way.
     two_sided: bool,
     /// How many were dropped as base plates.
     base_plates: usize,
     /// What is left of [`MAX_SMOOTHING`].
     smoothing: usize,
+    /// Bytes the rest of the model may hold, its faces and everything else.
+    left: &'a mut usize,
 }
 
 fn read_with(buf: &[u8], two_sided: bool, left: &mut usize) -> Result<Model, Error> {
@@ -146,8 +148,9 @@ fn read_with(buf: &[u8], two_sided: bool, left: &mut usize) -> Result<Model, Err
         two_sided,
         base_plates: 0,
         smoothing: MAX_SMOOTHING,
+        left,
     };
-    let (root, sibling) = read_object(buf, 0, 0, &mut seen, true, &mut faces, left)?;
+    let (root, sibling) = read_object(buf, 0, 0, &mut seen, true, &mut faces)?;
     if sibling != 0 {
         return Err(Error::RootHasSibling);
     }
@@ -176,7 +179,6 @@ fn read_object(
     seen: &mut HashSet<usize>,
     is_root: bool,
     faces: &mut Faces,
-    left: &mut usize,
 ) -> Result<(Piece, usize), Error> {
     if depth >= MAX_DEPTH {
         return Err(Error::TooDeep);
@@ -211,8 +213,8 @@ fn read_object(
     let sibling = link_at(buf, pos + 44)?;
     let child = link_at(buf, pos + 48)?;
 
-    take(left, size_of::<Piece>())?;
-    let name = cstr_at(buf, name_offset, left)?.to_ascii_lowercase();
+    take(faces.left, size_of::<Piece>())?;
+    let name = cstr_at(buf, name_offset, faces.left)?.to_ascii_lowercase();
 
     // The offsets are only read when the matching count is above zero, as the
     // engine does, so a stale pointer on an empty piece is not an error.
@@ -221,7 +223,7 @@ fn read_object(
             buf,
             count_at(buf, pos + 36, "vertex array offset")?,
             num_vertices,
-            left,
+            faces.left,
         )?
     } else {
         Vec::new()
@@ -235,7 +237,6 @@ fn read_object(
             &vertices,
             &name,
             faces,
-            left,
         )?
     } else {
         Vec::new()
@@ -245,7 +246,7 @@ fn read_object(
     let mut children = Vec::new();
     let mut at = child;
     while at != 0 {
-        let (piece, next) = read_object(buf, at, depth + 1, seen, false, faces, left)?;
+        let (piece, next) = read_object(buf, at, depth + 1, seen, false, faces)?;
         children.push(piece);
         at = next;
     }
@@ -321,10 +322,9 @@ fn read_primitives(
     vertices: &[[f32; 3]],
     piece: &str,
     faces: &mut Faces,
-    left: &mut usize,
 ) -> Result<Vec<Primitive>, Error> {
     let listed = (count, PRIMITIVE_SIZE, at);
-    take_each(left, size_of::<Primitive>(), buf, listed)?;
+    take_each(faces.left, size_of::<Primitive>(), buf, listed)?;
     let mut out: Vec<Primitive> = room_for(count, PRIMITIVE_SIZE, buf);
     // Duplicate faces with different textures are how 3do models animate. The
     // engine draws only the last of a set, so the earlier one is replaced in
@@ -353,7 +353,7 @@ fn read_primitives(
             continue;
         }
 
-        take_each(left, CORNER_BYTES, buf, (num_indices, 2, index_array))?;
+        take_each(faces.left, CORNER_BYTES, buf, (num_indices, 2, index_array))?;
         let mut indices = room_for(num_indices, 2, buf);
         for c in 0..num_indices {
             let index = u16_at(buf, index_array + c * 2)? as u32;
@@ -370,7 +370,7 @@ fn read_primitives(
         let texture = if texture_offset == 0 {
             Texture::Palette(palette)
         } else {
-            Texture::Name(cstr_at(buf, texture_offset, left)?.to_ascii_lowercase())
+            Texture::Name(cstr_at(buf, texture_offset, faces.left)?.to_ascii_lowercase())
         };
 
         // The engine negates the cross product of the first two edges, the
