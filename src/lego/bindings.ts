@@ -709,10 +709,23 @@ export interface DaeImport extends S3oImport {
   /** How many materials the file's meshes paint with. A Spring unit has one
    *  texture, so anything above one means the first was taken. */
   imagesUsed: number;
+  /** Pieces with geometry that says nothing about where a texture goes. */
+  unmapped: number;
+  /** Animations an `.fbx` holds, which are left out. */
+  animations: number;
+  /** Pictures stored inside an `.fbx`, which are not taken out. */
+  embeddedTextures: number;
+  /** Whether an `.fbx` had several objects at its top level, so a root was
+   *  added to hold them. */
+  inventedRoot: boolean;
+  /** How many metres long a `.dae` says its unit is, or null when it does not
+   *  say or is another format. Nothing has been scaled by it. */
+  unit: number | null;
 }
 
 /**
- * Import one of the formats the engine loads through Assimp, as raw geometry.
+ * Import one of the formats the engine loads through Assimp, or an `.fbx` or
+ * `.stl` picked off disk, as raw geometry.
  *
  * A conversion rather than a read, as a `.3do` is, though a smaller one: the
  * reader hands back triangles with a normal and a coordinate per vertex. What

@@ -43,7 +43,12 @@ export interface ImportTransform {
 export const AS_READ: ImportTransform = { scale: 1, up: "y", ground: false };
 
 /** Formats whose options start somewhere else, by extension. */
-const FORMAT_DEFAULTS: Record<string, ImportTransform> = {};
+const FORMAT_DEFAULTS: Record<string, ImportTransform> = {
+  // The reader hands every one back in centimetres, whatever the file is in.
+  fbx: { ...AS_READ, scale: SCALE_SHORTCUTS.centimetres },
+  // It states neither a unit nor an up. Printing tools stand a model on z.
+  stl: { ...AS_READ, up: "z" },
+};
 
 /** What the options start on for a file. */
 export function importDefaults(path: string): ImportTransform {

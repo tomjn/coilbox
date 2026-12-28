@@ -1,5 +1,6 @@
 //! Reader for the five model formats Spring/Recoil loads through Assimp:
-//! `.dae`, `.obj`, `.3ds`, `.lwo` and `.blend`.
+//! `.dae`, `.obj`, `.3ds`, `.lwo` and `.blend`. [`read_from_disk`] reads two
+//! more that the engine does not load, `.fbx` and `.stl`.
 //!
 //! Read only, like [`coilbox_3do`](https://docs.rs/coilbox-3do). The caller
 //! passes bytes and an extension hint rather than a path, because a game's
@@ -19,19 +20,22 @@
 //! straight: 24 of flove's 27 models turned out to carry a rotation, so this is
 //! the common case rather than an exotic one.
 
+use asset_importer::material::Material;
 use asset_importer::node::Node;
 use asset_importer::postprocess::PostProcessSteps;
 use asset_importer::{Importer, Matrix4x4, Scene, TextureType};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
+mod disk;
 mod metafile;
+pub use disk::{read_from_disk, DISK_EXTENSIONS};
 pub use metafile::Metafile;
 
 /// The extensions the engine hands to Assimp, from `CheckAssimpWhitelist` in
 /// `rts/Rendering/Models/IModelParser.cpp`. Assimp itself reads many more and
 /// the engine refuses every one of them, so a game cannot ship an `.fbx` and
-/// expect it to load.
+/// expect it to load. The two coilbox reads off disk are [`DISK_EXTENSIONS`].
 pub const EXTENSIONS: [&str; 5] = ["3ds", "dae", "lwo", "obj", "blend"];
 
 /// What `RemoveComponent` throws away, matching the engine's
@@ -105,6 +109,16 @@ pub struct Notes {
     /// parents that never reaches the root. The engine logs these and leaves
     /// them out of the model, so they are left out here too.
     pub orphaned: usize,
+    /// Pieces with geometry that says nothing about where a texture goes on it.
+    pub unmapped: usize,
+    /// Animations left behind. Only [`read_from_disk`] counts them.
+    pub animations: usize,
+    /// Pictures stored inside the file, which are not taken out. Only
+    /// [`read_from_disk`] counts them.
+    pub embedded_textures: usize,
+    /// Whether the file has several pieces at its top level, so its own scene
+    /// node was kept as the root that holds them. Only [`read_from_disk`] says.
+    pub invented_root: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -130,6 +144,9 @@ pub struct Model {
     /// Whether the engine inverts the alpha of `tex1` for this model, which is
     /// where the team colour mask is. From the metafile, true by default.
     pub invert_team_colour: bool,
+    /// How many metres long the file says its unit is, if it is a `.dae` that
+    /// says. The model is not scaled by it.
+    pub unit: Option<f32>,
     pub notes: Notes,
     pub root: Piece,
 }
@@ -199,7 +216,19 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
         flip_v: meta.flip_textures,
     };
     let piece = draw.piece(0, &IDENTITY, [0.0; 3], &mut notes);
+    let unit = if hint.eq_ignore_ascii_case("dae") {
+        metafile::collada_unit(bytes)
+    } else {
+        None
+    };
+    Ok(Model {
+        unit,
+        ..sized(piece, meta, notes, material_texture(&scene))
+    })
+}
 
+/// The finished model, with the bounds the metafile gives or else measured.
+fn sized(piece: Piece, meta: &Metafile, notes: Notes, material_texture: Option<String>) -> Model {
     // `CalculateModelProperties` in `ModelUtils.cpp`: `mins` and `maxs` replace
     // the measured box first, and the radius, height and middle are worked out
     // from whichever box won unless the file gives them too.
@@ -207,7 +236,7 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
     let mins = meta.mins.unwrap_or(measured_mins);
     let maxs = meta.maxs.unwrap_or(measured_maxs);
     let span = [maxs[0] - mins[0], maxs[1] - mins[1], maxs[2] - mins[2]];
-    Ok(Model {
+    Model {
         radius: meta
             .radius
             .unwrap_or((span[0] * span[0] + span[1] * span[1] + span[2] * span[2]).sqrt() * 0.5),
@@ -219,11 +248,12 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
         ]),
         mins,
         maxs,
-        material_texture: material_texture(&scene),
+        material_texture,
         invert_team_colour: meta.invert_team_colour,
+        unit: None,
         notes,
         root: piece,
-    })
+    }
 }
 
 /// How many materials the file's meshes paint with between them.
@@ -299,6 +329,22 @@ fn linear_part(m: &Mat4) -> [f32; 9] {
     [
         m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2], m[2][0], m[2][1], m[2][2],
     ]
+}
+
+/// Row major, so the translation is the fourth column.
+fn translation_part(m: &Mat4) -> [f32; 3] {
+    [m[0][3], m[1][3], m[2][3]]
+}
+
+fn minus(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+/// Where a transform puts a point.
+fn point(m: &Mat4, v: [f32; 3]) -> [f32; 3] {
+    let turned = apply(&linear_part(m), v);
+    let moved = translation_part(m);
+    [0, 1, 2].map(|axis| turned[axis] + moved[axis])
 }
 
 fn apply(m: &[f32; 9], v: [f32; 3]) -> [f32; 3] {
@@ -436,6 +482,8 @@ struct Flat {
     meshes: Vec<usize>,
     /// The name of the piece it hangs from. `None` only for the root.
     parent: Option<String>,
+    /// Set for an `.fbx` node, which can hold more than one transform.
+    fbx: Option<disk::FbxNode>,
 }
 
 /// Where a node's parent is, for working out which piece it hangs from.
@@ -484,6 +532,7 @@ fn flatten(
         local: piece_transform(&mat4_of(&node.transformation()), table, s3o_turn),
         meshes: node.mesh_indices().collect(),
         parent: parent_name,
+        fbx: None,
     });
 
     for child in node.children() {
@@ -672,9 +721,15 @@ impl Draw<'_> {
     ) -> Piece {
         let flat = &self.flat[index];
         let world = multiply(parent_world, &flat.local);
-        // Row major, so the translation is the fourth column.
-        let translation = [world[0][3], world[1][3], world[2][3]];
-        let linear = linear_part(&world);
+        let mut translation = translation_part(&world);
+        let mut linear = linear_part(&world);
+        let mut shift = [0.0; 3];
+        if let Some(fbx) = &flat.fbx {
+            let drawn = multiply(&world, &fbx.geometry);
+            translation = point(parent_world, fbx.origin);
+            linear = linear_part(&drawn);
+            shift = minus(translation_part(&drawn), translation);
+        }
         if linear != IDENTITY_LINEAR {
             notes.transformed += 1;
         }
@@ -683,11 +738,20 @@ impl Draw<'_> {
         // meshes and then the children each take their turn with `notes`
         // instead of two closures reaching for it at once.
         let mut meshes = Vec::new();
+        let mut unmapped = false;
         for &mesh in &flat.meshes {
             if let Some(mesh) = self.scene.mesh(mesh) {
-                meshes.push(mesh_of(&mesh, &linear, self.flip_v, notes));
+                let mut built = mesh_of(&mesh, &linear, self.flip_v, notes);
+                if shift != [0.0; 3] {
+                    for v in &mut built.vertices {
+                        v.pos = [0, 1, 2].map(|axis| v.pos[axis] + shift[axis]);
+                    }
+                }
+                unmapped |= !built.indices.is_empty() && !mesh.has_texture_coords(0);
+                meshes.push(built);
             }
         }
+        notes.unmapped += usize::from(unmapped);
         let mut children = Vec::new();
         for &child in &self.children[index] {
             children.push(self.piece(child, &world, translation, notes));
@@ -698,11 +762,7 @@ impl Draw<'_> {
             // Both translations are in model space, so their difference is
             // where this piece sits relative to its parent, with the parent's
             // own rotation already accounted for.
-            offset: [
-                translation[0] - parent_translation[0],
-                translation[1] - parent_translation[1],
-                translation[2] - parent_translation[2],
-            ],
+            offset: minus(translation, parent_translation),
             meshes,
             children,
         }
@@ -743,25 +803,30 @@ fn bounds(piece: &Piece, parent: [f32; 3]) -> ([f32; 3], [f32; 3]) {
 }
 
 /// The texture the first material names, probing the same three slots the
-/// engine probes in `FindTextures`, in the same order. Later wins, so diffuse
-/// beats the other two, exactly as the engine's overwriting does.
+/// engine probes in `FindTextures`. Diffuse beats the other two, because the
+/// engine looks at it last and overwrites what it found before.
 fn material_texture(scene: &Scene) -> Option<String> {
     let material = scene.material(0)?;
-    let mut found = None;
-    for want in [
-        TextureType::Specular,
-        TextureType::Unknown,
+    [
         TextureType::Diffuse,
-    ] {
-        for p in material.properties() {
-            if p.semantic() != Some(want) || p.key_str() != "$tex.file" {
-                continue;
-            }
-            if let Some(s) = p.string_ref() {
-                let cleaned = clean_texture_path(&s.as_str());
-                if !cleaned.is_empty() {
-                    found = Some(cleaned);
-                }
+        TextureType::Unknown,
+        TextureType::Specular,
+    ]
+    .into_iter()
+    .find_map(|slot| texture_in(&material, slot))
+}
+
+/// The last texture a material names in one slot.
+fn texture_in(material: &Material, slot: TextureType) -> Option<String> {
+    let mut found = None;
+    for p in material.properties() {
+        if p.semantic() != Some(slot) || p.key_str() != "$tex.file" {
+            continue;
+        }
+        if let Some(s) = p.string_ref() {
+            let cleaned = clean_texture_path(&s.as_str());
+            if !cleaned.is_empty() {
+                found = Some(cleaned);
             }
         }
     }

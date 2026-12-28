@@ -1767,6 +1767,10 @@ msgstr "{analysedUnnamedGames} analysed before the recorder kept the engine's un
 msgid "{angle} render of this unit"
 msgstr "{angle} render of this unit"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{animations, plural, one {# left out} other {# left out}}"
+msgstr "{animations, plural, one {# left out} other {# left out}}"
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 msgid "{apart} of {pairs} pairs not connected"
 msgstr "{apart} of {pairs} pairs not connected"
@@ -6894,6 +6898,10 @@ msgstr "{unit} is equipped with {key}, which is not in the weapon library any mo
 msgid "{unit} loaded and ran for {seconds} seconds with no errors. How it looks is not checked."
 msgstr "{unit} loaded and ran for {seconds} seconds with no errors. How it looks is not checked."
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unit} m"
+msgstr "{unit} m"
+
 #: src/lego/adoptGameScript.ts
 msgid "{unit} names {declared} as its script, and {gameName} has no such file."
 msgstr "{unit} names {declared} as its script, and {gameName} has no such file."
@@ -7034,6 +7042,10 @@ msgstr "{unknownShapes, plural, one {# piece is a shape this version of coilbox 
 #: src/runlite/pages/RunPage.tsx
 msgid "{unlocks} unlock, {perks} perk"
 msgstr "{unlocks} unlock, {perks} perk"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unmapped, plural, one {# piece has no texture mapping, so a texture cannot be drawn on it properly.} other {# pieces have no texture mapping, so a texture cannot be drawn on them properly.}}"
+msgstr "{unmapped, plural, one {# piece has no texture mapping, so a texture cannot be drawn on it properly.} other {# pieces have no texture mapping, so a texture cannot be drawn on them properly.}}"
 
 #: src/profile/health.ts
 msgid "{unmatched}. Hideable ids: {hideableIds}."
@@ -11250,6 +11262,10 @@ msgstr "Animation role"
 #: src/general/FeatureToggles.tsx
 msgid "Animation tools"
 msgstr "Animation tools"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Animations"
+msgstr "Animations"
 
 #: src/direct/room.ts
 msgid "Announced on this network."
@@ -26342,6 +26358,10 @@ msgid "It was not made here: {problem}"
 msgstr "It was not made here: {problem}"
 
 #: src/lego/pages/components/ImportResult.tsx
+msgid "It was not made here: coilbox has never written a file in this format, so it cannot be a unit coming home as parts."
+msgstr "It was not made here: coilbox has never written a file in this format, so it cannot be a unit coming home as parts."
+
+#: src/lego/pages/components/ImportResult.tsx
 msgid "It was not made here: This is a .3do, the older model format. Coilbox has never written one, so it cannot be a model coming home, and it has been converted instead."
 msgstr "It was not made here: This is a .3do, the older model format. Coilbox has never written one, so it cannot be a model coming home, and it has been converted instead."
 
@@ -32707,6 +32727,10 @@ msgstr "no text, so the objectives panel shows a blank line"
 #: src/scenario/validate.ts
 msgid "no text, so the radio panel opens on an empty message"
 msgstr "no text, so the radio panel opens on an empty message"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "No texture mapping, so it opens untextured"
+msgstr "No texture mapping, so it opens untextured"
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 msgid "No tiles match."
@@ -46711,6 +46735,10 @@ msgstr "The file does not hold JSON."
 msgid "The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it."
 msgstr "The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it."
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "The file has pictures stored inside it, and coilbox does not take them out. Save the texture as a file beside the model and open the model again."
+msgstr "The file has pictures stored inside it, and coilbox does not take them out. Save the texture as a file beside the model and open the model again."
+
 #: src/mapconv/pages/components/FilesSection.tsx
 msgid "The file in the map's folder is overwritten."
 msgstr "The file in the map's folder is overwritten."
@@ -52665,6 +52693,10 @@ msgstr "Unit diffuse"
 #: src/content/pages/components/ReplayMapUnits.tsx
 msgid "Unit drawing"
 msgstr "Unit drawing"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Unit in the file"
+msgstr "Unit in the file"
 
 #: src/campaign/slots.ts
 msgid "Unit model"

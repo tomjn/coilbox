@@ -2134,6 +2134,10 @@ msgstr "{analysedUnnamedGames} 是在录制器保存引擎单位列表之前分�
 msgid "{angle} render of this unit"
 msgstr "此单位的 {angle} 渲染图"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{animations, plural, one {# left out} other {# left out}}"
+msgstr ""
+
 #: src/mapconv/pages/components/PlayabilityPanel.tsx
 #, fuzzy
 msgid "{apart} of {pairs} pairs not connected"
@@ -8510,6 +8514,10 @@ msgstr "{unit} 装备了 {key}，但它已不在武器库中，因此该槽位�
 msgid "{unit} loaded and ran for {seconds} seconds with no errors. How it looks is not checked."
 msgstr "{unit} 已加载并运行了 {seconds} 秒，没有错误。外观未检查。"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unit} m"
+msgstr ""
+
 #: src/lego/adoptGameScript.ts
 #, fuzzy
 msgid "{unit} names {declared} as its script, and {gameName} has no such file."
@@ -8685,6 +8693,10 @@ msgstr "{unknownShapes, plural, other {# 个部件的形状是此版本 coilbox 
 #, fuzzy
 msgid "{unlocks} unlock, {perks} perk"
 msgstr "{unlocks} 个解锁，{perks} 个天赋"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "{unmapped, plural, one {# piece has no texture mapping, so a texture cannot be drawn on it properly.} other {# pieces have no texture mapping, so a texture cannot be drawn on them properly.}}"
+msgstr ""
 
 #: src/profile/health.ts
 #, fuzzy
@@ -13914,6 +13926,10 @@ msgstr "动画作用"
 #, fuzzy
 msgid "Animation tools"
 msgstr "动画工具"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Animations"
+msgstr ""
 
 #: src/direct/room.ts
 #, fuzzy
@@ -32450,6 +32466,10 @@ msgid "It was not made here: {problem}"
 msgstr "不是在这里制作的：{problem}"
 
 #: src/lego/pages/components/ImportResult.tsx
+msgid "It was not made here: coilbox has never written a file in this format, so it cannot be a unit coming home as parts."
+msgstr ""
+
+#: src/lego/pages/components/ImportResult.tsx
 #, fuzzy
 msgid "It was not made here: This is a .3do, the older model format. Coilbox has never written one, so it cannot be a model coming home, and it has been converted instead."
 msgstr "不是在这里制作的：这是 .3do，一种较旧的模型格式。Coilbox 从未写出过这种格式，所以它不可能是回流的模型，因此已改为转换处理。"
@@ -40296,6 +40316,10 @@ msgstr "没有文本，所以目标面板会显示一行空白"
 #, fuzzy
 msgid "no text, so the radio panel opens on an empty message"
 msgstr "没有文本，所以无线电面板打开时是一条空消息"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "No texture mapping, so it opens untextured"
+msgstr ""
 
 #: src/mapconv/pages/components/TileToolPanel.tsx
 #, fuzzy
@@ -57530,6 +57554,10 @@ msgstr "该文件不包含 JSON。"
 msgid "The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it."
 msgstr "该文件顶层有多个对象，而 Spring 模型只有一个根部件，所以已添加一个根来容纳它们。请将其重命名为单位脚本应使用的名称。"
 
+#: src/lego/pages/components/ImportResult.tsx
+msgid "The file has pictures stored inside it, and coilbox does not take them out. Save the texture as a file beside the model and open the model again."
+msgstr ""
+
 #: src/mapconv/pages/components/FilesSection.tsx
 #, fuzzy
 msgid "The file in the map's folder is overwritten."
@@ -64905,6 +64933,10 @@ msgstr "单位漫反射"
 #, fuzzy
 msgid "Unit drawing"
 msgstr "单位绘制"
+
+#: src/lego/pages/components/ImportResult.tsx
+msgid "Unit in the file"
+msgstr ""
 
 #: src/campaign/slots.ts
 #, fuzzy

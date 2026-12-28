@@ -49,3 +49,6 @@ licences/texts/** text eol=lf
 
 # Point overlays as coilbox writes them, compared with what the writer gives.
 crates/tauri-plugin-coilbox-content/fixtures/point-overlays/** text eol=lf
+
+# The tests change lines of this file by matching them whole.
+crates/coilbox-assimp/tests/fixtures/tank.fbx text eol=lf

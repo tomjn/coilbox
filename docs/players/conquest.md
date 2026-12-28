@@ -51,6 +51,26 @@ Take every enemy capital to win. **Start again** resets the map with a new seed.
 
 Back on [Operations](operations.md), the conquest's card shows the map as you left it, with a bar of who holds what.
 
+### Fire and smoke
+
+On a map with land, fire and smoke mark the locations where there has been fighting.
+
+![Snow falling on a Territories map. Fire and dark smoke rise from the player's capital, Palemark, which has a warning sign over it.](/screenshots/conquest-fire.jpg)
+
+Flames and dark smoke mean one of three things:
+
+- An enemy is attacking it now, in an incursion you have not answered yet.
+- You fought a battle there last turn, won or lost.
+- An enemy captured it last turn, from you, from another enemy or from nobody.
+
+Thin grey smoke with no flames means you fought there the turn before last. A location that an enemy captured goes straight out after its one turn, with no thin smoke.
+
+You do not see every fight. When an enemy attacks another faction or a neutral location and fails, nothing burns.
+
+Fire and smoke never show on a location hidden by the [fog of war](#fog-of-war).
+
+Fire and smoke are only for show. They change nothing in play. To turn them off, see [Turn the map's effects off](#turn-the-map-s-effects-off).
+
 ### Fog of war
 
 With fog on, systems more than two jumps from your territory are hidden — dim, unnamed and unclickable, with lanes fading into the dark. Enemy starting positions are hidden too. Fog is **explored, not line-of-sight**: once a system comes into range it stays revealed for the rest of the run, even if you later lose ground. The territory tally counts only what you can see, so it never leaks enemy positions.
@@ -102,9 +122,41 @@ Each kind of ground is drawn with its own surface as you zoom in: dune ridges, c
 
 On a globe, Performance mode also leaves out the atmosphere, the nebula behind the planet and the land past the map's edge. The rest of the planet is drawn in one plain colour, the sea's where it meets the map, with no shading.
 
+#### Weather
+
+Each planet has its own weather, apart from the Moon. It is only for show and changes nothing in play.
+
+- **Temperate** has the shadows of clouds drifting over the land and the sea.
+- **Desert** has gusts of sand blowing low over the land.
+- **Ice** has falling snow.
+- **Red** has gusts of pale dust, thinner than the sand on Desert. They also cross the dry sea.
+- **Moon** has no weather, because it has no air.
+- **Volcanic** has falling ash. The air over the lava wavers with the heat while you hold the map still.
+- **Acid** has patches of pale green mist on the sea, most of them near the shore.
+
+![Snow falling on an Ice map seen from close up, over the capital Palemark and the towns and frozen sea around it.](/screenshots/conquest-ice-snow.jpg)
+
+Zoom in to see the snow, ash, sand, dust and wavering air. They fade as you zoom out, so they do not hide the map. Cloud shadows show however far out you are, and mist fades only when you are a long way out.
+
+A hand-made map has weather only if its author chose some. See [Weather](../developers/hand-made-maps.md#weather) in the hand-made maps guide.
+
+#### Turn the map's effects off
+
+The weather, fire and smoke keep the map moving, which gives your graphics card more to do. If your computer runs hot or its fans get loud, turn them off. Open Settings > General and look under Motion and effects. Any one of these turns them all off:
+
+- Turn off Ambient effects.
+- Set Reduce motion to Reduce motion. Follow system does the same if your computer is set to reduce motion.
+- Turn on Performance mode.
+
+Each one changes other things in coilbox too. See [General settings](settings.md#general).
+
+#### Settlements and crossings
+
 The planet also decides what its settlements look like. Temperate, Desert and Ice are settled in the open: towns of many small buildings in blocks, with taller ones in the middle of a large town. Red, Moon, Volcanic and Acid have sealed outposts, with fewer and bigger structures. Roads follow suit. A sealed planet has wheel ruts, graded ways and a transit tube into each capital where an open one has dirt tracks and surfaced roads. A place where many roads meet grows into a city, and one at the end of a single track stays an outpost.
 
 Nothing crosses lava or acid, so a Volcanic or Acid map is one land mass and offers four shapes: **One continent**, **Coast**, **Inland sea** and **Landlocked**. On the other planets a crossing joins the land masses. It is a shipping lane over water, and a solid track over ice, a dry basin or the maria.
+
+#### Place names
 
 The planet also names the places on it:
 

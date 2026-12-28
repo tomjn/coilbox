@@ -154,6 +154,8 @@ Settings > General has:
 - Ambient effects, which turns the decorative effects on or off.
 - Performance mode, which draws 3D views at a lower quality. Turn it on for a laptop or an older computer.
 
+Conquest, Warpath and campaign maps with land have moving weather, and Conquest maps have fire and smoke too. Turning on Reduce motion, turning off Ambient effects or turning on Performance mode stops all of it. See [Turn the map's effects off](conquest.md#turn-the-map-s-effects-off).
+
 ### Tools
 
 The tools for making games, maps and missions are under Tools on the General page. Each switch adds one set of tools to the sidebar and the home page. Apart from Unit tools, they are all off unless you turn them on. The setup wizard asks which ones you want the first time you run Coilbox.

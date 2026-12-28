@@ -260,6 +260,26 @@ fn parse_node_tag(bytes: &[u8]) -> Option<NodeTag> {
     Some((at, id, name, kind))
 }
 
+/// How many metres long a Collada file says its unit is, from the
+/// `<unit meter="...">` in its `<asset>`. Assimp keeps the figure to itself.
+pub(crate) fn collada_unit(bytes: &[u8]) -> Option<f32> {
+    let asset = &bytes[find(bytes, b"<asset")?..];
+    let asset = &asset[..find(asset, b"</asset")?];
+    let tag = &asset[find(asset, b"<unit")?..];
+    let tag = std::str::from_utf8(&tag[..find(tag, b">")?]).ok()?;
+    // Not the `meter` in `name="centimeter"`, which no space comes before.
+    let (at, key) = tag
+        .match_indices("meter")
+        .find(|(at, _)| tag[..*at].ends_with(char::is_whitespace))?;
+    let value = tag[at + key.len()..]
+        .trim_start()
+        .strip_prefix('=')?
+        .trim_start();
+    let quote = value.chars().next().filter(|c| matches!(c, '"' | '\''))?;
+    let metres: f32 = value[1..].split(quote).next()?.trim().parse().ok()?;
+    (metres.is_finite() && metres > 0.0).then_some(metres)
+}
+
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
@@ -338,6 +358,25 @@ mod tests {
         assert_eq!(
             String::from_utf8(file).unwrap(),
             r#"<COLLADA><node id="Turret" name="a1" type="NODE"><node name="x" id="y" type="NODE"></COLLADA>"#
+        );
+    }
+
+    #[test]
+    fn a_collada_unit_is_the_metres_its_asset_states() {
+        let unit = |tag: &str| {
+            collada_unit(format!("<COLLADA><asset><up_axis/>{tag}</asset></COLLADA>").as_bytes())
+        };
+        assert_eq!(
+            unit(r#"<unit name="centimeter" meter="0.01"/>"#),
+            Some(0.01)
+        );
+        assert_eq!(unit("<unit meter = '1' name='meter'/>"), Some(1.0));
+        assert_eq!(unit(r#"<unit name="meter"/>"#), None);
+        assert_eq!(unit(r#"<unit meter="0"/>"#), None);
+        assert_eq!(unit(""), None);
+        assert_eq!(
+            collada_unit(b"<COLLADA><unit meter=\"1\"/></COLLADA>"),
+            None
         );
     }
 
