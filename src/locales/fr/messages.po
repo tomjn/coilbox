@@ -60338,6 +60338,11 @@ msgstr "La carte d’ombrage, {shadingMap}, est introuvable. L’unité a le mê
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "La forme que le moteur touche, clique et vise. Sans elle, il utilise une sphère autour de toute l’unité, une cible de clic bien plus grande que ne le laisse paraître une unité allongée."
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "Les formes des pièces copiées n’existent plus. Copiez à nouveau les pièces depuis une unité qui les contient."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."

@@ -60339,6 +60339,11 @@ msgstr "シェーディングマップ {shadingMap} が見つかりませんで�
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "エンジンが被弾、クリック、射撃に使う形状。ない場合はユニット全体を囲む球を使うため、長いユニットでは見た目よりはるかに大きなクリック範囲になります。"
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "コピーしたピースの形状はもうありません。形状が残っているユニットからピースをコピーし直してください。"
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."

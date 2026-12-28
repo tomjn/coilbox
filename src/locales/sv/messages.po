@@ -60367,6 +60367,11 @@ msgstr "Skuggkartan, {shadingMap}, hittades inte. Enheten ser likadan ut här i 
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "Formen som motorn träffar, klickar på och skjuter på. Utan en använder den en sfär runt hela enheten, vilket är ett mycket större klickmål än en lång enhet ser ut att vara."
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "De kopierade delarnas former finns inte längre. Kopiera delarna igen från en enhet som har dem."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."

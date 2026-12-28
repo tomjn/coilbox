@@ -60338,6 +60338,11 @@ msgstr "No se encontró el mapa de sombreado, {shadingMap}. La unidad se ve igua
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "La forma que el motor impacta, en la que se hace clic y a la que se dispara. Sin ella, usa una esfera alrededor de toda la unidad, que es un objetivo de clic mucho mayor de lo que parece una unidad alargada."
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "Las formas de las piezas copiadas ya no existen. Vuelve a copiar las piezas desde una unidad que las tenga."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."

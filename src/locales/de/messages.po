@@ -60338,6 +60338,11 @@ msgstr "Die Schattierungskarte {shadingMap} wurde nicht gefunden. Die Einheit si
 msgid "The shape the engine hits, clicks and shoots at. Without one it uses a sphere around the whole unit, which is a far bigger click target than a long unit looks."
 msgstr "Die Form, die die Engine trifft, anklickt und beschießt. Ohne eine nutzt sie eine Kugel um die ganze Einheit, ein viel größeres Klickziel, als eine lange Einheit aussieht."
 
+#: src/lego/liftIntoUnit.ts
+#, fuzzy
+msgid "The shapes of the copied pieces are not there any more. Copy the pieces again from a unit that has them."
+msgstr "Die Formen der kopierten Teile sind nicht mehr vorhanden. Kopieren Sie die Teile erneut aus einer Einheit, die sie noch hat."
+
 #: src/mapconv/problems.ts
 #, fuzzy
 msgid "The shine map is {width} × {height}px, which is not the shape of the ground picture."
