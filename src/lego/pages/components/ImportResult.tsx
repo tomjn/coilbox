@@ -35,7 +35,11 @@ import {
 } from "@/components/ui/select";
 import { formatNumber } from "@/lib/format";
 import { basename } from "@/lib/helpers";
-import { isAssimpModel, withoutModelExtension } from "../../archiveOpen";
+import {
+  isAssimpModel,
+  isDiskAssimpModel,
+  withoutModelExtension,
+} from "../../archiveOpen";
 import type { LegoAtlas } from "../../atlas";
 import {
   type DaeImport,
@@ -105,6 +109,14 @@ export type ImportStage =
       /** Why the stored texture has no file behind it to refresh from, when the
        *  reason is not the usual one of a packed archive holding no path. */
       textureFrom?: string;
+      /** What an Assimp format says that belongs up front. */
+      file?: {
+        /** Metres in the file's own unit, when the file states one. */
+        unit: number | null;
+        animations: number;
+        /** Whether no piece says where a texture goes on it. */
+        unmapped: boolean;
+      };
     };
 
 /**
@@ -113,7 +125,10 @@ export type ImportStage =
  * since that's redundant on a name shown next to "Imported".
  */
 function baseName(path: string): string {
-  return withoutModelExtension(basename(path));
+  const file = basename(path);
+  return isDiskAssimpModel(file)
+    ? file.replace(/\.[^.]+$/, "")
+    : withoutModelExtension(file);
 }
 
 /**
@@ -148,7 +163,7 @@ export async function readModel(options: {
   const { path } = options;
   if (/\.3do$/i.test(path)) return readThreeDo(options);
   if (/\.glb$/i.test(path)) return readGlb(options);
-  if (isAssimpModel(path)) return readDae(options);
+  if (isAssimpModel(path) || isDiskAssimpModel(path)) return readDae(options);
 
   const [model, pack] = await Promise.all([legoReadS3o({ path }), loadPack()]);
   const name = options.name ?? baseName(path);
@@ -302,7 +317,8 @@ async function readGlb(options: {
 }
 
 /**
- * The same again, for one of the formats the engine loads through Assimp.
+ * The same again, for one of the formats the engine loads through Assimp, or an
+ * `.fbx` or `.stl` picked off disk.
  *
  * Nearest to the `.3do` path, because opening one is a conversion: there is no
  * recovery step, since coilbox has never written one of these and it can never
@@ -335,8 +351,16 @@ async function readDae(options: {
 
   return {
     state: "imported",
-    refused: t`It was not made here: this is one of the formats the engine reads through Assimp, and coilbox has never written one, so it cannot be a unit coming home as parts. Its nodes have been read as pieces as they stand.`,
+    refused: isDiskAssimpModel(path)
+      ? t`It was not made here: coilbox has never written a file in this format, so it cannot be a unit coming home as parts.`
+      : t`It was not made here: this is one of the formats the engine reads through Assimp, and coilbox has never written one, so it cannot be a unit coming home as parts. Its nodes have been read as pieces as they stand.`,
     notes: daeNotes(result),
+    file: {
+      // A model out of a game is already the size its game wants.
+      unit: options.own ? result.unit : null,
+      animations: result.animations,
+      unmapped: result.unmapped > 0 && result.unmapped === result.meshes,
+    },
     imported: projectFromImport(result, {
       id,
       source: options.source ?? path,
@@ -362,7 +386,12 @@ async function readDae(options: {
  */
 function daeNotes(result: DaeImport): string[] {
   const notes: string[] = [];
-  const { transformed, imagesUsed, droppedFaces } = result;
+  const { transformed, imagesUsed, droppedFaces, unmapped } = result;
+  if (result.inventedRoot) {
+    notes.push(
+      t`The file had several objects at its top level and a Spring model has exactly one root piece, so a root has been added to hold them. Rename it to whatever the unit's script should call it.`,
+    );
+  }
   if (transformed > 0) {
     notes.push(
       plural(transformed, {
@@ -384,6 +413,20 @@ function daeNotes(result: DaeImport): string[] {
         other:
           "# faces were points or lines, which a Spring model has no way to hold, so they were left out.",
       }),
+    );
+  }
+  if (unmapped > 0) {
+    notes.push(
+      plural(unmapped, {
+        one: "# piece has no texture mapping, so a texture cannot be drawn on it properly.",
+        other:
+          "# pieces have no texture mapping, so a texture cannot be drawn on them properly.",
+      }),
+    );
+  }
+  if (result.embeddedTextures > 0 && !result.texture.key) {
+    notes.push(
+      t`The file has pictures stored inside it, and coilbox does not take them out. Save the texture as a file beside the model and open the model again.`,
     );
   }
   return notes;
@@ -705,6 +748,11 @@ function Imported({
 
   const triangleCount = formatNumber(triangles);
   const vertexCount = formatNumber(vertices);
+  const { file } = stage;
+  const animations = file?.animations ?? 0;
+  const unit = file?.unit
+    ? formatNumber(file.unit, { maximumSignificantDigits: 5 })
+    : null;
   const kibibytes = formatNumber(Math.max(1, Math.round(bytes / 1024)));
 
   const details: string[] = [...(stage.notes ?? [])];
@@ -778,12 +826,34 @@ function Imported({
                 found, so it opens untextured
               </Trans>
             </span>
+          ) : file?.unmapped ? (
+            <Trans>No texture mapping, so it opens untextured</Trans>
           ) : (
             <span className="text-muted-foreground">
               <Trans>None named, so it opens untextured</Trans>
             </span>
           )}
         </dd>
+        {unit ? (
+          <>
+            <dt className="text-muted-foreground">
+              <Trans>Unit in the file</Trans>
+            </dt>
+            <dd>
+              <Trans>{unit} m</Trans>
+            </dd>
+          </>
+        ) : null}
+        {animations > 0 ? (
+          <>
+            <dt className="text-muted-foreground">
+              <Trans>Animations</Trans>
+            </dt>
+            <dd>
+              {plural(animations, { one: "# left out", other: "# left out" })}
+            </dd>
+          </>
+        ) : null}
       </dl>
       <Collapsible>
         <CollapsibleTrigger className="group flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

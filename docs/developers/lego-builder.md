@@ -824,13 +824,35 @@ The unit's file in the game, `units/<unit>.lua`, is the only place a built unit'
 
 ## Opening a model file
 
+**Open a model** takes a file from disk in any of these formats: `.s3o`, `.3do`, `.glb`, `.dae`, `.obj`, `.3ds`, `.lwo`, `.blend`, `.fbx` and `.stl`. The engine cannot load the last two, so coilbox reads them only from disk and never offers one from inside a game. Whatever the format, the export writes an `.s3o`.
+
+### What an .fbx keeps
+
+- Every object is a piece, with its own name, hanging from the object it hung from in the file. When several objects are at the top level, a root piece called `RootNode` is added to hold them.
+- A piece's origin is the object's pivot, so a barrel with its pivot at the breech turns about the breech.
+- A geometric offset, which 3ds Max uses to move a mesh without moving its object, moves that piece and nothing hanging from it.
+- The model is in centimetres with y up, whatever unit and axes the file states.
+- The texture is the first one a material in use gives for its colour. The file names a path on the machine that made it, so coilbox looks for the file name in the places it looks for any model's texture.
+
+Animations are left out, and the drawer says how many. So are textures stored inside the file. The drawer names the texture that is missing, and saving it as a file beside the model lets coilbox find it. A Lua file beside the model is not read, because that file is for the engine.
+
+`read_from_disk` in `crates/coilbox-assimp/src/disk.rs` reads both formats through Assimp. Assimp writes an object's pivot and offsets as extra nodes with `_$AssimpFbx$_` in the name, and the reader folds them back into the piece. Turning Assimp's `IMPORT_FBX_PRESERVE_PIVOTS` off removes those nodes, but it also gives the geometric offset to every child and puts the origin of a piece with a pivot in the wrong place. The version of Assimp coilbox builds does not apply the unit the file states, so the reader does.
+
+### What an .stl keeps
+
+An `.stl` holds only triangles. It opens as one piece called `base`, with every solid in the file joined into it, and the drawer says it has no texture mapping. A text `.stl` with no `endsolid` line at the end has been cut short and is refused.
+
+### Correcting the size and direction
+
 A model picked off disk can be corrected before it opens, because modelling tools do not agree on how long a unit is or which way is up. The drawer offers:
 
 - **Scale.** The number of elmos in one of the file's units, with shortcuts for metres (8), centimetres (0.08), millimetres (0.008) and inches (0.2032). A metre is 8 elmos, the engine's own figure.
 - **Up in the file.** Y or Z. Z turns the model a quarter turn about x.
 - **Sit on the ground and centre.** Puts the lowest point on the ground and the middle of the model on the origin, by moving the root piece.
 
-The drawer shows the model's size in elmos and its footprint in squares of 16 elmos. The defaults open the file as it was read.
+The drawer shows the model's size in elmos and its footprint in squares of 16 elmos. The defaults open the file as it was read, except that an `.fbx` starts at centimetres and an `.stl` starts with z up, because printing tools stand a model on z.
+
+A `.dae` can state how long its unit is. The drawer shows it as **Unit in the file**, and the scale still starts at 1.
 
 The correction is worked into the vertices and piece positions, so every piece opens with a scale of 1 and no rotation. The model's radius, height and middle point follow it. An `.s3o` coilbox exported, and a model opened out of a game, have no options.
 
