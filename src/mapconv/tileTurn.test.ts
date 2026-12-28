@@ -225,3 +225,21 @@ describe("a turned tile", () => {
     }
   });
 });
+
+describe("a place beside another", () => {
+  it("turns by any part of a turn", () => {
+    const third = offsetOf({ x: 0, z: -10 }, { turn: 4 / 3, mirror: false });
+    expect(third.x).toBeCloseTo(10 * Math.sin((2 * Math.PI) / 3));
+    expect(third.z).toBeCloseTo(5);
+    const back = offsetOf(third, { turn: 8 / 3, mirror: false });
+    expect(back.x).toBeCloseTo(0);
+    expect(back.z).toBeCloseTo(-10);
+  });
+
+  it("is exact at whole turns, as a place on a tile is", () => {
+    for (const way of WAYS)
+      expect(offsetOf({ x: 7, z: 3 }, way)).toEqual(
+        placeOf({ x: 7, z: 3 }, { x: 0, z: 0 }, way),
+      );
+  });
+});

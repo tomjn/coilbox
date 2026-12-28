@@ -25,7 +25,7 @@ import {
   type PlacedTile,
 } from "./mapDoc";
 import { clearCopies, copiedArea, symmetryCopies } from "./placedCopies";
-import type { Symmetry } from "./symmetry";
+import { isRing, type Symmetry } from "./symmetry";
 import { squareOwners, TILE_GRID, type TileArea, touching } from "./tileGround";
 import {
   between,
@@ -445,14 +445,14 @@ export type TilePlace = MapPoint & { way: TileWay };
 /**
  * Where the symmetry puts the copies of a tile, in the order of `copyFolds`, without those
  * that `clearCopies` leaves out for a tile that reaches over an axis. `size` is that of the
- * tile as it lies.
+ * tile as it lies. A tile turns only by quarter turns, so it has no copies in a ring.
  */
 export function tileCopies(
   { x, z, way }: TilePlace,
   { sizeX, sizeZ, guessed }: TileSize,
   { symmetry = "none", width, height }: Omit<TileWorld, "find" | "sizeOf">,
 ): TilePlace[] {
-  if (guessed) return [];
+  if (guessed || isRing(symmetry)) return [];
   const area = { x, z, sizeX, sizeZ };
   const copies = symmetryCopies(symmetry, width, height).map((copy) => ({
     area: copiedArea(area, copy),

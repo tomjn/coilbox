@@ -5,11 +5,12 @@
  */
 
 import type { MapPoint, PlacedTile } from "./mapDoc";
-import type { Symmetry } from "./symmetry";
+import type { NamedSymmetry } from "./symmetry";
 
 /** How a tile lies: mirrored from west to east, if it is, and then turned. */
 export interface TileWay {
-  /** Quarter turns clockwise, seen from above with north up, from 0 to 3. */
+  /** Quarter turns clockwise, seen from above with north up, from 0 to 3. A ring turns what
+   *  is not a tile by parts of one too. */
   turn: number;
   mirror: boolean;
 }
@@ -23,8 +24,8 @@ export const WEST_TO_EAST: TileWay = { turn: 0, mirror: true };
 export const NORTH_TO_SOUTH: TileWay = { turn: 2, mirror: true };
 
 /** What each kind of symmetry does to a tile, for each copy that `copyFolds` makes and in
- *  the same order. */
-export const SYMMETRY_WAYS: Record<Symmetry, readonly TileWay[]> = {
+ *  the same order. Those of a ring are its `ringWays`. */
+export const SYMMETRY_WAYS: Record<NamedSymmetry, readonly TileWay[]> = {
   none: [],
   eastWest: [WEST_TO_EAST],
   northSouth: [NORTH_TO_SOUTH],
@@ -96,11 +97,29 @@ export function placeOf(
   return at;
 }
 
-/** A place from another, such as a mark's from its feature. It turns and does not move. */
+/** The cosine and the sine of an angle in degrees, with those of a quarter turn exact. */
+export function turnOf(angle: number): { cos: number; sin: number } {
+  const turned = ((angle % 360) + 360) % 360;
+  if (turned % 90 === 0) {
+    const [cos, sin] = [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ][turned / 90];
+    return { cos, sin };
+  }
+  const radians = (turned * Math.PI) / 180;
+  return { cos: Math.cos(radians), sin: Math.sin(radians) };
+}
+
+/** A place from another, such as a mark's from its feature. It turns and does not move. The
+ *  turn can be any part of a whole one. */
 export function offsetOf(from: MapPoint, way: TileWay): MapPoint {
-  const { x, z } = placeOf(from, { x: 0, z: 0 }, way);
+  const { cos, sin } = turnOf(90 * way.turn);
+  const x = way.mirror ? -from.x : from.x;
   // Adding 0 takes the sign off a negative zero.
-  return { x: x + 0, z: z + 0 };
+  return { x: x * cos - from.z * sin + 0, z: x * sin + from.z * cos + 0 };
 }
 
 /** The heading in degrees of what had `rot` on the stored tile. */

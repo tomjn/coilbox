@@ -12,7 +12,7 @@
 import type { MapPoint, Mark } from "./mapDoc";
 import type { MirrorRule } from "./metalEdits";
 import { type Copying, copyWays, MARKED, symmetryCopies } from "./placedCopies";
-import { mirrored, placesOf } from "./symmetry";
+import { copyPlaces, mirrored } from "./symmetry";
 
 /** How far apart, in elmos, two positions can be and still be the same place. */
 export const SAME_PLACE = 0.5;
@@ -36,8 +36,13 @@ function copiesOf<T extends Placed>(
 ): T[] {
   if (!rule.on) return [];
   const { symmetry, worldWidth: w, worldHeight: h } = rule;
-  return placesOf(thing, symmetryCopies(symmetry, w, h), (copy) =>
-    copy.at(thing),
+  return copyPlaces(
+    thing,
+    symmetryCopies(symmetry, w, h),
+    (copy) => copy.at(thing),
+    symmetry,
+    w,
+    h,
   ).map(({ fold }) => copied(thing, fold));
 }
 
@@ -84,8 +89,8 @@ export function placeThing<T extends Placed>(
  * Put `changed`, moved or turned, at `index` in place of what is there. Its copies
  * go to where the symmetry now puts them, with its mirrored angle if it has one,
  * and keep every other field. When it has more copies in one place than in the
- * other, because it moved onto or off an axis, its old copies go and it gets new
- * ones made from `changed`.
+ * other, because it moved onto or off an axis or a copy left the map, its old copies go
+ * and it gets new ones made from `changed`.
  */
 export function changeThing<T extends Placed>(
   list: T[],

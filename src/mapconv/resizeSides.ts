@@ -1,7 +1,7 @@
 /** How much ground is added or cut off at each side of a map (issue #6656). */
 
 import type { Sides } from "./bindings";
-import type { Symmetry } from "./symmetry";
+import { isRing, type Symmetry } from "./symmetry";
 
 export type Side = keyof Sides<unknown>;
 
@@ -23,7 +23,8 @@ export function eachSide<T>(value: (side: Side) => T): Sides<T> {
 /** The sides that have to change alike for the middle of a symmetry to stay in the middle
  *  of the map. */
 export function linkedSides(symmetry: Symmetry): readonly Side[][] {
-  switch (symmetry) {
+  // The middle of a ring stays in the middle as that of a half turn does.
+  switch (isRing(symmetry) ? "centre" : symmetry) {
     case "none":
       return [];
     case "eastWest":

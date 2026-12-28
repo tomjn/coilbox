@@ -412,3 +412,29 @@ describe("copiesOfSpot", () => {
     expect(copiesOfSpot(spots, 9, EAST_WEST)).toEqual([]);
   });
 });
+
+describe("spots in a ring", () => {
+  const RING: MirrorRule = { symmetry: "ring5", ...SIZE, on: true };
+  const onMap = ({ x, z }: MetalSpot) =>
+    x >= 0 && z >= 0 && x <= 1024 && z <= 1024;
+
+  it("move so that a copy leaves the map, and back", () => {
+    const { spots } = placeSpot([], { x: 512, z: 200 }, 2, RING);
+    expect(spots).toHaveLength(5);
+    const out = moveSpot(spots, 0, { x: 40, z: 40 }, RING);
+    expect(out.spots.length).toBeLessThan(5);
+    expect(out.spots.every(onMap)).toBe(true);
+    expect(out.spots[out.selected ?? -1]).toEqual(spot(40, 40));
+    const back = moveSpot(out.spots, 0, { x: 512, z: 200 }, RING);
+    expect(back.spots).toHaveLength(5);
+    expect(deleteSpot(back.spots, 3, RING).spots).toEqual([]);
+  });
+
+  it("changes them all from any copy", () => {
+    const { spots } = placeSpot([], { x: 512, z: 200 }, 2, RING);
+    const moved = moveSpot(spots, 2, { x: 600, z: 700 }, RING);
+    expect(moved.spots).toHaveLength(5);
+    for (const { x, z } of moved.spots)
+      expect(Math.hypot(x - 512, z - 512)).toBeCloseTo(Math.hypot(88, 188));
+  });
+});

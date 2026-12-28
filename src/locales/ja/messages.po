@@ -4767,6 +4767,11 @@ msgstr "残り {leftBudget}"
 msgid "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 msgstr "{leftCount, plural, other {あと # 個のマップが待機中です。}}"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+msgstr "{leftOut, plural, other {マップの外になるコピー # 個は配置されません。}}"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
@@ -27973,6 +27978,11 @@ msgstr "マップ横のスイッチにある「占有範囲」は、各ユニッ
 msgid "for"
 msgstr "対象"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "For {count} sides, use {kind}."
+msgstr "{count} 面の場合は「{kind}」を使ってください。"
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
@@ -49553,6 +49563,7 @@ msgstr "右ドラッグ"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/symmetryText.ts
 #, fuzzy
 msgid "Ring"
 msgstr "リング"
@@ -49567,6 +49578,11 @@ msgstr "通知"
 #, fuzzy
 msgid "Ring unready"
 msgstr "未準備の人に通知"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Ring: {sides} sides"
+msgstr "リング: {sides} 面"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -53382,6 +53398,12 @@ msgctxt "of a shape"
 msgid "Sides"
 msgstr "側面の数"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgctxt "of a symmetry"
+msgid "Sides"
+msgstr "面の数"
+
 #: src/content/pages/components/ReplaySideBars.tsx
 #, fuzzy
 msgid "Sides at {time}"
@@ -56324,6 +56346,11 @@ msgstr "地形を変形不可にする"
 #, fuzzy
 msgid "Terrain sections"
 msgstr "地形のセクション"
+
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "Terrain tiles get no copies."
+msgstr "地形タイルにはコピーが作られません。"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -66007,6 +66034,11 @@ msgstr "デフォルトを使う"
 #, fuzzy
 msgid "Use each piece instead"
 msgstr "代わりに各ピースを使う"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "Use for all spots"
+msgstr "すべてのスポットに使う"
 
 #: src/direct/QuickRoom.tsx
 #, fuzzy

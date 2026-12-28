@@ -92,7 +92,7 @@ export function useMakeSymmetric({
   const latestPreview = useRef(previewKey);
   latestPreview.current = previewKey;
   const ready =
-    symmetry !== "none" &&
+    sides.length > 0 &&
     texture !== "" &&
     !!heightmap &&
     worldWidth > 0 &&

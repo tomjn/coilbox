@@ -4767,6 +4767,11 @@ msgstr "Quedan {leftBudget}"
 msgid "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 msgstr "{leftCount, plural, one {Aún queda # mapa más pendiente.} other {Aún quedan # mapas más pendientes.}}"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+msgstr "{leftOut, plural, one {# copia queda fuera del mapa y se omite.} other {# copias quedan fuera del mapa y se omiten.}}"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
@@ -27973,6 +27978,11 @@ msgstr "Huellas, en el interruptor junto al mapa, dibuja cada unidad como un rec
 msgid "for"
 msgstr "para"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "For {count} sides, use {kind}."
+msgstr "Para {count} lados, usa {kind}."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
@@ -49553,6 +49563,7 @@ msgstr "Arrastrar con el derecho"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/symmetryText.ts
 #, fuzzy
 msgid "Ring"
 msgstr "Anillo"
@@ -49567,6 +49578,11 @@ msgstr "Avisar"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Avisar a los no listos"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Ring: {sides} sides"
+msgstr "Anillo: {sides} lados"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -53382,6 +53398,12 @@ msgctxt "of a shape"
 msgid "Sides"
 msgstr "Lados"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgctxt "of a symmetry"
+msgid "Sides"
+msgstr "Lados"
+
 #: src/content/pages/components/ReplaySideBars.tsx
 #, fuzzy
 msgid "Sides at {time}"
@@ -56324,6 +56346,11 @@ msgstr "El terreno no es deformable"
 #, fuzzy
 msgid "Terrain sections"
 msgstr "Secciones de terreno"
+
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "Terrain tiles get no copies."
+msgstr "Las teselas de terreno no tienen copias."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -66007,6 +66034,11 @@ msgstr "Usar la predeterminada"
 #, fuzzy
 msgid "Use each piece instead"
 msgstr "Usar cada parte"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "Use for all spots"
+msgstr "Usar en todos los puntos"
 
 #: src/direct/QuickRoom.tsx
 #, fuzzy

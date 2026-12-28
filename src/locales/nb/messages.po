@@ -4767,6 +4767,11 @@ msgstr "{leftBudget} igjen"
 msgid "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 msgstr "{leftCount, plural, one {# kart til venter fortsatt.} other {# kart til venter fortsatt.}}"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+msgstr "{leftOut, plural, one {# kopi er utenfor kartet og utelates.} other {# kopier er utenfor kartet og utelates.}}"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
@@ -27973,6 +27978,11 @@ msgstr "Fotavtrykk, i bryteren ved siden av kartet, tegner i stedet hver enhet s
 msgid "for"
 msgstr "for"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "For {count} sides, use {kind}."
+msgstr "For {count} sider, bruk {kind}."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
@@ -49553,6 +49563,7 @@ msgstr "Dra med høyre"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/symmetryText.ts
 #, fuzzy
 msgid "Ring"
 msgstr "Ring"
@@ -49567,6 +49578,11 @@ msgstr "Ring"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Ring til de som ikke er klare"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Ring: {sides} sides"
+msgstr "Ring: {sides} sider"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -53382,6 +53398,12 @@ msgctxt "of a shape"
 msgid "Sides"
 msgstr "Sider"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgctxt "of a symmetry"
+msgid "Sides"
+msgstr "Sider"
+
 #: src/content/pages/components/ReplaySideBars.tsx
 #, fuzzy
 msgid "Sides at {time}"
@@ -56324,6 +56346,11 @@ msgstr "Terrenget kan ikke deformeres"
 #, fuzzy
 msgid "Terrain sections"
 msgstr "Terrengdeler"
+
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "Terrain tiles get no copies."
+msgstr "Terrengfliser får ingen kopier."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy
@@ -66007,6 +66034,11 @@ msgstr "Bruk standard"
 #, fuzzy
 msgid "Use each piece instead"
 msgstr "Bruk hver del i stedet"
+
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+#, fuzzy
+msgid "Use for all spots"
+msgstr "Bruk på alle plassene"
 
 #: src/direct/QuickRoom.tsx
 #, fuzzy

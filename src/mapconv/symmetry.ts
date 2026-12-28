@@ -17,8 +17,14 @@
 
 import type { MapPoint, Mark } from "./mapDoc";
 import type { MirrorName } from "./metalSpots";
+import { headingOf, offsetOf, type TileWay } from "./tileTurn";
 
-export type Symmetry =
+/** So many equal slices round the middle of the map, as a project names them: `ring5`. */
+export type Ring = `ring${number}`;
+
+export type Symmetry = NamedSymmetry | Ring;
+
+export type NamedSymmetry =
   | "none"
   | MirrorName
   | "bothMirrors"
@@ -26,8 +32,8 @@ export type Symmetry =
   | "otherDiagonal"
   | "quarterTurn";
 
-/** Every kind, in the order the picker lists them. */
-export const SYMMETRIES: readonly Symmetry[] = [
+/** Every kind but a ring, in the order the picker lists them. */
+export const SYMMETRIES: readonly NamedSymmetry[] = [
   "none",
   "eastWest",
   "northSouth",
@@ -38,9 +44,26 @@ export const SYMMETRIES: readonly Symmetry[] = [
   "quarterTurn",
 ];
 
+/** A half turn is what two sides are. */
+export const LEAST_SIDES = 3;
+/** The most teams that the engine has, its `MAX_TEAMS`. */
+export const MOST_SIDES = 255;
+
+export const ringOf = (sides: number): Ring => `ring${sides}`;
+
+/** How many sides a ring has, or null for any other kind. */
+export function ringSides(name: string): number | null {
+  const digits = /^ring([1-9]\d*)$/.exec(name)?.[1];
+  const sides = Number(digits);
+  return digits && sides >= LEAST_SIDES && sides <= MOST_SIDES ? sides : null;
+}
+
+export const isRing = (name: string): name is Ring => ringSides(name) !== null;
+
 /** The kind a saved name stands for. A name this coilbox does not know, such as
  *  one a newer coilbox wrote, is `none`. */
 export function asSymmetry(name: string): Symmetry {
+  if (isRing(name)) return name;
   return SYMMETRIES.find((s) => s === name) ?? "none";
 }
 
@@ -108,7 +131,7 @@ const HALF_TURN: Fold = {
   rot: (r) => r + 180,
 };
 
-const FOLDS: Record<Exclude<Symmetry, "none">, Fold[]> = {
+const FOLDS: Record<Exclude<NamedSymmetry, "none">, Fold[]> = {
   eastWest: [LEFT_TO_RIGHT],
   northSouth: [TOP_TO_BOTTOM],
   bothMirrors: [LEFT_TO_RIGHT, TOP_TO_BOTTOM, HALF_TURN],
@@ -121,6 +144,46 @@ const FOLDS: Record<Exclude<Symmetry, "none">, Fold[]> = {
   centre: [HALF_TURN],
   quarterTurn: [turn(1), turn(2), turn(3)],
 };
+
+/** How things lie in each copy that a ring makes: turned clockwise, by one slice more in
+ *  each. The first slice is the one clockwise from north. */
+export const ringWays = (ring: Ring): TileWay[] => {
+  const sides = ringSides(ring) ?? 0;
+  return Array.from({ length: Math.max(0, sides - 1) }, (_, n) => ({
+    turn: (4 * (n + 1)) / sides,
+    mirror: false,
+  }));
+};
+
+/** A place this near an edge of the map, in elmos, is on it. A thing on the edge that is
+ *  found again from its copy can be out by a rounding. */
+const ON_EDGE = 1e-6;
+
+const toEdge = (at: number, side: number) =>
+  Math.abs(at) < ON_EDGE ? 0 : Math.abs(at - side) < ON_EDGE ? side : at;
+
+/** Things turned about the middle of the map, whatever its shape. */
+const turned = (way: TileWay): Fold => ({
+  at: (p, w, h) => {
+    const { x, z } = offsetOf({ x: p.x - w / 2, z: p.z - h / 2 }, way);
+    return { x: toEdge(w / 2 + x, w), z: toEdge(h / 2 + z, h) };
+  },
+  rot: (rot) => headingOf(rot, way),
+});
+
+const foldsOf = (symmetry: Exclude<Symmetry, "none">): Fold[] =>
+  isRing(symmetry) ? ringWays(symmetry).map(turned) : FOLDS[symmetry];
+
+/** Whether a copy at a place is left out because that is outside the map. Every other kind
+ *  takes the map onto itself. */
+export const isLeftOut = (
+  { x, z }: MapPoint,
+  symmetry: Symmetry,
+  worldWidth: number,
+  worldHeight: number,
+): boolean =>
+  isRing(symmetry) &&
+  !(x >= 0 && z >= 0 && x <= worldWidth && z <= worldHeight);
 
 /** An angle in degrees from 0 up to 360. */
 export function normalRot(rot: number): number {
@@ -148,9 +211,27 @@ export function placesOf<T>(
 }
 
 /**
+ * {@link placesOf} without the copies that are left out. All that lists the copies of a
+ * thing goes through here, because they are paired by their number in the list.
+ */
+export function copyPlaces<T>(
+  pos: MapPoint,
+  folds: readonly T[],
+  at: (fold: T) => MapPoint,
+  symmetry: Symmetry,
+  worldWidth: number,
+  worldHeight: number,
+): { fold: T; at: MapPoint }[] {
+  return placesOf(pos, folds, at).filter(
+    (one) => !isLeftOut(one.at, symmetry, worldWidth, worldHeight),
+  );
+}
+
+/**
  * The other positions a point maps to: one for a mirror or a half turn, three
  * for a quarter turn or two mirrors, none for `none` and any kind the map's shape rules
- * out. A point on an axis has fewer.
+ * out. A point on an axis has fewer. A ring has one for each slice but its own, without
+ * those outside the map.
  */
 export function mirrored(
   pos: MapPoint,
@@ -161,15 +242,21 @@ export function mirrored(
   if (symmetry === "none" || !usable(symmetry, worldWidth, worldHeight)) {
     return [];
   }
-  return placesOf(pos, FOLDS[symmetry], (fold) =>
-    fold.at(pos, worldWidth, worldHeight),
+  return copyPlaces(
+    pos,
+    foldsOf(symmetry),
+    (fold) => fold.at(pos, worldWidth, worldHeight),
+    symmetry,
+    worldWidth,
+    worldHeight,
   ).map(({ at }) => at);
 }
 
 /**
  * One function per copy the symmetry makes, each taking a point to its place in
  * that copy. Unlike {@link mirrored} a point on the axis is answered too, with
- * itself, so a whole shape can be taken across.
+ * itself, so a whole shape can be taken across. So is one that a ring takes outside the
+ * map, which {@link isLeftOut} tells.
  */
 export function copyFolds(
   symmetry: Symmetry,
@@ -179,7 +266,7 @@ export function copyFolds(
   if (symmetry === "none" || !usable(symmetry, worldWidth, worldHeight)) {
     return [];
   }
-  return FOLDS[symmetry].map(
+  return foldsOf(symmetry).map(
     (fold) => (pos) => fold.at(pos, worldWidth, worldHeight),
   );
 }
@@ -202,8 +289,13 @@ export function mirroredFeature(
   if (symmetry === "none" || !usable(symmetry, worldWidth, worldHeight)) {
     return [];
   }
-  return placesOf(feature, FOLDS[symmetry], (fold) =>
-    fold.at(feature, worldWidth, worldHeight),
+  return copyPlaces(
+    feature,
+    foldsOf(symmetry),
+    (fold) => fold.at(feature, worldWidth, worldHeight),
+    symmetry,
+    worldWidth,
+    worldHeight,
   ).map(({ fold, at }) => ({ ...at, rot: normalRot(fold.rot(feature.rot)) }));
 }
 
@@ -219,7 +311,14 @@ export function mirroredMarks(
   worldHeight: number,
 ): (Mark[] | undefined)[] {
   const folds = copyFolds(symmetry, worldWidth, worldHeight);
-  return placesOf(owner, folds, (fold) => fold(owner)).map(({ fold, at }) =>
+  return copyPlaces(
+    owner,
+    folds,
+    (fold) => fold(owner),
+    symmetry,
+    worldWidth,
+    worldHeight,
+  ).map(({ fold, at }) =>
     owner.marks?.map((mark) => {
       const to = fold({ x: owner.x + mark.x, z: owner.z + mark.z });
       return { ...mark, x: to.x - at.x, z: to.z - at.z };
@@ -227,14 +326,42 @@ export function mirroredMarks(
   );
 }
 
-/** What is drawn to show a kind on a map: lines for a mirror's axis, and a mark
- *  at the centre for a turn. */
+/** What is drawn to show a kind on a map: lines for a mirror's axis and between the slices
+ *  of a ring, and a mark at the centre for a turn. */
 export interface Axis {
   lines: [MapPoint, MapPoint][];
   centre: MapPoint | null;
 }
 
 const NO_AXIS: Axis = { lines: [], centre: null };
+
+/** The place a share of the way from the middle of the map to its edge. `slices` is how far
+ *  round it is, clockwise from north. */
+function towardsEdge(
+  slices: number,
+  ring: Ring,
+  share: number,
+  w: number,
+  h: number,
+): MapPoint {
+  const turn = (4 * slices) / (ringSides(ring) ?? 1);
+  const { x, z } = offsetOf({ x: 0, z: -1 }, { turn, mirror: false });
+  const edge = Math.min(w / 2 / Math.abs(x), h / 2 / Math.abs(z));
+  return { x: w / 2 + x * edge * share, z: h / 2 + z * edge * share };
+}
+
+/** The place halfway from the middle of the map to its edge in each slice of a ring,
+ *  clockwise from north. None for any other kind or for a map of no size. */
+export const sliceMiddles = (
+  symmetry: Symmetry,
+  worldWidth: number,
+  worldHeight: number,
+): MapPoint[] =>
+  isRing(symmetry) && worldWidth > 0 && worldHeight > 0
+    ? Array.from({ length: ringSides(symmetry) ?? 0 }, (_, n) =>
+        towardsEdge(n + 0.5, symmetry, 0.5, worldWidth, worldHeight),
+      )
+    : [];
 
 /** Where to draw a kind's axis on a map this size. Nothing for `none`, for a
  *  kind the map's shape rules out, or for a map of no size. */
@@ -252,6 +379,16 @@ export function axisOf(
     !usable(symmetry, worldWidth, worldHeight)
   ) {
     return NO_AXIS;
+  }
+  if (isRing(symmetry)) {
+    const middle = { x: w / 2, z: h / 2 };
+    return {
+      lines: Array.from({ length: ringSides(symmetry) ?? 0 }, (_, n) => [
+        middle,
+        towardsEdge(n, symmetry, 1, w, h),
+      ]),
+      centre: null,
+    };
   }
   switch (symmetry) {
     case "eastWest":

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { copyWays } from "./placedCopies";
 import {
   asSymmetry,
   axisOf,
@@ -7,8 +8,10 @@ import {
   mirrored,
   mirroredFeature,
   mirroredMarks,
+  ringSides,
   SYMMETRIES,
   type Symmetry,
+  sliceMiddles,
   usable,
 } from "./symmetry";
 
@@ -312,5 +315,135 @@ describe("both mirrors at once", () => {
   it("works on any shape of map, and draws both axes", () => {
     expect(usable("bothMirrors", W, H)).toBe(true);
     expect(axisOf("bothMirrors", W, H).lines).toHaveLength(2);
+  });
+});
+
+describe("a ring", () => {
+  const far = ({ x, z }: { x: number; z: number }) =>
+    Math.hypot(x - 500, z - 500);
+
+  it("reads a whole number of sides from 3 to 255", () => {
+    expect(asSymmetry("ring3")).toBe("ring3");
+    expect(asSymmetry("ring255")).toBe("ring255");
+    for (const name of [
+      ...["ring", "ring2", "ring256", "ring3.5", "ring-3", "ring03"],
+      ...["ring 3", "ring3 ", "ring1e1", "ring0x4", "Ring3"],
+    ])
+      expect(asSymmetry(name)).toBe("none");
+    expect(ringSides("ring12")).toBe(12);
+    expect(ringSides("quarterTurn")).toBeNull();
+  });
+
+  it("puts four sides where a quarter turn does", () => {
+    const feature = { x: 300, z: 200, rot: 30 };
+    expect(at("ring4", 300, 200)).toEqual(at("quarterTurn", 300, 200));
+    expect(mirroredFeature(feature, "ring4", 1000, 1000)).toEqual(
+      mirroredFeature(feature, "quarterTurn", 1000, 1000),
+    );
+    const owner = { x: 300, z: 200, marks: [{ picture: "p", x: 5, z: 7 }] };
+    expect(mirroredMarks(owner, "ring4", 1000, 1000)).toEqual(
+      mirroredMarks(owner, "quarterTurn", 1000, 1000),
+    );
+  });
+
+  it.each([3, 5, 7])("turns by equal steps, %i sides", (sides) => {
+    const own = { x: 400, z: 250 };
+    const copies = at(`ring${sides}`, own.x, own.z);
+    expect(copies).toHaveLength(sides - 1);
+    for (const copy of copies) {
+      expect(far(copy)).toBeCloseTo(far(own));
+      // A copy's copies are the others and the original.
+      const back = at(`ring${sides}`, copy.x, copy.z);
+      for (const one of [own, ...copies].filter((one) => one !== copy))
+        expect(
+          back.some((p) => Math.hypot(p.x - one.x, p.z - one.z) < 1e-6),
+        ).toBe(true);
+    }
+  });
+
+  it("turns clockwise seen from above, and headings with it", () => {
+    // Straight north, a third of a turn on, is to the south east.
+    const [first] = mirroredFeature(
+      { x: 500, z: 300, rot: 0 },
+      "ring3",
+      ...([1000, 1000] as const),
+    );
+    expect(first.x).toBeCloseTo(500 + 200 * Math.sin((2 * Math.PI) / 3));
+    expect(first.z).toBeCloseTo(600);
+    expect(first.rot).toBeCloseTo(240);
+  });
+
+  it("has no copy of the middle", () => {
+    expect(at("ring5", 500, 500)).toEqual([]);
+  });
+
+  it("leaves out copies outside the map, the same ones everywhere", () => {
+    let fewer = 0;
+    for (let x = 0; x <= 2000; x += 125)
+      for (let z = 0; z <= 1000; z += 125) {
+        const own = { x, z, rot: 0, marks: [{ picture: "p", x: 5, z: 7 }] };
+        const args = ["ring3", WIDE.w, WIDE.h] as const;
+        const places = mirrored(own, ...args);
+        for (const p of places) {
+          expect(p.x >= 0 && p.x <= 2000).toBe(true);
+          expect(p.z >= 0 && p.z <= 1000).toBe(true);
+        }
+        if (places.length < 2) fewer++;
+        const features = mirroredFeature(own, ...args);
+        expect(features.map((f) => ({ x: f.x, z: f.z }))).toEqual(places);
+        expect(mirroredMarks(own, ...args)).toHaveLength(places.length);
+        expect(copyWays(own, ...args)).toHaveLength(places.length);
+      }
+    expect(fewer).toBeGreaterThan(50);
+  });
+
+  it("finds a thing on the edge of the map again from its copy", () => {
+    for (let z = 260; z < 740; z += 7)
+      for (const copy of at("ring5", 0, z))
+        expect(
+          at("ring5", copy.x, copy.z).some(
+            (p) => p.x === 0 && Math.abs(p.z - z) < 1e-6,
+          ),
+        ).toBe(true);
+  });
+
+  it("can be used on any map", () => {
+    expect(usable("ring3", 2000, 1000)).toBe(true);
+    expect(effective("ring3", 2000, 1000)).toBe("ring3");
+  });
+
+  it("draws a line from the middle to the edge beside each slice", () => {
+    const { lines, centre } = axisOf("ring4", 2000, 1000);
+    expect(centre).toBeNull();
+    expect(lines).toEqual([
+      [
+        { x: 1000, z: 500 },
+        { x: 1000, z: 0 },
+      ],
+      [
+        { x: 1000, z: 500 },
+        { x: 2000, z: 500 },
+      ],
+      [
+        { x: 1000, z: 500 },
+        { x: 1000, z: 1000 },
+      ],
+      [
+        { x: 1000, z: 500 },
+        { x: 0, z: 500 },
+      ],
+    ]);
+    expect(axisOf("ring5", 0, 0).lines).toEqual([]);
+  });
+
+  it("has the middle of each slice, clockwise from north", () => {
+    const middles = sliceMiddles("ring4", 1000, 1000);
+    expect(middles.map(({ x, z }) => [Math.round(x), Math.round(z)])).toEqual([
+      [750, 250],
+      [750, 750],
+      [250, 750],
+      [250, 250],
+    ]);
+    expect(sliceMiddles("quarterTurn", 1000, 1000)).toEqual([]);
   });
 });
