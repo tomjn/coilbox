@@ -3,14 +3,7 @@
  * Opening a unit from a game offers a skeleton proposed from the roles its
  * script proposed (#5185), and passes those roles on when it is taken.
  */
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
-import type { ReactNode } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AdoptedScript } from "../../adoptGameScript";
@@ -53,7 +46,12 @@ const findings: RoleFindings = {
   error: null,
 };
 
-const adopted = vi.hoisted(() => ({ current: null as unknown }));
+/** What the two reads answer. A test holds one back by putting a promise it
+ *  settles itself here. */
+const reads = vi.hoisted(() => ({
+  model: null as unknown,
+  script: null as unknown,
+}));
 
 const GAME = {
   name: "Test Game",
@@ -94,31 +92,27 @@ vi.mock("../../gameImport", () => ({
 vi.mock("../../unitGame", () => ({ gameRecordFor: () => undefined }));
 vi.mock("../../adoptGameScript", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../adoptGameScript")>()),
-  adoptGameScript: async () => adopted.current,
+  adoptGameScript: async () => reads.script,
 }));
-vi.mock("./ImportResult", () => ({
-  readModel: async () => ({ state: "imported", imported: { project } }),
-  stageProject: (stage: { state: string }) =>
-    stage.state === "imported" ? project : null,
-  ImportResult: ({
-    children,
-    onAccept,
-    pending,
-  }: {
-    children?: ReactNode;
-    onAccept: () => void;
-    pending?: string | null;
-  }) => (
-    <div>
-      {children}
-      <button type="button" disabled={!!pending} onClick={onAccept}>
-        Open the unit
-      </button>
-    </div>
-  ),
+vi.mock("./ImportResult", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./ImportResult")>()),
+  readModel: async () => reads.model,
 }));
 
 afterEach(cleanup);
+
+const model = {
+  state: "imported",
+  refused: "not made here",
+  imported: {
+    project,
+    meshes: 0,
+    vertices: 0,
+    triangles: 0,
+    converted: 0,
+    bytes: 0,
+  },
+};
 
 function script(found: RoleFindings | null): AdoptedScript {
   return {
@@ -135,8 +129,7 @@ function script(found: RoleFindings | null): AdoptedScript {
   };
 }
 
-async function openGun(found: RoleFindings | null) {
-  adopted.current = script(found);
+async function pickGun() {
   const onOpened = vi.fn();
   render(
     <GameModelDrawer
@@ -148,16 +141,15 @@ async function openGun(found: RoleFindings | null) {
   );
   fireEvent.click(screen.getByRole("button", { name: /Test Game/ }));
   fireEvent.click(await screen.findByRole("button", { name: /gun/ }));
-  await waitFor(() =>
-    expect(
-      (
-        screen.getByRole("button", {
-          name: "Open the unit",
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(false),
-  );
   return { onOpened };
+}
+
+async function openGun(found: RoleFindings | null) {
+  reads.model = model;
+  reads.script = script(found);
+  const picked = await pickGun();
+  await screen.findByText("scripts/gun.lua");
+  return picked;
 }
 
 describe("GameModelDrawer proposing a skeleton (#5185)", () => {
@@ -166,7 +158,7 @@ describe("GameModelDrawer proposing a skeleton (#5185)", () => {
     const offer = screen.getByRole("checkbox", { name: "Propose a skeleton" });
     expect(offer.getAttribute("aria-checked")).toBe("true");
 
-    fireEvent.click(screen.getByRole("button", { name: "Open the unit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Gun" }));
 
     expect(onOpened).toHaveBeenCalledWith(expect.anything(), findings);
   });
@@ -176,7 +168,7 @@ describe("GameModelDrawer proposing a skeleton (#5185)", () => {
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Propose a skeleton" }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Open the unit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Gun" }));
 
     expect(onOpened).toHaveBeenCalledWith(expect.anything(), undefined);
   });
@@ -184,7 +176,7 @@ describe("GameModelDrawer proposing a skeleton (#5185)", () => {
   it("passes on only the roles left ticked", async () => {
     const { onOpened } = await openGun(findings);
     fireEvent.click(screen.getByRole("checkbox", { name: /turret is/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Open the unit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Gun" }));
 
     expect(onOpened).toHaveBeenCalledWith(expect.anything(), {
       ...findings,
@@ -197,5 +189,32 @@ describe("GameModelDrawer proposing a skeleton (#5185)", () => {
     expect(
       screen.queryByRole("checkbox", { name: "Propose a skeleton" }),
     ).toBeNull();
+  });
+});
+
+describe("GameModelDrawer while a unit is being read (#7331)", () => {
+  it("cannot open the unit until its script has been read", async () => {
+    const heldModel = Promise.withResolvers<unknown>();
+    const heldScript = Promise.withResolvers<unknown>();
+    reads.model = heldModel.promise;
+    reads.script = heldScript.promise;
+    const { onOpened } = await pickGun();
+
+    await screen.findByText("Reading the model.");
+    expect(screen.queryByRole("button", { name: /Open Gun/ })).toBeNull();
+
+    heldModel.resolve(model);
+    // Whichever name the button is first drawn with, it must be off.
+    const button = await screen.findByRole<HTMLButtonElement>("button", {
+      name: /Open Gun|Reading the animation/,
+    });
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(onOpened).not.toHaveBeenCalled();
+
+    heldScript.resolve(script(findings));
+    await screen.findByRole("checkbox", { name: /turret is/ });
+    fireEvent.click(screen.getByRole("button", { name: "Open Gun" }));
+    expect(onOpened).toHaveBeenCalledWith(expect.anything(), findings);
   });
 });
