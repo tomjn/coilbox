@@ -1512,7 +1512,8 @@ fn import_3do(base: &Path, file: &Path, id: &str) -> Result<serde_json::Value, S
     let bytes = read_model_file(file, MAX_MODEL_BYTES)?;
     let model = coilbox_3do::read(&bytes).map_err(|e| format!("could not read {path}: {e}"))?;
 
-    let (mut tiles, wanted) = read_tiles(file, &model);
+    let no_texture = |e: String| format!("could not build a texture for {path}: {e}");
+    let (mut tiles, wanted) = read_tiles(file, &model, atlas3do::MAX_PIXELS).map_err(no_texture)?;
     let palette = texture::find_palette_beside_model(file)
         .and_then(|p| std::fs::read(p).ok())
         .and_then(|bytes| coilbox_3do::read_palette(&bytes));
@@ -1528,8 +1529,7 @@ fn import_3do(base: &Path, file: &Path, id: &str) -> Result<serde_json::Value, S
     let (rects, image, sheet_name, reused_sheet) = match find_reusable_sheet(file, &held) {
         Some((rects, image, name)) => (rects, image, name, true),
         None => {
-            let packed = atlas3do::pack(&tiles)
-                .map_err(|e| format!("could not build a texture for {path}: {e}"))?;
+            let packed = atlas3do::pack(&tiles).map_err(no_texture)?;
             // Named after the unit rather than after anything in the file,
             // because the sheet did not exist until now and nothing else is
             // going to want it.
@@ -1680,20 +1680,33 @@ fn import_glb(base: &Path, file: &Path, id: &str) -> Result<serde_json::Value, S
 /// naming an empty string is one of those names, not a face that names
 /// nothing at all (issue #2610): the engine resolves it to `"00"` the same as
 /// any other name, so it is asked for here the same way.
-fn read_tiles(model_file: &Path, model: &coilbox_3do::Model) -> (Vec<atlas3do::Tile>, usize) {
+///
+/// An error when they need more than the `room` pixels of a sheet.
+fn read_tiles(
+    model_file: &Path,
+    model: &coilbox_3do::Model,
+    mut room: u64,
+) -> Result<(Vec<atlas3do::Tile>, usize), String> {
     let names = atlas3do::tile_names(model);
     let wanted = names.len();
-    let tiles = names
-        .into_iter()
-        .filter_map(|name| {
-            let found = texture::find_tile_beside_model(model_file, &name)?;
-            let bytes = std::fs::read(&found.path).ok()?;
-            let mut image = coilbox_texture::decode(&extension_of(&found.path), &bytes)?;
-            set_team_mask(&mut image, found.team_colour);
-            Some(atlas3do::Tile { name, image })
-        })
-        .collect();
-    (tiles, wanted)
+    let read = |name: &str| {
+        let found = texture::find_tile_beside_model(model_file, name)?;
+        let bytes = std::fs::read(&found.path).ok()?;
+        let mut image = coilbox_texture::decode(&extension_of(&found.path), &bytes)?;
+        set_team_mask(&mut image, found.team_colour);
+        Some(image)
+    };
+    let mut tiles = Vec::new();
+    for name in names {
+        let Some(image) = read(&name) else {
+            continue;
+        };
+        if !atlas3do::take_room(&mut room, &image, 0) {
+            return Err(atlas3do::too_many(wanted));
+        }
+        tiles.push(atlas3do::Tile { name, image });
+    }
+    Ok((tiles, wanted))
 }
 
 /// A sheet record left beside `model_file` by a batch conversion (issue
@@ -4304,6 +4317,45 @@ mod tests {
         std::fs::write(&file, glb::tests::two_pieces()).expect("write");
         import_glb(&base, &file, "unit").expect("import");
         assert!(base.join("geometry/unit.bin.gz").is_file());
+    }
+
+    #[test]
+    fn a_model_with_more_tiles_than_a_sheet_holds_is_refused() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let picture = image::RgbaImage::new(4, 4);
+        let picture = coilbox_texture::encode_png(&picture).expect("encode");
+        let names = ["arm1", "arm2", "arm3"];
+        for name in names {
+            std::fs::write(dir.path().join(format!("{name}00.png")), &picture).expect("write");
+        }
+        let face = |name: &str| coilbox_3do::Primitive {
+            indices: vec![0, 1, 2],
+            texture: coilbox_3do::Texture::Name(name.to_string()),
+            normal: [0.0, 1.0, 0.0],
+            vertex_normals: vec![[0.0, 1.0, 0.0]; 3],
+        };
+        let model = coilbox_3do::Model {
+            radius: 1.0,
+            height: 1.0,
+            mid: [0.0; 3],
+            base_plate_faces: 0,
+            root: coilbox_3do::Piece {
+                name: "body".into(),
+                offset: [0.0; 3],
+                vertices: vec![[0.0; 3], [1.0, 0.0, 0.0], [1.0, 0.0, 1.0]],
+                // One that is nowhere takes no room.
+                primitives: names.into_iter().chain(["gone"]).map(face).collect(),
+                children: Vec::new(),
+            },
+        };
+        let file = dir.path().join("tank.3do");
+        // Each has a border of one pixel.
+        let room = 3 * 6 * 6;
+        let (tiles, wanted) = read_tiles(&file, &model, room).expect("they fit");
+        assert_eq!((tiles.len(), wanted), (3, 4));
+        let error = read_tiles(&file, &model, room - 1).err();
+        let said = "4 textures do not fit on a 2048 pixel sheet";
+        assert_eq!(error.as_deref(), Some(said));
     }
 
     #[test]

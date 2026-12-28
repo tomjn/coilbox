@@ -27,8 +27,8 @@ mod flatten;
 mod sheet;
 
 pub use atlas::{
-    pack, palette_tile_name, Packed, Placement, Rect, Tile, BORDER, MAX_SIDE, PALETTE_GREY,
-    PALETTE_TILE, PALETTE_TILE_SIDE,
+    pack, palette_tile_name, take_room, too_many, Packed, Placement, Rect, Tile, BORDER,
+    MAX_PIXELS, MAX_SIDE, PALETTE_GREY, PALETTE_TILE, PALETTE_TILE_SIDE,
 };
 pub use convert::{corner_uv, is_dead_duplicate, to_s3o, to_s3o_with, Converted, Rects};
 pub use flatten::{flatten, Batch, Flat, FlatPiece};

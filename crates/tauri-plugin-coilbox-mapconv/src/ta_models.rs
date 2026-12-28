@@ -9,7 +9,10 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::Path;
 
 use coilbox_3do::Texture;
-use coilbox_3do_convert::{pack, palette_tiles, tile_names, to_s3o_with, Rect, Rects, Tile};
+use coilbox_3do_convert::{
+    pack, palette_tiles, take_room, tile_names, to_s3o_with, too_many, Rect, Rects, Tile,
+    MAX_PIXELS,
+};
 use coilbox_ta::{Files, Frame, Gaf, Game, Map, Palette};
 use coilbox_tdf::Node;
 use image::{Rgba, RgbaImage};
@@ -58,6 +61,10 @@ const MODELS: &str = "ta_models";
 /// pixels' edges. It also halves the sheet for models far away, and without room
 /// around each texture its neighbours would then show at the edges of faces.
 const SIZES: [(u32, u32); 3] = [(4, 16), (2, 8), (1, 4)];
+
+/// The pixels around a texture at the last of [`SIZES`], where it is as small as
+/// it gets.
+const LEAST_ROOM: u32 = SIZES[2].1;
 
 /// How many parts each side of an uneven face is cut into, so that its texture
 /// is stretched as TA does it.
@@ -164,8 +171,9 @@ fn turns_into(def: &FeatureDef) -> impl Iterator<Item = String> + use<> {
 }
 
 /// The first frame of each texture in `wanted`, by name. A name the game does
-/// not have is left out.
+/// not have is left out. An error when they hold more than [`most_bytes`].
 fn textures(files: &Files, wanted: &BTreeSet<String>) -> Result<BTreeMap<String, Frame>, String> {
+    let mut left = most_bytes();
     let mut found = BTreeMap::new();
     for path in files.list("textures").map_err(|e| e.to_string())? {
         if found.len() == wanted.len() {
@@ -188,6 +196,9 @@ fn textures(files: &Files, wanted: &BTreeSet<String>) -> Result<BTreeMap<String,
                 .sequence(name)
                 .and_then(|sequence| gaf.frame(sequence, 0).ok().flatten());
             if let Some(frame) = frame {
+                left = left
+                    .checked_sub(size_of_val(&frame.pixels[..]))
+                    .ok_or("the textures of the map's models are too large")?;
                 found.insert(name.clone(), frame);
             }
         }
@@ -636,7 +647,7 @@ fn convert<'a>(
 ) -> Result<Converted, String> {
     let mut problem = String::new();
     for detail in shaded::DETAIL {
-        match convert_at(files, world, defs.clone(), detail) {
+        match convert_at(files, world, defs.clone(), detail, MAX_PIXELS) {
             Ok(converted) => return Ok(converted),
             Err(e) => problem = e,
         }
@@ -644,11 +655,14 @@ fn convert<'a>(
     Err(problem)
 }
 
+/// [`convert`] with this much [`shaded::DETAIL`]. An error when the textures need
+/// more than the `room` pixels of a sheet.
 fn convert_at<'a>(
     files: &Files,
     world: &str,
-    defs: impl Iterator<Item = &'a FeatureDef>,
+    defs: impl Iterator<Item = &'a FeatureDef> + Clone,
     detail: f32,
+    mut room: u64,
 ) -> Result<Converted, String> {
     let kingdoms = files.install.game() == Game::Kingdoms;
     let sides = sides(files);
@@ -661,7 +675,14 @@ fn convert_at<'a>(
     let mut models: BTreeMap<Wanted, (usize, coilbox_3do::Model)> = BTreeMap::new();
     let mut frames: BTreeMap<String, Frame> = BTreeMap::new();
     let mut left = most_bytes() / (1 + CUT_GROWTH);
-    for def in defs.filter(|def| !def.object.is_empty()) {
+    // A model is read once, for the last feature that has it.
+    let defs = defs.filter(|def| !def.object.is_empty());
+    let mut last: HashMap<Wanted, &FeatureDef> =
+        defs.clone().map(|def| (wanted_model(def), def)).collect();
+    for def in defs {
+        let Some(def) = last.remove(&wanted_model(def)) else {
+            continue;
+        };
         let (object, stone) = wanted_model(def);
         let side = sides
             .iter()
@@ -728,7 +749,13 @@ fn convert_at<'a>(
                 Some(shades) => shades.tile(&name, &frames, palette, plain),
                 None => frames.get(&name).map(|frame| plain(frame, palette)),
             };
-            tiles.extend(tile.map(|tile| (key, tile)));
+            let Some(tile) = tile else {
+                continue;
+            };
+            if !take_room(&mut room, &tile, LEAST_ROOM) {
+                return Err(too_many(tiles.len() + 1));
+            }
+            tiles.insert(key, tile);
         }
         for tile in palette_tiles(model, Some(&palette.0)) {
             tiles.insert(format!("{number}/{}", tile.name), tile.image);
@@ -1327,6 +1354,30 @@ pub(crate) mod tests {
         // in the south east.
         assert_eq!(vertices[0].pos, [16.0, 0.0, 16.0]);
         assert!(!made.folder.join("LuaGaia").exists());
+    }
+
+    #[test]
+    fn models_with_more_textures_than_a_sheet_holds_are_refused() {
+        let dir = temp_dir("room");
+        made_in(dir.clone(), &["ta_wreck_1"]);
+        let install = crate::ta_import::open(&dir.join("game")).unwrap();
+        let files = Files {
+            install: &install,
+            mission: None,
+        };
+        let defs = crate::ta_place::feature_defs(&files).unwrap();
+        // Both features have the one model, with one texture of 4 by 2.
+        let of_tank = defs
+            .values()
+            .filter(|def| def.object.eq_ignore_ascii_case("tank"));
+        assert_eq!(of_tank.clone().count(), 2);
+        let around = 2 * u64::from(LEAST_ROOM + coilbox_3do_convert::BORDER);
+        let room = (4 + around) * (2 + around);
+        let made = convert_at(&files, "", of_tank.clone(), 1.0, room).unwrap();
+        assert_eq!(made.models.len(), 1);
+        let error = convert_at(&files, "", of_tank, 1.0, room - 1).err();
+        let said = "1 textures do not fit on a 2048 pixel sheet";
+        assert_eq!(error.as_deref(), Some(said));
     }
 
     #[test]
