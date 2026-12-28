@@ -16227,6 +16227,10 @@ msgstr ""
 msgid "Coilbox reports an error."
 msgstr ""
 
+#: src/lego/pages/components/SaveModelPopover.tsx
+msgid "Coilbox saves models as <0>.s3o</0>, and this unit was imported from another format. Save it to a chosen path instead."
+msgstr ""
+
 #: src/scenario/pages/components/ImportScenarioForm.tsx
 #: src/scenario/pages/components/ShareScenarioForm.tsx
 msgid "Coilbox scenario"
