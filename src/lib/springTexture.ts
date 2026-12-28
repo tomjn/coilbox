@@ -28,9 +28,12 @@ import { onTextureArrived, textureArrived } from "./textureArrival";
  */
 export const TEAM_COLOUR = 0x1028cc;
 
-/** Textures shared for the session, keyed by URL. A game's unit atlas can be
- *  64 MiB and hundreds of its units sample it. */
+/** Textures shared for the session, keyed by URL and how they wrap. A game's
+ *  unit atlas can be 64 MiB and hundreds of its units sample it. */
 const textures = new Map<string, THREE.Texture>();
+
+/** The key of the copy of `url` whose edge is held. No URL has a space. */
+const heldKey = (url: string) => `held ${url}`;
 
 /**
  * What a texture the loader gave up on is marked with, because the file is not
@@ -60,9 +63,16 @@ export function springTextureFailed(texture: THREE.Texture): boolean {
  * Always sRGB, because the only Spring texture coilbox draws with is the one a
  * unit is painted with. The team-colour mask rides in that texture's alpha,
  * which no colour space touches.
+ *
+ * Repeats in both directions, as the engine does a unit's texture, because
+ * models name positions outside the picture (#7297). `holdEdge` is for a `.3do`
+ * tile: a face is stretched over the whole of it, so repeating would mix the
+ * opposite edge into the face's border, and the engine draws tiles from an atlas
+ * that never repeats them.
  */
-export function springTexture(url: string): THREE.Texture {
-  const cached = textures.get(url);
+export function springTexture(url: string, holdEdge = false): THREE.Texture {
+  const key = holdEdge ? heldKey(url) : url;
+  const cached = textures.get(key);
   if (cached) return cached;
 
   const clean = url.split(/[?#]/)[0];
@@ -88,12 +98,15 @@ export function springTexture(url: string): THREE.Texture {
   // which is the wrong way up for everything but a DDS. A compressed DDS cannot
   // be flipped on upload at all, so its sampling is turned upside down instead.
   texture.flipY = false;
-  if (!vZeroAtTop(clean)) {
+  if (!holdEdge) {
+    texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
+  }
+  if (!vZeroAtTop(clean)) {
     texture.repeat.set(1, -1);
     texture.offset.set(0, 1);
   }
-  textures.set(url, texture);
+  textures.set(key, texture);
   return texture;
 }
 
@@ -164,10 +177,10 @@ export function vZeroAtTop(file: string): boolean {
  * 8 MiB texture would hold every version of it on the GPU.
  */
 export function releaseSpringTexture(url: string): void {
-  const texture = textures.get(url);
-  if (!texture) return;
-  texture.dispose();
-  textures.delete(url);
+  for (const key of [url, heldKey(url)]) {
+    textures.get(key)?.dispose();
+    textures.delete(key);
+  }
 }
 
 /**
