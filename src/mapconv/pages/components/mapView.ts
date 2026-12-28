@@ -1,6 +1,6 @@
 /** Where the camera of a map's 3D view is, and the ground that it is to see. */
 
-import { Vector3 } from "three";
+import { MOUSE, TOUCH, Vector3 } from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
@@ -40,6 +40,25 @@ export function putView(handle: MapScene3D, { position, target }: View): void {
   controls.target.copy(target);
   camera.position.copy(position);
   controls.update();
+}
+
+/**
+ * Holds the camera straight above what it looks at, with north at the top, or lets it turn
+ * again, as far down as `maxPolarAngle`. The controls then straighten every view that is put
+ * to them (`putView`) and keep its distance, so whatever moves the camera stays above. They
+ * leave it a hair off the vertical, because one that is exactly above has no up.
+ */
+export function holdAbove(
+  { controls }: MapScene3D,
+  above: boolean,
+  maxPolarAngle: number,
+): void {
+  controls.maxPolarAngle = above ? 0 : maxPolarAngle;
+  controls.minAzimuthAngle = above ? 0 : Number.NEGATIVE_INFINITY;
+  controls.maxAzimuthAngle = above ? 0 : Number.POSITIVE_INFINITY;
+  // A drag moves the map, because it cannot turn it.
+  controls.mouseButtons.LEFT = above ? MOUSE.PAN : MOUSE.ROTATE;
+  controls.touches.ONE = above ? TOUCH.PAN : TOUCH.ROTATE;
 }
 
 export interface GroundPlaces {
