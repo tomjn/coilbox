@@ -10,9 +10,9 @@
 //! **sandbox**: only `table`/`string`/`math` stdlib, base-library exec hatches
 //! (`load`/`dofile`/...) removed, limits on memory, instructions and time, and
 //! a [`VFS`](vfs) shim whose backend is the **loose working directory** the user
-//! is editing (rooted at one dir, `..`-escapes rejected). That same `VFS` Lua
-//! API is what the engine exposes over packaged archives, so config stays
-//! portable between "editing loose" and "engine-loaded".
+//! is editing (rooted at one dir, `..` and links out of it rejected). That same
+//! `VFS` Lua API is what the engine exposes over packaged archives, so config
+//! stays portable between "editing loose" and "engine-loaded".
 //!
 //! The same VM serves a second job in [`unitscript`]: running a *unit* script,
 //! which is Spring Lua too but is driven a frame at a time rather than
@@ -35,8 +35,8 @@ pub use widget::{gives_orders, update_url, widget_page, WidgetInfo, WidgetPage};
 /// The path the engine would read for a VFS-relative one, spelled as the folder
 /// on disk spells it. Public because installing into a game folder has to write
 /// where the engine will look, which is the same question this crate's `VFS`
-/// answers for a read.
-pub use vfs::resolve_case;
+/// answers for a read. A caller asks [`stays_inside`] before it writes there.
+pub use vfs::{resolve_case, stays_inside};
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
