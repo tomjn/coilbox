@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { mapconvThumbUrl } from "../lib/assetUrl";
 import { errorText } from "../lib/helpers";
 import { mcImageGrid } from "./bindings";
+import { noteImage, useImageVersion } from "./imageFiles";
 import type { MetalGrid } from "./metalSpots";
 
 /**
@@ -19,6 +20,8 @@ export async function readMetalGrid(
   const bytes = new Uint8Array(await res.arrayBuffer());
   return bytes.length === width * height ? { bytes, width, height } : null;
 }
+
+const WRONG_SIZE = "the metal map file is not this map's size";
 
 /**
  * {@link readMetalGrid} as a hook. The grid is only handed back for the `src`
@@ -45,7 +48,7 @@ export function useMetalGrid(
         setState({
           src,
           grid,
-          error: grid ? null : "the metal map file is not this map's size",
+          error: grid ? null : WRONG_SIZE,
         });
       })
       .catch((e: unknown) => {
@@ -66,8 +69,8 @@ export function useMetalGrid(
 /**
  * A metal map from a source image, before it is compiled: the image's red
  * channel scaled to `width` by `height`, which is the texture's size divided by
- * 16 (`METAL_CELL`). The same shape as {@link useMetalGrid}, whose bytes it
- * reads once the worker has written them.
+ * 16 (`METAL_CELL`). The same shape as {@link useMetalGrid}. It reads again when
+ * the image's file changes, and gives the last grid until the new one is read.
  *
  * The compiler reads the metal map at that size unscaled, so an image already
  * at it gives the bytes the `.smf` will hold. One of another size is scaled
@@ -83,14 +86,18 @@ export function useImageMetalGrid(
 ): { grid: MetalGrid | null; error: string | null; settled: boolean } {
   const key =
     path && width && height ? `${path}|${width}|${height}|${nearest}` : null;
-  const [file, setFile] = useState<{
+  const version = useImageVersion(path);
+  const [state, setState] = useState<{
     key: string;
-    src: string | null;
+    grid: MetalGrid | null;
     error: string | null;
   } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the trigger to read again
   useEffect(() => {
     if (!key || !path || !width || !height) return;
     let cancelled = false;
+    // Before the read, so a change during it is seen at the next look.
+    void noteImage(path);
     mcImageGrid({
       path,
       width,
@@ -98,21 +105,19 @@ export function useImageMetalGrid(
       channel: "red",
       ...(nearest && { nearest }),
     })
-      .then((r) => {
+      .then((r) => readMetalGrid(mapconvThumbUrl(r.file), width, height))
+      .then((grid) => {
         if (!cancelled)
-          setFile({ key, src: mapconvThumbUrl(r.file), error: null });
+          setState({ key, grid, error: grid ? null : WRONG_SIZE });
       })
       .catch((e: unknown) => {
-        if (!cancelled) setFile({ key, src: null, error: errorText(e) });
+        if (!cancelled) setState({ key, grid: null, error: errorText(e) });
       });
     return () => {
       cancelled = true;
     };
-  }, [key, path, width, height, nearest]);
-  const current = file?.key === key ? file : null;
-  const read = useMetalGrid(current?.src ?? undefined, width, height);
-  if (!key) return { grid: null, error: null, settled: false };
-  if (current?.error)
-    return { grid: null, error: current.error, settled: true };
-  return read;
+  }, [key, path, width, height, nearest, version]);
+  if (state?.key !== key || !state)
+    return { grid: null, error: null, settled: false };
+  return { grid: state.grid, error: state.error, settled: true };
 }
