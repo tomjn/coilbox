@@ -1,4 +1,9 @@
-use coilbox_s3o::{read, write, Error, Model, Piece, PrimitiveType, Vertex, WriteError};
+use std::path::{Path, PathBuf};
+
+use coilbox_s3o::{
+    read, read_within, write, Error, Model, Piece, PrimitiveType, Vertex, WriteError,
+    MAX_MODEL_BYTES,
+};
 
 const AMMOBOX2: &[u8] = include_bytes!("fixtures/ammobox2.s3o");
 
@@ -166,6 +171,58 @@ fn rejects_files_that_are_not_s3o() {
     let mut truncated = AMMOBOX2[..200].to_vec();
     truncated.truncate(200);
     assert!(read(&truncated).is_err());
+}
+
+/// Every `.s3o` in a real game has to parse.
+#[test]
+#[ignore = "needs COILBOX_S3O_CORPUS set to a folder of .s3o models"]
+fn parses_the_installed_games() {
+    let Some(root) = std::env::var_os("COILBOX_S3O_CORPUS").map(PathBuf::from) else {
+        eprintln!("COILBOX_S3O_CORPUS is not set, so there is nothing to sweep.");
+        return;
+    };
+    let mut files = Vec::new();
+    collect(&root, &mut files);
+    assert!(!files.is_empty(), "no .s3o files under {}", root.display());
+
+    let mut failed = Vec::new();
+    let mut most_taken = (0, "");
+    for path in &files {
+        let bytes = std::fs::read(path).expect("reads");
+        let mut left = MAX_MODEL_BYTES;
+        match read_within(&bytes, &mut left) {
+            Ok(_) => {
+                let shown = path.to_str().unwrap_or_default();
+                most_taken = most_taken.max((MAX_MODEL_BYTES - left, shown));
+            }
+            Err(e) => failed.push(format!("{}: {e}", path.display())),
+        }
+    }
+    println!("{} files", files.len());
+    println!("the most bytes taken: {most_taken:?}");
+    assert!(
+        failed.is_empty(),
+        "{} failed:\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect(&path, out);
+        } else if path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("s3o"))
+        {
+            out.push(path);
+        }
+    }
 }
 
 fn sub(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {

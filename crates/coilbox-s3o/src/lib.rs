@@ -16,6 +16,10 @@ mod write;
 pub use read::{read, read_within, Error};
 pub use write::{write, WriteError};
 
+/// The bytes [`read`] lets one model hold. The most in the installed games is
+/// 3,233,472 bytes, for Splinter Faction's `metalextractor_up3.s3o`.
+pub const MAX_MODEL_BYTES: usize = 64 * 1024 * 1024;
+
 /// Leading bytes of every `.s3o` file, including the terminating NUL.
 pub const MAGIC: &[u8; 12] = b"Spring unit\0";
 
@@ -271,6 +275,19 @@ mod tests {
         assert!(read_within(&few, &mut left).is_ok());
         left = held - 1;
         assert_eq!(read_within(&few, &mut left), Err(Error::TooLarge));
+    }
+
+    #[test]
+    fn a_model_larger_than_a_unit_is_refused() {
+        let grid = |vertices: usize| {
+            let mut root = piece(PrimitiveType::Triangles, vertices, &[0, 1, 2]);
+            root.name = String::new();
+            file_of(root)
+        };
+        let most = (MAX_MODEL_BYTES - size_of::<Piece>() - 12) / VERTEX_SIZE;
+        assert!(read(&grid(most)).is_ok());
+        let error = read(&grid(most + 1)).unwrap_err();
+        assert_eq!(error.to_string(), "the model is larger than a unit can be");
     }
 
     #[test]
