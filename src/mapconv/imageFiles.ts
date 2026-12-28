@@ -44,10 +44,22 @@ export function onImageMoved(listener: (path: string) => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/** How many times the file at `path` has been seen to change. */
+export function imageVersion(path: string): number {
+  return versions.get(path) ?? 0;
+}
+
 /** Moves when the file at `path` has changed. */
 export function useImageVersion(path: string | undefined): number {
-  const version = useCallback(() => versions.get(path ?? "") ?? 0, [path]);
+  const version = useCallback(() => imageVersion(path ?? ""), [path]);
   return useSyncExternalStore(onImageMoved, version);
+}
+
+/** [`useImageVersion`] for whatever shows one of several files. */
+export function useImagesVersion(paths: string[]): number {
+  return useSyncExternalStore(onImageMoved, () =>
+    paths.reduce((sum, path) => sum + imageVersion(path), 0),
+  );
 }
 
 /** Looks at every picture that has been read. True when one has changed. */
