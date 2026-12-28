@@ -18,6 +18,7 @@ const extra = vi.hoisted(() => ({
   listed: [] as {
     id: string;
     previewPath: string;
+    kind?: string;
     compiledPicture?: string;
   }[],
   cardPicture: vi.fn(),
