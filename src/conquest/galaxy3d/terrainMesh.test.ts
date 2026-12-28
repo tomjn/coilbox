@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type PlanetId, planetOf } from "../planets";
+import type { GroundShading } from "./groundShader";
 import { apronPicture, apronPixels, commonEdgeColor } from "./handmadeEdge";
 import { createTerrainSurface, type HeightGrid } from "./terrain";
 import {
@@ -517,6 +518,7 @@ describe("the baked ground detail", () => {
     detail = true,
     globe?: Parameters<typeof buildTerrainMesh>[11],
     keep?: readonly unknown[],
+    ground?: GroundShading,
   ) => {
     const extension: TerrainExtension = {
       margin: 2,
@@ -548,7 +550,7 @@ describe("the baked ground detail", () => {
       mapGrid,
       detail,
       extension,
-      undefined,
+      ground,
       weights(planet, 64),
       undefined,
       globe,
@@ -776,6 +778,40 @@ describe("the baked ground detail", () => {
           expect(bake.uniforms.uTerrainClear.value).toBe(0);
         }
       }
+    });
+
+    it("tells the roads how level ground would be seen, bent or flat", () => {
+      const roads: GroundShading = {
+        roadDistance: new THREE.DataTexture(),
+        roadMask: new THREE.Texture(),
+        roadMaskSize: [1, 1],
+        roadState: new THREE.Texture(),
+        roadReach: 1,
+        frame: new THREE.Vector4(),
+        roads: planetOf("temperate").settlement.roads,
+      };
+      const drawn = (globe?: ReturnType<typeof view>) =>
+        build("temperate", true, globe, undefined, roads).sheet;
+      const bends = drawn(view(70));
+      const { code, vertex } = fragmentOf(
+        bends.mesh.material as THREE.Material,
+      );
+      expect(code).toContain("gFoot = min(gFoot, max(gLevel, gAcross));");
+      expect(vertex).toContain("varying vec4 vGroundSeen;");
+      expect(vertex).toContain("globeBend(vTerrainPos + vec3(0.0, 1.0, 0.0))");
+      // It reads both of these.
+      const at = vertex.indexOf("vGroundSeen = ");
+      expect(at).toBeGreaterThan(vertex.indexOf("globeBend(mvPosition.xyz)"));
+      expect(at).toBeGreaterThan(vertex.indexOf("vTerrainPos = "));
+
+      // A material that is never bent has no globeBend to call.
+      const flat = fragmentOf(drawn().mesh.material as THREE.Material);
+      expect(flat.vertex).toContain("vGroundSeen = ");
+      expect(flat.vertex).not.toContain("globeBend");
+
+      // The bake draws no roads.
+      const bake = fragmentOf(bends.bake?.material as THREE.Material);
+      expect(bake.vertex).not.toContain("vGroundSeen");
     });
 
     it("lights the land and the glint from the eye it is given", () => {
