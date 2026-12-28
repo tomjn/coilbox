@@ -13,13 +13,17 @@ const model = vi.hoisted(() => ({
   mid: [0, 0, 0],
 }));
 const dae = vi.hoisted(() => vi.fn());
+const daeAsked = vi.hoisted(() => vi.fn());
 
 vi.mock("../../bindings", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../bindings")>()),
   legoRead3do: async () => model,
   legoReadDae: async () => model,
   legoImport3do: async () => model,
-  legoImportDae: async () => ({ ...model, ...dae() }),
+  legoImportDae: async (args: unknown) => {
+    daeAsked(args);
+    return { ...model, ...dae() };
+  },
   legoImportGlb: async () => model,
 }));
 
@@ -104,5 +108,21 @@ describe("what readModel reports", () => {
     expect(own.file?.unit).toBe(0.01);
     const game = await report("/x/tank.dae", { unit: 0.01 }, false);
     expect(game.file?.unit).toBeNull();
+  });
+});
+
+/** A game's own model is drawn as the game draws it, with no texture out of its
+ *  materials (#7311). */
+describe("what readModel asks of an Assimp import", () => {
+  it.each([
+    ["/x/tank.dae", true, true],
+    ["/x/tank.dae", false, false],
+    ["/games/a.sdd/objects3d/tank.dae", true, false],
+  ])("reads %s, own %s, as the maker's own: %s", async (path, own, asked) => {
+    daeAsked.mockClear();
+    await readModel({ path, own });
+    expect(daeAsked).toHaveBeenCalledWith(
+      expect.objectContaining({ path, own: asked }),
+    );
   });
 });

@@ -706,14 +706,14 @@ export interface DaeImport extends S3oImport {
   /** Faces dropped for not being triangles, which is points and lines. A Spring
    *  model has no way to hold either. */
   droppedFaces: number;
-  /** How many materials the file's meshes paint with. A Spring unit has one
-   *  texture, so anything above one means the first was taken. */
+  /** How many different textures the materials name, when the first of them is
+   *  the one used, and 0 when it is not. A Spring unit has one texture. */
   imagesUsed: number;
   /** Pieces with geometry that says nothing about where a texture goes. */
   unmapped: number;
   /** Animations an `.fbx` holds, which are left out. */
   animations: number;
-  /** Pictures stored inside an `.fbx`, which are not taken out. */
+  /** Pictures stored inside the file, which are not taken out. */
   embeddedTextures: number;
   /** Whether an `.fbx` had several objects at its top level, so a root was
    *  added to hold them. */
@@ -728,12 +728,12 @@ export interface DaeImport extends S3oImport {
  * `.stl` picked off disk, as raw geometry.
  *
  * A conversion rather than a read, as a `.3do` is, though a smaller one: the
- * reader hands back triangles with a normal and a coordinate per vertex. What
- * it cannot hand back is a texture, which comes from the Lua file beside the
- * model, or failing that from the model's own material.
+ * reader hands back triangles with a normal and a coordinate per vertex. The
+ * texture comes from the Lua file beside the model. Failing that it comes from
+ * the model's own material, for an `.fbx` and for a file of the maker's `own`.
  */
 export const legoImportDae = defineCommand<
-  { path: string; id: string },
+  { path: string; id: string; own?: boolean },
   DaeImport
 >("coilbox-lego", "lego_import_dae");
 

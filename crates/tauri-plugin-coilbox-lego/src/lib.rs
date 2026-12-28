@@ -1382,7 +1382,7 @@ fn model_extension(path: &std::path::Path) -> String {
 /// none because the guess was wrong costs the unit its picture.
 #[tauri::command]
 async fn lego_read_dae(path: String) -> CliResult {
-    let (meta, model) = match assimp::read_model(Path::new(&path)) {
+    let (meta, model) = match assimp::read_model(Path::new(&path), false) {
         Ok(read) => read,
         Err(e) => return CliResult::err(e),
     };
@@ -1403,31 +1403,26 @@ async fn lego_read_dae(path: String) -> CliResult {
 /// smaller though, because the reader already produces triangles with a normal
 /// and a coordinate per vertex, and a piece tree carrying only translations.
 ///
-/// The texture comes from the Lua file beside the model where there is one, and
-/// from the model's own material where there is not. That is the engine's own
-/// order of preference, with the metafile winning, and it matters because
-/// Collada names no texture in the model at all.
+/// The texture comes from the Lua file beside the model where it names one. For
+/// an `.fbx`, and for a file of the game maker's `own`, it otherwise comes from
+/// the model's material. A game's own model gets none from there, because the
+/// engine drops the materials.
 #[tauri::command]
-async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String) -> CliResult {
+async fn lego_import_dae<R: Runtime>(
+    app: AppHandle<R>,
+    path: String,
+    id: String,
+    own: Option<bool>,
+) -> CliResult {
     if !valid_id(&id) {
         return CliResult::err(format!("invalid id: {id}"));
     }
     let file = PathBuf::from(&path);
-    let (meta, model) = match assimp::read_model(&file) {
+    let (meta, model) = match assimp::read_model(&file, own.unwrap_or(false)) {
         Ok(read) => read,
         Err(e) => return CliResult::err(e),
     };
-    let tex1 = if meta.tex1.trim().is_empty() {
-        model.material_texture.clone().unwrap_or_default()
-    } else {
-        meta.tex1.trim().to_string()
-    };
-    let tex2 = meta.tex2.trim().to_string();
-
-    let mut converted = assimp::to_s3o(&model, &tex1, &tex2);
-    if assimp::is_disk_only(&file) && assimp::paints_with_dds(&file, &tex1) {
-        assimp::flip_v(&mut converted.root);
-    }
+    let (converted, textures) = assimp::paint(&file, &meta, &model);
     let imported = match import::import(&converted) {
         Ok(imported) => imported,
         Err(e) => return CliResult::err(e),
@@ -1456,8 +1451,8 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         "height": converted.height,
         "mid": converted.mid,
         "root": imported.root,
-        "texture": import_colour_texture(&store, &file, &tex1, &meta),
-        "texture2": import_texture(&store, &file, &tex2),
+        "texture": import_colour_texture(&store, &file, &converted.texture1, &meta),
+        "texture2": import_texture(&store, &file, &converted.texture2),
         "meshes": imported.meshes,
         "vertices": imported.vertices,
         "triangles": imported.triangles,
@@ -1467,7 +1462,7 @@ async fn lego_import_dae<R: Runtime>(app: AppHandle<R>, path: String, id: String
         // reader so this can say it rather than lose it quietly.
         "transformed": model.notes.transformed,
         "droppedFaces": model.notes.dropped_faces,
-        "imagesUsed": model.notes.materials,
+        "imagesUsed": textures,
         "unmapped": model.notes.unmapped,
         "animations": model.notes.animations,
         "embeddedTextures": model.notes.embedded_textures,

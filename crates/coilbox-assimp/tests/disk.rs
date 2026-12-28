@@ -259,6 +259,7 @@ fn the_texture_is_the_first_one_a_material_in_use_names() {
         .replace("\tC: \"OO\",301,201\n", "\tC: \"OO\",300,201\n");
     let model = fbx(&text);
     assert_eq!(model.notes.materials, 2);
+    assert_eq!(model.notes.textures, 1);
     assert_eq!(model.material_texture.as_deref(), Some("corners.png"));
 }
 

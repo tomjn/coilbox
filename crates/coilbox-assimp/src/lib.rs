@@ -43,11 +43,14 @@ pub const EXTENSIONS: [&str; 5] = ["3ds", "dae", "lwo", "obj", "blend"];
 /// The values are `aiComponent_*` from Assimp's `config.h`, which are the same
 /// in the 4.0.1 the engine vendors and the 6.0.5 we build against.
 ///
-/// Materials being in that list is not a mistake, and does not stop
-/// [`material_texture`](Model::material_texture) working: the flag discards
-/// embedded texture pixels and material objects, while the texture *name*
-/// property this reads survives on the material Assimp hands back.
-const REMOVE_COMPONENTS: i32 = 0x40 | 0x80 | 0x100 | 0x200 | 0x800;
+/// With the materials gone no texture name is left, in the engine or here, so
+/// [`read_own`] keeps them.
+const REMOVE_COMPONENTS: i32 = 0x40 | TEXTURES | 0x100 | 0x200 | MATERIALS;
+
+/// The two of [`REMOVE_COMPONENTS`] that say what a model is painted with.
+/// Textures are the pictures stored inside a file.
+const TEXTURES: i32 = 0x80;
+const MATERIALS: i32 = 0x800;
 
 /// One drawable batch: an indexed triangle list sharing a single texture.
 ///
@@ -105,6 +108,9 @@ pub struct Notes {
     /// Distinct materials the file's meshes paint with. A Spring unit has one
     /// texture, so anything above one means only the first can be used.
     pub materials: usize,
+    /// Different colour textures those materials name. Only [`read_own`] and
+    /// [`read_from_disk`] count them.
+    pub textures: usize,
     /// Pieces the metafile gave a parent that does not exist, or a chain of
     /// parents that never reaches the root. The engine logs these and leaves
     /// them out of the model, so they are left out here too.
@@ -114,7 +120,7 @@ pub struct Notes {
     /// Animations left behind. Only [`read_from_disk`] counts them.
     pub animations: usize,
     /// Pictures stored inside the file, which are not taken out. Only
-    /// [`read_from_disk`] counts them.
+    /// [`read_own`] and [`read_from_disk`] count them.
     pub embedded_textures: usize,
     /// Whether the file has several pieces at its top level, so its own scene
     /// node was kept as the root that holds them. Only [`read_from_disk`] says.
@@ -134,12 +140,9 @@ pub struct Model {
     /// The bounding box, as measured or as the metafile overrides it.
     pub mins: [f32; 3],
     pub maxs: [f32; 3],
-    /// The texture the file's own material names, if it names one.
-    ///
-    /// A `.dae` carries no Spring texture binding, so this is often the only
-    /// clue in the file itself. It is the lowest priority of the three sources
-    /// the engine consults, and the caller applies the other two: the Lua
-    /// metafile beside the model, and a search by model name.
+    /// The file name of the colour texture the file's own materials name. Only
+    /// [`read_own`] and [`read_from_disk`] give one, because the engine draws
+    /// none of its formats with it.
     pub material_texture: Option<String>,
     /// Whether the engine inverts the alpha of `tex1` for this model, which is
     /// where the team colour mask is. From the metafile, true by default.
@@ -165,6 +168,27 @@ pub fn read(bytes: &[u8], hint: &str) -> Result<Model, String> {
 /// `fliptextures`. The texture names and `invertteamcolor` are left to the
 /// caller, which is the one that loads textures.
 pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, String> {
+    read_engine_format(bytes, hint, meta, false)
+}
+
+/// Read a model the game maker picked off disk as [`read_with`] does, and keep
+/// what it says it is painted with. A game's own model is read without this,
+/// because the engine drops the materials.
+pub fn read_own(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, String> {
+    read_engine_format(bytes, hint, meta, true)
+}
+
+fn read_engine_format(
+    bytes: &[u8],
+    hint: &str,
+    meta: &Metafile,
+    keep_materials: bool,
+) -> Result<Model, String> {
+    let removed = if keep_materials {
+        REMOVE_COMPONENTS & !(MATERIALS | TEXTURES)
+    } else {
+        REMOVE_COMPONENTS
+    };
     let mut owned;
     let bytes = if meta.node_names_from_ids {
         owned = bytes.to_vec();
@@ -178,7 +202,7 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
             builder
                 .with_post_process(import_flags())
                 // The key is `AI_CONFIG_PP_RVC_FLAGS` from Assimp's `config.h`.
-                .with_property_int("PP_RVC_FLAGS", REMOVE_COMPONENTS)
+                .with_property_int("PP_RVC_FLAGS", removed)
                 // A Collada file states the size of its own unit, and Assimp
                 // multiplies the root node's transform by it. The engine keeps that
                 // scale on the root piece alone: it never lets a parent's scale into
@@ -201,6 +225,13 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
         materials: distinct_materials(&scene),
         ..Notes::default()
     };
+    let mut texture = None;
+    if keep_materials {
+        let textures = disk::colour_textures(&scene);
+        notes.textures = disk::different(&textures);
+        notes.embedded_textures = scene.num_textures();
+        texture = textures.into_iter().next();
+    }
     let mut flat = Vec::new();
     let mut done = HashSet::new();
     let mut by_name = HashMap::new();
@@ -223,7 +254,7 @@ pub fn read_with(bytes: &[u8], hint: &str, meta: &Metafile) -> Result<Model, Str
     };
     Ok(Model {
         unit,
-        ..sized(piece, meta, notes, material_texture(&scene))
+        ..sized(piece, meta, notes, texture)
     })
 }
 
@@ -800,20 +831,6 @@ fn bounds(piece: &Piece, parent: [f32; 3]) -> ([f32; 3], [f32; 3]) {
         return ([0.0; 3], [0.0; 3]);
     }
     (mins, maxs)
-}
-
-/// The texture the first material names, probing the same three slots the
-/// engine probes in `FindTextures`. Diffuse beats the other two, because the
-/// engine looks at it last and overwrites what it found before.
-fn material_texture(scene: &Scene) -> Option<String> {
-    let material = scene.material(0)?;
-    [
-        TextureType::Diffuse,
-        TextureType::Unknown,
-        TextureType::Specular,
-    ]
-    .into_iter()
-    .find_map(|slot| texture_in(&material, slot))
 }
 
 /// The last texture a material names in one slot.
