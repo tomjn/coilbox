@@ -511,6 +511,66 @@ describe("a battle whose incursion expires while it is open", () => {
   });
 });
 
+describe("who a battle was fought against", () => {
+  /** Fight to a victory, then show the hook the conquest that win saved. */
+  async function winAs(state: ConquestState, mode: "attack" | "defend") {
+    store.state = state;
+    const hook = renderHook(
+      (props: { state: ConquestState; mode: "attack" | "defend" }) =>
+        useConquestBattleRun(galaxy, props.state, ironcoast, props.mode),
+      { initialProps: { state, mode } },
+    );
+    await act(() => hook.result.current.start());
+    await waitFor(() => expect(hook.result.current.phase).toBe("victory"));
+    const [, saved] = saveFor.mock.calls[0] as unknown as [
+      string,
+      ConquestState,
+    ];
+    expect(saved.owners.ironcoast).toBe("west");
+    // The page passes "attack" once no incursion is left.
+    hook.rerender({ state: saved, mode: "attack" });
+    return hook.result;
+  }
+  const held = (owner: string): ConquestState => ({
+    ...freshState(),
+    owners: { ...freshState().owners, ironcoast: owner },
+  });
+
+  it("is still the faction attacked once the location is the player's", async () => {
+    const result = await winAs(held("east"), "attack");
+    expect(result.current.enemyFactionId).toBe("east");
+  });
+
+  it("is still the faction that invaded once a defence is won", async () => {
+    const result = await winAs(
+      {
+        ...held("west"),
+        incursions: [
+          { nodeId: "ironcoast", factionId: "east", expiresOnTurn: 3 },
+        ],
+      },
+      "defend",
+    );
+    expect(result.current.enemyFactionId).toBe("east");
+  });
+
+  it("is still nobody once a neutral location is taken", async () => {
+    const result = await winAs(held("neutral"), "attack");
+    expect(result.current.enemyFactionId).toBe("neutral");
+  });
+
+  it("follows the conquest until the battle starts", () => {
+    const { result, rerender } = renderHook(
+      (state: ConquestState) =>
+        useConquestBattleRun(galaxy, state, ironcoast, "attack"),
+      { initialProps: held("east") },
+    );
+    expect(result.current.enemyFactionId).toBe("east");
+    rerender(held("neutral"));
+    expect(result.current.enemyFactionId).toBe("neutral");
+  });
+});
+
 describe("the other fights at a scenario location", () => {
   it("defends it as a skirmish on the scenario's map", async () => {
     const state: ConquestState = {
