@@ -317,7 +317,6 @@ import { MapPreview3D } from "./components/MapPreview3D";
 import { tooManyUnits } from "./components/MapSize";
 import { MapSizeSection } from "./components/MapSizeSection";
 import { MapToolRail } from "./components/MapToolRail";
-import { useToolHotkeys } from "./components/useToolHotkeys";
 import { MeasureToolProvider } from "./components/MeasureToolPanel";
 import {
   useFolderDetailTexture,
@@ -389,6 +388,7 @@ import { useSunTool } from "./components/useSunTool";
 import { useSymmetryLayer } from "./components/useSymmetryLayer";
 import { useTerrainLayerSwitches } from "./components/useTerrainLayerSwitches";
 import { useTileToolState } from "./components/useTileToolState";
+import { useToolHotkeys } from "./components/useToolHotkeys";
 import { WorldSelect } from "./components/WorldSelect";
 
 /** Where the outcome of writing or removing one kept file is shown. */
