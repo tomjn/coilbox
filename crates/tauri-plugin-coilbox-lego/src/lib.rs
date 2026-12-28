@@ -37,7 +37,7 @@ use coilbox_springlua::unitscript;
 use picoframe_core::CliResult;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use tauri::{
@@ -1008,6 +1008,41 @@ impl From<&coilbox_s3o::Piece> for ReadPiece {
 /// MiB, so this is generous and still bounds a mistaken pick.
 const MAX_MODEL_BYTES: u64 = 64 * 1024 * 1024;
 
+/// A model file's bytes, unless there are more than `most` of them.
+fn read_model_file(file: &Path, most: u64) -> Result<Vec<u8>, String> {
+    let path = file.display();
+    let size = std::fs::metadata(file)
+        .map_err(|e| format!("could not read {path}: {e}"))?
+        .len();
+    if size > most {
+        return Err(format!(
+            "{path} is {size} bytes, which is far larger than any unit model"
+        ));
+    }
+    std::fs::read(file).map_err(|e| format!("could not read {path}: {e}"))
+}
+
+/// Answer a command with what `work` gives. It reads a model, so it is not run on
+/// a thread of the async runtime, where a slow one would hold up other commands.
+async fn read_apart(
+    work: impl FnOnce() -> Result<serde_json::Value, String> + Send + 'static,
+) -> CliResult {
+    match tauri::async_runtime::spawn_blocking(work).await {
+        Ok(Ok(value)) => CliResult::ok(value),
+        Ok(Err(e)) => CliResult::err(e),
+        Err(e) => CliResult::err(format!("reading the model failed: {e}")),
+    }
+}
+
+/// Store the shapes of the unit `id`, with `base` as the unit builder's folder.
+fn store_geometry(base: &Path, id: &str, blob: &[u8]) -> Result<(), String> {
+    let geometry = base.join("geometry");
+    std::fs::create_dir_all(&geometry)
+        .map_err(|e| format!("could not create the geometry folder: {e}"))?;
+    std::fs::write(geometry.join(format!("{id}.bin.gz")), blob)
+        .map_err(|e| format!("could not store the geometry: {e}"))
+}
+
 /// `lego_read_s3o` parses a `.s3o` the user picked, for the builder to try to
 /// recover a project from.
 ///
@@ -1016,24 +1051,14 @@ const MAX_MODEL_BYTES: u64 = 64 * 1024 * 1024;
 /// question about the parts pack, and the pack lives in the frontend.
 #[tauri::command]
 async fn lego_read_s3o(path: String) -> CliResult {
-    let file = PathBuf::from(&path);
-    let size = match std::fs::metadata(&file) {
-        Ok(meta) => meta.len(),
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    if size > MAX_MODEL_BYTES {
-        return CliResult::err(format!(
-            "{path} is {size} bytes, which is far larger than any unit model"
-        ));
-    }
-    let bytes = match std::fs::read(&file) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let model = match coilbox_s3o::read(&bytes) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
+    read_apart(move || read_s3o(Path::new(&path))).await
+}
+
+/// What [`lego_read_s3o`] does. Blocks.
+fn read_s3o(file: &Path) -> Result<serde_json::Value, String> {
+    let path = file.display();
+    let bytes = read_model_file(file, MAX_MODEL_BYTES)?;
+    let model = coilbox_s3o::read(&bytes).map_err(|e| format!("could not read {path}: {e}"))?;
     let out = ReadModel {
         radius: model.radius,
         height: model.height,
@@ -1042,10 +1067,7 @@ async fn lego_read_s3o(path: String) -> CliResult {
         texture2: model.texture2.clone(),
         root: ReadPiece::from(&model.root),
     };
-    match serde_json::to_value(&out) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not describe {path}: {e}")),
-    }
+    serde_json::to_value(&out).map_err(|e| format!("could not describe {path}: {e}"))
 }
 
 /// `lego_save_s3o` writes a model alone to an exact path, and nothing else.
@@ -1240,64 +1262,41 @@ async fn lego_import_s3o<R: Runtime>(app: AppHandle<R>, path: String, id: String
     if !valid_id(&id) {
         return CliResult::err(format!("invalid id: {id}"));
     }
-    let file = PathBuf::from(&path);
-    let size = match std::fs::metadata(&file) {
-        Ok(meta) => meta.len(),
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    if size > MAX_MODEL_BYTES {
-        return CliResult::err(format!(
-            "{path} is {size} bytes, which is far larger than any unit model"
-        ));
-    }
-    let bytes = match std::fs::read(&file) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let model = match coilbox_s3o::read(&bytes) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let imported = match import::import(&model) {
-        Ok(imported) => imported,
-        Err(e) => return CliResult::err(e),
-    };
-    if imported.meshes == 0 {
-        return CliResult::err(format!(
-            "{path} has no geometry in it, so there is nothing to import."
-        ));
-    }
-
     let base = match lego_dir(&app) {
         Ok(dir) => dir,
         Err(e) => return CliResult::err(e),
     };
-    let geometry = base.join("geometry");
-    if let Err(e) = std::fs::create_dir_all(&geometry) {
-        return CliResult::err(format!("could not create the geometry folder: {e}"));
+    read_apart(move || import_s3o(&base, Path::new(&path), &id)).await
+}
+
+/// What [`lego_import_s3o`] does, with `base` as the unit builder's folder.
+/// Nothing is written until the model has been read. Blocks.
+fn import_s3o(base: &Path, file: &Path, id: &str) -> Result<serde_json::Value, String> {
+    let path = file.display();
+    let bytes = read_model_file(file, MAX_MODEL_BYTES)?;
+    let model = coilbox_s3o::read(&bytes).map_err(|e| format!("could not read {path}: {e}"))?;
+    let imported = import::import(&model)?;
+    if imported.meshes == 0 {
+        return Err(format!(
+            "{path} has no geometry in it, so there is nothing to import."
+        ));
     }
-    if let Err(e) = std::fs::write(geometry.join(format!("{id}.bin.gz")), &imported.blob) {
-        return CliResult::err(format!("could not store the geometry: {e}"));
-    }
+    store_geometry(base, id, &imported.blob)?;
 
     let store = base.join("textures");
-    let out = json!({
+    Ok(json!({
         "radius": model.radius,
         "height": model.height,
         "mid": model.mid,
         "root": imported.root,
-        "texture": import_texture(&store, &file, &model.texture1),
-        "texture2": import_texture(&store, &file, &model.texture2),
+        "texture": import_texture(&store, file, &model.texture1),
+        "texture2": import_texture(&store, file, &model.texture2),
         "meshes": imported.meshes,
         "vertices": imported.vertices,
         "triangles": imported.triangles,
         "converted": imported.converted,
         "bytes": imported.blob.len(),
-    });
-    match serde_json::to_value(out) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not describe {path}: {e}")),
-    }
+    }))
 }
 
 /// `lego_geometry_save` writes a document's geometry sidecar from bytes the
@@ -1336,28 +1335,21 @@ async fn lego_geometry_save<R: Runtime>(
 /// way: it becomes `"00"`, so that candidate is asked for too.
 #[tauri::command]
 async fn lego_read_3do(path: String) -> CliResult {
-    let bytes = match std::fs::read(&path) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let model = match coilbox_3do::read(&bytes) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let mut names: Vec<String> = Vec::new();
-    for piece in model.root.walk() {
-        for prim in &piece.primitives {
-            let coilbox_3do::Texture::Name(name) = &prim.texture else {
-                continue;
-            };
-            for candidate in [format!("{name}00"), name.clone()] {
-                if !names.contains(&candidate) {
-                    names.push(candidate);
-                }
-            }
-        }
-    }
-    CliResult::ok(json!({ "textures": names }))
+    read_apart(move || read_3do(Path::new(&path))).await
+}
+
+/// What [`lego_read_3do`] does. Blocks.
+fn read_3do(file: &Path) -> Result<serde_json::Value, String> {
+    let bytes = read_model_file(file, MAX_MODEL_BYTES)?;
+    let model =
+        coilbox_3do::read(&bytes).map_err(|e| format!("could not read {}: {e}", file.display()))?;
+    let mut held = HashSet::new();
+    let names: Vec<String> = atlas3do::tile_names(&model)
+        .into_iter()
+        .flat_map(|name| [format!("{name}00"), name])
+        .filter(|candidate| held.insert(candidate.clone()))
+        .collect();
+    Ok(json!({ "textures": names }))
 }
 
 /// The extension a model file carries, lower cased, which is the hint Assimp
@@ -1427,13 +1419,7 @@ async fn lego_import_dae<R: Runtime>(
         Err(e) => return CliResult::err(e),
     };
     let own = own.unwrap_or(false);
-    let imported =
-        tauri::async_runtime::spawn_blocking(move || import_dae(&base, Path::new(&path), &id, own));
-    match imported.await {
-        Ok(Ok(value)) => CliResult::ok(value),
-        Ok(Err(e)) => CliResult::err(e),
-        Err(e) => CliResult::err(format!("reading the model failed: {e}")),
-    }
+    read_apart(move || import_dae(&base, Path::new(&path), &id, own)).await
 }
 
 /// What [`lego_import_dae`] does, with `base` as the unit builder's folder.
@@ -1451,12 +1437,7 @@ fn import_dae(base: &Path, file: &Path, id: &str, own: bool) -> Result<serde_jso
             file.display()
         ));
     }
-
-    let geometry = base.join("geometry");
-    std::fs::create_dir_all(&geometry)
-        .map_err(|e| format!("could not create the geometry folder: {e}"))?;
-    std::fs::write(geometry.join(format!("{id}.bin.gz")), &imported.blob)
-        .map_err(|e| format!("could not store the geometry: {e}"))?;
+    store_geometry(base, id, &imported.blob)?;
 
     let store = base.join("textures");
     Ok(json!({
@@ -1517,27 +1498,22 @@ async fn lego_import_3do<R: Runtime>(app: AppHandle<R>, path: String, id: String
     if !valid_id(&id) {
         return CliResult::err(format!("invalid id: {id}"));
     }
-    let file = PathBuf::from(&path);
-    let size = match std::fs::metadata(&file) {
-        Ok(meta) => meta.len(),
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
+    let base = match lego_dir(&app) {
+        Ok(dir) => dir,
+        Err(e) => return CliResult::err(e),
     };
-    if size > MAX_MODEL_BYTES {
-        return CliResult::err(format!(
-            "{path} is {size} bytes, which is far larger than any unit model"
-        ));
-    }
-    let bytes = match std::fs::read(&file) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let model = match coilbox_3do::read(&bytes) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
+    read_apart(move || import_3do(&base, Path::new(&path), &id)).await
+}
 
-    let (mut tiles, wanted) = read_tiles(&file, &model);
-    let palette = texture::find_palette_beside_model(&file)
+/// What [`lego_import_3do`] does, with `base` as the unit builder's folder.
+/// Nothing is written until the model has been read. Blocks.
+fn import_3do(base: &Path, file: &Path, id: &str) -> Result<serde_json::Value, String> {
+    let path = file.display();
+    let bytes = read_model_file(file, MAX_MODEL_BYTES)?;
+    let model = coilbox_3do::read(&bytes).map_err(|e| format!("could not read {path}: {e}"))?;
+
+    let (mut tiles, wanted) = read_tiles(file, &model);
+    let palette = texture::find_palette_beside_model(file)
         .and_then(|p| std::fs::read(p).ok())
         .and_then(|bytes| coilbox_3do::read_palette(&bytes));
     tiles.extend(atlas3do::palette_tiles(&model, palette.as_ref()));
@@ -1549,15 +1525,11 @@ async fn lego_import_3do<R: Runtime>(app: AppHandle<R>, path: String, id: String
     // does (issue #2623). Only when it holds every tile this model needs: a
     // sheet missing one is left alone and a fresh sheet is packed exactly as
     // before, the same fallback the batch itself takes on its own second run.
-    let (rects, image, sheet_name, reused_sheet) = match find_reusable_sheet(&file, &held) {
+    let (rects, image, sheet_name, reused_sheet) = match find_reusable_sheet(file, &held) {
         Some((rects, image, name)) => (rects, image, name, true),
         None => {
-            let packed = match atlas3do::pack(&tiles) {
-                Ok(packed) => packed,
-                Err(e) => {
-                    return CliResult::err(format!("could not build a texture for {path}: {e}"))
-                }
-            };
+            let packed = atlas3do::pack(&tiles)
+                .map_err(|e| format!("could not build a texture for {path}: {e}"))?;
             // Named after the unit rather than after anything in the file,
             // because the sheet did not exist until now and nothing else is
             // going to want it.
@@ -1570,34 +1542,17 @@ async fn lego_import_3do<R: Runtime>(app: AppHandle<R>, path: String, id: String
         }
     };
 
-    let imported = match import::import_3do(&model, &rects) {
-        Ok(imported) => imported,
-        Err(e) => return CliResult::err(e),
-    };
+    let imported = import::import_3do(&model, &rects)?;
     if imported.meshes == 0 {
-        return CliResult::err(format!(
+        return Err(format!(
             "{path} has no geometry in it, so there is nothing to import."
         ));
     }
+    store_geometry(base, id, &imported.blob)?;
 
-    let base = match lego_dir(&app) {
-        Ok(dir) => dir,
-        Err(e) => return CliResult::err(e),
-    };
-    let geometry = base.join("geometry");
-    if let Err(e) = std::fs::create_dir_all(&geometry) {
-        return CliResult::err(format!("could not create the geometry folder: {e}"));
-    }
-    if let Err(e) = std::fs::write(geometry.join(format!("{id}.bin.gz")), &imported.blob) {
-        return CliResult::err(format!("could not store the geometry: {e}"));
-    }
+    let texture = store_sheet(&base.join("textures"), &image, &sheet_name)?;
 
-    let texture = match store_sheet(&base.join("textures"), &image, &sheet_name) {
-        Ok(value) => value,
-        Err(e) => return CliResult::err(e),
-    };
-
-    let out = json!({
+    Ok(json!({
         "radius": model.radius,
         "height": model.height,
         "mid": model.mid,
@@ -1615,11 +1570,7 @@ async fn lego_import_3do<R: Runtime>(app: AppHandle<R>, path: String, id: String
         "basePlateFaces": imported.base_plate_faces,
         "tiles": wanted,
         "sheetReused": reused_sheet,
-    });
-    match serde_json::to_value(out) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not describe {path}: {e}")),
-    }
+    }))
 }
 
 /// The largest `.glb` worth reading.
@@ -1652,45 +1603,26 @@ async fn lego_import_glb<R: Runtime>(app: AppHandle<R>, path: String, id: String
     if !valid_id(&id) {
         return CliResult::err(format!("invalid id: {id}"));
     }
-    let file = PathBuf::from(&path);
-    let size = match std::fs::metadata(&file) {
-        Ok(meta) => meta.len(),
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    if size > MAX_GLB_BYTES {
-        return CliResult::err(format!(
-            "{path} is {size} bytes, which is far larger than any unit model"
-        ));
-    }
-    let bytes = match std::fs::read(&file) {
-        Ok(bytes) => bytes,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let model = match glb::read(&bytes, &file) {
-        Ok(model) => model,
-        Err(e) => return CliResult::err(format!("could not read {path}: {e}")),
-    };
-    let imported = match import::import_glb(&model) {
-        Ok(imported) => imported,
-        Err(e) => return CliResult::err(e),
-    };
-    if imported.meshes == 0 {
-        return CliResult::err(format!(
-            "{path} has no geometry in it, so there is nothing to import."
-        ));
-    }
-
     let base = match lego_dir(&app) {
         Ok(dir) => dir,
         Err(e) => return CliResult::err(e),
     };
-    let geometry = base.join("geometry");
-    if let Err(e) = std::fs::create_dir_all(&geometry) {
-        return CliResult::err(format!("could not create the geometry folder: {e}"));
+    read_apart(move || import_glb(&base, Path::new(&path), &id)).await
+}
+
+/// What [`lego_import_glb`] does, with `base` as the unit builder's folder.
+/// Nothing is written until the model has been read. Blocks.
+fn import_glb(base: &Path, file: &Path, id: &str) -> Result<serde_json::Value, String> {
+    let path = file.display();
+    let bytes = read_model_file(file, MAX_GLB_BYTES)?;
+    let model = glb::read(&bytes, file).map_err(|e| format!("could not read {path}: {e}"))?;
+    let imported = import::import_glb(&model)?;
+    if imported.meshes == 0 {
+        return Err(format!(
+            "{path} has no geometry in it, so there is nothing to import."
+        ));
     }
-    if let Err(e) = std::fs::write(geometry.join(format!("{id}.bin.gz")), &imported.blob) {
-        return CliResult::err(format!("could not store the geometry: {e}"));
-    }
+    store_geometry(base, id, &imported.blob)?;
 
     // A picture that could not be decoded is reported the way a missing one is:
     // the model still opens, and it names what it wanted so somebody can point
@@ -1715,7 +1647,7 @@ async fn lego_import_glb<R: Runtime>(app: AppHandle<R>, path: String, id: String
         }),
     };
 
-    let out = json!({
+    Ok(json!({
         // No header to pin. An `.s3o` ships a collision sphere its author set,
         // and re-exporting must not quietly change it. A `.glb` has never held
         // one, so the builder measures it like a unit built out of parts.
@@ -1738,11 +1670,7 @@ async fn lego_import_glb<R: Runtime>(app: AppHandle<R>, path: String, id: String
         "folded": model.folded,
         "teamMask": team_mask,
         "missingImage": missing,
-    });
-    match serde_json::to_value(out) {
-        Ok(value) => CliResult::ok(value),
-        Err(e) => CliResult::err(format!("could not describe {path}: {e}")),
-    }
+    }))
 }
 
 /// Read every tile a `.3do` names off the disk beside it.
@@ -1753,17 +1681,7 @@ async fn lego_import_glb<R: Runtime>(app: AppHandle<R>, path: String, id: String
 /// nothing at all (issue #2610): the engine resolves it to `"00"` the same as
 /// any other name, so it is asked for here the same way.
 fn read_tiles(model_file: &Path, model: &coilbox_3do::Model) -> (Vec<atlas3do::Tile>, usize) {
-    let mut names: Vec<String> = Vec::new();
-    for piece in model.root.walk() {
-        for prim in &piece.primitives {
-            if let coilbox_3do::Texture::Name(name) = &prim.texture {
-                if !names.iter().any(|held| held == name) {
-                    names.push(name.clone());
-                }
-            }
-        }
-    }
-
+    let names = atlas3do::tile_names(model);
     let wanted = names.len();
     let tiles = names
         .into_iter()
@@ -4298,6 +4216,106 @@ mod tests {
         let given = |key: &str| command.get_envs().find(|(k, _)| *k == key).map(|(_, v)| v);
         assert_eq!(given("LD_LIBRARY_PATH"), Some(None));
         assert_eq!(given("XDG_DATA_DIRS"), Some(Some("/usr/share".as_ref())));
+    }
+
+    /// Quads that fit in the largest file, and are more than a unit can hold as
+    /// triangles.
+    fn too_large_s3o() -> Vec<u8> {
+        let vertex = coilbox_s3o::Vertex {
+            pos: [0.0; 3],
+            normal: [0.0, 1.0, 0.0],
+            uv: [0.0; 2],
+        };
+        // Four bytes for each corner in the file, and six as triangles.
+        let quads = coilbox_s3o::MAX_MODEL_BYTES / (4 * 5);
+        coilbox_s3o::write(&coilbox_s3o::Model {
+            radius: 1.0,
+            height: 1.0,
+            mid: [0.0; 3],
+            texture1: String::new(),
+            texture2: String::new(),
+            root: coilbox_s3o::Piece {
+                name: "a".into(),
+                primitive_type: coilbox_s3o::PrimitiveType::Quads,
+                offset: [0.0; 3],
+                vertices: vec![vertex; 4],
+                indices: [0, 1, 2, 3].repeat(quads),
+                children: Vec::new(),
+            },
+        })
+        .expect("write")
+    }
+
+    /// A `.3do` with one piece of as many vertices as the largest file holds.
+    fn too_large_3do() -> Vec<u8> {
+        let mut out = vec![0; MAX_MODEL_BYTES as usize];
+        let vertices = coilbox_3do::OBJECT_SIZE + 4;
+        let count = (out.len() - vertices) / 12;
+        for (at, value) in [(0, 1), (4, count), (28, vertices - 4), (36, vertices)] {
+            out[at..at + 4].copy_from_slice(&(value as u32).to_le_bytes());
+        }
+        out
+    }
+
+    /// Two objects that draw one mesh, which has half of what a unit can hold and
+    /// a little more.
+    fn too_large_glb() -> Vec<u8> {
+        let vertices = coilbox_s3o::MAX_MODEL_BYTES / 2 / coilbox_s3o::VERTEX_SIZE;
+        let bin = vec![0; vertices * 12];
+        glb::tests::container(
+            &json!({
+                "asset": { "version": "2.0" },
+                "scenes": [{ "nodes": [0] }],
+                "nodes": [{ "mesh": 0, "children": [1] }, { "mesh": 0 }],
+                "meshes": [{ "primitives": [{ "attributes": { "POSITION": 0 } }] }],
+                "accessors": [
+                    { "bufferView": 0, "componentType": 5126, "count": vertices, "type": "VEC3" },
+                ],
+                "bufferViews": [{ "buffer": 0, "byteLength": bin.len() }],
+                "buffers": [{ "byteLength": bin.len() }],
+            }),
+            &bin,
+        )
+    }
+
+    #[test]
+    fn a_model_that_is_refused_leaves_no_shapes_behind() {
+        type Import = fn(&Path, &Path, &str) -> Result<serde_json::Value, String>;
+        let dir = tempfile::tempdir().expect("tempdir");
+        let base = dir.path().join("lego");
+        let models: [(&str, Vec<u8>, Import); 3] = [
+            ("grid.s3o", too_large_s3o(), import_s3o),
+            ("grid.3do", too_large_3do(), import_3do),
+            ("grid.glb", too_large_glb(), import_glb),
+        ];
+        for (name, bytes, import) in models {
+            let file = dir.path().join(name);
+            std::fs::write(&file, bytes).expect("write");
+            let error = import(&base, &file, "unit").expect_err(name);
+            let path = file.display();
+            assert_eq!(
+                error,
+                format!("could not read {path}: the model is larger than a unit can be")
+            );
+            assert!(!base.exists(), "{name}");
+        }
+
+        let file = dir.path().join("two.glb");
+        std::fs::write(&file, glb::tests::two_pieces()).expect("write");
+        import_glb(&base, &file, "unit").expect("import");
+        assert!(base.join("geometry/unit.bin.gz").is_file());
+    }
+
+    #[test]
+    fn a_file_over_the_limit_is_refused_before_it_is_read() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let path = dir.path().join("huge.3do");
+        let file = std::fs::File::create(&path).expect("create");
+        file.set_len(MAX_MODEL_BYTES + 1).expect("set_len");
+        for read in [read_3do, read_s3o] {
+            let error = read(&path).expect_err("too large");
+            assert!(error.contains("far larger than any unit model"), "{error}");
+        }
     }
 
     /// A game folder holding an Assimp model and the one texture it names, two
