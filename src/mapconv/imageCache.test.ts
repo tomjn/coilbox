@@ -2,11 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const invoke = vi.hoisted(() => vi.fn());
 const heights = vi.hoisted(() => vi.fn());
+const stamp = vi.hoisted(() => ({ now: "1" }));
 vi.mock("./bindings", () => ({
   mcImageInfo: invoke,
   mcHeightField: heights,
+  mcFileStamps: async () => ({ stamps: [stamp.now] }),
 }));
 
+const { refreshImages } = await import("./imageFiles");
 const { getHeightWords, getImageInfo, invalidateImage } = await import(
   "./imageCache"
 );
@@ -16,6 +19,7 @@ afterEach(() => {
   invoke.mockReset();
   heights.mockReset();
   vi.unstubAllGlobals();
+  stamp.now = "1";
 });
 
 /** The worker's file as the asset protocol would serve it: little endian words. */
@@ -113,5 +117,37 @@ describe("getHeightWords", () => {
     invalidateImage("/maps/height.png");
     await getHeightWords("/maps/height.png", 513);
     expect(heights).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("after the file is changed in another program", () => {
+  it("asks again for the picture and the heights, and only then", async () => {
+    invoke.mockResolvedValue({ width: 1, height: 1, thumb: "a" });
+    heights.mockResolvedValue({ width: 1, height: 1, file: "abc-hf.bin" });
+    served([7]);
+    const both = async () => {
+      await getImageInfo("/maps/height.png");
+      await getHeightWords("/maps/height.png", 513);
+    };
+    await both();
+    expect(await refreshImages()).toBe(false);
+    await both();
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(heights).toHaveBeenCalledTimes(1);
+
+    stamp.now = "2";
+    expect(await refreshImages()).toBe(true);
+    await both();
+    expect(invoke).toHaveBeenCalledTimes(2);
+    expect(heights).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads a picture again that could not be read", async () => {
+    invoke.mockRejectedValueOnce(new Error("half a file"));
+    invoke.mockResolvedValue({ width: 1, height: 1, thumb: "a" });
+    await expect(getImageInfo("/maps/height.png")).rejects.toThrow();
+    stamp.now = "2";
+    expect(await refreshImages()).toBe(true);
+    await expect(getImageInfo("/maps/height.png")).resolves.toBeTruthy();
   });
 });
