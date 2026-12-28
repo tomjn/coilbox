@@ -79,10 +79,12 @@ Drag the line between the stage and the panel to change the panel's width. In a 
 The stage shows the map as ground, from the texture and the heightmap, with its water, sky and sun. It draws the heights the compile will write, so what you see is the map you will get.
 
 - Scroll to zoom. A map opens with all of it in view, and stays that way when you resize the window or the panel until you move the view yourself.
-- With the Select tool, drag to turn the view.
+- With the Select tool, drag to turn the view. With any tool, drag with the middle or right button to move the map.
 - Water shows or hides the water.
 - Wireframe shows the ground as a wire mesh.
-- The button at the top left opens the stage full screen. Select it again to go back, or press Esc with the Select tool on. With another tool on, Esc is for the tool first.
+- Show the whole map, at the top left, puts all of the map in view again. The view then follows the size of the window until you move it.
+- Look from above, beside it, looks straight down with north at the top, from as far away as before. Dragging with the Select tool then moves the map and does not tilt it. All tools work as usual. Select the button again to go back to the view you had when you turned it on, even if you have moved the map since.
+- The full screen button at the top left opens the stage full screen. Select it again to go back, or press Esc with the Select tool on. With another tool on, Esc is for the tool first.
 
 The line at the bottom left gives the position, height and slope of the ground under the pointer. A note at the bottom right names the map's symmetry when it has one.
 

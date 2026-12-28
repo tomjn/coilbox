@@ -34868,6 +34868,11 @@ msgstr "Νέα αναζήτηση του αρχείου καταγραφής"
 msgid "Look for Zero-K on Steam"
 msgstr "Αναζήτηση του Zero-K στο Steam"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Look from above"
+msgstr "Προβολή από πάνω"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Look up"
@@ -53145,6 +53150,7 @@ msgstr "Εμφάνιση των προβολών από πάνω, μπροστά
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/mapconv/pages/components/MapPreview3D.tsx
 #, fuzzy
 msgid "Show the whole map"
 msgstr "Εμφάνιση ολόκληρου του χάρτη"
