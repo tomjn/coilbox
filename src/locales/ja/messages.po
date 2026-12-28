@@ -2144,6 +2144,7 @@ msgid "{apart} of {pairs} pairs not connected"
 msgstr "{pairs} 組中 {apart} 組がつながっていません"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "{app} runs other games too. Find them in Games after setup."
 msgstr "{app} は他のゲームも動かせます。セットアップ後に「ゲーム」で見つけられます。"
 
@@ -17446,6 +17447,7 @@ msgstr "キャンセル"
 
 #. placeholder {0}: item.label
 #: src/onboarding/DownloadsPill.tsx
+#, fuzzy
 msgid "Cancel {0}"
 msgstr "{0} をキャンセル"
 
@@ -18643,6 +18645,7 @@ msgid "Choose where to write the .sdd"
 msgstr ".sdd の書き込み先を選択"
 
 #: src/onboarding/pages/registry.ts
+#, fuzzy
 msgid "Choose your language"
 msgstr "言語を選択"
 
@@ -19631,6 +19634,7 @@ msgid "Coilbox could not read which process the relay is."
 msgstr "Coilbox はリレーがどのプロセスか読み取れませんでした。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Coilbox could not save the password to your keychain, so the login was not added. {detail}"
 msgstr "Coilbox はパスワードをキーチェーンに保存できなかったため、ログイン情報は追加されませんでした。{detail}"
 
@@ -24238,6 +24242,7 @@ msgid "Download & Install"
 msgstr "ダウンロードしてインストール"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "Download a game"
 msgstr "ゲームをダウンロード"
 
@@ -25883,6 +25888,7 @@ msgid "Enter a port."
 msgstr "ポートを入力してください。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Enter a username."
 msgstr "ユーザー名を入力してください。"
 
@@ -26324,6 +26330,7 @@ msgid "Exact numbers. A model stores 32-bit floats where the document stores 64,
 msgstr "正確な数値。モデルは 32 ビット浮動小数点数で保存し、ドキュメントは 64 ビットで保存するため、位置、回転、拡大縮小はおよそ 7 桁目まで正確に戻ります。"
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "except unit types"
 msgstr "除外するユニットタイプ"
 
@@ -26968,6 +26975,7 @@ msgid "Featured first"
 msgstr "おすすめ順"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "Featured games"
 msgstr "おすすめのゲーム"
 
@@ -28849,6 +28857,7 @@ msgstr "ゲーム、マップ、エンジンが未インストール"
 
 #. placeholder {0}: game.title
 #: src/onboarding/useBackgroundDownloads.ts
+#, fuzzy
 msgid "Game: {0}"
 msgstr "ゲーム：{0}"
 
@@ -29891,6 +29900,7 @@ msgid "Height"
 msgstr "高さ"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "height {minHeight} → {maxHeight}"
 msgstr "高さ {minHeight} → {maxHeight}"
 
@@ -31361,6 +31371,7 @@ msgid "Import an image"
 msgstr "画像をインポート"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Import anything shared from a hub link"
 msgstr "ハブのリンクで共有されたものを何でもインポート"
 
@@ -33007,6 +33018,7 @@ msgid "Keep tweak slots this preset does not set"
 msgstr "このプリセットが設定しない調整スロットを維持"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Keep your uploads under one name"
 msgstr "アップロードを一つの名前にまとめる"
 
@@ -34744,6 +34756,7 @@ msgid "Log in to a lobby server, chat, and join battles."
 msgstr "ロビーサーバーにログインして、チャットや試合に参加できます。"
 
 #: src/onboarding/pages/registry.ts
+#, fuzzy
 msgid "Log in to a server"
 msgstr "サーバーにログイン"
 
@@ -35599,6 +35612,7 @@ msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes 
 msgstr "マップのサムネイル、ゲームのヘッダー、ユニットのアイコン、ブランディング画像です。Coilbox が必要なときに作り直すため、消去してもディスク容量が空くだけです。"
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map tool previews"
 msgstr "マップツールのプレビュー"
 
@@ -35936,6 +35950,7 @@ msgid "Matches your best on {name}, {best}."
 msgstr "{name} での自己ベスト {best} に並びました。"
 
 #: src/onboarding/pages/LanguagePage.tsx
+#, fuzzy
 msgid "Matches your system"
 msgstr "システムと同じ"
 
@@ -38009,14 +38024,17 @@ msgid "Neither switch above is on, so the engine never looks at a piece's box an
 msgstr "上のスイッチがどちらもオンではないため、エンジンはピースのボックスを参照せず、ここでの設定はゲームに反映されません。"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon cyan"
 msgstr "ネオンシアン"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon peach"
 msgstr "ネオンピーチ"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon purple"
 msgstr "ネオンパープル"
 
@@ -41583,10 +41601,12 @@ msgid "Nothing is on the list, so this rule does nothing."
 msgstr "リストが空のため、このルールは何もしません。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Nothing is saved until you add the login."
 msgstr "ログイン情報を追加するまで何も保存されません。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Nothing is saved until you add the login. You can choose channels to join automatically once it is added."
 msgstr "ログイン情報を追加するまで何も保存されません。追加すると、自動参加するチャンネルを選べます。"
 
@@ -42648,6 +42668,7 @@ msgid "Only used when the weapon has no model."
 msgstr "武器にモデルがない場合にのみ使われます。"
 
 #: src/scenario/pages/components/TriggerPanel.tsx
+#, fuzzy
 msgid "Only when it becomes true"
 msgstr "条件が成立したときのみ"
 
@@ -43063,6 +43084,7 @@ msgid "Open the game on the hub"
 msgstr "ハブでゲームを開く"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Open the hub"
 msgstr "ハブを開く"
 
@@ -43342,6 +43364,7 @@ msgid "Optional. Shown on the project's card, and to anybody you send it to."
 msgstr "任意。プロジェクトのカードと、送った相手に表示されます。"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Optional. Zero-K keeps it against your account and does not send a code."
 msgstr "任意。Zero-K はアカウントに保存し、コードは送信しません。"
 
@@ -44341,6 +44364,7 @@ msgid "Perspective"
 msgstr "透視"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Phosphor"
 msgstr "蛍光体"
 
@@ -45670,6 +45694,7 @@ msgid "Press on"
 msgstr "進む"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Press Register to create the account."
 msgstr "アカウントを作成するには「登録」を押してください。"
 
@@ -46007,6 +46032,7 @@ msgid "Publish {label}"
 msgstr "{label} を公開"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Publish maps, scenarios and presets"
 msgstr "マップ、シナリオ、プリセットを公開"
 
@@ -47735,6 +47761,7 @@ msgid "Registered"
 msgstr "登録日"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Registering…"
 msgstr "登録中…"
 
@@ -49348,6 +49375,7 @@ msgstr "再試行"
 #. placeholder {0}: item.label
 #. placeholder {0}: problem.label
 #: src/onboarding/DownloadsPill.tsx
+#, fuzzy
 msgid "Retry {0}"
 msgstr "{0} を再試行"
 
@@ -49827,6 +49855,7 @@ msgid "Run seed"
 msgstr "ランのシード"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Run setup again"
 msgstr "セットアップをもう一度実行"
 
@@ -50365,6 +50394,7 @@ msgid "Saved in keychain"
 msgstr "キーチェーンに保存済み"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Saved in your keychain when you add the login."
 msgstr "ログイン情報を追加するとキーチェーンに保存されます。"
 
@@ -50421,6 +50451,7 @@ msgid "Saved with engine {version}, which is not installed."
 msgstr "エンジン {version} で保存されました。このエンジンはインストールされていません。"
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "ユニットと一緒に保存されました。エクスポートすると、建設メニューの画像としてゲームに {pictureFile} が書き込まれます。"
 
@@ -52059,6 +52090,7 @@ msgid "Set a download folder in Content folders settings to download it."
 msgstr "ダウンロードするには、コンテンツフォルダーの設定でダウンロードフォルダーを設定してください。"
 
 #: src/content/pages/components/SuggestionsList.tsx
+#, fuzzy
 msgid "Set a download folder in Content folders settings to enable downloads."
 msgstr "ダウンロードを有効にするには、コンテンツフォルダーの設定でダウンロードフォルダーを設定してください。"
 
@@ -52881,6 +52913,7 @@ msgid "Show everything"
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Show file"
 msgstr "ファイルを表示"
 
@@ -53384,6 +53417,7 @@ msgid "Sight height (old name)"
 msgstr "視界の高さ（旧名）"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Sign in"
 msgstr "ログイン"
 
@@ -53403,6 +53437,7 @@ msgid "Sign in to publish from here. Or copy the code and finish on the hub's ow
 msgstr "ここから公開するにはログインしてください。または、コードをコピーしてハブのページで完了させてください。"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Sign in to the hub"
 msgstr "ハブにログイン"
 
@@ -53417,6 +53452,7 @@ msgid "Sign in to the hub to send this replay."
 msgstr "このリプレイを送信するには、ハブにログインしてください。"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Sign in with {name}"
 msgstr "{name} でログイン"
 
@@ -53668,6 +53704,7 @@ msgstr "スキン"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Skip"
 msgstr "スキップ"
 
@@ -53677,6 +53714,7 @@ msgid "Skip briefing"
 msgstr "ブリーフィングをスキップ"
 
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Skip setup"
 msgstr "セットアップをスキップ"
 
@@ -54014,6 +54052,7 @@ msgid "Some parts of this unit are not tracked."
 msgstr "このユニットの一部のパーツは追跡されていません。"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Some servers email a verification code to confirm your account."
 msgstr "一部のサーバーは、アカウントを確認するために確認コードをメールで送信します。"
 
@@ -54861,6 +54900,7 @@ msgid "Start other games you have installed."
 msgstr "インストール済みのほかのゲームを起動します。"
 
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Start playing"
 msgstr "プレイを開始"
 
@@ -62949,6 +62989,7 @@ msgid "This server has direct messages and battle chat, but no channels."
 msgstr "このサーバーにはダイレクトメッセージと試合のチャットがありますが、チャンネルはありません。"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "This server has no password. Add the login, then sign in with your browser."
 msgstr "このサーバーにはパスワードがありません。ログイン情報を追加してから、ブラウザーでログインしてください。"
 
@@ -69246,6 +69287,7 @@ msgid "You're not currently in a battle. Browse open battles to join one."
 msgstr "現在、試合に参加していません。参加できる試合を探してください。"
 
 #: src/onboarding/pages/DonePage.tsx
+#, fuzzy
 msgid "You're ready"
 msgstr "準備完了"
 

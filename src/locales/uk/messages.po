@@ -2144,6 +2144,7 @@ msgid "{apart} of {pairs} pairs not connected"
 msgstr "{apart} із {pairs} пар не з’єднано"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "{app} runs other games too. Find them in Games after setup."
 msgstr "{app} запускає й інші ігри. Знайдіть їх у розділі Ігри після налаштування."
 
@@ -17446,6 +17447,7 @@ msgstr "Скасувати"
 
 #. placeholder {0}: item.label
 #: src/onboarding/DownloadsPill.tsx
+#, fuzzy
 msgid "Cancel {0}"
 msgstr "Скасувати: {0}"
 
@@ -18643,6 +18645,7 @@ msgid "Choose where to write the .sdd"
 msgstr "Вибрати, куди записати .sdd"
 
 #: src/onboarding/pages/registry.ts
+#, fuzzy
 msgid "Choose your language"
 msgstr "Виберіть мову"
 
@@ -19631,6 +19634,7 @@ msgid "Coilbox could not read which process the relay is."
 msgstr "Не вдалося визначити, який процес є ретранслятором."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Coilbox could not save the password to your keychain, so the login was not added. {detail}"
 msgstr "Не вдалося зберегти пароль у сховище паролів, тому дані входу не додано. {detail}"
 
@@ -24238,6 +24242,7 @@ msgid "Download & Install"
 msgstr "Завантажити й встановити"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "Download a game"
 msgstr "Завантажити гру"
 
@@ -25883,6 +25888,7 @@ msgid "Enter a port."
 msgstr "Введіть порт."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Enter a username."
 msgstr "Введіть ім’я користувача."
 
@@ -26324,6 +26330,7 @@ msgid "Exact numbers. A model stores 32-bit floats where the document stores 64,
 msgstr "Точні числа. Модель зберігає 32-бітні числа з рухомою комою, а документ – 64-бітні, тож позиції, обертання й масштаби повертаються точними приблизно до сьомого знака."
 
 #: src/scenario/triggerTypes.ts
+#, fuzzy
 msgid "except unit types"
 msgstr "крім типів юнітів"
 
@@ -26968,6 +26975,7 @@ msgid "Featured first"
 msgstr "Рекомендовані"
 
 #: src/onboarding/pages/GamesPage.tsx
+#, fuzzy
 msgid "Featured games"
 msgstr "Рекомендовані ігри"
 
@@ -28849,6 +28857,7 @@ msgstr "Гру, мапу й рушій не встановлено"
 
 #. placeholder {0}: game.title
 #: src/onboarding/useBackgroundDownloads.ts
+#, fuzzy
 msgid "Game: {0}"
 msgstr "Гра: {0}"
 
@@ -29891,6 +29900,7 @@ msgid "Height"
 msgstr "Висота"
 
 #: src/mapconv/pages/components/GroundReadout.tsx
+#, fuzzy
 msgid "height {minHeight} → {maxHeight}"
 msgstr "висота {minHeight} → {maxHeight}"
 
@@ -31361,6 +31371,7 @@ msgid "Import an image"
 msgstr "Імпортувати зображення"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Import anything shared from a hub link"
 msgstr "Імпортуйте все, чим поділилися посиланням на хаб"
 
@@ -33007,6 +33018,7 @@ msgid "Keep tweak slots this preset does not set"
 msgstr "Залишити слоти правок, які цей шаблон не задає"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Keep your uploads under one name"
 msgstr "Тримайте свої вивантаження під одним ім’ям"
 
@@ -34744,6 +34756,7 @@ msgid "Log in to a lobby server, chat, and join battles."
 msgstr "Увійдіть на сервер лобі, спілкуйтеся й приєднуйтеся до матчів."
 
 #: src/onboarding/pages/registry.ts
+#, fuzzy
 msgid "Log in to a server"
 msgstr "Увійти на сервер"
 
@@ -35599,6 +35612,7 @@ msgid "Map thumbnails, game headers, unit icons and branding art. Coilbox makes 
 msgstr "Мініатюри мап, заголовки ігор, іконки юнітів і зображення брендування. Coilbox створює їх знову, коли вони потрібні, тож очищення лише звільняє місце на диску."
 
 #: src/content/storageLabels.ts
+#, fuzzy
 msgid "Map tool previews"
 msgstr "Попередні перегляди інструментів карт"
 
@@ -35936,6 +35950,7 @@ msgid "Matches your best on {name}, {best}."
 msgstr "Дорівнює вашому найкращому результату на {name}, {best}."
 
 #: src/onboarding/pages/LanguagePage.tsx
+#, fuzzy
 msgid "Matches your system"
 msgstr "Як у системі"
 
@@ -38009,14 +38024,17 @@ msgid "Neither switch above is on, so the engine never looks at a piece's box an
 msgstr "Жоден перемикач вище не ввімкнено, тож рушій ніколи не дивиться на прямокутник елемента, і нічого з цього не потрапляє в гру."
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon cyan"
 msgstr "Неоновий блакитний"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon peach"
 msgstr "Неоновий персиковий"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Neon purple"
 msgstr "Неоновий фіолетовий"
 
@@ -41583,10 +41601,12 @@ msgid "Nothing is on the list, so this rule does nothing."
 msgstr "Список порожній, тож це правило нічого не робить."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Nothing is saved until you add the login."
 msgstr "Нічого не зберігається, доки ви не додасте дані входу."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Nothing is saved until you add the login. You can choose channels to join automatically once it is added."
 msgstr "Нічого не зберігається, доки ви не додасте дані входу. Після цього можна вибрати канали для автоматичного приєднання."
 
@@ -42648,6 +42668,7 @@ msgid "Only used when the weapon has no model."
 msgstr "Використовується лише тоді, коли зброя не має моделі."
 
 #: src/scenario/pages/components/TriggerPanel.tsx
+#, fuzzy
 msgid "Only when it becomes true"
 msgstr "Лише коли стає істинним"
 
@@ -43063,6 +43084,7 @@ msgid "Open the game on the hub"
 msgstr "Відкрити гру на хабі"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Open the hub"
 msgstr "Відкрити хаб"
 
@@ -43342,6 +43364,7 @@ msgid "Optional. Shown on the project's card, and to anybody you send it to."
 msgstr "Необов’язково. Показується на картці проєкту й усім, кому ви його надішлете."
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Optional. Zero-K keeps it against your account and does not send a code."
 msgstr "Необов’язково. Zero-K зберігає її у вашому обліковому записі й не надсилає код."
 
@@ -44341,6 +44364,7 @@ msgid "Perspective"
 msgstr "Перспектива"
 
 #: src/theme/colours.ts
+#, fuzzy
 msgid "Phosphor"
 msgstr "Люмінофор"
 
@@ -45670,6 +45694,7 @@ msgid "Press on"
 msgstr "Рушати далі"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Press Register to create the account."
 msgstr "Натисніть «Зареєструвати», щоб створити обліковий запис."
 
@@ -46007,6 +46032,7 @@ msgid "Publish {label}"
 msgstr "Опублікувати {label}"
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Publish maps, scenarios and presets"
 msgstr "Публікуйте мапи, сценарії та шаблони"
 
@@ -47735,6 +47761,7 @@ msgid "Registered"
 msgstr "Зареєстровано"
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Registering…"
 msgstr "Реєстрація…"
 
@@ -49348,6 +49375,7 @@ msgstr "Повторити"
 #. placeholder {0}: item.label
 #. placeholder {0}: problem.label
 #: src/onboarding/DownloadsPill.tsx
+#, fuzzy
 msgid "Retry {0}"
 msgstr "Повторити: {0}"
 
@@ -49827,6 +49855,7 @@ msgid "Run seed"
 msgstr "Сід походу"
 
 #: src/general/pages/SettingsSection.tsx
+#, fuzzy
 msgid "Run setup again"
 msgstr "Запустити налаштування знову"
 
@@ -50365,6 +50394,7 @@ msgid "Saved in keychain"
 msgstr "Збережено у сховищі паролів"
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "Saved in your keychain when you add the login."
 msgstr "Зберігається у сховищі паролів, коли ви додаєте дані входу."
 
@@ -50421,6 +50451,7 @@ msgid "Saved with engine {version}, which is not installed."
 msgstr "Збережено в рушії {version}, який не встановлено."
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Saved with the unit. Exporting writes it into the game as {pictureFile}, its build menu picture."
 msgstr "Збережено разом із юнітом. Під час експорту його буде записано в гру як {pictureFile}, зображення в меню будівництва."
 
@@ -52059,6 +52090,7 @@ msgid "Set a download folder in Content folders settings to download it."
 msgstr "Задайте папку завантажень у налаштуваннях папок вмісту, щоб завантажити це."
 
 #: src/content/pages/components/SuggestionsList.tsx
+#, fuzzy
 msgid "Set a download folder in Content folders settings to enable downloads."
 msgstr "Задайте папку завантажень у налаштуваннях папок вмісту, щоб увімкнути завантаження."
 
@@ -52881,6 +52913,7 @@ msgid "Show everything"
 msgstr ""
 
 #: src/lego/pages/components/BuildPictureDrawer.tsx
+#, fuzzy
 msgid "Show file"
 msgstr "Показати файл"
 
@@ -53384,6 +53417,7 @@ msgid "Sight height (old name)"
 msgstr "Висота огляду (стара назва)"
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Sign in"
 msgstr "Увійти"
 
@@ -53403,6 +53437,7 @@ msgid "Sign in to publish from here. Or copy the code and finish on the hub's ow
 msgstr "Увійдіть, щоб публікувати звідси. Або скопіюйте код і завершіть на власній сторінці хабу."
 
 #: src/onboarding/pages/HubPage.tsx
+#, fuzzy
 msgid "Sign in to the hub"
 msgstr "Увійти в хаб"
 
@@ -53417,6 +53452,7 @@ msgid "Sign in to the hub to send this replay."
 msgstr "Щоб надіслати цей повтор, увійдіть у хаб."
 
 #: src/hub/pages/components/AccountControl.tsx
+#, fuzzy
 msgid "Sign in with {name}"
 msgstr "Увійти через {name}"
 
@@ -53668,6 +53704,7 @@ msgstr "Скіни"
 
 #: src/campaign/pages/components/CutscenePlayer.tsx
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Skip"
 msgstr "Пропустити"
 
@@ -53677,6 +53714,7 @@ msgid "Skip briefing"
 msgstr "Пропустити брифінг"
 
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Skip setup"
 msgstr "Пропустити налаштування"
 
@@ -54014,6 +54052,7 @@ msgid "Some parts of this unit are not tracked."
 msgstr "Деякі частини цього юніта не відстежуються."
 
 #: src/lobby-servers/RegisterForm.tsx
+#, fuzzy
 msgid "Some servers email a verification code to confirm your account."
 msgstr "Деякі сервери надсилають код підтвердження на email, щоб підтвердити ваш обліковий запис."
 
@@ -54705,6 +54744,7 @@ msgid "Start a project under Unit tweaks to edit a game's units."
 msgstr "Почніть проєкт у розділі «Правки юнітів», щоб редагувати юніти гри."
 
 #: src/home/groupDescription.ts
+#, fuzzy
 msgid "Start a skirmish, run a campaign, or pick up an operation."
 msgstr "Почніть сутичку, пройдіть кампанію або продовжте операцію."
 
@@ -54860,6 +54900,7 @@ msgid "Start other games you have installed."
 msgstr "Запускайте інші встановлені ігри."
 
 #: src/onboarding/Wizard.tsx
+#, fuzzy
 msgid "Start playing"
 msgstr "Почати грати"
 
@@ -62948,6 +62989,7 @@ msgid "This server has direct messages and battle chat, but no channels."
 msgstr "Цей сервер має особисті повідомлення й чат матчу, але не має каналів."
 
 #: src/lobby-servers/AddAccountForm.tsx
+#, fuzzy
 msgid "This server has no password. Add the login, then sign in with your browser."
 msgstr "Цей сервер не має пароля. Додайте дані входу, а потім увійдіть через браузер."
 
@@ -69245,6 +69287,7 @@ msgid "You're not currently in a battle. Browse open battles to join one."
 msgstr "Зараз ви не в матчі. Перегляньте відкриті матчі, щоб приєднатися."
 
 #: src/onboarding/pages/DonePage.tsx
+#, fuzzy
 msgid "You're ready"
 msgstr "Усе готово"
 
