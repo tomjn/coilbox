@@ -16,6 +16,7 @@
 //! `scenario_game_runtime`) live in `lib.rs`.
 
 use coilbox_portable::is_safe_rel;
+use coilbox_springlua::{refuse_way_out, stays_inside};
 use serde::Serialize;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -60,8 +61,15 @@ pub fn list_missions(root: &Path) -> Result<Vec<GameMissionEntry>, String> {
     Ok(found)
 }
 
+/// Whether the loose game at `root` has a file at `path`. One that a link leads
+/// to in another place is not the game's, and [`read_member`] refuses it.
+fn holds(root: &Path, path: &Path) -> bool {
+    path.is_file() && stays_inside(root, path)
+}
+
 fn list_loose(root: &Path) -> Vec<GameMissionEntry> {
-    let Ok(entries) = std::fs::read_dir(root.join("missions")) else {
+    let missions = root.join("missions");
+    let Ok(entries) = std::fs::read_dir(&missions) else {
         return Vec::new();
     };
     entries
@@ -69,9 +77,9 @@ fn list_loose(root: &Path) -> Vec<GameMissionEntry> {
         .filter(|e| e.path().is_dir())
         .filter_map(|e| e.file_name().to_str().map(str::to_string))
         .filter(|folder| !folder.starts_with('.'))
-        .filter(|folder| root.join("missions").join(folder).join(COMPILED).is_file())
+        .filter(|folder| holds(root, &missions.join(folder).join(COMPILED)))
         .map(|folder| {
-            let has_document = root.join("missions").join(&folder).join(DOCUMENT).is_file();
+            let has_document = holds(root, &missions.join(&folder).join(DOCUMENT));
             GameMissionEntry {
                 folder,
                 has_document,
@@ -259,6 +267,7 @@ pub fn read_root_file(root: &Path, file: &str) -> Result<Vec<u8>, String> {
 fn read_member(root: &Path, member: &str) -> Result<Vec<u8>, String> {
     if root.is_dir() {
         let path: PathBuf = root.join(member);
+        refuse_way_out(root, &path)?;
         return std::fs::read(&path).map_err(|e| format!("could not read {member}: {e}"));
     }
     match kind(root) {
@@ -309,19 +318,15 @@ const CAMPAIGN_DOCUMENT: &str = "campaign.json";
 /// campaign's media. A game with no `campaigns/` has none, which is not an error.
 pub fn list_campaigns(root: &Path) -> Result<Vec<String>, String> {
     let mut found: Vec<String> = if root.is_dir() {
-        let Ok(entries) = std::fs::read_dir(root.join("campaigns")) else {
+        let campaigns = root.join("campaigns");
+        let Ok(entries) = std::fs::read_dir(&campaigns) else {
             return Ok(Vec::new());
         };
         entries
             .flatten()
             .filter_map(|e| e.file_name().to_str().map(str::to_string))
             .filter(|folder| !folder.starts_with('.'))
-            .filter(|folder| {
-                root.join("campaigns")
-                    .join(folder)
-                    .join(CAMPAIGN_DOCUMENT)
-                    .is_file()
-            })
+            .filter(|folder| holds(root, &campaigns.join(folder).join(CAMPAIGN_DOCUMENT)))
             .collect()
     } else {
         member_names(root)?
@@ -621,5 +626,81 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
 
         assert_eq!(list_campaigns(dir.path()).unwrap(), Vec::<String>::new());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn missions_and_campaigns_are_read_from_the_game() {
+        use std::os::unix::fs::symlink;
+        let game = loose_game();
+        let shared = loose_game();
+        let (root, other) = (game.path(), shared.path());
+        // Folders and single files in another place.
+        symlink(
+            other.join("missions/first-contact"),
+            root.join("missions/m-out"),
+        )
+        .unwrap();
+        symlink(other.join("campaigns/rise"), root.join("campaigns/c-out")).unwrap();
+        for (folder, name) in [
+            ("missions/m-file", "mission.lua"),
+            ("campaigns/c-file", "campaign.json"),
+        ] {
+            std::fs::create_dir_all(root.join(folder)).unwrap();
+            let from = if name == "mission.lua" {
+                "missions/first-contact"
+            } else {
+                "campaigns/rise"
+            };
+            symlink(other.join(from).join(name), root.join(folder).join(name)).unwrap();
+        }
+        let document = root.join("missions/compiled-only/scenario.json");
+        symlink(other.join("missions/first-contact/scenario.json"), document).unwrap();
+        // Links that stay in the game, whose folder may be a link itself.
+        symlink("first-contact", root.join("missions/again")).unwrap();
+        symlink("rise", root.join("campaigns/again")).unwrap();
+        let place = tempfile::tempdir().unwrap();
+        let linked = place.path().join("linked.sdd");
+        symlink(root, &linked).unwrap();
+
+        for root in [root, &linked] {
+            let missions = list_missions(root).unwrap();
+            let names: Vec<_> = missions.iter().map(|m| m.folder.as_str()).collect();
+            assert_eq!(names, ["again", "compiled-only", "first-contact"]);
+            assert!(!missions[1].has_document);
+            assert_eq!(list_campaigns(root).unwrap(), ["again", "rise"]);
+
+            assert!(read_file(root, "again", "mission.lua").is_ok());
+            assert!(read_campaign_file(root, "again", "briefing.png").is_ok());
+            for said in [
+                read_file(root, "m-out", "mission.lua"),
+                read_file(root, "m-file", "mission.lua"),
+                read_campaign_file(root, "c-out", "campaign.json"),
+                read_campaign_file(root, "c-file", "campaign.json"),
+            ] {
+                let said = said.unwrap_err();
+                assert!(said.contains("out of the game's folder"), "{said}");
+            }
+        }
+
+        std::fs::remove_file(root.join("missions/runtime.lua")).unwrap();
+        symlink(
+            other.join("missions/runtime.lua"),
+            root.join("missions/runtime.lua"),
+        )
+        .unwrap();
+        assert!(read_root_file(root, "runtime.lua").is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_missions_folder_in_another_place_holds_none_of_the_games() {
+        let (game, shared) = (tempfile::tempdir().unwrap(), loose_game());
+        for name in ["missions", "campaigns"] {
+            std::os::unix::fs::symlink(shared.path().join(name), game.path().join(name)).unwrap();
+        }
+        assert!(list_missions(game.path()).unwrap().is_empty());
+        assert!(list_campaigns(game.path()).unwrap().is_empty());
+        assert!(crate::mutator::list_missions(game.path()).is_empty());
     }
 }

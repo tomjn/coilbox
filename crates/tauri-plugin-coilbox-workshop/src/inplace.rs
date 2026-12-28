@@ -34,10 +34,11 @@
 //! refusing the whole batch over them, and says a mutator still has to carry
 //! them.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use coilbox_gamebackup::{key, Markers};
+use coilbox_springlua::{refuse_way_out, stays_inside};
 use coilbox_tdf::Encoding;
 use coilbox_unitpatch::fbi::{self, is_fbi};
 use coilbox_unitpatch::{
@@ -242,35 +243,62 @@ fn patch_value(value: &Value) -> Option<PatchValue> {
 /// where the engine's own `gamedata/unitdefs.lua` loads unit definitions
 /// from. The folder name and the extensions are matched without regard to
 /// case, as the engine's archive lookups are.
-fn unit_files(game_dir: &Path) -> Vec<PathBuf> {
-    let Ok(entries) = std::fs::read_dir(game_dir) else {
-        return Vec::new();
-    };
-    let mut out = Vec::new();
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.is_dir() && entry.file_name().eq_ignore_ascii_case("units") {
-            walk_units(&path, &mut out);
+fn unit_files(game_dir: &Path) -> UnitFiles {
+    let mut found = UnitFiles::default();
+    let entries = std::fs::read_dir(game_dir).into_iter().flatten().flatten();
+    for entry in entries {
+        if entry.file_name().eq_ignore_ascii_case("units") {
+            found.add(game_dir, entry.path());
         }
     }
-    out.sort();
-    out
+    // Real folders first, so a file is listed under its real name.
+    while let Some(folder) = found.linked.pop() {
+        found.walk(game_dir, &folder);
+    }
+    found.files.sort();
+    found.ways_out.sort();
+    found
 }
 
-fn walk_units(at: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(entries) = std::fs::read_dir(at) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            walk_units(&path, out);
-        } else if is_fbi(&path)
+/// What [`unit_files`] found.
+#[derive(Default)]
+struct UnitFiles {
+    files: Vec<PathBuf>,
+    /// The links that lead out of the game, which are not followed.
+    ways_out: Vec<PathBuf>,
+    /// The linked folders in the game that are still to be gone into.
+    linked: Vec<PathBuf>,
+    /// Where each folder gone into really is, so that each is read once.
+    seen: HashSet<PathBuf>,
+}
+
+impl UnitFiles {
+    fn walk(&mut self, game_dir: &Path, at: &Path) {
+        if at.canonicalize().is_ok_and(|real| !self.seen.insert(real)) {
+            return;
+        }
+        for entry in std::fs::read_dir(at).into_iter().flatten().flatten() {
+            self.add(game_dir, entry.path());
+        }
+    }
+
+    fn add(&mut self, game_dir: &Path, path: PathBuf) {
+        let is_unit_file = is_fbi(&path)
             || path
                 .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("lua"))
-        {
-            out.push(path);
+                .is_some_and(|e| e.eq_ignore_ascii_case("lua"));
+        if path.is_symlink() && !stays_inside(game_dir, &path) {
+            if is_unit_file || path.is_dir() || !path.exists() {
+                self.ways_out.push(path);
+            }
+        } else if !path.is_dir() {
+            if is_unit_file {
+                self.files.push(path);
+            }
+        } else if path.is_symlink() {
+            self.linked.push(path);
+        } else {
+            self.walk(game_dir, &path);
         }
     }
 }
@@ -777,7 +805,8 @@ fn find_unit_file<T>(
 }
 
 /// The refusal for every change to `unit` when no file under `units/`
-/// defines it, with an empty `field` for the caller to fill in.
+/// defines it, with an empty `field` for the caller to fill in. It names the first
+/// link that leads out of the game, since the unit may be behind that one.
 fn no_file_refusal(
     unit: &str,
     file_level: Option<(PathBuf, coilbox_unitpatch::Refusal)>,
@@ -797,7 +826,14 @@ fn no_file_refusal(
             field: String::new(),
             file: None,
             kind: RefusalKind::UnitNotFound,
-            message: format!("No file under units/ defines {unit}."),
+            message: match unit_files(game_dir)
+                .ways_out
+                .iter()
+                .find_map(|link| refuse_way_out(game_dir, link).err())
+            {
+                Some(said) => format!("No file under units/ defines {unit}, and {said}."),
+                None => format!("No file under units/ defines {unit}."),
+            },
             location: None,
         },
     }
@@ -810,6 +846,7 @@ fn no_file_refusal(
 /// character here and there, and [`unit_encodings`] says so for the write.
 fn unit_texts(game_dir: &Path) -> BTreeMap<PathBuf, String> {
     unit_files(game_dir)
+        .files
         .into_iter()
         .filter_map(|file| {
             let text = read_unit_file(&file)?.0;
@@ -1029,8 +1066,8 @@ fn prepare(
         .filter(|(file, text)| originals.get(*file) != Some(*text))
         .map(|(file, text)| (file.clone(), text.clone(), encodings.get(file).copied()));
     // A weapon file already holding the same text needs no write.
-    weapon_files.retain(|file, text| std::fs::read_to_string(file).ok().as_deref() != Some(text));
-    let writes = changed
+    weapon_files.retain(|file, text| !holds(game_dir, file, text));
+    let writes: Vec<(PathBuf, String, Option<Encoding>)> = changed
         .chain(
             included
                 .iter()
@@ -1048,6 +1085,23 @@ fn prepare(
                 .map(|(file, (text, encoding))| (file, text, Some(encoding))),
         )
         .collect();
+
+    // Every file is checked before the first is written.
+    for (file, _, _) in &writes {
+        if let Err(message) = refuse_way_out(game_dir, file) {
+            outcome.refused.push(Refused {
+                unit: file
+                    .file_stem()
+                    .map(|s| s.to_string_lossy().to_lowercase())
+                    .unwrap_or_default(),
+                field: String::new(),
+                file: Some(rel(file)),
+                kind: RefusalKind::InvalidValue,
+                message,
+                location: None,
+            });
+        }
+    }
 
     Ok(Prepared {
         outcome,
@@ -1350,8 +1404,7 @@ fn write_equipped(
                 }
             };
             if let Some((path, contents)) = weapon_file(game_dir, unit, weapon, edits) {
-                changed |=
-                    std::fs::read_to_string(&path).ok().as_deref() != Some(contents.as_str());
+                changed |= !holds(game_dir, &path, &contents);
                 weapon_files.insert(path, contents);
             }
             texts.insert(file, text);
@@ -1445,6 +1498,23 @@ fn weapon_file(
     Some((path, crate::compile::weapon_file(unit, key, &edits.weapons)))
 }
 
+/// Whether the game has a file at `path` with this text.
+fn holds(game_dir: &Path, path: &Path, text: &str) -> bool {
+    stays_inside(game_dir, path) && std::fs::read_to_string(path).is_ok_and(|there| there == text)
+}
+
+/// The first of the files a build menu is read from, or their folder, that a link
+/// leads out of the game, with the refusal that says so.
+fn build_menu_way_out(game_dir: &Path) -> Option<(PathBuf, String)> {
+    let dir = gamedata_dir(game_dir)?;
+    let files = ["buildoptions.lua", "unitdefs_post.lua", "sidedata.tdf"]
+        .iter()
+        .filter_map(|name| find_file_ci(&dir, name));
+    std::iter::once(dir.clone())
+        .chain(files)
+        .find_map(|path| Some((path.clone(), refuse_way_out(game_dir, &path).err()?)))
+}
+
 /// Add `unit` to `builder`'s build menu in `gamedata/sidedata.tdf` (issue
 /// #3040), for a builder whose own file is `.fbi` and so does not hold its
 /// menu itself. `gamedata` caches the file's text and encoding once it is
@@ -1465,6 +1535,9 @@ fn add_fbi_builder(
         message,
         location: None,
     };
+    if let Some((path, message)) = build_menu_way_out(game_dir) {
+        return Some(refuse(Some(rel(&path)), RefusalKind::InvalidValue, message));
+    }
     if let Some(lua_file) = lua_build_menu_override(game_dir) {
         let shown = rel(&lua_file);
         return Some(refuse(
@@ -3950,5 +4023,172 @@ end)()"#,
         .unwrap();
         assert_eq!(outcome.refused.len(), 1, "{:?}", outcome.refused);
         assert!(outcome.written.is_empty());
+    }
+
+    /// Move what the game has at `name` to a `shared` folder beside it, and
+    /// leave a link to it. A name with nothing there gets an empty folder.
+    #[cfg(unix)]
+    fn share(game: &Path, name: &str) -> PathBuf {
+        let (at, to) = (game.join(name), game.with_file_name("shared").join(name));
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        if at.exists() {
+            std::fs::rename(&at, &to).unwrap();
+        } else {
+            std::fs::create_dir_all(&to).unwrap();
+        }
+        std::os::unix::fs::symlink(&to, &at).unwrap();
+        to
+    }
+
+    /// Every file and link under `at`, with what each file holds.
+    #[cfg(unix)]
+    fn listing(at: &Path) -> Vec<(PathBuf, Option<Vec<u8>>)> {
+        let mut out = Vec::new();
+        for entry in std::fs::read_dir(at).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() && !path.is_symlink() {
+                out.extend(listing(&path));
+                out.push((path, None));
+            } else {
+                let bytes = std::fs::read(&path).ok();
+                out.push((path, bytes));
+            }
+        }
+        out.sort();
+        out
+    }
+
+    /// A game, a project that writes to `units`, `weapons` and `gamedata` in
+    /// it, and the reads that goes with.
+    #[cfg(unix)]
+    fn everything() -> (
+        tempfile::TempDir,
+        PathBuf,
+        ModProject,
+        BTreeMap<String, Value>,
+    ) {
+        let (root, game) = fbi_game();
+        std::fs::create_dir_all(game.join("gamedata")).unwrap();
+        std::fs::create_dir_all(game.join("weapons")).unwrap();
+        std::fs::write(
+            game.join("gamedata/sidedata.tdf"),
+            "[CANBUILD]\n{\n\t[ARMCOM]\n\t{\n\t\tcanbuild1=armsolar;\n\t}\n}\n",
+        )
+        .unwrap();
+        std::fs::write(game.join("gamedata/unitdefs_post.lua"), "return {}").unwrap();
+        let (mut sources, mut project) = dagger_copy_project(
+            serde_json::json!({ "armcom": [{ "op": "add", "unit": "dagger2" }] }),
+        );
+        sources.extend(armdfly_read());
+        let equipped = equipping(
+            serde_json::json!({ "gun": { "key": "gun", "def": { "range": 300 } } }),
+            serde_json::json!({ "armdfly": { "0": "gun" } }),
+            serde_json::json!({ "armdfly": { "metalcost": 400 } }),
+        );
+        project.edits.weapons = equipped.edits.weapons;
+        project.edits.equipped = equipped.edits.equipped;
+        project.edits.overrides = equipped.edits.overrides;
+        (root, game, project, sources)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_write_stays_in_the_game() {
+        for name in [
+            "units",
+            "units/armdfly.lua",
+            "units/ARMCOM.FBI",
+            "weapons",
+            "gamedata",
+            "gamedata/sidedata.tdf",
+            "gamedata/unitdefs_post.lua",
+        ] {
+            let (root, game, project, sources) = everything();
+            share(&game, name);
+            let before = listing(root.path());
+
+            let outcome = super::write(&game, &project, &sources).unwrap();
+
+            let said: Vec<&str> = outcome.refused.iter().map(|r| r.message.as_str()).collect();
+            let link = format!("{}", game.join(name).display());
+            assert!(
+                said.iter()
+                    .any(|m| m.contains(&link) && m.contains("out of the game's folder")),
+                "{name}: {said:?}"
+            );
+            assert!(outcome.written.is_empty(), "{name}");
+            assert!(outcome.equipped.is_empty(), "{name}");
+            assert_eq!(listing(root.path()), before, "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_game_and_inner_links_are_written() {
+        use std::os::unix::fs::symlink;
+        let (_root, game, project, sources) = everything();
+        // Each folder is a link to another in the game, and links lead round.
+        for name in ["units", "weapons", "gamedata"] {
+            let to = game.join("own").join(name);
+            std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+            std::fs::rename(game.join(name), &to).unwrap();
+            symlink(format!("own/{name}"), game.join(name)).unwrap();
+        }
+        symlink(".", game.join("units/up")).unwrap();
+        symlink("..", game.join("units/top")).unwrap();
+        // One that leads out and that the project does not need.
+        symlink(game.with_file_name("none"), game.join("units/none.lua")).unwrap();
+        let linked = game.with_file_name("linked.sdd");
+        symlink(&game, &linked).unwrap();
+
+        let outcome = super::write(&linked, &project, &sources).unwrap();
+
+        assert!(outcome.refused.is_empty(), "{:?}", outcome.refused);
+        let mut written = outcome.written.clone();
+        written.sort();
+        assert_eq!(
+            written,
+            [
+                "gamedata/sidedata.tdf",
+                "units/armdfly.lua",
+                "units/dagger2.fbi",
+                "weapons/coilbox_armdfly_gun.lua"
+            ]
+        );
+        assert!(read(&game.join("own/units/armdfly.lua")).contains("metalcost = 400"));
+        assert_eq!(status(&linked).backups, 2);
+        assert_eq!(crate::diff::disk_diffs(&linked).unwrap().len(), 4);
+        undo(&linked).unwrap();
+        assert!(!game.join("own/units/dagger2.fbi").exists());
+        assert!(read(&game.join("own/units/armdfly.lua")).contains("metalcost = 320"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_dry_run_names_the_link() {
+        for name in ["units", "weapons", "gamedata"] {
+            let (_root, game, project, sources) = everything();
+            share(&game, name);
+            let refused = super::write(&game, &project, &sources).unwrap().refused;
+
+            let said = dry_run(&game, &project, &sources).expect_err(name);
+
+            assert!(!refused.is_empty(), "{name}");
+            for r in refused {
+                assert!(said.contains(&r.message), "{name}: {said}");
+            }
+        }
+        // The unit page asks about one unit's fields.
+        let (_root, game) = game();
+        share(&game, "units");
+        let said = check(
+            &game,
+            "armdfly",
+            &probes(serde_json::json!([{ "field": "metalcost", "value": 1 }])),
+            None,
+        )
+        .unwrap();
+        let refusal = said.fields[0].refusal.as_ref().unwrap();
+        assert!(refusal.message.contains("out of the game's folder"));
     }
 }

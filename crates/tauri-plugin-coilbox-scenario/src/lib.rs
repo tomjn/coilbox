@@ -838,13 +838,17 @@ async fn scenario_test_mutator<R: Runtime>(
     if let Err(e) = std::fs::create_dir_all(&dir) {
         return CliResult::err(format!("could not create {}: {e}", dir.display()));
     }
-    if let Err(e) = mutator::write_file(&dir.join("modinfo.lua"), &modinfo) {
+    // Both of these can refuse a link, so they come before anything is written.
+    if let Err(e) = mutator::writable_mission_dir(&dir, &scenario_id) {
         return CliResult::err(e);
     }
     let files = match runtime::install(&src, &dir) {
         Ok(f) => f,
         Err(e) => return CliResult::err(e),
     };
+    if let Err(e) = mutator::write_file(&dir.join("modinfo.lua"), &modinfo) {
+        return CliResult::err(e);
+    }
     if let Err(e) = mutator::prune_missions(&dir, &scenario_id) {
         return CliResult::err(e);
     }

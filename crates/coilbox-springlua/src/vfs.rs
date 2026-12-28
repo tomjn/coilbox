@@ -86,6 +86,17 @@ pub fn stays_inside(root: &Path, path: &Path) -> bool {
     Root::new(root).keeps(path)
 }
 
+/// Refuse a `path` in the game at `root` that a link leads out of the game.
+pub fn refuse_way_out(root: &Path, path: &Path) -> Result<(), String> {
+    if stays_inside(root, path) {
+        return Ok(());
+    }
+    Err(format!(
+        "a link leads {} out of the game's folder. Replace the link with what it leads to",
+        path.display()
+    ))
+}
+
 /// Install the `VFS` global into `lua`, rooted at `root`.
 ///
 /// `files` holds text to read in place of what is on disk, keyed by the path

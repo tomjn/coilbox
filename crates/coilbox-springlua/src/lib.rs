@@ -35,8 +35,9 @@ pub use widget::{gives_orders, update_url, widget_page, WidgetInfo, WidgetPage};
 /// The path the engine would read for a VFS-relative one, spelled as the folder
 /// on disk spells it. Public because installing into a game folder has to write
 /// where the engine will look, which is the same question this crate's `VFS`
-/// answers for a read. A caller asks [`stays_inside`] before it writes there.
-pub use vfs::{resolve_case, stays_inside};
+/// answers for a read. A caller asks [`stays_inside`] or [`refuse_way_out`]
+/// before it writes there.
+pub use vfs::{refuse_way_out, resolve_case, stays_inside};
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
