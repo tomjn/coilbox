@@ -18,6 +18,7 @@ Shows the fire, smoke and weather on a generated land map from a fixed camera, s
 | `nodes` | How many locations, default 28. |
 | `globe` | `1` draws the map as a globe. |
 | `perf` | `1` turns on performance mode, which draws no particles. |
+| `run` | `1` shows the map as a Warpath run standing at the capital, with chevrons along the roads to every neighbour. Every pose then looks at the capital. |
 
 The poses are the ones in `../map-frame-timing/README.md`, and both pages take them from `../map-frame-timing/shared.ts`.
 
@@ -50,7 +51,7 @@ The page sets `window.__mapReady` once the map has finished building and the par
 
 ## Check the saved picture
 
-While only effects move, the view draws them over a saved picture of the rest of the map (`src/conquest/galaxy3d/stillMap.ts`). `compare.mjs` checks that a player cannot tell. At each pose it draws one moment in full and from the picture, and prints the largest difference in any channel out of 255 and how many pixels differ by more than 0, 1, 2, 8 and 32. `held` is the result to read. `fullAgain` compares two full draws and should be 0.
+While only effects move, the view draws them over a saved picture of the rest of the map (`src/conquest/galaxy3d/stillMap.ts`). `compare.mjs` checks that a player cannot tell. At each pose it draws one moment in full and from the picture, and prints the largest difference in any channel out of 255 and how many pixels differ by more than 0, 1, 2, 8 and 32. `held` is the result to read. `fullAgain` compares two full draws and should be 0. `fullCost` and `heldCost` are the draw calls and triangles of each way.
 
 ```sh
 node scripts/map-effects/compare.mjs --planet volcanic --port 1479 --query "burning=5"
@@ -58,4 +59,4 @@ node scripts/map-effects/compare.mjs --planet volcanic --port 1479 --query "burn
 
 It takes the options of `shoot.mjs` apart from `--poses`, and saves both draws and their difference, eight times brighter, as PNGs.
 
-Expect most differences to be 1 from rounding. A few pixels differ by more where an effect passes right behind the outline of something solid, because the picture has one depth for each pixel.
+Expect most differences to be 1 from rounding. A few pixels differ by more where an effect passes right behind the outline of something solid, because the picture has one depth for each pixel. With `run=1` the same goes for a chevron that a tree or a hill cuts. `seed=3` has chevrons among trees at the tilted pose.

@@ -58,6 +58,8 @@ The set of maps is every planet that has weather, the Cities map, and two more o
 - `emitters` has the 5 test emitters of `../map-effects`
 - `fires` has 5 locations burning and 5 smouldering
 
+The `run` map is Temperate as a Warpath run standing at the capital, with chevrons along the roads to every neighbour. All its poses look at the capital, so do not compare them with the Temperate map's.
+
 Output goes to `<label>-effects.jsonl`, and `summary.mjs` prints what the effects add first.
 
 ```sh
@@ -137,6 +139,14 @@ Measured on 27 December 2026 for #5961, on a MacBook Pro with an M1 Pro. Each ce
 | Moon, 5 burning and 5 smouldering | tilted | 10.19 | 0.68 | 12.90 |
 
 The heat haze over a Volcanic map's lava came after that table (#5962). It is only drawn in a frame like this. It takes the close pose from 0.57 to 0.88 ms and the tilted pose from 0.59 to 0.71 ms, each the best of two rounds before and three after, on the same machine and day.
+
+A Warpath run was drawn in full on every refresh until #7265, because its chevrons never stop. Measured on 28 December 2026 with `--maps run` on a MacBook Pro with an M1 Pro. Each cell is the best of three page loads, which were at most 0.30 ms apart before and 0.02 ms after. The 1 minute load average was 2.7 to 5.4 as each page load started. A run still draws on every refresh.
+
+| Map | Pose | Before, ms | After, ms | Frame that takes the picture, ms |
+| --- | --- | --- | --- | --- |
+| Run, Temperate | far | 20.61 | 1.65 | 34.00 |
+| Run, Temperate | close | 6.87 | 1.55 | 19.00 |
+| Run, Temperate | tilted | 19.84 | 1.58 | 31.40 |
 
 The picture takes longest on a Temperate map, which needs two: one of everything, and one with the borders and badges in black, because the cloud shadows go between them and the ground.
 

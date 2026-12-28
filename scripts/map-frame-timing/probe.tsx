@@ -3,7 +3,7 @@
 // See README.md. Query:
 //   probe.html?skin=territories|cities&planet=temperate|desert|ice|...
 //             &seed=N&nodes=N&globe=1&perf=1&towns=1
-//             &effects=1&emitters=N&burning=N&smouldering=N
+//             &effects=1&emitters=N&burning=N&smouldering=N&run=1
 import "@/index.css";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -18,6 +18,7 @@ import {
   pose,
   queryMap,
   r2,
+  runChevrons,
   sleep,
   viewControls,
 } from "./shared";
@@ -39,6 +40,7 @@ const {
   pixelsMs,
   emitters,
   unrest,
+  run,
 } = queryMap(q);
 
 /* ------------------------------ instrumentation --------------------------- */
@@ -229,6 +231,7 @@ function pictureFrame(tries: number) {
 
 function pairedEffects(n: number, batches: number) {
   const layers = named("map-particles", "map-cloud-shadows");
+  if (run && scene) layers.push(...runChevrons(scene));
   if (layers.length === 0) throw new Error("no effects to hide");
   // The view hides the particles that have faded away at this distance. They
   // cost a player nothing, so they stay hidden here.
@@ -314,7 +317,8 @@ const api = {
       return out;
     }
     for (const name of Object.keys(POSES) as PoseName[]) {
-      const at = pose(name);
+      // A run's chevrons are at the capital, which not every pose looks at.
+      const at = pose(name, run && "capital");
       await sleep(100);
       out[name] = {
         ...(effectCost ? pairedEffects(n, batches) : still(n, batches)),
@@ -383,6 +387,7 @@ function Probe() {
         terrainPixels={terrainPixels}
         emitters={emitters}
         unrest={unrest}
+        {...run}
         display={{ performanceMode, effects: effectCost }}
         className="h-full w-full"
         {...props}

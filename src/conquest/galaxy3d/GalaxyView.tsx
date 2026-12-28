@@ -45,7 +45,7 @@ import { usePlantedForest } from "./forest3d/usePlantedForest";
 import {
   createFrameScheduler,
   type FrameActivity,
-  onlyAmbient,
+  onlyOverPicture,
   refreshesUntilNext,
 } from "./frameDemand";
 import { framingDistance, leavesRoom } from "./framing";
@@ -1609,13 +1609,16 @@ export function GalaxyView({
 
     // What is under the effects is drawn once while only they move. Anything
     // else drawn on the land that moves by itself belongs on this list.
-    const moving = [
-      cloudShadows?.object,
-      heatHaze?.object,
-      particles?.object,
-    ].filter((object) => object !== undefined);
+    const moving = () =>
+      [
+        cloudShadows?.object,
+        heatHaze?.object,
+        particles?.object,
+        ...chevrons.map((chev) => chev.mesh),
+      ].filter((object) => object !== undefined);
+    // In performance mode too, which has no weather but has a run's chevrons.
     const stillMap =
-      moving.length > 0
+      surface && effects && !reduceMotion
         ? createStillMap(scene, disposables, renderer, moving)
         : undefined;
     if (stillMap) heatHaze?.read(stillMap.uniforms);
@@ -1859,8 +1862,9 @@ export function GalaxyView({
       heatHaze?.follow(from.position.distanceTo(aim));
     };
     /**
-     * Draw the map. `onlyEffectsMoved` says nothing but the effects has changed
-     * since the last draw, so the rest can come from a picture of it.
+     * Draw the map. `onlyEffectsMoved` says nothing but the effects and a
+     * run's chevrons has changed since the last draw, so the rest can come from
+     * a picture of it.
      */
     const render = (onlyEffectsMoved = false) => {
       if (!renderer || !labelRenderer) return;
@@ -2729,7 +2733,7 @@ export function GalaxyView({
           effects,
           reducedResolution: resolution.reduced(),
         });
-        render(!asked && onlyAmbient(activity()));
+        render(!asked && onlyOverPicture(activity()));
         // Again, because the draw shows or hides the particles and the haze.
         return refreshesUntilNext(activity());
       };

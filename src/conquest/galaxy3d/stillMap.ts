@@ -162,14 +162,15 @@ function sortIntoLayers(
 }
 
 /**
- * `effects` are the objects that move by themselves, each see-through. One that
- * is hidden when the picture is taken has to stay hidden until the next is.
+ * `effects` answers the objects that move by themselves, each see-through. It is
+ * asked for each picture, because some are made as the map changes. One that is
+ * hidden when the picture is taken has to stay hidden until the next is.
  */
 export function createStillMap(
   scene: THREE.Scene,
   disposables: { dispose(): void }[],
   renderer: THREE.WebGLRenderer,
-  effects: readonly THREE.Object3D[],
+  effects: () => readonly THREE.Object3D[],
 ): StillMap {
   const uniforms: StillMap["uniforms"] = {
     uPicture: { value: null },
@@ -316,7 +317,7 @@ export function createStillMap(
     isHeld: () => uniforms.uPicture.value !== null && fits(),
     take: (camera) => {
       drop();
-      const sorted = sortIntoLayers(scene, effects);
+      const sorted = sortIntoLayers(scene, effects());
       if (!sorted) return false;
       const { marks, first } = sorted;
       const before = renderer.getRenderTarget();

@@ -45,7 +45,8 @@ const testEmitter = (n: GalaxyDoc["nodes"][number]): ParticleEmitter => ({
 /**
  * The map for `skin`, `planet`, `seed`, `nodes` and `globe` in the query, with
  * the test emitters and fires that `emitters`, `burning` and `smouldering` ask
- * for.
+ * for. `run=1` shows it as a Warpath run at the capital, with chevrons along the
+ * roads to its neighbours.
  */
 export function queryMap(q: URLSearchParams) {
   const skin = (q.get("skin") ?? "territories") as "territories" | "cities";
@@ -88,7 +89,15 @@ export function queryMap(q: URLSearchParams) {
   const locations = shownLocations(galaxy, capital);
   const burning = Number(q.get("burning") ?? 0);
   const smouldering = Number(q.get("smouldering") ?? 0);
+  const choiceIds = new Set(
+    galaxy.links
+      .filter((link) => capital && link.includes(capital.id))
+      .flat()
+      .filter((id) => id !== capital?.id),
+  );
   return {
+    /** Props of `GalaxyView`. */
+    run: q.get("run") === "1" ? { laneFlow: true, choiceIds } : undefined,
     galaxy,
     terrainPixels,
     owners,
@@ -105,6 +114,14 @@ export function queryMap(q: URLSearchParams) {
         .map((n, i) => [n.id, i < burning ? "burning" : "smouldering"]),
     ),
   };
+}
+
+/** The chevrons `run=1` shows in `scene`. A run without any proves nothing. */
+export function runChevrons(scene: THREE.Object3D) {
+  const chevrons = scene.getObjectsByProperty("name", "route-chevron");
+  if (!chevrons.some((chevron) => chevron.visible))
+    throw new Error("the run shows no chevrons");
+  return chevrons;
 }
 
 // The view keeps its controls to itself, so they are caught on their first

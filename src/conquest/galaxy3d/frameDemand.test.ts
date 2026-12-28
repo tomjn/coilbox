@@ -5,6 +5,7 @@ import {
   type FrameActivity,
   needsAnotherFrame,
   onlyAmbient,
+  onlyOverPicture,
   refreshesUntilNext,
 } from "./frameDemand";
 
@@ -89,6 +90,37 @@ describe("onlyAmbient", () => {
   });
 });
 
+describe("onlyOverPicture", () => {
+  it.each([[["ambient"]], [["routeChevrons"]], [["ambient", "routeChevrons"]]])(
+    "is true while %s alone move",
+    (keys) => {
+      const moving = Object.fromEntries(keys.map((key) => [key, true]));
+      expect(onlyOverPicture({ ...still, ...moving })).toBe(true);
+    },
+  );
+
+  const all = { ...still, ambient: true, routeChevrons: true };
+
+  it("is false when nothing moves, and with effects off", () => {
+    expect(onlyOverPicture(still)).toBe(false);
+    expect(onlyOverPicture({ ...all, effects: false })).toBe(false);
+  });
+
+  it.each([
+    "alwaysMoving",
+    "intro",
+    "focusEase",
+    "headingEase",
+    "cameraMoved",
+    "burst",
+    "selectionPulse",
+    "combatFlashes",
+    "reducedResolution",
+  ] as const)("is false while %s as well", (key) => {
+    expect(onlyOverPicture({ ...all, [key]: true })).toBe(false);
+  });
+});
+
 describe("refreshesUntilNext", () => {
   it("is none at rest, one while the map moves, and more for effects alone", () => {
     expect(refreshesUntilNext(still)).toBe(0);
@@ -96,6 +128,7 @@ describe("refreshesUntilNext", () => {
     const ambient = { ...still, ambient: true };
     expect(refreshesUntilNext(ambient)).toBe(EFFECT_FRAME_REFRESHES);
     expect(refreshesUntilNext({ ...ambient, cameraMoved: true })).toBe(1);
+    expect(refreshesUntilNext({ ...ambient, routeChevrons: true })).toBe(1);
   });
 });
 

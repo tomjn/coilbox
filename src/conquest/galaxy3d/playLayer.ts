@@ -97,6 +97,12 @@ function laneQuadGeometry(
 }
 
 /**
+ * The `renderOrder` of a run's chevrons on a land map: over the heat haze, which
+ * replaces what is under it, and under the particles.
+ */
+const LAND_CHEVRON_ORDER = 0.95;
+
+/**
  * A light-filament texture for the lane quads: a gaussian profile across the
  * width (no hard edge at any zoom) rolled off smoothly at both ends.
  * `sigma` is the gaussian width as a fraction of the quad's height, small
@@ -350,6 +356,8 @@ export function buildPlayLayer(
         blending: THREE.AdditiveBlending,
       });
       const mesh = new THREE.Mesh(chevGeo, mat);
+      mesh.name = "route-chevron";
+      if (surface) mesh.renderOrder = LAND_CHEVRON_ORDER;
       mesh.raycast = () => {};
       mesh.visible = false;
       bendObject(mesh, globeRadius);

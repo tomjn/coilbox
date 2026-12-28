@@ -74,8 +74,20 @@ export function needsAnotherFrame(a: FrameActivity): boolean {
 }
 
 /**
+ * Whether the particles, the cloud shadows, the heat haze and a run's chevrons
+ * are all that asks for another frame. Then it can be drawn over a picture of
+ * the rest. See stillMap.ts. No land map shows combat flashes, so they are not
+ * among what is drawn over it.
+ */
+export function onlyOverPicture(a: FrameActivity): boolean {
+  const rest = { ...a, ambient: false, routeChevrons: false };
+  return needsAnotherFrame(a) && !needsAnotherFrame(rest);
+}
+
+/**
  * Whether the particles, the cloud shadows and the heat haze are all that asks
- * for another frame.
+ * for another frame. They look smooth at a lower rate. The chevrons have only
+ * been judged at the full one.
  */
 export function onlyAmbient(a: FrameActivity): boolean {
   return needsAnotherFrame(a) && !needsAnotherFrame({ ...a, ambient: false });
