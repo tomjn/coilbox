@@ -149,7 +149,7 @@ import {
 } from "../drafts";
 import { seaPaint } from "../engineSea";
 import { extendDoc, extendStartRows } from "../extendPlaced";
-import { placeKey } from "../extractorSpots";
+import { NO_FAULTS, placeKey } from "../extractorSpots";
 import { plainVents } from "../featureEdits";
 import { isFolderGone, useFolderGone } from "../folderGone";
 import {
@@ -278,7 +278,7 @@ import { useMapDoc } from "../useMapDoc";
 import { useMapResize } from "../useMapResize";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useMirrorPreview } from "../useMirrorPreview";
-import { NO_FAULTS, useProblems } from "../useProblems";
+import { useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
 import { shownWorld, type World, worldOf } from "../worlds";

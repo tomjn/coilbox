@@ -27,6 +27,7 @@ export type SpotFault = "steep" | "deep" | "shallow" | "edge";
 /** What is wrong with the spots, by `placeKey`, so that it never goes with another
  *  spot when the list changes. */
 export type SpotFaults = ReadonlyMap<string, SpotFault>;
+export const NO_FAULTS: SpotFaults = new Map();
 
 export const placeKey = ({ x, z }: MapPoint): string => `${x},${z}`;
 

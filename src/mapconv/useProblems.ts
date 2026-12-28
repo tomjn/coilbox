@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useUnitDefs } from "@/workshop/config";
 import { type Inspection, mcInspectProject, mcPackageList } from "./bindings";
-import { placeKey, type SpotFaults } from "./extractorSpots";
+import { NO_FAULTS, placeKey, type SpotFaults } from "./extractorSpots";
 import { extractorFootings, type Footing } from "./extractors";
 import { usePlayabilityGame } from "./pages/components/usePlayabilityGame";
 import {
@@ -29,7 +29,6 @@ import {
 export const PROBLEMS_DELAY_MS = 400;
 
 const NO_CUT_OFF: CutOff[] = [];
-export const NO_FAULTS: SpotFaults = new Map();
 
 export function useProblems({
   form,
