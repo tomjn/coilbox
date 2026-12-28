@@ -6,7 +6,7 @@
 
 import { strToU8 } from "fflate";
 import type { SideKind } from "./field";
-import { DRY, GRASS, MATERIAL_COUNT } from "./paint";
+import { DRY, distribution, GRASS, MATERIAL_COUNT } from "./paint";
 import type { Piece } from "./pieces";
 import { type MadePiece, tileSet } from "./set";
 
@@ -192,7 +192,7 @@ export function hash(bytes: Uint8Array): string {
 
 /** A piece's line in `fixtures/hashes.txt`. */
 export const hashLine = ({ piece, painted, samples }: MadePiece) =>
-  `${piece.id} heights ${hash(new Uint8Array(samples.buffer))} pixels ${hash(painted.rgb)}`;
+  `${piece.id} heights ${hash(new Uint8Array(samples.buffer))} pixels ${hash(painted.rgb)} distribution ${hash(distribution(painted.material, piece.size))}`;
 
 /** The two pieces that a Rust test in `tile_set.rs` reads, as the files of a set of their
  *  own. `pictures` has the files of at least those two. */
@@ -205,7 +205,11 @@ export function smallSet(
     "tileset.json": strToU8(`${JSON.stringify(tileSet(two), null, 2)}\n`),
   };
   for (const { id } of two)
-    for (const name of [`${id}.png`, `${id}.height.png`])
+    for (const name of [
+      `${id}.png`,
+      `${id}.height.png`,
+      `${id}.distribution.png`,
+    ])
       out[name] = pictures[name];
   return out;
 }

@@ -13,6 +13,7 @@ archipelago/
   tileset.json                       the set and its tiles
   caldera-caldera-c04.height.png     a tile's heights
   caldera-caldera-c04.png            the same tile's picture
+  caldera-caldera-c04.distribution.png  optional, the same tile's ground detail
   marks/vent.png                     a picture drawn on the ground at a vent
   objects3d/oak_1f3a9c02.s3o         the model of a feature that no game has
   unittextures/bark_77b0e41d.png     a picture on that model
@@ -43,6 +44,7 @@ The numbers here are made up.
       "sizeZ": 512,
       "heights": "caldera-caldera-c04.height.png",
       "picture": "caldera-caldera-c04.png",
+      "distribution": "caldera-caldera-c04.distribution.png",
       "baseHeight": 2,
       "lowest": -54,
       "highest": 165,
@@ -98,6 +100,7 @@ Lengths and heights are in elmos, the engine's unit of distance.
 | `sizeX`, `sizeZ` | Yes | The size from west to east and from north to south. Each is a multiple of 128, and they can differ. |
 | `heights` | Yes | The path of the heights. |
 | `picture` | Yes | The path of the picture. |
+| `distribution` | No | The path of the tile's own [ground detail](#ground-detail). |
 | `baseHeight` | Yes | How far the tile's base is above the engine's water, which is at 0. It is below 0 for a tile of deep sea. |
 | `lowest`, `highest` | Yes | The heights that 0 and 65535 stand for, measured from the base. |
 | `sea` | No | What the sea in the picture is: `water`, `acid`, `lava` or `cloud`. Leave it out when the picture shows the ground itself under the water, or when there is no sea. Compile then leaves the colours of that ground as they are, and the water changes them as it does your own ground. With Paint the sea floor on, Compile paints that ground in the colour of the map's sea, and your own ground too. A sea in the picture is never painted over. When you cut a tile from a map with a painted sea, choose None under Sea to leave it out. |
@@ -164,6 +167,21 @@ Store the picture as it should look in the game. Two changes belong to compiling
 - Repainting the seabed to allow for the engine's tint. The tint depends on the map's water settings and on the depth.
 
 Art from Total Annihilation is therefore stored as that game shows it, with its speckle.
+
+### Ground detail
+
+`distribution` says which of the four ground detail textures shows where on the tile. It is an 8-bit RGBA PNG that is not interlaced, with one pixel for each 8 elmos. It is `sizeX / 8` wide and `sizeZ / 8` high, with no extra row for the far edge. Rows go from the north and pixels from the west, for the tile as it is stored.
+
+| Channel | Ground |
+|---|---|
+| Red | Rock |
+| Green | Pebbles |
+| Blue | Plain ground |
+| Alpha | Shore |
+
+Alpha is a weight and not transparency. An image editor can show such a picture as see-through, and one that removes the colour of see-through pixels spoils it. Coilbox makes the four add up to 255 in every pixel. A picture made elsewhere can add up to something else, and is used as it is, so less than 255 gives weaker detail.
+
+A tile without the field gets its ground detail from the shape of the land, as the rest of the map does. A map whose author chose a Detail distribution of their own uses that instead.
 
 ### Features
 

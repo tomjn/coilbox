@@ -111,6 +111,38 @@ const RAMPS = MATERIALS.map(([count, dither, keys]) => ({
   }),
 }));
 
+/** The channel of a splat distribution that draws each material: red is rock, green
+ *  pebbles, blue ground and alpha shore. */
+const CHANNEL = [2, 2, 1, 0, 3, 3];
+/** The side of the square of pixels that one pixel of a distribution covers. */
+const BLOCK = 8;
+
+/** The splat distribution of a piece of `size` pixels, RGBA with a pixel for each 8 elmos.
+ *  The four of a pixel add up to 255, rounded by the largest remainder with whole numbers
+ *  only, as `quantise` in the Rust `splat.rs` does. */
+export function distribution(material: Uint8Array, size: number): Uint8Array {
+  const across = size / BLOCK;
+  const counts = new Uint16Array(across * across * 4);
+  material.forEach((m, i) => {
+    const x = Math.floor((i % size) / BLOCK);
+    const z = Math.floor(i / size / BLOCK);
+    counts[(z * across + x) * 4 + CHANNEL[m]]++;
+  });
+  const out = new Uint8Array(counts.length);
+  const pixels = BLOCK * BLOCK;
+  for (let at = 0; at < counts.length; at += 4) {
+    const parts = [0, 1, 2, 3].map((c) => counts[at + c] * 255);
+    for (let c = 0; c < 4; c++) out[at + c] = Math.floor(parts[c] / pixels);
+    const missing = 255 - out[at] - out[at + 1] - out[at + 2] - out[at + 3];
+    // The sort keeps the earlier of two equal channels first.
+    const order = [0, 1, 2, 3].sort(
+      (a, b) => (parts[b] % pixels) - (parts[a] % pixels),
+    );
+    for (const c of order.slice(0, missing)) out[at + c]++;
+  }
+  return out;
+}
+
 export interface Painted {
   rgb: Uint8Array;
   /** The material of each pixel. */
