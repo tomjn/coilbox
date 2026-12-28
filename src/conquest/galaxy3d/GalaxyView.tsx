@@ -78,6 +78,7 @@ import { hashString } from "./layout";
 import { layoutLevelledMap } from "./levelledMap";
 import { MapLoading, useMapLoadingFade } from "./MapLoading";
 import { type PlacementSurface, spaceSurface } from "./modelPlacement";
+import { nameColour, nameShadow } from "./nameStyle";
 import { createOwners } from "./owners";
 import {
   buildParticleLayer,
@@ -1365,14 +1366,10 @@ export function GalaxyView({
 
     /* ------------------------------- labels -------------------------------- */
 
-    // Owner-tinted uppercase labels: colour carries territory at a glance, kept
-    // legible by lerping the faction colour toward white. Recoloured on capture
-    // by owners.ts's apply.
+    // Owner-tinted uppercase labels: colour carries territory at a glance.
+    // Recoloured on capture by owners.ts's apply.
     const labelCss = (owner: string | undefined): string =>
-      `#${ownerColor(owner)
-        .clone()
-        .lerp(new THREE.Color(0xffffff), 0.3)
-        .getHexString()}`;
+      nameColour(owner, ownerColor, surface !== undefined);
 
     const labelObjects: CSS2DObject[] = [];
     const iconHosts: LabelIcon[] = [];
@@ -1395,7 +1392,7 @@ export function GalaxyView({
           "pointer-events:none;font-size:10px;font-weight:600;" +
           "letter-spacing:0.14em;text-transform:uppercase;" +
           `color:${labelCss(ownersRef.current[n.id] ?? n.owner)};` +
-          "text-shadow:0 1px 4px rgba(0,0,0,0.95);transform:translateY(14px);";
+          `text-shadow:${nameShadow(surface !== undefined)};transform:translateY(14px);`;
         const label = new CSS2DObject(el);
         label.position.set(p[0], p[1] - 3.6, p[2]);
         labelObjects.push(label);
