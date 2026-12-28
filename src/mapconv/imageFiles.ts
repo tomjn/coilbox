@@ -50,6 +50,13 @@ export function useImageVersion(path: string | undefined): number {
   return useSyncExternalStore(onImageMoved, version);
 }
 
+/** [`useImageVersion`] for whatever shows one of several files. */
+export function useImagesVersion(paths: string[]): number {
+  return useSyncExternalStore(onImageMoved, () =>
+    paths.reduce((sum, path) => sum + (versions.get(path) ?? 0), 0),
+  );
+}
+
 /** Looks at every picture that has been read. True when one has changed. */
 export async function refreshImages(): Promise<boolean> {
   const noted = [...read];

@@ -24,6 +24,7 @@ import { notify } from "@/notify/notify";
 import { usePreferredTarget } from "@/play/config";
 import { MapPickerDrawer } from "@/play/pages/components/MapPickerDrawer";
 import { mcCardPicture, mcOpenPath } from "../bindings";
+import { noteImage, refreshImages, useImagesVersion } from "../imageFiles";
 import { homeOf } from "../projectHome";
 import { useKeptForm } from "../projectMapinfo";
 import { cardPictures, type MapProject, useMapProjects } from "../projects";
@@ -172,6 +173,13 @@ export default function ProjectsPage() {
       },
     });
   }
+
+  // A card's picture can be saved again in another program (issue #7348).
+  useEffect(() => {
+    const look = () => void refreshImages();
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
@@ -337,7 +345,8 @@ function StartCard({
 }
 
 /** The picture of a project's map. It is asked for again each time the page opens, because a
- *  compile writes the same file again, and the command keeps the small copy. */
+ *  compile writes the same file again, and the command keeps the small copy. It is also asked
+ *  for again when one of `paths` changes, appears or goes (issue #7348). */
 function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
   const { t } = useLingui();
   const [thumb, setThumb] = useState<{
@@ -348,16 +357,25 @@ function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
   const [failed, setFailed] = useState(false);
 
   const asked = JSON.stringify(paths);
+  const version = useImagesVersion(paths);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another project's picture goes at once, one for a changed file stays until the next is read
   useEffect(() => {
-    let active = true;
     setThumb(null);
     setFailed(false);
-    mcCardPicture({ paths: JSON.parse(asked) })
+  }, [asked]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a changed file is read again
+  useEffect(() => {
+    let active = true;
+    const files: string[] = JSON.parse(asked);
+    Promise.all(files.map(noteImage))
+      .then(() => mcCardPicture({ paths: files }))
       .then((picture) => {
         if (!active) return;
         const { thumbFile, width, height } = picture;
         const src = thumbFile ? mapconvThumbUrl(thumbFile) : picture.thumb;
-        setThumb(src ? { src, width, height } : null);
+        // A repainted picture too large for a card to read answers with none, so the
+        // card keeps what it had.
+        if (src) setThumb({ src, width, height });
         setFailed(!src);
       })
       .catch(() => {
@@ -366,7 +384,7 @@ function ProjectThumb({ paths, name }: { paths: string[]; name: string }) {
     return () => {
       active = false;
     };
-  }, [asked]);
+  }, [asked, version]);
 
   if (thumb) {
     // Stretched to the map's shape first, because a minimap is square whatever its map is,
