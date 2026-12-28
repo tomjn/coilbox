@@ -139,6 +139,8 @@ export function createFrameScheduler(
   // Refreshes still to pass before a frame nobody asked for.
   let holdBack = 0;
   let resting = false;
+  // The last frame threw.
+  let failed = false;
   const awaitRefresh = () => {
     if (pending !== undefined) return;
     due = runningSince ?? now();
@@ -155,7 +157,18 @@ export function createFrameScheduler(
   const draw = (start: number) => {
     const wasAsked = asked;
     asked = false;
-    const refreshes = frame(start - due, wasAsked);
+    let refreshes: number;
+    try {
+      refreshes = frame(start - due, wasAsked);
+      failed = false;
+    } catch (error) {
+      console.error("A frame of the map could not be drawn.", error);
+      // Tried once more, or a camera move under way would never end.
+      refreshes = failed ? 0 : 1;
+      // Still owed, or the retry could redraw the still picture without it.
+      asked ||= wasAsked;
+      failed = true;
+    }
     holdBack = Math.max(0, refreshes - 1);
     if (refreshes > 0) {
       if (held) wanted = true;

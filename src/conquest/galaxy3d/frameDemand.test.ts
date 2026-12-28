@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createFrameScheduler,
   EFFECT_FRAME_REFRESHES,
@@ -492,5 +492,45 @@ describe("createFrameScheduler with only effects moving", () => {
     map.s.cancel();
     map.run(10);
     expect(map.drawn).toHaveLength(1);
+  });
+});
+
+describe("createFrameScheduler when a frame throws", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Serves 20 refreshes to a frame that always wants the next one. */
+  function drawnWith(bad: (n: number) => boolean) {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const raf = fakeFrames();
+    const asked: boolean[] = [];
+    const s = createFrameScheduler(
+      (_waited, wasAsked) => {
+        asked.push(wasAsked);
+        if (bad(asked.length)) throw new Error("one bad draw");
+        return 1;
+      },
+      raf.schedule,
+      raf.unschedule,
+      () => 0,
+    );
+    s.request();
+    for (let i = 0; i < 20; i++) raf.tick();
+    return { asked, n: asked.length, logged: logged.mock.calls.length };
+  }
+
+  it("goes on after one frame that throws, and says so", () => {
+    expect(drawnWith((n) => n === 5)).toMatchObject({ n: 20, logged: 1 });
+  });
+
+  it("stops after two in a row, so a broken map does not throw for ever", () => {
+    expect(drawnWith((n) => n >= 5)).toMatchObject({ n: 6, logged: 2 });
+  });
+
+  it("tries an asked for frame again as one asked for", () => {
+    expect(drawnWith((n) => n === 1).asked.slice(0, 3)).toEqual([
+      true,
+      true,
+      false,
+    ]);
   });
 });
