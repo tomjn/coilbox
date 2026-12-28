@@ -29447,6 +29447,7 @@ msgstr "Bara rutnät"
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -36098,6 +36099,11 @@ msgstr "Kan ha ändrats"
 #, fuzzy
 msgid "Measure"
 msgstr "Mät"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Measure and Sun"
+msgstr "Mät och Sol"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -61264,6 +61270,11 @@ msgstr "De kan gå med i det här rummet och chatta. De kan inte starta spelet, 
 #, fuzzy
 msgid "Thigh swing"
 msgstr "Lårsvängning"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Things on the ground"
+msgstr "Saker på marken"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy

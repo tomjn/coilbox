@@ -34,8 +34,37 @@ export interface MapToolPanelProps {
   change: (next: MapDoc) => void;
 }
 
+/** The rail's groups, from the top. Only a screen reader is told their names. */
+export const TOOL_GROUPS = [
+  {
+    id: "select",
+    get label() {
+      return t`Select`;
+    },
+  },
+  {
+    id: "ground",
+    get label() {
+      return t`Ground`;
+    },
+  },
+  {
+    id: "things",
+    get label() {
+      return t`Things on the ground`;
+    },
+  },
+  {
+    id: "measureAndSun",
+    get label() {
+      return t`Measure and Sun`;
+    },
+  },
+] as const;
+
 export interface MapTool {
   id: string;
+  group: (typeof TOOL_GROUPS)[number]["id"];
   label: string;
   /** What the tool does, in one line, for the rail's tooltip. */
   what: string;
@@ -49,6 +78,7 @@ export interface MapTool {
 
 const selectTool: MapTool = {
   id: "select",
+  group: "select",
   get label() {
     return t`Select`;
   },
@@ -61,6 +91,7 @@ const selectTool: MapTool = {
 
 const tilesTool: MapTool = {
   id: "tiles",
+  group: "ground",
   get label() {
     return t`Tiles`;
   },
@@ -74,6 +105,7 @@ const tilesTool: MapTool = {
 
 const patchesTool: MapTool = {
   id: "patches",
+  group: "ground",
   get label() {
     return t`Patches`;
   },
@@ -86,6 +118,7 @@ const patchesTool: MapTool = {
 
 const metalTool: MapTool = {
   id: "metal",
+  group: "things",
   get label() {
     return t`Metal`;
   },
@@ -98,6 +131,7 @@ const metalTool: MapTool = {
 
 const pointsTool: MapTool = {
   id: "points",
+  group: "things",
   get label() {
     return t`Points`;
   },
@@ -110,6 +144,7 @@ const pointsTool: MapTool = {
 
 const featuresTool: MapTool = {
   id: "features",
+  group: "things",
   get label() {
     return t`Features`;
   },
@@ -122,6 +157,7 @@ const featuresTool: MapTool = {
 
 const startBoxesTool: MapTool = {
   id: "startBoxes",
+  group: "things",
   get label() {
     return t`Start boxes`;
   },
@@ -134,6 +170,7 @@ const startBoxesTool: MapTool = {
 
 const measureTool: MapTool = {
   id: "measure",
+  group: "measureAndSun",
   get label() {
     return t`Measure`;
   },
@@ -146,6 +183,7 @@ const measureTool: MapTool = {
 
 const sunTool: MapTool = {
   id: "sun",
+  group: "measureAndSun",
   get label() {
     return t`Sun`;
   },

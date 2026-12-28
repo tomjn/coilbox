@@ -29447,6 +29447,7 @@ msgstr "グリッドのみ"
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 #, fuzzy
 msgid "Ground"
@@ -36098,6 +36099,11 @@ msgstr "変更の可能性あり"
 #, fuzzy
 msgid "Measure"
 msgstr "計測"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Measure and Sun"
+msgstr "計測と太陽"
 
 #: src/lego/shortcuts.ts
 #, fuzzy
@@ -61264,6 +61270,11 @@ msgstr "このルームに参加してチャットはできます。ルームは
 #, fuzzy
 msgid "Thigh swing"
 msgstr "太ももの振り"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Things on the ground"
+msgstr "地面の上のもの"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy

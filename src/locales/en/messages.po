@@ -23899,6 +23899,7 @@ msgstr "Grid only"
 #: src/lego/generateChecked.ts
 #: src/lego/pages/components/EnvironmentPicker.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
+#: src/mapconv/pages/components/mapTools.tsx
 #: src/workshop/pages/components/ExplosionGeneratorEditor.tsx
 msgid "Ground"
 msgstr "Ground"
@@ -29296,6 +29297,10 @@ msgstr "May have been changed"
 #: src/mapconv/pages/components/mapTools.tsx
 msgid "Measure"
 msgstr "Measure"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Measure and Sun"
+msgstr "Measure and Sun"
 
 #: src/lego/shortcuts.ts
 msgid "Measure between two points"
@@ -49697,6 +49702,10 @@ msgstr "They can join this room and chat. They cannot start the game, because th
 #: src/lego/animPresets.ts
 msgid "Thigh swing"
 msgstr "Thigh swing"
+
+#: src/mapconv/pages/components/mapTools.tsx
+msgid "Things on the ground"
+msgstr "Things on the ground"
 
 #: src/uberstress/pages/HistoryPage.tsx
 msgid "this"
