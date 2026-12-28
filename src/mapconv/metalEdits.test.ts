@@ -4,6 +4,7 @@ import { clampToMap } from "@/placement/pointer";
 
 import type { MetalSpot } from "./mapDoc";
 import {
+  amountText,
   copiesOfSpot,
   deleteSpot,
   docSpots,
@@ -47,6 +48,20 @@ describe("snapping and clamping", () => {
       x: 1024,
       z: 0,
     });
+  });
+});
+
+describe("amountText", () => {
+  it("has two decimals, or two digits under 1", () => {
+    const amounts = [2, 2.349, 12.3456, 0.5, 0.0025490196, 0];
+    expect(amounts.map(amountText)).toEqual([
+      "2",
+      "2.35",
+      "12.35",
+      "0.5",
+      "0.0025",
+      "0",
+    ]);
   });
 });
 

@@ -11,7 +11,7 @@ import * as THREE from "three";
 import type { MapScene3D } from "@/lib/mapScene";
 import { worldToScene } from "@/placement/scene";
 import type { MapPoint } from "../../mapDoc";
-import { markDisc, markLine, piecesOf } from "./markLine";
+import { DISC_RIM, markDisc, markLine, piecesOf } from "./markLine";
 
 /** How far a marker sits above the ground, in elmos. Enough to clear the
  *  terrain the shader draws, which the ring only samples. */
@@ -26,6 +26,10 @@ const RING_SEGMENTS = 64;
 
 /** How much larger the selected point's disc is drawn. */
 const SELECTED_SCALE = 1.5;
+
+/** How far a point's disc goes from its middle, in elmos. */
+export const discReach = (selected: boolean) =>
+  DISC_ELMOS * DISC_RIM * (selected ? SELECTED_SCALE : 1);
 
 export interface PointMarks {
   handle: MapScene3D;

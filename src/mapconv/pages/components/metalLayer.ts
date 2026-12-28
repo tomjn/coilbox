@@ -7,17 +7,21 @@
  * would build an extractor on is marked with a disc at its centre and a ring at
  * the extractor radius, which is how far one extractor reaches.
  *
- * The discs and rings are those of `pointMarks.ts`.
+ * The discs and rings are those of `pointMarks.ts`. The amount stands beside the
+ * selected spot, its mirrored copies and the one under the pointer (issue #7365),
+ * and not beside every spot, because the labels would cover the ground.
  */
 
 import * as THREE from "three";
 
 import { createHeatmapLayer } from "@/lib/heatmapLayer";
 import type { MapScene3D } from "@/lib/mapScene";
-import type { MapPoint } from "../../mapDoc";
+import type { MetalSpot } from "../../mapDoc";
+import { amountText } from "../../metalEdits";
 import { paintMetalGrid } from "../../metalPaint";
 import type { MetalGrid } from "../../metalSpots";
-import { drawPointMarks } from "./pointMarks";
+import { createMarkLabels } from "./markLabel";
+import { discReach, drawPointMarks } from "./pointMarks";
 import type { StartPos } from "./useStartPositionMarkers";
 
 /** What the spot markers are drawn under, so they can be found as one thing. */
@@ -48,11 +52,14 @@ export interface MetalLayer {
    */
   draw: (
     grid: MetalGrid | null,
-    spots: MapPoint[],
+    spots: MetalSpot[],
     extractorRadius: number,
     selected?: number | null,
     copies?: readonly number[],
   ) => void;
+  /** Show the amount of the spot at `index` too, the one under the pointer, or of
+   *  none. It lasts until the next `draw`. */
+  point: (index: number | null) => void;
   /** What a pointer can hit to pick a spot: one disc for each spot drawn, in the
    *  order the spots were given. */
   discs: () => THREE.Object3D[];
@@ -68,7 +75,35 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
 
   let free = () => {};
   let discs: THREE.Object3D[] = [];
+  const labels = createMarkLabels(handle, "spot-amount");
+  /** What `draw` was last given. */
+  let drawn: {
+    spots: MetalSpot[];
+    selected: number | null;
+    copies: readonly number[];
+  } = { spots: [], selected: null, copies: [] };
+  let pointed: number | null = null;
+  const showAmounts = () => {
+    const { spots, selected, copies } = drawn;
+    // The first ones are drawn when there is no room for all.
+    const shown = new Set([selected, pointed, ...copies]);
+    labels.set(
+      [...shown].flatMap((i) => {
+        const on = i !== null && discs[i]?.parent;
+        return on
+          ? [
+              {
+                on,
+                text: amountText(spots[i].metal),
+                reach: discReach(i === selected),
+              },
+            ]
+          : [];
+      }),
+    );
+  };
   const clear = () => {
+    labels.set([]);
     root.clear();
     free();
     free = () => {};
@@ -97,6 +132,15 @@ export function createMetalLayer(deps: MetalLayerDeps): MetalLayer {
         selected,
         copies,
       }));
+      drawn = { spots, selected, copies };
+      pointed = null;
+      showAmounts();
+      handle.render();
+    },
+    point: (index) => {
+      if (index === pointed) return;
+      pointed = index;
+      showAmounts();
       handle.render();
     },
     discs: () => discs,

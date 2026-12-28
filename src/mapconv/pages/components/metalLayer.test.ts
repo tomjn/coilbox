@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 /**
  * The metal layer draws the amounts on the ground and a disc and a ring for each
  * spot, and frees what it made.
@@ -67,6 +68,52 @@ const width = (disc: THREE.Object3D) => {
   const box = new THREE.Box3().setFromObject(disc);
   return box.max.x - box.min.x;
 };
+
+/** The amount beside each spot of `layer` that has one, by the spot's index. */
+const amounts = (layer: ReturnType<typeof createMetalLayer>) =>
+  Object.fromEntries(
+    layer.discs().flatMap((disc, i) => {
+      const label = disc.parent?.getObjectByName("spot-amount");
+      return label ? [[i, label.userData.text]] : [];
+    }),
+  );
+
+describe("the amounts beside the spots", () => {
+  const spots = [2, 2.5, 3.1378, 0.0025].map((metal, i) => ({
+    x: 100 + 200 * i,
+    z: 100,
+    metal,
+  }));
+  const setup = () => {
+    const { handle, render } = scene();
+    const layer = createMetalLayer({ handle, ...WORLD, groundAt: () => 0 });
+    return { layer, render };
+  };
+
+  it("are those of the selected spot and its copies", () => {
+    const { layer } = setup();
+    layer.draw(null, spots, 100);
+    expect(amounts(layer)).toEqual({});
+    layer.draw(null, spots, 100, 0, [1, 2]);
+    expect(amounts(layer)).toEqual({ 0: "2", 1: "2.5", 2: "3.14" });
+  });
+
+  it("are that of the spot pointed at too, drawing no marker again", () => {
+    const { layer, render } = setup();
+    layer.draw(null, spots, 100, 0);
+    const discs = layer.discs();
+    render.mockClear();
+    layer.point(3);
+    expect(amounts(layer)).toEqual({ 0: "2", 3: "0.0025" });
+    expect(layer.discs()).toBe(discs);
+    layer.point(3);
+    expect(render).toHaveBeenCalledTimes(1);
+    layer.point(0);
+    expect(amounts(layer)).toEqual({ 0: "2" });
+    layer.point(null);
+    expect(amounts(layer)).toEqual({ 0: "2" });
+  });
+});
 
 describe("the metal layer", () => {
   it("marks each spot at its centre with a disc and a ring", () => {

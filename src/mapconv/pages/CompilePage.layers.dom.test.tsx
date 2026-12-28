@@ -13,6 +13,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { findSpots } from "../metalSpots";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 
@@ -246,6 +247,21 @@ describe("the Metal chip", () => {
     expect(chip().getAttribute("aria-pressed")).toBe("false");
     expect(m.settings["mapconv.compile.layers"]).toEqual([]);
     expect(m.layer.mock.lastCall?.[0].grid).toBeNull();
+  });
+
+  it("gives the metal a second of each spot of the metal map, not its bytes", () => {
+    m.metal = { grid: THREE_SPOTS, error: null, settled: true };
+    setup({
+      ...WITH_METAL,
+      mapinfo: { ...WITH_METAL.mapinfo, maxMetal: "2" },
+    });
+    fireEvent.click(chip());
+    const bytes = findSpots(THREE_SPOTS).map((spot) => spot.metal);
+    const { spots } = m.layer.mock.lastCall?.[0] ?? {};
+    expect(spots).toHaveLength(3);
+    // An extractor takes 0.001 of it.
+    for (const [i, spot] of spots.entries())
+      expect(spot.metal).toBeCloseTo(bytes[i] * 0.002);
   });
 
   it("comes back on from the saved choice once there is metal to show", () => {

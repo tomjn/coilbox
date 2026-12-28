@@ -204,7 +204,11 @@ function scene() {
       getSize: (v: THREE.Vector2) => v.set(SIZE, SIZE),
     },
     camera,
-    controls: { enabled: true, target: new THREE.Vector3(), update: () => {} },
+    controls: Object.assign(new THREE.EventDispatcher(), {
+      enabled: true,
+      target: new THREE.Vector3(),
+      update: () => {},
+    }),
     scale: SCALE,
     planeWidth: WORLD * SCALE,
     planeDepth: WORLD * SCALE,

@@ -74,6 +74,15 @@ export function docSpots(found: MetalSpot[], maxMetal: number): MetalSpot[] {
   }));
 }
 
+/** An amount as the Metal tool shows it: to two decimals, and one under 1 to two
+ *  digits, because the spots found in a metal map can be a few thousandths. */
+export const amountText = (metal: number): string =>
+  String(
+    Math.abs(metal) < 1
+      ? Number(metal.toPrecision(2))
+      : Math.round(metal * 100) / 100,
+  );
+
 /** The indices of the copies of the spot at `index`, which change with it. */
 export const copiesOfSpot = (
   spots: MetalSpot[],
