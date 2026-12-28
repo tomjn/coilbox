@@ -54544,8 +54544,28 @@ msgstr "Plek {number} op X {x}, Z {z} heeft te weinig ruimte voor {metal} metaal
 
 #: src/mapconv/problems.ts
 #, fuzzy
+msgid "Spot {number} at X {x}, Z {z} has too little water for any metal extractor of {game}."
+msgstr "Plek {number} op X {x}, Z {z} heeft te weinig water voor elke metaalextractor van {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is in water too deep for any metal extractor of {game}."
+msgstr "Plek {number} op X {x}, Z {z} ligt in water dat te diep is voor elke metaalextractor van {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is on ground too steep for any metal extractor of {game}."
+msgstr "Plek {number} op X {x}, Z {z} ligt op grond die te steil is voor elke metaalextractor van {game}."
+
+#: src/mapconv/problems.ts
+#, fuzzy
 msgid "Spot {number} at X {x}, Z {z} is outside the map, so it cannot be written to the metal map."
 msgstr "Plek {number} op X {x}, Z {z} ligt buiten de kaart, dus ze kan niet naar de metaalkaart geschreven worden."
+
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "Spot {number} at X {x}, Z {z} is too near the map's edge for any metal extractor of {game}."
+msgstr "Plek {number} op X {x}, Z {z} ligt te dicht bij de rand van de kaart voor elke metaalextractor van {game}."
 
 #: src/mapconv/pages/components/MetalFigures.tsx
 #, fuzzy

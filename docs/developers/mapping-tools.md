@@ -148,6 +148,8 @@ The amount of the selected spot stands beside it on the stage, and so do the amo
 
 Metal is a figure for the map, not what a player earns. To see the income, choose a game and one of its extractors in the panel. It starts with the extractor that takes the least, and the game is the one Passable and the playability figures use. The selected spot then says what that extractor earns there each second. Type an Income and the spot's amount is set from it. The Metal section shows the total for all spots. The figures are before any bonus the game's scripts add, and a game with no extractor in its unit definitions shows amounts alone.
 
+Coilbox also checks that players of that game can build on each spot you placed. A spot passes if at least one of the game's extractors can stand close enough for its radius to reach the middle of the spot. If none can, the spot's disc gets a dark cross, and turns red while the spot is not selected. The list of problems says why: the ground is too steep, the water is too deep or too shallow, or the map's edge is too near. Move the spot, change the ground there or make Extractor radius larger. The check leaves out features, so look yourself for a rock on the spot that a player cannot clear. It warns you and stops nothing.
+
 If the map already has metal, from its metal map or from a `mapconfig/map_metal_layout.lua`, the panel offers to use those spots. Nothing changes until you select the offer.
 
 Mark on the ground is the picture drawn on the ground at the selected spot, and at the next one you place. The list holds the pictures in the project. Add picture adds one of your own, and a map imported from Total Annihilation brings its own with it. The picture moves with its spot, and the stage shows it as you will see it in the game. Compile stamps the pictures onto a copy of your texture, `coilbox-texture.png`, so your own file does not change. Use for all spots gives every metal spot the mark that is chosen there, or takes the marks off them all when None is chosen. It is off when every spot has that mark already, and when the selected spot has several pictures.
@@ -358,7 +360,7 @@ A tile has no metal spots and no points.
 
 The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip. When there is no room for their names they are icons, and the tooltip has the name.
 
-- Metal shows where the metal is and marks each spot with a ring at the extractor's reach. Point at a spot with any tool to see its amount.
+- Metal shows where the metal is and marks each spot with a ring at the extractor's reach. Point at a spot with any tool to see its amount. A cross on a spot means that the chosen game has no extractor that can be built there.
 - Features shows the features the project places.
 - Points shows the points of every overlay, with their features. It turns on when you select the Points tool.
 - Slope colours the ground from flat to steep.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Inspection, SeaPaint } from "./bindings";
+import type { SpotFault } from "./extractorSpots";
 import { emptyMapDoc, type MapDoc, type PointOverlay } from "./mapDoc";
 import { overlayFile } from "./overlayDisk.testhelper";
 import { cutOffStarts, heightsOf, type MoveClassSpec } from "./playability";
@@ -518,6 +519,53 @@ describe("effectiveStarts", () => {
       { x: 1, z: 2 },
       { x: 3, z: 4 },
     ]);
+  });
+});
+
+describe("spots that no extractor can be built on (issue #7370)", () => {
+  const spots = [100, 200, 300].map((x) => ({ x, z: 50.4, metal: 2 }));
+  const found = (faults: Record<string, SpotFault>) =>
+    findProblems(
+      good({
+        doc: doc({ metalSpots: spots }),
+        unbuildable: {
+          game: "Alpha 1.0",
+          faults: new Map(Object.entries(faults)),
+        },
+      }),
+    );
+
+  it.each([
+    ["steep", "is on ground too steep for any metal extractor of Alpha 1.0."],
+    ["deep", "is in water too deep for any metal extractor of Alpha 1.0."],
+    ["shallow", "has too little water for any metal extractor of Alpha 1.0."],
+    [
+      "edge",
+      "is too near the map's edge for any metal extractor of Alpha 1.0.",
+    ],
+  ] as const)("warns that one is too %s, and points at it", (why, text) => {
+    expect(found({ "200,50.4": why })).toEqual([
+      {
+        level: "warning",
+        text: `Spot 2 at X 200, Z 50 ${text}`,
+        where: { tool: "metal", at: spots[1] },
+      },
+    ]);
+  });
+
+  it("has a line for each reason, which counts the others", () => {
+    const texts = found({
+      "100,50.4": "steep",
+      "200,50.4": "deep",
+      "300,50.4": "steep",
+    }).map((p) => p.text);
+    expect(texts).toHaveLength(2);
+    expect(texts[0]).toMatch(/^Spot 1 .* 1 more spot has the same problem\.$/);
+    expect(texts[1]).toMatch(/^Spot 2 .*Alpha 1\.0\.$/);
+  });
+
+  it("says nothing of a place that no spot is at any more", () => {
+    expect(found({ "100,60": "steep" })).toEqual([]);
   });
 });
 

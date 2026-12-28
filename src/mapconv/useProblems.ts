@@ -1,15 +1,23 @@
 /**
  * The problems list for the Compile page (issue #6097): reads what only the
  * disk can answer, checks the starts against the chosen game's movement classes
- * off the main thread, and runs `findProblems` 400 ms after a change.
+ * and the metal spots against its extractors off the main thread, and runs
+ * `findProblems` 400 ms after a change.
  */
 
 import { useEffect, useMemo, useState } from "react";
 import { useUnitDefs } from "@/workshop/config";
 import { type Inspection, mcInspectProject, mcPackageList } from "./bindings";
+import { placeKey, type SpotFaults } from "./extractorSpots";
+import { extractorFootings, type Footing } from "./extractors";
 import { usePlayabilityGame } from "./pages/components/usePlayabilityGame";
-import { type CutOff, moveClassSpecs, sentHeights } from "./playability";
-import { reachOffThread } from "./playabilityJobs";
+import {
+  type CutOff,
+  type Heights,
+  moveClassSpecs,
+  sentHeights,
+} from "./playability";
+import { reachOffThread, spotFaultsOffThread } from "./playabilityJobs";
 import {
   effectiveStarts,
   findProblems,
@@ -21,6 +29,7 @@ import {
 export const PROBLEMS_DELAY_MS = 400;
 
 const NO_CUT_OFF: CutOff[] = [];
+export const NO_FAULTS: SpotFaults = new Map();
 
 export function useProblems({
   form,
@@ -47,6 +56,7 @@ export function useProblems({
   seedFrom,
   version,
   game,
+  extractorRadius,
 }: Pick<
   ProblemInputs,
   | "form"
@@ -75,9 +85,15 @@ export function useProblems({
   seedFrom: string | null;
   /** Moves when something on the page has written into the map's folder. */
   version: number;
-  /** The game whose movement classes the starts are checked against. */
+  /** The game whose movement classes the starts are checked against, and whose
+   *  extractors the metal spots are. */
   game: { name: string; onChange: (next: (prev: string) => string) => void };
-}): Problem[] {
+  extractorRadius: number;
+}): {
+  problems: Problem[];
+  /** The metal spots that no extractor can be built on. */
+  spotFaults: SpotFaults;
+} {
   const [read, setRead] = useState<{
     outDir: string;
     facts: Inspection | null;
@@ -128,19 +144,21 @@ export function useProblems({
   const current = read?.outDir === outDir ? read : null;
   const facts = current?.facts ?? null;
 
-  // The movement check, which needs the game's units.
+  // The checks that need the game's units.
   const startsKey = JSON.stringify(
     placedStarts(
       effectiveStarts(form.startRows, facts?.mapinfo?.teams ?? []),
     ).map((s) => [s.x, s.z]),
   );
   const reachWanted = heights !== null && JSON.parse(startsKey).length > 1;
+  const spotsKey = JSON.stringify(doc.metalSpots.map(({ x, z }) => [x, z]));
+  const spotsWanted = heights !== null && doc.metalSpots.length > 0;
   const chosen = usePlayabilityGame(game.name, game.onChange);
   const archive = chosen.game?.primaryArchive.name;
   const defs = useUnitDefs(
     chosen.selected?.enginePath,
     chosen.selected?.rootPath,
-    reachWanted ? archive : undefined,
+    reachWanted || spotsWanted ? archive : undefined,
   );
   const classes = useMemo(
     () =>
@@ -176,6 +194,53 @@ export function useProblems({
     };
   }, [heights, classes, startsKey, reachWanted]);
 
+  const footings = useMemo(
+    () =>
+      defs.defs && defs.defsFor === archive
+        ? extractorFootings(defs.defs.units)
+        : [],
+    [defs.defs, defs.defsFor, archive],
+  );
+  /** What the spots stand on. An answer goes with the one it was worked out for. */
+  const site = useMemo(
+    () =>
+      heights && footings.length > 0
+        ? { heights, footings, radius: extractorRadius }
+        : null,
+    [heights, footings, extractorRadius],
+  );
+  const [tested, setTested] = useState<{
+    site: { heights: Heights; footings: Footing[]; radius: number };
+    faults: SpotFaults;
+  } | null>(null);
+  useEffect(() => {
+    const spots = (JSON.parse(spotsKey) as [number, number][]).map(
+      ([x, z]) => ({ x, z }),
+    );
+    if (!site || spots.length === 0) return;
+    const abort = new AbortController();
+    const id = setTimeout(() => {
+      spotFaultsOffThread(
+        { ...site, heights: sentHeights(site.heights), spots },
+        abort.signal,
+      )
+        .then((found) => {
+          if (abort.signal.aborted) return;
+          const faults = new Map(
+            found.flatMap((why, i) => (why ? [[placeKey(spots[i]), why]] : [])),
+          );
+          setTested({ site, faults });
+        })
+        // With no answer there is nothing to warn of.
+        .catch(() => {});
+    }, PROBLEMS_DELAY_MS);
+    return () => {
+      clearTimeout(id);
+      abort.abort();
+    };
+  }, [site, spotsKey]);
+  const spotFaults = tested && tested.site === site ? tested.faults : NO_FAULTS;
+
   const [problems, setProblems] = useState<Problem[]>([]);
   const textureWidth = texture?.width;
   const textureHeight = texture?.height;
@@ -207,6 +272,7 @@ export function useProblems({
           crossed,
           paint: paintKey === undefined ? undefined : JSON.parse(paintKey),
           cutOff,
+          unbuildable: { game: game.name, faults: spotFaults },
           overlayFiles,
           projectId,
           featureNames,
@@ -233,9 +299,11 @@ export function useProblems({
     crossed,
     paintKey,
     cutOff,
+    game.name,
+    spotFaults,
     overlayFiles,
     projectId,
     featureNames,
   ]);
-  return problems;
+  return { problems, spotFaults };
 }

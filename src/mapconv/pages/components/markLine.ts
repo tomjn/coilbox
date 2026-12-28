@@ -253,19 +253,35 @@ export function markLine(
 
 /** How far a disc goes with its rim, in its own radius. */
 export const DISC_RIM = 1.25;
+/** How wide the lines of a cross on a disc are, in the disc's radius. */
+const CROSS_WIDTH = 0.4;
+/** A disc that something is wrong with. */
+export const WRONG_DISC = 0xf87171;
 
-/** What a disc on the ground is made of, flat and with a dark rim. */
+/** What a disc on the ground is made of, flat and with a dark rim. One that is
+ *  `crossed` has a dark cross on it, which reaches the rim. */
 export function markDisc(
   radius: number,
   colour: THREE.ColorRepresentation,
   segments: number,
+  crossed = false,
 ) {
+  const bar = (angle: number) => ({
+    shape: new THREE.PlaneGeometry(2 * radius, radius * CROSS_WIDTH).rotateZ(
+      angle,
+    ),
+    colour: EDGE,
+  });
   // The rim is under the disc, because it is first in the one mesh.
   const parts = [
-    { size: radius * DISC_RIM, colour: EDGE },
-    { size: radius, colour },
-  ].map(({ size, colour }) => {
-    const part = new THREE.CircleGeometry(size, segments).rotateX(-Math.PI / 2);
+    {
+      shape: new THREE.CircleGeometry(radius * DISC_RIM, segments),
+      colour: EDGE,
+    },
+    { shape: new THREE.CircleGeometry(radius, segments), colour },
+    ...(crossed ? [bar(Math.PI / 4), bar(-Math.PI / 4)] : []),
+  ].map(({ shape, colour }) => {
+    const part = shape.rotateX(-Math.PI / 2);
     const { r, g, b } = new THREE.Color(colour);
     const { count } = part.attributes.position;
     const colours = Array.from({ length: count }, () => [r, g, b]).flat();

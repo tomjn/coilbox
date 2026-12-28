@@ -149,6 +149,7 @@ import {
 } from "../drafts";
 import { seaPaint } from "../engineSea";
 import { extendDoc, extendStartRows } from "../extendPlaced";
+import { placeKey } from "../extractorSpots";
 import { plainVents } from "../featureEdits";
 import { isFolderGone, useFolderGone } from "../folderGone";
 import {
@@ -277,7 +278,7 @@ import { useMapDoc } from "../useMapDoc";
 import { useMapResize } from "../useMapResize";
 import { MIRROR_SETTING, MirrorProvider } from "../useMirror";
 import { useMirrorPreview } from "../useMirrorPreview";
-import { useProblems } from "../useProblems";
+import { NO_FAULTS, useProblems } from "../useProblems";
 import { useProjectTiles } from "../useProjectTiles";
 import { useTileGround, useTileHeightFile } from "../useTileGround";
 import { shownWorld, type World, worldOf } from "../worlds";
@@ -2643,6 +2644,18 @@ export default function CompilePage() {
         : [],
     [metalToolOn, savedSpots, selected, mirrorRule],
   );
+  // What `useProblems` found last, which runs further down.
+  const [spotFaults, setSpotFaults] = useState(NO_FAULTS);
+  // Kept as text, so that an answer that changes nothing does not draw them again.
+  const crossedKey = JSON.stringify(
+    savedSpots.flatMap((spot, i) =>
+      spotFaults.has(placeKey(spot)) ? [i] : [],
+    ),
+  );
+  const crossedSpots = useMemo<number[]>(
+    () => JSON.parse(crossedKey),
+    [crossedKey],
+  );
   const metalLayer = useMetalLayer({
     handle: sceneHandle,
     worldWidth: textureInfo?.width ?? 0,
@@ -2653,6 +2666,7 @@ export default function CompilePage() {
     extractorRadius,
     selected: metalToolOn ? selected : null,
     copies: markedCopies,
+    crossed: markedSpots === savedSpots ? crossedSpots : undefined,
   });
   useSymmetryLayer({
     handle: sceneHandle,
@@ -3672,7 +3686,7 @@ export default function CompilePage() {
       features.types,
     ],
   );
-  const problems = useProblems({
+  const { problems, spotFaults: foundFaults } = useProblems({
     form: {
       name: mapinfo.name,
       version: mapinfo.version,
@@ -3711,7 +3725,9 @@ export default function CompilePage() {
     seedFrom: seedFrom ?? null,
     version: filesVersion,
     game: gameChoice,
+    extractorRadius,
   });
+  useEffect(() => setSpotFaults(foundFaults), [foundFaults]);
   // An error turns Package and Publish off. What is missing for a compile does not,
   // as a map compiled before can still be packaged.
   const releaseBlocked = problems.some((p) => p.level === "error");
