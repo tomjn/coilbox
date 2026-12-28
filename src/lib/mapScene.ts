@@ -46,4 +46,13 @@ export interface MapScene3D {
   ) => void;
   /** The light standing for the map's sun. Absent on the map-free grid. */
   sun?: THREE.DirectionalLight;
+  /** A preview that moves the view for a while and gives it back, such as the one of
+   *  another map size (`useNewMapView.ts`). */
+  viewPreview?: {
+    /** Puts the author's own view back. False, and nothing done, when the author has moved
+     *  the view since the preview did. */
+    giveBack: () => boolean;
+    /** Moves the view to what the preview shows, if that is not all in it. */
+    show: () => void;
+  };
 }

@@ -1892,7 +1892,7 @@ msgstr "{0} in zusätzlichen Kopien"
 msgid "{0} loads none of your widgets."
 msgstr "{0} lädt keines Ihrer Widgets."
 
-#. placeholder {0}: incomeText(incomeOf(total, chosen.extractsMetal))
+#. placeholder {0}: amountText(incomeOf(total, chosen.extractsMetal))
 #. placeholder {1}: chosen.name
 #: src/mapconv/pages/components/MetalTotal.tsx
 #, fuzzy
@@ -1958,7 +1958,7 @@ msgstr ""
 #. placeholder {0}: i + 1
 #. placeholder {1}: round(s.x)
 #. placeholder {2}: round(s.z)
-#. placeholder {3}: round(s.metal)
+#. placeholder {3}: amountText(s.metal)
 #: src/mapconv/pages/components/MetalToolPanel.tsx
 #, fuzzy
 msgid "{0}. X {1}, Z {2}, metal {3}"
@@ -34920,6 +34920,11 @@ msgstr "Protokoll erneut suchen"
 msgid "Look for Zero-K on Steam"
 msgstr "Auf Steam nach Zero-K suchen"
 
+#: src/mapconv/pages/components/MapPreview3D.tsx
+#, fuzzy
+msgid "Look from above"
+msgstr "Von oben ansehen"
+
 #: src/multiplayer/admin/PlayerLookupSection.tsx
 #, fuzzy
 msgid "Look up"
@@ -53210,6 +53215,7 @@ msgstr "Die Ansichten von oben, vorne und der Seite neben der perspektivischen A
 
 #: src/content/pages/components/ReplayMap3D.tsx
 #: src/content/pages/components/ReplayMapRail.tsx
+#: src/mapconv/pages/components/MapPreview3D.tsx
 #, fuzzy
 msgid "Show the whole map"
 msgstr "Ganze Karte zeigen"

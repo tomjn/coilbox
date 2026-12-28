@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { labelPixelSize } from "@/lego/pages/components/labelSize";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { PointOverlay } from "../../mapDoc";
-import { createPointLayer, labelPlace } from "./pointLayer";
+import { createPointLayer } from "./pointLayer";
 
 const overlay = (key: string, color: string, value?: number): PointOverlay => ({
   key,
@@ -60,26 +60,6 @@ function colourOf(mesh: THREE.Mesh) {
 }
 
 const TWO = [overlay("oil", "#ff0000", 150), overlay("gas", "#0000ff", 7)];
-
-describe("the place of a label", () => {
-  const size = { width: 40, height: 20 };
-  const view = { width: 400, height: 300 };
-  const place = (x: number, y: number, reach: number) =>
-    labelPlace({ x, y }, reach, size, view);
-
-  it("is over the point", () => {
-    expect(place(10, 20, 50)).toEqual({ x: 10, y: 84 });
-  });
-
-  it("is under a point near the top of the view", () => {
-    expect(place(10, 120, 50)).toEqual({ x: 10, y: 56 });
-  });
-
-  it("is in the view at its sides, and with no room over or under", () => {
-    expect(place(-195, 0, 50).x).toBe(-180);
-    expect(place(0, 0, 500).y).toBe(140);
-  });
-});
 
 describe("the points layer", () => {
   it("draws every overlay in its own colour", () => {

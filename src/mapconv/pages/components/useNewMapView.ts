@@ -54,32 +54,41 @@ export function useNewMapView({
     if (own.current && sameSize(own.current.handle, handle))
       own.current.handle = handle;
     else own.current = null;
-    if (!outline) {
-      if (!cleared || !own.current) return;
-      const { position, target, maxDistance, put } = own.current;
-      own.current = null;
-      controls.maxDistance = maxDistance;
-      if (!sameView(viewOf(handle), put)) return;
-      putView(handle, { position, target });
+    const show = () => {
+      if (!outline || worldWidth <= 0 || worldHeight <= 0) return;
+      const size = { width: worldWidth, height: worldHeight };
+      const heightAt = heightOnNew(outline, size, ground.current);
+      const [from, , to] = newCorners(size, outline.added);
+      const places = groundPlaces(from, to, size, scale, heightAt);
+      if (seesAll(camera, places.points)) return;
+      const was = own.current;
+      const now = viewOf(handle);
+      const maxDistance = was?.maxDistance ?? controls.maxDistance;
+      fitPlaces(handle, places, maxDistance);
       handle.render();
-      return;
-    }
-    if (worldWidth <= 0 || worldHeight <= 0) return;
-    const size = { width: worldWidth, height: worldHeight };
-    const heightAt = heightOnNew(outline, size, ground.current);
-    const [from, , to] = newCorners(size, outline.added);
-    const places = groundPlaces(from, to, size, scale, heightAt);
-    if (seesAll(camera, places.points)) return;
-    const was = own.current;
-    const now = viewOf(handle);
-    const maxDistance = was?.maxDistance ?? controls.maxDistance;
-    fitPlaces(handle, places, maxDistance);
-    handle.render();
-    // One that the author has moved since is theirs from now on.
-    const theirs = was && sameView(now, was.put) ? was : now;
-    own.current = {
-      ...{ handle, maxDistance, put: viewOf(handle) },
-      ...{ position: theirs.position, target: theirs.target },
+      // One that the author has moved since is theirs from now on.
+      const theirs = was && sameView(now, was.put) ? was : now;
+      own.current = {
+        ...{ handle, maxDistance, put: viewOf(handle) },
+        ...{ position: theirs.position, target: theirs.target },
+      };
     };
+    const giveBack = () => {
+      const was = own.current;
+      if (!was) return true;
+      if (!sameView(viewOf(handle), was.put)) return false;
+      own.current = null;
+      controls.maxDistance = was.maxDistance;
+      putView(handle, was);
+      return true;
+    };
+    handle.viewPreview = { show, giveBack };
+    if (outline) show();
+    else if (cleared && own.current) {
+      const { maxDistance } = own.current;
+      if (giveBack()) handle.render();
+      controls.maxDistance = maxDistance;
+      own.current = null;
+    }
   }, [handle, worldWidth, worldHeight, outline, cleared]);
 }

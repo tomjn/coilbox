@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { amountFor, extractorsOf, incomeOf, incomeText } from "./extractors";
+import { amountFor, extractorsOf, incomeOf } from "./extractors";
 
 describe("extractorsOf", () => {
   it("takes the still units that extract, the lowest first and then by name", () => {
@@ -42,15 +42,5 @@ describe("income", () => {
     expect(incomeOf(2, 0.0025)).toBeCloseTo(5, 9);
     expect(amountFor(5, 0.0025)).toBe(2);
     expect(amountFor(2.7, 0.0033)).toBe(0.818181818);
-  });
-
-  it("has two decimals, or two digits under 1", () => {
-    expect([5, 2.699999, 0.5, 0.0025490196, 0].map(incomeText)).toEqual([
-      "5",
-      "2.7",
-      "0.5",
-      "0.0025",
-      "0",
-    ]);
   });
 });

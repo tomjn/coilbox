@@ -79,10 +79,12 @@ Drag the line between the stage and the panel to change the panel's width. In a 
 The stage shows the map as ground, from the texture and the heightmap, with its water, sky and sun. It draws the heights the compile will write, so what you see is the map you will get.
 
 - Scroll to zoom. A map opens with all of it in view, and stays that way when you resize the window or the panel until you move the view yourself.
-- With the Select tool, drag to turn the view.
+- With the Select tool, drag to turn the view. With any tool, drag with the middle or right button to move the map.
 - Water shows or hides the water.
 - Wireframe shows the ground as a wire mesh.
-- The button at the top left opens the stage full screen. Select it again to go back, or press Esc with the Select tool on. With another tool on, Esc is for the tool first.
+- Show the whole map, at the top left, puts all of the map in view again. The view then follows the size of the window until you move it.
+- Look from above, beside it, looks straight down with north at the top, from as far away as before. Dragging with the Select tool then moves the map and does not tilt it. All tools work as usual. Select the button again to go back to the view you had when you turned it on, even if you have moved the map since.
+- The full screen button at the top left opens the stage full screen. Select it again to go back, or press Esc with the Select tool on. With another tool on, Esc is for the tool first.
 
 The line at the bottom left gives the position, height and slope of the ground under the pointer. A note at the bottom right names the map's symmetry when it has one.
 
@@ -141,6 +143,8 @@ Cut a tile takes the ground with its patches, as you see it.
 The Metal tool places metal spots. Type an amount in Metal first, then click the ground to place a spot. Drag a spot to move it, and press Delete to remove the selected spot.
 
 The panel lists every spot. Metal sets the amount of the selected spot, and of the next one you place. With start positions on the map, the panel says how far the selected spot is from the nearest one. How large a spot is drawn on the stage depends on Maximum metal and Extractor radius in the Metal section. Even out sets every spot within a percentage of the middle amount to that amount, so spots that are meant to match do.
+
+The amount of the selected spot stands beside it on the stage, and so do the amounts of its mirrored copies, so you can see whether both sides of the map have the same metal. Point at any other spot to see its amount.
 
 Metal is a figure for the map, not what a player earns. To see the income, choose a game and one of its extractors in the panel. It starts with the extractor that takes the least, and the game is the one Passable and the playability figures use. The selected spot then says what that extractor earns there each second. Type an Income and the spot's amount is set from it. The Metal section shows the total for all spots. The figures are before any bonus the game's scripts add, and a game with no extractor in its unit definitions shows amounts alone.
 
@@ -354,7 +358,7 @@ A tile has no metal spots and no points.
 
 The layer switches colour the ground to show what the map holds. Each one shows a count or a key in its tooltip. When there is no room for their names they are icons, and the tooltip has the name.
 
-- Metal shows where the metal is and marks each spot with a ring at the extractor's reach.
+- Metal shows where the metal is and marks each spot with a ring at the extractor's reach. Point at a spot with any tool to see its amount.
 - Features shows the features the project places.
 - Points shows the points of every overlay, with their features. It turns on when you select the Points tool.
 - Slope colours the ground from flat to steep.

@@ -3,7 +3,7 @@ import { Button } from "@picoframe/frame";
 import { useId, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { amountFor, incomeOf, incomeText } from "../../extractors";
+import { amountFor, incomeOf } from "../../extractors";
 import {
   type MapPoint,
   type MetalSpot,
@@ -12,6 +12,7 @@ import {
 } from "../../mapDoc";
 import {
   allHaveMarks,
+  amountText,
   deleteSpot,
   evenOut,
   keepMarks,
@@ -134,7 +135,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
   const metal = spot ? spot.metal : parse(amount);
   const income =
     chosen && metal !== null
-      ? incomeText(incomeOf(metal, chosen.extractsMetal))
+      ? amountText(incomeOf(metal, chosen.extractsMetal))
       : "";
   const incomeField = chosen && (
     <ToolField
@@ -208,7 +209,7 @@ export function MetalToolPanel({ doc, change }: MapToolPanelProps) {
         }}
       >
         {(s, i) =>
-          t`${i + 1}. X ${round(s.x)}, Z ${round(s.z)}, metal ${round(s.metal)}`
+          t`${i + 1}. X ${round(s.x)}, Z ${round(s.z)}, metal ${amountText(s.metal)}`
         }
       </PlacedList>
       {spot && selected !== null ? (

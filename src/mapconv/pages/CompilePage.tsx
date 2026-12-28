@@ -457,7 +457,7 @@ const NO_LAYOUT = { spots: [] as MetalSpot[], error: null };
 const DEFAULT_METAL_AMOUNT = "2";
 
 /** Drawn when no spot is. A constant, so the layer is not redrawn for it. */
-const NO_SPOTS: MapPoint[] = [];
+const NO_SPOTS: MetalSpot[] = [];
 const NO_UNFIT: UnfitSpot[] = [];
 
 /** What a compile wrote, and from what. */
@@ -2607,14 +2607,19 @@ export default function CompilePage() {
     selectedSpot !== null && selectedSpot < savedSpots.length
       ? selectedSpot
       : null;
+  // With the metal a second, which each spot of the view shows.
+  const foundSpots = useMemo(
+    () => docSpots(metalSpots, maxMetal),
+    [metalSpots, maxMetal],
+  );
   // The spots the author has saved are the ones drawn. A project with none shows
   // the metal map's own, except under the Metal tool, which edits the saved ones
   // and so shows exactly those.
-  const markedSpots: MapPoint[] = metalToolOn
+  const markedSpots: MetalSpot[] = metalToolOn
     ? savedSpots
     : savedSpots.length > 0
       ? savedSpots
-      : metalSpots;
+      : foundSpots;
   // The kind the map's shape allows, drawn as an axis and handed to the tools.
   const symmetry = effective(
     asSymmetry(mapDoc.doc.symmetry),

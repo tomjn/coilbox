@@ -59,12 +59,3 @@ export const incomeOf = (metal: number, extractsMetal: number): number =>
  *  to nine places as `docSpots` rounds. */
 export const amountFor = (income: number, extractsMetal: number): number =>
   Math.round(((income * EXTRACTS_METAL) / extractsMetal) * 1e9) / 1e9;
-
-/** An income as it is shown: to two decimals, and one under 1 to two digits, so
- *  that a few thousandths do not read as 0. */
-export const incomeText = (income: number): string =>
-  String(
-    Math.abs(income) < 1
-      ? Number(income.toPrecision(2))
-      : Math.round(income * 100) / 100,
-  );

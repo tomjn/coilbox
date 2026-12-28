@@ -45,7 +45,7 @@ export function useExtractorChoice(
     (picked?.game === game.name
       ? extractors.find((e) => e.id === picked.id)
       : undefined) ??
-    extractors[0] ??
+    extractors.at(0) ??
     null;
 
   return {
