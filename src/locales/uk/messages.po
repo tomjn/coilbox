@@ -6049,6 +6049,16 @@ msgstr "У {name} є лише скомпільований скрипт, без 
 msgid "{name} has pieces from {ownName}, so it cannot play in {gameName}."
 msgstr "У {name} є елементи з {ownName}, тому він не може грати в {gameName}."
 
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many different features."
+msgstr "У файлі {name} забагато різних об'єктів."
+
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many points."
+msgstr "У файлі {name} забагато точок."
+
 #: src/lego/movement.ts
 #, fuzzy
 msgid "{name} is a ship class, which has no maxSlope."

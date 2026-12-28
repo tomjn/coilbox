@@ -6049,6 +6049,16 @@ msgstr "{name} ma tylko skompilowany skrypt, bez źródła do odczytu."
 msgid "{name} has pieces from {ownName}, so it cannot play in {gameName}."
 msgstr "{name} ma elementy z {ownName}, więc nie może grać w {gameName}."
 
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many different features."
+msgstr "{name} ma zbyt wiele różnych obiektów."
+
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many points."
+msgstr "{name} ma zbyt wiele punktów."
+
 #: src/lego/movement.ts
 #, fuzzy
 msgid "{name} is a ship class, which has no maxSlope."

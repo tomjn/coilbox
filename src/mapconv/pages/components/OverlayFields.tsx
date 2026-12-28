@@ -21,6 +21,7 @@ import { OverlayKeyField } from "./OverlayKeyField";
 import { usePointTool } from "./pointToolContext";
 import { ToolField } from "./ToolField";
 import { asStep } from "./toolKeys";
+import { useOverLimitText } from "./useOverLimitText";
 
 /** A short text of an overlay, saved on Enter or when the field is left. */
 function TextField({
@@ -125,12 +126,15 @@ export function OverlayFields({
     value: overlay.description ?? "",
     onCommit: (text) => set({ description: text }),
   });
+  const overLimitText = useOverLimitText();
   const found = files ?? [];
   const inWay = planOverlays(doc, found, projectId).inWay.get(index);
   const why = inWay && whyLeft(inWay, found);
   const agreeTo = why === "stuck" ? undefined : inWay?.digest;
   const waiting = inWay && isWaiting(overlay, inWay);
   const file = inWay ? `${inWay.key}.lua` : "";
+  // Only a file that is not this project's offers its points here.
+  const tooMany = why === "notOurs" && inWay ? overLimitText(inWay) : undefined;
   const use = (key: string, used: OverlayFile) => {
     if (!used.overlay) return;
     carryOver(overlay.key, key);
@@ -222,7 +226,11 @@ export function OverlayFields({
               </Trans>
             )}
           </p>
+          {tooMany && (
+            <p className="break-words text-xs text-destructive">{tooMany}</p>
+          )}
           {why === "notOurs" &&
+            !tooMany &&
             inWay.overlay &&
             !keyProblem(overlay.key, []) && (
               <Button

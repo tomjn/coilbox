@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { OverlayFile } from "../../bindings";
+import { useOverLimitText } from "./useOverLimitText";
 
 /** Asks what is to become of a file whose key an overlay is being given. */
 export function OverlayFileQuestion({
@@ -30,6 +31,8 @@ export function OverlayFileQuestion({
 }) {
   const { t } = useLingui();
   const name = `${file.key}.lua`;
+  const tooMany = useOverLimitText()(file);
+  const usable = !!file.overlay && !tooMany;
   return (
     <Dialog
       open
@@ -61,7 +64,7 @@ export function OverlayFileQuestion({
                 <Trans>The file stays until this overlay has a point.</Trans>
               </span>
             )}
-            {points > 0 && file.overlay && (
+            {points > 0 && usable && (
               <span className="block">
                 <Trans>
                   If you use its points, they take the place of the points of
@@ -69,8 +72,10 @@ export function OverlayFileQuestion({
                 </Trans>
               </span>
             )}
-            {file.error && (
-              <span className="block text-destructive">{file.error}</span>
+            {(file.error || tooMany) && (
+              <span className="block text-destructive">
+                {file.error || tooMany}
+              </span>
             )}
           </DialogDescription>
         </DialogHeader>
@@ -78,7 +83,7 @@ export function OverlayFileQuestion({
           <Button variant="outline" onClick={onCancel}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button disabled={!file.overlay} onClick={onUse}>
+          <Button disabled={!usable} onClick={onUse}>
             <Trans>Use its points</Trans>
           </Button>
           <Button variant="destructive" disabled={fixed} onClick={onReplace}>

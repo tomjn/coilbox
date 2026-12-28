@@ -6049,6 +6049,16 @@ msgstr "{name} にはコンパイル済みのスクリプトしかなく、読�
 msgid "{name} has pieces from {ownName}, so it cannot play in {gameName}."
 msgstr "{name} には {ownName} のピースがあるため、{gameName} ではプレイできません。"
 
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many different features."
+msgstr "{name} はフィーチャーの種類が多すぎます。"
+
+#: src/mapconv/pages/components/useOverLimitText.ts
+#, fuzzy
+msgid "{name} has too many points."
+msgstr "{name} はポイントが多すぎます。"
+
 #: src/lego/movement.ts
 #, fuzzy
 msgid "{name} is a ship class, which has no maxSlope."
