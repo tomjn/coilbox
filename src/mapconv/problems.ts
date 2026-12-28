@@ -726,7 +726,7 @@ function overlayProblems({
     if (theirs && !isWaiting(overlay, theirs)) {
       const file = `mapconfig/overlays/${theirs.key}.lua`;
       const texts = {
-        stuck: t`The point overlay ${label} is not written, because ${file} cannot be replaced from here.`,
+        stuck: t`The point overlay ${label} is not written, because ${file} cannot be replaced from here. Move or delete it.`,
         notOurs: t`The point overlay ${label} is not written, because ${file} is not from this project.`,
         author: t`The point overlay ${label} is not written, because ${file} was written or changed outside coilbox.`,
       };

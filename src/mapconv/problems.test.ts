@@ -668,7 +668,7 @@ describe("point overlays (issue #7246)", () => {
     expect(found([overlay()], { overlayFiles })).toEqual([
       {
         level: "warning",
-        text: "The point overlay oil is not written, because mapconfig/overlays/Oil.lua cannot be replaced from here.",
+        text: "The point overlay oil is not written, because mapconfig/overlays/Oil.lua cannot be replaced from here. Move or delete it.",
         where: show,
       },
     ]);
