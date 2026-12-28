@@ -18,7 +18,7 @@ import {
 } from "@testing-library/react";
 import { Pickaxe } from "lucide-react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CompilePage from "./CompilePage";
 import { defaultAdvanced } from "./components/AdvancedOptions";
 import type { MapTool } from "./components/mapTools";
@@ -40,6 +40,8 @@ const m = vi.hoisted(() => ({
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", async (importOriginal) => ({
+  mcInspectProject: () => Promise.reject(new Error("not mocked")),
+  mcReadMapinfoSettings: () => Promise.reject(new Error("not mocked")),
   MAP_OPTION_TYPES: (await importOriginal<typeof import("../bindings")>())
     .MAP_OPTION_TYPES,
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
@@ -177,6 +179,9 @@ const compileReady = () =>
 // priority, where the slowest of the Compile page's tests took 5.3. Testing Library gives
 // up after 1. This is what the page's other tests use.
 configure({ asyncUtilTimeout: 15_000 });
+
+// The command always answers with a promise, and the reset below takes that away.
+beforeEach(() => m.list.mockRejectedValue(new Error("not mocked")));
 
 afterEach(() => {
   cleanup();

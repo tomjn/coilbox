@@ -26,6 +26,8 @@ const m = vi.hoisted(() => ({
 
 vi.mock("./components/TestPlayButton", () => ({ TestPlayButton: () => null }));
 vi.mock("../bindings", async (importOriginal) => ({
+  mcInspectProject: () => Promise.reject(new Error("not mocked")),
+  mcReadMapinfoSettings: () => Promise.reject(new Error("not mocked")),
   MAP_OPTION_TYPES: (await importOriginal<typeof import("../bindings")>())
     .MAP_OPTION_TYPES,
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),

@@ -112,13 +112,9 @@ export function useProblems({
       // A read that fails leaves its checks out. The page and the Files
       // section already say what is wrong with a folder that will not read.
       const [facts, list] = await Promise.all([
-        Promise.resolve()
-          .then(() => mcInspectProject({ opts }))
-          .catch(() => null),
+        mcInspectProject({ opts }).catch(() => null),
         opts.outDir
-          ? Promise.resolve()
-              .then(() => mcPackageList({ outDir: opts.outDir, outSuffix }))
-              .catch(() => null)
+          ? mcPackageList({ outDir: opts.outDir, outSuffix }).catch(() => null)
           : null,
       ]);
       if (live)

@@ -64,6 +64,7 @@ vi.mock("@picoframe/frame", async () => {
   };
 });
 vi.mock("../bindings", () => ({
+  mcReadMapinfoSettings: () => Promise.reject(new Error("not mocked")),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadSkybox: async () => ({ dataUrl: null }),

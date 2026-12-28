@@ -68,6 +68,7 @@ vi.mock("@picoframe/frame", async () => {
   };
 });
 vi.mock("../bindings", () => ({
+  mcPackageList: () => Promise.reject(new Error("not mocked")),
   mcProbe: async () => ({ available: true, compile: true, decompile: true }),
   mcReadMapinfo: async () => ({}),
   mcReadMapinfoForm: async () => ({ form: m.form }),
