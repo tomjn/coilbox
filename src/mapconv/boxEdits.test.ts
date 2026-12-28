@@ -432,3 +432,100 @@ describe("spadsCommands", () => {
     });
   });
 });
+
+describe("boxes in a ring", () => {
+  const RING = rule("ring3");
+  const BOX = [p(480, 200), p(560, 200), p(560, 260), p(480, 260)];
+  const inside = (boxes: StartBox[]) =>
+    boxes
+      .flatMap((b) => b.boxes.flat())
+      .every((c) => c.x >= 0 && c.z >= 0 && c.x <= 1024 && c.z <= 1024);
+
+  it("change with a copy of a copy", () => {
+    let { boxes } = addBox([], BOX, RING);
+    expect(boxes).toHaveLength(3);
+    boxes = addStartPoint(boxes, 0, p(520, 230), RING)?.boxes ?? [];
+    expect(boxes.map((b) => b.startPoints.length)).toEqual([1, 1, 1]);
+    // Each time from another one, whose corners are rounded.
+    for (const box of [1, 2, 0, 2, 1]) {
+      const from = boxes[box].boxes[0][0];
+      const to = p(from.x + 11, from.z - 7);
+      const next = moveCorner(boxes, { box, shape: 0, corner: 0 }, to, RING);
+      for (const [n, one] of next.boxes.entries())
+        expect(shapes([one])).not.toEqual(shapes([boxes[n]]));
+      boxes = moveBox(next.boxes, box, p(3, 5), RING).boxes;
+      expect(boxes).toHaveLength(3);
+      const at = boxes[box].startPoints[0];
+      boxes =
+        moveStartPoint(boxes, { box, point: 0 }, p(at.x + 1, at.z + 1), RING)
+          ?.boxes ?? [];
+      expect(boxes.map((b) => b.startPoints.length)).toEqual([1, 1, 1]);
+    }
+    expect(deleteBox(boxes, 1, RING).boxes).toEqual([]);
+  });
+
+  it("find each other however their corners are rounded", () => {
+    const ring = rule("ring9");
+    for (let n = 0; n < 200; n++) {
+      const at = p(530 + (n % 20), 180 + Math.floor(n / 20));
+      const shape = [at, p(at.x + 60, at.z), p(at.x + 60, at.z + 40)];
+      const { boxes } = addBox([], shape, ring);
+      expect(boxes).toHaveLength(9);
+      for (let box = 0; box < 9; box++)
+        expect(deleteBox(boxes, box, ring).boxes).toEqual([]);
+    }
+  });
+
+  it("have no copy with a corner outside the map", () => {
+    const corner = [p(0, 0), p(200, 0), p(200, 200), p(0, 200)];
+    const { boxes } = addBox([], corner, RING);
+    expect(boxes).toHaveLength(1);
+  });
+
+  it("lose a copy that leaves the map, and get it back with its start", () => {
+    const placed = addBox([], BOX, RING).boxes;
+    const made = addStartPoint(placed, 0, p(520, 230), RING)?.boxes ?? [];
+    const out = moveBox(made, 0, p(-480, -200), RING);
+    expect(out.boxes.length).toBeLessThan(3);
+    expect(inside(out.boxes)).toBe(true);
+    expect(out.selected).toEqual({ kind: "box", box: 0 });
+    const back = moveBox(out.boxes, 0, p(480, 200), RING);
+    expect(back.boxes).toHaveLength(3);
+    expect(back.boxes.map((b) => b.startPoints.length)).toEqual([1, 1, 1]);
+  });
+
+  it("lose a copy when a corner takes it off the map", () => {
+    const { boxes } = addBox([], BOX, RING);
+    const last = boxes.length - 1;
+    const to = p(0, 0);
+    const at = { box: last, shape: 0, corner: 0 };
+    const out = moveCorner(boxes, at, to, RING);
+    expect(out.boxes.length).toBeLessThan(3);
+    expect(inside(out.boxes)).toBe(true);
+    const { selected } = out;
+    expect(selected?.kind).toBe("corner");
+    if (selected?.kind === "corner")
+      expect(out.boxes[selected.box].boxes[0][selected.corner]).toEqual(to);
+  });
+
+  it("stay whole at the edge of the map", () => {
+    const wide = [p(0, 480), p(60, 480), p(60, 540), p(0, 540)];
+    const ring = rule("ring8");
+    const { boxes } = addBox([], wide, ring);
+    const count = boxes.length;
+    expect(count).toBeGreaterThan(1);
+    // From each in turn: a rounded corner does not count as off the map.
+    for (let box = 0; box < count; box++)
+      expect(moveBox(boxes, box, p(0, 0), ring).boxes).toHaveLength(count);
+  });
+
+  it("puts a start point in no box when its copy is off the map", () => {
+    const west = [p(0, 400), p(100, 400), p(100, 700), p(0, 700)];
+    const corner = [p(900, 0), p(1024, 0), p(1024, 200), p(900, 200)];
+    const off = rule("none");
+    const both = addBox(addBox([], corner, off).boxes, west, off).boxes;
+    // A third of a turn takes the corner's point past the west or south edge.
+    const next = addStartPoint(both, 0, p(1000, 20), RING)?.boxes ?? [];
+    expect(next.map((b) => b.startPoints.length)).toEqual([1, 0]);
+  });
+});
