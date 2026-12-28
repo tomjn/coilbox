@@ -161,6 +161,35 @@ export function withMarks<T extends { marks?: Mark[] }>(
   });
 }
 
+/** `list` with `marks` on every spot in place of its own. */
+export function withAllMarks<T extends { marks?: Mark[] }>(
+  list: T[],
+  marks: Mark[] | undefined,
+): T[] {
+  return list.map((item) => {
+    const next = { ...item, marks };
+    if (!marks) delete next.marks;
+    return next;
+  });
+}
+
+/** Whether every spot has exactly `marks`: the same pictures at the same places. */
+export function allHaveMarks(
+  list: { marks?: Mark[] }[],
+  marks: readonly Mark[] = [],
+): boolean {
+  return list.every(
+    ({ marks: own = [] }) =>
+      own.length === marks.length &&
+      own.every(
+        (m, i) =>
+          m.picture === marks[i].picture &&
+          m.x === marks[i].x &&
+          m.z === marks[i].z,
+      ),
+  );
+}
+
 /** Whether the two lists have the same amounts at the same places. Marks do not
  *  count, because a layout file has none. */
 export function sameMetal(a: MetalSpot[], b: MetalSpot[]): boolean {

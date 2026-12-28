@@ -65990,6 +65990,11 @@ msgstr "使用默认值"
 msgid "Use each piece instead"
 msgstr "改为使用各个部件"
 
+#, fuzzy
+#: src/mapconv/pages/components/MetalToolPanel.tsx
+msgid "Use for all spots"
+msgstr "用于所有金属点"
+
 #: src/direct/QuickRoom.tsx
 #, fuzzy
 msgid "Use Host on LAN to pick a name."

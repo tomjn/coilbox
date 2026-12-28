@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { emptyMapDoc, type MetalSpot } from "../../mapDoc";
+import { emptyMapDoc, type MapDoc, type MetalSpot } from "../../mapDoc";
 import { MetalToolPanel } from "./MetalToolPanel";
 
 const m = vi.hoisted(() => ({
@@ -10,6 +10,10 @@ const m = vi.hoisted(() => ({
   /** What the document holds. */
   spots: [] as MetalSpot[],
   select: vi.fn(),
+  selected: null as number | null,
+  newMark: null as string | null,
+  setNewMark: vi.fn(),
+  changes: vi.fn(),
   focusOn: vi.fn(),
 }));
 
@@ -23,7 +27,7 @@ vi.mock("../../useMirror", () => ({
 }));
 vi.mock("./metalToolContext", () => ({
   useMetalTool: () => ({
-    selected: null,
+    selected: m.selected,
     select: m.select,
     focusOn: m.focusOn,
     amount: "",
@@ -32,11 +36,18 @@ vi.mock("./metalToolContext", () => ({
     layout: [],
     authorSpots: m.authorSpots,
     folder: "",
-    newMark: null,
+    newMark: m.newMark,
+    setNewMark: m.setNewMark,
   }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  m.authorSpots = [];
+  m.selected = null;
+  m.newMark = null;
+  vi.clearAllMocks();
+});
 
 const marks = [{ picture: "ore", x: 1, z: -2 }];
 const offer = () =>
@@ -87,4 +98,102 @@ it("selects the spot pressed in the list and turns the camera to it", () => {
   fireEvent.click(screen.getByRole("button", { name: /^2\. X 48/ }));
   expect(m.select).toHaveBeenCalledWith(1);
   expect(m.focusOn).toHaveBeenCalledWith(1);
+});
+
+const forAll = () =>
+  screen.getByRole("button", {
+    name: "Use for all spots",
+  }) as HTMLButtonElement;
+
+const tenSpots = (own?: MetalSpot["marks"]): MetalSpot[] =>
+  Array.from({ length: 10 }, (_, i) => ({
+    x: 16 * i,
+    z: 32,
+    metal: 2,
+    ...(own && { marks: own }),
+  }));
+
+/** The panel over a document with an undo stack, as the rail keeps one. */
+function Marked({ spots }: { spots: MetalSpot[] }) {
+  const [history, setHistory] = useState<MapDoc[]>([
+    {
+      ...emptyMapDoc(),
+      markPictures: { ore: "marks/ore.png", rock: "marks/rock.png" },
+      metalSpots: spots,
+    },
+  ]);
+  const doc = history[history.length - 1];
+  m.spots = doc.metalSpots;
+  return (
+    <>
+      <MetalToolPanel
+        doc={doc}
+        change={(next) => {
+          m.changes();
+          setHistory((past) => [...past, { ...doc, ...next }]);
+        }}
+      />
+      <button type="button" onClick={() => setHistory((p) => p.slice(0, -1))}>
+        Undo
+      </button>
+    </>
+  );
+}
+
+const centred = [{ picture: "ore", x: 0, z: 0 }];
+
+it("gives ten spots the chosen mark in one step, which one undo takes back", () => {
+  m.newMark = "ore";
+  render(<Marked spots={tenSpots()} />);
+  fireEvent.click(forAll());
+  expect(m.spots).toEqual(tenSpots(centred));
+  expect(m.changes).toHaveBeenCalledTimes(1);
+  expect(m.setNewMark).toHaveBeenCalledWith("ore");
+  expect(forAll().disabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(m.spots).toEqual(tenSpots());
+});
+
+it("takes the mark off every spot with None chosen", () => {
+  render(<Marked spots={tenSpots(marks)} />);
+  fireEvent.click(forAll());
+  expect(m.spots).toStrictEqual(tenSpots());
+  expect(forAll().disabled).toBe(true);
+});
+
+it("gives every spot the selected spot's mark, at its place", () => {
+  const spots = tenSpots(centred);
+  spots[3] = { ...spots[3], marks };
+  m.selected = 3;
+  m.newMark = "rock";
+  render(<Marked spots={spots} />);
+  fireEvent.click(forAll());
+  expect(m.spots).toEqual(tenSpots(marks));
+  expect(m.setNewMark).toHaveBeenCalledWith("ore");
+});
+
+it("replaces the several marks a spot has", () => {
+  const two = [...marks, { picture: "rock", x: 8, z: 8 }];
+  m.newMark = "ore";
+  render(<Marked spots={tenSpots(two)} />);
+  fireEvent.click(forAll());
+  expect(m.spots).toEqual(tenSpots(centred));
+});
+
+it("is off when the selected spot has several marks", () => {
+  m.selected = 0;
+  render(<Marked spots={tenSpots([...marks, ...marks])} />);
+  expect(forAll().disabled).toBe(true);
+});
+
+it("is on for the same picture at another place", () => {
+  m.newMark = "ore";
+  render(<Marked spots={tenSpots(marks)} />);
+  expect(forAll().disabled).toBe(false);
+});
+
+it("is off with no spots", () => {
+  m.newMark = "ore";
+  render(<Marked spots={[]} />);
+  expect(forAll().disabled).toBe(true);
 });
