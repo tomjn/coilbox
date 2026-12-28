@@ -40,12 +40,19 @@ struct Most {
     levels: usize,
 }
 
+/// The size of the largest `.s3o` coilbox opens.
+pub const MAX_UNIT_BYTES: usize = 64 * 1024 * 1024;
+
 /// An `.s3o` of the largest size coilbox opens, and as deep as
 /// `coilbox_s3o::read` goes, so that a unit can be read back from its export.
 const MOST: Most = Most {
-    bytes: 64 * 1024 * 1024,
+    bytes: MAX_UNIT_BYTES,
     levels: 64,
 };
+
+const TOO_LARGE: &str = "the model is larger than a unit can be";
+const TOO_DEEP: &str = "the model has more levels of pieces than a unit can have";
+const NOT_FINITE: &str = "the model has a number in it that is not finite";
 
 /// Bytes an `.s3o` takes for one vertex and for one triangle.
 const VERTEX_BYTES: usize = 32;
@@ -116,7 +123,7 @@ fn read_within(bytes: &[u8], hint: &str, most: Most) -> Result<Model, String> {
         }
     };
     if tree.bytes(&scene).is_none_or(|bytes| bytes > most.bytes) {
-        return Err("the model is larger than a unit can be".to_string());
+        return Err(TOO_LARGE.to_string());
     }
     let piece = tree.draw(&scene, &above, &mut notes);
     let model = sized(
@@ -126,9 +133,43 @@ fn read_within(bytes: &[u8], hint: &str, most: Most) -> Result<Model, String> {
         textures.into_iter().next(),
     );
     if !is_finite(&model) {
-        return Err("the model has a number in it that is not finite".to_string());
+        return Err(NOT_FINITE.to_string());
     }
     Ok(model)
+}
+
+/// Whether a model can be a unit: no larger than an `.s3o` coilbox opens, no
+/// more levels of pieces, and every number an ordinary one.
+///
+/// # Errors
+///
+/// Which of the three it is.
+pub fn check_fits_a_unit(model: &Model) -> Result<(), String> {
+    check_within(model, MOST)
+}
+
+fn check_within(model: &Model, most: Most) -> Result<(), String> {
+    let mut bytes = 0usize;
+    let mut level = vec![&model.root];
+    let mut levels = 0;
+    while !level.is_empty() {
+        levels += 1;
+        if levels > most.levels {
+            return Err(TOO_DEEP.to_string());
+        }
+        for mesh in level.iter().flat_map(|piece| &piece.meshes) {
+            bytes += mesh.vertices.len() * VERTEX_BYTES;
+            bytes += mesh.indices.len() / 3 * TRIANGLE_BYTES;
+        }
+        level = level.iter().flat_map(|piece| &piece.children).collect();
+    }
+    if bytes > most.bytes {
+        return Err(TOO_LARGE.to_string());
+    }
+    if !is_finite(model) {
+        return Err(NOT_FINITE.to_string());
+    }
+    Ok(())
 }
 
 /// Whether every number a unit is made from is an ordinary one. The size is
@@ -218,7 +259,7 @@ impl Tree {
     /// of pieces there is still room for.
     fn add_fbx(&mut self, node: Node, parent: Option<usize>, levels: usize) -> Result<(), String> {
         if levels == 0 {
-            return Err("the model has more levels of pieces than a unit can have".to_string());
+            return Err(TOO_DEEP.to_string());
         }
         let mut node = node;
         let mut local = IDENTITY;
@@ -416,6 +457,29 @@ mod tests {
         // Assimp passes over this one, and the turret keeps its parent's place.
         let model = turret_at("nan").expect("no such number is left");
         assert_eq!(model.root.children[0].offset, [0.0; 3]);
+    }
+
+    /// The tank has four levels of pieces and 36 triangles.
+    #[test]
+    fn a_model_already_read_is_held_to_the_same_limits() {
+        let model = within(TANK, MOST).expect("read");
+        let bytes = vertices(&model.root) * 32 + 36 * 12;
+        let exactly = Most { bytes, levels: 4 };
+        assert_eq!(check_within(&model, exactly), Ok(()));
+        let smaller = Most {
+            bytes: bytes - 1,
+            ..exactly
+        };
+        assert_eq!(check_within(&model, smaller), Err(TOO_LARGE.to_string()));
+        let shallower = Most {
+            levels: 3,
+            ..exactly
+        };
+        assert_eq!(check_within(&model, shallower), Err(TOO_DEEP.to_string()));
+
+        let mut unfinished = model;
+        unfinished.root.children[0].offset[1] = f32::NAN;
+        assert_eq!(check_fits_a_unit(&unfinished), Err(NOT_FINITE.to_string()));
     }
 
     #[test]

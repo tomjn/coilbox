@@ -24,12 +24,13 @@ use asset_importer::material::Material;
 use asset_importer::node::Node;
 use asset_importer::postprocess::PostProcessSteps;
 use asset_importer::{Importer, Matrix4x4, Scene, TextureType};
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
 mod disk;
 mod metafile;
-pub use disk::{read_from_disk, DISK_EXTENSIONS};
+pub use disk::{check_fits_a_unit, read_from_disk, DISK_EXTENSIONS, MAX_UNIT_BYTES};
 pub use metafile::Metafile;
 
 /// The extensions the engine hands to Assimp, from `CheckAssimpWhitelist` in
@@ -96,7 +97,7 @@ pub struct Piece {
 /// Spring model can. They are counted rather than papered over, so whatever
 /// opens the model can say what happened instead of the difference showing up
 /// later as the reader having lost something.
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct Notes {
     /// Nodes carrying a rotation or a scale, which a Spring piece cannot, so
     /// theirs was baked into their own vertices.
@@ -159,6 +160,10 @@ pub struct Model {
 ///
 /// `hint` is the file extension without a dot, such as `dae`. Assimp uses it to
 /// pick an importer when it cannot tell from the content alone.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a caller of this is told the same"
+)]
 pub fn read(bytes: &[u8], hint: &str) -> Result<Model, String> {
     read_with(bytes, hint, &Metafile::default())
 }

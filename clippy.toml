@@ -3,4 +3,8 @@ disallowed-methods = [
   { path = "reqwest::Client::new", reason = "use coilbox_http::client(), which gives the client its ring TLS config" },
   { path = "reqwest::ClientBuilder::new", reason = "use coilbox_http::builder(), which gives the client its ring TLS config" },
   { path = "reqwest::get", reason = "use coilbox_http::client(), which gives the client its ring TLS config" },
+  { path = "coilbox_assimp::read", reason = "ask the worker, see read_model_blocking" },
+  { path = "coilbox_assimp::read_with", reason = "ask the worker, see read_model_blocking" },
+  { path = "coilbox_assimp::read_own", reason = "ask the worker, see read_model_blocking" },
+  { path = "coilbox_assimp::read_from_disk", reason = "ask the worker, see read_model_blocking", allow-invalid = true },
 ]

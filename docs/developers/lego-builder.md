@@ -826,6 +826,10 @@ The unit's file in the game, `units/<unit>.lua`, is the only place a built unit'
 
 **Open a model** takes a file from disk in any of these formats: `.s3o`, `.3do`, `.glb`, `.dae`, `.obj`, `.3ds`, `.lwo`, `.blend`, `.fbx` and `.stl`. The engine cannot load the last two, so coilbox reads them only from disk and never offers one from inside a game. Whatever the format, the export writes an `.s3o`.
 
+`.dae`, `.obj`, `.3ds`, `.lwo`, `.blend`, `.fbx` and `.stl` files are read with Assimp, in a process started for that one file. A damaged file can stop that process without closing coilbox. The drawer then says why the file did not open, and the unit in the builder is untouched. The process is the unitsync worker run with `--read-model`, and `crates/tauri-plugin-coilbox-unitsync/src/readmodel.rs` starts it. It has 20 seconds, and on systems that enforce a memory limit it can use 2,600 MiB more than it starts with. The comments on the two limits say how they were measured. In a dev app, run `bun run sidecar:unitsync` after changing the reader.
+
+A model with more than 64 levels of pieces, or one that would make an `.s3o` larger than 64 MiB, is refused.
+
 ### What an .fbx keeps
 
 - Every object is a piece, with its own name, hanging from the object it hung from in the file. When several objects are at the top level, a root piece called `RootNode` is added to hold them.

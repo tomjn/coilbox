@@ -11,4 +11,5 @@ license = "MIT"
 # package, so the build downloads nothing. See `.cargo/config.toml` for what a
 # Homebrew minizip would otherwise do to that build.
 asset-importer = { version = "0.8.0", features = ["build-assimp", "static-link"] }
+serde = { workspace = true }
 serde_json = { workspace = true }

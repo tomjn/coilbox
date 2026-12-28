@@ -25,8 +25,10 @@
 //! A frame whose header says `"progress":true` is not the reply. It is one line
 //! of progress on the request with that id, which still has its reply to come.
 
+use coilbox_assimp::Notes;
 use serde::{Deserialize, Serialize};
 use std::io::{self, BufRead, Write};
+use std::path::PathBuf;
 
 /// The first argument of a worker that stays running.
 pub const SERVE_FLAG: &str = "--serve";
@@ -44,6 +46,16 @@ pub const SETTINGS_FILE_ENV: &str = "COILBOX_UNITSYNC_SETTINGS_FILE";
 /// (issue #3728). It gets no reply.
 pub const RELEASE_FLAG: &str = "--release";
 
+/// The only argument of a worker that reads one model file for the unit builder
+/// (issue #7310). It loads no engine. A [`ReadModel`] goes in on its standard
+/// input, and what comes back is either one frame with code 1 that says why the
+/// file could not be read, or two with code 0: a [`ReadModelSummary`] and the
+/// model as an `.s3o` that names no textures.
+pub const READ_MODEL_FLAG: &str = "--read-model";
+
+/// The largest `.s3o` [`READ_MODEL_FLAG`] answers with.
+pub const MAX_MODEL_BYTES: usize = coilbox_assimp::MAX_UNIT_BYTES;
+
 /// What every frame's header line starts with.
 pub const MARKER: &str = "@coilbox-unitsync";
 
@@ -59,6 +71,28 @@ pub struct Request {
     pub id: u64,
     /// The arguments a one-shot worker would be started with for this read.
     pub args: Vec<String>,
+}
+
+/// A model file for [`READ_MODEL_FLAG`] to read.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ReadModel {
+    pub path: PathBuf,
+    /// The file's extension in lower case, which says what format it is in.
+    pub format: String,
+    /// The file is the game maker's own, so what its materials name is kept.
+    pub own: bool,
+    /// The table the Lua file beside the model returned, and null without one.
+    pub metafile: serde_json::Value,
+}
+
+/// What a model file says that an `.s3o` cannot hold.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ReadModelSummary {
+    /// The file name of the texture the materials name.
+    pub texture: Option<String>,
+    /// How many metres long the file says its unit is.
+    pub unit: Option<f32>,
+    pub notes: Notes,
 }
 
 /// How long one `Init` took, for the plugin's dev log.
@@ -160,6 +194,15 @@ pub fn read_reply(
     input: &mut impl BufRead,
     token: &str,
 ) -> io::Result<Option<(ReplyHead, Vec<u8>)>> {
+    read_reply_within(input, token, usize::MAX)
+}
+
+/// [`read_reply`] that refuses a reply longer than `most` bytes.
+pub fn read_reply_within(
+    input: &mut impl BufRead,
+    token: &str,
+    most: usize,
+) -> io::Result<Option<(ReplyHead, Vec<u8>)>> {
     let prefix = format!("{MARKER} {token} ");
     loop {
         match line_start(input, prefix.as_bytes())? {
@@ -187,6 +230,12 @@ pub fn read_reply(
                 format!("a reply's header does not parse: {e}"),
             )
         })?;
+        if wire.len > most {
+            return Err(io::Error::new(
+                io::ErrorKind::FileTooLarge,
+                format!("a reply is {} bytes, and may be {most}", wire.len),
+            ));
+        }
         let mut payload = vec![0u8; wire.len];
         input.read_exact(&mut payload).map_err(|e| {
             io::Error::new(
@@ -369,6 +418,22 @@ mod tests {
         let mut input = Cursor::new(wire);
         let err = read_reply(&mut input, TOKEN).unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn a_reply_larger_than_it_may_be_is_refused_by_its_header() {
+        let wire = frame(TOKEN, &head(1), b"twelve bytes");
+        let (_, bytes) = read_reply_within(&mut Cursor::new(&wire), TOKEN, 12)
+            .unwrap()
+            .unwrap();
+        assert_eq!(bytes, b"twelve bytes");
+        let err = read_reply_within(&mut Cursor::new(&wire), TOKEN, 11).unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::FileTooLarge);
+
+        let len = u64::MAX;
+        let wire = format!("\n{MARKER} {TOKEN} {{\"id\":1,\"code\":0,\"len\":{len}}}\n");
+        let err = read_reply_within(&mut Cursor::new(wire), TOKEN, 11).unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::FileTooLarge);
     }
 
     #[test]

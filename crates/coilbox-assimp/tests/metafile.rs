@@ -5,6 +5,8 @@
 //! file's returned table into. What each test expects is worked out from the
 //! engine's own code, cited in the test, rather than from what this reader does.
 
+#![allow(clippy::disallowed_methods)]
+
 use coilbox_assimp::{read_with, Metafile, Model, Piece};
 use serde_json::{json, Value};
 

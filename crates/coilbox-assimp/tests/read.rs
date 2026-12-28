@@ -7,6 +7,8 @@
 //! shape that proves the part most likely to go wrong: that a child's offset
 //! comes back relative to its parent rather than already accumulated.
 
+#![allow(clippy::disallowed_methods)]
+
 use coilbox_assimp::{read, Piece};
 
 const CUBE: &[u8] = include_bytes!("fixtures/cube.dae");

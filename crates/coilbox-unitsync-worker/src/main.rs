@@ -14,6 +14,9 @@
 //! over its standard input, keeping one `Init` between them (issue #3722). See
 //! `serve` for the loop and `session` for what is kept.
 //!
+//! Run with `--read-model` it loads no engine. It reads one model file for the
+//! unit builder and exits (issue #7310). See `readmodel`.
+//!
 //! Usage: `coilbox-unitsync-worker --lib <libunitsync.*> --datadir <content-root>`
 
 /// Every mode prints its answer with `println!`. This one sends it through
@@ -58,6 +61,7 @@ mod metalspots;
 mod minimap;
 mod out;
 mod pcx;
+mod readmodel;
 mod renderkey;
 mod seed;
 mod serve;
@@ -347,6 +351,9 @@ fn run() -> i32 {
     launch_dir();
     if raw.first().map(String::as_str) == Some(coilbox_unitsync_worker::protocol::SERVE_FLAG) {
         return serve::run(&raw[1..]);
+    }
+    if raw.first().map(String::as_str) == Some(coilbox_unitsync_worker::protocol::READ_MODEL_FLAG) {
+        return readmodel::run();
     }
     let mut args = match parse_args(&raw) {
         Ok(v) => v,

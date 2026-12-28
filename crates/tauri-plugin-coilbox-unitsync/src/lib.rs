@@ -17,6 +17,7 @@ mod devstats;
 mod lastscan;
 mod modelcache;
 mod pool;
+mod readmodel;
 mod renderindex;
 mod sidecar;
 
@@ -26,6 +27,7 @@ use coilbox_unitsync_worker::matchsetup::MatchSetup;
 use coilbox_unitsync_worker::protocol;
 use coilbox_unitsync_worker::{cached, RenderSource};
 use picoframe_core::CliResult;
+pub use readmodel::{read_model_blocking, ReadModel, ReadModelSummary};
 use sidecar::{
     build_archive_extract_args, build_archive_file_args, build_archive_members_args,
     build_archive_tree_args, build_args, build_compat_palette_args, build_config_args,
