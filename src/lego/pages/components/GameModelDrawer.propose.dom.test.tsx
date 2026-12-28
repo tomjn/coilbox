@@ -129,6 +129,15 @@ function script(found: RoleFindings | null): AdoptedScript {
   };
 }
 
+/** A read that waits for the test to answer it. */
+function held() {
+  let resolve: (value: unknown) => void = () => {};
+  const promise = new Promise<unknown>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
 async function pickGun() {
   const onOpened = vi.fn();
   render(
@@ -194,8 +203,8 @@ describe("GameModelDrawer proposing a skeleton (#5185)", () => {
 
 describe("GameModelDrawer while a unit is being read (#7331)", () => {
   it("cannot open the unit until its script has been read", async () => {
-    const heldModel = Promise.withResolvers<unknown>();
-    const heldScript = Promise.withResolvers<unknown>();
+    const heldModel = held();
+    const heldScript = held();
     reads.model = heldModel.promise;
     reads.script = heldScript.promise;
     const { onOpened } = await pickGun();
