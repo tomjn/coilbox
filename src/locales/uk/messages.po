@@ -4767,6 +4767,11 @@ msgstr "Залишилося: {leftBudget}"
 msgid "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 msgstr "{leftCount, plural, one {Ще # мапа в очікуванні.} few {Ще # мапи в очікуванні.} many {Ще # мап в очікуванні.} other {Ще # мапи в очікуванні.}}"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+msgstr "{leftOut, plural, one {# копія поза мапою, її пропущено.} few {# копії поза мапою, їх пропущено.} many {# копій поза мапою, їх пропущено.} other {# копії поза мапою, їх пропущено.}}"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
@@ -27973,6 +27978,11 @@ msgstr "«Основи» в перемикачі поряд із мапою ма
 msgid "for"
 msgstr "для"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "For {count} sides, use {kind}."
+msgstr "Кількість сторін: {count}. Використайте: {kind}."
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
@@ -49548,6 +49558,7 @@ msgstr "Перетягування правою"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/symmetryText.ts
 #, fuzzy
 msgid "Ring"
 msgstr "Кільце"
@@ -49562,6 +49573,11 @@ msgstr "Нагадати"
 #, fuzzy
 msgid "Ring unready"
 msgstr "Нагадати неготовим"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Ring: {sides} sides"
+msgstr "Кільце, кількість сторін: {sides}"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -53376,6 +53392,12 @@ msgctxt "of a shape"
 msgid "Sides"
 msgstr "Сторони"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgctxt "of a symmetry"
+msgid "Sides"
+msgstr "Сторони"
+
 #: src/content/pages/components/ReplaySideBars.tsx
 #, fuzzy
 msgid "Sides at {time}"
@@ -56318,6 +56340,11 @@ msgstr "Рельєф не деформується"
 #, fuzzy
 msgid "Terrain sections"
 msgstr "Розділи рельєфу"
+
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "Terrain tiles get no copies."
+msgstr "Плитки рельєфу не мають копій."
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

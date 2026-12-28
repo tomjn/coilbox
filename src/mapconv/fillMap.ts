@@ -12,6 +12,7 @@ import {
   sidesOf,
 } from "./mirrorPlaced";
 import { copiedArea, symmetryCopies } from "./placedCopies";
+import { isRing } from "./symmetry";
 import { newIds, type TileWorld, withTiles } from "./tileEdits";
 import { fillTiles } from "./tileFill";
 import { sides, type TileWay, UNTURNED, wayFields } from "./tileTurn";
@@ -48,7 +49,11 @@ export function fillMap(
 ): MapDoc {
   if (tiles.length === 0) return doc;
   const id = newIds(doc);
-  const { width, height, symmetry = "none" } = world;
+  const { width, height } = world;
+  // A tile has no copies in a ring.
+  const symmetry = isRing(world.symmetry ?? "none")
+    ? "none"
+    : (world.symmetry ?? "none");
   const { sizeX, sizeZ } = sides(tiles[0], way);
   const copies = symmetryCopies(symmetry, width, height);
   const isEven = copies.length > 0;

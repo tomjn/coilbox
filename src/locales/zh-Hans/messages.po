@@ -4767,6 +4767,11 @@ msgstr "剩余 {leftBudget}"
 msgid "{leftCount, plural, one {# more map is still waiting.} other {# more maps are still waiting.}}"
 msgstr "{leftCount, plural, other {还有 # 张地图在等待。}}"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "{leftOut, plural, one {# copy is outside the map and left out.} other {# copies are outside the map and left out.}}"
+msgstr "{leftOut, plural, other {# 个副本位于地图之外，未放置。}}"
+
 #: src/content/pages/components/MapAggregate.tsx
 #, fuzzy
 msgid "{leftOutCount, plural, one {{leftOut} is left out, so each match counts once.} other {{leftOut} are left out, so each match counts once.}}"
@@ -27973,6 +27978,11 @@ msgstr "地图旁开关中的“占地”会把每个单位改画为与其占地
 msgid "for"
 msgstr "适用于"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "For {count} sides, use {kind}."
+msgstr "{count} 个方位时，请使用「{kind}」。"
+
 #: src/lego/pages/BuilderPage.tsx
 #, fuzzy
 msgid "For a model imported from somewhere else, whose UVs or lighting arrived wrong."
@@ -49548,6 +49558,7 @@ msgstr "右键拖动"
 
 #: src/conquest/pages/components/mapShapeOptions.ts
 #: src/lego/pages/BuilderPage.tsx
+#: src/mapconv/symmetryText.ts
 #, fuzzy
 msgid "Ring"
 msgstr "环形"
@@ -49562,6 +49573,11 @@ msgstr "提醒"
 #, fuzzy
 msgid "Ring unready"
 msgstr "提醒未准备的玩家"
+
+#: src/mapconv/symmetryText.ts
+#, fuzzy
+msgid "Ring: {sides} sides"
+msgstr "环形：{sides} 个方位"
 
 #: src/lego/pages/components/ShapeFields.tsx
 #, fuzzy
@@ -53376,6 +53392,12 @@ msgctxt "of a shape"
 msgid "Sides"
 msgstr "边数"
 
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgctxt "of a symmetry"
+msgid "Sides"
+msgstr "方位数"
+
 #: src/content/pages/components/ReplaySideBars.tsx
 #, fuzzy
 msgid "Sides at {time}"
@@ -56318,6 +56340,11 @@ msgstr "地形不可变形"
 #, fuzzy
 msgid "Terrain sections"
 msgstr "地形区块"
+
+#: src/mapconv/pages/components/SymmetrySection.tsx
+#, fuzzy
+msgid "Terrain tiles get no copies."
+msgstr "地形图块没有副本。"
 
 #: src/placement/TerrainControls.tsx
 #, fuzzy

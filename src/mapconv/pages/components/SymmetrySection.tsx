@@ -1,6 +1,6 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -9,10 +9,99 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { leftOutCopies } from "../../leftOutCopies";
 import type { MapDoc } from "../../mapDoc";
-import { asSymmetry, SYMMETRIES, type Symmetry, usable } from "../../symmetry";
+import {
+  asSymmetry,
+  isRing,
+  LEAST_SIDES,
+  MOST_SIDES,
+  type Ring,
+  ringOf,
+  ringSides,
+  SYMMETRIES,
+  type Symmetry,
+  usable,
+} from "../../symmetry";
 import { squareReason, symmetryLabel } from "../../symmetryText";
 import { useMirror } from "../../useMirror";
+import { ToolField } from "./ToolField";
+
+/** What a ring has below the choice of kind: its sides, and what gets no copies. */
+function RingFields({
+  ring,
+  onSides,
+  mirror,
+  doc,
+  disabled,
+  worldWidth,
+  worldHeight,
+}: {
+  ring: Ring;
+  onSides: (sides: number) => void;
+  /** Whether what is placed gets copies. */
+  mirror: boolean;
+  doc: MapDoc;
+  disabled: boolean;
+  worldWidth: number;
+  worldHeight: number;
+}) {
+  const { t } = useLingui();
+  // Two sides are no ring. The author is told what to use, and the ring stays.
+  const [typedTwo, setTypedTwo] = useState(false);
+  const sides = ringSides(ring);
+  const better = typedTwo
+    ? "centre"
+    : sides === 4 && usable("quarterTurn", worldWidth, worldHeight)
+      ? "quarterTurn"
+      : null;
+  const count = typedTwo ? 2 : 4;
+  const kind = better && symmetryLabel(better);
+  const leftOut = useMemo(
+    () =>
+      mirror
+        ? leftOutCopies(doc, {
+            ...{ symmetry: ring, worldWidth, worldHeight },
+            on: true,
+          })
+        : 0,
+    [doc, ring, worldWidth, worldHeight, mirror],
+  );
+  return (
+    <div className="space-y-2">
+      <div className="flex">
+        <ToolField
+          label={t({ message: "Sides", context: "of a symmetry" })}
+          value={String(sides)}
+          disabled={disabled}
+          onType={() => setTypedTwo(false)}
+          onCommit={(typed) => {
+            const whole = Math.round(typed);
+            if (whole === 2) setTypedTwo(true);
+            else onSides(Math.min(MOST_SIDES, Math.max(LEAST_SIDES, whole)));
+          }}
+        />
+      </div>
+      <div className="space-y-1 text-sm text-muted-foreground">
+        <p role="status" className="empty:hidden">
+          {kind && t`For ${count} sides, use ${kind}.`}
+        </p>
+        <p>
+          <Trans>Terrain tiles get no copies.</Trans>
+        </p>
+        {leftOut > 0 && (
+          <p>
+            <Plural
+              value={leftOut}
+              one="# copy is outside the map and left out."
+              other="# copies are outside the map and left out."
+            />
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /**
  * The map's symmetry, chosen from a list of kinds, and the switch that makes the
@@ -43,6 +132,10 @@ export function SymmetrySection({
   const choose = (symmetry: Symmetry) => {
     if (symmetry !== chosen) change({ ...doc, symmetry });
   };
+  const kinds: Symmetry[] = [
+    ...SYMMETRIES,
+    isRing(chosen) ? chosen : ringOf(LEAST_SIDES),
+  ];
 
   return (
     <div className="space-y-4">
@@ -52,7 +145,7 @@ export function SymmetrySection({
           aria-label={t`Symmetry`}
           className="flex flex-wrap gap-1.5"
         >
-          {SYMMETRIES.map((symmetry) => {
+          {kinds.map((symmetry) => {
             const fits = usable(symmetry, worldWidth, worldHeight);
             const off = disabled || !fits;
             const button = (
@@ -73,9 +166,11 @@ export function SymmetrySection({
                 {symmetryLabel(symmetry)}
               </Button>
             );
-            if (fits) return <span key={symmetry}>{button}</span>;
+            // One key for all rings, so that a change of Sides keeps the focus.
+            const key = isRing(symmetry) ? "ring" : symmetry;
+            if (fits) return <span key={key}>{button}</span>;
             return (
-              <Tooltip key={symmetry}>
+              <Tooltip key={key}>
                 <TooltipTrigger asChild>{button}</TooltipTrigger>
                 <TooltipContent side="bottom">
                   {squareReason(worldWidth, worldHeight)}
@@ -85,6 +180,17 @@ export function SymmetrySection({
           })}
         </div>
       </TooltipProvider>
+      {isRing(chosen) && (
+        <RingFields
+          ring={chosen}
+          onSides={(sides) => choose(ringOf(sides))}
+          mirror={mirror}
+          doc={doc}
+          disabled={disabled}
+          worldWidth={worldWidth}
+          worldHeight={worldHeight}
+        />
+      )}
       <div className="flex items-center gap-2">
         <Switch
           id="mapconv-mirror"

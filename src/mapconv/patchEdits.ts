@@ -8,9 +8,9 @@
  */
 
 import type { MapDoc, MapPatch, MapPoint } from "./mapDoc";
-import { clearCopies } from "./placedCopies";
-import { copyFolds, normalRot, type Symmetry } from "./symmetry";
-import { SYMMETRY_WAYS, type TileWay } from "./tileTurn";
+import { clearCopies, symmetryCopies } from "./placedCopies";
+import { isLeftOut, normalRot, type Symmetry } from "./symmetry";
+import { type TileWay, turnOf } from "./tileTurn";
 
 /** How far in from its edges a new patch fades, in elmos. As the joins of tiles. */
 export const PATCH_BLEND = 32;
@@ -46,22 +46,6 @@ function withPatches(doc: MapDoc, patches: MapPatch[]): MapDoc {
   if (patches.length > 0) return { ...doc, patches };
   const { patches: _, ...rest } = doc;
   return rest as MapDoc;
-}
-
-/** The cosine and the sine of a patch's angle, with those of a quarter turn exact. */
-export function turnOf(angle: number): { cos: number; sin: number } {
-  const turned = normalRot(angle);
-  if (turned % 90 === 0) {
-    const [cos, sin] = [
-      [1, 0],
-      [0, 1],
-      [-1, 0],
-      [0, -1],
-    ][turned / 90];
-    return { cos, sin };
-  }
-  const radians = (turned * Math.PI) / 180;
-  return { cos: Math.cos(radians), sin: Math.sin(radians) };
 }
 
 /** Half the sides of the box round a patch as it lies. */
@@ -158,7 +142,7 @@ export function overlap(a: MapPatch, b: MapPatch): boolean {
 }
 
 /** A patch taken to where `fold` puts its middle, and turned and mirrored as `way` does a
- *  tile. For a symmetry they are one of `copyFolds` and the same one of `SYMMETRY_WAYS`. */
+ *  tile. For a symmetry they are those of one of `symmetryCopies`. */
 export function foldedPatch(
   patch: MapPatch,
   fold: (at: MapPoint) => MapPoint,
@@ -177,16 +161,25 @@ export function foldedPatch(
 
 /**
  * A patch as each of its copies is to be, in the order of `copyFolds` and all with its own
- * id, without those that `clearCopies` leaves out for one that reaches over an axis.
+ * id, without those that `clearCopies` leaves out for one that reaches over an axis. Those
+ * with their middle outside the map are in it too.
  */
-function copiesOf(
+export function everyCopyOf(
   patch: MapPatch,
   { symmetry = "none", width, height }: MapSides,
 ): MapPatch[] {
-  const copies = copyFolds(symmetry, width, height).map((fold, n) =>
-    foldedPatch(patch, fold, SYMMETRY_WAYS[symmetry][n]),
+  const copies = symmetryCopies(symmetry, width, height).map(({ at, way }) =>
+    foldedPatch(patch, at, way),
   );
   return clearCopies(patch, copies, symmetry, overlap);
+}
+
+/** The copies of a patch without those that have their middle outside the map. */
+function copiesOf(patch: MapPatch, map: MapSides): MapPatch[] {
+  const { symmetry = "none", width, height } = map;
+  return everyCopyOf(patch, map).filter(
+    (copy) => !isLeftOut(copy, symmetry, width, height),
+  );
 }
 
 /** Whether two patches put the same on the same ground. */
