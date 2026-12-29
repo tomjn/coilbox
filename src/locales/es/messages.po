@@ -13946,6 +13946,7 @@ msgstr "Y {more} más. Las partes enterradas desperdician {triangles, plural, on
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr "y vuelve a remezclarla para obtener una que se juegue en {gameType}."
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
@@ -18085,6 +18086,12 @@ msgstr "Tema del canal"
 #, fuzzy
 msgid "Channels"
 msgstr "Canales"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Channels"
+msgstr "Cauces"
 
 #: src/lego/pages/components/TimelineTab.tsx
 #, fuzzy
@@ -22291,6 +22298,12 @@ msgstr "Efectos al estrellarse"
 msgid "Crater"
 msgstr "Cráter"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Crater"
+msgstr "Cráter"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -24960,6 +24973,12 @@ msgstr "tierra seca"
 #, fuzzy
 msgid "Duel"
 msgstr "Duelo"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Dunes"
+msgstr "Dunas"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
@@ -27649,6 +27668,12 @@ msgstr "fijo"
 msgid "Fixed"
 msgstr "Fijas"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Fixed"
+msgstr "Fijo"
+
 #: src/startbox/mode.ts
 #, fuzzy
 msgid "Fixed (map)"
@@ -27931,6 +27956,12 @@ msgstr "Seguir las actualizaciones del juego"
 #, fuzzy
 msgid "Follow system"
 msgstr "Seguir al sistema"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Follow the drag"
+msgstr "Seguir el arrastre"
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
@@ -31029,6 +31060,11 @@ msgstr "Cómo dibuja la unidad la vista {view}: {modeName}"
 #, fuzzy
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "Cómo se comprime la textura de teselas <0>.smt</0>, un equilibrio entre tamaño de archivo, velocidad y calidad:<1/>1: sin compresión (archivo más grande, compilación más rápida)<2/>2: rápida (compara las últimas N teselas)<3/>3: extrema (compara el mapa entero; la más pequeña, muy lenta)<4/>4: alta calidad rápida (recomendada)"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgid "How the angle is chosen"
+msgstr "Cómo se elige el ángulo"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
@@ -36347,6 +36383,12 @@ msgstr ""
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "Combinar las carpetas del runtime"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Mesa"
+msgstr "Meseta"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -46733,6 +46775,12 @@ msgstr "Rampas y caminos, el de encima primero"
 msgid "Random"
 msgstr "Aleatorio"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Random"
+msgstr "Aleatorio"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Random angle"
@@ -49764,6 +49812,12 @@ msgstr "Color RGB, con la máscara de color de equipo en su canal alfa. Esto es 
 msgid "Ridge"
 msgstr "Cresta"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Ridge"
+msgstr "Cresta"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -49871,6 +49925,12 @@ msgstr "Balanceo"
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
 msgctxt "ground texture"
+msgid "Rock"
+msgstr "Roca"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
 msgid "Rock"
 msgstr "Roca"
 
@@ -50008,6 +50068,12 @@ msgstr "Bordes irregulares"
 #, fuzzy
 msgid "Roughly the same as a zero area of effect but without that value's side effects, and it also stops cratering."
 msgstr "Más o menos lo mismo que un área de efecto cero pero sin los efectos secundarios de ese valor, y además no crea cráteres."
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Round"
+msgstr "Redondo"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52685,6 +52751,7 @@ msgstr "Sombras, agua, partículas y antialiasing."
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Shape"
 msgstr "Forma"
@@ -56593,6 +56660,12 @@ msgstr "Templado"
 msgctxt "tile set"
 msgid "Temperate"
 msgstr "Templado"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Terraces"
+msgstr "Terrazas"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy

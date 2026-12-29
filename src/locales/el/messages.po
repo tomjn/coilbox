@@ -13946,6 +13946,7 @@ msgstr "Και {more} ακόμη. Τα θαμμένα τμήματα σπατα�
 msgid "and remix it again to get one that plays on {gameType}."
 msgstr "και κάντε του ξανά remix για να πάρετε ένα που παίζει στο {gameType}."
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #: src/mapconv/pages/components/PatchToolPanel.tsx
 #: src/mapconv/pages/components/PointFields.tsx
@@ -18083,6 +18084,12 @@ msgstr "Θέμα καναλιού"
 #: src/multiplayer/chat/ConversationSidebar.tsx
 #: src/uberstress/pages/RunPage.tsx
 #, fuzzy
+msgid "Channels"
+msgstr "Κανάλια"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
 msgid "Channels"
 msgstr "Κανάλια"
 
@@ -22291,6 +22298,12 @@ msgstr "Εφέ πτώσης"
 msgid "Crater"
 msgstr "Κρατήρας"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Crater"
+msgstr "Κρατήρας"
+
 #: src/content/unitFieldNotes.ts
 #, fuzzy
 msgid "Crater diameter"
@@ -24960,6 +24973,12 @@ msgstr "ξερό χώμα"
 #, fuzzy
 msgid "Duel"
 msgstr "Μονομαχία"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Dunes"
+msgstr "Αμμόλοφοι"
 
 #: src/blueprint/pages/BlueprintDetailPage.tsx
 #: src/blueprint/pages/components/BlueprintCardMenu.tsx
@@ -27649,6 +27668,12 @@ msgstr "σταθερό"
 msgid "Fixed"
 msgstr "Σταθερό"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Fixed"
+msgstr "Σταθερή"
+
 #: src/startbox/mode.ts
 #, fuzzy
 msgid "Fixed (map)"
@@ -27931,6 +27956,12 @@ msgstr "Ακολούθηση ενημερώσεων παιχνιδιού"
 #, fuzzy
 msgid "Follow system"
 msgstr "Όπως το σύστημα"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Follow the drag"
+msgstr "Κατά τη σύρση"
 
 #: src/lego/pages/components/ViewportBar.tsx
 #, fuzzy
@@ -31029,6 +31060,11 @@ msgstr "Πώς η προβολή {view} σχεδιάζει τη μονάδα: {m
 #, fuzzy
 msgid "How the <0>.smt</0> tile texture is compressed — a trade-off of file size, speed and quality:<1/>1 — none (largest file, fastest build)<2/>2 — fast (compares the last N tiles)<3/>3 — insane (compares the whole map; smallest, very slow)<4/>4 — high quality fast (recommended)"
 msgstr "Πώς συμπιέζεται η υφή πλακιδίων <0>.smt</0> — ένας συμβιβασμός ανάμεσα σε μέγεθος αρχείου, ταχύτητα και ποιότητα:<1/>1 — καμία (μεγαλύτερο αρχείο, γρηγορότερη δημιουργία)<2/>2 — γρήγορη (συγκρίνει τα τελευταία N πλακίδια)<3/>3 — ακραία (συγκρίνει όλο τον χάρτη, μικρότερο, πολύ αργό)<4/>4 — υψηλή ποιότητα, γρήγορη (προτείνεται)"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgid "How the angle is chosen"
+msgstr "Πώς επιλέγεται η γωνία"
 
 #: src/mapconv/pages/components/MapCopyFields.tsx
 #, fuzzy
@@ -36347,6 +36383,12 @@ msgstr ""
 #, fuzzy
 msgid "Merge the runtime folders"
 msgstr "Συγχώνευση των φακέλων περιβάλλοντος εκτέλεσης"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Mesa"
+msgstr "Τραπεζοειδές βουνό"
 
 #: src/multiplayer/admin/AnnouncementsSection.tsx
 #: src/multiplayer/chat/ChatPane.tsx
@@ -46733,6 +46775,12 @@ msgstr "Ράμπες και διαδρομές, με την επάνω πρώτ�
 msgid "Random"
 msgstr "Τυχαίο"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "angle of a brush"
+msgid "Random"
+msgstr "Τυχαία"
+
 #: src/mapconv/pages/components/FeatureToolPanel.tsx
 #, fuzzy
 msgid "Random angle"
@@ -49764,6 +49812,12 @@ msgstr "Χρώμα RGB, με τη μάσκα χρώματος ομάδας στ�
 msgid "Ridge"
 msgstr "Ράχη"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Ridge"
+msgstr "Κορυφογραμμή"
+
 #: src/lego/connectors.ts
 #, fuzzy
 msgid "right"
@@ -49871,6 +49925,12 @@ msgstr "Λίκνισμα"
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #, fuzzy
 msgctxt "ground texture"
+msgid "Rock"
+msgstr "Βράχος"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
 msgid "Rock"
 msgstr "Βράχος"
 
@@ -50008,6 +50068,12 @@ msgstr "Τραχιές άκρες"
 #, fuzzy
 msgid "Roughly the same as a zero area of effect but without that value's side effects, and it also stops cratering."
 msgstr "Περίπου το ίδιο με μηδενική περιοχή επίδρασης αλλά χωρίς τις παρενέργειες αυτής της τιμής, και επίσης σταματά τους κρατήρες."
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Round"
+msgstr "Στρογγυλό"
 
 #: src/lego/pages/components/SymmetryPopover.tsx
 #, fuzzy
@@ -52685,6 +52751,7 @@ msgstr "Σκιές, νερό, σωματίδια και εξομάλυνση."
 #: src/lego/pages/components/CollisionPanel.tsx
 #: src/lego/pages/components/DetailPanel.tsx
 #: src/lego/pages/components/PieceCollisionFields.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Shape"
 msgstr "Σχήμα"
@@ -56593,6 +56660,12 @@ msgstr "Εύκρατος"
 msgctxt "tile set"
 msgid "Temperate"
 msgstr "Εύκρατο"
+
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Terraces"
+msgstr "Αναβαθμίδες"
 
 #: src/content/unitFieldNotes.ts
 #, fuzzy
