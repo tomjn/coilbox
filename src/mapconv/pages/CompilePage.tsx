@@ -1090,8 +1090,8 @@ export default function CompilePage() {
   }
 
   /** The patches Compile puts on a copy of the texture, and what was sculpted and the ramps
-   *  and paths, which are laid on the same heights. A sea floor that an import painted has to be painted for under
-   *  them too. */
+   *  and paths, which are laid on the same heights. A sea floor that an import painted has to
+   *  be painted for under them too. */
   function placedPatches() {
     const patches = patchesOf(mapDoc.doc);
     const strokes = placedStrokes(mapDoc.doc);
@@ -2083,8 +2083,8 @@ export default function CompilePage() {
   const hasTiles = (tiles?.length ?? 0) > 0;
   const patchesRaise = hasPatchHeights(mapDoc.doc);
   const strokes = strokesOf(mapDoc.doc);
-  // Whether the ground has other heights than the author's own.
   const landforms = landformsOf(mapDoc.doc);
+  // Whether the ground has other heights than the author's own.
   const reshaped = strokes !== undefined || landforms.length > 0;
   const raised = hasTiles || patchesRaise || reshaped;
   // These tools work on heights that are put together as if there were some already.
@@ -3362,8 +3362,9 @@ export default function CompilePage() {
       by,
     };
   };
-  /** Writes what the Sea level control was let go at. With tiles or ramps on the map,
-   *  or patches with heights, they move as far as the author's ground, or the land would come apart. */
+  /** Writes what the Sea level control was let go at. With tiles or ramps on the map, or
+   *  patches with heights, they move as far as the author's ground, or the land would come
+   *  apart. */
   function commitSeaLevel(next: HeightPair) {
     if (!landMoves) {
       changeAdvanced({

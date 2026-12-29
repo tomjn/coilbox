@@ -18,15 +18,7 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { HeightWords } from "../heightGrid";
 import type { LiveHeights } from "../liveHeights";
 import type { MapDoc, Ramp } from "../mapDoc";
@@ -209,6 +201,7 @@ const saved = (): MapDoc | undefined => {
   const text = m.saved.at(-1);
   return text ? JSON.parse(text) : undefined;
 };
+const savedRamps = () => (saved()?.landforms ?? []) as Ramp[];
 const tool = () => m.tool as RampEditing;
 /** Draws a ramp from sample 20 to sample 45 of row 20, as a drag does. */
 const draw = async (over = {}) => {
@@ -298,7 +291,7 @@ describe("a drag", () => {
     await setup();
     await drop(await draw());
     await waitFor(() => expect(saved()?.landforms).toHaveLength(2));
-    const [own, copy] = saved()?.landforms as Ramp[];
+    const [own, copy] = savedRamps();
     expect(copy.group).toBe(own.group);
     expect(copy.to).toEqual({ x: 1024 - 360, z: 160, height: 50 });
     act(() => tool().onSelect(copy.id));
@@ -409,7 +402,7 @@ describe("what the other parts are given", () => {
     sea.focus();
     fireEvent.keyDown(sea, { key: "ArrowRight" });
     await waitFor(() => expect(saved()?.landforms).toBeTruthy());
-    const [{ from, to }] = saved()?.landforms as Ramp[];
+    const [{ from, to }] = savedRamps();
     const by = m.view.minHeight ?? 0;
     expect(by).not.toBe(0);
     expect([from.height, to.height]).toEqual([50 + by, 90 + by]);
