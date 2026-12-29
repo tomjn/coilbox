@@ -51,6 +51,7 @@ fn placed(folder: &Path, strokes: Strokes) -> patch_ground::Placed {
         patches: Vec::new(),
         paint: None,
         strokes: Some(strokes),
+        landforms: Vec::new(),
     }
 }
 

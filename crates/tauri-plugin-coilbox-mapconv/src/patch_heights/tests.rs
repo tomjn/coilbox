@@ -76,6 +76,7 @@ fn the_shared_cases_have_the_heights_they_should() {
             patches,
             paint: None,
             strokes: None,
+            landforms: Vec::new(),
         };
         let size = (case.heights[0].len(), case.heights.len());
         let word = (case.ground - case.range.0) / (case.range.1 - case.range.0) * 65535.0;
