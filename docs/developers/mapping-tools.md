@@ -696,13 +696,15 @@ With Mirror what I place on, what you put in one slice gets a copy in each of th
 - A copy that would be outside the map is left out, as happens near the corners. For a start box that is when any of its corners would be outside, and for a patch, a ramp or a path when its middle would be. The panel says how many copies are left out.
 - If you move something so that a copy would leave the map, that copy goes. It comes back when you move the thing to where the copy fits again. All the copies of a metal spot, point or feature are then made again, so an amount, value or kind that you gave one of them alone is lost. Undo brings it back. A start box that comes back is the last in the list.
 - Terrain tiles turn only by quarter turns, so they get no copies in a ring. Fill the map covers the map as it does with no symmetry.
-- Make symmetric is not there for Ring.
+- Make symmetric keeps one slice and turns it into the others.
 
 For 2 sides use Half turn, and for 4 sides on a square map use Quarter turn.
 
 Make symmetric copies one side of the map onto the other, or one quarter onto the other three. Choose the Side to keep and a Blend width to soften the join, and the stage shows a preview. Keep writes mirrored copies of the source images, with `-sym` in their names, and mirrors what you have placed. Cancel throws the preview away.
 
-The sculpted ground on the side you keep is copied to the others, and Blend width softens its join too. The paint is copied as well, and the areas where you keep a rule of Automatic ground off. Blend width does not change those, so an edge in them stays as hard as it was. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps, the paths, the paint and Automatic ground as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
+With Ring, choose the Slice to keep by its number in the 3D view. The heights and the colours are turned with it, so they come out a little softer in the other slices. The type map, the grass map and your paint keep their exact values. Ground in the corners can have no match, because its place in the slice you keep would be outside the map. That ground stays as it is, with what stands on it. Terrain tiles all stay where they are.
+
+The sculpted ground on the side or slice you keep is copied to the others, and Blend width softens its join too. The paint is copied as well, and the areas where you keep a rule of Automatic ground off. Blend width does not change those, so an edge in them stays as hard as it was. Terrain tiles, patches, ramps and paths go by their middle. One whose middle is on the side you keep stays and gets its copies, with the features that came with it. One on another side goes. A tile or a patch that reaches over the axis stays as it is, so the two sides can differ there. The preview shows the tiles, the patches, the ramps, the paths, the paint and Automatic ground as they will be. The features, metal spots, points and start positions move when you select Keep. Each overlay is copied by itself. One undo takes all of it back.
 
 ### The action bar
 
