@@ -78,6 +78,7 @@ import { useUndoRedoKeys } from "@/workshop/history";
 import {
   type CompileOpts,
   type CompressionType,
+  type DetailMaterials,
   type DetailTiles,
   type FeaturePlacerResult,
   type GroundConverting,
@@ -162,6 +163,7 @@ import {
   groundReads,
   readSavedGroundDetail,
 } from "../groundDetail";
+import { isPainted } from "../groundPaint";
 import { useCleanGround } from "../groundPictures";
 import { useHeightSource } from "../heightSource";
 import { getImageInfo, invalidateImage } from "../imageCache";
@@ -192,7 +194,15 @@ import {
 } from "../mapinfoForm";
 import { LOOKUP_PATHS, toSettingEdits } from "../mapinfoSettings";
 import { mapNameFromDir } from "../mapName";
-import { coverOf, groundMaterials } from "../materialEdits";
+import {
+  coverMaterials,
+  coverOf,
+  detailMaterials,
+  groundMaterials,
+  paintedMaterials,
+  paintWith,
+} from "../materialEdits";
+import { materialName } from "../materialText";
 import {
   copiesOfSpot,
   deleteSpot,
@@ -363,6 +373,7 @@ import {
   type PublishState,
   PublishStatus,
 } from "./components/PublishButton";
+import { PaintToolProvider } from "./components/paintToolContext";
 import { PatchToolProvider } from "./components/patchToolContext";
 import { PathToolProvider } from "./components/pathToolContext";
 import { PointToolProvider } from "./components/pointToolContext";
@@ -406,6 +417,12 @@ import { useMeasureTool } from "./components/useMeasureTool";
 import { useMetalLayer } from "./components/useMetalLayer";
 import { useMetalSpotEditing } from "./components/useMetalSpotEditing";
 import { useNewMapView } from "./components/useNewMapView";
+import {
+  brushMaterial,
+  FIRST_CHOICE,
+  type PaintChoice,
+  usePaintToolState,
+} from "./components/usePaintToolState";
 import { usePatchToolState } from "./components/usePatchToolState";
 import { usePathToolState } from "./components/usePathToolState";
 import { usePointToolState } from "./components/usePointToolState";
@@ -498,6 +515,8 @@ interface Compiled {
   texture: string;
   /** The terrain tiles in the `.smf`, which the ground detail is written for. */
   tiles?: DetailTiles;
+  /** The materials that its ground detail follows. */
+  detail: DetailMaterials;
   at: Date;
 }
 
@@ -962,8 +981,10 @@ export default function CompilePage() {
           ),
         ),
       ),
-      ...(materials?.list ?? []).map(
-        ({ picture }) => `${docFolder}/${picture}`,
+      ...new Set(
+        [...(materials?.list ?? []), ...(patches?.materials ?? [])].map(
+          ({ picture }) => `${docFolder}/${picture}`,
+        ),
       ),
     ].filter((p): p is string => !!p);
     try {
@@ -1041,7 +1062,7 @@ export default function CompilePage() {
     return {
       tiles: tiles && { ...tiles, paint },
       patches: placedPatches(),
-      materials: groundMaterials(mapDoc.doc, docFolder),
+      materials: coverMaterials(mapDoc.doc, docFolder),
       ventMark: ventMark && { ...ventMark, ...(paint && { paint }) },
       tileLook,
       tileFeatures: placedNames(),
@@ -1073,7 +1094,7 @@ export default function CompilePage() {
         tiles: doc.tiles ?? [],
         materials: groundMaterials(doc, docFolder),
         patches: patchesOf(doc),
-        ...(strokesOf(doc) && { strokes: placedStrokes(doc) }),
+        strokes: placedStrokes(doc),
         ...(doc.landforms && { landforms: doc.landforms }),
         blend: tileBlend,
         distribution: groundDetail?.distribution.file || undefined,
@@ -1098,26 +1119,30 @@ export default function CompilePage() {
     return { folder: docFolder, tiles, blend: tileBlend };
   }
 
-  /** The patches Compile puts on a copy of the texture, and what was sculpted and the ramps
-   *  and paths, which are laid on the same heights. A sea floor that an import painted has to
+  /** The patches Compile puts on a copy of the texture, what was sculpted and the ramps and
+   *  paths, which are laid on the same heights, and the paint over all of it. A sea floor that an import painted has to
    *  be painted for under them too. */
   function placedPatches() {
     const patches = patchesOf(mapDoc.doc);
     const strokes = placedStrokes(mapDoc.doc);
     const landforms = landformsOf(mapDoc.doc);
+    const materials = paintedMaterials(mapDoc.doc).map((one) => ({
+      ...one,
+      name: materialName(one),
+    }));
     if (!docFolder || (patches.length + landforms.length === 0 && !strokes))
       return undefined;
     return {
       ...{ folder: docFolder, patches, paint: seaPaint(look) },
       ...(strokes && { strokes }),
       ...(landforms.length > 0 && { landforms }),
+      ...(materials.length > 0 && { materials }),
     };
   }
 
-  /** What was sculpted, by the names of its files. */
+  /** What was sculpted and painted, by the names of its files. */
   function placedStrokes(doc: MapDoc) {
-    const heights = strokesOf(doc);
-    return heights && { heights };
+    return strokesOf(doc) || isPainted(doc) ? doc.strokes : undefined;
   }
 
   /** The look the author gave the map, for its tiles or in Sky and light. */
@@ -1242,6 +1267,7 @@ export default function CompilePage() {
           tiles: ground.tiles.tiles,
           blend: ground.tiles.blend,
         },
+        detail: detailMaterials(mapDoc.doc, docFolder),
         at: new Date(),
       };
       setResult(compiled);
@@ -1723,8 +1749,11 @@ export default function CompilePage() {
           outSuffix: compiled.outSuffix,
           texture: compiled.texture || undefined,
           choices: groundChoices(chosen),
-          // The author's own distribution replaces what the tiles carry.
-          ...(!chosen.distribution.file && { tiles: compiled.tiles }),
+          // The author's own distribution replaces what the tiles and the materials carry.
+          ...(!chosen.distribution.file && {
+            tiles: compiled.tiles,
+            ...compiled.detail,
+          }),
           onProgress,
         }),
       );
@@ -2110,10 +2139,21 @@ export default function CompilePage() {
     folder: docFolder,
     ready: mapDoc.ready,
     revision: `${pickId}|${filesVersion}`,
-    strokes,
+    strokes: mapDoc.doc.strokes,
     samples,
-    change: (heights) => changeDoc(withStrokes(mapDoc.doc, heights)),
+    change: ({ heights, painted }) => {
+      const { doc } = mapDoc;
+      const sculpted = heights ? withStrokes(doc, heights) : doc;
+      changeDoc(painted ? paintWith(sculpted, painted) : sculpted);
+    },
   });
+  // What the Paint tool lays down.
+  const [paintChoice, setPaintChoice] = useState<PaintChoice>(FIRST_CHOICE);
+  const paintMaterial = brushMaterial(
+    paintChoice,
+    mapDoc.doc,
+    sculpted.painted.order,
+  );
   const tileBlend = mapDoc.doc.tileBlend ?? DEFAULT_BLEND;
   // Both are drawn at the size of the texture.
   const sizeWanted = metalFromSpots || raised;
@@ -2883,6 +2923,8 @@ export default function CompilePage() {
     width: textureInfo?.width ?? 0,
     height: textureInfo?.height ?? 0,
     doc: mapDoc.doc,
+    order: sculpted.painted.order,
+    brush: tool.id === "paint" ? paintMaterial : null,
     change: changeDoc,
     whyNot: !docFolder
       ? t`Choose an output folder first.`
@@ -2956,6 +2998,20 @@ export default function CompilePage() {
     landforms: mapDoc.doc.landforms,
     flat: !advanced.heightmap.trim(),
     whyNot: groundWhyNot,
+  });
+  const paintTool = usePaintToolState({
+    handle: sceneHandle,
+    active: tool.id === "paint" && mapDoc.ready,
+    worldWidth: textureInfo?.width ?? 0,
+    worldHeight: textureInfo?.height ?? 0,
+    symmetry: mirrorOn ? symmetry : "none",
+    groundAt,
+    choice: paintChoice,
+    setChoice: setPaintChoice,
+    material: paintMaterial,
+    materials,
+    ground: sculpted,
+    whyNot: materials.whyNot,
   });
   // The ground with all that is laid on it, as it is now and once it has sat still.
   const { heights: raisedNow, settled: raisedStill } =
@@ -3435,6 +3491,15 @@ export default function CompilePage() {
       },
     });
   }
+  const { strokes: allStrokes, materials: allMaterials } = mapDoc.doc;
+  const detailOf = useMemo(
+    () =>
+      detailMaterials(
+        { strokes: allStrokes, materials: allMaterials } as MapDoc,
+        docFolder,
+      ),
+    [allStrokes, allMaterials, docFolder],
+  );
   const groundPreview = useGroundPreview(groundDetail, {
     heightmap: raised ? tileFile?.path : heightSource.path,
     revision: tileFile?.revision ?? heightSource.revision,
@@ -3444,6 +3509,7 @@ export default function CompilePage() {
     outDir,
     filesVersion,
     tiles: raised && tileFile ? tileFile : undefined,
+    materials: detailOf,
   });
   const placedStarts = useMemo(
     () => starts.filter((s): s is StartPos => s !== null),
@@ -3919,6 +3985,7 @@ export default function CompilePage() {
     patchFaults: patchTool.faults,
     materialFaults: materials.faults,
     strokeFaults: sculpted.damaged,
+    paintFaults: sculpted.paintDamaged,
     joins: tileTool.joins,
     looks: lookMismatch,
     crossed,
@@ -4340,6 +4407,7 @@ export default function CompilePage() {
                         }
                         seaFloor={seaFloor}
                         materials={materials.shown}
+                        groundPaint={sculpted.painted.squares}
                         liveHeights={patchTool.live}
                         everyHeight
                         texturePath={maintexture}
@@ -4443,18 +4511,20 @@ export default function CompilePage() {
                                 <TileToolProvider value={tileTool}>
                                   <PatchToolProvider value={patchTool.tool}>
                                     <SculptToolProvider value={sculptTool}>
-                                      <RampToolProvider value={rampTool}>
-                                        <PathToolProvider value={pathTool}>
-                                          <ProjectPicturesProvider
-                                            value={pictures}
-                                          >
-                                            <tool.panel
-                                              doc={mapDoc.doc}
-                                              change={changeDoc}
-                                            />
-                                          </ProjectPicturesProvider>
-                                        </PathToolProvider>
-                                      </RampToolProvider>
+                                      <PaintToolProvider value={paintTool}>
+                                        <RampToolProvider value={rampTool}>
+                                          <PathToolProvider value={pathTool}>
+                                            <ProjectPicturesProvider
+                                              value={pictures}
+                                            >
+                                              <tool.panel
+                                                doc={mapDoc.doc}
+                                                change={changeDoc}
+                                              />
+                                            </ProjectPicturesProvider>
+                                          </PathToolProvider>
+                                        </RampToolProvider>
+                                      </PaintToolProvider>
                                     </SculptToolProvider>
                                   </PatchToolProvider>
                                 </TileToolProvider>
@@ -4956,11 +5026,12 @@ export default function CompilePage() {
                         onChange={changeAdvanced}
                         disabled={running}
                         // Compile has the same default for a map with patches, a
-                        // painted sea floor or a cover.
+                        // painted sea floor, a cover or paint.
                         hasTiles={
                           hasTiles ||
                           patchesOf(mapDoc.doc).length > 0 ||
                           cover !== undefined ||
+                          isPainted(mapDoc.doc) ||
                           seaFloor !== null
                         }
                       />

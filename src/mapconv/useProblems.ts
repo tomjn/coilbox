@@ -44,6 +44,7 @@ export function useProblems({
   patchFaults,
   materialFaults,
   strokeFaults,
+  paintFaults,
   joins,
   looks,
   crossed,
@@ -72,6 +73,7 @@ export function useProblems({
   | "patchFaults"
   | "materialFaults"
   | "strokeFaults"
+  | "paintFaults"
   | "joins"
   | "looks"
   | "crossed"
@@ -272,6 +274,7 @@ export function useProblems({
           patchFaults,
           materialFaults,
           strokeFaults,
+          paintFaults,
           joins,
           looks,
           crossed,
@@ -301,6 +304,7 @@ export function useProblems({
     patchFaults,
     materialFaults,
     strokeFaults,
+    paintFaults,
     joins,
     looks,
     crossed,

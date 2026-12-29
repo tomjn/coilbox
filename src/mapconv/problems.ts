@@ -65,6 +65,7 @@ export interface ProblemPlace {
     | "tiles"
     | "patches"
     | "sculpt"
+    | "paint"
     | "points";
   /** The point overlay to select, by its place in the list. */
   overlay?: number;
@@ -127,6 +128,8 @@ export interface ProblemInputs {
   materialFaults?: MaterialFault[];
   /** Why a square of what was sculpted cannot be read, by its key. */
   strokeFaults?: Record<string, string>;
+  /** The same of what was painted. */
+  paintFaults?: Record<string, string>;
   /** The joins of terrain tiles that do not fit, or only nearly do. */
   joins?: Join[];
   /** The worlds of terrain tiles that the map's settings do not suit. */
@@ -705,20 +708,33 @@ export function strokeFaultText(
   });
 }
 
-/** One error for all that cannot be read of what was sculpted, at the first of it. Compile
- *  stops for it. */
-function strokeProblems({ strokeFaults = {} }: ProblemInputs): Problem[] {
-  const text = strokeFaultText(strokeFaults);
-  if (text === null) return [];
-  const [key] = Object.keys(strokeFaults);
-  const [x, z] = key.split(",").map((at) => (Number(at) + 0.5) * SQUARE * 8);
-  return [
-    {
-      level: "error",
-      text,
-      where: { tool: "sculpt", at: { x, z } },
-    },
-  ];
+/** One error for all that cannot be read of what was sculpted, and one for the paint, at the
+ *  first of it. Compile stops for them. */
+function strokeProblems({
+  strokeFaults = {},
+  paintFaults = {},
+}: ProblemInputs): Problem[] {
+  const paintText = (why: string, count: number) =>
+    plural(count, {
+      one: `A square of the painted ground cannot be read: ${why}`,
+      other: `# squares of the painted ground cannot be read: ${why}`,
+    });
+  const [painted, ...others] = Object.values(paintFaults);
+  const found = [
+    [strokeFaultText(strokeFaults), "sculpt", strokeFaults],
+    [
+      painted === undefined ? null : paintText(painted, others.length + 1),
+      "paint",
+      paintFaults,
+    ],
+  ] as const;
+  return found.flatMap(([text, tool, faults]): Problem[] => {
+    if (text === null) return [];
+    // Both kinds of squares are as large.
+    const [key] = Object.keys(faults);
+    const [x, z] = key.split(",").map((at) => (Number(at) + 0.5) * SQUARE * 8);
+    return [{ level: "error", text, where: { tool, at: { x, z } } }];
+  });
 }
 
 /** Where the map's settings are not those that its ground was painted for. */

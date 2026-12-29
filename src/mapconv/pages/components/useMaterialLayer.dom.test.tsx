@@ -4,7 +4,11 @@ import type * as THREE from "three";
 import { afterEach, expect, it } from "vitest";
 import type { MapScene3D } from "@/lib/mapScene";
 import type { ShownMaterials } from "../../materialLayers";
-import { type MaterialStage, useMaterialLayer } from "./useMaterialLayer";
+import {
+  type MaterialStage,
+  type StageMaterials,
+  useMaterialLayer,
+} from "./useMaterialLayer";
 
 afterEach(cleanup);
 
@@ -14,18 +18,20 @@ const shown = (tileSize: number): ShownMaterials => ({
   ],
   list: [{ tileSize, angle: 0 }],
   cover: 0,
+  planes: [],
 });
 
 /** The hook on a stage that notes what covers it, and which of those are freed. */
 function setup(first: ShownMaterials) {
-  const covers: Parameters<MaterialStage["setCover"]>[0][] = [];
+  const covers: (StageMaterials | null)[] = [];
   const freed: THREE.Texture[] = [];
   /** What covered the ground when each of `freed` went. */
   const during: unknown[] = [];
   const renderer = { capabilities: { getMaxAnisotropy: () => 1 } };
   const stage: MaterialStage = {
     handle: { renderer } as unknown as MapScene3D,
-    setCover: (cover) => {
+    reflect: () => {},
+    setMaterials: (cover) => {
       if (cover && !covers.some((last) => last?.map === cover.map))
         cover.map.addEventListener("dispose", () => {
           freed.push(cover.map);
@@ -37,7 +43,7 @@ function setup(first: ShownMaterials) {
   const answers: (THREE.Texture | null)[] = [];
   const hook = renderHook(
     (materials: ShownMaterials | null) => {
-      const under = useMaterialLayer(stage, materials);
+      const under = useMaterialLayer(stage, materials, null, 512, 512);
       answers.push(under);
       return under;
     },

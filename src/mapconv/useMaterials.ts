@@ -11,6 +11,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { basename, errorText } from "@/lib/helpers";
 import { type MaterialKind, mcAddMaterial, mcCleanMaterials } from "./bindings";
+import { orderWith } from "./groundPaint";
 import type { MapDoc, Material } from "./mapDoc";
 import {
   addedMaterial,
@@ -46,6 +47,10 @@ export interface MaterialsState {
   faults: MaterialFault[];
   /** What the 3D view shows. */
   shown: ShownMaterials | null;
+  /** What the brush lays down, once its picture is read. */
+  brush: Material | null;
+  /** Why the brush cannot lay that down. */
+  brushError: string | null;
   /** Why nothing can be changed now. */
   whyNot: string | null;
   /** A picture is being chosen or copied. */
@@ -61,6 +66,23 @@ export interface MaterialsState {
   remove: (id: string, instead?: string) => void;
 }
 
+/** The project's copies that the document does not name yet, by their ids. */
+interface Copies {
+  folder: string;
+  made: ReadonlyMap<string, Material>;
+}
+const NO_COPIES: Copies["made"] = new Map();
+
+/** The last list for as long as the next ones have the same in them. */
+function useSame<T>(list: readonly T[]): readonly T[] {
+  const last = useRef(list);
+  const isSame =
+    list.length === last.current.length &&
+    list.every((one, n) => one === last.current[n]);
+  if (!isSame) last.current = list;
+  return last.current;
+}
+
 export function useMaterials({
   folder,
   ready,
@@ -68,6 +90,8 @@ export function useMaterials({
   width,
   height,
   doc,
+  order,
+  brush,
   change,
   whyNot,
 }: {
@@ -81,6 +105,10 @@ export function useMaterials({
   width: number;
   height: number;
   doc: MapDoc;
+  /** The materials that the ground is painted with, by their planes. */
+  order: readonly string[];
+  /** The id of the material that a brush is to lay down, or null for no brush. */
+  brush: string | null;
   /** Changes the document as one step for undo. */
   change: (next: MapDoc) => void;
   whyNot: string | null;
@@ -89,47 +117,70 @@ export function useMaterials({
   const cleaned = useCleanedFolder(folder, ready, (opts) =>
     mcCleanMaterials(opts),
   );
-  const { materials } = doc;
+  const { materials, strokes } = doc;
+  const [copies, setCopies] = useState<Copies>({ folder, made: new Map() });
+  const known = copies.folder === folder ? copies.made : NO_COPIES;
+  const find = (id: string): Material | undefined =>
+    materials?.list.find((one) => one.id === id) ?? known.get(id);
+  const own = brush === null ? undefined : find(brush);
   const paths = useMemo(
-    () => (materials?.list ?? []).map(({ picture }) => picture),
-    [materials],
+    () => [
+      ...new Set(
+        [...(materials?.list ?? []), ...(own ? [own] : [])].map(
+          ({ picture }) => picture,
+        ),
+      ),
+    ],
+    [materials, own],
   );
   const pictures = useReadPictures({
     ...{ folder, paths, revision },
     read: readPicture,
   });
 
+  // The brush's own comes last, as it gets the next plane when it is first used. So its first
+  // stroke changes nothing here.
   const cover = coverOf(doc);
-  // Read or not, a picture is the same object until it is read again.
-  const own = cover && pictures.get(cover.picture);
-  const picture = typeof own === "object" ? own : null;
-  const list = useMemo(() => (picture ? [picture] : []), [picture]);
-  const { tileSize, angle } = cover ?? {};
-  const now = useMemo<ShownMaterials | null>(
-    () =>
-      list.length === 0 || tileSize === undefined || angle === undefined
-        ? null
-        : { pictures: list, list: [{ tileSize, angle }], cover: 0 },
-    [list, tileSize, angle],
+  const planes = brush === null || !own ? order : orderWith(order, brush);
+  const wanted = [
+    ...new Set([...(cover ? [cover.id] : []), ...planes]),
+  ].flatMap((id) => find(id) ?? []);
+  const read = wanted.map(({ picture }) => pictures.get(picture));
+  const readable = wanted.filter((_, n) => typeof read[n] === "object");
+  const list = useSame(
+    read.filter((one): one is ReadPicture => typeof one === "object"),
   );
-  // The last cover stays until the next one is read, or the author's ground would show up
+  const numberOf = (id: string) => readable.findIndex((one) => one.id === id);
+  const rest = JSON.stringify({
+    list: readable.map(({ tileSize, angle }) => ({ tileSize, angle })),
+    cover: cover ? numberOf(cover.id) : -1,
+    planes: planes.map(numberOf),
+  });
+  const now = useMemo<ShownMaterials | null>(
+    () => (list.length === 0 ? null : { pictures: list, ...JSON.parse(rest) }),
+    [list, rest],
+  );
+  // The last ones stay until all of the next are read, or the author's ground would show up
   // between the two.
   const last = useRef<{ folder: string; shown: ShownMaterials | null }>({
     folder,
     shown: null,
   });
-  const isReading = cover !== undefined && own === undefined;
+  const [brushError, setBrushError] = useState<string | null>(null);
+  const isMissing = brush !== null && !own && isMaterialKind(brush);
+  const isReading =
+    read.some((one) => one === undefined) || (isMissing && brushError === null);
   if (!isReading || last.current.folder !== folder)
     last.current = { folder, shown: now };
   const { shown } = last.current;
 
   const faults = useMemo(
     () =>
-      usedMaterials({ materials } as MapDoc).flatMap((material) => {
+      usedMaterials({ materials, strokes } as MapDoc).flatMap((material) => {
         const why = pictures.get(material.picture);
         return typeof why === "string" ? [{ material, why }] : [];
       }),
-    [materials, pictures],
+    [materials, strokes, pictures],
   );
 
   const [busy, setBusy] = useState(false);
@@ -173,6 +224,35 @@ export function useMaterials({
     await cleaned();
     return (await mcAddMaterial({ folder, ...from, width, height })).picture;
   };
+  // One of coilbox's own that the brush is to lay down is copied before the first stroke, so
+  // that the stroke shows at once. The document does not hear of it until then.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `copy` is made anew for each render
+  useEffect(() => {
+    setBrushError(null);
+    if (!isMissing || !brush || !isMaterialKind(brush)) return;
+    if (!folder || !ready || !width || !height) return;
+    let live = true;
+    copy({ builtIn: brush }).then(
+      (picture) => {
+        if (!live) return;
+        const made = builtInMaterial(brush, picture);
+        setCopies((last) => ({
+          folder,
+          made: new Map(last.folder === folder ? last.made : []).set(
+            brush,
+            made,
+          ),
+        }));
+      },
+      (e: unknown) => {
+        if (live) setBrushError(errorText(e));
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [brush, isMissing, folder, ready, width, height]);
+  const ownPicture = own && pictures.get(own.picture);
   /** Changes the document with the material called `id`, whose picture is copied first where
    *  the project has none. */
   const using = (
@@ -197,6 +277,9 @@ export function useMaterials({
 
   return {
     ...{ pictures, faults, shown, whyNot, busy, error },
+    brush: typeof ownPicture === "object" ? (own ?? null) : null,
+    brushError:
+      brushError ?? (typeof ownPicture === "string" ? ownPicture : null),
     add: () =>
       run(async () => {
         const source = await open({

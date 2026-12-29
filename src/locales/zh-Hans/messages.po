@@ -2921,6 +2921,11 @@ msgstr "{count, plural, other {# 个版本}}"
 msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, other {# 个区域}}"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
+msgstr "{count, plural, other {无法读取 # 个涂绘地面方块: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -24041,6 +24046,12 @@ msgstr "已停用"
 msgid "Disarms a trigger until something enables it again."
 msgstr "停用触发器，直到有其他内容重新启用它。"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Disc"
+msgstr "圆盘"
+
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
 msgid "Discard changes"
@@ -24707,6 +24718,11 @@ msgstr "在地图上拖动以绘制盟友 {activeLetter} 的区域。拖动区�
 #, fuzzy
 msgid "drag one of its points to move it"
 msgstr "拖动其中一个点以移动"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag over the ground to paint it with a material."
+msgstr "在地面上拖动，用材质涂绘地面。"
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -25489,6 +25505,7 @@ msgstr "椭球体"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -26085,6 +26102,12 @@ msgstr "已将 {weapon} 装备到 {unit} 的武器槽位 {slot}，位于 {file}�
 #, fuzzy
 msgid "Equivalent buildings"
 msgstr "等效建筑"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgctxt "the paint on the ground"
+msgid "Erase"
+msgstr "擦除"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -36193,6 +36216,7 @@ msgstr "对阵"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "材质"
@@ -44128,6 +44152,13 @@ msgstr "填充，{0} × {1}"
 msgid "Page {current} of {lastPage}"
 msgstr "第 {current} / {lastPage} 页"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Paint"
+msgstr "涂绘"
+
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
 msgid "Paint the sea floor"
@@ -46667,7 +46698,7 @@ msgid "Radar stealth"
 msgstr "雷达隐身"
 
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "半径"
@@ -56023,9 +56054,9 @@ msgid "Stream messages"
 msgstr "流消息"
 
 #: src/lego/pages/components/JoinedTo.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "强度"
@@ -58564,6 +58595,11 @@ msgstr "地面"
 #, fuzzy
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "来自 {set} 的图块 {tile} 的地面细节已损坏。请将其删除或重新放置。"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
+msgstr "地面已用 {MOST_PAINTED} 种材质涂绘，这是上限。"
 
 #: src/mapconv/groundSize.ts
 #, fuzzy
@@ -67861,6 +67897,7 @@ msgstr "导出文件的写出形式"
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "{projectName} 的 {scope} 合集在 {gameName} 之上编译出的内容。每次打开时都会从项目重新构建，所以这里没有需要保存的内容。"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "What the brush does"

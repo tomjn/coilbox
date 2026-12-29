@@ -2921,6 +2921,11 @@ msgstr "{count, plural, one {# Version} other {# Versionen}}"
 msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, one {# Zone} other {# Zonen}}"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
+msgstr "{count, plural, one {Ein Quadrat des bemalten Bodens kann nicht gelesen werden: {why}} other {# Quadrate des bemalten Bodens können nicht gelesen werden: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -24041,6 +24046,12 @@ msgstr "entschärft"
 msgid "Disarms a trigger until something enables it again."
 msgstr "Entschärft einen Auslöser, bis etwas ihn wieder aktiviert."
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Disc"
+msgstr "Scheibe"
+
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
 msgid "Discard changes"
@@ -24707,6 +24718,11 @@ msgstr "Ziehen Sie auf der Karte, um den Bereich von Verbündetem {activeLetter}
 #, fuzzy
 msgid "drag one of its points to move it"
 msgstr "einen seiner Punkte zum Verschieben ziehen"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag over the ground to paint it with a material."
+msgstr "Ziehe über den Boden, um ihn mit einem Material zu bemalen."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -25489,6 +25505,7 @@ msgstr "Ellipsoid"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -26085,6 +26102,12 @@ msgstr "{weapon} in Waffenplatz {slot} von {unit} ausgerüstet, in {file}."
 #, fuzzy
 msgid "Equivalent buildings"
 msgstr "Gleichwertige Gebäude"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgctxt "the paint on the ground"
+msgid "Erase"
+msgstr "Radieren"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -36193,6 +36216,7 @@ msgstr "Begegnung"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "Materialien"
@@ -44128,6 +44152,13 @@ msgstr "Auffüllen, {0} mal {1}"
 msgid "Page {current} of {lastPage}"
 msgstr "Seite {current} von {lastPage}"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Paint"
+msgstr "Malen"
+
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
 msgid "Paint the sea floor"
@@ -46667,7 +46698,7 @@ msgid "Radar stealth"
 msgstr "Radartarnung"
 
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "Radius"
@@ -56023,9 +56054,9 @@ msgid "Stream messages"
 msgstr "Stream-Nachrichten"
 
 #: src/lego/pages/components/JoinedTo.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "Stärke"
@@ -58564,6 +58595,11 @@ msgstr "den Boden"
 #, fuzzy
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "Das Bodendetail der Kachel {tile} aus {set} ist beschädigt. Löschen Sie sie oder platzieren Sie sie neu."
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
+msgstr "Der Boden ist mit {MOST_PAINTED} Materialien bemalt, mehr sind nicht möglich."
 
 #: src/mapconv/groundSize.ts
 #, fuzzy
@@ -67861,6 +67897,7 @@ msgstr "In welcher Form der Export geschrieben wird"
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "Was die Sammlung {scope} von {projectName} auf Basis von {gameName} kompiliert. Wird bei jedem Öffnen aus dem Projekt erstellt, also gibt es hier nichts zu speichern."
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "What the brush does"

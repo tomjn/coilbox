@@ -29,7 +29,7 @@ it("draws the tools in named groups, in order", () => {
   expect(groups).toEqual([
     [null, ["Undo", "Redo"]],
     ["Select", ["Select"]],
-    ["Ground", ["Tiles", "Patches", "Sculpt", "Ramp", "Path"]],
+    ["Ground", ["Tiles", "Patches", "Sculpt", "Paint", "Ramp", "Path"]],
     ["Things on the ground", ["Metal", "Points", "Features", "Start boxes"]],
     ["Measure and Sun", ["Measure", "Sun"]],
   ]);
@@ -55,6 +55,6 @@ it("says each tool's key, and no two tools share one", () => {
       .getByRole("button", { name: tool.label })
       .getAttribute("aria-keyshortcuts"),
   );
-  expect(keys.join("")).toBe("VTPSACMOFBRL");
+  expect(keys.join("")).toBe("VTPSGACMOFBRL");
   expect(new Set(keys).size).toBe(MAP_TOOLS.length);
 });

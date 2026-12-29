@@ -2921,6 +2921,11 @@ msgstr "{count, plural, other {# 個のバージョン}}"
 msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, other {# 個のゾーン}}"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
+msgstr "{count, plural, other {塗った地面のうち # 区画を読み取れません: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -24041,6 +24046,12 @@ msgstr "無効"
 msgid "Disarms a trigger until something enables it again."
 msgstr "何かが再び有効にするまで、トリガーを無効にします。"
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Disc"
+msgstr "円盤"
+
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
 msgid "Discard changes"
@@ -24707,6 +24718,11 @@ msgstr "マップ上をドラッグして味方 {activeLetter} のエリアを�
 #, fuzzy
 msgid "drag one of its points to move it"
 msgstr "ポイントをドラッグで移動"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag over the ground to paint it with a material."
+msgstr "地面の上をドラッグして素材で塗ります。"
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -25489,6 +25505,7 @@ msgstr "楕円体"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -26085,6 +26102,12 @@ msgstr "{file} で {weapon} を {unit} の武器スロット {slot} に装備し
 #, fuzzy
 msgid "Equivalent buildings"
 msgstr "同等の建物"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgctxt "the paint on the ground"
+msgid "Erase"
+msgstr "消す"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -36193,6 +36216,7 @@ msgstr "対戦カード"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "素材"
@@ -44128,6 +44152,13 @@ msgstr "拡張、{0} × {1}"
 msgid "Page {current} of {lastPage}"
 msgstr "{current} / {lastPage} ページ"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Paint"
+msgstr "塗る"
+
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
 msgid "Paint the sea floor"
@@ -46667,7 +46698,7 @@ msgid "Radar stealth"
 msgstr "レーダーステルス"
 
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "半径"
@@ -56023,9 +56054,9 @@ msgid "Stream messages"
 msgstr "ストリームメッセージ"
 
 #: src/lego/pages/components/JoinedTo.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "強度"
@@ -58564,6 +58595,11 @@ msgstr "地面"
 #, fuzzy
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "{set} のタイル {tile} の地面のディテールが破損しています。削除するか、配置し直してください。"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
+msgstr "地面は {MOST_PAINTED} 種類の素材で塗られています。これが上限です。"
 
 #: src/mapconv/groundSize.ts
 #, fuzzy
@@ -67861,6 +67897,7 @@ msgstr "エクスポートの形式"
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "{projectName} の {scope} コレクションが {gameName} の上でコンパイルされた結果。開くたびにプロジェクトから作成されるため、ここで保存するものはありません。"
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "What the brush does"

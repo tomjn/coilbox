@@ -12,15 +12,18 @@ export interface ShownMaterials {
   /** One for each of `list`. Another list where any of them is another picture. */
   pictures: readonly ReadPicture[];
   list: readonly Pick<Material, "tileSize" | "angle">[];
-  /** The number in the list of the one that covers the author's ground. */
+  /** The number in the list of the one that covers the author's ground, or -1 for none. */
   cover: number;
+  /** That of the material in each plane of the paint, or -1 for one that cannot be shown. Empty
+   *  where the ground is not painted. */
+  planes: readonly number[];
 }
 
 /**
  * A material's picture stretched to a layer. It repeats, so what is scaled at an edge is
  * mixed with what is at the other side. A clear part counts as solid.
  */
-export function layerPixels(image: HTMLImageElement): Uint8ClampedArray {
+function makePixels(image: HTMLImageElement): Uint8ClampedArray {
   const canvas = document.createElement("canvas");
   canvas.width = LAYER;
   canvas.height = LAYER;
@@ -54,6 +57,15 @@ export function layerPixels(image: HTMLImageElement): Uint8ClampedArray {
   const { data } = context.getImageData(0, 0, LAYER, LAYER);
   for (let at = 3; at < data.length; at += 4) data[at] = 255;
   return data;
+}
+
+const made = new WeakMap<HTMLImageElement, Uint8ClampedArray>();
+
+/** The {@link makePixels} of a picture, worked out once. */
+export function layerPixels(image: HTMLImageElement): Uint8ClampedArray {
+  const pixels = made.get(image) ?? makePixels(image);
+  made.set(image, pixels);
+  return pixels;
 }
 
 /** The colour of all pixels together. */

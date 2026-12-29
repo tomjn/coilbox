@@ -1,18 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button, cn } from "@picoframe/frame";
-import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SHAPES } from "../../brushShapes";
 import { strokesOf } from "../../strokeHeights";
-import { BrushShapeFields } from "./BrushShapeFields";
+import { BrushShapeFields, BrushSizeFields } from "./BrushShapeFields";
 import type { MapToolPanelProps } from "./mapTools";
 import { useSculptTool } from "./sculptToolContext";
+import { TOGGLE } from "./ToolButtons";
 import { ToolField } from "./ToolField";
-
-/** The chosen one looks like that of a list. */
-const WAY = cn(
-  "h-7 flex-1 text-xs data-[state=on]:border-primary",
-  "data-[state=on]:bg-accent data-[state=on]:text-foreground",
-);
 
 const WAYS = ["raise", "lower", "smooth", "level"] as const;
 
@@ -44,49 +39,17 @@ export function SculptToolPanel({ doc }: MapToolPanelProps) {
         }}
       >
         {WAYS.map((way) => (
-          <ToggleGroupItem key={way} value={way} className={WAY}>
+          <ToggleGroupItem key={way} value={way} className={TOGGLE}>
             {names[way]}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <BrushShapeFields value={tool.shape} onChange={tool.setShape} />
-      <div className="flex items-center gap-2">
-        <Slider
-          thumbLabel={t`Radius`}
-          className="min-w-0 flex-1 py-1"
-          min={8}
-          max={1000}
-          step={8}
-          value={[tool.radius]}
-          onValueChange={([radius]) => tool.setRadius(radius)}
-        />
-        <div className="flex w-36">
-          <ToolField
-            label={t`Radius`}
-            unit={t`elmos`}
-            value={String(Math.round(tool.radius * 100) / 100)}
-            onCommit={tool.setRadius}
-          />
-        </div>
-      </div>
-      <div className="flex items-center gap-2">
-        <Slider
-          thumbLabel={t`Strength`}
-          className="min-w-0 flex-1 py-1"
-          min={1}
-          max={100}
-          step={1}
-          value={[tool.strength]}
-          onValueChange={([strength]) => tool.setStrength(strength)}
-        />
-        <div className="flex w-36">
-          <ToolField
-            label={t`Strength`}
-            value={String(tool.strength)}
-            onCommit={tool.setStrength}
-          />
-        </div>
-      </div>
+      <BrushShapeFields
+        shapes={SHAPES}
+        value={tool.shape}
+        onChange={tool.setShape}
+      />
+      <BrushSizeFields {...tool} />
       {tool.way === "level" && (
         <div className="flex">
           <ToolField

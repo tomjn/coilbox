@@ -277,8 +277,9 @@ describe("the strokes in the document", () => {
     expect(strokesOf(with1)).toEqual({ "0,1": NAME });
     expect(withStrokes(with1, {})).toEqual(doc);
     expect(strokesOf(withStrokes(with1, {}))).toBeUndefined();
-    const painted = { ...doc, strokes: { paint: 1, heights: { "0,0": NAME } } };
-    expect(withStrokes(painted, {}).strokes).toEqual({ paint: 1 });
+    const kept = { order: ["sand"], paint: { "0,0": NAME } };
+    const painted = { ...doc, strokes: { ...kept, heights: { "0,0": NAME } } };
+    expect(withStrokes(painted, {}).strokes).toEqual(kept);
   });
 
   it("are read back, and a name that is none is refused", () => {

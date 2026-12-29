@@ -11,11 +11,14 @@ import {
   addMaterial,
   builtInMaterial,
   changeMaterial,
+  coverMaterials,
   coverOf,
   coverWith,
-  groundMaterials,
+  detailMaterials,
   MATERIAL_KINDS,
   materialsOf,
+  paintedMaterials,
+  paintWith,
   removeMaterial,
   usedMaterials,
 } from "./materialEdits";
@@ -58,7 +61,7 @@ describe("the materials in the document", () => {
     if ("error" in read) throw new Error(read.error);
     expect(coverOf(read.doc)).toBeUndefined();
     expect(usedMaterials(read.doc)).toEqual([]);
-    expect(groundMaterials(read.doc, "/m")).toBeUndefined();
+    expect(coverMaterials(read.doc, "/m")).toBeUndefined();
   });
 });
 
@@ -85,7 +88,7 @@ describe("a cover", () => {
 
   it("is all that Compile is given", () => {
     const doc = coverWith(addMaterial(EMPTY, CLAY), SAND);
-    expect(groundMaterials(doc, "/m")).toEqual({
+    expect(coverMaterials(doc, "/m")).toEqual({
       folder: "/m",
       list: [
         {
@@ -95,11 +98,11 @@ describe("a cover", () => {
       ],
       cover: "sand",
     });
-    expect(groundMaterials(coverWith(doc, CLAY), "/m")?.list).toEqual([
+    expect(coverMaterials(coverWith(doc, CLAY), "/m")?.list).toEqual([
       expect.objectContaining({ id: "clay", name: CLAY.name }),
     ]);
-    expect(groundMaterials(EMPTY, "/m")).toBeUndefined();
-    expect(groundMaterials(doc, "")).toBeUndefined();
+    expect(coverMaterials(EMPTY, "/m")).toBeUndefined();
+    expect(coverMaterials(doc, "")).toBeUndefined();
   });
 });
 
@@ -138,4 +141,55 @@ it("coilbox's own are those of the contract", () => {
     ["metal", "rock"],
   ]);
   expect(addedMaterial("Clay", "a").id).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+describe("paint", () => {
+  const NAME = "a".repeat(64);
+  const squares = { "0,0": NAME };
+  const order = ["sand", "clay", "sand"];
+  const listed = addMaterial(EMPTY, CLAY);
+  const doc = paintWith(listed, { squares, order, material: SAND });
+
+  it("puts its material in the list once, and never over a changed one", () => {
+    expect(ids(doc)).toEqual(["clay", "sand"]);
+    expect(doc.strokes).toEqual({ order, paint: squares });
+    expect(paintedMaterials(doc)).toEqual([SAND, CLAY]);
+    const larger = changeMaterial(doc, SAND, { tileSize: 100 });
+    const again = paintWith(larger, { squares, order, material: SAND });
+    expect(materialsOf(again)[1].tileSize).toBe(100);
+    expect(parseMapDoc(serializeMapDoc(doc))).toEqual({ doc });
+  });
+
+  it("is gone without a trace once there is none, and leaves the heights", () => {
+    const none = { squares: {}, order: [], material: null };
+    expect(paintWith(doc, none)).toEqual(listed);
+    const heights = { ...doc, strokes: { ...doc.strokes, heights: squares } };
+    expect(paintWith(heights, none).strokes).toEqual({ heights: squares });
+  });
+
+  it("keeps the planes where another material takes the place of one", () => {
+    const next = removeMaterial(doc, "sand", CLAY);
+    expect(next.strokes).toEqual({
+      order: ["clay", "clay", "clay"],
+      paint: squares,
+    });
+    expect(ids(next)).toEqual(["clay"]);
+  });
+
+  it("is given to ground detail with each kind, and not to the cover", () => {
+    const covered = coverWith(doc, ROCK);
+    expect(coverMaterials(doc, "/m")).toBeUndefined();
+    expect(coverMaterials(covered, "/m")?.list.map(({ id }) => id)).toEqual([
+      "rock",
+    ]);
+    const { materials, painted } = detailMaterials(covered, "/m");
+    expect(materials?.cover).toBe("rock");
+    expect(materials?.list.map(({ id, detail }) => [id, detail])).toEqual([
+      ["rock", "rock"],
+      ["sand", "shore"],
+      ["clay", "ground"],
+    ]);
+    expect(painted).toEqual({ order, squares });
+    expect(detailMaterials(EMPTY, "/m")).toEqual({});
+  });
 });

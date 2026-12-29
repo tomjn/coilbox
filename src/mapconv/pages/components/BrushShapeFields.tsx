@@ -1,12 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef } from "react";
 import { OptionSelect } from "@/components/OptionSelect";
+import { Slider } from "@/components/ui/slider";
 import {
   amountsOf,
-  asShape,
+  asShapeOf,
+  isRound,
+  type PaintShape,
   SHAPE_SIDE,
-  SHAPES,
-  type ShapeName,
 } from "../../brushShapes";
 import { ANGLE_WAYS, type ShapeChoice } from "../../brushStamps";
 import { normalRot } from "../../symmetry";
@@ -17,7 +18,7 @@ const LOW = "data-[size=sm]:h-7 px-2 text-xs";
 const PICTURE = 48;
 
 /** A shape from above. The more it does at a place, the lighter that is. */
-function ShapePicture({ shape }: { shape: ShapeName }) {
+function ShapePicture({ shape }: { shape: PaintShape }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const context = canvas.current?.getContext("2d");
@@ -44,15 +45,18 @@ function ShapePicture({ shape }: { shape: ShapeName }) {
 }
 
 /** The shape of a brush and how it is turned (issue #7355). */
-export function BrushShapeFields({
+export function BrushShapeFields<Shape extends PaintShape>({
+  shapes,
   value,
   onChange,
 }: {
-  value: ShapeChoice;
-  onChange: (value: ShapeChoice) => void;
+  shapes: readonly [Shape, ...Shape[]];
+  value: ShapeChoice<Shape>;
+  onChange: (value: ShapeChoice<Shape>) => void;
 }) {
   const { t } = useLingui();
-  const names: Record<ShapeName, string> = {
+  const names: Record<PaintShape, string> = {
+    disc: t({ message: "Disc", context: "shape of a brush" }),
     round: t({ message: "Round", context: "shape of a brush" }),
     mesa: t({ message: "Mesa", context: "shape of a brush" }),
     crater: t({ message: "Crater", context: "shape of a brush" }),
@@ -75,14 +79,16 @@ export function BrushShapeFields({
         ariaLabel={t`Shape`}
         position="popper"
         value={value.shape}
-        onValueChange={(shape) => onChange({ ...value, shape: asShape(shape) })}
-        options={SHAPES.map((shape) => ({
+        onValueChange={(shape) =>
+          onChange({ ...value, shape: asShapeOf(shapes, shape) })
+        }
+        options={shapes.map((shape) => ({
           value: shape,
           label: names[shape],
           icon: <ShapePicture shape={shape} />,
         }))}
       />
-      {value.shape !== "round" && (
+      {!isRound(value.shape) && (
         <div className="flex items-center gap-2">
           <div className="flex w-36">
             <ToolField
@@ -111,6 +117,62 @@ export function BrushShapeFields({
           />
         </div>
       )}
+    </>
+  );
+}
+
+/** How large and how strong a brush is. */
+export function BrushSizeFields({
+  radius,
+  setRadius,
+  strength,
+  setStrength,
+}: {
+  radius: number;
+  setRadius: (radius: number) => void;
+  strength: number;
+  setStrength: (strength: number) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <>
+      <div className="flex items-center gap-2">
+        <Slider
+          thumbLabel={t`Radius`}
+          className="min-w-0 flex-1 py-1"
+          min={8}
+          max={1000}
+          step={8}
+          value={[radius]}
+          onValueChange={([radius]) => setRadius(radius)}
+        />
+        <div className="flex w-36">
+          <ToolField
+            label={t`Radius`}
+            unit={t`elmos`}
+            value={String(Math.round(radius * 100) / 100)}
+            onCommit={setRadius}
+          />
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <Slider
+          thumbLabel={t`Strength`}
+          className="min-w-0 flex-1 py-1"
+          min={1}
+          max={100}
+          step={1}
+          value={[strength]}
+          onValueChange={([strength]) => setStrength(strength)}
+        />
+        <div className="flex w-36">
+          <ToolField
+            label={t`Strength`}
+            value={String(strength)}
+            onCommit={setStrength}
+          />
+        </div>
+      </div>
     </>
   );
 }

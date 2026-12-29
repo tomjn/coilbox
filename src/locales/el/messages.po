@@ -2921,6 +2921,11 @@ msgstr "{count, plural, one {# έκδοση} other {# εκδόσεις}}"
 msgid "{count, plural, one {# zone} other {# zones}}"
 msgstr "{count, plural, one {# ζώνη} other {# ζώνες}}"
 
+#: src/mapconv/problems.ts
+#, fuzzy
+msgid "{count, plural, one {A square of the painted ground cannot be read: {why}} other {# squares of the painted ground cannot be read: {why}}}"
+msgstr "{count, plural, one {Ένα τετράγωνο του βαμμένου εδάφους δεν μπορεί να διαβαστεί: {why}} other {# τετράγωνα του βαμμένου εδάφους δεν μπορούν να διαβαστούν: {why}}}"
+
 #: src/blueprint/OffGridNote.tsx
 #, fuzzy
 msgid "{count, plural, one {Building {places} is saved off the build grid. It is drawn where the engine will build it.} other {Buildings {places} are saved off the build grid. They are drawn where the engine will build them.}}"
@@ -24041,6 +24046,12 @@ msgstr "αφοπλισμένο"
 msgid "Disarms a trigger until something enables it again."
 msgstr "Αφοπλίζει ένα έναυσμα μέχρι να το ενεργοποιήσει ξανά κάτι."
 
+#: src/mapconv/pages/components/BrushShapeFields.tsx
+#, fuzzy
+msgctxt "shape of a brush"
+msgid "Disc"
+msgstr "Δίσκος"
+
 #: src/widgets/pages/WidgetSettings.tsx
 #, fuzzy
 msgid "Discard changes"
@@ -24707,6 +24718,11 @@ msgstr "Σύρετε στον χάρτη για να σχεδιάσετε την
 #, fuzzy
 msgid "drag one of its points to move it"
 msgstr "σύρετε ένα από τα σημεία της για να τη μετακινήσετε"
+
+#: src/mapconv/pages/components/mapTools.tsx
+#, fuzzy
+msgid "Drag over the ground to paint it with a material."
+msgstr "Σύρετε πάνω στο έδαφος για να το βάψετε με ένα υλικό."
 
 #: src/placement/BlueprintEditor.tsx
 #, fuzzy
@@ -25489,6 +25505,7 @@ msgstr "Ελλειψοειδές"
 #: src/lego/pages/components/SkeletonTargetFields.tsx
 #: src/lego/pages/components/TimelineTab.tsx
 #: src/mapconv/pages/components/AdvancedOptions.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GeneratedLand.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/MakeSymmetricFields.tsx
@@ -26085,6 +26102,12 @@ msgstr "Το {weapon} εξοπλίστηκε στη θέση όπλου {slot} �
 #, fuzzy
 msgid "Equivalent buildings"
 msgstr "Αντίστοιχα κτίρια"
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgctxt "the paint on the ground"
+msgid "Erase"
+msgstr "Σβήσιμο"
 
 #: src/uberstress/pages/HistoryPage.tsx
 #, fuzzy
@@ -36193,6 +36216,7 @@ msgstr "Αναμέτρηση"
 
 #: src/mapconv/pages/CompilePage.tsx
 #: src/mapconv/pages/components/MaterialsSection.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #, fuzzy
 msgid "Materials"
 msgstr "Υλικά"
@@ -44128,6 +44152,13 @@ msgstr "Επέκταση, {0} επί {1}"
 msgid "Page {current} of {lastPage}"
 msgstr "Σελίδα {current} από {lastPage}"
 
+#: src/mapconv/pages/components/mapTools.tsx
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgctxt "the ground"
+msgid "Paint"
+msgstr "Βάψιμο"
+
 #: src/mapconv/pages/components/SeaFloorSwitch.tsx
 #, fuzzy
 msgid "Paint the sea floor"
@@ -46667,7 +46698,7 @@ msgid "Radar stealth"
 msgstr "Αορατότητα στο ραντάρ"
 
 #: src/lego/pages/components/ShapeFields.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #, fuzzy
 msgid "Radius"
 msgstr "Ακτίνα"
@@ -56023,9 +56054,9 @@ msgid "Stream messages"
 msgstr "Μηνύματα ροής"
 
 #: src/lego/pages/components/JoinedTo.tsx
+#: src/mapconv/pages/components/BrushShapeFields.tsx
 #: src/mapconv/pages/components/GroundDetailSection.tsx
 #: src/mapconv/pages/components/PathToolPanel.tsx
-#: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "Strength"
 msgstr "Αντοχή"
@@ -58564,6 +58595,11 @@ msgstr "το έδαφος"
 #, fuzzy
 msgid "The ground detail of the tile {tile} from {set} is damaged. Delete it or place it again."
 msgstr "Η λεπτομέρεια εδάφους του πλακιδίου {tile} από το {set} είναι κατεστραμμένη. Διαγράψτε το ή τοποθετήστε το ξανά."
+
+#: src/mapconv/pages/components/PaintToolPanel.tsx
+#, fuzzy
+msgid "The ground is painted with {MOST_PAINTED} materials, which is the most it can have."
+msgstr "Το έδαφος είναι βαμμένο με {MOST_PAINTED} υλικά, που είναι τα περισσότερα που μπορεί να έχει."
 
 #: src/mapconv/groundSize.ts
 #, fuzzy
@@ -67861,6 +67897,7 @@ msgstr "Σε ποια μορφή να γραφτεί η εξαγωγή"
 msgid "What the {scope} collection of {projectName} compiles to on top of {gameName}. Built from the project every time it is opened, so there is nothing here to save."
 msgstr "Σε τι μεταγλωττίζεται η συλλογή {scope} του {projectName} πάνω στο {gameName}. Δημιουργείται από το έργο κάθε φορά που ανοίγει, οπότε δεν υπάρχει τίποτα εδώ για αποθήκευση."
 
+#: src/mapconv/pages/components/PaintToolPanel.tsx
 #: src/mapconv/pages/components/SculptToolPanel.tsx
 #, fuzzy
 msgid "What the brush does"

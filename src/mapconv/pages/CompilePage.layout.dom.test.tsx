@@ -134,16 +134,16 @@ vi.mock("./components/useStartPositionDrag", () => ({
 // A second tool with a panel, so the rail has something to switch to.
 vi.mock("./components/mapTools", async (importOriginal) => {
   const real = await importOriginal<typeof import("./components/mapTools")>();
-  const metal: MapTool = {
-    id: "paint",
+  const stamp: MapTool = {
+    id: "stamp",
     group: "ground",
     hotkey: "A",
-    label: "Paint",
-    what: "Paints the map.",
+    label: "Stamp",
+    what: "Stamps the map.",
     icon: Pickaxe,
-    panel: () => <p>Paint tool panel</p>,
+    panel: () => <p>Stamp tool panel</p>,
   };
-  return { ...real, MAP_TOOLS: [...real.MAP_TOOLS, metal] };
+  return { ...real, MAP_TOOLS: [...real.MAP_TOOLS, stamp] };
 });
 
 const READY = {
@@ -283,12 +283,12 @@ describe("the settings panel on a page that changes width", () => {
   it("opens for a tool on a narrow page, and Escape gives the map its room back", () => {
     layOut(NARROW - 1);
     expect(shown()).toBe(false);
-    fireEvent.click(button(/^Paint$/));
-    expect(panel().getByText("Paint tool panel")).toBeTruthy();
+    fireEvent.click(button(/^Stamp$/));
+    expect(panel().getByText("Stamp tool panel")).toBeTruthy();
     fireEvent.click(button(/^Hide the settings$/));
     expect(shown()).toBe(false);
     // The tool that is on is chosen again.
-    fireEvent.click(button(/^Paint$/));
+    fireEvent.click(button(/^Stamp$/));
     expect(shown()).toBe(true);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(shown()).toBe(false);
@@ -296,14 +296,14 @@ describe("the settings panel on a page that changes width", () => {
 
   it("opens under the map alone, beside a rail that scrolls", () => {
     layOut(NARROW - 1);
-    fireEvent.click(button(/^Paint$/));
+    fireEvent.click(button(/^Stamp$/));
     const settings = screen.getByRole("complementary");
     const parts = [...(settings.parentElement?.children ?? [])];
     // The rail is a column of its own, as high as the map and the settings together.
     expect(parts).toHaveLength(3);
     const [rail] = parts;
     expect(rail.contains(button(/^Undo$/))).toBe(true);
-    expect(rail.contains(button(/^Paint$/))).toBe(true);
+    expect(rail.contains(button(/^Stamp$/))).toBe(true);
     expect([...rail.classList]).toEqual(
       expect.arrayContaining(["row-span-full", "min-h-0", "overflow-y-auto"]),
     );
@@ -322,7 +322,7 @@ describe("the settings panel on a page that changes width", () => {
   it("saves a field that is being typed in when Escape hides it with its tool", async () => {
     layOut(NARROW - 1);
     await compileReady();
-    fireEvent.click(button(/^Paint$/));
+    fireEvent.click(button(/^Stamp$/));
     fireEvent.click(panel().getByRole("heading", { name: "Map options" }));
     fireEvent.click(button(/^Add option$/));
     fireEvent.click(button(/^Number$/));
@@ -357,10 +357,10 @@ describe("the settings panel on a page that changes width", () => {
 
   it("leaves the tool on when Escape closes a popover", () => {
     setup();
-    fireEvent.click(button(/^Paint$/));
+    fireEvent.click(button(/^Stamp$/));
     fireEvent.click(button(/^Package options$/));
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-    expect(button(/^Paint$/).getAttribute("aria-pressed")).toBe("true");
+    expect(button(/^Stamp$/).getAttribute("aria-pressed")).toBe("true");
   });
 });
 
@@ -368,14 +368,14 @@ describe("the tool rail", () => {
   it("switches the tool, shows its panel, and Escape returns to Select", () => {
     setup();
     expect(button(/^Select$/).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.queryByText("Paint tool panel")).toBeNull();
-    fireEvent.click(button(/^Paint$/));
-    expect(button(/^Paint$/).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByText("Stamp tool panel")).toBeNull();
+    fireEvent.click(button(/^Stamp$/));
+    expect(button(/^Stamp$/).getAttribute("aria-pressed")).toBe("true");
     expect(button(/^Select$/).getAttribute("aria-pressed")).toBe("false");
-    expect(panel().getByText("Paint tool panel")).toBeTruthy();
+    expect(panel().getByText("Stamp tool panel")).toBeTruthy();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(button(/^Select$/).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.queryByText("Paint tool panel")).toBeNull();
+    expect(screen.queryByText("Stamp tool panel")).toBeNull();
   });
 
   it("undoes and redoes a dragged start position", async () => {

@@ -98,6 +98,7 @@ The tool rail picks what a click or drag on the stage does. Each tool except Sel
 - Tiles (T) builds the ground from ready made squares. See [Tiles](#tiles).
 - Patches (P) puts your own pictures on parts of the ground. See [Patches](#patches).
 - Sculpt (S) raises and lowers the ground with a brush. See [Sculpt](#sculpt).
+- Paint (G) paints the ground with grass, sand, rock and other materials. See [Paint](#paint).
 - Ramp (A) makes an even slope between two points of the ground. See [Ramps](#ramps).
 - Path (C) raises, cuts or levels the ground along a line of points, such as a ridge, a river bed or a road. See [Paths](#paths).
 - Metal (M) places, moves and deletes metal spots. See [Metal](#metal).
@@ -193,6 +194,28 @@ Every shape but Round has an Angle, clockwise in degrees. The list beside it say
 - Follow the drag turns the shape along the way you drag, so Ridge makes one long crest. The ground starts to move once you have dragged for half a radius. If you press and do not drag, the shape is put down when you let go.
 
 A round brush works along the whole drag. Any other shape is put down as stamps, half a radius apart, so that it stays sharp. A stamp grows for as long as you hold the pointer near it.
+
+### Paint
+
+The Paint tool lays a [material](#materials) on part of the ground with a brush, such as a sand path or snow on a hill. It works on any map project, also on one with no heightmap.
+
+1. Select the Paint tool, and then a material in the list. They are the same as under Materials in the panel, where you can add your own.
+2. Choose the shape of the brush. Disc has a hard edge, which suits paths and roads. The others are those of [Sculpt](#brush-shapes) and fade out.
+3. Set the Radius in elmos, from 4.
+4. Set the Strength from 1 to 100. It is how much of the material one stroke lays down at most.
+5. Drag over the ground.
+
+Below 100 the material mixes with what is there. Holding the brush still or crossing your own stroke adds nothing. Another stroke over the same place adds more.
+
+Erase takes paint away with the same brush, and the ground under it shows again.
+
+One stroke is one step for undo. Press Escape during a stroke to give it up. With Mirror what I place on, a stroke is copied by the map's [symmetry](#symmetry), and by a Ring too.
+
+Paint lies over your ground picture, the cover from Materials, terrain tiles, a painted sea floor and patches. Marks at metal spots, vents and points stay on top. It stays where it is on the map when you move a tile or a patch under it. Map size, a copy of the map and Make symmetric do not take the paint along yet.
+
+If you change the Tile size, the Angle or the Ground detail of a material, all ground that is painted with it changes. A map can be painted with 16 materials. After that the list has only those.
+
+A hard edge is 4 elmos soft, because paint is kept for every 4 elmos. Coilbox keeps it in `.strokes/` in the project folder, which is not part of the map's package. Compile paints a copy of your ground picture, at one pixel for each elmo, and leaves your own as it is. It does not use your mip levels then. [Ground detail](#the-panel) follows the paint too, unless you brought a distribution of your own.
 
 ### Ramps
 
@@ -517,7 +540,7 @@ The panel holds the map's settings, in this order. Select a heading to open or c
 - Ground detail chooses the small detail textures repeated over the ground up close, each with a tile size and strength. You can also bring your own detail distribution, normal map and specular map. Write ground detail turns them into the DDS files the engine reads. A terrain tile can carry its own distribution, which is then used where the tile shows, unless you brought one of your own.
 - Source maps is the type map, vegetation map, shine map and features file. A shine map says where the ground shines like metal: white shines most and black does not shine. Compile makes `maps/coilbox_shine.dds` from it and the ground picture, so bright plates shine more than rust and dark seams. A terrain tile on top shines only if its world is Metal and it is above the water. A patch shines where the ground under it does. Clear the field to have no shine. The 3D view does not show it.
 - Output is the output folder and the output name, which is the file name of the `.smf` and `.smt`. Another output folder changes only where the map is written. What you placed stays in the project's own folder, and Mapping projects opens the project with the folder you chose. If that folder has no `mapinfo.lua`, coilbox starts the new one from the one it wrote last, or from the project's own. Files that you added under Files stay in the old folder. If the folder belongs to another project too, or is not there, the panel says so. Coilbox does not compile into a chosen folder that is missing.
-- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor or a cover from Materials. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
+- Compression tuning is the compression type, Threshold, Compare count and Blur the texture. Threshold is how different two squares of the ground can be before the compiler stops using one for both. At 0 it does that only for squares that are exactly alike. An empty field means 0.8, or 0 on a map with terrain tiles, patches, a painted sea floor, a cover from Materials or paint. A project started from a Total Annihilation or TA: Kingdoms map has 0 filled in.
 
 Select the question mark beside a field to read what it does. Many also have Learn more, which opens the matching page of the Spring mapping wiki, and name the option that the compiler has for the field.
 
@@ -536,13 +559,13 @@ Select a material in the list to change it:
 
 - Tile size is how many elmos of ground the picture's width covers. One pixel of the ground picture is one elmo, so a picture 512 pixels wide is sharpest at 512.
 - Angle turns it clockwise, in degrees, as seen from above with north up.
-- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It changes nothing on the map yet.
+- Ground detail is the kind of detail that goes with it: rock, pebbles, ground or shore. It counts where the material covers the map or is painted.
 
 The first picture always starts at the north west corner of the map. If you add ground at the west or the north side, the pattern moves on your old ground.
 
-Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map, coilbox asks which material goes in its place.
+Add material takes a PNG, BMP, TGA, JPEG or TIFF. It works best with a picture made to repeat, because the edges of any other one show as lines. A picture with more pixels than the map's ground picture is refused. Remove takes one that you added out of the list. If it covers the map or is painted on it, coilbox asks which material goes in its place.
 
-Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that covers the map cannot be read, the problems list names it and Compile stops.
+Coilbox keeps a copy of each material that you use, add or change in `.materials/` in the project folder, which is not part of the map's package. So you can move the project to another computer, and a later coilbox with another Sand does not change your map. A copy that you no longer use stays until you next open the project, so that undo works. If a copy that covers the map or is painted on it cannot be read, the problems list names it and Compile stops.
 
 Compile writes the covered ground to `coilbox-materials-ground.png` and leaves your own picture as it is. It does not use your mip levels on a covered map, because they show the ground without the cover.
 
@@ -615,7 +638,7 @@ Where two tiles that do not fit meet at the old edge, the ground there can chang
 
 Pick the symmetry under Symmetry: Left to right, Top to bottom, both of those at once, the two diagonals, Half turn, Quarter turn or Ring. The diagonals and Quarter turn need a square map. The stage draws the axis as a dashed blue line, or as a dashed ring at the middle for a turn.
 
-With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles, Patches, Ramp and Path tools put a copy on the other side of everything you place, move or delete. The Sculpt tool does the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp or a path that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
+With Mirror what I place on, the Metal, Points, Features, Start boxes, Tiles, Patches, Ramp and Path tools put a copy on the other side of everything you place, move or delete. The Sculpt and Paint tools do the same to the ground on the other side. The copy of a point starts with the same value and kind. If you change either later, only the point you selected changes. A tile or a patch that reaches over the axis gets no copy. A ramp or a path that reaches over it does. With Left to right and top to bottom, a tile or a patch that reaches over a single axis gets a copy across the other, and only one that reaches over both gets none. Cut a tile takes only the square you drag. The copies of what is selected have a dashed line round them, so you can see what else will change.
 
 Ring is for a map with 3 sides, or with 5 or more, and works on a map of any shape. Type the number of Sides, from 3 to 255. The map is divided into that many equal slices round its middle, and the 3D view draws the lines between them. Each slice has a number, counted clockwise from north. When you zoom out too far for all the numbers to fit, some of them are hidden.
 

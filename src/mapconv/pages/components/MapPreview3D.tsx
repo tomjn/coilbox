@@ -63,6 +63,7 @@ import {
   type TileSea,
   tileSeaTexel,
 } from "../../engineSea";
+import type { PaintSquares } from "../../groundPaint";
 import {
   type DecimatedHeights,
   decimateHeights,
@@ -79,6 +80,8 @@ import {
   COVER_CHUNK,
   COVER_DEFINE,
   COVER_UNIFORMS,
+  PAINT_CHUNK,
+  PAINT_DEFINE,
 } from "../../materialShader";
 import { COPIES_NAME, WATER_NAME } from "../../minimapRender";
 import { clearOfFog } from "../../noFog";
@@ -395,7 +398,7 @@ type Stage = {
     painted: SeaFloor["colour"] | null,
   ) => void;
 } & SeaFloorStage &
-  Pick<MaterialStage, "setCover">;
+  Pick<MaterialStage, "setMaterials">;
 
 /** A map's colour splats as the shader takes them: the four patterns, the
  *  distribution weighing them, and each channel's tiling and strength. */
@@ -651,6 +654,7 @@ export function MapPreview3D({
   groundPatches = null,
   seaFloor = null,
   materials = null,
+  groundPaint = null,
   detailSrc,
   splats,
   minHeight: ownMin,
@@ -701,8 +705,11 @@ export function MapPreview3D({
   groundPatches?: THREE.Texture | null;
   /** What the bare sea floor is painted as, which is not in the picture either. */
   seaFloor?: SeaFloor | null;
-  /** The ground materials that show, over the colour and under the tiles. */
+  /** The ground materials that show: what covers the colour, under the tiles, and what the
+   *  ground is painted with. */
   materials?: ShownMaterials | null;
+  /** How much paint there is, by the squares of `groundPaint.ts`. It lies over the patches. */
+  groundPaint?: PaintSquares | null;
   /**
    * The detail texture the engine would draw over this map, as a `data:` URL:
    * the map's own `resources.detailTex`, else the engine's default (issue
@@ -1186,6 +1193,11 @@ export function MapPreview3D({
         const materialMap: { value: THREE.DataArrayTexture | null } = {
           value: null,
         };
+        const paintMap: { value: THREE.DataArrayTexture | null } = {
+          value: null,
+        };
+        const paintLayers: { value: number[] } = { value: [] };
+        const paintLies: { value: number[] } = { value: [] };
         const patchOn = { value: 0 };
         const patchMap: { value: THREE.Texture | null } = { value: null };
         // A shader reads 16 textures at most, so the kinds of detail share these two, as only
@@ -1235,6 +1247,9 @@ export function MapPreview3D({
           shader.uniforms.coverLayer = coverLayer;
           shader.uniforms.coverLie = coverLie;
           shader.uniforms.materialMap = materialMap;
+          shader.uniforms.paintMap = paintMap;
+          shader.uniforms.paintLayers = paintLayers;
+          shader.uniforms.paintLies = paintLies;
           shader.uniforms.patchOn = patchOn;
           shader.uniforms.patchMap = patchMap;
           shader.uniforms.seaLight = { value: painted?.light ?? [1, 1, 1] };
@@ -1347,7 +1362,7 @@ float dntsMix = 0.0;
   } else {
     detail = texture2D( detailMap, vMapUv * detailRepeat ).rgb * 2.0 - 1.0;
   }
-  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb;${COVER_CHUNK}${TILE_FLOOR_CHUNK}${PATCH_CHUNK}
+  vec3 raw = sRGBTransferOETF( diffuseColor ).rgb;${COVER_CHUNK}${TILE_FLOOR_CHUNK}${PATCH_CHUNK}${PAINT_CHUNK}
   raw += detail * detailOn;${PAINTED_SEA_CHUNK}
   diffuseColor.rgb = sRGBTransferEOTF( vec4( max( raw, 0.0 ), 1.0 ) ).rgb;
 }`,
@@ -2035,20 +2050,33 @@ uniform vec4 reliefUv;`,
           captureReflection();
           render();
         };
-        const setCover: Stage["setCover"] = (cover) => {
+        const setMaterials: Stage["setMaterials"] = (materials) => {
           if (cancelled) return;
-          const { [COVER_DEFINE]: last, ...defines } = material.defines ?? {};
-          if ((last === undefined) !== (cover === null)) {
-            material.defines = cover
-              ? { ...defines, [COVER_DEFINE]: "" }
-              : defines;
+          const { cover, paint } = materials ?? { cover: null, paint: null };
+          const {
+            [COVER_DEFINE]: covers,
+            [PAINT_DEFINE]: paints,
+            ...others
+          } = material.defines ?? {};
+          if (
+            (covers === undefined) !== (cover === null) ||
+            paints !== paint?.layers
+          ) {
+            material.defines = {
+              ...others,
+              ...(cover && { [COVER_DEFINE]: "" }),
+              ...(paint && { [PAINT_DEFINE]: paint.layers }),
+            };
             material.needsUpdate = true;
           }
-          materialMap.value = cover?.map ?? null;
+          materialMap.value = materials?.map ?? null;
           if (cover) {
             coverLayer.value = cover.layer;
             coverLie.value = cover.lie;
           }
+          paintMap.value = paint?.map ?? null;
+          paintLayers.value = paint?.materials ?? [];
+          paintLies.value = paint?.lies ?? [];
           captureReflection();
           render();
         };
@@ -2116,7 +2144,7 @@ uniform vec4 reliefUv;`,
           setSun,
           setTileSeas,
           setSeaFloor,
-          setCover,
+          setMaterials,
           setPatches,
           matchOuterSea,
         });
@@ -2184,7 +2212,13 @@ uniform vec4 reliefUv;`,
     return () => seas?.dispose();
   }, [stage, groundArt]);
   useSeaFloorLayer(stage, seaFloor);
-  const underCover = useMaterialLayer(stage, materials);
+  const underCover = useMaterialLayer(
+    stage,
+    materials,
+    groundPaint,
+    worldWidth,
+    worldHeight,
+  );
   useEffect(() => {
     if (!stage || !groundPatches) return;
     stage.setPatches(groundPatches);

@@ -10,6 +10,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { SHAPES } from "../../brushShapes";
 import type { ShapeChoice } from "../../brushStamps";
 import { BrushShapeFields } from "./BrushShapeFields";
 import { useSculptToolState } from "./useSculptToolState";
@@ -20,7 +21,9 @@ afterEach(cleanup);
 
 const show = (value: ShapeChoice) => {
   const onChange = vi.fn();
-  render(<BrushShapeFields value={value} onChange={onChange} />);
+  render(
+    <BrushShapeFields shapes={SHAPES} value={value} onChange={onChange} />,
+  );
   return onChange;
 };
 
